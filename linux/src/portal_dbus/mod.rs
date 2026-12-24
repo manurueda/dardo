@@ -20,6 +20,7 @@ use self::answers::parse_streams;
 pub use self::capture::{FrameSource, PortalCapture, RawFrame};
 pub use self::input::RemoteInput;
 pub use self::shortcut::start_shortcut_monitor;
+use crate::monitor::instead;
 use crate::portal::{self, DESTINATION, OBJECT, Stream};
 
 fn e<E: std::fmt::Display>(err: E) -> String {
@@ -136,7 +137,13 @@ impl Portal {
     pub fn start(mut self, private: bool, remote: bool) -> Result<PortalSession, String> {
         const SC: &str = "org.freedesktop.portal.ScreenCast";
         const RD: &str = "org.freedesktop.portal.RemoteDesktop";
-        let session = self.create_session(if remote { RD } else { SC })?;
+        let session = match remote {
+            true => self.create_session(RD).map_err(|why| {
+                let why = instead(&why);
+                format!("on Wayland Dardo uses your mouse and keyboard through the RemoteDesktop portal. {why}")
+            }),
+            false => self.create_session(SC),
+        }?;
         let handle = ObjectPath::from(&session);
         if remote {
             let token = self.token();

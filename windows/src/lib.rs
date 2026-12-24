@@ -7,18 +7,23 @@
 //!   default), or in Private mode the top-level windows of one process (its
 //!   number and the moment it was made) on black; without a window there is
 //!   no picture ([`winlist`], [`frame`], `win::capture`).
-//! - its elements, with UI Automation: only of the app's own windows, and
-//!   never what a password field holds ([`uia`], `win::ax`).
+//! - its elements, with UI Automation: all of one app, or of the whole screen
+//!   what a click would press and what has the keys. Never what a password field
+//!   holds ([`uia`], `win::ax`).
 //! - its hands. In Background mode the patterns of UI Automation for lines
 //!   about an element, and window messages for the others: the pointer of the
 //!   user never moves ([`background`]). In Drive mode SendInput, marked as the
-//!   agent's own and refused while the user holds a modifier ([`keys`]).
+//!   agent's own. It is refused while the user holds a modifier, for the terminal
+//!   that this runs in (`win::terminal`) and for a program with more rights ([`keys`]).
+//! - its apps, by the names of the Start menu, its folders and the pages of its
+//!   settings ([`apps`], `win::open`).
 //! - its user: low-level hooks for the keyboard and the mouse, so that Esc
 //!   twice stops everything ([`hooks`], `win::monitor`).
 //!
 //! Whatever decides something is plain Rust and tested on any system. The
 //! module `win` only calls Windows, and is compiled there.
 
+pub mod apps;
 pub mod background;
 pub mod frame;
 pub mod hooks;
@@ -36,9 +41,8 @@ use dardo_protocol::brain::Platform;
 pub const WINDOWS: System = System {
     name: concat!("dardo-windows/", env!("CARGO_PKG_VERSION")),
     platform: Platform::Windows,
-    how_to_stop: "Windows draws a yellow border around what Dardo looks at. Press Esc twice to stop it. While a \
-                  window that runs as administrator has the focus Dardo cannot see that: click another window \
-                  first, or close this one.",
+    how_to_stop: "Windows draws a yellow border around what Dardo looks at. While a window that runs as \
+                  administrator has the focus, Dardo does not see Esc: click another window first, or close this one.",
     open,
 };
 

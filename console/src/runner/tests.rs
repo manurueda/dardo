@@ -5,6 +5,7 @@ use std::cell::RefCell;
 use super::*;
 use crate::backend::{Capture, Deed, Frame};
 use crate::fakes::FakeHandles;
+use crate::places::Place;
 use crate::privacy::{AxNode, CapturePlan, WindowInfo};
 use crate::safety::{UserEvent, UserEventKind};
 use crate::testing::{Computer, Script, env};
@@ -21,7 +22,7 @@ thread_local! {
 const SYSTEM: System = System {
     name: "dardo-test",
     platform: Platform::Windows,
-    how_to_stop: "Esc twice stops it.",
+    how_to_stop: "Not while you type a password.",
     open,
 };
 
@@ -39,6 +40,8 @@ fn open(args: &Args) -> Result<Opened, String> {
     *screen.tree.borrow_mut() = vec![
         element("button", "Search", [600, 300, 80, 30]),
         element("field", "Message", [540, 340, 200, 40]),
+        element("button", "Pay now", [600, 420, 80, 30]),
+        element("button", "Delete", [600, 460, 80, 30]),
     ];
     SCREEN.set(Some(screen));
     Ok(Opened {
@@ -74,13 +77,15 @@ fn screen<T>(look: impl FnOnce(&FakeHandles) -> T) -> Option<T> {
 fn it_does_what_the_user_asks_for_and_ends() {
     let computer = Computer::new(&["say \"On it\"\nclick 640 360\ndone \"All set\""]);
     let mut user = Script::new([]);
-    assert_eq!(computer.run(&SYSTEM, &["--yes", "--text", "try it"], &mut user), Ok(()));
+    let given = ["--yes", "--mode", "dry-run", "--text", "try it"];
+    assert_eq!(computer.run(&SYSTEM, &given, &mut user), Ok(()));
     let told: Vec<&str> = user.told.iter().map(String::as_str).collect();
     assert_eq!(
         told,
         [
             "While it works, Dardo looks at your whole screen. Nothing leaves this computer.",
             "Esc twice stops it.",
+            "Not while you type a password.",
             "This is a dry run: it tells what it would do, and does not click or type.",
             "On it",
             "click 640 360",
@@ -92,9 +97,44 @@ fn it_does_what_the_user_asks_for_and_ends() {
 }
 
 #[test]
+fn as_it_starts_it_uses_their_mouse_and_keyboard_once_they_agreed() {
+    let computer = Computer::new(&[]);
+    let zoom = ["--text", "zoom in"];
+    let mut user = Script::new(["n"]);
+    assert!(computer.run(&SYSTEM, &zoom, &mut user).is_err());
+    assert_eq!(user.told[1], "It uses your mouse and keyboard, and Esc twice stops it.");
+    assert_eq!(user.asked, ["Do you agree? [y/N]"]);
+    assert!(screen(|_| ()).is_none());
+
+    assert_eq!(computer.run(&SYSTEM, &zoom, &mut Script::new(["y"])), Ok(()));
+    let modes = screen(|screen| screen.posted.borrow().iter().map(|(mode, _)| *mode).collect::<Vec<_>>());
+    assert_eq!(modes, Some(vec![Mode::Drive; 4]));
+}
+
+/// Without a model, as on the Mac.
+#[test]
+fn what_they_name_opens_or_they_read_why_not() {
+    let mut user = Script::new(["open notes", "abre mail", "open sound settings", "open photoshop"]);
+    let done = Computer::new(&[]).run(&SYSTEM, &["--yes"], &mut user);
+    assert_eq!(done, Ok(()));
+    let name = |place: &Place| match place {
+        Place::App(app) | Place::Page(app) => app.name().to_owned(),
+        other => format!("{other:?}"),
+    };
+    let started = screen(|screen| screen.desk.borrow().started.iter().map(name).collect::<Vec<_>>());
+    assert_eq!(started.unwrap(), ["Notes", "Mail", "Sound"], "{:?}", user.told);
+    let told = |words: &str| user.told.iter().any(|told| told.contains(words));
+    assert!(
+        told("“open photoshop” did not run: no app or folder by that name"),
+        "{:?}",
+        user.told
+    );
+}
+
+#[test]
 fn the_screen_stays_closed_until_the_user_agrees() {
     let computer = Computer::new(&["done \"All set\""]);
-    let text = ["--text", "try it"];
+    let text = ["--mode", "dry-run", "--text", "try it"];
     for answer in [Some("n"), None] {
         let mut user = Script::new(answer);
         assert!(computer.run(&SYSTEM, &text, &mut user).is_err());
@@ -114,10 +154,9 @@ fn whoever_names_no_model_is_asked_about_the_first_that_works() {
     let args = Args::read(&["--text", "try it"].map(String::from)).unwrap();
     let mut user = Script::new(["n"]);
     assert!(run(&SYSTEM, args, &env, &mut user).is_err());
-    let told = user.told.last().unwrap();
-    assert!(
-        told.ends_with("sends your whole screen and what you ask for to OpenAI."),
-        "{told}"
+    assert_eq!(
+        user.told[1],
+        "While it works, Dardo sends your whole screen and what you ask for to OpenAI."
     );
     assert_eq!(user.asked, ["Do you agree? [y/N]"]);
     assert!(screen(|_| ()).is_none());
@@ -208,6 +247,62 @@ fn in_the_background_it_acts_in_one_app() {
     assert!(user.told.contains(&"press #1 (Search)".into()), "{:?}", user.told);
 }
 
+/// What was pressed in the app, and what stood in the terminal.
+fn pressed(line: &str, user: &mut Script) -> Vec<String> {
+    let computer = Computer::new(&[line, "done \"That is all\""]);
+    let given = ["--yes", "--mode", "background", "--private", "Notes", "--text", "look"];
+    // Whether it is true is another matter.
+    let _ = computer.run(&SYSTEM, &given, user);
+    let acted = screen(|screen| screen.acted.borrow().clone()).unwrap();
+    acted.into_iter().map(|(name, _)| name).collect()
+}
+
+#[test]
+fn what_needs_a_yes_is_asked_for_in_the_terminal() {
+    for (reply, does) in [("yes", &["Pay now"][..]), ("no", &[])] {
+        let mut user = Script::new([]).replying([reply]);
+        assert_eq!(pressed("press #3", &mut user), does);
+        assert_eq!(user.shown, ["Make the payment? yes or no:"], "{reply}");
+        assert!(user.asked.is_empty());
+    }
+    // Nobody is there: it is not done, and they read why.
+    let mut nobody = Script::new([]);
+    assert!(pressed("press #3", &mut nobody).is_empty());
+    assert!(nobody.told.concat().contains("nobody is here"), "{:?}", nobody.told);
+}
+
+#[test]
+fn what_they_did_not_ask_for_is_announced_and_stops_with_a_word() {
+    for (reply, does) in [("ok", &["Delete"][..]), ("no", &[])] {
+        let mut user = Script::new([]).replying([reply]);
+        assert_eq!(pressed("press #4", &mut user), does);
+        assert_eq!(user.shown, ["Delete it in 5 s. Type no to stop it."]);
+    }
+}
+
+/// The agent may have written it, before it had another window in front.
+#[test]
+fn what_waited_in_the_terminal_is_no_answer_and_no_request() {
+    let mut user = Script::new([]).replying(["no"]);
+    user.waiting = ["yes".into(), "yes".into()].into();
+    assert!(pressed("press #3", &mut user).is_empty());
+
+    // Nor a command of the shell that Dardo was started from.
+    let computer = Computer::new(&[]);
+    for given in [&["--yes", "--text", "zoom in"][..], &["--text", "zoom in"]] {
+        let mut user = Script::new([]);
+        user.waiting = ["rm notes".into()].into();
+        let _ = computer.run(&SYSTEM, given, &mut user);
+        assert!(user.waiting.is_empty(), "{given:?}");
+    }
+
+    let mut user = Script::new(["zoom in"]);
+    user.waiting = ["zoom out".into()].into();
+    assert_eq!(computer.run(&SYSTEM, &["--yes"], &mut user), Ok(()));
+    let told = |line: &str| user.told.iter().any(|words| words == line);
+    assert!(told("press control+=") && !told("press control+-"), "{:?}", user.told);
+}
+
 #[test]
 fn what_did_not_work_comes_with_what_was_tried() {
     let error = |tried: Option<Vec<String>>| ErrorEvent {
@@ -230,7 +325,10 @@ fn escape_twice_ends_the_task_and_not_the_program() {
     let computer = Computer::new(&["wait 9000"]);
     PATIENCE.set(Some(10));
     let mut user = Script::new(["one", "zoom in"]);
-    assert_eq!(computer.run(&SYSTEM, &["--yes"], &mut user), Ok(()));
+    assert_eq!(
+        computer.run(&SYSTEM, &["--yes", "--mode", "dry-run"], &mut user),
+        Ok(())
+    );
     let stopped = user.told.iter().position(|words| words == "Stopped");
     // On this system, with Ctrl.
     let zoomed = user.told.iter().position(|words| words == "press control+=");

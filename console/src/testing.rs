@@ -1,15 +1,17 @@
 //! What the tests of this crate and of the two programs share.
 
 use std::collections::VecDeque;
+use std::env::consts::EXE_SUFFIX;
 use std::fs;
-use std::path::Path;
+use std::mem;
+use std::path::{Path, PathBuf};
 
 use dardo::Settings;
 use dardo_kernel::Config;
 use dardo_kernel::config::Env;
 use dardo_kernel::connection::{Connection, Message};
-use dardo_protocol::Label;
 use dardo_protocol::media::decode;
+use dardo_protocol::{Label, Mode};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 
@@ -100,28 +102,70 @@ impl FakeBrain {
 /// then is gone.
 pub struct Script {
     answers: VecDeque<String>,
+    is_there: bool,
+    /// What was typed before anybody asked.
+    pub waiting: VecDeque<String>,
+    /// What they type once a question stands, one for each.
+    pub replies: VecDeque<String>,
+    /// They have read what stands there now.
+    reads: bool,
     pub asked: Vec<String>,
     pub told: Vec<String>,
+    /// What stood there for a moment.
+    pub shown: Vec<String>,
 }
 
 impl Script {
     pub fn new<'a>(answers: impl IntoIterator<Item = &'a str>) -> Script {
+        let answers: VecDeque<String> = answers.into_iter().map(String::from).collect();
         Script {
-            answers: answers.into_iter().map(String::from).collect(),
+            is_there: !answers.is_empty(),
+            answers,
+            waiting: VecDeque::new(),
+            replies: VecDeque::new(),
+            reads: false,
             asked: vec![],
             told: vec![],
+            shown: vec![],
+        }
+    }
+
+    /// Who types these, one for each question that stands while the agent works.
+    pub fn replying<'a>(self, replies: impl IntoIterator<Item = &'a str>) -> Script {
+        Script {
+            is_there: true,
+            replies: replies.into_iter().map(String::from).collect(),
+            ..self
         }
     }
 }
 
 impl Terminal for Script {
-    fn ask(&mut self, question: &str) -> Option<String> {
-        self.asked.push(question.into());
-        self.answers.pop_front()
+    fn is_there(&self) -> bool {
+        self.is_there
+    }
+
+    fn forget(&mut self) {
+        self.waiting.clear();
+    }
+
+    fn read(&mut self, prompt: &str) -> Option<String> {
+        self.asked.push(prompt.into());
+        self.waiting.pop_front().or_else(|| self.answers.pop_front())
+    }
+
+    fn typed(&mut self) -> Option<String> {
+        let reply = |script: &mut Script| mem::take(&mut script.reads).then(|| script.replies.pop_front())?;
+        self.waiting.pop_front().or_else(|| reply(self))
     }
 
     fn tell(&mut self, words: &str) {
         self.told.push(words.into());
+    }
+
+    fn show(&mut self, now: &str) {
+        self.shown.push(now.into());
+        self.reads = true;
     }
 }
 
@@ -146,5 +190,45 @@ impl Computer {
         let script = script.to_str().expect("a folder with a plain name");
         let env = env(self.home.path(), &[("DARDO_FAKE_SCRIPT_FILE", script)]);
         run(system, Args::read(&args)?, &env, user)
+    }
+}
+
+/// Of a company whose model nobody asked for.
+pub const KEY: &str = "sk-test-not-real";
+
+/// Somebody with a Claude Code of the test's own, and the whole program at work for
+/// them. The model of a [`Computer`] never gets the mouse.
+pub struct Home {
+    /// Where its own installer puts it.
+    pub claude: PathBuf,
+    folder: TempDir,
+}
+
+impl Home {
+    /// `stand_in`: the program of `fixtures/claude.rs`. It gives these replies, one
+    /// for each turn.
+    pub fn new(stand_in: &str, replies: &[&str]) -> Home {
+        let folder = tempfile::tempdir().expect("a folder");
+        let bin = folder.path().join(".local").join("bin");
+        fs::create_dir_all(&bin).expect("a folder in it");
+        let claude = bin.join(format!("claude{EXE_SUFFIX}"));
+        fs::copy(stand_in, &claude).expect("the program");
+        fs::write(claude.with_extension("script"), replies.join("\n---\n")).expect("a file beside it");
+        Home { claude, folder }
+    }
+
+    /// What it was told, and how it ended.
+    pub fn run(&self, system: &System, mode: Mode, given: &[&str]) -> (Vec<String>, Result<(), String>) {
+        let mut vars = vec![("ANTHROPIC_API_KEY", KEY)];
+        let windows = std::env::var("SystemRoot").ok();
+        vars.extend(windows.as_deref().map(|folder| ("SystemRoot", folder)));
+        let env = env(self.folder.path(), &vars);
+        let always = ["--yes", "--decider", "local", "--text", "try it"];
+        let given: Vec<String> = always.iter().chain(given).map(|arg| arg.to_string()).collect();
+        let mut args = Args::read(&given).expect("what the program takes");
+        args.mode = mode;
+        let mut user = Script::new([]);
+        let end = run(system, args, &env, &mut user);
+        (user.told, end)
     }
 }

@@ -29,7 +29,7 @@ pub struct System {
     /// As the brain is told of it, with its version.
     pub name: &'static str,
     pub platform: Platform,
-    /// For the user, in a sentence.
+    /// Where Esc twice does not stop it, and what does. For the user.
     pub how_to_stop: &'static str,
     /// Its screen, elements and hands, for the app the user picked.
     pub open: fn(&Args) -> Result<Opened, String>,
@@ -46,7 +46,7 @@ pub fn main(system: &System) -> ! {
     let args: Vec<String> = env::args().skip(1).collect();
     match args.first().map(String::as_str) {
         Some("-h" | "--help") => {
-            Console.tell(HELP.trim_end());
+            Console::default().tell(HELP.trim_end());
             dardo::leave(0)
         }
         // What the brain can do besides, such as `dardo doctor`.
@@ -61,19 +61,34 @@ pub fn main(system: &System) -> ! {
         }
     };
     let stays = args.text.is_none();
-    let Err(why) = run(system, args, &Env::from_process(), &mut Console) else {
+    let mut terminal = Console::default();
+    let Err(why) = run(system, args, &Env::from_process(), &mut terminal) else {
         dardo::leave(0)
     };
     eprintln!("error: {why}");
     if stays {
         // Its window closes with it, and nobody could read this.
-        Console.ask("Press Enter to close.");
+        terminal.ask("Press Enter to close.");
     }
     dardo::leave(1)
 }
 
 /// An error is a sentence for the user.
-pub fn run(system: &System, mut args: Args, env: &Env, terminal: &mut dyn Terminal) -> Result<(), String> {
+pub fn run(system: &System, args: Args, env: &Env, terminal: &mut dyn Terminal) -> Result<(), String> {
+    terminal.begin();
+    let done = work(system, args, env, terminal);
+    terminal.leave();
+    done
+}
+
+fn work(system: &System, mut args: Args, env: &Env, terminal: &mut dyn Terminal) -> Result<(), String> {
+    if let Some(why) = terminal.unheard() {
+        // Without a task it could only ask them for one.
+        if args.text.is_none() {
+            return Err(why.into());
+        }
+        terminal.tell(why);
+    }
     // Nobody listens or talks here.
     let settings = mem::take(&mut args.settings)
         .with("stt", "off")
@@ -90,8 +105,12 @@ pub fn run(system: &System, mut args: Args, env: &Env, terminal: &mut dyn Termin
         let sharing = Sharing {
             what: shared(&args),
             whom: recipients([config.provider.as_str(), &config.decider], &config),
+            hands: args.mode == Mode::Drive,
         };
-        terminal.tell(&sharing.sentence());
+        for sentence in sharing.sentences() {
+            terminal.tell(&sentence);
+        }
+        terminal.tell(system.how_to_stop);
         sharing.settle(env, args.yes, terminal)?;
     }
     let opened = match args.fake {
@@ -104,8 +123,10 @@ pub fn run(system: &System, mut args: Args, env: &Env, terminal: &mut dyn Termin
         mode: args.mode,
         scope: scope(&args, &opened)?,
         max_width: args.max_width,
+        answers: terminal.is_there(),
+        // The default is for programs that announce nothing.
+        asks_first: config.confirmations && config.named.contains("confirmations"),
     };
-    terminal.tell(system.how_to_stop);
     if args.mode == Mode::DryRun {
         terminal.tell("This is a dry run: it tells what it would do, and does not click or type.");
     }
@@ -140,12 +161,14 @@ fn finish(client: &mut Client, text: &str, terminal: &mut dyn Terminal) -> Resul
     client.ask(text)?;
     let mut began = false;
     let mut trouble = None;
+    let mut question = Question::default();
     loop {
         let event = client.pump(LOOK_EVERY);
-        for words in client.words() {
-            terminal.tell(&words);
-        }
-        match event? {
+        let words = client.words();
+        words.iter().for_each(|words| terminal.tell(words));
+        let event = event?;
+        question.heed(client, terminal, !words.is_empty())?;
+        match event {
             // Refused before it was a task.
             Some(BrainEvent::Error(error)) if !began => return Ok(Err(error.message)),
             Some(BrainEvent::Error(error)) => trouble = Some(error),
@@ -162,6 +185,37 @@ fn finish(client: &mut Client, text: &str, terminal: &mut dyn Terminal) -> Resul
             },
             _ => {}
         }
+    }
+}
+
+/// The line that waits for the user, as it stands in the terminal.
+#[derive(Default)]
+struct Question {
+    name: String,
+    line: String,
+}
+
+impl Question {
+    /// Shows what waits for them, and passes on what they type. `told`: other
+    /// words stand below it by now.
+    fn heed(&mut self, client: &mut Client, terminal: &mut dyn Terminal, told: bool) -> Result<(), String> {
+        let Some(stands) = client.standing() else {
+            *self = Question::default();
+            return Ok(());
+        };
+        if self.name != stands.name {
+            // They have not read it yet, and it can be of the agent.
+            terminal.forget();
+        }
+        if told || self.line != stands.line {
+            terminal.show(&stands.line);
+        }
+        (self.name, self.line) = (stands.name, stands.line);
+        if let Some(words) = terminal.typed() {
+            self.line.clear();
+            client.answer(&words)?;
+        }
+        Ok(())
     }
 }
 

@@ -10,18 +10,21 @@ use dardo_console::backend::{Accessibility, Backends, Capture, Deed, Input};
 use dardo_console::plan::Mapping;
 use dardo_console::privacy::{AxNode, ProcessProbe, TargetBinding};
 use dardo_console::runner::Opened;
+use dardo_console::session::UserMonitor;
 use dardo_protocol::Mode;
 use dardo_protocol::brain::AxElement;
 
 use crate::atspi_dbus::DbusSource;
 use crate::ax::AtspiAx;
 use crate::display::{self, DisplayServer};
+use crate::hands::{BlindHands, Hands};
 use crate::input::ElementsOnly;
 use crate::monitor::{self, Monitor};
+use crate::open::windows::desk;
 use crate::portal_dbus::{self, Portal, PortalCapture, RemoteInput};
 use crate::proc::{self, ProcProbe};
 use crate::target::{self, Candidate};
-use crate::x11::{self, X11, X11Capture, XTestInput};
+use crate::x11::{self, Seat, X11, X11Capture};
 
 /// How long `--private NAME` waits for the app to register on the AT-SPI bus
 /// after `DbusSource::connect` turned accessibility on, and how often it looks
@@ -53,7 +56,7 @@ pub fn open(args: &Args) -> Result<Opened, String> {
         })?),
         _ => None,
     };
-    let (capture, input, monitor) = match x {
+    let (capture, input, user) = match x {
         Some(x) => with_x11(x, args.mode, target)?,
         None => with_portal(args.mode, target)?,
     };
@@ -67,35 +70,42 @@ pub fn open(args: &Args) -> Result<Opened, String> {
             ax,
             input,
             probe: Box::new(ProcProbe),
+            desk: Box::new(desk(server)?),
         },
         target,
-        user: monitor::user(args.mode, monitor)?,
+        user,
     })
 }
 
-/// What looks, what acts, and what watches the user, if it can.
-type Parts = (Box<dyn Capture>, Box<dyn Input>, Result<Monitor, String>);
+/// What looks, what acts, and what watches the user.
+type Parts = (Box<dyn Capture>, Box<dyn Input>, UserMonitor);
 
 fn with_x11(x: X11, mode: Mode, target: Option<TargetBinding>) -> Result<Parts, String> {
+    let touched = monitor::Touched::default();
     let input: Box<dyn Input> = match mode {
-        Mode::Drive => Box::new(XTestInput::new(X11::connect()?)?),
+        Mode::Drive => {
+            let terminal = env::var("WINDOWID").ok().and_then(|id| id.parse().ok());
+            Box::new(Hands::new(Seat::new(X11::connect()?, touched.clone(), terminal)?)?)
+        }
         _ => Box::new(ElementsOnly),
     };
     let capture = X11Capture::new(x, target)?;
-    Ok((Box::new(capture), input, Monitor::start(x11::start_monitor)))
+    let monitor = Monitor::start(|sender| x11::start_monitor(sender, touched, mode == Mode::Drive));
+    Ok((Box::new(capture), input, monitor::user(mode, monitor)?))
 }
 
 fn with_portal(mode: Mode, target: Option<TargetBinding>) -> Result<Parts, String> {
+    // First of all: where nothing could stop Dardo, nobody has to pick a screen.
+    let user = monitor::user(mode, Monitor::start(portal_dbus::start_shortcut_monitor))?;
     let mut session = Portal::connect()?.start(target.is_some(), mode == Mode::Drive)?;
     let frames = frames(session.fd.take().ok_or("no PipeWire remote")?, &session.stream)?;
     let session = Rc::new(session);
     let input: Box<dyn Input> = match mode {
-        Mode::Drive => Box::new(RemoteInput::new(session.clone())),
+        Mode::Drive => Box::new(BlindHands::new(RemoteInput::new(session.clone()))),
         _ => Box::new(ElementsOnly),
     };
     let capture = PortalCapture::new(session, frames, target);
-    let monitor = Monitor::start(portal_dbus::start_shortcut_monitor);
-    Ok((Box::new(capture), input, monitor))
+    Ok((Box::new(capture), input, user))
 }
 
 #[cfg(feature = "pipewire")]

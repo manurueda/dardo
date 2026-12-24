@@ -16,10 +16,11 @@ pub fn instructions(platform: Platform, how: Reaches) -> String {
         Reaches::Live => (LIVE, LIVE_TOLD, LIVE_COMMANDS, ABOUT_LIVE_COMMANDS),
         Reaches::AsRequest => (AS_REQUEST, AS_REQUEST_TOLD, "", ""),
     };
-    // Only the Mac app finds apps, tabs and the parts of a page by name.
+    // Only the Mac app finds tabs and the parts of a page by name, and has
+    // windows of its own.
     let (open_line, open, parts, example) = match platform {
         Platform::Macos => ("\nopen \"Safari\"\ntab \"Audio\"\nreport", OPEN, PARTS, EXAMPLE),
-        _ => ("", "", "", ""),
+        Platform::Windows | Platform::Linux => ("\nopen \"Firefox\"", OPEN_ALONE, "", ""),
     };
     let text = INSTRUCTIONS
         .replace("{user}", user)
@@ -61,13 +62,16 @@ const AS_REQUEST_TOLD: &str = r#"- "[the user asks] ...": what they want now. Do
 - A screenshot; its size in pixels is given."#;
 
 const OPEN: &str = r#"
-- open starts an app or switches to it, and goes to a page of System Settings, a folder, a file or a link: open "Bluetooth settings", open "Downloads folder", open "~/notes/plan.pdf", open "https://example.com". Never use Spotlight or the Dock for that, nor click a path or a link in a terminal.
+- open starts an app or switches to it, and goes to a page of System Settings, a folder or a link: open "Bluetooth settings", open "Downloads folder", open "https://example.com". Never use Spotlight or the Dock for that.
 - open "https://example.com" to read is for a page that only you need, to look something up. The next one takes its place, and at the end it closes by itself: say what was on it, and point at nothing there. When in doubt, leave "to read" out.
 - open also shows Dardo's own windows: open "Dardo settings", open "Dardo history" (what they asked for, and what came of it), open "Dardo my words", open "Dardo shortcuts", open "Dardo news" (what its newest versions can do). open "Dardo menu" shows what they used today, what that costs, the keys that mute and unmute you ("Mute and unmute"), and the switch "Work behind my windows". When it is on, you always work in the background and they keep their mouse: click it when they want you to work that way from now on, or no longer. When they want one thing done in the background, leave the switch alone and begin.
 - tab goes to a tab or a window by its name. "Tab", "tap" or "pestaña" with a name means one in any app, also when you see none of that name. When there is none, you get the names that are there: write tab with the one they mean.
 - Sound, music and brightness, from any app: press volumeup (it also ends mute; volumeup+volumeup is two steps), volumedown, mute, playpause, nexttrack, previoustrack, brightnessup or brightnessdown.
 - When the user wants a screenshot, press cmd+shift+3: that saves it for them and shows it. The pictures that you get are not it.
 - report is for what you did wrong yourself: when the user wants that reported and names nobody else who should get it, write report alone. It opens a page with all of it written, which they read and send."#;
+
+const OPEN_ALONE: &str = r#"
+- open starts an app or switches to it, and goes to a page of the system's settings, a folder or a link: open "Bluetooth settings", open "Downloads folder", open "https://example.com"."#;
 
 const PARTS: &str = r#"
 - To get to a part of a page, name it: scroll @"Installation" brings the heading or the text with these words to the top, however far from the screenshot it is. scroll X Y next section and scroll X Y previous section go to the heading after or before what is at the top."#;
@@ -271,14 +275,48 @@ mod tests {
         assert!(!windows.contains(by_name) && !windows.contains("next section"));
     }
 
+    /// To the letter: whoever changes it tries it with the real model first.
+    #[test]
+    fn what_the_mac_is_told_changes_only_on_purpose() {
+        let sum = |text: String| {
+            let mix = |sum: u64, byte| (sum ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3);
+            (text.len(), text.bytes().fold(0xcbf2_9ce4_8422_2325, mix))
+        };
+        let told = [Reaches::Live, Reaches::AsRequest].map(|how| sum(instructions(Platform::Macos, how)));
+        assert_eq!(
+            told,
+            [(9403, 7_888_454_073_279_051_006), (8704, 11_677_362_047_748_956_007)]
+        );
+    }
+
     #[test]
     fn opens_things_by_their_name_where_the_app_can() {
         let mac = instructions(Platform::Macos, Reaches::Live);
         assert!(mac.contains("\nopen \"Safari\"\n") && mac.contains("Never use Spotlight or the Dock"));
-        assert!(mac.contains(" a file or a link: ") && mac.contains(" nor click a path or a link in a terminal."));
-        assert!(mac.contains(" open \"~/notes/plan.pdf\", "));
         assert!(mac.contains(" For \"turn on Night Shift\":\nopen \"Displays settings\"\n"));
-        assert!(!instructions(Platform::Windows, Reaches::Live).contains("open \""));
+        for (platform, how) in [
+            (Platform::Windows, Reaches::AsRequest),
+            (Platform::Linux, Reaches::AsRequest),
+            (Platform::Linux, Reaches::Live),
+        ] {
+            let text = instructions(platform, how);
+            assert!(text.contains("\nopen \"Firefox\"\n") && text.contains(OPEN_ALONE));
+            // Nothing of what only the Mac has.
+            for of_the_mac in [
+                "System Settings",
+                "Spotlight",
+                "Dardo settings",
+                "Dardo menu",
+                "\nreport\n",
+                "Night Shift",
+                " to read",
+            ] {
+                assert!(!text.contains(of_the_mac), "{of_the_mac}");
+            }
+            for line in OPEN_ALONE.split(": ").last().unwrap().trim_end_matches('.').split(", ") {
+                assert!(matches!(Command::read(line), Some(Ok(_))), "{line}");
+            }
+        }
         let to_read = r#"open "https://example.com" to read"#;
         assert!(mac.contains(&format!("\n- {to_read} is for a page that only you need")));
         let read = Grammar::default().read(to_read);

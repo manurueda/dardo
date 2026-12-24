@@ -22,7 +22,7 @@ fn main() {
 mod app {
     use std::io::Write;
 
-    use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
+    use windows::Win32::Foundation::{E_FAIL, HWND, LPARAM, LRESULT, WPARAM};
     use windows::Win32::Graphics::Gdi::{COLOR_WINDOW, HBRUSH};
     use windows::Win32::System::LibraryLoader::GetModuleHandleW;
     use windows::Win32::UI::WindowsAndMessaging::{
@@ -107,6 +107,8 @@ mod app {
     }
 
     pub fn run() -> windows::core::Result<()> {
+        // Its places are pixels, also where Windows makes all things larger.
+        dardo_windows::win::init().map_err(|why| windows::core::Error::new(E_FAIL, why))?;
         // SAFETY: a plain Win32 window on this thread with its message loop.
         unsafe {
             let instance = GetModuleHandleW(None)?;

@@ -1,7 +1,6 @@
 //! What the user calls by a name: an app, a folder, a page of System Settings
-//! or a window of Dardo itself, and what lies at a path. Only what is there and
-//! has that name, never the nearest one. An app wins: "Music" is both, and
-//! "Music folder" says which.
+//! or a window of Dardo itself. Only what is there and has that name, never
+//! the nearest one. An app wins: "Music" is both, and "Music folder" says which.
 
 use std::cell::{Ref, RefCell};
 use std::collections::HashMap;
@@ -20,15 +19,10 @@ use objc2_foundation::{NSString, ns_string};
 
 use crate::bundle;
 use crate::pages::{Page, Pages};
-use crate::runs::runs;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Place {
     Folder(PathBuf),
-    /// Its app shows it, and runs nothing for that.
-    File(PathBuf),
-    /// By its path it never opens. See [`runs`].
-    Program(PathBuf),
     App(PathBuf),
     /// In [`SETTINGS`].
     Page(Page),
@@ -97,7 +91,7 @@ impl Places {
             return None;
         }
         if name.starts_with('/') || name.starts_with('~') {
-            return self.at_path(name);
+            return self.folder_at(name);
         }
         if name.contains('/') {
             return None;
@@ -120,21 +114,14 @@ impl Places {
             .or_else(|| app(running(false)))
     }
 
-    /// What lies there.
-    fn at_path(&self, path: &str) -> Option<Place> {
+    /// A path is a folder or nothing: a file or a program never opens.
+    fn folder_at(&self, path: &str) -> Option<Place> {
         let path = match path.strip_prefix('~') {
             Some("") => self.home.clone(),
             Some(rest) => self.home.join(rest.strip_prefix('/')?),
             None => path.into(),
         };
-        // A link can be called as it likes.
-        let real = fs::canonicalize(&path).ok()?;
-        match () {
-            () if is_folder(&real) => Some(Place::Folder(path)),
-            () if !real.is_dir() && !real.is_file() => None,
-            () if runs(&real) => Some(Place::Program(path)),
-            () => Some(Place::File(path)),
-        }
+        is_folder(&path).then_some(Place::Folder(path))
     }
 
     fn folder_called(&self, name: &str) -> Option<Place> {
@@ -399,42 +386,20 @@ mod tests {
     }
 
     #[test]
-    fn a_path_is_the_folder_or_the_file_that_lies_there() {
+    fn a_path_is_a_plain_folder_or_nothing() {
         let mac = mac();
-        let home = mac.folder.path().join("home");
-        fs::write(home.join("Projects/my plan.pdf"), "").unwrap();
-        // A document that is a folder inside.
-        fs::create_dir(home.join("Projects/slides.rtfd")).unwrap();
-        for file in ["Projects/my plan.pdf", "Projects/slides.rtfd"] {
-            let whole = home.join(file);
-            for path in [whole.to_str().unwrap(), &format!(" ~/{file}")] {
-                assert_eq!(mac.find(path), Some(Place::File(whole.clone())), "{path}");
-            }
-        }
+        fs::write(mac.folder.path().join("home/notes.txt"), "").unwrap();
+        let app = mac.install(0, "Tool.app", Called("org.example.tool", "Tool", None));
         for path in [
-            "~/missing.pdf",
-            "~/Projects/my plan",
+            "~/notes.txt",
+            "~/missing",
             "~someone",
-            "Projects/my plan.pdf",
-            "/dev/null",
+            "/etc/passwd",
+            app.to_str().unwrap(),
             "",
             "a\0b",
         ] {
             assert_eq!(mac.find(path), None, "{path}");
-        }
-    }
-
-    #[test]
-    fn what_would_run_something_is_a_program_under_any_name() {
-        let mac = mac();
-        let app = mac.install(0, "Tool.app", Called("org.example.tool", "Tool", None));
-        assert_eq!(mac.find(app.to_str().unwrap()), Some(Place::Program(app.clone())));
-        let home = mac.folder.path().join("home");
-        fs::write(home.join("tidy.command"), "").unwrap();
-        for (leads_to, link) in [(&app, "plan.pdf"), (&home.join("tidy.command"), "notes.txt")] {
-            std::os::unix::fs::symlink(leads_to, home.join(link)).unwrap();
-            let found = mac.find(&format!("~/{link}"));
-            assert_eq!(found, Some(Place::Program(home.join(link))), "{link}");
         }
     }
 

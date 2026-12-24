@@ -5,8 +5,9 @@
 One window filled with one colour, holding a "Name" entry, a password entry
 prefilled with a secret, a "Press me" button and a counter label. Every
 change is written to STATUS_FILE as JSON, so the test can check what the
-client did without reading the screen. The password is never written out.
-The file is there once the window is on the screen.
+client did without reading the screen, and so is where on the screen a hand
+finds the entry and the button. The password is never written out. The file is
+there once the window is on the screen.
 """
 
 import argparse
@@ -38,7 +39,7 @@ def main():
     css.load_from_data(f"window, box {{ background-color: {a.color}; }}".encode())
     Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
-    state = {"pid": os.getpid(), "pressed": 0, "name": "", "focus": ""}
+    state = {"pid": os.getpid(), "pressed": 0, "name": "", "focus": "", "places": {}}
 
     def save():
         tmp = a.status + ".tmp"
@@ -76,6 +77,23 @@ def main():
         save()
         return False
 
+    def look_where():
+        """A window manager can move the window."""
+        _, left, top = win.get_window().get_origin()
+        places = {}
+        for label, widget in (("Name", name), ("Press me", button)):
+            # Near the left edge: the other app lies on the rest.
+            x, y = widget.translate_coordinates(win, 20, widget.get_allocated_height() // 2)
+            places[label] = [left + x, top + y]
+        if places != state["places"]:
+            state["places"] = places
+            save()
+        return True
+
+    def mapped(*_):
+        look_where()
+        GLib.timeout_add(100, look_where)
+
     button.connect("clicked", pressed)
     name.connect("changed", changed)
     name.connect("focus-in-event", focused, "Name")
@@ -83,7 +101,7 @@ def main():
     for w in (name, password, button, counter):
         box.pack_start(w, False, False, 0)
     win.connect("destroy", Gtk.main_quit)
-    win.connect("map-event", lambda *_: save())
+    win.connect("map-event", mapped)
     win.show_all()
     Gtk.main()
     return 0

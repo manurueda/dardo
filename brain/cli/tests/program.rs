@@ -60,6 +60,7 @@ fn a_mistake_in_the_command_is_not_a_failure_of_the_program() {
     assert!(why.starts_with("error: unknown language \"klingon\""), "{why}");
 }
 
+#[cfg(feature = "speech-models")]
 #[test]
 fn it_says_which_speech_models_are_here() {
     let (code, models, _) = ran(&["speech-model"]);

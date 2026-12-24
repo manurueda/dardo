@@ -21,9 +21,12 @@ pub fn run<T>(work: impl Future<Output = T>) -> io::Result<Option<T>> {
 
 async fn told_to_stop() {
     #[cfg(unix)]
-    if let Ok(mut terminate) = signal::unix::signal(signal::unix::SignalKind::terminate()) {
-        let _ = unless(terminate.recv(), signal::ctrl_c()).await;
-        return;
+    let ended = signal::unix::signal(signal::unix::SignalKind::terminate());
+    // Somebody closed the window it runs in. Windows gives it five seconds then.
+    #[cfg(windows)]
+    let ended = signal::windows::ctrl_close();
+    match ended {
+        Ok(mut ended) => drop(unless(ended.recv(), signal::ctrl_c()).await),
+        Err(_) => drop(signal::ctrl_c().await),
     }
-    let _ = signal::ctrl_c().await;
 }
