@@ -485,7 +485,7 @@ dependencies = [
 
 [[package]]
 name = "dardo"
-version = "0.4.78"
+version = "0.4.77"
 dependencies = [
  "dardo-data",
  "dardo-decide",
@@ -538,16 +538,19 @@ name = "dardo-console"
 version = "0.0.0"
 dependencies = [
  "dardo",
+ "dardo-gate",
  "dardo-instant",
  "dardo-kernel",
  "dardo-lines",
  "dardo-picture",
  "dardo-protocol",
  "dardo-text",
+ "libc",
  "serde",
  "serde_json",
  "tempfile",
  "tokio",
+ "windows",
 ]
 
 [[package]]
@@ -704,12 +707,14 @@ dependencies = [
 
 [[package]]
 name = "dardo-linux"
-version = "0.4.78"
+version = "0.4.77"
 dependencies = [
+ "dardo",
  "dardo-console",
  "dardo-lines",
  "dardo-picture",
  "dardo-protocol",
+ "futures-util",
  "pipewire",
  "serde",
  "serde_json",
@@ -738,7 +743,7 @@ dependencies = [
 
 [[package]]
 name = "dardo-mac"
-version = "0.4.78"
+version = "0.4.77"
 dependencies = [
  "dardo",
  "dardo-app",
@@ -783,6 +788,7 @@ dependencies = [
  "tempfile",
  "tokio",
  "url",
+ "windows",
 ]
 
 [[package]]
@@ -1010,12 +1016,13 @@ dependencies = [
 
 [[package]]
 name = "dardo-windows"
-version = "0.4.78"
+version = "0.4.77"
 dependencies = [
  "dardo-console",
  "dardo-lines",
  "dardo-picture",
  "dardo-protocol",
+ "tempfile",
  "windows",
 ]
 

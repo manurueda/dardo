@@ -1,0 +1,10 @@
+Dardo for Windows, a first preview. It does what you ask for, with your mouse and keyboard.
+
+1. Sign in to Claude Code on this computer: https://claude.com/claude-code. Dardo works on your plan. A key in your environment, such as OPENAI_API_KEY, or Ollama will do, too.
+2. Open dardo.exe. It is not signed yet, so Windows warns you: choose "More info", then "Run anyway".
+3. Dardo says who gets to see your screen, and that it uses your mouse and keyboard. Answer y if you agree.
+4. Write what you want done and press Enter. Esc twice stops it.
+
+It is new, so stay with it while it works, and read what it asks in its window. It cannot hear you yet.
+If something does not work, open a terminal in this folder and write: .\dardo.exe doctor
+What it can do and what is missing: https://github.com/manurueda/dardo/tree/main/windows

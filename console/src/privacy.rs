@@ -189,6 +189,10 @@ pub struct AxNode {
     /// `dialog` of every element under it, as on macOS: the gate reads an OK
     /// button under "Delete Report 12? This cannot be undone." as a delete.
     pub dialog: bool,
+    /// Of an element that is told alone (`Accessibility::at` and `focus`): the
+    /// `dialog_text` of the dialog around it. In a tree it is `None`, as the
+    /// dialog itself is there.
+    pub in_dialog: Option<String>,
     pub children: Vec<AxNode>,
 }
 

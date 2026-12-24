@@ -1,32 +1,57 @@
 # Dardo for Windows
 
-One program, for the terminal and the Start menu. The brain is part of it:
+A first preview: one program, for a terminal. The brain is part of it, so
 nothing else has to run, and it opens no port.
+
+`Dardo-for-Windows.zip` holds `dardo.exe` and how to start it. The program is
+not signed yet, so Windows warns you before it starts: choose "More info", then
+"Run anyway". With Smart App Control on, Windows 11 does not start it at all.
 
 ```
 dardo                                      # asks you what to do, time after time
 dardo --text "find the invoice of March"   # does that and ends
+dardo --mode dry-run                       # tells what it would do, and does nothing
 dardo --mode background --private notepad --text "write down the date"
+dardo doctor                               # what works here, and what to fix
 dardo --help
 ```
 
-As it starts, Dardo only tells what it would do. `--mode background` lets
-it act, in the one app `--private` names, without your mouse; `--mode guide`
-explains. `--fake` tries it on a screen that is none, on any system.
+Dardo works with your mouse and keyboard, in any app. Esc twice stops it, and so
+does what you press or click yourself while it works; it then lets go of
+whatever it held. It neither types nor clicks in the terminal that it runs in:
+there its words would be your next request. `--mode background` works in the one
+app `--private` names, without your mouse; `--mode guide` explains. `--fake`
+tries it on a screen that is none, as a dry run, on any system.
+
+What you ask for, it does at once. What you did not ask for, such as to send or
+delete something, it announces in the terminal for five seconds: type `no`,
+type what you want instead, or press Esc twice. For a few things, such as a
+payment, it waits for your `yes`, and no answer within a minute is a no. The
+terminal comes to the front for that, and then the window again that it works
+in. Set `confirmations = true` in `config.toml` and it waits for your yes every
+time. Where nobody can answer, as in a script, it does none of that and says
+what it left.
+
+It opens an app by its name in the Start menu, a folder, a link and a page of
+the settings ("Bluetooth settings"). It finds no tab by its name, as the app
+for the Mac does.
 
 In the background the app gets clicks, drags, text and single keys. No shortcut
 such as Ctrl+S reaches it and nothing stays held down, so Dardo goes through
-its menus and buttons. It opens no app and finds no tab by its name, as the app
-for the Mac does. And what you did not ask for, such as to send or delete
-something, it does not do: a terminal has no way to ask you. It says what it
-left.
+its menus and buttons.
 
-Whoever names no model gets the first that works: a key in the environment, or
-Ollama. The plan of a Claude Code or Codex CLI is not used on Windows: Dardo
-only runs one that nobody else could have put there, and here it cannot tell
-whose file it is. Before the first picture Dardo says who gets to see what,
-and asks for your yes, once per service (kept in `%USERPROFILE%\.dardo`).
-Esc twice stops everything.
+Whoever names no model gets the first that works: a key in the environment, the
+plan of a Claude Code or Codex CLI that is signed in, or Ollama. Before the
+first picture Dardo says who gets to see what and what it uses, and asks for your
+yes, once for each of them (kept in `%USERPROFILE%\.dardo`).
+
+Dardo runs a Claude Code only where nobody else could have put it. It looks
+where its own installer and npm put it and on your PATH, and asks Windows who
+owns the file and its folder, and who may change them: you, administrators and
+Windows itself will do. A folder right in `C:\` does not, unless you took the
+others out: there every user may change what is in it. Nor does one on the
+network. `DARDO_CLAUDE_BIN` names one that is somewhere else, which has to pass
+the same. Of Codex it finds a `codex.exe`, and not the script that npm installs.
 
 `--private` takes the name of the program (`notepad`) and picks its topmost
 window. An app from the Store is found by its own program (`CalculatorApp`),
@@ -49,52 +74,61 @@ Windows.
 | Elements | UI Automation, `ElementFromHandleBuildCache` on the app's windows. What a password field holds, or anything below one, is never read | `uia.rs` |
 | Hands, background | `InvokePattern`, `TogglePattern`, `SelectionItemPattern`, `ExpandCollapsePattern` and `ValuePattern.SetValue`; for points and keys, messages to the app's own windows. The pointer never moves | `uia.rs`, `background.rs` |
 | Hands, drive | `SendInput`, every record marked as the agent's | `keys` |
+| What opens | `shell:AppsFolder`, which is the Start menu, `ms-settings:` and `ShellExecuteW`. An app that runs already only comes to the front | `apps.rs`, console `places.rs` |
+| Whose a program is | `GetSecurityInfo` on the file and its folder: the owner, and everybody who may change it | `program/rights.rs` of `dardo-models` |
 | The user | `WH_KEYBOARD_LL` and `WH_MOUSE_LL` on a thread of their own, which swallow nothing. If that thread ends, so does Dardo. But Windows drops a hook that takes too long without saying so, and then Esc is not seen | `hooks.rs` |
 
-Drive mode, with your mouse and keyboard, is written and tested but not
-offered: nobody has seen it on a real desktop, and in a terminal you have no
-way to answer when the agent asks. What it does: text goes out one character
-at a time with 15 ms between them (faster, Windows 11 Notepad lost and doubled
-some), every point is checked against the app before it is pressed, nothing is
-typed unless that app is in front, and a key or a button of yours stops it and
-lets go of whatever it held.
+In Drive mode text goes out one character at a time with 15 ms between them
+(faster, Windows 11 Notepad lost and doubled some). Before each the hands look
+again: a key of yours, a modifier that you hold or another window in front ends
+the line. With `--private` every point is checked against the app before it is
+pressed, and nothing is typed unless that app is in front.
 
 Dardo does not see Esc while a window that runs as administrator has the
-focus: Windows keeps the keys of such a window from other programs. Click
-another window first.
+focus: Windows keeps the keys of such a window from other programs, and keeps
+the hands of others out of it. Click another window first.
 
 One point is one pixel (per-monitor DPI, version 2). With `--private` the
 session stays on the display that showed most of the app when it started.
 
-## Tests
+## What has been tried
 
-`cargo test -p dardo-windows` runs what decides, on any system. From
-another system, `cargo clippy --target x86_64-pc-windows-msvc -p
-dardo-windows --all-targets` checks the types of the rest.
+`cargo test -p dardo-windows` runs what decides, on any system, and also the
+whole program with its brain (`tests/e2e_windows`): with a stand-in for Claude
+Code (`../console/fixtures/claude.rs`) that replays a script, and with the hands of Drive
+mode on a Windows that is none. There it writes a sentence, clicks a button, and
+is stopped in the middle of a line. From another system, `cargo clippy --target
+x86_64-pc-windows-msvc -p dardo-windows --all-targets` checks the types of the
+rest.
 
-`tests/e2e_windows.rs` needs a real Windows desktop and
-`DARDO_WINDOWS_E2E=1`. It opens a small window of its own
-(`src/bin/fixture.rs`: a field, a password field with a secret in it, a
-button), fills it in with the whole program and a scripted model, and checks
-that the secret is in no list, that every picture is of that window alone, and
-that the agent's own Escape is not taken for yours. **It has not run since the
-brain became part of the program**: so far that was only type-checked, from a
-Mac.
+GitHub runs all of it on Windows Server 2025 with every change
+(`.github/workflows/tests.yml`), and builds and starts the ZIP there before a
+release (`packages.yml`). **Nobody has used it on a Windows of their own yet.**
+
+There, or on a desktop that you can give to it, `DARDO_WINDOWS_E2E=1` lets
+`tests/e2e_windows/desktop.rs` use the mouse and the keyboard. It opens a small
+window of its own (`src/bin/fixture.rs`: a field, a password field with a secret
+in it, a button) and Notepad. The whole program fills in that window without the
+pointer; with the pointer it writes into Notepad, saves with Ctrl+S and presses
+the button. The tests also check that the secret is in no list, that every
+picture is of that window alone, that Esc twice ends a long line, and that the
+agent's own Esc is not taken for yours.
 
 If every build script fails with `LNK1104: cannot open file`, the path of the
 checkout is too long for the linker: set `CARGO_TARGET_DIR` to a short folder.
 
-## The installer
+## The ZIP and the installer
 
 ```
+pwsh windows/packaging/build-zip.ps1
 pwsh windows/packaging/build-msi.ps1
 pwsh windows/packaging/check-msi.ps1 -Msi windows/packaging/out/Dardo-<version>-x64.msi
 ```
 
-The first builds `Dardo-<version>-x64.msi` with WiX 5: `dardo.exe` in
-Program Files and on PATH, and an entry in the Start menu. The program needs
-no Visual C++ runtime and holds no path of the machine that built it; the
-build fails otherwise. The second installs it on a throwaway machine, looks
-for all that, and removes it. Neither signs or publishes anything, so Windows
-will ask before it runs. Neither has run since the brain became part of the
-program.
+The first builds `Dardo-for-Windows.zip`, unpacks it into a new folder and starts
+what is in it. The second builds `Dardo-<version>-x64.msi` with WiX 5:
+`dardo.exe` in Program Files and on PATH, and an entry in the Start menu. The
+third installs that on a throwaway machine, looks for all of it, and removes it.
+The program needs no Visual C++ runtime and holds no path of the machine that
+built it; the build fails otherwise. None of them signs or publishes anything.
+None has run since the brain became part of the program.

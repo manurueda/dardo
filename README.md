@@ -293,9 +293,7 @@ how you are signed in. Check that the terms of your plan allow it.
   there is no time to say no.
 - It stops when you touch the mouse or the keyboard, unless it works in the
   background.
-- It never locks the Mac, logs you out or forces an app to quit. A file opens by
-  its path, unless it would run something: a script, an installer or a disk image
-  you open yourself.
+- It never locks the Mac, logs you out or forces an app to quit.
 - At the end it looks at the screen again. If it cannot see that it worked, it
   says so.
 
@@ -353,10 +351,11 @@ as [protocol](protocol/README.md) says. What the app does not show can be set in
 ## Windows and Linux
 
 There is a terminal program for [Windows](windows/README.md) and one for
-[Linux](linux/README.md), with the same brain and without voice. They act in the
-background, in one app that you name: on Windows with clicks, text and single
-keys, on Linux through what accessibility lists. They compile, and what they
-decide is tested, but **nobody has run them on a real desktop yet**. A shortcut
+[Linux](linux/README.md), with the same brain and without voice. They work with
+your mouse and keyboard in any app, or in the background in one app that you
+name: on Windows with clicks, text and single keys, on Linux through what
+accessibility lists. They compile, and what they decide is tested, but **nobody
+has run them on a real desktop yet**. A shortcut
 that you tell them holds until the program ends. One that is to stay goes into
 `config.toml`, as `mail = "open Gmail"` under `[shortcuts]`.
 

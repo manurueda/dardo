@@ -1717,6 +1717,5 @@ async fn a_high_score_is_no_question_for_what_they_asked() {
 #[tokio::test]
 async fn what_nobody_can_check_asks_whatever_they_said() {
     let desk = desk_on(Platform::Windows);
-    let lines = [("press win+r", None), ("press win+l", None)];
-    assert_eq!(questions_after("sí", &desk, &lines).await, [true, true]);
+    assert_eq!(questions_after("sí", &desk, &[("press win+r", None)]).await, [true]);
 }

@@ -27,7 +27,6 @@ mod name;
 mod news;
 mod not_done;
 mod orders;
-mod path;
 mod pattern;
 mod phrase;
 mod pointer;

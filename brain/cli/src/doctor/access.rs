@@ -414,19 +414,21 @@ mod tests {
     #[tokio::test]
     async fn push_to_talk_says_what_it_needs() {
         let away = ("DARDO_WHISPER_LOCAL_BASE_URL", "http://192.168.1.20:8178/v1");
+        let no_key = format!(
+            "needs GEMINI_API_KEY, which is not set. Set GEMINI_API_KEY in your environment. Or keep the voice on this \
+             computer with a speech model. {HOW_TO_GET_ONE}"
+        );
         for (stt, state, problem) in [
             ("openai:x", "key found in $OPENAI_API_KEY", ""),
-            (
-                "gemini:",
-                "key missing (GEMINI_API_KEY | GOOGLE_API_KEY)",
-                "needs GEMINI_API_KEY, which is not set. Set GEMINI_API_KEY in your environment. Or keep the voice on \
-                 this computer with a speech model. Run: dardo speech-model install",
-            ),
+            ("gemini:", "key missing (GEMINI_API_KEY | GOOGLE_API_KEY)", &no_key),
+            // Without their engine there is no model, by whatever name.
+            #[cfg(feature = "speech-models")]
             (
                 "Parakeet:v3",
                 "not downloaded",
                 "is not downloaded. Run: dardo speech-model install parakeet:v3",
             ),
+            #[cfg(feature = "speech-models")]
             (
                 "whisper:turbo",
                 "Dardo does not run whisper:turbo",
@@ -505,6 +507,7 @@ mod tests {
     #[tokio::test]
     async fn live_sends_no_voice_that_has_to_stay_here() {
         let here = "cohere:transcribe-2-nano";
+        let no_model = format!("needs a speech model on this computer. {HOW_TO_GET_ONE}");
         for (live, stt, signed_in, state, problem) in [
             ("off", here, true, "nobody runs it", ""),
             ("gemini-live:x", "openai:x", true, "key found in $GEMINI_API_KEY", ""),
@@ -535,7 +538,7 @@ mod tests {
                 here,
                 true,
                 "no speech model is on this computer",
-                "needs a speech model on this computer. Run: dardo speech-model install",
+                &no_model,
             ),
             (
                 "claude-code:",

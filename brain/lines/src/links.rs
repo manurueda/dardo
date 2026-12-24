@@ -1,5 +1,4 @@
-//! What `open` opens: an app or a folder by its name, a file by its path, or a
-//! link.
+//! What `open` opens: an app or a folder by its name, or a link.
 
 use std::net::Ipv6Addr;
 use std::sync::LazyLock;
@@ -30,25 +29,11 @@ pub fn link_error(name: &str) -> Option<String> {
     (!is_right || !is_plain(link)).then(|| NotDone::OpenInvalidUrl.saying(INVALID))
 }
 
-/// The path in a link to a file of this computer, as a browser shows it for a
-/// page that lies there. Models write it so, too.
-pub fn file_in(link: &str) -> Option<String> {
-    let (scheme, rest) = parts(strip(link))?;
-    let path = match rest.strip_prefix("//") {
-        Some(rest) => rest.strip_prefix("localhost").unwrap_or(rest),
-        None => rest,
-    };
-    // What comes after these is for the page.
-    let path = path.split(['?', '#']).next()?;
-    let is_here = scheme == "file" && path.starts_with('/') && !path.starts_with("//");
-    is_here.then(|| decoded(path)).flatten()
-}
-
-/// `https`, and what comes after its colon.
+/// `https`, and what comes after its colon. One letter is a drive of Windows: `C:\Users`.
 fn parts(link: &str) -> Option<(String, &str)> {
     let (scheme, rest) = link.split_once(':')?;
     let is_scheme = |c: char| c.is_ascii_alphanumeric() || matches!(c, '+' | '.' | '-');
-    let begins = scheme.starts_with(|c: char| c.is_ascii_alphabetic());
+    let begins = scheme.len() > 1 && scheme.starts_with(|c: char| c.is_ascii_alphabetic());
     (begins && scheme.chars().all(is_scheme)).then(|| (scheme.to_ascii_lowercase(), rest))
 }
 
@@ -161,27 +146,9 @@ mod tests {
     }
 
     #[test]
-    fn a_link_to_a_file_has_its_path() {
-        for (link, path) in [
-            ("file:///notes/plan.pdf", Some("/notes/plan.pdf")),
-            (" FILE:///my%20notes/a.html?day=2#end", Some("/my notes/a.html")),
-            ("file://localhost/notes/", Some("/notes/")),
-            ("file:/notes", Some("/notes")),
-            // Of another computer, or of nobody knows where.
-            ("file://server/notes", None),
-            ("file:////server/notes", None),
-            ("file:notes", None),
-            ("file:///a%zz", None),
-            ("https://example.org/a", None),
-            ("/notes/plan.pdf", None),
-        ] {
-            assert_eq!(file_in(link).as_deref(), path, "{link}");
-        }
-    }
-
-    #[test]
     fn a_name_with_a_scheme_is_a_link() {
         assert!(is_link(" https://example.org") && is_link("file:x"));
         assert!(!is_link("Notes") && !is_link("1:2") && !is_link("a b: c"));
+        assert!(!is_link("C:\\Users") && !is_link("d:"));
     }
 }

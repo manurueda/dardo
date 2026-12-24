@@ -1,15 +1,17 @@
-//! When Drive mode may post at all: while the user holds no modifier and, with one
-//! app chosen, only on that app's window.
+//! When Drive mode may post at all: while the user holds no modifier, never in the
+//! terminal that Dardo runs in and, with one app chosen, only on that app's window.
 
 use dardo_console::plan::{Held, PlannedEvent};
 
-use super::{Vk, virtual_key};
+use super::{Vk, is_media, virtual_key};
 
 /// Left and right Shift, Ctrl, Alt and Windows keys: input must not start
 /// while the user holds one, or plain input would become a different
 /// shortcut. Side-specific codes, so a key the agent itself holds (left
 /// Ctrl for `hold control`) is told apart from the other side.
 pub const MODIFIER_VKS: [u16; 8] = [0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5, 0x5B, 0x5C];
+
+const WIN_AND_ALT: [u16; 4] = [0x5B, 0x5C, 0xA4, 0xA5];
 
 /// Drive mode never starts while the user holds Shift, Ctrl, Alt or Win:
 /// plain agent input would combine with it into another shortcut.
@@ -32,6 +34,67 @@ pub fn held_vks(held: &Held) -> Vec<u16> {
             _ => None,
         })
         .collect()
+}
+
+/// What is typed in the terminal that Dardo runs in waits there, to be the next
+/// thing that the user asks for, or their yes. It is in front when a task begins.
+/// Shortcuts with Win or Alt are for Windows, and the way to another window, as
+/// is a click there: what comes after that is looked at while it is typed. A click
+/// in the terminal itself can begin to select text, and until that ends a classic
+/// console lets nobody write in it: Dardo would stand still.
+pub fn keep_out_of_our_terminal(
+    events: &[PlannedEvent],
+    held: &Held,
+    mut in_front: bool,
+    mut pointer: (f64, f64),
+    is_ours: &dyn Fn(f64, f64) -> bool,
+) -> Result<(), String> {
+    let mut down = held_vks(held);
+    for event in events {
+        let vk = match event {
+            PlannedEvent::MouseMove { x, y } => {
+                pointer = (*x, *y);
+                continue;
+            }
+            PlannedEvent::MouseDown { .. } if is_ours(pointer.0, pointer.1) => {
+                return Err(
+                    "off_target_window: that is the terminal that Dardo runs in, which takes no clicks of the \
+                            agent. Open the app you mean instead"
+                        .into(),
+                );
+            }
+            PlannedEvent::MouseDown { .. } => {
+                in_front = false;
+                continue;
+            }
+            PlannedEvent::KeyUp { key } => {
+                if let Ok(Vk::Code(vk)) = virtual_key(key) {
+                    down.retain(|held| *held != vk);
+                }
+                continue;
+            }
+            PlannedEvent::Unicode { text } if text.is_empty() => continue,
+            PlannedEvent::Unicode { .. } => None,
+            PlannedEvent::KeyDown { key } => match virtual_key(key)? {
+                Vk::Code(vk) => Some(vk),
+                Vk::NeedsLayout(_) => None,
+            },
+            PlannedEvent::MouseUp { .. } | PlannedEvent::Scroll { .. } | PlannedEvent::Sleep { .. } => continue,
+        };
+        match vk {
+            Some(vk) if MODIFIER_VKS.contains(&vk) => down.push(vk),
+            _ if !in_front => {}
+            Some(vk) if is_media(vk) || down.iter().any(|held| WIN_AND_ALT.contains(held)) => {}
+            _ => {
+                return Err(
+                    "off_target_window: the window in front is the terminal that Dardo runs in, which takes no \
+                            keys of the agent. Click the window you mean first, or open its app"
+                        .into(),
+                );
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Private mode in drive: every point the pointer moves to, presses or
@@ -100,6 +163,75 @@ mod tests {
         // The user holding the other ctrl, or shift, still blocks.
         assert!(modifier_guard(&|vk| vk == 0xA2 || vk == 0xA3, &agent).is_err());
         assert!(modifier_guard(&|vk| vk == 0xA2 || vk == 0xA0, &agent).is_err());
+    }
+
+    #[test]
+    fn nothing_is_typed_in_the_terminal_that_asks_the_user() {
+        let press = |keys: &[&'static str]| {
+            let down = keys.iter().map(|key| PlannedEvent::KeyDown { key });
+            let up = keys.iter().rev().map(|key| PlannedEvent::KeyUp { key });
+            down.chain(up).collect::<Vec<_>>()
+        };
+        let text = |text: &str| PlannedEvent::Unicode { text: text.into() };
+        let elsewhere = |_: f64, _: f64| false;
+        let nothing = Held::default();
+        let refused =
+            |events: &[PlannedEvent]| keep_out_of_our_terminal(events, &nothing, true, (0.0, 0.0), &elsewhere).is_err();
+        assert!(refused(&[text("y\n")]));
+        for keys in [&["return"][..], &["y"], &["control", "v"], &["shift", "a"], &[";"]] {
+            assert!(refused(&press(keys)), "{keys:?}");
+        }
+        // A key of Windows itself, and what comes after it.
+        for keys in [
+            &["cmd"][..],
+            &["cmd", "r"],
+            &["option", "tab"],
+            &["volumeup"],
+            &["control"],
+        ] {
+            assert!(!refused(&press(keys)), "{keys:?}");
+        }
+        assert!(
+            refused(&[press(&["cmd"]), press(&["return"])].concat()),
+            "it was let go of"
+        );
+        // A click may bring another window to the front.
+        let click = [
+            PlannedEvent::MouseMove { x: 1.0, y: 1.0 },
+            PlannedEvent::MouseDown { button: Button::Left },
+            PlannedEvent::MouseUp { button: Button::Left },
+            text("hi"),
+        ];
+        assert!(!refused(&click));
+        // `hold option`, and then `press tab`.
+        let mut held = Held::default();
+        held.apply(&PlannedEvent::KeyDown { key: "option" });
+        assert!(keep_out_of_our_terminal(&press(&["tab"]), &held, true, (0.0, 0.0), &elsewhere).is_ok());
+        // Somebody works in another window.
+        assert!(keep_out_of_our_terminal(&[text("y\n")], &nothing, false, (0.0, 0.0), &elsewhere).is_ok());
+    }
+
+    #[test]
+    fn no_click_lands_in_the_terminal_that_shows_what_dardo_says() {
+        let is_ours = |x: f64, _: f64| x < 400.0;
+        let at = |x| PlannedEvent::MouseMove { x, y: 1.0 };
+        let down = PlannedEvent::MouseDown { button: Button::Left };
+        let up = PlannedEvent::MouseUp { button: Button::Left };
+        let refused = |events: &[PlannedEvent], pointer| {
+            keep_out_of_our_terminal(events, &Held::default(), false, (pointer, 1.0), &is_ours).is_err()
+        };
+        assert!(refused(&[at(399.0), down.clone(), up.clone()], 900.0));
+        assert!(
+            refused(std::slice::from_ref(&down), 399.0),
+            "where the pointer is already"
+        );
+        assert!(refused(
+            &[at(500.0), down.clone(), up.clone(), at(1.0), down.clone()],
+            900.0
+        ));
+        // To pass over it, to look further up in it and to let go there is fine.
+        let scroll = PlannedEvent::Scroll { dx: 0, dy: 1 };
+        assert!(!refused(&[at(500.0), down, at(1.0), up, scroll], 1.0));
     }
 
     #[test]

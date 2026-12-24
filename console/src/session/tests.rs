@@ -1,3 +1,7 @@
+mod asking;
+mod blind;
+mod opening;
+
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
@@ -47,6 +51,8 @@ fn with(mode: Mode, app: Option<&str>, platform: Platform, change: impl FnOnce(&
         mode,
         scope,
         max_width: 1280,
+        answers: true,
+        asks_first: false,
     };
     World {
         client: Client::new(terms, link, backends, Box::new(move || Ok(theirs.take()))),
@@ -162,13 +168,36 @@ fn it_says_first_what_the_user_agreed_to() {
     );
     assert_eq!(app["platform"], "windows");
     assert_eq!(app["target_app"], "Notes");
-    assert_eq!(app["capabilities"], json!(["ax.query", "ax.elements"]));
+    assert_eq!(app["capabilities"], json!(["ax.query", "ax.elements", "countdown"]));
 
     let drive = greeting(Mode::Drive, None, Platform::Windows);
     assert_eq!(
         (&drive["mode"], &drive["drive_consent"]),
         (&json!("drive"), &json!(true))
     );
+    assert_eq!(drive["capabilities"], json!(["ax.app", "countdown"]));
+}
+
+/// What they asked for runs at once, and of the rest they hear before it runs.
+#[test]
+fn nothing_goes_by_itself_where_nobody_could_stop_it() {
+    let asks_first = |mode, answers, wants| {
+        let world = world(mode, Some("Notes"));
+        let terms = Terms {
+            answers,
+            asks_first: wants,
+            ..world.client.terms.clone()
+        };
+        terms.greeting().confirmations
+    };
+    for mode in [Mode::Drive, Mode::Background] {
+        assert_eq!(asks_first(mode, true, false), Some(false));
+        assert_eq!(asks_first(mode, true, true), Some(true));
+        assert_eq!(asks_first(mode, false, false), Some(true));
+    }
+    for mode in [Mode::DryRun, Mode::Guide] {
+        assert_eq!(asks_first(mode, true, false), None);
+    }
 }
 
 #[test]
@@ -219,7 +248,7 @@ fn next_look(world: &mut World) -> (usize, Duration) {
 }
 
 #[test]
-fn after_a_deed_it_looks_often_until_something_changes() {
+fn after_a_deed_it_looks_often_and_shows_each_change() {
     let world = world(Mode::Background, Some("Notes"));
     *world.fakes.tree.borrow_mut() = form();
     let mut world = world.at_work();
@@ -233,12 +262,14 @@ fn after_a_deed_it_looks_often_until_something_changes() {
         assert_eq!(next_look(&mut world), (0, LOOK_AGAIN));
     }
     assert_eq!(world.fakes.ax_reads.borrow().len(), reads, "the app is left in peace");
-    world.fakes.screen.borrow_mut().rgb.fill(9);
-    assert_eq!(next_look(&mut world), (1, PICTURE_EVERY));
+    // First the button is pressed, and then comes what it does.
+    for color in [9, 10] {
+        world.fakes.screen.borrow_mut().rgb.fill(color);
+        assert_eq!(next_look(&mut world), (1, LOOK_AGAIN));
+        assert_eq!(next_look(&mut world), (0, LOOK_AGAIN));
+    }
 
-    // Not for ever, if nothing comes of it.
-    assert_eq!(world.use_element("press #1", 1), "ok");
-    assert_eq!(next_look(&mut world), (0, LOOK_AGAIN));
+    // Not for ever.
     world.client.expects = Some(world.client.link.now());
     assert_eq!(next_look(&mut world), (1, PICTURE_EVERY));
 }
@@ -473,15 +504,6 @@ fn an_element_that_is_another_by_now_is_left_alone() {
 }
 
 #[test]
-fn only_the_app_it_is_about_may_be_opened() {
-    let mut about_one = world(Mode::Background, Some("notepad")).at_work();
-    assert_eq!(about_one.does(&["open \"Mail\""]), ["off_target_app"]);
-    let cannot = "bad_command: this client cannot open apps or folders yet";
-    assert_eq!(about_one.does(&["open \"Notepad.exe\""]), [cannot]);
-    assert_eq!(world(Mode::Drive, None).at_work().does(&["open \"Mail\""]), [cannot]);
-}
-
-#[test]
 fn it_knows_no_tabs_by_their_name() {
     let cannot = "bad_command: this client cannot go to a tab by its name yet";
     for (mode, answer) in [(Mode::Drive, cannot), (Mode::DryRun, "ok")] {
@@ -496,19 +518,6 @@ fn guide_never_acts() {
     assert_eq!(done, ["ok", "ok", "bad_command: guide mode never acts"]);
     assert!(world.posted().is_empty());
     assert_eq!(world.client.words()[0], "point 10 20 \"Save\"");
-}
-
-#[test]
-fn a_question_nobody_can_be_asked_is_answered_no() {
-    let mut world = world(Mode::Background, Some("Notes")).at_work();
-    let question = json!({"confirm_id": "c", "cmd_id": "1", "summary": "Send the message", "countdown_s": 9});
-    world.brain.say("confirm.request", question);
-    world.client.pump(Duration::ZERO).unwrap();
-    assert_eq!(
-        world.brain.told("confirm.reply"),
-        [json!({"confirm_id": "c", "approved": false})]
-    );
-    assert!(world.client.words()[0].ends_with("Send the message"));
 }
 
 #[test]

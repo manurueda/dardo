@@ -1,29 +1,30 @@
 //! On a real Windows desktop: the screen, the elements, the hands and the
-//! hooks against a small window of our own, and then the whole program with
-//! its real brain, whose model plays a script.
+//! hooks against a small window of our own, and then the whole program.
 //!
 //! It injects input and looks at the screen, so it only runs with
 //! DARDO_WINDOWS_E2E=1, on a desktop you can give to it.
-#![cfg(windows)]
 
-use std::io::{BufRead, BufReader};
-use std::process::{Child, Command, Stdio};
-use std::sync::mpsc::{Receiver, channel};
 use std::thread::{self, sleep};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use dardo_console::backend::Frame;
 use dardo_console::plan::{Button, Mapping, PlannedEvent};
-use dardo_console::privacy::{CaptureScope, TargetBinding, element_table, plan_capture};
+use dardo_console::privacy::{CaptureScope, element_table, plan_capture};
 use dardo_console::safety::{Decision, InputArbiter};
 use dardo_console::testing::{Computer, Script};
 use dardo_protocol::Mode;
-use dardo_windows::keys::EXTRA_INFO;
+use dardo_windows::keys::{EXTRA_INFO, MODIFIER_VKS};
 use dardo_windows::{WINDOWS, win};
+use windows::Win32::UI::Input::KeyboardAndMouse::{
+    GetAsyncKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_KEYUP, SendInput,
+    VK_ESCAPE,
+};
+
+use crate::home;
+use crate::opened::{Fixture, NAME, Notepad, wait_for};
 
 /// What is in the password field of the window.
 const SECRET: &str = "fixture-secret-7f3a";
-const NAME: &str = "dardo-fixture";
 
 fn enabled() -> bool {
     let enabled = std::env::var("DARDO_WINDOWS_E2E").as_deref() == Ok("1");
@@ -31,54 +32,6 @@ fn enabled() -> bool {
         eprintln!("skipped: set DARDO_WINDOWS_E2E=1 on a Windows desktop you can give to the test");
     }
     enabled
-}
-
-/// Our window: a name, a password and a button.
-struct Fixture {
-    process: Child,
-    said: Receiver<String>,
-    target: TargetBinding,
-}
-
-impl Fixture {
-    fn open() -> Fixture {
-        let mut process = Command::new(env!("CARGO_BIN_EXE_dardo-fixture"))
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .spawn()
-            .expect("the window's program");
-        let out = process.stdout.take().unwrap();
-        let (tell, said) = channel();
-        thread::spawn(move || {
-            for line in BufReader::new(out).lines().map_while(Result::ok) {
-                if tell.send(line).is_err() {
-                    break;
-                }
-            }
-        });
-        let ready = said.recv_timeout(Duration::from_secs(10)).expect("a window");
-        let pid: u32 = ready
-            .strip_prefix("ready pid=")
-            .and_then(|pid| pid.parse().ok())
-            .expect(&ready);
-        let too_late = Instant::now() + Duration::from_secs(10);
-        let target = loop {
-            match win::find_target(NAME) {
-                Ok(target) => break target,
-                Err(why) if Instant::now() > too_late => panic!("{why}"),
-                Err(_) => sleep(Duration::from_millis(100)),
-            }
-        };
-        assert_eq!(target.pid, pid);
-        Fixture { process, said, target }
-    }
-}
-
-impl Drop for Fixture {
-    fn drop(&mut self) {
-        let _ = self.process.kill();
-        let _ = self.process.wait();
-    }
 }
 
 #[test]
@@ -145,11 +98,19 @@ fn the_whole_program_fills_in_a_form_without_the_pointer() {
     );
 }
 
+/// More than once, and each time in a thread that ends: that is when the capture
+/// lost its code under its feet, about every second time.
 #[test]
 fn the_whole_screen_is_the_main_display() {
     if !enabled() {
         return;
     }
+    for _ in 0..8 {
+        thread::spawn(sees_the_main_display).join().unwrap();
+    }
+}
+
+fn sees_the_main_display() {
     // Each step is told first: a crash in native code names its call.
     eprintln!("capture: backends");
     win::init().unwrap();
@@ -163,60 +124,116 @@ fn the_whole_screen_is_the_main_display() {
     assert_eq!(owner, None);
 }
 
+/// Twice, on the keyboard of this computer. `mark` tells whose it is.
+fn press_escape_twice(mark: usize) {
+    let escape = |flags| INPUT {
+        r#type: INPUT_KEYBOARD,
+        Anonymous: INPUT_0 {
+            ki: KEYBDINPUT {
+                wVk: VK_ESCAPE,
+                wScan: 0,
+                dwFlags: flags,
+                time: 0,
+                dwExtraInfo: mark,
+            },
+        },
+    };
+    for _ in 0..2 {
+        let inputs = [escape(KEYBD_EVENT_FLAGS(0)), escape(KEYEVENTF_KEYUP)];
+        // SAFETY: two initialized keyboard records.
+        unsafe { SendInput(&inputs, size_of::<INPUT>() as i32) };
+        sleep(Duration::from_millis(50));
+    }
+}
+
 #[test]
 fn the_hooks_tell_the_escape_of_the_user_from_that_of_the_agent() {
     if !enabled() {
         return;
     }
-    use windows::Win32::UI::Input::KeyboardAndMouse::{
-        INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_KEYUP, SendInput, VK_ESCAPE,
-    };
     let monitor = win::monitor::Monitor::start().unwrap();
-    let press_twice = |mark: usize| {
-        let escape = |flags| INPUT {
-            r#type: INPUT_KEYBOARD,
-            Anonymous: INPUT_0 {
-                ki: KEYBDINPUT {
-                    wVk: VK_ESCAPE,
-                    wScan: 0,
-                    dwFlags: flags,
-                    time: 0,
-                    dwExtraInfo: mark,
-                },
-            },
-        };
-        for _ in 0..2 {
-            let inputs = [escape(KEYBD_EVENT_FLAGS(0)), escape(KEYEVENTF_KEYUP)];
-            // SAFETY: two initialized keyboard records.
-            unsafe { SendInput(&inputs, size_of::<INPUT>() as i32) };
-            sleep(Duration::from_millis(50));
-        }
+    let decided = |mark| {
+        press_escape_twice(mark);
         sleep(Duration::from_millis(200));
         let mut arbiter = InputArbiter::default();
         let events = monitor.drain().unwrap().into_iter();
         events.map(|event| arbiter.observe(event, true)).collect::<Vec<_>>()
     };
-    let agent = press_twice(EXTRA_INFO);
+    let agent = decided(EXTRA_INFO);
     assert!(
         !agent.is_empty() && agent.iter().all(|decision| *decision == Decision::Ignore),
         "{agent:?}"
     );
-    let user = press_twice(0);
+    let user = decided(0);
     assert!(user.contains(&Decision::StopAll), "{user:?}");
 }
 
-/// The program does not offer Drive mode yet: this is its hands alone.
+/// As it is for a user: their Notepad, their pointer and their keyboard.
+#[test]
+fn the_whole_program_writes_into_notepad_and_clicks_a_button() {
+    if !enabled() {
+        return;
+    }
+    win::init().unwrap();
+    let (notepad, fixture) = (Notepad::open(), Fixture::open());
+    let (told, end) = drive(&[
+        &format!(
+            "click {}\ntype \"A café for two, please\\nThank you\"\npress ctrl+s\nclick {}",
+            Notepad::TEXT,
+            Fixture::BUTTON
+        ),
+        "done \"Written and pressed\"",
+    ]);
+    assert_eq!(end, Ok(()), "{told:?}");
+    assert_eq!(notepad.saved(), "A café for two, please\r\nThank you", "{told:?}");
+    let pressed = fixture.said.recv_timeout(Duration::from_secs(5));
+    assert_eq!(pressed.as_deref(), Ok("pressed name="), "{told:?}");
+    assert!(nothing_is_down());
+}
+
+#[test]
+fn escape_twice_ends_a_long_line_on_a_real_keyboard() {
+    if !enabled() {
+        return;
+    }
+    win::init().unwrap();
+    let fixture = Fixture::open();
+    let line = format!("click {}\ntype \"{}\"", Fixture::FIELD, "a".repeat(300));
+    let program = thread::spawn(move || drive(&[&line, "done \"Written\""]));
+    wait_for("letter", || (!fixture.name().is_empty()).then_some(()));
+    press_escape_twice(0);
+    let (told, end) = program.join().unwrap();
+    let typed = fixture.name();
+    assert!(end.is_err() && typed.len() < 300, "{typed}: {told:?}");
+    assert!(nothing_is_down());
+}
+
+/// In the pixels of this screen, whatever its size.
+fn drive(replies: &[&str]) -> (Vec<String>, Result<(), String>) {
+    home(replies).run(&WINDOWS, Mode::Drive, &["--max-width", "7680"])
+}
+
+fn is_down(vk: u16) -> bool {
+    // SAFETY: only reads the state of a key.
+    let state = unsafe { GetAsyncKeyState(vk.into()) };
+    // Its highest bit.
+    state < 0
+}
+
+fn nothing_is_down() -> bool {
+    !MODIFIER_VKS.iter().any(|vk| is_down(*vk))
+}
+
+/// This is its hands alone.
 #[test]
 fn what_drive_mode_holds_is_let_go_of_and_stays_on_the_app() {
     if !enabled() {
         return;
     }
-    use windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState;
     win::init().unwrap();
     let fixture = Fixture::open();
     let mut hands = win::backends(Some(fixture.target)).unwrap().input;
-    // SAFETY: only reads the state of a key.
-    let shift_is_down = || unsafe { GetAsyncKeyState(0xA0) } < 0;
+    let shift_is_down = || is_down(0xA0);
 
     let hold = [PlannedEvent::KeyDown { key: "shift" }];
     hands.post(&hold, Mode::Drive, None).unwrap();

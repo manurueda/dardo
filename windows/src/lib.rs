@@ -13,12 +13,15 @@
 //!   about an element, and window messages for the others: the pointer of the
 //!   user never moves ([`background`]). In Drive mode SendInput, marked as the
 //!   agent's own and refused while the user holds a modifier ([`keys`]).
+//! - its apps, by the names of the Start menu, its folders and the pages of its
+//!   settings ([`apps`], `win::open`).
 //! - its user: low-level hooks for the keyboard and the mouse, so that Esc
 //!   twice stops everything ([`hooks`], `win::monitor`).
 //!
 //! Whatever decides something is plain Rust and tested on any system. The
 //! module `win` only calls Windows, and is compiled there.
 
+pub mod apps;
 pub mod background;
 pub mod frame;
 pub mod hooks;
@@ -36,9 +39,8 @@ use dardo_protocol::brain::Platform;
 pub const WINDOWS: System = System {
     name: concat!("dardo-windows/", env!("CARGO_PKG_VERSION")),
     platform: Platform::Windows,
-    how_to_stop: "Windows draws a yellow border around what Dardo looks at. Press Esc twice to stop it. While a \
-                  window that runs as administrator has the focus Dardo cannot see that: click another window \
-                  first, or close this one.",
+    how_to_stop: "Windows draws a yellow border around what Dardo looks at. While a window that runs as \
+                  administrator has the focus, Dardo does not see Esc: click another window first, or close this one.",
     open,
 };
 

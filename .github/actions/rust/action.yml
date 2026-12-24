@@ -8,6 +8,9 @@ inputs:
   cache:
     description: The name of the cache
     required: true
+  like:
+    description: The name of another to start from, while there is none
+    default: ""
 
 outputs:
   hit:
@@ -36,8 +39,7 @@ runs:
         path: |
           ~/.cargo/registry
           target
-        key: ${{ runner.os }}-${{ runner.arch }}-${{ inputs.version }}-${{ inputs.cache }}-${{ steps.rust.outputs.others }}
-        # First the same part with other crates, and then whatever there is.
+        key: ${{ runner.os }}-${{ runner.arch }}-${{ inputs.version }}-${{ steps.rust.outputs.others }}-${{ inputs.cache }}
         restore-keys: |
-          ${{ runner.os }}-${{ runner.arch }}-${{ inputs.version }}-${{ inputs.cache }}-
-          ${{ runner.os }}-${{ runner.arch }}-${{ inputs.version }}-
+          ${{ runner.os }}-${{ runner.arch }}-${{ inputs.version }}-${{ steps.rust.outputs.others }}-${{ inputs.like }}
+          ${{ runner.os }}-${{ runner.arch }}-${{ inputs.version }}-${{ steps.rust.outputs.others }}-

@@ -10,13 +10,17 @@
 //!   number and the moment it was made): their own pixmaps on black, and only
 //!   once the app has drawn into them ([`windows`]), or the one window the
 //!   user picks in the dialog.
-//! - its elements, with AT-SPI: only of the app's own connections to the bus,
-//!   checked again for every name met on the way, and never what a password
-//!   field holds ([`atspi`], [`ax`]). A session of the whole screen does not
-//!   touch AT-SPI at all.
-//! - its hands. In Background mode the actions of AT-SPI, and nothing else:
+//! - its elements, with AT-SPI ([`atspi`]), and never what a password field
+//!   holds. In Private mode all of them, only of the app's own connections to
+//!   the bus, checked again for every name met on the way ([`ax`]). Of the whole
+//!   screen the one that a click would press and the one that has the keys,
+//!   without what is written in it ([`whole_screen`]).
+//! - its hands ([`hands`]), which type nothing into the terminal that Dardo
+//!   runs in. In Background mode the actions of AT-SPI, and nothing else:
 //!   the pointer of the user never moves. In Drive mode XTest, or the
 //!   RemoteDesktop portal ([`input`], [`keysyms`]).
+//! - its apps and the pages of its settings, from their `.desktop` files, its
+//!   folders, and on X11 the windows that are open ([`open`]).
 //! - its user: Esc twice from the raw events of XInput2, or the shortcut the
 //!   user confirms for the GlobalShortcuts portal ([`monitor`]). A mode that
 //!   acts does not start without one of them.
@@ -27,13 +31,16 @@
 pub mod atspi;
 pub mod ax;
 pub mod display;
+pub mod hands;
 pub mod input;
 pub mod keysyms;
 pub mod monitor;
+pub mod open;
 pub mod pixels;
 pub mod portal;
 pub mod proc;
 pub mod target;
+pub mod whole_screen;
 pub mod windows;
 
 #[cfg(target_os = "linux")]
@@ -55,8 +62,8 @@ use desktop::open;
 pub const LINUX: System = System {
     name: concat!("dardo-linux/", env!("CARGO_PKG_VERSION")),
     platform: Platform::Linux,
-    how_to_stop: "Press Esc twice to stop it. On Wayland no program sees your keys: use the shortcut your desktop \
-                  asks you to confirm when it starts.",
+    how_to_stop: "On Wayland no program sees your keys: use the shortcut instead that your desktop asks you to \
+                  confirm.",
     open,
 };
 

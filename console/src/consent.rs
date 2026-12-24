@@ -1,5 +1,6 @@
-//! Who gets to see the screen, and the user's yes to it. It is asked for
-//! once: again only when somebody new would see it.
+//! Who gets to see the screen, whether Dardo uses the mouse and the keyboard,
+//! and the user's yes to it. It is asked for once: again only when somebody
+//! new would see it, or when Dardo only looked until then.
 
 use std::path::PathBuf;
 
@@ -9,7 +10,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::terminal::Terminal;
 
-/// Whom the user has agreed to, on this computer.
+/// What it uses in Drive mode, as the user reads it when that is new.
+const HANDS: &str = "your mouse and keyboard";
+
+/// What the user has agreed to, on this computer: whom, and [`HANDS`].
 #[derive(Debug, Default, Serialize, Deserialize)]
 struct Agreed {
     accepted: Vec<String>,
@@ -19,24 +23,32 @@ pub struct Sharing {
     /// The part of the screen.
     pub what: String,
     pub whom: Vec<String>,
+    /// It uses their mouse and keyboard.
+    pub hands: bool,
 }
 
 impl Sharing {
-    /// In a sentence for the user.
-    pub fn sentence(&self) -> String {
+    /// For the user: a sentence on who sees it, and one on what is used.
+    pub fn sentences(&self) -> [String; 2] {
         let what = &self.what;
-        match and(&self.whom) {
+        let sees = match and(&self.whom) {
             Some(whom) => format!("While it works, Dardo sends {what} and what you ask for to {whom}."),
             None => format!("While it works, Dardo looks at {what}. Nothing leaves this computer."),
-        }
+        };
+        let uses = match self.hands {
+            true => format!("It uses {HANDS}, and Esc twice stops it."),
+            false => "Esc twice stops it.".into(),
+        };
+        [sees, uses]
     }
 
     /// `yes`: the user gave it with the command.
     pub fn settle(&self, env: &Env, yes: bool, terminal: &mut dyn Terminal) -> Result<(), String> {
         let file = file(env);
         let agreed = read(&file);
-        let is_new = |name: &&String| !agreed.as_ref().is_some_and(|agreed| agreed.accepted.contains(name));
-        let new: Vec<String> = self.whom.iter().filter(is_new).cloned().collect();
+        let is_new = |name: &String| !agreed.as_ref().is_some_and(|agreed| agreed.accepted.contains(name));
+        let hands = self.hands.then(|| HANDS.to_owned());
+        let new: Vec<String> = self.whom.iter().cloned().chain(hands).filter(is_new).collect();
         if agreed.is_some() && new.is_empty() {
             return Ok(());
         }
@@ -86,6 +98,7 @@ mod tests {
         Sharing {
             what: "your screen".into(),
             whom: whom.iter().map(|name| name.to_string()).collect(),
+            hands: false,
         }
     }
 
@@ -100,14 +113,43 @@ mod tests {
     #[test]
     fn it_says_who_sees_what() {
         assert_eq!(
-            sharing(&["Anthropic", "OpenAI", "Google"]).sentence(),
+            sharing(&["Anthropic", "OpenAI", "Google"]).sentences()[0],
             "While it works, Dardo sends your screen and what you ask for to Anthropic, OpenAI and Google."
         );
-        assert!(
-            sharing(&[])
-                .sentence()
-                .ends_with("looks at your screen. Nothing leaves this computer.")
-        );
+        assert!(sharing(&[]).sentences()[0].ends_with("looks at your screen. Nothing leaves this computer."));
+    }
+
+    #[test]
+    fn it_says_what_it_uses_and_how_to_stop_it() {
+        let [_, looks] = sharing(&[]).sentences();
+        assert_eq!(looks, "Esc twice stops it.");
+        let [_, uses] = Sharing {
+            hands: true,
+            ..sharing(&[])
+        }
+        .sentences();
+        assert_eq!(uses, "It uses your mouse and keyboard, and Esc twice stops it.");
+    }
+
+    /// They said yes when it only looked.
+    #[test]
+    fn whoever_agreed_before_is_asked_about_their_mouse_and_keyboard() {
+        let home = tempfile::tempdir().unwrap();
+        settled(&home, &["Anthropic"], Some("y"));
+        let asks = |answer: Option<&str>| {
+            let mut terminal = Script::new(answer);
+            let hands = Sharing {
+                hands: true,
+                ..sharing(&["Anthropic"])
+            };
+            let done = hands.settle(&env(home.path(), &[]), false, &mut terminal);
+            (done.is_ok(), terminal.asked)
+        };
+        let question = "New since you last agreed: your mouse and keyboard. Do you agree? [y/N]".to_owned();
+        assert_eq!(asks(Some("n")), (false, vec![question.clone()]));
+        assert_eq!(asks(Some("y")), (true, vec![question]));
+        assert_eq!(asks(None), (true, vec![]));
+        assert_eq!(settled(&home, &["Anthropic"], None), (true, vec![]));
     }
 
     #[test]

@@ -7,13 +7,15 @@ use std::ffi::c_void;
 use dardo_console::privacy::{ProcessProbe, WindowInfo};
 use windows::Win32::Foundation::{CloseHandle, FILETIME, HANDLE, HWND, LPARAM, RECT, WAIT_TIMEOUT};
 use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DWMWA_EXTENDED_FRAME_BOUNDS, DwmGetWindowAttribute};
+use windows::Win32::System::Console::GetConsoleWindow;
 use windows::Win32::System::Threading::{
     GetProcessTimes, OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE,
     QueryFullProcessImageNameW, WaitForSingleObject,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumChildWindows, EnumWindows, GWL_EXSTYLE, GetClassNameW, GetWindowLongPtrW, GetWindowRect, GetWindowTextW,
-    GetWindowThreadProcessId, IsIconic, IsWindowVisible, WS_EX_APPWINDOW, WS_EX_TOOLWINDOW,
+    EnumChildWindows, EnumWindows, GA_ROOTOWNER, GWL_EXSTYLE, GetAncestor, GetClassNameW, GetWindowLongPtrW,
+    GetWindowRect, GetWindowTextW, GetWindowThreadProcessId, IsIconic, IsWindowVisible, WS_EX_APPWINDOW,
+    WS_EX_TOOLWINDOW,
 };
 use windows::core::{BOOL, PWSTR};
 
@@ -139,6 +141,15 @@ fn hosted(h: HWND, class: &str) -> Vec<(String, u32, isize)> {
         .into_iter()
         .map(|c| (class_name(c), pid_of(c), c.0 as isize))
         .collect()
+}
+
+/// Whether a window, or a part of one, is that of the terminal that this program
+/// runs in. A console has its own. Windows Terminal draws one that is hidden, and
+/// owns it.
+pub fn is_our_terminal(h: HWND) -> bool {
+    // SAFETY: plain reads. Without a console, or without a window, they answer none.
+    let [ours, asked] = unsafe { [GetConsoleWindow(), h].map(|window| GetAncestor(window, GA_ROOTOWNER)) };
+    !ours.is_invalid() && ours == asked
 }
 
 /// The app process a top-level window belongs to, and the window UI

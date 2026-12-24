@@ -15,8 +15,9 @@ use crate::privacy::{CapturePlan, element_table, plan_capture};
 /// How often the brain sees the screen while it works.
 pub(super) const PICTURE_EVERY: Duration = Duration::from_secs(1);
 
-/// How often there is a look at it after something was done, until something
-/// changes, and for how long: the brain waits for that, and no longer.
+/// How often there is a look at it after something was done, and for how long.
+/// A button first shows that it was pressed, and only then what it does: the
+/// brain takes the screen for still when it hears of no change for 0.15 s.
 pub(super) const LOOK_AGAIN: Duration = Duration::from_millis(100);
 
 const PATIENCE: Duration = Duration::from_millis(1500);
@@ -38,10 +39,10 @@ impl Client {
         let is_new = look
             .as_ref()
             .is_some_and(|look| self.seen.as_ref() != Some(&look.picture));
-        let waits = !is_new && self.expects.is_some_and(|end| self.link.now() < end);
+        let waits = self.expects.is_some_and(|end| self.link.now() < end);
         match look {
-            // Nothing came of it yet.
-            Some(_) if waits => {}
+            // Nothing more came of it yet.
+            Some(_) if waits && !is_new => {}
             Some(look) => self.send(look)?,
             None => self.say_it_is_hidden(),
         }
@@ -139,10 +140,10 @@ impl Client {
     }
 
     pub(super) fn list(&mut self, query: &AxQuery) -> Result<(), String> {
-        let picture = self.shown.last();
-        let elements = match picture {
-            Some(picture) => self.elements(picture)?,
-            None => None,
+        let elements = match (&query.opens, self.shown.last()) {
+            (Some(name), _) => Some((self.app_called(name).into_iter().collect(), false)),
+            (None, Some(picture)) => self.elements(picture)?,
+            (None, None) => None,
         };
         let list = AxResult {
             query_id: query.query_id.clone(),

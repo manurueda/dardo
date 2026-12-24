@@ -175,6 +175,7 @@ pub fn to_ax(e: &UiaElement, start_time: &dyn Fn(u32) -> Option<u64>) -> AxNode 
         }),
         rect: e.rect,
         dialog: !e.is_password && is_dialog(e),
+        in_dialog: None,
         children: if e.is_password {
             Vec::new()
         } else {

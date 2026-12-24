@@ -17,7 +17,6 @@ mod kind;
 pub mod links;
 mod number;
 mod order;
-pub mod paths;
 mod place;
 mod quotes;
 mod reach;

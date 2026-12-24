@@ -8,7 +8,7 @@
 //!   as the screencast so absolute pointer positions map to the stream.
 //! - GlobalShortcuts: the stop shortcut (see `monitor`).
 
-use std::sync::{Mutex, mpsc};
+use std::sync::{Arc, Mutex, OnceLock, mpsc};
 use std::time::Duration;
 
 use dardo_console::privacy::{TargetBinding, WindowInfo};
@@ -26,6 +26,12 @@ pub const DEVICE_POINTER: u32 = 2;
 pub const CURSOR_EMBEDDED: u32 = 2;
 /// How long a started stream may take to deliver its first frame.
 pub const FIRST_FRAME_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// Why no more pictures come, once none do. The first reason stands.
+pub type Ended = Arc<OnceLock<String>>;
+
+/// The user stopped it from the desktop, or closed the window that they shared.
+pub const SHARING_ENDED: &str = "the sharing of the screen has ended, and so does Dardo: start it again to go on";
 
 pub fn source_type(private: bool) -> u32 {
     if private { SOURCE_WINDOW } else { SOURCE_MONITOR }
