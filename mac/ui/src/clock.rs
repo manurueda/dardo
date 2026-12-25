@@ -187,7 +187,7 @@ mod tests {
             (20_088, 31, "Dec"),
         ] {
             let name = madrid().date_name(date as f64 * DAY);
-            assert_eq!(name, format!("{day} {month}"));
+            assert_eq!(name, format!("{month} {day}"));
         }
     }
 }
