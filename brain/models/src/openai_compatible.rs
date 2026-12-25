@@ -346,7 +346,7 @@ mod tests {
             let e = reply_to(&*at(&server), "go", &[], &StreamTiming::start())
                 .await
                 .unwrap_err();
-            assert_eq!((e.blip_delay(), e.trouble), (delay, trouble), "{e}");
+            assert_eq!((e.blip_delay(), &e.trouble), (delay, &trouble), "{e}");
         }
     }
 
