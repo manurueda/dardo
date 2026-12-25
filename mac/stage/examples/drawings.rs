@@ -1025,10 +1025,8 @@ mod pictures {
         let folder = std::env::args().nth(1).expect("the folder for the pictures");
         let which = std::env::args().nth(2);
         if let Some(codes) = which.filter(|which| !["clear", "readme"].contains(&which.as_str())) {
-            let languages = Written::all().filter(|language| codes.split(',').any(|code| code == language.code()));
-            return languages
-                .map(|language| paint_in(language, Path::new(&folder)))
-                .collect();
+            let mut asked = Written::all().filter(|language| codes.split(',').any(|code| code == language.code()));
+            return asked.try_for_each(|language| paint_in(language, Path::new(&folder)));
         }
         let typing = |world: &mut World| world.stage.typing(TYPED, world.start);
         let names = FRAMES.map(|later| format!("typing-{later:03}"));
