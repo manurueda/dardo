@@ -227,6 +227,7 @@ fn mutes() -> Row {
         words: "Control twice".into(),
         keys: Some(ToPress {
             keys: TalkKey::ControlTwice.keys(&texts.names),
+            how: texts.press,
             short: TalkKey::ControlTwice.shown(texts),
             has_light: true,
         }),

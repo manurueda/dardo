@@ -56,6 +56,7 @@ fn to_press(key: &TalkKey, own: &Own, all: &dardo_language::Texts) -> Item {
         words: key.words(all),
         keys: Some(ToPress {
             keys: key.keys(&texts.names),
+            how: texts.press,
             short: key.shown(texts),
             has_light: *key == TalkKey::ControlTwice && own.keyboard.trouble(key, texts).is_none(),
         }),
@@ -132,8 +133,10 @@ mod tests {
 
     #[test]
     fn they_look_as_on_the_keyboard() {
+        let how = texts(None).keys.press;
         let twice = |has_light| ToPress {
             keys: Keys::Twice(cap(Some('⌃'), "control")),
+            how,
             short: "Control twice".into(),
             has_light,
         };
@@ -141,6 +144,7 @@ mod tests {
         assert_eq!(usual(&own).keys(MUTE), [Some(&twice(true)), None]);
         let theirs = ToPress {
             keys: Keys::Together(vec![cap(Some('⌥'), "option"), cap(None, "space")]),
+            how,
             short: "⌥Space".into(),
             has_light: false,
         };
@@ -231,6 +235,7 @@ mod tests {
         ];
         let theirs = ToPress {
             keys: Keys::Together(caps.into()),
+            how: texts(None).keys.press,
             short: "⌥⇧⌘".into(),
             has_light: false,
         };

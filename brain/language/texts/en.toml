@@ -479,6 +479,8 @@ twice = "{key} twice"
 # To choose others.
 mutes = "Mute and unmute"
 others = "Other keys…"
+# Before those that they can choose, in the menu where they do.
+press = "Press {drawn_keys}"
 cancel = "Cancel"
 how_with_control = "Press Control twice to mute, and twice again to unmute. To say one thing while muted, keep it down the second time."
 how = "Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down."

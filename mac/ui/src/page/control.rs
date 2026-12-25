@@ -5,7 +5,7 @@ use std::ops::RangeInclusive;
 use std::rc::Rc;
 
 use dardo_app::Settings;
-use dardo_language::{Written, texts};
+use dardo_language::{Around, Written, texts};
 use dardo_stage::keys::Keys;
 
 use super::{Phrase, Sign};
@@ -74,6 +74,8 @@ pub struct Item {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ToPress {
     pub keys: Keys,
+    /// The words before them and after them, where they stand alone in a menu.
+    pub how: Around,
     /// As a Mac writes them in its menus, for where there is no room to draw
     /// them.
     pub short: String,

@@ -632,6 +632,8 @@ twice = "{key} dos veces"
 mutes = "Silenciar y volver a oír"
 # en: Other keys…
 others = "Otras teclas…"
+# en: Press {drawn_keys}
+press = "Pulsa {drawn_keys}"
 # en: Cancel
 cancel = "Cancelar"
 # en: Press Control twice to mute, and twice again to unmute. To say one thing while muted, keep it down the second time.
