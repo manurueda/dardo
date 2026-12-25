@@ -1901,15 +1901,19 @@ mod windows {
         world.frame(AWAY, 800);
         assert_eq!(world.frame(AWAY, 920), None);
         world.plan(&STEPS, 1, 2000);
-        for ms in [2000, 2300] {
-            assert_eq!(world.frame(AWAY, ms), Some(at(ms)), "one is crossed off");
+        for ms in [2000, 2300, 3200] {
+            assert_eq!(
+                world.frame(AWAY, ms),
+                Some(at(ms)),
+                "one is crossed off, and its line cools down"
+            );
         }
-        assert_eq!(world.frame(AWAY, 2400), None, "the window server moves the sign");
-        world.label(Label::Listening, 3000);
-        world.frame(AWAY, 3000);
+        assert_eq!(world.frame(AWAY, 3400), None, "the window server moves the sign");
+        world.label(Label::Listening, 4000);
+        world.frame(AWAY, 4000);
         assert_eq!(
-            world.frame(AWAY, 3180),
-            Some(at(63_000)),
+            world.frame(AWAY, 4180),
+            Some(at(64_000)),
             "it waits a minute for a word"
         );
         assert_eq!(world.own.drawings(), BTreeSet::new(), "the model knows its list");
