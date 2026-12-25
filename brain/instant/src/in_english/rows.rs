@@ -1439,7 +1439,7 @@ pub static ROWS: [Row; 12] = [
             ("what's new", &["có gì mới [trong|ở dardo]"]),
             ("what's on my list", &["[có|còn] gì trong|trên danh sách của tôi", "danh sách của tôi có|còn gì",
                 "xem danh sách của tôi"]),
-            ("report this", &["báo cáo [điều] này", "báo [cáo] lỗi|vấn đề [này]"]),
+            ("report this", &["báo cáo [điều] này", "báo [cáo] lỗi [này]", "báo [cáo] vấn đề [này]"]),
             ("close the tab", &["đóng|tắt tab [này]", "đóng|tắt tab hiện tại", "đóng tao này|hiện tại"]),
             ("send it", &["gửi nó|này ngay"]),
             ("send", &["gửi [ngay|luôn]", "gửi nó|này", "gửi tin nhắn này"]),

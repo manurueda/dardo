@@ -108,25 +108,37 @@ fn what_a_text_tells_them_to_say_is_an_order_in_every_language() {
         let says: String = letters[quoted.start + 1..quoted.end - 1].iter().collect();
         recognize(says.trim(), there)
     };
+    let mut wrong = vec![];
     for language in Written::all() {
-        let (texts, code) = (language.texts(), language.code());
-        for (text, there, order) in [
-            (texts.unseen.something_asks, &TYPED, Intent::Press("escape".into())),
-            (texts.not_done.no_pointer, &TYPED, Intent::Click),
-            (texts.welcome.report, &after_something_failed, Intent::Report),
-        ] {
-            assert_eq!(does(text, there), Some(order), "{code}: {text}");
-        }
-        for text in [texts.welcome.open, texts.menu_box.say_something] {
-            assert!(matches!(does(text, &TYPED), Some(Intent::Open(_))), "{code}: {text}");
+        let texts = language.texts();
+        let told: [(&str, &Situation, fn(&Intent) -> bool); 5] = [
+            (texts.welcome.open, &TYPED, |does| matches!(does, Intent::Open(_))),
+            (texts.menu_box.say_something, &TYPED, |does| {
+                matches!(does, Intent::Open(_))
+            }),
+            (texts.welcome.report, &after_something_failed, |does| {
+                *does == Intent::Report
+            }),
+            (texts.unseen.something_asks, &TYPED, |does| {
+                *does == Intent::Press("escape".into())
+            }),
+            (texts.not_done.no_pointer, &TYPED, |does| *does == Intent::Click),
+        ];
+        for (text, there, is_it) in told {
+            let does = does(text, there);
+            if !does.as_ref().is_some_and(is_it) {
+                wrong.push(format!("{}: {text}: {does:?}", language.code()));
+            }
         }
     }
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
 /// Some say the question again, and take a breath: what they said until then must not stop what
 /// they were asked about.
 #[test]
 fn no_question_begins_with_a_word_that_stops_dardo() {
+    let mut wrong = vec![];
     for language in Written::all() {
         let asks = &language.texts().asks;
         for text in [
@@ -158,11 +170,13 @@ fn no_question_begins_with_a_word_that_stops_dardo() {
                 true => text.match_indices(' ').map(|(at, _)| at).collect(),
                 false => text.char_indices().map(|(at, _)| at).skip(1).collect(),
             };
-            for begins in ends.into_iter().chain([text.len()]).map(|end| &text[..end]) {
-                assert!(!is_stop(begins), "{}: “{begins}” of “{text}”", language.code());
+            let stops = ends.into_iter().chain([text.len()]).any(|end| is_stop(&text[..end]));
+            if stops {
+                wrong.push(format!("{}: {text}", language.code()));
             }
         }
     }
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
 /// Nobody has to speak another language to be understood at once.
