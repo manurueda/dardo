@@ -336,14 +336,16 @@ async fn it_shows_nothing_ahead_without_internet() {
 /// It would be one request more each time that they say something.
 #[tokio::test(start_paused = true)]
 async fn it_shows_nothing_ahead_where_each_request_is_counted() {
-    let world = World::new();
-    let model = ScriptedModel::new(["DONE"; 9]);
-    let mut mind = mind(&world, &model);
-    for (i, (is_paid, turns)) in [(false, 1), (true, 2), (false, 4)].into_iter().enumerate() {
+    for (is_paid, turns) in [(false, 3), (true, 2)] {
+        let world = World::new();
+        let model = ScriptedModel::new(["DONE"; 9]);
         model.is_paid.set(is_paid);
-        world.push_screen(i as f64, Some((20 * i, 90)));
-        talks(&mut mind, "go on", true, || {}).await;
-        assert_eq!(model.turns(), turns, "{i}");
+        let mut mind = mind(&world, &model);
+        for i in 0..2 {
+            world.push_screen(i as f64, Some((20 * i, 90)));
+            talks(&mut mind, "go on", true, || {}).await;
+        }
+        assert_eq!(model.turns(), turns, "{is_paid}");
     }
 }
 
