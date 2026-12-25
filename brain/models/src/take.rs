@@ -214,7 +214,7 @@ mod tests {
 
     #[tokio::test]
     async fn of_whoever_does_not_answer_nothing_is_kept() {
-        let refusal = |code, said: &str| Some(Answer::status(code, &json!({"error": {"message": said}}).to_string()));
+        let refusal = |code, said: &str| Some(Answer::status(code, json!({"error": {"message": said}}).to_string()));
         for (answer, trouble, why) in [
             (
                 refusal(401, "Invalid API Key"),
