@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
-use dardo_gate::{Action, Ask, AskedFor, Confirm, Effects, Reply, Verdict, is_password};
+use dardo_gate::{Action, Ask, AskedFor, Confirm, Effects, Reply, Verdict, hides, is_password};
 use dardo_instant::Last;
 use dardo_kernel::{Frame, SessionClock};
 use dardo_lines::{Area, Command, Element, Point, Verb, clean, sent};
@@ -90,9 +90,10 @@ impl RunHands {
     /// They are asked about money. The request holds on to what follows it from then on.
     fn money(&self, again: String, payment: Payment) -> Money {
         let is_next = self.asked.may_be_paid().is_some();
+        let may_be_paid = is_next || self.asked.was_refused();
         let is_shown = self.terms.can("payments");
-        let paying = is_shown.then(|| Rc::new(Paying::new(self.client.wire.clone(), self.tongue, is_next)));
-        self.asked.pays(paying.clone());
+        let paying = is_shown.then(|| Rc::new(Paying::new(self.client.wire.clone(), self.tongue, may_be_paid)));
+        self.asked.pays(paying.clone(), payment.amount.clone());
         // With the sum its card would look like the one before. Without it the question stands
         // there, which says that this can be the second time.
         let payment = if is_next { Payment::default() } else { payment };
@@ -203,12 +204,13 @@ impl Hands for RunHands {
         self.asked.may_have_theirs()
     }
 
-    fn may_be_paid_by<'a>(&'a self, button: &'a Element) -> LocalBoxFuture<'a, bool> {
+    fn may_be_paid_by<'a>(&'a self, button: &'a Element, pays: bool) -> LocalBoxFuture<'a, bool> {
         Box::pin(async move {
+            if !self.asked.was_pressed() {
+                return false;
+            }
             self.asked.comes_back_to(button);
-            if self.asked.may_be_paid().is_some()
-                && let Some(listed) = self.in_front().await
-            {
+            if pays && let Some(listed) = self.in_front().await {
                 self.asked.goes_on_to(button, &listed);
             }
             self.asked.may_be_paid_by(button)
@@ -321,7 +323,10 @@ impl Hands for RunHands {
 impl Confirm for RunHands {
     fn asked_for(&self) -> AskedFor {
         let asked = self.asked.cause().asked.told_in(self.tongue);
-        let asked = asked.with_a_payment(self.asked.may_be_paid());
+        let asked = asked
+            .with_a_payment(self.asked.may_be_paid())
+            .with_another_try(self.asked.was_refused())
+            .after_a_payment(self.asked.can_be_tried_again());
         match self.asked.is_on_their_list() {
             Some(is_on_it) => asked.with_a_list(is_on_it).with_a_next(self.asked.has_a_next()),
             None => asked,
@@ -334,8 +339,10 @@ impl Confirm for RunHands {
 
     fn decided(&self, cmd: &Command, verdict: &Verdict) {
         let writes = cmd.typed().is_some() || !cmd.keys().is_empty();
-        if writes && verdict.target.as_deref().is_some_and(is_password) {
-            self.trace.hides_words();
+        match verdict.target.as_deref().filter(|_| writes) {
+            Some(target) if is_password(target) => self.trace.hides_words(),
+            Some(target) if hides(target) => self.trace.hides_numbers(),
+            _ => {}
         }
         let finished = SafetyEvent {
             cmd_id: name(self.line.get()),

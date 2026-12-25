@@ -220,7 +220,8 @@ impl Runner {
         planned: &Planned,
         frame: &Rc<Frame>,
     ) -> Result<Verdict, Refusal> {
-        let targets = if self.needs_the_keys(cmd) && planned.waits_for_the_keys().await {
+        let needs_the_keys = self.needs_the_keys(cmd) || planned.takes_out;
+        let targets = if needs_the_keys && planned.waits_for_the_keys().await {
             // In a dry run no click gave them to a field.
             let is_text = types_a_text(cmd) && !self.parts.settings.dry_run();
             let Some(focused) = self.focused(is_text).await else {
@@ -288,6 +289,7 @@ impl Runner {
         };
         Ok(Some(Verdict {
             sum: verdict.sum.clone(),
+            moved: verdict.moved + 1,
             ..gate.assess(&cmd, Some(frame), &self.context(), &landing, false).await
         }))
     }
@@ -331,8 +333,9 @@ impl Runner {
 
     /// A page that takes its time looks as if nobody had pressed its button.
     async fn pays_once(&self, cmd: &Command, checked: Verdict) -> Result<Verdict, Refusal> {
+        let hands = &self.parts.hands;
         match checked.target.as_deref() {
-            Some(on) if self.parts.hands.may_be_paid_by(on).await => Err(refusal::may_be_paid(&cmd.written)),
+            Some(on) if hands.may_be_paid_by(on, checked.may_pay()).await => Err(refusal::may_be_paid(&cmd.written)),
             _ => Ok(checked),
         }
     }

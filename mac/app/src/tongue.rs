@@ -3,6 +3,7 @@
 
 use dardo_stage::{Asks, PayWords, Stops};
 use dardo_text::answers::ToSay;
+use dardo_text::text::without_stop;
 use dardo_text::tongue::Tongue;
 
 use crate::shortcut::esc;
@@ -13,7 +14,24 @@ const ESC: &str = "Esc";
 /// A question, with the two answers in words of theirs.
 pub fn asks(tongue: Tongue, about: String) -> Asks {
     let &ToSay { no, yes, .. } = tongue.to_say();
-    Asks { about, no, yes }
+    Asks {
+        about,
+        no,
+        yes,
+        is_theirs: false,
+    }
+}
+
+/// What only they can do, with the two buttons that say what became of it. They are to press and
+/// not only to say: in their language, also where nobody can hear it.
+pub fn theirs(tongue: Tongue, about: String) -> Asks {
+    let says = &tongue.texts().theirs;
+    Asks {
+        about: without_stop(&about).into(),
+        no: says.leave,
+        yes: says.done,
+        is_theirs: true,
+    }
 }
 
 /// What there is to say to a payment, and what its card says in the end.
@@ -58,6 +76,19 @@ mod tests {
         assert_eq!(answers(Tongue::SPANISH), ["No", "Sí"]);
         assert_eq!(answers(Tongue::UNKNOWN), ["No", "Yes"]);
         assert_eq!(answers(Tongue::chosen("el", &[])), ["Όχι", "Ναι"]);
+    }
+
+    #[test]
+    fn what_only_they_can_do_has_the_buttons_of_its_language() {
+        let card = |tongue| {
+            let Asks { about, no, yes, .. } = theirs(tongue, "Marca la casilla.".into());
+            (about, [no, yes])
+        };
+        assert_eq!(
+            card(Tongue::SPANISH),
+            ("Marca la casilla".into(), ["Déjalo", "Ya está"])
+        );
+        assert_eq!(card(Tongue::UNKNOWN).1, ["Leave it", "Done"]);
     }
 
     #[test]

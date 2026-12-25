@@ -6,15 +6,16 @@ use dardo_data::End;
 use dardo_gate::{Asks, Question, Reply};
 use dardo_instant::{is_dictation, is_unfinished};
 use dardo_kernel::Model;
+use dardo_kernel::job::unless;
 use dardo_kernel::redact::redact;
-use dardo_lines::apps::is_terminal_by_name;
+use dardo_lines::apps::{asks_for_macos, is_terminal_by_name};
 use dardo_lines::{Element, Point};
 use dardo_live::{
     ActingTurn, Adds, Answer, Before, Delegated, Desk, Eyes, Finder, News, Note, Order, Ordered, Plan, Since, Step,
 };
 use dardo_planner::Ended;
 use dardo_protocol::brain::{InkDraw, InkShape, LiveActivity, LiveTranscript, PlanUpdated, Speaker, StepWhy, Unread};
-use dardo_protocol::{Mode, Origin, TaskUpdated, ev};
+use dardo_protocol::{Mode, Origin, TaskUpdated, WireCommand, ev};
 use dardo_text::text::squash;
 use futures_util::future::LocalBoxFuture;
 
@@ -29,6 +30,7 @@ use super::paying::NOTHING_TO_PAY;
 use super::planning::{Planning, Wanted};
 use super::refusal::BUSY;
 use super::remembered;
+use super::reported::name;
 use super::shortcuts::{self, Lesson};
 use super::spoken::Spoken;
 use super::to_do;
@@ -414,7 +416,7 @@ impl Desk for LiveDesk {
     fn paid(&self, why_not: Option<&str>) -> Result<String, String> {
         let paying = self.asked.paying().ok_or(NOTHING_TO_PAY)?;
         paying.is_paid(why_not)?;
-        self.asked.is_answered();
+        self.asked.is_answered(why_not.is_none());
         if why_not.is_none() {
             return Ok("ok".into());
         }
@@ -456,12 +458,23 @@ impl Desk for LiveDesk {
         others_come && client.reported.front_app().is_some_and(|app| is_terminal_by_name(&app))
     }
 
+    fn front_app(&self) -> Option<String> {
+        let Workplace { terms, client, .. } = &*self.place;
+        let is_behind = terms.mode() == Mode::Background;
+        let front = client.reported.front_app();
+        front.filter(|app| !is_behind && !asks_for_macos(app))
+    }
+
     fn app_asks(&self) -> LocalBoxFuture<'_, String> {
         Box::pin(self.place.app_asks(self.turn.is_some()))
     }
 
     fn question(&self) -> Option<Question> {
         self.place.client.question()
+    }
+
+    fn just_done(&self) -> Option<Question> {
+        self.place.client.just_done()
     }
 
     fn answer(&self, words: &str, seen: Option<&Question>) {
@@ -546,6 +559,56 @@ impl ActingTurn for LiveTurn {
             }
             Ok(ended)
         })
+    }
+
+    fn leaves_to_them<'a>(
+        &'a self,
+        what: &'a str,
+        at: Option<Point>,
+        done: LocalBoxFuture<'a, ()>,
+    ) -> LocalBoxFuture<'a, Reply> {
+        Box::pin(async move {
+            let (place, trace) = (&self.place, self.turn.trace());
+            let since = place.clock.now();
+            trace.leaves(what);
+            let ring = at.map(|at| Ring::around(place.clone(), at));
+            let reply = unless(self.turn.stopped(), place.client.leaves_to_them(what.into(), done)).await;
+            drop(ring);
+            trace.waited(place.clock.now() - since);
+            reply.unwrap_or(Reply::Nothing)
+        })
+    }
+}
+
+/// Around what they are to do themselves, on the screen of an app that can `draw`. It goes when
+/// it is dropped, also when nobody waits for them any more.
+struct Ring(Rc<Workplace>);
+
+impl Ring {
+    const RADIUS: i64 = 24;
+
+    fn around(place: Rc<Workplace>, (x, y): Point) -> Ring {
+        let ring = Ring(place);
+        ring.has_drawn(format!("circle {x} {y} {} @theirs keep", Ring::RADIUS));
+        ring
+    }
+
+    /// Nobody waits until it has: over a password field it draws none.
+    fn has_drawn(&self, line: String) {
+        let Workplace { client, terms, .. } = &*self.0;
+        if terms.can("draw") {
+            drop(client.run(WireCommand {
+                cmd_id: name(client.begin_line()),
+                line,
+                ..WireCommand::default()
+            }));
+        }
+    }
+}
+
+impl Drop for Ring {
+    fn drop(&mut self) {
+        self.has_drawn("erase @theirs".into());
     }
 }
 

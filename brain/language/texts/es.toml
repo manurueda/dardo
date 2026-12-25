@@ -1176,6 +1176,12 @@ yes_or_no = "¿{yes} o {no}?"
 # en: Forget all that you told me to remember?
 forget_all = "¿Olvido todo lo que me has dicho que recuerde?"
 
+[theirs]
+# en: Done
+done = "Ya está"
+# en: Leave it
+leave = "Déjalo"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "Di {drawn_yes} o {drawn_cancel}"
@@ -1524,6 +1530,8 @@ goes_by_itself = "{what} en {seconds} s. Escribe {no} para pararlo."
 pay_or_no = "{question} o {no}:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} {yes} o {no}:"
+# en: {what}. Then type {yes}, or {no}:
+theirs = "{what}. Luego escribe {yes}, o {no}:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "Escribe {yes} o {no}."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -2151,6 +2159,22 @@ today = "{number}, hoy"
 yesterday = "{number}, ayer"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.88"]
+# en: Done
+new.done.says = "Ya está"
+# en: It goes on from there
+new.done.does = "Sigue desde ahí"
+# en: When it shows you what only you can do
+new.done.first = "Cuando te enseñe algo que solo puedes hacer tú"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "«No soy un robot»: lo marcas tú, y Dardo hace lo demás"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "En la app que usas, Claude ya no ve tarjetas ni contraseñas"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "Si un pago falla, para reintentar espera a tu «sí, paga»"
+# en: So does a price that changes again and again
+better.moving_price_waits = "Y también si el precio cambia una y otra vez"
 
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General

@@ -246,46 +246,138 @@ async fn what_goes_away_after_the_first_press_can_be_paid() {
     }
 }
 
-/// "Paga las dos facturas", or the card was declined: what comes next is a first one again.
+/// "Paga las dos facturas": what comes next is a first one again. When the card was declined it is
+/// another try, and that waits for them. Nobody says there that it may be paid.
 #[tokio::test(flavor = "local", start_paused = true)]
-async fn once_the_page_has_answered_the_next_one_goes_as_the_first_did() {
-    for (came, ended) in [("paid", "paid"), ("not paid \"sin saldo\"", "not paid: Sin saldo")] {
+async fn once_the_page_has_answered_only_what_was_paid_is_behind_them() {
+    for (came, ended, goes) in [
+        ("paid", "paid", true),
+        ("not paid \"sin saldo\"", "not paid: Sin saldo", false),
+    ] {
         let next = format!("{came}\n{PRESSES}");
         let (world, _) = at_the_shop(json!({"pays": true}), [PRESSES, next.as_str(), "paid\nDONE"]).await;
         pays::clicks_yes(&world).await;
-        sleep(Duration::from_secs(5)).await;
+        sleep(Duration::from_secs(20)).await;
+        let asked = world.app.heard("confirm.request");
+        assert_eq!(
+            (&asked[0]["by_itself"], &asked[1]["by_itself"] == true),
+            (&json!(true), goes),
+            "{came}"
+        );
+        assert_eq!(asked[1]["payment"], json!({"amount": "41,20 €"}));
         pays::clicks_yes(&world).await;
         sleep(Duration::from_secs(20)).await;
         assert_eq!(payments(&world), ["let go", ended, "let go", "paid"]);
-        let asked = world.app.heard("confirm.request");
-        assert!(asked.iter().all(|asked| asked["by_itself"] == true), "{asked:?}");
+    }
+}
+
+/// The card was declined for the first bill, and they said yes to the other try. That one is paid, and the next bill goes
+/// as the first one did.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_bill_that_is_paid_in_the_end_makes_no_other_wait() {
+    let [again, next] = ["not paid \"sin saldo\"", "paid"].map(|came| format!("{came}\n{PRESSES}"));
+    let replies = [PRESSES, again.as_str(), next.as_str(), "paid\nDONE"];
+    let (world, _) = at_the_shop(json!({"pays": true}), replies).await;
+    for _ in 0..3 {
+        pays::clicks_yes(&world).await;
+        sleep(Duration::from_secs(20)).await;
+    }
+    let asked = world.app.heard("confirm.request");
+    let alone: Vec<bool> = asked.iter().map(|asked| asked["by_itself"] == true).collect();
+    assert_eq!(alone, [true, false, true]);
+    assert_eq!(
+        payments(&world),
+        ["let go", "not paid: Sin saldo", "let go", "paid", "let go", "paid"]
+    );
+}
+
+/// They said yes to the other try, and nobody knows what came of it. The page falls back to where it began.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_was_tried_again_waits_for_them_where_it_began() {
+    let again = format!("not paid \"sin saldo\"\n{PRESSES}");
+    let replies = [
+        PRESSES.into(),
+        pays::slowly(&again),
+        pays::slowly(PRESSES),
+        "DONE".into(),
+    ];
+    let can = ["payments", "countdown", "cancel", "ax.query", "ax.at", "ax.kept"];
+    let (world, _) = with_claude(json!({"pays": true, "capabilities": can}), replies);
+    let shows = |button: &str| world.app.shows.replace(vec![pays::at(button, 0)]);
+    shows("Pagar 18,40 €");
+    world.types("compra el café", false).await;
+    for (asks, goes_by_itself, next) in [
+        ("Pago 18,40 €", true, "Reintentar"),
+        ("¿Pulso «Reintentar»? Di «sí, paga»", false, "Pagar 18,40 €"),
+        (
+            "Ya he pulsado «Reintentar» y no sé si se ha pagado. ¿Pago 18,40 €? Di «sí, paga»",
+            false,
+            "",
+        ),
+    ] {
+        assert_eq!(world.waits(), Some((asks.to_owned(), goes_by_itself)));
+        pays::clicks_yes(&world).await;
+        shows(next);
+        sleep(Duration::from_secs(20)).await;
+    }
+    assert_eq!(world.app.lines(), [PRESSES; 3]);
+}
+
+/// The model took a page that was at work for one that says no. While they are asked about the other try that page goes on
+/// to "Thank you for your order".
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_goes_away_while_another_try_waits_can_be_paid() {
+    for pays in [false, true] {
+        let refused = format!("not paid \"sin saldo\"\n{PRESSES}");
+        let replies = [PRESSES, refused.as_str(), "DONE Llega el martes."];
+        let (world, model) = at_the_shop(json!({ "pays": pays }), replies).await;
+        pays::clicks_yes(&world).await;
+        sleep(Duration::from_secs(5)).await;
+        assert!(world.waits().is_some());
+        world.app.gone.set(true);
+        world.app.there.take();
+        sleep(Duration::from_secs(20)).await;
+        assert_eq!(world.app.lines(), [PRESSES]);
+        assert_eq!(payments(&world), ["let go", "not paid: Sin saldo", "unknown"]);
+        assert!(
+            model.prompt(2).contains("look at the page whether"),
+            "{}",
+            model.prompt(2)
+        );
+        assert_eq!(world.app.values("error", "message"), [""; 0]);
     }
 }
 
 /// Two windows are side by side, and the other one is in front when they say yes. What it costs
-/// can have changed behind their back.
+/// can have changed behind their back, and so the second one waits, whatever goes by itself.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn they_are_asked_again_when_nobody_sees_the_sum_any_more() {
-    let lists = json!({"capabilities": ["payments", "countdown", "cancel", "ax.query", "ax.at", "ax.kept"]});
-    let (world, _) = with_claude(lists, [PRESSES, "paid\nDONE"]);
-    let text = |words: &str, x: i64| json!({"role": "AXStaticText", "value": words, "x": x, "y": 60, "w": 40, "h": 10});
-    let button = named("AXButton", "Pagar");
-    world.app.there.replace(Some(button.clone()));
-    world
-        .app
-        .shows
-        .replace(vec![button, text("Total", 0), text("18,40 €", 80)]);
-    world.types("paga la factura", false).await;
-    let other = json!({"role": "AXButton", "title": "Guardar", "x": 300, "y": 300, "w": 40, "h": 10});
-    world.app.shows.replace(vec![other]);
-    for payment in [json!({"amount": "18,40 €"}), json!({"what": "Antes 18,40 €"})] {
-        assert!(world.app.lines().is_empty());
-        let asked = world.app.heard("confirm.request").pop().unwrap();
-        assert_eq!(asked["payment"], payment);
-        world.types("sí, paga", false).await;
-        sleep(Duration::from_secs(5)).await;
+    let can = ["payments", "countdown", "cancel", "ax.query", "ax.at", "ax.kept"];
+    for pays in [false, true] {
+        let (world, _) = with_claude(json!({"pays": pays, "capabilities": can}), [PRESSES, "paid\nDONE"]);
+        let text =
+            |words: &str, x: i64| json!({"role": "AXStaticText", "value": words, "x": x, "y": 60, "w": 40, "h": 10});
+        let button = named("AXButton", "Pagar");
+        world.app.there.replace(Some(button.clone()));
+        world
+            .app
+            .shows
+            .replace(vec![button, text("Total", 0), text("18,40 €", 80)]);
+        world.types("paga la factura", false).await;
+        let other = json!({"role": "AXButton", "title": "Guardar", "x": 300, "y": 300, "w": 40, "h": 10});
+        world.app.shows.replace(vec![other]);
+        for (by_itself, payment) in [
+            (pays, json!({"amount": "18,40 €"})),
+            (false, json!({"what": "Antes 18,40 €"})),
+        ] {
+            assert!(world.app.lines().is_empty());
+            let asked = world.app.heard("confirm.request").pop().unwrap();
+            assert_eq!((asked["by_itself"] == true, &asked["payment"]), (by_itself, &payment));
+            pays::clicks_yes(&world).await;
+            sleep(Duration::from_secs(5)).await;
+        }
+        assert_eq!(world.app.lines(), [PRESSES]);
     }
-    assert_eq!(world.app.lines(), [PRESSES]);
 }
 
 /// It may be paid by then, whoever is at work.

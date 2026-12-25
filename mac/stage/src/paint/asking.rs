@@ -39,7 +39,7 @@ pub(crate) struct Asking {
 impl Asking {
     pub fn new(canvas: Canvas, question: &Question, is_right: bool) -> Asking {
         let look = canvas.look;
-        let Asks { about, no, yes } = &question.asks;
+        let Asks { about, no, yes, .. } = &question.asks;
         let no = Words::new(no, Style::Strong, look.ink());
         let yes = Words::new(yes, Style::Strong, look.surface());
         let about = Lines::new(&signs(about), Style::Large, look.ink(), WIDEST, MOST_LINES);

@@ -827,6 +827,16 @@ yes_or_no = "{yes} or {no}?"
 
 forget_all = "Forget all that you told me to remember?"
 
+# Only they can do that: tick “I'm not a robot” on a page, type a password that they want to type themselves, put a finger on
+# the key. Dardo draws a ring around the place, a card says what to do there in the words of the model, and nothing else goes
+# on until they have done it or leave it. These are the two buttons beside those words, each as short as one would say it:
+# whoever reads one aloud presses it.
+[theirs]
+# "I have done it, go on." Not "OK" and not "I'll do it": people say those before they do it.
+done = "Done"
+# "I don't want to do that, go on without it." It leaves no page and no app, and stops nothing else.
+leave = "Leave it"
+
 # A card that comes up over the page of a shop, 340 points wide and 214 high. The name of the shop, a large sum such as
 # "18.40 €" and an arrow are on it, or, where no sum is known, one of the questions above. It is about their money, so
 # each of these says as much as the English one and no more: a "yes" alone pays nothing, and "paid" is only what the shop
@@ -1067,6 +1077,8 @@ goes_by_itself = "{what} in {seconds} s. Type {no} to stop it."
 # "question" says which words pay.
 pay_or_no = "{question} or {no}:"
 yes_or_no = "{question} {yes} or {no}:"
+# "what" is something that only they can do, such as "Tick the box": they do it, and only then type "yes".
+theirs = "{what}. Then type {yes}, or {no}:"
 type_yes_or_no = "Type {yes} or {no}."
 go_back = "Click the window that it works in. It goes on in {seconds} s."
 did_not_go_back = "not done: the window that it works in did not come back to the front"
@@ -1482,6 +1494,20 @@ is_better = "Better"
 today = "{number}, today"
 yesterday = "{number}, yesterday"
 dated = "{number}, {date}"
+
+[news."0.4.88"]
+date = 2026-12-26
+# They tick a box, or type a password themselves, and then say this: `done` in [theirs].
+new.done.says = "Done"
+new.done.does = "It goes on from there"
+new.done.first = "When it shows you what only you can do"
+# In quotes, the words that stand beside such a box on a page.
+better.not_a_robot = "“I’m not a robot”: you tick it, and Dardo does the rest"
+# "Cards" are those that one pays with. An app behind the one that they use is not hidden like that.
+better.sees_no_secrets = "In the app you use, Claude no longer sees cards or passwords"
+better.next_try_waits = "If a payment fails, the next try waits for your “yes, pay”"
+# This stands below the line above it, and waits for the same words.
+better.moving_price_waits = "So does a price that changes again and again"
 
 [news."0.4.87"]
 date = 2026-12-25

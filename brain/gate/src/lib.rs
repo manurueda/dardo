@@ -18,7 +18,8 @@
 //! again" are for the rest of what they asked for, in any language that Dardo hears
 //! (`asks_first`). What they said not to do waits for a yes, and of who wants no
 //! questions the model looks twice at it instead. What changes something in Dardo
-//! itself always waits (`own`).
+//! itself always waits (`own`). What a field for a password holds never leaves it
+//! (`stays`).
 //!
 //! Three switches of theirs come before that (`May`). Money waits for a yes that
 //! says so, "sí, paga" and not "vale" (`says_to_pay`). That has no end but their
@@ -32,6 +33,9 @@
 //! something else was talked of the yes has to be to it: "sí, envíalos" (`says_to_send`).
 //! What they only dictated ("escribe llego tarde") is no question: a line that
 //! sends it is refused, and the model leaves it in its field (`dictated`).
+//! What only they can do is none either (`Matter::Theirs`): a yes says that it is done and lets
+//! nothing go, and "vale, voy" that they are at it. The box where a page asks whether a person
+//! is there is such a thing, and no line presses it, whatever they asked for (`person`).
 //!
 //! `tests/fixtures` holds what the gate says about thousands of texts, lines
 //! and whole calls. Whoever changes a rule sees there everything it reaches.
@@ -56,6 +60,7 @@ pub mod keys;
 mod linear;
 mod own;
 mod payment;
+mod person;
 mod question;
 mod reading;
 mod reply;
@@ -66,6 +71,7 @@ mod scripts;
 mod several;
 mod shop;
 mod spoken;
+mod stays;
 mod still;
 mod sum;
 #[cfg(test)]
@@ -78,11 +84,11 @@ mod word_tables;
 pub mod words;
 mod yes_or_no;
 
-pub use asked_for::{AskedFor, names_what_not, refers_back, says_yes_to};
+pub use asked_for::{AskedFor, is_for_the_rest, names_what_not, refers_back, says_yes_to};
 pub use asks_first::asks_first;
 pub use effect::{Effect, Effects};
 pub use fields::{
-    PASSWORD_ROLE, is_for_anybody, is_password, is_place, is_search, keeps_return, reader, sends_with_return,
+    PASSWORD_ROLE, hides, is_for_anybody, is_password, is_place, is_search, keeps_return, reader, sends_with_return,
     takes_text,
 };
 pub use gate::{Ask, Asks, Confirm, Gate, Landing, May, Settings};
@@ -90,7 +96,10 @@ pub use keyboard::Keyboard;
 pub use question::to_pay;
 pub use reply::{Matter, Question, Reply, is_an_answer, is_yes_or_no};
 pub use several::{Others, takes_off, what_of_the_others};
+pub use stays::{Takes, copies, takes};
 pub use still::{costs_the_same, is_still};
+pub use sum::{is_another_try, pays_for, says_how_it_pays};
+pub use total::is_worth;
 pub use typed_line::leaves_field_at;
 pub use verdict::{Action, Verdict};
 pub use warm::warm;

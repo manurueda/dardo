@@ -20,7 +20,7 @@ use crate::notice::Notice;
 use crate::open;
 use crate::session::{Sees, Told};
 use crate::show::{self, now};
-use crate::tongue::{asks, pay_words, stops};
+use crate::tongue::{asks, pay_words, stops, theirs};
 use crate::view::Rehearsal;
 use crate::words;
 
@@ -59,6 +59,7 @@ impl App {
             }
             Told::Order(order) => {
                 self.evidence.ends(&order);
+                self.forget_what_it_hides(&order.said);
                 if let Some(did) = press(&order) {
                     self.did(did);
                 }
@@ -104,6 +105,7 @@ impl App {
                 about,
                 by_itself,
                 pays,
+                is_theirs,
                 within,
             } => {
                 // It would go by itself, and nobody sees that on a locked Mac. It is no
@@ -112,9 +114,10 @@ impl App {
                     true => self.tongue.texts().asks.asked(&about),
                     false => about,
                 };
+                let words = if is_theirs { theirs } else { asks };
                 match pays {
                     Some(payment) => stage.ask_to_pay(payment, about, pay_words(self.tongue), now()),
-                    None => stage.ask(asks(self.tongue, about), within, now()),
+                    None => stage.ask(words(self.tongue, about), within, now()),
                 }
             }
             Told::SaysTooLittle => stage.nods(now()),

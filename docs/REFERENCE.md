@@ -188,7 +188,8 @@ They are under **Privacy** in the settings. What they keep never leaves your Mac
   how long that took. `dardo tried` finds in it what did not work. The folder `pictures` beside it
   has small pictures of the screen, for the history: one for each app, page or tab that Dardo went
   to, and at most six for an order. When Dardo typed something, or you spoke of a password, a key or a
-  code, the line has only the number of letters, and there is no picture. A password that you say
+  code, the line has only the number of letters, and there is no picture. The number of a card and
+  what goes with it are never in the line: "•••" stands there. A password that you say
   without calling it one is in it, unless it was typed into a password field. Turn the switch off, and
   the record is deleted, with its pictures.
 - **Record my voice, for 7 days.** This is there to find out what the speech model misheard. Each
@@ -199,7 +200,18 @@ They are under **Privacy** in the settings. What they keep never leaves your Mac
 
 ### What cannot be known
 
-A field that its app does not call a password field looks like any other.
+In the app in front, the fields for a password are black in the pictures and read by nobody, also while a
+page shows what is in them. So are those for the number, the date and the code of a card, and those for a
+code that was sent to you. **What another window shows behind that app can be read:** a card form that you
+left open there is in the picture as you see it, unless you share one app only. Of a password that shows
+as dots there, your model sees the dots.
+
+Apps that keep passwords, such as Passwords, 1Password and Bitwarden, are black wherever they stand, and
+so is the page in front where a browser keeps passwords and cards. Dardo opens them for you, and does not
+look into them.
+
+It knows a field by what its app or its page calls it. One that is called nothing of the kind looks like
+any other, and so does a number that stands in the text of a page.
 
 ### “Report this”
 

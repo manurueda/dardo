@@ -297,8 +297,7 @@ impl Paying {
     /// What it is about, for the card that knows neither who gets it nor how much. What there is
     /// to say to it stands below that already.
     pub fn in_short(&self) -> String {
-        const ENDS: [char; 11] = ['.', '?', '!', ';', '\u{37e}', '؟', '۔', '।', '。', '？', '！'];
-        let sentences = self.about.split_inclusive(ENDS);
+        let sentences = sentences(&self.about).into_iter();
         let short: String = sentences.filter(|it| !it.contains(self.words.yes)).collect();
         match short.trim() {
             "" => self.about.clone(),
@@ -362,6 +361,20 @@ impl Paying {
         }
         self.end.as_ref().and_then(|end| end.stay.until())
     }
+}
+
+/// A dot in the middle of a number ends none.
+fn sentences(text: &str) -> Vec<String> {
+    const ENDS: [char; 11] = ['.', '?', '!', ';', '\u{37e}', '؟', '۔', '।', '。', '？', '！'];
+    let mut sentences: Vec<String> = vec![];
+    for part in text.split_inclusive(ENDS) {
+        let goes_on = part.starts_with(|c: char| c.is_ascii_digit());
+        match sentences.last_mut().filter(|last| goes_on && last.ends_with('.')) {
+            Some(last) => last.push_str(part),
+            None => sentences.push(part.into()),
+        }
+    }
+    sentences
 }
 
 #[cfg(test)]
@@ -507,6 +520,11 @@ pub(crate) mod tests {
             ("भुगतान के लिए “yes, pay” कहें। भुगतान करूँ?", "भुगतान करूँ?"),
             ("Say “yes, pay”", "Say “yes, pay”"),
             ("Press “Buy”?", "Press “Buy”?"),
+            // As in Thai, where nothing ends a sentence. Half a sum would be another one.
+            (
+                "Press “$9.99 now or $99.50 a year” Say “yes, pay”",
+                "Press “$9.99 now or $99.50 a year” Say “yes, pay”",
+            ),
         ] {
             assert_eq!(short(about), on_the_card);
         }
