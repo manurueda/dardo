@@ -1050,7 +1050,7 @@ run_written = "കമാൻഡ് റൺ ചെയ്യുന്നു"
 sign_in = "സൈൻ ഇൻ ചെയ്യുന്നു"
 # en: Type your password
 type_password = "നിങ്ങളുടെ പാസ്‌വേഡ് ടൈപ്പ് ചെയ്യുന്നു"
-# en: Cancel the subscription
+# en: End the subscription
 leave = "സബ്സ്ക്രിപ്ഷൻ റദ്ദാക്കുന്നു"
 
 # en: Press {it}

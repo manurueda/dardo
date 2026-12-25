@@ -1094,8 +1094,8 @@ run_written = "سأنفّذ الأمر"
 sign_in = "سأسجّل الدخول"
 # en: Type your password
 type_password = "سأكتب كلمة سرك"
-# en: Cancel the subscription
-leave = "سألغي الاشتراك"
+# en: End the subscription
+leave = "سأنهي الاشتراك"
 
 # en: Press {it}
 press = "سأضغط على {it}"

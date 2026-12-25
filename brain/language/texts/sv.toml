@@ -1050,7 +1050,7 @@ run_written = "Köra kommandot"
 sign_in = "Logga in"
 # en: Type your password
 type_password = "Skriva ditt lösenord"
-# en: Cancel the subscription
+# en: End the subscription
 leave = "Säga upp abonnemanget"
 
 # en: Press {it}

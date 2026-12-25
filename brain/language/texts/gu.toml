@@ -1050,7 +1050,7 @@ run_written = "કમાન્ડ ચલાવું છું"
 sign_in = "સાઇન ઇન કરું છું"
 # en: Type your password
 type_password = "તમારો પાસવર્ડ ટાઇપ કરું છું"
-# en: Cancel the subscription
+# en: End the subscription
 leave = "સબસ્ક્રિપ્શન રદ કરું છું"
 
 # en: Press {it}

@@ -1,9 +1,10 @@
-//! What the windows tell people to say, in "What you can say" and in "What's new": Dardo
-//! understands all of it. Nobody finds out there that it does not.
+//! What the windows tell people to say, in "What you can say", in "What's new" and where they
+//! need it: Dardo understands all of it. Nobody finds out there that it does not.
 
 use dardo_gate::is_yes_or_no;
-use dardo_instant::{Last, Situation, recognize, taught};
+use dardo_instant::{Intent, Last, Situation, recognize, taught};
 use dardo_language::learn::{How, Thing};
+use dardo_language::writing::in_quotes;
 use dardo_language::{Texts, Written};
 use dardo_speech::{is_mute, is_stop};
 use dardo_text::tongue::Tongue;
@@ -89,6 +90,77 @@ fn what_stands_in_quotation_marks_beside_it_is_an_order_too() {
         let said = things(texts(language)).filter(|thing| thing.how != How::Always);
         for says in said.flat_map(|thing| quoted(thing.does)) {
             assert!(is_an_order_somewhere(says), "{says}");
+        }
+    }
+}
+
+/// Where they need it now, in all languages. Whoever speaks one that Dardo does not hear is told
+/// to say it in another.
+#[test]
+fn what_a_text_tells_them_to_say_is_an_order_in_every_language() {
+    let after_something_failed = Situation {
+        last: Some(Last::stays(LIVE.now - 3.0)),
+        ..TYPED
+    };
+    let does = |text: &str, there: &Situation| {
+        let letters: Vec<char> = text.chars().collect();
+        let quoted = in_quotes(text).remove(0);
+        let says: String = letters[quoted.start + 1..quoted.end - 1].iter().collect();
+        recognize(says.trim(), there)
+    };
+    for language in Written::all() {
+        let (texts, code) = (language.texts(), language.code());
+        for (text, there, order) in [
+            (texts.unseen.something_asks, &TYPED, Intent::Press("escape".into())),
+            (texts.not_done.no_pointer, &TYPED, Intent::Click),
+            (texts.welcome.report, &after_something_failed, Intent::Report),
+        ] {
+            assert_eq!(does(text, there), Some(order), "{code}: {text}");
+        }
+        for text in [texts.welcome.open, texts.menu_box.say_something] {
+            assert!(matches!(does(text, &TYPED), Some(Intent::Open(_))), "{code}: {text}");
+        }
+    }
+}
+
+/// Some say the question again, and take a breath: what they said until then must not stop what
+/// they were asked about.
+#[test]
+fn no_question_begins_with_a_word_that_stops_dardo() {
+    for language in Written::all() {
+        let asks = &language.texts().asks;
+        for text in [
+            asks.close_tab,
+            asks.close_window,
+            asks.close_windows,
+            asks.quit_this,
+            asks.delete_it,
+            asks.delete_selected,
+            asks.delete_text,
+            asks.remove_it,
+            asks.empty_trash,
+            asks.pay_it,
+            asks.buy_it,
+            asks.order_it,
+            asks.send_it,
+            asks.send_mail,
+            asks.send_message,
+            asks.send_money,
+            asks.publish,
+            asks.run_written,
+            asks.sign_in,
+            asks.leave,
+            asks.confirm,
+            asks.forget_all,
+        ] {
+            // Where there is no space between words, each letter may be the end of one.
+            let ends: Vec<usize> = match text.contains(' ') {
+                true => text.match_indices(' ').map(|(at, _)| at).collect(),
+                false => text.char_indices().map(|(at, _)| at).skip(1).collect(),
+            };
+            for begins in ends.into_iter().chain([text.len()]).map(|end| &text[..end]) {
+                assert!(!is_stop(begins), "{}: “{begins}” of “{text}”", language.code());
+            }
         }
     }
 }

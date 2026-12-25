@@ -1050,7 +1050,7 @@ run_written = "Εκτελώ την εντολή"
 sign_in = "Συνδέομαι στον λογαριασμό σας"
 # en: Type your password
 type_password = "Πληκτρολογώ το συνθηματικό σας"
-# en: Cancel the subscription
+# en: End the subscription
 leave = "Τερματίζω τη συνδρομή"
 
 # en: Press {it}

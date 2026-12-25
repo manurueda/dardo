@@ -1050,7 +1050,7 @@ run_written = "கட்டளையை இயக்குகிறேன்"
 sign_in = "உள்நுழைகிறேன்"
 # en: Type your password
 type_password = "உங்கள் பாஸ்வேர்டை டைப் செய்கிறேன்"
-# en: Cancel the subscription
+# en: End the subscription
 leave = "சந்தாவை ரத்து செய்கிறேன்"
 
 # en: Press {it}

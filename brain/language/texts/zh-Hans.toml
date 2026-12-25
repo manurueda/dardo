@@ -1039,8 +1039,8 @@ run_written = "运行这条命令"
 sign_in = "登录"
 # en: Type your password
 type_password = "输入你的密码"
-# en: Cancel the subscription
-leave = "取消订阅"
+# en: End the subscription
+leave = "退订这项服务"
 
 # en: Press {it}
 press = "点击{it}"

@@ -1050,7 +1050,7 @@ run_written = "Het commando uitvoeren"
 sign_in = "Inloggen"
 # en: Type your password
 type_password = "Je wachtwoord typen"
-# en: Cancel the subscription
+# en: End the subscription
 leave = "Het abonnement opzeggen"
 
 # en: Press {it}

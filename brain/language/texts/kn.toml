@@ -1051,7 +1051,7 @@ run_written = "ಕಮಾಂಡ್ ರನ್ ಮಾಡುತ್ತೇನೆ"
 sign_in = "ಸೈನ್ ಇನ್ ಮಾಡುತ್ತೇನೆ"
 # en: Type your password
 type_password = "ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ಟೈಪ್ ಮಾಡುತ್ತೇನೆ"
-# en: Cancel the subscription
+# en: End the subscription
 leave = "ಸಬ್‌ಸ್ಕ್ರಿಪ್ಶನ್ ರದ್ದು ಮಾಡುತ್ತೇನೆ"
 
 # en: Press {it}

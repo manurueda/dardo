@@ -1050,7 +1050,7 @@ run_written = "J’exécute la commande"
 sign_in = "Je me connecte"
 # en: Type your password
 type_password = "Je tape votre mot de passe"
-# en: Cancel the subscription
+# en: End the subscription
 leave = "Je résilie l’abonnement"
 
 # en: Press {it}

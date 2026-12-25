@@ -1037,8 +1037,8 @@ run_written = "Chạy lệnh này"
 sign_in = "Đăng nhập"
 # en: Type your password
 type_password = "Gõ mật khẩu của bạn"
-# en: Cancel the subscription
-leave = "Hủy gói đăng ký"
+# en: End the subscription
+leave = "Chấm dứt gói đăng ký"
 
 # en: Press {it}
 press = "Bấm {it}"

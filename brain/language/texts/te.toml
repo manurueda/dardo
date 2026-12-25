@@ -1050,7 +1050,7 @@ run_written = "కమాండ్‌ను రన్ చేస్తాను"
 sign_in = "సైన్ ఇన్ చేస్తాను"
 # en: Type your password
 type_password = "మీ పాస్‌వర్డ్‌ను టైప్ చేస్తాను"
-# en: Cancel the subscription
+# en: End the subscription
 leave = "సబ్‌స్క్రిప్షన్‌ను రద్దు చేస్తాను"
 
 # en: Press {it}

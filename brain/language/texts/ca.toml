@@ -1050,8 +1050,8 @@ run_written = "Executo l’ordre"
 sign_in = "Inicio sessió"
 # en: Type your password
 type_password = "Escric la teva contrasenya"
-# en: Cancel the subscription
-leave = "Cancel·lo la subscripció"
+# en: End the subscription
+leave = "Dono de baixa la subscripció"
 
 # en: Press {it}
 press = "Premo {it}"

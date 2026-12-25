@@ -1052,7 +1052,7 @@ run_written = "Eseguo il comando"
 sign_in = "Faccio l’accesso"
 # en: Type your password
 type_password = "Scrivo la tua password"
-# en: Cancel the subscription
+# en: End the subscription
 leave = "Disdico l’abbonamento"
 
 # en: Press {it}

@@ -1064,7 +1064,7 @@ run_written = "מריץ את הפקודה"
 sign_in = "מתחבר לחשבון שלך"
 # en: Type your password
 type_password = "מקליד את הסיסמה שלך"
-# en: Cancel the subscription
+# en: End the subscription
 leave = "מבטל את המינוי"
 
 # en: Press {it}

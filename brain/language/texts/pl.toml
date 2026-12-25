@@ -1061,7 +1061,7 @@ run_written = "Uruchamiam polecenie"
 sign_in = "Loguję się"
 # en: Type your password
 type_password = "Wpisuję Twoje hasło"
-# en: Cancel the subscription
+# en: End the subscription
 leave = "Rezygnuję z subskrypcji"
 
 # en: Press {it}

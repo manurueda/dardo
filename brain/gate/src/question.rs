@@ -728,7 +728,7 @@ mod tests {
             ("Delete", "Delete it?", "Delete it", "Lo borro"),
             ("Vaciar papelera", "", "Empty the trash", "Vacío la papelera"),
             ("Iniciar sesión", "", "Sign in", "Inicio sesión"),
-            ("Unsubscribe", "", "Cancel the subscription", "Te doy de baja"),
+            ("Unsubscribe", "", "End the subscription", "Te doy de baja"),
             // They agree to what the dialog says.
             ("OK", "¿Eliminar “a.pdf”?", "Delete “a.pdf”", "Borro «a.pdf»"),
             ("Confirm", "Pay €20 to Ana", "Pay €20 to “Ana”", "Pago €20 a «Ana»"),

@@ -1050,7 +1050,7 @@ run_written = "Køre kommandoen"
 sign_in = "Logge ind"
 # en: Type your password
 type_password = "Skrive din adgangskode"
-# en: Cancel the subscription
+# en: End the subscription
 leave = "Opsige abonnementet"
 
 # en: Press {it}

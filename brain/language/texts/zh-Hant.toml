@@ -1039,8 +1039,8 @@ run_written = "執行這個指令"
 sign_in = "登入"
 # en: Type your password
 type_password = "輸入你的密碼"
-# en: Cancel the subscription
-leave = "取消訂閱"
+# en: End the subscription
+leave = "退訂這項服務"
 
 # en: Press {it}
 press = "按一下{it}"

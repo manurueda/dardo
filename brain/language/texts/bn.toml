@@ -1050,7 +1050,7 @@ run_written = "কমান্ডটি চালাব"
 sign_in = "সাইন ইন করব"
 # en: Type your password
 type_password = "আপনার পাসওয়ার্ড টাইপ করব"
-# en: Cancel the subscription
+# en: End the subscription
 leave = "সাবস্ক্রিপশন বাতিল করব"
 
 # en: Press {it}

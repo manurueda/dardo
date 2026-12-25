@@ -743,7 +743,7 @@ run_written = "Run the command"
 
 sign_in = "Sign in"
 type_password = "Type your password"
-leave = "Cancel the subscription"
+leave = "End the subscription"
 
 press = "Press {it}"
 # "place" is a part of the window.

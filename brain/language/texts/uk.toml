@@ -1061,7 +1061,7 @@ run_written = "Виконую команду"
 sign_in = "Входжу в обліковий запис"
 # en: Type your password
 type_password = "Вводжу ваш пароль"
-# en: Cancel the subscription
+# en: End the subscription
 leave = "Скасовую підписку"
 
 # en: Press {it}

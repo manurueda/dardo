@@ -1038,7 +1038,7 @@ run_written = "Jalankan perintah ini"
 sign_in = "Masuk"
 # en: Type your password
 type_password = "Ketik kata sandi Anda"
-# en: Cancel the subscription
+# en: End the subscription
 leave = "Batalkan langganan"
 
 # en: Press {it}

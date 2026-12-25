@@ -1061,7 +1061,7 @@ run_written = "Pokrećem naredbu"
 sign_in = "Prijavljujem se"
 # en: Type your password
 type_password = "Upisujem vašu lozinku"
-# en: Cancel the subscription
+# en: End the subscription
 leave = "Otkazujem pretplatu"
 
 # en: Press {it}

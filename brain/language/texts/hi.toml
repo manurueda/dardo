@@ -1050,7 +1050,7 @@ run_written = "कमांड चला रहा हूँ"
 sign_in = "साइन इन कर रहा हूँ"
 # en: Type your password
 type_password = "आपका पासवर्ड टाइप कर रहा हूँ"
-# en: Cancel the subscription
+# en: End the subscription
 leave = "सब्सक्रिप्शन रद्द कर रहा हूँ"
 
 # en: Press {it}

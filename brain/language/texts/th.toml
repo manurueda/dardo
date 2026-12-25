@@ -1037,7 +1037,7 @@ run_written = "จะเรียกใช้คำสั่ง"
 sign_in = "จะลงชื่อเข้า"
 # en: Type your password
 type_password = "จะพิมพ์รหัสผ่านของคุณ"
-# en: Cancel the subscription
+# en: End the subscription
 leave = "จะยกเลิกการสมัครรับ"
 
 # en: Press {it}

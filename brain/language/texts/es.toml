@@ -1056,7 +1056,7 @@ run_written = "Ejecuto el comando"
 sign_in = "Inicio sesión"
 # en: Type your password
 type_password = "Escribo tu contraseña"
-# en: Cancel the subscription
+# en: End the subscription
 leave = "Te doy de baja"
 
 # en: Press {it}
