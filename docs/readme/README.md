@@ -29,6 +29,22 @@ It has the card that asks before a payment, too, in English and Spanish: `cargo 
 readme`, then `cwebp -q 90 FOLDER/pay-en-dark.png -o docs/readme/pictures/window/pay-en-dark.webp`. The other languages show the question
 without its card until theirs are drawn (`PAYS` in `cards.js`).
 
+## The two films at the top
+
+They are recordings of Dardo at work, with a clock on them. The page shows them beside each other, and on a phone one below the other.
+
+| File in `assets/readme/en` and `assets/readme/es` | What it is |
+|---|---|
+| `message.webp`, `cart.webp` | The film: 820 × 1440 pixels, 30 pictures a second, 8.5 seconds, and again |
+| `message-still.webp`, `cart-still.webp` | Its last picture, for who has motion turned off |
+
+- Each is one take, with nothing cut and nothing made faster. Only the last picture stands longer, so that both films last 8.5 seconds.
+- The words above the window light up when they are said. The clock starts at the end of the last word and stops when Dardo says that it is done. Both times come from the recording.
+- They are tries of the table in [BENCHMARKS.md](../../BENCHMARKS.md#whole-jobs-spoken), with a computer voice, a made-up chat and a made-up shop. In English the message is one of two tries (1.49 and 1.51 s), and the cart the third quickest of four (1.57 to 1.82 s). In Spanish there was one try of each.
+- The languages in `FILMED` in `src/page.rs` have films of their own. The others show the English ones, and their texts say that the voice speaks English.
+- In a new film the times are others: change them in `top.clock`, `message.shows` and `cart.shows`, in every language that shows it. And look at each picture first, for names, addresses and windows that are nobody's business.
+- The recordings are not in the repository, nor is the script that puts the words and the clock on them.
+
 ## Add a language
 
 1. Copy `texts/en.md` to `texts/nl.md`, and translate what is under the headings. The headings stay. The first line is the name of the language, as it calls itself.

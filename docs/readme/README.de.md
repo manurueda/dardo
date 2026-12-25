@@ -19,13 +19,8 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/list-dark.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="../../assets/list-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/list-dark.webp">
-    <img src="../../assets/list-light.webp" alt="Dardo erledigt vier Dinge, um die er in einem Atemzug gebeten wurde. Sie stehen als Liste oben rechts auf dem Bildschirm, und was erledigt ist, wird durchgestrichen" width="830">
-  </picture>
-  <br><sub>Das ist eine Zeichnung. Der Film, ohne Schnitt und mit laufender Uhr, kommt als Nächstes.</sub>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/message-still.webp"><img src="../../assets/readme/en/message.webp" alt="Eine echte Aufnahme, auf Englisch. Eine Computerstimme sagt „Sag Ana, dass ich zehn Minuten später komme“, und 1,5 Sekunden nach dem letzten Wort steht die Nachricht im Chat. Dardo sagt: An Ana geschickt, zehn Minuten später" width="410"></picture> <picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/cart-still.webp"><img src="../../assets/readme/en/cart.webp" alt="Eine echte Aufnahme, auf Englisch. Eine Computerstimme sagt „Leg das Günstigste, das morgen ankommt, in den Warenkorb“, und 1,7 Sekunden nach dem letzten Wort liegt der richtige von sechs Wasserkochern im Warenkorb. Dardo sagt: Liegt im Warenkorb, der günstigste, der morgen ankommt" width="410"></picture>
+  <br><sub>Echtes Tempo, jeweils ohne Schnitt, auf einem MacBook mit M3 Max. Vom letzten Wort bis zum Ende: 1,5 und 1,7 Sekunden.<br>Es spricht eine Computerstimme, auf Englisch, und Chat und Laden sind erfunden. <a href="#speed">Größere Aufgaben</a> dauern 9 bis 15 Sekunden.</sub>
 </p>
 
 Dardo ist ein Open-Source-Agent für deinen Computer, mit dem du redest. Er hört dich über eine Spracherkennung, die auf deinem eigenen Mac läuft, und er denkt mit dem Claude- oder ChatGPT-Abo, das du schon hast, oder mit deinem eigenen Modell.
@@ -148,13 +143,15 @@ Das Fenster öffnest du im Menü mit **Settings** (Einstellungen). Darin steht, 
 
 [ARCHITECTURE.md](../../ARCHITECTURE.md) (auf Englisch) folgt einer Anfrage durch all das, Millisekunde für Millisekunde.
 
+<a id="speed"></a>
+
 ## Wie schnell ist Dardo?
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/de/speed-dark.webp"><img src="../../assets/readme/de/speed-light.webp" alt="Dardo neben dem Python-Code, mit dem er angefangen hat. Erste Aktion bei einer getippten Aufgabe: 0,97 s, vorher 1,32 s. Erste Aktion bei einer gesprochenen Aufgabe: 1,9 s, vorher 1,8 s, da ist Dardo also langsamer. Gesprochene Aufgaben geschafft: 27 von 30, vorher 25 von 30. Rückfragen bei den 24 getippten Aufgaben: 8, vorher 28. Fängt an zuzuhören: nach 22 ms, vorher nach 119 ms. RAM mit Spracherkennung: 597 MB, vorher 648 MB" width="830"></picture></p>
 
 „Öffne Notizen“, „scroll runter“ und andere Kleinigkeiten brauchen Claude nicht. Sie passieren keine halbe Sekunde nach deinem letzten Wort. Bei allem anderen muss Claude nachdenken, und das zeigt das Bild.
 
-Die grauen Balken sind der Python-Code von Freefall, mit dem Dardo angefangen hat, gemessen mit demselben Claude und denselben Aufgaben. [BENCHMARKS.md](../../BENCHMARKS.md) (auf Englisch) sagt, wie gemessen wurde, und was nicht.
+Schnell im Vergleich wozu? Zum Python-Code von Freefall, mit dem Dardo angefangen hat: Das sind die grauen Balken, gemessen mit demselben Claude und denselben Aufgaben. Eine getippte Aufgabe beginnt nach 0,97 Sekunden statt nach 1,32, eine gesprochene etwas später als vorher. Den Vergleich mit Skydive hat noch niemand gemessen. [BENCHMARKS.md](../../BENCHMARKS.md) (auf Englisch) sagt, wie gemessen wurde, und was nicht.
 
 ### Und bei einer ganzen Aufgabe?
 

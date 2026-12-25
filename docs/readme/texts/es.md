@@ -32,11 +32,14 @@ Escrito en Rust
 ## badge.licence
 Licencia MIT
 
-## top.film
-Dardo hace cuatro cosas que le han pedido de una vez. Salen en una lista arriba a la derecha de la pantalla, y lo que ya está hecho queda tachado
+## message.shows
+Una grabación real. Una voz de ordenador dice «Dile a Ana que llego diez minutos tarde», y 1,4 segundos después de la última palabra el mensaje ya está en el chat. Dardo dice: Enviado a Ana, llegas diez minutos tarde
 
-## top.drawing
-Esto es un dibujo. El vídeo, en una sola toma y con reloj, viene después.
+## cart.shows
+Una grabación real. Una voz de ordenador dice «Mete en el carrito el más barato que llegue mañana», y 2,1 segundos después de la última palabra el hervidor que toca, de seis que hay, ya está en el carrito. Dardo dice: Añadido al carrito el Faro, 27,50 €
+
+## top.clock
+A velocidad real, en una sola toma cada uno, en un MacBook con M3 Max. Desde la última palabra hasta el final: 1,4 y 2,1 segundos.<br>Habla una voz de ordenador, y el chat y la tienda son inventados. Los <a href="#speed">encargos más largos</a> tardan de 9 a 15 segundos.
 
 ## what.text
 Dardo es un agente de código abierto para tu ordenador al que le hablas. Te oye con un modelo de voz en tu propio Mac, y piensa con el plan de Claude o de ChatGPT que ya tienes, o con un modelo tuyo.
@@ -564,7 +567,7 @@ Memoria con el modelo de voz
 ## speed.text
 «Abre Notas», «baja» y otras cosas pequeñas no necesitan a Claude: pasan en menos de medio segundo desde tu última palabra. Para lo demás Claude tiene que pensar, y eso es lo que enseña la gráfica.
 
-Las barras grises son el código en Python de Freefall del que salió Dardo, con el mismo Claude y las mismas tareas. [BENCHMARKS.md]({root}BENCHMARKS.md) (en inglés) cuenta cómo se midió, y qué no se ha medido.
+¿Rápido comparado con qué? Con el código en Python de Freefall del que salió Dardo: las barras grises, con el mismo Claude y las mismas tareas. Una tarea escrita empieza a los 0,97 segundos en vez de a los 1,32; una hablada, un poco más tarde que antes. Al lado de Skydive no lo ha medido nadie todavía. [BENCHMARKS.md]({root}BENCHMARKS.md) (en inglés) cuenta cómo se midió, y qué no se ha medido.
 
 ## jobs.title
 ¿Y un encargo entero?

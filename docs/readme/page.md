@@ -19,13 +19,8 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="{root}assets/list-dark.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="{root}assets/list-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="{root}assets/list-dark.webp">
-    <img src="{root}assets/list-light.webp" alt="{{top.film}}" width="830">
-  </picture>
-  <br><sub>{{top.drawing}}</sub>
+  {{film message 410}} {{film cart 410}}
+  <br><sub>{{top.clock}}</sub>
 </p>
 
 {{what.text}}
@@ -137,6 +132,8 @@
 | 🦀 **{{inside.is}}** | {{inside.is.with}} |
 
 {{inside.more}}
+
+<a id="speed"></a>
 
 ## {{speed.title}}
 

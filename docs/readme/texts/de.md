@@ -32,11 +32,14 @@ In Rust geschrieben
 ## badge.licence
 MIT-Lizenz
 
-## top.film
-Dardo erledigt vier Dinge, um die er in einem Atemzug gebeten wurde. Sie stehen als Liste oben rechts auf dem Bildschirm, und was erledigt ist, wird durchgestrichen
+## message.shows
+Eine echte Aufnahme, auf Englisch. Eine Computerstimme sagt „Sag Ana, dass ich zehn Minuten später komme“, und 1,5 Sekunden nach dem letzten Wort steht die Nachricht im Chat. Dardo sagt: An Ana geschickt, zehn Minuten später
 
-## top.drawing
-Das ist eine Zeichnung. Der Film, ohne Schnitt und mit laufender Uhr, kommt als Nächstes.
+## cart.shows
+Eine echte Aufnahme, auf Englisch. Eine Computerstimme sagt „Leg das Günstigste, das morgen ankommt, in den Warenkorb“, und 1,7 Sekunden nach dem letzten Wort liegt der richtige von sechs Wasserkochern im Warenkorb. Dardo sagt: Liegt im Warenkorb, der günstigste, der morgen ankommt
+
+## top.clock
+Echtes Tempo, jeweils ohne Schnitt, auf einem MacBook mit M3 Max. Vom letzten Wort bis zum Ende: 1,5 und 1,7 Sekunden.<br>Es spricht eine Computerstimme, auf Englisch, und Chat und Laden sind erfunden. <a href="#speed">Größere Aufgaben</a> dauern 9 bis 15 Sekunden.
 
 ## what.text
 Dardo ist ein Open-Source-Agent für deinen Computer, mit dem du redest. Er hört dich über eine Spracherkennung, die auf deinem eigenen Mac läuft, und er denkt mit dem Claude- oder ChatGPT-Abo, das du schon hast, oder mit deinem eigenen Modell.
@@ -564,7 +567,7 @@ RAM mit Spracherkennung
 ## speed.text
 „Öffne Notizen“, „scroll runter“ und andere Kleinigkeiten brauchen Claude nicht. Sie passieren keine halbe Sekunde nach deinem letzten Wort. Bei allem anderen muss Claude nachdenken, und das zeigt das Bild.
 
-Die grauen Balken sind der Python-Code von Freefall, mit dem Dardo angefangen hat, gemessen mit demselben Claude und denselben Aufgaben. [BENCHMARKS.md]({root}BENCHMARKS.md) (auf Englisch) sagt, wie gemessen wurde, und was nicht.
+Schnell im Vergleich wozu? Zum Python-Code von Freefall, mit dem Dardo angefangen hat: Das sind die grauen Balken, gemessen mit demselben Claude und denselben Aufgaben. Eine getippte Aufgabe beginnt nach 0,97 Sekunden statt nach 1,32, eine gesprochene etwas später als vorher. Den Vergleich mit Skydive hat noch niemand gemessen. [BENCHMARKS.md]({root}BENCHMARKS.md) (auf Englisch) sagt, wie gemessen wurde, und was nicht.
 
 ## jobs.title
 Und bei einer ganzen Aufgabe?

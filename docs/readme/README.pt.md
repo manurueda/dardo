@@ -19,13 +19,8 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/list-dark.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="../../assets/list-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/list-dark.webp">
-    <img src="../../assets/list-light.webp" alt="O Dardo faz quatro coisas pedidas de um fôlego só. Elas ficam em uma lista no canto superior direito da tela, e o que já está feito aparece riscado" width="830">
-  </picture>
-  <br><sub>Isto é um desenho. O vídeo, sem cortes e com relógio, vem em seguida.</sub>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/message-still.webp"><img src="../../assets/readme/en/message.webp" alt="Uma gravação real, em inglês. Uma voz de computador diz “Avisa a Ana que vou atrasar dez minutos”, e 1,5 segundo depois da última palavra a mensagem está na conversa. O Dardo diz: Enviado para a Ana, dez minutos de atraso" width="410"></picture> <picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/cart-still.webp"><img src="../../assets/readme/en/cart.webp" alt="Uma gravação real, em inglês. Uma voz de computador diz “Põe no carrinho o mais barato que chega amanhã”, e 1,7 segundo depois da última palavra a chaleira certa, entre seis, está no carrinho. O Dardo diz: Está no carrinho, é a mais barata que chega amanhã" width="410"></picture>
+  <br><sub>Em velocidade real, sem cortes, em um MacBook com M3 Max. Da última palavra até o fim: 1,5 e 1,7 segundo.<br>Quem fala é uma voz de computador, em inglês, e a conversa e a loja são inventadas. Os <a href="#speed">trabalhos maiores</a> levam de 9 a 15 segundos.</sub>
 </p>
 
 O Dardo é um agente de código aberto para o seu computador, e você fala com ele. Ele ouve você com um modelo de voz no seu próprio Mac e pensa com o plano do Claude ou do ChatGPT que você já tem, ou com um modelo seu.
@@ -148,13 +143,15 @@ Para abrir esta janela, clique em **Settings** (ajustes) no painel. Ali está o 
 
 [ARCHITECTURE.md](../../ARCHITECTURE.md) (em inglês) acompanha um pedido por tudo isso, milissegundo a milissegundo.
 
+<a id="speed"></a>
+
 ## Ele é rápido?
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/pt/speed-dark.webp"><img src="../../assets/readme/pt/speed-light.webp" alt="O Dardo ao lado do código em Python com que ele começou. Primeira ação de uma tarefa escrita: 0,97 s, antes 1,32 s. Primeira ação de uma tarefa falada: 1,9 s, antes 1,8 s, então aí o Dardo é mais lento. Tarefas faladas que deram certo: 27 de 30, antes 25 de 30. Perguntas feitas nas 24 tarefas escritas: 8, antes 28. Começa a ouvir: 22 ms, antes 119 ms. Memória com o modelo de voz: 597 MB, antes 648 MB" width="830"></picture></p>
 
 “Abre o Notas”, “rola para baixo” e outras coisas pequenas não precisam do Claude. Acontecem menos de meio segundo depois da sua última palavra. Para todo o resto o Claude tem que pensar, e é isso que a imagem mostra.
 
-As barras cinza são o código em Python do Freefall com que o Dardo começou, com o mesmo Claude e as mesmas tarefas. [BENCHMARKS.md](../../BENCHMARKS.md) (em inglês) conta como foi medido, e o que não foi.
+Rápido comparado com o quê? Com o código em Python do Freefall com que o Dardo começou: são as barras cinza, com o mesmo Claude e as mesmas tarefas. Uma tarefa escrita começa depois de 0,97 segundo em vez de 1,32, e uma falada, um pouco mais tarde do que antes. Ao lado do Skydive, ninguém mediu ainda. [BENCHMARKS.md](../../BENCHMARKS.md) (em inglês) conta como foi medido, e o que não foi.
 
 ### E em um trabalho inteiro?
 

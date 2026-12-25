@@ -19,13 +19,8 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/list-dark.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="../../assets/list-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/list-dark.webp">
-    <img src="../../assets/list-light.webp" alt="ひと息で頼まれた4つのことを、Dardoがこなしていきます。頼みごとは画面の右上にリストで並び、済んだものには線が引かれます" width="830">
-  </picture>
-  <br><sub>これは絵です。時計を映しながら一発で撮った動画は、次に載せます。</sub>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/message-still.webp"><img src="../../assets/readme/en/message.webp" alt="本物の録画です（英語）。コンピュータの声が「10分遅れるとAnaさんに伝えて」と言うと、言い終えてから1.5秒で、メッセージがチャットに入ります。Dardoの返事：Anaさんに送りました、10分遅れます" width="410"></picture> <picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/cart-still.webp"><img src="../../assets/readme/en/cart.webp" alt="本物の録画です（英語）。コンピュータの声が「明日届く中でいちばん安いのをカートに入れて」と言うと、言い終えてから1.7秒で、6つのケトルのうち正しい1つがカートに入ります。Dardoの返事：カートに入れました、明日届く中でいちばん安いものです" width="410"></picture>
+  <br><sub>どちらも実際の速さで、カットなしで撮りました。M3 MaxのMacBookで、言い終えてから終わるまで1.5秒と1.7秒です。<br>話しているのはコンピュータの声（英語）で、チャットも店も架空のものです。<a href="#speed">もっと大きな仕事</a>には9秒から15秒かかります。</sub>
 </p>
 
 Dardoは、声で話しかけて使う、オープンソースのパソコン用エージェントです。声は、お使いのMacの中で動く音声モデルが聞き取ります。考えるときは、すでにお持ちのClaudeかChatGPTのプラン、または自前のモデルを使います。
@@ -148,13 +143,15 @@ Dardoにクレジットはありません。それに、マウスに近づける
 
 [ARCHITECTURE.md](../../ARCHITECTURE.md)（英語）では、1つの頼みごとがこの全部を通っていく様子を、1ミリ秒ずつ追っています。
 
+<a id="speed"></a>
+
 ## どのくらい速い？
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/speed-dark.webp"><img src="../../assets/readme/ja/speed-light.webp" alt="Dardoと、もとになったPythonのコード。文字で頼んで最初の操作まで：0.97秒、もとは1.32秒。声で頼んで最初の操作まで：1.9秒、もとは1.8秒で、ここはDardoのほうが遅い。声で頼んでうまくいった数：30件中27件、もとは30件中25件。文字で頼んだ24件で質問してきた回数：8回、もとは28回。聞き始めるまで：22ミリ秒、もとは119ミリ秒。音声モデルを含むメモリ：597MB、もとは648MB" width="830"></picture></p>
 
 「メモを開いて」や「下にスクロールして」のような小さなことに、Claudeは要りません。言い終えてから0.5秒以内に動きます。それ以外はClaudeが考える必要があり、図に出ているのはその時間です。
 
-灰色の棒は、DardoのもとになったFreefallのPythonコードです。同じClaudeに、同じ仕事をさせました。どう測ったか、何を測っていないかは[BENCHMARKS.md](../../BENCHMARKS.md)（英語）にあります。
+何と比べて速いのか。DardoのもとになったFreefallのPythonコードと比べてです。灰色の棒がそれで、同じClaudeに、同じ仕事をさせました。文字で頼んだ仕事は、1.32秒ではなく0.97秒で始まります。声で頼んだ仕事は、前より少し遅く始まります。Skydiveと並べて測った人は、まだいません。どう測ったか、何を測っていないかは[BENCHMARKS.md](../../BENCHMARKS.md)（英語）にあります。
 
 ### では、仕事をまるごと頼んだら？
 

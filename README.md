@@ -19,13 +19,8 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/list-dark.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/list-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="assets/list-dark.webp">
-    <img src="assets/list-light.webp" alt="Dardo does four things that were asked for in one breath. They are a list at the top right of the screen, and what is done is crossed off" width="830">
-  </picture>
-  <br><sub>This is a drawing. The film, in one take and with a clock, comes next.</sub>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/message-still.webp"><img src="assets/readme/en/message.webp" alt="A real recording. A computer voice says “Tell Ana I’m ten minutes late”, and 1.5 seconds after the last word the message is in the chat. Dardo says: Sent to Ana, 10 minutes late" width="410"></picture> <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/cart-still.webp"><img src="assets/readme/en/cart.webp" alt="A real recording. A computer voice says “Put the cheapest one that arrives tomorrow in my cart”, and 1.7 seconds after the last word the right one of six kettles is in the cart. Dardo says: Added Beacon to your cart, it’s the cheapest one arriving tomorrow" width="410"></picture>
+  <br><sub>Real speed, one take each, on a MacBook with an M3 Max. From the last word to the end: 1.5 and 1.7 seconds.<br>A computer voice speaks, and the chat and the shop are made up. <a href="#speed">Bigger jobs</a> take 9 to 15 seconds.</sub>
 </p>
 
 Dardo is an open-source agent for your computer that you talk to. It hears you with a speech model on your own Mac, and it thinks with the Claude or ChatGPT plan you already have, or with a model of your own.
@@ -148,13 +143,15 @@ Click the arrow in the menu bar. You see what you asked for last, what went wron
 
 [ARCHITECTURE.md](ARCHITECTURE.md) follows one request through all of it, millisecond by millisecond.
 
+<a id="speed"></a>
+
 ## How fast is it?
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/speed-dark.webp"><img src="assets/readme/en/speed-light.webp" alt="Dardo beside the Python code that it began as. First action of a written task: 0.97 s, before 1.32 s. First action of a spoken task: 1.9 s, before 1.8 s, so there Dardo is slower. Spoken tasks done right: 27 of 30, before 25 of 30. Questions asked in the 24 written tasks: 8, before 28. Starts to listen: 22 ms, before 119 ms. Memory with the speech model: 597 MB, before 648 MB" width="830"></picture></p>
 
 “Open Notes”, “scroll down” and other small things need no Claude. They happen within half a second of your last word. For everything else Claude has to think, and that is what the picture shows.
 
-The gray bars are the Python code of Freefall that Dardo began as, with the same Claude and the same tasks. [BENCHMARKS.md](BENCHMARKS.md) says how it was measured, and what was not.
+Fast compared with what? With the Python code of Freefall that Dardo began as: the gray bars, with the same Claude and the same tasks. A written task begins after 0.97 seconds instead of 1.32, a spoken one a little later than before. Nobody has timed it beside Skydive yet. [BENCHMARKS.md](BENCHMARKS.md) says how it was measured, and what was not.
 
 ### And a whole job?
 

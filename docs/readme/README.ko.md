@@ -19,13 +19,8 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/list-dark.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="../../assets/list-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/list-dark.webp">
-    <img src="../../assets/list-light.webp" alt="한꺼번에 부탁한 네 가지 일을 Dardo가 해내요. 할 일은 화면 오른쪽 위에 목록으로 뜨고, 끝난 일에는 줄이 그어져요" width="830">
-  </picture>
-  <br><sub>이건 그림이에요. 시계를 켜 놓고 한 번에 찍은 영상은 이어서 올릴게요.</sub>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/message-still.webp"><img src="../../assets/readme/en/message.webp" alt="실제로 찍은 영상이에요(영어). 컴퓨터 목소리가 “Ana한테 10분 늦는다고 전해 줘”라고 말하면, 말이 끝나고 1.5초 만에 메시지가 채팅에 올라가요. Dardo의 대답: Ana에게 보냈어요, 10분 늦어요" width="410"></picture> <picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/cart-still.webp"><img src="../../assets/readme/en/cart.webp" alt="실제로 찍은 영상이에요(영어). 컴퓨터 목소리가 “내일 도착하는 것 중에 제일 싼 걸 장바구니에 담아 줘”라고 말하면, 말이 끝나고 1.7초 만에 주전자 여섯 개 중 맞는 하나가 장바구니에 담겨요. Dardo의 대답: 장바구니에 담았어요, 내일 도착하는 것 중에 제일 싸요" width="410"></picture>
+  <br><sub>둘 다 실제 속도로, 끊지 않고 한 번에 찍었어요. M3 Max MacBook에서 말이 끝나고 일이 다 될 때까지 1.5초와 1.7초예요.<br>말하는 건 컴퓨터 목소리(영어)이고, 채팅과 가게는 지어낸 거예요. <a href="#speed">더 큰 일</a>은 9초에서 15초 걸려요.</sub>
 </p>
 
 Dardo는 말로 시키는 오픈 소스 컴퓨터 에이전트예요. 말은 Mac 안에서 돌아가는 음성 모델이 알아듣고, 생각은 이미 쓰고 있는 Claude나 ChatGPT 요금제로 해요. 직접 마련한 모델을 써도 돼요.
@@ -148,13 +143,15 @@ Mac에 있는 모델이 목소리를 글로 바꿔요. Claude에게는 그 글�
 
 [ARCHITECTURE.md](../../ARCHITECTURE.md)(영어)는 부탁 하나가 이 모든 곳을 지나가는 길을 1밀리초씩 따라가요.
 
+<a id="speed"></a>
+
 ## 얼마나 빠른가요?
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/speed-dark.webp"><img src="../../assets/readme/ko/speed-light.webp" alt="Dardo와 그 출발점이 된 Python 코드. 글로 시켰을 때 첫 동작까지: 0.97초, 전에는 1.32초. 말로 시켰을 때 첫 동작까지: 1.9초, 전에는 1.8초라서 여기서는 Dardo가 더 느려요. 말로 시켜서 제대로 된 일: 30개 중 27개, 전에는 30개 중 25개. 글로 시킨 일 24개를 하면서 질문한 횟수: 8번, 전에는 28번. 듣기 시작할 때까지: 22밀리초, 전에는 119밀리초. 음성 모델을 포함한 메모리: 597MB, 전에는 648MB" width="830"></picture></p>
 
 “메모 열어 줘”, “아래로 스크롤해 줘” 같은 작은 일에는 Claude가 필요 없어요. 말이 끝나고 0.5초 안에 돼요. 나머지는 Claude가 생각해야 하고, 그림에 나온 게 그 시간이에요.
 
-회색 막대는 Dardo의 출발점이 된 Freefall의 Python 코드예요. 같은 Claude에게 같은 일을 시켰어요. 어떻게 쟀는지, 무엇을 재지 않았는지는 [BENCHMARKS.md](../../BENCHMARKS.md)(영어)에 있어요.
+무엇보다 빠르냐고요? Dardo의 출발점이 된 Freefall의 Python 코드보다요. 회색 막대가 그거고, 같은 Claude에게 같은 일을 시켰어요. 글로 시킨 일은 1.32초가 아니라 0.97초 만에 시작하고, 말로 시킨 일은 전보다 조금 늦게 시작해요. Skydive와 나란히 재 본 사람은 아직 없어요. 어떻게 쟀는지, 무엇을 재지 않았는지는 [BENCHMARKS.md](../../BENCHMARKS.md)(영어)에 있어요.
 
 ### 그럼 일을 통째로 맡기면요?
 
