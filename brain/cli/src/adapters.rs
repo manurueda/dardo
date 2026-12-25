@@ -11,7 +11,6 @@ use dardo_kernel::{Config, Conversation, Model, Recognizer, Tokens, split_spec};
 use dardo_models::counted::{Count, Counted};
 use dardo_planner::{AppNotes, Journal};
 use dardo_server::{Call, Judge, LiveParts, Services};
-use dardo_speech::push_to_talk;
 use futures_util::future::LocalBoxFuture;
 use tokio::sync::watch;
 
@@ -38,7 +37,7 @@ impl Adapters {
         let sum = tokens.clone();
         Adapters {
             record: Rc::new(Record::in_folder(&config.data_dir)),
-            speech: push_to_talk(&config, &http),
+            speech: outside.push_to_talk(&config, &http),
             config,
             http,
             outside,

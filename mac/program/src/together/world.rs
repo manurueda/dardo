@@ -254,6 +254,10 @@ impl Outside for Played {
         Box::pin(ready(()))
     }
 
+    fn push_to_talk(&self, _: &Config, _: &Http) -> Rc<dyn Recognizer> {
+        self.0.clone()
+    }
+
     fn ear(&self, _: &Config) -> Result<Rc<dyn Recognizer>, String> {
         Ok(self.0.clone())
     }
