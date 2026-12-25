@@ -42,6 +42,9 @@ const TURNS: Duration = Duration::from_millis(250);
 const NEXT: Duration = Duration::from_millis(125);
 /// So far some letters reach out of their line.
 const REACH: f64 = 4.0;
+/// One for each way in which its words can be bold. Which of them is the widest depends on the
+/// letters: of ours the bold ones are, and in Japanese the others.
+const WEIGHTS: [Part; 3] = [Part::Now, Part::ToCome, Part::ToTry];
 
 pub(crate) struct Entry {
     pub layer: Retained<CALayer>,
@@ -79,25 +82,33 @@ impl Entry {
     /// `most`: so many lines. What does not fit there ends in dots.
     pub fn new(canvas: Canvas, text: &str, wide: f64, most: usize, is_from_right: bool) -> Entry {
         let room = wide - WORDS;
-        // No other is as wide.
         let of_right = self::is_from_right(text);
-        let now = |text: &str| words(canvas, text, Part::Now, &[], of_right);
-        let mut lines = balanced(text, room, |text, room| now(text).lines(room));
+        let set = |text: &str, part: Part, said: &[Range<usize>]| words(canvas, text, part, said, of_right);
+        let long = |part: &Part| set(text, *part, &[]).typeset().width();
+        let widest = WEIGHTS
+            .into_iter()
+            .max_by(|one, other| long(one).total_cmp(&long(other)));
+        let widest = widest.unwrap_or(Part::Now);
+        let mut lines = balanced(text, room, |text, room| set(text, widest, &[]).lines(room));
         let rest = lines.split_off(lines.len().clamp(1, most) - 1).concat();
         lines.push(rest);
         let size = Size::new(wide, lines.len() as f64 * BODY.pitch);
         let layer = canvas.group();
         layer.setFrame(rect(size.at(0.0, 0.0)));
+        let said = in_quotes(text);
+        let mut before = 0;
         let lines = lines.into_iter().map(|line| {
-            let wide = now(&line).line(room).w.max(1.0);
-            (line, wide)
+            let here = from(&said, before);
+            before += line.chars().count();
+            let widths = WEIGHTS.map(|part| set(&line, part, &here).line(room).w);
+            (line, widths.into_iter().fold(1.0, f64::max))
         });
         Entry {
             layer,
             size,
             canvas,
             lines: lines.collect(),
-            said: in_quotes(text),
+            said,
             is_from_right,
             of_right,
             covered: 0.0,
@@ -214,9 +225,7 @@ impl Entry {
         layer.addSublayer(&sign);
         let mut before = 0;
         let lines = self.lines.iter().enumerate().map(|(n, (text, wide))| {
-            let here = |at: usize| at.saturating_sub(before);
-            let said = self.said.iter().map(|said| here(said.start)..here(said.end));
-            let words = words(canvas, text, part, &said.collect::<Vec<_>>(), self.of_right);
+            let words = words(canvas, text, part, &from(&self.said, before), self.of_right);
             before += text.chars().count();
             let area = words.line(*wide).at(WORDS, n as f64 * BODY.pitch);
             let line = canvas.group();
@@ -269,6 +278,12 @@ impl Entry {
         line.setFrame(rect(canvas.sharp(Rect::new(words.x, y, words.w, THICK))));
         line
     }
+}
+
+/// The same places, counted from that letter on.
+fn from(said: &[Range<usize>], first: usize) -> Vec<Range<usize>> {
+    let here = |at: usize| at.saturating_sub(first);
+    said.iter().map(|said| here(said.start)..here(said.end)).collect()
 }
 
 /// Whether one reads it from the right to the left.
@@ -419,6 +434,29 @@ mod tests {
         let wide = entry.narrowest();
         entry.narrow(wide);
         assert!(wide <= WIDE && entry.size.h == 2.0 * BODY.pitch);
+    }
+
+    #[test]
+    fn there_is_room_for_its_words_however_bold_they_are() {
+        for text in [
+            "Say “open Notes”",
+            "「メモを開いて」と言ってみてください",
+            "「短い答えが好きだと覚えておいて」と言ってみてください",
+            "说“打开备忘录”试试看",
+            "“메모 열어 줘”라고 말해 보세요",
+            "พูดว่า “open Notes” ดูสิ",
+        ] {
+            let entry = Entry::new(canvas(false), text, WIDE, 3, false);
+            let mut before = 0;
+            for (line, wide) in &entry.lines {
+                for part in WEIGHTS {
+                    let set = words(entry.canvas, line, part, &from(&entry.said, before), false);
+                    let long = set.typeset().width();
+                    assert!(long <= *wide, "{line}: {long} of {wide} when it is {part:?}");
+                }
+                before += line.chars().count();
+            }
+        }
     }
 
     #[test]

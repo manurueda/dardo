@@ -242,15 +242,52 @@ impl Words {
         // SAFETY: a typesetter is made of an attributed text.
         let breaks = unsafe { CTTypesetter::with_attributed_string((**self.text).as_ref()) };
         let text = self.text.string();
+        let units: Vec<u16> = text.to_string().encode_utf16().collect();
         let mut lines = Vec::new();
         let mut next = 0;
-        while next < text.length() {
+        while next < units.len() {
             // SAFETY: the place is inside of the text.
             let long = unsafe { breaks.suggest_line_break(next as isize, width) };
-            let line = NSRange::new(next, long.max(1) as usize);
+            let line = NSRange::new(next, of_whole_words(&units[next..], long.max(1) as usize));
             lines.push(text.substringWithRange(line).to_string());
             next += line.length;
         }
         lines
+    }
+}
+
+/// So much of the rest is on a line that could have `long` of it. Korean goes on in the next one
+/// with a whole word, as in the windows of the system. Core Text breaks it like Chinese, anywhere.
+fn of_whole_words(rest: &[u16], long: usize) -> usize {
+    const BLANK: u16 = b' ' as u16;
+    let is_hangul = |unit: &u16| matches!(unit, 0xac00..=0xd7a3);
+    let is_inside = rest.get(long).is_some_and(is_hangul) && rest[long - 1] != BLANK;
+    let blank = rest[..long].iter().rposition(|unit| *unit == BLANK);
+    blank.filter(|_| is_inside).map_or(long, |blank| blank + 1)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::theme::WHITE;
+
+    #[test]
+    fn korean_breaks_between_words_and_chinese_anywhere() {
+        let lines = |text: &str, wide: f64| Words::new(text, Style::Body, WHITE).lines(wide);
+        let korean = "Control 키를 두 번 누르면 음소거, Dardo의 “메모 열어 줘”라고 다시 말하면 해제예요";
+        for wide in 90..320 {
+            let set = lines(korean, f64::from(wide));
+            let (_, all_but_the_last) = set.split_last().unwrap();
+            assert!(
+                all_but_the_last.iter().all(|line| line.ends_with(' ')),
+                "{wide}: {set:?}"
+            );
+            assert_eq!(set.concat(), korean);
+        }
+        assert!(
+            lines("음소거해제예요음소거", 60.0).len() > 1,
+            "a word that is longer than a line"
+        );
+        assert!(lines("记住我喜欢简短的回答", 60.0).len() > 1);
     }
 }

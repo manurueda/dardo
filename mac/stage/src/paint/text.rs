@@ -79,7 +79,7 @@ impl Text {
         let style = NSMutableParagraphStyle::new();
         style.setMinimumLineHeight(letters.pitch);
         style.setMaximumLineHeight(letters.pitch);
-        style.setLineBreakStrategy(NSLineBreakStrategy::PushOut);
+        style.setLineBreakStrategy(NSLineBreakStrategy::PushOut | NSLineBreakStrategy::HangulWordPriority);
         if Typeset::new(&set).is_from_right() {
             reads_from_the_right(&style);
         }
