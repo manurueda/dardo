@@ -2,6 +2,8 @@
 //! each language. A text without a gap is a field, and one with gaps a method that has them by
 //! name: `texts.window.quit` and `texts.window.updating(version)`.
 
+use std::borrow::Cow;
+
 use crate::check::{gaps_of_the_head, wrong};
 use crate::form::Form;
 use crate::gaps::{self, COUNT, Part, is_drawn};
@@ -328,9 +330,14 @@ impl Values<'_> {
 
     fn text(&self, text: &Text) -> String {
         let (language, forms) = self.said(text);
+        let is_from_right = is_true(self.all, language, FROM_RIGHT);
+        let read = |words| match is_from_right {
+            true => begun_from_the_right(words),
+            false => Cow::Borrowed(words),
+        };
         let whole = forms.last().map_or("", |(_, words)| *words);
         match Kind::of(text) {
-            Kind::Plain => format!("{whole:?}"),
+            Kind::Plain => format!("{:?}", read(whole)),
             Kind::Around => {
                 let (before, drawn) = whole.split_once('{').unwrap_or((whole, ""));
                 let after = drawn.split_once('}').map_or("", |(_, after)| after);
@@ -338,8 +345,7 @@ impl Values<'_> {
             }
             Kind::Filled { gaps, .. } => {
                 let gaps: Vec<_> = gaps.into_iter().filter(|gap| !is_drawn(gap)).collect();
-                let is_apart = is_true(self.all, language, FROM_RIGHT);
-                let written = |words: &str| parts(words, &gaps, is_apart);
+                let written = |words| parts(&read(words), &gaps, is_from_right);
                 let none = forms.iter().find(|(form, _)| *form == Form::Nothing);
                 let none = none.map_or("None".to_owned(), |(_, words)| format!("Some({})", written(words)));
                 let forms = forms.iter().filter(|(form, _)| *form != Form::Nothing);
@@ -375,6 +381,28 @@ impl Values<'_> {
 /// Whether the head says so, or that of the language that this is a variant of.
 fn is_true(all: &Languages, language: &Language, name: &str) -> bool {
     all.ways(language).into_iter().any(|way| way.head(name).is_some())
+}
+
+/// A line is read from the side of its first letter, and what is filled in is none of its own.
+/// One that begins with that, or with a name in the letters of English, would stand in the order
+/// of English. A mark that nobody sees is a letter from the right.
+fn begun_from_the_right(words: &str) -> Cow<'_, str> {
+    let parts = gaps::parts(words).unwrap_or_default();
+    let is_there = |letter: char| letter.is_alphabetic() && matches!(letter, '\u{590}'..='\u{8FF}');
+    let letters = parts.iter().flat_map(|part| match part {
+        Part::Words(words) => words.chars(),
+        Part::Gap(_) => "".chars(),
+    });
+    let mut letters = letters.filter(|letter| letter.is_alphabetic());
+    let begins = letters.next();
+    let is_said = begins.is_some_and(is_there);
+    // Around keys that are drawn there are two lines.
+    let is_whole = !parts.iter().any(|part| matches!(part, Part::Gap(gap) if is_drawn(gap)));
+    let is_other = letters.any(is_there) || matches!(parts[..], [Part::Gap(_), ..]);
+    match !is_said && is_whole && is_other {
+        true => format!("\u{200F}{words}").into(),
+        false => words.into(),
+    }
 }
 
 /// `gaps`: in the order in which the program gives them. `is_apart`: what is filled in can be
@@ -567,6 +595,29 @@ no_sound.full = \"אין צליל: {why}.\"
             "is_from_right: true",
         ];
         assert!(ways.iter().all(|way| rust.contains(way)), "{rust}");
+    }
+
+    #[test]
+    fn a_line_is_read_from_the_right_whatever_it_begins_with() {
+        let read = |words: &str| begun_from_the_right(words).into_owned();
+        for words in ["Dardo בודק", "{does} (ב-Dardo)", "{who}: {said}", "{all}."] {
+            assert_eq!(read(words), format!("\u{200F}{words}"));
+        }
+        for words in [
+            "פתח את Mail",
+            "\"{name}\" נפתח",
+            // English, a price, and what is before keys and after them.
+            "Esc",
+            "${number}",
+            "{drawn_keys} ב-{into}",
+            "",
+        ] {
+            assert_eq!(read(words), words);
+        }
+        let urdu = "[language]\nname = \"اردو\"\nis_from_right = true\n\n[window]\nquit = \"Dardo بند کریں\"\n";
+        let rust = written(&[("ur", urdu)]);
+        assert!(rust.contains("quit: \"\\u{200f}Dardo بند کریں\""), "{rust}");
+        assert!(rust.contains("quit: \"Quit\""), "English is as it was");
     }
 
     #[test]

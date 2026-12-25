@@ -165,10 +165,10 @@ pub fn marks() -> impl Iterator<Item = [char; 2]> {
     Written::all().filter_map(|language| language.texts().writing.marks())
 }
 
-/// A text without the marks that nobody sees. They keep what is filled in apart, and nobody types
-/// them.
+/// A text without the marks that nobody sees. They say from where it is read, and keep what is
+/// filled in apart: nobody types them.
 pub fn as_typed(text: &str) -> String {
-    text.replace(['\u{2067}', '\u{2068}', '\u{2069}'], "")
+    text.replace(['\u{200F}', '\u{2067}', '\u{2068}', '\u{2069}'], "")
 }
 
 /// Where words stand in the marks of any language, with those: a name, or what somebody can

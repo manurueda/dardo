@@ -277,7 +277,8 @@ fn a_shortcut_is_written_as_the_sentence_that_asks_for_it() {
 fn each_language_reads_the_sentence_that_it_shows() {
     for language in Written::all() {
         let window = &language.texts().window;
-        let like = shortcut(window.like_says, window.like_means);
+        let means = as_typed(window.like_means);
+        let like = shortcut(window.like_says, &means);
         let shown = example(language.texts());
         assert_eq!(written(&shown), Some(like.clone()), "{}: {shown}", language.code());
         // Who speaks it reads it aloud, and the word in it is still free.
@@ -290,7 +291,7 @@ fn each_language_reads_the_sentence_that_it_shows() {
         let quoted = as_typed(&language.texts().writing.quoted(window.like_says));
         let typed = shown.replace(&quoted, &format!("\"{}\"", window.like_says));
         let plain = |text: &str| text.to_lowercase().replace('’', "'");
-        let like = shortcut(&plain(window.like_says), &plain(window.like_means));
+        let like = shortcut(&plain(window.like_says), &plain(&means));
         assert_eq!(written(&plain(&typed)), Some(like), "{}: {typed}", language.code());
     }
 }
