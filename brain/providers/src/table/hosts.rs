@@ -181,7 +181,7 @@ pub const HOSTS: &[Provider] = &[
             "fireworks",
             "Fireworks",
             &["FIREWORKS_API_KEY"],
-            "https://app.fireworks.ai/settings/users/api-keys",
+            "https://docs.fireworks.ai/getting-started/quickstart",
         ),
         speaks: Speaks::Chat(Chat { thinking: LOW, ..CHAT }),
         start: Some("accounts/fireworks/models/kimi-k3"),
