@@ -5,7 +5,6 @@ use dardo_language::{ENGLISH, Texts, shown_in, texts};
 
 use super::App;
 use super::live::Live;
-use crate::notice::Notice;
 use crate::view::Talk;
 
 impl App {
@@ -87,7 +86,7 @@ impl App {
         }
         match self.view.download {
             Some(_) => self.why_it_did_not_come().and(self.not_fetched.clone()),
-            None => self.live_waits(ENGLISH).map(Notice::whole),
+            None => self.live_fails(ENGLISH).map(|notice| notice.full),
         }
     }
 }

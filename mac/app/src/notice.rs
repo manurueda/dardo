@@ -66,7 +66,7 @@ impl Notice {
         }
     }
 
-    /// Both, for whoever reads it where there is no companion.
+    /// In one, where `full` may be the reason alone.
     pub fn whole(self) -> String {
         match self.full.starts_with(&self.short) {
             true => self.full,

@@ -530,6 +530,26 @@ async fn the_doctor_knows_why_the_app_does_not_work() {
     assert_eq!(told(&world).as_deref(), Some(why));
 }
 
+/// "All good. Say “open Notes”", it told whoever had nothing to say it with.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_doctor_knows_why_nobody_hears_them_unless_they_want_it_so() {
+    let told = |world: &World| AppCheck::load(&world.env.home()).unwrap().0.problem;
+    let world = World::hearing().await;
+    assert_eq!(told(&world), None);
+    world.sound.tell(Heard::Lost(NO_MICROPHONE.into()));
+    settle().await;
+    let why = "This Mac has no microphone. Connect one, or a headset that has one.";
+    assert_eq!(told(&world).as_deref(), Some(why));
+
+    let mut world = World::live();
+    world.set("live_provider = 'off'");
+    world.start();
+    let view = world.until(|view| view.live_waits.is_some()).await;
+    assert_eq!(view.live_waits.unwrap().short, "No model runs Live");
+    settle().await;
+    assert_eq!(told(&world), None);
+}
+
 #[tokio::test(flavor = "local")]
 async fn it_ends_when_the_user_quits() {
     let mut world = World::ready().await;

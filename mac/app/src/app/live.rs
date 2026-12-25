@@ -269,6 +269,12 @@ impl App {
         }
     }
 
+    /// The same, unless their settings want it so.
+    pub(super) fn live_fails(&self, texts: &Texts) -> Option<Notice> {
+        let is_wanted = matches!(self.need(), Some(Need::Talker | Need::Voice));
+        self.live_waits(texts).filter(|_| !is_wanted)
+    }
+
     /// The first thing that is missing.
     fn need(&self) -> Option<Need> {
         let Some(thinker) = self.thinker.as_ref().filter(|_| self.agreed(true)) else {
