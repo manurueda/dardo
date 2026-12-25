@@ -1,6 +1,6 @@
 //! How one gets to a provider: its address and its key, as the settings have them.
 
-use dardo_providers::{At, Provider};
+use dardo_providers::{At, Provider, Where};
 
 use super::{Config, ConfigError, KeyPlace, MissingKey};
 
@@ -10,21 +10,19 @@ pub struct Access<'a> {
     pub address: String,
     /// `Ok(None)`: it may do without one.
     pub key: Result<Option<&'a str>, MissingKey>,
+    /// Where the user changes that.
+    pub choose_in: Where,
 }
 
 impl Config {
     pub fn access(&self, provider: &Provider) -> Result<Access<'_>, ConfigError> {
-        Ok(Access {
-            address: self.address_of(provider)?,
-            key: self.key_for(provider),
-        })
-    }
-
-    /// Checked, and there.
-    pub fn address_of(&self, provider: &Provider) -> Result<String, ConfigError> {
         let address = self.base_url(provider.place())?;
         if !address.is_empty() {
-            return Ok(address);
+            return Ok(Access {
+                address,
+                key: self.key_for(provider),
+                choose_in: self.choose_in,
+            });
         }
         let like = match provider.at {
             At::Theirs(like) => format!(", such as {like}"),
@@ -82,7 +80,7 @@ mod tests {
     #[test]
     fn everybody_with_an_address_is_there_without_a_setting() {
         let config = Config::default();
-        for provider in all().filter(|provider| provider.at != At::Program) {
+        for provider in all().filter(|provider| !provider.is_a_plan()) {
             match (provider.at, config.access(provider)) {
                 (At::Theirs(like), access) => {
                     let why = access.unwrap_err().to_string();

@@ -207,8 +207,7 @@ pub trait Conversation {
 pub struct ModelError {
     message: String,
     pub cause: Cause,
-    /// What stands in the way, when whoever was asked said it. The message tells the
-    /// user then what they can do.
+    /// What stands in the way, where anybody knows it. The user hears that then.
     pub trouble: Option<Trouble>,
 }
 
@@ -273,7 +272,7 @@ impl ModelError {
     /// failure is not a passing one.
     pub fn blip_delay(&self) -> Option<f64> {
         // It comes with the number of a busy server, too.
-        if self.trouble == Some(Trouble::Money) {
+        if matches!(self.trouble, Some(Trouble::NoMoney { .. })) {
             return None;
         }
         match self.cause {
@@ -288,10 +287,15 @@ impl ModelError {
     /// For the user: what they can do about it, and then why it failed. That is mostly in
     /// the words of another program, so in English.
     pub fn told(&self, texts: &Texts) -> String {
-        if self.trouble.is_some() {
-            return self.message.clone();
-        }
         let says = &texts.gave_up;
+        if let Some(trouble) = &self.trouble {
+            let told = trouble.told(texts);
+            return match self.cause {
+                // Their own words may know more of it.
+                Cause::Status { .. } => texts.writing.sentences(&told, &self.failed(texts)),
+                _ => told,
+            };
+        }
         let advice = match self.cause {
             Cause::Refused => return says.no_answer.into(),
             _ if self.unreadable_reply() => says.pick_another_model,
@@ -301,11 +305,14 @@ impl ModelError {
             Cause::Network | Cause::TimedOut => says.check_the_connection,
             Cause::Status { .. } | Cause::Other => "",
         };
-        let failed = says.model_failed(prefix(&self.message, MAX_CAUSE));
         match advice {
-            "" => failed,
-            advice => texts.writing.sentences(advice, &failed),
+            "" => self.failed(texts),
+            advice => texts.writing.sentences(advice, &self.failed(texts)),
         }
+    }
+
+    fn failed(&self, texts: &Texts) -> String {
+        texts.gave_up.model_failed(prefix(&self.message, MAX_CAUSE))
     }
 
     /// The server gave up on parsing the model's own reply (Ollama runs its
@@ -347,7 +354,7 @@ mod tests {
             ModelError::status(404, None, "x"),
             ModelError::refused(Some("x")),
             ModelError::other("x"),
-            ModelError::status(429, None, "pay first").means(Trouble::Money),
+            ModelError::status(429, None, "pay first").means(Trouble::NoMoney { of: "OpenAI" }),
         ] {
             assert_eq!(e.blip_delay(), None, "{e}");
         }
@@ -380,6 +387,14 @@ mod tests {
                 "The model gave no answer to that. Try saying it another way.",
             ),
             (ModelError::other("no program"), "The model failed: no program"),
+            (
+                busy(402, "HTTP 402").means(Trouble::NoMore { of: "Groq", wait: None }),
+                "Groq gives you no more for now. Try again later, or take another model. The model failed: HTTP 402",
+            ),
+            (
+                ModelError::network("reset").means(Trouble::Unreached { of: "Groq" }),
+                "Dardo cannot reach Groq. Check your connection or proxy, then try again.",
+            ),
         ] {
             assert_eq!(error.told(ENGLISH), told);
         }

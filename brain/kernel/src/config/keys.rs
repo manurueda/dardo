@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
-use dardo_providers::{Key, all, find, split_spec};
+use dardo_providers::{Key, Trouble, Where, all, find, split_spec};
 
 use super::Config;
 use crate::vault::SavedKeys;
@@ -65,6 +65,21 @@ impl fmt::Display for MissingKey {
         match &self.variable {
             Some(variable) => write!(f, " (dardo key {name}, or set {variable})"),
             None => Ok(()),
+        }
+    }
+}
+
+impl MissingKey {
+    /// For whoever says it to the user, with whom as they know them: "Grok", and not xAI.
+    pub fn trouble(self, choose_in: Where) -> Trouble {
+        let of = find(&self.name).map_or(self.of, |provider| provider.name.into());
+        match self.kept {
+            Some(why) => Trouble::KeyIsKept { of, why },
+            None => Trouble::NoKey {
+                of,
+                name: self.name,
+                choose_in,
+            },
         }
     }
 }
@@ -299,6 +314,25 @@ mod tests {
             "the Groq API key is saved, and your system does not hand it out: It is locked."
         );
         assert_eq!(config.key_of("xai").unwrap_err().kept, None);
+    }
+
+    #[test]
+    fn whoever_misses_a_key_is_named_as_people_know_them() {
+        let locked = MemoryVault::with(&[("groq", "k")]).locked("It is locked.");
+        let config = with(&[], locked);
+        let trouble = |spec| config.missing_key(spec).unwrap().trouble(Where::Here);
+        let needs = |of: &str, name: &str| Trouble::NoKey {
+            of: of.into(),
+            name: name.into(),
+            choose_in: Where::Here,
+        };
+        assert_eq!(trouble("grok:m"), needs("Grok", "xai"));
+        assert_eq!(trouble("qwen:m"), needs("Qwen Cloud", "dashscope"));
+        let kept = Trouble::KeyIsKept {
+            of: "Groq".into(),
+            why: "It is locked.".into(),
+        };
+        assert_eq!(trouble("groq:m"), kept);
     }
 
     /// The dialog of their system would be the first that they see of Dardo.

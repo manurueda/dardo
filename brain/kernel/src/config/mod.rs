@@ -25,6 +25,7 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
+use dardo_providers::Where;
 pub use dardo_providers::{bare_model, split_spec};
 use dardo_text::tongue::Tongue;
 use serde::{Deserialize, Serialize};
@@ -236,6 +237,10 @@ pub struct Config {
     /// brain says it: it knows what their computer is in and what they said before.
     #[serde(skip)]
     pub tongue: Shared<Tongue>,
+    /// Where the user gives a key, an address or the name of another model. The app that
+    /// starts a brain says it, if it has a page for that.
+    #[serde(skip)]
+    pub choose_in: Where,
 
     #[serde(skip)]
     pub env: Env,
@@ -298,6 +303,7 @@ impl Default for Config {
             asked: Arc::default(),
             online: Online::default(),
             tongue: Shared::default(),
+            choose_in: Where::default(),
             env: Env::default(),
             saved: SavedKeys::default(),
             named: BTreeSet::new(),
