@@ -5,6 +5,7 @@ use std::rc::Rc;
 use dardo_http::Http;
 use dardo_kernel::config::{ConfigError, split_spec};
 use dardo_kernel::{Config, Model};
+use dardo_providers::{At, BARRED, Speaks, all, find};
 use dardo_text::text::quoted;
 
 use crate::anthropic::Anthropic;
@@ -13,94 +14,73 @@ use crate::codex::{self, ChatGpt};
 use crate::computer_use::ComputerUse;
 use crate::fake::Fake;
 use crate::gemini::Gemini;
+use crate::manners::Manners;
 use crate::openai_compatible::OpenAiCompatible;
 use crate::openai_responses::OpenAiResponses;
-use crate::openrouter::OpenRouter;
+use crate::thinking::ways;
 
-const VENDORS: [&str; 18] = [
-    "anthropic",
-    "chatgpt",
-    "claude",
-    "claude-code",
-    "codex",
-    "deepseek",
-    "fake",
-    "gemini",
-    "gemini-computer-use",
-    "google",
-    "lmstudio",
-    "ollama",
-    "openai",
-    "openai-compatible",
-    "openai-responses",
-    "openrouter",
-    "vercel",
-    "vllm",
-];
+/// The one that plays a script. It is nobody's.
+const FAKE: &str = "fake";
 
 /// A service without its key is made all the same: its first request says
 /// which key is missing, and nothing is sent.
 pub fn make(spec: &str, config: &Config, http: &Http) -> Result<Rc<dyn Model>, ConfigError> {
     let (vendor, model) = split_spec(spec);
-    let vendor = vendor.as_str();
-    if !VENDORS.contains(&vendor) {
-        let known = VENDORS.join(", ");
-        return Err(ConfigError::new(format!(
-            "unknown provider vendor {}; known: {known}",
-            quoted(vendor)
-        )));
+    if vendor == FAKE {
+        return Ok(Rc::new(Fake::new(model, &config.env)?));
     }
-    if model.is_empty() && !matches!(vendor, "fake" | "chatgpt" | "codex" | "claude-code") {
-        let why = format!("provider spec {} needs a model, e.g. {vendor}:<model>", quoted(spec));
+    let provider = find(&vendor).ok_or_else(|| unknown(&vendor))?;
+    // Only a program knows which one it takes by itself.
+    if model.is_empty() && provider.at != At::Program {
+        let such_as = provider.start.unwrap_or("<model>");
+        let why = format!("provider spec {} needs a model, e.g. {vendor}:{such_as}", quoted(spec));
         return Err(ConfigError::new(why));
     }
-    let service = |name: &str| Ok::<_, ConfigError>((config.key_of(name), config.base_url(name)?));
-    Ok(match vendor {
-        "fake" => Rc::new(Fake::new(model, &config.env)?),
-        "claude-code" => Rc::new(ClaudeCodeModel::new(model, &config.env)),
-        "chatgpt" | "codex" => {
+    let access = || config.access(provider);
+    let ways = |address: &str| ways(provider, address, model, config);
+    Ok(match provider.speaks {
+        Speaks::ClaudeCode => Rc::new(ClaudeCodeModel::new(model, &config.env)),
+        Speaks::Codex => {
             let codex = codex::find(&config.env, &config.codex_bin);
-            Rc::new(ChatGpt::new(
-                model,
-                &config.codex_effort,
-                codex,
-                config.data_dir.join("chatgpt-workdir"),
-            ))
+            let folder = config.data_dir.join("chatgpt-workdir");
+            Rc::new(ChatGpt::new(model, &config.codex_effort, codex, folder))
         }
-        "openai" | "openai-responses" => {
-            let (key, url) = service("openai")?;
-            Rc::new(OpenAiResponses::new(http, model, key, &url))
+        Speaks::Chat(chat) => {
+            let access = access()?;
+            let manners = Manners::chat(&chat, ways(&access.address));
+            Rc::new(OpenAiCompatible::new(http, provider, &chat, manners, model, access))
         }
-        "anthropic" | "claude" => {
-            let (key, url) = service("anthropic")?;
-            Rc::new(Anthropic::new(http, model, key, &url))
+        Speaks::Responses => {
+            let access = access()?;
+            let manners = Manners::new(ways(&access.address));
+            Rc::new(OpenAiResponses::new(http, provider, manners, model, access))
         }
-        "gemini" | "google" => {
-            let (key, url) = service("gemini")?;
-            Rc::new(Gemini::new(http, model, key, &url))
+        Speaks::Messages => {
+            let access = access()?;
+            let manners = Manners::new(ways(&access.address));
+            Rc::new(Anthropic::new(http, provider, manners, model, access))
         }
-        "gemini-computer-use" => {
-            let (key, url) = service("gemini")?;
-            Rc::new(ComputerUse::new(http, model, key, &url))
-        }
-        "openrouter" => {
-            let (key, url) = service(vendor)?;
-            Rc::new(OpenRouter::new(http, model, key, &url))
-        }
-        "deepseek" => {
-            let (key, url) = service(vendor)?;
-            Rc::new(OpenAiCompatible::deepseek(http, model, key, &url))
-        }
-        "vercel" => {
-            let (key, url) = service(vendor)?;
-            Rc::new(OpenAiCompatible::vercel(http, model, key, &url))
-        }
-        server => {
-            let has_its_own_key = config.key_envs.contains_key(server);
-            let key = config.api_key(if has_its_own_key { server } else { "openai-compatible" });
-            let url = config.base_url(server)?;
-            let model_at = OpenAiCompatible::new(http, server, model, key, &url);
-            Rc::new(model_at.thinking(&url, config.ollama_thinks(model), &config.reasoning_effort))
+        Speaks::Gemini => Rc::new(Gemini::new(http, provider, model, access()?)),
+        Speaks::GeminiComputer => Rc::new(ComputerUse::new(http, provider, model, access()?)),
+    })
+}
+
+/// Whoever has a plan that Dardo may not use reads why, and not that nobody
+/// knows it.
+fn unknown(vendor: &str) -> ConfigError {
+    ConfigError::new(match BARRED.iter().find(|plan| plan.ids.contains(&vendor)) {
+        Some(plan) => format!(
+            "Dardo cannot use {}: {}. With a key it can: {}:<model>",
+            plan.plan, plan.why, plan.instead
+        ),
+        None => {
+            let mut known: Vec<&str> = all().map(|provider| provider.id).chain([FAKE]).collect();
+            known.sort_unstable();
+            format!(
+                "unknown provider vendor {}; known: {}",
+                quoted(vendor),
+                known.join(", ")
+            )
         }
     })
 }
@@ -111,7 +91,7 @@ mod tests {
     use crate::testing::{env, events, reply_to, sent};
     use dardo_http::testing::{Answer, StubServer};
     use dardo_kernel::StreamTiming;
-    use dardo_kernel::config::{Ollama, Think, key_vendor};
+    use dardo_kernel::config::{Ollama, Think};
     use dardo_kernel::model::Space;
     use serde_json::{Value, json};
 
@@ -122,32 +102,29 @@ mod tests {
             .to_string()
     }
 
-    #[test]
-    fn every_vendor_is_made_and_named() {
-        for vendor in VENDORS {
-            let model = make(&format!("{vendor}:m"), &Config::default(), &Http::new()).unwrap();
-            let name = match vendor {
-                "claude" => "anthropic",
-                "google" => "gemini",
-                "codex" => "chatgpt",
-                "openai-responses" => "openai",
-                other => other,
-            };
-            assert_eq!(model.name(), format!("{name}:m"));
-            let on_grid = matches!(vendor, "gemini" | "google" | "deepseek");
-            assert_eq!(
-                model.space(),
-                if on_grid { Space::Norm1000 } else { Space::Pixels },
-                "{vendor}"
-            );
-            // Its key is one the settings know, so "no key" is never said of a
-            // vendor whose key is there.
-            assert!(
-                key_vendor(vendor).is_none_or(|key| Config::default().key_envs.contains_key(&key)),
-                "{vendor}"
-            );
+    /// With an address for those that have none until somebody says it.
+    fn anywhere() -> Config {
+        let mut config = Config::default();
+        for provider in all() {
+            if let At::Theirs(like) = provider.at {
+                let address = like.replace(['<', '>'], "");
+                config.base_urls.insert(provider.id.into(), address);
+            }
         }
-        assert!(VENDORS.is_sorted());
+        config
+    }
+
+    #[test]
+    fn everybody_is_made_and_named() {
+        for provider in all() {
+            for vendor in [provider.id].iter().chain(provider.also) {
+                let model = make(&format!("{vendor}:m"), &anywhere(), &Http::new()).unwrap();
+                assert_eq!(model.name(), format!("{}:m", provider.id));
+                let on_grid = matches!(provider.id, "gemini" | "vertex" | "deepseek" | "meta");
+                let space = if on_grid { Space::Norm1000 } else { Space::Pixels };
+                assert_eq!(model.space(), space, "{vendor}");
+            }
+        }
     }
 
     #[test]
@@ -161,10 +138,12 @@ mod tests {
         ] {
             assert_eq!(make(spec, &Config::default(), &Http::new()).unwrap().name(), name);
         }
-        assert_eq!(
-            error("openrouter:"),
-            "provider spec 'openrouter:' needs a model, e.g. openrouter:<model>"
-        );
+        for (spec, why) in [
+            ("grok:", "provider spec 'grok:' needs a model, e.g. grok:grok-4.7"),
+            ("vllm", "provider spec 'vllm' needs a model, e.g. vllm:<model>"),
+        ] {
+            assert_eq!(error(spec), why);
+        }
     }
 
     #[test]
@@ -173,10 +152,21 @@ mod tests {
             let error = error(spec);
             let vendor = spec.split(':').next().unwrap();
             assert!(
-                error.starts_with(&format!("unknown provider vendor '{vendor}'; known: anthropic, chat")),
+                error.starts_with(&format!(
+                    "unknown provider vendor '{vendor}'; known: alibaba, anthropic, "
+                )),
                 "{error}"
             );
         }
+    }
+
+    #[test]
+    fn a_plan_that_may_not_be_used_says_why_and_what_may() {
+        assert_eq!(
+            error("glm-coding-plan:glm-5.3"),
+            "Dardo cannot use GLM Coding Plan: Z.ai allows this plan only in the programming tools that it names. \
+             With a key it can: zai:<model>"
+        );
     }
 
     #[tokio::test]
@@ -189,25 +179,20 @@ mod tests {
         assert!(make("openrouter:m", &config, &Http::new()).is_err());
 
         let server = StubServer::start([Answer::ok("")]);
-        for (vendor, whose, usual) in [
-            ("openai", "OpenAI", "OPENAI_API_KEY"),
-            ("anthropic", "Anthropic", "ANTHROPIC_API_KEY"),
-            ("gemini", "Gemini", "GEMINI_API_KEY"),
-            ("openrouter", "OpenRouter", "OPENROUTER_API_KEY"),
-            ("deepseek", "DeepSeek", "DEEPSEEK_API_KEY"),
-            ("vercel", "Vercel AI Gateway", "AI_GATEWAY_API_KEY"),
-        ] {
-            let base_urls = [(vendor.to_owned(), server.url("/v1"))].into();
+        for provider in all().filter(|provider| provider.needs_key()) {
+            let key = provider.key.unwrap();
+            // A model for computers is where the others are.
+            let places = [provider.id, "gemini"].map(|id| (id.to_owned(), server.url("/v1")));
             let mut config = Config {
-                base_urls,
+                base_urls: places.into(),
                 ..Config::default()
             };
             // The second one as `[keys]` in the settings names it.
-            for variable in [usual, "MY_KEY"] {
-                config.key_envs.get_mut(vendor).unwrap().insert(0, variable.into());
-                let model = make(&format!("{vendor}:m"), &config, &Http::new()).unwrap();
+            for variable in [key.variables[0], "MY_KEY"] {
+                config.key_envs.get_mut(key.id).unwrap().insert(0, variable.into());
+                let model = make(&format!("{}:m", provider.id), &config, &Http::new()).unwrap();
                 let error = reply_to(&*model, "go", &[], &StreamTiming::start()).await.unwrap_err();
-                assert_eq!(error.to_string(), format!("no {whose} API key (set {variable})"));
+                assert_eq!(error.to_string(), format!("no {} API key (set {variable})", key.of));
             }
         }
         assert!(server.requests().is_empty());
@@ -301,7 +286,7 @@ mod tests {
         let other = asked("vllm", &[], vec![Config::default(), effort()]).await;
         assert_eq!(
             (&other[0].0["reasoning_effort"], &other[1].0["reasoning_effort"]),
-            (&json!(null), &json!("low"))
+            (&json!("none"), &json!("low"))
         );
     }
 }

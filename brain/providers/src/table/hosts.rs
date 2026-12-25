@@ -44,8 +44,8 @@ pub const HOSTS: &[Provider] = &[
             &["OPENROUTER_API_KEY"],
             "https://openrouter.ai/keys",
         ),
+        thinking: OPENROUTER,
         speaks: Speaks::Chat(Chat {
-            thinking: OPENROUTER,
             header: Some(("x-openrouter-title", "Dardo")),
             ..CHAT
         }),
@@ -81,8 +81,8 @@ pub const HOSTS: &[Provider] = &[
             &["AWS_BEARER_TOKEN_BEDROCK"],
             "https://console.aws.amazon.com/bedrock/home#/api-keys/long-term/create",
         ),
+        thinking: BEDROCK,
         speaks: Speaks::Chat(Chat {
-            thinking: BEDROCK,
             temperature: false,
             longest: "max_completion_tokens",
             ..CHAT
@@ -105,7 +105,8 @@ pub const HOSTS: &[Provider] = &[
             &["AZURE_OPENAI_API_KEY"],
             "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/create-resource",
         ),
-        speaks: Speaks::Responses(OPENAI),
+        speaks: Speaks::Responses,
+        thinking: OPENAI,
         ..ROW
     },
     // docs.cloud.google.com/vertex-ai/generative-ai/docs/start/express-mode/overview
@@ -137,7 +138,7 @@ pub const HOSTS: &[Provider] = &[
             &["CEREBRAS_API_KEY"],
             "https://cloud.cerebras.ai",
         ),
-        speaks: Speaks::Chat(Chat { thinking: NONE, ..CHAT }),
+        thinking: NONE,
         start: Some("qwen-3.8-27b"),
         ..ROW
     },
@@ -148,7 +149,7 @@ pub const HOSTS: &[Provider] = &[
         company: "Groq",
         at: At::Web("https://api.groq.com/openai/v1"),
         key: key("groq", "Groq", &["GROQ_API_KEY"], "https://console.groq.com/keys"),
-        speaks: Speaks::Chat(Chat { thinking: NONE, ..CHAT }),
+        thinking: NONE,
         start: Some("qwen/qwen3.8-27b"),
         ..ROW
     },
@@ -164,10 +165,7 @@ pub const HOSTS: &[Provider] = &[
             &["TOGETHER_API_KEY"],
             "https://api.together.ai/settings/projects/~current/api-keys",
         ),
-        speaks: Speaks::Chat(Chat {
-            thinking: TOGETHER,
-            ..CHAT
-        }),
+        thinking: TOGETHER,
         start: Some("Qwen/Qwen3.5-9B"),
         ..ROW
     },
@@ -183,7 +181,7 @@ pub const HOSTS: &[Provider] = &[
             &["FIREWORKS_API_KEY"],
             "https://docs.fireworks.ai/getting-started/quickstart",
         ),
-        speaks: Speaks::Chat(Chat { thinking: LOW, ..CHAT }),
+        thinking: LOW,
         start: Some("accounts/fireworks/models/kimi-k3"),
         ..ROW
     },
@@ -201,7 +199,7 @@ pub const HOSTS: &[Provider] = &[
             &["HF_TOKEN"],
             "https://huggingface.co/settings/tokens/new?ownUserPermissions=inference.serverless.write&tokenType=fineGrained",
         ),
-        speaks: Speaks::Chat(Chat { thinking: NONE, ..CHAT }),
+        thinking: NONE,
         start: Some("moonshotai/Kimi-K3"),
         ..ROW
     },
@@ -212,11 +210,8 @@ pub const HOSTS: &[Provider] = &[
         company: "NVIDIA",
         at: At::Web("https://integrate.api.nvidia.com/v1"),
         key: key("nvidia", "NVIDIA", &["NVIDIA_API_KEY"], "https://build.nvidia.com"),
-        speaks: Speaks::Chat(Chat {
-            thinking: NONE,
-            usage: false,
-            ..CHAT
-        }),
+        thinking: NONE,
+        speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
         start: Some("nvidia/nemotron-3.5-super-vl-120b-a12b"),
         ..ROW
     },
@@ -232,8 +227,8 @@ pub const HOSTS: &[Provider] = &[
             &["CLOUDFLARE_API_KEY"],
             "https://dash.cloudflare.com/?to=/:account/settings/api-tokens",
         ),
+        thinking: LOW,
         speaks: Speaks::Chat(Chat {
-            thinking: LOW,
             longest: "max_completion_tokens",
             ..CHAT
         }),
@@ -253,11 +248,8 @@ pub const HOSTS: &[Provider] = &[
             &["SAMBANOVA_API_KEY"],
             "https://cloud.sambanova.ai/apis",
         ),
-        speaks: Speaks::Chat(Chat {
-            thinking: PERHAPS,
-            usage: false,
-            ..CHAT
-        }),
+        thinking: PERHAPS,
+        speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
         start: Some("MiniMax-M3.1-Flash"),
         ..ROW
     },
@@ -273,7 +265,7 @@ pub const HOSTS: &[Provider] = &[
             &["DEEPINFRA_API_KEY"],
             "https://deepinfra.com/dash/keys",
         ),
-        speaks: Speaks::Chat(Chat { thinking: NONE, ..CHAT }),
+        thinking: NONE,
         start: Some("Qwen/Qwen3-VL-235B-A22B-Instruct"),
         ..ROW
     },
@@ -289,11 +281,8 @@ pub const HOSTS: &[Provider] = &[
             &["SILICONFLOW_API_KEY"],
             "https://cloud.siliconflow.com/account/ak",
         ),
-        speaks: Speaks::Chat(Chat {
-            thinking: NOT_ENABLED,
-            usage: false,
-            ..CHAT
-        }),
+        thinking: NOT_ENABLED,
+        speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
         start: Some("zai-org/GLM-4.6V"),
         ..ROW
     },
@@ -309,7 +298,7 @@ pub const HOSTS: &[Provider] = &[
             &["NEBIUS_API_KEY"],
             "https://tokenfactory.nebius.com/project/api-keys",
         ),
-        speaks: Speaks::Chat(Chat { thinking: NONE, ..CHAT }),
+        thinking: NONE,
         start: Some("nvidia/Nemotron-3.5-Super-VL"),
         ..ROW
     },
@@ -325,10 +314,7 @@ pub const HOSTS: &[Provider] = &[
             &["NOVITA_API_KEY"],
             "https://novita.ai/settings/key-management",
         ),
-        speaks: Speaks::Chat(Chat {
-            thinking: PERHAPS,
-            ..CHAT
-        }),
+        thinking: PERHAPS,
         start: Some("zai-org/glm-4.5v"),
         ..ROW
     },
@@ -344,8 +330,8 @@ pub const HOSTS: &[Provider] = &[
             &["VENICE_API_KEY"],
             "https://venice.ai/settings/api",
         ),
+        thinking: VENICE,
         speaks: Speaks::Chat(Chat {
-            thinking: VENICE,
             longest: "max_completion_tokens",
             ..CHAT
         }),
@@ -365,10 +351,7 @@ pub const HOSTS: &[Provider] = &[
             &["REQUESTY_API_KEY"],
             "https://app.requesty.ai/api-keys",
         ),
-        speaks: Speaks::Chat(Chat {
-            thinking: PERHAPS,
-            ..CHAT
-        }),
+        thinking: PERHAPS,
         start: Some("anthropic/claude-sonnet-5-6"),
         ..ROW
     },
@@ -381,10 +364,7 @@ pub const HOSTS: &[Provider] = &[
         passes_on: true,
         at: At::Web("https://api.poe.com/v1"),
         key: key("poe", "Poe", &["POE_API_KEY"], "https://poe.com/api/keys"),
-        speaks: Speaks::Chat(Chat {
-            thinking: PERHAPS,
-            ..CHAT
-        }),
+        thinking: PERHAPS,
         start: Some("Claude-Sonnet-4.6"),
         ..ROW
     },
@@ -402,7 +382,7 @@ pub const HOSTS: &[Provider] = &[
             &["NANOGPT_API_KEY"],
             "https://nano-gpt.com/api/keys",
         ),
-        speaks: Speaks::Chat(Chat { thinking: NONE, ..CHAT }),
+        thinking: NONE,
         start: Some("meta/muse-ember-1.1"),
         ..ROW
     },
@@ -420,10 +400,7 @@ pub const HOSTS: &[Provider] = &[
             &["OPENCODE_API_KEY"],
             "https://opencode.ai/console",
         ),
-        speaks: Speaks::Chat(Chat {
-            thinking: PERHAPS,
-            ..CHAT
-        }),
+        thinking: PERHAPS,
         start: Some("qwen3.8-omni-flash"),
         ..ROW
     },
@@ -439,10 +416,7 @@ pub const HOSTS: &[Provider] = &[
             &["PARASAIL_API_KEY"],
             "https://www.saas.parasail.io/keys",
         ),
-        speaks: Speaks::Chat(Chat {
-            thinking: PERHAPS,
-            ..CHAT
-        }),
+        thinking: PERHAPS,
         start: Some("parasail-qwen25-vl-72b-instruct"),
         ..ROW
     },
@@ -458,10 +432,7 @@ pub const HOSTS: &[Provider] = &[
             &["CHUTES_API_KEY"],
             "https://chutes.ai/account/access/",
         ),
-        speaks: Speaks::Chat(Chat {
-            thinking: PERHAPS,
-            ..CHAT
-        }),
+        thinking: PERHAPS,
         start: Some("Qwen/Qwen3.6-27B-TEE"),
         ..ROW
     },
@@ -473,10 +444,7 @@ pub const HOSTS: &[Provider] = &[
         company: "Ollama",
         at: At::Web("https://ollama.com/v1"),
         key: super::OLLAMA_KEY,
-        speaks: Speaks::Chat(Chat {
-            thinking: super::own::OLLAMA,
-            ..CHAT
-        }),
+        thinking: super::own::OLLAMA,
         start: Some("gemma4:31b"),
         ..ROW
     },

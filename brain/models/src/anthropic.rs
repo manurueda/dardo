@@ -1,64 +1,51 @@
 //! Anthropic's Messages API. Claude Code writes the same events and takes the
 //! same content.
-//!
-//! Thinking is off, for speed. The models that always think do it as little as
-//! they can.
 
 use std::rc::Rc;
 
 use async_stream::try_stream;
 use dardo_http::Http;
 use dardo_http::image::{Base64, MIME};
-use dardo_kernel::config::MissingKey;
+use dardo_kernel::config::Access;
 use dardo_kernel::price::{Price, Read};
 use dardo_kernel::{Frame, Model, ModelError, Role, StreamTiming, Turn};
+use dardo_providers::Provider;
 use futures_util::Stream;
 use futures_util::stream::LocalBoxStream;
 use serde::Serialize;
-use serde_json::{Value, json};
+use serde_json::{Map, Value};
 
 use crate::endpoint::{Endpoint, count};
+use crate::manners::{Manner, Manners};
 use crate::prompt::{said, system, with_images};
-use crate::thinking::Unthinking;
 
 const API_VERSION: &str = "2026-10-21";
 
 pub struct Anthropic {
     model: String,
     endpoint: Endpoint,
-    unthinking: Unthinking,
+    manners: Manners,
 }
 
 impl Anthropic {
-    pub fn new(http: &Http, model: &str, key: Result<&str, MissingKey>, base_url: &str) -> Anthropic {
-        let endpoint = Endpoint::new(http, format!("anthropic:{model}"), format!("{base_url}/messages"))
-            .header("anthropic-version", API_VERSION)
-            .key("x-api-key", key.map(|key| Some(key.into())));
+    pub fn new(http: &Http, provider: &Provider, manners: Manners, model: &str, access: Access<'_>) -> Anthropic {
+        let endpoint = Endpoint::new(http, provider, model, access, "/messages");
         Anthropic {
             model: model.into(),
-            endpoint,
-            unthinking: Unthinking::unless("thinking"),
+            endpoint: endpoint.header("anthropic-version", API_VERSION),
+            manners,
         }
     }
 
-    fn ask<'a>(
-        &'a self,
-        turn: Turn<'a>,
-        thinks: bool,
-        max_tokens: u32,
-    ) -> impl Stream<Item = Result<String, ModelError>> + 'a {
+    fn ask<'a>(&'a self, turn: Turn<'a>, manner: Manner<'a>) -> impl Stream<Item = Result<String, ModelError>> + 'a {
         try_stream! {
             let body = Body {
                 model: &self.model,
-                max_tokens,
+                max_tokens: manner.max_tokens,
                 messages: with_images(said(turn.messages), turn.images, Content::new),
                 stream: true,
                 system: system(turn.messages),
-                thinking: if thinks {
-                    json!({"output_config": {"effort": "low"}})
-                } else {
-                    json!({"thinking": {"type": "disabled"}})
-                },
+                thinking: manner.thinking,
             };
             for await event in self.endpoint.events(&body, turn.timing) {
                 match read(&event?, turn.timing)? {
@@ -84,8 +71,8 @@ impl Model for Anthropic {
     }
 
     fn stream<'a>(&'a self, turn: Turn<'a>) -> LocalBoxStream<'a, Result<String, ModelError>> {
-        let request = move |thinks, max_tokens| self.ask(turn, thinks, max_tokens);
-        Box::pin(self.unthinking.ask(turn.max_tokens, request))
+        let request = move |manner: Manner<'a>| self.ask(turn, manner);
+        Box::pin(self.manners.ask(turn.max_tokens, request))
     }
 }
 
@@ -98,7 +85,7 @@ struct Body<'a> {
     #[serde(skip_serializing_if = "String::is_empty")]
     system: String,
     #[serde(flatten)]
-    thinking: Value,
+    thinking: Option<&'a Map<String, Value>>,
 }
 
 /// A message.
@@ -216,10 +203,14 @@ fn price(message: &Value) -> Option<Price> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::testing::{counted, events, frame, reply_to, sent, text_of};
+    use crate::testing::{counted, events, frame, made, reply_to, sent, text_of};
     use dardo_http::testing::{Answer, StubServer};
-    use dardo_kernel::Config;
     use serde_json::json;
+
+    fn at(server: &StubServer, model: &str) -> Rc<dyn Model> {
+        let key = ("ANTHROPIC_API_KEY", "k");
+        made(&format!("anthropic:{model}"), server.url("/v1"), &[key])
+    }
 
     fn text(text: Value) -> Value {
         json!({"type": "content_block_delta", "delta": {"type": "text_delta", "text": text}})
@@ -228,16 +219,15 @@ mod tests {
     /// The reply to a server that sends these events, and what it measured.
     async fn reply(sent: &[Value]) -> (Result<String, String>, StreamTiming) {
         let (server, timing) = (StubServer::start([events(sent)]), StreamTiming::start());
-        let model = Anthropic::new(&Http::new(), "m", Ok("k"), &server.url(""));
-        let pieces = reply_to(&model, "go", &[], &timing).await;
+        let pieces = reply_to(&*at(&server, "m"), "go", &[], &timing).await;
         (pieces.map(|p| p.concat()).map_err(|e| e.to_string()), timing)
     }
 
     #[tokio::test]
     async fn sends_the_screenshot_before_the_text() {
         let server = StubServer::start([events(&[text(json!("ok")), json!({"type": "message_stop"})])]);
-        let model = Anthropic::new(&Http::new(), "claude-haiku-5-5", Ok("k"), &server.url("/v1"));
-        reply_to(&model, "go", &[frame(4, 2)], &StreamTiming::start())
+        let model = at(&server, "claude-haiku-5-5");
+        reply_to(&*model, "go", &[frame(4, 2)], &StreamTiming::start())
             .await
             .unwrap();
         let request = &server.requests()[0];
@@ -273,9 +263,9 @@ mod tests {
             let refusal = Answer::status(400, refusal.to_string());
             let answer = || events(&[text(json!("wait 1")), json!({"type": "message_stop"})]);
             let server = StubServer::start([refusal, answer(), answer()]);
-            let model = Anthropic::new(&Http::new(), "claude-opus-5-6", Ok("k"), &server.url("/v1"));
+            let model = at(&server, "claude-opus-5-6");
             for _ in 0..2 {
-                assert_eq!(text_of(&model, &[]).await, "wait 1");
+                assert_eq!(text_of(&*model, &[]).await, "wait 1");
             }
             let asked = |body: &Value| ["thinking", "output_config", "max_tokens"].map(|field| body[field].clone());
             let without = [json!({"type": "disabled"}), json!(null), json!(800)];
@@ -289,8 +279,7 @@ mod tests {
     async fn any_other_refusal_ends_the_turn() {
         let refusal = r#"{"error": {"type": "invalid_request_error", "message": "max_tokens: too large"}}"#;
         let server = StubServer::start([Answer::status(400, refusal)]);
-        let model = Anthropic::new(&Http::new(), "m", Ok("k"), &server.url(""));
-        let refused = reply_to(&model, "go", &[], &StreamTiming::start()).await;
+        let refused = reply_to(&*at(&server, "m"), "go", &[], &StreamTiming::start()).await;
         assert!(refused.unwrap_err().to_string().contains("too large"));
         assert_eq!(sent(&server).len(), 1);
     }
@@ -405,19 +394,5 @@ mod tests {
             assert_eq!(reply.unwrap_err(), shown);
             assert_eq!(timing.done(), None);
         }
-    }
-
-    #[tokio::test]
-    async fn without_a_key_it_is_not_asked() {
-        let server = StubServer::start([Answer::ok("")]);
-        let model = Anthropic::new(
-            &Http::new(),
-            "m",
-            Config::default().key_of("anthropic"),
-            &server.url(""),
-        );
-        let e = reply_to(&model, "go", &[], &StreamTiming::start()).await.unwrap_err();
-        assert_eq!(e.to_string(), "no Anthropic API key (set ANTHROPIC_API_KEY)");
-        assert!(sent(&server).is_empty());
     }
 }

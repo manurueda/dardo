@@ -39,7 +39,7 @@ pub const MAKERS: &[Provider] = &[
             &["OPENAI_API_KEY"],
             "https://platform.openai.com/api-keys",
         ),
-        speaks: Speaks::Responses(super::UNSAID),
+        speaks: Speaks::Responses,
         start: Some("gpt-6-luna"),
         ..ROW
     },
@@ -57,7 +57,8 @@ pub const MAKERS: &[Provider] = &[
             &["ANTHROPIC_API_KEY", "CLAUDE_API_KEY"],
             "https://platform.claude.com/keys/api-keys",
         ),
-        speaks: Speaks::Messages(CLAUDE),
+        speaks: Speaks::Messages,
+        thinking: CLAUDE,
         start: Some("claude-haiku-5-5"),
         ..ROW
     },
@@ -96,7 +97,8 @@ pub const MAKERS: &[Provider] = &[
             &["XAI_API_KEY"],
             "https://console.x.ai/team/default/api-keys",
         ),
-        speaks: Speaks::Responses(GROK),
+        speaks: Speaks::Responses,
+        thinking: GROK,
         start: Some("grok-4.7"),
         ..ROW
     },
@@ -113,8 +115,8 @@ pub const MAKERS: &[Provider] = &[
             &["MISTRAL_API_KEY"],
             "https://console.mistral.ai/api-keys",
         ),
+        thinking: LOW,
         speaks: Speaks::Chat(Chat {
-            thinking: LOW,
             usage: false,
             picture: Picture::Text,
             ..CHAT
@@ -135,11 +137,8 @@ pub const MAKERS: &[Provider] = &[
             &["DEEPSEEK_API_KEY"],
             "https://platform.deepseek.com/api_keys",
         ),
-        speaks: Speaks::Chat(Chat {
-            thinking: DEEPSEEK,
-            on_grid: true,
-            ..CHAT
-        }),
+        thinking: DEEPSEEK,
+        speaks: Speaks::Chat(Chat { on_grid: true, ..CHAT }),
         start: Some("deepseek-flash"),
         ..ROW
     },
@@ -156,10 +155,7 @@ pub const MAKERS: &[Provider] = &[
             &["DASHSCOPE_API_KEY"],
             "https://modelstudio.console.alibabacloud.com/model/settings/api-key",
         ),
-        speaks: Speaks::Chat(Chat {
-            thinking: NOT_ENABLED,
-            ..CHAT
-        }),
+        thinking: NOT_ENABLED,
         start: Some("qwen3.8-flash"),
         ..ROW
     },
@@ -176,8 +172,8 @@ pub const MAKERS: &[Provider] = &[
             &["MOONSHOT_API_KEY"],
             "https://platform.kimi.ai/console/api-keys",
         ),
+        thinking: LOW,
         speaks: Speaks::Chat(Chat {
-            thinking: LOW,
             temperature: false,
             ..CHAT
         }),
@@ -197,11 +193,8 @@ pub const MAKERS: &[Provider] = &[
             &["ZAI_API_KEY"],
             "https://z.ai/manage-apikey/apikey-list",
         ),
-        speaks: Speaks::Chat(Chat {
-            thinking: LOW,
-            usage: false,
-            ..CHAT
-        }),
+        thinking: LOW,
+        speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
         start: Some("glm-5.3-flash"),
         ..ROW
     },
@@ -218,8 +211,8 @@ pub const MAKERS: &[Provider] = &[
             &["MINIMAX_API_KEY"],
             "https://platform.minimax.io/user-center/basic-information/interface-key",
         ),
+        thinking: LOW,
         speaks: Speaks::Chat(Chat {
-            thinking: LOW,
             temperature: false,
             longest: "max_completion_tokens",
             ..CHAT
@@ -227,27 +220,13 @@ pub const MAKERS: &[Provider] = &[
         start: Some("MiniMax-M3.1-Flash"),
         ..ROW
     },
-    // platform.stepfun.ai/docs/en/guides/models/vision
-    Provider {
-        id: "stepfun",
-        name: "StepFun",
-        company: "StepFun",
-        at: At::Web("https://api.stepfun.ai/v1"),
-        key: STEP_KEY,
-        speaks: STEP,
-        start: Some("step-3.7-flash"),
-        ..ROW
-    },
+    STEPFUN,
     // platform.stepfun.ai/docs/en/step-plan/overview: "no platform restrictions"
     Provider {
         id: "stepfun-plan",
         name: "StepFun's Step Plan",
-        company: "StepFun",
         at: At::Web("https://api.stepfun.ai/step_plan/v1"),
-        key: STEP_KEY,
-        speaks: STEP,
-        start: Some("step-3.7-flash"),
-        ..ROW
+        ..STEPFUN
     },
     // dev.meta.ai/docs/models
     Provider {
@@ -256,8 +235,8 @@ pub const MAKERS: &[Provider] = &[
         company: "Meta",
         at: At::Web("https://api.meta.ai/v1"),
         key: key("meta", "Meta", &["MODEL_API_KEY"], "https://dev.meta.ai/"),
+        thinking: META,
         speaks: Speaks::Chat(Chat {
-            thinking: META,
             usage: false,
             on_grid: true,
             ..CHAT
@@ -278,22 +257,31 @@ pub const MAKERS: &[Provider] = &[
             &["HAI_API_KEY"],
             "https://platform.hcompany.ai/?product=modelsapi",
         ),
-        speaks: Speaks::Chat(Chat { thinking: NONE, ..CHAT }),
+        thinking: NONE,
         start: Some("holo4-35b-a3b"),
         ..ROW
     },
 ];
 
-const STEP_KEY: Option<Key> = key(
-    "stepfun",
-    "StepFun",
-    &["STEP_API_KEY"],
-    "https://platform.stepfun.ai/interface-key",
-);
-/// A picture is made small there unless one asks for all of it.
-const STEP: Speaks = Speaks::Chat(Chat {
+// platform.stepfun.ai/docs/en/guides/models/vision
+const STEPFUN: Provider = Provider {
+    id: "stepfun",
+    name: "StepFun",
+    company: "StepFun",
+    at: At::Web("https://api.stepfun.ai/v1"),
+    key: key(
+        "stepfun",
+        "StepFun",
+        &["STEP_API_KEY"],
+        "https://platform.stepfun.ai/interface-key",
+    ),
     thinking: LOW,
-    usage: false,
-    picture: Picture::Whole,
-    ..CHAT
-});
+    speaks: Speaks::Chat(Chat {
+        usage: false,
+        // It is made small there unless one asks for all of it.
+        picture: Picture::Whole,
+        ..CHAT
+    }),
+    start: Some("step-3.7-flash"),
+    ..ROW
+};

@@ -16,6 +16,9 @@ pub struct Provider {
     pub at: At,
     pub key: Option<Key>,
     pub speaks: Speaks,
+    /// How to ask for little thinking. None: nothing is said of it, or only its
+    /// adapter knows.
+    pub thinking: &'static [Thinking],
     /// The model to start with: it sees, and it answers soon. `None`: only the
     /// user knows one.
     pub start: Option<&'static str>,
@@ -59,9 +62,9 @@ pub enum Speaks {
     /// Chat Completions, which most speak.
     Chat(Chat),
     /// OpenAI's Responses.
-    Responses(&'static [Thinking]),
+    Responses,
     /// Anthropic's Messages.
-    Messages(&'static [Thinking]),
+    Messages,
     /// Gemini's own.
     Gemini,
     /// The same, with a model that was made to use a computer.
@@ -75,7 +78,6 @@ pub enum Speaks {
 /// What somebody takes of Chat Completions: no two take quite the same.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Chat {
-    pub thinking: &'static [Thinking],
     /// It takes a temperature of ours.
     pub temperature: bool,
     /// It takes the question how much a reply used.
@@ -100,8 +102,8 @@ pub enum Picture {
     Whole,
 }
 
-/// How little a model is asked to think before it writes. Whoever has more than
-/// one of these is asked with the first that the model does not refuse.
+/// One way to ask a model for little thinking before it writes. Whoever has more
+/// than one is asked with the first that the model does not refuse.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Thinking {
     /// Goes on top of the request, as one JSON object.

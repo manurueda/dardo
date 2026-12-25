@@ -4,14 +4,32 @@
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
+use dardo_http::Http;
 use dardo_http::testing::{Answer, StubServer};
 use dardo_kernel::config::Env;
-use dardo_kernel::{Frame, Message, Model, ModelError, Role, StreamTiming, Turn};
+use dardo_kernel::{Config, Frame, Message, Model, ModelError, Role, StreamTiming, Turn, split_spec};
+use dardo_providers::{At, find};
 use futures_util::TryStreamExt;
 use serde_json::Value;
 
 pub fn env(vars: &[(&str, &str)]) -> Env {
     vars.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect()
+}
+
+/// The model that `spec` names, at `address` instead of where it is, with these
+/// variables set.
+pub fn made(spec: &str, address: String, vars: &[(&str, &str)]) -> Rc<dyn Model> {
+    let provider = find(&split_spec(spec).0).expect(spec);
+    let place = match provider.at {
+        At::With(other) => other,
+        _ => provider.id,
+    };
+    let config = Config {
+        env: env(vars),
+        base_urls: [(place.to_owned(), address)].into(),
+        ..Config::default()
+    };
+    crate::make(spec, &config, &Http::new()).unwrap()
 }
 
 /// A screenshot whose bytes are not a picture: no adapter looks inside.

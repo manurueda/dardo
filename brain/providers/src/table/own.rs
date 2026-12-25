@@ -1,8 +1,8 @@
 //! Servers that people run themselves, on this computer or on another. None asks
 //! for a key unless one sets it.
 
-use super::{CHAT, NONE, NOT_ENABLED, OLLAMA_KEY, ROW, off};
-use crate::provider::{At, Chat, Key, Provider, Speaks, Thinking};
+use super::{NONE, NOT_ENABLED, OLLAMA_KEY, ROW, off};
+use crate::provider::{At, Key, Provider, Thinking};
 
 /// One of them is read, depending on Ollama's version.
 pub const OLLAMA: &[Thinking] = &[off(r#"{"reasoning_effort": "none", "think": false}"#)];
@@ -21,7 +21,6 @@ const SERVER: Provider = Provider {
     key: ONE_FOR_ALL,
     ..ROW
 };
-const UNTHINKING: Speaks = Speaks::Chat(Chat { thinking: NONE, ..CHAT });
 
 pub const OWN: &[Provider] = &[
     // docs.ollama.com/api/openai-compatibility
@@ -33,10 +32,7 @@ pub const OWN: &[Provider] = &[
             start: "ollama serve",
         },
         key: OLLAMA_KEY,
-        speaks: Speaks::Chat(Chat {
-            thinking: OLLAMA,
-            ..CHAT
-        }),
+        thinking: OLLAMA,
         ..SERVER
     },
     // lmstudio.ai/docs/developer/openai-compat
@@ -57,7 +53,7 @@ pub const OWN: &[Provider] = &[
             address: "http://localhost:8000/v1",
             start: "vllm serve <model>",
         },
-        speaks: UNTHINKING,
+        thinking: NONE,
         ..SERVER
     },
     // github.com/ggml-org/llama.cpp, tools/server/README.md. An older one listens
@@ -70,7 +66,7 @@ pub const OWN: &[Provider] = &[
             address: "http://localhost:9931/v1",
             start: "llama-server -m <model> --mmproj <its file for pictures>",
         },
-        speaks: UNTHINKING,
+        thinking: NONE,
         ..SERVER
     },
     // docs.litellm.ai/docs/proxy/quick_start. It passes on to whom its owner says,
@@ -83,7 +79,7 @@ pub const OWN: &[Provider] = &[
             address: "http://localhost:4000",
             start: "litellm --model <model>",
         },
-        speaks: UNTHINKING,
+        thinking: NONE,
         ..SERVER
     },
     // docs.jan.ai/desktop/api-server
@@ -135,10 +131,7 @@ pub const OWN: &[Provider] = &[
             address: "http://localhost:13305/v1",
             start: "start the Lemonade server",
         },
-        speaks: Speaks::Chat(Chat {
-            thinking: NOT_ENABLED,
-            ..CHAT
-        }),
+        thinking: NOT_ENABLED,
         ..SERVER
     },
     // Any other that speaks Chat Completions.

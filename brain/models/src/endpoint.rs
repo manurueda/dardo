@@ -3,10 +3,11 @@
 use std::cell::Cell;
 
 use async_stream::try_stream;
-use dardo_http::{Http, HttpError, Request, error_text};
-use dardo_kernel::config::MissingKey;
+use dardo_http::{Http, HttpError, Request, bearer, error_text};
+use dardo_kernel::config::{Access, MissingKey};
 use dardo_kernel::redact::redact_provider_text;
 use dardo_kernel::{ModelError, StreamTiming};
+use dardo_providers::Provider;
 use dardo_text::text::prefix;
 use futures_util::Stream;
 use serde::Serialize;
@@ -17,6 +18,9 @@ const MAX_ERROR: usize = 200;
 
 pub struct Endpoint {
     http: Http,
+    /// Who answers, as people know them.
+    pub whose: &'static str,
+    /// The model as the settings name it, `vendor:model`.
     name: String,
     url: String,
     headers: Vec<(&'static str, String)>,
@@ -25,14 +29,24 @@ pub struct Endpoint {
 }
 
 impl Endpoint {
-    /// `name`: the model as the settings name it, `vendor:model`.
-    pub fn new(http: &Http, name: String, url: String) -> Endpoint {
+    /// `path`: where the protocol asks a model, after the address of whoever
+    /// speaks it.
+    pub fn new(http: &Http, provider: &Provider, model: &str, access: Access<'_>, path: &str) -> Endpoint {
+        let header = |key: &str| match provider.key.and_then(|key| key.header) {
+            Some(own) => (own, key.to_owned()),
+            None => ("authorization", bearer(key)),
+        };
+        let (key, no_key) = match access.key {
+            Ok(key) => (key, None),
+            Err(missing) => (None, Some(missing)),
+        };
         Endpoint {
             http: http.clone(),
-            name,
-            url,
-            headers: vec![],
-            no_key: None,
+            whose: provider.name,
+            name: format!("{}:{model}", provider.id),
+            url: format!("{}{path}", access.address),
+            headers: key.map(header).into_iter().collect(),
+            no_key,
         }
     }
 
@@ -42,16 +56,6 @@ impl Endpoint {
 
     pub fn header(mut self, name: &'static str, value: impl Into<String>) -> Endpoint {
         self.headers.push((name, value.into()));
-        self
-    }
-
-    /// `Ok(None)`: this server may do without one.
-    pub fn key(mut self, header: &'static str, key: Result<Option<String>, MissingKey>) -> Endpoint {
-        match key {
-            Ok(Some(key)) => return self.header(header, key),
-            Ok(None) => {}
-            Err(missing) => self.no_key = Some(missing),
-        }
         self
     }
 

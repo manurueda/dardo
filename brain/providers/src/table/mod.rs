@@ -31,12 +31,12 @@ const ROW: Provider = Provider {
     at: At::Program,
     key: None,
     speaks: Speaks::Chat(CHAT),
+    thinking: &[],
     start: None,
 };
 
 /// Chat Completions as most take them.
 const CHAT: Chat = Chat {
-    thinking: UNSAID,
     temperature: true,
     usage: true,
     longest: "max_tokens",
@@ -45,8 +45,6 @@ const CHAT: Chat = Chat {
     header: None,
 };
 
-/// Nothing is said of thinking.
-const UNSAID: &[Thinking] = &[off("{}")];
 /// Not at all, or else as it thinks by itself.
 const NONE: &[Thinking] = &[off(r#"{"reasoning_effort": "none"}"#), BY_ITSELF];
 /// It cannot be off.
@@ -110,14 +108,6 @@ mod tests {
 
     use super::*;
     use crate::BARRED;
-
-    fn thinking(provider: &Provider) -> &'static [Thinking] {
-        match provider.speaks {
-            Speaks::Chat(chat) => chat.thinking,
-            Speaks::Responses(thinking) | Speaks::Messages(thinking) => thinking,
-            Speaks::Gemini | Speaks::GeminiComputer | Speaks::ClaudeCode | Speaks::Codex => &[],
-        }
-    }
 
     #[test]
     fn nobody_is_there_twice() {
@@ -231,7 +221,7 @@ mod tests {
     #[test]
     fn each_way_to_think_less_is_one_json_object_and_no_two_are_alike() {
         for provider in all() {
-            let ways = thinking(provider);
+            let ways = provider.thinking;
             for (i, way) in ways.iter().enumerate() {
                 let fields = way.fields;
                 let nested = fields.chars().fold((0, true), |(open, whole), c| match c {

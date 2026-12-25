@@ -1,65 +1,139 @@
-//! Models answer without thinking first, for speed. One that refuses that is
-//! asked once more with it, and from then on.
+//! How little a model is asked to think before it writes: as its provider takes
+//! it, or as the user set it for a server of theirs.
 
-use std::cell::Cell;
+use dardo_kernel::Config;
+use dardo_kernel::config::is_loopback_url;
+use dardo_providers::{Provider, find};
+use serde_json::{Map, Value, json};
+use url::Url;
 
-use async_stream::try_stream;
-use dardo_kernel::ModelError;
-use dardo_kernel::model::Cause;
-use futures_util::Stream;
+const OLLAMA: &str = "ollama";
+const OLLAMA_PORT: u16 = 11434;
 
-/// What a model may spend on thinking on top of the turn's own tokens. It
-/// counts against `max_tokens`: without it a short turn can spend everything
-/// thinking and return no command. Billed only when used.
-const ROOM: u32 = 2048;
-
-pub struct Unthinking {
-    /// Part of what this service answers for a model that always thinks, in
-    /// small letters.
-    refusal: &'static str,
-    /// This model said so.
-    refused: Cell<bool>,
+/// One way to ask for little thinking.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Way {
+    /// Goes on top of the request.
+    pub fields: Map<String, Value>,
+    /// It thinks all the same.
+    pub thinks: bool,
 }
 
-impl Unthinking {
-    pub fn unless(refusal: &'static str) -> Unthinking {
-        Unthinking {
-            refusal,
-            refused: Cell::new(false),
+impl Way {
+    fn new(fields: Value, thinks: bool) -> Way {
+        let fields = fields.as_object().cloned().unwrap_or_default();
+        Way { fields, thinks }
+    }
+}
+
+/// The ways to ask a model of `provider`, which is at `address`: the one that
+/// thinks least first. None: nothing is said of it.
+pub fn ways(provider: &Provider, address: &str, model: &str, config: &Config) -> Vec<Way> {
+    if !provider.is_their_own() {
+        return said(provider);
+    }
+    let ollama = find(OLLAMA).filter(|_| provider.id == OLLAMA || is_at_ollamas(address));
+    // It would think for seconds before the first command.
+    if let Some(ollama) = ollama.filter(|_| !config.ollama_thinks(model)) {
+        return said(ollama);
+    }
+    let effort = config.reasoning_effort.trim();
+    // The only way: what they set is not taken back when the server refuses it.
+    if !effort.is_empty() {
+        return vec![Way::new(json!({"reasoning_effort": effort}), effort != "none")];
+    }
+    match ollama {
+        // They keep it on.
+        Some(_) => vec![Way::new(json!({}), true)],
+        None => said(provider),
+    }
+}
+
+/// As its row has them.
+fn said(provider: &Provider) -> Vec<Way> {
+    let read = |fields: &str| serde_json::from_str(fields).expect("a test reads all of them");
+    let ways = provider.thinking.iter();
+    ways.map(|way| Way::new(read(way.fields), way.thinks)).collect()
+}
+
+/// Any server at Ollama's port on this computer is Ollama, whatever they call it.
+fn is_at_ollamas(address: &str) -> bool {
+    let port = Url::parse(address).ok().and_then(|url| url.port());
+    is_loopback_url(address) && port == Some(OLLAMA_PORT)
+}
+
+#[cfg(test)]
+mod tests {
+    use dardo_kernel::config::{Ollama, Think};
+    use dardo_providers::all;
+
+    use super::*;
+
+    const HERE: &str = "http://127.0.0.1:8000/v1";
+
+    #[test]
+    fn what_the_table_says_of_everybody_can_be_read() {
+        let mut read = 0;
+        for provider in all() {
+            for (way, row) in said(provider).iter().zip(provider.thinking) {
+                let fields: Value = serde_json::from_str(row.fields).expect(provider.id);
+                assert_eq!(Value::Object(way.fields.clone()), fields, "{}", provider.id);
+                read += 1;
+            }
+        }
+        assert!(read > 50, "{read}");
+    }
+
+    #[test]
+    fn the_settings_decide_for_a_server_of_the_users() {
+        let with = |effort: &str, think| Config {
+            reasoning_effort: effort.into(),
+            ollama: Ollama { think },
+            ..Config::default()
+        };
+        let (off, on) = (Think::All(false), Think::All(true));
+        let some = Think::Models(vec!["m".into()]);
+        let (none, low) = (json!({"reasoning_effort": "none"}), json!({"reasoning_effort": "low"}));
+        let ollamas = json!({"reasoning_effort": "none", "think": false});
+        for (id, config, expected) in [
+            ("ollama", with("", off.clone()), vec![(ollamas.clone(), false)]),
+            ("ollama", with("high", off.clone()), vec![(ollamas, false)]),
+            ("ollama", with("", on), vec![(json!({}), true)]),
+            ("ollama", with(" low ", some), vec![(low.clone(), true)]),
+            (
+                "vllm",
+                with("", off.clone()),
+                vec![(none.clone(), false), (json!({}), true)],
+            ),
+            ("vllm", with("none", off.clone()), vec![(none, false)]),
+            ("lmstudio", with("", off.clone()), vec![]),
+            ("lmstudio", with("low", off.clone()), vec![(low.clone(), true)]),
+            // Whoever is no server of theirs goes by its row.
+            ("mistral", with("high", off), vec![(low, true), (json!({}), true)]),
+        ] {
+            let ways = ways(find(id).unwrap(), HERE, "m", &config).into_iter();
+            let found: Vec<_> = ways.map(|way| (Value::Object(way.fields), way.thinks)).collect();
+            assert_eq!(found, expected, "{id} {:?}", config.reasoning_effort);
         }
     }
 
-    /// `request` asks the model, with its thinking or without, for as many
-    /// tokens as it is given.
-    pub fn ask<'a, S>(
-        &'a self,
-        max_tokens: u32,
-        request: impl Fn(bool, u32) -> S + 'a,
-    ) -> impl Stream<Item = Result<String, ModelError>> + 'a
-    where
-        S: Stream<Item = Result<String, ModelError>> + 'a,
-    {
-        try_stream! {
-            let mut thinks = self.refused.get();
-            if !thinks {
-                for await piece in request(false, max_tokens) {
-                    match piece {
-                        // It comes before any text, so nothing is said twice.
-                        Err(e) if self.is_refusal(&e) => thinks = true,
-                        piece => yield piece?,
-                    }
-                }
-                self.refused.set(thinks);
-            }
-            if thinks {
-                for await piece in request(true, max_tokens + ROOM) {
-                    yield piece?;
-                }
-            }
+    #[test]
+    fn ollama_is_known_by_its_name_or_its_port_on_this_computer() {
+        let is_ollama = |id: &str, address: &str| {
+            let ways = ways(find(id).unwrap(), address, "m", &Config::default());
+            ways.iter().any(|way| way.fields.contains_key("think"))
+        };
+        for (id, address, expected) in [
+            ("ollama", "http://192.168.1.4:11434/v1", true),
+            ("openai-compatible", "http://127.0.0.1:11434/v1", true),
+            ("openai-compatible", "http://localhost:11434/v1", true),
+            ("openai-compatible", HERE, false),
+            ("lmstudio", "http://localhost:1234/v1", false),
+            ("openai-compatible", "https://example.com:11434/v1", false),
+            // Nobody else is at that port of this computer but for a test.
+            ("groq", "http://127.0.0.1:11434/v1", false),
+        ] {
+            assert_eq!(is_ollama(id, address), expected, "{id} {address}");
         }
-    }
-
-    fn is_refusal(&self, e: &ModelError) -> bool {
-        matches!(e.cause, Cause::Status { code: 400, .. }) && e.to_string().to_lowercase().contains(self.refusal)
     }
 }

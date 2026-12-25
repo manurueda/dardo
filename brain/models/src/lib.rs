@@ -14,14 +14,15 @@ pub mod first_model;
 mod gemini;
 mod json;
 mod make;
+mod manners;
 mod openai_compatible;
 mod openai_responses;
-mod openrouter;
 mod program;
 mod prompt;
 pub mod servers;
 #[cfg(test)]
 mod testing;
 mod thinking;
+mod thoughts;
 
 pub use make::make;
