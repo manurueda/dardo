@@ -316,6 +316,7 @@ async fn a_word_that_asks_for_something_takes_the_question_back() {
             for (heard, is_order) in [
                 ("Louder.", true),
                 ("200.", false),
+                ("先问我。", false),
                 ("No.", false),
                 ("The other.", false),
             ] {
