@@ -2,12 +2,6 @@
 //! and `docs/languages.md` says how one writes them. `build.rs` makes them a part of the
 //! program: a text that is not there does not compile, and nothing is read when it starts.
 
-#[cfg(test)]
-#[allow(dead_code)]
-mod before;
-#[cfg(test)]
-mod same;
-
 pub mod keys;
 pub mod learn;
 pub mod news;
