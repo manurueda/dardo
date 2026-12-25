@@ -327,7 +327,7 @@ A crate uses only those below it.
 | `picture` | Pictures of a screen: made, cut, compared, encoded |
 | `text` | What is a letter, a space or the same letter, for whatever must be safe; the languages that Dardo hears, which of them somebody talks in, and how they say stop, yes and no in each |
 | `language` | What Dardo shows and says by itself: a file for each language, which becomes a part of the program when it is built |
-| `translate` | Reads those files, says what is wrong in one and what it lacks. It is in no program |
+| `translate` | Reads those files, says what is wrong in one and what it lacks, and writes what macOS shows of the app. It is in no program |
 
 | `mac/` | One job |
 |---|---|
@@ -371,6 +371,10 @@ sentences in `brain/language/texts`, and what has a gap in it takes that by name
 language is named in the code: which there are is read from that folder, and how one of
 them quotes, counts, writes a list or a day is in its file.
 [How to add one](docs/languages.md).
+
+**What went wrong is a value on its way up**, such as `Lost` of the microphone or `Why` of a
+model, and whoever shows it makes a sentence of it: only there somebody knows the language. A
+model, the diary and the journal read English.
 
 **Only what is used.** A setting, a branch or an event nobody needs goes.
 

@@ -1,7 +1,7 @@
 //! The texts of every language, from the files in `brain/language/texts`. This reads them,
 //! finds what is wrong in one, says what a language lacks, and writes them as Rust for
 //! `dardo-language`. So a program has all of them in it and reads no file, and none has this
-//! crate in it.
+//! crate in it. What macOS shows of the app by itself goes into the package from here.
 
 mod check;
 mod file;
@@ -10,11 +10,13 @@ mod form;
 mod gaps;
 mod language;
 mod line;
+mod macos;
 mod rust;
 
 pub use file::Mistake;
 pub use filling::Asked;
 pub use language::{Language, Languages};
+pub use macos::Localized;
 pub use rust::rust;
 
 #[cfg(test)]

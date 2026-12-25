@@ -2,6 +2,7 @@
 
 [language]
 name = "اردو"
+also = ["pa-Arab"]
 quotes = "”{text}“"
 comma = "، "
 and = "{before} اور {last}"

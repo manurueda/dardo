@@ -25,7 +25,7 @@ is there.
 | be asked each time before it sends something | Turn off **Send messages** there |
 | let it pay what you ask it to pay | Turn on **Pay** there. You still have three seconds to say “cancel” |
 | let it type a password that you tell it | Turn on **Type passwords** there |
-| have its windows in English or in Spanish | **Language**, under **General**. Until you choose, they are as your Mac is |
+| have its windows in another language | **Language**, under **General**. Until you choose, they are as your Mac is |
 | see its arrow only when it has something to say | Turn off **Show the arrow beside my mouse** there |
 | leave it out of your screenshots | Turn off **Show Dardo in screenshots and recordings** there |
 | have no updates | Write `updates = false` in `~/.config/dardo/config.toml` |

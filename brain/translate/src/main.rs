@@ -11,7 +11,8 @@ const HOW: &str = "\
 dardo-translate lacks FOLDER [CODE]...  writes there, for each language, a file with what it lacks
                 --without TABLE         but not of this table of en.toml, such as learn
                 --news COUNT            and of what is new only so many versions, the newest ones
-dardo-translate put [FOLDER]            puts the files that are filled in back in their place";
+dardo-translate put [FOLDER]            puts the files that are filled in back in their place
+dardo-translate macos FOLDER            writes there what macOS shows of the app, for its package";
 
 fn main() -> ExitCode {
     let words: Vec<String> = env::args().skip(1).collect();
@@ -26,6 +27,7 @@ fn main() -> ExitCode {
         },
         ["put"] => put(None),
         ["put", folder] => put(Some(Path::new(folder))),
+        ["macos", folder] => macos(Path::new(folder)),
         _ => {
             eprintln!("{HOW}");
             return ExitCode::FAILURE;
@@ -101,6 +103,16 @@ fn put(filled: Option<&Path>) -> io::Result<bool> {
     let left = Languages::read(Path::new(TEXTS))?.check();
     left.iter().for_each(|mistake| eprintln!("{mistake}"));
     Ok(is_right && left.is_empty())
+}
+
+/// `resources`: the folder of the app with that name.
+fn macos(resources: &Path) -> io::Result<bool> {
+    for language in Languages::read(Path::new(TEXTS))?.for_macos() {
+        let folder = resources.join(format!("{}.lproj", language.code));
+        fs::create_dir_all(&folder)?;
+        fs::write(folder.join("InfoPlist.strings"), &language.reasons)?;
+    }
+    Ok(true)
 }
 
 #[cfg(test)]
