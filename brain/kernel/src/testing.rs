@@ -26,6 +26,8 @@ pub struct Reply {
     pub between: Duration,
     /// Told with the first piece.
     pub tokens: Tokens,
+    /// It was longer than it may be.
+    pub truncated: bool,
 }
 
 impl From<&str> for Reply {
@@ -101,6 +103,7 @@ impl ScriptedModel {
         self.sent.borrow_mut().push(Sent { messages, images });
         let reply = self.replies.borrow_mut().pop_front().unwrap_or_default();
         let (first, between, tokens) = (reply.before_first, reply.between, reply.tokens);
+        timing.truncated.set(reply.truncated);
         let items = reply.deltas.into_iter().map(Ok).chain(reply.error.map(Err)).enumerate();
         stream::iter(items)
             .then(move |(i, item)| async move {

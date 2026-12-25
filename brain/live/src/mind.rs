@@ -369,9 +369,9 @@ impl Mind {
                     return Err(problem);
                 }
             }
-            if self.reply.get_mut().is_cut_off {
+            if let Some(why) = self.reply.get_mut().broke_off {
                 self.close("");
-                self.history.tell(CUT_OFF);
+                self.history.tell(why);
                 (look, recheck) = (true, true);
                 continue;
             }
@@ -610,7 +610,8 @@ impl Mind {
                 answers();
                 tools.note(Note::Writes);
             };
-            read(stream.inspect(writes).boxed_local(), &limits, reply, tools, commands).await
+            let stream = stream.inspect(writes).boxed_local();
+            read(stream, &timing, &limits, reply, tools, commands).await
         };
         // What was written by the time the connection is lost runs to its end.
         let is_cut_off = |problem: &ModelError| {
@@ -635,7 +636,9 @@ impl Mind {
                 Err(()) => None,
             };
             answers();
-            reply.borrow_mut().is_cut_off = read.is_none();
+            if read.is_none() {
+                reply.borrow_mut().broke_off = Some(CUT_OFF);
+            }
             read.unwrap_or(Ok(()))
         };
         let doer = Doer::new(tools, eyes, &self.gives_time);

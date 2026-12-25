@@ -4,7 +4,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use dardo_kernel::{Frame, ModelError};
+use dardo_kernel::{Frame, ModelError, StreamTiming};
 use dardo_lines::quote;
 use dardo_planner::Came;
 use futures_util::StreamExt;
@@ -23,6 +23,9 @@ use crate::tools::{AFTER_A_FAILURE, Tools};
 pub const MAX_COMMANDS: usize = 40;
 /// Of a command that began and of which nothing more was heard.
 pub const BROKEN_OFF: &str = "broken off: it may be done, or a part of it";
+/// What the model is told of a reply that was longer than it may be.
+pub const TOO_LONG: &str = "[Dardo note] Your reply was too long and broke off there. What you wrote to the user in it \
+                            was not shown to them. Go on from there, with less in each reply.";
 
 #[derive(Debug, Default)]
 pub struct Reply {
@@ -42,8 +45,8 @@ pub struct Reply {
     /// It wants to see the screen, and was shown it: something that it waits for
     /// is not there yet.
     pub waits: bool,
-    /// The connection was lost before its end.
-    pub is_cut_off: bool,
+    /// It has no end. What the model is told of that.
+    pub broke_off: Option<&'static str>,
 }
 
 /// Why a reply was not read to its end.
@@ -166,6 +169,7 @@ pub fn asks(words: &str) -> bool {
 /// Read a reply to its end. Its commands go out as soon as each is written.
 pub async fn read(
     pieces: LocalBoxStream<'_, Result<String, ModelError>>,
+    timing: &StreamTiming,
     limits: &Limits<'_>,
     reply: &RefCell<Reply>,
     tools: &Tools,
@@ -182,7 +186,15 @@ pub async fn read(
                 reply.written.push_str(piece);
                 lines.feed(piece)
             }
-            None => lines.end().into_iter().collect(),
+            None => {
+                let last = lines.end();
+                let is_command = matches!(last, Some(Line::Do(..)));
+                // Words alone are an answer, and need no more than what is there.
+                let is_cut = timing.truncated.get() && (is_command || !reply.commands.is_empty());
+                reply.broke_off = is_cut.then_some(TOO_LONG);
+                // Nobody knows what it was going to be.
+                last.into_iter().filter(|_| !(is_cut && is_command)).collect()
+            }
         };
         for line in whole {
             match line {
