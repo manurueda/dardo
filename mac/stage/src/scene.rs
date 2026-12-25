@@ -18,6 +18,7 @@ use crate::notice::Notice;
 use crate::plan::Plan;
 use crate::question::Question;
 use crate::small::{Sight, Small};
+use crate::strip::Strip;
 use crate::their_list::TheirList;
 use crate::to_try::ToTry;
 use crate::touch::Waits;
@@ -103,6 +104,17 @@ impl Scene {
     pub(crate) fn list(&self, now: Instant) -> Option<List<'_>> {
         let plan = self.plan.as_ref().and_then(|plan| plan.list(now));
         plan.or_else(|| self.first_steps.as_ref()?.list(now))
+    }
+
+    /// What the agent is at, at the top of the display.
+    pub(crate) fn strip(&self, now: Instant) -> Option<Strip<'_>> {
+        let words = &texts(self.choices.shown_in).list;
+        self.plan.as_ref()?.strip(words, now)
+    }
+
+    /// How much of the list of all that is out from under it, from 0 to 1.
+    pub(crate) fn unfolded(&self, now: Instant) -> f64 {
+        self.plan.as_ref().map_or(0.0, |plan| plan.unfolded(now))
     }
 
     pub(crate) fn news(&self, now: Instant) -> Option<List<'_>> {

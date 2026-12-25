@@ -13,6 +13,7 @@ mod bubble;
 mod choices;
 mod colour;
 mod copied;
+mod crossing;
 mod curve;
 pub mod dart;
 mod drawing;
@@ -49,6 +50,7 @@ mod stage;
 mod standing;
 mod stay;
 mod stress;
+mod strip;
 mod taken;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;

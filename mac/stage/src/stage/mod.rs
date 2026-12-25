@@ -94,6 +94,10 @@ impl Stage {
                 StepState::Failed(_) => Some(Part::Failed),
                 _ => None,
             },
+            why: match plan.state(place) {
+                StepState::Skipped(why) | StepState::Failed(why) => signs(&plain(why)),
+                _ => String::new(),
+            },
         });
         let steps: Arc<[ToDo]> = steps.collect();
         let (done, label, is_asked_about) = (plan.done.min(steps.len()), self.label, plan.is_asked_about());
@@ -110,6 +114,22 @@ impl Stage {
                 *plan = Some(Plan::new(steps, done, label, now));
                 scene.is_small_hidden = false;
             }
+        });
+        self.change(|scene| {
+            if let Some(there) = &mut scene.plan {
+                there.name(&signs(&plain(&plan.title)));
+            }
+        });
+    }
+
+    /// Whether they see all the steps under the strip.
+    pub fn unfold(&mut self, is_open: bool, now: Instant) {
+        self.change(|scene| {
+            if let Some(plan) = &mut scene.plan {
+                plan.unfold(is_open, now);
+            }
+            // What they said for it is done.
+            scene.bubble.take_if(|bubble| bubble.voice == Voice::Heard);
         });
     }
 
@@ -1049,6 +1069,20 @@ mod tests {
         assert_eq!(list(&world, 94_800), None, "all of it is done");
         world.stage.plan(&to_do(&[], 0), world.at(95_000));
         assert_eq!(world.scene().plan, None, "there is nothing to do");
+    }
+
+    #[test]
+    fn what_they_said_to_see_the_list_goes_when_it_opens() {
+        let mut world = World::new();
+        world.stage.label(Label::Working, world.start);
+        plan(&mut world, 0, 0);
+        world.stage.transcript("Show me the list", world.at(100));
+        assert!(world.scene().bubble.is_some());
+        world.stage.unfold(true, world.at(200));
+        assert!(world.scene().bubble.is_none());
+        world.stage.say("It is the second one", world.at(300));
+        world.stage.unfold(false, world.at(400));
+        assert!(world.scene().bubble.is_some(), "that is no order of theirs");
     }
 
     #[test]

@@ -16,6 +16,8 @@ pub(crate) enum Part {
     Done,
     /// It is the turn of this one.
     Now,
+    /// The same, and the agent goes on with it once they say yes.
+    Waits,
     /// The same, and its words say how far it is. Nobody has to hear of each
     /// step of that.
     Loads,
@@ -52,6 +54,12 @@ pub(crate) enum Sign {
     Check,
     Dart,
     Ring,
+    /// Nobody does it.
+    Dash,
+    /// It did not work.
+    Cross,
+    /// They have stopped it. No line of a list has this one.
+    Pause,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -60,6 +68,10 @@ pub(crate) enum Tone {
     Pale,
     /// Of what they asked for just now.
     New,
+    /// Of what waits for them.
+    Asks,
+    /// Of what did not work.
+    Wrong,
 }
 
 /// What of its words is stressed.
@@ -80,15 +92,16 @@ impl Part {
     /// All of them, a line for each: whatever is new looks as it says here.
     pub fn looks(self) -> Looks {
         use Bold::{All, Nothing, Said};
-        use Sign::{Check, Dart, Ring};
-        use Tone::{New, Pale, Plain};
+        use Sign::{Check, Cross, Dart, Dash, Ring};
+        use Tone::{Asks, New, Pale, Plain, Wrong};
         let (sign, sign_tone, tone, bold, is_crossed_off, said) = match self {
             Part::Done => (Check, Pale, Pale, Nothing, true, Some("done")),
             Part::Now | Part::Loads => (Dart, Plain, Plain, All, false, Some("in progress")),
+            Part::Waits => (Dart, Asks, Plain, All, false, Some("waits for you")),
             Part::ToCome => (Ring, Pale, Plain, Nothing, false, None),
             Part::Added => (Ring, New, New, Nothing, false, Some("waiting")),
-            Part::Skipped => (Ring, Pale, Pale, Nothing, false, Some("skipped")),
-            Part::Failed => (Ring, Pale, Pale, Nothing, false, Some("did not work")),
+            Part::Skipped => (Dash, Pale, Pale, Nothing, false, Some("skipped")),
+            Part::Failed => (Cross, Wrong, Wrong, Nothing, false, Some("did not work")),
             Part::New => (Ring, New, New, Nothing, false, Some("new")),
             Part::ToTry => (Ring, Pale, Plain, Said, false, None),
         };
@@ -109,6 +122,8 @@ pub(crate) struct Step<'a> {
     /// In the whole list, from 0. Not all of that is seen.
     pub place: usize,
     pub says: &'a str,
+    /// Why nobody did it. Empty: nobody has said it, or there is nothing to say.
+    pub why: &'a str,
     pub part: Part,
     /// How far it was before, and until when.
     pub was: Option<(Part, Instant)>,

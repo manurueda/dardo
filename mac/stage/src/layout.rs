@@ -3,10 +3,12 @@
 //! so a click lands on what is there.
 
 use std::iter::once;
+use std::time::{Duration, Instant};
 
 use dardo_system::{Point, Rect};
 
 use crate::geometry::{Size, moved};
+use crate::life::{Life, ease_out, share};
 use crate::placing::edge;
 use crate::shape::Shape;
 use crate::taken::Taken;
@@ -57,6 +59,9 @@ const NEAR: f64 = 14.0;
 const EDGE: f64 = 8.0;
 /// Between a card and that.
 const APART: f64 = 16.0;
+/// Between the strip and the edge that it hangs from, and how long it takes to come.
+const TOP: f64 = 2.0;
+const ARRIVES: Duration = Duration::from_millis(260);
 
 impl Row {
     pub fn new(start: f64, height: f64) -> Row {
@@ -158,6 +163,37 @@ pub(crate) fn places(size: Size, display: Rect, list: Option<Rect>) -> impl Iter
     let places = once(first).chain(below).chain(others);
     // A window is on whole points.
     places.map(move |place| size.at(place.x.round(), place.y.round()))
+}
+
+/// The strip at the top hangs a little out of the menu bar. `is_aside`: at the right,
+/// where a card would be.
+pub(crate) fn strip(size: Size, display: Rect, is_aside: bool) -> Rect {
+    if is_aside {
+        let [first, ..] = corners(size, room(display));
+        return first;
+    }
+    size.at((display.center().x - size.w / 2.0).round(), display.y + TOP)
+}
+
+/// The list that comes out from under that.
+pub(crate) fn under(size: Size, strip: Rect) -> Rect {
+    size.at((strip.center().x - size.w / 2.0).round(), strip.bottom() + BETWEEN)
+}
+
+/// How much one sees of the strip, and how far over its place it is still: it comes
+/// down from the edge of the display, and goes up again.
+pub(crate) fn arrives(since: Instant, life: Life, size: Size, now: Instant) -> (f64, f64) {
+    let there = ease_out(share(since, ARRIVES, now));
+    let goes = 1.0 - share_left(life, now);
+    let away = (1.0 - there).max(goes * goes);
+    ((1.6 * (1.0 - away)).min(1.0), away * (size.h + 2.0 * TOP))
+}
+
+fn share_left(life: Life, now: Instant) -> f64 {
+    match life.is_leaving(now) {
+        true => life.opacity(now),
+        false => 1.0,
+    }
 }
 
 /// Where something small is that waits all day: at the end of a display, over the
@@ -283,6 +319,16 @@ mod tests {
 
     const DISPLAY: Rect = Rect::new(0.0, 0.0, 1512.0, 982.0);
     const WORDS: Size = Size::new(60.0, 22.0);
+
+    #[test]
+    fn the_strip_is_at_the_top_and_the_list_under_it() {
+        let display = Rect::new(0.0, 0.0, 1280.0, 720.0);
+        for (is_aside, x, y) in [(false, 450.0, 2.0), (true, 884.0, 40.0)] {
+            let strip = strip(Size::new(WIDE, 36.0), display, is_aside);
+            let list = under(Size::new(WIDE, 500.0), strip);
+            assert_eq!([(strip.x, strip.y), (list.x, list.y)], [(x, y), (x, y + 48.0)]);
+        }
+    }
 
     #[test]
     fn a_row_puts_things_side_by_side() {

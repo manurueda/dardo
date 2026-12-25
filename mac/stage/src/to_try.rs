@@ -138,7 +138,13 @@ impl ToTry {
         });
         let waits = self.waits.iter().map(|says| (says, Part::Loads, None));
         let steps = waits.chain(steps).enumerate();
-        let steps = steps.map(|(place, (says, part, was))| Step { place, says, part, was });
+        let steps = steps.map(|(place, (says, part, was))| Step {
+            place,
+            says,
+            why: "",
+            part,
+            was,
+        });
         Some(List {
             since: self.since,
             kind: match &self.news {

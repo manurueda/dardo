@@ -1,17 +1,19 @@
 //! The parts of a long request, and what they add to it or to a shorter one:
 //! how long the user sees the list of them.
 
+use std::borrow::Cow;
 use std::cmp::Ordering;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use dardo_language::list::Texts;
 use dardo_protocol::Label;
-use dardo_protocol::brain::{SEEN_AT_ONCE, numbered};
+use dardo_protocol::brain::numbered;
 
 use crate::life::Life;
-use crate::list::{DONE, Kind, List, Part, Step, fold};
+use crate::list::{DONE, Kind, List, Part, Sign, Step, fold};
 use crate::small::Small;
+use crate::strip::{Ending, Piece, State, Strip, capital, unfolded};
 use crate::touch::Touch;
 
 /// How long it stays when the agent leaves off before all of it is done: it
@@ -19,11 +21,14 @@ use crate::touch::Touch;
 const LEFT_OFF: Duration = Duration::from_secs(60);
 /// Fewer parts than that are no list, unless the agent begins with one.
 const LONG: usize = 3;
-/// So many lines fit well, also where each of them is two.
-const MOST: usize = SEEN_AT_ONCE;
+/// So many lines fit on the smallest display of a Mac. Longer lists are rare, and they are
+/// to see all of what it does.
+const MOST: usize = 24;
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Plan {
+    /// What all of it is about. Empty: nobody has said it.
+    title: String,
     steps: Arc<[ToDo]>,
     /// So many of them, from the first one. The agent is at the next one.
     done: usize,
@@ -32,8 +37,13 @@ pub(crate) struct Plan {
     since: Instant,
     /// So many were done before, until then.
     before: Option<(usize, Instant)>,
-    /// What the agent does now.
+    /// What one sees end.
+    ending: Option<Ending>,
+    /// Whether they see all of it under the strip, and since when.
+    is_open: (bool, Instant),
+    /// What the agent does now, and since when.
     label: Label,
+    labelled: Instant,
     /// The user has said something since it was shown.
     has_asked: bool,
     /// `None`: there is nothing to see of it.
@@ -52,17 +62,23 @@ pub(crate) struct ToDo {
     pub is_added: bool,
     /// How far it is, when it is over and nobody did it.
     pub undone: Option<Part>,
+    /// Why nobody did it. Empty: nobody has said it.
+    pub why: String,
 }
 
 impl Plan {
     pub fn new(steps: Arc<[ToDo]>, done: usize, label: Label, now: Instant) -> Plan {
         let mut plan = Plan {
+            title: String::new(),
             is_short: is_short(&steps),
             steps,
             done,
             since: now,
             before: None,
+            ending: None,
+            is_open: (false, now),
             label,
+            labelled: now,
             has_asked: false,
             life: Some(Life::open(now)),
             is_closed: false,
@@ -83,6 +99,12 @@ impl Plan {
         if done != self.done {
             self.before = Some((self.done, now));
         }
+        let ended = |place: &usize| self.steps.get(*place).is_none_or(|step| step.undone.is_none());
+        let ended: Vec<usize> = (self.done..done).filter(ended).collect();
+        if !ended.is_empty() {
+            let is_done = |place: usize| steps.get(place).is_some_and(|step| step.undone.is_none());
+            self.ending = Some(Ending::go_on(self.ending.take(), ended, is_done, now));
+        }
         // What one has seen of a list stays.
         self.is_short &= is_short(&steps);
         (self.steps, self.done) = (steps, done);
@@ -93,8 +115,29 @@ impl Plan {
         self.stay(now);
     }
 
+    /// In a few words, what it is about.
+    pub fn name(&mut self, title: &str) {
+        title.clone_into(&mut self.title);
+    }
+
+    /// Whether they see all of it under the strip.
+    pub fn unfold(&mut self, is_open: bool, now: Instant) {
+        if self.is_open.0 != is_open {
+            self.is_open = (is_open, now);
+        }
+    }
+
+    /// How much of that is out, from 0 to 1.
+    pub fn unfolded(&self, now: Instant) -> f64 {
+        let (is_open, since) = self.is_open;
+        unfolded(is_open, since, now)
+    }
+
     pub fn label(&mut self, label: Label, now: Instant) {
         let was_at_work = self.is_at_work();
+        if self.label != label {
+            self.labelled = now;
+        }
         self.label = label;
         if self.is_at_work() == was_at_work {
             return;
@@ -138,12 +181,11 @@ impl Plan {
         let (places, more) = fold(seen.len(), MOST, |place| place.abs_diff(at));
         let steps = places.into_iter().map(|place| {
             let (n, step) = seen[place];
-            let part = step.part(n, self.done);
-            let was = self.before.map(|(done, until)| (step.part(n, done), until));
-            let was = was.filter(|(was, _)| *was != part);
+            let Piece { part, was } = self.piece(n, step);
             Step {
                 place,
                 says: &step.says,
+                why: &step.why,
                 part,
                 was,
             }
@@ -160,24 +202,115 @@ impl Plan {
         })
     }
 
+    /// How far that one is, and how far it was before.
+    fn piece(&self, place: usize, step: &ToDo) -> Piece {
+        let part = match step.part(place, self.done) {
+            Part::Now if self.label == Label::Asking => Part::Waits,
+            part => part,
+        };
+        let was = self.before.map(|(done, until)| (step.part(place, done), until));
+        Piece {
+            part,
+            was: was.filter(|(was, _)| *was != part && part != Part::Waits),
+        }
+    }
+
+    /// `None`: there is nothing to see of it. What they add to something shorter than a
+    /// list has none.
+    pub fn strip(&self, words: &Texts, now: Instant) -> Option<Strip<'_>> {
+        let life = self.life(now).filter(|_| !self.is_short)?;
+        let undone = |place: usize| self.steps.get(place).and_then(|step| step.undone);
+        let ending = self.ending.as_ref().map(|ending| {
+            let only = match ending.steps[..] {
+                [only] => Some(only),
+                _ => None,
+            };
+            (ending, only, ending.until(only.and_then(undone)))
+        });
+        let (is_open, opened) = self.is_open;
+        let ends = ending.as_ref().filter(|(.., until)| now < *until);
+        // Since when it is as it is, for all but what one sees end.
+        let since = [Some(self.since), Some(self.labelled), Some(opened)];
+        let since = since.into_iter().chain([ending.as_ref().map(|(.., until)| *until)]);
+        let since = since.flatten().filter(|since| *since <= now).max().unwrap_or(now);
+        let count = |at: usize| self.place(at).map(|(at, all)| (words.step)(at, all));
+        let here = self.steps.get(self.done);
+        let strip = |says, sign, state, count| Strip {
+            says,
+            sign,
+            state,
+            is_crossed_off: false,
+            since,
+            count,
+            pieces: self.seen().map(|(place, step)| self.piece(place, step)).collect(),
+            changes: ends.map(|(.., until)| *until),
+            life,
+        };
+        let state = match self.label {
+            _ if self.is_through() => State::Done,
+            Label::Asking => State::Waits,
+            label if label.is_rest() => State::Stopped,
+            _ => State::Works,
+        };
+        if is_open && !self.title.is_empty() && !self.is_through() {
+            let title = Cow::Borrowed(self.title.as_str());
+            return Some(strip(title, None, state, count(self.done)));
+        }
+        if let Some((ending, only, _)) = ends {
+            let Some(only) = *only else {
+                let done = ending.steps.iter().filter(|step| undone(**step).is_none()).count();
+                let several = strip((words.several)(done).into(), Some(Sign::Check), State::Done, None);
+                return Some(Strip {
+                    since: ending.last,
+                    ..several
+                });
+            };
+            let step = &self.steps[only];
+            let why = if step.why.is_empty() {
+                Cow::Borrowed(plain(step))
+            } else {
+                capital(&step.why).into()
+            };
+            let (says, sign, state) = match step.undone {
+                None => (Cow::Borrowed(plain(step)), Sign::Check, State::Done),
+                Some(Part::Failed) => (why, Sign::Cross, State::Failed),
+                Some(_) => (why, Sign::Dash, State::Works),
+            };
+            return Some(Strip {
+                is_crossed_off: step.undone.is_none(),
+                since: ending.since,
+                ..strip(says, Some(sign), state, count(only))
+            });
+        }
+        Some(match (state, here) {
+            (State::Done, _) | (_, None) => {
+                let done = self.seen().filter(|(_, step)| step.undone.is_none()).count();
+                let says = (words.over)(done, self.seen().count());
+                strip(says.into(), Some(Sign::Check), State::Done, None)
+            }
+            (State::Waits, _) => strip(words.waits.into(), Some(Sign::Dart), state, count(self.done)),
+            (State::Stopped, _) => strip(words.stopped.into(), Some(Sign::Pause), state, count(self.done)),
+            (_, Some(step)) => strip(plain(step).into(), Some(Sign::Dart), state, count(self.done)),
+        })
+    }
+
     /// The step that it is at, while they do not see all of them.
     pub fn small(&self, words: &Texts, now: Instant) -> Option<Small<'_>> {
         let is_seen = self.life(now).is_some();
         let step = self.steps.get(self.done).filter(|_| !is_seen && self.is_at_work())?;
         Some(Small {
-            // The count says its number.
-            says: numbered(&step.says).map_or(&step.says, |(_, words)| words),
+            says: plain(step),
             part: step.part(self.done, self.done),
-            count: self.place().map(|(at, all)| (words.step)(at, all)),
+            count: self.place(self.done).map(|(at, all)| (words.step)(at, all)),
             is_going_on: self.is_going_on(),
             opens: Touch::OpenPlan,
         })
     }
 
-    /// The number of the step that it is at, and that of the last one. Whoever counts
+    /// The number of the step at that place, and that of the last one. Whoever counts
     /// them asks here and counts no lines: a card shows only some of a long one. `None`:
-    /// it is at one that was added on the way, which has no number, or all are over.
-    fn place(&self) -> Option<(usize, usize)> {
+    /// it is one that was added on the way, which has no number, or all are over.
+    fn place(&self, at: usize) -> Option<(usize, usize)> {
         let number = |place: usize| {
             let step = self.steps.get(place).filter(|step| !step.is_added)?;
             // One of a written procedure brings its own: 11 of "11.3".
@@ -185,7 +318,7 @@ impl Plan {
             own.or_else(|| Some(self.steps[..=place].iter().filter(|step| !step.is_added).count()))
         };
         let last = (0..self.steps.len()).rev().find_map(number)?;
-        Some((number(self.done)?, last))
+        Some((number(at)?, last))
     }
 
     /// Whether the pointer is on it now.
@@ -240,6 +373,11 @@ impl ToDo {
             Ordering::Greater => Part::ToCome,
         })
     }
+}
+
+/// Its words. The count says its number.
+fn plain(step: &ToDo) -> &str {
+    numbered(&step.says).map_or(&step.says, |(_, words)| words)
 }
 
 /// They asked for more, and what the agent is at is no list without that.
@@ -306,16 +444,21 @@ mod tests {
     }
 
     /// `+`: they asked for that one while the agent was at something else. `-`: nobody
-    /// does it. `!`: it did not work.
+    /// does it. `!`: it did not work. After ": " is why.
     fn steps(steps: &[&str]) -> Arc<[ToDo]> {
-        let step = |step: &&str| ToDo {
-            says: step.trim_start_matches(['+', '-', '!']).into(),
-            is_added: step.starts_with('+'),
-            undone: match step.chars().next() {
-                Some('-') => Some(Part::Skipped),
-                Some('!') => Some(Part::Failed),
-                _ => None,
-            },
+        let step = |step: &&str| {
+            let words = step.trim_start_matches(['+', '-', '!']);
+            let (says, why) = words.split_once(": ").unwrap_or((words, ""));
+            ToDo {
+                says: says.into(),
+                is_added: step.starts_with('+'),
+                undone: match step.chars().next() {
+                    Some('-') => Some(Part::Skipped),
+                    Some('!') => Some(Part::Failed),
+                    _ => None,
+                },
+                why: why.into(),
+            }
         };
         steps.iter().map(step).collect()
     }
@@ -576,32 +719,104 @@ mod tests {
     }
 
     #[test]
-    fn of_a_long_one_they_see_what_is_around_the_step_that_it_is_at() {
-        let all: Vec<String> = (1..=17).map(|number| format!("Step {number}")).collect();
+    fn of_a_long_one_they_see_all_and_of_a_very_long_one_what_is_around_its_step() {
+        let all: Vec<String> = (1..=30).map(|number| format!("Step {number}")).collect();
         let all: Vec<&str> = all.iter().map(String::as_str).collect();
         let mut world = World::of(&all);
         for (done, first, last) in [
-            (0, "Step 1", "Step 12"),
-            (8, "Step 3", "Step 14"),
-            (17, "Step 6", "Step 17"),
+            (0, "Step 1", "Step 24"),
+            (15, "Step 4", "Step 27"),
+            (30, "Step 7", "Step 30"),
         ] {
             world.done(done, 1.0);
             let list = world.list();
             let says: Vec<&str> = list.says().collect();
             assert_eq!(
-                (says.len(), says[0], says[11], list.more),
-                (12, first, last, 5),
+                (says.len(), says[0], says[23], list.more),
+                (24, first, last, 6),
                 "{done} are done"
             );
         }
+        let mut world = World::of(&all[..17]);
         world.done(6, 2.0);
+        assert_eq!((world.list().steps.len(), world.list().more), (17, 0));
         world.plan.close();
         let small = world.plan.small(&dardo_language::texts(None).list, world.at(3.0));
         let small = small.map(|small| (small.says, small.part, small.count.unwrap()));
-        assert_eq!(small, Some(("Step 7", Part::Now, "7 of 17".into())), "and not of 12");
-        // As many as the brain sends at most, as before.
-        let world = World::of(&all[..9]);
-        assert_eq!((world.list().steps.len(), world.list().more), (9, 0));
+        assert_eq!(small, Some(("Step 7", Part::Now, "7 of 17".into())));
+    }
+
+    /// What the strip says then, with which sign, and how all of it is.
+    fn strip(world: &World, seconds: f64) -> (String, Option<Sign>, State) {
+        let words = &dardo_language::texts(None).list;
+        let strip = world.plan.strip(words, world.at(seconds)).expect("one sees it");
+        (strip.says.into_owned(), strip.sign, strip.state)
+    }
+
+    #[test]
+    fn the_strip_shows_what_became_of_a_step_and_then_the_next_one() {
+        let says = |says: &str, sign, state| (says.to_owned(), Some(sign), state);
+        let mut world = World::of(&[
+            "1. Lock up",
+            "-2. Dim the lights: it is dark",
+            "!3. Call Ana: nobody answers",
+            "4. Go home",
+        ]);
+        assert_eq!(strip(&world, 0.5), says("Lock up", Sign::Dart, State::Works));
+        world.done(1, 1.0);
+        assert_eq!(strip(&world, 1.6), says("Lock up", Sign::Check, State::Done));
+        world.done(2, 2.0);
+        assert_eq!(strip(&world, 3.6), says("It is dark", Sign::Dash, State::Works));
+        world.done(3, 4.0);
+        assert_eq!(strip(&world, 6.0), says("Nobody answers", Sign::Cross, State::Failed));
+        assert_eq!(strip(&world, 6.2), says("Go home", Sign::Dart, State::Works));
+        world.done(4, 7.0);
+        assert_eq!(strip(&world, 7.6), says("Go home", Sign::Check, State::Done));
+        assert_eq!(
+            strip(&world, 7.8),
+            says("Finished: 2 of 4 done", Sign::Check, State::Done)
+        );
+    }
+
+    #[test]
+    fn steps_that_end_right_after_each_other_are_counted_on_the_strip() {
+        let mut world = World::of(&["Lock up", "Lights off", "Call Ana", "Go home"]);
+        for (done, at) in [(1, 1.0), (2, 1.4), (3, 1.8)] {
+            world.done(done, at);
+        }
+        assert_eq!(strip(&world, 2.4), ("3 done".into(), Some(Sign::Check), State::Done));
+        assert_eq!(strip(&world, 2.6), ("Go home".into(), Some(Sign::Dart), State::Works));
+    }
+
+    #[test]
+    fn the_strip_says_that_it_waits_and_that_they_have_stopped_it() {
+        let mut world = World::new();
+        for (label, says, sign, state) in [
+            (Label::Asking, "Waits for your yes", Sign::Dart, State::Waits),
+            (Label::Paused, "Stopped: say “go on”", Sign::Pause, State::Stopped),
+            (Label::Working, "Find it", Sign::Dart, State::Works),
+        ] {
+            world.label(label, 1.0);
+            assert_eq!(strip(&world, 2.0), (says.into(), Some(sign), state), "{label:?}");
+        }
+    }
+
+    #[test]
+    fn over_the_whole_list_the_strip_is_its_title() {
+        let mut world = World::new();
+        world.plan.unfold(true, world.at(1.0));
+        assert_eq!(strip(&world, 2.0).0, "Find it", "nobody has said what it is about");
+        world.plan.name("Closing the shop");
+        assert_eq!(strip(&world, 2.0), ("Closing the shop".into(), None, State::Works));
+        world.plan.unfold(false, world.at(3.0));
+        assert_eq!(strip(&world, 4.0).0, "Find it");
+    }
+
+    #[test]
+    fn what_they_add_to_something_shorter_has_no_strip() {
+        let world = World::of(&["Write to Ana", "+Book the court"]);
+        let words = &dardo_language::texts(None).list;
+        assert_eq!(world.plan.strip(words, world.at(1.0)), None);
     }
 
     #[test]

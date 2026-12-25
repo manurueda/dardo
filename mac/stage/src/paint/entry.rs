@@ -19,6 +19,7 @@ use super::words::{Style, Words};
 use crate::answer::Run;
 use crate::breaking::balanced;
 use crate::colour::Colour;
+use crate::crossing::{LANDS, crossed};
 use crate::geometry::{Size, side};
 use crate::lettering::BODY;
 use crate::life::{ease_out, share};
@@ -33,12 +34,21 @@ const GAP: f64 = 10.0;
 pub(crate) const WORDS: f64 = SIGN.w + GAP;
 /// The line goes through the middle of the small letters, in shares of their
 /// size over what they stand on.
-const THROUGH: f64 = 0.28;
+pub(super) const THROUGH: f64 = 0.28;
 const THICK: f64 = 1.0;
+/// The same while it shines.
+const LIT: f64 = 1.5;
 /// How long the line takes to go through all of them. The next part lights up as
 /// slowly, once most of the line is there.
 const TURNS: Duration = Duration::from_millis(250);
 const NEXT: Duration = Duration::from_millis(125);
+/// The same where the small dart does it: the next part lights up when it is there. The
+/// line shines for a while, and then it is as pale as its words.
+const LIGHTS: Duration = Duration::from_millis(140);
+const SHINES: Duration = Duration::from_millis(900);
+const COOLS: Duration = Duration::from_millis(400);
+/// From the words to why nobody did it, on the same line.
+const APART: f64 = 12.0;
 /// So far some letters reach out of their line.
 const REACH: f64 = 4.0;
 
@@ -53,6 +63,8 @@ pub(crate) struct Entry {
     said: Vec<Range<usize>>,
     /// The sign is at the right, where the words begin.
     is_from_right: bool,
+    /// The small dart crosses it off, and goes to the next one.
+    is_run: bool,
     /// So much of its sign is under a button.
     covered: f64,
     /// How far it is, and how much of the way to look like that is behind it.
@@ -70,12 +82,31 @@ struct Face {
     light: Option<Retained<CALayer>>,
     /// Its words, line by line, and where each is as if one read from the left.
     lines: Vec<(Retained<CALayer>, Rect)>,
+    /// The line through them while it shines.
+    shines: Vec<Retained<CALayer>>,
 }
 
 impl Entry {
     /// `most`: so many lines. What does not fit there ends in dots.
     pub fn new(canvas: Canvas, text: &str, wide: f64, most: usize, is_from_right: bool) -> Entry {
+        Entry::with(canvas, text, "", wide, most, is_from_right)
+    }
+
+    /// `why`: the reason why nobody did it, or nothing. It is at the end of the line, or
+    /// goes on after the words where they leave it no room.
+    pub fn with(canvas: Canvas, text: &str, why: &str, wide: f64, most: usize, is_from_right: bool) -> Entry {
         let room = wide - WORDS;
+        let reason = Words::new(why, Style::Body, canvas.look.pale());
+        let long = Words::new(text, Style::Body, WHITE).line(f64::MAX).w;
+        let its = reason.line(f64::MAX);
+        let is_beside = why.is_empty() || long + APART + its.w <= room;
+        let joined;
+        let text = if is_beside {
+            text
+        } else {
+            joined = format!("{text}: {why}");
+            &joined
+        };
         // No other is as wide.
         let now = |text: &str| words(canvas, text, Part::Now, &[]);
         let mut lines = balanced(text, room, |text, room| now(text).lines(room));
@@ -84,6 +115,10 @@ impl Entry {
         let size = Size::new(wide, lines.len() as f64 * BODY.pitch);
         let layer = canvas.group();
         layer.setFrame(rect(size.at(0.0, 0.0)));
+        if is_beside && !why.is_empty() {
+            let area = side(its.at(wide - its.w, 0.0), wide, is_from_right);
+            layer.addSublayer(&canvas.line(&reason, area));
+        }
         let lines = lines.into_iter().map(|line| {
             let wide = now(&line).line(room).w.max(1.0);
             (line, wide)
@@ -95,10 +130,36 @@ impl Entry {
             lines: lines.collect(),
             said: quoted(text),
             is_from_right,
+            is_run: false,
             covered: 0.0,
             shown: None,
             faces: Vec::new(),
         }
+    }
+
+    /// Before it is shown: the small dart crosses it off.
+    pub fn is_run(&mut self) {
+        self.is_run = !self.canvas.look.is_still;
+    }
+
+    /// From where to where the line through its words goes, once for each line of them.
+    pub fn through(&self) -> Vec<(Point, Point)> {
+        let y = |n: usize| n as f64 * BODY.pitch + BODY.base() - THROUGH * BODY.points;
+        let ends = |(n, (_, wide)): (usize, &(String, f64))| {
+            let area = self.side(Rect::new(WORDS, y(n), *wide, 0.0));
+            let ends = [Point::new(area.x, area.y), Point::new(area.right(), area.y)];
+            if self.is_from_right {
+                (ends[1], ends[0])
+            } else {
+                (ends[0], ends[1])
+            }
+        };
+        self.lines.iter().enumerate().map(ends).collect()
+    }
+
+    /// The middle of its sign.
+    pub fn sign_at(&self) -> Point {
+        self.side(SIGN).center()
     }
 
     /// As narrow as its words allow.
@@ -130,19 +191,31 @@ impl Entry {
     /// different in a moment.
     pub fn show(&mut self, part: Part, was: Option<(Part, Instant)>, now: Instant) -> bool {
         let was = was.filter(|_| !self.canvas.look.is_still);
-        let way = was.map_or(1.0, |(_, until)| {
-            let waits = if part.looks().is_crossed_off {
-                Duration::ZERO
-            } else {
-                NEXT
-            };
-            share(until + waits, TURNS, now)
+        let is_crossed_off = part.looks().is_crossed_off;
+        let way = was.map_or(1.0, |(_, until)| match (self.is_run, is_crossed_off) {
+            (true, true) => crossed(until, now),
+            (true, false) => share(until + LANDS, LIGHTS, now),
+            (false, true) => share(until, TURNS, now),
+            (false, false) => share(until + NEXT, TURNS, now),
         });
-        let turns = way < 1.0;
-        if self.shown.replace((part, way)) == Some((part, way)) {
+        let cools = was.map_or(1.0, |(_, until)| match self.is_run && is_crossed_off {
+            true => share(until + SHINES, COOLS, now),
+            false => 1.0,
+        });
+        let turns = way < 1.0 || cools < 1.0;
+        let is_same = self.shown.replace((part, way)) == Some((part, way));
+        for shines in self
+            .faces
+            .iter()
+            .filter(|face| face.part == part)
+            .flat_map(|face| &face.shines)
+        {
+            shines.setOpacity((1.0 - cools) as f32);
+        }
+        if is_same {
             return turns;
         }
-        let before = was.filter(|_| turns).map(|(part, _)| part);
+        let before = was.filter(|_| way < 1.0).map(|(part, _)| part);
         let mut there = std::mem::take(&mut self.faces);
         for part in once(part).chain(before) {
             let same = there.iter().position(|face| face.part == part);
@@ -151,6 +224,14 @@ impl Entry {
         }
         for gone in there {
             gone.layer.removeFromSuperlayer();
+        }
+        for shines in self
+            .faces
+            .iter()
+            .filter(|face| face.part == part)
+            .flat_map(|face| &face.shines)
+        {
+            shines.setOpacity((1.0 - cools) as f32);
         }
         self.turn(way);
         turns
@@ -178,7 +259,8 @@ impl Entry {
     /// goes what it was.
     fn turn(&self, way: f64) {
         let wide: f64 = self.lines.iter().map(|(_, wide)| wide).sum();
-        let mut left = ease_out(way) * wide;
+        // The dart has a pace of its own.
+        let mut left = if self.is_run { way } else { ease_out(way) } * wide;
         for (n, (_, wide)) in self.lines.iter().enumerate() {
             let here = (left / wide).clamp(0.0, 1.0);
             left -= wide;
@@ -195,8 +277,15 @@ impl Entry {
                 line.setMasksToBounds(way < 1.0);
             }
         }
-        // First the one goes, and then the other one comes.
-        for (face, seen) in self.faces.iter().zip([2.0 * way - 1.0, 1.0 - 2.0 * way]) {
+        // First the one goes, and then the other one comes. The dart has left the one that
+        // it crosses off, and is there when the next one lights up.
+        let is_crossed_off = self.shown.is_some_and(|(part, _)| part.looks().is_crossed_off);
+        let signs = match (self.is_run, is_crossed_off) {
+            (true, true) => [2.0 * way - 1.0, 0.0],
+            (true, false) => [way.signum() * way.ceil(), 1.0 - way.ceil()],
+            _ => [2.0 * way - 1.0, 1.0 - 2.0 * way],
+        };
+        for (face, seen) in self.faces.iter().zip(signs) {
             face.sign.setOpacity((seen.max(0.0) * (1.0 - self.covered)) as f32);
         }
     }
@@ -208,6 +297,7 @@ impl Entry {
         let sign = self.sign(part);
         layer.addSublayer(&sign);
         let mut before = 0;
+        let mut shines = Vec::new();
         let lines = self.lines.iter().enumerate().map(|(n, (text, wide))| {
             let here = |at: usize| at.saturating_sub(before);
             let said = self.said.iter().map(|said| here(said.start)..here(said.end));
@@ -217,16 +307,23 @@ impl Entry {
             let line = canvas.group();
             line.addSublayer(&canvas.line(&words, self.side(area)));
             if part.looks().is_crossed_off {
-                line.addSublayer(&self.through(self.side(area)));
+                line.addSublayer(&self.line_through(self.side(area)));
+                if self.is_run {
+                    let light = self.light_through(self.side(area));
+                    line.addSublayer(&light);
+                    shines.push(light);
+                }
             }
             layer.addSublayer(&line);
             (line, area)
         });
+        let lines = lines.collect();
         Face {
             part,
             sign,
             light: None,
-            lines: lines.collect(),
+            lines,
+            shines,
             layer,
         }
     }
@@ -237,32 +334,56 @@ impl Entry {
     }
 
     fn sign(&self, part: Part) -> Retained<CALayer> {
-        let (canvas, looks, area) = (self.canvas, part.looks(), self.side(SIGN));
-        let ink = ink(canvas.look, looks.sign_tone);
-        match looks.sign {
-            Sign::Check => {
-                let at = |x: f64, y: f64| Point::new(area.x + x, area.y + y);
-                let check = Outline::new()
-                    .start(at(3.0, 8.5))
-                    .line(at(6.5, 12.0))
-                    .line(at(13.0, 4.5));
-                canvas.stroke(check.path(), ink, 1.75).into_super()
-            }
-            Sign::Dart => sign(canvas, area, canvas.look.pen(None)),
-            Sign::Ring => {
-                let ring = Outline::new().oval(area.grown(-1.75));
-                canvas.stroke(ring.path(), ink, 1.5).into_super()
-            }
-        }
+        let (look, looks) = (self.canvas.look, part.looks());
+        let ink = ink(look, looks.sign_tone);
+        let pen = look.pen((looks.sign_tone == Tone::Asks).then_some(ink));
+        mark(self.canvas, looks.sign, self.side(SIGN), ink, pen)
     }
 
-    fn through(&self, words: Rect) -> Retained<CALayer> {
+    fn line_through(&self, words: Rect) -> Retained<CALayer> {
         let canvas = self.canvas;
         let line = canvas.group();
         line.setBackgroundColor(Some(&colour(canvas.look.pale())));
-        let y = words.y + BODY.base() - THROUGH * BODY.points - THICK / 2.0;
-        line.setFrame(rect(canvas.sharp(Rect::new(words.x, y, words.w, THICK))));
+        line.setFrame(rect(self.through_at(words)));
         line
+    }
+
+    /// The same in the light, for as long as it is new.
+    fn light_through(&self, words: Rect) -> Retained<CALayer> {
+        let canvas = self.canvas;
+        let ends = if self.is_from_right { [1.0, 0.0] } else { [0.0, 1.0] };
+        let area = self.through_at(words);
+        let area = Rect::new(area.x, area.y - (LIT - THICK) / 2.0, area.w, LIT);
+        let line = canvas.gradient(area, &canvas.look.underline(), (ends[0], 0.5), (ends[1], 0.5));
+        line.into_super()
+    }
+
+    fn through_at(&self, words: Rect) -> Rect {
+        let y = words.y + BODY.base() - THROUGH * BODY.points - THICK / 2.0;
+        self.canvas.sharp(Rect::new(words.x, y, words.w, THICK))
+    }
+}
+
+/// `ink`: of all but the dart, which has a `pen`.
+pub(super) fn mark(canvas: Canvas, what: Sign, area: Rect, ink: Colour, pen: [Colour; 4]) -> Retained<CALayer> {
+    let at = |x: f64, y: f64| Point::new(area.x + x, area.y + y);
+    let line = |line: Outline, wide: f64| canvas.stroke(line.path(), ink, wide).into_super();
+    match what {
+        Sign::Check => {
+            let check = Outline::new().start(at(3.0, 8.5));
+            line(check.line(at(6.5, 12.0)).line(at(13.0, 4.5)), 1.75)
+        }
+        Sign::Dart => sign(canvas, area, pen),
+        Sign::Ring => line(Outline::new().oval(area.grown(-1.75)), 1.5),
+        Sign::Dash => line(Outline::new().start(at(3.75, 8.0)).line(at(12.25, 8.0)), 1.75),
+        Sign::Cross => {
+            let cross = Outline::new().start(at(3.75, 3.75)).line(at(12.25, 12.25));
+            line(cross.start(at(12.25, 3.75)).line(at(3.75, 12.25)), 1.75)
+        }
+        Sign::Pause => {
+            let bars = Outline::new().start(at(5.25, 3.5)).line(at(5.25, 12.5));
+            line(bars.start(at(10.75, 3.5)).line(at(10.75, 12.5)), 2.5)
+        }
     }
 }
 
@@ -292,6 +413,8 @@ fn ink(look: Look, tone: Tone) -> Colour {
         Tone::Plain => look.answer(),
         Tone::Pale => look.pale(),
         Tone::New => look.added(),
+        Tone::Asks => look.asks(),
+        Tone::Wrong => look.wrong(),
     }
 }
 

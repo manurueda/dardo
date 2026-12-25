@@ -22,12 +22,13 @@ use super::pictured::{pictured, windowed};
 use super::plate::Plate;
 use crate::announcer::said;
 use crate::brand::NAME;
+use crate::crossing::Crossing;
 use crate::geometry::{Size, moved, side};
 use crate::layout::{CARD, WIDE, room};
 use crate::lettering::{BODY, HEADING};
 use crate::life::Presence;
-use crate::list::{Kind, List, Step};
-use crate::paint::{Canvas, Entry, SIGN, Style, WORDS, Words, is_from_right, keyed, rect, row, title};
+use crate::list::{Kind, List, Part, Step};
+use crate::paint::{Canvas, Entry, Runner, SIGN, Style, WORDS, Words, is_from_right, keyed, rect, row, title};
 use crate::sheet::Sheet;
 use crate::theme::Look;
 use crate::touch::Touch;
@@ -94,6 +95,8 @@ pub(crate) struct Checklist {
     is_news: bool,
     /// Each on a view of its own, which VoiceOver finds.
     entries: Vec<(Entry, Retained<Sheet>)>,
+    /// The small dart that crosses a step off and goes to the next one.
+    runner: Option<Runner>,
 }
 
 impl Checklist {
@@ -135,9 +138,15 @@ impl Checklist {
             Kind::Short | Kind::Theirs | Kind::News { .. } => widest,
         };
         let set = |lines: usize| -> Vec<Entry> {
-            let set = list.says().zip(once(first).chain(repeat(widest)));
-            set.map(|(says, wide)| Entry::new(large, says, wide, lines, is_from_right))
-                .collect()
+            let set = list.steps.iter().zip(once(first).chain(repeat(widest)));
+            set.map(|(step, wide)| {
+                let mut entry = Entry::with(large, step.says, step.why, wide, lines, is_from_right);
+                if list.kind == Kind::Steps {
+                    entry.is_run();
+                }
+                entry
+            })
+            .collect()
         };
         let most = match list.kind {
             Kind::Steps => OF_A_STEP,
@@ -199,6 +208,16 @@ impl Checklist {
             line.setAccessibilityLabel(Some(&NSString::from_str(&talk.text.concat())));
         }
         let on = column.sheet(form.under);
+        let runner = (list.kind == Kind::Steps).then(|| {
+            let pen = large.look.pen(None);
+            let fades = [pen[0], pen[1].faded(0.7), pen[2].faded(0.4), pen[3].faded(0.0)];
+            let runner = Runner::new(large, pen, fades);
+            // Over all the lines, on a view of its own.
+            let over = Sheet::new(main, Size::new(wide, column_high(&on)));
+            over.show(&runner.layer);
+            on.addSubview(&over);
+            runner
+        });
         let closes = list.closes.clone();
         let says = match list.kind {
             // Nobody is to think that it is not done then.
@@ -226,6 +245,7 @@ impl Checklist {
             is_short,
             is_news,
             entries,
+            runner,
         }
     }
 
@@ -241,7 +261,40 @@ impl Checklist {
             turns |= entry.show(part, was, now);
             entry.run(list.is_going_on);
         }
+        if let Some(runner) = &self.runner {
+            turns |= runner.show(self.crossing(list).as_ref(), now);
+        }
         turns.then_some(now)
+    }
+
+    /// From the step that has just ended to the one that the agent is at now.
+    fn crossing(&self, list: &List) -> Option<Crossing> {
+        let place = |(entry, line): &(Entry, Retained<Sheet>)| {
+            let at = line.frame().origin;
+            (entry.sign_at().moved(at.x, at.y), at)
+        };
+        let steps = self.entries.iter().zip(&list.steps);
+        // The last one that was at its turn.
+        let ended = steps.clone().filter_map(|(entry, step)| {
+            let (was, until) = step.was.filter(|_| step.part.is_over())?;
+            (was == Part::Now).then_some((entry, until, step))
+        });
+        let (entry, since, step) = ended.last()?;
+        let (from, at) = place(entry);
+        let through = entry.0.through().into_iter();
+        let lines = through.map(|(from, to)| (from.moved(at.x, at.y), to.moved(at.x, at.y)));
+        let next = steps
+            .clone()
+            .find(|(_, step)| matches!(step.part, Part::Now | Part::Waits));
+        Some(Crossing {
+            since,
+            from,
+            lines: match step.part.looks().is_crossed_off {
+                true => lines.collect(),
+                false => Vec::new(),
+            },
+            next: next.map(|(entry, _)| place(entry).0),
+        })
     }
 
     /// `is_on`: the user has the pointer on it. `there`: how its button was, also
@@ -282,6 +335,11 @@ impl Form {
         let lines: f64 = entries.iter().map(|entry| entry.size.h + self.between).sum();
         self.above + lines - self.between + self.under
     }
+}
+
+/// How high all of it is.
+fn column_high(on: &Sheet) -> f64 {
+    on.frame().size.height
 }
 
 /// Lines one under the other, each on a view of its own.
