@@ -253,9 +253,16 @@ mod tests {
             ("ja", "Ana、LeoとInés"),
             ("th", "Ana Leo และ Inés"),
             ("ur", "Ana، Leo، اور Inés"),
+            ("zh-Hans", "Ana、Leo和Inés"),
         ] {
             assert_eq!(list(code, &["Ana", "Leo", "Inés"]), of_three);
         }
+        // Whole clauses have another comma between them than names in some.
+        let clauses = ["一".to_owned(), "二".to_owned()];
+        assert_eq!(
+            ["zh-Hans", "ja"].map(|code| writing(code).commas(&clauses)),
+            ["一，二", "一、二"]
+        );
         assert_eq!(list("id", &["Ana", "Leo"]), "Ana dan Leo");
         assert_eq!(list("he", &["דואר", "קבצים"]), "דואר וקבצים");
     }

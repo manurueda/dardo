@@ -4,7 +4,8 @@
 name = "简体中文"
 also = ["yue-Hans", "zh", "zh-CN", "zh-MY", "zh-SG"]
 quotes = "“{text}”"
-comma = "、"
+comma = "，"
+between = "、"
 and = "{before}和{last}"
 sentences = "{one}{another}"
 decimal = "."

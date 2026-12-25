@@ -4,7 +4,8 @@
 name = "繁體中文"
 also = ["yue", "zh-HK", "zh-MO", "zh-TW"]
 quotes = "「{text}」"
-comma = "、"
+comma = "，"
+between = "、"
 and = "{before}和{last}"
 sentences = "{one}{another}"
 decimal = "."
