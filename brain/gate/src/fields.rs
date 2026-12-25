@@ -45,7 +45,7 @@ const MULTILINE_ROLES: &[&str] = &["AXTextArea", "document"];
 /// fields): Safari's and Firefox's identifiers, the Chromium browsers' name,
 /// and Firefox's placeholder.
 const ADDRESS_BAR_IDS: &[&str] = &["web_browser_address_and_search_field", "urlbar-input"];
-/// Chrome's as its own files have it, in each language that Dardo hears.
+/// Chrome's as its own files have it, in each of its languages, then Firefox's.
 const ADDRESS_BAR_NAMES: &[&str] = &[
     "address and search bar",
     "barra de direcciones y de búsqueda",
@@ -64,6 +64,42 @@ const ADDRESS_BAR_NAMES: &[&str] = &[
     "網址與搜尋列",
     "thanh địa chỉ và tìm kiếm",
     "barra d'adreces i de cerca",
+    "adres- en soekbalk",
+    "የአድራሻ እና ፍለጋ አሞሌ",
+    "лента за адреси и за търсене",
+    "ঠিকানা এবং সার্চ দণ্ড",
+    "adresní a vyhledávací řádek",
+    "adresse og søgelinje",
+    "aadressi- ja otsinguriba",
+    "نوار جستجو و آدرس",
+    "osoite- ja hakupalkki",
+    "address bar at bar sa paghahanap",
+    "સરનામું અને શોધ બાર",
+    "שורת חיפוש וכתובות אתרים",
+    "पता और सर्च बार",
+    "adresna traka i traka za pretraživanje",
+    "cím- és keresősáv",
+    "bilah penelusuran dan alamat",
+    "ವಿಳಾಸ ಹಾಗೂ ಹುಡುಕಾಟ ಪಟ್ಟಿ",
+    "adreso ir paieškos juosta",
+    "adreses un meklēšanas josla",
+    "വിലാസവും തിരയൽ ബാറും",
+    "पत्ता आणि शोध बार",
+    "bar alamat dan carian",
+    "adresse- og søkefelt",
+    "bara de adrese și de căutare",
+    "адресная строка и строка поиска",
+    "panel s adresou a vyhľadávací panel",
+    "naslovna in iskalna vrstica",
+    "трака за адресу и претрагу",
+    "adress- och sökfält",
+    "upau wa anwani na utafutaji",
+    "முகவரி மற்றும் தேடல் பட்டி",
+    "అడ్రస్ మరియు శోధన బార్",
+    "ที่อยู่และแถบค้นหา",
+    "adres ve arama çubuğu",
+    "адресний і пошуковий рядок",
+    "پتہ اور تلاش بار",
     "search or enter address",
 ];
 
@@ -383,6 +419,8 @@ fn reads_like_a_chat(element: &Element) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use dardo_lines::clean;
+
     use super::*;
     use crate::testing::{element, line};
 
@@ -505,6 +543,13 @@ mod tests {
     }
 
     #[test]
+    fn the_names_of_address_bars_are_as_they_are_compared() {
+        for name in ADDRESS_BAR_NAMES {
+            assert_eq!(lower(&clean(name)), *name);
+        }
+    }
+
+    #[test]
     fn return_sends_a_field_that_neither_searches_nor_loads() {
         let placeholder = Element {
             placeholder: "Search or enter address".into(),
@@ -520,6 +565,13 @@ mod tests {
             // Windows and Linux have no search role, and a label is no proof.
             (element("field", "Search"), true),
             (element("AXTextField", "Address and search bar"), false),
+            // A blank behind the Spanish one, and a letter that nobody sees in the Telugu one: both are Chrome's.
+            (element("AXTextField", "Barra de direcciones y de búsqueda "), false),
+            (element("AXTextField", &clean("అడ్రస్\u{200c} మరియు శోధన బార్")), false),
+            (element("AXTextField", "Adresní a vyhledávací řádek"), false),
+            (element("AXTextField", "Γραμμή διευθύνσεων και αναζήτησης"), false),
+            (element("AXTextField", "Adres ve arama çubuğu"), false),
+            (element("AXTextField", "पता और सर्च बार"), false),
             (placeholder, false),
             (id, false),
             (element("AXTextField", "Email address"), true),
