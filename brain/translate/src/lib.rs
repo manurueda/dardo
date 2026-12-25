@@ -13,6 +13,7 @@ mod line;
 mod rust;
 
 pub use file::Mistake;
+pub use filling::Asked;
 pub use language::{Language, Languages};
 pub use rust::rust;
 

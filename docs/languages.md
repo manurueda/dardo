@@ -23,7 +23,8 @@ is the English text that it was made from. What it is for stands over the same n
    list, a day, a time and a number, and which forms a word has after one. What only another one differs in,
    such as `en-GB`, has `belongs_to = "en"`, and in the file only what differs.
 2. `cargo run -p dardo-translate -- lacks out fr` writes `out/fr.toml`, with every text that French lacks, what
-   it is for and how much room it has. Without a code it does so for every language.
+   it is for and how much room it has. Without a code it does so for every language. `--news 3` asks for no more
+   than the news of the last three versions, and `--without learn` for nothing of that table.
 3. Write each text between its marks. What stays empty is shown in English, that one text alone.
 4. `cargo run -p dardo-translate -- put out` puts them all in their place, and says what is wrong.
 

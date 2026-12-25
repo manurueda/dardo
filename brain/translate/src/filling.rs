@@ -18,6 +18,21 @@ const HOW: [&str; 7] = [
     "",
 ];
 
+/// Which of the texts that a language lacks somebody writes now.
+#[derive(Debug, Clone, Default)]
+pub struct Asked<'a> {
+    /// A variant is given every text, as its language has it, for whoever looks for what
+    /// differs.
+    pub every: bool,
+    /// None of these tables: `learn`, `news`.
+    pub without: Vec<&'a str>,
+    /// Of what is new only so many versions, the newest ones.
+    pub news: Option<usize>,
+}
+
+/// The table with what is new. It has one for each version, the newest first.
+const NEWS: &str = "news";
+
 /// The texts of a language, form by form.
 struct One<'a> {
     text: &'a Text<'a>,
@@ -79,10 +94,22 @@ fn walk(
 
 impl Languages {
     /// A file with all that this language lacks, or has to look at again since the English
-    /// text is another one. `None`: nothing. `all`: a variant is given every text, as its
-    /// language has it, for whoever looks for what differs.
-    pub fn lacks(&self, language: &Language, all: bool) -> Option<(usize, String)> {
+    /// text is another one. `None`: nothing.
+    pub fn lacks(&self, language: &Language, asked: &Asked) -> Option<(usize, String)> {
         let base = language.belongs_to().and_then(|base| self.find(base));
+        let mut news = vec![];
+        let mut is_asked = |place: &[String]| {
+            let is_new = match (place, asked.news) {
+                ([table, version, _, ..], Some(count)) if table == NEWS => {
+                    if !news.contains(version) {
+                        news.push(version.clone());
+                    }
+                    news.iter().take(count).any(|newest| newest == version)
+                }
+                _ => true,
+            };
+            is_new && !asked.without.contains(&&*place[0])
+        };
         let mut written = Written::default();
         for line in HOW.into_iter().map(str::to_owned).chain(language.file.about.clone()) {
             written.note(&line);
@@ -90,6 +117,9 @@ impl Languages {
         written.apart();
         let mut count = 0;
         walk(self, language, self.english(), &mut written, |one, written| {
+            if !is_asked(one.text.place) {
+                return;
+            }
             let place = one.form.of(one.text.place);
             let (english, room) = (one.text.english(one.form), self.english().room(one.text.place));
             let said = language.said(&place);
@@ -101,7 +131,7 @@ impl Languages {
                 return;
             }
             // A variant reads it from its language.
-            if words.is_none() && base.is_some() && !all {
+            if words.is_none() && base.is_some() && !asked.every {
                 return;
             }
             count += 1;
@@ -241,7 +271,7 @@ copy = \"Kopiuj\"
     #[test]
     fn a_language_is_asked_for_what_it_lacks_and_for_what_is_another_text_now() {
         let all = all(&[("pl", POLISH)]);
-        let (count, file) = all.lacks(all.find("pl").unwrap(), false).unwrap();
+        let (count, file) = all.lacks(all.find("pl").unwrap(), &Asked::default()).unwrap();
         assert_eq!(count, 3);
         let (_, texts) = file.split_once("# As to a friend.\n").unwrap();
         assert_eq!(
@@ -263,7 +293,41 @@ steps.few = \"\"
 steps.other = \"\"
 "
         );
-        assert!(all.lacks(all.english(), false).is_none(), "it has them all");
+        assert!(all.lacks(all.english(), &Asked::default()).is_none(), "it has them all");
+    }
+
+    #[test]
+    fn some_of_it_can_wait() {
+        let english = format!(
+            "{ENGLISH}
+[news]
+older = \"Older\"
+
+[news.\"0.4.8\"]
+date = 2026-12-05
+better.look = \"A new look\"
+
+[news.\"0.4.7\"]
+date = 2026-12-04
+better.list = \"A longer list\"
+better.pen = \"A finer pen\"
+"
+        );
+        let all = Languages::of(&[("en", &english), ("pl", "[language]\nname = \"Polski\"\n")]).unwrap();
+        let lacks = |without: &[&'static str], news| {
+            let asked = Asked {
+                without: without.to_vec(),
+                news,
+                ..Asked::default()
+            };
+            let (count, file) = all.lacks(all.find("pl").unwrap(), &asked).unwrap();
+            let there = ["Quit", "Copy", "Older", "A new look", "A finer pen"].map(|text| file.contains(text));
+            (count, there)
+        };
+        assert_eq!(lacks(&[], None), (7, [true; 5]));
+        assert_eq!(lacks(&[], Some(1)), (5, [true, true, true, true, false]));
+        assert_eq!(lacks(&["window"], Some(0)), (2, [false, true, true, false, false]));
+        assert_eq!(lacks(&["news", "menu"], None), (2, [true, false, false, false, false]));
     }
 
     #[test]
@@ -317,7 +381,7 @@ copy = \"Kopiuj\"
             ]
         );
         let after = all(&[("pl", &after)]);
-        let (count, _) = after.lacks(after.find("pl").unwrap(), false).unwrap();
+        let (count, _) = after.lacks(after.find("pl").unwrap(), &Asked::default()).unwrap();
         assert_eq!(count, 1, "the one that was left empty");
     }
 
@@ -326,8 +390,9 @@ copy = \"Kopiuj\"
         let silesian = "[language]\nbelongs_to = \"pl\"\n";
         let all = all(&[("pl", POLISH), ("szl", silesian)]);
         let variant = all.find("szl").unwrap();
-        assert!(all.lacks(variant, false).is_none(), "it reads all from the other");
-        let (_, file) = all.lacks(variant, true).unwrap();
+        let asked = Asked::default();
+        assert!(all.lacks(variant, &asked).is_none(), "it reads all from the other");
+        let (_, file) = all.lacks(variant, &Asked { every: true, ..asked }).unwrap();
         assert!(file.contains("copy = \"Kopiuj\""), "to look what differs: {file}");
         let (after, _) = all.put(variant, "[menu]\ncopy = \"Kopiuj\"\n[window]\nquit = \"Wyńdź\"\n");
         assert_eq!(
