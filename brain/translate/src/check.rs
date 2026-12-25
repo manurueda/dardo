@@ -133,6 +133,10 @@ impl Languages {
         });
         let places: std::collections::HashSet<_> = places.collect();
         let is_english = language.code == self.english().code;
+        let what = match is_english {
+            true => "with a number it has the forms of its rules and no others",
+            false => "the English texts have none of this name",
+        };
         let others = language
             .file
             .said()
@@ -142,16 +146,28 @@ impl Languages {
                 (_, true) => !is_english,
                 (_, false) => !is_english && said.place[0] != HEAD,
             });
-        others
-            .map(|said| mistake(language, said, "the English texts have none of this name"))
-            .collect()
+        others.map(|said| mistake(language, said, what)).collect()
     }
 
     fn texts(&self, language: &Language) -> Vec<Mistake> {
         let mut mistakes = vec![];
         for text in self.english().texts() {
             let room = self.english().room(text.place);
-            for (form, numbers) in text.needed(&language.rules) {
+            let needed = text.needed(&language.rules);
+            let (there, missing): (Vec<_>, Vec<_>) = needed
+                .iter()
+                .map(|(form, _)| form.of(text.place))
+                .partition(|place| language.said(place).is_some());
+            // Then all of it is shown in English.
+            if let (Some(said), false) = (there.first().and_then(|place| language.said(place)), missing.is_empty()) {
+                let forms: Vec<_> = missing.iter().filter_map(|place| place.last()).cloned().collect();
+                mistakes.push(mistake(
+                    language,
+                    said,
+                    &format!("the form {} is missing", forms.join(", ")),
+                ));
+            }
+            for (form, numbers) in needed {
                 let place = form.of(text.place);
                 if let (Some(said), Some(words)) = (language.said(&place), language.text(&place))
                     && let Some(what) = wrong(words, &text, form, &numbers, room)
@@ -255,7 +271,7 @@ tried = true
             "",
             "quit = \"Ende\"",
             "updated = \"{version}: jetzt da\"",
-            "steps.one = \"Ein Schritt\"",
+            "steps.one = \"Ein Schritt\"\nsteps.other = \"{count} Schritte\"",
             "updated = \"Cancel·la {version}\"",
             "quit = \"終わりだ\"",
         ] {
@@ -273,7 +289,7 @@ tried = true
             ),
             ("tried = true", "tried: the English texts have none of this name"),
             ("updated = \"Jetzt da\"", "updated: {version} is missing"),
-            ("steps.other = \"Schritte\"", "steps.other: {count} is missing"),
+            ("steps.one = \"Schritt\"", "steps.one: the form other is missing"),
             (
                 "updated = \"{version} {day}\"",
                 "updated: {day} is not in the English one",
@@ -293,6 +309,15 @@ tried = true
         ] {
             assert_eq!(told(line), [format!("xx.toml:5: window.{what}")], "{line}");
         }
+        let without = told("steps.one = \"Ein Schritt\"\nsteps.other = \"Schritte\"");
+        assert_eq!(without, ["xx.toml:6: window.steps.other: {count} is missing"]);
+        let english = ENGLISH.replace("steps.one = \"{count} step\"\nsteps.other", "steps");
+        let mistakes = Languages::of(&[("en", &english)]).unwrap().check();
+        let told: Vec<_> = mistakes.iter().map(Mistake::to_string).collect();
+        assert_eq!(
+            told,
+            ["en.toml:25: window.steps: with a number it has the forms of its rules and no others"]
+        );
     }
 
     #[test]

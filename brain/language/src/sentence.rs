@@ -32,7 +32,8 @@ impl Sentence {
 
     pub fn after(&self, number: u64) -> &'static [Part] {
         let none = self.none.filter(|_| number == 0);
-        none.unwrap_or_else(|| self.forms[(self.form)(number)])
+        let form = self.forms.get((self.form)(number)).copied();
+        none.or(form).unwrap_or(self.whole())
     }
 }
 

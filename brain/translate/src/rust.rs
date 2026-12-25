@@ -5,7 +5,7 @@
 use crate::check::{gaps_of_the_head, wrong};
 use crate::form::Form;
 use crate::gaps::{self, COUNT, KEYS, Part};
-use crate::language::{HEAD, Language, Languages, Text, is_a_text};
+use crate::language::{Language, Languages, Text, is_a_text};
 use crate::line::Value;
 
 /// What the English file has at one name.
@@ -102,11 +102,12 @@ pub fn rust(all: &Languages) -> String {
     }
     let mut out = String::from("// Out of the files in `texts`, by build.rs.\n\n");
     types(&english, &mut out);
-    for language in all.all() {
+    // One with its head alone would be offered to them, and say all in English.
+    let written: Vec<_> = all.all().iter().filter(|language| language.has_texts()).collect();
+    for language in &written {
         value(all, language, &english, &mut out);
     }
-    let names: Vec<_> = all
-        .all()
+    let names: Vec<_> = written
         .iter()
         .map(|language| format!("&{}", constant(&language.code)))
         .collect();
@@ -528,5 +529,10 @@ steps.few = \"{count} kroki\"
         assert!(rust.contains("code: \"pl\", name: \"Polski\", also: &[\"szl\"]"));
         assert!(rust.contains("quotes: &[Words(\"“\"), Gap(0), Words(\"”\")]"));
         assert!(rust.ends_with("pub static WRITTEN: [&Texts; 2] = [&EN, &PL];\n"));
+        let rust = written(&[("pl", POLISH), ("sk", "[language]\nname = \"Slovenčina\"\n")]);
+        assert!(
+            rust.ends_with("[&EN, &PL];\n"),
+            "nobody has written a text of that one yet"
+        );
     }
 }

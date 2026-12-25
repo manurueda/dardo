@@ -82,6 +82,15 @@ impl Language {
         }
     }
 
+    /// The notes of this table.
+    pub(crate) fn above(&self, table: &[String]) -> &[String] {
+        let notes = self.file.items.iter().find_map(|item| match item {
+            Item::Table { place, notes } if place == table => Some(&notes[..]),
+            _ => None,
+        });
+        notes.unwrap_or_default()
+    }
+
     /// What its head says under this name.
     pub fn head(&self, name: &str) -> Option<&Value> {
         self.said(&[HEAD.to_owned(), name.to_owned()]).map(|said| &said.value)
@@ -93,6 +102,11 @@ impl Language {
             Value::Text(code) => Some(code),
             Value::Texts(_) | Value::Sign(_) => None,
         }
+    }
+
+    /// Somebody has begun to write it.
+    pub fn has_texts(&self) -> bool {
+        self.file.said().any(|said| is_a_text(&said.place))
     }
 
     /// All that this one has, when it is English.

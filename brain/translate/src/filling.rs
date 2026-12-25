@@ -45,12 +45,19 @@ fn which(numbers: &[u64]) -> Option<String> {
 }
 
 /// English from its start to its end: `one` writes what there is to write of each text.
-fn walk(all: &Languages, language: &Language, written: &mut Written, mut one: impl FnMut(One, &mut Written)) {
+/// `notes`: whose stand above a table.
+fn walk(
+    all: &Languages,
+    language: &Language,
+    notes: &Language,
+    written: &mut Written,
+    mut one: impl FnMut(One, &mut Written),
+) {
     let mut texts = all.english().texts().into_iter().peekable();
     for item in &all.english().file.items {
         match item {
             Item::Empty => written.apart(),
-            Item::Table { place, notes } if is_a_text(place) => written.table(place, notes),
+            Item::Table { place, .. } if is_a_text(place) => written.table(place, notes.above(place)),
             Item::Table { .. } => (),
             Item::Says(said) => {
                 let (place, _) = Form::split(&said.place);
@@ -82,7 +89,7 @@ impl Languages {
         }
         written.apart();
         let mut count = 0;
-        walk(self, language, &mut written, |one, written| {
+        walk(self, language, self.english(), &mut written, |one, written| {
             let place = one.form.of(one.text.place);
             let (english, room) = (one.text.english(one.form), self.english().room(one.text.place));
             let said = language.said(&place);
@@ -123,7 +130,7 @@ impl Languages {
         written.apart();
         head(language, &mut written);
         let mut known = vec![];
-        walk(self, language, &mut written, |one, written| {
+        walk(self, language, language, &mut written, |one, written| {
             let place = one.form.of(one.text.place);
             let (english, room) = (one.text.english(one.form), self.english().room(one.text.place));
             let words = |said: &Said| match &said.value {

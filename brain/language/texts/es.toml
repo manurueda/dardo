@@ -266,8 +266,10 @@ still_works = "Lo que no necesita verla funciona igual, como abrir una app."
 asked = "He pedido una imagen"
 # en: I asked for a picture of {picture} of a screen of {screen}
 asked_for = "He pedido una imagen de {picture} de una pantalla de {screen}"
+# en: {asked}: none came in {count} second
+none_in.one = "{asked}: no ha llegado ninguna en {count} segundo"
 # en: {asked}: none came in {count} seconds
-none_in = "{asked}: no ha llegado ninguna en {count} segundos"
+none_in.other = "{asked}: no ha llegado ninguna en {count} segundos"
 # en: {asked}: what came cannot be read
 came_unreadable = "{asked}: la que ha llegado no se puede leer"
 # en: macOS failed to record the screen, and I asked again
@@ -880,7 +882,9 @@ may_not = "no puede hacer eso: {why}"
 # en: My list
 title = "Mi lista"
 # en: {count} more
-more = "{count} más"
+more.one = "{count} más"
+# en: {count} more
+more.other = "{count} más"
 # en: {at} of {all}
 step = "{at} de {all}"
 # en: Nothing is on your list

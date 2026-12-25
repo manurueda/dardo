@@ -226,7 +226,8 @@ asked = "I asked for a picture"
 # Both are sizes, such as "800 x 400".
 asked_for = "I asked for a picture of {picture} of a screen of {screen}"
 # "asked" is one of those two lines.
-none_in = "{asked}: none came in {count} seconds"
+none_in.one = "{asked}: none came in {count} second"
+none_in.other = "{asked}: none came in {count} seconds"
 came_unreadable = "{asked}: what came cannot be read"
 asked_again = "macOS failed to record the screen, and I asked again"
 
@@ -615,7 +616,8 @@ may_not = "it may not do that: {why}"
 # Over what they told Dardo to keep there.
 title = "My list"
 # Under the lines of a list that has more of them. They are never fewer than two.
-more = "{count} more"
+more.one = "{count} more"
+more.other = "{count} more"
 # Which step it is at, of how many.
 step = "{at} of {all}"
 # They ask for it, and nothing is on it.
