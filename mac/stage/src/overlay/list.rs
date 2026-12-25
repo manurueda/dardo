@@ -13,7 +13,7 @@ use super::checklist::Checklist;
 use super::panel::{Level, Setting, Window};
 use super::watching::hear_moves;
 use crate::geometry::{Size, display_of};
-use crate::layout::{middle, places};
+use crate::layout::{middle, places, room};
 use crate::life::{Presence, earliest, ease_out, share};
 use crate::list::{Kind, List};
 use crate::paint::{Around, point};
@@ -91,6 +91,7 @@ impl OnList {
             self.clear();
             return None;
         };
+        let list = Checklist::fitting(list, setting.canvas(home), room(home.area).h);
         let (shown, _before) = match self.shown.take() {
             Some(shown) if shown.is_of(&list) && shown.home == home => (shown, None),
             // That one goes when this one is there.
@@ -164,7 +165,8 @@ impl Shown {
         let setting = site.setting;
         let canvas = setting.canvas(home);
         let words = &texts(setting.shown_in).list;
-        let card = Checklist::new(setting.marker, canvas, list, words, home.area, site.touch.clone());
+        let high = room(home.area).h;
+        let card = Checklist::new(setting.marker, canvas, list, words, high, site.touch.clone());
         let plate = &card.plate;
         if setting.look.is_glass() {
             plate.blur(setting.marker);

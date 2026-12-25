@@ -256,6 +256,8 @@ impl Film {
             self.list = None;
             return None;
         };
+        let high = layout::below(strip, self.area);
+        let list = Checklist::fitting(list, self.canvas, high);
         let says = |list: &List| -> Vec<(String, String)> {
             list.steps
                 .iter()
@@ -264,7 +266,7 @@ impl Film {
         };
         if self.list.as_ref().is_none_or(|there| there.says != says(&list)) {
             let words = &texts(scene.choices.shown_in).list;
-            let card = Checklist::new(self.main, self.canvas, &list, words, self.area, Rc::new(|_| {}));
+            let card = Checklist::new(self.main, self.canvas, &list, words, high, Rc::new(|_| {}));
             self.list = Some(Listed {
                 around: card.plate.around(self.canvas),
                 still: None,

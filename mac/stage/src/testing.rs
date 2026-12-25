@@ -20,7 +20,7 @@ use crate::choices::TextSize;
 use crate::colour::{self, Colour};
 use crate::geometry::Size;
 use crate::keys::{Cap, Keys};
-use crate::layout::{corner, is_free, middle, places};
+use crate::layout::{corner, is_free, middle, places, room};
 use crate::list::{Kind, List, Part, Step};
 use crate::motion::Motion;
 use crate::notice::Stops;
@@ -333,10 +333,11 @@ impl Shot {
         place: impl FnOnce(Size) -> Option<Rect>,
         now: Instant,
     ) -> Option<(Rect, [Retained<CALayer>; 2])> {
-        let list = list?;
+        let high = room(self.area).h;
+        let list = Checklist::fitting(list?, canvas, high);
         let life = list.life;
         let main = MainThreadMarker::new().expect("AppKit makes a card only on the main thread");
-        let mut card = Checklist::new(main, canvas, &list, words, self.area, Rc::new(|_| {}));
+        let mut card = Checklist::new(main, canvas, &list, words, high, Rc::new(|_| {}));
         card.show(&list, now);
         let area = place(card.plate.size)?;
         if area.contains(self.pointer) {

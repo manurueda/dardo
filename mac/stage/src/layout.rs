@@ -180,6 +180,11 @@ pub(crate) fn under(size: Size, strip: Rect) -> Rect {
     size.at((strip.center().x - size.w / 2.0).round(), strip.bottom() + BETWEEN)
 }
 
+/// How much room it has there.
+pub(crate) fn below(strip: Rect, display: Rect) -> f64 {
+    room(display).bottom() - strip.bottom() - BETWEEN
+}
+
 /// How much one sees of the strip, and how far over its place it is still: it comes
 /// down from the edge of the display, and goes up again.
 pub(crate) fn arrives(since: Instant, life: Life, size: Size, now: Instant) -> (f64, f64) {
@@ -327,6 +332,7 @@ mod tests {
             let strip = strip(Size::new(WIDE, 36.0), display, is_aside);
             let list = under(Size::new(WIDE, 500.0), strip);
             assert_eq!([(strip.x, strip.y), (list.x, list.y)], [(x, y), (x, y + 48.0)]);
+            assert_eq!(list.y + below(strip, display), 704.0, "as low as every card can be");
         }
     }
 

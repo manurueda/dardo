@@ -174,9 +174,24 @@ pub(crate) struct List<'a> {
     pub closes: Touch,
 }
 
-impl List<'_> {
+impl<'a> List<'a> {
     pub fn says(&self) -> impl Iterator<Item = &str> {
         self.steps.iter().map(|step| step.says)
+    }
+
+    /// No more lines than that, for the steps around the one that it is at: the last
+    /// line says then how many there are besides.
+    pub fn within(mut self, lines: usize) -> List<'a> {
+        let (all, says_more) = (self.steps.len(), usize::from(self.more > 0));
+        if all + says_more <= lines {
+            return self;
+        }
+        let at = self.steps.iter().position(|step| !step.part.is_over()).unwrap_or(all);
+        let most = lines.saturating_sub(1 + says_more);
+        let (places, left) = fold(all, most, |place| place.abs_diff(at));
+        self.steps = places.into_iter().map(|place| self.steps[place]).collect();
+        self.more += left;
+        self
     }
 
     pub fn is_short(&self) -> bool {
@@ -223,5 +238,40 @@ mod tests {
             fold(12, 6, |place| usize::from(place != 11)),
             (vec![0, 1, 2, 3, 4, 11], 6)
         );
+    }
+
+    #[test]
+    fn no_more_of_it_is_seen_than_has_room() {
+        let list = |all: usize, done: usize, more: usize| List {
+            since: Instant::now(),
+            kind: Kind::Steps,
+            steps: (0..all)
+                .map(|place| Step {
+                    place,
+                    says: "Lock up",
+                    why: "",
+                    part: if place < done { Part::Done } else { Part::ToCome },
+                    was: None,
+                })
+                .collect(),
+            more,
+            changes: None,
+            is_going_on: true,
+            life: Life::open(Instant::now()),
+            closes: Touch::DismissPlan,
+        };
+        for (all, done, more, lines, seen) in [
+            (17, 8, 0, 17, (0..17, 0)),
+            (18, 8, 0, 17, (0..16, 2)),
+            (24, 23, 0, 11, (14..24, 14)),
+            // Of 30 it has 24, and a line for the others.
+            (24, 12, 6, 25, (0..24, 6)),
+            (24, 12, 6, 24, (1..23, 8)),
+        ] {
+            let list = list(all, done, more).within(lines);
+            let places: Vec<usize> = list.steps.iter().map(|step| step.place).collect();
+            assert_eq!((places, list.more), (seen.0.collect(), seen.1), "{all} in {lines}");
+            assert!(list.steps.len() + usize::from(list.more > 0) <= lines);
+        }
     }
 }

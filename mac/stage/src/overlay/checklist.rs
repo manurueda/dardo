@@ -26,7 +26,7 @@ use crate::announcer::said;
 use crate::brand::NAME;
 use crate::crossing::Crossing;
 use crate::geometry::{Size, moved, side};
-use crate::layout::{CARD, WIDE, room};
+use crate::layout::{CARD, WIDE};
 use crate::lettering::{BODY, HEADING};
 use crate::life::Presence;
 use crate::list::{Kind, List, Part, Step};
@@ -102,14 +102,24 @@ pub(crate) struct Checklist {
 }
 
 impl Checklist {
-    /// For that display. `words`: what is on it besides its lines. `tell` hears what
-    /// the user does with it.
+    /// As much of it as has room in `high`, where each step has one line.
+    pub fn fitting<'a>(list: List<'a>, canvas: Canvas, high: f64) -> List<'a> {
+        // The others never have so many.
+        if list.kind != Kind::Steps {
+            return list;
+        }
+        let lines = high / canvas.zoom() - LIST.above - LIST.under + LIST.between;
+        list.within((lines / (BODY.pitch + LIST.between)).max(0.0) as usize)
+    }
+
+    /// `words`: what is on it besides its lines. `high`: how much room it has. `tell`
+    /// hears what the user does with it.
     pub fn new(
         main: MainThreadMarker,
         canvas: Canvas,
         list: &List,
         words: &Texts,
-        display: Rect,
+        high: f64,
         tell: Rc<dyn Fn(Touch)>,
     ) -> Checklist {
         let large = canvas.zoomed();
@@ -156,7 +166,7 @@ impl Checklist {
         };
         let mut entries = set(most);
         for fewer in (1..most).rev() {
-            if form.high(&entries) * canvas.zoom() > room(display).h {
+            if form.high(&entries) * canvas.zoom() > high {
                 entries = set(fewer);
             }
         }
