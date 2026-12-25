@@ -169,19 +169,20 @@ pub struct Config {
     /// And what they say to have more done. In the app those of its settings
     /// count.
     pub shortcuts: SpokenShortcuts,
-    /// The speech model on this computer for Live with Claude Code, and for
-    /// push to talk when `stt` cannot run. Empty: the first one downloaded.
+    /// The speech model on this computer for Live with a model that reads, and
+    /// for push to talk when `stt` cannot run. Empty: the first one downloaded.
     pub local_stt: String,
     pub stt_early: EarlySpeech,
 
     // Live mode.
-    /// When Claude Code plans and this is not set, it is the same model.
-    /// `off`: there is no Live.
+    /// When this is not set, it is the model that plans. One that thinks reads
+    /// what the user says, and a service such as `gemini-live` hears it. `off`:
+    /// there is no Live.
     pub live_provider: String,
     /// Finds what the accessibility table does not name; empty: nothing does.
     pub grounder: String,
-    /// Silence that ends an utterance before the live model answers. Claude
-    /// Code waits for at least half a second.
+    /// Silence that ends an utterance before the live model answers. One that
+    /// reads waits for at least half a second.
     pub live_silence_ms: u32,
 
     // Models that run as programs or servers of the user's.

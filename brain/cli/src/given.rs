@@ -213,10 +213,14 @@ mod tests {
             notes,
             ..
         } = settle("--provider anthropic:m", &[key]);
-        assert_eq!([&*decider, &*live_provider], ["local", "off"]);
+        assert_eq!([&*decider, &*live_provider], ["local", "anthropic:m"]);
         assert_eq!(stt, Config::default().stt, "it hears here");
+        assert!(notes.is_empty(), "{notes:?}");
+        // Nobody can talk with this one.
+        let clicks = settle("--provider gemini-computer-use:m", &[key]);
+        assert_eq!(clicks.live_provider, "off");
         let why = "this brain sends data only to hosted services you named";
-        assert!(notes.len() == 1 && notes[0].starts_with(why), "{notes:?}");
+        assert!(clicks.notes[0].starts_with(why), "{:?}", clicks.notes);
         let live = ("DARDO_LIVE_PROVIDER", "openai:y");
         let named = settle("--provider anthropic:m --decider openai:x", &[key, live]);
         assert_eq!([&*named.decider, &*named.live_provider], ["openai:x", "openai:y"]);
@@ -281,7 +285,7 @@ mod tests {
     }
 
     #[test]
-    fn a_silence_that_claude_code_does_not_keep_is_told() {
+    fn a_silence_that_nobody_keeps_is_told() {
         let notes = |ms, live| {
             let vars = [
                 ("DARDO_LIVE_SILENCE_MS", ms),
@@ -290,12 +294,17 @@ mod tests {
             ];
             settle("", &vars).notes
         };
-        let told = "live_silence_ms is 300, but Live with Claude Code waits for 500 ms: after less it would cut a \
-                    sentence in two";
-        assert_eq!(notes("300", "claude-code:m"), [told]);
+        for live in ["claude-code:m", "openai:m"] {
+            let told = format!(
+                "live_silence_ms is 300, but Live with {live} waits for 500 ms: after less it would cut a sentence \
+                 in two"
+            );
+            assert_eq!(notes("300", live), [told]);
+        }
         // Enough, or somebody else listens.
         for (ms, live) in [("500", "claude-code:m"), ("300", "off"), ("300", "openai-realtime:x")] {
-            assert!(!notes(ms, live).contains(&told.to_owned()), "{ms} {live}");
+            let is_told = notes(ms, live).iter().any(|note| note.contains("live_silence_ms"));
+            assert!(!is_told, "{ms} {live}");
         }
         assert!(settle("", &[]).notes.is_empty(), "nobody asked for less");
     }

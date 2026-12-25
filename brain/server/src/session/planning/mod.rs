@@ -17,7 +17,6 @@ use dardo_data::{By, End};
 use dardo_gate::{AskedFor, is_an_answer, names_what_not};
 use dardo_kernel::job::unless;
 use dardo_kernel::model::Space;
-use dardo_kernel::online::Online;
 use dardo_kernel::{Conversation, Decider, egress};
 use dardo_live::Ordered;
 use dardo_planner::{Briefing, Ended, Minds, Outcome, Planner, Runner, drawing_news, untyped};
@@ -291,20 +290,11 @@ impl Planning {
         };
         let minds = Minds {
             model,
-            online: self.online(),
+            online: egress::online_for(&spec, &place.config),
             decider,
             checker,
         };
         Ok(Way::Planned(spec, minds))
-    }
-
-    /// What the model waits for. One on this computer needs none.
-    fn online(&self) -> Online {
-        let config = &self.place.config;
-        match egress::is_local(egress::Job::Planner, &config.provider, config) {
-            true => Online::default(),
-            false => config.online.clone(),
-        }
     }
 
     /// Where no decider can tell whether a task is done, its own model looks

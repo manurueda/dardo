@@ -8,6 +8,7 @@
 use dardo_providers::{Provider, find, ollama};
 
 use crate::config::{Config, is_loopback_url, split_spec};
+use crate::online::Online;
 
 /// What a spec is picked for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -109,9 +110,25 @@ fn recognizes_here(vendor: &str) -> bool {
 }
 
 /// The live model gets what the user says in words, which are written down on
-/// this computer, and never their voice.
+/// this computer, and never their voice. Whoever thinks can do that. The others are
+/// services that hear by themselves, or nobody.
 pub fn gets_words(live: &str) -> bool {
-    split_spec(live).0 == "claude-code"
+    let (vendor, model) = split_spec(live);
+    let Some(provider) = find(&vendor) else {
+        return false;
+    };
+    // Both have models that hear, too, and those are the ones for Live.
+    let hears = matches!(provider.id, "openai" | "gemini")
+        && (model.is_empty() || ["realtime", "live"].iter().any(|word| model.contains(word)));
+    provider.can_talk() && !hears
+}
+
+/// The internet that this model waits for. One on this computer needs none.
+pub fn online_for(spec: &str, config: &Config) -> Online {
+    match is_local(Job::Planner, spec, config) {
+        true => Online::default(),
+        false => config.online.clone(),
+    }
 }
 
 /// No model runs Live.
@@ -308,6 +325,28 @@ mod tests {
             let mut c = config(provider);
             keep_unnamed_local(&mut c, "you did not name them");
             assert_eq!(!is_off(&c.live_provider), talks, "{provider}");
+        }
+    }
+
+    #[test]
+    fn whoever_thinks_reads_what_they_say_and_the_others_hear_it() {
+        for (live, reads) in [
+            ("claude-code:claude-opus-5-6", true),
+            ("claude-code:", true),
+            ("chatgpt", true),
+            ("openai:gpt-6-luna", true),
+            ("Google:gemini-helium", true),
+            ("ollama:qwen3-vl:4b", true),
+            ("openai:gpt-realtime-2.1", false),
+            ("openai", false),
+            ("gemini:gemini-live-1", false),
+            ("gemini-live:x", false),
+            ("qwen", false),
+            ("gemini-computer-use:x", false),
+            ("off", false),
+            ("nonsense:x", false),
+        ] {
+            assert_eq!(gets_words(live), reads, "{live}");
         }
     }
 

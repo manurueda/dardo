@@ -1667,10 +1667,22 @@ async fn live_begins_by_itself_once_nothing_is_missing() {
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
-async fn nobody_hears_them_when_no_model_runs_live() {
+async fn whoever_thinks_answers_in_live_too() {
     let mut world = World::live();
     world.settings.model = None;
     world.set("provider = 'ollama:qwen3-vl:4b'");
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    settle().await;
+    assert_eq!((world.view().live_waits, world.sound.is_open()), (None, true));
+    world.speak(&[1]).await;
+    assert_eq!(begins(&world), 1);
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn nobody_hears_them_when_no_model_runs_live() {
+    let mut world = World::live();
+    world.set("live_provider = 'off'");
     world.start();
     sleep(Duration::from_secs(60)).await;
     let view = world.view();

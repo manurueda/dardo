@@ -41,6 +41,7 @@ toml.workspace = true
 [dev-dependencies]
 dardo-http = { workspace = true, features = ["testing"] }
 dardo-kernel = { workspace = true, features = ["testing"] }
+dardo-live = { workspace = true, features = ["testing"] }
 tempfile.workspace = true
 tokio-tungstenite.workspace = true
 tokio = { workspace = true, features = ["macros", "test-util"] }

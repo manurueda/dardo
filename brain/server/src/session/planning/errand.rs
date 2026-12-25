@@ -5,7 +5,7 @@ use std::rc::{Rc, Weak};
 
 use dardo_kernel::job::unless;
 use dardo_kernel::model::Space;
-use dardo_kernel::{Conversation, Frame, ModelError, StreamTiming};
+use dardo_kernel::{Conversation, Frame, ModelError, StreamTiming, egress};
 use dardo_live::{Answer, Errand, Past, Reaches, after_the_end, for_space, instructions};
 use dardo_planner::{Briefing, Outcome};
 use dardo_protocol::{Label, Mode};
@@ -40,8 +40,8 @@ impl Planning {
             return None;
         }
         self.next.take().or_else(|| {
-            let platform = place.terms.platform;
-            let system = move |space| for_space(instructions(platform, Reaches::AsRequest), space);
+            let text = instructions(place.terms.platform, Reaches::AsRequest);
+            let system = move |space| for_space(text.clone(), space);
             place.services.conversation(&place.config.provider, Box::new(system))
         })
     }
@@ -84,7 +84,7 @@ impl Planning {
         let errand = Errand {
             model: Box::new(Watched { model, begins }),
             finder: desk.finder(None),
-            online: self.online(),
+            online: egress::online_for(&spec, &place.config),
             steps: place.config.most_turns() as usize,
             is_new,
             tongue: place.tongue(),

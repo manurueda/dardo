@@ -36,7 +36,7 @@ impl Outside for Installed {
     fn ear(&self, config: &Config) -> Result<Rc<dyn Recognizer>, String> {
         let ready = Store::new(&config.env).ready(&[&config.local_stt, &config.stt], "");
         let model = ready.ok_or_else(|| {
-            format!("Live with Claude Code needs a speech model on this computer. {HOW_TO_GET_ONE}. Then turn Live on.")
+            format!("Live needs a speech model on this computer. {HOW_TO_GET_ONE}. Then turn Live on.")
         })?;
         Ok(Rc::new(OnDevice::new(model, config)))
     }
@@ -47,7 +47,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn claude_code_hears_on_this_computer_or_not_at_all() {
+    fn a_model_that_reads_hears_on_this_computer_or_not_at_all() {
         let home = tempfile::tempdir().unwrap();
         let env = [("HOME", home.path().to_str().unwrap()), ("OPENAI_API_KEY", "x")];
         let config = Config {

@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use toml::Table;
 
 use super::layers::{Layers, Trust};
-use super::{Config, ConfigError, Env, split_spec, user_file};
+use super::{Config, ConfigError, Env, user_file};
 use crate::{egress, language};
 
 /// Where settings come from.
@@ -87,10 +87,9 @@ impl Config {
     }
 
     /// Whoever named a model for one job means it for the one beside it, too:
-    /// the Claude that plans talks, and what hears Live hears the talk keys.
+    /// the one that plans talks, and what hears Live hears the talk keys.
     fn go_by_the_named(&mut self) {
-        let is_claude = split_spec(&self.provider).0 == "claude-code";
-        if is_claude && !self.named.contains("live_provider") {
+        if egress::gets_words(&self.provider) && !self.named.contains("live_provider") {
             self.live_provider.clone_from(&self.provider);
         }
         if !self.local_stt.is_empty() && !self.named.contains("stt") {
@@ -186,11 +185,14 @@ mod tests {
         let named =
             format!("provider = '{opus}'\nlive_provider = '{realtime}'\nlocal_stt = 'parakeet:v3'\nstt = 'off'");
         assert_eq!(load(&named, None), [opus, realtime, "off"]);
-        // Another company plans, and nobody said who talks.
-        assert_eq!(
-            load("provider = 'openai:gpt-6-luna'", None)[1],
-            "claude-code:claude-sonnet-5-6"
-        );
+        for (plans, talks) in [
+            ("openai:gpt-6-luna", "openai:gpt-6-luna"),
+            ("ollama:qwen3-vl:4b", "ollama:qwen3-vl:4b"),
+            // Nobody can talk with this one.
+            ("gemini-computer-use:x", "claude-code:claude-sonnet-5-6"),
+        ] {
+            assert_eq!(load(&format!("provider = '{plans}'"), None)[1], talks);
+        }
     }
 
     #[test]

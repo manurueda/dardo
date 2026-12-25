@@ -11,6 +11,7 @@ use std::time::Duration;
 use dardo_kernel::job::unless;
 use dardo_kernel::model::{Cause, Space};
 use dardo_kernel::online::Online;
+use dardo_kernel::recipient::thinker;
 use dardo_kernel::{Conversation, Frame, ModelError, StreamTiming};
 use dardo_language::Texts;
 use dardo_planner::{AGAIN, ANOTHER_WAY, Blocked, Circles, Obstacle, Obstacles, Round, answer_card};
@@ -586,7 +587,7 @@ impl Mind {
         };
         let (model, history, eyes, reply) = (&mut self.model, &mut self.history, &self.eyes, &self.reply);
         let (sight, kept) = (&mut self.sight, &mut self.kept);
-        let (tools, space) = (&self.tools, model.space());
+        let (tools, space, who) = (&self.tools, model.space(), thinker(model.name()));
         let reading = async {
             let remembers_nothing = model.ready().await.map_err(Halt::Failed)?;
             // What was said longer ago does not have it.
@@ -627,7 +628,7 @@ impl Mind {
             limits.sure.wait().await;
             sleep(PATIENCE).await;
             if !has_begun.get() {
-                tools.say(self.tongue.texts().meanwhile.slow);
+                tools.say(&self.tongue.texts().meanwhile.slow(&who));
                 // They can say more, and a noise breaks nothing off.
                 is_late.set(true);
                 gives_time.set(true);

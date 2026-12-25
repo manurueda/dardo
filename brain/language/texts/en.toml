@@ -940,7 +940,8 @@ slow_model_on_linux = "The model on this computer is too slow for this screensho
 
 # What Dardo says while it works or waits.
 [meanwhile]
-slow = "I heard you. Claude is slow."
+# "who" is who thinks for Dardo: "Claude", "OpenAI", "Ollama".
+slow = "I heard you. {who} is slow."
 offline = "No internet. I'll go on when it's back."
 stopped = "Stopped"
 # Behind what is about to happen: what they can say or press so that it does not. That is drawn there.

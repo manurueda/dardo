@@ -144,6 +144,20 @@ impl Provider {
         matches!(self.at, At::Own { .. })
     }
 
+    /// Its models write, and so one can talk with them. One for computers answers with
+    /// clicks.
+    pub fn can_talk(&self) -> bool {
+        !matches!(self.speaks, Speaks::GeminiComputer)
+    }
+
+    /// Who thinks, for a sentence about them: Claude Code is only the program.
+    pub fn thinker(&self) -> &'static str {
+        match self.speaks {
+            Speaks::ClaudeCode => "Claude",
+            _ => self.name,
+        }
+    }
+
     /// Without its key it answers nothing. A server of the user's may do without.
     pub fn needs_key(&self) -> bool {
         self.key.is_some() && !self.is_their_own()

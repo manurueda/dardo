@@ -35,6 +35,8 @@ pub fn all(facts: &Facts) -> Vec<Provider> {
     let mut all = vec![claude, chatgpt, ollama, called("fake", "Demo", Some(Trouble::Scripted))];
     let named = [&config.provider, &config.live_provider];
     all.extend(named.into_iter().filter_map(|model| without_a_key(model, config)));
+    // Mostly one of them does both.
+    all.dedup();
     all
 }
 
@@ -136,6 +138,7 @@ mod tests {
         };
         for (provider, live, vendor, name) in [
             ("openai:gpt-6-luna", "off", "openai", "OpenAI"),
+            ("openai:gpt-6-luna", "openai:gpt-6-luna", "openai", "OpenAI"),
             ("vercel:some/model", "off", "vercel", "Vercel"),
             (
                 "ollama:qwen3-vl:4b",

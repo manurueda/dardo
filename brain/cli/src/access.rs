@@ -187,7 +187,8 @@ impl Computer<'_> {
         if !gets_words && egress::voice_stays_local(config) {
             let stt = &config.stt;
             access = Access::wrong(format!(
-                "{stt} keeps your voice on this computer, so only claude-code: can run Live"
+                "{stt} keeps your voice on this computer, so only a model that reads can run Live, such as {}",
+                config.provider
             ));
         } else if gets_words && access.problem.is_none() && store.ready(&[], "").is_none() {
             let needs = format!("needs a speech model on this computer. {HOW_TO_GET_ONE}");
@@ -682,9 +683,10 @@ mod tests {
                 here,
                 true,
                 "cohere:transcribe-2-nano keeps your voice on this computer",
-                "cannot run: cohere:transcribe-2-nano keeps your voice on this computer, so only claude-code: can run \
-                 Live.",
+                "cannot run: cohere:transcribe-2-nano keeps your voice on this computer, so only a model that reads \
+                 can run Live, such as claude-code:claude-sonnet-5-6.",
             ),
+            ("gemini:x", here, true, "no speech model is on this computer", &no_model),
             (
                 "claude-code:",
                 here,

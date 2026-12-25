@@ -78,15 +78,13 @@ pub fn make(spec: &str, config: &Config, http: &Http) -> Result<Rc<dyn Model>, C
 /// or nobody can make it, and then [`make`] says why.
 pub fn conversation(spec: &str, config: &Config, http: &Http, system: System) -> Option<Box<dyn Conversation>> {
     let (vendor, model) = split_spec(spec);
-    let provider = find(&vendor)?;
+    let provider = find(&vendor).filter(|provider| provider.can_talk())?;
     Some(match provider.speaks {
         Speaks::ClaudeCode => {
             let claude = ClaudeCode::new(&config.env);
             let system = move || system(Space::Pixels);
             Box::new(KeptClaude::new(claude, model, Some(EFFORT), system, TURNS))
         }
-        // It writes no lines.
-        Speaks::GeminiComputer => return None,
         _ => {
             let model = make(spec, config, http).ok()?;
             let space = config.coordinate_space.or(model.space());

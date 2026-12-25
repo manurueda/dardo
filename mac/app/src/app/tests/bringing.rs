@@ -142,7 +142,19 @@ async fn nobody_works_for_whoever_is_signed_out() {
 }
 
 #[tokio::test(flavor = "local")]
-async fn nobody_needs_it_when_somebody_else_thinks() {
+async fn nobody_needs_it_when_somebody_else_thinks_and_talks() {
+    let mut world = World::live();
+    world.give_key("GEMINI_API_KEY");
+    world.settings.model = Some(GEMINI.into());
+    let both = [provider("gemini", None), claude(Some(Missing::Program))];
+    world.brains.providers.replace(both.into());
+    world.start();
+    let view = world.until(|view| view.doing.is_some()).await;
+    assert_eq!(view.problem, None);
+}
+
+#[tokio::test(flavor = "local")]
+async fn it_is_needed_where_they_want_it_for_live() {
     let mut world = World::live();
     world.set("live_provider = 'claude-code:claude-opus-5-6'");
     world.give_key("GEMINI_API_KEY");

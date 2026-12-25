@@ -17,6 +17,12 @@ pub fn recipients<'a>(specs: impl IntoIterator<Item = &'a str>, config: &Config)
     all
 }
 
+/// Who thinks with this model, for a sentence about them: "Claude", "OpenAI".
+pub fn thinker(spec: &str) -> String {
+    let (vendor, _) = split_spec(spec);
+    find(&vendor).map_or(vendor, |provider| provider.thinker().into())
+}
+
 /// A company, or a server on another computer. `None`: it stays on this one.
 /// A vendor nobody knows here is named as the settings name it.
 fn recipient(spec: &str, config: &Config) -> Option<String> {
@@ -127,6 +133,19 @@ mod tests {
             ("openai-compatible:gemma4:cloud", "Ollama"),
         ] {
             assert_eq!(named(spec, &[]).as_deref(), Some(name), "{spec}");
+        }
+    }
+
+    #[test]
+    fn whoever_thinks_has_a_short_name() {
+        for (spec, name) in [
+            ("claude-code:claude-opus-5-6", "Claude"),
+            ("chatgpt", "ChatGPT"),
+            ("grok:grok-4.7", "Grok"),
+            ("ollama:qwen3-vl:4b", "Ollama"),
+            ("someco:model", "someco"),
+        ] {
+            assert_eq!(thinker(spec), name);
         }
     }
 
