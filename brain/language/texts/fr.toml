@@ -612,8 +612,6 @@ page_up = "Page précédente"
 page_down = "Page suivante"
 # en: Caps Lock
 caps_lock = "Verr. maj."
-# en: Help
-help = "Aide"
 # en: Mute
 mute = "Couper le son"
 # en: Volume Up
@@ -690,8 +688,6 @@ finding = "rechercher"
 opening_a_tab = "ouvrir un nouvel onglet"
 # en: Screenshot
 taking_a_screenshot = "faire une capture d’écran"
-# en: Help
-helping = "ouvrir l’aide"
 # en: Mission Control
 mission_control = "ouvrir Mission Control"
 # en: App Exposé
