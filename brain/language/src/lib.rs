@@ -14,7 +14,7 @@ pub mod writing;
 /// A type for each table of `en.toml`, and all of them for each language.
 #[allow(clippy::all)]
 mod written {
-    use crate::sentence::Part::{Drawn, Gap, Words};
+    use crate::sentence::Part::{Apart, Drawn, Gap, Words};
 
     include!(concat!(env!("OUT_DIR"), "/texts.rs"));
 }
