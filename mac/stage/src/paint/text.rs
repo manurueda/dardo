@@ -161,9 +161,9 @@ impl Text {
         self.lines.drawGlyphsForGlyphRange_atPoint(all, at);
     }
 
-    /// Its line in the middle of the height of a room.
+    /// Its lines in the middle of the height of a room.
     pub fn paint_in(&self, room: NSRect) {
-        self.paint(NSPoint::new(room.origin.x, room.mid().y - self.pitch / 2.0));
+        self.paint(NSPoint::new(room.origin.x, room.mid().y - self.size().height / 2.0));
     }
 }
 

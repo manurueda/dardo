@@ -62,7 +62,8 @@ fn row(one: &SpokenShortcut, says: String, shown_in: Option<Written>) -> Row {
             is_entered: false,
         };
     };
-    line(says).noted(capital(&one.means)).opens(change).with(remove)
+    let row = line(says).noted(capital(&one.means)).cut();
+    row.opens(change).with(remove)
 }
 
 /// Why what they wrote is no shortcut yet.

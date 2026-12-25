@@ -67,18 +67,17 @@ impl Ways {
         ways.setAccessibilityElement(true);
         // SAFETY: a constant of AppKit.
         ways.setAccessibilityRole(Some(unsafe { NSAccessibilityRadioGroupRole }));
-        let each = width / many as f64;
         for place in 0..many {
             let way = Button::new(Face::Way, target, mtm);
             way.setTag(place as isize);
-            way.setFrame(area(place as f64 * each, 0.0, each, HEIGHT + 2.0 * LIFT));
             ways.addSubview(&way);
         }
         ways
     }
 
     pub fn show(&self, ways: &[(Sign, String)], chosen: Option<usize>) {
-        for (place, (way, (sign, words))) in self.all().iter().zip(ways).enumerate() {
+        let all = self.all();
+        for (place, (way, (sign, words))) in all.iter().zip(ways).enumerate() {
             way.show(On {
                 words: words.clone(),
                 sign: Some(*sign),
@@ -86,6 +85,10 @@ impl Ways {
             });
             way.setAccessibilityLabel(Some(&NSString::from_str(words)));
             way.turn(chosen == Some(place));
+        }
+        let needs: Vec<f64> = all.iter().map(|way| way.intrinsicContentSize().width).collect();
+        for (way, [from, wide]) in all.iter().zip(shared(*self.ivars(), &needs)) {
+            way.setFrame(area(from, 0.0, wide, HEIGHT + 2.0 * LIFT));
         }
     }
 
@@ -104,5 +107,39 @@ impl Ways {
             // SAFETY: a button asks nothing of who presses it.
             unsafe { next.performClick(None) };
         }
+    }
+}
+
+/// Where each begins, and how wide it is. All are as wide, unless one needs more than that:
+/// then each has what it needs, and as much of the rest as the others.
+fn shared(width: f64, needs: &[f64]) -> Vec<[f64; 2]> {
+    let many = needs.len() as f64;
+    let each = width / many;
+    let rest = (width - needs.iter().sum::<f64>()) / many;
+    let is_even = needs.iter().all(|needs| *needs <= each);
+    let wide = |needs: &f64| if is_even { each } else { needs + rest };
+    let ends = needs.iter().scan(0.0, |end, needs| {
+        *end += wide(needs);
+        Some(*end)
+    });
+    ends.zip(needs)
+        .map(|(end, needs)| [end - wide(needs), wide(needs)])
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_way_with_long_words_has_more_room_than_the_others() {
+        assert_eq!(
+            shared(300.0, &[80.0, 100.0, 60.0]),
+            [[0.0, 100.0], [100.0, 100.0], [200.0, 100.0]]
+        );
+        assert_eq!(
+            shared(300.0, &[150.0, 70.0, 50.0]),
+            [[0.0, 160.0], [160.0, 80.0], [240.0, 60.0]]
+        );
     }
 }
