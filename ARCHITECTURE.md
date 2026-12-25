@@ -180,6 +180,9 @@ When the user says several things, or something happens meanwhile, `live.rs` in
   `brain/text`, which both ask as well. Nobody knows the language of a single word,
   so one is only there when it means the same wherever it is a word. "Ja" does not:
   it is a laugh in Spanish, and a yes only where the computer has no Spanish.
+- So are "yes to all", "don't ask me again" and "ask me first" (`asks_first` in
+  `brain/gate`). In the languages with a row the first two are whole sentences, and the
+  third may end one: "schreib Ana, aber frag mich vorher".
 - A line that waits takes a yes or a no, if it was there when they began to say it.
   "Envíalo" is a yes to what sends. "Bórralo" is none there: the line does not run, and
   the model hears it (`says_yes_to` in `brain/gate`).
