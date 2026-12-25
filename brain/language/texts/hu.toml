@@ -1415,7 +1415,7 @@ no_sound = "Nincs hang: tartsa nyomva a billentyűket"
 # en: Still transcribing, try again
 still_busy = "Még írom az előzőt, próbálja újra"
 # en: Too long ({seconds} s). Say it in parts.
-too_long = "Túl hosszú ({seconds} mp). Mondja részletekben."
+too_long = "Túl hosszú ({seconds} mp). Mondja részekben."
 # en: I heard you, but could not start it.
 not_started = "Hallottam, de nem tudtam elindítani."
 # en: No key for the speech service.

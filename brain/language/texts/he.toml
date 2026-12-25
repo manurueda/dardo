@@ -284,7 +284,7 @@ did_not_come = "עדיין אין כאן Claude Code. {why}"
 # en: Dardo thinks with Claude Code. Sign in with your Claude plan.
 needs_an_account = "כדי לחשוב, Dardo משתמש ב-Claude Code. יש להתחבר עם מינוי Claude שלך."
 # en: {why} Dardo thinks with Claude Code, which needs a paid Claude plan. Sign in again.
-did_not_sign_in = "כדי לחשוב, Dardo משתמש ב-Claude Code, שדורש מינוי Claude בתשלום. יש להתחבר שוב. {why}"
+did_not_sign_in = "{why} כדי לחשוב, Dardo משתמש ב-Claude Code, שדורש מינוי Claude בתשלום. יש להתחבר שוב."
 
 # en: Dardo does not find it.
 not_found = "ל-Dardo אין אפשרות למצוא אותו."
@@ -468,7 +468,7 @@ privacy = "פרטיות"
 # en: {version}, up to date
 up_to_date = "{version}, מעודכן"
 # en: {version}, could not check
-not_checked = "{version}, הבדיקה לא הצליחה"
+not_checked = "{version}, חיפוש העדכונים נכשל"
 # en: Updating to {version}
 updating = "מתעדכן לגרסה {version}"
 # en: {version} is out, get it
@@ -583,7 +583,7 @@ when_i_say = "כשאגיד {says}, {means}"
 # en: mail
 like_says = "mail"
 # en: open Gmail
-like_means = "לפתוח את Gmail"
+like_means = "open Gmail"
 # en: Write it like this: {example}
 write_like = "יש לכתוב כך: {example}"
 # en: “One”, “two”, “three” …
@@ -1065,7 +1065,7 @@ sign_in = "מתחבר לחשבון שלך"
 # en: Type your password
 type_password = "מקליד את הסיסמה שלך"
 # en: End the subscription
-leave = "מבטל את המינוי"
+leave = "מסיים את המינוי"
 
 # en: Press {it}
 press = "לוחץ על {it}"
@@ -1123,7 +1123,7 @@ nothing_paid = "לא שילמתי דבר: התשלום כבר לא מופיע ע
 # en: I heard {heard}. {question}
 heard = "שמעתי {heard}. {question}"
 # en: {yes} or {no}?
-yes_or_no = "כן ({yes}) או לא ({no})?"
+yes_or_no = "{yes} (כן) או {no} (לא)?"
 
 # en: Forget all that you told me to remember?
 forget_all = "לשכוח את כל מה שביקשת ממני לזכור?"
@@ -1394,7 +1394,7 @@ queued = "יש ל-Claude Code עבודה כרגע: ההודעה שלך בתור 
 # en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
 compacting = "כרגע מתבצע סיכום של השיחה ב-Claude Code, ועד שהוא יסתיים שום דבר לא נקרא שם. אחר כך ההודעה שלך תישלח מעצמה, ואני אגיד לך."
 # en: It has not gone yet: Claude Code still has it in the box.
-not_gone = "זה עוד לא נשלח: הטקסט עדיין בתיבה של Claude Code."
+not_gone = "ההודעה עוד לא נשלחה: היא עדיין בתיבת הטקסט של Claude Code."
 # en: I have answered, but Claude Code has not reacted yet.
 no_reaction = "עניתי, אבל עדיין אין תגובה מ-Claude Code."
 # en: Claude Code has your message now.
@@ -1481,9 +1481,9 @@ yes_or_no = "{question} {yes} (כן) או {no} (לא):"
 # en: Type {yes} or {no}.
 type_yes_or_no = "יש להקליד {yes} (כן) או {no} (לא)."
 # en: Click the window that it works in. It goes on in {seconds} s.
-go_back = "יש ללחוץ על החלון שבו הוא עובד. הוא ימשיך בעוד {seconds} שנ׳."
+go_back = "יש ללחוץ על החלון שבו Dardo עובד. הוא ימשיך בעוד {seconds} שנ׳."
 # en: not done: the window that it works in did not come back to the front
-did_not_go_back = "לא בוצע: החלון שבו הוא עובד לא חזר לחזית"
+did_not_go_back = "לא בוצע: החלון שבו Dardo עובד לא חזר לחזית"
 # en: It stopped because you used the mouse or the keyboard.
 took_over = "הוא עצר כי השתמשת בעכבר או במקלדת."
 
@@ -1608,17 +1608,17 @@ dated = "{number}, {date}"
 # en: Do what this note says
 new.this_note_says.says = "Do what this note says"
 # en: Step by step, to its end
-new.this_note_says.does = "לעשות מה שכתוב בפתק, שלב אחר שלב, עד הסוף"
+new.this_note_says.does = "לבצע את שלבי הפתק עד הסוף"
 # en: With a note of steps in front
 new.this_note_says.first = "כשפתק עם שלבים פתוח מולך"
 # en: Write to each of these people
 new.write_each_these.says = "Write to each of these people"
 # en: One yes for all of them
-new.write_each_these.does = "לכתוב לכל אחד מהאנשים האלה, ו-״yes״ (כן) אחד מספיק לכולם"
+new.write_each_these.does = "מספיק ״yes״ (כן) אחד לכולם"
 # en: With three people or more
 new.write_each_these.first = "עם שלושה אנשים או יותר"
 # en: After a stop, “go on” takes up its list where it was
-better.after_stop_go = "אחרי עצירה, אומרים ״go on״ (המשך) והוא חוזר לרשימה שלו מהמקום שבו נעצר"
+better.after_stop_go = "אחרי עצירה, ״go on״ (המשך) מחזיר אותו לאותו מקום ברשימה"
 # en: After six tries that fail it stops, and says at what
 better.after_six_tries = "אחרי שישה ניסיונות כושלים הוא עוצר, ואומר במה נתקע"
 # en: Its list has up to 40 steps, and says which it left out
@@ -1646,9 +1646,9 @@ new.yes_stop_work.does = "המילים ״yes״ (כן), ״no״ (לא) ו״stop״ 
 # en: Remember that I use Safari
 new.remember_use_safari.says = "Remember that I use Safari"
 # en: It goes by that from then on
-new.remember_use_safari.does = "לזכור שהדפדפן שלך הוא Safari, ולפעול לפי זה מכאן והלאה"
+new.remember_use_safari.does = "לזכור ולפעול לפי זה מעכשיו"
 # en: With what it should know
-new.remember_use_safari.first = "עם מה שכדאי שיידע"
+new.remember_use_safari.first = "כשיש משהו שכדאי שיזכור"
 # en: Turn on Wi-Fi
 new.turn_wi_fi.says = "Turn on Wi-Fi"
 # en: Presses the switch, if it is off
@@ -1660,10 +1660,10 @@ better.before_pays_asks = "לפני תשלום הוא שואל, ורק ״yes, pa
 # en: To send, to pay and to type passwords: a switch for each
 better.send_pay_type = "לשליחה, לתשלום ולהקלדת סיסמאות: מתג לכל אחד"
 # en: Menus go by their name, too: “press Export”
-better.menus_go_their = "גם תפריטים עובדים לפי השם שלהם: ״press Export״ (לחיצה על ״ייצוא״)"
+better.menus_go_their = "גם תפריטים עובדים לפי השם: ״press Export״ (לחיצה על ״ייצוא״)"
 # en: A button is found by the first line of what it says
 better.button_found_first = "כפתור נמצא לפי השורה הראשונה של הטקסט שעליו"
 # en: “Open the camera settings” opens that page of Privacy
-better.open_camera_settings = "הפקודה ״Open the camera settings״ (פתיחת הגדרות המצלמה) פותחת את העמוד המתאים ב״פרטיות״"
+better.open_camera_settings = "עמוד המצלמה ב״פרטיות״ נפתח עם ״Open the camera settings״"
 # en: It waits for a slow page before it says “not sent”
 better.waits_slow_page = "הוא מחכה לעמוד איטי לפני שהוא אומר ״לא נשלח״"

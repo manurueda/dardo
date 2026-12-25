@@ -286,7 +286,7 @@ did_not_come = "لا يوجد Claude Code هنا بعد. {why}"
 # en: Dardo thinks with Claude Code. Sign in with your Claude plan.
 needs_an_account = "يفكّر Dardo باستخدام Claude Code. سجّل الدخول باشتراكك في Claude."
 # en: {why} Dardo thinks with Claude Code, which needs a paid Claude plan. Sign in again.
-did_not_sign_in = "يفكّر Dardo باستخدام Claude Code، الذي يتطلب اشتراكًا مدفوعًا في Claude. سجّل الدخول مرة أخرى. {why}"
+did_not_sign_in = "{why} يفكّر Dardo باستخدام Claude Code، الذي يتطلب اشتراكًا مدفوعًا في Claude. سجّل الدخول مرة أخرى."
 
 # en: Dardo does not find it.
 not_found = "لا يعثر عليه Dardo."
@@ -415,7 +415,7 @@ to_talk = "اضغط على {drawn_keys} للتحدث"
 # en: Your screen and your voice stay on this Mac.
 nobody = "شاشتك وصوتك يبقيان على هذا الـ Mac."
 # en: Dardo listens until you mute it. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
-claude_alone = "يستمع Dardo باستمرار إلى أن يُوقَف الاستماع. ويرسل إلى Claude، عبر اشتراكك، {what}. ويبقى صوتك على هذا الـ Mac."
+claude_alone = "يستمع Dardo باستمرار حتى تُوقِف الاستماع. ويرسل إلى Claude، عبر اشتراكك، {what}. ويبقى صوتك على هذا الـ Mac."
 # en: While Live is on, Dardo sends {what} to {to}.
 while_live = "ما دام الاستماع مشغّلًا، يرسل Dardo إلى {to} {what}."
 # en: When you ask for something, Dardo sends {what} to {to}.
@@ -476,7 +476,7 @@ privacy = "الخصوصية"
 # en: {version}, up to date
 up_to_date = "{version}، أحدث إصدار"
 # en: {version}, could not check
-not_checked = "{version}، تعذّر التحقق"
+not_checked = "{version}، تعذّر البحث عن تحديث"
 # en: Updating to {version}
 updating = "يجري التحديث إلى {version}"
 # en: {version} is out, get it
@@ -1577,9 +1577,9 @@ yes_or_no = "{question} {yes} أو {no}:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "اكتب {yes} أو {no}."
 # en: Click the window that it works in. It goes on in {seconds} s.
-go_back = "انقر على النافذة التي يعمل فيها. سيتابع خلال {seconds} ث."
+go_back = "انقر على النافذة التي يعمل فيها Dardo. سيتابع خلال {seconds} ث."
 # en: not done: the window that it works in did not come back to the front
-did_not_go_back = "لم يُنفَّذ: النافذة التي يعمل فيها لم ترجع إلى المقدمة"
+did_not_go_back = "لم يُنفَّذ: النافذة التي يعمل فيها Dardo لم ترجع إلى المقدمة"
 # en: It stopped because you used the mouse or the keyboard.
 took_over = "توقّف لأنك استخدمت الماوس أو لوحة المفاتيح."
 
@@ -1657,7 +1657,7 @@ marked_not_done = "لم يتم"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
-microphone = "يستمع إلى أن توقف الاستماع. ويبقى صوتك على هذا الـ Mac."
+microphone = "يستمر في الاستماع حتى توقفه. ويبقى صوتك على هذا الـ Mac."
 # en: When your speech setting cannot transcribe a push to talk, Dardo uses Apple's speech recognition on this Mac. Nothing is sent for it.
 speech = "عندما لا يستطيع نموذج الكلام الذي اخترته كتابة ما تقوله، يستخدم Dardo التعرّف على الكلام من Apple على هذا الـ Mac. ولا يُرسَل شيء من أجل ذلك."
 # en: Dardo looks at your screen so it can see what you ask about and check its own work.
@@ -1744,7 +1744,7 @@ new.remember_use_safari.says = "تذكّر أنني أستخدم سفاري"
 # en: It goes by that from then on
 new.remember_use_safari.does = "وسيراعي ذلك من الآن فصاعدًا"
 # en: With what it should know
-new.remember_use_safari.first = "مع ما ينبغي أن يعرفه"
+new.remember_use_safari.first = "عندما تريد أن يتذكّر شيئًا"
 # en: Turn on Wi-Fi
 new.turn_wi_fi.says = "شغّل Wi-Fi"
 # en: Presses the switch, if it is off

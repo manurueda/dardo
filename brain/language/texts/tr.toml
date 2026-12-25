@@ -462,7 +462,7 @@ privacy = "Gizlilik"
 # en: {version}, up to date
 up_to_date = "{version}, güncel"
 # en: {version}, could not check
-not_checked = "{version}, denetlenemedi"
+not_checked = "{version}, güncel mi bilinmiyor"
 # en: Updating to {version}
 updating = "{version} yükleniyor"
 # en: {version} is out, get it
@@ -573,7 +573,7 @@ when_i_say = "{says} dediğimde, {means}"
 # en: mail
 like_says = "mail"
 # en: open Gmail
-like_means = "Gmail’i aç"
+like_means = "open Gmail"
 # en: Write it like this: {example}
 write_like = "Şöyle yazın: {example}"
 # en: “One”, “two”, “three” …
@@ -1445,9 +1445,9 @@ yes_or_no = "{question} {yes} (evet) ya da {no} (hayır):"
 # en: Type {yes} or {no}.
 type_yes_or_no = "{yes} (evet) ya da {no} (hayır) yazın."
 # en: Click the window that it works in. It goes on in {seconds} s.
-go_back = "Çalıştığı pencereye tıklayın. {seconds} sn. içinde devam eder."
+go_back = "Dardo’nun çalıştığı pencereye tıklayın. {seconds} sn. içinde devam eder."
 # en: not done: the window that it works in did not come back to the front
-did_not_go_back = "yapılmadı: çalıştığı pencere yeniden öne gelmedi"
+did_not_go_back = "yapılmadı: Dardo’nun çalıştığı pencere yeniden öne gelmedi"
 # en: It stopped because you used the mouse or the keyboard.
 took_over = "Fareyi ya da klavyeyi kullandığınız için durdu."
 
@@ -1572,19 +1572,19 @@ dated = "{number}, {date}"
 # en: Do what this note says
 new.this_note_says.says = "Do what this note says"
 # en: Step by step, to its end
-new.this_note_says.does = "Bu notta yazanları adım adım, sonuna kadar yapar"
+new.this_note_says.does = "Nottaki adımları sonuna dek yapar"
 # en: With a note of steps in front
-new.this_note_says.first = "Önünüzde adımların yazılı olduğu bir not varken"
+new.this_note_says.first = "Adımların yazılı olduğu not açıkken"
 # en: Write to each of these people
 new.write_each_these.says = "Write to each of these people"
 # en: One yes for all of them
-new.write_each_these.does = "Bu kişilerin her birine yazar, hepsi için bir “yes” (evet) yeter"
+new.write_each_these.does = "Bir “yes” (evet) hepsine yeter"
 # en: With three people or more
 new.write_each_these.first = "Üç ya da daha çok kişiyle"
 # en: After a stop, “go on” takes up its list where it was
-better.after_stop_go = "Durduktan sonra “go on” (devam et) derseniz listesine kaldığı yerden devam eder"
+better.after_stop_go = "Durunca “go on” (devam et) deyin, kaldığı yerden devam eder"
 # en: After six tries that fail it stops, and says at what
-better.after_six_tries = "Altı başarısız denemeden sonra durur ve nerede takıldığını söyler"
+better.after_six_tries = "Altı başarısız denemeden sonra durur, nerede takıldığını söyler"
 # en: Its list has up to 40 steps, and says which it left out
 better.list_up_40 = "Listesi 40 adıma kadar çıkar; dışarıda kalanları da söyler"
 
@@ -1610,9 +1610,9 @@ new.yes_stop_work.does = "“Yes” (evet), “no” (hayır) ve “stop” (dur
 # en: Remember that I use Safari
 new.remember_use_safari.says = "Remember that I use Safari"
 # en: It goes by that from then on
-new.remember_use_safari.does = "Safari kullandığınızı hatırlar ve bundan sonra buna göre davranır"
+new.remember_use_safari.does = "Hatırlar ve buna göre davranır"
 # en: With what it should know
-new.remember_use_safari.first = "Bilmesi gereken bir şeyle"
+new.remember_use_safari.first = "Hatırlanacak bir şey varsa"
 # en: Turn on Wi-Fi
 new.turn_wi_fi.says = "Turn on Wi-Fi"
 # en: Presses the switch, if it is off
@@ -1620,7 +1620,7 @@ new.turn_wi_fi.does = "Wi-Fi anahtarı kapalıysa ona basar"
 # en: Where there is one
 new.turn_wi_fi.first = "Böyle bir anahtarın olduğu yerde"
 # en: Before it pays it asks, and only “yes, pay” is a yes
-better.before_pays_asks = "Ödemeden önce sorar ve yalnızca “yes, pay” (evet, öde) evet sayılır"
+better.before_pays_asks = "Ödemeden önce sorar, yalnızca “yes, pay” (evet, öde) geçerlidir"
 # en: To send, to pay and to type passwords: a switch for each
 better.send_pay_type = "Göndermek, ödemek ve parola yazmak için birer anahtar"
 # en: Menus go by their name, too: “press Export”
@@ -1628,6 +1628,6 @@ better.menus_go_their = "Menülere de adlarıyla ulaşılır: “press Export”
 # en: A button is found by the first line of what it says
 better.button_found_first = "Bir düğmeyi, üzerindeki yazının ilk satırından bulur"
 # en: “Open the camera settings” opens that page of Privacy
-better.open_camera_settings = "“Open the camera settings” (kamera ayarlarını aç) derseniz Gizlilik’teki o sayfa açılır"
+better.open_camera_settings = "“Open the camera settings” Gizlilik’teki kamera sayfasını açar"
 # en: It waits for a slow page before it says “not sent”
 better.waits_slow_page = "“Gönderilmedi” demeden önce yavaş açılan bir sayfayı bekler"

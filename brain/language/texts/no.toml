@@ -85,7 +85,7 @@ say_something = "Si «open Notes» (åpne Notater)"
 # en: Work behind my windows
 works_behind = "Jobb bak vinduene mine"
 # en: Recording your voice
-records = "Tar opp tale"
+records = "Tar opp stemmen din"
 # en: Settings
 settings = "Innstillinger"
 # en: Open the settings
@@ -402,7 +402,7 @@ to_talk = "Trykk på {drawn_keys} for å snakke"
 # en: Your screen and your voice stay on this Mac.
 nobody = "Skjermen din og stemmen din blir på denne Macen."
 # en: Dardo listens until you mute it. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
-claude_alone = "Dardo lytter helt til du slår av mikrofonen. Den sender {what} til Claude via abonnementet ditt. Stemmen din blir på denne Macen."
+claude_alone = "Dardo lytter helt til du slår av mikrofonen dens. Den sender {what} til Claude via abonnementet ditt. Stemmen din blir på denne Macen."
 # en: While Live is on, Dardo sends {what} to {to}.
 while_live = "Så lenge Dardo lytter, sender den dette til {to}: {what}."
 # en: When you ask for something, Dardo sends {what} to {to}.
@@ -463,7 +463,7 @@ privacy = "Personvern"
 # en: {version}, up to date
 up_to_date = "{version}, den nyeste"
 # en: {version}, could not check
-not_checked = "{version}, ikke sjekket"
+not_checked = "{version}, kunne ikke sjekke"
 # en: Updating to {version}
 updating = "Oppdaterer til {version}"
 # en: {version} is out, get it
@@ -1110,7 +1110,7 @@ nothing_paid = "Jeg har ikke betalt noe: Betalingen er ikke på skjermen lenger.
 # en: I heard {heard}. {question}
 heard = "Jeg hørte {heard}. {question}"
 # en: {yes} or {no}?
-yes_or_no = "{yes} eller {no}?"
+yes_or_no = "«{yes}» eller «{no}»?"
 
 # en: Forget all that you told me to remember?
 forget_all = "Skal jeg glemme alt du har bedt meg huske?"
@@ -1366,9 +1366,9 @@ no_reaction = "Jeg har svart, men Claude Code har ikke reagert ennå."
 gone = "Claude Code har meldingen din nå."
 
 # en: It is open.
-is_open = "Det er åpent."
+is_open = "Appen er åpen."
 # en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
-is_open_behind = "Det er åpent, men bak vinduene dine. Slå av «Jobb bak vinduene mine» i menyen til Dardo for å se det."
+is_open_behind = "Appen er åpen, men bak vinduene dine. Slå av «Jobb bak vinduene mine» i menyen til Dardo for å se den."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Jeg kopierte et bilde til utklippstavlen. Det erstattet det du hadde kopiert før."
@@ -1438,13 +1438,13 @@ lost = "Mistet forbindelsen til taletjenesten."
 
 [terminal]
 # en: {what} in {seconds} s. Type {no} to stop it.
-goes_by_itself = "{what} om {seconds} s. Skriv {no} for å stoppe det."
+goes_by_itself = "{what} om {seconds} s. Skriv «{no}» for å stoppe det."
 # en: {question} or {no}:
-pay_or_no = "{question} eller {no}:"
+pay_or_no = "{question} eller «{no}»:"
 # en: {question} {yes} or {no}:
-yes_or_no = "{question} {yes} eller {no}:"
+yes_or_no = "{question} «{yes}» eller «{no}»:"
 # en: Type {yes} or {no}.
-type_yes_or_no = "Skriv {yes} eller {no}."
+type_yes_or_no = "Skriv «{yes}» eller «{no}»."
 # en: Click the window that it works in. It goes on in {seconds} s.
 go_back = "Klikk på vinduet den jobber i. Den fortsetter om {seconds} s."
 # en: not done: the window that it works in did not come back to the front
@@ -1526,7 +1526,7 @@ marked_not_done = "Ikke gjort"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
-microphone = "Den lytter helt til du slår av mikrofonen. Stemmen din blir på denne Macen."
+microphone = "Den lytter helt til du slår av mikrofonen dens. Stemmen din blir på denne Macen."
 # en: When your speech setting cannot transcribe a push to talk, Dardo uses Apple's speech recognition on this Mac. Nothing is sent for it.
 speech = "Når den valgte talegjenkjenningen ikke kan skrive ned det du sier mens du holder taletastene nede, bruker Dardo talegjenkjenningen til Apple på denne Macen. Ingenting sendes for det."
 # en: Dardo looks at your screen so it can see what you ask about and check its own work.
@@ -1579,7 +1579,7 @@ new.this_note_says.first = "Ha et notat med trinn åpent"
 # en: Write to each of these people
 new.write_each_these.says = "Write to each of these people"
 # en: One yes for all of them
-new.write_each_these.does = "Ett ja for alle sammen"
+new.write_each_these.does = "Ett «yes» for alle sammen"
 # en: With three people or more
 new.write_each_these.first = "Med tre personer eller flere"
 # en: After a stop, “go on” takes up its list where it was

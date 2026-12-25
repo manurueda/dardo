@@ -1415,7 +1415,7 @@ no_sound = "Χωρίς ήχο: κρατήστε τα πλήκτρα ομιλία
 # en: Still transcribing, try again
 still_busy = "Γράφω ακόμη όσα είπατε, δοκιμάστε ξανά"
 # en: Too long ({seconds} s). Say it in parts.
-too_long = "Πολύ μεγάλο ({seconds} δευτ.). Πείτε το σε μέρη."
+too_long = "Πολύ μεγάλο ({seconds} δ.). Πείτε το σε μέρη."
 # en: I heard you, but could not start it.
 not_started = "Άκουσα, αλλά δεν μπόρεσα να ξεκινήσω."
 # en: No key for the speech service.

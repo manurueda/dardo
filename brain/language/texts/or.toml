@@ -1416,7 +1416,7 @@ no_sound = "ଆୱାଜ ଆସିଲା ନାହିଁ: ବଟନ୍ ଦବା
 # en: Still transcribing, try again
 still_busy = "ଆଗର କଥା ଲେଖୁଛି, ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ"
 # en: Too long ({seconds} s). Say it in parts.
-too_long = "ବହୁତ ଲମ୍ବା ({seconds} ସେକେଣ୍ଡ)। ଭାଗ କରି କୁହନ୍ତୁ।"
+too_long = "ବହୁତ ଲମ୍ବା ({seconds} ସେ.)। ଭାଗ କରି କୁହନ୍ତୁ।"
 # en: I heard you, but could not start it.
 not_started = "ଶୁଣିଲି, କିନ୍ତୁ ଆରମ୍ଭ କରିପାରିଲି ନାହିଁ।"
 # en: No key for the speech service.

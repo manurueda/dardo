@@ -85,7 +85,7 @@ say_something = "Recite „open Notes”"
 # en: Work behind my windows
 works_behind = "Rad iza mojih prozora"
 # en: Recording your voice
-records = "Snima glas"
+records = "Snima vaš glas"
 # en: Settings
 settings = "Postavke"
 # en: Open the settings
@@ -132,7 +132,7 @@ microphone.short = "Uključite Mikrofon za Dardo"
 # en: Dardo cannot hear you. In System Settings > Privacy & Security > Microphone, turn on Dardo.
 microphone.full = "Dardo vas ne čuje. U Postavkama sustava > Privatnost i sigurnost > Mikrofon uključite Dardo."
 # en: Dardo may use only the apps you chose
-some_apps_only.short = "Dardo koristi samo odabrane aplikacije"
+some_apps_only.short = "Dardo smije samo u odabrane aplikacije"
 # en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
 some_apps_only.full = "Dardo u sustavu macOS smije koristiti samo aplikacije koje ste odabrali, a ono što tipka može se izgubiti. Pristup cijelom Macu dajte mu u Postavkama sustava > Privatnost i sigurnost > System & App Protection Override. Ili u izborniku uključite „Rad iza mojih prozora” pa će raditi u jednoj od tih aplikacija."
 # en: Dardo could not stop for you
@@ -226,7 +226,7 @@ settings_not_saved.short = "Postavke nije bilo moguće spremiti"
 # en: Dardo could not save your settings: {why}.
 settings_not_saved.full = "Dardo nije mogao spremiti vaše postavke: {why}."
 # en: Could not save what it remembers
-memory_not_saved.short = "Pamćenje nije bilo moguće spremiti"
+memory_not_saved.short = "Dardo nije mogao spremiti ono što pamti"
 # en: Dardo could not save what it remembers: {why}.
 memory_not_saved.full = "Dardo nije mogao spremiti ono što pamti: {why}."
 # en: Could not save what you say
@@ -465,7 +465,7 @@ privacy = "Privatnost"
 # en: {version}, up to date
 up_to_date = "{version}, najnovija"
 # en: {version}, could not check
-not_checked = "{version}, nije provjereno"
+not_checked = "{version}, provjera nije uspjela"
 # en: Updating to {version}
 updating = "Ažuriranje na {version}"
 # en: {version} is out, get it
@@ -503,7 +503,7 @@ at_login_stays_off = "Nije bilo moguće uključiti: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Nije bilo moguće isključiti: {why}"
 # en: Approve it in System Settings > General > Login Items
-approve_login = "Odobrite to u Postavkama sustava > Općenito > Stavke za prijavu"
+approve_login = "Odobrite to u Postavkama sustava > Općenito > Stavke za prijavu i ekstenzije"
 # en: Let other programs use Dardo
 programs = "Dozvoli drugim programima da koriste Dardo"
 # en: Add
@@ -601,7 +601,7 @@ none_found = "Ništa ne sadrži te riječi"
 # en: Delete all
 delete_all = "Obriši sve"
 # en: Delete the history, its memory and all recordings?
-deletes_all = "Obrisati povijest, pamćenje aplikacije Dardo i sve snimke?"
+deletes_all = "Obrisati povijest, sve što Dardo pamti i sve snimke?"
 # en: Delete
 delete = "Obriši"
 # en: Cancel
@@ -653,7 +653,7 @@ stops = "Esc služi za zaustavljanje: dvaput Esc uvijek zaustavlja sve."
 # en: {keys} is already a Dardo shortcut. Each one needs its own keys.
 are_ours = "{keys} već je prečac za Dardo. Svaki prečac treba svoje tipke."
 # en: Add ⌃, ⌥ or ⌘ so normal typing never triggers it.
-would_type = "Dodajte ⌃, ⌥ ili ⌘ da ga obično tipkanje ne pokreće."
+would_type = "Dodajte ⌃, ⌥ ili ⌘ da obično tipkanje ne pokreće prečac."
 # en: {keys} is used by macOS for {does}.
 are_of_macos = "macOS koristi {keys} za {does}."
 # en: macOS starts its own dictation with Control twice. Pick other keys, or turn that off in System Settings > Keyboard.
@@ -944,7 +944,7 @@ erased = "Obrisao je crtež"
 # en: Cleared the drawings
 cleared = "Obrisao je crteže"
 # en: Wrote a report on GitHub, for you to send
-reported = "Napisao je na GitHubu prijavu koju možete poslati"
+reported = "Napisao je na GitHubu prijavu problema koju možete poslati"
 
 # en: Wrote what is no command: {line}
 no_command = "Napisao je nešto što nije naredba: {line}"
@@ -1075,7 +1075,7 @@ press_unnamed = "Pritišćem nešto bez naziva"
 # en: Press something that may delete
 may_delete = "Pritišćem nešto što može nešto obrisati"
 # en: Press something that may pay
-may_pay = "Pritišćem nešto što može nešto platiti"
+may_pay = "Pritišćem nešto što može izvršiti plaćanje"
 # en: Press something that may send
 may_send = "Pritišćem nešto što može nešto poslati"
 
@@ -1127,19 +1127,19 @@ forget_all = "Da zaboravim sve što ste mi rekli da zapamtim?"
 
 [messages]
 # en: {count} message. Shall I send it?
-send.one = "{count} poruka. Da je pošaljem?"
+send.one = "{count} poruka. Da pošaljem?"
 # en: {count} messages. Shall I send them?
 send.few = "{count} poruke. Da ih pošaljem?"
 # en: {count} messages. Shall I send them?
 send.other = "{count} poruka. Da ih pošaljem?"
 # en: {count} message is left. Shall I send it?
-left.one = "Ostala je {count} poruka. Da je pošaljem?"
+left.one = "Ostala je {count} poruka. Da pošaljem?"
 # en: {count} messages are left. Shall I send them?
 left.few = "Ostale su {count} poruke. Da ih pošaljem?"
 # en: {count} messages are left. Shall I send them?
 left.other = "Ostalo je {count} poruka. Da ih pošaljem?"
 # en: {count} message is left, to {who}. Shall I send it?
-left_to.one = "Ostala je {count} poruka, primatelj: {who}. Da je pošaljem?"
+left_to.one = "Ostala je {count} poruka, za: {who}. Da pošaljem?"
 # en: {count} messages are left, to {who}. Shall I send them?
 left_to.few = "Ostale su {count} poruke, primatelji: {who}. Da ih pošaljem?"
 # en: {count} messages are left, to {who}. Shall I send them?
@@ -1380,11 +1380,11 @@ offline = "Nema interneta. Kad se vrati, nastavljam."
 # en: Stopped
 stopped = "Zaustavljeno"
 # en: Say {drawn_word} to cancel
-say_to_cancel = "Za odustajanje recite {drawn_word}"
+say_to_cancel = "Da to zaustavite, recite {drawn_word}"
 # en: Press {drawn_keys} to cancel
-press_to_cancel = "Za odustajanje pritisnite {drawn_keys}"
+press_to_cancel = "Da to zaustavite, pritisnite {drawn_keys}"
 # en: Canceled
-canceled = "Otkazano"
+canceled = "Zaustavljeno"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "Claude Code je zauzet: poruka je u redu čekanja i otići će sama."
@@ -1645,7 +1645,7 @@ new.remember_use_safari.says = "Remember that I use Safari"
 # en: It goes by that from then on
 new.remember_use_safari.does = "Od tada to uzima u obzir"
 # en: With what it should know
-new.remember_use_safari.first = "S onim što treba znati"
+new.remember_use_safari.first = "Recite mu što da zapamti"
 # en: Turn on Wi-Fi
 new.turn_wi_fi.says = "Turn on Wi-Fi"
 # en: Presses the switch, if it is off

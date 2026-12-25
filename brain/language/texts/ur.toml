@@ -17,7 +17,7 @@ short_date = "{day} {month}"
 short_months = ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"]
 time = "{hh}:{minute}"
 time_of_twelve = "{half} {hour}:{minute}"
-halves = ["رات", "رات", "رات", "رات", "صبح", "صبح", "صبح", "صبح", "صبح", "صبح", "صبح", "صبح", "دوپہر", "دوپہر", "دوپہر", "دوپہر", "سہپہر", "سہپہر", "شام", "شام", "رات", "رات", "رات", "رات"]
+halves = ["رات", "رات", "رات", "رات", "صبح", "صبح", "صبح", "صبح", "صبح", "صبح", "صبح", "صبح", "دوپہر", "دوپہر", "دوپہر", "دوپہر", "سہ پہر", "سہ پہر", "شام", "شام", "رات", "رات", "رات", "رات"]
 
 [language.forms]
 one = "n = 1"
@@ -116,7 +116,7 @@ hears = "روشن: آپ کو سن رہا ہوں"
 # en: This light: I'm thinking
 thinks = "یہ روشنی: سوچ رہا ہوں"
 # en: Red wifi: no internet. I'll go on when it's back.
-offline = "سرخ Wi-Fi: انٹرنیٹ نہیں ہے۔ واپس آتے ہی کام جاری رکھوں گا۔"
+offline = "سرخ Wi-Fi: انٹرنیٹ نہیں ہے۔ اس کے واپس آتے ہی کام جاری رکھوں گا۔"
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "مدھم: ابھی نہیں سن رہا۔ بات کرنے کے لیے {drawn_keys} دبائیں۔"
 
@@ -283,7 +283,7 @@ did_not_come = "ابھی یہاں Claude Code نہیں ہے۔ {why}"
 # en: Dardo thinks with Claude Code. Sign in with your Claude plan.
 needs_an_account = "سوچنے کے لیے Dardo کو Claude Code چاہیے۔ اپنے Claude پلان سے سائن ان کریں۔"
 # en: {why} Dardo thinks with Claude Code, which needs a paid Claude plan. Sign in again.
-did_not_sign_in = "سوچنے کے لیے Dardo کو Claude Code چاہیے، جس کے لیے Claude کا بامعاوضہ پلان ضروری ہے۔ دوبارہ سائن ان کریں۔ {why}"
+did_not_sign_in = "{why} سوچنے کے لیے Dardo کو Claude Code چاہیے، جس کے لیے Claude کا بامعاوضہ پلان ضروری ہے۔ دوبارہ سائن ان کریں۔"
 
 # en: Dardo does not find it.
 not_found = "یہ Dardo کو نہیں مل رہا۔"
@@ -346,7 +346,7 @@ needs_accessibility = "اسکرین دکھانے کے لیے Accessibility کی 
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "کوئی چیز پاس ورڈ مانگ رہی ہے، اس لیے Dardo اسکرین نہیں دیکھ رہا۔ جاری رکھنے کے لیے اسے بند کریں، یا بولیں ”escape“۔"
 # en: Screen paused: a password field is focused
-in_a_password_field = "اسکرین رکی ہوئی ہے: کرسر پاس ورڈ کے خانے میں ہے"
+in_a_password_field = "اسکرین نہیں دیکھ رہا: کرسر پاس ورڈ کے خانے میں ہے"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
 page_unknown = "اس صفحے پر پاس ورڈ کے خانے ہیں یا نہیں، Dardo یہ جانچ نہیں سکتا۔ جاری رکھنے کے لیے صفحے کے اندر کلک کریں۔"
 # en: This page is too large to check for password fields. Click into a field to continue.
@@ -404,7 +404,7 @@ to_talk = "بات کرنے کے لیے {drawn_keys} دبائیں"
 # en: Your screen and your voice stay on this Mac.
 nobody = "آپ کی اسکرین اور آواز اسی Mac پر رہتی ہیں۔"
 # en: Dardo listens until you mute it. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
-claude_alone = "جب تک آپ سننا بند نہ کریں، Dardo مسلسل سنتا رہتا ہے۔ وہ آپ کے پلان کے ذریعے Claude کو یہ سب بھیجتا ہے: {what}۔ آپ کی آواز اسی Mac پر رہتی ہے۔"
+claude_alone = "جب تک آپ اسے سننے سے نہ روکیں، Dardo مسلسل سنتا رہتا ہے۔ وہ آپ کے پلان کے ذریعے Claude کو یہ سب بھیجتا ہے: {what}۔ آپ کی آواز اسی Mac پر رہتی ہے۔"
 # en: While Live is on, Dardo sends {what} to {to}.
 while_live = "جب تک سننا آن ہے، Dardo یہ سب {to} کو بھیجتا ہے: {what}۔"
 # en: When you ask for something, Dardo sends {what} to {to}.
@@ -465,7 +465,7 @@ privacy = "پرائیویسی"
 # en: {version}, up to date
 up_to_date = "{version}، تازہ ترین"
 # en: {version}, could not check
-not_checked = "{version}، جانچ نہ ہو سکی"
+not_checked = "{version}، اپ ڈیٹ کی جانچ نہ ہو سکی"
 # en: Updating to {version}
 updating = "ورژن {version} پر اپ ڈیٹ ہو رہا ہے"
 # en: {version} is out, get it
@@ -542,7 +542,7 @@ sends = "پیغام بھیجے"
 # en: Pay
 pays = "ادائیگی کرے"
 # en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "صرف وہی جو آپ نے کہا، اور ہمیشہ ”cancel“ (منسوخ) بولنے کے لیے 3 سیکنڈ کے ساتھ"
+how_it_pays = "صرف وہی جو آپ نے کہا، اور ”cancel“ (منسوخ کریں) بولنے کے لیے ہمیشہ 3 سیکنڈ"
 # en: Type passwords
 signs_in = "پاس ورڈ ٹائپ کرے"
 
@@ -576,7 +576,7 @@ when_i_say = "جب میں {says} کہوں، {means}"
 # en: mail
 like_says = "mail"
 # en: open Gmail
-like_means = "Gmail کھولیں"
+like_means = "open Gmail"
 # en: Write it like this: {example}
 write_like = "اس طرح لکھیں: {example}"
 # en: “One”, “two”, “three” …
@@ -605,7 +605,7 @@ cancel = "منسوخ کریں"
 # en: Copy
 copy = "کاپی کریں"
 # en: Show what it would do
-rehearse = "صرف دکھائے کہ کیا کرے گا"
+rehearse = "صرف دکھائیں کہ کیا کرے گا"
 # en: Asked
 was_asked = "کہا گیا"
 # en: Said
@@ -987,7 +987,7 @@ seconds = "{number} سیکنڈ"
 # en: {number} min
 minutes = "{number} منٹ"
 # en: {number} h
-hours = "{number} گھنٹے"
+hours = "گھنٹے: {number}"
 
 [asks]
 # en: Close this tab
@@ -1054,7 +1054,7 @@ sign_in = "سائن ان کروں گا"
 # en: Type your password
 type_password = "آپ کا پاس ورڈ ٹائپ کروں گا"
 # en: End the subscription
-leave = "سبسکرپشن منسوخ کر دوں گا"
+leave = "سبسکرپشن ختم کر دوں گا"
 
 # en: Press {it}
 press = "یہ دباؤں گا: {it}"
@@ -1096,7 +1096,7 @@ in_place = "{does} ({place} میں)"
 # en: {does} and send it
 and_send = "{does}، پھر بھیج دوں گا"
 # en: {does} in Dardo
-in_dardo = "{does} (Dardo میں)"
+in_dardo = "{does} (ایپ Dardo میں)"
 
 # en: {does}?
 asked = "{does}، ٹھیک ہے؟"
@@ -1112,7 +1112,7 @@ nothing_paid = "میں نے کچھ ادا نہیں کیا: ادائیگی اب �
 # en: I heard {heard}. {question}
 heard = "میں نے سنا: {heard}۔ {question}"
 # en: {yes} or {no}?
-yes_or_no = "ہاں ({yes}) یا نہیں ({no})؟"
+yes_or_no = "{yes} (ہاں) یا {no} (نہیں)؟"
 
 # en: Forget all that you told me to remember?
 forget_all = "کیا وہ سب بھلا دوں جو آپ نے یاد رکھنے کو کہا تھا؟"
@@ -1340,13 +1340,13 @@ pick_another_model = "دوبارہ کوشش کریں، یا کوئی اور ما
 # en: The model on this computer is too slow: pick a smaller model.
 slow_model = "اس کمپیوٹر کا ماڈل بہت سست ہے: کوئی چھوٹا ماڈل چنیں۔"
 # en: The model on this computer is too slow for this screenshot size: start the Linux client with --max-width 1280 to send smaller screenshots, or pick a smaller model.
-slow_model_on_linux = "اس کمپیوٹر کا ماڈل اتنے بڑے اسکرین شاٹس کے لیے بہت سست ہے: چھوٹے اسکرین شاٹس بھیجنے کے لیے Linux کا پروگرام اس آپشن (--max-width 1280) کے ساتھ چلائیں، یا کوئی چھوٹا ماڈل چنیں۔"
+slow_model_on_linux = "اس کمپیوٹر کا ماڈل اتنے بڑے اسکرین شاٹس کے لیے بہت سست ہے: چھوٹے اسکرین شاٹس بھیجنے کے لیے پروگرام اس آپشن کے ساتھ چلائیں (Linux: --max-width 1280)، یا کوئی چھوٹا ماڈل چنیں۔"
 
 [meanwhile]
 # en: I heard you. Claude is slow.
 slow = "میں نے آپ کی بات سن لی۔ Claude سست چل رہا ہے۔"
 # en: No internet. I'll go on when it's back.
-offline = "انٹرنیٹ نہیں ہے۔ واپس آتے ہی کام جاری رکھوں گا۔"
+offline = "انٹرنیٹ نہیں ہے۔ اس کے واپس آتے ہی کام جاری رکھوں گا۔"
 # en: Stopped
 stopped = "رک گیا"
 # en: Say {drawn_word} to cancel
@@ -1448,9 +1448,9 @@ yes_or_no = "{question} {yes} (ہاں) یا {no} (نہیں):"
 # en: Type {yes} or {no}.
 type_yes_or_no = "ٹائپ کریں: {yes} (ہاں) یا {no} (نہیں)۔"
 # en: Click the window that it works in. It goes on in {seconds} s.
-go_back = "جس ونڈو میں یہ کام کرتا ہے اس پر کلک کریں۔ {seconds} سیکنڈ میں کام جاری ہو جائے گا۔"
+go_back = "جس ونڈو میں Dardo کام کر رہا ہے اس پر کلک کریں۔ {seconds} سیکنڈ میں کام جاری ہو جائے گا۔"
 # en: not done: the window that it works in did not come back to the front
-did_not_go_back = "نہیں ہوا: جس ونڈو میں یہ کام کرتا ہے وہ دوبارہ سامنے نہیں آئی"
+did_not_go_back = "نہیں ہوا: جس ونڈو میں Dardo کام کر رہا تھا وہ دوبارہ سامنے نہیں آئی"
 # en: It stopped because you used the mouse or the keyboard.
 took_over = "یہ رک گیا کیونکہ آپ نے ماؤس یا کی بورڈ استعمال کیا۔"
 
@@ -1528,7 +1528,7 @@ marked_not_done = "نہیں ہوا"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
-microphone = "یہ تب تک سنتا ہے جب تک آپ سننا بند نہ کریں۔ آپ کی آواز اسی Mac پر رہتی ہے۔"
+microphone = "یہ تب تک سنتا ہے جب تک آپ اسے سننے سے نہ روکیں۔ آپ کی آواز اسی Mac پر رہتی ہے۔"
 # en: When your speech setting cannot transcribe a push to talk, Dardo uses Apple's speech recognition on this Mac. Nothing is sent for it.
 speech = "جب آپ کا چنا ہوا اسپیچ ماڈل آپ کی بات کو تحریر میں نہ بدل سکے، تو Dardo اسی Mac پر Apple کی اسپیچ ریکگنیشن استعمال کرتا ہے۔ اس کے لیے کچھ نہیں بھیجا جاتا۔"
 # en: Dardo looks at your screen so it can see what you ask about and check its own work.
@@ -1540,7 +1540,7 @@ accessibility = "ایپس میں آپ کی جگہ بٹن دبانے اور ٹا�
 # en: Settings…
 settings = "سیٹنگز…"
 # en: Quit Dardo
-quit = "Dardo بند کریں"
+quit = "ایپ Dardo بند کریں"
 # en: Undo
 undo = "واپس لیں"
 # en: Redo
@@ -1575,17 +1575,17 @@ dated = "{number}، {date}"
 # en: Do what this note says
 new.this_note_says.says = "Do what this note says"
 # en: Step by step, to its end
-new.this_note_says.does = "نوٹ میں جو لکھا ہے، مرحلہ وار، آخر تک کرتا ہے"
+new.this_note_says.does = "نوٹ میں لکھے مراحل آخر تک پورے کرتا ہے"
 # en: With a note of steps in front
 new.this_note_says.first = "جب مراحل والا نوٹ سامنے ہو"
 # en: Write to each of these people
 new.write_each_these.says = "Write to each of these people"
 # en: One yes for all of them
-new.write_each_these.does = "ان میں سے ہر ایک کو لکھتا ہے، سب کے لیے ایک ”yes“ (ہاں) کافی ہے"
+new.write_each_these.does = "سب کے لیے ایک ہی ”yes“ (ہاں)"
 # en: With three people or more
 new.write_each_these.first = "جب تین یا زیادہ لوگ ہوں"
 # en: After a stop, “go on” takes up its list where it was
-better.after_stop_go = "رکنے کے بعد ”go on“ (جاری رکھیں) بولیں تو اپنی فہرست وہیں سے پکڑتا ہے جہاں چھوڑی تھی"
+better.after_stop_go = "رکنے کے بعد ”go on“ (جاری رکھیں) بولیں تو فہرست وہیں سے آگے بڑھتی ہے"
 # en: After six tries that fail it stops, and says at what
 better.after_six_tries = "چھ ناکام کوششوں کے بعد رک جاتا ہے، اور بتاتا ہے کہ کہاں اٹکا"
 # en: Its list has up to 40 steps, and says which it left out
@@ -1609,13 +1609,13 @@ new.shows_can_english.does = "اس کی تحریریں انگریزی یا ہس�
 # en: Your list stays small in the corner
 new.list_stays_small.does = "آپ کی فہرست کونے میں چھوٹی سی رہتی ہے"
 # en: “Yes”, “no” and “stop” work in 14 languages
-new.yes_stop_work.does = "الفاظ ”yes“ (ہاں)، ”no“ (نہیں) اور ”stop“ (رکو) 14 زبانوں میں کام کرتے ہیں"
+new.yes_stop_work.does = "الفاظ ”yes“ (ہاں)، ”no“ (نہیں) اور ”stop“ (رکیں) 14 زبانوں میں کام کرتے ہیں"
 # en: Remember that I use Safari
 new.remember_use_safari.says = "Remember that I use Safari"
 # en: It goes by that from then on
-new.remember_use_safari.does = "یاد رکھتا ہے کہ آپ کا براؤزر Safari ہے، اور آئندہ اسی کے مطابق چلتا ہے"
+new.remember_use_safari.does = "یاد رکھتا ہے، اور آئندہ اسی پر چلتا ہے"
 # en: With what it should know
-new.remember_use_safari.first = "اس بات کے ساتھ جو اسے معلوم ہونی چاہیے"
+new.remember_use_safari.first = "جب اسے کوئی بات یاد رکھنی ہو"
 # en: Turn on Wi-Fi
 new.turn_wi_fi.says = "Turn on Wi-Fi"
 # en: Presses the switch, if it is off
@@ -1623,7 +1623,7 @@ new.turn_wi_fi.does = "اگر Wi-Fi بند ہو تو اس کا سوئچ دبات
 # en: Where there is one
 new.turn_wi_fi.first = "جہاں ایسا سوئچ ہو"
 # en: Before it pays it asks, and only “yes, pay” is a yes
-better.before_pays_asks = "ادائیگی سے پہلے پوچھتا ہے، اور صرف ”yes, pay“ (ہاں، ادا کریں) کو ہاں مانتا ہے"
+better.before_pays_asks = "ادائیگی سے پہلے پوچھتا ہے، صرف ”yes, pay“ (ہاں، ادا کریں) کو ہاں مانتا ہے"
 # en: To send, to pay and to type passwords: a switch for each
 better.send_pay_type = "بھیجنے، ادائیگی کرنے اور پاس ورڈ ٹائپ کرنے کے لیے الگ الگ سوئچ"
 # en: Menus go by their name, too: “press Export”
@@ -1631,6 +1631,6 @@ better.menus_go_their = "مینیو بھی اپنے نام سے چلتے ہیں:
 # en: A button is found by the first line of what it says
 better.button_found_first = "بٹن اپنی تحریر کی پہلی سطر سے مل جاتا ہے"
 # en: “Open the camera settings” opens that page of Privacy
-better.open_camera_settings = "بولیں ”Open the camera settings“ (کیمرے کی سیٹنگز کھولیں) تو Privacy کا وہی صفحہ کھلتا ہے"
+better.open_camera_settings = "کیمرے کا Privacy والا صفحہ ”Open the camera settings“ سے کھلتا ہے"
 # en: It waits for a slow page before it says “not sent”
 better.waits_slow_page = "”نہیں بھیجا گیا“ کہنے سے پہلے سست صفحے کا انتظار کرتا ہے"

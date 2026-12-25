@@ -1415,7 +1415,7 @@ no_sound = "ஒலி இல்லை: விசைகளை அழுத்த�
 # en: Still transcribing, try again
 still_busy = "இன்னும் எழுதுகிறேன், பிறகு சொல்லுங்கள்"
 # en: Too long ({seconds} s). Say it in parts.
-too_long = "மிக நீளம் ({seconds} வி.). பிரித்துப் பேசுங்கள்."
+too_long = "மிக நீளம்: {seconds} வி. பிரித்துப் பேசுங்கள்."
 # en: I heard you, but could not start it.
 not_started = "கேட்டது, ஆனால் தொடங்க முடியவில்லை."
 # en: No key for the speech service.

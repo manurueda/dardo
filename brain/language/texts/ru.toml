@@ -1062,7 +1062,7 @@ sign_in = "Вхожу в аккаунт"
 # en: Type your password
 type_password = "Ввожу ваш пароль"
 # en: End the subscription
-leave = "Отменяю подписку"
+leave = "Прекращаю подписку"
 
 # en: Press {it}
 press = "Нажимаю {it}"
@@ -1380,11 +1380,11 @@ offline = "Нет интернета. Продолжу, когда он появ
 # en: Stopped
 stopped = "Остановлено"
 # en: Say {drawn_word} to cancel
-say_to_cancel = "Скажите {drawn_word}, чтобы отменить"
+say_to_cancel = "Скажите {drawn_word}, чтобы остановить"
 # en: Press {drawn_keys} to cancel
-press_to_cancel = "Нажмите {drawn_keys}, чтобы отменить"
+press_to_cancel = "Нажмите {drawn_keys}, чтобы остановить"
 # en: Canceled
-canceled = "Отменено"
+canceled = "Остановлено"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "Claude Code занят: сообщение в очереди и уйдет само."
@@ -1448,7 +1448,7 @@ no_sound = "Нет звука: удерживайте клавиши"
 # en: Still transcribing, try again
 still_busy = "Еще разбираю речь, попробуйте снова"
 # en: Too long ({seconds} s). Say it in parts.
-too_long = "Слишком долго ({seconds} с). Говорите по частям."
+too_long = "Слишком долго ({seconds} с). Скажите частями."
 # en: I heard you, but could not start it.
 not_started = "Я вас услышал, но начать не удалось."
 # en: No key for the speech service.

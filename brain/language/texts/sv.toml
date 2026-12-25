@@ -84,7 +84,7 @@ say_something = "Säg ”open Notes” (öppna Anteckningar)"
 # en: Work behind my windows
 works_behind = "Arbeta bakom mina fönster"
 # en: Recording your voice
-records = "Spelar in dig"
+records = "Spelar in din röst"
 # en: Settings
 settings = "Inställningar"
 # en: Open the settings
@@ -462,7 +462,7 @@ privacy = "Integritet"
 # en: {version}, up to date
 up_to_date = "{version}, den senaste"
 # en: {version}, could not check
-not_checked = "{version}, inte kontrollerad"
+not_checked = "{version}, kunde inte kolla"
 # en: Updating to {version}
 updating = "Uppdaterar till {version}"
 # en: {version} is out, get it
@@ -616,7 +616,7 @@ when.none = "{day} {time}"
 # en: {day} {time}, in {app}
 when.other = "{day} {time}, i {app}"
 # en: Took
-took = "Tidsåtgång"
+took = "Det tog"
 
 [keys]
 # en: Control twice
@@ -1109,7 +1109,7 @@ nothing_paid = "Jag har inte betalat något: betalningen finns inte kvar på sk�
 # en: I heard {heard}. {question}
 heard = "Jag hörde {heard}. {question}"
 # en: {yes} or {no}?
-yes_or_no = "{yes} eller {no}?"
+yes_or_no = "”{yes}” eller ”{no}”?"
 
 # en: Forget all that you told me to remember?
 forget_all = "Ska jag glömma allt du har bett mig komma ihåg?"
@@ -1365,9 +1365,9 @@ no_reaction = "Jag har svarat, men Claude Code har inte reagerat än."
 gone = "Claude Code har ditt meddelande nu."
 
 # en: It is open.
-is_open = "Det är öppet."
+is_open = "Appen är öppen."
 # en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
-is_open_behind = "Det är öppet, men bakom dina fönster. Slå av ”Arbeta bakom mina fönster” i Dardos meny för att se det."
+is_open_behind = "Appen är öppen, men bakom dina fönster. Slå av ”Arbeta bakom mina fönster” i Dardos meny för att se den."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Jag kopierade en bild till urklipp. Den ersatte det du hade kopierat tidigare."
@@ -1437,13 +1437,13 @@ lost = "Anslutningen till taltjänsten bröts."
 
 [terminal]
 # en: {what} in {seconds} s. Type {no} to stop it.
-goes_by_itself = "{what} om {seconds} s. Skriv {no} för att stoppa det."
+goes_by_itself = "{what} om {seconds} s. Skriv ”{no}” för att stoppa det."
 # en: {question} or {no}:
-pay_or_no = "{question} eller {no}:"
+pay_or_no = "{question} eller ”{no}”:"
 # en: {question} {yes} or {no}:
-yes_or_no = "{question} {yes} eller {no}:"
+yes_or_no = "{question} ”{yes}” eller ”{no}”:"
 # en: Type {yes} or {no}.
-type_yes_or_no = "Skriv {yes} eller {no}."
+type_yes_or_no = "Skriv ”{yes}” eller ”{no}”."
 # en: Click the window that it works in. It goes on in {seconds} s.
 go_back = "Klicka på fönstret som den arbetar i. Den fortsätter om {seconds} s."
 # en: not done: the window that it works in did not come back to the front
@@ -1578,7 +1578,7 @@ new.this_note_says.first = "Ha en anteckning med steg öppen"
 # en: Write to each of these people
 new.write_each_these.says = "Write to each of these people"
 # en: One yes for all of them
-new.write_each_these.does = "Ett enda ja för alla"
+new.write_each_these.does = "Ett enda ”yes” för alla"
 # en: With three people or more
 new.write_each_these.first = "Med tre personer eller fler"
 # en: After a stop, “go on” takes up its list where it was

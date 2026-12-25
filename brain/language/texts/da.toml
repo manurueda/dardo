@@ -84,7 +84,7 @@ say_something = "Sig “open Notes” (åbn Noter)"
 # en: Work behind my windows
 works_behind = "Arbejd bag mine vinduer"
 # en: Recording your voice
-records = "Optager dig"
+records = "Optager din stemme"
 # en: Settings
 settings = "Indstillinger"
 # en: Open the settings
@@ -462,7 +462,7 @@ privacy = "Privatliv"
 # en: {version}, up to date
 up_to_date = "{version}, den nyeste"
 # en: {version}, could not check
-not_checked = "{version}, ikke tjekket"
+not_checked = "{version}, kunne ikke tjekke"
 # en: Updating to {version}
 updating = "Opdaterer til {version}"
 # en: {version} is out, get it
@@ -1109,7 +1109,7 @@ nothing_paid = "Jeg har ikke betalt noget: Betalingen er ikke på skærmen læng
 # en: I heard {heard}. {question}
 heard = "Jeg hørte {heard}. {question}"
 # en: {yes} or {no}?
-yes_or_no = "{yes} eller {no}?"
+yes_or_no = "“{yes}” eller “{no}”?"
 
 # en: Forget all that you told me to remember?
 forget_all = "Skal jeg glemme alt det, du har bedt mig huske?"
@@ -1259,7 +1259,7 @@ no_place = "klik der, hvor teksten skal stå, og sig det igen"
 # en: I see no button of that name, or more than one
 no_button = "jeg kan ikke se nogen knap med det navn, eller der er flere"
 # en: I see no switch of that name, or more than one
-no_switch = "jeg kan ikke se nogen kontakt med det navn, eller der er flere"
+no_switch = "jeg kan ikke se nogen til/fra-knap med det navn, eller der er flere"
 # en: stopped
 stopped = "stoppet"
 # en: blocked by the safety gate
@@ -1365,9 +1365,9 @@ no_reaction = "Jeg har svaret, men Claude Code har ikke reageret endnu."
 gone = "Claude Code har din besked nu."
 
 # en: It is open.
-is_open = "Det er åbent."
+is_open = "Appen er åben."
 # en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
-is_open_behind = "Det er åbent, men bag dine vinduer. Slå “Arbejd bag mine vinduer” fra i Dardos menu for at se det."
+is_open_behind = "Appen er åben, men bag dine vinduer. Slå “Arbejd bag mine vinduer” fra i Dardos menu for at se den."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Jeg har kopieret et billede til din udklipsholder. Det erstattede det, du havde kopieret før."
@@ -1437,13 +1437,13 @@ lost = "Mistede forbindelsen til taletjenesten."
 
 [terminal]
 # en: {what} in {seconds} s. Type {no} to stop it.
-goes_by_itself = "{what} om {seconds} s. Skriv {no} for at stoppe det."
+goes_by_itself = "{what} om {seconds} s. Skriv “{no}” for at stoppe det."
 # en: {question} or {no}:
-pay_or_no = "{question} eller {no}:"
+pay_or_no = "{question} eller “{no}”:"
 # en: {question} {yes} or {no}:
-yes_or_no = "{question} {yes} eller {no}:"
+yes_or_no = "{question} “{yes}” eller “{no}”:"
 # en: Type {yes} or {no}.
-type_yes_or_no = "Skriv {yes} eller {no}."
+type_yes_or_no = "Skriv “{yes}” eller “{no}”."
 # en: Click the window that it works in. It goes on in {seconds} s.
 go_back = "Klik på det vindue, den arbejder i. Den fortsætter om {seconds} s."
 # en: not done: the window that it works in did not come back to the front
@@ -1578,7 +1578,7 @@ new.this_note_says.first = "Hav en note med trin åben"
 # en: Write to each of these people
 new.write_each_these.says = "Write to each of these people"
 # en: One yes for all of them
-new.write_each_these.does = "Ét ja for dem alle"
+new.write_each_these.does = "Ét “yes” for dem alle"
 # en: With three people or more
 new.write_each_these.first = "Ved tre personer eller flere"
 # en: After a stop, “go on” takes up its list where it was
@@ -1616,13 +1616,13 @@ new.remember_use_safari.first = "Med det, den skal vide"
 # en: Turn on Wi-Fi
 new.turn_wi_fi.says = "Turn on Wi-Fi"
 # en: Presses the switch, if it is off
-new.turn_wi_fi.does = "Trykker på kontakten, hvis den er slået fra"
+new.turn_wi_fi.does = "Trykker på til/fra-knappen, hvis den er slået fra"
 # en: Where there is one
-new.turn_wi_fi.first = "Hvor der er en kontakt"
+new.turn_wi_fi.first = "Hvor der er en til/fra-knap"
 # en: Before it pays it asks, and only “yes, pay” is a yes
 better.before_pays_asks = "Den spørger, før den betaler, og kun “yes, pay” er et ja"
 # en: To send, to pay and to type passwords: a switch for each
-better.send_pay_type = "At sende, betale og skrive adgangskoder: en kontakt til hver"
+better.send_pay_type = "At sende, betale og skrive adgangskoder: hver sin til/fra-knap"
 # en: Menus go by their name, too: “press Export”
 better.menus_go_their = "Menupunkter kan også vælges ved navn: “press Export”"
 # en: A button is found by the first line of what it says

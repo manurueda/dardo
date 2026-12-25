@@ -82,7 +82,7 @@ say_something = "Katakan “open Notes” (buka Catatan)"
 # en: Work behind my windows
 works_behind = "Bekerja di belakang jendela saya"
 # en: Recording your voice
-records = "Suara direkam"
+records = "Merekam suara Anda"
 # en: Settings
 settings = "Pengaturan"
 # en: Open the settings
@@ -95,7 +95,7 @@ tokens = "Token hari ini"
 # en: {read} in, {written} out
 tokens_used = "{read} masuk, {written} keluar"
 # en: {read} in, {written} out, about {cost}
-tokens_used_and_cost = "{read} masuk, {written} keluar, sekitar {cost}"
+tokens_used_and_cost = "{read} masuk, {written} keluar, ± {cost}"
 # en: ${number}
 tokens_cost = "US${number}"
 # en: {tokens} of what it read came from the cache.
@@ -458,7 +458,7 @@ privacy = "Privasi"
 # en: {version}, up to date
 up_to_date = "{version}, versi terbaru"
 # en: {version}, could not check
-not_checked = "{version}, gagal memeriksa"
+not_checked = "{version}, gagal cek pembaruan"
 # en: Updating to {version}
 updating = "Memperbarui ke {version}"
 # en: {version} is out, get it
@@ -1039,7 +1039,7 @@ sign_in = "Masuk"
 # en: Type your password
 type_password = "Ketik kata sandi Anda"
 # en: End the subscription
-leave = "Batalkan langganan"
+leave = "Akhiri langganan"
 
 # en: Press {it}
 press = "Tekan {it}"
@@ -1127,9 +1127,9 @@ skipped.other = "{count} dilewati"
 # en: {count} did not work
 failed.other = "{count} tidak berhasil"
 # en: {count} not done
-not_done.other = "{count} belum dikerjakan"
+not_done.other = "{count} tidak dikerjakan"
 # en: {count} not sent
-not_sent.other = "{count} belum terkirim"
+not_sent.other = "{count} tidak terkirim"
 # en: {how_many}: {names}
 which = "{how_many}: {names}"
 # en: {names} ({why})
@@ -1206,7 +1206,7 @@ not_found = "tidak ada app, folder, atau file dengan nama itu"
 # en: only HTTP, HTTPS and mailto drafts are supported
 other_links = "hanya mendukung tautan HTTP, HTTPS, dan draf email mailto"
 # en: it takes too long to open
-slow_to_open = "terlalu lama terbuka"
+slow_to_open = "butuh waktu terlalu lama untuk dibuka"
 # en: the field does not show the new text
 not_replaced = "kolomnya tidak menampilkan teks yang baru"
 # en: the text in the field cannot be selected
@@ -1284,7 +1284,7 @@ broke = "Terjadi kesalahan, jadi saya berhenti."
 # en: I could not confirm that it is done.
 unverified = "Saya tidak bisa memastikan bahwa ini sudah selesai."
 # en: Not verified: {claim}
-not_verified = "Belum dipastikan: {claim}"
+not_verified = "Tidak bisa dipastikan: {claim}"
 
 # en: The model gave no answer to that. Try saying it another way.
 no_answer = "Model tidak memberi jawaban. Coba katakan dengan cara lain."
@@ -1324,7 +1324,7 @@ queued = "Claude Code sedang sibuk: pesannya ada di antrean dan akan terkirim se
 # en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
 compacting = "Claude Code sedang meringkas percakapan dan tidak membaca apa pun sampai selesai. Setelah itu pesan Anda terkirim sendiri, dan saya memberi tahu Anda."
 # en: It has not gone yet: Claude Code still has it in the box.
-not_gone = "Belum terkirim: pesannya masih ada di kotak Claude Code."
+not_gone = "Belum terkirim: pesannya masih ada di kolom teks Claude Code."
 # en: I have answered, but Claude Code has not reacted yet.
 no_reaction = "Saya sudah menjawab, tetapi Claude Code belum menanggapi."
 # en: Claude Code has your message now.
@@ -1351,7 +1351,7 @@ same_step = "Buntu di satu langkah, saya berhenti"
 # en: Ran out of steps before finishing
 many_steps = "Langkahnya habis sebelum selesai"
 # en: Done, but I could not confirm it
-not_confirmed = "Selesai, tetapi belum bisa dipastikan"
+not_confirmed = "Selesai, tetapi tidak bisa dipastikan"
 # en: That command did not run
 did_not_run = "Perintah itu tidak dijalankan"
 # en: Another agent is acting
@@ -1403,7 +1403,7 @@ lost = "Koneksi ke layanan suara terputus."
 
 [terminal]
 # en: {what} in {seconds} s. Type {no} to stop it.
-goes_by_itself = "{what} dalam {seconds} detik. Ketik “{no}” untuk menghentikannya."
+goes_by_itself = "{what} otomatis dalam {seconds} detik. Ketik “{no}” untuk menghentikannya."
 # en: {question} or {no}:
 pay_or_no = "{question} atau “{no}”:"
 # en: {question} {yes} or {no}:
@@ -1487,7 +1487,7 @@ marked_done = "Selesai"
 # en: Goes on
 marked_goes_on = "Sedang dikerjakan"
 # en: Not done
-marked_not_done = "Belum dikerjakan"
+marked_not_done = "Tidak selesai"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1556,7 +1556,7 @@ better.list_up_40 = "Daftar Dardo memuat 40 langkah, yang tidak muat disebutkan"
 
 [news."0.4.81"]
 # en: Short orders run at once in all 14 languages
-new.short_orders_run.does = "Perintah singkat langsung jalan dalam ke-14 bahasa Dardo"
+new.short_orders_run.does = "Perintah singkat langsung jalan dalam 14 bahasa"
 # en: “Onglet suivant” and “Nächster Tab” need no Claude
 better.onglet_suivant_nachster = "“Onglet suivant” dan “Nächster Tab” tidak memerlukan Claude"
 # en: “Ouvre Notes” opens the app as soon as you have said it
@@ -1572,7 +1572,7 @@ new.shows_can_english.does = "Tampilannya bisa dalam bahasa Inggris atau bahasa 
 # en: Your list stays small in the corner
 new.list_stays_small.does = "Daftar Anda tetap kecil di sudut layar"
 # en: “Yes”, “no” and “stop” work in 14 languages
-new.yes_stop_work.does = "“Yes”, “no”, dan “stop” berfungsi dalam ke-14 bahasa Dardo"
+new.yes_stop_work.does = "“Yes”, “no”, dan “stop” berfungsi dalam 14 bahasa"
 # en: Remember that I use Safari
 new.remember_use_safari.says = "Remember that I use Safari"
 # en: It goes by that from then on
@@ -1596,4 +1596,4 @@ better.button_found_first = "Tombol ditemukan dari baris pertama tulisannya"
 # en: “Open the camera settings” opens that page of Privacy
 better.open_camera_settings = "“Open the camera settings” membuka halaman itu di Privasi"
 # en: It waits for a slow page before it says “not sent”
-better.waits_slow_page = "Menunggu halaman lambat sebelum mengatakan “not sent”"
+better.waits_slow_page = "Menunggu halaman lambat sebelum mengatakan “tidak terkirim”"

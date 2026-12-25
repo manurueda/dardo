@@ -94,7 +94,7 @@ tokens = "Token hari ini"
 # en: {read} in, {written} out
 tokens_used = "{read} masuk, {written} keluar"
 # en: {read} in, {written} out, about {cost}
-tokens_used_and_cost = "{read} masuk, {written} keluar, kira-kira {cost}"
+tokens_used_and_cost = "{read} masuk, {written} keluar, ± {cost}"
 # en: ${number}
 tokens_cost = "US${number}"
 # en: {tokens} of what it read came from the cache.
@@ -459,7 +459,7 @@ up_to_date = "{version}, versi terkini"
 # en: {version}, could not check
 not_checked = "{version}, gagal menyemak"
 # en: Updating to {version}
-updating = "Mengemas kini kepada {version}"
+updating = "Mengemas kini ke {version}"
 # en: {version} is out, get it
 is_out = "{version} tersedia, muat turun"
 # en: Its home on GitHub
@@ -1038,7 +1038,7 @@ sign_in = "Log masuk"
 # en: Type your password
 type_password = "Taip kata laluan anda"
 # en: End the subscription
-leave = "Batalkan langganan"
+leave = "Tamatkan langganan"
 
 # en: Press {it}
 press = "Tekan {it}"
@@ -1126,9 +1126,9 @@ skipped.other = "{count} dilangkau"
 # en: {count} did not work
 failed.other = "{count} tidak berjaya"
 # en: {count} not done
-not_done.other = "{count} belum dibuat"
+not_done.other = "{count} tidak dibuat"
 # en: {count} not sent
-not_sent.other = "{count} belum dihantar"
+not_sent.other = "{count} tidak dihantar"
 # en: {how_many}: {names}
 which = "{how_many}: {names}"
 # en: {names} ({why})
@@ -1205,7 +1205,7 @@ not_found = "tiada app, folder atau fail dengan nama itu"
 # en: only HTTP, HTTPS and mailto drafts are supported
 other_links = "hanya pautan HTTP, HTTPS dan draf e-mel mailto disokong"
 # en: it takes too long to open
-slow_to_open = "terlalu lama untuk dibuka"
+slow_to_open = "mengambil masa terlalu lama untuk dibuka"
 # en: the field does not show the new text
 not_replaced = "medan itu tidak menunjukkan teks baharu"
 # en: the text in the field cannot be selected
@@ -1283,7 +1283,7 @@ broke = "Ada yang tidak kena, jadi saya berhenti."
 # en: I could not confirm that it is done.
 unverified = "Saya tidak dapat memastikan bahawa ini sudah selesai."
 # en: Not verified: {claim}
-not_verified = "Belum disahkan: {claim}"
+not_verified = "Tidak dapat dipastikan: {claim}"
 
 # en: The model gave no answer to that. Try saying it another way.
 no_answer = "Model tidak memberi jawapan. Cuba sebut dengan cara lain."
@@ -1323,7 +1323,7 @@ queued = "Claude Code sedang sibuk: mesej itu dalam giliran dan akan dihantar se
 # en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
 compacting = "Claude Code sedang meringkaskan perbualan dan tidak membaca apa-apa sehingga selesai. Selepas itu mesej anda dihantar sendiri, dan saya memberitahu anda."
 # en: It has not gone yet: Claude Code still has it in the box.
-not_gone = "Belum dihantar: mesej itu masih ada dalam kotak Claude Code."
+not_gone = "Belum dihantar: mesej itu masih ada dalam medan teks Claude Code."
 # en: I have answered, but Claude Code has not reacted yet.
 no_reaction = "Saya sudah menjawab, tetapi Claude Code belum memberi respons."
 # en: Claude Code has your message now.
@@ -1350,7 +1350,7 @@ same_step = "Tersekat di satu langkah, saya berhenti"
 # en: Ran out of steps before finishing
 many_steps = "Langkah habis sebelum selesai"
 # en: Done, but I could not confirm it
-not_confirmed = "Selesai, tetapi belum dapat dipastikan"
+not_confirmed = "Selesai, tetapi tidak dapat dipastikan"
 # en: That command did not run
 did_not_run = "Arahan itu tidak dijalankan"
 # en: Another agent is acting
@@ -1380,7 +1380,7 @@ no_sound = "Tiada bunyi: tahan kekunci cakap"
 # en: Still transcribing, try again
 still_busy = "Masih menulis kata-kata, cuba lagi"
 # en: Too long ({seconds} s). Say it in parts.
-too_long = "Terlalu lama ({seconds} s). Sebut berperingkat."
+too_long = "Terlalu lama ({seconds} s), sebut berperingkat"
 # en: I heard you, but could not start it.
 not_started = "Saya dengar, tetapi gagal memulakannya."
 # en: No key for the speech service.
@@ -1402,7 +1402,7 @@ lost = "Sambungan perkhidmatan pertuturan putus."
 
 [terminal]
 # en: {what} in {seconds} s. Type {no} to stop it.
-goes_by_itself = "{what} dalam masa {seconds} saat. Taip “{no}” untuk menghentikannya."
+goes_by_itself = "{what} secara automatik dalam masa {seconds} saat. Taip “{no}” untuk menghentikannya."
 # en: {question} or {no}:
 pay_or_no = "{question} atau “{no}”:"
 # en: {question} {yes} or {no}:
@@ -1486,7 +1486,7 @@ marked_done = "Selesai"
 # en: Goes on
 marked_goes_on = "Sedang dibuat"
 # en: Not done
-marked_not_done = "Belum dibuat"
+marked_not_done = "Tidak selesai"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1555,7 +1555,7 @@ better.list_up_40 = "Senarai Dardo memuat 40 langkah, yang tidak muat disebut"
 
 [news."0.4.81"]
 # en: Short orders run at once in all 14 languages
-new.short_orders_run.does = "Arahan pendek terus dijalankan dalam 14 bahasa Dardo"
+new.short_orders_run.does = "Arahan pendek terus dijalankan dalam 14 bahasa"
 # en: “Onglet suivant” and “Nächster Tab” need no Claude
 better.onglet_suivant_nachster = "“Onglet suivant” dan “Nächster Tab” tidak memerlukan Claude"
 # en: “Ouvre Notes” opens the app as soon as you have said it
@@ -1571,7 +1571,7 @@ new.shows_can_english.does = "Paparannya boleh dalam bahasa Inggeris atau Sepany
 # en: Your list stays small in the corner
 new.list_stays_small.does = "Senarai anda kekal kecil di sudut skrin"
 # en: “Yes”, “no” and “stop” work in 14 languages
-new.yes_stop_work.does = "“Yes”, “no” dan “stop” berfungsi dalam 14 bahasa Dardo"
+new.yes_stop_work.does = "“Yes”, “no” dan “stop” berfungsi dalam 14 bahasa"
 # en: Remember that I use Safari
 new.remember_use_safari.says = "Remember that I use Safari"
 # en: It goes by that from then on
@@ -1595,4 +1595,4 @@ better.button_found_first = "Butang dicari mengikut baris pertama tulisannya"
 # en: “Open the camera settings” opens that page of Privacy
 better.open_camera_settings = "“Open the camera settings” membuka halaman Privasi itu"
 # en: It waits for a slow page before it says “not sent”
-better.waits_slow_page = "Menunggu halaman yang perlahan sebelum berkata “not sent”"
+better.waits_slow_page = "Menunggu halaman perlahan sebelum berkata “tidak dihantar”"

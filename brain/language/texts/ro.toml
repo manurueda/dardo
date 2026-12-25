@@ -1062,7 +1062,7 @@ sign_in = "Vă conectez la cont"
 # en: Type your password
 type_password = "Scriu parola dumneavoastră"
 # en: End the subscription
-leave = "Anulez abonamentul"
+leave = "Renunț la abonament"
 
 # en: Press {it}
 press = "Apăs {it}"
@@ -1380,11 +1380,11 @@ offline = "Nu există internet. Continui când revine."
 # en: Stopped
 stopped = "Oprit"
 # en: Say {drawn_word} to cancel
-say_to_cancel = "Spuneți {drawn_word} ca să anulați"
+say_to_cancel = "Spuneți {drawn_word} ca să opriți"
 # en: Press {drawn_keys} to cancel
-press_to_cancel = "Apăsați {drawn_keys} ca să anulați"
+press_to_cancel = "Apăsați {drawn_keys} ca să opriți"
 # en: Canceled
-canceled = "Anulat"
+canceled = "Oprit"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "Claude Code este ocupat: mesajul dvs. este la rând și pleacă singur."
@@ -1470,7 +1470,7 @@ lost = "Conexiune pierdută cu serviciul vocal."
 
 [terminal]
 # en: {what} in {seconds} s. Type {no} to stop it.
-goes_by_itself = "{what} peste {seconds} s. Scrieți „{no}” ca să anulați."
+goes_by_itself = "{what} peste {seconds} s. Scrieți „{no}” ca să opriți."
 # en: {question} or {no}:
 pay_or_no = "{question} sau „{no}”:"
 # en: {question} {yes} or {no}:

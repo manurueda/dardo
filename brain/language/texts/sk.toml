@@ -85,7 +85,7 @@ say_something = "Povedzte „open Notes“"
 # en: Work behind my windows
 works_behind = "Pracovať za mojimi oknami"
 # en: Recording your voice
-records = "Nahráva hlas"
+records = "Nahráva váš hlas"
 # en: Settings
 settings = "Nastavenia"
 # en: Open the settings
@@ -120,7 +120,7 @@ muted = "Ledva svieti: som stíšený. Stlačte {drawn_keys} a hovorte."
 
 [notices]
 # en: Turn on Screen Recording for Dardo
-screen.short = "Zapnite Záznam obrazovky pre Dardo"
+screen.short = "Zapnite Nahrávanie obrazovky pre Dardo"
 # en: Dardo cannot see the screen. In System Settings > Privacy & Security > Screen & System Audio Recording, turn on Dardo (not your terminal), then quit and reopen Dardo. Already on? Remove it there with - and add this copy with +.
 screen.full = "Dardo nevidí obrazovku. V Systémových nastaveniach > Súkromie a bezpečnosť > Nahrávanie obrazovky a systémového audia zapnite Dardo (nie terminál), potom Dardo ukončite a znova otvorte. Už je zapnutý? Odstráňte ho tam tlačidlom - a pridajte túto kópiu tlačidlom +."
 # en: Turn on Accessibility for Dardo
@@ -226,7 +226,7 @@ settings_not_saved.short = "Nastavenia sa nepodarilo uložiť"
 # en: Dardo could not save your settings: {why}.
 settings_not_saved.full = "Dardo nemohol uložiť vaše nastavenia: {why}."
 # en: Could not save what it remembers
-memory_not_saved.short = "Pamäť Dardo sa nepodarilo uložiť"
+memory_not_saved.short = "Dardo nemohol uložiť, čo si pamätá"
 # en: Dardo could not save what it remembers: {why}.
 memory_not_saved.full = "Dardo nemohol uložiť, čo si pamätá: {why}."
 # en: Could not save what you say
@@ -412,7 +412,7 @@ when_asked = "Keď o niečo požiadate, Dardo posiela {what}. Dostáva to {to}.
 # en: Your voice stays on this Mac.
 voice_stays = "Váš hlas zostáva na tomto Macu."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
-updates = "Približne raz za hodinu sa Dardo pýta GitHubu na novšiu verziu a prijme len takú, ktorú podpísal autor Dardo."
+updates = "Približne raz za hodinu sa Dardo pýta GitHubu na novšiu verziu a prijme len takú, ktorú podpísal jej autor."
 
 # en: the words it hears
 words = "počuté slová"
@@ -465,7 +465,7 @@ privacy = "Súkromie"
 # en: {version}, up to date
 up_to_date = "{version}, aktuálna"
 # en: {version}, could not check
-not_checked = "{version}, neoverené"
+not_checked = "{version}, kontrola zlyhala"
 # en: Updating to {version}
 updating = "Aktualizácia na {version}"
 # en: {version} is out, get it
@@ -503,7 +503,7 @@ at_login_stays_off = "Nepodarilo sa zapnúť: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Nepodarilo sa vypnúť: {why}"
 # en: Approve it in System Settings > General > Login Items
-approve_login = "Schváľte to v Systémových nastaveniach > Všeobecné > Prihlásenie"
+approve_login = "Schváľte to v Systémových nastaveniach > Všeobecné > Položky a rozšírenia spúšťané pri prihlásení"
 # en: Let other programs use Dardo
 programs = "Dovoliť iným programom používať Dardo"
 # en: Add
@@ -601,7 +601,7 @@ none_found = "Nič neobsahuje tieto slová"
 # en: Delete all
 delete_all = "Vymazať všetko"
 # en: Delete the history, its memory and all recordings?
-deletes_all = "Vymazať históriu, pamäť Dardo a všetky nahrávky?"
+deletes_all = "Vymazať históriu, všetko, čo si Dardo pamätá, a všetky nahrávky?"
 # en: Delete
 delete = "Vymazať"
 # en: Cancel
@@ -653,7 +653,7 @@ stops = "Esc slúži na zastavenie: dvakrát Esc vždy zastaví všetko."
 # en: {keys} is already a Dardo shortcut. Each one needs its own keys.
 are_ours = "{keys} už je skratka Dardo. Každá skratka potrebuje vlastné klávesy."
 # en: Add ⌃, ⌥ or ⌘ so normal typing never triggers it.
-would_type = "Pridajte ⌃, ⌥ alebo ⌘, aby ju nespúšťalo bežné písanie."
+would_type = "Pridajte ⌃, ⌥ alebo ⌘, aby skratku nespúšťalo bežné písanie."
 # en: {keys} is used by macOS for {does}.
 are_of_macos = "macOS používa {keys} na {does}."
 # en: macOS starts its own dictation with Control twice. Pick other keys, or turn that off in System Settings > Keyboard.
@@ -1062,7 +1062,7 @@ sign_in = "Prihlásim sa"
 # en: Type your password
 type_password = "Zadám vaše heslo"
 # en: End the subscription
-leave = "Zruším predplatné"
+leave = "Ukončím predplatné"
 
 # en: Press {it}
 press = "Stlačím {it}"
@@ -1075,7 +1075,7 @@ press_unnamed = "Stlačím niečo bez názvu"
 # en: Press something that may delete
 may_delete = "Stlačím niečo, čo môže niečo vymazať"
 # en: Press something that may pay
-may_pay = "Stlačím niečo, čo môže zaplatiť"
+may_pay = "Stlačím niečo, čo môže vykonať platbu"
 # en: Press something that may send
 may_send = "Stlačím niečo, čo môže niečo odoslať"
 
@@ -1380,11 +1380,11 @@ offline = "Nie je internet. Keď sa vráti, budem pokračovať."
 # en: Stopped
 stopped = "Zastavené"
 # en: Say {drawn_word} to cancel
-say_to_cancel = "Zrušíte to slovom {drawn_word}"
+say_to_cancel = "Zastavíte to slovom {drawn_word}"
 # en: Press {drawn_keys} to cancel
-press_to_cancel = "Zrušíte to stlačením {drawn_keys}"
+press_to_cancel = "Zastavíte to stlačením {drawn_keys}"
 # en: Canceled
-canceled = "Zrušené"
+canceled = "Zastavené"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "Claude Code má prácu: správa čaká v poradí a odíde sama."
@@ -1448,7 +1448,7 @@ no_sound = "Bez zvuku: podržte klávesy"
 # en: Still transcribing, try again
 still_busy = "Ešte prepisujem, skúste to znova"
 # en: Too long ({seconds} s). Say it in parts.
-too_long = "Pridlhé ({seconds} s). Povedzte to po častiach."
+too_long = "Pridlhé ({seconds} s). Hovorte po častiach."
 # en: I heard you, but could not start it.
 not_started = "Počul som vás, ale nedalo sa začať."
 # en: No key for the speech service.
@@ -1615,7 +1615,7 @@ new.write_each_these.does = "Jedno „yes“ a píše všetkým"
 # en: With three people or more
 new.write_each_these.first = "Od troch ľudí vyššie"
 # en: After a stop, “go on” takes up its list where it was
-better.after_stop_go = "Po zastavení „go on“ nadviaže v zozname tam, kde skončil"
+better.after_stop_go = "„Go on“ po zastavení nadviaže v zozname tam, kde skončil"
 # en: After six tries that fail it stops, and says at what
 better.after_six_tries = "Po šiestich neúspešných pokusoch prestane a povie, čo nejde"
 # en: Its list has up to 40 steps, and says which it left out
@@ -1645,7 +1645,7 @@ new.remember_use_safari.says = "Remember that I use Safari"
 # en: It goes by that from then on
 new.remember_use_safari.does = "Od tej chvíle sa tým riadi"
 # en: With what it should know
-new.remember_use_safari.first = "S tým, čo má vedieť"
+new.remember_use_safari.first = "Povedzte mu, čo si má pamätať"
 # en: Turn on Wi-Fi
 new.turn_wi_fi.says = "Turn on Wi-Fi"
 # en: Presses the switch, if it is off

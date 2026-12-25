@@ -86,7 +86,7 @@ say_something = "Recite »open Notes«"
 # en: Work behind my windows
 works_behind = "Delo za mojimi okni"
 # en: Recording your voice
-records = "Snema glas"
+records = "Snema vaš glas"
 # en: Settings
 settings = "Nastavitve"
 # en: Open the settings
@@ -133,7 +133,7 @@ microphone.short = "Vklopite Mikrofon za Dardo"
 # en: Dardo cannot hear you. In System Settings > Privacy & Security > Microphone, turn on Dardo.
 microphone.full = "Dardo vas ne sliši. V Nastavitvah sistema > Zasebnost in varnost > Mikrofon vklopite Dardo."
 # en: Dardo may use only the apps you chose
-some_apps_only.short = "Dardo uporablja le izbrane aplikacije"
+some_apps_only.short = "Dardo sme le v izbrane aplikacije"
 # en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
 some_apps_only.full = "Dardo sme v sistemu macOS uporabljati le aplikacije, ki ste jih izbrali, in to, kar tipka, se lahko izgubi. Dostop do celotnega Maca mu dovolite v Nastavitvah sistema > Zasebnost in varnost > System & App Protection Override. Lahko pa v meniju vklopite »Delo za mojimi okni« in delal bo v eni od teh aplikacij."
 # en: Dardo could not stop for you
@@ -468,7 +468,7 @@ privacy = "Zasebnost"
 # en: {version}, up to date
 up_to_date = "{version}, najnovejša"
 # en: {version}, could not check
-not_checked = "{version}, ni preverjeno"
+not_checked = "{version}, preverjanje ni uspelo"
 # en: Updating to {version}
 updating = "Posodabljanje na {version}"
 # en: {version} is out, get it
@@ -506,7 +506,7 @@ at_login_stays_off = "Ni bilo mogoče vklopiti: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Ni bilo mogoče izklopiti: {why}"
 # en: Approve it in System Settings > General > Login Items
-approve_login = "Odobrite to v Nastavitvah sistema > Splošno > Elementi prijave"
+approve_login = "Odobrite to v Nastavitvah sistema > Splošno > Elementi prijave in razširitve"
 # en: Let other programs use Dardo
 programs = "Dovoli, da drugi programi uporabljajo Dardo"
 # en: Add
@@ -608,7 +608,7 @@ none_found = "Nič ne vsebuje teh besed"
 # en: Delete all
 delete_all = "Izbriši vse"
 # en: Delete the history, its memory and all recordings?
-deletes_all = "Želite izbrisati zgodovino, spomin aplikacije Dardo in vse posnetke?"
+deletes_all = "Želite izbrisati zgodovino, vse, kar si je Dardo zapomnil, in vse posnetke?"
 # en: Delete
 delete = "Izbriši"
 # en: Cancel
@@ -660,7 +660,7 @@ stops = "Esc je namenjen ustavljanju: dvakrat Esc vedno ustavi vse."
 # en: {keys} is already a Dardo shortcut. Each one needs its own keys.
 are_ours = "{keys} je že bližnjica za Dardo. Vsaka bližnjica potrebuje svoje tipke."
 # en: Add ⌃, ⌥ or ⌘ so normal typing never triggers it.
-would_type = "Dodajte ⌃, ⌥ ali ⌘, da je običajno tipkanje ne sproži."
+would_type = "Dodajte ⌃, ⌥ ali ⌘, da bližnjice ne sproži običajno tipkanje."
 # en: {keys} is used by macOS for {does}.
 are_of_macos = "macOS uporablja {keys} za {does}."
 # en: macOS starts its own dictation with Control twice. Pick other keys, or turn that off in System Settings > Keyboard.
@@ -953,7 +953,7 @@ erased = "Izbrisal je risbo"
 # en: Cleared the drawings
 cleared = "Izbrisal je risbe"
 # en: Wrote a report on GitHub, for you to send
-reported = "Na GitHubu je napisal prijavo, ki jo lahko pošljete"
+reported = "Na GitHubu je napisal prijavo težave, ki jo lahko pošljete"
 
 # en: Wrote what is no command: {line}
 no_command = "Napisal je nekaj, kar ni ukaz: {line}"
@@ -1073,7 +1073,7 @@ sign_in = "Vpišem se"
 # en: Type your password
 type_password = "Vnesem vaše geslo"
 # en: End the subscription
-leave = "Prekličem naročnino"
+leave = "Odpovem naročnino"
 
 # en: Press {it}
 press = "Pritisnem {it}"
@@ -1086,7 +1086,7 @@ press_unnamed = "Pritisnem nekaj brez imena"
 # en: Press something that may delete
 may_delete = "Pritisnem nekaj, kar lahko kaj izbriše"
 # en: Press something that may pay
-may_pay = "Pritisnem nekaj, kar lahko kaj plača"
+may_pay = "Pritisnem nekaj, kar lahko izvede plačilo"
 # en: Press something that may send
 may_send = "Pritisnem nekaj, kar lahko kaj pošlje"
 
@@ -1413,11 +1413,11 @@ offline = "Ni interneta. Ko se vrne, nadaljujem."
 # en: Stopped
 stopped = "Ustavljeno"
 # en: Say {drawn_word} to cancel
-say_to_cancel = "Za preklic recite {drawn_word}"
+say_to_cancel = "Za ustavitev recite {drawn_word}"
 # en: Press {drawn_keys} to cancel
-press_to_cancel = "Za preklic pritisnite {drawn_keys}"
+press_to_cancel = "Za ustavitev pritisnite {drawn_keys}"
 # en: Canceled
-canceled = "Preklicano"
+canceled = "Ustavljeno"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "Claude Code ima delo: sporočilo je v vrsti in se bo poslalo samo."
@@ -1678,7 +1678,7 @@ new.remember_use_safari.says = "Remember that I use Safari"
 # en: It goes by that from then on
 new.remember_use_safari.does = "Odslej to upošteva"
 # en: With what it should know
-new.remember_use_safari.first = "S tem, kar mora vedeti"
+new.remember_use_safari.first = "Povejte mu, kaj naj si zapomni"
 # en: Turn on Wi-Fi
 new.turn_wi_fi.says = "Turn on Wi-Fi"
 # en: Presses the switch, if it is off

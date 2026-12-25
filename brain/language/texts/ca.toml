@@ -332,9 +332,9 @@ sees_now = "Ara veig la teva pantalla."
 # en: macOS could not record the screen. Quit and open Dardo again.
 record_failed = "El macOS no ha pogut gravar la pantalla. Surt del Dardo i torna’l a obrir."
 # en: The app that Dardo looks at shows no window.
-no_window = "L’app que mira el Dardo no mostra cap finestra."
+no_window = "L’app que el Dardo mira no mostra cap finestra."
 # en: The app that Dardo looks at is closed.
-app_ended = "L’app que mirava el Dardo està tancada."
+app_ended = "L’app que el Dardo mirava està tancada."
 # en: macOS stopped it: {says}
 record_stopped = "El macOS ha aturat la gravació de la pantalla: {says}"
 
@@ -418,7 +418,7 @@ remembered = "el que li has dit que recordi"
 # en: pictures of your screen
 pictures = "imatges de la teva pantalla"
 # en: the windows of {app}
-windows = "les finestres de {app}"
+windows = "les finestres de l’app {app}"
 # en: the text in them
 text_in_them = "el text que contenen"
 # en: your screen
@@ -462,7 +462,7 @@ privacy = "Privacitat"
 # en: {version}, up to date
 up_to_date = "{version}, al dia"
 # en: {version}, could not check
-not_checked = "{version}, sense comprovar"
+not_checked = "{version}, comprovació fallida"
 # en: Updating to {version}
 updating = "S’actualitza a la {version}"
 # en: {version} is out, get it
@@ -500,7 +500,7 @@ at_login_stays_off = "No s’ha pogut activar: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "No s’ha pogut desactivar: {why}"
 # en: Approve it in System Settings > General > Login Items
-approve_login = "Aprova-ho a Configuració del Sistema > General > Ítems d’inici de sessió"
+approve_login = "Aprova-ho a Configuració del Sistema > General > Ítems d’inici de sessió i extensions"
 # en: Let other programs use Dardo
 programs = "Deixa que altres programes facin servir el Dardo"
 # en: Add
@@ -646,7 +646,7 @@ stops = "Esc serveix per aturar: Esc dues vegades sempre ho atura tot."
 # en: {keys} is already a Dardo shortcut. Each one needs its own keys.
 are_ours = "{keys} ja és una drecera del Dardo. Cadascuna necessita les seves tecles."
 # en: Add ⌃, ⌥ or ⌘ so normal typing never triggers it.
-would_type = "Afegeix-hi ⌃, ⌥ o ⌘ perquè no salti mai mentre escrius."
+would_type = "Afegeix-hi ⌃, ⌥ o ⌘ perquè la drecera no salti mai mentre escrius."
 # en: {keys} is used by macOS for {does}.
 are_of_macos = "El macOS fa servir {keys} per {does}."
 # en: macOS starts its own dictation with Control twice. Pick other keys, or turn that off in System Settings > Keyboard.
@@ -882,7 +882,7 @@ stopped = "Ha aturat el que estava en marxa"
 # en: Looked at your list
 looked_at_your_list = "Ha mirat la teva llista"
 # en: Made a list of {of}
-made_a_list = "Ha fet una llista de {of} coses"
+made_a_list = "Ha fet una llista amb {of} coses"
 # en: Crossed one off the list
 crossed_off = "Ha ratllat una cosa de la llista"
 # en: Skipped one of the list
@@ -1347,11 +1347,11 @@ offline = "No hi ha internet. Continuaré quan torni."
 # en: Stopped
 stopped = "Aturat"
 # en: Say {drawn_word} to cancel
-say_to_cancel = "Digues {drawn_word} per cancel·lar"
+say_to_cancel = "Digues {drawn_word} per aturar-ho"
 # en: Press {drawn_keys} to cancel
-press_to_cancel = "Prem {drawn_keys} per cancel·lar"
+press_to_cancel = "Prem {drawn_keys} per aturar-ho"
 # en: Canceled
-canceled = "Cancel·lat"
+canceled = "Aturat"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "El Claude Code està ocupat: el missatge és a la seva cua i sortirà tot sol."
@@ -1415,7 +1415,7 @@ no_sound = "Sense so: mantén premudes les tecles"
 # en: Still transcribing, try again
 still_busy = "Encara transcric, torna-ho a provar"
 # en: Too long ({seconds} s). Say it in parts.
-too_long = "Massa llarg ({seconds} s). Digues-ho per parts."
+too_long = "Massa llarg ({seconds} s). Fes-ho per parts."
 # en: I heard you, but could not start it.
 not_started = "T’he sentit, però no s’ha iniciat res."
 # en: No key for the speech service.
@@ -1437,7 +1437,7 @@ lost = "Connexió perduda amb el servei de veu."
 
 [terminal]
 # en: {what} in {seconds} s. Type {no} to stop it.
-goes_by_itself = "{what} d’aquí a {seconds} s. Escriu {no} per cancel·lar."
+goes_by_itself = "{what} d’aquí a {seconds} s. Escriu {no} per aturar-ho."
 # en: {question} or {no}:
 pay_or_no = "{question} o {no}:"
 # en: {question} {yes} or {no}:
@@ -1445,9 +1445,9 @@ yes_or_no = "{question} {yes} o {no}:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "Escriu {yes} o {no}."
 # en: Click the window that it works in. It goes on in {seconds} s.
-go_back = "Fes clic a la finestra on treballa. Continua d’aquí a {seconds} s."
+go_back = "Fes clic a la finestra on treballa el Dardo. Continuarà d’aquí a {seconds} s."
 # en: not done: the window that it works in did not come back to the front
-did_not_go_back = "no s’ha fet: la finestra on treballa no ha tornat a primer pla"
+did_not_go_back = "no s’ha fet: la finestra on treballa el Dardo no ha tornat a primer pla"
 # en: It stopped because you used the mouse or the keyboard.
 took_over = "S’ha aturat perquè has fet servir el ratolí o el teclat."
 
@@ -1525,7 +1525,7 @@ marked_not_done = "Sense fer"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
-microphone = "Escolta fins que li silenciïs el micròfon. La teva veu es queda en aquest Mac."
+microphone = "T’escolta fins que li silenciïs el micròfon. La teva veu es queda en aquest Mac."
 # en: When your speech setting cannot transcribe a push to talk, Dardo uses Apple's speech recognition on this Mac. Nothing is sent for it.
 speech = "Quan la teva configuració de veu no pot transcriure el que dius amb les tecles del micròfon, el Dardo fa servir el reconeixement de veu d’Apple en aquest Mac. Per a això no s’envia res."
 # en: Dardo looks at your screen so it can see what you ask about and check its own work.
@@ -1612,7 +1612,7 @@ new.remember_use_safari.says = "Recuerda que uso Safari"
 # en: It goes by that from then on
 new.remember_use_safari.does = "Ho tindrà sempre en compte"
 # en: With what it should know
-new.remember_use_safari.first = "Amb el que ha de saber"
+new.remember_use_safari.first = "Digues-li què ha de recordar"
 # en: Turn on Wi-Fi
 new.turn_wi_fi.says = "Activa el wifi"
 # en: Presses the switch, if it is off
