@@ -5,7 +5,10 @@ use std::ops::Range;
 
 use objc2::AnyThread;
 use objc2::rc::Retained;
-use objc2_app_kit::{NSColor, NSFont, NSForegroundColorAttributeName};
+use objc2_app_kit::{
+    NSColor, NSFont, NSForegroundColorAttributeName, NSMutableParagraphStyle, NSParagraphStyleAttributeName,
+    NSWritingDirection,
+};
 use objc2_core_text::{CTTypesetter, kCTRunDelegateAttributeName};
 use objc2_foundation::{NSAttributedString, NSMutableAttributedString, NSRange, NSString};
 
@@ -90,6 +93,8 @@ pub(crate) struct Words {
     text: Retained<NSMutableAttributedString>,
     /// The first of them.
     pub letters: Letters,
+    /// Whether one reads the text that they are a line of from the right. `None`: they are all of it.
+    of_right: Option<bool>,
     line: OnceCell<Typeset>,
 }
 
@@ -119,8 +124,32 @@ impl Words {
         Words {
             text,
             letters: style.letters(),
+            of_right: None,
             line: OnceCell::new(),
         }
+    }
+
+    /// As a line of a text that one reads from that side, whatever this line begins with. Before
+    /// they are measured.
+    pub fn read(mut self, is_from_right: bool) -> Words {
+        let style = NSMutableParagraphStyle::new();
+        style.setBaseWritingDirection(match is_from_right {
+            true => NSWritingDirection::RightToLeft,
+            false => NSWritingDirection::LeftToRight,
+        });
+        // SAFETY: a style is what this attribute takes, and the range is all of the text.
+        unsafe {
+            let all = NSRange::new(0, self.text.length());
+            self.text
+                .addAttribute_value_range(NSParagraphStyleAttributeName, &style, all)
+        };
+        self.of_right = Some(is_from_right);
+        self
+    }
+
+    /// At which side they stand: a line in English letters alone does so too in a text in Arabic.
+    pub fn stand_right(&self) -> bool {
+        self.of_right.unwrap_or_else(|| self.typeset().is_from_right())
     }
 
     pub fn join(&mut self, more: &Words) {

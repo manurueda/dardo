@@ -54,6 +54,8 @@ pub(crate) struct Entry {
     said: Vec<Range<usize>>,
     /// The sign is at the right, where the words begin.
     is_from_right: bool,
+    /// And whether one reads its words from there. Of a list some can be in another language.
+    of_right: bool,
     /// So much of its sign is under a button.
     covered: f64,
     /// How far it is, and how much of the way to look like that is behind it.
@@ -78,7 +80,8 @@ impl Entry {
     pub fn new(canvas: Canvas, text: &str, wide: f64, most: usize, is_from_right: bool) -> Entry {
         let room = wide - WORDS;
         // No other is as wide.
-        let now = |text: &str| words(canvas, text, Part::Now, &[]);
+        let of_right = self::is_from_right(text);
+        let now = |text: &str| words(canvas, text, Part::Now, &[], of_right);
         let mut lines = balanced(text, room, |text, room| now(text).lines(room));
         let rest = lines.split_off(lines.len().clamp(1, most) - 1).concat();
         lines.push(rest);
@@ -96,6 +99,7 @@ impl Entry {
             lines: lines.collect(),
             said: in_quotes(text),
             is_from_right,
+            of_right,
             covered: 0.0,
             shown: None,
             faces: Vec::new(),
@@ -212,7 +216,7 @@ impl Entry {
         let lines = self.lines.iter().enumerate().map(|(n, (text, wide))| {
             let here = |at: usize| at.saturating_sub(before);
             let said = self.said.iter().map(|said| here(said.start)..here(said.end));
-            let words = words(canvas, text, part, &said.collect::<Vec<_>>());
+            let words = words(canvas, text, part, &said.collect::<Vec<_>>(), self.of_right);
             before += text.chars().count();
             let area = words.line(*wide).at(WORDS, n as f64 * BODY.pitch);
             let line = canvas.group();
@@ -272,8 +276,9 @@ pub(crate) fn is_from_right(text: &str) -> bool {
     Words::new(text, Style::Body, WHITE).typeset().is_from_right()
 }
 
-/// `said`: which of these letters somebody can say.
-fn words(canvas: Canvas, text: &str, part: Part, said: &[Range<usize>]) -> Words {
+/// A line of a text. `said`: which of its letters somebody can say. `of_right`: whether one reads
+/// the text from the right.
+fn words(canvas: Canvas, text: &str, part: Part, said: &[Range<usize>], of_right: bool) -> Words {
     let look = canvas.look;
     let text = text.trim_end().to_owned();
     let all = 0..text.chars().count();
@@ -285,7 +290,7 @@ fn words(canvas: Canvas, text: &str, part: Part, said: &[Range<usize>]) -> Words
         Bold::Said => said,
     };
     let ink = ink(look, looks.tone);
-    Words::marked(&weigh(&[run], 0, bold), Style::Body, ink, look.stressed())
+    Words::marked(&weigh(&[run], 0, bold), Style::Body, ink, look.stressed()).read(of_right)
 }
 
 fn ink(look: Look, tone: Tone) -> Colour {

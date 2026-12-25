@@ -13,7 +13,7 @@ use super::outline::Outline;
 use super::place::rect;
 use super::spot::{Button, Spot};
 use super::words::{Style, Words};
-use crate::geometry::Size;
+use crate::geometry::{Size, side};
 use crate::layout::{LINE, Row, SIDE};
 use crate::mood::Mood;
 use crate::question::{Asks, Question};
@@ -47,12 +47,15 @@ impl Asking {
         let mut row = Row::new(SIDE, about.size.h + LINE - about.pitch);
         let text = row.put(about.size);
         row.skip(SIDE);
-        let on_no = canvas.sharp(row.put(button(&no)));
+        let on_no = row.put(button(&no));
         row.skip(6.0);
-        let on_yes = canvas.sharp(row.put(button(&yes)));
+        let on_yes = row.put(button(&yes));
         row.skip((LINE - HIGH) / 2.0);
 
         let size = row.size();
+        // The answers come after the question, wherever one begins to read.
+        let place = |area: Rect| canvas.sharp(side(area, size.w, about.are_from_right()));
+        let [text, on_no, on_yes] = [text, on_no, on_yes].map(place);
         let inside = canvas.group();
         inside.setMasksToBounds(true);
         inside.addSublayer(&about.paint(canvas, text));
@@ -124,5 +127,19 @@ mod tests {
             );
             assert!(no.x >= SIDE + SIDE);
         }
+    }
+
+    #[test]
+    fn the_answers_are_at_the_left_of_a_question_that_is_read_from_the_right() {
+        let canvas = Canvas {
+            look: Look::default(),
+            scale: 1.0,
+            still_at: None,
+        };
+        let question = Question::new("ללחוץ על Send?", Duration::from_secs(5), Instant::now());
+        let asking = Asking::new(canvas, &question, true);
+        let [no, yes] = asking.buttons.map(|spot| spot.area);
+        assert!(yes.x == 7.0 && yes.right() + 6.0 == no.x, "{yes:?} {no:?}");
+        assert!(no.right() + SIDE + SIDE <= asking.size.w);
     }
 }
