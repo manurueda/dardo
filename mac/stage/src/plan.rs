@@ -756,26 +756,30 @@ mod tests {
     #[test]
     fn the_strip_shows_what_became_of_a_step_and_then_the_next_one() {
         let says = |says: &str, sign, state| (says.to_owned(), Some(sign), state);
-        let mut world = World::of(&[
-            "1. Lock up",
-            "-2. Dim the lights: it is dark",
-            "!3. Call Ana: nobody answers",
-            "4. Go home",
-        ]);
+        let mut steps = ["1. Lock up", "2. Dim the lights", "3. Call Ana", "4. Go home"];
+        let mut world = World::of(&steps);
         assert_eq!(strip(&world, 0.5), says("Lock up", Sign::Dart, State::Works));
         world.done(1, 1.0);
         assert_eq!(strip(&world, 1.6), says("Lock up", Sign::Check, State::Done));
-        world.done(2, 2.0);
+        assert_eq!(strip(&world, 1.8), says("Dim the lights", Sign::Dart, State::Works));
+        steps[1] = "-2. Dim the lights: it is dark";
+        world.go_on(&steps, 2, 2.0);
         assert_eq!(strip(&world, 3.6), says("It is dark", Sign::Dash, State::Works));
-        world.done(3, 4.0);
+        steps[2] = "!3. Call Ana: nobody answers";
+        world.go_on(&steps, 3, 4.0);
         assert_eq!(strip(&world, 6.0), says("Nobody answers", Sign::Cross, State::Failed));
         assert_eq!(strip(&world, 6.2), says("Go home", Sign::Dart, State::Works));
         world.done(4, 7.0);
         assert_eq!(strip(&world, 7.6), says("Go home", Sign::Check, State::Done));
-        assert_eq!(
-            strip(&world, 7.8),
-            says("Finished: 2 of 4 done", Sign::Check, State::Done)
-        );
+        let over = says("Finished: 2 of 4 done", Sign::Check, State::Done);
+        assert_eq!(strip(&world, 7.8), over);
+    }
+
+    #[test]
+    fn the_strip_does_not_tell_again_what_they_left_out_before_its_turn() {
+        let mut world = World::of(&["Lock up", "-Dim the lights: you said so", "Go home"]);
+        world.done(2, 1.0);
+        assert_eq!([1.6, 1.8].map(|at| strip(&world, at).0), ["Lock up", "Go home"]);
     }
 
     #[test]

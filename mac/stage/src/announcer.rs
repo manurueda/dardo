@@ -581,16 +581,16 @@ mod tests {
     #[test]
     fn of_a_long_list_it_says_what_is_done_and_not_all_that_comes_up() {
         let mut world = World::new();
-        let steps: Vec<String> = (1..=17).map(|number| format!("Step {number}")).collect();
+        let steps: Vec<String> = (1..=30).map(|number| format!("Step {number}")).collect();
         let steps: Vec<&str> = steps.iter().map(String::as_str).collect();
         world.stage.label(Label::Working, world.at(0));
         world.stage.plan(&to_do(&steps, 0), world.at(0));
         let (said, _) = world.said(0).unwrap();
         assert!(
-            said.starts_with("To do: Step 1\nStep 2\n") && said.ends_with("\nStep 12\n5 more"),
+            said.starts_with("To do: Step 1\nStep 2\n") && said.ends_with("\nStep 24\n6 more"),
             "{said}"
         );
-        for done in 1..=17_u32 {
+        for done in 1..=30_u32 {
             let ms = u64::from(done) * 5000;
             world.stage.plan(&to_do(&steps, done as usize), world.at(ms));
             assert_eq!(world.said(ms), calmly(&format!("Done: Step {done}")));
