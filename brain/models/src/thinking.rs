@@ -26,6 +26,11 @@ impl Way {
     }
 }
 
+/// What a row of the table has for the top of a request.
+pub fn fields(object: &str) -> Map<String, Value> {
+    serde_json::from_str(object).expect("a test reads all of them")
+}
+
 /// The ways to ask a model of `provider`, which is at `address`: the one that
 /// thinks least first. None: nothing is said of it.
 pub fn ways(provider: &Provider, address: &str, model: &str, config: &Config) -> Vec<Way> {
@@ -51,9 +56,11 @@ pub fn ways(provider: &Provider, address: &str, model: &str, config: &Config) ->
 
 /// As its row has them.
 fn said(provider: &Provider) -> Vec<Way> {
-    let read = |fields: &str| serde_json::from_str(fields).expect("a test reads all of them");
-    let ways = provider.thinking.iter();
-    ways.map(|way| Way::new(read(way.fields), way.thinks)).collect()
+    let ways = provider.thinking.iter().map(|way| Way {
+        fields: fields(way.fields),
+        thinks: way.thinks,
+    });
+    ways.collect()
 }
 
 /// Any server at Ollama's port on this computer is Ollama, whatever they call it.

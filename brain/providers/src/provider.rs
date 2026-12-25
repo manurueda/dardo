@@ -19,6 +19,7 @@ pub struct Provider {
     /// How to ask for little thinking. None: nothing is said of it, or only its
     /// adapter knows.
     pub thinking: &'static [Thinking],
+    pub keeps: Keeps,
     /// The model to start with: it sees, and it answers soon. `None`: only the
     /// user knows one.
     pub start: Option<&'static str>,
@@ -131,6 +132,26 @@ pub struct Thinking {
     pub fields: &'static str,
     /// It thinks all the same, so its reply needs room for that.
     pub thinks: bool,
+}
+
+/// Whether they keep what a model read, so that the next request, which begins with
+/// the same, costs less and is answered sooner.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Keeps {
+    /// By themselves, or they do not say.
+    Unasked,
+    /// When a request asks for it.
+    Asked(Ask),
+    /// All of it costs the same again each time.
+    Nothing,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Ask {
+    /// Goes on top of the request, as one JSON object.
+    pub fields: &'static str,
+    /// Only models with this in their name need it. Empty: all of them.
+    pub of: &'static str,
 }
 
 impl Provider {

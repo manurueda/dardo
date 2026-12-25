@@ -18,7 +18,7 @@ mod trouble;
 pub use barred::{BARRED, Barred, WhyNot};
 pub use offer::{Found, Is, NoList, Offer, Offered, SignIn};
 pub use pick::{Pick, key_in};
-pub use provider::{At, Chat, Key, Picture, Program, Provider, Speaks, Start, Thinking};
+pub use provider::{Ask, At, Chat, Keeps, Key, Picture, Program, Provider, Speaks, Start, Thinking};
 pub use spec::{bare_model, split_spec};
 pub use table::{all, find};
 pub use trouble::{NoAddress, Trouble, Where};

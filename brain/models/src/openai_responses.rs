@@ -32,7 +32,7 @@ impl OpenAiResponses {
         }
     }
 
-    fn ask<'a>(&'a self, turn: Turn<'a>, manner: Manner<'a>) -> impl Stream<Item = Result<String, ModelError>> + 'a {
+    fn ask<'a>(&'a self, turn: Turn<'a>, manner: Manner) -> impl Stream<Item = Result<String, ModelError>> + 'a {
         let whose = self.endpoint.whose();
         try_stream! {
             let body = Body {
@@ -41,7 +41,7 @@ impl OpenAiResponses {
                 stream: true,
                 store: false,
                 max_output_tokens: manner.max_tokens,
-                thinking: manner.thinking,
+                rest: manner.fields,
             };
             for await event in self.endpoint.events(&body, turn.timing) {
                 let event = event?;
@@ -79,7 +79,7 @@ impl Model for OpenAiResponses {
     }
 
     fn stream<'a>(&'a self, turn: Turn<'a>) -> LocalBoxStream<'a, Result<String, ModelError>> {
-        let request = move |manner: Manner<'a>| self.ask(turn, manner);
+        let request = move |manner| self.ask(turn, manner);
         Box::pin(self.endpoint.explained(self.manners.ask(turn.max_tokens, request)))
     }
 }
@@ -117,7 +117,7 @@ struct Body<'a> {
     store: bool,
     max_output_tokens: u32,
     #[serde(flatten)]
-    thinking: Option<&'a Map<String, Value>>,
+    rest: Map<String, Value>,
 }
 
 #[derive(Serialize)]

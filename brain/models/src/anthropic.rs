@@ -13,7 +13,7 @@ use dardo_providers::Provider;
 use futures_util::Stream;
 use futures_util::stream::LocalBoxStream;
 use serde::Serialize;
-use serde_json::{Map, Value};
+use serde_json::{Map, Value, json};
 
 use crate::endpoint::{Endpoint, count};
 use crate::manners::{Manner, Manners};
@@ -38,15 +38,15 @@ impl Anthropic {
         }
     }
 
-    fn ask<'a>(&'a self, turn: Turn<'a>, manner: Manner<'a>) -> impl Stream<Item = Result<String, ModelError>> + 'a {
+    fn ask<'a>(&'a self, turn: Turn<'a>, manner: Manner) -> impl Stream<Item = Result<String, ModelError>> + 'a {
         try_stream! {
             let body = Body {
                 model: &self.model,
                 max_tokens: manner.max_tokens,
                 messages: written(said(turn.messages), Content::new),
                 stream: true,
-                system: system(turn.messages),
-                thinking: manner.thinking,
+                system: instructions(system(turn.messages), manner.mark()),
+                rest: manner.fields,
             };
             for await event in self.endpoint.events(&body, turn.timing) {
                 match read(&event?, turn.timing)? {
@@ -72,7 +72,7 @@ impl Model for Anthropic {
     }
 
     fn stream<'a>(&'a self, turn: Turn<'a>) -> LocalBoxStream<'a, Result<String, ModelError>> {
-        let request = move |manner: Manner<'a>| self.ask(turn, manner);
+        let request = move |manner| self.ask(turn, manner);
         Box::pin(self.endpoint.explained(self.manners.ask(turn.max_tokens, request)))
     }
 }
@@ -83,10 +83,21 @@ struct Body<'a> {
     max_tokens: u32,
     messages: Vec<Content<'a>>,
     stream: bool,
-    #[serde(skip_serializing_if = "String::is_empty")]
-    system: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    system: Option<Value>,
     #[serde(flatten)]
-    thinking: Option<&'a Map<String, Value>>,
+    rest: Map<String, Value>,
+}
+
+/// As a block when they are marked. It refuses an empty text.
+fn instructions(text: String, mark: Option<&Value>) -> Option<Value> {
+    if text.is_empty() {
+        return None;
+    }
+    Some(match mark {
+        Some(mark) => json!([{"type": "text", "text": text, "cache_control": mark}]),
+        None => text.into(),
+    })
 }
 
 /// A message.
@@ -206,7 +217,6 @@ mod tests {
     use super::*;
     use crate::testing::{counted, events, frame, made, reply_to, sent, text_of};
     use dardo_http::testing::{Answer, StubServer};
-    use serde_json::json;
 
     fn at(server: &StubServer, model: &str) -> Rc<dyn Model> {
         let key = ("ANTHROPIC_API_KEY", "k");
@@ -247,10 +257,21 @@ mod tests {
                 "max_tokens": 800,
                 "messages": messages,
                 "stream": true,
-                "system": "SYS",
+                "system": [{"type": "text", "text": "SYS", "cache_control": {"type": "ephemeral"}}],
                 "thinking": {"type": "disabled"},
+                "cache_control": {"type": "ephemeral"},
             })
         );
+    }
+
+    #[tokio::test]
+    async fn whoever_passes_it_on_and_keeps_nothing_is_asked_without() {
+        let refusal = r#"{"error": {"type": "invalid_request_error", "message": "cache_control: Extra inputs are not permitted"}}"#;
+        let answer = events(&[text(json!("ok")), json!({"type": "message_stop"})]);
+        let server = StubServer::start([Answer::status(400, refusal), answer]);
+        assert_eq!(text_of(&*at(&server, "claude-haiku-5-5"), &[]).await, "ok");
+        let last = sent(&server).pop().unwrap();
+        assert_eq!((&last["system"], &last["cache_control"]), (&json!("SYS"), &Value::Null));
     }
 
     #[tokio::test]

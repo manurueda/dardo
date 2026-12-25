@@ -1,6 +1,6 @@
 //! Those who make the models that they offer.
 
-use super::{BY_ITSELF, CHAT, LOW, NONE, NOT_ENABLED, ROW, key, key_in, low, off};
+use super::{BY_ITSELF, CHAT, CLAUDE_KEEPS, KEEPS_BY_NAME, LOW, NONE, NOT_ENABLED, ROW, key, key_in, low, off};
 use crate::provider::{At, Chat, Key, Picture, Provider, Speaks, Thinking};
 
 /// Asked for no thinking at all. The models that always think do it as little as
@@ -59,6 +59,7 @@ pub const MAKERS: &[Provider] = &[
         ),
         speaks: Speaks::Messages,
         thinking: CLAUDE,
+        keeps: CLAUDE_KEEPS,
         start: Some("claude-haiku-5-5"),
         ..ROW
     },
@@ -99,6 +100,7 @@ pub const MAKERS: &[Provider] = &[
         ),
         speaks: Speaks::Responses,
         thinking: GROK,
+        keeps: KEEPS_BY_NAME,
         start: Some("grok-4.7"),
         ..ROW
     },
@@ -121,6 +123,7 @@ pub const MAKERS: &[Provider] = &[
             picture: Picture::Text,
             ..CHAT
         }),
+        keeps: KEEPS_BY_NAME,
         start: Some("mistral-large-4-0"),
         ..ROW
     },

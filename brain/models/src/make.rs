@@ -46,7 +46,7 @@ pub fn make(spec: &str, config: &Config, http: &Http) -> Result<Rc<dyn Model>, C
         return Err(ConfigError::new(why));
     }
     let access = || config.access(provider);
-    let ways = |address: &str| ways(provider, address, model, config);
+    let manners = |address: &str| Manners::new(provider, model, ways(provider, address, model, config));
     Ok(match provider.speaks {
         Speaks::ClaudeCode => Rc::new(ClaudeCodeModel::new(model, &config.env)),
         Speaks::Codex => {
@@ -56,17 +56,17 @@ pub fn make(spec: &str, config: &Config, http: &Http) -> Result<Rc<dyn Model>, C
         }
         Speaks::Chat(chat) => {
             let access = access()?;
-            let manners = Manners::chat(&chat, ways(&access.address));
+            let manners = manners(&access.address);
             Rc::new(OpenAiCompatible::new(http, provider, &chat, manners, model, access))
         }
         Speaks::Responses => {
             let access = access()?;
-            let manners = Manners::new(ways(&access.address));
+            let manners = manners(&access.address);
             Rc::new(OpenAiResponses::new(http, provider, manners, model, access))
         }
         Speaks::Messages => {
             let access = access()?;
-            let manners = Manners::new(ways(&access.address));
+            let manners = manners(&access.address);
             Rc::new(Anthropic::new(http, provider, manners, model, access))
         }
         Speaks::Gemini => Rc::new(Gemini::new(http, provider, model, access()?)),

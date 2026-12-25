@@ -52,13 +52,14 @@ impl OpenAiCompatible {
         }
     }
 
-    fn ask<'a>(&'a self, turn: Turn<'a>, manner: Manner<'a>) -> impl Stream<Item = Result<String, ModelError>> + 'a {
+    fn ask<'a>(&'a self, turn: Turn<'a>, manner: Manner) -> impl Stream<Item = Result<String, ModelError>> + 'a {
         let timing = turn.timing;
         try_stream! {
+            let mark = manner.mark().cloned();
             let body = Body {
                 model: &self.model,
                 messages: prompt::written(turn.messages, |role, text, images| {
-                    ChatMessage::new(role, text, images, self.picture)
+                    ChatMessage::new(role, text, images, self.picture, mark.as_ref())
                 }),
                 stream: true,
                 rest: rest(manner),
@@ -118,7 +119,7 @@ impl Model for OpenAiCompatible {
     }
 
     fn stream<'a>(&'a self, turn: Turn<'a>) -> LocalBoxStream<'a, Result<String, ModelError>> {
-        let request = move |manner: Manner<'a>| self.ask(turn, manner);
+        let request = move |manner| self.ask(turn, manner);
         Box::pin(self.endpoint.explained(self.manners.ask(turn.max_tokens, request)))
     }
 }
@@ -145,8 +146,8 @@ fn written(content: &Value) -> String {
 }
 
 /// What goes with the messages, under the names that this service has for it.
-fn rest(manner: Manner<'_>) -> Map<String, Value> {
-    let mut rest = manner.thinking.cloned().unwrap_or_default();
+fn rest(manner: Manner) -> Map<String, Value> {
+    let mut rest = manner.fields;
     rest.insert(manner.longest.into(), manner.max_tokens.into());
     if manner.temperature {
         rest.insert("temperature".into(), json!(0.2));
@@ -182,8 +183,14 @@ enum Content<'a> {
 #[derive(Serialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 enum Part<'a> {
-    ImageUrl { image_url: ImageUrl<'a> },
-    Text { text: &'a str },
+    ImageUrl {
+        image_url: ImageUrl<'a>,
+    },
+    Text {
+        text: &'a str,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        cache_control: Option<&'a Value>,
+    },
 }
 
 #[derive(Serialize)]
@@ -206,18 +213,23 @@ impl<'a> ImageUrl<'a> {
 }
 
 impl<'a> ChatMessage<'a> {
-    fn new(role: Role, text: &'a str, images: &'a [Rc<Frame>], picture: Picture) -> ChatMessage<'a> {
-        let content = if images.is_empty() {
+    /// `mark`: for the instructions.
+    fn new(
+        role: Role,
+        text: &'a str,
+        images: &'a [Rc<Frame>],
+        picture: Picture,
+        mark: Option<&'a Value>,
+    ) -> ChatMessage<'a> {
+        let cache_control = mark.filter(|_| role == Role::System);
+        let content = if images.is_empty() && cache_control.is_none() {
             Content::Text(text)
         } else {
             let images = images.iter().map(|frame| Part::ImageUrl {
                 image_url: ImageUrl::new(frame, picture),
             });
-            Content::Parts(
-                images
-                    .chain((!text.is_empty()).then_some(Part::Text { text }))
-                    .collect(),
-            )
+            let text = (!text.is_empty()).then_some(Part::Text { text, cache_control });
+            Content::Parts(images.chain(text).collect())
         };
         ChatMessage {
             role: role.as_str(),
@@ -409,12 +421,14 @@ mod tests {
             (
                 "vercel:m",
                 "AI_GATEWAY_API_KEY",
-                json!({"max_tokens": 800, "temperature": mild, "stream_options": usage}),
+                json!({"max_tokens": 800, "temperature": mild, "stream_options": usage,
+                       "providerOptions": {"gateway": {"caching": "auto"}}}),
             ),
             (
                 "mistral:m",
                 "MISTRAL_API_KEY",
-                json!({"max_tokens": 2848, "temperature": mild, "reasoning_effort": "low"}),
+                json!({"max_tokens": 2848, "temperature": mild, "reasoning_effort": "low",
+                       "prompt_cache_key": "dardo"}),
             ),
             (
                 "kimi:m",
@@ -444,6 +458,27 @@ mod tests {
                 body.as_object_mut().unwrap().remove(common);
             }
             assert_eq!(body, rest, "{spec}");
+        }
+    }
+
+    #[tokio::test]
+    async fn the_instructions_of_claude_are_marked_to_be_kept() {
+        let mark = json!({"type": "ephemeral"});
+        let marked = json!([{"type": "text", "text": "SYS", "cache_control": mark}]);
+        for (model, instructions, all) in [
+            ("anthropic/claude-haiku-5.5", marked, mark),
+            ("google/gemini-3.8-flash", json!("SYS"), Value::Null),
+        ] {
+            let server = StubServer::start([events(&[text("ok")])]);
+            let key = ("OPENROUTER_API_KEY", "o");
+            let model = made(&format!("openrouter:{model}"), server.url("/api/v1"), &[key]);
+            text_of(&*model, &[]).await;
+            let sent = &sent(&server)[0];
+            assert_eq!(
+                (&sent["messages"][0]["content"], &sent["cache_control"]),
+                (&instructions, &all)
+            );
+            assert_eq!(sent["messages"][1]["content"], "go");
         }
     }
 

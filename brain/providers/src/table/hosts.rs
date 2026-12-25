@@ -1,7 +1,7 @@
 //! Those who run or pass on the models of others.
 
-use super::{BY_ITSELF, CHAT, LOW, NONE, NOT_ENABLED, ROW, key, key_in, low, off};
-use crate::provider::{At, Chat, Provider, Speaks, Thinking};
+use super::{BY_ITSELF, CHAT, CLAUDE_KEEPS, KEEPS_BY_NAME, LOW, NONE, NOT_ENABLED, ROW, asked, key, key_in, low, off};
+use crate::provider::{At, Chat, Keeps, Provider, Speaks, Thinking};
 
 /// Some models refuse to be without ("Reasoning is mandatory"): the lowest effort
 /// is one that all of them take.
@@ -49,6 +49,7 @@ pub const HOSTS: &[Provider] = &[
             header: Some(("x-openrouter-title", "Dardo")),
             ..CHAT
         }),
+        keeps: CLAUDE_KEEPS,
         start: Some("anthropic/claude-haiku-5.5"),
         ..ROW
     },
@@ -65,6 +66,7 @@ pub const HOSTS: &[Provider] = &[
             &["AI_GATEWAY_API_KEY"],
             "https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys&title=AI+Gateway+API+Keys",
         ),
+        keeps: asked(r#"{"providerOptions": {"gateway": {"caching": "auto"}}}"#, ""),
         start: Some("anthropic/claude-haiku-5.5"),
         ..ROW
     },
@@ -139,6 +141,7 @@ pub const HOSTS: &[Provider] = &[
             "https://cloud.cerebras.ai",
         ),
         thinking: NONE,
+        keeps: Keeps::Nothing,
         start: Some("qwen-3.8-27b"),
         ..ROW
     },
@@ -150,6 +153,7 @@ pub const HOSTS: &[Provider] = &[
         at: At::Web("https://api.groq.com/openai/v1"),
         key: key("groq", "Groq", &["GROQ_API_KEY"], "https://console.groq.com/keys"),
         thinking: NONE,
+        keeps: Keeps::Nothing,
         start: Some("qwen/qwen3.8-27b"),
         ..ROW
     },
@@ -166,6 +170,7 @@ pub const HOSTS: &[Provider] = &[
             "https://api.together.ai/settings/projects/~current/api-keys",
         ),
         thinking: TOGETHER,
+        keeps: Keeps::Nothing,
         start: Some("Qwen/Qwen3.5-9B"),
         ..ROW
     },
@@ -182,6 +187,7 @@ pub const HOSTS: &[Provider] = &[
             "https://docs.fireworks.ai/getting-started/quickstart",
         ),
         thinking: LOW,
+        keeps: KEEPS_BY_NAME,
         start: Some("accounts/fireworks/models/kimi-k3"),
         ..ROW
     },
@@ -215,7 +221,8 @@ pub const HOSTS: &[Provider] = &[
         start: Some("nvidia/nemotron-3.5-super-vl-120b-a12b"),
         ..ROW
     },
-    // developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility
+    // developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility. With the
+    // same word they send a request to the same server, which still knows what came before.
     Provider {
         id: "cloudflare",
         name: "Cloudflare Workers AI",
@@ -230,6 +237,7 @@ pub const HOSTS: &[Provider] = &[
         thinking: LOW,
         speaks: Speaks::Chat(Chat {
             longest: "max_completion_tokens",
+            header: Some(("x-session-affinity", "dardo")),
             ..CHAT
         }),
         start: Some("@cf/qwen/qwen3.8-27b"),
@@ -352,6 +360,7 @@ pub const HOSTS: &[Provider] = &[
             "https://app.requesty.ai/api-keys",
         ),
         thinking: PERHAPS,
+        keeps: asked(r#"{"requesty": {"auto_cache": true}}"#, ""),
         start: Some("anthropic/claude-sonnet-5-6"),
         ..ROW
     },
@@ -383,6 +392,7 @@ pub const HOSTS: &[Provider] = &[
             "https://nano-gpt.com/api/keys",
         ),
         thinking: NONE,
+        keeps: asked(r#"{"promptCaching": {"enabled": true, "ttl": "5m"}}"#, "claude"),
         start: Some("meta/muse-ember-1.1"),
         ..ROW
     },

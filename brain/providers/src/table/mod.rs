@@ -6,7 +6,7 @@ mod makers;
 mod own;
 mod plans;
 
-use crate::provider::{At, Chat, Key, Picture, Provider, Speaks, Thinking};
+use crate::provider::{Ask, At, Chat, Keeps, Key, Picture, Provider, Speaks, Thinking};
 
 /// Everybody: first the plans that people have, then those with a key, then the
 /// servers that they run.
@@ -32,6 +32,7 @@ const ROW: Provider = Provider {
     key: None,
     speaks: Speaks::Chat(CHAT),
     thinking: &[],
+    keeps: Keeps::Unasked,
     start: None,
 };
 
@@ -53,6 +54,12 @@ const NOT_ENABLED: &[Thinking] = &[off(r#"{"enable_thinking": false}"#), BY_ITSE
 
 const BY_ITSELF: Thinking = low("{}");
 
+/// platform.claude.com/docs/en/build-with-claude/prompt-caching
+const CLAUDE_KEEPS: Keeps = asked(r#"{"cache_control": {"type": "ephemeral"}}"#, "claude");
+/// Requests with the same word go to the same server, and only that one still knows
+/// what came before. One word will do: every user has a key of their own.
+const KEEPS_BY_NAME: Keeps = asked(r#"{"prompt_cache_key": "dardo"}"#, "");
+
 /// Only Ollama's own: a key meant for another server never goes to Ollama's
 /// address.
 const OLLAMA_KEY: Option<Key> = key(
@@ -68,6 +75,11 @@ const fn off(fields: &'static str) -> Thinking {
 
 const fn low(fields: &'static str) -> Thinking {
     Thinking { fields, thinks: true }
+}
+
+/// For the models with `of` in their name.
+const fn asked(fields: &'static str, of: &'static str) -> Keeps {
+    Keeps::Asked(Ask { fields, of })
 }
 
 const fn key(
@@ -218,24 +230,37 @@ mod tests {
         assert_eq!(unknown, ["azure"]);
     }
 
+    fn is_one_object(fields: &str) -> bool {
+        let nested = fields.chars().fold((0, true), |(open, whole), c| match c {
+            '{' => (open + 1, whole),
+            '}' => (open - 1, whole && open > 0),
+            _ => (open, whole),
+        });
+        nested == (0, true) && fields.starts_with('{') && fields.ends_with('}')
+    }
+
     #[test]
     fn each_way_to_think_less_is_one_json_object_and_no_two_are_alike() {
         for provider in all() {
             let ways = provider.thinking;
             for (i, way) in ways.iter().enumerate() {
                 let fields = way.fields;
-                let nested = fields.chars().fold((0, true), |(open, whole), c| match c {
-                    '{' => (open + 1, whole),
-                    '}' => (open - 1, whole && open > 0),
-                    _ => (open, whole),
-                });
-                assert_eq!(nested, (0, true), "{fields}");
-                assert!(fields.starts_with('{') && fields.ends_with('}'), "{fields}");
+                assert!(is_one_object(fields), "{fields}");
                 assert!(
                     ways[..i].iter().all(|other| other.fields != fields),
                     "{}: {fields}",
                     provider.id
                 );
+            }
+        }
+    }
+
+    #[test]
+    fn what_asks_for_a_cache_is_one_json_object() {
+        for provider in all() {
+            if let Keeps::Asked(ask) = provider.keeps {
+                assert!(is_one_object(ask.fields) && ask.fields != "{}", "{}", provider.id);
+                assert_eq!(ask.of, ask.of.to_lowercase());
             }
         }
     }
