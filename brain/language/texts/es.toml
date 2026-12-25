@@ -2182,6 +2182,10 @@ yesterday = "{number}, ayer"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.4.84"]
+# en: With two Anas it asks which one, also at “At once”
+better.which_ana = "Si hay dos Anas, pregunta a cuál, también en «Al momento»"
+
 [news."0.4.83"]
 # en: Yes to all
 new.yes_to_all.says = "Sí a todo"

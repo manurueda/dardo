@@ -1502,6 +1502,10 @@ today = "{number}, today"
 yesterday = "{number}, yesterday"
 dated = "{number}, {date}"
 
+[news."0.4.84"]
+date = 2026-12-25
+better.which_ana = "With two Anas it asks which one, also at “At once”"
+
 [news."0.4.83"]
 date = 2026-12-25
 new.yes_to_all.says = "Yes to all"
