@@ -9,7 +9,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use dardo_kernel::job::unless;
-use dardo_kernel::model::Cause;
+use dardo_kernel::model::{Cause, Space};
 use dardo_kernel::online::Online;
 use dardo_kernel::{Conversation, Frame, ModelError, StreamTiming};
 use dardo_language::Texts;
@@ -156,7 +156,7 @@ impl Answer {
 
 impl Mind {
     pub fn new(model: Box<dyn Conversation>, tools: Tools, eyes: Eyes, online: Online, most_steps: usize) -> Mind {
-        tools.are_for(model.name());
+        tools.are_for(model.name(), model.space());
         Mind {
             model,
             history: History::default(),
@@ -182,6 +182,7 @@ impl Mind {
         // Whoever asks it next gets the problem.
         if let Ok(remembers_nothing) = self.model.ready().await
             && talks
+            && self.model.reads_ahead()
             && self.online.is()
             && self.sight.is_worth_a_look(&self.eyes).await
         {
@@ -200,7 +201,8 @@ impl Mind {
         }
         let news = self.history.next_message(remembers_nothing);
         let news = self.kept.before(news, self.tools.remembered(), remembers_nothing);
-        let message = format!("{news}\n\n{BEGINS} {} {WAIT}", attached(&frame));
+        let screen = attached(&frame, self.model.space());
+        let message = format!("{news}\n\n{BEGINS} {screen} {WAIT}");
         // It stays in the conversation also when nobody waits for the answer.
         self.sight.gets(&self.eyes, Some(&frame));
         let timing = StreamTiming::start();
@@ -579,7 +581,7 @@ impl Mind {
         };
         let (model, history, eyes, reply) = (&mut self.model, &mut self.history, &self.eyes, &self.reply);
         let (sight, kept) = (&mut self.sight, &mut self.kept);
-        let tools = &self.tools;
+        let (tools, space) = (&self.tools, model.space());
         let reading = async {
             let remembers_nothing = model.ready().await.map_err(Halt::Failed)?;
             // What was said longer ago does not have it.
@@ -593,7 +595,7 @@ impl Mind {
             if picture.is_some() || remembers_nothing {
                 sight.gets(eyes, picture);
             }
-            let screen = about_the_screen(eyes, &limits, is_known);
+            let screen = about_the_screen(eyes, &limits, is_known, space);
             let about = [Some(news), procedure, waited, Some(screen), given];
             let message = about.into_iter().flatten().collect::<Vec<_>>().join("\n\n");
             let timing = StreamTiming::start();
@@ -766,23 +768,29 @@ impl Mind {
     }
 }
 
-fn about_the_screen(eyes: &Eyes, limits: &Limits<'_>, is_known: bool) -> String {
+fn about_the_screen(eyes: &Eyes, limits: &Limits<'_>, is_known: bool, space: Space) -> String {
     match limits.shown {
         Some(frame) if is_known => format!(
-            "[The screen still looks as in the last screenshot, which counts as attached; it is {}x{} pixels.]",
-            frame.width, frame.height
+            "[The screen still looks as in the last screenshot, which counts as attached{}.]",
+            size(frame, space)
         ),
-        Some(frame) => format!("[{}]", attached(frame)),
+        Some(frame) => format!("[{}]", attached(frame, space)),
         None if limits.may_look => "[No screenshot is attached. Reply LOOK if you need to see the screen.]".into(),
         None => format!("[The screen cannot be shown now: {}.]", eyes.why_not()),
     }
 }
 
-fn attached(frame: &Frame) -> String {
-    format!(
-        "A screenshot of the screen as it is now is attached; it is {}x{} pixels.",
-        frame.width, frame.height
-    )
+fn attached(frame: &Frame, space: Space) -> String {
+    let size = size(frame, space);
+    format!("A screenshot of the screen as it is now is attached{size}.")
+}
+
+/// It is only for a model that writes pixels.
+fn size(frame: &Frame, space: Space) -> String {
+    match space {
+        Space::Pixels => format!("; it is {}x{} pixels", frame.width, frame.height),
+        Space::Norm1000 => String::new(),
+    }
 }
 
 /// What the model is told of a command that does not wait for it.

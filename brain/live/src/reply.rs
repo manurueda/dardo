@@ -189,7 +189,8 @@ pub async fn read(
                 Line::Do(line, command) => {
                     reply.commands.push((line, None));
                     reply.acts |= command.as_ref().is_ok_and(Command::acts);
-                    let points = command.as_ref().is_ok_and(|command| !command.points().is_empty());
+                    let scale = tools.scale();
+                    let points = command.as_ref().is_ok_and(|command| !command.points(scale).is_empty());
                     let blind = points && limits.shown.is_none();
                     let command = match command {
                         _ if blind && limits.may_look && reply.commands.len() == 1 => {
@@ -244,7 +245,7 @@ pub async fn run(
             // Before the look: a job would go on changing the screen.
             doer.make_room().await;
         }
-        let points = command.as_ref().map(Command::points).unwrap_or_default();
+        let points = command.as_ref().map(|command| doer.points(command)).unwrap_or_default();
         if let Some(shown) = to_recheck.filter(|_| !points.is_empty()) {
             // What it opened covers what is in the screenshot.
             if doer.acted.is_some_and(|act| act.opened) {
