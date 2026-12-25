@@ -16,6 +16,7 @@ dardo-http.workspace = true
 dardo-kernel.workspace = true
 dardo-lines.workspace = true
 dardo-models.workspace = true
+dardo-providers.workspace = true
 dardo-server.workspace = true
 dardo-speech.workspace = true
 dardo-stage.workspace = true

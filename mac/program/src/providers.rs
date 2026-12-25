@@ -4,9 +4,8 @@ use dardo_app::{Missing, Provider};
 use dardo_kernel::Config;
 use dardo_kernel::config::split_spec;
 use dardo_kernel::recipient::recipients;
-use dardo_models::accounts::{Report, SignIn};
-use dardo_models::first_model::{ON_THIS_COMPUTER, models_that_see};
-use dardo_models::offers::Found;
+use dardo_models::accounts::Report;
+use dardo_providers::{Found, SignIn, ollama};
 
 const DEMO: &str = "This is a demo: it shows a plan and where it would act, and never clicks or types. Name a real \
                     model as provider in ~/.config/dardo/config.toml.";
@@ -35,7 +34,7 @@ pub fn all(facts: &Facts) -> Vec<Provider> {
         ..provider("fake", "Demo")
     };
     let chatgpt = plan("chatgpt", "ChatGPT", &facts.accounts.chatgpt.fix);
-    let mut all = vec![claude, chatgpt, ollama(facts.ollama), demo];
+    let mut all = vec![claude, chatgpt, of_ollama(facts.ollama), demo];
     let named = [&facts.config.provider, &facts.config.live_provider];
     all.extend(named.into_iter().filter_map(|model| without_a_key(model, facts.config)));
     all
@@ -63,11 +62,12 @@ fn without_a_key(model: &str, config: &Config) -> Option<Provider> {
 }
 
 /// On this Mac, where the user has the models.
-fn ollama(found: &Found) -> Provider {
+fn of_ollama(found: &Found) -> Provider {
     let problem = match found.models {
-        Ok(_) if !models_that_see(found.names()).is_empty() => None,
+        Ok(_) if !ollama::that_see(found.names()).is_empty() => None,
         Ok(_) => Some(format!(
-            "Ollama has no model that sees pictures. Get one with: ollama pull {ON_THIS_COMPUTER}"
+            "Ollama has no model that sees pictures. Get one with: ollama pull {}",
+            ollama::START
         )),
         Err(_) => Some("Ollama does not run. Start it with: ollama serve".into()),
     };
@@ -80,7 +80,7 @@ fn ollama(found: &Found) -> Provider {
 #[cfg(test)]
 mod tests {
     use dardo_models::accounts::Plan;
-    use dardo_models::offers::{NoList, Offered};
+    use dardo_providers::{NoList, Offered};
 
     use super::*;
 

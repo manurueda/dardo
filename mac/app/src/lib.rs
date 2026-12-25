@@ -32,6 +32,7 @@ pub mod words;
 
 pub use app::{first_view, run};
 pub use claude::{Claude, Missing};
+pub use dardo_providers::{Found, Is, Lacks, NotTaken, Offer, Pick};
 pub use dardo_stage::Speed;
 pub use dardo_update::{REPOSITORY, Release, Update, Version};
 pub use notice::Notice;
@@ -40,5 +41,5 @@ pub use settings::{Before, Settings};
 pub use sharing::Sharing;
 pub use shortcut::{Modifier, Refusal, Shortcut, TalkKey};
 pub use tongue::of_a_reader;
-pub use view::{Download, Fix, Problem, Rehearsal, Status, Talk, View, Way};
+pub use view::{Download, Fix, Problem, Rehearsal, Status, Taken, Talk, View, Way};
 pub use wish::Wish;

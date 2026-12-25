@@ -4,14 +4,17 @@ use std::env::current_exe;
 use std::rc::Rc;
 
 use dardo::Outside;
-use dardo_app::{Provider, SpeechModel};
+use dardo_app::{Found, NotTaken, Offer, Pick, Provider, SpeechModel};
 use dardo_http::Http;
 use dardo_kernel::config::Env;
 use dardo_kernel::connection::Connection;
+use dardo_kernel::job::off_thread;
 use dardo_kernel::{Config, Job};
 use dardo_models::accounts;
 use dardo_models::claude_process::ClaudeCode;
 use dardo_models::offers::look_at_ollama;
+use dardo_models::survey::survey;
+use dardo_models::take::{forget_key, models_of, take};
 use dardo_speech::{MODELS, Store, find};
 use futures_util::FutureExt;
 use futures_util::future::{LocalBoxFuture, join};
@@ -54,6 +57,26 @@ impl dardo_app::Brains for Brains {
             })
         };
         look.boxed_local()
+    }
+
+    fn offers(&self, config: Rc<Config>) -> LocalBoxFuture<'static, Vec<Offer>> {
+        let http = self.http.clone();
+        async move { survey(&config.with_keys_of_now(), &http).await.offers }.boxed_local()
+    }
+
+    fn models(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<Found, NotTaken>> {
+        let http = self.http.clone();
+        async move { models_of(&pick, &config, &http).await }.boxed_local()
+    }
+
+    fn take(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<(), NotTaken>> {
+        let http = self.http.clone();
+        async move { take(&pick, &config, &http).await }.boxed_local()
+    }
+
+    fn forget_key(&self, vendor: String) -> LocalBoxFuture<'static, Result<(), String>> {
+        let env = self.env.clone();
+        off_thread(move || forget_key(&vendor, &env)).boxed_local()
     }
 
     fn speech_models(&self) -> Vec<SpeechModel> {
@@ -130,7 +153,7 @@ mod tests {
     use dardo::Installed;
     use dardo_app::testing::home;
     use dardo_app::{Brains as _, Missing};
-    use dardo_http::testing::StubServer;
+    use dardo_http::testing::{Answer, StubServer};
     use dardo_kernel::config::Sources;
     use dardo_server::{answering, ask};
     use serde_json::json;
@@ -190,6 +213,27 @@ mod tests {
         assert!(refusal.contains("“Let other programs use Dardo”"), "{refusal}");
         brain.let_programs_ask(true);
         assert_eq!(looks().await, Ok(None), "no app is connected");
+    }
+
+    #[tokio::test]
+    async fn whom_they_take_is_in_their_settings_from_then_on() {
+        let word = r#"data: {"choices": [{"delta": {"content": "ok"}}]}"#;
+        let server = StubServer::start([Answer::ok(format!("{word}\n\ndata: [DONE]\n\n"))]);
+        let (_home, brains) = brains(&[]);
+        let settings = || {
+            let env = brains.env.clone();
+            Config::load(Sources {
+                env,
+                ..Sources::default()
+            })
+        };
+        let pick = Pick {
+            spec: "vllm:mine".into(),
+            address: server.url("/v1"),
+            ..Pick::default()
+        };
+        assert_eq!(brains.take(pick, Rc::new(settings().unwrap())).await, Ok(()));
+        assert_eq!(settings().unwrap().provider, "vllm:mine");
     }
 
     #[test]

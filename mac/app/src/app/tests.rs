@@ -1,6 +1,7 @@
 //! The whole app, with a Mac, a brain and a user that the tests play.
 
 mod bringing;
+mod choosing;
 mod diary;
 mod hearing;
 mod internet;

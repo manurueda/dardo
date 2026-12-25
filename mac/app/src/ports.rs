@@ -12,6 +12,7 @@ use dardo_hands::{Hands, Stroke, Takeover, Tolerance};
 use dardo_kernel::Config;
 use dardo_kernel::config::{Env, Words};
 use dardo_kernel::connection::Connection;
+use dardo_providers::{Found, NotTaken, Offer, Pick};
 use dardo_system::Desk;
 use dardo_text::Language;
 use dardo_update::Updates;
@@ -51,6 +52,19 @@ pub trait Brains {
     /// Whoever can think without a key, and whoever the settings name, with
     /// what stops each.
     fn providers(&self, config: Rc<Config>) -> LocalBoxFuture<'static, Vec<Provider>>;
+
+    /// Everybody who could think for the user, as each stands with them now.
+    fn offers(&self, config: Rc<Config>) -> LocalBoxFuture<'static, Vec<Offer>>;
+
+    /// The models of one of them, asked with what the user typed so far.
+    fn models(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<Found, NotTaken>>;
+
+    /// Has whom they took say a word. Only after that something is kept: the key in the
+    /// Keychain, and who it is in the settings file of the user.
+    fn take(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<(), NotTaken>>;
+
+    /// The key that is saved for this vendor goes. An error is why it does not.
+    fn forget_key(&self, vendor: String) -> LocalBoxFuture<'static, Result<(), String>>;
 
     /// The speech models that can run on this Mac.
     fn speech_models(&self) -> Vec<SpeechModel>;

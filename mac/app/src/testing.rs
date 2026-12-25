@@ -17,6 +17,7 @@ use dardo_kernel::connection::{Connection, Message};
 use dardo_kernel::job::unless;
 use dardo_protocol::brain::{ClientEvent, Incoming, encode_brain};
 use dardo_protocol::media::{self, MediaKind};
+use dardo_providers::{Found, NotTaken, Offer, Offered, Pick};
 use dardo_system::testing::FakeDesk;
 use dardo_system::{Desk, Display, OwnWindows, Rect};
 use dardo_voice::{Access, Heard, Permission};
@@ -393,9 +394,30 @@ pub struct FakeBrains {
     started: RefCell<Vec<Rc<Config>>>,
     broken: RefCell<Option<String>>,
     pub providers: RefCell<Vec<Provider>>,
+    pub offers: RefCell<Vec<Offer>>,
+    /// The names of the models that anybody has.
+    pub models: RefCell<Vec<&'static str>>,
+    pub takes: FakeTakes,
+    /// Whose keys were forgotten.
+    pub forgotten: RefCell<Vec<String>>,
     pub speech_models: RefCell<Vec<SpeechModel>>,
     pub download: RefCell<Option<FakeDownload>>,
     pub claude: FakeClaude,
+}
+
+/// Whom the user took, and what they say when the test has them say it.
+#[derive(Default)]
+pub struct FakeTakes {
+    pub wanted: RefCell<Vec<Pick>>,
+    end: RefCell<Option<oneshot::Sender<Result<(), NotTaken>>>>,
+}
+
+impl FakeTakes {
+    /// The last one that they took.
+    pub fn end(&self, how: Result<(), NotTaken>) {
+        let end = self.end.take().expect("they took somebody");
+        end.send(how).unwrap();
+    }
 }
 
 /// Claude Code comes, they sign in to it, and it takes the app among its tools,
@@ -469,6 +491,35 @@ impl Brains for FakeBrains {
 
     fn providers(&self, _config: Rc<Config>) -> LocalBoxFuture<'static, Vec<Provider>> {
         Box::pin(ready(self.providers.borrow().clone()))
+    }
+
+    fn offers(&self, _config: Rc<Config>) -> LocalBoxFuture<'static, Vec<Offer>> {
+        Box::pin(ready(self.offers.borrow().clone()))
+    }
+
+    fn models(&self, pick: Pick, _config: Rc<Config>) -> LocalBoxFuture<'static, Result<Found, NotTaken>> {
+        let models = self.models.borrow();
+        let models = models.iter().map(|id| Offered {
+            id: id.to_string(),
+            sees: None,
+        });
+        let found = Found {
+            address: pick.address,
+            models: Ok(models.collect()),
+        };
+        Box::pin(ready(Ok(found)))
+    }
+
+    fn take(&self, pick: Pick, _config: Rc<Config>) -> LocalBoxFuture<'static, Result<(), NotTaken>> {
+        let (end, ended) = oneshot::channel();
+        self.takes.wanted.borrow_mut().push(pick);
+        self.takes.end.replace(Some(end));
+        Box::pin(async move { ended.await.unwrap() })
+    }
+
+    fn forget_key(&self, vendor: String) -> LocalBoxFuture<'static, Result<(), String>> {
+        self.forgotten.borrow_mut().push(vendor);
+        Box::pin(ready(Ok(())))
     }
 
     fn speech_models(&self) -> Vec<SpeechModel> {
