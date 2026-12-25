@@ -3,6 +3,7 @@
 
 use dardo_instant::{example, is_taken, is_unfinished, meaning, named, put, sentence, taught, written};
 use dardo_kernel::config::SpokenShortcut;
+use dardo_language::writing::as_typed;
 use dardo_language::{ENGLISH, Written};
 use dardo_text::tongue::Tongue;
 
@@ -285,12 +286,12 @@ fn each_language_reads_the_sentence_that_it_shows() {
             assert!(!is_taken(&like.says, tongue), "{like:?}");
             assert_eq!(taught(&shown, tongue), Some(like), "{shown}");
         }
-        // As people type.
-        let typed = shown
-            .to_lowercase()
-            .replace(|sign: char| "“”„«»‘’".contains(sign), "\"");
-        let like = shortcut(&window.like_says.to_lowercase(), &window.like_means.to_lowercase());
-        assert_eq!(written(&typed), Some(like), "{}: {typed}", language.code());
+        // As people type: plain quotes, a plain apostrophe and no capitals.
+        let quoted = as_typed(&language.texts().writing.quoted(window.like_says));
+        let typed = shown.replace(&quoted, &format!("\"{}\"", window.like_says));
+        let plain = |text: &str| text.to_lowercase().replace('’', "'");
+        let like = shortcut(&plain(window.like_says), &plain(window.like_means));
+        assert_eq!(written(&plain(&typed)), Some(like), "{}: {typed}", language.code());
     }
 }
 
