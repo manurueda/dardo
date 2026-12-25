@@ -8,7 +8,8 @@ use dardo_kernel::config::{key_vendor, split_spec};
 use dardo_kernel::{Config, egress};
 use dardo_models::accounts::{Plan, Report};
 use dardo_models::first_model;
-use dardo_models::servers::{self, Server};
+use dardo_models::servers;
+use dardo_providers::{At, Provider, Speaks};
 use dardo_speech::{HOW_TO_GET_ONE, MODELS, ServerState, Store, WhisperServer, find};
 
 /// For whoever just installed Dardo.
@@ -183,13 +184,13 @@ impl Computer<'_> {
 
     /// A model that plans, answers small questions or talks.
     async fn model(&self, spec: &str) -> Access {
-        let (vendor, _) = split_spec(spec);
-        if let Some(server) = servers::of(&vendor) {
-            return self.server(server).await;
-        }
-        match &vendor[..] {
-            "chatgpt" | "codex" => Access::from(&self.accounts.chatgpt),
-            "claude-code" => Access::from(&self.accounts.claude),
+        let Some(provider) = dardo_providers::find(&split_spec(spec).0) else {
+            return self.key(spec);
+        };
+        match (provider.at, provider.speaks) {
+            (At::Own { start, .. }, _) => self.server(provider, start).await,
+            (_, Speaks::Codex) => Access::from(&self.accounts.chatgpt),
+            (_, Speaks::ClaudeCode) => Access::from(&self.accounts.claude),
             _ => self.key(spec),
         }
     }
@@ -211,9 +212,9 @@ impl Computer<'_> {
         )
     }
 
-    async fn server(&self, server: &Server) -> Access {
-        let found = server.look(self.config, self.http).await;
-        let (Server { name, start, .. }, address) = (server, &found.address);
+    async fn server(&self, server: &Provider, start: &str) -> Access {
+        let found = servers::look(server, self.config, self.http).await;
+        let (name, address) = (server.name, &found.address);
         let state = match &found.models {
             Ok(models) => format!("reachable at {address} ({} models)", models.len()),
             Err(why) => format!("{why} ({address})"),

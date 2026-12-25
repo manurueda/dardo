@@ -9,9 +9,9 @@ use dardo_http::Http;
 use dardo_kernel::config::Env;
 use dardo_kernel::connection::Connection;
 use dardo_kernel::{Config, Job};
+use dardo_models::accounts;
 use dardo_models::claude_process::ClaudeCode;
-use dardo_models::servers::Found;
-use dardo_models::{accounts, servers};
+use dardo_models::servers::look_at_ollama;
 use dardo_speech::{MODELS, Store, find};
 use futures_util::FutureExt;
 use futures_util::future::{LocalBoxFuture, join};
@@ -46,7 +46,7 @@ impl dardo_app::Brains for Brains {
     fn providers(&self, config: Rc<Config>) -> LocalBoxFuture<'static, Vec<Provider>> {
         let http = self.http.clone();
         let look = async move {
-            let (accounts, ollama) = join(accounts::check(&config), ollama(&config, &http)).await;
+            let (accounts, ollama) = join(accounts::check(&config), look_at_ollama(&config, &http)).await;
             providers::all(&Facts {
                 config: &config,
                 accounts: &accounts,
@@ -93,11 +93,6 @@ impl dardo_app::Brains for Brains {
         };
         add.boxed_local()
     }
-}
-
-async fn ollama(config: &Config, http: &Http) -> Found {
-    let ollama = servers::of("ollama").expect("it is one of them");
-    ollama.look(config, http).await
 }
 
 struct Brain {

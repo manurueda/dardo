@@ -27,6 +27,7 @@ dardo-live.workspace = true
 dardo-models.workspace = true
 dardo-planner.workspace = true
 dardo-protocol.workspace = true
+dardo-providers.workspace = true
 dardo-realtime.workspace = true
 dardo-server.workspace = true
 dardo-speech.workspace = true
