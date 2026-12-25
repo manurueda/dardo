@@ -542,7 +542,8 @@ async fn the_doctor_knows_why_nobody_hears_them_unless_they_want_it_so() {
     assert_eq!(told(&world).as_deref(), Some(why));
 
     let mut world = World::live();
-    world.set("live_provider = 'off'");
+    world.settings.model = None;
+    world.set("provider = 'ollama:qwen3-vl:4b'");
     world.start();
     let view = world.until(|view| view.live_waits.is_some()).await;
     assert_eq!(view.live_waits.unwrap().short, "No model runs Live");

@@ -12,7 +12,7 @@ use dardo_kernel::config::split_spec;
 
 /// An agent that installs it must not click there for them.
 const FIRST_PAGE: &str = "Only the user can do this: click Allow on the first page of Dardo.app, and say yes each time \
-                          macOS asks.";
+                          macOS asks. If that page is not there, open Dardo.app again.";
 /// The permission is there, and it was not enough.
 const NO_PICTURE: &str = "macOS lets Dardo see the screen, but no picture came that Dardo can read. What needs none \
                           still works. Quit Dardo and open it again. If that does not help, say “report this”.";
