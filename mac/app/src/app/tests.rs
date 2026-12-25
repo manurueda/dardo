@@ -2708,7 +2708,7 @@ async fn a_question_can_say_what_to_say() {
     assert_eq!((answers(&world), world.scene().asks), (vec![], None));
 }
 
-/// Nobody can see it there and stop it.
+/// Nobody can see it there and stop it, so it is a question.
 #[tokio::test(flavor = "local")]
 async fn nothing_goes_by_itself_behind_a_locked_screen() {
     let world = World::ready().await;
@@ -2718,7 +2718,7 @@ async fn nothing_goes_by_itself_behind_a_locked_screen() {
     after(5.0).await;
     assert_eq!(
         (answers(&world), world.scene().asks.as_deref()),
-        (vec![], Some("Press Send"))
+        (vec![], Some("Press Send?"))
     );
     after(56.0).await;
     assert_eq!(answers(&world), [("q1".into(), false)]);

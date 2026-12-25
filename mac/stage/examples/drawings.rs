@@ -240,11 +240,11 @@ mod pictures {
         }),
         ("asking", 1300, &|world| {
             world.stage.label(Label::Asking, world.start);
-            world.stage.ask("Press Send", Duration::from_secs(5), world.start);
+            world.stage.ask("Press Send?", Duration::from_secs(5), world.start);
         }),
         ("asking-long", 200, &|world| {
             world.stage.label(Label::Asking, world.start);
-            let about = "Move 214 messages from last year to the bin";
+            let about = "Move 214 messages from last year to the bin?";
             world.stage.ask(about, Duration::from_secs(5), world.start);
         }),
         ("notice", 1000, &|world| {

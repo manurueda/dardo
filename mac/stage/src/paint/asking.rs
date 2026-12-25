@@ -42,8 +42,7 @@ impl Asking {
         let Asks { about, no, yes } = &question.asks;
         let no = Words::new(no, Style::Strong, look.ink());
         let yes = Words::new(yes, Style::Strong, look.surface());
-        let about = asked(about);
-        let about = Lines::new(&about, Style::Large, look.ink(), WIDEST, MOST_LINES);
+        let about = Lines::new(&signs(about), Style::Large, look.ink(), WIDEST, MOST_LINES);
         let button = |words: &Words| Size::new((words.line(WIDEST).w + 30.0).max(52.0), HIGH);
         let mut row = Row::new(SIDE, about.size.h + LINE - about.pitch);
         let text = row.put(about.size);
@@ -92,13 +91,6 @@ impl Asking {
     }
 }
 
-/// "Press Send" is what it would do. Behind a question may stand what to say.
-fn asked(about: &str) -> String {
-    let about = signs(about.trim_end_matches('.'));
-    let asks = about.ends_with(['?', '!', '？', '！', '؟']) || about.contains("? ");
-    if asks { about } else { format!("{about}?") }
-}
-
 #[cfg(test)]
 mod tests {
     use std::time::Duration;
@@ -107,27 +99,13 @@ mod tests {
     use crate::theme::{Look, WHITE};
 
     #[test]
-    fn it_ends_with_one_sign() {
-        for (about, asks) in [
-            ("Press Send", "Press Send?"),
-            ("Press Send.", "Press Send?"),
-            ("¿Lo envío?", "¿Lo envío?"),
-            ("Pay $5? Say “yes, pay”", "Pay $5? Say “yes, pay”"),
-            ("Say \"Go!\"", "Say “Go!”?"),
-            ("送信しますか？", "送信しますか？"),
-        ] {
-            assert_eq!(asked(about), asks);
-        }
-    }
-
-    #[test]
     fn nothing_on_it_is_cut_or_touches_the_next_thing() {
         let canvas = Canvas {
             look: Look::default(),
             scale: 1.0,
             still_at: None,
         };
-        for about in ["Press Send", "Move 214 messages from last year to the bin", "Go"] {
+        for about in ["Press Send?", "Move 214 messages from last year to the bin?", "Go?"] {
             let question = Question::new(about, Duration::from_secs(5), Instant::now());
             let asking = Asking::new(canvas, &question, true);
             let [no, yes] = asking.buttons.map(|spot| spot.area);

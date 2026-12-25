@@ -93,7 +93,20 @@ impl App {
                 let how = stops(self.tongue, self.live.is_on() && self.hears());
                 self.show.stage.notice(&about, how, lasts, now());
             }
-            Told::Asks { about, within, .. } => stage.ask(asks(self.tongue, about), within, now()),
+            Told::Asks {
+                about,
+                by_itself,
+                within,
+                ..
+            } => {
+                // It would go by itself, and nobody sees that on a locked Mac. It is no
+                // question yet.
+                let about = match by_itself {
+                    true => self.tongue.texts().asks.asked(&about),
+                    false => about,
+                };
+                stage.ask(asks(self.tongue, about), within, now());
+            }
             Told::Answered => stage.answered_aloud(now()),
             Told::NeverMind => stage.answered(false, now()),
             Told::Plans(at) => stage.preview(at, now()),
