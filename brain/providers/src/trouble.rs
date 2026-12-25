@@ -140,7 +140,7 @@ impl Trouble {
             Trouble::Away { of, address, .. } => says.away(of, address),
             Trouble::Unreached { of } => says.unreached(of),
             Trouble::Busy { of } => says.busy(of),
-            Trouble::Slow { of, minutes } => says.slow(of, *minutes),
+            Trouble::Slow { of, minutes } => says.slow(*minutes, of),
             Trouble::Odd { of, said } => says.odd(of, said),
             Trouble::NotKept { of, why } => says.not_kept(of, why),
             Trouble::Scripted => texts.refused.only_a_script.into(),
