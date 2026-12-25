@@ -574,8 +574,12 @@ read_what_is_sent = "Leer qué se envía"
 add_a_word = "Añade una palabra"
 # en: Add a shortcut
 add_a_shortcut = "Añade un atajo"
-# en: When I say “mail”, open Gmail
-shortcut_like = "Cuando diga «correo», abre Gmail"
+# en: When I say {says}, {means}
+when_i_say = "Cuando diga {says}, {means}"
+# en: mail
+like_says = "correo"
+# en: open Gmail
+like_means = "abre Gmail"
 # en: Write it like this: {example}
 write_like = "Escríbelo así: {example}"
 # en: “One”, “two”, “three” …

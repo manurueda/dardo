@@ -38,8 +38,8 @@ pub struct Lesson {
 
 impl Lesson {
     /// `None`: they want something else.
-    pub fn read(words: &str) -> Option<Lesson> {
-        let new = taught(words)?;
+    pub fn read(words: &str, place: &Workplace) -> Option<Lesson> {
+        let new = taught(words, place.tongue())?;
         let tongue = Tongue::of(words);
         Some(Lesson { new, tongue })
     }

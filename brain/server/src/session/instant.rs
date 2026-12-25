@@ -395,7 +395,9 @@ fn meant(intent: Intent, place: &Workplace) -> Option<Intent> {
 /// they want that.
 pub fn tab_alone(words: &str, place: &Workplace) -> Option<u8> {
     let counts = place.terms.platform == Platform::Macos && place.config.shortcuts.numbers();
-    counts.then(|| phrases::tab_alone(words)).flatten()
+    counts
+        .then(|| phrases::tab_alone(words, place.tongue().other()))
+        .flatten()
 }
 
 /// `overheard`: by a microphone that is always open.
@@ -408,6 +410,7 @@ fn in_situation<T>(overheard: bool, place: &Workplace, read: impl FnOnce(&Situat
         now: place.clock.now(),
         last: place.client.last.borrow().clone(),
         overheard,
+        speaks: place.tongue().other(),
         numbers: place.config.shortcuts.numbers(),
         open: &open,
         apps: &apps,

@@ -46,6 +46,8 @@ pub struct Situation<'a> {
     pub last: Option<Last>,
     /// The microphone is always open: some words are for somebody else.
     pub overheard: bool,
+    /// What they speak beside English and Spanish, of those that Dardo hears.
+    pub speaks: Option<Language>,
     /// "Dos" goes to the second tab of the terminal.
     pub numbers: bool,
     /// The names of the tabs and windows that are open.
@@ -63,8 +65,9 @@ pub fn is_dictation(begins: &str) -> bool {
 }
 
 /// The tab of the terminal that is meant by who says nothing but its number.
-pub fn tab_alone(text: &str) -> Option<u8> {
-    number_alone(without_stutter(without_courtesies(strip(text)).words))
+/// `speaks`: what they speak beside English and Spanish.
+pub fn tab_alone(text: &str, speaks: Option<Language>) -> Option<u8> {
+    number_alone(without_stutter(without_courtesies(strip(text)).words), speaks)
 }
 
 /// The command that `text` asks for, in any of the languages that Dardo hears. `None`: it is a task for the model.
@@ -87,7 +90,7 @@ pub fn in_english_or_spanish(text: &str, situation: &Situation) -> Option<Intent
     let last = situation.last.as_ref().filter(|last| last.is_fresh(situation.now));
     // The programs for the other systems show no cards and know no tabs.
     let is_mac = situation.platform == Platform::Macos;
-    if let Some(nth) = tab_alone(text) {
+    if let Some(nth) = tab_alone(text, situation.speaks) {
         // It may be the rest of a text that waits.
         let is_a_tab = is_mac && situation.numbers && !last.is_some_and(Last::waits);
         return is_a_tab.then_some(Intent::Tab(Tab::OfTheTerminal(Nth::At(nth))));

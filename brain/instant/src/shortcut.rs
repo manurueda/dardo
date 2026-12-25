@@ -7,6 +7,7 @@ use dardo_language::Texts;
 use dardo_lines::Tab;
 use dardo_lines::itself::NAME;
 use dardo_speech::{is_mute, is_stop};
+use dardo_text::Language;
 use dardo_text::text::{capital, strip};
 use dardo_text::tongue::Tongue;
 use dardo_text::unicode::lower_without_marks;
@@ -27,6 +28,7 @@ pub const ANYWHERE: Situation = Situation {
     now: 0.0,
     last: None,
     overheard: false,
+    speaks: None,
     numbers: true,
     open: &[],
     apps: &[],
@@ -37,7 +39,7 @@ pub fn meaning(said: &str, shortcuts: &[SpokenShortcut]) -> Option<String> {
     let one = named(said, shortcuts)?;
     // Whoever wrote the settings by hand can still say "para" and "no". A word that is an order only in another
     // language was theirs before that.
-    (!does_something(said, in_english_or_spanish)).then(|| one.means.clone())
+    (!does_something(said, None, in_english_or_spanish)).then(|| one.means.clone())
 }
 
 /// The one for these words. Case, accents, marks and courtesies do not count.
@@ -59,15 +61,21 @@ pub fn put(shortcuts: &mut Vec<SpokenShortcut>, new: SpokenShortcut) {
 /// a shortcut, but another "open the mail" can, and so can an order in a language
 /// that is neither English nor Spanish nor the one of their computer.
 pub fn is_taken(says: &str, tongue: Tongue) -> bool {
-    does_something(says, |says, situation| match tongue.other() {
+    let speaks = tongue.other();
+    does_something(says, speaks, |says, situation| match speaks {
         Some(language) => recognize_in(language, says, situation),
         None => in_english_or_spanish(says, situation),
     })
 }
 
-fn does_something(says: &str, read: impl Fn(&str, &Situation) -> Option<Intent>) -> bool {
+fn does_something(says: &str, speaks: Option<Language>, read: impl Fn(&str, &Situation) -> Option<Intent>) -> bool {
     let does = |last| {
-        let intent = read(says, &Situation { last, ..ANYWHERE });
+        let there = Situation {
+            last,
+            speaks,
+            ..ANYWHERE
+        };
+        let intent = read(says, &there);
         intent.is_some_and(|intent| !matches!(intent, Intent::Open(_) | Intent::Tab(Tab::Named(_)) | Intent::Type(_)))
     };
     // "Más", "envíalo" and "reporta esto" are about what was done before them.

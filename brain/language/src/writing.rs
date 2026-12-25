@@ -160,6 +160,17 @@ fn of(names: &[&'static str], number: usize) -> &'static str {
     names.get(number % names.len().max(1)).copied().unwrap_or_default()
 }
 
+/// What opens quotes and what closes them, in every language.
+pub fn marks() -> impl Iterator<Item = [char; 2]> {
+    Written::all().filter_map(|language| language.texts().writing.marks())
+}
+
+/// A text without the marks that nobody sees. They keep what is filled in apart, and nobody types
+/// them.
+pub fn as_typed(text: &str) -> String {
+    text.replace(['\u{2067}', '\u{2068}', '\u{2069}'], "")
+}
+
 /// Where words stand in the marks of any language, with those: a name, or what somebody can
 /// say. In letters, from the first one on.
 pub fn in_quotes(text: &str) -> Vec<Range<usize>> {
@@ -167,7 +178,7 @@ pub fn in_quotes(text: &str) -> Vec<Range<usize>> {
     /// an American.
     static PAIRS: LazyLock<Vec<(char, Vec<char>)>> = LazyLock::new(|| {
         let mut pairs: Vec<(char, Vec<char>)> = Vec::new();
-        for [opens, closes] in Written::all().filter_map(|language| language.texts().writing.marks()) {
+        for [opens, closes] in marks() {
             match pairs.iter_mut().find(|(other, _)| *other == opens) {
                 Some((_, all)) => all.push(closes),
                 None => pairs.push((opens, vec![closes])),

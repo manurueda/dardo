@@ -2,10 +2,9 @@
 //! say so out loud, or write the same sentence here.
 
 use dardo_app::View;
-use dardo_instant::{already_means, is_taken, named, put, sentence, why_taken, written};
+use dardo_instant::{already_means, example, is_taken, named, put, sentence, why_taken, written};
 use dardo_kernel::config::SpokenShortcut;
-use dardo_language::texts;
-use dardo_language::window::Texts;
+use dardo_language::{Written, texts};
 use dardo_text::tongue::Tongue;
 
 use super::capital;
@@ -27,7 +26,7 @@ pub fn page(view: &View, own: &Own) -> Page {
     };
     let there = all.clone();
     let tongue = view.tongue;
-    let new = field(&draft.text, texts.shortcut_like, typed, move |own| {
+    let new = field(&draft.text, example(all_texts), typed, move |own| {
         match read(&own.shortcut, &there, tongue) {
             Ok(new) => keep(new, own),
             Err(_) => own.shortcut.is_entered = true,
@@ -43,21 +42,22 @@ pub fn page(view: &View, own: &Own) -> Page {
     rows.push(line(texts.numbers).noted(texts.that_tab).with(numbers));
     // They see the new one come.
     let quoted = |says: &str| all_texts.writing.quoted(&capital(says));
-    rows.extend(all.iter().rev().map(|one| row(one, quoted(&one.says), texts)));
+    rows.extend(all.iter().rev().map(|one| row(one, quoted(&one.says), view.shown_in)));
     Page(rows)
 }
 
 /// A click on it puts its sentence where they can write it another way.
-fn row(one: &SpokenShortcut, says: String, texts: &Texts) -> Row {
+fn row(one: &SpokenShortcut, says: String, shown_in: Option<Written>) -> Row {
+    let all_texts = texts(shown_in);
     let (before, gone) = (one.clone(), one.clone());
     let remove = button("✕", move |own| {
         let gone = gone.clone();
         own.change(move |settings| settings.shortcuts.retain(|one| *one != gone));
     });
-    let remove = remove.named(texts.remove(&says));
+    let remove = remove.named(all_texts.window.remove(&says));
     let change = move |own: &mut Own| {
         own.shortcut = Draft {
-            text: sentence(&before),
+            text: sentence(&before, all_texts),
             of: Some(before.says.clone()),
             is_entered: false,
         };
@@ -90,7 +90,7 @@ fn what_is_wrong(wrong: Wrong, all: &dardo_language::Texts) -> Row {
     let texts = &all.window;
     let row = |why: String| label(why).marked(Mark::Failed, all).loose();
     match wrong {
-        Wrong::Unclear => row(texts.write_like(texts.shortcut_like)),
+        Wrong::Unclear => row(texts.write_like(&example(all))),
         Wrong::Taken(says) => row(why_taken(&says, all)),
         Wrong::There(there, new) => {
             let change = button(texts.change_it, move |own| keep(new.clone(), own));
@@ -112,7 +112,6 @@ fn keep(new: SpokenShortcut, own: &mut Own) {
 #[cfg(test)]
 mod tests {
     use dardo_app::Settings;
-    use dardo_language::Written;
 
     use super::*;
     use crate::testing::samples::with_shortcuts;

@@ -1,8 +1,9 @@
 //! Shortcuts of the user's own: how they ask for one, what is none, and which one
 //! they say.
 
-use dardo_instant::{is_taken, is_unfinished, meaning, named, put, sentence, taught, written};
+use dardo_instant::{example, is_taken, is_unfinished, meaning, named, put, sentence, taught, written};
 use dardo_kernel::config::SpokenShortcut;
+use dardo_language::{ENGLISH, Written};
 use dardo_text::tongue::Tongue;
 
 fn shortcut(says: &str, means: &str) -> SpokenShortcut {
@@ -17,7 +18,7 @@ fn assert_taught(table: &[(&str, &str, &[&str])]) {
     let mut wrong = vec![];
     for (says, means, texts) in table {
         for text in *texts {
-            let is = taught(text);
+            let is = taught(text, Tongue::UNKNOWN);
             if is.as_ref() != Some(&shortcut(says, means)) {
                 wrong.push(format!("{text}: {is:?}"));
             }
@@ -225,7 +226,7 @@ fn what_could_be_something_else_is_for_the_model() {
         "Cuando diga nota copia esto abre Notas",
         "",
     ] {
-        assert_eq!(taught(text), None, "{text}");
+        assert_eq!(taught(text, Tongue::UNKNOWN), None, "{text}");
     }
 }
 
@@ -264,8 +265,26 @@ fn a_shortcut_is_written_as_the_sentence_that_asks_for_it() {
             "Cuando diga «ficha», escribe «Calle Mayor 1, Madrid»",
         ),
     ] {
-        assert_eq!(sentence(&one), text);
+        assert_eq!(sentence(&one, ENGLISH), text);
         assert_eq!(written(text), Some(one));
+    }
+}
+
+/// Whoever translates it can put its words in another order, so each language is read as it is
+/// written.
+#[test]
+fn each_language_reads_the_sentence_that_it_shows() {
+    for language in Written::all() {
+        let window = &language.texts().window;
+        let like = shortcut(window.like_says, window.like_means);
+        let shown = example(language.texts());
+        assert_eq!(written(&shown), Some(like), "{}: {shown}", language.code());
+        // As people type.
+        let typed = shown
+            .to_lowercase()
+            .replace(|sign: char| "“”„«»‘’".contains(sign), "\"");
+        let like = shortcut(&window.like_says.to_lowercase(), &window.like_means.to_lowercase());
+        assert_eq!(written(&typed), Some(like), "{}: {typed}", language.code());
     }
 }
 

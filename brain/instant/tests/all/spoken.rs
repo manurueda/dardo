@@ -12,6 +12,7 @@ pub const LIVE: Situation = Situation {
     now: 100.0,
     last: None,
     overheard: true,
+    speaks: None,
     numbers: true,
     open: &[],
     apps: &[],

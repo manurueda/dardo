@@ -353,7 +353,7 @@ impl Session {
             true => Trace::default(),
             false => self.place.orders(&input.text, by, came),
         };
-        if let (By::Typed, Some(lesson)) = (by, Lesson::read(&input.text)) {
+        if let (By::Typed, Some(lesson)) = (by, Lesson::read(&input.text, &self.place)) {
             lesson.begin(input.text, self.place.clone(), trace);
             return Ok(());
         }
@@ -422,7 +422,7 @@ impl Session {
             self.place.error(unheard::CODE, self.place.texts().hearing.nothing);
         } else if !is_answer {
             let trace = self.place.orders(&words, By::Voice, came);
-            if let Some(lesson) = Lesson::read(&words) {
+            if let Some(lesson) = Lesson::read(&words, &self.place) {
                 lesson.begin(words, self.place.clone(), trace);
                 return Ok(());
             }

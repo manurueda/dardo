@@ -6,6 +6,7 @@ use dardo_instant::{Last, Situation, recognize, taught};
 use dardo_language::learn::{How, Thing};
 use dardo_language::{Texts, Written};
 use dardo_speech::{is_mute, is_stop};
+use dardo_text::tongue::Tongue;
 
 use crate::spoken::LIVE;
 
@@ -46,7 +47,7 @@ fn is_an_order_somewhere(says: &str) -> bool {
         after(Last::wrote),
         after(Last::stays),
     ];
-    let needs_nothing = is_stop(says) || is_mute(says) || is_yes_or_no(says) || taught(says).is_some();
+    let needs_nothing = is_stop(says) || is_mute(says) || is_yes_or_no(says) || taught(says, Tongue::UNKNOWN).is_some();
     needs_nothing || there.iter().any(|there| recognize(says, there).is_some())
 }
 

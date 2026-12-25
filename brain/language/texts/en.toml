@@ -436,10 +436,15 @@ read_what_is_sent = "Read what is sent"
 # The pages "My words" and "Shortcuts".
 add_a_word = "Add a word"
 add_a_shortcut = "Add a shortcut"
-# How one writes a shortcut. Dardo reads what they write in this form.
-shortcut_like = "When I say “mail”, open Gmail"
+# How one writes a shortcut there, and how Dardo writes it to change one. {says} is what they will say, in quotes, and
+# {means} the order that it stands for: when I say “mail”, open Gmail. Dardo reads the same sentence, so in every language
+# {means} is the end of it, and the words around {says} fit whatever stands there.
+when_i_say = "When I say {says}, {means}"
+# {says} and {means} in the example that is in the field at first.
+like_says = "mail"
+like_means = "open Gmail"
 write_like = "Write it like this: {example}"
-# "One" and the others go to that tab of the terminal.
+# "One" and the others go to that tab of the terminal. In the fourteen languages that Dardo hears, as one says them.
 numbers = "“One”, “two”, “three” …"
 that_tab = "That tab of the terminal"
 change_it = "Change it"
