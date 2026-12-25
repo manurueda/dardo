@@ -28,6 +28,9 @@ pub const TEXTS: Texts = Texts {
     search_history: "Buscar en el historial",
     back: "Volver",
 
+    when_it_listens: "Cuándo te escucha",
+    all_the_time: "Todo el tiempo",
+    while_i_hold: "Mientras pulso las teclas",
     microphone: "Micrófono",
     system_default: "El del sistema",
     not_connected: "Uno que no está conectado",

@@ -316,6 +316,14 @@ pub fn muted() -> View {
     }
 }
 
+/// It hears them only while they hold the keys to talk.
+pub fn holds() -> View {
+    View {
+        talk: Talk::Off,
+        ..with(ready(), |settings| settings.hold_to_talk(true))
+    }
+}
+
 /// They talk to somebody else.
 pub fn on_a_call() -> View {
     View {

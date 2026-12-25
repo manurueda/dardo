@@ -36,6 +36,9 @@ pub struct Texts {
     pub back: &'static str,
 
     // General.
+    pub when_it_listens: &'static str,
+    pub all_the_time: &'static str,
+    pub while_i_hold: &'static str,
     pub microphone: &'static str,
     pub system_default: &'static str,
     pub not_connected: &'static str,

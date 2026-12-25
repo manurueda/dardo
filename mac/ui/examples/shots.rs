@@ -15,7 +15,7 @@ fn main() {
     use std::sync::Arc;
 
     use dardo_app::{Before, Missing, Settings, Update, View};
-    use dardo_language::WRITTEN;
+    use dardo_language::{Language, WRITTEN};
     use dardo_protocol::Label;
     use dardo_protocol::brain::Tokens;
     use dardo_ui::testing::host::Display;
@@ -87,11 +87,17 @@ fn main() {
         settings: samples::with_keys(keys).settings,
         ..asks.clone()
     };
+    let in_spanish = |view: View| View {
+        shown_in: Some(Language::Spanish),
+        ..view
+    };
     let (program, sign_in) = (Some(Missing::Program), Some(Missing::SignIn));
     for (name, view, own, lit) in [
         ("listening", listening, &own, 0),
         ("nothing-yet", nothing_yet, &own, 0),
         ("muted", samples::muted(), &own, 0),
+        ("holds", samples::holds(), &own, 0),
+        ("holds-es", in_spanish(samples::holds()), &own, 0),
         ("on-a-call", samples::on_a_call(), &own, 0),
         ("broken", samples::broken(), &own, 0),
         ("loading", samples::loading(), &own, 0),
@@ -155,6 +161,7 @@ fn main() {
         ..samples::own()
     };
     shoot("say", Window::Say, &ready, samples::own());
+    shoot("say-holds", Window::Say, &samples::holds(), samples::own());
     shoot("say-found", Window::Say, &ready, looks_for("tab"));
     shoot("say-none", Window::Say, &ready, looks_for("xyz"));
     // Two days later the last versions are there.
@@ -192,6 +199,7 @@ fn main() {
 
     for (name, view) in [
         ("general", ready.clone()),
+        ("general-holds", samples::holds()),
         ("general-programs", with(|settings| settings.programs_ask = true)),
         ("general-up-to-date", samples::with_news(Update::UpToDate)),
         ("general-updating", samples::with_news(Update::Coming(release()))),

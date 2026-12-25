@@ -41,6 +41,7 @@ const VERSIONS: &[Version] = &[
         date: on(2026, 12, 25),
         new: &[
             needs("Buy it", "A card: how much, and which shop", "At the last button of a shop"),
+            always("It can listen only while you hold the keys: see General"),
         ],
         better: &[
             "Only “yes, pay” pays: after a “yes” alone the words nod",

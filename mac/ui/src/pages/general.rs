@@ -8,20 +8,37 @@ use dardo_voice::login_item::State;
 
 use super::{apart, capital, with_a_note};
 use crate::own::{Login, Own, Todo};
-use crate::page::{Page, Row, Sign, button, choice, line, sets, switch};
+use crate::page::{Page, Row, Sign, bare, button, choice, heading, line, sets, switch, ways};
 
 pub fn page(view: &View, own: &Own) -> Page {
     let settings = &view.settings;
     let texts = &texts(view.shown_in).window;
-    let first = vec![microphone(settings, own, texts), text_size(settings, texts)];
+    let mut hears = when_it_listens(settings, texts);
+    hears.push(microphone(settings, own, texts));
+    let first = apart(vec![text_size(settings, texts)]);
     let looks = vec![
         arrow(settings, texts),
         list_in_corner(view),
         in_screenshots(settings, texts),
         language(settings, texts),
     ];
-    let all = [first, at_login(&own.login, texts), programs(view, texts), apart(looks)];
+    let all = [
+        hears,
+        first,
+        at_login(&own.login, texts),
+        programs(view, texts),
+        apart(looks),
+    ];
     Page(all.into_iter().flatten().collect())
+}
+
+fn when_it_listens(settings: &Settings, texts: &Texts) -> Vec<Row> {
+    let all = vec![
+        (false, Sign::Microphone, texts.all_the_time),
+        (true, Sign::Press, texts.while_i_hold),
+    ];
+    let ways = ways(all, &settings.holds_to_talk, sets(Settings::hold_to_talk));
+    vec![heading(texts.when_it_listens), bare(ways.named(texts.when_it_listens))]
 }
 
 fn microphone(settings: &Settings, own: &Own, texts: &Texts) -> Row {
@@ -122,8 +139,9 @@ mod tests {
     use dardo_voice::Input;
 
     use super::*;
-    use crate::testing::samples::ready;
+    use crate::testing::samples::{self, ready};
 
+    const WHEN: &str = "When it listens";
     const MICROPHONE: &str = "Microphone";
     const SIZE: &str = "Text size of answers";
     const LOGIN: &str = "Open at login";
@@ -149,8 +167,43 @@ mod tests {
     fn there_is_only_this() {
         assert_eq!(
             shown(&Own::default()).words(),
-            [MICROPHONE, SIZE, LOGIN, PROGRAMS, ARROW, LIST, IN_SCREENSHOTS, LANGUAGE]
+            [
+                WHEN,
+                MICROPHONE,
+                SIZE,
+                LOGIN,
+                PROGRAMS,
+                ARROW,
+                LIST,
+                IN_SCREENSHOTS,
+                LANGUAGE
+            ]
         );
+    }
+
+    #[test]
+    fn it_listens_all_the_time_or_while_they_hold_the_keys() {
+        let muted = Settings {
+            live: false,
+            ..Settings::default()
+        };
+        for (before, way, live, holds) in [
+            (Settings::default(), "While I hold the keys", false, true),
+            (muted, "While I hold the keys", false, true),
+            (Settings::clone(&samples::holds().settings), "All the time", true, false),
+        ] {
+            let (page, mut own) = (page(&with(before.clone()), &Own::default()), Own::default());
+            let (ways, chosen) = page.options(WHEN);
+            assert_eq!(ways, ["All the time", "While I hold the keys"]);
+            assert_ne!(chosen, Some(way));
+            page.choose(WHEN, way, &mut own);
+            let expected = Settings {
+                live,
+                holds_to_talk: holds,
+                ..before.clone()
+            };
+            assert_eq!(own.changed(&before), expected);
+        }
     }
 
     #[test]

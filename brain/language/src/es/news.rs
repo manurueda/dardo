@@ -41,6 +41,7 @@ const VERSIONS: &[Version] = &[
         date: on(2026, 12, 25),
         new: &[
             needs("Cómpralo", "Una tarjeta: cuánto es y en qué tienda", "En el último botón de una tienda"),
+            always("Puede oírte solo mientras pulsas las teclas: mira en General"),
         ],
         better: &[
             "Solo «sí, paga» paga: con un «sí» a secas no pasa nada",

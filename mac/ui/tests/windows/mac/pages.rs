@@ -111,12 +111,12 @@ pub fn every_part_is_where_the_drawing_has_it(mtm: MainThreadMarker) {
     for (name, top) in [("Learn", 48.0), ("Yours", 148.0), ("Settings", 283.0)] {
         assert_eq!(place(&stage.saying(name))[..2], [24.0, top], "{name}");
     }
-    // The title, on a line with what is beside it, and the first row of the page.
+    // The title, on a line with what is beside it, and the first row that has a sign.
     let near = |[left, top]: [f64; 2], [x, y]: [f64; 2]| (left - x).abs() <= 1.0 && (top - y).abs() <= 1.0;
     let title = place(&stage.saying("General"));
     assert!(near([title[0], middle(title)[1]], [242.0, 47.0]), "{title:?}");
     let first = place(&stage.saying("Microphone"));
-    assert!(near([first[0], middle(first)[1]], [272.0, 100.0]), "{first:?}");
+    assert!(near([first[0], middle(first)[1]], [272.0, 178.0]), "{first:?}");
     let switch = place(&stage.named::<NSButton>("Open at login"));
     assert_eq!(switch[0] + switch[2], 670.0, "{switch:?}");
     let version = place(&stage.named::<NSButton>("1.2.3"));
