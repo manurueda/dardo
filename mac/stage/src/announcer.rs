@@ -599,6 +599,13 @@ mod tests {
         assert_eq!(world.said(0), calmly("Dardo is listening"));
         world.stage.microphone(false, world.at(3000));
         assert_eq!(world.said(3000), calmly("Dardo is ready"));
+        world.stage.microphone(true, world.at(6000));
+        assert_eq!(world.said(6000), calmly("Dardo is listening"));
+        world.stage.microphone(false, world.at(9000));
+        world.stage.thinks(true, world.at(9000));
+        assert_eq!(world.said(9000), None, "it is about what they said");
+        world.stage.thinks(false, world.at(12_000));
+        assert_eq!(world.said(12_000), calmly("Dardo is ready"));
     }
 
     #[test]

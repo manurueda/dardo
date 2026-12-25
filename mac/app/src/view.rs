@@ -40,8 +40,9 @@ pub struct View {
     pub added_to_claude: bool,
     /// What the agent is doing. `None`: nobody is there yet.
     pub doing: Option<Label>,
-    /// Nothing acts, and the model thinks about what they said in the conversation. There is
-    /// nothing to stop, and they go on with what they do.
+    /// Nothing acts, and the model thinks about what they said in the conversation, or what they
+    /// said with the keys held is not done yet. There is nothing to stop, and they go on with
+    /// what they do.
     pub thinks: bool,
     pub talk: Talk,
     /// Why nobody hears them although they want it, when `problem` and `asks`
@@ -124,7 +125,7 @@ impl View {
             Some(Label::Asking) => Status::Asking,
             Some(Label::Working) => Status::Working,
             // Who mutes it sees that at once.
-            _ if self.hears() && self.thinks => Status::Thinking,
+            _ if self.thinks && (self.hears() || self.settings.holds_to_talk) => Status::Thinking,
             _ if self.hears() => Status::Listening,
             Some(Label::Thinking) => Status::Thinking,
             _ if self.problem.is_some() || self.asks => Status::NeedsYou,
@@ -227,6 +228,8 @@ mod tests {
         let mut holds = paused;
         Arc::make_mut(&mut holds.settings).hold_to_talk(true);
         assert_eq!(holds.status(), Status::Ready, "they can say what to do instead");
+        holds.thinks = true;
+        assert_eq!(holds.status(), Status::Thinking, "about what they have just said");
         let asks = View {
             asks: true,
             ..View::default()

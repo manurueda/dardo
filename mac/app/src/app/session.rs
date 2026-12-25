@@ -100,8 +100,8 @@ impl App {
         self.microphone = None;
         self.pictured = open.session.last_picture().or(self.pictured);
         self.live = Live::Off;
-        self.is_unheard = false;
-        (self.view.doing, self.view.thinks) = (None, false);
+        (self.is_unheard, self.begun) = (false, None);
+        (self.view.doing, self.model_thinks) = (None, false);
         self.tasks.end();
         self.orders.end();
         if let Some(unknown) = self.is_paid_or_not() {

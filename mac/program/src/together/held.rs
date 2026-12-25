@@ -34,6 +34,28 @@ async fn it_does_what_they_say_while_they_hold_them_and_nothing_that_is_said_aro
     assert!(!world.sound.is_open());
 }
 
+/// At no moment does it look as if nobody had heard them.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn its_light_runs_from_the_moment_that_they_let_go_until_it_is_done() {
+    // A model does the one, and nobody has to ask one for the other.
+    for (words, does) in [(NOTE, "click"), (NEXT, "tab")] {
+        let writes = lines(0.6, 0.1, ["click 40 20", "DONE It is there."]);
+        let world = World::new(holds(false), "New note", [writes]).await;
+        world.holds_and_says(words).await;
+        let pill = || world.scene.borrow().read(super::now()).pill;
+        let mut seen = vec![];
+        while world.orders().is_empty() {
+            world.pass(0.001).await;
+            seen.push(pill());
+            seen.dedup();
+        }
+        assert_eq!(seen, ["Thinking", "Working", "Done"], "{words}");
+        assert_eq!(world.did(), [does]);
+        world.pass(5.0).await;
+        assert_eq!(pill(), "Ready");
+    }
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_word_stops_whatever_it_does() {
     for (what, button, ask_first) in [

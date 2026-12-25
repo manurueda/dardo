@@ -265,6 +265,20 @@ impl App {
         self.microphone.as_ref().is_some_and(Microphone::hears)
     }
 
+    /// Who holds the keys to talk has said all of it when they let go, and from then on it is
+    /// about that. The brain says so only once it knows their words.
+    pub(super) fn show_that_it_thinks(&mut self) {
+        self.view.thinks = match &self.microphone {
+            _ if !self.view.settings.holds_to_talk => self.model_thinks,
+            // It hears them now.
+            Some(microphone) if microphone.is_open() => false,
+            // The last sound is on its way.
+            Some(_) => true,
+            None => self.is_unheard || self.begun.is_some() || self.model_thinks,
+        };
+        self.show.stage.thinks(self.view.thinks, now());
+    }
+
     fn spoken(&mut self, said: Vec<i16>) {
         self.said = said;
         if let Some(open) = &self.open {

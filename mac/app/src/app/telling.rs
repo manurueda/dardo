@@ -38,9 +38,9 @@ impl App {
         match news {
             Told::Label { label, thinks } => {
                 self.live.works();
-                (self.view.doing, self.view.thinks) = (Some(label), thinks);
+                self.begun = None;
+                (self.view.doing, self.model_thinks) = (Some(label), thinks);
                 stage.label(label, now());
-                stage.thinks(thinks, now());
             }
             Told::Task(task) => self.follow_task(task),
             Told::ToDo(plan) => {
@@ -52,13 +52,15 @@ impl App {
             Told::Ran(line) => self.did(Did::Ran(&line.verb)),
             Told::Began(order) => {
                 // What they say themselves they see as they say it.
-                if order.who.is_some() {
-                    stage.transcript(&words::asks(&order, self.view.shown_in), now());
+                match order.who {
+                    Some(_) => stage.transcript(&words::asks(&order, self.view.shown_in), now()),
+                    None => self.begun = Some(order.at),
                 }
                 self.orders.begin(order);
             }
             Told::Order(order) => {
                 self.evidence.ends(&order);
+                self.begun.take_if(|at| *at == order.at);
                 if let Some(did) = press(&order) {
                     self.did(did);
                 }

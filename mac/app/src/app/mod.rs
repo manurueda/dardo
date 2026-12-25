@@ -150,6 +150,10 @@ struct App {
     /// They talk to Live, or said something with the talk keys, and it is not
     /// known yet what.
     is_unheard: bool,
+    /// When what they asked for began, until the brain says what it does about it.
+    begun: Option<f64>,
+    /// The brain says that the model thinks about what they said in the conversation.
+    model_thinks: bool,
     /// Which they are, or why they do not work.
     talk_keys: Result<TalkKey, String>,
     /// Whether anything went on at the last two Esc.
@@ -312,6 +316,8 @@ impl App {
             patience: Patience::default(),
             said: vec![],
             is_unheard: false,
+            begun: None,
+            model_thinks: false,
             talk_keys: Ok(TalkKey::ControlTwice),
             escaped: [false; 2],
             check: None,
@@ -442,6 +448,7 @@ impl App {
         // What they say may be a no to what is about to happen.
         let talks = self.is_unheard || self.wants.pressed.is_some();
         self.show.stage.hold(talks, now());
+        self.show_that_it_thinks();
         self.show_internet();
         self.show_limits();
         self.fetch_speech_model();
@@ -478,7 +485,7 @@ impl App {
         self.wants = Wants::default();
         self.microphone.take_if(|microphone| !microphone.is_live());
         self.said.clear();
-        self.is_unheard = false;
+        (self.is_unheard, self.begun) = (false, None);
         self.errands.cancel(&Errand::Words);
         self.ports.sound.hush();
         if self.rehearses() {

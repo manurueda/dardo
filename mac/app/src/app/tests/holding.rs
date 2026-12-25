@@ -1,7 +1,10 @@
 //! They hold the keys to talk, and nobody hears them otherwise.
 
+use dardo_protocol::Label;
+
 use super::diary::control_twice;
 use super::muting::at_work;
+use super::orders::over;
 use super::updating::{self, pass, words};
 use super::*;
 
@@ -33,6 +36,19 @@ fn says(world: &World) -> Option<String> {
     world.scene().bubble
 }
 
+/// In the panel, and beside the pointer.
+#[track_caller]
+fn shows(world: &World, status: Status, pill: &str) {
+    assert_eq!((world.view().status(), &*world.scene().pill), (status, pill));
+}
+
+/// The brain knows what they said, which is an order now.
+async fn begins_with_it(world: &World) {
+    let talks = json!({"who": "user", "active": false});
+    world.brain().say("live.activity", talks);
+    world.say("order.began", json!({"at": 10.0, "said": "next tab"})).await;
+}
+
 /// What they chose, as it is on the disk: that it hears them, and that they hold the
 /// keys for it.
 fn chosen(world: &World) -> (bool, bool) {
@@ -52,7 +68,11 @@ async fn the_microphone_is_closed_until_they_hold_the_keys() {
     world.wish(Wish::Live(true)).await;
     pass(&world, 5).await;
     assert!(world.sound.opened.borrow().is_empty());
-    assert_eq!((says(&world), &*world.scene().pill), (None, ""), "nothing is wrong");
+    assert_eq!(
+        (says(&world), &*world.scene().pill),
+        (None, "Ready"),
+        "nothing is wrong"
+    );
     assert_eq!(chosen(&world), (false, true));
 }
 
@@ -71,6 +91,66 @@ async fn what_they_say_meanwhile_is_heard_from_the_first_sound_and_ends_as_they_
         assert_eq!((world.view().talk, world.sound.is_open()), (Talk::Off, false));
         assert_eq!((says(&world), chosen(&world)), (None, (false, true)));
     }
+}
+
+/// It takes a moment until somebody has written down what they said, and longer elsewhere than
+/// on this Mac.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn it_thinks_from_the_moment_that_they_let_go_until_it_is_done() {
+    let world = at_rest().await;
+    shows(&world, Status::Ready, "Ready");
+    // They can say more before that is known.
+    for _ in 0..2 {
+        holds(&world).await;
+        world.speak(&[1]).await;
+        shows(&world, Status::Listening, "Listening");
+        lets_go(&world).await;
+        shows(&world, Status::Thinking, "Thinking");
+        pass(&world, 5).await;
+        shows(&world, Status::Thinking, "Thinking");
+    }
+    begins_with_it(&world).await;
+    assert_eq!(
+        world.view().doing,
+        Some(Label::Listening),
+        "the brain says nothing of it yet"
+    );
+    shows(&world, Status::Thinking, "Thinking");
+    world.label("Thinking").await;
+    shows(&world, Status::Thinking, "Thinking");
+    world.label("Working").await;
+    shows(&world, Status::Working, "Working");
+    world.label("Listening").await;
+    shows(&world, Status::Ready, "Ready");
+    world.say("order.ended", over(10.0, "next tab", "done")).await;
+    shows(&world, Status::Ready, "Ready");
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn it_is_ready_again_when_there_is_nothing_to_do() {
+    let world = at_rest().await;
+    let speaks = async || {
+        holds(&world).await;
+        world.speak(&[1]).await;
+        lets_go(&world).await;
+        shows(&world, Status::Thinking, "Thinking");
+    };
+    speaks().await;
+    updating::talks(&world, false).await;
+    shows(&world, Status::Ready, "Ready");
+
+    speaks().await;
+    begins_with_it(&world).await;
+    shows(&world, Status::Thinking, "Thinking");
+    world.say("order.ended", over(9.0, "find a train", "done")).await;
+    shows(&world, Status::Thinking, "Thinking");
+    world.say("order.ended", over(10.0, "next tab", "done")).await;
+    shows(&world, Status::Ready, "Ready");
+
+    speaks().await;
+    world.escape(None).await;
+    world.escape(Some(Takeover::StopAll)).await;
+    shows(&world, Status::Ready, "Ready");
 }
 
 /// On a call it stops to listen by itself, and this is their own hand.
@@ -171,8 +251,10 @@ async fn who_chooses_it_while_it_works_loses_nothing_of_that() {
     world.change(|settings| settings.hold_to_talk(true)).await;
     assert!(!world.sound.is_open(), "nobody hears them from that moment on");
     assert_eq!(says(&world).as_deref(), Some(HOW), "they have to know");
-    world.label("Listening").await;
+    world.thinks(true).await;
+    shows(&world, Status::Thinking, "Thinking");
     assert!(world.brain().heard().is_empty(), "it goes on");
+    world.thinks(false).await;
     words(&world, "agent", "").await;
     assert!(
         matches!(world.brain().heard()[..], [ClientEvent::LiveStop]),
