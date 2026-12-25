@@ -1052,12 +1052,17 @@ mod tests {
         }
         let world = world(json!({"mode": "drive"}));
         hide(&world);
-        for (words, line) in [("open Notes", "open \"Notes\""), ("next song", "press nexttrack")] {
+        for (words, line) in [
+            ("open Notes", "open \"Notes\""),
+            ("next song", "press nexttrack"),
+            // It gets them out of what asks for a password.
+            ("escape", "press escape"),
+        ] {
             say(&world, words).await;
             assert_eq!(world.app.lines().last().unwrap(), line);
         }
         say(&world, "scroll down").await;
-        assert_eq!(world.app.lines().len(), 2, "nobody sees what it does");
+        assert_eq!(world.app.lines().len(), 3, "nobody sees what it does");
     }
 
     /// "Open Notes" is the first thing they try, and "report this" the way to tell us.

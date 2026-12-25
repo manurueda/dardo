@@ -201,11 +201,12 @@ fn chord(said: &str, platform: Platform) -> Option<String> {
 }
 
 fn click(words: &[&str]) -> Option<Intent> {
-    let ([how @ .., "here" | "there" | "it" | "that"] | how) = words;
+    let ([how @ .., "here" | "there" | "it" | "that" | "aqui" | "ahi" | "alli"] | how) = words;
+    let (["haz" | "da" | "dale", "un", how @ ..] | ["haz" | "da" | "dale", how @ ..] | how) = how;
     match how {
-        ["click"] => Some(Intent::Click),
-        ["double", "click"] | ["double-click"] => Some(Intent::DoubleClick),
-        ["right", "click"] | ["right-click"] => Some(Intent::RightClick),
+        ["click" | "clic" | "clica" | "pincha"] => Some(Intent::Click),
+        ["double", "click"] | ["double-click"] | ["doble", "clic" | "click"] => Some(Intent::DoubleClick),
+        ["right", "click"] | ["right-click"] | ["clic" | "click", "derecho"] => Some(Intent::RightClick),
         _ => None,
     }
 }

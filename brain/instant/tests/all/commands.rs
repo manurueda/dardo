@@ -143,6 +143,9 @@ fn presses_keys() {
             ("press cmd+t", "press cmd+t"),
             ("press command shift t", "press cmd+shift+t"),
             ("press the return key", "press return"),
+            ("escape", "press escape"),
+            ("press esc", "press escape"),
+            ("Pulsa la tecla escape.", "press escape"),
             ("press\u{a0}cmd+t", "press cmd+t"),
             ("press delete", "press backspace"),
             ("press comma", "press comma"),
@@ -174,6 +177,13 @@ fn clicks_only_where_the_user_points() {
         ("double click", "double 10 20"),
         ("right-click here", "click 10 20 right"),
         ("right \t\u{a0} click", "click 10 20 right"),
+        ("clic", "click 10 20"),
+        ("Haz clic aquí.", "click 10 20"),
+        ("dale click", "click 10 20"),
+        ("pincha ahí", "click 10 20"),
+        ("doble clic", "double 10 20"),
+        ("Haz un doble clic allí.", "double 10 20"),
+        ("haz clic derecho", "click 10 20 right"),
         ("scroll up", "scroll 10 20 up"),
     ] {
         assert_eq!(pointed(text), [line], "{text:?}");
@@ -183,7 +193,16 @@ fn clicks_only_where_the_user_points() {
         assert_eq!(refused, InstantError::NoPointer);
         assert!(refused.told(ENGLISH).starts_with("Point at what to click"));
     }
-    assert_for_the_model(MAC, &["click the Send button", "left click", "double"]);
+    assert_for_the_model(
+        MAC,
+        &[
+            "click the Send button",
+            "left click",
+            "double",
+            "haz clic en Enviar",
+            "haz",
+        ],
+    );
 }
 
 /// To say it stops everything, and whoever does that comes here afterwards.
