@@ -46,7 +46,7 @@ impl App {
         if self.others.first().is_none() || !self.view.settings.live {
             self.knows_who = false;
         } else if let Some(who) = self.yields().filter(|_| !self.knows_who) {
-            let says = (self.shown().notices.hears_after_the_call)(who);
+            let says = self.shown().notices.hears_after_the_call(who);
             self.knows_who = true;
             // They know when they can speak.
             self.greets = false;

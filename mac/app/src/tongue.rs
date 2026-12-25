@@ -1,19 +1,25 @@
 //! What answers them is in the language that they speak: how to stop something is
 //! of no use to them in another one.
 
-use dardo_language::Language;
+use dardo_language::{Texts, Written, texts};
 use dardo_stage::{Asks, Stops};
+use dardo_text::Language;
 use dardo_text::answers::ToSay;
 use dardo_text::tongue::Tongue;
 
 use crate::shortcut::esc;
 
 /// Of who reads this language in the windows, for what has words in two.
-pub fn of_a_reader(language: Option<Language>) -> Tongue {
-    match language {
+pub fn of_a_reader(language: Option<Written>) -> Tongue {
+    match language.and_then(|language| Language::of(language.code())) {
         Some(Language::Spanish) => Tongue::Spanish,
         _ => Tongue::English,
     }
+}
+
+/// What the windows say too, for who is told it in answer to what they said.
+pub fn texts_of(tongue: Tongue) -> &'static Texts {
+    texts(Written::of(tongue.language().code()))
 }
 
 /// A question, with the two answers in words of theirs.

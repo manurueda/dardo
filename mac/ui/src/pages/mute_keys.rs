@@ -8,7 +8,8 @@ use crate::own::Own;
 use crate::page::{Control, Item, ToPress, button, choice};
 
 /// To choose them. While they press others they can go back.
-pub fn keys(settings: &Settings, own: &Own, texts: &Texts) -> Control {
+pub fn keys(settings: &Settings, own: &Own, all: &dardo_language::Texts) -> Control {
+    let texts = &all.keys;
     if own.is_recording {
         return button(texts.cancel, |own| own.record(false));
     }
@@ -17,7 +18,7 @@ pub fn keys(settings: &Settings, own: &Own, texts: &Texts) -> Control {
     keys.dedup();
     let keys = keys
         .into_iter()
-        .map(|key| (Some(key.clone()), to_press(&key, own, texts)));
+        .map(|key| (Some(key.clone()), to_press(&key, own, all)));
     let others = (None, texts.others.to_owned().into());
     let keys = choice(keys.chain([others]).collect(), &Some(now), |key, own| match key {
         Some(TalkKey::ControlTwice) => own.change(|settings| settings.talk = None),
@@ -45,13 +46,14 @@ pub fn how_to_mute(settings: &Settings, own: &Own, texts: &Texts) -> String {
     }
     match now {
         TalkKey::ControlTwice => texts.how_with_control.into(),
-        TalkKey::Keys(keys) => (texts.how)(&keys.shown(&texts.names)),
+        TalkKey::Keys(keys) => texts.how(&keys.shown(&texts.names)),
     }
 }
 
-fn to_press(key: &TalkKey, own: &Own, texts: &Texts) -> Item {
+fn to_press(key: &TalkKey, own: &Own, all: &dardo_language::Texts) -> Item {
+    let texts = &all.keys;
     Item {
-        words: key.words(texts),
+        words: key.words(all),
         keys: Some(ToPress {
             keys: key.keys(&texts.names),
             short: key.shown(texts),
@@ -63,7 +65,7 @@ fn to_press(key: &TalkKey, own: &Own, texts: &Texts) -> Item {
 #[cfg(test)]
 mod tests {
     use dardo_app::{Modifier, Shortcut};
-    use dardo_language::{Language, texts};
+    use dardo_language::{Written, texts};
     use dardo_stage::keys::{Cap, Keys};
 
     use super::*;
@@ -74,7 +76,7 @@ mod tests {
     const OTHERS: &str = "Other keys…";
 
     fn shown(settings: &Settings, own: &Own) -> Page {
-        Page::from([bare(keys(settings, own, &texts(None).keys))])
+        Page::from([bare(keys(settings, own, texts(None)))])
     }
 
     fn trouble(settings: &Settings, own: &Own) -> Option<String> {
@@ -149,10 +151,11 @@ mod tests {
 
     #[test]
     fn they_are_called_as_the_keyboard_of_who_reads_it_calls_them() {
-        let spanish = &texts(Some(Language::Spanish)).keys;
+        let all = texts(Written::of("es"));
+        let spanish = &all.keys;
         let settings = with_keys("shift+cmd+space").settings;
         let mut own = Own::default();
-        let page = |own: &Own| Page::from([bare(keys(&settings, own, spanish))]);
+        let page = |own: &Own| Page::from([bare(keys(&settings, own, all))]);
         let (twice, theirs) = ("Control dos veces", "Mayúsculas, Comando y Espacio");
         assert_eq!(
             page(&own).options("Silenciar y volver a oír"),

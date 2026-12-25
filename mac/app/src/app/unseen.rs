@@ -147,12 +147,12 @@ fn asked_for(open: Option<&Open>, came: Came, texts: &Texts) -> String {
     let asked = open.and_then(Open::display).map(|display| {
         let (picture, screen) = (Options::default().picture_of(display), display.area);
         let picture = format!("{} x {}", picture.width, picture.height);
-        (texts.asked_for)(&picture, &format!("{} x {}", screen.w, screen.h))
+        texts.asked_for(&picture, &format!("{} x {}", screen.w, screen.h))
     });
     let asked = asked.as_deref().unwrap_or(texts.asked);
     match came {
-        Came::None { seconds } => (texts.none_in)(asked, seconds),
-        Came::Unreadable => (texts.came_unreadable)(asked),
+        Came::None { seconds } => texts.none_in(seconds, asked),
+        Came::Unreadable => texts.came_unreadable(asked),
     }
 }
 
@@ -174,7 +174,7 @@ pub(super) fn advice(hold: Hold, texts: &Texts) -> &'static str {
 mod tests {
     use std::collections::HashSet;
 
-    use dardo_language::{Language, WRITTEN, texts};
+    use dardo_language::Written;
 
     use super::*;
 
@@ -190,11 +190,11 @@ mod tests {
             Hold::CannotFollow,
             Hold::Unreadable,
         ];
-        for (_, texts) in WRITTEN {
-            let says = ALL.map(|hold| advice(hold, &texts.unseen));
+        for language in Written::all() {
+            let says = ALL.map(|hold| advice(hold, &language.texts().unseen));
             assert_eq!(HashSet::from(says).len(), ALL.len(), "{says:?}");
         }
-        let (english, spanish) = (&ENGLISH.unseen, &texts(Some(Language::Spanish)).unseen);
+        let (english, spanish) = (&ENGLISH.unseen, &Written::of("es").unwrap().texts().unseen);
         for hold in ALL {
             let is_there = hold == Hold::NoBounds;
             assert_eq!(advice(hold, english).contains("a password field"), is_there);

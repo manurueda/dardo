@@ -86,7 +86,7 @@ impl App {
         self.errands.cancel(&Errand::Download);
         self.view.speech = self.ports.brains.speech_models();
         let why = done.err().map(|why| match self.mind.online.is() {
-            true => (self.shown().notices.speech_model_failed)(&why),
+            true => self.shown().notices.speech_model_failed(&why),
             false => self.offline().into(),
         });
         // It is tried again and again, and the same reason is no news.

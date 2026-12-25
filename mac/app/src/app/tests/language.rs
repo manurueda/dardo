@@ -5,16 +5,19 @@ use super::updating::{pass, words};
 use super::whats_new::pauses;
 use super::*;
 
-const ENGLISH: Option<Language> = Some(Language::English);
-const SPANISH: Option<Language> = Some(Language::Spanish);
+const ENGLISH: Option<Written> = Some(Written::ENGLISH);
+
+fn spanish() -> Option<Written> {
+    Written::of("es")
+}
 
 /// The language of the card of what is new. What they can say stands on it in quotation
 /// marks, and each of the two has its own.
-fn on_the_card(world: &World) -> Option<Language> {
+fn on_the_card(world: &World) -> Option<Written> {
     let first = world.scene().whats_new.unwrap().remove(0).0;
     match (first.contains('“'), first.contains('«')) {
         (true, false) => ENGLISH,
-        (false, true) => SPANISH,
+        (false, true) => spanish(),
         _ => panic!("neither of them: {first}"),
     }
 }
@@ -102,9 +105,9 @@ async fn another_language_is_seen_at_once() {
     };
     assert!(problem().starts_with("macOS lets Dardo use only the apps you chose"));
 
-    assert_eq!(shows(Some("es")).await, SPANISH);
+    assert_eq!(shows(Some("es")).await, spanish());
     assert!(problem().starts_with("macOS solo deja"), "{}", problem());
-    assert_eq!(on_the_card(&world), SPANISH);
+    assert_eq!(on_the_card(&world), spanish());
 
     assert_eq!(shows(None).await, ENGLISH, "as their Mac is");
     assert!(problem().starts_with("macOS lets Dardo"));
@@ -118,7 +121,7 @@ async fn what_they_chose_holds_from_the_start() {
     (world.settings.welcomed, world.settings.shown_in) = (false, Some("es".into()));
     world.mac.languages.replace(vec!["en-GB".into()]);
     let world = world.hears().await;
-    assert_eq!(world.view().shown_in, SPANISH);
+    assert_eq!(world.view().shown_in, spanish());
     let steps = || world.scene().first_steps.unwrap().remove(0).0;
     assert_eq!(steps(), "Di «abre Notas»");
     words(&world, "user", "Open the notes of the meeting").await;

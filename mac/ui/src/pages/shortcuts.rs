@@ -5,7 +5,7 @@ use dardo_app::{View, of_a_reader};
 use dardo_instant::{already_means, is_taken, named, put, sentence, why_taken, written};
 use dardo_kernel::config::SpokenShortcut;
 use dardo_language::window::Texts;
-use dardo_language::{Language, texts};
+use dardo_language::{Written, texts};
 use dardo_text::tongue::Tongue;
 
 use super::capital;
@@ -13,8 +13,8 @@ use crate::own::{Draft, Own};
 use crate::page::{Mark, Page, Row, bare, button, field, label, line, sets, switch};
 
 pub fn page(view: &View, own: &Own) -> Page {
-    let quoted = texts(view.shown_in).learn.quoted;
-    let texts = &texts(view.shown_in).window;
+    let all_texts = texts(view.shown_in);
+    let texts = &all_texts.window;
     let (all, draft) = (&view.settings.shortcuts, &own.shortcut);
     let typed = |text: String, own: &mut Own| {
         // Who empties it writes a new one.
@@ -42,7 +42,8 @@ pub fn page(view: &View, own: &Own) -> Page {
     let numbers = switch(view.settings.numbers, sets(|settings, on| settings.numbers = on));
     rows.push(line(texts.numbers).noted(texts.that_tab).with(numbers));
     // They see the new one come.
-    rows.extend(all.iter().rev().map(|one| row(one, quoted(&capital(&one.says)), texts)));
+    let quoted = |says: &str| all_texts.writing.quoted(&capital(says));
+    rows.extend(all.iter().rev().map(|one| row(one, quoted(&one.says), texts)));
     Page(rows)
 }
 
@@ -53,7 +54,7 @@ fn row(one: &SpokenShortcut, says: String, texts: &Texts) -> Row {
         let gone = gone.clone();
         own.change(move |settings| settings.shortcuts.retain(|one| *one != gone));
     });
-    let remove = remove.named((texts.remove)(&says));
+    let remove = remove.named(texts.remove(&says));
     let change = move |own: &mut Own| {
         own.shortcut = Draft {
             text: sentence(&before),
@@ -85,12 +86,12 @@ fn read(draft: &Draft, all: &[SpokenShortcut], tongue: Tongue) -> Result<SpokenS
     }
 }
 
-fn what_is_wrong(wrong: Wrong, shown_in: Option<Language>) -> Row {
+fn what_is_wrong(wrong: Wrong, shown_in: Option<Written>) -> Row {
     let texts = &texts(shown_in).window;
     let tongue = of_a_reader(shown_in);
     let row = |why: String| label(why).marked(Mark::Failed).loose();
     match wrong {
-        Wrong::Unclear => row((texts.write_like)(texts.shortcut_like)),
+        Wrong::Unclear => row(texts.write_like(texts.shortcut_like)),
         Wrong::Taken(says) => row(why_taken(&says, tongue)),
         Wrong::There(there, new) => {
             let change = button(texts.change_it, move |own| keep(new.clone(), own));
@@ -112,6 +113,7 @@ fn keep(new: SpokenShortcut, own: &mut Own) {
 #[cfg(test)]
 mod tests {
     use dardo_app::Settings;
+    use dardo_text::Language;
 
     use super::*;
     use crate::testing::samples::with_shortcuts;
@@ -258,7 +260,7 @@ mod tests {
     #[test]
     fn who_reads_spanish_is_told_in_spanish_what_is_wrong() {
         let mut seen = Seen::with(&MINE);
-        seen.view.shown_in = Some(Language::Spanish);
+        seen.view.shown_in = Written::of("es");
         for (text, why) in [
             ("correo", "Escríbelo así: Cuando diga «correo», abre Gmail"),
             (

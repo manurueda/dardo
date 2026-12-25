@@ -1,0 +1,532 @@
+//! The texts as Rust: a type for each table of the English file, and a value of all of them for
+//! each language. A text without a gap is a field, and one with gaps a method that has them by
+//! name: `texts.window.quit` and `texts.window.updating(version)`.
+
+use crate::check::{gaps_of_the_head, wrong};
+use crate::form::Form;
+use crate::gaps::{self, COUNT, KEYS, Part};
+use crate::language::{HEAD, Language, Languages, Text, is_a_text};
+use crate::line::Value;
+
+/// What the English file has at one name.
+enum Node<'a> {
+    Table(Table<'a>),
+    Text(Text<'a>),
+    /// `true`, `2026-12-25`.
+    Sign(&'a str),
+}
+
+/// By their names, as the file has them.
+#[derive(Default)]
+struct Table<'a>(Vec<(&'a str, Node<'a>)>);
+
+/// How the program has a text.
+enum Kind<'a> {
+    /// As it is.
+    Plain,
+    /// Two halves, with the keys between them.
+    Around,
+    /// To be filled in. Some of it may be missing: then the text is another one.
+    Filled { gaps: Vec<&'a str>, may_lack: Vec<&'a str> },
+}
+
+impl<'a> Table<'a> {
+    fn put(&mut self, place: &'a [String], node: Node<'a>) {
+        let [name, rest @ ..] = place else { return };
+        if rest.is_empty() {
+            return self.0.push((name, node));
+        }
+        if self.find(name).is_none() {
+            self.0.push((name, Node::Table(Table::default())));
+        }
+        let mut tables = self.0.iter_mut().filter_map(|(other, node)| match node {
+            Node::Table(table) if *other == name.as_str() => Some(table),
+            _ => None,
+        });
+        if let Some(table) = tables.next() {
+            table.put(rest, node);
+        }
+    }
+
+    fn find(&self, name: &str) -> Option<&Node<'a>> {
+        self.0.iter().find(|(other, _)| *other == name).map(|(_, node)| node)
+    }
+
+    fn names(&self) -> Vec<&'a str> {
+        self.0.iter().map(|(name, _)| *name).collect()
+    }
+
+    fn tables(&self) -> impl Iterator<Item = (&'a str, &Table<'a>)> {
+        self.0.iter().filter_map(|(name, node)| match node {
+            Node::Table(table) => Some((*name, table)),
+            Node::Text(_) | Node::Sign(_) => None,
+        })
+    }
+
+    /// A line, and all of it.
+    fn is_told(&self) -> bool {
+        self.names() == ["short", "full"]
+    }
+
+    /// It has things that one can say, or it is a version: both are in a list.
+    fn is_listed(&self) -> bool {
+        self.find("title").is_some_and(|_| self.tables().next().is_some()) || self.find("date").is_some()
+    }
+}
+
+impl<'a> Kind<'a> {
+    fn of(text: &Text<'a>) -> Kind<'a> {
+        match &text.gaps()[..] {
+            [] => Kind::Plain,
+            [KEYS] if text.forms.len() == 1 => Kind::Around,
+            gaps => Kind::Filled {
+                gaps: gaps.to_vec(),
+                may_lack: text.may_lack(),
+            },
+        }
+    }
+}
+
+/// `written` in `dardo-language`.
+pub fn rust(all: &Languages) -> String {
+    let texts = all.english().texts();
+    let mut english = Table::default();
+    for said in all.english().file.said().filter(|said| is_a_text(&said.place)) {
+        if let Value::Sign(sign) = &said.value {
+            english.put(&said.place, Node::Sign(sign));
+        } else if let Some(text) = texts.iter().find(|text| Form::split(&said.place).0 == text.place)
+            && said.place == text.forms[0].0.of(text.place)
+        {
+            english.put(text.place, Node::Text(text.clone()));
+        }
+    }
+    let mut out = String::from("// Out of the files in `texts`, by build.rs.\n\n");
+    types(&english, &mut out);
+    for language in all.all() {
+        value(all, language, &english, &mut out);
+    }
+    let names: Vec<_> = all
+        .all()
+        .iter()
+        .map(|language| format!("&{}", constant(&language.code)))
+        .collect();
+    let count = names.len();
+    out + &format!("pub static WRITTEN: [&Texts; {count}] = [{}];\n", names.join(", "))
+}
+
+/// `pt-BR` is `PT_BR`.
+fn constant(code: &str) -> String {
+    code.replace('-', "_").to_uppercase()
+}
+
+/// `used_for` is `UsedFor`.
+fn type_name(name: &str) -> String {
+    let words = name.split('_').map(|word| {
+        let (first, rest) = word.split_at(1.min(word.len()));
+        first.to_uppercase() + rest
+    });
+    words.collect()
+}
+
+// ------------------------------------------------------------------------------- the types
+
+fn types(english: &Table, out: &mut String) {
+    let mut fields = String::from("    pub writing: crate::writing::Writing,\n");
+    for (topic, table) in english.tables() {
+        fields += &format!("    pub {topic}: {topic}::Texts,\n");
+        *out += &format!("pub mod {topic} {{\n");
+        type_of("Texts", table, out);
+        *out += "}\n\n";
+    }
+    *out += &format!("#[derive(Debug)]\npub struct Texts {{\n{fields}}}\n\n");
+}
+
+fn type_of(name: &str, table: &Table, out: &mut String) {
+    let (mut fields, mut methods) = (String::new(), String::new());
+    for (name, node) in &table.0 {
+        match node {
+            Node::Text(text) => match Kind::of(text) {
+                Kind::Plain => fields += &format!("    pub {name}: &'static str,\n"),
+                Kind::Around => fields += &format!("    pub {name}: crate::Around,\n"),
+                Kind::Filled { gaps, may_lack } => {
+                    fields += &format!("    pub(super) {name}: crate::sentence::Sentence,\n");
+                    methods += &method(name, &gaps, &may_lack);
+                }
+            },
+            Node::Table(table) if table.is_listed() => (),
+            Node::Table(table) if table.is_told() => {
+                let is_plain = matches!(table.find("full"), Some(Node::Text(full)) if full.gaps().is_empty());
+                let told = if is_plain { "Told" } else { "Failed" };
+                fields += &format!("    pub {name}: crate::{told},\n");
+            }
+            Node::Table(table) => {
+                fields += &format!("    pub {name}: {},\n", type_name(name));
+                type_of(&type_name(name), table, out);
+            }
+            Node::Sign(_) => (),
+        }
+    }
+    if let Some((_, listed)) = table.tables().find(|(_, table)| table.is_listed()) {
+        fields += match listed.find("date") {
+            Some(_) => "    pub versions: &'static [crate::news::Version],\n",
+            None => "    pub groups: &'static [crate::learn::Group],\n",
+        };
+    }
+    *out += &format!("#[derive(Debug)]\npub struct {name} {{\n{fields}}}\n\n");
+    if !methods.is_empty() {
+        *out += &format!("impl {name} {{\n{methods}}}\n\n");
+    }
+}
+
+/// The number says which form it is, and what is not there does, too.
+fn method(name: &str, gaps: &[&str], may_lack: &[&str]) -> String {
+    let filled: Vec<_> = gaps.iter().filter(|gap| **gap != KEYS).collect();
+    let mut takes = String::new();
+    let mut gives = vec![];
+    for gap in &filled {
+        let (kind, given) = match **gap {
+            COUNT => ("u64", "&count.to_string()".to_owned()),
+            gap if may_lack.contains(&gap) => ("Option<&str>", format!("{gap}.unwrap_or_default()")),
+            gap => ("&str", gap.to_owned()),
+        };
+        takes += &format!(", {gap}: {kind}");
+        gives.push(given);
+    }
+    let is_there: Vec<_> = may_lack.iter().map(|gap| format!("{gap}.is_some()")).collect();
+    let form = match (gaps.contains(&COUNT), &is_there[..]) {
+        (true, _) => "after(count)".to_owned(),
+        (false, []) => "whole()".to_owned(),
+        (false, there) => format!("whole_if({})", there.join(" && ")),
+    };
+    let (gives_back, fills) = match gaps.contains(&KEYS) {
+        true => ("[String; 2]", "around"),
+        false => ("String", "filled"),
+    };
+    format!(
+        "    pub fn {name}(&self{takes}) -> {gives_back} {{\n        crate::sentence::{fills}(self.{name}.{form}, &[{}])\n    }}\n",
+        gives.join(", ")
+    )
+}
+
+// ------------------------------------------------------------------------------ the values
+
+fn value(all: &Languages, language: &Language, english: &Table, out: &mut String) {
+    let name = constant(&language.code);
+    *out += &format!("const FORM_{name}: fn(u64) -> usize = {};\n", language.rules.rust());
+    *out += &format!(
+        "static {name}: Texts = Texts {{\n    writing: {},\n",
+        writing(all, language)
+    );
+    for (topic, table) in english.tables() {
+        let fields = Values { all, language, topic }.fields(table);
+        *out += &format!("    {topic}: {topic}::Texts {{\n{fields}    }},\n");
+    }
+    *out += "};\n\n";
+}
+
+struct Values<'a> {
+    all: &'a Languages,
+    language: &'a Language,
+    topic: &'a str,
+}
+
+impl Values<'_> {
+    fn fields(&self, table: &Table) -> String {
+        let mut fields = String::new();
+        let mut listed = vec![];
+        for (name, node) in &table.0 {
+            let value = match node {
+                Node::Text(text) => self.text(text),
+                Node::Table(table) if table.is_listed() => {
+                    listed.push((*name, table));
+                    continue;
+                }
+                Node::Table(table) if table.is_told() => {
+                    let is_plain = matches!(table.find("full"), Some(Node::Text(full)) if full.gaps().is_empty());
+                    let told = if is_plain { "Told" } else { "Failed" };
+                    format!("crate::{told} {{\n{}}}", self.fields(table))
+                }
+                Node::Table(table) => format!("{}::{} {{\n{}}}", self.topic, type_name(name), self.fields(table)),
+                Node::Sign(_) => continue,
+            };
+            fields += &format!("{name}: {value},\n");
+        }
+        if let Some((_, first)) = listed.first() {
+            let is_version = first.find("date").is_some();
+            let list: String = listed.iter().map(|(name, table)| self.listed(name, table)).collect();
+            fields += &format!("{}: &[\n{list}],\n", if is_version { "versions" } else { "groups" });
+        }
+        fields
+    }
+
+    /// A group of what one can say, or a version.
+    fn listed(&self, name: &str, table: &Table) -> String {
+        let things = |table: &Table| table.tables().map(|(_, thing)| self.thing(thing)).collect::<String>();
+        if let Some(Node::Sign(date)) = table.find("date") {
+            let date: Vec<_> = date.split('-').map(|number| number.trim_start_matches('0')).collect();
+            let new = match table.find("new") {
+                Some(Node::Table(new)) => things(new),
+                _ => String::new(),
+            };
+            let better: String = match table.find("better") {
+                Some(Node::Table(better)) => better
+                    .0
+                    .iter()
+                    .map(|(_, node)| self.plain(Some(node)) + ",\n")
+                    .collect(),
+                _ => String::new(),
+            };
+            return format!(
+                "crate::news::Version {{ number: {name:?}, date: crate::news::on({}), new: &[\n{new}], better: \
+                 &[\n{better}] }},\n",
+                date.join(", ")
+            );
+        }
+        let title = self.plain(table.find("title"));
+        format!(
+            "crate::learn::Group {{ title: {title}, things: &[\n{}] }},\n",
+            things(table)
+        )
+    }
+
+    fn thing(&self, thing: &Table) -> String {
+        let how = match thing.find("first") {
+            Some(first) => format!("Needs({})", self.plain(Some(first))),
+            None if thing.find("tried").is_some() => "Tried".into(),
+            None if thing.find("mutes").is_some() => "Mutes".into(),
+            None if thing.find("pressed").is_some() => "Pressed".into(),
+            None => "Always".into(),
+        };
+        let [says, does] = ["says", "does"].map(|name| self.plain(thing.find(name)));
+        format!("crate::learn::Thing {{ says: {says}, does: {does}, how: crate::learn::How::{how} }},\n")
+    }
+
+    /// One without gaps. What is not there is empty.
+    fn plain(&self, node: Option<&Node>) -> String {
+        match node {
+            Some(Node::Text(text)) => self.text(text),
+            _ => "\"\"".into(),
+        }
+    }
+
+    fn text(&self, text: &Text) -> String {
+        let (language, forms) = self.said(text);
+        let whole = forms.last().map_or("", |(_, words)| *words);
+        match Kind::of(text) {
+            Kind::Plain => format!("{whole:?}"),
+            Kind::Around => {
+                let (before, after) = whole.split_once(&format!("{{{KEYS}}}")).unwrap_or((whole, ""));
+                format!("[{before:?}, {after:?}]")
+            }
+            Kind::Filled { gaps, .. } => {
+                let gaps: Vec<_> = gaps.into_iter().filter(|gap| *gap != KEYS).collect();
+                let written = |words: &str| parts(words, &gaps);
+                let none = forms.iter().find(|(form, _)| *form == Form::Nothing);
+                let none = none.map_or("None".to_owned(), |(_, words)| format!("Some({})", written(words)));
+                let forms = forms.iter().filter(|(form, _)| *form != Form::Nothing);
+                let forms: Vec<_> = forms.map(|(_, words)| written(words)).collect();
+                let form = constant(&language.code);
+                format!(
+                    "crate::sentence::Sentence {{ none: {none}, forms: &[{}], form: FORM_{form} }}",
+                    forms.join(", ")
+                )
+            }
+        }
+    }
+
+    /// The text of this language, or of the one that it is read in there: with the rules of
+    /// the same.
+    fn said<'a>(&'a self, text: &Text<'a>) -> (&'a Language, Vec<(Form, &'a str)>) {
+        let room = self.all.english().room(text.place);
+        let there = |language: &'a Language| {
+            let forms = text.needed(&language.rules).into_iter().map(|(form, numbers)| {
+                let words = language.text(&form.of(text.place))?;
+                wrong(words, text, form, &numbers, room)
+                    .is_none()
+                    .then_some((form, words))
+            });
+            Some((language, forms.collect::<Option<Vec<_>>>()?))
+        };
+        let mut ways = self.all.ways(self.language).into_iter();
+        ways.find_map(there)
+            .unwrap_or_else(|| (self.all.english(), text.forms.clone()))
+    }
+}
+
+/// `gaps`: in the order in which the program gives them.
+fn parts(words: &str, gaps: &[&str]) -> String {
+    let parts = gaps::parts(words)
+        .unwrap_or_default()
+        .into_iter()
+        .map(|part| match part {
+            Part::Words(words) => format!("Words({words:?})"),
+            Part::Gap(KEYS) => "Keys".into(),
+            Part::Gap(gap) => format!(
+                "Gap({})",
+                gaps.iter().position(|other| *other == gap).unwrap_or_default()
+            ),
+        });
+    format!("&[{}]", parts.collect::<Vec<_>>().join(", "))
+}
+
+/// How it writes a list, a day, a number.
+fn writing(all: &Languages, language: &Language) -> String {
+    let find = |name: &str| all.ways(language).into_iter().find_map(|language| language.head(name));
+    let text = |name: &str| match find(name) {
+        Some(Value::Text(text)) => text.clone(),
+        _ => String::new(),
+    };
+    let texts = |value: Option<&Value>| match value {
+        Some(Value::Texts(texts)) => format!("&{texts:?}"),
+        _ => "&[]".into(),
+    };
+    let also = texts(language.head("also"));
+    let mut fields = format!(
+        "code: {:?}, name: {:?}, also: {also}",
+        language.code,
+        own_name(language)
+    );
+    for name in ["comma", "decimal"] {
+        fields += &format!(", {name}: {:?}", text(name));
+    }
+    for name in [
+        "quotes",
+        "and",
+        "date",
+        "date_with_year",
+        "short_date",
+        "time",
+        "time_of_twelve",
+    ] {
+        fields += &format!(", {name}: {}", parts(&text(name), gaps_of_the_head(name)));
+    }
+    for name in ["months", "short_months", "halves"] {
+        fields += &format!(", {name}: {}", texts(find(name)));
+    }
+    // They go with the "and" that is written there.
+    let list = all
+        .ways(language)
+        .into_iter()
+        .find(|language| language.head("and").is_some());
+    let of_the_list = |name: &str| list.and_then(|language| language.head(name));
+    let other = match of_the_list("other_and") {
+        Some(Value::Text(other)) => parts(other, gaps_of_the_head("other_and")),
+        _ => "&[]".into(),
+    };
+    let [before, not_before] = ["other_and_before", "other_and_not_before"].map(|name| texts(of_the_list(name)));
+    fields += &format!(", other_and: {other}, other_and_before: {before}, other_and_not_before: {not_before}");
+    format!("crate::writing::Writing {{ {fields} }}")
+}
+
+fn own_name(language: &Language) -> &str {
+    match language.head("name") {
+        Some(Value::Text(name)) => name,
+        _ => &language.code,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const ENGLISH: &str = "\
+[language]
+name = \"English\"
+quotes = \"“{text}”\"
+
+[language.forms]
+one = \"n = 1\"
+
+[window]
+quit = \"Quit\"
+to_talk = \"Press {drawn_keys} to talk\"
+steps.none = \"No steps\"
+steps.one = \"{count} step\"
+steps.other = \"{count} steps\"
+pressed.none = \"Pressed {drawn_keys}\"
+pressed.other = \"Pressed {drawn_keys} in {into}\"
+no_sound.short = \"No sound\"
+no_sound.full = \"No sound: {why}.\"
+
+[learn]
+try_it = \"Try it\"
+
+[learn.talk]
+title = \"Talk\"
+milk.says = \"Put milk on my list\"
+milk.tried = true
+
+[news.\"0.4.8\"]
+date = 2026-12-05
+better.look = \"A new look\"
+";
+    const POLISH: &str = "\
+[language]
+name = \"Polski\"
+also = [\"szl\"]
+
+[language.forms]
+one = \"n = 1\"
+few = \"n % 10 = 2..4 and n % 100 != 12..14\"
+
+[window]
+quit = \"Zakończ\"
+to_talk = \"Powiedz coś\"
+steps.none = \"Nic\"
+steps.one = \"{count} krok\"
+steps.few = \"{count} kroki\"
+";
+
+    fn written(others: &[(&str, &str)]) -> String {
+        let files: Vec<_> = others.iter().copied().chain([("en", ENGLISH)]).collect();
+        rust(&Languages::of(&files).unwrap())
+    }
+
+    #[test]
+    fn a_text_is_a_field_and_one_with_gaps_takes_them_by_name() {
+        let rust = written(&[]);
+        for line in [
+            "pub mod window {",
+            "    pub quit: &'static str,",
+            "    pub to_talk: crate::Around,",
+            "    pub(super) steps: crate::sentence::Sentence,",
+            "    pub fn steps(&self, count: u64) -> String {",
+            "        crate::sentence::filled(self.steps.after(count), &[&count.to_string()])",
+            "    pub fn pressed(&self, into: Option<&str>) -> [String; 2] {",
+            "        crate::sentence::around(self.pressed.whole_if(into.is_some()), &[into.unwrap_or_default()])",
+            "    pub no_sound: crate::Failed,",
+            "    pub groups: &'static [crate::learn::Group],",
+            "    pub versions: &'static [crate::news::Version],",
+            "const FORM_EN: fn(u64) -> usize = |n| if matches!(n, 1..=1) { 0 } else { 1 };",
+            "to_talk: [\"Press \", \" to talk\"],",
+            "crate::learn::Thing { says: \"Put milk on my list\", does: \"\", how: crate::learn::How::Tried },",
+            "crate::news::Version { number: \"0.4.8\", date: crate::news::on(2026, 12, 5), new: &[",
+            "\"A new look\",",
+            "pub static WRITTEN: [&Texts; 1] = [&EN];",
+        ] {
+            assert!(rust.lines().any(|there| there == line), "{line}\n\nis not in\n\n{rust}");
+        }
+    }
+
+    #[test]
+    fn what_a_language_lacks_or_has_wrong_is_in_english_with_the_rules_of_english() {
+        let rust = written(&[("pl", POLISH)]);
+        let (_, polish) = rust.split_once("static PL: Texts").unwrap();
+        for line in [
+            "quit: \"Zakończ\",",
+            // It has no keys in it.
+            "to_talk: [\"Press \", \" to talk\"],",
+            // One of its forms is missing.
+            "steps: crate::sentence::Sentence { none: Some(&[Words(\"No steps\")]), forms: &[&[Gap(0), \
+             Words(\" step\")], &[Gap(0), Words(\" steps\")]], form: FORM_EN },",
+        ] {
+            assert!(
+                polish.lines().any(|there| there == line),
+                "{line}\n\nis not in\n\n{polish}"
+            );
+        }
+        assert!(rust.contains("code: \"pl\", name: \"Polski\", also: &[\"szl\"]"));
+        assert!(rust.contains("quotes: &[Words(\"“\"), Gap(0), Words(\"”\")]"));
+        assert!(rust.ends_with("pub static WRITTEN: [&Texts; 2] = [&EN, &PL];\n"));
+    }
+}

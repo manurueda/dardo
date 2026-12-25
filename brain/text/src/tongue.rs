@@ -131,12 +131,17 @@ impl Tongue {
         }
     }
 
-    /// What they can say to it, in words of theirs.
-    pub fn to_say(self) -> &'static ToSay {
-        to_say(match self {
+    /// The one that they say things in, or English where nobody knows it.
+    pub fn language(self) -> Language {
+        match self {
             Tongue::Other(language) => language,
             _ => self.pick([Language::English, Language::Spanish]),
-        })
+        }
+    }
+
+    /// What they can say to it, in words of theirs.
+    pub fn to_say(self) -> &'static ToSay {
+        to_say(self.language())
     }
 
     /// A name from elsewhere. It cannot end its quotes and go on in words that

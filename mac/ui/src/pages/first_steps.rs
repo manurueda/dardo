@@ -103,7 +103,7 @@ pub fn page(view: &View) -> Page {
     let head = [bare(dart()).leading().loose(), title(texts.title)];
     let claude = view.claude.as_ref();
     let sharing = view.sharing.as_ref();
-    let sent = || Some(sharing?.sentence(&view.settings, &all.sharing));
+    let sent = || Some(sharing?.sentence(&view.settings, all));
     let text = claude.and_then(|claude| claude.sentence(&all.claude)).or_else(sent);
     let text = text.map(|text| sentence(text).loose().close());
     let needs = NEEDS.map(|lack| need(view, lack, texts));
@@ -149,7 +149,7 @@ fn way_on(view: &View, texts: &Texts) -> Option<Row> {
 
 #[cfg(test)]
 mod tests {
-    use dardo_language::Language;
+    use dardo_language::Written;
 
     use super::*;
     use crate::testing::samples::{installed, offline, ready, without_claude};
@@ -198,7 +198,7 @@ mod tests {
     #[test]
     fn who_reads_spanish_agrees_to_it_in_spanish() {
         let view = |view: View| View {
-            shown_in: Some(Language::Spanish),
+            shown_in: Written::of("es"),
             ..view
         };
         let first = page(&view(installed()));

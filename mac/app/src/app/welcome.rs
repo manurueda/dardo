@@ -55,7 +55,7 @@ impl First {
             First::Write => welcome.write.into(),
             First::Mute => match keys? {
                 TalkKey::ControlTwice => welcome.mute_with_control.into(),
-                TalkKey::Keys(keys) => (welcome.mute)(&keys.shown(&texts.keys.names)),
+                TalkKey::Keys(keys) => welcome.mute(&keys.shown(&texts.keys.names)),
             },
             First::Report => welcome.report.into(),
         })
@@ -175,7 +175,7 @@ impl App {
 /// How far its speech model is, or why that does not come.
 fn loads(download: &Download, texts: &Texts) -> String {
     match &download.share {
-        Ok(share) => (texts.welcome.loads)(100.0 * share),
+        Ok(share) => texts.welcome.loads(&format!("{:.0}", 100.0 * share)),
         Err(why) => why.clone(),
     }
 }

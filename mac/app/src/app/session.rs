@@ -32,7 +32,7 @@ impl Broken {
         match self {
             Broken::CannotBeStopped(why) => Notice::new(texts.cannot_be_stopped, why),
             Broken::SettingsFile(why) => Notice::new(texts.settings_file, why),
-            Broken::Stopped(why) => Notice::new(texts.stopped, (texts.stopped_because)(why.as_deref())),
+            Broken::Stopped(why) => Notice::new(texts.stopped, texts.stopped_because(why.as_deref())),
         }
     }
 }
@@ -165,7 +165,7 @@ impl App {
     /// What the user has to put right.
     pub(super) fn problem(&self, texts: &Texts) -> Option<Problem> {
         let provider = self.not_ready().and_then(|provider| {
-            let short = (texts.notices.not_ready)(&provider.name);
+            let short = texts.notices.not_ready(&provider.name);
             Some(Problem {
                 notice: Notice::new(&short, provider.problem.as_ref()?),
                 fix: Fix::Models,

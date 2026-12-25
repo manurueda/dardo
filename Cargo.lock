@@ -704,7 +704,7 @@ dependencies = [
 name = "dardo-language"
 version = "0.0.0"
 dependencies = [
- "dardo-text",
+ "dardo-translate",
 ]
 
 [[package]]
@@ -954,6 +954,13 @@ dependencies = [
  "fancy-regex",
  "icu_normalizer",
  "serde_json",
+]
+
+[[package]]
+name = "dardo-translate"
+version = "0.0.0"
+dependencies = [
+ "toml",
 ]
 
 [[package]]

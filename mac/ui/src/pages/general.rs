@@ -2,7 +2,7 @@
 
 use dardo_app::{Settings, View, Wish};
 use dardo_language::window::Texts;
-use dardo_language::{WRITTEN, texts};
+use dardo_language::{Written, texts};
 use dardo_stage::TextSize;
 use dardo_voice::login_item::State;
 
@@ -105,8 +105,7 @@ fn in_screenshots(settings: &Settings, texts: &Texts) -> Row {
 
 /// Of the windows and the cards. What it answers is in the language that they speak.
 fn language(settings: &Settings, texts: &Texts) -> Row {
-    let written = WRITTEN.into_iter();
-    let written = written.map(|(language, _)| (Some(language.code().to_owned()), language.name().to_owned()));
+    let written = Written::all().map(|language| (Some(language.code().to_owned()), language.name().to_owned()));
     let usual = (None, texts.as_this_mac.to_owned());
     let options: Vec<_> = [usual].into_iter().chain(written).collect();
     let choose = sets(|settings, code| settings.shown_in = code);
@@ -118,7 +117,6 @@ fn language(settings: &Settings, texts: &Texts) -> Row {
 mod tests {
     use std::sync::Arc;
 
-    use dardo_language::Language;
     use dardo_voice::Input;
 
     use super::*;
@@ -190,7 +188,7 @@ mod tests {
 
     #[test]
     fn a_language_has_the_name_that_its_people_give_it() {
-        let options = |shown_in: Option<Language>| {
+        let options = |shown_in: Option<Written>| {
             let settings = Settings {
                 shown_in: shown_in.map(|language| language.code().to_owned()),
                 ..Settings::default()
@@ -208,7 +206,7 @@ mod tests {
         let (names, chosen) = options(None);
         assert_eq!(names, ["As this Mac", "English", "Español"]);
         assert_eq!(chosen.as_deref(), Some("As this Mac"));
-        let (names, chosen) = options(Some(Language::Spanish));
+        let (names, chosen) = options(Written::of("es"));
         assert_eq!(names, ["El de este Mac", "English", "Español"]);
         assert_eq!(chosen.as_deref(), Some("Español"));
     }

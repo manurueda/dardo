@@ -4,7 +4,7 @@
 use dardo_app::Wish;
 use dardo_app::words::{self, Came, Keyed};
 use dardo_language::window::Texts;
-use dardo_language::{ENGLISH, Language, texts};
+use dardo_language::{ENGLISH, Written, texts};
 use dardo_protocol::brain::{By, End, Order, OrderBegan, OrderLine};
 
 use super::{apart, capital, with_a_note};
@@ -12,7 +12,7 @@ use crate::clock::Clock;
 use crate::page::{Mark, Page, Row, bare, button, line, picture, sentence};
 
 /// Its line among others. `when`: what they do not say of that yet.
-pub fn line_of(order: &Order, when: String, reads: Option<Language>) -> Row {
+pub fn line_of(order: &Order, when: String, reads: Option<Written>) -> Row {
     // Nothing is to be said of what is done.
     let mark = sign(order).filter(|sign| *sign == Mark::Failed);
     let row = line(words::asked(order, reads)).noted(when);
@@ -20,7 +20,7 @@ pub fn line_of(order: &Order, when: String, reads: Option<Language>) -> Row {
 }
 
 /// The same of one that goes on.
-pub fn line_of_open(order: &OrderBegan, when: String, reads: Option<Language>) -> Row {
+pub fn line_of_open(order: &OrderBegan, when: String, reads: Option<Written>) -> Row {
     line(words::asks(order, reads)).noted(when).marked(Mark::Runs)
 }
 
@@ -73,7 +73,7 @@ fn began(order: &Order, texts: &Texts) -> &'static str {
 
 fn when(order: &Order, clock: &Clock, texts: &Texts) -> String {
     let [day, time] = [clock.day_name(order.at), clock.time(order.at)];
-    (texts.when)(&day, &time, order.app.as_deref())
+    texts.when(order.app.as_deref(), &day, &time)
 }
 
 /// Each with how long it was after the one before it, and under one that opened
@@ -90,7 +90,7 @@ fn lines(order: &Order, clock: &Clock) -> Vec<Row> {
 }
 
 /// Its sign says whether it worked. Why it did not is in what "Copy" gives.
-fn one_of_them(did: &OrderLine, took: String, reads: Option<Language>) -> Row {
+fn one_of_them(did: &OrderLine, took: String, reads: Option<Written>) -> Row {
     let row = match words::keyed(did, reads) {
         Some(Keyed { did, keys, there }) => line(did).keyed(keys, there),
         None => line(words::did(did, reads)),
@@ -331,7 +331,7 @@ mod tests {
     #[test]
     fn it_can_be_copied_into_a_report() {
         let mut own = own();
-        own.clock.language = Some(Language::Spanish);
+        own.clock.language = Written::of("es");
         page_of(&dentist(), &own.clock).press("Copiar", &mut own);
         let [Todo::Copy(text)] = &own.todo[..] else {
             panic!("it is copied")

@@ -20,7 +20,7 @@ mod windows {
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::time::{Duration, Instant};
 
-    use dardo_language::Language;
+    use dardo_language::Written;
     use dardo_lines::testing::line;
     use dardo_protocol::Label;
     use dardo_protocol::brain::InkShape;
@@ -2003,7 +2003,7 @@ mod windows {
     fn the_user_closes_what_they_have_to_do(marker: MainThreadMarker) {
         let mut world = World::new(marker);
         world.stage.choose(Choices {
-            shown_in: Some(Language::Spanish),
+            shown_in: Written::of("es"),
             ..Choices::default()
         });
         world.has_to_do(&TO_DO, 0);

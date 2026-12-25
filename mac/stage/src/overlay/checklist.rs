@@ -184,7 +184,7 @@ impl Checklist {
         });
         let entries: Vec<_> = entries.collect();
         if list.more > 0 {
-            let says = (words.more)(list.more);
+            let says = words.more(list.more as u64);
             let pale = Words::new(&says, Style::Body, large.look.pale());
             let (layer, size) = row(large, &pale, widest - WORDS, is_from_right);
             let line = column.put(&layer, size, form.before + WORDS);

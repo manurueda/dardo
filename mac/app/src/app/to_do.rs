@@ -1,9 +1,8 @@
 //! What the user has to do, when they ask for it.
 
-use dardo_language::{Language, texts};
-
 use super::App;
 use crate::show::now;
+use crate::tongue::texts_of;
 
 impl App {
     /// It is on its card. Only who wants to hear their answers gets the same words
@@ -17,8 +16,7 @@ impl App {
         if stage.show_to_do(now()) {
             return self.reads(&all.join("\n"));
         }
-        let empty = [Language::English, Language::Spanish].map(|one| texts(Some(one)).list.empty);
-        let empty = self.tongue.pick(empty);
+        let empty = texts_of(self.tongue).list.empty;
         stage.say(empty, now());
         self.reads(empty);
     }

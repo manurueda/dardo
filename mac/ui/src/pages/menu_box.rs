@@ -44,7 +44,7 @@ fn head(view: &View, own: &Own, texts: &Texts) -> Row {
     };
     let row = line(says).marked(Mark::Dart(light(view.status()))).loose();
     let live = switch(view.settings.live, |on, own| own.wish(Wish::Live(on)));
-    let keys = keys(&view.settings, own, &texts.keys);
+    let keys = keys(&view.settings, own, texts);
     let row = row.with(keys).with(live.named(texts.menu_box.live));
     row.hinted(how_to_mute(&view.settings, own, &texts.keys))
 }
@@ -149,7 +149,7 @@ mod tests {
 
     use dardo_app::{Missing, Notice, Problem, Way};
     use dardo_data::Lack;
-    use dardo_language::Language;
+    use dardo_language::Written;
     use dardo_protocol::Label;
     use dardo_protocol::brain::{End, OrderBegan, Tokens};
 
@@ -247,7 +247,7 @@ mod tests {
 
     #[test]
     fn who_reads_spanish_reads_all_of_it_in_spanish() {
-        let shown_in = Some(Language::Spanish);
+        let shown_in = Written::of("es");
         let mut own = own();
         own.clock.language = shown_in;
         let view = |view: View| View { shown_in, ..view };

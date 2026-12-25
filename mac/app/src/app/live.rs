@@ -260,7 +260,7 @@ impl App {
             Some(Need::Talker) => Some(Notice::told(texts.nobody_runs_live)),
             Some(Need::Voice) => {
                 let config = &self.thinker.as_ref()?.config;
-                let why = (texts.keeps_voice_because)(&config.live_provider, &config.stt);
+                let why = texts.keeps_voice_because(&config.live_provider, &config.stt);
                 Some(Notice::new(texts.keeps_voice, why))
             }
             Some(Need::SpeechModel) => Some(self.no_speech_model(texts)),

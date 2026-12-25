@@ -46,7 +46,7 @@ impl App {
         let hears = self.microphone.as_ref().filter(|microphone| microphone.is_open());
         match (hears, self.yields(), &self.live) {
             (Some(microphone), ..) if !microphone.is_live() || !self.view.settings.live => Talk::Held,
-            (_, Some(who), _) => Talk::Waits((self.shown().notices.on_a_call)(who)),
+            (_, Some(who), _) => Talk::Waits(self.shown().notices.on_a_call(who)),
             _ if !self.view.settings.live => Talk::Off,
             (_, _, Live::On { with, fps, .. }) => Talk::Live {
                 with: with.clone(),

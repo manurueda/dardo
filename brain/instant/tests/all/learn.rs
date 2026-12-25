@@ -4,7 +4,7 @@
 use dardo_gate::is_yes_or_no;
 use dardo_instant::{Last, Situation, recognize, taught};
 use dardo_language::learn::{How, Thing};
-use dardo_language::{Language, Texts, WRITTEN};
+use dardo_language::{Texts, Written};
 use dardo_speech::{is_mute, is_stop};
 
 use crate::spoken::LIVE;
@@ -16,7 +16,15 @@ const TYPED: Situation = Situation {
     ..LIVE
 };
 
-fn things(texts: &Texts) -> impl Iterator<Item = &'static Thing> + Clone {
+/// In these two Dardo knows by itself nearly all that one can say to it. In others a model
+/// has to.
+const KNOWN: [&str; 2] = ["en", "es"];
+
+fn texts(code: &str) -> &'static Texts {
+    Written::of(code).unwrap().texts()
+}
+
+fn things(texts: &Texts) -> impl Iterator<Item = &'static Thing> {
     let learn = texts.learn.groups.iter().flat_map(|group| group.things);
     learn.chain(texts.news.versions.iter().flat_map(|version| version.new))
 }
@@ -44,14 +52,14 @@ fn is_an_order_somewhere(says: &str) -> bool {
 
 #[test]
 fn what_they_can_try_is_an_order_or_one_that_a_model_knows() {
-    for (language, texts) in WRITTEN {
-        let tried = things(texts).filter(|thing| thing.how == How::Tried);
+    for language in KNOWN {
+        let tried = things(texts(language)).filter(|thing| thing.how == How::Tried);
         let mut others: Vec<_> = tried.map(|thing| thing.says).collect();
         others.retain(|says| recognize(says, &TYPED).is_none());
         others.sort_unstable();
         others.dedup();
         let known: &[&str] = match language {
-            Language::Spanish => &[
+            "es" => &[
                 "Activa Night Shift",
                 "Apunta comprar leche",
                 "Enséñame dónde está el reloj",
@@ -68,7 +76,7 @@ fn what_they_can_try_is_an_order_or_one_that_a_model_knows() {
                 "What’s on my screen?",
             ],
         };
-        assert_eq!(others, known, "{language:?}");
+        assert_eq!(others, known, "{language}");
     }
 }
 
@@ -76,8 +84,8 @@ fn what_they_can_try_is_an_order_or_one_that_a_model_knows() {
 #[test]
 fn what_stands_in_quotation_marks_beside_it_is_an_order_too() {
     let quoted = |text: &'static str| text.split(['“', '”', '«', '»']).skip(1).step_by(2);
-    for (_, texts) in WRITTEN {
-        let said = things(texts).filter(|thing| thing.how != How::Always);
+    for language in KNOWN {
+        let said = things(texts(language)).filter(|thing| thing.how != How::Always);
         for says in said.flat_map(|thing| quoted(thing.does)) {
             assert!(is_an_order_somewhere(says), "{says}");
         }
@@ -88,15 +96,13 @@ fn what_stands_in_quotation_marks_beside_it_is_an_order_too() {
 #[test]
 fn what_needs_no_model_in_one_language_needs_none_in_the_others() {
     let is_said = |thing: &&Thing| matches!(thing.how, How::Tried | How::Needs(_));
-    let [english, others @ ..] = WRITTEN.map(|(_, texts)| things(texts).filter(is_said));
-    for other in others {
-        for (one, other) in english.clone().zip(other) {
-            let [one, other] = [one.says, other.says];
-            assert_eq!(
-                is_an_order_somewhere(one),
-                is_an_order_somewhere(other),
-                "{one}, {other}"
-            );
-        }
+    let [english, spanish] = KNOWN.map(|language| things(texts(language)).filter(is_said));
+    for (one, other) in english.zip(spanish) {
+        let [one, other] = [one.says, other.says];
+        assert_eq!(
+            is_an_order_somewhere(one),
+            is_an_order_somewhere(other),
+            "{one}, {other}"
+        );
     }
 }

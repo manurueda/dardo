@@ -28,7 +28,7 @@ impl Notice {
 
     /// `why`: without a full stop.
     pub fn failed(failed: Failed, why: &str) -> Notice {
-        Notice::new(failed.short, (failed.full)(why))
+        Notice::new(failed.short, failed.full(why))
     }
 
     /// One that says it all in a line.

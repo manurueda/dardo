@@ -3,7 +3,7 @@
 
 use std::slice;
 
-use dardo_language::{Texts, WRITTEN};
+use dardo_language::Written;
 use objc2::rc::Retained;
 use objc2_app_kit::NSBezierPath;
 use objc2_foundation::{NSPoint, NSRect};
@@ -218,8 +218,8 @@ impl Measures {
 
 /// It is long whatever it is called where they read.
 fn is_the_space_bar(name: &str) -> bool {
-    let called = |(_, texts): (_, &Texts)| texts.keys.names.space.to_lowercase() == name;
-    WRITTEN.into_iter().any(called)
+    let called = |language: Written| language.texts().keys.names.space.to_lowercase();
+    Written::all().any(|language| called(language) == name)
 }
 
 /// One letter, or one sign, is in the middle of its key.
@@ -298,8 +298,8 @@ mod tests {
 
     #[test]
     fn the_space_bar_is_long_in_every_language() {
-        for (language, texts) in WRITTEN {
-            let bar = cap("", &texts.keys.names.space.to_lowercase());
+        for language in Written::all() {
+            let bar = cap("", &language.texts().keys.names.space.to_lowercase());
             assert_eq!(LARGE.width_of(&bar, true), LARGE.long, "{language:?}");
         }
         assert!(LARGE.width_of(&cap("", "tab"), true) < LARGE.long);

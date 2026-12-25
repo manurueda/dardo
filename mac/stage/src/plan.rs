@@ -168,7 +168,9 @@ impl Plan {
             // The count says its number.
             says: numbered(&step.says).map_or(&step.says, |(_, words)| words),
             part: step.part(self.done, self.done),
-            count: self.place().map(|(at, all)| (words.step)(at, all)),
+            count: self
+                .place()
+                .map(|(at, all)| words.step(&all.to_string(), &at.to_string())),
             is_going_on: self.is_going_on(),
             opens: Touch::OpenPlan,
         })

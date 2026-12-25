@@ -150,13 +150,13 @@ impl App {
         self.delete_recordings();
         let notices = &self.shown().notices;
         let notes = self.notes().map_or(Ok(()), |notes| notes.clear());
-        let notes = notes.map_err(|why| (notices.notes_not_deleted)(&why.to_string()));
+        let notes = notes.map_err(|why| notices.notes_not_deleted(&why.to_string()));
         let diary = self.ports.diary.delete();
-        let diary = diary.map_err(|why| (notices.diary_not_deleted)(&reason(&why)));
+        let diary = diary.map_err(|why| notices.diary_not_deleted(&reason(&why)));
         let record = self
             .delete_record()
-            .map_err(|why| (notices.record_not_deleted.full)(&why));
-        let tasks = self.delete_old_tasks().map_err(|why| (notices.tasks_not_deleted)(&why));
+            .map_err(|why| notices.record_not_deleted.full(&why));
+        let tasks = self.delete_old_tasks().map_err(|why| notices.tasks_not_deleted(&why));
         if let Err(why) = notes.and(diary).and(record).and(tasks) {
             self.notify(&Notice::new(notices.not_all_deleted, why));
         }
