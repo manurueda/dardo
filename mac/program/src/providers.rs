@@ -6,7 +6,7 @@ use dardo_kernel::config::split_spec;
 use dardo_kernel::recipient::recipients;
 use dardo_models::accounts::{Report, SignIn};
 use dardo_models::first_model::{ON_THIS_COMPUTER, models_that_see};
-use dardo_models::servers::Found;
+use dardo_models::offers::Found;
 
 const DEMO: &str = "This is a demo: it shows a plan and where it would act, and never clicks or types. Name a real \
                     model as provider in ~/.config/dardo/config.toml.";
@@ -64,8 +64,8 @@ fn without_a_key(model: &str, config: &Config) -> Option<Provider> {
 
 /// On this Mac, where the user has the models.
 fn ollama(found: &Found) -> Provider {
-    let problem = match found.models.as_deref().map(models_that_see) {
-        Ok(models) if !models.is_empty() => None,
+    let problem = match found.models {
+        Ok(_) if !models_that_see(found.names()).is_empty() => None,
         Ok(_) => Some(format!(
             "Ollama has no model that sees pictures. Get one with: ollama pull {ON_THIS_COMPUTER}"
         )),
@@ -80,6 +80,7 @@ fn ollama(found: &Found) -> Provider {
 #[cfg(test)]
 mod tests {
     use dardo_models::accounts::Plan;
+    use dardo_models::offers::{NoList, Offered};
 
     use super::*;
 
@@ -91,21 +92,23 @@ mod tests {
         }
     }
 
-    fn found(models: Result<&[&str], &str>) -> Found {
+    fn found(models: Result<&[&str], NoList>) -> Found {
+        let offered = |name: &&str| Offered {
+            id: name.to_string(),
+            sees: None,
+        };
         Found {
             address: String::new(),
-            models: models
-                .map(|names| names.iter().map(|name| name.to_string()).collect())
-                .map_err(str::to_owned),
+            models: models.map(|names| names.iter().map(offered).collect()),
         }
     }
 
     /// Signed in to Claude Code only.
-    fn providers(config: &Config, ollama: Result<&[&str], &str>) -> Vec<Provider> {
+    fn providers(config: &Config, ollama: Result<&[&str], NoList>) -> Vec<Provider> {
         with_claude(plan(SignIn::Yes, None), config, ollama)
     }
 
-    fn with_claude(claude: Plan, config: &Config, ollama: Result<&[&str], &str>) -> Vec<Provider> {
+    fn with_claude(claude: Plan, config: &Config, ollama: Result<&[&str], NoList>) -> Vec<Provider> {
         all(&Facts {
             config,
             accounts: &Report {
@@ -123,7 +126,7 @@ mod tests {
 
     #[test]
     fn each_says_what_stops_it() {
-        let all = providers(&Config::default(), Err("not running"));
+        let all = providers(&Config::default(), Err(NoList::Nobody));
         let names: Vec<_> = all.iter().map(|one| &*one.name).collect();
         assert_eq!(names, ["Claude Code", "ChatGPT", "Ollama", "Demo"]);
         let works: Vec<_> = all
@@ -156,13 +159,13 @@ mod tests {
                 "Google",
             ),
         ] {
-            let all = providers(&named(provider, live), Err("not running"));
+            let all = providers(&named(provider, live), Err(NoList::Nobody));
             assert_eq!(problem_of(vendor, &all), Some(format!("{name} {what}")));
             assert_eq!(all.len(), 5, "{all:?}");
         }
         let mut with_a_key = named("openai:gpt-6-luna", "off");
         with_a_key.env = [("OPENAI_API_KEY".to_owned(), "k".to_owned())].into_iter().collect();
-        assert_eq!(providers(&with_a_key, Err("not running")).len(), 4, "it is there");
+        assert_eq!(providers(&with_a_key, Err(NoList::Nobody)).len(), 4, "it is there");
     }
 
     #[test]
@@ -173,7 +176,7 @@ mod tests {
             (SignIn::NoAnswer, None),
             (SignIn::Unknown, None),
         ] {
-            let all = with_claude(plan(sign_in, Some("Get it.")), &Config::default(), Err("not running"));
+            let all = with_claude(plan(sign_in, Some("Get it.")), &Config::default(), Err(NoList::Nobody));
             let found: Vec<_> = all
                 .iter()
                 .filter_map(|one| Some((&*one.vendor, one.missing?)))
@@ -185,7 +188,7 @@ mod tests {
     #[test]
     fn ollama_needs_a_model_that_sees() {
         for (pulled, problem) in [
-            (Err("not running"), "Ollama does not run."),
+            (Err(NoList::Nobody), "Ollama does not run."),
             (Ok(&["llama3:8b"][..]), "Ollama has no model that sees pictures."),
             (Ok(&["llama3:8b", "gemma3:4b"]), ""),
         ] {

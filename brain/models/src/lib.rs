@@ -16,14 +16,14 @@ mod gemini;
 mod json;
 mod make;
 mod manners;
+pub mod offers;
 mod openai_compatible;
 mod openai_responses;
 mod program;
 mod prompt;
-pub mod servers;
 #[cfg(test)]
 mod testing;
 mod thinking;
 mod thoughts;
 
-pub use make::make;
+pub use make::{make, unknown};

@@ -1,7 +1,6 @@
 //! `dardo doctor`: what works on this computer, and what to fix, in plain
 //! words. A key is named by its variable and never shown.
 
-mod access;
 mod app;
 
 use std::future::ready;
@@ -17,8 +16,8 @@ use dardo_models::accounts::{self, Report};
 use futures_util::TryStreamExt;
 use tokio::time::Instant;
 
-use self::access::{Access, Computer};
 use self::app::App;
+use crate::access::{Access, Computer};
 use crate::args::Doctor;
 use crate::given::{keep_to_the_named, name_a_model};
 use crate::live::longer_silence;
@@ -89,13 +88,15 @@ async fn look(config: &Config, http: &Http, accounts: Report, brains: Vec<u16>, 
         http,
         accounts: &accounts,
     };
-    let planner = computer.planner().await;
+    let mut planner = computer.planner().await;
     let mut said = None;
-    if ping
-        && planner.problem.is_none()
-        && let Ok(model) = dardo_models::make(&config.provider, config, http)
-    {
-        said = Some(ask(&*model).await);
+    if ping && let Ok(model) = dardo_models::make(&config.provider, config, http) {
+        let answer = ask(&*model).await;
+        if answer.is_ok() {
+            // Whatever its list of models says.
+            planner.problem = None;
+        }
+        said = Some(answer);
     }
     Facts {
         planner,
@@ -222,7 +223,8 @@ fn to_do(config: &Config, app: Option<&App>, facts: &Facts) -> Vec<String> {
     if app.is_some() {
         fixes.extend(voice(config, facts));
     }
-    if let Some(Err(_)) = facts.ping {
+    // Otherwise it is said already.
+    if let (None, Some(Err(_))) = (&facts.planner.problem, &facts.ping) {
         let spec = &config.provider;
         fixes.push(format!(
             "Check the ping result above for {spec}. Verify the model name and access."
@@ -256,9 +258,9 @@ mod tests {
     use dardo_kernel::ModelError;
     use dardo_kernel::testing::{Reply, ScriptedModel};
 
-    use super::access::testing::{accounts, config};
     use super::app::testing::{app, nowhere};
     use super::*;
+    use crate::access::testing::{accounts, config};
 
     /// All is well.
     fn facts() -> Facts {
@@ -365,25 +367,33 @@ All good. The brain is running.",
     #[test]
     fn what_stops_a_job_is_a_numbered_fix() {
         let facts = Facts {
-            planner: Access::stopped("x", "needs A_KEY."),
             speech: Access::stopped("x", "is not downloaded."),
             live: Access::stopped("x", "cannot run."),
             ping: Some(Err("model unavailable".into())),
             ..facts()
         };
-        let report = report(&config(&[]), Some(&nowhere()), &facts).join("\n");
-        let (_, end) = report.split_once("\n\nPing ").unwrap();
+        let end = |facts: &Facts| {
+            let report = report(&config(&[]), Some(&nowhere()), facts).join("\n");
+            report.split_once("\n\nPing ").unwrap().1.to_owned()
+        };
         assert_eq!(
-            end,
+            end(&facts),
             "(a tiny text request, provider charges may apply):
   claude-code:claude-sonnet-5-6: FAIL, model unavailable
 
-To fix (4):
-  1. The configured model claude-code:claude-sonnet-5-6 needs A_KEY.
-  2. The speech-to-text cohere:transcribe-2-nano is not downloaded.
-  3. The Live model claude-code:claude-sonnet-5-6 cannot run.
-  4. Check the ping result above for claude-code:claude-sonnet-5-6. Verify the model name and access."
+To fix (3):
+  1. The speech-to-text cohere:transcribe-2-nano is not downloaded.
+  2. The Live model claude-code:claude-sonnet-5-6 cannot run.
+  3. Check the ping result above for claude-code:claude-sonnet-5-6. Verify the model name and access."
         );
+        // One that cannot work needs no second reason.
+        let facts = Facts {
+            planner: Access::stopped("x", "needs A_KEY."),
+            ..facts
+        };
+        let end = end(&facts);
+        assert!(end.contains("To fix (3):\n  1. The configured model claude-code:claude-sonnet-5-6 needs A_KEY."));
+        assert!(!end.contains("Check the ping"), "{end}");
     }
 
     /// On Windows and Linux.
@@ -498,6 +508,22 @@ All good. The brain is running.";
             let report = report(&config, Some(&nowhere()), &facts).join("\n");
             assert!(report.contains(end), "{report}");
         }
+    }
+
+    /// Some servers have no list, and an address that is right all the same.
+    #[tokio::test]
+    async fn a_ping_that_works_settles_it() {
+        let word = r#"data: {"choices": [{"delta": {"content": "ok"}}]}"#;
+        let server = StubServer::start([
+            Answer::status(404, "404 page not found"),
+            Answer::ok(format!("{word}\n\ndata: [DONE]\n\n")),
+        ]);
+        let mut config = config(&[("DARDO_VLLM_BASE_URL", &server.url("/v1"))]);
+        config.provider = "vllm:m".into();
+        let facts = look(&config, &Http::new(), accounts(true, true), vec![1], true).await;
+        assert!(facts.planner.state.starts_with("HTTP 404 ("), "{:?}", facts.planner);
+        let report = report(&config, None, &facts).join("\n");
+        assert!(report.contains("All good."), "{report}");
     }
 
     #[test]

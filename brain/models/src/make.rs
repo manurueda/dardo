@@ -67,7 +67,7 @@ pub fn make(spec: &str, config: &Config, http: &Http) -> Result<Rc<dyn Model>, C
 
 /// Whoever has a plan that Dardo may not use reads why, and not that nobody
 /// knows it.
-fn unknown(vendor: &str) -> ConfigError {
+pub fn unknown(vendor: &str) -> ConfigError {
     ConfigError::new(match BARRED.iter().find(|plan| plan.ids.contains(&vendor)) {
         Some(plan) => format!(
             "Dardo cannot use {}: {}. With a key it can: {}:<model>",

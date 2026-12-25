@@ -37,10 +37,6 @@ impl Endpoint {
     /// `path`: where the protocol asks a model, after the address of whoever
     /// speaks it.
     pub fn new(http: &Http, provider: &Provider, model: &str, access: Access<'_>, path: &str) -> Endpoint {
-        let header = |key: &str| match provider.key.and_then(|key| key.header) {
-            Some(own) => (own, key.to_owned()),
-            None => ("authorization", bearer(key)),
-        };
         let (key, no_key) = match access.key {
             Ok(key) => (key, None),
             Err(missing) => (None, Some(missing)),
@@ -52,7 +48,7 @@ impl Endpoint {
             name: format!("{}:{model}", provider.id),
             url: format!("{}{path}", access.address),
             address: access.address,
-            headers: key.map(header).into_iter().collect(),
+            headers: key.map(|key| key_header(provider, key)).into_iter().collect(),
             has_key: key.is_some(),
             no_key,
         }
@@ -124,8 +120,7 @@ impl Endpoint {
             return e;
         }
         let text = e.to_string();
-        // Without the name of the server, which can be any word.
-        let said = text.split_once(": ").map_or(&*text, |(_, said)| said);
+        let said = without_server(&text);
         let (trouble, wait) = match (e.trouble, e.cause) {
             (Some(trouble), _) => (Some(trouble), None),
             (None, Cause::Status { code, retry_after }) => (Trouble::of(Some(code), said), retry_after),
@@ -146,6 +141,20 @@ impl Endpoint {
         let step = advice(trouble, &asked, wait);
         ModelError::new(e.cause, format!("{step} ({text})")).means(trouble)
     }
+}
+
+/// How a key goes to a provider.
+pub fn key_header(provider: &Provider, key: &str) -> (&'static str, String) {
+    match provider.key.and_then(|key| key.header) {
+        Some(own) => (own, key.to_owned()),
+        None => ("authorization", bearer(key)),
+    }
+}
+
+/// What was said in "HTTP 401 from api.example: no key", without the name of the
+/// server, which can be any word.
+pub fn without_server(error: &str) -> &str {
+    error.split_once(": ").map_or(error, |(_, said)| said)
 }
 
 /// What a service says of an error in the middle of a reply. It is scrubbed

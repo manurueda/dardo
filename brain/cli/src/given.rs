@@ -91,7 +91,7 @@ impl Given {
 }
 
 /// Where settings come from, besides the usual files and the environment.
-#[derive(Debug, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct Settings {
     pub(crate) file: Option<String>,
     pub(crate) options: Table,
@@ -176,7 +176,7 @@ pub(crate) async fn name_a_model(config: &mut Config, http: &Http, plans: impl F
         return false;
     };
     config.notes.push(format!(
-        "you named no model, so this uses {spec}, which works here (another one: --provider)"
+        "you named no model, so this uses {spec}, which works here (another one: dardo use NAME)"
     ));
     config.provider = spec;
     true
@@ -257,7 +257,7 @@ mod tests {
         };
         let config = first("--decider local");
         assert_eq!(config.provider, "openai:gpt-6-luna");
-        let note = "you named no model, so this uses openai:gpt-6-luna, which works here (another one: --provider)";
+        let note = "you named no model, so this uses openai:gpt-6-luna, which works here (another one: dardo use NAME)";
         assert_eq!(config.notes, [note]);
         assert_eq!(first("--provider anthropic:m --decider local").provider, "anthropic:m");
     }

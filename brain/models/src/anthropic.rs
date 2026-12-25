@@ -19,7 +19,8 @@ use crate::endpoint::{Endpoint, count};
 use crate::manners::{Manner, Manners};
 use crate::prompt::{said, system, with_images};
 
-const API_VERSION: &str = "2026-10-21";
+/// Goes with every request.
+pub const VERSION: (&str, &str) = ("anthropic-version", "2026-10-21");
 
 pub struct Anthropic {
     model: String,
@@ -32,7 +33,7 @@ impl Anthropic {
         let endpoint = Endpoint::new(http, provider, model, access, "/messages");
         Anthropic {
             model: model.into(),
-            endpoint: endpoint.header("anthropic-version", API_VERSION),
+            endpoint: endpoint.header(VERSION.0, VERSION.1),
             manners,
         }
     }

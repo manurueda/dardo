@@ -1,10 +1,14 @@
 //! The brain of Dardo, put together: the only place that picks adapters.
 //! And the command line over it.
 
+mod access;
 mod adapters;
 mod args;
+mod choose;
 mod doctor;
 mod given;
+mod hidden;
+mod key;
 mod live;
 mod mcp;
 mod models;
@@ -15,6 +19,7 @@ mod serve;
 mod speech_model;
 mod start;
 mod tried;
+mod who;
 
 use std::env::args_os;
 use std::fmt;
@@ -86,6 +91,8 @@ fn run() -> Result<(), Failure> {
         Command::SpeechModel(action) => speech_model::run(action, env)?,
         Command::Notes(notes) => notes::run(notes, env)?,
         Command::Models(models) => models::run(models, env)?,
+        Command::Use(chosen) => choose::run(chosen, env)?,
+        Command::Key(key) => key::run(key, env)?,
         Command::Tried(tried) => tried::run(tried, env)?,
         Command::Doctor(doctor) => doctor::run(doctor, env)?,
         Command::Mcp => mcp::run(env)?,

@@ -8,7 +8,7 @@ use dardo_http::Http;
 use dardo_http::testing::{Answer, StubServer};
 use dardo_kernel::config::Env;
 use dardo_kernel::{Config, Frame, Message, Model, ModelError, Role, StreamTiming, Turn, split_spec};
-use dardo_providers::{At, find};
+use dardo_providers::find;
 use futures_util::TryStreamExt;
 use serde_json::Value;
 
@@ -20,13 +20,9 @@ pub fn env(vars: &[(&str, &str)]) -> Env {
 /// variables set.
 pub fn made(spec: &str, address: String, vars: &[(&str, &str)]) -> Rc<dyn Model> {
     let provider = find(&split_spec(spec).0).expect(spec);
-    let place = match provider.at {
-        At::With(other) => other,
-        _ => provider.id,
-    };
     let config = Config {
         env: env(vars),
-        base_urls: [(place.to_owned(), address)].into(),
+        base_urls: [(provider.place().to_owned(), address)].into(),
         ..Config::default()
     };
     crate::make(spec, &config, &Http::new()).unwrap()

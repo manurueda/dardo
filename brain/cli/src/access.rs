@@ -6,17 +6,18 @@ use std::future::ready;
 use dardo_http::Http;
 use dardo_kernel::config::{key_vendor, split_spec};
 use dardo_kernel::{Config, egress};
-use dardo_models::accounts::{Plan, Report};
+use dardo_models::accounts::{self, Plan, Report};
 use dardo_models::first_model;
-use dardo_models::servers;
+use dardo_models::offers::{Found, NoList, look};
 use dardo_providers::{At, Provider, Speaks};
 use dardo_speech::{HOW_TO_GET_ONE, MODELS, ServerState, Store, WhisperServer, find};
 
 /// For whoever just installed Dardo.
-const NO_OTHER: &str = "No other model is ready either. Pick one (README: Models) and name it with --provider: set \
-                        OPENROUTER_API_KEY (one key, many models), start Ollama (ollama serve) with a model that takes \
-                        images, or use a plan you have: install the Codex CLI, run codex login, then --provider \
-                        chatgpt:, or install Claude Code, run claude once, then --provider claude-code:.";
+const NO_OTHER: &str = "No other model is ready either. dardo models tells who can think for Dardo (README: Models). \
+                        One key for many models: dardo key openrouter, then dardo use openrouter. A model on this \
+                        computer: start Ollama (ollama serve) with one that takes images, then dardo use ollama. A \
+                        plan you have: install Claude Code and run claude once, then dardo use claude-code, or \
+                        install the Codex CLI and run codex login, then dardo use chatgpt.";
 const THE_APP: &str =
     "Using the app instead? It needs no key: it gets Claude Code for you and works on your Claude plan.";
 
@@ -83,6 +84,25 @@ impl From<&Plan> for Access {
     }
 }
 
+/// One model, whichever the settings name. The programs of the plans are asked only
+/// for one of theirs.
+pub async fn access_to(spec: &str, config: &Config, http: &Http) -> Access {
+    if let Err(why) = dardo_models::make(spec, config, http) {
+        return Access::wrong(why);
+    }
+    let provider = dardo_providers::find(&split_spec(spec).0);
+    let accounts = match provider.is_some_and(|provider| provider.at == At::Program) {
+        true => accounts::check(config).await,
+        false => Report::default(),
+    };
+    let computer = Computer {
+        config,
+        http,
+        accounts: &accounts,
+    };
+    computer.model(spec).await
+}
+
 /// This computer, seen with the settings of the user.
 pub struct Computer<'a> {
     pub config: &'a Config,
@@ -102,7 +122,7 @@ impl Computer<'_> {
             return access;
         }
         match first_model::pick(self.config, self.http, ready(self.accounts.plans())).await {
-            Some(spec) => access.or(&format!("Or use a model that is ready: --provider {spec}")),
+            Some(spec) => access.or(&format!("Or use a model that is ready: dardo use {spec}")),
             None => access.or(&no_other()),
         }
     }
@@ -183,12 +203,16 @@ impl Computer<'_> {
     }
 
     /// A model that plans, answers small questions or talks.
-    async fn model(&self, spec: &str) -> Access {
-        let Some(provider) = dardo_providers::find(&split_spec(spec).0) else {
+    pub async fn model(&self, spec: &str) -> Access {
+        let (vendor, model) = split_spec(spec);
+        let Some(provider) = dardo_providers::find(&vendor) else {
             return self.key(spec);
         };
         match (provider.at, provider.speaks) {
-            (At::Own { start, .. }, _) => self.server(provider, start).await,
+            (At::Own { start, .. }, _) => {
+                let found = look(provider, self.config, self.http).await;
+                server(provider, start, model, &found)
+            }
             (_, Speaks::Codex) => Access::from(&self.accounts.chatgpt),
             (_, Speaks::ClaudeCode) => Access::from(&self.accounts.claude),
             _ => self.key(spec),
@@ -227,22 +251,6 @@ impl Computer<'_> {
         Access::stopped(format!("key missing ({})", names.join(" | ")), problem)
     }
 
-    async fn server(&self, server: &Provider, start: Option<&str>) -> Access {
-        let found = servers::look(server, self.config, self.http).await;
-        let (name, address) = (server.name, &found.address);
-        let state = match &found.models {
-            Ok(models) => format!("reachable at {address} ({} models)", models.len()),
-            Err(why) => format!("{why} ({address})"),
-        };
-        if found.can_think() {
-            return Access::ready(state);
-        }
-        let start = start.map(|start| format!(" ({start})")).unwrap_or_default();
-        let problem =
-            format!("runs on {name}, which is not serving any model at {address}. Start it{start} and load a model.");
-        Access::stopped(state, problem)
-    }
-
     async fn whisper_server(&self, model: &str) -> Access {
         let url = self.config.base_url_unchecked("whisper-local");
         let state = match WhisperServer::new(self.http, &url, model, "") {
@@ -264,6 +272,52 @@ impl Computer<'_> {
             format!("runs on a Whisper server of yours, but none answers at {url}. Start one: {start}"),
         )
     }
+}
+
+/// A server that the user runs, by what was found there. `start`: what starts it.
+fn server(server: &Provider, start: Option<&str>, model: &str, found: &Found) -> Access {
+    let (id, name, address) = (server.id, server.name, &found.address);
+    let state = match &found.models {
+        Ok(models) if found.can_think() && !has(found, model) => {
+            // Some answer to any name, so that is nothing to fix.
+            format!(
+                "reachable at {address} ({}, none is called {model})",
+                so_many(models.len())
+            )
+        }
+        Ok(models) => format!("reachable at {address} ({})", so_many(models.len())),
+        Err(why) => format!("{why} ({address})"),
+    };
+    let problem = match &found.models {
+        Ok(_) if found.can_think() => return Access::ready(state),
+        Err(NoList::Address(why)) => return Access::wrong(why),
+        Err(NoList::Key(_)) => {
+            format!("runs on {name}, which wants a key, or another one than it got. Type dardo key {id}.")
+        }
+        Err(NoList::Status(404 | 405) | NoList::Other) => format!(
+            "runs on {name}, but what answers at {address} has no list of models. Most addresses end in /v1. If yours \
+             is right, dardo doctor --ping says whether it works all the same."
+        ),
+        Ok(_) | Err(NoList::Nobody | NoList::Status(_)) => {
+            let start = start.map(|start| format!(" ({start})")).unwrap_or_default();
+            format!("runs on {name}, which is not serving any model at {address}. Start it{start} and load a model.")
+        }
+    };
+    Access::stopped(state, problem)
+}
+
+pub fn so_many(models: usize) -> String {
+    match models {
+        0 => "no model".into(),
+        1 => "1 model".into(),
+        many => format!("{many} models"),
+    }
+}
+
+/// Ollama writes the usual version of a model behind its name.
+fn has(found: &Found, model: &str) -> bool {
+    let is_it = |name: &str| name == model || name.strip_suffix(":latest") == Some(model);
+    model.is_empty() || found.names().any(is_it)
 }
 
 #[cfg(test)]
@@ -358,7 +412,7 @@ mod tests {
                 "claude:claude-x",
                 "key missing (ANTHROPIC_API_KEY | CLAUDE_API_KEY)",
                 "needs a key. Type dardo key anthropic, or set ANTHROPIC_API_KEY in your environment. Or use a model \
-                 that is ready: --provider openai:gpt-6-luna",
+                 that is ready: dardo use openai:gpt-6-luna",
             ),
             ("chatgpt:", "Codex CLI at /bin/x, signed in", ""),
             (
@@ -409,10 +463,10 @@ mod tests {
     #[tokio::test]
     async fn a_server_of_the_users_has_to_list_a_model() {
         for (answer, said, works) in [
-            (Some(Answer::ok(MODELS)), "reachable at URL (1 models)", true),
+            (Some(Answer::ok(MODELS)), "reachable at URL (1 model)", true),
             (
                 Some(Answer::ok(r#"{"data": []}"#)),
-                "reachable at URL (0 models)",
+                "reachable at URL (no model)",
                 false,
             ),
             (None, "not running (URL)", false),
@@ -423,9 +477,45 @@ mod tests {
             let access = planner("vllm:m", &vars, (false, false)).await;
             let problem = format!(
                 "runs on vLLM, which is not serving any model at {url}. Start it (vllm serve <model>) and load a \
-                 model. Or use a model that is ready: --provider openai:gpt-6-luna"
+                 model. Or use a model that is ready: dardo use openai:gpt-6-luna"
             );
             check(&access, &said.replace("URL", &url), if works { "" } else { &problem });
+        }
+    }
+
+    #[tokio::test]
+    async fn a_server_that_answers_otherwise_says_what_that_means() {
+        for (answer, state, problem) in [
+            (
+                Answer::ok(r#"{"data": [{"id": "other"}, {"id": "more"}]}"#),
+                "reachable at URL (2 models, none is called m)",
+                "",
+            ),
+            (
+                Answer::ok(r#"{"data": [{"id": "m:latest"}]}"#),
+                "reachable at URL (1 model)",
+                "",
+            ),
+            (
+                Answer::status(401, "no"),
+                "asks for a key (URL)",
+                "runs on vLLM, which wants a key, or another one than it got. Type dardo key vllm.",
+            ),
+            (
+                Answer::status(404, "404 page not found"),
+                "HTTP 404 (URL)",
+                "runs on vLLM, but what answers at URL has no list of models. Most addresses end in /v1. ",
+            ),
+            (
+                Answer::ok("<html>"),
+                "unexpected response (URL)",
+                "runs on vLLM, but what answers at URL has no list of models.",
+            ),
+        ] {
+            let server = StubServer::start([answer]);
+            let url = server.url("/v1");
+            let access = planner("vllm:m", &[("DARDO_VLLM_BASE_URL", &url)], (true, true)).await;
+            check(&access, &state.replace("URL", &url), &problem.replace("URL", &url));
         }
     }
 
@@ -433,7 +523,7 @@ mod tests {
     async fn another_model_to_plan_with_is_one_that_works_here() {
         let ollama = StubServer::start([Answer::ok(r#"{"data": [{"id": "llama3:8b"}, {"id": "qwen3-vl:4b"}]}"#)]);
         let (nobody, ollama) = (StubServer::start([]).url("/v1"), ollama.url("/v1"));
-        let ready = "Or use a model that is ready: --provider ";
+        let ready = "Or use a model that is ready: dardo use ";
         for (key, at, signed_in, another) in [
             ("OPENAI_API_KEY", &nobody, (true, true), "openai:gpt-6-luna"),
             ("NO_KEY", &nobody, (true, true), "claude-code:claude-sonnet-5-6"),

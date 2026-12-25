@@ -13,7 +13,7 @@ use dardo_kernel::egress::in_ollamas_cloud;
 use dardo_providers::{Provider, all};
 use serde::Deserialize;
 
-use crate::servers;
+use crate::offers;
 
 const CHATGPT: &str = "chatgpt:default";
 /// The one for Ollama.
@@ -70,7 +70,10 @@ pub struct Plans {
 pub async fn pick(config: &Config, http: &Http, plans: impl Future<Output = Plans>) -> Option<String> {
     // Some need an address, too.
     let has_key = |provider: &Provider| config.access(provider).is_ok_and(|access| access.key.is_ok());
-    let ollama_models = async { servers::look_at_ollama(config, http).await.models.unwrap_or_default() };
+    let ollama_models = async {
+        let found = offers::look_at_ollama(config, http).await;
+        found.names().map(str::to_owned).collect()
+    };
     PICKS.first(has_key, plans, ollama_models).await
 }
 
@@ -123,7 +126,7 @@ impl Picks {
             return Some(spec);
         }
         let ollama_models = ollama_models.await;
-        let model = *models_that_see(&ollama_models).first()?;
+        let model = *models_that_see(ollama_models.iter().map(String::as_str)).first()?;
         Some(format!("ollama:{model}"))
     }
 
@@ -159,13 +162,13 @@ fn with_a_key() -> impl Iterator<Item = (&'static Provider, &'static str)> {
 
 /// Those of Ollama that take images and run on its own computer, Dardo's own
 /// choice before the others.
-pub fn models_that_see(pulled: &[String]) -> Vec<&str> {
+pub fn models_that_see<'a>(pulled: impl IntoIterator<Item = &'a str>) -> Vec<&'a str> {
     let sees = |name: &&str| {
         let name = name.to_lowercase();
         let is_one_of = |parts: &[&str]| parts.iter().any(|part| name.contains(part));
         is_one_of(&SEES) && !is_one_of(&BLIND) && !in_ollamas_cloud(&name)
     };
-    let mut models: Vec<_> = pulled.iter().map(|name| name.trim()).filter(sees).collect();
+    let mut models: Vec<_> = pulled.into_iter().map(str::trim).filter(sees).collect();
     models.sort_by_key(|name| *name != ON_THIS_COMPUTER);
     models
 }
@@ -299,7 +302,7 @@ mod tests {
             // Those of its cloud are not on this computer.
             (&["qwen3-vl:235b-cloud", "gemma3:cloud", "gemma3:4b"], &["gemma3:4b"]),
         ] {
-            assert_eq!(models_that_see(&pulled(names)), expected);
+            assert_eq!(models_that_see(names.iter().copied()), expected);
         }
     }
 }

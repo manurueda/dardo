@@ -11,7 +11,7 @@ use dardo_kernel::connection::Connection;
 use dardo_kernel::{Config, Job};
 use dardo_models::accounts;
 use dardo_models::claude_process::ClaudeCode;
-use dardo_models::servers::look_at_ollama;
+use dardo_models::offers::look_at_ollama;
 use dardo_speech::{MODELS, Store, find};
 use futures_util::FutureExt;
 use futures_util::future::{LocalBoxFuture, join};

@@ -19,6 +19,7 @@ use crate::program::Program;
 
 const LIMIT: Duration = Duration::from_secs(5);
 
+#[derive(Default)]
 pub struct Report {
     /// One line for each program.
     pub programs: [String; 2],
@@ -27,7 +28,7 @@ pub struct Report {
 }
 
 /// A plan of the user's that can run the model, through their own program.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct Plan {
     /// Where the program is and whether they are signed in.
     pub state: String,
@@ -69,11 +70,12 @@ pub async fn check(config: &Config) -> Report {
 }
 
 /// Whether somebody is signed in to a program.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum SignIn {
     Yes,
     WithApiKey,
     No,
+    #[default]
     Unknown,
     NoAnswer,
     NotInstalled,
@@ -120,7 +122,7 @@ fn of_claude(text: &str) -> SignIn {
 }
 
 impl SignIn {
-    fn words(self) -> &'static str {
+    pub fn words(self) -> &'static str {
         match self {
             SignIn::Yes => "signed in",
             SignIn::WithApiKey => "signed in with an API key (not a ChatGPT plan)",
