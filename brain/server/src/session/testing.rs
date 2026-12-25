@@ -9,6 +9,7 @@ use std::time::Duration;
 
 use dardo_data::{Entry, Record};
 use dardo_kernel::connection::Message;
+use dardo_kernel::model::Space;
 use dardo_kernel::speech::Samples;
 use dardo_kernel::testing::{ScriptedDecider, ScriptedModel, ScriptedRecognizer};
 use dardo_kernel::{Config, Conversation, Frame, Job, Model, ModelError, Recognizer, StreamTiming, Tokens};
@@ -150,6 +151,14 @@ struct Starting {
 impl Conversation for Starting {
     fn name(&self) -> &str {
         Conversation::name(&self.model)
+    }
+
+    fn space(&self) -> Space {
+        Conversation::space(&self.model)
+    }
+
+    fn reads_ahead(&self) -> bool {
+        self.model.reads_ahead()
     }
 
     fn ready(&mut self) -> LocalBoxFuture<'_, Result<bool, ModelError>> {

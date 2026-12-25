@@ -5,6 +5,7 @@
 use std::rc::{Rc, Weak};
 
 use dardo_kernel::job::unless;
+use dardo_kernel::model::Space;
 use dardo_kernel::{Conversation, Frame, ModelError, StreamTiming};
 use dardo_live::{Answer, Errand, Past, Reaches, after_the_end, instructions};
 use dardo_planner::{Briefing, Outcome};
@@ -136,6 +137,14 @@ struct Watched {
 impl Conversation for Watched {
     fn name(&self) -> &str {
         self.model.name()
+    }
+
+    fn space(&self) -> Space {
+        self.model.space()
+    }
+
+    fn reads_ahead(&self) -> bool {
+        self.model.reads_ahead()
     }
 
     fn ready(&mut self) -> LocalBoxFuture<'_, Result<bool, ModelError>> {

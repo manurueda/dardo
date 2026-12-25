@@ -25,9 +25,10 @@ mod program;
 mod prompt;
 pub mod survey;
 pub mod take;
+mod talk;
 #[cfg(test)]
 mod testing;
 mod thinking;
 mod thoughts;
 
-pub use make::{make, unknown};
+pub use make::{conversation, make, unknown};

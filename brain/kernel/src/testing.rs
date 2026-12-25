@@ -61,6 +61,8 @@ pub struct ScriptedModel {
     replies: RefCell<VecDeque<Reply>>,
     pub sent: RefCell<Vec<Sent>>,
     pub space: Space,
+    /// Each request to it is counted.
+    pub is_paid: Cell<bool>,
     /// The conversation remembers nothing at its next turn.
     pub forgot: Cell<bool>,
     /// How often it was made ready.
@@ -136,6 +138,14 @@ impl Model for ScriptedModel {
 impl Conversation for Rc<ScriptedModel> {
     fn name(&self) -> &str {
         "fake:scripted"
+    }
+
+    fn space(&self) -> Space {
+        self.space
+    }
+
+    fn reads_ahead(&self) -> bool {
+        !self.is_paid.get()
     }
 
     fn ready(&mut self) -> LocalBoxFuture<'_, Result<bool, ModelError>> {

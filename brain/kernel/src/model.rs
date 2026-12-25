@@ -73,6 +73,10 @@ pub enum Space {
     Norm1000,
 }
 
+/// What a model is told before a conversation begins, for the space that it writes
+/// X Y in. It may be another text later.
+pub type System = Box<dyn Fn(Space) -> String>;
+
 /// What one call sends to the model.
 #[derive(Clone, Copy)]
 pub struct Turn<'a> {
@@ -204,6 +208,18 @@ pub trait Model {
 pub trait Conversation {
     /// `vendor:model`.
     fn name(&self) -> &str;
+
+    /// The space it writes X Y in.
+    fn space(&self) -> Space {
+        Space::Pixels
+    }
+
+    /// Whether to show it the screen while the user still talks: it has read that
+    /// when their words come. That is one request more, and not worth it where each
+    /// of them is counted.
+    fn reads_ahead(&self) -> bool {
+        true
+    }
 
     /// Get ready for the next turn, so that it does not wait: a reply that was
     /// dropped ends here, and what has to start starts. True when the model

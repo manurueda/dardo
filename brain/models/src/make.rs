@@ -4,13 +4,15 @@ use std::rc::Rc;
 
 use dardo_http::Http;
 use dardo_kernel::config::{ConfigError, split_spec};
-use dardo_kernel::{Config, Model};
+use dardo_kernel::model::{Space, System};
+use dardo_kernel::{Config, Conversation, Model};
 use dardo_language::ENGLISH;
 use dardo_providers::{BARRED, Speaks, all, find};
 use dardo_text::text::quoted;
 
 use crate::anthropic::Anthropic;
 use crate::claude_code::ClaudeCodeModel;
+use crate::claude_process::{ClaudeCode, KeptClaude};
 use crate::codex::{self, ChatGpt};
 use crate::computer_use::ComputerUse;
 use crate::fake::Fake;
@@ -18,10 +20,16 @@ use crate::gemini::Gemini;
 use crate::manners::Manners;
 use crate::openai_compatible::OpenAiCompatible;
 use crate::openai_responses::OpenAiResponses;
+use crate::talk::Talk;
 use crate::thinking::ways;
 
 /// The one that plays a script. It is nobody's.
 const FAKE: &str = "fake";
+/// Turns of one Claude Code process: it keeps every screenshot it was sent.
+const TURNS: u32 = 24;
+/// It does as many goals as with more thought, and begins sooner
+/// (BENCHMARKS.md).
+const EFFORT: &str = "low";
 
 /// A service without its key is made all the same: its first request says
 /// which key is missing, and nothing is sent.
@@ -63,6 +71,28 @@ pub fn make(spec: &str, config: &Config, http: &Http) -> Result<Rc<dyn Model>, C
         }
         Speaks::Gemini => Rc::new(Gemini::new(http, provider, model, access()?)),
         Speaks::GeminiComputer => Rc::new(ComputerUse::new(http, provider, model, access()?)),
+    })
+}
+
+/// A conversation with the model of a spec. `None`: this one is asked anew each time,
+/// or nobody can make it, and then [`make`] says why.
+pub fn conversation(spec: &str, config: &Config, http: &Http, system: System) -> Option<Box<dyn Conversation>> {
+    let (vendor, model) = split_spec(spec);
+    let provider = find(&vendor)?;
+    Some(match provider.speaks {
+        Speaks::ClaudeCode => {
+            let claude = ClaudeCode::new(&config.env);
+            let system = move || system(Space::Pixels);
+            Box::new(KeptClaude::new(claude, model, Some(EFFORT), system, TURNS))
+        }
+        // It writes no lines.
+        Speaks::GeminiComputer => return None,
+        _ => {
+            let model = make(spec, config, http).ok()?;
+            let space = config.coordinate_space.or(model.space());
+            // What a server of theirs has read, it still knows when the words come.
+            Box::new(Talk::new(model, space, provider.is_their_own(), system))
+        }
     })
 }
 
@@ -142,6 +172,25 @@ mod tests {
             ("vllm", "provider spec 'vllm' needs a model, e.g. vllm:<model>"),
         ] {
             assert_eq!(error(spec), why);
+        }
+    }
+
+    #[test]
+    fn whoever_writes_lines_can_hold_a_conversation() {
+        let talk = |spec: &str| conversation(spec, &anywhere(), &Http::new(), Box::new(|_| "SYS".into()));
+        for provider in all() {
+            let spec = format!("{}:m", provider.id);
+            let Some(talk) = talk(&spec) else {
+                assert!(matches!(provider.speaks, Speaks::GeminiComputer), "{spec}");
+                continue;
+            };
+            let model = make(&spec, &anywhere(), &Http::new()).unwrap();
+            assert_eq!((talk.name(), talk.space()), (&*spec, model.space()));
+            let is_free = provider.is_their_own() || provider.id == "claude-code";
+            assert_eq!(talk.reads_ahead(), is_free, "{spec}");
+        }
+        for spec in ["fake:demo", "acme:m", "openai", "openai-realtime:m"] {
+            assert!(talk(spec).is_none(), "{spec}");
         }
     }
 
