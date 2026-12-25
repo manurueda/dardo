@@ -202,7 +202,13 @@ impl Words {
 
     /// All of them on one line.
     pub fn typeset(&self) -> &Typeset {
-        self.line.get_or_init(|| Typeset::new(&self.text))
+        self.line.get_or_init(|| {
+            let line = Typeset::new(&self.text);
+            match self.of_right {
+                Some(false) => line.read_from_the_left(),
+                Some(true) | None => line,
+            }
+        })
     }
 
     /// The same when there is so much room, or as many as fit there and dots.
