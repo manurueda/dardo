@@ -19,6 +19,7 @@ pub enum Sign {
     Arrow,
     List,
     Screen,
+    Gauge,
     Globe,
     Ask,
     Bolt,
@@ -35,7 +36,7 @@ pub enum Sign {
 
 impl Sign {
     #[cfg(test)]
-    pub const ALL: [Sign; 24] = [
+    pub const ALL: [Sign; 25] = [
         Sign::Spark,
         Sign::Gift,
         Sign::Words,
@@ -50,6 +51,7 @@ impl Sign {
         Sign::Arrow,
         Sign::List,
         Sign::Screen,
+        Sign::Gauge,
         Sign::Globe,
         Sign::Ask,
         Sign::Bolt,

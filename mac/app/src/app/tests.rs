@@ -7,6 +7,7 @@ mod holding;
 mod internet;
 mod language;
 mod lights;
+mod limits;
 mod muting;
 mod orders;
 mod programs;
@@ -269,6 +270,12 @@ impl World {
 
     async fn label(&self, label: &str) {
         self.say("computer.label.updated", json!({"label": label})).await;
+    }
+
+    /// Whether the model thinks about what they said, while nothing acts.
+    async fn thinks(&self, thinks: bool) {
+        let label = json!({"label": "Listening", "thinks": thinks});
+        self.say("computer.label.updated", label).await;
     }
 
     async fn task(&self, id: u64, state: &str, title: &str) {
