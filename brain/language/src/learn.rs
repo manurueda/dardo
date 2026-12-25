@@ -3,8 +3,9 @@
 //! One thing more is a name more in its group in `texts/en.toml`. Only what breaks nothing and
 //! needs nothing first is `tried` there.
 
-use crate::Written;
+use crate::writing::Writing;
 pub use crate::written::learn::Texts;
+use crate::{ENGLISH, Written};
 
 #[derive(Debug, Clone, Copy)]
 pub struct Group {
@@ -20,6 +21,17 @@ pub struct Thing {
     /// What comes of it. Empty: that is clear from what one says.
     pub does: &'static str,
     pub how: How,
+    /// What one says is in English there, because nobody has written it in this language yet.
+    pub is_borrowed: bool,
+}
+
+impl Thing {
+    /// What one says, in the marks of the language that it is in: the wide ones of Japanese
+    /// around English words leave a row no room for the rest.
+    pub fn quoted(&self, writing: &Writing) -> String {
+        let writing = if self.is_borrowed { &ENGLISH.writing } else { writing };
+        writing.quoted(self.says)
+    }
 }
 
 /// How one comes to it.
@@ -65,7 +77,6 @@ mod tests {
     use std::collections::HashSet;
 
     use super::*;
-    use crate::ENGLISH;
 
     /// All that one can say in a language, and all that is new in some version.
     fn all(language: Written) -> impl Iterator<Item = (bool, &'static Thing)> {
@@ -95,6 +106,30 @@ mod tests {
             for thing in things {
                 assert!(there.insert((thing.says, thing.does)), "{language:?}: {thing:?}");
             }
+        }
+    }
+
+    #[test]
+    fn words_that_are_still_in_english_stand_in_english_marks() {
+        let japanese = &Written::of("ja").unwrap().texts().writing;
+        let quoted = |is_borrowed| {
+            let thing = Thing {
+                says: "Open Notes",
+                does: "",
+                how: How::Tried,
+                is_borrowed,
+            };
+            thing.quoted(japanese)
+        };
+        assert_eq!([true, false].map(quoted), ["“Open Notes”", "「Open Notes」"]);
+        for thing in Written::ENGLISH
+            .texts()
+            .learn
+            .groups
+            .iter()
+            .flat_map(|group| group.things)
+        {
+            assert!(!thing.is_borrowed, "{thing:?}");
         }
     }
 

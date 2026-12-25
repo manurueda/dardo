@@ -316,8 +316,18 @@ impl Values<'_> {
             None if thing.find("pressed").is_some() => "Pressed".into(),
             None => "Always".into(),
         };
+        let is_borrowed = matches!(thing.find("says"), Some(Node::Text(says)) if self.is_borrowed(says));
         let [says, does] = ["says", "does"].map(|name| self.plain(thing.find(name)));
-        format!("crate::learn::Thing {{ says: {says}, does: {does}, how: crate::learn::How::{how} }},\n")
+        format!(
+            "crate::learn::Thing {{ says: {says}, does: {does}, how: crate::learn::How::{how}, is_borrowed: \
+             {is_borrowed} }},\n"
+        )
+    }
+
+    /// Neither the language has it nor the one that it is a variant of: it is in English there.
+    fn is_borrowed(&self, text: &Text) -> bool {
+        let english = &self.all.english().code;
+        self.language.code != *english && self.said(text).0.code == *english
     }
 
     /// One without gaps. What is not there is empty.
@@ -566,12 +576,26 @@ steps.few = \"{count} kroki\"
             "const FORM_EN: fn(u64) -> usize = |n| if matches!(n, 1..=1) { 0 } else { 1 };",
             "to_talk: [\"Press \", \" to talk\"],",
             "say: [\"Say \", \" or \", \"\"],",
-            "crate::learn::Thing { says: \"Put milk on my list\", does: \"\", how: crate::learn::How::Tried },",
+            "crate::learn::Thing { says: \"Put milk on my list\", does: \"\", how: crate::learn::How::Tried, \
+             is_borrowed: false },",
             "crate::news::Version { number: \"0.4.8\", date: crate::news::on(2026, 12, 5), new: &[",
             "\"A new look\",",
             "pub static WRITTEN: [&Texts; 1] = [&EN];",
         ] {
             assert!(rust.lines().any(|there| there == line), "{line}\n\nis not in\n\n{rust}");
+        }
+    }
+
+    /// Its row on a page shows that. Who writes the English words there means them.
+    #[test]
+    fn what_one_says_knows_whether_it_is_only_borrowed_from_english() {
+        let head = "[language]\nname = \"Čeština\"\n";
+        let its_own = format!("{head}\n[learn.talk]\nmilk.says = \"Put milk on my list\"\n");
+        for (czech, is_borrowed) in [(head, true), (its_own.as_str(), false)] {
+            let rust = written(&[("cs", czech)]);
+            let (_, czech) = rust.split_once("static CS: Texts").unwrap();
+            let line = format!("how: crate::learn::How::Tried, is_borrowed: {is_borrowed} }}");
+            assert!(czech.contains(&line), "{line}\n\nis not in\n\n{czech}");
         }
     }
 
