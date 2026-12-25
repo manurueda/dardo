@@ -10,7 +10,8 @@ Look for it in the file of its language and write it another way, between the sa
 is the English text that it was made from. What it is for stands over the same name in `en.toml`.
 
 - What is in braces is filled in by Dardo. It stays as it is, wherever your language needs it:
-  `up_to_date = "{version}, al día"`. In place of `{drawn_keys}` keys are drawn.
+  `up_to_date = "{version}, al día"`. In place of `{drawn_keys}` keys are drawn. Where two things are drawn, as in
+  "Say {drawn_yes} or {drawn_cancel}", they stay in this order.
 - After a number a word can have more than one form: `seconds.one` and `seconds.other`, and in Polish
   `seconds.few` too. `[language.forms]` at the top of the file says which number has which. `none` is the text
   for where there is nobody and nothing. `{count}` can be in any of them, or in none: "a second" needs no 1.
