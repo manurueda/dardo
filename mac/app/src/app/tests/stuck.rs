@@ -55,6 +55,27 @@ async fn the_card_goes_once_it_begins_and_comes_back_another_time() {
     assert_eq!(world.failure().await, CARD);
 }
 
+/// It thought about what they said, and that went with the session. A light that runs on
+/// would say that they only have to wait.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn beside_the_card_its_arrow_does_not_think() {
+    let world = World::hearing().await;
+    world.thinks(true).await;
+    assert_eq!(
+        (world.view().status(), &*world.scene().pill),
+        (Status::Thinking, "Thinking")
+    );
+    world.mac.deaf.set(true);
+    world.mac.asks.set(false);
+    // No session goes on with that.
+    world.change(|settings| settings.drawings_seen ^= true).await;
+    pass(&world, 11).await;
+    assert_eq!(world.failure().await, CARD);
+    let view = world.view();
+    assert_eq!((view.status(), view.thinks), (Status::NeedsYou, false));
+    assert_ne!(world.scene().pill, "Thinking");
+}
+
 /// Live is off, and nobody tries again before they want something.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn of_a_brain_that_does_not_start_they_read_only_why() {
