@@ -288,20 +288,20 @@ A pensare è Claude Code con Sonnet 5.6, e a scrivere quello che dici, sul tuo M
 
 Crea il file `~/.config/dardo/config.toml`:
 
-```toml
-provider = "chatgpt:default"
-live_provider = "off"
-stt = "parakeet:ultra"
+```sh
+alias dardo=/Applications/Dardo.app/Contents/MacOS/Dardo
+dardo key openai
+dardo use openai
 ```
 
 `provider` pensa. `live_provider` deve essere su `off` con ogni modello che non sia Claude. `stt` scrive quello che dici, in 25 lingue.
 
-| Hai | `provider` | Serve |
+| Hai | `dardo use` | Serve |
 |---|---|---|
-| Un abbonamento a Claude | `claude-code:claude-sonnet-5-6` | [Claude Code](https://code.claude.com), che l’app ti procura |
-| Un abbonamento a ChatGPT | `chatgpt:default` | [Codex CLI](https://github.com/openai/codex), con l’accesso già fatto |
-| Un modello tuo | `ollama:`, `lmstudio:`, `vllm:`, `openai-compatible:` | Un modello che veda le immagini |
-| Una chiave API | `openai:`, `anthropic:`, `gemini:`, `openrouter:`, `deepseek:`, `vercel:` | `dardo serve`, il cervello senza l’app. L’app non accetta chiavi |
+| Un abbonamento a Claude | `claude-code` | [Claude Code](https://code.claude.com), che l’app ti procura |
+| Un abbonamento a ChatGPT | `chatgpt` | [Codex CLI](https://github.com/openai/codex), con l’accesso già fatto |
+| Un modello tuo | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | Un modello che veda le immagini |
+| Una chiave API | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | `dardo serve`, il cervello senza l’app. L’app non accetta chiavi |
 
 Nell’app, ascoltare di continuo si chiama **Live**. Con `off`, premi Ctrl due volte e tienilo premuto mentre parli.
 

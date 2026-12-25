@@ -275,11 +275,17 @@ dardo tried      # what you asked for and looks as if it had not worked
 dardo help
 ```
 
+Whoever you take does all that Claude does, and gets what Claude would get: your words, once they are
+text, and pictures of your screen. Your voice stays on your Mac. With a key you pay for each thing that
+Dardo hears and does not know by itself, and nobody has measured yet how well each model does.
+
 `dardo serve` opens the brain for a front end of your own, which talks to it as
 [protocol](../protocol/README.md) says. It takes API keys from its environment, or as `dardo key` saved
-them. A voice service of Google, OpenAI or Qwen can be its `live_provider`, and then your voice goes
-there. What the app does not show can be set in `~/.config/dardo/config.toml`: every setting is in
-[config](../brain/kernel/src/config/mod.rs).
+them. What the app does not show can be set in `~/.config/dardo/config.toml`: every setting is in
+[config](../brain/kernel/src/config/mod.rs). There `live_provider` names somebody else to talk with, or
+nobody: `off`. A voice service of Google, OpenAI or Qwen can be that for `dardo serve`, and then your
+voice goes there. `stt = "parakeet:ultra"` has another model write down what you say, in 25 languages of
+Europe.
 
 ## Windows and Linux
 

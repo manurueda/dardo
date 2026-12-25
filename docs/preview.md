@@ -55,9 +55,10 @@ dardo key openai-compatible
 ```
 
 `MODEL` is the name that your server gives it. Leave out the key if it needs none. The address has
-to begin with `https://`, unless the server runs on the same computer. `dardo doctor --ping` asks the
-model for a word and says whether it answers. How well Dardo does depends on the model: tell us which
-one you took.
+to begin with `https://`, unless the server runs on the same computer. What Dardo tells a model is long:
+give yours a context length of 20,000 or more. Many servers give 4,096, and with Ollama Dardo sees to it
+by itself. `dardo doctor --ping` asks the model for a word, and says whether it answers and whether it
+has too little room. How well Dardo does depends on the model: tell us which one you took.
 
 The same can be said with variables, which count before what you chose there:
 `DARDO_PROVIDER=openai-compatible:MODEL`, `DARDO_OPENAI_COMPATIBLE_BASE_URL` and
