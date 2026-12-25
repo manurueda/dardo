@@ -1,10 +1,15 @@
 //! Fills the page in. `{{name}}` is a text of the language. `{{picture NAME
 //! WIDTH}}` is a picture in both looks, and the text `NAME.shows`, or else its
-//! title, is what it says to who cannot see it. `{{languages}}` are the links to
-//! the other languages. In a text, `{root}` is the way to the root.
+//! title, is what it says to who cannot see it. `{{film NAME WIDTH}}` is a picture
+//! that moves, with the one that it ends with for who wants no motion.
+//! `{{languages}}` are the links to the other languages. In a text, `{root}` is the
+//! way to the root.
 
 use crate::place;
 use crate::texts::Texts;
+
+/// The languages in which somebody speaks in the films. The others see the English ones.
+const FILMED: [&str; 2] = ["en", "es"];
 
 pub fn fill(page: &str, language: &str, texts: &Texts, all: &[(&str, Texts)]) -> Result<String, String> {
     let root = if language == "en" { "" } else { "../../" };
@@ -16,6 +21,7 @@ pub fn fill(page: &str, language: &str, texts: &Texts, all: &[(&str, Texts)]) ->
         filled += &match what.split(' ').collect::<Vec<_>>()[..] {
             ["languages"] => links(language, all, root),
             ["picture", name, width] => picture(name, width, language, texts)?,
+            ["film", name, width] => film(name, width, language, texts)?,
             [key] => texts.get(key)?.to_owned(),
             _ => return Err(format!("what is {what}?")),
         };
@@ -33,16 +39,30 @@ fn links(language: &str, all: &[(&str, Texts)], root: &str) -> String {
 }
 
 fn picture(name: &str, width: &str, language: &str, texts: &Texts) -> Result<String, String> {
-    let shows = texts.get(&format!("{name}.shows"));
-    let shows = shows.or_else(|_| texts.get(&format!("{name}.title")))?;
     let (shows, file) = (
-        shows.replace("<br>", " "),
+        in_words(name, texts)?,
         format!("{{root}}assets/readme/{language}/{name}"),
     );
     Ok(format!(
         "<picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"{file}-dark.webp\">\
          <img src=\"{file}-light.webp\" alt=\"{shows}\" width=\"{width}\"></picture>"
     ))
+}
+
+fn film(name: &str, width: &str, language: &str, texts: &Texts) -> Result<String, String> {
+    let spoken = if FILMED.contains(&language) { language } else { "en" };
+    let (shows, file) = (in_words(name, texts)?, format!("{{root}}assets/readme/{spoken}/{name}"));
+    Ok(format!(
+        "<picture><source media=\"(prefers-reduced-motion: reduce)\" srcset=\"{file}-still.webp\">\
+         <img src=\"{file}.webp\" alt=\"{shows}\" width=\"{width}\"></picture>"
+    ))
+}
+
+/// What a picture says to who cannot see it.
+fn in_words(name: &str, texts: &Texts) -> Result<String, String> {
+    let shows = texts.get(&format!("{name}.shows"));
+    let shows = shows.or_else(|_| texts.get(&format!("{name}.title")))?;
+    Ok(shows.replace("<br>", " "))
 }
 
 #[cfg(test)]
@@ -83,6 +103,26 @@ mod tests {
             "<picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"../../assets/readme/es/pay-dark.webp\">\
              <img src=\"../../assets/readme/es/pay-light.webp\" alt=\"No paga\" width=\"830\"></picture>"
         );
+    }
+
+    #[test]
+    fn a_film_stands_still_for_who_wants_no_motion() {
+        assert_eq!(
+            filled("{{film pay 410}}", 1).unwrap(),
+            "<picture><source media=\"(prefers-reduced-motion: reduce)\" srcset=\"../../assets/readme/es/pay-still.webp\">\
+             <img src=\"../../assets/readme/es/pay.webp\" alt=\"No paga\" width=\"410\"></picture>"
+        );
+    }
+
+    #[test]
+    fn a_language_without_films_shows_the_english_ones_in_its_own_words() {
+        let french = Texts::read("# Français\n\n## pay.shows\nNe paie pas").unwrap();
+        let shown = fill("{{film pay 410}}", "fr", &french, &[]).unwrap();
+        assert!(
+            shown.contains("src=\"../../assets/readme/en/pay.webp\" alt=\"Ne paie pas\""),
+            "{shown}"
+        );
+        assert!(!shown.contains("/fr/"), "{shown}");
     }
 
     #[test]
