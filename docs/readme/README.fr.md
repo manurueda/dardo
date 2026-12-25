@@ -231,32 +231,40 @@ and tell me what only I can do.
 Go through them in order, and stop where one fails.
 
 1. **See that the Mac fits.** `uname -m` says `arm64`, and
-   `sw_vers -productVersion` says 14 or later. If `/Applications/Dardo.app` is
-   there already, go on with step 4: it keeps itself up to date.
-2. **Get it, and check who signed it.** Go on only if the last line is
-   `signed by its author, checked by Apple`.
+   `sw_vers -productVersion` says 14 or later. If `Dardo.app` is already in
+   `/Applications` or `~/Applications`, go on with step 3: it keeps itself up to
+   date.
+2. **Get it, check who signed it, and put it in its place.** Run all of this as one
+   command. It moves the app only if its author signed it and Apple checked it, so
+   go on only if the last line is `Dardo is in` and a folder. Where the user may
+   not write in `/Applications`, that is `~/Applications`, which is as good.
 
    ```sh
+   to=/Applications; [ -w "$to" ] || { to=~/Applications; mkdir -p "$to"; }
    dir=$(mktemp -d)
    curl -fsSL -o "$dir/Dardo.zip" https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip
    ditto -x -k "$dir/Dardo.zip" "$dir"
+   if
    codesign --verify --strict -R='identifier "io.github.manurueda.dardo" and anchor apple generic and certificate leaf[subject.OU] = E7DSAREY76 and notarized' "$dir/Dardo.app" && echo "signed by its author, checked by Apple"
+   then mv "$dir/Dardo.app" "$to/" && echo "Dardo is in $to"; fi
    ```
 
-3. **Put it in its place.** `mv "$dir/Dardo.app" /Applications/`
-4. **See that Claude Code is there.** `claude auth status` says whether somebody
-   is signed in. Without Claude Code, install it with
-   `curl -fsSL https://claude.ai/install.sh | bash`. If nobody is signed in, ask the
-   user to run `claude auth login`: only they can sign in, in their browser.
-5. **Open it.** `open /Applications/Dardo.app`
-6. **Tell the user what is theirs to do.** On the first page they click **Allow**,
+3. **See that Claude Code is there.** Dardo thinks with it, on the user's paid
+   Claude plan. `claude auth status` says whether somebody is signed in. Without
+   Claude Code, install it with `curl -fsSL https://claude.ai/install.sh | bash`:
+   then it is `~/.local/bin/claude`. If nobody is signed in, ask the user to run
+   `claude auth login`: only they can sign in, in their browser.
+4. **Open it.** `open /Applications/Dardo.app`, or where step 2 has put it.
+5. **Tell the user what is theirs to do.** On the first page they click **Allow**,
    and say yes each time macOS asks: Microphone, Accessibility, and Screen &
    System Audio Recording. Since macOS 27.3 Accessibility is called System & App
    Protection Override, and there they choose **Override System Protections**. When
    macOS offers **Quit & Reopen**, they take it. Never try to give these permissions
    for them.
-7. **Check it.** `/Applications/Dardo.app/Contents/MacOS/Dardo doctor` says
-   what is ready and what is missing.
+6. **Check it once they have done that.**
+   `/Applications/Dardo.app/Contents/MacOS/Dardo doctor` says what is ready and
+   what is missing. Dardo fetches its speech model by itself while it is open:
+   fetch none by hand.
 
 When it is ready, the user says "open Notes", and Notes opens.
 
