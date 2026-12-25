@@ -252,6 +252,8 @@ fn is_short(steps: &[ToDo]) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use dardo_language::ENGLISH;
+
     use super::*;
 
     struct World {
@@ -363,8 +365,8 @@ mod tests {
         let seen: Vec<Part> = world.parts().into_iter().map(|(_, part)| part).collect();
         assert_eq!(seen, [Done, Failed, Now, Skipped, ToCome]);
         assert_ne!(
-            Skipped.looks().said,
-            Failed.looks().said,
+            Skipped.heard(&ENGLISH.spoken),
+            Failed.heard(&ENGLISH.spoken),
             "who cannot see it hears which"
         );
     }

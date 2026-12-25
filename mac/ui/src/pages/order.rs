@@ -16,12 +16,17 @@ pub fn line_of(order: &Order, when: String, reads: Option<Written>) -> Row {
     // Nothing is to be said of what is done.
     let mark = sign(order).filter(|sign| *sign == Mark::Failed);
     let row = line(words::asked(order, reads)).noted(when);
-    Row { mark, ..row }
+    with_a_sign(row, mark, reads)
 }
 
 /// The same of one that goes on.
 pub fn line_of_open(order: &OrderBegan, when: String, reads: Option<Written>) -> Row {
-    line(words::asks(order, reads)).noted(when).marked(Mark::Runs)
+    let row = line(words::asks(order, reads)).noted(when);
+    with_a_sign(row, Some(Mark::Runs), reads)
+}
+
+fn with_a_sign(row: Row, sign: Option<Mark>, reads: Option<Written>) -> Row {
+    sign.into_iter().fold(row, |row, sign| row.marked(sign, texts(reads)))
 }
 
 /// `None`: it is not done, and nothing went wrong.
@@ -45,10 +50,7 @@ pub fn page_of(order: &Order, clock: &Clock) -> Page {
         button(texts.rehearse, move |own| own.wish(Wish::Rehearse(said.clone())))
     });
     let buttons = again.into_iter().fold(bare(copy), Row::with);
-    let ended = Row {
-        mark: sign(order),
-        ..line(words::ended(order, reads))
-    };
+    let ended = with_a_sign(line(words::ended(order, reads)), sign(order), reads);
     let all = [
         vec![sentence(words::asked(order, reads))],
         with_a_note(ended, words::why(order, reads).as_deref().map(capital)),
@@ -84,7 +86,8 @@ fn lines(order: &Order, clock: &Clock) -> Vec<Row> {
     let rows = lines.flat_map(|(line, before)| {
         let took = clock.took(seconds(line.after_ms - before));
         let did = one_of_them(line, took, clock.language);
-        [Some(did), line.seen.as_ref().map(picture)].into_iter().flatten()
+        let seen = line.seen.as_ref().map(|path| picture(path, texts(clock.language)));
+        [Some(did), seen].into_iter().flatten()
     });
     apart(rows.collect())
 }
@@ -92,16 +95,16 @@ fn lines(order: &Order, clock: &Clock) -> Vec<Row> {
 /// Its sign says whether it worked. Why it did not is in what "Copy" gives.
 fn one_of_them(did: &OrderLine, took: String, reads: Option<Written>) -> Row {
     let row = match words::keyed(did, reads) {
-        Some(Keyed { did, keys, there }) => line(did).keyed(keys, there),
+        Some(Keyed { did, keys, there }) => line(did).keyed(keys, there, texts(reads)),
         None => line(words::did(did, reads)),
     };
-    let row = row.noted(took);
-    match words::came(did, reads) {
-        Came::Done => row.marked(Mark::Done),
+    let sign = match words::came(did, reads) {
+        Came::Done => Some(Mark::Done),
         // Nobody knows whether that went wrong.
-        Came::NothingChanged => row,
-        Came::NotDone(_) => row.marked(Mark::Failed),
-    }
+        Came::NothingChanged => None,
+        Came::NotDone(_) => Some(Mark::Failed),
+    };
+    with_a_sign(row.noted(took), sign, reads)
 }
 
 /// For whoever has to find out what went wrong, so it is in English whatever they read:
@@ -157,7 +160,7 @@ mod tests {
                 Some(Mark::Failed) => "x",
                 _ => "",
             };
-            let keys = row.keys.as_ref().map(|keys| format!("[{}]", keys.words()));
+            let keys = row.keys.as_ref().map(|(_, heard)| format!("[{heard}]"));
             let keys = keys.unwrap_or_default();
             let picture = row.picture.as_deref().unwrap_or_default();
             let mut read = vec![&*row.words, &*keys, &*row.then, &*row.note, sign, picture];

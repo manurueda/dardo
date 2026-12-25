@@ -4,8 +4,7 @@ use std::borrow::Cow;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use dardo_language::list::Texts;
-use dardo_language::texts;
+use dardo_language::{Texts, texts};
 use dardo_protocol::brain::{PlanUpdated, StepWhy};
 use dardo_system::{Display, Point, Rect};
 use objc2::MainThreadMarker;
@@ -139,7 +138,7 @@ impl Scene {
             pill: match &self.question {
                 Some(question) => question.asks.about.clone(),
                 None if is_hidden => String::new(),
-                None => self.moods.at(now).words,
+                None => self.moods.at(now).says(texts(self.choices.shown_in)).to_owned(),
             },
             bubble: self.speech(now).map(|bubble| bubble.text.clone()),
             keys: (self.speech(now))
@@ -259,7 +258,7 @@ impl Shot {
             let mut drawings = Drawings::new(canvas, display);
             drawings.arrange(scene, None, now);
             let mut taken = drawings.taken();
-            let words = &texts(scene.choices.shown_in).list;
+            let words = texts(scene.choices.shown_in);
             let place = |size: Size| taken.best(places(size, self.area, None));
             let list = self.list(canvas, scene.list(now), words, place, now);
             let news = |size: Size| Some(middle(size, self.area));
@@ -335,7 +334,7 @@ impl Shot {
         let life = list.life;
         let main = MainThreadMarker::new().expect("AppKit makes a card only on the main thread");
         let mut card = Checklist::new(main, canvas, &list, words, self.area, Rc::new(|_| {}));
-        card.show(&list, now);
+        card.show(&list, &words.spoken, now);
         let area = place(card.plate.size)?;
         if area.contains(self.pointer) {
             card.point();

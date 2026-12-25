@@ -3,7 +3,7 @@
 
 use std::slice;
 
-use dardo_language::Written;
+use dardo_language::{Texts, Written};
 use objc2::rc::Retained;
 use objc2_app_kit::NSBezierPath;
 use objc2_foundation::{NSPoint, NSRect};
@@ -89,12 +89,13 @@ impl Keys {
     }
 
     /// For who hears them: "shift, command and T".
-    pub fn words(&self) -> String {
-        let names: Vec<&str> = self.caps().iter().map(|cap| &*cap.name).collect();
-        match (self, &names[..]) {
-            (Keys::Twice(cap), _) => format!("{} twice", cap.name),
-            (_, [others @ .., last]) if !others.is_empty() => format!("{} and {last}", others.join(", ")),
-            _ => names.concat(),
+    pub fn words(&self, texts: &Texts) -> String {
+        match self {
+            Keys::Twice(cap) => texts.keys.twice(&cap.name),
+            Keys::Together(caps) => {
+                let names: Vec<String> = caps.iter().map(|cap| cap.name.clone()).collect();
+                texts.writing.and(&names)
+            }
         }
     }
 
@@ -250,6 +251,8 @@ fn printed(words: &str, points: f64, look: Look) -> Text {
 
 #[cfg(test)]
 mod tests {
+    use dardo_language::ENGLISH;
+
     use super::*;
     use crate::geometry::Size;
     use crate::paint::painted;
@@ -334,10 +337,15 @@ mod tests {
             (Keys::Twice(shift.clone()), "shift twice"),
             (Keys::Together(vec![shift.clone()]), "shift"),
             (Keys::Together(vec![command.clone(), key.clone()]), "command and T"),
-            (Keys::Together(vec![shift, command, key]), "shift, command and T"),
+            (
+                Keys::Together(vec![shift.clone(), command, key]),
+                "shift, command and T",
+            ),
         ] {
-            assert_eq!(keys.words(), words);
+            assert_eq!(keys.words(ENGLISH), words);
         }
+        let spanish = Written::of("es").unwrap().texts();
+        assert_eq!(Keys::Twice(shift).words(spanish), "shift dos veces");
     }
 
     #[test]

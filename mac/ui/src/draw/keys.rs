@@ -93,11 +93,11 @@ pub fn picture(press: &ToPress) -> Retained<NSAttributedString> {
     })
 }
 
-/// In a row, among its words. One hears their names.
-pub fn among(keys: &Keys, mtm: MainThreadMarker) -> Retained<Drawn> {
+/// In a row, among its words. `heard`: what one hears of them.
+pub fn among(keys: &Keys, heard: &str, mtm: MainThreadMarker) -> Retained<Drawn> {
     let view = Drawn::new(NSSize::new(LARGE.width(keys), LARGE.high), SHADOW, mtm);
     view.setAccessibilityElement(true);
-    view.setAccessibilityLabel(Some(&NSString::from_str(&keys.words())));
+    view.setAccessibilityLabel(Some(&NSString::from_str(heard)));
     let keys = keys.clone();
     view.show(Box::new(move |whole| {
         let Theme { is_dark, is_strong } = Theme::now();

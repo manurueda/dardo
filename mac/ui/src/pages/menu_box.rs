@@ -42,7 +42,8 @@ fn head(view: &View, own: &Own, texts: &Texts) -> Row {
         true => texts.menu_box.press_the_keys.into(),
         false => how(view),
     };
-    let row = line(says).marked(Mark::Dart(light(view.status()))).loose();
+    let dart = Mark::Dart(light(view.status()));
+    let row = line(says).marked(dart, texts).loose();
     let live = switch(view.settings.live, |on, own| own.wish(Wish::Live(on)));
     let keys = keys(&view.settings, own, texts);
     let row = row.with(keys).with(live.named(texts.menu_box.live));
@@ -85,7 +86,7 @@ fn what_is_wrong(view: &View, texts: &Texts) -> Vec<Row> {
 fn missing(what_for: &str, step: Step, texts: &Texts) -> Row {
     let row = line(what_for);
     let way_on = match step {
-        Step::Wait => return row.marked(Mark::Runs),
+        Step::Wait => return row.marked(Mark::Runs, texts),
         // They agree only to what they can read, and that is there.
         Step::Agree => primary(texts.menu_box.read, |own| own.open(Window::FirstSteps)),
         _ => primary(step.title(&texts.first_steps), move |own| step.go(own)),
@@ -132,11 +133,11 @@ fn stay_behind(settings: &mut Settings, on: bool) {
 /// Nobody has to look in the settings whether they are recorded: it is their
 /// voice, and that of whoever is near them.
 fn foot(view: &View, texts: &Texts) -> Row {
-    let texts = &texts.menu_box;
     let row = match view.settings.records_voice && view.hears() {
-        true => label(texts.records).marked(Mark::Runs),
+        true => label(texts.menu_box.records).marked(Mark::Runs, texts),
         false => line(""),
     };
+    let texts = &texts.menu_box;
     let settings = button(texts.settings, |own| own.open(Window::Settings));
     let settings = settings.named(texts.open_the_settings);
     let quit = button(texts.quit, |own| own.todo.push(Todo::Quit));

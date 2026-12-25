@@ -5,7 +5,7 @@ use std::rc::Rc;
 use std::{env, fs, iter, process};
 
 use dardo_app::TalkKey;
-use dardo_language::texts;
+use dardo_language::ENGLISH;
 use dardo_ui::testing::page::*;
 use dardo_ui::testing::{Act, Floor, OffScreen, Own, Sheet};
 use objc2::rc::Retained;
@@ -222,7 +222,7 @@ pub fn two_options_may_have_the_same_name(mtm: MainThreadMarker) {
 
 /// With what mutes it: a key twice, or others.
 fn mutes() -> Row {
-    let texts = &texts(None).keys;
+    let texts = &ENGLISH.keys;
     let twice = Item {
         words: "Control twice".into(),
         keys: Some(ToPress {
@@ -268,10 +268,12 @@ pub fn a_row_with_keys_is_as_high_as_the_others_and_touches_none(mtm: MainThread
 pub fn keys_among_the_words_of_a_row_are_seen_and_heard_where_they_belong(mtm: MainThreadMarker) {
     let row = |keys: &str, then: &str| {
         let keys = TalkKey::Keys(keys.parse().expect("a shortcut"));
-        let keys = keys.keys(&texts(None).keys.names);
-        line("Pressed").keyed(keys, then).noted("0.3 s").marked(Mark::Done)
+        let keys = keys.keys(&ENGLISH.keys.names);
+        let row = line("Pressed").keyed(keys, then, ENGLISH);
+        row.noted("0.3 s").marked(Mark::Done, ENGLISH)
     };
-    let usual = Shown::new(Page::from([line("Typed").noted("0.3 s").marked(Mark::Done)]), mtm);
+    let typed = line("Typed").noted("0.3 s").marked(Mark::Done, ENGLISH);
+    let usual = Shown::new(Page::from([typed]), mtm);
     let shown = Shown::new(Page::from([row("shift+cmd+t", "in Notes")]), mtm);
     assert_eq!(shown.sheet.height(), usual.sheet.height());
     let sides = |view: &NSView| {
@@ -317,7 +319,7 @@ pub fn a_picture_is_small_and_upright_and_a_lost_one_takes_no_room(mtm: MainThre
         let rows = [Some(line("Opened Notes")), between, Some(line("Typed"))];
         Shown::new(Page(rows.into_iter().flatten().collect()), mtm)
     };
-    let with_it = || shown(Some(picture(file.to_string_lossy())));
+    let with_it = || shown(Some(picture(file.to_string_lossy(), ENGLISH)));
     let without = shown(None).sheet.height();
     assert_eq!(with_it().sheet.height(), without, "there is no such file");
     for (pixels, points) in [
@@ -342,7 +344,7 @@ pub fn a_picture_is_small_and_upright_and_a_lost_one_takes_no_room(mtm: MainThre
 
 pub fn a_row_that_is_one_button_has_all_that_others_have(mtm: MainThreadMarker) {
     let long = "Find the cheapest train to Valencia on Friday morning, before eleven";
-    let row = |words: &str| line(words).noted("15:04").marked(Mark::Failed);
+    let row = |words: &str| line(words).noted("15:04").marked(Mark::Failed, ENGLISH);
     let usual = Shown::new(Page::from([row(long), row("Mail")]), mtm);
     let page = Page::from([row(long).opens(|_| {}), row("Mail").opens(|_| {})]);
     let shown = Shown::new(page, mtm);

@@ -116,6 +116,8 @@ quit = "Quit"
 tokens = "Tokens today"
 tokens_used = "{read} in, {written} out"
 tokens_used_and_cost = "{read} in, {written} out, about {cost}"
+# The same "cost", in dollars of the United States.
+tokens_cost = "${number}"
 # A line for each, under the pointer.
 tokens_cached = "{tokens} of what it read came from the cache."
 tokens_price = "At API prices."
@@ -1010,6 +1012,8 @@ failure = "What did not work"
 answer = "Dardo's answer"
 list = "Dardo's list"
 picture = "What was on the screen"
+# What Dardo has written on the screen, beside what it is about.
+note = "Dardo note: {says}"
 
 # What is new on a list: a line under the other.
 to_do = "To do: {what}"

@@ -122,7 +122,7 @@ impl Seconds {
 
     /// As one sees them.
     pub fn short(self) -> String {
-        format!("{} s", self.now)
+        texts(self.shown_in).clock.seconds(&self.now.to_string())
     }
 
     /// As one hears them.

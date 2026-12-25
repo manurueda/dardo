@@ -1343,7 +1343,7 @@ mod windows {
         world.frame(AWAY, 900);
         assert_eq!(words(&world.parts(DRAWINGS)[0]), "Dardo note: Save it first.");
         let buttons = world.parts(COMPANION).remove(0);
-        assert_eq!(words(&buttons), "Dardo, Working");
+        assert_eq!(words(&buttons), "Dardo: Working");
         let stop = parts_of(&*buttons).remove(0);
         assert_eq!(words(&stop), "Stop");
         assert!(stop.accessibilityPerformPress());
@@ -1352,7 +1352,7 @@ mod windows {
         world.stage.ask("Press Send", Duration::from_secs(5), world.start);
         world.frame(AWAY, 910);
         let question = world.parts(COMPANION).remove(0);
-        assert_eq!(words(&question), "Dardo wants to press Send");
+        assert_eq!(words(&question), "Dardo: Press Send");
         world.frame(AWAY, 3_500);
         assert_eq!(world.parts(COMPANION)[0], question, "VoiceOver stays on it");
         let answers = parts_of(&*question);

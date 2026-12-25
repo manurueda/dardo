@@ -347,7 +347,7 @@ mod tests {
     fn keys_are_told_as_they_are_on_the_keyboard() {
         let read = |line: &OrderLine| {
             let Keyed { did, keys, there } = keyed(line, ENGLISH)?;
-            Some((did, keys.words(), there))
+            Some((did, keys.words(texts(ENGLISH)), there))
         };
         for (written, on, told) in [
             ("press cmd+shift+t", None, Some(("Pressed", "shift, command and T", ""))),

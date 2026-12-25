@@ -104,6 +104,8 @@ tokens = "Tokens de hoy"
 tokens_used = "{read} leídos, {written} escritos"
 # en: {read} in, {written} out, about {cost}
 tokens_used_and_cost = "{read} leídos, {written} escritos, unos {cost}"
+# en: ${number}
+tokens_cost = "{number} $"
 # en: {tokens} of what it read came from the cache.
 tokens_cached = "{tokens} de lo que leyó estaban en la caché."
 # en: At API prices.
@@ -1466,6 +1468,8 @@ answer = "La respuesta de Dardo"
 list = "La lista de Dardo"
 # en: What was on the screen
 picture = "Lo que había en la pantalla"
+# en: Dardo note: {says}
+note = "Nota de Dardo: {says}"
 
 # en: To do: {what}
 to_do = "Por hacer: {what}"

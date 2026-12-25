@@ -2,6 +2,7 @@
 
 use std::time::{Duration, Instant};
 
+use dardo_language::Texts;
 use dardo_protocol::Label;
 
 use crate::life::earliest;
@@ -33,7 +34,7 @@ pub(crate) enum Mood {
 /// Since when it is in a mood, and why.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct State {
-    /// Empty: none.
+    /// What went wrong. Empty: nothing did.
     pub words: String,
     pub mood: Mood,
     pub since: Instant,
@@ -60,6 +61,21 @@ impl State {
             words: words.to_owned(),
             mood,
             since,
+        }
+    }
+
+    /// How it is, in the words of the menu. Empty: nothing goes on.
+    pub fn says(&self, texts: &Texts) -> &str {
+        let menu = &texts.menu_box;
+        match self.mood {
+            Mood::Idle | Mood::Waking => "",
+            Mood::Listening => menu.listening,
+            Mood::Thinking => menu.thinking,
+            Mood::Working => menu.working,
+            Mood::Asking => menu.waits_for_you,
+            Mood::Paused => menu.paused,
+            Mood::Done => texts.orders.ended.done,
+            Mood::Offline | Mood::StillOffline | Mood::Error => &self.words,
         }
     }
 }
@@ -173,17 +189,17 @@ impl Moods {
     /// The brain rests as "Listening" whether or not anybody hears. That
     /// word shows only while the microphone does.
     pub fn label(&mut self, label: Label, microphone: bool, now: Instant) {
-        let (mood, words) = match label {
+        let mood = match label {
             // After a stop they can say what to do instead.
-            Label::Listening | Label::Paused if microphone && self.hears => (Mood::Listening, "Listening"),
-            Label::Listening | Label::Paused if microphone => (Mood::Waking, ""),
+            Label::Listening | Label::Paused if microphone && self.hears => Mood::Listening,
+            Label::Listening | Label::Paused if microphone => Mood::Waking,
             // The brain rests right after an error, and that does not take
             // the error away.
-            Label::Listening => (Mood::Idle, ""),
-            Label::Thinking => (Mood::Thinking, label.as_str()),
-            Label::Working => (Mood::Working, label.as_str()),
-            Label::Asking => (Mood::Asking, label.as_str()),
-            Label::Paused => (Mood::Paused, label.as_str()),
+            Label::Listening => Mood::Idle,
+            Label::Thinking => Mood::Thinking,
+            Label::Working => Mood::Working,
+            Label::Asking => Mood::Asking,
+            Label::Paused => Mood::Paused,
         };
         let is_brief = self.brief.as_ref().is_some_and(|(_, stay)| stay.over(now).is_none());
         // It rests like that too while the user can speak at any time.
@@ -193,7 +209,7 @@ impl Moods {
             self.brief = None;
         }
         if interrupts || mood != self.steady.mood {
-            self.steady = State::new(mood, words, now);
+            self.steady = State::new(mood, "", now);
         }
         self.busy = self.busy.or(Some(now)).filter(|_| !rests);
     }
@@ -210,7 +226,7 @@ impl Moods {
 
     pub fn done(&mut self, now: Instant) {
         if self.at(now).mood != Mood::Error {
-            let done = State::new(Mood::Done, "Done", now);
+            let done = State::new(Mood::Done, "", now);
             self.brief = Some((done, Stay::of(DONE, now)));
         }
     }
@@ -218,11 +234,13 @@ impl Moods {
 
 #[cfg(test)]
 mod tests {
+    use dardo_language::ENGLISH;
+
     use super::*;
 
     fn seen(moods: &Moods, now: Instant) -> (Mood, String) {
         let state = moods.at(now);
-        (state.mood, state.words)
+        (state.mood, state.says(ENGLISH).to_owned())
     }
 
     #[test]

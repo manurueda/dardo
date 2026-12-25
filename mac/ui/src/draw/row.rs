@@ -94,14 +94,14 @@ impl RowView {
             resist(words.view(), 250.0);
             line.addArrangedSubview(words.view());
         }
-        let then = row.keys.as_ref().map(|keys| {
+        let then = row.keys.as_ref().map(|(keys, heard)| {
             // What is after them has the room that is left, and is cut first.
             hug(words.view(), 251.0);
             resist(words.view(), 750.0);
             let then = Label::new(setting(&row), inside, mtm);
             hug(&then, 1.0);
             resist(&then, 250.0);
-            let keys = keys::among(keys, mtm);
+            let keys = keys::among(keys, heard, mtm);
             hug(&keys, 251.0);
             line.addArrangedSubview(&keys);
             line.addArrangedSubview(&then);
@@ -110,7 +110,7 @@ impl RowView {
             then
         });
         if let Some(path) = &row.picture {
-            let picture = photo(path, mtm);
+            let picture = photo(path, row.heard, mtm);
             let height = picture
                 .as_ref()
                 .map_or(0.0, |picture| picture.intrinsicContentSize().height);
@@ -195,13 +195,19 @@ impl RowView {
         self.note.say(note);
         self.note.setHidden(note.is_empty());
         if let (Some(view), Some(mark)) = (&self.mark, row.mark) {
-            marks::show(view, mark);
+            marks::show(view, mark, row.heard);
         }
     }
 
     /// All that there is to say of a row that is one button.
     fn put_on(&self, button: &Button, row: &Row) {
-        let Row { words, mark, note, .. } = row;
+        let Row {
+            words,
+            mark,
+            heard,
+            note,
+            ..
+        } = row;
         let on = On {
             words: words.clone(),
             mark: *mark,
@@ -212,7 +218,7 @@ impl RowView {
         let all = face(row.style).cuts(&on, self.inside);
         let all = all.then(|| NSString::from_str(&spoken(words)));
         button.setToolTip(all.as_deref());
-        let heard = [words.as_str(), mark.map_or("", marks::spoken), note];
+        let heard = [words.as_str(), heard, note.as_str()];
         let heard = heard.into_iter().filter(|part| !part.is_empty());
         let heard = spoken(&heard.collect::<Vec<_>>().join(", "));
         button.setAccessibilityLabel(Some(&NSString::from_str(&heard)));

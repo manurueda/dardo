@@ -88,7 +88,7 @@ fn read(draft: &Draft, all: &[SpokenShortcut], tongue: Tongue) -> Result<SpokenS
 
 fn what_is_wrong(wrong: Wrong, all: &dardo_language::Texts) -> Row {
     let texts = &all.window;
-    let row = |why: String| label(why).marked(Mark::Failed).loose();
+    let row = |why: String| label(why).marked(Mark::Failed, all).loose();
     match wrong {
         Wrong::Unclear => row(texts.write_like(texts.shortcut_like)),
         Wrong::Taken(says) => row(why_taken(&says, all)),

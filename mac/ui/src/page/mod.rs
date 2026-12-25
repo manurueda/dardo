@@ -6,6 +6,7 @@ mod list;
 mod phrase;
 mod sign;
 
+use dardo_language::Texts;
 use dardo_stage::keys::Keys;
 
 use crate::own::Own;
@@ -37,9 +38,12 @@ pub struct Row {
     /// which has a sign.
     pub is_under: bool,
     pub mark: Option<Mark>,
+    /// What one hears of the mark, or of the picture.
+    pub heard: &'static str,
     pub words: String,
-    /// After the words, as they are on the keyboard, and what goes on after them.
-    pub keys: Option<Keys>,
+    /// After the words, as they are on the keyboard and as one hears them, and what goes
+    /// on after them.
+    pub keys: Option<(Keys, String)>,
     pub then: String,
     /// The path of a small one. The row is that, and has no words.
     pub picture: Option<String>,
@@ -101,6 +105,19 @@ pub enum Mark {
     Dart(Light),
 }
 
+impl Mark {
+    /// The words beside a dart say what that says.
+    fn heard(self, texts: &Texts) -> &'static str {
+        let says = &texts.spoken;
+        match self {
+            Mark::Runs => says.marked_goes_on,
+            Mark::Done => says.marked_done,
+            Mark::Failed => says.marked_not_done,
+            Mark::Dart(_) => "",
+        }
+    }
+}
+
 pub fn title(words: impl Into<String>) -> Row {
     Row {
         style: Style::Title,
@@ -158,9 +175,10 @@ pub fn bare(control: Control) -> Row {
 
 /// Of what the row above it is about, by its path. When there is no such file any
 /// more, nobody sees that something is missing.
-pub fn picture(path: impl Into<String>) -> Row {
+pub fn picture(path: impl Into<String>, texts: &Texts) -> Row {
     Row {
         picture: Some(path.into()),
+        heard: texts.spoken.picture,
         ..line("").leading().close()
     }
 }
@@ -175,9 +193,10 @@ impl Row {
     }
 
     /// On a line that nobody can click.
-    pub fn keyed(self, keys: Keys, then: impl Into<String>) -> Row {
+    pub fn keyed(self, keys: Keys, then: impl Into<String>, texts: &Texts) -> Row {
+        let heard = keys.words(texts);
         Row {
-            keys: Some(keys),
+            keys: Some((keys, heard)),
             then: then.into(),
             ..self
         }
@@ -219,9 +238,10 @@ impl Row {
         Row { is_under, ..self }
     }
 
-    pub fn marked(self, mark: Mark) -> Row {
+    pub fn marked(self, mark: Mark, texts: &Texts) -> Row {
         Row {
             mark: Some(mark),
+            heard: mark.heard(texts),
             ..self
         }
     }
