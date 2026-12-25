@@ -74,6 +74,12 @@ pub fn events(events: &[Value]) -> Answer {
     Answer::ok(lines + "data: [DONE]\n\n")
 }
 
+/// The same of Ollama: a line for each event, and nothing else.
+pub fn lines(events: &[Value]) -> Answer {
+    let lines: String = events.iter().map(|event| format!("{event}\n")).collect();
+    Answer::ok(lines).header("content-type", "application/x-ndjson")
+}
+
 /// The bodies a server was sent.
 pub fn sent(server: &StubServer) -> Vec<Value> {
     server.requests().iter().map(|r| r.json()).collect()

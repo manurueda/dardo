@@ -120,7 +120,7 @@ fn message_in(body: &Value) -> String {
             .get(name)
             .filter(|v| !matches!(v, Value::Null) && v.as_str() != Some(""))
     };
-    let text = ["message", "type", "status"]
+    let text = ["message", "detail", "type", "status"]
         .iter()
         .find_map(|n| filled(n))
         .map_or_else(|| error.to_string(), plain);

@@ -18,6 +18,7 @@ use crate::computer_use::ComputerUse;
 use crate::fake::Fake;
 use crate::gemini::Gemini;
 use crate::manners::Manners;
+use crate::ollama::{self, Ollama};
 use crate::openai_compatible::OpenAiCompatible;
 use crate::openai_responses::OpenAiResponses;
 use crate::talk::Talk;
@@ -46,7 +47,7 @@ pub fn make(spec: &str, config: &Config, http: &Http) -> Result<Rc<dyn Model>, C
         return Err(ConfigError::new(why));
     }
     let access = || config.access(provider);
-    let manners = |address: &str| Manners::new(provider, model, ways(provider, address, model, config));
+    let manners = || Manners::new(provider, model, ways(provider, config));
     Ok(match provider.speaks {
         Speaks::ClaudeCode => Rc::new(ClaudeCodeModel::new(model, &config.env)),
         Speaks::Codex => {
@@ -56,21 +57,17 @@ pub fn make(spec: &str, config: &Config, http: &Http) -> Result<Rc<dyn Model>, C
         }
         Speaks::Chat(chat) => {
             let access = access()?;
-            let manners = manners(&access.address);
-            Rc::new(OpenAiCompatible::new(http, provider, &chat, manners, model, access))
+            // Whatever they call it.
+            if provider.is_their_own() && ollama::is_at(&access.address) {
+                return Ok(Rc::new(Ollama::new(http, provider, model, access, config)));
+            }
+            Rc::new(OpenAiCompatible::new(http, provider, &chat, manners(), model, access))
         }
-        Speaks::Responses => {
-            let access = access()?;
-            let manners = manners(&access.address);
-            Rc::new(OpenAiResponses::new(http, provider, manners, model, access))
-        }
-        Speaks::Messages => {
-            let access = access()?;
-            let manners = manners(&access.address);
-            Rc::new(Anthropic::new(http, provider, manners, model, access))
-        }
+        Speaks::Responses => Rc::new(OpenAiResponses::new(http, provider, manners(), model, access()?)),
+        Speaks::Messages => Rc::new(Anthropic::new(http, provider, manners(), model, access()?)),
         Speaks::Gemini => Rc::new(Gemini::new(http, provider, model, access()?)),
         Speaks::GeminiComputer => Rc::new(ComputerUse::new(http, provider, model, access()?)),
+        Speaks::Ollama => Rc::new(Ollama::new(http, provider, model, access()?, config)),
     })
 }
 
@@ -88,7 +85,6 @@ pub fn conversation(spec: &str, config: &Config, http: &Http, system: System) ->
         _ => {
             let model = make(spec, config, http).ok()?;
             let space = config.coordinate_space.or(model.space());
-            // What a server of theirs has read, it still knows when the words come.
             Box::new(Talk::new(model, space, provider.is_their_own(), system))
         }
     })
@@ -114,10 +110,9 @@ pub fn unknown(vendor: &str) -> ConfigError {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::testing::{env, events, reply_to, sent};
+    use crate::testing::{env, events, lines, reply_to, sent};
     use dardo_http::testing::{Answer, StubServer};
     use dardo_kernel::StreamTiming;
-    use dardo_kernel::config::{Ollama, Think};
     use dardo_kernel::model::Space;
     use dardo_providers::At;
     use serde_json::{Value, json};
@@ -267,7 +262,10 @@ mod tests {
 
     /// The bodies and the keys `vendor` was sent for each of `settings`.
     async fn asked(vendor: &str, vars: &[(&str, &str)], settings: Vec<Config>) -> Vec<(Value, Option<String>)> {
-        let reply = || events(&[json!({"choices": [{"delta": {"content": "wait 1\n"}}]})]);
+        let reply = || match vendor {
+            "ollama" => lines(&[json!({"message": {"content": "wait 1\n"}, "done": true})]),
+            _ => events(&[json!({"choices": [{"delta": {"content": "wait 1\n"}}]})]),
+        };
         let server = StubServer::start(settings.iter().map(|_| reply()));
         let count = settings.len();
         for mut config in settings {
@@ -306,34 +304,12 @@ mod tests {
 
     #[tokio::test]
     async fn the_settings_decide_how_much_such_a_server_thinks() {
-        let effort = || Config {
+        let effort = Config {
             reasoning_effort: " low ".into(),
             ..Config::default()
         };
-        let thinks = |think| Config {
-            ollama: Ollama { think },
-            ..effort()
-        };
-        let some = Think::Models(vec!["m".into()]);
-        let ollama = vec![Config::default(), effort(), thinks(Think::All(true)), thinks(some)];
-        let efforts: Vec<Value> = asked("ollama", &[], ollama)
-            .await
-            .iter()
-            .map(|(b, _)| json!([b["reasoning_effort"], b["think"]]))
-            .collect();
-        assert_eq!(
-            efforts,
-            [
-                json!(["none", false]),
-                json!(["none", false]),
-                json!(["low", null]),
-                json!(["low", null])
-            ]
-        );
-        let other = asked("vllm", &[], vec![Config::default(), effort()]).await;
-        assert_eq!(
-            (&other[0].0["reasoning_effort"], &other[1].0["reasoning_effort"]),
-            (&json!("none"), &json!("low"))
-        );
+        let asked = asked("vllm", &[], vec![Config::default(), effort]).await;
+        let efforts: Vec<_> = asked.iter().map(|(body, _)| &body["reasoning_effort"]).collect();
+        assert_eq!(efforts, ["none", "low"]);
     }
 }

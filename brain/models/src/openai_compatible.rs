@@ -241,7 +241,7 @@ impl<'a> ChatMessage<'a> {
 /// Models that point on the grid whoever serves them, as their makers say:
 /// Gemini, Gemma 4, Qwen3-VL, Qwen3.5 to 3.8, Holo3 and 4, which are made from
 /// those, and Meta's Muse. Qwen2.5-VL uses pixels.
-fn space_of(model: &str) -> Space {
+pub fn space_of(model: &str) -> Space {
     static ON_GRID: LazyLock<Regex> = LazyLock::new(|| {
         let families = r"qwen3-vl|qwen-?3\.[5-8]|gemma-?4|holo-?[34](\.\d+)?|muse-[a-z]+";
         Regex::new(&format!(r"gemini|(^|/)({families})($|[:-][^/]*$)")).expect("a constant")

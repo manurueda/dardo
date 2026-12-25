@@ -1,11 +1,8 @@
 //! Servers that people run themselves, on this computer or on another. None asks
 //! for a key unless one sets it.
 
-use super::{NONE, NOT_ENABLED, OLLAMA_KEY, ROW, off};
-use crate::provider::{At, Key, Provider, Start, Thinking};
-
-/// One of them is read, depending on Ollama's version.
-pub const OLLAMA: &[Thinking] = &[off(r#"{"reasoning_effort": "none", "think": false}"#)];
+use super::{NONE, NOT_ENABLED, OLLAMA_KEY, ROW};
+use crate::provider::{At, Key, Provider, Speaks, Start};
 
 /// The key of any server of the user's. Whoever has two gives each its own, in
 /// `[keys]`.
@@ -23,7 +20,7 @@ const SERVER: Provider = Provider {
 };
 
 pub const OWN: &[Provider] = &[
-    // docs.ollama.com/api/openai-compatibility
+    // docs.ollama.com/api/chat
     Provider {
         id: "ollama",
         name: "Ollama",
@@ -32,7 +29,7 @@ pub const OWN: &[Provider] = &[
             start: Start::Command("ollama serve"),
         },
         key: OLLAMA_KEY,
-        thinking: OLLAMA,
+        speaks: Speaks::Ollama,
         ..SERVER
     },
     // lmstudio.ai/docs/developer/openai-compat

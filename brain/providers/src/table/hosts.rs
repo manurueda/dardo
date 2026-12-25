@@ -454,7 +454,7 @@ pub const HOSTS: &[Provider] = &[
         company: "Ollama",
         at: At::Web("https://ollama.com/v1"),
         key: super::OLLAMA_KEY,
-        thinking: super::own::OLLAMA,
+        thinking: NONE,
         start: Some("gemma4:31b"),
         ..ROW
     },

@@ -44,6 +44,12 @@ pub enum Trouble {
         model: String,
         choose_in: Where,
     },
+    /// It has too little room for what it was told.
+    NoRoom {
+        id: &'static str,
+        model: String,
+        choose_in: Where,
+    },
     /// None that is there does. `get`: what brings one, in a terminal.
     AllBlind { of: &'static str, get: Option<String> },
     /// Only the user knows which one they want. `models`: those that there are, if anybody
@@ -127,6 +133,7 @@ impl Trouble {
             Trouble::NoMore { of, .. } => says.no_more(of),
             Trouble::NoModel { of, model, .. } => says.no_model(&quoted(model), of),
             Trouble::Blind { model, .. } => says.blind(&quoted(model)),
+            Trouble::NoRoom { model, .. } => says.no_room(&quoted(model)),
             Trouble::AllBlind { of, .. } => says.all_blind(of),
             Trouble::WhichModel { of, models } if models.is_empty() => says.write_model(of),
             Trouble::WhichModel { of, .. } => says.which_model(of),
@@ -169,7 +176,10 @@ impl Trouble {
                 Some(seconds) => again_in(*seconds, says),
                 None => says.later.into(),
             }),
-            Trouble::NoModel { id, choose_in, .. } | Trouble::Blind { id, choose_in, .. } => another(id, choose_in),
+            Trouble::NoRoom { id, .. } if find(id).is_some_and(Provider::is_their_own) => Some(says.more_room.into()),
+            Trouble::NoModel { id, choose_in, .. }
+            | Trouble::Blind { id, choose_in, .. }
+            | Trouble::NoRoom { id, choose_in, .. } => another(id, choose_in),
             Trouble::AllBlind { get, .. } => get.as_ref().map(|command| says.get_one(&quoted(command))),
             Trouble::NoAddress { id, choose_in, .. } => match choose_in {
                 Where::Terminal => Some(type_it(format!("dardo use {id}:MODEL --at ADDRESS"))),
@@ -344,6 +354,11 @@ mod tests {
             At::Program(program) => program,
             other => panic!("{other:?}"),
         };
+        let no_room = |id| Trouble::NoRoom {
+            id,
+            model: "m".into(),
+            choose_in: Where::Settings,
+        };
         for (trouble, says) in [
             (
                 Trouble::NoProgram(plan("claude-code")),
@@ -385,6 +400,15 @@ mod tests {
             (
                 Trouble::Slow { of: "Jan", minutes: 3 },
                 "Jan has not said a word in 3 minutes.",
+            ),
+            (
+                no_room("lmstudio"),
+                "“m” has too little room for all that Dardo tells it. Load it there with a context length of 20,000 \
+                 or more.",
+            ),
+            (
+                no_room("groq"),
+                "“m” has too little room for all that Dardo tells it. Take another one in the settings, under Models.",
             ),
         ] {
             assert_eq!(trouble.to_string(), says);

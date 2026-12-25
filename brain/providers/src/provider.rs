@@ -91,6 +91,8 @@ pub enum Speaks {
     Gemini,
     /// The same, with a model that was made to use a computer.
     GeminiComputer,
+    /// Ollama's own.
+    Ollama,
     /// Claude Code, kept running.
     ClaudeCode,
     /// Codex, through its app server.

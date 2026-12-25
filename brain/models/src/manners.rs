@@ -16,7 +16,7 @@ use crate::thinking::{Way, fields};
 /// What a model may spend on thinking on top of the turn's own tokens. It
 /// counts against the longest reply: without it a short turn can spend everything
 /// thinking and return no command. Billed only when used.
-const ROOM: u32 = 2048;
+pub const ROOM: u32 = 2048;
 
 /// The two names that services have for the longest reply.
 const LONGEST: &str = "max_tokens";
@@ -185,7 +185,7 @@ mod tests {
 
     /// Everything that may be refused, with three ways to think little.
     fn all() -> (Manners, Takes) {
-        let ways = ways(find("bedrock").unwrap(), "", "m", &Config::default());
+        let ways = ways(find("bedrock").unwrap(), &Config::default());
         let manners = Manners::new(find("openrouter").unwrap(), "anthropic/Claude-x", ways);
         let takes = manners.takes.get();
         let expected = Takes {

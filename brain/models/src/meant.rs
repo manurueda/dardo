@@ -14,6 +14,8 @@ pub enum Meant {
     Model,
     /// The model takes no pictures.
     Pictures,
+    /// The model has no room for all that it was told.
+    Room,
     /// Somebody answers there who offers no models.
     Address,
     /// They have too much to do, or a problem of their own.
@@ -57,6 +59,15 @@ const IS_NOT_THERE: [&str; 5] = [
     "n't have access",
     "is not supported when",
 ];
+const ROOM: [&str; 7] = [
+    "context length",
+    "context_length",
+    "context size",
+    "context_size",
+    "context window",
+    "prompt is too long",
+    "input token count",
+];
 const KEY: [&str; 9] = [
     "incorrect api key",
     "invalid api key",
@@ -88,6 +99,9 @@ impl Meant {
         let is_about_a_model = said.contains("model");
         if takes_no_pictures(&said) {
             return Some(Meant::Pictures);
+        }
+        if names(&ROOM) {
+            return Some(Meant::Room);
         }
         if names(&MONEY) {
             return Some(Meant::Money);
@@ -128,6 +142,7 @@ fn takes_no_pictures(said: &str) -> bool {
         "n't support",
         "that support",
         "not a multimodal",
+        "is missing data",
         "at most 0 ",
         "unknown variant",
     ];
@@ -222,6 +237,27 @@ mod tests {
                 Meant::Pictures,
             ),
             (400, "messages[1].content must be a string", Meant::Pictures),
+            (
+                500,
+                "this model is missing data required for image input",
+                Meant::Pictures,
+            ),
+            (
+                400,
+                "This model's maximum context length is 4096 tokens. However, you requested 9000 tokens.",
+                Meant::Room,
+            ),
+            (
+                400,
+                "the request exceeds the available context size, try increasing it (exceed_context_size_error)",
+                Meant::Room,
+            ),
+            (
+                400,
+                "Please reduce the length of the messages. (context_length_exceeded)",
+                Meant::Room,
+            ),
+            (400, "prompt is too long: 215000 tokens > 200000 maximum", Meant::Room),
             (404, "404 page not found", Meant::Address),
             (405, "Method Not Allowed", Meant::Address),
             (529, "Overloaded (overloaded_error)", Meant::Busy),
@@ -250,7 +286,6 @@ mod tests {
         for (code, said) in [
             (400, "max_tokens is too large"),
             (400, "Image format is not supported: image/webp"),
-            (400, "This model's maximum context length is 8192 tokens."),
             (400, "Unknown parameter: 'temperature' with this model"),
             (403, "Country, region, or territory not supported"),
             (413, "Payload Too Large"),

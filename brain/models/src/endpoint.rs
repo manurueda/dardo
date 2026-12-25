@@ -92,6 +92,20 @@ impl Endpoint {
         }
     }
 
+    /// The whole answer at once.
+    pub async fn answer<P: Serialize>(&self, payload: &P) -> Result<Value, ModelError> {
+        if let Some(e) = &self.no_key {
+            return Err(e.clone());
+        }
+        let request = Request {
+            url: &self.url,
+            headers: &self.headers,
+            payload,
+            timeout: None,
+        };
+        self.http.post_json(request).await.map_err(|e| self.failed(e))
+    }
+
     /// With what is known of it besides its words.
     fn failed(&self, e: HttpError) -> ModelError {
         let trouble = match e.problem {
@@ -157,6 +171,7 @@ impl Endpoint {
                 choose_in,
             },
             Meant::Pictures => Trouble::Blind { id, model, choose_in },
+            Meant::Room => Trouble::NoRoom { id, model, choose_in },
             Meant::Busy => Trouble::Busy { of },
         }
     }

@@ -1459,6 +1459,10 @@ later = "Vuelve a intentarlo más tarde, o elige otro modelo."
 no_model = "{name} no tiene el modelo {model}, o no para ti."
 # en: {model} takes no pictures, and Dardo has to show it the screen.
 blind = "{model} no admite imágenes, y Dardo tiene que enseñarle la pantalla."
+# en: {model} has too little room for all that Dardo tells it.
+no_room = "{model} tiene poco sitio para todo lo que le cuenta Dardo."
+# en: Load it there with a context length of 20,000 or more.
+more_room = "Cárgalo allí con una longitud de contexto de 20.000 o más."
 # en: To see those that there are, type {command} in a terminal.
 see_models = "Para ver los que hay, escribe {command} en un terminal."
 # en: Take another one in the settings, under {page}.

@@ -165,7 +165,7 @@ impl Http {
             let host = host_of(answer.url());
             let kind = content_type(&answer);
             let mut body = answer.bytes_stream();
-            let mut parser = EventParser::default();
+            let mut parser = EventParser::of(&kind);
             while !parser.is_done() {
                 let Some(piece) = body.next().await else { break };
                 for event in parser.push(&piece.map_err(|e| HttpError::transport(&host, &e))?) {

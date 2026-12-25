@@ -1020,6 +1020,9 @@ later = "Try again later, or take another model."
 # "model" is the name of one, in quotes.
 no_model = "{name} has no model {model}, or not for you."
 blind = "{model} takes no pictures, and Dardo has to show it the screen."
+no_room = "{model} has too little room for all that Dardo tells it."
+# Behind it, when it runs on a computer of theirs. "Context length" is what such programs call that room.
+more_room = "Load it there with a context length of 20,000 or more."
 # Behind one of those: in a terminal, and in the settings.
 see_models = "To see those that there are, type {command} in a terminal."
 take_another = "Take another one in the settings, under {page}."

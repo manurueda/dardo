@@ -18,6 +18,7 @@ mod make;
 mod manners;
 mod meant;
 pub mod offers;
+mod ollama;
 mod openai_compatible;
 mod openai_responses;
 pub mod ping;

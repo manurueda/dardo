@@ -20,6 +20,9 @@ const PICTURES: usize = 3;
 /// The same of its text, in characters. What it is told when it begins anew has
 /// room in it twice.
 const LETTERS: usize = 40_000;
+/// With a server of the user's, whose models have little room. Some of them drop the
+/// oldest words when it is full, and those are what the user wants.
+const LETTERS_THERE: usize = 24_000;
 /// Of a reply. Some services count all of it against a limit, used or not.
 const LONGEST: u32 = 4096;
 /// A busy service is asked so often.
@@ -30,7 +33,8 @@ const LONGEST_WAIT_S: f64 = 60.0;
 pub struct Talk {
     model: Rc<dyn Model>,
     space: Space,
-    reads_ahead: bool,
+    /// It is on a server of the user's.
+    is_theirs: bool,
     system: System,
     /// Its instructions, and what was said after them.
     said: Vec<Message>,
@@ -41,13 +45,13 @@ pub struct Talk {
 }
 
 impl Talk {
-    /// `system` says what its instructions are now. `reads_ahead`: see
-    /// [`Conversation::reads_ahead`].
-    pub fn new(model: Rc<dyn Model>, space: Space, reads_ahead: bool, system: System) -> Talk {
+    /// `system` says what its instructions are now. `is_theirs`: the model is on a
+    /// server of the user's.
+    pub fn new(model: Rc<dyn Model>, space: Space, is_theirs: bool, system: System) -> Talk {
         Talk {
             model,
             space,
-            reads_ahead,
+            is_theirs,
             system,
             said: vec![],
             reply: String::new(),
@@ -58,7 +62,8 @@ impl Talk {
     fn is_full(&self) -> bool {
         let pictures: usize = self.said.iter().map(|message| message.images.len()).sum();
         let letters: usize = self.said.iter().skip(1).map(|message| len(&message.content)).sum();
-        pictures >= PICTURES || letters > LETTERS
+        let most = if self.is_theirs { LETTERS_THERE } else { LETTERS };
+        pictures >= PICTURES || letters > most
     }
 }
 
@@ -71,8 +76,10 @@ impl Conversation for Talk {
         self.space
     }
 
+    /// What a server of theirs has read, it still knows when the words come, and it
+    /// costs nothing.
     fn reads_ahead(&self) -> bool {
-        self.reads_ahead
+        self.is_theirs
     }
 
     fn ready(&mut self) -> LocalBoxFuture<'_, Result<bool, ModelError>> {
@@ -243,6 +250,17 @@ mod tests {
             assert_eq!(ask(&mut talk, text, 0).await.0, is_new);
         }
         assert_eq!(sent(&model, 7), ["system SYS 0", "user g 0"]);
+    }
+
+    #[tokio::test]
+    async fn a_server_of_the_users_has_less_room() {
+        for (is_theirs, begins) in [(true, true), (false, false)] {
+            let model = ScriptedModel::new(["ok"; 2]);
+            let mut talk = Talk::new(model.clone(), Space::Pixels, is_theirs, Box::new(|_| "SYS".into()));
+            assert_eq!(talk.reads_ahead(), is_theirs);
+            ask(&mut talk, &"x".repeat(LETTERS_THERE), 0).await.1.unwrap();
+            assert_eq!(ask(&mut talk, "b", 0).await.0, begins);
+        }
     }
 
     #[tokio::test]
