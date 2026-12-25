@@ -28,7 +28,7 @@ fn reports(world: &World) -> Vec<(String, String)> {
 }
 
 /// Of the last one.
-fn title(world: &World) -> Option<String> {
+pub(super) fn title(world: &World) -> Option<String> {
     reports(world).pop().map(|(title, _)| title)
 }
 

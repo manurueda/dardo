@@ -19,6 +19,9 @@ pub struct Texts {
     /// The reason is a sentence of its own.
     pub stopped: &'static str,
     pub stopped_because: fn(why: Option<&str>) -> String,
+    // On the card, when one of those lasts.
+    pub open_it_again: &'static str,
+    pub tried_for: fn(seconds: u64) -> String,
 
     // Nobody hears them.
     pub lid: Told,

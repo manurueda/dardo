@@ -154,15 +154,18 @@ impl App {
 
     /// Why nothing can be done, however long the user waits.
     pub(super) fn blocked(&self, texts: &Texts) -> Option<Problem> {
+        self.fails(texts).or_else(|| self.needs_them(texts))
+    }
+
+    /// What they have to bring or to allow first.
+    pub(super) fn needs_them(&self, texts: &Texts) -> Option<Problem> {
         let lacks = [Lack::Screen, Lack::Accessibility];
         let lack = lacks.into_iter().find(|lack| self.view.lacks.contains(lack));
-        let claude = self.without_claude(texts);
-        self.fails(texts)
-            .or(claude)
+        self.without_claude(texts)
             .or_else(|| lack.map(|lack| missing(lack, texts)))
     }
 
-    /// The same, when it is not that they have to bring or to allow something.
+    /// What does not work though they have done that.
     pub(super) fn fails(&self, texts: &Texts) -> Option<Problem> {
         let broken = self.broken.as_ref().map(|broken| Problem {
             notice: broken.notice(&texts.notices),

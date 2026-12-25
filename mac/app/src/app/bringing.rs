@@ -50,11 +50,24 @@ impl App {
                 app.errands.cancel(&Errand::Claude);
                 match done {
                     Ok(()) => next(app),
-                    Err(why) => app.trouble = app.missing_of_claude().map(|missing| (missing, why)),
+                    Err(why) => app.did_not_come(why),
                 }
             })
         };
         self.errands.start(Errand::Claude, once(news));
+    }
+
+    /// The first page says why.
+    fn did_not_come(&mut self, why: String) {
+        let Some(missing) = self.missing_of_claude() else {
+            return;
+        };
+        // That nobody signed in is no failure of anything.
+        if missing == Missing::Program {
+            let what = (self.shown().claude.did_not_come)(&why);
+            self.evidence.fails_in_passing(&what);
+        }
+        self.trouble = Some((missing, why));
     }
 
     /// `None`: it was ready from the start, or somebody else thinks.

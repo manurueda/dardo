@@ -133,7 +133,7 @@ impl App {
     /// Nobody would notice that the app is gone for a moment. That Live is on
     /// is no reason to wait: it goes on by itself.
     fn is_quiet(&self) -> bool {
-        if self.unseen.is_some() {
+        if self.unseen.is_some() || self.stuck.is_some() {
             // The card that says so stays, and a newer version may put that right.
             return !self.waits() && self.stirred.elapsed() >= LEFT_OPEN;
         }

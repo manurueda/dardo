@@ -1,0 +1,101 @@
+//! All is there and allowed, and it cannot begin.
+
+use dardo_update::Update;
+use dardo_update::testing::release;
+
+use super::reporting::title;
+use super::updating::pass;
+use super::*;
+use crate::claude::Missing;
+
+const CARD: &str = "Dardo could not stop for you: cannot hear the mouse. If this does not change, quit Dardo and open it \
+                    again.\n- I tried it again for 10 seconds, and I go on";
+
+/// Nobody could stop it, and macOS asks them nothing.
+async fn stuck() -> World {
+    let mut world = World::new();
+    world.mac.deaf.set(true);
+    world.mac.asks.set(false);
+    world.start();
+    world.until(|view| view.problem.is_some()).await;
+    world
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn after_ten_seconds_they_are_told_and_can_report_it() {
+    let world = stuck().await;
+    pass(&world, 9).await;
+    assert_eq!(world.scene().failed, None, "the next try may be the one");
+    pass(&world, 2).await;
+    assert_eq!(world.failure().await, CARD);
+
+    world.touch(Touch::Report).await;
+    let title = title(&world).expect("a page");
+    assert!(title.starts_with("Dardo could not stop for you: "), "{title}");
+    pass(&world, 300).await;
+    assert_eq!(world.scene().failed, None, "once is enough");
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_card_goes_once_it_begins_and_comes_back_another_time() {
+    let world = stuck().await;
+    pass(&world, 11).await;
+    assert_eq!(world.failure().await, CARD);
+    world.mac.deaf.set(false);
+    // Else they would miss a picture, too.
+    world.mac.asks.set(true);
+    pass(&world, 60).await;
+    assert_eq!((world.scene().failed, world.view().problem), (None, None));
+
+    world.mac.deaf.set(true);
+    world.mac.asks.set(false);
+    // No session goes on with that.
+    world.change(|settings| settings.drawings_seen ^= true).await;
+    pass(&world, 11).await;
+    assert_eq!(world.failure().await, CARD);
+}
+
+/// The first page or macOS has something for them, or the box says what to do.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_is_theirs_to_do_is_on_no_card() {
+    let ways: [(&str, fn(&mut World)); 5] = [
+        ("they have not agreed", |world| world.settings.agreed = None),
+        ("nobody is signed in", |world| {
+            let signed_out = Provider {
+                missing: Some(Missing::SignIn),
+                ..provider("claude-code", Some("Sign in."))
+            };
+            world.brains.providers.replace(vec![signed_out]);
+        }),
+        ("the screen is not allowed", |world| {
+            world.lack(Permission::Screen, Access::Denied);
+        }),
+        ("macOS asks", |world| world.mac.asks.set(true)),
+        ("their settings have a mistake", |world| {
+            world.set("provider = 3");
+        }),
+    ];
+    for (way, set) in ways {
+        let mut world = World::new();
+        world.brains.break_with(Some("Its folder is locked."));
+        world.mac.asks.set(false);
+        set(&mut world);
+        world.start();
+        pass(&world, 60).await;
+        assert_eq!(world.scene().failed, None, "{way}");
+    }
+}
+
+/// It may be the version that can begin.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_card_keeps_no_newer_version_away() {
+    let world = stuck().await;
+    pass(&world, 11).await;
+    assert_eq!(world.failure().await, CARD);
+    world.updates.is_here.set(true);
+    world.updates.tell(Update::Coming(release("1.2.3")));
+    pass(&world, 20).await;
+    assert_eq!(world.updates.installs.get(), 0, "they may be reading it");
+    pass(&world, 60).await;
+    assert_eq!(world.updates.installs.get(), 1);
+}

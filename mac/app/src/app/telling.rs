@@ -300,13 +300,16 @@ impl App {
             self.view.rehearsal = Some(Rehearsal::Failed(notice.full.clone()));
         }
         match error.tried {
-            Some(tried) => {
-                self.evidence.fails(&notice.full, &tried);
-                self.reads(&notice.full);
-                self.show.failed(notice.full, tried);
-            }
+            Some(tried) => self.show_failure(notice.full, tried),
             None => self.notify(&notice),
         }
+    }
+
+    /// On a card, whose button reports it.
+    pub(super) fn show_failure(&mut self, what: String, tried: Vec<String>) {
+        self.evidence.fails(&what, &tried);
+        self.reads(&what);
+        self.show.failed(what, tried);
     }
 
     /// Nobody the brain can ask understood it, and macOS may.
