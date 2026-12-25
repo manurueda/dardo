@@ -393,7 +393,7 @@ remember = "ટૂંકા જવાબ જોઈતા હોય, તો “re
 # en: Say “press New Window”: no menu opens
 press_in_a_menu = "“press New Window” બોલો: મેનૂ ખૂલ્યા વિના જ કામ થઈ જાય છે"
 # en: Open a note with steps, and say “do what this note says”
-steps_of_a_note = "નોટમાં લખેલા સ્ટેપ કરાવવા માટે તેને ખોલો અને “do what this note says” બોલો"
+steps_of_a_note = "નોટમાં લખેલાં સ્ટેપ કરાવવા માટે તેને ખોલો અને “do what this note says” બોલો"
 # en: Press {drawn_keys} to talk
 to_talk = "વાત કરવા માટે {drawn_keys} દબાવો"
 
@@ -462,7 +462,7 @@ privacy = "પ્રાઇવસી"
 # en: {version}, up to date
 up_to_date = "{version}, અપ-ટુ-ડેટ છે"
 # en: {version}, could not check
-not_checked = "{version}, તપાસી શકાયું નહીં"
+not_checked = "{version}, અપડેટની તપાસ ન થઈ શકી"
 # en: Updating to {version}
 updating = "{version} પર અપડેટ થાય છે"
 # en: {version} is out, get it
@@ -573,7 +573,7 @@ when_i_say = "હું {says} બોલું ત્યારે {means}"
 # en: mail
 like_says = "mail"
 # en: open Gmail
-like_means = "Gmail ખોલો"
+like_means = "open Gmail"
 # en: Write it like this: {example}
 write_like = "આ રીતે લખો: {example}"
 # en: “One”, “two”, “three” …
@@ -646,7 +646,7 @@ stops = "Esc અટકાવવા માટે છે: Esc બે વાર દ
 # en: {keys} is already a Dardo shortcut. Each one needs its own keys.
 are_ours = "{keys} પહેલેથી Dardo નો શૉર્ટકટ છે. દરેક શૉર્ટકટને પોતાની કી જોઈએ."
 # en: Add ⌃, ⌥ or ⌘ so normal typing never triggers it.
-would_type = "⌃, ⌥ કે ⌘ ઉમેરો, જેથી સામાન્ય ટાઇપિંગથી તે ક્યારેય ચાલુ ન થાય."
+would_type = "⌃, ⌥ કે ⌘ ઉમેરો, જેથી સામાન્ય ટાઇપિંગથી શૉર્ટકટ ક્યારેય ચાલુ ન થાય."
 # en: {keys} is used by macOS for {does}.
 are_of_macos = "{does} macOS {keys} વાપરે છે."
 # en: macOS starts its own dictation with Control twice. Pick other keys, or turn that off in System Settings > Keyboard.
@@ -1051,7 +1051,7 @@ sign_in = "સાઇન ઇન કરું છું"
 # en: Type your password
 type_password = "તમારો પાસવર્ડ ટાઇપ કરું છું"
 # en: End the subscription
-leave = "સબસ્ક્રિપ્શન રદ કરું છું"
+leave = "સબસ્ક્રિપ્શન બંધ કરું છું"
 
 # en: Press {it}
 press = "{it} દબાવું છું"
@@ -1358,7 +1358,7 @@ queued = "Claude Code કામમાં છે: તમારો મેસેજ
 # en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
 compacting = "Claude Code વાતચીતનો સારાંશ બનાવે છે અને તે પૂરો ન થાય ત્યાં સુધી કંઈ વાંચતું નથી. ત્યાર પછી તમારો મેસેજ આપમેળે જશે, અને હું તમને જણાવીશ."
 # en: It has not gone yet: Claude Code still has it in the box.
-not_gone = "આ હજી ગયું નથી: તે હજી Claude Code ના બૉક્સમાં જ છે."
+not_gone = "આ હજી ગયું નથી: તે હજી Claude Code ના ટેક્સ્ટ ફીલ્ડમાં જ છે."
 # en: I have answered, but Claude Code has not reacted yet.
 no_reaction = "મેં જવાબ આપી દીધો છે, પણ Claude Code એ હજી કંઈ કર્યું નથી."
 # en: Claude Code has your message now.
@@ -1445,9 +1445,9 @@ yes_or_no = "{question} {yes} કે {no}:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "{yes} અથવા {no} ટાઇપ કરો."
 # en: Click the window that it works in. It goes on in {seconds} s.
-go_back = "તે જે વિન્ડોમાં કામ કરે છે તેના પર ક્લિક કરો. તે {seconds} સેકંડમાં આગળ વધશે."
+go_back = "Dardo જે વિન્ડોમાં કામ કરે છે તેના પર ક્લિક કરો. તે {seconds} સેકંડમાં આગળ વધશે."
 # en: not done: the window that it works in did not come back to the front
-did_not_go_back = "ન થયું: તે જે વિન્ડોમાં કામ કરે છે, તે ફરી સામે આવી નહીં"
+did_not_go_back = "ન થયું: Dardo જે વિન્ડોમાં કામ કરે છે, તે ફરી સામે આવી નહીં"
 # en: It stopped because you used the mouse or the keyboard.
 took_over = "તમે માઉસ કે કીબોર્ડ વાપર્યું, તેથી તે અટકી ગયું."
 
@@ -1586,7 +1586,7 @@ better.after_stop_go = "અટક્યા પછી “go on” બોલો �
 # en: After six tries that fail it stops, and says at what
 better.after_six_tries = "છ પ્રયાસ નિષ્ફળ જાય તો અટકે છે અને ક્યાં અટક્યું તે કહે છે"
 # en: Its list has up to 40 steps, and says which it left out
-better.list_up_40 = "તેની યાદીમાં 40 સુધી સ્ટેપ હોય છે, અને કયા છૂટ્યા તે પણ કહે છે"
+better.list_up_40 = "તેની યાદીમાં 40 સુધી સ્ટેપ હોય છે, અને કયાં છૂટ્યાં તે પણ કહે છે"
 
 [news."0.4.81"]
 # en: Short orders run at once in all 14 languages
@@ -1630,4 +1630,4 @@ better.button_found_first = "બટન પર લખેલી પહેલી �
 # en: “Open the camera settings” opens that page of Privacy
 better.open_camera_settings = "“Open the camera settings” બોલવાથી Privacy નું એ પેજ ખૂલે છે"
 # en: It waits for a slow page before it says “not sent”
-better.waits_slow_page = "“not sent” કહેતાં પહેલાં ધીમા પેજની રાહ જુએ છે"
+better.waits_slow_page = "“ન મોકલ્યો” કહેતાં પહેલાં ધીમા પેજની રાહ જુએ છે"

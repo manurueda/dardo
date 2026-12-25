@@ -462,7 +462,7 @@ privacy = "गोपनीयता"
 # en: {version}, up to date
 up_to_date = "{version}, अप-टू-डेट है"
 # en: {version}, could not check
-not_checked = "{version}, जाँच नहीं हो पाई"
+not_checked = "{version}, अपडेट की जाँच नहीं हो पाई"
 # en: Updating to {version}
 updating = "{version} पर अपडेट हो रहा है"
 # en: {version} is out, get it
@@ -573,7 +573,7 @@ when_i_say = "जब मैं {says} बोलूँ, तो {means}"
 # en: mail
 like_says = "mail"
 # en: open Gmail
-like_means = "Gmail खोलो"
+like_means = "open Gmail"
 # en: Write it like this: {example}
 write_like = "इस तरह लिखें: {example}"
 # en: “One”, “two”, “three” …
@@ -646,7 +646,7 @@ stops = "Esc रोकने के लिए है: Esc दो बार द�
 # en: {keys} is already a Dardo shortcut. Each one needs its own keys.
 are_ours = "{keys} पहले से Dardo का शॉर्टकट है। हर शॉर्टकट की अपनी कीज़ होनी चाहिए।"
 # en: Add ⌃, ⌥ or ⌘ so normal typing never triggers it.
-would_type = "⌃, ⌥ या ⌘ भी जोड़ें, ताकि सामान्य टाइपिंग से यह कभी न चले।"
+would_type = "⌃, ⌥ या ⌘ भी जोड़ें, ताकि सामान्य टाइपिंग से शॉर्टकट कभी न चले।"
 # en: {keys} is used by macOS for {does}.
 are_of_macos = "macOS {keys} का इस्तेमाल {does} के लिए करता है।"
 # en: macOS starts its own dictation with Control twice. Pick other keys, or turn that off in System Settings > Keyboard.
@@ -1051,7 +1051,7 @@ sign_in = "साइन इन कर रहा हूँ"
 # en: Type your password
 type_password = "आपका पासवर्ड टाइप कर रहा हूँ"
 # en: End the subscription
-leave = "सब्सक्रिप्शन रद्द कर रहा हूँ"
+leave = "सब्सक्रिप्शन बंद कर रहा हूँ"
 
 # en: Press {it}
 press = "{it} दबा रहा हूँ"
@@ -1358,7 +1358,7 @@ queued = "Claude Code व्यस्त है: आपका मैसेज �
 # en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
 compacting = "Claude Code बातचीत का सार बना रहा है और इसके पूरा होने तक कुछ नहीं पढ़ेगा। उसके बाद आपका मैसेज अपने आप चला जाएगा, और मैं आपको बता दूँगा।"
 # en: It has not gone yet: Claude Code still has it in the box.
-not_gone = "यह अभी नहीं गया: यह अब भी Claude Code के बॉक्स में ही है।"
+not_gone = "यह अभी तक नहीं गया: यह अब भी Claude Code के टेक्स्ट फ़ील्ड में ही है।"
 # en: I have answered, but Claude Code has not reacted yet.
 no_reaction = "मैंने जवाब दे दिया है, पर Claude Code ने अब तक कुछ नहीं किया।"
 # en: Claude Code has your message now.
@@ -1445,9 +1445,9 @@ yes_or_no = "{question} {yes} या {no}:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "{yes} या {no} टाइप करें।"
 # en: Click the window that it works in. It goes on in {seconds} s.
-go_back = "जिस विंडो में यह काम करता है, उस पर क्लिक करें। यह {seconds} सेकंड में आगे बढ़ेगा।"
+go_back = "जिस विंडो में Dardo काम कर रहा है, उस पर क्लिक करें। यह {seconds} सेकंड में आगे बढ़ेगा।"
 # en: not done: the window that it works in did not come back to the front
-did_not_go_back = "नहीं हुआ: जिस विंडो में यह काम करता है, वह वापस सामने नहीं आई"
+did_not_go_back = "नहीं हुआ: जिस विंडो में Dardo काम कर रहा था, वह वापस सामने नहीं आई"
 # en: It stopped because you used the mouse or the keyboard.
 took_over = "यह रुक गया, क्योंकि आपने माउस या कीबोर्ड इस्तेमाल किया।"
 
@@ -1630,4 +1630,4 @@ better.button_found_first = "बटन पर लिखी पहली ला�
 # en: “Open the camera settings” opens that page of Privacy
 better.open_camera_settings = "“Open the camera settings” गोपनीयता का वही पेज खोलता है"
 # en: It waits for a slow page before it says “not sent”
-better.waits_slow_page = "“not sent” कहने से पहले धीमे पेज का इंतज़ार करता है"
+better.waits_slow_page = "“नहीं भेजा गया” कहने से पहले धीमे पेज का इंतज़ार करता है"

@@ -274,7 +274,7 @@ was_not_told = "Claude Codeకు Dardoను జోడించలేకపో�
 # en: Dardo thinks with Claude Code, which is not on this Mac yet. It needs a paid Claude plan.
 needs_it = "Dardo ఆలోచించేది Claude Codeతో. అది ఇంకా ఈ Macలో లేదు. దానికి పెయిడ్ Claude ప్లాన్ కావాలి."
 # en: Claude Code comes from Anthropic. When it is here, your browser opens so that you can sign in.
-comes = "Claude Code Anthropic నుండి వస్తుంది. అది ఇక్కడికి వచ్చాక, మీరు సైన్ ఇన్ చేయడానికి మీ బ్రౌజర్ తెరుచుకుంటుంది."
+comes = "Claude Code అనేది Anthropic నుండి వస్తుంది. అది ఇక్కడికి వచ్చాక, మీరు సైన్ ఇన్ చేయడానికి మీ బ్రౌజర్ తెరుచుకుంటుంది."
 # en: Claude Code is not here yet. {why}
 did_not_come = "Claude Code ఇంకా ఇక్కడ లేదు. {why}"
 # en: Dardo thinks with Claude Code. Sign in with your Claude plan.
@@ -351,7 +351,7 @@ page_too_large = "కొనసాగాలంటే ఒక బాక్స్‌
 # en: Dardo can't see this page's content, so it can't check it for password fields.
 page_hidden = "ఈ పేజీలో ఏముందో Dardoకు కనిపించడం లేదు, కాబట్టి పాస్‌వర్డ్ బాక్స్‌లు ఉన్నాయో లేదో కూడా తెలియడం లేదు."
 # en: Dardo could not follow the app to another place and tries again. If that does not help, quit and open Dardo again.
-cannot_follow = "Dardo యాప్‌ను ఫాలో కాలేకపోయింది: అది మరో చోటికి వెళ్లింది. మళ్లీ ప్రయత్నిస్తోంది. దానితో కుదరకపోతే, Dardoను క్విట్ చేసి మళ్లీ తెరవండి."
+cannot_follow = "యాప్ మరో చోటికి వెళ్లింది, Dardo దాన్ని ఫాలో కాలేకపోయింది. మళ్లీ ప్రయత్నిస్తోంది. దానితో కుదరకపోతే, Dardoను క్విట్ చేసి మళ్లీ తెరవండి."
 
 [welcome]
 # en: Say “open Notes”
@@ -403,9 +403,9 @@ nobody = "మీ స్క్రీన్, మీ వాయిస్ ఈ Macల�
 # en: Dardo listens until you mute it. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
 claude_alone = "మీరు మ్యూట్ చేసే వరకు Dardo వింటూనే ఉంటుంది. {what} మీ ప్లాన్‌తో Claudeకు పంపుతుంది. మీ వాయిస్ ఈ Macలోనే ఉంటుంది."
 # en: While Live is on, Dardo sends {what} to {to}.
-while_live = "వింటున్నప్పుడు, Dardo {what} పంపుతుంది. వాటిని అందుకునేది: {to}."
+while_live = "వింటున్నప్పుడు, {what} Dardo పంపుతుంది. వాటిని అందుకునేది: {to}."
 # en: When you ask for something, Dardo sends {what} to {to}.
-when_asked = "మీరు ఏదైనా అడిగినప్పుడు, Dardo {what} పంపుతుంది. వాటిని అందుకునేది: {to}."
+when_asked = "మీరు ఏదైనా అడిగినప్పుడు, {what} Dardo పంపుతుంది. వాటిని అందుకునేది: {to}."
 # en: Your voice stays on this Mac.
 voice_stays = "మీ వాయిస్ ఈ Macలోనే ఉంటుంది."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
@@ -462,7 +462,7 @@ privacy = "ప్రైవసీ"
 # en: {version}, up to date
 up_to_date = "{version}, లేటెస్ట్ వెర్షన్"
 # en: {version}, could not check
-not_checked = "{version}, చెక్ చేయలేకపోయింది"
+not_checked = "{version}, అప్‌డేట్ చెక్ కుదరలేదు"
 # en: Updating to {version}
 updating = "అప్‌డేట్ అవుతోంది: {version}"
 # en: {version} is out, get it
@@ -1051,7 +1051,7 @@ sign_in = "సైన్ ఇన్ చేస్తాను"
 # en: Type your password
 type_password = "మీ పాస్‌వర్డ్‌ను టైప్ చేస్తాను"
 # en: End the subscription
-leave = "సబ్‌స్క్రిప్షన్‌ను రద్దు చేస్తాను"
+leave = "సబ్‌స్క్రిప్షన్‌ను ముగిస్తాను"
 
 # en: Press {it}
 press = "{it} నొక్కుతాను"
@@ -1445,9 +1445,9 @@ yes_or_no = "{question} {yes} లేదా {no}:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "{yes} లేదా {no} అని టైప్ చేయండి."
 # en: Click the window that it works in. It goes on in {seconds} s.
-go_back = "అది పని చేసే విండోలో క్లిక్ చేయండి. {seconds} సెకన్లలో అది కొనసాగుతుంది."
+go_back = "Dardo పని చేస్తున్న విండోలో క్లిక్ చేయండి. {seconds} సెకన్లలో అది కొనసాగుతుంది."
 # en: not done: the window that it works in did not come back to the front
-did_not_go_back = "పని జరగలేదు: అది పని చేసే విండో మళ్లీ ముందుకు రాలేదు"
+did_not_go_back = "పని జరగలేదు: Dardo పని చేస్తున్న విండో మళ్లీ ముందుకు రాలేదు"
 # en: It stopped because you used the mouse or the keyboard.
 took_over = "మీరు మౌస్ లేదా కీబోర్డ్ ఉపయోగించారు కాబట్టి అది ఆగిపోయింది."
 

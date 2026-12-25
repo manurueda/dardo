@@ -3,3 +3,11 @@
 [language]
 name = "English (Canada)"
 belongs_to = "en"
+
+[menu_box]
+# en: ${number}
+tokens_cost = "US${number}"
+
+[meanwhile]
+# en: Canceled
+canceled = "Cancelled"

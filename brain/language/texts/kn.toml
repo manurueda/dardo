@@ -98,7 +98,7 @@ tokens = "ಇಂದಿನ ಟೋಕನ್‌ಗಳು"
 # en: {read} in, {written} out
 tokens_used = "{read} ಓದಿ, {written} ಬರೆದಿದೆ"
 # en: {read} in, {written} out, about {cost}
-tokens_used_and_cost = "{read} ಓದಿ, {written} ಬರೆದಿದೆ, ಸುಮಾರು {cost}"
+tokens_used_and_cost = "{read} ಓದಿ, {written} ಬರೆದಿದೆ, ~{cost}"
 # en: ${number}
 tokens_cost = "${number}"
 # en: {tokens} of what it read came from the cache.
@@ -404,9 +404,9 @@ nobody = "ನಿಮ್ಮ ಸ್ಕ್ರೀನ್ ಮತ್ತು ನಿಮ್�
 # en: Dardo listens until you mute it. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
 claude_alone = "ನೀವು ಮ್ಯೂಟ್ ಮಾಡುವವರೆಗೆ Dardo ಕೇಳಿಸಿಕೊಳ್ಳುತ್ತಲೇ ಇರುತ್ತದೆ. {what} ನಿಮ್ಮ ಪ್ಲಾನ್ ಮೂಲಕ Claude ಗೆ ಕಳುಹಿಸುತ್ತದೆ. ನಿಮ್ಮ ಧ್ವನಿ ಈ Mac ನಲ್ಲೇ ಇರುತ್ತದೆ."
 # en: While Live is on, Dardo sends {what} to {to}.
-while_live = "ಕೇಳಿಸಿಕೊಳ್ಳುತ್ತಿರುವಾಗ, Dardo {what} ಕಳುಹಿಸುತ್ತದೆ. ಅವುಗಳನ್ನು ಪಡೆಯುವುದು: {to}."
+while_live = "ಕೇಳಿಸಿಕೊಳ್ಳುತ್ತಿರುವಾಗ, {what} Dardo ಕಳುಹಿಸುತ್ತದೆ. ಅವುಗಳನ್ನು ಪಡೆಯುವುದು: {to}."
 # en: When you ask for something, Dardo sends {what} to {to}.
-when_asked = "ನೀವು ಏನನ್ನಾದರೂ ಕೇಳಿದಾಗ, Dardo {what} ಕಳುಹಿಸುತ್ತದೆ. ಅವುಗಳನ್ನು ಪಡೆಯುವುದು: {to}."
+when_asked = "ನೀವು ಏನನ್ನಾದರೂ ಕೇಳಿದಾಗ, {what} Dardo ಕಳುಹಿಸುತ್ತದೆ. ಅವುಗಳನ್ನು ಪಡೆಯುವುದು: {to}."
 # en: Your voice stays on this Mac.
 voice_stays = "ನಿಮ್ಮ ಧ್ವನಿ ಈ Mac ನಲ್ಲೇ ಇರುತ್ತದೆ."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
@@ -463,7 +463,7 @@ privacy = "ಗೌಪ್ಯತೆ"
 # en: {version}, up to date
 up_to_date = "{version}, ಇತ್ತೀಚಿನ ಆವೃತ್ತಿ"
 # en: {version}, could not check
-not_checked = "{version}, ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ"
+not_checked = "{version}, ಅಪ್‌ಡೇಟ್ ಚೆಕ್ ಆಗಲಿಲ್ಲ"
 # en: Updating to {version}
 updating = "ಅಪ್‌ಡೇಟ್ ಆಗುತ್ತಿದೆ: {version}"
 # en: {version} is out, get it
@@ -1052,7 +1052,7 @@ sign_in = "ಸೈನ್ ಇನ್ ಮಾಡುತ್ತೇನೆ"
 # en: Type your password
 type_password = "ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ಟೈಪ್ ಮಾಡುತ್ತೇನೆ"
 # en: End the subscription
-leave = "ಸಬ್‌ಸ್ಕ್ರಿಪ್ಶನ್ ರದ್ದು ಮಾಡುತ್ತೇನೆ"
+leave = "ಸಬ್‌ಸ್ಕ್ರಿಪ್ಶನ್ ಕೊನೆಗೊಳಿಸುತ್ತೇನೆ"
 
 # en: Press {it}
 press = "{it} ಒತ್ತುತ್ತೇನೆ"
@@ -1446,9 +1446,9 @@ yes_or_no = "{question} {yes} ಅಥವಾ {no}:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "{yes} ಅಥವಾ {no} ಎಂದು ಟೈಪ್ ಮಾಡಿ."
 # en: Click the window that it works in. It goes on in {seconds} s.
-go_back = "ಅದು ಕೆಲಸ ಮಾಡುವ ವಿಂಡೋ ಮೇಲೆ ಕ್ಲಿಕ್ ಮಾಡಿ. {seconds} ಸೆಕೆಂಡಿನಲ್ಲಿ ಅದು ಮುಂದುವರಿಯುತ್ತದೆ."
+go_back = "Dardo ಕೆಲಸ ಮಾಡುತ್ತಿರುವ ವಿಂಡೋ ಮೇಲೆ ಕ್ಲಿಕ್ ಮಾಡಿ. {seconds} ಸೆಕೆಂಡಿನಲ್ಲಿ ಅದು ಮುಂದುವರಿಯುತ್ತದೆ."
 # en: not done: the window that it works in did not come back to the front
-did_not_go_back = "ಮಾಡಿಲ್ಲ: ಅದು ಕೆಲಸ ಮಾಡುವ ವಿಂಡೋ ಮತ್ತೆ ಮುಂದೆ ಬರಲಿಲ್ಲ"
+did_not_go_back = "ಮಾಡಿಲ್ಲ: Dardo ಕೆಲಸ ಮಾಡುತ್ತಿದ್ದ ವಿಂಡೋ ಮತ್ತೆ ಮುಂದೆ ಬರಲಿಲ್ಲ"
 # en: It stopped because you used the mouse or the keyboard.
 took_over = "ನೀವು ಮೌಸ್ ಅಥವಾ ಕೀಬೋರ್ಡ್ ಬಳಸಿದ್ದರಿಂದ ಅದು ನಿಂತಿದೆ."
 

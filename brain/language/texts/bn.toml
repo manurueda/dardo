@@ -113,7 +113,7 @@ hears = "উজ্জ্বল আলো: আমি আপনার কথা �
 # en: This light: I'm thinking
 thinks = "এই আলো: আমি ভাবছি"
 # en: Red wifi: no internet. I'll go on when it's back.
-offline = "লাল ওয়াই-ফাই: ইন্টারনেট নেই। ফিরে এলে আমি কাজ চালিয়ে যাব।"
+offline = "লাল ওয়াই-ফাই: ইন্টারনেট নেই। সেটি ফিরে এলে আমি কাজ চালিয়ে যাব।"
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "মৃদু আলো: আমি মিউট আছি। কথা বলতে {drawn_keys} চাপুন।"
 
@@ -462,7 +462,7 @@ privacy = "গোপনীয়তা"
 # en: {version}, up to date
 up_to_date = "{version}, আপ-টু-ডেট"
 # en: {version}, could not check
-not_checked = "{version}, যাচাই করা যায়নি"
+not_checked = "{version}, আপডেট যাচাই করা যায়নি"
 # en: Updating to {version}
 updating = "{version}-এ আপডেট হচ্ছে"
 # en: {version} is out, get it
@@ -573,7 +573,7 @@ when_i_say = "আমি {says} বললে, {means}"
 # en: mail
 like_says = "mail"
 # en: open Gmail
-like_means = "Gmail খোলো"
+like_means = "open Gmail"
 # en: Write it like this: {example}
 write_like = "এভাবে লিখুন: {example}"
 # en: “One”, “two”, “three” …
@@ -646,7 +646,7 @@ stops = "Esc থামানোর জন্য রাখা আছে: Esc দ�
 # en: {keys} is already a Dardo shortcut. Each one needs its own keys.
 are_ours = "{keys} আগে থেকেই Dardo-র একটি শর্টকাট। প্রতিটি শর্টকাটের নিজের বোতাম দরকার।"
 # en: Add ⌃, ⌥ or ⌘ so normal typing never triggers it.
-would_type = "⌃, ⌥ বা ⌘ যোগ করুন, যাতে সাধারণ টাইপিংয়ে এটি কখনও চালু না হয়।"
+would_type = "⌃, ⌥ বা ⌘ যোগ করুন, যাতে সাধারণ টাইপিংয়ে শর্টকাটটি কখনও চালু না হয়।"
 # en: {keys} is used by macOS for {does}.
 are_of_macos = "{does} জন্য macOS {keys} ব্যবহার করে।"
 # en: macOS starts its own dictation with Control twice. Pick other keys, or turn that off in System Settings > Keyboard.
@@ -1051,7 +1051,7 @@ sign_in = "সাইন ইন করব"
 # en: Type your password
 type_password = "আপনার পাসওয়ার্ড টাইপ করব"
 # en: End the subscription
-leave = "সাবস্ক্রিপশন বাতিল করব"
+leave = "সাবস্ক্রিপশন বন্ধ করব"
 
 # en: Press {it}
 press = "{it} চাপব"
@@ -1343,7 +1343,7 @@ slow_model_on_linux = "এই মাপের স্ক্রিনশটের 
 # en: I heard you. Claude is slow.
 slow = "আপনার কথা শুনেছি। Claude-এর সময় লাগছে।"
 # en: No internet. I'll go on when it's back.
-offline = "ইন্টারনেট নেই। ফিরে এলে আমি কাজ চালিয়ে যাব।"
+offline = "ইন্টারনেট নেই। সেটি ফিরে এলে আমি কাজ চালিয়ে যাব।"
 # en: Stopped
 stopped = "থেমে গেছে"
 # en: Say {drawn_word} to cancel
@@ -1358,7 +1358,7 @@ queued = "Claude Code ব্যস্ত: আপনার মেসেজ লা
 # en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
 compacting = "Claude Code কথোপকথনের সারাংশ তৈরি করছে, আর তা শেষ না হওয়া পর্যন্ত কিছু পড়ে না। তারপর আপনার মেসেজ নিজে থেকেই চলে যাবে, আর আমি আপনাকে জানাব।"
 # en: It has not gone yet: Claude Code still has it in the box.
-not_gone = "এটি এখনও যায়নি: এখনও Claude Code-এর বক্সেই আছে।"
+not_gone = "এটি এখনও যায়নি: এখনও Claude Code-এর টেক্সট ফিল্ডেই আছে।"
 # en: I have answered, but Claude Code has not reacted yet.
 no_reaction = "আমি উত্তর দিয়েছি, কিন্তু Claude Code এখনও সাড়া দেয়নি।"
 # en: Claude Code has your message now.
@@ -1445,9 +1445,9 @@ yes_or_no = "{question} {yes} বা {no}:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "{yes} বা {no} টাইপ করুন।"
 # en: Click the window that it works in. It goes on in {seconds} s.
-go_back = "এটি যে উইন্ডোতে কাজ করে, সেখানে ক্লিক করুন। {seconds} সেকেন্ড পরে এটি এগিয়ে যাবে।"
+go_back = "Dardo যে উইন্ডোতে কাজ করে, সেখানে ক্লিক করুন। {seconds} সেকেন্ড পরে এটি এগিয়ে যাবে।"
 # en: not done: the window that it works in did not come back to the front
-did_not_go_back = "হয়নি: এটি যে উইন্ডোতে কাজ করে, সেটি আবার সামনে আসেনি"
+did_not_go_back = "হয়নি: Dardo যে উইন্ডোতে কাজ করে, সেটি আবার সামনে আসেনি"
 # en: It stopped because you used the mouse or the keyboard.
 took_over = "আপনি মাউস বা কীবোর্ড ব্যবহার করায় এটি থেমে গেছে।"
 
@@ -1630,4 +1630,4 @@ better.button_found_first = "বাটনে লেখা প্রথম লা
 # en: “Open the camera settings” opens that page of Privacy
 better.open_camera_settings = "“Open the camera settings” বললে Privacy-র ওই পেজ খোলে"
 # en: It waits for a slow page before it says “not sent”
-better.waits_slow_page = "“not sent” বলার আগে ধীর পেজের জন্য অপেক্ষা করে"
+better.waits_slow_page = "“পাঠানো হয়নি” বলার আগে ধীর পেজের জন্য অপেক্ষা করে"

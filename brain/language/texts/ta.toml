@@ -84,7 +84,7 @@ say_something = "“open Notes” என்று சொல்லுங்கள
 # en: Work behind my windows
 works_behind = "விண்டோக்களின் பின்னால் வேலை செய்"
 # en: Recording your voice
-records = "குரல் பதிவு"
+records = "உங்கள் குரல் பதிவாகிறது"
 # en: Settings
 settings = "அமைப்புகள்"
 # en: Open the settings
@@ -93,11 +93,11 @@ open_the_settings = "அமைப்புகளைத் திற"
 quit = "வெளியேறு"
 
 # en: Tokens today
-tokens = "இன்றைய டோக்கன்கள்"
+tokens = "டோக்கன்"
 # en: {read} in, {written} out
-tokens_used = "{read} படித்தது, {written} எழுதியது"
+tokens_used = "இன்று {read} படித்தது, {written} எழுதியது"
 # en: {read} in, {written} out, about {cost}
-tokens_used_and_cost = "{read} படித்தது, {written} எழுதியது, சுமார் {cost}"
+tokens_used_and_cost = "இன்று {read} படித்தது, {written} எழுதியது, ~{cost}"
 # en: ${number}
 tokens_cost = "${number}"
 # en: {tokens} of what it read came from the cache.
@@ -462,7 +462,7 @@ privacy = "தனியுரிமை"
 # en: {version}, up to date
 up_to_date = "{version}, சமீபத்திய பதிப்பு"
 # en: {version}, could not check
-not_checked = "{version}, சரிபார்க்கவில்லை"
+not_checked = "{version}, புதியதா தெரியவில்லை"
 # en: Updating to {version}
 updating = "அப்டேட் ஆகிறது: {version}"
 # en: {version} is out, get it
@@ -1051,7 +1051,7 @@ sign_in = "உள்நுழைகிறேன்"
 # en: Type your password
 type_password = "உங்கள் பாஸ்வேர்டை டைப் செய்கிறேன்"
 # en: End the subscription
-leave = "சந்தாவை ரத்து செய்கிறேன்"
+leave = "சந்தாவை முடிவுக்குக் கொண்டுவருகிறேன்"
 
 # en: Press {it}
 press = "{it} என்பதை அழுத்துகிறேன்"
@@ -1445,9 +1445,9 @@ yes_or_no = "{question} {yes} அல்லது {no}:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "{yes} அல்லது {no} என்று டைப் செய்யுங்கள்."
 # en: Click the window that it works in. It goes on in {seconds} s.
-go_back = "அது வேலை செய்யும் விண்டோவில் கிளிக் செய்யுங்கள். {seconds} வினாடிகளில் அது தொடரும்."
+go_back = "Dardo வேலை செய்யும் விண்டோவில் கிளிக் செய்யுங்கள். {seconds} வினாடிகளில் அது தொடரும்."
 # en: not done: the window that it works in did not come back to the front
-did_not_go_back = "செய்யப்படவில்லை: அது வேலை செய்யும் விண்டோ மீண்டும் முன்னால் வரவில்லை"
+did_not_go_back = "செய்யப்படவில்லை: Dardo வேலை செய்யும் விண்டோ மீண்டும் முன்னால் வரவில்லை"
 # en: It stopped because you used the mouse or the keyboard.
 took_over = "நீங்கள் மவுஸையோ கீபோர்டையோ பயன்படுத்தியதால் அது நின்றுவிட்டது."
 
@@ -1612,7 +1612,7 @@ new.remember_use_safari.says = "Remember that I use Safari"
 # en: It goes by that from then on
 new.remember_use_safari.does = "இனி அதன்படியே நடக்கும்"
 # en: With what it should know
-new.remember_use_safari.first = "அது அறிய வேண்டியதுடன்"
+new.remember_use_safari.first = "எதையாவது நினைவில் வைக்க"
 # en: Turn on Wi-Fi
 new.turn_wi_fi.says = "Turn on Wi-Fi"
 # en: Presses the switch, if it is off

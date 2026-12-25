@@ -84,7 +84,7 @@ say_something = "“open Notes” എന്ന് പറയൂ"
 # en: Work behind my windows
 works_behind = "വിൻഡോകൾക്ക് പിന്നിൽ ജോലി ചെയ്യുക"
 # en: Recording your voice
-records = "ശബ്ദ റെക്കോർഡിംഗ്"
+records = "നിങ്ങളുടെ ശബ്ദം റെക്കോർഡ് ചെയ്യുന്നു"
 # en: Settings
 settings = "സെറ്റിംഗ്സ്"
 # en: Open the settings
@@ -93,11 +93,11 @@ open_the_settings = "സെറ്റിംഗ്സ് തുറക്കുക"
 quit = "ക്വിറ്റ്"
 
 # en: Tokens today
-tokens = "ഇന്നത്തെ ടോക്കണുകൾ"
+tokens = "ടോക്കൺ"
 # en: {read} in, {written} out
-tokens_used = "{read} വായിച്ചു, {written} എഴുതി"
+tokens_used = "ഇന്ന് {read} വായിച്ചു, {written} എഴുതി"
 # en: {read} in, {written} out, about {cost}
-tokens_used_and_cost = "{read} വായിച്ചു, {written} എഴുതി, ഏകദേശം {cost}"
+tokens_used_and_cost = "ഇന്ന് {read} വായിച്ചു, {written} എഴുതി, ~{cost}"
 # en: ${number}
 tokens_cost = "${number}"
 # en: {tokens} of what it read came from the cache.
@@ -403,9 +403,9 @@ nobody = "നിങ്ങളുടെ സ്ക്രീനും ശബ്ദ�
 # en: Dardo listens until you mute it. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
 claude_alone = "നിങ്ങൾ മ്യൂട്ട് ചെയ്യുന്നതുവരെ Dardo കേട്ടുകൊണ്ടിരിക്കും. {what} Dardo നിങ്ങളുടെ പ്ലാനിലൂടെ Claude-ലേക്ക് അയയ്ക്കുന്നു. നിങ്ങളുടെ ശബ്ദം ഈ Mac-ൽ തന്നെ തുടരും."
 # en: While Live is on, Dardo sends {what} to {to}.
-while_live = "കേട്ടുകൊണ്ടിരിക്കുമ്പോൾ Dardo {what} അയയ്ക്കുന്നു. സ്വീകരിക്കുന്നത്: {to}."
+while_live = "കേട്ടുകൊണ്ടിരിക്കുമ്പോൾ, {what} Dardo അയയ്ക്കുന്നു. സ്വീകരിക്കുന്നത്: {to}."
 # en: When you ask for something, Dardo sends {what} to {to}.
-when_asked = "നിങ്ങൾ എന്തെങ്കിലും ആവശ്യപ്പെടുമ്പോൾ Dardo {what} അയയ്ക്കുന്നു. സ്വീകരിക്കുന്നത്: {to}."
+when_asked = "നിങ്ങൾ എന്തെങ്കിലും ആവശ്യപ്പെടുമ്പോൾ, {what} Dardo അയയ്ക്കുന്നു. സ്വീകരിക്കുന്നത്: {to}."
 # en: Your voice stays on this Mac.
 voice_stays = "നിങ്ങളുടെ ശബ്ദം ഈ Mac-ൽ തന്നെ തുടരും."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
@@ -462,7 +462,7 @@ privacy = "സ്വകാര്യത"
 # en: {version}, up to date
 up_to_date = "{version}, ഏറ്റവും പുതിയത്"
 # en: {version}, could not check
-not_checked = "{version}, പരിശോധിക്കാനായില്ല"
+not_checked = "{version}, പുതിയതോ എന്നറിയില്ല"
 # en: Updating to {version}
 updating = "അപ്ഡേറ്റ് ചെയ്യുന്നു: {version}"
 # en: {version} is out, get it
@@ -502,7 +502,7 @@ at_login_stays_on = "അത് ഓഫാക്കാനായില്ല: {why}
 # en: Approve it in System Settings > General > Login Items
 approve_login = "System Settings > General > Login Items എന്നതിൽ ഇത് അനുവദിക്കൂ"
 # en: Let other programs use Dardo
-programs = "മറ്റ് പ്രോഗ്രാമുകളെ Dardo ഉപയോഗിക്കാൻ അനുവദിക്കുക"
+programs = "Dardo ഉപയോഗിക്കാൻ മറ്റ് പ്രോഗ്രാമുകളെ അനുവദിക്കുക"
 # en: Add
 add = "ചേർക്കുക"
 # en: Add to Claude Code
@@ -1051,7 +1051,7 @@ sign_in = "സൈൻ ഇൻ ചെയ്യുന്നു"
 # en: Type your password
 type_password = "നിങ്ങളുടെ പാസ്‌വേഡ് ടൈപ്പ് ചെയ്യുന്നു"
 # en: End the subscription
-leave = "സബ്സ്ക്രിപ്ഷൻ റദ്ദാക്കുന്നു"
+leave = "സബ്സ്ക്രിപ്ഷൻ അവസാനിപ്പിക്കുന്നു"
 
 # en: Press {it}
 press = "{it} അമർത്തുന്നു"
@@ -1126,7 +1126,7 @@ left.other = "{count} മെസേജുകൾ ബാക്കിയുണ്ട
 # en: {count} message is left, to {who}. Shall I send it?
 left_to.one = "{who} എന്ന ചാറ്റിലേക്ക് {count} മെസേജ് ബാക്കിയുണ്ട്. അയയ്ക്കട്ടെ?"
 # en: {count} messages are left, to {who}. Shall I send them?
-left_to.other = "{who} എന്നിവർക്ക് {count} മെസേജുകൾ ബാക്കിയുണ്ട്. അയയ്ക്കട്ടെ?"
+left_to.other = "ഈ ചാറ്റുകളിലേക്ക് {count} മെസേജുകൾ ബാക്കിയുണ്ട്: {who}. അയയ്ക്കട്ടെ?"
 # en: An account can be limited for writing nearly the same to many strangers.
 to_many = "പരിചയമില്ലാത്ത പലർക്കും ഏതാണ്ട് ഒരേ മെസേജ് അയച്ചാൽ, അക്കൗണ്ടിന് നിയന്ത്രണം വന്നേക്കാം."
 # en: The message still waits. Shall I send it?
@@ -1445,9 +1445,9 @@ yes_or_no = "{question} {yes} അല്ലെങ്കിൽ {no}:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "{yes} അല്ലെങ്കിൽ {no} എന്ന് ടൈപ്പ് ചെയ്യൂ."
 # en: Click the window that it works in. It goes on in {seconds} s.
-go_back = "അത് ജോലി ചെയ്യുന്ന വിൻഡോയിൽ ക്ലിക്ക് ചെയ്യൂ. {seconds} സെക്കൻഡിൽ അത് തുടരും."
+go_back = "Dardo ജോലി ചെയ്യുന്ന വിൻഡോയിൽ ക്ലിക്ക് ചെയ്യൂ. {seconds} സെക്കൻഡിൽ അത് തുടരും."
 # en: not done: the window that it works in did not come back to the front
-did_not_go_back = "ചെയ്തിട്ടില്ല: അത് ജോലി ചെയ്യുന്ന വിൻഡോ വീണ്ടും മുന്നിലേക്ക് വന്നില്ല"
+did_not_go_back = "ചെയ്തിട്ടില്ല: Dardo ജോലി ചെയ്യുന്ന വിൻഡോ വീണ്ടും മുന്നിലേക്ക് വന്നില്ല"
 # en: It stopped because you used the mouse or the keyboard.
 took_over = "നിങ്ങൾ മൗസോ കീബോർഡോ ഉപയോഗിച്ചതിനാൽ അത് നിന്നു."
 
