@@ -106,16 +106,18 @@ fn has_a_sign(said: &str) -> Option<char> {
     catalan.chars().find(|letter| SIGNS.contains(letter))
 }
 
-/// In letters of ours, without what is filled in.
+/// Of the seconds that somebody spoke, or of a code of HTTP: where there is so little room, no more
+/// than that is filled in.
+const NUMBER: usize = 3;
+
+/// In letters of ours.
 fn width(parts: &[Part]) -> usize {
-    let words = parts.iter().filter_map(|part| match part {
-        Part::Words(words) => Some(*words),
-        Part::Gap(_) => None,
+    let of_words = |words: &str| words.chars().map(|letter| if is_wide(letter) { 2 } else { 1 }).sum();
+    let widths = parts.iter().map(|part| match part {
+        Part::Words(words) => of_words(words),
+        Part::Gap(_) => NUMBER,
     });
-    words
-        .flat_map(str::chars)
-        .map(|letter| if is_wide(letter) { 2 } else { 1 })
-        .sum()
+    widths.sum()
 }
 
 /// Of Chinese, Japanese and Korean.
@@ -269,10 +271,12 @@ one = \"n = 1\"
 
 [room]
 \"window.quit\" = 8
+\"window.took\" = 12
 
 [window]
 quit = \"Quit\"
 updated = \"Updated to {version}\"
+took = \"It took {ms} ms\"
 steps.one = \"{count} step\"
 steps.other = \"{count} steps\"
 waits.one = \"A minute\"
@@ -328,6 +332,10 @@ tried = true
             (
                 "quit = \"終わります\"",
                 "quit: it is 10 letters long, and there is room for 8",
+            ),
+            (
+                "took = \"Dauerte {ms} ms\"",
+                "took: it is 14 letters long, and there is room for 12",
             ),
         ] {
             assert_eq!(told(line), [format!("xx.toml:5: window.{what}")], "{line}");
