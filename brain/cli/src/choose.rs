@@ -7,6 +7,7 @@ use dardo_http::Http;
 use dardo_kernel::Config;
 use dardo_kernel::config::{Env, split_spec, user_file};
 use dardo_kernel::recipient::recipients;
+use dardo_language::ENGLISH;
 use dardo_models::choose::{Chosen, Unclear, choose};
 use dardo_providers::{Trouble, find};
 
@@ -79,7 +80,9 @@ fn said(spec: &str, config: &Config, access: &Access) -> Vec<String> {
         Some(problem) => format!("It {problem}"),
         None => format!("It is ready: {}.", access.state),
     };
-    vec![format!("From now on {spec} thinks for Dardo."), gets_it, state]
+    let mut lines = vec![format!("From now on {spec} thinks for Dardo."), gets_it, state];
+    lines.extend(find(&split_spec(spec).0).and_then(|provider| provider.but(ENGLISH)));
+    lines
 }
 
 #[cfg(test)]
@@ -128,6 +131,11 @@ mod tests {
         let (said, file) = used("Grok:grok-x", None, &[("XAI_API_KEY", "k")]).await;
         assert_eq!(said.unwrap()[2], "It is ready: key found in $XAI_API_KEY.");
         assert_eq!(file, "provider = \"xai:grok-x\"\n");
+        let (said, _) = used("groq:m", None, &[("GROQ_API_KEY", "k")]).await;
+        assert_eq!(
+            said.unwrap()[3..],
+            ["Groq charges for the whole conversation again at every step."]
+        );
     }
 
     #[tokio::test]

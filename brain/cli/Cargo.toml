@@ -23,6 +23,7 @@ dardo-data.workspace = true
 dardo-decide.workspace = true
 dardo-http.workspace = true
 dardo-kernel.workspace = true
+dardo-language.workspace = true
 dardo-live.workspace = true
 dardo-models.workspace = true
 dardo-planner.workspace = true

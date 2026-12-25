@@ -1055,6 +1055,9 @@ slow.other = "{name} has not said a word in {count} minutes."
 odd = "{name} did not answer as it should: {said}"
 not_kept = "{name} answers, but Dardo could not write that down: {why}"
 
+# This one is no reason why not: whoever is about to take one of them reads it before. They pay for each word that is read.
+charges_again = "{name} charges for the whole conversation again at every step."
+
 # Plans that one pays for by the month and that Dardo does not use. "plan" is what it is called, such as "Kimi Code", or
 # several of them.
 [barred]

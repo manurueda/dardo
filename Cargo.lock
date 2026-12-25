@@ -491,6 +491,7 @@ dependencies = [
  "dardo-decide",
  "dardo-http",
  "dardo-kernel",
+ "dardo-language",
  "dardo-live",
  "dardo-models",
  "dardo-planner",

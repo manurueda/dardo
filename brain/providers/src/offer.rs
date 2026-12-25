@@ -3,8 +3,10 @@
 
 use std::fmt;
 
+use dardo_language::Texts;
+
 use crate::ollama;
-use crate::provider::{At, Provider};
+use crate::provider::{At, Keeps, Provider};
 use crate::trouble::{NoAddress, Trouble, Where};
 
 #[derive(Debug, Clone, PartialEq)]
@@ -84,6 +86,14 @@ impl Offer {
             (Is::Service { key, .. }, _) => key.is_none().then(|| provider.no_key(choose_in)),
             (Is::Server(found), _) => found.trouble(provider, choose_in),
         }
+    }
+}
+
+impl Provider {
+    /// What whoever is about to take them should know. `None`: nothing out of the
+    /// ordinary. It is no reason not to.
+    pub fn but(&self, texts: &Texts) -> Option<String> {
+        (self.keeps == Keeps::Nothing).then(|| texts.unready.charges_again(self.name))
     }
 }
 
@@ -168,6 +178,19 @@ mod tests {
             address: "http://localhost:1/v1".into(),
             models: models.map(|models| models.iter().map(offered).collect()),
         })
+    }
+
+    #[test]
+    fn whoever_reads_all_of_it_again_says_so_before_somebody_takes_them() {
+        let spanish = dardo_language::Written::of("es").unwrap().texts();
+        for (id, but) in [
+            ("groq", Some("Groq cobra la conversación entera otra vez en cada paso.")),
+            ("openai", None),
+            ("anthropic", None),
+            ("ollama", None),
+        ] {
+            assert_eq!(find(id).unwrap().but(spanish).as_deref(), but, "{id}");
+        }
     }
 
     #[test]

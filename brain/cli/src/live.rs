@@ -195,7 +195,7 @@ mod tests {
     }
 
     impl App {
-        async fn start(config: Config, outside: impl Outside + 'static) -> App {
+        async fn start(config: Config, mode: &str, outside: impl Outside + 'static) -> App {
             let config = Rc::new(config);
             let adapters = Adapters::new(config.clone(), Rc::new(outside));
             let brain = Brain::new("1.2.3", config, Rc::new(adapters)).unwrap();
@@ -204,7 +204,7 @@ mod tests {
                 let _ = brain.attend(ours).await;
             });
             let mut app = App { app, _serving };
-            app.say("session.create", json!({"modes": ["dry-run"], "mode": "dry-run"}));
+            app.say("session.create", json!({"modes": [mode], "mode": mode}));
             app.until("session.created").await;
             app
         }
@@ -254,7 +254,7 @@ mod tests {
             ..at_home(home.path())
         };
         let ear = Hears(ScriptedRecognizer::saying(["hello, I am Ana", "and who am I"]));
-        let mut app = App::start(config, ear).await;
+        let mut app = App::start(config, "dry-run", ear).await;
         app.say("live.start", json!({}));
         let state = app.until("live.state").await.pop().unwrap().1;
         assert_eq!(state, json!({"on": true, "provider": "vllm:m"}));
@@ -274,6 +274,46 @@ mod tests {
         assert!(said[2].contains("[the user said] and who am I"), "{said:?}");
     }
 
+    /// Whatever they were about to do, they read what they can do about it.
+    #[tokio::test(flavor = "local")]
+    async fn a_service_that_says_no_is_told_in_plain_words() {
+        let no_money = "Nothing is left to pay Groq with. Top up your account there, or take another model.";
+        let bad_key = "Groq does not accept this key. Look at it here: https://console.groq.com/keys";
+        let blind = "“m” takes no pictures, and Dardo has to show it the screen.";
+        for (code, said, told) in [
+            (402, "Payment required", no_money),
+            (401, "Invalid API Key", bad_key),
+            (400, "This model does not support image input", blind),
+        ] {
+            for in_live in [true, false] {
+                let body = json!({"error": {"message": said}}).to_string();
+                let server = StubServer::start([Answer::status(code, body)]);
+                let home = tempfile::tempdir().unwrap();
+                let env = [("HOME", home.path().to_str().unwrap()), ("GROQ_API_KEY", "k")];
+                let config = Config {
+                    provider: "groq:m".into(),
+                    live_provider: "groq:m".into(),
+                    env: env.map(|(k, v)| (k.to_owned(), v.to_owned())).into_iter().collect(),
+                    base_urls: [("groq".to_owned(), server.url("/v1"))].into(),
+                    ..Config::default()
+                };
+                let ear = Hears(ScriptedRecognizer::saying(["look at the letter"]));
+                let mut app = App::start(config, "drive", ear).await;
+                if in_live {
+                    app.say("live.start", json!({}));
+                    app.until("live.state").await;
+                    app.sound(&speech(600));
+                    app.sound(&quiet(1000));
+                } else {
+                    app.say("input.text.append", json!({"text": "look at the letter"}));
+                }
+                let error = app.until("error").await.pop().unwrap().1;
+                let message = error["message"].as_str().unwrap();
+                assert!(message.starts_with(told), "{in_live}: {message}");
+            }
+        }
+    }
+
     #[tokio::test(flavor = "local")]
     async fn whoever_cannot_talk_says_why() {
         let home = tempfile::tempdir().unwrap();
@@ -285,7 +325,7 @@ mod tests {
                 live_provider: live.into(),
                 ..at_home(home.path())
             };
-            let mut app = App::start(config, Hears(ScriptedRecognizer::saying([]))).await;
+            let mut app = App::start(config, "dry-run", Hears(ScriptedRecognizer::saying([]))).await;
             app.say("live.start", json!({}));
             let state = app.until("live.state").await.pop().unwrap().1;
             assert!(state["error"].as_str().unwrap().starts_with(why), "{state}");
@@ -329,7 +369,7 @@ mod tests {
                 .collect(),
             ..Config::default()
         };
-        let mut app = App::start(config, Installed).await;
+        let mut app = App::start(config, "dry-run", Installed).await;
         app.say("live.start", json!({"speak": true}));
 
         let mut service = accept_async(door.accept().await.unwrap().0).await.unwrap();

@@ -1509,6 +1509,9 @@ odd = "{name} no ha contestado como debería: {said}"
 # en: {name} answers, but Dardo could not write that down: {why}
 not_kept = "{name} contesta, pero Dardo no ha podido apuntarlo: {why}"
 
+# en: {name} charges for the whole conversation again at every step.
+charges_again = "{name} cobra la conversación entera otra vez en cada paso."
+
 [barred]
 # en: {company} does not let other programs use {plan}.
 no_others = "{company} no deja que otros programas usen {plan}."

@@ -4,6 +4,7 @@
 use dardo_http::Http;
 use dardo_kernel::Config;
 use dardo_kernel::config::{Env, split_spec};
+use dardo_language::ENGLISH;
 use dardo_models::catalog::{Catalog, Listed, Vendor, load};
 use dardo_models::offers::look;
 use dardo_models::unknown;
@@ -119,6 +120,7 @@ fn offered(provider: &Provider, found: &Found, vision: bool) -> Result<Vec<Strin
             "{name} does not say of all which take images. Dardo needs one that does."
         ));
     }
+    lines.extend(provider.but(ENGLISH));
     lines.push(format!("Take one: dardo use {id}:MODEL"));
     Ok(lines)
 }
@@ -223,6 +225,8 @@ mod tests {
         assert_eq!(kept[0], "Mistral: 2 of 3 models");
         assert!(!kept.concat().contains("mistral:reads"));
         assert!(kept[3].starts_with("Mistral does not say of all"), "{kept:?}");
+        let groq = offered(find("groq").unwrap(), &models, false).unwrap();
+        assert_eq!(groq[4], "Groq charges for the whole conversation again at every step.");
     }
 
     #[test]
