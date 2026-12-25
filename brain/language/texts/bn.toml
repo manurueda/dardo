@@ -1350,8 +1350,6 @@ stopped = "থেমে গেছে"
 say_to_cancel = "বাতিল করতে {drawn_word} বলুন"
 # en: Press {drawn_keys} to cancel
 press_to_cancel = "বাতিল করতে {drawn_keys} চাপুন"
-# en: Canceled
-canceled = "বাতিল হয়েছে"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "Claude Code ব্যস্ত: আপনার মেসেজ লাইনে আছে, নিজে থেকেই চলে যাবে।"

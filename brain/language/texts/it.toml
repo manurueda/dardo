@@ -1352,8 +1352,6 @@ stopped = "Fermato"
 say_to_cancel = "Di’ {drawn_word} per annullare"
 # en: Press {drawn_keys} to cancel
 press_to_cancel = "Premi {drawn_keys} per annullare"
-# en: Canceled
-canceled = "Annullato"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "Claude Code è occupato: il messaggio è nella sua coda e parte da solo."

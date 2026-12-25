@@ -1315,8 +1315,6 @@ stopped = "止めました"
 say_to_cancel = "{drawn_word}と言えばやめます"
 # en: Press {drawn_keys} to cancel
 press_to_cancel = "{drawn_keys}を押せばやめます"
-# en: Canceled
-canceled = "キャンセルしました"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "Claude Codeは作業中です。メッセージは順番を待っていて、自動で届きます。"

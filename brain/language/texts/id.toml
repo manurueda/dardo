@@ -1316,8 +1316,6 @@ stopped = "Dihentikan"
 say_to_cancel = "Katakan {drawn_word} untuk membatalkan"
 # en: Press {drawn_keys} to cancel
 press_to_cancel = "Tekan {drawn_keys} untuk membatalkan"
-# en: Canceled
-canceled = "Dibatalkan"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "Claude Code sedang sibuk: pesannya ada di antrean dan akan terkirim sendiri."

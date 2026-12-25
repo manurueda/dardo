@@ -64,7 +64,7 @@ mod pictures {
                 how: ["Di ", " para cancelar"],
                 by: "«cancela»".into(),
                 key: None,
-                done: "Cancelado",
+                done: "Parado",
             };
             self.stage.notice(about, stops, Duration::from_secs(3), self.start);
         }
@@ -899,14 +899,14 @@ mod pictures {
                     how: says.say_to_cancel,
                     by: quoted(to_say.cancel).into(),
                     key: None,
-                    done: says.canceled,
+                    done: says.stopped,
                 };
                 sends(world, stops);
             }),
             ("notice-unheard", 1000, &|world| {
                 let stops = Stops {
                     how: says.press_to_cancel,
-                    done: says.canceled,
+                    done: says.stopped,
                     ..press_esc()
                 };
                 sends(world, stops);

@@ -1350,8 +1350,6 @@ stopped = "Stoppet"
 say_to_cancel = "Sig {drawn_word} for at annullere"
 # en: Press {drawn_keys} to cancel
 press_to_cancel = "Tryk på {drawn_keys} for at annullere"
-# en: Canceled
-canceled = "Annulleret"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "Claude Code er optaget: Din besked er i køen og sendes af sig selv."

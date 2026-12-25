@@ -1350,8 +1350,6 @@ stopped = "અટકાવ્યું"
 say_to_cancel = "રદ કરવા માટે {drawn_word} બોલો"
 # en: Press {drawn_keys} to cancel
 press_to_cancel = "રદ કરવા માટે {drawn_keys} દબાવો"
-# en: Canceled
-canceled = "રદ કર્યું"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "Claude Code કામમાં છે: તમારો મેસેજ લાઇનમાં છે અને આપમેળે જશે."

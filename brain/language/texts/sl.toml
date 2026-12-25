@@ -1416,8 +1416,6 @@ stopped = "Ustavljeno"
 say_to_cancel = "Za ustavitev recite {drawn_word}"
 # en: Press {drawn_keys} to cancel
 press_to_cancel = "Za ustavitev pritisnite {drawn_keys}"
-# en: Canceled
-canceled = "Ustavljeno"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "Claude Code ima delo: sporočilo je v vrsti in se bo poslalo samo."

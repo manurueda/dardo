@@ -1315,8 +1315,6 @@ stopped = "หยุดแล้ว"
 say_to_cancel = "พูดว่า {drawn_word} เพื่อยกเลิก"
 # en: Press {drawn_keys} to cancel
 press_to_cancel = "กด {drawn_keys} เพื่อยกเลิก"
-# en: Canceled
-canceled = "ยกเลิกแล้ว"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "Claude Code กำลังยุ่งอยู่ ข้อความของคุณอยู่ในคิวและจะส่งไปเอง"

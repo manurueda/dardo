@@ -1353,8 +1353,6 @@ stopped = "رک گیا"
 say_to_cancel = "منسوخ کرنے کے لیے بولیں {drawn_word}"
 # en: Press {drawn_keys} to cancel
 press_to_cancel = "منسوخ کرنے کے لیے {drawn_keys} دبائیں"
-# en: Canceled
-canceled = "منسوخ ہو گیا"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "ابھی Claude Code مصروف ہے: آپ کا پیغام قطار میں ہے اور خود ہی چلا جائے گا۔"

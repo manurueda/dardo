@@ -30,8 +30,6 @@ learned = "Learnt a word: {word}"
 empty_trash = "Empty the bin"
 
 [meanwhile]
-# en: Canceled
-canceled = "Cancelled"
 
 # en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
 compacting = "Claude Code is summarising the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you."

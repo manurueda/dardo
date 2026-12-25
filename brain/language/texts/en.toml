@@ -1001,11 +1001,12 @@ slow_model_on_linux = "The model on this computer is too slow for this screensho
 [meanwhile]
 slow = "I heard you. Claude is slow."
 offline = "No internet. I'll go on when it's back."
+# When they have stopped it, also before it began to do what it was about to do. Not "Canceled": then somebody who
+# wanted to end a subscription, and did not let Dardo do it, reads that the subscription has ended.
 stopped = "Stopped"
 # Behind what is about to happen: what they can say or press so that it does not. That is drawn there.
 say_to_cancel = "Say {drawn_word} to cancel"
 press_to_cancel = "Press {drawn_keys} to cancel"
-canceled = "Canceled"
 
 # What they sent to Claude Code waits there.
 queued = "Claude Code is busy: it is in the queue and goes by itself."

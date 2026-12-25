@@ -14,7 +14,7 @@ pub struct Stops {
     pub by: Cow<'static, str>,
     /// One sees this key, and hears what it is called.
     pub key: Option<Cap>,
-    /// What they read when they have: "Canceled".
+    /// What they read when they have: "Stopped".
     pub done: &'static str,
 }
 

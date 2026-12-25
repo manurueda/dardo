@@ -2323,7 +2323,7 @@ async fn what_is_about_to_happen_happens_unless_they_stop_it() {
     world.mac.touch(Takeover::Escape);
     settle().await;
     assert_eq!((answers(&world), shown()), (vec![("q2".into(), false)], None));
-    assert_eq!(says().as_deref(), Some("Canceled"));
+    assert_eq!(says().as_deref(), Some("Stopped"));
 
     // They said something, and the brain goes on with it.
     after(9.0).await;
@@ -2346,7 +2346,7 @@ async fn what_is_about_to_happen_happens_unless_they_stop_it() {
     announce(&world, "q5").await;
     world.label("Listening").await;
     assert_eq!((answers(&world), shown()), (vec![], None));
-    assert_eq!(says().as_deref(), Some("Cancelado"));
+    assert_eq!(says().as_deref(), Some("Parado"));
 }
 
 #[tokio::test(flavor = "local")]

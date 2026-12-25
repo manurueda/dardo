@@ -1350,8 +1350,6 @@ stopped = "Aturat"
 say_to_cancel = "Digues {drawn_word} per aturar-ho"
 # en: Press {drawn_keys} to cancel
 press_to_cancel = "Prem {drawn_keys} per aturar-ho"
-# en: Canceled
-canceled = "Aturat"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "El Claude Code està ocupat: el missatge és a la seva cua i sortirà tot sol."

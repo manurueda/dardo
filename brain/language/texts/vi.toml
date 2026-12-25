@@ -1315,8 +1315,6 @@ stopped = "Đã dừng"
 say_to_cancel = "Nói {drawn_word} để hủy"
 # en: Press {drawn_keys} to cancel
 press_to_cancel = "Nhấn {drawn_keys} để hủy"
-# en: Canceled
-canceled = "Đã hủy"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "Claude Code đang bận: tin nhắn nằm trong hàng đợi và sẽ tự được gửi."

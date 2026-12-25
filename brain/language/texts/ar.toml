@@ -1482,8 +1482,6 @@ stopped = "تم الإيقاف"
 say_to_cancel = "قل {drawn_word} للإلغاء"
 # en: Press {drawn_keys} to cancel
 press_to_cancel = "اضغط على {drawn_keys} للإلغاء"
-# en: Canceled
-canceled = "تم الإلغاء"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "ما زال Claude Code مشغولًا: رسالتك في قائمة الانتظار وستُرسَل تلقائيًا."

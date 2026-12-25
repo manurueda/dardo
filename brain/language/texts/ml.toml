@@ -1350,8 +1350,6 @@ stopped = "നിർത്തി"
 say_to_cancel = "റദ്ദാക്കാൻ {drawn_word} എന്ന് പറയൂ"
 # en: Press {drawn_keys} to cancel
 press_to_cancel = "റദ്ദാക്കാൻ {drawn_keys} അമർത്തൂ"
-# en: Canceled
-canceled = "റദ്ദാക്കി"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "Claude Code തിരക്കിലാണ്: നിങ്ങളുടെ മെസേജ് ക്യൂവിലുണ്ട്, തനിയെ പൊയ്ക്കൊള്ളും."

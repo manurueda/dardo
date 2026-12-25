@@ -1383,8 +1383,6 @@ stopped = "Остановлено"
 say_to_cancel = "Скажите {drawn_word}, чтобы остановить"
 # en: Press {drawn_keys} to cancel
 press_to_cancel = "Нажмите {drawn_keys}, чтобы остановить"
-# en: Canceled
-canceled = "Остановлено"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "Claude Code занят: сообщение в очереди и уйдет само."

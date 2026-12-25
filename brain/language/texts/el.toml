@@ -1350,8 +1350,6 @@ stopped = "Σταμάτησε"
 say_to_cancel = "Πείτε {drawn_word} για να μη γίνει"
 # en: Press {drawn_keys} to cancel
 press_to_cancel = "Πατήστε {drawn_keys} για να μη γίνει"
-# en: Canceled
-canceled = "Ακυρώθηκε"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "Το Claude Code είναι απασχολημένο: το μήνυμα είναι στην ουρά και θα σταλεί μόνο του."

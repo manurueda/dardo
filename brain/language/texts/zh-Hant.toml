@@ -1317,8 +1317,6 @@ stopped = "已停止"
 say_to_cancel = "說{drawn_word}可以取消"
 # en: Press {drawn_keys} to cancel
 press_to_cancel = "按 {drawn_keys} 可以取消"
-# en: Canceled
-canceled = "已取消"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "Claude Code 正在忙：訊息在排隊，會自動傳出去。"

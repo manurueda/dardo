@@ -41,7 +41,7 @@ pub fn stops(tongue: Tongue, is_heard: bool) -> Stops {
         how,
         by: by.into(),
         key: (!is_heard).then(esc),
-        done: says.canceled,
+        done: says.stopped,
     }
 }
 
@@ -99,6 +99,7 @@ mod tests {
             assert_eq!(stops(tongue, true).key, None);
             assert_eq!(stops(tongue, false).key, Some(esc()), "one sees it");
         }
-        assert_eq!(stops(Tongue::SPANISH, true).done, "Cancelado");
+        let done = stops(Tongue::SPANISH, true).done;
+        assert_eq!(done, "Parado", "it did not cancel what they wanted to cancel");
     }
 }

@@ -1350,8 +1350,6 @@ stopped = "நிறுத்தப்பட்டது"
 say_to_cancel = "ரத்து செய்ய {drawn_word} என்று சொல்லுங்கள்"
 # en: Press {drawn_keys} to cancel
 press_to_cancel = "ரத்து செய்ய {drawn_keys} அழுத்துங்கள்"
-# en: Canceled
-canceled = "ரத்து செய்யப்பட்டது"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "Claude Code வேலையாக உள்ளது: உங்கள் மெசேஜ் வரிசையில் உள்ளது, தானாகவே போகும்."

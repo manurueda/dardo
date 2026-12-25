@@ -1350,8 +1350,6 @@ stopped = "Gestopt"
 say_to_cancel = "Zeg {drawn_word} om te stoppen"
 # en: Press {drawn_keys} to cancel
 press_to_cancel = "Druk op {drawn_keys} om te stoppen"
-# en: Canceled
-canceled = "Geannuleerd"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "Claude Code is bezig: je bericht staat in de wachtrij en wordt vanzelf verstuurd."
