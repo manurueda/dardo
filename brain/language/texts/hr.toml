@@ -1,0 +1,20 @@
+# With the plural, as macOS does: “kliknite”.
+
+[language]
+name = "Hrvatski"
+quotes = "„{text}“"
+comma = ", "
+and = "{before} i {last}"
+decimal = ","
+date = "{day}. {month}"
+date_with_year = "{day}. {month} {year}."
+months = ["siječnja", "veljače", "ožujka", "travnja", "svibnja", "lipnja", "srpnja", "kolovoza", "rujna", "listopada", "studenoga", "prosinca"]
+short_date = "{day}. {month}"
+short_months = ["sij", "velj", "ožu", "tra", "svi", "lip", "srp", "kol", "ruj", "lis", "stu", "pro"]
+time = "{hour}:{minute}"
+time_of_twelve = "{hh}:{minute} {half}"
+halves = ["AM", "PM"]
+
+[language.forms]
+one = "n % 10 = 1 and n % 100 != 11"
+few = "n % 10 = 2..4 and n % 100 != 12..14"

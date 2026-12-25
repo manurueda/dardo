@@ -1,0 +1,19 @@
+# As to a friend, with “du”.
+
+[language]
+name = "Deutsch"
+quotes = "„{text}“"
+comma = ", "
+and = "{before} und {last}"
+decimal = ","
+date = "{day}. {month}"
+date_with_year = "{day}. {month} {year}"
+months = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
+short_date = "{day}. {month}"
+short_months = ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."]
+time = "{hour}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["AM", "PM"]
+
+[language.forms]
+one = "n = 1"

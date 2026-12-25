@@ -1,0 +1,19 @@
+# In Gurmukhi, with “ਤੁਸੀਂ”.
+
+[language]
+name = "ਪੰਜਾਬੀ"
+quotes = "“{text}”"
+comma = ", "
+and = "{before} ਅਤੇ {last}"
+decimal = "."
+date = "{month} {day}"
+date_with_year = "{day} {month} {year}"
+months = ["ਜਨਵਰੀ", "ਫ਼ਰਵਰੀ", "ਮਾਰਚ", "ਅਪ੍ਰੈਲ", "ਮਈ", "ਜੂਨ", "ਜੁਲਾਈ", "ਅਗਸਤ", "ਸਤੰਬਰ", "ਅਕਤੂਬਰ", "ਨਵੰਬਰ", "ਦਸੰਬਰ"]
+short_date = "{day} {month}"
+short_months = ["ਜਨ", "ਫ਼ਰ", "ਮਾਰਚ", "ਅਪ੍ਰੈ", "ਮਈ", "ਜੂਨ", "ਜੁਲਾ", "ਅਗ", "ਸਤੰ", "ਅਕਤੂ", "ਨਵੰ", "ਦਸੰ"]
+time = "{hh}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["AM", "PM"]
+
+[language.forms]
+one = "n = 0..1"

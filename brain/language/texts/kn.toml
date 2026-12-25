@@ -1,0 +1,19 @@
+# With “ನೀವು”.
+
+[language]
+name = "ಕನ್ನಡ"
+quotes = "“{text}”"
+comma = ", "
+and = "{before} ಮತ್ತು {last}"
+decimal = "."
+date = "{day} {month}"
+date_with_year = "{month} {day}, {year}"
+months = ["ಜನವರಿ", "ಫೆಬ್ರವರಿ", "ಮಾರ್ಚ್", "ಏಪ್ರಿಲ್", "ಮೇ", "ಜೂನ್", "ಜುಲೈ", "ಆಗಸ್ಟ್", "ಸೆಪ್ಟೆಂಬರ್", "ಅಕ್ಟೋಬರ್", "ನವೆಂಬರ್", "ಡಿಸೆಂಬರ್"]
+short_date = "{day} {month}"
+short_months = ["ಜನ", "ಫೆಬ್ರ", "ಮಾರ್ಚ್", "ಏಪ್ರಿ", "ಮೇ", "ಜೂನ್", "ಜುಲೈ", "ಆಗ", "ಸೆಪ್ಟೆಂ", "ಅಕ್ಟೋ", "ನವೆಂ", "ಡಿಸೆಂ"]
+time = "{hh}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["AM", "PM"]
+
+[language.forms]
+one = "n = 0..1"

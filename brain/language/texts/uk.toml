@@ -1,0 +1,20 @@
+# With “ви”, as macOS does, and so that it is right for a woman and for a man.
+
+[language]
+name = "Українська"
+quotes = "«{text}»"
+comma = ", "
+and = "{before} і {last}"
+decimal = ","
+date = "{day} {month}"
+date_with_year = "{day} {month} {year} р."
+months = ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"]
+short_date = "{day} {month}"
+short_months = ["січ.", "лют.", "бер.", "квіт.", "трав.", "черв.", "лип.", "серп.", "вер.", "жовт.", "лист.", "груд."]
+time = "{hour}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["дп", "пп"]
+
+[language.forms]
+one = "n % 10 = 1 and n % 100 != 11"
+few = "n % 10 = 2..4 and n % 100 != 12..14"

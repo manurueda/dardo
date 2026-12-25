@@ -1,0 +1,19 @@
+# With “நீங்கள்”.
+
+[language]
+name = "தமிழ்"
+quotes = "“{text}”"
+comma = ", "
+and = "{before} மற்றும் {last}"
+decimal = "."
+date = "{day} {month}"
+date_with_year = "{day} {month}, {year}"
+months = ["ஜனவரி", "பிப்ரவரி", "மார்ச்", "ஏப்ரல்", "மே", "ஜூன்", "ஜூலை", "ஆகஸ்ட்", "செப்டம்பர்", "அக்டோபர்", "நவம்பர்", "டிசம்பர்"]
+short_date = "{month} {day}"
+short_months = ["ஜன.", "பிப்.", "மார்.", "ஏப்.", "மே", "ஜூன்", "ஜூலை", "ஆக.", "செப்.", "அக்.", "நவ.", "டிச."]
+time = "{hh}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["AM", "PM"]
+
+[language.forms]
+one = "n = 1"

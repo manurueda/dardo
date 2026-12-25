@@ -1,0 +1,20 @@
+# So that it is right for a woman and for a man, as macOS does: “יש ללחוץ”.
+
+[language]
+name = "עברית"
+quotes = "״{text}״"
+comma = ", "
+and = "{before} ו-{last}"
+decimal = "."
+date = "{day} ב{month}"
+date_with_year = "{day} ב{month} {year}"
+months = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"]
+short_date = "{day} ב{month}"
+short_months = ["ינו׳", "פבר׳", "מרץ", "אפר׳", "מאי", "יוני", "יולי", "אוג׳", "ספט׳", "אוק׳", "נוב׳", "דצמ׳"]
+time = "{hour}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["AM", "PM"]
+
+[language.forms]
+one = "n = 1"
+two = "n = 2"

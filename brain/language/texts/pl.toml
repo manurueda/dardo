@@ -1,0 +1,20 @@
+# As to a friend, “kliknij”, and so that it is right for a woman and for a man.
+
+[language]
+name = "Polski"
+quotes = "„{text}”"
+comma = ", "
+and = "{before} i {last}"
+decimal = ","
+date = "{day} {month}"
+date_with_year = "{day} {month} {year}"
+months = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"]
+short_date = "{day} {month}"
+short_months = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"]
+time = "{hour}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["AM", "PM"]
+
+[language.forms]
+one = "n = 1"
+few = "n % 10 = 2..4 and n % 100 != 12..14"

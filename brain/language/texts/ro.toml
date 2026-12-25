@@ -1,0 +1,20 @@
+# With the plural, as macOS does: “faceți clic”.
+
+[language]
+name = "Română"
+quotes = "„{text}”"
+comma = ", "
+and = "{before} și {last}"
+decimal = ","
+date = "{day} {month}"
+date_with_year = "{day} {month} {year}"
+months = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"]
+short_date = "{day} {month}"
+short_months = ["ian.", "feb.", "mar.", "apr.", "mai", "iun.", "iul.", "aug.", "sept.", "oct.", "nov.", "dec."]
+time = "{hour}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["a.m.", "p.m."]
+
+[language.forms]
+one = "n = 1"
+few = "n = 0 or n % 100 = 1..19"

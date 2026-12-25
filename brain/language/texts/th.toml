@@ -1,0 +1,16 @@
+# Polite and short, without “ครับ” or “ค่ะ”.
+
+[language]
+name = "ไทย"
+quotes = "“{text}”"
+comma = ", "
+and = "{before} และ {last}"
+decimal = "."
+date = "{day} {month}"
+date_with_year = "{day} {month} {year}"
+months = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"]
+short_date = "{day} {month}"
+short_months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."]
+time = "{hour}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["AM", "PM"]

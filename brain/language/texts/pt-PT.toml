@@ -1,0 +1,20 @@
+# Of Portugal, as macOS does there: “clique”, without “você”.
+
+[language]
+name = "Português (Portugal)"
+also = ["pt-AO", "pt-CV", "pt-GW", "pt-LU", "pt-MO", "pt-MZ", "pt-ST", "pt-TL"]
+quotes = "“{text}”"
+comma = ", "
+and = "{before} e {last}"
+decimal = ","
+date = "{day} de {month}"
+date_with_year = "{day} de {month} de {year}"
+months = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+short_date = "{day}/{month}"
+short_months = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"]
+time = "{hour}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["a.m.", "p.m."]
+
+[language.forms]
+one = "n = 1"

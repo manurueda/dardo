@@ -1,0 +1,19 @@
+# With “તમે”.
+
+[language]
+name = "ગુજરાતી"
+quotes = "“{text}”"
+comma = ", "
+and = "{before} અને {last}"
+decimal = "."
+date = "{day} {month}"
+date_with_year = "{day} {month}, {year}"
+months = ["જાન્યુઆરી", "ફેબ્રુઆરી", "માર્ચ", "એપ્રિલ", "મે", "જૂન", "જુલાઈ", "ઑગસ્ટ", "સપ્ટેમ્બર", "ઑક્ટોબર", "નવેમ્બર", "ડિસેમ્બર"]
+short_date = "{day} {month}"
+short_months = ["જાન્યુ", "ફેબ્રુ", "માર્ચ", "એપ્રિલ", "મે", "જૂન", "જુલાઈ", "ઑગસ્ટ", "સપ્ટે", "ઑક્ટો", "નવે", "ડિસે"]
+time = "{hh}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["AM", "PM"]
+
+[language.forms]
+one = "n = 0..1"

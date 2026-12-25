@@ -1,0 +1,19 @@
+# With “आप”, in the words of every day.
+
+[language]
+name = "हिन्दी"
+quotes = "“{text}”"
+comma = ", "
+and = "{before} और {last}"
+decimal = "."
+date = "{day} {month}"
+date_with_year = "{day} {month} {year}"
+months = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"]
+short_date = "{day} {month}"
+short_months = ["जन॰", "फ़र॰", "मार्च", "अप्रैल", "मई", "जून", "जुल॰", "अग॰", "सित॰", "अक्टू॰", "नव॰", "दिस॰"]
+time = "{hh}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["am", "pm"]
+
+[language.forms]
+one = "n = 0..1"

@@ -1,0 +1,20 @@
+# Of Brazil, with “você”.
+
+[language]
+name = "Português (Brasil)"
+also = ["pt"]
+quotes = "“{text}”"
+comma = ", "
+and = "{before} e {last}"
+decimal = ","
+date = "{day} de {month}"
+date_with_year = "{day} de {month} de {year}"
+months = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+short_date = "{day} de {month}"
+short_months = ["jan.", "fev.", "mar.", "abr.", "mai.", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."]
+time = "{hour}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["AM", "PM"]
+
+[language.forms]
+one = "n = 0..1"

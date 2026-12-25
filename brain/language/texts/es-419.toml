@@ -1,0 +1,11 @@
+# Only what is said another way from Mexico to Chile, with “tú”. Nothing with “coger”.
+
+[language]
+name = "Español (Latinoamérica)"
+belongs_to = "es"
+also = ["es-AR", "es-BO", "es-CL", "es-CO", "es-CR", "es-CU", "es-DO", "es-EC", "es-GT", "es-HN", "es-MX", "es-NI", "es-PA", "es-PE", "es-PR", "es-PY", "es-SV", "es-US", "es-UY", "es-VE"]
+quotes = "“{text}”"
+decimal = "."
+time = "{hh}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["a.m.", "p.m."]

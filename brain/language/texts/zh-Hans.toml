@@ -1,0 +1,17 @@
+# Of the mainland, with “你”.
+
+[language]
+name = "简体中文"
+also = ["yue-Hans", "zh", "zh-CN", "zh-MY", "zh-SG"]
+quotes = "“{text}”"
+comma = "、"
+and = "{before}和{last}"
+decimal = "."
+date = "{month}月{day}日"
+date_with_year = "{year}年{month}月{day}日"
+months = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]
+short_date = "{month}月{day}日"
+short_months = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]
+time = "{hour}:{minute}"
+time_of_twelve = "{half}{hour}:{minute}"
+halves = ["上午", "下午"]

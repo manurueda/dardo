@@ -1,0 +1,19 @@
+# With “آپ”.
+
+[language]
+name = "اردو"
+quotes = "”{text}“"
+comma = "، "
+and = "{before} اور {last}"
+decimal = "."
+date = "{day} {month}"
+date_with_year = "{day} {month}، {year}"
+months = ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"]
+short_date = "{day} {month}"
+short_months = ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"]
+time = "{hh}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["AM", "PM"]
+
+[language.forms]
+one = "n = 1"

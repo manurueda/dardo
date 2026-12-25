@@ -1,0 +1,20 @@
+# Bokmål, as to a friend, with “du”.
+
+[language]
+name = "Norsk"
+also = ["nb", "nn"]
+quotes = "«{text}»"
+comma = ", "
+and = "{before} og {last}"
+decimal = ","
+date = "{day}. {month}"
+date_with_year = "{day}. {month} {year}"
+months = ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "desember"]
+short_date = "{day}. {month}"
+short_months = ["jan.", "feb.", "mars", "apr.", "mai", "juni", "juli", "aug.", "sep.", "okt.", "nov.", "des."]
+time = "{hour}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["a.m.", "p.m."]
+
+[language.forms]
+one = "n = 1"

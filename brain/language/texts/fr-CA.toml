@@ -1,0 +1,8 @@
+# Only what is written or said another way in Canada.
+
+[language]
+name = "Français (Canada)"
+belongs_to = "fr"
+time = "{hour} h {minute}"
+time_of_twelve = "{hour} h {minute} {half}"
+halves = ["a.m.", "p.m."]

@@ -1,0 +1,20 @@
+# With “vy”, as macOS does.
+
+[language]
+name = "Čeština"
+quotes = "„{text}“"
+comma = ", "
+and = "{before} a {last}"
+decimal = ","
+date = "{day}. {month}"
+date_with_year = "{day}. {month} {year}"
+months = ["ledna", "února", "března", "dubna", "května", "června", "července", "srpna", "září", "října", "listopadu", "prosince"]
+short_date = "{day}. {month}."
+short_months = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]
+time = "{hour}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["dop.", "odp."]
+
+[language.forms]
+one = "n = 1"
+few = "n = 2..4"

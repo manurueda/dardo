@@ -1,0 +1,19 @@
+# With “আপনি”.
+
+[language]
+name = "বাংলা"
+quotes = "“{text}”"
+comma = ", "
+and = "{before} এবং {last}"
+decimal = "."
+date = "{day} {month}"
+date_with_year = "{day} {month}, {year}"
+months = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"]
+short_date = "{day} {month}"
+short_months = ["জানু", "ফেব", "মার্চ", "এপ্রি", "মে", "জুন", "জুল", "আগ", "সেপ", "অক্টো", "নভে", "ডিসে"]
+time = "{hh}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["AM", "PM"]
+
+[language.forms]
+one = "n = 0..1"

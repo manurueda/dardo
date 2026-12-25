@@ -1,0 +1,20 @@
+# With “вы”, as macOS does, and so that it is right for a woman and for a man.
+
+[language]
+name = "Русский"
+quotes = "«{text}»"
+comma = ", "
+and = "{before} и {last}"
+decimal = ","
+date = "{day} {month}"
+date_with_year = "{day} {month} {year} г."
+months = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"]
+short_date = "{day} {month}"
+short_months = ["янв.", "февр.", "мар.", "апр.", "мая", "июн.", "июл.", "авг.", "сент.", "окт.", "нояб.", "дек."]
+time = "{hour}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["AM", "PM"]
+
+[language.forms]
+one = "n % 10 = 1 and n % 100 != 11"
+few = "n % 10 = 2..4 and n % 100 != 12..14"

@@ -1,0 +1,6 @@
+# Only what is written or said another way in Britain.
+
+[language]
+name = "English (UK)"
+belongs_to = "en"
+also = ["en-HK", "en-IE", "en-IN", "en-KE", "en-MT", "en-NG", "en-SG", "en-ZA"]

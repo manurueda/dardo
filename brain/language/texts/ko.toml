@@ -1,0 +1,16 @@
+# Friendly, with “해요”.
+
+[language]
+name = "한국어"
+quotes = "‘{text}’"
+comma = ", "
+and = "{before} 및 {last}"
+decimal = "."
+date = "{month} {day}일"
+date_with_year = "{year}년 {month} {day}일"
+months = ["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"]
+short_date = "{month} {day}일"
+short_months = ["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"]
+time = "{hh}:{minute}"
+time_of_twelve = "{half} {hour}:{minute}"
+halves = ["오전", "오후"]

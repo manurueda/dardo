@@ -1,0 +1,19 @@
+# As to a friend, with “tu”.
+
+[language]
+name = "Català"
+quotes = "«{text}»"
+comma = ", "
+and = "{before} i {last}"
+decimal = ","
+date = "{day} {month}"
+date_with_year = "{day} {month} del {year}"
+months = ["de gener", "de febrer", "de març", "d’abril", "de maig", "de juny", "de juliol", "d’agost", "de setembre", "d’octubre", "de novembre", "de desembre"]
+short_date = "{day} {month}"
+short_months = ["de gen.", "de febr.", "de març", "d’abr.", "de maig", "de juny", "de jul.", "d’ag.", "de set.", "d’oct.", "de nov.", "de des."]
+time = "{hour}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["a. m.", "p. m."]
+
+[language.forms]
+one = "n = 1"

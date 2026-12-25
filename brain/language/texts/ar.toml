@@ -1,0 +1,23 @@
+# Of any Arab country, in the Arabic of the news. To one person: “انقر”.
+
+[language]
+name = "العربية"
+quotes = "«{text}»"
+comma = "، "
+and = "{before} و{last}"
+decimal = "."
+date = "{day} {month}"
+date_with_year = "{day} {month} {year}"
+months = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+short_date = "{day} {month}"
+short_months = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+time = "{hh}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["ص", "م"]
+
+[language.forms]
+zero = "n = 0"
+one = "n = 1"
+two = "n = 2"
+few = "n % 100 = 3..10"
+many = "n % 100 = 11..99"

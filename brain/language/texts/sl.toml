@@ -1,0 +1,21 @@
+# With the plural, as macOS does: “kliknite”.
+
+[language]
+name = "Slovenščina"
+quotes = "»{text}«"
+comma = ", "
+and = "{before} in {last}"
+decimal = ","
+date = "{day}. {month}"
+date_with_year = "{day}. {month} {year}"
+months = ["januar", "februar", "marec", "april", "maj", "junij", "julij", "avgust", "september", "oktober", "november", "december"]
+short_date = "{day}. {month}"
+short_months = ["jan.", "feb.", "mar.", "apr.", "maj", "jun.", "jul.", "avg.", "sep.", "okt.", "nov.", "dec."]
+time = "{hour}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["dop.", "pop."]
+
+[language.forms]
+one = "n % 100 = 1"
+two = "n % 100 = 2"
+few = "n % 100 = 3..4"

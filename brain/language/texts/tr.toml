@@ -1,0 +1,19 @@
+# With “siz”, as macOS does: “tıklayın”.
+
+[language]
+name = "Türkçe"
+quotes = "“{text}”"
+comma = ", "
+and = "{before} ve {last}"
+decimal = ","
+date = "{day} {month}"
+date_with_year = "{day} {month} {year}"
+months = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+short_date = "{day} {month}"
+short_months = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
+time = "{hour}:{minute}"
+time_of_twelve = "{half} {hour}:{minute}"
+halves = ["ÖÖ", "ÖS"]
+
+[language.forms]
+one = "n = 1"

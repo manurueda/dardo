@@ -1,0 +1,19 @@
+# With the plural, as macOS does: “κάντε κλικ”.
+
+[language]
+name = "Ελληνικά"
+quotes = "«{text}»"
+comma = ", "
+and = "{before} και {last}"
+decimal = ","
+date = "{day} {month}"
+date_with_year = "{day} {month} {year}"
+months = ["Ιανουαρίου", "Φεβρουαρίου", "Μαρτίου", "Απριλίου", "Μαΐου", "Ιουνίου", "Ιουλίου", "Αυγούστου", "Σεπτεμβρίου", "Οκτωβρίου", "Νοεμβρίου", "Δεκεμβρίου"]
+short_date = "{day} {month}"
+short_months = ["Ιαν", "Φεβ", "Μαρ", "Απρ", "Μαΐ", "Ιουν", "Ιουλ", "Αυγ", "Σεπ", "Οκτ", "Νοε", "Δεκ"]
+time = "{hh}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["π.μ.", "μ.μ."]
+
+[language.forms]
+one = "n = 1"

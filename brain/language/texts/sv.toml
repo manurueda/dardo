@@ -1,0 +1,19 @@
+# As to a friend, with “du”.
+
+[language]
+name = "Svenska"
+quotes = "”{text}”"
+comma = ", "
+and = "{before} och {last}"
+decimal = ","
+date = "{day} {month}"
+date_with_year = "{day} {month} {year}"
+months = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"]
+short_date = "{day} {month}"
+short_months = ["jan.", "feb.", "mars", "apr.", "maj", "juni", "juli", "aug.", "sep.", "okt.", "nov.", "dec."]
+time = "{hour}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["fm", "em"]
+
+[language.forms]
+one = "n = 1"

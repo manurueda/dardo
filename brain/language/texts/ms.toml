@@ -1,0 +1,16 @@
+# With “anda”.
+
+[language]
+name = "Bahasa Melayu"
+quotes = "“{text}”"
+comma = ", "
+and = "{before} dan {last}"
+decimal = "."
+date = "{day} {month}"
+date_with_year = "{day} {month} {year}"
+months = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"]
+short_date = "{day} {month}"
+short_months = ["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogo", "Sep", "Okt", "Nov", "Dis"]
+time = "{hh}:{minute}"
+time_of_twelve = "{hour}:{minute} {half}"
+halves = ["PG", "PTG"]

@@ -1,0 +1,19 @@
+# As macOS does: “kattintson”.
+
+[language]
+name = "Magyar"
+quotes = "„{text}”"
+comma = ", "
+and = "{before} és {last}"
+decimal = ","
+date = "{month} {day}."
+date_with_year = "{year}. {month} {day}."
+months = ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"]
+short_date = "{month} {day}."
+short_months = ["jan.", "febr.", "márc.", "ápr.", "máj.", "jún.", "júl.", "aug.", "szept.", "okt.", "nov.", "dec."]
+time = "{hour}:{minute}"
+time_of_twelve = "{half} {hour}:{minute}"
+halves = ["de.", "du."]
+
+[language.forms]
+one = "n = 1"
