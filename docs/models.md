@@ -287,5 +287,5 @@ Write down for each:
 And once: the exact name of the model and its size, what runs it and with how much room, your computer and its
 memory, the version of Dardo (`dardo doctor` begins with it) and your language.
 
-Then [tell us](https://github.com/manurueda/dardo/issues), without names, messages or pictures of your own. One
+Then [tell us](../README.md#write-to-me), best in an issue, without names, messages or pictures of your own. One
 that did badly helps as much as one that did well: that is how the smallest one will be found.
