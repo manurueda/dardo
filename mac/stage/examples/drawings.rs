@@ -1,9 +1,10 @@
 //! Paints what Dardo shows into picture files, to look at it. Nothing
 //! comes on the screen and nothing of the screen is in them.
 //!
-//! `cargo run -p dardo-stage --features testing --example drawings -- <folder> [clear]`
+//! `cargo run -p dardo-stage --features testing --example drawings -- <folder> [clear | readme]`
 //!
-//! `clear`: they lie on nothing, to lay them on a wallpaper.
+//! `clear`: they lie on nothing, to lay them on a wallpaper. `readme`: only
+//! those that the pictures of the README are made of, on nothing too.
 
 #[cfg(not(target_os = "macos"))]
 fn main() {}
@@ -23,7 +24,7 @@ mod pictures {
     use dardo_protocol::Label;
     use dardo_protocol::brain::InkShape;
     use dardo_stage::keys::{Cap, Keys};
-    use dardo_stage::testing::{Shot, press_esc, to_do};
+    use dardo_stage::testing::{SAY_CANCEL, Shot, press_esc, to_do};
     use dardo_stage::{Choices, FirstSteps, Landing, Scene, Stage, Stops, Talk, TextSize, Touch, WhatsNew};
     use dardo_system::testing::FakeDesk;
     use dardo_system::{Mapping, Point, Rect};
@@ -482,7 +483,7 @@ mod pictures {
     ];
 
     /// What the agent goes through.
-    const LISTS: [Story; 19] = [
+    const LISTS: [Story; 21] = [
         ("list", 1000, &|world| world.plan(&PARTS, 1, TextSize::Standard)),
         ("list-begins", 1000, &|world| world.plan(&PARTS, 0, TextSize::Standard)),
         ("list-done", 1000, &|world| world.plan(&PARTS, 3, TextSize::Standard)),
@@ -491,6 +492,38 @@ mod pictures {
         }),
         ("list-nine", 1000, &|world| {
             world.plan(&LONG_PARTS, 4, TextSize::Standard)
+        }),
+        // What a note says, step by step, and one that they do not want.
+        ("list-of-seventeen", 1000, &|world| {
+            let steps = [
+                "1. Dark mode",
+                "2. Do not disturb",
+                "3. Stop the music",
+                "4. Sound off",
+                "5. Half as bright",
+                "6. Bluetooth off",
+                "-7. Move the Dock to the left",
+                "8. Hide the Dock",
+                "9. Display off after 5 minutes",
+                "10. Night Shift from sunset to sunrise",
+                "11. Take the music app out of Login Items",
+                "12. New folder “Closing” in Downloads",
+                "13. Note: count the till",
+                "14. Note: take the rubbish out",
+                "15. Archive the newsletter",
+                "16. Tell Theo that the shop is closed",
+                "17. Open the note again",
+            ];
+            world.plan(&steps, 9, TextSize::Standard);
+        }),
+        // They say yes to the words that they see here.
+        ("list-of-messages", 1000, &|world| {
+            let messages = [
+                "Nora: Loved your talk on small shops. Could we talk for ten minutes next week?",
+                "Theo: What a photo! Where did you take it?",
+                "Ada: See you on Friday at eight",
+            ];
+            world.plan(&messages, 0, TextSize::Standard);
         }),
         ("list-large", 1000, &|world| world.plan(&PARTS, 1, TextSize::Large)),
         ("list-largest", 1000, &|world| {
@@ -757,6 +790,64 @@ mod pictures {
         }),
     ];
 
+    /// What the README shows of it before it sends something.
+    const COUNTDOWN: Story = ("countdown", 1100, &|world| {
+        world.stage.label(Label::Asking, world.start);
+        let about = "Send \"Ten minutes late, order without me\" to Ana";
+        world
+            .stage
+            .notice(about, SAY_CANCEL, Duration::from_secs(3), world.start);
+    });
+
+    /// A long job, as the README shows it: what happens, and how many
+    /// milliseconds after its start.
+    const TRIP: [(u64, Tell); 18] = [
+        (0, &|world| {
+            world.stage.label(Label::Working, world.start);
+            world.plan_at(&TRIP_PARTS, 0, 0);
+        }),
+        (1450, &|world| world.stage.fly(Point::new(446.0, 338.0), world.start)),
+        (1670, &|world| {
+            world.stage.say("Lunch with Marta is at one.", world.start)
+        }),
+        (2550, &|world| world.plan_at(&TRIP_PARTS, 1, 0)),
+        (2930, &|world| world.stage.say("", world.start)),
+        (3150, &|world| world.stage.fly(Point::new(332.0, 264.0), world.start)),
+        (3380, &|world| {
+            world.stage.say("The 9:05 gets in at 11:38.", world.start)
+        }),
+        (4300, &|world| world.plan_at(&TRIP_PARTS, 2, 0)),
+        (4680, &|world| world.stage.say("", world.start)),
+        (4900, &|world| world.stage.fly(Point::new(430.0, 262.0), world.start)),
+        (5130, &|world| {
+            world.stage.say("On Thursday, from 9:05 to 11:38.", world.start)
+        }),
+        (6150, &|world| world.plan_at(&TRIP_PARTS, 3, 0)),
+        (6530, &|world| world.stage.say("", world.start)),
+        (6750, &|world| world.stage.fly(Point::new(352.0, 318.0), world.start)),
+        (6980, &|world| {
+            world
+                .stage
+                .typing("My train gets in at 11:38. See you at one!", world.start)
+        }),
+        (7800, &|world| {
+            world.plan_at(&TRIP_PARTS, 4, 0);
+            world.stage.done(world.start);
+        }),
+        (8380, &|world| world.stage.say("", world.start)),
+        (8450, &|world| world.stage.preview(TRIP_BEGINS, world.start)),
+    ];
+    const TRIP_PARTS: [&str; 4] = [
+        "Check when lunch with Marta is",
+        "Find a train that gets there in time",
+        "Put the train in the calendar",
+        "Tell Marta when I arrive",
+    ];
+    /// Where the companion is before it does anything, and in the end.
+    const TRIP_BEGINS: Point = Point::new(190.0, 352.0);
+    /// One sees so many seconds of it, after the first one.
+    const TRIP_LASTS: u64 = 9;
+
     /// Stories in an area of that size, with the pointer there.
     struct Scenes<'a> {
         stories: &'a [Story<'a>],
@@ -810,6 +901,10 @@ mod pictures {
             pointer: Point::new(380.0, 300.0),
             ..told(stories)
         };
+        if std::env::args().nth(2).is_some_and(|which| which == "readme") {
+            told(&[]).paint(Path::new(&folder), &COUNTDOWN)?;
+            return film(Path::new(&folder));
+        }
         let tall = Rect::new(0.0, 0.0, AREA.w, TALL);
         let large = Rect::new(0.0, 0.0, 640.0, 560.0);
         // Cards, which have buttons only while the pointer is on them.
@@ -892,6 +987,56 @@ mod pictures {
         Ok(())
     }
 
+    /// The long job, thirty pictures a second. The name of each has its
+    /// milliseconds.
+    fn film(folder: &Path) -> std::io::Result<()> {
+        let start = Instant::now();
+        let later = |ms: u64| start + Duration::from_millis(ms);
+        let choices = Choices {
+            follows_pointer: false,
+            ..Choices::default()
+        };
+        let (stage, scene) = Stage::new(choices, start);
+        let mut world = World {
+            stage,
+            scene,
+            desk: FakeDesk::new(),
+            start,
+        };
+        // It flies from where it was. In a picture it always begins beside the
+        // pointer.
+        let mut there = TRIP_BEGINS;
+        let mut pointer = there;
+        let mut to_come = &TRIP[..];
+        for ms in (0..30 * TRIP_LASTS).map(|frame| 1000 + frame * 1000 / 30) {
+            while let Some(((at, tell), others)) = to_come.split_first().filter(|((at, _), _)| *at <= ms) {
+                world.start = later(*at);
+                tell(&mut world);
+                let goes_to = world.scene.borrow().read(world.start).goes_to.unwrap_or(there);
+                if goes_to != there {
+                    (pointer, there) = (there, goes_to);
+                }
+                to_come = others;
+            }
+            for (look, is_dark) in [("light", false), ("dark", true)] {
+                let shot = Shot {
+                    area: Rect::new(0.0, 0.0, 1060.0, 640.0),
+                    pointer: pointer.moved(-24.0, -20.0),
+                    is_dark,
+                    is_strong: false,
+                    scale: 2.0,
+                    scrolled: 0.0,
+                    goes_on: Duration::from_millis(ms),
+                    has_desk: false,
+                    has_companion: true,
+                };
+                let picture = shot.paint(&world.scene.borrow(), later(ms));
+                std::fs::write(folder.join(format!("trip-{ms:05}-{look}.png")), picture)?;
+            }
+        }
+        Ok(())
+    }
+
     impl Scenes<'_> {
         fn paint(&self, folder: &Path, (name, later, tell): &Story) -> std::io::Result<()> {
             let start = Instant::now();
@@ -918,6 +1063,7 @@ mod pictures {
                         is_strong: *is_strong,
                         scale,
                         scrolled: self.scrolled,
+                        goes_on: Duration::from_millis(400),
                         has_desk: std::env::args().nth(2).is_none(),
                         has_companion: self.companion,
                     };

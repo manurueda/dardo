@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 
 use dardo_language::list::Texts;
 use dardo_language::texts;
-use dardo_protocol::brain::PlanUpdated;
+use dardo_protocol::brain::{PlanUpdated, StepWhy};
 use dardo_system::{Display, Point, Rect};
 use objc2::MainThreadMarker;
 use objc2::rc::Retained;
@@ -32,12 +32,25 @@ use crate::theme::Look;
 use crate::underline::grown;
 
 /// A list as the brain sends it. `+`: the user asked for that part while the
-/// agent was at something else.
+/// agent was at something else. `-`: nobody does it.
 pub fn to_do(steps: &[&str], done: usize) -> PlanUpdated {
-    let added = steps.iter().enumerate().filter(|(_, step)| step.starts_with('+'));
+    let begin_with = |mark| {
+        let places = steps.iter().enumerate();
+        places
+            .filter(move |(_, step)| step.starts_with(mark))
+            .map(|(place, _)| place)
+    };
+    let skipped = |step| StepWhy {
+        step,
+        ..StepWhy::default()
+    };
     PlanUpdated {
-        added: added.map(|(place, _)| place).collect(),
-        steps: steps.iter().map(|step| step.trim_start_matches('+').into()).collect(),
+        added: begin_with('+').collect(),
+        skipped: begin_with('-').map(skipped).collect(),
+        steps: steps
+            .iter()
+            .map(|step| step.trim_start_matches(['+', '-']).into())
+            .collect(),
         done,
         ..PlanUpdated::default()
     }
@@ -208,6 +221,8 @@ pub struct Shot {
     pub scale: f64,
     /// So many points of a long answer are above what shows of it.
     pub scrolled: f64,
+    /// What goes on by itself is as it is that long after it began.
+    pub goes_on: Duration,
     /// Else it is clear, to lay it on another one.
     pub has_desk: bool,
     /// Without the companion one sees the rest better.
@@ -225,7 +240,7 @@ impl Shot {
                 ..Look::default()
             },
             scale: self.scale,
-            still_at: Some(Duration::from_millis(400)),
+            still_at: Some(self.goes_on),
         };
         at_once(|| {
             let desk = canvas.desk(self.area, self.has_desk);

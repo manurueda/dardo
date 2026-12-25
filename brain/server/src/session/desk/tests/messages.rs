@@ -593,7 +593,8 @@ fn went_out(world: &World) -> usize {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_list_of_its_own_next_to_theirs_changes_nothing() {
     let its_own = "plan \"Write to Nora\" \"Write to Theo\" \"Write to Ada\"";
-    let first = [&format!("{TO_THREE}\n{its_own}\n{SENDS}\ntick\nshow 3000")[..]];
+    let all_at_once = format!("{TO_THREE}\n{its_own}\n{SENDS}\ntick\nshow 3000");
+    let first = [&all_at_once[..], "tick\nshow 3000\nshow 3000"];
     let replies = [SENDS, "tick\nskip \"Ada\" \"no chat\"\nDONE"];
     let (world, model) = typed_after(&first, &["thanks"], "Theo", &replies).await;
     let told = model.prompt(1);
@@ -798,6 +799,24 @@ async fn what_they_say_meanwhile_counts_for_the_rest_of_the_list() {
         chats.world.app.says_yes.set(true);
         assert!(chats.sends_to("Theo").await.contains("(ok"), "{says:?}");
         assert_eq!(chats.questions().len(), 1 + asks, "{says:?}: {:?}", chats.questions());
+    }
+}
+
+/// Nora has hers, and nobody has ticked that yet when they take somebody off.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_way_to_the_next_chat_is_no_question() {
+    for (words, asks) in [
+        ("don't send it to Ada", 0),
+        ("a Ada no le mandes nada", 0),
+        ("don't send it", 1),
+    ] {
+        let chats = Chats::agreed().await;
+        assert!(chats.sends_to("Nora").await.ends_with("(ok)"));
+        chats.desk.tell(heard(words, true));
+        chats.world.app.says_yes.set(true);
+        let opened = chats.act("click 10 10").await;
+        assert!(opened.contains("(ok"), "{words}: {opened}");
+        assert_eq!(chats.questions().len(), 1 + asks, "{words}: {:?}", chats.questions());
     }
 }
 
