@@ -5,6 +5,7 @@ use std::time::Duration;
 
 use dardo_kernel::egress::gets_words;
 use dardo_kernel::{Config, Job};
+use dardo_language::ENGLISH;
 use futures_util::StreamExt;
 use futures_util::stream::{once, poll_fn};
 use tokio::sync::mpsc::unbounded_channel;
@@ -85,7 +86,9 @@ impl App {
     fn downloaded(&mut self, spec: String, done: Result<(), String>) {
         self.errands.cancel(&Errand::Download);
         self.view.speech = self.ports.brains.speech_models();
-        let why = done.err().map(|why| match self.mind.online.is() {
+        let failed = done.err();
+        self.not_fetched = failed.as_deref().map(ENGLISH.notices.speech_model_failed);
+        let why = failed.map(|why| match self.mind.online.is() {
             true => (self.shown().notices.speech_model_failed)(&why),
             false => self.offline().into(),
         });

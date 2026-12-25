@@ -8,7 +8,11 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use dardo_data::{AppCheck, Lack, SOME_APPS_ONLY};
+use dardo_kernel::config::split_spec;
 
+/// An agent that installs it must not click there for them.
+const FIRST_PAGE: &str = "Only the user can do this: click Allow on the first page of Dardo.app, and say yes each time \
+                          macOS asks.";
 /// The permission is there, and it was not enough.
 const NO_PICTURE: &str = "macOS lets Dardo see the screen, but no picture came that Dardo can read. What needs none \
                           still works. Quit Dardo and open it again. If that does not help, say “report this”.";
@@ -38,6 +42,13 @@ impl App {
     /// The model the user picked in it, when it said so.
     pub fn model(&self) -> Option<&str> {
         self.check.as_ref().map(|(check, _)| &check.model[..])
+    }
+
+    /// Whether its first page has a button that installs Claude Code, or has them
+    /// sign in to it: it thinks with that unless they pick another model.
+    pub fn brings_claude(&self) -> bool {
+        let is_claude = |model| split_spec(model).0 == "claude-code";
+        self.is_here() && self.model().is_none_or(is_claude)
     }
 
     pub fn lines(&self) -> Vec<String> {
@@ -73,13 +84,17 @@ impl App {
 
     pub fn fixes(&self) -> Vec<String> {
         let Some((check, _)) = &self.check else {
-            let open = "Open Dardo.app once (open -a Dardo) so it records its own permissions, then run dardo \
-                        doctor again.";
+            let open = "Open Dardo.app once (open -a Dardo) so it records its own permissions, then run this \
+                        again.";
             return self.place.iter().map(|_| open.into()).collect();
         };
-        let lacks = check.lacks.iter().map(|lack| lack.fix().to_owned());
+        // That page brings all that macOS has to allow.
+        let first_page = check.asks.then(|| FIRST_PAGE.to_owned());
+        let lacks = check.lacks.iter().filter(|_| !check.asks);
+        let lacks = lacks.map(|lack| lack.fix().to_owned());
         let some_apps = check.some_apps_only.then(|| SOME_APPS_ONLY.to_owned());
         let no_picture = check.no_picture.then(|| NO_PICTURE.to_owned());
+        let problem = check.problem.iter().map(|problem| format!("Dardo.app says: {problem}"));
         let shortcut = check.shortcut_problem.iter().map(|problem| {
             format!("Dardo.app's talk shortcut does not work: {problem} Pick another in the menu of Dardo.")
         });
@@ -90,8 +105,8 @@ impl App {
                  ~/.config/dardo/config.toml."
             )
         });
-        let access = lacks.chain(some_apps).chain(no_picture);
-        access.chain(shortcut).chain(key).collect()
+        let access = first_page.into_iter().chain(lacks).chain(some_apps).chain(no_picture);
+        access.chain(problem).chain(shortcut).chain(key).collect()
     }
 }
 
@@ -118,9 +133,11 @@ pub mod testing {
     pub fn app(change: impl FnOnce(&mut AppCheck)) -> App {
         let mut check = AppCheck {
             app: "/Applications/Dardo.app".into(),
+            asks: false,
             lacks: [].into(),
             some_apps_only: false,
             no_picture: false,
+            problem: None,
             shortcut_problem: None,
             model: "openai:gpt-6-luna".into(),
             missing_key: None,
@@ -163,6 +180,7 @@ mod tests {
         assert_eq!(app.fixes(), [""; 0]);
         assert!(app.is_here());
         assert_eq!(app.model(), Some("openai:gpt-6-luna"));
+        assert!(!app.brings_claude());
     }
 
     #[test]
@@ -208,6 +226,21 @@ mod tests {
         assert_eq!(app.fixes(), [NO_PICTURE]);
     }
 
+    /// Nobody can click there for them, and nothing is to be changed by hand in
+    /// the settings of macOS.
+    #[test]
+    fn before_they_agree_there_is_one_page_for_it_all() {
+        let app = app(|check| (check.asks, check.lacks) = (true, Lack::ALL.into()));
+        assert_eq!(app.lines()[2], "  Accessibility     MISSING");
+        assert_eq!(app.fixes(), [FIRST_PAGE]);
+    }
+
+    #[test]
+    fn what_stops_an_app_that_may_do_all_is_in_its_own_words() {
+        let app = app(|check| check.problem = Some("The brain does not start.".into()));
+        assert_eq!(app.fixes(), ["Dardo.app says: The brain does not start."]);
+    }
+
     #[test]
     fn an_app_that_never_looked_at_itself_has_to_be_opened_once() {
         let home = tempfile::tempdir().unwrap();
@@ -227,16 +260,14 @@ mod tests {
         );
         assert_eq!(
             app.fixes(),
-            [
-                "Open Dardo.app once (open -a Dardo) so it records its own permissions, then run dardo doctor \
-              again."
-            ]
+            ["Open Dardo.app once (open -a Dardo) so it records its own permissions, then run this again."]
         );
         assert_eq!(
             nowhere().lines(),
             ["Dardo.app: not found in /Applications or ~/Applications."]
         );
         assert_eq!(nowhere().fixes(), [""; 0]);
+        assert!(app.brings_claude() && !nowhere().brings_claude());
         assert!(!nowhere().is_here());
     }
 

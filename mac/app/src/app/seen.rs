@@ -1,10 +1,11 @@
 //! What the user sees of it all.
 
 use dardo_data::AppCheck;
-use dardo_language::{Texts, shown_in, texts};
+use dardo_language::{ENGLISH, Texts, shown_in, texts};
 
 use super::App;
 use super::live::Live;
+use crate::notice::Notice;
 use crate::view::Talk;
 
 impl App {
@@ -62,9 +63,11 @@ impl App {
         let config = &thinker.config;
         let check = AppCheck {
             app: self.ports.places.app.clone(),
+            asks: self.view.asks,
             lacks: self.view.lacks.clone(),
             some_apps_only: self.some_apps_only,
             no_picture: self.unseen.is_some() && !self.is_blocked(),
+            problem: self.why_not(),
             shortcut_problem: self.talk_keys.as_ref().err().cloned(),
             model: config.provider.clone(),
             missing_key: config.missing_key(&config.provider).and_then(|key| key.variable),
@@ -73,6 +76,18 @@ impl App {
             // It is only for when something else does not work.
             let _ = check.save(&self.ports.env.home());
             self.check = Some(check);
+        }
+    }
+
+    /// Why it does not work or does not hear them, beyond what macOS does not allow.
+    /// The doctor speaks English. It sees by itself that a speech model is on its way.
+    fn why_not(&self) -> Option<String> {
+        if let Some(problem) = self.fails(ENGLISH) {
+            return Some(problem.notice.whole());
+        }
+        match self.view.download {
+            Some(_) => self.why_it_did_not_come().and(self.not_fetched.clone()),
+            None => self.live_waits(ENGLISH).map(Notice::whole),
         }
     }
 }

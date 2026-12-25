@@ -121,6 +121,8 @@ struct App {
     /// Why Claude Code did not come when they wanted it, and what was missing of
     /// it then.
     trouble: Option<(Missing, String)>,
+    /// Why the speech model did not come the last time, in English.
+    not_fetched: Option<String>,
     /// They wanted to speak and macOS does not let the app hear them.
     deaf: bool,
     /// macOS lets it use the apps that the user chose, and no other.
@@ -292,6 +294,7 @@ impl App {
             wants: Wants::default(),
             broken: None,
             trouble: None,
+            not_fetched: None,
             deaf: false,
             some_apps_only,
             awaited: None,

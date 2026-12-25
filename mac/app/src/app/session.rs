@@ -154,6 +154,16 @@ impl App {
 
     /// Why nothing can be done, however long the user waits.
     pub(super) fn blocked(&self, texts: &Texts) -> Option<Problem> {
+        let lacks = [Lack::Screen, Lack::Accessibility];
+        let lack = lacks.into_iter().find(|lack| self.view.lacks.contains(lack));
+        let claude = self.without_claude(texts);
+        self.fails(texts)
+            .or(claude)
+            .or_else(|| lack.map(|lack| missing(lack, texts)))
+    }
+
+    /// The same, when it is not that they have to bring or to allow something.
+    pub(super) fn fails(&self, texts: &Texts) -> Option<Problem> {
         let broken = self.broken.as_ref().map(|broken| Problem {
             notice: broken.notice(&texts.notices),
             fix: Fix::Again,
@@ -163,13 +173,7 @@ impl App {
             notice: Notice::new(texts.notices.model, why),
             fix: Fix::Models,
         });
-        let lacks = [Lack::Screen, Lack::Accessibility];
-        let lack = lacks.into_iter().find(|lack| self.view.lacks.contains(lack));
-        let claude = self.without_claude(texts);
-        broken
-            .or(brain)
-            .or(claude)
-            .or_else(|| lack.map(|lack| missing(lack, texts)))
+        broken.or(brain)
     }
 
     /// What the user has to put right.
