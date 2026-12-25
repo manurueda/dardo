@@ -779,6 +779,8 @@ not_understood = "No se entendió"
 without_words = "Sin palabras"
 # en: {who}: {said}
 who_said = "{who}: {said}"
+# en: Another program
+another_program = "Otro programa"
 # en: {count} hidden letter
 hidden.one = "{count} letra oculta"
 # en: {count} hidden letters
@@ -1394,6 +1396,12 @@ cannot_begin = "No he podido ponerme a trabajar"
 not_heard = "No te he oído bien"
 # en: This model only replays a script
 only_a_script = "Este modelo solo repite un guion"
+# en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
+stop_the_other = "Otro agente de Dardo está actuando en este ordenador. Páralo primero (Esc dos veces, o Parar en la app) y vuelve a intentarlo."
+# en: Dardo cannot write in your home folder ({why}), so it does nothing. Make it writable, then try again.
+home_is_closed = "Dardo no puede escribir en tu carpeta de inicio ({why}), así que no hace nada. Dale permiso y vuelve a intentarlo."
+# en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
+name_a_real_one = "Este modelo solo repite un guion, y lo hace en un ensayo. Pon uno de verdad como provider en ~/.config/dardo/config.toml."
 # en: That did not work
 did_not_work = "Eso no ha funcionado"
 

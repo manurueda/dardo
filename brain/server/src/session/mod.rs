@@ -167,7 +167,7 @@ impl Session {
         let fulfil = async {
             while let Some(wish) = wishes.recv().await {
                 if let Err(refusal) = self.fulfil(wish).await {
-                    self.place.error(refusal.code(), refusal.to_string());
+                    self.place.error(refusal.code(), refusal.told(self.place.texts()));
                 }
             }
         };

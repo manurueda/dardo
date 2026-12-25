@@ -4,7 +4,7 @@
 use dardo_language::{Texts, Written, texts};
 
 use crate::Language;
-use crate::answers::{ToSay, to_say};
+use crate::answers::{IN_TRADITIONAL_CHINESE, ToSay, to_say};
 
 /// Each word is common, and nobody says it in the other language.
 const SPANISH: &[&str] = &[
@@ -17,6 +17,9 @@ const ENGLISH: &[&str] = &[
     "and", "are", "at", "can", "close", "do", "for", "from", "in", "is", "it", "my", "of", "on", "open", "please",
     "send", "that", "the", "then", "this", "to", "what", "with", "yes", "you", "your",
 ];
+
+/// As it is written in Taiwan and in Hong Kong.
+const TRADITIONAL_CHINESE: &str = "zh-Hant";
 
 /// What they speak, as far as their computer and their words tell it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -206,7 +209,9 @@ impl Tongue {
 
     /// What they can say to it, in words of theirs.
     pub fn to_say(self) -> &'static ToSay {
+        let is_traditional = self.own.is_some_and(|own| own.code() == TRADITIONAL_CHINESE);
         to_say(match self.speaks {
+            Speaks::Other(Language::Chinese) if is_traditional => return &IN_TRADITIONAL_CHINESE,
             Speaks::Other(language) => language,
             Speaks::Spanish | Speaks::OnlySpanish => Language::Spanish,
             _ => Language::English,
@@ -363,6 +368,16 @@ mod tests {
             if !languages.is_empty() {
                 assert_eq!(tongue.to_say().pays, pays, "{languages:?}");
             }
+        }
+    }
+
+    #[test]
+    fn who_reads_the_other_signs_of_chinese_is_told_the_words_in_them() {
+        let pays = |code: &str| of_a_computer_in(&[code]).to_say().pays;
+        assert_eq!(pays("zh-Hans-CN"), "好的，确认付款");
+        // Without texts in it they read those of another language, and these words as before.
+        if Written::of("zh-Hant-TW").is_some() {
+            assert_eq!([pays("zh-Hant-TW"), pays("zh-HK")], ["好的，確認付款"; 2]);
         }
     }
 

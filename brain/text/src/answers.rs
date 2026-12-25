@@ -41,6 +41,13 @@ static IN_SPANISH: ToSay = ToSay {
     cancel: "cancela",
     pays: "sí, paga",
 };
+/// Its row has the signs of the mainland.
+pub static IN_TRADITIONAL_CHINESE: ToSay = ToSay {
+    yes: "好的",
+    no: "不要",
+    cancel: "取消",
+    pays: "好的，確認付款",
+};
 
 /// Of whoever speaks this.
 pub fn to_say(language: Language) -> &'static ToSay {

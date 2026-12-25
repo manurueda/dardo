@@ -408,8 +408,9 @@ mod tests {
     /// They read it aloud from the card.
     #[test]
     fn what_they_are_told_to_say_does_what_it_says_in_every_language() {
-        for language in Language::ALL {
-            let tongue = Tongue::first_of(&[language.code().into()]);
+        let all = Language::ALL.map(Language::code);
+        for language in all.into_iter().chain(["zh-Hant"]) {
+            let tongue = Tongue::first_of(&[language.into()]);
             let &ToSay { yes, no, cancel, pays } = tongue.to_say();
             let reply = |words: &str, is_money| {
                 let question = Question {

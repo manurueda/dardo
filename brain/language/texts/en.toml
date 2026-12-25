@@ -564,6 +564,8 @@ not_understood = "Not understood"
 without_words = "Without words"
 # Another program asked for it.
 who_said = "{who}: {said}"
+# Who asked, when that program says no name.
+another_program = "Another program"
 # In place of a text that is not kept.
 hidden.one = "{count} hidden letter"
 hidden.other = "{count} hidden letters"
@@ -965,6 +967,10 @@ another_agent = "Another agent is acting"
 cannot_begin = "Cannot create the acting lock"
 not_heard = "I could not hear that"
 only_a_script = "This model only replays a script"
+# All of it, under three of those lines.
+stop_the_other = "Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again."
+home_is_closed = "Dardo cannot write in your home folder ({why}), so it does nothing. Make it writable, then try again."
+name_a_real_one = "This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml."
 did_not_work = "That did not work"
 
 # Why Dardo did not understand what they said while they held the keys, in one line beside the companion.

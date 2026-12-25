@@ -157,7 +157,7 @@ impl Planning {
                         ..Wanted::new(cancel.title(), Origin::User)
                     };
                     if let Err(refusal) = trace.unless_begun(planning.begin(wanted).await) {
-                        place.error(refusal.code(), refusal.to_string());
+                        place.error(refusal.code(), refusal.told(place.texts()));
                     }
                 }
                 came => {
@@ -401,7 +401,7 @@ impl Planning {
         let this_line = Asked::once(instant.cause(by_another));
         let run = match place.run(at_work.turn.clone(), this_line, Space::Pixels, decider) {
             Ok(run) => run,
-            Err(refusal) => return self.gave_up(task, refusal.code(), refusal.to_string()),
+            Err(refusal) => return self.gave_up(task, refusal.code(), refusal.told(place.texts())),
         };
         match run.finish(self.too_late(), run.runner.act(&lines)).await {
             (_, Some(Cut::Stopped)) => Ending::Stopped,
@@ -451,7 +451,7 @@ impl Planning {
             minds.decider.clone(),
         ) {
             Ok(run) => run,
-            Err(refusal) => return self.gave_up(task, refusal.code(), refusal.to_string()),
+            Err(refusal) => return self.gave_up(task, refusal.code(), refusal.told(place.texts())),
         };
         self.runner.replace(Rc::downgrade(&run.runner));
         let online = minds.online.clone();
