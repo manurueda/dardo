@@ -850,6 +850,9 @@ dependencies = [
 [[package]]
 name = "dardo-providers"
 version = "0.0.0"
+dependencies = [
+ "dardo-language",
+]
 
 [[package]]
 name = "dardo-readme"

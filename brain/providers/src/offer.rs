@@ -3,7 +3,9 @@
 
 use std::fmt;
 
-use crate::{Provider, ollama};
+use crate::ollama;
+use crate::provider::{At, Provider};
+use crate::trouble::{NoAddress, Trouble, Where};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Offer {
@@ -19,7 +21,7 @@ pub enum Is {
     /// Where their key is, as people call that place, and where the service is.
     Service {
         key: Option<String>,
-        address: Option<String>,
+        address: Result<String, NoAddress>,
     },
     /// What answers where a server of theirs should be.
     Server(Found),
@@ -56,49 +58,31 @@ pub struct Offered {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum NoList {
     /// The settings have no address, or one where nothing may go.
-    Address(String),
+    Address(NoAddress),
     Nobody,
-    /// They want a key, or another one: what they say of it.
-    Key(String),
+    /// They want a key, or another one than they were sent. And what they say of it.
+    Key {
+        was_sent: bool,
+        said: String,
+    },
     /// They say no with this number of HTTP.
     Status(u16),
     Other,
 }
 
-/// What has to come before somebody can think.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Lacks {
-    /// Their program is not on this computer.
-    Program,
-    /// Nobody is signed in to it.
-    SignIn,
-    Key,
-    /// Only the user knows where theirs is.
-    Address,
-    /// Nothing answers at the address.
-    Server,
-    /// They have none that takes pictures.
-    Model,
-}
-
 impl Offer {
-    /// `None`: nothing that one sees from here. Whether a key is good only they know.
-    pub fn lacks(&self) -> Option<Lacks> {
-        match &self.is {
-            Is::Plan(SignIn::NotInstalled) => Some(Lacks::Program),
-            Is::Plan(SignIn::No) => Some(Lacks::SignIn),
+    /// What has to come before they can think. `None`: nothing that one sees from here.
+    /// Whether a key is good only they know.
+    pub fn trouble(&self, choose_in: Where) -> Option<Trouble> {
+        let provider = self.provider;
+        match (&self.is, provider.at) {
+            (Is::Plan(SignIn::NotInstalled), At::Program(program)) => Some(Trouble::NoProgram(program)),
+            (Is::Plan(SignIn::No), At::Program(program)) => Some(Trouble::NoSignIn(program)),
             // Whoever gave no clear answer may be signed in.
-            Is::Plan(_) => None,
-            Is::Service { address: None, .. } => Some(Lacks::Address),
-            Is::Service { key, .. } => key.is_none().then_some(Lacks::Key),
-            Is::Server(found) => match &found.models {
-                Ok(_) => found.that_see(self.provider).is_empty().then_some(Lacks::Model),
-                Err(NoList::Address(_)) => Some(Lacks::Address),
-                Err(NoList::Nobody) => Some(Lacks::Server),
-                Err(NoList::Key(_)) => Some(Lacks::Key),
-                // Somebody is there, and some have no list.
-                Err(NoList::Status(_) | NoList::Other) => None,
-            },
+            (Is::Plan(_), _) => None,
+            (Is::Service { address: Err(why), .. }, _) => Some(provider.no_address(*why, choose_in)),
+            (Is::Service { key, .. }, _) => key.is_none().then(|| provider.no_key(choose_in)),
+            (Is::Server(found), _) => found.trouble(provider, choose_in),
         }
     }
 }
@@ -125,6 +109,23 @@ impl Found {
         self.models.iter().flatten().map(|model| &*model.id)
     }
 
+    /// Why none of them can think for Dardo, as far as their list says it.
+    pub fn trouble(&self, provider: &Provider, choose_in: Where) -> Option<Trouble> {
+        match &self.models {
+            Ok(_) if !self.that_see(provider).is_empty() => None,
+            Ok(_) => Some(Trouble::AllBlind {
+                of: provider.name,
+                get: (provider.id == "ollama").then(|| format!("ollama pull {}", ollama::START)),
+            }),
+            Err(NoList::Address(why)) => Some(provider.no_address(*why, choose_in)),
+            Err(NoList::Nobody) => Some(provider.away(&self.address)),
+            Err(NoList::Key { was_sent: true, .. }) => Some(provider.bad_key()),
+            Err(NoList::Key { was_sent: false, .. }) => Some(provider.no_key(choose_in)),
+            // Somebody is there, and some have no list.
+            Err(NoList::Status(_) | NoList::Other) => None,
+        }
+    }
+
     /// Those that take pictures, or may.
     pub fn that_see(&self, provider: &Provider) -> Vec<&str> {
         if provider.id == "ollama" {
@@ -139,9 +140,9 @@ impl Found {
 impl fmt::Display for NoList {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            NoList::Address(why) => f.write_str(why),
+            NoList::Address(why) => why.fmt(f),
             NoList::Nobody => f.write_str("not running"),
-            NoList::Key(_) => f.write_str("asks for a key"),
+            NoList::Key { .. } => f.write_str("asks for a key"),
             NoList::Status(code) => write!(f, "HTTP {code}"),
             NoList::Other => f.write_str("unexpected response"),
         }
@@ -153,9 +154,9 @@ mod tests {
     use super::*;
     use crate::find;
 
-    fn lacks(id: &str, is: Is) -> Option<Lacks> {
+    fn trouble(id: &str, is: Is) -> Option<Trouble> {
         let provider = find(id).unwrap();
-        Offer { provider, is }.lacks()
+        Offer { provider, is }.trouble(Where::Here)
     }
 
     fn server(models: Result<&[(&str, Option<bool>)], NoList>) -> Is {
@@ -171,47 +172,67 @@ mod tests {
 
     #[test]
     fn a_plan_lacks_its_program_or_the_sign_in() {
+        let At::Program(codex) = find("chatgpt").unwrap().at else {
+            panic!("it is a plan")
+        };
         for (sign_in, expected) in [
-            (SignIn::NotInstalled, Some(Lacks::Program)),
-            (SignIn::No, Some(Lacks::SignIn)),
+            (SignIn::NotInstalled, Some(Trouble::NoProgram(codex))),
+            (SignIn::No, Some(Trouble::NoSignIn(codex))),
             (SignIn::Yes, None),
             (SignIn::WithApiKey, None),
             (SignIn::Unknown, None),
             (SignIn::NoAnswer, None),
         ] {
-            assert_eq!(lacks("chatgpt", Is::Plan(sign_in)), expected);
+            assert_eq!(trouble("chatgpt", Is::Plan(sign_in)), expected);
         }
     }
 
     #[test]
     fn a_service_lacks_its_address_before_the_key() {
+        let azure = find("azure").unwrap();
+        let unknown = Some(azure.no_address(NoAddress::Unknown, Where::Here));
+        let there = || Ok("https://x.example".to_owned());
         for (key, address, expected) in [
-            (None, None, Some(Lacks::Address)),
-            (None, Some("https://x.example"), Some(Lacks::Key)),
-            (Some("$KEY"), None, Some(Lacks::Address)),
-            (Some("$KEY"), Some("https://x.example"), None),
+            (None, Err(NoAddress::Unknown), unknown.clone()),
+            (Some("$KEY"), Err(NoAddress::Unknown), unknown),
+            (None, there(), Some(azure.no_key(Where::Here))),
+            (Some("$KEY"), there(), None),
         ] {
-            let (key, address) = (key.map(String::from), address.map(String::from));
-            assert_eq!(lacks("azure", Is::Service { key, address }), expected);
+            let key = key.map(String::from);
+            assert_eq!(trouble("azure", Is::Service { key, address }), expected);
         }
     }
 
     #[test]
     fn a_server_of_theirs_has_to_answer_with_a_model_that_sees() {
+        let vllm = find("vllm").unwrap();
+        let blind = |of, get| Some(Trouble::AllBlind { of, get });
+        let asks = |was_sent| {
+            Err(NoList::Key {
+                was_sent,
+                said: "HTTP 401".into(),
+            })
+        };
+        let get = Some(format!("ollama pull {}", ollama::START));
         for (id, models, expected) in [
-            ("vllm", Err(NoList::Nobody), Some(Lacks::Server)),
-            ("vllm", Err(NoList::Key("HTTP 401".into())), Some(Lacks::Key)),
-            ("vllm", Err(NoList::Address("no".into())), Some(Lacks::Address)),
+            ("vllm", Err(NoList::Nobody), Some(vllm.away("http://localhost:1/v1"))),
+            ("vllm", asks(false), Some(vllm.no_key(Where::Here))),
+            ("vllm", asks(true), Some(vllm.bad_key())),
+            (
+                "vllm",
+                Err(NoList::Address(NoAddress::IsOpen)),
+                Some(vllm.no_address(NoAddress::IsOpen, Where::Here)),
+            ),
             // Somebody is there, and has no list.
             ("vllm", Err(NoList::Status(404)), None),
-            ("vllm", Ok(&[][..]), Some(Lacks::Model)),
-            ("vllm", Ok(&[("reads", Some(false))]), Some(Lacks::Model)),
+            ("vllm", Ok(&[][..]), blind("vLLM", None)),
+            ("vllm", Ok(&[("reads", Some(false))]), blind("vLLM", None)),
             ("vllm", Ok(&[("reads", Some(false)), ("who-knows", None)]), None),
             // Ollama's list says nothing, and their names do.
-            ("ollama", Ok(&[("llama3:8b", None)]), Some(Lacks::Model)),
+            ("ollama", Ok(&[("llama3:8b", None)]), blind("Ollama", get)),
             ("ollama", Ok(&[("llama3:8b", None), ("gemma3:4b", None)]), None),
         ] {
-            assert_eq!(lacks(id, server(models.clone())), expected, "{id} {models:?}");
+            assert_eq!(trouble(id, server(models.clone())), expected, "{id} {models:?}");
         }
     }
 }

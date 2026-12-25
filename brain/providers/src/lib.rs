@@ -4,7 +4,7 @@
 //! is a new row and no code. Nothing here asks anybody, reads a setting or knows a
 //! system. The settings and the consent ask this (`brain/kernel`), and so do the
 //! adapters, one for each protocol (`brain/models`). A window shows an `Offer` of each,
-//! and hands back a `Pick`.
+//! and hands back a `Pick`. Whatever stands in the way is a `Trouble`, which says itself.
 
 mod barred;
 mod offer;
@@ -15,10 +15,10 @@ mod spec;
 mod table;
 mod trouble;
 
-pub use barred::{BARRED, Barred};
-pub use offer::{Found, Is, Lacks, NoList, Offer, Offered, SignIn};
-pub use pick::{NotTaken, Pick, key_in};
-pub use provider::{At, Chat, Key, Picture, Provider, Speaks, Thinking};
+pub use barred::{BARRED, Barred, WhyNot};
+pub use offer::{Found, Is, NoList, Offer, Offered, SignIn};
+pub use pick::{Pick, key_in};
+pub use provider::{At, Chat, Key, Picture, Program, Provider, Speaks, Start, Thinking};
 pub use spec::{bare_model, split_spec};
 pub use table::{all, find};
-pub use trouble::Trouble;
+pub use trouble::{NoAddress, Trouble, Where};

@@ -23,7 +23,8 @@ pub use shown::{Written, shown_in};
 pub use told::{Around, Failed, Told};
 pub use written::{
     Texts, asks, claude, clock, counts, first_steps, gave_up, hearing, light, list, meanwhile, menu, menu_box,
-    not_done, notices, on_screen, orders, shortcuts, spoken, terminal, unseen, welcome, went_wrong, whats_new, window,
+    not_done, notices, on_screen, orders, shortcuts, spoken, terminal, unready, unseen, welcome, went_wrong, whats_new,
+    window,
 };
 
 /// For who makes Dardo and for a terminal, whatever its user reads: the diary, what

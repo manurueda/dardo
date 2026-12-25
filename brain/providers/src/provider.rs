@@ -1,6 +1,6 @@
 //! What the table says of one who offers models.
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Provider {
     /// As it is written before the model, and in the settings: `openai`.
     pub id: &'static str,
@@ -25,7 +25,7 @@ pub struct Provider {
 }
 
 /// Where it is.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum At {
     /// At an address of the company's.
     Web(&'static str),
@@ -34,18 +34,35 @@ pub enum At {
     Theirs(&'static str),
     /// Where the provider of that name is, with the same key.
     With(&'static str),
-    /// A server that the user runs: where it listens by itself, and what starts it,
-    /// where anybody but the user knows that.
-    Own {
-        address: &'static str,
-        start: Option<&'static str>,
-    },
+    /// A server that the user runs, and where it listens by itself.
+    Own { address: &'static str, start: Start },
     /// A program of the company's on this computer, signed in to the user's plan.
-    Program,
+    Program(Program),
+}
+
+/// What starts a server of the user's.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Start {
+    /// This, in a terminal.
+    Command(&'static str),
+    /// A switch in its own window.
+    InItsWindow,
+    /// Only the user knows it.
+    Unknown,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Program {
+    /// As people know it.
+    pub name: &'static str,
+    /// Where one gets it.
+    pub page: &'static str,
+    /// What signs the user in to their plan, in a terminal.
+    pub sign_in: &'static str,
 }
 
 /// A key, as the settings and people name it.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Key {
     /// As `[keys]` in the settings names it.
     pub id: &'static str,
@@ -61,7 +78,7 @@ pub struct Key {
 }
 
 /// The protocol, with what is different about it there.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Speaks {
     /// Chat Completions, which most speak.
     Chat(Chat),
@@ -80,7 +97,7 @@ pub enum Speaks {
 }
 
 /// What somebody takes of Chat Completions: no two take quite the same.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Chat {
     /// It takes a temperature of ours.
     pub temperature: bool,
@@ -96,7 +113,7 @@ pub struct Chat {
 }
 
 /// How a picture is written.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Picture {
     /// `{"url": "data:…"}`, as OpenAI has it.
     Object,
@@ -108,7 +125,7 @@ pub enum Picture {
 
 /// One way to ask a model for little thinking before it writes. Whoever has more
 /// than one is asked with the first that the model does not refuse.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Thinking {
     /// Goes on top of the request, as one JSON object.
     pub fields: &'static str,
@@ -117,6 +134,11 @@ pub struct Thinking {
 }
 
 impl Provider {
+    /// A plan of the user's, through the program that they signed in to.
+    pub fn is_a_plan(&self) -> bool {
+        matches!(self.at, At::Program(_))
+    }
+
     /// A server that the user runs, on this computer or on another.
     pub fn is_their_own(&self) -> bool {
         matches!(self.at, At::Own { .. })
@@ -147,7 +169,7 @@ impl Provider {
     pub fn address(&self) -> Option<&'static str> {
         match self.at {
             At::Web(address) | At::Own { address, .. } => Some(address),
-            At::Theirs(_) | At::With(_) | At::Program => None,
+            At::Theirs(_) | At::With(_) | At::Program(_) => None,
         }
     }
 }

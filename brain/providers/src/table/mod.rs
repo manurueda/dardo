@@ -28,7 +28,7 @@ const ROW: Provider = Provider {
     name: "",
     company: "",
     passes_on: false,
-    at: At::Program,
+    at: At::Web(""),
     key: None,
     speaks: Speaks::Chat(CHAT),
     thinking: &[],
@@ -107,7 +107,7 @@ mod tests {
     use std::collections::{HashMap, HashSet};
 
     use super::*;
-    use crate::BARRED;
+    use crate::{BARRED, Program};
 
     #[test]
     fn nobody_is_there_twice() {
@@ -174,8 +174,9 @@ mod tests {
                     );
                     continue;
                 }
-                At::Program => {
+                At::Program(Program { name, page, sign_in }) => {
                     assert_eq!(provider.key, None, "{}", provider.id);
+                    assert!(!name.is_empty() && !sign_in.is_empty() && page.starts_with("https://"));
                     continue;
                 }
             };
@@ -242,8 +243,8 @@ mod tests {
     #[test]
     fn a_plan_that_may_not_be_used_has_something_instead() {
         for plan in BARRED {
-            let instead = find(plan.instead).expect(plan.plan);
-            assert!(instead.needs_key(), "{}", plan.plan);
+            let instead = find(plan.instead).expect(plan.instead);
+            assert!(instead.needs_key(), "{:?}", plan.plans);
         }
     }
 }
