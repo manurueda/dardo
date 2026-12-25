@@ -1,10 +1,10 @@
 //! Who gets what a model is sent, by the name people know.
 
-use dardo_providers::find;
+use dardo_providers::{find, ollama};
 use url::Url;
 
 use crate::config::{Config, split_spec};
-use crate::egress::{Job, in_ollamas_cloud, is_local, speech_is_local};
+use crate::egress::{Job, is_local, speech_is_local};
 
 /// Everybody who gets something from these models, once each.
 pub fn recipients<'a>(specs: impl IntoIterator<Item = &'a str>, config: &Config) -> Vec<String> {
@@ -31,7 +31,7 @@ fn recipient(spec: &str, config: &Config) -> Option<String> {
         return Some("OpenRouter".into());
     }
     if let Some((id, server)) = server(&vendor) {
-        if in_ollamas_cloud(rest) {
+        if ollama::in_its_cloud(rest) {
             return Some("Ollama".into());
         }
         let address = config.base_url_unchecked(id);

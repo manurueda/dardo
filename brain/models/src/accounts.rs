@@ -8,6 +8,7 @@ use std::process::Output;
 use std::time::Duration;
 
 use dardo_kernel::Config;
+use dardo_providers::SignIn;
 use futures_util::future::join;
 use serde_json::Value;
 
@@ -69,18 +70,6 @@ pub async fn check(config: &Config) -> Report {
     }
 }
 
-/// Whether somebody is signed in to a program.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum SignIn {
-    Yes,
-    WithApiKey,
-    No,
-    #[default]
-    Unknown,
-    NoAnswer,
-    NotInstalled,
-}
-
 /// `read` tells it from the output of a command that succeeded. Both fail when
 /// nobody is signed in.
 async fn status(program: Option<&Program>, args: &[&str], read: fn(&str) -> SignIn) -> SignIn {
@@ -118,18 +107,6 @@ fn of_claude(text: &str) -> SignIn {
         Some((_, status)) if status["loggedIn"] == Value::Bool(true) => SignIn::Yes,
         Some((_, status)) if status["loggedIn"] == Value::Bool(false) => SignIn::No,
         _ => SignIn::Unknown,
-    }
-}
-
-impl SignIn {
-    pub fn words(self) -> &'static str {
-        match self {
-            SignIn::Yes => "signed in",
-            SignIn::WithApiKey => "signed in with an API key (not a ChatGPT plan)",
-            SignIn::No => "not signed in",
-            SignIn::Unknown | SignIn::NoAnswer => "sign-in state unknown",
-            SignIn::NotInstalled => "not found",
-        }
     }
 }
 

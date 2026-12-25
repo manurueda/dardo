@@ -5,7 +5,7 @@
 //! (the model it runs with and `allowed_*` in the settings) and what stays on
 //! this computer. Anything else is refused by name, never swapped for another.
 
-use dardo_providers::{Provider, find};
+use dardo_providers::{Provider, find, ollama};
 
 use crate::config::{Config, is_loopback_url, split_spec};
 
@@ -50,13 +50,6 @@ const NEMOTRON: &str = "nemotron";
 pub const NEMOTRON_DEFAULT_URL: &str = "http://127.0.0.1:8000/v1";
 const MAX_SPEC: usize = 256;
 
-/// Ollama runs these in its own cloud, although the Ollama on this computer is
-/// asked for them: `gemma4:cloud`, `gpt-oss:120b-cloud`.
-pub fn in_ollamas_cloud(model: &str) -> bool {
-    let tag = model.rsplit_once(':').map(|(_, tag)| tag.to_ascii_lowercase());
-    tag.is_some_and(|tag| tag.ends_with("cloud"))
-}
-
 /// A server of the user's is local when its address is this computer's, but for
 /// the models of Ollama's cloud, and unless it hands on what it gets.
 fn on_this_computer(config: &Config, vendor: &str, model: &str) -> bool {
@@ -66,7 +59,7 @@ fn on_this_computer(config: &Config, vendor: &str, model: &str) -> bool {
         None if vendor == NEMOTRON => NEMOTRON,
         None => return false,
     };
-    if in_ollamas_cloud(model) {
+    if ollama::in_its_cloud(model) {
         return false;
     }
     match config.base_url(id) {

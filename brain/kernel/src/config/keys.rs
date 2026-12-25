@@ -114,10 +114,19 @@ impl Config {
         }
     }
 
-    /// With a key that is not saved yet, to try it.
+    /// With a key that is not saved yet, to try it. No other of that name counts.
     pub fn with_key(&self, name: &str, key: &str) -> Config {
+        let mut config = self.clone();
+        config.key_envs.remove(name);
+        config.saved = SavedKeys::only(name, key);
+        config
+    }
+
+    /// With the keys that are saved by now. Until then those count that were there when
+    /// somebody first needed one.
+    pub fn with_keys_of_now(&self) -> Config {
         Config {
-            saved: SavedKeys::only(name, key),
+            saved: SavedKeys::default(),
             ..self.clone()
         }
     }
@@ -191,6 +200,7 @@ mod tests {
     use super::super::Env;
     use super::*;
     use crate::testing::MemoryVault;
+    use crate::vault::Vault;
 
     #[test]
     fn a_missing_key_names_the_variable_that_is_read_first() {
@@ -250,6 +260,33 @@ mod tests {
         }
         assert_eq!(config.missing_key("groq:m"), None);
         assert!(!format!("{config:?}").contains("saved-groq"));
+    }
+
+    #[test]
+    fn a_key_can_be_tried_before_it_is_saved() {
+        let vars = [("OPENAI_API_KEY", "set"), ("GROQ_API_KEY", "set")];
+        let config = with(&vars, MemoryVault::with(&[("mistral", "saved")]));
+        let tries = config.with_key("openai", "typed");
+        assert_eq!(
+            (tries.api_key("openai"), tries.api_key("groq")),
+            (Some("typed"), Some("set"))
+        );
+        assert_eq!(config.api_key("openai"), Some("set"));
+    }
+
+    #[test]
+    fn a_key_that_was_saved_since_needs_another_look() {
+        let vault = Arc::new(MemoryVault::with(&[]));
+        let config = Config {
+            env: Env::default().with_vault(vault.clone()),
+            ..Config::default()
+        };
+        assert_eq!(config.api_key("groq"), None);
+        vault.save("groq", "k").unwrap();
+        assert_eq!(
+            (config.api_key("groq"), config.with_keys_of_now().api_key("groq")),
+            (None, Some("k"))
+        );
     }
 
     #[test]

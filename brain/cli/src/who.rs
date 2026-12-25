@@ -5,9 +5,8 @@ use std::future::ready;
 use dardo_http::Http;
 use dardo_kernel::Config;
 use dardo_kernel::config::split_spec;
-use dardo_models::offers::Found;
-use dardo_models::survey::{Is, Offer, Survey, survey};
-use dardo_providers::find;
+use dardo_models::survey::{Survey, survey};
+use dardo_providers::{Found, Is, Offer, find};
 
 use crate::access::so_many;
 use crate::choose::OF_THE_APP;
@@ -74,9 +73,9 @@ fn title(is: &Is) -> &'static str {
 fn state(is: &Is) -> String {
     match is {
         Is::Plan(sign_in) => sign_in.words().into(),
-        Is::Service { key, has_address } => {
+        Is::Service { key, address } => {
             let key = key.as_ref().map_or("no key".into(), |place| format!("key in {place}"));
-            let address = if *has_address { "" } else { ", no address" };
+            let address = if address.is_some() { "" } else { ", no address" };
             format!("{key}{address}")
         }
         Is::Server(Found { models, .. }) => match models {

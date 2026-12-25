@@ -5,7 +5,7 @@ use std::path::PathBuf;
 
 use dardo_http::Http;
 use dardo_kernel::Config;
-use dardo_kernel::config::{Env, Written, user_file, write_settings};
+use dardo_kernel::config::{Env, user_file};
 use dardo_kernel::recipient::recipients;
 use dardo_models::choose::{Chosen, Unclear, choose};
 
@@ -31,22 +31,10 @@ async fn chosen(args: Use, env: Env) -> Result<Vec<String>, Failure> {
     let http = Http::new();
     let mut config = args.settings.clone().load(env.clone())?;
     let chosen = choose(&args.spec, args.at.as_deref(), &mut config, &http).await;
-    let Chosen { spec, address } = chosen.map_err(said_why)?;
-
-    let address = address.as_ref();
-    let mut settings = vec![Written {
-        name: "provider",
-        of: None,
-        value: &spec,
-    }];
-    settings.extend(address.map(|(place, value)| Written {
-        name: "base_urls",
-        of: Some(place),
-        value,
-    }));
+    let chosen = chosen.map_err(said_why)?;
     let file = args.settings.file.as_ref();
-    let file = file.map_or_else(|| user_file(&env), PathBuf::from);
-    write_settings(&file, &settings)?;
+    chosen.write(&file.map_or_else(|| user_file(&env), PathBuf::from))?;
+    let Chosen { spec, address } = chosen;
 
     let config = args.settings.load(env)?;
     let mut lines = said(&spec, &config, &access_to(&spec, &config, &http).await);
@@ -56,7 +44,7 @@ async fn chosen(args: Use, env: Env) -> Result<Vec<String>, Failure> {
             config.provider
         ));
     }
-    if address.is_some_and(|(place, address)| config.base_url_unchecked(place) != *address) {
+    if address.is_some_and(|(place, address)| config.base_url_unchecked(place) != address) {
         lines.push("But a variable of your environment names another address, and that counts first.".into());
     }
     Ok(lines)

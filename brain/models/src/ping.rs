@@ -1,10 +1,16 @@
-//! One word from a model: whether it answers, and how soon.
+//! One word from a model: whether it answers, how soon, and whether it takes pictures,
+//! which Dardo cannot do without.
 
+use std::rc::Rc;
 use std::time::Duration;
 
-use dardo_kernel::{Message, Model, ModelError, Role, StreamTiming, Turn};
+use dardo_kernel::{Frame, Message, Model, ModelError, Role, StreamTiming, Turn};
+use dardo_picture::Picture;
 use futures_util::TryStreamExt;
 use tokio::time::Instant;
+
+/// Some take none that is much smaller.
+const SIDE: u16 = 256;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Word {
@@ -14,12 +20,12 @@ pub struct Word {
     pub total: Duration,
 }
 
-/// It costs next to nothing, and tells them nothing of the user.
+/// It costs next to nothing, and tells them nothing of the user: the picture is black.
 pub async fn ping(model: &dyn Model) -> Result<Word, ModelError> {
     let timing = StreamTiming::start();
     let turn = Turn {
         messages: &[Message::new(Role::User, "Reply with the single word: ok")],
-        images: &[],
+        images: &[black()],
         max_tokens: 20,
         timing: &timing,
     };
@@ -36,11 +42,19 @@ pub async fn ping(model: &dyn Model) -> Result<Word, ModelError> {
     })
 }
 
+fn black() -> Rc<Frame> {
+    let jpeg = Picture::black(SIDE.into(), SIDE.into()).to_jpeg(80);
+    Rc::new(Frame::new(jpeg, SIDE.into(), SIDE.into(), 0.0))
+}
+
 #[cfg(test)]
 mod tests {
+    use dardo_http::testing::{Answer, StubServer};
     use dardo_kernel::testing::{Reply, ScriptedModel};
+    use dardo_providers::Trouble;
 
     use super::*;
+    use crate::testing::made;
 
     #[tokio::test(start_paused = true)]
     async fn it_needs_a_word_back() {
@@ -68,5 +82,19 @@ mod tests {
             assert_eq!(ping(&*model).await, expected);
             assert_eq!(model.prompt(0), "Reply with the single word: ok");
         }
+    }
+
+    #[tokio::test]
+    async fn one_that_takes_no_pictures_is_found_out() {
+        let said = r#"{"error": {"message": "This model does not support image input."}}"#;
+        let server = StubServer::start([Answer::status(400, said)]);
+        let model = made("vllm:reads-only", server.url("/v1"), &[]);
+        assert_eq!(ping(&*model).await.unwrap_err().trouble, Some(Trouble::Pictures));
+        let sent = server.requests()[0].json();
+        let picture = &sent["messages"][0]["content"][0]["image_url"]["url"];
+        assert!(
+            picture.as_str().unwrap().starts_with("data:image/jpeg;base64,/9j/"),
+            "{sent}"
+        );
     }
 }

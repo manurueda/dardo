@@ -5,9 +5,9 @@ use dardo_http::Http;
 use dardo_kernel::Config;
 use dardo_kernel::config::{Env, split_spec};
 use dardo_models::catalog::{Catalog, Listed, Vendor, load};
-use dardo_models::offers::{Found, NoList, Offered, look};
+use dardo_models::offers::look;
 use dardo_models::unknown;
-use dardo_providers::{At, Provider, find};
+use dardo_providers::{At, Found, NoList, Offered, Provider, find};
 
 use crate::args::Models;
 use crate::{Failure, runtime, tell, who};

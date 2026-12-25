@@ -24,6 +24,7 @@ pub mod ping;
 mod program;
 mod prompt;
 pub mod survey;
+pub mod take;
 #[cfg(test)]
 mod testing;
 mod thinking;

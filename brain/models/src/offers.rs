@@ -1,13 +1,12 @@
 //! The models that somebody offers, as their own list says: a service, or a server
 //! that the user runs. Nobody is charged for it, and it says whether a key is good.
 
-use std::fmt;
 use std::time::Duration;
 
 use dardo_http::{Http, HttpError, Problem, json_body};
 use dardo_kernel::Config;
 use dardo_kernel::config::is_loopback_url;
-use dardo_providers::{Provider, Speaks, Trouble, bare_model, find};
+use dardo_providers::{Found, NoList, Offered, Provider, Speaks, Trouble, bare_model, find};
 use serde_json::Value;
 
 use crate::anthropic;
@@ -16,57 +15,6 @@ use crate::endpoint::{key_header, without_server};
 /// One on this computer answers at once, unless it is loading a model.
 const HERE: Duration = Duration::from_secs(2);
 const ELSEWHERE: Duration = Duration::from_secs(10);
-
-/// What was found at the address of one.
-#[derive(Debug)]
-pub struct Found {
-    pub address: String,
-    pub models: Result<Vec<Offered>, NoList>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Offered {
-    /// As it is written after `vendor:`.
-    pub id: String,
-    /// Whether it takes pictures. `None`: their list does not say it.
-    pub sees: Option<bool>,
-}
-
-/// What is there instead of a list.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum NoList {
-    /// The settings have no address, or one where nothing may go.
-    Address(String),
-    Nobody,
-    /// They want a key, or another one: what they say of it.
-    Key(String),
-    /// They say no with this number of HTTP.
-    Status(u16),
-    Other,
-}
-
-impl fmt::Display for NoList {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            NoList::Address(why) => f.write_str(why),
-            NoList::Nobody => f.write_str("not running"),
-            NoList::Key(_) => f.write_str("asks for a key"),
-            NoList::Status(code) => write!(f, "HTTP {code}"),
-            NoList::Other => f.write_str("unexpected response"),
-        }
-    }
-}
-
-impl Found {
-    /// Without a model it cannot run a turn.
-    pub fn can_think(&self) -> bool {
-        self.names().next().is_some()
-    }
-
-    pub fn names(&self) -> impl Iterator<Item = &str> {
-        self.models.iter().flatten().map(|model| &*model.id)
-    }
-}
 
 pub async fn look_at_ollama(config: &Config, http: &Http) -> Found {
     look(find("ollama").expect("it is in the table"), config, http).await

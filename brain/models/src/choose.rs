@@ -1,14 +1,15 @@
 //! Whom the user wants to think from now on: what they wrote, and the settings that
 //! it takes.
 
+use std::path::Path;
+
 use dardo_http::Http;
 use dardo_kernel::Config;
-use dardo_kernel::config::{ConfigError, base_of, split_spec};
-use dardo_providers::{At, Provider, find};
+use dardo_kernel::config::{ConfigError, Written, base_of, split_spec, write_settings};
+use dardo_providers::{At, NoList, Provider, find};
 
-use crate::first_model::models_that_see;
 use crate::make::make;
-use crate::offers::{Found, NoList, look};
+use crate::offers::look;
 
 /// So many are named where the user has to pick one.
 const SOME: usize = 5;
@@ -19,6 +20,24 @@ pub struct Chosen {
     pub spec: String,
     /// If they gave one: the name of it in the settings, and where that is.
     pub address: Option<(&'static str, String)>,
+}
+
+impl Chosen {
+    /// Into a file of settings, with every other line as it was.
+    pub fn write(&self, file: &Path) -> Result<(), ConfigError> {
+        let provider = Written {
+            name: "provider",
+            of: None,
+            value: &self.spec,
+        };
+        let address = self.address.as_ref().map(|(place, value)| Written {
+            name: "base_urls",
+            of: Some(place),
+            value,
+        });
+        let settings: Vec<_> = [provider].into_iter().chain(address).collect();
+        write_settings(file, &settings)
+    }
 }
 
 /// Why nobody can be chosen by that.
@@ -73,7 +92,7 @@ async fn first_of(provider: &'static Provider, config: &Config, http: &Http) -> 
     if let Err(NoList::Address(why)) = found.models {
         return Err(ConfigError::new(why).into());
     }
-    let models = that_see(provider, &found);
+    let models = found.that_see(provider);
     match &models[..] {
         [only] if provider.is_their_own() => Ok(only.to_string()),
         [first, ..] if provider.id == "ollama" => Ok(first.to_string()),
@@ -82,16 +101,6 @@ async fn first_of(provider: &'static Provider, config: &Config, http: &Http) -> 
             models: models.iter().take(SOME).map(|model| model.to_string()).collect(),
         }),
     }
-}
-
-/// Of Ollama's one knows it by their names.
-fn that_see<'a>(provider: &Provider, found: &'a Found) -> Vec<&'a str> {
-    if provider.id == "ollama" {
-        return models_that_see(found.names());
-    }
-    let models = found.models.iter().flatten();
-    let see = models.filter(|model| model.sees != Some(false));
-    see.map(|model| &*model.id).collect()
 }
 
 #[cfg(test)]

@@ -7,9 +7,9 @@ use dardo_kernel::Config;
 use dardo_kernel::config::{Env, KeyPlace, split_spec, whose_key};
 use dardo_kernel::redact;
 use dardo_kernel::vault::Vault;
-use dardo_models::offers::{NoList, look_with};
+use dardo_models::offers::look_with;
 use dardo_models::unknown;
-use dardo_providers::{Provider, find};
+use dardo_providers::{NoList, Provider, find, key_in};
 
 use crate::args::Key;
 use crate::{Failure, hidden, runtime, tell};
@@ -25,7 +25,7 @@ pub fn run(args: Key, env: Env) -> Result<(), Failure> {
     let Some(typed) = hidden::line(&whose.asked())? else {
         return Ok(());
     };
-    let key = clean(&typed).map_err(Failure::Usage)?;
+    let key = key_in(&typed).map_err(|why| Failure::Usage(format!("{why}. Nothing is saved")))?;
     // Before anything can say it in an error.
     redact::remember([key.to_owned()]);
     let Some(tried) = runtime::run(tried(&whose, key, &config))? else {
@@ -87,18 +87,6 @@ impl Whose {
             self.of
         )
     }
-}
-
-/// What people copy has spaces around it.
-fn clean(typed: &str) -> Result<&str, String> {
-    let key = typed.trim();
-    if key.is_empty() {
-        return Err("there was no key, so nothing is saved".into());
-    }
-    if !key.chars().all(|letter| letter.is_ascii_graphic()) {
-        return Err("that is no key, for it has a space or a sign that no key has. Nothing is saved".into());
-    }
-    Ok(key)
 }
 
 /// Asks the service itself, which costs nothing. An error: it does not take the key.
@@ -190,14 +178,6 @@ mod tests {
         assert!(asked.starts_with("The key of Groq (made at https://"), "{asked}");
         let own = "The key of vLLM. Nothing shows while you type or paste it:";
         assert_eq!(found("vllm").asked(), own);
-    }
-
-    #[test]
-    fn what_is_no_key_is_not_saved() {
-        assert_eq!(clean("  sk-abc_1\n"), Ok("sk-abc_1"));
-        for typed in ["", " \n", "export KEY=sk-abc", "sk-abc\u{1b}[D", "sk-ábc"] {
-            assert!(clean(typed).is_err(), "{typed:?}");
-        }
     }
 
     #[tokio::test]

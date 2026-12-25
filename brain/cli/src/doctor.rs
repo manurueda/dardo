@@ -162,7 +162,7 @@ fn pinged(config: &Config, facts: &Facts) -> Vec<String> {
         None => return vec![],
     };
     vec![
-        "Ping (a tiny text request, provider charges may apply):".into(),
+        "Ping (a few words and a black picture, provider charges may apply):".into(),
         format!("  {}: {said}", config.provider),
     ]
 }
@@ -364,7 +364,7 @@ All good. The brain is running.",
         };
         assert_eq!(
             end(&facts),
-            "(a tiny text request, provider charges may apply):
+            "(a few words and a black picture, provider charges may apply):
   claude-code:claude-sonnet-5-6: FAIL, model unavailable
 
 To fix (3):

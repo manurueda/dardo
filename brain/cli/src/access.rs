@@ -8,8 +8,8 @@ use dardo_kernel::config::{key_vendor, split_spec};
 use dardo_kernel::{Config, egress};
 use dardo_models::accounts::{self, Plan, Report};
 use dardo_models::first_model;
-use dardo_models::offers::{Found, NoList, look};
-use dardo_providers::{At, Provider, Speaks};
+use dardo_models::offers::look;
+use dardo_providers::{At, Found, NoList, Provider, Speaks};
 use dardo_speech::{HOW_TO_GET_ONE, MODELS, ServerState, Store, WhisperServer, find};
 
 /// For whoever just installed Dardo.
@@ -322,7 +322,7 @@ fn has(found: &Found, model: &str) -> bool {
 
 #[cfg(test)]
 pub mod testing {
-    use dardo_models::accounts::SignIn;
+    use dardo_providers::SignIn;
 
     use super::*;
 
