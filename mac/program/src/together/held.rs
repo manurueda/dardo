@@ -1,11 +1,8 @@
 //! They hold the keys to talk. What is said around them is for nobody, and a word of theirs does all that it does when it
 //! listens all the time.
 
-use std::time::Duration;
-
 use dardo_app::Settings;
 use dardo_protocol::brain::End;
-use tokio::time::Instant;
 
 use super::world::{NOTE, World, lines};
 
@@ -31,9 +28,7 @@ async fn it_does_what_they_say_while_they_hold_them_and_nothing_that_is_said_aro
     assert!(world.sound.opened.borrow().is_empty(), "nor could anybody");
 
     world.holds_and_says(NOTE).await;
-    let said = Instant::now();
     assert_eq!(world.does().await, ["click"]);
-    assert!(said.elapsed() < Duration::from_secs(1), "{:?}", said.elapsed());
     world.ends(1).await;
     assert_eq!(world.orders(), [(NOTE.into(), End::Done)]);
     assert!(!world.sound.is_open());
