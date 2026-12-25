@@ -279,7 +279,7 @@ pub static ANSWERS: [Answers; 12] = [
         fillers: "subito",
         pays: "paga|pagalo|pagala|paga pure|compra|compralo|comprala|fai il pagamento|conferma il pagamento|\
                procedi con il pagamento|conferma l'acquisto|conferma l'ordine",
-        yes_to_all: "sì a tutto|sia tutto|sì per tutto|sì a tutti|sì a tutte|dico sì a tutto|\
+        yes_to_all: "sì a tutto|sia tutto|sì per tutto|sì a tutti|sì a tutte|dico sì a tutto|dico sia tutto|\
                      d'accordo su tutto|sono d'accordo su tutto|d'accordo con tutto",
         ask_no_more: "non chiedermelo più|non chiedermelo|non chiedermelo ogni volta|non me lo chiedere più|\
                       non me lo chiedere|non chiedermi più|non chiedermi più niente|non chiedermi più nulla|\
@@ -347,7 +347,7 @@ pub static ANSWERS: [Answers; 12] = [
         fillers: "agora mesmo|tudo bem",
         pays: "paga|pague|pagar|compra|compre|comprar|faz o pagamento|faça o pagamento|confirma o pagamento|\
                confirme o pagamento|confirma a compra|confirme a compra",
-        yes_to_all: "sim para tudo|sim pra tudo|sim a tudo|sim em tudo|sim para todos|sim para todas|\
+        yes_to_all: "sim para tudo|sim pra tudo|sim a tudo|sina tudo|sim em tudo|sim para todos|sim para todas|\
                      sim a todos|sim a todas|digo sim para tudo|digo sim a tudo|digo que sim a tudo|\
                      concordo com tudo|de acordo com tudo",
         ask_no_more: "não me pergunta mais|não me pergunte mais|não me perguntes mais|\
@@ -757,7 +757,8 @@ pub static ANSWERS: [Answers; 12] = [
         pays: "결제해|결제해 줘|결제해 주세요|결제하세요|지불해|지불해 줘|지불해 주세요|구매해|구매해 줘|\
                구매해 주세요|주문해|주문해 줘|주문해 주세요",
         yes_to_all: "전부 해도 돼|전부 해도 돼요|전부 다 해도 돼|전부 다 해도 돼요|다 해도 돼|다 해도 돼요|\
-                     모두 해도 돼|모두 해도 돼요|전부 그렇게 해도 돼|전부 그렇게 해도 돼요|전부 해도 됩니다|\
+                     모두 해도 돼|모두 해도 돼요|전부 그렇게 해도 돼|전부 그렇게 해도 돼요|전부 해도 되요|\
+                     전부 다 해도 되요|전부에도 돼|전부에도 돼요|전부에도 되요|전부에도 죄|전부 해도 됩니다|\
                      전부 네|전부 승인|전부 승인해|전부 오케이|전부 ok|전부 동의해|전부 동의해요|\
                      전부 동의합니다",
         ask_no_more: "이제 안 물어봐도 돼|이제 안 물어봐도 돼요|안 물어봐도 돼|안 물어봐도 돼요|\
