@@ -1,5 +1,7 @@
 //! For tests: what is shown, as somebody who looks at the screen can tell it.
 
+mod film;
+
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
@@ -30,6 +32,9 @@ use crate::small::Sight;
 use crate::taken::Taken;
 use crate::theme::Look;
 use crate::underline::grown;
+
+pub use crate::paint::Dress;
+pub use film::{Film, Way};
 
 /// A list as the brain sends it. `+`: the user asked for that part while the
 /// agent was at something else. `-`: nobody does it.

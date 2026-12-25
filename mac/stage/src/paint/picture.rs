@@ -6,7 +6,7 @@ use objc2::AnyThread;
 use objc2::rc::Retained;
 use objc2_app_kit::{NSBitmapImageFileType, NSBitmapImageRep};
 use objc2_core_foundation::CGSize;
-use objc2_core_graphics::CGBitmapContextCreateImage;
+use objc2_core_graphics::{CGBitmapContextCreateImage, CGImage};
 use objc2_foundation::NSDictionary;
 use objc2_quartz_core::CALayer;
 
@@ -43,8 +43,11 @@ pub(crate) fn picture(layer: &CALayer, scale: f64) -> Vec<u8> {
     let CGSize { width, height } = layer.bounds().size;
     let context = bitmap(Size::new(width, height), scale);
     layer.renderInContext(&context);
-    let image = CGBitmapContextCreateImage(Some(&context)).expect("no memory for a picture");
-    let image = NSBitmapImageRep::initWithCGImage(NSBitmapImageRep::alloc(), &image);
+    png(&CGBitmapContextCreateImage(Some(&context)).expect("no memory for a picture"))
+}
+
+pub(crate) fn png(image: &CGImage) -> Vec<u8> {
+    let image = NSBitmapImageRep::initWithCGImage(NSBitmapImageRep::alloc(), image);
     // SAFETY: a PNG needs no properties.
     let file = unsafe { image.representationUsingType_properties(NSBitmapImageFileType::PNG, &NSDictionary::new()) };
     file.expect("a picture that is no picture").to_vec()
@@ -115,7 +118,7 @@ pub(crate) fn painted(size: Size, scale: f64, paint: impl FnOnce()) -> Vec<Vec<u
 }
 
 /// Core Graphics scales all but the shadows. The screen scales them too.
-fn scale_shadows(layer: &CALayer, scale: f64) {
+pub(crate) fn scale_shadows(layer: &CALayer, scale: f64) {
     let CGSize { width, height } = layer.shadowOffset();
     layer.setShadowOffset(CGSize::new(width * scale, height * scale));
     layer.setShadowRadius(layer.shadowRadius() * scale);

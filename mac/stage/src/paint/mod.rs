@@ -33,6 +33,8 @@ mod parts;
 mod picture;
 mod pixels;
 mod place;
+#[cfg(any(test, feature = "testing"))]
+mod played;
 mod ribbon;
 mod rings;
 mod room;
@@ -51,6 +53,8 @@ mod underlined;
 mod words;
 
 pub(crate) use bar::Bar;
+#[cfg(any(test, feature = "testing"))]
+pub(crate) use bitmap::bitmap;
 pub(crate) use canvas::{Canvas, at_once, colour, cut, dye, locate, warm};
 pub(crate) use cap::SIDE as CAP;
 pub(crate) use capped::Capped;
@@ -69,13 +73,15 @@ pub(crate) use outline::Outline;
 pub(crate) use outline::holds;
 pub(crate) use page::{Inks, begins, page};
 pub(crate) use parts::sign;
-#[cfg(any(test, feature = "testing"))]
-pub(crate) use picture::picture;
 #[cfg(test)]
 pub(crate) use picture::{coloured, covered, painted};
 #[cfg(any(test, feature = "testing"))]
+pub(crate) use picture::{picture, png, scale_shadows};
+#[cfg(any(test, feature = "testing"))]
 pub(crate) use place::grown;
 pub(crate) use place::{laid, point, rect};
+#[cfg(any(test, feature = "testing"))]
+pub(crate) use played::Played;
 pub(crate) use rings::Rings;
 pub(crate) use row::row;
 pub(crate) use runner::Runner;

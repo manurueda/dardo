@@ -10,6 +10,8 @@ use dardo_language::list::Texts;
 use dardo_system::{Point, Rect};
 use objc2::MainThreadMarker;
 use objc2::rc::Retained;
+#[cfg(any(test, feature = "testing"))]
+use objc2_app_kit::NSWindow;
 use objc2_app_kit::{NSAccessibility, NSAccessibilityStaticTextRole};
 use objc2_foundation::NSString;
 use objc2_quartz_core::CALayer;
@@ -325,7 +327,19 @@ impl Checklist {
     /// For a picture: a layer that shows it.
     #[cfg(any(test, feature = "testing"))]
     pub fn picture(&self, main: MainThreadMarker, canvas: Canvas) -> Retained<CALayer> {
-        let _window = windowed(main, &self.plate.view, self.plate.size);
+        let _window = self.in_window(main);
+        self.as_layer(canvas)
+    }
+
+    /// For many pictures: a window that nobody sees, which has to stay for as long.
+    #[cfg(any(test, feature = "testing"))]
+    pub fn in_window(&self, main: MainThreadMarker) -> Retained<NSWindow> {
+        windowed(main, &self.plate.view, self.plate.size)
+    }
+
+    /// As it is now in that window.
+    #[cfg(any(test, feature = "testing"))]
+    pub fn as_layer(&self, canvas: Canvas) -> Retained<CALayer> {
         pictured(&self.plate.view, canvas)
     }
 }

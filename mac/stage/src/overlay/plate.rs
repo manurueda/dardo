@@ -54,6 +54,12 @@ impl Plate {
         around.fit(size, self.round);
     }
 
+    /// How round its corners are.
+    #[cfg(any(test, feature = "testing"))]
+    pub fn round(&self) -> f64 {
+        self.round
+    }
+
     /// Its shadow and its edge, from its top left corner. They lie outside of it.
     pub fn around(&self, canvas: Canvas) -> Around {
         let around = Around::new(canvas);
