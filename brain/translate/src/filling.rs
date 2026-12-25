@@ -134,8 +134,9 @@ impl Languages {
             if words.is_none() && base.is_some() && !asked.every {
                 return;
             }
+            let there = base.filter(|_| words.is_none()).and_then(|base| base.text(&place));
             // Who has another word after some number writes that one too.
-            if words.is_none() && one.text.is_alike() && one.form != Form::Other {
+            if words.or(there).is_none() && one.text.is_alike() && one.form != Form::Other {
                 return;
             }
             count += 1;
@@ -150,7 +151,6 @@ impl Languages {
                 written.note(&format!("There is room for {room} letters."));
             }
             written.english(english);
-            let there = base.filter(|_| words.is_none()).and_then(|base| base.text(&place));
             written.says(&place, &Value::Text(there.unwrap_or_default().to_owned()));
         });
         (count > 0).then(|| (count, written.into_text()))
@@ -407,6 +407,19 @@ copy = \"Kopiuj\"
         assert!(mistakes.is_empty(), "{mistakes:?}");
         let its_own = two.map(|line| format!("# en: until {{time}}\n{line}")).concat();
         assert!(after.ends_with(&format!("[clock]\n{its_own}")), "{after}");
+        // Who looks what differs in a variant has to see both.
+        let files = [
+            ("en", &*english),
+            ("pl", &*after),
+            ("szl", "[language]\nbelongs_to = \"pl\"\n"),
+        ];
+        let all = Languages::of(&files).unwrap();
+        let asked = Asked {
+            every: true,
+            ..Asked::default()
+        };
+        let (_, file) = all.lacks(all.find("szl").unwrap(), &asked).unwrap();
+        assert!(file.ends_with(&format!("[clock]\n{its_own}")), "{file}");
     }
 
     #[test]
