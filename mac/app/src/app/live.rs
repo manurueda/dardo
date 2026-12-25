@@ -176,9 +176,9 @@ impl Setback {
 impl App {
     /// The switch, which stays as they leave it.
     pub(super) fn go_live(&mut self, on: bool) {
-        let texts = &self.shown().keys;
+        let shown = self.shown();
         let opens = self.talk_keys.as_ref().ok();
-        let opens = opens.map(|keys| (keys.shown(texts), keys.keys(&texts.names)));
+        let opens = opens.map(|keys| (keys.shown(&shown.keys), keys.keys(shown)));
         self.switched_by_esc = None;
         self.switch(on, opens);
     }

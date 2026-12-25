@@ -75,7 +75,7 @@ impl App {
         let keys = settings.talk_key();
         let [before, after] = shown.notices.updated_and_muted(&version);
         let text = [&*before, &keys.shown(&shown.keys), &after];
-        self.show.stage.say_keys(text, keys.keys(&shown.keys.names), now());
+        self.show.stage.say_keys(text, keys.keys(shown), now());
     }
 
     pub(super) fn settles(&mut self) {

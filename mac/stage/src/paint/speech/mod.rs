@@ -6,6 +6,7 @@ mod line;
 use std::ops::Range;
 use std::time::{Duration, Instant};
 
+use dardo_language::writing::in_quotes;
 use dardo_system::Point;
 use objc2::rc::Retained;
 use objc2_core_foundation::CGPoint;
@@ -113,6 +114,10 @@ impl Speech {
         };
         let is_open = bubble.voice == Voice::Typed;
         let is_lit = bubble.voice != Voice::Heard;
+        let to_say = match bubble.voice {
+            Voice::Hints => in_quotes(&shown),
+            _ => Vec::new(),
+        };
         // What is heard or written flows: its last lines are the news.
         let (gone, all) = text.split_at(text.len().saturating_sub(RUN));
         let mut from: usize = gone.iter().map(|line| line.chars().count()).sum();
@@ -128,8 +133,9 @@ impl Speech {
                 line.trim_end()
             };
             let words = looks.words(line, start, style);
-            if bubble.voice == Voice::Hints {
-                words.quote(canvas.look.ink());
+            for said in &to_say {
+                let [from, to] = [said.start, said.end].map(|at| at.saturating_sub(start));
+                words.tint(from..to, canvas.look.ink());
             }
             let under = looks.under(line, start, &words).into_iter();
             let under: Vec<_> = under.map(|(part, line)| (line, there[part])).collect();

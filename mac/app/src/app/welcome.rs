@@ -161,7 +161,7 @@ impl App {
         match keys {
             Some(keys) => {
                 let text = [before, &keys.shown(&shown.keys), after];
-                self.show.stage.say_keys(text, keys.keys(&shown.keys.names), now());
+                self.show.stage.say_keys(text, keys.keys(shown), now());
             }
             None => self.show.stage.say(home, now()),
         }

@@ -226,7 +226,7 @@ fn mutes() -> Row {
     let twice = Item {
         words: "Control twice".into(),
         keys: Some(ToPress {
-            keys: TalkKey::ControlTwice.keys(&texts.names),
+            keys: TalkKey::ControlTwice.keys(ENGLISH),
             how: texts.press,
             short: TalkKey::ControlTwice.shown(texts),
             has_light: true,
@@ -269,7 +269,7 @@ pub fn a_row_with_keys_is_as_high_as_the_others_and_touches_none(mtm: MainThread
 pub fn keys_among_the_words_of_a_row_are_seen_and_heard_where_they_belong(mtm: MainThreadMarker) {
     let row = |keys: &str, then: &str| {
         let keys = TalkKey::Keys(keys.parse().expect("a shortcut"));
-        let keys = keys.keys(&ENGLISH.keys.names);
+        let keys = keys.keys(ENGLISH);
         let row = line("Pressed").keyed(keys, then, ENGLISH);
         row.noted("0.3 s").marked(Mark::Done, ENGLISH)
     };

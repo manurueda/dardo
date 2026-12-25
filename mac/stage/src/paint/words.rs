@@ -128,20 +128,17 @@ impl Words {
         self.line.take();
     }
 
-    /// Another ink for what is in quotes, and for these. Before they are
-    /// measured.
-    pub fn quote(&self, ink: Colour) {
+    /// Another ink for some of their letters. Before they are measured.
+    pub fn tint(&self, letters: Range<usize>, ink: Colour) {
         let text = self.text.string().to_string();
-        let (Some(from), Some(to)) = (text.find('“'), text.rfind('”')) else {
-            return;
-        };
-        let count = |text: &str| text.encode_utf16().count();
-        let quote = NSRange::new(count(&text[..from]), count(&text[from..]) - count(&text[to..]) + 1);
+        let units = |letters: usize| text.chars().take(letters).map(char::len_utf16).sum::<usize>();
+        let (from, to) = (units(letters.start), units(letters.end));
         // SAFETY: a colour is what this attribute takes, and the range is
         // inside of the text.
         unsafe {
+            let part = NSRange::new(from, to.saturating_sub(from));
             self.text
-                .addAttribute_value_range(NSForegroundColorAttributeName, &colour(ink), quote)
+                .addAttribute_value_range(NSForegroundColorAttributeName, &colour(ink), part)
         };
     }
 

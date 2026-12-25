@@ -217,10 +217,14 @@ impl Measures {
     }
 }
 
+fn space_bar(language: Written) -> String {
+    let texts = language.texts();
+    texts.writing.small(texts.keys.names.space)
+}
+
 /// It is long whatever it is called where they read.
 fn is_the_space_bar(name: &str) -> bool {
-    let called = |language: Written| language.texts().keys.names.space.to_lowercase();
-    Written::all().any(|language| called(language) == name)
+    Written::all().any(|language| space_bar(language) == name)
 }
 
 /// One letter, or one sign, is in the middle of its key.
@@ -302,7 +306,7 @@ mod tests {
     #[test]
     fn the_space_bar_is_long_in_every_language() {
         for language in Written::all() {
-            let bar = cap("", &language.texts().keys.names.space.to_lowercase());
+            let bar = cap("", &space_bar(language));
             assert_eq!(LARGE.width_of(&bar, true), LARGE.long, "{language:?}");
         }
         assert!(LARGE.width_of(&cap("", "tab"), true) < LARGE.long);

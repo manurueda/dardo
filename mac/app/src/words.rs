@@ -126,7 +126,7 @@ pub fn keyed(OrderLine { line, on, .. }: &OrderLine, reads: Option<Written>) -> 
         _ => return None,
     };
     let [did, there] = around.map(|half| plain(half.trim(), texts));
-    let keys = Keys::Together(caps(rest, &dardo_language::texts(reads).keys.names)?);
+    let keys = Keys::Together(caps(rest, dardo_language::texts(reads))?);
     Some(Keyed { did, keys, there })
 }
 
