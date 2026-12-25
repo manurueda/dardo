@@ -186,6 +186,9 @@ keeps_voice_because = "Live with {live} hears your voice, and you chose {writes_
 # "who" is another app, such as Zoom.
 on_a_call = "{who} uses the microphone"
 hears_after_the_call = "{who} uses the microphone. I'll listen again after that."
+# They stand at "who" in those two when there is no name of an app.
+a_call = "A call"
+another_app = "Another app"
 
 # They mute it.
 listening = "Listening"
@@ -270,6 +273,13 @@ came_unreadable = "{asked}: what came cannot be read"
 asked_again = "macOS failed to record the screen, and I asked again"
 
 sees_now = "I see your screen now."
+
+# Why it does not see the screen any more. "Dardo cannot see the screen" stands above it.
+record_failed = "macOS could not record the screen. Quit and open Dardo again."
+no_window = "The app that Dardo looks at shows no window."
+app_ended = "The app that Dardo looks at is closed."
+# "says" is what macOS says of it.
+record_stopped = "macOS stopped it: {says}"
 
 # Why it does not look now, and what helps.
 # Accessibility is called as macOS calls it in its settings.
@@ -382,6 +392,9 @@ standard = "Standard"
 large = "Large"
 extra_large = "Extra large"
 at_login = "Open at login"
+# Below it, when macOS does not let Dardo. "why" is what macOS says of it.
+at_login_stays_off = "Could not turn it on: {why}"
+at_login_stays_on = "Could not turn it off: {why}"
 # The path is as macOS calls it in its own settings.
 approve_login = "Approve it in System Settings > General > Login Items"
 programs = "Let other programs use Dardo"

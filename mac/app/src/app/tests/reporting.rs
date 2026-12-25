@@ -82,12 +82,12 @@ async fn what_the_app_itself_says_does_not_work_can_be_reported_too() {
     let why = "The speech model did not come: HTTP 503. I try again by myself.";
     assert_eq!(reported().await.as_deref(), Some(why));
     world.mac.see(Seen::Lost {
-        why: "Screen capture failed.".into(),
+        why: dardo_eyes::Lost::Failed,
         again: false,
     });
     settle().await;
     assert_eq!(world.scene().pill, "Dardo cannot see the screen");
-    assert_eq!(reported().await.as_deref(), Some("Screen capture failed."));
+    assert_eq!(reported().await.as_deref(), Some(ENGLISH.unseen.record_failed));
 }
 
 /// The line has no room for it.

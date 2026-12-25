@@ -18,7 +18,7 @@ use crate::jpeg;
 use crate::pace::Pace;
 use crate::pixels::{Area, Cover, Painted};
 use crate::secrets::{Found, Looker, Scope, Secrets};
-use crate::seen::{Seen, Shot};
+use crate::seen::{Lost, Seen, Shot};
 
 /// A picture leaves at least this often: that nothing changed is news too.
 const HEARTBEAT: Duration = Duration::from_secs(1);
@@ -185,7 +185,7 @@ impl<C: Camera, L: Looker> Watcher<C, L> {
             Start::App(app, process) => self.audience.tell(Seen::Bound(app, process)),
             Start::Screen => Ok(()),
             Start::Nothing if now < self.gives_up => Ok(()),
-            Start::Nothing => Err(End::lost("Show the shared app's window", true)),
+            Start::Nothing => Err(End::lost(Lost::NoWindow, true)),
         }
     }
 

@@ -474,7 +474,7 @@ impl App {
         self.errands.cancel(&Errand::Words);
         self.ports.sound.hush();
         if self.rehearses() {
-            self.view.rehearsal = Some(Rehearsal::Failed("You stopped it.".into()));
+            self.view.rehearsal = Some(Rehearsal::Failed(self.shown().orders.ended.by_hand.into()));
         }
         self.show.stage.cancel_preview(now());
     }

@@ -7,8 +7,8 @@ use dardo_stage::TextSize;
 use dardo_text::unicode::lower_without_marks;
 use dardo_voice::login_item::State;
 
-use super::{apart, capital, with_a_note};
-use crate::own::{Login, Own, Todo};
+use super::{apart, with_a_note};
+use crate::own::{Login, Own, Todo, Trouble};
 use crate::page::{Page, Row, Sign, button, choice, line, sets, switch};
 
 pub fn page(view: &View, own: &Own) -> Page {
@@ -60,8 +60,14 @@ fn at_login(Login { state, trouble }: &Login, texts: &Texts) -> Vec<Row> {
     let opens = switch(*state != State::Off, |on, own| own.todo.push(Todo::OpenAtLogin(on)));
     let is_waiting = *state == State::NeedsApproval;
     let approve = is_waiting.then(|| texts.approve_login.to_owned());
-    let wrong = trouble.as_deref().map(capital).or(approve);
-    with_a_note(line(texts.at_login).signed(Sign::Login).with(opens), wrong)
+    let refused = trouble.as_ref().map(|Trouble { wanted, why }| match wanted {
+        true => texts.at_login_stays_off(why),
+        false => texts.at_login_stays_on(why),
+    });
+    with_a_note(
+        line(texts.at_login).signed(Sign::Login).with(opens),
+        refused.or(approve),
+    )
 }
 
 /// Claude Code is one of them, and hears of Dardo here.
@@ -314,15 +320,19 @@ mod tests {
 
     #[test]
     fn it_says_why_macos_did_not_let_it() {
-        let login = Login {
-            state: State::Off,
-            trouble: Some("could not turn on opening at login: not allowed".into()),
-        };
-        let page = shown(&Own {
-            login,
-            ..Own::default()
-        });
-        assert!(!page.is_on(LOGIN));
-        assert_eq!(note(&page), "Could not turn on opening at login: not allowed");
+        for (wanted, state, says) in [
+            (true, State::Off, "Could not turn it on: not allowed"),
+            (false, State::On, "Could not turn it off: not allowed"),
+        ] {
+            let trouble = Some(Trouble {
+                wanted,
+                why: "not allowed".into(),
+            });
+            let page = shown(&Own {
+                login: Login { state, trouble },
+                ..Own::default()
+            });
+            assert_eq!((page.is_on(LOGIN), note(&page)), (!wanted, says));
+        }
     }
 }

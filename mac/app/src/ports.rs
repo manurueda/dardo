@@ -16,7 +16,7 @@ use dardo_language::Texts;
 use dardo_system::Desk;
 use dardo_text::Language;
 use dardo_update::Updates;
-use dardo_voice::{Access, Heard, Permission};
+use dardo_voice::{Access, Heard, Permission, Whom};
 use futures_util::future::LocalBoxFuture;
 use tokio::sync::mpsc::UnboundedReceiver;
 
@@ -180,7 +180,7 @@ pub trait Sound {
 
     /// The other apps that use a microphone, by the names that the user knows:
     /// at once, and each time that they are others. None is opened for it.
-    fn others(&self) -> (Running, UnboundedReceiver<Vec<String>>);
+    fn others(&self) -> (Running, UnboundedReceiver<Vec<Whom>>);
 
     /// The voice of a model, at 24 kHz.
     fn play(&self, samples: &[i16]);

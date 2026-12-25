@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use dardo_eyes::Hold;
+use dardo_eyes::{Hold, Lost};
 use dardo_hands::Refusal;
 use dardo_lines::Command;
 use dardo_protocol::brain::{
@@ -79,7 +79,7 @@ pub enum Sees {
     Hidden(Hold),
     /// `again`: trying once more may work.
     Lost {
-        why: String,
+        why: Lost,
         again: bool,
     },
 }

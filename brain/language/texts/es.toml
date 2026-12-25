@@ -209,6 +209,10 @@ keeps_voice_because = "Para escucharte siempre, {live} oiría tu voz, y elegiste
 on_a_call = "{who} está usando el micrófono"
 # en: {who} uses the microphone. I'll listen again after that.
 hears_after_the_call = "{who} está usando el micrófono. Te vuelvo a oír en cuanto acabe."
+# en: A call
+a_call = "Una llamada"
+# en: Another app
+another_app = "Otra app"
 
 # en: Listening
 listening = "Te escucho"
@@ -330,6 +334,15 @@ asked_again = "macOS no ha podido grabar la pantalla, y se lo he vuelto a pedir"
 
 # en: I see your screen now.
 sees_now = "Ya veo tu pantalla."
+
+# en: macOS could not record the screen. Quit and open Dardo again.
+record_failed = "macOS no ha podido grabar la pantalla. Cierra Dardo y ábrelo otra vez."
+# en: The app that Dardo looks at shows no window.
+no_window = "La app que mira Dardo no tiene ninguna ventana."
+# en: The app that Dardo looks at is closed.
+app_ended = "La app que mira Dardo está cerrada."
+# en: macOS stopped it: {says}
+record_stopped = "macOS lo ha parado: {says}"
 
 # en: Allow Accessibility to share the screen
 needs_accessibility = "Permite Accesibilidad para compartir la pantalla"
@@ -488,6 +501,10 @@ large = "Grande"
 extra_large = "Muy grande"
 # en: Open at login
 at_login = "Abrir al iniciar sesión"
+# en: Could not turn it on: {why}
+at_login_stays_off = "No se ha podido activar: {why}"
+# en: Could not turn it off: {why}
+at_login_stays_on = "No se ha podido desactivar: {why}"
 # en: Approve it in System Settings > General > Login Items
 approve_login = "Apruébalo en Ajustes del Sistema > General > Ítems de inicio"
 # en: Let other programs use Dardo

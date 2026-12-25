@@ -1098,7 +1098,7 @@ async fn a_rehearsal_says_why_it_failed() {
     let world = World::ready().await;
     world.wish(Wish::Rehearse("open Notes".into())).await;
     world.wish(Wish::Stop).await;
-    let failed = Some(Rehearsal::Failed("You stopped it.".into()));
+    let failed = Some(Rehearsal::Failed(ENGLISH.orders.ended.by_hand.into()));
     world.until(|view| view.rehearsal == failed).await;
 }
 
@@ -2474,21 +2474,19 @@ async fn they_know_when_it_cannot_see() {
         world.wish(Wish::SeePermissions).await;
         world.until(|view| view.doing.is_some()).await;
     };
-    let lost = |why: &str| Seen::Lost {
-        why: why.into(),
-        again: false,
-    };
+    let lost = |why| Seen::Lost { why, again: false };
     allow_all().await;
     world.mac.access.borrow_mut().insert(Permission::Screen, Access::Denied);
-    world.mac.see(lost("the stream has stopped"));
+    world.mac.see(lost(dardo_eyes::Lost::NotAllowed));
     let view = world.until(|view| view.problem.is_some()).await;
     assert_eq!(view.problem.unwrap().fix, Fix::Allow(Lack::Screen));
     let says = world.scene().bubble;
-    assert_ne!(says.as_deref(), Some("the stream has stopped"), "they know what to do");
+    let what_to_do = Some(ENGLISH.notices.screen.full);
+    assert_ne!(says.as_deref(), what_to_do, "the window says it");
     allow_all().await;
-    world.mac.see(lost("no display"));
+    world.mac.see(lost(dardo_eyes::Lost::AppEnded));
     settle().await;
-    assert_eq!(world.scene().bubble.as_deref(), Some("no display"));
+    assert_eq!(world.scene().bubble.as_deref(), Some(ENGLISH.unseen.app_ended));
 }
 
 #[tokio::test(flavor = "local")]

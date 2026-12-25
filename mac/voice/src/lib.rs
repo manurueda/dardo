@@ -30,3 +30,4 @@ pub use player::Player;
 pub use reader::{Reader, Voice, voices};
 pub use recognizer::transcribe;
 pub use watch::{Alarm, Watch};
+pub use whom::Whom;

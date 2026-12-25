@@ -4,7 +4,7 @@
 
 use std::time::Duration;
 
-use dardo_eyes::{Hold, Options};
+use dardo_eyes::{Hold, Lost, Options};
 use dardo_language::ENGLISH;
 use dardo_language::unseen::Texts;
 use tokio::time::Instant;
@@ -167,6 +167,18 @@ pub(super) fn advice(hold: Hold, texts: &Texts) -> &'static str {
         Hold::PageHidden => texts.page_hidden,
         Hold::CannotFollow => texts.cannot_follow,
         Hold::Unreadable => texts.cannot_be_read,
+    }
+}
+
+/// Below "Dardo cannot see the screen".
+pub(super) fn lost(why: &Lost, texts: &dardo_language::Texts) -> String {
+    let says = &texts.unseen;
+    match why {
+        Lost::NotAllowed => texts.notices.screen.full.to_owned(),
+        Lost::Failed => says.record_failed.to_owned(),
+        Lost::NoWindow => says.no_window.to_owned(),
+        Lost::AppEnded => says.app_ended.to_owned(),
+        Lost::Stopped(why) => says.record_stopped(why),
     }
 }
 

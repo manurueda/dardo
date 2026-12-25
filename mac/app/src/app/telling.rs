@@ -13,7 +13,7 @@ use futures_util::stream::once;
 use super::did::{Did, press};
 use super::live::Live;
 use super::session::Broken;
-use super::unseen::advice;
+use super::unseen::{advice, lost};
 use super::whats_new::News;
 use super::{App, Errand, some_apps_only, then};
 use crate::notice::Notice;
@@ -244,7 +244,7 @@ impl App {
                 "done" => self.view.rehearsal = Some(Rehearsal::Done),
                 "stopped" => {
                     let note = task.notes.and_then(|mut notes| notes.pop());
-                    let why = note.unwrap_or_else(|| "It stopped before the end.".into());
+                    let why = note.unwrap_or_else(|| self.shown().orders.ended.stopped.into());
                     self.view.rehearsal = Some(Rehearsal::Failed(why));
                 }
                 _ => {}
@@ -315,6 +315,7 @@ impl App {
             Sees::Lost { why, .. } => {
                 self.look_at_permissions();
                 if !self.is_blocked() {
+                    let why = lost(&why, self.shown());
                     self.unseen = Some(why.clone());
                     self.notify(&Notice::new(self.shown().notices.sees_nothing, why));
                 }

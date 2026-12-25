@@ -20,7 +20,7 @@ use dardo_protocol::brain::{ClientEvent, Incoming, encode_brain};
 use dardo_protocol::media::{self, MediaKind};
 use dardo_system::testing::FakeDesk;
 use dardo_system::{Desk, Display, OwnWindows, Rect};
-use dardo_voice::{Access, Heard, Permission};
+use dardo_voice::{Access, Heard, Permission, Whom};
 use futures_util::future::{LocalBoxFuture, ready};
 use serde_json::Value;
 use tempfile::TempDir;
@@ -508,7 +508,7 @@ pub struct FakeSound {
     microphone: Rc<RefCell<Option<UnboundedSender<Heard>>>>,
     /// Which microphones were opened.
     pub opened: RefCell<Vec<Option<String>>>,
-    others: RefCell<Vec<String>>,
+    others: RefCell<Vec<Whom>>,
     asks: RefCell<Option<Asks>>,
     pub played: RefCell<Vec<i16>>,
     pub read: RefCell<Vec<String>>,
@@ -521,7 +521,7 @@ pub struct FakeSound {
 
 /// Who wants to know the others, and whether they still do.
 struct Asks {
-    told: UnboundedSender<Vec<String>>,
+    told: UnboundedSender<Vec<Whom>>,
     running: Weak<()>,
 }
 
@@ -551,7 +551,8 @@ impl FakeSound {
 
     /// These apps use a microphone from now on, and no other.
     pub fn others_are(&self, names: &[&str]) {
-        self.others.replace(names.iter().map(|name| name.to_string()).collect());
+        let them = names.iter().map(|name| Whom::App(name.to_string())).collect();
+        self.others.replace(them);
         if let Some(asks) = &*self.asks.borrow() {
             let _ = asks.told.send(self.others.borrow().clone());
         }
@@ -581,7 +582,7 @@ impl Sound for FakeSound {
         (Box::new(FakeMicrophone(place.clone())), heard)
     }
 
-    fn others(&self) -> (Running, UnboundedReceiver<Vec<String>>) {
+    fn others(&self) -> (Running, UnboundedReceiver<Vec<Whom>>) {
         let (told, others) = unbounded_channel();
         told.send(self.others.borrow().clone()).unwrap();
         let running = Rc::new(());
