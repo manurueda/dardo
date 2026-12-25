@@ -134,7 +134,7 @@ mod tests {
                 "azure",
                 "azure Microsoft Foundry key in $AZURE_OPENAI_API_KEY, no address",
             ),
-            ("vertex", "vertex Google Vertex AI no key, no address"),
+            ("cloudflare", "cloudflare Cloudflare Workers AI no key, no address"),
             ("ollama", "ollama Ollama 2 models"),
             ("vllm", "vllm vLLM not running"),
         ] {
