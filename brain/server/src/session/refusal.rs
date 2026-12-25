@@ -35,10 +35,10 @@ impl Refusal {
 
     /// As the user reads it.
     pub fn told(&self, texts: &Texts) -> String {
-        let says = &texts.went_wrong;
+        let says = &texts.refused;
         match self {
-            Refusal::Scripted => says.name_a_real_one.to_owned(),
-            Refusal::Acting(ActingError::AnotherAgent) => says.stop_the_other.to_owned(),
+            Refusal::Scripted => says.only_a_script.to_owned(),
+            Refusal::Acting(ActingError::AnotherAgent) => says.another_agent.to_owned(),
             Refusal::Acting(ActingError::Unavailable(why)) => says.home_is_closed(why),
             Refusal::MissingKey(text) | Refusal::Bad(text) => text.clone(),
         }

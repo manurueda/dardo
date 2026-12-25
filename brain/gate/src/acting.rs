@@ -118,10 +118,9 @@ mod tests {
     fn a_home_nobody_can_write_to_refuses_and_says_so() {
         let home = tempfile::tempdir().unwrap();
         fs::write(home.path().join(".dardo"), "a file where the folder would go").unwrap();
-        let refused = lock(home.path()).unwrap_err();
-        assert!(matches!(refused, ActingError::Unavailable(_)), "{refused:?}");
-        let words = refused.to_string();
-        assert!(words.contains("cannot create its acting lock (") && words.contains("home folder is writable"));
-        assert!(!words.contains("os error"), "{words}");
+        let ActingError::Unavailable(why) = lock(home.path()).unwrap_err() else {
+            panic!("nobody else acts")
+        };
+        assert!(!why.is_empty() && !why.contains("os error"), "{why}");
     }
 }

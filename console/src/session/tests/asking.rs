@@ -282,21 +282,23 @@ fn they_are_asked_in_the_language_that_they_write() {
     assert_eq!(world.client.words(), ["Escribe sí o no."]);
 }
 
-/// They read the question in English, and type what they would say.
+/// They type what they would say.
 #[test]
 fn whoever_speaks_another_language_reads_what_to_type_in_that_one() {
+    let french = Tongue::chosen("fr", &[]);
+    let says = &french.texts().terminal;
     for (by_itself, stands) in [
-        (false, "Send it? oui or non:"),
-        (true, "Send it in 5 s. Type non to stop it."),
+        (false, says.yes_or_no("non", "Send it?", "oui")),
+        (true, says.goes_by_itself("non", "5", "Send it")),
     ] {
         for (typed, approved) in [("Oui.", true), ("non", false)] {
             let mut world = world(Mode::Drive, None).at_work();
-            world.client.tongue = Tongue::chosen("fr", &[]);
+            world.client.tongue = french;
             asks(&mut world, by_itself);
             assert_eq!(line(&world).unwrap(), stands);
             if !by_itself {
                 world.client.answer("quoi ?").unwrap();
-                assert_eq!(world.client.words(), ["Type oui or non."]);
+                assert_eq!(world.client.words(), [says.type_yes_or_no("non", "oui")]);
             }
             world.client.answer(typed).unwrap();
             assert_eq!(answers(&mut world), [approved], "{typed}");

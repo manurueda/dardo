@@ -1390,20 +1390,22 @@ not_confirmed = "Hecho, pero no lo he podido comprobar"
 did_not_run = "Eso no ha funcionado"
 # en: Another agent is acting
 another_agent = "Hay otro agente trabajando"
-# en: Cannot create the acting lock
+# en: I could not begin
 cannot_begin = "No he podido ponerme a trabajar"
 # en: I could not hear that
 not_heard = "No te he oído bien"
 # en: This model only replays a script
 only_a_script = "Este modelo solo repite un guion"
+# en: That did not work
+did_not_work = "Eso no ha funcionado"
+
+[refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
-stop_the_other = "Otro agente de Dardo está actuando en este ordenador. Páralo primero (Esc dos veces, o Parar en la app) y vuelve a intentarlo."
+another_agent = "Otro agente de Dardo está actuando en este ordenador. Páralo primero (Esc dos veces, o Parar en la app) y vuelve a intentarlo."
 # en: Dardo cannot write in your home folder ({why}), so it does nothing. Make it writable, then try again.
 home_is_closed = "Dardo no puede escribir en tu carpeta de inicio ({why}), así que no hace nada. Dale permiso y vuelve a intentarlo."
 # en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
-name_a_real_one = "Este modelo solo repite un guion, y lo hace en un ensayo. Pon uno de verdad como provider en ~/.config/dardo/config.toml."
-# en: That did not work
-did_not_work = "Eso no ha funcionado"
+only_a_script = "Este modelo solo repite un guion, y lo hace en un ensayo. Pon uno de verdad como provider en ~/.config/dardo/config.toml."
 
 [hearing]
 # en: No speech heard

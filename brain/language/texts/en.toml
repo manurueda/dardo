@@ -964,14 +964,16 @@ many_steps = "Ran out of steps before finishing"
 not_confirmed = "Done, but I could not confirm it"
 did_not_run = "That command did not run"
 another_agent = "Another agent is acting"
-cannot_begin = "Cannot create the acting lock"
+cannot_begin = "I could not begin"
 not_heard = "I could not hear that"
 only_a_script = "This model only replays a script"
-# All of it, under three of those lines.
-stop_the_other = "Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again."
-home_is_closed = "Dardo cannot write in your home folder ({why}), so it does nothing. Make it writable, then try again."
-name_a_real_one = "This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml."
 did_not_work = "That did not work"
+
+# Why Dardo does nothing at all: the whole of it, under the line for that in [went_wrong].
+[refused]
+another_agent = "Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again."
+home_is_closed = "Dardo cannot write in your home folder ({why}), so it does nothing. Make it writable, then try again."
+only_a_script = "This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml."
 
 # Why Dardo did not understand what they said while they held the keys, in one line beside the companion.
 [hearing]
