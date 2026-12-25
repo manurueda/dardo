@@ -3,7 +3,6 @@
 
 use std::rc::Rc;
 
-use dardo_language::spoken::Texts;
 use dardo_system::Rect;
 use objc2::rc::Retained;
 use objc2::runtime::AnyObject;
@@ -75,18 +74,12 @@ pub(super) struct Pill {
 }
 
 impl Pill {
-    pub fn new(marker: MainThreadMarker, buttons: impl Iterator<Item = Button>, press: &Press, says: &Texts) -> Pill {
+    pub fn new(marker: MainThreadMarker, buttons: impl Iterator<Item = Button>, press: &Press) -> Pill {
         // SAFETY: both are constants of AppKit.
         let (group, button) = unsafe { (NSAccessibilityGroupRole, NSAccessibilityButtonRole) };
         let group = Element::new(marker, group, None);
         let buttons = buttons.map(|which| {
             let element = Element::new(marker, button, Some((which, press.clone())));
-            element.say(match which {
-                Button::Stop => says.stop,
-                Button::No => says.no,
-                Button::Cancel => says.cancel,
-                Button::Yes => says.yes,
-            });
             group.accessibilityAddChildElement(&element);
             (which, element)
         });
@@ -100,6 +93,13 @@ impl Pill {
 
     pub fn has(&self, buttons: impl Iterator<Item = Button>) -> bool {
         buttons.eq(self.buttons.iter().map(|(button, _)| *button))
+    }
+
+    /// What each of its buttons is called.
+    pub fn name(&self, name: impl Fn(Button) -> &'static str) {
+        for (which, element) in &self.buttons {
+            element.say(name(*which));
+        }
     }
 
     /// `main`: the main display.

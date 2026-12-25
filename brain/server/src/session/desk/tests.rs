@@ -11,7 +11,7 @@ use dardo_instant::did_not_run;
 use dardo_kernel::Config;
 use dardo_kernel::testing::{Reply, ScriptedModel};
 use dardo_language::ENGLISH;
-use dardo_live::{Delegated, Failure, News, Note, Ordered, Plan, Step};
+use dardo_live::{Delegated, Failure, LOOK_AT_IT, News, Note, Ordered, Plan, Step};
 use dardo_protocol::Origin;
 use dardo_text::text::len;
 use dardo_text::tongue::Tongue;
@@ -436,6 +436,39 @@ async fn what_an_app_asks_is_for_whoever_ran_the_last_line() {
     desk.begins();
     act("press cmd+w").await;
     assert_eq!(the_app_asks(Some("Save it?")).await, save());
+}
+
+/// The conversation goes on, and what they had asked for is over.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn nobody_looks_for_a_payment_once_the_answer_is_there() {
+    let terms = json!({"mode": "drive", "capabilities": ["payments", "ax.at"]});
+    let (world, live) = world(terms, config());
+    let desk = desk(&world, &live).await;
+    world.app.says_yes.set(true);
+    world.app.there.replace(Some(named("AXButton", "Pay $5")));
+    let ended = || world.app.values("payment.ended", "ended");
+    let pays = async || {
+        desk.begins();
+        let ended = desk.take_turn().unwrap().act("click 10 10").await.unwrap();
+        assert!(ended.ran() && desk.is_paying(), "{ended}");
+        assert_eq!(desk.paid(None), Err(LOOK_AT_IT.into()));
+        world.app.show_screen();
+        let shown = world.place.screen.ring.newest().unwrap();
+        desk.note(Note::Asks(Some(&shown)));
+        assert!(!desk.is_paying());
+    };
+    pays().await;
+    desk.tell(News::Through);
+    sleep(Duration::from_millis(1)).await;
+    assert_eq!(ended(), ["unknown"]);
+    assert!(desk.paid(None).is_err(), "it is too late to say so");
+    desk.tell(heard("buy a ticket to Oslo", false));
+    pays().await;
+    assert_eq!(desk.paid(None), Ok("ok".into()));
+    assert!(desk.paid(None).is_err(), "once is enough");
+    desk.tell(News::Through);
+    sleep(Duration::from_millis(1)).await;
+    assert_eq!(ended(), ["unknown", "paid"]);
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
@@ -958,6 +991,42 @@ async fn a_yes_to_another_question_lifts_no_refusal() {
         assert_eq!(asked.len(), usize::from(!runs));
         assert!(asked.iter().all(|asked| asked.get("by_itself").is_none()), "{asked:?}");
     }
+}
+
+/// Each reply of the model begins anew, and still it knows what it has pressed. What they ask
+/// for next pays as before.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn nobody_pays_twice_in_a_conversation() {
+    let terms = json!({"mode": "drive", "pays": true, "capabilities": ["countdown", "ax.at"]});
+    let (world, live) = world(terms, judged_by_words());
+    world.app.there.replace(Some(named("AXButton", "Buy")));
+    let desk = desk(&world, &live).await;
+    let by_itself = ("Buy it", true);
+    let asks = (
+        "I have pressed “Buy” already, and I can't tell whether it was paid. Buy it? Say “yes, pay”",
+        false,
+    );
+    for (says, looks_first, summary) in [
+        (Some("buy the ticket to Rome"), false, by_itself),
+        (None, true, asks),
+        (Some("again"), true, asks),
+        (Some("buy the ticket to Oslo"), false, by_itself),
+    ] {
+        says.into_iter().for_each(|says| desk.tell(heard(says, false)));
+        let turn = desk.take_turn().unwrap();
+        if looks_first {
+            let refused = turn.act("click 10 10").await.unwrap();
+            assert!(refused.to_string().contains("it may be paid"), "{refused}");
+        }
+        let mut buys = turn.act("click 10 10");
+        assert!(timeout(Duration::from_secs(1), &mut buys).await.is_err());
+        let asked = world.app.heard("confirm.request").pop().unwrap();
+        let is = (asked["summary"].as_str().unwrap(), asked.get("by_itself").is_some());
+        assert_eq!(is, summary, "{says:?}");
+        desk.answer("yes, pay", desk.question().as_ref());
+        assert!(buys.await.unwrap().ran());
+    }
+    assert_eq!(world.app.lines().len(), 4);
 }
 
 /// They read it, so the voice says nothing of it.

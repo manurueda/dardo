@@ -10,7 +10,7 @@ use dardo_kernel::redact::redact;
 use dardo_lines::apps::is_terminal_by_name;
 use dardo_lines::{Element, Point};
 use dardo_live::{
-    ActingTurn, Adds, Before, Delegated, Desk, Eyes, Finder, News, Note, Order, Ordered, Plan, Since, Step,
+    ActingTurn, Adds, Answer, Before, Delegated, Desk, Eyes, Finder, News, Note, Order, Ordered, Plan, Since, Step,
 };
 use dardo_planner::Ended;
 use dardo_protocol::brain::{InkDraw, InkShape, LiveActivity, LiveTranscript, PlanUpdated, Speaker, StepWhy, Unread};
@@ -25,6 +25,7 @@ use super::client::LISTS_WITHIN;
 use super::floor::Turn;
 use super::instant::{Instant, first_step, tab_alone};
 use super::live::LiveMode;
+use super::paying::NOTHING_TO_PAY;
 use super::planning::{Planning, Wanted};
 use super::refusal::BUSY;
 use super::remembered;
@@ -160,7 +161,10 @@ impl Desk for LiveDesk {
                 self.place.client.talks_on();
                 wire.tell(ev::LIVE_TRANSCRIPT, &said(Speaker::Agent, &words, complete));
             }
-            News::Through => wire.tell(ev::LIVE_TRANSCRIPT, &said(Speaker::Agent, "", true)),
+            News::Through => {
+                self.asked.is_over();
+                wire.tell(ev::LIVE_TRANSCRIPT, &said(Speaker::Agent, "", true));
+            }
             News::Voice(sound) => wire.play(&sound),
             News::Hush => {
                 let activity = LiveActivity {
@@ -211,6 +215,10 @@ impl Desk for LiveDesk {
                 self.asked.sees(keys.as_deref());
             }
             Note::Names(line) => self.asked.writes(line),
+            Note::Answered(Answer::Given(words) | Answer::Asked(words)) if !words.trim().is_empty() => {
+                self.asked.is_told();
+            }
+            Note::Answered(_) | Note::Ordered(_) => self.asked.is_over(),
             _ => {}
         }
         self.spoken.notes(note);
@@ -396,6 +404,21 @@ impl Desk for LiveDesk {
 
     fn since_their_yes(&self) -> Since {
         self.asked.since_their_yes()
+    }
+
+    fn is_paying(&self) -> bool {
+        self.asked.paying().is_some_and(|paying| paying.is_unseen())
+    }
+
+    fn paid(&self, why_not: Option<&str>) -> Result<String, String> {
+        let paying = self.asked.paying().ok_or(NOTHING_TO_PAY)?;
+        paying.is_paid(why_not)?;
+        self.asked.is_answered();
+        if why_not.is_none() {
+            return Ok("ok".into());
+        }
+        self.place.stays();
+        Ok(format!("ok{HAS_READ}"))
     }
 
     fn shortcut(&self, says: &str, means: Option<&str>) -> Result<(), String> {

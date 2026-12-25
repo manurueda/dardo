@@ -1,7 +1,7 @@
 //! What answers them is in the language that they speak: how to stop something is
 //! of no use to them in another one.
 
-use dardo_stage::{Asks, Stops};
+use dardo_stage::{Asks, PayWords, Stops};
 use dardo_text::answers::ToSay;
 use dardo_text::tongue::Tongue;
 
@@ -14,6 +14,19 @@ const ESC: &str = "Esc";
 pub fn asks(tongue: Tongue, about: String) -> Asks {
     let &ToSay { no, yes, .. } = tongue.to_say();
     Asks { about, no, yes }
+}
+
+/// What there is to say to a payment, and what its card says in the end.
+pub fn pay_words(tongue: Tongue) -> PayWords {
+    let &ToSay { cancel, pays, .. } = tongue.to_say();
+    let texts = &tongue.texts().payment;
+    PayWords {
+        say: texts.say,
+        no: cancel,
+        yes: pays,
+        paid: texts.paid,
+        cancelled: texts.canceled,
+    }
 }
 
 /// How to stop what is about to happen. `is_heard`: they can say it.
@@ -45,6 +58,28 @@ mod tests {
         assert_eq!(answers(Tongue::SPANISH), ["No", "Sí"]);
         assert_eq!(answers(Tongue::UNKNOWN), ["No", "Yes"]);
         assert_eq!(answers(Tongue::chosen("el", &[])), ["Όχι", "Ναι"]);
+    }
+
+    #[test]
+    fn a_payment_has_words_of_its_own() {
+        let words = |tongue| {
+            let PayWords {
+                say: [before, between, after],
+                no,
+                yes,
+                paid,
+                cancelled,
+            } = pay_words(tongue);
+            (format!("{before}{yes}{between}{no}{after}"), [paid, cancelled])
+        };
+        for (tongue, to_say, ends) in [
+            (Tongue::SPANISH, "Di sí, paga o cancela", ["Pagado", "Cancelado"]),
+            (Tongue::UNKNOWN, "Say yes, pay or cancel", ["Paid", "Canceled"]),
+        ] {
+            assert_eq!(words(tongue), (to_say.to_owned(), ends));
+        }
+        let PayWords { no, yes, .. } = pay_words(Tongue::chosen("de", &[]));
+        assert_eq!([yes, no], ["ja, bezahlen", "stopp"]);
     }
 
     #[test]

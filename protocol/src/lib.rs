@@ -58,6 +58,10 @@ pub mod ev {
     /// Both only to an app with the `orders` capability.
     pub const ORDER_BEGAN: &str = "order.began";
     pub const ORDER_ENDED: &str = "order.ended";
+    /// All three only to an app with the `payments` capability.
+    pub const PAYMENT_BEGAN: &str = "payment.began";
+    pub const PAYMENT_SEEN: &str = "payment.seen";
+    pub const PAYMENT_ENDED: &str = "payment.ended";
 }
 
 pub const CLIENT_TO_BRAIN: [&str; 19] = [
@@ -81,7 +85,7 @@ pub const CLIENT_TO_BRAIN: [&str; 19] = [
     ev::RECORD_SET,
     ev::DRAW_EVENT,
 ];
-pub const BRAIN_TO_CLIENT: [&str; 19] = [
+pub const BRAIN_TO_CLIENT: [&str; 22] = [
     ev::SESSION_CREATED,
     ev::LABEL_UPDATED,
     ev::COMMANDS,
@@ -101,6 +105,9 @@ pub const BRAIN_TO_CLIENT: [&str; 19] = [
     ev::TOKENS_TODAY,
     ev::ORDER_BEGAN,
     ev::ORDER_ENDED,
+    ev::PAYMENT_BEGAN,
+    ev::PAYMENT_SEEN,
+    ev::PAYMENT_ENDED,
 ];
 
 /// What the apps of this repository can do: answer what accessibility lists,
@@ -303,6 +310,23 @@ pub struct ConfirmRequest {
     /// want of it for the rest.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pays: Option<bool>,
+    /// What the page says of that money. It is there whenever `pays` is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub payment: Option<Payment>,
+}
+
+/// What is known of a payment that they are asked about, as the page says it.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Payment {
+    /// As it is written there: "18,40 €".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub amount: Option<String>,
+    /// Who gets it: a shop, a person.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub to: Option<String>,
+    /// What else there is to say of it: "2 bags of coffee", "Before: $18.40".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub what: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
@@ -412,6 +436,9 @@ pub enum BrainEvent {
     TokensToday(brain::Tokens),
     OrderBegan(brain::OrderBegan),
     OrderEnded(brain::Order),
+    PaymentBegan(brain::PaymentBegan),
+    PaymentSeen(brain::PaymentSeen),
+    PaymentEnded(brain::PaymentEnded),
 }
 
 impl BrainEvent {
@@ -440,6 +467,9 @@ impl BrainEvent {
             ev::TOKENS_TODAY => BrainEvent::TokensToday(data(&env)?),
             ev::ORDER_BEGAN => BrainEvent::OrderBegan(data(&env)?),
             ev::ORDER_ENDED => BrainEvent::OrderEnded(data(&env)?),
+            ev::PAYMENT_BEGAN => BrainEvent::PaymentBegan(data(&env)?),
+            ev::PAYMENT_SEEN => BrainEvent::PaymentSeen(data(&env)?),
+            ev::PAYMENT_ENDED => BrainEvent::PaymentEnded(data(&env)?),
             other => return Err(format!("unknown event {other}")),
         })
     }

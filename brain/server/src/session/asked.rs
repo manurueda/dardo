@@ -5,12 +5,13 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use dardo_gate::{AskedFor, Asks, Effects, Reply, approves, asks_first, is_yes_or_no, reader, refers_back};
+use dardo_gate::{AskedFor, Asks, Effects, Reply, approves, asks_first, is_still, is_yes_or_no, reader, refers_back};
 use dardo_lines::Element;
 use dardo_live::{Since, names_it};
 use dardo_text::text::{len, suffix};
 
 use super::agreed::Agreed;
+use super::paying::Paying;
 
 /// Of what the user said, in characters. They see the end of it.
 pub const MAX_WORDS: usize = 400;
@@ -97,6 +98,24 @@ struct Said {
     settled: Effects,
 }
 
+/// What was pressed to pay.
+struct Pressed {
+    /// If anybody knows it.
+    button: Option<Element>,
+    /// The model wanted to press it again, and has heard that it may be paid.
+    is_told: bool,
+    /// It looks like a step on the way to what came after it. Nobody knows that it was one.
+    is_behind: bool,
+}
+
+impl Pressed {
+    /// This one is called the same, and it is where that one was.
+    fn is(&self, button: &Element) -> bool {
+        let then = self.button.as_ref();
+        then.is_some_and(|then| is_still(then, button) && then.area.is_where(button.area))
+    }
+}
+
 #[derive(Default)]
 pub struct Asked {
     /// Of one request, with what they said about it since.
@@ -121,6 +140,10 @@ pub struct Asked {
     agreed: RefCell<Option<Agreed>>,
     /// Since the model last saw the screen a line may have brought another chat.
     is_elsewhere: Cell<bool>,
+    /// What was pressed to pay for their last request. Nobody knows what came of it.
+    pressed: RefCell<Vec<Pressed>>,
+    /// The payment that they were asked about last, for an app that shows what comes of it.
+    paying: RefCell<Option<Rc<Paying>>>,
 }
 
 impl Asked {
@@ -263,6 +286,100 @@ impl Asked {
     /// The model sees what its lines did.
     pub fn looks(&self) {
         self.is_elsewhere.set(false);
+        if let Some(paying) = self.paying() {
+            paying.is_seen();
+        }
+    }
+
+    /// They are asked about another payment, or about the same one at another price.
+    pub fn pays(&self, paying: Option<Rc<Paying>>) {
+        if let Some(before) = self.paying.replace(paying) {
+            before.is_followed();
+        }
+    }
+
+    pub fn paying(&self) -> Option<Rc<Paying>> {
+        self.paying.borrow().clone()
+    }
+
+    /// Nobody works for what they asked for any more, nor looks what came of it.
+    pub fn is_over(&self) {
+        self.paying.take();
+    }
+
+    /// The same: it is done, and nobody was asked to look what came of a payment.
+    pub fn is_done(&self) {
+        if let Some(paying) = self.paying.take() {
+            paying.is_left();
+        }
+    }
+
+    /// The same, and the model has said to them what there is to say.
+    pub fn is_told(&self) {
+        if let Some(paying) = self.paying.take() {
+            paying.is_told();
+        }
+    }
+
+    /// This is pressed now, and money goes out by it.
+    pub fn presses_to_pay(&self, button: Option<&Element>) {
+        self.pressed.borrow_mut().push(Pressed {
+            button: button.cloned(),
+            is_told: false,
+            is_behind: false,
+        });
+    }
+
+    /// That one was not after all.
+    pub fn was_not_pressed(&self) {
+        self.pressed.borrow_mut().pop();
+    }
+
+    /// Of a window that shows all of this the model wants to press `button` next. When nothing is
+    /// there that was pressed before, that was a step on the way to it, as "Buy now" is to
+    /// "Place order".
+    pub fn goes_on_to(&self, button: &Element, listed: &[Element]) {
+        let shows = |it: &Element| listed.iter().any(|one| is_still(it, one));
+        let mut pressed = self.pressed.borrow_mut();
+        let mut last = pressed.iter().filter(|it| !it.is_behind).map(|it| it.button.as_ref());
+        let is_behind = last.all(|it| it.is_some_and(|it| !is_still(it, button) && !shows(it)));
+        if is_behind && shows(button) {
+            pressed.iter_mut().for_each(|it| it.is_behind = true);
+        }
+    }
+
+    /// The model wants to use `button` next, and it was pressed to pay before: that was no step on the way to anything.
+    /// The page has gone back to the basket, or they are at it for the second time, and all of it may be paid.
+    pub fn comes_back_to(&self, button: &Element) {
+        let mut pressed = self.pressed.borrow_mut();
+        let is_it = |it: &Pressed| it.button.as_ref().is_some_and(|it| is_still(it, button));
+        if pressed.iter().any(is_it) {
+            pressed.iter_mut().for_each(|it| it.is_behind = false);
+            // It is the one that they hear of.
+            pressed.sort_by_key(is_it);
+        }
+    }
+
+    /// The page has said what came of it.
+    pub fn is_answered(&self) {
+        self.pressed.take();
+    }
+
+    /// See [`AskedFor::with_a_payment`].
+    pub fn may_be_paid(&self) -> Option<String> {
+        let pressed = self.pressed.borrow();
+        let last = pressed.iter().rfind(|it| !it.is_behind)?;
+        Some(last.button.as_ref().map_or("", Element::name).into())
+    }
+
+    /// Whether this was pressed to pay already, for the model to look. Once.
+    pub fn may_be_paid_by(&self, button: &Element) -> bool {
+        let mut all = self.pressed.borrow_mut();
+        let Some(pressed) = all.iter_mut().find(|it| !it.is_told && it.is(button)) else {
+            return false;
+        };
+        pressed.is_told = true;
+        true
     }
 
     /// `asked`: what they asked for with these words, which can be those of a model.
@@ -376,6 +493,9 @@ impl Asked {
             if !goes_on && !is_yes_or_no(words) {
                 // They want something else now.
                 self.agreed.take();
+                if !refers_back(words) {
+                    self.pressed.take();
+                }
             }
             self.says_of_the_list(words, &AskedFor::in_words(words));
             self.is_clear();
@@ -464,7 +584,10 @@ pub fn end(words: &str) -> &str {
 
 #[cfg(test)]
 mod tests {
+    use std::slice;
+
     use dardo_gate::Effect;
+    use dardo_lines::Area;
     use dardo_lines::testing::element;
 
     use super::*;
@@ -632,6 +755,84 @@ mod tests {
         }
         // They are at that chat, and send what is written there.
         assert!(Asked::once(Cause::request("send it".into())).knows("Bob"));
+    }
+
+    /// "Pay" is there for each of the bills in a list. What was pressed is known until they
+    /// want something else.
+    #[test]
+    fn knows_what_it_has_pressed_to_pay() {
+        let pay = |y| Element {
+            area: Area { x: 10, y, w: 80, h: 20 },
+            ..element("AXButton", "Pay")
+        };
+        let asked = Asked::default();
+        asked.hear("pay both bills", true, false);
+        assert_eq!((asked.may_be_paid(), asked.may_be_paid_by(&pay(100))), (None, false));
+        asked.presses_to_pay(Some(&pay(100)));
+        assert_eq!(asked.may_be_paid().as_deref(), Some("Pay"));
+        assert!(!asked.may_be_paid_by(&pay(140)), "it is the other bill");
+        assert!(asked.may_be_paid_by(&pay(104)), "it has moved a bit");
+        assert!(!asked.may_be_paid_by(&pay(104)), "the model hears that once");
+        asked.presses_to_pay(None);
+        asked.was_not_pressed();
+        assert_eq!(asked.may_be_paid().as_deref(), Some("Pay"), "the first one was");
+        for (words, goes_on, is_known) in [
+            ("yes", false, true),
+            ("and the letters as well", false, true),
+            ("only the first one", true, true),
+            ("read my mail", false, false),
+        ] {
+            asked.hear(words, true, goes_on);
+            assert_eq!(asked.may_be_paid().is_some(), is_known, "{words}");
+        }
+    }
+
+    #[test]
+    fn a_step_on_the_way_is_behind_them_once_its_button_is_gone() {
+        let [buy, order, search] = ["Buy now", "Place order", "Search"].map(|name| element("AXButton", name));
+        for (pressed, next, listed, is_known) in [
+            (Some(&buy), &order, &[&search, &order][..], false),
+            // It is there still, or it is the same one.
+            (Some(&buy), &order, &[&order, &buy], true),
+            (Some(&buy), &buy, &[&search], true),
+            // They have another window in front.
+            (Some(&buy), &order, &[&search], true),
+            // Nobody knows what it was.
+            (None, &order, &[&order], true),
+        ] {
+            let asked = Asked::default();
+            asked.presses_to_pay(pressed);
+            let listed: Vec<Element> = listed.iter().map(|&it| it.clone()).collect();
+            asked.goes_on_to(next, &listed);
+            assert_eq!(asked.may_be_paid().is_some(), is_known, "{pressed:?}, {listed:?}");
+        }
+    }
+
+    /// The page fell back to the basket, or says for a while that it is at work, and the model clicks on something else
+    /// there. Nobody has said that it is paid, or that it is not.
+    #[test]
+    fn what_they_come_back_to_was_no_step_on_the_way() {
+        let named = |name: &str| element("AXButton", name);
+        let [pay, shop, buy] = ["Pagar 18,40 €", "Volver a la tienda", "Comprar ya"].map(named);
+        let asked = Asked::default();
+        let goes_to = |button: &Element| {
+            asked.comes_back_to(button);
+            asked.goes_on_to(button, slice::from_ref(button));
+            asked.may_be_paid()
+        };
+        asked.presses_to_pay(Some(&pay));
+        assert_eq!(goes_to(&shop), None);
+        // In a second round "Buy now" comes first, and it wipes out nothing.
+        assert_eq!(goes_to(&buy), None);
+        asked.presses_to_pay(Some(&buy));
+        assert_eq!(goes_to(&shop), None);
+        // By now there are two of them in the basket.
+        for again in ["Pagar 36,80 €", "Pagar 18,40 €"] {
+            assert_eq!(goes_to(&named(again)).as_deref(), Some("Pagar 18,40 €"), "{again}");
+        }
+        assert!(asked.may_be_paid_by(&pay), "the model looks at the page first");
+        asked.is_answered();
+        assert_eq!(goes_to(&pay), None, "the page has said what came of it");
     }
 
     #[test]

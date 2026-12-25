@@ -26,8 +26,8 @@ struct Table<'a>(Vec<(&'a str, Node<'a>)>);
 enum Kind<'a> {
     /// As it is.
     Plain,
-    /// Two halves, with the keys between them.
-    Around,
+    /// So many parts, with what is drawn between them.
+    Around(usize),
     /// To be filled in. Some of it may be missing: then the text is another one.
     Filled { gaps: Vec<&'a str>, may_lack: Vec<&'a str> },
 }
@@ -80,7 +80,7 @@ impl<'a> Kind<'a> {
     fn of(text: &Text<'a>) -> Kind<'a> {
         match &text.gaps()[..] {
             [] => Kind::Plain,
-            [gap] if is_drawn(gap) && text.forms.len() == 1 => Kind::Around,
+            gaps if text.forms.len() == 1 && gaps.iter().all(|gap| is_drawn(gap)) => Kind::Around(gaps.len() + 1),
             gaps => Kind::Filled {
                 gaps: gaps.to_vec(),
                 may_lack: text.may_lack(),
@@ -167,7 +167,7 @@ fn type_of(name: &str, table: &Table, out: &mut String) {
         match node {
             Node::Text(text) => match Kind::of(text) {
                 Kind::Plain => fields += &format!("    pub {name}: &'static str,\n"),
-                Kind::Around => fields += &format!("    pub {name}: crate::Around,\n"),
+                Kind::Around(parts) => fields += &format!("    pub {name}: [&'static str; {parts}],\n"),
                 Kind::Filled { gaps, may_lack } => {
                     fields += &format!("    pub(super) {name}: crate::sentence::Sentence,\n");
                     methods += &method(name, &gaps, &may_lack);
@@ -218,9 +218,9 @@ fn method(name: &str, gaps: &[&str], may_lack: &[&str]) -> String {
         (false, []) => "whole()".to_owned(),
         (false, there) => format!("whole_if({})", there.join(" && ")),
     };
-    let (gives_back, fills) = match filled.len() < gaps.len() {
-        true => ("[String; 2]", "around"),
-        false => ("String", "filled"),
+    let (gives_back, fills) = match gaps.len() - filled.len() {
+        0 => ("String".to_owned(), "filled"),
+        drawn => (format!("[String; {}]", drawn + 1), "around"),
     };
     format!(
         "    pub fn {name}(&self{takes}) -> {gives_back} {{\n        crate::sentence::{fills}(self.{name}.{form}, &[{}])\n    }}\n",
@@ -338,10 +338,10 @@ impl Values<'_> {
         let whole = forms.last().map_or("", |(_, words)| *words);
         match Kind::of(text) {
             Kind::Plain => format!("{:?}", read(whole)),
-            Kind::Around => {
-                let (before, drawn) = whole.split_once('{').unwrap_or((whole, ""));
-                let after = drawn.split_once('}').map_or("", |(_, after)| after);
-                format!("[{before:?}, {after:?}]")
+            Kind::Around(_) => {
+                let parts = whole.split('{');
+                let parts = parts.map(|part| part.split_once('}').map_or(part, |(_, after)| after));
+                format!("{:?}", parts.collect::<Vec<_>>())
             }
             Kind::Filled { gaps, .. } => {
                 let gaps: Vec<_> = gaps.into_iter().filter(|gap| !is_drawn(gap)).collect();
@@ -504,6 +504,7 @@ one = \"n = 1\"
 [window]
 quit = \"Quit\"
 to_talk = \"Press {drawn_keys} to talk\"
+say = \"Say {drawn_yes} or {drawn_no}\"
 steps.none = \"No steps\"
 steps.one = \"{count} step\"
 steps.other = \"{count} steps\"
@@ -552,7 +553,8 @@ steps.few = \"{count} kroki\"
         for line in [
             "pub mod window {",
             "    pub quit: &'static str,",
-            "    pub to_talk: crate::Around,",
+            "    pub to_talk: [&'static str; 2],",
+            "    pub say: [&'static str; 3],",
             "    pub(super) steps: crate::sentence::Sentence,",
             "    pub fn steps(&self, count: u64) -> String {",
             "        crate::sentence::filled(self.steps.after(count), &[&count.to_string()])",
@@ -563,6 +565,7 @@ steps.few = \"{count} kroki\"
             "    pub versions: &'static [crate::news::Version],",
             "const FORM_EN: fn(u64) -> usize = |n| if matches!(n, 1..=1) { 0 } else { 1 };",
             "to_talk: [\"Press \", \" to talk\"],",
+            "say: [\"Say \", \" or \", \"\"],",
             "crate::learn::Thing { says: \"Put milk on my list\", does: \"\", how: crate::learn::How::Tried },",
             "crate::news::Version { number: \"0.4.8\", date: crate::news::on(2026, 12, 5), new: &[",
             "\"A new look\",",

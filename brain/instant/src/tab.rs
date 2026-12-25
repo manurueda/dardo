@@ -82,7 +82,8 @@ const PLACES: [&str; 9] = [
     "noveno|novena|ninth",
 ];
 /// One to nine, as those who speak the others that Dardo hears say them. Only for them: "um" is one in Portuguese, and in
-/// English a pause. Left out is what is also a sigh or a small word, such as the Korean "이" and the Japanese "に".
+/// English a pause. What is a number to everybody, "drei" or "numero tre", is read by `in_english`. Left out is what is
+/// also a sigh or a small word, such as the Korean "이" and the Japanese "に".
 #[rustfmt::skip]
 const NUMBERS_OF: [(Language, [&str; 9]); 12] = [
     (Language::French, ["un|une", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf"]),
@@ -194,8 +195,8 @@ pub fn number_alone(said: &str, speaks: Option<Language>) -> Option<u8> {
     counted(number).filter(|_| fits_any(&ways, before)).or_else(in_theirs)
 }
 
-/// "Vete al tap dos", "go to the second tab": of the window in front. "Terminal
-/// dos" is one of the terminal, whatever is in front.
+/// "Vete al tap dos", "go to the second tab", "the last tab": of the window in
+/// front. "Terminal dos" is one of the terminal, whatever is in front.
 pub fn numbered(words: &[&str], app: Option<&str>) -> Option<Intent> {
     let (number, before) = words.split_last()?;
     let of_the_terminal = [
@@ -219,6 +220,7 @@ pub fn numbered(words: &[&str], app: Option<&str>) -> Option<Intent> {
     let nth = match words {
         _ if fits_any(&by_number, before) => counted(number).map(Nth::At),
         [before @ .., place, "tab" | "tap" | "pestana"] if fits_any(&by_place, before) => placed(place),
+        _ if fits_any(&["[the] last tab", "[la|el] ultima|ultimo tab|tap|pestana"], words) => Some(Nth::Last),
         _ => None,
     }?;
     match app? {
@@ -227,12 +229,43 @@ pub fn numbered(words: &[&str], app: Option<&str>) -> Option<Intent> {
     }
 }
 
+/// "Vete a la tres", "go to the fourth": enough where the terminal is in front,
+/// whose tabs are called by their number. The ear also writes "vete la tres".
+pub fn numbered_there(words: &[&str], app: Option<&str>) -> Option<Intent> {
+    let by_number = [
+        "ve a|al|la|el [la|el] [numero]",
+        "cambia|pasa|salta|vuelve a|al [la|el] [numero]",
+        "go|switch|jump|change [back] to [number]",
+    ];
+    // Not "vuelve a la última": that may be the one where they were last.
+    let by_place = [
+        "ve a|al|la|el [la|el]",
+        "cambia|pasa|salta a|al [la|el]",
+        "go|switch|jump|change to the",
+    ];
+    let words = match words {
+        [bare @ .., "one"] if bare.last().is_some_and(|place| placed(place).is_some()) => bare,
+        _ => words,
+    };
+    let (nth, before) = words.split_last()?;
+    // "Go to seis" was said in another language, where it can be the time.
+    let is_spanish = NUMBERS.iter().any(|way| way.split('|').next() == Some(*nth));
+    let is_meant = !(is_spanish && matches!(before, ["go" | "switch" | "jump" | "change", ..]));
+    let number = counted(nth)
+        .map(Nth::At)
+        .filter(|_| is_meant && fits_any(&by_number, before));
+    let nth = number.or_else(|| placed(nth).filter(|_| fits_any(&by_place, before)))?;
+    app.is_some_and(is_terminal_by_name).then(|| in_the_terminal(nth))
+}
+
 /// "A la segunda", right after they went to another one, which was one of the
 /// terminal or of a browser.
 pub fn numbered_again(words: &[&str], of_the_terminal: bool) -> Option<Intent> {
     let place = match words {
         [before @ .., place, "one"] if fits("[go to] the", before) => place,
         [before @ .., place] if fits("[ve] a|al [la|el]", before) || fits("[go to] the", before) => place,
+        // All others by their place may be of something else.
+        [.., last] if fits("[la|el] ultima|ultimo", words) => last,
         _ => return None,
     };
     let nth = placed(place)?;

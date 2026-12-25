@@ -2,7 +2,6 @@
 
 use std::time::Instant;
 
-use dardo_language::texts;
 use dardo_system::{Display, Point, Rect};
 
 use super::cover::Cover;
@@ -57,12 +56,12 @@ impl OnCompanion {
         };
         let pill = self.pill.take().filter(|pill| pill.has(which()));
         let pill = pill.unwrap_or_else(|| {
-            let says = &texts(setting.shown_in).spoken;
-            let pill = Pill::new(setting.marker, which(), press, says);
+            let pill = Pill::new(setting.marker, which(), press);
             self.cover.tell_of([pill.part()]);
             pill
         });
         let pill = self.pill.insert(pill);
+        pill.name(|button| announcer::name(scene, button));
         pill.tell(
             announcer::buttons(scene, now),
             area,
@@ -87,14 +86,17 @@ impl OnCompanion {
 
     /// Where there is something to read or to press.
     pub fn areas(&self) -> impl Iterator<Item = Rect> {
-        [self.painter.says(), self.painter.pressed()].into_iter().flatten()
+        let painter = &self.painter;
+        [painter.says(), painter.pressed(), painter.card()]
+            .into_iter()
+            .flatten()
     }
 
     /// The part of the pill at a place, and all of the pill.
     pub fn at(&self, place: Point) -> Option<(Target, Rect)> {
-        let pill = self.painter.pressed()?.grown(2.0);
+        let mut pills = self.painter.catches().map(|area| area.grown(2.0));
+        let pill = pills.find(|area| area.contains(place))?;
         let button = self.painter.buttons().find(|(_, area)| area.contains(place));
-        let on = Target::Pill(button.map(|(button, _)| button));
-        pill.contains(place).then_some((on, pill))
+        Some((Target::Pill(button.map(|(button, _)| button)), pill))
     }
 }

@@ -1,7 +1,7 @@
 //! What is filled in: `{version}` in "Updated to {version}".
 
 /// A gap begins so whose place has something drawn, such as keys in "{drawn_keys}". The text is
-/// in two halves around that.
+/// in two parts around that.
 const DRAWN: &str = "drawn_";
 /// The number that says which form the text has.
 pub(crate) const COUNT: &str = "count";

@@ -87,15 +87,21 @@ pub(crate) fn wrong(said: &str, text: &Text, form: Form, numbers: &[u64], room: 
     if let Some(gap) = english.iter().find(|gap| !there.contains(gap) && !is_clear(gap)) {
         return Some(format!("{{{gap}}} is missing"));
     }
-    let drawn = parts
-        .iter()
-        .filter(|part| matches!(part, Part::Gap(gap) if is_drawn(gap)));
-    if drawn.count() > 1 {
-        return Some("what is drawn can be there only once".into());
+    // The program draws one after another, and knows no names.
+    if drawn(&parts) != drawn(&gaps::parts(text.english(form)).unwrap_or_default()) {
+        return Some("what is drawn is there twice, or in another order than in English".into());
     }
     let letters = width(&parts);
     room.filter(|room| letters > *room)
         .map(|room| format!("it is {letters} letters long, and there is room for {room}"))
+}
+
+fn drawn<'a>(parts: &[Part<'a>]) -> Vec<&'a str> {
+    let gaps = parts.iter().filter_map(|part| match part {
+        Part::Gap(gap) if is_drawn(gap) => Some(*gap),
+        Part::Gap(_) | Part::Words(_) => None,
+    });
+    gaps.collect()
 }
 
 /// Catalan has one between two of its letters: "cancel·la".
@@ -282,6 +288,7 @@ waits.one = \"A minute\"
 waits.other = \"{count} minutes\"
 tried = true
 took = \"{ms} ms\"
+say = \"Say {drawn_yes} or {drawn_no}\"
 ";
 
     /// What is said of a variant of English with these lines in it.
@@ -301,6 +308,7 @@ took = \"{ms} ms\"
             "waits.one = \"{count} Minute\"\nwaits.other = \"{count} Minuten\"",
             "updated = \"Cancel·la {version}\"",
             "quit = \"終わりだ\"",
+            "say = \"{drawn_yes}か{drawn_no}と言って\"",
         ] {
             assert_eq!(told(lines), [""; 0], "{lines}");
         }
@@ -336,6 +344,14 @@ took = \"{ms} ms\"
             (
                 "took = \"nach {ms} ms\"",
                 "took: it is 11 letters long, and there is room for 8",
+            ),
+            (
+                "say = \"{drawn_no} oder {drawn_yes}\"",
+                "say: what is drawn is there twice, or in another order than in English",
+            ),
+            (
+                "say = \"{drawn_yes}, {drawn_yes}, {drawn_no}\"",
+                "say: what is drawn is there twice, or in another order than in English",
             ),
         ] {
             assert_eq!(told(line), [format!("xx.toml:5: window.{what}")], "{line}");

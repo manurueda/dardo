@@ -4,6 +4,7 @@
 //! No network, instant, and conservative on purpose: the check the gate falls
 //! back to when no decider answers, and its floor under one that does.
 
+use std::borrow::Cow;
 use std::cmp::Reverse;
 use std::sync::LazyLock;
 
@@ -33,10 +34,12 @@ static BACKS_OUT: LazyLock<Regex> = LazyLock::new(|| {
 static MOVES_MONEY: LazyLock<Regex> = LazyLock::new(|| any_word(&tables::MOVES_MONEY.join("|")));
 static AMOUNT: LazyLock<Regex> = LazyLock::new(|| {
     let (signs, currencies) = (tables::CURRENCY_SIGNS, tables::CURRENCIES);
-    // "1 234,56" is one number.
-    let number = r"(?:\d{1,3}(?:[ .,'’]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d+)?)";
+    // "1 234,56" is one number, and so is "1,29,999" in India.
+    let number = r"(?:\d{1,2}(?:,\d{2})+,\d{3}(?:\.\d{1,2})?|\d{1,3}(?:[ .,'’]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d+)?)";
+    // Whose dollars or reals they are: "US$5", "R$ 5".
+    let of = r"(?-i:\b(?:A|AU|C|CA|HK|MX|NT|NZ|R|RD|S|SG|US))?";
     build(&format!(
-        r"(?i)[{signs}]\s?{number}|\b{number}\s?(?:[{signs}]|(?:{currencies})\b)"
+        r"(?i)(?:{of}\$|[{signs}])\s?{number}|\b\d+€\d{{2}}\b|\b{number}\s?(?:[{signs}]|(?:{currencies})\b)"
     ))
 });
 static MONEY: LazyLock<Regex> = LazyLock::new(|| {
@@ -207,22 +210,27 @@ pub(crate) fn has_an_amount(text: &str) -> bool {
     AMOUNT.is_match(text)
 }
 
+/// Nobody pays "0,00 €", and what they say yes to there comes later.
+pub(crate) fn is_some_money(amount: &str) -> bool {
+    amount.contains(|c: char| c.is_numeric() && c != '0')
+}
+
+/// The same amount, however it is spaced.
+pub(crate) fn is_as_much(one: &str, other: &str) -> bool {
+    let bare = |amount: &str| amount.split_whitespace().collect::<String>();
+    bare(one) == bare(other)
+}
+
+pub(crate) fn without_amounts(text: &str) -> Cow<'_, str> {
+    AMOUNT.replace_all(text, " ")
+}
+
 /// The amount of money in a text. `None`: there is none, or nobody can tell which of
 /// several counts.
 pub(crate) fn amount(text: &str) -> Option<&str> {
     let mut found = amounts(text);
     let first = found.next()?;
     found.all(|other| other == first).then_some(first)
-}
-
-/// The amount of money in a text and who gets it: `$5` and `Ana` in "Pay $5 to Ana". Who it
-/// is begins with a capital letter or an @, as nothing in "Pay $5 to continue" does.
-pub(crate) fn amount_to(text: &str) -> Option<(&str, &str)> {
-    static WHO: LazyLock<Regex> = LazyLock::new(|| build(r"^ (?:to|a|al) ([\p{Lu}@][^.:;?!¿\n]*)"));
-    let amount = amount(text)?;
-    let behind = &text[text.rfind(amount)? + amount.len()..];
-    let who = WHO.captures(behind)?.get(1)?.as_str();
-    Some((amount, who.trim_end()))
 }
 
 /// The words of a button in small letters without accents, and without its

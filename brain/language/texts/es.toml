@@ -1096,6 +1096,8 @@ go_on = "Sigo adelante"
 
 # en: {does} in {place}
 in_place = "{does} en {place}"
+# en: {does} for {amount}
+for_amount = "{does} por {amount}"
 # en: {does} and send it
 and_send = "{does} y lo envío"
 # en: {does} in Dardo
@@ -1111,6 +1113,10 @@ pay_again = "Para pagar, di {pays}. {question}"
 to_pay = "Para pagar, di {pays}"
 # en: I paid nothing: the payment is no longer on the screen.
 nothing_paid = "No he pagado nada: el pago ya no está en la pantalla."
+# en: I have pressed {it} already, and I can't tell whether it was paid.
+may_be_paid = "Ya he pulsado {it} y no sé si se ha pagado."
+# en: I have pressed something already, and I can't tell whether it was paid.
+may_be_paid_unnamed = "Ya he pulsado algo y no sé si se ha pagado."
 
 # en: I heard {heard}. {question}
 heard = "He oído {heard}. {question}"
@@ -1119,6 +1125,28 @@ yes_or_no = "¿{yes} o {no}?"
 
 # en: Forget all that you told me to remember?
 forget_all = "¿Olvido todo lo que me has dicho que recuerde?"
+
+[payment]
+# en: Say {drawn_yes} or {drawn_cancel}
+say = "Di {drawn_yes} o {drawn_cancel}"
+# en: Before: {amount}
+before = "Antes {amount}"
+# en: {who} asks for this
+asked_by = "Lo pide {who}"
+# en: Before: {amount}. {who} asks for this
+before_and_asked_by = "Antes {amount}. Lo pide {who}"
+# en: Paid
+paid = "Pagado"
+# en: Canceled
+canceled = "Cancelado"
+# en: It was not paid. {why}
+not_paid = "No se ha pagado. {why}"
+# en: The payment is no longer on the screen.
+is_gone = "El pago ya no está en la pantalla."
+# en: I did not press the button.
+not_pressed = "No he pulsado el botón."
+# en: I can't tell whether it was paid.
+paid_or_not = "No sé si se ha pagado."
 
 [messages]
 # en: {count} message. Shall I send it?
@@ -1492,6 +1520,8 @@ cancel = "Cancelar"
 yes = "Sí"
 # en: No
 no = "No"
+# en: Paid: {amount}
+paid = "Pagado: {amount}"
 
 # en: What did not work
 failure = "Lo que no ha funcionado"
@@ -2073,6 +2103,44 @@ today = "{number}, hoy"
 yesterday = "{number}, ayer"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.86"]
+# en: Buy it
+new.buy_it.says = "Cómpralo"
+# en: A card: how much, and which shop
+new.buy_it.does = "Una tarjeta: cuánto es y en qué tienda"
+# en: At the last button of a shop
+new.buy_it.first = "En el último botón de una tienda"
+# en: Only “yes, pay” pays: after a “yes” alone the words nod
+better.only_yes_pay = "Solo «sí, paga» paga: con un «sí» a secas no pasa nada"
+# en: If the price changes while it waits, it asks again
+better.price_changes = "Si el precio cambia mientras espera, vuelve a preguntar"
+# en: “Paid” shows only when the shop confirms the order
+better.shows_paid = "«Pagado» solo sale cuando la tienda confirma el pedido"
+
+[news."0.4.85"]
+# en: Go to the third
+new.go_to_third.says = "Ve a la tercera"
+# en: That tab: its number is enough
+new.go_to_third.does = "Esa pestaña: basta con su número"
+# en: In the terminal
+new.go_to_third.first = "En la terminal"
+# en: Go to the next one
+new.go_to_next.says = "Ve a la siguiente"
+# en: “Go to the previous one” goes back
+new.go_to_next.does = "«Vuelve a la anterior» vuelve"
+# en: After going to a tab
+new.go_to_next.first = "Después de ir a una pestaña"
+# en: It never pays a second time by itself: it asks you
+better.never_pays_again = "Nunca paga una segunda vez por su cuenta: te pregunta"
+# en: A tab by its number: “tab three”, in all 14 languages
+better.tab_by_number = "Una pestaña por su número: «pestaña tres», en 14 idiomas"
+# en: After a search it goes on at once
+better.after_a_search = "Después de buscar sigue sin esperar"
+
+[news."0.4.84"]
+# en: With two Anas it asks which one, also at “At once”
+better.which_ana = "Si hay dos Anas, pregunta a cuál, también en «Al momento»"
 
 [news."0.4.83"]
 # en: Yes to all

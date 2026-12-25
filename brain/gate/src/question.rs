@@ -14,6 +14,7 @@ use dardo_lines::apps::is_browser;
 use dardo_lines::keys::has_line_break;
 use dardo_lines::way::titles;
 use dardo_lines::{Button, Command, Deed, Element, Hold, Verb, clean};
+use dardo_protocol::Payment;
 use dardo_text::text::prefix;
 use dardo_text::tongue::Tongue;
 use regex::Regex;
@@ -24,9 +25,13 @@ use crate::effect::{Effect, Effects};
 use crate::fields::{is_mail, is_password, is_row, is_terminal, keeps_return, reader, takes_text};
 use crate::keys::{Held, is_delete_key, is_focus_key, keys_of};
 use crate::linear::build;
-use crate::words::{amount, amount_to, effects, is_for_a_message, only_words, what_goes};
+use crate::payment::{costs_more_than_a_sum, paid_by};
+use crate::sum::Money;
+use crate::words::{amount, effects, is_for_a_message, only_words, what_goes};
 
-const NAME_CHARS: usize = 40;
+pub(crate) const NAME_CHARS: usize = 40;
+/// Of a name that is about money. They say yes to all of that.
+const MONEY_CHARS: usize = 80;
 const TEXT_CHARS: usize = 70;
 
 /// The gravest first.
@@ -44,6 +49,36 @@ pub fn to_pay(tongue: Tongue) -> String {
     texts.asks.to_pay(&texts.writing.quoted(tongue.to_say().pays))
 }
 
+/// Before the question about a payment that can be the second one. `pressed`: see
+/// [`AskedFor::with_a_payment`].
+///
+/// [`AskedFor::with_a_payment`]: crate::AskedFor::with_a_payment
+pub(crate) fn may_be_paid(pressed: &str, texts: &Texts) -> String {
+    match pressed {
+        "" => texts.asks.may_be_paid_unnamed.into(),
+        name => texts.asks.may_be_paid(&texts.writing.quoted(&short(name, NAME_CHARS))),
+    }
+}
+
+/// What stands beside the sum on the card of a payment. `before`: the one that they said yes to. Where
+/// there is none the whole question stands there, and that begins with the name of the `program`.
+pub(crate) fn beside_the_sum(
+    sum: Option<&str>,
+    before: Option<&str>,
+    program: Option<&str>,
+    texts: &Texts,
+) -> Option<String> {
+    let says = &texts.payment;
+    let before = before.filter(|before| sum != Some(before));
+    let program = program.filter(|_| sum.is_some());
+    Some(match (before, program) {
+        (Some(before), Some(program)) => says.before_and_asked_by(before, program),
+        (Some(before), None) => says.before(before),
+        (None, Some(program)) => says.asked_by(program),
+        (None, None) => return None,
+    })
+}
+
 /// A line in its turn, and what is known about it.
 pub(crate) struct Line<'a> {
     pub cmd: &'a Command,
@@ -51,6 +86,8 @@ pub(crate) struct Line<'a> {
     pub on: Option<&'a Element>,
     /// What it may do, if anybody knows.
     pub does: Option<&'a Effects>,
+    /// Money may go out by it.
+    pub costs: bool,
     /// The command that it runs, if it is one.
     pub runs: Option<&'a str>,
     /// Before it runs.
@@ -58,6 +95,8 @@ pub(crate) struct Line<'a> {
     pub platform: Platform,
     /// The one it goes to, by the name that it shows.
     pub app: Option<&'a str>,
+    /// What the window in front shows, once somebody has asked for that.
+    pub listed: &'a [Element],
     /// What they are told it in.
     pub texts: &'static Texts,
 }
@@ -217,47 +256,51 @@ impl Line<'_> {
             "" => asks.press_near(&self.name(&on.ancestor)),
             name => asks.press(&self.name(name)),
         };
-        match &*on.dialog {
+        let words = match &*on.dialog {
             "" => words,
             dialog => asks.in_place(&words, &self.name(dialog)),
+        };
+        // What only the window shows is on their card, and whoever cannot see that hears it.
+        let is_new = |sum: &String| !self.listed.is_empty() && !words.contains(sum);
+        match paid_by(on, self.listed).amount.filter(is_new) {
+            Some(sum) => asks.for_amount(&sum, &words),
+            None => words,
         }
     }
 
     /// What a button does whose name says only that. `None`: it says more, or
     /// nobody knows it.
     fn does_by_name(&self, on: &Element) -> Option<String> {
-        static NAMED: LazyLock<Vec<Regex>> = LazyLock::new(|| BUTTONS.iter().map(|it| whole(it.names)).collect());
-        static AGREES: LazyLock<Regex> = LazyLock::new(|| whole(buttons::AGREES));
         let grave = |does: Effect| GRAVE.iter().position(|it| *it == does);
         let by_dialog = effects(&on.dialog);
         let by_dialog = GRAVE.into_iter().find(|does| by_dialog.contains(does));
 
-        if let Some(words) = self.pays_somebody(on.name()) {
-            return Some(words);
+        let payment = paid_by(on, self.listed);
+        if Money::of(on.name()).who().is_some() {
+            return self.pays_them(&payment);
         }
         let name = only_words(on.name())?;
-        let named = NAMED
-            .iter()
-            .position(|names| names.is_match(&name))
-            .map(|i| &BUTTONS[i]);
-        let button: &Named = match named {
+        let button: &Named = match named(&name) {
             // "Transfer" moves files, too.
             Some(own) if own.does == Effect::Pays && self.may(Effect::Sends) && !self.may(Effect::Pays) => return None,
             // "Send" in a dialog about a payment says too little.
             Some(own) if by_dialog.is_some_and(|other| grave(other) < grave(own.does)) => return None,
             Some(own) => own,
             // "OK" does what the dialog says.
-            None if AGREES.is_match(&name) => BUTTONS.iter().find(|it| Some(it.does) == by_dialog)?,
+            None if is_a_yes(&name) => BUTTONS.iter().find(|it| Some(it.does) == by_dialog)?,
             None => return None,
         };
-        if button.does == Effect::Pays
-            && let Some(words) = self.pays_somebody(&on.dialog)
-        {
-            return Some(words);
+        if button.does == Effect::Pays {
+            if let Some(words) = self.pays_them(&payment) {
+                return Some(words);
+            }
+            if payment.amount.is_none() && costs_more_than_a_sum(on) {
+                return None;
+            }
         }
         let about = match button.does {
-            Effect::Deletes => what_goes(&on.dialog).map(|name| self.name(name)),
-            Effect::Pays => amount(on.name()).or_else(|| amount(&on.dialog)).map(str::to_owned),
+            Effect::Deletes => what_goes(&on.dialog).map(|name| self.texts.writing.quoted(&short(name, NAME_CHARS))),
+            Effect::Pays => payment.amount,
             _ => amount(on.name()).map(str::to_owned),
         };
         let kind = match button.is {
@@ -267,10 +310,10 @@ impl Line<'_> {
         Some(kind.told(about.as_deref(), &self.texts.asks))
     }
 
-    /// What it costs and who gets it, when the button or its dialog says both.
-    fn pays_somebody(&self, name: &str) -> Option<String> {
-        let (amount, who) = amount_to(name).filter(|_| effects(name).contains(&Effect::Pays))?;
-        Some(self.texts.asks.pay_to(amount, &self.name(who)))
+    /// What it costs and who gets it, when both are known.
+    fn pays_them(&self, Payment { amount, to, .. }: &Payment) -> Option<String> {
+        let who = self.texts.writing.quoted(to.as_deref()?);
+        Some(self.texts.asks.pay_to(amount.as_deref()?, &who))
     }
 
     /// Nobody knows what is there, only what they asked for.
@@ -301,7 +344,8 @@ impl Line<'_> {
 
     /// In its quotes, as all that is not in our words.
     fn name(&self, name: &str) -> String {
-        self.texts.writing.quoted(&short(name, NAME_CHARS))
+        let most = if self.costs { MONEY_CHARS } else { NAME_CHARS };
+        self.texts.writing.quoted(&short(name, most))
     }
 
     fn text(&self, text: &str) -> String {
@@ -312,6 +356,19 @@ impl Line<'_> {
 /// On a PC a chat may be written in a document.
 fn is_written_in(element: &Element) -> bool {
     takes_text(element) || keeps_return(element)
+}
+
+/// What a button does that is called just so, as [`only_words`] writes it.
+pub(crate) fn named(name: &str) -> Option<&'static Named> {
+    static NAMED: LazyLock<Vec<Regex>> = LazyLock::new(|| BUTTONS.iter().map(|it| whole(it.names)).collect());
+    let at = NAMED.iter().position(|names| names.is_match(name))?;
+    Some(&BUTTONS[at])
+}
+
+/// It says yes to what stands beside it, and nothing else.
+pub(crate) fn is_a_yes(name: &str) -> bool {
+    static AGREES: LazyLock<Regex> = LazyLock::new(|| whole(buttons::AGREES));
+    AGREES.is_match(name)
 }
 
 /// The whole name is one of these, with a yes before it or a "now" behind it.
@@ -344,10 +401,12 @@ mod tests {
             cmd,
             on,
             does: Some(does),
+            costs: false,
             runs: None,
             held,
             platform: Platform::Macos,
             app: None,
+            listed: &[],
             texts: Tongue::default().texts(),
         }
     }
@@ -518,6 +577,32 @@ mod tests {
                 ..on(&cmd, at, &NOTHING, &held)
             };
             assert_eq!(said(line), [english, spanish], "{keys} in {app:?}");
+        }
+    }
+
+    #[test]
+    fn a_sum_that_only_the_window_shows_is_told_too() {
+        let total = Element {
+            value: "Total: 18,40 €".into(),
+            ..element("AXStaticText", "")
+        };
+        for (name, english, spanish) in [
+            ("Pay now", "Pay 18,40 €", "Pago 18,40 €"),
+            ("Place order", "Pay 18,40 €", "Pago 18,40 €"),
+            (
+                "Zahlungspflichtig bestellen",
+                "Press “Zahlungspflichtig bestellen” for 18,40 €",
+                "Pulso «Zahlungspflichtig bestellen» por 18,40 €",
+            ),
+        ] {
+            let button = element("AXButton", name);
+            let listed = [total.clone(), button.clone()];
+            let (cmd, held) = (line("click 5 5"), Held::default());
+            let line = Line {
+                listed: &listed,
+                ..on(&cmd, Some(&button), &NOTHING, &held)
+            };
+            assert_eq!(said(line), [english, spanish], "{name}");
         }
     }
 
@@ -707,7 +792,18 @@ mod tests {
             ("Pagar 1.250,00 €", "", "Pay 1.250,00 €", "Pago 1.250,00 €"),
             ("Pay now", "", "Make the payment", "Hago el pago"),
             ("Pay", "Total: $41.20", "Pay $41.20", "Pago $41.20"),
-            ("Pay", "$39.00 and $2.20 of taxes", "Make the payment", "Hago el pago"),
+            (
+                "Pay",
+                "$39.00 and $2.20 of taxes",
+                "Press “Pay” in “$39.00 and $2.20 of taxes”",
+                "Pulso «Pay» en «$39.00 and $2.20 of taxes»",
+            ),
+            (
+                "Pagar 3 plazos de 20 €",
+                "",
+                "Press “Pagar 3 plazos de 20 €”",
+                "Pulso «Pagar 3 plazos de 20 €»",
+            ),
             ("Comprar", "", "Buy it", "Lo compro"),
             ("Place your order", "", "Place the order", "Hago el pedido"),
             ("Order", "", "Place the order", "Hago el pedido"),

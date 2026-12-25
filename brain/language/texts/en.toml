@@ -770,6 +770,8 @@ go_on = "Go on"
 
 # One of those, and more: "Type “hello” in “Search”".
 in_place = "{does} in {place}"
+# So much money: "Press “Order now” for 18.40 €".
+for_amount = "{does} for {amount}"
 and_send = "{does} and send it"
 in_dardo = "{does} in Dardo"
 
@@ -784,12 +786,42 @@ pay_again = "To pay, say {pays}. {question}"
 to_pay = "To pay, say {pays}"
 # It went before they answered.
 nothing_paid = "I paid nothing: the payment is no longer on the screen."
+# "it" was pressed for a payment before, and nobody knows what came of that. The question whether to press it again stands
+# behind this. It says neither that it was paid nor that it was not.
+may_be_paid = "I have pressed {it} already, and I can't tell whether it was paid."
+# The same where the button has no name.
+may_be_paid_unnamed = "I have pressed something already, and I can't tell whether it was paid."
 
 # They said something that is neither a yes nor a no. "question" is "yes_or_no", or "to_pay".
 heard = "I heard {heard}. {question}"
 yes_or_no = "{yes} or {no}?"
 
 forget_all = "Forget all that you told me to remember?"
+
+# A card that comes up over the page of a shop, 340 points wide and 214 high. The name of the shop, a large sum such as
+# "18.40 €" and an arrow are on it, or, where no sum is known, one of the questions above. It is about their money, so
+# each of these says as much as the English one and no more: a "yes" alone pays nothing, and "paid" is only what the shop
+# itself has confirmed.
+[payment]
+# One line below the card. Its gaps are two buttons with the words to say, in this order: "Say “yes, pay” or “cancel”".
+# A language that says something behind them has it there, and nothing has to stand before them.
+say = "Say {drawn_yes} or {drawn_cancel}"
+# Small and beside the arrow, in two lines of 27 letters with what is filled in. They said yes to this sum, and now it is
+# another one, which is the large one.
+before = "Before: {amount}"
+# "who" is another program, such as Claude Code.
+asked_by = "{who} asks for this"
+before_and_asked_by = "Before: {amount}. {who} asks for this"
+# The shop has the order. It is the largest word on the card: up to 11 letters have room, and a longer one is smaller.
+paid = "Paid"
+# They said no: nothing is bought. It stands where the words to say were.
+canceled = "Canceled"
+# "why" is a sentence of its own, such as one of the next two.
+not_paid = "It was not paid. {why}"
+is_gone = "The payment is no longer on the screen."
+not_pressed = "I did not press the button."
+# The button was pressed, and nobody knows what came of it.
+paid_or_not = "I can't tell whether it was paid."
 
 # Before several messages go out. One yes lets all of them go, one to each.
 [messages]
@@ -1034,6 +1066,8 @@ stop = "Stop"
 cancel = "Cancel"
 yes = "Yes"
 no = "No"
+# The shop has the order: "Paid: 18.40 €".
+paid = "Paid: {amount}"
 
 # Cards, by what is on them.
 failure = "What did not work"
@@ -1418,6 +1452,33 @@ is_better = "Better"
 today = "{number}, today"
 yesterday = "{number}, yesterday"
 dated = "{number}, {date}"
+
+[news."0.4.86"]
+date = 2026-12-25
+new.buy_it.says = "Buy it"
+new.buy_it.does = "A card: how much, and which shop"
+new.buy_it.first = "At the last button of a shop"
+# "yes, pay" and "yes" are what they say.
+better.only_yes_pay = "Only “yes, pay” pays: after a “yes” alone the words nod"
+better.price_changes = "If the price changes while it waits, it asks again"
+better.shows_paid = "“Paid” shows only when the shop confirms the order"
+
+[news."0.4.85"]
+date = 2026-12-25
+new.go_to_third.says = "Go to the third"
+new.go_to_third.does = "That tab: its number is enough"
+new.go_to_third.first = "In the terminal"
+new.go_to_next.says = "Go to the next one"
+new.go_to_next.does = "“Go to the previous one” goes back"
+new.go_to_next.first = "After going to a tab"
+better.never_pays_again = "It never pays a second time by itself: it asks you"
+better.tab_by_number = "A tab by its number: “tab three”, in all 14 languages"
+better.after_a_search = "After a search it goes on at once"
+
+[news."0.4.84"]
+date = 2026-12-25
+# Two people of the same name.
+better.which_ana = "With two Anas it asks which one, also at “At once”"
 
 [news."0.4.83"]
 date = 2026-12-25

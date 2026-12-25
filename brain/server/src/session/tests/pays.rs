@@ -3,11 +3,11 @@
 use super::*;
 
 const HOUR: Duration = Duration::from_secs(3600);
-const PAYS: &str = "click 10 10\ndone \"pagado\"\n";
-const PAID: [&str; 2] = ["click 10 10", "done \"pagado\""];
+pub(super) const PAYS: &str = "click 10 10\ndone \"pagado\"\n";
+pub(super) const PAID: [&str; 2] = ["click 10 10", "done \"pagado\""];
 
 /// In front of a button, in an app that can tell whether it is still there.
-fn till<R: Into<Reply>>(terms: Value, button: &str, replies: impl IntoIterator<Item = R>) -> World {
+pub(super) fn till<R: Into<Reply>>(terms: Value, button: &str, replies: impl IntoIterator<Item = R>) -> World {
     let mut all = json!({"mode": "background", "capabilities": ["countdown", "cancel", "ax.at", "ax.kept"]});
     all.as_object_mut().unwrap().extend(terms.as_object().unwrap().clone());
     let world = World::with(all, ScriptedModel::new(replies), judged_by_words());
@@ -15,7 +15,7 @@ fn till<R: Into<Reply>>(terms: Value, button: &str, replies: impl IntoIterator<I
     world
 }
 
-fn shows(world: &World, button: &str) {
+pub(super) fn shows(world: &World, button: &str) {
     world.app.there.replace(Some(named("AXButton", button)));
 }
 
@@ -24,7 +24,7 @@ fn asks(amount: &str) -> Option<(String, bool)> {
 }
 
 /// They click on it, or the app has counted down.
-async fn clicks_yes(world: &World) {
+pub(super) async fn clicks_yes(world: &World) {
     let asked = world.app.heard("confirm.request").pop().unwrap();
     let yes = json!({"confirm_id": asked["confirm_id"], "approved": true});
     world.say("confirm.reply", yes).await;
@@ -156,6 +156,103 @@ async fn another_amount_is_another_question() {
         clicks_yes(&world).await;
         assert_eq!(world.app.lines(), PAID, "{pays}");
     }
+}
+
+/// The page takes its time, and the model wants to press it again. It looks first, and then
+/// they are asked, also when they let it pay by itself.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn nobody_pays_twice_because_a_page_is_slow() {
+    let presses = "click 10 10\n";
+    for pays in [false, true] {
+        let replies = [presses, presses, presses, "done \"pagado\"\n"];
+        let world = till(json!({ "pays": pays }), "Pagar 41,20 €", replies);
+        world.types("paga la factura", false).await;
+        assert_eq!(world.waits().unwrap().1, pays);
+        clicks_yes(&world).await;
+        sleep(HOUR).await;
+        assert_eq!(world.app.lines(), ["click 10 10"], "{pays}");
+        let asks = "Ya he pulsado «Pagar 41,20 €» y no sé si se ha pagado. ¿Pago 41,20 €? Di «sí, paga»";
+        assert_eq!(world.waits(), Some((asks.into(), false)), "{pays}");
+        // It was paid, and the page says so now.
+        world.app.gone.set(true);
+        world.app.there.take();
+        sleep(Duration::from_secs(20)).await;
+        assert_eq!(world.app.lines(), PAID, "{pays}");
+        assert!(world.app.heard("error").is_empty(), "nobody says that nothing was paid");
+    }
+}
+
+/// "Buy now" was the way to the next page. Where it is there still, nobody can tell.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_next_step_of_a_purchase_goes_as_the_first_one_did() {
+    let at = |title: &str, y: i64| json!({"role": "AXButton", "title": title, "x": 0, "y": y, "w": 100, "h": 20});
+    let asks = "Ya he pulsado «Comprar ya» y no sé si se ha pagado. ¿Hago el pedido? Di «sí, paga»";
+    for (page, question) in [
+        (vec![at("Realizar pedido", 0)], ("Hago el pedido", true)),
+        (vec![at("Comprar ya", 40), at("Realizar pedido", 0)], (asks, false)),
+    ] {
+        let looks = Reply {
+            before_first: Duration::from_secs(5),
+            ..Reply::from(PAYS)
+        };
+        let terms = json!({"pays": true, "capabilities": ["countdown", "cancel", "ax.query", "ax.at", "ax.kept"]});
+        let world = till(terms, "", ["click 10 10\n".into(), looks]);
+        world.app.shows.replace(vec![at("Comprar ya", 0)]);
+        world.types("compra el café", false).await;
+        clicks_yes(&world).await;
+        world.app.shows.replace(page);
+        sleep(Duration::from_secs(9)).await;
+        assert_eq!(world.waits(), Some((question.0.to_owned(), question.1)));
+        clicks_yes(&world).await;
+        assert_eq!(world.app.lines(), ["click 10 10", PAID[0], PAID[1]]);
+    }
+}
+
+/// The page falls back to the basket and says nothing, and the model leaves it and comes back. That was no step on the way,
+/// so it goes by itself no more.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_lies_between_does_not_make_it_forget_a_payment() {
+    let shows = |title: &str| vec![json!({"role": "AXButton", "title": title, "x": 0, "y": 0, "w": 100, "h": 20})];
+    let slowly = |lines: &str| Reply {
+        before_first: Duration::from_secs(5),
+        ..Reply::from(lines)
+    };
+    let press = "click 10 10\n";
+    let terms = json!({"pays": true, "capabilities": ["countdown", "cancel", "ax.query", "ax.at", "ax.kept"]});
+    let replies = [
+        press.into(),
+        slowly(press),
+        slowly(press),
+        slowly(press),
+        slowly("done \"pagado\"\n"),
+    ];
+    let world = till(terms, "", replies);
+    world.app.shows.replace(shows("Pagar 18,40 €"));
+    world.types("compra el café", false).await;
+    assert_eq!(world.waits(), Some(("Pago 18,40 €".into(), true)));
+    clicks_yes(&world).await;
+    world.app.shows.replace(shows("Volver a la tienda"));
+    sleep(Duration::from_secs(7)).await;
+    assert_eq!(world.app.lines(), ["click 10 10"; 2], "nobody asks before that one");
+    // By now there are two bags in the basket.
+    world.app.shows.replace(shows("Pagar 36,80 €"));
+    sleep(HOUR).await;
+    let asks = "Ya he pulsado «Pagar 18,40 €» y no sé si se ha pagado. ¿Pago 36,80 €? Di «sí, paga»";
+    assert_eq!(world.waits(), Some((asks.into(), false)));
+    assert_eq!(world.app.lines(), ["click 10 10"; 2]);
+}
+
+/// The app says that it was not pressed.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_was_not_pressed_is_no_first_payment() {
+    let world = till(json!({"pays": true}), "Pagar 41,20 €", ["click 10 10\n", PAYS]);
+    world.app.fails.borrow_mut().push_back("stale_target");
+    world.types("paga la factura", false).await;
+    clicks_yes(&world).await;
+    sleep(Duration::from_secs(2)).await;
+    assert_eq!(world.waits(), Some(("Pago 41,20 €".into(), true)));
+    clicks_yes(&world).await;
+    assert_eq!(world.app.lines(), ["click 10 10", PAID[0], PAID[1]]);
 }
 
 /// It says how long the seats are kept, and that is no other price.

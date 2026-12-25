@@ -329,8 +329,10 @@ impl Windows {
 
     /// What the pointer is on there, and does not go meanwhile.
     fn waits(&self, scene: &Scene, place: Point, is_on_pill: bool, now: Instant) -> Option<Waits> {
-        if let Some(question) = scene.question.as_ref().filter(|_| is_on_pill) {
-            return Some(Waits::Question(question.wait.since));
+        // Of what goes by itself only a payment waits for the pointer.
+        let is_asked = scene.question.is_some() || scene.asks_to_pay();
+        if let Some(wait) = scene.wait().filter(|_| is_on_pill && is_asked) {
+            return Some(Waits::Question(wait.since));
         }
         let answer = self.answer.area().filter(|(_, area)| area.contains(place));
         if let Some((number, _)) = answer {
@@ -386,7 +388,7 @@ impl Windows {
     /// Whether each step of the pointer matters.
     pub fn follows_pointer(&self, scene: &Scene, now: Instant) -> bool {
         let companion = self.companion.as_ref();
-        self.motion.is_shown && scene.follows_pointer(scene.moods.at(now).mood)
+        self.motion.is_shown && scene.follows_pointer(scene.moods.at(now).mood, now)
             || companion.is_some_and(OnCompanion::has_pill)
             || companion.is_some() && to_read(scene, now).is_some()
             || self.cards().next().is_some()

@@ -73,10 +73,10 @@ pub(crate) fn isolated(text: &str) -> String {
     format!("{begins}{text}\u{2069}")
 }
 
-/// What is before the part that is drawn, and what is after it.
-pub(crate) fn around(parts: &[Part], gaps: &[&str]) -> [String; 2] {
-    let mut halves = parts.split(|part| matches!(part, Part::Drawn));
-    [halves.next(), halves.next()].map(|half| filled(half.unwrap_or_default(), gaps))
+/// What is before what is drawn, and what is after it. Between two of them there is one more.
+pub(crate) fn around<const N: usize>(parts: &[Part], gaps: &[&str]) -> [String; N] {
+    let mut around = parts.split(|part| matches!(part, Part::Drawn));
+    [(); N].map(|()| filled(around.next().unwrap_or_default(), gaps))
 }
 
 #[cfg(test)]
@@ -122,9 +122,11 @@ mod tests {
     }
 
     #[test]
-    fn what_is_drawn_is_between_two_halves() {
+    fn what_is_drawn_is_between_the_words_around_it() {
         let pressed = [Part::Words("Pressed "), Part::Drawn, Part::Words(" in "), Part::Gap(0)];
-        assert_eq!(around(&pressed, &["Notes"]), ["Pressed ", " in Notes"]);
-        assert_eq!(around(&pressed[..2], &[]), ["Pressed ", ""]);
+        assert_eq!(around::<2>(&pressed, &["Notes"]), ["Pressed ", " in Notes"]);
+        assert_eq!(around::<2>(&pressed[..2], &[]), ["Pressed ", ""]);
+        let either = [Part::Gap(0), Part::Drawn, Part::Words(" or "), Part::Drawn];
+        assert_eq!(around::<3>(&either, &["Press "]), ["Press ", " or ", ""]);
     }
 }
