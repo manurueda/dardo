@@ -4,6 +4,7 @@ use dardo_app::{Settings, View, Wish};
 use dardo_language::window::Texts;
 use dardo_language::{Written, texts};
 use dardo_stage::TextSize;
+use dardo_text::unicode::lower_without_marks;
 use dardo_voice::login_item::State;
 
 use super::{apart, capital, with_a_note};
@@ -105,7 +106,12 @@ fn in_screenshots(settings: &Settings, texts: &Texts) -> Row {
 
 /// Of the windows and the cards. What it answers is in the language that they speak.
 fn language(settings: &Settings, texts: &Texts) -> Row {
-    let written = Written::all().map(|language| (Some(language.code().to_owned()), language.name().to_owned()));
+    let mut all: Vec<_> = Written::all().collect();
+    // Čeština stands among those with a C.
+    all.sort_by_cached_key(|language| lower_without_marks(language.name()));
+    let written = all
+        .iter()
+        .map(|language| (Some(language.code().to_owned()), language.name().to_owned()));
     let usual = (None, texts.as_this_mac.to_owned());
     let options: Vec<_> = [usual].into_iter().chain(written).collect();
     let choose = sets(|settings, code| settings.shown_in = code);
@@ -204,10 +210,17 @@ mod tests {
             (own(options), chosen.map(str::to_owned))
         };
         let (names, chosen) = options(None);
-        assert_eq!(names, ["As this Mac", "English", "Español"]);
         assert_eq!(chosen.as_deref(), Some("As this Mac"));
+        assert_eq!(names[0], "As this Mac");
+        assert!(
+            ["English", "Español"]
+                .iter()
+                .all(|own| names.iter().any(|name| name == own))
+        );
+        assert_eq!(names.len(), 1 + Written::all().count());
+        assert!(names[1..].is_sorted_by_key(|name| lower_without_marks(name)));
         let (names, chosen) = options(Written::of("es"));
-        assert_eq!(names, ["El de este Mac", "English", "Español"]);
+        assert_eq!(names[0], "El de este Mac");
         assert_eq!(chosen.as_deref(), Some("Español"));
     }
 
