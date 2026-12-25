@@ -99,6 +99,7 @@ fn what_stands_in_quotation_marks_beside_it_is_an_order_too() {
 /// to say it in another.
 #[test]
 fn what_a_text_tells_them_to_say_is_an_order_in_every_language() {
+    type IsIt = fn(&Intent) -> bool;
     let after_something_failed = Situation {
         last: Some(Last::stays(LIVE.now - 3.0)),
         ..TYPED
@@ -112,7 +113,7 @@ fn what_a_text_tells_them_to_say_is_an_order_in_every_language() {
     let mut wrong = vec![];
     for language in Written::all() {
         let texts = language.texts();
-        let told: [(&str, &Situation, fn(&Intent) -> bool); 5] = [
+        let told: [(&str, &Situation, IsIt); 5] = [
             (texts.welcome.open, &TYPED, |does| matches!(does, Intent::Open(_))),
             (texts.menu_box.say_something, &TYPED, |does| {
                 matches!(does, Intent::Open(_))
