@@ -84,7 +84,7 @@ impl Planning {
         let errand = Errand {
             model: Box::new(Watched { model, begins }),
             finder: desk.finder(None),
-            online: egress::online_for(&spec, &place.config),
+            online: egress::online_for(&place.config.provider, &place.config),
             steps: place.config.most_turns() as usize,
             is_new,
             tongue: place.tongue(),
