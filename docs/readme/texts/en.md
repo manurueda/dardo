@@ -777,7 +777,7 @@ Questions
 
 **Do I have to hold a key while I talk?** Not with Claude: it listens until you mute it.
 
-**Does it listen to everybody in the room?** Yes. It cannot tell your voice from another one. Mute it when others talk: press Control twice. It finishes what it is doing, and when you come back within half an hour it still knows what you were talking about.
+**Does it listen to everybody in the room?** Yes. It cannot tell your voice from another one. Mute it when others talk: press Control twice. It finishes what it is doing, and when you come back within half an hour it still knows what you were talking about. Where others talk all day, choose **While I hold the keys** in the settings. Then the microphone is closed until you press Control twice and hold it.
 
 **Which languages does it understand?** Fourteen: English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Greek, Arabic, Vietnamese, Chinese, Japanese and Korean. Short orders, “yes”, “no” and “stop” need no Claude in any of them. I speak English and Spanish to it all day. The other twelve have only heard [the voices of a computer]({root}BENCHMARKS.md#short-orders-in-other-languages), so tell me how it does with yours. Its windows are in English or Spanish: as your Mac is, or as you choose in the settings.
 

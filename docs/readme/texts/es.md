@@ -777,7 +777,7 @@ Preguntas
 
 **¿Tengo que mantener una tecla mientras hablo?** Con Claude no: escucha hasta que lo silencias.
 
-**¿Escucha a todos los que están en la habitación?** Sí. No distingue tu voz de otra. Siléncialo cuando hablen otros: pulsa Control dos veces. Acaba lo que está haciendo, y si vuelves antes de media hora todavía sabe de qué hablabais.
+**¿Escucha a todos los que están en la habitación?** Sí. No distingue tu voz de otra. Siléncialo cuando hablen otros: pulsa Control dos veces. Acaba lo que está haciendo, y si vuelves antes de media hora todavía sabe de qué hablabais. Si a tu lado hablan todo el día, elige **Mientras pulso las teclas** en los ajustes. Así el micrófono está cerrado hasta que pulsas Control dos veces y no lo sueltas.
 
 **¿Qué idiomas entiende?** Catorce: español, inglés, francés, alemán, italiano, portugués, neerlandés, polaco, griego, árabe, vietnamita, chino, japonés y coreano. Las órdenes cortas, «sí», «no» y «para» no necesitan a Claude en ninguno de ellos. Yo le hablo en español y en inglés todo el día. Los otros doce solo han oído [las voces de un ordenador]({root}BENCHMARKS.md#short-orders-in-other-languages) (la página está en inglés), así que cuéntame qué tal va con la tuya. Sus ventanas están en español o en inglés: como tu Mac, o como elijas en los ajustes.
 

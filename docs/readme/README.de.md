@@ -327,7 +327,7 @@ Von den offenen Modellen in Ollama nimmt Dardo am liebsten `qwen3-vl:4b-instruct
 
 **Muss ich beim Reden eine Taste halten?** Mit Claude nicht: Dardo hört zu, bis du sein Mikrofon ausmachst.
 
-**Hört er allen im Raum zu?** Ja. Er kann deine Stimme nicht von einer anderen unterscheiden. Mach sein Mikrofon aus, wenn andere reden: Drück zweimal Control. Was er gerade tut, macht er fertig, und wenn du innerhalb einer halben Stunde zurückkommst, weiß er noch, worum es ging.
+**Hört er allen im Raum zu?** Ja. Er kann deine Stimme nicht von einer anderen unterscheiden. Mach sein Mikrofon aus, wenn andere reden: Drück zweimal Control. Was er gerade tut, macht er fertig, und wenn du innerhalb einer halben Stunde zurückkommst, weiß er noch, worum es ging. Wo den ganzen Tag andere reden, wähl in den Einstellungen **While I hold the keys** (solange ich die Tasten halte). Dann ist das Mikrofon aus, bis du zweimal Control drückst und die Taste hältst.
 
 **Welche Sprachen versteht er?** Vierzehn: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Portugiesisch, Niederländisch, Polnisch, Griechisch, Arabisch, Vietnamesisch, Chinesisch, Japanisch und Koreanisch. Kurze Aufträge, „ja“, „nein“ und „stopp“ brauchen in keiner davon Claude. Ich rede den ganzen Tag Englisch und Spanisch mit ihm. In den anderen zwölf hat er bisher nur [Computerstimmen](../../BENCHMARKS.md#short-orders-in-other-languages) gehört (die Seite dazu ist auf Englisch), also erzähl mir, wie er mit deiner zurechtkommt. Seine Fenster gibt es auf Englisch und Spanisch. Auf einem deutschen Mac sind sie auf Englisch, und in den Einstellungen kannst du das ändern.
 

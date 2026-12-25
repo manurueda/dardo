@@ -165,6 +165,9 @@ others. All numbers are in [BENCHMARKS.md](BENCHMARKS.md).
   said has an end.
 - Muted, or while another app has the microphone, nobody hears them, and what they
   asked for goes on (`yielding.rs` in `mac/app`).
+- Who talks only while they hold the keys has muted nothing: that is how it rests
+  (`holds_to_talk` in the settings of `mac/app`). The microphone is opened for each
+  thing that they say, and letting go is its end (`talk.rs` in `brain/server`).
 
 ## Who goes first
 

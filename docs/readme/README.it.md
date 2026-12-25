@@ -327,7 +327,7 @@ Tra i modelli aperti di Ollama, Dardo preferisce `qwen3-vl:4b-instruct`. Nessuno
 
 **Devo tenere premuto un tasto mentre parlo?** Con Claude no: ascolta finché non gli spegni il microfono.
 
-**Ascolta tutti quelli che sono nella stanza?** Sì. Non distingue la tua voce da un’altra. Spegnigli il microfono quando parlano altri: premi Ctrl due volte. Finisce quello che sta facendo, e se torni entro mezz’ora sa ancora di che cosa stavate parlando.
+**Ascolta tutti quelli che sono nella stanza?** Sì. Non distingue la tua voce da un’altra. Spegnigli il microfono quando parlano altri: premi Ctrl due volte. Finisce quello che sta facendo, e se torni entro mezz’ora sa ancora di che cosa stavate parlando. Dove altri parlano tutto il giorno, scegli **While I hold the keys** (mentre tengo premuti i tasti) nelle impostazioni: il microfono resta spento finché non premi Ctrl due volte e lo tieni premuto.
 
 **Quali lingue capisce?** Quattordici: italiano, inglese, spagnolo, francese, tedesco, portoghese, olandese, polacco, greco, arabo, vietnamita, cinese, giapponese e coreano. I comandi brevi, «sì», «no» e «stop» non hanno bisogno di Claude in nessuna. Io gli parlo in inglese e in spagnolo tutto il giorno. Nelle altre dodici, italiano compreso, ha sentito solo [le voci di un computer](../../BENCHMARKS.md#short-orders-in-other-languages) (pagina in inglese), quindi dimmi come se la cava con la tua. Le sue finestre sono in inglese o in spagnolo: in inglese su un Mac in italiano, a meno che tu non scelga l’altro nelle impostazioni.
 

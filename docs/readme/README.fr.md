@@ -327,7 +327,7 @@ Parmi les modèles ouverts d’Ollama, Dardo préfère `qwen3-vl:4b-instruct`. P
 
 **Dois-je maintenir une touche enfoncée pendant que je parle ?** Pas avec Claude : il écoute jusqu’à ce que vous coupiez son micro.
 
-**Est-ce qu’il écoute tout le monde dans la pièce ?** Oui. Il ne distingue pas votre voix d’une autre. Coupez son micro quand d’autres parlent : appuyez deux fois sur Contrôle. Il finit ce qu’il est en train de faire, et si vous revenez dans la demi-heure, il sait encore de quoi vous parliez.
+**Est-ce qu’il écoute tout le monde dans la pièce ?** Oui. Il ne distingue pas votre voix d’une autre. Coupez son micro quand d’autres parlent : appuyez deux fois sur Contrôle. Il finit ce qu’il est en train de faire, et si vous revenez dans la demi-heure, il sait encore de quoi vous parliez. Là où d’autres parlent toute la journée, choisissez **While I hold the keys** (tant que je tiens les touches) dans les réglages : le micro reste alors coupé jusqu’à ce que vous appuyiez deux fois sur Contrôle en gardant la touche enfoncée.
 
 **Quelles langues comprend-il ?** Quatorze : français, anglais, espagnol, allemand, italien, portugais, néerlandais, polonais, grec, arabe, vietnamien, chinois, japonais et coréen. Les ordres courts, « oui », « non » et « stop » se passent de Claude dans toutes. Moi, je lui parle anglais et espagnol toute la journée. Dans les douze autres, français compris, il n’a entendu que [les voix d’un ordinateur](../../BENCHMARKS.md#short-orders-in-other-languages) (page en anglais), alors dites-moi ce que ça donne avec la vôtre. Ses fenêtres sont en anglais ou en espagnol : en anglais sur un Mac en français, sauf si vous choisissez l’autre dans les réglages.
 

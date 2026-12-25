@@ -57,6 +57,9 @@ What counts, above all:
   a microphone, as on a call, it hears nothing more until that is over, unless you
   tell it to with Control twice. What macOS hears by itself, as for "Hey Siri", does
   not count. It knows nothing of a call on a phone beside your Mac: mute it for that.
+  Where others talk beside you, choose "While I hold the keys" under "When it listens"
+  in the settings: the microphone is closed until you do. Whoever talks at that moment
+  is heard with you.
 - **Your silence.** What you did not ask for is on the screen for three seconds, or
   as many as you chose in the settings, and then it happens, unless you say anything
   but a yes or thanks. With "At once" in its place it just happens, and so it does once
