@@ -600,12 +600,13 @@ no_sound.full = \"אין צליל: {why}.\"
     #[test]
     fn a_line_is_read_from_the_right_whatever_it_begins_with() {
         let read = |words: &str| begun_from_the_right(words).into_owned();
-        for words in ["Dardo בודק", "{does} (ב-Dardo)", "{who}: {said}", "{all}."] {
+        for words in ["Dardo בודק", "{does} (Dardo میں)", "{who}: {said}", "{all}."] {
             assert_eq!(read(words), format!("\u{200F}{words}"));
         }
         for words in [
             "פתח את Mail",
             "\"{name}\" נפתח",
+            "{does} (ב-Dardo)",
             // English, a price, and what is before keys and after them.
             "Esc",
             "${number}",
