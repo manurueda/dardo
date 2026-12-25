@@ -1,7 +1,7 @@
 //! What answers them is in the language that they speak: how to stop something is
 //! of no use to them in another one.
 
-use dardo_language::{Texts, Written, texts};
+use dardo_language::{Texts, Written};
 use dardo_stage::{Asks, Stops};
 use dardo_text::Language;
 use dardo_text::answers::ToSay;
@@ -19,7 +19,7 @@ pub fn of_a_reader(language: Option<Written>) -> Tongue {
 
 /// What the windows say too, for who is told it in answer to what they said.
 pub fn texts_of(tongue: Tongue) -> &'static Texts {
-    texts(Written::of(tongue.language().code()))
+    tongue.texts()
 }
 
 /// A question, with the two answers in words of theirs.
