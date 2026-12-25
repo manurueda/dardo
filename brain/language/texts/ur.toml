@@ -502,7 +502,7 @@ at_login = "لاگ ان ہوتے ہی کھلے"
 at_login_stays_off = "آن نہیں ہو سکا: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "بند نہیں ہو سکا: {why}"
-# en: Approve it in System Settings > General > Login Items
+# en: Approve it in System Settings > General > Login Items & Extensions
 approve_login = "اس کی منظوری System Settings > General > Login Items & Extensions میں دیں"
 # en: Let other programs use Dardo
 programs = "دوسرے پروگرام Dardo استعمال کر سکیں"

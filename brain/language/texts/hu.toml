@@ -499,8 +499,8 @@ at_login = "Megnyitás bejelentkezéskor"
 at_login_stays_off = "Nem sikerült bekapcsolni: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Nem sikerült kikapcsolni: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "Engedélyezze itt: Rendszerbeállítások > Általános > Indítóelemek"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "Engedélyezze itt: Rendszerbeállítások > Általános > Indítóelemek és bővítmények"
 # en: Let other programs use Dardo
 programs = "Más programok is használhatják a Dardót"
 # en: Add

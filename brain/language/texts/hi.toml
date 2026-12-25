@@ -499,8 +499,8 @@ at_login = "लॉगइन पर खोलें"
 at_login_stays_off = "इसे चालू नहीं किया जा सका: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "इसे बंद नहीं किया जा सका: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "सिस्टम सेटिंग > सामान्य > लॉगइन आइटम में इसकी अनुमति दें"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "सिस्टम सेटिंग > सामान्य > लॉगइन आइटम और एक्सटेंशन में इसकी अनुमति दें"
 # en: Let other programs use Dardo
 programs = "दूसरे प्रोग्रामों को Dardo इस्तेमाल करने दें"
 # en: Add

@@ -494,8 +494,8 @@ at_login = "Buka apabila log masuk"
 at_login_stays_off = "Tidak dapat diaktifkan: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Tidak dapat dinyahaktifkan: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "Luluskan dalam Seting Sistem > Umum > Item Log Masuk"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "Luluskan dalam Seting Sistem > Umum > Item Log Masuk & Sambungan"
 # en: Let other programs use Dardo
 programs = "Benarkan program lain menggunakan Dardo"
 # en: Add

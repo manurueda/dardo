@@ -499,7 +499,7 @@ at_login = "Άνοιγμα κατά την είσοδο"
 at_login_stays_off = "Δεν ενεργοποιήθηκε: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Δεν απενεργοποιήθηκε: {why}"
-# en: Approve it in System Settings > General > Login Items
+# en: Approve it in System Settings > General > Login Items & Extensions
 approve_login = "Εγκρίνετέ το στις Ρυθμίσεις συστήματος > Γενικά > Στοιχεία εισόδου και επεκτάσεις"
 # en: Let other programs use Dardo
 programs = "Χρήση του Dardo από άλλα προγράμματα"

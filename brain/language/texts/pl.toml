@@ -502,7 +502,7 @@ at_login = "Otwieraj podczas logowania"
 at_login_stays_off = "Nie udało się włączyć: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Nie udało się wyłączyć: {why}"
-# en: Approve it in System Settings > General > Login Items
+# en: Approve it in System Settings > General > Login Items & Extensions
 approve_login = "Zatwierdź to w: Ustawienia systemowe > Ogólne > Rzeczy i rozszerzenia otwierane podczas logowania"
 # en: Let other programs use Dardo
 programs = "Pozwól innym programom używać Dardo"

@@ -356,7 +356,10 @@ mod tests {
         // The user has to approve it in the System Settings, and can take it back here.
         let waits = with(State::NeedsApproval);
         assert!(waits.is_on(LOGIN));
-        assert_eq!(note(&waits), "Approve it in System Settings > General > Login Items");
+        assert_eq!(
+            note(&waits),
+            "Approve it in System Settings > General > Login Items & Extensions"
+        );
         assert!(!with(State::Unavailable).has(LOGIN));
     }
 

@@ -499,8 +499,8 @@ at_login = "Avaa sisäänkirjauduttaessa"
 at_login_stays_off = "Päälle laittaminen ei onnistunut: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Pois päältä laittaminen ei onnistunut: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "Hyväksy se täällä: Järjestelmäasetukset > Yleiset > Kirjautumiskohteet"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "Hyväksy se täällä: Järjestelmäasetukset > Yleiset > Kirjautumiskohteet ja laajennukset"
 # en: Let other programs use Dardo
 programs = "Anna muiden ohjelmien käyttää Dardoa"
 # en: Add

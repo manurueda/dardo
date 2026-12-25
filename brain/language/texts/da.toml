@@ -499,8 +499,8 @@ at_login = "Åbn ved login"
 at_login_stays_off = "Det kunne ikke slås til: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Det kunne ikke slås fra: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "Godkend det i Systemindstillinger > Generelt > Loginemner"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "Godkend det i Systemindstillinger > Generelt > Loginemner & udvidelser"
 # en: Let other programs use Dardo
 programs = "Lad andre programmer bruge Dardo"
 # en: Add

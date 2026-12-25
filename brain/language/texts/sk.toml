@@ -502,7 +502,7 @@ at_login = "Otvoriť po prihlásení"
 at_login_stays_off = "Nepodarilo sa zapnúť: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Nepodarilo sa vypnúť: {why}"
-# en: Approve it in System Settings > General > Login Items
+# en: Approve it in System Settings > General > Login Items & Extensions
 approve_login = "Schváľte to v Systémových nastaveniach > Všeobecné > Položky a rozšírenia spúšťané pri prihlásení"
 # en: Let other programs use Dardo
 programs = "Dovoliť iným programom používať Dardo"

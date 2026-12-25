@@ -499,7 +499,7 @@ at_login = "Obre en iniciar la sessió"
 at_login_stays_off = "No s’ha pogut activar: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "No s’ha pogut desactivar: {why}"
-# en: Approve it in System Settings > General > Login Items
+# en: Approve it in System Settings > General > Login Items & Extensions
 approve_login = "Aprova-ho a Configuració del Sistema > General > Ítems d’inici de sessió i extensions"
 # en: Let other programs use Dardo
 programs = "Deixa que altres programes facin servir el Dardo"

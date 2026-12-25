@@ -494,8 +494,8 @@ at_login = "로그인할 때 열기"
 at_login_stays_off = "켜지 못했어요: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "끄지 못했어요: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "시스템 설정 > 일반 > 로그인 항목에서 허용하세요"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "시스템 설정 > 일반 > 로그인 항목 및 확장 프로그램에서 허용하세요"
 # en: Let other programs use Dardo
 programs = "다른 프로그램이 Dardo를 쓰게 하기"
 # en: Add

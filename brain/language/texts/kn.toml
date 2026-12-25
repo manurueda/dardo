@@ -500,8 +500,8 @@ at_login = "Mac ಗೆ ಲಾಗಿನ್ ಆದಾಗ ತೆರೆಯಿರಿ"
 at_login_stays_off = "ಅದನ್ನು ಆನ್ ಮಾಡಲು ಆಗಲಿಲ್ಲ: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "ಅದನ್ನು ಆಫ್ ಮಾಡಲು ಆಗಲಿಲ್ಲ: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "System Settings > General > Login Items ನಲ್ಲಿ ಅನುಮತಿಸಿ"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "System Settings > General > Login Items & Extensions ನಲ್ಲಿ ಅನುಮತಿಸಿ"
 # en: Let other programs use Dardo
 programs = "Dardo ಬಳಸಲು ಬೇರೆ ಪ್ರೋಗ್ರಾಂಗಳಿಗೆ ಅನುಮತಿಸಿ"
 # en: Add

@@ -499,8 +499,8 @@ at_login = "ലോഗിൻ ചെയ്യുമ്പോൾ തുറക്ക
 at_login_stays_off = "അത് ഓണാക്കാനായില്ല: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "അത് ഓഫാക്കാനായില്ല: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "System Settings > General > Login Items എന്നതിൽ ഇത് അനുവദിക്കൂ"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "System Settings > General > Login Items & Extensions എന്നതിൽ ഇത് അനുവദിക്കൂ"
 # en: Let other programs use Dardo
 programs = "Dardo ഉപയോഗിക്കാൻ മറ്റ് പ്രോഗ്രാമുകളെ അനുവദിക്കുക"
 # en: Add

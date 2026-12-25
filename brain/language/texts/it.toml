@@ -501,8 +501,8 @@ at_login = "Apri al login"
 at_login_stays_off = "Impossibile attivarlo: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Impossibile disattivarlo: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "Consentilo in Impostazioni di Sistema > Generali > Elementi login"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "Consentilo in Impostazioni di Sistema > Generali > Elementi login ed estensioni"
 # en: Let other programs use Dardo
 programs = "Permetti ad altri programmi di usare Dardo"
 # en: Add

@@ -494,8 +494,8 @@ at_login = "ログイン時に開く"
 at_login_stays_off = "オンにできませんでした：{why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "オフにできませんでした：{why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "「システム設定」>「一般」>「ログイン項目」で許可してください"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "「システム設定」>「一般」>「ログイン項目と機能拡張」で許可してください"
 # en: Let other programs use Dardo
 programs = "ほかのプログラムからDardoを使う"
 # en: Add

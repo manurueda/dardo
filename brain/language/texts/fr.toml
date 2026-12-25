@@ -499,8 +499,8 @@ at_login = "Ouvrir avec la session"
 at_login_stays_off = "Impossible de l’activer : {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Impossible de le désactiver : {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "Autorisez-le dans Réglages Système > Général > Ouverture"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "Autorisez-le dans Réglages Système > Général > Ouverture et extensions"
 # en: Let other programs use Dardo
 programs = "Laisser d’autres programmes utiliser Dardo"
 # en: Add

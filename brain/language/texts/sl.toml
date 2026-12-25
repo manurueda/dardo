@@ -505,7 +505,7 @@ at_login = "Odpri ob prijavi"
 at_login_stays_off = "Ni bilo mogoče vklopiti: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Ni bilo mogoče izklopiti: {why}"
-# en: Approve it in System Settings > General > Login Items
+# en: Approve it in System Settings > General > Login Items & Extensions
 approve_login = "Odobrite to v Nastavitvah sistema > Splošno > Elementi prijave in razširitve"
 # en: Let other programs use Dardo
 programs = "Dovoli, da drugi programi uporabljajo Dardo"

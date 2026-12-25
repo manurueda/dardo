@@ -227,8 +227,8 @@ not_checked = "{version}, sin verificar"
 at_login_stays_off = "No se pudo activar: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "No se pudo desactivar: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "Apruébalo en Configuración del Sistema > General > Elementos de inicio"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "Apruébalo en Configuración del Sistema > General > Elementos de inicio y extensiones"
 # en: Add
 add = "Agregar"
 # en: Add to Claude Code

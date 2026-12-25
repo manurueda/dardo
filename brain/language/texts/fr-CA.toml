@@ -31,8 +31,8 @@ some_apps_only.full = "macOS ne laisse Dardo utiliser que les apps que vous avez
 write = "Dites « écris une liste d’épicerie »"
 
 [window]
-# en: Approve it in System Settings > General > Login Items
-approve_login = "Autorisez-le dans Réglages système > Général > Éléments d’ouverture"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "Autorisez-le dans Réglages système > Général > Éléments d’ouverture et extensions"
 
 # en: mail
 like_says = "courriel"

@@ -500,8 +500,8 @@ at_login = "Åpne ved pålogging"
 at_login_stays_off = "Kunne ikke slå det på: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Kunne ikke slå det av: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "Godkjenn det i Systeminnstillinger > Generelt > Påloggingsobjekter"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "Godkjenn det i Systeminnstillinger > Generelt > Påloggingsobjekter og utvidelser"
 # en: Let other programs use Dardo
 programs = "La andre programmer bruke Dardo"
 # en: Add

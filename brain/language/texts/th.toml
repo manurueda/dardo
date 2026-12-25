@@ -494,8 +494,8 @@ at_login = "เปิดเมื่อเข้าสู่ระบบ"
 at_login_stays_off = "เปิดใช้ไม่สำเร็จ: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "ปิดใช้ไม่สำเร็จ: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "อนุญาตในการตั้งค่าระบบ > ทั่วไป > รายการเข้าสู่ระบบ"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "อนุญาตในการตั้งค่าระบบ > ทั่วไป > รายการเข้าสู่ระบบและส่วนขยาย"
 # en: Let other programs use Dardo
 programs = "ให้โปรแกรมอื่นใช้ Dardo ได้"
 # en: Add

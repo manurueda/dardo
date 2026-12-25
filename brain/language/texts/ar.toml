@@ -513,7 +513,7 @@ at_login = "فتح عند الدخول"
 at_login_stays_off = "تعذّر تشغيله: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "تعذّر إيقافه: {why}"
-# en: Approve it in System Settings > General > Login Items
+# en: Approve it in System Settings > General > Login Items & Extensions
 approve_login = "وافق عليه في إعدادات النظام > عام > عناصر الدخول والملحقات"
 # en: Let other programs use Dardo
 programs = "السماح للبرامج الأخرى باستخدام Dardo"

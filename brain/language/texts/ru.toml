@@ -502,8 +502,8 @@ at_login = "Открывать при входе"
 at_login_stays_off = "Не удалось включить: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Не удалось выключить: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "Разрешите это здесь: Системные настройки > Основные > Объекты входа"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "Разрешите это здесь: Системные настройки > Основные > Объекты входа и расширения"
 # en: Let other programs use Dardo
 programs = "Доступ к Dardo для других программ"
 # en: Add

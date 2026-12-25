@@ -499,8 +499,8 @@ at_login = "Macలో లాగిన్ అయినప్పుడు తె�
 at_login_stays_off = "దాన్ని ఆన్ చేయడం కుదరలేదు: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "దాన్ని ఆఫ్ చేయడం కుదరలేదు: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "System Settings > General > Login Itemsలో అనుమతించండి"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "System Settings > General > Login Items & Extensionsలో అనుమతించండి"
 # en: Let other programs use Dardo
 programs = "ఇతర ప్రోగ్రామ్‌లు Dardoను ఉపయోగించవచ్చు"
 # en: Add

@@ -500,8 +500,8 @@ at_login = "Bei der Anmeldung öffnen"
 at_login_stays_off = "Ließ sich nicht einschalten: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Ließ sich nicht ausschalten: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "Erlaube es unter Systemeinstellungen > Allgemein > Anmeldeobjekte"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "Erlaube es unter Systemeinstellungen > Allgemein > Anmeldeobjekte & Erweiterungen"
 # en: Let other programs use Dardo
 programs = "Andere Programme dürfen Dardo benutzen"
 # en: Add

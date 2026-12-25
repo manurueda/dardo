@@ -502,8 +502,8 @@ at_login = "Відкривати під час входу в систему"
 at_login_stays_off = "Не вдалося ввімкнути: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Не вдалося вимкнути: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "Дозвольте це тут: Системні параметри > Загальні > Автозапуск"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "Дозвольте це тут: Системні параметри > Загальні > Автозапуск і розширення"
 # en: Let other programs use Dardo
 programs = "Дозволити іншим програмам користуватися Dardo"
 # en: Add

@@ -499,8 +499,8 @@ at_login = "Open bij inloggen"
 at_login_stays_off = "Aanzetten is niet gelukt: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Uitzetten is niet gelukt: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "Keur het goed in Systeeminstellingen > Algemeen > Inlogonderdelen"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "Keur het goed in Systeeminstellingen > Algemeen > Inlogonderdelen en extensies"
 # en: Let other programs use Dardo
 programs = "Andere programma’s mogen Dardo gebruiken"
 # en: Add

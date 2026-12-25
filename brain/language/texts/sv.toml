@@ -499,8 +499,8 @@ at_login = "Öppna vid inloggning"
 at_login_stays_off = "Det gick inte att slå på: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Det gick inte att slå av: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "Godkänn det i Systeminställningar > Allmänt > Startobjekt"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "Godkänn det i Systeminställningar > Allmänt > Startobjekt och tillägg"
 # en: Let other programs use Dardo
 programs = "Låt andra program använda Dardo"
 # en: Add

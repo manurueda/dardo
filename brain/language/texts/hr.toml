@@ -502,7 +502,7 @@ at_login = "Otvori kod prijave"
 at_login_stays_off = "Nije bilo moguće uključiti: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Nije bilo moguće isključiti: {why}"
-# en: Approve it in System Settings > General > Login Items
+# en: Approve it in System Settings > General > Login Items & Extensions
 approve_login = "Odobrite to u Postavkama sustava > Općenito > Stavke za prijavu i ekstenzije"
 # en: Let other programs use Dardo
 programs = "Dozvoli drugim programima da koriste Dardo"

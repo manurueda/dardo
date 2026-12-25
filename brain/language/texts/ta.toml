@@ -499,8 +499,8 @@ at_login = "Mac-இல் உள்நுழையும்போது தி�
 at_login_stays_off = "அதை இயக்க முடியவில்லை: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "அதை அணைக்க முடியவில்லை: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "System Settings > General > Login Items என்பதில் அனுமதியுங்கள்"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "System Settings > General > Login Items & Extensions என்பதில் அனுமதியுங்கள்"
 # en: Let other programs use Dardo
 programs = "மற்ற புரோகிராம்கள் Dardo-வைப் பயன்படுத்த அனுமதி"
 # en: Add

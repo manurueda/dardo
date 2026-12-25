@@ -410,8 +410,8 @@ at_login = "Open at login"
 # Below it, when macOS does not let Dardo. "why" is what macOS says of it.
 at_login_stays_off = "Could not turn it on: {why}"
 at_login_stays_on = "Could not turn it off: {why}"
-# The path is as macOS calls it in its own settings.
-approve_login = "Approve it in System Settings > General > Login Items"
+# The path is as macOS calls it in its own settings, since macOS 15.
+approve_login = "Approve it in System Settings > General > Login Items & Extensions"
 programs = "Let other programs use Dardo"
 add = "Add"
 add_to_claude = "Add to Claude Code"

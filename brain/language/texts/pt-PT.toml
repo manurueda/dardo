@@ -500,8 +500,8 @@ at_login = "Abrir ao iniciar sessão"
 at_login_stays_off = "Não foi possível ligar: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Não foi possível desligar: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "Aprove em Definições do Sistema > Geral > Início de sessão"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "Aprove em Definições do Sistema > Geral > Início de sessão e extensões"
 # en: Let other programs use Dardo
 programs = "Deixar outros programas usarem o Dardo"
 # en: Add

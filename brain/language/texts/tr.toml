@@ -499,7 +499,7 @@ at_login = "Oturum açıldığında aç"
 at_login_stays_off = "Açılamadı: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Kapatılamadı: {why}"
-# en: Approve it in System Settings > General > Login Items
+# en: Approve it in System Settings > General > Login Items & Extensions
 approve_login = "Sistem Ayarları > Genel > Oturum Açma Öğeleri ve Genişletmeler bölümünde onaylayın"
 # en: Let other programs use Dardo
 programs = "Başka programlar Dardo’yu kullanabilsin"

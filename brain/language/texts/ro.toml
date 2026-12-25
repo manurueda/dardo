@@ -502,8 +502,8 @@ at_login = "Deschideți la login"
 at_login_stays_off = "Nu s-a putut activa: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Nu s-a putut dezactiva: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "Aprobați în Configurări sistem > General > Lansare la login"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "Aprobați în Configurări sistem > General > Lansare la login și extensii"
 # en: Let other programs use Dardo
 programs = "Permiteți altor programe să folosească Dardo"
 # en: Add

@@ -521,8 +521,8 @@ at_login = "Abrir al iniciar sesión"
 at_login_stays_off = "No se ha podido activar: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "No se ha podido desactivar: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "Apruébalo en Ajustes del Sistema > General > Ítems de inicio"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "Apruébalo en Ajustes del Sistema > General > Ítems de inicio y extensiones"
 # en: Let other programs use Dardo
 programs = "Dejar que otros programas usen Dardo"
 # en: Add

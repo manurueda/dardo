@@ -505,7 +505,7 @@ at_login = "פתיחה בעת ההתחברות"
 at_login_stays_off = "ההפעלה לא הצליחה: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "הכיבוי לא הצליח: {why}"
-# en: Approve it in System Settings > General > Login Items
+# en: Approve it in System Settings > General > Login Items & Extensions
 approve_login = "יש לאשר בהגדרות המערכת > כללי > פריטי התחברות והרחבות"
 # en: Let other programs use Dardo
 programs = "מתן אפשרות לתוכנות אחרות להשתמש ב-Dardo"

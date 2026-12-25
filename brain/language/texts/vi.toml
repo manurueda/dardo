@@ -494,8 +494,8 @@ at_login = "Mở khi đăng nhập"
 at_login_stays_off = "Không bật được: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Không tắt được: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "Hãy phê duyệt trong Cài đặt hệ thống > Cài đặt chung > Mục đăng nhập"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "Hãy phê duyệt trong Cài đặt hệ thống > Cài đặt chung > Mục đăng nhập & Phần mở rộng"
 # en: Let other programs use Dardo
 programs = "Cho các chương trình khác dùng Dardo"
 # en: Add
