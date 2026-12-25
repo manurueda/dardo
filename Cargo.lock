@@ -713,6 +713,7 @@ dependencies = [
 name = "dardo-lines"
 version = "0.0.0"
 dependencies = [
+ "dardo-language",
  "dardo-lines",
  "dardo-protocol",
  "dardo-text",
