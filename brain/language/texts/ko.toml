@@ -89,6 +89,21 @@ open_the_settings = "설정 열기"
 # en: Quit
 quit = "종료"
 
+# en: Tokens today
+tokens = "오늘 쓴 토큰"
+# en: {read} in, {written} out
+tokens_used = "입력 {read}, 출력 {written}"
+# en: {read} in, {written} out, about {cost}
+tokens_used_and_cost = "입력 {read}, 출력 {written}, 약 {cost}"
+# en: ${number}
+tokens_cost = "{number}달러"
+# en: {tokens} of what it read came from the cache.
+tokens_cached = "입력 중 캐시에서 읽은 양: {tokens}."
+# en: At API prices.
+tokens_price = "API 요금으로 계산한 금액이에요."
+# en: At API prices. Your plan covers it.
+tokens_price_on_a_plan = "API 요금으로 계산한 금액이에요. 내 요금제에 포함되어 있어요."
+
 [light]
 # en: Lit: I hear you
 hears = "밝을 때: 말이 들려요"
@@ -147,6 +162,14 @@ no_sound = "마이크에서 소리가 안 들어와요"
 microphone_stopped.short = "마이크가 멈췄어요"
 # en: The microphone stopped: {why}.
 microphone_stopped.full = "마이크가 멈췄어요: {why}."
+# en: it is gone
+microphone_is_gone = "더 이상 연결되어 있지 않아요"
+# en: it does not open
+microphone_is_shut = "켜지지 않아요"
+# en: no sound comes from it
+microphone_is_silent = "소리가 들어오지 않아요"
+# en: it gives sound in a format of its own
+microphone_is_strange = "소리를 자체 형식으로 보내요"
 # en: Live waits for the microphone
 waits_for_microphone.short = "마이크가 돌아오기를 기다려요"
 # en: The microphone stopped: {why}. Live goes on when it is back.
@@ -157,6 +180,12 @@ waits_for_speech_model.short = "음성 모델을 기다리고 있어요"
 waits_for_speech_model.full = "음성 모델을 내려받고 있어요. 하는 말을 이 Mac 안에서 글로 바꿔 주는 모델이에요."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "음성 모델을 내려받지 못했어요: {why}. 자동으로 다시 시도해요."
+# en: it needs {gigabytes} GB of free space on the disk
+speech_model_needs_room = "디스크에 빈 공간이 {gigabytes}GB 필요해요"
+# en: the connection broke
+speech_model_was_cut_off = "연결이 끊겼어요"
+# en: what came was not the model
+speech_model_was_another = "받은 것이 음성 모델이 아니었어요"
 # en: Live stopped
 live_stopped = "듣기가 멈췄어요"
 # en: No model runs Live
@@ -171,6 +200,10 @@ keeps_voice_because = "{live} 모델은 듣기를 할 때 목소리를 그대로
 on_a_call = "{who}에서 마이크를 쓰고 있어요"
 # en: {who} uses the microphone. I'll listen again after that.
 hears_after_the_call = "{who}에서 마이크를 쓰고 있어요. 끝나면 다시 들을게요."
+# en: A call
+a_call = "통화 앱"
+# en: Another app
+another_app = "다른 앱"
 
 # en: Listening
 listening = "듣고 있어요"
@@ -246,6 +279,29 @@ needs_an_account = "Dardo는 Claude Code로 생각해요. Claude 요금제를 �
 # en: {why} Dardo thinks with Claude Code, which needs a paid Claude plan. Sign in again.
 did_not_sign_in = "{why} Dardo는 Claude Code로 생각하고, Claude Code에는 Claude 유료 요금제가 필요해요. 다시 로그인하세요."
 
+# en: Dardo does not find it.
+not_found = "Dardo가 찾지 못했어요."
+# en: There is no bash here.
+no_bash = "여기에는 bash가 없어요."
+# en: Its installer ended without it.
+ended_without_it = "설치 프로그램은 끝났는데 Claude Code가 보이지 않아요."
+# en: This Mac does not reach claude.ai.
+unreachable = "이 Mac에서 claude.ai에 연결할 수 없어요."
+# en: It takes too long.
+too_slow = "시간이 너무 오래 걸려요."
+# en: It does not start: {why}.
+does_not_start = "시작되지 않아요: {why}."
+# en: Nobody signed in.
+nobody_signed_in = "로그인되어 있지 않아요."
+# en: Its installer says: {said}
+installer_says = "설치 프로그램의 메시지: {said}"
+# en: Its installer does not say why.
+installer_does_not_say = "설치 프로그램이 이유를 알려 주지 않아요."
+# en: Claude Code says: {said}
+says = "Claude Code의 메시지: {said}"
+# en: Claude Code does not say why.
+does_not_say = "Claude Code가 이유를 알려 주지 않아요."
+
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
 none_came = "macOS가 Dardo에게 화면 보기를 허용했지만, 화면 이미지가 오지 않았어요."
@@ -267,6 +323,15 @@ asked_again = "macOS가 화면을 기록하지 못해서 다시 요청했어요"
 
 # en: I see your screen now.
 sees_now = "이제 화면이 보여요."
+
+# en: macOS could not record the screen. Quit and open Dardo again.
+record_failed = "macOS가 화면을 기록하지 못했어요. Dardo를 종료했다가 다시 여세요."
+# en: The app that Dardo looks at shows no window.
+no_window = "Dardo가 보고 있는 앱에 표시된 창이 없어요."
+# en: The app that Dardo looks at is closed.
+app_ended = "Dardo가 보고 있는 앱이 종료됐어요."
+# en: macOS stopped it: {says}
+record_stopped = "macOS가 화면 기록을 중단했어요: {says}"
 
 # en: Allow Accessibility to share the screen
 needs_accessibility = "화면을 공유하려면 “손쉬운 사용”을 허용하세요"
@@ -425,6 +490,10 @@ large = "크게"
 extra_large = "매우 크게"
 # en: Open at login
 at_login = "로그인할 때 열기"
+# en: Could not turn it on: {why}
+at_login_stays_off = "켜지 못했어요: {why}"
+# en: Could not turn it off: {why}
+at_login_stays_on = "끄지 못했어요: {why}"
 # en: Approve it in System Settings > General > Login Items
 approve_login = "시스템 설정 > 일반 > 로그인 항목에서 허용하세요"
 # en: Let other programs use Dardo
@@ -545,11 +614,15 @@ took = "걸린 시간"
 control_twice = "Control 두 번"
 # en: Esc twice
 esc_twice = "Esc 두 번"
+# en: {key} twice
+twice = "{key} 두 번"
 
 # en: Mute and unmute
 mutes = "음소거와 해제"
 # en: Other keys…
 others = "다른 키…"
+# en: Press {drawn_keys}
+press = "{drawn_keys} 누르기"
 # en: Cancel
 cancel = "취소"
 # en: Press Control twice to mute, and twice again to unmute. To say one thing while muted, keep it down the second time.
@@ -697,6 +770,8 @@ not_understood = "알아듣지 못했어요"
 without_words = "말 없음"
 # en: {who}: {said}
 who_said = "{who}: {said}"
+# en: Another program
+another_program = "다른 프로그램"
 # en: {count} hidden letters
 hidden.other = "숨긴 글자 {count}개"
 
@@ -897,6 +972,531 @@ seconds = "{number}초"
 minutes = "{number}분"
 # en: {number} h
 hours = "{number}시간"
+
+[asks]
+# en: Close this tab
+close_tab = "이 탭을 닫을게요"
+# en: Close the window
+close_window = "창을 닫을게요"
+# en: Close all windows
+close_windows = "모든 창을 닫을게요"
+# en: Quit {app}
+quit = "{app} 앱을 종료할게요"
+# en: Quit this app
+quit_this = "이 앱을 종료할게요"
+
+# en: Delete {it}
+delete = "{it} 삭제할게요"
+# en: Delete it
+delete_it = "이걸 삭제할게요"
+# en: Delete what is selected
+delete_selected = "선택한 것을 삭제할게요"
+# en: Delete the text
+delete_text = "텍스트를 삭제할게요"
+# en: Remove {it}
+remove = "{it} 뺄게요"
+# en: Remove it
+remove_it = "이걸 뺄게요"
+# en: Empty the trash
+empty_trash = "휴지통을 비울게요"
+
+# en: Pay {amount}
+pay = "{amount} 결제할게요"
+# en: Pay {amount} to {who}
+pay_to = "{who}에 {amount} 결제할게요"
+# en: Make the payment
+pay_it = "결제할게요"
+# en: Buy it
+buy_it = "이걸 살게요"
+# en: Place the order
+order_it = "주문할게요"
+
+# en: Send {amount}
+send = "{amount} 송금할게요"
+# en: Send it
+send_it = "이걸 보낼게요"
+# en: Send the mail
+send_mail = "메일을 보낼게요"
+# en: Send the message
+send_message = "메시지를 보낼게요"
+# en: Send the message to {who}
+send_message_to = "{who}에게 메시지를 보낼게요"
+# en: Send the money
+send_money = "송금할게요"
+# en: Send what is in {field}
+send_written = "{field}에 적힌 내용을 보낼게요"
+# en: Publish it
+publish = "이걸 게시할게요"
+
+# en: Run {command}
+run = "{command} 실행할게요"
+# en: Run the command
+run_written = "명령을 실행할게요"
+
+# en: Sign in
+sign_in = "로그인할게요"
+# en: Type your password
+type_password = "비밀번호를 입력할게요"
+# en: Cancel the subscription
+leave = "구독을 해지할게요"
+
+# en: Press {it}
+press = "{it} 누를게요"
+# en: Press something in {place}
+press_near = "{place}에 있는 무언가를 누를게요"
+# en: Confirm what is on the screen
+confirm = "화면에 나온 내용을 확정할게요"
+# en: Press something without a name
+press_unnamed = "이름이 없는 것을 누를게요"
+# en: Press something that may delete
+may_delete = "무언가를 삭제할 수도 있는 것을 누를게요"
+# en: Press something that may pay
+may_pay = "결제가 될 수도 있는 것을 누를게요"
+# en: Press something that may send
+may_send = "무언가를 보낼 수도 있는 것을 누를게요"
+
+# en: Turn on {it}
+turn_on = "{it} 켤게요"
+# en: Turn off {it}
+turn_off = "{it} 끌게요"
+
+# en: Open {it}
+open = "{it} 열게요"
+# en: Open the menu of {it}
+open_menu = "{it} 메뉴를 열게요"
+# en: Open the Run box
+open_run = "“실행” 창을 열게요"
+# en: Drop it on {it}
+drop = "{it}에 놓을게요"
+# en: Type {text}
+types = "{text} 입력할게요"
+# en: Use a keyboard shortcut
+shortcut = "단축키를 쓸게요"
+# en: Go on
+go_on = "계속할게요"
+
+# en: {does} in {place}
+in_place = "{place}에서 {does}"
+# en: {does} and send it
+and_send = "{does}. 그리고 보낼게요"
+# en: {does} in Dardo
+in_dardo = "Dardo에서 {does}"
+
+# en: {does}?
+asked = "{does}. 그렇게 할까요?"
+# en: {question} Say {pays}
+pay_first = "{question} 결제하려면 {pays} 하고 말해 주세요"
+# en: To pay, say {pays}. {question}
+pay_again = "결제하려면 {pays} 하고 말해 주세요. {question}"
+# en: To pay, say {pays}
+to_pay = "결제하려면 {pays} 하고 말해 주세요"
+# en: I paid nothing: the payment is no longer on the screen.
+nothing_paid = "아무것도 결제하지 않았어요. 결제 화면이 더는 보이지 않아요."
+
+# en: I heard {heard}. {question}
+heard = "{heard}, 이렇게 들었어요. {question}"
+# en: {yes} or {no}?
+yes_or_no = "{yes}, {no} 중 어느 쪽인가요?"
+
+# en: Forget all that you told me to remember?
+forget_all = "기억해 달라고 한 것을 전부 잊을까요?"
+
+[messages]
+# en: {count} messages. Shall I send them?
+send.other = "메시지가 {count}개예요. 보낼까요?"
+# en: {count} messages are left. Shall I send them?
+left.other = "메시지가 {count}개 남았어요. 보낼까요?"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.other = "{who}에게 보낼 메시지가 {count}개 남았어요. 보낼까요?"
+# en: An account can be limited for writing nearly the same to many strangers.
+to_many = "모르는 사람 여러 명에게 거의 같은 글을 보내면 계정이 제한될 수 있어요."
+# en: The message still waits. Shall I send it?
+still_waits = "메시지를 아직 보내지 않았어요. 보낼까요?"
+# en: The messages still wait. Shall I send them?
+still_wait = "메시지들을 아직 보내지 않았어요. 보낼까요?"
+
+[counts]
+# en: {done} of {count} steps done
+steps.other = "{count}단계 중 {done}단계 완료"
+# en: {done} of {count} messages sent
+messages.other = "메시지 {count}개 중 {done}개 보냄"
+
+# en: {count} skipped
+skipped.other = "{count}개 건너뜀"
+# en: {count} did not work
+failed.other = "{count}개 안 됨"
+# en: {count} not done
+not_done.other = "{count}개 못 끝냄"
+# en: {count} not sent
+not_sent.other = "{count}개 안 보냄"
+# en: {how_many}: {names}
+which = "{how_many}: {names}"
+# en: {names} ({why})
+because = "{names} ({why})"
+# en: {counts}.
+all = "{counts}."
+# en: Say “go on” and I go on from there.
+go_on = "“계속해 줘”라고 하면 거기서부터 이어서 할게요."
+
+[not_done]
+# en: {title} did not run: {why}
+did_not_run = "{title} 명령을 실행하지 못했어요: {why}"
+
+# en: the field does not take the keys
+field_takes_no_keys = "입력 칸이 키 입력을 받지 않아요"
+# en: Claude Code has not reacted to the last answer yet
+no_reaction = "Claude Code가 지난 대답에 아직 반응하지 않았어요"
+# en: the app asks something first
+asks_first = "앱이 먼저 무언가를 묻고 있어요"
+# en: it would bring its app to the front
+comes_to_the_front = "실행하면 그 앱이 앞으로 나와 버려요"
+# en: this app cannot do that
+cannot_do_that = "이 앱에서는 할 수 없어요"
+# en: Claude Code is compacting its conversation
+compacting = "Claude Code가 대화를 압축하고 있어요"
+# en: the clipboard did not take it
+not_copied = "클립보드에 들어가지 않았어요"
+# en: there are too many drawings already
+too_many_drawings = "화면에 그린 그림이 이미 너무 많아요"
+# en: nothing is drawn over a password
+over_a_password = "비밀번호 위에는 아무것도 그리지 않아요"
+# en: it is disabled right now
+disabled = "지금은 쓸 수 없어요"
+# en: Guide mode never acts; switch to Background or Drive to run it
+guide_mode = "Guide 모드에서는 실행하지 않아요. 실행하려면 Background나 Drive로 바꾸세요"
+# en: interrupted
+interrupted = "중단됐어요"
+# en: that mode is not available
+no_such_mode = "그 모드는 쓸 수 없어요"
+# en: no menu has that
+no_such_command = "어느 메뉴에도 없어요"
+# en: the terminal does not show the text
+not_shown = "터미널에 그 글자가 보이지 않아요"
+# en: nothing there has these words
+no_such_words = "거기에는 이 말이 들어 있는 것이 없어요"
+# en: no tab or window by that name
+no_such_tab = "그런 이름의 탭이나 창이 없어요"
+# en: there are only {count} tabs
+only_tabs.other = "탭이 {count}개뿐이에요"
+# en: there is no app to do it in
+no_app = "작업할 앱이 없어요"
+# en: it is still open
+still_open = "아직 열려 있어요"
+# en: it does not reach an app in the background
+not_behind = "뒤에 있는 앱에는 닿지 않아요"
+# en: the tab is not where it was dropped
+not_moved = "탭이 옮겨 놓은 자리에 없어요"
+# en: nobody can tell whether the text is there
+not_seen = "글자가 들어갔는지 확인할 수 없어요"
+# en: no app asks anything
+nothing_asks = "무언가를 묻고 있는 앱이 없어요"
+# en: this session only acts in its target app
+another_app = "이 세션은 정해진 앱에서만 작업해요"
+# en: that place is covered, or outside of the app
+covered = "그 자리가 가려져 있거나 앱 밖에 있어요"
+# en: it did not open
+did_not_open = "열리지 않았어요"
+# en: check the link or mail address
+wrong_address = "링크나 메일 주소를 확인하세요"
+# en: the address is too long
+long_address = "주소가 너무 길어요"
+# en: no app, folder or file by that name
+not_found = "그런 이름의 앱도, 폴더도, 파일도 없어요"
+# en: only HTTP, HTTPS and mailto drafts are supported
+other_links = "HTTP, HTTPS, mailto(메일 초안)만 열 수 있어요"
+# en: it takes too long to open
+slow_to_open = "여는 데 너무 오래 걸려요"
+# en: the field does not show the new text
+not_replaced = "입력 칸에 새 글이 보이지 않아요"
+# en: the text in the field cannot be selected
+not_selected = "입력 칸의 글을 선택할 수 없어요"
+# en: the screen changed; try again
+screen_changed = "화면이 바뀌었어요. 다시 해 보세요"
+# en: the text is still in its field
+still_there = "글이 아직 입력 칸에 남아 있어요"
+# en: it did not come to the front
+not_in_front = "앞으로 나오지 않았어요"
+# en: another app came to the front
+another_app_came = "다른 앱이 앞으로 나왔어요"
+# en: its app is not in front
+app_not_in_front = "그 앱이 맨 앞에 있지 않아요"
+
+# en: click where the text goes, and say it again
+no_place = "글을 넣을 곳을 클릭하고 다시 말해 주세요"
+# en: I see no button of that name, or more than one
+no_button = "그런 이름의 버튼이 보이지 않거나 두 개 이상 있어요"
+# en: I see no switch of that name, or more than one
+no_switch = "그런 이름의 스위치가 보이지 않거나 두 개 이상 있어요"
+# en: stopped
+stopped = "도중에 멈췄어요"
+# en: blocked by the safety gate
+denied = "안전 검사에서 막혔어요"
+# en: you said something else
+answered = "다른 말을 했어요"
+
+# en: Point at what to click, then hold the talk keys and say “click”: the pointer is not over the screen Dardo sees.
+no_pointer = "클릭할 것 위에 포인터를 두고, 말하기 키를 누른 채로 “클릭”이라고 말하세요. 지금은 포인터가 Dardo가 보는 화면 위에 없어요."
+# en: No picture of the screen came, so I could not do that.
+no_picture = "화면 이미지가 오지 않아서 하지 못했어요."
+# en: Nothing was done: the app has stopped sending the screen.
+held = "아무것도 하지 않았어요. 앱에서 화면이 더 이상 오지 않아요."
+# en: You went on elsewhere, so I did not type this.
+went_on = "다른 곳으로 넘어가서 이건 입력하지 않았어요."
+
+[shortcuts]
+# en: Got it. Say **{says}** any time.
+got_it = "알겠어요. 언제든지 **{says}** 하고 말하세요."
+# en: {says} means {means}. Change it?
+change_it = "{says}에는 지금 {means} 명령이 정해져 있어요. 바꿀까요?"
+# en: {says} already means {means}.
+already_means = "{says}에는 이미 {means} 명령이 정해져 있어요."
+# en: {says} already does something else, so pick another word.
+does_something_else = "{says}에는 이미 다른 기능이 있어요. 다른 말을 고르세요."
+
+[gave_up]
+# en: I did the same three times and got nowhere, so I stopped.
+same_thing = "같은 것을 세 번 했는데도 나아가지 못해서 그만뒀어요."
+# en: What I want to press keeps moving or is gone, so I stopped.
+moves = "누르려는 것이 계속 움직이거나 사라져서 그만뒀어요."
+# en: What I have to press stays grey, so I stopped.
+is_grey = "눌러야 할 것이 계속 회색이라서 그만뒀어요."
+# en: I do not find what I need there, so I stopped.
+is_missing = "필요한 것을 거기서 찾지 못해서 그만뒀어요."
+# en: The text that I write does not get into its field, so I stopped.
+takes_no_text = "쓴 글이 입력 칸에 들어가지 않아서 그만뒀어요."
+# en: The text does not go out of its field, so I stopped.
+stays_there = "글이 보내지지 않고 입력 칸에 남아 있어서 그만뒀어요."
+# en: What I was waiting for did not come, so I stopped.
+never_comes = "기다리던 것이 나타나지 않아서 그만뒀어요."
+# en: Nothing that I tried there worked, so I stopped.
+nothing_works = "거기서 해 본 것이 모두 안 돼서 그만뒀어요."
+# en: Stopped after {count} steps.
+steps.other = "{count}단계까지 하고 그만뒀어요."
+# en: It took too long, so I stopped.
+too_late = "시간이 너무 오래 걸려서 그만뒀어요."
+# en: A step did not work, so I stopped.
+a_step_failed = "한 단계가 안 돼서 그만뒀어요."
+# en: I no longer see the screen, so I stopped.
+sees_nothing = "화면이 더는 보이지 않아서 그만뒀어요."
+# en: Something broke, so I stopped.
+broke = "문제가 생겨서 그만뒀어요."
+# en: I could not confirm that it is done.
+unverified = "다 됐는지 확인하지 못했어요."
+# en: Not verified: {claim}
+not_verified = "확인 못 함: {claim}"
+
+# en: The model gave no answer to that. Try saying it another way.
+no_answer = "모델이 대답하지 않았어요. 다르게 말해 보세요."
+# en: The model failed: {cause}
+model_failed = "모델에 오류가 났어요: {cause}"
+# en: Check your key for this service.
+check_the_key = "이 서비스의 API 키를 확인하세요."
+# en: Wait a minute, then try again.
+wait_a_minute = "1분 기다렸다가 다시 해 보세요."
+# en: Try again in a minute.
+try_in_a_minute = "1분 뒤에 다시 해 보세요."
+# en: Check your connection or proxy, then try again.
+check_the_connection = "연결이나 프록시를 확인한 다음 다시 해 보세요."
+# en: Try again, or pick another model.
+pick_another_model = "다시 해 보거나 다른 모델을 고르세요."
+# en: The model on this computer is too slow: pick a smaller model.
+slow_model = "이 컴퓨터에서 도는 모델이 너무 느려요. 더 작은 모델을 고르세요."
+# en: The model on this computer is too slow for this screenshot size: start the Linux client with --max-width 1280 to send smaller screenshots, or pick a smaller model.
+slow_model_on_linux = "이 컴퓨터에서 도는 모델이 이 크기의 스크린샷에는 너무 느려요. Linux 클라이언트를 --max-width 1280 옵션으로 시작해서 더 작은 스크린샷을 보내거나, 더 작은 모델을 고르세요."
+
+[meanwhile]
+# en: I heard you. Claude is slow.
+slow = "들었어요. Claude의 답이 늦어지고 있어요."
+# en: No internet. I'll go on when it's back.
+offline = "인터넷이 안 돼요. 다시 연결되면 이어서 할게요."
+# en: Stopped
+stopped = "멈췄어요"
+# en: Say {drawn_word} to cancel
+say_to_cancel = "{drawn_word} 하고 말하면 취소돼요"
+# en: Press {drawn_keys} to cancel
+press_to_cancel = "{drawn_keys} 누르면 취소돼요"
+# en: Canceled
+canceled = "취소했어요"
+
+# en: Claude Code is busy: it is in the queue and goes by itself.
+queued = "Claude Code가 바빠요. 메시지는 차례를 기다리고 있고, 자동으로 전달돼요."
+# en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
+compacting = "Claude Code가 대화를 요약하고 있어서 끝날 때까지 아무것도 읽지 않아요. 끝나면 메시지가 자동으로 전달되고, 그때 알려 드릴게요."
+# en: It has not gone yet: Claude Code still has it in the box.
+not_gone = "아직 전달되지 않았어요. Claude Code의 입력 칸에 그대로 있어요."
+# en: I have answered, but Claude Code has not reacted yet.
+no_reaction = "대답했는데 Claude Code가 아직 반응하지 않아요."
+# en: Claude Code has your message now.
+gone = "Claude Code에 메시지가 전달됐어요."
+
+# en: It is open.
+is_open = "열었어요."
+# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
+is_open_behind = "열었는데, 쓰고 있는 창들 뒤에 있어요. 보려면 Dardo 메뉴에서 “내 창 뒤에서 일하기”를 끄세요."
+
+# en: I copied a picture to your clipboard. It replaced what you had copied before.
+copied_a_picture = "이미지를 클립보드에 복사했어요. 전에 복사해 둔 것은 이 이미지로 바뀌었어요."
+
+# en: Nothing failed, so I send nothing.
+nothing_failed = "잘못된 것이 없어서 아무것도 보내지 않아요."
+# en: It’s public. Read it, then press Create.
+read_the_report = "누구나 볼 수 있는 글이에요. 읽어 본 다음 “Create” 버튼을 누르세요."
+
+[went_wrong]
+# en: Took too long, so I stopped
+too_slow = "너무 오래 걸려서 그만뒀어요"
+# en: Stuck on the same step, so I stopped
+same_step = "같은 단계에서 막혀서 그만뒀어요"
+# en: Ran out of steps before finishing
+many_steps = "단계가 너무 많아서 끝내지 못했어요"
+# en: Done, but I could not confirm it
+not_confirmed = "했지만 확인하지는 못했어요"
+# en: That command did not run
+did_not_run = "그 명령을 실행하지 못했어요"
+# en: Another agent is acting
+another_agent = "다른 에이전트가 작업 중이에요"
+# en: I could not begin
+cannot_begin = "시작하지 못했어요"
+# en: I could not hear that
+not_heard = "알아듣지 못했어요"
+# en: This model only replays a script
+only_a_script = "이 모델은 대본만 재생해요"
+# en: That did not work
+did_not_work = "잘 안 됐어요"
+
+[refused]
+# en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
+another_agent = "다른 Dardo 에이전트가 이 컴퓨터에서 작업하고 있어요. 그쪽을 먼저 멈춘 다음(Esc 두 번, 또는 앱의 “중단”) 다시 해 보세요."
+# en: Dardo cannot write in your home folder ({why}), so it does nothing. Make it writable, then try again.
+home_is_closed = "Dardo가 홈 폴더에 쓸 수 없어서({why}) 아무것도 하지 않아요. 쓸 수 있게 바꾼 다음 다시 해 보세요."
+# en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
+only_a_script = "이 모델은 대본만 재생하고, 그것도 시험 실행에서만 해요. ~/.config/dardo/config.toml의 provider에 진짜 모델을 적으세요."
+
+[hearing]
+# en: No speech heard
+nothing = "말이 들리지 않았어요"
+# en: No audio: hold the talk keys
+no_sound = "소리 없음: 키를 누른 채 말하세요"
+# en: Still transcribing, try again
+still_busy = "아직 받아쓰는 중이에요. 다시 말하세요"
+# en: Too long ({seconds} s). Say it in parts.
+too_long = "너무 길어요({seconds}초). 나눠서 말하세요"
+# en: I heard you, but could not start it.
+not_started = "들었지만 시작하지 못했어요"
+# en: No key for the speech service.
+no_key = "음성 서비스의 API 키가 없어요"
+# en: The talk keys have no speech model.
+no_model = "말하기 키에 음성 모델이 없어요"
+# en: On-device speech failed. Say it again.
+local_failed = "Mac에서 받아쓰지 못했어요. 다시 말하세요"
+# en: Transcription failed. Say it again.
+failed = "받아쓰지 못했어요. 다시 말하세요"
+# en: Transcription failed (HTTP {code}).
+answered = "받아쓰지 못했어요(HTTP {code})"
+# en: Speech service timed out. Try again.
+timed_out = "음성 서비스 응답이 없어요. 다시 하세요"
+# en: Cannot reach the speech service.
+unreachable = "음성 서비스에 연결할 수 없어요"
+# en: Speech service connection failed.
+lost = "음성 서비스와 연결이 끊겼어요"
+
+[terminal]
+# en: {what} in {seconds} s. Type {no} to stop it.
+goes_by_itself = "{seconds}초 뒤에 {what}. 멈추려면 “{no}” 입력하세요."
+# en: {question} or {no}:
+pay_or_no = "{question}. 그만두려면 “{no}”:"
+# en: {question} {yes} or {no}:
+yes_or_no = "{question} “{yes}” 또는 “{no}”:"
+# en: Type {yes} or {no}.
+type_yes_or_no = "“{yes}” 또는 “{no}” 입력하세요."
+# en: Click the window that it works in. It goes on in {seconds} s.
+go_back = "작업하던 창을 클릭하세요. {seconds}초 뒤에 계속해요."
+# en: not done: the window that it works in did not come back to the front
+did_not_go_back = "하지 않았어요: 작업하던 창이 다시 앞으로 나오지 않았어요"
+# en: It stopped because you used the mouse or the keyboard.
+took_over = "마우스나 키보드를 써서 멈췄어요."
+
+[on_screen]
+# en: Dismiss it (Esc)
+dismiss_failure = "닫기 (Esc)"
+# en: Dismiss the answer (Esc)
+dismiss_answer = "대답 닫기 (Esc)"
+# en: Copy the answer
+copy_answer = "대답 복사"
+# en: Opens GitHub with what happened written there, for you to read and send
+opens_github = "있었던 일이 적힌 GitHub 화면을 열어요. 읽고 보내는 건 직접 하세요"
+# en: Dismiss the list
+dismiss_list = "목록 닫기"
+# en: Hide it (Dardo still does it)
+hide_list = "가리기 (Dardo는 계속 일해요)"
+# en: Erase this drawing
+erase = "이 그림 지우기"
+# en: Erase drawings in this window
+erase_in_window = "이 창의 그림 지우기"
+# en: Erase all drawings
+erase_all = "모든 그림 지우기"
+
+[spoken]
+# en: Dardo: {says}
+dardo = "Dardo: {says}"
+# en: Dardo: {says}. {more}
+dardo_and_more = "Dardo: {says}. {more}"
+# en: Dardo is idle
+idle = "Dardo가 쉬고 있어요"
+# en: Stop
+stop = "중단"
+# en: Cancel
+cancel = "취소"
+# en: Yes
+yes = "네"
+# en: No
+no = "아니요"
+
+# en: What did not work
+failure = "잘 안 된 것"
+# en: Dardo's answer
+answer = "Dardo의 대답"
+# en: Dardo's list
+list = "Dardo의 목록"
+# en: What was on the screen
+picture = "화면에 있던 것"
+# en: Dardo note: {says}
+note = "Dardo의 메모: {says}"
+
+# en: To do: {what}
+to_do = "할 일: {what}"
+# en: Done: {what}
+done = "완료: {what}"
+# en: {what}, {how_far}
+line = "{what}, {how_far}"
+# en: done
+is_done = "완료"
+# en: in progress
+goes_on = "진행 중"
+# en: waiting
+waits = "대기 중"
+# en: skipped
+is_skipped = "건너뜀"
+# en: did not work
+did_not_work = "안 됨"
+# en: new
+is_new = "새 항목"
+# en: Done
+marked_done = "완료"
+# en: Goes on
+marked_goes_on = "진행 중"
+# en: Not done
+marked_not_done = "못 끝냄"
+
+[macos]
+# en: It listens until you mute it. Your voice stays on this Mac.
+microphone = "음소거할 때까지 듣고 있어요. 목소리는 이 Mac을 벗어나지 않아요."
+# en: When your speech setting cannot transcribe a push to talk, Dardo uses Apple's speech recognition on this Mac. Nothing is sent for it.
+speech = "키를 누르고 한 말을 설정한 음성 모델로 받아쓸 수 없으면, Dardo는 이 Mac에서 Apple의 음성 인식을 써요. 이를 위해 보내는 것은 아무것도 없어요."
+# en: Dardo looks at your screen so it can see what you ask about and check its own work.
+screen = "Dardo는 물어본 것을 보고 자기가 한 일을 확인하려고 화면을 봐요."
+# en: Dardo uses Accessibility to press buttons and type in apps for you, and to stop the moment you touch the mouse or keyboard.
+accessibility = "Dardo는 손쉬운 사용으로 앱의 버튼을 대신 누르고 글자를 대신 입력해요. 마우스나 키보드를 건드리면 바로 멈춰요."
 
 [menu]
 # en: Settings…
