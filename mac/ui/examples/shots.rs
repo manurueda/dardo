@@ -161,6 +161,14 @@ fn main() {
                 // It looks as it does under the pointer.
                 window.window.makeFirstResponder(Some(&row));
             }
+            let is_far_down = name == "general-limits";
+            if let Some(row) = tried(&page, texts.limits.shows).filter(|_| is_far_down) {
+                // Down to the end of the page.
+                page.layoutSubtreeIfNeeded();
+                let (at, size) = (row.bounds().origin, row.bounds().size);
+                let around = NSSize::new(size.width, size.height + 200.0);
+                row.scrollRectToVisible(NSRect::new(NSPoint::new(at.x, at.y - 100.0), around));
+            }
             save(format!("{name}-{}", language.code()), window);
         }
     };
