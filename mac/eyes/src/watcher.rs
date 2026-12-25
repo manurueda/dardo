@@ -272,7 +272,10 @@ impl<C: Camera, L: Looker> Watcher<C, L> {
                 front: self.desk.active().map(|active| active.pid),
             },
         };
-        match self.secrets.verdict(scope, taken, now, &mut self.looker) {
+        match self
+            .secrets
+            .verdict(scope, &target.others, taken, now, &mut self.looker)
+        {
             Ok(secrets) => Ok(Some(secrets.into_iter().chain(target.closed.iter().copied()).collect())),
             Err(why) => self.hold_back(why, now).map(|()| None),
         }

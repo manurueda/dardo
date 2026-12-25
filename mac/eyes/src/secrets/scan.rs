@@ -4,7 +4,7 @@
 use std::collections::HashSet;
 
 use dardo_lines::secrets::Secret;
-use dardo_system::{Facts, Handle, Rect};
+use dardo_system::{Facts, Handle, Rect, Unanswered};
 
 use super::ask::{WEB_AREA, area, ask, elements, kind};
 use super::shown::{Field, Shown};
@@ -39,8 +39,12 @@ pub(super) fn scan(app: &Handle, mut budget: Budget, shown: &Shown) -> Vec<Rect>
     let mut names = shown.names(app.pid());
     let (mut areas, mut found) = (vec![], vec![]);
     let (mut vague, mut with_a_card): (Vec<Vague>, _) = (vec![], HashSet::new());
+    let windows = app.windows();
+    // One that hangs tells of no window, and they are there all the same.
+    let hangs = || matches!(app.ask(&["AXWindows"]).first(), Some(Err(Unanswered::NoReply)));
+    let mut is_whole = !(windows.is_empty() && hangs());
     // The last one is next, and that is the one in front.
-    let windows = app.windows().into_iter().enumerate().rev();
+    let windows = windows.into_iter().enumerate().rev();
     let mut left: Vec<Siblings> = windows
         .map(|(window, element)| Siblings {
             window,
@@ -49,7 +53,6 @@ pub(super) fn scan(app: &Handle, mut budget: Budget, shown: &Shown) -> Vec<Rect>
             elements: vec![element],
         })
         .collect();
-    let mut is_whole = true;
     'all: while let Some(Siblings {
         window,
         page,
@@ -76,6 +79,8 @@ pub(super) fn scan(app: &Handle, mut budget: Budget, shown: &Shown) -> Vec<Rect>
                 continue;
             }
             let page = if is_page { element.clone() } else { page.clone() };
+            // What does not answer is there all the same.
+            is_whole &= !matches!(children, Err(Unanswered::NoReply));
             // What it is called is asked of the few that can hide something, and of a list only beside a card.
             let (place, has_dots) = (kind.area, kind.has_dots());
             let is_named = has_dots || kind.can_hide();
@@ -136,8 +141,8 @@ mod tests {
     use std::slice;
     use std::sync::Arc;
 
+    use dardo_system::Attribute;
     use dardo_system::testing::FakeElement;
-    use dardo_system::{Attribute, Unanswered};
 
     use super::*;
     use crate::budget::testing::never;

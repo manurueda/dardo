@@ -20,7 +20,7 @@ use dardo_system::{Attribute, Point, Rect};
 use tokio::time::sleep;
 
 use super::world::World;
-use super::{EDITOR, SCREEN, now};
+use super::{EDITOR, NOTES, SCREEN, now};
 
 const KEEPER: i32 = 61;
 /// Everybody uses it in tests, and no bank gave it out.
@@ -125,6 +125,16 @@ fn shows(jpeg: &[u8]) -> (bool, bool) {
     (has(BRIGHT), has(REST / 2))
 }
 
+/// Whether nothing in that part of a picture of the screen is black. A point is a pixel there.
+fn is_whole(jpeg: &[u8], part: Rect) -> bool {
+    let picture = Picture::from_jpeg(jpeg).unwrap();
+    assert_eq!((picture.width, picture.height), (SCREEN.w as usize, SCREEN.h as usize));
+    let part = part.grown(-2.0);
+    let is_in_it = |at: usize| part.contains(Point::new((at % picture.width) as f64, (at / picture.width) as f64));
+    let mut pixels = picture.rgb.chunks_exact(3).enumerate();
+    pixels.all(|(at, pixel)| !is_in_it(at) || pixel[1] >= REST / 2)
+}
+
 /// All that Dardo has written down, with the name of each file.
 fn kept(folder: &Path) -> Vec<(String, Vec<u8>)> {
     let mut files = vec![];
@@ -208,6 +218,48 @@ async fn what_nobody_may_see_goes_nowhere_and_is_kept_nowhere() {
                     assert!(sent.contains(told), "{told}: {sent}");
                 }
             }
+        }
+    }
+}
+
+/// A small window lies over a part of the number. The form was in front before, or never.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_form_behind_another_app_is_black_and_what_lies_over_it_is_not() {
+    const SMALL: Rect = Rect::new(100.0, 10.0, 120.0, 85.0);
+    const LEFT_TO_SEE: [Rect; 4] = [
+        Rect::new(20.0, 50.0, 80.0, 20.0),
+        Rect::new(20.0, 80.0, 80.0, 20.0),
+        Rect::new(100.0, 95.0, 80.0, 5.0),
+        SENT,
+    ];
+    for was_in_front in [true, false] {
+        let (model, done) = MODELS[0];
+        let world = world(model, false, [done, done]).await;
+        let desk = &world.mac.desk;
+        opens_the_form(&world.mac, [CARD, PASSWORD, CODE], 2);
+        desk.quit(KEEPER);
+        let goes_behind = || {
+            world.brings(NOTES, "Notes", "com.apple.Notes", "AXTextArea");
+            desk.close_window(NOTES as u32);
+            desk.open_window(NOTES as u32, NOTES, SMALL);
+            desk.say_who_types(Ok(Some(NOTES)));
+        };
+        if was_in_front {
+            world.films(Job::spawn(film(world.mac.clone(), &IN_THE_FORM)));
+            world.pass(3.0).await;
+            goes_behind();
+        } else {
+            goes_behind();
+        }
+        world.films(Job::spawn(film(world.mac.clone(), &LEFT_TO_SEE)));
+        world.pass(3.0).await;
+        world.types("Read me my note");
+        world.ends(1).await;
+        let pictures = world.model.pictures.borrow();
+        assert!(!pictures.is_empty());
+        for frame in pictures.iter() {
+            assert_eq!(shows(&frame.jpeg), (false, true), "{was_in_front}");
+            assert!(is_whole(&frame.jpeg, SMALL), "{was_in_front}");
         }
     }
 }
