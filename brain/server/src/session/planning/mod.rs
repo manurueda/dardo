@@ -269,6 +269,8 @@ impl Planning {
     }
 
     fn by_a_model(&self) -> Result<Way, Refusal> {
+        let config = &self.place.config;
+        check_key(&config.provider, config)?;
         match self.for_an_errand() {
             Some(model) => Ok(Way::Errand(model, None)),
             None => self.planned(),
@@ -278,7 +280,6 @@ impl Planning {
     fn planned(&self) -> Result<Way, Refusal> {
         let place = &self.place;
         let spec = place.config.provider.clone();
-        check_key(&spec, &place.config)?;
         if is_scripted(&spec) && !place.terms.takes_scripts(place.terms.mode()) {
             return Err(Refusal::Scripted);
         }
@@ -288,18 +289,22 @@ impl Planning {
             Some(decider) => Some(decider.clone()),
             None => self.second_look(&spec)?,
         };
-        // One on this computer needs none.
-        let online = match egress::is_local(egress::Job::Planner, &spec, &place.config) {
-            true => Online::default(),
-            false => place.config.online.clone(),
-        };
         let minds = Minds {
             model,
-            online,
+            online: self.online(),
             decider,
             checker,
         };
         Ok(Way::Planned(spec, minds))
+    }
+
+    /// What the model waits for. One on this computer needs none.
+    fn online(&self) -> Online {
+        let config = &self.place.config;
+        match egress::is_local(egress::Job::Planner, &config.provider, config) {
+            true => Online::default(),
+            false => config.online.clone(),
+        }
     }
 
     /// Where no decider can tell whether a task is done, its own model looks
@@ -812,7 +817,11 @@ mod tests {
         let turn = ready.place.floor.take();
         assert_eq!(refused(&ready, "add up the budget"), BUSY.into());
         drop(turn);
-        assert_eq!(refused(&world("openai:x"), "add up the budget").code(), "missing_key");
+        for mode in ["background", "drive"] {
+            let world = World::with(json!({"mode": mode}), ScriptedModel::new([""; 0]), with("openai:x"));
+            world.services.kept.replace(Some(ScriptedModel::new([""; 0])));
+            assert_eq!(refused(&world, "add up the budget").code(), "missing_key", "{mode}");
+        }
         assert_eq!(refused(&world("fake:demo"), "add up the budget"), Refusal::Scripted);
     }
 

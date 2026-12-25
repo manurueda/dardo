@@ -15,6 +15,7 @@ use dardo_http::Http;
 use dardo_kernel::config::ConfigError;
 use dardo_kernel::connection::Connection;
 use dardo_kernel::job::unless;
+use dardo_kernel::model::System;
 use dardo_kernel::testing::{Reply, ScriptedModel};
 use dardo_kernel::{Config, Conversation, Job, Model, Recognizer};
 use dardo_protocol::Mode;
@@ -237,10 +238,14 @@ impl Outside for Played {
         }
     }
 
-    fn claude(&self, _: &Config, _: &str, _: Box<dyn Fn() -> String>) -> Box<dyn Conversation> {
+    /// The planner asks the others here, as it does with those that can hold none.
+    fn conversation(&self, spec: &str, _: &Config, _: &Http, _: System) -> Option<Box<dyn Conversation>> {
+        if !spec.starts_with("claude-code:") {
+            return None;
+        }
         // One that begins has heard nothing yet.
         self.1.forgot.set(true);
-        Box::new(self.1.clone())
+        Some(Box::new(self.1.clone()))
     }
 
     fn ear(&self, _: &Config) -> Result<Rc<dyn Recognizer>, String> {

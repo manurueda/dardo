@@ -6,10 +6,11 @@ use std::time::Duration;
 
 use dardo_http::Http;
 use dardo_kernel::egress::gets_words;
+use dardo_kernel::model::System;
 use dardo_kernel::redact::redact;
 use dardo_kernel::speech::Samples;
-use dardo_kernel::{Config, Conversation, split_spec};
-use dardo_live::{Live, Parts, Reaches, instructions};
+use dardo_kernel::{Config, Conversation};
+use dardo_live::{Live, Parts, Reaches, for_space, instructions};
 use dardo_models::counted::{Count, Counted};
 use dardo_realtime::{self as realtime, Realtime};
 use dardo_server::{Call, LiveParts};
@@ -29,26 +30,28 @@ pub async fn call(
     count: &Count,
 ) -> Result<Box<dyn Call>, String> {
     let (words, platform) = (config.words.clone(), parts.platform);
-    let system = move || words.after(instructions(platform, Reaches::Live));
-    Ok(match conversation(spec, system, config, outside, count) {
+    let system = move |space| words.after(for_space(instructions(platform, Reaches::Live), space));
+    let model = match gets_words(spec) {
+        true => conversation(spec, Box::new(system), config, http, outside, count),
+        false => None,
+    };
+    Ok(match model {
         Some(model) => Box::new(with_words(model, parts, config, outside).await?),
         None => Box::new(with_service(spec, parts, config, http).await?),
     })
 }
 
-/// With Claude Code. `None` with any other model.
+/// One whose tokens are counted. `None`: this model can hold none, or nobody knows it.
 pub fn conversation(
     spec: &str,
-    system: impl Fn() -> String + 'static,
+    system: System,
     config: &Config,
+    http: &Http,
     outside: &dyn Outside,
     count: &Count,
 ) -> Option<Box<dyn Conversation>> {
-    let (vendor, model) = split_spec(spec);
-    (vendor == "claude-code").then(|| {
-        let claude = outside.claude(config, model, Box::new(system));
-        Box::new(Counted::new(claude, count.clone())) as Box<dyn Conversation>
-    })
+    let model = outside.conversation(spec, config, http, system)?;
+    Some(Box::new(Counted::new(model, count.clone())))
 }
 
 /// As it was set. The ears wait for no less than [`SHORTEST_SILENCE`].

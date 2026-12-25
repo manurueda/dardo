@@ -4,23 +4,18 @@ use std::rc::Rc;
 
 use dardo_http::Http;
 use dardo_kernel::config::ConfigError;
+use dardo_kernel::model::System;
 use dardo_kernel::{Config, Conversation, Model, Recognizer};
-use dardo_models::claude_process::{ClaudeCode, KeptClaude};
 use dardo_speech::{HOW_TO_GET_ONE, OnDevice, Store};
-
-/// Turns of one Claude Code process: it keeps every screenshot it was sent.
-const TURNS: u32 = 24;
-/// It does as many goals as with more thought, and begins sooner
-/// (BENCHMARKS.md).
-const EFFORT: &str = "low";
 
 /// Whoever begins a brain says who they are. A test plays all of them.
 pub trait Outside {
     /// The model of this name, which plans or judges.
     fn model(&self, spec: &str, config: &Config, http: &Http) -> Result<Rc<dyn Model>, ConfigError>;
 
-    /// A conversation with their Claude Code. `system` says what its instructions are when it starts.
-    fn claude(&self, config: &Config, model: &str, system: Box<dyn Fn() -> String>) -> Box<dyn Conversation>;
+    /// A conversation with it. `system` says what its instructions are when that begins. `None`: it can hold none, or
+    /// nobody knows it.
+    fn conversation(&self, spec: &str, config: &Config, http: &Http, system: System) -> Option<Box<dyn Conversation>>;
 
     /// The voice stays on this computer whatever push to talk uses.
     fn ear(&self, config: &Config) -> Result<Rc<dyn Recognizer>, String>;
@@ -34,9 +29,8 @@ impl Outside for Installed {
         dardo_models::make(spec, config, http)
     }
 
-    fn claude(&self, config: &Config, model: &str, system: Box<dyn Fn() -> String>) -> Box<dyn Conversation> {
-        let claude = ClaudeCode::new(&config.env);
-        Box::new(KeptClaude::new(claude, model, Some(EFFORT), system, TURNS))
+    fn conversation(&self, spec: &str, config: &Config, http: &Http, system: System) -> Option<Box<dyn Conversation>> {
+        dardo_models::conversation(spec, config, http, system)
     }
 
     fn ear(&self, config: &Config) -> Result<Rc<dyn Recognizer>, String> {
