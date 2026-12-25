@@ -55,10 +55,29 @@ async fn the_card_goes_once_it_begins_and_comes_back_another_time() {
     assert_eq!(world.failure().await, CARD);
 }
 
+/// Live is off, and nobody tries again before they want something.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn of_a_brain_that_does_not_start_they_read_only_why() {
+    let mut world = World::new();
+    world.brains.break_with(Some("Its folder is locked."));
+    world.mac.asks.set(false);
+    world.start();
+    pass(&world, 11).await;
+    let card = "The model does not start: Its folder is locked. If this does not change, quit Dardo and open it again.";
+    assert_eq!(world.failure().await, card);
+    world.brains.break_with(None);
+    world.wish(Wish::Again).await;
+    world.until(|view| view.doing.is_some()).await;
+    assert_eq!(world.scene().failed, None);
+}
+
+/// What is so, and how it comes to be.
+type Way = (&'static str, fn(&mut World));
+
 /// The first page or macOS has something for them, or the box says what to do.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_is_theirs_to_do_is_on_no_card() {
-    let ways: [(&str, fn(&mut World)); 5] = [
+    let ways: [Way; 5] = [
         ("they have not agreed", |world| world.settings.agreed = None),
         ("nobody is signed in", |world| {
             let signed_out = Provider {

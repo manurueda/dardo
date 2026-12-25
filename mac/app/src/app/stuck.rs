@@ -34,8 +34,10 @@ impl App {
         let Some(why) = why else { return };
         let texts = &self.shown().notices;
         let what = format!("{}. {}", why.whole().trim_end_matches('.'), texts.open_it_again);
-        let tried = (texts.tried_for)(TOO_LONG.as_secs());
+        // A brain that does not start is tried again only while Live is on.
+        let is_tried = self.broken.is_some();
+        let tried = is_tried.then(|| (texts.tried_for)(TOO_LONG.as_secs()));
         self.stuck = Some(what.clone());
-        self.show_failure(what, vec![tried]);
+        self.show_failure(what, tried.into_iter().collect());
     }
 }
