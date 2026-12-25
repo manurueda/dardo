@@ -26,6 +26,7 @@ mod lines;
 #[cfg(any(test, feature = "testing"))]
 mod logo;
 mod looping;
+mod mirror;
 mod outline;
 mod page;
 mod parts;
@@ -62,6 +63,7 @@ pub(crate) use icon::{ICON, icon};
 pub(crate) use keyed::keyed;
 #[cfg(any(test, feature = "testing"))]
 pub(crate) use logo::logo;
+pub use mirror::{mirrored, upright};
 pub(crate) use outline::Outline;
 #[cfg(test)]
 pub(crate) use outline::holds;
