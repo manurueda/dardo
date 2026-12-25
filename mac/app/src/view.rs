@@ -121,9 +121,10 @@ impl View {
             Some(Label::Thinking) => Status::Thinking,
             _ if self.problem.is_some() || self.asks => Status::NeedsYou,
             None => Status::Starting,
-            Some(Label::Paused) => Status::Paused,
+            // Who holds the keys to talk can say at once what to do instead.
+            Some(Label::Paused) if !self.settings.holds_to_talk => Status::Paused,
             Some(Label::Listening) if self.live_waits.is_some() || self.talk == Talk::LiveStarts => Status::Starting,
-            Some(Label::Listening) => Status::Ready,
+            Some(Label::Listening | Label::Paused) => Status::Ready,
         }
     }
 
@@ -215,6 +216,9 @@ mod tests {
             ..View::default()
         };
         assert_eq!(paused.status(), Status::Paused);
+        let mut holds = paused;
+        Arc::make_mut(&mut holds.settings).hold_to_talk(true);
+        assert_eq!(holds.status(), Status::Ready, "they can say what to do instead");
         let asks = View {
             asks: true,
             ..View::default()

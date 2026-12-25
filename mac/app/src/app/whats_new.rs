@@ -162,7 +162,10 @@ impl App {
     fn how_to_talk(&self) -> Option<Talk> {
         let keys = self.talk_keys.as_ref().ok().filter(|_| !self.live.is_on())?;
         let shown = self.shown();
-        let [before, after] = shown.whats_new.to_talk;
+        let [before, after] = match self.view.settings.holds_to_talk {
+            true => shown.keys.to_hold,
+            false => shown.whats_new.to_talk,
+        };
         Some(Talk {
             text: [before.into(), keys.shown(&shown.keys), after.into()],
             keys: keys.keys(&shown.keys.names),

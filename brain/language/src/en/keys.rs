@@ -34,11 +34,13 @@ pub const TEXTS: Texts = Texts {
     esc_twice: "Esc twice",
 
     mutes: "Mute and unmute",
+    holds: "Hold to talk",
     others: "Other keys…",
     cancel: "Cancel",
     how_with_control: "Press Control twice to mute, and twice again to unmute. To say one thing while muted, keep it \
                        down the second time.",
     how: |keys| format!("Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down."),
+    to_hold: ["Press ", " and hold to talk"],
 
     one_alone: "Press another key with them, such as Space or a letter.",
     stops: "Esc is kept for stopping: Esc twice always stops everything.",

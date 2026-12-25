@@ -34,6 +34,7 @@ pub const TEXTS: Texts = Texts {
     esc_twice: "Esc dos veces",
 
     mutes: "Silenciar y volver a oír",
+    holds: "Mantén para hablar",
     others: "Otras teclas…",
     cancel: "Cancelar",
     how_with_control: "Pulsa Control dos veces para silenciarlo, y otras dos para que vuelva a oírte. Para decir una \
@@ -44,6 +45,7 @@ pub const TEXTS: Texts = Texts {
              mantenlas pulsadas."
         )
     },
+    to_hold: ["Pulsa ", " y no sueltes mientras hablas"],
 
     one_alone: "Pulsa otra tecla con ellas, como Espacio o una letra.",
     stops: "Esc sirve para parar: Esc dos veces siempre lo para todo.",

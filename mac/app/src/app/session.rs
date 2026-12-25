@@ -181,7 +181,8 @@ impl App {
                 fix: Fix::Models,
             })
         });
-        let is_deaf = self.deaf || self.view.settings.live && self.view.lacks.contains(&Lack::Microphone);
+        // Who has muted it does without for now.
+        let is_deaf = self.deaf || !self.view.settings.is_muted() && self.view.lacks.contains(&Lack::Microphone);
         let deaf = is_deaf.then(|| missing(Lack::Microphone, texts));
         self.blocked(texts).or(provider).or(deaf).or(self.falls_short(texts))
     }

@@ -66,7 +66,7 @@ impl App {
         };
         let (settings, shown) = (&self.view.settings, self.shown());
         let version = version.to_string();
-        if settings.live {
+        if !settings.is_muted() {
             let updated = (shown.notices.updated)(&version);
             return self.show.stage.say(&updated, now());
         }

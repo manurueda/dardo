@@ -72,6 +72,21 @@ mod pictures {
             self.stage.say_keys(text, keys, self.start);
         }
 
+        /// They hold the keys to talk, and it waits for that.
+        fn ready(&mut self) {
+            self.stage.mute(true);
+            self.stage.hold_to_talk(true);
+        }
+
+        /// They have only tapped them.
+        fn tapped(&mut self, shown_in: Language) {
+            self.ready();
+            let keys = &texts(Some(shown_in)).keys;
+            let [before, after] = keys.to_hold;
+            let text = [before, keys.control_twice, after];
+            self.stage.say_keys(text, Keys::Twice(control()), self.start);
+        }
+
         fn failed(&mut self, what: &str, tried: &[&str]) {
             let tried: Vec<String> = tried.iter().map(|&tried| tried.into()).collect();
             let landing = Landing::of_failure(&self.desk, what, &tried);
@@ -192,8 +207,11 @@ mod pictures {
     type Story<'a> = (&'a str, u64, Tell<'a>);
     type Tell<'a> = &'a dyn Fn(&mut World);
 
-    const COMPANION: [Story; 28] = [
+    const COMPANION: [Story; 31] = [
         ("idle", 0, &|_| {}),
+        ("ready", 0, &|world| world.ready()),
+        ("ready-tapped", 1000, &|world| world.tapped(Language::English)),
+        ("ready-tapped-es", 1000, &|world| world.tapped(Language::Spanish)),
         ("listening", 100, &|world| {
             world.stage.microphone(true, world.start);
             world.stage.level(0.7);

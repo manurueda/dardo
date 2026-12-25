@@ -101,6 +101,9 @@ pub struct Settings {
     // Voice.
     /// It hears them all the time, and not only while they hold the talk keys.
     pub live: bool,
+    /// They want it so: nothing but those keys opens the microphone. Otherwise they
+    /// have muted it, and a tap of them turns it on again.
+    pub holds_to_talk: bool,
     /// The microphone, by the id macOS gives it. `None`: the one of the system.
     pub microphone: Option<String>,
     /// Who writes down what they say. `None`: as the brain's settings say.
@@ -166,6 +169,7 @@ impl Default for Settings {
             list_in_corner: true,
             model: None,
             live: true,
+            holds_to_talk: false,
             microphone: None,
             speech: None,
             language: String::new(),
@@ -201,6 +205,17 @@ impl Settings {
         self.ultra_fast = before == Before::AtOnce;
     }
 
+    /// Or it hears them all the time, also when they had muted it.
+    pub fn hold_to_talk(&mut self, holds: bool) {
+        self.holds_to_talk = holds;
+        self.live = !holds;
+    }
+
+    /// They have turned off that it hears them, and may not remember.
+    pub fn is_muted(&self) -> bool {
+        !self.live && !self.holds_to_talk
+    }
+
     pub fn load(file: &Path) -> Settings {
         Settings::read(&fs::read(file).unwrap_or_default())
     }
@@ -234,6 +249,8 @@ impl Settings {
             self.mode = Mode::Background;
         }
         self.drive |= self.mode == Mode::Drive;
+        // The keys alone do that.
+        self.live &= !self.holds_to_talk;
         let blank = |text: &mut Option<String>| {
             if text.as_ref().is_some_and(|text| text.trim().is_empty()) {
                 *text = None;
@@ -382,6 +399,22 @@ mod tests {
     }
 
     #[test]
+    fn only_the_keys_open_the_microphone_for_who_holds_them_to_talk() {
+        let muted = Settings::read(br#"{"live": false}"#);
+        assert!(muted.is_muted() && !muted.holds_to_talk, "nobody chose that for them");
+        let mut settings = muted;
+        settings.hold_to_talk(true);
+        for turn_it_on in [false, true] {
+            settings.live |= turn_it_on;
+            settings.tidy();
+            assert!(settings.holds_to_talk && !settings.live && !settings.is_muted());
+        }
+        assert!(!Settings::read(br#"{"holds_to_talk": true}"#).live, "nor the file");
+        settings.hold_to_talk(false);
+        assert_eq!(settings, Settings::default(), "it hears them again");
+    }
+
+    #[test]
     fn its_arrow_is_beside_their_mouse_until_they_turn_that_off() {
         assert!(Settings::default().companion && Settings::read(br#"{"welcomed": true}"#).companion);
         assert!(!Settings::read(br#"{"companion": false}"#).companion);
@@ -422,6 +455,7 @@ mod tests {
             text_size: TextSize::ExtraLarge,
             model: Some("claude-code:claude-opus-5-6".into()),
             live: false,
+            holds_to_talk: true,
             words: vec!["STAGE".into(), "Supabase".into()],
             shortcuts: vec![means("correo", "abre Gmail")],
             to_do: vec!["Comprar leche".into()],

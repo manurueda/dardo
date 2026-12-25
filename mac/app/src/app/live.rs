@@ -205,6 +205,10 @@ impl App {
 
     /// `opens`: what they press to be heard again, and what that is called.
     fn switch(&mut self, on: bool, opens: Option<(String, Keys)>) {
+        if self.view.settings.holds_to_talk {
+            // There is nothing to switch: only the keys open the microphone.
+            return;
+        }
         self.change(move |settings| settings.live = on);
         self.greets = on;
         if !on {

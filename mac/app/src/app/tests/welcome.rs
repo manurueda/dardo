@@ -180,6 +180,39 @@ async fn the_keys_on_the_list_are_theirs() {
     assert_eq!((steps(&world).unwrap().len(), third(&world)), (3, SAYS[3].into()));
 }
 
+/// Nobody hears them before they do.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn who_holds_the_keys_to_talk_learns_that_first() {
+    let [open, write, _, report] = SAYS;
+    let all = |talked: bool| {
+        let rest = [open, write, report].map(|says| (says.to_owned(), false));
+        let hold = ("Press Control twice and hold to talk".to_owned(), talked);
+        Some([vec![hold], rest.into()].concat())
+    };
+    let world = new_here().await;
+    world.change(|settings| settings.hold_to_talk(true)).await;
+    assert_eq!(steps(&world), all(false), "there is nothing to mute");
+
+    let mut world = World::live();
+    world.settings.welcomed = false;
+    world.settings.hold_to_talk(true);
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    settle().await;
+    assert_eq!(steps(&world), all(false), "and Live never comes");
+    world.tap().await;
+    assert_eq!(steps(&world), all(false), "that was only a tap");
+    world.wish(Wish::Talk(true)).await;
+    world.speak(&[1]).await;
+    world.let_go().await;
+    assert_eq!(steps(&world), all(true));
+
+    world.touch(Touch::DismissFirstSteps).await;
+    pass(&world, 20).await;
+    world.wish(Wish::Icon(Some(ICON))).await;
+    assert_eq!(says(&world).as_deref(), Some("I live up here."), "no keys mute it");
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn whoever_knows_it_sees_nothing_of_this() {
     let world = World::hearing().await;
