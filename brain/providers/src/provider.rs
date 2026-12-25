@@ -127,6 +127,14 @@ impl Provider {
         self.key.is_some() && !self.is_their_own()
     }
 
+    /// The name that its address goes by in the settings.
+    pub fn place(&self) -> &'static str {
+        match self.at {
+            At::With(other) => other,
+            _ => self.id,
+        }
+    }
+
     /// Where it is before the settings say anything else. `None`: there is no
     /// address, or a part of it is missing.
     pub fn address(&self) -> Option<&'static str> {

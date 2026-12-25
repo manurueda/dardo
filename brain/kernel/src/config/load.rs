@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use toml::Table;
 
 use super::layers::{Layers, Trust};
-use super::{Config, ConfigError, Env, split_spec};
+use super::{Config, ConfigError, Env, split_spec, user_file};
 use crate::{egress, language};
 
 /// Where settings come from.
@@ -35,7 +35,7 @@ impl Config {
         match file {
             Some(path) => layers.add_file(&path, true, Trust::Full)?,
             None => {
-                layers.add_file(&env.home().join(".config/dardo/config.toml"), false, Trust::Full)?;
+                layers.add_file(&user_file(&env), false, Trust::Full)?;
                 if let Some(dir) = working_directory {
                     layers.add_file(&dir.join("dardo.toml"), false, Trust::WorkingDirectory)?;
                 }

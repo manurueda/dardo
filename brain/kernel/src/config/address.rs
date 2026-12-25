@@ -40,6 +40,15 @@ impl Config {
     }
 }
 
+/// The address that all requests begin with. What people copy is often that of one
+/// of them.
+pub fn base_of(url: &str) -> &str {
+    let url = url.trim().trim_end_matches('/');
+    let one = ["/chat/completions", "/responses", "/messages", "/models"];
+    let base = one.iter().find_map(|end| url.strip_suffix(end));
+    base.unwrap_or(url)
+}
+
 /// A name or address of this computer. Any other name may resolve elsewhere.
 pub fn is_loopback(host: &str) -> bool {
     let name = host.trim_matches(['[', ']']).to_lowercase();
@@ -111,6 +120,18 @@ mod tests {
             "0.0.0.0",
         ] {
             assert!(!is_loopback(host), "{host}");
+        }
+    }
+
+    #[test]
+    fn the_address_of_one_request_tells_that_of_all() {
+        for url in [
+            "https://x.example/v1",
+            " https://x.example/v1/ ",
+            "https://x.example/v1/chat/completions",
+            "https://x.example/v1/models/",
+        ] {
+            assert_eq!(base_of(url), "https://x.example/v1", "{url}");
         }
     }
 

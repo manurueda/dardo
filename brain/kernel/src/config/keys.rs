@@ -96,7 +96,7 @@ impl Config {
         };
         Err(MissingKey {
             name: vendor.into(),
-            of: owner(vendor).into(),
+            of: whose_key(vendor).into(),
             variable: self.key_envs.get(vendor).and_then(|names| names.first()).cloned(),
             kept,
         })
@@ -147,7 +147,7 @@ impl Config {
 
 /// Whose key it is, as people write it. That is not always the company: Google
 /// calls its own a Gemini key.
-fn owner(vendor: &str) -> &str {
+pub fn whose_key(vendor: &str) -> &str {
     let provider = keys().find(|key| key.id == vendor).map(|key| key.of);
     let other = || OTHERS.iter().find(|(id, ..)| *id == vendor).map(|(_, of, _)| *of);
     provider.or_else(other).unwrap_or(vendor)
@@ -282,7 +282,7 @@ mod tests {
     #[test]
     fn every_key_is_somebodys() {
         for vendor in usual_variables().keys() {
-            assert_ne!(owner(vendor), vendor);
+            assert_ne!(whose_key(vendor), vendor);
         }
     }
 

@@ -2,7 +2,7 @@
 
 use dardo_providers::{At, Provider};
 
-use super::{Config, ConfigError, MissingKey};
+use super::{Config, ConfigError, KeyPlace, MissingKey};
 
 #[derive(Debug)]
 pub struct Access<'a> {
@@ -14,32 +14,44 @@ pub struct Access<'a> {
 
 impl Config {
     pub fn access(&self, provider: &Provider) -> Result<Access<'_>, ConfigError> {
-        let place = match provider.at {
-            At::With(other) => other,
-            _ => provider.id,
-        };
-        let address = self.base_url(place)?;
-        if address.is_empty() {
-            let like = match provider.at {
-                At::Theirs(like) => format!(", such as {like}"),
-                _ => String::new(),
-            };
-            let name = provider.name;
-            let why = format!("{name} needs an address: set base_urls.{place}{like}");
-            return Err(ConfigError::new(why));
-        }
         Ok(Access {
-            address,
+            address: self.address_of(provider)?,
             key: self.key_for(provider),
         })
     }
 
-    fn key_for(&self, provider: &Provider) -> Result<Option<&str>, MissingKey> {
-        let Some(key) = provider.key else { return Ok(None) };
-        // One server gets a key that the others do not: by `[keys] vllm = "MY_KEY"`, or
-        // because the user gave it for this one.
+    /// Checked, and there.
+    pub fn address_of(&self, provider: &Provider) -> Result<String, ConfigError> {
+        let address = self.base_url(provider.place())?;
+        if !address.is_empty() {
+            return Ok(address);
+        }
+        let like = match provider.at {
+            At::Theirs(like) => format!(", such as {like}"),
+            _ => String::new(),
+        };
+        let Provider { id, name, .. } = provider;
+        let why = format!("{name} needs an address{like}: dardo use {id}:MODEL --at ADDRESS");
+        Err(ConfigError::new(why))
+    }
+
+    /// Where its key is. Nobody asks the user anything for it.
+    pub fn place_of_key(&self, provider: &Provider) -> Option<KeyPlace<'_>> {
+        self.key_place(self.name_of_key(provider)?)
+    }
+
+    /// One server gets a key that the others do not: by `[keys] vllm = "MY_KEY"`, or
+    /// because the user gave it for this one.
+    fn name_of_key(&self, provider: &Provider) -> Option<&'static str> {
+        let key = provider.key?;
         let own = self.key_envs.contains_key(provider.id) || self.key_place(provider.id).is_some();
-        let name = if own { provider.id } else { key.id };
+        Some(if own { provider.id } else { key.id })
+    }
+
+    fn key_for(&self, provider: &Provider) -> Result<Option<&str>, MissingKey> {
+        let Some(name) = self.name_of_key(provider) else {
+            return Ok(None);
+        };
         match self.key_of(name) {
             Ok(key) => Ok(Some(key)),
             // There may be none, but not one that is kept from us.
@@ -74,10 +86,8 @@ mod tests {
             match (provider.at, config.access(provider)) {
                 (At::Theirs(like), access) => {
                     let why = access.unwrap_err().to_string();
-                    assert!(
-                        why.ends_with(&format!("set base_urls.{}, such as {like}", provider.id)),
-                        "{why}"
-                    );
+                    let how = format!(", such as {like}: dardo use {}:MODEL --at ADDRESS", provider.id);
+                    assert!(why.ends_with(&how), "{why}");
                 }
                 (_, access) => {
                     let access = access.unwrap();
@@ -125,6 +135,14 @@ mod tests {
             assert_eq!(config.access(find(id).unwrap()).unwrap().key, Ok(Some(key)), "{id}");
         }
         assert_eq!(config.access(find("ollama").unwrap()).unwrap().key, Ok(None));
+        for (id, is_there) in [
+            ("vllm", true),
+            ("lmstudio", true),
+            ("ollama", false),
+            ("chatgpt", false),
+        ] {
+            assert_eq!(config.place_of_key(find(id).unwrap()).is_some(), is_there, "{id}");
+        }
     }
 
     #[test]

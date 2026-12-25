@@ -15,6 +15,7 @@ mod load;
 mod remembered;
 mod shortcuts;
 mod to_do;
+mod user_file;
 mod words;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -36,14 +37,15 @@ use crate::shared::Shared;
 use crate::vault::SavedKeys;
 pub use access::Access;
 use address::usual_addresses;
-pub use address::{is_loopback, is_loopback_url};
+pub use address::{base_of, is_loopback, is_loopback_url};
 pub use env::{Env, is_same_name};
 use keys::usual_variables;
-pub use keys::{KeyPlace, MissingKey, key_vendor, whose_keys};
+pub use keys::{KeyPlace, MissingKey, key_vendor, whose_key, whose_keys};
 pub use load::Sources;
 pub use remembered::Remembered;
 pub use shortcuts::{SpokenShortcut, SpokenShortcuts};
 pub use to_do::ToDo;
+pub use user_file::{Written, user_file, write_settings};
 pub use words::Words;
 
 /// Who thinks and talks when the user names nobody: Claude Code, with the plan
