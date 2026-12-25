@@ -19,6 +19,7 @@ use dardo_kernel::testing::{Reply, ScriptedModel};
 use dardo_kernel::{Config, Conversation, Job, Model, Recognizer};
 use dardo_protocol::Mode;
 use dardo_protocol::brain::End;
+use dardo_providers::{Offer, Pick, Trouble};
 use dardo_speech::find;
 use dardo_stage::testing::Read;
 use futures_util::future::{LocalBoxFuture, ready};
@@ -267,6 +268,22 @@ impl dardo_app::Brains for Equipped {
             missing: None,
         };
         Box::pin(ready(vec![claude]))
+    }
+
+    fn offers(&self, config: Rc<Config>) -> LocalBoxFuture<'static, Vec<Offer>> {
+        self.brains.offers(config)
+    }
+
+    fn models(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<Vec<String>, Trouble>> {
+        self.brains.models(pick, config)
+    }
+
+    fn take(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<(), Trouble>> {
+        self.brains.take(pick, config)
+    }
+
+    fn forget_key(&self, provider: &'static dardo_providers::Provider) -> LocalBoxFuture<'static, Result<(), String>> {
+        self.brains.forget_key(provider)
     }
 
     fn speech_models(&self) -> Vec<SpeechModel> {

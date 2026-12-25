@@ -1,7 +1,7 @@
 //! Who thinks for the user: they look at everybody who could, and take one. The one
 //! before goes on until somebody else has said a word.
 
-use dardo_providers::{NotTaken, Pick};
+use dardo_providers::{Pick, Provider, Trouble};
 use futures_util::stream::once;
 
 use super::{App, Errand, then};
@@ -35,7 +35,7 @@ impl App {
     pub(super) fn take(&mut self, pick: Pick) {
         let Some(thinker) = &self.thinker else { return };
         self.view.taken = Some(Taken {
-            spec: pick.spec.clone(),
+            provider: pick.provider,
             end: None,
         });
         let take = self.ports.brains.take(pick, thinker.config.clone());
@@ -46,7 +46,7 @@ impl App {
         self.errands.start(Errand::Take, once(news));
     }
 
-    fn is_taken(&mut self, end: Result<(), NotTaken>) {
+    fn is_taken(&mut self, end: Result<(), Trouble>) {
         if end.is_ok() {
             // Their settings file says from now on who it is, and what an older version
             // of the app wrote down would count before that.
@@ -58,8 +58,8 @@ impl App {
         }
     }
 
-    pub(super) fn forget_key(&mut self, vendor: String) {
-        let forgotten = self.ports.brains.forget_key(vendor);
+    pub(super) fn forget_key(&mut self, provider: &'static Provider) {
+        let forgotten = self.ports.brains.forget_key(provider);
         let news = async move {
             let forgotten = forgotten.await;
             then(move |app| match forgotten {

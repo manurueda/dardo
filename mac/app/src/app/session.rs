@@ -175,7 +175,7 @@ impl App {
         let provider = self.not_ready().and_then(|provider| {
             let short = texts.notices.not_ready(&provider.name);
             Some(Problem {
-                notice: Notice::new(&short, provider.problem.as_ref()?),
+                notice: Notice::new(&short, provider.problem.as_ref()?.told(texts)),
                 fix: Fix::Models,
             })
         });

@@ -1,26 +1,25 @@
 //! They look at who could think for them, and take one.
 
-use dardo_providers::{Is, Lacks, NotTaken, Offer, Pick, SignIn, Trouble, find};
+use dardo_providers::{Is, Offer, Pick, SignIn, find};
 
 use super::*;
 
-fn pick(spec: &str) -> Pick {
+fn pick(id: &str) -> Pick {
     Pick {
-        spec: spec.into(),
         key: "k-typed".into(),
-        ..Pick::default()
+        ..Pick::of(find(id).unwrap())
     }
 }
 
 impl World {
     /// Whom they took says a word, or why not.
-    async fn answers(&self, how: Result<(), NotTaken>) {
+    async fn answers(&self, how: Result<(), Trouble>) {
         self.brains.takes.end(how);
         settle().await;
     }
 
     /// `None`: they are still asked.
-    fn end(&self) -> Option<Result<(), NotTaken>> {
+    fn end(&self) -> Option<Result<(), Trouble>> {
         self.view().taken.expect("they took somebody").end
     }
 }
@@ -37,10 +36,8 @@ async fn how_each_stands_with_them_is_known_once_they_look() {
     assert_eq!((world.view().offers, world.view().models), (vec![], None));
     world.wish(Wish::SeeOffers).await;
     assert_eq!(world.view().offers, [chatgpt]);
-    assert_eq!(world.view().offers[0].lacks(), Some(Lacks::SignIn));
     world.wish(Wish::SeeModels(pick("vllm"))).await;
-    let found = world.view().models.unwrap().unwrap();
-    assert_eq!(found.names().collect::<Vec<_>>(), ["a", "b"]);
+    assert_eq!(world.view().models, Some(Ok(["a", "b"].map(String::from).into())));
 }
 
 #[tokio::test(flavor = "local")]
@@ -63,11 +60,7 @@ async fn whoever_says_a_word_thinks_from_then_on() {
 async fn whoever_does_not_changes_nothing() {
     let world = World::ready().await;
     world.wish(Wish::Take(pick("groq"))).await;
-    let no_money = NotTaken {
-        trouble: Some(Trouble::Money),
-        why: "Nothing is left to pay Groq with.".into(),
-        models: vec![],
-    };
+    let no_money = Trouble::NoMoney { of: "Groq" };
     world.answers(Err(no_money.clone())).await;
     assert_eq!(world.end(), Some(Err(no_money)));
     assert_eq!((world.brains.started().len(), world.brain().sessions()), (1, 1));
@@ -77,7 +70,7 @@ async fn whoever_does_not_changes_nothing() {
 #[tokio::test(flavor = "local")]
 async fn a_key_that_they_forget_is_used_no_more() {
     let world = World::ready().await;
-    world.wish(Wish::ForgetKey("openai".into())).await;
+    world.wish(Wish::ForgetKey(find("openai").unwrap())).await;
     assert_eq!(*world.brains.forgotten.borrow(), ["openai"]);
     assert_eq!(world.brains.started().len(), 2, "the settings are read once more");
 }

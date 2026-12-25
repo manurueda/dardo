@@ -6,7 +6,7 @@ use crate::claude::{Claude, Missing};
 fn claude(missing: Option<Missing>) -> Provider {
     Provider {
         missing,
-        ..provider("claude-code", missing.map(|_| "Get it in Terminal."))
+        ..provider("claude-code", missing.map(|_| signed_out("Claude Code")))
     }
 }
 

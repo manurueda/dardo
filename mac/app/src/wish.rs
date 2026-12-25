@@ -1,6 +1,6 @@
 //! What the user wants, from the windows of the app.
 
-use dardo_providers::Pick;
+use dardo_providers::{Pick, Provider};
 use dardo_system::Point;
 
 use crate::settings::Settings;
@@ -33,8 +33,8 @@ pub enum Wish {
     SeeModels(Pick),
     /// This one thinks from now on, if it answers.
     Take(Pick),
-    /// The key that is saved for this vendor goes.
-    ForgetKey(String),
+    /// The key that is saved for this one goes.
+    ForgetKey(&'static Provider),
     /// macOS asks for what is missing, one after another.
     Allow,
     /// They change there what it asked for last.

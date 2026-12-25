@@ -4,7 +4,7 @@ use std::env::current_exe;
 use std::rc::Rc;
 
 use dardo::Outside;
-use dardo_app::{Found, NotTaken, Offer, Pick, Provider, SpeechModel, Why};
+use dardo_app::{Provider, SpeechModel, Why};
 use dardo_http::Http;
 use dardo_kernel::config::Env;
 use dardo_kernel::connection::Connection;
@@ -16,6 +16,7 @@ use dardo_models::claude_process::{ClaudeCode, SetupError};
 use dardo_models::offers::look_at_ollama;
 use dardo_models::survey::survey;
 use dardo_models::take::{forget_key, models_of, take};
+use dardo_providers::{Offer, Pick, Trouble};
 use dardo_speech::{MODELS, Store, find};
 use futures_util::FutureExt;
 use futures_util::future::{LocalBoxFuture, join};
@@ -65,19 +66,19 @@ impl dardo_app::Brains for Brains {
         async move { survey(&config.with_keys_of_now(), &http).await.offers }.boxed_local()
     }
 
-    fn models(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<Found, NotTaken>> {
+    fn models(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<Vec<String>, Trouble>> {
         let http = self.http.clone();
         async move { models_of(&pick, &config, &http).await }.boxed_local()
     }
 
-    fn take(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<(), NotTaken>> {
+    fn take(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<(), Trouble>> {
         let http = self.http.clone();
         async move { take(&pick, &config, &http).await }.boxed_local()
     }
 
-    fn forget_key(&self, vendor: String) -> LocalBoxFuture<'static, Result<(), String>> {
+    fn forget_key(&self, provider: &'static dardo_providers::Provider) -> LocalBoxFuture<'static, Result<(), String>> {
         let env = self.env.clone();
-        off_thread(move || forget_key(&vendor, &env)).boxed_local()
+        off_thread(move || forget_key(provider, &env)).boxed_local()
     }
 
     fn speech_models(&self) -> Vec<SpeechModel> {
@@ -239,9 +240,9 @@ mod tests {
             })
         };
         let pick = Pick {
-            spec: "vllm:mine".into(),
+            model: "mine".into(),
             address: server.url("/v1"),
-            ..Pick::default()
+            ..Pick::of(dardo_providers::find("vllm").unwrap())
         };
         assert_eq!(brains.take(pick, Rc::new(settings().unwrap())).await, Ok(()));
         assert_eq!(settings().unwrap().provider, "vllm:mine");

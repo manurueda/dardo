@@ -401,7 +401,7 @@ impl App {
             Wish::SeeOffers => self.look_at_offers(),
             Wish::SeeModels(pick) => self.look_at_models_of(pick),
             Wish::Take(pick) => self.take(pick),
-            Wish::ForgetKey(vendor) => self.forget_key(vendor),
+            Wish::ForgetKey(provider) => self.forget_key(provider),
             Wish::Allow => self.allow(),
             Wish::OpenSystemSettings => self.open_system_settings(),
             Wish::SeePermissions => self.look_at_permissions(),
