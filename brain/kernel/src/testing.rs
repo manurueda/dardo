@@ -1,8 +1,9 @@
 //! Scripted stand-ins for the ports, for the tests of the crates above.
 
 use std::cell::{Cell, RefCell};
-use std::collections::VecDeque;
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::rc::Rc;
+use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use dardo_protocol::brain::Tokens;
@@ -14,6 +15,7 @@ use crate::decider::{Answer, DecideError, Decider, Judgment, Kind, Observation, 
 use crate::frame::Frame;
 use crate::model::{Conversation, Message, Model, ModelError, Role, Space, StreamTiming, Turn};
 use crate::speech::{Recognizer, Samples, SpeechError};
+use crate::vault::Vault;
 
 /// One scripted reply: pieces of text, then maybe an error.
 #[derive(Debug, Clone, Default)]
@@ -274,5 +276,91 @@ impl Recognizer for ScriptedRecognizer {
             }
             self.texts.borrow_mut().pop_front().unwrap_or_else(|| Ok(String::new()))
         })
+    }
+}
+
+/// A safe place that only one test has.
+#[derive(Default)]
+pub struct MemoryVault {
+    keys: Mutex<BTreeMap<String, String>>,
+    /// Why it hands out none.
+    lock: Option<&'static str>,
+    /// Why it does not even say whose are there.
+    missing: Option<&'static str>,
+    asked: Mutex<Vec<String>>,
+}
+
+impl MemoryVault {
+    pub fn with(keys: &[(&str, &str)]) -> MemoryVault {
+        let keys = keys.iter().map(|(name, key)| (name.to_string(), key.to_string()));
+        MemoryVault {
+            keys: Mutex::new(keys.collect()),
+            ..MemoryVault::default()
+        }
+    }
+
+    pub fn locked(self, why: &'static str) -> MemoryVault {
+        MemoryVault {
+            lock: Some(why),
+            ..self
+        }
+    }
+
+    /// A system without such a place.
+    pub fn missing(why: &'static str) -> MemoryVault {
+        MemoryVault {
+            missing: Some(why),
+            ..MemoryVault::default().locked(why)
+        }
+    }
+
+    /// `names`, or whose key somebody wanted.
+    pub fn asked(&self) -> Vec<String> {
+        held(&self.asked).clone()
+    }
+
+    pub fn keys(&self) -> BTreeMap<String, String> {
+        held(&self.keys).clone()
+    }
+
+    fn open(&self) -> Result<MutexGuard<'_, BTreeMap<String, String>>, String> {
+        match self.lock {
+            Some(why) => Err(why.into()),
+            None => Ok(held(&self.keys)),
+        }
+    }
+}
+
+fn held<T>(it: &Mutex<T>) -> MutexGuard<'_, T> {
+    it.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+impl Vault for MemoryVault {
+    fn name(&self) -> &'static str {
+        "the test's memory"
+    }
+
+    fn names(&self) -> Result<BTreeSet<String>, String> {
+        held(&self.asked).push("names".into());
+        match self.missing {
+            Some(why) => Err(why.into()),
+            None => Ok(held(&self.keys).keys().cloned().collect()),
+        }
+    }
+
+    fn key(&self, name: &str) -> Result<String, String> {
+        held(&self.asked).push(name.into());
+        let key = self.open()?.get(name).cloned();
+        key.ok_or_else(|| "It is not there any more.".into())
+    }
+
+    fn save(&self, name: &str, key: &str) -> Result<(), String> {
+        self.open()?.insert(name.into(), key.into());
+        Ok(())
+    }
+
+    fn forget(&self, name: &str) -> Result<(), String> {
+        self.open()?.remove(name);
+        Ok(())
     }
 }

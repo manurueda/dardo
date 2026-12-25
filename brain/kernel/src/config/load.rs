@@ -117,7 +117,7 @@ impl Config {
 mod tests {
     use std::fs;
 
-    use super::super::Think;
+    use super::super::{KeyPlace, Think};
     use super::*;
 
     struct Home(PathBuf);
@@ -370,10 +370,10 @@ mod tests {
             .load(&[("MY_OPENAI", "secret-value"), ("CLAUDE_API_KEY", "other")], "", None)
             .unwrap();
         assert_eq!(
-            (c.api_key("openai"), c.api_key_source("openai")),
-            (Some("secret-value"), Some("MY_OPENAI"))
+            (c.api_key("openai"), c.key_place("openai")),
+            (Some("secret-value"), Some(KeyPlace::Variable("MY_OPENAI")))
         );
-        assert_eq!(c.api_key_source("anthropic"), Some("CLAUDE_API_KEY"));
+        assert_eq!(c.key_place("anthropic"), Some(KeyPlace::Variable("CLAUDE_API_KEY")));
         assert_eq!(c.api_key("gemini"), None);
         assert!(!format!("{c:?}").contains("secret-value"));
     }

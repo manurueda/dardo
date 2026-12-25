@@ -1,4 +1,5 @@
-//! Whose key a model needs, and which variable holds it.
+//! Whose key a model needs, and where it is: in a variable of the environment, or
+//! where the user saved it.
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -29,21 +30,50 @@ fn keys() -> impl Iterator<Item = Key> {
     all().filter_map(|provider| provider.key)
 }
 
-/// A key that a service needs and nobody set.
+/// A key that a service needs and nobody gave.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MissingKey {
+    /// The name it is given and saved under.
+    pub name: String,
     /// Whose it is, as people write it.
     pub of: String,
-    /// The variable that is read first. `None`: the settings name none for it.
+    /// The variable that is read first. `None`: the settings name none for it, so
+    /// nobody knows them.
     pub variable: Option<String>,
+    /// It is saved, and this is why the system does not hand it out.
+    pub kept: Option<String>,
 }
 
 impl fmt::Display for MissingKey {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "no {} API key", self.of)?;
+        let MissingKey { name, of, .. } = self;
+        if let Some(why) = &self.kept {
+            return write!(
+                f,
+                "the {of} API key is saved, and your system does not hand it out: {why}"
+            );
+        }
+        write!(f, "no {of} API key")?;
         match &self.variable {
-            Some(variable) => write!(f, " (set {variable})"),
+            Some(variable) => write!(f, " (dardo key {name}, or set {variable})"),
             None => Ok(()),
+        }
+    }
+}
+
+/// Where a key is, for people. Never the key.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum KeyPlace<'a> {
+    Variable(&'a str),
+    /// As the user's system calls it.
+    Saved(&'static str),
+}
+
+impl fmt::Display for KeyPlace<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            KeyPlace::Variable(name) => write!(f, "${name}"),
+            KeyPlace::Saved(place) => f.write_str(place),
         }
     }
 }
@@ -52,23 +82,49 @@ impl Config {
     /// The key of a vendor, or which one is missing. Nobody else says whose it is
     /// or where it goes: `[keys]` in the settings can name another variable.
     pub fn key_of(&self, vendor: &str) -> Result<&str, MissingKey> {
-        self.api_key(vendor).ok_or_else(|| MissingKey {
+        let kept = match self.find_key(vendor) {
+            Some(Ok(key)) => return Ok(key),
+            Some(Err(why)) => Some(why.into()),
+            None => None,
+        };
+        Err(MissingKey {
+            name: vendor.into(),
             of: owner(vendor).into(),
             variable: self.key_envs.get(vendor).and_then(|names| names.first()).cloned(),
+            kept,
         })
     }
 
     pub fn api_key(&self, vendor: &str) -> Option<&str> {
-        self.api_key_source(vendor).and_then(|name| self.env.get(name))
+        self.find_key(vendor)?.ok()
     }
 
-    /// The variable that supplies the key, never its value.
-    pub fn api_key_source(&self, vendor: &str) -> Option<&str> {
-        self.key_envs
-            .get(vendor)?
-            .iter()
-            .map(String::as_str)
-            .find(|name| self.env.get(name).is_some())
+    fn find_key(&self, vendor: &str) -> Option<Result<&str, &str>> {
+        match self.key_variable(vendor) {
+            Some(variable) => self.env.get(variable).map(Ok),
+            None => self.saved.key(&**self.env.vault()?, vendor),
+        }
+    }
+
+    /// Where the key of a vendor is. Nobody asks the user anything for it.
+    pub fn key_place(&self, vendor: &str) -> Option<KeyPlace<'_>> {
+        if let Some(variable) = self.key_variable(vendor) {
+            return Some(KeyPlace::Variable(variable));
+        }
+        let vault = &**self.env.vault()?;
+        let is_there = self.saved.names(vault).ok()?.any(|name| name == vendor);
+        is_there.then(|| KeyPlace::Saved(vault.name()))
+    }
+
+    /// The variable that supplies it.
+    fn key_variable(&self, vendor: &str) -> Option<&str> {
+        let mut names = self.key_envs.get(vendor)?.iter().map(String::as_str);
+        names.find(|name| self.env.get(name).is_some())
+    }
+
+    /// Why nobody can say which keys the user saved.
+    pub fn no_saved_keys(&self) -> Option<&str> {
+        self.saved.names(&**self.env.vault()?).err()
     }
 
     /// The key that `spec` needs and nobody set.
@@ -114,17 +170,30 @@ pub fn key_vendor(spec: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
+
+    use super::super::Env;
     use super::*;
+    use crate::testing::MemoryVault;
 
     #[test]
     fn a_missing_key_names_the_variable_that_is_read_first() {
         let mut config = Config::default();
         for (vendor, usual) in [
-            ("openai", "no OpenAI API key (set OPENAI_API_KEY)"),
-            ("gemini", "no Gemini API key (set GEMINI_API_KEY)"),
-            ("vercel", "no Vercel AI Gateway API key (set AI_GATEWAY_API_KEY)"),
-            ("dashscope", "no Qwen Cloud API key (set DASHSCOPE_API_KEY)"),
-            ("moonshot", "no Kimi API key (set MOONSHOT_API_KEY)"),
+            ("openai", "no OpenAI API key (dardo key openai, or set OPENAI_API_KEY)"),
+            ("gemini", "no Gemini API key (dardo key gemini, or set GEMINI_API_KEY)"),
+            (
+                "vercel",
+                "no Vercel AI Gateway API key (dardo key vercel, or set AI_GATEWAY_API_KEY)",
+            ),
+            (
+                "dashscope",
+                "no Qwen Cloud API key (dardo key dashscope, or set DASHSCOPE_API_KEY)",
+            ),
+            (
+                "moonshot",
+                "no Kimi API key (dardo key moonshot, or set MOONSHOT_API_KEY)",
+            ),
             // The settings name no variable for it, so there is none to set.
             ("someco", "no someco API key"),
         ] {
@@ -133,12 +202,64 @@ mod tests {
         // As `[keys] openai = "MY_KEY"` does.
         config.key_envs.get_mut("openai").unwrap().insert(0, "MY_KEY".into());
         let missing = config.missing_key("openai-responses:x").unwrap();
-        assert_eq!(missing.to_string(), "no OpenAI API key (set MY_KEY)");
+        assert_eq!(
+            missing.to_string(),
+            "no OpenAI API key (dardo key openai, or set MY_KEY)"
+        );
         config.env = [("OPENAI_API_KEY".to_owned(), "usual".to_owned())]
             .into_iter()
             .collect();
         assert_eq!(config.key_of("openai"), Ok("usual"), "the other one still counts");
         assert_eq!(config.missing_key("openai-responses:x"), None);
+    }
+
+    fn with(vars: &[(&str, &str)], vault: MemoryVault) -> Config {
+        let vars = vars.iter().map(|(name, value)| (name.to_string(), value.to_string()));
+        Config {
+            env: vars.collect::<Env>().with_vault(Arc::new(vault)),
+            ..Config::default()
+        }
+    }
+
+    #[test]
+    fn a_key_of_the_environment_comes_before_the_one_that_was_saved() {
+        let saved = || MemoryVault::with(&[("openai", "saved-openai"), ("groq", "saved-groq")]);
+        let config = with(&[("OPENAI_API_KEY", "set")], saved());
+        for (vendor, key, place) in [
+            ("openai", Some("set"), Some(KeyPlace::Variable("OPENAI_API_KEY"))),
+            ("groq", Some("saved-groq"), Some(KeyPlace::Saved("the test's memory"))),
+            ("mistral", None, None),
+        ] {
+            assert_eq!((config.api_key(vendor), config.key_place(vendor)), (key, place));
+        }
+        assert_eq!(config.missing_key("groq:m"), None);
+        assert!(!format!("{config:?}").contains("saved-groq"));
+    }
+
+    #[test]
+    fn a_key_that_the_system_keeps_to_itself_is_missing_and_says_why() {
+        let locked = MemoryVault::with(&[("groq", "k")]).locked("It is locked.");
+        let config = with(&[], locked);
+        assert_eq!(config.api_key("groq"), None);
+        assert_eq!(
+            config.missing_key("groq:m").unwrap().to_string(),
+            "the Groq API key is saved, and your system does not hand it out: It is locked."
+        );
+        assert_eq!(config.key_of("xai").unwrap_err().kept, None);
+    }
+
+    /// The dialog of their system would be the first that they see of Dardo.
+    #[test]
+    fn who_needs_no_key_is_asked_for_none() {
+        let vault = Arc::new(MemoryVault::with(&[("openai", "k")]));
+        let config = Config {
+            env: Env::default().with_vault(vault.clone()),
+            ..Config::default()
+        };
+        for spec in [&config.provider, &config.live_provider, &config.decider, &config.stt] {
+            assert_eq!(config.missing_key(spec), None);
+        }
+        assert!(vault.asked().is_empty());
     }
 
     /// "no Gemini API key" and never "no gemini API key".

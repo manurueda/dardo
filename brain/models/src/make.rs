@@ -192,7 +192,8 @@ mod tests {
                 config.key_envs.get_mut(key.id).unwrap().insert(0, variable.into());
                 let model = make(&format!("{}:m", provider.id), &config, &Http::new()).unwrap();
                 let error = reply_to(&*model, "go", &[], &StreamTiming::start()).await.unwrap_err();
-                assert_eq!(error.to_string(), format!("no {} API key (set {variable})", key.of));
+                let why = format!("no {} API key (dardo key {}, or set {variable})", key.of, key.id);
+                assert_eq!(error.to_string(), why);
             }
         }
         assert!(server.requests().is_empty());

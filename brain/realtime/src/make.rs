@@ -211,22 +211,31 @@ mod tests {
                 "unknown live provider 'nope'; known: claude-code, dashscope, gemini, gemini-duplex, gemini-live, \
                  openai, openai-realtime, qwen, qwen-omni, realtime",
             ),
-            ("gemini-live:gemini-live-1", "no Gemini API key (set GEMINI_API_KEY)"),
+            (
+                "gemini-live:gemini-live-1",
+                "no Gemini API key (dardo key gemini, or set GEMINI_API_KEY)",
+            ),
             (
                 "gemini-duplex:gemini-live-duplex-1",
-                "no Gemini API key (set GEMINI_API_KEY)",
+                "no Gemini API key (dardo key gemini, or set GEMINI_API_KEY)",
             ),
             (
                 "openai-realtime:gpt-realtime-2.1",
-                "no OpenAI API key (set OPENAI_API_KEY)",
+                "no OpenAI API key (dardo key openai, or set OPENAI_API_KEY)",
             ),
-            ("qwen", "no Qwen Cloud API key (set DASHSCOPE_API_KEY)"),
+            (
+                "qwen",
+                "no Qwen Cloud API key (dardo key dashscope, or set DASHSCOPE_API_KEY)",
+            ),
         ] {
             assert_eq!(problem(spec, &config).await, why);
         }
         // As `[keys] openai = "MY_KEY"` does.
         config.key_envs.get_mut("openai").unwrap().insert(0, "MY_KEY".into());
-        assert_eq!(problem("openai", &config).await, "no OpenAI API key (set MY_KEY)");
+        assert_eq!(
+            problem("openai", &config).await,
+            "no OpenAI API key (dardo key openai, or set MY_KEY)"
+        );
     }
 
     #[tokio::test]

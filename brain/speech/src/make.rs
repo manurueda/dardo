@@ -95,12 +95,8 @@ fn key(vendor: &str, config: &Config) -> Key {
     match config.key_of(vendor) {
         Ok(key) => Ok(Some(key.into())),
         // Servers that users run themselves often take none.
-        Err(_) if vendor == "openai-compatible" => Ok(None),
-        Err(missing) => Err(SpeechError::MissingKey {
-            service: missing.of,
-            // Without one when the settings name it nowhere.
-            env: missing.variable.unwrap_or_else(|| format!("keys.{vendor}")),
-        }),
+        Err(missing) if vendor == "openai-compatible" && missing.kept.is_none() => Ok(None),
+        Err(missing) => Err(SpeechError::MissingKey(missing)),
     }
 }
 
@@ -249,18 +245,38 @@ mod tests {
         let mut config = Config::default();
         // As `[keys] deepseek = "MY_KEY"` does.
         config.key_envs.get_mut("deepseek").unwrap().insert(0, "MY_KEY".into());
-        for (spec, service, env) in [
-            ("openai:gpt-transcribe", "OpenAI", "OPENAI_API_KEY"),
-            ("gemini:", "Gemini", "GEMINI_API_KEY"),
-            ("deepseek:asr", "DeepSeek", "MY_KEY"),
-            ("groq:whisper-large", "Groq", "GROQ_API_KEY"),
+        for (spec, vendor, why) in [
+            (
+                "openai:gpt-transcribe",
+                "openai",
+                "no OpenAI API key (dardo key openai, or set OPENAI_API_KEY)",
+            ),
+            (
+                "gemini:",
+                "gemini",
+                "no Gemini API key (dardo key gemini, or set GEMINI_API_KEY)",
+            ),
+            (
+                "deepseek:asr",
+                "deepseek",
+                "no DeepSeek API key (dardo key deepseek, or set MY_KEY)",
+            ),
+            (
+                "groq:whisper-large",
+                "groq",
+                "no Groq API key (dardo key groq, or set GROQ_API_KEY)",
+            ),
         ] {
             let answer = make(spec, &config, &Http::new())
                 .unwrap()
                 .transcribe([0; 8].into(), 16_000)
                 .await;
-            let (service, env) = (service.into(), env.into());
-            assert_eq!(answer, Err(SpeechError::MissingKey { service, env }), "{spec}");
+            let missing = SpeechError::MissingKey(config.key_of(vendor).unwrap_err());
+            assert_eq!(
+                missing.to_string(),
+                format!("{why}. Or pick a speech model on this computer")
+            );
+            assert_eq!(answer, Err(missing), "{spec}");
         }
     }
 

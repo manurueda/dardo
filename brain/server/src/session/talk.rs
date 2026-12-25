@@ -212,8 +212,8 @@ fn tell(wire: &Wire, short: &str, details: &str, again: bool) {
 /// What went wrong, in a line that fits the overlay.
 fn short(error: &SpeechError) -> String {
     match error {
-        SpeechError::MissingKey { service, .. } => fit([
-            &format!("No key for {service} speech."),
+        SpeechError::MissingKey(missing) => fit([
+            &format!("No key for {} speech.", missing.of),
             "No key for the speech service.",
         ]),
         SpeechError::Off => "The talk keys have no speech model.".into(),
@@ -239,8 +239,9 @@ mod tests {
     use std::sync::Arc;
 
     use dardo_gate::Reply;
-    use dardo_kernel::SessionClock;
+    use dardo_kernel::config::MissingKey;
     use dardo_kernel::testing::ScriptedRecognizer;
+    use dardo_kernel::{Config, SessionClock};
     use dardo_live::NOT_UNDERSTOOD;
     use futures_util::future::join;
     use serde_json::{Value, json};
@@ -444,9 +445,12 @@ mod tests {
 
     #[tokio::test(flavor = "local", start_paused = true)]
     async fn a_failure_fits_the_overlay_and_offers_another_try() {
-        let missing = |service: &str| SpeechError::MissingKey {
-            service: service.into(),
-            env: "KEY".into(),
+        let missing = |of: &str| {
+            let missing = Config::default().key_of("groq").unwrap_err();
+            SpeechError::MissingKey(MissingKey {
+                of: of.into(),
+                ..missing
+            })
         };
         let long = SpeechError::TooLong {
             service: "DeepSeek".into(),

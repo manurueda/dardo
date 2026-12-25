@@ -36,21 +36,28 @@ impl Config {
 
     fn key_for(&self, provider: &Provider) -> Result<Option<&str>, MissingKey> {
         let Some(key) = provider.key else { return Ok(None) };
-        // `[keys] vllm = "MY_KEY"`: one server gets a key that the others do not.
-        let own = self.key_envs.contains_key(provider.id);
-        let id = if own { provider.id } else { key.id };
-        if provider.needs_key() {
-            return self.key_of(id).map(Some);
+        // One server gets a key that the others do not: by `[keys] vllm = "MY_KEY"`, or
+        // because the user gave it for this one.
+        let own = self.key_envs.contains_key(provider.id) || self.key_place(provider.id).is_some();
+        let name = if own { provider.id } else { key.id };
+        match self.key_of(name) {
+            Ok(key) => Ok(Some(key)),
+            // There may be none, but not one that is kept from us.
+            Err(missing) if !provider.needs_key() && missing.kept.is_none() => Ok(None),
+            Err(missing) => Err(missing),
         }
-        Ok(self.api_key(id))
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
+
     use dardo_providers::{all, find};
 
+    use super::super::Env;
     use super::*;
+    use crate::testing::MemoryVault;
 
     fn with(vars: &[(&str, &str)]) -> Config {
         let vars = vars.iter().map(|(name, value)| (name.to_string(), value.to_string()));
@@ -105,6 +112,19 @@ mod tests {
             (&*access.address, access.key),
             ("https://proxy.example/v1beta", Ok(Some("g")))
         );
+    }
+
+    #[test]
+    fn a_key_that_was_saved_for_one_server_is_for_that_one() {
+        let vault = MemoryVault::with(&[("vllm", "k-vllm"), ("openai-compatible", "k-common")]);
+        let config = Config {
+            env: Env::default().with_vault(Arc::new(vault)),
+            ..Config::default()
+        };
+        for (id, key) in [("vllm", "k-vllm"), ("lmstudio", "k-common")] {
+            assert_eq!(config.access(find(id).unwrap()).unwrap().key, Ok(Some(key)), "{id}");
+        }
+        assert_eq!(config.access(find("ollama").unwrap()).unwrap().key, Ok(None));
     }
 
     #[test]

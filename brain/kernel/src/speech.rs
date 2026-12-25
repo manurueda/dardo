@@ -5,14 +5,13 @@ use std::sync::Arc;
 
 use futures_util::future::{LocalBoxFuture, ready};
 
+use crate::config::MissingKey;
+
 /// Why a recording was not transcribed.
 #[derive(Debug, Clone, PartialEq)]
 pub enum SpeechError {
-    /// The service needs a key that is not set.
-    MissingKey {
-        service: String,
-        env: String,
-    },
+    /// The service needs a key that nobody gave.
+    MissingKey(MissingKey),
     /// The service takes shorter audio than this. Nothing was sent.
     TooLong {
         service: String,
@@ -36,7 +35,7 @@ impl SpeechError {
     /// A few words for a status line.
     pub fn reason(&self) -> String {
         match self {
-            SpeechError::MissingKey { env, .. } => format!("no {env}"),
+            SpeechError::MissingKey(missing) => format!("no {} API key", missing.of),
             SpeechError::TooLong { .. } => "the recording is too long".into(),
             SpeechError::Off => "speech is off".into(),
             SpeechError::Local(_) => "on-device speech failed".into(),
@@ -52,12 +51,7 @@ impl SpeechError {
 impl fmt::Display for SpeechError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            SpeechError::MissingKey { service, env } => {
-                write!(
-                    f,
-                    "{service} speech-to-text needs a key: set {env}, or pick a speech model on this computer"
-                )
-            }
+            SpeechError::MissingKey(missing) => write!(f, "{missing}. Or pick a speech model on this computer"),
             SpeechError::TooLong {
                 service,
                 seconds,

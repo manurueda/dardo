@@ -199,17 +199,32 @@ impl Computer<'_> {
         let Some(vendor) = key_vendor(spec) else {
             return Access::ready("needs no key");
         };
-        if let Some(name) = self.config.api_key_source(&vendor) {
-            return Access::ready(format!("key found in ${name}"));
+        let config = self.config;
+        let kept = config.key_of(&vendor).err().and_then(|missing| missing.kept);
+        match (config.key_place(&vendor), kept) {
+            (Some(place), None) => Access::ready(format!("key found in {place}")),
+            (Some(place), Some(why)) => Access::stopped(
+                format!("key kept in {place}"),
+                format!("needs its key, and {place} does not hand it out: {why}"),
+            ),
+            (None, _) => self.no_key(&vendor),
         }
-        let names = self.config.key_envs.get(&vendor).cloned();
-        let names = names.unwrap_or_else(|| vec![format!("the {vendor} key")]);
+    }
+
+    fn no_key(&self, vendor: &str) -> Access {
+        let Some(names) = self.config.key_envs.get(vendor) else {
+            return Access::stopped(
+                format!("key missing (the {vendor} key)"),
+                format!("needs the {vendor} key, and Dardo knows nobody of that name."),
+            );
+        };
         // The first is the usual one.
-        let name = &names[0];
-        Access::stopped(
-            format!("key missing ({})", names.join(" | ")),
-            format!("needs {name}, which is not set. Set {name} in your environment."),
-        )
+        let or_set = names.first().map(|name| format!(", or set {name}")).unwrap_or_default();
+        let mut problem = format!("needs a key. Type dardo key {vendor}{or_set} in your environment.");
+        if let Some(why) = self.config.no_saved_keys() {
+            problem += &format!(" Nobody can see whether you saved one: {why}");
+        }
+        Access::stopped(format!("key missing ({})", names.join(" | ")), problem)
     }
 
     async fn server(&self, server: &Provider, start: Option<&str>) -> Access {
@@ -291,8 +306,10 @@ pub mod testing {
 mod tests {
     #[cfg(feature = "speech-models")]
     use std::fs::{self, File};
+    use std::sync::Arc;
 
     use dardo_http::testing::{Answer, StubServer};
+    use dardo_kernel::testing::MemoryVault;
 
     use super::testing::{accounts, config};
     use super::*;
@@ -340,7 +357,7 @@ mod tests {
             (
                 "claude:claude-x",
                 "key missing (ANTHROPIC_API_KEY | CLAUDE_API_KEY)",
-                "needs ANTHROPIC_API_KEY, which is not set. Set ANTHROPIC_API_KEY in your environment. Or use a model \
+                "needs a key. Type dardo key anthropic, or set ANTHROPIC_API_KEY in your environment. Or use a model \
                  that is ready: --provider openai:gpt-6-luna",
             ),
             ("chatgpt:", "Codex CLI at /bin/x, signed in", ""),
@@ -357,6 +374,35 @@ mod tests {
             ),
         ] {
             check(&planner(spec, &vars, (true, false)).await, state, problem);
+        }
+    }
+
+    #[tokio::test]
+    async fn a_key_may_be_where_the_user_saved_it() {
+        let saved = || MemoryVault::with(&[("groq", "gsk-never-shown")]);
+        let is_locked = "needs its key, and the test's memory does not hand it out: It is locked.";
+        let nobody_knows = "needs a key. Type dardo key xai, or set XAI_API_KEY in your environment. Nobody can see \
+                            whether you saved one: There is no such place.";
+        for (spec, vault, state, problem) in [
+            ("groq:m", saved(), "key found in the test's memory", ""),
+            (
+                "groq:m",
+                saved().locked("It is locked."),
+                "key kept in the test's memory",
+                is_locked,
+            ),
+            (
+                "xai:m",
+                MemoryVault::missing("There is no such place."),
+                "key missing (XAI_API_KEY)",
+                nobody_knows,
+            ),
+        ] {
+            let mut config = config(&[]);
+            config.env = config.env.with_vault(Arc::new(vault));
+            config.provider = spec.into();
+            let access = found(config, (false, false), async |computer| computer.planner().await).await;
+            check(&access, state, problem);
         }
     }
 
@@ -427,7 +473,7 @@ mod tests {
     async fn push_to_talk_says_what_it_needs() {
         let away = ("DARDO_WHISPER_LOCAL_BASE_URL", "http://192.168.1.20:8178/v1");
         let no_key = format!(
-            "needs GEMINI_API_KEY, which is not set. Set GEMINI_API_KEY in your environment. Or keep the voice on this \
+            "needs a key. Type dardo key gemini, or set GEMINI_API_KEY in your environment. Or keep the voice on this \
              computer with a speech model. {HOW_TO_GET_ONE}"
         );
         for (stt, state, problem) in [
@@ -529,7 +575,7 @@ mod tests {
                 "openai:x",
                 true,
                 "key missing (OPENAI_API_KEY)",
-                "needs OPENAI_API_KEY, which is not set.",
+                "needs a key. Type dardo key openai, or set OPENAI_API_KEY in your environment.",
             ),
             (
                 "nonsense:x",

@@ -3,7 +3,8 @@
 //! environment (`DARDO_*`) and the command line.
 //!
 //! Keys are never stored here. The settings only name the environment
-//! variable that holds each key.
+//! variable that holds each key; the others are in the safe place of the system
+//! (`vault`).
 
 mod access;
 mod address;
@@ -32,12 +33,13 @@ use crate::model::Space;
 use crate::online::Online;
 use crate::phrases::Phrases;
 use crate::shared::Shared;
+use crate::vault::SavedKeys;
 pub use access::Access;
 use address::usual_addresses;
 pub use address::{is_loopback, is_loopback_url};
 pub use env::{Env, is_same_name};
 use keys::usual_variables;
-pub use keys::{MissingKey, key_vendor};
+pub use keys::{KeyPlace, MissingKey, key_vendor};
 pub use load::Sources;
 pub use remembered::Remembered;
 pub use shortcuts::{SpokenShortcut, SpokenShortcuts};
@@ -235,6 +237,9 @@ pub struct Config {
 
     #[serde(skip)]
     pub env: Env,
+    /// What was read so far of the keys that the user saved.
+    #[serde(skip)]
+    pub saved: SavedKeys,
     /// The settings the user chose, as opposed to the defaults.
     #[serde(skip)]
     pub named: BTreeSet<String>,
@@ -292,6 +297,7 @@ impl Default for Config {
             online: Online::default(),
             tongue: Shared::default(),
             env: Env::default(),
+            saved: SavedKeys::default(),
             named: BTreeSet::new(),
             notes: vec![],
         }

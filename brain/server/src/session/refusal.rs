@@ -72,25 +72,29 @@ pub fn is_scripted(spec: &str) -> bool {
 /// `Err`: the model needs a key and there is none. The text starts with whose
 /// key it is, because the Mac overlay shows 40 characters.
 pub fn check_key(spec: &str, config: &Config, terms: &Terms) -> Result<(), Refusal> {
-    let Some(MissingKey { of, variable }) = config.missing_key(spec) else {
+    let Some(missing) = config.missing_key(spec) else {
         return Ok(());
     };
-    let Some(variable) = variable else {
-        // Nobody knows who that is, which is said when the model is made.
+    // Nobody knows who that is, which is said when the model is made.
+    if missing.variable.is_none() {
         return Ok(());
-    };
-    let where_to = match terms.platform {
-        // The Mac app gives its brain nothing of the user's shell, and has no
-        // place for a key.
-        Platform::Macos if terms.ours => "Name another model in ~/.config/dardo/config.toml.".into(),
-        Platform::Windows => format!("Run setx {variable} <your key> in a terminal, then start Dardo again."),
-        _ => format!("Run export {variable}=<your key>, then start Dardo from that terminal."),
+    }
+    let MissingKey { name, of, kept, .. } = missing;
+    let where_to = match (kept, terms.platform) {
+        (Some(why), _) => format!("It is saved, and your system does not hand it out: {why}"),
+        // The Mac app has no place for a key.
+        (None, Platform::Macos) if terms.ours => "Name another model in ~/.config/dardo/config.toml.".into(),
+        (None, _) => format!("Type dardo key {name} in a terminal, then start Dardo again."),
     };
     Err(Refusal::MissingKey(format!("No key for {of}. {where_to}")))
 }
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
+
+    use dardo_kernel::config::Env;
+    use dardo_kernel::testing::MemoryVault;
     use serde_json::json;
 
     use super::*;
@@ -119,27 +123,22 @@ mod tests {
             missing(model, "macos", true),
             "No key for OpenRouter. Name another model in ~/.config/dardo/config.toml."
         );
-        for (platform, ours, how) in [
-            ("macos", false, "Run export OPENROUTER_API_KEY=<your key>"),
-            ("linux", true, "Run export OPENROUTER_API_KEY=<your key>"),
-            ("windows", true, "Run setx OPENROUTER_API_KEY <your key>"),
-        ] {
-            let why = missing(model, platform, ours);
-            assert!(why.starts_with(&format!("No key for OpenRouter. {how}")), "{why}");
+        for (platform, ours) in [("macos", false), ("linux", true), ("windows", true)] {
+            assert_eq!(
+                missing(model, platform, ours),
+                "No key for OpenRouter. Type dardo key openrouter in a terminal, then start Dardo again."
+            );
         }
-        // As `[keys] openrouter = "MY_KEY"` does.
-        let mut config = config(&[]);
-        config
-            .key_envs
-            .get_mut("openrouter")
-            .unwrap()
-            .insert(0, "MY_KEY".into());
-        let why = check_key(model, &config, &terms("linux", true))
-            .unwrap_err()
-            .to_string();
-        assert!(
-            why.starts_with("No key for OpenRouter. Run export MY_KEY=<your key>"),
-            "{why}"
+        let vault = MemoryVault::with(&[("openrouter", "k")]).locked("It is locked.");
+        let config = Config {
+            env: Env::default().with_vault(Arc::new(vault)),
+            ..Config::default()
+        };
+        assert_eq!(
+            check_key(model, &config, &terms("macos", true))
+                .unwrap_err()
+                .to_string(),
+            "No key for OpenRouter. It is saved, and your system does not hand it out: It is locked."
         );
     }
 
