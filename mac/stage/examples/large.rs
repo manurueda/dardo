@@ -5,9 +5,11 @@
 //!
 //! SCRIPT has a line for each thing that happens: when, in thousandths of a second,
 //! what, and its words, with a tab between them. The pictures that it names are beside
-//! it, as `NAME.png` and, blurred, `NAME-blurred.png`. LOOK is `dark` or `light`, WAY is
-//! `light`, `glass` or `aside`. WHAT is `film:NAME:FROM:TO`, which `ffmpeg` writes, or
-//! `stills:NAME:AT,AT…`, with `NAME-AT` as the name of each; one can ask for many.
+//! it, as `NAME.png` and, blurred, `NAME-blurred.png`. The first one is `display`, with how
+//! large that is, the language and how large the letters are: `large` or `extra`. LOOK is
+//! `dark` or `light`, WAY is `light`, `glass` or `aside`. WHAT is `film:NAME:FROM:TO`, which
+//! `ffmpeg` writes, or `stills:NAME:AT,AT…`, with `NAME-AT` as the name of each; one can ask
+//! for many.
 
 #[cfg(not(target_os = "macos"))]
 fn main() {}
@@ -30,7 +32,7 @@ mod story {
     use dardo_protocol::Label;
     use dardo_protocol::brain::{PlanUpdated, StepWhy};
     use dardo_stage::testing::{Dress, Film, Way};
-    use dardo_stage::{Asks, Choices, Landing, Stage};
+    use dardo_stage::{Asks, Choices, Landing, Stage, TextSize};
     use dardo_system::testing::FakeDesk;
     use dardo_system::{Desk, Mapping, Point, Rect};
 
@@ -118,6 +120,11 @@ mod story {
         };
         let choices = Choices {
             shown_in: Some(language),
+            text_size: match size.get(3).map(String::as_str) {
+                Some("large") => TextSize::Large,
+                Some("extra") => TextSize::ExtraLarge,
+                _ => TextSize::Standard,
+            },
             ..Choices::default()
         };
         let (stage, seen) = Stage::new(choices, start);
