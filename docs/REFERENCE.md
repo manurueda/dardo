@@ -261,14 +261,17 @@ The app is also a command:
 ```sh
 alias dardo=/Applications/Dardo.app/Contents/MacOS/Dardo   # where you put it
 dardo doctor     # what works here, and what to fix
+dardo models     # who can think for Dardo, and what each one needs
+dardo key openai # asks for your key and saves it in the Keychain, without showing it
+dardo use openai # from now on that one thinks, also in the app when it starts again
 dardo tried      # what you asked for and looks as if it had not worked
 dardo help
 ```
 
 `dardo serve` opens the brain for a front end of your own, which talks to it as
-[protocol](../protocol/README.md) says. It takes API keys from its environment. A voice service of
-Google, OpenAI or Qwen can be its `live_provider`, and then your voice goes there. What the app does
-not show can be set in `~/.config/dardo/config.toml`: every setting is in
+[protocol](../protocol/README.md) says. It takes API keys from its environment, or as `dardo key` saved
+them. A voice service of Google, OpenAI or Qwen can be its `live_provider`, and then your voice goes
+there. What the app does not show can be set in `~/.config/dardo/config.toml`: every setting is in
 [config](../brain/kernel/src/config/mod.rs).
 
 ## Windows and Linux
