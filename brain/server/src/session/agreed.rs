@@ -54,7 +54,7 @@ fn question(to: &[String], is_left: bool, texts: &Texts) -> String {
         true => says.left(count),
     };
     match messages > MANY {
-        true => texts.writing.sentences(says.many, &asks),
+        true => texts.writing.sentences(says.to_many, &asks),
         false => asks,
     }
 }

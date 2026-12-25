@@ -140,20 +140,23 @@ impl Languages {
         });
         let places: std::collections::HashSet<_> = places.collect();
         let is_english = language.code == self.english().code;
-        let what = match is_english {
-            true => "with a number it has the forms of its rules and no others",
-            false => "the English texts have none of this name",
-        };
+        // "many" right below a table would be a form of the table.
+        let has_no_name = |said: &Said| Form::split(&said.place).0.len() < 2;
         let others = language
             .file
             .said()
             .filter(|said| match (&said.value, is_a_text(&said.place)) {
-                (Value::Text(_), true) => !places.contains(&said.place),
+                (Value::Text(_), true) => !places.contains(&said.place) || has_no_name(said),
                 // English alone has signs for the program, and says for what there is room.
                 (_, true) => !is_english,
                 (_, false) => !is_english && said.place[0] != HEAD,
             });
-        others.map(|said| mistake(language, said, what)).collect()
+        let what = |said: &Said| match is_english {
+            true if has_no_name(said) => "a form has this name, so no text can have it",
+            true => "with a number it has the forms of its rules and no others",
+            false => "the English texts have none of this name",
+        };
+        others.map(|said| mistake(language, said, what(said))).collect()
     }
 
     fn texts(&self, language: &Language) -> Vec<Mistake> {
@@ -322,13 +325,27 @@ tried = true
         }
         let without = told("steps.one = \"Ein Schritt\"\nsteps.other = \"Schritte\"");
         assert_eq!(without, ["xx.toml:6: window.steps.other: {count} is missing"]);
-        let english = ENGLISH.replace("steps.one = \"{count} step\"\nsteps.other", "steps");
-        let mistakes = Languages::of(&[("en", &english)]).unwrap().check();
-        let told: Vec<_> = mistakes.iter().map(Mistake::to_string).collect();
-        assert_eq!(
-            told,
-            ["en.toml:26: window.steps: with a number it has the forms of its rules and no others"]
-        );
+    }
+
+    #[test]
+    fn a_wrong_name_in_the_english_file_is_found_as_well() {
+        for (there, instead, told) in [
+            (
+                "steps.one = \"{count} step\"\nsteps.other",
+                "steps",
+                "steps: with a number it has the forms of its rules and no others",
+            ),
+            (
+                "steps.one = \"{count} step\"\nsteps.other = \"{count} steps\"",
+                "many = \"Many steps\"",
+                "many: a form has this name, so no text can have it",
+            ),
+        ] {
+            let english = ENGLISH.replace(there, instead);
+            let mistakes = Languages::of(&[("en", &english)]).unwrap().check();
+            let mistakes: Vec<_> = mistakes.iter().map(Mistake::to_string).collect();
+            assert!(mistakes.contains(&format!("en.toml:26: window.{told}")), "{mistakes:?}");
+        }
     }
 
     #[test]

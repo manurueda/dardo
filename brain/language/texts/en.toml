@@ -778,7 +778,7 @@ left.other = "{count} messages are left. Shall I send them?"
 left_to.one = "{count} message is left, to {who}. Shall I send it?"
 left_to.other = "{count} messages are left, to {who}. Shall I send them?"
 # A sentence before one of those, where there are more than ten.
-many = "An account can be limited for writing nearly the same to many strangers."
+to_many = "An account can be limited for writing nearly the same to many strangers."
 # They had talked of something else since. That can have been "not to Theo", so nobody says how many there are.
 still_waits = "The message still waits. Shall I send it?"
 still_wait = "The messages still wait. Shall I send them?"

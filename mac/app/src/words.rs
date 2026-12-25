@@ -230,15 +230,15 @@ pub fn explained(line: &OrderLine, reads: Option<Written>) -> Option<String> {
 
 /// It is written for a model.
 fn why_not(how: &str, reads: Option<Written>) -> Cow<'_, str> {
-    let texts = &orders(reads).why;
+    let says = &orders(reads).why;
     let (kind, why) = how.split_once(": ").unwrap_or_default();
     match kind {
         "error" => in_words(why, texts(reads)),
         "denied" => match DENIED.iter().find(|(end, _)| why.ends_with(end)) {
-            Some((_, who)) => who(texts).into(),
-            None => texts.may_not(why).into(),
+            Some((_, who)) => who(says).into(),
+            None => says.may_not(why).into(),
         },
-        "not run" if why.starts_with("the user was asked") => texts.you_said_something_else.into(),
+        "not run" if why.starts_with("the user was asked") => says.you_said_something_else.into(),
         "not run" | "skipped" => why.into(),
         _ => how.into(),
     }
