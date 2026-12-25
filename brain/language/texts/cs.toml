@@ -1645,7 +1645,7 @@ new.remember_use_safari.says = "Remember that I use Safari"
 # en: It goes by that from then on
 new.remember_use_safari.does = "Od té chvíle se tím řídí"
 # en: With what it should know
-new.remember_use_safari.first = "Řekněte mu, co si má pamatovat"
+new.remember_use_safari.first = "S tím, co má vědět"
 # en: Turn on Wi-Fi
 new.turn_wi_fi.says = "Turn on Wi-Fi"
 # en: Presses the switch, if it is off

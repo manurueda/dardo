@@ -1616,7 +1616,7 @@ new.remember_use_safari.first = "Med det, den skal vide"
 # en: Turn on Wi-Fi
 new.turn_wi_fi.says = "Turn on Wi-Fi"
 # en: Presses the switch, if it is off
-new.turn_wi_fi.does = "Trykker på til/fra-knappen, hvis den er slået fra"
+new.turn_wi_fi.does = "Slår det til, hvis det er slået fra"
 # en: Where there is one
 new.turn_wi_fi.first = "Hvor der er en til/fra-knap"
 # en: Before it pays it asks, and only “yes, pay” is a yes

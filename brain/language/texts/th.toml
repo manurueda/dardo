@@ -1543,7 +1543,7 @@ new.this_note_says.first = "เปิดโน้ตที่มีขั้น�
 # en: Write to each of these people
 new.write_each_these.says = "Write to each of these people"
 # en: One yes for all of them
-new.write_each_these.does = "เขียนถึงทุกคน โดยตอบ “yes” (ใช่) แค่ครั้งเดียว"
+new.write_each_these.does = "ตอบ “yes” ครั้งเดียว"
 # en: With three people or more
 new.write_each_these.first = "เมื่อมีสามคนขึ้นไป"
 # en: After a stop, “go on” takes up its list where it was
@@ -1575,7 +1575,7 @@ new.yes_stop_work.does = "“Yes”, “no” และ “stop” (ใช่ �
 # en: Remember that I use Safari
 new.remember_use_safari.says = "Remember that I use Safari"
 # en: It goes by that from then on
-new.remember_use_safari.does = "จำไว้ว่าคุณใช้ Safari และทำตามนั้นตั้งแต่นั้นมา"
+new.remember_use_safari.does = "จากนั้นจะทำตามนั้นเสมอ"
 # en: With what it should know
 new.remember_use_safari.first = "ใส่สิ่งที่อยากให้จำ"
 # en: Turn on Wi-Fi
@@ -1585,7 +1585,7 @@ new.turn_wi_fi.does = "กดสวิตช์เพื่อเปิด Wi-Fi
 # en: Where there is one
 new.turn_wi_fi.first = "ในหน้าจอที่มีสวิตช์นี้"
 # en: Before it pays it asks, and only “yes, pay” is a yes
-better.before_pays_asks = "ถามก่อนจ่ายเงิน และจะจ่ายเมื่อคุณพูดว่า “yes, pay” (ใช่ จ่ายเลย) เท่านั้น"
+better.before_pays_asks = "ถามก่อนจ่าย และจ่ายเมื่อคุณพูด “yes, pay” เท่านั้น"
 # en: To send, to pay and to type passwords: a switch for each
 better.send_pay_type = "การส่ง การจ่ายเงิน และการพิมพ์รหัสผ่าน มีสวิตช์แยกกัน"
 # en: Menus go by their name, too: “press Export”
@@ -1593,6 +1593,6 @@ better.menus_go_their = "เมนูก็เรียกตามชื่อ�
 # en: A button is found by the first line of what it says
 better.button_found_first = "หาปุ่มจากบรรทัดแรกของข้อความบนปุ่ม"
 # en: “Open the camera settings” opens that page of Privacy
-better.open_camera_settings = "“Open the camera settings” (เปิดการตั้งค่ากล้อง) เปิดหน้านั้นใน “ความเป็นส่วนตัวและความปลอดภัย”"
+better.open_camera_settings = "“Open the camera settings” เปิดหน้านั้นให้ทันที"
 # en: It waits for a slow page before it says “not sent”
 better.waits_slow_page = "รอหน้าเว็บที่ช้าก่อนจะบอกว่า “ส่งไม่สำเร็จ”"

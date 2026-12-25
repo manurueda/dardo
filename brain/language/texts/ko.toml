@@ -1593,6 +1593,6 @@ better.menus_go_their = "메뉴도 이름으로 돼요: “내보내기 눌러 �
 # en: A button is found by the first line of what it says
 better.button_found_first = "버튼은 거기 적힌 글의 첫 줄로 찾아요"
 # en: “Open the camera settings” opens that page of Privacy
-better.open_camera_settings = "“카메라 설정 열어 줘”라고 하면 개인정보 보호 및 보안에서 그 페이지가 열려요"
+better.open_camera_settings = "“카메라 설정 열어 줘”라고 하면 바로 그 페이지가 열려요"
 # en: It waits for a slow page before it says “not sent”
 better.waits_slow_page = "느린 페이지는 기다려 본 다음에야 “보내지 못했어요”라고 말해요"

@@ -1596,4 +1596,4 @@ better.button_found_first = "Tombol ditemukan dari baris pertama tulisannya"
 # en: “Open the camera settings” opens that page of Privacy
 better.open_camera_settings = "“Open the camera settings” membuka halaman itu di Privasi"
 # en: It waits for a slow page before it says “not sent”
-better.waits_slow_page = "Menunggu halaman lambat sebelum mengatakan “tidak terkirim”"
+better.waits_slow_page = "Menunggu halaman lambat sebelum bilang “tidak terkirim”"

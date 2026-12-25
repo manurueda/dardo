@@ -1611,7 +1611,7 @@ new.yes_stop_work.does = "«Yes», «no» og «stop» virker på 14 språk"
 # en: Remember that I use Safari
 new.remember_use_safari.says = "Remember that I use Safari"
 # en: It goes by that from then on
-new.remember_use_safari.does = "Den holder seg til det fra da av"
+new.remember_use_safari.does = "Det gjelder fra da av"
 # en: With what it should know
 new.remember_use_safari.first = "Med det den skal vite"
 # en: Turn on Wi-Fi

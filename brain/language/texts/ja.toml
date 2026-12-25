@@ -1537,13 +1537,13 @@ dated = "{number}、{date}"
 # en: Do what this note says
 new.this_note_says.says = "このメモに書いてあるとおりにやって"
 # en: Step by step, to its end
-new.this_note_says.does = "1つずつ、最後まで進めます"
+new.this_note_says.does = "順番に最後まで"
 # en: With a note of steps in front
-new.this_note_says.first = "手順のメモを前に出して"
+new.this_note_says.first = "メモを開いて"
 # en: Write to each of these people
 new.write_each_these.says = "この人たち全員にメッセージを書いて"
 # en: One yes for all of them
-new.write_each_these.does = "「はい」は、全員分まとめて1回"
+new.write_each_these.does = "「はい」は1回"
 # en: With three people or more
 new.write_each_these.first = "3人以上のとき"
 # en: After a stop, “go on” takes up its list where it was
@@ -1575,9 +1575,9 @@ new.yes_stop_work.does = "「はい」「いいえ」「止めて」が14の言�
 # en: Remember that I use Safari
 new.remember_use_safari.says = "Safariを使っていると覚えておいて"
 # en: It goes by that from then on
-new.remember_use_safari.does = "それからは、そのつもりで動きます"
+new.remember_use_safari.does = "以後そうします"
 # en: With what it should know
-new.remember_use_safari.first = "覚えてほしいことを入れて"
+new.remember_use_safari.first = "内容は自由に"
 # en: Turn on Wi-Fi
 new.turn_wi_fi.says = "Wi-Fiをオンにして"
 # en: Presses the switch, if it is off
@@ -1585,7 +1585,7 @@ new.turn_wi_fi.does = "オフなら、スイッチを押します"
 # en: Where there is one
 new.turn_wi_fi.first = "スイッチのある画面で"
 # en: Before it pays it asks, and only “yes, pay” is a yes
-better.before_pays_asks = "支払う前にたずねます。「はい、払って」と言われたときだけ払います"
+better.before_pays_asks = "支払う前に確認し、「はい、払って」のときだけ払います"
 # en: To send, to pay and to type passwords: a switch for each
 better.send_pay_type = "送信、支払い、パスワード入力に、1つずつスイッチがあります"
 # en: Menus go by their name, too: “press Export”
@@ -1593,6 +1593,6 @@ better.menus_go_their = "メニューも名前で選べます：「書き出す�
 # en: A button is found by the first line of what it says
 better.button_found_first = "ボタンは、書いてある文字の1行目で見つけます"
 # en: “Open the camera settings” opens that page of Privacy
-better.open_camera_settings = "「カメラの設定を開いて」で、「プライバシーとセキュリティ」のそのページが開きます"
+better.open_camera_settings = "「カメラの設定を開いて」で、そのページがすぐ開きます"
 # en: It waits for a slow page before it says “not sent”
 better.waits_slow_page = "「送れませんでした」と言う前に、遅いページを待ちます"

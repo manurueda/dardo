@@ -1629,6 +1629,6 @@ better.menus_go_their = "Auch Menüs hören auf ihren Namen: „drück auf Expor
 # en: A button is found by the first line of what it says
 better.button_found_first = "Er findet einen Knopf an der ersten Zeile seiner Aufschrift"
 # en: “Open the camera settings” opens that page of Privacy
-better.open_camera_settings = "„Öffne die Kameraeinstellungen“ führt zu Datenschutz > Kamera"
+better.open_camera_settings = "„Öffne die Kameraeinstellungen“ führt genau dorthin"
 # en: It waits for a slow page before it says “not sent”
 better.waits_slow_page = "Bei langsamen Seiten wartet er, bevor er „nicht gesendet“ sagt"

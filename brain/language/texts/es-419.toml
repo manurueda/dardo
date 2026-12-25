@@ -534,7 +534,7 @@ settings = "Configuración…"
 and_tomorrow.does = "Sabe de qué hablaban"
 
 # en: Hold the keys that mute it to say just one thing
-one_thing.does = "Mantén presionadas las teclas de silencio para decirle una sola cosa"
+one_thing.does = "Mantén presionadas las teclas de silencio para una sola cosa"
 
 # en: Mutes it, and ends what it is doing
 stop_listening.does = "Lo silencia, y detiene lo que está haciendo"
