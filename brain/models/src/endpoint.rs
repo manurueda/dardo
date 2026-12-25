@@ -18,8 +18,6 @@ use crate::meant::Meant;
 
 /// So much of an error in the middle of a reply is shown.
 const MAX_ERROR: usize = 200;
-/// And of the name of a model.
-const MAX_MODEL: usize = 80;
 
 pub struct Endpoint {
     http: Http,
@@ -153,26 +151,14 @@ impl Endpoint {
 
     /// `wait`: seconds until they answer again, if they said it.
     fn trouble(&self, meant: Meant, wait: Option<f64>) -> Trouble {
-        let Provider { id, name: of, .. } = self.provider;
-        let (model, choose_in) = (prefix(&self.model, MAX_MODEL).to_owned(), self.choose_in);
         match meant {
-            Meant::Key if self.has_key => self.provider.bad_key(),
-            Meant::Key => self.provider.no_key(choose_in),
-            Meant::Money => Trouble::NoMoney { of },
+            Meant::Key if !self.has_key => self.provider.no_key(self.choose_in),
             Meant::Limit => Trouble::NoMore {
-                of,
+                of: self.provider.name,
                 wait: wait.map(|seconds| seconds.ceil() as u64),
             },
             Meant::Address if self.is_where_they_say() => self.bad_address(),
-            Meant::Address | Meant::Model => Trouble::NoModel {
-                of,
-                id,
-                model,
-                choose_in,
-            },
-            Meant::Pictures => Trouble::Blind { id, model, choose_in },
-            Meant::Room => Trouble::NoRoom { id, model, choose_in },
-            Meant::Busy => Trouble::Busy { of },
+            _ => meant.trouble(&self.provider, &self.model, self.choose_in),
         }
     }
 

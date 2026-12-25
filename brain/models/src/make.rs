@@ -13,7 +13,7 @@ use dardo_text::text::quoted;
 use crate::anthropic::Anthropic;
 use crate::claude_code::ClaudeCodeModel;
 use crate::claude_process::{ClaudeCode, KeptClaude};
-use crate::codex::{self, ChatGpt};
+use crate::codex::{ChatGpt, KeptChatGpt};
 use crate::computer_use::ComputerUse;
 use crate::fake::Fake;
 use crate::gemini::Gemini;
@@ -26,7 +26,8 @@ use crate::thinking::ways;
 
 /// The one that plays a script. It is nobody's.
 const FAKE: &str = "fake";
-/// Turns of one Claude Code process: it keeps every screenshot it was sent.
+/// Turns of one Claude Code process, or of one thread of Codex: it keeps every
+/// screenshot it was sent.
 const TURNS: u32 = 24;
 /// It does as many goals as with more thought, and begins sooner
 /// (BENCHMARKS.md).
@@ -50,11 +51,7 @@ pub fn make(spec: &str, config: &Config, http: &Http) -> Result<Rc<dyn Model>, C
     let manners = || Manners::new(provider, model, ways(provider, config));
     Ok(match provider.speaks {
         Speaks::ClaudeCode => Rc::new(ClaudeCodeModel::new(model, &config.env)),
-        Speaks::Codex => {
-            let codex = codex::find(&config.env, &config.codex_bin);
-            let folder = config.data_dir.join("chatgpt-workdir");
-            Rc::new(ChatGpt::new(model, &config.codex_effort, codex, folder))
-        }
+        Speaks::Codex => Rc::new(ChatGpt::new(model, config)),
         Speaks::Chat(chat) => {
             let access = access()?;
             // Whatever they call it.
@@ -81,6 +78,11 @@ pub fn conversation(spec: &str, config: &Config, http: &Http, system: System) ->
             let claude = ClaudeCode::new(&config.env);
             let system = move || system(Space::Pixels);
             Box::new(KeptClaude::new(claude, model, Some(EFFORT), system, TURNS))
+        }
+        Speaks::Codex => {
+            let codex = ChatGpt::new(model, config);
+            let space = config.coordinate_space.or(codex.space());
+            Box::new(KeptChatGpt::new(codex, space, system, TURNS))
         }
         _ => {
             let model = make(spec, config, http).ok()?;

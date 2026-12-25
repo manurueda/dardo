@@ -6,6 +6,7 @@ mod makers;
 mod own;
 mod plans;
 
+pub use self::plans::CHATGPT;
 use crate::provider::{Ask, At, Chat, Keeps, Key, Picture, Provider, Speaks, Thinking};
 
 /// Everybody: first the plans that people have, then those with a key, then the

@@ -20,5 +20,5 @@ pub use offer::{Found, Is, NoList, Offer, Offered, SignIn};
 pub use pick::{Pick, key_in};
 pub use provider::{Ask, At, Chat, Keeps, Key, Picture, Program, Provider, Speaks, Start, Thinking};
 pub use spec::{bare_model, split_spec};
-pub use table::{all, find};
+pub use table::{CHATGPT, all, find};
 pub use trouble::{NoAddress, Trouble, Where};

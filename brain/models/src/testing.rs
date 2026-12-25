@@ -157,8 +157,8 @@ impl Stub {
 
     /// `turn` is run for every turn, in shell. It can use `$thread` and
     /// these: `lines ID CALL LINES` (a call of the tool, and its answer),
-    /// `ask ID METHOD PARAMS`, `note METHOD PARAMS`, `chat TEXT`, `finish`
-    /// and `wait_for NAME`.
+    /// `ask ID METHOD PARAMS`, `note METHOD PARAMS`, `chat TEXT`, `finish`,
+    /// `interrupted`, which goes on until it is interrupted, and `wait_for NAME`.
     pub fn codex(turn: &str) -> Stub {
         Stub::new("codex", &include_str!("testing/codex.sh").replace("TURN", turn))
     }

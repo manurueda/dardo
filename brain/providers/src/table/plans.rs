@@ -4,6 +4,22 @@
 use super::ROW;
 use crate::provider::{At, Program, Provider, Speaks};
 
+// learn.chatgpt.com/docs/app-server
+pub const CHATGPT: Provider = Provider {
+    id: "chatgpt",
+    also: &["codex"],
+    name: "ChatGPT",
+    company: "OpenAI",
+    at: At::Program(Program {
+        name: "Codex CLI",
+        page: "https://learn.chatgpt.com/docs/codex/cli",
+        sign_in: "codex login",
+    }),
+    speaks: Speaks::Codex,
+    start: Some("default"),
+    ..ROW
+};
+
 pub const PLANS: &[Provider] = &[
     // support.claude.com/en/articles/15036540
     Provider {
@@ -19,19 +35,5 @@ pub const PLANS: &[Provider] = &[
         start: Some("claude-sonnet-5-6"),
         ..ROW
     },
-    // learn.chatgpt.com/docs/app-server
-    Provider {
-        id: "chatgpt",
-        also: &["codex"],
-        name: "ChatGPT",
-        company: "OpenAI",
-        at: At::Program(Program {
-            name: "Codex CLI",
-            page: "https://learn.chatgpt.com/docs/codex/cli",
-            sign_in: "codex login",
-        }),
-        speaks: Speaks::Codex,
-        start: Some("default"),
-        ..ROW
-    },
+    CHATGPT,
 ];

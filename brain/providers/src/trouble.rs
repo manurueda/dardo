@@ -226,10 +226,15 @@ impl Provider {
         }
     }
 
+    /// They do not take what they were shown: the key, or that somebody signed in to the
+    /// program of a plan.
     pub fn bad_key(&self) -> Trouble {
-        Trouble::BadKey {
-            of: self.name,
-            page: self.key.and_then(|key| key.page),
+        match self.at {
+            At::Program(program) => Trouble::NoSignIn(program),
+            _ => Trouble::BadKey {
+                of: self.name,
+                page: self.key.and_then(|key| key.page),
+            },
         }
     }
 

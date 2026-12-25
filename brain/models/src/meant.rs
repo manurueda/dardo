@@ -2,6 +2,12 @@
 //! nobody has paid comes as 400, 402, 403 and 429. So its words decide, and its
 //! number only where they say nothing.
 
+use dardo_providers::{Provider, Trouble, Where};
+use dardo_text::text::prefix;
+
+/// So much of the name of a model is shown.
+pub const MAX_MODEL: usize = 80;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Meant {
     /// It is none of their keys, or it may not do this. Or it got none.
@@ -88,7 +94,7 @@ const LIMIT: [&str; 7] = [
     "resource_exhausted",
     "too many requests",
 ];
-const BUSY: [&str; 3] = ["overloaded", "server_error", "internal error"];
+const BUSY: [&str; 4] = ["overloaded", "server_error", "server error", "internal error"];
 
 impl Meant {
     /// `code`: the number of HTTP, if there is one. `said`: what the service said of
@@ -128,6 +134,32 @@ impl Meant {
             429 => Some(Meant::Limit),
             500..=599 => Some(Meant::Busy),
             _ => None,
+        }
+    }
+
+    /// Whether another model could do it.
+    pub fn is_about_the_model(self) -> bool {
+        matches!(self, Meant::Model | Meant::Pictures | Meant::Room | Meant::Address)
+    }
+
+    /// What the user hears of it. `model`: the one that was asked.
+    pub fn trouble(self, provider: &Provider, model: &str, choose_in: Where) -> Trouble {
+        let Provider { id, name: of, .. } = *provider;
+        let model = prefix(model, MAX_MODEL).to_owned();
+        match self {
+            Meant::Key => provider.bad_key(),
+            Meant::Money => Trouble::NoMoney { of },
+            Meant::Limit => Trouble::NoMore { of, wait: None },
+            // Where everybody finds somebody, the address is right.
+            Meant::Model | Meant::Address => Trouble::NoModel {
+                of,
+                id,
+                model,
+                choose_in,
+            },
+            Meant::Pictures => Trouble::Blind { id, model, choose_in },
+            Meant::Room => Trouble::NoRoom { id, model, choose_in },
+            Meant::Busy => Trouble::Busy { of },
         }
     }
 }
