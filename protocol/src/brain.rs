@@ -564,6 +564,9 @@ pub const SEEN_AT_ONCE: usize = 12;
 /// part leaves it while the work goes on.
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq, Eq)]
 pub struct PlanUpdated {
+    /// What all of it is about, in a few words for the user: "Closing the shop". Empty: nobody has said it.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub title: String,
     /// A step of a written procedure has its number before its words, which [`numbered`] tells apart. Another one has the
     /// number of its place among those that are not `added`.
     pub steps: Vec<String>,
