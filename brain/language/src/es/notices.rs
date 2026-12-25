@@ -35,6 +35,8 @@ pub const TEXTS: Texts = Texts {
         Some(why) => format!("Dardo se ha parado. {why} Vuelve a arrancar solo."),
         None => "Dardo se ha parado. Vuelve a arrancar solo.".into(),
     },
+    open_it_again: "Si esto no cambia, cierra Dardo y ábrelo de nuevo.",
+    tried_for: |seconds| format!("Lo he vuelto a intentar durante {seconds} segundos, y sigo"),
 
     lid: Told {
         short: "No te oigo: la tapa está cerrada",

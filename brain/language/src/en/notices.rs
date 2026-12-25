@@ -34,6 +34,8 @@ pub const TEXTS: Texts = Texts {
         Some(why) => format!("Dardo stopped. {why} It starts again by itself."),
         None => "Dardo stopped. It starts again by itself.".into(),
     },
+    open_it_again: "If this does not change, quit Dardo and open it again.",
+    tried_for: |seconds| format!("I tried it again for {seconds} seconds, and I go on"),
 
     lid: Told {
         short: "I can't hear you: the lid is closed",

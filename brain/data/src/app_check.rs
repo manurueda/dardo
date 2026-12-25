@@ -58,6 +58,10 @@ pub const SOME_APPS_ONLY: &str = ENGLISH.notices.some_apps_only.full;
 pub struct AppCheck {
     /// Where the app is.
     pub app: PathBuf,
+    /// They have not clicked Allow on its first page yet, and it does nothing
+    /// before that. An app from before says nothing of it.
+    #[serde(default)]
+    pub asks: bool,
     pub lacks: BTreeSet<Lack>,
     /// See [`SOME_APPS_ONLY`]. An app from before that says nothing of it.
     #[serde(default)]
@@ -65,6 +69,9 @@ pub struct AppCheck {
     /// macOS lets it see the screen, and no picture came that it can read.
     #[serde(default)]
     pub no_picture: bool,
+    /// Why it cannot work or cannot hear them, when macOS is not the reason.
+    #[serde(default)]
+    pub problem: Option<String>,
     /// Why the shortcut to talk does not work, if it does not.
     pub shortcut_problem: Option<String>,
     /// `vendor:model`.
@@ -97,9 +104,11 @@ mod tests {
         assert!(AppCheck::load(home.path()).is_none());
         let check = AppCheck {
             app: "/Applications/Dardo.app".into(),
+            asks: true,
             lacks: [Lack::Microphone, Lack::Screen].into(),
             some_apps_only: true,
             no_picture: true,
+            problem: Some("The disk is full.".into()),
             shortcut_problem: None,
             model: "openai:gpt-6-luna".into(),
             missing_key: Some("OPENAI_API_KEY".into()),
@@ -113,7 +122,7 @@ mod tests {
     }
 
     #[test]
-    fn an_older_app_says_nothing_of_some_apps_or_of_pictures() {
+    fn an_older_app_says_less_of_itself() {
         let home = tempfile::tempdir().unwrap();
         let file = home.path().join(FILE);
         fs::create_dir_all(file.parent().unwrap()).unwrap();
@@ -121,7 +130,8 @@ mod tests {
                       "missing_key": null}"#;
         fs::write(file, old).unwrap();
         let (found, _) = AppCheck::load(home.path()).unwrap();
-        assert!(!found.some_apps_only && !found.no_picture);
+        assert!(!found.asks && !found.some_apps_only && !found.no_picture);
+        assert_eq!(found.problem, None);
     }
 
     #[test]

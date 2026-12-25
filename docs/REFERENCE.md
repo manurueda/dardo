@@ -55,7 +55,8 @@ Dardo sees them, too, and changes a setting when you name it: “turn off Live i
   was done for each, how long it took, and why it did not work or what it asked you. **Copy**
   gives you that as text. It begins empty when the app starts, unless you let it keep what you
   ask. Then it also has small pictures of what it opened.
-- **A card** shows what did not work and what it tried, with a button to report it.
+- **A card** shows what did not work and what it tried, with a button to report it. It also comes
+  when Dardo itself cannot begin, and goes away once it can.
 - **What's new** in a newer version is in the middle of the screen once you pause: a few things,
   and what to say to try each. What you have tried is crossed off, and after a minute all of it
   goes. “What's new?” brings it back.

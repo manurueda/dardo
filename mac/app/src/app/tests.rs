@@ -13,6 +13,7 @@ mod programs;
 mod record;
 mod recording;
 mod reporting;
+mod stuck;
 mod to_do;
 mod unseen;
 mod updating;
@@ -470,14 +471,91 @@ async fn the_doctor_knows_what_the_app_lacks() {
     let (check, _) = AppCheck::load(&world.env.home()).unwrap();
     let knows = AppCheck {
         app: "/Applications/Dardo.app".into(),
+        asks: false,
         lacks: [Lack::Screen].into(),
         some_apps_only: false,
         no_picture: false,
+        problem: None,
         shortcut_problem: Some("another app has them".into()),
         model: GEMINI.into(),
         missing_key: Some("GEMINI_API_KEY".into()),
     };
     assert_eq!(check, knows);
+}
+
+/// An agent that installs it asks right after it has opened the app.
+#[tokio::test(flavor = "local")]
+async fn the_doctor_knows_that_the_app_waits_for_their_yes() {
+    let mut world = World::new();
+    world.settings.agreed = None;
+    world.start();
+    world.until(|view| view.asks).await;
+    settle().await;
+    let asks = || AppCheck::load(&world.env.home()).unwrap().0.asks;
+    assert!(asks());
+    world.wish(Wish::Agree(true)).await;
+    assert!(!asks());
+}
+
+/// It speaks English, whatever the windows speak.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_doctor_knows_why_the_app_does_not_work() {
+    let told = |world: &World| AppCheck::load(&world.env.home()).unwrap().0.problem;
+    let spanish = |mut world: World| {
+        world.mac.languages.replace(vec!["es-ES".into()]);
+        world.start();
+        world
+    };
+
+    let world = World::new();
+    world.mac.deaf.set(true);
+    let world = spanish(world);
+    world.until(|view| view.problem.is_some()).await;
+    let why = "Dardo could not stop for you: cannot hear the mouse";
+    assert!(told(&world).unwrap().starts_with(why), "{:?}", told(&world));
+    world.mac.deaf.set(false);
+    world.wish(Wish::Again).await;
+    assert_eq!(told(&world), None);
+
+    let world = World::new();
+    world.brains.break_with(Some("Its folder is locked."));
+    let world = spanish(world);
+    world.until(|view| view.problem.is_some()).await;
+    settle().await;
+    let why = "The model does not start: Its folder is locked.";
+    assert_eq!(told(&world).as_deref(), Some(why));
+
+    let world = World::live();
+    world.brains.speech_models.replace(vec![speech_model(EAR, false)]);
+    let world = spanish(world);
+    world.until(|view| view.download.is_some()).await;
+    settle().await;
+    assert_eq!(told(&world), None, "it is on its way");
+    world.brains.download.take().unwrap().end(Err("HTTP 503".into()));
+    settle().await;
+    let why = "The speech model did not come: HTTP 503. I try again by myself.";
+    assert_eq!(told(&world).as_deref(), Some(why));
+}
+
+/// "All good. Say “open Notes”", it told whoever had nothing to say it with.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_doctor_knows_why_nobody_hears_them_unless_they_want_it_so() {
+    let told = |world: &World| AppCheck::load(&world.env.home()).unwrap().0.problem;
+    let world = World::hearing().await;
+    assert_eq!(told(&world), None);
+    world.sound.tell(Heard::Lost(NO_MICROPHONE.into()));
+    settle().await;
+    let why = "This Mac has no microphone. Connect one, or a headset that has one.";
+    assert_eq!(told(&world).as_deref(), Some(why));
+
+    let mut world = World::live();
+    world.settings.model = None;
+    world.set("provider = 'ollama:qwen3-vl:4b'");
+    world.start();
+    let view = world.until(|view| view.live_waits.is_some()).await;
+    assert_eq!(view.live_waits.unwrap().short, "No model runs Live");
+    settle().await;
+    assert_eq!(told(&world), None);
 }
 
 #[tokio::test(flavor = "local")]
@@ -602,9 +680,11 @@ async fn that_some_apps_are_not_all_is_said_once_and_not_at_each_start() {
     let mut world = World::new();
     let told = AppCheck {
         app: "/Applications/Dardo.app".into(),
+        asks: false,
         lacks: [].into(),
         some_apps_only: true,
         no_picture: false,
+        problem: None,
         shortcut_problem: None,
         model: GEMINI.into(),
         missing_key: None,

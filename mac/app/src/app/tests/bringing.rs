@@ -2,6 +2,7 @@
 
 use dardo_protocol::brain::Limits;
 
+use super::reporting::title;
 use super::*;
 use crate::claude::{Claude, Missing};
 
@@ -97,6 +98,21 @@ async fn why_it_did_not_come_is_there_until_they_try_again() {
     assert_eq!(said, "Claude Code is not here yet. There is no room.");
     world.wish(Wish::Claude).await;
     assert_eq!(world.claude(), (Some(Missing::Program), true, None));
+}
+
+/// Nobody could tell us then: they had nothing to tell it with.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn why_it_did_not_come_can_be_reported_once_it_is_here() {
+    let world = without(Missing::Program).await;
+    world.wish(Wish::Claude).await;
+    world.ends(Err("There is no room.")).await;
+    world.has(None);
+    sleep(Duration::from_secs(11)).await;
+    world.wish(Wish::Agree(true)).await;
+    world.until(|view| view.doing.is_some()).await;
+    assert!(world.line("report").await);
+    let what = "Claude Code is not here yet. There is no room.";
+    assert_eq!(title(&world).as_deref(), Some(what));
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]

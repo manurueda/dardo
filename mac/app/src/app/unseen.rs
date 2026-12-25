@@ -114,9 +114,7 @@ impl App {
             Came::Unreadable => shown.cannot_be_read,
         };
         let what = format!("{why} {}", shown.still_works);
-        self.evidence.fails(&what, &tried);
-        self.reads(&what);
-        self.show.failed(what.clone(), tried);
+        self.show_failure(what.clone(), tried);
         (self.awaited, self.unseen) = (None, Some(what));
     }
 
