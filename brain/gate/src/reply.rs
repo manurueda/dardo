@@ -1,11 +1,13 @@
 //! What the user says to a line that waits for them.
 
+use dardo_language::theirs;
 use dardo_text::tongue::Tongue;
 
 use crate::asked_for::{is_no, only_refuses, says_yes_to};
 use crate::asks_first::besides_no_questions;
 use crate::effect::Effects;
 use crate::rows::says_ja;
+use crate::spoken::{plain, without_signs};
 use crate::yes_or_no::{agrees, agrees_to_send, is_at_it, is_neither, lets_go, says_done, says_to_pay, says_to_send};
 
 /// A line that waits for the user.
@@ -100,7 +102,7 @@ impl Question {
             is_to_this(Question::is_yes).then_some(Reply::Yes)
         } else if words.is_empty() || is_neither(words) || self.says_too_little(words) {
             None
-        } else if is_no(words) {
+        } else if is_no(words) || self.is_on_its_button(words, |says| says.leave) {
             Some(Reply::No)
         } else {
             // "Envíalo" is to this as well, and it deletes.
@@ -124,8 +126,18 @@ impl Question {
             Matter::Money => says_to_pay(words),
             Matter::Messages { talked_since: true } => says_to_send(words),
             Matter::Messages { talked_since: false } => agrees_to_send(words) || is_ja(),
-            Matter::Theirs => says_done(words) || !is_at_it(words) && (agrees(words) || is_ja()),
+            Matter::Theirs => {
+                let has_done_it = says_done(words) || self.is_on_its_button(words, |says| says.done);
+                has_done_it || !is_at_it(words) && (agrees(words) || is_ja())
+            }
         }
+    }
+
+    /// They read aloud what a button under what only they can do says, or type it. In a language that has no row of
+    /// answers nothing else is one.
+    fn is_on_its_button(&self, words: &str, button: fn(&theirs::Texts) -> &'static str) -> bool {
+        let read = |words| without_signs(&plain(words));
+        self.matter == Matter::Theirs && read(words) == read(button(&self.tongue.texts().theirs))
     }
 
     fn is_yes_to_all(&self, words: &str) -> bool {
@@ -169,6 +181,7 @@ fn is_yes_to_all(words: &str, is_yes: impl Fn(&str) -> bool) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use dardo_language::Written;
     use dardo_text::Language;
     use dardo_text::answers::{ANSWERS, ToSay};
 
@@ -651,6 +664,32 @@ mod tests {
                 assert_eq!(reply(words, Matter::Theirs), Some(Reply::Yes), "{language:?}: {words}");
             }
             assert_eq!(reply(leave, Matter::Theirs), Some(Reply::No), "{language:?}: {leave}");
+        }
+    }
+
+    /// In every language that there are texts in: also where it has no row of answers, and nobody hears it.
+    #[test]
+    fn what_a_button_says_is_an_answer_too() {
+        for language in Written::all() {
+            let question = Question {
+                name: "ask_5".into(),
+                matter: Matter::Theirs,
+                tongue: Tongue::chosen(language.code(), &[]),
+                ..Question::default()
+            };
+            let says = &language.texts().theirs;
+            for (button, is) in [(says.done, Reply::Yes), (says.leave, Reply::No)] {
+                for words in [button.to_owned(), format!("{}.", button.to_lowercase())] {
+                    let reply = question.reply(&words, Some(&question));
+                    assert_eq!(reply.as_ref(), Some(&is), "{}: {words}", language.code());
+                }
+            }
+            // To money it says nothing.
+            let pays = Question {
+                matter: Matter::Money,
+                ..question
+            };
+            assert_eq!(pays.reply(says.done, Some(&pays)), None, "{}", language.code());
         }
     }
 
