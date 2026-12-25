@@ -283,6 +283,8 @@ If you added Dardo to Claude Code, `claude mcp remove dardo --scope user` takes 
 
 Claude Code with Sonnet 5.6 does the thinking, and Cohere Transcribe Nano writes down what you say, on your Mac. Only with Claude do you get all of Dardo. With another model you hold a key while you talk, and a long request has no list on the screen.
 
+How small the model may be, what was measured and how to try another one: [all of that is on one page](docs/models.md).
+
 <details>
 <summary>How to use another model</summary>
 

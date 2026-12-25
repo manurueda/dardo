@@ -715,6 +715,9 @@ P.S. 学别的之前，先学刹车。放下杯子，按两下 Esc。不管 Dard
 ## models.text
 思考的是 Claude Code 里的 Sonnet 5.6，把你的话写成文字的是 Cohere Transcribe Nano，就在你的 Mac 上。只有配上 Claude，你才能得到完整的 Dardo。换成别的模型，说话时得按住一个键，长任务也不会在屏幕上列出清单。
 
+## models.small
+模型能小到什么程度、测过哪些、怎么试别的模型，都写在[这一页]({root}docs/models.md)（英文）里。
+
 ## models.others
 怎么换别的模型
 

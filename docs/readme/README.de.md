@@ -283,6 +283,8 @@ Wenn du Dardo in Claude Code eingetragen hast, nimmt `claude mcp remove dardo --
 
 Das Denken übernimmt Claude Code mit Sonnet 5.6, und Cohere Transcribe Nano schreibt auf deinem Mac mit, was du sagst. Den ganzen Dardo bekommst du nur mit Claude. Mit einem anderen Modell hältst du beim Reden eine Taste gedrückt, und zu einer langen Aufgabe gibt es keine Liste auf dem Bildschirm.
 
+Wie klein das Modell sein darf, was gemessen wurde und wie du ein anderes ausprobierst: [das steht alles auf einer Seite](../../docs/models.md) (auf Englisch).
+
 <details>
 <summary>So nimmst du ein anderes Modell</summary>
 

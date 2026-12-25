@@ -715,6 +715,9 @@ Modelos
 ## models.text
 Claude Code con Sonnet 5.6 piensa, y Cohere Transcribe Nano escribe lo que dices, en tu Mac. Solo con Claude tienes todo Dardo. Con otro modelo mantienes una tecla mientras hablas, y una petición larga no sale en una lista en la pantalla.
 
+## models.small
+Lo pequeño que puede ser el modelo, lo que se ha medido y cómo probar otro: [está todo en una página]({root}docs/models.md) (en inglés).
+
 ## models.others
 Cómo usar otro modelo
 

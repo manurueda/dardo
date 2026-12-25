@@ -283,6 +283,8 @@ Claude Code에 Dardo를 추가했다면 `claude mcp remove dardo --scope user`�
 
 생각은 Claude Code의 Sonnet 5.6이 하고, 말은 Cohere Transcribe Nano가 Mac 안에서 받아 적어요. Dardo의 모든 걸 쓰려면 Claude여야 해요. 다른 모델을 쓰면 말하는 동안 키를 누르고 있어야 하고, 긴 부탁을 해도 화면에 목록이 뜨지 않아요.
 
+모델이 얼마나 작아도 되는지, 지금까지 무엇을 쟀는지, 다른 모델은 어떻게 써 보는지는 [모델 페이지](../../docs/models.md)(영어)에 모두 있어요.
+
 <details>
 <summary>다른 모델을 쓰려면</summary>
 
