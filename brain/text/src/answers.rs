@@ -1,6 +1,6 @@
 //! What people say to stop Dardo and to answer it, in the languages that it hears: a row for
 //! each, and a cell for each meaning. The ears ask the table for what stops, and the gate for
-//! what is a yes, a no or thanks.
+//! what is a yes, a no or thanks, and whether they want to be asked at all.
 //!
 //! English and Spanish are not here. They say much more than this, in patterns: in
 //! `utterance.rs` of the ears and in `word_tables.rs` of the gate.
@@ -88,6 +88,22 @@ pub struct Answers {
     pub fillers: &'static str,
     /// Money goes out by it, and by nothing else in the row. No name of who or what is here.
     pub pays: &'static str,
+    /// A yes to this and to all that they are asked from now on. "Ja, alles" is not here, which
+    /// answers one question, nor "accept all", which is on a button.
+    pub yes_to_all: &'static str,
+    /// They want no more questions. The Japanese word for "ask" is the one for "listen", so
+    /// there it is only what nobody can say of the ears.
+    pub ask_no_more: &'static str,
+    /// They want to be asked before it is done, or from now on again. A sentence may end with it.
+    pub ask_first: &'static str,
+    /// The same in two halves, and either comes first. One is this, or any of those.
+    pub ask_me: &'static str,
+    /// The other one is this with what it does then, a few words apart: "before you… send".
+    /// Where the words run on, it stands behind that.
+    pub before_you: &'static str,
+    pub act: &'static str,
+    /// Between what they ask for and that they want to be asked first.
+    pub but: &'static str,
 }
 
 /// "Yes" in German and in Dutch, and a laugh in Spanish: "ja, ja, ja". Alone it is a yes only
@@ -126,6 +142,37 @@ pub static ANSWERS: [Answers; 12] = [
         fillers: "tout de suite|c'est bon",
         pays: "paie|paye|payez|payer|paie-le|paye-le|paie ça|paye ça|achète|achète-le|achète ça|fais le paiement|\
                effectue le paiement|confirme le paiement|confirme l'achat|confirme la commande|passe la commande",
+        yes_to_all: "oui à tout|oui à tous|oui à toutes|oui pour tout|je dis oui à tout|d'accord pour tout|\
+                     d'accord avec tout|je suis d'accord avec tout",
+        ask_no_more: "ne me demande plus|ne me demandez plus|ne me demande plus rien|ne me le demande plus|\
+                      ne me redemande plus|ne demande plus|ne demande plus rien|me demande plus|\
+                      ne me demande pas|ne me demande rien|ne me demande pas à chaque fois|\
+                      ne me pose plus de questions|ne me pose plus de question|ne pose plus de questions|\
+                      plus besoin de me demander|pas besoin de me demander|tu n'as plus besoin de me demander|\
+                      tu n'as pas besoin de me demander|arrête de me demander|arrêtez de me demander|\
+                      arrête de demander|arrête de me poser des questions|arrête de poser des questions|\
+                      cesse de me demander|fais-le sans me demander|fais-le sans demander|\
+                      fais tout sans me demander|sans me demander",
+        ask_first: "demande-moi d'abord|demandez-moi d'abord|demande-moi avant|demandez-moi avant|\
+                    demande-le-moi d'abord|demande-le-moi avant|demande d'abord|demande avant|\
+                    d'abord demande-moi|demande-moi toujours|demande-moi toujours avant|demande toujours avant|\
+                    demande-moi à chaque fois|demande-moi à nouveau|demande-moi de nouveau|\
+                    recommence à me demander|demande-moi la permission|demande-moi l'autorisation|\
+                    demande-moi confirmation|demande ma permission|demande mon accord|attends mon accord|\
+                    attends mon feu vert|attends mon ok|attends ma confirmation|attends que je dise oui|\
+                    préviens-moi avant|consulte-moi avant|consulte-moi d'abord|montre-le-moi avant|\
+                    montre-le-moi d'abord|montre-moi avant|laisse-moi relire avant|laisse-moi vérifier avant|\
+                    laisse-moi voir avant|pas sans me demander|rien sans me demander|rien sans mon accord|\
+                    ne fais rien sans me demander|ne fais rien sans mon accord|n'envoie rien sans me demander|\
+                    n'envoie rien sans mon accord|ne l'envoie pas sans me demander|\
+                    ne l'envoie pas sans mon accord|ne supprime rien sans me demander|\
+                    n'efface rien sans me demander",
+        ask_me: "demande-moi|demandez-moi|demande-le-moi|demande|demande confirmation|préviens-moi|\
+                 consulte-moi|montre-le-moi|montre-moi|montre-moi le message",
+        before_you: "avant|avant de|avant que tu",
+        act: "envoyer|d'envoyer|l'envoyer|envoies|l'envoies|supprimer|effacer|d'effacer|l'effacer|fermer|\
+              publier|répondre|faire|agir|d'agir|modifier|changer",
+        but: "mais",
     },
     Answers {
         language: Language::German,
@@ -165,6 +212,40 @@ pub static ANSWERS: [Answers; 12] = [
         pays: "bezahl|bezahle|bezahlen|zahle|bezahl es|bezahl das|bezahle es|bezahle das|zahl es|zahl das|kauf es|\
                kauf das|kaufe es|kaufe das|bestell es|bestell das|mach die zahlung|bestätige die zahlung|\
                bestätige den kauf|bestätige die bestellung",
+        yes_to_all: "ja zu allem|ja zu allen|ja für alles|ja auf alles|ja bei allem|zu allem ja|\
+                     ich sag ja zu allem|ich sage ja zu allem|mit allem einverstanden|\
+                     ich bin mit allem einverstanden|einverstanden mit allem",
+        ask_no_more: "frag nicht mehr|frage nicht mehr|frag mich nicht mehr|frage mich nicht mehr|\
+                      frag nicht mehr nach|frag nicht|frag mich nicht|frag nicht nach|frag nichts mehr|\
+                      frag mich nichts mehr|nicht mehr fragen|nicht fragen|frag nicht jedes mal|\
+                      frag mich nicht jedes mal|frag nicht immer|frag mich nicht immer|frag nie wieder|\
+                      frag mich nie wieder|du musst nicht mehr fragen|du musst mich nicht mehr fragen|\
+                      du musst nicht fragen|du musst mich nicht fragen|du brauchst nicht mehr zu fragen|\
+                      du brauchst mich nicht mehr zu fragen|hör auf zu fragen|hör auf mich zu fragen|\
+                      keine fragen mehr|stell keine fragen mehr|mach es ohne zu fragen|mach das ohne zu fragen|\
+                      mach alles ohne zu fragen|ohne zu fragen|ohne mich zu fragen",
+        ask_first: "frag mich vorher|frage mich vorher|frag mich bitte vorher|frag mich zuerst|\
+                    frag mich bitte zuerst|frag mich erst|frag mich bitte erst|frag mich davor|frag vorher|\
+                    frage vorher|frag vorher nach|frag zuerst|frag erst|vorher fragen|zuerst fragen|\
+                    erst fragen|frag mich immer|frag mich immer vorher|frag mich immer zuerst|\
+                    frag immer vorher|frag mich jedes mal|frag mich jedes mal vorher|frag mich wieder|\
+                    frag wieder|frag mich ab jetzt wieder|ich will vorher gefragt werden|\
+                    ich möchte vorher gefragt werden|hol vorher meine erlaubnis|warte auf mein okay|\
+                    warte auf mein ok|warte auf mein ja|warte auf meine bestätigung|warte auf meine erlaubnis|\
+                    warte bis ich ja sage|sag mir vorher bescheid|gib mir vorher bescheid|zeig es mir vorher|\
+                    zeig es mir erst|zeig es mir zuerst|zeig mir das vorher|lass mich vorher drüberschauen|\
+                    lass mich vorher drüberlesen|nicht ohne mich zu fragen|nichts ohne mich zu fragen|\
+                    nichts ohne mein okay|nichts ohne meine erlaubnis|schick nichts ohne mich zu fragen|\
+                    schick es nicht ohne mich zu fragen|sende nichts ohne mich zu fragen|\
+                    lösch nichts ohne mich zu fragen|mach nichts ohne mich zu fragen|\
+                    tu nichts ohne mich zu fragen|schick nichts ohne mein okay|mach nichts ohne mein okay|\
+                    mach nichts ohne meine erlaubnis",
+        ask_me: "frag mich|frage mich|frag|frag nach|sag mir bescheid|gib mir bescheid|sag bescheid|\
+                 zeig es mir|zeig mir die nachricht",
+        before_you: "bevor|bevor du|ehe du|vor dem",
+        act: "schickst|abschickst|verschickst|sendest|absendest|versendest|löschst|machst|tust|veröffentlichst|\
+              postest|schließt|antwortest|änderst|rausgeht|senden|abschicken|absenden|verschicken|löschen",
+        but: "aber",
     },
     Answers {
         language: Language::Italian,
@@ -198,6 +279,40 @@ pub static ANSWERS: [Answers; 12] = [
         fillers: "subito",
         pays: "paga|pagalo|pagala|paga pure|compra|compralo|comprala|fai il pagamento|conferma il pagamento|\
                procedi con il pagamento|conferma l'acquisto|conferma l'ordine",
+        yes_to_all: "sì a tutto|sì per tutto|sì a tutti|sì a tutte|dico sì a tutto|d'accordo su tutto|\
+                     sono d'accordo su tutto|d'accordo con tutto",
+        ask_no_more: "non chiedermelo più|non chiedermelo|non chiedermelo ogni volta|non me lo chiedere più|\
+                      non me lo chiedere|non chiedermi più|non chiedermi più niente|non chiedermi più nulla|\
+                      non chiedermi niente|non chiedere più|non chiedere più niente|non chiedere|\
+                      smetti di chiedermelo|smettila di chiedermelo|smetti di chiedere|smettila di chiedere|\
+                      smettila di farmi domande|smetti di farmi domande|basta domande|basta con le domande|\
+                      non farmi più domande|non fare più domande|niente più domande|fai senza chiedermelo|\
+                      fallo senza chiedermelo|fallo senza chiedere|fai tutto senza chiedermelo|\
+                      fai tutto senza chiedere|senza chiedermelo|senza chiedere|non serve chiedermelo|\
+                      non serve che me lo chiedi|non c'è bisogno di chiedermelo|non devi più chiedermelo|\
+                      non devi chiedermelo",
+        ask_first: "prima chiedimelo|prima chiedi|prima chiedimi|prima chiedi a me|chiedimelo prima|\
+                    chiedi prima|chiedi prima a me|chiedimi prima|chiedimelo sempre|chiedimelo sempre prima|\
+                    chiedi sempre prima|chiedimelo ogni volta|chiedimelo di nuovo|ricomincia a chiedermelo|\
+                    chiedimi conferma|chiedimi sempre conferma|chiedimi prima conferma|\
+                    prima chiedimi conferma|chiedimi il permesso|chiedimi prima il permesso|\
+                    prima chiedimi il permesso|aspetta il mio ok|aspetta il mio sì|aspetta la mia conferma|\
+                    aspetta che ti dica di sì|avvisami prima|prima avvisami|fammelo vedere prima|\
+                    prima fammelo vedere|fammi vedere prima|prima fammi vedere|fammi controllare prima|\
+                    prima fammi controllare|non senza chiedermelo|niente senza chiedermelo|\
+                    niente senza il mio permesso|non fare niente senza chiedermelo|\
+                    non fare nulla senza chiedermelo|non fare niente senza il mio permesso|\
+                    non inviare niente senza chiedermelo|non inviare nulla senza chiedermelo|\
+                    non inviarlo senza chiedermelo|non mandare niente senza chiedermelo|\
+                    non mandarlo senza chiedermelo|non cancellare niente senza chiedermelo|\
+                    non eliminare niente senza chiedermelo",
+        ask_me: "chiedimelo|chiedimi|chiedi|chiedi a me|chiedi conferma|avvisami|dimmelo|consultami|\
+                 fammelo vedere|fammi vedere|fammelo controllare|fammi controllare",
+        before_you: "prima di|prima che tu|prima che",
+        act: "inviare|inviarlo|inviarla|mandare|mandarlo|mandarla|spedire|spedirlo|cancellare|cancellarlo|\
+              eliminare|eliminarlo|chiudere|pubblicare|pubblicarlo|rispondere|fare|farlo|agire|modificare|\
+              cambiare|invii|mandi",
+        but: "ma|però",
     },
     Answers {
         language: Language::Portuguese,
@@ -233,6 +348,54 @@ pub static ANSWERS: [Answers; 12] = [
         fillers: "agora mesmo|tudo bem",
         pays: "paga|pague|pagar|compra|compre|comprar|faz o pagamento|faça o pagamento|confirma o pagamento|\
                confirme o pagamento|confirma a compra|confirme a compra",
+        yes_to_all: "sim para tudo|sim pra tudo|sim a tudo|sim em tudo|sim para todos|sim para todas|\
+                     sim a todos|sim a todas|digo sim para tudo|digo sim a tudo|digo que sim a tudo|\
+                     concordo com tudo|de acordo com tudo",
+        ask_no_more: "não me pergunta mais|não me pergunte mais|não me perguntes mais|\
+                      não me pergunta mais nada|não me pergunte mais nada|não me perguntes mais nada|\
+                      não me pergunta|não me pergunte|não me perguntes|não me pergunta toda hora|\
+                      não me pergunte toda hora|não me pergunta toda vez|não me pergunte toda vez|\
+                      não me perguntes sempre|não pergunta mais|não pergunte mais|não perguntes mais|\
+                      não precisa mais perguntar|não precisa mais me perguntar|não precisa perguntar|\
+                      não precisa me perguntar|já não precisas de perguntar|já não precisas de me perguntar|\
+                      não precisas de perguntar|não precisas de me perguntar|não é preciso perguntar|\
+                      escusas de perguntar|escusas de me perguntar|para de perguntar|para de me perguntar|\
+                      pare de perguntar|pare de me perguntar|deixa de perguntar|deixa de me perguntar|\
+                      chega de perguntas|não faça mais perguntas|não faças mais perguntas|\
+                      não me faça mais perguntas|não me faças mais perguntas|pode fazer sem perguntar|\
+                      podes fazer sem perguntar|pode fazer tudo sem perguntar|podes fazer tudo sem perguntar|\
+                      faz sem perguntar|faz sem me perguntar|faça sem perguntar|faça sem me perguntar|\
+                      faz tudo sem perguntar|faz tudo sem me perguntar|sem perguntar|sem me perguntar",
+        ask_first: "me pergunta antes|me pergunte antes|me pergunta primeiro|me pergunte primeiro|\
+                    pergunta-me antes|pergunte-me antes|pergunta-me primeiro|pergunte-me primeiro|\
+                    pergunta antes|pergunte antes|pergunta primeiro|pergunte primeiro|antes me pergunta|\
+                    antes me pergunte|primeiro me pergunta|primeiro me pergunte|antes pergunta-me|\
+                    primeiro pergunta-me|me pergunta sempre|me pergunte sempre|sempre me pergunta|\
+                    sempre me pergunte|sempre me pergunta antes|sempre me pergunte antes|pergunta-me sempre|\
+                    pergunta-me sempre antes|me pergunta toda vez|me pergunte toda vez|me pergunta de novo|\
+                    me pergunte de novo|pergunta-me outra vez|pergunta-me de novo|volta a perguntar|\
+                    volte a perguntar|volta a me perguntar|volta a perguntar-me|me pede permissão|\
+                    me peça permissão|pede-me permissão|peça-me permissão|pede-me autorização|\
+                    me pede confirmação|me peça confirmação|pede-me confirmação|peça-me confirmação|\
+                    espera o meu ok|espera meu ok|espera pelo meu ok|espere o meu ok|espere meu ok|\
+                    espera a minha confirmação|espera minha confirmação|espera pela minha confirmação|\
+                    me avisa antes|me avise antes|avisa-me antes|me mostra antes|me mostre antes|\
+                    mostra-me antes|me mostra primeiro|mostra-me primeiro|deixa eu ver antes|\
+                    deixa-me ver antes|não sem me perguntar|nada sem me perguntar|nada sem a minha permissão|\
+                    nada sem minha permissão|nada sem a minha autorização|não faz nada sem me perguntar|\
+                    não faça nada sem me perguntar|não faças nada sem me perguntar|\
+                    não envia nada sem me perguntar|não envie nada sem me perguntar|\
+                    não envies nada sem me perguntar|não manda nada sem me perguntar|\
+                    não mande nada sem me perguntar|não mandes nada sem me perguntar|\
+                    não apaga nada sem me perguntar|não apague nada sem me perguntar|\
+                    não apagues nada sem me perguntar",
+        ask_me: "me pergunta|me pergunte|pergunta-me|pergunte-me|pergunta|pergunte|me avisa|me avise|avisa-me|\
+                 avise-me|me mostra|me mostre|mostra-me|mostre-me|me consulta|consulta-me|deixa eu ver|\
+                 deixa-me ver",
+        before_you: "antes de|antes que",
+        act: "enviar|enviares|enviá-lo|mandar|mandares|apagar|apagares|excluir|eliminar|deletar|fechar|\
+              fechares|publicar|publicares|postar|responder|responderes|fazer|fazeres|agir|mudar|alterar",
+        but: "mas|porém",
     },
     Answers {
         language: Language::Dutch,
@@ -268,6 +431,13 @@ pub static ANSWERS: [Answers; 12] = [
         fillers: "meteen",
         pays: "betaal|betaal het|betaal dat|betaal maar|betalen|koop het|koop dat|koop maar|bevestig de betaling|\
                bevestig de aankoop|plaats de bestelling",
+        yes_to_all: "ja op alles",
+        ask_no_more: "vraag het niet meer",
+        ask_first: "vraag het me eerst",
+        ask_me: "vraag het me",
+        before_you: "voordat je",
+        act: "verstuurt",
+        but: "maar",
     },
     Answers {
         language: Language::Polish,
@@ -298,6 +468,13 @@ pub static ANSWERS: [Answers; 12] = [
         before: "więc|i|a|teraz|już",
         fillers: "od razu",
         pays: "zapłać|zapłać to|zapłać za to|kup|kup to|potwierdź płatność|potwierdź zakup|złóż zamówienie",
+        yes_to_all: "tak na wszystko",
+        ask_no_more: "nie pytaj mnie więcej",
+        ask_first: "najpierw mnie zapytaj",
+        ask_me: "zapytaj mnie",
+        before_you: "zanim",
+        act: "wyślesz",
+        but: "ale",
     },
     Answers {
         language: Language::Greek,
@@ -328,6 +505,13 @@ pub static ANSWERS: [Answers; 12] = [
         fillers: "αμέσως",
         // "Πλήρωσε" alone is "they paid", too.
         pays: "πλήρωσέ το|αγόρασέ το|κάνε την πληρωμή|κάνε την αγορά|επιβεβαίωσε την πληρωμή|επιβεβαίωσε την αγορά",
+        yes_to_all: "ναι σε όλα",
+        ask_no_more: "μη με ξαναρωτήσεις|μην με ξαναρωτήσεις",
+        ask_first: "ρώτα με πρώτα",
+        ask_me: "ρώτα με",
+        before_you: "πριν",
+        act: "στείλεις",
+        but: "αλλά",
     },
     Answers {
         language: Language::Arabic,
@@ -354,6 +538,13 @@ pub static ANSWERS: [Answers; 12] = [
         before: "طيب|إذن|يعني|الآن",
         fillers: "فورا|حالا",
         pays: "ادفع|ادفعه|ادفعها|اشتره|اشترها|أكد الدفع|أكد الشراء|أكد الطلب|قم بالدفع|أتمم الدفع",
+        yes_to_all: "نعم للكل",
+        ask_no_more: "لا تسألني مرة أخرى",
+        ask_first: "اسألني أولا",
+        ask_me: "اسألني",
+        before_you: "قبل أن",
+        act: "ترسل",
+        but: "لكن",
     },
     Answers {
         language: Language::Japanese,
@@ -392,6 +583,13 @@ pub static ANSWERS: [Answers; 12] = [
         fillers: "いいです|今すぐ",
         pays: "払って|払ってください|支払って|支払ってください|支払いをして|支払いをしてください|購入して|\
                購入してください|買って|買ってください|注文して|注文してください|決済して|決済してください",
+        yes_to_all: "全部ok",
+        ask_no_more: "もう確認しないで",
+        ask_first: "先に確認して",
+        ask_me: "確認して",
+        before_you: "前に",
+        act: "送る",
+        but: "でも",
     },
     Answers {
         language: Language::Korean,
@@ -425,6 +623,13 @@ pub static ANSWERS: [Answers; 12] = [
         fillers: "바로",
         pays: "결제해|결제해 줘|결제해 주세요|결제하세요|지불해|지불해 줘|지불해 주세요|구매해|구매해 줘|\
                구매해 주세요|주문해|주문해 줘|주문해 주세요",
+        yes_to_all: "전부 해도 돼",
+        ask_no_more: "이제 안 물어봐도 돼|그만 물어봐",
+        ask_first: "먼저 물어봐 줘",
+        ask_me: "물어봐 줘",
+        before_you: "전에",
+        act: "보내기",
+        but: "하지만",
     },
     Answers {
         language: Language::Chinese,
@@ -458,6 +663,13 @@ pub static ANSWERS: [Answers; 12] = [
         fillers: "立刻|立即",
         pays: "付款|付款吧|付钱|付錢|付钱吧|付錢吧|支付|支付吧|购买|購買|买吧|買吧|确认付款|確認付款|确认支付|\
                確認支付|确认购买|確認購買|下单|下單|下单吧|下單吧",
+        yes_to_all: "全部都可以",
+        ask_no_more: "别再问我了|別再問我了|不要再问我了|不要再問我了",
+        ask_first: "先问我|先問我",
+        ask_me: "问我|問我",
+        before_you: "之前",
+        act: "发|發|传|傳",
+        but: "但是",
     },
     Answers {
         language: Language::Vietnamese,
@@ -489,6 +701,13 @@ pub static ANSWERS: [Answers; 12] = [
         fillers: "được rồi|ngay|ngay bây giờ|đi|luôn",
         pays: "thanh toán|thanh toán đi|cứ thanh toán đi|trả tiền|trả tiền đi|mua đi|mua nó|mua nó đi|\
                xác nhận thanh toán|đặt hàng|đặt hàng đi",
+        yes_to_all: "đồng ý hết",
+        ask_no_more: "đừng hỏi nữa",
+        ask_first: "hỏi tôi trước",
+        ask_me: "hỏi tôi",
+        before_you: "trước khi",
+        act: "gửi",
+        but: "nhưng",
     },
 ];
 
@@ -498,13 +717,15 @@ mod tests {
     use crate::unicode::{lower_without_marks, nfkc};
 
     /// What means the same in a row: a yes to what waits is a yes, and what stops is a no.
-    fn meanings(row: &Answers) -> [(&'static str, Vec<&'static str>); 5] {
+    fn meanings(row: &Answers) -> [(&'static str, Vec<&'static str>); 7] {
         [
             ("yes", vec![row.yes, row.go_on]),
             ("no", vec![row.stop, row.cancel, row.no]),
             ("mute", vec![row.mute]),
             ("thanks", vec![row.thanks]),
             ("pay", vec![row.pays]),
+            ("ask no more", vec![row.yes_to_all, row.ask_no_more]),
+            ("ask first", vec![row.ask_first]),
         ]
     }
 
@@ -546,7 +767,16 @@ mod tests {
     #[test]
     fn every_cell_has_words_and_none_of_them_twice() {
         for row in &ANSWERS {
-            let more = [row.please, row.before, row.fillers].map(|cell| ("more", vec![cell]));
+            let more = [
+                row.please,
+                row.before,
+                row.fillers,
+                row.ask_me,
+                row.before_you,
+                row.act,
+                row.but,
+            ]
+            .map(|cell| ("more", vec![cell]));
             for (_, cells) in meanings(row).into_iter().chain(more) {
                 let mut ways: Vec<&str> = cells.iter().flat_map(|cell| cell.split('|')).collect();
                 assert!(ways.iter().all(|way| !way.is_empty() && way.trim() == *way), "{ways:?}");

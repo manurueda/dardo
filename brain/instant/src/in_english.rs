@@ -626,6 +626,9 @@ mod tests {
                 row.before,
                 row.fillers,
                 row.pays,
+                row.yes_to_all,
+                row.ask_no_more,
+                row.ask_first,
             ];
             for way in cells.iter().flat_map(|cell| cell.split('|')) {
                 assert_eq!(in_english(way), Vec::<String>::new(), "“{way}” in {:?}", row.language);

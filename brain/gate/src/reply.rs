@@ -155,7 +155,7 @@ fn is_yes_to_all(words: &str, is_yes: impl Fn(&str) -> bool) -> bool {
 #[cfg(test)]
 mod tests {
     use dardo_text::Language;
-    use dardo_text::answers::ToSay;
+    use dardo_text::answers::{ANSWERS, ToSay};
 
     use super::*;
     use crate::effect::Effect;
@@ -229,11 +229,15 @@ mod tests {
             (Closes, "Sí, y no me lo vuelvas a preguntar.", true),
             (Closes, "Yes to all.", true),
             (Closes, "Yes, and don't ask me again, thanks.", true),
+            (Sends, "Oui à tout, merci.", true),
+            (Closes, "Ja, und frag nicht mehr.", true),
             // It asks for something else.
             (Sends, "Bórralo y no me preguntes más.", false),
             (Closes, "Abre Slack y no me preguntes más.", false),
             (Sends, "Sí a todo menos a Ana.", false),
             (Closes, "No me preguntes por qué.", false),
+            (Sends, "Ja zu allem außer Ana.", false),
+            (Closes, "Nein, frag nicht mehr.", false),
         ] {
             for by_itself in [false, true] {
                 let question = |name: &str| Question {
@@ -253,6 +257,36 @@ mod tests {
         }
         assert!(Reply::Yes.is_a_yes() && Reply::YesToAll("sí a todo".into()).is_a_yes());
         assert!(!Reply::No.is_a_yes() && !Reply::Else("sí, pero mañana".into()).is_a_yes());
+    }
+
+    /// It pays nothing, and sends no list of messages that they were asked about before
+    /// something else.
+    #[test]
+    fn a_yes_to_all_is_one_in_every_language() {
+        for row in &ANSWERS {
+            for way in row.yes_to_all.split('|').chain(row.ask_no_more.split('|')) {
+                assert!(is_yes_or_no(way), "{way}");
+                for by_itself in [false, true] {
+                    let asks = |matter| Question {
+                        name: "ask_2".into(),
+                        by_itself,
+                        matter,
+                        does: [Effect::Closes].into(),
+                        ..Question::default()
+                    };
+                    for matter in [Matter::Line, Matter::Messages { talked_since: false }] {
+                        let question = asks(matter);
+                        let reply = question.reply(way, Some(&question));
+                        assert_eq!(reply, Some(Reply::YesToAll(way.into())), "{way}");
+                    }
+                    for matter in [Matter::Money, Matter::Messages { talked_since: true }] {
+                        let question = asks(matter);
+                        assert_eq!(question.reply(way, Some(&question)), None, "{way}");
+                        assert!(question.says_too_little(way), "{way}");
+                    }
+                }
+            }
+        }
     }
 
     #[test]
@@ -394,6 +428,8 @@ mod tests {
             ("Yes, go ahead.", true, None, None),
             ("Sí a todo.", true, None, None),
             ("Yes, and don't ask me again.", true, None, None),
+            ("Ja zu allem.", true, None, None),
+            ("Sì a tutto, paga.", false, None, other("Sì a tutto, paga.")),
             ("Oui, bezahlen.", false, None, other("Oui, bezahlen.")),
             ("Oui, paie.", false, Some(Reply::Yes), Some(Reply::Yes)),
             ("Ja, bezahl das bitte.", false, Some(Reply::Yes), Some(Reply::Yes)),
