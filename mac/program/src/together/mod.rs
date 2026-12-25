@@ -2,6 +2,7 @@
 //! the tests play.
 
 mod asked;
+mod held;
 mod interrupted;
 mod spoken;
 mod typed;

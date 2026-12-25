@@ -100,6 +100,14 @@ impl World {
         self.comes(|| self.voice.is_silent()).await;
     }
 
+    /// The same with the keys held, which they let go a moment after the last word.
+    pub async fn holds_and_says(&self, words: &str) {
+        self.mac.touch(Takeover::Control(Twice::Down));
+        self.says(words).await;
+        self.pass(0.1).await;
+        self.mac.touch(Takeover::Control(Twice::Up));
+    }
+
     pub fn types(&self, words: &str) {
         self.wishes.send(Wish::Ask(words.into())).unwrap();
     }

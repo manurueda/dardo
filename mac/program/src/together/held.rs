@@ -1,0 +1,94 @@
+//! They hold the keys to talk. What is said around them is for nobody, and a word of theirs does all that it does when it
+//! listens all the time.
+
+use std::time::Duration;
+
+use dardo_app::Settings;
+use dardo_protocol::brain::End;
+use tokio::time::Instant;
+
+use super::world::{NOTE, World, lines};
+
+const BUTTON: &str = "Delete account";
+const NEXT: &str = "Pasa al siguiente campo.";
+
+fn holds(ask_first: bool) -> Settings {
+    let mut settings = Settings {
+        ask_first,
+        ..Settings::default()
+    };
+    settings.hold_to_talk(true);
+    settings
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn it_does_what_they_say_while_they_hold_them_and_nothing_that_is_said_around_them() {
+    let writes = lines(0.6, 0.1, ["click 40 20", "DONE It is there."]);
+    let world = World::new(holds(false), "New note", [writes]).await;
+    world.says("Baja el volumen.").await;
+    world.pass(10.0).await;
+    assert!(world.did().is_empty() && world.orders().is_empty(), "nobody heard it");
+    assert!(world.sound.opened.borrow().is_empty(), "nor could anybody");
+
+    world.holds_and_says(NOTE).await;
+    let said = Instant::now();
+    assert_eq!(world.does().await, ["click"]);
+    assert!(said.elapsed() < Duration::from_secs(1), "{:?}", said.elapsed());
+    world.ends(1).await;
+    assert_eq!(world.orders(), [(NOTE.into(), End::Done)]);
+    assert!(!world.sound.is_open());
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_word_stops_whatever_it_does() {
+    for (what, button, ask_first) in [
+        ("it works", "New note", false),
+        ("it counts down", BUTTON, false),
+        ("it asks", BUTTON, true),
+    ] {
+        let replies = [
+            lines(0.6, 1.5, ["click 40 20", "press escape", "DONE It is there."]),
+            lines(0.6, 0.1, ["press tab", "DONE Again."]),
+        ];
+        let world = World::new(holds(ask_first), button, replies).await;
+        world.holds_and_says(NOTE).await;
+        world.pass(1.2).await;
+        world.did();
+        world.holds_and_says("Para.").await;
+        world.pass(0.5).await;
+        let seen = world.scene.borrow().read(super::now());
+        assert_eq!((seen.asks, seen.notice), (None, None), "{what}");
+        assert_eq!(world.orders(), [(NOTE.into(), End::ByVoice)], "{what}");
+        world.pass(10.0).await;
+        assert!(world.did().is_empty(), "{what}");
+        world.holds_and_says(NEXT).await;
+        assert_eq!(world.does().await, ["tab"], "{what}: they can say what to do instead");
+    }
+}
+
+/// To a question, and to what goes by itself if they say nothing.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_yes_lets_it_happen_and_a_no_does_not() {
+    for (ask_first, word, does) in [
+        (true, "Sí.", &["click"][..]),
+        (true, "No.", &[]),
+        (false, "Sí.", &["click"]),
+        (false, "Cancela.", &[]),
+    ] {
+        let replies = [
+            lines(0.6, 0.0, ["click 40 20", "DONE It is gone."]),
+            lines(0.6, 0.0, ["DONE Nothing was done."]),
+        ];
+        let world = World::new(holds(ask_first), BUTTON, replies).await;
+        world.holds_and_says("Pulsa ese botón de ahí.").await;
+        match ask_first {
+            true => world.is_asked().await,
+            false => world.is_told().await,
+        }
+        world.holds_and_says(word).await;
+        world.ends(1).await;
+        assert_eq!(world.did(), does, "{word} It asks: {ask_first}");
+        world.pass(10.0).await;
+        assert!(world.did().is_empty(), "{word} It asks: {ask_first}");
+    }
+}
