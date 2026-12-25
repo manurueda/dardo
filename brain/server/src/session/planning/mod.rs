@@ -278,7 +278,7 @@ impl Planning {
     fn planned(&self) -> Result<Way, Refusal> {
         let place = &self.place;
         let spec = place.config.provider.clone();
-        check_key(&spec, &place.config, &place.terms)?;
+        check_key(&spec, &place.config)?;
         if is_scripted(&spec) && !place.terms.takes_scripts(place.terms.mode()) {
             return Err(Refusal::Scripted);
         }

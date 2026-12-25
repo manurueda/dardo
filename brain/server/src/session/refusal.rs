@@ -3,19 +3,18 @@
 use std::fmt;
 
 use dardo_gate::acting::ActingError;
-use dardo_kernel::config::{MissingKey, split_spec};
-use dardo_kernel::{Config, Platform};
+use dardo_kernel::Config;
+use dardo_kernel::config::split_spec;
 use dardo_language::{ENGLISH, Texts};
 pub use dardo_live::BUSY;
-
-use super::terms::Terms;
+use dardo_providers::Trouble;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Refusal {
     /// The model replays a script, and here it could act on a real app.
     Scripted,
-    /// The model needs a key that is not set. Where to put it.
-    MissingKey(String),
+    /// The model needs a key, and there is none.
+    MissingKey(Trouble),
     /// Another agent acts on this computer, or may do.
     Acting(ActingError),
     Bad(String),
@@ -40,7 +39,8 @@ impl Refusal {
             Refusal::Scripted => says.only_a_script.to_owned(),
             Refusal::Acting(ActingError::AnotherAgent) => says.another_agent.to_owned(),
             Refusal::Acting(ActingError::Unavailable(why)) => says.home_is_closed(why),
-            Refusal::MissingKey(text) | Refusal::Bad(text) => text.clone(),
+            Refusal::MissingKey(trouble) => trouble.told(texts),
+            Refusal::Bad(text) => text.clone(),
         }
     }
 }
@@ -75,24 +75,13 @@ pub fn is_scripted(spec: &str) -> bool {
     split_spec(spec).0 == "fake"
 }
 
-/// `Err`: the model needs a key and there is none. The text starts with whose
-/// key it is, because the Mac overlay shows 40 characters.
-pub fn check_key(spec: &str, config: &Config, terms: &Terms) -> Result<(), Refusal> {
-    let Some(missing) = config.missing_key(spec) else {
-        return Ok(());
-    };
-    // Nobody knows who that is, which is said when the model is made.
-    if missing.variable.is_none() {
-        return Ok(());
+/// `Err`: the model needs a key and there is none.
+pub fn check_key(spec: &str, config: &Config) -> Result<(), Refusal> {
+    match config.missing_key(spec) {
+        // Of whoever nobody knows that is said when the model is made.
+        Some(missing) if missing.variable.is_some() => Err(Refusal::MissingKey(missing.trouble(config.choose_in))),
+        _ => Ok(()),
     }
-    let MissingKey { name, of, kept, .. } = missing;
-    let where_to = match (kept, terms.platform) {
-        (Some(why), _) => format!("It is saved, and your system does not hand it out: {why}"),
-        // The Mac app has no place for a key.
-        (None, Platform::Macos) if terms.ours => "Name another model in ~/.config/dardo/config.toml.".into(),
-        (None, _) => format!("Type dardo key {name} in a terminal, then start Dardo again."),
-    };
-    Err(Refusal::MissingKey(format!("No key for {of}. {where_to}")))
 }
 
 #[cfg(test)]
@@ -101,7 +90,7 @@ mod tests {
 
     use dardo_kernel::config::Env;
     use dardo_kernel::testing::MemoryVault;
-    use serde_json::json;
+    use dardo_providers::Where;
 
     use super::*;
 
@@ -112,28 +101,25 @@ mod tests {
         }
     }
 
-    fn terms(platform: &str, ours: bool) -> Terms {
-        let asked = json!({"mode": "dry-run", "modes": [], "platform": platform});
-        Terms::agree(serde_json::from_value(asked).unwrap(), ours, &Config::default()).unwrap()
-    }
-
     #[test]
     fn says_whose_key_is_missing_and_where_it_goes() {
-        let missing = |spec, platform, ours| {
-            let refusal = check_key(spec, &config(&[]), &terms(platform, ours)).unwrap_err();
+        let refused = |config: &Config| {
+            let refusal = check_key("openrouter:a/b", config).unwrap_err();
             assert_eq!(refusal.code(), "missing_key");
             refusal.to_string()
         };
-        let model = "openrouter:a/b";
-        assert_eq!(
-            missing(model, "macos", true),
-            "No key for OpenRouter. Name another model in ~/.config/dardo/config.toml."
-        );
-        for (platform, ours) in [("macos", false), ("linux", true), ("windows", true)] {
-            assert_eq!(
-                missing(model, platform, ours),
-                "No key for OpenRouter. Type dardo key openrouter in a terminal, then start Dardo again."
-            );
+        for (choose_in, to_do) in [
+            (
+                Where::Terminal,
+                "Type “dardo key openrouter” in a terminal, then start Dardo again.",
+            ),
+            (Where::Settings, "Give it one in the settings, under Models."),
+        ] {
+            let config = Config {
+                choose_in,
+                ..config(&[])
+            };
+            assert_eq!(refused(&config), format!("OpenRouter needs a key. {to_do}"));
         }
         let vault = MemoryVault::with(&[("openrouter", "k")]).locked("It is locked.");
         let config = Config {
@@ -141,10 +127,8 @@ mod tests {
             ..Config::default()
         };
         assert_eq!(
-            check_key(model, &config, &terms("macos", true))
-                .unwrap_err()
-                .to_string(),
-            "No key for OpenRouter. It is saved, and your system does not hand it out: It is locked."
+            refused(&config),
+            "The key of OpenRouter is saved, but your system does not hand it out: It is locked."
         );
     }
 
@@ -159,7 +143,7 @@ mod tests {
             // No variable would help a vendor that nobody knows.
             "opnai:gpt-6-luna",
         ] {
-            assert_eq!(check_key(spec, &config, &terms("macos", true)), Ok(()), "{spec}");
+            assert_eq!(check_key(spec, &config), Ok(()), "{spec}");
         }
     }
 
