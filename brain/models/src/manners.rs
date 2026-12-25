@@ -88,19 +88,23 @@ impl Manners {
         S: Stream<Item = Result<String, ModelError>> + 'a,
     {
         try_stream! {
+            let mut has_text = false;
             loop {
                 let takes = self.takes.get();
                 let mut instead = None;
                 for await piece in request(self.manner(takes, max_tokens)) {
                     match piece {
-                        // It comes before any text, so nothing is said twice.
                         Err(e) => {
-                            instead = takes.after(&e, &self.ways);
+                            // Nothing is said twice.
+                            instead = takes.after(&e, &self.ways).filter(|_| !has_text);
                             if instead.is_none() {
                                 Err(e)?;
                             }
                         }
-                        Ok(text) => yield text,
+                        Ok(text) => {
+                            has_text = true;
+                            yield text;
+                        }
                     }
                 }
                 let Some(instead) = instead else { break };

@@ -167,8 +167,7 @@ mod tests {
                     );
                     continue;
                 }
-                At::Own { address, start } => {
-                    assert!(!start.is_empty(), "{}", provider.id);
+                At::Own { address, .. } => {
                     assert!(
                         address.starts_with("http://localhost:") || address.starts_with("http://127.0.0.1:"),
                         "{address}"

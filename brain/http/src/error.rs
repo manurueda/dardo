@@ -55,12 +55,6 @@ impl HttpError {
         HttpError::new(problem, format!("{host} {what}"))
     }
 
-    /// Say more after the message, such as what to change.
-    pub fn with_hint(mut self, hint: &str) -> HttpError {
-        self.message.push_str(hint);
-        self
-    }
-
     pub fn code(&self) -> Option<u16> {
         match self.problem {
             Problem::Status { code, .. } => Some(code),

@@ -9,6 +9,7 @@ use std::fmt;
 use std::rc::Rc;
 
 use dardo_protocol::brain::Tokens;
+use dardo_providers::Trouble;
 use futures_util::future::{LocalBoxFuture, ready};
 use futures_util::stream::LocalBoxStream;
 use tokio::time::Instant;
@@ -204,6 +205,9 @@ pub trait Conversation {
 pub struct ModelError {
     message: String,
     pub cause: Cause,
+    /// What stands in the way, when whoever was asked said it. The message tells the
+    /// user then what they can do.
+    pub trouble: Option<Trouble>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -222,7 +226,7 @@ pub enum Cause {
 
 /// Statuses of a busy or failing server: planning the turn once more usually
 /// works. A refused key, a bad request or a missing model is not retried.
-const BLIPS: [u16; 5] = [429, 500, 502, 503, 504];
+const BLIPS: [u16; 6] = [429, 500, 502, 503, 504, 529];
 const BLIP_WAIT_S: f64 = 1.0;
 const BLIP_MAX_WAIT_S: f64 = 5.0;
 
@@ -232,6 +236,14 @@ impl ModelError {
         ModelError {
             message: redact(message.as_ref()),
             cause,
+            trouble: None,
+        }
+    }
+
+    pub fn means(self, trouble: Trouble) -> ModelError {
+        ModelError {
+            trouble: Some(trouble),
+            ..self
         }
     }
 
@@ -256,6 +268,10 @@ impl ModelError {
     /// Seconds to wait before planning the turn once more, or `None` when the
     /// failure is not a passing one.
     pub fn blip_delay(&self) -> Option<f64> {
+        // It comes with the number of a busy server, too.
+        if self.trouble == Some(Trouble::Money) {
+            return None;
+        }
         match self.cause {
             Cause::Status { code, retry_after } if BLIPS.contains(&code) => {
                 Some(retry_after.map_or(BLIP_WAIT_S, |s| s.min(BLIP_MAX_WAIT_S)))
@@ -265,8 +281,11 @@ impl ModelError {
         }
     }
 
-    /// What the user can do about it, in one sentence.
+    /// What the user can do about it, in one sentence, unless the message says it.
     pub fn next_step(&self) -> Option<&'static str> {
+        if self.trouble.is_some() {
+            return None;
+        }
         match self.cause {
             Cause::Status { code: 401 | 403, .. } => Some("Check your key for this service."),
             Cause::Status { code: 429, .. } => Some("Wait a minute, then try again."),
@@ -314,6 +333,7 @@ mod tests {
             ModelError::status(404, None, "x"),
             ModelError::refused(Some("x")),
             ModelError::other("x"),
+            ModelError::status(429, None, "pay first").means(Trouble::Money),
         ] {
             assert_eq!(e.blip_delay(), None, "{e}");
         }
@@ -326,6 +346,8 @@ mod tests {
         assert!(ModelError::network("").next_step().unwrap().contains("connection"));
         assert!(ModelError::refused(None).next_step().unwrap().contains("another way"));
         assert_eq!(ModelError::other("").next_step(), None);
+        let says_it = ModelError::status(401, None, "Look at your key.").means(Trouble::Key);
+        assert_eq!(says_it.next_step(), None);
     }
 
     #[test]

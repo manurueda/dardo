@@ -24,6 +24,9 @@ use crate::given::{keep_to_the_named, name_a_model};
 use crate::live::longer_silence;
 use crate::{Failure, runtime, tell};
 
+/// So much is shown of why a ping failed: what to do, and what was said.
+const MAX_WHY: usize = 300;
+
 /// What was found on this computer.
 struct Facts {
     planner: Access,
@@ -116,7 +119,7 @@ async fn ask(model: &dyn Model) -> Result<String, String> {
         timing: &timing,
     };
     let text: Result<String, _> = model.stream(turn).try_collect().await;
-    let text = text.map_err(|why| why.to_string().chars().take(160).collect::<String>())?;
+    let text = text.map_err(|why| why.to_string().chars().take(MAX_WHY).collect::<String>())?;
     let word: String = text.trim().chars().take(20).collect();
     if word.is_empty() {
         return Err("no text returned within the 20-token ping limit".into());

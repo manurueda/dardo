@@ -8,7 +8,7 @@ use async_stream::try_stream;
 use dardo_http::Http;
 use dardo_http::image::DataUrl;
 use dardo_kernel::config::Access;
-use dardo_kernel::model::Space;
+use dardo_kernel::model::{Cause, Space};
 use dardo_kernel::{Frame, Model, ModelError, Role, StreamTiming, Turn};
 use dardo_providers::{Chat, Picture, Provider};
 use futures_util::Stream;
@@ -90,13 +90,21 @@ impl OpenAiCompatible {
         }
     }
 
-    /// An error in the middle of the reply. Some have no words, only a number.
+    /// An error in the middle of the reply. Some have no words, only a number, which
+    /// is the one that HTTP would have.
     fn refused(&self, error: &Value) -> ModelError {
         let message = error.as_str().or(error["message"].as_str());
         let said = message
             .filter(|said| !said.is_empty())
             .map_or_else(|| told(error), shown);
-        ModelError::other(format!("{} error: {said}", self.endpoint.whose))
+        let cause = match error["code"].as_u64() {
+            Some(code @ 400..=599) => Cause::Status {
+                code: code as u16,
+                retry_after: None,
+            },
+            _ => Cause::Other,
+        };
+        ModelError::new(cause, format!("{} error: {said}", self.endpoint.whose()))
     }
 }
 
@@ -111,7 +119,7 @@ impl Model for OpenAiCompatible {
 
     fn stream<'a>(&'a self, turn: Turn<'a>) -> LocalBoxStream<'a, Result<String, ModelError>> {
         let request = move |manner: Manner<'a>| self.ask(turn, manner);
-        Box::pin(self.manners.ask(turn.max_tokens, request))
+        Box::pin(self.endpoint.explained(self.manners.ask(turn.max_tokens, request)))
     }
 }
 
@@ -238,6 +246,7 @@ mod tests {
     use super::*;
     use crate::testing::{counted, events, frame, made, reply_to, sent, text_of};
     use dardo_http::testing::{Answer, StubServer};
+    use dardo_providers::Trouble;
 
     fn at(server: &StubServer) -> Rc<dyn Model> {
         made("lmstudio:qwen", server.url("/v1"), &[])
@@ -305,17 +314,38 @@ mod tests {
                 json!("x ".repeat(200)),
                 &format!("LM Studio error: {}", "x ".repeat(100)),
             ),
-            (json!({"code": 500}), r#"LM Studio error: {"code":500}"#),
-            (
-                json!({"message": "", "type": "overloaded", "code": 529}),
-                "LM Studio error: overloaded (529)",
-            ),
+            (json!({"code": 1500}), r#"LM Studio error: {"code":1500}"#),
         ] {
             let server = StubServer::start([events(&[json!({"error": error})])]);
             let e = reply_to(&*at(&server), "go", &[], &StreamTiming::start())
                 .await
                 .unwrap_err();
             assert_eq!(e.to_string(), shown);
+        }
+    }
+
+    /// It is worth one more try, as the same number of HTTP is.
+    #[tokio::test]
+    async fn a_number_in_the_reply_is_that_of_http() {
+        for (error, delay, trouble) in [
+            (json!({"code": 500}), Some(1.0), Some(Trouble::Busy)),
+            (
+                json!({"message": "", "type": "overloaded", "code": 529}),
+                Some(1.0),
+                Some(Trouble::Busy),
+            ),
+            (
+                json!({"message": "Insufficient credits", "code": 402}),
+                None,
+                Some(Trouble::Money),
+            ),
+            (json!({"message": "went wrong", "code": 1500}), None, None),
+        ] {
+            let server = StubServer::start([events(&[json!({"error": error})])]);
+            let e = reply_to(&*at(&server), "go", &[], &StreamTiming::start())
+                .await
+                .unwrap_err();
+            assert_eq!((e.blip_delay(), e.trouble), (delay, trouble), "{e}");
         }
     }
 
@@ -328,16 +358,43 @@ mod tests {
         let e = reply_to(&*at(&server), "go", &[], &StreamTiming::start())
             .await
             .unwrap_err();
-        let e = e.to_string();
-        assert!(
-            e.starts_with("HTTP 404 from 127.0.0.1: model gone Dardo asked this server for the model"),
-            "{e}"
+        assert_eq!(e.trouble, Some(Trouble::Model));
+        assert_eq!(
+            e.to_string(),
+            "The LM Studio server has no model “qwen”. Name one that it has in ~/.config/dardo/config.toml: provider = \
+             \"lmstudio:<model>\". (HTTP 404 from 127.0.0.1: model gone)"
         );
-        assert!(
-            e.contains(r#""lmstudio:qwen""#) && e.contains(r#"provider = "lmstudio:<model name>""#),
-            "{e}"
-        );
-        assert!(!e.contains("u1"), "{e}");
+    }
+
+    /// Whoever gives an address of their own reads what is wrong with it.
+    #[tokio::test]
+    async fn a_server_that_is_no_model_is_told_from_one_that_is_not_there() {
+        let page = || Answer::ok("<html>hello</html>").header("content-type", "text/html");
+        for (answers, trouble, says) in [
+            (vec![], Trouble::Away, "Is it running?"),
+            (vec![page()], Trouble::Address, "Is /v1 missing at the end?"),
+            (
+                vec![Answer::status(404, "404 page not found")],
+                Trouble::Address,
+                "Is /v1 missing at the end?",
+            ),
+            (
+                vec![Answer::status(302, "").header("location", "https://example.org/")],
+                Trouble::Address,
+                "Is /v1 missing at the end?",
+            ),
+            (
+                vec![Answer::status(401, r#"{"detail": "Unauthorized"}"#)],
+                Trouble::Key,
+                "The OpenAI-compatible server asks for a key. Put it into OPENAI_COMPATIBLE_API_KEY.",
+            ),
+        ] {
+            let server = StubServer::start(answers);
+            let model = made("openai-compatible:m", server.url("/api"), &[]);
+            let e = reply_to(&*model, "go", &[], &StreamTiming::start()).await.unwrap_err();
+            assert_eq!(e.trouble, Some(trouble), "{e}");
+            assert!(e.to_string().contains(says), "{e}");
+        }
     }
 
     /// As their pages say it.

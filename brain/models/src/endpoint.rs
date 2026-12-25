@@ -3,27 +3,32 @@
 use std::cell::Cell;
 
 use async_stream::try_stream;
-use dardo_http::{Http, HttpError, Request, bearer, error_text};
+use dardo_http::{Http, HttpError, Problem, Request, bearer, error_text};
 use dardo_kernel::config::{Access, MissingKey};
+use dardo_kernel::model::Cause;
 use dardo_kernel::redact::redact_provider_text;
 use dardo_kernel::{ModelError, StreamTiming};
-use dardo_providers::Provider;
+use dardo_providers::{Provider, Trouble};
 use dardo_text::text::prefix;
-use futures_util::Stream;
+use futures_util::{Stream, TryStreamExt};
 use serde::Serialize;
 use serde_json::Value;
+
+use crate::advice::{Asked, advice};
 
 /// So much of an error in the middle of a reply is shown.
 const MAX_ERROR: usize = 200;
 
 pub struct Endpoint {
     http: Http,
-    /// Who answers, as people know them.
-    pub whose: &'static str,
+    provider: Provider,
+    model: String,
     /// The model as the settings name it, `vendor:model`.
     name: String,
+    address: String,
     url: String,
     headers: Vec<(&'static str, String)>,
+    has_key: bool,
     /// The service needs it, so it is not asked.
     no_key: Option<MissingKey>,
 }
@@ -42,16 +47,24 @@ impl Endpoint {
         };
         Endpoint {
             http: http.clone(),
-            whose: provider.name,
+            provider: *provider,
+            model: model.into(),
             name: format!("{}:{model}", provider.id),
             url: format!("{}{path}", access.address),
+            address: access.address,
             headers: key.map(header).into_iter().collect(),
+            has_key: key.is_some(),
             no_key,
         }
     }
 
     pub fn name(&self) -> &str {
         &self.name
+    }
+
+    /// Who answers, as people know them.
+    pub fn whose(&self) -> &'static str {
+        self.provider.name
     }
 
     pub fn header(mut self, name: &'static str, value: impl Into<String>) -> Endpoint {
@@ -70,23 +83,68 @@ impl Endpoint {
             }
             let request = Request { url: &self.url, headers: &self.headers, payload, timeout: None };
             for await event in self.http.events(request, timing) {
-                yield event.map_err(|e| self.explained(e))?;
+                yield event.map_err(|e| self.failed(e))?;
             }
         }
     }
 
-    /// A model the server does not have is a setting to change.
-    fn explained(&self, e: HttpError) -> ModelError {
-        if e.code() != Some(404) {
-            return e.into();
+    /// With what is known of it besides its words.
+    fn failed(&self, e: HttpError) -> ModelError {
+        let trouble = match e.problem {
+            Problem::Unreachable if self.provider.is_their_own() => Some(Trouble::Away),
+            // A page of a website, or a list of something.
+            Problem::Unusable if self.is_where_they_say() => Some(Trouble::Address),
+            _ => None,
+        };
+        let e = ModelError::from(e);
+        match trouble {
+            Some(trouble) => e.means(trouble),
+            None => e,
         }
-        let vendor = self.name.split(':').next().unwrap_or_default();
-        let hint = format!(
-            " Dardo asked this server for the model \"{}\", from the `provider` setting. Name one that the server has \
-             in ~/.config/dardo/config.toml: provider = \"{vendor}:<model name>\".",
-            self.name
-        );
-        e.with_hint(&hint).into()
+    }
+
+    /// The user said the address. Where everybody finds somebody, it is right.
+    fn is_where_they_say(&self) -> bool {
+        self.provider.is_their_own() || self.provider.address() != Some(&*self.address)
+    }
+
+    /// A reply whose error says first what the user can do about it, where that is
+    /// known. Whatever is asked another way after an error has to be inside.
+    pub fn explained<'a, T>(
+        &'a self,
+        reply: impl Stream<Item = Result<T, ModelError>> + 'a,
+    ) -> impl Stream<Item = Result<T, ModelError>> + 'a {
+        reply.map_err(move |e| self.explain(e))
+    }
+
+    fn explain(&self, e: ModelError) -> ModelError {
+        // Which key is missing says it already, and that a reply made no sense to the
+        // server is nobody's setting.
+        if self.no_key.is_some() || e.unreadable_reply() {
+            return e;
+        }
+        let text = e.to_string();
+        // Without the name of the server, which can be any word.
+        let said = text.split_once(": ").map_or(&*text, |(_, said)| said);
+        let (trouble, wait) = match (e.trouble, e.cause) {
+            (Some(trouble), _) => (Some(trouble), None),
+            (None, Cause::Status { code, retry_after }) => (Trouble::of(Some(code), said), retry_after),
+            (None, Cause::Other) => (Trouble::of(None, said), None),
+            (None, Cause::Network | Cause::TimedOut | Cause::Refused) => (None, None),
+        };
+        let trouble = match trouble {
+            None => return e,
+            Some(Trouble::Address) if !self.is_where_they_say() => Trouble::Model,
+            Some(trouble) => trouble,
+        };
+        let asked = Asked {
+            provider: &self.provider,
+            model: &self.model,
+            address: &self.address,
+            has_key: self.has_key,
+        };
+        let step = advice(trouble, &asked, wait);
+        ModelError::new(e.cause, format!("{step} ({text})")).means(trouble)
     }
 }
 
@@ -112,7 +170,39 @@ pub fn count(tokens: &Cell<Option<u64>>, usage: &Value, parts: &[&str]) {
 
 #[cfg(test)]
 mod tests {
+    use dardo_providers::find;
+
     use super::*;
+
+    /// Everybody finds a service at its own address, so there it is the model.
+    #[test]
+    fn only_who_said_an_address_hears_that_it_is_wrong() {
+        let groq = |address: Option<&str>| {
+            let provider = find("groq").unwrap();
+            let access = Access {
+                address: address.or(provider.address()).unwrap().into(),
+                key: Ok(Some("k")),
+            };
+            Endpoint::new(&Http::new(), provider, "m", access, "/chat/completions")
+        };
+        let trouble = |address, e: HttpError| {
+            let groq = groq(address);
+            groq.explain(groq.failed(e)).trouble
+        };
+        let status = Problem::Status {
+            code: 404,
+            retry_after: None,
+        };
+        let gone = || HttpError::new(status, "HTTP 404 from there: 404 page not found");
+        let page = || HttpError::new(Problem::Unusable, "there sent no stream events");
+        let proxy = Some("https://proxy.example/groq");
+        assert_eq!(trouble(None, gone()), Some(Trouble::Model));
+        assert_eq!(trouble(proxy, gone()), Some(Trouble::Address));
+        assert_eq!(trouble(None, page()), None, "a network in between");
+        assert_eq!(trouble(proxy, page()), Some(Trouble::Address));
+        let away = HttpError::new(Problem::Unreachable, "there could not be reached");
+        assert_eq!(trouble(proxy, away), None, "it may be their connection");
+    }
 
     #[test]
     fn a_key_where_an_error_is_cut_is_not_left_half_visible() {

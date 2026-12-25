@@ -1,6 +1,7 @@
 //! Adapters for the `Model` and `Conversation` ports.
 
 pub mod accounts;
+mod advice;
 mod anthropic;
 pub mod catalog;
 mod claude_code;

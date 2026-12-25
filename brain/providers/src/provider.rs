@@ -34,8 +34,12 @@ pub enum At {
     Theirs(&'static str),
     /// Where the provider of that name is, with the same key.
     With(&'static str),
-    /// A server that the user runs: where it listens by itself, and what starts it.
-    Own { address: &'static str, start: &'static str },
+    /// A server that the user runs: where it listens by itself, and what starts it,
+    /// where anybody but the user knows that.
+    Own {
+        address: &'static str,
+        start: Option<&'static str>,
+    },
     /// A program of the company's on this computer, signed in to the user's plan.
     Program,
 }

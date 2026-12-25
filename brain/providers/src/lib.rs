@@ -9,8 +9,10 @@ mod barred;
 mod provider;
 mod spec;
 mod table;
+mod trouble;
 
 pub use barred::{BARRED, Barred};
 pub use provider::{At, Chat, Key, Picture, Provider, Speaks, Thinking};
 pub use spec::{bare_model, split_spec};
 pub use table::{all, find};
+pub use trouble::Trouble;

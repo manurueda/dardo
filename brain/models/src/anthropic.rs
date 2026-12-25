@@ -72,7 +72,7 @@ impl Model for Anthropic {
 
     fn stream<'a>(&'a self, turn: Turn<'a>) -> LocalBoxStream<'a, Result<String, ModelError>> {
         let request = move |manner: Manner<'a>| self.ask(turn, manner);
-        Box::pin(self.manners.ask(turn.max_tokens, request))
+        Box::pin(self.endpoint.explained(self.manners.ask(turn.max_tokens, request)))
     }
 }
 
@@ -386,7 +386,8 @@ mod tests {
             (json!({"type": "content_block_delta", "delta": null}), invalid),
             (
                 json!({"type": "error", "error": {"type": "overloaded_error"}}),
-                "Anthropic error: overloaded_error",
+                "Anthropic is busy or has a problem of its own. Try again in a minute. (Anthropic error: \
+                 overloaded_error)",
             ),
             (json!({"type": "error"}), "Anthropic error: unknown"),
         ] {

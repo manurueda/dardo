@@ -29,7 +29,7 @@ pub const OWN: &[Provider] = &[
         name: "Ollama",
         at: At::Own {
             address: "http://localhost:11434/v1",
-            start: "ollama serve",
+            start: Some("ollama serve"),
         },
         key: OLLAMA_KEY,
         thinking: OLLAMA,
@@ -41,7 +41,7 @@ pub const OWN: &[Provider] = &[
         name: "LM Studio",
         at: At::Own {
             address: "http://localhost:1234/v1",
-            start: "start the server in LM Studio",
+            start: Some("start the server in LM Studio"),
         },
         ..SERVER
     },
@@ -51,7 +51,7 @@ pub const OWN: &[Provider] = &[
         name: "vLLM",
         at: At::Own {
             address: "http://localhost:8000/v1",
-            start: "vllm serve <model>",
+            start: Some("vllm serve <model>"),
         },
         thinking: NONE,
         ..SERVER
@@ -64,7 +64,7 @@ pub const OWN: &[Provider] = &[
         name: "llama.cpp",
         at: At::Own {
             address: "http://localhost:9931/v1",
-            start: "llama-server -m <model> --mmproj <its file for pictures>",
+            start: Some("llama-server -m <model> --mmproj <its file for pictures>"),
         },
         thinking: NONE,
         ..SERVER
@@ -77,7 +77,7 @@ pub const OWN: &[Provider] = &[
         passes_on: true,
         at: At::Own {
             address: "http://localhost:4000",
-            start: "litellm --model <model>",
+            start: Some("litellm --model <model>"),
         },
         thinking: NONE,
         ..SERVER
@@ -88,7 +88,7 @@ pub const OWN: &[Provider] = &[
         name: "Jan",
         at: At::Own {
             address: "http://127.0.0.1:1337/v1",
-            start: "start the local API server in Jan",
+            start: Some("start the local API server in Jan"),
         },
         ..SERVER
     },
@@ -98,7 +98,7 @@ pub const OWN: &[Provider] = &[
         name: "LocalAI",
         at: At::Own {
             address: "http://localhost:8080/v1",
-            start: "local-ai",
+            start: Some("local-ai"),
         },
         ..SERVER
     },
@@ -108,7 +108,7 @@ pub const OWN: &[Provider] = &[
         name: "Docker Model Runner",
         at: At::Own {
             address: "http://localhost:12434/engines/v1",
-            start: "docker desktop enable model-runner --tcp 12434",
+            start: Some("docker desktop enable model-runner --tcp 12434"),
         },
         ..SERVER
     },
@@ -119,7 +119,7 @@ pub const OWN: &[Provider] = &[
         name: "MLX-VLM",
         at: At::Own {
             address: "http://localhost:8080/v1",
-            start: "mlx_vlm.server --port 8080",
+            start: Some("mlx_vlm.server --port 8080"),
         },
         ..SERVER
     },
@@ -129,7 +129,7 @@ pub const OWN: &[Provider] = &[
         name: "Lemonade",
         at: At::Own {
             address: "http://localhost:13305/v1",
-            start: "start the Lemonade server",
+            start: Some("start the Lemonade server"),
         },
         thinking: NOT_ENABLED,
         ..SERVER
@@ -140,7 +140,7 @@ pub const OWN: &[Provider] = &[
         name: "OpenAI-compatible",
         at: At::Own {
             address: "http://localhost:8000/v1",
-            start: "start your server",
+            start: None,
         },
         ..SERVER
     },

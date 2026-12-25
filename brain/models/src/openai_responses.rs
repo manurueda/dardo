@@ -33,7 +33,7 @@ impl OpenAiResponses {
     }
 
     fn ask<'a>(&'a self, turn: Turn<'a>, manner: Manner<'a>) -> impl Stream<Item = Result<String, ModelError>> + 'a {
-        let whose = self.endpoint.whose;
+        let whose = self.endpoint.whose();
         try_stream! {
             let body = Body {
                 model: &self.model,
@@ -80,7 +80,7 @@ impl Model for OpenAiResponses {
 
     fn stream<'a>(&'a self, turn: Turn<'a>) -> LocalBoxStream<'a, Result<String, ModelError>> {
         let request = move |manner: Manner<'a>| self.ask(turn, manner);
-        Box::pin(self.manners.ask(turn.max_tokens, request))
+        Box::pin(self.endpoint.explained(self.manners.ask(turn.max_tokens, request)))
     }
 }
 
@@ -234,7 +234,8 @@ mod tests {
         for (event, shown) in [
             (
                 json!({"type": "response.failed", "response": failed}),
-                "OpenAI Responses: response.failed: overloaded (server_error)",
+                "OpenAI is busy or has a problem of its own. Try again in a minute. (OpenAI Responses: response.failed: \
+                 overloaded (server_error))",
             ),
             (
                 json!({"type": "error", "error": {"message": "bad"}}),
@@ -269,22 +270,25 @@ mod tests {
                 401,
                 format!("Incorrect API key provided: {key}"),
                 "invalid_api_key",
-                "HTTP 401 from 127.0.0.1: Incorrect API key provided: [redacted] (invalid_api_key)",
+                "OpenAI does not accept this key. Look at it here: https://platform.openai.com/api-keys (HTTP 401 from \
+                 127.0.0.1: Incorrect API key provided: [redacted] (invalid_api_key))",
             ),
             (
                 429,
                 "Rate limit reached for requests".into(),
                 "rate_limit_exceeded",
-                "HTTP 429 from 127.0.0.1: Rate limit reached for requests (rate_limit_exceeded)",
+                "OpenAI gives you no more for now. Try again later, or use another model. (HTTP 429 from 127.0.0.1: \
+                 Rate limit reached for requests (rate_limit_exceeded))",
             ),
         ] {
             let body = json!({"error": {"message": message, "code": id}}).to_string();
             assert_eq!(error(Answer::status(code, body)).await, shown);
         }
         let page = Answer::ok("<html>login</html>").header("content-type", "text/html");
-        assert_eq!(
-            error(page).await,
-            "127.0.0.1 sent no stream events (reply type text/html)"
+        let e = error(page).await;
+        assert!(
+            e.ends_with("(127.0.0.1 sent no stream events (reply type text/html))"),
+            "{e}"
         );
     }
 

@@ -63,7 +63,7 @@ impl Service {
         turn: Turn<'a>,
         tools: Option<Value>,
     ) -> impl Stream<Item = Result<Piece, ModelError>> + 'a {
-        try_stream! {
+        self.endpoint.explained(try_stream! {
             let system = system(turn.messages);
             let mut body = Body {
                 contents: with_images(said(turn.messages), turn.images, Content::new),
@@ -95,7 +95,7 @@ impl Service {
                 body.generation_config = Generation::new(turn.max_tokens, None);
             }
             turn.timing.mark_done();
-        }
+        })
     }
 }
 
@@ -386,11 +386,13 @@ mod tests {
         for (answer, shown) in [
             (
                 Answer::status(429, body),
-                "HTTP 429 from 127.0.0.1: HTTP 400 from an earlier request",
+                "Gemini gives you no more for now. Try again later, or use another model. (HTTP 429 from 127.0.0.1: \
+                 HTTP 400 from an earlier request)",
             ),
             (
                 Answer::status(502, body),
-                "HTTP 502 from 127.0.0.1: HTTP 400 from an earlier request",
+                "Gemini is busy or has a problem of its own. Try again in a minute. (HTTP 502 from 127.0.0.1: HTTP 400 \
+                 from an earlier request)",
             ),
             (events(&[in_reply]), "Gemini error: HTTP 400 from : an earlier request"),
             (events(&[json!({"error": {}})]), "Gemini error: unknown"),

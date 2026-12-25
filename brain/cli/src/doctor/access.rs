@@ -212,7 +212,7 @@ impl Computer<'_> {
         )
     }
 
-    async fn server(&self, server: &Provider, start: &str) -> Access {
+    async fn server(&self, server: &Provider, start: Option<&str>) -> Access {
         let found = servers::look(server, self.config, self.http).await;
         let (name, address) = (server.name, &found.address);
         let state = match &found.models {
@@ -222,9 +222,9 @@ impl Computer<'_> {
         if found.can_think() {
             return Access::ready(state);
         }
-        let problem = format!(
-            "runs on {name}, which is not serving any model at {address}. Start it ({start}) and load a model."
-        );
+        let start = start.map(|start| format!(" ({start})")).unwrap_or_default();
+        let problem =
+            format!("runs on {name}, which is not serving any model at {address}. Start it{start} and load a model.");
         Access::stopped(state, problem)
     }
 
