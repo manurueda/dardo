@@ -28,6 +28,13 @@ pub struct SavedKeys(Arc<OnceLock<Result<Keys, String>>>);
 type Keys = BTreeMap<String, OnceLock<Result<String, String>>>;
 
 impl SavedKeys {
+    /// As if this one was there, and no other.
+    pub(crate) fn only(name: &str, key: &str) -> SavedKeys {
+        redact::remember([key.to_owned()]);
+        let keys = BTreeMap::from([(name.to_owned(), OnceLock::from(Ok(key.to_owned())))]);
+        SavedKeys(Arc::new(OnceLock::from(Ok(keys))))
+    }
+
     /// Whose there are, or why nobody can say it.
     pub(crate) fn names(&self, vault: &dyn Vault) -> Result<impl Iterator<Item = &str>, &str> {
         self.all(vault).map(|keys| keys.keys().map(String::as_str))

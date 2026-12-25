@@ -5,19 +5,13 @@ use std::path::PathBuf;
 
 use dardo_http::Http;
 use dardo_kernel::Config;
-use dardo_kernel::config::{Env, Written, base_of, split_spec, user_file, write_settings};
+use dardo_kernel::config::{Env, Written, user_file, write_settings};
 use dardo_kernel::recipient::recipients;
-use dardo_models::first_model::models_that_see;
-use dardo_models::make;
-use dardo_models::offers::{Found, NoList, look};
-use dardo_providers::{At, Provider, find};
+use dardo_models::choose::{Chosen, Unclear, choose};
 
 use crate::access::{Access, access_to};
 use crate::args::Use;
 use crate::{Failure, runtime, tell};
-
-/// So many are named where the user has to pick one.
-const SOME: usize = 5;
 
 /// There is an app only for the Mac.
 pub const OF_THE_APP: &str = "Dardo.app goes by this too when it starts, unless you chose a model there.";
@@ -36,39 +30,23 @@ pub fn run(args: Use, env: Env) -> Result<(), Failure> {
 async fn chosen(args: Use, env: Env) -> Result<Vec<String>, Failure> {
     let http = Http::new();
     let mut config = args.settings.clone().load(env.clone())?;
-    let (vendor, model) = split_spec(&args.spec);
-    let provider = find(&vendor);
-    let address = args.at.as_deref().map(base_of);
-    if let Some(address) = address {
-        let provider = provider.filter(|provider| provider.at != At::Program);
-        let provider = provider.ok_or_else(|| Failure::Usage(format!("{vendor} is at no address")))?;
-        config.base_urls.insert(provider.place().into(), address.into());
-    }
-    let spec = match provider {
-        Some(provider) if model.is_empty() => first_of(provider, &config, &http).await?,
-        Some(provider) => format!("{}:{model}", provider.id),
-        None => args.spec,
-    };
-    // Nobody knows them, or nothing may go to that address.
-    make(&spec, &config, &http)?;
+    let chosen = choose(&args.spec, args.at.as_deref(), &mut config, &http).await;
+    let Chosen { spec, address } = chosen.map_err(said_why)?;
 
-    let place = provider.map(Provider::place);
-    let address = address.map(|value| Written {
-        name: "base_urls",
-        of: place,
-        value,
-    });
-    let thinks = Written {
+    let address = address.as_ref();
+    let mut settings = vec![Written {
         name: "provider",
         of: None,
         value: &spec,
-    };
-    let file = args
-        .settings
-        .file
-        .as_ref()
-        .map_or_else(|| user_file(&env), PathBuf::from);
-    write_settings(&file, &address.iter().cloned().chain([thinks]).collect::<Vec<_>>())?;
+    }];
+    settings.extend(address.map(|(place, value)| Written {
+        name: "base_urls",
+        of: Some(place),
+        value,
+    }));
+    let file = args.settings.file.as_ref();
+    let file = file.map_or_else(|| user_file(&env), PathBuf::from);
+    write_settings(&file, &settings)?;
 
     let config = args.settings.load(env)?;
     let mut lines = said(&spec, &config, &access_to(&spec, &config, &http).await);
@@ -78,47 +56,23 @@ async fn chosen(args: Use, env: Env) -> Result<Vec<String>, Failure> {
             config.provider
         ));
     }
-    if let (Some(address), Some(place)) = (address, place)
-        && config.base_url_unchecked(place) != address.value
-    {
+    if address.is_some_and(|(place, address)| config.base_url_unchecked(place) != *address) {
         lines.push("But a variable of your environment names another address, and that counts first.".into());
     }
     Ok(lines)
 }
 
-/// Its model to start with. Of a server of the user's, one that it has.
-async fn first_of(provider: &Provider, config: &Config, http: &Http) -> Result<String, Failure> {
-    let id = provider.id;
-    if let Some(start) = provider.start {
-        return Ok(format!("{id}:{start}"));
-    }
-    let found = look(provider, config, http).await;
-    if let Err(NoList::Address(why)) = found.models {
-        return Err(Failure::Usage(why));
-    }
-    let names = that_see(id, &found);
-    match &names[..] {
-        [only] if provider.is_their_own() => Ok(format!("{id}:{only}")),
-        [first, ..] if id == "ollama" => Ok(format!("{id}:{first}")),
-        names => {
-            let such_as = match names {
+fn said_why(unclear: Unclear) -> Failure {
+    Failure::Usage(match unclear {
+        Unclear::Wrong(why) => why.to_string(),
+        Unclear::Which { vendor, models } => {
+            let such_as = match &models[..] {
                 [] => String::new(),
-                names => format!(", such as {}", names[..names.len().min(SOME)].join(", ")),
+                models => format!(", such as {}", models.join(", ")),
             };
-            let which = format!("which model? Write it behind the name: dardo use {id}:MODEL{such_as}");
-            Err(Failure::Usage(which))
+            format!("which model? Write it behind the name: dardo use {vendor}:MODEL{such_as}")
         }
-    }
-}
-
-/// Of Ollama's one knows it by their names.
-fn that_see<'a>(id: &str, found: &'a Found) -> Vec<&'a str> {
-    if id == "ollama" {
-        return models_that_see(found.names());
-    }
-    let models = found.models.iter().flatten();
-    let see = models.filter(|model| model.sees != Some(false));
-    see.map(|model| &*model.id).collect()
+    })
 }
 
 fn said(spec: &str, config: &Config, access: &Access) -> Vec<String> {
@@ -196,7 +150,7 @@ mod tests {
         );
         assert_eq!(
             file,
-            format!("provider = \"vllm:my/model\"\nbase_urls.vllm = \"{address}\"\n")
+            format!("base_urls.vllm = \"{address}\"\nprovider = \"vllm:my/model\"\n")
         );
     }
 
@@ -207,38 +161,20 @@ mod tests {
         for (spec, at, why) in [
             (
                 "lmstudio",
-                Some(&*several),
+                &several,
                 "which model? Write it behind the name: dardo use lmstudio:MODEL, such as a, b",
             ),
             (
                 "lmstudio",
-                Some(&*nobody),
+                &nobody,
                 "which model? Write it behind the name: dardo use lmstudio:MODEL",
             ),
-            ("azure", None, "Microsoft Foundry needs an address, such as "),
-            (
-                "vllm:m",
-                Some("http://far.example/v1"),
-                "base URL for \"vllm\" uses cleartext http://",
-            ),
-            ("claude-code", Some(&*nobody), "claude-code is at no address"),
-            ("nobody", None, "unknown provider vendor 'nobody'; known: "),
-            ("supergrok", None, "Dardo cannot use SuperGrok and X Premium: "),
+            ("claude-code", &nobody, "Claude Code is at no address"),
         ] {
-            let (said, file) = used(spec, at, &[]).await;
-            let Err(Failure::Usage(said)) = said else {
-                panic!("{spec}")
-            };
-            assert!(said.starts_with(why), "{said}");
+            let (said, file) = used(spec, Some(at), &[]).await;
+            assert_eq!(said, Err(Failure::Usage(why.into())));
             assert_eq!(file, "", "{spec}");
         }
-    }
-
-    #[tokio::test]
-    async fn ollama_starts_with_a_model_that_sees() {
-        let url = models(&["llama3:8b", "qwen3-vl:4b"]).url("/v1");
-        let (_, file) = used("ollama", None, &[("DARDO_OLLAMA_BASE_URL", &url)]).await;
-        assert_eq!(file, "provider = \"ollama:qwen3-vl:4b\"\n");
     }
 
     #[tokio::test]

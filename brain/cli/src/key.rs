@@ -61,16 +61,15 @@ fn whose(name: &str, config: &Config) -> Result<Whose, String> {
             false => Err(unknown(&vendor).to_string()),
         };
     };
-    let Some(key) = provider.key else {
+    let Some(name) = provider.key_name() else {
         let Provider { id, name, .. } = provider;
         return Err(format!(
             "{name} takes no key: it uses the plan that you have. To think with it: dardo use {id}"
         ));
     };
-    // Each server of the user's may have its own.
-    let (name, of) = match provider.is_their_own() {
-        true => (provider.id, provider.name),
-        false => (key.id, key.of),
+    let of = match provider.is_their_own() {
+        true => provider.name,
+        false => whose_key(name),
     };
     Ok(Whose {
         name: name.into(),

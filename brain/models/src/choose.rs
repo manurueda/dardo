@@ -1,0 +1,202 @@
+//! Whom the user wants to think from now on: what they wrote, and the settings that
+//! it takes.
+
+use dardo_http::Http;
+use dardo_kernel::Config;
+use dardo_kernel::config::{ConfigError, base_of, split_spec};
+use dardo_providers::{At, Provider, find};
+
+use crate::first_model::models_that_see;
+use crate::make::make;
+use crate::offers::{Found, NoList, look};
+
+/// So many are named where the user has to pick one.
+const SOME: usize = 5;
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Chosen {
+    /// `vendor:model`, by the names of the table.
+    pub spec: String,
+    /// If they gave one: the name of it in the settings, and where that is.
+    pub address: Option<(&'static str, String)>,
+}
+
+/// Why nobody can be chosen by that.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Unclear {
+    /// Nobody knows them, their address is missing, or nothing may go there.
+    Wrong(ConfigError),
+    /// Only the user knows which model of them. These are some that they have.
+    Which { vendor: &'static str, models: Vec<String> },
+}
+
+impl From<ConfigError> for Unclear {
+    fn from(why: ConfigError) -> Unclear {
+        Unclear::Wrong(why)
+    }
+}
+
+/// `spec`: `vendor:model`, or a vendor alone. `address`: where it is, if the settings
+/// do not know that. They know it afterwards.
+pub async fn choose(spec: &str, address: Option<&str>, config: &mut Config, http: &Http) -> Result<Chosen, Unclear> {
+    let (vendor, model) = split_spec(spec);
+    let Some(provider) = find(&vendor) else {
+        // The demo is one, too.
+        make(spec, config, http)?;
+        return Ok(Chosen {
+            spec: spec.into(),
+            address: None,
+        });
+    };
+    let address = address.map(|address| (provider.place(), base_of(address).to_owned()));
+    if let Some((place, address)) = &address {
+        if provider.at == At::Program {
+            return Err(ConfigError::new(format!("{} is at no address", provider.name)).into());
+        }
+        config.base_urls.insert(place.to_string(), address.clone());
+    }
+    let model = match model {
+        "" => first_of(provider, config, http).await?,
+        model => model.into(),
+    };
+    let spec = format!("{}:{model}", provider.id);
+    make(&spec, config, http)?;
+    Ok(Chosen { spec, address })
+}
+
+/// The one to start with. Of a server of the user's, one that it has.
+async fn first_of(provider: &'static Provider, config: &Config, http: &Http) -> Result<String, Unclear> {
+    if let Some(start) = provider.start {
+        return Ok(start.into());
+    }
+    let found = look(provider, config, http).await;
+    if let Err(NoList::Address(why)) = found.models {
+        return Err(ConfigError::new(why).into());
+    }
+    let models = that_see(provider, &found);
+    match &models[..] {
+        [only] if provider.is_their_own() => Ok(only.to_string()),
+        [first, ..] if provider.id == "ollama" => Ok(first.to_string()),
+        models => Err(Unclear::Which {
+            vendor: provider.id,
+            models: models.iter().take(SOME).map(|model| model.to_string()).collect(),
+        }),
+    }
+}
+
+/// Of Ollama's one knows it by their names.
+fn that_see<'a>(provider: &Provider, found: &'a Found) -> Vec<&'a str> {
+    if provider.id == "ollama" {
+        return models_that_see(found.names());
+    }
+    let models = found.models.iter().flatten();
+    let see = models.filter(|model| model.sees != Some(false));
+    see.map(|model| &*model.id).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use dardo_http::testing::{Answer, StubServer};
+    use serde_json::json;
+
+    use super::*;
+
+    async fn chosen(spec: &str, address: Option<&str>) -> Result<Chosen, Unclear> {
+        choose(spec, address, &mut Config::default(), &Http::new()).await
+    }
+
+    /// Where a server with these models is.
+    fn serving(models: &[&str]) -> String {
+        let models: Vec<_> = models.iter().map(|id| json!({"id": id})).collect();
+        StubServer::start([Answer::ok(json!({"data": models}).to_string())]).url("/v1")
+    }
+
+    fn at(spec: &str, place: &'static str, address: &str) -> Chosen {
+        Chosen {
+            spec: spec.into(),
+            address: Some((place, address.into())),
+        }
+    }
+
+    #[tokio::test]
+    async fn a_name_is_enough_where_somebody_knows_the_model_to_start_with() {
+        for (written, spec) in [
+            ("openai", "openai:gpt-6-luna"),
+            ("Grok:grok-x", "xai:grok-x"),
+            ("claude-code", "claude-code:claude-sonnet-5-6"),
+            ("fake:demo", "fake:demo"),
+        ] {
+            let expected = Chosen {
+                spec: spec.into(),
+                address: None,
+            };
+            assert_eq!(chosen(written, None).await, Ok(expected));
+        }
+    }
+
+    #[tokio::test]
+    async fn a_server_of_the_users_is_asked_which_it_has() {
+        let one = serving(&["my/model"]);
+        // As they copied it, with the end of one request.
+        let copied = format!("{one}/chat/completions/");
+        assert_eq!(
+            chosen("vllm", Some(&copied)).await,
+            Ok(at("vllm:my/model", "vllm", &one))
+        );
+        let ollama = serving(&["llama3:8b", "qwen3-vl:4b", "gemma3:4b"]);
+        assert_eq!(
+            chosen("ollama", Some(&ollama)).await,
+            Ok(at("ollama:qwen3-vl:4b", "ollama", &ollama))
+        );
+        let which = |models: &[&str]| {
+            Err(Unclear::Which {
+                vendor: "lmstudio",
+                models: models.iter().map(|id| id.to_string()).collect(),
+            })
+        };
+        let several = serving(&["a", "b", "c", "d", "e", "f"]);
+        assert_eq!(
+            chosen("lmstudio", Some(&several)).await,
+            which(&["a", "b", "c", "d", "e"])
+        );
+        let nobody = StubServer::start([]).url("/v1");
+        assert_eq!(chosen("lmstudio", Some(&nobody)).await, which(&[]));
+    }
+
+    #[tokio::test]
+    async fn the_address_is_that_of_the_service_whose_key_it_takes() {
+        let proxy = "https://proxy.example/v1beta";
+        let mut config = Config::default();
+        let chosen = choose("gemini-computer-use:m", Some(proxy), &mut config, &Http::new()).await;
+        assert_eq!(chosen, Ok(at("gemini-computer-use:m", "gemini", proxy)));
+        assert_eq!(config.base_urls["gemini"], proxy);
+    }
+
+    #[tokio::test]
+    async fn who_cannot_be_chosen_is_told_why() {
+        for (spec, address, why) in [
+            ("azure", None, "Microsoft Foundry needs an address, such as "),
+            (
+                "vllm:m",
+                Some("http://far.example/v1"),
+                "base URL for \"vllm\" uses cleartext http://",
+            ),
+            (
+                "claude-code",
+                Some("https://far.example"),
+                "Claude Code is at no address",
+            ),
+            (
+                "nobody",
+                Some("https://far.example"),
+                "unknown provider vendor 'nobody'; known: ",
+            ),
+            ("supergrok", None, "Dardo cannot use SuperGrok and X Premium: "),
+        ] {
+            let Err(Unclear::Wrong(said)) = chosen(spec, address).await else {
+                panic!("{spec}")
+            };
+            assert!(said.to_string().starts_with(why), "{said}");
+        }
+    }
+}

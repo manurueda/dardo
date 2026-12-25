@@ -7,6 +7,7 @@ use std::fmt;
 use dardo_providers::{Key, all, find, split_spec};
 
 use super::Config;
+use crate::vault::SavedKeys;
 
 /// Keys of services that only judge or only talk: what the settings call one,
 /// whose it is, and its variable.
@@ -110,6 +111,14 @@ impl Config {
         match self.key_variable(vendor) {
             Some(variable) => self.env.get(variable).map(Ok),
             None => self.saved.key(&**self.env.vault()?, vendor),
+        }
+    }
+
+    /// With a key that is not saved yet, to try it.
+    pub fn with_key(&self, name: &str, key: &str) -> Config {
+        Config {
+            saved: SavedKeys::only(name, key),
+            ..self.clone()
         }
     }
 

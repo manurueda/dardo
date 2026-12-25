@@ -127,6 +127,13 @@ impl Provider {
         self.key.is_some() && !self.is_their_own()
     }
 
+    /// The name that a key for it is saved under. Each server of the user's may have
+    /// one of its own.
+    pub fn key_name(&self) -> Option<&'static str> {
+        let key = self.key?;
+        Some(if self.is_their_own() { self.id } else { key.id })
+    }
+
     /// The name that its address goes by in the settings.
     pub fn place(&self) -> &'static str {
         match self.at {
