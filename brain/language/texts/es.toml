@@ -7,6 +7,7 @@ also = ["ca", "eu", "gl"]
 quotes = "«{text}»"
 comma = ", "
 and = "{before} y {last}"
+sentences = "{one} {another}"
 # Before a word that begins with the sound of "i": "Ana e Inés", but "agua y hielo".
 other_and = "{before} e {last}"
 other_and_before = ["i", "í", "hi", "hí"]
@@ -1249,8 +1250,8 @@ answered = "has dicho otra cosa"
 no_pointer = "Pon el puntero encima, mantén las teclas de hablar y di «clic»: el puntero no está en la pantalla que ve Dardo."
 # en: No picture of the screen came, so I could not do that.
 no_picture = "No ha llegado ninguna imagen de la pantalla, así que no he podido hacerlo."
-# en: Nothing was done: the app stopped sending the screen ({why}).
-held = "No se ha hecho nada: la app ha dejado de mandar la pantalla ({why})."
+# en: Nothing was done: the app has stopped sending the screen.
+held = "No se ha hecho nada: la app ha dejado de mandar la pantalla."
 # en: You went on elsewhere, so I did not type this.
 went_on = "Te has ido a otro sitio, así que no he escrito esto."
 
@@ -1287,26 +1288,21 @@ steps.one = "Lo he dejado después de {count} paso."
 steps.other = "Lo he dejado después de {count} pasos."
 # en: It took too long, so I stopped.
 too_late = "Tardaba demasiado, así que lo dejo."
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "El modelo no ha contestado a eso. Prueba a decirlo de otra manera."
-
-# en: Task failed
-failed.none = "No ha funcionado"
-# en: Task failed: {why}
-failed.other = "No ha funcionado: {why}"
-# en: Model call failed ({model}): {why}
-model_failed = "El modelo ha fallado ({model}): {why}"
-# en: Task stopped
-stopped.none = "Se ha parado"
-# en: Task stopped: {why}
-stopped.other = "Se ha parado: {why}"
-# en: I could not confirm that it is done
-unverified.none = "No he podido comprobar que esté hecho"
-# en: I could not confirm that it is done: {why}
-unverified.other = "No he podido comprobar que esté hecho: {why}"
+# en: A step did not work, so I stopped.
+a_step_failed = "Un paso no ha salido, así que lo dejo."
+# en: I no longer see the screen, so I stopped.
+sees_nothing = "Ya no veo la pantalla, así que lo dejo."
+# en: Something broke, so I stopped.
+broke = "Algo ha fallado, así que lo dejo."
+# en: I could not confirm that it is done.
+unverified = "No he podido comprobar que esté hecho."
 # en: Not verified: {claim}
 not_verified = "Sin comprobar: {claim}"
 
+# en: The model gave no answer to that. Try saying it another way.
+no_answer = "El modelo no ha contestado a eso. Prueba a decirlo de otra manera."
+# en: The model failed: {cause}
+model_failed = "El modelo ha fallado: {cause}"
 # en: Check your key for this service.
 check_the_key = "Revisa tu clave de este servicio."
 # en: Wait a minute, then try again.
@@ -1315,14 +1311,8 @@ wait_a_minute = "Espera un minuto y prueba otra vez."
 try_in_a_minute = "Prueba otra vez dentro de un minuto."
 # en: Check your connection or proxy, then try again.
 check_the_connection = "Revisa tu conexión o tu proxy y prueba otra vez."
-# en: Try saying it another way.
-say_it_another_way = "Prueba a decirlo de otra manera."
-# en: {do_this} (the model call failed: {cause})
-do_this = "{do_this} (el modelo ha fallado: {cause})"
-# en: {do_this} (the model call failed after one retry: {cause})
-do_this_after_a_retry = "{do_this} (el modelo ha fallado dos veces: {cause})"
-# en: The model server could not read the model's reply twice in a row, so I stopped ({cause}). Try again, or pick another model.
-unreadable = "El servidor del modelo no ha podido leer su respuesta dos veces seguidas, así que lo dejo ({cause}). Prueba otra vez, o elige otro modelo."
+# en: Try again, or pick another model.
+pick_another_model = "Prueba otra vez, o elige otro modelo."
 # en: The model on this computer is too slow: pick a smaller model.
 slow_model = "El modelo de este ordenador es demasiado lento: elige uno más pequeño."
 # en: The model on this computer is too slow for this screenshot size: start the Linux client with --max-width 1280 to send smaller screenshots, or pick a smaller model.
@@ -1410,7 +1400,7 @@ failed = "No te he entendido. Dilo otra vez."
 # en: Transcription failed (HTTP {code}).
 answered = "El servicio de voz falla (HTTP {code})."
 # en: Speech service timed out. Try again.
-timed_out = "El servicio de voz tarda. Prueba otra vez."
+timed_out = "El servicio de voz tarda. Repítelo."
 # en: Cannot reach the speech service.
 unreachable = "No llego al servicio de voz."
 # en: Speech service connection failed.

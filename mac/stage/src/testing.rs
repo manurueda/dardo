@@ -1,5 +1,6 @@
 //! For tests: what is shown, as somebody who looks at the screen can tell it.
 
+use std::borrow::Cow;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
@@ -58,7 +59,8 @@ pub fn to_do(steps: &[&str], done: usize) -> PlanUpdated {
 
 /// How one stops what goes by itself.
 pub const SAY_CANCEL: Stops = Stops {
-    how: ["Say", "“cancel”", "to cancel"],
+    how: ["Say ", " to cancel"],
+    by: Cow::Borrowed("“cancel”"),
     key: None,
     done: "Canceled",
 };
@@ -66,7 +68,8 @@ pub const SAY_CANCEL: Stops = Stops {
 /// The same while nobody hears them.
 pub fn press_esc() -> Stops {
     Stops {
-        how: ["Press", "Esc", "to cancel"],
+        how: ["Press ", " to cancel"],
+        by: "Esc".into(),
         key: Some(Cap {
             sign: None,
             name: "esc".into(),
@@ -144,7 +147,7 @@ impl Scene {
                 .map(|named| named.keys.clone()),
             hint: self.hint.as_ref().map(|hint| hint.text.clone()),
             asks: self.question.as_ref().map(|question| question.asks.about.clone()),
-            notice: (self.notice.as_ref()).map(|notice| (notice.about.clone(), notice.stops.how.join(" "))),
+            notice: (self.notice.as_ref()).map(|notice| (notice.about.clone(), notice.stops.in_words())),
             left: self.wait().and_then(|wait| wait.left(now)),
             is_offline: self.offline().is_some(),
             plan: self.plan.as_ref().and_then(|plan| plan.list(now)).map(|list| {

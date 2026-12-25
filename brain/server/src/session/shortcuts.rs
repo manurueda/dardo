@@ -8,6 +8,7 @@ use dardo_gate::{AskedFor, Reply};
 use dardo_instant::{already_means, is_taken, meaning, named, put, shortcut, taught, why_taken};
 use dardo_kernel::config::{SpokenShortcut, SpokenShortcuts};
 use dardo_kernel::job::unless;
+use dardo_language::{ENGLISH, Texts};
 use dardo_lines::quote;
 use dardo_live::Ordered;
 use dardo_text::text::capital;
@@ -48,22 +49,22 @@ impl Lesson {
     pub async fn keep(self, place: &Workplace, trace: Trace) -> Ordered {
         let new = self.new;
         let tongue = place.tongue().then(self.tongue);
-        let own = &place.config.shortcuts;
+        let (own, texts) = (&place.config.shortcuts, tongue.texts());
         if is_taken(&new.says, tongue) {
-            return Ordered::Failed(format!("{}.", why_taken(&new.says, tongue)));
+            return Ordered::Failed(why_taken(&new.says, texts));
         }
         let before = named(&new.says, &own.list()).cloned();
         if let Some(before) = before.filter(|before| before.means != new.means) {
             let Some(turn) = place.floor.take_for(trace.clone()) else {
                 // Whoever acts may ask them something, too.
-                return Ordered::Failed(format!("{}.", already_means(&before, tongue)));
+                return Ordered::Failed(already_means(&before, texts));
             };
-            let reply = place.client.confirm(None, change_it(&before, tongue), false);
+            let reply = place.client.confirm(None, change_it(&before, texts), false);
             if unless(turn.stopped(), reply).await != Ok(Reply::Yes) {
                 return Ordered::Nothing;
             }
         }
-        let (told, line) = (got_it(&new, tongue), written(&new));
+        let (told, line) = (got_it(&new, texts), written(&new));
         own.change(|own| put(own, new));
         trace.did_itself(&line);
         place.says(told);
@@ -99,20 +100,13 @@ fn written(SpokenShortcut { says, means }: &SpokenShortcut) -> String {
     format!("shortcut {} {}", quote(says), quote(means))
 }
 
-fn got_it(new: &SpokenShortcut, tongue: Tongue) -> String {
-    let says = tongue.quote(&new.says);
-    tongue.pick([
-        format!("Got it. Say **{says}** any time."),
-        format!("Hecho. Di **{says}** cuando quieras."),
-    ])
+fn got_it(new: &SpokenShortcut, texts: &Texts) -> String {
+    texts.shortcuts.got_it(&texts.writing.quoted(&new.says))
 }
 
-fn change_it(before: &SpokenShortcut, tongue: Tongue) -> String {
-    let (says, means) = (tongue.quote(&capital(&before.says)), tongue.quote(&before.means));
-    tongue.pick([
-        format!("{says} means {means}. Change it?"),
-        format!("{says} significa {means}. ¿Lo cambio?"),
-    ])
+fn change_it(before: &SpokenShortcut, texts: &Texts) -> String {
+    let [says, means] = [&capital(&before.says), &before.means].map(|words| texts.writing.quoted(words));
+    texts.shortcuts.change_it(&means, &says)
 }
 
 /// A model writes it for them, who speak this `tongue`. `asked`: in their own words,
@@ -120,12 +114,12 @@ fn change_it(before: &SpokenShortcut, tongue: Tongue) -> String {
 pub fn add(own: &SpokenShortcuts, says: &str, means: &str, asked: &AskedFor, tongue: Tongue) -> Result<(), String> {
     let new = shortcut(says, means).ok_or("it takes one to four words, and what they stand for")?;
     if is_taken(says, tongue) {
-        return Err(why_taken(says, Tongue::ENGLISH));
+        return Err(why_taken(says, ENGLISH));
     }
     if let Some(before) = named(says, &own.list()).filter(|before| before.means != new.means) {
-        let already = already_means(before, Tongue::ENGLISH);
+        let already = already_means(before, ENGLISH);
         let first = format!("To change it, take it away first: shortcut {}", quote(says));
-        return Err(format!("{already}. {first}"));
+        return Err(format!("{already} {first}"));
     }
     if !asked.allows(&new.means) {
         return Err("the user did not ask for that in their own words".into());
@@ -296,7 +290,7 @@ mod tests {
             (
                 "para",
                 "abre Gmail",
-                "“Para” already does something else, so pick another word",
+                "“Para” already does something else, so pick another word.",
             ),
             (
                 "uno de los de Ana",

@@ -6,6 +6,7 @@ also = ["pt-AO", "pt-CV", "pt-GW", "pt-LU", "pt-MO", "pt-MZ", "pt-ST", "pt-TL"]
 quotes = "“{text}”"
 comma = ", "
 and = "{before} e {last}"
+sentences = "{one} {another}"
 decimal = ","
 date = "{day} de {month}"
 date_with_year = "{day} de {month} de {year}"

@@ -33,6 +33,7 @@ tokio.workspace = true
 dardo-app = { workspace = true, features = ["testing"] }
 dardo-http = { workspace = true, features = ["testing"] }
 dardo-kernel = { workspace = true, features = ["testing"] }
+dardo-language.workspace = true
 dardo-picture.workspace = true
 dardo-protocol.workspace = true
 dardo-stage = { workspace = true, features = ["testing"] }

@@ -40,14 +40,8 @@ const GRAVE: [Effect; 5] = [
 
 /// For whoever has not said yet that the money may go: what to say.
 pub fn to_pay(tongue: Tongue) -> String {
-    tongue.texts().asks.to_pay(tongue.to_say().pays)
-}
-
-/// For whoever comes back to a payment that is gone ([`Reply::Gone`]).
-///
-/// [`Reply::Gone`]: crate::Reply::Gone
-pub fn nothing_paid(tongue: Tongue) -> &'static str {
-    tongue.texts().asks.nothing_paid
+    let texts = tongue.texts();
+    texts.asks.to_pay(&texts.writing.quoted(tongue.to_say().pays))
 }
 
 /// A line in its turn, and what is known about it.

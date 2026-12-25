@@ -690,6 +690,7 @@ dependencies = [
 name = "dardo-kernel"
 version = "0.0.0"
 dependencies = [
+ "dardo-language",
  "dardo-protocol",
  "dardo-text",
  "futures-util",
@@ -741,6 +742,7 @@ version = "0.0.0"
 dependencies = [
  "dardo-gate",
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-picture",
  "dardo-planner",
@@ -763,6 +765,7 @@ dependencies = [
  "dardo-hands",
  "dardo-http",
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-models",
  "dardo-picture",
@@ -818,6 +821,7 @@ version = "0.0.0"
 dependencies = [
  "dardo-gate",
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-picture",
  "dardo-protocol",
@@ -871,6 +875,7 @@ dependencies = [
  "dardo-gate",
  "dardo-instant",
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-live",
  "dardo-picture",

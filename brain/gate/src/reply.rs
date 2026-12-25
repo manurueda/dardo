@@ -422,7 +422,6 @@ mod tests {
             };
             assert_eq!(reply(yes, false), Some(Reply::Yes), "{language:?}: {yes}");
             assert_eq!(reply(yes, true), None, "{language:?}: {yes}");
-            let [cancel, pays] = [cancel, pays].map(|words| words.trim_matches(['“', '”', '«', '»']));
             assert_eq!(reply(pays, true), Some(Reply::Yes), "{language:?}: {pays}");
             for (words, is_money) in [(no, false), (no, true), (cancel, false), (cancel, true)] {
                 assert_eq!(reply(words, is_money), Some(Reply::No), "{language:?}: {words}");

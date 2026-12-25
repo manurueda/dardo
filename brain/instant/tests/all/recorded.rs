@@ -3,8 +3,8 @@
 
 use dardo_instant::{Last, Situation, recognize};
 use dardo_kernel::{Frame, Platform};
+use dardo_language::ENGLISH;
 use dardo_lines::{Command, Grammar, Reach, Scale, Verb};
-use dardo_text::tongue::Tongue;
 use serde::Deserialize;
 
 #[derive(Deserialize)]
@@ -53,7 +53,7 @@ impl Fixture {
         let line = match recognize(text, &situation)?.lines(&frame, *pointer) {
             Ok(lines) => lines.concat(),
             Err(error) => {
-                let error = error.told(Tongue::ENGLISH);
+                let error = error.told(ENGLISH);
                 return Some(Answer::Refused { error });
             }
         };

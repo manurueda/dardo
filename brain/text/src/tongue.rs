@@ -204,30 +204,6 @@ impl Tongue {
         texts(self.own.or_else(written))
     }
 
-    /// The same thing said in English and in Spanish.
-    pub fn pick<T>(self, [english, spanish]: [T; 2]) -> T {
-        match self.speaks {
-            Speaks::Spanish | Speaks::OnlySpanish => spanish,
-            _ => english,
-        }
-    }
-
-    /// "Nora, Theo and Ada".
-    pub fn and(self, names: &[String]) -> String {
-        match names {
-            [] => String::new(),
-            [name] => name.clone(),
-            [before @ .., last] => format!("{} {} {last}", before.join(", "), self.pick(["and", "y"])),
-        }
-    }
-
-    /// A name from elsewhere. It cannot end its quotes and go on in words that
-    /// look like ours.
-    pub fn quote(self, name: &str) -> String {
-        let name = name.replace(['"', '“', '”', '„', '«', '»'], "'");
-        self.pick([format!("“{name}”"), format!("«{name}»")])
-    }
-
     /// What they can say to it, in words of theirs.
     pub fn to_say(self) -> &'static ToSay {
         to_say(match self.speaks {
@@ -367,20 +343,20 @@ mod tests {
     #[test]
     fn who_speaks_another_that_it_hears_is_told_the_words_of_that_one() {
         for (languages, pays) in [
-            (&["fr-FR"][..], "“oui, effectue le paiement”"),
-            (&["pt-BR", "en-US"], "“sim, confirma o pagamento”"),
-            (&["sv-SE", "de-DE"], "“ja, bezahlen”"),
+            (&["fr-FR"][..], "oui, effectue le paiement"),
+            (&["pt-BR", "en-US"], "sim, confirma o pagamento"),
+            (&["sv-SE", "de-DE"], "ja, bezahlen"),
             // Dardo does not hear the first one, and hears English.
-            (&["sv-SE", "en-US"], "“yes, pay”"),
-            (&["en-US", "fr-FR"], "“yes, pay”"),
-            (&["sv-SE"], "“yes, pay”"),
+            (&["sv-SE", "en-US"], "yes, pay"),
+            (&["en-US", "fr-FR"], "yes, pay"),
+            (&["sv-SE"], "yes, pay"),
             // They have learned the others. What they say has words of ours in it all the same.
-            (&["fr-FR", "en-US", "es-ES"], "“oui, effectue le paiement”"),
-            (&["sv-SE", "fr-FR", "en-US", "es-ES"], "“oui, effectue le paiement”"),
-            (&["fr-FR", "es-ES", "en-US"], "“oui, effectue le paiement”"),
-            (&["fr-FR", "es-ES"], "“oui, effectue le paiement”"),
-            (&["sv-SE", "es-ES"], "«sí, paga»"),
-            (&[], "“yes, pay”"),
+            (&["fr-FR", "en-US", "es-ES"], "oui, effectue le paiement"),
+            (&["sv-SE", "fr-FR", "en-US", "es-ES"], "oui, effectue le paiement"),
+            (&["fr-FR", "es-ES", "en-US"], "oui, effectue le paiement"),
+            (&["fr-FR", "es-ES"], "oui, effectue le paiement"),
+            (&["sv-SE", "es-ES"], "sí, paga"),
+            (&[], "yes, pay"),
         ] {
             let mut tongue = of_a_computer_in(languages);
             tongue.hears("Ouvre la fenêtre de Safari");
@@ -396,7 +372,7 @@ mod tests {
         let french = of_a_computer_in(&["fr-FR", "en-US"]);
         assert_eq!(french.other(), Some(Language::French));
         let unheard = french.unheard();
-        assert_eq!((unheard.to_say().pays, unheard.other()), ("“yes, pay”", None));
+        assert_eq!((unheard.to_say().pays, unheard.other()), ("yes, pay", None));
         assert_eq!(told(unheard), told(french));
         assert_eq!(Tongue::SPANISH.unheard(), Tongue::SPANISH);
     }

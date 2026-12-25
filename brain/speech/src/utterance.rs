@@ -393,7 +393,7 @@ mod tests {
     #[test]
     fn what_they_are_told_to_say_stops_it_in_every_language() {
         for language in Language::ALL {
-            let cancel = to_say(language).cancel.trim_matches(['“', '”', '«', '»']);
+            let cancel = to_say(language).cancel;
             assert!(is_stop(cancel), "{language:?}: {cancel}");
         }
     }

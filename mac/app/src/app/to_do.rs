@@ -2,7 +2,6 @@
 
 use super::App;
 use crate::show::now;
-use crate::tongue::texts_of;
 
 impl App {
     /// It is on its card. Only who wants to hear their answers gets the same words
@@ -16,7 +15,7 @@ impl App {
         if stage.show_to_do(now()) {
             return self.reads(&all.join("\n"));
         }
-        let empty = texts_of(self.tongue).list.empty;
+        let empty = self.tongue.texts().list.empty;
         stage.say(empty, now());
         self.reads(empty);
     }

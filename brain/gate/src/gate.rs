@@ -518,12 +518,12 @@ impl Gate {
             Some(name) => texts.orders.who_said(&words, name),
             None => words,
         };
-        let pays = tongue.to_say().pays;
-        let pays_again = costs.then(|| says(asks.pay_again(pays, &words)));
+        let pays = texts.writing.quoted(tongue.to_say().pays);
+        let pays_again = costs.then(|| says(asks.pay_again(&pays, &words)));
         let waits_for_money = costs && !by_itself;
         Ask {
             summary: says(if waits_for_money {
-                asks.pay_first(pays, &words)
+                asks.pay_first(&pays, &words)
             } else {
                 words
             }),

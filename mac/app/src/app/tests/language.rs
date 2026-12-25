@@ -74,21 +74,23 @@ async fn nobody_is_told_to_say_what_it_cannot_write_down() {
         announce(&world, "q1").await;
         world.scene().notice.unwrap().1
     };
-    assert_eq!(told(&Language::ALL).await, "Say “キャンセル” to cancel");
-    assert_eq!(
-        told(&[Language::English, Language::Greek]).await,
-        "Say “cancel” to cancel"
-    );
+    let texts = Tongue::chosen("ja", &[]).texts();
+    let [before, after] = texts.meanwhile.say_to_cancel;
+    let says = |word: &str| format!("{before}{}{after}", texts.writing.quoted(word));
+    assert_eq!(told(&Language::ALL).await, says("キャンセル"));
+    assert_eq!(told(&[Language::English, Language::Greek]).await, says("cancel"));
 }
 
-/// They are written in two languages only, and refuse a shortcut that is an order in the
-/// one that they speak.
+/// They refuse a shortcut that is an order in the language that they speak.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn the_windows_know_what_they_speak() {
     let world = World::live();
     world.mac.languages.replace(vec!["de-DE".into()]);
     let view = world.hears().await.view();
-    assert_eq!((view.shown_in, view.tongue), (ENGLISH, Tongue::chosen("de", &[])));
+    assert_eq!(
+        (view.shown_in, view.tongue),
+        (Written::of("de"), Tongue::chosen("de", &[]))
+    );
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]

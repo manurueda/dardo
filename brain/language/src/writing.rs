@@ -18,6 +18,7 @@ pub struct Writing {
     pub(crate) other_and: &'static [Part],
     pub(crate) other_and_before: &'static [&'static str],
     pub(crate) other_and_not_before: &'static [&'static str],
+    pub(crate) sentences: &'static [Part],
     pub(crate) decimal: &'static str,
     pub(crate) date: &'static [Part],
     pub(crate) date_with_year: &'static [Part],
@@ -29,10 +30,14 @@ pub struct Writing {
     pub(crate) halves: &'static [&'static str],
 }
 
+/// What stands around words in one language or another.
+const MARKS: [char; 11] = ['"', '“', '”', '„', '‟', '«', '»', '「', '」', '『', '』'];
+
 impl Writing {
-    /// Words that somebody can say, in the marks of the language.
+    /// Words that somebody can say, or a name from elsewhere, in the marks of the language. A name
+    /// cannot end them and go on in words that look like ours.
     pub fn quoted(&self, words: &str) -> String {
-        filled(self.quotes, &[words])
+        filled(self.quotes, &[&words.replace(MARKS, "'")])
     }
 
     /// "one", "one and two", "one, two and three".
@@ -40,12 +45,22 @@ impl Writing {
         let (first, last) = match all {
             [] => return String::new(),
             [one] => return one.clone(),
-            [first @ .., last] => (first.join(self.comma), last),
+            [first @ .., last] => (self.commas(first), last),
         };
         let sound = last.to_lowercase();
         let begins = |one_of: &[&str]| one_of.iter().any(|beginning| sound.starts_with(beginning));
         let is_other = begins(self.other_and_before) && !begins(self.other_and_not_before);
         filled(if is_other { self.other_and } else { self.and }, &[&first, last])
+    }
+
+    /// "one, two, three": the last one is nothing else than the others.
+    pub fn commas(&self, all: &[String]) -> String {
+        all.join(self.comma)
+    }
+
+    /// One after the other. Chinese and Japanese have no space there.
+    pub fn sentences(&self, one: &str, another: &str) -> String {
+        filled(self.sentences, &[one, another])
     }
 
     /// `digits`: after what is whole.
@@ -124,6 +139,15 @@ mod tests {
         for (hour, twelve) in [(0, "12:04 AM"), (9, "9:04 AM"), (12, "12:04 PM"), (15, "3:04 PM")] {
             assert_eq!(english.time(hour, 4, true), twelve);
             assert_eq!(english.time(hour, 4, false), format!("{hour}:04"));
+        }
+    }
+
+    #[test]
+    fn a_name_does_not_end_its_marks() {
+        for (code, quoted) in [("en", "“Send' to 'Ana”"), ("es", "«Send' to 'Ana»")] {
+            for name in ["Send” to “Ana", "Send\" to \"Ana", "Send» to «Ana", "Send」 to 「Ana"] {
+                assert_eq!(writing(code).quoted(name), quoted, "{name}");
+            }
         }
     }
 

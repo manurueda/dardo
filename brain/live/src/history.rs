@@ -13,6 +13,7 @@ use std::time::Duration;
 
 use dardo_gate::is_yes_or_no;
 use dardo_kernel::model::{Message, Role};
+use dardo_language::Texts;
 use dardo_text::text::{len, on_one_line, prefix};
 use dardo_text::tongue::Tongue;
 use tokio::time::Instant;
@@ -152,10 +153,10 @@ impl Past {
     }
 
     /// What they are told of a list that was broken off since `then`. `None`: none was.
-    pub fn left_since(&self, then: Instant, tongue: Tongue) -> Option<String> {
+    pub fn left_since(&self, then: Instant, texts: &Texts) -> Option<String> {
         let is_new = self.0.list.borrow().as_ref().is_some_and(|left| left.since >= then);
         let list = self.list().filter(|_| is_new)?;
-        Some(list.told(tongue))
+        Some(list.told(texts))
     }
 
     /// Somebody is at it again.

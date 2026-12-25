@@ -224,7 +224,7 @@ async fn the_card_is_in_a_language_of_their_mac() {
             assert_eq!(world.failure().await, card, "{heard}");
         }
         let brain = world.brains.started().pop().unwrap();
-        let next = brain.tongue.lock().pick(["That did not work", "Eso no ha funcionado"]);
+        let next = brain.tongue.lock().texts().went_wrong.did_not_work;
         assert_eq!(next, card, "its next session goes on in it");
     }
 }

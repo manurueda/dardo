@@ -1,11 +1,11 @@
 //! What they say in place of something longer: "correo" for "abre Gmail". They
 //! say so out loud, or write the same sentence here.
 
-use dardo_app::{View, of_a_reader};
+use dardo_app::View;
 use dardo_instant::{already_means, is_taken, named, put, sentence, why_taken, written};
 use dardo_kernel::config::SpokenShortcut;
+use dardo_language::texts;
 use dardo_language::window::Texts;
-use dardo_language::{Written, texts};
 use dardo_text::tongue::Tongue;
 
 use super::capital;
@@ -36,7 +36,7 @@ pub fn page(view: &View, own: &Own) -> Page {
     let mut rows = vec![bare(new.named(texts.add_a_shortcut)).loose()];
     if draft.is_entered {
         let wrong = read(draft, all, tongue).err();
-        rows.extend(wrong.map(|wrong| what_is_wrong(wrong, view.shown_in)));
+        rows.extend(wrong.map(|wrong| what_is_wrong(wrong, all_texts)));
     }
     // Nobody has to teach it these.
     let numbers = switch(view.settings.numbers, sets(|settings, on| settings.numbers = on));
@@ -86,16 +86,15 @@ fn read(draft: &Draft, all: &[SpokenShortcut], tongue: Tongue) -> Result<SpokenS
     }
 }
 
-fn what_is_wrong(wrong: Wrong, shown_in: Option<Written>) -> Row {
-    let texts = &texts(shown_in).window;
-    let tongue = of_a_reader(shown_in);
+fn what_is_wrong(wrong: Wrong, all: &dardo_language::Texts) -> Row {
+    let texts = &all.window;
     let row = |why: String| label(why).marked(Mark::Failed).loose();
     match wrong {
         Wrong::Unclear => row(texts.write_like(texts.shortcut_like)),
-        Wrong::Taken(says) => row(why_taken(&says, tongue)),
+        Wrong::Taken(says) => row(why_taken(&says, all)),
         Wrong::There(there, new) => {
             let change = button(texts.change_it, move |own| keep(new.clone(), own));
-            row(already_means(&there, tongue)).with(change)
+            row(already_means(&there, all)).with(change)
         }
     }
 }
@@ -209,7 +208,7 @@ mod tests {
         seen.does(|page, own| page.write(ADD, "Cuando diga agenda, abre Notas", own));
         assert_eq!(seen.wrong(), None, "not before they press Return");
         seen.does(|page, own| page.enter(ADD, own));
-        assert_eq!(seen.wrong().unwrap(), "“Agenda” already means “abre Calendar”");
+        assert_eq!(seen.wrong().unwrap(), "“Agenda” already means “abre Calendar”.");
         assert_eq!(seen.rows()[1], "“Agenda” Abre Calendar");
         seen.does(|page, own| page.press("Change it", own));
         assert_eq!((&*seen.rows()[1], seen.wrong()), ("“Agenda” Abre Notas", None));
@@ -233,7 +232,7 @@ mod tests {
             ("correo", "Write it like this: When I say “mail”, open Gmail"),
             (
                 "Cuando diga para, abre Gmail",
-                "“Para” already does something else, so pick another word",
+                "“Para” already does something else, so pick another word.",
             ),
         ] {
             seen.enters(text);
@@ -249,7 +248,7 @@ mod tests {
         let mut seen = Seen::with(&[]);
         seen.view.tongue = Tongue::chosen("de", &[]);
         seen.enters("Cuando diga lauter, abre Gmail");
-        let taken = "“Lauter” already does something else, so pick another word";
+        let taken = "“Lauter” already does something else, so pick another word.";
         assert_eq!(seen.wrong().unwrap(), taken);
         seen.view.tongue = Tongue::SPANISH;
         seen.does(|page, own| page.enter(ADD, own));

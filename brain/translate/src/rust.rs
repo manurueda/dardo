@@ -394,6 +394,7 @@ fn writing(all: &Languages, language: &Language) -> String {
     for name in [
         "quotes",
         "and",
+        "sentences",
         "date",
         "date_with_year",
         "short_date",

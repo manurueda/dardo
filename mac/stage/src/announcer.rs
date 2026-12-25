@@ -279,7 +279,7 @@ fn wants(scene: &Scene) -> Option<(Instant, String)> {
     let asks = asks.map(|question| (question.wait.since, about(question)));
     asks.or_else(|| {
         let notice = scene.notice.as_ref()?;
-        let stops = notice.stops.how.join(" ");
+        let stops = notice.stops.in_words();
         Some((notice.wait.since, format!("{NAME}: {}. {stops}", notice.about)))
     })
 }

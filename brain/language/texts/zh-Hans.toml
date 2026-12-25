@@ -6,6 +6,7 @@ also = ["yue-Hans", "zh", "zh-CN", "zh-MY", "zh-SG"]
 quotes = "“{text}”"
 comma = "、"
 and = "{before}和{last}"
+sentences = "{one}{another}"
 decimal = "."
 date = "{month}月{day}日"
 date_with_year = "{year}年{month}月{day}日"

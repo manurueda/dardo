@@ -10,6 +10,7 @@ use std::time::Duration;
 use dardo_instant::did_not_run;
 use dardo_kernel::Config;
 use dardo_kernel::testing::{Reply, ScriptedModel};
+use dardo_language::ENGLISH;
 use dardo_live::{Delegated, Failure, News, Note, Ordered, Plan, Step};
 use dardo_protocol::Origin;
 use dardo_text::text::len;
@@ -168,7 +169,7 @@ async fn an_order_that_says_it_all_runs_by_itself() {
     let tab = desk.order("Tap de Audio.").unwrap();
     assert!(tab.is_harmless);
     let unknown = Ordered::Unknown {
-        why: did_not_run("Tap de Audio.", why, Tongue::ENGLISH),
+        why: did_not_run("Tap de Audio.", why, ENGLISH),
         tried: Some(format!("tab \"Audio\" (error: {why})")),
     };
     assert_eq!(tab.run.await, unknown);
@@ -314,11 +315,7 @@ async fn what_it_said_goes_when_they_say_so() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_somebody_dictates_is_typed_only_where_a_text_has_the_keys() {
     let nowhere = || Ordered::Unknown {
-        why: did_not_run(
-            "Escribe hola.",
-            "click where the text goes, and say it again",
-            Tongue::ENGLISH,
-        ),
+        why: did_not_run("Escribe hola.", "click where the text goes, and say it again", ENGLISH),
         tried: None,
     };
     for (focused, ended) in [

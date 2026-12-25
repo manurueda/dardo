@@ -14,7 +14,6 @@ use dardo_text::pattern::{Pattern, group};
 use dardo_text::text::squash;
 
 use crate::shortcut::caps;
-use crate::tongue::of_a_reader;
 
 /// What stands after the verb of a line, without what a model puts around it.
 static REST: LazyLock<Pattern> = LazyLock::new(|| Pattern::plain(r"[^A-Za-z_]*[A-Za-z_]*\s*(.*?)`*$"));
@@ -234,7 +233,7 @@ fn why_not(how: &str, reads: Option<Written>) -> Cow<'_, str> {
     let texts = &orders(reads).why;
     let (kind, why) = how.split_once(": ").unwrap_or_default();
     match kind {
-        "error" => in_words(why, of_a_reader(reads)),
+        "error" => in_words(why, texts(reads)),
         "denied" => match DENIED.iter().find(|(end, _)| why.ends_with(end)) {
             Some((_, who)) => who(texts).into(),
             None => texts.may_not(why).into(),

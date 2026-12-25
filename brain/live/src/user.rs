@@ -218,12 +218,12 @@ fn not_that(line: &Question, words: &str, tongue: Tongue) -> Option<String> {
     if line.says_too_little(words) || is_money && line.by_itself {
         return None;
     }
-    let heard = tongue.quote(words.trim_matches(|c: char| !c.is_alphanumeric()));
+    let texts = tongue.texts();
+    let heard = texts.writing.quoted(words.trim_matches(|c: char| !c.is_alphanumeric()));
     let ToSay { yes, no, .. } = tongue.to_say();
-    let no = lower(no);
     let which = match is_money {
         true => to_pay(tongue),
-        false => tongue.pick([format!("{yes} or {no}?"), format!("¿{yes} o {no}?")]),
+        false => texts.asks.yes_or_no(&lower(no), yes),
     };
-    Some(format!("{} {heard}. {which}", tongue.pick(["I heard", "He oído"])))
+    Some(texts.asks.heard(&heard, &which))
 }

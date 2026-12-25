@@ -23,23 +23,23 @@ use crate::Language;
 pub struct ToSay {
     pub yes: &'static str,
     pub no: &'static str,
-    /// To what goes by itself, in the quotes of the sentence that it stands in. A stop will do: it ends that as well.
+    /// To what goes by itself. A stop will do: it ends that as well.
     pub cancel: &'static str,
-    /// To money. In quotes as well.
+    /// To money.
     pub pays: &'static str,
 }
 
 static IN_ENGLISH: ToSay = ToSay {
     yes: "Yes",
     no: "No",
-    cancel: "“cancel”",
-    pays: "“yes, pay”",
+    cancel: "cancel",
+    pays: "yes, pay",
 };
 static IN_SPANISH: ToSay = ToSay {
     yes: "Sí",
     no: "No",
-    cancel: "«cancela»",
-    pays: "«sí, paga»",
+    cancel: "cancela",
+    pays: "sí, paga",
 };
 
 /// Of whoever speaks this.
@@ -100,8 +100,8 @@ pub static ANSWERS: [Answers; 12] = [
         to_say: ToSay {
             yes: "Oui",
             no: "Non",
-            cancel: "“annuler”",
-            pays: "“oui, effectue le paiement”",
+            cancel: "annuler",
+            pays: "oui, effectue le paiement",
         },
         needs_marks: false,
         runs_on: false,
@@ -132,8 +132,8 @@ pub static ANSWERS: [Answers; 12] = [
         to_say: ToSay {
             yes: "Ja",
             no: "Nein",
-            cancel: "“stopp”",
-            pays: "“ja, bezahlen”",
+            cancel: "stopp",
+            pays: "ja, bezahlen",
         },
         needs_marks: false,
         runs_on: false,
@@ -171,8 +171,8 @@ pub static ANSWERS: [Answers; 12] = [
         to_say: ToSay {
             yes: "Sì",
             no: "No",
-            cancel: "“annulla”",
-            pays: "“sì, paga”",
+            cancel: "annulla",
+            pays: "sì, paga",
         },
         needs_marks: false,
         runs_on: false,
@@ -204,8 +204,8 @@ pub static ANSWERS: [Answers; 12] = [
         to_say: ToSay {
             yes: "Sim",
             no: "Não",
-            cancel: "“cancela”",
-            pays: "“sim, confirma o pagamento”",
+            cancel: "cancela",
+            pays: "sim, confirma o pagamento",
         },
         needs_marks: false,
         runs_on: false,
@@ -239,8 +239,8 @@ pub static ANSWERS: [Answers; 12] = [
         to_say: ToSay {
             yes: "Ja",
             no: "Nee",
-            cancel: "“annuleren”",
-            pays: "“ja, betaal maar”",
+            cancel: "annuleren",
+            pays: "ja, betaal maar",
         },
         needs_marks: false,
         runs_on: false,
@@ -274,8 +274,8 @@ pub static ANSWERS: [Answers; 12] = [
         to_say: ToSay {
             yes: "Tak",
             no: "Nie",
-            cancel: "“anulować”",
-            pays: "“tak, zapłać to”",
+            cancel: "anulować",
+            pays: "tak, zapłać to",
         },
         needs_marks: false,
         runs_on: false,
@@ -304,8 +304,8 @@ pub static ANSWERS: [Answers; 12] = [
         to_say: ToSay {
             yes: "Ναι",
             no: "Όχι",
-            cancel: "“ακύρωση”",
-            pays: "“ναι, πλήρωσέ το”",
+            cancel: "ακύρωση",
+            pays: "ναι, πλήρωσέ το",
         },
         needs_marks: false,
         runs_on: false,
@@ -334,8 +334,8 @@ pub static ANSWERS: [Answers; 12] = [
         to_say: ToSay {
             yes: "نعم",
             no: "لا",
-            cancel: "“إلغاء”",
-            pays: "“نعم، ادفع”",
+            cancel: "إلغاء",
+            pays: "نعم، ادفع",
         },
         needs_marks: false,
         runs_on: false,
@@ -360,8 +360,8 @@ pub static ANSWERS: [Answers; 12] = [
         to_say: ToSay {
             yes: "はい",
             no: "いいえ",
-            cancel: "“キャンセル”",
-            pays: "“はい、払って”",
+            cancel: "キャンセル",
+            pays: "はい、払って",
         },
         needs_marks: true,
         runs_on: true,
@@ -398,8 +398,8 @@ pub static ANSWERS: [Answers; 12] = [
         to_say: ToSay {
             yes: "네",
             no: "아니요",
-            cancel: "“취소해 주세요”",
-            pays: "“네, 결제해 주세요”",
+            cancel: "취소해 주세요",
+            pays: "네, 결제해 주세요",
         },
         needs_marks: false,
         runs_on: true,
@@ -431,8 +431,8 @@ pub static ANSWERS: [Answers; 12] = [
         to_say: ToSay {
             yes: "好的",
             no: "不要",
-            cancel: "“取消”",
-            pays: "“好的，确认付款”",
+            cancel: "取消",
+            pays: "好的，确认付款",
         },
         needs_marks: false,
         runs_on: true,
@@ -464,8 +464,8 @@ pub static ANSWERS: [Answers; 12] = [
         to_say: ToSay {
             yes: "Có",
             no: "Không",
-            cancel: "“hủy đi”",
-            pays: "“có, thanh toán đi”",
+            cancel: "hủy đi",
+            pays: "có, thanh toán đi",
         },
         needs_marks: true,
         runs_on: false,

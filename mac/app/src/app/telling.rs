@@ -178,7 +178,7 @@ impl App {
                 // Also what the app knows nothing of.
                 self.stop();
                 if self.escaped != [false; 2] {
-                    self.mention(&Notice::line(self.tongue.pick(["Stopped", "Parado"])));
+                    self.mention(&Notice::line(self.tongue.texts().meanwhile.stopped));
                 } else if switches {
                     self.switch_with_esc();
                 }
@@ -262,7 +262,7 @@ impl App {
             }
             self.misheard();
         }
-        let notice = Notice::of(&error, self.tongue);
+        let notice = Notice::of(&error, self.tongue.texts());
         if self.rehearses() {
             self.view.rehearsal = Some(Rehearsal::Failed(notice.full.clone()));
         }
@@ -290,7 +290,7 @@ impl App {
                 }
                 _ => {
                     app.misheard();
-                    app.notify(&Notice::of(&error, app.tongue));
+                    app.notify(&Notice::of(&error, app.tongue.texts()));
                 }
             })
         };

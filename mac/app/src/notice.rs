@@ -1,9 +1,8 @@
 //! What the app says when something goes wrong: a line for the companion,
 //! and all of it for whoever wants to read it.
 
-use dardo_language::{Failed, Told};
+use dardo_language::{Failed, Texts, Told};
 use dardo_protocol::ErrorEvent;
-use dardo_text::tongue::Tongue;
 
 /// Of the companion's line, in characters.
 const LINE: usize = 40;
@@ -38,27 +37,21 @@ impl Notice {
 
     /// What the brain could not do. Of a model that failed it says first what
     /// the user can do about it.
-    pub fn of(error: &ErrorEvent, tongue: Tongue) -> Notice {
-        let said = error.message.trim();
-        let summary = tongue.pick(match error.code.as_str() {
-            "timeout" => ["Took too long, so I stopped", "Tardaba demasiado, así que lo dejo"],
-            "stuck" => [
-                "Stuck on the same step, so I stopped",
-                "No paso de aquí, así que lo dejo",
-            ],
-            "max_turns" => ["Ran out of steps before finishing", "Demasiados pasos, y no he acabado"],
-            "unverified" => [
-                "Done, but I could not confirm it",
-                "Hecho, pero no lo he podido comprobar",
-            ],
-            "instant" => ["That command did not run", "Eso no ha funcionado"],
-            "agent_acting" => ["Another agent is acting", "Hay otro agente trabajando"],
-            "acting_lock" => ["Cannot create the acting lock", "No he podido ponerme a trabajar"],
-            "audio" | "audio_busy" | "audio_empty" => ["I could not hear that", "No te he oído bien"],
-            "dry_run_only" => ["This model only replays a script", "Este modelo solo repite un guion"],
-            _ if said.is_empty() => ["That did not work", "Eso no ha funcionado"],
-            _ => [said; 2],
-        });
+    pub fn of(error: &ErrorEvent, texts: &Texts) -> Notice {
+        let (said, says) = (error.message.trim(), &texts.went_wrong);
+        let summary = match error.code.as_str() {
+            "timeout" => says.too_slow,
+            "stuck" => says.same_step,
+            "max_turns" => says.many_steps,
+            "unverified" => says.not_confirmed,
+            "instant" => says.did_not_run,
+            "agent_acting" => says.another_agent,
+            "acting_lock" => says.cannot_begin,
+            "audio" | "audio_busy" | "audio_empty" => says.not_heard,
+            "dry_run_only" => says.only_a_script,
+            _ if said.is_empty() => says.did_not_work,
+            _ => said,
+        };
         match said {
             "" => Notice::line(summary),
             _ if said.chars().count() <= LINE => Notice::line(said),
@@ -89,6 +82,8 @@ fn cut(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    use dardo_language::ENGLISH;
+
     use super::*;
 
     fn told(code: &str, message: &str) -> Notice {
@@ -98,7 +93,7 @@ mod tests {
             speech_fallback: None,
             tried: None,
         };
-        Notice::of(&error, Tongue::ENGLISH)
+        Notice::of(&error, ENGLISH)
     }
 
     #[test]

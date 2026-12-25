@@ -7,6 +7,7 @@ comma = ", "
 and = "{before} e {last}"
 other_and = "{before} ed {last}"
 other_and_before = ["e", "è", "é"]
+sentences = "{one} {another}"
 decimal = ","
 date = "{day} {month}"
 date_with_year = "{day} {month} {year}"

@@ -10,15 +10,15 @@ mod waiting;
 
 use dardo_gate::Reply as Says;
 use dardo_kernel::config::SpokenShortcut;
-use dardo_kernel::online::OFFLINE;
 use dardo_kernel::testing::{Reply, ScriptedModel, ScriptedRecognizer};
+use dardo_language::ENGLISH;
 use tokio::task::LocalSet;
 
 use super::*;
 use crate::desk::{NOT_UNDERSTOOD, Ordered};
 use crate::failure::Failure;
 use crate::history::LATE;
-use crate::mind::{ASKED, MORE, SLOW, WAITED};
+use crate::mind::{ASKED, MORE, WAITED};
 use crate::plan::{Plan, plan};
 use crate::testing::{World, quiet, speech};
 

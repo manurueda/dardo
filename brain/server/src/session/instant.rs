@@ -5,9 +5,10 @@
 use std::rc::Rc;
 use std::time::Duration;
 
-use dardo_gate::{AskedFor, is_password, nothing_paid, sends_with_return, takes_text};
+use dardo_gate::{AskedFor, is_password, sends_with_return, takes_text};
 use dardo_instant::{self as phrases, Intent, Situation, by_name, did_not_run, pixel_at, recognize};
 use dardo_kernel::{Frame, Platform};
+use dardo_language::Texts;
 use dardo_lines::apps::how_many_tabs;
 use dardo_lines::called::fit;
 use dardo_lines::paths::is_path;
@@ -16,7 +17,6 @@ use dardo_live::{Ordered, is_named, is_still, one_command, one_named, one_switch
 use dardo_planner::{Ended, How, WHY_BEHIND, lists_names, told_behind, told_unread, why_unread};
 use dardo_protocol::brain::{Point, Unread};
 use dardo_protocol::{AxPlace, Mode, NotDone};
-use dardo_text::tongue::Tongue;
 use tokio::time::timeout;
 
 use super::asked::{Asked, Cause};
@@ -37,36 +37,8 @@ const FINDS_WITHIN: Duration = Duration::from_millis(300);
 /// How long a text waits for the screen, if it needs it.
 const COMES_WITHIN: Duration = Duration::from_secs(15);
 
-/// Nobody knows why: a Mac that is busy is only one of the reasons.
-const NO_PICTURE: [&str; 2] = [
-    "No picture of the screen came, so I could not do that.",
-    "No ha llegado ninguna imagen de la pantalla, así que no he podido hacerlo.",
-];
-const HELD: [&str; 2] = [
-    "Nothing was done: the app stopped sending the screen",
-    "No se ha hecho nada: la app ha dejado de mandar la pantalla",
-];
-const WENT_ON: [&str; 2] = [
-    "You went on elsewhere, so I did not type this.",
-    "Te has ido a otro sitio, así que no he escrito esto.",
-];
-const HAS_NO_PLACE: [&str; 2] = [
-    "click where the text goes, and say it again",
-    "haz clic donde va el texto y dilo otra vez",
-];
-const HAS_NO_BUTTON: [&str; 2] = [
-    "I see no button of that name, or more than one",
-    "no veo ningún botón que se llame así, o hay más de uno",
-];
-const HAS_NO_SWITCH: [&str; 2] = [
-    "I see no switch of that name, or more than one",
-    "no veo ningún interruptor que se llame así, o hay más de uno",
-];
 /// For a model that reads what came of it.
 pub const IS_SO: &str = "nothing to press, the switch stands so already";
-const STOPPED: [&str; 2] = ["stopped", "se ha parado"];
-const DENIED: [&str; 2] = ["blocked by the safety gate", "lo ha parado el filtro de seguridad"];
-const ANSWERED: [&str; 2] = ["you said something else", "has dicho otra cosa"];
 
 pub struct Instant {
     title: String,
@@ -215,7 +187,7 @@ impl Instant {
         }
         let screen = &place.screen;
         if self.intent.needs_the_screen() {
-            screen.fresh().await.map_err(|_| unseen(place))?;
+            screen.fresh().await.map_err(|_| unseen(place).to_owned())?;
         }
         let frame = screen.ring.newest();
         let frame = frame.unwrap_or_else(|| Rc::new(Frame::unseen(place.clock.now())));
@@ -229,7 +201,7 @@ impl Instant {
             false => self.pointer.as_ref().and_then(|point| pixel_at(point, &frame)),
         };
         let lines = self.intent.lines(&frame, pointer);
-        lines.map(Some).map_err(|error| error.told(place.tongue()))
+        lines.map(Some).map_err(|error| error.told(place.texts()))
     }
 
     /// What they named, if it can be pressed now.
@@ -261,7 +233,7 @@ impl Instant {
             return Ok(takes_it);
         }
         if !screen.comes(COMES_WITHIN).await {
-            let why = unseen(place);
+            let why = unseen(place).to_owned();
             return Err(if is_secret { why } else { self.give_back(place, why) });
         }
         // They may have gone on, and it was not meant for where they are now. What
@@ -270,7 +242,7 @@ impl Instant {
         let names_its_app = field.as_ref().is_some_and(|field| !field.app.is_empty());
         let stays = field == keys(place).await && (names_its_app || app == place.app());
         if takes_it && !stays {
-            let text = self.give_back(place, place.tongue().pick(WENT_ON).into());
+            let text = self.give_back(place, place.texts().not_done.went_on.into());
             place.client.says(text);
         }
         Ok(takes_it && stays)
@@ -285,28 +257,30 @@ impl Instant {
         if place.terms.can("draw") {
             place.show_card(&dictation.text);
         } else if !why.contains(&dictation.text) {
-            return format!("{why} “{}”", dictation.text);
+            return format!("{why} {}", place.texts().writing.quoted(&dictation.text));
         }
         why
     }
 
     /// No model could look for the place of the text, or for what they named.
     pub fn has_no_place(&self, place: &Workplace) -> String {
+        let says = &place.texts().not_done;
         let why = match self.intent {
-            Intent::Button(_) => HAS_NO_BUTTON,
-            Intent::Switch(..) => HAS_NO_SWITCH,
-            _ => HAS_NO_PLACE,
+            Intent::Button(_) => says.no_button,
+            Intent::Switch(..) => says.no_switch,
+            _ => says.no_place,
         };
-        self.did_not_run(place, place.tongue().pick(why))
+        self.did_not_run(place, why)
     }
 
     fn did_not_run(&self, place: &Workplace, why: &str) -> String {
-        did_not_run(&self.title, why, place.tongue())
+        did_not_run(&self.title, why, place.texts())
     }
 
     /// What came of it, by how its lines `ended`.
     pub async fn came(&self, place: &Workplace, ended: Result<Vec<Ended>, String>) -> Ordered {
-        let tongue = place.tongue();
+        let texts = place.texts();
+        let says = &texts.not_done;
         let failed = |why: &str| Ordered::Failed(self.did_not_run(place, why));
         let lost = |why: &str| Ordered::Failed(self.give_back(place, self.did_not_run(place, why)));
         let unknown = |why: &str, tried| Ordered::Unknown {
@@ -314,16 +288,16 @@ impl Instant {
             tried,
         };
         let lines = match ended {
-            Ok(lines) if lines.is_empty() => return failed(tongue.pick(STOPPED)),
+            Ok(lines) if lines.is_empty() => return failed(says.stopped),
             Ok(lines) => lines,
             Err(why) if why == INTERRUPTED => return failed(&why),
             Err(why) => return lost(&why),
         };
         let refused = lines.iter().enumerate().find_map(|(n, line)| match &line.how {
             How::Ran | How::StayedBehind | How::WasOpen | How::InNoPicture | How::WouldAsk => None,
-            How::Denied(_) => Some(failed(tongue.pick(DENIED))),
-            How::Answered(_) => Some(failed(tongue.pick(ANSWERED))),
-            How::Gone => Some(Ordered::Failed(nothing_paid(tongue).into())),
+            How::Denied(_) => Some(failed(says.denied)),
+            How::Answered(_) => Some(failed(says.answered)),
+            How::Gone => Some(Ordered::Failed(texts.asks.nothing_paid.into())),
             How::Skipped(why) => Some(failed(why)),
             How::Failed(why) => Some(match NotDone::of(why) {
                 // Somebody can look what lies there, or whether it came up after all.
@@ -343,8 +317,8 @@ impl Instant {
                 }
                 // Somebody has to look at what is there now.
                 Some(NotDone::NotClosed | NotDone::AsksFirst) => unknown(why, Some(self.did(line))),
-                Some(NotDone::Compacting) => waits(Unread::Compacting, tongue),
-                Some(NotDone::Asking) => waits(Unread::Asking, tongue),
+                Some(NotDone::Compacting) => waits(Unread::Compacting, texts),
+                Some(NotDone::Asking) => waits(Unread::Asking, texts),
                 // A text is in the first line, and Return may come after it.
                 _ if n == 0 => lost(why),
                 _ => failed(why),
@@ -354,12 +328,12 @@ impl Instant {
             return refused;
         }
         if let Some(unread) = place.client.unread().await {
-            return waits(unread, tongue);
+            return waits(unread, texts);
         }
         if lines.iter().any(|line| line.how == How::StayedBehind) {
             return Ordered::Waits {
                 why: WHY_BEHIND,
-                told: told_behind(tongue, place.knows_behind.replace(true)),
+                told: told_behind(texts, place.knows_behind.replace(true)),
             };
         }
         let ran: Vec<String> = lines.iter().map(|line| self.did(line)).collect();
@@ -384,10 +358,10 @@ impl Instant {
 }
 
 /// Nobody must believe that it was sent.
-fn waits(unread: Unread, tongue: Tongue) -> Ordered {
+fn waits(unread: Unread, texts: &Texts) -> Ordered {
     Ordered::Waits {
         why: why_unread(unread),
-        told: told_unread(unread, tongue),
+        told: told_unread(unread, texts),
     }
 }
 
@@ -491,12 +465,13 @@ async fn keys(place: &Workplace) -> Option<Element> {
     }
 }
 
-/// Why nobody can see the screen, for the user.
-fn unseen(place: &Workplace) -> String {
-    let (hold, tongue) = (&place.screen.hold, place.tongue());
-    match hold.is_on() {
-        true => format!("{} ({}).", tongue.pick(HELD), hold.why()),
-        false => tongue.pick(NO_PICTURE).into(),
+/// For the user. Why no picture comes nobody knows, unless the app said that it sends none: a
+/// Mac that is busy is only one of the reasons.
+fn unseen(place: &Workplace) -> &'static str {
+    let says = &place.texts().not_done;
+    match place.screen.hold.is_on() {
+        true => says.held,
+        false => says.no_picture,
     }
 }
 
@@ -506,9 +481,10 @@ mod tests {
     use dardo_instant::Last;
     use dardo_kernel::Config;
     use dardo_kernel::testing::ScriptedModel;
+    use dardo_language::ENGLISH;
     use dardo_lines::testing::line;
-    use dardo_planner::told_read;
     use dardo_protocol::Origin;
+    use dardo_text::tongue::Tongue;
     use serde_json::{Value, json};
     use tokio::task::JoinHandle;
     use tokio::time::sleep;
@@ -623,7 +599,11 @@ mod tests {
     async fn who_goes_to_an_app_in_background_hears_why_they_do_not_see_it() {
         for (words, why, after) in [
             ("Go to Safari.", "turn “Work behind my windows” off", "It is open."),
-            ("Vete a Safari.", "desactiva «Work behind my windows»", "Está abierto."),
+            (
+                "Vete a Safari.",
+                "desactiva «Trabajar detrás de mis ventanas»",
+                "Está abierto.",
+            ),
         ] {
             let world = world(json!({"mode": "background", "platform": "macos"}));
             world.place.config.apps.set(vec!["Safari".into()]);
@@ -920,7 +900,8 @@ mod tests {
     /// compacts.
     #[tokio::test(flavor = "local", start_paused = true)]
     async fn who_has_a_text_sent_hears_that_it_waits_in_a_queue() {
-        let waits = |unread| [Tongue::SPANISH, Tongue::ENGLISH].map(|tongue| told_unread(unread, tongue));
+        let both = [Tongue::SPANISH, Tongue::ENGLISH].map(Tongue::texts);
+        let waits = |unread| both.map(|texts| told_unread(unread, texts));
         let [queued, busy] = waits(Unread::Queued);
         let [compacting, _] = waits(Unread::Compacting);
         let [asking, _] = waits(Unread::Asking);
@@ -967,11 +948,12 @@ mod tests {
             world.place.client.last.replace(wrote);
             say(&world, says).await;
             sleep(Duration::from_secs(240)).await;
-            let waits = told_unread(unread, tongue);
+            let texts = tongue.texts();
+            let waits = told_unread(unread, texts);
             assert_eq!(world.app.values("say", "text"), [waits], "{says}");
             world.app.unread.set(None);
             sleep(Duration::from_secs(240)).await;
-            assert_eq!(world.app.values("say", "text"), [waits, told_read(tongue)], "{says}");
+            assert_eq!(world.app.values("say", "text"), [waits, texts.meanwhile.gone], "{says}");
         }
     }
 
@@ -1018,8 +1000,8 @@ mod tests {
         assert_eq!(
             world.app.values("error", "message"),
             [
-                "Nothing was done: the app stopped sending the screen (a password field).",
-                NO_PICTURE[0],
+                "Nothing was done: the app has stopped sending the screen.",
+                "No picture of the screen came, so I could not do that.",
             ]
         );
         assert!(world.app.lines().is_empty());
@@ -1102,7 +1084,7 @@ mod tests {
         let world = unseen();
         say(&world, "scroll down").await;
         assert!(world.app.lines().is_empty());
-        assert_eq!(world.app.values("error", "message"), [NO_PICTURE[0]]);
+        assert_eq!(world.app.values("error", "message"), [ENGLISH.not_done.no_picture]);
     }
 
     #[tokio::test(flavor = "local", start_paused = true)]
@@ -1180,22 +1162,22 @@ mod tests {
         show(&world);
         typed.await.unwrap();
         assert_eq!(world.app.lines()[..2], ["answer \"llego tarde\"", "click 10 20"]);
-        assert_eq!(world.app.values("say", "text")[0], WENT_ON[1]);
+        let says = &Tongue::SPANISH.texts().not_done;
+        assert_eq!(world.app.values("say", "text")[0], says.went_on);
         assert_eq!(by_a_model.turns(), 1);
 
         // The screen does not come back.
-        let too_late = format!("{} ({HIDDEN}).", HELD[1]);
         let password = Some(named("AXSecureTextField", "Password"));
         for (focused, shown) in [(None, &["answer \"llego tarde\""][..]), (password, &[])] {
             let world = writing(focused, nobody());
             hide(&world);
             say(&world, "Escribe llego tarde.").await;
             assert_eq!(world.app.lines(), shown);
-            assert_eq!(world.app.values("error", "message"), [too_late.as_str()]);
+            assert_eq!(world.app.values("error", "message"), [says.held]);
         }
         let world = World::unseen(json!({"mode": "drive", "capabilities": ["draw"]}));
         say(&world, "Escribe llego tarde.").await;
-        assert_eq!(world.app.values("error", "message"), [NO_PICTURE[1]]);
+        assert_eq!(world.app.values("error", "message"), [says.no_picture]);
         assert_eq!(world.app.lines(), ["answer \"llego tarde\""]);
     }
 
@@ -1240,7 +1222,7 @@ mod tests {
                 "llego tarde",
                 "«Escribe llego tarde» no ha funcionado: app not ready".to_owned(),
             ),
-            (long.trim(), format!("app not ready “{}”", long.trim())),
+            (long.trim(), format!("app not ready «{}»", long.trim())),
         ] {
             let world = World::with(json!({"mode": "drive"}), nobody(), judged_by_words());
             world.app.fails.borrow_mut().extend(["app_not_ready"]);

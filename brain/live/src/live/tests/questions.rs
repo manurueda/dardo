@@ -175,16 +175,19 @@ async fn who_speaks_another_language_is_told_the_words_of_theirs() {
     LocalSet::new()
         .run_until(async {
             let greek = Tongue::chosen("el", &[]);
-            for (matter, told) in [
-                (Matter::Line, "I heard “Βήμα”. Ναι or όχι?"),
-                (Matter::Money, "I heard “Βήμα”. To pay, say “ναι, πλήρωσέ το”"),
+            let texts = greek.texts();
+            let to_pay = texts.writing.quoted("ναι, πλήρωσέ το");
+            for (matter, which) in [
+                (Matter::Line, texts.asks.yes_or_no("όχι", "Ναι")),
+                (Matter::Money, texts.asks.to_pay(&to_pay)),
             ] {
+                let told = texts.asks.heard(&texts.writing.quoted("Βήμα"), &which);
                 let heard = ScriptedRecognizer::new(ok(&["Γράψε στην Άννα.", "Βήμα."]));
                 let call = Call::told_in(greek, heard, [PRESS, "DONE All right."]).await;
                 call.world.desk.asks("may I?", false, matter);
                 call.say().await;
                 call.say().await;
-                assert_eq!(call.news().last(), Some(&News::NotThat(told.into())));
+                assert_eq!(call.news().last(), Some(&News::NotThat(told)));
                 assert!(call.world.desk.is_acting(), "it goes on waiting");
             }
         })

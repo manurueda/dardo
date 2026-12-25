@@ -10,7 +10,7 @@ use crate::line::{Value, shown};
 const SIGNS: [char; 2] = ['—', '·'];
 
 /// What the head of a language can say, and what is filled in there.
-const IN_THE_HEAD: [(&str, &[&str]); 19] = [
+const IN_THE_HEAD: [(&str, &[&str]); 20] = [
     ("name", &[]),
     ("also", &[]),
     ("belongs_to", &[]),
@@ -20,6 +20,7 @@ const IN_THE_HEAD: [(&str, &[&str]); 19] = [
     ("other_and", &["before", "last"]),
     ("other_and_before", &[]),
     ("other_and_not_before", &[]),
+    ("sentences", &["one", "another"]),
     ("decimal", &[]),
     ("date", &["day", "month"]),
     ("date_with_year", &["day", "month", "year"]),
@@ -32,11 +33,12 @@ const IN_THE_HEAD: [(&str, &[&str]); 19] = [
     ("forms", &[]),
 ];
 /// What a variant reads from its language, and any other has to say itself.
-const NEEDED: [&str; 13] = [
+const NEEDED: [&str; 14] = [
     "name",
     "quotes",
     "comma",
     "and",
+    "sentences",
     "decimal",
     "date",
     "date_with_year",
@@ -71,7 +73,9 @@ pub(crate) fn wrong(said: &str, text: &Text, form: Form, numbers: &[u64], room: 
         return Some(format!("there is a {sign} in it"));
     }
     let (there, english) = (gaps::names(said), gaps::names(text.english(form)));
-    if let Some(gap) = there.iter().find(|gap| !english.contains(gap)) {
+    // English can say "a minute" where another one says the number.
+    let is_known = |gap: &str| english.contains(&gap) || gap == COUNT && text.counts();
+    if let Some(gap) = there.iter().find(|gap| !is_known(gap)) {
         return Some(format!("{{{gap}}} is not in the English one"));
     }
     // "A minute" says enough where it is for one minute alone.
@@ -237,6 +241,7 @@ name = \"English\"
 quotes = \"“{text}”\"
 comma = \", \"
 and = \"{before} and {last}\"
+sentences = \"{one} {another}\"
 decimal = \".\"
 date = \"{day} {month}\"
 date_with_year = \"{day} {month} {year}\"
@@ -258,6 +263,8 @@ quit = \"Quit\"
 updated = \"Updated to {version}\"
 steps.one = \"{count} step\"
 steps.other = \"{count} steps\"
+waits.one = \"A minute\"
+waits.other = \"{count} minutes\"
 tried = true
 ";
 
@@ -275,6 +282,7 @@ tried = true
             "quit = \"Ende\"",
             "updated = \"{version}: jetzt da\"",
             "steps.one = \"Ein Schritt\"\nsteps.other = \"{count} Schritte\"",
+            "waits.one = \"{count} Minute\"\nwaits.other = \"{count} Minuten\"",
             "updated = \"Cancel·la {version}\"",
             "quit = \"終わりだ\"",
         ] {
@@ -319,7 +327,7 @@ tried = true
         let told: Vec<_> = mistakes.iter().map(Mistake::to_string).collect();
         assert_eq!(
             told,
-            ["en.toml:25: window.steps: with a number it has the forms of its rules and no others"]
+            ["en.toml:26: window.steps: with a number it has the forms of its rules and no others"]
         );
     }
 

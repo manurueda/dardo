@@ -6,9 +6,9 @@ use std::slice::from_ref;
 
 use dardo_gate::{AskedFor, Effect, Others, Reply, asks_first, says_yes_to, what_of_the_others};
 use dardo_kernel::job::unless;
+use dardo_language::Texts;
 use dardo_live::{Since, speaks_of, who_is};
 use dardo_text::text::len;
-use dardo_text::tongue::Tongue;
 
 use super::floor::Turn;
 use super::workplace::Workplace;
@@ -32,9 +32,9 @@ pub const NO_ANSWER: &str = "something else came before they said yes or no to t
 /// for the model.
 pub async fn asks(place: &Workplace, turn: &Turn, to: &[String], is_left: bool) -> Result<(), &'static str> {
     let since = place.clock.now();
-    let tongue = place.tongue();
-    let question = tongue.pick(question(to, is_left));
-    let again = tongue.pick(still_wait(to.len())).to_owned();
+    let texts = place.texts();
+    let question = question(to, is_left, texts);
+    let again = still_wait(to.len(), texts).to_owned();
     let reply = unless(turn.stopped(), place.client.agrees(question, again)).await;
     turn.trace().waited(place.clock.now() - since);
     match reply {
@@ -44,57 +44,27 @@ pub async fn asks(place: &Workplace, turn: &Turn, to: &[String], is_left: bool) 
     }
 }
 
-fn question(to: &[String], is_left: bool) -> [String; 2] {
-    let messages = to.len();
-    let [english, spanish] = match (messages, is_left) {
-        (1, false) => ["1 message".into(), "Es 1 mensaje".into()],
-        (1, true) => ["1 message is left".into(), "Queda 1 mensaje".into()],
-        (_, false) => [format!("{messages} messages"), format!("Son {messages} mensajes")],
-        (_, true) => [
-            format!("{messages} messages are left"),
-            format!("Quedan {messages} mensajes"),
-        ],
-    };
-    let [may, puede] = match messages > MANY {
-        true => [
-            ", and an account can be limited for writing nearly the same to many strangers",
-            ", y por escribir casi lo mismo a muchos desconocidos te pueden limitar la cuenta",
-        ],
-        false => [""; 2],
-    };
-    let [send, envio] = match messages {
-        1 => ["Shall I send it?", "¿Lo envío?"],
-        _ => ["Shall I send them?", "¿Los envío?"],
-    };
+fn question(to: &[String], is_left: bool, texts: &Texts) -> String {
+    let (says, messages) = (&texts.messages, to.len());
     let letters: usize = to.iter().map(|who| len(who)).sum();
-    let [to_them, a_ellos] = match is_left && messages <= FEW && letters <= LETTERS {
-        true => {
-            let a_cada_uno: Vec<String> = to.iter().map(|who| format!("a {who}")).collect();
-            [
-                format!(", to {}", Tongue::ENGLISH.and(to)),
-                format!(", {}", Tongue::SPANISH.and(&a_cada_uno)),
-            ]
-        }
-        false => Default::default(),
+    let count = messages as u64;
+    let asks = match is_left {
+        false => says.send(count),
+        true if messages <= FEW && letters <= LETTERS => says.left_to(count, &texts.writing.and(to)),
+        true => says.left(count),
     };
-    [
-        format!("{english}{to_them}{may}. {send}"),
-        format!("{spanish}{a_ellos}{puede}. {envio}"),
-    ]
+    match messages > MANY {
+        true => texts.writing.sentences(says.many, &asks),
+        false => asks,
+    }
 }
 
 /// What they are asked once they say yes after something else was talked of. That can have
 /// been "not to Theo", so it does not say how many there are.
-fn still_wait(messages: usize) -> [&'static str; 2] {
+fn still_wait(messages: usize, texts: &Texts) -> &'static str {
     match messages {
-        1 => [
-            "The message still waits. Shall I send it?",
-            "El mensaje sigue esperando. ¿Lo envío?",
-        ],
-        _ => [
-            "The messages still wait. Shall I send them?",
-            "Los mensajes siguen esperando. ¿Los envío?",
-        ],
+        1 => texts.messages.still_waits,
+        _ => texts.messages.still_wait,
     }
 }
 
@@ -314,6 +284,9 @@ impl Agreed {
 
 #[cfg(test)]
 mod tests {
+    use dardo_language::ENGLISH;
+    use dardo_text::tongue::Tongue;
+
     use super::*;
 
     fn to(who: &[&str]) -> Vec<String> {
@@ -333,6 +306,11 @@ mod tests {
         agreed.writes();
         let is_known = who.is_none_or(|who| agreed.is_for(who) == Some(true));
         is_known && agreed.covers() && agreed.goes_out()
+    }
+
+    /// In English and in Spanish.
+    fn both(to: &[String], is_left: bool) -> [String; 2] {
+        [ENGLISH, Tongue::SPANISH.texts()].map(|texts| question(to, is_left, texts))
     }
 
     #[test]
@@ -360,14 +338,14 @@ mod tests {
             (
                 12,
                 false,
-                "12 messages, and an account can be limited for writing nearly the same to many strangers. Shall I send \
+                "An account can be limited for writing nearly the same to many strangers. 12 messages. Shall I send \
                  them?",
-                "Son 12 mensajes, y por escribir casi lo mismo a muchos desconocidos te pueden limitar la cuenta. ¿Los \
+                "Por escribir casi lo mismo a muchos desconocidos te pueden limitar la cuenta. Son 12 mensajes. ¿Los \
                  envío?",
             ),
         ] {
             let to: Vec<String> = (1..=messages).map(|n| format!("Nora {n}")).collect();
-            assert_eq!(question(&to, is_left), [english, spanish]);
+            assert_eq!(both(&to, is_left), [english, spanish]);
         }
     }
 
@@ -378,17 +356,17 @@ mod tests {
             (
                 &["Ada"][..],
                 "1 message is left, to Ada. Shall I send it?",
-                "Queda 1 mensaje, a Ada. ¿Lo envío?",
+                "Queda 1 mensaje, para Ada. ¿Lo envío?",
             ),
             (
                 &["Theo", "Ada"],
                 "2 messages are left, to Theo and Ada. Shall I send them?",
-                "Quedan 2 mensajes, a Theo y a Ada. ¿Los envío?",
+                "Quedan 2 mensajes, para Theo y Ada. ¿Los envío?",
             ),
             (
                 &["Nora Blum", "Theo", "Ida"],
                 "3 messages are left, to Nora Blum, Theo and Ida. Shall I send them?",
-                "Quedan 3 mensajes, a Nora Blum, a Theo y a Ida. ¿Los envío?",
+                "Quedan 3 mensajes, para Nora Blum, Theo e Ida. ¿Los envío?",
             ),
             (
                 &["Parents of the third class", "Neighbours of number 12"],
@@ -396,7 +374,7 @@ mod tests {
                 "Quedan 2 mensajes. ¿Los envío?",
             ),
         ] {
-            assert_eq!(question(&to(who), true), [english, spanish]);
+            assert_eq!(both(&to(who), true), [english, spanish]);
         }
     }
 

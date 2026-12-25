@@ -2,10 +2,10 @@
 
 use dardo_instant::{Dictation, InstantError, Intent, Last, Situation, did_not_run, in_words, pixel_at, recognize};
 use dardo_kernel::{Frame, Platform};
+use dardo_language::{ENGLISH, Written};
 use dardo_lines::testing::line as command;
 use dardo_protocol::NotDone;
 use dardo_protocol::brain::{FrameMeta, Point};
-use dardo_text::tongue::Tongue;
 
 const MAC: Situation = Situation {
     platform: Platform::Macos,
@@ -31,7 +31,7 @@ fn frame(width: u32, height: u32) -> Frame {
 fn line_in(situation: Situation, text: &str) -> Option<String> {
     let intent = recognize(text, &situation)?;
     let lines = intent.lines(&frame(1280, 800), None);
-    Some(lines.map_or_else(|error| error.told(Tongue::ENGLISH), |lines| lines.join("\n")))
+    Some(lines.map_or_else(|error| error.told(ENGLISH), |lines| lines.join("\n")))
 }
 
 fn line(text: &str) -> Option<String> {
@@ -180,9 +180,7 @@ fn clicks_only_where_the_user_points() {
     for pointer in [None, Some((640, 20)), Some((10, -1))] {
         let refused = Intent::Click.lines(&frame(640, 400), pointer).unwrap_err();
         assert_eq!(refused, InstantError::NoPointer);
-        let starts = ["Point at what to click", "Pon el puntero encima"];
-        let told = |tongue: Tongue| refused.told(tongue).starts_with(tongue.pick(starts));
-        assert!(told(Tongue::ENGLISH) && told(Tongue::SPANISH));
+        assert!(refused.told(ENGLISH).starts_with("Point at what to click"));
     }
     assert_for_the_model(MAC, &["click the Send button", "left click", "double"]);
 }
@@ -321,7 +319,7 @@ fn an_address_it_does_not_open_is_refused_at_once() {
         }
     }
     let long = format!("open example.com/{}", "a".repeat(200));
-    assert_eq!(line(&long).unwrap(), "open address exceeds 200 characters");
+    assert_eq!(line(&long).unwrap(), "the address is too long");
 }
 
 #[test]
@@ -511,7 +509,7 @@ fn says_why_nothing_happened() {
         ("open_not_found", "no app, folder or file by that name"),
         ("no_tab: Mail: \"The divorce\"", "no tab or window by that name"),
         ("no_tab: Terminal has 3 tabs", "there are only 3 tabs"),
-        ("no_tab: Terminal has 1 tabs", "there is only one tab"),
+        ("no_tab: Terminal has 1 tabs", "there is only 1 tab"),
         ("no_command: File: \"Save\"", "no menu has that"),
         ("off_target_app: Notes", "this session only acts in its target app"),
         ("stale_target", "the screen changed; try again"),
@@ -527,17 +525,18 @@ fn says_why_nothing_happened() {
         ("app_not_ready", "app not ready"),
         ("file_locked: a_b.txt is in use", "file locked: a_b.txt is in use"),
     ] {
-        let told = did_not_run("open Foo", why, Tongue::ENGLISH);
+        let told = did_not_run("open Foo", why, ENGLISH);
         assert_eq!(told, format!("“open Foo” did not run: {words}"));
     }
-    let told = did_not_run("Abre Foo", "open_not_found", Tongue::SPANISH);
+    let spanish = Written::of("es").unwrap().texts();
+    let told = did_not_run("Abre Foo", "open_not_found", spanish);
     assert_eq!(
         told,
         "«Abre Foo» no ha funcionado: no hay ninguna app, carpeta ni archivo con ese nombre"
     );
-    let told = did_not_run("Cuatro", "no_tab: Terminal has 3 tabs", Tongue::SPANISH);
+    let told = did_not_run("Cuatro", "no_tab: Terminal has 3 tabs", spanish);
     assert_eq!(told, "«Cuatro» no ha funcionado: solo hay 3 pestañas");
-    let long = did_not_run(&"x".repeat(90), &"y".repeat(400), Tongue::ENGLISH);
+    let long = did_not_run(&"x".repeat(90), &"y".repeat(400), ENGLISH);
     assert_eq!(long.chars().count(), 300);
     assert!(long.starts_with(&format!("“{}” did", "x".repeat(80))));
 }
@@ -546,11 +545,10 @@ fn says_why_nothing_happened() {
 fn the_user_reads_no_code_of_an_app() {
     for code in NotDone::ALL {
         for why in [code.as_str().to_owned(), code.saying("look again")] {
-            let words = [Tongue::ENGLISH, Tongue::SPANISH].map(|tongue| in_words(&why, tongue));
-            assert!(
-                words.iter().all(|words| !words.is_empty() && !words.contains('_')),
-                "{why}: {words:?}"
-            );
+            for language in Written::all() {
+                let words = in_words(&why, language.texts());
+                assert!(!words.is_empty() && !words.contains('_'), "{why}: {words:?}");
+            }
         }
     }
 }

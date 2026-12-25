@@ -1,26 +1,14 @@
 //! What answers them is in the language that they speak: how to stop something is
 //! of no use to them in another one.
 
-use dardo_language::{Texts, Written, texts};
 use dardo_stage::{Asks, Stops};
-use dardo_text::Language;
 use dardo_text::answers::ToSay;
 use dardo_text::tongue::Tongue;
 
 use crate::shortcut::esc;
 
-/// Of who reads this language in the windows, for what has words in two.
-pub fn of_a_reader(language: Option<Written>) -> Tongue {
-    match language.and_then(|language| Language::of(language.code())) {
-        Some(Language::Spanish) => Tongue::SPANISH,
-        _ => Tongue::ENGLISH,
-    }
-}
-
-/// What the windows say too, for who is told it in answer to what they said.
-pub fn texts_of(tongue: Tongue) -> &'static Texts {
-    texts(Written::of(tongue.language().code()))
-}
+/// As it is written on the key, in every language.
+const ESC: &str = "Esc";
 
 /// A question, with the two answers in words of theirs.
 pub fn asks(tongue: Tongue, about: String) -> Asks {
@@ -30,16 +18,17 @@ pub fn asks(tongue: Tongue, about: String) -> Asks {
 
 /// How to stop what is about to happen. `is_heard`: they can say it.
 pub fn stops(tongue: Tongue, is_heard: bool) -> Stops {
+    let texts = tongue.texts();
+    let says = &texts.meanwhile;
+    let (how, by) = match is_heard {
+        true => (says.say_to_cancel, texts.writing.quoted(tongue.to_say().cancel)),
+        false => (says.press_to_cancel, ESC.into()),
+    };
     Stops {
-        how: tongue.pick(match is_heard {
-            true => {
-                let cancel = tongue.to_say().cancel;
-                [["Say", cancel, "to cancel"], ["Di", cancel, "para cancelar"]]
-            }
-            false => [["Press", "Esc", "to cancel"], ["Pulsa", "Esc", "para cancelar"]],
-        }),
+        how,
+        by: by.into(),
         key: (!is_heard).then(esc),
-        done: tongue.pick(["Canceled", "Cancelado"]),
+        done: says.canceled,
     }
 }
 
@@ -60,13 +49,17 @@ mod tests {
 
     #[test]
     fn who_is_not_heard_has_a_key() {
-        let how = |tongue, is_heard| stops(tongue, is_heard).how.join(" ");
+        let how = |tongue, is_heard| {
+            let Stops { how, by, .. } = stops(tongue, is_heard);
+            let [before, after] = how;
+            format!("{before}{by}{after}")
+        };
         assert_eq!(how(Tongue::SPANISH, true), "Di «cancela» para cancelar");
         assert_eq!(how(Tongue::SPANISH, false), "Pulsa Esc para cancelar");
         assert_eq!(how(Tongue::ENGLISH, true), "Say “cancel” to cancel");
         assert_eq!(how(Tongue::ENGLISH, false), "Press Esc to cancel");
-        assert_eq!(how(Tongue::chosen("fr", &[]), true), "Say “annuler” to cancel");
-        assert_eq!(how(Tongue::chosen("fr", &[]), false), "Press Esc to cancel");
+        let french = Tongue::chosen("fr", &[]);
+        assert!(how(french, true).contains(&french.texts().writing.quoted("annuler")));
         for tongue in [Tongue::ENGLISH, Tongue::SPANISH] {
             assert_eq!(stops(tongue, true).key, None);
             assert_eq!(stops(tongue, false).key, Some(esc()), "one sees it");

@@ -59,7 +59,8 @@ mod pictures {
     impl World {
         fn notice(&mut self, about: &str) {
             let stops = Stops {
-                how: ["Di", "«cancela»", "para cancelar"],
+                how: ["Di ", " para cancelar"],
+                by: "«cancela»".into(),
                 key: None,
                 done: "Cancelado",
             };

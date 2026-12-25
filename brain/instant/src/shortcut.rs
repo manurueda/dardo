@@ -3,6 +3,7 @@
 use dardo_gate::is_yes_or_no;
 use dardo_kernel::Platform;
 use dardo_kernel::config::SpokenShortcut;
+use dardo_language::Texts;
 use dardo_lines::Tab;
 use dardo_lines::itself::NAME;
 use dardo_speech::{is_mute, is_stop};
@@ -88,16 +89,14 @@ fn key(said: &str) -> Option<String> {
 }
 
 /// Why they cannot be one, for the user.
-pub fn why_taken(says: &str, tongue: Tongue) -> String {
-    let says = tongue.quote(&capital(says));
-    tongue.pick([
-        format!("{says} already does something else, so pick another word"),
-        format!("{says} ya hace otra cosa: elige otra palabra"),
-    ])
+pub fn why_taken(says: &str, texts: &Texts) -> String {
+    texts
+        .shortcuts
+        .does_something_else(&texts.writing.quoted(&capital(says)))
 }
 
 /// Why nobody has changed that one, for the user.
-pub fn already_means(there: &SpokenShortcut, tongue: Tongue) -> String {
-    let (says, means) = (tongue.quote(&capital(&there.says)), tongue.quote(&there.means));
-    format!("{says} {} {means}", tongue.pick(["already means", "ya significa"]))
+pub fn already_means(there: &SpokenShortcut, texts: &Texts) -> String {
+    let [says, means] = [&capital(&there.says), &there.means].map(|words| texts.writing.quoted(words));
+    texts.shortcuts.already_means(&means, &says)
 }

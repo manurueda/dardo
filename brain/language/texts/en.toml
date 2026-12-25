@@ -13,6 +13,8 @@ quotes = "“{text}”"
 # "one, two and three": what is between all of them but the last two, and what is before the last one.
 comma = ", "
 and = "{before} and {last}"
+# Two sentences, one after the other.
+sentences = "{one} {another}"
 # Before what is less than one: "0.4 s".
 decimal = "."
 # A day of this year, and of another. The months are in the form that they have there.
@@ -749,7 +751,8 @@ in_dardo = "{does} in Dardo"
 
 # One of those as a question.
 asked = "{does}?"
-# Money waits until they say the words in "pays", which are in quotes already. "question" is one of those above.
+# Money waits until they say the words in "pays", which stand in the quotation marks of the language already.
+# "question" is one of those above.
 pay_first = "{question} Say {pays}"
 # The same, once they said "yes" and no more.
 pay_again = "To pay, say {pays}. {question}"
@@ -863,8 +866,7 @@ answered = "you said something else"
 # These are sentences of their own.
 no_pointer = "Point at what to click, then hold the talk keys and say “click”: the pointer is not over the screen Dardo sees."
 no_picture = "No picture of the screen came, so I could not do that."
-# "why" is such as "a password field".
-held = "Nothing was done: the app stopped sending the screen ({why})."
+held = "Nothing was done: the app has stopped sending the screen."
 went_on = "You went on elsewhere, so I did not type this."
 
 # What they taught Dardo to understand: "When I say “mail”, open Gmail." Here "says" is “mail” and "means" is “open
@@ -889,31 +891,23 @@ nothing_works = "Nothing that I tried there worked, so I stopped."
 steps.one = "Stopped after {count} step."
 steps.other = "Stopped after {count} steps."
 too_late = "It took too long, so I stopped."
-no_answer = "The model gave no answer to that. Try saying it another way."
-
-# Something broke. "why" has no full stop at its end, and is often in English: it comes from another program.
-failed.none = "Task failed"
-failed.other = "Task failed: {why}"
-# "model" is its name, such as "openai:gpt-5".
-model_failed = "Model call failed ({model}): {why}"
-stopped.none = "Task stopped"
-stopped.other = "Task stopped: {why}"
-unverified.none = "I could not confirm that it is done"
-unverified.other = "I could not confirm that it is done: {why}"
+a_step_failed = "A step did not work, so I stopped."
+sees_nothing = "I no longer see the screen, so I stopped."
+broke = "Something broke, so I stopped."
+unverified = "I could not confirm that it is done."
 # "claim" is what the model said of it.
 not_verified = "Not verified: {claim}"
 
-# What they can do about it: a sentence of its own.
+no_answer = "The model gave no answer to that. Try saying it another way."
+# "cause" is what the program of the model says, mostly in English.
+model_failed = "The model failed: {cause}"
+# What they can do about it: a sentence before that one.
 check_the_key = "Check your key for this service."
 wait_a_minute = "Wait a minute, then try again."
 try_in_a_minute = "Try again in a minute."
 check_the_connection = "Check your connection or proxy, then try again."
-say_it_another_way = "Try saying it another way."
-# "do_this" is one of those, and "cause" is what the other program said.
-do_this = "{do_this} (the model call failed: {cause})"
-do_this_after_a_retry = "{do_this} (the model call failed after one retry: {cause})"
-unreadable = "The model server could not read the model's reply twice in a row, so I stopped ({cause}). Try again, or pick another model."
-# A sentence behind "too_late", where the model runs on their computer.
+pick_another_model = "Try again, or pick another model."
+# A sentence behind "too_late" or "model_failed", where the model runs on their computer.
 slow_model = "The model on this computer is too slow: pick a smaller model."
 # The same on Linux. "--max-width 1280" is what they write there.
 slow_model_on_linux = "The model on this computer is too slow for this screenshot size: start the Linux client with --max-width 1280 to send smaller screenshots, or pick a smaller model."

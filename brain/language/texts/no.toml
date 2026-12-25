@@ -6,6 +6,7 @@ also = ["nb", "nn"]
 quotes = "«{text}»"
 comma = ", "
 and = "{before} og {last}"
+sentences = "{one} {another}"
 decimal = ","
 date = "{day}. {month}"
 date_with_year = "{day}. {month} {year}"

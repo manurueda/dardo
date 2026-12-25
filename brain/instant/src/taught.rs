@@ -65,12 +65,16 @@ pub fn written(text: &str) -> Option<SpokenShortcut> {
     })
 }
 
-/// The sentence that asks for it.
+/// The sentence that asks for it, for whoever writes it here again: [`written`] reads
+/// one in these two languages.
 pub fn sentence(SpokenShortcut { says, means }: &SpokenShortcut) -> String {
     let mut tongue = Tongue::of(says);
     tongue.hears(means);
-    let when_i_say = tongue.pick(["When I say", "Cuando diga"]);
-    format!("{when_i_say} {}, {means}", tongue.quote(says))
+    let when_i_say = match tongue == Tongue::SPANISH {
+        true => "Cuando diga",
+        false => "When I say",
+    };
+    format!("{when_i_say} {}, {means}", tongue.texts().writing.quoted(says))
 }
 
 /// "Cuando diga correo": what it stands for comes next.
