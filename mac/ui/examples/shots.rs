@@ -3,7 +3,7 @@
 //! that end in "1x" are as on a display with one pixel for each point, and what
 //! stands before "light" or "dark" is the language.
 //!
-//! `cargo run -p dardo-ui --example shots -- <folder>`
+//! `cargo run -p dardo-ui --example shots -- <folder> [en,es]`: in all languages, or in these.
 
 #[cfg(not(target_os = "macos"))]
 fn main() {}
@@ -44,13 +44,24 @@ fn main() {
         visible: screen,
         notch: None,
     };
+    let codes = std::env::args().nth(2);
+    let is_asked = |language: &Written| {
+        let codes = codes.as_deref();
+        codes.is_none_or(|codes| codes.split(',').any(|code| code == language.code()))
+    };
     // `lit`: so many rows down is the one under the pointer.
     let shoot_box = |name: &str, view: &View, own: &Own, lit: usize| {
-        let windows = Windows::new(act.clone(), Rc::new(|| {}), mtm);
-        windows.show(Shown::Box.content(view, own), true);
-        let panel = OffScreen::instead_of(windows.menu_box.open(None, display), mtm);
-        (0..lit).for_each(|_| windows.menu_box.step(1));
-        save(format!("box-{name}"), panel);
+        for language in Written::all().filter(is_asked) {
+            let view = View {
+                shown_in: Some(language),
+                ..view.clone()
+            };
+            let windows = Windows::new(act.clone(), Rc::new(|| {}), mtm);
+            windows.show(Shown::Box.content(&view, own), true);
+            let panel = OffScreen::instead_of(windows.menu_box.open(None, display), mtm);
+            (0..lit).for_each(|_| windows.menu_box.step(1));
+            save(format!("box-{name}-{}", language.code()), panel);
+        }
     };
     let own = samples::own();
     let mut taken = samples::own();
@@ -126,9 +137,8 @@ fn main() {
         }
         view.subviews().iter().find_map(|view| tried(&view, title))
     }
-    // In every language that there is.
     let shoot = |name: &str, window: Window, view: &View, mut own: Own| {
-        for language in Written::all() {
+        for language in Written::all().filter(is_asked) {
             let view = View {
                 shown_in: Some(language),
                 ..view.clone()
