@@ -326,7 +326,8 @@ A crate uses only those below it.
 | `lines` | The lines a model writes, the names of keys, what nearly every app writes on its buttons, the list of elements |
 | `picture` | Pictures of a screen: made, cut, compared, encoded |
 | `text` | What is a letter, a space or the same letter, for whatever must be safe; the languages that Dardo hears, which of them somebody talks in, and how they say stop, yes and no in each |
-| `language` | What Dardo shows and says by itself: a folder for each language, with a file for each place where it is read |
+| `language` | What Dardo shows and says by itself: a file for each language, which becomes a part of the program when it is built |
+| `translate` | Reads those files, says what is wrong in one and what it lacks. It is in no program |
 
 | `mac/` | One job |
 |---|---|
@@ -365,8 +366,11 @@ touches the system decides nothing and is thin, because no test sees it.
 
 **They speak one language and may read another.** What answers them is in the one
 they speak (`Tongue`). What comes by itself, and every window, is in the one they
-chose or else that of their computer (`Language`): `View::shown_in`. Its words are in
-`brain/language`, whole sentences: what has a gap in it is a function.
+chose or else that of their computer (`Written`): `View::shown_in`. Its words are whole
+sentences in `brain/language/texts`, and what has a gap in it takes that by name. No
+language is named in the code: which there are is read from that folder, and how one of
+them quotes, counts, writes a list or a day is in its file.
+[How to add one](docs/languages.md).
 
 **Only what is used.** A setting, a branch or an event nobody needs goes.
 
