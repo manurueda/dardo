@@ -156,7 +156,7 @@ async fn a_model_that_does_not_answer_is_a_failure_and_the_next_one_works() {
             let replies = [Reply::from(ModelError::other("no network")), "Hi!".into()];
             let call = Call::start(ok(&["hello", "hello"]), replies).await;
             call.say().await;
-            let failure = Failure::because("no network");
+            let failure = Failure::because("The model failed: no network");
             assert_eq!(call.news().last(), Some(&News::Failed(failure)));
             call.say().await;
             assert_eq!(call.news().last(), Some(&says("Hi!")));
@@ -171,7 +171,7 @@ async fn a_failed_transcription_is_told_and_the_next_one_works() {
             let words = [Err(SpeechError::Status(500)), Ok("hello".into())];
             let call = Call::start(words, ["Hi!"]).await;
             call.say().await;
-            assert_eq!(call.news().last(), Some(&says("speech-to-text failed: HTTP 500")));
+            assert_eq!(call.news().last(), Some(&says("Transcription failed (HTTP 500).")));
             assert_eq!(
                 call.world.desk.notes.borrow()[1],
                 "NotHeard(\"speech-to-text failed: HTTP 500\")"

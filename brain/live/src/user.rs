@@ -112,9 +112,8 @@ impl User {
         }
         self.show_words(true);
         if let Err(problem) = &self.said {
-            let problem = problem.to_string();
-            self.desk.note(Note::NotHeard(&problem));
-            self.desk.tell(News::Says(problem));
+            self.desk.note(Note::NotHeard(&problem.to_string()));
+            self.desk.tell(News::Says(problem.told(&tongue.texts().hearing)));
         }
         // What the model hears is no yes to the line of a job, so it does not go
         // by itself any more. A stop ends all.

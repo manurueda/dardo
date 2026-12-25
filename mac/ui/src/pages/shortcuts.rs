@@ -112,6 +112,7 @@ fn keep(new: SpokenShortcut, own: &mut Own) {
 #[cfg(test)]
 mod tests {
     use dardo_app::Settings;
+    use dardo_language::Written;
 
     use super::*;
     use crate::testing::samples::with_shortcuts;
@@ -263,7 +264,7 @@ mod tests {
             ("correo", "Escríbelo así: Cuando diga «correo», abre Gmail"),
             (
                 "Cuando diga agenda, abre Notas",
-                "«Agenda» ya significa «abre Calendar»",
+                "«Agenda» ya significa «abre Calendar».",
             ),
         ] {
             seen.own.shortcut = Draft {

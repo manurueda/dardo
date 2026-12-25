@@ -31,6 +31,7 @@ mod tests;
 mod to_do;
 mod tokens;
 mod trace;
+mod unheard;
 mod waiting;
 mod wire;
 mod working;
@@ -44,6 +45,7 @@ use dardo_data::{By, End};
 use dardo_kernel::connection::Message;
 use dardo_kernel::egress::hears_here;
 use dardo_kernel::{Config, SessionClock};
+use dardo_language::ENGLISH;
 use dardo_planner::Ids;
 use dardo_protocol::brain::{
     ClientEvent, ClientState, Incoming, InputTextAppend, LiveStart, SessionCreate, Speaker, TaskId,
@@ -64,6 +66,7 @@ use self::shortcuts::Lesson;
 use self::talk::{About, Talk};
 use self::terms::Terms;
 use self::trace::{Came, Trace, WORDS};
+use self::unheard::Unheard;
 use self::wire::Wire;
 use self::workplace::Workplace;
 use crate::secret::random_hex;
@@ -137,10 +140,14 @@ impl Session {
         let (speech, early) = (shared.services.speech(), early_enabled(config));
         let phrases = config.phrases.clone();
         let place = Rc::new(Workplace::new(shared, clock, terms, wire));
-        let ordered = place.clone();
-        let unread = Rc::new(move |ended, why: &str| {
-            let came = Came::at(ordered.clock.at(ended));
-            ordered.orders("", By::Voice, came).fails(why);
+        let told = place.clone();
+        let unread = Rc::new(move |ended, why: Unheard| {
+            // A short press on the keys was nothing to read.
+            if why != Unheard::NoSound {
+                let came = Came::at(told.clock.at(ended));
+                told.orders("", By::Voice, came).fails(&why.told(&ENGLISH.hearing));
+            }
+            told.client.wire.tell(ev::ERROR, &why.event(&told.texts().hearing));
         });
         let talk = Talk::new(speech, phrases, early, place.client.clone(), said, unread);
         let planning = Rc::new(Planning::new(place.clone()));
@@ -400,8 +407,6 @@ impl Session {
     }
 
     async fn answer_speech(&self, words: &str) -> Result<(), Refusal> {
-        const NOTHING: &str = "No speech heard";
-        const NOT_STARTED: &str = "Speech recognized. Task did not start.";
         // An app that recognizes speech by itself does not say when it began.
         let about = self.talk.about().unwrap_or_else(|| self.about());
         let clock = self.place.clock;
@@ -413,8 +418,8 @@ impl Session {
         // What waited has heard it, so the app may count down again.
         self.place.client.wire.talks(Speaker::User, false);
         if words.is_empty() {
-            self.place.orders("", By::Voice, came).fails(NOTHING);
-            self.place.error(talk::CODE, NOTHING);
+            self.place.orders("", By::Voice, came).fails(ENGLISH.hearing.nothing);
+            self.place.error(unheard::CODE, self.place.texts().hearing.nothing);
         } else if !is_answer {
             let trace = self.place.orders(&words, By::Voice, came);
             if let Some(lesson) = Lesson::read(&words) {
@@ -427,12 +432,13 @@ impl Session {
             };
             match self.begin(wanted, trace).await {
                 Err(Refusal::Bad(why)) => {
-                    crate::log(&format!("push to talk: {NOT_STARTED} {why}"));
-                    let text = Instant::read(&wants, None, false, &self.place);
-                    let told = text.map_or(NOT_STARTED.into(), |text| {
-                        text.give_back(&self.place, NOT_STARTED.into())
-                    });
-                    self.place.error(talk::CODE, &told);
+                    crate::log(&format!("push to talk: {} {why}", ENGLISH.hearing.not_started));
+                    let told = self.place.texts().hearing.not_started.to_owned();
+                    let told = match Instant::read(&wants, None, false, &self.place) {
+                        Some(text) => text.give_back(&self.place, told),
+                        None => told,
+                    };
+                    self.place.error(unheard::CODE, told);
                 }
                 begun => return begun,
             }
