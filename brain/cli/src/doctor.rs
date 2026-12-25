@@ -541,14 +541,14 @@ All good. The brain is running.";
     async fn only_who_asks_for_a_ping_pays_for_one() {
         let word = r#"data: {"choices": [{"delta": {"content": "ok"}}]}"#;
         let server = StubServer::start([Answer::ok(format!("{word}\n\ndata: [DONE]\n\n"))]);
-        let mut config = config(&[("DARDO_OPENAI_COMPATIBLE_BASE_URL", &server.url("/v1"))]);
-        config.provider = "openai-compatible:m".into();
+        let mut config = config(&[("GROQ_API_KEY", "k"), ("DARDO_GROQ_BASE_URL", &server.url("/v1"))]);
+        config.provider = "groq:m".into();
         let quiet = look(&config, &Http::new(), accounts(false, false), vec![], false).await;
         assert!(quiet.ping.is_none());
         assert!(server.requests().is_empty());
         let facts = look(&config, &Http::new(), accounts(false, false), vec![], true).await;
         assert_eq!(server.requests()[0].json()["model"], "m");
         let line = &ping(&config, &facts)[1];
-        assert!(line.starts_with("  openai-compatible:m: ok, first token "), "{line}");
+        assert!(line.starts_with("  groq:m: ok, first token "), "{line}");
     }
 }
