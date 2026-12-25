@@ -204,7 +204,8 @@ mod tests {
                 let _ = brain.attend(ours).await;
             });
             let mut app = App { app, _serving };
-            app.say("session.create", json!({"modes": [mode], "mode": mode}));
+            let wants = json!({"modes": [mode], "mode": mode, "drive_consent": true});
+            app.say("session.create", wants);
             app.until("session.created").await;
             app
         }
@@ -293,6 +294,7 @@ mod tests {
                 let config = Config {
                     provider: "groq:m".into(),
                     live_provider: "groq:m".into(),
+                    drive_allowed: true,
                     env: env.map(|(k, v)| (k.to_owned(), v.to_owned())).into_iter().collect(),
                     base_urls: [("groq".to_owned(), server.url("/v1"))].into(),
                     ..Config::default()
