@@ -50,6 +50,7 @@ impl From<ModelError> for Reply {
 #[derive(Debug, Clone)]
 pub struct Sent {
     pub messages: Vec<Message>,
+    /// So many pictures, with all of them.
     pub images: usize,
 }
 
@@ -92,9 +93,9 @@ impl ScriptedModel {
     fn play<'a>(
         &self,
         messages: Vec<Message>,
-        images: usize,
         timing: &'a StreamTiming,
     ) -> LocalBoxStream<'a, Result<String, ModelError>> {
+        let images = messages.iter().map(|message| message.images.len()).sum();
         self.sent.borrow_mut().push(Sent { messages, images });
         let reply = self.replies.borrow_mut().pop_front().unwrap_or_default();
         let (first, between, tokens) = (reply.before_first, reply.between, reply.tokens);
@@ -128,7 +129,7 @@ impl Model for ScriptedModel {
     }
 
     fn stream<'a>(&'a self, turn: Turn<'a>) -> LocalBoxStream<'a, Result<String, ModelError>> {
-        self.play(turn.messages.to_vec(), turn.images.len(), turn.timing)
+        self.play(turn.messages.to_vec(), turn.timing)
     }
 }
 
@@ -154,8 +155,7 @@ impl Conversation for Rc<ScriptedModel> {
         timing: &'a StreamTiming,
     ) -> LocalBoxStream<'a, Result<String, ModelError>> {
         self.forgot.set(false);
-        let messages = vec![Message::new(Role::User, text)];
-        self.play(messages, images.len(), timing)
+        self.play(vec![Message::new(Role::User, text).showing(images)], timing)
     }
 }
 

@@ -211,7 +211,6 @@ mod tests {
         let messages = [Message::new(Role::User, "go")];
         let turn = Turn {
             messages: &messages,
-            images: &[],
             max_tokens: 9,
             timing: &timing,
         };

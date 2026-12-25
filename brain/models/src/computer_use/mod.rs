@@ -31,7 +31,7 @@ impl Model for ComputerUse {
     }
 
     fn stream<'a>(&'a self, turn: Turn<'a>) -> LocalBoxStream<'a, Result<String, ModelError>> {
-        let screen = turn.images.last().map_or(SCREEN, |f| (f.width, f.height));
+        let screen = turn.shown().map_or(SCREEN, |f| (f.width, f.height));
         let tools = json!([{"computerUse": {"environment": "ENVIRONMENT_DESKTOP"}}]);
         Box::pin(try_stream! {
             // What it writes is talk, not lines: it is said, a line at a time.

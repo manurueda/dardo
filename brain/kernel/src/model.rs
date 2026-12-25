@@ -37,11 +37,13 @@ impl Role {
     }
 }
 
-/// One chat message. Images travel separately ([`Turn::images`]).
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// One chat message.
+#[derive(Debug, Clone)]
 pub struct Message {
     pub role: Role,
     pub content: String,
+    /// What the user shows with it, the newest last.
+    pub images: Vec<Rc<Frame>>,
 }
 
 impl Message {
@@ -49,6 +51,15 @@ impl Message {
         Message {
             role,
             content: content.into(),
+            images: vec![],
+        }
+    }
+
+    /// The same with these pictures.
+    pub fn showing(self, images: &[Rc<Frame>]) -> Message {
+        Message {
+            images: images.to_vec(),
+            ..self
         }
     }
 }
@@ -66,10 +77,17 @@ pub enum Space {
 #[derive(Clone, Copy)]
 pub struct Turn<'a> {
     pub messages: &'a [Message],
-    pub images: &'a [Rc<Frame>],
     pub max_tokens: u32,
     /// Filled in by the adapter while the reply streams.
     pub timing: &'a StreamTiming,
+}
+
+impl<'a> Turn<'a> {
+    /// The newest picture, which is the one that the reply is about.
+    pub fn shown(&self) -> Option<&'a Frame> {
+        let newest = self.messages.iter().rev().find_map(|message| message.images.last());
+        newest.map(|frame| &**frame)
+    }
 }
 
 /// When the parts of one streamed reply happened, so the time on the wire can

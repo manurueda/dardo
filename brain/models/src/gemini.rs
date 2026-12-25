@@ -18,7 +18,7 @@ use serde::Serialize;
 use serde_json::Value;
 
 use crate::endpoint::{Endpoint, count, shown};
-use crate::prompt::{said, system, with_images};
+use crate::prompt::{said, system, written};
 
 /// Room for thinking on top of the turn's own tokens. Gemini counts thinking
 /// against the limit: at level "low" one planner turn spent 53 to 183 tokens
@@ -66,7 +66,7 @@ impl Service {
         self.endpoint.explained(try_stream! {
             let system = system(turn.messages);
             let mut body = Body {
-                contents: with_images(said(turn.messages), turn.images, Content::new),
+                contents: written(said(turn.messages), Content::new),
                 generation_config: Generation::new(turn.max_tokens, self.thinking.get()),
                 system_instruction: (!system.is_empty()).then_some(Content { role: None, parts: vec![Part::Text(&system)] }),
                 tools,

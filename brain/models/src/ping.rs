@@ -23,9 +23,9 @@ pub struct Word {
 /// It costs next to nothing, and tells them nothing of the user: the picture is black.
 pub async fn ping(model: &dyn Model) -> Result<Word, ModelError> {
     let timing = StreamTiming::start();
+    let asks = Message::new(Role::User, "Reply with the single word: ok").showing(&[black()]);
     let turn = Turn {
-        messages: &[Message::new(Role::User, "Reply with the single word: ok")],
-        images: &[black()],
+        messages: &[asks],
         max_tokens: 20,
         timing: &timing,
     };

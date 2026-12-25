@@ -17,7 +17,7 @@ use std::rc::Rc;
 use async_stream::try_stream;
 use dardo_http::image::DataUrl;
 use dardo_kernel::config::Env;
-use dardo_kernel::{Frame, Message, Model, ModelError, Turn};
+use dardo_kernel::{Message, Model, ModelError, Turn};
 use dardo_text::text::strip;
 use futures_util::future::LocalBoxFuture;
 use futures_util::stream::LocalBoxStream;
@@ -30,7 +30,7 @@ use self::problem::Asked;
 use self::server::Server;
 use self::turn::{CodexTurn, MAX_LINES, Said, TOOL};
 use crate::program::{Program, Programs};
-use crate::prompt::{said, system, transcript};
+use crate::prompt::{images, said, system, transcript};
 
 pub const SIGN_IN_HINT: &str = "Run `codex login` in Terminal and choose Sign in with ChatGPT.";
 pub const MISSING: &str = "Dardo could not find a trusted Codex CLI. Install it yourself (see \
@@ -109,7 +109,7 @@ impl Model for ChatGpt {
     fn stream<'a>(&'a self, turn: Turn<'a>) -> LocalBoxStream<'a, Result<String, ModelError>> {
         Box::pin(try_stream! {
             let server = self.server().await?;
-            let ask = |thread_id| Ask { thread_id, input: input(turn.messages, turn.images), effort: &self.effort };
+            let ask = |thread_id| Ask { thread_id, input: input(turn.messages), effort: &self.effort };
             let mut codex = CodexTurn::start(server, &self.thread(turn.messages), ask).await?;
             turn.timing.mark_headers();
             let asked = if self.model.is_empty() { Asked::Nothing } else { Asked::Model(&self.model) };
@@ -195,14 +195,14 @@ enum Input<'a> {
     Text { text: String, text_elements: [(); 0] },
 }
 
-fn input<'a>(messages: &[Message], images: &'a [Rc<Frame>]) -> Vec<Input<'a>> {
+fn input(messages: &[Message]) -> Vec<Input<'_>> {
     let said: Vec<&Message> = said(messages).filter(|m| !m.content.is_empty()).collect();
     let text = match said.as_slice() {
         [] => "Look at the screen and choose the next commands.".into(),
         [one] => one.content.clone(),
         several => transcript(several.iter().copied()),
     };
-    let images = images.iter().map(|f| Input::Image { url: DataUrl(f) });
+    let images = images(messages).map(|f| Input::Image { url: DataUrl(f) });
     images
         .chain([Input::Text {
             text,
@@ -597,7 +597,6 @@ mod tests {
         let (one, two) = (StreamTiming::start(), StreamTiming::start());
         let turn = |timing| Turn {
             messages: &messages,
-            images: &[],
             max_tokens: 800,
             timing,
         };
@@ -621,7 +620,6 @@ mod tests {
             let (timing, messages) = (StreamTiming::start(), [Message::new(User, "go")]);
             let turn = Turn {
                 messages: &messages,
-                images: &[],
                 max_tokens: 800,
                 timing: &timing,
             };

@@ -19,7 +19,7 @@ use serde_json::{Map, Value, json};
 
 use crate::endpoint::{Endpoint, count, shown, told};
 use crate::manners::{Manner, Manners};
-use crate::prompt::with_images;
+use crate::prompt;
 use crate::thoughts::Thoughts;
 
 pub struct OpenAiCompatible {
@@ -57,7 +57,7 @@ impl OpenAiCompatible {
         try_stream! {
             let body = Body {
                 model: &self.model,
-                messages: with_images(turn.messages, turn.images, |role, text, images| {
+                messages: prompt::written(turn.messages, |role, text, images| {
                     ChatMessage::new(role, text, images, self.picture)
                 }),
                 stream: true,

@@ -15,7 +15,7 @@ use serde_json::{Map, Value};
 
 use crate::endpoint::{Endpoint, count, told};
 use crate::manners::{Manner, Manners};
-use crate::prompt::with_images;
+use crate::prompt::written;
 
 pub struct OpenAiResponses {
     model: String,
@@ -37,7 +37,7 @@ impl OpenAiResponses {
         try_stream! {
             let body = Body {
                 model: &self.model,
-                input: with_images(turn.messages, turn.images, Item::new),
+                input: written(turn.messages, Item::new),
                 stream: true,
                 store: false,
                 max_output_tokens: manner.max_tokens,

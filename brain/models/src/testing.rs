@@ -40,11 +40,11 @@ pub async fn reply_to(
     images: &[Rc<Frame>],
     timing: &StreamTiming,
 ) -> Result<Vec<String>, ModelError> {
-    let messages = [Message::new(Role::System, "SYS"), Message::new(Role::User, text)];
+    let asks = Message::new(Role::User, text).showing(images);
+    let messages = [Message::new(Role::System, "SYS"), asks];
     model
         .stream(Turn {
             messages: &messages,
-            images,
             max_tokens: 800,
             timing,
         })

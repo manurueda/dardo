@@ -17,7 +17,7 @@ use serde_json::{Map, Value};
 
 use crate::endpoint::{Endpoint, count};
 use crate::manners::{Manner, Manners};
-use crate::prompt::{said, system, with_images};
+use crate::prompt::{said, system, written};
 
 /// Goes with every request.
 pub const VERSION: (&str, &str) = ("anthropic-version", "2026-10-21");
@@ -43,7 +43,7 @@ impl Anthropic {
             let body = Body {
                 model: &self.model,
                 max_tokens: manner.max_tokens,
-                messages: with_images(said(turn.messages), turn.images, Content::new),
+                messages: written(said(turn.messages), Content::new),
                 stream: true,
                 system: system(turn.messages),
                 thinking: manner.thinking,
