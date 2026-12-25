@@ -11,6 +11,7 @@ async-stream.workspace = true
 dardo-http.workspace = true
 dardo-kernel.workspace = true
 dardo-lines.workspace = true
+dardo-providers.workspace = true
 dardo-text.workspace = true
 futures-util.workspace = true
 regex.workspace = true

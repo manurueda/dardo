@@ -12,6 +12,7 @@ testing = []
 
 [dependencies]
 dardo-protocol.workspace = true
+dardo-providers.workspace = true
 dardo-text.workspace = true
 futures-util.workspace = true
 serde.workspace = true

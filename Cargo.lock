@@ -690,6 +690,7 @@ name = "dardo-kernel"
 version = "0.0.0"
 dependencies = [
  "dardo-protocol",
+ "dardo-providers",
  "dardo-text",
  "futures-util",
  "serde",
@@ -790,6 +791,7 @@ dependencies = [
  "dardo-http",
  "dardo-kernel",
  "dardo-lines",
+ "dardo-providers",
  "dardo-text",
  "futures-util",
  "regex",
@@ -833,6 +835,10 @@ dependencies = [
  "serde",
  "serde_json",
 ]
+
+[[package]]
+name = "dardo-providers"
+version = "0.0.0"
 
 [[package]]
 name = "dardo-readme"

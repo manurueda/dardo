@@ -98,7 +98,7 @@ fn key(vendor: &str, config: &Config) -> Key {
         Err(_) if vendor == "openai-compatible" => Ok(None),
         Err(missing) => Err(SpeechError::MissingKey {
             service: missing.of,
-            // Of one like Groq the settings know nothing by themselves.
+            // Without one when the settings name it nowhere.
             env: missing.variable.unwrap_or_else(|| format!("keys.{vendor}")),
         }),
     }
@@ -194,11 +194,12 @@ mod tests {
 
     #[test]
     fn what_cannot_be_made_is_an_error_of_the_settings() {
-        let config = config(&[
+        let mut config = config(&[
             ("DARDO_WHISPER_LOCAL_BASE_URL", "http://192.168.1.20:8178/v1"),
             // Lets other services use plain http, and not this one.
             ("DARDO_ALLOW_CLEARTEXT_BASE_URL", "1"),
         ]);
+        config.base_urls.insert("groq".into(), String::new());
         for (spec, why) in [
             ("nonsense", "unknown STT 'nonsense'"),
             ("claude-code:", "unknown STT 'claude-code:'"),
@@ -245,14 +246,14 @@ mod tests {
 
     #[tokio::test]
     async fn a_service_without_its_key_says_which() {
-        let mut config = config(&[("DARDO_GROQ_BASE_URL", "https://groq.example/v1")]);
+        let mut config = Config::default();
         // As `[keys] deepseek = "MY_KEY"` does.
         config.key_envs.get_mut("deepseek").unwrap().insert(0, "MY_KEY".into());
         for (spec, service, env) in [
             ("openai:gpt-transcribe", "OpenAI", "OPENAI_API_KEY"),
             ("gemini:", "Gemini", "GEMINI_API_KEY"),
             ("deepseek:asr", "DeepSeek", "MY_KEY"),
-            ("groq:whisper-large", "Groq", "keys.groq"),
+            ("groq:whisper-large", "Groq", "GROQ_API_KEY"),
         ] {
             let answer = make(spec, &config, &Http::new())
                 .unwrap()

@@ -5,6 +5,7 @@
 //! Keys are never stored here. The settings only name the environment
 //! variable that holds each key.
 
+mod access;
 mod address;
 mod env;
 mod keys;
@@ -22,6 +23,7 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
+pub use dardo_providers::{bare_model, split_spec};
 use dardo_text::tongue::Tongue;
 use serde::{Deserialize, Serialize};
 
@@ -30,11 +32,12 @@ use crate::model::Space;
 use crate::online::Online;
 use crate::phrases::Phrases;
 use crate::shared::Shared;
-use address::BASE_URLS;
+pub use access::Access;
+use address::usual_addresses;
 pub use address::{is_loopback, is_loopback_url};
 pub use env::{Env, is_same_name};
-use keys::KEY_ENVS;
-pub use keys::{MissingKey, bare_model, key_vendor, split_spec};
+use keys::usual_variables;
+pub use keys::{MissingKey, key_vendor};
 pub use load::Sources;
 pub use remembered::Remembered;
 pub use shortcuts::{SpokenShortcut, SpokenShortcuts};
@@ -278,11 +281,8 @@ impl Default for Config {
             data_dir: PathBuf::new(),
             app_notes: true,
             updates: true,
-            base_urls: BASE_URLS.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(),
-            key_envs: KEY_ENVS
-                .iter()
-                .map(|(k, v)| (k.to_string(), v.iter().map(|s| s.to_string()).collect()))
-                .collect(),
+            base_urls: usual_addresses(),
+            key_envs: usual_variables(),
             phrases: Phrases::default(),
             to_do: ToDo::default(),
             remembered: Remembered::default(),

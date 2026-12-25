@@ -1,24 +1,21 @@
 //! Where a service is, and whether that is this computer.
 
+use std::collections::BTreeMap;
 use std::net::{IpAddr, Ipv6Addr};
 
 use url::Url;
 
 use super::{Config, ConfigError};
 
-pub(super) const BASE_URLS: &[(&str, &str)] = &[
-    ("openai", "https://api.openai.com/v1"),
-    ("anthropic", "https://api.anthropic.com/v1"),
-    ("gemini", "https://generativelanguage.googleapis.com/v1beta"),
-    ("openrouter", "https://openrouter.ai/api/v1"),
-    ("deepseek", "https://api.deepseek.com"),
-    ("vercel", "https://ai-gateway.vercel.sh/v1"),
-    ("ollama", "http://localhost:11434/v1"),
-    ("lmstudio", "http://localhost:1234/v1"),
-    ("vllm", "http://localhost:8000/v1"),
-    ("openai-compatible", "http://localhost:8000/v1"),
-    ("whisper-local", "http://127.0.0.1:8178/v1"),
-];
+/// It only listens, so it is none of the providers.
+const WHISPER_SERVER: (&str, &str) = ("whisper-local", "http://127.0.0.1:8178/v1");
+
+/// Where everybody is before the settings say anything else.
+pub(super) fn usual_addresses() -> BTreeMap<String, String> {
+    let providers = dardo_providers::all().filter_map(|provider| Some((provider.id, provider.address()?)));
+    let all = providers.chain([WHISPER_SERVER]);
+    all.map(|(id, address)| (id.to_owned(), address.to_owned())).collect()
+}
 
 impl Config {
     /// The vendor's address, checked: keys and screenshots go there.

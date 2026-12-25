@@ -16,6 +16,7 @@ members = [
   "brain/lines",
   "brain/instant",
   "brain/data",
+  "brain/providers",
   "brain/kernel",
   "brain/http",
   "brain/picture",
@@ -58,6 +59,7 @@ dardo-gate = { path = "brain/gate" }
 dardo-text = { path = "brain/text" }
 dardo-language = { path = "brain/language" }
 dardo-lines = { path = "brain/lines" }
+dardo-providers = { path = "brain/providers" }
 dardo-kernel = { path = "brain/kernel" }
 dardo-http = { path = "brain/http" }
 dardo-picture = { path = "brain/picture" }

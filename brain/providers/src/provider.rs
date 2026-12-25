@@ -1,0 +1,132 @@
+//! What the table says of one who offers models.
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Provider {
+    /// As it is written before the model, and in the settings: `openai`.
+    pub id: &'static str,
+    /// What else is written for it before the model.
+    pub also: &'static [&'static str],
+    /// As people know it.
+    pub name: &'static str,
+    /// Who gets what the model is sent, as people know them.
+    pub company: &'static str,
+    /// They hand it on to somebody else, whom the name of the model tells:
+    /// `google/gemini-3.1-flash-lite`.
+    pub passes_on: bool,
+    pub at: At,
+    pub key: Option<Key>,
+    pub speaks: Speaks,
+    /// The model to start with: it sees, and it answers soon. `None`: only the
+    /// user knows one.
+    pub start: Option<&'static str>,
+}
+
+/// Where it is.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum At {
+    /// At an address of the company's.
+    Web(&'static str),
+    /// The same, but a part of it is only the user's: `<` and `>` stand around
+    /// the name of that part.
+    Theirs(&'static str),
+    /// Where the provider of that name is, with the same key.
+    With(&'static str),
+    /// A server that the user runs: where it listens by itself, and what starts it.
+    Own { address: &'static str, start: &'static str },
+    /// A program of the company's on this computer, signed in to the user's plan.
+    Program,
+}
+
+/// A key, as the settings and people name it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Key {
+    /// As `[keys]` in the settings names it.
+    pub id: &'static str,
+    /// Whose it is, as people write it. That is not always the company: Google
+    /// calls its own a Gemini key.
+    pub of: &'static str,
+    /// The variables that may hold it. The first one that is set counts.
+    pub variables: &'static [&'static str],
+    /// The header that it goes in, alone. `None`: `authorization: Bearer`.
+    pub header: Option<&'static str>,
+    /// Where one makes it. `None`: whoever runs the server did.
+    pub page: Option<&'static str>,
+}
+
+/// The protocol, with what is different about it there.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Speaks {
+    /// Chat Completions, which most speak.
+    Chat(Chat),
+    /// OpenAI's Responses.
+    Responses(&'static [Thinking]),
+    /// Anthropic's Messages.
+    Messages(&'static [Thinking]),
+    /// Gemini's own.
+    Gemini,
+    /// The same, with a model that was made to use a computer.
+    GeminiComputer,
+    /// Claude Code, kept running.
+    ClaudeCode,
+    /// Codex, through its app server.
+    Codex,
+}
+
+/// What somebody takes of Chat Completions: no two take quite the same.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Chat {
+    pub thinking: &'static [Thinking],
+    /// It takes a temperature of ours.
+    pub temperature: bool,
+    /// It takes the question how much a reply used.
+    pub usage: bool,
+    /// Its name for the longest that a reply may be.
+    pub longest: &'static str,
+    pub picture: Picture,
+    /// Every model of it points on the grid of 0 to 1000.
+    pub on_grid: bool,
+    /// Goes with every request.
+    pub header: Option<(&'static str, &'static str)>,
+}
+
+/// How a picture is written.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Picture {
+    /// `{"url": "data:…"}`, as OpenAI has it.
+    Object,
+    /// The address alone.
+    Text,
+    /// As an object that asks for all of it: otherwise it is made small first.
+    Whole,
+}
+
+/// How little a model is asked to think before it writes. Whoever has more than
+/// one of these is asked with the first that the model does not refuse.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Thinking {
+    /// Goes on top of the request, as one JSON object.
+    pub fields: &'static str,
+    /// It thinks all the same, so its reply needs room for that.
+    pub thinks: bool,
+}
+
+impl Provider {
+    /// A server that the user runs, on this computer or on another.
+    pub fn is_their_own(&self) -> bool {
+        matches!(self.at, At::Own { .. })
+    }
+
+    /// Without its key it answers nothing. A server of the user's may do without.
+    pub fn needs_key(&self) -> bool {
+        self.key.is_some() && !self.is_their_own()
+    }
+
+    /// Where it is before the settings say anything else. `None`: there is no
+    /// address, or a part of it is missing.
+    pub fn address(&self) -> Option<&'static str> {
+        match self.at {
+            At::Web(address) | At::Own { address, .. } => Some(address),
+            At::Theirs(_) | At::With(_) | At::Program => None,
+        }
+    }
+}

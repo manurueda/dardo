@@ -1,24 +1,33 @@
 //! Whose key a model needs, and which variable holds it.
 
+use std::collections::BTreeMap;
 use std::fmt;
+
+use dardo_providers::{Key, all, find, split_spec};
 
 use super::Config;
 
-/// Which variables hold each vendor's key, tried in order.
-pub(super) const KEY_ENVS: &[(&str, &[&str])] = &[
-    ("openai", &["OPENAI_API_KEY"]),
-    ("anthropic", &["ANTHROPIC_API_KEY", "CLAUDE_API_KEY"]),
-    ("gemini", &["GEMINI_API_KEY", "GOOGLE_API_KEY"]),
-    ("openrouter", &["OPENROUTER_API_KEY"]),
-    ("deepseek", &["DEEPSEEK_API_KEY"]),
-    ("vercel", &["AI_GATEWAY_API_KEY"]),
-    ("openai-compatible", &["OPENAI_COMPATIBLE_API_KEY"]),
-    // Only Ollama's own variable: a key meant for another server never goes to
-    // Ollama's address.
-    ("ollama", &["OLLAMA_API_KEY"]),
-    ("typesafe", &["TYPESAFE_API_KEY"]),
-    ("dashscope", &["DASHSCOPE_API_KEY"]),
+/// Keys of services that only judge or only talk: what the settings call one,
+/// whose it is, and its variable.
+const OTHERS: [(&str, &str, &str); 2] = [
+    ("typesafe", "TypeSafe", "TYPESAFE_API_KEY"),
+    // For Live with a Qwen.
+    ("dashscope", "Qwen Cloud", "DASHSCOPE_API_KEY"),
 ];
+
+/// Which variables hold each key, tried in order.
+pub(super) fn usual_variables() -> BTreeMap<String, Vec<String>> {
+    let owned = |names: &[&str]| names.iter().map(|name| name.to_string()).collect();
+    let providers = keys().map(|key| (key.id.to_owned(), owned(key.variables)));
+    let others = OTHERS
+        .iter()
+        .map(|(id, _, variable)| (id.to_string(), owned(&[variable])));
+    providers.chain(others).collect()
+}
+
+fn keys() -> impl Iterator<Item = Key> {
+    all().filter_map(|provider| provider.key)
+}
 
 /// A key that a service needs and nobody set.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -76,46 +85,27 @@ impl Config {
 /// Whose key it is, as people write it. That is not always the company: Google
 /// calls its own a Gemini key.
 fn owner(vendor: &str) -> &str {
-    match vendor {
-        "openai" => "OpenAI",
-        "anthropic" => "Anthropic",
-        "gemini" => "Gemini",
-        "openrouter" => "OpenRouter",
-        "deepseek" => "DeepSeek",
-        "vercel" => "Vercel AI Gateway",
-        "groq" => "Groq",
-        "typesafe" => "TypeSafe",
-        "dashscope" => "Qwen Cloud",
-        other => other,
-    }
-}
-
-/// `"openrouter:google/gemini-3.1-flash-lite"` as `("openrouter", "google/gemini-3.1-flash-lite")`.
-pub fn split_spec(spec: &str) -> (String, &str) {
-    let (vendor, rest) = spec.split_once(':').unwrap_or((spec, ""));
-    (vendor.trim().to_lowercase(), rest.trim())
-}
-
-/// The name of a model without the `models/` that Google writes before it.
-pub fn bare_model(name: &str) -> &str {
-    name.strip_prefix("models/").unwrap_or(name)
+    let provider = keys().find(|key| key.id == vendor).map(|key| key.of);
+    let other = || OTHERS.iter().find(|(id, ..)| *id == vendor).map(|(_, of, _)| *of);
+    provider.or_else(other).unwrap_or(vendor)
 }
 
 /// The vendor whose key `spec` needs. `None`: it needs no key, because it runs
 /// on this computer, its own program is signed in, or it is no model at all.
 pub fn key_vendor(spec: &str) -> Option<String> {
     let (vendor, rest) = split_spec(spec);
+    if let Some(provider) = find(&vendor) {
+        let key = provider.key.filter(|_| provider.needs_key());
+        return key.map(|key| key.id.into());
+    }
     let key = match vendor.as_str() {
         "local" | "heuristic" | "none" | "fake" | "off" => return None,
         "parakeet" | "canary" | "whisper" | "cohere" | "nemotron" | "whisper-local" => return None,
-        "ollama" | "lmstudio" | "vllm" | "openai-compatible" => return None,
-        "chatgpt" | "codex" | "claude-code" => return None,
         "structured" => return key_vendor(rest),
         "jev" | "typesafe" if rest.starts_with("openrouter:") => "openrouter",
         "jev" => "typesafe",
-        "openai-responses" | "openai-realtime" | "realtime" | "openai-decisions" | "decisions" => "openai",
-        "claude" => "anthropic",
-        "google" | "gemini-live" | "gemini-duplex" | "gemini-computer-use" | "gemini-decision" => "gemini",
+        "openai-realtime" | "realtime" | "openai-decisions" | "decisions" => "openai",
+        "gemini-live" | "gemini-duplex" | "gemini-decision" => "gemini",
         "qwen" | "qwen-omni" => "dashscope",
         _ => return Some(vendor),
     };
@@ -134,8 +124,9 @@ mod tests {
             ("gemini", "no Gemini API key (set GEMINI_API_KEY)"),
             ("vercel", "no Vercel AI Gateway API key (set AI_GATEWAY_API_KEY)"),
             ("dashscope", "no Qwen Cloud API key (set DASHSCOPE_API_KEY)"),
+            ("moonshot", "no Kimi API key (set MOONSHOT_API_KEY)"),
             // The settings name no variable for it, so there is none to set.
-            ("groq", "no Groq API key"),
+            ("someco", "no someco API key"),
         ] {
             assert_eq!(config.key_of(vendor).unwrap_err().to_string(), usual);
         }
@@ -150,12 +141,11 @@ mod tests {
         assert_eq!(config.missing_key("openai-responses:x"), None);
     }
 
-    /// Whoever gets a variable of their own here gets a name of their own too.
+    /// "no Gemini API key" and never "no gemini API key".
     #[test]
     fn every_key_is_somebodys() {
-        for (vendor, _) in KEY_ENVS {
-            let is_needed = key_vendor(vendor).is_some();
-            assert_eq!(owner(vendor) != *vendor, is_needed, "{vendor}");
+        for vendor in usual_variables().keys() {
+            assert_ne!(owner(vendor), vendor);
         }
     }
 
@@ -170,22 +160,19 @@ mod tests {
             ("jev:small", Some("typesafe")),
             ("jev:openrouter:some/model", Some("openrouter")),
             ("openrouter:x/y", Some("openrouter")),
-            // Its key and address both come from the settings.
             ("groq:whisper-large", Some("groq")),
+            ("grok:grok-4.7", Some("xai")),
+            ("stepfun-plan:x", Some("stepfun")),
+            ("qwen:x", Some("dashscope")),
+            // Its key and its address both come from the settings.
+            ("someco:x", Some("someco")),
+            ("llama.cpp:x", None),
+            ("codex", None),
             ("cohere:transcribe-2-nano", None),
             ("claude-code:", None),
             ("fake:demo", None),
         ] {
             assert_eq!(key_vendor(spec).as_deref(), vendor, "{spec}");
         }
-    }
-
-    #[test]
-    fn specs_split_at_the_first_colon() {
-        assert_eq!(
-            split_spec("OpenRouter: google/x:free"),
-            ("openrouter".into(), "google/x:free")
-        );
-        assert_eq!(split_spec("local"), ("local".into(), ""));
     }
 }
