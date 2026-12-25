@@ -272,10 +272,10 @@ mod tests {
     #[test]
     fn a_key_is_saved_for_a_service_or_for_one_server() {
         let names = whose_keys();
-        for name in ["openai", "typesafe", "dashscope", "vllm", "openai-compatible"] {
+        for name in ["openai", "typesafe", "dashscope", "ollama", "vllm", "openai-compatible"] {
             assert!(names.contains(name), "{name}");
         }
-        assert!(!names.contains("claude-code") && !names.contains("ollama"));
+        assert!(!names.contains("claude-code") && !names.contains("chatgpt"));
     }
 
     /// "no Gemini API key" and never "no gemini API key".
