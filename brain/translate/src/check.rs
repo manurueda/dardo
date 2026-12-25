@@ -271,17 +271,17 @@ one = \"n = 1\"
 
 [room]
 \"window.quit\" = 8
-\"window.took\" = 12
+\"window.took\" = 8
 
 [window]
 quit = \"Quit\"
 updated = \"Updated to {version}\"
-took = \"It took {ms} ms\"
 steps.one = \"{count} step\"
 steps.other = \"{count} steps\"
 waits.one = \"A minute\"
 waits.other = \"{count} minutes\"
 tried = true
+took = \"{ms} ms\"
 ";
 
     /// What is said of a variant of English with these lines in it.
@@ -334,8 +334,8 @@ tried = true
                 "quit: it is 10 letters long, and there is room for 8",
             ),
             (
-                "took = \"Dauerte {ms} ms\"",
-                "took: it is 14 letters long, and there is room for 12",
+                "took = \"nach {ms} ms\"",
+                "took: it is 11 letters long, and there is room for 8",
             ),
         ] {
             assert_eq!(told(line), [format!("xx.toml:5: window.{what}")], "{line}");
@@ -361,7 +361,7 @@ tried = true
             let english = ENGLISH.replace(there, instead);
             let mistakes = Languages::of(&[("en", &english)]).unwrap().check();
             let mistakes: Vec<_> = mistakes.iter().map(Mistake::to_string).collect();
-            assert!(mistakes.contains(&format!("en.toml:26: window.{told}")), "{mistakes:?}");
+            assert!(mistakes.contains(&format!("en.toml:27: window.{told}")), "{mistakes:?}");
         }
     }
 
