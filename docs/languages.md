@@ -15,6 +15,8 @@ is the English text that it was made from. What it is for stands over the same n
 - After a number a word can have more than one form: `seconds.one` and `seconds.other`, and in Polish
   `seconds.few` too. `[language.forms]` at the top of the file says which number has which. `none` is the text
   for where there is nobody and nothing. `{count}` can be in any of them, or in none: "a second" needs no 1.
+  Where English has `other` alone, nothing changes with the number, and one text is enough for you too. When your
+  language does change there, add the form: `today.one = "hasta la {time}"` in Spanish, for one o'clock.
 - A `"` in a text is written `\"`. A text is on one line, however long it is, and has no "—" in it.
 - What macOS has a name for, such as its settings and its keys, is called as macOS calls it.
 - What one can say to Dardo is an order that it has to understand, in the quotes of your language. It

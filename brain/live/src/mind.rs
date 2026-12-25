@@ -32,6 +32,7 @@ use crate::kept::Kept;
 use crate::plan::still_on_it;
 use crate::reply::{BROKEN_OFF, Halt, Limits, Reply, asks, read, run};
 use crate::sight::Sight;
+use crate::thinking::Thinking;
 use crate::tools::Tools;
 use crate::user::Request;
 use crate::waiting::Waiting;
@@ -103,6 +104,7 @@ pub struct Mind {
     pub done: Option<String>,
     /// It does nothing now, for the user to look.
     pub gives_time: Rc<Cell<bool>>,
+    pub thinking: Rc<Thinking>,
     pub tools: Tools,
     eyes: Eyes,
     /// Whether the model can be reached.
@@ -157,7 +159,14 @@ impl Answer {
 }
 
 impl Mind {
-    pub fn new(model: Box<dyn Conversation>, tools: Tools, eyes: Eyes, online: Online, most_steps: usize) -> Mind {
+    pub fn new(
+        model: Box<dyn Conversation>,
+        tools: Tools,
+        eyes: Eyes,
+        online: Online,
+        thinking: Rc<Thinking>,
+        most_steps: usize,
+    ) -> Mind {
         tools.are_for(model.name());
         Mind {
             model,
@@ -165,6 +174,7 @@ impl Mind {
             kept: Kept::default(),
             done: None,
             gives_time: Rc::default(),
+            thinking,
             tools,
             eyes,
             online,
@@ -430,7 +440,9 @@ impl Mind {
             if reply.only_waits() {
                 // A noise breaks nothing off.
                 self.gives_time.set(true);
+                self.thinking.waits(waiting.is_long());
                 let seen = waiting.goes_on(&self.eyes, &self.sight).await;
+                self.thinking.waits(false);
                 self.gives_time.set(false);
                 let Some(seen) = seen else {
                     return Ok(Answer::Blocked(Obstacle::NeverComes));
@@ -511,9 +523,11 @@ impl Mind {
         }
         // A noise breaks nothing off.
         self.gives_time.set(true);
+        self.thinking.waits(true);
         // It stops at what nobody reads any more.
         let _ = self.model.ready().await;
         self.online.comes().await;
+        self.thinking.waits(false);
         self.gives_time.set(false);
     }
 

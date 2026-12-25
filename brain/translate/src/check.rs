@@ -176,17 +176,19 @@ impl Languages {
         for text in self.english().texts() {
             let room = self.english().room(text.place);
             let needed = text.needed(&language.rules);
-            let (there, missing): (Vec<_>, Vec<_>) = needed
+            let there = needed.iter().find_map(|(form, _)| language.said(&form.of(text.place)));
+            let is_missing = |form: Form| text.places(form).iter().all(|place| language.said(place).is_none());
+            let missing: Vec<_> = needed
                 .iter()
-                .map(|(form, _)| form.of(text.place))
-                .partition(|place| language.said(place).is_some());
+                .filter(|(form, _)| is_missing(*form))
+                .filter_map(|(form, _)| form.of(text.place).pop())
+                .collect();
             // Then all of it is shown in English.
-            if let (Some(said), false) = (there.first().and_then(|place| language.said(place)), missing.is_empty()) {
-                let forms: Vec<_> = missing.iter().filter_map(|place| place.last()).cloned().collect();
+            if let (Some(said), false) = (there, missing.is_empty()) {
                 mistakes.push(mistake(
                     language,
                     said,
-                    &format!("the form {} is missing", forms.join(", ")),
+                    &format!("the form {} is missing", missing.join(", ")),
                 ));
             }
             for (form, numbers) in needed {
@@ -289,6 +291,7 @@ waits.other = \"{count} minutes\"
 tried = true
 took = \"{ms} ms\"
 say = \"Say {drawn_yes} or {drawn_no}\"
+until.other = \"until {time}\"
 ";
 
     /// What is said of a variant of English with these lines in it.
@@ -309,6 +312,8 @@ say = \"Say {drawn_yes} or {drawn_no}\"
             "updated = \"Cancel·la {version}\"",
             "quit = \"終わりだ\"",
             "say = \"{drawn_yes}か{drawn_no}と言って\"",
+            "until.other = \"bis {time}\"",
+            "until.one = \"hasta la {time}\"\nuntil.other = \"hasta las {time}\"",
         ] {
             assert_eq!(told(lines), [""; 0], "{lines}");
         }
@@ -325,6 +330,11 @@ say = \"Say {drawn_yes} or {drawn_no}\"
             ("tried = true", "tried: the English texts have none of this name"),
             ("updated = \"Jetzt da\"", "updated: {version} is missing"),
             ("steps.one = \"Schritt\"", "steps.one: the form other is missing"),
+            (
+                "until.one = \"hasta la {time}\"",
+                "until.one: the form other is missing",
+            ),
+            ("until.other = \"bis\"", "until.other: {time} is missing"),
             (
                 "updated = \"{version} {day}\"",
                 "updated: {day} is not in the English one",
@@ -363,6 +373,11 @@ say = \"Say {drawn_yes} or {drawn_no}\"
     #[test]
     fn a_wrong_name_in_the_english_file_is_found_as_well() {
         for (there, instead, told) in [
+            (
+                "steps.one = \"{count} step\"\n",
+                "",
+                "steps.other: the form one is missing",
+            ),
             (
                 "steps.one = \"{count} step\"\nsteps.other",
                 "steps",

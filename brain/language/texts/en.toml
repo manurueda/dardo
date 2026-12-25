@@ -130,6 +130,21 @@ thinks = "This light: I'm thinking"
 offline = "Red wifi: no internet. I'll go on when it's back."
 muted = "Dim: I'm muted. Press {drawn_keys} to talk."
 
+# How much is used of what their plan with Claude lets them use in a week, or in some hours. "until" is one of
+# [clock.until]: "until Monday 7:00 AM".
+[limits]
+# Beside the icon in the menu bar, where there is very little room.
+percent = "{percent}%"
+# In the box, at the right of the word "Claude".
+used = "{percent}% used, {until}"
+# All of it, under the pointer.
+of_the_week = "Claude usage: {percent}% of this week, {until}"
+of_hours.one = "Claude usage: {percent}% of this hour, {until}"
+of_hours.other = "Claude usage: {percent}% of these {count} hours, {until}"
+# A switch in the settings, and what stands below it when there is no number.
+shows = "Show my Claude usage in the menu bar"
+no_plan = "Only with a Claude plan"
+
 # What Dardo tells of itself beside the companion, and in the box: what is missing, what did not work, what goes on.
 # "short" is one line beside the companion, and "full" is all of it for who wants to read it.
 [notices]
@@ -700,6 +715,20 @@ yesterday = "Yesterday"
 seconds = "{number} s"
 minutes = "{number} min"
 hours = "{number} h"
+
+# The end of [limits]: when what they may use of Claude begins anew. "time" is as their Mac writes it: "07:00",
+# "7:00 AM". The whole of it is one text for each day, so that your language can bend the day as it has to. English has
+# only `other`, since it says the same after every hour. Yours needs only that one too, unless it has another word before
+# one o'clock: then add the form for it, as Spanish does ("hasta la 1:00", "hasta las 2:00").
+[clock.until]
+today.other = "until {time}"
+monday.other = "until Monday {time}"
+tuesday.other = "until Tuesday {time}"
+wednesday.other = "until Wednesday {time}"
+thursday.other = "until Thursday {time}"
+friday.other = "until Friday {time}"
+saturday.other = "until Saturday {time}"
+sunday.other = "until Sunday {time}"
 
 # What Dardo says before it does something, in one plain sentence, as somebody says it who is about to do it. Often it
 # only counts down to it, and this is all that they read. Where it has to wait for their yes, "asked" makes a question
@@ -1452,6 +1481,15 @@ is_better = "Better"
 today = "{number}, today"
 yesterday = "{number}, yesterday"
 dated = "{number}, {date}"
+
+[news."0.4.87"]
+date = 2026-12-25
+# "General" is the page of the settings: `general` in [window].
+new.claude_usage.does = "Your Claude usage in the menu bar: turn it on in General"
+# The arrow is Dardo's own, beside their mouse.
+better.arrow_thinks = "The arrow shows when Dardo thinks, also between two steps"
+# A list that drops down in a form, as the one of the countries.
+better.reads_lists = "In a form it knows what a list says, even one that looks empty"
 
 [news."0.4.86"]
 date = 2026-12-25

@@ -53,9 +53,17 @@ impl Clock {
     }
 
     pub fn time(&self, then: f64) -> String {
-        let minutes = (self.here(then).rem_euclid(DAY) / 60.0) as u32;
-        let writing = &self.texts().writing;
-        writing.time(minutes / 60, minutes % 60, self.is_twelve_hours)
+        let [hour, minute] = self.hour_and_minute(then);
+        self.texts().writing.time(hour, minute, self.is_twelve_hours)
+    }
+
+    /// "until Monday 07:00". Of today it is only the hour.
+    pub fn until(&self, then: f64) -> String {
+        let date = self.date(then);
+        // The first day of 1970 was a Thursday.
+        let day = (date != self.today()).then(|| (date + 3).rem_euclid(7) as usize);
+        self.texts()
+            .until(day, self.hour_and_minute(then), self.is_twelve_hours)
     }
 
     /// How long something was.
@@ -75,6 +83,11 @@ impl Clock {
 
     fn texts(&self) -> &'static Texts {
         texts(self.language)
+    }
+
+    fn hour_and_minute(&self, then: f64) -> [u32; 2] {
+        let minutes = (self.here(then).rem_euclid(DAY) / 60.0) as u32;
+        [minutes / 60, minutes % 60]
     }
 
     fn here(&self, then: f64) -> f64 {
@@ -159,6 +172,26 @@ mod tests {
         assert_eq!(in_spanish(new_york).time(NOW), "10:04 a. m.");
         assert_eq!(new_york.time(1_782_057_600.0), "12:00 PM");
         assert_eq!(new_york.day_name(1_782_057_600.0), "Jun 21");
+    }
+
+    #[test]
+    fn it_says_until_when_with_the_day_unless_that_is_today() {
+        let clock = madrid();
+        assert_eq!(clock.until(NOW + 2.0 * HOUR), "until 18:04");
+        // It is Tuesday, and midnight is in 7 hours and 56 minutes.
+        let midnight = NOW + 8.0 * HOUR - 4.0 * 60.0;
+        assert_eq!(clock.until(midnight - 60.0), "until 23:59");
+        assert_eq!(clock.until(midnight), "until Wednesday 00:00");
+        let monday = midnight + 5.0 * DAY + 7.0 * HOUR;
+        assert_eq!(clock.until(monday), "until Monday 07:00");
+        assert_eq!(in_spanish(clock).until(monday), "hasta el lunes a las 7:00");
+        let new_york = Clock {
+            offset: |_| -5.0 * HOUR,
+            is_twelve_hours: true,
+            ..clock
+        };
+        assert_eq!(new_york.until(monday), "until Monday 1:00 AM");
+        assert_eq!(in_spanish(new_york).until(monday), "hasta el lunes a la 1:00 a. m.");
     }
 
     #[test]

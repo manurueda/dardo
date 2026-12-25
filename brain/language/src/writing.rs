@@ -145,13 +145,18 @@ impl Writing {
     /// `is_twelve_hours`: for who reads 15:04 as "3:04 PM". `hour`: from 0 to 23.
     pub fn time(&self, hour: u32, minute: u32, is_twelve_hours: bool) -> String {
         let half = of(self.halves, hour as usize * self.halves.len() / 24);
-        let hour = if is_twelve_hours { (hour + 11) % 12 + 1 } else { hour };
+        let hour = self.hour(hour, is_twelve_hours);
         let [in_two_digits, minute] = [hour, minute].map(|number| format!("{number:02}"));
         let hour = hour.to_string();
         match is_twelve_hours {
             true => filled(self.time_of_twelve, &[half, &in_two_digits, &hour, &minute]),
             false => filled(self.time, &[&in_two_digits, &hour, &minute]),
         }
+    }
+
+    /// The number of an hour in such a time: 15 or 3.
+    pub(crate) fn hour(&self, hour: u32, is_twelve_hours: bool) -> u32 {
+        if is_twelve_hours { (hour + 11) % 12 + 1 } else { hour }
     }
 }
 

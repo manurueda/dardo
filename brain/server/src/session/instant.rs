@@ -299,7 +299,7 @@ impl Instant {
             Err(why) => return lost(&why),
         };
         let refused = lines.iter().enumerate().find_map(|(n, line)| match &line.how {
-            How::Ran | How::StayedBehind | How::WasOpen | How::InNoPicture | How::WouldAsk => None,
+            How::Ran | How::StayedBehind | How::WasOpen | How::Chose(_) | How::InNoPicture | How::WouldAsk => None,
             How::Denied(_) => Some(failed(says.denied)),
             How::Answered(_) => Some(failed(says.answered)),
             How::Gone => Some(Ordered::Failed(texts.asks.nothing_paid.into())),

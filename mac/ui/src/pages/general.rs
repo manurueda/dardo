@@ -1,6 +1,6 @@
 //! What is about all of it: how it hears, how it looks, and in which language.
 
-use dardo_app::{Settings, View, Wish};
+use dardo_app::{Settings, Used, View, Wish};
 use dardo_language::window::Texts;
 use dardo_language::{Written, texts};
 use dardo_stage::TextSize;
@@ -19,9 +19,15 @@ pub fn page(view: &View, own: &Own) -> Page {
         arrow(settings, texts),
         list_in_corner(view),
         in_screenshots(settings, texts),
-        language(settings, texts),
     ];
-    let all = [first, at_login(&own.login, texts), programs(view, texts), apart(looks)];
+    let all = [
+        first,
+        at_login(&own.login, texts),
+        programs(view, texts),
+        apart(looks),
+        limits(view),
+        vec![language(settings, texts)],
+    ];
     Page(all.into_iter().flatten().collect())
 }
 
@@ -110,6 +116,17 @@ fn in_screenshots(settings: &Settings, texts: &Texts) -> Row {
     line(texts.in_screenshots).signed(Sign::Screen).with(is_there)
 }
 
+/// There is little room in the menu bar: it stands there only for who wants it.
+fn limits(view: &View) -> Vec<Row> {
+    let texts = &texts(view.shown_in).limits;
+    let is_there = switch(
+        view.settings.shows_limits,
+        sets(|settings, on| settings.shows_limits = on),
+    );
+    let why_not = (view.used == Used::NoPlan).then(|| texts.no_plan.to_owned());
+    with_a_note(line(texts.shows).signed(Sign::Gauge).with(is_there), why_not)
+}
+
 /// Of the windows and the cards. What it answers is in the language that they speak.
 fn language(settings: &Settings, texts: &Texts) -> Row {
     let mut all: Vec<_> = Written::all().collect();
@@ -132,7 +149,7 @@ mod tests {
     use dardo_voice::Input;
 
     use super::*;
-    use crate::testing::samples::ready;
+    use crate::testing::samples::{ready, used_up};
 
     const MICROPHONE: &str = "Microphone";
     const SIZE: &str = "Text size of answers";
@@ -142,6 +159,7 @@ mod tests {
     const ARROW: &str = "Show the arrow beside my mouse";
     const LIST: &str = "Show my list in the corner";
     const IN_SCREENSHOTS: &str = "Show Dardo in screenshots and recordings";
+    const LIMITS: &str = "Show my Claude usage in the menu bar";
     const LANGUAGE: &str = "Language";
 
     fn with(settings: Settings) -> View {
@@ -159,7 +177,17 @@ mod tests {
     fn there_is_only_this() {
         assert_eq!(
             shown(&Own::default()).words(),
-            [MICROPHONE, SIZE, LOGIN, PROGRAMS, ARROW, LIST, IN_SCREENSHOTS, LANGUAGE]
+            [
+                MICROPHONE,
+                SIZE,
+                LOGIN,
+                PROGRAMS,
+                ARROW,
+                LIST,
+                IN_SCREENSHOTS,
+                LIMITS,
+                LANGUAGE
+            ]
         );
     }
 
@@ -177,6 +205,7 @@ mod tests {
         page.turn(ARROW, !usual.companion, &mut own);
         page.turn(LIST, !usual.list_in_corner, &mut own);
         page.turn(IN_SCREENSHOTS, !usual.in_screenshots, &mut own);
+        page.turn(LIMITS, !usual.shows_limits, &mut own);
         page.turn(PROGRAMS, !usual.programs_ask, &mut own);
         page.choose(MICROPHONE, "AirPods", &mut own);
         page.choose(SIZE, "Large", &mut own);
@@ -185,6 +214,7 @@ mod tests {
             companion: !usual.companion,
             list_in_corner: !usual.list_in_corner,
             in_screenshots: !usual.in_screenshots,
+            shows_limits: !usual.shows_limits,
             programs_ask: !usual.programs_ask,
             microphone: Some("2".into()),
             text_size: TextSize::Large,
@@ -196,6 +226,18 @@ mod tests {
         for name in [ARROW, LIST, IN_SCREENSHOTS] {
             assert!(usual.is_on(name), "{name}: until they do not");
         }
+        assert!(!usual.is_on(LIMITS), "not until they want it");
+    }
+
+    #[test]
+    fn it_says_why_there_is_no_number() {
+        let words = |used| {
+            let view = View { used, ..used_up(94) };
+            page(&view, &Own::default()).words().join(", ")
+        };
+        let why = format!("{LIMITS}, Only with a Claude plan, {LANGUAGE}");
+        assert!(words(Used::NoPlan).ends_with(&why));
+        assert!(words(Used::Unknown).ends_with(&format!("{LIMITS}, {LANGUAGE}")));
     }
 
     #[test]

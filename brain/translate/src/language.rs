@@ -227,6 +227,7 @@ impl<'a> Text<'a> {
     /// The names of all that is filled in, the number first.
     pub fn gaps(&self) -> Vec<&'a str> {
         let mut gaps: Vec<_> = self.forms.iter().flat_map(|(_, words)| gaps::names(words)).collect();
+        gaps.extend(self.is_alike().then_some(COUNT));
         gaps.sort_by_key(|name| (*name != COUNT, *name));
         gaps.dedup();
         gaps
@@ -239,6 +240,19 @@ impl<'a> Text<'a> {
 
     fn has(&self, form: Form) -> bool {
         self.forms.iter().any(|(other, _)| *other == form)
+    }
+
+    /// With `other` alone, and no number in it, English says the same after every number:
+    /// "until 1:00", "until 2:00". Spanish has two words for "the" there.
+    pub(crate) fn is_alike(&self) -> bool {
+        matches!(self.forms[..], [(Form::Other, words)] if !gaps::names(words).contains(&COUNT))
+    }
+
+    /// Where a language has this form of it, one place after the other. What is alike in
+    /// English may be alike there too.
+    pub(crate) fn places(&self, form: Form) -> Vec<Place> {
+        let forms = [Some(form), self.is_alike().then_some(Form::Other)];
+        forms.into_iter().flatten().map(|form| form.of(self.place)).collect()
     }
 
     /// What may be missing, for the form that says so.
@@ -288,6 +302,7 @@ steps.one = \"{count} step\"
 steps.other = \"{count} steps\"
 went.none = \"Went\"
 went.other = \"Went to {place}\"
+until.other = \"until {time}\"
 ";
 
     #[test]
@@ -295,13 +310,14 @@ went.other = \"Went to {place}\"
         let all = Languages::of(&[("en", ENGLISH)]).unwrap();
         let texts = all.english().texts();
         let places: Vec<_> = texts.iter().map(|text| line::shown(text.place)).collect();
-        assert_eq!(places, ["window.quit", "window.steps", "window.went"]);
-        let [quit, steps, went] = &texts[..] else {
-            panic!("three")
+        assert_eq!(places, ["window.quit", "window.steps", "window.went", "window.until"]);
+        let [quit, steps, went, until] = &texts[..] else {
+            panic!("four")
         };
         assert_eq!(quit.notes, ["On a button."]);
         assert!(steps.counts() && !went.counts());
         assert_eq!((steps.may_lack(), went.may_lack()), (vec![], vec!["place"]));
+        assert_eq!((until.gaps(), until.may_lack()), (vec!["count", "time"], vec![]));
         assert_eq!(steps.english(Form::Few), "{count} steps", "made from the last one");
     }
 
@@ -316,6 +332,16 @@ went.other = \"Went to {place}\"
         assert_eq!(forms, [(Form::Nothing, 0), (Form::One, 1), (Form::Other, 2)]);
         let forms: Vec<_> = texts[2].needed(&rules).into_iter().map(|(form, _)| form).collect();
         assert_eq!(forms, [Form::Nothing, Form::Other], "no number is in it");
+        let places = |text: usize| {
+            let places = texts[text].places(Form::One);
+            places.iter().map(|place| line::shown(place)).collect::<Vec<_>>()
+        };
+        assert_eq!(places(1), ["window.steps.one"]);
+        assert_eq!(
+            places(3),
+            ["window.until.one", "window.until.other"],
+            "it can be alike there too"
+        );
     }
 
     #[test]

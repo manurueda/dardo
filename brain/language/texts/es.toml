@@ -123,6 +123,22 @@ offline = "Wifi en rojo: sin internet. Sigo en cuanto vuelva."
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "Apagada: no te oigo. Pulsa {drawn_keys} para hablar."
 
+[limits]
+# en: {percent}%
+percent = "{percent} %"
+# en: {percent}% used, {until}
+used = "{percent} % usado, {until}"
+# en: Claude usage: {percent}% of this week, {until}
+of_the_week = "Uso de Claude: {percent} % de esta semana, {until}"
+# en: Claude usage: {percent}% of this hour, {until}
+of_hours.one = "Uso de Claude: {percent} % de esta hora, {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.other = "Uso de Claude: {percent} % de estas {count} horas, {until}"
+# en: Show my Claude usage in the menu bar
+shows = "Mostrar mi uso de Claude en la barra de menús"
+# en: Only with a Claude plan
+no_plan = "Solo con un plan de Claude"
+
 [notices]
 # en: Turn on Screen Recording for Dardo
 screen.short = "Activa Grabación de pantalla para Dardo"
@@ -991,6 +1007,40 @@ seconds = "{number} s"
 minutes = "{number} min"
 # en: {number} h
 hours = "{number} h"
+
+[clock.until]
+# en: until {time}
+today.one = "hasta la {time}"
+# en: until {time}
+today.other = "hasta las {time}"
+# en: until Monday {time}
+monday.one = "hasta el lunes a la {time}"
+# en: until Monday {time}
+monday.other = "hasta el lunes a las {time}"
+# en: until Tuesday {time}
+tuesday.one = "hasta el martes a la {time}"
+# en: until Tuesday {time}
+tuesday.other = "hasta el martes a las {time}"
+# en: until Wednesday {time}
+wednesday.one = "hasta el miércoles a la {time}"
+# en: until Wednesday {time}
+wednesday.other = "hasta el miércoles a las {time}"
+# en: until Thursday {time}
+thursday.one = "hasta el jueves a la {time}"
+# en: until Thursday {time}
+thursday.other = "hasta el jueves a las {time}"
+# en: until Friday {time}
+friday.one = "hasta el viernes a la {time}"
+# en: until Friday {time}
+friday.other = "hasta el viernes a las {time}"
+# en: until Saturday {time}
+saturday.one = "hasta el sábado a la {time}"
+# en: until Saturday {time}
+saturday.other = "hasta el sábado a las {time}"
+# en: until Sunday {time}
+sunday.one = "hasta el domingo a la {time}"
+# en: until Sunday {time}
+sunday.other = "hasta el domingo a las {time}"
 
 [asks]
 # en: Close this tab
@@ -2103,6 +2153,14 @@ today = "{number}, hoy"
 yesterday = "{number}, ayer"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.87"]
+# en: Your Claude usage in the menu bar: turn it on in General
+new.claude_usage.does = "Tu uso de Claude en la barra de menús: actívalo en General"
+# en: The arrow shows when Dardo thinks, also between two steps
+better.arrow_thinks = "La flecha enseña cuándo piensa, también entre dos pasos"
+# en: In a form it knows what a list says, even one that looks empty
+better.reads_lists = "En un formulario lee lo que pone cada lista, aunque no se vea"
 
 [news."0.4.86"]
 # en: Buy it

@@ -9,6 +9,7 @@ mod sentence;
 pub mod sharing;
 mod shown;
 mod told;
+mod until;
 pub mod writing;
 
 /// A type for each table of `en.toml`, and all of them for each language.
@@ -22,7 +23,7 @@ mod written {
 pub use shown::{Written, shown_in};
 pub use told::{Around, Failed, Told};
 pub use written::{
-    Texts, asks, claude, clock, counts, first_steps, gave_up, hearing, light, list, meanwhile, menu, menu_box,
+    Texts, asks, claude, clock, counts, first_steps, gave_up, hearing, light, limits, list, meanwhile, menu, menu_box,
     not_done, notices, on_screen, orders, shortcuts, spoken, terminal, unseen, welcome, went_wrong, whats_new, window,
 };
 

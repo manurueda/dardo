@@ -134,12 +134,18 @@ impl Languages {
             if words.is_none() && base.is_some() && !asked.every {
                 return;
             }
+            // Who has another word after some number writes that one too.
+            if words.is_none() && one.text.is_alike() && one.form != Form::Other {
+                return;
+            }
             count += 1;
             one.text.notes.iter().for_each(|note| written.note(note));
             if let Some(words) = words {
                 written.note(&format!("Until now: {words}"));
             }
-            which(one.numbers).iter().for_each(|which| written.note(which));
+            if !one.text.is_alike() {
+                which(one.numbers).iter().for_each(|which| written.note(which));
+            }
             if let Some(room) = room {
                 written.note(&format!("There is room for {room} letters."));
             }
@@ -383,6 +389,24 @@ copy = \"Kopiuj\"
         let after = all(&[("pl", &after)]);
         let (count, _) = after.lacks(after.find("pl").unwrap(), &Asked::default()).unwrap();
         assert_eq!(count, 1, "the one that was left empty");
+    }
+
+    #[test]
+    fn what_is_alike_after_every_number_is_asked_for_once() {
+        let english = format!("{ENGLISH}\n[clock]\nuntil.other = \"until {{time}}\"\n");
+        let all = Languages::of(&[("en", &english), ("pl", POLISH)]).unwrap();
+        let polish = all.find("pl").unwrap();
+        let (_, file) = all.lacks(polish, &Asked::default()).unwrap();
+        assert!(
+            file.ends_with("[clock]\n# en: until {time}\nuntil.other = \"\"\n"),
+            "{file}"
+        );
+        let two = [("one", "do {time} w nocy"), ("other", "do {time}")];
+        let two = two.map(|(form, words)| format!("until.{form} = \"{words}\"\n"));
+        let (after, mistakes) = all.put(polish, &format!("[clock]\n{}", two.concat()));
+        assert!(mistakes.is_empty(), "{mistakes:?}");
+        let its_own = two.map(|line| format!("# en: until {{time}}\n{line}")).concat();
+        assert!(after.ends_with(&format!("[clock]\n{its_own}")), "{after}");
     }
 
     #[test]

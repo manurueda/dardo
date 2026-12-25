@@ -375,7 +375,7 @@ impl Values<'_> {
         let room = self.all.english().room(text.place);
         let there = |language: &'a Language| {
             let forms = text.needed(&language.rules).into_iter().map(|(form, numbers)| {
-                let words = language.text(&form.of(text.place))?;
+                let words = text.places(form).iter().find_map(|place| language.text(place))?;
                 wrong(words, text, form, &numbers, room)
                     .is_none()
                     .then_some((form, words))
@@ -520,6 +520,7 @@ steps.one = \"{count} step\"
 steps.other = \"{count} steps\"
 pressed.none = \"Pressed {drawn_keys}\"
 pressed.other = \"Pressed {drawn_keys} in {into}\"
+until.other = \"until {time}\"
 no_sound.short = \"No sound\"
 no_sound.full = \"No sound: {why}.\"
 
@@ -570,6 +571,8 @@ steps.few = \"{count} kroki\"
             "        crate::sentence::filled(self.steps.after(count), &[&count.to_string()])",
             "    pub fn pressed(&self, into: Option<&str>) -> [String; 2] {",
             "        crate::sentence::around(self.pressed.whole_if(into.is_some()), &[into.unwrap_or_default()])",
+            "    pub fn until(&self, count: u64, time: &str) -> String {",
+            "        crate::sentence::filled(self.until.after(count), &[&count.to_string(), time])",
             "    pub no_sound: crate::Failed,",
             "    pub groups: &'static [crate::learn::Group],",
             "    pub versions: &'static [crate::news::Version],",
@@ -584,6 +587,24 @@ steps.few = \"{count} kroki\"
         ] {
             assert!(rust.lines().any(|there| there == line), "{line}\n\nis not in\n\n{rust}");
         }
+    }
+
+    #[test]
+    fn a_language_writes_once_what_is_alike_after_every_number() {
+        let until = |texts: &str| {
+            let head = "[language]\nname = \"X\"\n\n[language.forms]\none = \"n = 1\"\n";
+            let rust = written(&[("xx", &format!("{head}\n[window]\n{texts}\n"))]);
+            let (_, its_own) = rust.split_once("static XX: Texts").unwrap();
+            let line = its_own.lines().find(|line| line.starts_with("until: "));
+            line.unwrap().to_owned()
+        };
+        let sentence = |forms: [&str; 2]| {
+            let forms = forms.map(|words| format!("&[Words({words:?}), Gap(1)]")).join(", ");
+            format!("until: crate::sentence::Sentence {{ none: None, forms: &[{forms}], form: FORM_XX }},")
+        };
+        assert_eq!(until("until.other = \"bis {time}\""), sentence(["bis ", "bis "]));
+        let two = "until.one = \"hasta la {time}\"\nuntil.other = \"hasta las {time}\"";
+        assert_eq!(until(two), sentence(["hasta la ", "hasta las "]));
     }
 
     /// Its row on a page shows that. Who writes the English words there means them.
