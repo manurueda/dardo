@@ -240,6 +240,47 @@ mod tests {
     }
 
     #[test]
+    fn a_list_has_the_order_and_the_commas_of_its_language() {
+        let list = |code: &str, names: &[&str]| {
+            let names: Vec<String> = names.iter().map(|name| name.to_string()).collect();
+            as_typed(&writing(code).and(&names))
+        };
+        for (code, of_three) in [
+            ("ar", "Ana وLeo وInés"),
+            ("de", "Ana, Leo und Inés"),
+            ("he", "Ana, Leo ו-Inés"),
+            ("id", "Ana, Leo, dan Inés"),
+            ("ja", "Ana、LeoとInés"),
+            ("th", "Ana Leo และ Inés"),
+            ("ur", "Ana، Leo، اور Inés"),
+        ] {
+            assert_eq!(list(code, &["Ana", "Leo", "Inés"]), of_three);
+        }
+        assert_eq!(list("id", &["Ana", "Leo"]), "Ana dan Leo");
+        assert_eq!(list("he", &["דואר", "קבצים"]), "דואר וקבצים");
+    }
+
+    #[test]
+    fn a_name_from_elsewhere_turns_nothing_around_in_a_text_from_the_right() {
+        let [arabic, english] = ["ar", "en"].map(writing);
+        assert_eq!(arabic.quoted("Slack"), "«\u{2068}Slack\u{2069}»");
+        let names = ["Slack".to_owned(), "Notes".to_owned()];
+        assert!(arabic.commas(&names).starts_with("\u{2068}Slack\u{2069}، "));
+        assert_eq!(english.quoted("بريد"), "“بريد”", "there it goes as it always went");
+    }
+
+    #[test]
+    fn a_key_is_called_as_its_language_writes_it_in_a_sentence() {
+        for (code, name, small) in [
+            ("en", "Space", "space"),
+            ("de", "Leertaste", "Leertaste"),
+            ("tr", "İptal", "iptal"),
+        ] {
+            assert_eq!(writing(code).small(name), small);
+        }
+    }
+
+    #[test]
     fn a_number_a_day_and_a_time_are_written_as_its_people_write_them() {
         let [english, spanish] = ["en", "es"].map(writing);
         assert_eq!([english, spanish].map(|of| of.number(0.44, 1)), ["0.4", "0,4"]);
@@ -255,6 +296,17 @@ mod tests {
             assert_eq!(english.time(hour, 4, true), twelve);
             assert_eq!(english.time(hour, 4, false), format!("{hour:02}:04"));
         }
+        for (hour, twelve) in [
+            (3, "凌晨3:04"),
+            (9, "上午9:04"),
+            (12, "中午12:04"),
+            (15, "下午3:04"),
+            (21, "晚上9:04"),
+        ] {
+            assert_eq!(writing("zh-Hans").time(hour, 4, true), twelve);
+        }
+        assert_eq!(writing("ja").date(5, 1, Some(2026)), "2026年1月5日");
+        assert_eq!(writing("en-GB").date(5, 1, None), "5 January");
     }
 
     #[test]

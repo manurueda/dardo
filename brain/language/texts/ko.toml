@@ -15,3 +15,984 @@ short_months = ["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", 
 time = "{hh}:{minute}"
 time_of_twelve = "{half} {hour}:{minute}"
 halves = ["오전", "오후"]
+
+[first_steps]
+# en: Tell your Mac what to do
+title = "Mac에게 할 일을 말해 보세요"
+
+# en: Think with Claude Code
+think = "Claude Code로 생각하기"
+# en: Hear you
+hear = "말 듣기"
+# en: Click and type for you
+act = "대신 클릭하고 입력하기"
+# en: See your screen
+see = "화면 보기"
+# en: What is sent
+what_is_sent = "보내는 내용"
+
+# en: Install
+install = "설치"
+# en: Install Claude Code
+install_claude = "Claude Code 설치"
+# en: Sign in
+sign_in = "로그인"
+# en: Allow
+allow = "허용"
+# en: Open System Settings
+open_system_settings = "시스템 설정 열기"
+# en: Restart Dardo
+restart = "Dardo 다시 시작"
+
+[menu_box]
+# en: Starting
+starting = "시작하고 있어요"
+# en: Loading, {percent}%
+loading = "불러오는 중 {percent}%"
+# en: Needs you
+needs_you = "확인이 필요해요"
+# en: No internet
+offline = "인터넷이 안 돼요"
+# en: Muted
+muted = "음소거 중이에요"
+# en: Can't hear you
+unheard = "말이 안 들려요"
+# en: Listening
+listening = "듣고 있어요"
+# en: Thinking
+thinking = "생각하고 있어요"
+# en: Working
+working = "일하고 있어요"
+# en: Waiting for you
+waits_for_you = "대답을 기다려요"
+# en: Paused
+paused = "잠시 멈췄어요"
+
+# en: Live
+live = "듣기"
+# en: Press the keys
+press_the_keys = "키를 누르세요"
+# en: Try again
+try_again = "다시 시도"
+# en: Read
+read = "읽기"
+# en: Say “open Notes”
+say_something = "“메모 열어 줘”라고 말해 보세요"
+# en: Work behind my windows
+works_behind = "내 창 뒤에서 일하기"
+# en: Recording your voice
+records = "목소리를 녹음하고 있어요"
+# en: Settings
+settings = "설정"
+# en: Open the settings
+open_the_settings = "설정 열기"
+# en: Quit
+quit = "종료"
+
+[light]
+# en: Lit: I hear you
+hears = "밝을 때: 말이 들려요"
+# en: This light: I'm thinking
+thinks = "이 빛일 때: 생각하고 있어요"
+# en: Red wifi: no internet. I'll go on when it's back.
+offline = "빨간 Wi-Fi 표시: 인터넷이 안 돼요. 다시 연결되면 이어서 할게요."
+# en: Dim: I'm muted. Press {drawn_keys} to talk.
+muted = "어두울 때: 음소거 중이에요. 말하려면 {drawn_keys} 누르세요."
+
+[notices]
+# en: Turn on Screen Recording for Dardo
+screen.short = "“화면 기록”에서 Dardo를 켜 주세요"
+# en: Dardo cannot see the screen. In System Settings > Privacy & Security > Screen & System Audio Recording, turn on Dardo (not your terminal), then quit and reopen Dardo. Already on? Remove it there with - and add this copy with +.
+screen.full = "Dardo가 화면을 볼 수 없어요. 시스템 설정 > 개인정보 보호 및 보안 > 화면 및 시스템 오디오 녹음에서 (터미널이 아니라) Dardo를 켠 다음, Dardo를 종료했다가 다시 여세요. 이미 켜져 있나요? 그러면 거기서 - 버튼으로 Dardo를 제거하고, + 버튼으로 지금 이 Dardo를 추가하세요."
+# en: Turn on Accessibility for Dardo
+accessibility.short = "“손쉬운 사용”에서 Dardo를 켜 주세요"
+# en: Dardo cannot read or use other apps, so no screen is sent and nothing is clicked or typed. In System Settings > Privacy & Security > Accessibility (since macOS 27.3: System & App Protection Override), turn on Dardo (not your terminal). Already on? Remove it there with - and add this copy with +.
+accessibility.full = "Dardo가 다른 앱을 읽거나 쓸 수 없어서, 화면을 보내지 않고 클릭도 입력도 하지 않아요. 시스템 설정 > 개인정보 보호 및 보안 > 손쉬운 사용(macOS 27.3부터는 System & App Protection Override)에서 (터미널이 아니라) Dardo를 켜세요. 이미 켜져 있나요? 그러면 거기서 - 버튼으로 Dardo를 제거하고, + 버튼으로 지금 이 Dardo를 추가하세요."
+# en: Turn on Microphone for Dardo
+microphone.short = "“마이크”에서 Dardo를 켜 주세요"
+# en: Dardo cannot hear you. In System Settings > Privacy & Security > Microphone, turn on Dardo.
+microphone.full = "Dardo가 말을 들을 수 없어요. 시스템 설정 > 개인정보 보호 및 보안 > 마이크에서 Dardo를 켜세요."
+# en: Dardo may use only the apps you chose
+some_apps_only.short = "Dardo는 직접 고른 앱만 쓸 수 있어요"
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
+some_apps_only.full = "macOS가 Dardo에게 허용한 건 직접 고른 앱뿐이고, Dardo가 입력한 글자가 사라질 수도 있어요. 시스템 설정 > 개인정보 보호 및 보안 > System & App Protection Override에서 Mac 전체를 허용하거나, 메뉴에서 “내 창 뒤에서 일하기”를 켜서 고른 앱 중 하나에서 일하게 하세요."
+# en: Dardo could not stop for you
+cannot_be_stopped = "멈추라고 해도 Dardo가 멈출 수 없어요"
+# en: Your settings file has a mistake
+settings_file = "설정 파일에 잘못된 곳이 있어요"
+# en: The model does not start
+model = "모델이 시작되지 않아요"
+# en: {who} is not ready
+not_ready = "{who} 준비가 안 됐어요"
+# en: Dardo cannot see the screen
+sees_nothing = "Dardo가 화면을 볼 수 없어요"
+# en: Dardo stopped
+stopped = "Dardo가 멈췄어요"
+# en: Dardo stopped. It starts again by itself.
+stopped_because.none = "Dardo가 멈췄어요. 자동으로 다시 시작돼요."
+# en: Dardo stopped. {why} It starts again by itself.
+stopped_because.other = "Dardo가 멈췄어요. {why} 자동으로 다시 시작돼요."
+
+# en: I can't hear you: the lid is closed
+lid.short = "덮개가 닫혀서 말이 안 들려요"
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
+lid.full = "덮개를 닫으면 이 Mac의 내장 마이크가 꺼져요. 헤드셋을 연결하거나, 설정에서 다른 마이크를 고르거나, 덮개를 여세요."
+# en: This Mac has no microphone: connect one
+no_microphone.short = "마이크가 없어요. 하나 연결해 주세요"
+# en: This Mac has no microphone. Connect one, or a headset that has one.
+no_microphone.full = "이 Mac에는 마이크가 없어요. 마이크나 마이크가 달린 헤드셋을 연결하세요."
+# en: No microphone audio
+no_sound = "마이크에서 소리가 안 들어와요"
+# en: Microphone stopped
+microphone_stopped.short = "마이크가 멈췄어요"
+# en: The microphone stopped: {why}.
+microphone_stopped.full = "마이크가 멈췄어요: {why}."
+# en: Live waits for the microphone
+waits_for_microphone.short = "마이크가 돌아오기를 기다려요"
+# en: The microphone stopped: {why}. Live goes on when it is back.
+waits_for_microphone.full = "마이크가 멈췄어요: {why}. 돌아오면 다시 들을게요."
+# en: Live waits for its speech model
+waits_for_speech_model.short = "음성 모델을 기다리고 있어요"
+# en: The speech model is on its way. With it this Mac writes down what you say.
+waits_for_speech_model.full = "음성 모델을 내려받고 있어요. 하는 말을 이 Mac 안에서 글로 바꿔 주는 모델이에요."
+# en: The speech model did not come: {why}. I try again by myself.
+speech_model_failed = "음성 모델을 내려받지 못했어요: {why}. 자동으로 다시 시도해요."
+# en: Live stopped
+live_stopped = "듣기가 멈췄어요"
+# en: No model runs Live
+nobody_runs_live.short = "듣기를 맡을 모델이 없어요"
+# en: Name one as live_provider in ~/.config/dardo/config.toml, or hold the talk keys while you speak.
+nobody_runs_live.full = "~/.config/dardo/config.toml의 live_provider에 모델 이름을 적거나, 말하기 키를 누른 채로 말하세요."
+# en: Your voice stays here: Live is off
+keeps_voice = "듣기 꺼짐: 목소리는 Mac을 안 벗어나요"
+# en: Live with {live} hears your voice, and you chose {writes_down} so that it stays on this Mac. Name another live_provider or stt in ~/.config/dardo/config.toml.
+keeps_voice_because = "{live} 모델은 듣기를 할 때 목소리를 그대로 들어요. 그런데 목소리가 이 Mac을 벗어나지 않도록 {writes_down} 모델을 골라 두었어요. ~/.config/dardo/config.toml에 다른 live_provider나 stt를 적으세요."
+# en: {who} uses the microphone
+on_a_call = "{who}에서 마이크를 쓰고 있어요"
+# en: {who} uses the microphone. I'll listen again after that.
+hears_after_the_call = "{who}에서 마이크를 쓰고 있어요. 끝나면 다시 들을게요."
+
+# en: Listening
+listening = "듣고 있어요"
+# en: Muted. Unmute it in the menu of Dardo.
+muted = "음소거했어요. Dardo 메뉴에서 해제할 수 있어요."
+# en: Muted. Press {drawn_keys} to unmute.
+muted_with_keys = "음소거했어요. {drawn_keys} 누르면 해제돼요."
+
+# en: First see what is sent
+first_see = "보내는 내용부터 확인하세요"
+# en: Still starting
+still_starting = "아직 시작하고 있어요"
+
+# en: Could not save your settings
+settings_not_saved.short = "설정을 저장하지 못했어요"
+# en: Dardo could not save your settings: {why}.
+settings_not_saved.full = "Dardo가 설정을 저장하지 못했어요: {why}."
+# en: Could not save what it remembers
+memory_not_saved.short = "기억을 저장하지 못했어요"
+# en: Dardo could not save what it remembers: {why}.
+memory_not_saved.full = "Dardo가 기억을 저장하지 못했어요: {why}."
+# en: Could not save what you say
+voice_not_saved.short = "목소리를 저장하지 못했어요"
+# en: Dardo could not save what you say: {why}.
+voice_not_saved.full = "Dardo가 목소리를 저장하지 못했어요: {why}."
+# en: Could not delete the record
+record_not_deleted.short = "기록을 삭제하지 못했어요"
+# en: Dardo cannot delete the record: {why}.
+record_not_deleted.full = "Dardo가 기록을 삭제할 수 없어요: {why}."
+# en: Could not delete what is recorded
+voice_not_deleted.short = "녹음을 삭제하지 못했어요"
+# en: Dardo could not delete what is recorded: {why}.
+voice_not_deleted.full = "Dardo가 녹음을 삭제하지 못했어요: {why}."
+# en: Could not delete all
+not_all_deleted = "모두 삭제하지는 못했어요"
+# en: Dardo cannot delete its notes: {why}.
+notes_not_deleted = "Dardo가 자기 메모를 삭제할 수 없어요: {why}."
+# en: Dardo cannot delete the diary: {why}.
+diary_not_deleted = "Dardo가 일지를 삭제할 수 없어요: {why}."
+# en: Dardo cannot delete the old list of tasks: {why}.
+tasks_not_deleted = "Dardo가 예전 작업 목록을 삭제할 수 없어요: {why}."
+
+# en: Report this
+report_it = "문제 신고"
+
+# en: 🎉 Updated to {version}
+updated = "🎉 {version} 버전으로 업데이트했어요"
+# en: 🎉 Updated to {version}. Still muted: press {drawn_keys} to unmute
+updated_and_muted = "🎉 {version} 버전으로 업데이트했어요. 아직 음소거 중이에요. {drawn_keys} 누르면 해제돼요"
+# en: Dardo cannot update itself here
+cannot_update = "여기서는 업데이트할 수 없어요"
+# en: Version {version} is out, and Dardo cannot update itself where it is. Quit it, move it to Applications and open it there.
+move_it = "{version} 버전이 나왔는데, Dardo가 지금 있는 곳에서는 스스로 업데이트할 수 없어요. Dardo를 종료하고 응용 프로그램 폴더로 옮긴 다음, 거기서 여세요."
+# en: Version {version} is out, and Dardo cannot update itself where it is. Quit it, copy it to a folder “Applications” in your home folder and open it there.
+move_it_home = "{version} 버전이 나왔는데, Dardo가 지금 있는 곳에서는 스스로 업데이트할 수 없어요. Dardo를 종료하고, 홈 폴더 안에 만든 “Applications” 폴더에 복사한 다음, 거기서 여세요."
+
+[claude]
+# en: Claude Code is not here yet
+is_missing = "Claude Code가 아직 없어요"
+# en: Sign in to Claude Code
+is_signed_out = "Claude Code에 로그인하세요"
+# en: Could not add Dardo to Claude Code
+was_not_told = "Claude Code에 Dardo를 추가하지 못했어요"
+
+# en: Dardo thinks with Claude Code, which is not on this Mac yet. It needs a paid Claude plan.
+needs_it = "Dardo는 Claude Code로 생각하는데, 이 Mac에는 아직 없어요. Claude 유료 요금제가 필요해요."
+# en: Claude Code comes from Anthropic. When it is here, your browser opens so that you can sign in.
+comes = "Anthropic에서 Claude Code를 내려받고 있어요. 다 받으면 브라우저가 열려요. 거기서 로그인하세요."
+# en: Claude Code is not here yet. {why}
+did_not_come = "Claude Code가 아직 없어요. {why}"
+# en: Dardo thinks with Claude Code. Sign in with your Claude plan.
+needs_an_account = "Dardo는 Claude Code로 생각해요. Claude 요금제를 쓰는 계정으로 로그인하세요."
+# en: {why} Dardo thinks with Claude Code, which needs a paid Claude plan. Sign in again.
+did_not_sign_in = "{why} Dardo는 Claude Code로 생각하고, Claude Code에는 Claude 유료 요금제가 필요해요. 다시 로그인하세요."
+
+[unseen]
+# en: macOS lets Dardo see your screen, but no picture of it has come.
+none_came = "macOS가 Dardo에게 화면 보기를 허용했지만, 화면 이미지가 오지 않았어요."
+# en: macOS sends pictures of your screen that Dardo cannot read.
+cannot_be_read = "macOS가 보내는 화면 이미지를 Dardo가 읽을 수 없어요."
+# en: What does not need to see it still works, such as opening an app.
+still_works = "앱 열기처럼 화면을 보지 않아도 되는 일은 지금도 돼요."
+
+# en: I asked for a picture
+asked = "이미지를 요청했어요"
+# en: I asked for a picture of {picture} of a screen of {screen}
+asked_for = "{screen} 화면에서 {picture} 이미지를 요청했어요"
+# en: {asked}: none came in {count} seconds
+none_in.other = "{asked}: {count}초 동안 오지 않았어요"
+# en: {asked}: what came cannot be read
+came_unreadable = "{asked}: 온 것을 읽을 수 없어요"
+# en: macOS failed to record the screen, and I asked again
+asked_again = "macOS가 화면을 기록하지 못해서 다시 요청했어요"
+
+# en: I see your screen now.
+sees_now = "이제 화면이 보여요."
+
+# en: Allow Accessibility to share the screen
+needs_accessibility = "화면을 공유하려면 “손쉬운 사용”을 허용하세요"
+# en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
+something_asks = "비밀번호를 묻는 창이 떠 있어서 Dardo가 화면을 보지 않아요. 계속하려면 그 창을 닫거나 “이스케이프”라고 말하세요."
+# en: Screen paused: a password field is focused
+in_a_password_field = "비밀번호 칸이 선택되어 있어서 화면을 보지 않아요"
+# en: Dardo can't check this page for password fields. Click into the page to continue.
+page_unknown = "이 페이지에 비밀번호 칸이 있는지 Dardo가 확인할 수 없어요. 계속하려면 페이지 안을 클릭하세요."
+# en: This page is too large to check for password fields. Click into a field to continue.
+page_too_large = "페이지가 너무 커서 비밀번호 칸이 있는지 확인할 수 없어요. 계속하려면 입력 칸 하나를 클릭하세요."
+# en: Dardo can't see this page's content, so it can't check it for password fields.
+page_hidden = "이 페이지의 내용이 Dardo에게 보이지 않아서, 비밀번호 칸이 있는지 확인할 수 없어요."
+# en: Dardo could not follow the app to another place and tries again. If that does not help, quit and open Dardo again.
+cannot_follow = "앱이 다른 곳으로 옮겨 갔는데 Dardo가 따라가지 못했어요. 다시 시도하고 있어요. 그래도 안 되면 Dardo를 종료했다가 다시 여세요."
+
+[welcome]
+# en: Say “open Notes”
+open = "“메모 열어 줘”라고 말해 보세요"
+# en: Say “write a shopping list”
+write = "“장보기 목록 써 줘”라고 말해 보세요"
+# en: Mute me with Control twice, and twice again
+mute_with_control = "Control 키를 두 번 누르면 음소거, 다시 두 번 누르면 해제예요"
+# en: Mute me with {keys}, and once again
+mute = "{keys} 키를 누르면 음소거, 한 번 더 누르면 해제예요"
+# en: If something fails, say “report this”
+report = "뭔가 안 되면 “이 문제 신고해 줘”라고 말하세요"
+
+# en: Getting ready to hear you, {percent}%
+loads = "말을 들을 준비를 하고 있어요 {percent}%"
+# en: Dim: I can’t hear you yet
+not_yet = "어두울 때: 아직 말이 안 들려요"
+# en: Turn on Dardo
+click_here = "Dardo를 켜 주세요"
+
+# en: I live up here.
+home = "저는 여기 있어요."
+# en: I live up here. {drawn_keys} mutes me.
+home_with_keys = "저는 여기 있어요. {drawn_keys} 누르면 음소거돼요."
+# en: My icon does not show in the menu bar.
+no_home = "메뉴 막대에 제 아이콘이 보이지 않아요."
+# en: My icon does not show in the menu bar. {drawn_keys} opens my menu.
+no_home_with_keys = "메뉴 막대에 제 아이콘이 보이지 않아요. {drawn_keys} 누르면 제 메뉴가 열려요."
+
+[whats_new]
+# en: What’s new
+title = "새로운 기능"
+# en: Say “press Save”: the button is pressed at once
+press_a_button = "“저장 눌러 줘”라고 하면 그 버튼을 바로 눌러요"
+# en: See all of Dardo in one window: say “open Dardo’s settings”
+one_window = "Dardo의 모든 것을 창 하나에서 보려면 “Dardo의 설정 열어 줘”라고 말하세요"
+# en: Say “remember that I like short answers”
+remember = "“짧은 대답이 좋다고 기억해 줘”라고 말해 보세요"
+# en: Say “press New Window”: no menu opens
+press_in_a_menu = "“새로운 윈도우 눌러 줘”라고 하면 메뉴를 열지 않고 눌러요"
+# en: Open a note with steps, and say “do what this note says”
+steps_of_a_note = "할 일이 차례로 적힌 메모를 열고 “이 메모에 적힌 대로 해 줘”라고 말하세요"
+# en: Press {drawn_keys} to talk
+to_talk = "말하려면 {drawn_keys} 누르세요"
+
+[sharing]
+# en: Your screen and your voice stay on this Mac.
+nobody = "화면도 목소리도 이 Mac을 벗어나지 않아요."
+# en: Dardo listens until you mute it. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone = "Dardo는 음소거할 때까지 듣고 있어요. {what}를 내 Claude 요금제로 Claude에 보내요. 목소리는 이 Mac을 벗어나지 않아요."
+# en: While Live is on, Dardo sends {what} to {to}.
+while_live = "듣기가 켜져 있는 동안 Dardo가 {to}에 보내는 것: {what}."
+# en: When you ask for something, Dardo sends {what} to {to}.
+when_asked = "무언가를 부탁하면 Dardo가 {to}에 보내는 것: {what}."
+# en: Your voice stays on this Mac.
+voice_stays = "목소리는 이 Mac을 벗어나지 않아요."
+# en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
+updates = "Dardo는 한 시간에 한 번쯤 GitHub에 새 버전이 있는지 묻고, 만든 사람이 서명한 것만 받아요."
+
+# en: the words it hears
+words = "들은 말"
+# en: what you told it to remember
+remembered = "기억해 달라고 한 것"
+# en: pictures of your screen
+pictures = "화면 이미지"
+# en: the windows of {app}
+windows = "{app} 창"
+# en: the text in them
+text_in_them = "그 안의 글"
+# en: your screen
+screen = "화면"
+# en: the text in it
+text_in_it = "그 안의 글"
+# en: your voice
+voice = "목소리"
+# en: what you asked before
+asked_before = "전에 부탁한 것"
+
+[window]
+# en: Pages
+pages = "페이지"
+
+# en: Learn
+learn = "알아보기"
+# en: What you can say
+say = "할 수 있는 말"
+# en: What’s new
+news = "새로운 기능"
+
+# en: Yours
+yours = "내 것"
+# en: My words
+my_words = "가르쳐 준 단어"
+# en: Shortcuts
+shortcuts = "단축어"
+# en: History
+history = "기록"
+
+# en: Settings
+settings = "설정"
+# en: General
+general = "일반"
+# en: Before it acts
+before_it_acts = "실행하기 전에"
+# en: Privacy
+privacy = "개인정보 보호"
+
+# en: {version}, up to date
+up_to_date = "{version}, 최신 버전"
+# en: {version}, could not check
+not_checked = "{version}, 확인하지 못했어요"
+# en: Updating to {version}
+updating = "{version} 버전으로 업데이트 중"
+# en: {version} is out, get it
+is_out = "새 버전 {version} 받기"
+# en: Its home on GitHub
+home = "GitHub에 있는 Dardo 페이지"
+
+# en: Search
+search = "검색"
+# en: Search what you can say
+search_say = "할 수 있는 말 검색"
+# en: Search your history
+search_history = "기록 검색"
+# en: Back
+back = "뒤로"
+
+# en: Microphone
+microphone = "마이크"
+# en: System default
+system_default = "시스템 기본"
+# en: One that is not connected
+not_connected = "연결되지 않은 마이크"
+# en: Text size of answers
+text_size = "대답 글자 크기"
+# en: Standard
+standard = "표준"
+# en: Large
+large = "크게"
+# en: Extra large
+extra_large = "매우 크게"
+# en: Open at login
+at_login = "로그인할 때 열기"
+# en: Approve it in System Settings > General > Login Items
+approve_login = "시스템 설정 > 일반 > 로그인 항목에서 허용하세요"
+# en: Let other programs use Dardo
+programs = "다른 프로그램이 Dardo를 쓰게 하기"
+# en: Add
+add = "추가"
+# en: Add to Claude Code
+add_to_claude = "Claude Code에 추가"
+# en: Added
+added = "추가됨"
+# en: Show the arrow beside my mouse
+arrow = "마우스 옆에 화살표 표시"
+# en: Show Dardo in screenshots and recordings
+in_screenshots = "스크린샷과 화면 기록에 Dardo 표시"
+# en: Language
+language = "언어"
+# en: As this Mac
+as_this_mac = "이 Mac과 같게"
+
+# en: When it sends, deletes or closes
+when_it_acts = "보내거나 지우거나 닫을 때"
+# en: Count down
+count_down = "카운트다운"
+# en: Ask me
+ask_me = "물어보기"
+# en: At once
+at_once = "바로 하기"
+# en: Seconds to cancel
+to_cancel = "취소할 수 있는 시간"
+# en: {count} seconds
+seconds.other = "{count}초"
+# en: What it does without asking me
+without_asking = "묻지 않고 하는 일"
+# en: Send messages
+sends = "메시지 보내기"
+# en: Pay
+pays = "결제하기"
+# en: Only what you asked for, always with 3 seconds to say “cancel”
+how_it_pays = "부탁한 것만 결제해요. 그때마다 3초 동안 “취소해 주세요”라고 말할 수 있어요"
+# en: Type passwords
+signs_in = "비밀번호 입력하기"
+
+# en: Keep what I ask, what came of it and small pictures, for 14 days
+keep = "부탁한 일과 그 결과, 작은 이미지를 14일 동안 보관"
+# en: Small pictures of the apps and pages that it opened. They stay on this Mac.
+pictures = "Dardo가 연 앱과 페이지의 작은 이미지예요. 이 Mac을 벗어나지 않아요."
+# en: Record my voice, for 7 days
+record = "내 목소리를 녹음해 7일 동안 보관"
+# en: Less than a minute recorded
+recorded.none = "녹음 1분 미만"
+# en: {count} minutes recorded
+recorded.other = "녹음 {count}분"
+# en: Delete what is recorded
+delete_recorded = "녹음 삭제"
+# en: What is sent
+what_is_sent = "보내는 내용"
+# en: Read
+read = "읽기"
+# en: Read what is sent
+read_what_is_sent = "보내는 내용 읽기"
+
+# en: Add a word
+add_a_word = "단어 추가"
+# en: Add a shortcut
+add_a_shortcut = "단축어 추가"
+# en: When I say {says}, {means}
+when_i_say = "{says} 하고 말하면 {means}"
+# en: mail
+like_says = "메일"
+# en: open Gmail
+like_means = "Gmail 열어 줘"
+# en: Write it like this: {example}
+write_like = "이렇게 적으세요: {example}"
+# en: “One”, “two”, “three” …
+numbers = "“하나”, “둘”, “셋” …"
+# en: That tab of the terminal
+that_tab = "터미널에서 그 번호의 탭"
+# en: Change it
+change_it = "변경"
+# en: Remove {it}
+remove = "{it} 삭제"
+
+# en: What you asked for
+you_asked_for = "부탁한 일"
+# en: Nothing yet
+nothing_yet = "아직 없어요"
+# en: Nothing has these words
+none_found = "이 말이 들어 있는 것이 없어요"
+# en: Delete all
+delete_all = "모두 삭제"
+# en: Delete the history, its memory and all recordings?
+deletes_all = "기록, Dardo의 기억, 모든 녹음을 삭제할까요?"
+# en: Delete
+delete = "삭제"
+# en: Cancel
+cancel = "취소"
+# en: Copy
+copy = "복사"
+# en: Show what it would do
+rehearse = "무엇을 할지 보기"
+# en: Asked
+was_asked = "부탁받은 때"
+# en: Said
+was_said = "말한 때"
+# en: Typed
+was_typed = "입력한 때"
+# en: Started again
+went_on = "다시 시작한 때"
+# en: {day} {time}
+when.none = "{day} {time}"
+# en: {day} {time}, in {app}
+when.other = "{day} {time}, {app}"
+# en: Took
+took = "걸린 시간"
+
+[keys]
+# en: Control twice
+control_twice = "Control 두 번"
+# en: Esc twice
+esc_twice = "Esc 두 번"
+
+# en: Mute and unmute
+mutes = "음소거와 해제"
+# en: Other keys…
+others = "다른 키…"
+# en: Cancel
+cancel = "취소"
+# en: Press Control twice to mute, and twice again to unmute. To say one thing while muted, keep it down the second time.
+how_with_control = "Control 키를 두 번 누르면 음소거되고, 다시 두 번 누르면 해제돼요. 음소거한 채로 한 가지만 부탁하려면 두 번째에 키를 누른 채로 말하세요."
+# en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
+how = "{keys} 키를 누르면 음소거되고, 한 번 더 누르면 해제돼요. 음소거한 채로 한 가지만 부탁하려면 키를 누른 채로 말하세요."
+
+# en: Press another key with them, such as Space or a letter.
+one_alone = "스페이스 바나 글자 같은 다른 키를 함께 누르세요."
+# en: Esc is kept for stopping: Esc twice always stops everything.
+stops = "Esc 키는 멈출 때 써요. Esc를 두 번 누르면 언제나 전부 멈춰요."
+# en: {keys} is already a Dardo shortcut. Each one needs its own keys.
+are_ours = "{keys} 키는 Dardo가 이미 쓰고 있어요. 각각 다른 키를 정해 주세요."
+# en: Add ⌃, ⌥ or ⌘ so normal typing never triggers it.
+would_type = "평소에 글자를 입력하다가 눌리지 않도록 ⌃, ⌥, ⌘ 중 하나를 더하세요."
+# en: {keys} is used by macOS for {does}.
+are_of_macos = "{keys} 키는 macOS에서 “{does}”에 쓰여요."
+# en: macOS starts its own dictation with Control twice. Pick other keys, or turn that off in System Settings > Keyboard.
+dictates = "Control 키를 두 번 누르면 macOS의 받아쓰기가 시작돼요. 다른 키를 고르거나, 시스템 설정 > 키보드에서 그 단축키를 끄세요."
+# en: Another app uses {keys}. Pick other keys.
+are_taken = "{keys} 키는 다른 앱이 쓰고 있어요. 다른 키를 고르세요."
+
+[keys.names]
+# en: Control
+control = "Control"
+# en: Option
+option = "Option"
+# en: Shift
+shift = "Shift"
+# en: Command
+command = "Command"
+# en: Space
+space = "스페이스 바"
+# en: Return
+returns = "Return"
+# en: Tab
+tab = "Tab"
+# en: Esc
+esc = "Esc"
+# en: Delete
+delete = "Delete"
+# en: Fwd Delete
+forward_delete = "오른쪽 방향 Delete"
+# en: Home
+home = "Home"
+# en: End
+end = "End"
+# en: Page Up
+page_up = "Page Up"
+# en: Page Down
+page_down = "Page Down"
+# en: Caps Lock
+caps_lock = "Caps Lock"
+# en: Help
+help = "도움말"
+# en: Mute
+mute = "소리 끔"
+# en: Volume Up
+volume_up = "음량 높이기"
+# en: Volume Down
+volume_down = "음량 낮추기"
+# en: Brightness Up
+brightness_up = "밝기 높이기"
+# en: Brightness Down
+brightness_down = "밝기 낮추기"
+# en: Play/Pause
+play = "재생/일시 정지"
+# en: Next Track
+next_track = "다음 트랙"
+# en: Previous Track
+previous_track = "이전 트랙"
+# en: Key {number}
+numbered = "{number}번 키"
+
+[keys.used_for]
+# en: Spotlight
+spotlight = "Spotlight"
+# en: switching the keyboard
+switching_the_keyboard = "입력 소스 전환"
+# en: Finder search
+searching_in_finder = "Finder 검색"
+# en: Emoji & Symbols
+emoji = "이모지 및 기호"
+# en: the app switcher
+switching_the_app = "앱 전환"
+# en: switching windows
+switching_the_window = "윈도우 전환"
+# en: Quit
+quitting = "종료"
+# en: Log Out
+logging_out = "로그아웃"
+# en: Lock Screen
+locking_the_screen = "화면 잠금"
+# en: Close Window
+closing_the_window = "윈도우 닫기"
+# en: Hide
+hiding = "가리기"
+# en: Hide Others
+hiding_the_others = "기타 가리기"
+# en: Minimize
+minimizing = "최소화"
+# en: Settings in every app
+opening_the_settings = "앱 설정"
+# en: Full Screen
+filling_the_screen = "전체 화면"
+# en: Copy
+copying = "복사하기"
+# en: Paste
+pasting = "붙여넣기"
+# en: Cut
+cutting = "오려두기"
+# en: Undo
+undoing = "실행 취소"
+# en: Redo
+redoing = "실행 복귀"
+# en: Select All
+selecting_all = "전체 선택"
+# en: Save
+saving = "저장"
+# en: Print
+printing = "프린트"
+# en: New
+making_a_new_one = "신규"
+# en: Open
+opening = "열기"
+# en: Find
+finding = "찾기"
+# en: New Tab
+opening_a_tab = "새로운 탭"
+# en: Screenshot
+taking_a_screenshot = "스크린샷"
+# en: Help
+helping = "도움말"
+# en: Mission Control
+mission_control = "Mission Control"
+# en: App Exposé
+app_expose = "앱 Exposé"
+# en: switching Spaces
+switching_the_space = "Space 전환"
+
+[orders]
+# en: Not understood
+not_understood = "알아듣지 못했어요"
+# en: Without words
+without_words = "말 없음"
+# en: {who}: {said}
+who_said = "{who}: {said}"
+# en: {count} hidden letters
+hidden.other = "숨긴 글자 {count}개"
+
+[orders.ended]
+# en: Done
+done = "다 했어요"
+# en: It answered you
+answered_you = "대답해 줬어요"
+# en: It answered
+answered = "대답했어요"
+# en: It asked you something
+asked_you = "뭔가 물어봤어요"
+# en: It asked something
+asked = "물어봤어요"
+# en: It was for somebody else
+for_somebody_else = "다른 사람에게 한 말이었어요"
+# en: You went on before it was done
+went_on = "끝나기 전에 다음으로 넘어갔어요"
+# en: It did not work
+failed = "잘 안 됐어요"
+# en: You stopped it with Esc
+by_esc = "Esc를 눌러 직접 멈췄어요"
+# en: You stopped it by voice
+by_voice = "말로 직접 멈췄어요"
+# en: You stopped it
+by_hand = "직접 멈췄어요"
+# en: It was stopped
+stopped = "도중에 멈췄어요"
+
+[orders.did]
+# en: Clicked
+clicked.none = "클릭했어요"
+# en: Clicked {it}
+clicked.other = "{it} 클릭했어요"
+# en: Double-clicked
+double_clicked.none = "두 번 클릭했어요"
+# en: Double-clicked {it}
+double_clicked.other = "{it} 두 번 클릭했어요"
+# en: Went to something
+went_to.none = "어딘가로 갔어요"
+# en: Went to {it}
+went_to.other = "{it}에 갔어요"
+# en: Typed {text}
+typed.none = "{text} 입력했어요"
+# en: Typed {text} in {into}
+typed.other = "{into}에 {text} 입력했어요"
+
+# en: Pressed {drawn_keys}
+pressed.none = "{drawn_keys} 눌렀어요"
+# en: Pressed {drawn_keys} in {into}
+pressed.other = "{into}에서 {drawn_keys} 눌렀어요"
+# en: Held {drawn_keys}
+held = "{drawn_keys} 누르고 있었어요"
+# en: Let go of {drawn_keys}
+let_go = "{drawn_keys} 놓았어요"
+# en: Pressed {keys}
+pressed_hidden.none = "{keys} 눌렀어요"
+# en: Pressed {keys} in {into}
+pressed_hidden.other = "{into}에서 {keys} 눌렀어요"
+# en: Held {it}
+held_it = "{it} 누르고 있었어요"
+# en: Let go of {it}
+let_go_of_it = "{it} 놓았어요"
+# en: everything
+everything = "모두"
+# en: the mouse button
+mouse_button = "마우스 버튼"
+
+# en: Went to the last tab of the terminal
+last_tab = "터미널의 마지막 탭으로 갔어요"
+# en: Went to tab {number} of the terminal
+numbered_tab = "터미널의 {number}번 탭으로 갔어요"
+# en: Chose {command}
+chose = "{command} 선택했어요"
+# en: Looked at {page}
+looked_at = "{page} 봤어요"
+# en: Opened {it}
+opened = "{it} 열었어요"
+# en: Cancelled what an app asked
+cancelled = "앱이 물어본 것을 취소했어요"
+# en: Dragged
+dragged = "드래그했어요"
+# en: Moved the pointer
+moved = "포인터를 옮겼어요"
+# en: Scrolled
+scrolled = "스크롤했어요"
+# en: Copied a picture
+copied = "이미지를 복사했어요"
+# en: Waited
+waited = "기다렸어요"
+# en: Looked closer
+looked_closer = "더 자세히 봤어요"
+# en: Gave you time to look
+gave_time = "볼 시간을 줬어요"
+# en: Stopped what went on
+stopped = "하던 일을 멈췄어요"
+# en: Looked at your list
+looked_at_your_list = "목록을 봤어요"
+# en: Made a list of {of}
+made_a_list = "{of}개짜리 목록을 만들었어요"
+# en: Crossed one off the list
+crossed_off = "목록에서 하나에 줄을 그었어요"
+# en: Skipped one of the list
+skipped_one = "목록에서 하나를 건너뛰었어요"
+# en: Could not do one of the list
+one_did_not_work = "목록에서 하나를 하지 못했어요"
+# en: Told you something: {what}
+told_you = "말해 줬어요: {what}"
+# en: Said that it was done: {what}
+said_done = "다 했다고 말했어요: {what}"
+# en: Took a note: {what}
+noted = "메모했어요: {what}"
+# en: Put it on your list: {what}
+put_on_your_list = "목록에 넣었어요: {what}"
+# en: Took it off your list: {what}
+took_off_your_list = "목록에서 뺐어요: {what}"
+# en: Will remember it: {what}
+remembered = "기억할게요: {what}"
+# en: Forgot it: {what}
+forgot_it = "잊었어요: {what}"
+# en: Began a task in the background: {what}
+began_a_task = "뒤에서 작업을 시작했어요: {what}"
+# en: Learned a word: {word}
+learned = "단어를 배웠어요: {word}"
+# en: Forgot a word: {word}
+forgot = "단어를 잊었어요: {word}"
+# en: Changed your shortcuts
+changed_your_shortcuts = "단축어를 바꿨어요"
+# en: Answered
+answered = "대답했어요"
+
+# en: Pointed at something
+pointed_at.none = "무언가를 가리켰어요"
+# en: Pointed at {it}
+pointed_at.other = "{it} 가리켰어요"
+# en: Highlighted something
+highlighted.none = "무언가를 강조했어요"
+# en: Highlighted {it}
+highlighted.other = "{it} 강조했어요"
+# en: Circled something
+circled.none = "무언가에 동그라미를 쳤어요"
+# en: Circled {it}
+circled.other = "{it}에 동그라미를 쳤어요"
+# en: Wrote something on the screen
+wrote = "화면에 글을 썼어요"
+# en: Drew something on the screen
+drew = "화면에 그림을 그렸어요"
+# en: Erased a drawing
+erased = "그림 하나를 지웠어요"
+# en: Cleared the drawings
+cleared = "그림을 모두 지웠어요"
+# en: Wrote a report on GitHub, for you to send
+reported = "GitHub에 신고 글을 써 두었어요. 보내는 건 직접 하세요"
+
+# en: Wrote what is no command: {line}
+no_command = "명령이 아닌 것을 썼어요: {line}"
+
+[orders.why]
+# en: you said no
+you_said_no = "“아니요”라고 했어요"
+# en: you stopped it
+you_stopped_it = "직접 멈췄어요"
+# en: you were asked, and did not answer
+you_did_not_answer = "물어봤지만 대답이 없었어요"
+# en: you were asked, and said something else
+you_said_something_else = "물어봤지만 다른 말을 했어요"
+# en: it may not do that: {why}
+may_not = "그건 허용되지 않았어요: {why}"
+
+[list]
+# en: My list
+title = "내 목록"
+# en: {count} more
+more.other = "{count}개 더"
+# en: {at} of {all}
+step = "{at}/{all}"
+# en: Nothing is on your list
+empty = "목록에 아무것도 없어요"
+
+# en: Show the list
+open = "목록 보기"
+# en: Hide it until something changes
+hide = "바뀌는 게 있을 때까지 가리기"
+# en: Close the list
+close = "목록 닫기"
+
+# en: Show my list in the corner
+in_corner = "화면 구석에 내 목록 표시"
+
+[clock]
+# en: Today
+today = "오늘"
+# en: Yesterday
+yesterday = "어제"
+# en: {number} s
+seconds = "{number}초"
+# en: {number} min
+minutes = "{number}분"
+# en: {number} h
+hours = "{number}시간"
+
+[menu]
+# en: Settings…
+settings = "설정…"
+# en: Quit Dardo
+quit = "Dardo 종료"
+# en: Undo
+undo = "실행 취소"
+# en: Redo
+redo = "실행 복귀"
+# en: Cut
+cut = "오려두기"
+# en: Copy
+copy = "복사하기"
+# en: Paste
+paste = "붙여넣기"
+# en: Select All
+select_all = "전체 선택"
+# en: Close
+close = "닫기"
+
+[news]
+# en: Older
+older = "이전 버전"
+# en: New
+is_new = "새로운 기능"
+# en: Better
+is_better = "개선"
+
+# en: {number}, today
+today = "{number}, 오늘"
+# en: {number}, yesterday
+yesterday = "{number}, 어제"
+# en: {number}, {date}
+dated = "{number}, {date}"
+
+[news."0.4.82"]
+# en: Do what this note says
+new.this_note_says.says = "이 메모에 적힌 대로 해 줘"
+# en: Step by step, to its end
+new.this_note_says.does = "한 단계씩, 끝까지 해요"
+# en: With a note of steps in front
+new.this_note_says.first = "할 일이 적힌 메모를 앞에 두고"
+# en: Write to each of these people
+new.write_each_these.says = "이 사람들 모두에게 메시지 써 줘"
+# en: One yes for all of them
+new.write_each_these.does = "모두 합쳐서 “네” 한 번이면 돼요"
+# en: With three people or more
+new.write_each_these.first = "세 명 이상일 때"
+# en: After a stop, “go on” takes up its list where it was
+better.after_stop_go = "멈춘 뒤에 “계속해 줘”라고 하면 목록을 하던 데서부터 이어서 해요"
+# en: After six tries that fail it stops, and says at what
+better.after_six_tries = "여섯 번 해도 안 되면 멈추고, 어디서 막혔는지 말해 줘요"
+# en: Its list has up to 40 steps, and says which it left out
+better.list_up_40 = "목록은 40단계까지 돼요. 건너뛴 단계도 알려 줘요"
+
+[news."0.4.81"]
+# en: Short orders run at once in all 14 languages
+new.short_orders_run.does = "짧은 명령은 14개 언어 모두에서 바로 돼요"
+# en: “Onglet suivant” and “Nächster Tab” need no Claude
+better.onglet_suivant_nachster = "“다음 탭”도 “Onglet suivant”도 Claude 없이 돼요"
+# en: “Ouvre Notes” opens the app as soon as you have said it
+better.ouvre_notes_opens = "“메모 열어 줘”라고 말을 마치면 바로 앱이 열려요"
+
+[news."0.4.80"]
+# en: All of Dardo is in one window, with a list
+new.all_dardo_window.does = "Dardo의 모든 것이 목록이 있는 창 하나에 들어 있어요"
+# en: What you can say, and what is new, each on a page
+new.can_say_new.does = "할 수 있는 말과 새로운 기능에 각각 페이지가 생겼어요"
+# en: What it shows can be in English or in Spanish
+new.shows_can_english.does = "화면의 글을 영어나 스페인어로 볼 수 있어요"
+# en: Your list stays small in the corner
+new.list_stays_small.does = "내 목록이 화면 구석에 작게 떠 있어요"
+# en: “Yes”, “no” and “stop” work in 14 languages
+new.yes_stop_work.does = "“네”, “아니요”, “멈춰”가 14개 언어로 통해요"
+# en: Remember that I use Safari
+new.remember_use_safari.says = "내가 Safari를 쓴다는 걸 기억해 줘"
+# en: It goes by that from then on
+new.remember_use_safari.does = "그때부터는 거기에 맞춰요"
+# en: With what it should know
+new.remember_use_safari.first = "기억했으면 하는 것을 넣어서"
+# en: Turn on Wi-Fi
+new.turn_wi_fi.says = "Wi-Fi 켜 줘"
+# en: Presses the switch, if it is off
+new.turn_wi_fi.does = "꺼져 있으면 스위치를 눌러요"
+# en: Where there is one
+new.turn_wi_fi.first = "스위치가 있는 화면에서"
+# en: Before it pays it asks, and only “yes, pay” is a yes
+better.before_pays_asks = "결제하기 전에 물어보고, “네, 결제해 주세요”라고 해야만 결제해요"
+# en: To send, to pay and to type passwords: a switch for each
+better.send_pay_type = "보내기, 결제, 비밀번호 입력에 스위치가 하나씩 있어요"
+# en: Menus go by their name, too: “press Export”
+better.menus_go_their = "메뉴도 이름으로 돼요: “내보내기 눌러 줘”"
+# en: A button is found by the first line of what it says
+better.button_found_first = "버튼은 거기 적힌 글의 첫 줄로 찾아요"
+# en: “Open the camera settings” opens that page of Privacy
+better.open_camera_settings = "“카메라 설정 열어 줘”라고 하면 개인정보 보호 및 보안에서 그 페이지가 열려요"
+# en: It waits for a slow page before it says “not sent”
+better.waits_slow_page = "느린 페이지는 기다려 본 다음에야 “보내지 못했어요”라고 말해요"

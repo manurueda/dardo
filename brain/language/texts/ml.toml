@@ -18,3 +18,988 @@ halves = ["AM", "PM"]
 
 [language.forms]
 one = "n = 1"
+
+[first_steps]
+# en: Tell your Mac what to do
+title = "എന്താണ് ചെയ്യേണ്ടതെന്ന് നിങ്ങളുടെ Mac-നോട് പറയൂ"
+
+# en: Think with Claude Code
+think = "ചിന്തിക്കാൻ Claude Code"
+# en: Hear you
+hear = "നിങ്ങളെ കേൾക്കാൻ"
+# en: Click and type for you
+act = "ക്ലിക്കും ടൈപ്പും ചെയ്യാൻ"
+# en: See your screen
+see = "നിങ്ങളുടെ സ്ക്രീൻ കാണാൻ"
+# en: What is sent
+what_is_sent = "Dardo എന്താണ് അയയ്ക്കുന്നത്"
+
+# en: Install
+install = "ഇൻസ്റ്റാൾ ചെയ്യുക"
+# en: Install Claude Code
+install_claude = "Claude Code ഇൻസ്റ്റാൾ ചെയ്യുക"
+# en: Sign in
+sign_in = "സൈൻ ഇൻ"
+# en: Allow
+allow = "അനുവദിക്കുക"
+# en: Open System Settings
+open_system_settings = "System Settings തുറക്കുക"
+# en: Restart Dardo
+restart = "Dardo റീസ്റ്റാർട്ട്"
+
+[menu_box]
+# en: Starting
+starting = "തുടങ്ങുന്നു"
+# en: Loading, {percent}%
+loading = "ലോഡിംഗ് {percent}%"
+# en: Needs you
+needs_you = "സഹായം വേണം"
+# en: No internet
+offline = "ഇന്റർനെറ്റ് ഇല്ല"
+# en: Muted
+muted = "മ്യൂട്ടിലാണ്"
+# en: Can't hear you
+unheard = "കേൾക്കുന്നില്ല"
+# en: Listening
+listening = "കേൾക്കുന്നു"
+# en: Thinking
+thinking = "ചിന്തിക്കുന്നു"
+# en: Working
+working = "ജോലി ചെയ്യുന്നു"
+# en: Waiting for you
+waits_for_you = "മറുപടി വേണം"
+# en: Paused
+paused = "നിർത്തിവെച്ചു"
+
+# en: Live
+live = "ഞാൻ പറയുന്നത് കേൾക്കുക"
+# en: Press the keys
+press_the_keys = "കീകൾ അമർത്തൂ"
+# en: Try again
+try_again = "വീണ്ടും ശ്രമിക്കുക"
+# en: Read
+read = "വായിക്കുക"
+# en: Say “open Notes”
+say_something = "“open Notes” എന്ന് പറയൂ"
+# en: Work behind my windows
+works_behind = "വിൻഡോകൾക്ക് പിന്നിൽ ജോലി ചെയ്യുക"
+# en: Recording your voice
+records = "ശബ്ദ റെക്കോർഡിംഗ്"
+# en: Settings
+settings = "സെറ്റിംഗ്സ്"
+# en: Open the settings
+open_the_settings = "സെറ്റിംഗ്സ് തുറക്കുക"
+# en: Quit
+quit = "ക്വിറ്റ്"
+
+[light]
+# en: Lit: I hear you
+hears = "തെളിഞ്ഞ ലൈറ്റ്: എനിക്ക് നിങ്ങളെ കേൾക്കാം"
+# en: This light: I'm thinking
+thinks = "ഈ ലൈറ്റ്: ഞാൻ ചിന്തിക്കുകയാണ്"
+# en: Red wifi: no internet. I'll go on when it's back.
+offline = "ചുവന്ന Wi-Fi: ഇന്റർനെറ്റ് ഇല്ല. അത് തിരിച്ചുവരുമ്പോൾ ഞാൻ തുടരും."
+# en: Dim: I'm muted. Press {drawn_keys} to talk.
+muted = "മങ്ങിയ ലൈറ്റ്: ഞാൻ മ്യൂട്ടിലാണ്. സംസാരിക്കാൻ {drawn_keys} അമർത്തൂ."
+
+[notices]
+# en: Turn on Screen Recording for Dardo
+screen.short = "Dardo-യ്ക്ക് Screen Recording ഓണാക്കൂ"
+# en: Dardo cannot see the screen. In System Settings > Privacy & Security > Screen & System Audio Recording, turn on Dardo (not your terminal), then quit and reopen Dardo. Already on? Remove it there with - and add this copy with +.
+screen.full = "Dardo-യ്ക്ക് സ്ക്രീൻ കാണാനാകുന്നില്ല. System Settings > Privacy & Security > Screen & System Audio Recording എന്നതിൽ Dardo ഓണാക്കൂ (നിങ്ങളുടെ ടെർമിനൽ അല്ല), എന്നിട്ട് Dardo ക്വിറ്റ് ചെയ്ത് വീണ്ടും തുറക്കൂ. ഇതിനകം ഓണാണോ? എങ്കിൽ അവിടെ - അമർത്തി അത് നീക്കം ചെയ്യൂ, + അമർത്തി ഈ കോപ്പി ചേർക്കൂ."
+# en: Turn on Accessibility for Dardo
+accessibility.short = "Dardo-യ്ക്ക് Accessibility ഓണാക്കൂ"
+# en: Dardo cannot read or use other apps, so no screen is sent and nothing is clicked or typed. In System Settings > Privacy & Security > Accessibility (since macOS 27.3: System & App Protection Override), turn on Dardo (not your terminal). Already on? Remove it there with - and add this copy with +.
+accessibility.full = "Dardo-യ്ക്ക് മറ്റ് ആപ്പുകൾ വായിക്കാനോ ഉപയോഗിക്കാനോ ആകുന്നില്ല. അതിനാൽ സ്ക്രീൻ അയയ്ക്കുന്നില്ല, ഒന്നും ക്ലിക്ക് ചെയ്യുകയോ ടൈപ്പ് ചെയ്യുകയോ ചെയ്യുന്നുമില്ല. System Settings > Privacy & Security > Accessibility (macOS 27.3 മുതൽ: System & App Protection Override) എന്നതിൽ Dardo ഓണാക്കൂ (നിങ്ങളുടെ ടെർമിനൽ അല്ല). ഇതിനകം ഓണാണോ? എങ്കിൽ അവിടെ - അമർത്തി അത് നീക്കം ചെയ്യൂ, + അമർത്തി ഈ കോപ്പി ചേർക്കൂ."
+# en: Turn on Microphone for Dardo
+microphone.short = "Dardo-യ്ക്ക് Microphone ഓണാക്കൂ"
+# en: Dardo cannot hear you. In System Settings > Privacy & Security > Microphone, turn on Dardo.
+microphone.full = "Dardo-യ്ക്ക് നിങ്ങളെ കേൾക്കാനാകുന്നില്ല. System Settings > Privacy & Security > Microphone എന്നതിൽ Dardo ഓണാക്കൂ."
+# en: Dardo may use only the apps you chose
+some_apps_only.short = "Dardo-യ്ക്ക് അനുമതി ചില ആപ്പുകളിൽ മാത്രം"
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
+some_apps_only.full = "നിങ്ങൾ തിരഞ്ഞെടുത്ത ആപ്പുകൾ മാത്രം ഉപയോഗിക്കാനാണ് macOS Dardo-യെ അനുവദിക്കുന്നത്, അത് ടൈപ്പ് ചെയ്യുന്നത് നഷ്ടപ്പെട്ടേക്കാം. System Settings > Privacy & Security > System & App Protection Override എന്നതിൽ Dardo-യ്ക്ക് Mac മുഴുവൻ ഉപയോഗിക്കാൻ അനുമതി നൽകൂ, അല്ലെങ്കിൽ ആ ആപ്പുകളിലൊന്നിൽ ജോലി ചെയ്യാൻ മെനുവിലെ “വിൻഡോകൾക്ക് പിന്നിൽ ജോലി ചെയ്യുക” ഓണാക്കൂ."
+# en: Dardo could not stop for you
+cannot_be_stopped = "പറഞ്ഞാലും Dardo-യ്ക്ക് നിർത്താനാകില്ല"
+# en: Your settings file has a mistake
+settings_file = "നിങ്ങളുടെ സെറ്റിംഗ്സ് ഫയലിൽ തെറ്റുണ്ട്"
+# en: The model does not start
+model = "AI മോഡൽ സ്റ്റാർട്ട് ആകുന്നില്ല"
+# en: {who} is not ready
+not_ready = "{who} തയ്യാറായിട്ടില്ല"
+# en: Dardo cannot see the screen
+sees_nothing = "Dardo-യ്ക്ക് സ്ക്രീൻ കാണാനാകുന്നില്ല"
+# en: Dardo stopped
+stopped = "Dardo നിന്നുപോയി"
+# en: Dardo stopped. It starts again by itself.
+stopped_because.none = "Dardo നിന്നുപോയി. അത് തനിയെ റീസ്റ്റാർട്ട് ആകും."
+# en: Dardo stopped. {why} It starts again by itself.
+stopped_because.other = "Dardo നിന്നുപോയി. {why} അത് തനിയെ റീസ്റ്റാർട്ട് ആകും."
+
+# en: I can't hear you: the lid is closed
+lid.short = "Mac അടച്ചിരിക്കുന്നു: കേൾക്കാനാകുന്നില്ല"
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
+lid.full = "അടച്ചിരിക്കുമ്പോൾ ഈ Mac അതിന്റെ സ്വന്തം മൈക്ക് ഓഫാക്കും. ഒരു ഹെഡ്‌സെറ്റ് കണക്റ്റ് ചെയ്യൂ, Dardo-യുടെ സെറ്റിംഗ്സിൽ മറ്റൊരു മൈക്ക് തിരഞ്ഞെടുക്കൂ, അല്ലെങ്കിൽ Mac തുറക്കൂ."
+# en: This Mac has no microphone: connect one
+no_microphone.short = "ഈ Mac-ൽ മൈക്കില്ല: ഒന്ന് കണക്റ്റ് ചെയ്യൂ"
+# en: This Mac has no microphone. Connect one, or a headset that has one.
+no_microphone.full = "ഈ Mac-ൽ മൈക്കില്ല. ഒരു മൈക്കോ മൈക്കുള്ള ഹെഡ്‌സെറ്റോ കണക്റ്റ് ചെയ്യൂ."
+# en: No microphone audio
+no_sound = "മൈക്കിൽ നിന്ന് ശബ്ദം വരുന്നില്ല"
+# en: Microphone stopped
+microphone_stopped.short = "മൈക്ക് നിന്നുപോയി"
+# en: The microphone stopped: {why}.
+microphone_stopped.full = "മൈക്ക് നിന്നുപോയി: {why}."
+# en: Live waits for the microphone
+waits_for_microphone.short = "മൈക്കിനായി കാത്തിരിക്കുന്നു"
+# en: The microphone stopped: {why}. Live goes on when it is back.
+waits_for_microphone.full = "മൈക്ക് നിന്നുപോയി: {why}. അത് തിരിച്ചുവരുമ്പോൾ Dardo വീണ്ടും കേൾക്കും."
+# en: Live waits for its speech model
+waits_for_speech_model.short = "സ്പീച്ച് മോഡലിനായി കാത്തിരിക്കുന്നു"
+# en: The speech model is on its way. With it this Mac writes down what you say.
+waits_for_speech_model.full = "സ്പീച്ച് മോഡൽ ഡൗൺലോഡ് ആകുന്നു. നിങ്ങൾ പറയുന്നത് ഈ Mac എഴുതിയെടുക്കുന്നത് അതുപയോഗിച്ചാണ്."
+# en: The speech model did not come: {why}. I try again by myself.
+speech_model_failed = "സ്പീച്ച് മോഡൽ കിട്ടിയില്ല: {why}. ഞാൻ തനിയെ വീണ്ടും ശ്രമിക്കും."
+# en: Live stopped
+live_stopped = "Dardo കേൾക്കുന്നത് നിർത്തി"
+# en: No model runs Live
+nobody_runs_live.short = "നിങ്ങളെ കേൾക്കാൻ AI മോഡൽ ഇല്ല"
+# en: Name one as live_provider in ~/.config/dardo/config.toml, or hold the talk keys while you speak.
+nobody_runs_live.full = "~/.config/dardo/config.toml ഫയലിൽ live_provider ആയി ഒരു മോഡലിന്റെ പേര് നൽകൂ, അല്ലെങ്കിൽ നിങ്ങൾ സംസാരിക്കുമ്പോൾ അതിനുള്ള കീകൾ അമർത്തിപ്പിടിക്കൂ."
+# en: Your voice stays here: Live is off
+keeps_voice = "Dardo കേൾക്കുന്നില്ല: ശബ്ദം Mac-ൽ മാത്രം"
+# en: Live with {live} hears your voice, and you chose {writes_down} so that it stays on this Mac. Name another live_provider or stt in ~/.config/dardo/config.toml.
+keeps_voice_because = "Dardo കേട്ടുകൊണ്ടിരുന്നാൽ നിങ്ങളുടെ ശബ്ദം {live} കേൾക്കും. എന്നാൽ അത് ഈ Mac-ൽ തന്നെ തുടരാൻ നിങ്ങൾ {writes_down} തിരഞ്ഞെടുത്തിട്ടുണ്ട്. ~/.config/dardo/config.toml ഫയലിൽ മറ്റൊരു live_provider അല്ലെങ്കിൽ stt നൽകൂ."
+# en: {who} uses the microphone
+on_a_call = "{who} മൈക്ക് ഉപയോഗിക്കുന്നു"
+# en: {who} uses the microphone. I'll listen again after that.
+hears_after_the_call = "{who} മൈക്ക് ഉപയോഗിക്കുന്നു. അത് കഴിയുമ്പോൾ ഞാൻ വീണ്ടും കേൾക്കും."
+
+# en: Listening
+listening = "കേൾക്കുന്നു"
+# en: Muted. Unmute it in the menu of Dardo.
+muted = "മ്യൂട്ടിലാണ്. Dardo-യുടെ മെനുവിൽ അൺമ്യൂട്ട് ചെയ്യൂ."
+# en: Muted. Press {drawn_keys} to unmute.
+muted_with_keys = "മ്യൂട്ടിലാണ്. അൺമ്യൂട്ട് ചെയ്യാൻ {drawn_keys} അമർത്തൂ."
+
+# en: First see what is sent
+first_see = "Dardo അയയ്ക്കുന്നത് എന്തെന്ന് ആദ്യം കാണൂ"
+# en: Still starting
+still_starting = "ഇപ്പോഴും തുടങ്ങുന്നതേയുള്ളൂ"
+
+# en: Could not save your settings
+settings_not_saved.short = "നിങ്ങളുടെ സെറ്റിംഗ്സ് സേവ് ചെയ്യാനായില്ല"
+# en: Dardo could not save your settings: {why}.
+settings_not_saved.full = "Dardo-യ്ക്ക് നിങ്ങളുടെ സെറ്റിംഗ്സ് സേവ് ചെയ്യാനായില്ല: {why}."
+# en: Could not save what it remembers
+memory_not_saved.short = "ഓർത്തുവെച്ചത് സേവ് ചെയ്യാനായില്ല"
+# en: Dardo could not save what it remembers: {why}.
+memory_not_saved.full = "ഓർത്തുവെച്ചത് സേവ് ചെയ്യാൻ Dardo-യ്ക്കായില്ല: {why}."
+# en: Could not save what you say
+voice_not_saved.short = "നിങ്ങൾ പറയുന്നത് സേവ് ചെയ്യാനായില്ല"
+# en: Dardo could not save what you say: {why}.
+voice_not_saved.full = "നിങ്ങൾ പറയുന്നത് സേവ് ചെയ്യാൻ Dardo-യ്ക്കായില്ല: {why}."
+# en: Could not delete the record
+record_not_deleted.short = "ഹിസ്റ്ററി ഡിലീറ്റ് ചെയ്യാനായില്ല"
+# en: Dardo cannot delete the record: {why}.
+record_not_deleted.full = "Dardo-യ്ക്ക് ഹിസ്റ്ററി ഡിലീറ്റ് ചെയ്യാനാകുന്നില്ല: {why}."
+# en: Could not delete what is recorded
+voice_not_deleted.short = "റെക്കോർഡിംഗുകൾ ഡിലീറ്റ് ചെയ്യാനായില്ല"
+# en: Dardo could not delete what is recorded: {why}.
+voice_not_deleted.full = "Dardo-യ്ക്ക് റെക്കോർഡിംഗുകൾ ഡിലീറ്റ് ചെയ്യാനായില്ല: {why}."
+# en: Could not delete all
+not_all_deleted = "എല്ലാം ഡിലീറ്റ് ചെയ്യാനായില്ല"
+# en: Dardo cannot delete its notes: {why}.
+notes_not_deleted = "Dardo-യ്ക്ക് അതിന്റെ നോട്ടുകൾ ഡിലീറ്റ് ചെയ്യാനാകുന്നില്ല: {why}."
+# en: Dardo cannot delete the diary: {why}.
+diary_not_deleted = "Dardo-യ്ക്ക് ഡയറി ഡിലീറ്റ് ചെയ്യാനാകുന്നില്ല: {why}."
+# en: Dardo cannot delete the old list of tasks: {why}.
+tasks_not_deleted = "Dardo-യ്ക്ക് ജോലികളുടെ പഴയ ലിസ്റ്റ് ഡിലീറ്റ് ചെയ്യാനാകുന്നില്ല: {why}."
+
+# en: Report this
+report_it = "ഇത് റിപ്പോർട്ട് ചെയ്യുക"
+
+# en: 🎉 Updated to {version}
+updated = "🎉 {version} വേർഷനിലേക്ക് അപ്ഡേറ്റ് ചെയ്തു"
+# en: 🎉 Updated to {version}. Still muted: press {drawn_keys} to unmute
+updated_and_muted = "🎉 {version} വേർഷനിലേക്ക് അപ്ഡേറ്റ് ചെയ്തു. ഇപ്പോഴും മ്യൂട്ടിലാണ്: അൺമ്യൂട്ട് ചെയ്യാൻ {drawn_keys} അമർത്തൂ"
+# en: Dardo cannot update itself here
+cannot_update = "Dardo ഇവിടെ തനിയെ അപ്ഡേറ്റ് ആകില്ല"
+# en: Version {version} is out, and Dardo cannot update itself where it is. Quit it, move it to Applications and open it there.
+move_it = "{version} വേർഷൻ വന്നു, പക്ഷേ ഇപ്പോഴുള്ള സ്ഥലത്ത് Dardo തനിയെ അപ്ഡേറ്റ് ആകില്ല. Dardo ക്വിറ്റ് ചെയ്ത് Applications ഫോൾഡറിലേക്ക് മാറ്റൂ, എന്നിട്ട് അവിടെ നിന്ന് തുറക്കൂ."
+# en: Version {version} is out, and Dardo cannot update itself where it is. Quit it, copy it to a folder “Applications” in your home folder and open it there.
+move_it_home = "{version} വേർഷൻ വന്നു, പക്ഷേ ഇപ്പോഴുള്ള സ്ഥലത്ത് Dardo തനിയെ അപ്ഡേറ്റ് ആകില്ല. Dardo ക്വിറ്റ് ചെയ്ത്, നിങ്ങളുടെ ഹോം ഫോൾഡറിലെ “Applications” എന്നൊരു ഫോൾഡറിലേക്ക് കോപ്പി ചെയ്യൂ, എന്നിട്ട് അവിടെ നിന്ന് തുറക്കൂ."
+
+[claude]
+# en: Claude Code is not here yet
+is_missing = "Claude Code ഇതുവരെ ഈ Mac-ൽ ഇല്ല"
+# en: Sign in to Claude Code
+is_signed_out = "Claude Code-ൽ സൈൻ ഇൻ ചെയ്യൂ"
+# en: Could not add Dardo to Claude Code
+was_not_told = "Claude Code-ൽ Dardo ചേർക്കാനായില്ല"
+
+# en: Dardo thinks with Claude Code, which is not on this Mac yet. It needs a paid Claude plan.
+needs_it = "Dardo ചിന്തിക്കുന്നത് Claude Code ഉപയോഗിച്ചാണ്, അത് ഇതുവരെ ഈ Mac-ൽ ഇല്ല. അതിന് പെയ്ഡ് Claude പ്ലാൻ വേണം."
+# en: Claude Code comes from Anthropic. When it is here, your browser opens so that you can sign in.
+comes = "Claude Code വരുന്നത് Anthropic-ൽ നിന്നാണ്. അത് ഈ Mac-ൽ എത്തുമ്പോൾ, സൈൻ ഇൻ ചെയ്യാനായി നിങ്ങളുടെ ബ്രൗസർ തുറക്കും."
+# en: Claude Code is not here yet. {why}
+did_not_come = "Claude Code ഇതുവരെ ഈ Mac-ൽ ഇല്ല. {why}"
+# en: Dardo thinks with Claude Code. Sign in with your Claude plan.
+needs_an_account = "Dardo ചിന്തിക്കുന്നത് Claude Code ഉപയോഗിച്ചാണ്. നിങ്ങളുടെ Claude പ്ലാൻ ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യൂ."
+# en: {why} Dardo thinks with Claude Code, which needs a paid Claude plan. Sign in again.
+did_not_sign_in = "{why} Dardo ചിന്തിക്കുന്നത് Claude Code ഉപയോഗിച്ചാണ്, അതിന് പെയ്ഡ് Claude പ്ലാൻ വേണം. വീണ്ടും സൈൻ ഇൻ ചെയ്യൂ."
+
+[unseen]
+# en: macOS lets Dardo see your screen, but no picture of it has come.
+none_came = "നിങ്ങളുടെ സ്ക്രീൻ കാണാൻ macOS Dardo-യെ അനുവദിക്കുന്നുണ്ട്, പക്ഷേ അതിന്റെ ഒരു ചിത്രവും വന്നിട്ടില്ല."
+# en: macOS sends pictures of your screen that Dardo cannot read.
+cannot_be_read = "macOS നിങ്ങളുടെ സ്ക്രീനിന്റെ ചിത്രങ്ങൾ അയയ്ക്കുന്നുണ്ട്, പക്ഷേ അവ Dardo-യ്ക്ക് വായിക്കാനാകുന്നില്ല."
+# en: What does not need to see it still works, such as opening an app.
+still_works = "സ്ക്രീൻ കാണേണ്ട ആവശ്യമില്ലാത്ത കാര്യങ്ങൾ ഇപ്പോഴും നടക്കും, ഒരു ആപ്പ് തുറക്കുന്നത് പോലെ."
+
+# en: I asked for a picture
+asked = "ഞാൻ ഒരു ചിത്രം ആവശ്യപ്പെട്ടു"
+# en: I asked for a picture of {picture} of a screen of {screen}
+asked_for = "{screen} വലുപ്പമുള്ള സ്ക്രീനിന്റെ {picture} വലുപ്പമുള്ള ഒരു ചിത്രം ഞാൻ ആവശ്യപ്പെട്ടു"
+# en: {asked}: none came in {count} second
+none_in.one = "{asked}: {count} സെക്കൻഡിൽ ഒന്നും വന്നില്ല"
+# en: {asked}: none came in {count} seconds
+none_in.other = "{asked}: {count} സെക്കൻഡിൽ ഒന്നും വന്നില്ല"
+# en: {asked}: what came cannot be read
+came_unreadable = "{asked}: വന്നത് വായിക്കാനാകുന്നില്ല"
+# en: macOS failed to record the screen, and I asked again
+asked_again = "macOS-ന് സ്ക്രീൻ റെക്കോർഡ് ചെയ്യാനായില്ല, ഞാൻ വീണ്ടും ആവശ്യപ്പെട്ടു"
+
+# en: I see your screen now.
+sees_now = "ഇപ്പോൾ എനിക്ക് നിങ്ങളുടെ സ്ക്രീൻ കാണാം."
+
+# en: Allow Accessibility to share the screen
+needs_accessibility = "സ്ക്രീൻ അയയ്ക്കാൻ Accessibility ഓണാക്കൂ"
+# en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
+something_asks = "എന്തോ ഒന്ന് പാസ്‌വേഡ് ചോദിക്കുന്നു, അതിനാൽ Dardo സ്ക്രീൻ നോക്കുന്നില്ല. തുടരാൻ അത് അടയ്ക്കൂ, അല്ലെങ്കിൽ “escape” എന്ന് പറയൂ."
+# en: Screen paused: a password field is focused
+in_a_password_field = "പാസ്‌വേഡ് ബോക്സ്: സ്ക്രീൻ നോക്കുന്നില്ല"
+# en: Dardo can't check this page for password fields. Click into the page to continue.
+page_unknown = "തുടരാൻ ഈ പേജിൽ ക്ലിക്ക് ചെയ്യൂ. ഇതിൽ പാസ്‌വേഡ് ബോക്സ് ഉണ്ടോ എന്ന് Dardo-യ്ക്ക് പരിശോധിക്കാനാകുന്നില്ല."
+# en: This page is too large to check for password fields. Click into a field to continue.
+page_too_large = "തുടരാൻ ഒരു ബോക്സിൽ ക്ലിക്ക് ചെയ്യൂ. പാസ്‌വേഡ് ബോക്സ് ഉണ്ടോ എന്ന് പരിശോധിക്കാനാകാത്തത്ര വലുതാണ് ഈ പേജ്."
+# en: Dardo can't see this page's content, so it can't check it for password fields.
+page_hidden = "ഈ പേജിലുള്ളത് കാണാനാകുന്നില്ല, അതിനാൽ പാസ്‌വേഡ് ബോക്സ് ഉണ്ടോ എന്ന് Dardo-യ്ക്ക് പരിശോധിക്കാനാകുന്നില്ല."
+# en: Dardo could not follow the app to another place and tries again. If that does not help, quit and open Dardo again.
+cannot_follow = "Dardo-യ്ക്ക് ആപ്പിനെ പിന്തുടരാനായില്ല: അത് മറ്റൊരിടത്തേക്ക് മാറി. വീണ്ടും ശ്രമിക്കുന്നു. എന്നിട്ടും ശരിയായില്ലെങ്കിൽ, Dardo ക്വിറ്റ് ചെയ്ത് വീണ്ടും തുറക്കൂ."
+
+[welcome]
+# en: Say “open Notes”
+open = "“open Notes” എന്ന് പറയൂ"
+# en: Say “write a shopping list”
+write = "“write a shopping list” എന്ന് പറയൂ"
+# en: Mute me with Control twice, and twice again
+mute_with_control = "മ്യൂട്ട് ചെയ്യാൻ Control രണ്ടുതവണ, അൺമ്യൂട്ട് ചെയ്യാൻ വീണ്ടും രണ്ടുതവണ"
+# en: Mute me with {keys}, and once again
+mute = "മ്യൂട്ട് ചെയ്യാൻ {keys}, അൺമ്യൂട്ട് ചെയ്യാൻ ഒരിക്കൽ കൂടി"
+# en: If something fails, say “report this”
+report = "എന്തെങ്കിലും ശരിയായില്ലെങ്കിൽ “report this” എന്ന് പറയൂ"
+
+# en: Getting ready to hear you, {percent}%
+loads = "നിങ്ങളെ കേൾക്കാൻ തയ്യാറെടുക്കുന്നു, {percent}%"
+# en: Dim: I can’t hear you yet
+not_yet = "മങ്ങിയ ലൈറ്റ്: എനിക്ക് ഇപ്പോൾ നിങ്ങളെ കേൾക്കാനാകില്ല"
+# en: Turn on Dardo
+click_here = "Dardo ഓണാക്കൂ"
+
+# en: I live up here.
+home = "ഞാൻ ഇവിടെ മുകളിലുണ്ട്."
+# en: I live up here. {drawn_keys} mutes me.
+home_with_keys = "ഞാൻ ഇവിടെ മുകളിലുണ്ട്. {drawn_keys} അമർത്തിയാൽ ഞാൻ മ്യൂട്ടാകും."
+# en: My icon does not show in the menu bar.
+no_home = "മെനു ബാറിൽ എന്റെ ഐക്കൺ കാണുന്നില്ല."
+# en: My icon does not show in the menu bar. {drawn_keys} opens my menu.
+no_home_with_keys = "മെനു ബാറിൽ എന്റെ ഐക്കൺ കാണുന്നില്ല. {drawn_keys} അമർത്തിയാൽ എന്റെ മെനു തുറക്കും."
+
+[whats_new]
+# en: What’s new
+title = "പുതിയതെന്താണ്"
+# en: Say “press Save”: the button is pressed at once
+press_a_button = "“press Save” എന്ന് പറയൂ: Dardo ഉടൻ ആ ബട്ടൺ അമർത്തും"
+# en: See all of Dardo in one window: say “open Dardo’s settings”
+one_window = "Dardo-യിലുള്ളതെല്ലാം ഒരൊറ്റ വിൻഡോയിൽ കാണാൻ “open Dardo’s settings” എന്ന് പറയൂ"
+# en: Say “remember that I like short answers”
+remember = "“remember that I like short answers” (എനിക്ക് ചെറിയ മറുപടികളാണ് ഇഷ്ടമെന്ന് ഓർത്തുവെക്കൂ) എന്ന് പറയൂ"
+# en: Say “press New Window”: no menu opens
+press_in_a_menu = "“press New Window” എന്ന് പറയൂ: മെനു തുറക്കാതെ തന്നെ അത് നടക്കും"
+# en: Open a note with steps, and say “do what this note says”
+steps_of_a_note = "സ്റ്റെപ്പുകളുള്ള ഒരു നോട്ട് തുറന്ന് “do what this note says” (ഈ നോട്ടിൽ പറയുന്നത് ചെയ്യൂ) എന്ന് പറയൂ"
+# en: Press {drawn_keys} to talk
+to_talk = "സംസാരിക്കാൻ {drawn_keys} അമർത്തൂ"
+
+[sharing]
+# en: Your screen and your voice stay on this Mac.
+nobody = "നിങ്ങളുടെ സ്ക്രീനും ശബ്ദവും ഈ Mac-ൽ തന്നെ തുടരും."
+# en: Dardo listens until you mute it. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone = "നിങ്ങൾ മ്യൂട്ട് ചെയ്യുന്നതുവരെ Dardo കേട്ടുകൊണ്ടിരിക്കും. {what} Dardo നിങ്ങളുടെ പ്ലാനിലൂടെ Claude-ലേക്ക് അയയ്ക്കുന്നു. നിങ്ങളുടെ ശബ്ദം ഈ Mac-ൽ തന്നെ തുടരും."
+# en: While Live is on, Dardo sends {what} to {to}.
+while_live = "കേട്ടുകൊണ്ടിരിക്കുമ്പോൾ Dardo {what} അയയ്ക്കുന്നു. സ്വീകരിക്കുന്നത്: {to}."
+# en: When you ask for something, Dardo sends {what} to {to}.
+when_asked = "നിങ്ങൾ എന്തെങ്കിലും ആവശ്യപ്പെടുമ്പോൾ Dardo {what} അയയ്ക്കുന്നു. സ്വീകരിക്കുന്നത്: {to}."
+# en: Your voice stays on this Mac.
+voice_stays = "നിങ്ങളുടെ ശബ്ദം ഈ Mac-ൽ തന്നെ തുടരും."
+# en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
+updates = "ഏകദേശം മണിക്കൂറിൽ ഒരിക്കൽ, പുതിയ വേർഷൻ ഉണ്ടോ എന്ന് Dardo GitHub-നോട് ചോദിക്കും. അതിന്റെ നിർമ്മാതാവ് ഒപ്പിട്ട വേർഷൻ മാത്രമേ സ്വീകരിക്കൂ."
+
+# en: the words it hears
+words = "കേൾക്കുന്ന വാക്കുകൾ"
+# en: what you told it to remember
+remembered = "ഓർത്തുവെക്കാൻ നിങ്ങൾ പറഞ്ഞത്"
+# en: pictures of your screen
+pictures = "നിങ്ങളുടെ സ്ക്രീനിന്റെ ചിത്രങ്ങൾ"
+# en: the windows of {app}
+windows = "{app} വിൻഡോകൾ"
+# en: the text in them
+text_in_them = "അവയിലെ ടെക്സ്റ്റ്"
+# en: your screen
+screen = "നിങ്ങളുടെ സ്ക്രീൻ"
+# en: the text in it
+text_in_it = "അതിലെ ടെക്സ്റ്റ്"
+# en: your voice
+voice = "നിങ്ങളുടെ ശബ്ദം"
+# en: what you asked before
+asked_before = "നിങ്ങൾ മുമ്പ് ആവശ്യപ്പെട്ടത്"
+
+[window]
+# en: Pages
+pages = "പേജുകൾ"
+
+# en: Learn
+learn = "പഠിക്കാം"
+# en: What you can say
+say = "എന്തൊക്കെ പറയാം"
+# en: What’s new
+news = "പുതിയതെന്താണ്"
+
+# en: Yours
+yours = "നിങ്ങളുടേത്"
+# en: My words
+my_words = "എന്റെ വാക്കുകൾ"
+# en: Shortcuts
+shortcuts = "ഷോർട്ട്കട്ടുകൾ"
+# en: History
+history = "ഹിസ്റ്ററി"
+
+# en: Settings
+settings = "സെറ്റിംഗ്സ്"
+# en: General
+general = "പൊതുവായവ"
+# en: Before it acts
+before_it_acts = "ചെയ്യുന്നതിന് മുമ്പ്"
+# en: Privacy
+privacy = "സ്വകാര്യത"
+
+# en: {version}, up to date
+up_to_date = "{version}, ഏറ്റവും പുതിയത്"
+# en: {version}, could not check
+not_checked = "{version}, പരിശോധിക്കാനായില്ല"
+# en: Updating to {version}
+updating = "അപ്ഡേറ്റ് ചെയ്യുന്നു: {version}"
+# en: {version} is out, get it
+is_out = "{version} വന്നു, അപ്ഡേറ്റ് ചെയ്യൂ"
+# en: Its home on GitHub
+home = "GitHub-ൽ Dardo-യുടെ പേജ്"
+
+# en: Search
+search = "തിരയുക"
+# en: Search what you can say
+search_say = "എന്തൊക്കെ പറയാമെന്ന് തിരയുക"
+# en: Search your history
+search_history = "നിങ്ങളുടെ ഹിസ്റ്ററിയിൽ തിരയുക"
+# en: Back
+back = "മടങ്ങുക"
+
+# en: Microphone
+microphone = "മൈക്ക്"
+# en: System default
+system_default = "സിസ്റ്റം ഡിഫോൾട്ട്"
+# en: One that is not connected
+not_connected = "കണക്റ്റ് ചെയ്യാത്ത ഒന്ന്"
+# en: Text size of answers
+text_size = "മറുപടികളുടെ ടെക്സ്റ്റ് വലുപ്പം"
+# en: Standard
+standard = "സാധാരണ"
+# en: Large
+large = "വലുത്"
+# en: Extra large
+extra_large = "വളരെ വലുത്"
+# en: Open at login
+at_login = "ലോഗിൻ ചെയ്യുമ്പോൾ തുറക്കുക"
+# en: Approve it in System Settings > General > Login Items
+approve_login = "System Settings > General > Login Items എന്നതിൽ ഇത് അനുവദിക്കൂ"
+# en: Let other programs use Dardo
+programs = "മറ്റ് പ്രോഗ്രാമുകളെ Dardo ഉപയോഗിക്കാൻ അനുവദിക്കുക"
+# en: Add
+add = "ചേർക്കുക"
+# en: Add to Claude Code
+add_to_claude = "Claude Code-ൽ ചേർക്കുക"
+# en: Added
+added = "ചേർത്തു"
+# en: Show the arrow beside my mouse
+arrow = "എന്റെ മൗസിനടുത്ത് അമ്പടയാളം കാണിക്കുക"
+# en: Show Dardo in screenshots and recordings
+in_screenshots = "സ്ക്രീൻഷോട്ടിലും റെക്കോർഡിംഗിലും Dardo കാണിക്കുക"
+# en: Language
+language = "ഭാഷ"
+# en: As this Mac
+as_this_mac = "ഈ Mac-ലേത് പോലെ"
+
+# en: When it sends, deletes or closes
+when_it_acts = "അയയ്ക്കുമ്പോൾ, ഡിലീറ്റ് ചെയ്യുമ്പോൾ, അടയ്ക്കുമ്പോൾ"
+# en: Count down
+count_down = "കൗണ്ട്ഡൗൺ"
+# en: Ask me
+ask_me = "ചോദിച്ചിട്ട് മാത്രം"
+# en: At once
+at_once = "ഉടൻ ചെയ്യുക"
+# en: Seconds to cancel
+to_cancel = "റദ്ദാക്കാൻ എത്ര സെക്കൻഡ്"
+# en: {count} second
+seconds.one = "{count} സെക്കൻഡ്"
+# en: {count} seconds
+seconds.other = "{count} സെക്കൻഡ്"
+# en: What it does without asking me
+without_asking = "എന്നോട് ചോദിക്കാതെ ചെയ്യുന്ന കാര്യങ്ങൾ"
+# en: Send messages
+sends = "മെസേജുകൾ അയയ്ക്കുക"
+# en: Pay
+pays = "പണം അടയ്ക്കുക"
+# en: Only what you asked for, always with 3 seconds to say “cancel”
+how_it_pays = "നിങ്ങൾ ആവശ്യപ്പെട്ടതിന് മാത്രം പണം അടയ്ക്കും, “cancel” (റദ്ദാക്കൂ) എന്ന് പറയാൻ എപ്പോഴും 3 സെക്കൻഡ് തരും"
+# en: Type passwords
+signs_in = "പാസ്‌വേഡുകൾ ടൈപ്പ് ചെയ്യുക"
+
+# en: Keep what I ask, what came of it and small pictures, for 14 days
+keep = "ഞാൻ ആവശ്യപ്പെടുന്നതും അതിന്റെ ഫലവും ചെറിയ ചിത്രങ്ങളും 14 ദിവസം സൂക്ഷിക്കുക"
+# en: Small pictures of the apps and pages that it opened. They stay on this Mac.
+pictures = "Dardo തുറന്ന ആപ്പുകളുടെയും പേജുകളുടെയും ചെറിയ ചിത്രങ്ങൾ. അവ ഈ Mac-ൽ തന്നെ തുടരും."
+# en: Record my voice, for 7 days
+record = "എന്റെ ശബ്ദം റെക്കോർഡ് ചെയ്ത് 7 ദിവസം സൂക്ഷിക്കുക"
+# en: Less than a minute recorded
+recorded.none = "റെക്കോർഡ് ചെയ്തത് ഒരു മിനിറ്റിൽ താഴെ"
+# en: {count} minute recorded
+recorded.one = "റെക്കോർഡ് ചെയ്തത് {count} മിനിറ്റ്"
+# en: {count} minutes recorded
+recorded.other = "റെക്കോർഡ് ചെയ്തത് {count} മിനിറ്റ്"
+# en: Delete what is recorded
+delete_recorded = "റെക്കോർഡിംഗുകൾ ഡിലീറ്റ് ചെയ്യുക"
+# en: What is sent
+what_is_sent = "Dardo എന്താണ് അയയ്ക്കുന്നത്"
+# en: Read
+read = "വായിക്കുക"
+# en: Read what is sent
+read_what_is_sent = "Dardo എന്താണ് അയയ്ക്കുന്നതെന്ന് വായിക്കുക"
+
+# en: Add a word
+add_a_word = "ഒരു വാക്ക് ചേർക്കുക"
+# en: Add a shortcut
+add_a_shortcut = "ഒരു ഷോർട്ട്കട്ട് ചേർക്കുക"
+# en: Write it like this: {example}
+write_like = "ഇങ്ങനെ എഴുതൂ: {example}"
+# en: “One”, “two”, “three” …
+numbers = "“One”, “two”, “three” …"
+# en: That tab of the terminal
+that_tab = "ടെർമിനലിലെ ആ ടാബ്"
+# en: Change it
+change_it = "മാറ്റുക"
+# en: Remove {it}
+remove = "നീക്കം ചെയ്യുക: {it}"
+
+# en: What you asked for
+you_asked_for = "നിങ്ങൾ ആവശ്യപ്പെട്ടത്"
+# en: Nothing yet
+nothing_yet = "ഇതുവരെ ഒന്നുമില്ല"
+# en: Nothing has these words
+none_found = "ഈ വാക്കുകളുള്ള ഒന്നുമില്ല"
+# en: Delete all
+delete_all = "എല്ലാം ഡിലീറ്റ് ചെയ്യുക"
+# en: Delete the history, its memory and all recordings?
+deletes_all = "ഹിസ്റ്ററിയും Dardo ഓർത്തുവെച്ചതും എല്ലാ റെക്കോർഡിംഗുകളും ഡിലീറ്റ് ചെയ്യണോ?"
+# en: Delete
+delete = "ഡിലീറ്റ് ചെയ്യുക"
+# en: Cancel
+cancel = "റദ്ദാക്കുക"
+# en: Copy
+copy = "കോപ്പി ചെയ്യുക"
+# en: Show what it would do
+rehearse = "എന്ത് ചെയ്യുമെന്ന് കാണിക്കുക"
+# en: Asked
+was_asked = "ആവശ്യപ്പെട്ട സമയം"
+# en: Said
+was_said = "പറഞ്ഞ സമയം"
+# en: Typed
+was_typed = "ടൈപ്പ് ചെയ്ത സമയം"
+# en: Started again
+went_on = "വീണ്ടും തുടങ്ങിയ സമയം"
+# en: {day} {time}
+when.none = "{day} {time}"
+# en: {day} {time}, in {app}
+when.other = "{day} {time}, {app}"
+# en: Took
+took = "എടുത്ത സമയം"
+
+[keys]
+# en: Control twice
+control_twice = "Control രണ്ടുതവണ"
+# en: Esc twice
+esc_twice = "Esc രണ്ടുതവണ"
+
+# en: Mute and unmute
+mutes = "മ്യൂട്ടും അൺമ്യൂട്ടും"
+# en: Other keys…
+others = "മറ്റ് കീകൾ…"
+# en: Cancel
+cancel = "റദ്ദാക്കുക"
+# en: Press Control twice to mute, and twice again to unmute. To say one thing while muted, keep it down the second time.
+how_with_control = "മ്യൂട്ട് ചെയ്യാൻ Control രണ്ടുതവണ അമർത്തൂ, അൺമ്യൂട്ട് ചെയ്യാൻ വീണ്ടും രണ്ടുതവണ. മ്യൂട്ടിലായിരിക്കുമ്പോൾ ഒരു കാര്യം മാത്രം പറയാൻ, രണ്ടാമത്തെ തവണ അത് അമർത്തിപ്പിടിക്കൂ."
+# en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
+how = "മ്യൂട്ട് ചെയ്യാൻ {keys} അമർത്തൂ, അൺമ്യൂട്ട് ചെയ്യാൻ ഒരിക്കൽ കൂടി. മ്യൂട്ടിലായിരിക്കുമ്പോൾ ഒരു കാര്യം മാത്രം പറയാൻ, അവ അമർത്തിപ്പിടിക്കൂ."
+
+# en: Press another key with them, such as Space or a letter.
+one_alone = "അവയ്ക്കൊപ്പം മറ്റൊരു കീ കൂടി അമർത്തൂ, ഉദാഹരണത്തിന് Space അല്ലെങ്കിൽ ഒരു അക്ഷരം."
+# en: Esc is kept for stopping: Esc twice always stops everything.
+stops = "Esc നിർത്താനുള്ളതാണ്: Esc രണ്ടുതവണ അമർത്തിയാൽ എപ്പോഴും എല്ലാം നിൽക്കും."
+# en: {keys} is already a Dardo shortcut. Each one needs its own keys.
+are_ours = "{keys} ഇതിനകം Dardo-യുടെ ഒരു ഷോർട്ട്കട്ടാണ്. ഓരോന്നിനും അതിന്റേതായ കീകൾ വേണം."
+# en: Add ⌃, ⌥ or ⌘ so normal typing never triggers it.
+would_type = "സാധാരണ ടൈപ്പ് ചെയ്യുമ്പോൾ ഇത് അറിയാതെ പ്രവർത്തിക്കാതിരിക്കാൻ ⌃, ⌥ അല്ലെങ്കിൽ ⌘ ചേർക്കൂ."
+# en: {keys} is used by macOS for {does}.
+are_of_macos = "{does} macOS {keys} ഉപയോഗിക്കുന്നു."
+# en: macOS starts its own dictation with Control twice. Pick other keys, or turn that off in System Settings > Keyboard.
+dictates = "Control രണ്ടുതവണ അമർത്തിയാൽ macOS-ന്റെ സ്വന്തം ഡിക്റ്റേഷൻ തുടങ്ങും. മറ്റ് കീകൾ തിരഞ്ഞെടുക്കൂ, അല്ലെങ്കിൽ System Settings > Keyboard എന്നതിൽ അത് ഓഫാക്കൂ."
+# en: Another app uses {keys}. Pick other keys.
+are_taken = "മറ്റൊരു ആപ്പ് {keys} ഉപയോഗിക്കുന്നു. വേറെ കീകൾ തിരഞ്ഞെടുക്കൂ."
+
+[keys.names]
+# en: Control
+control = "Control"
+# en: Option
+option = "Option"
+# en: Shift
+shift = "Shift"
+# en: Command
+command = "Command"
+# en: Space
+space = "Space"
+# en: Return
+returns = "Return"
+# en: Tab
+tab = "Tab"
+# en: Esc
+esc = "Esc"
+# en: Delete
+delete = "Delete"
+# en: Fwd Delete
+forward_delete = "Fwd Delete"
+# en: Home
+home = "Home"
+# en: End
+end = "End"
+# en: Page Up
+page_up = "Page Up"
+# en: Page Down
+page_down = "Page Down"
+# en: Caps Lock
+caps_lock = "Caps Lock"
+# en: Help
+help = "Help"
+# en: Mute
+mute = "Mute"
+# en: Volume Up
+volume_up = "Volume Up"
+# en: Volume Down
+volume_down = "Volume Down"
+# en: Brightness Up
+brightness_up = "Brightness Up"
+# en: Brightness Down
+brightness_down = "Brightness Down"
+# en: Play/Pause
+play = "Play/Pause"
+# en: Next Track
+next_track = "Next Track"
+# en: Previous Track
+previous_track = "Previous Track"
+# en: Key {number}
+numbered = "കീ {number}"
+
+[keys.used_for]
+# en: Spotlight
+spotlight = "Spotlight തുറക്കാൻ"
+# en: switching the keyboard
+switching_the_keyboard = "കീബോർഡ് മാറ്റാൻ"
+# en: Finder search
+searching_in_finder = "Finder-ൽ തിരയാൻ"
+# en: Emoji & Symbols
+emoji = "ഇമോജിയും ചിഹ്നങ്ങളും ചേർക്കാൻ"
+# en: the app switcher
+switching_the_app = "മറ്റൊരു ആപ്പിലേക്ക് മാറാൻ"
+# en: switching windows
+switching_the_window = "മറ്റൊരു വിൻഡോയിലേക്ക് മാറാൻ"
+# en: Quit
+quitting = "ആപ്പ് ക്വിറ്റ് ചെയ്യാൻ"
+# en: Log Out
+logging_out = "ലോഗ് ഔട്ട് ചെയ്യാൻ"
+# en: Lock Screen
+locking_the_screen = "സ്ക്രീൻ ലോക്ക് ചെയ്യാൻ"
+# en: Close Window
+closing_the_window = "വിൻഡോ അടയ്ക്കാൻ"
+# en: Hide
+hiding = "ആപ്പ് മറയ്ക്കാൻ"
+# en: Hide Others
+hiding_the_others = "മറ്റ് ആപ്പുകൾ മറയ്ക്കാൻ"
+# en: Minimize
+minimizing = "വിൻഡോ മിനിമൈസ് ചെയ്യാൻ"
+# en: Settings in every app
+opening_the_settings = "എല്ലാ ആപ്പിലും സെറ്റിംഗ്സ് തുറക്കാൻ"
+# en: Full Screen
+filling_the_screen = "ഫുൾ സ്ക്രീൻ ആക്കാൻ"
+# en: Copy
+copying = "കോപ്പി ചെയ്യാൻ"
+# en: Paste
+pasting = "പേസ്റ്റ് ചെയ്യാൻ"
+# en: Cut
+cutting = "കട്ട് ചെയ്യാൻ"
+# en: Undo
+undoing = "അൺഡൂ ചെയ്യാൻ"
+# en: Redo
+redoing = "റീഡൂ ചെയ്യാൻ"
+# en: Select All
+selecting_all = "എല്ലാം തിരഞ്ഞെടുക്കാൻ"
+# en: Save
+saving = "സേവ് ചെയ്യാൻ"
+# en: Print
+printing = "പ്രിന്റ് ചെയ്യാൻ"
+# en: New
+making_a_new_one = "പുതിയത് തുടങ്ങാൻ"
+# en: Open
+opening = "ഫയൽ തുറക്കാൻ"
+# en: Find
+finding = "തിരയാൻ"
+# en: New Tab
+opening_a_tab = "പുതിയ ടാബ് തുറക്കാൻ"
+# en: Screenshot
+taking_a_screenshot = "സ്ക്രീൻഷോട്ട് എടുക്കാൻ"
+# en: Help
+helping = "സഹായം തുറക്കാൻ"
+# en: Mission Control
+mission_control = "Mission Control തുറക്കാൻ"
+# en: App Exposé
+app_expose = "App Exposé തുറക്കാൻ"
+# en: switching Spaces
+switching_the_space = "മറ്റൊരു Space-ലേക്ക് മാറാൻ"
+
+[orders]
+# en: Not understood
+not_understood = "മനസ്സിലായില്ല"
+# en: Without words
+without_words = "വാക്കുകളില്ല"
+# en: {who}: {said}
+who_said = "{who}: {said}"
+# en: {count} hidden letter
+hidden.one = "മറച്ച {count} അക്ഷരം"
+# en: {count} hidden letters
+hidden.other = "മറച്ച {count} അക്ഷരങ്ങൾ"
+
+[orders.ended]
+# en: Done
+done = "പൂർത്തിയായി"
+# en: It answered you
+answered_you = "നിങ്ങൾക്ക് മറുപടി തന്നു"
+# en: It answered
+answered = "മറുപടി നൽകി"
+# en: It asked you something
+asked_you = "നിങ്ങളോട് എന്തോ ചോദിച്ചു"
+# en: It asked something
+asked = "എന്തോ ചോദിച്ചു"
+# en: It was for somebody else
+for_somebody_else = "മറ്റാരോടോ പറഞ്ഞതായിരുന്നു"
+# en: You went on before it was done
+went_on = "അത് തീരുന്നതിന് മുമ്പ് നിങ്ങൾ മറ്റൊന്നിലേക്ക് കടന്നു"
+# en: It did not work
+failed = "നടന്നില്ല"
+# en: You stopped it with Esc
+by_esc = "നിങ്ങൾ Esc അമർത്തി നിർത്തി"
+# en: You stopped it by voice
+by_voice = "നിർത്താൻ നിങ്ങൾ പറഞ്ഞു"
+# en: You stopped it
+by_hand = "നിങ്ങൾ നിർത്തി"
+# en: It was stopped
+stopped = "നിർത്തി"
+
+[orders.did]
+# en: Clicked
+clicked.none = "ക്ലിക്ക് ചെയ്തു"
+# en: Clicked {it}
+clicked.other = "ക്ലിക്ക് ചെയ്തു: {it}"
+# en: Double-clicked
+double_clicked.none = "ഡബിൾ ക്ലിക്ക് ചെയ്തു"
+# en: Double-clicked {it}
+double_clicked.other = "ഡബിൾ ക്ലിക്ക് ചെയ്തു: {it}"
+# en: Went to something
+went_to.none = "എവിടേക്കോ പോയി"
+# en: Went to {it}
+went_to.other = "{it} എന്നതിലേക്ക് പോയി"
+# en: Typed {text}
+typed.none = "ടൈപ്പ് ചെയ്തു: {text}"
+# en: Typed {text} in {into}
+typed.other = "{into} എന്നതിൽ ടൈപ്പ് ചെയ്തു: {text}"
+
+# en: Pressed {drawn_keys}
+pressed.none = "{drawn_keys} അമർത്തി"
+# en: Pressed {drawn_keys} in {into}
+pressed.other = "{into} എന്നതിൽ {drawn_keys} അമർത്തി"
+# en: Held {drawn_keys}
+held = "{drawn_keys} അമർത്തിപ്പിടിച്ചു"
+# en: Let go of {drawn_keys}
+let_go = "{drawn_keys} വിട്ടു"
+# en: Pressed {keys}
+pressed_hidden.none = "{keys} അമർത്തി"
+# en: Pressed {keys} in {into}
+pressed_hidden.other = "{into} എന്നതിൽ {keys} അമർത്തി"
+# en: Held {it}
+held_it = "അമർത്തിപ്പിടിച്ചു: {it}"
+# en: Let go of {it}
+let_go_of_it = "വിട്ടു: {it}"
+# en: everything
+everything = "എല്ലാം"
+# en: the mouse button
+mouse_button = "മൗസ് ബട്ടൺ"
+
+# en: Went to the last tab of the terminal
+last_tab = "ടെർമിനലിലെ അവസാന ടാബിലേക്ക് പോയി"
+# en: Went to tab {number} of the terminal
+numbered_tab = "ടെർമിനലിലെ ഈ ടാബിലേക്ക് പോയി: {number}"
+# en: Chose {command}
+chose = "തിരഞ്ഞെടുത്തു: {command}"
+# en: Looked at {page}
+looked_at = "നോക്കി: {page}"
+# en: Opened {it}
+opened = "തുറന്നു: {it}"
+# en: Cancelled what an app asked
+cancelled = "ഒരു ആപ്പ് ചോദിച്ചത് റദ്ദാക്കി"
+# en: Dragged
+dragged = "ഡ്രാഗ് ചെയ്തു"
+# en: Moved the pointer
+moved = "പോയിന്റർ നീക്കി"
+# en: Scrolled
+scrolled = "സ്ക്രോൾ ചെയ്തു"
+# en: Copied a picture
+copied = "ഒരു ചിത്രം കോപ്പി ചെയ്തു"
+# en: Waited
+waited = "കാത്തിരുന്നു"
+# en: Looked closer
+looked_closer = "കൂടുതൽ അടുത്ത് നോക്കി"
+# en: Gave you time to look
+gave_time = "നോക്കാൻ നിങ്ങൾക്ക് സമയം തന്നു"
+# en: Stopped what went on
+stopped = "നടന്നുകൊണ്ടിരുന്നത് നിർത്തി"
+# en: Looked at your list
+looked_at_your_list = "നിങ്ങളുടെ ലിസ്റ്റ് നോക്കി"
+# en: Made a list of {of}
+made_a_list = "ലിസ്റ്റ് ഉണ്ടാക്കി, സ്റ്റെപ്പുകൾ: {of}"
+# en: Crossed one off the list
+crossed_off = "ലിസ്റ്റിലെ ഒന്ന് തീർത്തു"
+# en: Skipped one of the list
+skipped_one = "ലിസ്റ്റിലെ ഒന്ന് ഒഴിവാക്കി"
+# en: Could not do one of the list
+one_did_not_work = "ലിസ്റ്റിലെ ഒന്ന് ചെയ്യാനായില്ല"
+# en: Told you something: {what}
+told_you = "നിങ്ങളോട് പറഞ്ഞു: {what}"
+# en: Said that it was done: {what}
+said_done = "തീർന്നെന്ന് പറഞ്ഞു: {what}"
+# en: Took a note: {what}
+noted = "കുറിച്ചുവെച്ചു: {what}"
+# en: Put it on your list: {what}
+put_on_your_list = "നിങ്ങളുടെ ലിസ്റ്റിൽ ചേർത്തു: {what}"
+# en: Took it off your list: {what}
+took_off_your_list = "നിങ്ങളുടെ ലിസ്റ്റിൽ നിന്ന് നീക്കം ചെയ്തു: {what}"
+# en: Will remember it: {what}
+remembered = "ഇത് ഓർത്തുവെക്കും: {what}"
+# en: Forgot it: {what}
+forgot_it = "ഇത് മറന്നു: {what}"
+# en: Began a task in the background: {what}
+began_a_task = "ബാക്ക്ഗ്രൗണ്ടിൽ ഒരു ജോലി തുടങ്ങി: {what}"
+# en: Learned a word: {word}
+learned = "ഒരു വാക്ക് പഠിച്ചു: {word}"
+# en: Forgot a word: {word}
+forgot = "ഒരു വാക്ക് മറന്നു: {word}"
+# en: Changed your shortcuts
+changed_your_shortcuts = "നിങ്ങളുടെ ഷോർട്ട്കട്ടുകൾ മാറ്റി"
+# en: Answered
+answered = "മറുപടി നൽകി"
+
+# en: Pointed at something
+pointed_at.none = "എന്തോ ചൂണ്ടിക്കാണിച്ചു"
+# en: Pointed at {it}
+pointed_at.other = "ചൂണ്ടിക്കാണിച്ചു: {it}"
+# en: Highlighted something
+highlighted.none = "എന്തോ ഹൈലൈറ്റ് ചെയ്തു"
+# en: Highlighted {it}
+highlighted.other = "ഹൈലൈറ്റ് ചെയ്തു: {it}"
+# en: Circled something
+circled.none = "എന്തിനോ ചുറ്റും വട്ടം വരച്ചു"
+# en: Circled {it}
+circled.other = "വട്ടം വരച്ചു: {it}"
+# en: Wrote something on the screen
+wrote = "സ്ക്രീനിൽ എന്തോ എഴുതി"
+# en: Drew something on the screen
+drew = "സ്ക്രീനിൽ എന്തോ വരച്ചു"
+# en: Erased a drawing
+erased = "വരച്ചതിൽ ഒന്ന് മായ്ച്ചു"
+# en: Cleared the drawings
+cleared = "വരച്ചതെല്ലാം മായ്ച്ചു"
+# en: Wrote a report on GitHub, for you to send
+reported = "GitHub-ൽ ഒരു റിപ്പോർട്ട് എഴുതി, അത് അയയ്ക്കേണ്ടത് നിങ്ങളാണ്"
+
+# en: Wrote what is no command: {line}
+no_command = "കമാൻഡ് അല്ലാത്ത ഒന്ന് എഴുതി: {line}"
+
+[orders.why]
+# en: you said no
+you_said_no = "നിങ്ങൾ വേണ്ടെന്ന് പറഞ്ഞു"
+# en: you stopped it
+you_stopped_it = "നിങ്ങൾ അത് നിർത്തി"
+# en: you were asked, and did not answer
+you_did_not_answer = "നിങ്ങളോട് ചോദിച്ചു, മറുപടി കിട്ടിയില്ല"
+# en: you were asked, and said something else
+you_said_something_else = "നിങ്ങളോട് ചോദിച്ചു, നിങ്ങൾ പറഞ്ഞത് മറ്റൊന്നാണ്"
+# en: it may not do that: {why}
+may_not = "അത് ചെയ്യാൻ അനുമതിയില്ല: {why}"
+
+[list]
+# en: My list
+title = "എന്റെ ലിസ്റ്റ്"
+# en: {count} more
+more.one = "{count} എണ്ണം കൂടി"
+# en: {count} more
+more.other = "{count} എണ്ണം കൂടി"
+# en: {at} of {all}
+step = "{at} / {all}"
+# en: Nothing is on your list
+empty = "നിങ്ങളുടെ ലിസ്റ്റിൽ ഒന്നുമില്ല"
+
+# en: Show the list
+open = "ലിസ്റ്റ് കാണിക്കുക"
+# en: Hide it until something changes
+hide = "എന്തെങ്കിലും മാറുന്നതുവരെ മറയ്ക്കുക"
+# en: Close the list
+close = "ലിസ്റ്റ് അടയ്ക്കുക"
+
+# en: Show my list in the corner
+in_corner = "എന്റെ ലിസ്റ്റ് സ്ക്രീനിന്റെ മൂലയിൽ കാണിക്കുക"
+
+[clock]
+# en: Today
+today = "ഇന്ന്"
+# en: Yesterday
+yesterday = "ഇന്നലെ"
+# en: {number} s
+seconds = "{number} സെ."
+# en: {number} min
+minutes = "{number} മി."
+# en: {number} h
+hours = "{number} മണിക്കൂർ"
+
+[menu]
+# en: Settings…
+settings = "സെറ്റിംഗ്സ്…"
+# en: Quit Dardo
+quit = "Dardo ക്വിറ്റ് ചെയ്യുക"
+# en: Undo
+undo = "അൺഡൂ ചെയ്യുക"
+# en: Redo
+redo = "റീഡൂ ചെയ്യുക"
+# en: Cut
+cut = "കട്ട് ചെയ്യുക"
+# en: Copy
+copy = "കോപ്പി ചെയ്യുക"
+# en: Paste
+paste = "പേസ്റ്റ് ചെയ്യുക"
+# en: Select All
+select_all = "എല്ലാം തിരഞ്ഞെടുക്കുക"
+# en: Close
+close = "അടയ്ക്കുക"
+
+[news]
+# en: Older
+older = "പഴയവ"
+# en: New
+is_new = "പുതിയത്"
+# en: Better
+is_better = "മെച്ചപ്പെട്ടത്"
+
+# en: {number}, today
+today = "{number}, ഇന്ന്"
+# en: {number}, yesterday
+yesterday = "{number}, ഇന്നലെ"
+# en: {number}, {date}
+dated = "{number}, {date}"
+
+[news."0.4.82"]
+# en: Do what this note says
+new.this_note_says.says = "Do what this note says"
+# en: Step by step, to its end
+new.this_note_says.does = "ഓരോ സ്റ്റെപ്പായി, അവസാനം വരെ"
+# en: With a note of steps in front
+new.this_note_says.first = "സ്റ്റെപ്പുകളുള്ള നോട്ട് മുന്നിലുള്ളപ്പോൾ"
+# en: Write to each of these people
+new.write_each_these.says = "Write to each of these people"
+# en: One yes for all of them
+new.write_each_these.does = "എല്ലാവർക്കും ഒരു “yes” മതി"
+# en: With three people or more
+new.write_each_these.first = "മൂന്ന് പേരെങ്കിലും ഉള്ളപ്പോൾ"
+# en: After a stop, “go on” takes up its list where it was
+better.after_stop_go = "നിർത്തിയ ശേഷം “go on” പറഞ്ഞാൽ, ലിസ്റ്റ് അവിടെനിന്ന് തുടരും"
+# en: After six tries that fail it stops, and says at what
+better.after_six_tries = "ആറ് തവണയും നടന്നില്ലെങ്കിൽ നിർത്തും, എവിടെയെന്നും പറയും"
+# en: Its list has up to 40 steps, and says which it left out
+better.list_up_40 = "അതിന്റെ ലിസ്റ്റിൽ 40 സ്റ്റെപ്പ് വരെ, ഒഴിവാക്കിയത് ഏതെന്നും പറയും"
+
+[news."0.4.81"]
+# en: Short orders run at once in all 14 languages
+new.short_orders_run.does = "അറിയാവുന്ന 14 ഭാഷകളിലും ചെറിയ കമാൻഡുകൾ ഉടൻ നടക്കും"
+# en: “Onglet suivant” and “Nächster Tab” need no Claude
+better.onglet_suivant_nachster = "“Onglet suivant”, “Nächster Tab” എന്നിവയ്ക്ക് Claude വേണ്ട"
+# en: “Ouvre Notes” opens the app as soon as you have said it
+better.ouvre_notes_opens = "“Ouvre Notes” എന്ന് പറഞ്ഞാലുടൻ ആപ്പ് തുറക്കും"
+
+[news."0.4.80"]
+# en: All of Dardo is in one window, with a list
+new.all_dardo_window.does = "Dardo-യിലുള്ളതെല്ലാം ഒരൊറ്റ വിൻഡോയിൽ, ഒരു ലിസ്റ്റ് സഹിതം"
+# en: What you can say, and what is new, each on a page
+new.can_say_new.does = "എന്തൊക്കെ പറയാം, പുതിയതെന്താണ്: ഓരോന്നിനും ഓരോ പേജ്"
+# en: What it shows can be in English or in Spanish
+new.shows_can_english.does = "അത് കാണിക്കുന്നത് ഇംഗ്ലീഷിലോ സ്പാനിഷിലോ ആകാം"
+# en: Your list stays small in the corner
+new.list_stays_small.does = "നിങ്ങളുടെ ലിസ്റ്റ് മൂലയിൽ ചെറുതായി നിൽക്കും"
+# en: “Yes”, “no” and “stop” work in 14 languages
+new.yes_stop_work.does = "“Yes”, “no”, “stop” എന്നിവ 14 ഭാഷകളിൽ പ്രവർത്തിക്കും"
+# en: Remember that I use Safari
+new.remember_use_safari.says = "Remember that I use Safari"
+# en: It goes by that from then on
+new.remember_use_safari.does = "ഇനി അതനുസരിച്ച് ചെയ്യും"
+# en: With what it should know
+new.remember_use_safari.first = "അത് അറിയേണ്ട കാര്യം പറയൂ"
+# en: Turn on Wi-Fi
+new.turn_wi_fi.says = "Turn on Wi-Fi"
+# en: Presses the switch, if it is off
+new.turn_wi_fi.does = "ഓഫാണെങ്കിൽ സ്വിച്ച് അമർത്തും"
+# en: Where there is one
+new.turn_wi_fi.first = "സ്വിച്ച് ഉള്ളിടത്ത്"
+# en: Before it pays it asks, and only “yes, pay” is a yes
+better.before_pays_asks = "പണം അടയ്ക്കും മുമ്പ് ചോദിക്കും, “yes, pay” മാത്രമാണ് സമ്മതം"
+# en: To send, to pay and to type passwords: a switch for each
+better.send_pay_type = "അയയ്ക്കാൻ, പണമടയ്ക്കാൻ, പാസ്‌വേഡിന്: വെവ്വേറെ സ്വിച്ചുകൾ"
+# en: Menus go by their name, too: “press Export”
+better.menus_go_their = "മെനുവിലുള്ളതും പേര് പറഞ്ഞ് അമർത്താം: “press Export”"
+# en: A button is found by the first line of what it says
+better.button_found_first = "ബട്ടണിലെ ആദ്യ വരി കൊണ്ടുതന്നെ അത് കണ്ടെത്തും"
+# en: “Open the camera settings” opens that page of Privacy
+better.open_camera_settings = "“Open the camera settings”: Privacy-യിലെ ആ പേജ് തുറക്കും"
+# en: It waits for a slow page before it says “not sent”
+better.waits_slow_page = "പേജ് പതുക്കെയാണെങ്കിൽ കാത്തിരുന്നിട്ടേ “അയച്ചില്ല” എന്ന് പറയൂ"

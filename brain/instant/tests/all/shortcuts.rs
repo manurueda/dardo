@@ -278,13 +278,69 @@ fn each_language_reads_the_sentence_that_it_shows() {
         let window = &language.texts().window;
         let like = shortcut(window.like_says, window.like_means);
         let shown = example(language.texts());
-        assert_eq!(written(&shown), Some(like), "{}: {shown}", language.code());
+        assert_eq!(written(&shown), Some(like.clone()), "{}: {shown}", language.code());
+        // Who speaks it reads it aloud, and the word in it is still free.
+        let tongue = Tongue::first_of(&[language.code().into()]);
+        if tongue.other().is_some() {
+            assert!(!is_taken(&like.says, tongue), "{like:?}");
+            assert_eq!(taught(&shown, tongue), Some(like), "{shown}");
+        }
         // As people type.
         let typed = shown
             .to_lowercase()
             .replace(|sign: char| "“”„«»‘’".contains(sign), "\"");
         let like = shortcut(&window.like_says.to_lowercase(), &window.like_means.to_lowercase());
         assert_eq!(written(&typed), Some(like), "{}: {typed}", language.code());
+    }
+}
+
+/// As their ears write it down.
+#[test]
+fn who_speaks_another_language_asks_for_one_in_it() {
+    let taught = |code: &str, said: &str| taught(said, Tongue::chosen(code, &[]));
+    for (code, said, says, means) in [
+        ("fr", "Quand je dis mail, ouvre Gmail.", "mail", "ouvre Gmail"),
+        ("de", "Wenn ich Mail sage, öffne Gmail.", "Mail", "öffne Gmail"),
+        ("it", "Quando dico posta, apri Gmail.", "posta", "apri Gmail"),
+        ("pt", "Quando eu disser e-mail, abra o Gmail.", "e-mail", "abra o Gmail"),
+        ("nl", "Als ik mail zeg, open Gmail.", "mail", "open Gmail"),
+        ("pl", "Gdy powiem poczta, otwórz Gmail.", "poczta", "otwórz Gmail"),
+        ("el", "Όταν λέω μέιλ, άνοιξε το Gmail.", "μέιλ", "άνοιξε το Gmail"),
+        ("ar", "عندما أقول البريد، افتح Gmail.", "البريد", "افتح Gmail"),
+        ("ja", "メールと言ったら、Gmailを開いて。", "メール", "Gmailを開いて"),
+        ("ko", "메일 하고 말하면 Gmail 열어 줘.", "메일", "Gmail 열어 줘"),
+        ("zh", "当我说邮件时，打开Gmail。", "邮件", "打开Gmail"),
+        ("vi", "Khi tôi nói thư, mở Gmail.", "thư", "mở Gmail"),
+        // And in the one that everybody can speak to it.
+        ("de", "When I say mail, open Gmail.", "mail", "open Gmail"),
+    ] {
+        assert_eq!(taught(code, said), Some(shortcut(says, means)), "{said}");
+    }
+    for (code, said) in [
+        ("de", "Öffne Gmail."),
+        ("de", "Wenn ich Mail sage."),
+        // They will say it once, for what they do now.
+        ("de", "Wenn ich jetzt sage, öffne Gmail."),
+        // That is what goes wrong.
+        ("de", "Wenn ich Mail sage, öffnet sich Outlook."),
+        ("fr", "Quand je dis mail, ça ouvre Outlook."),
+        ("en", "Quand je dis mail, ouvre Gmail."),
+    ] {
+        assert_eq!(taught(code, said), None, "{said}");
+    }
+}
+
+/// Nobody has to write it as neatly as Dardo.
+#[test]
+fn a_sentence_is_read_without_its_accents_and_with_its_own_words_in_it() {
+    for (text, says, means) in [
+        ("όταν λεω μέιλ, Gmail", "μέιλ", "Gmail"),
+        ("Wenn ich „sage mal“ sage, öffne Notizen", "sage mal", "öffne Notizen"),
+        ("Wenn ich Passage sage, öffne Karten", "Passage", "öffne Karten"),
+        ("Quand je dis « mail » : ouvre Gmail", "mail", "ouvre Gmail"),
+        ("「メール」と言ったらGmailを開いて", "メール", "Gmailを開いて"),
+    ] {
+        assert_eq!(written(text), Some(shortcut(says, means)), "{text}");
     }
 }
 

@@ -8,3 +8,11 @@ date = "{day} {month}"
 date_with_year = "{day} {month} {year}"
 short_date = "{day} {month}"
 halves = ["am", "pm"]
+
+[keys.used_for]
+# en: Minimize
+minimizing = "Minimise"
+
+[orders.did]
+# en: Learned a word: {word}
+learned = "Learnt a word: {word}"

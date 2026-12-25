@@ -2,8 +2,11 @@
 
 use dardo_instant::{Intent, Situation, first_step, recognize, tab_alone};
 use dardo_kernel::Platform;
+use dardo_language::Written;
+use dardo_language::writing::in_quotes;
 use dardo_lines::Tab;
 use dardo_text::Language;
+use dardo_text::tongue::Tongue;
 
 use crate::spoken::{LIVE, after, assert_for_the_model, assert_orders};
 
@@ -421,6 +424,21 @@ fn a_number_alone_is_read_for_who_speaks_its_language() {
     }
     let speaks = Some(Language::German);
     assert_orders(Situation { speaks, ..LIVE }, &[("tab 2", &["Zwei.", "Two.", "2."])]);
+}
+
+/// A window tells them to say these.
+#[test]
+fn the_numbers_that_it_shows_in_a_language_are_read_in_it() {
+    for language in Written::all() {
+        let shown = language.texts().window.numbers;
+        let letters: Vec<char> = shown.chars().collect();
+        let speaks = Tongue::first_of(&[language.code().into()]).other();
+        let numbers = in_quotes(shown).into_iter().map(|part| {
+            let said: String = letters[part.start + 1..part.end - 1].iter().collect();
+            tab_alone(&said, speaks)
+        });
+        assert_eq!(numbers.collect::<Vec<_>>(), [Some(1), Some(2), Some(3)], "{shown}");
+    }
 }
 
 /// They may still be saying what the text needs.
