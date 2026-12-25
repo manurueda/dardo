@@ -1,8 +1,8 @@
 # Which model does it need?
 
 Dardo works from pictures of your screen. A model looks at them and says where to click and what to
-type. This page has all that was measured about that model, from the smallest one up, and says how to
-try another.
+type. This page has what was measured about that model, from the smallest one up, and says how to try
+another.
 
 - **Short orders need no model at all:** “open Safari”, “scroll down”, “press Save”,
   [in fourteen languages](#what-needs-no-model).
@@ -31,7 +31,7 @@ what was asked for is done and nothing else has changed. Times are medians.
 | | Haiku 5.5 | Sonnet 5.6 | Opus 5.5 | Opus 5.6 |
 |---|---:|---:|---:|---:|
 | **One order at a time.** Time until it knows what to do | 21 of 24, 0.63 s | 24 of 24, 0.75 s | 24 of 24, 0.99 s | 24 of 24, 0.78 s |
-| **Orders to think about,** such as “If I’m free on Thursday at four, answer Laura yes, and if not, that I can’t”. Time until it says that it is done, here and below | 26 of 40 | 40 of 40, 5.4 s | not tried | 39 of 40, 6.4 s |
+| **Orders to think about,** such as “If I'm free on Thursday at four, answer Laura yes, and if not, that I can't”. Time until it says that it is done, here and below | 26 of 40 | 40 of 40, 5.4 s | not tried | 39 of 40, 6.4 s |
 | **Files, settings, mail and calendar,** such as “Put all the invoices in Downloads into a new folder” | 20 of 28 | 56 of 56, 5.2 s | not tried | 56 of 56, 5.5 s |
 | **Long jobs,** such as “Tidy up Downloads: the PDFs in one folder, photos and videos in another, the installers in the Trash” | not tried | 20 of 20, 10.6 s | not tried | 20 of 20, 10.9 s |
 | **Twelve jobs of several steps,** seven of them through more than one app | 6 of 12, 11.5 s | 24 of 24, 8.7 s | not tried | not tried |
@@ -46,8 +46,11 @@ what was asked for is done and nothing else has changed. Times are medians.
 - Rows two to four are from 22 December. The last two are from 24 December, with Dardo 0.4.73, on a Mac with
   a lot of other work to do. Compare times only within a row.
 - Haiku did the twelve jobs once, Sonnet twice. Haiku was asked over a plain chat address, with a small
-  program in the place of Claude Code. Sonnet, asked in that way, got 12 of 12 in the six jobs that it did.
+  program in the place of Claude Code. Asked in that way, Sonnet did six of the twelve, twice each, and all of
+  them right.
 - Where there is no time, nobody kept it.
+- There are two more rounds with one model each: [spoken jobs](../BENCHMARKS.md#whole-jobs-spoken) with Sonnet
+  5.6, and [whole tasks](../BENCHMARKS.md#whole-tasks) with Opus 5.5.
 
 ### One order at a time
 
@@ -159,18 +162,18 @@ Look for this on its page before you download it:
 | It has to | Because | Its page says |
 |---|---|---|
 | **Read pictures** | With each step it gets a picture of the screen. One that only reads text does not work here at all | “image” as an input, “vision”, “VL” |
-| **Say where something is** | It answers with places on that picture | “GUI”, “computer use”, “grounding”, “UI understanding” |
+| **Say where something is** | It answers with a place on that picture, or with the number of a button in a list that comes with it | “GUI”, “computer use”, “grounding”, “UI understanding” |
 | **Answer in short lines, at once** | An answer has room for 600 tokens. What the model thinks before it answers counts, too | “Instruct”, or that thinking can be turned off |
 | **Take in 16,000 tokens** | About 1,900 are what Dardo tells it. Then come up to 150 buttons and fields with their names and places, what it did so far, and the picture. This is counted, not tried | “Context length”. Your server may give less than the model can: see below |
 | **Be quick** | Each step is an answer of its own. A job of several steps took Sonnet about eight in the older way | Its size. It has to fit into the memory of your computer with room to spare |
 
-It needs no tools and no function calls. It writes lines like these:
+It needs no tools and no function calls. It writes lines like these, up to six at a time:
 
 ```
 click 640 400
+press #12
 type "milk, bread, eggs"
-press cmd+s
-done "The list is saved."
+done "The list is there."
 ```
 
 One that answers over the internet is asked at the end whether the screen shows it, and says so in a little
