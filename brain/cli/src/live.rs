@@ -200,7 +200,9 @@ mod tests {
             let adapters = Adapters::new(config.clone(), Rc::new(outside));
             let brain = Brain::new("1.2.3", config, Rc::new(adapters)).unwrap();
             let (ours, app) = Connection::pair();
-            let _serving = Job::spawn(async move { brain.attend(ours).await });
+            let _serving = Job::spawn(async move {
+                let _ = brain.attend(ours).await;
+            });
             let mut app = App { app, _serving };
             app.say("session.create", json!({"modes": ["dry-run"], "mode": "dry-run"}));
             app.until("session.created").await;
