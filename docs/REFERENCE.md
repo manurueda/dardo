@@ -1,7 +1,7 @@
 # Dardo: the reference
 
-What the [README](../README.md) has no room for. How to install Dardo and which models it works with
-is there.
+What the [README](../README.md) has no room for. How to install Dardo is there, and
+[which model it needs](models.md) has a page of its own.
 
 - [Settings](#settings)
 - [What you can say](#what-you-can-say)

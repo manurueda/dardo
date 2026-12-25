@@ -245,6 +245,8 @@ rm -rf ~/Library/Application\ Support/Dardo ~/.dardo ~/.config/dardo
 
 {{models.text}}
 
+{{models.small}}
+
 <details>
 <summary>{{models.others}}</summary>
 

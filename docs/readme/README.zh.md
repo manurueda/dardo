@@ -283,6 +283,8 @@ rm -rf ~/Library/Application\ Support/Dardo ~/.dardo ~/.config/dardo
 
 思考的是 Claude Code 里的 Sonnet 5.6，把你的话写成文字的是 Cohere Transcribe Nano，就在你的 Mac 上。只有配上 Claude，你才能得到完整的 Dardo。换成别的模型，说话时得按住一个键，长任务也不会在屏幕上列出清单。
 
+模型能小到什么程度、测过哪些、怎么试别的模型，都写在[这一页](../../docs/models.md)（英文）里。
+
 <details>
 <summary>怎么换别的模型</summary>
 

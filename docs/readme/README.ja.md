@@ -283,6 +283,8 @@ Claude CodeにDardoを追加していたら、`claude mcp remove dardo --scope u
 
 考えるのはClaude Codeで動くSonnet 5.6、話した言葉をMacの中で文字にするのはCohere Transcribe Nanoです。Dardoの全部が使えるのは、Claudeのときだけです。ほかのモデルでは、話す間キーを押し続けます。長い頼みごとをしても、画面にリストは出ません。
 
+モデルをどこまで小さくできるか、これまでに何を測ったか、ほかのモデルをどう試すかは、[モデルのページ](../../docs/models.md)（英語）にまとめてあります。
+
 <details>
 <summary>ほかのモデルを使うには</summary>
 

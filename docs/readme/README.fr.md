@@ -283,6 +283,8 @@ Si vous avez ajouté Dardo à Claude Code, `claude mcp remove dardo --scope user
 
 C’est Claude Code, avec Sonnet 5.6, qui réfléchit, et Cohere Transcribe Nano qui écrit ce que vous dites, sur votre Mac. Il n’y a qu’avec Claude que vous avez tout Dardo. Avec un autre modèle, vous maintenez une touche enfoncée pendant que vous parlez, et une longue demande n’a pas de liste à l’écran.
 
+Jusqu’à quel point le modèle peut être petit, ce qui a été mesuré et comment en essayer un autre : [tout est sur une page](../../docs/models.md) (en anglais).
+
 <details>
 <summary>Comment utiliser un autre modèle</summary>
 

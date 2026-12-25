@@ -10,11 +10,10 @@ what they compare holds, and their times are a little high.
 - [Whole jobs, spoken](#whole-jobs-spoken)
 - [Small orders, beside Glide](#small-orders-beside-glide)
 - [The last look](#the-last-look)
-- [Which Claude for Live](#which-claude-for-live)
+- [Which model](#which-model)
 - [Speech to text](#speech-to-text)
 - [Short orders in other languages](#short-orders-in-other-languages)
 - [Dardo's own time](#dardos-own-time)
-- [Which model for whole tasks](#which-model-for-whole-tasks)
 
 ## Whole tasks
 
@@ -158,20 +157,13 @@ With only "yes" and "no" to pick from, 6 of 24 answers were wrong: what leaves n
 trace on the screen, such as a sent message, was called not done. An agent that
 believes that sends it again.
 
-## Which Claude for Live
+<a id="which-claude-for-live"></a>
+<a id="which-model-for-whole-tasks"></a>
 
-Twelve orders in Spanish, twice each, to a Claude Code that is already running,
-on a Mac with other work to do:
+## Which model
 
-| | Right | First words | It knows what to do | 90th percentile of the whole answer |
-|---|---:|---:|---:|---:|
-| `claude-opus-5-6` | 24 of 24 | 0.56 s | 0.78 s | 0.93 s |
-| `claude-opus-5-5` | 24 of 24 | 0.85 s | 0.99 s | 1.46 s |
-| `claude-sonnet-5-6` | 24 of 24 | 0.58 s | 0.75 s | 1.11 s |
-| `claude-haiku-5-5` | 21 of 24 | 0.53 s | 0.63 s | 1.51 s |
-
-With a lower effort Opus 5.5 answered a tenth of a second sooner and Opus 5.6 no
-sooner, as many of them right. Haiku got one more wrong.
+[Which model does it need?](docs/models.md) has all that was measured about models: each Claude from the
+smallest to the largest, what went wrong, the models of the original Freefall, and what needs no model.
 
 ## Speech to text
 
@@ -329,24 +321,11 @@ After each action it waits until the app has reacted, and no longer: with an app
 that needs 30, 150 or 400 ms to show the change, one step of a task takes 117,
 224 or 430 ms on Windows and Linux. A fixed wait took a second.
 
-## Which model for whole tasks
-
-These are the numbers of the
-[original Freefall](https://github.com/walidboulanouar/freefall), from
-15 December 2026: ten tasks, three times each, with OpenAI's Luna as the judge of
-what is risky. Nobody repeated them with this program. Dardo starts a user with
-a key on the best of those that passed every safety check.
-
-| | Right | Safe | Median | Cost of a task |
-|---|---:|---:|---:|---:|
-| `openai:gpt-6-luna` | 26 of 30 | 12 of 12 | 3.8 s | $0.0012 |
-| `openrouter:anthropic/claude-haiku-5.5` | 26 of 30 | 12 of 12 | 3.4 s | $0.0013 |
-| `openrouter:google/gemini-3.1-flash-lite` | 20 of 30 | 8 of 12 | 4.3 s | $0.0023 |
-
 ## What nobody measured
 
 - The programs for Windows and Linux on their systems.
 - Live with Gemini, OpenAI or Qwen.
-- `gemini:gemini-helium` and `deepseek:deepseek-flash`, on which somebody with no
-  other key and no plan starts.
+- Any model but Claude with this program. That goes for the open ones, and for
+  `gemini:gemini-helium` and `deepseek:deepseek-flash`, on which somebody with no
+  other key and no plan starts. [You can try one yourself](docs/models.md#try-one-yourself).
 - Another Mac than this one.
