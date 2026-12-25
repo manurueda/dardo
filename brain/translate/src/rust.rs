@@ -589,9 +589,9 @@ steps.few = \"{count} kroki\"
     /// Its row on a page shows that. Who writes the English words there means them.
     #[test]
     fn what_one_says_knows_whether_it_is_only_borrowed_from_english() {
-        let head = "[language]\nname = \"Čeština\"\n";
-        let its_own = format!("{head}\n[learn.talk]\nmilk.says = \"Put milk on my list\"\n");
-        for (czech, is_borrowed) in [(head, true), (its_own.as_str(), false)] {
+        let lacks_it = "[language]\nname = \"Čeština\"\n\n[learn]\ntry_it = \"Zkusit\"\n";
+        let has_it = format!("{lacks_it}\n[learn.talk]\nmilk.says = \"Put milk on my list\"\n");
+        for (czech, is_borrowed) in [(lacks_it, true), (has_it.as_str(), false)] {
             let rust = written(&[("cs", czech)]);
             let (_, czech) = rust.split_once("static CS: Texts").unwrap();
             let line = format!("how: crate::learn::How::Tried, is_borrowed: {is_borrowed} }}");
