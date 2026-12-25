@@ -1,13 +1,14 @@
 //! What the user says to a line that waits for them.
 
 use dardo_language::theirs;
+use dardo_text::text::without_stop;
 use dardo_text::tongue::Tongue;
 
 use crate::asked_for::{is_no, only_refuses, says_yes_to};
 use crate::asks_first::besides_no_questions;
 use crate::effect::Effects;
 use crate::rows::says_ja;
-use crate::spoken::{plain, without_signs};
+use crate::spoken::plain;
 use crate::yes_or_no::{agrees, agrees_to_send, is_at_it, is_neither, lets_go, says_done, says_to_pay, says_to_send};
 
 /// A line that waits for the user.
@@ -136,8 +137,10 @@ impl Question {
     /// They read aloud what a button under what only they can do says, or type it. In a language that has no row of
     /// answers nothing else is one.
     fn is_on_its_button(&self, words: &str, button: fn(&theirs::Texts) -> &'static str) -> bool {
-        let read = |words| without_signs(&plain(words));
-        self.matter == Matter::Theirs && read(words) == read(button(&self.tongue.texts().theirs))
+        let said = plain(words);
+        // "¿Ya está?" asks, and so it does with any other sign for that.
+        let said = without_stop(said.trim_end_matches('!'));
+        self.matter == Matter::Theirs && said == plain(button(&self.tongue.texts().theirs))
     }
 
     fn is_yes_to_all(&self, words: &str) -> bool {
@@ -684,6 +687,13 @@ mod tests {
                     assert_eq!(reply.as_ref(), Some(&is), "{}: {words}", language.code());
                 }
             }
+            let asks = format!("{}?", says.done);
+            assert_eq!(
+                question.reply(&asks, Some(&question)),
+                None,
+                "{}: {asks}",
+                language.code()
+            );
             // To money it says nothing.
             let pays = Question {
                 matter: Matter::Money,

@@ -889,7 +889,12 @@ mod pictures {
         let asked = |world: &mut World, about: String| {
             let (no, yes) = (to_say.no, to_say.yes);
             world.stage.label(Label::Asking, world.start);
-            let asks = Asks { about, no, yes };
+            let asks = Asks {
+                about,
+                no,
+                yes,
+                is_theirs: false,
+            };
             world.stage.ask(asks, Duration::from_secs(5), world.start);
         };
         let sends = |world: &mut World, stops: Stops| {
@@ -897,13 +902,24 @@ mod pictures {
             world.stage.notice(&about, stops, lasts, world.start);
         };
         let twice = || Keys::Twice(control());
-        let beside: [Story; 13] = [
+        let beside: [Story; 14] = [
             ("asks", 1300, &|world| {
                 asked(world, asks.asked(&asks.send_message_to("Ana")))
             }),
             ("asks-to-pay", 1300, &|world| {
                 let question = asks.asked(&asks.pay_to("41.20 €", "Ana"));
                 asked(world, asks.pay_first(&quoted(to_say.pays), &question));
+            }),
+            ("asks-theirs", 1000, &|world| {
+                // The model writes what they have to do.
+                let asks = Asks {
+                    about: quoted("I'm not a robot"),
+                    no: texts.theirs.leave,
+                    yes: texts.theirs.done,
+                    is_theirs: true,
+                };
+                world.stage.label(Label::Asking, world.start);
+                world.stage.ask(asks, Duration::from_secs(180), world.start);
             }),
             ("notice", 1000, &|world| {
                 let stops = Stops {
