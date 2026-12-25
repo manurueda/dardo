@@ -387,8 +387,7 @@ mod tests {
             (json!({"type": "content_block_delta", "delta": null}), invalid),
             (
                 json!({"type": "error", "error": {"type": "overloaded_error"}}),
-                "Anthropic is busy or has a problem of its own. Try again in a minute. (Anthropic error: \
-                 overloaded_error)",
+                "Anthropic error: overloaded_error",
             ),
             (json!({"type": "error"}), "Anthropic error: unknown"),
         ] {

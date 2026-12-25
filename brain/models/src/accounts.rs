@@ -8,7 +8,7 @@ use std::process::Output;
 use std::time::Duration;
 
 use dardo_kernel::Config;
-use dardo_providers::SignIn;
+use dardo_providers::{Provider, SignIn, Speaks};
 use futures_util::future::join;
 use serde_json::Value;
 
@@ -39,6 +39,14 @@ pub struct Plan {
 }
 
 impl Report {
+    /// `provider`: a plan of the table.
+    pub fn sign_in(&self, provider: &Provider) -> SignIn {
+        match provider.speaks {
+            Speaks::Codex => self.chatgpt.sign_in,
+            _ => self.claude.sign_in,
+        }
+    }
+
     pub fn plans(&self) -> Plans {
         Plans {
             chatgpt: self.chatgpt.fix.is_none(),

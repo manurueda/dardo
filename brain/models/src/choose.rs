@@ -1,18 +1,15 @@
-//! Whom the user wants to think from now on: what they wrote, and the settings that
-//! it takes.
+//! Whom the user wants to think from now on: what they wrote or picked, and the settings
+//! that it takes.
 
 use std::path::Path;
 
 use dardo_http::Http;
 use dardo_kernel::Config;
 use dardo_kernel::config::{ConfigError, Written, base_of, split_spec, write_settings};
-use dardo_providers::{At, NoList, Provider, find};
+use dardo_providers::{Provider, Trouble, find};
 
 use crate::make::make;
 use crate::offers::look;
-
-/// So many are named where the user has to pick one.
-const SOME: usize = 5;
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Chosen {
@@ -43,10 +40,9 @@ impl Chosen {
 /// Why nobody can be chosen by that.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Unclear {
-    /// Nobody knows them, their address is missing, or nothing may go there.
+    /// What they wrote, or what their settings say.
     Wrong(ConfigError),
-    /// Only the user knows which model of them. These are some that they have.
-    Which { vendor: &'static str, models: Vec<String> },
+    Not(Trouble),
 }
 
 impl From<ConfigError> for Unclear {
@@ -55,8 +51,8 @@ impl From<ConfigError> for Unclear {
     }
 }
 
-/// `spec`: `vendor:model`, or a vendor alone. `address`: where it is, if the settings
-/// do not know that. They know it afterwards.
+/// By what they wrote. `spec`: `vendor:model`, or a vendor alone. `address`: where it is, if
+/// the settings do not know that. They know it afterwards.
 pub async fn choose(spec: &str, address: Option<&str>, config: &mut Config, http: &Http) -> Result<Chosen, Unclear> {
     let (vendor, model) = split_spec(spec);
     let Some(provider) = find(&vendor) else {
@@ -67,38 +63,65 @@ pub async fn choose(spec: &str, address: Option<&str>, config: &mut Config, http
             address: None,
         });
     };
-    let address = address.map(|address| (provider.place(), base_of(address).to_owned()));
-    if let Some((place, address)) = &address {
-        if provider.at == At::Program {
-            return Err(ConfigError::new(format!("{} is at no address", provider.name)).into());
-        }
-        config.base_urls.insert(place.to_string(), address.clone());
+    if address.is_some() && provider.is_a_plan() {
+        return Err(ConfigError::new(format!("{} is at no address", provider.name)).into());
+    }
+    let chosen = choose_from(provider, model, address, config, http).await;
+    chosen.map_err(|trouble| match trouble {
+        // The settings know more ways out of that, for whoever writes them.
+        Trouble::NoAddress { .. } => config
+            .access(provider)
+            .err()
+            .map_or(Unclear::Not(trouble), Unclear::Wrong),
+        _ => Unclear::Not(trouble),
+    })
+}
+
+/// One of the table. `model`: empty for the one to start with.
+pub(crate) async fn choose_from(
+    provider: &'static Provider,
+    model: &str,
+    address: Option<&str>,
+    config: &mut Config,
+    http: &Http,
+) -> Result<Chosen, Trouble> {
+    let address = address.map(|address| moves(provider, address, config));
+    if !provider.is_a_plan() {
+        let there = config.address_of(provider);
+        there.map_err(|why| provider.no_address(why, config.choose_in))?;
     }
     let model = match model {
         "" => first_of(provider, config, http).await?,
         model => model.into(),
     };
-    let spec = format!("{}:{model}", provider.id);
-    make(&spec, config, http)?;
-    Ok(Chosen { spec, address })
+    Ok(Chosen {
+        spec: format!("{}:{model}", provider.id),
+        address,
+    })
+}
+
+/// The settings have this address from now on. By its name there.
+pub(crate) fn moves(provider: &Provider, address: &str, config: &mut Config) -> (&'static str, String) {
+    let (place, address) = (provider.place(), base_of(address).to_owned());
+    config.base_urls.insert(place.into(), address.clone());
+    (place, address)
 }
 
 /// The one to start with. Of a server of the user's, one that it has.
-async fn first_of(provider: &'static Provider, config: &Config, http: &Http) -> Result<String, Unclear> {
+async fn first_of(provider: &'static Provider, config: &Config, http: &Http) -> Result<String, Trouble> {
     if let Some(start) = provider.start {
         return Ok(start.into());
     }
     let found = look(provider, config, http).await;
-    if let Err(NoList::Address(why)) = found.models {
-        return Err(ConfigError::new(why).into());
+    if let Some(trouble) = found.trouble(provider, config.choose_in) {
+        return Err(trouble);
     }
-    let models = found.that_see(provider);
-    match &models[..] {
+    match &found.that_see(provider)[..] {
         [only] if provider.is_their_own() => Ok(only.to_string()),
         [first, ..] if provider.id == "ollama" => Ok(first.to_string()),
-        models => Err(Unclear::Which {
-            vendor: provider.id,
-            models: models.iter().take(SOME).map(|model| model.to_string()).collect(),
+        models => Err(Trouble::WhichModel {
+            of: provider.name,
+            models: models.iter().map(|model| model.to_string()).collect(),
         }),
     }
 }
@@ -157,19 +180,15 @@ mod tests {
             chosen("ollama", Some(&ollama)).await,
             Ok(at("ollama:qwen3-vl:4b", "ollama", &ollama))
         );
-        let which = |models: &[&str]| {
-            Err(Unclear::Which {
-                vendor: "lmstudio",
-                models: models.iter().map(|id| id.to_string()).collect(),
-            })
+        let several = serving(&["a", "b", "c"]);
+        let which = Trouble::WhichModel {
+            of: "LM Studio",
+            models: ["a", "b", "c"].map(String::from).into(),
         };
-        let several = serving(&["a", "b", "c", "d", "e", "f"]);
-        assert_eq!(
-            chosen("lmstudio", Some(&several)).await,
-            which(&["a", "b", "c", "d", "e"])
-        );
+        assert_eq!(chosen("lmstudio", Some(&several)).await, Err(Unclear::Not(which)));
         let nobody = StubServer::start([]).url("/v1");
-        assert_eq!(chosen("lmstudio", Some(&nobody)).await, which(&[]));
+        let away = find("lmstudio").unwrap().away(&nobody);
+        assert_eq!(chosen("lmstudio", Some(&nobody)).await, Err(Unclear::Not(away)));
     }
 
     #[tokio::test]
@@ -200,7 +219,11 @@ mod tests {
                 Some("https://far.example"),
                 "unknown provider vendor 'nobody'; known: ",
             ),
-            ("supergrok", None, "Dardo cannot use SuperGrok and X Premium: "),
+            (
+                "supergrok",
+                None,
+                "It is not clear yet whether other programs may use SuperGrok and X Premium. ",
+            ),
         ] {
             let Err(Unclear::Wrong(said)) = chosen(spec, address).await else {
                 panic!("{spec}")

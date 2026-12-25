@@ -246,7 +246,7 @@ mod tests {
     use super::*;
     use crate::testing::{counted, events, frame, made, reply_to, sent, text_of};
     use dardo_http::testing::{Answer, StubServer};
-    use dardo_providers::Trouble;
+    use dardo_providers::{Trouble, Where};
 
     fn at(server: &StubServer) -> Rc<dyn Model> {
         made("lmstudio:qwen", server.url("/v1"), &[])
@@ -327,17 +327,18 @@ mod tests {
     /// It is worth one more try, as the same number of HTTP is.
     #[tokio::test]
     async fn a_number_in_the_reply_is_that_of_http() {
+        let of = "LM Studio";
         for (error, delay, trouble) in [
-            (json!({"code": 500}), Some(1.0), Some(Trouble::Busy)),
+            (json!({"code": 500}), Some(1.0), Some(Trouble::Busy { of })),
             (
                 json!({"message": "", "type": "overloaded", "code": 529}),
                 Some(1.0),
-                Some(Trouble::Busy),
+                Some(Trouble::Busy { of }),
             ),
             (
                 json!({"message": "Insufficient credits", "code": 402}),
                 None,
-                Some(Trouble::Money),
+                Some(Trouble::NoMoney { of }),
             ),
             (json!({"message": "went wrong", "code": 1500}), None, None),
         ] {
@@ -350,7 +351,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_model_the_server_does_not_have_names_the_setting() {
+    async fn a_model_the_server_does_not_have_is_named() {
         let server = StubServer::start([Answer::status(
             404,
             r#"{"error": {"message": "model gone"}, "user_id": "u1"}"#,
@@ -358,42 +359,39 @@ mod tests {
         let e = reply_to(&*at(&server), "go", &[], &StreamTiming::start())
             .await
             .unwrap_err();
-        assert_eq!(e.trouble, Some(Trouble::Model));
-        assert_eq!(
-            e.to_string(),
-            "The LM Studio server has no model “qwen”. Name one that it has in ~/.config/dardo/config.toml: provider = \
-             \"lmstudio:<model>\". (HTTP 404 from 127.0.0.1: model gone)"
-        );
+        let no_model = Trouble::NoModel {
+            of: "LM Studio",
+            id: "lmstudio",
+            model: "qwen".into(),
+            choose_in: Where::Terminal,
+        };
+        assert_eq!(e.trouble, Some(no_model));
+        assert_eq!(e.to_string(), "HTTP 404 from 127.0.0.1: model gone");
     }
 
     /// Whoever gives an address of their own reads what is wrong with it.
     #[tokio::test]
     async fn a_server_that_is_no_model_is_told_from_one_that_is_not_there() {
         let page = || Answer::ok("<html>hello</html>").header("content-type", "text/html");
-        for (answers, trouble, says) in [
-            (vec![], Trouble::Away, "Is it running?"),
-            (vec![page()], Trouble::Address, "Is /v1 missing at the end?"),
-            (
-                vec![Answer::status(404, "404 page not found")],
-                Trouble::Address,
-                "Is /v1 missing at the end?",
-            ),
+        let no_model = "answers at URL, but not as a model does. Is /v1 missing at the end?";
+        for (answers, says) in [
+            (vec![], "does not answer at URL. Is it running?"),
+            (vec![page()], no_model),
+            (vec![Answer::status(404, "404 page not found")], no_model),
             (
                 vec![Answer::status(302, "").header("location", "https://example.org/")],
-                Trouble::Address,
-                "Is /v1 missing at the end?",
+                no_model,
             ),
             (
                 vec![Answer::status(401, r#"{"detail": "Unauthorized"}"#)],
-                Trouble::Key,
-                "The OpenAI-compatible server asks for a key. Put it into OPENAI_COMPATIBLE_API_KEY.",
+                "needs a key. Type “dardo key openai-compatible” in a terminal, then start Dardo again.",
             ),
         ] {
             let server = StubServer::start(answers);
             let model = made("openai-compatible:m", server.url("/api"), &[]);
             let e = reply_to(&*model, "go", &[], &StreamTiming::start()).await.unwrap_err();
-            assert_eq!(e.trouble, Some(trouble), "{e}");
-            assert!(e.to_string().contains(says), "{e}");
+            let says = says.replace("URL", &server.url("/api"));
+            assert_eq!(e.trouble.unwrap().to_string(), format!("OpenAI-compatible {says}"));
         }
     }
 

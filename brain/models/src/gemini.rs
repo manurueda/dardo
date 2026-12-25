@@ -386,13 +386,11 @@ mod tests {
         for (answer, shown) in [
             (
                 Answer::status(429, body),
-                "Gemini gives you no more for now. Try again later, or use another model. (HTTP 429 from 127.0.0.1: \
-                 HTTP 400 from an earlier request)",
+                "HTTP 429 from 127.0.0.1: HTTP 400 from an earlier request",
             ),
             (
                 Answer::status(502, body),
-                "Gemini is busy or has a problem of its own. Try again in a minute. (HTTP 502 from 127.0.0.1: HTTP 400 \
-                 from an earlier request)",
+                "HTTP 502 from 127.0.0.1: HTTP 400 from an earlier request",
             ),
             (events(&[in_reply]), "Gemini error: HTTP 400 from : an earlier request"),
             (events(&[json!({"error": {}})]), "Gemini error: unknown"),

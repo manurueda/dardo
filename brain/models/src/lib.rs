@@ -1,7 +1,6 @@
 //! Adapters for the `Model` and `Conversation` ports.
 
 pub mod accounts;
-mod advice;
 mod anthropic;
 pub mod catalog;
 pub mod choose;
@@ -17,6 +16,7 @@ mod gemini;
 mod json;
 mod make;
 mod manners;
+mod meant;
 pub mod offers;
 mod openai_compatible;
 mod openai_responses;

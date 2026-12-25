@@ -6,11 +6,12 @@ use std::time::Duration;
 use dardo_http::{Http, HttpError, Problem, json_body};
 use dardo_kernel::Config;
 use dardo_kernel::config::is_loopback_url;
-use dardo_providers::{Found, NoList, Offered, Provider, Speaks, Trouble, bare_model, find};
+use dardo_providers::{Found, NoList, Offered, Provider, Speaks, bare_model, find};
 use serde_json::Value;
 
 use crate::anthropic;
 use crate::endpoint::{key_header, without_server};
+use crate::meant::Meant;
 
 /// One on this computer answers at once, unless it is loading a model.
 const HERE: Duration = Duration::from_secs(2);
@@ -40,7 +41,7 @@ pub async fn look_with(key: Option<&str>, provider: &Provider, config: &Config, 
         },
         Err(why) => Found {
             address: String::new(),
-            models: Err(NoList::Address(why.to_string())),
+            models: Err(NoList::Address(why)),
         },
     }
 }
@@ -62,14 +63,15 @@ async fn list(provider: &Provider, address: &str, key: Option<&str>, http: &Http
         let (name, value) = anthropic::VERSION;
         request = request.header(name, value);
     }
-    let answer = http.send(request).await.map_err(|why| instead(&why))?;
+    let answer = http.send(request).await.map_err(|why| instead(&why, key.is_some()))?;
     listed(&json_body(answer).await.unwrap_or_default()).ok_or(NoList::Other)
 }
 
-fn instead(why: &HttpError) -> NoList {
+fn instead(why: &HttpError, was_sent: bool) -> NoList {
     let said = why.to_string();
+    let is_the_key = |code| Meant::of(Some(code), without_server(&said)) == Some(Meant::Key);
     match (why.code(), why.problem) {
-        (Some(code), _) if Trouble::of(Some(code), without_server(&said)) == Some(Trouble::Key) => NoList::Key(said),
+        (Some(code), _) if is_the_key(code) => NoList::Key { was_sent, said },
         (Some(code), _) => NoList::Status(code),
         (None, Problem::Unusable) => NoList::Other,
         (None, _) => NoList::Nobody,
@@ -121,6 +123,7 @@ fn sees(model: &Value) -> Option<bool> {
 #[cfg(test)]
 mod tests {
     use dardo_http::testing::{Answer, StubServer};
+    use dardo_providers::NoAddress;
 
     use super::*;
     use crate::testing::env;
@@ -185,10 +188,7 @@ mod tests {
             ..Config::default()
         };
         let found = look(find("vllm").unwrap(), &config, &Http::new()).await;
-        let Err(NoList::Address(why)) = found.models else {
-            panic!("{found:?}")
-        };
-        assert!(why.contains("uses cleartext http://"), "{why}");
+        assert_eq!(found.models, Err(NoList::Address(NoAddress::IsOpen)));
     }
 
     #[tokio::test]
@@ -228,8 +228,14 @@ mod tests {
             (403, r#"{"error": "Country not supported"}"#, false),
             (404, "", false),
         ] {
-            let (found, _) = found("xai", Some(Answer::status(code, said)), &[("XAI_API_KEY", "k")]).await;
-            assert_eq!(matches!(found.models, Err(NoList::Key(_))), refused, "{code} {said}");
+            for keys in [&[("XAI_API_KEY", "k")][..], &[]] {
+                let (found, _) = found("xai", Some(Answer::status(code, said)), keys).await;
+                let told = match found.models {
+                    Err(NoList::Key { was_sent, .. }) => Some(was_sent),
+                    _ => None,
+                };
+                assert_eq!(told, refused.then_some(!keys.is_empty()), "{code} {said}");
+            }
         }
     }
 

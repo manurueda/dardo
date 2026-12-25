@@ -4,20 +4,22 @@ use std::cell::Cell;
 
 use async_stream::try_stream;
 use dardo_http::{Http, HttpError, Problem, Request, bearer, error_text};
-use dardo_kernel::config::{Access, MissingKey};
+use dardo_kernel::config::Access;
 use dardo_kernel::model::Cause;
 use dardo_kernel::redact::redact_provider_text;
 use dardo_kernel::{ModelError, StreamTiming};
-use dardo_providers::{Provider, Trouble};
+use dardo_providers::{Provider, Trouble, Where};
 use dardo_text::text::prefix;
 use futures_util::{Stream, TryStreamExt};
 use serde::Serialize;
 use serde_json::Value;
 
-use crate::advice::{Asked, advice};
+use crate::meant::Meant;
 
 /// So much of an error in the middle of a reply is shown.
 const MAX_ERROR: usize = 200;
+/// And of the name of a model.
+const MAX_MODEL: usize = 80;
 
 pub struct Endpoint {
     http: Http,
@@ -29,17 +31,22 @@ pub struct Endpoint {
     url: String,
     headers: Vec<(&'static str, String)>,
     has_key: bool,
-    /// The service needs it, so it is not asked.
-    no_key: Option<MissingKey>,
+    /// The service needs one, so it is not asked.
+    no_key: Option<ModelError>,
+    choose_in: Where,
 }
 
 impl Endpoint {
     /// `path`: where the protocol asks a model, after the address of whoever
     /// speaks it.
     pub fn new(http: &Http, provider: &Provider, model: &str, access: Access<'_>, path: &str) -> Endpoint {
+        let choose_in = access.choose_in;
         let (key, no_key) = match access.key {
             Ok(key) => (key, None),
-            Err(missing) => (None, Some(missing)),
+            Err(missing) => {
+                let e = ModelError::other(missing.to_string());
+                (None, Some(e.means(missing.trouble(choose_in))))
+            }
         };
         Endpoint {
             http: http.clone(),
@@ -51,6 +58,7 @@ impl Endpoint {
             headers: key.map(|key| key_header(provider, key)).into_iter().collect(),
             has_key: key.is_some(),
             no_key,
+            choose_in,
         }
     }
 
@@ -74,8 +82,8 @@ impl Endpoint {
         timing: &'a StreamTiming,
     ) -> impl Stream<Item = Result<Value, ModelError>> + 'a {
         try_stream! {
-            if let Some(missing) = &self.no_key {
-                Err(ModelError::other(missing.to_string()))?;
+            if let Some(e) = &self.no_key {
+                Err(e.clone())?;
             }
             let request = Request { url: &self.url, headers: &self.headers, payload, timeout: None };
             for await event in self.http.events(request, timing) {
@@ -87,9 +95,9 @@ impl Endpoint {
     /// With what is known of it besides its words.
     fn failed(&self, e: HttpError) -> ModelError {
         let trouble = match e.problem {
-            Problem::Unreachable if self.provider.is_their_own() => Some(Trouble::Away),
+            Problem::Unreachable => Some(self.provider.away(&self.address)),
             // A page of a website, or a list of something.
-            Problem::Unusable if self.is_where_they_say() => Some(Trouble::Address),
+            Problem::Unusable if self.is_where_they_say() => Some(self.bad_address()),
             _ => None,
         };
         let e = ModelError::from(e);
@@ -104,8 +112,8 @@ impl Endpoint {
         self.provider.is_their_own() || self.provider.address() != Some(&*self.address)
     }
 
-    /// A reply whose error says first what the user can do about it, where that is
-    /// known. Whatever is asked another way after an error has to be inside.
+    /// A reply whose error says what stands in the way, where that is known. Whatever is
+    /// asked another way after an error has to be inside.
     pub fn explained<'a, T>(
         &'a self,
         reply: impl Stream<Item = Result<T, ModelError>> + 'a,
@@ -114,32 +122,50 @@ impl Endpoint {
     }
 
     fn explain(&self, e: ModelError) -> ModelError {
-        // Which key is missing says it already, and that a reply made no sense to the
-        // server is nobody's setting.
-        if self.no_key.is_some() || e.unreadable_reply() {
+        // That a reply made no sense to the server is nobody's setting.
+        if e.trouble.is_some() || e.unreadable_reply() {
             return e;
         }
-        let text = e.to_string();
-        let said = without_server(&text);
-        let (trouble, wait) = match (e.trouble, e.cause) {
-            (Some(trouble), _) => (Some(trouble), None),
-            (None, Cause::Status { code, retry_after }) => (Trouble::of(Some(code), said), retry_after),
-            (None, Cause::Other) => (Trouble::of(None, said), None),
-            (None, Cause::Network | Cause::TimedOut | Cause::Refused) => (None, None),
+        let (code, wait) = match e.cause {
+            Cause::Status { code, retry_after } => (Some(code), retry_after),
+            Cause::Other => (None, None),
+            Cause::Network | Cause::TimedOut | Cause::Refused => return e,
         };
-        let trouble = match trouble {
-            None => return e,
-            Some(Trouble::Address) if !self.is_where_they_say() => Trouble::Model,
-            Some(trouble) => trouble,
-        };
-        let asked = Asked {
-            provider: &self.provider,
-            model: &self.model,
-            address: &self.address,
-            has_key: self.has_key,
-        };
-        let step = advice(trouble, &asked, wait);
-        ModelError::new(e.cause, format!("{step} ({text})")).means(trouble)
+        match Meant::of(code, without_server(&e.to_string())) {
+            Some(meant) => e.means(self.trouble(meant, wait)),
+            None => e,
+        }
+    }
+
+    /// `wait`: seconds until they answer again, if they said it.
+    fn trouble(&self, meant: Meant, wait: Option<f64>) -> Trouble {
+        let Provider { id, name: of, .. } = self.provider;
+        let (model, choose_in) = (prefix(&self.model, MAX_MODEL).to_owned(), self.choose_in);
+        match meant {
+            Meant::Key if self.has_key => self.provider.bad_key(),
+            Meant::Key => self.provider.no_key(choose_in),
+            Meant::Money => Trouble::NoMoney { of },
+            Meant::Limit => Trouble::NoMore {
+                of,
+                wait: wait.map(|seconds| seconds.ceil() as u64),
+            },
+            Meant::Address if self.is_where_they_say() => self.bad_address(),
+            Meant::Address | Meant::Model => Trouble::NoModel {
+                of,
+                id,
+                model,
+                choose_in,
+            },
+            Meant::Pictures => Trouble::Blind { id, model, choose_in },
+            Meant::Busy => Trouble::Busy { of },
+        }
+    }
+
+    fn bad_address(&self) -> Trouble {
+        Trouble::BadAddress {
+            of: self.provider.name,
+            address: self.address.clone(),
+        }
     }
 }
 
@@ -191,6 +217,7 @@ mod tests {
             let access = Access {
                 address: address.or(provider.address()).unwrap().into(),
                 key: Ok(Some("k")),
+                choose_in: Where::Here,
             };
             Endpoint::new(&Http::new(), provider, "m", access, "/chat/completions")
         };
@@ -204,13 +231,39 @@ mod tests {
         };
         let gone = || HttpError::new(status, "HTTP 404 from there: 404 page not found");
         let page = || HttpError::new(Problem::Unusable, "there sent no stream events");
-        let proxy = Some("https://proxy.example/groq");
-        assert_eq!(trouble(None, gone()), Some(Trouble::Model));
-        assert_eq!(trouble(proxy, gone()), Some(Trouble::Address));
+        let address = "https://proxy.example/groq";
+        let bad = Trouble::BadAddress {
+            of: "Groq",
+            address: address.into(),
+        };
+        let no_model = Trouble::NoModel {
+            of: "Groq",
+            id: "groq",
+            model: "m".into(),
+            choose_in: Where::Here,
+        };
+        assert_eq!(trouble(None, gone()), Some(no_model));
+        assert_eq!(trouble(Some(address), gone()), Some(bad.clone()));
         assert_eq!(trouble(None, page()), None, "a network in between");
-        assert_eq!(trouble(proxy, page()), Some(Trouble::Address));
+        assert_eq!(trouble(Some(address), page()), Some(bad));
         let away = HttpError::new(Problem::Unreachable, "there could not be reached");
-        assert_eq!(trouble(proxy, away), None, "it may be their connection");
+        let connection = Trouble::Unreached { of: "Groq" };
+        assert_eq!(trouble(Some(address), away), Some(connection));
+    }
+
+    #[test]
+    fn how_long_to_wait_is_in_whole_seconds() {
+        let provider = find("groq").unwrap();
+        let access = Access {
+            address: provider.address().unwrap().into(),
+            key: Ok(Some("k")),
+            choose_in: Where::Here,
+        };
+        let groq = Endpoint::new(&Http::new(), provider, "m", access, "/chat/completions");
+        for (retry_after, wait) in [(Some(61.2), Some(62)), (Some(0.0), Some(0)), (None, None)] {
+            let e = groq.explain(ModelError::status(429, retry_after, "HTTP 429 from there: slow down"));
+            assert_eq!(e.trouble, Some(Trouble::NoMore { of: "Groq", wait }));
+        }
     }
 
     #[test]

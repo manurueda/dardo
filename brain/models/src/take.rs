@@ -1,96 +1,102 @@
 //! Somebody else thinks from now on. They are asked for a word first, and of whoever
 //! does not answer nothing is kept.
 
-use std::fmt::Display;
 use std::time::Duration;
 
 use dardo_http::Http;
-use dardo_kernel::config::{Env, base_of, user_file};
+use dardo_kernel::config::{Env, user_file};
 use dardo_kernel::job::off_thread;
-use dardo_kernel::{Config, Model, split_spec};
-use dardo_providers::{Found, NoList, NotTaken, Pick, Provider, Trouble, find};
+use dardo_kernel::{Config, Model};
+use dardo_providers::{Is, Offer, Pick, Provider, Trouble, Where};
 use tokio::time::timeout;
 
-use crate::choose::{Chosen, Unclear, choose};
+use crate::accounts;
+use crate::choose::{Chosen, choose_from, moves};
+use crate::make::make;
 use crate::offers::look;
 use crate::ping::ping;
-use crate::{make, unknown};
 
 /// A server of the user's may have to read a large model from its disk first.
 const PATIENCE: Duration = Duration::from_secs(180);
 
 /// The key goes into the safe place of the system, and who it is into the settings file
 /// of the user.
-pub async fn take(pick: &Pick, config: &Config, http: &Http) -> Result<(), NotTaken> {
-    let provider = whose(pick)?;
-    let mut settings = with_key(pick, provider, config)?;
-    let chosen = choose(&pick.spec, pick.address(), &mut settings, http).await;
-    let chosen = chosen.map_err(unclear)?;
-    if let Some(missing) = settings.missing_key(&chosen.spec) {
-        let why = missing.kept.unwrap_or(format!("{} needs a key.", missing.of));
-        return Err(because(Trouble::Key, why));
+pub async fn take(pick: &Pick, config: &Config, http: &Http) -> Result<(), Trouble> {
+    let (provider, of) = (pick.provider, pick.provider.name);
+    let mut settings = with_key(pick, config)?;
+    let chosen = choose_from(provider, &pick.model, pick.address(), &mut settings, http).await?;
+    if provider.is_a_plan() {
+        let is = Is::Plan(accounts::check(&settings).await.sign_in(provider));
+        if let Some(trouble) = (Offer { provider, is }).trouble(settings.choose_in) {
+            return Err(trouble);
+        }
     }
-    let model = make(&chosen.spec, &settings, http).map_err(plainly)?;
-    answers(&*model).await?;
-    let key = provider.key_name().zip(pick.key().ok().flatten());
+    if let Some(missing) = settings.missing_key(&chosen.spec) {
+        return Err(missing.trouble(settings.choose_in));
+    }
+    let model = make(&chosen.spec, &settings, http).map_err(|why| Trouble::Odd {
+        of,
+        said: why.to_string(),
+    })?;
+    answers(of, &*model).await?;
+    let key = provider.key_name().zip(pick.key()?);
     let key = key.map(|(name, key)| (name, key.to_owned()));
     let env = config.env.clone();
     let kept = off_thread(move || keep(&chosen, key, &env)).await;
-    kept.map_err(plainly)
+    kept.map_err(|why| Trouble::NotKept { of, why })
 }
 
-async fn answers(model: &dyn Model) -> Result<(), NotTaken> {
+async fn answers(of: &'static str, model: &dyn Model) -> Result<(), Trouble> {
     match timeout(PATIENCE, ping(model)).await {
         Ok(Ok(_)) => Ok(()),
-        Ok(Err(why)) => Err(NotTaken {
-            trouble: why.trouble,
-            ..plainly(why)
-        }),
-        Err(_) => {
-            let why = format!("It did not answer within {} minutes.", PATIENCE.as_secs() / 60);
-            Err(because(Trouble::Away, why))
+        Ok(Err(why)) => {
+            let said = why.to_string();
+            Err(why.trouble.unwrap_or(Trouble::Odd { of, said }))
         }
+        Err(_) => Err(Trouble::Slow {
+            of,
+            minutes: PATIENCE.as_secs() / 60,
+        }),
     }
 }
 
-/// The one that is saved for this vendor. An error is why it does not go.
-pub fn forget_key(vendor: &str, env: &Env) -> Result<(), String> {
-    let name = find(vendor).and_then(Provider::key_name);
-    match name.zip(env.vault()) {
+/// The one that is saved for them. An error is why it does not go.
+pub fn forget_key(provider: &Provider, env: &Env) -> Result<(), String> {
+    match provider.key_name().zip(env.vault()) {
         Some((name, vault)) => vault.forget(name),
         None => Ok(()),
     }
 }
 
-/// The models that they have, asked with what the user typed of them so far.
-pub async fn models_of(pick: &Pick, config: &Config, http: &Http) -> Result<Found, NotTaken> {
-    let provider = whose(pick)?;
-    let mut settings = with_key(pick, provider, config)?;
+/// The models that they have for Dardo, asked with what the user typed of them so far.
+/// None: they have no list, so the user writes the name of one.
+pub async fn models_of(pick: &Pick, config: &Config, http: &Http) -> Result<Vec<String>, Trouble> {
+    let provider = pick.provider;
+    if provider.is_a_plan() {
+        return Ok(vec![]);
+    }
+    let mut settings = with_key(pick, config)?;
     if let Some(address) = pick.address() {
-        let place = provider.place().to_owned();
-        settings.base_urls.insert(place, base_of(address).to_owned());
+        moves(provider, address, &mut settings);
     }
     let found = look(provider, &settings, http).await;
-    match found.models {
-        Err(NoList::Address(why)) => Err(plainly(why)),
-        _ => Ok(found),
+    match found.trouble(provider, settings.choose_in) {
+        Some(trouble) => Err(trouble),
+        None => Ok(found.that_see(provider).into_iter().map(String::from).collect()),
     }
-}
-
-fn whose(pick: &Pick) -> Result<&'static Provider, NotTaken> {
-    let (vendor, _) = split_spec(&pick.spec);
-    find(&vendor).ok_or_else(|| plainly(unknown(&vendor)))
 }
 
 /// The settings with the key that was typed. Otherwise with those that are saved now:
-/// there may be one more than when the settings were read.
-fn with_key(pick: &Pick, provider: &Provider, config: &Config) -> Result<Config, NotTaken> {
-    let typed = pick
-        .key()
-        .map_err(|why| because(Trouble::Key, format!("Sorry, {why}.")))?;
-    Ok(match provider.key_name().zip(typed) {
+/// there may be one more than when the settings were read. Whatever is missing is missing
+/// where the user is.
+fn with_key(pick: &Pick, config: &Config) -> Result<Config, Trouble> {
+    let settings = match pick.provider.key_name().zip(pick.key()?) {
         Some((name, key)) => config.with_key(name, key),
         None => config.with_keys_of_now(),
+    };
+    Ok(Config {
+        choose_in: Where::Here,
+        ..settings
     })
 }
 
@@ -103,30 +109,6 @@ fn keep(chosen: &Chosen, key: Option<(&str, String)>, env: &Env) -> Result<(), S
     chosen.write(&user_file(env)).map_err(|why| why.to_string())
 }
 
-fn unclear(unclear: Unclear) -> NotTaken {
-    match unclear {
-        Unclear::Wrong(why) => plainly(why),
-        Unclear::Which { models, .. } => NotTaken {
-            models,
-            ..plainly("Say which model it is.")
-        },
-    }
-}
-
-fn because(trouble: Trouble, why: String) -> NotTaken {
-    NotTaken {
-        trouble: Some(trouble),
-        ..plainly(why)
-    }
-}
-
-fn plainly(why: impl Display) -> NotTaken {
-    NotTaken {
-        why: why.to_string(),
-        ..NotTaken::default()
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use std::fs;
@@ -135,6 +117,7 @@ mod tests {
     use dardo_http::testing::{Answer, StubServer};
     use dardo_kernel::testing::{MemoryVault, Reply, ScriptedModel};
     use dardo_kernel::vault::Vault;
+    use dardo_providers::{At, NoAddress, find};
     use serde_json::json;
     use tempfile::TempDir;
 
@@ -161,8 +144,8 @@ mod tests {
             User { home, vault, config }
         }
 
-        async fn takes(&self, spec: &str, address: &str, key: &str) -> Result<(), NotTaken> {
-            take(&pick(spec, address, key), &self.config, &Http::new()).await
+        async fn takes(&self, pick: &Pick) -> Result<(), Trouble> {
+            take(pick, &self.config, &Http::new()).await
         }
 
         /// What their settings say then, and the keys that they have.
@@ -172,9 +155,10 @@ mod tests {
         }
     }
 
-    fn pick(spec: &str, address: &str, key: &str) -> Pick {
+    fn pick(id: &str, model: &str, address: &str, key: &str) -> Pick {
         Pick {
-            spec: spec.into(),
+            provider: find(id).unwrap(),
+            model: model.into(),
             address: address.into(),
             key: key.into(),
         }
@@ -193,7 +177,8 @@ mod tests {
         let server = StubServer::start([ok()]);
         let at = server.url("/v1");
         let user = User::with(&[]);
-        assert_eq!(user.takes("vllm:my/model", &at, " k-typed\n").await, Ok(()));
+        let vllm = pick("vllm", "my/model", &at, " k-typed\n");
+        assert_eq!(user.takes(&vllm).await, Ok(()));
         let asked = &server.requests()[0];
         assert_eq!(asked.header("authorization"), Some("Bearer k-typed"));
         let file = format!("base_urls.vllm = \"{at}\"\nprovider = \"vllm:my/model\"\n");
@@ -207,7 +192,7 @@ mod tests {
         user.config.base_urls.insert("groq".into(), server.url("/v1"));
         assert_eq!(user.config.api_key("groq"), None, "nobody had one");
         user.vault.save("groq", "k-saved").unwrap();
-        assert_eq!(user.takes("groq:m", "", "").await, Ok(()));
+        assert_eq!(user.takes(&pick("groq", "m", "", "")).await, Ok(()));
         assert_eq!(server.requests()[0].header("authorization"), Some("Bearer k-saved"));
         assert_eq!(user.has().0, "provider = \"groq:m\"\n");
     }
@@ -215,47 +200,54 @@ mod tests {
     #[tokio::test]
     async fn of_whoever_does_not_answer_nothing_is_kept() {
         let refusal = |code, said: &str| Some(Answer::status(code, json!({"error": {"message": said}}).to_string()));
-        for (answer, trouble, why) in [
-            (
-                refusal(401, "Invalid API Key"),
-                Some(Trouble::Key),
-                "Groq does not accept this key.",
-            ),
-            (
-                refusal(402, "Insufficient credits"),
-                Some(Trouble::Money),
-                "Nothing is left to pay Groq with.",
-            ),
-            (
-                refusal(400, "this model does not support image input"),
-                Some(Trouble::Pictures),
-                "“m” takes no pictures,",
-            ),
-            (Some(events(&[])), None, "no text returned"),
+        let groq = find("groq").unwrap();
+        let blind = Trouble::Blind {
+            id: "groq",
+            model: "m".into(),
+            choose_in: Where::Here,
+        };
+        let nothing = Trouble::Odd {
+            of: "Groq",
+            said: "no text returned within the 20-token ping limit".into(),
+        };
+        for (answer, trouble) in [
+            (refusal(401, "Invalid API Key"), groq.bad_key()),
+            (refusal(402, "Insufficient credits"), Trouble::NoMoney { of: "Groq" }),
+            (refusal(400, "this model does not support image input"), blind),
+            (Some(events(&[])), nothing),
         ] {
             let server = StubServer::start(answer);
             let mut user = User::with(&[("groq", "k-before")]);
             user.config.base_urls.insert("groq".into(), server.url("/v1"));
-            let refused = user.takes("groq:m", "", "k-typed").await.unwrap_err();
-            assert_eq!(refused.trouble, trouble);
-            assert!(refused.why.starts_with(why), "{}", refused.why);
+            assert_eq!(user.takes(&pick("groq", "m", "", "k-typed")).await, Err(trouble));
             assert_eq!(user.has(), (String::new(), one("groq", "k-before")));
         }
     }
 
     #[tokio::test]
     async fn what_is_missing_is_said_before_anybody_is_asked() {
-        let user = User::with(&[]);
-        for (pick, trouble, why) in [
-            (["openai", "", ""], Some(Trouble::Key), "OpenAI needs a key."),
-            (["openai", "", "sk a"], Some(Trouble::Key), "Sorry, that is no key, "),
-            (["azure:m", "", "k"], None, "Microsoft Foundry needs an address, "),
-            (["nobody", "", ""], None, "unknown provider vendor 'nobody'"),
+        let mut user = User::with(&[]);
+        let nowhere = [
+            ("DARDO_CLAUDE_BIN", "/nowhere/claude"),
+            ("DARDO_CODEX_BIN", "/nowhere/codex"),
+        ];
+        user.config.env = env(&nowhere);
+        let [openai, azure, vllm, codex] = ["openai", "azure", "vllm", "chatgpt"].map(|id| find(id).unwrap());
+        let At::Program(program) = codex.at else {
+            panic!("it is a plan")
+        };
+        let no_address = |provider: &Provider, why| provider.no_address(why, Where::Here);
+        for (pick, trouble) in [
+            (pick("openai", "", "", ""), openai.no_key(Where::Here)),
+            (pick("openai", "", "", "sk a"), Trouble::IsNoKey),
+            (pick("azure", "m", "", "k"), no_address(azure, NoAddress::Unknown)),
+            (
+                pick("vllm", "m", "http://far.example/v1", "k"),
+                no_address(vllm, NoAddress::IsOpen),
+            ),
+            (pick("chatgpt", "", "", ""), Trouble::NoProgram(program)),
         ] {
-            let [spec, address, key] = pick;
-            let refused = user.takes(spec, address, key).await.unwrap_err();
-            assert_eq!(refused.trouble, trouble);
-            assert!(refused.why.starts_with(why), "{}", refused.why);
+            assert_eq!(user.takes(&pick).await, Err(trouble));
         }
         assert_eq!(user.has(), (String::new(), vec![]));
     }
@@ -263,8 +255,8 @@ mod tests {
     #[test]
     fn a_key_goes_by_the_name_that_it_was_saved_under() {
         let user = User::with(&[("gemini", "k-google"), ("vllm", "k-vllm")]);
-        for vendor in ["gemini-computer-use", "claude-code", "nobody"] {
-            assert_eq!(forget_key(vendor, &user.config.env), Ok(()));
+        for id in ["gemini-computer-use", "claude-code"] {
+            assert_eq!(forget_key(find(id).unwrap(), &user.config.env), Ok(()));
         }
         assert_eq!(user.has().1, one("vllm", "k-vllm"));
     }
@@ -274,24 +266,38 @@ mod tests {
         let list = || Answer::ok(json!({"data": [{"id": "a"}, {"id": "b"}]}).to_string());
         let server = StubServer::start([list(), list()]);
         let (at, user) = (server.url("/v1"), User::with(&[]));
-        let typed = pick("vllm", &format!("{at}/models"), "k-typed");
-        let found = models_of(&typed, &user.config, &Http::new()).await.unwrap();
-        assert_eq!(found.names().collect::<Vec<_>>(), ["a", "b"]);
+        let typed = pick("vllm", "", &format!("{at}/models"), "k-typed");
+        let models = async |pick: &Pick| models_of(pick, &user.config, &Http::new()).await;
+        let both = ["a", "b"].map(String::from).to_vec();
+        assert_eq!(models(&typed).await, Ok(both.clone()));
         assert_eq!(server.requests()[0].header("authorization"), Some("Bearer k-typed"));
         // Only the user knows which.
-        let refused = user.takes("vllm", &at, "k-typed").await.unwrap_err();
-        assert_eq!(
-            (&*refused.why, refused.models),
-            ("Say which model it is.", vec!["a".into(), "b".into()])
-        );
+        let which = Trouble::WhichModel {
+            of: "vLLM",
+            models: both,
+        };
+        assert_eq!(user.takes(&typed).await, Err(which));
         assert_eq!(user.has(), (String::new(), vec![]));
-        let nowhere = models_of(&pick("azure", "", "k"), &user.config, &Http::new()).await;
-        assert!(
-            nowhere
-                .unwrap_err()
-                .why
-                .starts_with("Microsoft Foundry needs an address, ")
-        );
+        let nowhere = find("azure").unwrap().no_address(NoAddress::Unknown, Where::Here);
+        assert_eq!(models(&pick("azure", "", "", "k")).await, Err(nowhere));
+        assert_eq!(models(&pick("claude-code", "", "", "")).await, Ok(vec![]));
+    }
+
+    #[tokio::test]
+    async fn a_service_without_a_list_is_none_to_worry_about() {
+        for (answer, models) in [
+            (Answer::status(404, "404 page not found"), Ok(vec![])),
+            (
+                Answer::status(401, r#"{"error": {"message": "Invalid API Key"}}"#),
+                Err(find("groq").unwrap().bad_key()),
+            ),
+        ] {
+            let server = StubServer::start([answer]);
+            let mut user = User::with(&[]);
+            user.config.base_urls.insert("groq".into(), server.url("/v1"));
+            let typed = pick("groq", "", "", "k-typed");
+            assert_eq!(models_of(&typed, &user.config, &Http::new()).await, models);
+        }
     }
 
     #[tokio::test(start_paused = true)]
@@ -302,9 +308,9 @@ mod tests {
                 ..Reply::from("ok")
             }])
         };
-        assert_eq!(answers(&*after(PATIENCE - Duration::from_secs(1))).await, Ok(()));
-        let refused = answers(&*after(PATIENCE + Duration::from_secs(1))).await.unwrap_err();
-        assert_eq!(refused.why, "It did not answer within 3 minutes.");
-        assert_eq!(refused.trouble, Some(Trouble::Away));
+        let of = "vLLM";
+        assert_eq!(answers(of, &*after(PATIENCE - Duration::from_secs(1))).await, Ok(()));
+        let slow = Trouble::Slow { of, minutes: 3 };
+        assert_eq!(answers(of, &*after(PATIENCE + Duration::from_secs(1))).await, Err(slow));
     }
 }

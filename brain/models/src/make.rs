@@ -5,7 +5,8 @@ use std::rc::Rc;
 use dardo_http::Http;
 use dardo_kernel::config::{ConfigError, split_spec};
 use dardo_kernel::{Config, Model};
-use dardo_providers::{At, BARRED, Speaks, all, find};
+use dardo_language::ENGLISH;
+use dardo_providers::{BARRED, Speaks, all, find};
 use dardo_text::text::quoted;
 
 use crate::anthropic::Anthropic;
@@ -31,7 +32,7 @@ pub fn make(spec: &str, config: &Config, http: &Http) -> Result<Rc<dyn Model>, C
     }
     let provider = find(&vendor).ok_or_else(|| unknown(&vendor))?;
     // Only a program knows which one it takes by itself.
-    if model.is_empty() && provider.at != At::Program {
+    if model.is_empty() && !provider.is_a_plan() {
         let such_as = provider.start.unwrap_or("<model>");
         let why = format!("provider spec {} needs a model, e.g. {vendor}:{such_as}", quoted(spec));
         return Err(ConfigError::new(why));
@@ -69,10 +70,7 @@ pub fn make(spec: &str, config: &Config, http: &Http) -> Result<Rc<dyn Model>, C
 /// knows it.
 pub fn unknown(vendor: &str) -> ConfigError {
     ConfigError::new(match BARRED.iter().find(|plan| plan.ids.contains(&vendor)) {
-        Some(plan) => format!(
-            "Dardo cannot use {}: {}. With a key it can: {}:<model>",
-            plan.plan, plan.why, plan.instead
-        ),
+        Some(plan) => format!("{} To take that one: dardo use {}", plan.told(ENGLISH), plan.instead),
         None => {
             let mut known: Vec<&str> = all().map(|provider| provider.id).chain([FAKE]).collect();
             known.sort_unstable();
@@ -93,6 +91,7 @@ mod tests {
     use dardo_kernel::StreamTiming;
     use dardo_kernel::config::{Ollama, Think};
     use dardo_kernel::model::Space;
+    use dardo_providers::At;
     use serde_json::{Value, json};
 
     fn error(spec: &str) -> String {
@@ -164,8 +163,8 @@ mod tests {
     fn a_plan_that_may_not_be_used_says_why_and_what_may() {
         assert_eq!(
             error("glm-coding-plan:glm-5.3"),
-            "Dardo cannot use GLM Coding Plan: Z.ai allows this plan only in the programming tools that it names. \
-             With a key it can: zai:<model>"
+            "Z.ai allows GLM Coding Plan only in programming tools, and Dardo is none. Dardo does work with a key of \
+             GLM. To take that one: dardo use zai"
         );
     }
 

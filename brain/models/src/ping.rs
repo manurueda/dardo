@@ -51,7 +51,7 @@ fn black() -> Rc<Frame> {
 mod tests {
     use dardo_http::testing::{Answer, StubServer};
     use dardo_kernel::testing::{Reply, ScriptedModel};
-    use dardo_providers::Trouble;
+    use dardo_providers::{Trouble, Where};
 
     use super::*;
     use crate::testing::made;
@@ -89,7 +89,12 @@ mod tests {
         let said = r#"{"error": {"message": "This model does not support image input."}}"#;
         let server = StubServer::start([Answer::status(400, said)]);
         let model = made("vllm:reads-only", server.url("/v1"), &[]);
-        assert_eq!(ping(&*model).await.unwrap_err().trouble, Some(Trouble::Pictures));
+        let blind = Trouble::Blind {
+            id: "vllm",
+            model: "reads-only".into(),
+            choose_in: Where::Terminal,
+        };
+        assert_eq!(ping(&*model).await.unwrap_err().trouble, Some(blind));
         let sent = server.requests()[0].json();
         let picture = &sent["messages"][0]["content"][0]["image_url"]["url"];
         assert!(

@@ -2,7 +2,7 @@
 
 use dardo_http::Http;
 use dardo_kernel::Config;
-use dardo_providers::{At, Is, Offer, Provider, Speaks, all};
+use dardo_providers::{At, Is, Offer, Provider, all};
 use futures_util::future::{join, join_all};
 
 use crate::accounts::{Report, check};
@@ -21,13 +21,12 @@ pub async fn survey(config: &Config, http: &Http) -> Survey {
     let servers = join_all(own.map(|server| look(server, config, http)));
     let (accounts, servers) = join(check(config), servers).await;
     let mut servers = servers.into_iter();
-    let mut is = |provider: &Provider| match (provider.at, provider.speaks) {
-        (At::Own { .. }, _) => Is::Server(servers.next().expect("each of them was looked at")),
-        (_, Speaks::ClaudeCode) => Is::Plan(accounts.claude.sign_in),
-        (_, Speaks::Codex) => Is::Plan(accounts.chatgpt.sign_in),
+    let mut is = |provider: &Provider| match provider.at {
+        At::Own { .. } => Is::Server(servers.next().expect("each of them was looked at")),
+        At::Program(_) => Is::Plan(accounts.sign_in(provider)),
         _ => Is::Service {
             key: config.place_of_key(provider).map(|place| place.to_string()),
-            address: config.address_of(provider).ok(),
+            address: config.address_of(provider),
         },
     };
     let offers = all().map(|provider| Offer {
