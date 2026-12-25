@@ -1,6 +1,7 @@
 //! What the app says when something goes wrong: a line for the companion,
 //! and all of it for whoever wants to read it.
 
+use dardo_language::writing::as_typed;
 use dardo_language::{Failed, Texts, Told, notices};
 use dardo_protocol::ErrorEvent;
 use dardo_voice::Lost;
@@ -68,7 +69,7 @@ impl Notice {
         };
         match said {
             "" => Notice::line(summary),
-            _ if said.chars().count() <= LINE => Notice::line(said),
+            _ if long(said) <= LINE => Notice::line(said),
             _ => Notice::new(summary, said),
         }
     }
@@ -79,11 +80,16 @@ impl Notice {
     }
 }
 
+/// The marks that nobody sees take no room: they say from where Arabic is read.
+fn long(text: &str) -> usize {
+    as_typed(text).chars().count()
+}
+
 /// On one line, whole words only.
 fn cut(text: &str) -> String {
     let words: Vec<&str> = text.split_whitespace().collect();
     let line = words.join(" ");
-    if line.chars().count() <= LINE {
+    if long(&line) <= LINE {
         return line;
     }
     let start: String = line.chars().take(LINE).collect();
@@ -161,9 +167,14 @@ mod tests {
                 "a line that has to end somewhere…",
             ),
             (&"x".repeat(60), &format!("{}…", "x".repeat(39))),
+            // Three marks that nobody sees are in it.
+            (
+                "ארוך מדי (\u{2068}120\u{2069} שניות). \u{200F}כדאי בחלקים, כן כן",
+                "ארוך מדי (\u{2068}120\u{2069} שניות). \u{200F}כדאי בחלקים, כן כן",
+            ),
         ] {
             assert_eq!(cut(text), line);
-            assert!(cut(text).chars().count() <= LINE);
+            assert!(long(&cut(text)) <= LINE);
         }
     }
 }
