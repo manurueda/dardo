@@ -118,6 +118,22 @@ offline = "ಕೆಂಪು Wi-Fi: ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ. ಅ�
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "ಲೈಟ್ ಡಿಮ್ ಆಗಿದೆ: ನಾನು ಮ್ಯೂಟ್ ಆಗಿದ್ದೇನೆ. ಮಾತನಾಡಲು {drawn_keys} ಒತ್ತಿ."
 
+[limits]
+# en: {percent}%
+percent = "{percent}%"
+# en: {percent}% used, {until}
+used = "{percent}% ಬಳಸಲಾಗಿದೆ, {until}"
+# en: Claude usage: {percent}% of this week, {until}
+of_the_week = "Claude ಬಳಕೆ: ಈ ವಾರದ ಮಿತಿಯಲ್ಲಿ {percent}%, {until}"
+# en: Claude usage: {percent}% of this hour, {until}
+of_hours.one = "Claude ಬಳಕೆ: ಈ ಗಂಟೆಯ ಮಿತಿಯಲ್ಲಿ {percent}%, {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.other = "Claude ಬಳಕೆ: ಈ {count} ಗಂಟೆಗಳ ಮಿತಿಯಲ್ಲಿ {percent}%, {until}"
+# en: Show my Claude usage in the menu bar
+shows = "ನನ್ನ Claude ಬಳಕೆಯನ್ನು ಮೆನು ಬಾರ್‌ನಲ್ಲಿ ತೋರಿಸಿ"
+# en: Only with a Claude plan
+no_plan = "Claude ಪ್ಲಾನ್ ಇದ್ದರೆ ಮಾತ್ರ"
+
 [notices]
 # en: Turn on Screen Recording for Dardo
 screen.short = "Screen Recording: Dardo ಆನ್ ಮಾಡಿ"
@@ -987,6 +1003,24 @@ minutes = "{number} ನಿಮಿ."
 # en: {number} h
 hours = "{number} ಗಂ."
 
+[clock.until]
+# en: until {time}
+today.other = "{time} ಕ್ಕೆ ರೀಸೆಟ್"
+# en: until Monday {time}
+monday.other = "ಸೋಮವಾರ {time} ಕ್ಕೆ ರೀಸೆಟ್"
+# en: until Tuesday {time}
+tuesday.other = "ಮಂಗಳವಾರ {time} ಕ್ಕೆ ರೀಸೆಟ್"
+# en: until Wednesday {time}
+wednesday.other = "ಬುಧವಾರ {time} ಕ್ಕೆ ರೀಸೆಟ್"
+# en: until Thursday {time}
+thursday.other = "ಗುರುವಾರ {time} ಕ್ಕೆ ರೀಸೆಟ್"
+# en: until Friday {time}
+friday.other = "ಶುಕ್ರವಾರ {time} ಕ್ಕೆ ರೀಸೆಟ್"
+# en: until Saturday {time}
+saturday.other = "ಶನಿವಾರ {time} ಕ್ಕೆ ರೀಸೆಟ್"
+# en: until Sunday {time}
+sunday.other = "ಭಾನುವಾರ {time} ಕ್ಕೆ ರೀಸೆಟ್"
+
 [asks]
 # en: Close this tab
 close_tab = "ಈ ಟ್ಯಾಬ್ ಮುಚ್ಚುತ್ತೇನೆ"
@@ -1091,6 +1125,8 @@ go_on = "ಮುಂದುವರಿಸುತ್ತೇನೆ"
 
 # en: {does} in {place}
 in_place = "{place} ಎಂಬಲ್ಲಿ {does}"
+# en: {does} for {amount}
+for_amount = "{amount} ಮೊತ್ತಕ್ಕೆ {does}"
 # en: {does} and send it
 and_send = "{does}, ನಂತರ ಕಳುಹಿಸುತ್ತೇನೆ"
 # en: {does} in Dardo
@@ -1106,6 +1142,10 @@ pay_again = "ಪಾವತಿಸಲು {pays} ಎಂದು ಹೇಳಿ. {questio
 to_pay = "ಪಾವತಿಸಲು {pays} ಎಂದು ಹೇಳಿ"
 # en: I paid nothing: the payment is no longer on the screen.
 nothing_paid = "ನಾನು ಏನನ್ನೂ ಪಾವತಿಸಿಲ್ಲ: ಆ ಪಾವತಿ ಈಗ ಸ್ಕ್ರೀನ್ ಮೇಲೆ ಇಲ್ಲ."
+# en: I have pressed {it} already, and I can't tell whether it was paid.
+may_be_paid = "ನಾನು ಈಗಾಗಲೇ {it} ಒತ್ತಿದ್ದೇನೆ, ಆದರೆ ಹಣ ಪಾವತಿಯಾಗಿದೆಯೋ ಇಲ್ಲವೋ ಗೊತ್ತಾಗುತ್ತಿಲ್ಲ."
+# en: I have pressed something already, and I can't tell whether it was paid.
+may_be_paid_unnamed = "ನಾನು ಈಗಾಗಲೇ ಒಂದನ್ನು ಒತ್ತಿದ್ದೇನೆ, ಆದರೆ ಹಣ ಪಾವತಿಯಾಗಿದೆಯೋ ಇಲ್ಲವೋ ಗೊತ್ತಾಗುತ್ತಿಲ್ಲ."
 
 # en: I heard {heard}. {question}
 heard = "{heard} ಎಂದು ನನಗೆ ಕೇಳಿಸಿತು. {question}"
@@ -1114,6 +1154,28 @@ yes_or_no = "{yes} ಅಥವಾ {no}?"
 
 # en: Forget all that you told me to remember?
 forget_all = "ನೀವು ನೆನಪಿಡಲು ಹೇಳಿದ್ದನ್ನೆಲ್ಲಾ ಮರೆತುಬಿಡಲೇ?"
+
+[payment]
+# en: Say {drawn_yes} or {drawn_cancel}
+say = "{drawn_yes} ಅಥವಾ {drawn_cancel} ಎಂದು ಹೇಳಿ"
+# en: Before: {amount}
+before = "ಹಿಂದಿನ ಮೊತ್ತ: {amount}"
+# en: {who} asks for this
+asked_by = "ಇದನ್ನು ಕೇಳಿದ್ದು {who}"
+# en: Before: {amount}. {who} asks for this
+before_and_asked_by = "ಹಿಂದಿನ ಮೊತ್ತ: {amount}. ಇದನ್ನು ಕೇಳಿದ್ದು {who}"
+# en: Paid
+paid = "ಪಾವತಿಯಾಗಿದೆ"
+# en: Canceled
+canceled = "ರದ್ದಾಗಿದೆ"
+# en: It was not paid. {why}
+not_paid = "ಹಣ ಪಾವತಿಯಾಗಿಲ್ಲ. {why}"
+# en: The payment is no longer on the screen.
+is_gone = "ಆ ಪಾವತಿ ಈಗ ಸ್ಕ್ರೀನ್ ಮೇಲೆ ಇಲ್ಲ."
+# en: I did not press the button.
+not_pressed = "ನಾನು ಬಟನ್ ಒತ್ತಿಲ್ಲ."
+# en: I can't tell whether it was paid.
+paid_or_not = "ಹಣ ಪಾವತಿಯಾಗಿದೆಯೋ ಇಲ್ಲವೋ ಗೊತ್ತಾಗುತ್ತಿಲ್ಲ."
 
 [messages]
 # en: {count} message. Shall I send it?
@@ -1485,6 +1547,8 @@ cancel = "ರದ್ದು ಮಾಡಿ"
 yes = "ಹೌದು"
 # en: No
 no = "ಬೇಡ"
+# en: Paid: {amount}
+paid = "ಪಾವತಿಯಾಗಿದೆ: {amount}"
 
 # en: What did not work
 failure = "ಆಗದ ಕೆಲಸ"
@@ -1566,6 +1630,68 @@ today = "{number}, ಇಂದು"
 yesterday = "{number}, ನಿನ್ನೆ"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.87"]
+# en: Your Claude usage in the menu bar: turn it on in General
+new.claude_usage.does = "ಮೆನು ಬಾರ್‌ನಲ್ಲಿ ನಿಮ್ಮ Claude ಬಳಕೆ: “ಸಾಮಾನ್ಯ” ಪುಟದಲ್ಲಿ ಆನ್ ಮಾಡಿ"
+# en: The arrow shows when Dardo thinks, also between two steps
+better.arrow_thinks = "Dardo ಯೋಚಿಸುವಾಗ ಬಾಣ ತೋರಿಸುತ್ತದೆ, ಎರಡು ಹಂತಗಳ ನಡುವೆಯೂ"
+# en: In a form it knows what a list says, even one that looks empty
+better.reads_lists = "ಫಾರ್ಮ್‌ನ ಪಟ್ಟಿ ಖಾಲಿ ಕಾಣಿಸಿದರೂ, ಅದರಲ್ಲಿ ಏನಿದೆ ಎಂದು ಅದಕ್ಕೆ ಗೊತ್ತು"
+
+[news."0.4.86"]
+# en: Buy it
+new.buy_it.says = "Buy it"
+# en: A card: how much, and which shop
+new.buy_it.does = "ಖರೀದಿಸುವ ಮೊದಲು ಬೆಲೆ, ಅಂಗಡಿ ತೋರಿಸುವ ಕಾರ್ಡ್"
+# en: At the last button of a shop
+new.buy_it.first = "ಅಂಗಡಿಯ ಕೊನೆಯ ಬಟನ್ ಬಂದಾಗ"
+# en: Only “yes, pay” pays: after a “yes” alone the words nod
+better.only_yes_pay = "“yes, pay” ಎಂದರೆ ಮಾತ್ರ ಪಾವತಿ: “yes” ಗೆ ಪದಗಳು ಅಲುಗುತ್ತವೆ, ಅಷ್ಟೇ"
+# en: If the price changes while it waits, it asks again
+better.price_changes = "ಕಾಯುತ್ತಿರುವಾಗ ಬೆಲೆ ಬದಲಾದರೆ, ಮತ್ತೆ ಕೇಳುತ್ತದೆ"
+# en: “Paid” shows only when the shop confirms the order
+better.shows_paid = "ಅಂಗಡಿ ಆರ್ಡರ್ ಖಚಿತಪಡಿಸಿದರೆ ಮಾತ್ರ “ಪಾವತಿಯಾಗಿದೆ” ಕಾಣಿಸುತ್ತದೆ"
+
+[news."0.4.85"]
+# en: Go to the third
+new.go_to_third.says = "Go to the third"
+# en: That tab: its number is enough
+new.go_to_third.does = "ಮೂರನೇ ಟ್ಯಾಬ್‌ಗೆ: ನಂಬರ್ ಹೇಳಿದರೆ ಸಾಕು"
+# en: In the terminal
+new.go_to_third.first = "ಟರ್ಮಿನಲ್‌ನಲ್ಲಿ"
+# en: Go to the next one
+new.go_to_next.says = "Go to the next one"
+# en: “Go to the previous one” goes back
+new.go_to_next.does = "“Go to the previous one” ಎಂದರೆ ಹಿಂದಕ್ಕೆ"
+# en: After going to a tab
+new.go_to_next.first = "ಒಂದು ಟ್ಯಾಬ್‌ಗೆ ಹೋದ ಮೇಲೆ"
+# en: It never pays a second time by itself: it asks you
+better.never_pays_again = "ತಾನಾಗಿಯೇ ಎರಡನೇ ಬಾರಿ ಪಾವತಿಸುವುದಿಲ್ಲ: ನಿಮ್ಮನ್ನು ಕೇಳುತ್ತದೆ"
+# en: A tab by its number: “tab three”, in all 14 languages
+better.tab_by_number = "ನಂಬರ್ ಹೇಳಿ ಟ್ಯಾಬ್‌ಗೆ ಹೋಗಬಹುದು: “tab three”, 14 ಭಾಷೆಗಳಲ್ಲೂ"
+# en: After a search it goes on at once
+better.after_a_search = "ಹುಡುಕಿದ ಮೇಲೆ ತಕ್ಷಣ ಮುಂದುವರಿಯುತ್ತದೆ"
+
+[news."0.4.84"]
+# en: With two Anas it asks which one, also at “At once”
+better.which_ana = "ಇಬ್ಬರು ರವಿ ಇದ್ದರೆ ಯಾರು ಎಂದು ಕೇಳುತ್ತದೆ, “ತಕ್ಷಣ ಮಾಡಿ” ಇದ್ದರೂ"
+
+[news."0.4.83"]
+# en: Yes to all
+new.yes_to_all.says = "Yes to all"
+# en: It asks no more about that request
+new.yes_to_all.does = "ಎಲ್ಲದಕ್ಕೂ ಒಪ್ಪಿಗೆ: ಅದರ ಬಗ್ಗೆ ಮತ್ತೆ ಕೇಳುವುದಿಲ್ಲ"
+# en: When it asks too much
+new.yes_to_all.first = "ಅದು ತುಂಬಾ ಕೇಳುತ್ತಿರುವಾಗ"
+# en: “At once” no longer stops to ask at each step
+better.at_once_no = "“ತಕ್ಷಣ ಮಾಡಿ”: ಪ್ರತಿ ಹಂತದಲ್ಲೂ ಕೇಳಲು ಇನ್ನು ನಿಲ್ಲುವುದಿಲ್ಲ"
+# en: “Pay” in what you dictate to Claude is no payment any more
+better.pay_dictate_claude = "Claude ಗೆ ನೀವು ಹೇಳುವ ಮಾತಿನಲ್ಲಿರುವ “pay” ಇನ್ನು ಪಾವತಿಯಲ್ಲ"
+# en: What you think of Claude’s work gets there with no question
+better.what_you_think = "Claude ಕೆಲಸದ ಬಗ್ಗೆ ನಿಮ್ಮ ಅಭಿಪ್ರಾಯ, ಕೇಳದೆಯೇ ಅದಕ್ಕೆ ತಲುಪುತ್ತದೆ"
+# en: It fills in Figma’s number fields without a stop at each
+better.fills_figma_s = "Figma ದ ನಂಬರ್ ಬಾಕ್ಸ್‌ಗಳನ್ನು, ಪ್ರತಿಯೊಂದರಲ್ಲೂ ನಿಲ್ಲದೆ ತುಂಬುತ್ತದೆ"
 
 [news."0.4.82"]
 # en: Do what this note says

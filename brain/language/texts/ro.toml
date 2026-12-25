@@ -118,6 +118,24 @@ offline = "Wi-Fi roșu: nu există internet. Continui când revine."
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "Stinsă: microfonul meu este oprit. Apăsați {drawn_keys} ca să vorbiți."
 
+[limits]
+# en: {percent}%
+percent = "{percent}%"
+# en: {percent}% used, {until}
+used = "{percent}% utilizat, {until}"
+# en: Claude usage: {percent}% of this week, {until}
+of_the_week = "Utilizare Claude: {percent}% în această săptămână, {until}"
+# en: Claude usage: {percent}% of this hour, {until}
+of_hours.one = "Utilizare Claude: {percent}% în această oră, {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.few = "Utilizare Claude: {percent}% în aceste {count} ore, {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.other = "Utilizare Claude: {percent}% în aceste {count} de ore, {until}"
+# en: Show my Claude usage in the menu bar
+shows = "Afișați în bara de meniu cât folosesc Claude"
+# en: Only with a Claude plan
+no_plan = "Doar cu un abonament Claude"
+
 [notices]
 # en: Turn on Screen Recording for Dardo
 screen.short = "Activați Înregistrare ecran pentru Dardo"
@@ -997,6 +1015,24 @@ minutes = "{number} min"
 # en: {number} h
 hours = "{number} h"
 
+[clock.until]
+# en: until {time}
+today.other = "până la {time}"
+# en: until Monday {time}
+monday.other = "până luni la {time}"
+# en: until Tuesday {time}
+tuesday.other = "până marți la {time}"
+# en: until Wednesday {time}
+wednesday.other = "până miercuri la {time}"
+# en: until Thursday {time}
+thursday.other = "până joi la {time}"
+# en: until Friday {time}
+friday.other = "până vineri la {time}"
+# en: until Saturday {time}
+saturday.other = "până sâmbătă la {time}"
+# en: until Sunday {time}
+sunday.other = "până duminică la {time}"
+
 [asks]
 # en: Close this tab
 close_tab = "Închid fila aceasta"
@@ -1101,6 +1137,8 @@ go_on = "Continui"
 
 # en: {does} in {place}
 in_place = "{does} în {place}"
+# en: {does} for {amount}
+for_amount = "{does} pentru {amount}"
 # en: {does} and send it
 and_send = "{does} și trimit"
 # en: {does} in Dardo
@@ -1116,6 +1154,10 @@ pay_again = "Ca să plătesc, spuneți {pays}. {question}"
 to_pay = "Ca să plătesc, spuneți {pays}"
 # en: I paid nothing: the payment is no longer on the screen.
 nothing_paid = "Nu am plătit nimic: plata nu mai este pe ecran."
+# en: I have pressed {it} already, and I can't tell whether it was paid.
+may_be_paid = "Am apăsat deja {it} și nu știu dacă plata s-a făcut."
+# en: I have pressed something already, and I can't tell whether it was paid.
+may_be_paid_unnamed = "Am apăsat deja ceva și nu știu dacă plata s-a făcut."
 
 # en: I heard {heard}. {question}
 heard = "Am auzit {heard}. {question}"
@@ -1124,6 +1166,28 @@ yes_or_no = "„{yes}” sau „{no}”?"
 
 # en: Forget all that you told me to remember?
 forget_all = "Uit tot ce mi-ați spus să țin minte?"
+
+[payment]
+# en: Say {drawn_yes} or {drawn_cancel}
+say = "Spuneți {drawn_yes} sau {drawn_cancel}"
+# en: Before: {amount}
+before = "Înainte: {amount}"
+# en: {who} asks for this
+asked_by = "Cerut de {who}"
+# en: Before: {amount}. {who} asks for this
+before_and_asked_by = "Înainte: {amount}. Cerut de {who}"
+# en: Paid
+paid = "Plătit"
+# en: Canceled
+canceled = "Anulat"
+# en: It was not paid. {why}
+not_paid = "Nu s-a plătit nimic. {why}"
+# en: The payment is no longer on the screen.
+is_gone = "Plata nu mai este pe ecran."
+# en: I did not press the button.
+not_pressed = "Nu am apăsat butonul."
+# en: I can't tell whether it was paid.
+paid_or_not = "Nu știu dacă plata s-a făcut."
 
 [messages]
 # en: {count} message. Shall I send it?
@@ -1517,6 +1581,8 @@ cancel = "Anulați"
 yes = "Da"
 # en: No
 no = "Nu"
+# en: Paid: {amount}
+paid = "Plătit: {amount}"
 
 # en: What did not work
 failure = "Ce nu a funcționat"
@@ -1598,6 +1664,68 @@ today = "{number}, astăzi"
 yesterday = "{number}, ieri"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.87"]
+# en: Your Claude usage in the menu bar: turn it on in General
+new.claude_usage.does = "Vedeți în bara de meniu cât folosiți Claude: activați în General"
+# en: The arrow shows when Dardo thinks, also between two steps
+better.arrow_thinks = "Săgeata arată când Dardo se gândește, chiar și între doi pași"
+# en: In a form it knows what a list says, even one that looks empty
+better.reads_lists = "Într-un formular știe ce spune o listă, chiar dacă pare goală"
+
+[news."0.4.86"]
+# en: Buy it
+new.buy_it.says = "Buy it"
+# en: A card: how much, and which shop
+new.buy_it.does = "Un card pe ecran: cât costă și la ce magazin"
+# en: At the last button of a shop
+new.buy_it.first = "La ultimul buton al unui magazin"
+# en: Only “yes, pay” pays: after a “yes” alone the words nod
+better.only_yes_pay = "Doar „yes, pay” plătește: la un simplu „yes”, cuvintele se mișcă"
+# en: If the price changes while it waits, it asks again
+better.price_changes = "Dacă prețul se schimbă cât așteaptă, întreabă din nou"
+# en: “Paid” shows only when the shop confirms the order
+better.shows_paid = "„Plătit” apare doar când magazinul confirmă comanda"
+
+[news."0.4.85"]
+# en: Go to the third
+new.go_to_third.says = "Go to the third"
+# en: That tab: its number is enough
+new.go_to_third.does = "A treia filă: ajunge numărul ei"
+# en: In the terminal
+new.go_to_third.first = "În terminal"
+# en: Go to the next one
+new.go_to_next.says = "Go to the next one"
+# en: “Go to the previous one” goes back
+new.go_to_next.does = "„Go to the previous one” merge înapoi"
+# en: After going to a tab
+new.go_to_next.first = "După ce mergeți la o filă"
+# en: It never pays a second time by itself: it asks you
+better.never_pays_again = "Nu plătește niciodată a doua oară singur: vă întreabă"
+# en: A tab by its number: “tab three”, in all 14 languages
+better.tab_by_number = "O filă după număr: „tab three”, în toate cele 14 limbi"
+# en: After a search it goes on at once
+better.after_a_search = "După o căutare, continuă imediat"
+
+[news."0.4.84"]
+# en: With two Anas it asks which one, also at “At once”
+better.which_ana = "Dacă sunt două Ane, întreabă care dintre ele, și la „Imediat”"
+
+[news."0.4.83"]
+# en: Yes to all
+new.yes_to_all.says = "Yes to all"
+# en: It asks no more about that request
+new.yes_to_all.does = "Nu mai întreabă nimic la cererea aceea"
+# en: When it asks too much
+new.yes_to_all.first = "Când întreabă prea mult"
+# en: “At once” no longer stops to ask at each step
+better.at_once_no = "„Imediat” nu se mai oprește să întrebe la fiecare pas"
+# en: “Pay” in what you dictate to Claude is no payment any more
+better.pay_dictate_claude = "„Pay” în ce îi dictați lui Claude nu mai este o plată"
+# en: What you think of Claude’s work gets there with no question
+better.what_you_think = "Ce credeți despre munca lui Claude ajunge la el fără întrebări"
+# en: It fills in Figma’s number fields without a stop at each
+better.fills_figma_s = "Completează numerele din Figma fără opriri la fiecare câmp"
 
 [news."0.4.82"]
 # en: Do what this note says

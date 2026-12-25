@@ -121,6 +121,24 @@ offline = "סמל Wi-Fi אדום: אין אינטרנט. אמשיך כשהחיב
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "עמום: אני לא מאזין. כדי לדבר יש ללחוץ על {drawn_keys}."
 
+[limits]
+# en: {percent}%
+percent = "{percent}%"
+# en: {percent}% used, {until}
+used = "נוצלו {percent}%, {until}"
+# en: Claude usage: {percent}% of this week, {until}
+of_the_week = "שימוש ב-Claude: {percent}% מהמכסה של השבוע, {until}"
+# en: Claude usage: {percent}% of this hour, {until}
+of_hours.one = "שימוש ב-Claude: {percent}% מהמכסה של השעה הזו, {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.two = "שימוש ב-Claude: {percent}% מהמכסה של השעתיים האלה, {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.other = "שימוש ב-Claude: {percent}% מהמכסה של {count} השעות האלה, {until}"
+# en: Show my Claude usage in the menu bar
+shows = "הצגת השימוש שלי ב-Claude בשורת התפריטים"
+# en: Only with a Claude plan
+no_plan = "רק עם מינוי Claude"
+
 [notices]
 # en: Turn on Screen Recording for Dardo
 screen.short = "יש להפעיל ״הקלטת מסך״ עבור Dardo"
@@ -1000,6 +1018,24 @@ minutes = "{number} דק׳"
 # en: {number} h
 hours = "{number} שע׳"
 
+[clock.until]
+# en: until {time}
+today.other = "עד {time}"
+# en: until Monday {time}
+monday.other = "עד יום שני ב-{time}"
+# en: until Tuesday {time}
+tuesday.other = "עד יום שלישי ב-{time}"
+# en: until Wednesday {time}
+wednesday.other = "עד יום רביעי ב-{time}"
+# en: until Thursday {time}
+thursday.other = "עד יום חמישי ב-{time}"
+# en: until Friday {time}
+friday.other = "עד יום שישי ב-{time}"
+# en: until Saturday {time}
+saturday.other = "עד יום שבת ב-{time}"
+# en: until Sunday {time}
+sunday.other = "עד יום ראשון ב-{time}"
+
 [asks]
 # en: Close this tab
 close_tab = "סוגר את הכרטיסיה הזו"
@@ -1104,6 +1140,8 @@ go_on = "ממשיך"
 
 # en: {does} in {place}
 in_place = "{does} ב-{place}"
+# en: {does} for {amount}
+for_amount = "{does} בסכום של {amount}"
 # en: {does} and send it
 and_send = "{does} ושולח"
 # en: {does} in Dardo
@@ -1119,6 +1157,10 @@ pay_again = "כדי לשלם יש לומר {pays} (כן, לשלם). {question}"
 to_pay = "כדי לשלם יש לומר {pays} (כן, לשלם)"
 # en: I paid nothing: the payment is no longer on the screen.
 nothing_paid = "לא שילמתי דבר: התשלום כבר לא מופיע על המסך."
+# en: I have pressed {it} already, and I can't tell whether it was paid.
+may_be_paid = "כבר לחצתי על {it}, ואני לא יודע אם התשלום בוצע."
+# en: I have pressed something already, and I can't tell whether it was paid.
+may_be_paid_unnamed = "כבר לחצתי על משהו, ואני לא יודע אם התשלום בוצע."
 
 # en: I heard {heard}. {question}
 heard = "שמעתי {heard}. {question}"
@@ -1127,6 +1169,28 @@ yes_or_no = "{yes} (כן) או {no} (לא)?"
 
 # en: Forget all that you told me to remember?
 forget_all = "לשכוח את כל מה שביקשת ממני לזכור?"
+
+[payment]
+# en: Say {drawn_yes} or {drawn_cancel}
+say = "יש לומר {drawn_yes} (כן, לשלם) או {drawn_cancel} (ביטול)"
+# en: Before: {amount}
+before = "הסכום הקודם: {amount}"
+# en: {who} asks for this
+asked_by = "לבקשת {who}"
+# en: Before: {amount}. {who} asks for this
+before_and_asked_by = "הסכום הקודם: {amount}. לבקשת {who}"
+# en: Paid
+paid = "שולם"
+# en: Canceled
+canceled = "בוטל"
+# en: It was not paid. {why}
+not_paid = "התשלום לא בוצע. {why}"
+# en: The payment is no longer on the screen.
+is_gone = "התשלום כבר לא מופיע על המסך."
+# en: I did not press the button.
+not_pressed = "לא לחצתי על הכפתור."
+# en: I can't tell whether it was paid.
+paid_or_not = "אני לא יודע אם התשלום בוצע."
 
 [messages]
 # en: {count} message. Shall I send it?
@@ -1520,6 +1584,8 @@ cancel = "ביטול"
 yes = "כן"
 # en: No
 no = "לא"
+# en: Paid: {amount}
+paid = "שולם: {amount}"
 
 # en: What did not work
 failure = "מה לא הצליח"
@@ -1601,6 +1667,68 @@ today = "{number}, היום"
 yesterday = "{number}, אתמול"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.87"]
+# en: Your Claude usage in the menu bar: turn it on in General
+new.claude_usage.does = "השימוש שלך ב-Claude בשורת התפריטים: אפשר להפעיל ב״כללי״"
+# en: The arrow shows when Dardo thinks, also between two steps
+better.arrow_thinks = "החץ מראה מתי Dardo חושב, גם בין שלב לשלב"
+# en: In a form it knows what a list says, even one that looks empty
+better.reads_lists = "בטופס הוא יודע מה נבחר ברשימה נפתחת, גם כשהיא נראית ריקה"
+
+[news."0.4.86"]
+# en: Buy it
+new.buy_it.says = "Buy it"
+# en: A card: how much, and which shop
+new.buy_it.does = "לקנות: על המסך מופיע כרטיס עם הסכום ושם החנות"
+# en: At the last button of a shop
+new.buy_it.first = "ליד הכפתור האחרון בחנות באינטרנט"
+# en: Only “yes, pay” pays: after a “yes” alone the words nod
+better.only_yes_pay = "רק ״yes, pay״ (כן, לשלם) משלם: עם ״yes״ לבד, המילים רק זזות"
+# en: If the price changes while it waits, it asks again
+better.price_changes = "אם המחיר משתנה בזמן ההמתנה, הוא שואל שוב"
+# en: “Paid” shows only when the shop confirms the order
+better.shows_paid = "המילה ״שולם״ מופיעה רק כשהחנות מאשרת את ההזמנה"
+
+[news."0.4.85"]
+# en: Go to the third
+new.go_to_third.says = "Go to the third"
+# en: That tab: its number is enough
+new.go_to_third.does = "מעבר לכרטיסיה השלישית: די במספר שלה"
+# en: In the terminal
+new.go_to_third.first = "במסוף"
+# en: Go to the next one
+new.go_to_next.says = "Go to the next one"
+# en: “Go to the previous one” goes back
+new.go_to_next.does = "כדי לחזור: ״Go to the previous one״"
+# en: After going to a tab
+new.go_to_next.first = "אחרי מעבר לכרטיסיה"
+# en: It never pays a second time by itself: it asks you
+better.never_pays_again = "הוא אף פעם לא משלם פעם שנייה מעצמו: הוא שואל אותך"
+# en: A tab by its number: “tab three”, in all 14 languages
+better.tab_by_number = "כרטיסיה לפי המספר שלה: ״tab three״, בכל 14 השפות"
+# en: After a search it goes on at once
+better.after_a_search = "אחרי חיפוש הוא ממשיך מיד"
+
+[news."0.4.84"]
+# en: With two Anas it asks which one, also at “At once”
+better.which_ana = "כשיש שני אנשים בשם דניאל, הוא שואל מי מהם, גם ב״מיד״"
+
+[news."0.4.83"]
+# en: Yes to all
+new.yes_to_all.says = "Yes to all"
+# en: It asks no more about that request
+new.yes_to_all.does = "כן להכול: הוא לא ישאל יותר על הבקשה הזו"
+# en: When it asks too much
+new.yes_to_all.first = "כשהוא שואל יותר מדי"
+# en: “At once” no longer stops to ask at each step
+better.at_once_no = "ב״מיד״ הוא כבר לא עוצר לשאול בכל שלב"
+# en: “Pay” in what you dictate to Claude is no payment any more
+better.pay_dictate_claude = "המילה ״pay״ (לשלם) בהכתבה ל-Claude כבר לא נחשבת לתשלום"
+# en: What you think of Claude’s work gets there with no question
+better.what_you_think = "הדעה שלך על העבודה של Claude מגיעה אליו בלי שאלות"
+# en: It fills in Figma’s number fields without a stop at each
+better.fills_figma_s = "הוא ממלא את שדות המספרים ב-Figma בלי לעצור בכל אחד"
 
 [news."0.4.82"]
 # en: Do what this note says

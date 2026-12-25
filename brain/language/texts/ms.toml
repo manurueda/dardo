@@ -114,6 +114,20 @@ offline = "Wi-Fi merah: tiada internet. Saya akan sambung semula apabila ada int
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "Malap: mikrofon saya dimatikan. Tekan {drawn_keys} untuk bercakap."
 
+[limits]
+# en: {percent}%
+percent = "{percent}%"
+# en: {percent}% used, {until}
+used = "{percent}% digunakan, {until}"
+# en: Claude usage: {percent}% of this week, {until}
+of_the_week = "Penggunaan Claude: {percent}% daripada kuota minggu ini, {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.other = "Penggunaan Claude: {percent}% daripada kuota {count} jam ini, {until}"
+# en: Show my Claude usage in the menu bar
+shows = "Tunjukkan penggunaan Claude saya dalam bar menu"
+# en: Only with a Claude plan
+no_plan = "Hanya dengan pelan Claude"
+
 [notices]
 # en: Turn on Screen Recording for Dardo
 screen.short = "Aktifkan Rakaman Skrin untuk Dardo"
@@ -973,6 +987,24 @@ minutes = "{number} minit"
 # en: {number} h
 hours = "{number} jam"
 
+[clock.until]
+# en: until {time}
+today.other = "dikira semula {time}"
+# en: until Monday {time}
+monday.other = "dikira semula Isnin {time}"
+# en: until Tuesday {time}
+tuesday.other = "dikira semula Selasa {time}"
+# en: until Wednesday {time}
+wednesday.other = "dikira semula Rabu {time}"
+# en: until Thursday {time}
+thursday.other = "dikira semula Khamis {time}"
+# en: until Friday {time}
+friday.other = "dikira semula Jumaat {time}"
+# en: until Saturday {time}
+saturday.other = "dikira semula Sabtu {time}"
+# en: until Sunday {time}
+sunday.other = "dikira semula Ahad {time}"
+
 [asks]
 # en: Close this tab
 close_tab = "Tutup tab ini"
@@ -1077,6 +1109,8 @@ go_on = "Teruskan"
 
 # en: {does} in {place}
 in_place = "{does} dalam {place}"
+# en: {does} for {amount}
+for_amount = "{does} dengan harga {amount}"
 # en: {does} and send it
 and_send = "{does} lalu hantar"
 # en: {does} in Dardo
@@ -1092,6 +1126,10 @@ pay_again = "Untuk membayar, sebut {pays}. {question}"
 to_pay = "Untuk membayar, sebut {pays}"
 # en: I paid nothing: the payment is no longer on the screen.
 nothing_paid = "Saya tidak membayar apa-apa: bayaran itu sudah tiada pada skrin."
+# en: I have pressed {it} already, and I can't tell whether it was paid.
+may_be_paid = "Saya sudah menekan {it}, tetapi tidak dapat memastikan sama ada bayaran itu berjaya."
+# en: I have pressed something already, and I can't tell whether it was paid.
+may_be_paid_unnamed = "Saya sudah menekan sesuatu, tetapi tidak dapat memastikan sama ada bayaran itu berjaya."
 
 # en: I heard {heard}. {question}
 heard = "Saya dengar {heard}. {question}"
@@ -1100,6 +1138,28 @@ yes_or_no = "“{yes}” atau “{no}”?"
 
 # en: Forget all that you told me to remember?
 forget_all = "Lupakan semua yang anda minta saya ingat?"
+
+[payment]
+# en: Say {drawn_yes} or {drawn_cancel}
+say = "Sebut {drawn_yes} atau {drawn_cancel}"
+# en: Before: {amount}
+before = "Sebelum ini: {amount}"
+# en: {who} asks for this
+asked_by = "Diminta oleh {who}"
+# en: Before: {amount}. {who} asks for this
+before_and_asked_by = "Sebelum ini: {amount}. Diminta oleh {who}"
+# en: Paid
+paid = "Sudah dibayar"
+# en: Canceled
+canceled = "Dibatalkan"
+# en: It was not paid. {why}
+not_paid = "Bayaran tidak dibuat. {why}"
+# en: The payment is no longer on the screen.
+is_gone = "Bayaran itu sudah tiada pada skrin."
+# en: I did not press the button.
+not_pressed = "Saya tidak menekan butang itu."
+# en: I can't tell whether it was paid.
+paid_or_not = "Saya tidak dapat memastikan sama ada bayaran itu berjaya."
 
 [messages]
 # en: {count} messages. Shall I send them?
@@ -1449,6 +1509,8 @@ cancel = "Batal"
 yes = "Ya"
 # en: No
 no = "Tidak"
+# en: Paid: {amount}
+paid = "Sudah dibayar: {amount}"
 
 # en: What did not work
 failure = "Apa yang tidak berjaya"
@@ -1530,6 +1592,68 @@ today = "{number}, hari ini"
 yesterday = "{number}, semalam"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.87"]
+# en: Your Claude usage in the menu bar: turn it on in General
+new.claude_usage.does = "Penggunaan Claude anda dalam bar menu: aktifkan di “Umum”"
+# en: The arrow shows when Dardo thinks, also between two steps
+better.arrow_thinks = "Anak panah menunjukkan Dardo berfikir, juga antara langkah"
+# en: In a form it knows what a list says, even one that looks empty
+better.reads_lists = "Dardo tahu isi senarai pilihan borang, walau tampak kosong"
+
+[news."0.4.86"]
+# en: Buy it
+new.buy_it.says = "Buy it"
+# en: A card: how much, and which shop
+new.buy_it.does = "Kad dengan harga dan nama kedai sebelum membeli"
+# en: At the last button of a shop
+new.buy_it.first = "Apabila sampai ke butang terakhir kedai"
+# en: Only “yes, pay” pays: after a “yes” alone the words nod
+better.only_yes_pay = "Hanya “yes, pay” yang membayar; “yes” menggoyang teks"
+# en: If the price changes while it waits, it asks again
+better.price_changes = "Jika harga berubah semasa menunggu, Dardo bertanya lagi"
+# en: “Paid” shows only when the shop confirms the order
+better.shows_paid = "“Sudah dibayar” hanya muncul jika pesanan disahkan kedai"
+
+[news."0.4.85"]
+# en: Go to the third
+new.go_to_third.says = "Go to the third"
+# en: That tab: its number is enough
+new.go_to_third.does = "Ke tab ketiga: cukup sebut nombornya"
+# en: In the terminal
+new.go_to_third.first = "Dalam terminal"
+# en: Go to the next one
+new.go_to_next.says = "Go to the next one"
+# en: “Go to the previous one” goes back
+new.go_to_next.does = "“Go to the previous one” untuk balik"
+# en: After going to a tab
+new.go_to_next.first = "Selepas beralih ke sesuatu tab"
+# en: It never pays a second time by itself: it asks you
+better.never_pays_again = "Dardo tidak akan membayar dua kali tanpa bertanya dahulu"
+# en: A tab by its number: “tab three”, in all 14 languages
+better.tab_by_number = "Sebut nombor tab: “tab three” (tab tiga), dalam 14 bahasa"
+# en: After a search it goes on at once
+better.after_a_search = "Selepas mencari, Dardo terus menyambung kerja"
+
+[news."0.4.84"]
+# en: With two Anas it asks which one, also at “At once”
+better.which_ana = "Ada dua Ali? Dardo bertanya yang mana, juga di “Serta-merta”"
+
+[news."0.4.83"]
+# en: Yes to all
+new.yes_to_all.says = "Yes to all"
+# en: It asks no more about that request
+new.yes_to_all.does = "Ya untuk semua: tidak bertanya lagi tentangnya"
+# en: When it asks too much
+new.yes_to_all.first = "Apabila Dardo terlalu banyak bertanya"
+# en: “At once” no longer stops to ask at each step
+better.at_once_no = "“Serta-merta” tidak lagi bertanya pada setiap langkah"
+# en: “Pay” in what you dictate to Claude is no payment any more
+better.pay_dictate_claude = "“Pay” (bayar) yang disebut kepada Claude bukan lagi bayaran"
+# en: What you think of Claude’s work gets there with no question
+better.what_you_think = "Pendapat anda tentang kerja Claude dihantar terus kepadanya"
+# en: It fills in Figma’s number fields without a stop at each
+better.fills_figma_s = "Medan nombor di Figma diisi tanpa berhenti di setiap medan"
 
 [news."0.4.82"]
 # en: Do what this note says

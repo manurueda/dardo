@@ -117,6 +117,22 @@ offline = "ఎర్ర Wi-Fi: ఇంటర్నెట్ లేదు. అద�
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "లైట్ డిమ్‌గా ఉంది: నేను మ్యూట్‌లో ఉన్నాను. మాట్లాడటానికి {drawn_keys} నొక్కండి."
 
+[limits]
+# en: {percent}%
+percent = "{percent}%"
+# en: {percent}% used, {until}
+used = "{percent}% వాడారు, {until}"
+# en: Claude usage: {percent}% of this week, {until}
+of_the_week = "Claude వాడకం: ఈ వారం లిమిట్‌లో {percent}%, {until}"
+# en: Claude usage: {percent}% of this hour, {until}
+of_hours.one = "Claude వాడకం: ఈ గంట లిమిట్‌లో {percent}%, {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.other = "Claude వాడకం: ఈ {count} గంటల లిమిట్‌లో {percent}%, {until}"
+# en: Show my Claude usage in the menu bar
+shows = "మెనూ బార్‌లో నా Claude వాడకాన్ని చూపించాలి"
+# en: Only with a Claude plan
+no_plan = "Claude ప్లాన్ ఉంటేనే"
+
 [notices]
 # en: Turn on Screen Recording for Dardo
 screen.short = "Screen Recording: Dardoను ఆన్ చేయండి"
@@ -986,6 +1002,24 @@ minutes = "{number} నిమి."
 # en: {number} h
 hours = "{number} గం."
 
+[clock.until]
+# en: until {time}
+today.other = "{time}కు రీసెట్"
+# en: until Monday {time}
+monday.other = "సోమవారం {time}కు రీసెట్"
+# en: until Tuesday {time}
+tuesday.other = "మంగళవారం {time}కు రీసెట్"
+# en: until Wednesday {time}
+wednesday.other = "బుధవారం {time}కు రీసెట్"
+# en: until Thursday {time}
+thursday.other = "గురువారం {time}కు రీసెట్"
+# en: until Friday {time}
+friday.other = "శుక్రవారం {time}కు రీసెట్"
+# en: until Saturday {time}
+saturday.other = "శనివారం {time}కు రీసెట్"
+# en: until Sunday {time}
+sunday.other = "ఆదివారం {time}కు రీసెట్"
+
 [asks]
 # en: Close this tab
 close_tab = "ఈ ట్యాబ్‌ను మూసివేస్తాను"
@@ -1090,6 +1124,8 @@ go_on = "కొనసాగిస్తాను"
 
 # en: {does} in {place}
 in_place = "{place} అనే చోట {does}"
+# en: {does} for {amount}
+for_amount = "{amount}కు {does}"
 # en: {does} and send it
 and_send = "{does}, తర్వాత పంపుతాను"
 # en: {does} in Dardo
@@ -1105,6 +1141,10 @@ pay_again = "డబ్బు చెల్లించడానికి {pays} �
 to_pay = "డబ్బు చెల్లించడానికి {pays} అని చెప్పండి"
 # en: I paid nothing: the payment is no longer on the screen.
 nothing_paid = "నేను ఏమీ చెల్లించలేదు: ఆ పేమెంట్ ఇప్పుడు స్క్రీన్‌పై లేదు."
+# en: I have pressed {it} already, and I can't tell whether it was paid.
+may_be_paid = "నేను ఇప్పటికే {it} నొక్కాను, కానీ డబ్బు చెల్లింపు జరిగిందో లేదో తెలియడం లేదు."
+# en: I have pressed something already, and I can't tell whether it was paid.
+may_be_paid_unnamed = "నేను ఇప్పటికే ఒకదాన్ని నొక్కాను, కానీ డబ్బు చెల్లింపు జరిగిందో లేదో తెలియడం లేదు."
 
 # en: I heard {heard}. {question}
 heard = "{heard} అని నాకు వినిపించింది. {question}"
@@ -1113,6 +1153,28 @@ yes_or_no = "{yes} లేదా {no}?"
 
 # en: Forget all that you told me to remember?
 forget_all = "మీరు గుర్తుంచుకోమని చెప్పినవన్నీ మర్చిపోవాలా?"
+
+[payment]
+# en: Say {drawn_yes} or {drawn_cancel}
+say = "{drawn_yes} లేదా {drawn_cancel} అని చెప్పండి"
+# en: Before: {amount}
+before = "ఇంతకు ముందు: {amount}"
+# en: {who} asks for this
+asked_by = "దీన్ని అడిగింది {who}"
+# en: Before: {amount}. {who} asks for this
+before_and_asked_by = "ఇంతకు ముందు: {amount}. దీన్ని అడిగింది {who}"
+# en: Paid
+paid = "చెల్లించారు"
+# en: Canceled
+canceled = "రద్దయింది"
+# en: It was not paid. {why}
+not_paid = "డబ్బు చెల్లింపు జరగలేదు. {why}"
+# en: The payment is no longer on the screen.
+is_gone = "ఆ పేమెంట్ ఇప్పుడు స్క్రీన్‌పై లేదు."
+# en: I did not press the button.
+not_pressed = "నేను బటన్‌ను నొక్కలేదు."
+# en: I can't tell whether it was paid.
+paid_or_not = "డబ్బు చెల్లింపు జరిగిందో లేదో తెలియడం లేదు."
 
 [messages]
 # en: {count} message. Shall I send it?
@@ -1484,6 +1546,8 @@ cancel = "రద్దు చేయండి"
 yes = "అవును"
 # en: No
 no = "వద్దు"
+# en: Paid: {amount}
+paid = "చెల్లించారు: {amount}"
 
 # en: What did not work
 failure = "కుదరనిది"
@@ -1565,6 +1629,68 @@ today = "{number}, ఈ రోజు"
 yesterday = "{number}, నిన్న"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.87"]
+# en: Your Claude usage in the menu bar: turn it on in General
+new.claude_usage.does = "మెనూ బార్‌లో మీ Claude వాడకం: “సాధారణం”లో ఆన్ చేయండి"
+# en: The arrow shows when Dardo thinks, also between two steps
+better.arrow_thinks = "Dardo ఆలోచిస్తుంటే బాణం చూపిస్తుంది, రెండు స్టెప్‌ల మధ్య కూడా"
+# en: In a form it knows what a list says, even one that looks empty
+better.reads_lists = "ఫారమ్‌లో లిస్ట్ ఖాళీగా కనిపించినా, అందులో ఏముందో దానికి తెలుసు"
+
+[news."0.4.86"]
+# en: Buy it
+new.buy_it.says = "Buy it"
+# en: A card: how much, and which shop
+new.buy_it.does = "కొనే ముందు ధర, షాప్ పేరు చూపించే కార్డ్"
+# en: At the last button of a shop
+new.buy_it.first = "షాప్‌లో చివరి బటన్ దగ్గర"
+# en: Only “yes, pay” pays: after a “yes” alone the words nod
+better.only_yes_pay = "“yes, pay” అంటేనే చెల్లిస్తుంది: “yes”కు పదాలు కదులుతాయి, అంతే"
+# en: If the price changes while it waits, it asks again
+better.price_changes = "ఎదురుచూసేటప్పుడు ధర మారితే, మళ్లీ అడుగుతుంది"
+# en: “Paid” shows only when the shop confirms the order
+better.shows_paid = "షాప్ ఆర్డర్‌ను కన్ఫర్మ్ చేస్తేనే “చెల్లించారు” అని చూపిస్తుంది"
+
+[news."0.4.85"]
+# en: Go to the third
+new.go_to_third.says = "Go to the third"
+# en: That tab: its number is enough
+new.go_to_third.does = "మూడో ట్యాబ్‌కు: నంబర్ చెబితే చాలు"
+# en: In the terminal
+new.go_to_third.first = "టెర్మినల్‌లో"
+# en: Go to the next one
+new.go_to_next.says = "Go to the next one"
+# en: “Go to the previous one” goes back
+new.go_to_next.does = "“Go to the previous one” అంటే వెనక్కి"
+# en: After going to a tab
+new.go_to_next.first = "ఒక ట్యాబ్‌కు వెళ్లిన తర్వాత"
+# en: It never pays a second time by itself: it asks you
+better.never_pays_again = "దానంతట అదే రెండోసారి చెల్లించదు: మిమ్మల్ని అడుగుతుంది"
+# en: A tab by its number: “tab three”, in all 14 languages
+better.tab_by_number = "నంబర్ చెప్పి ట్యాబ్‌కు వెళ్లవచ్చు: “tab three”, 14 భాషల్లోనూ"
+# en: After a search it goes on at once
+better.after_a_search = "వెతికిన తర్వాత వెంటనే కొనసాగుతుంది"
+
+[news."0.4.84"]
+# en: With two Anas it asks which one, also at “At once”
+better.which_ana = "ఇద్దరు రవిలు ఉంటే ఎవరని అడుగుతుంది, “వెంటనే చేయాలి”లో కూడా"
+
+[news."0.4.83"]
+# en: Yes to all
+new.yes_to_all.says = "Yes to all"
+# en: It asks no more about that request
+new.yes_to_all.does = "అన్నింటికీ సరే: ఇక దాని గురించి అడగదు"
+# en: When it asks too much
+new.yes_to_all.first = "అది మరీ ఎక్కువగా అడిగినప్పుడు"
+# en: “At once” no longer stops to ask at each step
+better.at_once_no = "“వెంటనే చేయాలి”: ప్రతి స్టెప్ దగ్గర అడగడానికి ఇక ఆగదు"
+# en: “Pay” in what you dictate to Claude is no payment any more
+better.pay_dictate_claude = "Claudeకు మీరు చెప్పే మాటల్లోని “pay” ఇక పేమెంట్ కాదు"
+# en: What you think of Claude’s work gets there with no question
+better.what_you_think = "Claude పనిపై మీ అభిప్రాయం, ఏమీ అడగకుండానే దానికి చేరుతుంది"
+# en: It fills in Figma’s number fields without a stop at each
+better.fills_figma_s = "Figmaలో నంబర్ బాక్స్‌లను ఒక్కోదాని దగ్గర ఆగకుండా నింపుతుంది"
 
 [news."0.4.82"]
 # en: Do what this note says

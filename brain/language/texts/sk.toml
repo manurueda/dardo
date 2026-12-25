@@ -118,6 +118,24 @@ offline = "Červená Wi-Fi: nie je internet. Keď sa vráti, budem pokračovať.
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "Ledva svieti: som stíšený. Stlačte {drawn_keys} a hovorte."
 
+[limits]
+# en: {percent}%
+percent = "{percent} %"
+# en: {percent}% used, {until}
+used = "Využité {percent} %, {until}"
+# en: Claude usage: {percent}% of this week, {until}
+of_the_week = "Využitie Claude: {percent} % limitu na tento týždeň, {until}"
+# en: Claude usage: {percent}% of this hour, {until}
+of_hours.one = "Využitie Claude: {percent} % limitu na túto hodinu, {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.few = "Využitie Claude: {percent} % limitu na tieto {count} hodiny, {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.other = "Využitie Claude: {percent} % limitu na týchto {count} hodín, {until}"
+# en: Show my Claude usage in the menu bar
+shows = "Zobraziť moje využitie Claude v lište"
+# en: Only with a Claude plan
+no_plan = "Len s plánom Claude"
+
 [notices]
 # en: Turn on Screen Recording for Dardo
 screen.short = "Zapnite Nahrávanie obrazovky pre Dardo"
@@ -997,6 +1015,24 @@ minutes = "{number} min"
 # en: {number} h
 hours = "{number} h"
 
+[clock.until]
+# en: until {time}
+today.other = "do {time}"
+# en: until Monday {time}
+monday.other = "do pondelka {time}"
+# en: until Tuesday {time}
+tuesday.other = "do utorka {time}"
+# en: until Wednesday {time}
+wednesday.other = "do stredy {time}"
+# en: until Thursday {time}
+thursday.other = "do štvrtka {time}"
+# en: until Friday {time}
+friday.other = "do piatka {time}"
+# en: until Saturday {time}
+saturday.other = "do soboty {time}"
+# en: until Sunday {time}
+sunday.other = "do nedele {time}"
+
 [asks]
 # en: Close this tab
 close_tab = "Zatvorím tento tab"
@@ -1101,6 +1137,8 @@ go_on = "Pokračujem"
 
 # en: {does} in {place}
 in_place = "{does} v {place}"
+# en: {does} for {amount}
+for_amount = "{does} za {amount}"
 # en: {does} and send it
 and_send = "{does} a odošlem to"
 # en: {does} in Dardo
@@ -1116,6 +1154,10 @@ pay_again = "Ak chcete zaplatiť, povedzte {pays}. {question}"
 to_pay = "Ak chcete zaplatiť, povedzte {pays}"
 # en: I paid nothing: the payment is no longer on the screen.
 nothing_paid = "Nič som nezaplatil: platba už na obrazovke nie je."
+# en: I have pressed {it} already, and I can't tell whether it was paid.
+may_be_paid = "Už som stlačil {it} a neviem, či je zaplatené."
+# en: I have pressed something already, and I can't tell whether it was paid.
+may_be_paid_unnamed = "Už som niečo stlačil a neviem, či je zaplatené."
 
 # en: I heard {heard}. {question}
 heard = "Počul som {heard}. {question}"
@@ -1124,6 +1166,28 @@ yes_or_no = "„{yes}“ alebo „{no}“?"
 
 # en: Forget all that you told me to remember?
 forget_all = "Mám zabudnúť všetko, čo si na vaše želanie pamätám?"
+
+[payment]
+# en: Say {drawn_yes} or {drawn_cancel}
+say = "Povedzte {drawn_yes} alebo {drawn_cancel}"
+# en: Before: {amount}
+before = "Predtým: {amount}"
+# en: {who} asks for this
+asked_by = "Žiada o to {who}"
+# en: Before: {amount}. {who} asks for this
+before_and_asked_by = "Predtým: {amount}. Žiada o to {who}"
+# en: Paid
+paid = "Zaplatené"
+# en: Canceled
+canceled = "Zrušené"
+# en: It was not paid. {why}
+not_paid = "Nebolo zaplatené. {why}"
+# en: The payment is no longer on the screen.
+is_gone = "Platba už na obrazovke nie je."
+# en: I did not press the button.
+not_pressed = "Tlačidlo som nestlačil."
+# en: I can't tell whether it was paid.
+paid_or_not = "Neviem, či je zaplatené."
 
 [messages]
 # en: {count} message. Shall I send it?
@@ -1517,6 +1581,8 @@ cancel = "Zrušiť"
 yes = "Áno"
 # en: No
 no = "Nie"
+# en: Paid: {amount}
+paid = "Zaplatené: {amount}"
 
 # en: What did not work
 failure = "Čo sa nepodarilo"
@@ -1598,6 +1664,68 @@ today = "{number}, dnes"
 yesterday = "{number}, včera"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.87"]
+# en: Your Claude usage in the menu bar: turn it on in General
+new.claude_usage.does = "Využitie Claude v lište: zapnete ho na strane „Všeobecné“"
+# en: The arrow shows when Dardo thinks, also between two steps
+better.arrow_thinks = "Šípka ukazuje, kedy Dardo premýšľa, aj medzi dvoma krokmi"
+# en: In a form it knows what a list says, even one that looks empty
+better.reads_lists = "Vo formulári vie, čo je v zozname vybrané, hoci vyzerá prázdny"
+
+[news."0.4.86"]
+# en: Buy it
+new.buy_it.says = "Buy it"
+# en: A card: how much, and which shop
+new.buy_it.does = "Ukáže kartičku: koľko a v akom obchode"
+# en: At the last button of a shop
+new.buy_it.first = "Pri poslednom tlačidle v obchode"
+# en: Only “yes, pay” pays: after a “yes” alone the words nod
+better.only_yes_pay = "Zaplatí len po „yes, pay“: po samotnom „yes“ sa slová iba pohnú"
+# en: If the price changes while it waits, it asks again
+better.price_changes = "Keď sa cena zmení, kým čaká, opýta sa znova"
+# en: “Paid” shows only when the shop confirms the order
+better.shows_paid = "„Zaplatené“ sa ukáže, až keď obchod objednávku potvrdí"
+
+[news."0.4.85"]
+# en: Go to the third
+new.go_to_third.says = "Go to the third"
+# en: That tab: its number is enough
+new.go_to_third.does = "Prejde na tretí tab: stačí jeho číslo"
+# en: In the terminal
+new.go_to_third.first = "V termináli"
+# en: Go to the next one
+new.go_to_next.says = "Go to the next one"
+# en: “Go to the previous one” goes back
+new.go_to_next.does = "„Go to the previous one“ vás vráti"
+# en: After going to a tab
+new.go_to_next.first = "Keď ste prešli na nejaký tab"
+# en: It never pays a second time by itself: it asks you
+better.never_pays_again = "Sám od seba nikdy nezaplatí druhýkrát: opýta sa vás"
+# en: A tab by its number: “tab three”, in all 14 languages
+better.tab_by_number = "Tab podľa čísla: „tab three“, vo všetkých 14 jazykoch"
+# en: After a search it goes on at once
+better.after_a_search = "Po hľadaní hneď pokračuje"
+
+[news."0.4.84"]
+# en: With two Anas it asks which one, also at “At once”
+better.which_ana = "Keď sú Any dve, opýta sa, ktorá to má byť, aj pri voľbe „Hneď“"
+
+[news."0.4.83"]
+# en: Yes to all
+new.yes_to_all.says = "Yes to all"
+# en: It asks no more about that request
+new.yes_to_all.does = "Pri tej požiadavke sa už pýtať nebude"
+# en: When it asks too much
+new.yes_to_all.first = "Keď sa pýta priveľa"
+# en: “At once” no longer stops to ask at each step
+better.at_once_no = "Pri voľbe „Hneď“ sa už nezastavuje s otázkou pri každom kroku"
+# en: “Pay” in what you dictate to Claude is no payment any more
+better.pay_dictate_claude = "„Pay“ v texte, ktorý diktujete pre Claude, už nie je platba"
+# en: What you think of Claude’s work gets there with no question
+better.what_you_think = "Čo si myslíte o tom, čo Claude urobil, mu odovzdá bez opýtania"
+# en: It fills in Figma’s number fields without a stop at each
+better.fills_figma_s = "Číselné polia vo Figme vyplní bez zastavenia pri každom"
 
 [news."0.4.82"]
 # en: Do what this note says

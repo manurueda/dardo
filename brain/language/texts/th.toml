@@ -114,6 +114,20 @@ offline = "สัญลักษณ์ Wi-Fi สีแดง: ไม่มีอ
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "ไฟหรี่: ปิดไมค์อยู่ กด {drawn_keys} เพื่อพูด"
 
+[limits]
+# en: {percent}%
+percent = "{percent}%"
+# en: {percent}% used, {until}
+used = "ใช้ไป {percent}% {until}"
+# en: Claude usage: {percent}% of this week, {until}
+of_the_week = "การใช้งาน Claude: ใช้ไป {percent}% ของโควตาสัปดาห์นี้ {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.other = "การใช้งาน Claude: ใช้ไป {percent}% ของโควตา {count} ชั่วโมงนี้ {until}"
+# en: Show my Claude usage in the menu bar
+shows = "แสดงการใช้งาน Claude ของฉันในแถบเมนู"
+# en: Only with a Claude plan
+no_plan = "ใช้ได้เฉพาะเมื่อมีแพ็กเกจ Claude"
+
 [notices]
 # en: Turn on Screen Recording for Dardo
 screen.short = "เปิดใช้ “การบันทึกหน้าจอ” ให้ Dardo"
@@ -973,6 +987,24 @@ minutes = "{number} นาที"
 # en: {number} h
 hours = "{number} ชั่วโมง"
 
+[clock.until]
+# en: until {time}
+today.other = "เริ่มนับใหม่ {time}"
+# en: until Monday {time}
+monday.other = "เริ่มนับใหม่วันจันทร์ {time}"
+# en: until Tuesday {time}
+tuesday.other = "เริ่มนับใหม่วันอังคาร {time}"
+# en: until Wednesday {time}
+wednesday.other = "เริ่มนับใหม่วันพุธ {time}"
+# en: until Thursday {time}
+thursday.other = "เริ่มนับใหม่วันพฤหัสบดี {time}"
+# en: until Friday {time}
+friday.other = "เริ่มนับใหม่วันศุกร์ {time}"
+# en: until Saturday {time}
+saturday.other = "เริ่มนับใหม่วันเสาร์ {time}"
+# en: until Sunday {time}
+sunday.other = "เริ่มนับใหม่วันอาทิตย์ {time}"
+
 [asks]
 # en: Close this tab
 close_tab = "จะปิดแถบนี้"
@@ -1077,6 +1109,8 @@ go_on = "จะทำต่อ"
 
 # en: {does} in {place}
 in_place = "{does} ใน {place}"
+# en: {does} for {amount}
+for_amount = "{does} เป็นเงิน {amount}"
 # en: {does} and send it
 and_send = "{does} แล้วส่ง"
 # en: {does} in Dardo
@@ -1092,6 +1126,10 @@ pay_again = "ถ้าจะให้จ่าย ให้พูดว่า {p
 to_pay = "ถ้าจะให้จ่าย ให้พูดว่า {pays}"
 # en: I paid nothing: the payment is no longer on the screen.
 nothing_paid = "ไม่ได้จ่ายเงิน เพราะหน้าจ่ายเงินไม่อยู่บนหน้าจอแล้ว"
+# en: I have pressed {it} already, and I can't tell whether it was paid.
+may_be_paid = "Dardo กด {it} ไปแล้ว แต่บอกไม่ได้ว่าจ่ายเงินสำเร็จหรือไม่"
+# en: I have pressed something already, and I can't tell whether it was paid.
+may_be_paid_unnamed = "Dardo กดบางอย่างไปแล้ว แต่บอกไม่ได้ว่าจ่ายเงินสำเร็จหรือไม่"
 
 # en: I heard {heard}. {question}
 heard = "ได้ยินว่า {heard} {question}"
@@ -1100,6 +1138,28 @@ yes_or_no = "ตอบว่า {yes} หรือ {no}"
 
 # en: Forget all that you told me to remember?
 forget_all = "ให้ลืมทุกอย่างที่คุณบอกให้จำไว้ไหม"
+
+[payment]
+# en: Say {drawn_yes} or {drawn_cancel}
+say = "พูดว่า {drawn_yes} หรือ {drawn_cancel}"
+# en: Before: {amount}
+before = "ยอดเดิม: {amount}"
+# en: {who} asks for this
+asked_by = "{who} ขอให้ทำสิ่งนี้"
+# en: Before: {amount}. {who} asks for this
+before_and_asked_by = "{who} ขอให้ทำสิ่งนี้ ยอดเดิม: {amount}"
+# en: Paid
+paid = "จ่ายเงินแล้ว"
+# en: Canceled
+canceled = "ยกเลิกแล้ว"
+# en: It was not paid. {why}
+not_paid = "ไม่ได้จ่ายเงิน {why}"
+# en: The payment is no longer on the screen.
+is_gone = "หน้าจ่ายเงินไม่อยู่บนหน้าจอแล้ว"
+# en: I did not press the button.
+not_pressed = "Dardo ไม่ได้กดปุ่ม"
+# en: I can't tell whether it was paid.
+paid_or_not = "บอกไม่ได้ว่าจ่ายเงินสำเร็จหรือไม่"
 
 [messages]
 # en: {count} messages. Shall I send them?
@@ -1449,6 +1509,8 @@ cancel = "ยกเลิก"
 yes = "ใช่"
 # en: No
 no = "ไม่"
+# en: Paid: {amount}
+paid = "จ่ายเงินแล้ว: {amount}"
 
 # en: What did not work
 failure = "สิ่งที่ไม่สำเร็จ"
@@ -1530,6 +1592,68 @@ today = "{number}, วันนี้"
 yesterday = "{number}, เมื่อวานนี้"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.87"]
+# en: Your Claude usage in the menu bar: turn it on in General
+new.claude_usage.does = "ดูการใช้งาน Claude ได้ในแถบเมนู โดยเปิดที่หน้า “ทั่วไป”"
+# en: The arrow shows when Dardo thinks, also between two steps
+better.arrow_thinks = "ลูกศรแสดงให้รู้เมื่อ Dardo กำลังคิด แม้อยู่ระหว่างสองขั้นตอน"
+# en: In a form it knows what a list says, even one that looks empty
+better.reads_lists = "รู้ว่ารายการแบบเลื่อนลงในแบบฟอร์มเลือกอะไรไว้ แม้ดูเหมือนว่างเปล่า"
+
+[news."0.4.86"]
+# en: Buy it
+new.buy_it.says = "Buy it"
+# en: A card: how much, and which shop
+new.buy_it.does = "แสดงการ์ดบอกราคาและชื่อร้านก่อนซื้อ"
+# en: At the last button of a shop
+new.buy_it.first = "เมื่อถึงปุ่มสุดท้ายของร้าน"
+# en: Only “yes, pay” pays: after a “yes” alone the words nod
+better.only_yes_pay = "จ่ายเมื่อพูด “yes, pay” เท่านั้น ถ้าพูดแค่ “yes” คำบนการ์ดจะขยับเฉยๆ"
+# en: If the price changes while it waits, it asks again
+better.price_changes = "ถ้าราคาเปลี่ยนระหว่างรอคำตอบ จะถามใหม่อีกครั้ง"
+# en: “Paid” shows only when the shop confirms the order
+better.shows_paid = "“จ่ายเงินแล้ว” จะขึ้นเมื่อร้านยืนยันคำสั่งซื้อแล้วเท่านั้น"
+
+[news."0.4.85"]
+# en: Go to the third
+new.go_to_third.says = "Go to the third"
+# en: That tab: its number is enough
+new.go_to_third.does = "ไปที่แถบที่สาม บอกแค่หมายเลขก็พอ"
+# en: In the terminal
+new.go_to_third.first = "ในเทอร์มินัล"
+# en: Go to the next one
+new.go_to_next.says = "Go to the next one"
+# en: “Go to the previous one” goes back
+new.go_to_next.does = "“Go to the previous one” คือย้อนกลับ"
+# en: After going to a tab
+new.go_to_next.first = "หลังจากไปที่แถบหนึ่งแล้ว"
+# en: It never pays a second time by itself: it asks you
+better.never_pays_again = "จะไม่จ่ายเงินซ้ำเองเด็ดขาด แต่จะถามคุณก่อน"
+# en: A tab by its number: “tab three”, in all 14 languages
+better.tab_by_number = "เรียกแถบตามหมายเลข: “tab three” (แถบสาม) ในทั้ง 14 ภาษาที่เข้าใจ"
+# en: After a search it goes on at once
+better.after_a_search = "ค้นหาเสร็จแล้วทำต่อทันที"
+
+[news."0.4.84"]
+# en: With two Anas it asks which one, also at “At once”
+better.which_ana = "ถ้ามีคนชื่อแอนสองคน จะถามว่าคนไหน แม้เลือก “ทำทันที” ไว้"
+
+[news."0.4.83"]
+# en: Yes to all
+new.yes_to_all.says = "Yes to all"
+# en: It asks no more about that request
+new.yes_to_all.does = "ตกลงทั้งหมด จะไม่ถามเรื่องนั้นอีก"
+# en: When it asks too much
+new.yes_to_all.first = "เมื่อ Dardo ถามบ่อยเกินไป"
+# en: “At once” no longer stops to ask at each step
+better.at_once_no = "“ทำทันที” ไม่หยุดถามทุกขั้นตอนอีกต่อไป"
+# en: “Pay” in what you dictate to Claude is no payment any more
+better.pay_dictate_claude = "คำว่า “pay” (จ่าย) ที่คุณพูดให้พิมพ์ถึง Claude ไม่ใช่การจ่ายเงินอีกแล้ว"
+# en: What you think of Claude’s work gets there with no question
+better.what_you_think = "ความเห็นของคุณต่องานของ Claude ส่งไปถึงทันทีโดยไม่ถามก่อน"
+# en: It fills in Figma’s number fields without a stop at each
+better.fills_figma_s = "กรอกช่องตัวเลขใน Figma ได้โดยไม่หยุดทุกช่อง"
 
 [news."0.4.82"]
 # en: Do what this note says

@@ -40,6 +40,18 @@ offline = "Wi-Fi en rojo: sin internet. Sigo en cuanto vuelva."
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "Apagada: no te oigo. Presiona {drawn_keys} para hablar."
 
+[limits]
+# en: {percent}%
+percent = "{percent}%"
+# en: {percent}% used, {until}
+used = "{percent}% usado, {until}"
+# en: Claude usage: {percent}% of this week, {until}
+of_the_week = "Uso de Claude: {percent}% de esta semana, {until}"
+# en: Claude usage: {percent}% of this hour, {until}
+of_hours.one = "Uso de Claude: {percent}% de esta hora, {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.other = "Uso de Claude: {percent}% de estas {count} horas, {until}"
+
 [notices]
 # en: Dardo cannot see the screen. In System Settings > Privacy & Security > Screen & System Audio Recording, turn on Dardo (not your terminal), then quit and reopen Dardo. Already on? Remove it there with - and add this copy with +.
 screen.full = "Dardo no puede ver la pantalla. En Configuración del Sistema > Privacidad y seguridad > Grabación de audio del sistema y pantalla, activa Dardo (no tu terminal), y luego cierra Dardo y ábrelo de nuevo. ¿Ya está activado? Quítalo de ahí con - y agrega esta copia con +."
@@ -358,12 +370,24 @@ may_send = "Presiono algo que quizá envíe"
 
 # en: I paid nothing: the payment is no longer on the screen.
 nothing_paid = "No pagué nada: el pago ya no está en la pantalla."
+# en: I have pressed {it} already, and I can't tell whether it was paid.
+may_be_paid = "Ya presioné {it} y no sé si se pagó."
+# en: I have pressed something already, and I can't tell whether it was paid.
+may_be_paid_unnamed = "Ya presioné algo y no sé si se pagó."
 
 # en: I heard {heard}. {question}
 heard = "Oí {heard}. {question}"
 
 # en: Forget all that you told me to remember?
 forget_all = "¿Olvido todo lo que me pediste que recuerde?"
+
+[payment]
+# en: It was not paid. {why}
+not_paid = "No se pagó. {why}"
+# en: I did not press the button.
+not_pressed = "No presioné el botón."
+# en: I can't tell whether it was paid.
+paid_or_not = "No sé si se pagó."
 
 [counts]
 # en: {count} did not work
@@ -641,11 +665,37 @@ tokens.says = "¿Cuánto gastaste hoy?"
 # en: Hide the arrow beside my mouse
 hide_the_arrow.says = "Esconde la flecha del mouse"
 
+[news."0.4.87"]
+# en: The arrow shows when Dardo thinks, also between two steps
+better.arrow_thinks = "La flecha muestra cuándo piensa, también entre dos pasos"
+# en: In a form it knows what a list says, even one that looks empty
+better.reads_lists = "En un formulario lee lo que dice cada lista, aunque no se vea"
+
+[news."0.4.86"]
+# en: Only “yes, pay” pays: after a “yes” alone the words nod
+better.only_yes_pay = "Solo “sí, paga” paga: con un simple “sí” no pasa nada"
+# en: “Paid” shows only when the shop confirms the order
+better.shows_paid = "“Pagado” solo aparece cuando la tienda confirma el pedido"
+
+[news."0.4.85"]
+# en: “Go to the previous one” goes back
+new.go_to_next.does = "“Ve a la anterior” vuelve atrás"
+# en: A tab by its number: “tab three”, in all 14 languages
+better.tab_by_number = "Una pestaña por su número: “pestaña tres”, en los 14 idiomas"
+
+[news."0.4.84"]
+# en: With two Anas it asks which one, also at “At once”
+better.which_ana = "Si hay dos Anas, pregunta a cuál, también en “De inmediato”"
+
 [news."0.4.83"]
+# en: It asks no more about that request
+new.yes_to_all.does = "No pregunta más sobre lo que pediste"
 # en: “At once” no longer stops to ask at each step
 better.at_once_no = "En “De inmediato” ya no se detiene a preguntar a cada paso"
 # en: “Pay” in what you dictate to Claude is no payment any more
 better.pay_dictate_claude = "“Paga” en lo que le dictas a Claude ya no es un pago"
+# en: It fills in Figma’s number fields without a stop at each
+better.fills_figma_s = "Llena los números de Figma sin detenerse en cada campo"
 
 [news."0.4.82"]
 # en: Do what this note says

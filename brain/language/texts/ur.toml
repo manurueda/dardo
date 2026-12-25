@@ -120,6 +120,22 @@ offline = "سرخ Wi-Fi: انٹرنیٹ نہیں ہے۔ اس کے واپس آت�
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "مدھم: ابھی نہیں سن رہا۔ بات کرنے کے لیے {drawn_keys} دبائیں۔"
 
+[limits]
+# en: {percent}%
+percent = "{percent}%"
+# en: {percent}% used, {until}
+used = "{percent} فیصد استعمال، {until}"
+# en: Claude usage: {percent}% of this week, {until}
+of_the_week = "اس ہفتے Claude کا استعمال: مقررہ حد کا {percent} فیصد، {until}"
+# en: Claude usage: {percent}% of this hour, {until}
+of_hours.one = "اس ایک گھنٹے میں Claude کا استعمال: مقررہ حد کا {percent} فیصد، {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.other = "ان {count} گھنٹوں میں Claude کا استعمال: مقررہ حد کا {percent} فیصد، {until}"
+# en: Show my Claude usage in the menu bar
+shows = "مینیو بار میں دکھائے کہ میں نے Claude کتنا استعمال کیا"
+# en: Only with a Claude plan
+no_plan = "صرف Claude پلان کے ساتھ"
+
 [notices]
 # en: Turn on Screen Recording for Dardo
 screen.short = "آن کریں: Dardo کے لیے Screen Recording"
@@ -989,6 +1005,24 @@ minutes = "{number} منٹ"
 # en: {number} h
 hours = "گھنٹے: {number}"
 
+[clock.until]
+# en: until {time}
+today.other = "{time} بجے تک"
+# en: until Monday {time}
+monday.other = "پیر کو {time} بجے تک"
+# en: until Tuesday {time}
+tuesday.other = "منگل کو {time} بجے تک"
+# en: until Wednesday {time}
+wednesday.other = "بدھ کو {time} بجے تک"
+# en: until Thursday {time}
+thursday.other = "جمعرات کو {time} بجے تک"
+# en: until Friday {time}
+friday.other = "جمعے کو {time} بجے تک"
+# en: until Saturday {time}
+saturday.other = "ہفتے کو {time} بجے تک"
+# en: until Sunday {time}
+sunday.other = "اتوار کو {time} بجے تک"
+
 [asks]
 # en: Close this tab
 close_tab = "یہ ٹیب بند کر دوں گا"
@@ -1093,6 +1127,8 @@ go_on = "کام جاری رکھوں گا"
 
 # en: {does} in {place}
 in_place = "{does} ({place} میں)"
+# en: {does} for {amount}
+for_amount = "{does}، رقم {amount}"
 # en: {does} and send it
 and_send = "{does}، پھر بھیج دوں گا"
 # en: {does} in Dardo
@@ -1108,6 +1144,10 @@ pay_again = "ادائیگی کے لیے بولیں {pays} (ہاں، ادا کر�
 to_pay = "ادائیگی کے لیے بولیں {pays} (ہاں، ادا کریں)"
 # en: I paid nothing: the payment is no longer on the screen.
 nothing_paid = "میں نے کچھ ادا نہیں کیا: ادائیگی اب اسکرین پر نہیں ہے۔"
+# en: I have pressed {it} already, and I can't tell whether it was paid.
+may_be_paid = "میں {it} پہلے ہی دبا چکا ہوں، اور مجھے معلوم نہیں کہ ادائیگی ہوئی یا نہیں۔"
+# en: I have pressed something already, and I can't tell whether it was paid.
+may_be_paid_unnamed = "میں پہلے ہی کچھ دبا چکا ہوں، اور مجھے معلوم نہیں کہ ادائیگی ہوئی یا نہیں۔"
 
 # en: I heard {heard}. {question}
 heard = "میں نے سنا: {heard}۔ {question}"
@@ -1116,6 +1156,28 @@ yes_or_no = "{yes} (ہاں) یا {no} (نہیں)؟"
 
 # en: Forget all that you told me to remember?
 forget_all = "کیا وہ سب بھلا دوں جو آپ نے یاد رکھنے کو کہا تھا؟"
+
+[payment]
+# en: Say {drawn_yes} or {drawn_cancel}
+say = "بولیں {drawn_yes} (ہاں، ادا کریں) یا {drawn_cancel} (منسوخ کریں)"
+# en: Before: {amount}
+before = "پچھلی رقم: {amount}"
+# en: {who} asks for this
+asked_by = "یہ {who} کی درخواست ہے"
+# en: Before: {amount}. {who} asks for this
+before_and_asked_by = "پچھلی رقم: {amount}۔ یہ {who} کی درخواست ہے"
+# en: Paid
+paid = "ادائیگی ہو گئی"
+# en: Canceled
+canceled = "منسوخ ہو گیا"
+# en: It was not paid. {why}
+not_paid = "ادائیگی نہیں ہوئی۔ {why}"
+# en: The payment is no longer on the screen.
+is_gone = "ادائیگی اب اسکرین پر نہیں ہے۔"
+# en: I did not press the button.
+not_pressed = "میں نے بٹن نہیں دبایا۔"
+# en: I can't tell whether it was paid.
+paid_or_not = "مجھے معلوم نہیں کہ ادائیگی ہوئی یا نہیں۔"
 
 [messages]
 # en: {count} message. Shall I send it?
@@ -1487,6 +1549,8 @@ cancel = "منسوخ کریں"
 yes = "ہاں"
 # en: No
 no = "نہیں"
+# en: Paid: {amount}
+paid = "ادائیگی ہو گئی: {amount}"
 
 # en: What did not work
 failure = "جو نہیں ہو سکا"
@@ -1568,6 +1632,68 @@ today = "{number}، آج"
 yesterday = "{number}، گزشتہ کل"
 # en: {number}, {date}
 dated = "{number}، {date}"
+
+[news."0.4.87"]
+# en: Your Claude usage in the menu bar: turn it on in General
+new.claude_usage.does = "آپ نے Claude کتنا استعمال کیا، مینیو بار میں: اسے ”عمومی“ میں آن کریں"
+# en: The arrow shows when Dardo thinks, also between two steps
+better.arrow_thinks = "تیر دکھاتا ہے کہ Dardo کب سوچ رہا ہے، دو مراحل کے درمیان بھی"
+# en: In a form it knows what a list says, even one that looks empty
+better.reads_lists = "فارم میں اسے معلوم ہوتا ہے کہ فہرست میں کیا چنا ہے، چاہے وہ خالی لگے"
+
+[news."0.4.86"]
+# en: Buy it
+new.buy_it.says = "Buy it"
+# en: A card: how much, and which shop
+new.buy_it.does = "خریدتے وقت اسکرین پر کارڈ آتا ہے: کتنی رقم، کون سی دکان"
+# en: At the last button of a shop
+new.buy_it.first = "کسی آن لائن دکان کے آخری بٹن پر"
+# en: Only “yes, pay” pays: after a “yes” alone the words nod
+better.only_yes_pay = "ادائیگی صرف ”yes, pay“ (ہاں، ادا کریں) سے: اکیلے ”yes“ پر لفظ بس ہلتے ہیں"
+# en: If the price changes while it waits, it asks again
+better.price_changes = "انتظار کے دوران قیمت بدل جائے تو دوبارہ پوچھتا ہے"
+# en: “Paid” shows only when the shop confirms the order
+better.shows_paid = "”ادائیگی ہو گئی“ تبھی آتا ہے جب دکان آرڈر کی تصدیق کرے"
+
+[news."0.4.85"]
+# en: Go to the third
+new.go_to_third.says = "Go to the third"
+# en: That tab: its number is enough
+new.go_to_third.does = "تیسرے ٹیب پر جاتا ہے: صرف نمبر کافی ہے"
+# en: In the terminal
+new.go_to_third.first = "ٹرمینل میں"
+# en: Go to the next one
+new.go_to_next.says = "Go to the next one"
+# en: “Go to the previous one” goes back
+new.go_to_next.does = "واپسی کے لیے ”Go to the previous one“"
+# en: After going to a tab
+new.go_to_next.first = "کسی ٹیب پر جانے کے بعد"
+# en: It never pays a second time by itself: it asks you
+better.never_pays_again = "دوسری بار خود سے کبھی ادائیگی نہیں کرتا: آپ سے پوچھتا ہے"
+# en: A tab by its number: “tab three”, in all 14 languages
+better.tab_by_number = "ٹیب اپنے نمبر سے: ”tab three“ (ٹیب تین)، تمام 14 زبانوں میں"
+# en: After a search it goes on at once
+better.after_a_search = "تلاش کے بعد فوراً آگے بڑھتا ہے"
+
+[news."0.4.84"]
+# en: With two Anas it asks which one, also at “At once”
+better.which_ana = "دو لوگوں کا نام علی ہو تو پوچھتا ہے کہ کون سا، ”فوراً کرے“ میں بھی"
+
+[news."0.4.83"]
+# en: Yes to all
+new.yes_to_all.says = "Yes to all"
+# en: It asks no more about that request
+new.yes_to_all.does = "سب کے لیے ہاں: اس کام پر پھر نہیں پوچھتا"
+# en: When it asks too much
+new.yes_to_all.first = "جب یہ بہت زیادہ پوچھے"
+# en: “At once” no longer stops to ask at each step
+better.at_once_no = "اب ”فوراً کرے“ میں ہر مرحلے پر پوچھنے کے لیے نہیں رکتا"
+# en: “Pay” in what you dictate to Claude is no payment any more
+better.pay_dictate_claude = "جو آپ Claude کو لکھوائیں، اس میں لفظ ”pay“ اب ادائیگی نہیں سمجھا جاتا"
+# en: What you think of Claude’s work gets there with no question
+better.what_you_think = "آپ Claude کے کام پر جو رائے دیں، وہ بغیر کسی سوال کے اسے ملتی ہے"
+# en: It fills in Figma’s number fields without a stop at each
+better.fills_figma_s = "یہ Figma کے نمبر والے خانے ہر ایک پر رکے بغیر بھرتا ہے"
 
 [news."0.4.82"]
 # en: Do what this note says

@@ -118,6 +118,22 @@ offline = "ନାଲି ୱାଇ-ଫାଇ: ଇଣ୍ଟରନେଟ୍ ନା�
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "କ୍ଷୀଣ ଆଲୋକ: ମୁଁ ମ୍ୟୁଟ୍ ଅଛି। କଥା ହେବାକୁ {drawn_keys} ଦବାନ୍ତୁ।"
 
+[limits]
+# en: {percent}%
+percent = "{percent}%"
+# en: {percent}% used, {until}
+used = "{percent}% ବ୍ୟବହାର ହୋଇଛି, {until}"
+# en: Claude usage: {percent}% of this week, {until}
+of_the_week = "Claude ର ବ୍ୟବହାର: ଏହି ସପ୍ତାହର ଲିମିଟରୁ {percent}%, {until}"
+# en: Claude usage: {percent}% of this hour, {until}
+of_hours.one = "Claude ର ବ୍ୟବହାର: ଏହି ଘଣ୍ଟାର ଲିମିଟରୁ {percent}%, {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.other = "Claude ର ବ୍ୟବହାର: ଏହି {count} ଘଣ୍ଟାର ଲିମିଟରୁ {percent}%, {until}"
+# en: Show my Claude usage in the menu bar
+shows = "ମୁଁ Claude କେତେ ବ୍ୟବହାର କରିଛି ତାହା ମେନୁ ବାରରେ ଦେଖାନ୍ତୁ"
+# en: Only with a Claude plan
+no_plan = "କେବଳ Claude ପ୍ଲାନ୍ ଥିଲେ"
+
 [notices]
 # en: Turn on Screen Recording for Dardo
 screen.short = "Dardo ପାଇଁ Screen Recording ଚାଲୁ କରନ୍ତୁ"
@@ -987,6 +1003,24 @@ minutes = "{number} ମିନିଟ୍"
 # en: {number} h
 hours = "{number} ଘଣ୍ଟା"
 
+[clock.until]
+# en: until {time}
+today.other = "{time} ପର୍ଯ୍ୟନ୍ତ"
+# en: until Monday {time}
+monday.other = "ସୋମବାର {time} ପର୍ଯ୍ୟନ୍ତ"
+# en: until Tuesday {time}
+tuesday.other = "ମଙ୍ଗଳବାର {time} ପର୍ଯ୍ୟନ୍ତ"
+# en: until Wednesday {time}
+wednesday.other = "ବୁଧବାର {time} ପର୍ଯ୍ୟନ୍ତ"
+# en: until Thursday {time}
+thursday.other = "ଗୁରୁବାର {time} ପର୍ଯ୍ୟନ୍ତ"
+# en: until Friday {time}
+friday.other = "ଶୁକ୍ରବାର {time} ପର୍ଯ୍ୟନ୍ତ"
+# en: until Saturday {time}
+saturday.other = "ଶନିବାର {time} ପର୍ଯ୍ୟନ୍ତ"
+# en: until Sunday {time}
+sunday.other = "ରବିବାର {time} ପର୍ଯ୍ୟନ୍ତ"
+
 [asks]
 # en: Close this tab
 close_tab = "ଏହି ଟାବ୍ ବନ୍ଦ କରିବି"
@@ -1091,6 +1125,8 @@ go_on = "ଆଗକୁ ବଢ଼ିବି"
 
 # en: {does} in {place}
 in_place = "{place} ରେ {does}"
+# en: {does} for {amount}
+for_amount = "{amount} ପାଇଁ {does}"
 # en: {does} and send it
 and_send = "{does} ଏବଂ ପଠାଇବି"
 # en: {does} in Dardo
@@ -1106,6 +1142,10 @@ pay_again = "ପେମେଣ୍ଟ କରିବାକୁ {pays} କୁହନ୍�
 to_pay = "ପେମେଣ୍ଟ କରିବାକୁ {pays} କୁହନ୍ତୁ"
 # en: I paid nothing: the payment is no longer on the screen.
 nothing_paid = "ମୁଁ କୌଣସି ପେମେଣ୍ଟ କରିନାହିଁ: ପେମେଣ୍ଟ ଆଉ ସ୍କ୍ରିନରେ ନାହିଁ।"
+# en: I have pressed {it} already, and I can't tell whether it was paid.
+may_be_paid = "ମୁଁ {it} ଆଗରୁ ଦବାଇସାରିଛି, ଏବଂ ପେମେଣ୍ଟ ହେଲା କି ନାହିଁ, ମୋତେ ଜଣାପଡ଼ୁନାହିଁ।"
+# en: I have pressed something already, and I can't tell whether it was paid.
+may_be_paid_unnamed = "ମୁଁ ଆଗରୁ କିଛି ଦବାଇସାରିଛି, ଏବଂ ପେମେଣ୍ଟ ହେଲା କି ନାହିଁ, ମୋତେ ଜଣାପଡ଼ୁନାହିଁ।"
 
 # en: I heard {heard}. {question}
 heard = "ମୋତେ {heard} ଶୁଭିଲା। {question}"
@@ -1114,6 +1154,28 @@ yes_or_no = "{yes} କିମ୍ବା {no}?"
 
 # en: Forget all that you told me to remember?
 forget_all = "ଆପଣ ମନେ ରଖିବାକୁ କହିଥିବା ସବୁ କଥା ଭୁଲିଯିବି?"
+
+[payment]
+# en: Say {drawn_yes} or {drawn_cancel}
+say = "{drawn_yes} କିମ୍ବା {drawn_cancel} କୁହନ୍ତୁ"
+# en: Before: {amount}
+before = "ଆଗରୁ ଥିଲା: {amount}"
+# en: {who} asks for this
+asked_by = "{who} ର ଅନୁରୋଧରେ"
+# en: Before: {amount}. {who} asks for this
+before_and_asked_by = "ଆଗରୁ ଥିଲା: {amount}। {who} ର ଅନୁରୋଧରେ"
+# en: Paid
+paid = "ପେମେଣ୍ଟ ହୋଇଛି"
+# en: Canceled
+canceled = "ବାତିଲ ହେଲା"
+# en: It was not paid. {why}
+not_paid = "ପେମେଣ୍ଟ ହୋଇନାହିଁ। {why}"
+# en: The payment is no longer on the screen.
+is_gone = "ପେମେଣ୍ଟ ଆଉ ସ୍କ୍ରିନରେ ନାହିଁ।"
+# en: I did not press the button.
+not_pressed = "ମୁଁ ବଟନ୍ ଦବାଇନାହିଁ।"
+# en: I can't tell whether it was paid.
+paid_or_not = "ପେମେଣ୍ଟ ହେଲା କି ନାହିଁ, ମୋତେ ଜଣାପଡ଼ୁନାହିଁ।"
 
 [messages]
 # en: {count} message. Shall I send it?
@@ -1485,6 +1547,8 @@ cancel = "ବାତିଲ କରନ୍ତୁ"
 yes = "ହଁ"
 # en: No
 no = "ନା"
+# en: Paid: {amount}
+paid = "ପେମେଣ୍ଟ ହୋଇଛି: {amount}"
 
 # en: What did not work
 failure = "ଯେଉଁ କାମ ହେଲା ନାହିଁ"
@@ -1566,6 +1630,68 @@ today = "{number}, ଆଜି"
 yesterday = "{number}, ଗତକାଲି"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.87"]
+# en: Your Claude usage in the menu bar: turn it on in General
+new.claude_usage.does = "ଆପଣଙ୍କ Claude ବ୍ୟବହାର ମେନୁ ବାରରେ: “ସାଧାରଣ” ପେଜରେ ଚାଲୁ କରନ୍ତୁ"
+# en: The arrow shows when Dardo thinks, also between two steps
+better.arrow_thinks = "Dardo କେତେବେଳେ ଭାବୁଛି ତାହା ତୀର ଦେଖାଏ, ଦୁଇଟି ଷ୍ଟେପ୍ ମଝିରେ ମଧ୍ୟ"
+# en: In a form it knows what a list says, even one that looks empty
+better.reads_lists = "ଫର୍ମର ଲିଷ୍ଟରେ କ’ଣ ବଛାଯାଇଛି ତାହା ଏହା ଜାଣେ, ଲିଷ୍ଟ ଖାଲି ଦେଖାଗଲେ ମଧ୍ୟ"
+
+[news."0.4.86"]
+# en: Buy it
+new.buy_it.says = "Buy it"
+# en: A card: how much, and which shop
+new.buy_it.does = "କିଣିବା ପୂର୍ବରୁ ସ୍କ୍ରିନରେ କାର୍ଡ: କେତେ ଦେବାକୁ ହେବ, କେଉଁ ଦୋକାନରେ"
+# en: At the last button of a shop
+new.buy_it.first = "ଅନଲାଇନ୍ ଦୋକାନର ଶେଷ ବଟନରେ"
+# en: Only “yes, pay” pays: after a “yes” alone the words nod
+better.only_yes_pay = "ପେମେଣ୍ଟ କେବଳ “yes, pay” ରେ ହୁଏ: ଖାଲି “yes” ରେ କାର୍ଡର ଶବ୍ଦ ଟିକେ ହଲେ"
+# en: If the price changes while it waits, it asks again
+better.price_changes = "ଅପେକ୍ଷା ସମୟରେ ଦାମ୍ ବଦଳିଲେ ପୁଣି ପଚାରେ"
+# en: “Paid” shows only when the shop confirms the order
+better.shows_paid = "ଦୋକାନ ଅର୍ଡର କନଫର୍ମ କଲେ ହିଁ “ପେମେଣ୍ଟ ହୋଇଛି” ଦେଖାଯାଏ"
+
+[news."0.4.85"]
+# en: Go to the third
+new.go_to_third.says = "Go to the third"
+# en: That tab: its number is enough
+new.go_to_third.does = "ତୃତୀୟ ଟାବକୁ ଯାଏ: କେବଳ ନମ୍ବର ଯଥେଷ୍ଟ"
+# en: In the terminal
+new.go_to_third.first = "ଟର୍ମିନାଲରେ"
+# en: Go to the next one
+new.go_to_next.says = "Go to the next one"
+# en: “Go to the previous one” goes back
+new.go_to_next.does = "ପଛକୁ ଯିବାକୁ “Go to the previous one”"
+# en: After going to a tab
+new.go_to_next.first = "କୌଣସି ଟାବକୁ ଯିବା ପରେ"
+# en: It never pays a second time by itself: it asks you
+better.never_pays_again = "ନିଜ ତରଫରୁ କେବେ ଦ୍ୱିତୀୟ ଥର ପେମେଣ୍ଟ କରେ ନାହିଁ: ଆପଣଙ୍କୁ ପଚାରେ"
+# en: A tab by its number: “tab three”, in all 14 languages
+better.tab_by_number = "ନମ୍ବରରେ ଟାବ୍: “tab three”, ଏହା ବୁଝୁଥିବା 14ଟି ଭାଷାରେ"
+# en: After a search it goes on at once
+better.after_a_search = "ଖୋଜିବା ପରେ ତୁରନ୍ତ ଆଗକୁ ବଢ଼େ"
+
+[news."0.4.84"]
+# en: With two Anas it asks which one, also at “At once”
+better.which_ana = "ରାଜେଶ ନାମର ଦୁଇ ଜଣ ଥିଲେ କେଉଁ ଜଣ ବୋଲି ପଚାରେ, “ତୁରନ୍ତ” ରେ ମଧ୍ୟ"
+
+[news."0.4.83"]
+# en: Yes to all
+new.yes_to_all.says = "Yes to all"
+# en: It asks no more about that request
+new.yes_to_all.does = "ସବୁ ପ୍ରଶ୍ନରେ ହଁ: ସେହି କାମ ବିଷୟରେ ଆଉ ପଚାରେ ନାହିଁ"
+# en: When it asks too much
+new.yes_to_all.first = "ଏହା ବହୁତ ବେଶୀ ପଚାରିଲେ"
+# en: “At once” no longer stops to ask at each step
+better.at_once_no = "“ତୁରନ୍ତ” ରେ ଆଉ ପ୍ରତି ଷ୍ଟେପରେ ପଚାରିବାକୁ ଅଟକେ ନାହିଁ"
+# en: “Pay” in what you dictate to Claude is no payment any more
+better.pay_dictate_claude = "Claude ପାଇଁ କହି ଲେଖାଇବା କଥାରେ “pay” କୁ ଆଉ ପେମେଣ୍ଟ ଧରାଯାଏ ନାହିଁ"
+# en: What you think of Claude’s work gets there with no question
+better.what_you_think = "Claude ର କାମ ବିଷୟରେ ଆପଣଙ୍କ ମତ ବିନା ପ୍ରଶ୍ନରେ ତା’ ପାଖକୁ ଯାଏ"
+# en: It fills in Figma’s number fields without a stop at each
+better.fills_figma_s = "Figma ର ନମ୍ବର ଫିଲ୍ଡଗୁଡ଼ିକ ପ୍ରତ୍ୟେକରେ ନ ଅଟକି ପୂରଣ କରେ"
 
 [news."0.4.82"]
 # en: Do what this note says

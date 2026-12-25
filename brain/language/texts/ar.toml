@@ -123,6 +123,30 @@ offline = "رمز Wi-Fi أحمر: لا يوجد إنترنت. سأكمل عند 
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "خافت: لا أستمع الآن. اضغط على {drawn_keys} للتحدث."
 
+[limits]
+# en: {percent}%
+percent = "{percent}%"
+# en: {percent}% used, {until}
+used = "استُخدم {percent}%، {until}"
+# en: Claude usage: {percent}% of this week, {until}
+of_the_week = "استخدام Claude: {percent}% من حصة هذا الأسبوع، {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.zero = "استخدام Claude: {percent}% من حصة هذه الساعات الـ {count}، {until}"
+# en: Claude usage: {percent}% of this hour, {until}
+of_hours.one = "استخدام Claude: {percent}% من حصة هذه الساعة، {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.two = "استخدام Claude: {percent}% من حصة هاتين الساعتين، {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.few = "استخدام Claude: {percent}% من حصة هذه الساعات الـ {count}، {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.many = "استخدام Claude: {percent}% من حصة هذه الساعات الـ {count}، {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.other = "استخدام Claude: {percent}% من حصة هذه الساعات الـ {count}، {until}"
+# en: Show my Claude usage in the menu bar
+shows = "إظهار استخدامي لـ Claude في شريط القوائم"
+# en: Only with a Claude plan
+no_plan = "فقط مع اشتراك في Claude"
+
 [notices]
 # en: Turn on Screen Recording for Dardo
 screen.short = "شغّل تسجيل الشاشة لـ Dardo"
@@ -1030,6 +1054,24 @@ minutes = "{number} د"
 # en: {number} h
 hours = "{number} س"
 
+[clock.until]
+# en: until {time}
+today.other = "حتى الساعة {time}"
+# en: until Monday {time}
+monday.other = "حتى الاثنين الساعة {time}"
+# en: until Tuesday {time}
+tuesday.other = "حتى الثلاثاء الساعة {time}"
+# en: until Wednesday {time}
+wednesday.other = "حتى الأربعاء الساعة {time}"
+# en: until Thursday {time}
+thursday.other = "حتى الخميس الساعة {time}"
+# en: until Friday {time}
+friday.other = "حتى الجمعة الساعة {time}"
+# en: until Saturday {time}
+saturday.other = "حتى السبت الساعة {time}"
+# en: until Sunday {time}
+sunday.other = "حتى الأحد الساعة {time}"
+
 [asks]
 # en: Close this tab
 close_tab = "سأغلق علامة التبويب هذه"
@@ -1134,6 +1176,8 @@ go_on = "سأواصل العمل"
 
 # en: {does} in {place}
 in_place = "{does} في {place}"
+# en: {does} for {amount}
+for_amount = "{does}، والمبلغ {amount}"
 # en: {does} and send it
 and_send = "{does} ثم أرسله"
 # en: {does} in Dardo
@@ -1149,6 +1193,10 @@ pay_again = "للدفع، قل {pays}. {question}"
 to_pay = "للدفع، قل {pays}"
 # en: I paid nothing: the payment is no longer on the screen.
 nothing_paid = "لم أدفع شيئًا: لم تعد عملية الدفع ظاهرة على الشاشة."
+# en: I have pressed {it} already, and I can't tell whether it was paid.
+may_be_paid = "ضغطتُ على {it} من قبل، ولا أعرف إن كان الدفع قد تم."
+# en: I have pressed something already, and I can't tell whether it was paid.
+may_be_paid_unnamed = "ضغطتُ على شيء من قبل، ولا أعرف إن كان الدفع قد تم."
 
 # en: I heard {heard}. {question}
 heard = "سمعتُ {heard}. {question}"
@@ -1157,6 +1205,28 @@ yes_or_no = "{yes} أم {no}؟"
 
 # en: Forget all that you told me to remember?
 forget_all = "هل أنسى كل ما طلبت مني أن أتذكّره؟"
+
+[payment]
+# en: Say {drawn_yes} or {drawn_cancel}
+say = "قل {drawn_yes} أو {drawn_cancel}"
+# en: Before: {amount}
+before = "المبلغ السابق: {amount}"
+# en: {who} asks for this
+asked_by = "بطلب من {who}"
+# en: Before: {amount}. {who} asks for this
+before_and_asked_by = "المبلغ السابق: {amount}. بطلب من {who}"
+# en: Paid
+paid = "تم الدفع"
+# en: Canceled
+canceled = "تم الإلغاء"
+# en: It was not paid. {why}
+not_paid = "لم يتم الدفع. {why}"
+# en: The payment is no longer on the screen.
+is_gone = "لم تعد عملية الدفع ظاهرة على الشاشة."
+# en: I did not press the button.
+not_pressed = "لم أضغط على الزر."
+# en: I can't tell whether it was paid.
+paid_or_not = "لا أعرف إن كان الدفع قد تم."
 
 [messages]
 # en: {count} messages. Shall I send them?
@@ -1616,6 +1686,8 @@ cancel = "إلغاء"
 yes = "نعم"
 # en: No
 no = "لا"
+# en: Paid: {amount}
+paid = "تم الدفع: {amount}"
 
 # en: What did not work
 failure = "ما لم ينجح"
@@ -1697,6 +1769,68 @@ today = "{number}، اليوم"
 yesterday = "{number}، أمس"
 # en: {number}, {date}
 dated = "{number}، {date}"
+
+[news."0.4.87"]
+# en: Your Claude usage in the menu bar: turn it on in General
+new.claude_usage.does = "استخدامك لـ Claude في شريط القوائم: شغّله من «عام»"
+# en: The arrow shows when Dardo thinks, also between two steps
+better.arrow_thinks = "يُظهر السهم متى يفكّر Dardo، حتى بين خطوة وأخرى"
+# en: In a form it knows what a list says, even one that looks empty
+better.reads_lists = "في الاستمارات يعرف ما تعرضه القائمة المنسدلة، حتى لو بدت فارغة"
+
+[news."0.4.86"]
+# en: Buy it
+new.buy_it.says = "اشترِ هذا"
+# en: A card: how much, and which shop
+new.buy_it.does = "تظهر على الشاشة بطاقة فيها المبلغ واسم المتجر"
+# en: At the last button of a shop
+new.buy_it.first = "عند الزر الأخير في متجر إلكتروني"
+# en: Only “yes, pay” pays: after a “yes” alone the words nod
+better.only_yes_pay = "لا يدفع إلا مع «نعم، ادفع»، ومع «نعم» وحدها تهتز كلمات البطاقة فقط"
+# en: If the price changes while it waits, it asks again
+better.price_changes = "إذا تغيّر السعر بينما ينتظر Dardo، يسألك من جديد"
+# en: “Paid” shows only when the shop confirms the order
+better.shows_paid = "لا تظهر «تم الدفع» إلا عندما يؤكّد المتجر الطلب"
+
+[news."0.4.85"]
+# en: Go to the third
+new.go_to_third.says = "انتقل إلى الثالثة"
+# en: That tab: its number is enough
+new.go_to_third.does = "علامة التبويب الثالثة: يكفي ذكر رقمها"
+# en: In the terminal
+new.go_to_third.first = "في الوحدة الطرفية"
+# en: Go to the next one
+new.go_to_next.says = "انتقل إلى التالي"
+# en: “Go to the previous one” goes back
+new.go_to_next.does = "للرجوع: «ارجع إلى السابق»"
+# en: After going to a tab
+new.go_to_next.first = "بعد الانتقال إلى علامة تبويب"
+# en: It never pays a second time by itself: it asks you
+better.never_pays_again = "لا يدفع مرة ثانية من تلقاء نفسه أبدًا، بل يسألك"
+# en: A tab by its number: “tab three”, in all 14 languages
+better.tab_by_number = "علامة التبويب برقمها: «تبويب ثلاثة»، باللغات الـ 14 كلها"
+# en: After a search it goes on at once
+better.after_a_search = "بعد البحث يتابع دون انتظار"
+
+[news."0.4.84"]
+# en: With two Anas it asks which one, also at “At once”
+better.which_ana = "إذا كان هناك اثنان باسم أحمد، يسأل أيّهما تقصد، حتى مع «فورًا»"
+
+[news."0.4.83"]
+# en: Yes to all
+new.yes_to_all.says = "نعم للكل"
+# en: It asks no more about that request
+new.yes_to_all.does = "لا يسألك بعدها بشأن ذلك الطلب"
+# en: When it asks too much
+new.yes_to_all.first = "عندما يكثر من الأسئلة"
+# en: “At once” no longer stops to ask at each step
+better.at_once_no = "مع «فورًا» لم يعد يتوقّف ليسأل عند كل خطوة"
+# en: “Pay” in what you dictate to Claude is no payment any more
+better.pay_dictate_claude = "كلمة «ادفع» في ما تمليه على Claude لم تعد تُحسب عملية دفع"
+# en: What you think of Claude’s work gets there with no question
+better.what_you_think = "رأيك في عمل Claude يصل إليه دون أن يسألك Dardo"
+# en: It fills in Figma’s number fields without a stop at each
+better.fills_figma_s = "يملأ حقول الأرقام في Figma دون توقّف عند كل حقل"
 
 [news."0.4.82"]
 # en: Do what this note says

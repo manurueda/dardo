@@ -118,6 +118,24 @@ offline = "Красный Wi-Fi: нет интернета. Продолжу, к
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "Не горит: микрофон выключен. Чтобы говорить, нажмите {drawn_keys}."
 
+[limits]
+# en: {percent}%
+percent = "{percent} %"
+# en: {percent}% used, {until}
+used = "Потрачено {percent} %, {until}"
+# en: Claude usage: {percent}% of this week, {until}
+of_the_week = "Расход Claude: {percent} % лимита на эту неделю, {until}"
+# en: Claude usage: {percent}% of this hour, {until}
+of_hours.one = "Расход Claude: {percent} % лимита на этот {count} час, {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.few = "Расход Claude: {percent} % лимита на эти {count} часа, {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.other = "Расход Claude: {percent} % лимита на эти {count} часов, {until}"
+# en: Show my Claude usage in the menu bar
+shows = "Показывать мой расход Claude в строке меню"
+# en: Only with a Claude plan
+no_plan = "Только с подпиской Claude"
+
 [notices]
 # en: Turn on Screen Recording for Dardo
 screen.short = "Включите Запись экрана для Dardo"
@@ -997,6 +1015,24 @@ minutes = "{number} мин"
 # en: {number} h
 hours = "{number} ч"
 
+[clock.until]
+# en: until {time}
+today.other = "до {time}"
+# en: until Monday {time}
+monday.other = "до {time} понедельника"
+# en: until Tuesday {time}
+tuesday.other = "до {time} вторника"
+# en: until Wednesday {time}
+wednesday.other = "до {time} среды"
+# en: until Thursday {time}
+thursday.other = "до {time} четверга"
+# en: until Friday {time}
+friday.other = "до {time} пятницы"
+# en: until Saturday {time}
+saturday.other = "до {time} субботы"
+# en: until Sunday {time}
+sunday.other = "до {time} воскресенья"
+
 [asks]
 # en: Close this tab
 close_tab = "Закрываю эту вкладку"
@@ -1101,6 +1137,8 @@ go_on = "Продолжаю"
 
 # en: {does} in {place}
 in_place = "{does} в {place}"
+# en: {does} for {amount}
+for_amount = "{does} за {amount}"
 # en: {does} and send it
 and_send = "{does} и отправляю"
 # en: {does} in Dardo
@@ -1116,6 +1154,10 @@ pay_again = "Чтобы заплатить, скажите {pays}. {question}"
 to_pay = "Чтобы заплатить, скажите {pays}"
 # en: I paid nothing: the payment is no longer on the screen.
 nothing_paid = "Ничего не оплачено: платежа на экране больше нет."
+# en: I have pressed {it} already, and I can't tell whether it was paid.
+may_be_paid = "Я уже нажал {it} и не знаю, прошла ли оплата."
+# en: I have pressed something already, and I can't tell whether it was paid.
+may_be_paid_unnamed = "Я уже что-то нажал и не знаю, прошла ли оплата."
 
 # en: I heard {heard}. {question}
 heard = "Я услышал {heard}. {question}"
@@ -1124,6 +1166,28 @@ yes_or_no = "«{yes}» или «{no}»?"
 
 # en: Forget all that you told me to remember?
 forget_all = "Забыть всё, что вы просили запомнить?"
+
+[payment]
+# en: Say {drawn_yes} or {drawn_cancel}
+say = "Скажите {drawn_yes} или {drawn_cancel}"
+# en: Before: {amount}
+before = "Было: {amount}"
+# en: {who} asks for this
+asked_by = "Об этом просит {who}"
+# en: Before: {amount}. {who} asks for this
+before_and_asked_by = "Было: {amount}. Об этом просит {who}"
+# en: Paid
+paid = "Оплачено"
+# en: Canceled
+canceled = "Отменено"
+# en: It was not paid. {why}
+not_paid = "Не оплачено. {why}"
+# en: The payment is no longer on the screen.
+is_gone = "Платежа на экране больше нет."
+# en: I did not press the button.
+not_pressed = "Я не нажимал кнопку."
+# en: I can't tell whether it was paid.
+paid_or_not = "Не знаю, прошла ли оплата."
 
 [messages]
 # en: {count} message. Shall I send it?
@@ -1517,6 +1581,8 @@ cancel = "Отменить"
 yes = "Да"
 # en: No
 no = "Нет"
+# en: Paid: {amount}
+paid = "Оплачено: {amount}"
 
 # en: What did not work
 failure = "Что не получилось"
@@ -1598,6 +1664,68 @@ today = "{number}, сегодня"
 yesterday = "{number}, вчера"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.87"]
+# en: Your Claude usage in the menu bar: turn it on in General
+new.claude_usage.does = "Расход Claude в строке меню: включите в «Основных»"
+# en: The arrow shows when Dardo thinks, also between two steps
+better.arrow_thinks = "Стрелка показывает, когда Dardo думает, и между шагами"
+# en: In a form it knows what a list says, even one that looks empty
+better.reads_lists = "В форме знает, что выбрано в списке, даже пустом на вид"
+
+[news."0.4.86"]
+# en: Buy it
+new.buy_it.says = "Buy it"
+# en: A card: how much, and which shop
+new.buy_it.does = "Покажет карточку: сколько и в каком магазине"
+# en: At the last button of a shop
+new.buy_it.first = "Перед последней кнопкой в магазине"
+# en: Only “yes, pay” pays: after a “yes” alone the words nod
+better.only_yes_pay = "Платит только на «yes, pay»: на «yes» слова лишь качнутся"
+# en: If the price changes while it waits, it asks again
+better.price_changes = "Если цена изменится, пока он ждет, спросит снова"
+# en: “Paid” shows only when the shop confirms the order
+better.shows_paid = "Пишет «Оплачено», лишь когда магазин подтвердил заказ"
+
+[news."0.4.85"]
+# en: Go to the third
+new.go_to_third.says = "Go to the third"
+# en: That tab: its number is enough
+new.go_to_third.does = "Третья вкладка: достаточно номера"
+# en: In the terminal
+new.go_to_third.first = "В терминале"
+# en: Go to the next one
+new.go_to_next.says = "Go to the next one"
+# en: “Go to the previous one” goes back
+new.go_to_next.does = "«Go to the previous one» ведет назад"
+# en: After going to a tab
+new.go_to_next.first = "После перехода на вкладку"
+# en: It never pays a second time by itself: it asks you
+better.never_pays_again = "Сам никогда не платит второй раз: спрашивает вас"
+# en: A tab by its number: “tab three”, in all 14 languages
+better.tab_by_number = "Вкладка по номеру: «tab three», на всех 14 языках"
+# en: After a search it goes on at once
+better.after_a_search = "После поиска сразу продолжает"
+
+[news."0.4.84"]
+# en: With two Anas it asks which one, also at “At once”
+better.which_ana = "Если Ana две, спросит, какая, даже при выборе «Сразу»"
+
+[news."0.4.83"]
+# en: Yes to all
+new.yes_to_all.says = "Yes to all"
+# en: It asks no more about that request
+new.yes_to_all.does = "По этому запросу больше не спрашивает"
+# en: When it asks too much
+new.yes_to_all.first = "Когда вопросов слишком много"
+# en: “At once” no longer stops to ask at each step
+better.at_once_no = "При «Сразу» больше не спрашивает на каждом шаге"
+# en: “Pay” in what you dictate to Claude is no payment any more
+better.pay_dictate_claude = "«Pay» в том, что вы диктуете для Claude, уже не платеж"
+# en: What you think of Claude’s work gets there with no question
+better.what_you_think = "Ваше мнение о работе Claude передает ему без вопросов"
+# en: It fills in Figma’s number fields without a stop at each
+better.fills_figma_s = "Заполняет числовые поля Figma без остановки на каждом"
 
 [news."0.4.82"]
 # en: Do what this note says

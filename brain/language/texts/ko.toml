@@ -114,6 +114,20 @@ offline = "빨간 Wi-Fi 표시: 인터넷이 안 돼요. 다시 연결되면 이
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "어두울 때: 음소거 중이에요. 말하려면 {drawn_keys} 누르세요."
 
+[limits]
+# en: {percent}%
+percent = "{percent}%"
+# en: {percent}% used, {until}
+used = "{percent}% 사용, {until}"
+# en: Claude usage: {percent}% of this week, {until}
+of_the_week = "Claude 사용량: 이번 주 한도의 {percent}%, {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.other = "Claude 사용량: 이번 {count}시간 한도의 {percent}%, {until}"
+# en: Show my Claude usage in the menu bar
+shows = "메뉴 막대에 내 Claude 사용량 표시"
+# en: Only with a Claude plan
+no_plan = "Claude 요금제를 쓸 때만 표시돼요"
+
 [notices]
 # en: Turn on Screen Recording for Dardo
 screen.short = "“화면 기록”에서 Dardo를 켜 주세요"
@@ -973,6 +987,24 @@ minutes = "{number}분"
 # en: {number} h
 hours = "{number}시간"
 
+[clock.until]
+# en: until {time}
+today.other = "{time}에 초기화"
+# en: until Monday {time}
+monday.other = "월요일 {time}에 초기화"
+# en: until Tuesday {time}
+tuesday.other = "화요일 {time}에 초기화"
+# en: until Wednesday {time}
+wednesday.other = "수요일 {time}에 초기화"
+# en: until Thursday {time}
+thursday.other = "목요일 {time}에 초기화"
+# en: until Friday {time}
+friday.other = "금요일 {time}에 초기화"
+# en: until Saturday {time}
+saturday.other = "토요일 {time}에 초기화"
+# en: until Sunday {time}
+sunday.other = "일요일 {time}에 초기화"
+
 [asks]
 # en: Close this tab
 close_tab = "이 탭을 닫을게요"
@@ -1077,6 +1109,8 @@ go_on = "계속할게요"
 
 # en: {does} in {place}
 in_place = "{place}에서 {does}"
+# en: {does} for {amount}
+for_amount = "{amount}에 {does}"
 # en: {does} and send it
 and_send = "{does}. 그리고 보낼게요"
 # en: {does} in Dardo
@@ -1092,6 +1126,10 @@ pay_again = "결제하려면 {pays} 하고 말해 주세요. {question}"
 to_pay = "결제하려면 {pays} 하고 말해 주세요"
 # en: I paid nothing: the payment is no longer on the screen.
 nothing_paid = "아무것도 결제하지 않았어요. 결제 화면이 더는 보이지 않아요."
+# en: I have pressed {it} already, and I can't tell whether it was paid.
+may_be_paid = "이미 {it} 눌렀는데, 결제가 됐는지 알 수 없어요."
+# en: I have pressed something already, and I can't tell whether it was paid.
+may_be_paid_unnamed = "이미 무언가를 눌렀는데, 결제가 됐는지 알 수 없어요."
 
 # en: I heard {heard}. {question}
 heard = "{heard}, 이렇게 들었어요. {question}"
@@ -1100,6 +1138,28 @@ yes_or_no = "{yes}, {no} 중 어느 쪽인가요?"
 
 # en: Forget all that you told me to remember?
 forget_all = "기억해 달라고 한 것을 전부 잊을까요?"
+
+[payment]
+# en: Say {drawn_yes} or {drawn_cancel}
+say = "{drawn_yes} 또는 {drawn_cancel}라고 말하세요"
+# en: Before: {amount}
+before = "이전 금액: {amount}"
+# en: {who} asks for this
+asked_by = "{who}의 요청이에요"
+# en: Before: {amount}. {who} asks for this
+before_and_asked_by = "이전 금액: {amount}. {who}의 요청이에요"
+# en: Paid
+paid = "결제 완료"
+# en: Canceled
+canceled = "취소했어요"
+# en: It was not paid. {why}
+not_paid = "결제되지 않았어요. {why}"
+# en: The payment is no longer on the screen.
+is_gone = "결제 화면이 더는 보이지 않아요."
+# en: I did not press the button.
+not_pressed = "버튼을 누르지 않았어요."
+# en: I can't tell whether it was paid.
+paid_or_not = "결제가 됐는지 알 수 없어요."
 
 [messages]
 # en: {count} messages. Shall I send them?
@@ -1449,6 +1509,8 @@ cancel = "취소"
 yes = "네"
 # en: No
 no = "아니요"
+# en: Paid: {amount}
+paid = "결제 완료: {amount}"
 
 # en: What did not work
 failure = "잘 안 된 것"
@@ -1530,6 +1592,68 @@ today = "{number}, 오늘"
 yesterday = "{number}, 어제"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.87"]
+# en: Your Claude usage in the menu bar: turn it on in General
+new.claude_usage.does = "메뉴 막대에 Claude 사용량을 표시해요. “일반”에서 켜세요"
+# en: The arrow shows when Dardo thinks, also between two steps
+better.arrow_thinks = "Dardo가 생각하고 있으면 화살표에 보여요. 단계 사이에도요"
+# en: In a form it knows what a list says, even one that looks empty
+better.reads_lists = "양식의 선택 목록이 비어 보여도, 뭐라고 되어 있는지 알아요"
+
+[news."0.4.86"]
+# en: Buy it
+new.buy_it.says = "이거 사 줘"
+# en: A card: how much, and which shop
+new.buy_it.does = "금액과 가게를 보여 주는 카드가 떠요"
+# en: At the last button of a shop
+new.buy_it.first = "주문의 마지막 버튼이 있는 화면에서"
+# en: Only “yes, pay” pays: after a “yes” alone the words nod
+better.only_yes_pay = "“네, 결제해 주세요”라고 해야만 결제해요. “네”로는 글자만 흔들려요"
+# en: If the price changes while it waits, it asks again
+better.price_changes = "기다리는 동안 금액이 바뀌면 다시 물어봐요"
+# en: “Paid” shows only when the shop confirms the order
+better.shows_paid = "“결제 완료”는 가게가 주문을 확인해 줄 때만 나와요"
+
+[news."0.4.85"]
+# en: Go to the third
+new.go_to_third.says = "3번으로 가 줘"
+# en: That tab: its number is enough
+new.go_to_third.does = "그 탭으로 가요. 번호만 말하면 돼요"
+# en: In the terminal
+new.go_to_third.first = "터미널에서"
+# en: Go to the next one
+new.go_to_next.says = "다음으로 가 줘"
+# en: “Go to the previous one” goes back
+new.go_to_next.does = "“이전으로 가 줘”라고 하면 돌아가요"
+# en: After going to a tab
+new.go_to_next.first = "탭으로 옮겨 간 다음에"
+# en: It never pays a second time by itself: it asks you
+better.never_pays_again = "알아서 두 번 결제하는 일은 없어요. 먼저 물어봐요"
+# en: A tab by its number: “tab three”, in all 14 languages
+better.tab_by_number = "번호로 탭을 골라요: “탭 3”. 14개 언어 모두에서 돼요"
+# en: After a search it goes on at once
+better.after_a_search = "검색한 뒤에는 기다리지 않고 바로 이어서 해요"
+
+[news."0.4.84"]
+# en: With two Anas it asks which one, also at “At once”
+better.which_ana = "이름이 같은 사람이 둘이면 누구인지 물어봐요. “바로 하기”에서도요"
+
+[news."0.4.83"]
+# en: Yes to all
+new.yes_to_all.says = "전부 다 해도 돼"
+# en: It asks no more about that request
+new.yes_to_all.does = "그 부탁에 대해서는 더 묻지 않아요"
+# en: When it asks too much
+new.yes_to_all.first = "너무 많이 물어볼 때"
+# en: “At once” no longer stops to ask at each step
+better.at_once_no = "“바로 하기”에서는 이제 단계마다 멈춰서 묻지 않아요"
+# en: “Pay” in what you dictate to Claude is no payment any more
+better.pay_dictate_claude = "Claude에 받아쓰게 한 “결제해 줘”는 이제 결제가 아니에요"
+# en: What you think of Claude’s work gets there with no question
+better.what_you_think = "Claude가 한 일에 의견을 말하면, 묻지 않고 바로 전해요"
+# en: It fills in Figma’s number fields without a stop at each
+better.fills_figma_s = "Figma의 숫자 칸을 채울 때 칸마다 멈추지 않아요"
 
 [news."0.4.82"]
 # en: Do what this note says

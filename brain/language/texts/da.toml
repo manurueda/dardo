@@ -117,6 +117,22 @@ offline = "Rødt Wi-Fi-symbol: intet internet. Jeg fortsætter, når det er tilb
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "Dæmpet lys: Min mikrofon er slået fra. Tryk på {drawn_keys} for at tale."
 
+[limits]
+# en: {percent}%
+percent = "{percent} %"
+# en: {percent}% used, {until}
+used = "{percent} % brugt, {until}"
+# en: Claude usage: {percent}% of this week, {until}
+of_the_week = "Claude-forbrug: {percent} % af den ugentlige grænse, {until}"
+# en: Claude usage: {percent}% of this hour, {until}
+of_hours.one = "Claude-forbrug: {percent} % af grænsen for denne time, {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.other = "Claude-forbrug: {percent} % af grænsen for disse {count} timer, {until}"
+# en: Show my Claude usage in the menu bar
+shows = "Vis mit Claude-forbrug i menulinjen"
+# en: Only with a Claude plan
+no_plan = "Kun med et Claude-abonnement"
+
 [notices]
 # en: Turn on Screen Recording for Dardo
 screen.short = "Slå Skærmoptagelse til for Dardo"
@@ -986,6 +1002,24 @@ minutes = "{number} min"
 # en: {number} h
 hours = "{number} t"
 
+[clock.until]
+# en: until {time}
+today.other = "indtil kl. {time}"
+# en: until Monday {time}
+monday.other = "indtil mandag kl. {time}"
+# en: until Tuesday {time}
+tuesday.other = "indtil tirsdag kl. {time}"
+# en: until Wednesday {time}
+wednesday.other = "indtil onsdag kl. {time}"
+# en: until Thursday {time}
+thursday.other = "indtil torsdag kl. {time}"
+# en: until Friday {time}
+friday.other = "indtil fredag kl. {time}"
+# en: until Saturday {time}
+saturday.other = "indtil lørdag kl. {time}"
+# en: until Sunday {time}
+sunday.other = "indtil søndag kl. {time}"
+
 [asks]
 # en: Close this tab
 close_tab = "Lukke denne fane"
@@ -1090,6 +1124,8 @@ go_on = "Fortsætte"
 
 # en: {does} in {place}
 in_place = "{does} i {place}"
+# en: {does} for {amount}
+for_amount = "{does} for {amount}"
 # en: {does} and send it
 and_send = "{does} og sende det"
 # en: {does} in Dardo
@@ -1105,6 +1141,10 @@ pay_again = "Sig {pays} for at betale. {question}"
 to_pay = "Sig {pays} for at betale"
 # en: I paid nothing: the payment is no longer on the screen.
 nothing_paid = "Jeg har ikke betalt noget: Betalingen er ikke på skærmen længere."
+# en: I have pressed {it} already, and I can't tell whether it was paid.
+may_be_paid = "Jeg har allerede trykket på {it}, og jeg ved ikke, om det er betalt."
+# en: I have pressed something already, and I can't tell whether it was paid.
+may_be_paid_unnamed = "Jeg har allerede trykket på noget, og jeg ved ikke, om det er betalt."
 
 # en: I heard {heard}. {question}
 heard = "Jeg hørte {heard}. {question}"
@@ -1113,6 +1153,28 @@ yes_or_no = "“{yes}” eller “{no}”?"
 
 # en: Forget all that you told me to remember?
 forget_all = "Skal jeg glemme alt det, du har bedt mig huske?"
+
+[payment]
+# en: Say {drawn_yes} or {drawn_cancel}
+say = "Sig {drawn_yes} eller {drawn_cancel}"
+# en: Before: {amount}
+before = "Før: {amount}"
+# en: {who} asks for this
+asked_by = "{who} beder om det"
+# en: Before: {amount}. {who} asks for this
+before_and_asked_by = "Før: {amount}. {who} beder om det"
+# en: Paid
+paid = "Betalt"
+# en: Canceled
+canceled = "Annulleret"
+# en: It was not paid. {why}
+not_paid = "Det blev ikke betalt. {why}"
+# en: The payment is no longer on the screen.
+is_gone = "Betalingen er ikke på skærmen længere."
+# en: I did not press the button.
+not_pressed = "Jeg trykkede ikke på knappen."
+# en: I can't tell whether it was paid.
+paid_or_not = "Jeg ved ikke, om det er betalt."
 
 [messages]
 # en: {count} message. Shall I send it?
@@ -1484,6 +1546,8 @@ cancel = "Annuller"
 yes = "Ja"
 # en: No
 no = "Nej"
+# en: Paid: {amount}
+paid = "Betalt: {amount}"
 
 # en: What did not work
 failure = "Det, der ikke lykkedes"
@@ -1565,6 +1629,68 @@ today = "{number}, i dag"
 yesterday = "{number}, i går"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.87"]
+# en: Your Claude usage in the menu bar: turn it on in General
+new.claude_usage.does = "Dit Claude-forbrug i menulinjen: Slå det til i “Generelt”"
+# en: The arrow shows when Dardo thinks, also between two steps
+better.arrow_thinks = "Pilen viser, når Dardo tænker, også mellem to trin"
+# en: In a form it knows what a list says, even one that looks empty
+better.reads_lists = "I formularer læser den også rullelister, der ser tomme ud"
+
+[news."0.4.86"]
+# en: Buy it
+new.buy_it.says = "Buy it"
+# en: A card: how much, and which shop
+new.buy_it.does = "Et lille kort med beløbet og butikkens navn"
+# en: At the last button of a shop
+new.buy_it.first = "Ved den sidste knap i en webshop"
+# en: Only “yes, pay” pays: after a “yes” alone the words nod
+better.only_yes_pay = "Kun “yes, pay” betaler: Ved et “yes” alene vipper teksten bare"
+# en: If the price changes while it waits, it asks again
+better.price_changes = "Hvis prisen ændrer sig, mens den venter, spørger den igen"
+# en: “Paid” shows only when the shop confirms the order
+better.shows_paid = "“Betalt” vises først, når butikken bekræfter bestillingen"
+
+[news."0.4.85"]
+# en: Go to the third
+new.go_to_third.says = "Go to the third"
+# en: That tab: its number is enough
+new.go_to_third.does = "Går til den fane: Nummeret er nok"
+# en: In the terminal
+new.go_to_third.first = "I terminalen"
+# en: Go to the next one
+new.go_to_next.says = "Go to the next one"
+# en: “Go to the previous one” goes back
+new.go_to_next.does = "“Go to the previous one” går tilbage"
+# en: After going to a tab
+new.go_to_next.first = "Når du har skiftet fane"
+# en: It never pays a second time by itself: it asks you
+better.never_pays_again = "Den betaler aldrig to gange af sig selv: Den spørger dig"
+# en: A tab by its number: “tab three”, in all 14 languages
+better.tab_by_number = "Vælg fane ved nummer: “tab three”, på de 14 sprog, den forstår"
+# en: After a search it goes on at once
+better.after_a_search = "Efter en søgning fortsætter den med det samme"
+
+[news."0.4.84"]
+# en: With two Anas it asks which one, also at “At once”
+better.which_ana = "Hvis to hedder Anna, spørger den hvem, også ved “Straks”"
+
+[news."0.4.83"]
+# en: Yes to all
+new.yes_to_all.says = "Yes to all"
+# en: It asks no more about that request
+new.yes_to_all.does = "Den spørger ikke mere om den opgave"
+# en: When it asks too much
+new.yes_to_all.first = "Når den spørger for meget"
+# en: “At once” no longer stops to ask at each step
+better.at_once_no = "“Straks” stopper ikke længere for at spørge ved hvert trin"
+# en: “Pay” in what you dictate to Claude is no payment any more
+better.pay_dictate_claude = "“Pay” i det, du dikterer til Claude, er ikke længere en betaling"
+# en: What you think of Claude’s work gets there with no question
+better.what_you_think = "Din mening om Claudes arbejde når frem, uden at den spørger"
+# en: It fills in Figma’s number fields without a stop at each
+better.fills_figma_s = "Den udfylder talfelter i Figma uden at stoppe ved hvert af dem"
 
 [news."0.4.82"]
 # en: Do what this note says

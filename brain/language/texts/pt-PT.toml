@@ -118,6 +118,22 @@ offline = "Wi-Fi a vermelho: sem internet. Continuo quando ela voltar."
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "Apagada: tenho o microfone desligado. Carregue em {drawn_keys} para falar."
 
+[limits]
+# en: {percent}%
+percent = "{percent}%"
+# en: {percent}% used, {until}
+used = "{percent}% utilizado, {until}"
+# en: Claude usage: {percent}% of this week, {until}
+of_the_week = "Utilização do Claude: {percent}% desta semana, {until}"
+# en: Claude usage: {percent}% of this hour, {until}
+of_hours.one = "Utilização do Claude: {percent}% desta hora, {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.other = "Utilização do Claude: {percent}% destas {count} horas, {until}"
+# en: Show my Claude usage in the menu bar
+shows = "Mostrar a utilização do Claude na barra de menus"
+# en: Only with a Claude plan
+no_plan = "Só com um plano do Claude"
+
 [notices]
 # en: Turn on Screen Recording for Dardo
 screen.short = "Ative a Gravação do ecrã para o Dardo"
@@ -987,6 +1003,40 @@ minutes = "{number} min"
 # en: {number} h
 hours = "{number} h"
 
+[clock.until]
+# en: until {time}
+today.one = "até à {time}"
+# en: until {time}
+today.other = "até às {time}"
+# en: until Monday {time}
+monday.one = "até segunda-feira à {time}"
+# en: until Monday {time}
+monday.other = "até segunda-feira às {time}"
+# en: until Tuesday {time}
+tuesday.one = "até terça-feira à {time}"
+# en: until Tuesday {time}
+tuesday.other = "até terça-feira às {time}"
+# en: until Wednesday {time}
+wednesday.one = "até quarta-feira à {time}"
+# en: until Wednesday {time}
+wednesday.other = "até quarta-feira às {time}"
+# en: until Thursday {time}
+thursday.one = "até quinta-feira à {time}"
+# en: until Thursday {time}
+thursday.other = "até quinta-feira às {time}"
+# en: until Friday {time}
+friday.one = "até sexta-feira à {time}"
+# en: until Friday {time}
+friday.other = "até sexta-feira às {time}"
+# en: until Saturday {time}
+saturday.one = "até sábado à {time}"
+# en: until Saturday {time}
+saturday.other = "até sábado às {time}"
+# en: until Sunday {time}
+sunday.one = "até domingo à {time}"
+# en: until Sunday {time}
+sunday.other = "até domingo às {time}"
+
 [asks]
 # en: Close this tab
 close_tab = "Fechar este separador"
@@ -1091,6 +1141,8 @@ go_on = "Continuar"
 
 # en: {does} in {place}
 in_place = "{does} em {place}"
+# en: {does} for {amount}
+for_amount = "{does} por {amount}"
 # en: {does} and send it
 and_send = "{does} e enviar"
 # en: {does} in Dardo
@@ -1106,6 +1158,10 @@ pay_again = "Para pagar, diga {pays}. {question}"
 to_pay = "Para pagar, diga {pays}"
 # en: I paid nothing: the payment is no longer on the screen.
 nothing_paid = "Não paguei nada: o pagamento já não está no ecrã."
+# en: I have pressed {it} already, and I can't tell whether it was paid.
+may_be_paid = "Já carreguei em {it} e não sei se o pagamento foi feito."
+# en: I have pressed something already, and I can't tell whether it was paid.
+may_be_paid_unnamed = "Já carreguei em algo e não sei se o pagamento foi feito."
 
 # en: I heard {heard}. {question}
 heard = "Ouvi {heard}. {question}"
@@ -1114,6 +1170,28 @@ yes_or_no = "{yes} ou {no}?"
 
 # en: Forget all that you told me to remember?
 forget_all = "Esquecer tudo o que me pediu para lembrar?"
+
+[payment]
+# en: Say {drawn_yes} or {drawn_cancel}
+say = "Diga {drawn_yes} ou {drawn_cancel}"
+# en: Before: {amount}
+before = "Antes: {amount}"
+# en: {who} asks for this
+asked_by = "A pedido de {who}"
+# en: Before: {amount}. {who} asks for this
+before_and_asked_by = "Antes: {amount}. A pedido de {who}"
+# en: Paid
+paid = "Pago"
+# en: Canceled
+canceled = "Cancelado"
+# en: It was not paid. {why}
+not_paid = "Nada foi pago. {why}"
+# en: The payment is no longer on the screen.
+is_gone = "O pagamento já não está no ecrã."
+# en: I did not press the button.
+not_pressed = "Não carreguei no botão."
+# en: I can't tell whether it was paid.
+paid_or_not = "Não sei se o pagamento foi feito."
 
 [messages]
 # en: {count} message. Shall I send it?
@@ -1485,6 +1563,8 @@ cancel = "Cancelar"
 yes = "Sim"
 # en: No
 no = "Não"
+# en: Paid: {amount}
+paid = "Pago: {amount}"
 
 # en: What did not work
 failure = "O que não resultou"
@@ -1566,6 +1646,68 @@ today = "{number}, hoje"
 yesterday = "{number}, ontem"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.87"]
+# en: Your Claude usage in the menu bar: turn it on in General
+new.claude_usage.does = "A sua utilização do Claude na barra de menus: ligue-a em Geral"
+# en: The arrow shows when Dardo thinks, also between two steps
+better.arrow_thinks = "A seta mostra quando ele pensa, mesmo entre dois passos"
+# en: In a form it knows what a list says, even one that looks empty
+better.reads_lists = "Num formulário, lê cada lista, mesmo que pareça vazia"
+
+[news."0.4.86"]
+# en: Buy it
+new.buy_it.says = "Compra isto"
+# en: A card: how much, and which shop
+new.buy_it.does = "Um cartão no ecrã: quanto é, e em que loja"
+# en: At the last button of a shop
+new.buy_it.first = "No último botão de uma loja"
+# en: Only “yes, pay” pays: after a “yes” alone the words nod
+better.only_yes_pay = "Só “sim, confirma o pagamento” paga, um “sim” sozinho não"
+# en: If the price changes while it waits, it asks again
+better.price_changes = "Se o preço mudar enquanto espera, volta a perguntar"
+# en: “Paid” shows only when the shop confirms the order
+better.shows_paid = "“Pago” só aparece quando a loja confirma a encomenda"
+
+[news."0.4.85"]
+# en: Go to the third
+new.go_to_third.says = "Vai para o terceiro"
+# en: That tab: its number is enough
+new.go_to_third.does = "Esse separador: basta o número"
+# en: In the terminal
+new.go_to_third.first = "No terminal"
+# en: Go to the next one
+new.go_to_next.says = "Vai para o seguinte"
+# en: “Go to the previous one” goes back
+new.go_to_next.does = "“Vai para o anterior” volta atrás"
+# en: After going to a tab
+new.go_to_next.first = "Depois de ir para um separador"
+# en: It never pays a second time by itself: it asks you
+better.never_pays_again = "Nunca paga uma segunda vez sozinho: pergunta-lhe"
+# en: A tab by its number: “tab three”, in all 14 languages
+better.tab_by_number = "Um separador pelo número: “separador três”, nos 14 idiomas"
+# en: After a search it goes on at once
+better.after_a_search = "Depois de uma pesquisa, continua de imediato"
+
+[news."0.4.84"]
+# en: With two Anas it asks which one, also at “At once”
+better.which_ana = "Com duas Anas, pergunta qual delas, mesmo em “De imediato”"
+
+[news."0.4.83"]
+# en: Yes to all
+new.yes_to_all.says = "Sim para tudo"
+# en: It asks no more about that request
+new.yes_to_all.does = "Nesse pedido, deixa de perguntar"
+# en: When it asks too much
+new.yes_to_all.first = "Quando ele perguntar demais"
+# en: “At once” no longer stops to ask at each step
+better.at_once_no = "“De imediato” já não se detém a cada passo para perguntar"
+# en: “Pay” in what you dictate to Claude is no payment any more
+better.pay_dictate_claude = "“Paga” no que dita ao Claude já não é um pagamento"
+# en: What you think of Claude’s work gets there with no question
+better.what_you_think = "O que acha do trabalho do Claude chega a ele sem perguntas"
+# en: It fills in Figma’s number fields without a stop at each
+better.fills_figma_s = "Preenche os números do Figma sem parar em cada campo"
 
 [news."0.4.82"]
 # en: Do what this note says

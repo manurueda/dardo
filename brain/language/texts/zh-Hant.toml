@@ -116,6 +116,20 @@ offline = "紅色 Wi-Fi：沒有網路。網路恢復後，我會接著做。"
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "暗著：我的麥克風關著。按 {drawn_keys} 就能說話。"
 
+[limits]
+# en: {percent}%
+percent = "{percent}%"
+# en: {percent}% used, {until}
+used = "已用 {percent}%，{until}"
+# en: Claude usage: {percent}% of this week, {until}
+of_the_week = "Claude 用量：本週額度已用 {percent}%，{until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.other = "Claude 用量：這 {count} 小時的額度已用 {percent}%，{until}"
+# en: Show my Claude usage in the menu bar
+shows = "在選單列顯示我的 Claude 用量"
+# en: Only with a Claude plan
+no_plan = "有 Claude 方案才會顯示"
+
 [notices]
 # en: Turn on Screen Recording for Dardo
 screen.short = "請為 Dardo 開啟「螢幕錄影」"
@@ -975,6 +989,24 @@ minutes = "{number} 分鐘"
 # en: {number} h
 hours = "{number} 小時"
 
+[clock.until]
+# en: until {time}
+today.other = "{time} 重新計算"
+# en: until Monday {time}
+monday.other = "週一 {time} 重新計算"
+# en: until Tuesday {time}
+tuesday.other = "週二 {time} 重新計算"
+# en: until Wednesday {time}
+wednesday.other = "週三 {time} 重新計算"
+# en: until Thursday {time}
+thursday.other = "週四 {time} 重新計算"
+# en: until Friday {time}
+friday.other = "週五 {time} 重新計算"
+# en: until Saturday {time}
+saturday.other = "週六 {time} 重新計算"
+# en: until Sunday {time}
+sunday.other = "週日 {time} 重新計算"
+
 [asks]
 # en: Close this tab
 close_tab = "關閉這個標籤頁"
@@ -1079,6 +1111,8 @@ go_on = "繼續"
 
 # en: {does} in {place}
 in_place = "在{place}裡{does}"
+# en: {does} for {amount}
+for_amount = "以 {amount} 的金額{does}"
 # en: {does} and send it
 and_send = "{does}並傳送"
 # en: {does} in Dardo
@@ -1094,6 +1128,10 @@ pay_again = "要付款，請說{pays}。{question}"
 to_pay = "要付款，請說{pays}"
 # en: I paid nothing: the payment is no longer on the screen.
 nothing_paid = "我沒有付款：付款的內容已經不在螢幕上了。"
+# en: I have pressed {it} already, and I can't tell whether it was paid.
+may_be_paid = "我已經按過{it}，但無法確定付款有沒有成功。"
+# en: I have pressed something already, and I can't tell whether it was paid.
+may_be_paid_unnamed = "我已經按過某個地方，但無法確定付款有沒有成功。"
 
 # en: I heard {heard}. {question}
 heard = "我聽到的是{heard}。{question}"
@@ -1102,6 +1140,28 @@ yes_or_no = "「{yes}」還是「{no}」？"
 
 # en: Forget all that you told me to remember?
 forget_all = "要忘掉你要我記住的所有事嗎？"
+
+[payment]
+# en: Say {drawn_yes} or {drawn_cancel}
+say = "請說{drawn_yes}或{drawn_cancel}"
+# en: Before: {amount}
+before = "之前的金額：{amount}"
+# en: {who} asks for this
+asked_by = "這是 {who} 的請求"
+# en: Before: {amount}. {who} asks for this
+before_and_asked_by = "之前的金額：{amount}。這是 {who} 的請求"
+# en: Paid
+paid = "已付款"
+# en: Canceled
+canceled = "已取消"
+# en: It was not paid. {why}
+not_paid = "沒有付款。{why}"
+# en: The payment is no longer on the screen.
+is_gone = "付款的內容已經不在螢幕上了。"
+# en: I did not press the button.
+not_pressed = "我沒有按那個按鈕。"
+# en: I can't tell whether it was paid.
+paid_or_not = "無法確定付款有沒有成功。"
 
 [messages]
 # en: {count} messages. Shall I send them?
@@ -1451,6 +1511,8 @@ cancel = "取消"
 yes = "好的"
 # en: No
 no = "不要"
+# en: Paid: {amount}
+paid = "已付款：{amount}"
 
 # en: What did not work
 failure = "沒有成功的事"
@@ -1532,6 +1594,68 @@ today = "{number}，今天"
 yesterday = "{number}，昨天"
 # en: {number}, {date}
 dated = "{number}，{date}"
+
+[news."0.4.87"]
+# en: Your Claude usage in the menu bar: turn it on in General
+new.claude_usage.does = "選單列可以顯示你的 Claude 用量：在「一般」裡打開"
+# en: The arrow shows when Dardo thinks, also between two steps
+better.arrow_thinks = "看箭頭就知道 Dardo 在思考，在兩個步驟之間也看得出來"
+# en: In a form it knows what a list says, even one that looks empty
+better.reads_lists = "表單裡的下拉選單寫著什麼，它都知道，看起來是空的也行"
+
+[news."0.4.86"]
+# en: Buy it
+new.buy_it.says = "買這個"
+# en: A card: how much, and which shop
+new.buy_it.does = "跳出一張卡片：多少錢、哪家店"
+# en: At the last button of a shop
+new.buy_it.first = "到了商店的最後一個按鈕時"
+# en: Only “yes, pay” pays: after a “yes” alone the words nod
+better.only_yes_pay = "只有「好的，確認付款」才付款；光說「好的」，字只會晃一晃"
+# en: If the price changes while it waits, it asks again
+better.price_changes = "等你回答時，如果價格變了，它會再問一次"
+# en: “Paid” shows only when the shop confirms the order
+better.shows_paid = "只有商店確認了訂單，才會顯示「已付款」"
+
+[news."0.4.85"]
+# en: Go to the third
+new.go_to_third.says = "去第三個"
+# en: That tab: its number is enough
+new.go_to_third.does = "就到那個標籤頁，說編號就行"
+# en: In the terminal
+new.go_to_third.first = "在終端機裡"
+# en: Go to the next one
+new.go_to_next.says = "去下一個"
+# en: “Go to the previous one” goes back
+new.go_to_next.does = "說「回到上一個」就回去"
+# en: After going to a tab
+new.go_to_next.first = "去過一個標籤頁之後"
+# en: It never pays a second time by itself: it asks you
+better.never_pays_again = "它絕不會擅自付第二次款，一定先問你"
+# en: A tab by its number: “tab three”, in all 14 languages
+better.tab_by_number = "用編號就能找到標籤頁：「標籤頁三」，14 種語言都能用"
+# en: After a search it goes on at once
+better.after_a_search = "搜尋完，它馬上接著做"
+
+[news."0.4.84"]
+# en: With two Anas it asks which one, also at “At once”
+better.which_ana = "有兩個怡君時，它會問是哪一個，選了「直接做」也會問"
+
+[news."0.4.83"]
+# en: Yes to all
+new.yes_to_all.says = "全部都可以"
+# en: It asks no more about that request
+new.yes_to_all.does = "關於這個要求，它不會再問你"
+# en: When it asks too much
+new.yes_to_all.first = "它問得太多時"
+# en: “At once” no longer stops to ask at each step
+better.at_once_no = "選了「直接做」，就不再每一步都停下來問"
+# en: “Pay” in what you dictate to Claude is no payment any more
+better.pay_dictate_claude = "你口述給 Claude 的話裡有「付款」，不會再當成要付款"
+# en: What you think of Claude’s work gets there with no question
+better.what_you_think = "你對 Claude 工作的看法會直接傳給它，不再先問你"
+# en: It fills in Figma’s number fields without a stop at each
+better.fills_figma_s = "填寫 Figma 的數字欄位時，不再每填一個就停一下"
 
 [news."0.4.82"]
 # en: Do what this note says

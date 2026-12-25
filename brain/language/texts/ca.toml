@@ -117,6 +117,22 @@ offline = "Wi-Fi en vermell: no hi ha internet. Continuaré quan torni."
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "Apagada: tinc el micròfon silenciat. Prem {drawn_keys} per parlar."
 
+[limits]
+# en: {percent}%
+percent = "{percent}%"
+# en: {percent}% used, {until}
+used = "{percent}% utilitzat, {until}"
+# en: Claude usage: {percent}% of this week, {until}
+of_the_week = "Ús del Claude: {percent}% d’aquesta setmana, {until}"
+# en: Claude usage: {percent}% of this hour, {until}
+of_hours.one = "Ús del Claude: {percent}% d’aquesta hora, {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.other = "Ús del Claude: {percent}% d’aquestes {count} hores, {until}"
+# en: Show my Claude usage in the menu bar
+shows = "Mostra el meu ús del Claude a la barra de menús"
+# en: Only with a Claude plan
+no_plan = "Només amb una subscripció al Claude"
+
 [notices]
 # en: Turn on Screen Recording for Dardo
 screen.short = "Permet que el Dardo gravi la pantalla"
@@ -986,6 +1002,40 @@ minutes = "{number} min"
 # en: {number} h
 hours = "{number} h"
 
+[clock.until]
+# en: until {time}
+today.one = "fins a la {time}"
+# en: until {time}
+today.other = "fins a les {time}"
+# en: until Monday {time}
+monday.one = "fins dilluns a la {time}"
+# en: until Monday {time}
+monday.other = "fins dilluns a les {time}"
+# en: until Tuesday {time}
+tuesday.one = "fins dimarts a la {time}"
+# en: until Tuesday {time}
+tuesday.other = "fins dimarts a les {time}"
+# en: until Wednesday {time}
+wednesday.one = "fins dimecres a la {time}"
+# en: until Wednesday {time}
+wednesday.other = "fins dimecres a les {time}"
+# en: until Thursday {time}
+thursday.one = "fins dijous a la {time}"
+# en: until Thursday {time}
+thursday.other = "fins dijous a les {time}"
+# en: until Friday {time}
+friday.one = "fins divendres a la {time}"
+# en: until Friday {time}
+friday.other = "fins divendres a les {time}"
+# en: until Saturday {time}
+saturday.one = "fins dissabte a la {time}"
+# en: until Saturday {time}
+saturday.other = "fins dissabte a les {time}"
+# en: until Sunday {time}
+sunday.one = "fins diumenge a la {time}"
+# en: until Sunday {time}
+sunday.other = "fins diumenge a les {time}"
+
 [asks]
 # en: Close this tab
 close_tab = "Tanco aquesta pestanya"
@@ -1090,6 +1140,8 @@ go_on = "Continuo"
 
 # en: {does} in {place}
 in_place = "{does} a {place}"
+# en: {does} for {amount}
+for_amount = "{does} per {amount}"
 # en: {does} and send it
 and_send = "{does} i ho envio"
 # en: {does} in Dardo
@@ -1105,6 +1157,10 @@ pay_again = "Per pagar, digues {pays}. {question}"
 to_pay = "Per pagar, digues {pays}"
 # en: I paid nothing: the payment is no longer on the screen.
 nothing_paid = "No he pagat res: el pagament ja no és a la pantalla."
+# en: I have pressed {it} already, and I can't tell whether it was paid.
+may_be_paid = "Ja he premut {it}, i no sé si s’ha pagat."
+# en: I have pressed something already, and I can't tell whether it was paid.
+may_be_paid_unnamed = "Ja he premut alguna cosa, i no sé si s’ha pagat."
 
 # en: I heard {heard}. {question}
 heard = "He sentit {heard}. {question}"
@@ -1113,6 +1169,28 @@ yes_or_no = "{yes} o {no}?"
 
 # en: Forget all that you told me to remember?
 forget_all = "Oblido tot el que m’has dit que recordi?"
+
+[payment]
+# en: Say {drawn_yes} or {drawn_cancel}
+say = "Digues {drawn_yes} o {drawn_cancel}"
+# en: Before: {amount}
+before = "Abans: {amount}"
+# en: {who} asks for this
+asked_by = "Ho demana {who}"
+# en: Before: {amount}. {who} asks for this
+before_and_asked_by = "Abans: {amount}. Ho demana {who}"
+# en: Paid
+paid = "Pagat"
+# en: Canceled
+canceled = "Cancel·lat"
+# en: It was not paid. {why}
+not_paid = "No s’ha pagat. {why}"
+# en: The payment is no longer on the screen.
+is_gone = "El pagament ja no és a la pantalla."
+# en: I did not press the button.
+not_pressed = "No he premut el botó."
+# en: I can't tell whether it was paid.
+paid_or_not = "No sé si s’ha pagat."
 
 [messages]
 # en: {count} message. Shall I send it?
@@ -1484,6 +1562,8 @@ cancel = "Cancel·la"
 yes = "Sí"
 # en: No
 no = "No"
+# en: Paid: {amount}
+paid = "Pagat: {amount}"
 
 # en: What did not work
 failure = "El que no ha funcionat"
@@ -1565,6 +1645,68 @@ today = "{number}, avui"
 yesterday = "{number}, ahir"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.87"]
+# en: Your Claude usage in the menu bar: turn it on in General
+new.claude_usage.does = "El teu ús del Claude a la barra de menús: activa’l a General"
+# en: The arrow shows when Dardo thinks, also between two steps
+better.arrow_thinks = "La fletxa mostra quan el Dardo pensa, també entre dos passos"
+# en: In a form it knows what a list says, even one that looks empty
+better.reads_lists = "En un formulari sap què diu una llista, encara que sembli buida"
+
+[news."0.4.86"]
+# en: Buy it
+new.buy_it.says = "Cómpralo"
+# en: A card: how much, and which shop
+new.buy_it.does = "Una targeta: quant és, i a quina botiga"
+# en: At the last button of a shop
+new.buy_it.first = "A l’últim botó d’una botiga"
+# en: Only “yes, pay” pays: after a “yes” alone the words nod
+better.only_yes_pay = "Només «sí, paga» paga: amb un «sí» sol, les paraules es mouen"
+# en: If the price changes while it waits, it asks again
+better.price_changes = "Si el preu canvia mentre espera, torna a preguntar"
+# en: “Paid” shows only when the shop confirms the order
+better.shows_paid = "«Pagat» només surt quan la botiga confirma la comanda"
+
+[news."0.4.85"]
+# en: Go to the third
+new.go_to_third.says = "Ve a la tercera"
+# en: That tab: its number is enough
+new.go_to_third.does = "Aquella pestanya: només cal el número"
+# en: In the terminal
+new.go_to_third.first = "Al terminal"
+# en: Go to the next one
+new.go_to_next.says = "Ve a la siguiente"
+# en: “Go to the previous one” goes back
+new.go_to_next.does = "«Ve a la anterior» torna enrere"
+# en: After going to a tab
+new.go_to_next.first = "Després d’anar a una pestanya"
+# en: It never pays a second time by itself: it asks you
+better.never_pays_again = "No paga mai una segona vegada tot sol: t’ho pregunta"
+# en: A tab by its number: “tab three”, in all 14 languages
+better.tab_by_number = "Una pestanya pel número: «pestaña tres», en els 14 idiomes"
+# en: After a search it goes on at once
+better.after_a_search = "Després d’una cerca, continua a l’instant"
+
+[news."0.4.84"]
+# en: With two Anas it asks which one, also at “At once”
+better.which_ana = "Si hi ha dues Annes, pregunta quina, també amb «A l’instant»"
+
+[news."0.4.83"]
+# en: Yes to all
+new.yes_to_all.says = "Sí a todo"
+# en: It asks no more about that request
+new.yes_to_all.does = "No pregunta més en aquella petició"
+# en: When it asks too much
+new.yes_to_all.first = "Quan pregunti massa"
+# en: “At once” no longer stops to ask at each step
+better.at_once_no = "«A l’instant» ja no s’atura a preguntar a cada pas"
+# en: “Pay” in what you dictate to Claude is no payment any more
+better.pay_dictate_claude = "«Paga» en el que dictes al Claude ja no és un pagament"
+# en: What you think of Claude’s work gets there with no question
+better.what_you_think = "El que penses de la feina del Claude li arriba sense preguntes"
+# en: It fills in Figma’s number fields without a stop at each
+better.fills_figma_s = "Omple els camps numèrics del Figma d’una tirada"
 
 [news."0.4.82"]
 # en: Do what this note says

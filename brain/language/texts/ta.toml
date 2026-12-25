@@ -117,6 +117,22 @@ offline = "சிவப்பு Wi-Fi: இணையம் இல்லை. அ�
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "மங்கலான லைட்: நான் மியூட்டில் இருக்கிறேன். பேச {drawn_keys} அழுத்துங்கள்."
 
+[limits]
+# en: {percent}%
+percent = "{percent}%"
+# en: {percent}% used, {until}
+used = "{percent}% பயன்பாடு, {until}"
+# en: Claude usage: {percent}% of this week, {until}
+of_the_week = "Claude பயன்பாடு: இந்த வார வரம்பில் {percent}%, {until}"
+# en: Claude usage: {percent}% of this hour, {until}
+of_hours.one = "Claude பயன்பாடு: இந்த ஒரு மணி நேர வரம்பில் {percent}%, {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.other = "Claude பயன்பாடு: இந்த {count} மணி நேர வரம்பில் {percent}%, {until}"
+# en: Show my Claude usage in the menu bar
+shows = "என் Claude பயன்பாட்டை மெனு பாரில் காட்டு"
+# en: Only with a Claude plan
+no_plan = "Claude பிளான் இருந்தால் மட்டுமே"
+
 [notices]
 # en: Turn on Screen Recording for Dardo
 screen.short = "Screen Recording: Dardo-வை இயக்குங்கள்"
@@ -986,6 +1002,24 @@ minutes = "{number} நிமி."
 # en: {number} h
 hours = "{number} மணி நேரம்"
 
+[clock.until]
+# en: until {time}
+today.other = "{time}-க்கு ரீசெட்"
+# en: until Monday {time}
+monday.other = "திங்கள் {time}-க்கு ரீசெட்"
+# en: until Tuesday {time}
+tuesday.other = "செவ்வாய் {time}-க்கு ரீசெட்"
+# en: until Wednesday {time}
+wednesday.other = "புதன் {time}-க்கு ரீசெட்"
+# en: until Thursday {time}
+thursday.other = "வியாழன் {time}-க்கு ரீசெட்"
+# en: until Friday {time}
+friday.other = "வெள்ளி {time}-க்கு ரீசெட்"
+# en: until Saturday {time}
+saturday.other = "சனி {time}-க்கு ரீசெட்"
+# en: until Sunday {time}
+sunday.other = "ஞாயிறு {time}-க்கு ரீசெட்"
+
 [asks]
 # en: Close this tab
 close_tab = "இந்த டேபை மூடுகிறேன்"
@@ -1090,6 +1124,8 @@ go_on = "தொடர்கிறேன்"
 
 # en: {does} in {place}
 in_place = "{place} என்பதில் {does}"
+# en: {does} for {amount}
+for_amount = "{amount}-க்கு {does}"
 # en: {does} and send it
 and_send = "{does}, பிறகு அனுப்புகிறேன்"
 # en: {does} in Dardo
@@ -1105,6 +1141,10 @@ pay_again = "பணம் செலுத்த, {pays} என்று சொ�
 to_pay = "பணம் செலுத்த, {pays} என்று சொல்லுங்கள்"
 # en: I paid nothing: the payment is no longer on the screen.
 nothing_paid = "நான் எதுவும் செலுத்தவில்லை: அந்த பேமெண்ட் இப்போது திரையில் இல்லை."
+# en: I have pressed {it} already, and I can't tell whether it was paid.
+may_be_paid = "{it} என்பதை ஏற்கனவே அழுத்திவிட்டேன், ஆனால் பணம் செலுத்தப்பட்டதா இல்லையா என்று எனக்குத் தெரியவில்லை."
+# en: I have pressed something already, and I can't tell whether it was paid.
+may_be_paid_unnamed = "ஏற்கனவே ஒன்றை அழுத்திவிட்டேன், ஆனால் பணம் செலுத்தப்பட்டதா இல்லையா என்று எனக்குத் தெரியவில்லை."
 
 # en: I heard {heard}. {question}
 heard = "{heard} என்று எனக்குக் கேட்டது. {question}"
@@ -1113,6 +1153,28 @@ yes_or_no = "{yes} அல்லது {no}?"
 
 # en: Forget all that you told me to remember?
 forget_all = "நீங்கள் நினைவில் வைக்கச் சொன்ன எல்லாவற்றையும் மறந்துவிடவா?"
+
+[payment]
+# en: Say {drawn_yes} or {drawn_cancel}
+say = "{drawn_yes} அல்லது {drawn_cancel} என்று சொல்லுங்கள்"
+# en: Before: {amount}
+before = "முன்பு: {amount}"
+# en: {who} asks for this
+asked_by = "இதைக் கேட்பது {who}"
+# en: Before: {amount}. {who} asks for this
+before_and_asked_by = "முன்பு: {amount}. இதைக் கேட்பது {who}"
+# en: Paid
+paid = "செலுத்தப்பட்டது"
+# en: Canceled
+canceled = "ரத்து செய்யப்பட்டது"
+# en: It was not paid. {why}
+not_paid = "பணம் செலுத்தப்படவில்லை. {why}"
+# en: The payment is no longer on the screen.
+is_gone = "அந்த பேமெண்ட் இப்போது திரையில் இல்லை."
+# en: I did not press the button.
+not_pressed = "நான் பட்டனை அழுத்தவில்லை."
+# en: I can't tell whether it was paid.
+paid_or_not = "பணம் செலுத்தப்பட்டதா இல்லையா என்று எனக்குத் தெரியவில்லை."
 
 [messages]
 # en: {count} message. Shall I send it?
@@ -1484,6 +1546,8 @@ cancel = "ரத்து செய்"
 yes = "ஆம்"
 # en: No
 no = "வேண்டாம்"
+# en: Paid: {amount}
+paid = "செலுத்தப்பட்டது: {amount}"
 
 # en: What did not work
 failure = "சரியாக நடக்காதது"
@@ -1565,6 +1629,68 @@ today = "{number}, இன்று"
 yesterday = "{number}, நேற்று"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.87"]
+# en: Your Claude usage in the menu bar: turn it on in General
+new.claude_usage.does = "மெனு பாரில் Claude பயன்பாடு: “பொது” பக்கத்தில் இயக்குங்கள்"
+# en: The arrow shows when Dardo thinks, also between two steps
+better.arrow_thinks = "Dardo யோசிப்பதை அம்புக்குறி காட்டும், இரு படிகளுக்கு நடுவிலும்"
+# en: In a form it knows what a list says, even one that looks empty
+better.reads_lists = "படிவத்தின் பட்டியலில் உள்ளதை அறியும், காலியாகத் தெரிந்தாலும்"
+
+[news."0.4.86"]
+# en: Buy it
+new.buy_it.says = "Buy it"
+# en: A card: how much, and which shop
+new.buy_it.does = "வாங்கும் முன் விலையும் கடையும் காட்டும் கார்டு"
+# en: At the last button of a shop
+new.buy_it.first = "கடையின் கடைசி பட்டன் வரும்போது"
+# en: Only “yes, pay” pays: after a “yes” alone the words nod
+better.only_yes_pay = "“yes, pay” மட்டுமே செலுத்தும்: “yes”-க்கு வார்த்தைகள் அசையும்"
+# en: If the price changes while it waits, it asks again
+better.price_changes = "காத்திருக்கும்போது விலை மாறினால் மீண்டும் கேட்கும்"
+# en: “Paid” shows only when the shop confirms the order
+better.shows_paid = "கடை உறுதி செய்தால் மட்டுமே “செலுத்தப்பட்டது” எனக் காட்டும்"
+
+[news."0.4.85"]
+# en: Go to the third
+new.go_to_third.says = "Go to the third"
+# en: That tab: its number is enough
+new.go_to_third.does = "மூன்றாவது டேபுக்கு: எண் சொன்னால் போதும்"
+# en: In the terminal
+new.go_to_third.first = "டெர்மினலில்"
+# en: Go to the next one
+new.go_to_next.says = "Go to the next one"
+# en: “Go to the previous one” goes back
+new.go_to_next.does = "“Go to the previous one”: முந்தையதற்கு"
+# en: After going to a tab
+new.go_to_next.first = "ஒரு டேபுக்குப் போன பிறகு"
+# en: It never pays a second time by itself: it asks you
+better.never_pays_again = "தானாக இரண்டாம் முறை பணம் செலுத்தாது: உங்களிடம் கேட்கும்"
+# en: A tab by its number: “tab three”, in all 14 languages
+better.tab_by_number = "எண் சொல்லி டேபுக்குப் போகலாம்: “tab three”, 14 மொழிகளிலும்"
+# en: After a search it goes on at once
+better.after_a_search = "தேடிய பிறகு உடனே தொடரும்"
+
+[news."0.4.84"]
+# en: With two Anas it asks which one, also at “At once”
+better.which_ana = "இரண்டு ரவி இருந்தால் யார் என்று கேட்கும், “உடனே செய்”-இலும்"
+
+[news."0.4.83"]
+# en: Yes to all
+new.yes_to_all.says = "Yes to all"
+# en: It asks no more about that request
+new.yes_to_all.does = "எல்லாவற்றுக்கும் சம்மதம்: இனி அதற்குக் கேட்காது"
+# en: When it asks too much
+new.yes_to_all.first = "அது அதிகமாகக் கேட்கும்போது"
+# en: “At once” no longer stops to ask at each step
+better.at_once_no = "“உடனே செய்”: ஒவ்வொரு படியிலும் கேட்க இனி நிற்காது"
+# en: “Pay” in what you dictate to Claude is no payment any more
+better.pay_dictate_claude = "Claude-க்குச் சொல்வதில் வரும் “pay” இனி பேமெண்ட் அல்ல"
+# en: What you think of Claude’s work gets there with no question
+better.what_you_think = "Claude-இன் வேலை பற்றிய உங்கள் கருத்து கேட்காமலே போகும்"
+# en: It fills in Figma’s number fields without a stop at each
+better.fills_figma_s = "Figma-வின் எண் பெட்டிகளை, ஒவ்வொன்றிலும் நிற்காமல் நிரப்பும்"
 
 [news."0.4.82"]
 # en: Do what this note says

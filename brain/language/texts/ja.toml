@@ -114,6 +114,20 @@ offline = "赤いWi-Fiマーク：インターネットにつながっていま�
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "暗いとき：ミュート中です。話すには{drawn_keys}を押してください。"
 
+[limits]
+# en: {percent}%
+percent = "{percent}%"
+# en: {percent}% used, {until}
+used = "{percent}%使用、{until}"
+# en: Claude usage: {percent}% of this week, {until}
+of_the_week = "Claudeの使用量：今週分の{percent}%、{until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.other = "Claudeの使用量：この{count}時間分の{percent}%、{until}"
+# en: Show my Claude usage in the menu bar
+shows = "Claudeの使用量をメニューバーに出す"
+# en: Only with a Claude plan
+no_plan = "Claudeのプランがあるときだけ表示されます"
+
 [notices]
 # en: Turn on Screen Recording for Dardo
 screen.short = "「画面収録」でDardoをオンに"
@@ -973,6 +987,24 @@ minutes = "{number}分"
 # en: {number} h
 hours = "{number}時間"
 
+[clock.until]
+# en: until {time}
+today.other = "{time}にリセット"
+# en: until Monday {time}
+monday.other = "月曜日の{time}にリセット"
+# en: until Tuesday {time}
+tuesday.other = "火曜日の{time}にリセット"
+# en: until Wednesday {time}
+wednesday.other = "水曜日の{time}にリセット"
+# en: until Thursday {time}
+thursday.other = "木曜日の{time}にリセット"
+# en: until Friday {time}
+friday.other = "金曜日の{time}にリセット"
+# en: until Saturday {time}
+saturday.other = "土曜日の{time}にリセット"
+# en: until Sunday {time}
+sunday.other = "日曜日の{time}にリセット"
+
 [asks]
 # en: Close this tab
 close_tab = "このタブを閉じます"
@@ -1077,6 +1109,8 @@ go_on = "続けます"
 
 # en: {does} in {place}
 in_place = "{place}で{does}"
+# en: {does} for {amount}
+for_amount = "{amount}で{does}"
 # en: {does} and send it
 and_send = "{does}。続けて送信します"
 # en: {does} in Dardo
@@ -1092,6 +1126,10 @@ pay_again = "支払うには、{pays}と言ってください。{question}"
 to_pay = "支払うには、{pays}と言ってください"
 # en: I paid nothing: the payment is no longer on the screen.
 nothing_paid = "何も支払っていません。支払いの画面がもう出ていないためです。"
+# en: I have pressed {it} already, and I can't tell whether it was paid.
+may_be_paid = "{it}はすでに押しましたが、支払いが済んだかどうかわかりません。"
+# en: I have pressed something already, and I can't tell whether it was paid.
+may_be_paid_unnamed = "すでに何かを押しましたが、支払いが済んだかどうかわかりません。"
 
 # en: I heard {heard}. {question}
 heard = "{heard}と聞こえました。{question}"
@@ -1100,6 +1138,28 @@ yes_or_no = "{yes}ですか、{no}ですか？"
 
 # en: Forget all that you told me to remember?
 forget_all = "覚えておくように頼まれたことを、すべて忘れますか？"
+
+[payment]
+# en: Say {drawn_yes} or {drawn_cancel}
+say = "{drawn_yes}か{drawn_cancel}と言ってください"
+# en: Before: {amount}
+before = "前の金額：{amount}"
+# en: {who} asks for this
+asked_by = "{who}からの依頼です"
+# en: Before: {amount}. {who} asks for this
+before_and_asked_by = "前の金額：{amount}。{who}からの依頼です"
+# en: Paid
+paid = "支払い済み"
+# en: Canceled
+canceled = "キャンセルしました"
+# en: It was not paid. {why}
+not_paid = "支払いはされていません。{why}"
+# en: The payment is no longer on the screen.
+is_gone = "支払いの画面がもう出ていません。"
+# en: I did not press the button.
+not_pressed = "ボタンは押していません。"
+# en: I can't tell whether it was paid.
+paid_or_not = "支払いが済んだかどうかわかりません。"
 
 [messages]
 # en: {count} messages. Shall I send them?
@@ -1449,6 +1509,8 @@ cancel = "キャンセル"
 yes = "はい"
 # en: No
 no = "いいえ"
+# en: Paid: {amount}
+paid = "支払い済み：{amount}"
 
 # en: What did not work
 failure = "うまくいかなかったこと"
@@ -1530,6 +1592,68 @@ today = "{number}、今日"
 yesterday = "{number}、昨日"
 # en: {number}, {date}
 dated = "{number}、{date}"
+
+[news."0.4.87"]
+# en: Your Claude usage in the menu bar: turn it on in General
+new.claude_usage.does = "Claudeの使用量をメニューバーに出せます。「一般」でオンに"
+# en: The arrow shows when Dardo thinks, also between two steps
+better.arrow_thinks = "Dardoが考えている間は矢印でわかります。手順と手順の間でも"
+# en: In a form it knows what a list says, even one that looks empty
+better.reads_lists = "フォームの選択リストは、空に見えても中身を読み取ります"
+
+[news."0.4.86"]
+# en: Buy it
+new.buy_it.says = "これを買って"
+# en: A card: how much, and which shop
+new.buy_it.does = "カードが出て、金額と店がわかります"
+# en: At the last button of a shop
+new.buy_it.first = "注文の最後のボタンがある画面で"
+# en: Only “yes, pay” pays: after a “yes” alone the words nod
+better.only_yes_pay = "払うのは「はい、払って」だけ。「はい」では言葉が揺れます"
+# en: If the price changes while it waits, it asks again
+better.price_changes = "待っている間に金額が変わったら、もう一度たずねます"
+# en: “Paid” shows only when the shop confirms the order
+better.shows_paid = "「支払い済み」は、店が注文を受け付けたときだけ出ます"
+
+[news."0.4.85"]
+# en: Go to the third
+new.go_to_third.says = "3番に行って"
+# en: That tab: its number is enough
+new.go_to_third.does = "番号だけで、そのタブに移ります"
+# en: In the terminal
+new.go_to_third.first = "ターミナルで"
+# en: Go to the next one
+new.go_to_next.says = "次に行って"
+# en: “Go to the previous one” goes back
+new.go_to_next.does = "「前のに戻って」で前のタブに戻ります"
+# en: After going to a tab
+new.go_to_next.first = "タブに移ったあとで"
+# en: It never pays a second time by itself: it asks you
+better.never_pays_again = "勝手に2回払うことはありません。必ずたずねます"
+# en: A tab by its number: “tab three”, in all 14 languages
+better.tab_by_number = "タブを番号で選べます：「タブ3」。14の言語すべてで"
+# en: After a search it goes on at once
+better.after_a_search = "検索のあと、待たずにすぐ続けます"
+
+[news."0.4.84"]
+# en: With two Anas it asks which one, also at “At once”
+better.which_ana = "鈴木さんが2人なら「すぐに実行」でもどちらなのかたずねます"
+
+[news."0.4.83"]
+# en: Yes to all
+new.yes_to_all.says = "全部OK"
+# en: It asks no more about that request
+new.yes_to_all.does = "その指示では、もうたずねません"
+# en: When it asks too much
+new.yes_to_all.first = "何度もたずねられるときに"
+# en: “At once” no longer stops to ask at each step
+better.at_once_no = "「すぐに実行」では、手順ごとにたずねなくなりました"
+# en: “Pay” in what you dictate to Claude is no payment any more
+better.pay_dictate_claude = "Claudeに音声入力した「払って」は、もう支払いになりません"
+# en: What you think of Claude’s work gets there with no question
+better.what_you_think = "Claudeの仕事への感想は、確認なしでそのまま届きます"
+# en: It fills in Figma’s number fields without a stop at each
+better.fills_figma_s = "Figmaの数値欄を、いちいち止まらずに入力します"
 
 [news."0.4.82"]
 # en: Do what this note says

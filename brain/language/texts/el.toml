@@ -117,6 +117,22 @@ offline = "Κόκκινο Wi-Fi: δεν υπάρχει διαδίκτυο. Θα 
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "Αχνό: δεν ακούω. Πατήστε {drawn_keys} για να μιλήσετε."
 
+[limits]
+# en: {percent}%
+percent = "{percent}%"
+# en: {percent}% used, {until}
+used = "Χρήση {percent}%, {until}"
+# en: Claude usage: {percent}% of this week, {until}
+of_the_week = "Χρήση του Claude: {percent}% του ορίου για αυτή την εβδομάδα, {until}"
+# en: Claude usage: {percent}% of this hour, {until}
+of_hours.one = "Χρήση του Claude: {percent}% του ορίου για αυτή την ώρα, {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.other = "Χρήση του Claude: {percent}% του ορίου για αυτές τις {count} ώρες, {until}"
+# en: Show my Claude usage in the menu bar
+shows = "Εμφάνιση της χρήσης του Claude στη γραμμή μενού"
+# en: Only with a Claude plan
+no_plan = "Μόνο με συνδρομή στο Claude"
+
 [notices]
 # en: Turn on Screen Recording for Dardo
 screen.short = "Επιτρέψτε στο Dardo την Εγγραφή οθόνης"
@@ -986,6 +1002,40 @@ minutes = "{number} λ."
 # en: {number} h
 hours = "{number} ώ."
 
+[clock.until]
+# en: until {time}
+today.one = "έως τη {time}"
+# en: until {time}
+today.other = "έως τις {time}"
+# en: until Monday {time}
+monday.one = "έως τη Δευτέρα στη {time}"
+# en: until Monday {time}
+monday.other = "έως τη Δευτέρα στις {time}"
+# en: until Tuesday {time}
+tuesday.one = "έως την Τρίτη στη {time}"
+# en: until Tuesday {time}
+tuesday.other = "έως την Τρίτη στις {time}"
+# en: until Wednesday {time}
+wednesday.one = "έως την Τετάρτη στη {time}"
+# en: until Wednesday {time}
+wednesday.other = "έως την Τετάρτη στις {time}"
+# en: until Thursday {time}
+thursday.one = "έως την Πέμπτη στη {time}"
+# en: until Thursday {time}
+thursday.other = "έως την Πέμπτη στις {time}"
+# en: until Friday {time}
+friday.one = "έως την Παρασκευή στη {time}"
+# en: until Friday {time}
+friday.other = "έως την Παρασκευή στις {time}"
+# en: until Saturday {time}
+saturday.one = "έως το Σάββατο στη {time}"
+# en: until Saturday {time}
+saturday.other = "έως το Σάββατο στις {time}"
+# en: until Sunday {time}
+sunday.one = "έως την Κυριακή στη {time}"
+# en: until Sunday {time}
+sunday.other = "έως την Κυριακή στις {time}"
+
 [asks]
 # en: Close this tab
 close_tab = "Κλείνω αυτή την καρτέλα"
@@ -1090,6 +1140,8 @@ go_on = "Συνεχίζω"
 
 # en: {does} in {place}
 in_place = "{does} στο {place}"
+# en: {does} for {amount}
+for_amount = "{does} για {amount}"
 # en: {does} and send it
 and_send = "{does} και το στέλνω"
 # en: {does} in Dardo
@@ -1105,6 +1157,10 @@ pay_again = "Για να πληρώσω, πείτε {pays}. {question}"
 to_pay = "Για να πληρώσω, πείτε {pays}"
 # en: I paid nothing: the payment is no longer on the screen.
 nothing_paid = "Δεν πλήρωσα τίποτα: η πληρωμή δεν φαίνεται πια στην οθόνη."
+# en: I have pressed {it} already, and I can't tell whether it was paid.
+may_be_paid = "Πάτησα ήδη το {it} και δεν ξέρω αν έγινε η πληρωμή."
+# en: I have pressed something already, and I can't tell whether it was paid.
+may_be_paid_unnamed = "Πάτησα ήδη κάτι και δεν ξέρω αν έγινε η πληρωμή."
 
 # en: I heard {heard}. {question}
 heard = "Άκουσα {heard}. {question}"
@@ -1113,6 +1169,28 @@ yes_or_no = "{yes} ή {no};"
 
 # en: Forget all that you told me to remember?
 forget_all = "Να ξεχάσω όλα όσα μου ζητήσατε να θυμάμαι;"
+
+[payment]
+# en: Say {drawn_yes} or {drawn_cancel}
+say = "Πείτε {drawn_yes} ή {drawn_cancel}"
+# en: Before: {amount}
+before = "Πριν: {amount}"
+# en: {who} asks for this
+asked_by = "Το ζητά το {who}"
+# en: Before: {amount}. {who} asks for this
+before_and_asked_by = "Πριν: {amount}. Το ζητά το {who}"
+# en: Paid
+paid = "Πληρώθηκε"
+# en: Canceled
+canceled = "Ακυρώθηκε"
+# en: It was not paid. {why}
+not_paid = "Δεν πληρώθηκε. {why}"
+# en: The payment is no longer on the screen.
+is_gone = "Η πληρωμή δεν φαίνεται πια στην οθόνη."
+# en: I did not press the button.
+not_pressed = "Δεν πάτησα το κουμπί."
+# en: I can't tell whether it was paid.
+paid_or_not = "Δεν ξέρω αν έγινε η πληρωμή."
 
 [messages]
 # en: {count} message. Shall I send it?
@@ -1484,6 +1562,8 @@ cancel = "Ακύρωση"
 yes = "Ναι"
 # en: No
 no = "Όχι"
+# en: Paid: {amount}
+paid = "Πληρώθηκε: {amount}"
 
 # en: What did not work
 failure = "Τι δεν πέτυχε"
@@ -1565,6 +1645,68 @@ today = "{number}, σήμερα"
 yesterday = "{number}, χθες"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.87"]
+# en: Your Claude usage in the menu bar: turn it on in General
+new.claude_usage.does = "Χρήση του Claude στη γραμμή μενού: διακόπτης στα «Γενικά»"
+# en: The arrow shows when Dardo thinks, also between two steps
+better.arrow_thinks = "Το βέλος δείχνει πότε σκέφτεται, και ανάμεσα σε δύο βήματα"
+# en: In a form it knows what a list says, even one that looks empty
+better.reads_lists = "Σε φόρμες ξέρει τι έχει επιλεγεί σε λίστα, κι ας μοιάζει άδεια"
+
+[news."0.4.86"]
+# en: Buy it
+new.buy_it.says = "Αγόρασέ το"
+# en: A card: how much, and which shop
+new.buy_it.does = "Μια κάρτα λέει πόσο και σε ποιο κατάστημα"
+# en: At the last button of a shop
+new.buy_it.first = "Στο τελευταίο κουμπί ενός καταστήματος"
+# en: Only “yes, pay” pays: after a “yes” alone the words nod
+better.only_yes_pay = "Μόνο «ναι, πλήρωσέ το» πληρώνει: στο «ναι» κουνά τις λέξεις"
+# en: If the price changes while it waits, it asks again
+better.price_changes = "Αν αλλάξει η τιμή όσο περιμένει, ρωτά ξανά"
+# en: “Paid” shows only when the shop confirms the order
+better.shows_paid = "Γράφει «Πληρώθηκε» μόνο αφού επιβεβαιώσει το κατάστημα"
+
+[news."0.4.85"]
+# en: Go to the third
+new.go_to_third.says = "Πήγαινε στην τρίτη"
+# en: That tab: its number is enough
+new.go_to_third.does = "Αρκεί ο αριθμός της καρτέλας"
+# en: In the terminal
+new.go_to_third.first = "Στο τερματικό"
+# en: Go to the next one
+new.go_to_next.says = "Πήγαινε στην επόμενη"
+# en: “Go to the previous one” goes back
+new.go_to_next.does = "Το «προηγούμενη» πάει πίσω"
+# en: After going to a tab
+new.go_to_next.first = "Αφού πάτε σε μια καρτέλα"
+# en: It never pays a second time by itself: it asks you
+better.never_pays_again = "Δεν πληρώνει ποτέ δεύτερη φορά μόνο του: σας ρωτά"
+# en: A tab by its number: “tab three”, in all 14 languages
+better.tab_by_number = "Καρτέλες με αριθμό: «καρτέλα τρία», και στις 14 γλώσσες"
+# en: After a search it goes on at once
+better.after_a_search = "Μετά από μια αναζήτηση συνεχίζει αμέσως"
+
+[news."0.4.84"]
+# en: With two Anas it asks which one, also at “At once”
+better.which_ana = "Αν υπάρχουν δύο Άννες, ρωτά ποια, ακόμη και με το «Αμέσως»"
+
+[news."0.4.83"]
+# en: Yes to all
+new.yes_to_all.says = "Ναι σε όλα"
+# en: It asks no more about that request
+new.yes_to_all.does = "Δεν ρωτά άλλο για αυτό που ζητήσατε"
+# en: When it asks too much
+new.yes_to_all.first = "Όταν ρωτά συνέχεια"
+# en: “At once” no longer stops to ask at each step
+better.at_once_no = "Με το «Αμέσως» δεν ρωτά πια σε κάθε βήμα"
+# en: “Pay” in what you dictate to Claude is no payment any more
+better.pay_dictate_claude = "«Πλήρωσε» σε κείμενο για το Claude δεν είναι πια πληρωμή"
+# en: What you think of Claude’s work gets there with no question
+better.what_you_think = "Λέει στο Claude πώς βρίσκετε τη δουλειά του χωρίς να ρωτά"
+# en: It fills in Figma’s number fields without a stop at each
+better.fills_figma_s = "Γεμίζει αριθμητικά πεδία στο Figma χωρίς στάση στο καθένα"
 
 [news."0.4.82"]
 # en: Do what this note says
