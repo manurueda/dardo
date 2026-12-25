@@ -75,8 +75,10 @@ fn state(is: &Is) -> String {
         Is::Plan(sign_in) => sign_in.words().into(),
         Is::Service { key, address } => {
             let key = key.as_ref().map_or("no key".into(), |place| format!("key in {place}"));
-            let address = if address.is_some() { "" } else { ", no address" };
-            format!("{key}{address}")
+            match address {
+                Ok(_) => key,
+                Err(why) => format!("{key}, {why}"),
+            }
         }
         Is::Server(Found { models, .. }) => match models {
             Ok(models) => so_many(models.len()),

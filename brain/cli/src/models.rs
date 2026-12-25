@@ -7,7 +7,7 @@ use dardo_kernel::config::{Env, split_spec};
 use dardo_models::catalog::{Catalog, Listed, Vendor, load};
 use dardo_models::offers::look;
 use dardo_models::unknown;
-use dardo_providers::{At, Found, NoList, Offered, Provider, find};
+use dardo_providers::{Found, NoList, Offered, Provider, Where, find};
 
 use crate::args::Models;
 use crate::{Failure, runtime, tell, who};
@@ -81,7 +81,7 @@ fn line(vendor: &str, model: &Listed) -> String {
 
 async fn theirs(provider: &Provider, vision: bool, config: &Config) -> Result<Vec<String>, Failure> {
     let Provider { id, name, .. } = provider;
-    if provider.at == At::Program {
+    if provider.is_a_plan() {
         let start = provider.start.unwrap_or("MODEL");
         return Ok(vec![format!(
             "{name} has the models of your plan. Name the one that you want: dardo use {id}:MODEL, such as {id}:{start}"
@@ -126,8 +126,8 @@ fn offered(provider: &Provider, found: &Found, vision: bool) -> Result<Vec<Strin
 fn no_list(provider: &Provider, why: &NoList, address: &str) -> String {
     let Provider { id, name, .. } = provider;
     match why {
-        NoList::Address(why) => why.clone(),
-        NoList::Key(said) => format!("{name} wants a key, or another one than it got: dardo key {id} ({said})"),
+        NoList::Address(why) => provider.no_address(*why, Where::Terminal).to_string(),
+        NoList::Key { said, .. } => format!("{name} wants a key, or another one than it got: dardo key {id} ({said})"),
         NoList::Nobody => format!("nothing answers at {address}"),
         NoList::Status(_) | NoList::Other => format!(
             "{name} gives no list of its models at {address} ({why}). You can name one all the same: dardo use \
@@ -138,6 +138,8 @@ fn no_list(provider: &Provider, why: &NoList, address: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    use dardo_providers::NoAddress;
+
     use super::*;
 
     fn listed(id: &str, vision: bool, tools: bool, tested: bool) -> Listed {
@@ -228,8 +230,16 @@ mod tests {
         let groq = find("groq").unwrap();
         for (why, said) in [
             (
-                NoList::Key("HTTP 401".into()),
+                NoList::Key {
+                    was_sent: true,
+                    said: "HTTP 401".into(),
+                },
                 "Groq wants a key, or another one than it got: dardo key groq (HTTP 401)",
+            ),
+            (
+                NoList::Address(NoAddress::HasPassword),
+                "That address has a name or a password in it. Take it out, and give Dardo the key by itself. Type \
+                 “dardo use groq:MODEL --at ADDRESS” in a terminal, then start Dardo again.",
             ),
             (NoList::Nobody, "nothing answers at https://api.example/v1"),
             (

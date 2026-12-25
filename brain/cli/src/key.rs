@@ -9,7 +9,7 @@ use dardo_kernel::redact;
 use dardo_kernel::vault::Vault;
 use dardo_models::offers::look_with;
 use dardo_models::unknown;
-use dardo_providers::{NoList, Provider, find, key_in};
+use dardo_providers::{NoList, Provider, Where, find, key_in};
 
 use crate::args::Key;
 use crate::{Failure, hidden, runtime, tell};
@@ -25,7 +25,7 @@ pub fn run(args: Key, env: Env) -> Result<(), Failure> {
     let Some(typed) = hidden::line(&whose.asked())? else {
         return Ok(());
     };
-    let key = key_in(&typed).map_err(|why| Failure::Usage(format!("{why}. Nothing is saved")))?;
+    let key = typed_key(&typed).map_err(Failure::Usage)?;
     // Before anything can say it in an error.
     redact::remember([key.to_owned()]);
     let Some(tried) = runtime::run(tried(&whose, key, &config))? else {
@@ -37,6 +37,14 @@ pub fn run(args: Key, env: Env) -> Result<(), Failure> {
         tell(line);
     }
     Ok(())
+}
+
+fn typed_key(typed: &str) -> Result<&str, String> {
+    match key_in(typed) {
+        Ok(Some(key)) => Ok(key),
+        Ok(None) => Err("there was no key. Nothing is saved".into()),
+        Err(why) => Err(format!("{why} Nothing is saved.")),
+    }
 }
 
 #[derive(Debug, PartialEq)]
@@ -97,7 +105,7 @@ async fn tried(whose: &Whose, key: &str, config: &Config) -> Result<Option<Strin
     };
     let found = look_with(Some(key), provider, config, &Http::new()).await;
     match found.models {
-        Err(NoList::Key(said)) => Err(format!(
+        Err(NoList::Key { said, .. }) => Err(format!(
             "{} does not take this key, so it is not saved ({said})",
             whose.of
         )),
@@ -105,7 +113,10 @@ async fn tried(whose: &Whose, key: &str, config: &Config) -> Result<Option<Strin
             "Nobody has tried it: nothing answers at {}.",
             found.address
         ))),
-        Err(NoList::Address(why)) => Ok(Some(format!("Nobody has tried it: {why}."))),
+        Err(NoList::Address(why)) => {
+            let what_to_do = provider.no_address(why, Where::Terminal);
+            Ok(Some(format!("Nobody has tried it: {what_to_do}")))
+        }
         Ok(_) | Err(NoList::Status(_) | NoList::Other) => Ok(None),
     }
 }
@@ -164,11 +175,28 @@ mod tests {
                 "claude-code",
                 "Claude Code takes no key: it uses the plan that you have.",
             ),
-            ("supergrok", "Dardo cannot use SuperGrok and X Premium: "),
+            (
+                "supergrok",
+                "It is not clear yet whether other programs may use SuperGrok and X Premium. ",
+            ),
             ("nobody", "unknown provider vendor 'nobody'; known: "),
         ] {
             let said = whose(typed, &Config::default()).unwrap_err();
             assert!(said.starts_with(why), "{said}");
+        }
+    }
+
+    #[test]
+    fn what_is_no_key_is_not_saved() {
+        for (typed, key) in [
+            (" sk-abc\n", Ok("sk-abc")),
+            ("\n", Err("there was no key. Nothing is saved")),
+            (
+                "sk abc",
+                Err("That is no key: it has a space in it, or a sign that no key has. Nothing is saved."),
+            ),
+        ] {
+            assert_eq!(typed_key(typed), key.map_err(String::from));
         }
     }
 

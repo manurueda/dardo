@@ -9,7 +9,7 @@ use dardo_kernel::{Config, egress};
 use dardo_models::accounts::{self, Plan, Report};
 use dardo_models::first_model;
 use dardo_models::offers::look;
-use dardo_providers::{At, Found, NoList, Provider, Speaks};
+use dardo_providers::{At, Found, NoList, Provider, Speaks, Start};
 use dardo_speech::{HOW_TO_GET_ONE, MODELS, ServerState, Store, WhisperServer, find};
 
 /// For whoever just installed Dardo.
@@ -91,7 +91,7 @@ pub async fn access_to(spec: &str, config: &Config, http: &Http) -> Access {
         return Access::wrong(why);
     }
     let provider = dardo_providers::find(&split_spec(spec).0);
-    let accounts = match provider.is_some_and(|provider| provider.at == At::Program) {
+    let accounts = match provider.is_some_and(Provider::is_a_plan) {
         true => accounts::check(config).await,
         false => Report::default(),
     };
@@ -274,8 +274,8 @@ impl Computer<'_> {
     }
 }
 
-/// A server that the user runs, by what was found there. `start`: what starts it.
-fn server(server: &Provider, start: Option<&str>, model: &str, found: &Found) -> Access {
+/// A server that the user runs, by what was found there.
+fn server(server: &Provider, start: Start, model: &str, found: &Found) -> Access {
     let (id, name, address) = (server.id, server.name, &found.address);
     let state = match &found.models {
         Ok(models) if found.can_think() && !has(found, model) => {
@@ -291,7 +291,7 @@ fn server(server: &Provider, start: Option<&str>, model: &str, found: &Found) ->
     let problem = match &found.models {
         Ok(_) if found.can_think() => return Access::ready(state),
         Err(NoList::Address(why)) => return Access::wrong(why),
-        Err(NoList::Key(_)) => {
+        Err(NoList::Key { .. }) => {
             format!("runs on {name}, which wants a key, or another one than it got. Type dardo key {id}.")
         }
         Err(NoList::Status(404 | 405) | NoList::Other) => format!(
@@ -299,7 +299,10 @@ fn server(server: &Provider, start: Option<&str>, model: &str, found: &Found) ->
              is right, dardo doctor --ping says whether it works all the same."
         ),
         Ok(_) | Err(NoList::Nobody | NoList::Status(_)) => {
-            let start = start.map(|start| format!(" ({start})")).unwrap_or_default();
+            let start = match start {
+                Start::Command(command) => format!(" ({command})"),
+                Start::InItsWindow | Start::Unknown => String::new(),
+            };
             format!("runs on {name}, which is not serving any model at {address}. Start it{start} and load a model.")
         }
     };

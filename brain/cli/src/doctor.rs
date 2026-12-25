@@ -168,7 +168,11 @@ fn pinged(config: &Config, facts: &Facts) -> Vec<String> {
 }
 
 fn why_not(why: &ModelError) -> String {
-    why.to_string().chars().take(MAX_WHY).collect()
+    let said = match &why.trouble {
+        Some(trouble) => format!("{trouble} ({why})"),
+        None => why.to_string(),
+    };
+    said.chars().take(MAX_WHY).collect()
 }
 
 /// Why nobody can talk to it.
@@ -190,9 +194,12 @@ fn notes(config: &Config, app: Option<&App>, facts: &Facts) -> Vec<String> {
     let voice = voice(config, facts)
         .filter(|_| app.is_none())
         .map(|problem| format!("{problem} Only a front end of your own has a use for it: here you write."));
-    let app = app
-        .and_then(App::model)
-        .map(|model| format!("This is about a brain you start in this terminal. Dardo.app uses {model}, and no keys."));
+    let app = app.and_then(App::model).map(|model| {
+        format!(
+            "This is about a brain you start in this terminal. Dardo.app uses {model}, and of your keys only those \
+                 that dardo key saved."
+        )
+    });
     let checker = facts.decider.problem.as_ref().map(|problem| {
         let spec = &config.decider;
         format!("The safety checker {spec} {problem} Until then Dardo uses the offline 'local' checker or asks you.")
@@ -211,9 +218,8 @@ fn to_do(config: &Config, app: Option<&App>, facts: &Facts) -> Vec<String> {
     // Otherwise it is said already.
     if let (None, Some(Err(why))) = (&facts.planner.problem, &facts.ping) {
         let spec = &config.provider;
-        fixes.push(match why.trouble {
-            // It says what to do.
-            Some(_) => why_not(why),
+        fixes.push(match &why.trouble {
+            Some(trouble) => trouble.to_string(),
             None => format!("Check the ping result above for {spec}. Verify the model name and access."),
         });
     }
@@ -373,12 +379,14 @@ To fix (3):
   3. Check the ping result above for claude-code:claude-sonnet-5-6. Verify the model name and access."
         );
         // Whoever says what to do is a step by themselves.
-        let no_money = ModelError::other("Nothing is left to pay Groq with.").means(Trouble::Money);
+        let no_money = Trouble::NoMoney { of: "Groq" };
         let broke = Facts {
-            ping: Some(Err(no_money)),
+            ping: Some(Err(ModelError::other("HTTP 402").means(no_money.clone()))),
             ..facts
         };
-        assert!(end(&broke).ends_with("\n  3. Nothing is left to pay Groq with."));
+        let said = end(&broke);
+        assert!(said.contains(&format!(": FAIL, {no_money} (HTTP 402)\n")), "{said}");
+        assert!(said.ends_with(&format!("\n  3. {no_money}")), "{said}");
         // One that cannot work needs no second reason.
         let facts = Facts {
             planner: Access::stopped("x", "needs A_KEY."),
@@ -447,7 +455,7 @@ All good. The brain is running.";
     }
 
     #[test]
-    fn the_app_comes_first_and_uses_no_keys() {
+    fn the_app_comes_first_and_uses_only_saved_keys() {
         for (lacks, end) in [
             (vec![Lack::Screen], "To fix (1):\n  1. Dardo cannot see the screen. "),
             (vec![], "All good. Open Dardo.app and say “open Notes”."),
@@ -458,7 +466,7 @@ All good. The brain is running.";
             let (_, after) = after
                 .split_once("\n\nNote: This is about a brain you start in this terminal. ")
                 .unwrap();
-            let own = "Dardo.app uses openai:gpt-6-luna, and no keys.\n\n";
+            let own = "Dardo.app uses openai:gpt-6-luna, and of your keys only those that dardo key saved.\n\n";
             assert!(after.starts_with(&format!("{own}{end}")), "{after}");
         }
     }

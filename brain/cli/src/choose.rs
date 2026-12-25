@@ -5,9 +5,10 @@ use std::path::PathBuf;
 
 use dardo_http::Http;
 use dardo_kernel::Config;
-use dardo_kernel::config::{Env, user_file};
+use dardo_kernel::config::{Env, split_spec, user_file};
 use dardo_kernel::recipient::recipients;
 use dardo_models::choose::{Chosen, Unclear, choose};
+use dardo_providers::{Trouble, find};
 
 use crate::access::{Access, access_to};
 use crate::args::Use;
@@ -15,6 +16,8 @@ use crate::{Failure, runtime, tell};
 
 /// There is an app only for the Mac.
 pub const OF_THE_APP: &str = "Dardo.app goes by this too when it starts, unless you chose a model there.";
+/// So many of the models that there are.
+const SUCH_AS: usize = 5;
 
 pub fn run(args: Use, env: Env) -> Result<(), Failure> {
     let Some(lines) = runtime::run(chosen(args, env))? else {
@@ -31,7 +34,7 @@ async fn chosen(args: Use, env: Env) -> Result<Vec<String>, Failure> {
     let http = Http::new();
     let mut config = args.settings.clone().load(env.clone())?;
     let chosen = choose(&args.spec, args.at.as_deref(), &mut config, &http).await;
-    let chosen = chosen.map_err(said_why)?;
+    let chosen = chosen.map_err(|unclear| said_why(&args.spec, unclear))?;
     let file = args.settings.file.as_ref();
     chosen.write(&file.map_or_else(|| user_file(&env), PathBuf::from))?;
     let Chosen { spec, address } = chosen;
@@ -50,16 +53,20 @@ async fn chosen(args: Use, env: Env) -> Result<Vec<String>, Failure> {
     Ok(lines)
 }
 
-fn said_why(unclear: Unclear) -> Failure {
+/// `spec`: as they wrote it.
+fn said_why(spec: &str, unclear: Unclear) -> Failure {
     Failure::Usage(match unclear {
         Unclear::Wrong(why) => why.to_string(),
-        Unclear::Which { vendor, models } => {
-            let such_as = match &models[..] {
+        Unclear::Not(Trouble::WhichModel { models, .. }) => {
+            let vendor = split_spec(spec).0;
+            let id = find(&vendor).map_or(&*vendor, |provider| provider.id);
+            let such_as = match &models[..models.len().min(SUCH_AS)] {
                 [] => String::new(),
-                models => format!(", such as {}", models.join(", ")),
+                some => format!(", such as {}", some.join(", ")),
             };
-            format!("which model? Write it behind the name: dardo use {vendor}:MODEL{such_as}")
+            format!("which model? Write it behind the name: dardo use {id}:MODEL{such_as}")
         }
+        Unclear::Not(trouble) => trouble.to_string(),
     })
 }
 
@@ -144,19 +151,16 @@ mod tests {
 
     #[tokio::test]
     async fn where_only_the_user_can_choose_nothing_is_written() {
-        let several = models(&["a", "b"]).url("/v1");
+        let several = models(&["a", "b", "c", "d", "e", "f"]).url("/v1");
         let nobody = StubServer::start([]).url("/v1");
+        let away = format!("LM Studio does not answer at {nobody}. Is it running? Start its server in LM Studio.");
         for (spec, at, why) in [
             (
                 "lmstudio",
                 &several,
-                "which model? Write it behind the name: dardo use lmstudio:MODEL, such as a, b",
+                "which model? Write it behind the name: dardo use lmstudio:MODEL, such as a, b, c, d, e",
             ),
-            (
-                "lmstudio",
-                &nobody,
-                "which model? Write it behind the name: dardo use lmstudio:MODEL",
-            ),
+            ("lmstudio", &nobody, &away),
             ("claude-code", &nobody, "Claude Code is at no address"),
         ] {
             let (said, file) = used(spec, Some(at), &[]).await;
