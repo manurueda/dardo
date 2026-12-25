@@ -844,6 +844,9 @@ dependencies = [
 [[package]]
 name = "dardo-readme"
 version = "0.0.0"
+dependencies = [
+ "dardo-language",
+]
 
 [[package]]
 name = "dardo-realtime"

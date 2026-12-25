@@ -38,7 +38,7 @@ without its card until theirs are drawn (`PAYS` in `cards.js`).
 
 ## What to keep in mind
 
-- `{root}` in a link is the way to the root of the repository. `<br>` begins a new line, `*word*` in what Dardo says is what matters in it.
+- `{root}` in a link is the way to the root of the repository. `{windows}` is the number of languages that the windows of Dardo are in: the page counts them. `<br>` begins a new line, `*word*` in what Dardo says is what matters in it.
 - `write.sure` says how many letters of `write.heard` are bright: that far Dardo is sure of the words.
 - The pictures make room for long words by themselves. Look at them all the same.
 - Dardo's own letters are Latin. For all others the system has some: `--letters` in `pictures/kit.css` says which, and `--close` how close they stand.
