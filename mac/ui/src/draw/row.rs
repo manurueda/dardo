@@ -69,17 +69,17 @@ impl RowView {
             ControlView::new(control.clone(), alone.or(room), act, mtm)
         });
         let controls: Vec<ControlView> = controls.collect();
-        let words = said(&row, inside - beside(&row, &controls), act, mtm);
+        let place = place_of(&row);
+        // On a button it is drawn with the words.
+        let mark = row.mark.filter(|_| row.press.is_none());
+        let mark = mark.map(|mark| marks::make(mark, place == MarkPlace::Begins, mtm));
+        let words = said(&row, inside - beside(&row, mark.as_deref(), &controls), act, mtm);
         let note = Label::note(inside, mtm);
         if let Some(sign) = row.sign {
             let sign = signed(sign, mtm);
             line.addArrangedSubview(&sign);
             line.setCustomSpacing_afterView(IN - SIGN, &sign);
         }
-        let place = place_of(&row);
-        // On a button it is drawn with the words.
-        let mark = row.mark.filter(|_| row.press.is_none());
-        let mark = mark.map(|mark| marks::make(mark, place == MarkPlace::Begins, mtm));
         let marked = |here: MarkPlace| {
             if let Some(mark) = mark.as_ref().filter(|_| place == here) {
                 line.addArrangedSubview(mark);
@@ -316,11 +316,15 @@ fn is_head(row: &Row) -> bool {
     row.style == Style::Title && !row.controls.is_empty()
 }
 
-/// What the controls of a row take of the room for a sentence. Of anything else they
-/// cut what is too long.
-fn beside(row: &Row, controls: &[ControlView]) -> f64 {
-    let controls = controls.iter().filter(|_| row.wraps && !row.words.is_empty());
-    controls.map(|control| control.view.fittingSize().width + GAP).sum()
+/// What the mark and the controls of a row take of the room for a sentence. Of anything
+/// else they cut what is too long.
+fn beside(row: &Row, mark: Option<&Drawn>, controls: &[ControlView]) -> f64 {
+    if !row.wraps || row.words.is_empty() {
+        return 0.0;
+    }
+    let mark = mark.map(|mark| mark.intrinsicContentSize().width + GAP);
+    let controls = controls.iter().map(|control| control.view.fittingSize().width + GAP);
+    controls.chain(mark).sum()
 }
 
 fn signed(sign: Sign, mtm: MainThreadMarker) -> Retained<Drawn> {

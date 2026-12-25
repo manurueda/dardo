@@ -30,7 +30,7 @@ pub fn page(view: &View, own: &Own) -> Page {
         wrong,
         apart(last_orders(view, own, texts)),
         apart(last.collect()),
-        vec![foot(view, texts)],
+        foot(view, texts),
     ];
     Page(all.into_iter().flatten().collect())
 }
@@ -131,17 +131,19 @@ fn stay_behind(settings: &mut Settings, on: bool) {
 }
 
 /// Nobody has to look in the settings whether they are recorded: it is their
-/// voice, and that of whoever is near them.
-fn foot(view: &View, texts: &Texts) -> Row {
-    let row = match view.settings.records_voice && view.hears() {
-        true => label(texts.menu_box.records).marked(Mark::Runs, texts),
-        false => line(""),
-    };
-    let texts = &texts.menu_box;
+/// voice, and that of whoever is near them. That has a line of its own, for
+/// beside the buttons there is no room for it in most languages.
+fn foot(view: &View, all: &Texts) -> Vec<Row> {
+    let texts = &all.menu_box;
     let settings = button(texts.settings, |own| own.open(Window::Settings));
     let settings = settings.named(texts.open_the_settings);
     let quit = button(texts.quit, |own| own.todo.push(Todo::Quit));
-    row.with(settings).with(quit).loose()
+    let buttons = bare(settings).with(quit).loose();
+    if !view.settings.records_voice || !view.hears() {
+        return vec![buttons];
+    }
+    let records = label(texts.records).marked(Mark::Runs, all).wrapped().loose();
+    vec![records, buttons]
 }
 
 #[cfg(test)]
@@ -505,14 +507,12 @@ mod tests {
     fn it_says_that_it_records_them_for_as_long_as_it_does() {
         let says = |view: &View, records_voice| {
             let view = samples::with(view.clone(), |settings| settings.records_voice = records_voice);
-            let foot = shown(&view).0.pop().unwrap();
-            (foot.words, foot.mark)
+            let mut runs = shown(&view).0.into_iter().filter(|row| row.mark == Some(Mark::Runs));
+            runs.next().map(|row| row.words)
         };
-        let records = ("Recording your voice".to_owned(), Some(Mark::Runs));
-        assert_eq!(says(&ready(), true), records);
-        let nothing = (String::new(), None);
+        assert_eq!(says(&ready(), true).as_deref(), Some("Recording your voice"));
         for (view, on) in [(ready(), false), (muted(), true), (on_a_call(), true)] {
-            assert_eq!(says(&view, on), nothing, "{:?}", view.talk);
+            assert_eq!(says(&view, on), None, "{:?}", view.talk);
         }
     }
 }
