@@ -94,6 +94,21 @@ open_the_settings = "Apri le impostazioni"
 # en: Quit
 quit = "Esci"
 
+# en: Tokens today
+tokens = "Token di oggi"
+# en: {read} in, {written} out
+tokens_used = "{read} letti, {written} scritti"
+# en: {read} in, {written} out, about {cost}
+tokens_used_and_cost = "{read} letti, {written} scritti, circa {cost}"
+# en: ${number}
+tokens_cost = "{number} $"
+# en: {tokens} of what it read came from the cache.
+tokens_cached = "Di quello che ha letto, {tokens} venivano dalla cache."
+# en: At API prices.
+tokens_price = "Ai prezzi dell’API."
+# en: At API prices. Your plan covers it.
+tokens_price_on_a_plan = "Ai prezzi dell’API. È compreso nel tuo abbonamento."
+
 [light]
 # en: Lit: I hear you
 hears = "Accesa: ti sento"
@@ -152,6 +167,14 @@ no_sound = "Dal microfono non arriva nessun suono"
 microphone_stopped.short = "Il microfono si è fermato"
 # en: The microphone stopped: {why}.
 microphone_stopped.full = "Il microfono si è fermato: {why}."
+# en: it is gone
+microphone_is_gone = "non c’è più"
+# en: it does not open
+microphone_is_shut = "non si avvia"
+# en: no sound comes from it
+microphone_is_silent = "non trasmette nessun suono"
+# en: it gives sound in a format of its own
+microphone_is_strange = "trasmette il suono in un formato tutto suo"
 # en: Live waits for the microphone
 waits_for_microphone.short = "Aspetto che torni il microfono"
 # en: The microphone stopped: {why}. Live goes on when it is back.
@@ -162,6 +185,12 @@ waits_for_speech_model.short = "Aspetto ancora il mio modello vocale"
 waits_for_speech_model.full = "Il modello vocale sta arrivando. Questo Mac lo usa per scrivere quello che dici."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Il modello vocale non è arrivato: {why}. Riprovo da solo."
+# en: it needs {gigabytes} GB of free space on the disk
+speech_model_needs_room = "ha bisogno di {gigabytes} GB di spazio libero sul disco"
+# en: the connection broke
+speech_model_was_cut_off = "la connessione si è interrotta"
+# en: what came was not the model
+speech_model_was_another = "quello che è arrivato non era il modello"
 # en: Live stopped
 live_stopped = "Non ti ascolto più"
 # en: No model runs Live
@@ -176,6 +205,10 @@ keeps_voice_because = "Per ascoltarti sempre, {live} sentirebbe la tua voce, e t
 on_a_call = "{who} usa il microfono"
 # en: {who} uses the microphone. I'll listen again after that.
 hears_after_the_call = "{who} usa il microfono. Subito dopo torno ad ascoltarti."
+# en: A call
+a_call = "Una chiamata"
+# en: Another app
+another_app = "Un’altra app"
 
 # en: Listening
 listening = "Ti ascolto"
@@ -251,6 +284,29 @@ needs_an_account = "Dardo pensa con Claude Code. Accedi con il tuo abbonamento a
 # en: {why} Dardo thinks with Claude Code, which needs a paid Claude plan. Sign in again.
 did_not_sign_in = "{why} Dardo pensa con Claude Code, che richiede un abbonamento a pagamento a Claude. Accedi di nuovo."
 
+# en: Dardo does not find it.
+not_found = "Dardo non lo trova."
+# en: There is no bash here.
+no_bash = "Qui non c’è bash."
+# en: Its installer ended without it.
+ended_without_it = "Il suo programma di installazione è terminato senza installarlo."
+# en: This Mac does not reach claude.ai.
+unreachable = "Questo Mac non riesce a raggiungere claude.ai."
+# en: It takes too long.
+too_slow = "Ci mette troppo."
+# en: It does not start: {why}.
+does_not_start = "Non si avvia: {why}."
+# en: Nobody signed in.
+nobody_signed_in = "Nessuno ha fatto l’accesso."
+# en: Its installer says: {said}
+installer_says = "Il suo programma di installazione dice: {said}"
+# en: Its installer does not say why.
+installer_does_not_say = "Il suo programma di installazione non dice perché."
+# en: Claude Code says: {said}
+says = "Claude Code dice: {said}"
+# en: Claude Code does not say why.
+does_not_say = "Claude Code non dice perché."
+
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
 none_came = "macOS permette a Dardo di vedere il tuo schermo, ma non è arrivata nessuna immagine."
@@ -274,6 +330,15 @@ asked_again = "macOS non è riuscito a registrare lo schermo, e gliel’ho chies
 
 # en: I see your screen now.
 sees_now = "Ora vedo il tuo schermo."
+
+# en: macOS could not record the screen. Quit and open Dardo again.
+record_failed = "macOS non è riuscito a registrare lo schermo. Esci da Dardo e riaprilo."
+# en: The app that Dardo looks at shows no window.
+no_window = "L’app che Dardo sta guardando non mostra nessuna finestra."
+# en: The app that Dardo looks at is closed.
+app_ended = "L’app che Dardo stava guardando è chiusa."
+# en: macOS stopped it: {says}
+record_stopped = "macOS ha interrotto la registrazione dello schermo: {says}"
 
 # en: Allow Accessibility to share the screen
 needs_accessibility = "Attiva Accessibilità per condividere lo schermo"
@@ -432,6 +497,10 @@ large = "Grande"
 extra_large = "Molto grande"
 # en: Open at login
 at_login = "Apri al login"
+# en: Could not turn it on: {why}
+at_login_stays_off = "Impossibile attivarlo: {why}"
+# en: Could not turn it off: {why}
+at_login_stays_on = "Impossibile disattivarlo: {why}"
 # en: Approve it in System Settings > General > Login Items
 approve_login = "Consentilo in Impostazioni di Sistema > Generali > Elementi login"
 # en: Let other programs use Dardo
@@ -556,11 +625,15 @@ took = "Durata"
 control_twice = "Controllo due volte"
 # en: Esc twice
 esc_twice = "Esc due volte"
+# en: {key} twice
+twice = "{key} due volte"
 
 # en: Mute and unmute
 mutes = "Spegni e riaccendi il microfono"
 # en: Other keys…
 others = "Altri tasti…"
+# en: Press {drawn_keys}
+press = "Premi {drawn_keys}"
 # en: Cancel
 cancel = "Annulla"
 # en: Press Control twice to mute, and twice again to unmute. To say one thing while muted, keep it down the second time.
@@ -708,6 +781,8 @@ not_understood = "Non capito"
 without_words = "Senza parole"
 # en: {who}: {said}
 who_said = "{who}: {said}"
+# en: Another program
+another_program = "Un altro programma"
 # en: {count} hidden letter
 hidden.one = "{count} lettera nascosta"
 # en: {count} hidden letters
@@ -912,6 +987,553 @@ seconds = "{number} s"
 minutes = "{number} min"
 # en: {number} h
 hours = "{number} h"
+
+[asks]
+# en: Close this tab
+close_tab = "Chiudo questa scheda"
+# en: Close the window
+close_window = "Chiudo la finestra"
+# en: Close all windows
+close_windows = "Chiudo tutte le finestre"
+# en: Quit {app}
+quit = "Esco da {app}"
+# en: Quit this app
+quit_this = "Esco da questa app"
+
+# en: Delete {it}
+delete = "Elimino {it}"
+# en: Delete it
+delete_it = "Lo elimino"
+# en: Delete what is selected
+delete_selected = "Elimino quello che è selezionato"
+# en: Delete the text
+delete_text = "Elimino il testo"
+# en: Remove {it}
+remove = "Rimuovo {it}"
+# en: Remove it
+remove_it = "Lo rimuovo"
+# en: Empty the trash
+empty_trash = "Svuoto il Cestino"
+
+# en: Pay {amount}
+pay = "Pago {amount}"
+# en: Pay {amount} to {who}
+pay_to = "Pago {amount} a {who}"
+# en: Make the payment
+pay_it = "Faccio il pagamento"
+# en: Buy it
+buy_it = "Lo compro"
+# en: Place the order
+order_it = "Faccio l’ordine"
+
+# en: Send {amount}
+send = "Invio {amount}"
+# en: Send it
+send_it = "Lo invio"
+# en: Send the mail
+send_mail = "Invio la mail"
+# en: Send the message
+send_message = "Invio il messaggio"
+# en: Send the message to {who}
+send_message_to = "Invio il messaggio a {who}"
+# en: Send the money
+send_money = "Invio i soldi"
+# en: Send what is in {field}
+send_written = "Invio quello che è scritto in {field}"
+# en: Publish it
+publish = "Lo pubblico"
+
+# en: Run {command}
+run = "Eseguo {command}"
+# en: Run the command
+run_written = "Eseguo il comando"
+
+# en: Sign in
+sign_in = "Faccio l’accesso"
+# en: Type your password
+type_password = "Scrivo la tua password"
+# en: Cancel the subscription
+leave = "Disdico l’abbonamento"
+
+# en: Press {it}
+press = "Premo {it}"
+# en: Press something in {place}
+press_near = "Premo qualcosa in {place}"
+# en: Confirm what is on the screen
+confirm = "Confermo quello che c’è sullo schermo"
+# en: Press something without a name
+press_unnamed = "Premo qualcosa che non ha un nome"
+# en: Press something that may delete
+may_delete = "Premo in un punto che potrebbe eliminare qualcosa"
+# en: Press something that may pay
+may_pay = "Premo in un punto che potrebbe far partire un pagamento"
+# en: Press something that may send
+may_send = "Premo in un punto che potrebbe inviare qualcosa"
+
+# en: Turn on {it}
+turn_on = "Attivo {it}"
+# en: Turn off {it}
+turn_off = "Disattivo {it}"
+
+# en: Open {it}
+open = "Apro {it}"
+# en: Open the menu of {it}
+open_menu = "Apro il menu di {it}"
+# en: Open the Run box
+open_run = "Apro la finestra Esegui"
+# en: Drop it on {it}
+drop = "Lo rilascio su {it}"
+# en: Type {text}
+types = "Scrivo {text}"
+# en: Use a keyboard shortcut
+shortcut = "Uso un’abbreviazione da tastiera"
+# en: Go on
+go_on = "Continuo"
+
+# en: {does} in {place}
+in_place = "{does} in {place}"
+# en: {does} and send it
+and_send = "{does} e lo invio"
+# en: {does} in Dardo
+in_dardo = "{does} in Dardo"
+
+# en: {does}?
+asked = "{does}?"
+# en: {question} Say {pays}
+pay_first = "{question} Di’ {pays}"
+# en: To pay, say {pays}. {question}
+pay_again = "Per pagare, di’ {pays}. {question}"
+# en: To pay, say {pays}
+to_pay = "Per pagare, di’ {pays}"
+# en: I paid nothing: the payment is no longer on the screen.
+nothing_paid = "Non ho pagato nulla: il pagamento non è più sullo schermo."
+
+# en: I heard {heard}. {question}
+heard = "Ho sentito {heard}. {question}"
+# en: {yes} or {no}?
+yes_or_no = "{yes} o {no}?"
+
+# en: Forget all that you told me to remember?
+forget_all = "Dimentico tutto quello che mi hai detto di ricordare?"
+
+[messages]
+# en: {count} message. Shall I send it?
+send.one = "{count} messaggio. Lo invio?"
+# en: {count} messages. Shall I send them?
+send.other = "{count} messaggi. Li invio?"
+# en: {count} message is left. Shall I send it?
+left.one = "Resta {count} messaggio. Lo invio?"
+# en: {count} messages are left. Shall I send them?
+left.other = "Restano {count} messaggi. Li invio?"
+# en: {count} message is left, to {who}. Shall I send it?
+left_to.one = "Resta {count} messaggio, per {who}. Lo invio?"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.other = "Restano {count} messaggi, per {who}. Li invio?"
+# en: An account can be limited for writing nearly the same to many strangers.
+to_many = "Un account può essere limitato se scrive quasi la stessa cosa a molti sconosciuti."
+# en: The message still waits. Shall I send it?
+still_waits = "Il messaggio aspetta ancora. Lo invio?"
+# en: The messages still wait. Shall I send them?
+still_wait = "I messaggi aspettano ancora. Li invio?"
+
+[counts]
+# en: {done} of {count} step done
+steps.one = "Passaggi fatti: {done} su {count}"
+# en: {done} of {count} steps done
+steps.other = "Passaggi fatti: {done} su {count}"
+# en: {done} of {count} message sent
+messages.one = "Messaggi inviati: {done} su {count}"
+# en: {done} of {count} messages sent
+messages.other = "Messaggi inviati: {done} su {count}"
+
+# en: {count} skipped
+skipped.one = "{count} saltato"
+# en: {count} skipped
+skipped.other = "{count} saltati"
+# en: {count} did not work
+failed.one = "{count} non riuscito"
+# en: {count} did not work
+failed.other = "{count} non riusciti"
+# en: {count} not done
+not_done.one = "{count} non fatto"
+# en: {count} not done
+not_done.other = "{count} non fatti"
+# en: {count} not sent
+not_sent.one = "{count} non inviato"
+# en: {count} not sent
+not_sent.other = "{count} non inviati"
+# en: {how_many}: {names}
+which = "{how_many}: {names}"
+# en: {names} ({why})
+because = "{names} ({why})"
+# en: {counts}.
+all = "{counts}."
+# en: Say “go on” and I go on from there.
+go_on = "Di’ “continua” e riprendo da lì."
+
+[not_done]
+# en: {title} did not run: {why}
+did_not_run = "{title} non ha funzionato: {why}"
+
+# en: the field does not take the keys
+field_takes_no_keys = "il campo non reagisce ai tasti"
+# en: Claude Code has not reacted to the last answer yet
+no_reaction = "Claude Code non ha ancora reagito all’ultima risposta"
+# en: the app asks something first
+asks_first = "prima l’app chiede qualcosa"
+# en: it would bring its app to the front
+comes_to_the_front = "la sua app passerebbe in primo piano"
+# en: this app cannot do that
+cannot_do_that = "questa app non può farlo"
+# en: Claude Code is compacting its conversation
+compacting = "Claude Code sta riassumendo la sua conversazione"
+# en: the clipboard did not take it
+not_copied = "non è arrivato negli appunti"
+# en: there are too many drawings already
+too_many_drawings = "ci sono già troppi disegni"
+# en: nothing is drawn over a password
+over_a_password = "sopra una password non si disegna nulla"
+# en: it is disabled right now
+disabled = "al momento è disattivato"
+# en: Guide mode never acts; switch to Background or Drive to run it
+guide_mode = "la modalità Guide non agisce mai; passa a Background o a Drive per farlo"
+# en: interrupted
+interrupted = "interrotto"
+# en: that mode is not available
+no_such_mode = "questa modalità non è disponibile"
+# en: no menu has that
+no_such_command = "non c’è in nessun menu"
+# en: the terminal does not show the text
+not_shown = "il terminale non mostra il testo"
+# en: nothing there has these words
+no_such_words = "lì nulla contiene queste parole"
+# en: no tab or window by that name
+no_such_tab = "nessuna scheda e nessuna finestra si chiama così"
+# en: there is only {count} tab
+only_tabs.one = "c’è solo {count} scheda"
+# en: there are only {count} tabs
+only_tabs.other = "ci sono solo {count} schede"
+# en: there is no app to do it in
+no_app = "non c’è un’app in cui farlo"
+# en: it is still open
+still_open = "è ancora aperto"
+# en: it does not reach an app in the background
+not_behind = "non raggiunge un’app in background"
+# en: the tab is not where it was dropped
+not_moved = "la scheda non è dove è stata rilasciata"
+# en: nobody can tell whether the text is there
+not_seen = "non si può sapere se il testo è lì"
+# en: no app asks anything
+nothing_asks = "nessuna app sta chiedendo qualcosa"
+# en: this session only acts in its target app
+another_app = "questa sessione agisce solo nella sua app"
+# en: that place is covered, or outside of the app
+covered = "quel punto è coperto, o è fuori dall’app"
+# en: it did not open
+did_not_open = "non si è aperto"
+# en: check the link or mail address
+wrong_address = "controlla il link o l’indirizzo email"
+# en: the address is too long
+long_address = "l’indirizzo è troppo lungo"
+# en: no app, folder or file by that name
+not_found = "nessuna app, cartella o file con questo nome"
+# en: only HTTP, HTTPS and mailto drafts are supported
+other_links = "sono accettati solo link HTTP e HTTPS e bozze mailto"
+# en: it takes too long to open
+slow_to_open = "ci mette troppo ad aprirsi"
+# en: the field does not show the new text
+not_replaced = "il campo non mostra il testo nuovo"
+# en: the text in the field cannot be selected
+not_selected = "il testo del campo non si può selezionare"
+# en: the screen changed; try again
+screen_changed = "lo schermo è cambiato; riprova"
+# en: the text is still in its field
+still_there = "il testo è ancora nel suo campo"
+# en: it did not come to the front
+not_in_front = "non è passato in primo piano"
+# en: another app came to the front
+another_app_came = "un’altra app è passata in primo piano"
+# en: its app is not in front
+app_not_in_front = "la sua app non è in primo piano"
+
+# en: click where the text goes, and say it again
+no_place = "clicca dove va il testo, e dillo di nuovo"
+# en: I see no button of that name, or more than one
+no_button = "non vedo nessun pulsante con questo nome, o ce n’è più di uno"
+# en: I see no switch of that name, or more than one
+no_switch = "non vedo nessun interruttore con questo nome, o ce n’è più di uno"
+# en: stopped
+stopped = "fermato"
+# en: blocked by the safety gate
+denied = "bloccato dal controllo di sicurezza"
+# en: you said something else
+answered = "hai detto un’altra cosa"
+
+# en: Point at what to click, then hold the talk keys and say “click”: the pointer is not over the screen Dardo sees.
+no_pointer = "Porta il puntatore sul punto da cliccare, poi tieni premuti i tasti del microfono e di’ “clicca”: il puntatore non è sullo schermo che Dardo vede."
+# en: No picture of the screen came, so I could not do that.
+no_picture = "Non è arrivata nessuna immagine dello schermo, quindi non ho potuto farlo."
+# en: Nothing was done: the app has stopped sending the screen.
+held = "Non è stato fatto nulla: l’app non invia più lo schermo."
+# en: You went on elsewhere, so I did not type this.
+went_on = "Hai continuato altrove, quindi non ho scritto questo."
+
+[shortcuts]
+# en: Got it. Say **{says}** any time.
+got_it = "Ricevuto. Di’ **{says}** quando vuoi."
+# en: {says} means {means}. Change it?
+change_it = "{says} vuol dire {means}. Lo cambio?"
+# en: {says} already means {means}.
+already_means = "{says} vuol già dire {means}."
+# en: {says} already does something else, so pick another word.
+does_something_else = "{says} fa già un’altra cosa: scegli un’altra parola."
+
+[gave_up]
+# en: I did the same three times and got nowhere, so I stopped.
+same_thing = "Ho fatto la stessa cosa tre volte senza arrivare a nulla, quindi mi sono fermato."
+# en: What I want to press keeps moving or is gone, so I stopped.
+moves = "Quello che voglio premere continua a spostarsi o è sparito, quindi mi sono fermato."
+# en: What I have to press stays grey, so I stopped.
+is_grey = "Quello che devo premere resta grigio, quindi mi sono fermato."
+# en: I do not find what I need there, so I stopped.
+is_missing = "Lì non trovo quello che mi serve, quindi mi sono fermato."
+# en: The text that I write does not get into its field, so I stopped.
+takes_no_text = "Il testo che scrivo non entra nel suo campo, quindi mi sono fermato."
+# en: The text does not go out of its field, so I stopped.
+stays_there = "Il testo non esce dal suo campo, quindi mi sono fermato."
+# en: What I was waiting for did not come, so I stopped.
+never_comes = "Quello che aspettavo non è arrivato, quindi mi sono fermato."
+# en: Nothing that I tried there worked, so I stopped.
+nothing_works = "Nulla di quello che ho provato lì ha funzionato, quindi mi sono fermato."
+# en: Stopped after {count} step.
+steps.one = "Mi sono fermato dopo {count} passaggio."
+# en: Stopped after {count} steps.
+steps.other = "Mi sono fermato dopo {count} passaggi."
+# en: It took too long, so I stopped.
+too_late = "Ci voleva troppo tempo, quindi mi sono fermato."
+# en: A step did not work, so I stopped.
+a_step_failed = "Un passaggio non ha funzionato, quindi mi sono fermato."
+# en: I no longer see the screen, so I stopped.
+sees_nothing = "Non vedo più lo schermo, quindi mi sono fermato."
+# en: Something broke, so I stopped.
+broke = "Qualcosa è andato storto, quindi mi sono fermato."
+# en: I could not confirm that it is done.
+unverified = "Non ho potuto verificare che sia fatto."
+# en: Not verified: {claim}
+not_verified = "Non verificato: {claim}"
+
+# en: The model gave no answer to that. Try saying it another way.
+no_answer = "Il modello non ha dato nessuna risposta. Prova a dirlo in un altro modo."
+# en: The model failed: {cause}
+model_failed = "Il modello non ha funzionato: {cause}"
+# en: Check your key for this service.
+check_the_key = "Controlla la tua chiave per questo servizio."
+# en: Wait a minute, then try again.
+wait_a_minute = "Aspetta un minuto, poi riprova."
+# en: Try again in a minute.
+try_in_a_minute = "Riprova tra un minuto."
+# en: Check your connection or proxy, then try again.
+check_the_connection = "Controlla la connessione o il proxy, poi riprova."
+# en: Try again, or pick another model.
+pick_another_model = "Riprova, o scegli un altro modello."
+# en: The model on this computer is too slow: pick a smaller model.
+slow_model = "Il modello di questo computer è troppo lento: scegline uno più piccolo."
+# en: The model on this computer is too slow for this screenshot size: start the Linux client with --max-width 1280 to send smaller screenshots, or pick a smaller model.
+slow_model_on_linux = "Il modello di questo computer è troppo lento per screenshot di queste dimensioni: avvia il client Linux con --max-width 1280 per inviarne di più piccoli, o scegli un modello più piccolo."
+
+[meanwhile]
+# en: I heard you. Claude is slow.
+slow = "Ti ho sentito. Claude ci mette un po’."
+# en: No internet. I'll go on when it's back.
+offline = "Niente internet. Continuo appena torna."
+# en: Stopped
+stopped = "Fermato"
+# en: Say {drawn_word} to cancel
+say_to_cancel = "Di’ {drawn_word} per annullare"
+# en: Press {drawn_keys} to cancel
+press_to_cancel = "Premi {drawn_keys} per annullare"
+# en: Canceled
+canceled = "Annullato"
+
+# en: Claude Code is busy: it is in the queue and goes by itself.
+queued = "Claude Code è occupato: il messaggio è nella sua coda e parte da solo."
+# en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
+compacting = "Claude Code sta riassumendo la conversazione, e finché non ha finito non legge nulla. Poi il tuo messaggio parte da solo, e te lo dico."
+# en: It has not gone yet: Claude Code still has it in the box.
+not_gone = "Non è ancora partito: è ancora nella casella di testo di Claude Code."
+# en: I have answered, but Claude Code has not reacted yet.
+no_reaction = "Ho risposto, ma Claude Code non ha ancora reagito."
+# en: Claude Code has your message now.
+gone = "Ora Claude Code ha il tuo messaggio."
+
+# en: It is open.
+is_open = "È aperto."
+# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
+is_open_behind = "È aperto, ma dietro le tue finestre. Per vederlo, disattiva “Lavora dietro le mie finestre” nel menu di Dardo."
+
+# en: I copied a picture to your clipboard. It replaced what you had copied before.
+copied_a_picture = "Ho copiato un’immagine nei tuoi appunti. Ha sostituito quello che avevi copiato prima."
+
+# en: Nothing failed, so I send nothing.
+nothing_failed = "Nulla è andato storto, quindi non invio nulla."
+# en: It’s public. Read it, then press Create.
+read_the_report = "È pubblico. Leggilo, poi premi Create."
+
+[went_wrong]
+# en: Took too long, so I stopped
+too_slow = "Troppo tempo, quindi mi sono fermato"
+# en: Stuck on the same step, so I stopped
+same_step = "Bloccato in un punto, mi sono fermato"
+# en: Ran out of steps before finishing
+many_steps = "Troppi passaggi, e non è finito"
+# en: Done, but I could not confirm it
+not_confirmed = "Fatto, ma non ho potuto verificarlo"
+# en: That command did not run
+did_not_run = "Questo comando non ha funzionato"
+# en: Another agent is acting
+another_agent = "Un altro agente sta agendo"
+# en: I could not begin
+cannot_begin = "Non ho potuto iniziare"
+# en: I could not hear that
+not_heard = "Non ho sentito bene"
+# en: This model only replays a script
+only_a_script = "Questo modello ripete solo uno script"
+# en: That did not work
+did_not_work = "Non ha funzionato"
+
+[refused]
+# en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
+another_agent = "Un altro agente di Dardo sta agendo su questo computer. Prima fermalo (Esc due volte, o Ferma nell’app), poi riprova."
+# en: Dardo cannot write in your home folder ({why}), so it does nothing. Make it writable, then try again.
+home_is_closed = "Dardo non può scrivere nella tua cartella Inizio ({why}), quindi non fa nulla. Consenti la scrittura in quella cartella, poi riprova."
+# en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
+only_a_script = "Questo modello ripete solo uno script, e soltanto in simulazione. Indicane uno vero come provider in ~/.config/dardo/config.toml."
+
+[hearing]
+# en: No speech heard
+nothing = "Non ho sentito nulla"
+# en: No audio: hold the talk keys
+no_sound = "Nessun suono: tieni premuti i tasti"
+# en: Still transcribing, try again
+still_busy = "Sto ancora trascrivendo, riprova"
+# en: Too long ({seconds} s). Say it in parts.
+too_long = "Troppo lungo ({seconds} s). Dillo a pezzi."
+# en: I heard you, but could not start it.
+not_started = "Ho sentito, ma non è partito nulla."
+# en: No key for the speech service.
+no_key = "Manca la chiave del servizio vocale."
+# en: The talk keys have no speech model.
+no_model = "I tasti non hanno un modello vocale."
+# en: On-device speech failed. Say it again.
+local_failed = "Questo Mac non ci è riuscito. Ridillo."
+# en: Transcription failed. Say it again.
+failed = "Trascrizione non riuscita. Ridillo."
+# en: Transcription failed (HTTP {code}).
+answered = "Trascrizione non riuscita (HTTP {code})."
+# en: Speech service timed out. Try again.
+timed_out = "Servizio vocale troppo lento. Riprova."
+# en: Cannot reach the speech service.
+unreachable = "Il servizio vocale è irraggiungibile."
+# en: Speech service connection failed.
+lost = "Connessione al servizio vocale persa."
+
+[terminal]
+# en: {what} in {seconds} s. Type {no} to stop it.
+goes_by_itself = "{what} tra {seconds} s. Scrivi {no} per annullare."
+# en: {question} or {no}:
+pay_or_no = "{question} o {no}:"
+# en: {question} {yes} or {no}:
+yes_or_no = "{question} {yes} o {no}:"
+# en: Type {yes} or {no}.
+type_yes_or_no = "Scrivi {yes} o {no}."
+# en: Click the window that it works in. It goes on in {seconds} s.
+go_back = "Clicca sulla finestra in cui lavora. Continua tra {seconds} s."
+# en: not done: the window that it works in did not come back to the front
+did_not_go_back = "non fatto: la finestra in cui lavora non è tornata in primo piano"
+# en: It stopped because you used the mouse or the keyboard.
+took_over = "Si è fermato perché hai usato il mouse o la tastiera."
+
+[on_screen]
+# en: Dismiss it (Esc)
+dismiss_failure = "Chiudi (Esc)"
+# en: Dismiss the answer (Esc)
+dismiss_answer = "Chiudi la risposta (Esc)"
+# en: Copy the answer
+copy_answer = "Copia la risposta"
+# en: Opens GitHub with what happened written there, for you to read and send
+opens_github = "Apre GitHub con scritto quello che è successo: lo leggi e lo invii tu"
+# en: Dismiss the list
+dismiss_list = "Chiudi la lista"
+# en: Hide it (Dardo still does it)
+hide_list = "Nascondila (Dardo continua)"
+# en: Erase this drawing
+erase = "Cancella questo disegno"
+# en: Erase drawings in this window
+erase_in_window = "Cancella i disegni in questa finestra"
+# en: Erase all drawings
+erase_all = "Cancella tutti i disegni"
+
+[spoken]
+# en: Dardo: {says}
+dardo = "Dardo: {says}"
+# en: Dardo: {says}. {more}
+dardo_and_more = "Dardo: {says}. {more}"
+# en: Dardo is idle
+idle = "Dardo non sta facendo nulla"
+# en: Stop
+stop = "Ferma"
+# en: Cancel
+cancel = "Annulla"
+# en: Yes
+yes = "Sì"
+# en: No
+no = "No"
+
+# en: What did not work
+failure = "Che cosa non ha funzionato"
+# en: Dardo's answer
+answer = "La risposta di Dardo"
+# en: Dardo's list
+list = "La lista di Dardo"
+# en: What was on the screen
+picture = "Che cosa c’era sullo schermo"
+# en: Dardo note: {says}
+note = "Nota di Dardo: {says}"
+
+# en: To do: {what}
+to_do = "Da fare: {what}"
+# en: Done: {what}
+done = "Fatto: {what}"
+# en: {what}, {how_far}
+line = "{what}, {how_far}"
+# en: done
+is_done = "fatto"
+# en: in progress
+goes_on = "in corso"
+# en: waiting
+waits = "in attesa"
+# en: skipped
+is_skipped = "saltato"
+# en: did not work
+did_not_work = "non riuscito"
+# en: new
+is_new = "nuovo"
+# en: Done
+marked_done = "Fatto"
+# en: Goes on
+marked_goes_on = "In corso"
+# en: Not done
+marked_not_done = "Non fatto"
+
+[macos]
+# en: It listens until you mute it. Your voice stays on this Mac.
+microphone = "Ascolta finché non gli spegni il microfono. La tua voce resta su questo Mac."
+# en: When your speech setting cannot transcribe a push to talk, Dardo uses Apple's speech recognition on this Mac. Nothing is sent for it.
+speech = "Quando la tua impostazione vocale non può trascrivere quello che dici con i tasti del microfono, Dardo usa il riconoscimento vocale di Apple su questo Mac. Per questo non viene inviato nulla."
+# en: Dardo looks at your screen so it can see what you ask about and check its own work.
+screen = "Dardo guarda il tuo schermo per vedere di che cosa parli e per controllare il proprio lavoro."
+# en: Dardo uses Accessibility to press buttons and type in apps for you, and to stop the moment you touch the mouse or keyboard.
+accessibility = "Dardo usa Accessibilità per premere pulsanti e scrivere nelle app al posto tuo, e per fermarsi appena tocchi il mouse o la tastiera."
 
 [menu]
 # en: Settings…

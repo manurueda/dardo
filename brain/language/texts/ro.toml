@@ -93,6 +93,21 @@ open_the_settings = "Deschideți configurările"
 # en: Quit
 quit = "Ieșire"
 
+# en: Tokens today
+tokens = "Tokenuri astăzi"
+# en: {read} in, {written} out
+tokens_used = "{read} citite, {written} scrise"
+# en: {read} in, {written} out, about {cost}
+tokens_used_and_cost = "{read} citite, {written} scrise, cam {cost}"
+# en: ${number}
+tokens_cost = "{number} $"
+# en: {tokens} of what it read came from the cache.
+tokens_cached = "Din ce a citit, {tokens} au venit din memoria cache."
+# en: At API prices.
+tokens_price = "La prețurile API-ului."
+# en: At API prices. Your plan covers it.
+tokens_price_on_a_plan = "La prețurile API-ului. Abonamentul dvs. acoperă costul."
+
 [light]
 # en: Lit: I hear you
 hears = "Aprinsă: vă aud"
@@ -151,6 +166,14 @@ no_sound = "Niciun sunet de la microfon"
 microphone_stopped.short = "Microfonul s-a oprit"
 # en: The microphone stopped: {why}.
 microphone_stopped.full = "Microfonul s-a oprit: {why}."
+# en: it is gone
+microphone_is_gone = "nu mai este conectat"
+# en: it does not open
+microphone_is_shut = "nu pornește"
+# en: no sound comes from it
+microphone_is_silent = "nu vine niciun sunet de la el"
+# en: it gives sound in a format of its own
+microphone_is_strange = "dă sunetul într-un format propriu"
 # en: Live waits for the microphone
 waits_for_microphone.short = "Aștept să revină microfonul"
 # en: The microphone stopped: {why}. Live goes on when it is back.
@@ -161,6 +184,12 @@ waits_for_speech_model.short = "Îmi aștept încă modelul vocal"
 waits_for_speech_model.full = "Modelul vocal este pe drum. Cu el, acest Mac scrie ce spuneți."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Modelul vocal nu a sosit: {why}. Încerc din nou singur."
+# en: it needs {gigabytes} GB of free space on the disk
+speech_model_needs_room = "are nevoie de {gigabytes} GB de spațiu liber pe disc"
+# en: the connection broke
+speech_model_was_cut_off = "conexiunea s-a întrerupt"
+# en: what came was not the model
+speech_model_was_another = "ce a sosit nu era modelul"
 # en: Live stopped
 live_stopped = "Nu vă mai ascult"
 # en: No model runs Live
@@ -175,6 +204,10 @@ keeps_voice_because = "Ca să vă asculte tot timpul, {live} v-ar auzi vocea, ia
 on_a_call = "{who} folosește microfonul"
 # en: {who} uses the microphone. I'll listen again after that.
 hears_after_the_call = "{who} folosește microfonul. Vă ascult din nou imediat după aceea."
+# en: A call
+a_call = "Un apel"
+# en: Another app
+another_app = "Altă aplicație"
 
 # en: Listening
 listening = "Vă ascult"
@@ -250,6 +283,29 @@ needs_an_account = "Dardo gândește cu Claude Code. Conectați-vă cu abonament
 # en: {why} Dardo thinks with Claude Code, which needs a paid Claude plan. Sign in again.
 did_not_sign_in = "{why} Dardo gândește cu Claude Code, care necesită un abonament Claude plătit. Conectați-vă din nou."
 
+# en: Dardo does not find it.
+not_found = "Dardo nu îl găsește."
+# en: There is no bash here.
+no_bash = "Aici nu există bash."
+# en: Its installer ended without it.
+ended_without_it = "Programul lui de instalare s-a încheiat fără să-l instaleze."
+# en: This Mac does not reach claude.ai.
+unreachable = "Acest Mac nu ajunge la claude.ai."
+# en: It takes too long.
+too_slow = "Durează prea mult."
+# en: It does not start: {why}.
+does_not_start = "Nu pornește: {why}."
+# en: Nobody signed in.
+nobody_signed_in = "Nu s-a conectat nimeni."
+# en: Its installer says: {said}
+installer_says = "Programul lui de instalare spune: {said}"
+# en: Its installer does not say why.
+installer_does_not_say = "Programul lui de instalare nu spune de ce."
+# en: Claude Code says: {said}
+says = "Claude Code spune: {said}"
+# en: Claude Code does not say why.
+does_not_say = "Claude Code nu spune de ce."
+
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
 none_came = "macOS îi permite lui Dardo să vă vadă ecranul, dar nu a sosit nicio imagine."
@@ -275,6 +331,15 @@ asked_again = "macOS nu a reușit să înregistreze ecranul, iar eu am cerut din
 
 # en: I see your screen now.
 sees_now = "Acum vă văd ecranul."
+
+# en: macOS could not record the screen. Quit and open Dardo again.
+record_failed = "macOS nu a putut înregistra ecranul. Închideți Dardo și redeschideți-l."
+# en: The app that Dardo looks at shows no window.
+no_window = "Aplicația la care se uită Dardo nu afișează nicio fereastră."
+# en: The app that Dardo looks at is closed.
+app_ended = "Aplicația la care se uita Dardo este închisă."
+# en: macOS stopped it: {says}
+record_stopped = "macOS a oprit înregistrarea ecranului: {says}"
 
 # en: Allow Accessibility to share the screen
 needs_accessibility = "Activați Accesibilitate ca să partajați ecranul"
@@ -433,6 +498,10 @@ large = "Mare"
 extra_large = "Foarte mare"
 # en: Open at login
 at_login = "Deschideți la login"
+# en: Could not turn it on: {why}
+at_login_stays_off = "Nu s-a putut activa: {why}"
+# en: Could not turn it off: {why}
+at_login_stays_on = "Nu s-a putut dezactiva: {why}"
 # en: Approve it in System Settings > General > Login Items
 approve_login = "Aprobați în Configurări sistem > General > Lansare la login"
 # en: Let other programs use Dardo
@@ -506,6 +575,12 @@ read_what_is_sent = "Citiți ce se trimite"
 add_a_word = "Adăugați un cuvânt"
 # en: Add a shortcut
 add_a_shortcut = "Adăugați o scurtătură"
+# en: When I say {says}, {means}
+when_i_say = "Când spun {says}, {means}"
+# en: mail
+like_says = "mail"
+# en: open Gmail
+like_means = "open Gmail"
 # en: Write it like this: {example}
 write_like = "Scrieți-o așa: {example}"
 # en: “One”, “two”, “three” …
@@ -555,11 +630,15 @@ took = "Durată"
 control_twice = "Control de două ori"
 # en: Esc twice
 esc_twice = "Esc de două ori"
+# en: {key} twice
+twice = "{key} de două ori"
 
 # en: Mute and unmute
 mutes = "Opriți și porniți microfonul"
 # en: Other keys…
 others = "Alte taste…"
+# en: Press {drawn_keys}
+press = "Apăsați {drawn_keys}"
 # en: Cancel
 cancel = "Anulați"
 # en: Press Control twice to mute, and twice again to unmute. To say one thing while muted, keep it down the second time.
@@ -707,6 +786,8 @@ not_understood = "Neînțeles"
 without_words = "Fără cuvinte"
 # en: {who}: {said}
 who_said = "{who}: {said}"
+# en: Another program
+another_program = "Alt program"
 # en: {count} hidden letter
 hidden.one = "{count} literă ascunsă"
 # en: {count} hidden letters
@@ -915,6 +996,575 @@ seconds = "{number} s"
 minutes = "{number} min"
 # en: {number} h
 hours = "{number} h"
+
+[asks]
+# en: Close this tab
+close_tab = "Închid fila aceasta"
+# en: Close the window
+close_window = "Închid fereastra"
+# en: Close all windows
+close_windows = "Închid toate ferestrele"
+# en: Quit {app}
+quit = "Închid {app}"
+# en: Quit this app
+quit_this = "Închid aplicația aceasta"
+
+# en: Delete {it}
+delete = "Șterg {it}"
+# en: Delete it
+delete_it = "Șterg asta"
+# en: Delete what is selected
+delete_selected = "Șterg ce este selectat"
+# en: Delete the text
+delete_text = "Șterg textul"
+# en: Remove {it}
+remove = "Elimin {it}"
+# en: Remove it
+remove_it = "Elimin asta"
+# en: Empty the trash
+empty_trash = "Golesc coșul"
+
+# en: Pay {amount}
+pay = "Plătesc {amount}"
+# en: Pay {amount} to {who}
+pay_to = "Plătesc {amount} către {who}"
+# en: Make the payment
+pay_it = "Fac plata"
+# en: Buy it
+buy_it = "Cumpăr asta"
+# en: Place the order
+order_it = "Plasez comanda"
+
+# en: Send {amount}
+send = "Trimit {amount}"
+# en: Send it
+send_it = "Trimit asta"
+# en: Send the mail
+send_mail = "Trimit e-mailul"
+# en: Send the message
+send_message = "Trimit mesajul"
+# en: Send the message to {who}
+send_message_to = "Trimit mesajul către {who}"
+# en: Send the money
+send_money = "Trimit banii"
+# en: Send what is in {field}
+send_written = "Trimit ce este scris în {field}"
+# en: Publish it
+publish = "Public asta"
+
+# en: Run {command}
+run = "Execut {command}"
+# en: Run the command
+run_written = "Execut comanda"
+
+# en: Sign in
+sign_in = "Vă conectez la cont"
+# en: Type your password
+type_password = "Scriu parola dumneavoastră"
+# en: Cancel the subscription
+leave = "Anulez abonamentul"
+
+# en: Press {it}
+press = "Apăs {it}"
+# en: Press something in {place}
+press_near = "Apăs ceva în {place}"
+# en: Confirm what is on the screen
+confirm = "Confirm ce este pe ecran"
+# en: Press something without a name
+press_unnamed = "Apăs ceva fără nume"
+# en: Press something that may delete
+may_delete = "Apăs într-un loc unde s-ar putea șterge ceva"
+# en: Press something that may pay
+may_pay = "Apăs într-un loc unde s-ar putea face o plată"
+# en: Press something that may send
+may_send = "Apăs într-un loc unde s-ar putea trimite ceva"
+
+# en: Turn on {it}
+turn_on = "Activez {it}"
+# en: Turn off {it}
+turn_off = "Dezactivez {it}"
+
+# en: Open {it}
+open = "Deschid {it}"
+# en: Open the menu of {it}
+open_menu = "Deschid meniul de la {it}"
+# en: Open the Run box
+open_run = "Deschid fereastra Executare"
+# en: Drop it on {it}
+drop = "Las asta pe {it}"
+# en: Type {text}
+types = "Scriu {text}"
+# en: Use a keyboard shortcut
+shortcut = "Folosesc o scurtătură din tastatură"
+# en: Go on
+go_on = "Continui"
+
+# en: {does} in {place}
+in_place = "{does} în {place}"
+# en: {does} and send it
+and_send = "{does} și trimit"
+# en: {does} in Dardo
+in_dardo = "{does} în Dardo"
+
+# en: {does}?
+asked = "{does}?"
+# en: {question} Say {pays}
+pay_first = "{question} Spuneți {pays}"
+# en: To pay, say {pays}. {question}
+pay_again = "Ca să plătesc, spuneți {pays}. {question}"
+# en: To pay, say {pays}
+to_pay = "Ca să plătesc, spuneți {pays}"
+# en: I paid nothing: the payment is no longer on the screen.
+nothing_paid = "Nu am plătit nimic: plata nu mai este pe ecran."
+
+# en: I heard {heard}. {question}
+heard = "Am auzit {heard}. {question}"
+# en: {yes} or {no}?
+yes_or_no = "{yes} sau {no}?"
+
+# en: Forget all that you told me to remember?
+forget_all = "Uit tot ce mi-ați spus să țin minte?"
+
+[messages]
+# en: {count} message. Shall I send it?
+send.one = "{count} mesaj. Îl trimit?"
+# en: {count} messages. Shall I send them?
+send.few = "{count} mesaje. Le trimit?"
+# en: {count} messages. Shall I send them?
+send.other = "{count} de mesaje. Le trimit?"
+# en: {count} message is left. Shall I send it?
+left.one = "A rămas {count} mesaj. Îl trimit?"
+# en: {count} messages are left. Shall I send them?
+left.few = "Au rămas {count} mesaje. Le trimit?"
+# en: {count} messages are left. Shall I send them?
+left.other = "Au rămas {count} de mesaje. Le trimit?"
+# en: {count} message is left, to {who}. Shall I send it?
+left_to.one = "A rămas {count} mesaj, către {who}. Îl trimit?"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.few = "Au rămas {count} mesaje, către {who}. Le trimit?"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.other = "Au rămas {count} de mesaje, către {who}. Le trimit?"
+# en: An account can be limited for writing nearly the same to many strangers.
+to_many = "Un cont poate fi limitat dacă scrie aproape același lucru multor necunoscuți."
+# en: The message still waits. Shall I send it?
+still_waits = "Mesajul încă așteaptă. Îl trimit?"
+# en: The messages still wait. Shall I send them?
+still_wait = "Mesajele încă așteaptă. Le trimit?"
+
+[counts]
+# en: {done} of {count} step done
+steps.one = "Pași făcuți: {done} din {count}"
+# en: {done} of {count} steps done
+steps.few = "Pași făcuți: {done} din {count}"
+# en: {done} of {count} steps done
+steps.other = "Pași făcuți: {done} din {count}"
+# en: {done} of {count} message sent
+messages.one = "Mesaje trimise: {done} din {count}"
+# en: {done} of {count} messages sent
+messages.few = "Mesaje trimise: {done} din {count}"
+# en: {done} of {count} messages sent
+messages.other = "Mesaje trimise: {done} din {count}"
+
+# en: {count} skipped
+skipped.one = "am sărit peste {count}"
+# en: {count} skipped
+skipped.few = "am sărit peste {count}"
+# en: {count} skipped
+skipped.other = "am sărit peste {count}"
+# en: {count} did not work
+failed.one = "{count} nu a funcționat"
+# en: {count} did not work
+failed.few = "{count} nu au funcționat"
+# en: {count} did not work
+failed.other = "{count} nu au funcționat"
+# en: {count} not done
+not_done.one = "{count} nefăcut"
+# en: {count} not done
+not_done.few = "{count} nefăcuți"
+# en: {count} not done
+not_done.other = "{count} nefăcuți"
+# en: {count} not sent
+not_sent.one = "{count} netrimis"
+# en: {count} not sent
+not_sent.few = "{count} netrimise"
+# en: {count} not sent
+not_sent.other = "{count} netrimise"
+# en: {how_many}: {names}
+which = "{how_many}: {names}"
+# en: {names} ({why})
+because = "{names} ({why})"
+# en: {counts}.
+all = "{counts}."
+# en: Say “go on” and I go on from there.
+go_on = "Spuneți „go on” (continuă) și continui de acolo."
+
+[not_done]
+# en: {title} did not run: {why}
+did_not_run = "{title} nu a funcționat: {why}"
+
+# en: the field does not take the keys
+field_takes_no_keys = "câmpul nu reacționează la taste"
+# en: Claude Code has not reacted to the last answer yet
+no_reaction = "Claude Code nu a reacționat încă la ultimul răspuns"
+# en: the app asks something first
+asks_first = "aplicația întreabă mai întâi ceva"
+# en: it would bring its app to the front
+comes_to_the_front = "aplicația ar trece în prim-plan"
+# en: this app cannot do that
+cannot_do_that = "aplicația aceasta nu poate face asta"
+# en: Claude Code is compacting its conversation
+compacting = "Claude Code își rezumă conversația"
+# en: the clipboard did not take it
+not_copied = "nu a ajuns în clipboard"
+# en: there are too many drawings already
+too_many_drawings = "sunt deja prea multe desene"
+# en: nothing is drawn over a password
+over_a_password = "peste o parolă nu se desenează nimic"
+# en: it is disabled right now
+disabled = "este dezactivat acum"
+# en: Guide mode never acts; switch to Background or Drive to run it
+guide_mode = "modul Guide nu acționează niciodată; treceți la Background sau la Drive pentru asta"
+# en: interrupted
+interrupted = "întrerupt"
+# en: that mode is not available
+no_such_mode = "acest mod nu este disponibil"
+# en: no menu has that
+no_such_command = "nu este în niciun meniu"
+# en: the terminal does not show the text
+not_shown = "terminalul nu afișează textul"
+# en: nothing there has these words
+no_such_words = "acolo nimic nu conține aceste cuvinte"
+# en: no tab or window by that name
+no_such_tab = "nu există nicio filă sau fereastră cu acest nume"
+# en: there is only {count} tab
+only_tabs.one = "există doar {count} filă"
+# en: there are only {count} tabs
+only_tabs.few = "există doar {count} file"
+# en: there are only {count} tabs
+only_tabs.other = "există doar {count} de file"
+# en: there is no app to do it in
+no_app = "nu există nicio aplicație în care să fac asta"
+# en: it is still open
+still_open = "este încă deschis"
+# en: it does not reach an app in the background
+not_behind = "nu ajunge la o aplicație din fundal"
+# en: the tab is not where it was dropped
+not_moved = "fila nu este unde a fost lăsată"
+# en: nobody can tell whether the text is there
+not_seen = "nu se poate ști dacă textul este acolo"
+# en: no app asks anything
+nothing_asks = "nicio aplicație nu întreabă nimic"
+# en: this session only acts in its target app
+another_app = "sesiunea aceasta acționează doar în aplicația ei"
+# en: that place is covered, or outside of the app
+covered = "locul acela este acoperit sau în afara aplicației"
+# en: it did not open
+did_not_open = "nu s-a deschis"
+# en: check the link or mail address
+wrong_address = "verificați linkul sau adresa de e-mail"
+# en: the address is too long
+long_address = "adresa este prea lungă"
+# en: no app, folder or file by that name
+not_found = "nu există nicio aplicație, niciun dosar și niciun fișier cu acest nume"
+# en: only HTTP, HTTPS and mailto drafts are supported
+other_links = "se acceptă doar linkuri HTTP și HTTPS și ciorne mailto"
+# en: it takes too long to open
+slow_to_open = "durează prea mult să se deschidă"
+# en: the field does not show the new text
+not_replaced = "câmpul nu afișează textul nou"
+# en: the text in the field cannot be selected
+not_selected = "textul din câmp nu poate fi selectat"
+# en: the screen changed; try again
+screen_changed = "ecranul s-a schimbat; încercați din nou"
+# en: the text is still in its field
+still_there = "textul este încă în câmpul lui"
+# en: it did not come to the front
+not_in_front = "nu a trecut în prim-plan"
+# en: another app came to the front
+another_app_came = "altă aplicație a trecut în prim-plan"
+# en: its app is not in front
+app_not_in_front = "aplicația lui nu este în prim-plan"
+
+# en: click where the text goes, and say it again
+no_place = "faceți clic unde trebuie să ajungă textul și spuneți din nou"
+# en: I see no button of that name, or more than one
+no_button = "nu văd niciun buton cu acest nume sau văd mai multe"
+# en: I see no switch of that name, or more than one
+no_switch = "nu văd niciun comutator cu acest nume sau văd mai multe"
+# en: stopped
+stopped = "oprit"
+# en: blocked by the safety gate
+denied = "blocat de controlul de siguranță"
+# en: you said something else
+answered = "ați spus altceva"
+
+# en: Point at what to click, then hold the talk keys and say “click”: the pointer is not over the screen Dardo sees.
+no_pointer = "Puneți cursorul unde trebuie făcut clic, țineți apăsate tastele microfonului și spuneți „click”: cursorul nu este pe ecranul pe care îl vede Dardo."
+# en: No picture of the screen came, so I could not do that.
+no_picture = "Nu a sosit nicio imagine a ecranului, așa că nu am putut face asta."
+# en: Nothing was done: the app has stopped sending the screen.
+held = "Nu s-a făcut nimic: aplicația nu mai trimite ecranul."
+# en: You went on elsewhere, so I did not type this.
+went_on = "Ați continuat în altă parte, așa că nu am scris asta."
+
+[shortcuts]
+# en: Got it. Say **{says}** any time.
+got_it = "Am înțeles. Spuneți **{says}** oricând."
+# en: {says} means {means}. Change it?
+change_it = "{says} înseamnă {means}. Schimb asta?"
+# en: {says} already means {means}.
+already_means = "{says} înseamnă deja {means}."
+# en: {says} already does something else, so pick another word.
+does_something_else = "{says} face deja altceva, așa că alegeți alt cuvânt."
+
+[gave_up]
+# en: I did the same three times and got nowhere, so I stopped.
+same_thing = "Am făcut același lucru de trei ori fără niciun rezultat, așa că m-am oprit."
+# en: What I want to press keeps moving or is gone, so I stopped.
+moves = "Ce vreau să apăs se tot mișcă sau a dispărut, așa că m-am oprit."
+# en: What I have to press stays grey, so I stopped.
+is_grey = "Ce trebuie să apăs rămâne gri, așa că m-am oprit."
+# en: I do not find what I need there, so I stopped.
+is_missing = "Nu găsesc acolo ce îmi trebuie, așa că m-am oprit."
+# en: The text that I write does not get into its field, so I stopped.
+takes_no_text = "Textul pe care îl scriu nu ajunge în câmpul lui, așa că m-am oprit."
+# en: The text does not go out of its field, so I stopped.
+stays_there = "Textul nu pleacă din câmpul lui, așa că m-am oprit."
+# en: What I was waiting for did not come, so I stopped.
+never_comes = "Ce așteptam nu a apărut, așa că m-am oprit."
+# en: Nothing that I tried there worked, so I stopped.
+nothing_works = "Nimic din ce am încercat acolo nu a funcționat, așa că m-am oprit."
+# en: Stopped after {count} step.
+steps.one = "M-am oprit după {count} pas."
+# en: Stopped after {count} steps.
+steps.few = "M-am oprit după {count} pași."
+# en: Stopped after {count} steps.
+steps.other = "M-am oprit după {count} de pași."
+# en: It took too long, so I stopped.
+too_late = "A durat prea mult, așa că m-am oprit."
+# en: A step did not work, so I stopped.
+a_step_failed = "Un pas nu a funcționat, așa că m-am oprit."
+# en: I no longer see the screen, so I stopped.
+sees_nothing = "Nu mai văd ecranul, așa că m-am oprit."
+# en: Something broke, so I stopped.
+broke = "Ceva nu a mers bine, așa că m-am oprit."
+# en: I could not confirm that it is done.
+unverified = "Nu am putut verifica dacă s-a făcut."
+# en: Not verified: {claim}
+not_verified = "Neverificat: {claim}"
+
+# en: The model gave no answer to that. Try saying it another way.
+no_answer = "Modelul nu a răspuns nimic la asta. Încercați să spuneți altfel."
+# en: The model failed: {cause}
+model_failed = "Modelul nu a funcționat: {cause}"
+# en: Check your key for this service.
+check_the_key = "Verificați cheia dvs. pentru acest serviciu."
+# en: Wait a minute, then try again.
+wait_a_minute = "Așteptați un minut, apoi încercați din nou."
+# en: Try again in a minute.
+try_in_a_minute = "Încercați din nou peste un minut."
+# en: Check your connection or proxy, then try again.
+check_the_connection = "Verificați conexiunea sau proxy-ul, apoi încercați din nou."
+# en: Try again, or pick another model.
+pick_another_model = "Încercați din nou sau alegeți alt model."
+# en: The model on this computer is too slow: pick a smaller model.
+slow_model = "Modelul de pe acest computer este prea lent: alegeți unul mai mic."
+# en: The model on this computer is too slow for this screenshot size: start the Linux client with --max-width 1280 to send smaller screenshots, or pick a smaller model.
+slow_model_on_linux = "Modelul de pe acest computer este prea lent pentru capturi de ecran de această mărime: porniți clientul Linux cu --max-width 1280 ca să trimită capturi mai mici sau alegeți un model mai mic."
+
+[meanwhile]
+# en: I heard you. Claude is slow.
+slow = "V-am auzit. Claude este lent."
+# en: No internet. I'll go on when it's back.
+offline = "Nu există internet. Continui când revine."
+# en: Stopped
+stopped = "Oprit"
+# en: Say {drawn_word} to cancel
+say_to_cancel = "Spuneți {drawn_word} ca să anulați"
+# en: Press {drawn_keys} to cancel
+press_to_cancel = "Apăsați {drawn_keys} ca să anulați"
+# en: Canceled
+canceled = "Anulat"
+
+# en: Claude Code is busy: it is in the queue and goes by itself.
+queued = "Claude Code este ocupat: mesajul dvs. este la rând și pleacă singur."
+# en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
+compacting = "Claude Code rezumă conversația și nu citește nimic până nu termină. Apoi mesajul dvs. pleacă singur, iar eu vă anunț."
+# en: It has not gone yet: Claude Code still has it in the box.
+not_gone = "Încă nu a plecat: este tot în caseta de text din Claude Code."
+# en: I have answered, but Claude Code has not reacted yet.
+no_reaction = "Am răspuns, dar Claude Code nu a reacționat încă."
+# en: Claude Code has your message now.
+gone = "Mesajul dvs. a ajuns la Claude Code."
+
+# en: It is open.
+is_open = "Este deschis."
+# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
+is_open_behind = "Este deschis, dar în spatele ferestrelor dumneavoastră. Ca să îl vedeți, dezactivați „Lucrează în spatele ferestrelor mele” în meniul lui Dardo."
+
+# en: I copied a picture to your clipboard. It replaced what you had copied before.
+copied_a_picture = "Am copiat o imagine în clipboard. A înlocuit ce copiaserăți înainte."
+
+# en: Nothing failed, so I send nothing.
+nothing_failed = "Nu a fost nicio problemă, așa că nu trimit nimic."
+# en: It’s public. Read it, then press Create.
+read_the_report = "Este public. Citiți-l, apoi apăsați Create."
+
+[went_wrong]
+# en: Took too long, so I stopped
+too_slow = "A durat prea mult, așa că m-am oprit"
+# en: Stuck on the same step, so I stopped
+same_step = "Blocat la același pas, m-am oprit"
+# en: Ran out of steps before finishing
+many_steps = "Prea mulți pași, și încă nu este gata"
+# en: Done, but I could not confirm it
+not_confirmed = "Gata, dar nu am putut verifica"
+# en: That command did not run
+did_not_run = "Comanda aceasta nu a funcționat"
+# en: Another agent is acting
+another_agent = "Acum acționează alt agent"
+# en: I could not begin
+cannot_begin = "Nu am putut începe"
+# en: I could not hear that
+not_heard = "Nu am auzit ce ați spus"
+# en: This model only replays a script
+only_a_script = "Modelul acesta doar repetă un script"
+# en: That did not work
+did_not_work = "Nu a funcționat"
+
+[refused]
+# en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
+another_agent = "Alt agent Dardo acționează pe acest computer. Opriți-l mai întâi (Esc de două ori sau Opriți în aplicație), apoi încercați din nou."
+# en: Dardo cannot write in your home folder ({why}), so it does nothing. Make it writable, then try again.
+home_is_closed = "Dardo nu poate scrie în dosarul dvs. de reședință ({why}), așa că nu face nimic. Permiteți scrierea în el, apoi încercați din nou."
+# en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
+only_a_script = "Modelul acesta doar repetă un script, și numai în simulare. Indicați unul adevărat ca provider în ~/.config/dardo/config.toml."
+
+[hearing]
+# en: No speech heard
+nothing = "Nu am auzit nimic"
+# en: No audio: hold the talk keys
+no_sound = "Fără sunet: țineți tastele apăsate"
+# en: Still transcribing, try again
+still_busy = "Încă transcriu, încercați din nou"
+# en: Too long ({seconds} s). Say it in parts.
+too_long = "Prea lung ({seconds} s). Spuneți pe părți."
+# en: I heard you, but could not start it.
+not_started = "V-am auzit, dar nu am putut începe."
+# en: No key for the speech service.
+no_key = "Lipsește cheia serviciului vocal."
+# en: The talk keys have no speech model.
+no_model = "Tastele nu au niciun model vocal."
+# en: On-device speech failed. Say it again.
+local_failed = "Acest Mac nu a reușit. Spuneți din nou."
+# en: Transcription failed. Say it again.
+failed = "Transcrierea a eșuat. Spuneți din nou."
+# en: Transcription failed (HTTP {code}).
+answered = "Transcrierea a eșuat (HTTP {code})."
+# en: Speech service timed out. Try again.
+timed_out = "Serviciul vocal întârzie. Reîncercați."
+# en: Cannot reach the speech service.
+unreachable = "Nu se poate ajunge la serviciul vocal."
+# en: Speech service connection failed.
+lost = "Conexiune pierdută cu serviciul vocal."
+
+[terminal]
+# en: {what} in {seconds} s. Type {no} to stop it.
+goes_by_itself = "{what} peste {seconds} s. Scrieți {no} ca să anulați."
+# en: {question} or {no}:
+pay_or_no = "{question} sau {no}:"
+# en: {question} {yes} or {no}:
+yes_or_no = "{question} {yes} sau {no}:"
+# en: Type {yes} or {no}.
+type_yes_or_no = "Scrieți {yes} sau {no}."
+# en: Click the window that it works in. It goes on in {seconds} s.
+go_back = "Faceți clic pe fereastra în care lucrează. Continuă peste {seconds} s."
+# en: not done: the window that it works in did not come back to the front
+did_not_go_back = "nu s-a făcut: fereastra în care lucrează nu a revenit în prim-plan"
+# en: It stopped because you used the mouse or the keyboard.
+took_over = "S-a oprit pentru că ați folosit mausul sau tastatura."
+
+[on_screen]
+# en: Dismiss it (Esc)
+dismiss_failure = "Închideți (Esc)"
+# en: Dismiss the answer (Esc)
+dismiss_answer = "Închideți răspunsul (Esc)"
+# en: Copy the answer
+copy_answer = "Copiați răspunsul"
+# en: Opens GitHub with what happened written there, for you to read and send
+opens_github = "Deschide GitHub, unde este deja scris ce s-a întâmplat, ca să citiți și să trimiteți"
+# en: Dismiss the list
+dismiss_list = "Închideți lista"
+# en: Hide it (Dardo still does it)
+hide_list = "Ascundeți-o (Dardo continuă)"
+# en: Erase this drawing
+erase = "Ștergeți acest desen"
+# en: Erase drawings in this window
+erase_in_window = "Ștergeți desenele din această fereastră"
+# en: Erase all drawings
+erase_all = "Ștergeți toate desenele"
+
+[spoken]
+# en: Dardo: {says}
+dardo = "Dardo: {says}"
+# en: Dardo: {says}. {more}
+dardo_and_more = "Dardo: {says}. {more}"
+# en: Dardo is idle
+idle = "Dardo nu face nimic"
+# en: Stop
+stop = "Opriți"
+# en: Cancel
+cancel = "Anulați"
+# en: Yes
+yes = "Da"
+# en: No
+no = "Nu"
+
+# en: What did not work
+failure = "Ce nu a funcționat"
+# en: Dardo's answer
+answer = "Răspunsul lui Dardo"
+# en: Dardo's list
+list = "Lista lui Dardo"
+# en: What was on the screen
+picture = "Ce era pe ecran"
+# en: Dardo note: {says}
+note = "Notă de la Dardo: {says}"
+
+# en: To do: {what}
+to_do = "De făcut: {what}"
+# en: Done: {what}
+done = "Gata: {what}"
+# en: {what}, {how_far}
+line = "{what}, {how_far}"
+# en: done
+is_done = "gata"
+# en: in progress
+goes_on = "în curs"
+# en: waiting
+waits = "în așteptare"
+# en: skipped
+is_skipped = "sărit"
+# en: did not work
+did_not_work = "nu a funcționat"
+# en: new
+is_new = "nou"
+# en: Done
+marked_done = "Gata"
+# en: Goes on
+marked_goes_on = "În curs"
+# en: Not done
+marked_not_done = "Nefăcut"
+
+[macos]
+# en: It listens until you mute it. Your voice stays on this Mac.
+microphone = "Vă ascultă până când îi opriți microfonul. Vocea dvs. rămâne pe acest Mac."
+# en: When your speech setting cannot transcribe a push to talk, Dardo uses Apple's speech recognition on this Mac. Nothing is sent for it.
+speech = "Când configurarea dvs. pentru voce nu poate transcrie ce spuneți cu tastele microfonului, Dardo folosește recunoașterea vorbirii de la Apple pe acest Mac. Pentru asta nu se trimite nimic."
+# en: Dardo looks at your screen so it can see what you ask about and check its own work.
+screen = "Dardo se uită la ecranul dvs. ca să vadă despre ce vorbiți și ca să își verifice propria muncă."
+# en: Dardo uses Accessibility to press buttons and type in apps for you, and to stop the moment you touch the mouse or keyboard.
+accessibility = "Dardo folosește Accesibilitate ca să apese butoane și să scrie în aplicații în locul dvs. și ca să se oprească imediat ce atingeți mausul sau tastatura."
 
 [menu]
 # en: Settings…

@@ -62,7 +62,7 @@ offline = "انٹرنیٹ نہیں ہے"
 # en: Muted
 muted = "نہیں سن رہا"
 # en: Can't hear you
-unheard = "آپ کی آواز نہیں سن سکتا"
+unheard = "آواز نہیں آ رہی"
 # en: Listening
 listening = "سن رہا ہے"
 # en: Thinking
@@ -94,6 +94,21 @@ settings = "سیٹنگز"
 open_the_settings = "سیٹنگز کھولیں"
 # en: Quit
 quit = "بند کریں"
+
+# en: Tokens today
+tokens = "آج کے ٹوکن"
+# en: {read} in, {written} out
+tokens_used = "پڑھے {read}، لکھے {written}"
+# en: {read} in, {written} out, about {cost}
+tokens_used_and_cost = "پڑھے {read}، لکھے {written}، تقریباً {cost}"
+# en: ${number}
+tokens_cost = "${number}"
+# en: {tokens} of what it read came from the cache.
+tokens_cached = "جو پڑھے، ان میں سے {tokens} کیش میموری سے آئے۔"
+# en: At API prices.
+tokens_price = "قیمت API کے نرخ پر ہے۔"
+# en: At API prices. Your plan covers it.
+tokens_price_on_a_plan = "قیمت API کے نرخ پر ہے۔ یہ آپ کے پلان میں شامل ہے۔"
 
 [light]
 # en: Lit: I hear you
@@ -153,6 +168,14 @@ no_sound = "مائیکروفون سے آواز نہیں آ رہی"
 microphone_stopped.short = "مائیکروفون بند ہو گیا"
 # en: The microphone stopped: {why}.
 microphone_stopped.full = "مائیکروفون بند ہو گیا: {why}۔"
+# en: it is gone
+microphone_is_gone = "وہ اب موجود نہیں"
+# en: it does not open
+microphone_is_shut = "وہ نہیں کھل رہا"
+# en: no sound comes from it
+microphone_is_silent = "اس سے کوئی آواز نہیں آ رہی"
+# en: it gives sound in a format of its own
+microphone_is_strange = "وہ آواز اپنے ہی فارمیٹ میں دیتا ہے"
 # en: Live waits for the microphone
 waits_for_microphone.short = "سننے کے لیے مائیکروفون کا انتظار ہے"
 # en: The microphone stopped: {why}. Live goes on when it is back.
@@ -163,6 +186,12 @@ waits_for_speech_model.short = "سننے کے لیے اسپیچ ماڈل کا ا
 waits_for_speech_model.full = "اسپیچ ماڈل ڈاؤن لوڈ ہو رہا ہے۔ اسی سے یہ Mac آپ کی بات کو تحریر میں بدلتا ہے۔"
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "اسپیچ ماڈل ڈاؤن لوڈ نہ ہو سکا: {why}۔ میں خود ہی دوبارہ کوشش کروں گا۔"
+# en: it needs {gigabytes} GB of free space on the disk
+speech_model_needs_room = "ڈسک پر {gigabytes} GB خالی جگہ چاہیے"
+# en: the connection broke
+speech_model_was_cut_off = "کنکشن ٹوٹ گیا"
+# en: what came was not the model
+speech_model_was_another = "جو آیا وہ ماڈل نہیں تھا"
 # en: Live stopped
 live_stopped = "سننا بند ہو گیا"
 # en: No model runs Live
@@ -174,9 +203,13 @@ keeps_voice = "آپ کی آواز یہیں رہتی ہے: سننا بند ہے"
 # en: Live with {live} hears your voice, and you chose {writes_down} so that it stays on this Mac. Name another live_provider or stt in ~/.config/dardo/config.toml.
 keeps_voice_because = "سننا آن ہو تو آپ کی آواز {live} سنتا ہے، جبکہ آپ نے {writes_down} اس لیے چنا تھا کہ آواز اسی Mac پر رہے۔ اس کے بجائے live_provider یا stt (~/.config/dardo/config.toml) میں کوئی اور نام لکھیں۔"
 # en: {who} uses the microphone
-on_a_call = "مائیکروفون {who} کے استعمال میں ہے"
+on_a_call = "مائیکروفون {who} میں استعمال ہو رہا ہے"
 # en: {who} uses the microphone. I'll listen again after that.
-hears_after_the_call = "مائیکروفون {who} کے استعمال میں ہے۔ اس کے بعد میں پھر سنوں گا۔"
+hears_after_the_call = "مائیکروفون {who} میں استعمال ہو رہا ہے۔ اس کے بعد میں پھر سنوں گا۔"
+# en: A call
+a_call = "کسی کال"
+# en: Another app
+another_app = "کسی اور ایپ"
 
 # en: Listening
 listening = "سن رہا ہوں"
@@ -252,6 +285,29 @@ needs_an_account = "سوچنے کے لیے Dardo کو Claude Code چاہیے۔ �
 # en: {why} Dardo thinks with Claude Code, which needs a paid Claude plan. Sign in again.
 did_not_sign_in = "سوچنے کے لیے Dardo کو Claude Code چاہیے، جس کے لیے Claude کا بامعاوضہ پلان ضروری ہے۔ دوبارہ سائن ان کریں۔ {why}"
 
+# en: Dardo does not find it.
+not_found = "یہ Dardo کو نہیں مل رہا۔"
+# en: There is no bash here.
+no_bash = "یہاں bash نہیں ہے۔"
+# en: Its installer ended without it.
+ended_without_it = "انسٹالر اسے انسٹال کیے بغیر بند ہو گیا۔"
+# en: This Mac does not reach claude.ai.
+unreachable = "اس Mac کا claude.ai سے رابطہ نہیں ہو رہا۔"
+# en: It takes too long.
+too_slow = "اس میں بہت زیادہ وقت لگ رہا ہے۔"
+# en: It does not start: {why}.
+does_not_start = "یہ شروع نہیں ہو رہا: {why}۔"
+# en: Nobody signed in.
+nobody_signed_in = "کسی نے سائن ان نہیں کیا۔"
+# en: Its installer says: {said}
+installer_says = "انسٹالر کا پیغام: {said}"
+# en: Its installer does not say why.
+installer_does_not_say = "انسٹالر نے وجہ نہیں بتائی۔"
+# en: Claude Code says: {said}
+says = "یہ Claude Code کا پیغام ہے: {said}"
+# en: Claude Code does not say why.
+does_not_say = "اس کی وجہ Claude Code نے نہیں بتائی۔"
+
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
 none_came = "آپ کی اسکرین دیکھنے کی اجازت macOS نے Dardo کو دے رکھی ہے، مگر اس کی کوئی تصویر نہیں آئی۔"
@@ -275,6 +331,15 @@ asked_again = "اسکرین ریکارڈ کرنے میں macOS ناکام رہا
 
 # en: I see your screen now.
 sees_now = "اب مجھے آپ کی اسکرین نظر آ رہی ہے۔"
+
+# en: macOS could not record the screen. Quit and open Dardo again.
+record_failed = "اسکرین ریکارڈ کرنے میں macOS ناکام رہا۔ Dardo بند کر کے دوبارہ کھولیں۔"
+# en: The app that Dardo looks at shows no window.
+no_window = "جس ایپ کو Dardo دیکھ رہا ہے، اس کی کوئی ونڈو نظر نہیں آ رہی۔"
+# en: The app that Dardo looks at is closed.
+app_ended = "جس ایپ کو Dardo دیکھ رہا تھا، وہ بند ہے۔"
+# en: macOS stopped it: {says}
+record_stopped = "اسے macOS نے روک دیا: {says}"
 
 # en: Allow Accessibility to share the screen
 needs_accessibility = "اسکرین دکھانے کے لیے Accessibility کی اجازت دیں"
@@ -433,6 +498,10 @@ large = "بڑا"
 extra_large = "بہت بڑا"
 # en: Open at login
 at_login = "لاگ ان ہوتے ہی کھلے"
+# en: Could not turn it on: {why}
+at_login_stays_off = "آن نہیں ہو سکا: {why}"
+# en: Could not turn it off: {why}
+at_login_stays_on = "بند نہیں ہو سکا: {why}"
 # en: Approve it in System Settings > General > Login Items
 approve_login = "اس کی منظوری System Settings > General > Login Items & Extensions میں دیں"
 # en: Let other programs use Dardo
@@ -502,6 +571,12 @@ read_what_is_sent = "پڑھیں کہ کیا بھیجا جاتا ہے"
 add_a_word = "لفظ شامل کریں"
 # en: Add a shortcut
 add_a_shortcut = "شارٹ کٹ شامل کریں"
+# en: When I say {says}, {means}
+when_i_say = "جب میں {says} کہوں، {means}"
+# en: mail
+like_says = "mail"
+# en: open Gmail
+like_means = "Gmail کھولیں"
 # en: Write it like this: {example}
 write_like = "اس طرح لکھیں: {example}"
 # en: “One”, “two”, “three” …
@@ -551,11 +626,15 @@ took = "وقت لگا"
 control_twice = "دو بار Control"
 # en: Esc twice
 esc_twice = "دو بار Esc"
+# en: {key} twice
+twice = "دو بار {key}"
 
 # en: Mute and unmute
 mutes = "سننا بند اور شروع کرنا"
 # en: Other keys…
 others = "دوسرے بٹن…"
+# en: Press {drawn_keys}
+press = "بٹن {drawn_keys} دبائیں"
 # en: Cancel
 cancel = "منسوخ کریں"
 # en: Press Control twice to mute, and twice again to unmute. To say one thing while muted, keep it down the second time.
@@ -703,6 +782,8 @@ not_understood = "سمجھ نہیں آیا"
 without_words = "بغیر الفاظ کے"
 # en: {who}: {said}
 who_said = "{who}: {said}"
+# en: Another program
+another_program = "کوئی اور پروگرام"
 # en: {count} hidden letter
 hidden.one = "{count} چھپا ہوا حرف"
 # en: {count} hidden letters
@@ -907,6 +988,553 @@ seconds = "{number} سیکنڈ"
 minutes = "{number} منٹ"
 # en: {number} h
 hours = "{number} گھنٹے"
+
+[asks]
+# en: Close this tab
+close_tab = "یہ ٹیب بند کر دوں گا"
+# en: Close the window
+close_window = "ونڈو بند کر دوں گا"
+# en: Close all windows
+close_windows = "تمام ونڈوز بند کر دوں گا"
+# en: Quit {app}
+quit = "ایپ {app} بند کر دوں گا"
+# en: Quit this app
+quit_this = "یہ ایپ بند کر دوں گا"
+
+# en: Delete {it}
+delete = "یہ حذف کر دوں گا: {it}"
+# en: Delete it
+delete_it = "اسے حذف کر دوں گا"
+# en: Delete what is selected
+delete_selected = "جو منتخب ہے اسے حذف کر دوں گا"
+# en: Delete the text
+delete_text = "متن حذف کر دوں گا"
+# en: Remove {it}
+remove = "یہ ہٹا دوں گا: {it}"
+# en: Remove it
+remove_it = "اسے ہٹا دوں گا"
+# en: Empty the trash
+empty_trash = "پورا Trash خالی کر دوں گا"
+
+# en: Pay {amount}
+pay = "ادائیگی کر دوں گا: {amount}"
+# en: Pay {amount} to {who}
+pay_to = "ادائیگی کر دوں گا: {who} کو {amount}"
+# en: Make the payment
+pay_it = "ادائیگی کر دوں گا"
+# en: Buy it
+buy_it = "اسے خرید لوں گا"
+# en: Place the order
+order_it = "آرڈر دے دوں گا"
+
+# en: Send {amount}
+send = "رقم بھیج دوں گا: {amount}"
+# en: Send it
+send_it = "اسے بھیج دوں گا"
+# en: Send the mail
+send_mail = "ای میل بھیج دوں گا"
+# en: Send the message
+send_message = "پیغام بھیج دوں گا"
+# en: Send the message to {who}
+send_message_to = "پیغام {who} کو بھیج دوں گا"
+# en: Send the money
+send_money = "رقم بھیج دوں گا"
+# en: Send what is in {field}
+send_written = "خانے {field} میں جو لکھا ہے، وہ بھیج دوں گا"
+# en: Publish it
+publish = "اسے شائع کر دوں گا"
+
+# en: Run {command}
+run = "یہ چلاؤں گا: {command}"
+# en: Run the command
+run_written = "کمانڈ چلاؤں گا"
+
+# en: Sign in
+sign_in = "سائن ان کروں گا"
+# en: Type your password
+type_password = "آپ کا پاس ورڈ ٹائپ کروں گا"
+# en: Cancel the subscription
+leave = "سبسکرپشن منسوخ کر دوں گا"
+
+# en: Press {it}
+press = "یہ دباؤں گا: {it}"
+# en: Press something in {place}
+press_near = "یہاں کچھ دباؤں گا: {place}"
+# en: Confirm what is on the screen
+confirm = "جو اسکرین پر ہے، اس کی تصدیق کروں گا"
+# en: Press something without a name
+press_unnamed = "کچھ ایسا دباؤں گا جس کا کوئی نام نہیں"
+# en: Press something that may delete
+may_delete = "کچھ ایسا دباؤں گا جس سے کچھ حذف ہو سکتا ہے"
+# en: Press something that may pay
+may_pay = "کچھ ایسا دباؤں گا جس سے ادائیگی ہو سکتی ہے"
+# en: Press something that may send
+may_send = "کچھ ایسا دباؤں گا جس سے کچھ بھیجا جا سکتا ہے"
+
+# en: Turn on {it}
+turn_on = "یہ آن کروں گا: {it}"
+# en: Turn off {it}
+turn_off = "یہ آف کروں گا: {it}"
+
+# en: Open {it}
+open = "یہ کھولوں گا: {it}"
+# en: Open the menu of {it}
+open_menu = "اس کا مینیو کھولوں گا: {it}"
+# en: Open the Run box
+open_run = "ونڈو ”Run“ کھولوں گا"
+# en: Drop it on {it}
+drop = "اسے اس پر چھوڑوں گا: {it}"
+# en: Type {text}
+types = "یہ ٹائپ کروں گا: {text}"
+# en: Use a keyboard shortcut
+shortcut = "کی بورڈ شارٹ کٹ استعمال کروں گا"
+# en: Go on
+go_on = "کام جاری رکھوں گا"
+
+# en: {does} in {place}
+in_place = "{does} ({place} میں)"
+# en: {does} and send it
+and_send = "{does}، پھر بھیج دوں گا"
+# en: {does} in Dardo
+in_dardo = "{does} (Dardo میں)"
+
+# en: {does}?
+asked = "{does}، ٹھیک ہے؟"
+# en: {question} Say {pays}
+pay_first = "{question} بولیں {pays} (ہاں، ادا کریں)"
+# en: To pay, say {pays}. {question}
+pay_again = "ادائیگی کے لیے بولیں {pays} (ہاں، ادا کریں)۔ {question}"
+# en: To pay, say {pays}
+to_pay = "ادائیگی کے لیے بولیں {pays} (ہاں، ادا کریں)"
+# en: I paid nothing: the payment is no longer on the screen.
+nothing_paid = "میں نے کچھ ادا نہیں کیا: ادائیگی اب اسکرین پر نہیں ہے۔"
+
+# en: I heard {heard}. {question}
+heard = "میں نے سنا: {heard}۔ {question}"
+# en: {yes} or {no}?
+yes_or_no = "ہاں ({yes}) یا نہیں ({no})؟"
+
+# en: Forget all that you told me to remember?
+forget_all = "کیا وہ سب بھلا دوں جو آپ نے یاد رکھنے کو کہا تھا؟"
+
+[messages]
+# en: {count} message. Shall I send it?
+send.one = "{count} پیغام۔ بھیج دوں؟"
+# en: {count} messages. Shall I send them?
+send.other = "{count} پیغامات۔ بھیج دوں؟"
+# en: {count} message is left. Shall I send it?
+left.one = "{count} پیغام باقی ہے۔ بھیج دوں؟"
+# en: {count} messages are left. Shall I send them?
+left.other = "{count} پیغامات باقی ہیں۔ بھیج دوں؟"
+# en: {count} message is left, to {who}. Shall I send it?
+left_to.one = "{count} پیغام باقی ہے، {who} کے لیے۔ بھیج دوں؟"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.other = "{count} پیغامات باقی ہیں، {who} کے لیے۔ بھیج دوں؟"
+# en: An account can be limited for writing nearly the same to many strangers.
+to_many = "بہت سے اجنبی لوگوں کو تقریباً ایک ہی بات لکھنے پر اکاؤنٹ محدود کیا جا سکتا ہے۔"
+# en: The message still waits. Shall I send it?
+still_waits = "پیغام اب بھی انتظار میں ہے۔ بھیج دوں؟"
+# en: The messages still wait. Shall I send them?
+still_wait = "پیغامات اب بھی انتظار میں ہیں۔ بھیج دوں؟"
+
+[counts]
+# en: {done} of {count} step done
+steps.one = "مکمل مراحل: {count} میں سے {done}"
+# en: {done} of {count} steps done
+steps.other = "مکمل مراحل: {count} میں سے {done}"
+# en: {done} of {count} message sent
+messages.one = "بھیجے گئے پیغامات: {count} میں سے {done}"
+# en: {done} of {count} messages sent
+messages.other = "بھیجے گئے پیغامات: {count} میں سے {done}"
+
+# en: {count} skipped
+skipped.one = "{count} چھوڑا گیا"
+# en: {count} skipped
+skipped.other = "{count} چھوڑے گئے"
+# en: {count} did not work
+failed.one = "{count} نہیں ہو سکا"
+# en: {count} did not work
+failed.other = "{count} نہیں ہو سکے"
+# en: {count} not done
+not_done.one = "{count} نہیں ہوا"
+# en: {count} not done
+not_done.other = "{count} نہیں ہوئے"
+# en: {count} not sent
+not_sent.one = "{count} نہیں بھیجا گیا"
+# en: {count} not sent
+not_sent.other = "{count} نہیں بھیجے گئے"
+# en: {how_many}: {names}
+which = "{how_many}: {names}"
+# en: {names} ({why})
+because = "{names} ({why})"
+# en: {counts}.
+all = "{counts}۔"
+# en: Say “go on” and I go on from there.
+go_on = "بولیں ”go on“ (جاری رکھیں)، میں وہیں سے جاری رکھوں گا۔"
+
+[not_done]
+# en: {title} did not run: {why}
+did_not_run = "یہ نہیں ہوا: {title}۔ وجہ: {why}"
+
+# en: the field does not take the keys
+field_takes_no_keys = "اس خانے میں ٹائپ نہیں ہو رہا"
+# en: Claude Code has not reacted to the last answer yet
+no_reaction = "پچھلے جواب پر Claude Code نے ابھی کوئی ردعمل نہیں دیا"
+# en: the app asks something first
+asks_first = "ایپ پہلے کچھ پوچھ رہی ہے"
+# en: it would bring its app to the front
+comes_to_the_front = "اس سے اس کی ایپ سامنے آ جاتی"
+# en: this app cannot do that
+cannot_do_that = "یہ ایپ ایسا نہیں کر سکتی"
+# en: Claude Code is compacting its conversation
+compacting = "ابھی Claude Code اپنی گفتگو کا خلاصہ بنا رہا ہے"
+# en: the clipboard did not take it
+not_copied = "کلپ بورڈ نے اسے قبول نہیں کیا"
+# en: there are too many drawings already
+too_many_drawings = "پہلے ہی بہت زیادہ ڈرائنگز ہیں"
+# en: nothing is drawn over a password
+over_a_password = "پاس ورڈ کے اوپر کوئی ڈرائنگ نہیں بنائی جاتی"
+# en: it is disabled right now
+disabled = "یہ فی الحال غیر فعال ہے"
+# en: Guide mode never acts; switch to Background or Drive to run it
+guide_mode = "موڈ Guide میں کبھی کچھ نہیں کیا جاتا؛ یہ کروانے کے لیے Background یا Drive پر جائیں"
+# en: interrupted
+interrupted = "بیچ میں رک گیا"
+# en: that mode is not available
+no_such_mode = "یہ موڈ دستیاب نہیں"
+# en: no menu has that
+no_such_command = "کسی مینیو میں یہ نہیں ہے"
+# en: the terminal does not show the text
+not_shown = "ٹرمینل متن نہیں دکھا رہا"
+# en: nothing there has these words
+no_such_words = "وہاں ان الفاظ والا کچھ نہیں"
+# en: no tab or window by that name
+no_such_tab = "اس نام کا کوئی ٹیب یا ونڈو نہیں"
+# en: there is only {count} tab
+only_tabs.one = "صرف {count} ٹیب ہے"
+# en: there are only {count} tabs
+only_tabs.other = "صرف {count} ٹیب ہیں"
+# en: there is no app to do it in
+no_app = "ایسی کوئی ایپ نہیں جس میں یہ ہو سکے"
+# en: it is still open
+still_open = "یہ اب بھی کھلا ہے"
+# en: it does not reach an app in the background
+not_behind = "یہ پس منظر کی کسی ایپ تک نہیں پہنچتا"
+# en: the tab is not where it was dropped
+not_moved = "ٹیب وہاں نہیں جہاں چھوڑا گیا تھا"
+# en: nobody can tell whether the text is there
+not_seen = "معلوم نہیں ہو سکتا کہ متن وہاں ہے یا نہیں"
+# en: no app asks anything
+nothing_asks = "کوئی ایپ کچھ نہیں پوچھ رہی"
+# en: this session only acts in its target app
+another_app = "یہ سیشن صرف اپنی مقررہ ایپ میں کام کرتا ہے"
+# en: that place is covered, or outside of the app
+covered = "وہ جگہ ڈھکی ہوئی ہے یا ایپ سے باہر ہے"
+# en: it did not open
+did_not_open = "یہ نہیں کھلا"
+# en: check the link or mail address
+wrong_address = "لنک یا ای میل کا پتہ جانچیں"
+# en: the address is too long
+long_address = "پتہ بہت لمبا ہے"
+# en: no app, folder or file by that name
+not_found = "اس نام کی کوئی ایپ، فولڈر یا فائل نہیں"
+# en: only HTTP, HTTPS and mailto drafts are supported
+other_links = "صرف HTTP اور HTTPS کے لنک اور mailto کے ڈرافٹ کھل سکتے ہیں"
+# en: it takes too long to open
+slow_to_open = "کھلنے میں بہت زیادہ وقت لگ رہا ہے"
+# en: the field does not show the new text
+not_replaced = "خانے میں نیا متن نظر نہیں آ رہا"
+# en: the text in the field cannot be selected
+not_selected = "خانے کا متن منتخب نہیں ہو سکتا"
+# en: the screen changed; try again
+screen_changed = "اسکرین بدل گئی؛ دوبارہ کوشش کریں"
+# en: the text is still in its field
+still_there = "متن اب بھی اپنے خانے میں ہے"
+# en: it did not come to the front
+not_in_front = "یہ سامنے نہیں آیا"
+# en: another app came to the front
+another_app_came = "کوئی اور ایپ سامنے آ گئی"
+# en: its app is not in front
+app_not_in_front = "اس کی ایپ سامنے نہیں ہے"
+
+# en: click where the text goes, and say it again
+no_place = "جہاں متن چاہیے وہاں کلک کریں، اور دوبارہ کہیں"
+# en: I see no button of that name, or more than one
+no_button = "مجھے اس نام کا کوئی بٹن نظر نہیں آ رہا، یا ایک سے زیادہ نظر آ رہے ہیں"
+# en: I see no switch of that name, or more than one
+no_switch = "مجھے اس نام کا کوئی سوئچ نظر نہیں آ رہا، یا ایک سے زیادہ نظر آ رہے ہیں"
+# en: stopped
+stopped = "روک دیا گیا"
+# en: blocked by the safety gate
+denied = "حفاظتی جانچ نے اسے روک دیا"
+# en: you said something else
+answered = "آپ نے کچھ اور کہا"
+
+# en: Point at what to click, then hold the talk keys and say “click”: the pointer is not over the screen Dardo sees.
+no_pointer = "جس چیز پر کلک کرنا ہے پوائنٹر اس پر لائیں، پھر بات کرنے کے بٹن دبائے رکھیں اور بولیں ”click“ (کلک): پوائنٹر اس اسکرین پر نہیں جو Dardo کو نظر آ رہی ہے۔"
+# en: No picture of the screen came, so I could not do that.
+no_picture = "اسکرین کی کوئی تصویر نہیں آئی، اس لیے میں یہ نہ کر سکا۔"
+# en: Nothing was done: the app has stopped sending the screen.
+held = "کچھ نہیں کیا گیا: ایپ نے اسکرین بھیجنا بند کر دیا ہے۔"
+# en: You went on elsewhere, so I did not type this.
+went_on = "آپ نے کہیں اور کام شروع کر دیا، اس لیے میں نے یہ ٹائپ نہیں کیا۔"
+
+[shortcuts]
+# en: Got it. Say **{says}** any time.
+got_it = "ٹھیک ہے۔ جب چاہیں بولیں **{says}**۔"
+# en: {says} means {means}. Change it?
+change_it = "لفظ {says} کا مطلب ہے {means}۔ بدل دوں؟"
+# en: {says} already means {means}.
+already_means = "لفظ {says} کا پہلے ہی یہ مطلب ہے: {means}۔"
+# en: {says} already does something else, so pick another word.
+does_something_else = "لفظ {says} پہلے ہی کوئی اور کام کرتا ہے، اس لیے کوئی اور لفظ چنیں۔"
+
+[gave_up]
+# en: I did the same three times and got nowhere, so I stopped.
+same_thing = "میں نے وہی کام تین بار کیا اور بات نہیں بنی، اس لیے میں رک گیا۔"
+# en: What I want to press keeps moving or is gone, so I stopped.
+moves = "جو مجھے دبانا ہے وہ مسلسل ہل رہا ہے یا غائب ہو گیا ہے، اس لیے میں رک گیا۔"
+# en: What I have to press stays grey, so I stopped.
+is_grey = "جو مجھے دبانا ہے وہ سرمئی ہی رہتا ہے، اس لیے میں رک گیا۔"
+# en: I do not find what I need there, so I stopped.
+is_missing = "جو مجھے چاہیے وہ وہاں نہیں مل رہا، اس لیے میں رک گیا۔"
+# en: The text that I write does not get into its field, so I stopped.
+takes_no_text = "میرا لکھا ہوا متن اپنے خانے میں نہیں جا رہا، اس لیے میں رک گیا۔"
+# en: The text does not go out of its field, so I stopped.
+stays_there = "متن اپنے خانے سے نہیں نکل رہا، اس لیے میں رک گیا۔"
+# en: What I was waiting for did not come, so I stopped.
+never_comes = "جس کا مجھے انتظار تھا وہ نہیں آیا، اس لیے میں رک گیا۔"
+# en: Nothing that I tried there worked, so I stopped.
+nothing_works = "میں نے وہاں جو بھی آزمایا، کام نہ آیا، اس لیے میں رک گیا۔"
+# en: Stopped after {count} step.
+steps.one = "{count} مرحلے کے بعد میں رک گیا۔"
+# en: Stopped after {count} steps.
+steps.other = "{count} مراحل کے بعد میں رک گیا۔"
+# en: It took too long, so I stopped.
+too_late = "اس میں بہت زیادہ وقت لگا، اس لیے میں رک گیا۔"
+# en: A step did not work, so I stopped.
+a_step_failed = "ایک مرحلہ نہیں ہو سکا، اس لیے میں رک گیا۔"
+# en: I no longer see the screen, so I stopped.
+sees_nothing = "اب مجھے اسکرین نظر نہیں آ رہی، اس لیے میں رک گیا۔"
+# en: Something broke, so I stopped.
+broke = "کچھ خراب ہو گیا، اس لیے میں رک گیا۔"
+# en: I could not confirm that it is done.
+unverified = "میں تصدیق نہ کر سکا کہ یہ ہو گیا ہے۔"
+# en: Not verified: {claim}
+not_verified = "تصدیق نہیں ہوئی: {claim}"
+
+# en: The model gave no answer to that. Try saying it another way.
+no_answer = "ماڈل نے اس کا کوئی جواب نہیں دیا۔ یہی بات کسی اور طرح کہہ کر دیکھیں۔"
+# en: The model failed: {cause}
+model_failed = "ماڈل ناکام ہو گیا: {cause}"
+# en: Check your key for this service.
+check_the_key = "اس سروس کے لیے اپنی key جانچیں۔"
+# en: Wait a minute, then try again.
+wait_a_minute = "ایک منٹ انتظار کریں، پھر دوبارہ کوشش کریں۔"
+# en: Try again in a minute.
+try_in_a_minute = "ایک منٹ بعد دوبارہ کوشش کریں۔"
+# en: Check your connection or proxy, then try again.
+check_the_connection = "اپنا کنکشن یا پراکسی جانچیں، پھر دوبارہ کوشش کریں۔"
+# en: Try again, or pick another model.
+pick_another_model = "دوبارہ کوشش کریں، یا کوئی اور ماڈل چنیں۔"
+# en: The model on this computer is too slow: pick a smaller model.
+slow_model = "اس کمپیوٹر کا ماڈل بہت سست ہے: کوئی چھوٹا ماڈل چنیں۔"
+# en: The model on this computer is too slow for this screenshot size: start the Linux client with --max-width 1280 to send smaller screenshots, or pick a smaller model.
+slow_model_on_linux = "اس کمپیوٹر کا ماڈل اتنے بڑے اسکرین شاٹس کے لیے بہت سست ہے: چھوٹے اسکرین شاٹس بھیجنے کے لیے Linux کا پروگرام اس آپشن (--max-width 1280) کے ساتھ چلائیں، یا کوئی چھوٹا ماڈل چنیں۔"
+
+[meanwhile]
+# en: I heard you. Claude is slow.
+slow = "میں نے آپ کی بات سن لی۔ Claude سست چل رہا ہے۔"
+# en: No internet. I'll go on when it's back.
+offline = "انٹرنیٹ نہیں ہے۔ واپس آتے ہی کام جاری رکھوں گا۔"
+# en: Stopped
+stopped = "رک گیا"
+# en: Say {drawn_word} to cancel
+say_to_cancel = "منسوخ کرنے کے لیے بولیں {drawn_word}"
+# en: Press {drawn_keys} to cancel
+press_to_cancel = "منسوخ کرنے کے لیے {drawn_keys} دبائیں"
+# en: Canceled
+canceled = "منسوخ ہو گیا"
+
+# en: Claude Code is busy: it is in the queue and goes by itself.
+queued = "ابھی Claude Code مصروف ہے: آپ کا پیغام قطار میں ہے اور خود ہی چلا جائے گا۔"
+# en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
+compacting = "ابھی Claude Code گفتگو کا خلاصہ بنا رہا ہے، اور یہ پورا ہونے تک کچھ نہیں پڑھتا۔ پھر آپ کا پیغام خود ہی چلا جائے گا، اور میں آپ کو بتا دوں گا۔"
+# en: It has not gone yet: Claude Code still has it in the box.
+not_gone = "پیغام ابھی نہیں گیا: وہ Claude Code کے خانے ہی میں ہے۔"
+# en: I have answered, but Claude Code has not reacted yet.
+no_reaction = "میں نے جواب دے دیا ہے، مگر Claude Code نے ابھی کوئی ردعمل نہیں دیا۔"
+# en: Claude Code has your message now.
+gone = "آپ کا پیغام Claude Code کو مل گیا ہے۔"
+
+# en: It is open.
+is_open = "ایپ کھلی ہے۔"
+# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
+is_open_behind = "ایپ کھلی ہے، مگر آپ کی ونڈوز کے پیچھے۔ اسے دیکھنے کے لیے Dardo کے مینیو میں ”میری ونڈوز کے پیچھے کام کرے“ بند کریں۔"
+
+# en: I copied a picture to your clipboard. It replaced what you had copied before.
+copied_a_picture = "میں نے آپ کے کلپ بورڈ میں ایک تصویر کاپی کی ہے۔ جو آپ نے پہلے کاپی کیا تھا، اب اس کی جگہ یہ ہے۔"
+
+# en: Nothing failed, so I send nothing.
+nothing_failed = "کچھ ناکام نہیں ہوا، اس لیے میں کچھ نہیں بھیج رہا۔"
+# en: It’s public. Read it, then press Create.
+read_the_report = "یہ رپورٹ سب دیکھ سکتے ہیں۔ اسے پڑھیں، پھر Create دبائیں۔"
+
+[went_wrong]
+# en: Took too long, so I stopped
+too_slow = "بہت زیادہ وقت لگا، اس لیے میں رک گیا"
+# en: Stuck on the same step, so I stopped
+same_step = "ایک ہی مرحلے پر اٹک گیا، اس لیے رک گیا"
+# en: Ran out of steps before finishing
+many_steps = "کام پورا ہونے سے پہلے مراحل ختم ہو گئے"
+# en: Done, but I could not confirm it
+not_confirmed = "ہو گیا، مگر میں تصدیق نہ کر سکا"
+# en: That command did not run
+did_not_run = "یہ کمانڈ نہیں چلی"
+# en: Another agent is acting
+another_agent = "ایک اور Dardo کام کر رہا ہے"
+# en: I could not begin
+cannot_begin = "میں شروع نہ کر سکا"
+# en: I could not hear that
+not_heard = "میں یہ نہ سن سکا"
+# en: This model only replays a script
+only_a_script = "یہ ماڈل صرف تیار متن دہراتا ہے"
+# en: That did not work
+did_not_work = "یہ نہیں ہو سکا"
+
+[refused]
+# en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
+another_agent = "اس کمپیوٹر پر ایک اور Dardo کام کر رہا ہے۔ پہلے اسے روکیں (دو بار Esc، یا ایپ میں ”روکیں“)، پھر دوبارہ کوشش کریں۔"
+# en: Dardo cannot write in your home folder ({why}), so it does nothing. Make it writable, then try again.
+home_is_closed = "آپ کے ہوم فولڈر میں Dardo کچھ لکھ نہیں سکتا ({why})، اس لیے وہ کچھ نہیں کرتا۔ اس فولڈر میں لکھنے کی اجازت دیں، پھر دوبارہ کوشش کریں۔"
+# en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
+only_a_script = "یہ ماڈل صرف تیار متن دہراتا ہے، اور وہ بھی صرف آزمائشی طور پر۔ کسی اصلی ماڈل کا نام provider (~/.config/dardo/config.toml) میں لکھیں۔"
+
+[hearing]
+# en: No speech heard
+nothing = "کوئی بات سنائی نہیں دی"
+# en: No audio: hold the talk keys
+no_sound = "آواز نہیں: بات کرنے کے بٹن دبائے رکھیں"
+# en: Still transcribing, try again
+still_busy = "ابھی لکھ رہا ہوں، دوبارہ کوشش کریں"
+# en: Too long ({seconds} s). Say it in parts.
+too_long = "بہت لمبا ({seconds} سیکنڈ)۔ حصوں میں کہیں۔"
+# en: I heard you, but could not start it.
+not_started = "میں نے سن لیا، مگر شروع نہ کر سکا۔"
+# en: No key for the speech service.
+no_key = "اسپیچ سروس کی key نہیں ہے۔"
+# en: The talk keys have no speech model.
+no_model = "بات کرنے کے بٹنوں کا اسپیچ ماڈل نہیں۔"
+# en: On-device speech failed. Say it again.
+local_failed = "یہ Mac بات نہ سمجھ سکا۔ دوبارہ کہیں۔"
+# en: Transcription failed. Say it again.
+failed = "بات تحریر میں نہ بدل سکی۔ دوبارہ کہیں۔"
+# en: Transcription failed (HTTP {code}).
+answered = "بات تحریر میں نہ بدل سکی (HTTP {code})۔"
+# en: Speech service timed out. Try again.
+timed_out = "اسپیچ سروس کا جواب نہ آیا۔ دوبارہ کہیں۔"
+# en: Cannot reach the speech service.
+unreachable = "اسپیچ سروس سے رابطہ نہیں ہو رہا۔"
+# en: Speech service connection failed.
+lost = "اسپیچ سروس سے کنکشن ٹوٹ گیا۔"
+
+[terminal]
+# en: {what} in {seconds} s. Type {no} to stop it.
+goes_by_itself = "{what}، {seconds} سیکنڈ میں۔ روکنے کے لیے {no} (نہیں) ٹائپ کریں۔"
+# en: {question} or {no}:
+pay_or_no = "{question} یا {no} (نہیں):"
+# en: {question} {yes} or {no}:
+yes_or_no = "{question} {yes} (ہاں) یا {no} (نہیں):"
+# en: Type {yes} or {no}.
+type_yes_or_no = "ٹائپ کریں: {yes} (ہاں) یا {no} (نہیں)۔"
+# en: Click the window that it works in. It goes on in {seconds} s.
+go_back = "جس ونڈو میں یہ کام کرتا ہے اس پر کلک کریں۔ {seconds} سیکنڈ میں کام جاری ہو جائے گا۔"
+# en: not done: the window that it works in did not come back to the front
+did_not_go_back = "نہیں ہوا: جس ونڈو میں یہ کام کرتا ہے وہ دوبارہ سامنے نہیں آئی"
+# en: It stopped because you used the mouse or the keyboard.
+took_over = "یہ رک گیا کیونکہ آپ نے ماؤس یا کی بورڈ استعمال کیا۔"
+
+[on_screen]
+# en: Dismiss it (Esc)
+dismiss_failure = "بند کریں (Esc)"
+# en: Dismiss the answer (Esc)
+dismiss_answer = "جواب بند کریں (Esc)"
+# en: Copy the answer
+copy_answer = "جواب کاپی کریں"
+# en: Opens GitHub with what happened written there, for you to read and send
+opens_github = "اس سے GitHub کھلتا ہے، جہاں لکھا ہوتا ہے کہ کیا ہوا، تاکہ آپ پڑھ کر بھیج سکیں"
+# en: Dismiss the list
+dismiss_list = "فہرست بند کریں"
+# en: Hide it (Dardo still does it)
+hide_list = "چھپائیں (Dardo کام جاری رکھتا ہے)"
+# en: Erase this drawing
+erase = "یہ ڈرائنگ مٹائیں"
+# en: Erase drawings in this window
+erase_in_window = "اس ونڈو کی ڈرائنگز مٹائیں"
+# en: Erase all drawings
+erase_all = "سب ڈرائنگز مٹائیں"
+
+[spoken]
+# en: Dardo: {says}
+dardo = "Dardo: {says}"
+# en: Dardo: {says}. {more}
+dardo_and_more = "Dardo: {says}۔ {more}"
+# en: Dardo is idle
+idle = "ابھی Dardo کچھ نہیں کر رہا"
+# en: Stop
+stop = "روکیں"
+# en: Cancel
+cancel = "منسوخ کریں"
+# en: Yes
+yes = "ہاں"
+# en: No
+no = "نہیں"
+
+# en: What did not work
+failure = "جو نہیں ہو سکا"
+# en: Dardo's answer
+answer = "Dardo کا جواب"
+# en: Dardo's list
+list = "Dardo کی فہرست"
+# en: What was on the screen
+picture = "اسکرین پر کیا تھا"
+# en: Dardo note: {says}
+note = "Dardo کا نوٹ: {says}"
+
+# en: To do: {what}
+to_do = "کرنا ہے: {what}"
+# en: Done: {what}
+done = "ہو گیا: {what}"
+# en: {what}, {how_far}
+line = "{what}، {how_far}"
+# en: done
+is_done = "ہو گیا"
+# en: in progress
+goes_on = "جاری ہے"
+# en: waiting
+waits = "انتظار میں"
+# en: skipped
+is_skipped = "چھوڑ دیا گیا"
+# en: did not work
+did_not_work = "نہیں ہو سکا"
+# en: new
+is_new = "نیا"
+# en: Done
+marked_done = "ہو گیا"
+# en: Goes on
+marked_goes_on = "جاری ہے"
+# en: Not done
+marked_not_done = "نہیں ہوا"
+
+[macos]
+# en: It listens until you mute it. Your voice stays on this Mac.
+microphone = "یہ تب تک سنتا ہے جب تک آپ سننا بند نہ کریں۔ آپ کی آواز اسی Mac پر رہتی ہے۔"
+# en: When your speech setting cannot transcribe a push to talk, Dardo uses Apple's speech recognition on this Mac. Nothing is sent for it.
+speech = "جب آپ کا چنا ہوا اسپیچ ماڈل آپ کی بات کو تحریر میں نہ بدل سکے، تو Dardo اسی Mac پر Apple کی اسپیچ ریکگنیشن استعمال کرتا ہے۔ اس کے لیے کچھ نہیں بھیجا جاتا۔"
+# en: Dardo looks at your screen so it can see what you ask about and check its own work.
+screen = "آپ کی اسکرین Dardo اس لیے دیکھتا ہے کہ جس چیز کے بارے میں آپ پوچھیں وہ اسے نظر آئے، اور وہ اپنا کام جانچ سکے۔"
+# en: Dardo uses Accessibility to press buttons and type in apps for you, and to stop the moment you touch the mouse or keyboard.
+accessibility = "ایپس میں آپ کی جگہ بٹن دبانے اور ٹائپ کرنے کے لیے، اور ماؤس یا کی بورڈ کو ہاتھ لگتے ہی رک جانے کے لیے، Dardo کو Accessibility چاہیے۔"
 
 [menu]
 # en: Settings…

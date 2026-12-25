@@ -93,6 +93,21 @@ open_the_settings = "Otvoriť nastavenia"
 # en: Quit
 quit = "Ukončiť"
 
+# en: Tokens today
+tokens = "Tokeny dnes"
+# en: {read} in, {written} out
+tokens_used = "Čítanie {read}, písanie {written}"
+# en: {read} in, {written} out, about {cost}
+tokens_used_and_cost = "Čítanie {read}, písanie {written}, asi {cost}"
+# en: ${number}
+tokens_cost = "{number} $"
+# en: {tokens} of what it read came from the cache.
+tokens_cached = "Z toho, čo prečítal, bolo {tokens} z vyrovnávacej pamäte."
+# en: At API prices.
+tokens_price = "Podľa cien API."
+# en: At API prices. Your plan covers it.
+tokens_price_on_a_plan = "Podľa cien API. Váš plán to pokrýva."
+
 [light]
 # en: Lit: I hear you
 hears = "Svieti: počujem vás"
@@ -151,6 +166,14 @@ no_sound = "Z mikrofónu nejde zvuk"
 microphone_stopped.short = "Mikrofón prestal fungovať"
 # en: The microphone stopped: {why}.
 microphone_stopped.full = "Mikrofón prestal fungovať: {why}."
+# en: it is gone
+microphone_is_gone = "už tu nie je"
+# en: it does not open
+microphone_is_shut = "nedá sa spustiť"
+# en: no sound comes from it
+microphone_is_silent = "neprichádza z neho žiadny zvuk"
+# en: it gives sound in a format of its own
+microphone_is_strange = "dáva zvuk vo vlastnom formáte"
 # en: Live waits for the microphone
 waits_for_microphone.short = "Čakám na mikrofón"
 # en: The microphone stopped: {why}. Live goes on when it is back.
@@ -161,6 +184,12 @@ waits_for_speech_model.short = "Čakám na model reči"
 waits_for_speech_model.full = "Model reči je na ceste. Vďaka nemu tento Mac prevádza to, čo hovoríte, na text."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Model reči nedorazil: {why}. Skúsim to znova sám."
+# en: it needs {gigabytes} GB of free space on the disk
+speech_model_needs_room = "potrebuje {gigabytes} GB voľného miesta na disku"
+# en: the connection broke
+speech_model_was_cut_off = "pripojenie sa prerušilo"
+# en: what came was not the model
+speech_model_was_another = "to, čo prišlo, nebol model"
 # en: Live stopped
 live_stopped = "Už vás nepočujem"
 # en: No model runs Live
@@ -175,6 +204,10 @@ keeps_voice_because = "Pri stálom počúvaní by váš hlas počul {live}, ale 
 on_a_call = "{who} používa mikrofón"
 # en: {who} uses the microphone. I'll listen again after that.
 hears_after_the_call = "{who} používa mikrofón. Potom vás budem znova počúvať."
+# en: A call
+a_call = "Hovor"
+# en: Another app
+another_app = "Iná apka"
 
 # en: Listening
 listening = "Počúvam vás"
@@ -250,6 +283,29 @@ needs_an_account = "Dardo premýšľa s Claude Code. Prihláste sa do účtu so
 # en: {why} Dardo thinks with Claude Code, which needs a paid Claude plan. Sign in again.
 did_not_sign_in = "{why} Dardo premýšľa s Claude Code a na to je potrebný platený plán Claude. Prihláste sa znova."
 
+# en: Dardo does not find it.
+not_found = "Dardo ho nevie nájsť."
+# en: There is no bash here.
+no_bash = "Nie je tu shell bash."
+# en: Its installer ended without it.
+ended_without_it = "Inštalátor skončil, ale nenainštaloval ho."
+# en: This Mac does not reach claude.ai.
+unreachable = "Tento Mac sa nevie spojiť s claude.ai."
+# en: It takes too long.
+too_slow = "Trvá to príliš dlho."
+# en: It does not start: {why}.
+does_not_start = "Nedá sa spustiť: {why}."
+# en: Nobody signed in.
+nobody_signed_in = "Nikto sa neprihlásil."
+# en: Its installer says: {said}
+installer_says = "Inštalátor hlási: {said}"
+# en: Its installer does not say why.
+installer_does_not_say = "Inštalátor nehovorí prečo."
+# en: Claude Code says: {said}
+says = "Claude Code hlási: {said}"
+# en: Claude Code does not say why.
+does_not_say = "Claude Code nehovorí prečo."
+
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
 none_came = "Dardo smie vašu obrazovku vidieť, ale macOS neposlal žiadnu jej snímku."
@@ -275,6 +331,15 @@ asked_again = "macOS nedokázal obrazovku nahrať, a tak som požiadal znova"
 
 # en: I see your screen now.
 sees_now = "Už vidím vašu obrazovku."
+
+# en: macOS could not record the screen. Quit and open Dardo again.
+record_failed = "macOS nedokázal obrazovku nahrať. Dardo ukončite a znova otvorte."
+# en: The app that Dardo looks at shows no window.
+no_window = "Apka, na ktorú sa Dardo pozerá, neukazuje žiadne okno."
+# en: The app that Dardo looks at is closed.
+app_ended = "Apka, na ktorú sa Dardo pozerá, je zatvorená."
+# en: macOS stopped it: {says}
+record_stopped = "macOS to zastavil: {says}"
 
 # en: Allow Accessibility to share the screen
 needs_accessibility = "Na zdieľanie obrazovky povoľte Prístupnosť"
@@ -433,6 +498,10 @@ large = "Veľká"
 extra_large = "Extra veľká"
 # en: Open at login
 at_login = "Otvoriť po prihlásení"
+# en: Could not turn it on: {why}
+at_login_stays_off = "Nepodarilo sa zapnúť: {why}"
+# en: Could not turn it off: {why}
+at_login_stays_on = "Nepodarilo sa vypnúť: {why}"
 # en: Approve it in System Settings > General > Login Items
 approve_login = "Schváľte to v Systémových nastaveniach > Všeobecné > Prihlásenie"
 # en: Let other programs use Dardo
@@ -506,6 +575,12 @@ read_what_is_sent = "Prečítať, čo sa odosiela"
 add_a_word = "Pridať slovo"
 # en: Add a shortcut
 add_a_shortcut = "Pridať skratku"
+# en: When I say {says}, {means}
+when_i_say = "Keď poviem {says}, {means}"
+# en: mail
+like_says = "mail"
+# en: open Gmail
+like_means = "open Gmail"
 # en: Write it like this: {example}
 write_like = "Napíšte to takto: {example}"
 # en: “One”, “two”, “three” …
@@ -555,11 +630,15 @@ took = "Trvalo"
 control_twice = "Dvakrát Control"
 # en: Esc twice
 esc_twice = "Dvakrát Esc"
+# en: {key} twice
+twice = "dvakrát {key}"
 
 # en: Mute and unmute
 mutes = "Stíšiť alebo zapnúť počúvanie"
 # en: Other keys…
 others = "Iné klávesy…"
+# en: Press {drawn_keys}
+press = "Stlačte {drawn_keys}"
 # en: Cancel
 cancel = "Zrušiť"
 # en: Press Control twice to mute, and twice again to unmute. To say one thing while muted, keep it down the second time.
@@ -707,6 +786,8 @@ not_understood = "Nebolo rozumieť"
 without_words = "Bez slov"
 # en: {who}: {said}
 who_said = "{who}: {said}"
+# en: Another program
+another_program = "Iný program"
 # en: {count} hidden letter
 hidden.one = "{count} skryté písmeno"
 # en: {count} hidden letters
@@ -915,6 +996,575 @@ seconds = "{number} s"
 minutes = "{number} min"
 # en: {number} h
 hours = "{number} h"
+
+[asks]
+# en: Close this tab
+close_tab = "Zatvorím tento tab"
+# en: Close the window
+close_window = "Zatvorím okno"
+# en: Close all windows
+close_windows = "Zatvorím všetky okná"
+# en: Quit {app}
+quit = "Ukončím apku {app}"
+# en: Quit this app
+quit_this = "Ukončím túto apku"
+
+# en: Delete {it}
+delete = "Vymažem {it}"
+# en: Delete it
+delete_it = "Vymažem to"
+# en: Delete what is selected
+delete_selected = "Vymažem to, čo je označené"
+# en: Delete the text
+delete_text = "Vymažem text"
+# en: Remove {it}
+remove = "Odstránim {it}"
+# en: Remove it
+remove_it = "Odstránim to"
+# en: Empty the trash
+empty_trash = "Vysypem kôš"
+
+# en: Pay {amount}
+pay = "Zaplatím {amount}"
+# en: Pay {amount} to {who}
+pay_to = "Zaplatím {amount} príjemcovi {who}"
+# en: Make the payment
+pay_it = "Vykonám platbu"
+# en: Buy it
+buy_it = "Kúpim to"
+# en: Place the order
+order_it = "Odošlem objednávku"
+
+# en: Send {amount}
+send = "Pošlem {amount}"
+# en: Send it
+send_it = "Odošlem to"
+# en: Send the mail
+send_mail = "Odošlem e-mail"
+# en: Send the message
+send_message = "Odošlem správu"
+# en: Send the message to {who}
+send_message_to = "Odošlem správu príjemcovi {who}"
+# en: Send the money
+send_money = "Pošlem peniaze"
+# en: Send what is in {field}
+send_written = "Odošlem, čo je v poli {field}"
+# en: Publish it
+publish = "Zverejním to"
+
+# en: Run {command}
+run = "Spustím {command}"
+# en: Run the command
+run_written = "Spustím príkaz"
+
+# en: Sign in
+sign_in = "Prihlásim sa"
+# en: Type your password
+type_password = "Zadám vaše heslo"
+# en: Cancel the subscription
+leave = "Zruším predplatné"
+
+# en: Press {it}
+press = "Stlačím {it}"
+# en: Press something in {place}
+press_near = "Stlačím niečo v časti {place}"
+# en: Confirm what is on the screen
+confirm = "Potvrdím, čo je na obrazovke"
+# en: Press something without a name
+press_unnamed = "Stlačím niečo bez názvu"
+# en: Press something that may delete
+may_delete = "Stlačím niečo, čo môže niečo vymazať"
+# en: Press something that may pay
+may_pay = "Stlačím niečo, čo môže zaplatiť"
+# en: Press something that may send
+may_send = "Stlačím niečo, čo môže niečo odoslať"
+
+# en: Turn on {it}
+turn_on = "Zapnem {it}"
+# en: Turn off {it}
+turn_off = "Vypnem {it}"
+
+# en: Open {it}
+open = "Otvorím {it}"
+# en: Open the menu of {it}
+open_menu = "Otvorím menu {it}"
+# en: Open the Run box
+open_run = "Otvorím okno Spustiť"
+# en: Drop it on {it}
+drop = "Pustím to na {it}"
+# en: Type {text}
+types = "Napíšem {text}"
+# en: Use a keyboard shortcut
+shortcut = "Použijem klávesovú skratku"
+# en: Go on
+go_on = "Pokračujem"
+
+# en: {does} in {place}
+in_place = "{does} v {place}"
+# en: {does} and send it
+and_send = "{does} a odošlem to"
+# en: {does} in Dardo
+in_dardo = "{does} v apke Dardo"
+
+# en: {does}?
+asked = "{does}?"
+# en: {question} Say {pays}
+pay_first = "{question} Povedzte {pays}"
+# en: To pay, say {pays}. {question}
+pay_again = "Ak chcete zaplatiť, povedzte {pays}. {question}"
+# en: To pay, say {pays}
+to_pay = "Ak chcete zaplatiť, povedzte {pays}"
+# en: I paid nothing: the payment is no longer on the screen.
+nothing_paid = "Nič som nezaplatil: platba už na obrazovke nie je."
+
+# en: I heard {heard}. {question}
+heard = "Počul som {heard}. {question}"
+# en: {yes} or {no}?
+yes_or_no = "„{yes}“ alebo „{no}“?"
+
+# en: Forget all that you told me to remember?
+forget_all = "Mám zabudnúť všetko, čo si na vaše želanie pamätám?"
+
+[messages]
+# en: {count} message. Shall I send it?
+send.one = "{count} správa. Mám ju odoslať?"
+# en: {count} messages. Shall I send them?
+send.few = "{count} správy. Mám ich odoslať?"
+# en: {count} messages. Shall I send them?
+send.other = "{count} správ. Mám ich odoslať?"
+# en: {count} message is left. Shall I send it?
+left.one = "Zostáva {count} správa. Mám ju odoslať?"
+# en: {count} messages are left. Shall I send them?
+left.few = "Zostávajú {count} správy. Mám ich odoslať?"
+# en: {count} messages are left. Shall I send them?
+left.other = "Zostáva {count} správ. Mám ich odoslať?"
+# en: {count} message is left, to {who}. Shall I send it?
+left_to.one = "Zostáva {count} správa, príjemca: {who}. Mám ju odoslať?"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.few = "Zostávajú {count} správy, príjemcovia: {who}. Mám ich odoslať?"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.other = "Zostáva {count} správ, príjemcovia: {who}. Mám ich odoslať?"
+# en: An account can be limited for writing nearly the same to many strangers.
+to_many = "Účet, ktorý píše skoro to isté mnohým cudzím ľuďom, môže byť obmedzený."
+# en: The message still waits. Shall I send it?
+still_waits = "Správa stále čaká. Mám ju odoslať?"
+# en: The messages still wait. Shall I send them?
+still_wait = "Správy stále čakajú. Mám ich odoslať?"
+
+[counts]
+# en: {done} of {count} step done
+steps.one = "Hotové {done} z {count} kroku"
+# en: {done} of {count} steps done
+steps.few = "Hotové {done} z {count} krokov"
+# en: {done} of {count} steps done
+steps.other = "Hotové {done} z {count} krokov"
+# en: {done} of {count} message sent
+messages.one = "Odoslané {done} z {count} správy"
+# en: {done} of {count} messages sent
+messages.few = "Odoslané {done} z {count} správ"
+# en: {done} of {count} messages sent
+messages.other = "Odoslané {done} z {count} správ"
+
+# en: {count} skipped
+skipped.one = "preskočené {count}"
+# en: {count} skipped
+skipped.few = "preskočené {count}"
+# en: {count} skipped
+skipped.other = "preskočené {count}"
+# en: {count} did not work
+failed.one = "nepodarilo sa {count}"
+# en: {count} did not work
+failed.few = "nepodarilo sa {count}"
+# en: {count} did not work
+failed.other = "nepodarilo sa {count}"
+# en: {count} not done
+not_done.one = "neurobené {count}"
+# en: {count} not done
+not_done.few = "neurobené {count}"
+# en: {count} not done
+not_done.other = "neurobené {count}"
+# en: {count} not sent
+not_sent.one = "neodoslané {count}"
+# en: {count} not sent
+not_sent.few = "neodoslané {count}"
+# en: {count} not sent
+not_sent.other = "neodoslané {count}"
+# en: {how_many}: {names}
+which = "{how_many}: {names}"
+# en: {names} ({why})
+because = "{names} ({why})"
+# en: {counts}.
+all = "{counts}."
+# en: Say “go on” and I go on from there.
+go_on = "Povedzte „go on“ a budem pokračovať odtiaľ."
+
+[not_done]
+# en: {title} did not run: {why}
+did_not_run = "{title} sa nevykonalo: {why}"
+
+# en: the field does not take the keys
+field_takes_no_keys = "pole neprijíma klávesy"
+# en: Claude Code has not reacted to the last answer yet
+no_reaction = "Claude Code ešte nezareagoval na poslednú odpoveď"
+# en: the app asks something first
+asks_first = "apka sa najprv na niečo pýta"
+# en: it would bring its app to the front
+comes_to_the_front = "apka by sa dostala do popredia"
+# en: this app cannot do that
+cannot_do_that = "táto apka to nevie"
+# en: Claude Code is compacting its conversation
+compacting = "Claude Code zhŕňa svoju konverzáciu"
+# en: the clipboard did not take it
+not_copied = "schránka to neprijala"
+# en: there are too many drawings already
+too_many_drawings = "kresieb je už príliš veľa"
+# en: nothing is drawn over a password
+over_a_password = "cez heslo sa nič nekreslí"
+# en: it is disabled right now
+disabled = "práve teraz je neaktívne"
+# en: Guide mode never acts; switch to Background or Drive to run it
+guide_mode = "režim Guide nikdy nič nerobí; aby sa to vykonalo, prepnite na Background alebo Drive"
+# en: interrupted
+interrupted = "prerušené"
+# en: that mode is not available
+no_such_mode = "tento režim nie je dostupný"
+# en: no menu has that
+no_such_command = "v žiadnom menu to nie je"
+# en: the terminal does not show the text
+not_shown = "terminál ten text neukazuje"
+# en: nothing there has these words
+no_such_words = "nič tam také slová nemá"
+# en: no tab or window by that name
+no_such_tab = "žiadny tab ani okno sa tak nevolá"
+# en: there is only {count} tab
+only_tabs.one = "je tu len {count} tab"
+# en: there are only {count} tabs
+only_tabs.few = "sú tu len {count} taby"
+# en: there are only {count} tabs
+only_tabs.other = "je tu len {count} tabov"
+# en: there is no app to do it in
+no_app = "nie je tu apka, v ktorej by sa to dalo urobiť"
+# en: it is still open
+still_open = "stále je otvorené"
+# en: it does not reach an app in the background
+not_behind = "k apke na pozadí sa to nedostane"
+# en: the tab is not where it was dropped
+not_moved = "tab nie je tam, kam bol potiahnutý"
+# en: nobody can tell whether the text is there
+not_seen = "nedá sa zistiť, či tam ten text je"
+# en: no app asks anything
+nothing_asks = "žiadna apka sa na nič nepýta"
+# en: this session only acts in its target app
+another_app = "táto relácia pracuje len vo svojej apke"
+# en: that place is covered, or outside of the app
+covered = "to miesto je zakryté alebo mimo apky"
+# en: it did not open
+did_not_open = "neotvorilo sa to"
+# en: check the link or mail address
+wrong_address = "skontrolujte odkaz alebo e-mailovú adresu"
+# en: the address is too long
+long_address = "adresa je príliš dlhá"
+# en: no app, folder or file by that name
+not_found = "žiadna apka, priečinok ani súbor sa tak nevolá"
+# en: only HTTP, HTTPS and mailto drafts are supported
+other_links = "podporované sú len odkazy HTTP a HTTPS a koncepty mailto"
+# en: it takes too long to open
+slow_to_open = "otvára sa to príliš dlho"
+# en: the field does not show the new text
+not_replaced = "pole neukazuje nový text"
+# en: the text in the field cannot be selected
+not_selected = "text v poli sa nedá označiť"
+# en: the screen changed; try again
+screen_changed = "obrazovka sa zmenila; skúste to znova"
+# en: the text is still in its field
+still_there = "text je stále v poli"
+# en: it did not come to the front
+not_in_front = "nedostalo sa to do popredia"
+# en: another app came to the front
+another_app_came = "do popredia sa dostala iná apka"
+# en: its app is not in front
+app_not_in_front = "tá apka nie je v popredí"
+
+# en: click where the text goes, and say it again
+no_place = "kliknite tam, kam má text prísť, a povedzte to znova"
+# en: I see no button of that name, or more than one
+no_button = "nevidím tlačidlo s týmto názvom alebo ich je viac"
+# en: I see no switch of that name, or more than one
+no_switch = "nevidím prepínač s týmto názvom alebo ich je viac"
+# en: stopped
+stopped = "zastavené"
+# en: blocked by the safety gate
+denied = "zablokovala to bezpečnostná poistka"
+# en: you said something else
+answered = "povedali ste niečo iné"
+
+# en: Point at what to click, then hold the talk keys and say “click”: the pointer is not over the screen Dardo sees.
+no_pointer = "Ukážte myšou, na čo mám kliknúť, podržte klávesy na hovorenie a povedzte „click“ (klikni): kurzor nie je nad obrazovkou, ktorú Dardo vidí."
+# en: No picture of the screen came, so I could not do that.
+no_picture = "Neprišla žiadna snímka obrazovky, takže som to nemohol urobiť."
+# en: Nothing was done: the app has stopped sending the screen.
+held = "Nič sa neurobilo: apka prestala posielať obrazovku."
+# en: You went on elsewhere, so I did not type this.
+went_on = "Prešli ste inam, takže som to nenapísal."
+
+[shortcuts]
+# en: Got it. Say **{says}** any time.
+got_it = "Rozumiem. **{says}** môžete povedať kedykoľvek."
+# en: {says} means {means}. Change it?
+change_it = "{says} znamená {means}. Zmeniť to?"
+# en: {says} already means {means}.
+already_means = "{says} už znamená {means}."
+# en: {says} already does something else, so pick another word.
+does_something_else = "{says} už robí niečo iné, vyberte preto iné slovo."
+
+[gave_up]
+# en: I did the same three times and got nowhere, so I stopped.
+same_thing = "Trikrát som urobil to isté a k ničomu to neviedlo, a tak som prestal."
+# en: What I want to press keeps moving or is gone, so I stopped.
+moves = "To, čo chcem stlačiť, sa stále posúva alebo zmizlo, a tak som prestal."
+# en: What I have to press stays grey, so I stopped.
+is_grey = "To, čo mám stlačiť, je stále sivé, a tak som prestal."
+# en: I do not find what I need there, so I stopped.
+is_missing = "Nenachádzam tam, čo potrebujem, a tak som prestal."
+# en: The text that I write does not get into its field, so I stopped.
+takes_no_text = "Text, ktorý píšem, sa do poľa nedostáva, a tak som prestal."
+# en: The text does not go out of its field, so I stopped.
+stays_there = "Text zostáva v poli, a tak som prestal."
+# en: What I was waiting for did not come, so I stopped.
+never_comes = "To, na čo som čakal, neprišlo, a tak som prestal."
+# en: Nothing that I tried there worked, so I stopped.
+nothing_works = "Nič z toho, čo som tam skúsil, nefungovalo, a tak som prestal."
+# en: Stopped after {count} step.
+steps.one = "Prestal som po {count} kroku."
+# en: Stopped after {count} steps.
+steps.few = "Prestal som po {count} krokoch."
+# en: Stopped after {count} steps.
+steps.other = "Prestal som po {count} krokoch."
+# en: It took too long, so I stopped.
+too_late = "Trvalo to príliš dlho, a tak som prestal."
+# en: A step did not work, so I stopped.
+a_step_failed = "Jeden krok sa nepodaril, a tak som prestal."
+# en: I no longer see the screen, so I stopped.
+sees_nothing = "Už nevidím obrazovku, a tak som prestal."
+# en: Something broke, so I stopped.
+broke = "Niečo sa pokazilo, a tak som prestal."
+# en: I could not confirm that it is done.
+unverified = "Nemohol som overiť, že je to hotové."
+# en: Not verified: {claim}
+not_verified = "Neoverené: {claim}"
+
+# en: The model gave no answer to that. Try saying it another way.
+no_answer = "Model na to nič neodpovedal. Skúste to povedať inak."
+# en: The model failed: {cause}
+model_failed = "Model zlyhal: {cause}"
+# en: Check your key for this service.
+check_the_key = "Skontrolujte svoj kľúč k tejto službe."
+# en: Wait a minute, then try again.
+wait_a_minute = "Počkajte minútu a skúste to znova."
+# en: Try again in a minute.
+try_in_a_minute = "Skúste to znova o minútu."
+# en: Check your connection or proxy, then try again.
+check_the_connection = "Skontrolujte pripojenie alebo proxy a skúste to znova."
+# en: Try again, or pick another model.
+pick_another_model = "Skúste to znova alebo vyberte iný model."
+# en: The model on this computer is too slow: pick a smaller model.
+slow_model = "Model na tomto počítači je príliš pomalý: vyberte menší."
+# en: The model on this computer is too slow for this screenshot size: start the Linux client with --max-width 1280 to send smaller screenshots, or pick a smaller model.
+slow_model_on_linux = "Model na tomto počítači je na snímky obrazovky tejto veľkosti príliš pomalý: spustite klienta pre Linux s --max-width 1280, aby posielal menšie snímky, alebo vyberte menší model."
+
+[meanwhile]
+# en: I heard you. Claude is slow.
+slow = "Počul som vás. Claude je pomalý."
+# en: No internet. I'll go on when it's back.
+offline = "Nie je internet. Keď sa vráti, budem pokračovať."
+# en: Stopped
+stopped = "Zastavené"
+# en: Say {drawn_word} to cancel
+say_to_cancel = "Zrušíte to slovom {drawn_word}"
+# en: Press {drawn_keys} to cancel
+press_to_cancel = "Zrušíte to stlačením {drawn_keys}"
+# en: Canceled
+canceled = "Zrušené"
+
+# en: Claude Code is busy: it is in the queue and goes by itself.
+queued = "Claude Code má prácu: správa čaká v poradí a odíde sama."
+# en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
+compacting = "Claude Code zhŕňa konverzáciu a kým neskončí, nič nečíta. Vaša správa potom odíde sama a dám vám vedieť."
+# en: It has not gone yet: Claude Code still has it in the box.
+not_gone = "Ešte to neodišlo: text je stále v poli Claude Code."
+# en: I have answered, but Claude Code has not reacted yet.
+no_reaction = "Odpovedal som, ale Claude Code ešte nezareagoval."
+# en: Claude Code has your message now.
+gone = "Claude Code už má vašu správu."
+
+# en: It is open.
+is_open = "Je to otvorené."
+# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
+is_open_behind = "Je to otvorené, ale za vašimi oknami. Ak to chcete vidieť, vypnite v menu Dardo „Pracovať za mojimi oknami“."
+
+# en: I copied a picture to your clipboard. It replaced what you had copied before.
+copied_a_picture = "Skopíroval som do vašej schránky obrázok. Nahradil to, čo v nej bolo predtým."
+
+# en: Nothing failed, so I send nothing.
+nothing_failed = "Nič nezlyhalo, takže nič neposielam."
+# en: It’s public. Read it, then press Create.
+read_the_report = "Je to verejné. Prečítajte si to a potom stlačte Create."
+
+[went_wrong]
+# en: Took too long, so I stopped
+too_slow = "Trvalo to pridlho, prestal som"
+# en: Stuck on the same step, so I stopped
+same_step = "Uviazol som na jednom kroku a prestal"
+# en: Ran out of steps before finishing
+many_steps = "Došli mi kroky skôr, než bolo hotovo"
+# en: Done, but I could not confirm it
+not_confirmed = "Hotovo, ale nemohol som to overiť"
+# en: That command did not run
+did_not_run = "Ten príkaz sa nevykonal"
+# en: Another agent is acting
+another_agent = "Pracuje iný agent"
+# en: I could not begin
+cannot_begin = "Nemohol som začať"
+# en: I could not hear that
+not_heard = "To som nepočul"
+# en: This model only replays a script
+only_a_script = "Tento model len prehráva scenár"
+# en: That did not work
+did_not_work = "To sa nepodarilo"
+
+[refused]
+# en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
+another_agent = "Na tomto počítači pracuje iný agent Dardo. Najprv ho zastavte (dvakrát Esc alebo Zastaviť v apke) a potom to skúste znova."
+# en: Dardo cannot write in your home folder ({why}), so it does nothing. Make it writable, then try again.
+home_is_closed = "Dardo nemôže zapisovať do vášho domovského priečinka ({why}), a tak nič nerobí. Povoľte v ňom zápis a skúste to znova."
+# en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
+only_a_script = "Tento model len prehráva scenár, a to len na skúšku. Zadajte ako provider v ~/.config/dardo/config.toml skutočný model."
+
+[hearing]
+# en: No speech heard
+nothing = "Nič som nepočul"
+# en: No audio: hold the talk keys
+no_sound = "Bez zvuku: podržte klávesy"
+# en: Still transcribing, try again
+still_busy = "Ešte prepisujem, skúste to znova"
+# en: Too long ({seconds} s). Say it in parts.
+too_long = "Pridlhé ({seconds} s). Povedzte to po častiach."
+# en: I heard you, but could not start it.
+not_started = "Počul som vás, ale nedalo sa začať."
+# en: No key for the speech service.
+no_key = "Chýba kľúč k službe pre reč."
+# en: The talk keys have no speech model.
+no_model = "Klávesy na hovorenie nemajú model reči."
+# en: On-device speech failed. Say it again.
+local_failed = "Rozpoznanie na Macu zlyhalo. Zopakujte."
+# en: Transcription failed. Say it again.
+failed = "Prepis zlyhal. Povedzte to znova."
+# en: Transcription failed (HTTP {code}).
+answered = "Prepis zlyhal (HTTP {code})."
+# en: Speech service timed out. Try again.
+timed_out = "Služba pre reč neodpovedá. Zopakujte."
+# en: Cannot reach the speech service.
+unreachable = "Služba pre reč nie je dostupná."
+# en: Speech service connection failed.
+lost = "Spojenie so službou pre reč zlyhalo."
+
+[terminal]
+# en: {what} in {seconds} s. Type {no} to stop it.
+goes_by_itself = "{what} o {seconds} s. Ak to chcete zastaviť, napíšte „{no}“."
+# en: {question} or {no}:
+pay_or_no = "{question} alebo „{no}“:"
+# en: {question} {yes} or {no}:
+yes_or_no = "{question} „{yes}“ alebo „{no}“:"
+# en: Type {yes} or {no}.
+type_yes_or_no = "Napíšte „{yes}“ alebo „{no}“."
+# en: Click the window that it works in. It goes on in {seconds} s.
+go_back = "Kliknite na okno, v ktorom Dardo pracuje. Pokračovať bude o {seconds} s."
+# en: not done: the window that it works in did not come back to the front
+did_not_go_back = "nevykonané: okno, v ktorom Dardo pracuje, sa nevrátilo do popredia"
+# en: It stopped because you used the mouse or the keyboard.
+took_over = "Dardo prestal, pretože ste použili myš alebo klávesnicu."
+
+[on_screen]
+# en: Dismiss it (Esc)
+dismiss_failure = "Zatvoriť (Esc)"
+# en: Dismiss the answer (Esc)
+dismiss_answer = "Zatvoriť odpoveď (Esc)"
+# en: Copy the answer
+copy_answer = "Kopírovať odpoveď"
+# en: Opens GitHub with what happened written there, for you to read and send
+opens_github = "Otvorí GitHub s opisom toho, čo sa stalo, aby ste si ho mohli prečítať a odoslať"
+# en: Dismiss the list
+dismiss_list = "Zatvoriť zoznam"
+# en: Hide it (Dardo still does it)
+hide_list = "Skryť (Dardo to robí ďalej)"
+# en: Erase this drawing
+erase = "Vymazať túto kresbu"
+# en: Erase drawings in this window
+erase_in_window = "Vymazať kresby v tomto okne"
+# en: Erase all drawings
+erase_all = "Vymazať všetky kresby"
+
+[spoken]
+# en: Dardo: {says}
+dardo = "Dardo: {says}"
+# en: Dardo: {says}. {more}
+dardo_and_more = "Dardo: {says}. {more}"
+# en: Dardo is idle
+idle = "Dardo nič nerobí"
+# en: Stop
+stop = "Zastaviť"
+# en: Cancel
+cancel = "Zrušiť"
+# en: Yes
+yes = "Áno"
+# en: No
+no = "Nie"
+
+# en: What did not work
+failure = "Čo sa nepodarilo"
+# en: Dardo's answer
+answer = "Odpoveď Dardo"
+# en: Dardo's list
+list = "Zoznam Dardo"
+# en: What was on the screen
+picture = "Čo bolo na obrazovke"
+# en: Dardo note: {says}
+note = "Poznámka Dardo: {says}"
+
+# en: To do: {what}
+to_do = "Zostáva: {what}"
+# en: Done: {what}
+done = "Hotovo: {what}"
+# en: {what}, {how_far}
+line = "{what}, {how_far}"
+# en: done
+is_done = "hotovo"
+# en: in progress
+goes_on = "prebieha"
+# en: waiting
+waits = "čaká"
+# en: skipped
+is_skipped = "preskočené"
+# en: did not work
+did_not_work = "nepodarilo sa"
+# en: new
+is_new = "nové"
+# en: Done
+marked_done = "Hotovo"
+# en: Goes on
+marked_goes_on = "Prebieha"
+# en: Not done
+marked_not_done = "Nehotové"
+
+[macos]
+# en: It listens until you mute it. Your voice stays on this Mac.
+microphone = "Počúva, kým ho nestíšite. Váš hlas zostáva na tomto Macu."
+# en: When your speech setting cannot transcribe a push to talk, Dardo uses Apple's speech recognition on this Mac. Nothing is sent for it.
+speech = "Keď zvolený model reči nedokáže prepísať, čo hovoríte s podržanými klávesmi, Dardo použije rozpoznávanie reči od spoločnosti Apple na tomto Macu. Nič sa pritom neodosiela."
+# en: Dardo looks at your screen so it can see what you ask about and check its own work.
+screen = "Dardo sa pozerá na vašu obrazovku, aby videl, na čo sa pýtate, a mohol skontrolovať svoju prácu."
+# en: Dardo uses Accessibility to press buttons and type in apps for you, and to stop the moment you touch the mouse or keyboard.
+accessibility = "Dardo používa Prístupnosť, aby za vás stláčal tlačidlá a písal v apkách a aby prestal hneď, ako sa dotknete myši alebo klávesnice."
 
 [menu]
 # en: Settings…

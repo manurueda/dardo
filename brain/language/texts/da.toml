@@ -92,6 +92,21 @@ open_the_settings = "Åbn indstillingerne"
 # en: Quit
 quit = "Slut"
 
+# en: Tokens today
+tokens = "Tokens i dag"
+# en: {read} in, {written} out
+tokens_used = "{read} ind, {written} ud"
+# en: {read} in, {written} out, about {cost}
+tokens_used_and_cost = "{read} ind, {written} ud, ca. {cost}"
+# en: ${number}
+tokens_cost = "{number} $"
+# en: {tokens} of what it read came from the cache.
+tokens_cached = "{tokens} af det læste kom fra cachen."
+# en: At API prices.
+tokens_price = "Til API-priser."
+# en: At API prices. Your plan covers it.
+tokens_price_on_a_plan = "Til API-priser. Dit abonnement dækker det."
+
 [light]
 # en: Lit: I hear you
 hears = "Lyset er tændt: Jeg kan høre dig"
@@ -150,6 +165,14 @@ no_sound = "Der kommer ingen lyd fra mikrofonen"
 microphone_stopped.short = "Mikrofonen er holdt op med at virke"
 # en: The microphone stopped: {why}.
 microphone_stopped.full = "Mikrofonen er holdt op med at virke: {why}."
+# en: it is gone
+microphone_is_gone = "Den er der ikke længere"
+# en: it does not open
+microphone_is_shut = "Den kan ikke slås til"
+# en: no sound comes from it
+microphone_is_silent = "Der kommer ingen lyd fra den"
+# en: it gives sound in a format of its own
+microphone_is_strange = "Den leverer lyden i sit eget format"
 # en: Live waits for the microphone
 waits_for_microphone.short = "Jeg venter på mikrofonen"
 # en: The microphone stopped: {why}. Live goes on when it is back.
@@ -160,6 +183,12 @@ waits_for_speech_model.short = "Jeg venter på talegenkendelsen"
 waits_for_speech_model.full = "Talegenkendelsen er på vej. Med den skriver denne Mac ned, hvad du siger."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Talegenkendelsen nåede ikke frem: {why}. Jeg prøver igen af mig selv."
+# en: it needs {gigabytes} GB of free space on the disk
+speech_model_needs_room = "Den skal bruge {gigabytes} GB ledig plads på disken"
+# en: the connection broke
+speech_model_was_cut_off = "Forbindelsen blev afbrudt"
+# en: what came was not the model
+speech_model_was_another = "Det, der kom, var noget andet"
 # en: Live stopped
 live_stopped = "Jeg lytter ikke længere"
 # en: No model runs Live
@@ -174,6 +203,10 @@ keeps_voice_because = "Hvis Dardo lyttede, ville {live} høre din stemme, men du
 on_a_call = "{who} bruger mikrofonen"
 # en: {who} uses the microphone. I'll listen again after that.
 hears_after_the_call = "{who} bruger mikrofonen. Bagefter lytter jeg igen."
+# en: A call
+a_call = "Et opkald"
+# en: Another app
+another_app = "En anden app"
 
 # en: Listening
 listening = "Jeg lytter"
@@ -249,6 +282,29 @@ needs_an_account = "Dardo tænker med Claude Code. Log ind med dit Claude-abonne
 # en: {why} Dardo thinks with Claude Code, which needs a paid Claude plan. Sign in again.
 did_not_sign_in = "{why} Dardo tænker med Claude Code, og det kræver et betalt Claude-abonnement. Log ind igen."
 
+# en: Dardo does not find it.
+not_found = "Dardo kan ikke finde det."
+# en: There is no bash here.
+no_bash = "Der er ingen bash her."
+# en: Its installer ended without it.
+ended_without_it = "Installationen sluttede uden Claude Code."
+# en: This Mac does not reach claude.ai.
+unreachable = "Denne Mac kan ikke få forbindelse til claude.ai."
+# en: It takes too long.
+too_slow = "Det tager for lang tid."
+# en: It does not start: {why}.
+does_not_start = "Det starter ikke: {why}."
+# en: Nobody signed in.
+nobody_signed_in = "Der er ingen, der har logget ind."
+# en: Its installer says: {said}
+installer_says = "Installationsprogrammet siger: {said}"
+# en: Its installer does not say why.
+installer_does_not_say = "Installationsprogrammet siger ikke hvorfor."
+# en: Claude Code says: {said}
+says = "Claude Code siger: {said}"
+# en: Claude Code does not say why.
+does_not_say = "Claude Code siger ikke hvorfor."
+
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
 none_came = "macOS lader Dardo se din skærm, men der er ikke kommet noget billede af den."
@@ -272,6 +328,15 @@ asked_again = "macOS kunne ikke optage skærmen, og jeg har bedt om det igen"
 
 # en: I see your screen now.
 sees_now = "Nu kan jeg se din skærm."
+
+# en: macOS could not record the screen. Quit and open Dardo again.
+record_failed = "macOS kunne ikke optage skærmen. Slut Dardo, og åbn den igen."
+# en: The app that Dardo looks at shows no window.
+no_window = "Den app, Dardo ser på, viser ikke noget vindue."
+# en: The app that Dardo looks at is closed.
+app_ended = "Den app, Dardo ser på, er lukket."
+# en: macOS stopped it: {says}
+record_stopped = "macOS stoppede skærmoptagelsen: {says}"
 
 # en: Allow Accessibility to share the screen
 needs_accessibility = "Tillad Tilgængelighed for at dele skærmen"
@@ -430,6 +495,10 @@ large = "Stor"
 extra_large = "Ekstra stor"
 # en: Open at login
 at_login = "Åbn ved login"
+# en: Could not turn it on: {why}
+at_login_stays_off = "Det kunne ikke slås til: {why}"
+# en: Could not turn it off: {why}
+at_login_stays_on = "Det kunne ikke slås fra: {why}"
 # en: Approve it in System Settings > General > Login Items
 approve_login = "Godkend det i Systemindstillinger > Generelt > Loginemner"
 # en: Let other programs use Dardo
@@ -499,6 +568,12 @@ read_what_is_sent = "Læs, hvad der sendes"
 add_a_word = "Tilføj et ord"
 # en: Add a shortcut
 add_a_shortcut = "Tilføj en genvej"
+# en: When I say {says}, {means}
+when_i_say = "Når jeg siger {says}, {means}"
+# en: mail
+like_says = "mail"
+# en: open Gmail
+like_means = "open Gmail"
 # en: Write it like this: {example}
 write_like = "Skriv det sådan her: {example}"
 # en: “One”, “two”, “three” …
@@ -548,11 +623,15 @@ took = "Varighed"
 control_twice = "Ctrl to gange"
 # en: Esc twice
 esc_twice = "Esc to gange"
+# en: {key} twice
+twice = "{key} to gange"
 
 # en: Mute and unmute
 mutes = "Slå mikrofonen fra og til"
 # en: Other keys…
 others = "Andre taster…"
+# en: Press {drawn_keys}
+press = "Tryk på {drawn_keys}"
 # en: Cancel
 cancel = "Annuller"
 # en: Press Control twice to mute, and twice again to unmute. To say one thing while muted, keep it down the second time.
@@ -700,6 +779,8 @@ not_understood = "Ikke forstået"
 without_words = "Uden ord"
 # en: {who}: {said}
 who_said = "{who}: {said}"
+# en: Another program
+another_program = "Et andet program"
 # en: {count} hidden letter
 hidden.one = "{count} skjult tegn"
 # en: {count} hidden letters
@@ -904,6 +985,553 @@ seconds = "{number} s"
 minutes = "{number} min"
 # en: {number} h
 hours = "{number} t"
+
+[asks]
+# en: Close this tab
+close_tab = "Lukke denne fane"
+# en: Close the window
+close_window = "Lukke vinduet"
+# en: Close all windows
+close_windows = "Lukke alle vinduer"
+# en: Quit {app}
+quit = "Slutte {app}"
+# en: Quit this app
+quit_this = "Slutte denne app"
+
+# en: Delete {it}
+delete = "Slette {it}"
+# en: Delete it
+delete_it = "Slette det"
+# en: Delete what is selected
+delete_selected = "Slette det markerede"
+# en: Delete the text
+delete_text = "Slette teksten"
+# en: Remove {it}
+remove = "Fjerne {it}"
+# en: Remove it
+remove_it = "Fjerne det"
+# en: Empty the trash
+empty_trash = "Tømme papirkurven"
+
+# en: Pay {amount}
+pay = "Betale {amount}"
+# en: Pay {amount} to {who}
+pay_to = "Betale {amount} til {who}"
+# en: Make the payment
+pay_it = "Gennemføre betalingen"
+# en: Buy it
+buy_it = "Købe det"
+# en: Place the order
+order_it = "Afgive bestillingen"
+
+# en: Send {amount}
+send = "Sende {amount}"
+# en: Send it
+send_it = "Sende det"
+# en: Send the mail
+send_mail = "Sende mailen"
+# en: Send the message
+send_message = "Sende beskeden"
+# en: Send the message to {who}
+send_message_to = "Sende beskeden til {who}"
+# en: Send the money
+send_money = "Sende pengene"
+# en: Send what is in {field}
+send_written = "Sende det, der står i {field}"
+# en: Publish it
+publish = "Offentliggøre det"
+
+# en: Run {command}
+run = "Køre {command}"
+# en: Run the command
+run_written = "Køre kommandoen"
+
+# en: Sign in
+sign_in = "Logge ind"
+# en: Type your password
+type_password = "Skrive din adgangskode"
+# en: Cancel the subscription
+leave = "Opsige abonnementet"
+
+# en: Press {it}
+press = "Trykke på {it}"
+# en: Press something in {place}
+press_near = "Trykke på noget i {place}"
+# en: Confirm what is on the screen
+confirm = "Bekræfte det, der er på skærmen"
+# en: Press something without a name
+press_unnamed = "Trykke på noget uden navn"
+# en: Press something that may delete
+may_delete = "Trykke på noget, der måske sletter noget"
+# en: Press something that may pay
+may_pay = "Trykke på noget, der måske betaler noget"
+# en: Press something that may send
+may_send = "Trykke på noget, der måske sender noget"
+
+# en: Turn on {it}
+turn_on = "Slå {it} til"
+# en: Turn off {it}
+turn_off = "Slå {it} fra"
+
+# en: Open {it}
+open = "Åbne {it}"
+# en: Open the menu of {it}
+open_menu = "Åbne menuen for {it}"
+# en: Open the Run box
+open_run = "Åbne vinduet “Kør”"
+# en: Drop it on {it}
+drop = "Slippe det på {it}"
+# en: Type {text}
+types = "Skrive {text}"
+# en: Use a keyboard shortcut
+shortcut = "Bruge en tastaturgenvej"
+# en: Go on
+go_on = "Fortsætte"
+
+# en: {does} in {place}
+in_place = "{does} i {place}"
+# en: {does} and send it
+and_send = "{does} og sende det"
+# en: {does} in Dardo
+in_dardo = "{does} i Dardo"
+
+# en: {does}?
+asked = "{does}?"
+# en: {question} Say {pays}
+pay_first = "{question} Sig {pays}"
+# en: To pay, say {pays}. {question}
+pay_again = "Sig {pays} for at betale. {question}"
+# en: To pay, say {pays}
+to_pay = "Sig {pays} for at betale"
+# en: I paid nothing: the payment is no longer on the screen.
+nothing_paid = "Jeg har ikke betalt noget: Betalingen er ikke på skærmen længere."
+
+# en: I heard {heard}. {question}
+heard = "Jeg hørte {heard}. {question}"
+# en: {yes} or {no}?
+yes_or_no = "{yes} eller {no}?"
+
+# en: Forget all that you told me to remember?
+forget_all = "Skal jeg glemme alt det, du har bedt mig huske?"
+
+[messages]
+# en: {count} message. Shall I send it?
+send.one = "{count} besked. Skal jeg sende den?"
+# en: {count} messages. Shall I send them?
+send.other = "{count} beskeder. Skal jeg sende dem?"
+# en: {count} message is left. Shall I send it?
+left.one = "Der er {count} besked tilbage. Skal jeg sende den?"
+# en: {count} messages are left. Shall I send them?
+left.other = "Der er {count} beskeder tilbage. Skal jeg sende dem?"
+# en: {count} message is left, to {who}. Shall I send it?
+left_to.one = "Der er {count} besked til {who} tilbage. Skal jeg sende den?"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.other = "Der er {count} beskeder til {who} tilbage. Skal jeg sende dem?"
+# en: An account can be limited for writing nearly the same to many strangers.
+to_many = "Hvis du skriver næsten det samme til mange fremmede, kan din konto blive begrænset."
+# en: The message still waits. Shall I send it?
+still_waits = "Beskeden venter stadig. Skal jeg sende den?"
+# en: The messages still wait. Shall I send them?
+still_wait = "Beskederne venter stadig. Skal jeg sende dem?"
+
+[counts]
+# en: {done} of {count} step done
+steps.one = "{done} af {count} trin klaret"
+# en: {done} of {count} steps done
+steps.other = "{done} af {count} trin klaret"
+# en: {done} of {count} message sent
+messages.one = "{done} af {count} besked sendt"
+# en: {done} of {count} messages sent
+messages.other = "{done} af {count} beskeder sendt"
+
+# en: {count} skipped
+skipped.one = "{count} sprunget over"
+# en: {count} skipped
+skipped.other = "{count} sprunget over"
+# en: {count} did not work
+failed.one = "{count} lykkedes ikke"
+# en: {count} did not work
+failed.other = "{count} lykkedes ikke"
+# en: {count} not done
+not_done.one = "{count} ikke udført"
+# en: {count} not done
+not_done.other = "{count} ikke udført"
+# en: {count} not sent
+not_sent.one = "{count} ikke sendt"
+# en: {count} not sent
+not_sent.other = "{count} ikke sendt"
+# en: {how_many}: {names}
+which = "{how_many}: {names}"
+# en: {names} ({why})
+because = "{names} ({why})"
+# en: {counts}.
+all = "{counts}."
+# en: Say “go on” and I go on from there.
+go_on = "Sig “go on” (fortsæt), så fortsætter jeg derfra."
+
+[not_done]
+# en: {title} did not run: {why}
+did_not_run = "{title} blev ikke udført: {why}"
+
+# en: the field does not take the keys
+field_takes_no_keys = "feltet tager ikke imod det, der bliver skrevet"
+# en: Claude Code has not reacted to the last answer yet
+no_reaction = "Claude Code har ikke reageret på det sidste svar endnu"
+# en: the app asks something first
+asks_first = "appen spørger om noget først"
+# en: it would bring its app to the front
+comes_to_the_front = "det ville få appen til at komme forrest"
+# en: this app cannot do that
+cannot_do_that = "det kan denne app ikke"
+# en: Claude Code is compacting its conversation
+compacting = "Claude Code er ved at sammenfatte sin samtale"
+# en: the clipboard did not take it
+not_copied = "udklipsholderen tog ikke imod det"
+# en: there are too many drawings already
+too_many_drawings = "der er allerede for mange tegninger"
+# en: nothing is drawn over a password
+over_a_password = "der tegnes ikke oven på en adgangskode"
+# en: it is disabled right now
+disabled = "det kan ikke bruges lige nu"
+# en: Guide mode never acts; switch to Background or Drive to run it
+guide_mode = "i tilstanden Guide gør Dardo aldrig noget; skift til Background eller Drive for at få det gjort"
+# en: interrupted
+interrupted = "afbrudt"
+# en: that mode is not available
+no_such_mode = "den tilstand er ikke tilgængelig"
+# en: no menu has that
+no_such_command = "det findes ikke i nogen menu"
+# en: the terminal does not show the text
+not_shown = "terminalen viser ikke teksten"
+# en: nothing there has these words
+no_such_words = "der er ikke noget med de ord der"
+# en: no tab or window by that name
+no_such_tab = "ingen fane og intet vindue har det navn"
+# en: there is only {count} tab
+only_tabs.one = "der er kun {count} fane"
+# en: there are only {count} tabs
+only_tabs.other = "der er kun {count} faner"
+# en: there is no app to do it in
+no_app = "der er ingen app at gøre det i"
+# en: it is still open
+still_open = "det er stadig åbent"
+# en: it does not reach an app in the background
+not_behind = "det når ikke frem til en app i baggrunden"
+# en: the tab is not where it was dropped
+not_moved = "fanen er ikke der, hvor den blev sluppet"
+# en: nobody can tell whether the text is there
+not_seen = "det er ikke til at se, om teksten er der"
+# en: no app asks anything
+nothing_asks = "ingen app spørger om noget"
+# en: this session only acts in its target app
+another_app = "denne session arbejder kun i den valgte app"
+# en: that place is covered, or outside of the app
+covered = "det sted er dækket eller ligger uden for appen"
+# en: it did not open
+did_not_open = "det blev ikke åbnet"
+# en: check the link or mail address
+wrong_address = "tjek linket eller mailadressen"
+# en: the address is too long
+long_address = "adressen er for lang"
+# en: no app, folder or file by that name
+not_found = "ingen app, mappe eller fil har det navn"
+# en: only HTTP, HTTPS and mailto drafts are supported
+other_links = "kun links med HTTP og HTTPS og mailkladder med mailto virker"
+# en: it takes too long to open
+slow_to_open = "det tager for lang tid at åbne det"
+# en: the field does not show the new text
+not_replaced = "feltet viser ikke den nye tekst"
+# en: the text in the field cannot be selected
+not_selected = "teksten i feltet kan ikke markeres"
+# en: the screen changed; try again
+screen_changed = "skærmen ændrede sig; prøv igen"
+# en: the text is still in its field
+still_there = "teksten står stadig i feltet"
+# en: it did not come to the front
+not_in_front = "det kom ikke forrest"
+# en: another app came to the front
+another_app_came = "en anden app kom forrest"
+# en: its app is not in front
+app_not_in_front = "den app, det hører til, er ikke forrest"
+
+# en: click where the text goes, and say it again
+no_place = "klik der, hvor teksten skal stå, og sig det igen"
+# en: I see no button of that name, or more than one
+no_button = "jeg kan ikke se nogen knap med det navn, eller der er flere"
+# en: I see no switch of that name, or more than one
+no_switch = "jeg kan ikke se nogen kontakt med det navn, eller der er flere"
+# en: stopped
+stopped = "stoppet"
+# en: blocked by the safety gate
+denied = "blokeret af sikkerhedstjekket"
+# en: you said something else
+answered = "du sagde noget andet"
+
+# en: Point at what to click, then hold the talk keys and say “click”: the pointer is not over the screen Dardo sees.
+no_pointer = "Peg på det, der skal klikkes på, hold så taletasterne nede, og sig “click” (klik): Markøren er ikke på den skærm, Dardo ser."
+# en: No picture of the screen came, so I could not do that.
+no_picture = "Der kom ikke noget billede af skærmen, så det kunne jeg ikke gøre."
+# en: Nothing was done: the app has stopped sending the screen.
+held = "Der blev ikke gjort noget: Appen er holdt op med at sende skærmen."
+# en: You went on elsewhere, so I did not type this.
+went_on = "Du gik videre et andet sted, så det her skrev jeg ikke."
+
+[shortcuts]
+# en: Got it. Say **{says}** any time.
+got_it = "Det husker jeg. Sig **{says}**, når du har brug for det."
+# en: {says} means {means}. Change it?
+change_it = "{says} betyder {means}. Vil du ændre det?"
+# en: {says} already means {means}.
+already_means = "{says} betyder allerede {means}."
+# en: {says} already does something else, so pick another word.
+does_something_else = "{says} gør allerede noget andet, så vælg et andet ord."
+
+[gave_up]
+# en: I did the same three times and got nowhere, so I stopped.
+same_thing = "Jeg gjorde det samme tre gange uden at komme videre, så jeg stoppede."
+# en: What I want to press keeps moving or is gone, so I stopped.
+moves = "Det, jeg vil trykke på, flytter sig hele tiden eller er væk, så jeg stoppede."
+# en: What I have to press stays grey, so I stopped.
+is_grey = "Det, jeg skal trykke på, bliver ved med at være gråt, så jeg stoppede."
+# en: I do not find what I need there, so I stopped.
+is_missing = "Jeg fandt ikke det, jeg skulle bruge, så jeg stoppede."
+# en: The text that I write does not get into its field, so I stopped.
+takes_no_text = "Den tekst, jeg skriver, kommer ikke ind i feltet, så jeg stoppede."
+# en: The text does not go out of its field, so I stopped.
+stays_there = "Teksten bliver stående i feltet, så jeg stoppede."
+# en: What I was waiting for did not come, so I stopped.
+never_comes = "Det, jeg ventede på, kom ikke, så jeg stoppede."
+# en: Nothing that I tried there worked, so I stopped.
+nothing_works = "Intet af det, jeg prøvede der, virkede, så jeg stoppede."
+# en: Stopped after {count} step.
+steps.one = "Stoppede efter {count} trin."
+# en: Stopped after {count} steps.
+steps.other = "Stoppede efter {count} trin."
+# en: It took too long, so I stopped.
+too_late = "Det tog for lang tid, så jeg stoppede."
+# en: A step did not work, so I stopped.
+a_step_failed = "Et trin lykkedes ikke, så jeg stoppede."
+# en: I no longer see the screen, so I stopped.
+sees_nothing = "Jeg kan ikke længere se skærmen, så jeg stoppede."
+# en: Something broke, so I stopped.
+broke = "Noget gik galt, så jeg stoppede."
+# en: I could not confirm that it is done.
+unverified = "Jeg kunne ikke bekræfte, at det er klaret."
+# en: Not verified: {claim}
+not_verified = "Ikke bekræftet: {claim}"
+
+# en: The model gave no answer to that. Try saying it another way.
+no_answer = "Modellen svarede ikke på det. Prøv at sige det på en anden måde."
+# en: The model failed: {cause}
+model_failed = "Der gik noget galt med modellen: {cause}"
+# en: Check your key for this service.
+check_the_key = "Tjek din nøgle til denne tjeneste."
+# en: Wait a minute, then try again.
+wait_a_minute = "Vent et minut, og prøv så igen."
+# en: Try again in a minute.
+try_in_a_minute = "Prøv igen om et minut."
+# en: Check your connection or proxy, then try again.
+check_the_connection = "Tjek din forbindelse eller proxy, og prøv så igen."
+# en: Try again, or pick another model.
+pick_another_model = "Prøv igen, eller vælg en anden model."
+# en: The model on this computer is too slow: pick a smaller model.
+slow_model = "Modellen på denne computer er for langsom: Vælg en mindre model."
+# en: The model on this computer is too slow for this screenshot size: start the Linux client with --max-width 1280 to send smaller screenshots, or pick a smaller model.
+slow_model_on_linux = "Modellen på denne computer er for langsom til så store skærmbilleder: Start Linux-klienten med --max-width 1280 for at sende mindre skærmbilleder, eller vælg en mindre model."
+
+[meanwhile]
+# en: I heard you. Claude is slow.
+slow = "Jeg hørte dig. Claude er langsom."
+# en: No internet. I'll go on when it's back.
+offline = "Intet internet. Jeg fortsætter, når det er tilbage."
+# en: Stopped
+stopped = "Stoppet"
+# en: Say {drawn_word} to cancel
+say_to_cancel = "Sig {drawn_word} for at annullere"
+# en: Press {drawn_keys} to cancel
+press_to_cancel = "Tryk på {drawn_keys} for at annullere"
+# en: Canceled
+canceled = "Annulleret"
+
+# en: Claude Code is busy: it is in the queue and goes by itself.
+queued = "Claude Code er optaget: Din besked er i køen og sendes af sig selv."
+# en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
+compacting = "Claude Code er ved at sammenfatte samtalen og læser ikke noget, før det er gjort. Så sendes din besked af sig selv, og jeg siger til."
+# en: It has not gone yet: Claude Code still has it in the box.
+not_gone = "Din besked er ikke sendt endnu: Den står stadig i skrivefeltet i Claude Code."
+# en: I have answered, but Claude Code has not reacted yet.
+no_reaction = "Jeg har svaret, men Claude Code har ikke reageret endnu."
+# en: Claude Code has your message now.
+gone = "Claude Code har din besked nu."
+
+# en: It is open.
+is_open = "Det er åbent."
+# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
+is_open_behind = "Det er åbent, men bag dine vinduer. Slå “Arbejd bag mine vinduer” fra i Dardos menu for at se det."
+
+# en: I copied a picture to your clipboard. It replaced what you had copied before.
+copied_a_picture = "Jeg har kopieret et billede til din udklipsholder. Det erstattede det, du havde kopieret før."
+
+# en: Nothing failed, so I send nothing.
+nothing_failed = "Der gik ikke noget galt, så jeg sender ikke noget."
+# en: It’s public. Read it, then press Create.
+read_the_report = "Rapporten er offentlig. Læs den, og tryk så på Create."
+
+[went_wrong]
+# en: Took too long, so I stopped
+too_slow = "Det tog for lang tid, så jeg stoppede"
+# en: Stuck on the same step, so I stopped
+same_step = "Jeg kom ikke videre og stoppede"
+# en: Ran out of steps before finishing
+many_steps = "For mange trin, og stadig ikke færdig"
+# en: Done, but I could not confirm it
+not_confirmed = "Klaret, men jeg kunne ikke bekræfte det"
+# en: That command did not run
+did_not_run = "Den kommando blev ikke udført"
+# en: Another agent is acting
+another_agent = "En anden agent er i gang"
+# en: I could not begin
+cannot_begin = "Jeg kunne ikke begynde"
+# en: I could not hear that
+not_heard = "Det kunne jeg ikke høre"
+# en: This model only replays a script
+only_a_script = "Denne model afspiller kun et script"
+# en: That did not work
+did_not_work = "Det lykkedes ikke"
+
+[refused]
+# en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
+another_agent = "En anden Dardo-agent er i gang på denne computer. Stop den først (Esc to gange eller Stop i appen), og prøv så igen."
+# en: Dardo cannot write in your home folder ({why}), so it does nothing. Make it writable, then try again.
+home_is_closed = "Dardo kan ikke skrive i din hjemmemappe ({why}) og gør derfor ikke noget. Sørg for, at den kan skrive der, og prøv så igen."
+# en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
+only_a_script = "Denne model afspiller kun et script, og kun i en prøvekørsel. Angiv en rigtig model som provider i ~/.config/dardo/config.toml."
+
+[hearing]
+# en: No speech heard
+nothing = "Jeg hørte ikke noget"
+# en: No audio: hold the talk keys
+no_sound = "Ingen lyd: Hold taletasterne nede"
+# en: Still transcribing, try again
+still_busy = "Jeg skriver stadig, prøv igen om lidt"
+# en: Too long ({seconds} s). Say it in parts.
+too_long = "For langt ({seconds} s). Sig det i dele."
+# en: I heard you, but could not start it.
+not_started = "Hørt, men jeg kunne ikke komme i gang."
+# en: No key for the speech service.
+no_key = "Ingen nøgle til taletjenesten."
+# en: The talk keys have no speech model.
+no_model = "Ingen talegenkendelse til taletasterne."
+# en: On-device speech failed. Say it again.
+local_failed = "Din Mac forstod det ikke. Sig det igen."
+# en: Transcription failed. Say it again.
+failed = "Det blev ikke forstået. Sig det igen."
+# en: Transcription failed (HTTP {code}).
+answered = "Fejl i taletjenesten (HTTP {code})."
+# en: Speech service timed out. Try again.
+timed_out = "Taletjenesten svarede ikke. Prøv igen."
+# en: Cannot reach the speech service.
+unreachable = "Kan ikke nå taletjenesten."
+# en: Speech service connection failed.
+lost = "Mistede forbindelsen til taletjenesten."
+
+[terminal]
+# en: {what} in {seconds} s. Type {no} to stop it.
+goes_by_itself = "{what} om {seconds} s. Skriv {no} for at stoppe det."
+# en: {question} or {no}:
+pay_or_no = "{question} eller {no}:"
+# en: {question} {yes} or {no}:
+yes_or_no = "{question} {yes} eller {no}:"
+# en: Type {yes} or {no}.
+type_yes_or_no = "Skriv {yes} eller {no}."
+# en: Click the window that it works in. It goes on in {seconds} s.
+go_back = "Klik på det vindue, den arbejder i. Den fortsætter om {seconds} s."
+# en: not done: the window that it works in did not come back to the front
+did_not_go_back = "ikke udført: Det vindue, den arbejder i, kom ikke forrest igen"
+# en: It stopped because you used the mouse or the keyboard.
+took_over = "Den stoppede, fordi du brugte musen eller tastaturet."
+
+[on_screen]
+# en: Dismiss it (Esc)
+dismiss_failure = "Luk (Esc)"
+# en: Dismiss the answer (Esc)
+dismiss_answer = "Luk svaret (Esc)"
+# en: Copy the answer
+copy_answer = "Kopier svaret"
+# en: Opens GitHub with what happened written there, for you to read and send
+opens_github = "Åbner GitHub, hvor det, der skete, allerede er skrevet, så du kan læse og sende det"
+# en: Dismiss the list
+dismiss_list = "Luk listen"
+# en: Hide it (Dardo still does it)
+hide_list = "Skjul den (Dardo arbejder videre)"
+# en: Erase this drawing
+erase = "Slet denne tegning"
+# en: Erase drawings in this window
+erase_in_window = "Slet tegningerne i dette vindue"
+# en: Erase all drawings
+erase_all = "Slet alle tegninger"
+
+[spoken]
+# en: Dardo: {says}
+dardo = "Dardo: {says}"
+# en: Dardo: {says}. {more}
+dardo_and_more = "Dardo: {says}. {more}"
+# en: Dardo is idle
+idle = "Dardo laver ikke noget lige nu"
+# en: Stop
+stop = "Stop"
+# en: Cancel
+cancel = "Annuller"
+# en: Yes
+yes = "Ja"
+# en: No
+no = "Nej"
+
+# en: What did not work
+failure = "Det, der ikke lykkedes"
+# en: Dardo's answer
+answer = "Dardos svar"
+# en: Dardo's list
+list = "Dardos liste"
+# en: What was on the screen
+picture = "Det, der var på skærmen"
+# en: Dardo note: {says}
+note = "Note fra Dardo: {says}"
+
+# en: To do: {what}
+to_do = "Skal gøres: {what}"
+# en: Done: {what}
+done = "Klaret: {what}"
+# en: {what}, {how_far}
+line = "{what}, {how_far}"
+# en: done
+is_done = "klaret"
+# en: in progress
+goes_on = "i gang"
+# en: waiting
+waits = "venter"
+# en: skipped
+is_skipped = "sprunget over"
+# en: did not work
+did_not_work = "lykkedes ikke"
+# en: new
+is_new = "nyt"
+# en: Done
+marked_done = "Klaret"
+# en: Goes on
+marked_goes_on = "I gang"
+# en: Not done
+marked_not_done = "Ikke udført"
+
+[macos]
+# en: It listens until you mute it. Your voice stays on this Mac.
+microphone = "Den lytter, indtil du slår dens mikrofon fra. Din stemme bliver på denne Mac."
+# en: When your speech setting cannot transcribe a push to talk, Dardo uses Apple's speech recognition on this Mac. Nothing is sent for it.
+speech = "Når den valgte talegenkendelse ikke kan skrive det ned, du siger, mens du holder taletasterne nede, bruger Dardo Apples talegenkendelse på denne Mac. Der sendes ikke noget til det."
+# en: Dardo looks at your screen so it can see what you ask about and check its own work.
+screen = "Dardo ser på din skærm for at kunne se det, du spørger om, og tjekke sit eget arbejde."
+# en: Dardo uses Accessibility to press buttons and type in apps for you, and to stop the moment you touch the mouse or keyboard.
+accessibility = "Dardo bruger Tilgængelighed til at trykke på knapper og skrive i apps for dig og til at stoppe, så snart du rører musen eller tastaturet."
 
 [menu]
 # en: Settings…

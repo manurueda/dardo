@@ -89,6 +89,21 @@ open_the_settings = "Mở cài đặt"
 # en: Quit
 quit = "Thoát"
 
+# en: Tokens today
+tokens = "Token hôm nay"
+# en: {read} in, {written} out
+tokens_used = "{read} vào, {written} ra"
+# en: {read} in, {written} out, about {cost}
+tokens_used_and_cost = "{read} vào, {written} ra, khoảng {cost}"
+# en: ${number}
+tokens_cost = "{number} USD"
+# en: {tokens} of what it read came from the cache.
+tokens_cached = "{tokens} trong số đã đọc là từ bộ nhớ đệm."
+# en: At API prices.
+tokens_price = "Tính theo giá API."
+# en: At API prices. Your plan covers it.
+tokens_price_on_a_plan = "Tính theo giá API. Gói của bạn đã bao gồm."
+
 [light]
 # en: Lit: I hear you
 hears = "Đèn sáng: tôi nghe thấy bạn"
@@ -147,6 +162,14 @@ no_sound = "Micrô không có tiếng"
 microphone_stopped.short = "Micrô đã ngừng hoạt động"
 # en: The microphone stopped: {why}.
 microphone_stopped.full = "Micrô đã ngừng hoạt động: {why}."
+# en: it is gone
+microphone_is_gone = "không còn kết nối nữa"
+# en: it does not open
+microphone_is_shut = "không mở được"
+# en: no sound comes from it
+microphone_is_silent = "không có tiếng nào từ micrô"
+# en: it gives sound in a format of its own
+microphone_is_strange = "micrô dùng định dạng âm thanh riêng"
 # en: Live waits for the microphone
 waits_for_microphone.short = "Đang chờ micrô hoạt động lại"
 # en: The microphone stopped: {why}. Live goes on when it is back.
@@ -157,6 +180,12 @@ waits_for_speech_model.short = "Đang chờ mô hình giọng nói"
 waits_for_speech_model.full = "Mô hình giọng nói đang được tải về. Nhờ có nó, máy Mac này chuyển lời bạn nói thành chữ."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Không tải được mô hình giọng nói: {why}. Tôi sẽ tự thử lại."
+# en: it needs {gigabytes} GB of free space on the disk
+speech_model_needs_room = "cần {gigabytes} GB trống trên ổ đĩa"
+# en: the connection broke
+speech_model_was_cut_off = "mất kết nối giữa chừng"
+# en: what came was not the model
+speech_model_was_another = "thứ tải về không phải là mô hình đó"
 # en: Live stopped
 live_stopped = "Dardo đã ngừng nghe bạn nói"
 # en: No model runs Live
@@ -171,6 +200,10 @@ keeps_voice_because = "Nếu nghe bạn nói bằng {live}, giọng nói của b
 on_a_call = "{who} đang dùng micrô"
 # en: {who} uses the microphone. I'll listen again after that.
 hears_after_the_call = "{who} đang dùng micrô. Sau đó tôi sẽ nghe tiếp."
+# en: A call
+a_call = "Một cuộc gọi"
+# en: Another app
+another_app = "Một ứng dụng khác"
 
 # en: Listening
 listening = "Đang nghe"
@@ -246,6 +279,29 @@ needs_an_account = "Dardo suy nghĩ bằng Claude Code. Hãy đăng nhập bằn
 # en: {why} Dardo thinks with Claude Code, which needs a paid Claude plan. Sign in again.
 did_not_sign_in = "{why} Dardo suy nghĩ bằng Claude Code, và Claude Code cần gói Claude trả phí. Hãy đăng nhập lại."
 
+# en: Dardo does not find it.
+not_found = "Dardo không tìm thấy nó."
+# en: There is no bash here.
+no_bash = "Máy Mac này không có bash."
+# en: Its installer ended without it.
+ended_without_it = "Trình cài đặt đã kết thúc mà chưa cài được."
+# en: This Mac does not reach claude.ai.
+unreachable = "Máy Mac này không kết nối được với claude.ai."
+# en: It takes too long.
+too_slow = "Mất quá nhiều thời gian."
+# en: It does not start: {why}.
+does_not_start = "Không khởi động được: {why}."
+# en: Nobody signed in.
+nobody_signed_in = "Chưa có ai đăng nhập."
+# en: Its installer says: {said}
+installer_says = "Trình cài đặt báo: {said}"
+# en: Its installer does not say why.
+installer_does_not_say = "Trình cài đặt không nói lý do."
+# en: Claude Code says: {said}
+says = "Claude Code báo: {said}"
+# en: Claude Code does not say why.
+does_not_say = "Claude Code không nói lý do."
+
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
 none_came = "macOS cho Dardo xem màn hình của bạn, nhưng chưa có ảnh màn hình nào được gửi tới."
@@ -267,6 +323,15 @@ asked_again = "macOS không ghi được màn hình, và tôi đã yêu cầu l�
 
 # en: I see your screen now.
 sees_now = "Giờ tôi đã thấy màn hình của bạn."
+
+# en: macOS could not record the screen. Quit and open Dardo again.
+record_failed = "macOS không ghi được màn hình. Hãy thoát Dardo rồi mở lại."
+# en: The app that Dardo looks at shows no window.
+no_window = "Ứng dụng mà Dardo đang xem không hiện cửa sổ nào."
+# en: The app that Dardo looks at is closed.
+app_ended = "Ứng dụng mà Dardo đang xem đã đóng."
+# en: macOS stopped it: {says}
+record_stopped = "macOS đã dừng việc ghi màn hình: {says}"
 
 # en: Allow Accessibility to share the screen
 needs_accessibility = "Hãy cho phép Trợ năng để chia sẻ màn hình"
@@ -425,6 +490,10 @@ large = "Lớn"
 extra_large = "Cực lớn"
 # en: Open at login
 at_login = "Mở khi đăng nhập"
+# en: Could not turn it on: {why}
+at_login_stays_off = "Không bật được: {why}"
+# en: Could not turn it off: {why}
+at_login_stays_on = "Không tắt được: {why}"
 # en: Approve it in System Settings > General > Login Items
 approve_login = "Hãy phê duyệt trong Cài đặt hệ thống > Cài đặt chung > Mục đăng nhập"
 # en: Let other programs use Dardo
@@ -545,11 +614,15 @@ took = "Mất"
 control_twice = "Control hai lần"
 # en: Esc twice
 esc_twice = "Esc hai lần"
+# en: {key} twice
+twice = "{key} hai lần"
 
 # en: Mute and unmute
 mutes = "Tắt và bật micrô"
 # en: Other keys…
 others = "Phím khác…"
+# en: Press {drawn_keys}
+press = "Nhấn {drawn_keys}"
 # en: Cancel
 cancel = "Hủy"
 # en: Press Control twice to mute, and twice again to unmute. To say one thing while muted, keep it down the second time.
@@ -697,6 +770,8 @@ not_understood = "Không hiểu được"
 without_words = "Không có lời nào"
 # en: {who}: {said}
 who_said = "{who}: {said}"
+# en: Another program
+another_program = "Một chương trình khác"
 # en: {count} hidden letters
 hidden.other = "{count} ký tự bị ẩn"
 
@@ -897,6 +972,531 @@ seconds = "{number} giây"
 minutes = "{number} phút"
 # en: {number} h
 hours = "{number} giờ"
+
+[asks]
+# en: Close this tab
+close_tab = "Đóng tab này"
+# en: Close the window
+close_window = "Đóng cửa sổ"
+# en: Close all windows
+close_windows = "Đóng tất cả cửa sổ"
+# en: Quit {app}
+quit = "Thoát {app}"
+# en: Quit this app
+quit_this = "Thoát ứng dụng này"
+
+# en: Delete {it}
+delete = "Xóa {it}"
+# en: Delete it
+delete_it = "Xóa mục này"
+# en: Delete what is selected
+delete_selected = "Xóa phần đang chọn"
+# en: Delete the text
+delete_text = "Xóa đoạn chữ này"
+# en: Remove {it}
+remove = "Gỡ bỏ {it}"
+# en: Remove it
+remove_it = "Gỡ bỏ mục này"
+# en: Empty the trash
+empty_trash = "Dọn sạch Thùng rác"
+
+# en: Pay {amount}
+pay = "Thanh toán {amount}"
+# en: Pay {amount} to {who}
+pay_to = "Thanh toán {amount} cho {who}"
+# en: Make the payment
+pay_it = "Thanh toán"
+# en: Buy it
+buy_it = "Mua món này"
+# en: Place the order
+order_it = "Đặt hàng"
+
+# en: Send {amount}
+send = "Chuyển {amount}"
+# en: Send it
+send_it = "Gửi đi"
+# en: Send the mail
+send_mail = "Gửi thư này"
+# en: Send the message
+send_message = "Gửi tin nhắn này"
+# en: Send the message to {who}
+send_message_to = "Gửi tin nhắn cho {who}"
+# en: Send the money
+send_money = "Chuyển tiền"
+# en: Send what is in {field}
+send_written = "Gửi nội dung trong {field}"
+# en: Publish it
+publish = "Đăng lên"
+
+# en: Run {command}
+run = "Chạy {command}"
+# en: Run the command
+run_written = "Chạy lệnh này"
+
+# en: Sign in
+sign_in = "Đăng nhập"
+# en: Type your password
+type_password = "Gõ mật khẩu của bạn"
+# en: Cancel the subscription
+leave = "Hủy gói đăng ký"
+
+# en: Press {it}
+press = "Bấm {it}"
+# en: Press something in {place}
+press_near = "Bấm vào một chỗ trong {place}"
+# en: Confirm what is on the screen
+confirm = "Xác nhận những gì trên màn hình"
+# en: Press something without a name
+press_unnamed = "Bấm vào một chỗ không có tên"
+# en: Press something that may delete
+may_delete = "Bấm vào một chỗ có thể xóa nội dung"
+# en: Press something that may pay
+may_pay = "Bấm vào một chỗ có thể thanh toán"
+# en: Press something that may send
+may_send = "Bấm vào một chỗ có thể gửi đi"
+
+# en: Turn on {it}
+turn_on = "Bật {it}"
+# en: Turn off {it}
+turn_off = "Tắt {it}"
+
+# en: Open {it}
+open = "Mở {it}"
+# en: Open the menu of {it}
+open_menu = "Mở menu của {it}"
+# en: Open the Run box
+open_run = "Mở hộp thoại Run"
+# en: Drop it on {it}
+drop = "Thả vào {it}"
+# en: Type {text}
+types = "Gõ {text}"
+# en: Use a keyboard shortcut
+shortcut = "Dùng một phím tắt"
+# en: Go on
+go_on = "Tiếp tục"
+
+# en: {does} in {place}
+in_place = "{does} trong {place}"
+# en: {does} and send it
+and_send = "{does} rồi gửi đi"
+# en: {does} in Dardo
+in_dardo = "{does} trong Dardo"
+
+# en: {does}?
+asked = "{does}?"
+# en: {question} Say {pays}
+pay_first = "{question} Hãy nói {pays}"
+# en: To pay, say {pays}. {question}
+pay_again = "Để thanh toán, hãy nói {pays}. {question}"
+# en: To pay, say {pays}
+to_pay = "Để thanh toán, hãy nói {pays}"
+# en: I paid nothing: the payment is no longer on the screen.
+nothing_paid = "Tôi chưa thanh toán gì: phần thanh toán không còn trên màn hình nữa."
+
+# en: I heard {heard}. {question}
+heard = "Tôi nghe thấy {heard}. {question}"
+# en: {yes} or {no}?
+yes_or_no = "{yes} hay {no}?"
+
+# en: Forget all that you told me to remember?
+forget_all = "Quên tất cả những gì bạn đã bảo tôi ghi nhớ?"
+
+[messages]
+# en: {count} messages. Shall I send them?
+send.other = "Có {count} tin nhắn. Tôi gửi nhé?"
+# en: {count} messages are left. Shall I send them?
+left.other = "Còn {count} tin nhắn. Tôi gửi nhé?"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.other = "Còn {count} tin nhắn, gửi cho {who}. Tôi gửi nhé?"
+# en: An account can be limited for writing nearly the same to many strangers.
+to_many = "Tài khoản có thể bị hạn chế nếu gửi nội dung gần giống nhau cho nhiều người lạ."
+# en: The message still waits. Shall I send it?
+still_waits = "Tin nhắn đó vẫn đang chờ. Tôi gửi nhé?"
+# en: The messages still wait. Shall I send them?
+still_wait = "Các tin nhắn đó vẫn đang chờ. Tôi gửi nhé?"
+
+[counts]
+# en: {done} of {count} steps done
+steps.other = "Đã làm xong {done}/{count} bước"
+# en: {done} of {count} messages sent
+messages.other = "Đã gửi {done}/{count} tin nhắn"
+
+# en: {count} skipped
+skipped.other = "bỏ qua {count}"
+# en: {count} did not work
+failed.other = "{count} không làm được"
+# en: {count} not done
+not_done.other = "{count} chưa làm"
+# en: {count} not sent
+not_sent.other = "{count} chưa gửi"
+# en: {how_many}: {names}
+which = "{how_many}: {names}"
+# en: {names} ({why})
+because = "{names} ({why})"
+# en: {counts}.
+all = "{counts}."
+# en: Say “go on” and I go on from there.
+go_on = "Nói “tiếp tục” để tôi làm tiếp từ chỗ đó."
+
+[not_done]
+# en: {title} did not run: {why}
+did_not_run = "Chưa làm {title}: {why}"
+
+# en: the field does not take the keys
+field_takes_no_keys = "ô này không nhận phím gõ"
+# en: Claude Code has not reacted to the last answer yet
+no_reaction = "Claude Code chưa phản hồi câu trả lời trước"
+# en: the app asks something first
+asks_first = "ứng dụng đang hỏi một điều trước"
+# en: it would bring its app to the front
+comes_to_the_front = "việc này sẽ đưa ứng dụng lên phía trước"
+# en: this app cannot do that
+cannot_do_that = "ứng dụng này không làm được việc đó"
+# en: Claude Code is compacting its conversation
+compacting = "Claude Code đang nén cuộc trò chuyện"
+# en: the clipboard did not take it
+not_copied = "không đưa được vào bảng nhớ tạm"
+# en: there are too many drawings already
+too_many_drawings = "đã có quá nhiều hình vẽ rồi"
+# en: nothing is drawn over a password
+over_a_password = "không vẽ gì lên trên mật khẩu"
+# en: it is disabled right now
+disabled = "lúc này không dùng được"
+# en: Guide mode never acts; switch to Background or Drive to run it
+guide_mode = "chế độ Guide không bao giờ tự tay làm; hãy chuyển sang Background hoặc Drive để thực hiện"
+# en: interrupted
+interrupted = "bị ngắt giữa chừng"
+# en: that mode is not available
+no_such_mode = "chế độ đó không dùng được"
+# en: no menu has that
+no_such_command = "không menu nào có mục đó"
+# en: the terminal does not show the text
+not_shown = "terminal không hiện đoạn chữ đó"
+# en: nothing there has these words
+no_such_words = "ở đó không có gì chứa những từ này"
+# en: no tab or window by that name
+no_such_tab = "không có tab hay cửa sổ nào tên như vậy"
+# en: there are only {count} tabs
+only_tabs.other = "chỉ có {count} tab"
+# en: there is no app to do it in
+no_app = "không có ứng dụng nào để làm việc đó"
+# en: it is still open
+still_open = "vẫn đang mở"
+# en: it does not reach an app in the background
+not_behind = "không tới được ứng dụng đang ở phía sau"
+# en: the tab is not where it was dropped
+not_moved = "tab không nằm ở chỗ đã thả"
+# en: nobody can tell whether the text is there
+not_seen = "không biết chắc đoạn chữ có ở đó hay không"
+# en: no app asks anything
+nothing_asks = "không có ứng dụng nào đang hỏi gì"
+# en: this session only acts in its target app
+another_app = "phiên này chỉ làm việc trong ứng dụng đã chọn"
+# en: that place is covered, or outside of the app
+covered = "chỗ đó bị che, hoặc nằm ngoài ứng dụng"
+# en: it did not open
+did_not_open = "không mở được"
+# en: check the link or mail address
+wrong_address = "hãy kiểm tra liên kết hoặc địa chỉ email"
+# en: the address is too long
+long_address = "địa chỉ quá dài"
+# en: no app, folder or file by that name
+not_found = "không có ứng dụng, thư mục hay tệp nào tên như vậy"
+# en: only HTTP, HTTPS and mailto drafts are supported
+other_links = "chỉ hỗ trợ liên kết HTTP, HTTPS và thư nháp mailto"
+# en: it takes too long to open
+slow_to_open = "mở mất quá nhiều thời gian"
+# en: the field does not show the new text
+not_replaced = "ô đó không hiện chữ mới"
+# en: the text in the field cannot be selected
+not_selected = "không chọn được chữ trong ô"
+# en: the screen changed; try again
+screen_changed = "màn hình đã thay đổi; hãy thử lại"
+# en: the text is still in its field
+still_there = "chữ vẫn còn trong ô"
+# en: it did not come to the front
+not_in_front = "nó không hiện lên phía trước"
+# en: another app came to the front
+another_app_came = "một ứng dụng khác đã hiện lên phía trước"
+# en: its app is not in front
+app_not_in_front = "ứng dụng của nó không ở phía trước"
+
+# en: click where the text goes, and say it again
+no_place = "hãy bấm vào chỗ cần điền chữ, rồi nói lại"
+# en: I see no button of that name, or more than one
+no_button = "tôi không thấy nút nào tên như vậy, hoặc có nhiều hơn một"
+# en: I see no switch of that name, or more than one
+no_switch = "tôi không thấy công tắc nào tên như vậy, hoặc có nhiều hơn một"
+# en: stopped
+stopped = "đã dừng"
+# en: blocked by the safety gate
+denied = "bị bộ lọc an toàn chặn"
+# en: you said something else
+answered = "bạn nói chuyện khác"
+
+# en: Point at what to click, then hold the talk keys and say “click”: the pointer is not over the screen Dardo sees.
+no_pointer = "Hãy trỏ vào chỗ cần bấm, rồi giữ các phím để nói và nói “bấm vào đây”: con trỏ không nằm trên màn hình mà Dardo thấy."
+# en: No picture of the screen came, so I could not do that.
+no_picture = "Không có ảnh màn hình nào tới, nên tôi không làm được việc đó."
+# en: Nothing was done: the app has stopped sending the screen.
+held = "Chưa làm gì cả: ứng dụng đã ngừng gửi màn hình."
+# en: You went on elsewhere, so I did not type this.
+went_on = "Bạn đã chuyển sang chỗ khác, nên tôi không gõ đoạn này."
+
+[shortcuts]
+# en: Got it. Say **{says}** any time.
+got_it = "Nhớ rồi. Bạn có thể nói **{says}** bất cứ lúc nào."
+# en: {says} means {means}. Change it?
+change_it = "{says} đang có nghĩa là {means}. Bạn có muốn đổi không?"
+# en: {says} already means {means}.
+already_means = "{says} đã có nghĩa là {means} rồi."
+# en: {says} already does something else, so pick another word.
+does_something_else = "{says} đã được dùng cho việc khác, hãy chọn một từ khác."
+
+[gave_up]
+# en: I did the same three times and got nowhere, so I stopped.
+same_thing = "Tôi đã làm y như vậy ba lần mà không được gì, nên tôi dừng lại."
+# en: What I want to press keeps moving or is gone, so I stopped.
+moves = "Thứ tôi muốn bấm cứ di chuyển hoặc đã biến mất, nên tôi dừng lại."
+# en: What I have to press stays grey, so I stopped.
+is_grey = "Thứ tôi cần bấm cứ bị mờ, nên tôi dừng lại."
+# en: I do not find what I need there, so I stopped.
+is_missing = "Tôi không tìm thấy thứ mình cần ở đó, nên tôi dừng lại."
+# en: The text that I write does not get into its field, so I stopped.
+takes_no_text = "Chữ tôi viết không vào được ô, nên tôi dừng lại."
+# en: The text does not go out of its field, so I stopped.
+stays_there = "Chữ cứ nằm lại trong ô mà không được gửi đi, nên tôi dừng lại."
+# en: What I was waiting for did not come, so I stopped.
+never_comes = "Thứ tôi chờ không xuất hiện, nên tôi dừng lại."
+# en: Nothing that I tried there worked, so I stopped.
+nothing_works = "Mọi cách tôi thử ở đó đều không được, nên tôi dừng lại."
+# en: Stopped after {count} steps.
+steps.other = "Đã dừng sau {count} bước."
+# en: It took too long, so I stopped.
+too_late = "Mất quá nhiều thời gian, nên tôi dừng lại."
+# en: A step did not work, so I stopped.
+a_step_failed = "Có một bước không làm được, nên tôi dừng lại."
+# en: I no longer see the screen, so I stopped.
+sees_nothing = "Tôi không còn thấy màn hình, nên tôi dừng lại."
+# en: Something broke, so I stopped.
+broke = "Có trục trặc, nên tôi dừng lại."
+# en: I could not confirm that it is done.
+unverified = "Tôi không xác nhận được là việc đã xong."
+# en: Not verified: {claim}
+not_verified = "Chưa xác nhận: {claim}"
+
+# en: The model gave no answer to that. Try saying it another way.
+no_answer = "Mô hình không trả lời câu đó. Hãy thử nói cách khác."
+# en: The model failed: {cause}
+model_failed = "Mô hình bị lỗi: {cause}"
+# en: Check your key for this service.
+check_the_key = "Hãy kiểm tra khóa của bạn cho dịch vụ này."
+# en: Wait a minute, then try again.
+wait_a_minute = "Hãy chờ một phút rồi thử lại."
+# en: Try again in a minute.
+try_in_a_minute = "Hãy thử lại sau một phút."
+# en: Check your connection or proxy, then try again.
+check_the_connection = "Hãy kiểm tra kết nối mạng hoặc proxy rồi thử lại."
+# en: Try again, or pick another model.
+pick_another_model = "Hãy thử lại, hoặc chọn mô hình khác."
+# en: The model on this computer is too slow: pick a smaller model.
+slow_model = "Mô hình trên máy tính này quá chậm: hãy chọn mô hình nhỏ hơn."
+# en: The model on this computer is too slow for this screenshot size: start the Linux client with --max-width 1280 to send smaller screenshots, or pick a smaller model.
+slow_model_on_linux = "Mô hình trên máy tính này quá chậm với ảnh màn hình cỡ này: hãy chạy bản Dardo cho Linux với --max-width 1280 để gửi ảnh nhỏ hơn, hoặc chọn mô hình nhỏ hơn."
+
+[meanwhile]
+# en: I heard you. Claude is slow.
+slow = "Tôi nghe rồi. Claude đang chậm."
+# en: No internet. I'll go on when it's back.
+offline = "Không có internet. Khi có mạng lại, tôi sẽ làm tiếp."
+# en: Stopped
+stopped = "Đã dừng"
+# en: Say {drawn_word} to cancel
+say_to_cancel = "Nói {drawn_word} để hủy"
+# en: Press {drawn_keys} to cancel
+press_to_cancel = "Nhấn {drawn_keys} để hủy"
+# en: Canceled
+canceled = "Đã hủy"
+
+# en: Claude Code is busy: it is in the queue and goes by itself.
+queued = "Claude Code đang bận: tin nhắn nằm trong hàng đợi và sẽ tự được gửi."
+# en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
+compacting = "Claude Code đang tóm tắt cuộc trò chuyện và không đọc gì cho đến khi xong. Khi đó tin nhắn của bạn sẽ tự được gửi, và tôi sẽ báo cho bạn."
+# en: It has not gone yet: Claude Code still has it in the box.
+not_gone = "Chưa gửi được: tin nhắn vẫn nằm trong ô của Claude Code."
+# en: I have answered, but Claude Code has not reacted yet.
+no_reaction = "Tôi đã trả lời, nhưng Claude Code chưa phản hồi."
+# en: Claude Code has your message now.
+gone = "Claude Code đã nhận được tin nhắn của bạn."
+
+# en: It is open.
+is_open = "Đã mở rồi."
+# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
+is_open_behind = "Đã mở rồi, nhưng nằm phía sau các cửa sổ của bạn. Muốn nhìn thấy, hãy tắt “Làm việc phía sau các cửa sổ của tôi” trong menu của Dardo."
+
+# en: I copied a picture to your clipboard. It replaced what you had copied before.
+copied_a_picture = "Tôi đã sao chép một ảnh vào bảng nhớ tạm. Ảnh này thay cho những gì bạn đã sao chép trước đó."
+
+# en: Nothing failed, so I send nothing.
+nothing_failed = "Không có gì bị lỗi, nên tôi không gửi gì cả."
+# en: It’s public. Read it, then press Create.
+read_the_report = "Nội dung này công khai. Hãy đọc, rồi bấm Create."
+
+[went_wrong]
+# en: Took too long, so I stopped
+too_slow = "Mất quá lâu nên tôi dừng lại"
+# en: Stuck on the same step, so I stopped
+same_step = "Cứ kẹt ở một bước nên tôi dừng lại"
+# en: Ran out of steps before finishing
+many_steps = "Hết số bước mà chưa làm xong"
+# en: Done, but I could not confirm it
+not_confirmed = "Đã xong, nhưng chưa xác nhận được"
+# en: That command did not run
+did_not_run = "Lệnh đó không được thực hiện"
+# en: Another agent is acting
+another_agent = "Một tác nhân khác đang làm việc"
+# en: I could not begin
+cannot_begin = "Tôi không bắt đầu được"
+# en: I could not hear that
+not_heard = "Tôi nghe không rõ"
+# en: This model only replays a script
+only_a_script = "Mô hình này chỉ chạy lại kịch bản"
+# en: That did not work
+did_not_work = "Không làm được"
+
+[refused]
+# en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
+another_agent = "Một tác nhân Dardo khác đang làm việc trên máy tính này. Hãy dừng nó trước (nhấn Esc hai lần, hoặc bấm Dừng trong ứng dụng), rồi thử lại."
+# en: Dardo cannot write in your home folder ({why}), so it does nothing. Make it writable, then try again.
+home_is_closed = "Dardo không ghi được vào thư mục chính của bạn ({why}), nên không làm gì cả. Hãy cho phép ghi vào thư mục đó, rồi thử lại."
+# en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
+only_a_script = "Mô hình này chỉ chạy lại một kịch bản, và chỉ làm vậy khi chạy thử. Hãy đặt một mô hình thật làm provider trong ~/.config/dardo/config.toml."
+
+[hearing]
+# en: No speech heard
+nothing = "Không nghe thấy tiếng nói"
+# en: No audio: hold the talk keys
+no_sound = "Không có tiếng: hãy giữ các phím để nói"
+# en: Still transcribing, try again
+still_busy = "Vẫn đang chép lời, hãy thử lại"
+# en: Too long ({seconds} s). Say it in parts.
+too_long = "Quá dài ({seconds} giây). Hãy nói từng phần."
+# en: I heard you, but could not start it.
+not_started = "Tôi nghe rồi, nhưng chưa làm được."
+# en: No key for the speech service.
+no_key = "Dịch vụ giọng nói chưa có khóa."
+# en: The talk keys have no speech model.
+no_model = "Phím để nói chưa có mô hình giọng nói."
+# en: On-device speech failed. Say it again.
+local_failed = "Nhận dạng trên máy bị lỗi. Hãy nói lại."
+# en: Transcription failed. Say it again.
+failed = "Không chép được lời nói. Hãy nói lại."
+# en: Transcription failed (HTTP {code}).
+answered = "Không chép được lời nói (HTTP {code})."
+# en: Speech service timed out. Try again.
+timed_out = "Dịch vụ giọng nói quá chậm. Hãy nói lại."
+# en: Cannot reach the speech service.
+unreachable = "Không kết nối được dịch vụ giọng nói."
+# en: Speech service connection failed.
+lost = "Mất kết nối với dịch vụ giọng nói."
+
+[terminal]
+# en: {what} in {seconds} s. Type {no} to stop it.
+goes_by_itself = "{what} sau {seconds} giây. Gõ “{no}” để dừng."
+# en: {question} or {no}:
+pay_or_no = "{question} hoặc “{no}”:"
+# en: {question} {yes} or {no}:
+yes_or_no = "{question} “{yes}” hay “{no}”:"
+# en: Type {yes} or {no}.
+type_yes_or_no = "Hãy gõ “{yes}” hoặc “{no}”."
+# en: Click the window that it works in. It goes on in {seconds} s.
+go_back = "Hãy bấm vào cửa sổ mà Dardo đang làm việc. Dardo sẽ làm tiếp sau {seconds} giây."
+# en: not done: the window that it works in did not come back to the front
+did_not_go_back = "chưa làm: cửa sổ mà Dardo đang làm việc không trở lại phía trước"
+# en: It stopped because you used the mouse or the keyboard.
+took_over = "Dardo đã dừng vì bạn dùng chuột hoặc bàn phím."
+
+[on_screen]
+# en: Dismiss it (Esc)
+dismiss_failure = "Đóng (Esc)"
+# en: Dismiss the answer (Esc)
+dismiss_answer = "Đóng câu trả lời (Esc)"
+# en: Copy the answer
+copy_answer = "Sao chép câu trả lời"
+# en: Opens GitHub with what happened written there, for you to read and send
+opens_github = "Mở GitHub với những gì đã xảy ra được viết sẵn, để bạn đọc rồi gửi"
+# en: Dismiss the list
+dismiss_list = "Đóng danh sách"
+# en: Hide it (Dardo still does it)
+hide_list = "Ẩn đi (Dardo vẫn làm tiếp)"
+# en: Erase this drawing
+erase = "Xóa hình vẽ này"
+# en: Erase drawings in this window
+erase_in_window = "Xóa các hình vẽ trong cửa sổ này"
+# en: Erase all drawings
+erase_all = "Xóa tất cả hình vẽ"
+
+[spoken]
+# en: Dardo: {says}
+dardo = "Dardo: {says}"
+# en: Dardo: {says}. {more}
+dardo_and_more = "Dardo: {says}. {more}"
+# en: Dardo is idle
+idle = "Dardo đang rảnh"
+# en: Stop
+stop = "Dừng"
+# en: Cancel
+cancel = "Hủy"
+# en: Yes
+yes = "Có"
+# en: No
+no = "Không"
+
+# en: What did not work
+failure = "Những gì không làm được"
+# en: Dardo's answer
+answer = "Câu trả lời của Dardo"
+# en: Dardo's list
+list = "Danh sách của Dardo"
+# en: What was on the screen
+picture = "Những gì có trên màn hình lúc đó"
+# en: Dardo note: {says}
+note = "Chú thích của Dardo: {says}"
+
+# en: To do: {what}
+to_do = "Cần làm: {what}"
+# en: Done: {what}
+done = "Đã xong: {what}"
+# en: {what}, {how_far}
+line = "{what}, {how_far}"
+# en: done
+is_done = "đã xong"
+# en: in progress
+goes_on = "đang làm"
+# en: waiting
+waits = "đang chờ"
+# en: skipped
+is_skipped = "đã bỏ qua"
+# en: did not work
+did_not_work = "không làm được"
+# en: new
+is_new = "mới"
+# en: Done
+marked_done = "Đã xong"
+# en: Goes on
+marked_goes_on = "Đang làm"
+# en: Not done
+marked_not_done = "Chưa làm"
+
+[macos]
+# en: It listens until you mute it. Your voice stays on this Mac.
+microphone = "Dardo nghe cho đến khi bạn tắt micrô. Giọng nói của bạn ở lại trên máy Mac này."
+# en: When your speech setting cannot transcribe a push to talk, Dardo uses Apple's speech recognition on this Mac. Nothing is sent for it.
+speech = "Khi cài đặt giọng nói của bạn không chép được lời bạn nói lúc giữ phím, Dardo dùng tính năng nhận dạng lời nói của Apple trên máy Mac này. Không có gì được gửi đi cho việc này."
+# en: Dardo looks at your screen so it can see what you ask about and check its own work.
+screen = "Dardo xem màn hình của bạn để biết bạn đang hỏi về điều gì và để kiểm tra việc mình vừa làm."
+# en: Dardo uses Accessibility to press buttons and type in apps for you, and to stop the moment you touch the mouse or keyboard.
+accessibility = "Dardo dùng Trợ năng để bấm nút và gõ trong các ứng dụng giúp bạn, và để dừng ngay khi bạn chạm vào chuột hoặc bàn phím."
 
 [menu]
 # en: Settings…

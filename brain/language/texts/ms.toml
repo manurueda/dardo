@@ -89,6 +89,21 @@ open_the_settings = "Buka seting"
 # en: Quit
 quit = "Keluar"
 
+# en: Tokens today
+tokens = "Token hari ini"
+# en: {read} in, {written} out
+tokens_used = "{read} masuk, {written} keluar"
+# en: {read} in, {written} out, about {cost}
+tokens_used_and_cost = "{read} masuk, {written} keluar, kira-kira {cost}"
+# en: ${number}
+tokens_cost = "US${number}"
+# en: {tokens} of what it read came from the cache.
+tokens_cached = "{tokens} daripada yang dibaca diambil dari cache."
+# en: At API prices.
+tokens_price = "Mengikut harga API."
+# en: At API prices. Your plan covers it.
+tokens_price_on_a_plan = "Mengikut harga API. Sudah termasuk dalam pelan anda."
+
 [light]
 # en: Lit: I hear you
 hears = "Menyala: saya mendengar anda"
@@ -147,6 +162,14 @@ no_sound = "Tiada bunyi daripada mikrofon"
 microphone_stopped.short = "Mikrofon berhenti berfungsi"
 # en: The microphone stopped: {why}.
 microphone_stopped.full = "Mikrofon berhenti berfungsi: {why}."
+# en: it is gone
+microphone_is_gone = "sudah tidak bersambung"
+# en: it does not open
+microphone_is_shut = "tidak dapat dibuka"
+# en: no sound comes from it
+microphone_is_silent = "tiada bunyi daripadanya"
+# en: it gives sound in a format of its own
+microphone_is_strange = "bunyinya menggunakan format sendiri"
 # en: Live waits for the microphone
 waits_for_microphone.short = "Menunggu mikrofon berfungsi semula"
 # en: The microphone stopped: {why}. Live goes on when it is back.
@@ -157,6 +180,12 @@ waits_for_speech_model.short = "Menunggu model pertuturan"
 waits_for_speech_model.full = "Model pertuturan sedang dimuat turun. Dengan model itu, Mac ini menulis apa yang anda sebut."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Model pertuturan gagal dimuat turun: {why}. Saya akan cuba lagi sendiri."
+# en: it needs {gigabytes} GB of free space on the disk
+speech_model_needs_room = "perlu {gigabytes} GB ruang kosong pada cakera"
+# en: the connection broke
+speech_model_was_cut_off = "sambungan terputus"
+# en: what came was not the model
+speech_model_was_another = "yang dimuat turun bukan model itu"
 # en: Live stopped
 live_stopped = "Dardo berhenti mendengar anda"
 # en: No model runs Live
@@ -171,6 +200,10 @@ keeps_voice_because = "Jika Dardo mendengar melalui {live}, suara anda dihantar 
 on_a_call = "{who} sedang menggunakan mikrofon"
 # en: {who} uses the microphone. I'll listen again after that.
 hears_after_the_call = "{who} sedang menggunakan mikrofon. Selepas itu saya akan mendengar semula."
+# en: A call
+a_call = "Satu panggilan"
+# en: Another app
+another_app = "App lain"
 
 # en: Listening
 listening = "Mendengar"
@@ -246,6 +279,29 @@ needs_an_account = "Dardo berfikir dengan Claude Code. Log masuk dengan pelan Cl
 # en: {why} Dardo thinks with Claude Code, which needs a paid Claude plan. Sign in again.
 did_not_sign_in = "{why} Dardo berfikir dengan Claude Code, yang memerlukan pelan Claude berbayar. Cuba log masuk sekali lagi."
 
+# en: Dardo does not find it.
+not_found = "Dardo tidak menjumpainya."
+# en: There is no bash here.
+no_bash = "Tiada bash di sini."
+# en: Its installer ended without it.
+ended_without_it = "Pemasangnya selesai, tetapi Claude Code tidak dipasang."
+# en: This Mac does not reach claude.ai.
+unreachable = "Mac ini tidak dapat menghubungi claude.ai."
+# en: It takes too long.
+too_slow = "Terlalu lama."
+# en: It does not start: {why}.
+does_not_start = "Tidak dapat dimulakan: {why}."
+# en: Nobody signed in.
+nobody_signed_in = "Belum ada yang log masuk."
+# en: Its installer says: {said}
+installer_says = "Mesej daripada pemasangnya: {said}"
+# en: Its installer does not say why.
+installer_does_not_say = "Pemasangnya tidak menyatakan sebabnya."
+# en: Claude Code says: {said}
+says = "Mesej daripada Claude Code: {said}"
+# en: Claude Code does not say why.
+does_not_say = "Claude Code tidak menyatakan sebabnya."
+
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
 none_came = "macOS membenarkan Dardo melihat skrin anda, tetapi belum ada gambar skrin yang diterima."
@@ -267,6 +323,15 @@ asked_again = "macOS gagal merakam skrin, dan saya sudah meminta sekali lagi"
 
 # en: I see your screen now.
 sees_now = "Sekarang saya dapat melihat skrin anda."
+
+# en: macOS could not record the screen. Quit and open Dardo again.
+record_failed = "macOS tidak dapat merakam skrin. Keluar daripada Dardo dan buka semula."
+# en: The app that Dardo looks at shows no window.
+no_window = "App yang dilihat oleh Dardo tidak menunjukkan sebarang tetingkap."
+# en: The app that Dardo looks at is closed.
+app_ended = "App yang dilihat oleh Dardo sudah ditutup."
+# en: macOS stopped it: {says}
+record_stopped = "macOS menghentikannya: {says}"
 
 # en: Allow Accessibility to share the screen
 needs_accessibility = "Benarkan Kebolehcapaian untuk berkongsi skrin"
@@ -425,6 +490,10 @@ large = "Besar"
 extra_large = "Lebih besar"
 # en: Open at login
 at_login = "Buka apabila log masuk"
+# en: Could not turn it on: {why}
+at_login_stays_off = "Tidak dapat diaktifkan: {why}"
+# en: Could not turn it off: {why}
+at_login_stays_on = "Tidak dapat dinyahaktifkan: {why}"
 # en: Approve it in System Settings > General > Login Items
 approve_login = "Luluskan dalam Seting Sistem > Umum > Item Log Masuk"
 # en: Let other programs use Dardo
@@ -490,6 +559,12 @@ read_what_is_sent = "Baca apa yang dihantar"
 add_a_word = "Tambah perkataan"
 # en: Add a shortcut
 add_a_shortcut = "Tambah pintasan"
+# en: When I say {says}, {means}
+when_i_say = "Apabila saya menyebut {says}, {means}"
+# en: mail
+like_says = "mail"
+# en: open Gmail
+like_means = "open Gmail"
 # en: Write it like this: {example}
 write_like = "Tulis seperti ini: {example}"
 # en: “One”, “two”, “three” …
@@ -539,11 +614,15 @@ took = "Tempoh"
 control_twice = "Control dua kali"
 # en: Esc twice
 esc_twice = "Esc dua kali"
+# en: {key} twice
+twice = "{key} dua kali"
 
 # en: Mute and unmute
 mutes = "Matikan dan hidupkan mikrofon"
 # en: Other keys…
 others = "Kekunci lain…"
+# en: Press {drawn_keys}
+press = "Tekan {drawn_keys}"
 # en: Cancel
 cancel = "Batal"
 # en: Press Control twice to mute, and twice again to unmute. To say one thing while muted, keep it down the second time.
@@ -691,6 +770,8 @@ not_understood = "Tidak difahami"
 without_words = "Tanpa kata-kata"
 # en: {who}: {said}
 who_said = "{who}: {said}"
+# en: Another program
+another_program = "Program lain"
 # en: {count} hidden letters
 hidden.other = "{count} huruf disembunyikan"
 
@@ -891,6 +972,531 @@ seconds = "{number} saat"
 minutes = "{number} minit"
 # en: {number} h
 hours = "{number} jam"
+
+[asks]
+# en: Close this tab
+close_tab = "Tutup tab ini"
+# en: Close the window
+close_window = "Tutup tetingkap"
+# en: Close all windows
+close_windows = "Tutup semua tetingkap"
+# en: Quit {app}
+quit = "Keluar daripada {app}"
+# en: Quit this app
+quit_this = "Keluar daripada app ini"
+
+# en: Delete {it}
+delete = "Padam {it}"
+# en: Delete it
+delete_it = "Padam item ini"
+# en: Delete what is selected
+delete_selected = "Padam yang dipilih"
+# en: Delete the text
+delete_text = "Padam teks ini"
+# en: Remove {it}
+remove = "Buang {it}"
+# en: Remove it
+remove_it = "Buang item ini"
+# en: Empty the trash
+empty_trash = "Kosongkan Sampah"
+
+# en: Pay {amount}
+pay = "Bayar {amount}"
+# en: Pay {amount} to {who}
+pay_to = "Bayar {amount} kepada {who}"
+# en: Make the payment
+pay_it = "Buat bayaran"
+# en: Buy it
+buy_it = "Beli ini"
+# en: Place the order
+order_it = "Buat pesanan"
+
+# en: Send {amount}
+send = "Hantar {amount}"
+# en: Send it
+send_it = "Hantar"
+# en: Send the mail
+send_mail = "Hantar e-mel ini"
+# en: Send the message
+send_message = "Hantar mesej ini"
+# en: Send the message to {who}
+send_message_to = "Hantar mesej kepada {who}"
+# en: Send the money
+send_money = "Hantar wang itu"
+# en: Send what is in {field}
+send_written = "Hantar kandungan {field}"
+# en: Publish it
+publish = "Terbitkan"
+
+# en: Run {command}
+run = "Jalankan {command}"
+# en: Run the command
+run_written = "Jalankan arahan ini"
+
+# en: Sign in
+sign_in = "Log masuk"
+# en: Type your password
+type_password = "Taip kata laluan anda"
+# en: Cancel the subscription
+leave = "Batalkan langganan"
+
+# en: Press {it}
+press = "Tekan {it}"
+# en: Press something in {place}
+press_near = "Tekan sesuatu dalam {place}"
+# en: Confirm what is on the screen
+confirm = "Sahkan apa yang ada pada skrin"
+# en: Press something without a name
+press_unnamed = "Tekan sesuatu yang tiada nama"
+# en: Press something that may delete
+may_delete = "Tekan sesuatu yang mungkin memadam data"
+# en: Press something that may pay
+may_pay = "Tekan sesuatu yang mungkin membuat bayaran"
+# en: Press something that may send
+may_send = "Tekan sesuatu yang mungkin menghantar data"
+
+# en: Turn on {it}
+turn_on = "Aktifkan {it}"
+# en: Turn off {it}
+turn_off = "Nyahaktifkan {it}"
+
+# en: Open {it}
+open = "Buka {it}"
+# en: Open the menu of {it}
+open_menu = "Buka menu {it}"
+# en: Open the Run box
+open_run = "Buka kotak dialog Run"
+# en: Drop it on {it}
+drop = "Lepaskan pada {it}"
+# en: Type {text}
+types = "Taip {text}"
+# en: Use a keyboard shortcut
+shortcut = "Guna pintasan papan kekunci"
+# en: Go on
+go_on = "Teruskan"
+
+# en: {does} in {place}
+in_place = "{does} dalam {place}"
+# en: {does} and send it
+and_send = "{does} lalu hantar"
+# en: {does} in Dardo
+in_dardo = "{does} dalam Dardo"
+
+# en: {does}?
+asked = "{does}?"
+# en: {question} Say {pays}
+pay_first = "{question} Sebut {pays}"
+# en: To pay, say {pays}. {question}
+pay_again = "Untuk membayar, sebut {pays}. {question}"
+# en: To pay, say {pays}
+to_pay = "Untuk membayar, sebut {pays}"
+# en: I paid nothing: the payment is no longer on the screen.
+nothing_paid = "Saya tidak membayar apa-apa: bayaran itu sudah tiada pada skrin."
+
+# en: I heard {heard}. {question}
+heard = "Saya dengar {heard}. {question}"
+# en: {yes} or {no}?
+yes_or_no = "“{yes}” atau “{no}”?"
+
+# en: Forget all that you told me to remember?
+forget_all = "Lupakan semua yang anda minta saya ingat?"
+
+[messages]
+# en: {count} messages. Shall I send them?
+send.other = "Ada {count} mesej. Boleh saya hantar?"
+# en: {count} messages are left. Shall I send them?
+left.other = "Tinggal {count} mesej lagi. Boleh saya hantar?"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.other = "Tinggal {count} mesej lagi, kepada {who}. Boleh saya hantar?"
+# en: An account can be limited for writing nearly the same to many strangers.
+to_many = "Akaun boleh dihadkan jika menghantar mesej yang hampir sama kepada ramai orang yang tidak dikenali."
+# en: The message still waits. Shall I send it?
+still_waits = "Mesej itu masih menunggu. Boleh saya hantar?"
+# en: The messages still wait. Shall I send them?
+still_wait = "Mesej-mesej itu masih menunggu. Boleh saya hantar?"
+
+[counts]
+# en: {done} of {count} steps done
+steps.other = "{done} daripada {count} langkah selesai"
+# en: {done} of {count} messages sent
+messages.other = "{done} daripada {count} mesej dihantar"
+
+# en: {count} skipped
+skipped.other = "{count} dilangkau"
+# en: {count} did not work
+failed.other = "{count} tidak berjaya"
+# en: {count} not done
+not_done.other = "{count} belum dibuat"
+# en: {count} not sent
+not_sent.other = "{count} belum dihantar"
+# en: {how_many}: {names}
+which = "{how_many}: {names}"
+# en: {names} ({why})
+because = "{names} ({why})"
+# en: {counts}.
+all = "{counts}."
+# en: Say “go on” and I go on from there.
+go_on = "Sebut “go on” dan saya sambung dari situ."
+
+[not_done]
+# en: {title} did not run: {why}
+did_not_run = "{title} tidak dijalankan: {why}"
+
+# en: the field does not take the keys
+field_takes_no_keys = "medan itu tidak menerima apa yang ditaip"
+# en: Claude Code has not reacted to the last answer yet
+no_reaction = "Claude Code belum memberi respons kepada jawapan terakhir"
+# en: the app asks something first
+asks_first = "app itu bertanya sesuatu dahulu"
+# en: it would bring its app to the front
+comes_to_the_front = "app itu akan beralih ke hadapan"
+# en: this app cannot do that
+cannot_do_that = "app ini tidak dapat melakukannya"
+# en: Claude Code is compacting its conversation
+compacting = "Claude Code sedang memampatkan perbualannya"
+# en: the clipboard did not take it
+not_copied = "tidak dapat dimasukkan ke papan klip"
+# en: there are too many drawings already
+too_many_drawings = "sudah terlalu banyak lukisan pada skrin"
+# en: nothing is drawn over a password
+over_a_password = "tiada apa-apa dilukis di atas kata laluan"
+# en: it is disabled right now
+disabled = "tidak boleh digunakan sekarang"
+# en: Guide mode never acts; switch to Background or Drive to run it
+guide_mode = "mod Guide tidak pernah bertindak; tukar kepada Background atau Drive untuk menjalankannya"
+# en: interrupted
+interrupted = "terhenti di tengah jalan"
+# en: that mode is not available
+no_such_mode = "mod itu tidak tersedia"
+# en: no menu has that
+no_such_command = "tiada dalam mana-mana menu"
+# en: the terminal does not show the text
+not_shown = "terminal tidak menunjukkan teks itu"
+# en: nothing there has these words
+no_such_words = "tiada yang mengandungi perkataan ini di situ"
+# en: no tab or window by that name
+no_such_tab = "tiada tab atau tetingkap dengan nama itu"
+# en: there are only {count} tabs
+only_tabs.other = "hanya ada {count} tab"
+# en: there is no app to do it in
+no_app = "tiada app untuk melakukannya"
+# en: it is still open
+still_open = "masih terbuka"
+# en: it does not reach an app in the background
+not_behind = "tidak sampai ke app di latar belakang"
+# en: the tab is not where it was dropped
+not_moved = "tab itu tiada di tempat ia dilepaskan"
+# en: nobody can tell whether the text is there
+not_seen = "tidak dapat dipastikan sama ada teks itu ada di situ"
+# en: no app asks anything
+nothing_asks = "tiada app yang bertanya apa-apa"
+# en: this session only acts in its target app
+another_app = "sesi ini hanya bekerja dalam app sasarannya"
+# en: that place is covered, or outside of the app
+covered = "tempat itu terlindung, atau di luar app"
+# en: it did not open
+did_not_open = "tidak terbuka"
+# en: check the link or mail address
+wrong_address = "semak pautan atau alamat e-mel itu"
+# en: the address is too long
+long_address = "alamat itu terlalu panjang"
+# en: no app, folder or file by that name
+not_found = "tiada app, folder atau fail dengan nama itu"
+# en: only HTTP, HTTPS and mailto drafts are supported
+other_links = "hanya pautan HTTP, HTTPS dan draf e-mel mailto disokong"
+# en: it takes too long to open
+slow_to_open = "terlalu lama untuk dibuka"
+# en: the field does not show the new text
+not_replaced = "medan itu tidak menunjukkan teks baharu"
+# en: the text in the field cannot be selected
+not_selected = "teks dalam medan itu tidak dapat dipilih"
+# en: the screen changed; try again
+screen_changed = "skrin berubah; cuba lagi"
+# en: the text is still in its field
+still_there = "teks itu masih ada dalam medannya"
+# en: it did not come to the front
+not_in_front = "tidak beralih ke hadapan"
+# en: another app came to the front
+another_app_came = "app lain muncul di hadapan"
+# en: its app is not in front
+app_not_in_front = "app itu tidak berada di hadapan"
+
+# en: click where the text goes, and say it again
+no_place = "klik di tempat teks itu, kemudian sebut sekali lagi"
+# en: I see no button of that name, or more than one
+no_button = "saya tidak nampak butang dengan nama itu, atau ada lebih daripada satu"
+# en: I see no switch of that name, or more than one
+no_switch = "saya tidak nampak suis dengan nama itu, atau ada lebih daripada satu"
+# en: stopped
+stopped = "dihentikan"
+# en: blocked by the safety gate
+denied = "disekat oleh semakan keselamatan"
+# en: you said something else
+answered = "anda menyebut perkara lain"
+
+# en: Point at what to click, then hold the talk keys and say “click”: the pointer is not over the screen Dardo sees.
+no_pointer = "Halakan penuding ke tempat yang hendak diklik, kemudian tahan kekunci cakap dan sebut “click”: penuding tidak berada pada skrin yang dilihat oleh Dardo."
+# en: No picture of the screen came, so I could not do that.
+no_picture = "Tiada gambar skrin yang diterima, jadi saya tidak dapat melakukannya."
+# en: Nothing was done: the app has stopped sending the screen.
+held = "Tiada apa-apa yang dibuat: app sudah berhenti menghantar skrin."
+# en: You went on elsewhere, so I did not type this.
+went_on = "Anda sudah beralih ke tempat lain, jadi saya tidak menaip ini."
+
+[shortcuts]
+# en: Got it. Say **{says}** any time.
+got_it = "Baik. Sebut **{says}** pada bila-bila masa."
+# en: {says} means {means}. Change it?
+change_it = "{says} bermaksud {means}. Ubah?"
+# en: {says} already means {means}.
+already_means = "{says} sudah bermaksud {means}."
+# en: {says} already does something else, so pick another word.
+does_something_else = "{says} sudah digunakan untuk perkara lain, jadi pilih perkataan lain."
+
+[gave_up]
+# en: I did the same three times and got nowhere, so I stopped.
+same_thing = "Saya sudah buat perkara yang sama tiga kali tanpa hasil, jadi saya berhenti."
+# en: What I want to press keeps moving or is gone, so I stopped.
+moves = "Apa yang hendak saya tekan asyik bergerak atau sudah tiada, jadi saya berhenti."
+# en: What I have to press stays grey, so I stopped.
+is_grey = "Apa yang perlu saya tekan kekal kelabu, jadi saya berhenti."
+# en: I do not find what I need there, so I stopped.
+is_missing = "Saya tidak jumpa apa yang saya perlukan di situ, jadi saya berhenti."
+# en: The text that I write does not get into its field, so I stopped.
+takes_no_text = "Teks yang saya tulis tidak masuk ke dalam medannya, jadi saya berhenti."
+# en: The text does not go out of its field, so I stopped.
+stays_there = "Teks itu tidak keluar dari medannya, jadi saya berhenti."
+# en: What I was waiting for did not come, so I stopped.
+never_comes = "Apa yang saya tunggu tidak muncul, jadi saya berhenti."
+# en: Nothing that I tried there worked, so I stopped.
+nothing_works = "Semua yang saya cuba di situ tidak berjaya, jadi saya berhenti."
+# en: Stopped after {count} steps.
+steps.other = "Berhenti selepas {count} langkah."
+# en: It took too long, so I stopped.
+too_late = "Terlalu lama, jadi saya berhenti."
+# en: A step did not work, so I stopped.
+a_step_failed = "Ada langkah yang tidak berjaya, jadi saya berhenti."
+# en: I no longer see the screen, so I stopped.
+sees_nothing = "Saya tidak lagi nampak skrin, jadi saya berhenti."
+# en: Something broke, so I stopped.
+broke = "Ada yang tidak kena, jadi saya berhenti."
+# en: I could not confirm that it is done.
+unverified = "Saya tidak dapat memastikan bahawa ini sudah selesai."
+# en: Not verified: {claim}
+not_verified = "Belum disahkan: {claim}"
+
+# en: The model gave no answer to that. Try saying it another way.
+no_answer = "Model tidak memberi jawapan. Cuba sebut dengan cara lain."
+# en: The model failed: {cause}
+model_failed = "Model gagal: {cause}"
+# en: Check your key for this service.
+check_the_key = "Semak kunci anda untuk perkhidmatan ini."
+# en: Wait a minute, then try again.
+wait_a_minute = "Tunggu seminit, kemudian cuba lagi."
+# en: Try again in a minute.
+try_in_a_minute = "Cuba lagi dalam masa seminit."
+# en: Check your connection or proxy, then try again.
+check_the_connection = "Semak sambungan atau proksi anda, kemudian cuba lagi."
+# en: Try again, or pick another model.
+pick_another_model = "Cuba lagi, atau pilih model lain."
+# en: The model on this computer is too slow: pick a smaller model.
+slow_model = "Model pada komputer ini terlalu perlahan: pilih model yang lebih kecil."
+# en: The model on this computer is too slow for this screenshot size: start the Linux client with --max-width 1280 to send smaller screenshots, or pick a smaller model.
+slow_model_on_linux = "Model pada komputer ini terlalu perlahan untuk gambar skrin sebesar ini: mulakan klien Linux dengan --max-width 1280 supaya gambar skrin yang dihantar lebih kecil, atau pilih model yang lebih kecil."
+
+[meanwhile]
+# en: I heard you. Claude is slow.
+slow = "Saya dengar. Claude agak perlahan."
+# en: No internet. I'll go on when it's back.
+offline = "Tiada internet. Saya akan sambung semula apabila ada internet."
+# en: Stopped
+stopped = "Dihentikan"
+# en: Say {drawn_word} to cancel
+say_to_cancel = "Sebut {drawn_word} untuk membatalkan"
+# en: Press {drawn_keys} to cancel
+press_to_cancel = "Tekan {drawn_keys} untuk membatalkan"
+# en: Canceled
+canceled = "Dibatalkan"
+
+# en: Claude Code is busy: it is in the queue and goes by itself.
+queued = "Claude Code sedang sibuk: mesej itu dalam giliran dan akan dihantar sendiri."
+# en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
+compacting = "Claude Code sedang meringkaskan perbualan dan tidak membaca apa-apa sehingga selesai. Selepas itu mesej anda dihantar sendiri, dan saya memberitahu anda."
+# en: It has not gone yet: Claude Code still has it in the box.
+not_gone = "Belum dihantar: mesej itu masih ada dalam kotak Claude Code."
+# en: I have answered, but Claude Code has not reacted yet.
+no_reaction = "Saya sudah menjawab, tetapi Claude Code belum memberi respons."
+# en: Claude Code has your message now.
+gone = "Claude Code sudah menerima mesej anda."
+
+# en: It is open.
+is_open = "Sudah dibuka."
+# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
+is_open_behind = "Sudah dibuka, tetapi di belakang tetingkap anda. Untuk melihatnya, nyahaktifkan “Bekerja di belakang tetingkap saya” dalam menu Dardo."
+
+# en: I copied a picture to your clipboard. It replaced what you had copied before.
+copied_a_picture = "Saya menyalin gambar ke papan klip anda. Gambar itu menggantikan apa yang anda salin sebelum ini."
+
+# en: Nothing failed, so I send nothing.
+nothing_failed = "Tiada yang gagal, jadi saya tidak menghantar apa-apa."
+# en: It’s public. Read it, then press Create.
+read_the_report = "Laporan ini terbuka kepada umum. Baca dahulu, kemudian tekan Create."
+
+[went_wrong]
+# en: Took too long, so I stopped
+too_slow = "Terlalu lama, jadi saya berhenti"
+# en: Stuck on the same step, so I stopped
+same_step = "Tersekat di satu langkah, saya berhenti"
+# en: Ran out of steps before finishing
+many_steps = "Langkah habis sebelum selesai"
+# en: Done, but I could not confirm it
+not_confirmed = "Selesai, tetapi belum dapat dipastikan"
+# en: That command did not run
+did_not_run = "Arahan itu tidak dijalankan"
+# en: Another agent is acting
+another_agent = "Ejen lain sedang bekerja"
+# en: I could not begin
+cannot_begin = "Saya tidak dapat bermula"
+# en: I could not hear that
+not_heard = "Saya tidak dapat mendengarnya"
+# en: This model only replays a script
+only_a_script = "Model ini hanya mengulang skrip"
+# en: That did not work
+did_not_work = "Itu tidak berjaya"
+
+[refused]
+# en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
+another_agent = "Ejen Dardo lain sedang bekerja pada komputer ini. Hentikan ejen itu dahulu (Esc dua kali, atau Henti dalam app), kemudian cuba lagi."
+# en: Dardo cannot write in your home folder ({why}), so it does nothing. Make it writable, then try again.
+home_is_closed = "Dardo tidak dapat menulis dalam folder utama anda ({why}), jadi ia tidak membuat apa-apa. Benarkan penulisan dalam folder itu, kemudian cuba lagi."
+# en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
+only_a_script = "Model ini hanya mengulang skrip, dan hanya semasa percubaan. Tetapkan model sebenar sebagai provider dalam ~/.config/dardo/config.toml."
+
+[hearing]
+# en: No speech heard
+nothing = "Tiada pertuturan kedengaran"
+# en: No audio: hold the talk keys
+no_sound = "Tiada bunyi: tahan kekunci cakap"
+# en: Still transcribing, try again
+still_busy = "Masih menulis kata-kata, cuba lagi"
+# en: Too long ({seconds} s). Say it in parts.
+too_long = "Terlalu lama ({seconds} s). Sebut berperingkat."
+# en: I heard you, but could not start it.
+not_started = "Saya dengar, tetapi gagal memulakannya."
+# en: No key for the speech service.
+no_key = "Perkhidmatan pertuturan tiada kunci."
+# en: The talk keys have no speech model.
+no_model = "Kekunci cakap tiada model pertuturan."
+# en: On-device speech failed. Say it again.
+local_failed = "Pengecaman pada Mac gagal. Sebut lagi."
+# en: Transcription failed. Say it again.
+failed = "Gagal menulis kata-kata. Sebut lagi."
+# en: Transcription failed (HTTP {code}).
+answered = "Gagal menulis kata-kata (HTTP {code})."
+# en: Speech service timed out. Try again.
+timed_out = "Perkhidmatan pertuturan lambat. Ulangi."
+# en: Cannot reach the speech service.
+unreachable = "Perkhidmatan pertuturan gagal dihubungi."
+# en: Speech service connection failed.
+lost = "Sambungan perkhidmatan pertuturan putus."
+
+[terminal]
+# en: {what} in {seconds} s. Type {no} to stop it.
+goes_by_itself = "{what} dalam masa {seconds} saat. Taip “{no}” untuk menghentikannya."
+# en: {question} or {no}:
+pay_or_no = "{question} atau “{no}”:"
+# en: {question} {yes} or {no}:
+yes_or_no = "{question} “{yes}” atau “{no}”:"
+# en: Type {yes} or {no}.
+type_yes_or_no = "Taip “{yes}” atau “{no}”."
+# en: Click the window that it works in. It goes on in {seconds} s.
+go_back = "Klik tetingkap tempat Dardo bekerja. Dardo akan sambung semula dalam masa {seconds} saat."
+# en: not done: the window that it works in did not come back to the front
+did_not_go_back = "tidak dibuat: tetingkap tempat Dardo bekerja tidak kembali ke hadapan"
+# en: It stopped because you used the mouse or the keyboard.
+took_over = "Dardo berhenti kerana anda menggunakan tetikus atau papan kekunci."
+
+[on_screen]
+# en: Dismiss it (Esc)
+dismiss_failure = "Tutup (Esc)"
+# en: Dismiss the answer (Esc)
+dismiss_answer = "Tutup jawapan (Esc)"
+# en: Copy the answer
+copy_answer = "Salin jawapan"
+# en: Opens GitHub with what happened written there, for you to read and send
+opens_github = "Membuka GitHub dengan apa yang berlaku sudah tertulis di sana, untuk anda baca dan hantar"
+# en: Dismiss the list
+dismiss_list = "Tutup senarai"
+# en: Hide it (Dardo still does it)
+hide_list = "Sembunyikan (Dardo tetap membuatnya)"
+# en: Erase this drawing
+erase = "Padam lukisan ini"
+# en: Erase drawings in this window
+erase_in_window = "Padam lukisan dalam tetingkap ini"
+# en: Erase all drawings
+erase_all = "Padam semua lukisan"
+
+[spoken]
+# en: Dardo: {says}
+dardo = "Dardo: {says}"
+# en: Dardo: {says}. {more}
+dardo_and_more = "Dardo: {says}. {more}"
+# en: Dardo is idle
+idle = "Dardo tidak sedang bekerja"
+# en: Stop
+stop = "Henti"
+# en: Cancel
+cancel = "Batal"
+# en: Yes
+yes = "Ya"
+# en: No
+no = "Tidak"
+
+# en: What did not work
+failure = "Apa yang tidak berjaya"
+# en: Dardo's answer
+answer = "Jawapan Dardo"
+# en: Dardo's list
+list = "Senarai Dardo"
+# en: What was on the screen
+picture = "Apa yang ada pada skrin tadi"
+# en: Dardo note: {says}
+note = "Nota Dardo: {says}"
+
+# en: To do: {what}
+to_do = "Perlu dibuat: {what}"
+# en: Done: {what}
+done = "Selesai: {what}"
+# en: {what}, {how_far}
+line = "{what}, {how_far}"
+# en: done
+is_done = "selesai"
+# en: in progress
+goes_on = "sedang dibuat"
+# en: waiting
+waits = "menunggu"
+# en: skipped
+is_skipped = "dilangkau"
+# en: did not work
+did_not_work = "tidak berjaya"
+# en: new
+is_new = "baharu"
+# en: Done
+marked_done = "Selesai"
+# en: Goes on
+marked_goes_on = "Sedang dibuat"
+# en: Not done
+marked_not_done = "Belum dibuat"
+
+[macos]
+# en: It listens until you mute it. Your voice stays on this Mac.
+microphone = "Dardo mendengar sehingga anda mematikan mikrofonnya. Suara anda kekal pada Mac ini."
+# en: When your speech setting cannot transcribe a push to talk, Dardo uses Apple's speech recognition on this Mac. Nothing is sent for it.
+speech = "Apabila seting pertuturan anda tidak dapat menulis apa yang anda sebut semasa menahan kekunci, Dardo menggunakan pengecaman pertuturan Apple pada Mac ini. Tiada apa-apa dihantar untuk itu."
+# en: Dardo looks at your screen so it can see what you ask about and check its own work.
+screen = "Dardo melihat skrin anda supaya ia tahu apa yang anda tanya dan dapat menyemak hasil kerjanya sendiri."
+# en: Dardo uses Accessibility to press buttons and type in apps for you, and to stop the moment you touch the mouse or keyboard.
+accessibility = "Dardo menggunakan Kebolehcapaian untuk menekan butang dan menaip dalam app bagi pihak anda, dan untuk berhenti sebaik sahaja anda menyentuh tetikus atau papan kekunci."
 
 [menu]
 # en: Settings…

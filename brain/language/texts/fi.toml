@@ -92,6 +92,21 @@ open_the_settings = "Avaa asetukset"
 # en: Quit
 quit = "Lopeta"
 
+# en: Tokens today
+tokens = "Tokenit tänään"
+# en: {read} in, {written} out
+tokens_used = "{read} luettu, {written} kirjoitettu"
+# en: {read} in, {written} out, about {cost}
+tokens_used_and_cost = "{read} luettu, {written} kirjoitettu, n. {cost}"
+# en: ${number}
+tokens_cost = "{number} $"
+# en: {tokens} of what it read came from the cache.
+tokens_cached = "Luetusta {tokens} tuli välimuistista."
+# en: At API prices.
+tokens_price = "API-hinnoin."
+# en: At API prices. Your plan covers it.
+tokens_price_on_a_plan = "API-hinnoin. Tilauksesi kattaa sen."
+
 [light]
 # en: Lit: I hear you
 hears = "Valo palaa: kuulen sinut"
@@ -150,6 +165,14 @@ no_sound = "Mikrofonista ei tule ääntä"
 microphone_stopped.short = "Mikrofoni lakkasi toimimasta"
 # en: The microphone stopped: {why}.
 microphone_stopped.full = "Mikrofoni lakkasi toimimasta: {why}."
+# en: it is gone
+microphone_is_gone = "se ei ole enää liitettynä"
+# en: it does not open
+microphone_is_shut = "se ei käynnisty"
+# en: no sound comes from it
+microphone_is_silent = "siitä ei tule ääntä"
+# en: it gives sound in a format of its own
+microphone_is_strange = "sen ääni tulee epätavallisessa muodossa"
 # en: Live waits for the microphone
 waits_for_microphone.short = "Odotan mikrofonia"
 # en: The microphone stopped: {why}. Live goes on when it is back.
@@ -160,6 +183,12 @@ waits_for_speech_model.short = "Odotan puheentunnistusmallia"
 waits_for_speech_model.full = "Puheentunnistusmallia ladataan. Sen avulla tämä Mac muuttaa puheesi tekstiksi."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Puheentunnistusmallia ei saatu ladattua: {why}. Yritän itse uudelleen."
+# en: it needs {gigabytes} GB of free space on the disk
+speech_model_needs_room = "levyllä tarvitaan {gigabytes} Gt vapaata tilaa"
+# en: the connection broke
+speech_model_was_cut_off = "yhteys katkesi"
+# en: what came was not the model
+speech_model_was_another = "sen sijaan tuli jotakin muuta"
 # en: Live stopped
 live_stopped = "En enää kuuntele"
 # en: No model runs Live
@@ -174,6 +203,10 @@ keeps_voice_because = "Kuuntelua varten äänesi menisi tälle mallille: {live}.
 on_a_call = "Mikrofoni on varattu: {who}"
 # en: {who} uses the microphone. I'll listen again after that.
 hears_after_the_call = "Mikrofoni on varattu: {who}. Kuuntelen taas sen jälkeen."
+# en: A call
+a_call = "puhelu"
+# en: Another app
+another_app = "toinen appi"
 
 # en: Listening
 listening = "Kuuntelen"
@@ -249,6 +282,29 @@ needs_an_account = "Dardo ajattelee Claude Codella. Kirjaudu sisään tilillä, 
 # en: {why} Dardo thinks with Claude Code, which needs a paid Claude plan. Sign in again.
 did_not_sign_in = "{why} Dardo ajattelee Claude Codella, joka vaatii maksullisen Claude-tilauksen. Kirjaudu sisään uudelleen."
 
+# en: Dardo does not find it.
+not_found = "Dardo ei löydä sitä."
+# en: There is no bash here.
+no_bash = "Täällä ei ole bashia."
+# en: Its installer ended without it.
+ended_without_it = "Asennusohjelma päättyi, mutta ei asentanut sitä."
+# en: This Mac does not reach claude.ai.
+unreachable = "Tämä Mac ei saa yhteyttä osoitteeseen claude.ai."
+# en: It takes too long.
+too_slow = "Se kestää liian kauan."
+# en: It does not start: {why}.
+does_not_start = "Se ei käynnisty: {why}."
+# en: Nobody signed in.
+nobody_signed_in = "Kukaan ei kirjautunut sisään."
+# en: Its installer says: {said}
+installer_says = "Asennusohjelma sanoo: {said}"
+# en: Its installer does not say why.
+installer_does_not_say = "Asennusohjelma ei kerro syytä."
+# en: Claude Code says: {said}
+says = "Claude Code sanoo: {said}"
+# en: Claude Code does not say why.
+does_not_say = "Claude Code ei kerro syytä."
+
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
 none_came = "macOS antaa Dardon nähdä näyttösi, mutta siitä ei ole tullut yhtään kuvaa."
@@ -272,6 +328,15 @@ asked_again = "macOS ei onnistunut tallentamaan näyttöä, joten pyysin uudelle
 
 # en: I see your screen now.
 sees_now = "Näen nyt näyttösi."
+
+# en: macOS could not record the screen. Quit and open Dardo again.
+record_failed = "macOS ei voinut tallentaa näyttöä. Lopeta Dardo ja avaa se uudelleen."
+# en: The app that Dardo looks at shows no window.
+no_window = "Apilla, jota Dardo katsoo, ei näy yhtään ikkunaa."
+# en: The app that Dardo looks at is closed.
+app_ended = "Appi, jota Dardo katsoo, on suljettu."
+# en: macOS stopped it: {says}
+record_stopped = "macOS lopetti näytön tallennuksen: {says}"
 
 # en: Allow Accessibility to share the screen
 needs_accessibility = "Salli Käyttöapu, jotta Dardo näkee näytön"
@@ -430,6 +495,10 @@ large = "Suuri"
 extra_large = "Erittäin suuri"
 # en: Open at login
 at_login = "Avaa sisäänkirjauduttaessa"
+# en: Could not turn it on: {why}
+at_login_stays_off = "Päälle laittaminen ei onnistunut: {why}"
+# en: Could not turn it off: {why}
+at_login_stays_on = "Pois päältä laittaminen ei onnistunut: {why}"
 # en: Approve it in System Settings > General > Login Items
 approve_login = "Hyväksy se täällä: Järjestelmäasetukset > Yleiset > Kirjautumiskohteet"
 # en: Let other programs use Dardo
@@ -499,6 +568,12 @@ read_what_is_sent = "Lue, mitä lähetetään"
 add_a_word = "Lisää sana"
 # en: Add a shortcut
 add_a_shortcut = "Lisää pikakomento"
+# en: When I say {says}, {means}
+when_i_say = "Kun sanon {says}, {means}"
+# en: mail
+like_says = "mail"
+# en: open Gmail
+like_means = "open Gmail"
 # en: Write it like this: {example}
 write_like = "Kirjoita näin: {example}"
 # en: “One”, “two”, “three” …
@@ -548,11 +623,15 @@ took = "Kesto"
 control_twice = "Ctrl kahdesti"
 # en: Esc twice
 esc_twice = "Esc kahdesti"
+# en: {key} twice
+twice = "{key} kahdesti"
 
 # en: Mute and unmute
 mutes = "Mykistä mikrofoni ja poista mykistys"
 # en: Other keys…
 others = "Muut näppäimet…"
+# en: Press {drawn_keys}
+press = "Paina {drawn_keys}"
 # en: Cancel
 cancel = "Kumoa"
 # en: Press Control twice to mute, and twice again to unmute. To say one thing while muted, keep it down the second time.
@@ -700,6 +779,8 @@ not_understood = "Ei ymmärretty"
 without_words = "Ilman sanoja"
 # en: {who}: {said}
 who_said = "{who}: {said}"
+# en: Another program
+another_program = "Toinen ohjelma"
 # en: {count} hidden letter
 hidden.one = "{count} piilotettu merkki"
 # en: {count} hidden letters
@@ -904,6 +985,553 @@ seconds = "{number} s"
 minutes = "{number} min"
 # en: {number} h
 hours = "{number} h"
+
+[asks]
+# en: Close this tab
+close_tab = "Suljen tämän välilehden"
+# en: Close the window
+close_window = "Suljen ikkunan"
+# en: Close all windows
+close_windows = "Suljen kaikki ikkunat"
+# en: Quit {app}
+quit = "Lopetan apin {app}"
+# en: Quit this app
+quit_this = "Lopetan tämän apin"
+
+# en: Delete {it}
+delete = "Poistan kohteen {it}"
+# en: Delete it
+delete_it = "Poistan sen"
+# en: Delete what is selected
+delete_selected = "Poistan sen, mikä on valittuna"
+# en: Delete the text
+delete_text = "Poistan tekstin"
+# en: Remove {it}
+remove = "Otan pois kohteen {it}"
+# en: Remove it
+remove_it = "Otan sen pois"
+# en: Empty the trash
+empty_trash = "Tyhjennän roskakorin"
+
+# en: Pay {amount}
+pay = "Maksan {amount}"
+# en: Pay {amount} to {who}
+pay_to = "Maksan {amount}, saaja: {who}"
+# en: Make the payment
+pay_it = "Suoritan maksun"
+# en: Buy it
+buy_it = "Ostan sen"
+# en: Place the order
+order_it = "Teen tilauksen"
+
+# en: Send {amount}
+send = "Lähetän {amount}"
+# en: Send it
+send_it = "Lähetän sen"
+# en: Send the mail
+send_mail = "Lähetän sähköpostin"
+# en: Send the message
+send_message = "Lähetän viestin"
+# en: Send the message to {who}
+send_message_to = "Lähetän viestin keskusteluun {who}"
+# en: Send the money
+send_money = "Lähetän rahat"
+# en: Send what is in {field}
+send_written = "Lähetän sen, mitä on kentässä {field}"
+# en: Publish it
+publish = "Julkaisen sen"
+
+# en: Run {command}
+run = "Suoritan komennon {command}"
+# en: Run the command
+run_written = "Suoritan komennon"
+
+# en: Sign in
+sign_in = "Kirjaudun sisään"
+# en: Type your password
+type_password = "Kirjoitan salasanasi"
+# en: Cancel the subscription
+leave = "Lopetan tilauksen"
+
+# en: Press {it}
+press = "Painan kohdetta {it}"
+# en: Press something in {place}
+press_near = "Painan jotakin alueella {place}"
+# en: Confirm what is on the screen
+confirm = "Vahvistan sen, mitä näytöllä on"
+# en: Press something without a name
+press_unnamed = "Painan jotakin, jolla ei ole nimeä"
+# en: Press something that may delete
+may_delete = "Painan jotakin, mikä voi poistaa jotakin"
+# en: Press something that may pay
+may_pay = "Painan jotakin, mikä voi johtaa maksuun"
+# en: Press something that may send
+may_send = "Painan jotakin, mikä voi lähettää jotakin"
+
+# en: Turn on {it}
+turn_on = "Laitan kytkimen {it} päälle"
+# en: Turn off {it}
+turn_off = "Laitan kytkimen {it} pois päältä"
+
+# en: Open {it}
+open = "Avaan kohteen {it}"
+# en: Open the menu of {it}
+open_menu = "Avaan kohteen {it} valikon"
+# en: Open the Run box
+open_run = "Avaan Suorita-ikkunan"
+# en: Drop it on {it}
+drop = "Pudotan sen kohteeseen {it}"
+# en: Type {text}
+types = "Kirjoitan {text}"
+# en: Use a keyboard shortcut
+shortcut = "Käytän näppäinoikotietä"
+# en: Go on
+go_on = "Jatkan"
+
+# en: {does} in {place}
+in_place = "{does} ({place})"
+# en: {does} and send it
+and_send = "{does} ja lähetän sen"
+# en: {does} in Dardo
+in_dardo = "{does} Dardossa"
+
+# en: {does}?
+asked = "{does}, sopiiko?"
+# en: {question} Say {pays}
+pay_first = "{question} Sano {pays}"
+# en: To pay, say {pays}. {question}
+pay_again = "Jos haluat maksaa, sano {pays}. {question}"
+# en: To pay, say {pays}
+to_pay = "Jos haluat maksaa, sano {pays}"
+# en: I paid nothing: the payment is no longer on the screen.
+nothing_paid = "En maksanut mitään: maksu ei ole enää näytöllä."
+
+# en: I heard {heard}. {question}
+heard = "Kuulin {heard}. {question}"
+# en: {yes} or {no}?
+yes_or_no = "”{yes}” vai ”{no}”?"
+
+# en: Forget all that you told me to remember?
+forget_all = "Unohdanko kaiken, mitä pyysit muistamaan?"
+
+[messages]
+# en: {count} message. Shall I send it?
+send.one = "{count} viesti. Lähetänkö sen?"
+# en: {count} messages. Shall I send them?
+send.other = "{count} viestiä. Lähetänkö ne?"
+# en: {count} message is left. Shall I send it?
+left.one = "{count} viesti on jäljellä. Lähetänkö sen?"
+# en: {count} messages are left. Shall I send them?
+left.other = "{count} viestiä on jäljellä. Lähetänkö ne?"
+# en: {count} message is left, to {who}. Shall I send it?
+left_to.one = "{count} viesti on jäljellä, vastaanottaja: {who}. Lähetänkö sen?"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.other = "{count} viestiä on jäljellä, vastaanottajat: {who}. Lähetänkö ne?"
+# en: An account can be limited for writing nearly the same to many strangers.
+to_many = "Tiliä voidaan rajoittaa, jos lähettää lähes saman viestin monelle tuntemattomalle."
+# en: The message still waits. Shall I send it?
+still_waits = "Viesti odottaa vielä. Lähetänkö sen?"
+# en: The messages still wait. Shall I send them?
+still_wait = "Viestit odottavat vielä. Lähetänkö ne?"
+
+[counts]
+# en: {done} of {count} step done
+steps.one = "{count} vaiheesta {done} tehty"
+# en: {done} of {count} steps done
+steps.other = "{count} vaiheesta {done} tehty"
+# en: {done} of {count} message sent
+messages.one = "{count} viestistä {done} lähetetty"
+# en: {done} of {count} messages sent
+messages.other = "{count} viestistä {done} lähetetty"
+
+# en: {count} skipped
+skipped.one = "{count} ohitettu"
+# en: {count} skipped
+skipped.other = "{count} ohitettu"
+# en: {count} did not work
+failed.one = "{count} ei onnistunut"
+# en: {count} did not work
+failed.other = "{count} ei onnistunut"
+# en: {count} not done
+not_done.one = "{count} tekemättä"
+# en: {count} not done
+not_done.other = "{count} tekemättä"
+# en: {count} not sent
+not_sent.one = "{count} lähettämättä"
+# en: {count} not sent
+not_sent.other = "{count} lähettämättä"
+# en: {how_many}: {names}
+which = "{how_many}: {names}"
+# en: {names} ({why})
+because = "{names} ({why})"
+# en: {counts}.
+all = "{counts}."
+# en: Say “go on” and I go on from there.
+go_on = "Sano ”go on” (jatka), niin jatkan siitä."
+
+[not_done]
+# en: {title} did not run: {why}
+did_not_run = "{title} ei onnistunut: {why}"
+
+# en: the field does not take the keys
+field_takes_no_keys = "kenttä ei reagoi näppäimiin"
+# en: Claude Code has not reacted to the last answer yet
+no_reaction = "Claude Code ei ole vielä reagoinut viimeiseen vastaukseen"
+# en: the app asks something first
+asks_first = "appi kysyy ensin jotakin"
+# en: it would bring its app to the front
+comes_to_the_front = "se toisi apin etualalle"
+# en: this app cannot do that
+cannot_do_that = "tämä appi ei osaa sitä"
+# en: Claude Code is compacting its conversation
+compacting = "Claude Code tiivistää keskusteluaan"
+# en: the clipboard did not take it
+not_copied = "se ei mennyt leikepöydälle"
+# en: there are too many drawings already
+too_many_drawings = "piirroksia on jo liikaa"
+# en: nothing is drawn over a password
+over_a_password = "salasanan päälle ei piirretä mitään"
+# en: it is disabled right now
+disabled = "se ei ole juuri nyt käytettävissä"
+# en: Guide mode never acts; switch to Background or Drive to run it
+guide_mode = "Guide-tilassa Dardo ei tee mitään; jos haluat sen tekevän tämän, vaihda Background- tai Drive-tilaan"
+# en: interrupted
+interrupted = "keskeytyi"
+# en: that mode is not available
+no_such_mode = "tämä tila ei ole käytettävissä"
+# en: no menu has that
+no_such_command = "missään valikossa ei ole sellaista"
+# en: the terminal does not show the text
+not_shown = "pääte ei näytä tekstiä"
+# en: nothing there has these words
+no_such_words = "siellä ei ole mitään, missä olisi nämä sanat"
+# en: no tab or window by that name
+no_such_tab = "sen nimistä välilehteä tai ikkunaa ei ole"
+# en: there is only {count} tab
+only_tabs.one = "välilehtiä on vain {count}"
+# en: there are only {count} tabs
+only_tabs.other = "välilehtiä on vain {count}"
+# en: there is no app to do it in
+no_app = "ei ole appia, jossa sen voisi tehdä"
+# en: it is still open
+still_open = "se on yhä auki"
+# en: it does not reach an app in the background
+not_behind = "se ei mene perille taustalla olevaan appiin"
+# en: the tab is not where it was dropped
+not_moved = "välilehti ei ole siellä, mihin se vedettiin"
+# en: nobody can tell whether the text is there
+not_seen = "ei voi tietää, onko teksti siellä"
+# en: no app asks anything
+nothing_asks = "mikään appi ei kysy mitään"
+# en: this session only acts in its target app
+another_app = "tässä istunnossa Dardo toimii vain valitussa apissa"
+# en: that place is covered, or outside of the app
+covered = "kohta on peitossa tai apin ulkopuolella"
+# en: it did not open
+did_not_open = "se ei avautunut"
+# en: check the link or mail address
+wrong_address = "tarkista linkki tai sähköpostiosoite"
+# en: the address is too long
+long_address = "osoite on liian pitkä"
+# en: no app, folder or file by that name
+not_found = "sen nimistä appia, kansiota tai tiedostoa ei ole"
+# en: only HTTP, HTTPS and mailto drafts are supported
+other_links = "vain HTTP- ja HTTPS-linkit ja mailto-luonnokset voi avata"
+# en: it takes too long to open
+slow_to_open = "sen avautuminen kestää liian kauan"
+# en: the field does not show the new text
+not_replaced = "uusi teksti ei näy kentässä"
+# en: the text in the field cannot be selected
+not_selected = "kentän tekstiä ei voi valita"
+# en: the screen changed; try again
+screen_changed = "näyttö muuttui; yritä uudelleen"
+# en: the text is still in its field
+still_there = "teksti on yhä kentässä"
+# en: it did not come to the front
+not_in_front = "se ei tullut etualalle"
+# en: another app came to the front
+another_app_came = "toinen appi tuli etualalle"
+# en: its app is not in front
+app_not_in_front = "sen appi ei ole etualalla"
+
+# en: click where the text goes, and say it again
+no_place = "klikkaa kohtaa, johon teksti tulee, ja sano se uudelleen"
+# en: I see no button of that name, or more than one
+no_button = "sen nimistä painiketta ei näy, tai niitä on useita"
+# en: I see no switch of that name, or more than one
+no_switch = "sen nimistä kytkintä ei näy, tai niitä on useita"
+# en: stopped
+stopped = "pysäytetty"
+# en: blocked by the safety gate
+denied = "turvatarkistus esti sen"
+# en: you said something else
+answered = "sanoit jotakin muuta"
+
+# en: Point at what to click, then hold the talk keys and say “click”: the pointer is not over the screen Dardo sees.
+no_pointer = "Vie osoitin sen päälle, mitä pitää klikata, pidä puhenäppäimiä painettuina ja sano ”click” (klikkaa): osoitin ei ole sillä näytöllä, jonka Dardo näkee."
+# en: No picture of the screen came, so I could not do that.
+no_picture = "Näytöstä ei tullut kuvaa, joten en voinut tehdä sitä."
+# en: Nothing was done: the app has stopped sending the screen.
+held = "Mitään ei tehty: appi ei enää lähetä näyttöä."
+# en: You went on elsewhere, so I did not type this.
+went_on = "Jatkoit muualla, joten en kirjoittanut tätä."
+
+[shortcuts]
+# en: Got it. Say **{says}** any time.
+got_it = "Selvä. Sano **{says}** milloin tahansa."
+# en: {says} means {means}. Change it?
+change_it = "{says} tarkoittaa {means}. Muutanko sen?"
+# en: {says} already means {means}.
+already_means = "{says} tarkoittaa jo {means}."
+# en: {says} already does something else, so pick another word.
+does_something_else = "{says} tekee jo jotakin muuta, joten valitse toinen sana."
+
+[gave_up]
+# en: I did the same three times and got nowhere, so I stopped.
+same_thing = "Tein saman kolme kertaa pääsemättä eteenpäin, joten lopetin."
+# en: What I want to press keeps moving or is gone, so I stopped.
+moves = "Se, mitä haluan painaa, siirtyy koko ajan tai on kadonnut, joten lopetin."
+# en: What I have to press stays grey, so I stopped.
+is_grey = "Se, mitä minun pitää painaa, pysyy harmaana, joten lopetin."
+# en: I do not find what I need there, so I stopped.
+is_missing = "En löydä sieltä sitä, mitä tarvitsen, joten lopetin."
+# en: The text that I write does not get into its field, so I stopped.
+takes_no_text = "Kirjoittamani teksti ei mene kenttään, joten lopetin."
+# en: The text does not go out of its field, so I stopped.
+stays_there = "Teksti ei lähde kentästä, joten lopetin."
+# en: What I was waiting for did not come, so I stopped.
+never_comes = "Se, mitä odotin, ei tullut, joten lopetin."
+# en: Nothing that I tried there worked, so I stopped.
+nothing_works = "Mikään, mitä siellä yritin, ei toiminut, joten lopetin."
+# en: Stopped after {count} step.
+steps.one = "Lopetin {count} vaiheen jälkeen."
+# en: Stopped after {count} steps.
+steps.other = "Lopetin {count} vaiheen jälkeen."
+# en: It took too long, so I stopped.
+too_late = "Se kesti liian kauan, joten lopetin."
+# en: A step did not work, so I stopped.
+a_step_failed = "Yksi vaihe ei onnistunut, joten lopetin."
+# en: I no longer see the screen, so I stopped.
+sees_nothing = "En enää näe näyttöä, joten lopetin."
+# en: Something broke, so I stopped.
+broke = "Jokin meni rikki, joten lopetin."
+# en: I could not confirm that it is done.
+unverified = "En voinut varmistaa, että se on tehty."
+# en: Not verified: {claim}
+not_verified = "Varmistamatta: {claim}"
+
+# en: The model gave no answer to that. Try saying it another way.
+no_answer = "Malli ei vastannut siihen. Yritä sanoa se toisin."
+# en: The model failed: {cause}
+model_failed = "Mallissa tapahtui virhe: {cause}"
+# en: Check your key for this service.
+check_the_key = "Tarkista tämän palvelun avain."
+# en: Wait a minute, then try again.
+wait_a_minute = "Odota minuutti ja yritä sitten uudelleen."
+# en: Try again in a minute.
+try_in_a_minute = "Yritä uudelleen minuutin kuluttua."
+# en: Check your connection or proxy, then try again.
+check_the_connection = "Tarkista yhteytesi tai välipalvelin ja yritä sitten uudelleen."
+# en: Try again, or pick another model.
+pick_another_model = "Yritä uudelleen tai valitse toinen malli."
+# en: The model on this computer is too slow: pick a smaller model.
+slow_model = "Tämän tietokoneen malli on liian hidas: valitse pienempi malli."
+# en: The model on this computer is too slow for this screenshot size: start the Linux client with --max-width 1280 to send smaller screenshots, or pick a smaller model.
+slow_model_on_linux = "Tämän tietokoneen malli on liian hidas näin suurille näyttökuville: käynnistä Dardon Linux-ohjelma valitsimella --max-width 1280, niin näyttökuvat ovat pienempiä, tai valitse pienempi malli."
+
+[meanwhile]
+# en: I heard you. Claude is slow.
+slow = "Kuulin sinut. Claude vastaa hitaasti."
+# en: No internet. I'll go on when it's back.
+offline = "Ei internetiä. Jatkan, kun se palaa."
+# en: Stopped
+stopped = "Pysäytetty"
+# en: Say {drawn_word} to cancel
+say_to_cancel = "Kumoa sanomalla {drawn_word}"
+# en: Press {drawn_keys} to cancel
+press_to_cancel = "Kumoa painamalla {drawn_keys}"
+# en: Canceled
+canceled = "Kumottu"
+
+# en: Claude Code is busy: it is in the queue and goes by itself.
+queued = "Claude Code tekee vielä työtä: viesti on jonossa ja lähtee itsestään."
+# en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
+compacting = "Claude Code tekee keskustelusta yhteenvetoa eikä lue mitään, ennen kuin se on valmis. Viestisi lähtee sitten itsestään, ja kerron sinulle."
+# en: It has not gone yet: Claude Code still has it in the box.
+not_gone = "Se ei ole vielä lähtenyt: teksti on yhä Claude Coden kirjoituskentässä."
+# en: I have answered, but Claude Code has not reacted yet.
+no_reaction = "Vastasin, mutta Claude Code ei ole vielä reagoinut."
+# en: Claude Code has your message now.
+gone = "Claude Code sai viestisi."
+
+# en: It is open.
+is_open = "Se on auki."
+# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
+is_open_behind = "Se on auki, mutta ikkunoidesi takana. Jos haluat nähdä sen, laita ”Työskentele ikkunoideni takana” pois päältä Dardon valikosta."
+
+# en: I copied a picture to your clipboard. It replaced what you had copied before.
+copied_a_picture = "Kopioin kuvan leikepöydällesi. Se korvasi sen, mitä olit kopioinut aiemmin."
+
+# en: Nothing failed, so I send nothing.
+nothing_failed = "Mikään ei epäonnistunut, joten en lähetä mitään."
+# en: It’s public. Read it, then press Create.
+read_the_report = "Ilmoitus on julkinen. Lue se ja paina sitten Create."
+
+[went_wrong]
+# en: Took too long, so I stopped
+too_slow = "Se kesti liian kauan, joten lopetin"
+# en: Stuck on the same step, so I stopped
+same_step = "Jäin jumiin samaan vaiheeseen, lopetin"
+# en: Ran out of steps before finishing
+many_steps = "Vaiheet loppuivat kesken"
+# en: Done, but I could not confirm it
+not_confirmed = "Tehty, mutta en voinut varmistaa sitä"
+# en: That command did not run
+did_not_run = "Komentoa ei suoritettu"
+# en: Another agent is acting
+another_agent = "Toinen agentti on toiminnassa"
+# en: I could not begin
+cannot_begin = "En voinut aloittaa"
+# en: I could not hear that
+not_heard = "En saanut siitä selvää"
+# en: This model only replays a script
+only_a_script = "Tämä malli vain toistaa käsikirjoitusta"
+# en: That did not work
+did_not_work = "Se ei onnistunut"
+
+[refused]
+# en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
+another_agent = "Toinen Dardo-agentti toimii jo tällä tietokoneella. Pysäytä se ensin (Esc kahdesti tai ”Pysäytä” apissa) ja yritä sitten uudelleen."
+# en: Dardo cannot write in your home folder ({why}), so it does nothing. Make it writable, then try again.
+home_is_closed = "Dardo ei voi kirjoittaa kotikansioosi ({why}), joten se ei tee mitään. Salli kirjoittaminen kansioon ja yritä sitten uudelleen."
+# en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
+only_a_script = "Tämä malli vain toistaa käsikirjoitusta, ja senkin vain koeajossa. Anna oikean mallin nimi kohdassa provider tiedostossa ~/.config/dardo/config.toml."
+
+[hearing]
+# en: No speech heard
+nothing = "Puhetta ei kuulunut"
+# en: No audio: hold the talk keys
+no_sound = "Ei ääntä: pidä näppäimiä painettuina"
+# en: Still transcribing, try again
+still_busy = "Puran vielä edellistä, yritä uudelleen"
+# en: Too long ({seconds} s). Say it in parts.
+too_long = "Liian pitkä ({seconds} s). Sano se osissa."
+# en: I heard you, but could not start it.
+not_started = "Kuulin, mutta en voinut aloittaa."
+# en: No key for the speech service.
+no_key = "Puhepalvelun avain puuttuu."
+# en: The talk keys have no speech model.
+no_model = "Puhenäppäimiltä puuttuu puhemalli."
+# en: On-device speech failed. Say it again.
+local_failed = "Tunnistus Macissa ei toiminut. Toista."
+# en: Transcription failed. Say it again.
+failed = "Puhetta ei voitu tunnistaa. Toista."
+# en: Transcription failed (HTTP {code}).
+answered = "Puhetta ei voitu tunnistaa (HTTP {code})."
+# en: Speech service timed out. Try again.
+timed_out = "Puhepalvelu ei vastannut. Toista."
+# en: Cannot reach the speech service.
+unreachable = "Puhepalveluun ei saada yhteyttä."
+# en: Speech service connection failed.
+lost = "Yhteys puhepalveluun katkesi."
+
+[terminal]
+# en: {what} in {seconds} s. Type {no} to stop it.
+goes_by_itself = "{what} {seconds} sekunnin kuluttua. Pysäytä kirjoittamalla ”{no}”."
+# en: {question} or {no}:
+pay_or_no = "{question} tai ”{no}”:"
+# en: {question} {yes} or {no}:
+yes_or_no = "{question} ”{yes}” tai ”{no}”:"
+# en: Type {yes} or {no}.
+type_yes_or_no = "Kirjoita ”{yes}” tai ”{no}”."
+# en: Click the window that it works in. It goes on in {seconds} s.
+go_back = "Klikkaa ikkunaa, jossa Dardo työskentelee. Se jatkaa {seconds} sekunnin kuluttua."
+# en: not done: the window that it works in did not come back to the front
+did_not_go_back = "tekemättä: ikkuna, jossa Dardo työskentelee, ei palannut etualalle"
+# en: It stopped because you used the mouse or the keyboard.
+took_over = "Dardo pysähtyi, koska käytit hiirtä tai näppäimistöä."
+
+[on_screen]
+# en: Dismiss it (Esc)
+dismiss_failure = "Sulje (Esc)"
+# en: Dismiss the answer (Esc)
+dismiss_answer = "Sulje vastaus (Esc)"
+# en: Copy the answer
+copy_answer = "Kopioi vastaus"
+# en: Opens GitHub with what happened written there, for you to read and send
+opens_github = "Avaa GitHubin, jossa tapahtunut on jo kuvattu: lue se ja lähetä"
+# en: Dismiss the list
+dismiss_list = "Sulje lista"
+# en: Hide it (Dardo still does it)
+hide_list = "Piilota (Dardo jatkaa työtään)"
+# en: Erase this drawing
+erase = "Pyyhi tämä piirros"
+# en: Erase drawings in this window
+erase_in_window = "Pyyhi tämän ikkunan piirrokset"
+# en: Erase all drawings
+erase_all = "Pyyhi kaikki piirrokset"
+
+[spoken]
+# en: Dardo: {says}
+dardo = "Dardo: {says}"
+# en: Dardo: {says}. {more}
+dardo_and_more = "Dardo: {says}. {more}"
+# en: Dardo is idle
+idle = "Dardo ei tee mitään"
+# en: Stop
+stop = "Pysäytä"
+# en: Cancel
+cancel = "Kumoa"
+# en: Yes
+yes = "Kyllä"
+# en: No
+no = "Ei"
+
+# en: What did not work
+failure = "Mikä ei onnistunut"
+# en: Dardo's answer
+answer = "Dardon vastaus"
+# en: Dardo's list
+list = "Dardon lista"
+# en: What was on the screen
+picture = "Mitä näytöllä oli"
+# en: Dardo note: {says}
+note = "Dardon merkintä: {says}"
+
+# en: To do: {what}
+to_do = "Tehtävä: {what}"
+# en: Done: {what}
+done = "Valmis: {what}"
+# en: {what}, {how_far}
+line = "{what}, {how_far}"
+# en: done
+is_done = "valmis"
+# en: in progress
+goes_on = "meneillään"
+# en: waiting
+waits = "odottaa"
+# en: skipped
+is_skipped = "ohitettu"
+# en: did not work
+did_not_work = "ei onnistunut"
+# en: new
+is_new = "uusi"
+# en: Done
+marked_done = "Valmis"
+# en: Goes on
+marked_goes_on = "Meneillään"
+# en: Not done
+marked_not_done = "Tekemättä"
+
+[macos]
+# en: It listens until you mute it. Your voice stays on this Mac.
+microphone = "Dardo kuuntelee, kunnes mykistät sen. Äänesi pysyy tässä Macissa."
+# en: When your speech setting cannot transcribe a push to talk, Dardo uses Apple's speech recognition on this Mac. Nothing is sent for it.
+speech = "Jos valitsemasi puhemalli ei pysty kirjoittamaan muistiin, mitä sanot puhenäppäimet painettuina, Dardo käyttää Applen puheentunnistusta tässä Macissa. Sitä varten ei lähetetä mitään."
+# en: Dardo looks at your screen so it can see what you ask about and check its own work.
+screen = "Dardo katsoo näyttöäsi, jotta se näkee, mistä kysyt, ja voi tarkistaa oman työnsä."
+# en: Dardo uses Accessibility to press buttons and type in apps for you, and to stop the moment you touch the mouse or keyboard.
+accessibility = "Dardo käyttää Käyttöapua, jotta se voi painaa painikkeita ja kirjoittaa appeihin puolestasi ja pysähtyä heti, kun kosket hiireen tai näppäimistöön."
 
 [menu]
 # en: Settings…

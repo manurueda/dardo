@@ -98,6 +98,21 @@ open_the_settings = "فتح الإعدادات"
 # en: Quit
 quit = "إنهاء"
 
+# en: Tokens today
+tokens = "الرموز المستخدمة اليوم"
+# en: {read} in, {written} out
+tokens_used = "قراءة {read}، كتابة {written}"
+# en: {read} in, {written} out, about {cost}
+tokens_used_and_cost = "قراءة {read}، كتابة {written}، حوالي {cost}"
+# en: ${number}
+tokens_cost = "${number}"
+# en: {tokens} of what it read came from the cache.
+tokens_cached = "جاء {tokens} مما قرأه من الذاكرة المؤقتة."
+# en: At API prices.
+tokens_price = "بأسعار API."
+# en: At API prices. Your plan covers it.
+tokens_price_on_a_plan = "بأسعار API. اشتراكك يغطّيها."
+
 [light]
 # en: Lit: I hear you
 hears = "مضيء: أسمعك"
@@ -156,6 +171,14 @@ no_sound = "لا يصل صوت من الميكروفون"
 microphone_stopped.short = "توقّف الميكروفون"
 # en: The microphone stopped: {why}.
 microphone_stopped.full = "توقّف الميكروفون: {why}."
+# en: it is gone
+microphone_is_gone = "لم يعد موجودًا"
+# en: it does not open
+microphone_is_shut = "تعذّر فتحه"
+# en: no sound comes from it
+microphone_is_silent = "لا يصل منه صوت"
+# en: it gives sound in a format of its own
+microphone_is_strange = "يعطي الصوت بصيغة خاصة به"
 # en: Live waits for the microphone
 waits_for_microphone.short = "الاستماع بانتظار الميكروفون"
 # en: The microphone stopped: {why}. Live goes on when it is back.
@@ -166,6 +189,12 @@ waits_for_speech_model.short = "الاستماع بانتظار نموذج ال�
 waits_for_speech_model.full = "يجري تنزيل نموذج الكلام. به يحوّل هذا الـ Mac كلامك إلى نص."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "تعذّر تنزيل نموذج الكلام: {why}. سأعيد المحاولة تلقائيًا."
+# en: it needs {gigabytes} GB of free space on the disk
+speech_model_needs_room = "يحتاج إلى {gigabytes} غيغابايت من المساحة الخالية على القرص"
+# en: the connection broke
+speech_model_was_cut_off = "انقطع الاتصال"
+# en: what came was not the model
+speech_model_was_another = "ما وصل لم يكن النموذج"
 # en: Live stopped
 live_stopped = "توقّف الاستماع"
 # en: No model runs Live
@@ -177,9 +206,13 @@ keeps_voice = "صوتك يبقى هنا: الاستماع متوقف"
 # en: Live with {live} hears your voice, and you chose {writes_down} so that it stays on this Mac. Name another live_provider or stt in ~/.config/dardo/config.toml.
 keeps_voice_because = "لو كان الاستماع مشغّلًا، لسمع {live} صوتك، وقد اخترت {writes_down} ليبقى صوتك على هذا الـ Mac. حدّد قيمة أخرى في live_provider أو في stt (~/.config/dardo/config.toml)."
 # en: {who} uses the microphone
-on_a_call = "يستخدم {who} الميكروفون"
+on_a_call = "الميكروفون قيد الاستخدام: {who}"
 # en: {who} uses the microphone. I'll listen again after that.
-hears_after_the_call = "يستخدم {who} الميكروفون. سأعود إلى الاستماع بعد ذلك."
+hears_after_the_call = "الميكروفون قيد الاستخدام: {who}. سأعود إلى الاستماع بعد ذلك."
+# en: A call
+a_call = "مكالمة"
+# en: Another app
+another_app = "تطبيق آخر"
 
 # en: Listening
 listening = "يجري الاستماع"
@@ -255,6 +288,29 @@ needs_an_account = "يفكّر Dardo باستخدام Claude Code. سجّل ال
 # en: {why} Dardo thinks with Claude Code, which needs a paid Claude plan. Sign in again.
 did_not_sign_in = "يفكّر Dardo باستخدام Claude Code، الذي يتطلب اشتراكًا مدفوعًا في Claude. سجّل الدخول مرة أخرى. {why}"
 
+# en: Dardo does not find it.
+not_found = "لا يعثر عليه Dardo."
+# en: There is no bash here.
+no_bash = "لا يوجد bash هنا."
+# en: Its installer ended without it.
+ended_without_it = "انتهى برنامج تثبيته دون أن يثبّته."
+# en: This Mac does not reach claude.ai.
+unreachable = "لا يستطيع هذا الـ Mac الوصول إلى claude.ai."
+# en: It takes too long.
+too_slow = "يستغرق ذلك وقتًا طويلًا جدًا."
+# en: It does not start: {why}.
+does_not_start = "تعذّر تشغيله: {why}."
+# en: Nobody signed in.
+nobody_signed_in = "لم يسجّل أحد الدخول."
+# en: Its installer says: {said}
+installer_says = "يقول برنامج تثبيته: {said}"
+# en: Its installer does not say why.
+installer_does_not_say = "لا يذكر برنامج تثبيته السبب."
+# en: Claude Code says: {said}
+says = "يقول Claude Code: {said}"
+# en: Claude Code does not say why.
+does_not_say = "لا يذكر Claude Code السبب."
+
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
 none_came = "يسمح macOS لـ Dardo برؤية شاشتك، لكن لم تصل أي صورة لها."
@@ -286,6 +342,15 @@ asked_again = "تعذّر على macOS تسجيل الشاشة، فطلبتُ ذ
 
 # en: I see your screen now.
 sees_now = "أرى شاشتك الآن."
+
+# en: macOS could not record the screen. Quit and open Dardo again.
+record_failed = "تعذّر على macOS تسجيل الشاشة. أنهِ Dardo وافتحه من جديد."
+# en: The app that Dardo looks at shows no window.
+no_window = "التطبيق الذي ينظر إليه Dardo لا يعرض أي نافذة."
+# en: The app that Dardo looks at is closed.
+app_ended = "التطبيق الذي ينظر إليه Dardo مغلق."
+# en: macOS stopped it: {says}
+record_stopped = "أوقف macOS ذلك: {says}"
 
 # en: Allow Accessibility to share the screen
 needs_accessibility = "اسمح بتسهيلات الاستخدام لمشاركة الشاشة"
@@ -444,6 +509,10 @@ large = "كبير"
 extra_large = "كبير جدًا"
 # en: Open at login
 at_login = "فتح عند الدخول"
+# en: Could not turn it on: {why}
+at_login_stays_off = "تعذّر تشغيله: {why}"
+# en: Could not turn it off: {why}
+at_login_stays_on = "تعذّر إيقافه: {why}"
 # en: Approve it in System Settings > General > Login Items
 approve_login = "وافق عليه في إعدادات النظام > عام > عناصر الدخول والملحقات"
 # en: Let other programs use Dardo
@@ -582,11 +651,15 @@ took = "استغرق"
 control_twice = "ضغطتان على Control"
 # en: Esc twice
 esc_twice = "ضغطتان على Esc"
+# en: {key} twice
+twice = "ضغطتان على {key}"
 
 # en: Mute and unmute
 mutes = "إيقاف الاستماع وتشغيله"
 # en: Other keys…
 others = "مفاتيح أخرى…"
+# en: Press {drawn_keys}
+press = "اضغط على {drawn_keys}"
 # en: Cancel
 cancel = "إلغاء"
 # en: Press Control twice to mute, and twice again to unmute. To say one thing while muted, keep it down the second time.
@@ -734,6 +807,8 @@ not_understood = "لم يُفهم"
 without_words = "بلا كلمات"
 # en: {who}: {said}
 who_said = "{who}: {said}"
+# en: Another program
+another_program = "برنامج آخر"
 # en: {count} hidden letters
 hidden.zero = "{count} حرف مخفي"
 # en: {count} hidden letter
@@ -954,6 +1029,641 @@ seconds = "{number} ث"
 minutes = "{number} د"
 # en: {number} h
 hours = "{number} س"
+
+[asks]
+# en: Close this tab
+close_tab = "سأغلق علامة التبويب هذه"
+# en: Close the window
+close_window = "سأغلق النافذة"
+# en: Close all windows
+close_windows = "سأغلق كل النوافذ"
+# en: Quit {app}
+quit = "سأنهي {app}"
+# en: Quit this app
+quit_this = "سأنهي هذا التطبيق"
+
+# en: Delete {it}
+delete = "سأحذف {it}"
+# en: Delete it
+delete_it = "سأحذفه"
+# en: Delete what is selected
+delete_selected = "سأحذف ما هو محدد"
+# en: Delete the text
+delete_text = "سأحذف النص"
+# en: Remove {it}
+remove = "سأزيل {it}"
+# en: Remove it
+remove_it = "سأزيله"
+# en: Empty the trash
+empty_trash = "سأفرغ سلة المهملات"
+
+# en: Pay {amount}
+pay = "سأدفع {amount}"
+# en: Pay {amount} to {who}
+pay_to = "سأدفع {amount} إلى {who}"
+# en: Make the payment
+pay_it = "سأتمّ الدفع"
+# en: Buy it
+buy_it = "سأشتريه"
+# en: Place the order
+order_it = "سأقدّم الطلب"
+
+# en: Send {amount}
+send = "سأرسل {amount}"
+# en: Send it
+send_it = "سأرسله"
+# en: Send the mail
+send_mail = "سأرسل البريد الإلكتروني"
+# en: Send the message
+send_message = "سأرسل الرسالة"
+# en: Send the message to {who}
+send_message_to = "سأرسل الرسالة إلى {who}"
+# en: Send the money
+send_money = "سأرسل المال"
+# en: Send what is in {field}
+send_written = "سأرسل ما كُتب في {field}"
+# en: Publish it
+publish = "سأنشره"
+
+# en: Run {command}
+run = "سأنفّذ {command}"
+# en: Run the command
+run_written = "سأنفّذ الأمر"
+
+# en: Sign in
+sign_in = "سأسجّل الدخول"
+# en: Type your password
+type_password = "سأكتب كلمة سرك"
+# en: Cancel the subscription
+leave = "سألغي الاشتراك"
+
+# en: Press {it}
+press = "سأضغط على {it}"
+# en: Press something in {place}
+press_near = "سأضغط على شيء في {place}"
+# en: Confirm what is on the screen
+confirm = "سأؤكّد ما يظهر على الشاشة"
+# en: Press something without a name
+press_unnamed = "سأضغط على شيء بلا اسم"
+# en: Press something that may delete
+may_delete = "سأضغط على شيء قد يؤدي إلى الحذف"
+# en: Press something that may pay
+may_pay = "سأضغط على شيء قد يؤدي إلى الدفع"
+# en: Press something that may send
+may_send = "سأضغط على شيء قد يؤدي إلى الإرسال"
+
+# en: Turn on {it}
+turn_on = "سأشغّل {it}"
+# en: Turn off {it}
+turn_off = "سأوقف {it}"
+
+# en: Open {it}
+open = "سأفتح {it}"
+# en: Open the menu of {it}
+open_menu = "سأفتح قائمة {it}"
+# en: Open the Run box
+open_run = "سأفتح نافذة «تشغيل»"
+# en: Drop it on {it}
+drop = "سأفلته على {it}"
+# en: Type {text}
+types = "سأكتب {text}"
+# en: Use a keyboard shortcut
+shortcut = "سأستخدم اختصار لوحة مفاتيح"
+# en: Go on
+go_on = "سأواصل العمل"
+
+# en: {does} in {place}
+in_place = "{does} في {place}"
+# en: {does} and send it
+and_send = "{does} ثم أرسله"
+# en: {does} in Dardo
+in_dardo = "{does} في Dardo"
+
+# en: {does}?
+asked = "{does}. هل أتابع؟"
+# en: {question} Say {pays}
+pay_first = "{question} قل {pays}"
+# en: To pay, say {pays}. {question}
+pay_again = "للدفع، قل {pays}. {question}"
+# en: To pay, say {pays}
+to_pay = "للدفع، قل {pays}"
+# en: I paid nothing: the payment is no longer on the screen.
+nothing_paid = "لم أدفع شيئًا: لم تعد عملية الدفع ظاهرة على الشاشة."
+
+# en: I heard {heard}. {question}
+heard = "سمعتُ {heard}. {question}"
+# en: {yes} or {no}?
+yes_or_no = "{yes} أم {no}؟"
+
+# en: Forget all that you told me to remember?
+forget_all = "هل أنسى كل ما طلبت مني أن أتذكّره؟"
+
+[messages]
+# en: {count} messages. Shall I send them?
+send.zero = "{count} رسالة. هل أرسلها؟"
+# en: {count} message. Shall I send it?
+send.one = "رسالة واحدة. هل أرسلها؟"
+# en: {count} messages. Shall I send them?
+send.two = "رسالتان. هل أرسلهما؟"
+# en: {count} messages. Shall I send them?
+send.few = "{count} رسائل. هل أرسلها؟"
+# en: {count} messages. Shall I send them?
+send.many = "{count} رسالة. هل أرسلها؟"
+# en: {count} messages. Shall I send them?
+send.other = "{count} رسالة. هل أرسلها؟"
+# en: {count} messages are left. Shall I send them?
+left.zero = "بقيت {count} رسالة. هل أرسلها؟"
+# en: {count} message is left. Shall I send it?
+left.one = "بقيت رسالة واحدة. هل أرسلها؟"
+# en: {count} messages are left. Shall I send them?
+left.two = "بقيت رسالتان. هل أرسلهما؟"
+# en: {count} messages are left. Shall I send them?
+left.few = "بقيت {count} رسائل. هل أرسلها؟"
+# en: {count} messages are left. Shall I send them?
+left.many = "بقيت {count} رسالة. هل أرسلها؟"
+# en: {count} messages are left. Shall I send them?
+left.other = "بقيت {count} رسالة. هل أرسلها؟"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.zero = "بقيت {count} رسالة إلى {who}. هل أرسلها؟"
+# en: {count} message is left, to {who}. Shall I send it?
+left_to.one = "بقيت رسالة واحدة إلى {who}. هل أرسلها؟"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.two = "بقيت رسالتان إلى {who}. هل أرسلهما؟"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.few = "بقيت {count} رسائل إلى {who}. هل أرسلها؟"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.many = "بقيت {count} رسالة إلى {who}. هل أرسلها؟"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.other = "بقيت {count} رسالة إلى {who}. هل أرسلها؟"
+# en: An account can be limited for writing nearly the same to many strangers.
+to_many = "قد يُقيَّد الحساب إذا أُرسل منه الكلام نفسه تقريبًا إلى كثير من الغرباء."
+# en: The message still waits. Shall I send it?
+still_waits = "ما زالت الرسالة تنتظر. هل أرسلها؟"
+# en: The messages still wait. Shall I send them?
+still_wait = "ما زالت الرسائل تنتظر. هل أرسلها؟"
+
+[counts]
+# en: {done} of {count} steps done
+steps.zero = "أُنجزت {done} من أصل {count} خطوة"
+# en: {done} of {count} step done
+steps.one = "أُنجزت {done} من أصل خطوة واحدة"
+# en: {done} of {count} steps done
+steps.two = "أُنجزت {done} من أصل خطوتين"
+# en: {done} of {count} steps done
+steps.few = "أُنجزت {done} من أصل {count} خطوات"
+# en: {done} of {count} steps done
+steps.many = "أُنجزت {done} من أصل {count} خطوة"
+# en: {done} of {count} steps done
+steps.other = "أُنجزت {done} من أصل {count} خطوة"
+# en: {done} of {count} messages sent
+messages.zero = "أُرسلت {done} من أصل {count} رسالة"
+# en: {done} of {count} message sent
+messages.one = "أُرسلت {done} من أصل رسالة واحدة"
+# en: {done} of {count} messages sent
+messages.two = "أُرسلت {done} من أصل رسالتين"
+# en: {done} of {count} messages sent
+messages.few = "أُرسلت {done} من أصل {count} رسائل"
+# en: {done} of {count} messages sent
+messages.many = "أُرسلت {done} من أصل {count} رسالة"
+# en: {done} of {count} messages sent
+messages.other = "أُرسلت {done} من أصل {count} رسالة"
+
+# en: {count} skipped
+skipped.zero = "تم تخطّي {count}"
+# en: {count} skipped
+skipped.one = "تم تخطّي واحدة"
+# en: {count} skipped
+skipped.two = "تم تخطّي اثنتين"
+# en: {count} skipped
+skipped.few = "تم تخطّي {count}"
+# en: {count} skipped
+skipped.many = "تم تخطّي {count}"
+# en: {count} skipped
+skipped.other = "تم تخطّي {count}"
+# en: {count} did not work
+failed.zero = "فشلت {count}"
+# en: {count} did not work
+failed.one = "فشلت واحدة"
+# en: {count} did not work
+failed.two = "فشلت اثنتان"
+# en: {count} did not work
+failed.few = "فشلت {count}"
+# en: {count} did not work
+failed.many = "فشلت {count}"
+# en: {count} did not work
+failed.other = "فشلت {count}"
+# en: {count} not done
+not_done.zero = "بقيت {count} دون تنفيذ"
+# en: {count} not done
+not_done.one = "بقيت واحدة دون تنفيذ"
+# en: {count} not done
+not_done.two = "بقيت اثنتان دون تنفيذ"
+# en: {count} not done
+not_done.few = "بقيت {count} دون تنفيذ"
+# en: {count} not done
+not_done.many = "بقيت {count} دون تنفيذ"
+# en: {count} not done
+not_done.other = "بقيت {count} دون تنفيذ"
+# en: {count} not sent
+not_sent.zero = "بقيت {count} دون إرسال"
+# en: {count} not sent
+not_sent.one = "بقيت واحدة دون إرسال"
+# en: {count} not sent
+not_sent.two = "بقيت اثنتان دون إرسال"
+# en: {count} not sent
+not_sent.few = "بقيت {count} دون إرسال"
+# en: {count} not sent
+not_sent.many = "بقيت {count} دون إرسال"
+# en: {count} not sent
+not_sent.other = "بقيت {count} دون إرسال"
+# en: {how_many}: {names}
+which = "{how_many}: {names}"
+# en: {names} ({why})
+because = "{names} ({why})"
+# en: {counts}.
+all = "{counts}."
+# en: Say “go on” and I go on from there.
+go_on = "قل «أكمل» فأتابع من هناك."
+
+[not_done]
+# en: {title} did not run: {why}
+did_not_run = "لم يُنفَّذ {title}: {why}"
+
+# en: the field does not take the keys
+field_takes_no_keys = "الحقل لا يستقبل ضغطات المفاتيح"
+# en: Claude Code has not reacted to the last answer yet
+no_reaction = "لم يتفاعل Claude Code مع الجواب الأخير بعد"
+# en: the app asks something first
+asks_first = "يسأل التطبيق عن شيء أولًا"
+# en: it would bring its app to the front
+comes_to_the_front = "سينتقل تطبيقه إلى المقدمة بسبب ذلك"
+# en: this app cannot do that
+cannot_do_that = "لا يستطيع هذا التطبيق فعل ذلك"
+# en: Claude Code is compacting its conversation
+compacting = "يختصر Claude Code محادثته الآن"
+# en: the clipboard did not take it
+not_copied = "لم تقبله الحافظة"
+# en: there are too many drawings already
+too_many_drawings = "على الشاشة رسوم كثيرة جدًا بالفعل"
+# en: nothing is drawn over a password
+over_a_password = "لا يُرسم شيء فوق كلمة سر"
+# en: it is disabled right now
+disabled = "هو معطّل حاليًا"
+# en: Guide mode never acts; switch to Background or Drive to run it
+guide_mode = "وضع Guide لا ينفّذ شيئًا أبدًا؛ انتقل إلى Background أو Drive لتنفيذه"
+# en: interrupted
+interrupted = "تمت مقاطعته"
+# en: that mode is not available
+no_such_mode = "هذا الوضع غير متوفر"
+# en: no menu has that
+no_such_command = "لا توجد قائمة فيها هذا الأمر"
+# en: the terminal does not show the text
+not_shown = "الوحدة الطرفية لا تُظهر النص"
+# en: nothing there has these words
+no_such_words = "لا شيء هناك يحتوي على هذه الكلمات"
+# en: no tab or window by that name
+no_such_tab = "لا توجد علامة تبويب أو نافذة بهذا الاسم"
+# en: there are only {count} tabs
+only_tabs.zero = "لا توجد إلا {count} علامة تبويب"
+# en: there is only {count} tab
+only_tabs.one = "لا توجد إلا علامة تبويب واحدة"
+# en: there are only {count} tabs
+only_tabs.two = "لا توجد إلا علامتا تبويب"
+# en: there are only {count} tabs
+only_tabs.few = "لا توجد إلا {count} علامات تبويب"
+# en: there are only {count} tabs
+only_tabs.many = "لا توجد إلا {count} علامة تبويب"
+# en: there are only {count} tabs
+only_tabs.other = "لا توجد إلا {count} علامة تبويب"
+# en: there is no app to do it in
+no_app = "لا يوجد تطبيق لتنفيذ ذلك فيه"
+# en: it is still open
+still_open = "ما زال مفتوحًا"
+# en: it does not reach an app in the background
+not_behind = "لا يصل إلى تطبيق في الخلفية"
+# en: the tab is not where it was dropped
+not_moved = "علامة التبويب ليست في المكان الذي أُفلتت فيه"
+# en: nobody can tell whether the text is there
+not_seen = "لا يمكن معرفة ما إذا كان النص هناك"
+# en: no app asks anything
+nothing_asks = "لا يسأل أي تطبيق عن شيء"
+# en: this session only acts in its target app
+another_app = "لا تعمل هذه الجلسة إلا في التطبيق المحدد لها"
+# en: that place is covered, or outside of the app
+covered = "هذا المكان مغطى أو خارج التطبيق"
+# en: it did not open
+did_not_open = "لم يُفتح"
+# en: check the link or mail address
+wrong_address = "تحقّق من الرابط أو عنوان البريد"
+# en: the address is too long
+long_address = "العنوان طويل جدًا"
+# en: no app, folder or file by that name
+not_found = "لا يوجد تطبيق أو مجلد أو ملف بهذا الاسم"
+# en: only HTTP, HTTPS and mailto drafts are supported
+other_links = "لا تُفتح إلا روابط HTTP وHTTPS ومسودات mailto"
+# en: it takes too long to open
+slow_to_open = "يستغرق فتحه وقتًا طويلًا جدًا"
+# en: the field does not show the new text
+not_replaced = "الحقل لا يُظهر النص الجديد"
+# en: the text in the field cannot be selected
+not_selected = "لا يمكن تحديد النص الموجود في الحقل"
+# en: the screen changed; try again
+screen_changed = "تغيّرت الشاشة؛ أعد المحاولة"
+# en: the text is still in its field
+still_there = "ما زال النص في حقله"
+# en: it did not come to the front
+not_in_front = "لم ينتقل إلى المقدمة"
+# en: another app came to the front
+another_app_came = "انتقل تطبيق آخر إلى المقدمة"
+# en: its app is not in front
+app_not_in_front = "تطبيقه ليس في المقدمة"
+
+# en: click where the text goes, and say it again
+no_place = "انقر حيث تريد وضع النص، ثم قل ذلك مرة أخرى"
+# en: I see no button of that name, or more than one
+no_button = "لا أرى زرًا بهذا الاسم، أو أرى أكثر من واحد"
+# en: I see no switch of that name, or more than one
+no_switch = "لا أرى مفتاح تبديل بهذا الاسم، أو أرى أكثر من واحد"
+# en: stopped
+stopped = "تم إيقافه"
+# en: blocked by the safety gate
+denied = "أوقفه حاجز الأمان"
+# en: you said something else
+answered = "كان جوابك شيئًا آخر"
+
+# en: Point at what to click, then hold the talk keys and say “click”: the pointer is not over the screen Dardo sees.
+no_pointer = "ضع المؤشر على ما تريد النقر عليه، ثم أبقِ مفاتيح التحدث مضغوطة وقل «انقر»: المؤشر ليس فوق الشاشة التي يراها Dardo."
+# en: No picture of the screen came, so I could not do that.
+no_picture = "لم تصل أي صورة للشاشة، لذلك لم أستطع فعل ذلك."
+# en: Nothing was done: the app has stopped sending the screen.
+held = "لم يُنفَّذ شيء: توقّف التطبيق عن إرسال صورة الشاشة."
+# en: You went on elsewhere, so I did not type this.
+went_on = "انتقلت إلى مكان آخر، لذلك لم أكتب هذا."
+
+[shortcuts]
+# en: Got it. Say **{says}** any time.
+got_it = "حسنًا. قل **{says}** متى شئت."
+# en: {says} means {means}. Change it?
+change_it = "معنى {says} هو {means}. هل أغيّره؟"
+# en: {says} already means {means}.
+already_means = "معنى {says} هو {means} بالفعل."
+# en: {says} already does something else, so pick another word.
+does_something_else = "تُستخدم {says} لشيء آخر بالفعل، لذلك اختر كلمة أخرى."
+
+[gave_up]
+# en: I did the same three times and got nowhere, so I stopped.
+same_thing = "فعلتُ الشيء نفسه ثلاث مرات دون نتيجة، لذلك توقّفتُ."
+# en: What I want to press keeps moving or is gone, so I stopped.
+moves = "ما أريد الضغط عليه يتحرّك باستمرار أو اختفى، لذلك توقّفتُ."
+# en: What I have to press stays grey, so I stopped.
+is_grey = "ما يجب أن أضغط عليه ما زال رماديًا، لذلك توقّفتُ."
+# en: I do not find what I need there, so I stopped.
+is_missing = "لا أجد هناك ما أحتاج إليه، لذلك توقّفتُ."
+# en: The text that I write does not get into its field, so I stopped.
+takes_no_text = "النص الذي أكتبه لا يدخل في حقله، لذلك توقّفتُ."
+# en: The text does not go out of its field, so I stopped.
+stays_there = "النص لا يخرج من حقله، لذلك توقّفتُ."
+# en: What I was waiting for did not come, so I stopped.
+never_comes = "لم يظهر ما كنتُ أنتظره، لذلك توقّفتُ."
+# en: Nothing that I tried there worked, so I stopped.
+nothing_works = "لم ينجح شيء مما جرّبتُه هناك، لذلك توقّفتُ."
+# en: Stopped after {count} steps.
+steps.zero = "توقّفتُ بعد {count} خطوة."
+# en: Stopped after {count} step.
+steps.one = "توقّفتُ بعد خطوة واحدة."
+# en: Stopped after {count} steps.
+steps.two = "توقّفتُ بعد خطوتين."
+# en: Stopped after {count} steps.
+steps.few = "توقّفتُ بعد {count} خطوات."
+# en: Stopped after {count} steps.
+steps.many = "توقّفتُ بعد {count} خطوة."
+# en: Stopped after {count} steps.
+steps.other = "توقّفتُ بعد {count} خطوة."
+# en: It took too long, so I stopped.
+too_late = "استغرق ذلك وقتًا طويلًا جدًا، لذلك توقّفتُ."
+# en: A step did not work, so I stopped.
+a_step_failed = "فشلت إحدى الخطوات، لذلك توقّفتُ."
+# en: I no longer see the screen, so I stopped.
+sees_nothing = "لم أعد أرى الشاشة، لذلك توقّفتُ."
+# en: Something broke, so I stopped.
+broke = "حدث خلل ما، لذلك توقّفتُ."
+# en: I could not confirm that it is done.
+unverified = "لم أستطع التأكد من أن ذلك تم."
+# en: Not verified: {claim}
+not_verified = "لم يتم التأكد: {claim}"
+
+# en: The model gave no answer to that. Try saying it another way.
+no_answer = "لم يقدّم النموذج جوابًا عن ذلك. جرّب قوله بطريقة أخرى."
+# en: The model failed: {cause}
+model_failed = "فشل النموذج: {cause}"
+# en: Check your key for this service.
+check_the_key = "تحقّق من مفتاحك لهذه الخدمة."
+# en: Wait a minute, then try again.
+wait_a_minute = "انتظر دقيقة، ثم أعد المحاولة."
+# en: Try again in a minute.
+try_in_a_minute = "أعد المحاولة بعد دقيقة."
+# en: Check your connection or proxy, then try again.
+check_the_connection = "تحقّق من اتصالك أو من الخادم الوكيل، ثم أعد المحاولة."
+# en: Try again, or pick another model.
+pick_another_model = "أعد المحاولة، أو اختر نموذجًا آخر."
+# en: The model on this computer is too slow: pick a smaller model.
+slow_model = "النموذج على هذا الكمبيوتر بطيء جدًا: اختر نموذجًا أصغر."
+# en: The model on this computer is too slow for this screenshot size: start the Linux client with --max-width 1280 to send smaller screenshots, or pick a smaller model.
+slow_model_on_linux = "النموذج على هذا الكمبيوتر بطيء جدًا مع لقطات شاشة بهذا الحجم: شغّل عميل Linux (--max-width 1280) لإرسال لقطات أصغر، أو اختر نموذجًا أصغر."
+
+[meanwhile]
+# en: I heard you. Claude is slow.
+slow = "سمعتُك. يتأخر Claude في الرد."
+# en: No internet. I'll go on when it's back.
+offline = "لا يوجد إنترنت. سأكمل عند عودته."
+# en: Stopped
+stopped = "تم الإيقاف"
+# en: Say {drawn_word} to cancel
+say_to_cancel = "قل {drawn_word} للإلغاء"
+# en: Press {drawn_keys} to cancel
+press_to_cancel = "اضغط على {drawn_keys} للإلغاء"
+# en: Canceled
+canceled = "تم الإلغاء"
+
+# en: Claude Code is busy: it is in the queue and goes by itself.
+queued = "ما زال Claude Code مشغولًا: رسالتك في قائمة الانتظار وستُرسَل تلقائيًا."
+# en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
+compacting = "يلخّص Claude Code المحادثة الآن، ولا يقرأ شيئًا حتى ينتهي. بعدها تُرسَل رسالتك تلقائيًا، وسأخبرك بذلك."
+# en: It has not gone yet: Claude Code still has it in the box.
+not_gone = "لم تُرسَل بعد: ما زالت في حقل الكتابة في Claude Code."
+# en: I have answered, but Claude Code has not reacted yet.
+no_reaction = "لقد أجبتُ، لكن Claude Code لم يتفاعل بعد."
+# en: Claude Code has your message now.
+gone = "وصلت رسالتك إلى Claude Code."
+
+# en: It is open.
+is_open = "التطبيق مفتوح."
+# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
+is_open_behind = "التطبيق مفتوح، لكنه خلف نوافذك. لرؤيته، أوقف «العمل خلف نوافذي» في قائمة Dardo في شريط القوائم."
+
+# en: I copied a picture to your clipboard. It replaced what you had copied before.
+copied_a_picture = "نسختُ صورة إلى الحافظة. وقد حلّت محل ما نسخته من قبل."
+
+# en: Nothing failed, so I send nothing.
+nothing_failed = "لم يفشل شيء، لذلك لا أرسل شيئًا."
+# en: It’s public. Read it, then press Create.
+read_the_report = "هذا البلاغ علني. اقرأه، ثم اضغط على Create."
+
+[went_wrong]
+# en: Took too long, so I stopped
+too_slow = "طال الأمر كثيرًا، لذلك توقّفتُ"
+# en: Stuck on the same step, so I stopped
+same_step = "تعثّرتُ في الخطوة نفسها، لذلك توقّفتُ"
+# en: Ran out of steps before finishing
+many_steps = "نفدت الخطوات قبل أن أنتهي"
+# en: Done, but I could not confirm it
+not_confirmed = "تم ذلك، لكن لم أستطع التأكد منه"
+# en: That command did not run
+did_not_run = "لم يُنفَّذ هذا الأمر"
+# en: Another agent is acting
+another_agent = "هناك وكيل آخر يعمل الآن"
+# en: I could not begin
+cannot_begin = "لم أستطع البدء"
+# en: I could not hear that
+not_heard = "لم أستطع سماع ذلك"
+# en: This model only replays a script
+only_a_script = "هذا النموذج يعيد نصًا جاهزًا فقط"
+# en: That did not work
+did_not_work = "لم ينجح ذلك"
+
+[refused]
+# en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
+another_agent = "يعمل وكيل آخر من Dardo على هذا الكمبيوتر. أوقفه أولًا (بضغطتين على Esc، أو بزر «إيقاف» في التطبيق)، ثم أعد المحاولة."
+# en: Dardo cannot write in your home folder ({why}), so it does nothing. Make it writable, then try again.
+home_is_closed = "لا يستطيع Dardo الكتابة في مجلدك الرئيسي ({why})، لذلك لا يفعل شيئًا. اسمح بالكتابة فيه، ثم أعد المحاولة."
+# en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
+only_a_script = "هذا النموذج يعيد نصًا جاهزًا فقط، وفي تشغيل تجريبي. حدّد نموذجًا حقيقيًا في provider (~/.config/dardo/config.toml)."
+
+[hearing]
+# en: No speech heard
+nothing = "لم يُسمع أي كلام"
+# en: No audio: hold the talk keys
+no_sound = "لا يوجد صوت: أبقِ مفاتيح التحدث مضغوطة"
+# en: Still transcribing, try again
+still_busy = "ما زلتُ أكتب ما سبق، أعد المحاولة"
+# en: Too long ({seconds} s). Say it in parts.
+too_long = "طويل جدًا ({seconds} ث). قله على أجزاء."
+# en: I heard you, but could not start it.
+not_started = "سمعتُك، لكن لم أستطع البدء."
+# en: No key for the speech service.
+no_key = "لا يوجد مفتاح لخدمة الكلام."
+# en: The talk keys have no speech model.
+no_model = "لا يوجد نموذج كلام لمفاتيح التحدث."
+# en: On-device speech failed. Say it again.
+local_failed = "تعذّر فهم الكلام على الجهاز. قله مجددًا."
+# en: Transcription failed. Say it again.
+failed = "تعذّر تحويل كلامك إلى نص. قله مجددًا."
+# en: Transcription failed (HTTP {code}).
+answered = "تعذّر تحويل كلامك إلى نص (HTTP {code})."
+# en: Speech service timed out. Try again.
+timed_out = "لم ترد خدمة الكلام. أعد المحاولة."
+# en: Cannot reach the speech service.
+unreachable = "يتعذّر الوصول إلى خدمة الكلام."
+# en: Speech service connection failed.
+lost = "فشل الاتصال بخدمة الكلام."
+
+[terminal]
+# en: {what} in {seconds} s. Type {no} to stop it.
+goes_by_itself = "{what} خلال {seconds} ث. اكتب {no} لإيقاف ذلك."
+# en: {question} or {no}:
+pay_or_no = "{question} أو {no}:"
+# en: {question} {yes} or {no}:
+yes_or_no = "{question} {yes} أو {no}:"
+# en: Type {yes} or {no}.
+type_yes_or_no = "اكتب {yes} أو {no}."
+# en: Click the window that it works in. It goes on in {seconds} s.
+go_back = "انقر على النافذة التي يعمل فيها. سيتابع خلال {seconds} ث."
+# en: not done: the window that it works in did not come back to the front
+did_not_go_back = "لم يُنفَّذ: النافذة التي يعمل فيها لم ترجع إلى المقدمة"
+# en: It stopped because you used the mouse or the keyboard.
+took_over = "توقّف لأنك استخدمت الماوس أو لوحة المفاتيح."
+
+[on_screen]
+# en: Dismiss it (Esc)
+dismiss_failure = "إغلاق (Esc)"
+# en: Dismiss the answer (Esc)
+dismiss_answer = "إغلاق الإجابة (Esc)"
+# en: Copy the answer
+copy_answer = "نسخ الإجابة"
+# en: Opens GitHub with what happened written there, for you to read and send
+opens_github = "يفتح GitHub وفيه ما حدث مكتوبًا، لتقرأه وترسله"
+# en: Dismiss the list
+dismiss_list = "إغلاق القائمة"
+# en: Hide it (Dardo still does it)
+hide_list = "إخفاء (يواصل Dardo التنفيذ)"
+# en: Erase this drawing
+erase = "محو هذا الرسم"
+# en: Erase drawings in this window
+erase_in_window = "محو الرسوم في هذه النافذة"
+# en: Erase all drawings
+erase_all = "محو كل الرسوم"
+
+[spoken]
+# en: Dardo: {says}
+dardo = "Dardo: {says}"
+# en: Dardo: {says}. {more}
+dardo_and_more = "Dardo: {says}. {more}"
+# en: Dardo is idle
+idle = "لا يفعل Dardo شيئًا الآن"
+# en: Stop
+stop = "إيقاف"
+# en: Cancel
+cancel = "إلغاء"
+# en: Yes
+yes = "نعم"
+# en: No
+no = "لا"
+
+# en: What did not work
+failure = "ما لم ينجح"
+# en: Dardo's answer
+answer = "إجابة Dardo"
+# en: Dardo's list
+list = "قائمة Dardo"
+# en: What was on the screen
+picture = "ما كان على الشاشة"
+# en: Dardo note: {says}
+note = "ملاحظة من Dardo: {says}"
+
+# en: To do: {what}
+to_do = "للتنفيذ: {what}"
+# en: Done: {what}
+done = "تم: {what}"
+# en: {what}, {how_far}
+line = "{what}، {how_far}"
+# en: done
+is_done = "تم"
+# en: in progress
+goes_on = "قيد التنفيذ"
+# en: waiting
+waits = "في الانتظار"
+# en: skipped
+is_skipped = "تم تخطّيه"
+# en: did not work
+did_not_work = "لم ينجح"
+# en: new
+is_new = "جديد"
+# en: Done
+marked_done = "تم"
+# en: Goes on
+marked_goes_on = "قيد التنفيذ"
+# en: Not done
+marked_not_done = "لم يتم"
+
+[macos]
+# en: It listens until you mute it. Your voice stays on this Mac.
+microphone = "يستمع إلى أن توقف الاستماع. ويبقى صوتك على هذا الـ Mac."
+# en: When your speech setting cannot transcribe a push to talk, Dardo uses Apple's speech recognition on this Mac. Nothing is sent for it.
+speech = "عندما لا يستطيع نموذج الكلام الذي اخترته كتابة ما تقوله، يستخدم Dardo التعرّف على الكلام من Apple على هذا الـ Mac. ولا يُرسَل شيء من أجل ذلك."
+# en: Dardo looks at your screen so it can see what you ask about and check its own work.
+screen = "ينظر Dardo إلى شاشتك ليرى ما تسأل عنه ويتحقّق من عمله."
+# en: Dardo uses Accessibility to press buttons and type in apps for you, and to stop the moment you touch the mouse or keyboard.
+accessibility = "يستخدم Dardo تسهيلات الاستخدام ليضغط على الأزرار ويكتب في التطبيقات نيابةً عنك، وليتوقّف لحظة لمسك الماوس أو لوحة المفاتيح."
 
 [menu]
 # en: Settings…

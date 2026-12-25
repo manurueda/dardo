@@ -93,6 +93,21 @@ open_the_settings = "Открыть настройки"
 # en: Quit
 quit = "Выход"
 
+# en: Tokens today
+tokens = "Токены сегодня"
+# en: {read} in, {written} out
+tokens_used = "Чтение {read}, запись {written}"
+# en: {read} in, {written} out, about {cost}
+tokens_used_and_cost = "Чтение {read}, запись {written}, ок. {cost}"
+# en: ${number}
+tokens_cost = "{number} $"
+# en: {tokens} of what it read came from the cache.
+tokens_cached = "Из прочитанного {tokens} взято из кэша."
+# en: At API prices.
+tokens_price = "По ценам API."
+# en: At API prices. Your plan covers it.
+tokens_price_on_a_plan = "По ценам API. Ваша подписка это покрывает."
+
 [light]
 # en: Lit: I hear you
 hears = "Горит: я вас слышу"
@@ -151,6 +166,14 @@ no_sound = "Нет звука с микрофона"
 microphone_stopped.short = "Микрофон перестал работать"
 # en: The microphone stopped: {why}.
 microphone_stopped.full = "Микрофон перестал работать: {why}."
+# en: it is gone
+microphone_is_gone = "он больше не подключен"
+# en: it does not open
+microphone_is_shut = "он не включается"
+# en: no sound comes from it
+microphone_is_silent = "от него не поступает звук"
+# en: it gives sound in a format of its own
+microphone_is_strange = "он передает звук в нестандартном формате"
 # en: Live waits for the microphone
 waits_for_microphone.short = "Жду, когда заработает микрофон"
 # en: The microphone stopped: {why}. Live goes on when it is back.
@@ -161,6 +184,12 @@ waits_for_speech_model.short = "Жду модель распознавания �
 waits_for_speech_model.full = "Модель распознавания речи загружается. С ней этот Mac превращает ваши слова в текст."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Модель распознавания речи не загрузилась: {why}. Я попробую еще раз, от вас ничего не нужно."
+# en: it needs {gigabytes} GB of free space on the disk
+speech_model_needs_room = "на диске нужно {gigabytes} ГБ свободного места"
+# en: the connection broke
+speech_model_was_cut_off = "соединение прервалось"
+# en: what came was not the model
+speech_model_was_another = "вместо нее загрузилось что-то другое"
 # en: Live stopped
 live_stopped = "Я больше вас не слышу"
 # en: No model runs Live
@@ -175,6 +204,10 @@ keeps_voice_because = "Чтобы слушать вас, модель {live} д�
 on_a_call = "Микрофон занят: {who}"
 # en: {who} uses the microphone. I'll listen again after that.
 hears_after_the_call = "Микрофон занят: {who}. Потом я снова буду вас слушать."
+# en: A call
+a_call = "звонок"
+# en: Another app
+another_app = "другое приложение"
 
 # en: Listening
 listening = "Слушаю"
@@ -250,6 +283,29 @@ needs_an_account = "Dardo думает с помощью Claude Code. Войди
 # en: {why} Dardo thinks with Claude Code, which needs a paid Claude plan. Sign in again.
 did_not_sign_in = "{why} Dardo думает с помощью Claude Code, а для него нужна платная подписка Claude. Войдите еще раз."
 
+# en: Dardo does not find it.
+not_found = "Dardo его не находит."
+# en: There is no bash here.
+no_bash = "Здесь нет bash."
+# en: Its installer ended without it.
+ended_without_it = "Установщик закончил работу, но не установил его."
+# en: This Mac does not reach claude.ai.
+unreachable = "У этого Mac нет связи с claude.ai."
+# en: It takes too long.
+too_slow = "Это занимает слишком много времени."
+# en: It does not start: {why}.
+does_not_start = "Он не запускается: {why}."
+# en: Nobody signed in.
+nobody_signed_in = "Вход не выполнен."
+# en: Its installer says: {said}
+installer_says = "Установщик сообщает: {said}"
+# en: Its installer does not say why.
+installer_does_not_say = "Установщик не сообщает почему."
+# en: Claude Code says: {said}
+says = "Claude Code сообщает: {said}"
+# en: Claude Code does not say why.
+does_not_say = "Claude Code не сообщает почему."
+
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
 none_came = "macOS разрешает Dardo видеть ваш экран, но ни одного его снимка не пришло."
@@ -275,6 +331,15 @@ asked_again = "macOS не удалось записать экран, запро
 
 # en: I see your screen now.
 sees_now = "Теперь я вижу ваш экран."
+
+# en: macOS could not record the screen. Quit and open Dardo again.
+record_failed = "macOS не удалось записать экран. Завершите Dardo и откройте снова."
+# en: The app that Dardo looks at shows no window.
+no_window = "У приложения, на которое смотрит Dardo, нет ни одного окна на экране."
+# en: The app that Dardo looks at is closed.
+app_ended = "Приложение, на которое смотрит Dardo, закрыто."
+# en: macOS stopped it: {says}
+record_stopped = "macOS прекратила запись экрана: {says}"
 
 # en: Allow Accessibility to share the screen
 needs_accessibility = "Разрешите Универсальный доступ, чтобы Dardo видел экран"
@@ -433,6 +498,10 @@ large = "Крупный"
 extra_large = "Очень крупный"
 # en: Open at login
 at_login = "Открывать при входе"
+# en: Could not turn it on: {why}
+at_login_stays_off = "Не удалось включить: {why}"
+# en: Could not turn it off: {why}
+at_login_stays_on = "Не удалось выключить: {why}"
 # en: Approve it in System Settings > General > Login Items
 approve_login = "Разрешите это здесь: Системные настройки > Основные > Объекты входа"
 # en: Let other programs use Dardo
@@ -506,6 +575,12 @@ read_what_is_sent = "Читать, что отправляется"
 add_a_word = "Добавить слово"
 # en: Add a shortcut
 add_a_shortcut = "Добавить быструю команду"
+# en: When I say {says}, {means}
+when_i_say = "Когда я скажу {says}, {means}"
+# en: mail
+like_says = "mail"
+# en: open Gmail
+like_means = "open Gmail"
 # en: Write it like this: {example}
 write_like = "Напишите вот так: {example}"
 # en: “One”, “two”, “three” …
@@ -555,11 +630,15 @@ took = "Заняло"
 control_twice = "Control дважды"
 # en: Esc twice
 esc_twice = "Esc дважды"
+# en: {key} twice
+twice = "{key} дважды"
 
 # en: Mute and unmute
 mutes = "Выключить и включить микрофон"
 # en: Other keys…
 others = "Другие клавиши…"
+# en: Press {drawn_keys}
+press = "Нажать {drawn_keys}"
 # en: Cancel
 cancel = "Отменить"
 # en: Press Control twice to mute, and twice again to unmute. To say one thing while muted, keep it down the second time.
@@ -707,6 +786,8 @@ not_understood = "Не удалось понять"
 without_words = "Без слов"
 # en: {who}: {said}
 who_said = "{who}: {said}"
+# en: Another program
+another_program = "Другая программа"
 # en: {count} hidden letter
 hidden.one = "{count} скрытый символ"
 # en: {count} hidden letters
@@ -915,6 +996,575 @@ seconds = "{number} с"
 minutes = "{number} мин"
 # en: {number} h
 hours = "{number} ч"
+
+[asks]
+# en: Close this tab
+close_tab = "Закрываю эту вкладку"
+# en: Close the window
+close_window = "Закрываю окно"
+# en: Close all windows
+close_windows = "Закрываю все окна"
+# en: Quit {app}
+quit = "Завершаю {app}"
+# en: Quit this app
+quit_this = "Завершаю это приложение"
+
+# en: Delete {it}
+delete = "Удаляю {it}"
+# en: Delete it
+delete_it = "Удаляю это"
+# en: Delete what is selected
+delete_selected = "Удаляю выбранное"
+# en: Delete the text
+delete_text = "Удаляю текст"
+# en: Remove {it}
+remove = "Убираю {it}"
+# en: Remove it
+remove_it = "Убираю это"
+# en: Empty the trash
+empty_trash = "Очищаю Корзину"
+
+# en: Pay {amount}
+pay = "Плачу {amount}"
+# en: Pay {amount} to {who}
+pay_to = "Плачу {amount}, получатель: {who}"
+# en: Make the payment
+pay_it = "Провожу оплату"
+# en: Buy it
+buy_it = "Покупаю это"
+# en: Place the order
+order_it = "Оформляю заказ"
+
+# en: Send {amount}
+send = "Перевожу {amount}"
+# en: Send it
+send_it = "Отправляю это"
+# en: Send the mail
+send_mail = "Отправляю письмо"
+# en: Send the message
+send_message = "Отправляю сообщение"
+# en: Send the message to {who}
+send_message_to = "Отправляю сообщение в чат {who}"
+# en: Send the money
+send_money = "Перевожу деньги"
+# en: Send what is in {field}
+send_written = "Отправляю то, что в поле {field}"
+# en: Publish it
+publish = "Публикую это"
+
+# en: Run {command}
+run = "Выполняю {command}"
+# en: Run the command
+run_written = "Выполняю команду"
+
+# en: Sign in
+sign_in = "Вхожу в аккаунт"
+# en: Type your password
+type_password = "Ввожу ваш пароль"
+# en: Cancel the subscription
+leave = "Отменяю подписку"
+
+# en: Press {it}
+press = "Нажимаю {it}"
+# en: Press something in {place}
+press_near = "Нажимаю что-то в области {place}"
+# en: Confirm what is on the screen
+confirm = "Подтверждаю то, что на экране"
+# en: Press something without a name
+press_unnamed = "Нажимаю что-то без названия"
+# en: Press something that may delete
+may_delete = "Нажимаю то, что может привести к удалению"
+# en: Press something that may pay
+may_pay = "Нажимаю то, что может привести к оплате"
+# en: Press something that may send
+may_send = "Нажимаю то, что может привести к отправке"
+
+# en: Turn on {it}
+turn_on = "Включаю {it}"
+# en: Turn off {it}
+turn_off = "Выключаю {it}"
+
+# en: Open {it}
+open = "Открываю {it}"
+# en: Open the menu of {it}
+open_menu = "Открываю меню для {it}"
+# en: Open the Run box
+open_run = "Открываю окно «Выполнить»"
+# en: Drop it on {it}
+drop = "Перетаскиваю на {it}"
+# en: Type {text}
+types = "Ввожу {text}"
+# en: Use a keyboard shortcut
+shortcut = "Нажимаю сочетание клавиш"
+# en: Go on
+go_on = "Продолжаю"
+
+# en: {does} in {place}
+in_place = "{does} в {place}"
+# en: {does} and send it
+and_send = "{does} и отправляю"
+# en: {does} in Dardo
+in_dardo = "{does} в Dardo"
+
+# en: {does}?
+asked = "{does}?"
+# en: {question} Say {pays}
+pay_first = "{question} Скажите {pays}"
+# en: To pay, say {pays}. {question}
+pay_again = "Чтобы заплатить, скажите {pays}. {question}"
+# en: To pay, say {pays}
+to_pay = "Чтобы заплатить, скажите {pays}"
+# en: I paid nothing: the payment is no longer on the screen.
+nothing_paid = "Ничего не оплачено: платежа на экране больше нет."
+
+# en: I heard {heard}. {question}
+heard = "Я услышал {heard}. {question}"
+# en: {yes} or {no}?
+yes_or_no = "«{yes}» или «{no}»?"
+
+# en: Forget all that you told me to remember?
+forget_all = "Забыть всё, что вы просили запомнить?"
+
+[messages]
+# en: {count} message. Shall I send it?
+send.one = "{count} сообщение. Отправить?"
+# en: {count} messages. Shall I send them?
+send.few = "{count} сообщения. Отправить?"
+# en: {count} messages. Shall I send them?
+send.other = "{count} сообщений. Отправить?"
+# en: {count} message is left. Shall I send it?
+left.one = "Осталось {count} сообщение. Отправить?"
+# en: {count} messages are left. Shall I send them?
+left.few = "Осталось {count} сообщения. Отправить?"
+# en: {count} messages are left. Shall I send them?
+left.other = "Осталось {count} сообщений. Отправить?"
+# en: {count} message is left, to {who}. Shall I send it?
+left_to.one = "Осталось {count} сообщение. Кому: {who}. Отправить?"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.few = "Осталось {count} сообщения. Кому: {who}. Отправить?"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.other = "Осталось {count} сообщений. Кому: {who}. Отправить?"
+# en: An account can be limited for writing nearly the same to many strangers.
+to_many = "За почти одинаковые сообщения многим незнакомым людям аккаунт могут ограничить."
+# en: The message still waits. Shall I send it?
+still_waits = "Сообщение все еще ждет. Отправить?"
+# en: The messages still wait. Shall I send them?
+still_wait = "Сообщения все еще ждут. Отправить?"
+
+[counts]
+# en: {done} of {count} step done
+steps.one = "Выполнено {done} из {count} шага"
+# en: {done} of {count} steps done
+steps.few = "Выполнено {done} из {count} шагов"
+# en: {done} of {count} steps done
+steps.other = "Выполнено {done} из {count} шагов"
+# en: {done} of {count} message sent
+messages.one = "Отправлено {done} из {count} сообщения"
+# en: {done} of {count} messages sent
+messages.few = "Отправлено {done} из {count} сообщений"
+# en: {done} of {count} messages sent
+messages.other = "Отправлено {done} из {count} сообщений"
+
+# en: {count} skipped
+skipped.one = "{count} пропущено"
+# en: {count} skipped
+skipped.few = "{count} пропущено"
+# en: {count} skipped
+skipped.other = "{count} пропущено"
+# en: {count} did not work
+failed.one = "{count} с ошибкой"
+# en: {count} did not work
+failed.few = "{count} с ошибкой"
+# en: {count} did not work
+failed.other = "{count} с ошибкой"
+# en: {count} not done
+not_done.one = "{count} не выполнено"
+# en: {count} not done
+not_done.few = "{count} не выполнено"
+# en: {count} not done
+not_done.other = "{count} не выполнено"
+# en: {count} not sent
+not_sent.one = "{count} не отправлено"
+# en: {count} not sent
+not_sent.few = "{count} не отправлено"
+# en: {count} not sent
+not_sent.other = "{count} не отправлено"
+# en: {how_many}: {names}
+which = "{how_many}: {names}"
+# en: {names} ({why})
+because = "{names} ({why})"
+# en: {counts}.
+all = "{counts}."
+# en: Say “go on” and I go on from there.
+go_on = "Скажите «go on» (продолжить), и я продолжу с этого места."
+
+[not_done]
+# en: {title} did not run: {why}
+did_not_run = "Не удалось выполнить {title}: {why}"
+
+# en: the field does not take the keys
+field_takes_no_keys = "поле не реагирует на клавиши"
+# en: Claude Code has not reacted to the last answer yet
+no_reaction = "Claude Code еще не отреагировал на последний ответ"
+# en: the app asks something first
+asks_first = "приложение сначала что-то спрашивает"
+# en: it would bring its app to the front
+comes_to_the_front = "это вывело бы приложение на передний план"
+# en: this app cannot do that
+cannot_do_that = "это приложение так не умеет"
+# en: Claude Code is compacting its conversation
+compacting = "Claude Code сжимает разговор"
+# en: the clipboard did not take it
+not_copied = "в буфер обмена это не попало"
+# en: there are too many drawings already
+too_many_drawings = "рисунков уже слишком много"
+# en: nothing is drawn over a password
+over_a_password = "поверх пароля ничего не рисуется"
+# en: it is disabled right now
+disabled = "сейчас это недоступно"
+# en: Guide mode never acts; switch to Background or Drive to run it
+guide_mode = "в режиме Guide Dardo ничего не делает; чтобы он это выполнил, перейдите в режим Background или Drive"
+# en: interrupted
+interrupted = "прервано"
+# en: that mode is not available
+no_such_mode = "этот режим недоступен"
+# en: no menu has that
+no_such_command = "такого пункта нет ни в одном меню"
+# en: the terminal does not show the text
+not_shown = "терминал не показывает этот текст"
+# en: nothing there has these words
+no_such_words = "там нет ничего с такими словами"
+# en: no tab or window by that name
+no_such_tab = "нет вкладки или окна с таким названием"
+# en: there is only {count} tab
+only_tabs.one = "здесь только {count} вкладка"
+# en: there are only {count} tabs
+only_tabs.few = "здесь только {count} вкладки"
+# en: there are only {count} tabs
+only_tabs.other = "здесь только {count} вкладок"
+# en: there is no app to do it in
+no_app = "нет приложения, в котором это можно сделать"
+# en: it is still open
+still_open = "это все еще открыто"
+# en: it does not reach an app in the background
+not_behind = "до приложения в фоне это не доходит"
+# en: the tab is not where it was dropped
+not_moved = "вкладка не там, куда ее перетащили"
+# en: nobody can tell whether the text is there
+not_seen = "неясно, появился ли там текст"
+# en: no app asks anything
+nothing_asks = "ни одно приложение ничего не спрашивает"
+# en: this session only acts in its target app
+another_app = "в этом сеансе Dardo работает только в выбранном приложении"
+# en: that place is covered, or outside of the app
+covered = "это место чем-то закрыто или находится за пределами приложения"
+# en: it did not open
+did_not_open = "это не открылось"
+# en: check the link or mail address
+wrong_address = "проверьте ссылку или адрес почты"
+# en: the address is too long
+long_address = "адрес слишком длинный"
+# en: no app, folder or file by that name
+not_found = "нет приложения, папки или файла с таким именем"
+# en: only HTTP, HTTPS and mailto drafts are supported
+other_links = "открываются только ссылки HTTP и HTTPS и черновики mailto"
+# en: it takes too long to open
+slow_to_open = "это слишком долго открывается"
+# en: the field does not show the new text
+not_replaced = "новый текст в поле не появился"
+# en: the text in the field cannot be selected
+not_selected = "текст в поле не удается выделить"
+# en: the screen changed; try again
+screen_changed = "экран изменился; попробуйте еще раз"
+# en: the text is still in its field
+still_there = "текст все еще в поле"
+# en: it did not come to the front
+not_in_front = "это не вышло на передний план"
+# en: another app came to the front
+another_app_came = "на передний план вышло другое приложение"
+# en: its app is not in front
+app_not_in_front = "нужное приложение не на переднем плане"
+
+# en: click where the text goes, and say it again
+no_place = "нажмите туда, где должен быть текст, и скажите еще раз"
+# en: I see no button of that name, or more than one
+no_button = "кнопки с таким названием не видно, или их несколько"
+# en: I see no switch of that name, or more than one
+no_switch = "переключателя с таким названием не видно, или их несколько"
+# en: stopped
+stopped = "остановлено"
+# en: blocked by the safety gate
+denied = "заблокировано проверкой безопасности"
+# en: you said something else
+answered = "вы сказали другое"
+
+# en: Point at what to click, then hold the talk keys and say “click”: the pointer is not over the screen Dardo sees.
+no_pointer = "Наведите указатель туда, куда нужно нажать, удерживайте клавиши для разговора и скажите «click» (нажать): указатель не на том экране, который видит Dardo."
+# en: No picture of the screen came, so I could not do that.
+no_picture = "Снимок экрана не пришел, поэтому сделать это не удалось."
+# en: Nothing was done: the app has stopped sending the screen.
+held = "Ничего не сделано: приложение перестало передавать экран."
+# en: You went on elsewhere, so I did not type this.
+went_on = "Вы перешли в другое место, поэтому этот текст не введен."
+
+[shortcuts]
+# en: Got it. Say **{says}** any time.
+got_it = "Готово. Говорите **{says}** в любой момент."
+# en: {says} means {means}. Change it?
+change_it = "{says} означает {means}. Изменить?"
+# en: {says} already means {means}.
+already_means = "{says} уже означает {means}."
+# en: {says} already does something else, so pick another word.
+does_something_else = "{says} уже делает что-то другое, выберите другое слово."
+
+[gave_up]
+# en: I did the same three times and got nowhere, so I stopped.
+same_thing = "Три одинаковые попытки ничего не дали, поэтому я остановился."
+# en: What I want to press keeps moving or is gone, so I stopped.
+moves = "То, что мне нужно нажать, все время сдвигается или исчезло, поэтому я остановился."
+# en: What I have to press stays grey, so I stopped.
+is_grey = "То, что мне нужно нажать, остается серым, поэтому я остановился."
+# en: I do not find what I need there, so I stopped.
+is_missing = "Я не нахожу там того, что мне нужно, поэтому остановился."
+# en: The text that I write does not get into its field, so I stopped.
+takes_no_text = "Текст, который я ввожу, не попадает в поле, поэтому я остановился."
+# en: The text does not go out of its field, so I stopped.
+stays_there = "Текст так и остается в поле, поэтому я остановился."
+# en: What I was waiting for did not come, so I stopped.
+never_comes = "То, чего я ждал, так и не появилось, поэтому я остановился."
+# en: Nothing that I tried there worked, so I stopped.
+nothing_works = "Ни одна моя попытка там не сработала, поэтому я остановился."
+# en: Stopped after {count} step.
+steps.one = "Остановка после {count} шага."
+# en: Stopped after {count} steps.
+steps.few = "Остановка после {count} шагов."
+# en: Stopped after {count} steps.
+steps.other = "Остановка после {count} шагов."
+# en: It took too long, so I stopped.
+too_late = "Это заняло слишком много времени, поэтому я остановился."
+# en: A step did not work, so I stopped.
+a_step_failed = "Один шаг не получился, поэтому я остановился."
+# en: I no longer see the screen, so I stopped.
+sees_nothing = "Я больше не вижу экран, поэтому остановился."
+# en: Something broke, so I stopped.
+broke = "Что-то сломалось, поэтому я остановился."
+# en: I could not confirm that it is done.
+unverified = "Я не смог убедиться, что это сделано."
+# en: Not verified: {claim}
+not_verified = "Не проверено: {claim}"
+
+# en: The model gave no answer to that. Try saying it another way.
+no_answer = "Модель на это не ответила. Попробуйте сказать иначе."
+# en: The model failed: {cause}
+model_failed = "Сбой модели: {cause}"
+# en: Check your key for this service.
+check_the_key = "Проверьте ключ для этого сервиса."
+# en: Wait a minute, then try again.
+wait_a_minute = "Подождите минуту и попробуйте еще раз."
+# en: Try again in a minute.
+try_in_a_minute = "Попробуйте еще раз через минуту."
+# en: Check your connection or proxy, then try again.
+check_the_connection = "Проверьте подключение или прокси и попробуйте еще раз."
+# en: Try again, or pick another model.
+pick_another_model = "Попробуйте еще раз или выберите другую модель."
+# en: The model on this computer is too slow: pick a smaller model.
+slow_model = "Модель на этом компьютере слишком медленная: выберите модель поменьше."
+# en: The model on this computer is too slow for this screenshot size: start the Linux client with --max-width 1280 to send smaller screenshots, or pick a smaller model.
+slow_model_on_linux = "Модель на этом компьютере слишком медленная для снимков такого размера: запустите клиент для Linux с параметром --max-width 1280, чтобы отправлять снимки поменьше, или выберите модель поменьше."
+
+[meanwhile]
+# en: I heard you. Claude is slow.
+slow = "Я вас услышал. Claude отвечает медленно."
+# en: No internet. I'll go on when it's back.
+offline = "Нет интернета. Продолжу, когда он появится."
+# en: Stopped
+stopped = "Остановлено"
+# en: Say {drawn_word} to cancel
+say_to_cancel = "Скажите {drawn_word}, чтобы отменить"
+# en: Press {drawn_keys} to cancel
+press_to_cancel = "Нажмите {drawn_keys}, чтобы отменить"
+# en: Canceled
+canceled = "Отменено"
+
+# en: Claude Code is busy: it is in the queue and goes by itself.
+queued = "Claude Code занят: сообщение в очереди и уйдет само."
+# en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
+compacting = "Claude Code составляет краткое изложение разговора и, пока не закончит, ничего не читает. Потом ваше сообщение уйдет само, и я вам сообщу."
+# en: It has not gone yet: Claude Code still has it in the box.
+not_gone = "Еще не отправлено: текст пока в поле ввода Claude Code."
+# en: I have answered, but Claude Code has not reacted yet.
+no_reaction = "Я ответил, но Claude Code пока не отреагировал."
+# en: Claude Code has your message now.
+gone = "Claude Code получил ваше сообщение."
+
+# en: It is open.
+is_open = "Открыто."
+# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
+is_open_behind = "Открыто, но позади ваших окон. Чтобы увидеть, выключите «Работать позади моих окон» в меню Dardo."
+
+# en: I copied a picture to your clipboard. It replaced what you had copied before.
+copied_a_picture = "Я скопировал изображение в ваш буфер обмена. Оно заменило то, что вы скопировали раньше."
+
+# en: Nothing failed, so I send nothing.
+nothing_failed = "Ошибок не было, поэтому я ничего не отправляю."
+# en: It’s public. Read it, then press Create.
+read_the_report = "Отчет будет виден всем. Прочитайте его и нажмите Create."
+
+[went_wrong]
+# en: Took too long, so I stopped
+too_slow = "Слишком долго, поэтому я остановился"
+# en: Stuck on the same step, so I stopped
+same_step = "Застрял на одном шаге и остановился"
+# en: Ran out of steps before finishing
+many_steps = "Не хватило шагов, чтобы закончить"
+# en: Done, but I could not confirm it
+not_confirmed = "Сделано, но проверить не удалось"
+# en: That command did not run
+did_not_run = "Команда не выполнена"
+# en: Another agent is acting
+another_agent = "Сейчас работает другой агент"
+# en: I could not begin
+cannot_begin = "Не удалось начать"
+# en: I could not hear that
+not_heard = "Не удалось расслышать"
+# en: This model only replays a script
+only_a_script = "Эта модель лишь повторяет сценарий"
+# en: That did not work
+did_not_work = "Это не получилось"
+
+[refused]
+# en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
+another_agent = "На этом компьютере уже работает другой агент Dardo. Сначала остановите его (Esc дважды или «Остановить» в приложении), затем попробуйте еще раз."
+# en: Dardo cannot write in your home folder ({why}), so it does nothing. Make it writable, then try again.
+home_is_closed = "Dardo не может записывать в вашу папку пользователя ({why}), поэтому ничего не делает. Разрешите запись в эту папку и попробуйте еще раз."
+# en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
+only_a_script = "Эта модель лишь повторяет сценарий, и только в пробном запуске. Укажите настоящую модель как provider в ~/.config/dardo/config.toml."
+
+[hearing]
+# en: No speech heard
+nothing = "Речи не слышно"
+# en: No audio: hold the talk keys
+no_sound = "Нет звука: удерживайте клавиши"
+# en: Still transcribing, try again
+still_busy = "Еще разбираю речь, попробуйте снова"
+# en: Too long ({seconds} s). Say it in parts.
+too_long = "Слишком долго ({seconds} с). Говорите по частям."
+# en: I heard you, but could not start it.
+not_started = "Я вас услышал, но начать не удалось."
+# en: No key for the speech service.
+no_key = "Нет ключа сервиса распознавания речи."
+# en: The talk keys have no speech model.
+no_model = "У клавиш нет модели распознавания речи."
+# en: On-device speech failed. Say it again.
+local_failed = "Сбой распознавания на Mac. Повторите."
+# en: Transcription failed. Say it again.
+failed = "Не удалось распознать речь. Повторите."
+# en: Transcription failed (HTTP {code}).
+answered = "Не удалось распознать речь (HTTP {code})."
+# en: Speech service timed out. Try again.
+timed_out = "Сервис речи не ответил. Повторите."
+# en: Cannot reach the speech service.
+unreachable = "Сервис распознавания речи недоступен."
+# en: Speech service connection failed.
+lost = "Прервалась связь с сервисом речи."
+
+[terminal]
+# en: {what} in {seconds} s. Type {no} to stop it.
+goes_by_itself = "{what} через {seconds} с. Чтобы остановить, введите «{no}»."
+# en: {question} or {no}:
+pay_or_no = "{question} или «{no}»:"
+# en: {question} {yes} or {no}:
+yes_or_no = "{question} «{yes}» или «{no}»:"
+# en: Type {yes} or {no}.
+type_yes_or_no = "Введите «{yes}» или «{no}»."
+# en: Click the window that it works in. It goes on in {seconds} s.
+go_back = "Нажмите на окно, в котором работает Dardo. Он продолжит через {seconds} с."
+# en: not done: the window that it works in did not come back to the front
+did_not_go_back = "не сделано: окно, в котором работает Dardo, не вернулось на передний план"
+# en: It stopped because you used the mouse or the keyboard.
+took_over = "Dardo остановился, потому что вы воспользовались мышью или клавиатурой."
+
+[on_screen]
+# en: Dismiss it (Esc)
+dismiss_failure = "Убрать (Esc)"
+# en: Dismiss the answer (Esc)
+dismiss_answer = "Убрать ответ (Esc)"
+# en: Copy the answer
+copy_answer = "Скопировать ответ"
+# en: Opens GitHub with what happened written there, for you to read and send
+opens_github = "Откроет GitHub, где уже описано, что произошло: прочитайте и отправьте"
+# en: Dismiss the list
+dismiss_list = "Убрать список"
+# en: Hide it (Dardo still does it)
+hide_list = "Скрыть (Dardo продолжит работу)"
+# en: Erase this drawing
+erase = "Стереть этот рисунок"
+# en: Erase drawings in this window
+erase_in_window = "Стереть рисунки в этом окне"
+# en: Erase all drawings
+erase_all = "Стереть все рисунки"
+
+[spoken]
+# en: Dardo: {says}
+dardo = "Dardo: {says}"
+# en: Dardo: {says}. {more}
+dardo_and_more = "Dardo: {says}. {more}"
+# en: Dardo is idle
+idle = "Dardo ничего не делает"
+# en: Stop
+stop = "Остановить"
+# en: Cancel
+cancel = "Отменить"
+# en: Yes
+yes = "Да"
+# en: No
+no = "Нет"
+
+# en: What did not work
+failure = "Что не получилось"
+# en: Dardo's answer
+answer = "Ответ Dardo"
+# en: Dardo's list
+list = "Список Dardo"
+# en: What was on the screen
+picture = "Что было на экране"
+# en: Dardo note: {says}
+note = "Надпись Dardo: {says}"
+
+# en: To do: {what}
+to_do = "Нужно сделать: {what}"
+# en: Done: {what}
+done = "Готово: {what}"
+# en: {what}, {how_far}
+line = "{what}, {how_far}"
+# en: done
+is_done = "готово"
+# en: in progress
+goes_on = "выполняется"
+# en: waiting
+waits = "ожидает"
+# en: skipped
+is_skipped = "пропущено"
+# en: did not work
+did_not_work = "не получилось"
+# en: new
+is_new = "новое"
+# en: Done
+marked_done = "Готово"
+# en: Goes on
+marked_goes_on = "Выполняется"
+# en: Not done
+marked_not_done = "Не сделано"
+
+[macos]
+# en: It listens until you mute it. Your voice stays on this Mac.
+microphone = "Dardo слушает, пока вы не выключите микрофон. Ваш голос остается на этом Mac."
+# en: When your speech setting cannot transcribe a push to talk, Dardo uses Apple's speech recognition on this Mac. Nothing is sent for it.
+speech = "Когда выбранная вами модель не может распознать то, что вы говорите, удерживая клавиши, Dardo использует распознавание речи Apple на этом Mac. Для этого ничего не отправляется."
+# en: Dardo looks at your screen so it can see what you ask about and check its own work.
+screen = "Dardo смотрит на ваш экран, чтобы видеть, о чем вы спрашиваете, и проверять свою работу."
+# en: Dardo uses Accessibility to press buttons and type in apps for you, and to stop the moment you touch the mouse or keyboard.
+accessibility = "Dardo использует Универсальный доступ, чтобы нажимать кнопки и печатать в приложениях за вас и сразу останавливаться, когда вы касаетесь мыши или клавиатуры."
 
 [menu]
 # en: Settings…

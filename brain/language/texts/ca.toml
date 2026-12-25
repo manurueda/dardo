@@ -80,7 +80,7 @@ try_again = "Reintenta"
 # en: Read
 read = "Llegeix"
 # en: Say “open Notes”
-say_something = "Digues «open Notes» (obre Notes)"
+say_something = "Digues «abre Notas»"
 # en: Work behind my windows
 works_behind = "Treballa darrere les meves finestres"
 # en: Recording your voice
@@ -91,6 +91,21 @@ settings = "Configuració"
 open_the_settings = "Obre la configuració"
 # en: Quit
 quit = "Surt"
+
+# en: Tokens today
+tokens = "Tokens d’avui"
+# en: {read} in, {written} out
+tokens_used = "{read} llegits, {written} escrits"
+# en: {read} in, {written} out, about {cost}
+tokens_used_and_cost = "{read} llegits, {written} escrits, uns {cost}"
+# en: ${number}
+tokens_cost = "{number} $"
+# en: {tokens} of what it read came from the cache.
+tokens_cached = "Del que ha llegit, {tokens} venien de la memòria cau."
+# en: At API prices.
+tokens_price = "A preus de l’API."
+# en: At API prices. Your plan covers it.
+tokens_price_on_a_plan = "A preus de l’API. Ho cobreix la teva subscripció."
 
 [light]
 # en: Lit: I hear you
@@ -150,6 +165,14 @@ no_sound = "Del micròfon no arriba cap so"
 microphone_stopped.short = "El micròfon s’ha aturat"
 # en: The microphone stopped: {why}.
 microphone_stopped.full = "El micròfon s’ha aturat: {why}."
+# en: it is gone
+microphone_is_gone = "ja no hi és"
+# en: it does not open
+microphone_is_shut = "no s’activa"
+# en: no sound comes from it
+microphone_is_silent = "no en surt cap so"
+# en: it gives sound in a format of its own
+microphone_is_strange = "dona el so en un format propi"
 # en: Live waits for the microphone
 waits_for_microphone.short = "Espero que torni el micròfon"
 # en: The microphone stopped: {why}. Live goes on when it is back.
@@ -160,6 +183,12 @@ waits_for_speech_model.short = "Encara espero el meu model de veu"
 waits_for_speech_model.full = "El model de veu ve de camí. Aquest Mac el fa servir per escriure el que dius."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "El model de veu no ha arribat: {why}. Ho torno a provar tot sol."
+# en: it needs {gigabytes} GB of free space on the disk
+speech_model_needs_room = "necessita {gigabytes} GB d’espai lliure al disc"
+# en: the connection broke
+speech_model_was_cut_off = "la connexió s’ha tallat"
+# en: what came was not the model
+speech_model_was_another = "el que ha arribat no era el model"
 # en: Live stopped
 live_stopped = "Ja no t’escolto"
 # en: No model runs Live
@@ -174,6 +203,10 @@ keeps_voice_because = "Per escoltar-te tota l’estona, {live} sentiria la teva 
 on_a_call = "{who} fa servir el micròfon"
 # en: {who} uses the microphone. I'll listen again after that.
 hears_after_the_call = "{who} fa servir el micròfon. Et tornaré a escoltar just després."
+# en: A call
+a_call = "Una trucada"
+# en: Another app
+another_app = "Una altra app"
 
 # en: Listening
 listening = "T’escolto"
@@ -249,6 +282,29 @@ needs_an_account = "El Dardo pensa amb el Claude Code. Inicia sessió amb la tev
 # en: {why} Dardo thinks with Claude Code, which needs a paid Claude plan. Sign in again.
 did_not_sign_in = "{why} El Dardo pensa amb el Claude Code, que demana una subscripció de pagament al Claude. Torna a iniciar sessió."
 
+# en: Dardo does not find it.
+not_found = "El Dardo no el troba."
+# en: There is no bash here.
+no_bash = "Aquí no hi ha bash."
+# en: Its installer ended without it.
+ended_without_it = "El seu instal·lador ha acabat sense instal·lar-lo."
+# en: This Mac does not reach claude.ai.
+unreachable = "Aquest Mac no arriba a claude.ai."
+# en: It takes too long.
+too_slow = "Triga massa."
+# en: It does not start: {why}.
+does_not_start = "No s’inicia: {why}."
+# en: Nobody signed in.
+nobody_signed_in = "Ningú no ha iniciat sessió."
+# en: Its installer says: {said}
+installer_says = "El seu instal·lador diu: {said}"
+# en: Its installer does not say why.
+installer_does_not_say = "El seu instal·lador no diu per què."
+# en: Claude Code says: {said}
+says = "El Claude Code diu: {said}"
+# en: Claude Code does not say why.
+does_not_say = "El Claude Code no diu per què."
+
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
 none_came = "El macOS deixa que el Dardo vegi la teva pantalla, però no n’ha arribat cap imatge."
@@ -273,10 +329,19 @@ asked_again = "El macOS no ha pogut gravar la pantalla, i l’hi he tornat a dem
 # en: I see your screen now.
 sees_now = "Ara veig la teva pantalla."
 
+# en: macOS could not record the screen. Quit and open Dardo again.
+record_failed = "El macOS no ha pogut gravar la pantalla. Surt del Dardo i torna’l a obrir."
+# en: The app that Dardo looks at shows no window.
+no_window = "L’app que mira el Dardo no mostra cap finestra."
+# en: The app that Dardo looks at is closed.
+app_ended = "L’app que mirava el Dardo està tancada."
+# en: macOS stopped it: {says}
+record_stopped = "El macOS ha aturat la gravació de la pantalla: {says}"
+
 # en: Allow Accessibility to share the screen
 needs_accessibility = "Activa Accessibilitat per compartir la pantalla"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
-something_asks = "Alguna cosa demana una contrasenya, així que el Dardo no mira la pantalla. Tanca aquesta petició per continuar, o digues «press escape» (prem Esc)."
+something_asks = "Alguna cosa demana una contrasenya, així que el Dardo no mira la pantalla. Tanca aquesta petició per continuar, o digues «escape»."
 # en: Screen paused: a password field is focused
 in_a_password_field = "Pantalla en pausa: ets en un camp de contrasenya"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -290,15 +355,15 @@ cannot_follow = "L’app ha anat a un altre lloc i el Dardo no l’ha pogut segu
 
 [welcome]
 # en: Say “open Notes”
-open = "Digues «open Notes» (obre Notes)"
+open = "Digues «abre Notas»"
 # en: Say “write a shopping list”
-write = "Digues «write a shopping list» (escriu una llista de la compra)"
+write = "Digues «escribe una lista de la compra»"
 # en: Mute me with Control twice, and twice again
 mute_with_control = "Prem Control dues vegades per silenciar-me el micròfon, i dues més per tornar-lo a activar"
 # en: Mute me with {keys}, and once again
 mute = "Prem {keys} per silenciar-me el micròfon, i una altra vegada per tornar-lo a activar"
 # en: If something fails, say “report this”
-report = "Si alguna cosa falla, digues «report this» (informa d’aquest problema)"
+report = "Si alguna cosa falla, digues «reporta esto»"
 
 # en: Getting ready to hear you, {percent}%
 loads = "Em preparo per sentir-te, {percent}%"
@@ -320,15 +385,15 @@ no_home_with_keys = "La meva icona no es veu a la barra de menús. {drawn_keys} 
 # en: What’s new
 title = "Novetats"
 # en: Say “press Save”: the button is pressed at once
-press_a_button = "Digues «press Save» (prem Desa): el botó es prem a l’instant"
+press_a_button = "Digues «pulsa Guardar»: el botó es prem a l’instant"
 # en: See all of Dardo in one window: say “open Dardo’s settings”
-one_window = "Tot el Dardo en una sola finestra: digues «open Dardo’s settings» (obre la configuració del Dardo)"
+one_window = "Tot el Dardo en una sola finestra: digues «abre los ajustes de Dardo»"
 # en: Say “remember that I like short answers”
-remember = "Digues «remember that I like short answers» (recorda que m’agraden les respostes curtes)"
+remember = "Digues «recuerda que quiero respuestas cortas»"
 # en: Say “press New Window”: no menu opens
-press_in_a_menu = "Digues «press New Window» (prem Nova finestra): no s’obre cap menú"
+press_in_a_menu = "Digues «pulsa Nueva ventana»: no s’obre cap menú"
 # en: Open a note with steps, and say “do what this note says”
-steps_of_a_note = "Obre una nota amb passos, i digues «do what this note says» (fes el que diu aquesta nota)"
+steps_of_a_note = "Obre una nota amb passos, i digues «haz lo que pone esta nota»"
 # en: Press {drawn_keys} to talk
 to_talk = "Prem {drawn_keys} per parlar"
 
@@ -430,6 +495,10 @@ large = "Gran"
 extra_large = "Molt gran"
 # en: Open at login
 at_login = "Obre en iniciar la sessió"
+# en: Could not turn it on: {why}
+at_login_stays_off = "No s’ha pogut activar: {why}"
+# en: Could not turn it off: {why}
+at_login_stays_on = "No s’ha pogut desactivar: {why}"
 # en: Approve it in System Settings > General > Login Items
 approve_login = "Aprova-ho a Configuració del Sistema > General > Ítems d’inici de sessió"
 # en: Let other programs use Dardo
@@ -470,7 +539,7 @@ sends = "Envia missatges"
 # en: Pay
 pays = "Paga"
 # en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Només el que has demanat, i sempre amb 3 segons per dir «cancel»"
+how_it_pays = "Només el que has demanat, i sempre amb 3 segons per dir «cancela»"
 # en: Type passwords
 signs_in = "Escriu contrasenyes"
 
@@ -499,10 +568,16 @@ read_what_is_sent = "Llegeix què s’envia"
 add_a_word = "Afegeix una paraula"
 # en: Add a shortcut
 add_a_shortcut = "Afegeix una drecera"
+# en: When I say {says}, {means}
+when_i_say = "Quan digui {says}, {means}"
+# en: mail
+like_says = "correo"
+# en: open Gmail
+like_means = "abre Gmail"
 # en: Write it like this: {example}
 write_like = "Escriu-la així: {example}"
 # en: “One”, “two”, “three” …
-numbers = "«One», «two», «three»…"
+numbers = "«Uno», «dos», «tres»…"
 # en: That tab of the terminal
 that_tab = "Aquella pestanya del terminal"
 # en: Change it
@@ -548,11 +623,15 @@ took = "Durada"
 control_twice = "Control dues vegades"
 # en: Esc twice
 esc_twice = "Esc dues vegades"
+# en: {key} twice
+twice = "{key} dues vegades"
 
 # en: Mute and unmute
 mutes = "Silencia i torna a activar el micròfon"
 # en: Other keys…
 others = "Altres tecles…"
+# en: Press {drawn_keys}
+press = "Prem {drawn_keys}"
 # en: Cancel
 cancel = "Cancel·la"
 # en: Press Control twice to mute, and twice again to unmute. To say one thing while muted, keep it down the second time.
@@ -700,6 +779,8 @@ not_understood = "No s’ha entès"
 without_words = "Sense paraules"
 # en: {who}: {said}
 who_said = "{who}: {said}"
+# en: Another program
+another_program = "Un altre programa"
 # en: {count} hidden letter
 hidden.one = "{count} lletra oculta"
 # en: {count} hidden letters
@@ -905,6 +986,553 @@ minutes = "{number} min"
 # en: {number} h
 hours = "{number} h"
 
+[asks]
+# en: Close this tab
+close_tab = "Tanco aquesta pestanya"
+# en: Close the window
+close_window = "Tanco la finestra"
+# en: Close all windows
+close_windows = "Tanco totes les finestres"
+# en: Quit {app}
+quit = "Tanco {app}"
+# en: Quit this app
+quit_this = "Tanco aquesta app"
+
+# en: Delete {it}
+delete = "Elimino {it}"
+# en: Delete it
+delete_it = "Ho elimino"
+# en: Delete what is selected
+delete_selected = "Elimino el que està seleccionat"
+# en: Delete the text
+delete_text = "Elimino el text"
+# en: Remove {it}
+remove = "Trec {it}"
+# en: Remove it
+remove_it = "Ho trec"
+# en: Empty the trash
+empty_trash = "Buido la paperera"
+
+# en: Pay {amount}
+pay = "Pago {amount}"
+# en: Pay {amount} to {who}
+pay_to = "Pago {amount} a {who}"
+# en: Make the payment
+pay_it = "Faig el pagament"
+# en: Buy it
+buy_it = "Ho compro"
+# en: Place the order
+order_it = "Faig la comanda"
+
+# en: Send {amount}
+send = "Envio {amount}"
+# en: Send it
+send_it = "Ho envio"
+# en: Send the mail
+send_mail = "Envio el correu"
+# en: Send the message
+send_message = "Envio el missatge"
+# en: Send the message to {who}
+send_message_to = "Envio el missatge a {who}"
+# en: Send the money
+send_money = "Envio els diners"
+# en: Send what is in {field}
+send_written = "Envio el que hi ha escrit a {field}"
+# en: Publish it
+publish = "Ho publico"
+
+# en: Run {command}
+run = "Executo {command}"
+# en: Run the command
+run_written = "Executo l’ordre"
+
+# en: Sign in
+sign_in = "Inicio sessió"
+# en: Type your password
+type_password = "Escric la teva contrasenya"
+# en: Cancel the subscription
+leave = "Cancel·lo la subscripció"
+
+# en: Press {it}
+press = "Premo {it}"
+# en: Press something in {place}
+press_near = "Premo alguna cosa a {place}"
+# en: Confirm what is on the screen
+confirm = "Confirmo el que hi ha a la pantalla"
+# en: Press something without a name
+press_unnamed = "Premo alguna cosa que no té nom"
+# en: Press something that may delete
+may_delete = "Premo en un punt que podria eliminar alguna cosa"
+# en: Press something that may pay
+may_pay = "Premo en un punt que podria fer un pagament"
+# en: Press something that may send
+may_send = "Premo en un punt que podria enviar alguna cosa"
+
+# en: Turn on {it}
+turn_on = "Activo {it}"
+# en: Turn off {it}
+turn_off = "Desactivo {it}"
+
+# en: Open {it}
+open = "Obro {it}"
+# en: Open the menu of {it}
+open_menu = "Obro el menú de {it}"
+# en: Open the Run box
+open_run = "Obro la finestra Executa"
+# en: Drop it on {it}
+drop = "Ho deixo anar sobre {it}"
+# en: Type {text}
+types = "Escric {text}"
+# en: Use a keyboard shortcut
+shortcut = "Faig servir una drecera de teclat"
+# en: Go on
+go_on = "Continuo"
+
+# en: {does} in {place}
+in_place = "{does} a {place}"
+# en: {does} and send it
+and_send = "{does} i ho envio"
+# en: {does} in Dardo
+in_dardo = "{does} al Dardo"
+
+# en: {does}?
+asked = "{does}?"
+# en: {question} Say {pays}
+pay_first = "{question} Digues {pays}"
+# en: To pay, say {pays}. {question}
+pay_again = "Per pagar, digues {pays}. {question}"
+# en: To pay, say {pays}
+to_pay = "Per pagar, digues {pays}"
+# en: I paid nothing: the payment is no longer on the screen.
+nothing_paid = "No he pagat res: el pagament ja no és a la pantalla."
+
+# en: I heard {heard}. {question}
+heard = "He sentit {heard}. {question}"
+# en: {yes} or {no}?
+yes_or_no = "{yes} o {no}?"
+
+# en: Forget all that you told me to remember?
+forget_all = "Oblido tot el que m’has dit que recordi?"
+
+[messages]
+# en: {count} message. Shall I send it?
+send.one = "{count} missatge. L’envio?"
+# en: {count} messages. Shall I send them?
+send.other = "{count} missatges. Els envio?"
+# en: {count} message is left. Shall I send it?
+left.one = "Queda {count} missatge. L’envio?"
+# en: {count} messages are left. Shall I send them?
+left.other = "Queden {count} missatges. Els envio?"
+# en: {count} message is left, to {who}. Shall I send it?
+left_to.one = "Queda {count} missatge, per a {who}. L’envio?"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.other = "Queden {count} missatges, per a {who}. Els envio?"
+# en: An account can be limited for writing nearly the same to many strangers.
+to_many = "Es pot limitar un compte que escriu gairebé el mateix a molts desconeguts."
+# en: The message still waits. Shall I send it?
+still_waits = "El missatge encara espera. L’envio?"
+# en: The messages still wait. Shall I send them?
+still_wait = "Els missatges encara esperen. Els envio?"
+
+[counts]
+# en: {done} of {count} step done
+steps.one = "Passos fets: {done} de {count}"
+# en: {done} of {count} steps done
+steps.other = "Passos fets: {done} de {count}"
+# en: {done} of {count} message sent
+messages.one = "Missatges enviats: {done} de {count}"
+# en: {done} of {count} messages sent
+messages.other = "Missatges enviats: {done} de {count}"
+
+# en: {count} skipped
+skipped.one = "{count} saltat"
+# en: {count} skipped
+skipped.other = "{count} saltats"
+# en: {count} did not work
+failed.one = "{count} no ha funcionat"
+# en: {count} did not work
+failed.other = "{count} no han funcionat"
+# en: {count} not done
+not_done.one = "{count} sense fer"
+# en: {count} not done
+not_done.other = "{count} sense fer"
+# en: {count} not sent
+not_sent.one = "{count} sense enviar"
+# en: {count} not sent
+not_sent.other = "{count} sense enviar"
+# en: {how_many}: {names}
+which = "{how_many}: {names}"
+# en: {names} ({why})
+because = "{names} ({why})"
+# en: {counts}.
+all = "{counts}."
+# en: Say “go on” and I go on from there.
+go_on = "Digues «sigue» i continuo des d’allà."
+
+[not_done]
+# en: {title} did not run: {why}
+did_not_run = "{title} no ha funcionat: {why}"
+
+# en: the field does not take the keys
+field_takes_no_keys = "el camp no reacciona a les tecles"
+# en: Claude Code has not reacted to the last answer yet
+no_reaction = "el Claude Code encara no ha reaccionat a l’última resposta"
+# en: the app asks something first
+asks_first = "primer l’app pregunta alguna cosa"
+# en: it would bring its app to the front
+comes_to_the_front = "la seva app passaria a primer pla"
+# en: this app cannot do that
+cannot_do_that = "aquesta app no ho pot fer"
+# en: Claude Code is compacting its conversation
+compacting = "el Claude Code està resumint la seva conversa"
+# en: the clipboard did not take it
+not_copied = "no ha arribat al porta-retalls"
+# en: there are too many drawings already
+too_many_drawings = "ja hi ha massa dibuixos"
+# en: nothing is drawn over a password
+over_a_password = "damunt d’una contrasenya no s’hi dibuixa res"
+# en: it is disabled right now
+disabled = "ara mateix està desactivat"
+# en: Guide mode never acts; switch to Background or Drive to run it
+guide_mode = "el mode Guide no actua mai; passa a Background o a Drive per fer-ho"
+# en: interrupted
+interrupted = "interromput"
+# en: that mode is not available
+no_such_mode = "aquest mode no està disponible"
+# en: no menu has that
+no_such_command = "no és a cap menú"
+# en: the terminal does not show the text
+not_shown = "el terminal no mostra el text"
+# en: nothing there has these words
+no_such_words = "allà no hi ha res amb aquestes paraules"
+# en: no tab or window by that name
+no_such_tab = "no hi ha cap pestanya ni finestra amb aquest nom"
+# en: there is only {count} tab
+only_tabs.one = "només hi ha {count} pestanya"
+# en: there are only {count} tabs
+only_tabs.other = "només hi ha {count} pestanyes"
+# en: there is no app to do it in
+no_app = "no hi ha cap app on fer-ho"
+# en: it is still open
+still_open = "encara està obert"
+# en: it does not reach an app in the background
+not_behind = "no arriba a una app en segon pla"
+# en: the tab is not where it was dropped
+not_moved = "la pestanya no és on s’ha deixat anar"
+# en: nobody can tell whether the text is there
+not_seen = "no es pot saber si el text hi és"
+# en: no app asks anything
+nothing_asks = "cap app no pregunta res"
+# en: this session only acts in its target app
+another_app = "aquesta sessió només actua a la seva app"
+# en: that place is covered, or outside of the app
+covered = "aquest punt està tapat, o és fora de l’app"
+# en: it did not open
+did_not_open = "no s’ha obert"
+# en: check the link or mail address
+wrong_address = "comprova l’enllaç o l’adreça de correu"
+# en: the address is too long
+long_address = "l’adreça és massa llarga"
+# en: no app, folder or file by that name
+not_found = "no hi ha cap app, carpeta ni fitxer amb aquest nom"
+# en: only HTTP, HTTPS and mailto drafts are supported
+other_links = "només s’accepten enllaços HTTP i HTTPS i esborranys mailto"
+# en: it takes too long to open
+slow_to_open = "triga massa a obrir-se"
+# en: the field does not show the new text
+not_replaced = "el camp no mostra el text nou"
+# en: the text in the field cannot be selected
+not_selected = "el text del camp no es pot seleccionar"
+# en: the screen changed; try again
+screen_changed = "la pantalla ha canviat; torna-ho a provar"
+# en: the text is still in its field
+still_there = "el text encara és al seu camp"
+# en: it did not come to the front
+not_in_front = "no ha passat a primer pla"
+# en: another app came to the front
+another_app_came = "una altra app ha passat a primer pla"
+# en: its app is not in front
+app_not_in_front = "la seva app no és en primer pla"
+
+# en: click where the text goes, and say it again
+no_place = "fes clic on va el text, i torna-ho a dir"
+# en: I see no button of that name, or more than one
+no_button = "no veig cap botó amb aquest nom, o n’hi ha més d’un"
+# en: I see no switch of that name, or more than one
+no_switch = "no veig cap interruptor amb aquest nom, o n’hi ha més d’un"
+# en: stopped
+stopped = "aturat"
+# en: blocked by the safety gate
+denied = "bloquejat pel control de seguretat"
+# en: you said something else
+answered = "has dit una altra cosa"
+
+# en: Point at what to click, then hold the talk keys and say “click”: the pointer is not over the screen Dardo sees.
+no_pointer = "Posa el punter on s’ha de fer clic, mantén premudes les tecles del micròfon i digues «clica»: el punter no és a la pantalla que veu el Dardo."
+# en: No picture of the screen came, so I could not do that.
+no_picture = "No ha arribat cap imatge de la pantalla, així que no ho he pogut fer."
+# en: Nothing was done: the app has stopped sending the screen.
+held = "No s’ha fet res: l’app ja no envia la pantalla."
+# en: You went on elsewhere, so I did not type this.
+went_on = "Has continuat en un altre lloc, així que no he escrit això."
+
+[shortcuts]
+# en: Got it. Say **{says}** any time.
+got_it = "Entesos. Digues **{says}** quan vulguis."
+# en: {says} means {means}. Change it?
+change_it = "{says} vol dir {means}. Ho canvio?"
+# en: {says} already means {means}.
+already_means = "{says} ja vol dir {means}."
+# en: {says} already does something else, so pick another word.
+does_something_else = "{says} ja fa una altra cosa: tria una altra paraula."
+
+[gave_up]
+# en: I did the same three times and got nowhere, so I stopped.
+same_thing = "He fet el mateix tres vegades sense avançar, així que m’he aturat."
+# en: What I want to press keeps moving or is gone, so I stopped.
+moves = "El que vull prémer no para de moure’s o ja no hi és, així que m’he aturat."
+# en: What I have to press stays grey, so I stopped.
+is_grey = "El que he de prémer continua en gris, així que m’he aturat."
+# en: I do not find what I need there, so I stopped.
+is_missing = "Allà no trobo el que necessito, així que m’he aturat."
+# en: The text that I write does not get into its field, so I stopped.
+takes_no_text = "El text que escric no entra al seu camp, així que m’he aturat."
+# en: The text does not go out of its field, so I stopped.
+stays_there = "El text no surt del seu camp, així que m’he aturat."
+# en: What I was waiting for did not come, so I stopped.
+never_comes = "El que esperava no ha arribat, així que m’he aturat."
+# en: Nothing that I tried there worked, so I stopped.
+nothing_works = "Res del que hi he provat no ha funcionat, així que m’he aturat."
+# en: Stopped after {count} step.
+steps.one = "M’he aturat després de {count} pas."
+# en: Stopped after {count} steps.
+steps.other = "M’he aturat després de {count} passos."
+# en: It took too long, so I stopped.
+too_late = "Trigava massa, així que m’he aturat."
+# en: A step did not work, so I stopped.
+a_step_failed = "Un pas no ha funcionat, així que m’he aturat."
+# en: I no longer see the screen, so I stopped.
+sees_nothing = "Ja no veig la pantalla, així que m’he aturat."
+# en: Something broke, so I stopped.
+broke = "Alguna cosa ha fallat, així que m’he aturat."
+# en: I could not confirm that it is done.
+unverified = "No he pogut comprovar que estigui fet."
+# en: Not verified: {claim}
+not_verified = "Sense comprovar: {claim}"
+
+# en: The model gave no answer to that. Try saying it another way.
+no_answer = "El model no hi ha respost res. Prova de dir-ho d’una altra manera."
+# en: The model failed: {cause}
+model_failed = "El model ha fallat: {cause}"
+# en: Check your key for this service.
+check_the_key = "Comprova la teva clau d’aquest servei."
+# en: Wait a minute, then try again.
+wait_a_minute = "Espera un minut i torna-ho a provar."
+# en: Try again in a minute.
+try_in_a_minute = "Torna-ho a provar d’aquí a un minut."
+# en: Check your connection or proxy, then try again.
+check_the_connection = "Comprova la connexió o el proxy i torna-ho a provar."
+# en: Try again, or pick another model.
+pick_another_model = "Torna-ho a provar, o tria un altre model."
+# en: The model on this computer is too slow: pick a smaller model.
+slow_model = "El model d’aquest ordinador és massa lent: tria’n un de més petit."
+# en: The model on this computer is too slow for this screenshot size: start the Linux client with --max-width 1280 to send smaller screenshots, or pick a smaller model.
+slow_model_on_linux = "El model d’aquest ordinador és massa lent per a captures d’aquesta mida: inicia el client Linux amb --max-width 1280 per enviar-ne de més petites, o tria un model més petit."
+
+[meanwhile]
+# en: I heard you. Claude is slow.
+slow = "T’he sentit. El Claude va lent."
+# en: No internet. I'll go on when it's back.
+offline = "No hi ha internet. Continuaré quan torni."
+# en: Stopped
+stopped = "Aturat"
+# en: Say {drawn_word} to cancel
+say_to_cancel = "Digues {drawn_word} per cancel·lar"
+# en: Press {drawn_keys} to cancel
+press_to_cancel = "Prem {drawn_keys} per cancel·lar"
+# en: Canceled
+canceled = "Cancel·lat"
+
+# en: Claude Code is busy: it is in the queue and goes by itself.
+queued = "El Claude Code està ocupat: el missatge és a la seva cua i sortirà tot sol."
+# en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
+compacting = "El Claude Code està resumint la conversa, i no llegeix res fins que acabi. Llavors el teu missatge sortirà tot sol, i t’ho diré."
+# en: It has not gone yet: Claude Code still has it in the box.
+not_gone = "Encara no ha sortit: encara és al quadre de text del Claude Code."
+# en: I have answered, but Claude Code has not reacted yet.
+no_reaction = "He respost, però el Claude Code encara no ha reaccionat."
+# en: Claude Code has your message now.
+gone = "El Claude Code ja té el teu missatge."
+
+# en: It is open.
+is_open = "Està obert."
+# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
+is_open_behind = "Està obert, però darrere les teves finestres. Per veure-ho, desactiva «Treballa darrere les meves finestres» al menú del Dardo."
+
+# en: I copied a picture to your clipboard. It replaced what you had copied before.
+copied_a_picture = "He copiat una imatge al teu porta-retalls. Ha substituït el que hi havies copiat abans."
+
+# en: Nothing failed, so I send nothing.
+nothing_failed = "No ha fallat res, així que no envio res."
+# en: It’s public. Read it, then press Create.
+read_the_report = "És públic. Llegeix-lo i després prem Create."
+
+[went_wrong]
+# en: Took too long, so I stopped
+too_slow = "Trigava massa, així que m’he aturat"
+# en: Stuck on the same step, so I stopped
+same_step = "Encallat al mateix pas, m’he aturat"
+# en: Ran out of steps before finishing
+many_steps = "Massa passos, i encara no està fet"
+# en: Done, but I could not confirm it
+not_confirmed = "Fet, però no ho he pogut comprovar"
+# en: That command did not run
+did_not_run = "Aquesta ordre no ha funcionat"
+# en: Another agent is acting
+another_agent = "Un altre agent està actuant"
+# en: I could not begin
+cannot_begin = "No he pogut començar"
+# en: I could not hear that
+not_heard = "No ho he sentit bé"
+# en: This model only replays a script
+only_a_script = "Aquest model només repeteix un script"
+# en: That did not work
+did_not_work = "No ha funcionat"
+
+[refused]
+# en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
+another_agent = "Un altre agent del Dardo està actuant en aquest ordinador. Atura’l primer (Esc dues vegades, o Atura a l’app) i torna-ho a provar."
+# en: Dardo cannot write in your home folder ({why}), so it does nothing. Make it writable, then try again.
+home_is_closed = "El Dardo no pot escriure a la teva carpeta d’inici ({why}), així que no fa res. Permet que s’hi escrigui i torna-ho a provar."
+# en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
+only_a_script = "Aquest model només repeteix un script, i només en simulació. Indica’n un de veritat com a provider a ~/.config/dardo/config.toml."
+
+[hearing]
+# en: No speech heard
+nothing = "No he sentit res"
+# en: No audio: hold the talk keys
+no_sound = "Sense so: mantén premudes les tecles"
+# en: Still transcribing, try again
+still_busy = "Encara transcric, torna-ho a provar"
+# en: Too long ({seconds} s). Say it in parts.
+too_long = "Massa llarg ({seconds} s). Digues-ho per parts."
+# en: I heard you, but could not start it.
+not_started = "T’he sentit, però no s’ha iniciat res."
+# en: No key for the speech service.
+no_key = "Falta la clau del servei de veu."
+# en: The talk keys have no speech model.
+no_model = "Les tecles no tenen cap model de veu."
+# en: On-device speech failed. Say it again.
+local_failed = "Aquest Mac no ha pogut. Torna-ho a dir."
+# en: Transcription failed. Say it again.
+failed = "La transcripció ha fallat. Repeteix-ho."
+# en: Transcription failed (HTTP {code}).
+answered = "La transcripció ha fallat (HTTP {code})."
+# en: Speech service timed out. Try again.
+timed_out = "El servei de veu triga massa. Torna-hi."
+# en: Cannot reach the speech service.
+unreachable = "No s’arriba al servei de veu."
+# en: Speech service connection failed.
+lost = "Connexió perduda amb el servei de veu."
+
+[terminal]
+# en: {what} in {seconds} s. Type {no} to stop it.
+goes_by_itself = "{what} d’aquí a {seconds} s. Escriu {no} per cancel·lar."
+# en: {question} or {no}:
+pay_or_no = "{question} o {no}:"
+# en: {question} {yes} or {no}:
+yes_or_no = "{question} {yes} o {no}:"
+# en: Type {yes} or {no}.
+type_yes_or_no = "Escriu {yes} o {no}."
+# en: Click the window that it works in. It goes on in {seconds} s.
+go_back = "Fes clic a la finestra on treballa. Continua d’aquí a {seconds} s."
+# en: not done: the window that it works in did not come back to the front
+did_not_go_back = "no s’ha fet: la finestra on treballa no ha tornat a primer pla"
+# en: It stopped because you used the mouse or the keyboard.
+took_over = "S’ha aturat perquè has fet servir el ratolí o el teclat."
+
+[on_screen]
+# en: Dismiss it (Esc)
+dismiss_failure = "Tanca (Esc)"
+# en: Dismiss the answer (Esc)
+dismiss_answer = "Tanca la resposta (Esc)"
+# en: Copy the answer
+copy_answer = "Copia la resposta"
+# en: Opens GitHub with what happened written there, for you to read and send
+opens_github = "Obre GitHub amb el que ha passat ja escrit, perquè ho llegeixis i ho enviïs"
+# en: Dismiss the list
+dismiss_list = "Tanca la llista"
+# en: Hide it (Dardo still does it)
+hide_list = "Amaga-la (el Dardo continua)"
+# en: Erase this drawing
+erase = "Esborra aquest dibuix"
+# en: Erase drawings in this window
+erase_in_window = "Esborra els dibuixos d’aquesta finestra"
+# en: Erase all drawings
+erase_all = "Esborra tots els dibuixos"
+
+[spoken]
+# en: Dardo: {says}
+dardo = "Dardo: {says}"
+# en: Dardo: {says}. {more}
+dardo_and_more = "Dardo: {says}. {more}"
+# en: Dardo is idle
+idle = "El Dardo no està fent res"
+# en: Stop
+stop = "Atura"
+# en: Cancel
+cancel = "Cancel·la"
+# en: Yes
+yes = "Sí"
+# en: No
+no = "No"
+
+# en: What did not work
+failure = "El que no ha funcionat"
+# en: Dardo's answer
+answer = "La resposta del Dardo"
+# en: Dardo's list
+list = "La llista del Dardo"
+# en: What was on the screen
+picture = "El que hi havia a la pantalla"
+# en: Dardo note: {says}
+note = "Nota del Dardo: {says}"
+
+# en: To do: {what}
+to_do = "Per fer: {what}"
+# en: Done: {what}
+done = "Fet: {what}"
+# en: {what}, {how_far}
+line = "{what}, {how_far}"
+# en: done
+is_done = "fet"
+# en: in progress
+goes_on = "en curs"
+# en: waiting
+waits = "en espera"
+# en: skipped
+is_skipped = "saltat"
+# en: did not work
+did_not_work = "no ha funcionat"
+# en: new
+is_new = "nou"
+# en: Done
+marked_done = "Fet"
+# en: Goes on
+marked_goes_on = "En curs"
+# en: Not done
+marked_not_done = "Sense fer"
+
+[macos]
+# en: It listens until you mute it. Your voice stays on this Mac.
+microphone = "Escolta fins que li silenciïs el micròfon. La teva veu es queda en aquest Mac."
+# en: When your speech setting cannot transcribe a push to talk, Dardo uses Apple's speech recognition on this Mac. Nothing is sent for it.
+speech = "Quan la teva configuració de veu no pot transcriure el que dius amb les tecles del micròfon, el Dardo fa servir el reconeixement de veu d’Apple en aquest Mac. Per a això no s’envia res."
+# en: Dardo looks at your screen so it can see what you ask about and check its own work.
+screen = "El Dardo mira la teva pantalla per veure de què parles i per comprovar la seva pròpia feina."
+# en: Dardo uses Accessibility to press buttons and type in apps for you, and to stop the moment you touch the mouse or keyboard.
+accessibility = "El Dardo fa servir Accessibilitat per prémer botons i escriure a les apps per tu, i per aturar-se tan bon punt toques el ratolí o el teclat."
+
 [menu]
 # en: Settings…
 settings = "Configuració…"
@@ -942,19 +1570,19 @@ dated = "{number}, {date}"
 
 [news."0.4.82"]
 # en: Do what this note says
-new.this_note_says.says = "Do what this note says"
+new.this_note_says.says = "Haz lo que pone esta nota"
 # en: Step by step, to its end
 new.this_note_says.does = "Fa el que diu la nota, pas a pas"
 # en: With a note of steps in front
 new.this_note_says.first = "Amb una nota de passos oberta"
 # en: Write to each of these people
-new.write_each_these.says = "Write to each of these people"
+new.write_each_these.says = "Escribe a cada uno lo suyo"
 # en: One yes for all of them
 new.write_each_these.does = "Un sol sí per a totes"
 # en: With three people or more
 new.write_each_these.first = "Amb tres persones o més"
 # en: After a stop, “go on” takes up its list where it was
-better.after_stop_go = "Després d’aturar-lo, «go on» (continua) reprèn la llista on era"
+better.after_stop_go = "Després d’aturar-lo, «sigue» reprèn la llista on era"
 # en: After six tries that fail it stops, and says at what
 better.after_six_tries = "Després de sis intents fallits s’atura, i diu en què"
 # en: Its list has up to 40 steps, and says which it left out
@@ -978,28 +1606,28 @@ new.shows_can_english.does = "El que mostra pot ser en anglès o en espanyol"
 # en: Your list stays small in the corner
 new.list_stays_small.does = "La teva llista es queda petita a la cantonada"
 # en: “Yes”, “no” and “stop” work in 14 languages
-new.yes_stop_work.does = "«Yes», «no» i «stop» funcionen en 14 idiomes"
+new.yes_stop_work.does = "«Sí», «no» i «para» funcionen en 14 idiomes"
 # en: Remember that I use Safari
-new.remember_use_safari.says = "Remember that I use Safari"
+new.remember_use_safari.says = "Recuerda que uso Safari"
 # en: It goes by that from then on
 new.remember_use_safari.does = "Ho tindrà sempre en compte"
 # en: With what it should know
 new.remember_use_safari.first = "Amb el que ha de saber"
 # en: Turn on Wi-Fi
-new.turn_wi_fi.says = "Turn on Wi-Fi"
+new.turn_wi_fi.says = "Activa el wifi"
 # en: Presses the switch, if it is off
 new.turn_wi_fi.does = "Prem l’interruptor, si està apagat"
 # en: Where there is one
 new.turn_wi_fi.first = "On n’hi hagi un"
 # en: Before it pays it asks, and only “yes, pay” is a yes
-better.before_pays_asks = "Abans de pagar ho pregunta, i només «yes, pay» és un sí"
+better.before_pays_asks = "Abans de pagar ho pregunta, i només «sí, paga» és un sí"
 # en: To send, to pay and to type passwords: a switch for each
 better.send_pay_type = "Enviar, pagar i contrasenyes: un interruptor per a cada cosa"
 # en: Menus go by their name, too: “press Export”
-better.menus_go_their = "Els menús també van pel seu nom: «press Export»"
+better.menus_go_their = "Els menús també van pel seu nom: «pulsa Exportar»"
 # en: A button is found by the first line of what it says
 better.button_found_first = "Troba un botó per la primera línia del que diu"
 # en: “Open the camera settings” opens that page of Privacy
-better.open_camera_settings = "«Open the camera settings» obre aquella pàgina de Privacitat"
+better.open_camera_settings = "«Abre los ajustes de cámara» obre aquella pàgina de Privacitat"
 # en: It waits for a slow page before it says “not sent”
 better.waits_slow_page = "Espera una pàgina lenta abans de dir «no enviat»"

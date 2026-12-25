@@ -92,6 +92,21 @@ open_the_settings = "സെറ്റിംഗ്സ് തുറക്കുക"
 # en: Quit
 quit = "ക്വിറ്റ്"
 
+# en: Tokens today
+tokens = "ഇന്നത്തെ ടോക്കണുകൾ"
+# en: {read} in, {written} out
+tokens_used = "{read} വായിച്ചു, {written} എഴുതി"
+# en: {read} in, {written} out, about {cost}
+tokens_used_and_cost = "{read} വായിച്ചു, {written} എഴുതി, ഏകദേശം {cost}"
+# en: ${number}
+tokens_cost = "${number}"
+# en: {tokens} of what it read came from the cache.
+tokens_cached = "വായിച്ചതിൽ {tokens} വന്നത് cache-ൽ നിന്നാണ്."
+# en: At API prices.
+tokens_price = "API നിരക്കുകൾ അനുസരിച്ച്."
+# en: At API prices. Your plan covers it.
+tokens_price_on_a_plan = "API നിരക്കുകൾ അനുസരിച്ച്. ഇത് നിങ്ങളുടെ പ്ലാനിൽ ഉൾപ്പെടുന്നു."
+
 [light]
 # en: Lit: I hear you
 hears = "തെളിഞ്ഞ ലൈറ്റ്: എനിക്ക് നിങ്ങളെ കേൾക്കാം"
@@ -150,6 +165,14 @@ no_sound = "മൈക്കിൽ നിന്ന് ശബ്ദം വരു�
 microphone_stopped.short = "മൈക്ക് നിന്നുപോയി"
 # en: The microphone stopped: {why}.
 microphone_stopped.full = "മൈക്ക് നിന്നുപോയി: {why}."
+# en: it is gone
+microphone_is_gone = "അത് ഇപ്പോൾ കാണുന്നില്ല"
+# en: it does not open
+microphone_is_shut = "അത് ഓണാകുന്നില്ല"
+# en: no sound comes from it
+microphone_is_silent = "അതിൽ നിന്ന് ശബ്ദം വരുന്നില്ല"
+# en: it gives sound in a format of its own
+microphone_is_strange = "അത് സ്വന്തം ഫോർമാറ്റിലാണ് ശബ്ദം തരുന്നത്"
 # en: Live waits for the microphone
 waits_for_microphone.short = "മൈക്കിനായി കാത്തിരിക്കുന്നു"
 # en: The microphone stopped: {why}. Live goes on when it is back.
@@ -160,6 +183,12 @@ waits_for_speech_model.short = "സ്പീച്ച് മോഡലിനാ�
 waits_for_speech_model.full = "സ്പീച്ച് മോഡൽ ഡൗൺലോഡ് ആകുന്നു. നിങ്ങൾ പറയുന്നത് ഈ Mac എഴുതിയെടുക്കുന്നത് അതുപയോഗിച്ചാണ്."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "സ്പീച്ച് മോഡൽ കിട്ടിയില്ല: {why}. ഞാൻ തനിയെ വീണ്ടും ശ്രമിക്കും."
+# en: it needs {gigabytes} GB of free space on the disk
+speech_model_needs_room = "അതിന് ഡിസ്കിൽ {gigabytes} GB ഒഴിഞ്ഞ സ്ഥലം വേണം"
+# en: the connection broke
+speech_model_was_cut_off = "കണക്ഷൻ മുറിഞ്ഞു"
+# en: what came was not the model
+speech_model_was_another = "വന്നത് ആ മോഡലല്ല"
 # en: Live stopped
 live_stopped = "Dardo കേൾക്കുന്നത് നിർത്തി"
 # en: No model runs Live
@@ -174,6 +203,10 @@ keeps_voice_because = "Dardo കേട്ടുകൊണ്ടിരുന്ന
 on_a_call = "{who} മൈക്ക് ഉപയോഗിക്കുന്നു"
 # en: {who} uses the microphone. I'll listen again after that.
 hears_after_the_call = "{who} മൈക്ക് ഉപയോഗിക്കുന്നു. അത് കഴിയുമ്പോൾ ഞാൻ വീണ്ടും കേൾക്കും."
+# en: A call
+a_call = "ഒരു കോൾ"
+# en: Another app
+another_app = "മറ്റൊരു ആപ്പ്"
 
 # en: Listening
 listening = "കേൾക്കുന്നു"
@@ -249,6 +282,29 @@ needs_an_account = "Dardo ചിന്തിക്കുന്നത് Claude C
 # en: {why} Dardo thinks with Claude Code, which needs a paid Claude plan. Sign in again.
 did_not_sign_in = "{why} Dardo ചിന്തിക്കുന്നത് Claude Code ഉപയോഗിച്ചാണ്, അതിന് പെയ്ഡ് Claude പ്ലാൻ വേണം. വീണ്ടും സൈൻ ഇൻ ചെയ്യൂ."
 
+# en: Dardo does not find it.
+not_found = "Dardo-യ്ക്ക് അത് കണ്ടെത്താനാകുന്നില്ല."
+# en: There is no bash here.
+no_bash = "ഇവിടെ bash ഇല്ല."
+# en: Its installer ended without it.
+ended_without_it = "അത് ഇൻസ്റ്റാൾ ചെയ്യാതെ തന്നെ അതിന്റെ ഇൻസ്റ്റാളർ അവസാനിച്ചു."
+# en: This Mac does not reach claude.ai.
+unreachable = "ഈ Mac-ൽ claude.ai കിട്ടുന്നില്ല."
+# en: It takes too long.
+too_slow = "ഒരുപാട് സമയമെടുക്കുന്നു."
+# en: It does not start: {why}.
+does_not_start = "അത് സ്റ്റാർട്ട് ആകുന്നില്ല: {why}."
+# en: Nobody signed in.
+nobody_signed_in = "ആരും സൈൻ ഇൻ ചെയ്തിട്ടില്ല."
+# en: Its installer says: {said}
+installer_says = "അതിന്റെ ഇൻസ്റ്റാളർ പറയുന്നത്: {said}"
+# en: Its installer does not say why.
+installer_does_not_say = "എന്തുകൊണ്ടെന്ന് അതിന്റെ ഇൻസ്റ്റാളർ പറയുന്നില്ല."
+# en: Claude Code says: {said}
+says = "Claude Code പറയുന്നത്: {said}"
+# en: Claude Code does not say why.
+does_not_say = "എന്തുകൊണ്ടെന്ന് Claude Code പറയുന്നില്ല."
+
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
 none_came = "നിങ്ങളുടെ സ്ക്രീൻ കാണാൻ macOS Dardo-യെ അനുവദിക്കുന്നുണ്ട്, പക്ഷേ അതിന്റെ ഒരു ചിത്രവും വന്നിട്ടില്ല."
@@ -272,6 +328,15 @@ asked_again = "macOS-ന് സ്ക്രീൻ റെക്കോർഡ് �
 
 # en: I see your screen now.
 sees_now = "ഇപ്പോൾ എനിക്ക് നിങ്ങളുടെ സ്ക്രീൻ കാണാം."
+
+# en: macOS could not record the screen. Quit and open Dardo again.
+record_failed = "macOS-ന് സ്ക്രീൻ റെക്കോർഡ് ചെയ്യാനായില്ല. Dardo ക്വിറ്റ് ചെയ്ത് വീണ്ടും തുറക്കൂ."
+# en: The app that Dardo looks at shows no window.
+no_window = "Dardo നോക്കുന്ന ആപ്പിൽ വിൻഡോയൊന്നുമില്ല."
+# en: The app that Dardo looks at is closed.
+app_ended = "Dardo നോക്കുന്ന ആപ്പ് അടച്ചിരിക്കുകയാണ്."
+# en: macOS stopped it: {says}
+record_stopped = "macOS അത് നിർത്തി: {says}"
 
 # en: Allow Accessibility to share the screen
 needs_accessibility = "സ്ക്രീൻ അയയ്ക്കാൻ Accessibility ഓണാക്കൂ"
@@ -430,6 +495,10 @@ large = "വലുത്"
 extra_large = "വളരെ വലുത്"
 # en: Open at login
 at_login = "ലോഗിൻ ചെയ്യുമ്പോൾ തുറക്കുക"
+# en: Could not turn it on: {why}
+at_login_stays_off = "അത് ഓണാക്കാനായില്ല: {why}"
+# en: Could not turn it off: {why}
+at_login_stays_on = "അത് ഓഫാക്കാനായില്ല: {why}"
 # en: Approve it in System Settings > General > Login Items
 approve_login = "System Settings > General > Login Items എന്നതിൽ ഇത് അനുവദിക്കൂ"
 # en: Let other programs use Dardo
@@ -499,6 +568,12 @@ read_what_is_sent = "Dardo എന്താണ് അയയ്ക്കുന്�
 add_a_word = "ഒരു വാക്ക് ചേർക്കുക"
 # en: Add a shortcut
 add_a_shortcut = "ഒരു ഷോർട്ട്കട്ട് ചേർക്കുക"
+# en: When I say {says}, {means}
+when_i_say = "ഞാൻ {says} എന്ന് പറഞ്ഞാൽ, {means}"
+# en: mail
+like_says = "mail"
+# en: open Gmail
+like_means = "open Gmail"
 # en: Write it like this: {example}
 write_like = "ഇങ്ങനെ എഴുതൂ: {example}"
 # en: “One”, “two”, “three” …
@@ -548,11 +623,15 @@ took = "എടുത്ത സമയം"
 control_twice = "Control രണ്ടുതവണ"
 # en: Esc twice
 esc_twice = "Esc രണ്ടുതവണ"
+# en: {key} twice
+twice = "{key} രണ്ടുതവണ"
 
 # en: Mute and unmute
 mutes = "മ്യൂട്ടും അൺമ്യൂട്ടും"
 # en: Other keys…
 others = "മറ്റ് കീകൾ…"
+# en: Press {drawn_keys}
+press = "{drawn_keys} അമർത്തൂ"
 # en: Cancel
 cancel = "റദ്ദാക്കുക"
 # en: Press Control twice to mute, and twice again to unmute. To say one thing while muted, keep it down the second time.
@@ -700,6 +779,8 @@ not_understood = "മനസ്സിലായില്ല"
 without_words = "വാക്കുകളില്ല"
 # en: {who}: {said}
 who_said = "{who}: {said}"
+# en: Another program
+another_program = "മറ്റൊരു പ്രോഗ്രാം"
 # en: {count} hidden letter
 hidden.one = "മറച്ച {count} അക്ഷരം"
 # en: {count} hidden letters
@@ -904,6 +985,553 @@ seconds = "{number} സെ."
 minutes = "{number} മി."
 # en: {number} h
 hours = "{number} മണിക്കൂർ"
+
+[asks]
+# en: Close this tab
+close_tab = "ഈ ടാബ് അടയ്ക്കുന്നു"
+# en: Close the window
+close_window = "വിൻഡോ അടയ്ക്കുന്നു"
+# en: Close all windows
+close_windows = "എല്ലാ വിൻഡോകളും അടയ്ക്കുന്നു"
+# en: Quit {app}
+quit = "{app} ക്വിറ്റ് ചെയ്യുന്നു"
+# en: Quit this app
+quit_this = "ഈ ആപ്പ് ക്വിറ്റ് ചെയ്യുന്നു"
+
+# en: Delete {it}
+delete = "{it} ഡിലീറ്റ് ചെയ്യുന്നു"
+# en: Delete it
+delete_it = "ഇത് ഡിലീറ്റ് ചെയ്യുന്നു"
+# en: Delete what is selected
+delete_selected = "തിരഞ്ഞെടുത്തത് ഡിലീറ്റ് ചെയ്യുന്നു"
+# en: Delete the text
+delete_text = "ടെക്സ്റ്റ് ഡിലീറ്റ് ചെയ്യുന്നു"
+# en: Remove {it}
+remove = "{it} നീക്കം ചെയ്യുന്നു"
+# en: Remove it
+remove_it = "ഇത് നീക്കം ചെയ്യുന്നു"
+# en: Empty the trash
+empty_trash = "Trash കാലിയാക്കുന്നു"
+
+# en: Pay {amount}
+pay = "{amount} അടയ്ക്കുന്നു"
+# en: Pay {amount} to {who}
+pay_to = "{who} എന്ന പേരിലേക്ക് {amount} അടയ്ക്കുന്നു"
+# en: Make the payment
+pay_it = "പണം അടയ്ക്കുന്നു"
+# en: Buy it
+buy_it = "ഇത് വാങ്ങുന്നു"
+# en: Place the order
+order_it = "ഓർഡർ ചെയ്യുന്നു"
+
+# en: Send {amount}
+send = "{amount} അയയ്ക്കുന്നു"
+# en: Send it
+send_it = "ഇത് അയയ്ക്കുന്നു"
+# en: Send the mail
+send_mail = "ഇമെയിൽ അയയ്ക്കുന്നു"
+# en: Send the message
+send_message = "മെസേജ് അയയ്ക്കുന്നു"
+# en: Send the message to {who}
+send_message_to = "{who} എന്ന ചാറ്റിലേക്ക് മെസേജ് അയയ്ക്കുന്നു"
+# en: Send the money
+send_money = "പണം അയയ്ക്കുന്നു"
+# en: Send what is in {field}
+send_written = "{field} ബോക്സിലുള്ളത് അയയ്ക്കുന്നു"
+# en: Publish it
+publish = "ഇത് പബ്ലിഷ് ചെയ്യുന്നു"
+
+# en: Run {command}
+run = "{command} എന്ന കമാൻഡ് റൺ ചെയ്യുന്നു"
+# en: Run the command
+run_written = "കമാൻഡ് റൺ ചെയ്യുന്നു"
+
+# en: Sign in
+sign_in = "സൈൻ ഇൻ ചെയ്യുന്നു"
+# en: Type your password
+type_password = "നിങ്ങളുടെ പാസ്‌വേഡ് ടൈപ്പ് ചെയ്യുന്നു"
+# en: Cancel the subscription
+leave = "സബ്സ്ക്രിപ്ഷൻ റദ്ദാക്കുന്നു"
+
+# en: Press {it}
+press = "{it} അമർത്തുന്നു"
+# en: Press something in {place}
+press_near = "{place} എന്നതിൽ എന്തോ ഒന്ന് അമർത്തുന്നു"
+# en: Confirm what is on the screen
+confirm = "സ്ക്രീനിലുള്ളത് സ്ഥിരീകരിക്കുന്നു"
+# en: Press something without a name
+press_unnamed = "പേരില്ലാത്ത ഒന്ന് അമർത്തുന്നു"
+# en: Press something that may delete
+may_delete = "എന്തെങ്കിലും ഡിലീറ്റ് ചെയ്തേക്കാവുന്ന ഒന്ന് അമർത്തുന്നു"
+# en: Press something that may pay
+may_pay = "പണം അടച്ചേക്കാവുന്ന ഒന്ന് അമർത്തുന്നു"
+# en: Press something that may send
+may_send = "എന്തെങ്കിലും അയച്ചേക്കാവുന്ന ഒന്ന് അമർത്തുന്നു"
+
+# en: Turn on {it}
+turn_on = "{it} ഓണാക്കുന്നു"
+# en: Turn off {it}
+turn_off = "{it} ഓഫാക്കുന്നു"
+
+# en: Open {it}
+open = "{it} തുറക്കുന്നു"
+# en: Open the menu of {it}
+open_menu = "{it} മെനു തുറക്കുന്നു"
+# en: Open the Run box
+open_run = "Run വിൻഡോ തുറക്കുന്നു"
+# en: Drop it on {it}
+drop = "ഇത് {it} എന്നതിലേക്ക് ഇടുന്നു"
+# en: Type {text}
+types = "{text} എന്ന് ടൈപ്പ് ചെയ്യുന്നു"
+# en: Use a keyboard shortcut
+shortcut = "ഒരു കീബോർഡ് ഷോർട്ട്കട്ട് ഉപയോഗിക്കുന്നു"
+# en: Go on
+go_on = "തുടരുന്നു"
+
+# en: {does} in {place}
+in_place = "{place} എന്നതിൽ {does}"
+# en: {does} and send it
+and_send = "{does}, എന്നിട്ട് അയയ്ക്കുന്നു"
+# en: {does} in Dardo
+in_dardo = "Dardo-യിൽ {does}"
+
+# en: {does}?
+asked = "{does}, സമ്മതമാണോ?"
+# en: {question} Say {pays}
+pay_first = "{question} എങ്കിൽ {pays} എന്ന് പറയൂ"
+# en: To pay, say {pays}. {question}
+pay_again = "പണം അടയ്ക്കാൻ {pays} എന്ന് പറയൂ. {question}"
+# en: To pay, say {pays}
+to_pay = "പണം അടയ്ക്കാൻ {pays} എന്ന് പറയൂ"
+# en: I paid nothing: the payment is no longer on the screen.
+nothing_paid = "ഞാൻ പണമൊന്നും അടച്ചിട്ടില്ല: ആ പേയ്‌മെന്റ് ഇപ്പോൾ സ്ക്രീനിലില്ല."
+
+# en: I heard {heard}. {question}
+heard = "{heard} എന്നാണ് ഞാൻ കേട്ടത്. {question}"
+# en: {yes} or {no}?
+yes_or_no = "{yes} അല്ലെങ്കിൽ {no}?"
+
+# en: Forget all that you told me to remember?
+forget_all = "ഓർത്തുവെക്കാൻ നിങ്ങൾ പറഞ്ഞതെല്ലാം മറക്കട്ടെ?"
+
+[messages]
+# en: {count} message. Shall I send it?
+send.one = "{count} മെസേജ്. അയയ്ക്കട്ടെ?"
+# en: {count} messages. Shall I send them?
+send.other = "{count} മെസേജുകൾ. അയയ്ക്കട്ടെ?"
+# en: {count} message is left. Shall I send it?
+left.one = "{count} മെസേജ് ബാക്കിയുണ്ട്. അയയ്ക്കട്ടെ?"
+# en: {count} messages are left. Shall I send them?
+left.other = "{count} മെസേജുകൾ ബാക്കിയുണ്ട്. അയയ്ക്കട്ടെ?"
+# en: {count} message is left, to {who}. Shall I send it?
+left_to.one = "{who} എന്ന ചാറ്റിലേക്ക് {count} മെസേജ് ബാക്കിയുണ്ട്. അയയ്ക്കട്ടെ?"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.other = "{who} എന്നിവർക്ക് {count} മെസേജുകൾ ബാക്കിയുണ്ട്. അയയ്ക്കട്ടെ?"
+# en: An account can be limited for writing nearly the same to many strangers.
+to_many = "പരിചയമില്ലാത്ത പലർക്കും ഏതാണ്ട് ഒരേ മെസേജ് അയച്ചാൽ, അക്കൗണ്ടിന് നിയന്ത്രണം വന്നേക്കാം."
+# en: The message still waits. Shall I send it?
+still_waits = "മെസേജ് ഇതുവരെ അയച്ചിട്ടില്ല. അയയ്ക്കട്ടെ?"
+# en: The messages still wait. Shall I send them?
+still_wait = "മെസേജുകൾ ഇതുവരെ അയച്ചിട്ടില്ല. അയയ്ക്കട്ടെ?"
+
+[counts]
+# en: {done} of {count} step done
+steps.one = "{count} സ്റ്റെപ്പിൽ {done} എണ്ണം ചെയ്തു"
+# en: {done} of {count} steps done
+steps.other = "{count} സ്റ്റെപ്പുകളിൽ {done} എണ്ണം ചെയ്തു"
+# en: {done} of {count} message sent
+messages.one = "{count} മെസേജിൽ {done} എണ്ണം അയച്ചു"
+# en: {done} of {count} messages sent
+messages.other = "{count} മെസേജുകളിൽ {done} എണ്ണം അയച്ചു"
+
+# en: {count} skipped
+skipped.one = "{count} എണ്ണം ഒഴിവാക്കി"
+# en: {count} skipped
+skipped.other = "{count} എണ്ണം ഒഴിവാക്കി"
+# en: {count} did not work
+failed.one = "{count} എണ്ണം നടന്നില്ല"
+# en: {count} did not work
+failed.other = "{count} എണ്ണം നടന്നില്ല"
+# en: {count} not done
+not_done.one = "{count} എണ്ണം ചെയ്തിട്ടില്ല"
+# en: {count} not done
+not_done.other = "{count} എണ്ണം ചെയ്തിട്ടില്ല"
+# en: {count} not sent
+not_sent.one = "{count} എണ്ണം അയച്ചിട്ടില്ല"
+# en: {count} not sent
+not_sent.other = "{count} എണ്ണം അയച്ചിട്ടില്ല"
+# en: {how_many}: {names}
+which = "{how_many}: {names}"
+# en: {names} ({why})
+because = "{names} ({why})"
+# en: {counts}.
+all = "{counts}."
+# en: Say “go on” and I go on from there.
+go_on = "“go on” എന്ന് പറഞ്ഞാൽ, അവിടെനിന്ന് ഞാൻ തുടരും."
+
+[not_done]
+# en: {title} did not run: {why}
+did_not_run = "{title} നടന്നില്ല: {why}"
+
+# en: the field does not take the keys
+field_takes_no_keys = "ആ ബോക്സിൽ ടൈപ്പ് ചെയ്യാനാകുന്നില്ല"
+# en: Claude Code has not reacted to the last answer yet
+no_reaction = "അവസാനത്തെ മറുപടിയോട് Claude Code ഇതുവരെ പ്രതികരിച്ചിട്ടില്ല"
+# en: the app asks something first
+asks_first = "ആപ്പ് ആദ്യം എന്തോ ചോദിക്കുന്നു"
+# en: it would bring its app to the front
+comes_to_the_front = "അത് അതിന്റെ ആപ്പിനെ മുന്നിലേക്ക് കൊണ്ടുവരും"
+# en: this app cannot do that
+cannot_do_that = "ഈ ആപ്പിന് അത് ചെയ്യാനാകില്ല"
+# en: Claude Code is compacting its conversation
+compacting = "Claude Code അതിന്റെ സംഭാഷണം ചുരുക്കുകയാണ്"
+# en: the clipboard did not take it
+not_copied = "ക്ലിപ്പ്ബോർഡ് അത് സ്വീകരിച്ചില്ല"
+# en: there are too many drawings already
+too_many_drawings = "ഇപ്പോൾ തന്നെ ഒരുപാട് വരച്ചിട്ടുണ്ട്"
+# en: nothing is drawn over a password
+over_a_password = "പാസ്‌വേഡിന് മുകളിൽ ഒന്നും വരയ്ക്കില്ല"
+# en: it is disabled right now
+disabled = "അത് ഇപ്പോൾ ഡിസേബിൾ ചെയ്തിരിക്കുകയാണ്"
+# en: Guide mode never acts; switch to Background or Drive to run it
+guide_mode = "Guide മോഡിൽ ഒന്നും ചെയ്യില്ല; ഇത് ചെയ്യാൻ Background അല്ലെങ്കിൽ Drive മോഡിലേക്ക് മാറൂ"
+# en: interrupted
+interrupted = "ഇടയ്ക്ക് നിന്നുപോയി"
+# en: that mode is not available
+no_such_mode = "ആ മോഡ് ലഭ്യമല്ല"
+# en: no menu has that
+no_such_command = "ഒരു മെനുവിലും അതില്ല"
+# en: the terminal does not show the text
+not_shown = "ടെർമിനലിൽ ആ ടെക്സ്റ്റ് കാണുന്നില്ല"
+# en: nothing there has these words
+no_such_words = "ഈ വാക്കുകൾ അവിടെ ഒന്നിലുമില്ല"
+# en: no tab or window by that name
+no_such_tab = "ആ പേരിൽ ടാബോ വിൻഡോയോ ഇല്ല"
+# en: there is only {count} tab
+only_tabs.one = "{count} ടാബ് മാത്രമേയുള്ളൂ"
+# en: there are only {count} tabs
+only_tabs.other = "{count} ടാബുകൾ മാത്രമേയുള്ളൂ"
+# en: there is no app to do it in
+no_app = "അത് ചെയ്യാൻ പറ്റിയ ആപ്പൊന്നുമില്ല"
+# en: it is still open
+still_open = "അത് ഇപ്പോഴും തുറന്നിരിക്കുകയാണ്"
+# en: it does not reach an app in the background
+not_behind = "ബാക്ക്ഗ്രൗണ്ടിലുള്ള ആപ്പിൽ അത് നടക്കില്ല"
+# en: the tab is not where it was dropped
+not_moved = "ഇട്ട സ്ഥലത്ത് ടാബ് ഇല്ല"
+# en: nobody can tell whether the text is there
+not_seen = "ടെക്സ്റ്റ് അവിടെയുണ്ടോ എന്ന് അറിയാനാകുന്നില്ല"
+# en: no app asks anything
+nothing_asks = "ഒരു ആപ്പും ഒന്നും ചോദിക്കുന്നില്ല"
+# en: this session only acts in its target app
+another_app = "ഈ സെഷൻ അതിനായുള്ള ആപ്പിൽ മാത്രമേ പ്രവർത്തിക്കൂ"
+# en: that place is covered, or outside of the app
+covered = "ആ സ്ഥലം മറ്റെന്തോ മറച്ചിരിക്കുന്നു, അല്ലെങ്കിൽ അത് ആപ്പിന് പുറത്താണ്"
+# en: it did not open
+did_not_open = "അത് തുറന്നില്ല"
+# en: check the link or mail address
+wrong_address = "ലിങ്കോ ഇമെയിൽ വിലാസമോ പരിശോധിക്കൂ"
+# en: the address is too long
+long_address = "വിലാസത്തിന് നീളം കൂടുതലാണ്"
+# en: no app, folder or file by that name
+not_found = "ആ പേരിൽ ആപ്പോ ഫോൾഡറോ ഫയലോ ഇല്ല"
+# en: only HTTP, HTTPS and mailto drafts are supported
+other_links = "HTTP, HTTPS, mailto ലിങ്കുകൾ മാത്രമേ തുറക്കാനാകൂ"
+# en: it takes too long to open
+slow_to_open = "അത് തുറക്കാൻ ഒരുപാട് സമയമെടുക്കുന്നു"
+# en: the field does not show the new text
+not_replaced = "ബോക്സിൽ പുതിയ ടെക്സ്റ്റ് കാണുന്നില്ല"
+# en: the text in the field cannot be selected
+not_selected = "ബോക്സിലെ ടെക്സ്റ്റ് തിരഞ്ഞെടുക്കാനാകുന്നില്ല"
+# en: the screen changed; try again
+screen_changed = "സ്ക്രീൻ മാറി; വീണ്ടും ശ്രമിക്കൂ"
+# en: the text is still in its field
+still_there = "ടെക്സ്റ്റ് ഇപ്പോഴും അതിന്റെ ബോക്സിൽ തന്നെയുണ്ട്"
+# en: it did not come to the front
+not_in_front = "അത് മുന്നിലേക്ക് വന്നില്ല"
+# en: another app came to the front
+another_app_came = "മറ്റൊരു ആപ്പ് മുന്നിലേക്ക് വന്നു"
+# en: its app is not in front
+app_not_in_front = "അതിന്റെ ആപ്പ് മുന്നിലില്ല"
+
+# en: click where the text goes, and say it again
+no_place = "ടെക്സ്റ്റ് വരേണ്ടിടത്ത് ക്ലിക്ക് ചെയ്ത് വീണ്ടും പറയൂ"
+# en: I see no button of that name, or more than one
+no_button = "ആ പേരിലുള്ള ബട്ടൺ കാണുന്നില്ല, അല്ലെങ്കിൽ ഒന്നിലധികം ഉണ്ട്"
+# en: I see no switch of that name, or more than one
+no_switch = "ആ പേരിലുള്ള സ്വിച്ച് കാണുന്നില്ല, അല്ലെങ്കിൽ ഒന്നിലധികം ഉണ്ട്"
+# en: stopped
+stopped = "നിർത്തി"
+# en: blocked by the safety gate
+denied = "സുരക്ഷാ പരിശോധന അത് തടഞ്ഞു"
+# en: you said something else
+answered = "നിങ്ങൾ മറ്റൊന്നാണ് പറഞ്ഞത്"
+
+# en: Point at what to click, then hold the talk keys and say “click”: the pointer is not over the screen Dardo sees.
+no_pointer = "ക്ലിക്ക് ചെയ്യേണ്ടതിന് മുകളിൽ പോയിന്റർ വെച്ച്, സംസാരിക്കാനുള്ള കീകൾ അമർത്തിപ്പിടിച്ച് “click” എന്ന് പറയൂ: Dardo കാണുന്ന സ്ക്രീനിലല്ല ഇപ്പോൾ പോയിന്റർ."
+# en: No picture of the screen came, so I could not do that.
+no_picture = "സ്ക്രീനിന്റെ ചിത്രമൊന്നും വന്നില്ല, അതിനാൽ എനിക്ക് അത് ചെയ്യാനായില്ല."
+# en: Nothing was done: the app has stopped sending the screen.
+held = "ഒന്നും ചെയ്തിട്ടില്ല: ആപ്പ് സ്ക്രീൻ അയയ്ക്കുന്നത് നിർത്തി."
+# en: You went on elsewhere, so I did not type this.
+went_on = "നിങ്ങൾ മറ്റൊരിടത്തേക്ക് പോയി, അതിനാൽ ഞാൻ ഇത് ടൈപ്പ് ചെയ്തില്ല."
+
+[shortcuts]
+# en: Got it. Say **{says}** any time.
+got_it = "മനസ്സിലായി. എപ്പോൾ വേണമെങ്കിലും **{says}** എന്ന് പറയൂ."
+# en: {says} means {means}. Change it?
+change_it = "{says} എന്നാൽ {means}. ഇത് മാറ്റട്ടെ?"
+# en: {says} already means {means}.
+already_means = "{says} എന്നാൽ ഇപ്പോൾ തന്നെ {means} എന്നാണ് അർത്ഥം."
+# en: {says} already does something else, so pick another word.
+does_something_else = "{says} ഇപ്പോൾ തന്നെ മറ്റൊരു കാര്യം ചെയ്യുന്നുണ്ട്, അതിനാൽ വേറെ വാക്ക് തിരഞ്ഞെടുക്കൂ."
+
+[gave_up]
+# en: I did the same three times and got nowhere, so I stopped.
+same_thing = "ഒരേ കാര്യം മൂന്ന് തവണ ചെയ്തിട്ടും ഫലമുണ്ടായില്ല, അതിനാൽ ഞാൻ നിർത്തി."
+# en: What I want to press keeps moving or is gone, so I stopped.
+moves = "ഞാൻ അമർത്തേണ്ടത് നീങ്ങിക്കൊണ്ടിരിക്കുകയോ കാണാതാവുകയോ ചെയ്തു, അതിനാൽ നിർത്തി."
+# en: What I have to press stays grey, so I stopped.
+is_grey = "ഞാൻ അമർത്തേണ്ടത് ഇപ്പോഴും ചാരനിറത്തിലാണ്, അതിനാൽ നിർത്തി."
+# en: I do not find what I need there, so I stopped.
+is_missing = "എനിക്ക് വേണ്ടത് അവിടെ കാണുന്നില്ല, അതിനാൽ ഞാൻ നിർത്തി."
+# en: The text that I write does not get into its field, so I stopped.
+takes_no_text = "ഞാൻ എഴുതുന്നത് അതിന്റെ ബോക്സിൽ കയറുന്നില്ല, അതിനാൽ നിർത്തി."
+# en: The text does not go out of its field, so I stopped.
+stays_there = "ടെക്സ്റ്റ് അതിന്റെ ബോക്സിൽ നിന്ന് പോകുന്നില്ല, അതിനാൽ ഞാൻ നിർത്തി."
+# en: What I was waiting for did not come, so I stopped.
+never_comes = "ഞാൻ കാത്തിരുന്നത് വന്നില്ല, അതിനാൽ നിർത്തി."
+# en: Nothing that I tried there worked, so I stopped.
+nothing_works = "അവിടെ ഞാൻ ശ്രമിച്ചതൊന്നും നടന്നില്ല, അതിനാൽ നിർത്തി."
+# en: Stopped after {count} step.
+steps.one = "{count} സ്റ്റെപ്പിന് ശേഷം ഞാൻ നിർത്തി."
+# en: Stopped after {count} steps.
+steps.other = "{count} സ്റ്റെപ്പുകൾക്ക് ശേഷം ഞാൻ നിർത്തി."
+# en: It took too long, so I stopped.
+too_late = "ഒരുപാട് സമയമെടുത്തു, അതിനാൽ ഞാൻ നിർത്തി."
+# en: A step did not work, so I stopped.
+a_step_failed = "ഒരു സ്റ്റെപ്പ് നടന്നില്ല, അതിനാൽ ഞാൻ നിർത്തി."
+# en: I no longer see the screen, so I stopped.
+sees_nothing = "ഇപ്പോൾ എനിക്ക് സ്ക്രീൻ കാണാനാകുന്നില്ല, അതിനാൽ ഞാൻ നിർത്തി."
+# en: Something broke, so I stopped.
+broke = "എന്തോ കുഴപ്പം പറ്റി, അതിനാൽ ഞാൻ നിർത്തി."
+# en: I could not confirm that it is done.
+unverified = "അത് പൂർത്തിയായെന്ന് ഉറപ്പിക്കാൻ എനിക്കായില്ല."
+# en: Not verified: {claim}
+not_verified = "ഉറപ്പിക്കാനായില്ല: {claim}"
+
+# en: The model gave no answer to that. Try saying it another way.
+no_answer = "അതിന് AI മോഡൽ മറുപടി തന്നില്ല. മറ്റൊരു രീതിയിൽ പറഞ്ഞുനോക്കൂ."
+# en: The model failed: {cause}
+model_failed = "AI മോഡൽ പ്രവർത്തിച്ചില്ല: {cause}"
+# en: Check your key for this service.
+check_the_key = "ഈ സേവനത്തിനായി നിങ്ങൾ നൽകിയ API കീ പരിശോധിക്കൂ."
+# en: Wait a minute, then try again.
+wait_a_minute = "ഒരു മിനിറ്റ് കാത്തിരുന്ന് വീണ്ടും ശ്രമിക്കൂ."
+# en: Try again in a minute.
+try_in_a_minute = "ഒരു മിനിറ്റ് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കൂ."
+# en: Check your connection or proxy, then try again.
+check_the_connection = "നിങ്ങളുടെ ഇന്റർനെറ്റ് കണക്ഷൻ അല്ലെങ്കിൽ proxy പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കൂ."
+# en: Try again, or pick another model.
+pick_another_model = "വീണ്ടും ശ്രമിക്കൂ, അല്ലെങ്കിൽ മറ്റൊരു AI മോഡൽ തിരഞ്ഞെടുക്കൂ."
+# en: The model on this computer is too slow: pick a smaller model.
+slow_model = "ഈ കമ്പ്യൂട്ടറിലുള്ള AI മോഡലിന് വേഗത തീരെ കുറവാണ്: ചെറിയ ഒരു മോഡൽ തിരഞ്ഞെടുക്കൂ."
+# en: The model on this computer is too slow for this screenshot size: start the Linux client with --max-width 1280 to send smaller screenshots, or pick a smaller model.
+slow_model_on_linux = "ഈ വലുപ്പമുള്ള സ്ക്രീൻഷോട്ടുകൾ നോക്കാൻ ഈ കമ്പ്യൂട്ടറിലുള്ള AI മോഡലിന് വേഗത തീരെ കുറവാണ്: ചെറിയ സ്ക്രീൻഷോട്ടുകൾ അയയ്ക്കാൻ Linux ക്ലയന്റ് --max-width 1280 ചേർത്ത് സ്റ്റാർട്ട് ചെയ്യൂ, അല്ലെങ്കിൽ ചെറിയ ഒരു മോഡൽ തിരഞ്ഞെടുക്കൂ."
+
+[meanwhile]
+# en: I heard you. Claude is slow.
+slow = "നിങ്ങൾ പറഞ്ഞത് കേട്ടു. Claude പതുക്കെയാണ്."
+# en: No internet. I'll go on when it's back.
+offline = "ഇന്റർനെറ്റ് ഇല്ല. അത് തിരിച്ചുവരുമ്പോൾ ഞാൻ തുടരും."
+# en: Stopped
+stopped = "നിർത്തി"
+# en: Say {drawn_word} to cancel
+say_to_cancel = "റദ്ദാക്കാൻ {drawn_word} എന്ന് പറയൂ"
+# en: Press {drawn_keys} to cancel
+press_to_cancel = "റദ്ദാക്കാൻ {drawn_keys} അമർത്തൂ"
+# en: Canceled
+canceled = "റദ്ദാക്കി"
+
+# en: Claude Code is busy: it is in the queue and goes by itself.
+queued = "Claude Code തിരക്കിലാണ്: നിങ്ങളുടെ മെസേജ് ക്യൂവിലുണ്ട്, തനിയെ പൊയ്ക്കൊള്ളും."
+# en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
+compacting = "Claude Code സംഭാഷണത്തിന്റെ ചുരുക്കം തയ്യാറാക്കുകയാണ്, അത് തീരുന്നതുവരെ ഒന്നും വായിക്കില്ല. അതുകഴിഞ്ഞ് നിങ്ങളുടെ മെസേജ് തനിയെ പോകും, അപ്പോൾ ഞാൻ പറയാം."
+# en: It has not gone yet: Claude Code still has it in the box.
+not_gone = "ഇത് ഇതുവരെ പോയിട്ടില്ല: ഇപ്പോഴും Claude Code-ന്റെ ബോക്സിലുണ്ട്."
+# en: I have answered, but Claude Code has not reacted yet.
+no_reaction = "ഞാൻ മറുപടി നൽകി, പക്ഷേ Claude Code ഇതുവരെ പ്രതികരിച്ചിട്ടില്ല."
+# en: Claude Code has your message now.
+gone = "നിങ്ങളുടെ മെസേജ് ഇപ്പോൾ Claude Code-ന് കിട്ടി."
+
+# en: It is open.
+is_open = "അത് തുറന്നിട്ടുണ്ട്."
+# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
+is_open_behind = "അത് തുറന്നിട്ടുണ്ട്, പക്ഷേ നിങ്ങളുടെ വിൻഡോകൾക്ക് പിന്നിലാണ്. അത് കാണാൻ, Dardo-യുടെ മെനുവിൽ “വിൻഡോകൾക്ക് പിന്നിൽ ജോലി ചെയ്യുക” ഓഫാക്കൂ."
+
+# en: I copied a picture to your clipboard. It replaced what you had copied before.
+copied_a_picture = "ഞാൻ ഒരു ചിത്രം നിങ്ങളുടെ ക്ലിപ്പ്ബോർഡിലേക്ക് കോപ്പി ചെയ്തു. നിങ്ങൾ മുമ്പ് കോപ്പി ചെയ്തത് ഇപ്പോൾ അതിലില്ല."
+
+# en: Nothing failed, so I send nothing.
+nothing_failed = "ഒന്നും തെറ്റിയിട്ടില്ല, അതിനാൽ ഞാൻ ഒന്നും അയയ്ക്കുന്നില്ല."
+# en: It’s public. Read it, then press Create.
+read_the_report = "ഇത് എല്ലാവർക്കും കാണാം. വായിച്ചുനോക്കിയ ശേഷം Create അമർത്തൂ."
+
+[went_wrong]
+# en: Took too long, so I stopped
+too_slow = "ഒരുപാട് സമയമെടുത്തു, അതിനാൽ നിർത്തി"
+# en: Stuck on the same step, so I stopped
+same_step = "ഒരേ സ്റ്റെപ്പിൽ കുടുങ്ങി, അതിനാൽ നിർത്തി"
+# en: Ran out of steps before finishing
+many_steps = "പൂർത്തിയാകും മുമ്പ് സ്റ്റെപ്പുകൾ തീർന്നു"
+# en: Done, but I could not confirm it
+not_confirmed = "ചെയ്തു, പക്ഷേ ഉറപ്പിക്കാനായില്ല"
+# en: That command did not run
+did_not_run = "ആ കമാൻഡ് റൺ ആയില്ല"
+# en: Another agent is acting
+another_agent = "മറ്റൊരു ഏജന്റ് ജോലി ചെയ്യുകയാണ്"
+# en: I could not begin
+cannot_begin = "എനിക്ക് തുടങ്ങാനായില്ല"
+# en: I could not hear that
+not_heard = "എനിക്കത് കേൾക്കാനായില്ല"
+# en: This model only replays a script
+only_a_script = "ഈ മോഡൽ സ്ക്രിപ്റ്റ് മാത്രമേ ചെയ്യൂ"
+# en: That did not work
+did_not_work = "അത് നടന്നില്ല"
+
+[refused]
+# en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
+another_agent = "ഈ കമ്പ്യൂട്ടറിൽ മറ്റൊരു Dardo ഏജന്റ് ജോലി ചെയ്യുകയാണ്. ആദ്യം അത് നിർത്തൂ (Esc രണ്ടുതവണ, അല്ലെങ്കിൽ ആപ്പിലെ “നിർത്തുക”), എന്നിട്ട് വീണ്ടും ശ്രമിക്കൂ."
+# en: Dardo cannot write in your home folder ({why}), so it does nothing. Make it writable, then try again.
+home_is_closed = "നിങ്ങളുടെ ഹോം ഫോൾഡറിൽ എഴുതാൻ Dardo-യ്ക്കാകുന്നില്ല ({why}), അതിനാൽ അത് ഒന്നും ചെയ്യില്ല. ആ ഫോൾഡറിൽ എഴുതാൻ അനുമതി നൽകിയ ശേഷം വീണ്ടും ശ്രമിക്കൂ."
+# en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
+only_a_script = "ഈ മോഡൽ ഒരു സ്ക്രിപ്റ്റ് മാത്രമേ ചെയ്യൂ, അതും ട്രയൽ റണ്ണിൽ മാത്രം. ~/.config/dardo/config.toml ഫയലിൽ provider ആയി ഒരു യഥാർത്ഥ മോഡലിന്റെ പേര് നൽകൂ."
+
+[hearing]
+# en: No speech heard
+nothing = "സംസാരമൊന്നും കേട്ടില്ല"
+# en: No audio: hold the talk keys
+no_sound = "ശബ്ദമില്ല: കീകൾ അമർത്തിപ്പിടിക്കൂ"
+# en: Still transcribing, try again
+still_busy = "എഴുതിത്തീർന്നില്ല, അൽപ്പം കഴിഞ്ഞ് പറയൂ"
+# en: Too long ({seconds} s). Say it in parts.
+too_long = "നീളം കൂടി ({seconds} സെ.). പലതായി പറയൂ."
+# en: I heard you, but could not start it.
+not_started = "കേട്ടു, പക്ഷേ തുടങ്ങാനായില്ല."
+# en: No key for the speech service.
+no_key = "സ്പീച്ച് സേവനത്തിന് API കീ ഇല്ല."
+# en: The talk keys have no speech model.
+no_model = "ഈ കീകൾക്ക് സ്പീച്ച് മോഡൽ ഇല്ല."
+# en: On-device speech failed. Say it again.
+local_failed = "ഈ Mac-ന് എഴുതാനായില്ല. വീണ്ടും പറയൂ."
+# en: Transcription failed. Say it again.
+failed = "എഴുതിയെടുക്കാനായില്ല. വീണ്ടും പറയൂ."
+# en: Transcription failed (HTTP {code}).
+answered = "എഴുതിയെടുക്കാനായില്ല (HTTP {code})."
+# en: Speech service timed out. Try again.
+timed_out = "സ്പീച്ച് സേവനം വൈകി. വീണ്ടും പറയൂ."
+# en: Cannot reach the speech service.
+unreachable = "സ്പീച്ച് സേവനം കിട്ടുന്നില്ല."
+# en: Speech service connection failed.
+lost = "സ്പീച്ച് സേവനത്തിന്റെ കണക്ഷൻ പോയി."
+
+[terminal]
+# en: {what} in {seconds} s. Type {no} to stop it.
+goes_by_itself = "{seconds} സെക്കൻഡിൽ {what}. നിർത്താൻ {no} എന്ന് ടൈപ്പ് ചെയ്യൂ."
+# en: {question} or {no}:
+pay_or_no = "{question} അല്ലെങ്കിൽ {no}:"
+# en: {question} {yes} or {no}:
+yes_or_no = "{question} {yes} അല്ലെങ്കിൽ {no}:"
+# en: Type {yes} or {no}.
+type_yes_or_no = "{yes} അല്ലെങ്കിൽ {no} എന്ന് ടൈപ്പ് ചെയ്യൂ."
+# en: Click the window that it works in. It goes on in {seconds} s.
+go_back = "അത് ജോലി ചെയ്യുന്ന വിൻഡോയിൽ ക്ലിക്ക് ചെയ്യൂ. {seconds} സെക്കൻഡിൽ അത് തുടരും."
+# en: not done: the window that it works in did not come back to the front
+did_not_go_back = "ചെയ്തിട്ടില്ല: അത് ജോലി ചെയ്യുന്ന വിൻഡോ വീണ്ടും മുന്നിലേക്ക് വന്നില്ല"
+# en: It stopped because you used the mouse or the keyboard.
+took_over = "നിങ്ങൾ മൗസോ കീബോർഡോ ഉപയോഗിച്ചതിനാൽ അത് നിന്നു."
+
+[on_screen]
+# en: Dismiss it (Esc)
+dismiss_failure = "അടയ്ക്കുക (Esc)"
+# en: Dismiss the answer (Esc)
+dismiss_answer = "മറുപടി അടയ്ക്കുക (Esc)"
+# en: Copy the answer
+copy_answer = "മറുപടി കോപ്പി ചെയ്യുക"
+# en: Opens GitHub with what happened written there, for you to read and send
+opens_github = "സംഭവിച്ചത് എഴുതിച്ചേർത്ത് GitHub തുറക്കും. അത് വായിച്ച് അയയ്ക്കേണ്ടത് നിങ്ങളാണ്"
+# en: Dismiss the list
+dismiss_list = "ലിസ്റ്റ് അടയ്ക്കുക"
+# en: Hide it (Dardo still does it)
+hide_list = "മറയ്ക്കുക (Dardo ജോലി തുടരും)"
+# en: Erase this drawing
+erase = "ഇവിടെ വരച്ചത് മായ്ക്കുക"
+# en: Erase drawings in this window
+erase_in_window = "ഈ വിൻഡോയിൽ വരച്ചതെല്ലാം മായ്ക്കുക"
+# en: Erase all drawings
+erase_all = "വരച്ചതെല്ലാം മായ്ക്കുക"
+
+[spoken]
+# en: Dardo: {says}
+dardo = "Dardo: {says}"
+# en: Dardo: {says}. {more}
+dardo_and_more = "Dardo: {says}. {more}"
+# en: Dardo is idle
+idle = "Dardo ഒന്നും ചെയ്യുന്നില്ല"
+# en: Stop
+stop = "നിർത്തുക"
+# en: Cancel
+cancel = "റദ്ദാക്കുക"
+# en: Yes
+yes = "അതെ"
+# en: No
+no = "വേണ്ട"
+
+# en: What did not work
+failure = "നടക്കാത്തത്"
+# en: Dardo's answer
+answer = "Dardo-യുടെ മറുപടി"
+# en: Dardo's list
+list = "Dardo-യുടെ ലിസ്റ്റ്"
+# en: What was on the screen
+picture = "സ്ക്രീനിൽ ഉണ്ടായിരുന്നത്"
+# en: Dardo note: {says}
+note = "Dardo നോട്ട്: {says}"
+
+# en: To do: {what}
+to_do = "ചെയ്യാനുള്ളത്: {what}"
+# en: Done: {what}
+done = "പൂർത്തിയായി: {what}"
+# en: {what}, {how_far}
+line = "{what}, {how_far}"
+# en: done
+is_done = "പൂർത്തിയായി"
+# en: in progress
+goes_on = "നടക്കുന്നു"
+# en: waiting
+waits = "കാത്തിരിക്കുന്നു"
+# en: skipped
+is_skipped = "ഒഴിവാക്കി"
+# en: did not work
+did_not_work = "നടന്നില്ല"
+# en: new
+is_new = "പുതിയത്"
+# en: Done
+marked_done = "പൂർത്തിയായി"
+# en: Goes on
+marked_goes_on = "നടക്കുന്നു"
+# en: Not done
+marked_not_done = "ചെയ്തിട്ടില്ല"
+
+[macos]
+# en: It listens until you mute it. Your voice stays on this Mac.
+microphone = "നിങ്ങൾ മ്യൂട്ട് ചെയ്യുന്നതുവരെ ഇത് കേട്ടുകൊണ്ടിരിക്കും. നിങ്ങളുടെ ശബ്ദം ഈ Mac-ൽ തന്നെ തുടരും."
+# en: When your speech setting cannot transcribe a push to talk, Dardo uses Apple's speech recognition on this Mac. Nothing is sent for it.
+speech = "കീകൾ അമർത്തിപ്പിടിച്ച് നിങ്ങൾ പറയുന്നത് എഴുതിയെടുക്കാൻ നിങ്ങളുടെ സ്പീച്ച് സെറ്റിംഗിന് കഴിയാത്തപ്പോൾ, Dardo ഈ Mac-ലെ Apple സ്പീച്ച് റെക്കഗ്നിഷൻ ഉപയോഗിക്കും. അതിനായി ഒന്നും അയയ്ക്കില്ല."
+# en: Dardo looks at your screen so it can see what you ask about and check its own work.
+screen = "നിങ്ങൾ ചോദിക്കുന്നത് കാണാനും സ്വന്തം ജോലി പരിശോധിക്കാനും Dardo നിങ്ങളുടെ സ്ക്രീൻ നോക്കുന്നു."
+# en: Dardo uses Accessibility to press buttons and type in apps for you, and to stop the moment you touch the mouse or keyboard.
+accessibility = "ആപ്പുകളിൽ നിങ്ങൾക്കായി ബട്ടണുകൾ അമർത്താനും ടൈപ്പ് ചെയ്യാനും, നിങ്ങൾ മൗസിലോ കീബോർഡിലോ തൊട്ടാലുടൻ നിർത്താനും Dardo Accessibility ഉപയോഗിക്കുന്നു."
 
 [menu]
 # en: Settings…

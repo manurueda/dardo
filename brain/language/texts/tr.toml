@@ -30,7 +30,7 @@ hear = "Sizi duyabilsin"
 # en: Click and type for you
 act = "Sizin yerinize tıklayıp yazabilsin"
 # en: See your screen
-see = "Ekranınızı görebilsin"
+see = "Ekranı görebilsin"
 # en: What is sent
 what_is_sent = "Neler gönderiliyor"
 
@@ -92,6 +92,21 @@ open_the_settings = "Ayarları aç"
 # en: Quit
 quit = "Çık"
 
+# en: Tokens today
+tokens = "Bugün"
+# en: {read} in, {written} out
+tokens_used = "{read} token okudu, {written} yazdı"
+# en: {read} in, {written} out, about {cost}
+tokens_used_and_cost = "{read} token okudu, {written} yazdı, yaklaşık {cost}"
+# en: ${number}
+tokens_cost = "{number} $"
+# en: {tokens} of what it read came from the cache.
+tokens_cached = "Okuduklarının {tokens} kadarı önbellekten geldi."
+# en: At API prices.
+tokens_price = "API fiyatlarıyla."
+# en: At API prices. Your plan covers it.
+tokens_price_on_a_plan = "API fiyatlarıyla. Aboneliğiniz bunu kapsıyor."
+
 [light]
 # en: Lit: I hear you
 hears = "Yanıyor: sizi duyuyorum"
@@ -150,6 +165,14 @@ no_sound = "Mikrofondan ses gelmiyor"
 microphone_stopped.short = "Mikrofon durdu"
 # en: The microphone stopped: {why}.
 microphone_stopped.full = "Mikrofon durdu: {why}."
+# en: it is gone
+microphone_is_gone = "artık yok"
+# en: it does not open
+microphone_is_shut = "açılmıyor"
+# en: no sound comes from it
+microphone_is_silent = "ondan ses gelmiyor"
+# en: it gives sound in a format of its own
+microphone_is_strange = "sesi kendine özgü bir biçimde veriyor"
 # en: Live waits for the microphone
 waits_for_microphone.short = "Dinleme, mikrofonu bekliyor"
 # en: The microphone stopped: {why}. Live goes on when it is back.
@@ -160,6 +183,12 @@ waits_for_speech_model.short = "Dinleme, konuşma modelini bekliyor"
 waits_for_speech_model.full = "Konuşma modeli indiriliyor. Bu Mac, söylediklerinizi bu modelle yazıya döker."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Konuşma modeli indirilemedi: {why}. Kendiliğimden yeniden deneyeceğim."
+# en: it needs {gigabytes} GB of free space on the disk
+speech_model_needs_room = "diskte {gigabytes} GB boş yer gerekiyor"
+# en: the connection broke
+speech_model_was_cut_off = "bağlantı koptu"
+# en: what came was not the model
+speech_model_was_another = "gelen şey model değildi"
 # en: Live stopped
 live_stopped = "Dinleme durdu"
 # en: No model runs Live
@@ -174,6 +203,10 @@ keeps_voice_because = "Dinleme açık olsa sesinizi {live} duyardı; siz ise ses
 on_a_call = "{who} mikrofonu kullanıyor"
 # en: {who} uses the microphone. I'll listen again after that.
 hears_after_the_call = "{who} mikrofonu kullanıyor. Bitince yeniden dinleyeceğim."
+# en: A call
+a_call = "Bir görüşme"
+# en: Another app
+another_app = "Başka bir uygulama"
 
 # en: Listening
 listening = "Dinliyorum"
@@ -249,6 +282,29 @@ needs_an_account = "Dardo, Claude Code ile düşünür. Claude aboneliğinizle g
 # en: {why} Dardo thinks with Claude Code, which needs a paid Claude plan. Sign in again.
 did_not_sign_in = "{why} Dardo, Claude Code ile düşünür ve bunun için ücretli bir Claude aboneliği gerekir. Yeniden giriş yapın."
 
+# en: Dardo does not find it.
+not_found = "Dardo onu bulamıyor."
+# en: There is no bash here.
+no_bash = "Burada bash yok."
+# en: Its installer ended without it.
+ended_without_it = "Yükleyici, onu yüklemeden kapandı."
+# en: This Mac does not reach claude.ai.
+unreachable = "Bu Mac claude.ai adresine ulaşamıyor."
+# en: It takes too long.
+too_slow = "Çok uzun sürüyor."
+# en: It does not start: {why}.
+does_not_start = "Başlamıyor: {why}."
+# en: Nobody signed in.
+nobody_signed_in = "Kimse giriş yapmadı."
+# en: Its installer says: {said}
+installer_says = "Yükleyici şunu diyor: {said}"
+# en: Its installer does not say why.
+installer_does_not_say = "Yükleyici nedenini söylemiyor."
+# en: Claude Code says: {said}
+says = "Claude Code şunu diyor: {said}"
+# en: Claude Code does not say why.
+does_not_say = "Claude Code nedenini söylemiyor."
+
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
 none_came = "macOS, Dardo’nun ekranınızı görmesine izin veriyor ama ekrandan hiç görüntü gelmedi."
@@ -272,6 +328,15 @@ asked_again = "macOS ekranı kaydedemedi, ben de yeniden istedim"
 
 # en: I see your screen now.
 sees_now = "Artık ekranınızı görüyorum."
+
+# en: macOS could not record the screen. Quit and open Dardo again.
+record_failed = "macOS ekranı kaydedemedi. Dardo’dan çıkıp onu yeniden açın."
+# en: The app that Dardo looks at shows no window.
+no_window = "Dardo’nun baktığı uygulama hiçbir pencere göstermiyor."
+# en: The app that Dardo looks at is closed.
+app_ended = "Dardo’nun baktığı uygulama kapalı."
+# en: macOS stopped it: {says}
+record_stopped = "macOS bunu durdurdu: {says}"
 
 # en: Allow Accessibility to share the screen
 needs_accessibility = "Ekranı paylaşmak için Erişilebilirlik’e izin verin"
@@ -372,7 +437,7 @@ pages = "Sayfalar"
 # en: Learn
 learn = "Öğrenin"
 # en: What you can say
-say = "Neler söyleyebilirsiniz"
+say = "Ne söyleyebilirsiniz"
 # en: What’s new
 news = "Yenilikler"
 
@@ -390,7 +455,7 @@ settings = "Ayarlar"
 # en: General
 general = "Genel"
 # en: Before it acts
-before_it_acts = "Bir şey yapmadan önce"
+before_it_acts = "Yapmadan önce"
 # en: Privacy
 privacy = "Gizlilik"
 
@@ -399,7 +464,7 @@ up_to_date = "{version}, güncel"
 # en: {version}, could not check
 not_checked = "{version}, denetlenemedi"
 # en: Updating to {version}
-updating = "{version} sürümüne güncelleniyor"
+updating = "{version} yükleniyor"
 # en: {version} is out, get it
 is_out = "{version} çıktı, indirin"
 # en: Its home on GitHub
@@ -430,6 +495,10 @@ large = "Büyük"
 extra_large = "Çok büyük"
 # en: Open at login
 at_login = "Oturum açıldığında aç"
+# en: Could not turn it on: {why}
+at_login_stays_off = "Açılamadı: {why}"
+# en: Could not turn it off: {why}
+at_login_stays_on = "Kapatılamadı: {why}"
 # en: Approve it in System Settings > General > Login Items
 approve_login = "Sistem Ayarları > Genel > Oturum Açma Öğeleri ve Genişletmeler bölümünde onaylayın"
 # en: Let other programs use Dardo
@@ -499,6 +568,12 @@ read_what_is_sent = "Nelerin gönderildiğini oku"
 add_a_word = "Sözcük ekle"
 # en: Add a shortcut
 add_a_shortcut = "Kestirme ekle"
+# en: When I say {says}, {means}
+when_i_say = "{says} dediğimde, {means}"
+# en: mail
+like_says = "mail"
+# en: open Gmail
+like_means = "Gmail’i aç"
 # en: Write it like this: {example}
 write_like = "Şöyle yazın: {example}"
 # en: “One”, “two”, “three” …
@@ -548,11 +623,15 @@ took = "Süre"
 control_twice = "İki kez Control"
 # en: Esc twice
 esc_twice = "İki kez Esc"
+# en: {key} twice
+twice = "İki kez {key}"
 
 # en: Mute and unmute
 mutes = "Dinlemeyi kapat ve aç"
 # en: Other keys…
 others = "Başka tuşlar…"
+# en: Press {drawn_keys}
+press = "Şuna basın: {drawn_keys}"
 # en: Cancel
 cancel = "Vazgeç"
 # en: Press Control twice to mute, and twice again to unmute. To say one thing while muted, keep it down the second time.
@@ -700,6 +779,8 @@ not_understood = "Anlaşılmadı"
 without_words = "Sözsüz"
 # en: {who}: {said}
 who_said = "{who}: {said}"
+# en: Another program
+another_program = "Başka bir program"
 # en: {count} hidden letter
 hidden.one = "{count} gizli harf"
 # en: {count} hidden letters
@@ -904,6 +985,553 @@ seconds = "{number} sn."
 minutes = "{number} dk."
 # en: {number} h
 hours = "{number} sa."
+
+[asks]
+# en: Close this tab
+close_tab = "Bu sekmeyi kapatacağım"
+# en: Close the window
+close_window = "Pencereyi kapatacağım"
+# en: Close all windows
+close_windows = "Tüm pencereleri kapatacağım"
+# en: Quit {app}
+quit = "{app} uygulamasını kapatacağım"
+# en: Quit this app
+quit_this = "Bu uygulamayı kapatacağım"
+
+# en: Delete {it}
+delete = "Şunu sileceğim: {it}"
+# en: Delete it
+delete_it = "Bunu sileceğim"
+# en: Delete what is selected
+delete_selected = "Seçili olanı sileceğim"
+# en: Delete the text
+delete_text = "Metni sileceğim"
+# en: Remove {it}
+remove = "Şunu kaldıracağım: {it}"
+# en: Remove it
+remove_it = "Bunu kaldıracağım"
+# en: Empty the trash
+empty_trash = "Çöp Sepeti’ni boşaltacağım"
+
+# en: Pay {amount}
+pay = "{amount} ödeyeceğim"
+# en: Pay {amount} to {who}
+pay_to = "{amount} ödeyeceğim (alıcı: {who})"
+# en: Make the payment
+pay_it = "Ödemeyi yapacağım"
+# en: Buy it
+buy_it = "Bunu satın alacağım"
+# en: Place the order
+order_it = "Siparişi vereceğim"
+
+# en: Send {amount}
+send = "{amount} göndereceğim"
+# en: Send it
+send_it = "Bunu göndereceğim"
+# en: Send the mail
+send_mail = "E-postayı göndereceğim"
+# en: Send the message
+send_message = "Mesajı göndereceğim"
+# en: Send the message to {who}
+send_message_to = "Mesajı göndereceğim (alıcı: {who})"
+# en: Send the money
+send_money = "Parayı göndereceğim"
+# en: Send what is in {field}
+send_written = "{field} alanında yazanı göndereceğim"
+# en: Publish it
+publish = "Bunu yayımlayacağım"
+
+# en: Run {command}
+run = "Şunu çalıştıracağım: {command}"
+# en: Run the command
+run_written = "Komutu çalıştıracağım"
+
+# en: Sign in
+sign_in = "Giriş yapacağım"
+# en: Type your password
+type_password = "Parolanızı yazacağım"
+# en: Cancel the subscription
+leave = "Aboneliği iptal edeceğim"
+
+# en: Press {it}
+press = "Şuna basacağım: {it}"
+# en: Press something in {place}
+press_near = "{place} içinde bir şeye basacağım"
+# en: Confirm what is on the screen
+confirm = "Ekrandakini onaylayacağım"
+# en: Press something without a name
+press_unnamed = "Adı olmayan bir şeye basacağım"
+# en: Press something that may delete
+may_delete = "Silme başlatabilecek bir şeye basacağım"
+# en: Press something that may pay
+may_pay = "Ödeme başlatabilecek bir şeye basacağım"
+# en: Press something that may send
+may_send = "Gönderim başlatabilecek bir şeye basacağım"
+
+# en: Turn on {it}
+turn_on = "Şu seçeneği açacağım: {it}"
+# en: Turn off {it}
+turn_off = "Şu seçeneği kapatacağım: {it}"
+
+# en: Open {it}
+open = "Şunu açacağım: {it}"
+# en: Open the menu of {it}
+open_menu = "Şunun menüsünü açacağım: {it}"
+# en: Open the Run box
+open_run = "Çalıştır penceresini açacağım"
+# en: Drop it on {it}
+drop = "Şunun üzerine bırakacağım: {it}"
+# en: Type {text}
+types = "Şunu yazacağım: {text}"
+# en: Use a keyboard shortcut
+shortcut = "Bir klavye kestirmesi kullanacağım"
+# en: Go on
+go_on = "Devam edeceğim"
+
+# en: {does} in {place}
+in_place = "{does} ({place} içinde)"
+# en: {does} and send it
+and_send = "{does}, sonra göndereceğim"
+# en: {does} in Dardo
+in_dardo = "{does} (Dardo’da)"
+
+# en: {does}?
+asked = "{does}, olur mu?"
+# en: {question} Say {pays}
+pay_first = "{question} {pays} (evet, öde) deyin"
+# en: To pay, say {pays}. {question}
+pay_again = "Ödemem için {pays} (evet, öde) deyin. {question}"
+# en: To pay, say {pays}
+to_pay = "Ödemem için {pays} (evet, öde) deyin"
+# en: I paid nothing: the payment is no longer on the screen.
+nothing_paid = "Hiçbir ödeme yapmadım: ödeme artık ekranda değil."
+
+# en: I heard {heard}. {question}
+heard = "Şunu duydum: {heard}. {question}"
+# en: {yes} or {no}?
+yes_or_no = "{yes} (evet) ya da {no} (hayır)?"
+
+# en: Forget all that you told me to remember?
+forget_all = "Hatırlamamı istediğiniz her şeyi unutayım mı?"
+
+[messages]
+# en: {count} message. Shall I send it?
+send.one = "{count} mesaj. Göndereyim mi?"
+# en: {count} messages. Shall I send them?
+send.other = "{count} mesaj. Göndereyim mi?"
+# en: {count} message is left. Shall I send it?
+left.one = "{count} mesaj kaldı. Göndereyim mi?"
+# en: {count} messages are left. Shall I send them?
+left.other = "{count} mesaj kaldı. Göndereyim mi?"
+# en: {count} message is left, to {who}. Shall I send it?
+left_to.one = "{count} mesaj kaldı (alıcı: {who}). Göndereyim mi?"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.other = "{count} mesaj kaldı (alıcılar: {who}). Göndereyim mi?"
+# en: An account can be limited for writing nearly the same to many strangers.
+to_many = "Bir hesap, tanımadığı çok sayıda kişiye neredeyse aynı şeyi yazarsa kısıtlanabilir."
+# en: The message still waits. Shall I send it?
+still_waits = "Mesaj hâlâ bekliyor. Göndereyim mi?"
+# en: The messages still wait. Shall I send them?
+still_wait = "Mesajlar hâlâ bekliyor. Göndereyim mi?"
+
+[counts]
+# en: {done} of {count} step done
+steps.one = "{count} adımın {done} tanesi yapıldı"
+# en: {done} of {count} steps done
+steps.other = "{count} adımın {done} tanesi yapıldı"
+# en: {done} of {count} message sent
+messages.one = "{count} mesajın {done} tanesi gönderildi"
+# en: {done} of {count} messages sent
+messages.other = "{count} mesajın {done} tanesi gönderildi"
+
+# en: {count} skipped
+skipped.one = "{count} tanesi atlandı"
+# en: {count} skipped
+skipped.other = "{count} tanesi atlandı"
+# en: {count} did not work
+failed.one = "{count} tanesi olmadı"
+# en: {count} did not work
+failed.other = "{count} tanesi olmadı"
+# en: {count} not done
+not_done.one = "{count} tanesi yapılmadı"
+# en: {count} not done
+not_done.other = "{count} tanesi yapılmadı"
+# en: {count} not sent
+not_sent.one = "{count} tanesi gönderilmedi"
+# en: {count} not sent
+not_sent.other = "{count} tanesi gönderilmedi"
+# en: {how_many}: {names}
+which = "{how_many}: {names}"
+# en: {names} ({why})
+because = "{names} ({why})"
+# en: {counts}.
+all = "{counts}."
+# en: Say “go on” and I go on from there.
+go_on = "“go on” (devam et) derseniz oradan devam ederim."
+
+[not_done]
+# en: {title} did not run: {why}
+did_not_run = "{title} yapılmadı: {why}"
+
+# en: the field does not take the keys
+field_takes_no_keys = "alana klavyeyle yazılamıyor"
+# en: Claude Code has not reacted to the last answer yet
+no_reaction = "Claude Code son yanıta henüz tepki vermedi"
+# en: the app asks something first
+asks_first = "uygulama önce bir şey soruyor"
+# en: it would bring its app to the front
+comes_to_the_front = "bu, uygulamasını öne getirirdi"
+# en: this app cannot do that
+cannot_do_that = "bu uygulama bunu yapamıyor"
+# en: Claude Code is compacting its conversation
+compacting = "Claude Code konuşmasını özetliyor"
+# en: the clipboard did not take it
+not_copied = "pano bunu kabul etmedi"
+# en: there are too many drawings already
+too_many_drawings = "zaten çok fazla çizim var"
+# en: nothing is drawn over a password
+over_a_password = "parolanın üzerine hiçbir şey çizilmez"
+# en: it is disabled right now
+disabled = "şu anda etkin değil"
+# en: Guide mode never acts; switch to Background or Drive to run it
+guide_mode = "Guide modu hiçbir zaman bir şey yapmaz; yapması için Background ya da Drive moduna geçin"
+# en: interrupted
+interrupted = "yarıda kesildi"
+# en: that mode is not available
+no_such_mode = "bu mod kullanılamıyor"
+# en: no menu has that
+no_such_command = "hiçbir menüde böyle bir şey yok"
+# en: the terminal does not show the text
+not_shown = "terminal metni göstermiyor"
+# en: nothing there has these words
+no_such_words = "orada bu sözcüklerin geçtiği bir şey yok"
+# en: no tab or window by that name
+no_such_tab = "bu adda bir sekme ya da pencere yok"
+# en: there is only {count} tab
+only_tabs.one = "yalnızca {count} sekme var"
+# en: there are only {count} tabs
+only_tabs.other = "yalnızca {count} sekme var"
+# en: there is no app to do it in
+no_app = "bunun yapılacağı bir uygulama yok"
+# en: it is still open
+still_open = "hâlâ açık"
+# en: it does not reach an app in the background
+not_behind = "arka plandaki bir uygulamaya ulaşmıyor"
+# en: the tab is not where it was dropped
+not_moved = "sekme bırakıldığı yerde değil"
+# en: nobody can tell whether the text is there
+not_seen = "metnin orada olup olmadığı bilinmiyor"
+# en: no app asks anything
+nothing_asks = "hiçbir uygulama bir şey sormuyor"
+# en: this session only acts in its target app
+another_app = "bu oturum yalnızca kendi uygulamasında çalışıyor"
+# en: that place is covered, or outside of the app
+covered = "o nokta örtülü ya da uygulamanın dışında"
+# en: it did not open
+did_not_open = "açılmadı"
+# en: check the link or mail address
+wrong_address = "bağlantıyı ya da e-posta adresini denetleyin"
+# en: the address is too long
+long_address = "adres çok uzun"
+# en: no app, folder or file by that name
+not_found = "bu adda bir uygulama, klasör ya da dosya yok"
+# en: only HTTP, HTTPS and mailto drafts are supported
+other_links = "yalnızca HTTP, HTTPS ve mailto taslakları destekleniyor"
+# en: it takes too long to open
+slow_to_open = "açılması çok uzun sürüyor"
+# en: the field does not show the new text
+not_replaced = "alanda yeni metin görünmüyor"
+# en: the text in the field cannot be selected
+not_selected = "alandaki metin seçilemiyor"
+# en: the screen changed; try again
+screen_changed = "ekran değişti; yeniden deneyin"
+# en: the text is still in its field
+still_there = "metin hâlâ alanında duruyor"
+# en: it did not come to the front
+not_in_front = "öne gelmedi"
+# en: another app came to the front
+another_app_came = "başka bir uygulama öne geldi"
+# en: its app is not in front
+app_not_in_front = "uygulaması önde değil"
+
+# en: click where the text goes, and say it again
+no_place = "metnin gireceği yere tıklayın ve yeniden söyleyin"
+# en: I see no button of that name, or more than one
+no_button = "bu adda bir düğme görmüyorum ya da birden çok görüyorum"
+# en: I see no switch of that name, or more than one
+no_switch = "bu adda bir anahtar görmüyorum ya da birden çok görüyorum"
+# en: stopped
+stopped = "durduruldu"
+# en: blocked by the safety gate
+denied = "güvenlik denetimi engelledi"
+# en: you said something else
+answered = "başka bir şey söylediniz"
+
+# en: Point at what to click, then hold the talk keys and say “click”: the pointer is not over the screen Dardo sees.
+no_pointer = "İmleci tıklanacak şeyin üzerine getirin, konuşma tuşlarını basılı tutup “click” (tıkla) deyin: imleç, Dardo’nun gördüğü ekranın üzerinde değil."
+# en: No picture of the screen came, so I could not do that.
+no_picture = "Ekrandan hiç görüntü gelmedi, bu yüzden bunu yapamadım."
+# en: Nothing was done: the app has stopped sending the screen.
+held = "Hiçbir şey yapılmadı: uygulama ekranı göndermeyi bıraktı."
+# en: You went on elsewhere, so I did not type this.
+went_on = "Başka bir yere geçtiniz, bu yüzden bunu yazmadım."
+
+[shortcuts]
+# en: Got it. Say **{says}** any time.
+got_it = "Tamam. İstediğiniz zaman **{says}** deyin."
+# en: {says} means {means}. Change it?
+change_it = "{says} şu demek: {means}. Değiştireyim mi?"
+# en: {says} already means {means}.
+already_means = "{says} zaten şu demek: {means}."
+# en: {says} already does something else, so pick another word.
+does_something_else = "{says} zaten başka bir iş yapıyor, bu yüzden başka bir sözcük seçin."
+
+[gave_up]
+# en: I did the same three times and got nowhere, so I stopped.
+same_thing = "Aynı şeyi üç kez yaptım ama bir yere varamadım, bu yüzden durdum."
+# en: What I want to press keeps moving or is gone, so I stopped.
+moves = "Basmak istediğim şey sürekli yer değiştiriyor ya da kayboldu, bu yüzden durdum."
+# en: What I have to press stays grey, so I stopped.
+is_grey = "Basmam gereken şey hep gri kalıyor, bu yüzden durdum."
+# en: I do not find what I need there, so I stopped.
+is_missing = "Bana gerekeni orada bulamıyorum, bu yüzden durdum."
+# en: The text that I write does not get into its field, so I stopped.
+takes_no_text = "Yazdığım metin alanına girmiyor, bu yüzden durdum."
+# en: The text does not go out of its field, so I stopped.
+stays_there = "Metin bulunduğu alandan çıkmıyor, bu yüzden durdum."
+# en: What I was waiting for did not come, so I stopped.
+never_comes = "Beklediğim şey gelmedi, bu yüzden durdum."
+# en: Nothing that I tried there worked, so I stopped.
+nothing_works = "Orada denediğim hiçbir şey işe yaramadı, bu yüzden durdum."
+# en: Stopped after {count} step.
+steps.one = "{count} adımdan sonra durdum."
+# en: Stopped after {count} steps.
+steps.other = "{count} adımdan sonra durdum."
+# en: It took too long, so I stopped.
+too_late = "Çok uzun sürdü, bu yüzden durdum."
+# en: A step did not work, so I stopped.
+a_step_failed = "Bir adım olmadı, bu yüzden durdum."
+# en: I no longer see the screen, so I stopped.
+sees_nothing = "Artık ekranı görmüyorum, bu yüzden durdum."
+# en: Something broke, so I stopped.
+broke = "Bir şey bozuldu, bu yüzden durdum."
+# en: I could not confirm that it is done.
+unverified = "Yapıldığını doğrulayamadım."
+# en: Not verified: {claim}
+not_verified = "Doğrulanmadı: {claim}"
+
+# en: The model gave no answer to that. Try saying it another way.
+no_answer = "Model buna yanıt vermedi. Başka türlü söylemeyi deneyin."
+# en: The model failed: {cause}
+model_failed = "Model hata verdi: {cause}"
+# en: Check your key for this service.
+check_the_key = "Bu hizmet için kullandığınız anahtarı denetleyin."
+# en: Wait a minute, then try again.
+wait_a_minute = "Bir dakika bekleyin, sonra yeniden deneyin."
+# en: Try again in a minute.
+try_in_a_minute = "Bir dakika sonra yeniden deneyin."
+# en: Check your connection or proxy, then try again.
+check_the_connection = "Bağlantınızı ya da proxy’yi denetleyin, sonra yeniden deneyin."
+# en: Try again, or pick another model.
+pick_another_model = "Yeniden deneyin ya da başka bir model seçin."
+# en: The model on this computer is too slow: pick a smaller model.
+slow_model = "Bu bilgisayardaki model çok yavaş: daha küçük bir model seçin."
+# en: The model on this computer is too slow for this screenshot size: start the Linux client with --max-width 1280 to send smaller screenshots, or pick a smaller model.
+slow_model_on_linux = "Bu bilgisayardaki model, bu boyuttaki ekran resimleri için çok yavaş: daha küçüklerini göndermek için Linux istemcisini --max-width 1280 ile başlatın ya da daha küçük bir model seçin."
+
+[meanwhile]
+# en: I heard you. Claude is slow.
+slow = "Sizi duydum. Claude yavaş yanıt veriyor."
+# en: No internet. I'll go on when it's back.
+offline = "İnternet yok. İnternet gelince devam edeceğim."
+# en: Stopped
+stopped = "Durduruldu"
+# en: Say {drawn_word} to cancel
+say_to_cancel = "Vazgeçmek için {drawn_word} deyin"
+# en: Press {drawn_keys} to cancel
+press_to_cancel = "Vazgeçmek için şuna basın: {drawn_keys}"
+# en: Canceled
+canceled = "Vazgeçildi"
+
+# en: Claude Code is busy: it is in the queue and goes by itself.
+queued = "Claude Code meşgul: mesajınız sırada, kendiliğinden gidecek."
+# en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
+compacting = "Claude Code konuşmayı özetliyor ve bitirene kadar hiçbir şey okumuyor. Bitirince mesajınız kendiliğinden gider, ben de size söylerim."
+# en: It has not gone yet: Claude Code still has it in the box.
+not_gone = "Henüz gitmedi: hâlâ Claude Code’un yazı kutusunda."
+# en: I have answered, but Claude Code has not reacted yet.
+no_reaction = "Yanıt verdim ama Claude Code henüz tepki vermedi."
+# en: Claude Code has your message now.
+gone = "Mesajınız artık Claude Code’da."
+
+# en: It is open.
+is_open = "Uygulama açık."
+# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
+is_open_behind = "Uygulama açık ama pencerelerinizin arkasında. Görmek için Dardo’nun menüsünde “Pencerelerimin arkasında çalış” seçeneğini kapatın."
+
+# en: I copied a picture to your clipboard. It replaced what you had copied before.
+copied_a_picture = "Panonuza bir görüntü kopyaladım. Daha önce kopyaladığınız şeyin yerini aldı."
+
+# en: Nothing failed, so I send nothing.
+nothing_failed = "Başarısız olan bir şey yok, bu yüzden bir şey göndermiyorum."
+# en: It’s public. Read it, then press Create.
+read_the_report = "Rapor herkese açık. Okuyun, sonra Create düğmesine basın."
+
+[went_wrong]
+# en: Took too long, so I stopped
+too_slow = "Çok uzun sürdü, bu yüzden durdum"
+# en: Stuck on the same step, so I stopped
+same_step = "Aynı adımda takıldım, bu yüzden durdum"
+# en: Ran out of steps before finishing
+many_steps = "İş bitmeden adımlar tükendi"
+# en: Done, but I could not confirm it
+not_confirmed = "Yapıldı ama doğrulayamadım"
+# en: That command did not run
+did_not_run = "Bu komut çalıştırılmadı"
+# en: Another agent is acting
+another_agent = "Başka bir Dardo çalışıyor"
+# en: I could not begin
+cannot_begin = "Başlayamadım"
+# en: I could not hear that
+not_heard = "Bunu duyamadım"
+# en: This model only replays a script
+only_a_script = "Bu model yalnızca hazır metni yineler"
+# en: That did not work
+did_not_work = "Bu olmadı"
+
+[refused]
+# en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
+another_agent = "Bu bilgisayarda başka bir Dardo çalışıyor. Önce onu durdurun (iki kez Esc ya da uygulamadaki Durdur), sonra yeniden deneyin."
+# en: Dardo cannot write in your home folder ({why}), so it does nothing. Make it writable, then try again.
+home_is_closed = "Dardo ana klasörünüze yazamıyor ({why}), bu yüzden hiçbir şey yapmıyor. Klasöre yazılmasına izin verin, sonra yeniden deneyin."
+# en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
+only_a_script = "Bu model yalnızca hazır metni yineler, onu da deneme çalıştırmasında yapar. ~/.config/dardo/config.toml dosyasında provider için gerçek bir model yazın."
+
+[hearing]
+# en: No speech heard
+nothing = "Konuşma duyulmadı"
+# en: No audio: hold the talk keys
+no_sound = "Ses yok: konuşma tuşlarını basılı tutun"
+# en: Still transcribing, try again
+still_busy = "Hâlâ yazıya döküyorum, yeniden deneyin"
+# en: Too long ({seconds} s). Say it in parts.
+too_long = "Çok uzun ({seconds} sn.). Bölerek söyleyin."
+# en: I heard you, but could not start it.
+not_started = "Sizi duydum ama başlatamadım."
+# en: No key for the speech service.
+no_key = "Konuşma hizmeti için anahtar yok."
+# en: The talk keys have no speech model.
+no_model = "Konuşma tuşlarının konuşma modeli yok."
+# en: On-device speech failed. Say it again.
+local_failed = "Mac sizi anlayamadı. Yeniden söyleyin."
+# en: Transcription failed. Say it again.
+failed = "Yazıya dökülemedi. Yeniden söyleyin."
+# en: Transcription failed (HTTP {code}).
+answered = "Yazıya dökülemedi (HTTP {code})."
+# en: Speech service timed out. Try again.
+timed_out = "Hizmet yanıt vermedi. Yeniden deneyin."
+# en: Cannot reach the speech service.
+unreachable = "Konuşma hizmetine ulaşılamıyor."
+# en: Speech service connection failed.
+lost = "Konuşma hizmetiyle bağlantı koptu."
+
+[terminal]
+# en: {what} in {seconds} s. Type {no} to stop it.
+goes_by_itself = "{what} ({seconds} sn. içinde). Durdurmak için {no} (hayır) yazın."
+# en: {question} or {no}:
+pay_or_no = "{question} ya da {no} (hayır):"
+# en: {question} {yes} or {no}:
+yes_or_no = "{question} {yes} (evet) ya da {no} (hayır):"
+# en: Type {yes} or {no}.
+type_yes_or_no = "{yes} (evet) ya da {no} (hayır) yazın."
+# en: Click the window that it works in. It goes on in {seconds} s.
+go_back = "Çalıştığı pencereye tıklayın. {seconds} sn. içinde devam eder."
+# en: not done: the window that it works in did not come back to the front
+did_not_go_back = "yapılmadı: çalıştığı pencere yeniden öne gelmedi"
+# en: It stopped because you used the mouse or the keyboard.
+took_over = "Fareyi ya da klavyeyi kullandığınız için durdu."
+
+[on_screen]
+# en: Dismiss it (Esc)
+dismiss_failure = "Kapat (Esc)"
+# en: Dismiss the answer (Esc)
+dismiss_answer = "Yanıtı kapat (Esc)"
+# en: Copy the answer
+copy_answer = "Yanıtı kopyala"
+# en: Opens GitHub with what happened written there, for you to read and send
+opens_github = "GitHub’ı açar; olanlar oraya yazılmıştır, siz okuyup gönderirsiniz"
+# en: Dismiss the list
+dismiss_list = "Listeyi kapat"
+# en: Hide it (Dardo still does it)
+hide_list = "Gizle (Dardo işe devam eder)"
+# en: Erase this drawing
+erase = "Bu çizimi sil"
+# en: Erase drawings in this window
+erase_in_window = "Bu penceredeki çizimleri sil"
+# en: Erase all drawings
+erase_all = "Tüm çizimleri sil"
+
+[spoken]
+# en: Dardo: {says}
+dardo = "Dardo: {says}"
+# en: Dardo: {says}. {more}
+dardo_and_more = "Dardo: {says}. {more}"
+# en: Dardo is idle
+idle = "Dardo şu anda bir şey yapmıyor"
+# en: Stop
+stop = "Durdur"
+# en: Cancel
+cancel = "Vazgeç"
+# en: Yes
+yes = "Evet"
+# en: No
+no = "Hayır"
+
+# en: What did not work
+failure = "Başarısız olan"
+# en: Dardo's answer
+answer = "Dardo’nun yanıtı"
+# en: Dardo's list
+list = "Dardo’nun listesi"
+# en: What was on the screen
+picture = "Ekranda ne vardı"
+# en: Dardo note: {says}
+note = "Dardo’nun notu: {says}"
+
+# en: To do: {what}
+to_do = "Yapılacak: {what}"
+# en: Done: {what}
+done = "Yapıldı: {what}"
+# en: {what}, {how_far}
+line = "{what}, {how_far}"
+# en: done
+is_done = "yapıldı"
+# en: in progress
+goes_on = "sürüyor"
+# en: waiting
+waits = "bekliyor"
+# en: skipped
+is_skipped = "atlandı"
+# en: did not work
+did_not_work = "olmadı"
+# en: new
+is_new = "yeni"
+# en: Done
+marked_done = "Yapıldı"
+# en: Goes on
+marked_goes_on = "Sürüyor"
+# en: Not done
+marked_not_done = "Yapılmadı"
+
+[macos]
+# en: It listens until you mute it. Your voice stays on this Mac.
+microphone = "Siz dinlemeyi kapatana kadar dinler. Sesiniz bu Mac’te kalır."
+# en: When your speech setting cannot transcribe a push to talk, Dardo uses Apple's speech recognition on this Mac. Nothing is sent for it.
+speech = "Seçtiğiniz konuşma modeli söylediklerinizi yazıya dökemezse Dardo, bu Mac’te Apple’ın konuşma tanıma özelliğini kullanır. Bunun için hiçbir şey gönderilmez."
+# en: Dardo looks at your screen so it can see what you ask about and check its own work.
+screen = "Dardo, sorduğunuz şeyi görmek ve kendi işini denetlemek için ekranınıza bakar."
+# en: Dardo uses Accessibility to press buttons and type in apps for you, and to stop the moment you touch the mouse or keyboard.
+accessibility = "Dardo, uygulamalarda sizin yerinize düğmelere basmak ve yazmak, fareye ya da klavyeye dokunduğunuz anda da durmak için Erişilebilirlik’i kullanır."
 
 [menu]
 # en: Settings…

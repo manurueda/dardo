@@ -92,6 +92,21 @@ open_the_settings = "அமைப்புகளைத் திற"
 # en: Quit
 quit = "வெளியேறு"
 
+# en: Tokens today
+tokens = "இன்றைய டோக்கன்கள்"
+# en: {read} in, {written} out
+tokens_used = "{read} படித்தது, {written} எழுதியது"
+# en: {read} in, {written} out, about {cost}
+tokens_used_and_cost = "{read} படித்தது, {written} எழுதியது, சுமார் {cost}"
+# en: ${number}
+tokens_cost = "${number}"
+# en: {tokens} of what it read came from the cache.
+tokens_cached = "படித்ததில் {tokens} தற்காலிகச் சேமிப்பிலிருந்து (cache) வந்தவை."
+# en: At API prices.
+tokens_price = "API விலைகளின்படி."
+# en: At API prices. Your plan covers it.
+tokens_price_on_a_plan = "API விலைகளின்படி. இது உங்கள் பிளானிலேயே அடங்கும்."
+
 [light]
 # en: Lit: I hear you
 hears = "லைட் எரிகிறது: நீங்கள் சொல்வது எனக்குக் கேட்கிறது"
@@ -150,6 +165,14 @@ no_sound = "மைக்கிலிருந்து ஒலி வரவில
 microphone_stopped.short = "மைக் நின்றுவிட்டது"
 # en: The microphone stopped: {why}.
 microphone_stopped.full = "மைக் நின்றுவிட்டது: {why}."
+# en: it is gone
+microphone_is_gone = "அதைக் காணவில்லை"
+# en: it does not open
+microphone_is_shut = "அது இயங்கவில்லை"
+# en: no sound comes from it
+microphone_is_silent = "அதிலிருந்து ஒலி வரவில்லை"
+# en: it gives sound in a format of its own
+microphone_is_strange = "அது தன் சொந்த ஃபார்மட்டில் ஒலியைத் தருகிறது"
 # en: Live waits for the microphone
 waits_for_microphone.short = "மைக்குக்காகக் காத்திருக்கிறது"
 # en: The microphone stopped: {why}. Live goes on when it is back.
@@ -160,6 +183,12 @@ waits_for_speech_model.short = "பேச்சு மாடலுக்கா�
 waits_for_speech_model.full = "பேச்சு மாடல் வந்துகொண்டிருக்கிறது. அதை வைத்து இந்த Mac நீங்கள் சொல்வதை எழுத்தாக மாற்றும்."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "பேச்சு மாடல் வந்து சேரவில்லை: {why}. நானே மீண்டும் முயற்சி செய்கிறேன்."
+# en: it needs {gigabytes} GB of free space on the disk
+speech_model_needs_room = "அதற்கு டிஸ்கில் {gigabytes} GB காலி இடம் தேவை"
+# en: the connection broke
+speech_model_was_cut_off = "இணைப்பு துண்டிக்கப்பட்டது"
+# en: what came was not the model
+speech_model_was_another = "வந்தது அந்த மாடல் அல்ல"
 # en: Live stopped
 live_stopped = "Dardo கேட்பதை நிறுத்திவிட்டது"
 # en: No model runs Live
@@ -174,6 +203,10 @@ keeps_voice_because = "Dardo எப்போதும் கேட்டுக�
 on_a_call = "{who} மைக்கைப் பயன்படுத்துகிறது"
 # en: {who} uses the microphone. I'll listen again after that.
 hears_after_the_call = "{who} மைக்கைப் பயன்படுத்துகிறது. அது முடிந்ததும் மீண்டும் கேட்பேன்."
+# en: A call
+a_call = "ஒரு அழைப்பு"
+# en: Another app
+another_app = "வேறு ஒரு ஆப்"
 
 # en: Listening
 listening = "கேட்கிறது"
@@ -249,6 +282,29 @@ needs_an_account = "Dardo, Claude Code மூலம் யோசிக்கி�
 # en: {why} Dardo thinks with Claude Code, which needs a paid Claude plan. Sign in again.
 did_not_sign_in = "{why} Dardo, Claude Code மூலம் யோசிக்கிறது. அதற்குக் கட்டணம் செலுத்தும் Claude பிளான் தேவை. மீண்டும் உள்நுழையுங்கள்."
 
+# en: Dardo does not find it.
+not_found = "Dardo-வால் அதைக் கண்டுபிடிக்க முடியவில்லை."
+# en: There is no bash here.
+no_bash = "இங்கே bash இல்லை."
+# en: Its installer ended without it.
+ended_without_it = "அதை இன்ஸ்டால் செய்யாமலே அதன் இன்ஸ்டாலர் முடிந்துவிட்டது."
+# en: This Mac does not reach claude.ai.
+unreachable = "இந்த Mac-ஆல் claude.ai-ஐ அணுக முடியவில்லை."
+# en: It takes too long.
+too_slow = "அதிக நேரம் ஆகிறது."
+# en: It does not start: {why}.
+does_not_start = "அது தொடங்கவில்லை: {why}."
+# en: Nobody signed in.
+nobody_signed_in = "யாரும் உள்நுழையவில்லை."
+# en: Its installer says: {said}
+installer_says = "அதன் இன்ஸ்டாலர் சொல்வது: {said}"
+# en: Its installer does not say why.
+installer_does_not_say = "ஏன் என்று அதன் இன்ஸ்டாலர் சொல்லவில்லை."
+# en: Claude Code says: {said}
+says = "Claude Code சொல்வது: {said}"
+# en: Claude Code does not say why.
+does_not_say = "ஏன் என்று Claude Code சொல்லவில்லை."
+
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
 none_came = "உங்கள் திரையைப் பார்க்க macOS Dardo-வை அனுமதிக்கிறது, ஆனால் திரையின் படம் எதுவும் வரவில்லை."
@@ -272,6 +328,15 @@ asked_again = "macOS-ஆல் திரையைப் பதிவு செ�
 
 # en: I see your screen now.
 sees_now = "இப்போது உங்கள் திரை எனக்குத் தெரிகிறது."
+
+# en: macOS could not record the screen. Quit and open Dardo again.
+record_failed = "macOS-ஆல் திரையைப் பதிவு செய்ய முடியவில்லை. Dardo-விலிருந்து வெளியேறி, அதை மீண்டும் திறங்கள்."
+# en: The app that Dardo looks at shows no window.
+no_window = "Dardo பார்க்கும் ஆப்பில் எந்த விண்டோவும் இல்லை."
+# en: The app that Dardo looks at is closed.
+app_ended = "Dardo பார்க்கும் ஆப் மூடப்பட்டுள்ளது."
+# en: macOS stopped it: {says}
+record_stopped = "macOS அதை நிறுத்திவிட்டது: {says}"
 
 # en: Allow Accessibility to share the screen
 needs_accessibility = "திரையைப் பகிர Accessibility அனுமதி தேவை"
@@ -430,6 +495,10 @@ large = "பெரியது"
 extra_large = "மிகப் பெரியது"
 # en: Open at login
 at_login = "Mac-இல் உள்நுழையும்போது திற"
+# en: Could not turn it on: {why}
+at_login_stays_off = "அதை இயக்க முடியவில்லை: {why}"
+# en: Could not turn it off: {why}
+at_login_stays_on = "அதை அணைக்க முடியவில்லை: {why}"
 # en: Approve it in System Settings > General > Login Items
 approve_login = "System Settings > General > Login Items என்பதில் அனுமதியுங்கள்"
 # en: Let other programs use Dardo
@@ -499,6 +568,12 @@ read_what_is_sent = "Dardo என்ன அனுப்புகிறது எ
 add_a_word = "ஒரு வார்த்தையைச் சேர்"
 # en: Add a shortcut
 add_a_shortcut = "ஒரு ஷார்ட்கட்டைச் சேர்"
+# en: When I say {says}, {means}
+when_i_say = "நான் {says} என்று சொன்னால், {means}"
+# en: mail
+like_says = "mail"
+# en: open Gmail
+like_means = "open Gmail"
 # en: Write it like this: {example}
 write_like = "இப்படி எழுதுங்கள்: {example}"
 # en: “One”, “two”, “three” …
@@ -548,11 +623,15 @@ took = "ஆன நேரம்"
 control_twice = "Control இரண்டு முறை"
 # en: Esc twice
 esc_twice = "Esc இரண்டு முறை"
+# en: {key} twice
+twice = "{key} இரண்டு முறை"
 
 # en: Mute and unmute
 mutes = "மியூட் மற்றும் அன்மியூட்"
 # en: Other keys…
 others = "வேறு விசைகள்…"
+# en: Press {drawn_keys}
+press = "{drawn_keys} அழுத்துங்கள்"
 # en: Cancel
 cancel = "ரத்து செய்"
 # en: Press Control twice to mute, and twice again to unmute. To say one thing while muted, keep it down the second time.
@@ -700,6 +779,8 @@ not_understood = "புரியவில்லை"
 without_words = "வார்த்தைகள் இல்லை"
 # en: {who}: {said}
 who_said = "{who}: {said}"
+# en: Another program
+another_program = "வேறு ஒரு புரோகிராம்"
 # en: {count} hidden letter
 hidden.one = "மறைக்கப்பட்ட {count} எழுத்து"
 # en: {count} hidden letters
@@ -904,6 +985,553 @@ seconds = "{number} வி."
 minutes = "{number} நிமி."
 # en: {number} h
 hours = "{number} மணி நேரம்"
+
+[asks]
+# en: Close this tab
+close_tab = "இந்த டேபை மூடுகிறேன்"
+# en: Close the window
+close_window = "விண்டோவை மூடுகிறேன்"
+# en: Close all windows
+close_windows = "எல்லா விண்டோக்களையும் மூடுகிறேன்"
+# en: Quit {app}
+quit = "{app} ஆப்பை மூடுகிறேன்"
+# en: Quit this app
+quit_this = "இந்த ஆப்பை மூடுகிறேன்"
+
+# en: Delete {it}
+delete = "{it} என்பதை நீக்குகிறேன்"
+# en: Delete it
+delete_it = "இதை நீக்குகிறேன்"
+# en: Delete what is selected
+delete_selected = "தேர்ந்தெடுத்ததை நீக்குகிறேன்"
+# en: Delete the text
+delete_text = "டெக்ஸ்ட்டை நீக்குகிறேன்"
+# en: Remove {it}
+remove = "{it} என்பதை அகற்றுகிறேன்"
+# en: Remove it
+remove_it = "இதை அகற்றுகிறேன்"
+# en: Empty the trash
+empty_trash = "Trash-ஐக் காலி செய்கிறேன்"
+
+# en: Pay {amount}
+pay = "{amount} செலுத்துகிறேன்"
+# en: Pay {amount} to {who}
+pay_to = "{who}-க்கு {amount} செலுத்துகிறேன்"
+# en: Make the payment
+pay_it = "பணம் செலுத்துகிறேன்"
+# en: Buy it
+buy_it = "இதை வாங்குகிறேன்"
+# en: Place the order
+order_it = "ஆர்டர் செய்கிறேன்"
+
+# en: Send {amount}
+send = "{amount} அனுப்புகிறேன்"
+# en: Send it
+send_it = "இதை அனுப்புகிறேன்"
+# en: Send the mail
+send_mail = "மெயிலை அனுப்புகிறேன்"
+# en: Send the message
+send_message = "மெசேஜை அனுப்புகிறேன்"
+# en: Send the message to {who}
+send_message_to = "{who}-க்கு மெசேஜை அனுப்புகிறேன்"
+# en: Send the money
+send_money = "பணத்தை அனுப்புகிறேன்"
+# en: Send what is in {field}
+send_written = "{field} பெட்டியில் உள்ளதை அனுப்புகிறேன்"
+# en: Publish it
+publish = "இதை வெளியிடுகிறேன்"
+
+# en: Run {command}
+run = "{command} கட்டளையை இயக்குகிறேன்"
+# en: Run the command
+run_written = "கட்டளையை இயக்குகிறேன்"
+
+# en: Sign in
+sign_in = "உள்நுழைகிறேன்"
+# en: Type your password
+type_password = "உங்கள் பாஸ்வேர்டை டைப் செய்கிறேன்"
+# en: Cancel the subscription
+leave = "சந்தாவை ரத்து செய்கிறேன்"
+
+# en: Press {it}
+press = "{it} என்பதை அழுத்துகிறேன்"
+# en: Press something in {place}
+press_near = "{place} பகுதியில் ஒன்றை அழுத்துகிறேன்"
+# en: Confirm what is on the screen
+confirm = "திரையில் உள்ளதை உறுதி செய்கிறேன்"
+# en: Press something without a name
+press_unnamed = "பெயர் இல்லாத ஒன்றை அழுத்துகிறேன்"
+# en: Press something that may delete
+may_delete = "எதையாவது நீக்கக்கூடிய ஒன்றை அழுத்துகிறேன்"
+# en: Press something that may pay
+may_pay = "பணம் செலுத்தக்கூடிய ஒன்றை அழுத்துகிறேன்"
+# en: Press something that may send
+may_send = "எதையாவது அனுப்பக்கூடிய ஒன்றை அழுத்துகிறேன்"
+
+# en: Turn on {it}
+turn_on = "{it} என்பதை இயக்குகிறேன்"
+# en: Turn off {it}
+turn_off = "{it} என்பதை அணைக்கிறேன்"
+
+# en: Open {it}
+open = "{it} என்பதைத் திறக்கிறேன்"
+# en: Open the menu of {it}
+open_menu = "{it} என்பதன் மெனுவைத் திறக்கிறேன்"
+# en: Open the Run box
+open_run = "Run விண்டோவைத் திறக்கிறேன்"
+# en: Drop it on {it}
+drop = "{it} என்பதன் மீது இதை விடுகிறேன்"
+# en: Type {text}
+types = "{text} என்று டைப் செய்கிறேன்"
+# en: Use a keyboard shortcut
+shortcut = "கீபோர்டு ஷார்ட்கட்டைப் பயன்படுத்துகிறேன்"
+# en: Go on
+go_on = "தொடர்கிறேன்"
+
+# en: {does} in {place}
+in_place = "{place} என்பதில் {does}"
+# en: {does} and send it
+and_send = "{does}, பிறகு அனுப்புகிறேன்"
+# en: {does} in Dardo
+in_dardo = "Dardo-வில் {does}"
+
+# en: {does}?
+asked = "{does}, சரியா?"
+# en: {question} Say {pays}
+pay_first = "{question} சரி என்றால் {pays} என்று சொல்லுங்கள்"
+# en: To pay, say {pays}. {question}
+pay_again = "பணம் செலுத்த, {pays} என்று சொல்லுங்கள். {question}"
+# en: To pay, say {pays}
+to_pay = "பணம் செலுத்த, {pays} என்று சொல்லுங்கள்"
+# en: I paid nothing: the payment is no longer on the screen.
+nothing_paid = "நான் எதுவும் செலுத்தவில்லை: அந்த பேமெண்ட் இப்போது திரையில் இல்லை."
+
+# en: I heard {heard}. {question}
+heard = "{heard} என்று எனக்குக் கேட்டது. {question}"
+# en: {yes} or {no}?
+yes_or_no = "{yes} அல்லது {no}?"
+
+# en: Forget all that you told me to remember?
+forget_all = "நீங்கள் நினைவில் வைக்கச் சொன்ன எல்லாவற்றையும் மறந்துவிடவா?"
+
+[messages]
+# en: {count} message. Shall I send it?
+send.one = "{count} மெசேஜ். அனுப்பவா?"
+# en: {count} messages. Shall I send them?
+send.other = "{count} மெசேஜ்கள். அனுப்பவா?"
+# en: {count} message is left. Shall I send it?
+left.one = "{count} மெசேஜ் மீதம் உள்ளது. அனுப்பவா?"
+# en: {count} messages are left. Shall I send them?
+left.other = "{count} மெசேஜ்கள் மீதம் உள்ளன. அனுப்பவா?"
+# en: {count} message is left, to {who}. Shall I send it?
+left_to.one = "{count} மெசேஜ் மீதம் உள்ளது, பெறுபவர்: {who}. அனுப்பவா?"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.other = "{count} மெசேஜ்கள் மீதம் உள்ளன, பெறுபவர்கள்: {who}. அனுப்பவா?"
+# en: An account can be limited for writing nearly the same to many strangers.
+to_many = "தெரியாத பலருக்கு ஏறக்குறைய ஒரே மெசேஜை அனுப்பினால், கணக்கு கட்டுப்படுத்தப்படலாம்."
+# en: The message still waits. Shall I send it?
+still_waits = "மெசேஜ் இன்னும் காத்திருக்கிறது. அனுப்பவா?"
+# en: The messages still wait. Shall I send them?
+still_wait = "மெசேஜ்கள் இன்னும் காத்திருக்கின்றன. அனுப்பவா?"
+
+[counts]
+# en: {done} of {count} step done
+steps.one = "{count} படியில் {done} முடிந்தது"
+# en: {done} of {count} steps done
+steps.other = "{count} படிகளில் {done} முடிந்தது"
+# en: {done} of {count} message sent
+messages.one = "{count} மெசேஜில் {done} அனுப்பப்பட்டது"
+# en: {done} of {count} messages sent
+messages.other = "{count} மெசேஜ்களில் {done} அனுப்பப்பட்டது"
+
+# en: {count} skipped
+skipped.one = "{count} தவிர்க்கப்பட்டது"
+# en: {count} skipped
+skipped.other = "{count} தவிர்க்கப்பட்டன"
+# en: {count} did not work
+failed.one = "{count} சரியாக நடக்கவில்லை"
+# en: {count} did not work
+failed.other = "{count} சரியாக நடக்கவில்லை"
+# en: {count} not done
+not_done.one = "{count} செய்யப்படவில்லை"
+# en: {count} not done
+not_done.other = "{count} செய்யப்படவில்லை"
+# en: {count} not sent
+not_sent.one = "{count} அனுப்பப்படவில்லை"
+# en: {count} not sent
+not_sent.other = "{count} அனுப்பப்படவில்லை"
+# en: {how_many}: {names}
+which = "{how_many}: {names}"
+# en: {names} ({why})
+because = "{names} ({why})"
+# en: {counts}.
+all = "{counts}."
+# en: Say “go on” and I go on from there.
+go_on = "“go on” என்று சொன்னால், அங்கிருந்து தொடர்வேன்."
+
+[not_done]
+# en: {title} did not run: {why}
+did_not_run = "{title} நடக்கவில்லை: {why}"
+
+# en: the field does not take the keys
+field_takes_no_keys = "அந்தப் பெட்டியில் டைப் ஆகவில்லை"
+# en: Claude Code has not reacted to the last answer yet
+no_reaction = "கடைசிப் பதிலுக்கு Claude Code இன்னும் எதுவும் செய்யவில்லை"
+# en: the app asks something first
+asks_first = "ஆப் முதலில் ஏதோ கேட்கிறது"
+# en: it would bring its app to the front
+comes_to_the_front = "அது தன் ஆப்பை முன்னால் கொண்டுவந்துவிடும்"
+# en: this app cannot do that
+cannot_do_that = "இந்த ஆப்பால் அதைச் செய்ய முடியாது"
+# en: Claude Code is compacting its conversation
+compacting = "Claude Code தன் உரையாடலைச் சுருக்கிக்கொண்டிருக்கிறது"
+# en: the clipboard did not take it
+not_copied = "கிளிப்போர்டு அதை ஏற்கவில்லை"
+# en: there are too many drawings already
+too_many_drawings = "ஏற்கெனவே அதிக வரைதல்கள் உள்ளன"
+# en: nothing is drawn over a password
+over_a_password = "பாஸ்வேர்டின் மேல் எதுவும் வரையப்படாது"
+# en: it is disabled right now
+disabled = "அது இப்போது செயலில் இல்லை"
+# en: Guide mode never acts; switch to Background or Drive to run it
+guide_mode = "Guide மோடில் எதுவும் செய்யப்படாது; அதைச் செய்ய Background அல்லது Drive மோடுக்கு மாறுங்கள்"
+# en: interrupted
+interrupted = "இடையில் நிறுத்தப்பட்டது"
+# en: that mode is not available
+no_such_mode = "அந்த மோடு கிடைக்கவில்லை"
+# en: no menu has that
+no_such_command = "எந்த மெனுவிலும் அது இல்லை"
+# en: the terminal does not show the text
+not_shown = "டெர்மினலில் அந்த டெக்ஸ்ட் தெரியவில்லை"
+# en: nothing there has these words
+no_such_words = "அங்கே இந்த வார்த்தைகள் எதிலும் இல்லை"
+# en: no tab or window by that name
+no_such_tab = "அந்தப் பெயரில் டேபோ விண்டோவோ இல்லை"
+# en: there is only {count} tab
+only_tabs.one = "{count} டேப் மட்டுமே உள்ளது"
+# en: there are only {count} tabs
+only_tabs.other = "{count} டேப்கள் மட்டுமே உள்ளன"
+# en: there is no app to do it in
+no_app = "அதைச் செய்ய ஆப் எதுவும் இல்லை"
+# en: it is still open
+still_open = "அது இன்னும் திறந்தே உள்ளது"
+# en: it does not reach an app in the background
+not_behind = "பின்னணியில் உள்ள ஆப்பில் அது வேலை செய்யாது"
+# en: the tab is not where it was dropped
+not_moved = "விட்ட இடத்தில் டேப் இல்லை"
+# en: nobody can tell whether the text is there
+not_seen = "டெக்ஸ்ட் அங்கே உள்ளதா என்று தெரியவில்லை"
+# en: no app asks anything
+nothing_asks = "எந்த ஆப்பும் எதையும் கேட்கவில்லை"
+# en: this session only acts in its target app
+another_app = "இந்த செஷன் அதற்கான ஆப்பில் மட்டுமே வேலை செய்யும்"
+# en: that place is covered, or outside of the app
+covered = "அந்த இடம் மறைந்துள்ளது, அல்லது ஆப்புக்கு வெளியே உள்ளது"
+# en: it did not open
+did_not_open = "அது திறக்கவில்லை"
+# en: check the link or mail address
+wrong_address = "லிங்க் அல்லது மெயில் முகவரியைச் சரிபாருங்கள்"
+# en: the address is too long
+long_address = "முகவரி மிக நீளமாக உள்ளது"
+# en: no app, folder or file by that name
+not_found = "அந்தப் பெயரில் ஆப், ஃபோல்டர், ஃபைல் எதுவும் இல்லை"
+# en: only HTTP, HTTPS and mailto drafts are supported
+other_links = "HTTP, HTTPS, mailto லிங்க்குகளை மட்டுமே திறக்க முடியும்"
+# en: it takes too long to open
+slow_to_open = "அது திறக்க அதிக நேரம் ஆகிறது"
+# en: the field does not show the new text
+not_replaced = "பெட்டியில் புதிய டெக்ஸ்ட் தெரியவில்லை"
+# en: the text in the field cannot be selected
+not_selected = "பெட்டியில் உள்ள டெக்ஸ்ட்டைத் தேர்ந்தெடுக்க முடியவில்லை"
+# en: the screen changed; try again
+screen_changed = "திரை மாறிவிட்டது; மீண்டும் முயற்சி செய்யுங்கள்"
+# en: the text is still in its field
+still_there = "டெக்ஸ்ட் இன்னும் அதன் பெட்டியிலேயே உள்ளது"
+# en: it did not come to the front
+not_in_front = "அது முன்னால் வரவில்லை"
+# en: another app came to the front
+another_app_came = "வேறு ஒரு ஆப் முன்னால் வந்துவிட்டது"
+# en: its app is not in front
+app_not_in_front = "அதன் ஆப் முன்னால் இல்லை"
+
+# en: click where the text goes, and say it again
+no_place = "டெக்ஸ்ட் வர வேண்டிய இடத்தில் கிளிக் செய்து, மீண்டும் சொல்லுங்கள்"
+# en: I see no button of that name, or more than one
+no_button = "அந்தப் பெயரில் பட்டன் எதுவும் தெரியவில்லை, அல்லது ஒன்றுக்கு மேல் உள்ளன"
+# en: I see no switch of that name, or more than one
+no_switch = "அந்தப் பெயரில் சுவிட்ச் எதுவும் தெரியவில்லை, அல்லது ஒன்றுக்கு மேல் உள்ளன"
+# en: stopped
+stopped = "நிறுத்தப்பட்டது"
+# en: blocked by the safety gate
+denied = "பாதுகாப்புச் சோதனை அதைத் தடுத்தது"
+# en: you said something else
+answered = "நீங்கள் வேறு ஏதோ சொன்னீர்கள்"
+
+# en: Point at what to click, then hold the talk keys and say “click”: the pointer is not over the screen Dardo sees.
+no_pointer = "கிளிக் செய்ய வேண்டியதன் மீது கர்சரை வைத்து, பேசுவதற்கான விசைகளை அழுத்திப் பிடித்துக்கொண்டு “click” என்று சொல்லுங்கள்: Dardo பார்க்கும் திரையின் மீது கர்சர் இல்லை."
+# en: No picture of the screen came, so I could not do that.
+no_picture = "திரையின் படம் எதுவும் வரவில்லை, அதனால் என்னால் அதைச் செய்ய முடியவில்லை."
+# en: Nothing was done: the app has stopped sending the screen.
+held = "எதுவும் செய்யப்படவில்லை: ஆப் திரையை அனுப்புவதை நிறுத்திவிட்டது."
+# en: You went on elsewhere, so I did not type this.
+went_on = "நீங்கள் வேறு இடத்துக்குச் சென்றுவிட்டீர்கள், அதனால் இதை நான் டைப் செய்யவில்லை."
+
+[shortcuts]
+# en: Got it. Say **{says}** any time.
+got_it = "புரிந்தது. எப்போது வேண்டுமானாலும் **{says}** என்று சொல்லுங்கள்."
+# en: {says} means {means}. Change it?
+change_it = "{says} என்றால் {means}. இதை மாற்றவா?"
+# en: {says} already means {means}.
+already_means = "{says} என்றால் ஏற்கெனவே {means} என்று பொருள்."
+# en: {says} already does something else, so pick another word.
+does_something_else = "{says} ஏற்கெனவே வேறொன்றைச் செய்கிறது, அதனால் வேறு வார்த்தையைத் தேர்ந்தெடுங்கள்."
+
+[gave_up]
+# en: I did the same three times and got nowhere, so I stopped.
+same_thing = "ஒன்றையே மூன்று முறை செய்தும் பலன் இல்லை, அதனால் நிறுத்திவிட்டேன்."
+# en: What I want to press keeps moving or is gone, so I stopped.
+moves = "நான் அழுத்த வேண்டியது நகர்ந்துகொண்டே இருக்கிறது அல்லது மறைந்துவிட்டது, அதனால் நிறுத்திவிட்டேன்."
+# en: What I have to press stays grey, so I stopped.
+is_grey = "நான் அழுத்த வேண்டியது சாம்பல் நிறத்திலேயே உள்ளது, அதனால் நிறுத்திவிட்டேன்."
+# en: I do not find what I need there, so I stopped.
+is_missing = "எனக்குத் தேவையானது அங்கே இல்லை, அதனால் நிறுத்திவிட்டேன்."
+# en: The text that I write does not get into its field, so I stopped.
+takes_no_text = "நான் எழுதுவது அதன் பெட்டிக்குள் வரவில்லை, அதனால் நிறுத்திவிட்டேன்."
+# en: The text does not go out of its field, so I stopped.
+stays_there = "டெக்ஸ்ட் அதன் பெட்டியிலிருந்து வெளியே போகவில்லை, அதனால் நிறுத்திவிட்டேன்."
+# en: What I was waiting for did not come, so I stopped.
+never_comes = "நான் எதிர்பார்த்தது வரவில்லை, அதனால் நிறுத்திவிட்டேன்."
+# en: Nothing that I tried there worked, so I stopped.
+nothing_works = "அங்கே நான் முயன்ற எதுவும் பலன் தரவில்லை, அதனால் நிறுத்திவிட்டேன்."
+# en: Stopped after {count} step.
+steps.one = "{count} படிக்குப் பிறகு நிறுத்திவிட்டேன்."
+# en: Stopped after {count} steps.
+steps.other = "{count} படிகளுக்குப் பிறகு நிறுத்திவிட்டேன்."
+# en: It took too long, so I stopped.
+too_late = "அதிக நேரம் ஆனது, அதனால் நிறுத்திவிட்டேன்."
+# en: A step did not work, so I stopped.
+a_step_failed = "ஒரு படி சரியாக நடக்கவில்லை, அதனால் நிறுத்திவிட்டேன்."
+# en: I no longer see the screen, so I stopped.
+sees_nothing = "திரை இப்போது எனக்குத் தெரியவில்லை, அதனால் நிறுத்திவிட்டேன்."
+# en: Something broke, so I stopped.
+broke = "ஏதோ பழுதாகிவிட்டது, அதனால் நிறுத்திவிட்டேன்."
+# en: I could not confirm that it is done.
+unverified = "அது முடிந்ததா என்று என்னால் உறுதி செய்ய முடியவில்லை."
+# en: Not verified: {claim}
+not_verified = "உறுதி செய்யப்படவில்லை: {claim}"
+
+# en: The model gave no answer to that. Try saying it another way.
+no_answer = "அதற்கு AI மாடல் பதில் தரவில்லை. வேறு விதமாகச் சொல்லிப் பாருங்கள்."
+# en: The model failed: {cause}
+model_failed = "AI மாடல் வேலை செய்யவில்லை: {cause}"
+# en: Check your key for this service.
+check_the_key = "இந்தச் சேவைக்கான உங்கள் API கீயைச் சரிபாருங்கள்."
+# en: Wait a minute, then try again.
+wait_a_minute = "ஒரு நிமிடம் காத்திருந்து, மீண்டும் முயற்சி செய்யுங்கள்."
+# en: Try again in a minute.
+try_in_a_minute = "ஒரு நிமிடம் கழித்து மீண்டும் முயற்சி செய்யுங்கள்."
+# en: Check your connection or proxy, then try again.
+check_the_connection = "உங்கள் இணைய இணைப்பு அல்லது proxy-ஐச் சரிபார்த்து, மீண்டும் முயற்சி செய்யுங்கள்."
+# en: Try again, or pick another model.
+pick_another_model = "மீண்டும் முயற்சி செய்யுங்கள், அல்லது வேறு AI மாடலைத் தேர்ந்தெடுங்கள்."
+# en: The model on this computer is too slow: pick a smaller model.
+slow_model = "இந்தக் கம்ப்யூட்டரில் உள்ள AI மாடல் மிக மெதுவாக இயங்குகிறது: சிறிய மாடலைத் தேர்ந்தெடுங்கள்."
+# en: The model on this computer is too slow for this screenshot size: start the Linux client with --max-width 1280 to send smaller screenshots, or pick a smaller model.
+slow_model_on_linux = "இந்த அளவு ஸ்கிரீன்ஷாட்களுக்கு இந்தக் கம்ப்யூட்டரில் உள்ள AI மாடல் மிக மெதுவாக இயங்குகிறது: சிறிய ஸ்கிரீன்ஷாட்களை அனுப்ப, Linux கிளையண்ட்டை --max-width 1280 என்று சேர்த்துத் தொடங்குங்கள், அல்லது சிறிய மாடலைத் தேர்ந்தெடுங்கள்."
+
+[meanwhile]
+# en: I heard you. Claude is slow.
+slow = "நீங்கள் சொன்னது கேட்டது. Claude மெதுவாக உள்ளது."
+# en: No internet. I'll go on when it's back.
+offline = "இணையம் இல்லை. அது வந்ததும் தொடர்வேன்."
+# en: Stopped
+stopped = "நிறுத்தப்பட்டது"
+# en: Say {drawn_word} to cancel
+say_to_cancel = "ரத்து செய்ய {drawn_word} என்று சொல்லுங்கள்"
+# en: Press {drawn_keys} to cancel
+press_to_cancel = "ரத்து செய்ய {drawn_keys} அழுத்துங்கள்"
+# en: Canceled
+canceled = "ரத்து செய்யப்பட்டது"
+
+# en: Claude Code is busy: it is in the queue and goes by itself.
+queued = "Claude Code வேலையாக உள்ளது: உங்கள் மெசேஜ் வரிசையில் உள்ளது, தானாகவே போகும்."
+# en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
+compacting = "Claude Code உரையாடலைச் சுருக்கிக்கொண்டிருக்கிறது, அது முடியும் வரை எதையும் படிக்காது. பிறகு உங்கள் மெசேஜ் தானாகவே போகும், அப்போது உங்களிடம் சொல்கிறேன்."
+# en: It has not gone yet: Claude Code still has it in the box.
+not_gone = "அது இன்னும் போகவில்லை: Claude Code-இன் பெட்டியிலேயே உள்ளது."
+# en: I have answered, but Claude Code has not reacted yet.
+no_reaction = "நான் பதில் சொல்லிவிட்டேன், ஆனால் Claude Code இன்னும் எதுவும் செய்யவில்லை."
+# en: Claude Code has your message now.
+gone = "உங்கள் மெசேஜ் இப்போது Claude Code-க்குக் கிடைத்துவிட்டது."
+
+# en: It is open.
+is_open = "அது திறந்துள்ளது."
+# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
+is_open_behind = "அது திறந்துள்ளது, ஆனால் உங்கள் விண்டோக்களின் பின்னால். அதைப் பார்க்க, Dardo மெனுவில் “விண்டோக்களின் பின்னால் வேலை செய்” என்பதை அணையுங்கள்."
+
+# en: I copied a picture to your clipboard. It replaced what you had copied before.
+copied_a_picture = "ஒரு படத்தை உங்கள் கிளிப்போர்டுக்கு நகலெடுத்தேன். நீங்கள் முன்பு நகலெடுத்தது இப்போது அதில் இல்லை."
+
+# en: Nothing failed, so I send nothing.
+nothing_failed = "எதுவும் தவறாக நடக்கவில்லை, அதனால் நான் எதையும் அனுப்பவில்லை."
+# en: It’s public. Read it, then press Create.
+read_the_report = "இதை எல்லோரும் பார்க்க முடியும். படித்துவிட்டு, Create பட்டனை அழுத்துங்கள்."
+
+[went_wrong]
+# en: Took too long, so I stopped
+too_slow = "அதிக நேரம் ஆனதால் நிறுத்திவிட்டேன்"
+# en: Stuck on the same step, so I stopped
+same_step = "ஒரே படியில் சிக்கியதால் நிறுத்திவிட்டேன்"
+# en: Ran out of steps before finishing
+many_steps = "முடிப்பதற்குள் படிகள் தீர்ந்துவிட்டன"
+# en: Done, but I could not confirm it
+not_confirmed = "முடிந்தது, ஆனால் உறுதி செய்ய முடியவில்லை"
+# en: That command did not run
+did_not_run = "அந்தக் கட்டளை இயங்கவில்லை"
+# en: Another agent is acting
+another_agent = "வேறு ஒரு ஏஜென்ட் வேலை செய்கிறது"
+# en: I could not begin
+cannot_begin = "என்னால் தொடங்க முடியவில்லை"
+# en: I could not hear that
+not_heard = "அது எனக்குக் கேட்கவில்லை"
+# en: This model only replays a script
+only_a_script = "இந்த மாடல் ஸ்கிரிப்டை மட்டுமே இயக்கும்"
+# en: That did not work
+did_not_work = "அது சரியாக நடக்கவில்லை"
+
+[refused]
+# en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
+another_agent = "இந்தக் கம்ப்யூட்டரில் வேறு ஒரு Dardo ஏஜென்ட் வேலை செய்கிறது. முதலில் அதை நிறுத்திவிட்டு (Esc இரண்டு முறை, அல்லது ஆப்பில் “நிறுத்து”), மீண்டும் முயற்சி செய்யுங்கள்."
+# en: Dardo cannot write in your home folder ({why}), so it does nothing. Make it writable, then try again.
+home_is_closed = "உங்கள் ஹோம் ஃபோல்டரில் Dardo-வால் எழுத முடியவில்லை ({why}), அதனால் அது எதுவும் செய்யாது. அந்த ஃபோல்டரில் எழுத அனுமதி கொடுத்து, மீண்டும் முயற்சி செய்யுங்கள்."
+# en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
+only_a_script = "இந்த மாடல் ஒரு ஸ்கிரிப்டை மட்டுமே இயக்கும், அதுவும் சோதனை ஓட்டத்தில் மட்டும். ~/.config/dardo/config.toml ஃபைலில் உண்மையான மாடல் ஒன்றை provider எனக் குறிப்பிடுங்கள்."
+
+[hearing]
+# en: No speech heard
+nothing = "பேச்சு எதுவும் கேட்கவில்லை"
+# en: No audio: hold the talk keys
+no_sound = "ஒலி இல்லை: விசைகளை அழுத்திப் பிடியுங்கள்"
+# en: Still transcribing, try again
+still_busy = "இன்னும் எழுதுகிறேன், பிறகு சொல்லுங்கள்"
+# en: Too long ({seconds} s). Say it in parts.
+too_long = "மிக நீளம் ({seconds} வி.). பிரித்துப் பேசுங்கள்."
+# en: I heard you, but could not start it.
+not_started = "கேட்டது, ஆனால் தொடங்க முடியவில்லை."
+# en: No key for the speech service.
+no_key = "பேச்சு சேவைக்கான API கீ இல்லை."
+# en: The talk keys have no speech model.
+no_model = "பேசும் விசைகளுக்குப் பேச்சு மாடல் இல்லை."
+# en: On-device speech failed. Say it again.
+local_failed = "கேட்க முடியவில்லை. மீண்டும் சொல்லுங்கள்."
+# en: Transcription failed. Say it again.
+failed = "எழுத முடியவில்லை. மீண்டும் சொல்லுங்கள்."
+# en: Transcription failed (HTTP {code}).
+answered = "எழுத முடியவில்லை (HTTP {code})."
+# en: Speech service timed out. Try again.
+timed_out = "பேச்சு சேவை தாமதம். மீண்டும் முயலுங்கள்."
+# en: Cannot reach the speech service.
+unreachable = "பேச்சு சேவையை அணுக முடியவில்லை."
+# en: Speech service connection failed.
+lost = "பேச்சு சேவையின் இணைப்பு போய்விட்டது."
+
+[terminal]
+# en: {what} in {seconds} s. Type {no} to stop it.
+goes_by_itself = "{seconds} வினாடிகளில் {what}. நிறுத்த {no} என்று டைப் செய்யுங்கள்."
+# en: {question} or {no}:
+pay_or_no = "{question} அல்லது {no}:"
+# en: {question} {yes} or {no}:
+yes_or_no = "{question} {yes} அல்லது {no}:"
+# en: Type {yes} or {no}.
+type_yes_or_no = "{yes} அல்லது {no} என்று டைப் செய்யுங்கள்."
+# en: Click the window that it works in. It goes on in {seconds} s.
+go_back = "அது வேலை செய்யும் விண்டோவில் கிளிக் செய்யுங்கள். {seconds} வினாடிகளில் அது தொடரும்."
+# en: not done: the window that it works in did not come back to the front
+did_not_go_back = "செய்யப்படவில்லை: அது வேலை செய்யும் விண்டோ மீண்டும் முன்னால் வரவில்லை"
+# en: It stopped because you used the mouse or the keyboard.
+took_over = "நீங்கள் மவுஸையோ கீபோர்டையோ பயன்படுத்தியதால் அது நின்றுவிட்டது."
+
+[on_screen]
+# en: Dismiss it (Esc)
+dismiss_failure = "மூடு (Esc)"
+# en: Dismiss the answer (Esc)
+dismiss_answer = "பதிலை மூடு (Esc)"
+# en: Copy the answer
+copy_answer = "பதிலை நகலெடு"
+# en: Opens GitHub with what happened written there, for you to read and send
+opens_github = "நடந்ததை எழுதி GitHub-ஐத் திறக்கும். அதைப் படித்து, அனுப்புவது நீங்கள்தான்"
+# en: Dismiss the list
+dismiss_list = "பட்டியலை மூடு"
+# en: Hide it (Dardo still does it)
+hide_list = "மறை (Dardo தொடர்ந்து செய்யும்)"
+# en: Erase this drawing
+erase = "இந்த வரைதலை அழி"
+# en: Erase drawings in this window
+erase_in_window = "இந்த விண்டோவில் உள்ள வரைதல்களை அழி"
+# en: Erase all drawings
+erase_all = "எல்லா வரைதல்களையும் அழி"
+
+[spoken]
+# en: Dardo: {says}
+dardo = "Dardo: {says}"
+# en: Dardo: {says}. {more}
+dardo_and_more = "Dardo: {says}. {more}"
+# en: Dardo is idle
+idle = "Dardo எதுவும் செய்யவில்லை"
+# en: Stop
+stop = "நிறுத்து"
+# en: Cancel
+cancel = "ரத்து செய்"
+# en: Yes
+yes = "ஆம்"
+# en: No
+no = "வேண்டாம்"
+
+# en: What did not work
+failure = "சரியாக நடக்காதது"
+# en: Dardo's answer
+answer = "Dardo-வின் பதில்"
+# en: Dardo's list
+list = "Dardo-வின் பட்டியல்"
+# en: What was on the screen
+picture = "திரையில் இருந்தது"
+# en: Dardo note: {says}
+note = "Dardo குறிப்பு: {says}"
+
+# en: To do: {what}
+to_do = "செய்ய வேண்டியது: {what}"
+# en: Done: {what}
+done = "முடிந்தது: {what}"
+# en: {what}, {how_far}
+line = "{what}, {how_far}"
+# en: done
+is_done = "முடிந்தது"
+# en: in progress
+goes_on = "நடக்கிறது"
+# en: waiting
+waits = "காத்திருக்கிறது"
+# en: skipped
+is_skipped = "தவிர்க்கப்பட்டது"
+# en: did not work
+did_not_work = "சரியாக நடக்கவில்லை"
+# en: new
+is_new = "புதியது"
+# en: Done
+marked_done = "முடிந்தது"
+# en: Goes on
+marked_goes_on = "நடக்கிறது"
+# en: Not done
+marked_not_done = "செய்யப்படவில்லை"
+
+[macos]
+# en: It listens until you mute it. Your voice stays on this Mac.
+microphone = "நீங்கள் மியூட் செய்யும் வரை கேட்கும். உங்கள் குரல் இந்த Mac-இலேயே இருக்கும்."
+# en: When your speech setting cannot transcribe a push to talk, Dardo uses Apple's speech recognition on this Mac. Nothing is sent for it.
+speech = "விசைகளை அழுத்திப் பேசும்போது உங்கள் பேச்சு அமைப்பால் அதை எழுத்தாக மாற்ற முடியாவிட்டால், இந்த Mac-இல் உள்ள Apple-இன் பேச்சு அறிதலை Dardo பயன்படுத்தும். அதற்காக எதுவும் அனுப்பப்படாது."
+# en: Dardo looks at your screen so it can see what you ask about and check its own work.
+screen = "நீங்கள் கேட்பதைப் பார்க்கவும் தன் வேலையைச் சரிபார்க்கவும் Dardo உங்கள் திரையைப் பார்க்கிறது."
+# en: Dardo uses Accessibility to press buttons and type in apps for you, and to stop the moment you touch the mouse or keyboard.
+accessibility = "ஆப்களில் உங்களுக்காக பட்டன்களை அழுத்தவும், டைப் செய்யவும், நீங்கள் மவுஸையோ கீபோர்டையோ தொட்டதும் உடனே நிற்கவும் Dardo Accessibility-ஐப் பயன்படுத்துகிறது."
 
 [menu]
 # en: Settings…

@@ -94,6 +94,21 @@ open_the_settings = "Odpri nastavitve"
 # en: Quit
 quit = "Zapri Dardo"
 
+# en: Tokens today
+tokens = "Žetoni danes"
+# en: {read} in, {written} out
+tokens_used = "Branje {read}, pisanje {written}"
+# en: {read} in, {written} out, about {cost}
+tokens_used_and_cost = "Branje {read}, pisanje {written}, okoli {cost}"
+# en: ${number}
+tokens_cost = "{number} $"
+# en: {tokens} of what it read came from the cache.
+tokens_cached = "Od prebranega je {tokens} prišlo iz predpomnilnika."
+# en: At API prices.
+tokens_price = "Po cenah API."
+# en: At API prices. Your plan covers it.
+tokens_price_on_a_plan = "Po cenah API. Vaš paket to krije."
+
 [light]
 # en: Lit: I hear you
 hears = "Sveti: slišim vas"
@@ -152,6 +167,14 @@ no_sound = "Iz mikrofona ni zvoka"
 microphone_stopped.short = "Mikrofon je nehal delovati"
 # en: The microphone stopped: {why}.
 microphone_stopped.full = "Mikrofon je nehal delovati: {why}."
+# en: it is gone
+microphone_is_gone = "ni ga več"
+# en: it does not open
+microphone_is_shut = "ni ga mogoče zagnati"
+# en: no sound comes from it
+microphone_is_silent = "iz njega ni nobenega zvoka"
+# en: it gives sound in a format of its own
+microphone_is_strange = "zvok daje v svojem formatu"
 # en: Live waits for the microphone
 waits_for_microphone.short = "Čakam na mikrofon"
 # en: The microphone stopped: {why}. Live goes on when it is back.
@@ -162,6 +185,12 @@ waits_for_speech_model.short = "Čakam na govorni model"
 waits_for_speech_model.full = "Govorni model je na poti. Z njim ta Mac zapiše, kar poveste."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Govorni model ni prispel: {why}. Sam bom poskusil znova."
+# en: it needs {gigabytes} GB of free space on the disk
+speech_model_needs_room = "potrebuje {gigabytes} GB prostega prostora na disku"
+# en: the connection broke
+speech_model_was_cut_off = "povezava se je prekinila"
+# en: what came was not the model
+speech_model_was_another = "to, kar je prispelo, ni bil model"
 # en: Live stopped
 live_stopped = "Ne slišim vas več"
 # en: No model runs Live
@@ -176,6 +205,10 @@ keeps_voice_because = "Pri stalnem poslušanju bi vaš glas slišal {live}, izbr
 on_a_call = "{who} uporablja mikrofon"
 # en: {who} uses the microphone. I'll listen again after that.
 hears_after_the_call = "{who} uporablja mikrofon. Potem vas bom spet poslušal."
+# en: A call
+a_call = "Klic"
+# en: Another app
+another_app = "Druga aplikacija"
 
 # en: Listening
 listening = "Poslušam vas"
@@ -251,6 +284,29 @@ needs_an_account = "Dardo razmišlja s Claude Code. Vpišite se v račun s svoji
 # en: {why} Dardo thinks with Claude Code, which needs a paid Claude plan. Sign in again.
 did_not_sign_in = "{why} Dardo razmišlja s Claude Code, za to pa je potreben plačljiv paket Claude. Vpišite se znova."
 
+# en: Dardo does not find it.
+not_found = "Dardo ga ne najde."
+# en: There is no bash here.
+no_bash = "Tu ni lupine bash."
+# en: Its installer ended without it.
+ended_without_it = "Namestitveni program se je končal, a ga ni namestil."
+# en: This Mac does not reach claude.ai.
+unreachable = "Ta Mac se ne more povezati s claude.ai."
+# en: It takes too long.
+too_slow = "Traja predolgo."
+# en: It does not start: {why}.
+does_not_start = "Ne zažene se: {why}."
+# en: Nobody signed in.
+nobody_signed_in = "Nihče se ni vpisal."
+# en: Its installer says: {said}
+installer_says = "Namestitveni program sporoča: {said}"
+# en: Its installer does not say why.
+installer_does_not_say = "Namestitveni program ne pove, zakaj."
+# en: Claude Code says: {said}
+says = "Claude Code sporoča: {said}"
+# en: Claude Code does not say why.
+does_not_say = "Claude Code ne pove, zakaj."
+
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
 none_came = "Dardo sme videti vaš zaslon, vendar macOS ni poslal nobene slike."
@@ -278,6 +334,15 @@ asked_again = "macOS ni mogel posneti zaslona, zato sem prosil znova"
 
 # en: I see your screen now.
 sees_now = "Zdaj vidim vaš zaslon."
+
+# en: macOS could not record the screen. Quit and open Dardo again.
+record_failed = "macOS ni mogel posneti zaslona. Dardo zaprite in znova odprite."
+# en: The app that Dardo looks at shows no window.
+no_window = "Aplikacija, ki jo gleda Dardo, ne kaže nobenega okna."
+# en: The app that Dardo looks at is closed.
+app_ended = "Aplikacija, ki jo gleda Dardo, je zaprta."
+# en: macOS stopped it: {says}
+record_stopped = "macOS je to ustavil: {says}"
 
 # en: Allow Accessibility to share the screen
 needs_accessibility = "Za deljenje zaslona dovolite Dostopnost"
@@ -436,6 +501,10 @@ large = "Velika"
 extra_large = "Zelo velika"
 # en: Open at login
 at_login = "Odpri ob prijavi"
+# en: Could not turn it on: {why}
+at_login_stays_off = "Ni bilo mogoče vklopiti: {why}"
+# en: Could not turn it off: {why}
+at_login_stays_on = "Ni bilo mogoče izklopiti: {why}"
 # en: Approve it in System Settings > General > Login Items
 approve_login = "Odobrite to v Nastavitvah sistema > Splošno > Elementi prijave"
 # en: Let other programs use Dardo
@@ -513,6 +582,12 @@ read_what_is_sent = "Preberi, kaj se pošilja"
 add_a_word = "Dodaj besedo"
 # en: Add a shortcut
 add_a_shortcut = "Dodaj bližnjico"
+# en: When I say {says}, {means}
+when_i_say = "Ko rečem {says}, {means}"
+# en: mail
+like_says = "mail"
+# en: open Gmail
+like_means = "open Gmail"
 # en: Write it like this: {example}
 write_like = "Napišite takole: {example}"
 # en: “One”, “two”, “three” …
@@ -562,11 +637,15 @@ took = "Trajalo je"
 control_twice = "Dvakrat Control"
 # en: Esc twice
 esc_twice = "Dvakrat Esc"
+# en: {key} twice
+twice = "dvakrat {key}"
 
 # en: Mute and unmute
 mutes = "Utišaj ali vklopi poslušanje"
 # en: Other keys…
 others = "Druge tipke …"
+# en: Press {drawn_keys}
+press = "Pritisnite {drawn_keys}"
 # en: Cancel
 cancel = "Prekliči"
 # en: Press Control twice to mute, and twice again to unmute. To say one thing while muted, keep it down the second time.
@@ -714,6 +793,8 @@ not_understood = "Ni bilo razumljivo"
 without_words = "Brez besed"
 # en: {who}: {said}
 who_said = "{who}: {said}"
+# en: Another program
+another_program = "Drug program"
 # en: {count} hidden letter
 hidden.one = "{count} skrita črka"
 # en: {count} hidden letters
@@ -926,6 +1007,597 @@ seconds = "{number} s"
 minutes = "{number} min"
 # en: {number} h
 hours = "{number} h"
+
+[asks]
+# en: Close this tab
+close_tab = "Zaprem ta zavihek"
+# en: Close the window
+close_window = "Zaprem okno"
+# en: Close all windows
+close_windows = "Zaprem vsa okna"
+# en: Quit {app}
+quit = "Zaprem aplikacijo {app}"
+# en: Quit this app
+quit_this = "Zaprem to aplikacijo"
+
+# en: Delete {it}
+delete = "Izbrišem {it}"
+# en: Delete it
+delete_it = "Izbrišem to"
+# en: Delete what is selected
+delete_selected = "Izbrišem, kar je izbrano"
+# en: Delete the text
+delete_text = "Izbrišem besedilo"
+# en: Remove {it}
+remove = "Odstranim {it}"
+# en: Remove it
+remove_it = "Odstranim to"
+# en: Empty the trash
+empty_trash = "Izpraznim koš"
+
+# en: Pay {amount}
+pay = "Plačam {amount}"
+# en: Pay {amount} to {who}
+pay_to = "Plačam {amount} prejemniku {who}"
+# en: Make the payment
+pay_it = "Izvedem plačilo"
+# en: Buy it
+buy_it = "Kupim to"
+# en: Place the order
+order_it = "Oddam naročilo"
+
+# en: Send {amount}
+send = "Pošljem {amount}"
+# en: Send it
+send_it = "Pošljem to"
+# en: Send the mail
+send_mail = "Pošljem e-pošto"
+# en: Send the message
+send_message = "Pošljem sporočilo"
+# en: Send the message to {who}
+send_message_to = "Pošljem sporočilo prejemniku {who}"
+# en: Send the money
+send_money = "Pošljem denar"
+# en: Send what is in {field}
+send_written = "Pošljem, kar je v polju {field}"
+# en: Publish it
+publish = "Objavim to"
+
+# en: Run {command}
+run = "Zaženem {command}"
+# en: Run the command
+run_written = "Zaženem ukaz"
+
+# en: Sign in
+sign_in = "Vpišem se"
+# en: Type your password
+type_password = "Vnesem vaše geslo"
+# en: Cancel the subscription
+leave = "Prekličem naročnino"
+
+# en: Press {it}
+press = "Pritisnem {it}"
+# en: Press something in {place}
+press_near = "Pritisnem nekaj v delu {place}"
+# en: Confirm what is on the screen
+confirm = "Potrdim, kar je na zaslonu"
+# en: Press something without a name
+press_unnamed = "Pritisnem nekaj brez imena"
+# en: Press something that may delete
+may_delete = "Pritisnem nekaj, kar lahko kaj izbriše"
+# en: Press something that may pay
+may_pay = "Pritisnem nekaj, kar lahko kaj plača"
+# en: Press something that may send
+may_send = "Pritisnem nekaj, kar lahko kaj pošlje"
+
+# en: Turn on {it}
+turn_on = "Vklopim {it}"
+# en: Turn off {it}
+turn_off = "Izklopim {it}"
+
+# en: Open {it}
+open = "Odprem {it}"
+# en: Open the menu of {it}
+open_menu = "Odprem meni {it}"
+# en: Open the Run box
+open_run = "Odprem okno Zaženi"
+# en: Drop it on {it}
+drop = "Spustim to na {it}"
+# en: Type {text}
+types = "Vtipkam {text}"
+# en: Use a keyboard shortcut
+shortcut = "Uporabim bližnjico na tipkovnici"
+# en: Go on
+go_on = "Nadaljujem"
+
+# en: {does} in {place}
+in_place = "{does} v {place}"
+# en: {does} and send it
+and_send = "{does} in pošljem"
+# en: {does} in Dardo
+in_dardo = "{does} v aplikaciji Dardo"
+
+# en: {does}?
+asked = "{does}?"
+# en: {question} Say {pays}
+pay_first = "{question} Recite {pays}"
+# en: To pay, say {pays}. {question}
+pay_again = "Za plačilo recite {pays}. {question}"
+# en: To pay, say {pays}
+to_pay = "Za plačilo recite {pays}"
+# en: I paid nothing: the payment is no longer on the screen.
+nothing_paid = "Nič nisem plačal: plačila ni več na zaslonu."
+
+# en: I heard {heard}. {question}
+heard = "Slišal sem {heard}. {question}"
+# en: {yes} or {no}?
+yes_or_no = "»{yes}« ali »{no}«?"
+
+# en: Forget all that you told me to remember?
+forget_all = "Naj pozabim vse, kar sem si zapomnil po vaši želji?"
+
+[messages]
+# en: {count} message. Shall I send it?
+send.one = "{count} sporočilo. Naj ga pošljem?"
+# en: {count} messages. Shall I send them?
+send.two = "{count} sporočili. Naj ju pošljem?"
+# en: {count} messages. Shall I send them?
+send.few = "{count} sporočila. Naj jih pošljem?"
+# en: {count} messages. Shall I send them?
+send.other = "{count} sporočil. Naj jih pošljem?"
+# en: {count} message is left. Shall I send it?
+left.one = "Ostalo je {count} sporočilo. Naj ga pošljem?"
+# en: {count} messages are left. Shall I send them?
+left.two = "Ostali sta {count} sporočili. Naj ju pošljem?"
+# en: {count} messages are left. Shall I send them?
+left.few = "Ostala so {count} sporočila. Naj jih pošljem?"
+# en: {count} messages are left. Shall I send them?
+left.other = "Ostalo je {count} sporočil. Naj jih pošljem?"
+# en: {count} message is left, to {who}. Shall I send it?
+left_to.one = "Ostalo je {count} sporočilo, prejemnik: {who}. Naj ga pošljem?"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.two = "Ostali sta {count} sporočili, prejemnika: {who}. Naj ju pošljem?"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.few = "Ostala so {count} sporočila, prejemniki: {who}. Naj jih pošljem?"
+# en: {count} messages are left, to {who}. Shall I send them?
+left_to.other = "Ostalo je {count} sporočil, prejemniki: {who}. Naj jih pošljem?"
+# en: An account can be limited for writing nearly the same to many strangers.
+to_many = "Račun, ki mnogim neznancem piše skoraj enako, je lahko omejen."
+# en: The message still waits. Shall I send it?
+still_waits = "Sporočilo še čaka. Naj ga pošljem?"
+# en: The messages still wait. Shall I send them?
+still_wait = "Sporočila še čakajo. Naj jih pošljem?"
+
+[counts]
+# en: {done} of {count} step done
+steps.one = "Opravljeno {done} od {count} koraka"
+# en: {done} of {count} steps done
+steps.two = "Opravljeno {done} od {count} korakov"
+# en: {done} of {count} steps done
+steps.few = "Opravljeno {done} od {count} korakov"
+# en: {done} of {count} steps done
+steps.other = "Opravljeno {done} od {count} korakov"
+# en: {done} of {count} message sent
+messages.one = "Poslano {done} od {count} sporočila"
+# en: {done} of {count} messages sent
+messages.two = "Poslano {done} od {count} sporočil"
+# en: {done} of {count} messages sent
+messages.few = "Poslano {done} od {count} sporočil"
+# en: {done} of {count} messages sent
+messages.other = "Poslano {done} od {count} sporočil"
+
+# en: {count} skipped
+skipped.one = "preskočeno {count}"
+# en: {count} skipped
+skipped.two = "preskočeno {count}"
+# en: {count} skipped
+skipped.few = "preskočeno {count}"
+# en: {count} skipped
+skipped.other = "preskočeno {count}"
+# en: {count} did not work
+failed.one = "ni uspelo {count}"
+# en: {count} did not work
+failed.two = "ni uspelo {count}"
+# en: {count} did not work
+failed.few = "ni uspelo {count}"
+# en: {count} did not work
+failed.other = "ni uspelo {count}"
+# en: {count} not done
+not_done.one = "neopravljeno {count}"
+# en: {count} not done
+not_done.two = "neopravljeno {count}"
+# en: {count} not done
+not_done.few = "neopravljeno {count}"
+# en: {count} not done
+not_done.other = "neopravljeno {count}"
+# en: {count} not sent
+not_sent.one = "neposlano {count}"
+# en: {count} not sent
+not_sent.two = "neposlano {count}"
+# en: {count} not sent
+not_sent.few = "neposlano {count}"
+# en: {count} not sent
+not_sent.other = "neposlano {count}"
+# en: {how_many}: {names}
+which = "{how_many}: {names}"
+# en: {names} ({why})
+because = "{names} ({why})"
+# en: {counts}.
+all = "{counts}."
+# en: Say “go on” and I go on from there.
+go_on = "Recite »go on« in nadaljujem od tam."
+
+[not_done]
+# en: {title} did not run: {why}
+did_not_run = "{title} se ni izvedlo: {why}"
+
+# en: the field does not take the keys
+field_takes_no_keys = "polje ne sprejema tipk"
+# en: Claude Code has not reacted to the last answer yet
+no_reaction = "Claude Code se še ni odzval na zadnji odgovor"
+# en: the app asks something first
+asks_first = "aplikacija najprej nekaj sprašuje"
+# en: it would bring its app to the front
+comes_to_the_front = "aplikacija bi prišla v ospredje"
+# en: this app cannot do that
+cannot_do_that = "ta aplikacija tega ne zna"
+# en: Claude Code is compacting its conversation
+compacting = "Claude Code povzema svoj pogovor"
+# en: the clipboard did not take it
+not_copied = "odložišče tega ni sprejelo"
+# en: there are too many drawings already
+too_many_drawings = "risb je že preveč"
+# en: nothing is drawn over a password
+over_a_password = "čez geslo se nič ne riše"
+# en: it is disabled right now
+disabled = "trenutno je onemogočeno"
+# en: Guide mode never acts; switch to Background or Drive to run it
+guide_mode = "način Guide nikoli ničesar ne naredi; za izvedbo preklopite na Background ali Drive"
+# en: interrupted
+interrupted = "prekinjeno"
+# en: that mode is not available
+no_such_mode = "ta način ni na voljo"
+# en: no menu has that
+no_such_command = "tega ni v nobenem meniju"
+# en: the terminal does not show the text
+not_shown = "terminal ne kaže besedila"
+# en: nothing there has these words
+no_such_words = "tam nič nima teh besed"
+# en: no tab or window by that name
+no_such_tab = "noben zavihek in nobeno okno nima tega imena"
+# en: there is only {count} tab
+only_tabs.one = "tu je samo {count} zavihek"
+# en: there are only {count} tabs
+only_tabs.two = "tu sta samo {count} zavihka"
+# en: there are only {count} tabs
+only_tabs.few = "tu so samo {count} zavihki"
+# en: there are only {count} tabs
+only_tabs.other = "tu je samo {count} zavihkov"
+# en: there is no app to do it in
+no_app = "ni aplikacije, v kateri bi se to dalo narediti"
+# en: it is still open
+still_open = "še vedno je odprto"
+# en: it does not reach an app in the background
+not_behind = "to ne doseže aplikacije v ozadju"
+# en: the tab is not where it was dropped
+not_moved = "zavihek ni tam, kamor je bil povlečen"
+# en: nobody can tell whether the text is there
+not_seen = "ni mogoče ugotoviti, ali je besedilo tam"
+# en: no app asks anything
+nothing_asks = "nobena aplikacija ničesar ne sprašuje"
+# en: this session only acts in its target app
+another_app = "ta seja dela samo v svoji aplikaciji"
+# en: that place is covered, or outside of the app
+covered = "to mesto je prekrito ali zunaj aplikacije"
+# en: it did not open
+did_not_open = "ni se odprlo"
+# en: check the link or mail address
+wrong_address = "preverite povezavo ali e-poštni naslov"
+# en: the address is too long
+long_address = "naslov je predolg"
+# en: no app, folder or file by that name
+not_found = "nobena aplikacija, mapa ali datoteka nima tega imena"
+# en: only HTTP, HTTPS and mailto drafts are supported
+other_links = "podprte so samo povezave HTTP in HTTPS ter osnutki mailto"
+# en: it takes too long to open
+slow_to_open = "odpira se predolgo"
+# en: the field does not show the new text
+not_replaced = "polje ne kaže novega besedila"
+# en: the text in the field cannot be selected
+not_selected = "besedila v polju ni mogoče izbrati"
+# en: the screen changed; try again
+screen_changed = "zaslon se je spremenil; poskusite znova"
+# en: the text is still in its field
+still_there = "besedilo je še vedno v polju"
+# en: it did not come to the front
+not_in_front = "ni prišlo v ospredje"
+# en: another app came to the front
+another_app_came = "v ospredje je prišla druga aplikacija"
+# en: its app is not in front
+app_not_in_front = "ta aplikacija ni v ospredju"
+
+# en: click where the text goes, and say it again
+no_place = "kliknite tja, kamor gre besedilo, in povejte še enkrat"
+# en: I see no button of that name, or more than one
+no_button = "gumba s tem imenom ne vidim ali pa jih je več"
+# en: I see no switch of that name, or more than one
+no_switch = "stikala s tem imenom ne vidim ali pa jih je več"
+# en: stopped
+stopped = "ustavljeno"
+# en: blocked by the safety gate
+denied = "to je ustavila varnostna zapora"
+# en: you said something else
+answered = "rekli ste nekaj drugega"
+
+# en: Point at what to click, then hold the talk keys and say “click”: the pointer is not over the screen Dardo sees.
+no_pointer = "Z miško pokažite, kaj naj kliknem, pridržite tipke za govor in recite »click« (klikni): kazalnik ni nad zaslonom, ki ga vidi Dardo."
+# en: No picture of the screen came, so I could not do that.
+no_picture = "Slika zaslona ni prišla, zato tega nisem mogel narediti."
+# en: Nothing was done: the app has stopped sending the screen.
+held = "Nič ni bilo narejeno: aplikacija je nehala pošiljati zaslon."
+# en: You went on elsewhere, so I did not type this.
+went_on = "Šli ste drugam, zato tega nisem vtipkal."
+
+[shortcuts]
+# en: Got it. Say **{says}** any time.
+got_it = "Razumem. **{says}** lahko rečete kadar koli."
+# en: {says} means {means}. Change it?
+change_it = "{says} pomeni {means}. Naj to spremenim?"
+# en: {says} already means {means}.
+already_means = "{says} že pomeni {means}."
+# en: {says} already does something else, so pick another word.
+does_something_else = "{says} že naredi nekaj drugega, zato izberite drugo besedo."
+
+[gave_up]
+# en: I did the same three times and got nowhere, so I stopped.
+same_thing = "Trikrat sem naredil isto in nisem prišel nikamor, zato sem nehal."
+# en: What I want to press keeps moving or is gone, so I stopped.
+moves = "To, kar želim pritisniti, se ves čas premika ali pa je izginilo, zato sem nehal."
+# en: What I have to press stays grey, so I stopped.
+is_grey = "To, kar moram pritisniti, ostaja sivo, zato sem nehal."
+# en: I do not find what I need there, so I stopped.
+is_missing = "Tam ne najdem, kar potrebujem, zato sem nehal."
+# en: The text that I write does not get into its field, so I stopped.
+takes_no_text = "Besedilo, ki ga pišem, ne pride v polje, zato sem nehal."
+# en: The text does not go out of its field, so I stopped.
+stays_there = "Besedilo ostaja v polju, zato sem nehal."
+# en: What I was waiting for did not come, so I stopped.
+never_comes = "Tega, na kar sem čakal, ni bilo, zato sem nehal."
+# en: Nothing that I tried there worked, so I stopped.
+nothing_works = "Nič, kar sem tam poskusil, ni delovalo, zato sem nehal."
+# en: Stopped after {count} step.
+steps.one = "Nehal sem po {count} koraku."
+# en: Stopped after {count} steps.
+steps.two = "Nehal sem po {count} korakih."
+# en: Stopped after {count} steps.
+steps.few = "Nehal sem po {count} korakih."
+# en: Stopped after {count} steps.
+steps.other = "Nehal sem po {count} korakih."
+# en: It took too long, so I stopped.
+too_late = "Trajalo je predolgo, zato sem nehal."
+# en: A step did not work, so I stopped.
+a_step_failed = "En korak ni uspel, zato sem nehal."
+# en: I no longer see the screen, so I stopped.
+sees_nothing = "Zaslona ne vidim več, zato sem nehal."
+# en: Something broke, so I stopped.
+broke = "Nekaj se je pokvarilo, zato sem nehal."
+# en: I could not confirm that it is done.
+unverified = "Nisem mogel potrditi, da je narejeno."
+# en: Not verified: {claim}
+not_verified = "Ni preverjeno: {claim}"
+
+# en: The model gave no answer to that. Try saying it another way.
+no_answer = "Model na to ni odgovoril. Poskusite povedati drugače."
+# en: The model failed: {cause}
+model_failed = "Napaka modela: {cause}"
+# en: Check your key for this service.
+check_the_key = "Preverite svoj ključ za to storitev."
+# en: Wait a minute, then try again.
+wait_a_minute = "Počakajte minuto in poskusite znova."
+# en: Try again in a minute.
+try_in_a_minute = "Poskusite znova čez minuto."
+# en: Check your connection or proxy, then try again.
+check_the_connection = "Preverite povezavo ali posredniški strežnik in poskusite znova."
+# en: Try again, or pick another model.
+pick_another_model = "Poskusite znova ali izberite drug model."
+# en: The model on this computer is too slow: pick a smaller model.
+slow_model = "Model v tem računalniku je prepočasen: izberite manjšega."
+# en: The model on this computer is too slow for this screenshot size: start the Linux client with --max-width 1280 to send smaller screenshots, or pick a smaller model.
+slow_model_on_linux = "Model v tem računalniku je prepočasen za slike zaslona te velikosti: zaženite odjemalca za Linux z --max-width 1280, da bo pošiljal manjše slike, ali izberite manjši model."
+
+[meanwhile]
+# en: I heard you. Claude is slow.
+slow = "Slišal sem vas. Claude je počasen."
+# en: No internet. I'll go on when it's back.
+offline = "Ni interneta. Ko se vrne, nadaljujem."
+# en: Stopped
+stopped = "Ustavljeno"
+# en: Say {drawn_word} to cancel
+say_to_cancel = "Za preklic recite {drawn_word}"
+# en: Press {drawn_keys} to cancel
+press_to_cancel = "Za preklic pritisnite {drawn_keys}"
+# en: Canceled
+canceled = "Preklicano"
+
+# en: Claude Code is busy: it is in the queue and goes by itself.
+queued = "Claude Code ima delo: sporočilo je v vrsti in se bo poslalo samo."
+# en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
+compacting = "Claude Code povzema pogovor in do konca ničesar ne bere. Vaše sporočilo se bo potem poslalo samo, jaz pa vam povem."
+# en: It has not gone yet: Claude Code still has it in the box.
+not_gone = "Ni še odšlo: besedilo je še vedno v polju Claude Code."
+# en: I have answered, but Claude Code has not reacted yet.
+no_reaction = "Odgovoril sem, a Claude Code se še ni odzval."
+# en: Claude Code has your message now.
+gone = "Claude Code zdaj ima vaše sporočilo."
+
+# en: It is open.
+is_open = "Odprto je."
+# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
+is_open_behind = "Odprto je, a za vašimi okni. Če želite to videti, v meniju aplikacije Dardo izklopite »Delo za mojimi okni«."
+
+# en: I copied a picture to your clipboard. It replaced what you had copied before.
+copied_a_picture = "V vaše odložišče sem kopiral sliko. Nadomestila je, kar je bilo prej v njem."
+
+# en: Nothing failed, so I send nothing.
+nothing_failed = "Nič ni šlo narobe, zato ničesar ne pošljem."
+# en: It’s public. Read it, then press Create.
+read_the_report = "To je javno. Preberite in nato pritisnite Create."
+
+[went_wrong]
+# en: Took too long, so I stopped
+too_slow = "Trajalo je predolgo, zato sem nehal"
+# en: Stuck on the same step, so I stopped
+same_step = "Obtičal sem na istem koraku in nehal"
+# en: Ran out of steps before finishing
+many_steps = "Zmanjkalo mi je korakov pred koncem"
+# en: Done, but I could not confirm it
+not_confirmed = "Končano, a tega nisem mogel potrditi"
+# en: That command did not run
+did_not_run = "Ta ukaz se ni izvedel"
+# en: Another agent is acting
+another_agent = "Dela drug agent"
+# en: I could not begin
+cannot_begin = "Nisem mogel začeti"
+# en: I could not hear that
+not_heard = "Tega nisem slišal"
+# en: This model only replays a script
+only_a_script = "Ta model samo predvaja scenarij"
+# en: That did not work
+did_not_work = "To ni uspelo"
+
+[refused]
+# en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
+another_agent = "V tem računalniku dela drug agent Dardo. Najprej ga ustavite (dvakrat Esc ali Ustavi v aplikaciji), nato poskusite znova."
+# en: Dardo cannot write in your home folder ({why}), so it does nothing. Make it writable, then try again.
+home_is_closed = "Dardo ne more pisati v vašo domačo mapo ({why}), zato ne naredi ničesar. Dovolite pisanje vanjo in poskusite znova."
+# en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
+only_a_script = "Ta model samo predvaja scenarij, in to le za preizkus. Kot provider v ~/.config/dardo/config.toml vpišite pravi model."
+
+[hearing]
+# en: No speech heard
+nothing = "Ničesar nisem slišal"
+# en: No audio: hold the talk keys
+no_sound = "Ni zvoka: pridržite tipke"
+# en: Still transcribing, try again
+still_busy = "Še prepisujem, poskusite znova"
+# en: Too long ({seconds} s). Say it in parts.
+too_long = "Predolgo ({seconds} s). Povejte po delih."
+# en: I heard you, but could not start it.
+not_started = "Slišal sem vas, a se ni dalo začeti."
+# en: No key for the speech service.
+no_key = "Ni ključa za govorno storitev."
+# en: The talk keys have no speech model.
+no_model = "Tipke za govor nimajo govornega modela."
+# en: On-device speech failed. Say it again.
+local_failed = "Prepoznava na Macu ni uspela. Ponovite."
+# en: Transcription failed. Say it again.
+failed = "Prepis ni uspel. Povejte še enkrat."
+# en: Transcription failed (HTTP {code}).
+answered = "Prepis ni uspel (HTTP {code})."
+# en: Speech service timed out. Try again.
+timed_out = "Govorna storitev ne odgovarja. Ponovite."
+# en: Cannot reach the speech service.
+unreachable = "Govorna storitev ni dosegljiva."
+# en: Speech service connection failed.
+lost = "Povezava z govorno storitvijo ni uspela."
+
+[terminal]
+# en: {what} in {seconds} s. Type {no} to stop it.
+goes_by_itself = "{what} čez {seconds} s. Če želite to ustaviti, vpišite »{no}«."
+# en: {question} or {no}:
+pay_or_no = "{question} ali »{no}«:"
+# en: {question} {yes} or {no}:
+yes_or_no = "{question} »{yes}« ali »{no}«:"
+# en: Type {yes} or {no}.
+type_yes_or_no = "Vpišite »{yes}« ali »{no}«."
+# en: Click the window that it works in. It goes on in {seconds} s.
+go_back = "Kliknite okno, v katerem Dardo dela. Nadaljeval bo čez {seconds} s."
+# en: not done: the window that it works in did not come back to the front
+did_not_go_back = "ni narejeno: okno, v katerem Dardo dela, se ni vrnilo v ospredje"
+# en: It stopped because you used the mouse or the keyboard.
+took_over = "Dardo je nehal, ker ste uporabili miško ali tipkovnico."
+
+[on_screen]
+# en: Dismiss it (Esc)
+dismiss_failure = "Zapri (Esc)"
+# en: Dismiss the answer (Esc)
+dismiss_answer = "Zapri odgovor (Esc)"
+# en: Copy the answer
+copy_answer = "Kopiraj odgovor"
+# en: Opens GitHub with what happened written there, for you to read and send
+opens_github = "Odpre GitHub z opisom tega, kar se je zgodilo, da ga lahko preberete in pošljete"
+# en: Dismiss the list
+dismiss_list = "Zapri seznam"
+# en: Hide it (Dardo still does it)
+hide_list = "Skrij (Dardo to dela naprej)"
+# en: Erase this drawing
+erase = "Izbriši to risbo"
+# en: Erase drawings in this window
+erase_in_window = "Izbriši risbe v tem oknu"
+# en: Erase all drawings
+erase_all = "Izbriši vse risbe"
+
+[spoken]
+# en: Dardo: {says}
+dardo = "Dardo: {says}"
+# en: Dardo: {says}. {more}
+dardo_and_more = "Dardo: {says}. {more}"
+# en: Dardo is idle
+idle = "Dardo ne dela ničesar"
+# en: Stop
+stop = "Ustavi"
+# en: Cancel
+cancel = "Prekliči"
+# en: Yes
+yes = "Da"
+# en: No
+no = "Ne"
+
+# en: What did not work
+failure = "Kaj ni uspelo"
+# en: Dardo's answer
+answer = "Odgovor aplikacije Dardo"
+# en: Dardo's list
+list = "Seznam aplikacije Dardo"
+# en: What was on the screen
+picture = "Kaj je bilo na zaslonu"
+# en: Dardo note: {says}
+note = "Zapisek aplikacije Dardo: {says}"
+
+# en: To do: {what}
+to_do = "Preostane: {what}"
+# en: Done: {what}
+done = "Končano: {what}"
+# en: {what}, {how_far}
+line = "{what}, {how_far}"
+# en: done
+is_done = "končano"
+# en: in progress
+goes_on = "v teku"
+# en: waiting
+waits = "čaka"
+# en: skipped
+is_skipped = "preskočeno"
+# en: did not work
+did_not_work = "ni uspelo"
+# en: new
+is_new = "novo"
+# en: Done
+marked_done = "Končano"
+# en: Goes on
+marked_goes_on = "V teku"
+# en: Not done
+marked_not_done = "Ni končano"
+
+[macos]
+# en: It listens until you mute it. Your voice stays on this Mac.
+microphone = "Posluša, dokler ga ne utišate. Vaš glas ostane na tem Macu."
+# en: When your speech setting cannot transcribe a push to talk, Dardo uses Apple's speech recognition on this Mac. Nothing is sent for it.
+speech = "Ko izbrani govorni model ne more prepisati tega, kar poveste s pridržanimi tipkami, Dardo uporabi Applovo prepoznavanje govora na tem Macu. Pri tem se nič ne pošlje."
+# en: Dardo looks at your screen so it can see what you ask about and check its own work.
+screen = "Dardo gleda vaš zaslon, da vidi, o čem sprašujete, in preveri svoje delo."
+# en: Dardo uses Accessibility to press buttons and type in apps for you, and to stop the moment you touch the mouse or keyboard.
+accessibility = "Dardo uporablja Dostopnost, da namesto vas pritiska gumbe in tipka v aplikacijah ter da se ustavi takoj, ko se dotaknete miške ali tipkovnice."
 
 [menu]
 # en: Settings…
