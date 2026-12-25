@@ -98,7 +98,7 @@ mod tests {
             speech_fallback: None,
             tried: None,
         };
-        Notice::of(&error, Tongue::English)
+        Notice::of(&error, Tongue::ENGLISH)
     }
 
     #[test]

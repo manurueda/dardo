@@ -1,7 +1,5 @@
 //! What waits for the user, on the clock of the test.
 
-use dardo_text::Language;
-
 use super::super::asking::{ANNOUNCED, ANNOUNCED_UNSEEN, COMES_BACK, GO_BACK, SHOWN};
 use super::*;
 use crate::fakes::FAKE_TERMINAL;
@@ -293,7 +291,7 @@ fn whoever_speaks_another_language_reads_what_to_type_in_that_one() {
     ] {
         for (typed, approved) in [("Oui.", true), ("non", false)] {
             let mut world = world(Mode::Drive, None).at_work();
-            world.client.tongue = Tongue::Other(Language::French);
+            world.client.tongue = Tongue::chosen("fr", &[]);
             asks(&mut world, by_itself);
             assert_eq!(line(&world).unwrap(), stands);
             if !by_itself {

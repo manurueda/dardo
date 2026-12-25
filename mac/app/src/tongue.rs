@@ -12,8 +12,8 @@ use crate::shortcut::esc;
 /// Of who reads this language in the windows, for what has words in two.
 pub fn of_a_reader(language: Option<Written>) -> Tongue {
     match language.and_then(|language| Language::of(language.code())) {
-        Some(Language::Spanish) => Tongue::Spanish,
-        _ => Tongue::English,
+        Some(Language::Spanish) => Tongue::SPANISH,
+        _ => Tongue::ENGLISH,
     }
 }
 
@@ -53,24 +53,24 @@ mod tests {
             let Asks { no, yes, .. } = asks(tongue, "Lo envío".into());
             [no, yes]
         };
-        assert_eq!(answers(Tongue::Spanish), ["No", "Sí"]);
-        assert_eq!(answers(Tongue::Unknown), ["No", "Yes"]);
-        assert_eq!(answers(Tongue::Other(Language::Greek)), ["Όχι", "Ναι"]);
+        assert_eq!(answers(Tongue::SPANISH), ["No", "Sí"]);
+        assert_eq!(answers(Tongue::UNKNOWN), ["No", "Yes"]);
+        assert_eq!(answers(Tongue::chosen("el", &[])), ["Όχι", "Ναι"]);
     }
 
     #[test]
     fn who_is_not_heard_has_a_key() {
         let how = |tongue, is_heard| stops(tongue, is_heard).how.join(" ");
-        assert_eq!(how(Tongue::Spanish, true), "Di «cancela» para cancelar");
-        assert_eq!(how(Tongue::Spanish, false), "Pulsa Esc para cancelar");
-        assert_eq!(how(Tongue::English, true), "Say “cancel” to cancel");
-        assert_eq!(how(Tongue::English, false), "Press Esc to cancel");
-        assert_eq!(how(Tongue::Other(Language::French), true), "Say “annuler” to cancel");
-        assert_eq!(how(Tongue::Other(Language::French), false), "Press Esc to cancel");
-        for tongue in [Tongue::English, Tongue::Spanish] {
+        assert_eq!(how(Tongue::SPANISH, true), "Di «cancela» para cancelar");
+        assert_eq!(how(Tongue::SPANISH, false), "Pulsa Esc para cancelar");
+        assert_eq!(how(Tongue::ENGLISH, true), "Say “cancel” to cancel");
+        assert_eq!(how(Tongue::ENGLISH, false), "Press Esc to cancel");
+        assert_eq!(how(Tongue::chosen("fr", &[]), true), "Say “annuler” to cancel");
+        assert_eq!(how(Tongue::chosen("fr", &[]), false), "Press Esc to cancel");
+        for tongue in [Tongue::ENGLISH, Tongue::SPANISH] {
             assert_eq!(stops(tongue, true).key, None);
             assert_eq!(stops(tongue, false).key, Some(esc()), "one sees it");
         }
-        assert_eq!(stops(Tongue::Spanish, true).done, "Cancelado");
+        assert_eq!(stops(Tongue::SPANISH, true).done, "Cancelado");
     }
 }

@@ -113,7 +113,6 @@ fn keep(new: SpokenShortcut, own: &mut Own) {
 #[cfg(test)]
 mod tests {
     use dardo_app::Settings;
-    use dardo_text::Language;
 
     use super::*;
     use crate::testing::samples::with_shortcuts;
@@ -248,11 +247,11 @@ mod tests {
     #[test]
     fn an_order_in_a_language_that_they_do_not_speak_can_be_one() {
         let mut seen = Seen::with(&[]);
-        seen.view.tongue = Tongue::Other(Language::German);
+        seen.view.tongue = Tongue::chosen("de", &[]);
         seen.enters("Cuando diga lauter, abre Gmail");
         let taken = "“Lauter” already does something else, so pick another word";
         assert_eq!(seen.wrong().unwrap(), taken);
-        seen.view.tongue = Tongue::Spanish;
+        seen.view.tongue = Tongue::SPANISH;
         seen.does(|page, own| page.enter(ADD, own));
         assert_eq!(seen.rows(), ["“Lauter” Abre Gmail"]);
     }

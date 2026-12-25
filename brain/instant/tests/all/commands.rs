@@ -31,7 +31,7 @@ fn frame(width: u32, height: u32) -> Frame {
 fn line_in(situation: Situation, text: &str) -> Option<String> {
     let intent = recognize(text, &situation)?;
     let lines = intent.lines(&frame(1280, 800), None);
-    Some(lines.map_or_else(|error| error.told(Tongue::English), |lines| lines.join("\n")))
+    Some(lines.map_or_else(|error| error.told(Tongue::ENGLISH), |lines| lines.join("\n")))
 }
 
 fn line(text: &str) -> Option<String> {
@@ -182,7 +182,7 @@ fn clicks_only_where_the_user_points() {
         assert_eq!(refused, InstantError::NoPointer);
         let starts = ["Point at what to click", "Pon el puntero encima"];
         let told = |tongue: Tongue| refused.told(tongue).starts_with(tongue.pick(starts));
-        assert!(told(Tongue::English) && told(Tongue::Spanish));
+        assert!(told(Tongue::ENGLISH) && told(Tongue::SPANISH));
     }
     assert_for_the_model(MAC, &["click the Send button", "left click", "double"]);
 }
@@ -527,17 +527,17 @@ fn says_why_nothing_happened() {
         ("app_not_ready", "app not ready"),
         ("file_locked: a_b.txt is in use", "file locked: a_b.txt is in use"),
     ] {
-        let told = did_not_run("open Foo", why, Tongue::English);
+        let told = did_not_run("open Foo", why, Tongue::ENGLISH);
         assert_eq!(told, format!("“open Foo” did not run: {words}"));
     }
-    let told = did_not_run("Abre Foo", "open_not_found", Tongue::Spanish);
+    let told = did_not_run("Abre Foo", "open_not_found", Tongue::SPANISH);
     assert_eq!(
         told,
         "«Abre Foo» no ha funcionado: no hay ninguna app, carpeta ni archivo con ese nombre"
     );
-    let told = did_not_run("Cuatro", "no_tab: Terminal has 3 tabs", Tongue::Spanish);
+    let told = did_not_run("Cuatro", "no_tab: Terminal has 3 tabs", Tongue::SPANISH);
     assert_eq!(told, "«Cuatro» no ha funcionado: solo hay 3 pestañas");
-    let long = did_not_run(&"x".repeat(90), &"y".repeat(400), Tongue::English);
+    let long = did_not_run(&"x".repeat(90), &"y".repeat(400), Tongue::ENGLISH);
     assert_eq!(long.chars().count(), 300);
     assert!(long.starts_with(&format!("“{}” did", "x".repeat(80))));
 }
@@ -546,7 +546,7 @@ fn says_why_nothing_happened() {
 fn the_user_reads_no_code_of_an_app() {
     for code in NotDone::ALL {
         for why in [code.as_str().to_owned(), code.saying("look again")] {
-            let words = [Tongue::English, Tongue::Spanish].map(|tongue| in_words(&why, tongue));
+            let words = [Tongue::ENGLISH, Tongue::SPANISH].map(|tongue| in_words(&why, tongue));
             assert!(
                 words.iter().all(|words| !words.is_empty() && !words.contains('_')),
                 "{why}: {words:?}"

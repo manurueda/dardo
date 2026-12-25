@@ -621,6 +621,7 @@ name = "dardo-gate"
 version = "0.0.0"
 dependencies = [
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-protocol",
  "dardo-text",
@@ -955,6 +956,7 @@ dependencies = [
 name = "dardo-text"
 version = "0.0.0"
 dependencies = [
+ "dardo-language",
  "fancy-regex",
  "icu_normalizer",
  "serde_json",

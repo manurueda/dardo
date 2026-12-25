@@ -1,7 +1,8 @@
 //! What is filled in: `{version}` in "Updated to {version}".
 
-/// In place of keys, which are drawn there. So the text is in two halves around them.
-pub(crate) const KEYS: &str = "drawn_keys";
+/// A gap begins so whose place has something drawn, such as keys in "{drawn_keys}". The text is
+/// in two halves around that.
+const DRAWN: &str = "drawn_";
 /// The number that says which form the text has.
 pub(crate) const COUNT: &str = "count";
 
@@ -9,6 +10,10 @@ pub(crate) const COUNT: &str = "count";
 pub(crate) enum Part<'a> {
     Words(&'a str),
     Gap(&'a str),
+}
+
+pub(crate) fn is_drawn(gap: &str) -> bool {
+    gap.starts_with(DRAWN)
 }
 
 /// The words of a text and its gaps, one after another.

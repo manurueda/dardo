@@ -51,6 +51,8 @@ one = "n = 1"
 "notices.still_starting" = 40
 "notices.not_all_deleted" = 40
 "notices.cannot_update" = 40
+"went_wrong.*" = 40
+"hearing.*" = 40
 
 # The page with what there is to do before the first task. The box under the icon has a line of it too, for as long as
 # something is missing.
@@ -108,6 +110,15 @@ settings = "Settings"
 open_the_settings = "Open the settings"
 quit = "Quit"
 
+# How much the models have read and written today: "1.2M", "34k". "cost" is such as "$0.99".
+tokens = "Tokens today"
+tokens_used = "{read} in, {written} out"
+tokens_used_and_cost = "{read} in, {written} out, about {cost}"
+# A line for each, under the pointer.
+tokens_cached = "{tokens} of what it read came from the cache."
+tokens_price = "At API prices."
+tokens_price_on_a_plan = "At API prices. Your plan covers it."
+
 # What the light of the companion, the small arrow beside the mouse, means. It is said beside it the first time.
 [light]
 hears = "Lit: I hear you"
@@ -148,11 +159,20 @@ no_sound = "No microphone audio"
 # In these a reason has no full stop at its end.
 microphone_stopped.short = "Microphone stopped"
 microphone_stopped.full = "The microphone stopped: {why}."
+# Why it stopped.
+microphone_is_gone = "it is gone"
+microphone_is_shut = "it does not open"
+microphone_is_silent = "no sound comes from it"
+microphone_is_strange = "it gives sound in a format of its own"
 waits_for_microphone.short = "Live waits for the microphone"
 waits_for_microphone.full = "The microphone stopped: {why}. Live goes on when it is back."
 waits_for_speech_model.short = "Live waits for its speech model"
 waits_for_speech_model.full = "The speech model is on its way. With it this Mac writes down what you say."
 speech_model_failed = "The speech model did not come: {why}. I try again by myself."
+# Why it did not come.
+speech_model_needs_room = "it needs {gigabytes} GB of free space on the disk"
+speech_model_was_cut_off = "the connection broke"
+speech_model_was_another = "what came was not the model"
 live_stopped = "Live stopped"
 nobody_runs_live.short = "No model runs Live"
 nobody_runs_live.full = "Name one as live_provider in ~/.config/dardo/config.toml, or hold the talk keys while you speak."
@@ -213,6 +233,20 @@ comes = "Claude Code comes from Anthropic. When it is here, your browser opens s
 did_not_come = "Claude Code is not here yet. {why}"
 needs_an_account = "Dardo thinks with Claude Code. Sign in with your Claude plan."
 did_not_sign_in = "{why} Dardo thinks with Claude Code, which needs a paid Claude plan. Sign in again."
+
+# Why it is not here, or nobody signed in: what "why" is above. "it" is Claude Code, or its installer.
+not_found = "Dardo does not find it."
+no_bash = "There is no bash here."
+ended_without_it = "Its installer ended without it."
+unreachable = "This Mac does not reach claude.ai."
+too_slow = "It takes too long."
+does_not_start = "It does not start: {why}."
+nobody_signed_in = "Nobody signed in."
+# "said" is a line of another program, mostly in English.
+installer_says = "Its installer says: {said}"
+installer_does_not_say = "Its installer does not say why."
+says = "Claude Code says: {said}"
+does_not_say = "Claude Code does not say why."
 
 # The card that says why Dardo sees nothing, and what stands beside the companion while it does not look.
 [unseen]
@@ -422,6 +456,8 @@ took = "Took"
 # The ones that mute it, unless they chose others.
 control_twice = "Control twice"
 esc_twice = "Esc twice"
+# Any other key, by its name.
+twice = "{key} twice"
 
 # To choose others.
 mutes = "Mute and unmute"
@@ -638,6 +674,372 @@ yesterday = "Yesterday"
 seconds = "{number} s"
 minutes = "{number} min"
 hours = "{number} h"
+
+# What Dardo says before it does something, in one plain sentence, as somebody says it who is about to do it. Often it
+# only counts down to it, and this is all that they read. Where it has to wait for their yes, "asked" makes a question
+# of it.
+[asks]
+close_tab = "Close this tab"
+close_window = "Close the window"
+close_windows = "Close all windows"
+quit = "Quit {app}"
+quit_this = "Quit this app"
+
+# In all of these "it" is a name in quotes, as the app on the screen has it.
+delete = "Delete {it}"
+delete_it = "Delete it"
+delete_selected = "Delete what is selected"
+delete_text = "Delete the text"
+remove = "Remove {it}"
+remove_it = "Remove it"
+empty_trash = "Empty the trash"
+
+# "amount" is such as "41.20 €".
+pay = "Pay {amount}"
+pay_to = "Pay {amount} to {who}"
+pay_it = "Make the payment"
+buy_it = "Buy it"
+order_it = "Place the order"
+
+send = "Send {amount}"
+send_it = "Send it"
+send_mail = "Send the mail"
+send_message = "Send the message"
+send_message_to = "Send the message to {who}"
+send_money = "Send the money"
+# What is written in a field, which has a name.
+send_written = "Send what is in {field}"
+publish = "Publish it"
+
+# In a terminal.
+run = "Run {command}"
+run_written = "Run the command"
+
+sign_in = "Sign in"
+type_password = "Type your password"
+leave = "Cancel the subscription"
+
+press = "Press {it}"
+# "place" is a part of the window.
+press_near = "Press something in {place}"
+confirm = "Confirm what is on the screen"
+press_unnamed = "Press something without a name"
+# Nobody knows what is there, only what they asked for.
+may_delete = "Press something that may delete"
+may_pay = "Press something that may pay"
+may_send = "Press something that may send"
+
+# "it" is a switch of Dardo itself.
+turn_on = "Turn on {it}"
+turn_off = "Turn off {it}"
+
+open = "Open {it}"
+open_menu = "Open the menu of {it}"
+# The window "Run" of Windows.
+open_run = "Open the Run box"
+drop = "Drop it on {it}"
+types = "Type {text}"
+shortcut = "Use a keyboard shortcut"
+go_on = "Go on"
+
+# One of those, and more: "Type “hello” in “Search”".
+in_place = "{does} in {place}"
+and_send = "{does} and send it"
+in_dardo = "{does} in Dardo"
+
+# One of those as a question.
+asked = "{does}?"
+# Money waits until they say the words in "pays", which are in quotes already. "question" is one of those above.
+pay_first = "{question} Say {pays}"
+# The same, once they said "yes" and no more.
+pay_again = "To pay, say {pays}. {question}"
+# The same, when nobody can tell what they said.
+to_pay = "To pay, say {pays}"
+# It went before they answered.
+nothing_paid = "I paid nothing: the payment is no longer on the screen."
+
+# They said something that is neither a yes nor a no. "question" is "yes_or_no", or "to_pay".
+heard = "I heard {heard}. {question}"
+yes_or_no = "{yes} or {no}?"
+
+forget_all = "Forget all that you told me to remember?"
+
+# Before several messages go out. One yes lets all of them go, one to each.
+[messages]
+send.one = "{count} message. Shall I send it?"
+send.other = "{count} messages. Shall I send them?"
+# They had said yes to more, and these have not gone out yet.
+left.one = "{count} message is left. Shall I send it?"
+left.other = "{count} messages are left. Shall I send them?"
+# The same, with the names of who gets them.
+left_to.one = "{count} message is left, to {who}. Shall I send it?"
+left_to.other = "{count} messages are left, to {who}. Shall I send them?"
+# A sentence before one of those, where there are more than ten.
+many = "An account can be limited for writing nearly the same to many strangers."
+# They had talked of something else since. That can have been "not to Theo", so nobody says how many there are.
+still_waits = "The message still waits. Shall I send it?"
+still_wait = "The messages still wait. Shall I send them?"
+
+# How far a list of things got: "4 of 17 steps done, 1 skipped: 9 (you said no), 2 not done: 16 and 17."
+[counts]
+steps.one = "{done} of {count} step done"
+steps.other = "{done} of {count} steps done"
+messages.one = "{done} of {count} message sent"
+messages.other = "{done} of {count} messages sent"
+
+# Those that are not done stand behind that, after a comma.
+skipped.one = "{count} skipped"
+skipped.other = "{count} skipped"
+failed.one = "{count} did not work"
+failed.other = "{count} did not work"
+not_done.one = "{count} not done"
+not_done.other = "{count} not done"
+not_sent.one = "{count} not sent"
+not_sent.other = "{count} not sent"
+# Which those are. "how_many" is one of the lines above.
+which = "{how_many}: {names}"
+because = "{names} ({why})"
+# All of it, as one sentence.
+all = "{counts}."
+# Behind it, where nobody goes on with the list by themselves. What is in quotes is for them to say.
+go_on = "Say “go on” and I go on from there."
+
+# Why something that they said was not done. Most of it stands behind a colon, so it begins small and has no full stop.
+[not_done]
+# "title" is what they said, in quotes, and "why" is one of those below.
+did_not_run = "{title} did not run: {why}"
+
+field_takes_no_keys = "the field does not take the keys"
+no_reaction = "Claude Code has not reacted to the last answer yet"
+asks_first = "the app asks something first"
+comes_to_the_front = "it would bring its app to the front"
+cannot_do_that = "this app cannot do that"
+compacting = "Claude Code is compacting its conversation"
+not_copied = "the clipboard did not take it"
+too_many_drawings = "there are too many drawings already"
+over_a_password = "nothing is drawn over a password"
+disabled = "it is disabled right now"
+# Guide, Background and Drive are called so in every language.
+guide_mode = "Guide mode never acts; switch to Background or Drive to run it"
+interrupted = "interrupted"
+no_such_mode = "that mode is not available"
+no_such_command = "no menu has that"
+not_shown = "the terminal does not show the text"
+no_such_words = "nothing there has these words"
+no_such_tab = "no tab or window by that name"
+# They asked for one with a higher number.
+only_tabs.one = "there is only {count} tab"
+only_tabs.other = "there are only {count} tabs"
+no_app = "there is no app to do it in"
+still_open = "it is still open"
+not_behind = "it does not reach an app in the background"
+not_moved = "the tab is not where it was dropped"
+not_seen = "nobody can tell whether the text is there"
+nothing_asks = "no app asks anything"
+another_app = "this session only acts in its target app"
+covered = "that place is covered, or outside of the app"
+did_not_open = "it did not open"
+wrong_address = "check the link or mail address"
+long_address = "the address is too long"
+not_found = "no app, folder or file by that name"
+other_links = "only HTTP, HTTPS and mailto drafts are supported"
+slow_to_open = "it takes too long to open"
+not_replaced = "the field does not show the new text"
+not_selected = "the text in the field cannot be selected"
+screen_changed = "the screen changed; try again"
+still_there = "the text is still in its field"
+not_in_front = "it did not come to the front"
+another_app_came = "another app came to the front"
+app_not_in_front = "its app is not in front"
+
+# They named something, or said a text.
+no_place = "click where the text goes, and say it again"
+no_button = "I see no button of that name, or more than one"
+no_switch = "I see no switch of that name, or more than one"
+stopped = "stopped"
+denied = "blocked by the safety gate"
+answered = "you said something else"
+
+# These are sentences of their own.
+no_pointer = "Point at what to click, then hold the talk keys and say “click”: the pointer is not over the screen Dardo sees."
+no_picture = "No picture of the screen came, so I could not do that."
+# "why" is such as "a password field".
+held = "Nothing was done: the app stopped sending the screen ({why})."
+went_on = "You went on elsewhere, so I did not type this."
+
+# What they taught Dardo to understand: "When I say “mail”, open Gmail." Here "says" is “mail” and "means" is “open
+# Gmail”, in their quotes.
+[shortcuts]
+# What stands between ** is stressed.
+got_it = "Got it. Say **{says}** any time."
+change_it = "{says} means {means}. Change it?"
+already_means = "{says} already means {means}."
+does_something_else = "{says} already does something else, so pick another word."
+
+# Why Dardo did not end what they asked for.
+[gave_up]
+same_thing = "I did the same three times and got nowhere, so I stopped."
+moves = "What I want to press keeps moving or is gone, so I stopped."
+is_grey = "What I have to press stays grey, so I stopped."
+is_missing = "I do not find what I need there, so I stopped."
+takes_no_text = "The text that I write does not get into its field, so I stopped."
+stays_there = "The text does not go out of its field, so I stopped."
+never_comes = "What I was waiting for did not come, so I stopped."
+nothing_works = "Nothing that I tried there worked, so I stopped."
+steps.one = "Stopped after {count} step."
+steps.other = "Stopped after {count} steps."
+too_late = "It took too long, so I stopped."
+no_answer = "The model gave no answer to that. Try saying it another way."
+
+# Something broke. "why" has no full stop at its end, and is often in English: it comes from another program.
+failed.none = "Task failed"
+failed.other = "Task failed: {why}"
+# "model" is its name, such as "openai:gpt-5".
+model_failed = "Model call failed ({model}): {why}"
+stopped.none = "Task stopped"
+stopped.other = "Task stopped: {why}"
+unverified.none = "I could not confirm that it is done"
+unverified.other = "I could not confirm that it is done: {why}"
+# "claim" is what the model said of it.
+not_verified = "Not verified: {claim}"
+
+# What they can do about it: a sentence of its own.
+check_the_key = "Check your key for this service."
+wait_a_minute = "Wait a minute, then try again."
+try_in_a_minute = "Try again in a minute."
+check_the_connection = "Check your connection or proxy, then try again."
+say_it_another_way = "Try saying it another way."
+# "do_this" is one of those, and "cause" is what the other program said.
+do_this = "{do_this} (the model call failed: {cause})"
+do_this_after_a_retry = "{do_this} (the model call failed after one retry: {cause})"
+unreadable = "The model server could not read the model's reply twice in a row, so I stopped ({cause}). Try again, or pick another model."
+# A sentence behind "too_late", where the model runs on their computer.
+slow_model = "The model on this computer is too slow: pick a smaller model."
+# The same on Linux. "--max-width 1280" is what they write there.
+slow_model_on_linux = "The model on this computer is too slow for this screenshot size: start the Linux client with --max-width 1280 to send smaller screenshots, or pick a smaller model."
+
+# What Dardo says while it works or waits.
+[meanwhile]
+slow = "I heard you. Claude is slow."
+offline = "No internet. I'll go on when it's back."
+stopped = "Stopped"
+# Behind what is about to happen: what they can say or press so that it does not. That is drawn there.
+say_to_cancel = "Say {drawn_word} to cancel"
+press_to_cancel = "Press {drawn_keys} to cancel"
+canceled = "Canceled"
+
+# What they sent to Claude Code waits there.
+queued = "Claude Code is busy: it is in the queue and goes by itself."
+compacting = "Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you."
+not_gone = "It has not gone yet: Claude Code still has it in the box."
+no_reaction = "I have answered, but Claude Code has not reacted yet."
+gone = "Claude Code has your message now."
+
+# An app opened, and it is behind their windows. The switch is the one in the menu ("works_behind").
+is_open = "It is open."
+is_open_behind = "It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo."
+
+copied_a_picture = "I copied a picture to your clipboard. It replaced what you had copied before."
+
+# They want to report what did not work. "Create" is a button of GitHub, which is in English.
+nothing_failed = "Nothing failed, so I send nothing."
+read_the_report = "It’s public. Read it, then press Create."
+
+# What went wrong, in one line beside the companion. All of it is in the history.
+[went_wrong]
+too_slow = "Took too long, so I stopped"
+same_step = "Stuck on the same step, so I stopped"
+many_steps = "Ran out of steps before finishing"
+not_confirmed = "Done, but I could not confirm it"
+did_not_run = "That command did not run"
+another_agent = "Another agent is acting"
+cannot_begin = "Cannot create the acting lock"
+not_heard = "I could not hear that"
+only_a_script = "This model only replays a script"
+did_not_work = "That did not work"
+
+# Why Dardo did not understand what they said while they held the keys, in one line beside the companion.
+[hearing]
+nothing = "No speech heard"
+no_sound = "No audio: hold the talk keys"
+still_busy = "Still transcribing, try again"
+too_long = "Too long ({seconds} s). Say it in parts."
+not_started = "I heard you, but could not start it."
+# A service that writes down what they say, or a model that does that on their computer.
+no_key = "No key for the speech service."
+no_model = "The talk keys have no speech model."
+local_failed = "On-device speech failed. Say it again."
+failed = "Transcription failed. Say it again."
+answered = "Transcription failed (HTTP {code})."
+timed_out = "Speech service timed out. Try again."
+unreachable = "Cannot reach the speech service."
+lost = "Speech service connection failed."
+
+# In a terminal, where somebody works with Dardo by typing. "yes" and "no" are the words that they type.
+[terminal]
+goes_by_itself = "{what} in {seconds} s. Type {no} to stop it."
+# "question" says which words pay.
+pay_or_no = "{question} or {no}:"
+yes_or_no = "{question} {yes} or {no}:"
+type_yes_or_no = "Type {yes} or {no}."
+go_back = "Click the window that it works in. It goes on in {seconds} s."
+did_not_go_back = "not done: the window that it works in did not come back to the front"
+took_over = "It stopped because you used the mouse or the keyboard."
+
+# What stands on the cards and drawings that are over the screen. VoiceOver reads it, and it stands under the pointer.
+[on_screen]
+dismiss_failure = "Dismiss it (Esc)"
+dismiss_answer = "Dismiss the answer (Esc)"
+copy_answer = "Copy the answer"
+opens_github = "Opens GitHub with what happened written there, for you to read and send"
+dismiss_list = "Dismiss the list"
+hide_list = "Hide it (Dardo still does it)"
+# In the menu of a drawing.
+erase = "Erase this drawing"
+erase_in_window = "Erase drawings in this window"
+erase_all = "Erase all drawings"
+
+# What VoiceOver says of what is only drawn. Nobody sees it.
+[spoken]
+# "says" is how it is, such as "Listening", or what it wants to do.
+dardo = "Dardo: {says}"
+# The same, and how to stop that.
+dardo_and_more = "Dardo: {says}. {more}"
+idle = "Dardo is idle"
+stop = "Stop"
+cancel = "Cancel"
+yes = "Yes"
+no = "No"
+
+# Cards, by what is on them.
+failure = "What did not work"
+answer = "Dardo's answer"
+list = "Dardo's list"
+picture = "What was on the screen"
+
+# What is new on a list: a line under the other.
+to_do = "To do: {what}"
+done = "Done: {what}"
+# How far a line of it is: "Lock the door, done".
+line = "{what}, {how_far}"
+is_done = "done"
+goes_on = "in progress"
+waits = "waiting"
+is_skipped = "skipped"
+did_not_work = "did not work"
+is_new = "new"
+# The mark at the left of a line.
+marked_done = "Done"
+marked_goes_on = "Goes on"
+marked_not_done = "Not done"
+
+# What macOS asks them for Dardo, in its own windows. All of it is on one line there, and as short as it can be.
+[macos]
+# Under "“Dardo” would like to access the microphone."
+microphone = "It listens until you mute it. Your voice stays on this Mac."
+speech = "When your speech setting cannot transcribe a push to talk, Dardo uses Apple's speech recognition on this Mac. Nothing is sent for it."
+screen = "Dardo looks at your screen so it can see what you ask about and check its own work."
+accessibility = "Dardo uses Accessibility to press buttons and type in apps for you, and to stop the moment you touch the mouse or keyboard."
 
 # The menu of the program: nobody sees it, and VoiceOver reads it. All of it is as in the other apps of a Mac.
 [menu]

@@ -104,7 +104,7 @@ async fn a_reply_that_loses_its_connection_goes_on_at_once() {
     };
     let model = ScriptedModel::new([lost(written(&["press tab\n", "press sp"])), "press enter\nDONE".into()]);
     let ended = answer(&world, &model, "fill it in", true).await;
-    assert!(ended.problem(Tongue::English).is_none());
+    assert!(ended.problem(Tongue::ENGLISH).is_none());
     assert_eq!(*world.desk.lines.borrow(), ["press tab", "press enter"]);
     assert_eq!(
         model.prompt(1),
@@ -113,7 +113,7 @@ async fn a_reply_that_loses_its_connection_goes_on_at_once() {
     // Where nothing came of it, the next one would fail as well.
     let model = ScriptedModel::new([lost(Script::default())]);
     let ended = answer(&world, &model, "fill it in", true).await;
-    assert!(ended.problem(Tongue::English).is_some());
+    assert!(ended.problem(Tongue::ENGLISH).is_some());
     assert_eq!(model.turns(), 1);
 }
 
@@ -127,7 +127,7 @@ async fn whoever_gets_no_answer_hears_of_it_and_can_go_on() {
     for words in ["hello", "what nobody should ask", "open the mail"] {
         mind.history.tell(words);
         let answer = mind.answer(words, None, false, &SetOnce::new_with(Some(()))).await;
-        ends.push(answer.problem(Tongue::Spanish).map(|problem| problem.what));
+        ends.push(answer.problem(Tongue::SPANISH).map(|problem| problem.what));
     }
     let says = "El modelo no ha contestado a eso. Prueba a decirlo de otra manera.";
     assert_eq!(ends, [None, Some(says.into()), None]);

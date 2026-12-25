@@ -646,7 +646,7 @@ async fn a_run_waits_while_the_client_holds_the_screen() {
     let outcome = LocalSet::new().run_until(planner(&world, &model).run()).await;
     assert!(
         outcome
-            .problem(Tongue::English)
+            .problem(Tongue::ENGLISH)
             .unwrap()
             .contains("stopped sending the screen: a password field")
     );
@@ -668,7 +668,7 @@ async fn a_run_says_why_it_never_saw_the_screen() {
         world.hold.report(kept_back.map(Into::into));
         let model = ScriptedModel::new([DONE]);
         let outcome = LocalSet::new().run_until(planner(&world, &model).run()).await;
-        assert!(outcome.problem(Tongue::English).unwrap().contains(why), "{outcome:?}");
+        assert!(outcome.problem(Tongue::ENGLISH).unwrap().contains(why), "{outcome:?}");
         assert_eq!(model.turns(), 0);
     }
 }
@@ -705,7 +705,7 @@ async fn opening_an_app_is_done_only_when_it_is_in_front() {
     let run = run(world, ["open \"Notes\"\ndone \"it is open\"\n"]).await;
     assert!(
         run.outcome
-            .problem(Tongue::English)
+            .problem(Tongue::ENGLISH)
             .unwrap()
             .contains("\"Notes\" is not in front")
     );

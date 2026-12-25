@@ -168,7 +168,7 @@ async fn an_order_that_says_it_all_runs_by_itself() {
     let tab = desk.order("Tap de Audio.").unwrap();
     assert!(tab.is_harmless);
     let unknown = Ordered::Unknown {
-        why: did_not_run("Tap de Audio.", why, Tongue::English),
+        why: did_not_run("Tap de Audio.", why, Tongue::ENGLISH),
         tried: Some(format!("tab \"Audio\" (error: {why})")),
     };
     assert_eq!(tab.run.await, unknown);
@@ -317,7 +317,7 @@ async fn what_somebody_dictates_is_typed_only_where_a_text_has_the_keys() {
         why: did_not_run(
             "Escribe hola.",
             "click where the text goes, and say it again",
-            Tongue::English,
+            Tongue::ENGLISH,
         ),
         tried: None,
     };
@@ -726,8 +726,8 @@ async fn they_are_asked_in_their_language_and_about_the_app_in_front() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn who_reads_only_one_language_is_asked_in_that_one() {
     for (tongue, asks) in [
-        (Tongue::OnlyEnglish, "Close this tab?"),
-        (Tongue::OnlySpanish, "¿Cierro esta pestaña?"),
+        (Tongue::ONLY_ENGLISH, "Close this tab?"),
+        (Tongue::ONLY_SPANISH, "¿Cierro esta pestaña?"),
     ] {
         let config = judged_by_words();
         *config.tongue.lock() = tongue;

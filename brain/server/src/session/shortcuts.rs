@@ -120,10 +120,10 @@ fn change_it(before: &SpokenShortcut, tongue: Tongue) -> String {
 pub fn add(own: &SpokenShortcuts, says: &str, means: &str, asked: &AskedFor, tongue: Tongue) -> Result<(), String> {
     let new = shortcut(says, means).ok_or("it takes one to four words, and what they stand for")?;
     if is_taken(says, tongue) {
-        return Err(why_taken(says, Tongue::English));
+        return Err(why_taken(says, Tongue::ENGLISH));
     }
     if let Some(before) = named(says, &own.list()).filter(|before| before.means != new.means) {
-        let already = already_means(before, Tongue::English);
+        let already = already_means(before, Tongue::ENGLISH);
         let first = format!("To change it, take it away first: shortcut {}", quote(says));
         return Err(format!("{already}. {first}"));
     }

@@ -160,9 +160,9 @@ mod tests {
                 "Task ended without verification: no turns left",
             ),
         ] {
-            assert_eq!(outcome.problem(Tongue::Spanish).as_deref(), Some(text));
+            assert_eq!(outcome.problem(Tongue::SPANISH).as_deref(), Some(text));
         }
-        assert_eq!(Outcome::Done { summary: None }.problem(Tongue::English), None);
+        assert_eq!(Outcome::Done { summary: None }.problem(Tongue::ENGLISH), None);
         let slow = Outcome::Failed {
             why: "no answer".into(),
             model: Some("ollama:x".into()),
@@ -174,12 +174,12 @@ mod tests {
             Outcome::Blocked(Obstacle::IsGrey),
         ];
         let told =
-            stuck.map(|outcome| [Tongue::English, Tongue::Spanish].map(|tongue| outcome.problem(tongue).unwrap()));
+            stuck.map(|outcome| [Tongue::ENGLISH, Tongue::SPANISH].map(|tongue| outcome.problem(tongue).unwrap()));
         assert_eq!(told[0], STUCK, "and nothing of what it did");
         assert_eq!(told[1][0], "What I have to press stays grey, so I stopped.");
         assert_eq!(
             failed(&"é".repeat(500), None)
-                .problem(Tongue::English)
+                .problem(Tongue::ENGLISH)
                 .unwrap()
                 .chars()
                 .count(),

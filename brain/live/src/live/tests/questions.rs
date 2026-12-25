@@ -174,7 +174,7 @@ async fn a_word_that_is_no_answer_takes_no_question_back() {
 async fn who_speaks_another_language_is_told_the_words_of_theirs() {
     LocalSet::new()
         .run_until(async {
-            let greek = Tongue::Other(Language::Greek);
+            let greek = Tongue::chosen("el", &[]);
             for (matter, told) in [
                 (Matter::Line, "I heard “Βήμα”. Ναι or όχι?"),
                 (Matter::Money, "I heard “Βήμα”. To pay, say “ναι, πλήρωσέ το”"),

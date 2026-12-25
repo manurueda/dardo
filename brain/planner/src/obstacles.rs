@@ -199,7 +199,7 @@ mod tests {
             ("window_went_away: it closed", Obstacle::Other),
         ] {
             assert_eq!(Obstacle::of(why), by, "{why}");
-            let [english, spanish] = [Tongue::English, Tongue::Spanish].map(|tongue| by.told(tongue));
+            let [english, spanish] = [Tongue::ENGLISH, Tongue::SPANISH].map(|tongue| by.told(tongue));
             assert!(english.ends_with(", so I stopped.") && spanish.ends_with(", así que lo dejo."));
         }
     }

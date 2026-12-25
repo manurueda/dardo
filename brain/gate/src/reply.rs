@@ -102,7 +102,7 @@ impl Question {
 
     fn is_yes(&self, words: &str) -> bool {
         // Who may speak Spanish laughs like that.
-        let without_spanish = matches!(self.tongue, Tongue::OnlyEnglish | Tongue::Other(_) | Tongue::Neither);
+        let without_spanish = !self.tongue.may_be_spanish();
         let is_ja = || without_spanish && says_ja(words);
         match self.matter {
             Matter::Line => says_yes_to(words, &self.does) || is_ja(),
@@ -433,7 +433,6 @@ mod tests {
     /// "Ja, ja, ja" is a laugh in Spanish, and nobody sends a mail by it.
     #[test]
     fn a_ja_alone_is_a_yes_where_nobody_speaks_spanish() {
-        use Tongue::{English, Neither, OnlyEnglish, OnlySpanish, Other, Spanish, Unknown};
         let reply = |tongue, words: &str| {
             let question = Question {
                 name: "ask_2".into(),
@@ -456,10 +455,10 @@ mod tests {
             // "Now" in Portuguese.
             ("Já.", None, None),
         ] {
-            for tongue in [Unknown, English, Spanish, OnlySpanish] {
+            for tongue in [Tongue::UNKNOWN, Tongue::ENGLISH, Tongue::SPANISH, Tongue::ONLY_SPANISH] {
                 assert_eq!(reply(tongue, words), for_all, "{words} {tongue:?}");
             }
-            for tongue in [OnlyEnglish, Other(Language::German), Neither] {
+            for tongue in [Tongue::ONLY_ENGLISH, Tongue::chosen("de", &[]), Tongue::NEITHER] {
                 assert_eq!(reply(tongue, words), without_spanish, "{words} {tongue:?}");
             }
         }

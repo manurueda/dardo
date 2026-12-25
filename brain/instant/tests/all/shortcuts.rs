@@ -382,7 +382,7 @@ fn an_order_of_its_own_is_never_a_shortcut() {
         "reporta esto",
         "report this",
     ] {
-        assert!(is_taken(says, Tongue::Unknown), "{says}");
+        assert!(is_taken(says, Tongue::UNKNOWN), "{says}");
         assert_eq!(meaning(says, &theirs()), None, "{says}");
     }
     for says in [
@@ -401,7 +401,7 @@ fn an_order_of_its_own_is_never_a_shortcut() {
         "siguiente",
         "next",
     ] {
-        assert!(!is_taken(says, Tongue::Unknown), "{says}");
+        assert!(!is_taken(says, Tongue::UNKNOWN), "{says}");
     }
 }
 

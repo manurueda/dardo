@@ -169,7 +169,7 @@ async fn who_has_no_spanish_on_their_computer_is_told_nothing_in_it() {
         LocalSet::new()
             .run_until(async {
                 let heard = ScriptedRecognizer::new(ok(&[words]));
-                let call = Call::told_in(Tongue::OnlyEnglish, heard, [late(9, "DONE")]).await;
+                let call = Call::told_in(Tongue::ONLY_ENGLISH, heard, [late(9, "DONE")]).await;
                 call.say().await;
                 call.hear(quiet(5900)).await;
                 assert_eq!(call.news().pop(), Some(says(SLOW[0])), "{words}");

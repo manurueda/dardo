@@ -357,13 +357,13 @@ mod tests {
     fn after_their_first_words_it_says_what_they_speak_and_once() {
         let mut history = History::default();
         history.note("A file is open.");
-        history.hears("Slack.", Tongue::Spanish);
+        history.hears("Slack.", Tongue::SPANISH);
         assert_eq!(
             history.next_message(false),
             "[Dardo note] A file is open.\n\n[the user said] Slack.\n[they speak Spanish]"
         );
         history.wrote("DONE");
-        history.hears("Safari.", Tongue::Spanish);
+        history.hears("Safari.", Tongue::SPANISH);
         assert_eq!(history.next_message(false), "[the user said] Safari.");
     }
 
@@ -540,7 +540,7 @@ mod tests {
     /// They ask for page after page, and each fills some of what is kept.
     fn turn_pages(history: &mut History, pages: usize) {
         for n in 0..pages {
-            history.hears(&format!("Page {n}."), Tongue::English);
+            history.hears(&format!("Page {n}."), Tongue::ENGLISH);
             history.next_message(false);
             history.wrote(&message(n));
             history.told_them(&format!("Page {n} is open."));
@@ -551,14 +551,14 @@ mod tests {
     #[test]
     fn what_was_said_stays_longer_than_what_was_done() {
         let mut history = History::default();
-        history.hears("Write to the station about my umbrella.", Tongue::English);
+        history.hears("Write to the station about my umbrella.", Tongue::ENGLISH);
         history.next_message(false);
         history.wrote("press cmd+n\ntype \"Dear station\"\nDONE It is in your drafts.\nShall I send it?");
         history.told_them("It is in your drafts.\nShall I send it?");
         history.tell("[what came of your commands]\npress cmd+n (ok)");
         history.note("The screen changed.");
         turn_pages(&mut history, 40);
-        history.hears("Send it now.", Tongue::English);
+        history.hears("Send it now.", Tongue::ENGLISH);
         let told = history.next_message(true);
         let start = format!(
             "{BEFORE}\nThey said: Write to the station about my umbrella.\nYou said: It is in your drafts. Shall I send \
@@ -580,7 +580,7 @@ mod tests {
         let mut history = History::default();
         let words = "and so on ".repeat(LINE);
         for n in 0..100 {
-            history.hears(&format!("{n}: {words}"), Tongue::English);
+            history.hears(&format!("{n}: {words}"), Tongue::ENGLISH);
             history.next_message(false);
             history.wrote(&message(n));
         }

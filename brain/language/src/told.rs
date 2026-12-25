@@ -24,5 +24,5 @@ impl Failed {
     }
 }
 
-/// What stands before the keys of a line, which are drawn, and after them.
+/// What stands before a part of a line that is drawn, such as keys, and after it.
 pub type Around = [&'static str; 2];

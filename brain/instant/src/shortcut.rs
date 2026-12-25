@@ -58,9 +58,9 @@ pub fn put(shortcuts: &mut Vec<SpokenShortcut>, new: SpokenShortcut) {
 /// a shortcut, but another "open the mail" can, and so can an order in a language
 /// that is neither English nor Spanish nor the one of their computer.
 pub fn is_taken(says: &str, tongue: Tongue) -> bool {
-    does_something(says, |says, situation| match tongue {
-        Tongue::Other(language) => recognize_in(language, says, situation),
-        _ => in_english_or_spanish(says, situation),
+    does_something(says, |says, situation| match tongue.other() {
+        Some(language) => recognize_in(language, says, situation),
+        None => in_english_or_spanish(says, situation),
     })
 }
 

@@ -6,8 +6,8 @@ pub(crate) enum Part {
     Words(&'static str),
     /// The one of this number, of all that is given.
     Gap(usize),
-    /// Keys, which are drawn there.
-    Keys,
+    /// What is drawn there, such as keys.
+    Drawn,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -41,14 +41,14 @@ pub(crate) fn filled(parts: &[Part], gaps: &[&str]) -> String {
     let parts = parts.iter().map(|part| match part {
         Part::Words(words) => *words,
         Part::Gap(number) => gaps[*number],
-        Part::Keys => "",
+        Part::Drawn => "",
     });
     parts.collect()
 }
 
-/// What is before the keys, and what is after them.
+/// What is before the part that is drawn, and what is after it.
 pub(crate) fn around(parts: &[Part], gaps: &[&str]) -> [String; 2] {
-    let mut halves = parts.split(|part| matches!(part, Part::Keys));
+    let mut halves = parts.split(|part| matches!(part, Part::Drawn));
     [halves.next(), halves.next()].map(|half| filled(half.unwrap_or_default(), gaps))
 }
 
@@ -80,8 +80,8 @@ mod tests {
     }
 
     #[test]
-    fn keys_are_between_two_halves() {
-        let pressed = [Part::Words("Pressed "), Part::Keys, Part::Words(" in "), Part::Gap(0)];
+    fn what_is_drawn_is_between_two_halves() {
+        let pressed = [Part::Words("Pressed "), Part::Drawn, Part::Words(" in "), Part::Gap(0)];
         assert_eq!(around(&pressed, &["Notes"]), ["Pressed ", " in Notes"]);
         assert_eq!(around(&pressed[..2], &[]), ["Pressed ", ""]);
     }

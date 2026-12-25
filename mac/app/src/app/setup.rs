@@ -25,6 +25,10 @@ impl App {
         }
         if self.view.settings.shown_in != before.shown_in {
             self.follow_language();
+            // They are answered in it, too, until they speak another one.
+            if let Some(thinker) = &self.thinker {
+                self.tongue = self.knows_tongue(&thinker.config);
+            }
         }
         self.saved(
             self.shown().notices.settings_not_saved,

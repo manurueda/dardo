@@ -71,8 +71,8 @@ fn question(to: &[String], is_left: bool) -> [String; 2] {
         true => {
             let a_cada_uno: Vec<String> = to.iter().map(|who| format!("a {who}")).collect();
             [
-                format!(", to {}", Tongue::English.and(to)),
-                format!(", {}", Tongue::Spanish.and(&a_cada_uno)),
+                format!(", to {}", Tongue::ENGLISH.and(to)),
+                format!(", {}", Tongue::SPANISH.and(&a_cada_uno)),
             ]
         }
         false => Default::default(),

@@ -124,17 +124,21 @@ impl App {
     }
 
     /// Before they say anything. Whoever chose the language that they speak is answered
-    /// in it, too.
-    fn knows_tongue(&self, config: &Config) -> Tongue {
+    /// in it, too, and who chose one for the windows in that one.
+    pub(super) fn knows_tongue(&self, config: &Config) -> Tongue {
+        let languages = self.ports.mac.languages();
         let tongue = match &*config.stt_language {
-            "" => Tongue::first_of(&self.ports.mac.languages()),
-            chosen => Tongue::first_of(&[chosen.to_owned()]),
+            "" => {
+                let read = self.view.settings.shown_in.clone();
+                Tongue::first_of(&read.into_iter().chain(languages).collect::<Vec<_>>())
+            }
+            spoken => Tongue::chosen(spoken, &languages),
         };
         let is_deaf_to = |theirs| self.named(config).any(|model| !model.hears.contains(&theirs));
-        match tongue {
+        match tongue.other().is_some_and(is_deaf_to) {
             // They would be told to say what nobody can write down.
-            Tongue::Other(theirs) if is_deaf_to(theirs) => Tongue::Neither,
-            tongue => tongue,
+            true => tongue.unheard(),
+            false => tongue,
         }
     }
 

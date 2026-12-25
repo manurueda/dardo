@@ -2,7 +2,7 @@
 
 use crate::file::{Mistake, Said};
 use crate::form::Form;
-use crate::gaps::{self, COUNT, KEYS, Part};
+use crate::gaps::{self, COUNT, Part, is_drawn};
 use crate::language::{HEAD, Language, Languages, Text, is_a_text};
 use crate::line::{Value, shown};
 
@@ -79,8 +79,11 @@ pub(crate) fn wrong(said: &str, text: &Text, form: Form, numbers: &[u64], room: 
     if let Some(gap) = english.iter().find(|gap| !there.contains(gap) && !is_clear(gap)) {
         return Some(format!("{{{gap}}} is missing"));
     }
-    if parts.iter().filter(|part| **part == Part::Gap(KEYS)).count() > 1 {
-        return Some("the keys can be drawn only once".into());
+    let drawn = parts
+        .iter()
+        .filter(|part| matches!(part, Part::Gap(gap) if is_drawn(gap)));
+    if drawn.count() > 1 {
+        return Some("what is drawn can be there only once".into());
     }
     let letters = width(&parts);
     room.filter(|room| letters > *room)

@@ -1128,8 +1128,8 @@ mod tests {
 
     #[test]
     fn the_user_hears_how_many_are_done_and_why_others_are_not() {
-        let count = |list: &Plan| [Tongue::English, Tongue::Spanish].map(|tongue| list.count(tongue, true));
-        assert_eq!(super::count(&[plan(&["Find it", "Send it"], 2)], Tongue::English), None);
+        let count = |list: &Plan| [Tongue::ENGLISH, Tongue::SPANISH].map(|tongue| list.count(tongue, true));
+        assert_eq!(super::count(&[plan(&["Find it", "Send it"], 2)], Tongue::ENGLISH), None);
         let mut list = procedure(17, 17);
         assert_eq!(count(&list), ["17 of 17 steps done.", "17 de 17 pasos hechos."]);
         for (which, why) in [("5", "you said no"), ("13", "it was so already"), ("6", "you said no")] {
@@ -1228,7 +1228,7 @@ mod tests {
         assert_eq!(list.steps[3], Step::read("+4. Zoe: her boat"));
         assert!(list.whole().contains(". All of it, and these may go out:\n1. "));
         assert_eq!(
-            [Tongue::English, Tongue::Spanish].map(|tongue| list.count(tongue, true)),
+            [Tongue::ENGLISH, Tongue::SPANISH].map(|tongue| list.count(tongue, true)),
             [
                 "1 of 4 messages sent, 1 skipped: Ada (you said no), 2 not sent: Theo and Zoe.",
                 "1 de 4 mensajes enviados, 1 saltado: Ada (you said no), 2 sin enviar: Theo y Zoe.",
@@ -1355,7 +1355,7 @@ mod tests {
     fn of_one_that_was_broken_off_they_hear_how_far_it_got() {
         let mut steps = procedure(17, 4);
         steps.end(Some("9"), End::Skipped("you said no".into())).unwrap();
-        let told = |list: &BrokenOff| [Tongue::English, Tongue::Spanish].map(|tongue| list.told(tongue));
+        let told = |list: &BrokenOff| [Tongue::ENGLISH, Tongue::SPANISH].map(|tongue| list.told(tongue));
         let list = broken_off(steps, None);
         let both = [
             "4 of 17 steps done, 1 skipped. Say “go on” and I go on from there.",
@@ -1403,7 +1403,7 @@ mod tests {
         assert_eq!((list.asked.as_str(), &list.plan), ("close the shop", &procedure(3, 1)));
         assert!(list.before.is_none() && list.unsent().is_none());
         assert_eq!(
-            list.told(Tongue::English),
+            list.told(Tongue::ENGLISH),
             "1 of 3 steps done. 1 of 3 messages sent, 2 skipped. Say “go on” and I go on from there."
         );
     }

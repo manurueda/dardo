@@ -53,7 +53,7 @@ impl Fixture {
         let line = match recognize(text, &situation)?.lines(&frame, *pointer) {
             Ok(lines) => lines.concat(),
             Err(error) => {
-                let error = error.told(Tongue::English);
+                let error = error.told(Tongue::ENGLISH);
                 return Some(Answer::Refused { error });
             }
         };

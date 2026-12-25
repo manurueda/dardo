@@ -97,7 +97,7 @@ impl Planner {
         self.runner.update_clocks();
         self.parts().journal.note(
             "run",
-            json!({"ended": outcome.as_str(), "problem": outcome.problem(Tongue::English)}),
+            json!({"ended": outcome.as_str(), "problem": outcome.problem(Tongue::ENGLISH)}),
         );
         outcome
     }

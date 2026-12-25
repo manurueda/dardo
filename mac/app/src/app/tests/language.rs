@@ -88,7 +88,7 @@ async fn the_windows_know_what_they_speak() {
     let world = World::live();
     world.mac.languages.replace(vec!["de-DE".into()]);
     let view = world.hears().await.view();
-    assert_eq!((view.shown_in, view.tongue), (ENGLISH, Tongue::Other(Language::German)));
+    assert_eq!((view.shown_in, view.tongue), (ENGLISH, Tongue::chosen("de", &[])));
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]

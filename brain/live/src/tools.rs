@@ -1317,7 +1317,7 @@ mod tests {
             assert_eq!(told.starts_with("2 of 2 are over. The list"), is_one, "{told}");
             assert_eq!(shown(&world), Some((SHOP.join(", "), 1)));
             assert_eq!((tools.left().len(), tools.list_waits()), (3, asks > 0));
-            let count = tools.count(Tongue::English).unwrap();
+            let count = tools.count(Tongue::ENGLISH).unwrap();
             let is_new = count == "2 of 2 steps done.";
             assert_eq!(is_new, asks > 0, "that waits is of a request before this one: {count}");
         }
@@ -1347,9 +1347,9 @@ mod tests {
             tools.end(Some(which), End::Done).unwrap();
         }
         let count = "4 of 5 steps done, 1 skipped: 3 (you said no).";
-        assert_eq!(tools.count(Tongue::English).as_deref(), Some(count));
+        assert_eq!(tools.count(Tongue::ENGLISH).as_deref(), Some(count));
         tools.begin("what time is it?");
-        assert_eq!(tools.count(Tongue::English), None, "that has nothing to do with it");
+        assert_eq!(tools.count(Tongue::ENGLISH), None, "that has nothing to do with it");
     }
 
     const TO_THREE: [&str; 3] = ["Nora: her talk", "Theo: his photo", "Ada: her post"];
@@ -1427,7 +1427,7 @@ mod tests {
             tools.end(None, End::Done).unwrap();
         }
         assert_eq!(
-            tools.count(Tongue::English).unwrap(),
+            tools.count(Tongue::ENGLISH).unwrap(),
             "4 of 4 steps done. 5 of 6 messages sent, 1 did not work: Theo (no chat)."
         );
     }
@@ -1643,7 +1643,7 @@ mod tests {
             if !is_at_it {
                 since(&world, "ni a Theo ni a Ada", &[]);
                 drop(tools);
-                let told = past.list().unwrap().told(Tongue::English);
+                let told = past.list().unwrap().told(Tongue::ENGLISH);
                 assert!(
                     told.starts_with("1 of 4 steps done. 1 of 3 messages sent, 2 skipped. "),
                     "{told}"
@@ -1657,7 +1657,7 @@ mod tests {
                 tools.end(None, End::Done).unwrap();
             }
             assert_eq!(
-                tools.count(Tongue::English).unwrap(),
+                tools.count(Tongue::ENGLISH).unwrap(),
                 "4 of 4 steps done. 1 of 3 messages sent, 2 skipped: Theo and Ada."
             );
         }
@@ -1685,9 +1685,9 @@ mod tests {
             );
             assert_eq!(tools.through_a_full_one().is_some(), n == 40);
         }
-        assert_eq!(tools.count(Tongue::English).unwrap(), "45 of 45 steps done.");
+        assert_eq!(tools.count(Tongue::ENGLISH).unwrap(), "45 of 45 steps done.");
         tools.begin("what time is it?");
-        assert_eq!(tools.count(Tongue::English), None);
+        assert_eq!(tools.count(Tongue::ENGLISH), None);
     }
 
     /// They want others now, and nobody comes back to these.
@@ -1704,7 +1704,7 @@ mod tests {
         for _ in others {
             tools.end(None, End::Done).unwrap();
         }
-        let count = tools.count(Tongue::English).unwrap();
+        let count = tools.count(Tongue::ENGLISH).unwrap();
         assert_eq!(count, "4 of 4 messages sent.", "with that of Nora");
     }
 
@@ -1733,7 +1733,7 @@ mod tests {
             assert!(told.starts_with("0 of 1 are over. Next: \"1. Ada"), "{told}");
             assert!(!told.contains("had none yet"), "{told}");
             tools.end(None, End::Done).unwrap();
-            assert_eq!(tools.count(Tongue::English).unwrap(), "3 of 3 messages sent.");
+            assert_eq!(tools.count(Tongue::ENGLISH).unwrap(), "3 of 3 messages sent.");
         }
     }
 

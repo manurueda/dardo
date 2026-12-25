@@ -920,7 +920,7 @@ mod tests {
     /// compacts.
     #[tokio::test(flavor = "local", start_paused = true)]
     async fn who_has_a_text_sent_hears_that_it_waits_in_a_queue() {
-        let waits = |unread| [Tongue::Spanish, Tongue::English].map(|tongue| told_unread(unread, tongue));
+        let waits = |unread| [Tongue::SPANISH, Tongue::ENGLISH].map(|tongue| told_unread(unread, tongue));
         let [queued, busy] = waits(Unread::Queued);
         let [compacting, _] = waits(Unread::Compacting);
         let [asking, _] = waits(Unread::Asking);
@@ -956,8 +956,8 @@ mod tests {
     #[tokio::test(flavor = "local", start_paused = true)]
     async fn they_hear_of_what_waited_once_it_was_read() {
         for (says, unread, tongue) in [
-            ("Envíalo.", Unread::Queued, Tongue::Spanish),
-            ("Send it.", Unread::Compacting, Tongue::English),
+            ("Envíalo.", Unread::Queued, Tongue::SPANISH),
+            ("Send it.", Unread::Compacting, Tongue::ENGLISH),
         ] {
             let asked = json!({"mode": "drive", "capabilities": ["ax.focus"]});
             let world = World::with(asked, ScriptedModel::new([""; 0]), judged_by_words());

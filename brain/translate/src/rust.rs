@@ -4,7 +4,7 @@
 
 use crate::check::{gaps_of_the_head, wrong};
 use crate::form::Form;
-use crate::gaps::{self, COUNT, KEYS, Part};
+use crate::gaps::{self, COUNT, Part, is_drawn};
 use crate::language::{Language, Languages, Text, is_a_text};
 use crate::line::Value;
 
@@ -78,7 +78,7 @@ impl<'a> Kind<'a> {
     fn of(text: &Text<'a>) -> Kind<'a> {
         match &text.gaps()[..] {
             [] => Kind::Plain,
-            [KEYS] if text.forms.len() == 1 => Kind::Around,
+            [gap] if is_drawn(gap) && text.forms.len() == 1 => Kind::Around,
             gaps => Kind::Filled {
                 gaps: gaps.to_vec(),
                 may_lack: text.may_lack(),
@@ -181,7 +181,7 @@ fn type_of(name: &str, table: &Table, out: &mut String) {
 
 /// The number says which form it is, and what is not there does, too.
 fn method(name: &str, gaps: &[&str], may_lack: &[&str]) -> String {
-    let filled: Vec<_> = gaps.iter().filter(|gap| **gap != KEYS).collect();
+    let filled: Vec<_> = gaps.iter().filter(|gap| !is_drawn(gap)).collect();
     let mut takes = String::new();
     let mut gives = vec![];
     for gap in &filled {
@@ -199,7 +199,7 @@ fn method(name: &str, gaps: &[&str], may_lack: &[&str]) -> String {
         (false, []) => "whole()".to_owned(),
         (false, there) => format!("whole_if({})", there.join(" && ")),
     };
-    let (gives_back, fills) = match gaps.contains(&KEYS) {
+    let (gives_back, fills) = match filled.len() < gaps.len() {
         true => ("[String; 2]", "around"),
         false => ("String", "filled"),
     };
@@ -316,11 +316,12 @@ impl Values<'_> {
         match Kind::of(text) {
             Kind::Plain => format!("{whole:?}"),
             Kind::Around => {
-                let (before, after) = whole.split_once(&format!("{{{KEYS}}}")).unwrap_or((whole, ""));
+                let (before, drawn) = whole.split_once('{').unwrap_or((whole, ""));
+                let after = drawn.split_once('}').map_or("", |(_, after)| after);
                 format!("[{before:?}, {after:?}]")
             }
             Kind::Filled { gaps, .. } => {
-                let gaps: Vec<_> = gaps.into_iter().filter(|gap| *gap != KEYS).collect();
+                let gaps: Vec<_> = gaps.into_iter().filter(|gap| !is_drawn(gap)).collect();
                 let written = |words: &str| parts(words, &gaps);
                 let none = forms.iter().find(|(form, _)| *form == Form::Nothing);
                 let none = none.map_or("None".to_owned(), |(_, words)| format!("Some({})", written(words)));
@@ -361,7 +362,7 @@ fn parts(words: &str, gaps: &[&str]) -> String {
         .into_iter()
         .map(|part| match part {
             Part::Words(words) => format!("Words({words:?})"),
-            Part::Gap(KEYS) => "Keys".into(),
+            Part::Gap(gap) if is_drawn(gap) => "Drawn".into(),
             Part::Gap(gap) => format!(
                 "Gap({})",
                 gaps.iter().position(|other| *other == gap).unwrap_or_default()
