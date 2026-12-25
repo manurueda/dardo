@@ -135,7 +135,7 @@ async fn what_they_chose_holds_from_the_start() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_it_waits_for_is_said_in_the_new_one_too() {
     let world = speaks_spanish().await;
-    world.sound.tell(Heard::Lost(NO_MICROPHONE.into()));
+    world.sound.tell(Heard::Lost(Lost::NoMicrophone));
     settle().await;
     let waits = || world.view().live_waits.unwrap().short;
     assert_eq!(waits(), "This Mac has no microphone: connect one");

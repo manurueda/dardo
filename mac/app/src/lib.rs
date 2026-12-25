@@ -35,7 +35,7 @@ pub use claude::{Claude, Missing};
 pub use dardo_stage::Speed;
 pub use dardo_update::{REPOSITORY, Release, Update, Version};
 pub use notice::Notice;
-pub use ports::{Brain, Brains, Diary, Guard, Mac, Places, Ports, Provider, Running, Sound, SpeechModel};
+pub use ports::{Brain, Brains, Diary, Guard, Mac, Places, Ports, Provider, Running, Sound, SpeechModel, Why};
 pub use settings::{Before, Settings};
 pub use sharing::Sharing;
 pub use shortcut::{Modifier, Refusal, Shortcut, TalkKey};

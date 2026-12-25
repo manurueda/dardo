@@ -217,7 +217,7 @@ async fn what_it_waits_for_is_above_that() {
     assert_eq!(waits(&world).as_deref(), Some("Getting ready to hear you, 62%"));
 
     world.internet(false).await;
-    download.end(Err("no server answered".into()));
+    download.end(Err("no server answered"));
     settle().await;
     assert_eq!(
         waits(&world).as_deref(),

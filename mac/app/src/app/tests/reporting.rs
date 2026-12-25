@@ -77,7 +77,7 @@ async fn what_the_app_itself_says_does_not_work_can_be_reported_too() {
         title(&world)
     };
     assert_eq!(reported().await, None, "it is on its way");
-    world.brains.download.take().unwrap().end(Err("HTTP 503".into()));
+    world.brains.download.take().unwrap().end(Err("HTTP 503"));
     settle().await;
     let why = "The speech model did not come: HTTP 503. I try again by myself.";
     assert_eq!(reported().await.as_deref(), Some(why));
@@ -95,7 +95,7 @@ async fn what_the_app_itself_says_does_not_work_can_be_reported_too() {
 async fn a_report_says_why_live_lost_its_microphone() {
     let world = World::hearing().await;
     let unplug = async || {
-        world.sound.tell(Heard::Lost("it was unplugged".into()));
+        world.sound.tell(Heard::Lost(Lost::Gone));
         settle().await;
     };
     unplug().await;
@@ -103,7 +103,7 @@ async fn a_report_says_why_live_lost_its_microphone() {
     unplug().await;
     assert_eq!(world.scene().pill, "Live waits for the microphone");
     assert!(world.line("report").await);
-    let why = "The microphone stopped: it was unplugged. Live goes on when it is back.";
+    let why = "The microphone stopped: it is gone. Live goes on when it is back.";
     assert_eq!(title(&world).as_deref(), Some(why));
 }
 

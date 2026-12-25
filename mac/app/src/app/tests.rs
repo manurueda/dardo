@@ -40,7 +40,7 @@ use dardo_system::testing::FakeElement;
 use dardo_system::{Attribute, Mapping, Point, Rect};
 use dardo_text::Language;
 use dardo_update::testing::FakeUpdates;
-use dardo_voice::{Access, Heard, NO_MICROPHONE, Permission};
+use dardo_voice::{Access, Heard, Lost, Permission};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
@@ -1427,7 +1427,7 @@ async fn a_mac_without_a_microphone_needs_one() {
         world.mac.languages.replace(vec![language.into()]);
         let world = world.hears().await;
         let finds_none = async || {
-            world.sound.tell(Heard::Lost(NO_MICROPHONE.into()));
+            world.sound.tell(Heard::Lost(Lost::NoMicrophone));
             settle().await;
         };
         for says in ["", short] {
@@ -1459,15 +1459,12 @@ async fn they_hear_of_a_microphone_that_gives_no_sound() {
     settle().await;
     assert_eq!(world.scene().pill, "Listening");
     world.brain().heard();
-    world.sound.tell(Heard::Lost("it was unplugged".into()));
+    world.sound.tell(Heard::Lost(Lost::Gone));
     settle().await;
     assert_eq!((world.view().talk, world.sound.is_open()), (Talk::Off, false));
     let seen = world.scene();
     assert_eq!(seen.pill, "Microphone stopped");
-    assert_eq!(
-        seen.bubble.as_deref(),
-        Some("The microphone stopped: it was unplugged.")
-    );
+    assert_eq!(seen.bubble.as_deref(), Some("The microphone stopped: it is gone."));
     assert!(matches!(world.brain().heard()[..], [ClientEvent::InputAudioEnd(_)]));
 
     world.label("Working").await;
@@ -1702,7 +1699,7 @@ async fn the_microphone_stays_closed_before_they_agree() {
 async fn live_goes_on_when_the_microphone_is_back() {
     let world = World::hearing().await;
     let unplug = async || {
-        world.sound.tell(Heard::Lost("it was unplugged".into()));
+        world.sound.tell(Heard::Lost(Lost::Gone));
         settle().await;
     };
     unplug().await;
@@ -1730,7 +1727,7 @@ async fn live_goes_on_when_the_microphone_is_back() {
     sleep(Duration::from_secs(5)).await;
     assert_eq!((&*world.scene().pill, begins(&world)), ("", 0));
     let waits = world.view().live_waits.unwrap();
-    assert!(waits.full.contains("it was unplugged"), "{waits:?}");
+    assert!(waits.full.contains("it is gone"), "{waits:?}");
     world.wish(Wish::Live(true)).await;
     assert_eq!(
         (&*world.scene().pill, world.view().live_waits),
@@ -2837,7 +2834,7 @@ async fn what_nobody_understands_is_no_yes() {
     let world = World::ready().await;
     announce(&world, "q1").await;
     world.wish(Wish::Talk(true)).await;
-    world.sound.tell(Heard::Lost("it was unplugged".into()));
+    world.sound.tell(Heard::Lost(Lost::Gone));
     settle().await;
     assert_eq!(answers(&world), [("q1".into(), false)]);
 }

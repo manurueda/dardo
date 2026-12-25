@@ -54,7 +54,7 @@ use crate::notice::Notice;
 use crate::open::{self, Open};
 use crate::orders::Orders;
 use crate::others::Others;
-use crate::ports::{Places, Ports};
+use crate::ports::{Places, Ports, Why};
 use crate::report::Evidence;
 use crate::settings::Settings;
 use crate::shortcut::TalkKey;
@@ -120,7 +120,7 @@ struct App {
     broken: Option<Broken>,
     /// Why Claude Code did not come when they wanted it, and what was missing of
     /// it then.
-    trouble: Option<(Missing, String)>,
+    trouble: Option<(Missing, Why)>,
     /// They wanted to speak and macOS does not let the app hear them.
     deaf: bool,
     /// macOS lets it use the apps that the user chose, and no other.

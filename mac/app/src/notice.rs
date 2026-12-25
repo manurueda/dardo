@@ -1,8 +1,9 @@
 //! What the app says when something goes wrong: a line for the companion,
 //! and all of it for whoever wants to read it.
 
-use dardo_language::{Failed, Texts, Told};
+use dardo_language::{Failed, Texts, Told, notices};
 use dardo_protocol::ErrorEvent;
+use dardo_voice::Lost;
 
 /// Of the companion's line, in characters.
 const LINE: usize = 40;
@@ -28,6 +29,19 @@ impl Notice {
     /// `why`: without a full stop.
     pub fn failed(failed: Failed, why: &str) -> Notice {
         Notice::new(failed.short, failed.full(why))
+    }
+
+    /// Nobody hears them any more. `failed`: what comes of that, on a Mac that has a
+    /// microphone.
+    pub fn unheard(why: &Lost, failed: Failed, says: &notices::Texts) -> Notice {
+        let why = match why {
+            Lost::NoMicrophone => return Notice::told(says.no_microphone),
+            Lost::Gone => says.microphone_is_gone,
+            Lost::Shut(_) => says.microphone_is_shut,
+            Lost::Strange => says.microphone_is_strange,
+            Lost::Silent => says.microphone_is_silent,
+        };
+        Notice::failed(failed, why)
     }
 
     /// One that says it all in a line.
