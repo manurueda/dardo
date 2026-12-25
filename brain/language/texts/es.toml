@@ -1989,6 +1989,13 @@ yes.does = "«Adelante» también vale"
 # en: When it asks you
 yes.first = "Cuando te pregunte"
 
+# en: Yes to all
+yes_to_all.says = "Sí a todo"
+# en: It asks no more about that request
+yes_to_all.does = "No pregunta más en ese encargo"
+# en: When it asks too much
+yes_to_all.first = "Cuando pregunte demasiado"
+
 # en: Yes, pay
 yes_pay.says = "Sí, paga"
 # en: For money, a yes alone is not enough
@@ -2066,6 +2073,22 @@ today = "{number}, hoy"
 yesterday = "{number}, ayer"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.83"]
+# en: Yes to all
+new.yes_to_all.says = "Sí a todo"
+# en: It asks no more about that request
+new.yes_to_all.does = "No pregunta más en ese encargo"
+# en: When it asks too much
+new.yes_to_all.first = "Cuando pregunte demasiado"
+# en: “At once” no longer stops to ask at each step
+better.at_once_no = "En «Al momento» ya no se para a preguntar a cada paso"
+# en: “Pay” in what you dictate to Claude is no payment any more
+better.pay_dictate_claude = "«Paga» en lo que le dictas a Claude ya no es un pago"
+# en: What you think of Claude’s work gets there with no question
+better.what_you_think = "Lo que opinas de algo que hizo Claude le llega sin preguntas"
+# en: It fills in Figma’s number fields without a stop at each
+better.fills_figma_s = "Rellena los campos de números de Figma sin parar en cada uno"
 
 [news."0.4.82"]
 # en: Do what this note says

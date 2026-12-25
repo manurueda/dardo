@@ -1357,6 +1357,10 @@ yes.says = "Yes"
 yes.does = "“Go on” works, too"
 yes.first = "When it asks you"
 
+yes_to_all.says = "Yes to all"
+yes_to_all.does = "It asks no more about that request"
+yes_to_all.first = "When it asks too much"
+
 yes_pay.says = "Yes, pay"
 yes_pay.does = "For money, a yes alone is not enough"
 yes_pay.first = "When it asks whether to pay"
@@ -1414,6 +1418,16 @@ is_better = "Better"
 today = "{number}, today"
 yesterday = "{number}, yesterday"
 dated = "{number}, {date}"
+
+[news."0.4.83"]
+date = 2026-12-25
+new.yes_to_all.says = "Yes to all"
+new.yes_to_all.does = "It asks no more about that request"
+new.yes_to_all.first = "When it asks too much"
+better.at_once_no = "“At once” no longer stops to ask at each step"
+better.pay_dictate_claude = "“Pay” in what you dictate to Claude is no payment any more"
+better.what_you_think = "What you think of Claude’s work gets there with no question"
+better.fills_figma_s = "It fills in Figma’s number fields without a stop at each"
 
 [news."0.4.82"]
 date = 2026-12-25

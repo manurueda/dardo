@@ -12,7 +12,7 @@ use dardo_lines::apps::is_terminal_by_name;
 use dardo_lines::{Command, Element, Hold, Verb};
 use futures_util::future::LocalBoxFuture;
 
-use crate::asked_for::AskedFor;
+use crate::asked_for::{AskedFor, Objection};
 use crate::draft::may_send;
 use crate::effect::{Effect, Effects};
 use crate::fields::{in_a_quiet_app, is_password, is_search, is_terminal};
@@ -21,14 +21,20 @@ use crate::keyboard::Keyboard;
 use crate::keys::{Held, MODIFIER_KEYS, reported_name};
 use crate::reply::Reply;
 use crate::rules::Rules;
+use crate::typed_line::is_a_sentence;
 use crate::verdict::{Action, Verdict};
 use crate::words::names_a_password;
+use crate::yes_or_no::says_to_pay;
 use crate::{fast_path, floor, own, question, risk};
 
 /// Why what they dictated is not sent, for the model.
 const LEAVE_IT: &str = "they asked you to write it, not to send it: leave it in its field, and ask nothing";
 const TYPE_IT: &str = "they asked you to write it, not to send it: type it without the line break at the end";
 const NOBODY_CAN_SAY: &str = "nobody can say what it presses";
+/// The model may have read their words another way than they stand there. It hears this once,
+/// and after that what it writes is what they want: who chose to have no questions gets none.
+const SAID_NO: &str = "not without a second look: they said no to something, or to wait. If that was about this, leave it, \
+                       and ask nothing. If this is what they want now, write the line again, and it runs";
 
 /// Where a line lands, as far as the planner can tell before it runs.
 #[derive(Debug, Clone, Default)]
@@ -65,17 +71,29 @@ pub struct Ask {
 }
 
 /// How the user hears of a line that may do what they did not ask for. The deny
-/// rules always apply, and what they said not to do always waits for a yes. So does
-/// money, unless they may be told of it ([`May::pays`]).
+/// rules always apply. What they said not to do waits for a yes, and where nothing waits
+/// for them the model has to look twice at it. Money waits for a yes, unless they may be
+/// told of it ([`May::pays`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Asks {
     /// It waits for a yes.
     First,
     /// They are told, and it runs a few seconds later unless they say no.
     Announces,
+    /// The same, and whoever tells them gives them no time to say no: they want no
+    /// questions. Those that are left are about money, a password, Dardo itself, and what
+    /// another program wants, or they said that they want to be asked.
+    AtOnce,
     /// It runs. Only quit and close shortcuts ask, what changes Dardo, and
     /// whatever another program wants.
     Never,
+}
+
+impl Asks {
+    /// They hear of it, and nothing waits for them.
+    pub fn only_tells(self) -> bool {
+        matches!(self, Asks::Announces | Asks::AtOnce)
+    }
 }
 
 /// What it does for the user without asking them, whatever they chose in [`Asks`].
@@ -120,6 +138,10 @@ pub trait Confirm {
 
     /// What they say to it. It is a yes, too, when they let it go `by_itself`.
     fn ask(&self, ask: Ask) -> LocalBoxFuture<'_, Reply>;
+
+    /// They said yes to what does this, or whoever writes the lines looks twice at it: what they
+    /// had said against it by then is in its way no longer. See [`AskedFor::settles`].
+    fn settles(&self, does: &Effects);
 
     /// The app that the lines go to, by the name it shows. `None`: nobody knows.
     fn app(&self) -> Option<String> {
@@ -273,13 +295,14 @@ impl Gate {
         }
         let asks = verdict.action == Action::Confirm && self.settings.live;
         if asks {
+            let was_refused = self.user.asked_for().refuses(verdict.does.as_ref());
             let question = self.question(cmd, &verdict);
             let by_itself = question.by_itself;
             verdict.pays = question.pays.is_some();
             let (action, answer) = match (self.user.ask(question).await, by_itself) {
-                (Reply::Yes, false) => (Action::Allow, " (confirmed by user)"),
+                (Reply::Yes | Reply::YesToAll(_), false) => (Action::Allow, " (confirmed by user)"),
                 (Reply::No, false) => (Action::Deny, " (not confirmed)"),
-                (Reply::Yes, true) => (Action::Allow, " (not stopped by the user)"),
+                (Reply::Yes | Reply::YesToAll(_), true) => (Action::Allow, " (not stopped by the user)"),
                 (Reply::No, true) => (Action::Deny, " (stopped by the user)"),
                 (Reply::Else(words), _) => {
                     verdict.instead = Some(words);
@@ -292,6 +315,9 @@ impl Gate {
                 }
             };
             verdict.let_go = action == Action::Allow;
+            if verdict.let_go && was_refused {
+                self.settles(verdict.does.as_ref());
+            }
             verdict.action = action;
             verdict.reason += answer;
         }
@@ -317,7 +343,7 @@ impl Gate {
         let asked = self.user.asked_for();
         let hears_of_messages = !self.settings.may.sends || asked.has_a_list();
         let always_hears = hears_of_messages || asked.may_cost() || asked.program().is_some();
-        self.settings.asks != Asks::Never || always_hears
+        self.way(&asked) != Asks::Never || always_hears
     }
 
     /// The keys and buttons held by the lines that ran.
@@ -333,6 +359,22 @@ impl Gate {
     /// By a line that ran or by the user.
     pub fn mouse_held(&self) -> bool {
         self.down(&BTreeSet::new()).mouse()
+    }
+
+    /// When nobody knows what it does, it may be anything.
+    fn settles(&self, does: Option<&Effects>) {
+        let does = does.cloned().unwrap_or_else(Effect::all);
+        self.user.settles(&does);
+    }
+
+    /// How they hear of things in this request. "Yes to all" is for the rest of it.
+    fn way(&self, asked: &AskedFor) -> Asks {
+        match self.settings.asks {
+            asks if !asked.asks_nothing() => asks,
+            Asks::First => Asks::Never,
+            Asks::Announces => Asks::AtOnce,
+            asks => asks,
+        }
     }
 
     /// Lines are assessed at the same time, before the holds in front of them
@@ -377,12 +419,20 @@ impl Gate {
             if !can_send && asked.opens_the_next(does) {
                 return (verdict.let_through(" (to the next one on their list)"), true);
             }
-            if let Some(why) = asked.objects(does) {
-                let reason = format!("{} ({why})", verdict.reason);
+            if let Some(objection) = asked.objects(does) {
+                // They hear of these in any case.
+                let waits = verdict.needs_yes
+                    || self.costs(cmd, &asked, does, on, &held)
+                    || self.asks_to_send(cmd, &asked, does, on, &held);
+                if !waits && self.is_for_the_model(objection, &asked) {
+                    self.settles(does);
+                    return (verdict.unasked(SAID_NO), false);
+                }
+                let reason = format!("{} ({})", verdict.reason, objection.why());
                 return (Verdict { reason, ..verdict }, false);
             }
             // Of these they always hear.
-            if asked.costs(does, on) || self.asks_to_send(cmd, &asked, does, on, &held) {
+            if self.costs(cmd, &asked, does, on, &held) || self.asks_to_send(cmd, &asked, does, on, &held) {
                 return (verdict, false);
             }
             let is_asked_for = |does: &Effects| match does.contains(&Effect::Itself) {
@@ -402,10 +452,23 @@ impl Gate {
         }
         // What they chose is about their own words.
         let is_theirs = asked.program().is_none();
-        match self.settings.asks {
+        match self.way(&asked) {
             Asks::Never if is_theirs => (self.rules.without_confirmations(cmd, verdict, &held), false),
             _ => (verdict, false),
         }
+    }
+
+    /// The model has read that "no" as well, and what they said after it. Where nothing waits
+    /// for them, it looks twice, and nobody asks them line after line whether they meant this.
+    /// What they named waits for them all the same while they have the time to say no.
+    fn is_for_the_model(&self, objection: Objection, asked: &AskedFor) -> bool {
+        let way = self.way(asked);
+        let is_told = match objection {
+            Objection::NoMoney | Objection::AsksFirst => false,
+            Objection::SaidNot => way == Asks::AtOnce,
+            Objection::Waits => way.only_tells(),
+        };
+        is_told && asked.program().is_none()
     }
 
     /// It presses something, and nobody can say what. It may be what they said not
@@ -423,17 +486,34 @@ impl Gate {
         let (on, does) = (verdict.target.as_deref(), verdict.does.as_ref());
         // Nobody knows what has the keys. That is no reason to ask, and one to leave
         // a text where it is.
-        let is_unknown = self.settings.asks == Asks::Announces && on.is_none() && does.is_none();
+        let is_unknown = self.way(asked).only_tells() && on.is_none() && does.is_none();
         let sends = verdict.does_send() || is_unknown && cmd.presses_return();
         let is_command = self.is_command(on) == Some(true);
-        let asks = self.settings.asks == Asks::First;
+        let asks = self.way(asked) == Asks::First;
         sends && !is_command && !asks && self.keyboard.keeps_draft(cmd, on, held, asked.text())
     }
 
+    /// Whether money may go out by this line. What tells the program in a terminal something, as Claude Code, pays
+    /// nothing, whatever it speaks of. A command may, and so may the answer to a program that asks for one.
+    fn costs(
+        &self,
+        cmd: &Command,
+        asked: &AskedFor,
+        does: Option<&Effects>,
+        on: Option<&Element>,
+        held: &Held,
+    ) -> bool {
+        let only_sends = does.is_some_and(|does| does.iter().eq([&Effect::Sends]));
+        let is_told = |line: String| is_a_sentence(&line) && !says_to_pay(&line);
+        let tells_a_program =
+            || self.is_command(on) == Some(true) && self.keyboard.run_by(cmd, held).is_some_and(is_told);
+        asked.costs(does, on) && !(only_sends && tells_a_program())
+    }
+
     /// They want to be asked before anything goes out, or it is none of the messages that
-    /// they said yes to. To run a command or to look for something sends nothing to
-    /// anybody. Nor does a click on what nobody can name, when nothing is written: it
-    /// opens the next chat.
+    /// they said yes to, and they want questions. To run a command or to look for something
+    /// sends nothing to anybody. Nor does a click on what nobody can name, when nothing is
+    /// written: it opens the next chat.
     fn asks_to_send(
         &self,
         cmd: &Command,
@@ -445,7 +525,8 @@ impl Gate {
         let sends = does.is_some_and(|does| does.contains(&Effect::Sends));
         let is_theirs_alone = || on.is_some_and(is_search) || self.is_command(on) == Some(true);
         let is_a_message = || on.is_some() || self.keyboard.sends_draft(cmd, held);
-        let hears_of_it = !self.settings.may.sends || asked.has_a_list() && is_a_message();
+        let is_another = || asked.has_a_list() && self.way(asked) != Asks::AtOnce && is_a_message();
+        let hears_of_it = !self.settings.may.sends || is_another();
         sends && hears_of_it && !is_theirs_alone()
     }
 
@@ -488,14 +569,17 @@ impl Gate {
 
     fn question(&self, cmd: &Command, verdict: &Verdict) -> Ask {
         let (does, on, asked) = (verdict.does.as_ref(), verdict.target.as_deref(), self.user.asked_for());
-        let costs = asked.costs(does, on);
+        let (held, app) = (self.down(&BTreeSet::new()), self.user.app());
+        let costs = self.costs(cmd, &asked, does, on, &held);
+        let way = self.way(&asked);
         let is_told = match costs {
             // Whatever they chose for the rest.
             true => self.settings.may.pays && asked.pays(),
-            false => self.settings.asks == Asks::Announces,
+            false => way.only_tells(),
         };
-        let (held, app) = (self.down(&BTreeSet::new()), self.user.app());
-        let is_kept = self.asks_to_send(cmd, &asked, does, on, &held) || password(cmd, on).is_some();
+        let signs_in = self.settings.may.signs_in && way == Asks::AtOnce;
+        let is_a_password = || !signs_in && password(cmd, on).is_some();
+        let is_kept = self.asks_to_send(cmd, &asked, does, on, &held) || is_a_password();
         let by_itself = is_told && !is_kept && !verdict.needs_yes && !asked.waits_for(does);
         let tongue = asked.tongue();
         let texts = tongue.texts();
