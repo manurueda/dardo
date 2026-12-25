@@ -112,6 +112,13 @@ pub fn rust(all: &Languages) -> String {
     for language in &written {
         value(all, language, &english, &mut out);
     }
+    for language in &written {
+        let form = form(language);
+        // A variant can lack all texts that are filled in.
+        if out.contains(&format!("form: {form} }}")) {
+            out += &format!("const {form}: fn(u64) -> usize = {};\n", language.rules.rust());
+        }
+    }
     let names: Vec<_> = written
         .iter()
         .map(|language| format!("&{}", constant(&language.code)))
@@ -123,6 +130,11 @@ pub fn rust(all: &Languages) -> String {
 /// `pt-BR` is `PT_BR`.
 fn constant(code: &str) -> String {
     code.replace('-', "_").to_uppercase()
+}
+
+/// What tells which form a word has there after a number.
+fn form(language: &Language) -> String {
+    format!("FORM_{}", constant(&language.code))
 }
 
 /// `used_for` is `UsedFor`.
@@ -218,7 +230,6 @@ fn method(name: &str, gaps: &[&str], may_lack: &[&str]) -> String {
 
 fn value(all: &Languages, language: &Language, english: &Table, out: &mut String) {
     let name = constant(&language.code);
-    *out += &format!("const FORM_{name}: fn(u64) -> usize = {};\n", language.rules.rust());
     *out += &format!(
         "static {name}: Texts = Texts {{\n    writing: {},\n",
         writing(all, language)
@@ -333,10 +344,10 @@ impl Values<'_> {
                 let none = none.map_or("None".to_owned(), |(_, words)| format!("Some({})", written(words)));
                 let forms = forms.iter().filter(|(form, _)| *form != Form::Nothing);
                 let forms: Vec<_> = forms.map(|(_, words)| written(words)).collect();
-                let form = constant(&language.code);
                 format!(
-                    "crate::sentence::Sentence {{ none: {none}, forms: &[{}], form: FORM_{form} }}",
-                    forms.join(", ")
+                    "crate::sentence::Sentence {{ none: {none}, forms: &[{}], form: {} }}",
+                    forms.join(", "),
+                    form(language)
                 )
             }
         }
@@ -583,5 +594,17 @@ no_sound.full = \"אין צליל: {why}.\"
             rust.ends_with("[&EN, &PL];\n"),
             "nobody has written a text of that one yet"
         );
+    }
+
+    #[test]
+    fn a_variant_has_only_the_rules_that_it_uses() {
+        let british = |text: &str| {
+            let file = format!("[language]\nname = \"English (UK)\"\nbelongs_to = \"en\"\n\n[window]\n{text}\n");
+            let rust = written(&[("en-GB", &file)]);
+            assert!(rust.contains("static EN_GB: Texts"), "{rust}");
+            rust.contains("const FORM_EN_GB")
+        };
+        assert!(!british("quit = \"Leave\""), "nobody would use them");
+        assert!(british("no_sound.full = \"No sound at all: {why}.\""));
     }
 }

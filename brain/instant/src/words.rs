@@ -321,7 +321,9 @@ mod tests {
             ("\"", None),
             ("\"hi", None),
             ("hi \"there\"", None),
-            ("„hi“", None),
+            ("„hi“", Some("hi")),
+            ("「hi」", Some("hi")),
+            ("„hi»", None),
         ] {
             assert_eq!(quoted(text), inside, "{text}");
         }
