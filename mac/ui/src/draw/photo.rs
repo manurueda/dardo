@@ -2,6 +2,7 @@
 
 use std::fs;
 
+use dardo_stage::upright;
 use objc2::MainThreadMarker;
 use objc2::rc::Retained;
 use objc2_app_kit::{NSAccessibility, NSBitmapImageRep, NSCompositingOperation};
@@ -27,7 +28,7 @@ pub fn photo(path: &str, heard: &str, mtm: MainThreadMarker) -> Option<Retained<
     view.setAccessibilityLabel(Some(&NSString::from_str(heard)));
     view.show(Box::new(move |whole| {
         let shape = |area: NSRect| plate(area, ROUND);
-        clipped(&shape(whole), || {
+        let draw = || {
             // SAFETY: it needs no hints.
             unsafe {
                 picture.drawInRect_fromRect_operation_fraction_respectFlipped_hints(
@@ -39,7 +40,8 @@ pub fn photo(path: &str, heard: &str, mtm: MainThreadMarker) -> Option<Retained<
                     None,
                 )
             };
-        });
+        };
+        clipped(&shape(whole), || upright(whole, draw));
         // A white page has no edge on a white plate.
         match Theme::now().is_strong {
             true => edged(whole, shape),

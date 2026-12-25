@@ -3,6 +3,7 @@ mod corners;
 mod hotkeys;
 mod list;
 mod look;
+mod mirror;
 mod pages;
 mod run;
 mod seconds;
@@ -76,6 +77,13 @@ const TESTS: &[Test] = tests! {
         the_button_that_closes_it_stays_on_the_plate_of_the_list
         it_gets_higher_and_no_wider
         a_page_begins_at_its_top_and_a_long_one_stays_where_it_was;
+    mirror:
+        all_of_a_window_stands_as_in_a_mirror
+        the_language_says_from_where_one_reads_and_the_window_stays
+        the_box_opens_with_its_dart_under_the_one_in_the_menu_bar
+        what_is_drawn_is_there_too
+        a_hint_and_what_one_writes_begin_at_the_right
+        the_arrow_to_the_left_goes_on;
     corners:
         the_line_around_the_box_follows_its_corners;
     app:

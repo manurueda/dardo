@@ -10,6 +10,7 @@ use super::arrows::{Arrow, arrow};
 use super::button::{Button, has_keyboard};
 use super::faces::{Face, On};
 use super::look::{Theme, WELL};
+use super::mirror::{right, seen};
 use super::plates::edged;
 use super::shapes::{area, capsule, fill};
 use super::target::Target;
@@ -51,7 +52,8 @@ define_class!(
         #[unsafe(method(keyDown:))]
         fn key_goes_down(&self, event: &NSEvent) {
             match arrow(event) {
-                Some(Arrow::Across(by) | Arrow::Down(by)) => self.step(by.into()),
+                Some(Arrow::Down(by)) => self.step(by.into()),
+                Some(Arrow::Across(by)) => self.step((by * right(self)).into()),
                 // SAFETY: with what it was called with.
                 None => unsafe { msg_send![super(self), keyDown: event] },
             }
@@ -86,9 +88,15 @@ impl Ways {
             way.setAccessibilityLabel(Some(&NSString::from_str(words)));
             way.turn(chosen == Some(place));
         }
+        self.place();
+    }
+
+    /// The first one stands where one begins to read.
+    pub fn place(&self) {
+        let (width, all) = (*self.ivars(), self.all());
         let needs: Vec<f64> = all.iter().map(|way| way.intrinsicContentSize().width).collect();
-        for (way, [from, wide]) in all.iter().zip(shared(*self.ivars(), &needs)) {
-            way.setFrame(area(from, 0.0, wide, HEIGHT + 2.0 * LIFT));
+        for (way, [from, wide]) in all.iter().zip(shared(width, &needs)) {
+            way.setFrame(seen(self, width, area(from, 0.0, wide, HEIGHT + 2.0 * LIFT)));
         }
     }
 

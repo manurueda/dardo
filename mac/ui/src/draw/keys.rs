@@ -3,6 +3,7 @@
 
 use dardo_stage::keys::{Keys, LARGE};
 use dardo_stage::lettering::{BODY, Weight};
+use dardo_stage::upright;
 use objc2::MainThreadMarker;
 use objc2::rc::Retained;
 use objc2_app_kit::NSAccessibility;
@@ -10,6 +11,7 @@ use objc2_foundation::{NSAttributedString, NSRect, NSSize, NSString};
 
 use super::drawn::Drawn;
 use super::look::{Theme, lit};
+use super::mirror::draw_from;
 use super::pictured::pictured;
 use super::shapes::{area, rim, within};
 use super::words::Setting;
@@ -68,7 +70,7 @@ pub fn draw(press: &ToPress, room: NSRect, theme: Theme) {
     };
     let [from, to] = laid.keys;
     let keys = at(from, to, LARGE.high);
-    LARGE.draw(&press.keys, keys.origin, theme.is_dark, theme.is_strong);
+    draw_all(&press.keys, keys, theme);
     if press.has_light {
         draw_light(keys);
     }
@@ -79,7 +81,7 @@ pub fn draw(press: &ToPress, room: NSRect, theme: Theme) {
 
 /// For one of a list, with the words that say what to do with them: "Press". Its middle
 /// is that of capitals beside it.
-pub fn picture(press: &ToPress) -> Retained<NSAttributedString> {
+pub fn picture(press: &ToPress, is_from_right: bool) -> Retained<NSAttributedString> {
     let [before, after] = press.how.map(str::trim);
     let beside = |said: &str| {
         if said.is_empty() {
@@ -96,11 +98,13 @@ pub fn picture(press: &ToPress) -> Retained<NSAttributedString> {
     pictured(NSSize::new(to + more, height), down, move |whole| {
         let theme = Theme::now();
         let room = |left: f64, wide: f64| area(whole.origin.x + left, whole.origin.y, wide, height);
-        words().write(before, room(0.0, from), theme);
-        draw(&press, room(from, width), theme);
-        if more > 0.0 {
-            words().write(after, room(to + GAP, more - GAP), theme);
-        }
+        draw_from(is_from_right, whole, || {
+            words().write(before, room(0.0, from), theme);
+            draw(&press, room(from, width), theme);
+            if more > 0.0 {
+                words().write(after, room(to + GAP, more - GAP), theme);
+            }
+        });
     })
 }
 
@@ -111,10 +115,14 @@ pub fn among(keys: &Keys, heard: &str, mtm: MainThreadMarker) -> Retained<Drawn>
     view.setAccessibilityLabel(Some(&NSString::from_str(heard)));
     let keys = keys.clone();
     view.show(Box::new(move |whole| {
-        let Theme { is_dark, is_strong } = Theme::now();
-        LARGE.draw(&keys, within(whole, SHADOW).origin, is_dark, is_strong);
+        draw_all(&keys, within(whole, SHADOW), Theme::now())
     }));
     view
+}
+
+/// In the order that they have on a keyboard, from whichever side one reads.
+fn draw_all(keys: &Keys, room: NSRect, Theme { is_dark, is_strong }: Theme) {
+    upright(room, || LARGE.draw(keys, room.origin, is_dark, is_strong));
 }
 
 fn draw_light(key: NSRect) {

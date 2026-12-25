@@ -10,6 +10,7 @@ use objc2_app_kit::{NSAccessibility, NSAccessibilityStaticTextRole, NSFont, NSVi
 use objc2_foundation::{NSRect, NSSize, NSString};
 
 use super::look::{self, Shade, Theme};
+use super::mirror::draw_as_read;
 use crate::page::Style;
 
 /// How words are set.
@@ -116,13 +117,13 @@ define_class!(
 
         #[unsafe(method(drawRect:))]
         fn draw(&self, _: NSRect) {
-            let mut area = self.bounds();
+            let area = self.bounds();
             let text = self.text(area.size.width);
-            if self.ivars().is_note {
+            draw_as_read(self, || match self.ivars().is_note {
                 // Its room is a little wider than the words.
-                area.origin.x += area.size.width - text.size().width;
-            }
-            text.paint_in(area);
+                true => text.end_in(area),
+                false => text.paint_in(area),
+            });
         }
 
         #[unsafe(method(intrinsicContentSize))]

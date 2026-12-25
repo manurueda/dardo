@@ -1,4 +1,5 @@
-//! The window with the list of its pages at the left, and the one that they look at.
+//! The window with the list of its pages where one begins to read, and the one that they
+//! look at.
 
 use std::cell::{Cell, OnceCell, RefCell};
 
@@ -10,7 +11,7 @@ use objc2_foundation::{NSPoint, NSRect, NSSize};
 
 use super::one_page::FLOOR;
 use super::{Frame, LongPage, Moved, press};
-use crate::draw::{Act, Arrow, Aside, Floor, Sheet, arrow};
+use crate::draw::{Act, Arrow, Aside, Floor, Sheet, arrow, seen};
 use crate::own::{ESC, Todo};
 use crate::shown::{Body, Looked, Window};
 
@@ -139,28 +140,31 @@ impl Whole {
         // It is flipped: this is what is over a view.
         let low = NSAutoresizingMaskOptions::ViewMinYMargin;
         let stays = NSAutoresizingMaskOptions::ViewNotSizable;
-        for (view, place, follows) in [
-            (aside.view(), area(0.0, 0.0, LIST, SIZE.height), high),
-            (foot.view(), NSRect::ZERO, low),
-            (head.view(), area(PAGE, NAME, HEAD.width, TOP - NAME), stays),
-        ] {
-            view.setFrame(place);
+        for (view, follows) in [(aside.view(), high), (foot.view(), low), (head.view(), stays)] {
             view.setAutoresizingMask(follows);
             whole.addSubview(view);
         }
         whole
     }
 
+    /// So far from where one begins to read, and from the top.
+    fn place(&self, view: &NSView, [from, top]: [f64; 2], width: f64, height: f64) {
+        let there = NSRect::new(NSPoint::new(from, top), NSSize::new(width, height));
+        view.setFrame(seen(self, SIZE.width, there));
+    }
+
     fn show(&self, looked: Looked, is_news: bool) {
         let Ivars { act, at, begins, parts } = self.ivars();
         let mtm = self.mtm();
         at.set(looked.window);
+        let all = self.bounds().size.height;
+        self.place(parts.aside.view(), [0.0, 0.0], LIST, all);
         parts.foot.show(looked.foot, is_news);
         // Its words can have a second line.
         let high = parts.foot.height();
-        let top = self.bounds().size.height - UNDER - high;
-        parts.foot.view().setFrame(area(AROUND, top, FOOT.width, high));
+        self.place(parts.foot.view(), [AROUND, all - UNDER - high], FOOT.width, high);
         parts.head.show(looked.head, is_news);
+        self.place(parts.head.view(), [PAGE, NAME], HEAD.width, TOP - NAME);
         match looked.body {
             Body::Page(page) => {
                 let make = || Sheet::new(BODY, act, mtm);
@@ -185,6 +189,8 @@ impl Whole {
 
     /// In the place of what was there. Whether that was something else.
     fn put(&self, view: &NSView) -> bool {
+        let height = self.bounds().size.height - TOP;
+        self.place(view, [PAGE, TOP], BODY.width, height);
         // SAFETY: nobody takes it away meanwhile.
         if unsafe { view.superview() }.is_some() {
             return false;
@@ -192,7 +198,6 @@ impl Whole {
         if let Some(before) = self.ivars().parts.body.replace(Some(view.retain())) {
             before.removeFromSuperview();
         }
-        view.setFrame(area(PAGE, TOP, BODY.width, self.bounds().size.height - TOP));
         view.setAutoresizingMask(NSAutoresizingMaskOptions::ViewHeightSizable);
         self.addSubview(view);
         true
@@ -246,8 +251,4 @@ impl ManyPages {
     pub fn begins(&self) {
         self.whole.ivars().begins.set(true);
     }
-}
-
-fn area(x: f64, y: f64, width: f64, height: f64) -> NSRect {
-    NSRect::new(NSPoint::new(x, y), NSSize::new(width, height))
 }

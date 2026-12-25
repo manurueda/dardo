@@ -18,7 +18,7 @@ use objc2_foundation::{NSPoint, NSRange, NSRect, NSSize, NSString, ns_string};
 
 use super::look;
 
-const FLOOR: Floor = Floor {
+pub const FLOOR: Floor = Floor {
     width: 360.0,
     top: 10.0,
     bottom: 10.0,
