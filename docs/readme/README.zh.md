@@ -19,13 +19,8 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/list-dark.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="../../assets/list-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/list-dark.webp">
-    <img src="../../assets/list-light.webp" alt="一口气交代的四件事，Dardo 全都做了。它们在屏幕右上角列成清单，做完一件划掉一件" width="830">
-  </picture>
-  <br><sub>这段是画出来的。真正的视频随后就来：一镜到底，画面里带着时钟。</sub>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/message-still.webp"><img src="../../assets/readme/en/message.webp" alt="真实录屏（英语）。电脑合成的声音说“告诉 Ana 我晚十分钟到”，话音落下 1.5 秒，消息就已经在聊天里了。Dardo 说：已发给 Ana，晚到十分钟" width="410"></picture> <picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/cart-still.webp"><img src="../../assets/readme/en/cart.webp" alt="真实录屏（英语）。电脑合成的声音说“明天能到的里面，挑最便宜的放进购物车”，话音落下 1.7 秒，六把水壶里对的那一把就已经在购物车里了。Dardo 说：已放进购物车，是明天能到的里面最便宜的" width="410"></picture>
+  <br><sub>都是真实速度、一镜到底，在一台 M3 Max 的 MacBook 上录的。从说完最后一个字到做好：1.5 秒和 1.7 秒。<br>说话的是电脑合成的声音（英语），聊天和商店都是编的。<a href="#speed">更大的事</a>要 9 到 15 秒。</sub>
 </p>
 
 Dardo 是一个开源的电脑智能体，你跟它说话就行。听你说话，靠的是你自己 Mac 上的语音模型；动脑子，靠的是你已有的 Claude 或 ChatGPT 订阅，或者你自己的模型。
@@ -148,13 +143,15 @@ Dardo 没有额度这回事。而且它的每一行代码，你都可以先读�
 
 [ARCHITECTURE.md](../../ARCHITECTURE.md)（英文）跟着一个请求从头走到尾，一毫秒一毫秒地讲。
 
+<a id="speed"></a>
+
 ## 它有多快？
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/speed-dark.webp"><img src="../../assets/readme/zh/speed-light.webp" alt="Dardo 和它最初的 Python 代码放在一起比。文字任务的第一个动作：0.97 秒，原来是 1.32 秒。语音任务的第一个动作：1.9 秒，原来是 1.8 秒，这一项 Dardo 慢一些。做对的语音任务：30 个里 27 个，原来是 30 个里 25 个。24 个文字任务里提问的次数：8 次，原来是 28 次。开始听你说话：22 毫秒，原来是 119 毫秒。内存占用，含语音模型：597 MB，原来是 648 MB" width="830"></picture></p>
 
 “打开备忘录”“往下翻”这类小事用不着 Claude，你话音落下不到半秒就做好了。别的事都要 Claude 想一想，图里比的就是这些。
 
-灰条是 Freefall 的 Python 代码，也就是 Dardo 最初的样子，用的是同一个 Claude、同样的任务。[BENCHMARKS.md](../../BENCHMARKS.md)（英文）写了是怎么测的，还有哪些没测。
+快，是跟谁比？跟 Freefall 的 Python 代码比，也就是 Dardo 最初的样子：灰条就是它，用的是同一个 Claude、同样的任务。文字任务 0.97 秒就动手，原来要 1.32 秒；语音任务比原来慢一点点。还没有人拿它和 Skydive 放在一起测过。[BENCHMARKS.md](../../BENCHMARKS.md)（英文）写了是怎么测的，还有哪些没测。
 
 ### 要是一整件事呢？
 

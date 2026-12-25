@@ -32,11 +32,14 @@ Scritto in Rust
 ## badge.licence
 Licenza MIT
 
-## top.film
-Dardo fa quattro cose chieste tutte d’un fiato. Stanno in una lista in alto a destra sullo schermo, e quelle già fatte sono barrate
+## message.shows
+Una registrazione vera, in inglese. La voce di un computer dice «Di’ ad Ana che tardo dieci minuti», e 1,5 secondi dopo l’ultima parola il messaggio è nella chat. Dardo dice: Inviato ad Ana, dieci minuti di ritardo
 
-## top.drawing
-Questo è un disegno. Il filmato, in un’unica ripresa e con un orologio, verrà dopo.
+## cart.shows
+Una registrazione vera, in inglese. La voce di un computer dice «Metti nel carrello il più economico che arriva domani», e 1,7 secondi dopo l’ultima parola il bollitore giusto, fra sei, è nel carrello. Dardo dice: Aggiunto al carrello, è il più economico che arriva domani
+
+## top.clock
+A velocità reale, in un’unica ripresa ciascuno, su un MacBook con M3 Max. Dall’ultima parola alla fine: 1,5 e 1,7 secondi.<br>A parlare è la voce di un computer, in inglese, e la chat e il negozio sono inventati. I <a href="#speed">lavori più lunghi</a> richiedono da 9 a 15 secondi.
 
 ## what.text
 Dardo è un agente open source per il tuo computer, e lo comandi parlando. Ti sente con un modello di riconoscimento vocale, sul tuo Mac, e pensa con l’abbonamento a Claude o a ChatGPT che hai già, o con un modello tuo.
@@ -564,7 +567,7 @@ Memoria con il modello vocale
 ## speed.text
 «Apri Note», «scorri giù» e altre piccole cose non hanno bisogno di Claude. Succedono entro mezzo secondo dalla tua ultima parola. Per tutto il resto Claude deve pensare, ed è questo che mostra il grafico.
 
-Le barre grigie sono il codice Python di Freefall da cui è nato Dardo, con lo stesso Claude e le stesse richieste. [BENCHMARKS.md]({root}BENCHMARKS.md) (in inglese) dice come abbiamo misurato, e che cosa no.
+Veloce rispetto a che cosa? Al codice Python di Freefall da cui è nato Dardo: sono le barre grigie, con lo stesso Claude e le stesse richieste. Una richiesta scritta parte dopo 0,97 secondi invece di 1,32, una a voce un po’ più tardi di prima. Accanto a Skydive non l’ha ancora cronometrato nessuno. [BENCHMARKS.md]({root}BENCHMARKS.md) (in inglese) dice come abbiamo misurato, e che cosa no.
 
 ## jobs.title
 E un lavoro intero?

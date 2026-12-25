@@ -32,11 +32,14 @@ Authentifié par Apple
 ## badge.licence
 Licence MIT
 
-## top.film
-Dardo fait quatre choses qu’on lui a demandées d’une traite. Elles forment une liste en haut à droite de l’écran, et ce qui est fait est rayé
+## message.shows
+Un vrai enregistrement, en anglais. Une voix d’ordinateur dit « Dis à Ana que j’ai dix minutes de retard », et 1,5 seconde après le dernier mot, le message est dans la conversation. Dardo répond : envoyé à Ana, dix minutes de retard
 
-## top.drawing
-Ceci est un dessin. Le film, en une seule prise et avec une horloge, viendra ensuite.
+## cart.shows
+Un vrai enregistrement, en anglais. Une voix d’ordinateur dit « Mets dans mon panier le moins cher qui arrive demain », et 1,7 seconde après le dernier mot, la bonne bouilloire parmi six est dans le panier. Dardo répond : ajoutée au panier, c’est la moins chère qui arrive demain
+
+## top.clock
+À vitesse réelle, en une seule prise chacun, sur un MacBook avec M3 Max. Du dernier mot à la fin : 1,5 et 1,7 seconde.<br>Une voix d’ordinateur parle anglais, et la messagerie et la boutique sont inventées. Les <a href="#speed">travaux plus longs</a> prennent de 9 à 15 secondes.
 
 ## what.text
 Dardo est un agent open source pour votre ordinateur, que vous dirigez à la voix. Il vous entend avec un modèle de reconnaissance vocale, sur votre propre Mac, et il réfléchit avec l’abonnement Claude ou ChatGPT que vous avez déjà, ou avec un modèle à vous.
@@ -564,7 +567,7 @@ Mémoire avec le modèle vocal
 ## speed.text
 « Ouvre Notes », « descends » et d’autres petites choses se passent de Claude. Elles se font moins d’une demi-seconde après votre dernier mot. Pour tout le reste, Claude doit réfléchir, et c’est ce que montre le graphique.
 
-Les barres grises, c’est le code Python de Freefall dont Dardo est né, avec le même Claude et les mêmes demandes. [BENCHMARKS.md]({root}BENCHMARKS.md) (en anglais) dit comment c’est mesuré, et ce qui ne l’est pas.
+Rapide par rapport à quoi ? Au code Python de Freefall dont Dardo est né : ce sont les barres grises, avec le même Claude et les mêmes demandes. Une demande écrite démarre au bout de 0,97 seconde au lieu de 1,32, une demande orale un peu plus tard qu’avant. Personne ne l’a encore chronométré à côté de Skydive. [BENCHMARKS.md]({root}BENCHMARKS.md) (en anglais) dit comment c’est mesuré, et ce qui ne l’est pas.
 
 ## jobs.title
 Et pour un travail entier ?

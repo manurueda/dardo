@@ -32,11 +32,14 @@ Written in Rust
 ## badge.licence
 MIT licence
 
-## top.film
-Dardo does four things that were asked for in one breath. They are a list at the top right of the screen, and what is done is crossed off
+## message.shows
+A real recording. A computer voice says “Tell Ana I’m ten minutes late”, and 1.5 seconds after the last word the message is in the chat. Dardo says: Sent to Ana, 10 minutes late
 
-## top.drawing
-This is a drawing. The film, in one take and with a clock, comes next.
+## cart.shows
+A real recording. A computer voice says “Put the cheapest one that arrives tomorrow in my cart”, and 1.7 seconds after the last word the right one of six kettles is in the cart. Dardo says: Added Beacon to your cart, it’s the cheapest one arriving tomorrow
+
+## top.clock
+Real speed, one take each, on a MacBook with an M3 Max. From the last word to the end: 1.5 and 1.7 seconds.<br>A computer voice speaks, and the chat and the shop are made up. <a href="#speed">Bigger jobs</a> take 9 to 15 seconds.
 
 ## what.text
 Dardo is an open-source agent for your computer that you talk to. It hears you with a speech model on your own Mac, and it thinks with the Claude or ChatGPT plan you already have, or with a model of your own.
@@ -564,7 +567,7 @@ Memory with the speech model
 ## speed.text
 “Open Notes”, “scroll down” and other small things need no Claude. They happen within half a second of your last word. For everything else Claude has to think, and that is what the picture shows.
 
-The gray bars are the Python code of Freefall that Dardo began as, with the same Claude and the same tasks. [BENCHMARKS.md]({root}BENCHMARKS.md) says how it was measured, and what was not.
+Fast compared with what? With the Python code of Freefall that Dardo began as: the gray bars, with the same Claude and the same tasks. A written task begins after 0.97 seconds instead of 1.32, a spoken one a little later than before. Nobody has timed it beside Skydive yet. [BENCHMARKS.md]({root}BENCHMARKS.md) says how it was measured, and what was not.
 
 ## jobs.title
 And a whole job?
