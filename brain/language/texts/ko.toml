@@ -2,7 +2,7 @@
 
 [language]
 name = "한국어"
-quotes = "‘{text}’"
+quotes = "“{text}”"
 comma = ", "
 and = "{before} 및 {last}"
 sentences = "{one} {another}"

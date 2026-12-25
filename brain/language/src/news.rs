@@ -114,9 +114,9 @@ mod tests {
         assert_eq!(heads(-1), heads(0), "their clock is wrong");
         assert_eq!(heads(1), ["0.4.76, yesterday", "0.4.76, ayer"]);
         for days in [2, 7] {
-            assert_eq!(heads(days), ["0.4.76, 24 December", "0.4.76, 24 de diciembre"]);
+            assert_eq!(heads(days), ["0.4.76, December 24", "0.4.76, 24 de diciembre"]);
         }
-        let next_year = ["0.4.76, 24 December 2026", "0.4.76, 24 de diciembre de 2026"];
+        let next_year = ["0.4.76, December 24, 2026", "0.4.76, 24 de diciembre de 2026"];
         assert_eq!(heads(8), next_year);
     }
 

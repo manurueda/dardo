@@ -59,17 +59,17 @@ mod tests {
             let mut own = Own::default();
             // Long after them, when each has its year.
             own.clock.now = EVE + 1000.0 * DAY;
-            let numbers = |page: &Page| -> Vec<String> {
-                let heads = page.words().into_iter().filter_map(|head| head.split(',').next());
-                heads.map(str::to_owned).collect()
+            let head = |version: &Version| {
+                let when = version.date.seen_from(own.clock.today());
+                texts.news.head(&texts.writing, version.number, when)
             };
-            let all: Vec<_> = texts.news.versions.iter().map(|version| version.number).collect();
+            let all: Vec<_> = texts.news.versions.iter().map(head).collect();
             let first = page(&view, &own);
             let mut seen = all[..LAST].to_vec();
-            seen.push(texts.news.older);
-            assert_eq!(numbers(&first), seen);
+            seen.push(texts.news.older.into());
+            assert_eq!(first.words(), seen);
             first.open(texts.news.older, &mut own);
-            assert_eq!(numbers(&page(&view, &own)), all);
+            assert_eq!(page(&view, &own).words(), all);
         }
     }
 

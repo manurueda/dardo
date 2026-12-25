@@ -366,8 +366,8 @@ mod tests {
             ("next tab", "15:03", None),
             ("find a train", "14:54", failed),
             ("read the mail", "Yesterday", failed),
-            ("mute the bell", "14 Dec", None),
-            ("scroll down", "14 Dec", None),
+            ("mute the bell", "Dec 14", None),
+            ("scroll down", "Dec 14", None),
         ];
         let row = |(words, note, mark): (&str, &str, _)| (words.to_owned(), note.to_owned(), mark);
         assert_eq!(read(&view), all.map(row));

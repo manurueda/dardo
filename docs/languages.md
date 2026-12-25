@@ -28,7 +28,11 @@ is the English text that it was made from. What it is for stands over the same n
 1. Make a file with its head, as at the top of `es.toml`: what it is called, how it quotes, how it writes a
    list, a day, a time and a number, how one sentence follows another, and which forms a word has after a
    number. `also` are the codes of those who read this one for want of their own. A variant, such as `en-GB`, has
-   `belongs_to = "en"`, and in its file only what differs.
+   `belongs_to = "en"`, and in its file only what differs. All of it is as macOS writes it. Some say more there:
+   - `is_from_right = true`, as Arabic: whatever is filled into a text then keeps its own direction.
+   - `nouns_are_capital = true`, as German: its keys have their capital too.
+   - `other_and`, for "and" before some letters. `between` and `and_of_three`, for a list of three or more.
+   - A name in `halves` for each of the 24 hours, where one says "noon" and "night".
 2. `cargo run -p dardo-translate -- lacks out fr` writes `out/fr.toml`, with every text that French lacks, what
    it is for and how much room it has. Without a code it does so for every language. `--news 3` asks for no more
    than the news of the last three versions, and `--without learn` for nothing of that table.

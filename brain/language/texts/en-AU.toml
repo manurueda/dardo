@@ -4,3 +4,7 @@
 name = "English (Australia)"
 belongs_to = "en"
 also = ["en-NZ"]
+date = "{day} {month}"
+date_with_year = "{day} {month} {year}"
+short_date = "{day} {month}"
+halves = ["am", "pm"]

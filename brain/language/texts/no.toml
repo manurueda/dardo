@@ -13,9 +13,9 @@ date_with_year = "{day}. {month} {year}"
 months = ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "desember"]
 short_date = "{day}. {month}"
 short_months = ["jan.", "feb.", "mars", "apr.", "mai", "juni", "juli", "aug.", "sep.", "okt.", "nov.", "des."]
-time = "{hour}:{minute}"
+time = "{hh}:{minute}"
 time_of_twelve = "{hour}:{minute} {half}"
-halves = ["a.m.", "p.m."]
+halves = ["am", "pm"]
 
 [language.forms]
 one = "n = 1"

@@ -307,7 +307,7 @@ mod tests {
                 ..order("check the box", NOW, End::Done)
             };
             assert!(read(&shown(&order)).contains(&format!("{began} Today 15:04")));
-            assert!(text(&order, &own().clock).contains(&format!("\n{began} on 22 Dec at 15:04\n")));
+            assert!(text(&order, &own().clock).contains(&format!("\n{began} on Dec 22 at 15:04\n")));
         }
     }
 
@@ -344,7 +344,7 @@ mod tests {
             [
                 "Book the dentist",
                 "It did not work: no network",
-                "Said on 22 Dec at 15:03, in Calendar",
+                "Said on Dec 22 at 15:03, in Calendar",
                 "Took 12 s",
                 "0.91 s  open \"Calendar\" (ok)",
                 "1.20 s  click 80 40 for click @\"Month\" on \"Next week\" (ok)",

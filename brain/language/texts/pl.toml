@@ -12,7 +12,7 @@ date_with_year = "{day} {month} {year}"
 months = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"]
 short_date = "{day} {month}"
 short_months = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"]
-time = "{hour}:{minute}"
+time = "{hh}:{minute}"
 time_of_twelve = "{hour}:{minute} {half}"
 halves = ["AM", "PM"]
 

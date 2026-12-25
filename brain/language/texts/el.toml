@@ -14,7 +14,7 @@ short_date = "{day} {month}"
 short_months = ["Ιαν", "Φεβ", "Μαρ", "Απρ", "Μαΐ", "Ιουν", "Ιουλ", "Αυγ", "Σεπ", "Οκτ", "Νοε", "Δεκ"]
 time = "{hh}:{minute}"
 time_of_twelve = "{hour}:{minute} {half}"
-halves = ["π.μ.", "μ.μ."]
+halves = ["πμ", "μμ"]
 
 [language.forms]
 one = "n = 1"

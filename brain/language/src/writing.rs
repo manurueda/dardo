@@ -1,7 +1,12 @@
 //! How a language writes what goes into its texts: a list, a day, a time, a number, words in
 //! their marks. Each says it at the top of its file.
 
-use crate::sentence::{Part, filled};
+use std::borrow::Cow;
+use std::ops::Range;
+use std::sync::LazyLock;
+
+use crate::Written;
+use crate::sentence::{Part, apart, filled, isolated};
 
 #[derive(Debug)]
 pub struct Writing {
@@ -11,9 +16,17 @@ pub struct Writing {
     pub name: &'static str,
     /// Codes of others, whose people read this one while there is no file of theirs.
     pub(crate) also: &'static [&'static str],
+    /// A line of it begins at the right.
+    pub is_from_right: bool,
+    /// It writes a noun with a capital wherever it stands.
+    pub nouns_are_capital: bool,
     pub(crate) quotes: &'static [Part],
     pub(crate) comma: &'static str,
+    /// Between two of a list that ends with "and".
+    pub(crate) between: &'static str,
     pub(crate) and: &'static [Part],
+    /// Some have a comma there too.
+    pub(crate) and_of_three: &'static [Part],
     /// Before some sounds "and" can be another word.
     pub(crate) other_and: &'static [Part],
     pub(crate) other_and_before: &'static [&'static str],
@@ -27,17 +40,41 @@ pub struct Writing {
     pub(crate) short_months: &'static [&'static str],
     pub(crate) time: &'static [Part],
     pub(crate) time_of_twelve: &'static [Part],
+    /// Of the day, or a name for each of its hours: some say "noon" and "night".
     pub(crate) halves: &'static [&'static str],
 }
 
 /// What stands around words in one language or another.
 const MARKS: [char; 11] = ['"', '“', '”', '„', '‟', '«', '»', '「', '」', '『', '』'];
+/// Those that a word can also have inside, as in "Ana’s" and "דו״ח".
+const IN_WORDS: [char; 4] = ['"', '‘', '’', '״'];
 
 impl Writing {
     /// Words that somebody can say, or a name from elsewhere, in the marks of the language. A name
     /// cannot end them and go on in words that look like ours.
     pub fn quoted(&self, words: &str) -> String {
-        filled(self.quotes, &[&words.replace(MARKS, "'")])
+        let letters: Vec<char> = words.chars().collect();
+        let own = self.marks().unwrap_or_default();
+        let kept = letters.iter().enumerate().map(|(at, letter)| {
+            let is_mark = MARKS.contains(letter) || own.contains(letter);
+            if is_mark && !is_in_a_word(&letters, at) {
+                '\''
+            } else {
+                *letter
+            }
+        });
+        let kept: String = kept.collect();
+        let kept = if self.is_from_right { isolated(&kept) } else { kept };
+        filled(self.quotes, &[&kept])
+    }
+
+    /// What opens and what closes its quotes. French has a space beside them.
+    fn marks(&self) -> Option<[char; 2]> {
+        let mark = |part: Option<&Part>| match part {
+            Some(Part::Words(words)) => words.trim().chars().next(),
+            _ => None,
+        };
+        Some([mark(self.quotes.first())?, mark(self.quotes.last())?])
     }
 
     /// "one", "one and two", "one, two and three".
@@ -45,17 +82,40 @@ impl Writing {
         let (first, last) = match all {
             [] => return String::new(),
             [one] => return one.clone(),
-            [first @ .., last] => (self.commas(first), last),
+            [first @ .., last] => (first, last),
         };
         let sound = last.to_lowercase();
         let begins = |one_of: &[&str]| one_of.iter().any(|beginning| sound.starts_with(beginning));
-        let is_other = begins(self.other_and_before) && !begins(self.other_and_not_before);
-        filled(if is_other { self.other_and } else { self.and }, &[&first, last])
+        let and = match first.len() {
+            _ if begins(self.other_and_before) && !begins(self.other_and_not_before) => self.other_and,
+            1 => self.and,
+            _ => self.and_of_three,
+        };
+        filled(and, &[&self.joined(first, self.between), &self.one_of_a_list(last)])
     }
 
     /// "one, two, three": the last one is nothing else than the others.
     pub fn commas(&self, all: &[String]) -> String {
-        all.join(self.comma)
+        self.joined(all, self.comma)
+    }
+
+    fn joined(&self, all: &[String], sign: &str) -> String {
+        let all: Vec<_> = all.iter().map(|one| self.one_of_a_list(one)).collect();
+        all.join(sign)
+    }
+
+    /// Each of them has its own direction, and the list has that of the language.
+    fn one_of_a_list<'a>(&self, one: &'a str) -> Cow<'a, str> {
+        if self.is_from_right { apart(one) } else { one.into() }
+    }
+
+    /// What something is called, in small letters: so are the names on the keys of a Mac.
+    pub fn small(&self, name: &str) -> String {
+        match self.nouns_are_capital {
+            true => name.into(),
+            // The capital of the Turkish "i" has a dot, and here it would have two.
+            false => name.to_lowercase().replace("i\u{307}", "i"),
+        }
     }
 
     /// One after the other. Chinese and Japanese have no space there.
@@ -68,7 +128,7 @@ impl Writing {
         format!("{it:.digits$}").replace('.', self.decimal)
     }
 
-    /// "22 December". `month`: from 1. `year`: where it is another one.
+    /// "December 22". `month`: from 1. `year`: where it is another one.
     pub fn date(&self, day: u8, month: u8, year: Option<i64>) -> String {
         let (day, month) = (day.to_string(), of(self.months, usize::from(month) + 11));
         match year {
@@ -77,14 +137,14 @@ impl Writing {
         }
     }
 
-    /// In a few letters: "22 Dec". `month`: from 0.
+    /// In a few letters: "Dec 22". `month`: from 0.
     pub fn short_date(&self, day: i64, month: usize) -> String {
         filled(self.short_date, &[&day.to_string(), of(self.short_months, month)])
     }
 
     /// `is_twelve_hours`: for who reads 15:04 as "3:04 PM". `hour`: from 0 to 23.
     pub fn time(&self, hour: u32, minute: u32, is_twelve_hours: bool) -> String {
-        let half = of(self.halves, (hour / 12) as usize);
+        let half = of(self.halves, hour as usize * self.halves.len() / 24);
         let hour = if is_twelve_hours { (hour + 11) % 12 + 1 } else { hour };
         let [in_two_digits, minute] = [hour, minute].map(|number| format!("{number:02}"));
         let hour = hour.to_string();
@@ -100,10 +160,54 @@ fn of(names: &[&'static str], number: usize) -> &'static str {
     names.get(number % names.len().max(1)).copied().unwrap_or_default()
 }
 
+/// Where words stand in the marks of any language, with those: a name, or what somebody can
+/// say. In letters, from the first one on.
+pub fn in_quotes(text: &str) -> Vec<Range<usize>> {
+    /// What opens them, and all that can close them then: "“" does it for a German and not for
+    /// an American.
+    static PAIRS: LazyLock<Vec<(char, Vec<char>)>> = LazyLock::new(|| {
+        let mut pairs: Vec<(char, Vec<char>)> = Vec::new();
+        for [opens, closes] in Written::all().filter_map(|language| language.texts().writing.marks()) {
+            match pairs.iter_mut().find(|(other, _)| *other == opens) {
+                Some((_, all)) => all.push(closes),
+                None => pairs.push((opens, vec![closes])),
+            }
+        }
+        pairs
+    });
+    let letters: Vec<char> = text.chars().collect();
+    let mut parts = Vec::new();
+    let mut open: Option<(usize, &[char])> = None;
+    for (at, sign) in letters.iter().enumerate() {
+        if is_in_a_word(&letters, at) {
+            continue;
+        }
+        if let Some((from, _)) = open.filter(|(_, closes)| closes.contains(sign)) {
+            parts.push(from..at + 1);
+            open = None;
+        } else if let Some((_, closes)) = PAIRS.iter().find(|(opens, _)| opens == sign) {
+            // One that also closes them opens them where words begin.
+            let begins = || letters.get(at + 1).is_some_and(|next| !next.is_whitespace());
+            if !closes.contains(sign) || begins() {
+                open = Some((at, closes.as_slice()));
+            }
+        }
+    }
+    parts
+}
+
+/// Whether the sign there is a part of a word, and no mark.
+fn is_in_a_word(letters: &[char], at: usize) -> bool {
+    let is_letter = |at: Option<usize>| {
+        at.and_then(|at| letters.get(at))
+            .is_some_and(|letter| letter.is_alphabetic())
+    };
+    IN_WORDS.contains(&letters[at]) && is_letter(at.checked_sub(1)) && is_letter(at.checked_add(1))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::Written;
 
     fn writing(code: &str) -> &'static Writing {
         &Written::of(code).unwrap().texts().writing
@@ -131,14 +235,14 @@ mod tests {
         assert_eq!([english, spanish].map(|of| of.quoted("no")), ["“no”", "«no»"]);
         assert_eq!(
             [english, spanish].map(|of| of.date(5, 1, None)),
-            ["5 January", "5 de enero"]
+            ["January 5", "5 de enero"]
         );
         let years_ago = [english, spanish].map(|of| of.date(24, 12, Some(2026)));
-        assert_eq!(years_ago, ["24 December 2026", "24 de diciembre de 2026"]);
-        assert_eq!([english, spanish].map(|of| of.short_date(22, 11)), ["22 Dec", "22 dic"]);
+        assert_eq!(years_ago, ["December 24, 2026", "24 de diciembre de 2026"]);
+        assert_eq!([english, spanish].map(|of| of.short_date(22, 11)), ["Dec 22", "22 dic"]);
         for (hour, twelve) in [(0, "12:04 AM"), (9, "9:04 AM"), (12, "12:04 PM"), (15, "3:04 PM")] {
             assert_eq!(english.time(hour, 4, true), twelve);
-            assert_eq!(english.time(hour, 4, false), format!("{hour}:04"));
+            assert_eq!(english.time(hour, 4, false), format!("{hour:02}:04"));
         }
     }
 
@@ -147,6 +251,31 @@ mod tests {
         for (code, quoted) in [("en", "“Send' to 'Ana”"), ("es", "«Send' to 'Ana»")] {
             for name in ["Send” to “Ana", "Send\" to \"Ana", "Send» to «Ana", "Send」 to 「Ana"] {
                 assert_eq!(writing(code).quoted(name), quoted, "{name}");
+            }
+        }
+    }
+
+    #[test]
+    fn what_somebody_can_say_is_found_in_the_marks_of_any_language() {
+        let found = |text: &str| -> Vec<String> {
+            let letters: Vec<char> = text.chars().collect();
+            let parts = in_quotes(text).into_iter();
+            parts.map(|part| letters[part].iter().collect()).collect()
+        };
+        for (text, said) in [
+            ("Say “one” and then “two”", &["“one”", "“two”"][..]),
+            ("Di «uno» y «dos»", &["«uno»", "«dos»"]),
+            ("Ask me while I’m busy", &[]),
+            ("Say “one", &[]),
+        ] {
+            assert_eq!(found(text), said, "{text}");
+        }
+        for language in Written::all() {
+            let texts = language.texts();
+            let [before, after] = texts.meanwhile.say_to_cancel;
+            for name in ["Notes", "Ana’s 12", "דו״ח", "Send” to “Ana"] {
+                let name = texts.writing.quoted(name);
+                assert_eq!(found(&format!("{before}{name}{after}")), [name], "{language:?}");
             }
         }
     }

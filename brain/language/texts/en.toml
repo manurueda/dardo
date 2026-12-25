@@ -18,14 +18,14 @@ sentences = "{one} {another}"
 # Before what is less than one: "0.4 s".
 decimal = "."
 # A day of this year, and of another. The months are in the form that they have there.
-date = "{day} {month}"
-date_with_year = "{day} {month} {year}"
+date = "{month} {day}"
+date_with_year = "{month} {day}, {year}"
 months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 # The same in little room.
-short_date = "{day} {month}"
+short_date = "{month} {day}"
 short_months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 # For who reads 15:04 so, and for who reads it as 3:04 PM. "{hour}" can have one digit, and "{hh}" has two of them.
-time = "{hour}:{minute}"
+time = "{hh}:{minute}"
 time_of_twelve = "{hour}:{minute} {half}"
 halves = ["AM", "PM"]
 

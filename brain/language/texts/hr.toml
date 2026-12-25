@@ -2,7 +2,7 @@
 
 [language]
 name = "Hrvatski"
-quotes = "„{text}“"
+quotes = "„{text}”"
 comma = ", "
 and = "{before} i {last}"
 sentences = "{one} {another}"
@@ -12,7 +12,7 @@ date_with_year = "{day}. {month} {year}."
 months = ["siječnja", "veljače", "ožujka", "travnja", "svibnja", "lipnja", "srpnja", "kolovoza", "rujna", "listopada", "studenoga", "prosinca"]
 short_date = "{day}. {month}"
 short_months = ["sij", "velj", "ožu", "tra", "svi", "lip", "srp", "kol", "ruj", "lis", "stu", "pro"]
-time = "{hour}:{minute}"
+time = "{hh}:{minute}"
 time_of_twelve = "{hh}:{minute} {half}"
 halves = ["AM", "PM"]
 

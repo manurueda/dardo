@@ -12,7 +12,7 @@ date_with_year = "{day} {month} {year}"
 months = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 short_date = "{day} {month}"
 short_months = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
-time = "{hour}:{minute}"
+time = "{hh}:{minute}"
 time_of_twelve = "{half} {hour}:{minute}"
 halves = ["ÖÖ", "ÖS"]
 

@@ -2,13 +2,15 @@
 
 [language]
 name = "العربية"
+is_from_right = true
 quotes = "«{text}»"
 comma = "، "
+between = " و"
 and = "{before} و{last}"
 sentences = "{one} {another}"
 decimal = "."
 date = "{day} {month}"
-date_with_year = "{day} {month} {year}"
+date_with_year = "{day} {month}، {year}"
 months = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
 short_date = "{day} {month}"
 short_months = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]

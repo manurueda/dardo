@@ -1,11 +1,15 @@
 //! A text with gaps, as its language has it, and how they are filled in.
 
+use std::borrow::Cow;
+
 /// One after another these are the text.
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum Part {
     Words(&'static str),
     /// The one of this number, of all that is given.
     Gap(usize),
+    /// The same in a language that is read from the right.
+    Apart(usize),
     /// What is drawn there, such as keys.
     Drawn,
 }
@@ -39,11 +43,34 @@ impl Sentence {
 
 pub(crate) fn filled(parts: &[Part], gaps: &[&str]) -> String {
     let parts = parts.iter().map(|part| match part {
-        Part::Words(words) => *words,
-        Part::Gap(number) => gaps[*number],
-        Part::Drawn => "",
+        Part::Words(words) => (*words).into(),
+        Part::Gap(number) => gaps[*number].into(),
+        Part::Apart(number) => apart(gaps[*number]),
+        Part::Drawn => "".into(),
     });
-    parts.collect()
+    parts.collect::<Vec<Cow<str>>>().concat()
+}
+
+/// A number is read alike from either side, and the "%" after it has to know that it is one.
+pub(crate) fn apart(text: &str) -> Cow<'_, str> {
+    let is_number = text.starts_with(char::is_numeric) && !text.contains(char::is_alphabetic);
+    match text.is_empty() || is_number {
+        true => text.into(),
+        false => isolated(text).into(),
+    }
+}
+
+/// Between two marks that nobody sees: "Notes 2.0" keeps its own direction there, and the signs
+/// beside it keep that of the text. What has such marks inside is from us, and goes from the
+/// right whatever it begins with.
+pub(crate) fn isolated(text: &str) -> String {
+    const FROM_ITS_FIRST_LETTER: char = '\u{2068}';
+    const FROM_THE_RIGHT: char = '\u{2067}';
+    let begins = match text.contains(FROM_ITS_FIRST_LETTER) {
+        true => FROM_THE_RIGHT,
+        false => FROM_ITS_FIRST_LETTER,
+    };
+    format!("{begins}{text}\u{2069}")
 }
 
 /// What is before the part that is drawn, and what is after it.
@@ -77,6 +104,21 @@ mod tests {
         assert_eq!(filled(STEPS.whole_if(true), &["Some", "Ana"]), "Some steps of Ana");
         let always = Sentence { none: None, ..STEPS };
         assert_eq!(filled(always.whole_if(false), &["Some", "Ana"]), "Some steps of Ana");
+    }
+
+    #[test]
+    fn a_name_from_elsewhere_does_not_turn_the_words_around_it() {
+        let opens = [Part::Words("פתח את "), Part::Apart(0), Part::Words(".")];
+        for name in ["Notes 2.0", "3 trains", "⌘1"] {
+            assert_eq!(filled(&opens, &[name]), format!("פתח את \u{2068}{name}\u{2069}."));
+        }
+        let named = filled(&opens, &["Notes 2.0"]);
+        let opened = [Part::Apart(0), Part::Words(" אחר כך")];
+        assert_eq!(filled(&opened, &[&named]), format!("\u{2067}{named}\u{2069} אחר כך"));
+        let share = [Part::Apart(0), Part::Words("%")];
+        for number in ["40", "3.5", "09:05", ""] {
+            assert_eq!(filled(&share, &[number]), format!("{number}%"));
+        }
     }
 
     #[test]

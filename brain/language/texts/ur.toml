@@ -3,9 +3,11 @@
 [language]
 name = "اردو"
 also = ["pa-Arab"]
+is_from_right = true
 quotes = "”{text}“"
 comma = "، "
 and = "{before} اور {last}"
+and_of_three = "{before}، اور {last}"
 sentences = "{one} {another}"
 decimal = "."
 date = "{day} {month}"
@@ -14,8 +16,8 @@ months = ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جو�
 short_date = "{day} {month}"
 short_months = ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"]
 time = "{hh}:{minute}"
-time_of_twelve = "{hour}:{minute} {half}"
-halves = ["AM", "PM"]
+time_of_twelve = "{half} {hour}:{minute}"
+halves = ["رات", "رات", "رات", "رات", "صبح", "صبح", "صبح", "صبح", "صبح", "صبح", "صبح", "صبح", "دوپہر", "دوپہر", "دوپہر", "دوپہر", "سہپہر", "سہپہر", "شام", "شام", "رات", "رات", "رات", "رات"]
 
 [language.forms]
 one = "n = 1"

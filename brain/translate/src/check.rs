@@ -10,13 +10,17 @@ use crate::line::{Value, shown};
 const SIGNS: [char; 2] = ['—', '·'];
 
 /// What the head of a language can say, and what is filled in there.
-const IN_THE_HEAD: [(&str, &[&str]); 20] = [
+const IN_THE_HEAD: [(&str, &[&str]); 24] = [
     ("name", &[]),
     ("also", &[]),
     ("belongs_to", &[]),
+    ("is_from_right", &[]),
+    ("nouns_are_capital", &[]),
     ("quotes", &["text"]),
     ("comma", &[]),
+    ("between", &[]),
     ("and", &["before", "last"]),
+    ("and_of_three", &["before", "last"]),
     ("other_and", &["before", "last"]),
     ("other_and_before", &[]),
     ("other_and_not_before", &[]),
@@ -199,10 +203,15 @@ fn head(language: &Language) -> Vec<Mistake> {
         };
         let what = match (&**name, &said.value) {
             ("months" | "short_months", Value::Texts(months)) => (months.len() != 12).then_some("there are 12 months"),
-            ("halves", Value::Texts(halves)) => (halves.len() != 2).then_some("a day has two halves"),
+            ("halves", Value::Texts(halves)) => {
+                (![2, 24].contains(&halves.len())).then_some("a day has two halves, or a name for each of its hours")
+            }
             ("also" | "other_and_before" | "other_and_not_before", Value::Texts(_)) => None,
             ("months" | "short_months" | "halves" | "also" | "other_and_before" | "other_and_not_before", _) => {
                 Some("this is a list: [\"one\", \"two\"]")
+            }
+            ("is_from_right" | "nouns_are_capital", value) => {
+                (*value != Value::Sign("true".into())).then_some("this is true, or it is not there")
             }
             (_, Value::Text(text)) => {
                 let is_known = gaps::names(text).iter().all(|gap| gaps.contains(gap));
@@ -364,7 +373,7 @@ tried = true
             told,
             [
                 "language.time: what is filled in is not the same as in English",
-                "language.halves: a day has two halves",
+                "language.halves: a day has two halves, or a name for each of its hours",
                 "language.decimal is missing",
             ]
         );

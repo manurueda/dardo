@@ -3,7 +3,7 @@
 [language]
 name = "ไทย"
 quotes = "“{text}”"
-comma = ", "
+comma = " "
 and = "{before} และ {last}"
 sentences = "{one} {another}"
 decimal = "."
@@ -12,6 +12,6 @@ date_with_year = "{day} {month} {year}"
 months = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"]
 short_date = "{day} {month}"
 short_months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."]
-time = "{hour}:{minute}"
+time = "{hh}:{minute}"
 time_of_twelve = "{hour}:{minute} {half}"
 halves = ["AM", "PM"]

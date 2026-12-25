@@ -12,7 +12,7 @@ date_with_year = "{day} {month} {year}"
 months = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"]
 short_date = "{day} {month}"
 short_months = ["ian.", "feb.", "mar.", "apr.", "mai", "iun.", "iul.", "aug.", "sept.", "oct.", "nov.", "dec."]
-time = "{hour}:{minute}"
+time = "{hh}:{minute}"
 time_of_twelve = "{hour}:{minute} {half}"
 halves = ["a.m.", "p.m."]
 

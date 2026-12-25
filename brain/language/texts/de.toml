@@ -2,6 +2,7 @@
 
 [language]
 name = "Deutsch"
+nouns_are_capital = true
 quotes = "„{text}“"
 comma = ", "
 and = "{before} und {last}"
@@ -12,7 +13,7 @@ date_with_year = "{day}. {month} {year}"
 months = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
 short_date = "{day}. {month}"
 short_months = ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."]
-time = "{hour}:{minute}"
+time = "{hh}:{minute}"
 time_of_twelve = "{hour}:{minute} {half}"
 halves = ["AM", "PM"]
 

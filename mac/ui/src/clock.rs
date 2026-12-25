@@ -132,7 +132,7 @@ mod tests {
         assert_eq!(clock.day(midnight - 1.0), Day::Yesterday);
         assert_eq!(clock.day(midnight - DAY - 1.0), Day::Earlier);
         assert_eq!(clock.day_name(midnight - 1.0), "Yesterday");
-        assert_eq!(clock.day_name(midnight - DAY - 1.0), "20 Dec");
+        assert_eq!(clock.day_name(midnight - DAY - 1.0), "Dec 20");
         let clock = in_spanish(clock);
         assert_eq!(clock.day_name(NOW), "Hoy");
         assert_eq!(clock.day_name(midnight - 1.0), "Ayer");
@@ -158,7 +158,7 @@ mod tests {
         assert_eq!(new_york.time(NOW), "10:04 AM");
         assert_eq!(in_spanish(new_york).time(NOW), "10:04 a. m.");
         assert_eq!(new_york.time(1_782_057_600.0), "12:00 PM");
-        assert_eq!(new_york.day_name(1_782_057_600.0), "21 Jun");
+        assert_eq!(new_york.day_name(1_782_057_600.0), "Jun 21");
     }
 
     #[test]

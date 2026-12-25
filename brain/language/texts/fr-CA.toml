@@ -3,6 +3,5 @@
 [language]
 name = "Français (Canada)"
 belongs_to = "fr"
-time = "{hour} h {minute}"
-time_of_twelve = "{hour} h {minute} {half}"
+short_months = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juill.", "août", "sept.", "oct.", "nov.", "déc."]
 halves = ["a.m.", "p.m."]

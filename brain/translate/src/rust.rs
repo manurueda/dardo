@@ -87,6 +87,11 @@ impl<'a> Kind<'a> {
     }
 }
 
+/// In the head, for one that is read from the right, and for one that writes a noun with a
+/// capital wherever it stands.
+const FROM_RIGHT: &str = "is_from_right";
+const CAPITAL: &str = "nouns_are_capital";
+
 /// `written` in `dardo-language`.
 pub fn rust(all: &Languages) -> String {
     let texts = all.english().texts();
@@ -322,7 +327,8 @@ impl Values<'_> {
             }
             Kind::Filled { gaps, .. } => {
                 let gaps: Vec<_> = gaps.into_iter().filter(|gap| !is_drawn(gap)).collect();
-                let written = |words: &str| parts(words, &gaps);
+                let is_apart = is_true(self.all, language, FROM_RIGHT);
+                let written = |words: &str| parts(words, &gaps, is_apart);
                 let none = forms.iter().find(|(form, _)| *form == Form::Nothing);
                 let none = none.map_or("None".to_owned(), |(_, words)| format!("Some({})", written(words)));
                 let forms = forms.iter().filter(|(form, _)| *form != Form::Nothing);
@@ -355,8 +361,14 @@ impl Values<'_> {
     }
 }
 
-/// `gaps`: in the order in which the program gives them.
-fn parts(words: &str, gaps: &[&str]) -> String {
+/// Whether the head says so, or that of the language that this is a variant of.
+fn is_true(all: &Languages, language: &Language, name: &str) -> bool {
+    all.ways(language).into_iter().any(|way| way.head(name).is_some())
+}
+
+/// `gaps`: in the order in which the program gives them. `is_apart`: what is filled in can be
+/// read from the other side than the words around it.
+fn parts(words: &str, gaps: &[&str], is_apart: bool) -> String {
     let parts = gaps::parts(words)
         .unwrap_or_default()
         .into_iter()
@@ -364,7 +376,8 @@ fn parts(words: &str, gaps: &[&str]) -> String {
             Part::Words(words) => format!("Words({words:?})"),
             Part::Gap(gap) if is_drawn(gap) => "Drawn".into(),
             Part::Gap(gap) => format!(
-                "Gap({})",
+                "{}({})",
+                if is_apart { "Apart" } else { "Gap" },
                 gaps.iter().position(|other| *other == gap).unwrap_or_default()
             ),
         });
@@ -388,6 +401,9 @@ fn writing(all: &Languages, language: &Language) -> String {
         language.code,
         own_name(language)
     );
+    for name in [FROM_RIGHT, CAPITAL] {
+        fields += &format!(", {name}: {}", is_true(all, language, name));
+    }
     for name in ["comma", "decimal"] {
         fields += &format!(", {name}: {:?}", text(name));
     }
@@ -401,7 +417,7 @@ fn writing(all: &Languages, language: &Language) -> String {
         "time",
         "time_of_twelve",
     ] {
-        fields += &format!(", {name}: {}", parts(&text(name), gaps_of_the_head(name)));
+        fields += &format!(", {name}: {}", parts(&text(name), gaps_of_the_head(name), false));
     }
     for name in ["months", "short_months", "halves"] {
         fields += &format!(", {name}: {}", texts(find(name)));
@@ -412,12 +428,18 @@ fn writing(all: &Languages, language: &Language) -> String {
         .into_iter()
         .find(|language| language.head("and").is_some());
     let of_the_list = |name: &str| list.and_then(|language| language.head(name));
-    let other = match of_the_list("other_and") {
-        Some(Value::Text(other)) => parts(other, gaps_of_the_head("other_and")),
-        _ => "&[]".into(),
+    // Few say it: in the others it is this one.
+    let or = |name: &str, usual: &str| match of_the_list(name) {
+        Some(Value::Text(own)) => own.clone(),
+        _ => text(usual),
     };
-    let [before, not_before] = ["other_and_before", "other_and_not_before"].map(|name| texts(of_the_list(name)));
-    fields += &format!(", other_and: {other}, other_and_before: {before}, other_and_not_before: {not_before}");
+    fields += &format!(", between: {:?}", or("between", "comma"));
+    for name in ["and_of_three", "other_and"] {
+        fields += &format!(", {name}: {}", parts(&or(name, "and"), gaps_of_the_head(name), false));
+    }
+    for name in ["other_and_before", "other_and_not_before"] {
+        fields += &format!(", {name}: {}", texts(of_the_list(name)));
+    }
     format!("crate::writing::Writing {{ {fields} }}")
 }
 
@@ -509,6 +531,31 @@ steps.few = \"{count} kroki\"
         ] {
             assert!(rust.lines().any(|there| there == line), "{line}\n\nis not in\n\n{rust}");
         }
+    }
+
+    #[test]
+    fn what_is_filled_in_stands_apart_where_one_reads_from_the_right() {
+        let hebrew = "\
+[language]
+name = \"עברית\"
+is_from_right = true
+
+[window]
+no_sound.short = \"אין צליל\"
+no_sound.full = \"אין צליל: {why}.\"
+";
+        let rust = written(&[("he", hebrew)]);
+        let (_, hebrew) = rust.split_once("static HE: Texts").unwrap();
+        assert!(
+            hebrew.contains("[Words(\"אין צליל: \"), Apart(0), Words(\".\")]"),
+            "{hebrew}"
+        );
+        assert!(hebrew.contains("[Gap(0), Words(\" steps\")]"), "that one is in English");
+        let ways = [
+            "code: \"en\", name: \"English\", also: &[], is_from_right: false",
+            "is_from_right: true",
+        ];
+        assert!(ways.iter().all(|way| rust.contains(way)), "{rust}");
     }
 
     #[test]

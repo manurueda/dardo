@@ -2,9 +2,12 @@
 
 [language]
 name = "עברית"
+is_from_right = true
 quotes = "״{text}״"
 comma = ", "
 and = "{before} ו-{last}"
+other_and = "{before} ו{last}"
+other_and_before = ["א", "ב", "ג", "ד", "ה", "ו", "ז", "ח", "ט", "י", "כ", "ל", "מ", "נ", "ס", "ע", "פ", "צ", "ק", "ר", "ש", "ת"]
 sentences = "{one} {another}"
 decimal = "."
 date = "{day} ב{month}"
@@ -14,7 +17,7 @@ short_date = "{day} ב{month}"
 short_months = ["ינו׳", "פבר׳", "מרץ", "אפר׳", "מאי", "יוני", "יולי", "אוג׳", "ספט׳", "אוק׳", "נוב׳", "דצמ׳"]
 time = "{hour}:{minute}"
 time_of_twelve = "{hour}:{minute} {half}"
-halves = ["AM", "PM"]
+halves = ["לפ׳", "אח׳"]
 
 [language.forms]
 one = "n = 1"
