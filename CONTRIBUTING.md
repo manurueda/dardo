@@ -99,6 +99,8 @@ has to be the one of the last release: without it, no app takes anything any mor
 
 ## Another model, judge or speech model
 
+To try a model you need no code: [ten orders](docs/models.md#try-one-yourself) tell a lot.
+
 - **Who thinks**: a file in `brain/models/src` that offers `Model`, and its name
   in `make.rs`. If it speaks OpenAI's dialect, a line in `make.rs` is enough.
 - **Who judges**: the same in `brain/decide/src`, with `Decider`.

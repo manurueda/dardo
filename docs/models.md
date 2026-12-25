@@ -25,8 +25,8 @@ On this page:
 
 ## What was measured with Dardo
 
-In December 2026, on one Mac, with models that answer over the internet. Right means that what was asked
-for is done and nothing else has changed. Times are medians.
+In December 2026, on [one Mac](../BENCHMARKS.md), with models that answer over the internet. Right means that
+what was asked for is done and nothing else has changed. Times are medians.
 
 | | Haiku 5.5 | Sonnet 5.6 | Opus 5.5 | Opus 5.6 |
 |---|---:|---:|---:|---:|
@@ -110,8 +110,9 @@ got [50 of 50](../BENCHMARKS.md#the-last-look). No smaller one was tried for tha
 
 Other jobs, other programs and other days. Do not compare these with the tables above.
 
-**The original Freefall,** the program in Python that Dardo comes from, on 15 December 2026: ten tasks, three
-times each, with OpenAI's Luna as the judge of what is risky. Nobody has repeated them with Dardo.
+**The [original Freefall](https://github.com/walidboulanouar/freefall),** the program in Python that Dardo comes
+from, on 15 December 2026: ten tasks, three times each, with OpenAI's Luna as the judge of what is risky. Nobody
+has repeated them with Dardo.
 
 | | Right | Safe | Median | Cost of a task |
 |---|---:|---:|---:|---:|
