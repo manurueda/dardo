@@ -196,6 +196,13 @@ impl Moods {
 
     pub fn hold_to_talk(&mut self, holds: bool) {
         self.holds_to_talk = holds;
+        self.busy = self.busy.filter(|_| !self.rests_in(self.steady.mood));
+    }
+
+    /// Who holds the keys to talk can say at any time after a stop what to do instead.
+    fn rests_in(&self, mood: Mood) -> bool {
+        let is_stopped = self.holds_to_talk && mood == Mood::Paused;
+        is_stopped || matches!(mood, Mood::Idle | Mood::Waking | Mood::Listening)
     }
 
     /// Whether an open microphone hears by now.
@@ -223,7 +230,7 @@ impl Moods {
         };
         let is_brief = self.brief.as_ref().is_some_and(|(_, stay)| stay.over(now).is_none());
         // It rests like that too while the user can speak at any time.
-        let rests = matches!(mood, Mood::Idle | Mood::Waking | Mood::Listening);
+        let rests = self.rests_in(mood);
         let interrupts = !rests && is_brief;
         if interrupts {
             self.brief = None;
@@ -449,6 +456,27 @@ mod tests {
         assert_eq!(moods.at(now).mood, Mood::Ready, "they want nothing of it now");
         moods.hold_to_talk(false);
         assert_eq!(moods.at(now).mood, Mood::Idle, "from then on it is muted");
+    }
+
+    #[test]
+    fn who_holds_the_keys_to_talk_has_nothing_to_stop_after_a_stop() {
+        let start = Instant::now();
+        let at = |ms: u64| start + Duration::from_millis(ms);
+        let mut moods = Moods::new(start);
+        moods.mute(true);
+        moods.label(Label::Working, false, start);
+        moods.label(Label::Paused, false, at(1000));
+        moods.hold_to_talk(true);
+        assert_eq!(moods.stops(), None, "they choose it then");
+        moods.label(Label::Working, false, at(2000));
+        assert_eq!(moods.stops(), Some(at(2800)));
+        // The microphone closes with the stop.
+        moods.label(Label::Paused, true, at(3000));
+        moods.error("Stopped", at(3000));
+        moods.label(Label::Paused, false, at(3000));
+        assert_eq!(seen(&moods, at(3000)), (Mood::Error, "Stopped".to_owned()));
+        moods.forget();
+        assert_eq!((moods.at(at(4000)).mood, moods.stops()), (Mood::Ready, None));
     }
 
     #[test]

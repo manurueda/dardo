@@ -207,9 +207,20 @@ mod pictures {
     type Story<'a> = (&'a str, u64, Tell<'a>);
     type Tell<'a> = &'a dyn Fn(&mut World);
 
-    const COMPANION: [Story; 31] = [
+    const COMPANION: [Story; 33] = [
         ("idle", 0, &|_| {}),
         ("ready", 0, &|world| world.ready()),
+        // They have just let go.
+        ("ready-thinks", 1000, &|world| {
+            world.ready();
+            world.stage.thinks(true, world.start);
+        }),
+        // They have stopped it.
+        ("ready-again", 3000, &|world| {
+            world.ready();
+            world.stage.label(Label::Working, world.start);
+            world.stage.label(Label::Paused, world.start + Duration::from_secs(1));
+        }),
         ("ready-tapped", 1000, &|world| world.tapped(Language::English)),
         ("ready-tapped-es", 1000, &|world| world.tapped(Language::Spanish)),
         ("listening", 100, &|world| {
