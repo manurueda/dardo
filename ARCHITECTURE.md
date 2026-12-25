@@ -322,6 +322,7 @@ A crate uses only those below it.
 | `speech` | From sound to words, on this computer or with a service |
 | `gate` | Allow, ask or deny a line. One agent acts at a time, and a picture shows only what it may |
 | `http` | The one HTTP client: limits, streams, errors without secrets |
+| `vault` | The safe place that a system has for passwords, for the keys that the user gave Dardo: Keychain, Credential Manager, a keyring |
 | `kernel` | What everybody shares: settings, the clock, private files, what must not be shown, what a request costs, and the traits a part asks for |
 | `providers` | Who offers models that Dardo can use, what each one needs, and what it can: a row for each |
 | `lines` | The lines a model writes, the names of keys, what nearly every app writes on its buttons, the list of elements |

@@ -499,6 +499,7 @@ dependencies = [
  "dardo-realtime",
  "dardo-server",
  "dardo-speech",
+ "dardo-vault",
  "futures-util",
  "libc",
  "serde_json",
@@ -1011,6 +1012,17 @@ dependencies = [
  "tempfile",
  "tokio",
  "url",
+]
+
+[[package]]
+name = "dardo-vault"
+version = "0.0.0"
+dependencies = [
+ "dardo-kernel",
+ "security-framework",
+ "serde",
+ "windows",
+ "zbus",
 ]
 
 [[package]]

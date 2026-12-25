@@ -1,7 +1,7 @@
 //! Whose key a model needs, and where it is: in a variable of the environment, or
 //! where the user saved it.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use dardo_providers::{Key, all, find, split_spec};
@@ -28,6 +28,13 @@ pub(super) fn usual_variables() -> BTreeMap<String, Vec<String>> {
 
 fn keys() -> impl Iterator<Item = Key> {
     all().filter_map(|provider| provider.key)
+}
+
+/// Every name that a key may be saved under, but for those that only `[keys]` of
+/// somebody has. A server of the user's has a key by its own name, too.
+pub fn whose_keys() -> BTreeSet<&'static str> {
+    let theirs = all().filter_map(|provider| Some([provider.id, provider.key?.id]));
+    theirs.flatten().chain(OTHERS.map(|(id, ..)| id)).collect()
 }
 
 /// A key that a service needs and nobody gave.
@@ -260,6 +267,15 @@ mod tests {
             assert_eq!(config.missing_key(spec), None);
         }
         assert!(vault.asked().is_empty());
+    }
+
+    #[test]
+    fn a_key_is_saved_for_a_service_or_for_one_server() {
+        let names = whose_keys();
+        for name in ["openai", "typesafe", "dashscope", "vllm", "openai-compatible"] {
+            assert!(names.contains(name), "{name}");
+        }
+        assert!(!names.contains("claude-code") && !names.contains("ollama"));
     }
 
     /// "no Gemini API key" and never "no gemini API key".

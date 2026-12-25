@@ -39,7 +39,7 @@ use address::usual_addresses;
 pub use address::{is_loopback, is_loopback_url};
 pub use env::{Env, is_same_name};
 use keys::usual_variables;
-pub use keys::{KeyPlace, MissingKey, key_vendor};
+pub use keys::{KeyPlace, MissingKey, key_vendor, whose_keys};
 pub use load::Sources;
 pub use remembered::Remembered;
 pub use shortcuts::{SpokenShortcut, SpokenShortcuts};
