@@ -761,7 +761,7 @@ mission_control = "Mission Control"
 # en: App Exposé
 app_expose = "앱 Exposé"
 # en: switching Spaces
-switching_the_space = "Space 전환"
+switching_the_space = "Spaces 전환"
 
 [orders]
 # en: Not understood

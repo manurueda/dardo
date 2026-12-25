@@ -85,7 +85,7 @@ say_something = "Sag „öffne Notizen“"
 # en: Work behind my windows
 works_behind = "Hinter meinen Fenstern arbeiten"
 # en: Recording your voice
-records = "Nimmt auf"
+records = "Nimmt deine Stimme auf"
 # en: Settings
 settings = "Einstellungen"
 # en: Open the settings
@@ -438,7 +438,7 @@ pages = "Seiten"
 # en: Learn
 learn = "Kennenlernen"
 # en: What you can say
-say = "Sag zum Beispiel"
+say = "Das kannst du sagen"
 # en: What’s new
 news = "Was neu ist"
 
@@ -863,7 +863,7 @@ looked_at = "Angesehen: {page}"
 # en: Opened {it}
 opened = "Geöffnet: {it}"
 # en: Cancelled what an app asked
-cancelled = "Abgebrochen, was eine App gefragt hat"
+cancelled = "Die Frage einer App abgebrochen"
 # en: Dragged
 dragged = "Etwas gezogen"
 # en: Moved the pointer
@@ -1172,7 +1172,7 @@ go_on = "Sag „weiter“, dann mache ich dort weiter."
 
 [not_done]
 # en: {title} did not run: {why}
-did_not_run = "{title} hat nicht geklappt: {why}"
+did_not_run = "{title} hat nicht geklappt ({why})"
 
 # en: the field does not take the keys
 field_takes_no_keys = "das Getippte kommt in dem Feld nicht an"

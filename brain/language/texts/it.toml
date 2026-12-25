@@ -86,7 +86,7 @@ say_something = "Di’ “apri Note”"
 # en: Work behind my windows
 works_behind = "Lavora dietro le mie finestre"
 # en: Recording your voice
-records = "Registra la voce"
+records = "Sta registrando la tua voce"
 # en: Settings
 settings = "Impostazioni"
 # en: Open the settings
@@ -1086,7 +1086,7 @@ drop = "Lo rilascio su {it}"
 # en: Type {text}
 types = "Scrivo {text}"
 # en: Use a keyboard shortcut
-shortcut = "Uso un’abbreviazione da tastiera"
+shortcut = "Uso una scorciatoia da tastiera"
 # en: Go on
 go_on = "Continuo"
 
@@ -1224,7 +1224,7 @@ not_moved = "la scheda non è dove è stata rilasciata"
 # en: nobody can tell whether the text is there
 not_seen = "non si può sapere se il testo è lì"
 # en: no app asks anything
-nothing_asks = "nessuna app sta chiedendo qualcosa"
+nothing_asks = "nessuna app sta chiedendo nulla"
 # en: this session only acts in its target app
 another_app = "questa sessione agisce solo nella sua app"
 # en: that place is covered, or outside of the app

@@ -457,7 +457,7 @@ privacy = "ความเป็นส่วนตัว"
 # en: {version}, up to date
 up_to_date = "{version} ล่าสุดแล้ว"
 # en: {version}, could not check
-not_checked = "{version} ตรวจสอบไม่ได้"
+not_checked = "{version} ตรวจหาอัปเดตไม่ได้"
 # en: Updating to {version}
 updating = "กำลังอัปเดตเป็น {version}"
 # en: {version} is out, get it
@@ -1245,7 +1245,7 @@ went_on = "คุณไปทำอย่างอื่นต่อแล้ว
 
 [shortcuts]
 # en: Got it. Say **{says}** any time.
-got_it = "จำได้แล้ว พูดว่า **{says}** ได้ทุกเมื่อ"
+got_it = "จำไว้แล้ว พูดว่า **{says}** ได้ทุกเมื่อ"
 # en: {says} means {means}. Change it?
 change_it = "{says} หมายถึง {means} จะเปลี่ยนไหม"
 # en: {says} already means {means}.

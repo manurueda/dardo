@@ -11,6 +11,8 @@ halves = ["a.m.", "p.m."]
 open_system_settings = "Ouvrir Réglages système"
 
 [menu_box]
+# en: {read} in, {written} out, about {cost}
+tokens_used_and_cost = "{read} lus, {written} écrits, env. {cost}"
 # en: ${number}
 tokens_cost = "{number} $ US"
 

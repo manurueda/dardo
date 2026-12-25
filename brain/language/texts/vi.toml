@@ -396,7 +396,7 @@ to_talk = "Nhấn {drawn_keys} để nói"
 # en: Your screen and your voice stay on this Mac.
 nobody = "Màn hình và giọng nói của bạn ở lại trên máy Mac này."
 # en: Dardo listens until you mute it. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
-claude_alone = "Dardo nghe cho đến khi bạn tắt micrô. Dardo gửi cho Claude, theo gói của bạn: {what}. Giọng nói của bạn ở lại trên máy Mac này."
+claude_alone = "Dardo nghe cho đến khi bạn tắt micrô. Dardo dùng gói Claude của bạn và gửi cho Claude: {what}. Giọng nói của bạn ở lại trên máy Mac này."
 # en: While Live is on, Dardo sends {what} to {to}.
 while_live = "Trong lúc nghe bạn nói, Dardo gửi cho {to}: {what}."
 # en: When you ask for something, Dardo sends {what} to {to}.
@@ -797,7 +797,7 @@ by_esc = "Bạn đã dừng bằng Esc"
 # en: You stopped it by voice
 by_voice = "Bạn đã dừng bằng giọng nói"
 # en: You stopped it
-by_hand = "Bạn đã dừng"
+by_hand = "Bạn đã dừng Dardo"
 # en: It was stopped
 stopped = "Đã bị dừng"
 
@@ -836,7 +836,7 @@ held_it = "Đã giữ {it}"
 # en: Let go of {it}
 let_go_of_it = "Đã thả {it}"
 # en: everything
-everything = "tất cả các phím"
+everything = "tất cả"
 # en: the mouse button
 mouse_button = "nút chuột"
 

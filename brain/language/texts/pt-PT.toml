@@ -102,7 +102,7 @@ tokens_used_and_cost = "{read} lidos, {written} escritos, uns {cost}"
 # en: ${number}
 tokens_cost = "{number} US$"
 # en: {tokens} of what it read came from the cache.
-tokens_cached = "Do que leu, {tokens} vieram da cache."
+tokens_cached = "Do que o Dardo leu, {tokens} vieram da cache."
 # en: At API prices.
 tokens_price = "Aos preços da API."
 # en: At API prices. Your plan covers it.
@@ -181,7 +181,7 @@ waits_for_microphone.full = "O microfone parou: {why}. Quando ele voltar, contin
 # en: Live waits for its speech model
 waits_for_speech_model.short = "Ainda não ouço: falta o modelo de voz"
 # en: The speech model is on its way. With it this Mac writes down what you say.
-waits_for_speech_model.full = "O modelo de voz vem a caminho. É com ele que este Mac escreve o que lhe diz."
+waits_for_speech_model.full = "O modelo de voz vem a caminho. É com ele que este Mac passa a sua voz a texto."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "O modelo de voz não chegou: {why}. Volto a tentar sozinho."
 # en: it needs {gigabytes} GB of free space on the disk
@@ -402,11 +402,11 @@ to_talk = "Carregue em {drawn_keys} para falar"
 # en: Your screen and your voice stay on this Mac.
 nobody = "O seu ecrã e a sua voz ficam neste Mac."
 # en: Dardo listens until you mute it. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
-claude_alone = "O Dardo ouve até lhe desligar o microfone. Envia ao Claude, usando o seu plano, {what}. A sua voz fica neste Mac."
+claude_alone = "O Dardo ouve enquanto não lhe desligar o microfone. Envia ao Claude, usando o seu plano, {what}. A sua voz fica neste Mac."
 # en: While Live is on, Dardo sends {what} to {to}.
 while_live = "Enquanto está a ouvir, o Dardo envia para {to} {what}."
 # en: When you ask for something, Dardo sends {what} to {to}.
-when_asked = "Quando lhe pede algo, o Dardo envia para {to} {what}."
+when_asked = "Quando pede algo ao Dardo, ele envia para {to} {what}."
 # en: Your voice stays on this Mac.
 voice_stays = "A sua voz fica neste Mac."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
@@ -415,7 +415,7 @@ updates = "Cerca de uma vez por hora, o Dardo pergunta ao GitHub se há uma vers
 # en: the words it hears
 words = "as palavras que ouve"
 # en: what you told it to remember
-remembered = "o que lhe pediu para recordar"
+remembered = "o que pediu ao Dardo para recordar"
 # en: pictures of your screen
 pictures = "imagens do seu ecrã"
 # en: the windows of {app}
@@ -429,7 +429,7 @@ text_in_it = "o texto que há nele"
 # en: your voice
 voice = "a sua voz"
 # en: what you asked before
-asked_before = "o que lhe pediu antes"
+asked_before = "os seus pedidos anteriores"
 
 [window]
 # en: Pages
@@ -540,7 +540,7 @@ sends = "Enviar mensagens"
 # en: Pay
 pays = "Pagar"
 # en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Só o que lhe pediu, sempre com 3 segundos para dizer “cancela”"
+how_it_pays = "Só o que pediu, sempre com 3 segundos para dizer “cancela”"
 # en: Type passwords
 signs_in = "Escrever palavras-passe"
 
@@ -647,7 +647,7 @@ stops = "Esc serve para parar: carregar duas vezes em Esc interrompe sempre tudo
 # en: {keys} is already a Dardo shortcut. Each one needs its own keys.
 are_ours = "{keys} já é um atalho do Dardo. Cada atalho precisa das suas próprias teclas."
 # en: Add ⌃, ⌥ or ⌘ so normal typing never triggers it.
-would_type = "Adicione ⌃, ⌥ ou ⌘, para que nunca dispare enquanto escreve."
+would_type = "Adicione ⌃, ⌥ ou ⌘, para que o atalho nunca dispare enquanto escreve."
 # en: {keys} is used by macOS for {does}.
 are_of_macos = "O macOS usa {keys} para {does}."
 # en: macOS starts its own dictation with Control twice. Pick other keys, or turn that off in System Settings > Keyboard.
@@ -805,11 +805,11 @@ went_on = "Continuou antes de ele acabar"
 # en: It did not work
 failed = "Não resultou"
 # en: You stopped it with Esc
-by_esc = "Interrompeu-o com Esc"
+by_esc = "Interrompido por si com Esc"
 # en: You stopped it by voice
-by_voice = "Interrompeu-o com a voz"
+by_voice = "Interrompido por si com a voz"
 # en: You stopped it
-by_hand = "Interrompeu-o"
+by_hand = "Interrompido por si"
 # en: It was stopped
 stopped = "Foi interrompido"
 
@@ -1269,7 +1269,7 @@ denied = "o filtro de segurança bloqueou"
 answered = "a sua resposta foi outra"
 
 # en: Point at what to click, then hold the talk keys and say “click”: the pointer is not over the screen Dardo sees.
-no_pointer = "Aponte para onde quer clicar, mantenha premidas as teclas de falar e diga “clica”: o ponteiro não está no ecrã que o Dardo vê."
+no_pointer = "Aponte para onde quer clicar, mantenha premidas as teclas de falar e diga “clica”: o cursor não está no ecrã que o Dardo vê."
 # en: No picture of the screen came, so I could not do that.
 no_picture = "Não chegou nenhuma imagem do ecrã, por isso não consegui fazer isso."
 # en: Nothing was done: the app has stopped sending the screen.
@@ -1359,7 +1359,7 @@ queued = "O Claude Code está ocupado: a mensagem está na fila e segue sozinha.
 # en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
 compacting = "O Claude Code está a resumir a conversa e não lê nada até acabar. Depois, a sua mensagem segue sozinha, e eu aviso."
 # en: It has not gone yet: Claude Code still has it in the box.
-not_gone = "Ainda não seguiu: a mensagem continua na caixa do Claude Code."
+not_gone = "Ainda não seguiu: a mensagem continua na caixa de texto do Claude Code."
 # en: I have answered, but Claude Code has not reacted yet.
 no_reaction = "Respondi, mas o Claude Code ainda não reagiu."
 # en: Claude Code has your message now.
@@ -1526,11 +1526,11 @@ marked_not_done = "Não feito"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
-microphone = "Ouve até lhe desligar o microfone. A sua voz fica neste Mac."
+microphone = "Ouve enquanto não lhe desligar o microfone. A sua voz fica neste Mac."
 # en: When your speech setting cannot transcribe a push to talk, Dardo uses Apple's speech recognition on this Mac. Nothing is sent for it.
 speech = "Se a definição de voz que escolheu não conseguir transcrever o que diz com as teclas de falar, o Dardo usa o reconhecimento da fala da Apple neste Mac. Nada é enviado para isso."
 # en: Dardo looks at your screen so it can see what you ask about and check its own work.
-screen = "O Dardo olha para o seu ecrã para ver aquilo de que está a falar e verificar o próprio trabalho."
+screen = "O Dardo olha para o seu ecrã para ver a que se referem os seus pedidos e verificar o próprio trabalho."
 # en: Dardo uses Accessibility to press buttons and type in apps for you, and to stop the moment you touch the mouse or keyboard.
 accessibility = "O Dardo usa a Acessibilidade para carregar em botões e escrever nas apps por si, e para parar assim que pegar no rato ou tocar no teclado."
 

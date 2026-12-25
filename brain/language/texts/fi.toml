@@ -131,7 +131,7 @@ microphone.short = "Salli Dardolle Mikrofoni"
 # en: Dardo cannot hear you. In System Settings > Privacy & Security > Microphone, turn on Dardo.
 microphone.full = "Dardo ei kuule sinua. Laita Dardo päälle täällä: Järjestelmäasetukset > Tietosuoja ja suojaus > Mikrofoni."
 # en: Dardo may use only the apps you chose
-some_apps_only.short = "Dardolla on vain valitsemasi apit"
+some_apps_only.short = "Dardo saa käyttää vain valittuja appeja"
 # en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
 some_apps_only.full = "macOS antaa Dardon käyttää vain valitsemiasi appeja, ja Dardon kirjoittama teksti voi kadota. Salli sille koko Mac täällä: Järjestelmäasetukset > Tietosuoja ja suojaus > System & App Protection Override. Tai laita valikosta päälle ”Työskentele ikkunoideni takana”, niin se työskentelee yhdessä näistä apeista."
 # en: Dardo could not stop for you
@@ -1463,7 +1463,7 @@ opens_github = "Avaa GitHubin, jossa tapahtunut on jo kuvattu: lue se ja lähet�
 # en: Dismiss the list
 dismiss_list = "Sulje lista"
 # en: Hide it (Dardo still does it)
-hide_list = "Piilota (Dardo jatkaa työtään)"
+hide_list = "Kätke (Dardo jatkaa työtään)"
 # en: Erase this drawing
 erase = "Pyyhi tämä piirros"
 # en: Erase drawings in this window

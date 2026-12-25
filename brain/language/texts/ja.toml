@@ -457,7 +457,7 @@ privacy = "プライバシー"
 # en: {version}, up to date
 up_to_date = "{version}（最新）"
 # en: {version}, could not check
-not_checked = "{version}（確認できません）"
+not_checked = "{version}（更新の確認に失敗）"
 # en: Updating to {version}
 updating = "{version}にアップデート中"
 # en: {version} is out, get it

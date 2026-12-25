@@ -91,7 +91,7 @@ settings = "Configurări"
 # en: Open the settings
 open_the_settings = "Deschideți configurările"
 # en: Quit
-quit = "Ieșire"
+quit = "Închideți"
 
 # en: Tokens today
 tokens = "Tokenuri astăzi"
@@ -132,7 +132,7 @@ microphone.short = "Activați microfonul pentru Dardo"
 # en: Dardo cannot hear you. In System Settings > Privacy & Security > Microphone, turn on Dardo.
 microphone.full = "Dardo nu vă poate auzi. În Configurări sistem > Intimitate și securitate > Microfon, activați Dardo."
 # en: Dardo may use only the apps you chose
-some_apps_only.short = "Dardo folosește doar aplicațiile alese"
+some_apps_only.short = "Dardo are voie doar în aplicațiile alese"
 # en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
 some_apps_only.full = "macOS îi permite lui Dardo să folosească doar aplicațiile pe care le-ați ales, iar ce scrie se poate pierde. Dați-i acces la tot Mac-ul în Configurări sistem > Intimitate și securitate > System & App Protection Override sau activați „Lucrează în spatele ferestrelor mele” în meniu, ca să lucreze într-una dintre aceste aplicații."
 # en: Dardo could not stop for you
@@ -1120,7 +1120,7 @@ nothing_paid = "Nu am plătit nimic: plata nu mai este pe ecran."
 # en: I heard {heard}. {question}
 heard = "Am auzit {heard}. {question}"
 # en: {yes} or {no}?
-yes_or_no = "{yes} sau {no}?"
+yes_or_no = "„{yes}” sau „{no}”?"
 
 # en: Forget all that you told me to remember?
 forget_all = "Uit tot ce mi-ați spus să țin minte?"
@@ -1470,17 +1470,17 @@ lost = "Conexiune pierdută cu serviciul vocal."
 
 [terminal]
 # en: {what} in {seconds} s. Type {no} to stop it.
-goes_by_itself = "{what} peste {seconds} s. Scrieți {no} ca să anulați."
+goes_by_itself = "{what} peste {seconds} s. Scrieți „{no}” ca să anulați."
 # en: {question} or {no}:
-pay_or_no = "{question} sau {no}:"
+pay_or_no = "{question} sau „{no}”:"
 # en: {question} {yes} or {no}:
-yes_or_no = "{question} {yes} sau {no}:"
+yes_or_no = "{question} „{yes}” sau „{no}”:"
 # en: Type {yes} or {no}.
-type_yes_or_no = "Scrieți {yes} sau {no}."
+type_yes_or_no = "Scrieți „{yes}” sau „{no}”."
 # en: Click the window that it works in. It goes on in {seconds} s.
-go_back = "Faceți clic pe fereastra în care lucrează. Continuă peste {seconds} s."
+go_back = "Faceți clic pe fereastra în care lucrează Dardo. Continuă peste {seconds} s."
 # en: not done: the window that it works in did not come back to the front
-did_not_go_back = "nu s-a făcut: fereastra în care lucrează nu a revenit în prim-plan"
+did_not_go_back = "nu s-a făcut: fereastra în care lucrează Dardo nu a revenit în prim-plan"
 # en: It stopped because you used the mouse or the keyboard.
 took_over = "S-a oprit pentru că ați folosit mausul sau tastatura."
 
@@ -1611,7 +1611,7 @@ new.this_note_says.first = "Cu o notiță cu pași deschisă"
 # en: Write to each of these people
 new.write_each_these.says = "Write to each of these people"
 # en: One yes for all of them
-new.write_each_these.does = "Un singur da pentru toți"
+new.write_each_these.does = "Un singur „yes” pentru toți"
 # en: With three people or more
 new.write_each_these.first = "De la trei persoane în sus"
 # en: After a stop, “go on” takes up its list where it was
@@ -1645,7 +1645,7 @@ new.remember_use_safari.says = "Remember that I use Safari"
 # en: It goes by that from then on
 new.remember_use_safari.does = "De atunci ține cont de asta"
 # en: With what it should know
-new.remember_use_safari.first = "Cu ce ar trebui să știe"
+new.remember_use_safari.first = "Spuneți-i ce să țină minte"
 # en: Turn on Wi-Fi
 new.turn_wi_fi.says = "Turn on Wi-Fi"
 # en: Presses the switch, if it is off

@@ -132,7 +132,7 @@ microphone.short = "Włącz Mikrofon dla Dardo"
 # en: Dardo cannot hear you. In System Settings > Privacy & Security > Microphone, turn on Dardo.
 microphone.full = "Dardo Cię nie słyszy. Wejdź w Ustawienia systemowe > Prywatność i ochrona > Mikrofon i włącz Dardo."
 # en: Dardo may use only the apps you chose
-some_apps_only.short = "Dardo może używać tylko części aplikacji"
+some_apps_only.short = "Dostęp tylko do wybranych aplikacji"
 # en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
 some_apps_only.full = "macOS pozwala Dardo używać tylko wybranych przez Ciebie aplikacji, a to, co Dardo pisze, może się zgubić. Daj mu dostęp do całego Maca w: Ustawienia systemowe > Prywatność i ochrona > System & App Protection Override. Możesz też włączyć w menu „Pracuj za moimi oknami”, żeby pracował w jednej z tych aplikacji."
 # en: Dardo could not stop for you
@@ -503,7 +503,7 @@ at_login_stays_off = "Nie udało się włączyć: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "Nie udało się wyłączyć: {why}"
 # en: Approve it in System Settings > General > Login Items
-approve_login = "Zatwierdź to w: Ustawienia systemowe > Ogólne > Rzeczy otwierane podczas logowania"
+approve_login = "Zatwierdź to w: Ustawienia systemowe > Ogólne > Rzeczy i rozszerzenia otwierane podczas logowania"
 # en: Let other programs use Dardo
 programs = "Pozwól innym programom używać Dardo"
 # en: Add
@@ -1062,7 +1062,7 @@ sign_in = "Loguję się"
 # en: Type your password
 type_password = "Wpisuję Twoje hasło"
 # en: Cancel the subscription
-leave = "Anuluję subskrypcję"
+leave = "Rezygnuję z subskrypcji"
 
 # en: Press {it}
 press = "Naciskam {it}"
@@ -1075,7 +1075,7 @@ press_unnamed = "Naciskam coś bez nazwy"
 # en: Press something that may delete
 may_delete = "Naciskam coś, co może coś usunąć"
 # en: Press something that may pay
-may_pay = "Naciskam coś, co może zapłacić"
+may_pay = "Naciskam coś, co może wykonać płatność"
 # en: Press something that may send
 may_send = "Naciskam coś, co może coś wysłać"
 
@@ -1380,9 +1380,9 @@ offline = "Brak internetu. Gdy wróci, działam dalej."
 # en: Stopped
 stopped = "Zatrzymano"
 # en: Say {drawn_word} to cancel
-say_to_cancel = "Powiedz {drawn_word}, żeby zrezygnować"
+say_to_cancel = "Powiedz {drawn_word}, żeby to zatrzymać"
 # en: Press {drawn_keys} to cancel
-press_to_cancel = "Naciśnij {drawn_keys}, żeby anulować"
+press_to_cancel = "Naciśnij {drawn_keys}, żeby to zatrzymać"
 # en: Canceled
 canceled = "Anulowano"
 

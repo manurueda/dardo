@@ -75,7 +75,7 @@ paused = "На паузі"
 # en: Live
 live = "Слухати"
 # en: Press the keys
-press_the_keys = "Натисніть клавіші"
+press_the_keys = "Які клавіші?"
 # en: Try again
 try_again = "Ще раз"
 # en: Read
@@ -91,14 +91,14 @@ settings = "Параметри"
 # en: Open the settings
 open_the_settings = "Відкрити параметри"
 # en: Quit
-quit = "Вийти"
+quit = "Завершити"
 
 # en: Tokens today
 tokens = "Токени сьогодні"
 # en: {read} in, {written} out
 tokens_used = "Читання {read}, запис {written}"
 # en: {read} in, {written} out, about {cost}
-tokens_used_and_cost = "Читання {read}, запис {written}, бл. {cost}"
+tokens_used_and_cost = "Читання {read}, запис {written}, ≈{cost}"
 # en: ${number}
 tokens_cost = "{number} $"
 # en: {tokens} of what it read came from the cache.
@@ -183,7 +183,7 @@ waits_for_speech_model.short = "Чекаю на модель розпізнав�
 # en: The speech model is on its way. With it this Mac writes down what you say.
 waits_for_speech_model.full = "Модель розпізнавання мовлення завантажується. З нею цей Mac перетворює ваші слова на текст."
 # en: The speech model did not come: {why}. I try again by myself.
-speech_model_failed = "Модель розпізнавання мовлення не завантажилася: {why}. Я спробую ще раз, вам нічого робити не треба."
+speech_model_failed = "Модель розпізнавання мовлення не завантажилася: {why}. Я сам спробую ще раз."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "на диску потрібно {gigabytes} ГБ вільного місця"
 # en: the connection broke
@@ -197,7 +197,7 @@ nobody_runs_live.short = "Вас не слухає жодна модель"
 # en: Name one as live_provider in ~/.config/dardo/config.toml, or hold the talk keys while you speak.
 nobody_runs_live.full = "Укажіть модель як live_provider у ~/.config/dardo/config.toml або утримуйте клавіші для розмови, поки говорите."
 # en: Your voice stays here: Live is off
-keeps_voice = "Голос лишається тут, тому я вас не чую"
+keeps_voice = "Голос лишається тут: я не слухаю"
 # en: Live with {live} hears your voice, and you chose {writes_down} so that it stays on this Mac. Name another live_provider or stt in ~/.config/dardo/config.toml.
 keeps_voice_because = "Щоб слухати вас, модель {live} має отримувати ваш голос, а ви вибрали {writes_down}, щоб він лишався на цьому Mac. Укажіть інший live_provider або stt у ~/.config/dardo/config.toml."
 # en: {who} uses the microphone
@@ -1286,7 +1286,7 @@ another_app_came = "на передній план вийшла інша про�
 app_not_in_front = "потрібна програма не на передньому плані"
 
 # en: click where the text goes, and say it again
-no_place = "натисніть туди, де має бути текст, і скажіть ще раз"
+no_place = "клацніть там, де має бути текст, і скажіть ще раз"
 # en: I see no button of that name, or more than one
 no_button = "кнопки з такою назвою не видно, або їх кілька"
 # en: I see no switch of that name, or more than one
@@ -1478,7 +1478,7 @@ yes_or_no = "{question} «{yes}» чи «{no}»:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "Введіть «{yes}» або «{no}»."
 # en: Click the window that it works in. It goes on in {seconds} s.
-go_back = "Натисніть на вікно, у якому працює Dardo. Він продовжить через {seconds} с."
+go_back = "Клацніть вікно, у якому працює Dardo. Він продовжить через {seconds} с."
 # en: not done: the window that it works in did not come back to the front
 did_not_go_back = "не зроблено: вікно, у якому працює Dardo, не повернулося на передній план"
 # en: It stopped because you used the mouse or the keyboard.

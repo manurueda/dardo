@@ -75,7 +75,7 @@ paused = "На паузе"
 # en: Live
 live = "Слушать"
 # en: Press the keys
-press_the_keys = "Нажмите клавиши"
+press_the_keys = "Какие клавиши?"
 # en: Try again
 try_again = "Повторить"
 # en: Read
@@ -91,14 +91,14 @@ settings = "Настройки"
 # en: Open the settings
 open_the_settings = "Открыть настройки"
 # en: Quit
-quit = "Выход"
+quit = "Завершить"
 
 # en: Tokens today
 tokens = "Токены сегодня"
 # en: {read} in, {written} out
 tokens_used = "Чтение {read}, запись {written}"
 # en: {read} in, {written} out, about {cost}
-tokens_used_and_cost = "Чтение {read}, запись {written}, ок. {cost}"
+tokens_used_and_cost = "Чтение {read}, запись {written}, ≈ {cost}"
 # en: ${number}
 tokens_cost = "{number} $"
 # en: {tokens} of what it read came from the cache.
@@ -183,7 +183,7 @@ waits_for_speech_model.short = "Жду модель распознавания �
 # en: The speech model is on its way. With it this Mac writes down what you say.
 waits_for_speech_model.full = "Модель распознавания речи загружается. С ней этот Mac превращает ваши слова в текст."
 # en: The speech model did not come: {why}. I try again by myself.
-speech_model_failed = "Модель распознавания речи не загрузилась: {why}. Я попробую еще раз, от вас ничего не нужно."
+speech_model_failed = "Модель распознавания речи не загрузилась: {why}. Я сам попробую еще раз."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "на диске нужно {gigabytes} ГБ свободного места"
 # en: the connection broke
@@ -197,7 +197,7 @@ nobody_runs_live.short = "Вас не слушает ни одна модель"
 # en: Name one as live_provider in ~/.config/dardo/config.toml, or hold the talk keys while you speak.
 nobody_runs_live.full = "Укажите модель как live_provider в ~/.config/dardo/config.toml или удерживайте клавиши для разговора, пока говорите."
 # en: Your voice stays here: Live is off
-keeps_voice = "Голос остается здесь, я вас не слышу"
+keeps_voice = "Голос остается здесь: я не слушаю"
 # en: Live with {live} hears your voice, and you chose {writes_down} so that it stays on this Mac. Name another live_provider or stt in ~/.config/dardo/config.toml.
 keeps_voice_because = "Чтобы слушать вас, модель {live} должна получать ваш голос, а вы выбрали {writes_down}, чтобы он оставался на этом Mac. Укажите другой live_provider или stt в ~/.config/dardo/config.toml."
 # en: {who} uses the microphone

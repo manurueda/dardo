@@ -24,13 +24,13 @@ one = "n = 1"
 title = "Πείτε στο Mac σας τι να κάνει"
 
 # en: Think with Claude Code
-think = "Να σκέφτεται με το Claude Code"
+think = "Σκέφτεται με Claude Code"
 # en: Hear you
-hear = "Να σας ακούει"
+hear = "Σας ακούει"
 # en: Click and type for you
-act = "Να κάνει κλικ και να γράφει"
+act = "Κάνει κλικ και γράφει"
 # en: See your screen
-see = "Να βλέπει την οθόνη"
+see = "Βλέπει την οθόνη"
 # en: What is sent
 what_is_sent = "Τι στέλνεται"
 
@@ -82,7 +82,7 @@ read = "Ανάγνωση"
 # en: Say “open Notes”
 say_something = "Πείτε «άνοιξε τις Σημειώσεις»"
 # en: Work behind my windows
-works_behind = "Να δουλεύει πίσω από τα παράθυρά μου"
+works_behind = "Δουλεύει πίσω από τα παράθυρά μου"
 # en: Recording your voice
 records = "Ηχογραφεί τη φωνή σας"
 # en: Settings
@@ -97,7 +97,7 @@ tokens = "Tokens σήμερα"
 # en: {read} in, {written} out
 tokens_used = "Διάβασε {read}, έγραψε {written}"
 # en: {read} in, {written} out, about {cost}
-tokens_used_and_cost = "Διάβασε {read}, έγραψε {written}, περίπου {cost}"
+tokens_used_and_cost = "Διάβασε {read}, έγραψε {written}, ~{cost}"
 # en: ${number}
 tokens_cost = "{number} $"
 # en: {tokens} of what it read came from the cache.
@@ -133,7 +133,7 @@ microphone.full = "Το Dardo δεν μπορεί να σας ακούσει. Σ
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Επιτρέψατε μόνο ορισμένες εφαρμογές"
 # en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "Το macOS αφήνει το Dardo να χρησιμοποιεί μόνο τις εφαρμογές που επιλέξατε, και όσα πληκτρολογεί μπορεί να χαθούν. Επιτρέψτε του όλο το Mac στις Ρυθμίσεις συστήματος > Απόρρητο και ασφάλεια > System & App Protection Override, ή ενεργοποιήστε το «Να δουλεύει πίσω από τα παράθυρά μου» στο μενού, για να δουλεύει σε μία από αυτές τις εφαρμογές."
+some_apps_only.full = "Το macOS αφήνει το Dardo να χρησιμοποιεί μόνο τις εφαρμογές που επιλέξατε, και όσα πληκτρολογεί μπορεί να χαθούν. Επιτρέψτε του όλο το Mac στις Ρυθμίσεις συστήματος > Απόρρητο και ασφάλεια > System & App Protection Override, ή ενεργοποιήστε το «Δουλεύει πίσω από τα παράθυρά μου» στο μενού, για να δουλεύει σε μία από αυτές τις εφαρμογές."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Το Dardo δεν θα σταματά όταν το ζητάτε"
 # en: Your settings file has a mistake
@@ -521,7 +521,7 @@ as_this_mac = "Όπως αυτό το Mac"
 # en: When it sends, deletes or closes
 when_it_acts = "Όταν στέλνει, διαγράφει ή κλείνει κάτι"
 # en: Count down
-count_down = "Αντίστροφη μέτρηση"
+count_down = "Με αναμονή"
 # en: Ask me
 ask_me = "Να με ρωτά"
 # en: At once
@@ -1051,7 +1051,7 @@ sign_in = "Συνδέομαι στον λογαριασμό σας"
 # en: Type your password
 type_password = "Πληκτρολογώ το συνθηματικό σας"
 # en: Cancel the subscription
-leave = "Ακυρώνω τη συνδρομή"
+leave = "Τερματίζω τη συνδρομή"
 
 # en: Press {it}
 press = "Πατώ το {it}"
@@ -1367,7 +1367,7 @@ gone = "Το Claude Code έχει τώρα το μήνυμά σας."
 # en: It is open.
 is_open = "Η εφαρμογή είναι ανοιχτή."
 # en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
-is_open_behind = "Η εφαρμογή είναι ανοιχτή, αλλά πίσω από τα παράθυρά σας. Για να τη δείτε, απενεργοποιήστε το «Να δουλεύει πίσω από τα παράθυρά μου» στο μενού του Dardo."
+is_open_behind = "Η εφαρμογή είναι ανοιχτή, αλλά πίσω από τα παράθυρά σας. Για να τη δείτε, απενεργοποιήστε το «Δουλεύει πίσω από τα παράθυρά μου» στο μενού του Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Αντέγραψα μια εικόνα στο πρόχειρό σας. Πήρε τη θέση αυτού που είχατε αντιγράψει πριν."

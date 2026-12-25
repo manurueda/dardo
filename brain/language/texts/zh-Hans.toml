@@ -597,13 +597,13 @@ copy = "拷贝"
 # en: Show what it would do
 rehearse = "看看它会怎么做"
 # en: Asked
-was_asked = "提出于"
+was_asked = "提出时间"
 # en: Said
-was_said = "说于"
+was_said = "说话时间"
 # en: Typed
-was_typed = "输入于"
+was_typed = "输入时间"
 # en: Started again
-went_on = "自动继续于"
+went_on = "继续时间"
 # en: {day} {time}
 when.none = "{day} {time}"
 # en: {day} {time}, in {app}

@@ -84,7 +84,7 @@ say_something = "Zeg ‘open Notities’"
 # en: Work behind my windows
 works_behind = "Werk achter mijn vensters"
 # en: Recording your voice
-records = "Neemt je op"
+records = "Neemt je stem op"
 # en: Settings
 settings = "Instellingen"
 # en: Open the settings
@@ -862,7 +862,7 @@ looked_at = "Bekeken: {page}"
 # en: Opened {it}
 opened = "Geopend: {it}"
 # en: Cancelled what an app asked
-cancelled = "Geannuleerd wat een app vroeg"
+cancelled = "De vraag van een app geannuleerd"
 # en: Dragged
 dragged = "Iets gesleept"
 # en: Moved the pointer
