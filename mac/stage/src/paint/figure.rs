@@ -50,7 +50,7 @@ impl Figure {
         for part in body(canvas, mood) {
             figure.addSublayer(&part);
         }
-        if matches!(mood, Mood::Idle | Mood::Paused | Mood::StillOffline) {
+        if matches!(mood, Mood::Idle | Mood::Ready | Mood::Paused | Mood::StillOffline) {
             layer.setAffineTransform(grown(AT_REST));
         }
         breathe(canvas, &figure, mood);
@@ -193,10 +193,27 @@ mod tests {
         assert!(bright(Mood::Waking) < bright(Mood::Listening));
     }
 
+    /// Who holds the keys to talk sees its own colours at rest, and no light around them.
+    #[test]
+    fn at_rest_it_is_grey_only_when_it_is_off() {
+        let look = Look::default();
+        assert_eq!(look.light(Mood::Ready), look.light(Mood::Listening));
+        assert_ne!(look.light(Mood::Ready), look.light(Mood::Idle));
+        assert_eq!(look.halo(Mood::Ready).map(|ink| ink.a), [0.0; 2]);
+        let canvas = Canvas {
+            look,
+            scale: 2.0,
+            still_at: None,
+        };
+        let large = |mood| Figure::new(canvas, mood).layer.affineTransform().a;
+        assert_eq!(large(Mood::Ready), large(Mood::Idle));
+    }
+
     #[test]
     fn it_falls_asleep_when_it_has_nothing_to_do() {
         for mood in [
             Mood::Idle,
+            Mood::Ready,
             Mood::Waking,
             Mood::Listening,
             Mood::Offline,

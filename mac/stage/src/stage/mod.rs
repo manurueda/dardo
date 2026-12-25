@@ -192,6 +192,12 @@ impl Stage {
         self.change(|scene| scene.moods.mute(is_muted));
     }
 
+    /// Muted like that they want it: they hold the keys to talk, and it does not look
+    /// as if something were off.
+    pub fn hold_to_talk(&mut self, holds: bool) {
+        self.change(|scene| scene.moods.hold_to_talk(holds));
+    }
+
     /// There is no internet, and these words say it for a moment. `None`:
     /// there is.
     pub fn offline(&mut self, words: Option<&str>, now: Instant) {

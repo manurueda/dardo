@@ -15,6 +15,8 @@ const SOON: Duration = Duration::from_millis(800);
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Mood {
     Idle,
+    /// Nobody hears them, and so they want it until they hold the keys to talk.
+    Ready,
     /// They may speak in a moment: the microphone does not hear them yet.
     Waking,
     Listening,
@@ -48,6 +50,9 @@ pub(crate) struct Moods {
     offline: Option<(State, Stay)>,
     /// They do not want to be heard, and it rests for that.
     is_muted: bool,
+    /// They are heard while they hold the keys to talk, and nothing is wrong when it
+    /// rests.
+    holds_to_talk: bool,
     /// Since when it has something to do. `None`: it has nothing.
     busy: Option<Instant>,
     /// Whether an open microphone hears by now.
@@ -71,6 +76,7 @@ impl Moods {
             brief: None,
             offline: None,
             is_muted: false,
+            holds_to_talk: false,
             busy: None,
             hears: true,
         }
@@ -96,14 +102,26 @@ impl Moods {
     /// The same, whether or not there is internet.
     pub fn does(&self, now: Instant) -> State {
         let Some((brief, stay)) = &self.brief else {
-            return self.steady.clone();
+            return self.steady();
         };
         match stay.over(now) {
             None => brief.clone(),
-            Some(over) => State {
-                since: self.steady.since.max(over),
-                ..self.steady.clone()
-            },
+            Some(over) => {
+                let steady = self.steady();
+                State {
+                    since: steady.since.max(over),
+                    ..steady
+                }
+            }
+        }
+    }
+
+    /// After a stop too: they can say what to do instead.
+    fn steady(&self) -> State {
+        let rests = matches!(self.steady.mood, Mood::Idle | Mood::Paused);
+        match rests && self.holds_to_talk {
+            true => State::new(Mood::Ready, "Ready", self.steady.since),
+            false => self.steady.clone(),
         }
     }
 
@@ -111,7 +129,7 @@ impl Moods {
     /// then than whether it hears them.
     pub fn rests(&self, now: Instant) -> bool {
         match self.does(now).mood {
-            Mood::Idle | Mood::Paused => true,
+            Mood::Idle | Mood::Ready | Mood::Paused => true,
             // Who has muted it is heard only while they hold the keys to talk.
             Mood::Waking | Mood::Listening => !self.is_muted,
             _ => false,
@@ -160,6 +178,10 @@ impl Moods {
 
     pub fn mute(&mut self, is_muted: bool) {
         self.is_muted = is_muted;
+    }
+
+    pub fn hold_to_talk(&mut self, holds: bool) {
+        self.holds_to_talk = holds;
     }
 
     /// Whether an open microphone hears by now.
@@ -338,6 +360,30 @@ mod tests {
     }
 
     const OFFLINE: &str = "No internet";
+
+    #[test]
+    fn who_holds_the_keys_to_talk_sees_it_ready_and_not_muted() {
+        let now = Instant::now();
+        let mut moods = Moods::new(now);
+        moods.mute(true);
+        moods.hold_to_talk(true);
+        for (label, microphone, mood, words, rests) in [
+            (Label::Listening, false, Mood::Ready, "Ready", true),
+            // They can say at once what to do instead.
+            (Label::Paused, false, Mood::Ready, "Ready", true),
+            (Label::Listening, true, Mood::Listening, "Listening", false),
+            (Label::Working, false, Mood::Working, "Working", false),
+        ] {
+            moods.label(label, microphone, now);
+            assert_eq!(seen(&moods, now), (mood, words.to_owned()), "{label:?}, {microphone}");
+            assert_eq!(moods.rests(now), rests, "{label:?}, {microphone}");
+        }
+        moods.offline(Some(OFFLINE), now);
+        moods.label(Label::Listening, false, now);
+        assert_eq!(moods.at(now).mood, Mood::Ready, "they want nothing of it now");
+        moods.hold_to_talk(false);
+        assert_eq!(moods.at(now).mood, Mood::Idle, "from then on it is muted");
+    }
 
     #[test]
     fn without_internet_that_shows_unless_it_has_more_to_tell() {
