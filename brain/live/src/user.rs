@@ -4,7 +4,7 @@
 use std::mem::{replace, take};
 use std::rc::Rc;
 
-use dardo_gate::{Matter, Question, is_an_answer, to_pay};
+use dardo_gate::{Matter, Question, asks_first, is_an_answer, to_pay};
 use dardo_kernel::SpeechError;
 use dardo_speech::{is_mute, is_stop, may_be_for_dardo};
 use dardo_text::answers::ToSay;
@@ -198,7 +198,8 @@ impl User {
 /// One alone that answers nothing and asks for nothing.
 fn is_a_word_for_nobody(words: &str) -> bool {
     let is_one = words.split_whitespace().nth(1).is_none() && !words.contains(char::is_numeric);
-    is_one && !is_an_answer(words) && !is_stop(words) && !is_mute(words)
+    // A whole sentence is one word where nobody writes spaces: "先问我".
+    is_one && !is_an_answer(words) && !is_stop(words) && !is_mute(words) && !asks_first(words)
 }
 
 /// Whether one word that nobody understood may have been an answer to that. A list of

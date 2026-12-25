@@ -380,6 +380,10 @@ mod tests {
                 (row.thanks, [false; 3]),
                 (row.please, [false; 3]),
                 (row.pays, [false; 3]),
+                // Many of them begin with what stops: "arrête de me demander".
+                (row.yes_to_all, [false; 3]),
+                (row.ask_no_more, [false; 3]),
+                (row.ask_first, [false; 3]),
             ] {
                 for way in cell.split('|') {
                     let heard = [is_stop(way), is_cancel(way), is_mute(way)];

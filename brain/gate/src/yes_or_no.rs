@@ -473,6 +473,9 @@ mod tests {
                 (row.no, [false, false, false, true, false]),
                 (row.stop, [false, false, false, true, false]),
                 (row.cancel, [false, false, false, true, false]),
+                (row.yes_to_all, [false; 5]),
+                (row.ask_no_more, [false; 5]),
+                (row.ask_first, [false; 5]),
             ] {
                 for way in cell.split('|') {
                     assert_eq!(is(way), means, "{:?}: {way}", row.language);
