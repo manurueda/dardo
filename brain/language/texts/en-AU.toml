@@ -1,0 +1,18 @@
+# Only what is written or said another way in Australia.
+
+[language]
+name = "English (Australia)"
+belongs_to = "en"
+also = ["en-NZ"]
+date = "{day} {month}"
+date_with_year = "{day} {month} {year}"
+short_date = "{day} {month}"
+halves = ["am", "pm"]
+
+[keys.used_for]
+# en: Minimize
+minimizing = "Minimise"
+
+[orders.did]
+# en: Learned a word: {word}
+learned = "Learnt a word: {word}"

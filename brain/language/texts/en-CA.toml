@@ -1,0 +1,5 @@
+# Only what is written or said another way in Canada.
+
+[language]
+name = "English (Canada)"
+belongs_to = "en"

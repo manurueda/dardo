@@ -41,11 +41,6 @@ const NOT_ASKED: &str = "the user did not ask to remember that: ask them whether
 const STAYS: &str = "stays: the user did not say that it is to be forgotten, or no longer so";
 const NO_ROOM: &str = "there is no room for more: ask them what may go";
 
-const ALL_OF_IT: [&str; 2] = [
-    "Forget all that you told me to remember?",
-    "¿Olvido todo lo que me has dicho que recuerde?",
-];
-
 /// Before one of these stands what a sentence is about: "mi terminal es".
 const IS: [&str; 6] = ["es", "son", "esta", "estan", "is", "are"];
 /// Whose or which it is says nothing.
@@ -194,7 +189,7 @@ pub async fn forget_all(place: &Workplace, turn: &Turn) -> Result<String, String
     if own.list().ok_or(NO_MEMORY)?.is_empty() {
         return Ok("ok, there was nothing".into());
     }
-    let question = place.tongue().pick(ALL_OF_IT).to_owned();
+    let question = place.texts().asks.forget_all.to_owned();
     let reply = place.client.confirm(None, question, false);
     if unless(turn.stopped(), reply).await != Ok(Reply::Yes) {
         return Err("they did not say yes to that, so all of it stays".into());

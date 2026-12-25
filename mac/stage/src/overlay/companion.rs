@@ -2,6 +2,7 @@
 
 use std::time::Instant;
 
+use dardo_language::texts;
 use dardo_system::{Display, Point, Rect};
 
 use super::cover::Cover;
@@ -56,7 +57,8 @@ impl OnCompanion {
         };
         let pill = self.pill.take().filter(|pill| pill.has(which()));
         let pill = pill.unwrap_or_else(|| {
-            let pill = Pill::new(setting.marker, which(), press);
+            let says = &texts(setting.shown_in).spoken;
+            let pill = Pill::new(setting.marker, which(), press, says);
             self.cover.tell_of([pill.part()]);
             pill
         });

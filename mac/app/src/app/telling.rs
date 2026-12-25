@@ -13,7 +13,7 @@ use futures_util::stream::once;
 use super::did::{Did, press};
 use super::live::Live;
 use super::session::Broken;
-use super::unseen::advice;
+use super::unseen::{advice, lost};
 use super::whats_new::News;
 use super::{App, Errand, some_apps_only, then};
 use crate::notice::Notice;
@@ -93,7 +93,20 @@ impl App {
                 let how = stops(self.tongue, self.live.is_on() && self.hears());
                 self.show.stage.notice(&about, how, lasts, now());
             }
-            Told::Asks { about, within, .. } => stage.ask(asks(self.tongue, about), within, now()),
+            Told::Asks {
+                about,
+                by_itself,
+                within,
+                ..
+            } => {
+                // It would go by itself, and nobody sees that on a locked Mac. It is no
+                // question yet.
+                let about = match by_itself {
+                    true => self.tongue.texts().asks.asked(&about),
+                    false => about,
+                };
+                stage.ask(asks(self.tongue, about), within, now());
+            }
             Told::Answered => stage.answered_aloud(now()),
             Told::NeverMind => stage.answered(false, now()),
             Told::Plans(at) => stage.preview(at, now()),
@@ -178,7 +191,7 @@ impl App {
                 // Also what the app knows nothing of.
                 self.stop();
                 if self.escaped != [false; 2] {
-                    self.mention(&Notice::line(self.tongue.pick(["Stopped", "Parado"])));
+                    self.mention(&Notice::line(self.tongue.texts().meanwhile.stopped));
                 } else if switches {
                     self.switch_with_esc();
                 }
@@ -244,7 +257,7 @@ impl App {
                 "done" => self.view.rehearsal = Some(Rehearsal::Done),
                 "stopped" => {
                     let note = task.notes.and_then(|mut notes| notes.pop());
-                    let why = note.unwrap_or_else(|| "It stopped before the end.".into());
+                    let why = note.unwrap_or_else(|| self.shown().orders.ended.stopped.into());
                     self.view.rehearsal = Some(Rehearsal::Failed(why));
                 }
                 _ => {}
@@ -262,7 +275,7 @@ impl App {
             }
             self.misheard();
         }
-        let notice = Notice::of(&error, self.tongue);
+        let notice = Notice::of(&error, self.tongue.texts());
         if self.rehearses() {
             self.view.rehearsal = Some(Rehearsal::Failed(notice.full.clone()));
         }
@@ -290,7 +303,7 @@ impl App {
                 }
                 _ => {
                     app.misheard();
-                    app.notify(&Notice::of(&error, app.tongue));
+                    app.notify(&Notice::of(&error, app.tongue.texts()));
                 }
             })
         };
@@ -315,6 +328,7 @@ impl App {
             Sees::Lost { why, .. } => {
                 self.look_at_permissions();
                 if !self.is_blocked() {
+                    let why = lost(&why, self.shown());
                     self.unseen = Some(why.clone());
                     self.notify(&Notice::new(self.shown().notices.sees_nothing, why));
                 }

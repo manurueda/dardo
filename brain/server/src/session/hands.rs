@@ -28,7 +28,6 @@ use super::workplace::acts_on_an_app;
 /// shortcut, in seconds. Until then it says where they were.
 const SETTLES: f64 = 0.04;
 const INSPECT_SHOWS_MS: u64 = 1200;
-const CLIPBOARD_NOTICE: &str = "I copied a picture to your clipboard. It replaced what you had copied before.";
 
 pub struct RunHands {
     client: Rc<Client>,
@@ -246,7 +245,7 @@ impl Hands for RunHands {
                 self.client.did(last);
             }
             if matches!(cmd.verb, Verb::Copy(_)) && self.mode != Mode::DryRun && !self.told_clipboard.replace(true) {
-                self.say(CLIPBOARD_NOTICE);
+                self.say(self.tongue.texts().meanwhile.copied_a_picture);
             }
             Ok(Ran {
                 posted: Posted {
@@ -366,6 +365,7 @@ mod tests {
     use std::time::Duration;
 
     use dardo_kernel::Config;
+    use dardo_language::ENGLISH;
     use dardo_lines::Elements;
     use dardo_lines::testing::{element, line_in};
     use futures_util::FutureExt;
@@ -658,7 +658,10 @@ mod tests {
         };
         assert_eq!(
             of("say"),
-            [&json!({"text": "here it is"}), &json!({"text": CLIPBOARD_NOTICE})]
+            [
+                &json!({"text": "here it is"}),
+                &json!({"text": ENGLISH.meanwhile.copied_a_picture})
+            ]
         );
         let looked = json!({"shape": "rect", "x": 1, "y": 2, "w": 30, "h": 40, "ttl_ms": INSPECT_SHOWS_MS});
         assert_eq!(of("ink.draw"), [&looked]);

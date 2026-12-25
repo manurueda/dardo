@@ -36,7 +36,7 @@ impl Sight {
 mod tests {
     use std::time::{Duration, Instant};
 
-    use dardo_language::Language;
+    use dardo_language::Written;
     use dardo_protocol::Label;
     use tokio::sync::watch;
 
@@ -329,7 +329,7 @@ mod tests {
     fn it_counts_in_the_language_that_they_chose() {
         let mut world = World::with(&[]);
         world.stage.choose(Choices {
-            shown_in: Some(Language::Spanish),
+            shown_in: Written::of("es"),
             ..Choices::default()
         });
         world.plan(1, 1.0);

@@ -19,7 +19,7 @@ mod pictures {
     use std::path::Path;
     use std::time::{Duration, Instant};
 
-    use dardo_language::{Language, texts};
+    use dardo_language::Written;
     use dardo_lines::testing::line;
     use dardo_protocol::Label;
     use dardo_protocol::brain::InkShape;
@@ -35,6 +35,10 @@ mod pictures {
         scene: watch::Receiver<Scene>,
         desk: FakeDesk,
         start: Instant,
+    }
+
+    fn spanish() -> Written {
+        Written::of("es").expect("it is there")
     }
 
     fn control() -> Cap {
@@ -55,7 +59,8 @@ mod pictures {
     impl World {
         fn notice(&mut self, about: &str) {
             let stops = Stops {
-                how: ["Di", "«cancela»", "para cancelar"],
+                how: ["Di ", " para cancelar"],
+                by: "«cancela»".into(),
                 key: None,
                 done: "Cancelado",
             };
@@ -101,7 +106,7 @@ mod pictures {
         fn theirs(&mut self, before: &[&str], now: &[&str], text_size: TextSize) {
             self.stage.choose(Choices {
                 text_size,
-                shown_in: Some(Language::Spanish),
+                shown_in: Written::of("es"),
                 ..Choices::default()
             });
             for (all, later) in [(before, 0), (now, 10)] {
@@ -118,14 +123,14 @@ mod pictures {
         }
 
         /// So much of it they have tried.
-        fn whats_new(&mut self, shown_in: Language, tried: usize, text_size: TextSize) {
+        fn whats_new(&mut self, shown_in: Written, tried: usize, text_size: TextSize) {
             self.muted_news(shown_in, tried, None, text_size);
         }
 
         /// `talk`: how they can talk to it, while nobody hears them.
-        fn muted_news(&mut self, shown_in: Language, tried: usize, talk: Option<[&str; 3]>, text_size: TextSize) {
+        fn muted_news(&mut self, shown_in: Written, tried: usize, talk: Option<[&str; 3]>, text_size: TextSize) {
             self.read_in(text_size);
-            let texts = &texts(Some(shown_in)).whats_new;
+            let texts = &shown_in.texts().whats_new;
             let tries = [
                 texts.press_a_button,
                 texts.one_window,
@@ -235,11 +240,11 @@ mod pictures {
         }),
         ("asking", 1300, &|world| {
             world.stage.label(Label::Asking, world.start);
-            world.stage.ask("Press Send", Duration::from_secs(5), world.start);
+            world.stage.ask("Press Send?", Duration::from_secs(5), world.start);
         }),
         ("asking-long", 200, &|world| {
             world.stage.label(Label::Asking, world.start);
-            let about = "Move 214 messages from last year to the bin";
+            let about = "Move 214 messages from last year to the bin?";
             world.stage.ask(about, Duration::from_secs(5), world.start);
         }),
         ("notice", 1000, &|world| {
@@ -538,20 +543,20 @@ mod pictures {
             world.draw(&["answer \"The total is **1,240 €**. It is on the second page.\""]);
         }),
         ("list-new", 1000, &|world| {
-            world.whats_new(Language::English, 0, TextSize::Standard)
+            world.whats_new(Written::ENGLISH, 0, TextSize::Standard)
         }),
         ("list-new-tried", 1000, &|world| {
-            world.whats_new(Language::English, 1, TextSize::Standard)
+            world.whats_new(Written::ENGLISH, 1, TextSize::Standard)
         }),
         ("list-new-spanish", 1000, &|world| {
-            world.whats_new(Language::Spanish, 1, TextSize::Standard)
+            world.whats_new(spanish(), 1, TextSize::Standard)
         }),
         ("list-new-largest", 1000, &|world| {
-            world.whats_new(Language::Spanish, 1, TextSize::ExtraLarge)
+            world.whats_new(spanish(), 1, TextSize::ExtraLarge)
         }),
         ("list-new-muted", 1000, &|world| {
             world.muted_news(
-                Language::English,
+                Written::ENGLISH,
                 0,
                 Some(["Press ", "Control twice", " to talk"]),
                 TextSize::Standard,

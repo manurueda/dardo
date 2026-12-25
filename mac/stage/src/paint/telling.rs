@@ -40,8 +40,8 @@ impl Telling {
         let ink = canvas.look.ink();
         let about = signs(notice.about.trim_end_matches('.'));
         let about = Lines::new(&about, Style::Large, ink, WIDEST, MOST_LINES);
-        let [before, _, after] = notice.stops.how;
-        let [before, after] = [before, after].map(|text| Words::new(text, Style::Large, ink));
+        let around = notice.stops.how;
+        let [before, after] = around.map(|text| Words::new(text.trim(), Style::Large, ink));
         let cancel = Cancel::new(canvas, &notice.stops);
 
         let above = canvas.pixel((LINE - about.pitch) / 2.0);
@@ -49,7 +49,8 @@ impl Telling {
         let mut row = Row::new(SIDE, HIGH);
         let [on_before, on_cancel, on_after] = [before.line(WIDEST), cancel.size, after.line(WIDEST)].map(|size| {
             let area = canvas.sharp(moved(row.put(size), 0.0, top));
-            row.skip(BESIDE);
+            // In some languages nothing stands before it, or after it.
+            row.skip(if size.w > 0.0 { BESIDE } else { 0.0 });
             area
         });
         let wide = about.size.w.max(on_after.right() - SIDE);

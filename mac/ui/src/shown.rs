@@ -210,7 +210,7 @@ impl Shown {
 
 #[cfg(test)]
 mod tests {
-    use dardo_language::WRITTEN;
+    use dardo_language::Written;
 
     use super::*;
     use crate::own::Todo;
@@ -239,7 +239,7 @@ mod tests {
 
     #[test]
     fn a_click_in_the_list_opens_the_page_and_one_sees_which_it_is() {
-        for (language, texts) in WRITTEN {
+        for language in Written::all() {
             let view = View {
                 shown_in: Some(language),
                 ..ready()
@@ -262,7 +262,7 @@ mod tests {
             }
             let looked = looked(Window::Say, &view, &Own::default());
             let names: Vec<&str> = looked.list.1.iter().map(|group| group.name).collect();
-            let texts = &texts.window;
+            let texts = &language.texts().window;
             assert_eq!(names, [texts.learn, texts.yours, texts.settings]);
         }
     }

@@ -30,8 +30,7 @@ use dardo_eyes::{Hold, Seen, Shot, Sight};
 use dardo_hands::{Takeover, Tolerance, Twice};
 use dardo_kernel::config::{Env, Sources, SpokenShortcut};
 use dardo_kernel::{Config, Job};
-use dardo_language::keys::Names;
-use dardo_language::{ENGLISH, Language, texts};
+use dardo_language::{ENGLISH, Written, texts};
 use dardo_protocol::Mode;
 use dardo_protocol::brain::{ClientEvent, DrawKind};
 use dardo_stage::keys::{Cap, Keys};
@@ -39,8 +38,9 @@ use dardo_stage::testing::Read;
 use dardo_stage::{Scene, Speed, TextSize};
 use dardo_system::testing::FakeElement;
 use dardo_system::{Attribute, Mapping, Point, Rect};
+use dardo_text::Language;
 use dardo_update::testing::FakeUpdates;
-use dardo_voice::{Access, Heard, NO_MICROPHONE, Permission};
+use dardo_voice::{Access, Heard, Lost, Permission};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
@@ -366,11 +366,6 @@ impl World {
         }
         settle().await;
     }
-}
-
-/// Of the keys, on a Mac that says nothing of its language.
-fn names() -> &'static Names {
-    &ENGLISH.keys.names
 }
 
 fn asked(text: &str) -> impl Fn(&ClientEvent) -> bool {
@@ -1098,7 +1093,7 @@ async fn a_rehearsal_says_why_it_failed() {
     let world = World::ready().await;
     world.wish(Wish::Rehearse("open Notes".into())).await;
     world.wish(Wish::Stop).await;
-    let failed = Some(Rehearsal::Failed("You stopped it.".into()));
+    let failed = Some(Rehearsal::Failed(ENGLISH.orders.ended.by_hand.into()));
     world.until(|view| view.rehearsal == failed).await;
 }
 
@@ -1427,7 +1422,7 @@ async fn a_mac_without_a_microphone_needs_one() {
         world.mac.languages.replace(vec![language.into()]);
         let world = world.hears().await;
         let finds_none = async || {
-            world.sound.tell(Heard::Lost(NO_MICROPHONE.into()));
+            world.sound.tell(Heard::Lost(Lost::NoMicrophone));
             settle().await;
         };
         for says in ["", short] {
@@ -1459,15 +1454,12 @@ async fn they_hear_of_a_microphone_that_gives_no_sound() {
     settle().await;
     assert_eq!(world.scene().pill, "Listening");
     world.brain().heard();
-    world.sound.tell(Heard::Lost("it was unplugged".into()));
+    world.sound.tell(Heard::Lost(Lost::Gone));
     settle().await;
     assert_eq!((world.view().talk, world.sound.is_open()), (Talk::Off, false));
     let seen = world.scene();
     assert_eq!(seen.pill, "Microphone stopped");
-    assert_eq!(
-        seen.bubble.as_deref(),
-        Some("The microphone stopped: it was unplugged.")
-    );
+    assert_eq!(seen.bubble.as_deref(), Some("The microphone stopped: it is gone."));
     assert!(matches!(world.brain().heard()[..], [ClientEvent::InputAudioEnd(_)]));
 
     world.label("Working").await;
@@ -1702,7 +1694,7 @@ async fn the_microphone_stays_closed_before_they_agree() {
 async fn live_goes_on_when_the_microphone_is_back() {
     let world = World::hearing().await;
     let unplug = async || {
-        world.sound.tell(Heard::Lost("it was unplugged".into()));
+        world.sound.tell(Heard::Lost(Lost::Gone));
         settle().await;
     };
     unplug().await;
@@ -1730,7 +1722,7 @@ async fn live_goes_on_when_the_microphone_is_back() {
     sleep(Duration::from_secs(5)).await;
     assert_eq!((&*world.scene().pill, begins(&world)), ("", 0));
     let waits = world.view().live_waits.unwrap();
-    assert!(waits.full.contains("it was unplugged"), "{waits:?}");
+    assert!(waits.full.contains("it is gone"), "{waits:?}");
     world.wish(Wish::Live(true)).await;
     assert_eq!(
         (&*world.scene().pill, world.view().live_waits),
@@ -1906,7 +1898,7 @@ async fn a_tap_of_the_talk_keys_turns_live_off_and_on() {
     world.tap().await;
     assert_eq!((world.view().talk, world.sound.is_open()), (Talk::Off, false));
     assert_eq!(world.scene().bubble.as_deref(), Some("Muted. Press ⌥⌘K to unmute."));
-    assert_eq!(world.scene().keys, Some(keys.keys(names())), "one sees them");
+    assert_eq!(world.scene().keys, Some(keys.keys(ENGLISH)), "one sees them");
     assert!(matches!(world.brain().heard()[..], [ClientEvent::LiveStop]));
     sleep(Duration::from_secs(600)).await;
     let saved = || Settings::load(&settings_file(&world.places())).live;
@@ -1958,7 +1950,7 @@ async fn control_twice_mutes_and_unmutes() {
     assert!(!twice(&world, 0.1, Twice::Up).await.1);
     let says = world.scene();
     assert_eq!(says.bubble.as_deref(), Some("Muted. Press Control twice to unmute."));
-    assert_eq!(says.keys, Some(TalkKey::ControlTwice.keys(names())));
+    assert_eq!(says.keys, Some(TalkKey::ControlTwice.keys(ENGLISH)));
     assert_eq!(
         twice(&world, 2.0, Twice::Up).await,
         (Talk::Held, false),
@@ -1990,7 +1982,7 @@ async fn modifiers_alone_mute_and_unmute_when_they_are_the_keys_to_talk() {
     assert!(!world.view().settings.live);
     let says = world.scene();
     assert_eq!(says.bubble.as_deref(), Some("Muted. Press ⌥⇧⌘ to unmute."));
-    assert_eq!(says.keys, Some(keys.keys(names())));
+    assert_eq!(says.keys, Some(keys.keys(ENGLISH)));
 
     world.mac.touch(Takeover::Modifiers(Twice::Down));
     settle().await;
@@ -2477,21 +2469,19 @@ async fn they_know_when_it_cannot_see() {
         world.wish(Wish::SeePermissions).await;
         world.until(|view| view.doing.is_some()).await;
     };
-    let lost = |why: &str| Seen::Lost {
-        why: why.into(),
-        again: false,
-    };
+    let lost = |why| Seen::Lost { why, again: false };
     allow_all().await;
     world.mac.access.borrow_mut().insert(Permission::Screen, Access::Denied);
-    world.mac.see(lost("the stream has stopped"));
+    world.mac.see(lost(dardo_eyes::Lost::NotAllowed));
     let view = world.until(|view| view.problem.is_some()).await;
     assert_eq!(view.problem.unwrap().fix, Fix::Allow(Lack::Screen));
     let says = world.scene().bubble;
-    assert_ne!(says.as_deref(), Some("the stream has stopped"), "they know what to do");
+    let what_to_do = Some(ENGLISH.notices.screen.full);
+    assert_ne!(says.as_deref(), what_to_do, "the window says it");
     allow_all().await;
-    world.mac.see(lost("no display"));
+    world.mac.see(lost(dardo_eyes::Lost::AppEnded));
     settle().await;
-    assert_eq!(world.scene().bubble.as_deref(), Some("no display"));
+    assert_eq!(world.scene().bubble.as_deref(), Some(ENGLISH.unseen.app_ended));
 }
 
 #[tokio::test(flavor = "local")]
@@ -2719,7 +2709,7 @@ async fn a_question_can_say_what_to_say() {
     assert_eq!((answers(&world), world.scene().asks), (vec![], None));
 }
 
-/// Nobody can see it there and stop it.
+/// Nobody can see it there and stop it, so it is a question.
 #[tokio::test(flavor = "local")]
 async fn nothing_goes_by_itself_behind_a_locked_screen() {
     let world = World::ready().await;
@@ -2729,7 +2719,7 @@ async fn nothing_goes_by_itself_behind_a_locked_screen() {
     after(5.0).await;
     assert_eq!(
         (answers(&world), world.scene().asks.as_deref()),
-        (vec![], Some("Press Send"))
+        (vec![], Some("Press Send?"))
     );
     after(56.0).await;
     assert_eq!(answers(&world), [("q1".into(), false)]);
@@ -2837,7 +2827,7 @@ async fn what_nobody_understands_is_no_yes() {
     let world = World::ready().await;
     announce(&world, "q1").await;
     world.wish(Wish::Talk(true)).await;
-    world.sound.tell(Heard::Lost("it was unplugged".into()));
+    world.sound.tell(Heard::Lost(Lost::Gone));
     settle().await;
     assert_eq!(answers(&world), [("q1".into(), false)]);
 }

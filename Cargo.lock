@@ -624,6 +624,7 @@ name = "dardo-gate"
 version = "0.0.0"
 dependencies = [
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-protocol",
  "dardo-text",
@@ -692,6 +693,7 @@ dependencies = [
 name = "dardo-kernel"
 version = "0.0.0"
 dependencies = [
+ "dardo-language",
  "dardo-protocol",
  "dardo-providers",
  "dardo-text",
@@ -708,7 +710,7 @@ dependencies = [
 name = "dardo-language"
 version = "0.0.0"
 dependencies = [
- "dardo-text",
+ "dardo-translate",
 ]
 
 [[package]]
@@ -744,6 +746,7 @@ version = "0.0.0"
 dependencies = [
  "dardo-gate",
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-picture",
  "dardo-planner",
@@ -766,6 +769,7 @@ dependencies = [
  "dardo-hands",
  "dardo-http",
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-models",
  "dardo-picture",
@@ -794,6 +798,7 @@ dependencies = [
  "async-stream",
  "dardo-http",
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-picture",
  "dardo-providers",
@@ -824,6 +829,7 @@ version = "0.0.0"
 dependencies = [
  "dardo-gate",
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-picture",
  "dardo-protocol",
@@ -881,6 +887,7 @@ dependencies = [
  "dardo-gate",
  "dardo-instant",
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-live",
  "dardo-picture",
@@ -905,6 +912,7 @@ dependencies = [
  "base64",
  "dardo-http",
  "dardo-kernel",
+ "dardo-language",
  "dardo-text",
  "futures-util",
  "libc",
@@ -966,9 +974,17 @@ dependencies = [
 name = "dardo-text"
 version = "0.0.0"
 dependencies = [
+ "dardo-language",
  "fancy-regex",
  "icu_normalizer",
  "serde_json",
+]
+
+[[package]]
+name = "dardo-translate"
+version = "0.0.0"
+dependencies = [
+ "toml",
 ]
 
 [[package]]

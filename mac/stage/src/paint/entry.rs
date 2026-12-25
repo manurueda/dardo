@@ -6,6 +6,7 @@ use std::ops::Range;
 use std::slice;
 use std::time::{Duration, Instant};
 
+use dardo_language::writing::in_quotes;
 use dardo_system::{Point, Rect};
 use objc2::rc::Retained;
 use objc2_quartz_core::CALayer;
@@ -23,7 +24,7 @@ use crate::geometry::{Size, side};
 use crate::lettering::BODY;
 use crate::life::{ease_out, share};
 use crate::list::{Bold, Part, Sign, Tone};
-use crate::stress::{quoted, weigh};
+use crate::stress::weigh;
 use crate::theme::{Look, WHITE};
 
 pub(crate) const SIGN: Rect = Rect::new(0.0, (BODY.pitch - 16.0) / 2.0, 16.0, 16.0);
@@ -93,7 +94,7 @@ impl Entry {
             size,
             canvas,
             lines: lines.collect(),
-            said: quoted(text),
+            said: in_quotes(text),
             is_from_right,
             covered: 0.0,
             shown: None,

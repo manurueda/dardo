@@ -57,4 +57,4 @@ pub use phrase::{Situation, is_dictation, recognize, tab_alone};
 pub use pointer::pixel_at;
 pub use press::by_name;
 pub use shortcut::{already_means, is_taken, meaning, named, put, why_taken};
-pub use taught::{sentence, shortcut, taught, written};
+pub use taught::{example, sentence, shortcut, taught, written};

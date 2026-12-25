@@ -1,10 +1,10 @@
 //! For tests: what is shown, as somebody who looks at the screen can tell it.
 
+use std::borrow::Cow;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use dardo_language::list::Texts;
-use dardo_language::texts;
+use dardo_language::{Texts, texts};
 use dardo_protocol::brain::{PlanUpdated, StepWhy};
 use dardo_system::{Display, Point, Rect};
 use objc2::MainThreadMarker;
@@ -58,7 +58,8 @@ pub fn to_do(steps: &[&str], done: usize) -> PlanUpdated {
 
 /// How one stops what goes by itself.
 pub const SAY_CANCEL: Stops = Stops {
-    how: ["Say", "“cancel”", "to cancel"],
+    how: ["Say ", " to cancel"],
+    by: Cow::Borrowed("“cancel”"),
     key: None,
     done: "Canceled",
 };
@@ -66,7 +67,8 @@ pub const SAY_CANCEL: Stops = Stops {
 /// The same while nobody hears them.
 pub fn press_esc() -> Stops {
     Stops {
-        how: ["Press", "Esc", "to cancel"],
+        how: ["Press ", " to cancel"],
+        by: "Esc".into(),
         key: Some(Cap {
             sign: None,
             name: "esc".into(),
@@ -136,7 +138,7 @@ impl Scene {
             pill: match &self.question {
                 Some(question) => question.asks.about.clone(),
                 None if is_hidden => String::new(),
-                None => self.moods.at(now).words,
+                None => self.moods.at(now).says(texts(self.choices.shown_in)).to_owned(),
             },
             bubble: self.speech(now).map(|bubble| bubble.text.clone()),
             keys: (self.speech(now))
@@ -144,7 +146,7 @@ impl Scene {
                 .map(|named| named.keys.clone()),
             hint: self.hint.as_ref().map(|hint| hint.text.clone()),
             asks: self.question.as_ref().map(|question| question.asks.about.clone()),
-            notice: (self.notice.as_ref()).map(|notice| (notice.about.clone(), notice.stops.how.join(" "))),
+            notice: (self.notice.as_ref()).map(|notice| (notice.about.clone(), notice.stops.in_words())),
             left: self.wait().and_then(|wait| wait.left(now)),
             is_offline: self.offline().is_some(),
             plan: self.plan.as_ref().and_then(|plan| plan.list(now)).map(|list| {
@@ -256,7 +258,7 @@ impl Shot {
             let mut drawings = Drawings::new(canvas, display);
             drawings.arrange(scene, None, now);
             let mut taken = drawings.taken();
-            let words = &texts(scene.choices.shown_in).list;
+            let words = texts(scene.choices.shown_in);
             let place = |size: Size| taken.best(places(size, self.area, None));
             let list = self.list(canvas, scene.list(now), words, place, now);
             let news = |size: Size| Some(middle(size, self.area));
@@ -332,7 +334,7 @@ impl Shot {
         let life = list.life;
         let main = MainThreadMarker::new().expect("AppKit makes a card only on the main thread");
         let mut card = Checklist::new(main, canvas, &list, words, self.area, Rc::new(|_| {}));
-        card.show(&list, now);
+        card.show(&list, &words.spoken, now);
         let area = place(card.plate.size)?;
         if area.contains(self.pointer) {
             card.point();

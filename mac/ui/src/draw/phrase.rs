@@ -120,7 +120,7 @@ fn after(room: NSRect, by: f64) -> NSRect {
 #[cfg(test)]
 mod tests {
     use dardo_app::View;
-    use dardo_language::WRITTEN;
+    use dardo_language::Written;
 
     use super::*;
     use crate::own::Own;
@@ -170,7 +170,7 @@ mod tests {
     #[test]
     fn nothing_that_one_can_say_is_cut() {
         let theme = Theme::default();
-        for (language, _) in WRITTEN {
+        for language in Written::all() {
             let view = View {
                 shown_in: Some(language),
                 ..View::default()

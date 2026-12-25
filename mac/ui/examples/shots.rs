@@ -15,7 +15,7 @@ fn main() {
     use std::sync::Arc;
 
     use dardo_app::{Before, Missing, Settings, Update, View};
-    use dardo_language::WRITTEN;
+    use dardo_language::Written;
     use dardo_protocol::Label;
     use dardo_protocol::brain::Tokens;
     use dardo_ui::testing::host::Display;
@@ -128,7 +128,7 @@ fn main() {
     }
     // In every language that there is.
     let shoot = |name: &str, window: Window, view: &View, mut own: Own| {
-        for (language, texts) in WRITTEN {
+        for language in Written::all() {
             let view = View {
                 shown_in: Some(language),
                 ..view.clone()
@@ -139,7 +139,7 @@ fn main() {
             windows.show(Shown::Window(window).content(&view, &own), true);
             let window = OffScreen::instead_of(&frame.window, mtm);
             let page = window.window.contentView().expect("a window has one");
-            if let Some(row) = tried(&page, texts.learn.try_it) {
+            if let Some(row) = tried(&page, language.texts().learn.try_it) {
                 // It looks as it does under the pointer.
                 window.window.makeFirstResponder(Some(&row));
             }

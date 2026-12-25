@@ -15,7 +15,6 @@ use super::shapes::{area, rim, within};
 use super::words::Setting;
 use crate::page::{Style, ToPress};
 
-const PRESS: &str = "Press";
 /// With a mark for the left before it: where one reads from the right it would
 /// be "2×".
 const TWICE: &str = "\u{200E}×2";
@@ -78,26 +77,38 @@ pub fn draw(press: &ToPress, room: NSRect, theme: Theme) {
     }
 }
 
-/// For one of a list, with "Press" before them. Its middle is that of capitals
-/// beside it.
+/// For one of a list, with the words that say what to do with them: "Press". Its middle
+/// is that of capitals beside it.
 pub fn picture(press: &ToPress) -> Retained<NSAttributedString> {
-    let before = words().width(PRESS) + GAP;
+    let [before, after] = press.how.map(str::trim);
+    let beside = |said: &str| {
+        if said.is_empty() {
+            0.0
+        } else {
+            words().width(said) + GAP
+        }
+    };
     let NSSize { width, height } = size(press);
+    let (from, more) = (beside(before), beside(after));
+    let to = from + width;
     let down = (height - BODY.capitals()) / 2.0;
     let press = press.clone();
-    pictured(NSSize::new(before + width, height), down, move |whole| {
+    pictured(NSSize::new(to + more, height), down, move |whole| {
         let theme = Theme::now();
-        words().write(PRESS, whole, theme);
-        let room = area(whole.origin.x + before, whole.origin.y, width, height);
-        draw(&press, room, theme);
+        let room = |left: f64, wide: f64| area(whole.origin.x + left, whole.origin.y, wide, height);
+        words().write(before, room(0.0, from), theme);
+        draw(&press, room(from, width), theme);
+        if more > 0.0 {
+            words().write(after, room(to + GAP, more - GAP), theme);
+        }
     })
 }
 
-/// In a row, among its words. One hears their names.
-pub fn among(keys: &Keys, mtm: MainThreadMarker) -> Retained<Drawn> {
+/// In a row, among its words. `heard`: what one hears of them.
+pub fn among(keys: &Keys, heard: &str, mtm: MainThreadMarker) -> Retained<Drawn> {
     let view = Drawn::new(NSSize::new(LARGE.width(keys), LARGE.high), SHADOW, mtm);
     view.setAccessibilityElement(true);
-    view.setAccessibilityLabel(Some(&NSString::from_str(&keys.words())));
+    view.setAccessibilityLabel(Some(&NSString::from_str(heard)));
     let keys = keys.clone();
     view.show(Box::new(move |whole| {
         let Theme { is_dark, is_strong } = Theme::now();

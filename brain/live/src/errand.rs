@@ -157,7 +157,7 @@ mod tests {
         ] {
             let (world, model) = (World::new(), ScriptedModel::new(["DONE"]));
             let errand = Errand {
-                tongue: Tongue::Spanish,
+                tongue: Tongue::SPANISH,
                 ..errand(&world, &model)
             };
             errand.run(vec![], asked).await;

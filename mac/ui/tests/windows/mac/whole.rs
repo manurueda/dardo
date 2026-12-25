@@ -5,7 +5,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use dardo_app::{Missing, Update, View};
-use dardo_language::WRITTEN;
+use dardo_language::Written;
 use dardo_protocol::Label;
 use dardo_protocol::brain::Tokens;
 use dardo_ui::testing::{Shown, Window, Windows, samples};
@@ -70,7 +70,7 @@ fn ours() -> Vec<Case> {
 
 /// In every language that there is.
 fn in_all_languages(cases: Vec<Case>) -> Vec<Case> {
-    let written = WRITTEN.into_iter().flat_map(|(language, _)| {
+    let written = Written::all().flat_map(|language| {
         let shown_in = Some(language);
         cases.iter().map(move |(window, view)| {
             let view = view.clone();

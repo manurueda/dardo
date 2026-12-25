@@ -1,0 +1,14 @@
+# Only what is written or said another way in Britain.
+
+[language]
+name = "English (UK)"
+belongs_to = "en"
+also = ["en-HK", "en-IE", "en-IN", "en-KE", "en-MT", "en-NG", "en-SG", "en-ZA"]
+date = "{day} {month}"
+date_with_year = "{day} {month} {year}"
+short_date = "{day} {month}"
+halves = ["am", "pm"]
+
+[keys.used_for]
+# en: Minimize
+minimizing = "Minimise"

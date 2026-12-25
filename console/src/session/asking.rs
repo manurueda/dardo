@@ -165,25 +165,15 @@ impl Client {
             ..
         } = self.asked.as_ref()?;
         let now = types.unwrap_or_else(|| self.link.now());
-        let left = until.saturating_duration_since(now).as_secs_f64().ceil();
-        let [yes, no] = self.what_to_type();
+        let left = until.saturating_duration_since(now).as_secs_f64().ceil().to_string();
+        let ([yes, no], says) = (self.what_to_type(), &self.tongue.texts().terminal);
         let line = match turn {
             // Esc twice does it too, but not on every system.
-            Turn::Answer if question.by_itself => self.tongue.pick([
-                format!("{summary} in {left} s. Type {no} to stop it."),
-                format!("{summary} en {left} s. Escribe {no} para pararlo."),
-            ]),
+            Turn::Answer if question.by_itself => says.goes_by_itself(&no, &left, summary),
             // The question says itself which words pay.
-            Turn::Answer if question.matter == Matter::Money => self
-                .tongue
-                .pick([format!("{summary} or {no}:"), format!("{summary} o {no}:")]),
-            Turn::Answer => self
-                .tongue
-                .pick([format!("{summary} {yes} or {no}:"), format!("{summary} {yes} o {no}:")]),
-            Turn::GoBack => self.tongue.pick([
-                format!("Click the window that it works in. It goes on in {left} s."),
-                format!("Haz clic en la ventana en la que trabaja. Sigue en {left} s."),
-            ]),
+            Turn::Answer if question.matter == Matter::Money => says.pay_or_no(&no, summary),
+            Turn::Answer => says.yes_or_no(&no, summary, &yes),
+            Turn::GoBack => says.go_back(&left),
             Turn::Return { .. } | Turn::Shown { .. } => return None,
         };
         Some(Standing {
@@ -229,9 +219,7 @@ impl Client {
                     let [yes, no] = self.what_to_type();
                     let which = match question.matter {
                         Matter::Money => to_pay(self.tongue),
-                        _ => self
-                            .tongue
-                            .pick([format!("Type {yes} or {no}."), format!("Escribe {yes} o {no}.")]),
+                        _ => self.tongue.texts().terminal.type_yes_or_no(&no, &yes),
                     };
                     self.words.push(which);
                 }
@@ -260,11 +248,7 @@ impl Client {
             }
             Turn::Return { approved } if is_over => {
                 if approved {
-                    let why = [
-                        "not done: the window that it works in did not come back to the front",
-                        "no se ha hecho: la ventana en la que trabaja no ha vuelto al frente",
-                    ];
-                    self.words.push(self.tongue.pick(why).into());
+                    self.words.push(self.tongue.texts().terminal.did_not_go_back.into());
                 }
                 self.reply_with(false)
             }

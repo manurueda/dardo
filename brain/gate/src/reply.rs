@@ -102,7 +102,7 @@ impl Question {
 
     fn is_yes(&self, words: &str) -> bool {
         // Who may speak Spanish laughs like that.
-        let without_spanish = matches!(self.tongue, Tongue::OnlyEnglish | Tongue::Other(_) | Tongue::Neither);
+        let without_spanish = !self.tongue.may_be_spanish();
         let is_ja = || without_spanish && says_ja(words);
         match self.matter {
             Matter::Line => says_yes_to(words, &self.does) || is_ja(),
@@ -408,8 +408,9 @@ mod tests {
     /// They read it aloud from the card.
     #[test]
     fn what_they_are_told_to_say_does_what_it_says_in_every_language() {
-        for language in Language::ALL {
-            let tongue = Tongue::first_of(&[language.code().into()]);
+        let all = Language::ALL.map(Language::code);
+        for language in all.into_iter().chain(["zh-Hant"]) {
+            let tongue = Tongue::first_of(&[language.into()]);
             let &ToSay { yes, no, cancel, pays } = tongue.to_say();
             let reply = |words: &str, is_money| {
                 let question = Question {
@@ -422,7 +423,6 @@ mod tests {
             };
             assert_eq!(reply(yes, false), Some(Reply::Yes), "{language:?}: {yes}");
             assert_eq!(reply(yes, true), None, "{language:?}: {yes}");
-            let [cancel, pays] = [cancel, pays].map(|words| words.trim_matches(['“', '”', '«', '»']));
             assert_eq!(reply(pays, true), Some(Reply::Yes), "{language:?}: {pays}");
             for (words, is_money) in [(no, false), (no, true), (cancel, false), (cancel, true)] {
                 assert_eq!(reply(words, is_money), Some(Reply::No), "{language:?}: {words}");
@@ -433,7 +433,6 @@ mod tests {
     /// "Ja, ja, ja" is a laugh in Spanish, and nobody sends a mail by it.
     #[test]
     fn a_ja_alone_is_a_yes_where_nobody_speaks_spanish() {
-        use Tongue::{English, Neither, OnlyEnglish, OnlySpanish, Other, Spanish, Unknown};
         let reply = |tongue, words: &str| {
             let question = Question {
                 name: "ask_2".into(),
@@ -456,10 +455,10 @@ mod tests {
             // "Now" in Portuguese.
             ("Já.", None, None),
         ] {
-            for tongue in [Unknown, English, Spanish, OnlySpanish] {
+            for tongue in [Tongue::UNKNOWN, Tongue::ENGLISH, Tongue::SPANISH, Tongue::ONLY_SPANISH] {
                 assert_eq!(reply(tongue, words), for_all, "{words} {tongue:?}");
             }
-            for tongue in [OnlyEnglish, Other(Language::German), Neither] {
+            for tongue in [Tongue::ONLY_ENGLISH, Tongue::chosen("de", &[]), Tongue::NEITHER] {
                 assert_eq!(reply(tongue, words), without_spanish, "{words} {tongue:?}");
             }
         }

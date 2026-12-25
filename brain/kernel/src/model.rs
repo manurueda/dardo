@@ -8,8 +8,10 @@ use std::cell::Cell;
 use std::fmt;
 use std::rc::Rc;
 
+use dardo_language::Texts;
 use dardo_protocol::brain::Tokens;
 use dardo_providers::Trouble;
+use dardo_text::text::prefix;
 use futures_util::future::{LocalBoxFuture, ready};
 use futures_util::stream::LocalBoxStream;
 use tokio::time::Instant;
@@ -229,6 +231,8 @@ pub enum Cause {
 const BLIPS: [u16; 6] = [429, 500, 502, 503, 504, 529];
 const BLIP_WAIT_S: f64 = 1.0;
 const BLIP_MAX_WAIT_S: f64 = 5.0;
+/// Of what a server answered, for the user.
+const MAX_CAUSE: usize = 200;
 
 impl ModelError {
     /// The message is shown to the user: keys and token shapes are scrubbed.
@@ -281,18 +285,26 @@ impl ModelError {
         }
     }
 
-    /// What the user can do about it, in one sentence, unless the message says it.
-    pub fn next_step(&self) -> Option<&'static str> {
+    /// For the user: what they can do about it, and then why it failed. That is mostly in
+    /// the words of another program, so in English.
+    pub fn told(&self, texts: &Texts) -> String {
         if self.trouble.is_some() {
-            return None;
+            return self.message.clone();
         }
-        match self.cause {
-            Cause::Status { code: 401 | 403, .. } => Some("Check your key for this service."),
-            Cause::Status { code: 429, .. } => Some("Wait a minute, then try again."),
-            Cause::Status { code, .. } if BLIPS.contains(&code) => Some("Try again in a minute."),
-            Cause::Network | Cause::TimedOut => Some("Check your connection or proxy, then try again."),
-            Cause::Refused => Some("Try saying it another way."),
-            _ => None,
+        let says = &texts.gave_up;
+        let advice = match self.cause {
+            Cause::Refused => return says.no_answer.into(),
+            _ if self.unreadable_reply() => says.pick_another_model,
+            Cause::Status { code: 401 | 403, .. } => says.check_the_key,
+            Cause::Status { code: 429, .. } => says.wait_a_minute,
+            Cause::Status { code, .. } if BLIPS.contains(&code) => says.try_in_a_minute,
+            Cause::Network | Cause::TimedOut => says.check_the_connection,
+            Cause::Status { .. } | Cause::Other => "",
+        };
+        let failed = says.model_failed(prefix(&self.message, MAX_CAUSE));
+        match advice {
+            "" => failed,
+            advice => texts.writing.sentences(advice, &failed),
         }
     }
 
@@ -315,6 +327,8 @@ impl std::error::Error for ModelError {}
 
 #[cfg(test)]
 mod tests {
+    use dardo_language::ENGLISH;
+
     use super::*;
     use crate::price::Read;
 
@@ -340,14 +354,37 @@ mod tests {
     }
 
     #[test]
-    fn says_what_the_user_can_do() {
-        assert!(ModelError::status(401, None, "").next_step().unwrap().contains("key"));
-        assert!(ModelError::status(429, None, "").next_step().unwrap().contains("Wait"));
-        assert!(ModelError::network("").next_step().unwrap().contains("connection"));
-        assert!(ModelError::refused(None).next_step().unwrap().contains("another way"));
-        assert_eq!(ModelError::other("").next_step(), None);
-        let says_it = ModelError::status(401, None, "Look at your key.").means(Trouble::Key);
-        assert_eq!(says_it.next_step(), None);
+    fn says_what_the_user_can_do_and_then_why_it_failed() {
+        let busy = |code, why| ModelError::status(code, None, why);
+        for (error, told) in [
+            (
+                busy(401, "no such key"),
+                "Check your key for this service. The model failed: no such key",
+            ),
+            (
+                busy(429, "slow down"),
+                "Wait a minute, then try again. The model failed: slow down",
+            ),
+            (busy(503, "busy"), "Try again in a minute. The model failed: busy"),
+            (
+                busy(500, "XML syntax error on line 1"),
+                "Try again, or pick another model. The model failed: XML syntax error on line 1",
+            ),
+            (busy(400, "no such field"), "The model failed: no such field"),
+            (
+                ModelError::network("reset"),
+                "Check your connection or proxy, then try again. The model failed: reset",
+            ),
+            (
+                ModelError::refused(Some("a filter")),
+                "The model gave no answer to that. Try saying it another way.",
+            ),
+            (ModelError::other("no program"), "The model failed: no program"),
+        ] {
+            assert_eq!(error.told(ENGLISH), told);
+        }
+        let long = ModelError::other("é".repeat(500)).told(ENGLISH);
+        assert_eq!(long.chars().count(), "The model failed: ".len() + MAX_CAUSE);
     }
 
     #[test]
