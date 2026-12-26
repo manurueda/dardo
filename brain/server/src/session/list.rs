@@ -2,8 +2,9 @@
 //! there is a list.
 
 use std::rc::Rc;
+use std::thread;
 
-use dardo_gate::early::of_words;
+use dardo_gate::early::{of_words, warm};
 use dardo_kernel::noted::NoNotes;
 use dardo_list::{Helpers, Keeper, NoScouts};
 use dardo_live::Listed;
@@ -16,6 +17,8 @@ use super::workplace::Workplace;
 pub fn of_session(place: &Workplace) -> Option<Listed> {
     let config = &place.config;
     (config.works_while_talking && place.terms.ours).then(|| {
+        // They will talk soon, and the first line that may begin early waits for no pattern then.
+        thread::spawn(warm);
         let keeper = Keeper::new(Helpers::default(), Rc::new(NoScouts), Rc::new(NoNotes), of_words);
         keeper.knows(config.words.list());
         Listed {
