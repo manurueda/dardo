@@ -465,9 +465,12 @@ impl Gate {
     /// Why a line waits until they have finished. While they still talk it goes out only when all
     /// of this is so, and nothing else lets one pass.
     fn waits(&self, cmd: &Command, verdict: &Verdict) -> Option<Why> {
+        let asked = self.user.asked_for();
+        if asked.waits_for_their_word() {
+            return Some(Why::Unknown);
+        }
         let (app, held) = (self.user.app(), self.down(&BTreeSet::new()));
         let before = self.keyboard.early(self.user.order());
-        let asked = self.user.asked_for();
         let seen = Seen {
             on: &verdict.lands_on,
             app: app.as_deref(),

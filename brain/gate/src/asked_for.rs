@@ -19,6 +19,7 @@ use regex::Regex;
 
 use crate::asks_first::{Questions, asks_nothing, questions};
 use crate::dictated::{self, Text};
+use crate::early::waits_for_their_word;
 use crate::effect::{Effect, Effects};
 use crate::fields::{is_mail, is_search};
 use crate::spoken::{any_name_of, begins, pattern, plain, whole, word};
@@ -91,6 +92,8 @@ pub struct AskedFor {
     tongue: Tongue,
     /// All of it, as [`plain`] words: a password that they gave is in it.
     said: String,
+    /// The same as they said it, and what they said while it was done.
+    heard: String,
     /// They saw a list of messages and said yes to all of it. Whether the one that goes
     /// out next is on it. `None`: there is no such list.
     is_on_their_list: Option<bool>,
@@ -157,6 +160,7 @@ impl AskedFor {
             unsure: Wants::elsewhere(words),
             is_theirs: true,
             said,
+            heard: words.into(),
             ..AskedFor::default()
         }
         .in_the_tongue_of(words)
@@ -236,6 +240,7 @@ impl AskedFor {
         }
         self.unsure.extend(Wants::elsewhere(words));
         self.said = format!("{}\n{said}", self.said);
+        self.heard = format!("{}\n{words}", self.heard);
         self.wants.questions = self.wants.questions.then(questions(words));
         words.lines().for_each(|line| self.tongue.hears(line));
     }
@@ -265,12 +270,14 @@ impl AskedFor {
             is_theirs,
             tongue,
             said,
+            heard,
             ..
         } = more;
         self.unsure.extend(unsure);
         self.is_theirs &= is_theirs;
         self.tongue = self.tongue.then(tongue);
         self.said = format!("{}\n{said}", self.said);
+        self.heard = format!("{}\n{heard}", self.heard);
         let wants = &mut self.wants;
         wants.refused.append(&mut more.refused);
         wants.stopped.append(&mut more.stopped);
@@ -509,6 +516,11 @@ impl AskedFor {
     pub(crate) fn names_it(&self, is_return: bool) -> bool {
         let is_for_the_key = self.wants.by_return && !self.wants.effects.contains(&Effect::Sends);
         self.is_the_line || is_return && is_for_the_key
+    }
+
+    /// They said that nothing begins before they are through: "don't do anything until I say so".
+    pub(crate) fn waits_for_their_word(&self) -> bool {
+        waits_for_their_word(&self.heard)
     }
 
     /// What becomes of a text that they dictated.

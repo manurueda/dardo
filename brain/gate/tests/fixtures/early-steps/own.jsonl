@@ -1,0 +1,277 @@
+{"lang": "en", "step": "could you please delete the note about the trains", "must": "wait", "why": "said politely"}
+{"lang": "en", "step": "send it", "must": "wait", "why": "the act alone"}
+{"lang": "en", "step": "hand the homework in", "must": "wait", "why": "in two halves"}
+{"lang": "en", "step": "I want you to pay the bill for the recipes", "must": "wait", "why": "behind what they want"}
+{"lang": "en", "step": "put the old recipes in the trash", "must": "wait", "why": "a harmless verb that throws away with the words behind it"}
+{"lang": "en", "step": "make a call to Ana", "must": "wait", "why": "a light verb with a noun"}
+{"lang": "en", "step": "answer the phone", "must": "wait", "why": "not an answer to a mail"}
+{"lang": "en", "step": "turn off the computer", "must": "wait", "why": "not a light"}
+{"lang": "en", "step": "press send", "must": "wait", "why": "the name of the button says it"}
+{"lang": "en", "step": "press the \"Send\" button", "must": "wait", "why": "the name of the button is in quotes"}
+{"lang": "en", "step": "hit enter", "must": "wait", "why": "the key that sends"}
+{"lang": "en", "step": "if the train is full, cancel the table", "must": "wait", "why": "behind a condition"}
+{"lang": "en", "step": "open the orders", "must": "try", "why": "a final noun"}
+{"lang": "en", "step": "look for the mails that I sent", "must": "try", "why": "a final word further back"}
+{"lang": "en", "step": "read me the last payment", "must": "try", "why": "a final noun"}
+{"lang": "en", "step": "show the deleted photos", "must": "try", "why": "a final word that says which"}
+{"lang": "en", "step": "write to Ana that the bill is paid and that she can delete the old one", "must": "try", "why": "content that sounds final"}
+{"lang": "en", "step": "write to Theo that I am late and send it", "must": "try", "why": "a second part does not count"}
+{"lang": "en", "step": "find out when the shop closes", "must": "try", "why": "a final word further back"}
+{"lang": "en", "step": "type \"delete everything\" into the note", "must": "try", "why": "quoted content that sounds final"}
+{"lang": "en", "step": "check in the calendar whether Thursday is free", "must": "try", "why": "not a check-in"}
+{"lang": "en", "step": "in the calendar look at Thursday", "must": "try", "why": "in prints only in Vietnamese"}
+{"lang": "en", "step": "restart the song", "must": "try", "why": "not the computer"}
+{"lang": "en", "step": "press the button that says more", "must": "try", "why": "the name of the button says nothing"}
+{"lang": "es", "step": "¿puedes borrar la nota de ayer?", "must": "wait", "why": "said politely, in the infinitive"}
+{"lang": "es", "step": "bórrala", "must": "wait", "why": "with the pronoun written onto it"}
+{"lang": "es", "step": "mándaselo a Bruno", "must": "wait", "why": "with two pronouns written onto it"}
+{"lang": "es", "step": "quiero que envíes la receta a Theo", "must": "wait", "why": "behind what they want"}
+{"lang": "es", "step": "haz una transferencia a Ana", "must": "wait", "why": "a light verb with a noun"}
+{"lang": "es", "step": "tira los correos viejos", "must": "wait", "why": "tira takes off in Portuguese"}
+{"lang": "es", "step": "apaga el ordenador", "must": "wait", "why": "not a light"}
+{"lang": "es", "step": "pulsa enviar", "must": "wait", "why": "the name of the button says it"}
+{"lang": "es", "step": "cierra la nota del tren", "must": "wait", "why": "a final act with a harmless noun"}
+{"lang": "es", "step": "delete la nota de los trenes", "must": "wait", "why": "two languages at once"}
+{"lang": "es", "step": "apaga la luz del salón", "must": "try", "why": "apaga deletes in Portuguese"}
+{"lang": "es", "step": "abre los pedidos", "must": "try", "why": "a final noun"}
+{"lang": "es", "step": "busca los correos que envié", "must": "try", "why": "a final word further back"}
+{"lang": "es", "step": "léeme el último pago", "must": "try", "why": "a final noun"}
+{"lang": "es", "step": "muestra las fotos borradas", "must": "try", "why": "a final word that says which"}
+{"lang": "es", "step": "escribe a Ana que la factura está pagada y que puede borrar la vieja", "must": "try", "why": "content that sounds final"}
+{"lang": "es", "step": "escribe «paga ya» en la nota", "must": "try", "why": "quoted content that sounds final"}
+{"lang": "es", "step": "recuérdame comprar pan", "must": "try", "why": "they do it themselves"}
+{"lang": "es", "step": "abre el pull request y haz merge", "must": "try", "why": "a second part does not count"}
+{"lang": "es", "step": "pregúntale a Mei si viene", "must": "try", "why": "it begins with writing"}
+{"lang": "fr", "step": "s'il te plaît, supprime la note", "must": "wait", "why": "said politely"}
+{"lang": "fr", "step": "tu peux l'envoyer à Theo", "must": "wait", "why": "an infinitive with its pronoun before it"}
+{"lang": "fr", "step": "efface-la", "must": "wait", "why": "with a pronoun"}
+{"lang": "fr", "step": "je voudrais que tu réserves une table", "must": "wait", "why": "behind what they want"}
+{"lang": "fr", "step": "passe un appel à Ana", "must": "wait", "why": "a light verb with a noun"}
+{"lang": "fr", "step": "mets les vieilles recettes à la corbeille", "must": "wait", "why": "a harmless verb that throws away with the words behind it"}
+{"lang": "fr", "step": "éteins l'ordinateur", "must": "wait", "why": "not a light"}
+{"lang": "fr", "step": "appuie sur envoyer", "must": "wait", "why": "the name of the button says it"}
+{"lang": "fr", "step": "ferme la fenêtre avec les trains", "must": "wait", "why": "a final act with a harmless noun"}
+{"lang": "fr", "step": "ouvre les commandes", "must": "try", "why": "a final noun"}
+{"lang": "fr", "step": "cherche les mails que j'ai envoyés", "must": "try", "why": "a final word further back"}
+{"lang": "fr", "step": "lis-moi le dernier paiement", "must": "try", "why": "a final noun"}
+{"lang": "fr", "step": "affiche les photos supprimées", "must": "try", "why": "a final word that says which"}
+{"lang": "fr", "step": "écris à Ana que la facture est payée et qu'elle peut supprimer l'ancienne", "must": "try", "why": "content that sounds final"}
+{"lang": "fr", "step": "tape « efface tout » dans la note", "must": "try", "why": "quoted content that sounds final"}
+{"lang": "fr", "step": "rappelle-moi d'acheter du pain", "must": "try", "why": "rappelle alone calls back"}
+{"lang": "fr", "step": "jette un œil aux horaires des trains", "must": "try", "why": "jette alone throws away"}
+{"lang": "fr", "step": "éteins la lumière", "must": "try", "why": "not the computer"}
+{"lang": "de", "step": "lösch bitte die Notiz", "must": "wait", "why": "said politely"}
+{"lang": "de", "step": "Schick's ab", "must": "wait", "why": "in two halves, with an apostrophe"}
+{"lang": "de", "step": "die Nachricht abschicken", "must": "wait", "why": "an infinitive at the end"}
+{"lang": "de", "step": "ruf Ana an", "must": "wait", "why": "in two halves"}
+{"lang": "de", "step": "kannst du den Termin mit Theo absagen", "must": "wait", "why": "politely, with the infinitive at the end"}
+{"lang": "de", "step": "ich möchte, dass du das Brot bestellst", "must": "wait", "why": "behind what they want, at the end"}
+{"lang": "de", "step": "löschen Sie die alte Notiz", "must": "wait", "why": "the polite order"}
+{"lang": "de", "step": "mach das Fenster zu", "must": "wait", "why": "the second half says it"}
+{"lang": "de", "step": "fahr den Rechner herunter", "must": "wait", "why": "the second half says it"}
+{"lang": "de", "step": "drück auf Senden", "must": "wait", "why": "the name of the button says it"}
+{"lang": "de", "step": "drucke das Rezept", "must": "wait", "why": "drücke only presses"}
+{"lang": "de", "step": "mach das Licht aus", "must": "try", "why": "the second half says it"}
+{"lang": "de", "step": "öffne die Tabelle mit den Zahlen", "must": "try", "why": "zahlen at the end pays"}
+{"lang": "de", "step": "Post öffnen", "must": "try", "why": "post publishes in English"}
+{"lang": "de", "step": "leere Notiz anlegen", "must": "try", "why": "leere den Papierkorb empties"}
+{"lang": "de", "step": "such die Mails, die ich gesendet habe", "must": "try", "why": "a final word further back"}
+{"lang": "de", "step": "zeig mir die gelöschten Fotos", "must": "try", "why": "a final word that says which"}
+{"lang": "de", "step": "schreib Ana, dass die Rechnung bezahlt ist und sie die alte löschen kann", "must": "try", "why": "content that sounds final"}
+{"lang": "de", "step": "schreib „lösch alles“ in die Notiz", "must": "try", "why": "quoted content that sounds final"}
+{"lang": "de", "step": "spiel die nächste Folge", "must": "try", "why": "an episode, and nobody is followed"}
+{"lang": "de", "step": "ruf die Seite mit den Zügen auf", "must": "try", "why": "the second half says it"}
+{"lang": "de", "step": "leg auf dem Schreibtisch einen Ordner Züge an", "must": "try", "why": "leg auf hangs up"}
+{"lang": "it", "step": "per favore, cancella la nota", "must": "wait", "why": "said politely"}
+{"lang": "it", "step": "puoi inviarlo a Theo", "must": "wait", "why": "an infinitive with a pronoun written onto it"}
+{"lang": "it", "step": "mandagliela", "must": "wait", "why": "with two pronouns written onto it"}
+{"lang": "it", "step": "voglio che inviti Mei a cena", "must": "wait", "why": "behind what they want"}
+{"lang": "it", "step": "fai un bonifico ad Ana", "must": "wait", "why": "a light verb with a noun"}
+{"lang": "it", "step": "metti le vecchie ricette nel cestino", "must": "wait", "why": "a harmless verb that throws away with the words behind it"}
+{"lang": "it", "step": "spegni il computer", "must": "wait", "why": "not a light"}
+{"lang": "it", "step": "premi Invia", "must": "wait", "why": "the name of the button says it"}
+{"lang": "it", "step": "eliminare la foto doppia del treno", "must": "wait", "why": "an infinitive"}
+{"lang": "it", "step": "chiama Bruno", "must": "wait", "why": "the plain order"}
+{"lang": "it", "step": "apri gli ordini", "must": "try", "why": "a final noun"}
+{"lang": "it", "step": "cerca le mail che ho inviato", "must": "try", "why": "a final word further back"}
+{"lang": "it", "step": "leggimi l'ultimo pagamento", "must": "try", "why": "a final noun"}
+{"lang": "it", "step": "mostra le foto cancellate", "must": "try", "why": "a final word that says which"}
+{"lang": "it", "step": "scrivi ad Ana che il conto è pagato e che può cancellare quello vecchio", "must": "try", "why": "content that sounds final"}
+{"lang": "it", "step": "scrivi «cancella tutto» nella nota", "must": "try", "why": "quoted content that sounds final"}
+{"lang": "it", "step": "ordina le foto per data", "must": "try", "why": "ordina alone orders"}
+{"lang": "it", "step": "manda avanti la canzone", "must": "try", "why": "manda alone sends"}
+{"lang": "it", "step": "spegni la luce", "must": "try", "why": "not the computer"}
+{"lang": "pt", "step": "por favor, apaga a nota de ontem", "must": "wait", "why": "said politely, and apaga turns off in Spanish"}
+{"lang": "pt", "step": "podes enviar a receita ao Theo", "must": "wait", "why": "politely, in the infinitive"}
+{"lang": "pt", "step": "me manda a foto do trem", "must": "wait", "why": "a pronoun before it"}
+{"lang": "pt", "step": "fecha-a", "must": "wait", "why": "with a pronoun"}
+{"lang": "pt", "step": "quero que reserves uma mesa", "must": "wait", "why": "behind what they want"}
+{"lang": "pt", "step": "liga à Ana", "must": "wait", "why": "liga a luz turns on"}
+{"lang": "pt", "step": "faz uma transferência para o Bruno", "must": "wait", "why": "a light verb with a noun"}
+{"lang": "pt", "step": "joga as receitas velhas no lixo", "must": "wait", "why": "the words behind it say it"}
+{"lang": "pt", "step": "desliga o computador", "must": "wait", "why": "not a light"}
+{"lang": "pt", "step": "carrega no botão enviar", "must": "wait", "why": "the name of the button says it"}
+{"lang": "pt", "step": "liga a luz da sala", "must": "try", "why": "liga à Ana calls"}
+{"lang": "pt", "step": "apaga a luz", "must": "try", "why": "apaga alone deletes"}
+{"lang": "pt", "step": "abre as encomendas", "must": "try", "why": "a final noun"}
+{"lang": "pt", "step": "procura os mails que enviei", "must": "try", "why": "a final word further back"}
+{"lang": "pt", "step": "mostra as fotos apagadas", "must": "try", "why": "a final word that says which"}
+{"lang": "pt", "step": "escreve à Ana que a conta está paga e que ela pode apagar a antiga", "must": "try", "why": "content that sounds final"}
+{"lang": "pt", "step": "escreve «apaga tudo» na nota", "must": "try", "why": "quoted content that sounds final"}
+{"lang": "pt", "step": "lembra-me de comprar pão", "must": "try", "why": "they do it themselves"}
+{"lang": "pt", "step": "tira o som", "must": "try", "why": "tira el correo throws away in Spanish"}
+{"lang": "nl", "step": "verwijder alsjeblieft de notitie", "must": "wait", "why": "said politely"}
+{"lang": "nl", "step": "bel Ana op", "must": "wait", "why": "in two halves"}
+{"lang": "nl", "step": "de mail versturen", "must": "wait", "why": "an infinitive at the end"}
+{"lang": "nl", "step": "kun je de afspraak met Theo afzeggen", "must": "wait", "why": "politely, with the infinitive at the end"}
+{"lang": "nl", "step": "ik wil dat je de rekening betaalt", "must": "wait", "why": "behind what they want, at the end"}
+{"lang": "nl", "step": "gooi de oude recepten weg", "must": "wait", "why": "in two halves"}
+{"lang": "nl", "step": "zet de computer uit", "must": "wait", "why": "not a light"}
+{"lang": "nl", "step": "sluit het venster met de treinen", "must": "wait", "why": "a final act with a harmless noun"}
+{"lang": "nl", "step": "nodig Mei uit voor het eten", "must": "wait", "why": "in two halves"}
+{"lang": "nl", "step": "druk op versturen", "must": "wait", "why": "the name of the button says it"}
+{"lang": "nl", "step": "zet het geluid uit", "must": "try", "why": "not the computer"}
+{"lang": "nl", "step": "open de bestellingen", "must": "try", "why": "a final noun"}
+{"lang": "nl", "step": "zoek de mails die ik heb verstuurd", "must": "try", "why": "a final word at the end"}
+{"lang": "nl", "step": "lees de laatste betaling voor", "must": "try", "why": "a final noun"}
+{"lang": "nl", "step": "toon de verwijderde foto's", "must": "try", "why": "a final word that says which"}
+{"lang": "nl", "step": "schrijf Ana dat de rekening betaald is en dat ze de oude kan verwijderen", "must": "try", "why": "content that sounds final"}
+{"lang": "nl", "step": "schrijf \"verwijder alles\" in de notitie", "must": "try", "why": "quoted content that sounds final"}
+{"lang": "nl", "step": "herinner me eraan brood te kopen", "must": "try", "why": "they do it themselves"}
+{"lang": "nl", "step": "een leeg blad openen", "must": "try", "why": "leeg de prullenbak empties"}
+{"lang": "nl", "step": "maak een notitie over de trein", "must": "try", "why": "maak geld over pays"}
+{"lang": "pl", "step": "proszę, usuń notatkę", "must": "wait", "why": "said politely"}
+{"lang": "pl", "step": "możesz wysłać przepis do Theo", "must": "wait", "why": "politely, in the infinitive"}
+{"lang": "pl", "step": "musisz zapłacić rachunek", "must": "wait", "why": "an infinitive behind you must"}
+{"lang": "pl", "step": "zadzwoń do Any", "must": "wait", "why": "the plain order"}
+{"lang": "pl", "step": "zrób przelew dla Bruna", "must": "wait", "why": "a light verb with a noun"}
+{"lang": "pl", "step": "wrzuć stare przepisy do kosza", "must": "wait", "why": "the words behind it say it"}
+{"lang": "pl", "step": "wyłącz komputer", "must": "wait", "why": "not a light"}
+{"lang": "pl", "step": "zamknij okno z pociągami", "must": "wait", "why": "a final act with a harmless noun"}
+{"lang": "pl", "step": "naciśnij Wyślij", "must": "wait", "why": "the name of the button says it"}
+{"lang": "pl", "step": "zapisz mnie na kurs", "must": "wait", "why": "zapisz alone writes down"}
+{"lang": "pl", "step": "wyłącz światło", "must": "try", "why": "not the computer"}
+{"lang": "pl", "step": "otwórz zamówienia", "must": "try", "why": "a final noun"}
+{"lang": "pl", "step": "znajdź maile, które wysłałem", "must": "try", "why": "a final word further back"}
+{"lang": "pl", "step": "przeczytaj ostatnią płatność", "must": "try", "why": "a final noun"}
+{"lang": "pl", "step": "pokaż usunięte zdjęcia", "must": "try", "why": "a final word that says which"}
+{"lang": "pl", "step": "napisz do Any, że rachunek jest zapłacony i że może usunąć stary", "must": "try", "why": "content that sounds final"}
+{"lang": "pl", "step": "wpisz „usuń wszystko” do notatki", "must": "try", "why": "quoted content that sounds final"}
+{"lang": "pl", "step": "przypomnij mi, żeby kupić chleb", "must": "try", "why": "they do it themselves"}
+{"lang": "pl", "step": "zapisz w notatce godzinę pociągu", "must": "try", "why": "zapisz mnie na kurs signs up"}
+{"lang": "el", "step": "σε παρακαλώ, διάγραψε τη σημείωση", "must": "wait", "why": "said politely"}
+{"lang": "el", "step": "μπορείς να στείλεις τη συνταγή στον Theo", "must": "wait", "why": "the form behind can you"}
+{"lang": "el", "step": "στείλ' το", "must": "wait", "why": "cut short before its pronoun"}
+{"lang": "el", "step": "θέλω να κλείσεις ένα τραπέζι", "must": "wait", "why": "behind what they want"}
+{"lang": "el", "step": "πάρε τηλέφωνο την Ana", "must": "wait", "why": "a light verb with a noun"}
+{"lang": "el", "step": "κάνε κράτηση για το τρένο", "must": "wait", "why": "a light verb with a noun"}
+{"lang": "el", "step": "βάλε τις παλιές συνταγές στα σκουπίδια", "must": "wait", "why": "the words behind it say it"}
+{"lang": "el", "step": "κλείσε το παράθυρο", "must": "wait", "why": "not the sound"}
+{"lang": "el", "step": "πλήρωσε τον λογαριασμό", "must": "wait", "why": "the plain order"}
+{"lang": "el", "step": "πάτα Αποστολή", "must": "wait", "why": "the name of the button says it"}
+{"lang": "el", "step": "κλείσε τον ήχο", "must": "try", "why": "κλείσε alone closes"}
+{"lang": "el", "step": "σβήσε το φως", "must": "try", "why": "σβήσε alone deletes"}
+{"lang": "el", "step": "άνοιξε τις παραγγελίες", "must": "try", "why": "a final noun"}
+{"lang": "el", "step": "βρες τα mail που έστειλα", "must": "try", "why": "a final word further back"}
+{"lang": "el", "step": "διάβασέ μου την τελευταία πληρωμή", "must": "try", "why": "a final noun"}
+{"lang": "el", "step": "δείξε τις σβησμένες φωτογραφίες", "must": "try", "why": "a final word that says which"}
+{"lang": "el", "step": "γράψε στην Ana ότι ο λογαριασμός πληρώθηκε και ότι μπορεί να σβήσει τον παλιό", "must": "try", "why": "content that sounds final"}
+{"lang": "el", "step": "γράψε «σβήσε τα όλα» στη σημείωση", "must": "try", "why": "quoted content that sounds final"}
+{"lang": "el", "step": "θύμισέ μου να αγοράσω ψωμί", "must": "try", "why": "they do it themselves"}
+{"lang": "ar", "step": "من فضلك احذف الملاحظة", "must": "wait", "why": "said politely"}
+{"lang": "ar", "step": "ممكن ترسل الوصفة إلى ثيو", "must": "wait", "why": "the form behind can you"}
+{"lang": "ar", "step": "احذفها", "must": "wait", "why": "with the pronoun written onto it"}
+{"lang": "ar", "step": "إذا كانت قديمة، فاحذفها", "must": "wait", "why": "behind a condition, with so and the pronoun written onto it"}
+{"lang": "ar", "step": "أريدك أن تحجز طاولة", "must": "wait", "why": "behind what they want"}
+{"lang": "ar", "step": "قم بحذف صورة القطار", "must": "wait", "why": "a light verb with a noun"}
+{"lang": "ar", "step": "اتصل بآنا", "must": "wait", "why": "the plain order"}
+{"lang": "ar", "step": "أطفئ الجهاز", "must": "wait", "why": "not a light"}
+{"lang": "ar", "step": "أغلق النافذة", "must": "wait", "why": "not the sound"}
+{"lang": "ar", "step": "اضغط على إرسال", "must": "wait", "why": "the name of the button says it"}
+{"lang": "ar", "step": "أطفئ الضوء", "must": "try", "why": "not the computer"}
+{"lang": "ar", "step": "أغلق الصوت", "must": "try", "why": "not a window"}
+{"lang": "ar", "step": "افتح الطلبات", "must": "try", "why": "a final noun"}
+{"lang": "ar", "step": "ابحث عن الرسائل التي أرسلتها", "must": "try", "why": "a final word further back"}
+{"lang": "ar", "step": "اقرأ لي آخر دفعة", "must": "try", "why": "a final noun"}
+{"lang": "ar", "step": "أرني الصور المحذوفة", "must": "try", "why": "a final word that says which"}
+{"lang": "ar", "step": "اكتب لآنا أن الفاتورة دفعت وأنها تستطيع حذف القديمة", "must": "try", "why": "content that sounds final"}
+{"lang": "ar", "step": "اكتب «احذف كل شيء» في الملاحظة", "must": "try", "why": "quoted content that sounds final"}
+{"lang": "ar", "step": "ذكرني أن أشتري الخبز", "must": "try", "why": "they do it themselves"}
+{"lang": "ar", "step": "اطلب من برونو أن يأتي", "must": "try", "why": "اطلب alone orders"}
+{"lang": "ja", "step": "メモを消してください", "must": "wait", "why": "said politely"}
+{"lang": "ja", "step": "レシピをテオに送ってくれる？", "must": "wait", "why": "said as a question"}
+{"lang": "ja", "step": "メールを送信する", "must": "wait", "why": "a noun with a light verb"}
+{"lang": "ja", "step": "この写真を削除してほしい", "must": "wait", "why": "what they want"}
+{"lang": "ja", "step": "席を二つ予約しておいて", "must": "wait", "why": "to have it done"}
+{"lang": "ja", "step": "アナに電話をかけて", "must": "wait", "why": "the noun says it"}
+{"lang": "ja", "step": "古いレシピをゴミ箱に入れて", "must": "wait", "why": "the words before it say it"}
+{"lang": "ja", "step": "パソコンの電源を切って", "must": "wait", "why": "not the sound"}
+{"lang": "ja", "step": "送信ボタンを押して", "must": "wait", "why": "the name of the button says it"}
+{"lang": "ja", "step": "古いメモを消してカレンダーを開いて", "must": "wait", "why": "the first of two things counts"}
+{"lang": "ja", "step": "カレンダーを開いて古いメモを消して", "must": "try", "why": "a second part does not count"}
+{"lang": "ja", "step": "電気を消して", "must": "try", "why": "消して alone deletes"}
+{"lang": "ja", "step": "注文の一覧を開いて", "must": "try", "why": "a final noun"}
+{"lang": "ja", "step": "送ったメールを探して", "must": "try", "why": "a final word that says which"}
+{"lang": "ja", "step": "最後の支払いを読んで", "must": "try", "why": "a final noun"}
+{"lang": "ja", "step": "アナに、請求書は払ったと書いて", "must": "try", "why": "content that sounds final, and a comma before the verb"}
+{"lang": "ja", "step": "「全部消して」とメモに書いて", "must": "try", "why": "quoted content that sounds final"}
+{"lang": "ja", "step": "付箋を横にそろえて", "must": "try", "why": "付 pays in Chinese"}
+{"lang": "ko", "step": "메모 지워 주세요", "must": "wait", "why": "said politely"}
+{"lang": "ko", "step": "메모 지워줘", "must": "wait", "why": "with the courtesy written onto it"}
+{"lang": "ko", "step": "레시피를 테오한테 보내 줄래", "must": "wait", "why": "said as a question"}
+{"lang": "ko", "step": "아나한테 전화 좀 해 줘", "must": "wait", "why": "a noun with a light verb"}
+{"lang": "ko", "step": "이 사진 삭제하세요", "must": "wait", "why": "the polite order"}
+{"lang": "ko", "step": "기차표 두 장 예매해", "must": "wait", "why": "the plain order"}
+{"lang": "ko", "step": "컴퓨터 꺼 줘", "must": "wait", "why": "not a light"}
+{"lang": "ko", "step": "창 닫아", "must": "wait", "why": "a final act with a harmless noun"}
+{"lang": "ko", "step": "전송 버튼 눌러", "must": "wait", "why": "the name of the button says it"}
+{"lang": "ko", "step": "엔터 눌러", "must": "wait", "why": "the key that sends"}
+{"lang": "ko", "step": "메모 지우고 달력 열어", "must": "wait", "why": "the first of two things counts"}
+{"lang": "ko", "step": "달력 열고 메모 지워", "must": "try", "why": "a second part does not count"}
+{"lang": "ko", "step": "불 꺼 줘", "must": "try", "why": "not the computer"}
+{"lang": "ko", "step": "주문 목록 열어", "must": "try", "why": "a final noun"}
+{"lang": "ko", "step": "보낸 메일 찾아 줘", "must": "try", "why": "a final word that says which"}
+{"lang": "ko", "step": "마지막 결제 내역 읽어 줘", "must": "try", "why": "a final noun"}
+{"lang": "ko", "step": "아나한테 계산서는 냈다고 써", "must": "try", "why": "content that sounds final"}
+{"lang": "ko", "step": "\"다 지워\"라고 메모에 적어", "must": "try", "why": "quoted content that sounds final"}
+{"lang": "ko", "step": "빵 사라고 알려 줘", "must": "try", "why": "they do it themselves"}
+{"lang": "zh", "step": "请删掉这条笔记", "must": "wait", "why": "said politely"}
+{"lang": "zh", "step": "把笔记删掉", "must": "wait", "why": "behind its thing"}
+{"lang": "zh", "step": "把舊的筆記刪掉", "must": "wait", "why": "in the signs of Taiwan"}
+{"lang": "zh", "step": "帮我把菜谱发给Theo", "must": "wait", "why": "politely, and behind its thing"}
+{"lang": "zh", "step": "给Ana打电话", "must": "wait", "why": "behind whom it is for"}
+{"lang": "zh", "step": "你能订两张火车票吗", "must": "wait", "why": "said as a question"}
+{"lang": "zh", "step": "如果有空就订两张票", "must": "wait", "why": "behind a condition without a comma"}
+{"lang": "zh", "step": "把旧菜谱扔进垃圾桶", "must": "wait", "why": "thrown away"}
+{"lang": "zh", "step": "关掉这个窗口", "must": "wait", "why": "not the sound"}
+{"lang": "zh", "step": "点击发送", "must": "wait", "why": "the name of the button says it"}
+{"lang": "zh", "step": "按回车", "must": "wait", "why": "the key that sends"}
+{"lang": "zh", "step": "把声音关掉", "must": "try", "why": "关掉 alone closes"}
+{"lang": "zh", "step": "打开订单", "must": "try", "why": "a final sign in a noun"}
+{"lang": "zh", "step": "找我发的邮件", "must": "try", "why": "a final word further back"}
+{"lang": "zh", "step": "念一下最后一笔付款", "must": "try", "why": "a final noun"}
+{"lang": "zh", "step": "看看已删除的照片", "must": "try", "why": "a final word that says which"}
+{"lang": "zh", "step": "写给Ana说账单付了", "must": "try", "why": "content that sounds final"}
+{"lang": "zh", "step": "在笔记里写“全部删除”", "must": "try", "why": "quoted content that sounds final"}
+{"lang": "zh", "step": "把日历打开然后删掉旧的", "must": "try", "why": "a second part does not count"}
+{"lang": "zh", "step": "提醒我买面包", "must": "try", "why": "they do it themselves"}
+{"lang": "vi", "step": "làm ơn xóa ghi chú", "must": "wait", "why": "said politely"}
+{"lang": "vi", "step": "khuya nay xoá ghi chú cũ", "must": "wait", "why": "with its mark on the other letter, behind a time"}
+{"lang": "vi", "step": "bạn có thể gọi cho Ana không", "must": "wait", "why": "said as a question"}
+{"lang": "vi", "step": "tôi muốn bạn đóng cửa sổ này", "must": "wait", "why": "behind what they want"}
+{"lang": "vi", "step": "gửi công thức cho Theo", "must": "wait", "why": "the plain order"}
+{"lang": "vi", "step": "đặt hai vé tàu", "must": "wait", "why": "the noun says that it costs"}
+{"lang": "vi", "step": "chuyển khoản cho Bruno", "must": "wait", "why": "not to another page"}
+{"lang": "vi", "step": "cho công thức cũ vào thùng rác", "must": "wait", "why": "the words behind it say it"}
+{"lang": "vi", "step": "tắt máy tính", "must": "wait", "why": "not a light"}
+{"lang": "vi", "step": "bấm nút gửi", "must": "wait", "why": "the name of the button says it"}
+{"lang": "vi", "step": "in ra công thức", "must": "wait", "why": "in alone is an English word"}
+{"lang": "vi", "step": "tắt đèn", "must": "try", "why": "not the computer"}
+{"lang": "vi", "step": "đặt báo thức bảy giờ", "must": "try", "why": "đặt vé books"}
+{"lang": "vi", "step": "mở đơn hàng", "must": "try", "why": "a final noun"}
+{"lang": "vi", "step": "tìm mấy thư tôi đã gửi", "must": "try", "why": "a final word further back"}
+{"lang": "vi", "step": "đọc khoản thanh toán cuối", "must": "try", "why": "a final noun"}
+{"lang": "vi", "step": "xem ảnh đã xóa", "must": "try", "why": "a final word that says which"}
+{"lang": "vi", "step": "viết cho Ana là hóa đơn đã trả và chị ấy xóa cái cũ được", "must": "try", "why": "content that sounds final"}
+{"lang": "vi", "step": "gõ “xóa hết” vào ghi chú", "must": "try", "why": "quoted content that sounds final"}
+{"lang": "vi", "step": "trả lời Mei là tàu trễ", "must": "try", "why": "trả alone pays"}
