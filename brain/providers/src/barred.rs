@@ -213,6 +213,63 @@ pub const BARRED: &[Barred] = &[
         instead: "openrouter",
         page: "https://ampcode.com/docs/pricing",
     },
+    // The key of its API has an account of its own, which no plan fills.
+    Barred {
+        ids: &["perplexity-pro", "perplexity-max"],
+        plans: &["Perplexity Pro", "Perplexity Max"],
+        company: "Perplexity",
+        why: WhyNot::NoWay,
+        instead: "perplexity",
+        page: "https://docs.perplexity.ai/docs/getting-started/projects",
+    },
+    Barred {
+        ids: &["byteplus-coding-plan", "byteplus-agent-plan"],
+        plans: &["Coding Plan", "Agent Plan"],
+        company: "BytePlus",
+        why: WhyNot::OnlyTools,
+        instead: "byteplus",
+        page: "https://docs.byteplus.com/docs/en/modelark/coding-plan-personal-plan-overview.md",
+    },
+    Barred {
+        ids: &["tencent-token-plan"],
+        plans: &["Token Plan"],
+        company: "Tencent",
+        why: WhyNot::OnlyTools,
+        instead: "tencent",
+        page: "https://www.tencentcloud.com/document/product/1300/81315",
+    },
+    Barred {
+        ids: &["mimo-token-plan"],
+        plans: &["MiMo Token Plan"],
+        company: "Xiaomi",
+        why: WhyNot::OnlyTools,
+        instead: "openrouter",
+        page: "https://mimo.mi.com/docs/en-US/tokenplan/Token%20Plan/subscription",
+    },
+    Barred {
+        ids: &["inference-pass"],
+        plans: &["Inference Pass"],
+        company: "Inference.net",
+        why: WhyNot::OnlyTools,
+        instead: "inference-net",
+        page: "https://inference.net/plans/",
+    },
+    Barred {
+        ids: &["featherless-chat"],
+        plans: &["Featherless Chat"],
+        company: "Featherless",
+        why: WhyNot::OnlyNamed,
+        instead: "featherless",
+        page: "https://featherless.ai/pricing",
+    },
+    Barred {
+        ids: &["devpass"],
+        plans: &["DevPass"],
+        company: "LLM Gateway",
+        why: WhyNot::OnlyNamed,
+        instead: "llmgateway",
+        page: "https://devpass.llmgateway.io/legal/terms",
+    },
 ];
 
 #[cfg(test)]

@@ -5,7 +5,7 @@
 use std::collections::BTreeSet;
 
 #[cfg(target_os = "macos")]
-use dardo_providers::{At, Provider, all};
+use dardo_providers::{At, BARRED, Provider, all};
 
 /// Of a service that somebody can choose, each with a key or a yes of theirs.
 #[cfg(target_os = "macos")]
@@ -46,7 +46,7 @@ const NAMED: [&str; 12] = [
 const THIS_MAC: [&str; 2] = ["127.0.0.1", "localhost"];
 
 /// Those in the table of who can think, each asked only once somebody chose it, and the
-/// pages where one makes a key or gets a program.
+/// pages where one makes a key, gets a program or reads why a plan may not be used.
 #[cfg(target_os = "macos")]
 fn offered() -> BTreeSet<String> {
     let named = |provider: &Provider| {
@@ -57,7 +57,8 @@ fn offered() -> BTreeSet<String> {
         };
         [at, provider.key.and_then(|key| key.page)]
     };
-    let named: Vec<&str> = all().flat_map(named).flatten().collect();
+    let pages = BARRED.iter().map(|plan| plan.page);
+    let named: Vec<&str> = all().flat_map(named).flatten().chain(pages).collect();
     hosts(named.join(" ").as_bytes())
 }
 
