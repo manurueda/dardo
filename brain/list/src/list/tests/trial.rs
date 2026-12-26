@@ -69,6 +69,17 @@ fn what_may_begin_at_once_keeps_the_answer_on_its_way() {
 }
 
 #[test]
+fn the_answer_to_a_question_is_their_first_sentence_again() {
+    let mut list = on_trial();
+    list.talks();
+    assert!(list.has_heard(), "they go on with what is on trial");
+    list.finishes();
+    list.ends(1, Ended::Asks("Which one?".into()));
+    list.talks();
+    assert!(!list.has_heard() && list.may_go_whole());
+}
+
+#[test]
 fn what_has_to_wait_anyway_is_one_question_with_all_their_words() {
     for line in [
         Line::Wait,

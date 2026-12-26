@@ -177,29 +177,52 @@ async fn what_they_add_to_a_yes_is_for_the_list_once_the_line_has_run() {
     .await;
 }
 
-/// They hear the question when they have finished, and what they say to it goes to the model as it is.
+/// It asks while they talk, so they hear that when they have finished. What they said meanwhile is no answer to it, and
+/// waits behind it. What they say then is one, and goes to the model as it is.
 #[tokio::test(start_paused = true)]
 async fn the_answer_to_a_question_of_the_model_goes_to_it_as_it_is() {
     plays(async {
-        let said = ["write to Ana", TRAIN, "the one from work"];
+        let said = ["show me the mail of Ana", TRAIN, "the one from work"];
         let replies = [
-            after(1_500, "Which Ana?"),
-            "press cmd+2\nDONE".into(),
-            "press cmd+1\nDONE Sent.".into(),
+            "press cmd+1\nDONE Which one?",
+            "press cmd+2\nDONE",
+            "press cmd+3\nDONE There.",
         ];
-        let answers = [writes([now(10, "write to Ana")]), writes([now(11, TRAIN)])];
-        let call = WithAList::start(&said, replies, answers).await;
+        let call = WithAList::start(&said, replies, []).await;
+        call.world.desk.takes.set(Duration::from_millis(800));
         call.talks(600, 1_000).await;
         call.talks(600, 300).await;
         assert_eq!(call.told(), [""; 0], "they talk");
         call.hear(quiet(5_000)).await;
-        assert_eq!(call.told(), ["Which Ana?"], "once");
-        let turns = call.model.turns();
+        assert_eq!(call.told(), ["Which one?"], "once");
+        assert_eq!((call.ran(), call.model.turns()), (vec!["press cmd+1".into()], 1));
         call.talks(600, A_WHILE).await;
-        let told = call.model.prompt(turns);
+        let told = call.model.prompt(1);
         assert!(told.contains("[the user said] the one from work\n"), "{told}");
-        assert!(call.told().contains(&"Sent.".to_owned()));
+        assert!(!told.contains(TRAIN), "{told}");
+        assert_eq!(call.ran(), ["press cmd+2", "press cmd+3"]);
+        assert_eq!((call.told(), call.model.turns()), (vec!["There.".into()], 3));
         assert!(call.is_through(), "{:?}", call.states());
+    })
+    .await;
+}
+
+/// When it has only asked, nobody has seen anything of that answer, and the model gets all their words anew.
+#[tokio::test(start_paused = true)]
+async fn a_question_that_nobody_has_seen_is_asked_again_with_all_their_words() {
+    plays(async {
+        let replies = [after(1_500, "Which Ana?"), "press cmd+2\nDONE Which Ana?".into()];
+        let call = WithAList::start(&["write to Ana", TRAIN], replies, [writes([Line::Wait])]).await;
+        call.talks(600, 1_000).await;
+        call.talks(600, A_WHILE).await;
+        let told = call.model.prompt(1);
+        assert!(
+            told.contains(&format!("[the user said] write to Ana {TRAIN}\n")),
+            "{told}"
+        );
+        assert_eq!((call.told(), call.model.turns()), (vec!["Which Ana?".into()], 2));
+        assert_eq!(call.ran(), ["press cmd+2"]);
+        assert_eq!(call.world.desk.through.get(), 1);
     })
     .await;
 }

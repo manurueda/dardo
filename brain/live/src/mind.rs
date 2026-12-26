@@ -308,6 +308,11 @@ impl Mind {
         self.shows_whether_it_has_begun();
     }
 
+    /// See [`Mind::begun`].
+    fn shows_whether_it_has_begun(&self) {
+        self.begun.set(self.has_shown || !self.did_nothing());
+    }
+
     /// The control that they name, when that is all of it. While a job is at work, that may be one more part of it.
     pub async fn named(&self, words: &str) -> Option<Order> {
         match self.tools.has_a_job() {
@@ -832,15 +837,9 @@ impl Mind {
         !has_come(self.has_begun || self.ordered, &self.is_late, &self.reply)
     }
 
-    fn shows_whether_it_has_begun(&self) {
-        self.begun.set(self.has_shown || !self.did_nothing());
-    }
-
-    /// They see these words of its last reply now.
-    fn shows_them(&mut self, words: &str) {
-        self.history.told_them(words);
-        self.has_shown |= !words.is_empty();
-        self.shows_whether_it_has_begun();
+    /// The same, and the model has not written a word either.
+    pub fn wrote_nothing(&self) -> bool {
+        self.did_nothing() && self.reply.borrow().written.is_empty()
     }
 
     /// Nothing came of what they said, and it was not all: it is as if the model
@@ -922,6 +921,13 @@ impl Mind {
             self.history.tell(HELD_BACK);
         }
         reply
+    }
+
+    /// They see these words of its last reply now.
+    fn shows_them(&mut self, words: &str) {
+        self.history.told_them(words);
+        self.has_shown |= !words.is_empty();
+        self.shows_whether_it_has_begun();
     }
 
     /// The last words of an answer.

@@ -31,9 +31,9 @@ async fn what_was_said_is_done_when_nobody_hears_them_any_more() {
                 .await
                 .expect("it ends");
             let ran = call.ran();
-            // One sentence was over in the first pause, and only its middle was heard before that.
+            // One sentence was over in the first pause. Before that nobody could tell, and it is for nobody.
             let lines: &[&str] = match at {
-                300 => &[],
+                300 | 680 => &[],
                 _ => &["press cmd+1", "press cmd+2"],
             };
             assert!(

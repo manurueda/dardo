@@ -148,6 +148,8 @@ async fn a_cough_changes_nothing() {
             call.world.desk.takes.set(Duration::from_millis(800));
             sends_after(&call.world.desk, 1);
             call.talks(600, 1_000).await;
+            // The first line runs, and that the next one has to wait is known at once.
+            call.world.desk.takes.set(Duration::ZERO);
             call.talks(400, 440).await;
             assert_eq!(call.ran(), ["press cmd+1", "press enter"], "{noise}");
             call.hear(quiet(120)).await;

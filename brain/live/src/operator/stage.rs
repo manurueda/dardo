@@ -1,27 +1,26 @@
-//! What a hand needs in a test: somebody who talks, the real list with its rules, and a session that notes for which
-//! entry each line runs and holds back what nobody can take back.
+//! What a hand needs in a test: a list and somebody who talks, and a session that notes for which entry each line runs
+//! and holds back what nobody can take back.
+
+mod keeper;
 
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 use std::time::Duration;
 
-use dardo_gate::early::{Early, Way};
 use dardo_gate::{Question, Reply};
-use dardo_kernel::Sentence;
-use dardo_kernel::job::{unless, wait_until};
+use dardo_kernel::job::unless;
 use dardo_kernel::testing::{Reply as Script, ScriptedModel};
 use dardo_lines::{Element, LineId, Point};
-use dardo_list::testing::asks;
-use dardo_list::{Did, Ended, Given, Hand, Helpers, Id, Line, List, Step, Turn, Work};
-use dardo_planner::{Ended as Ran, How};
+use dardo_list::{Hand, Id, Work};
+use dardo_planner::{Ended, How};
 use dardo_protocol::brain::Unread;
 use dardo_text::tongue::Tongue;
 use dardo_undo::{Became, Taken, TakesBack, Thing};
 use futures_util::future::{LocalBoxFuture, ready};
-use tokio::sync::Notify;
 use tokio::sync::mpsc::unbounded_channel;
-use tokio::time::{Instant, sleep};
+use tokio::time::sleep;
 
+pub use self::keeper::{Keeper, at_the_end, change, done, now};
 use super::Operator;
 use crate::desk::{ActingTurn, Before, Delegated, Desk, News, Note, Order, Since};
 use crate::finder::Finder;
@@ -33,6 +32,8 @@ use crate::thinking::Thinking;
 use crate::tools::Tools;
 
 pub const HAND: Hand = Hand::Operator(0);
+/// How often a hand that only waits looks whether somebody needs its turn.
+pub const SOON: Duration = Duration::from_millis(50);
 
 pub fn ms(ms: u64) -> Duration {
     Duration::from_millis(ms)
@@ -43,118 +44,6 @@ pub async fn a_while() {
     sleep(ms(5_000)).await;
 }
 
-/// The Director writes that this may begin.
-pub fn now(id: Id, step: &str) -> Line {
-    Line::Now(id, Step::Do(step.into()))
-}
-
-/// That it waits until they have finished.
-pub fn at_the_end(id: Id, step: &str) -> Line {
-    Line::Ready(id, Step::Do(step.into()))
-}
-
-/// That it is this now.
-pub fn change(id: Id, step: &str) -> Line {
-    Line::Change(id, Step::Do(step.into()))
-}
-
-/// It is done, with these words for them.
-pub fn done(id: Id, words: &str) -> (Id, Ended) {
-    (id, Ended::Done(words.into()))
-}
-
-/// The list of a session, and whoever talks to it.
-pub struct Keeper {
-    list: RefCell<List>,
-    changed: Notify,
-    ended: RefCell<Vec<(Id, Ended)>>,
-    sentences: Cell<u64>,
-    lines: Cell<LineId>,
-}
-
-impl Keeper {
-    /// They say one more sentence.
-    pub fn hears(&self, words: &str) {
-        let number = self.sentences.get() + 1;
-        self.sentences.set(number);
-        self.changes(|list| {
-            list.hears(Sentence {
-                number,
-                words: words.into(),
-                goes_on: None,
-                replaces: vec![],
-                began: Instant::now(),
-                ended: Instant::now(),
-                may_change: true,
-            });
-            // Of one alone nobody asks the Director before more comes.
-            list.stands(number);
-        });
-    }
-
-    /// The same, and the Director writes these lines.
-    pub fn says(&self, words: &str, lines: impl IntoIterator<Item = Line>) {
-        self.hears(words);
-        self.changes(|list| {
-            asks(list).expect("there is something to ask it");
-            for line in lines {
-                list.tells(line, |_, _| Early::Yes(Way::Opens));
-            }
-            list.answered();
-        });
-    }
-
-    pub fn finishes(&self) {
-        self.changes(List::finishes);
-    }
-
-    pub fn changes<T>(&self, change: impl FnOnce(&mut List) -> T) -> T {
-        let done = change(&mut self.list.borrow_mut());
-        self.changed.notify_waiters();
-        done
-    }
-
-    pub fn states(&self) -> Vec<&'static str> {
-        let list = self.list.borrow();
-        list.entries().iter().map(|entry| entry.state.name()).collect()
-    }
-
-    /// How entries ended since somebody asked last, as the hand said it.
-    pub fn ended(&self) -> Vec<(Id, Ended)> {
-        self.ended.take()
-    }
-}
-
-impl Work for Keeper {
-    fn next(&self, hand: Hand) -> LocalBoxFuture<'_, Vec<Given>> {
-        Box::pin(wait_until(&self.changed, move || {
-            let (given, _) = self.list.borrow_mut().next(hand, Instant::now());
-            (!given.is_empty()).then_some(given)
-        }))
-    }
-
-    fn news(&self, id: Id) -> LocalBoxFuture<'_, Turn> {
-        Box::pin(wait_until(&self.changed, move || self.list.borrow_mut().turn(id)))
-    }
-
-    fn did(&self, id: Id, did: Did) {
-        self.changes(|list| list.did(id, did.line));
-    }
-
-    fn ends(&self, id: Id, how: Ended) {
-        self.ended.borrow_mut().push((id, how.clone()));
-        self.changes(|list| list.ends(id, how));
-    }
-
-    fn has_finished(&self, id: Id) -> bool {
-        self.list.borrow().has_finished(id)
-    }
-
-    fn order(&self, id: Id) -> u32 {
-        self.list.borrow().get(id).map_or(0, |entry| entry.order)
-    }
-}
-
 pub struct Session {
     me: Weak<Session>,
     desk: Rc<FakeDesk>,
@@ -163,6 +52,10 @@ pub struct Session {
     pub now: Cell<Option<Id>>,
     ran: RefCell<Vec<(Option<Id>, String)>>,
     held: RefCell<Vec<(&'static str, How)>>,
+    /// Each time that the hand said that it only waits, or no longer.
+    pub waits: RefCell<Vec<bool>>,
+    /// Somebody else needs the turn that the hand has. It hears that within [`SOON`].
+    pub wants_the_turn: Cell<bool>,
 }
 
 impl Session {
@@ -193,13 +86,15 @@ impl Session {
 struct SessionTurn {
     session: Rc<Session>,
     turn: Box<dyn ActingTurn>,
+    only_waits: Cell<bool>,
 }
 
 impl ActingTurn for SessionTurn {
-    fn act<'a>(&'a self, line: &'a str) -> LocalBoxFuture<'a, Result<Ran, String>> {
+    fn act<'a>(&'a self, line: &'a str) -> LocalBoxFuture<'a, Result<Ended, String>> {
+        assert!(!self.only_waits.get(), "{line}: it says first that it goes on");
         let Session { keeper, now, ran, .. } = &*self.session;
         if let Some(how) = self.session.refuses(line) {
-            return Box::pin(ready(Ok(Ran {
+            return Box::pin(ready(Ok(Ended {
                 line: line.into(),
                 on: None,
                 how,
@@ -207,11 +102,7 @@ impl ActingTurn for SessionTurn {
             })));
         }
         ran.borrow_mut().push((now.get(), line.into()));
-        if let Some(id) = now.get() {
-            let line = keeper.lines.get() + 1;
-            keeper.lines.set(line);
-            keeper.did(id, Did { line, on: None });
-        }
+        now.get().into_iter().for_each(|id| keeper.ran(id));
         self.turn.act(line)
     }
 
@@ -223,6 +114,19 @@ impl ActingTurn for SessionTurn {
     ) -> LocalBoxFuture<'a, Reply> {
         self.turn.leaves_to_them(what, at, done)
     }
+
+    fn only_waits(&self, yes: bool) {
+        self.only_waits.set(yes);
+        self.session.waits.borrow_mut().push(yes);
+    }
+
+    fn stopped(&self) -> LocalBoxFuture<'_, ()> {
+        Box::pin(async {
+            while !self.session.wants_the_turn.take() {
+                sleep(SOON).await;
+            }
+        })
+    }
 }
 
 /// All but the first two is the desk of any test.
@@ -232,7 +136,11 @@ impl Desk for Session {
     }
     fn take_turn(&self) -> Option<Box<dyn ActingTurn>> {
         let (session, turn) = (self.me.upgrade()?, self.desk.take_turn()?);
-        Some(Box::new(SessionTurn { session, turn }))
+        Some(Box::new(SessionTurn {
+            session,
+            turn,
+            only_waits: Cell::default(),
+        }))
     }
     fn tell(&self, news: News) {
         self.desk.tell(news);
@@ -375,13 +283,7 @@ pub struct Stage {
 impl Stage {
     pub fn new<R: Into<Script>>(replies: impl IntoIterator<Item = R>) -> Stage {
         let (world, model) = (Rc::new(World::new()), ScriptedModel::new(replies));
-        let keeper = Rc::new(Keeper {
-            list: RefCell::new(List::new(Helpers::default())),
-            changed: Notify::new(),
-            ended: RefCell::default(),
-            sentences: Cell::default(),
-            lines: Cell::default(),
-        });
+        let keeper = Rc::new(Keeper::new());
         let session = Rc::new_cyclic(|me| Session {
             me: me.clone(),
             desk: world.desk.clone(),
@@ -389,6 +291,8 @@ impl Stage {
             now: Cell::default(),
             ran: RefCell::default(),
             held: RefCell::default(),
+            waits: RefCell::default(),
+            wants_the_turn: Cell::default(),
         });
         let back = Rc::new(Back {
             desk: world.desk.clone(),

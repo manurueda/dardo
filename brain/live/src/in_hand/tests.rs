@@ -160,6 +160,69 @@ async fn what_it_has_not_begun_with_goes_back_alone() {
     assert!(news.is_err(), "it has nothing to hear of");
 }
 
+/// Two are under way, and it has a third one that it has not begun with.
+async fn three(have_finished: bool) -> (Stage, InHand) {
+    let (stage, in_hand) = two(have_finished).await;
+    let given = Given {
+        id: 3,
+        what: What::Do("open the map".into()),
+        said: String::new(),
+        is_named: true,
+        found: vec![],
+        undoes: vec![],
+    };
+    in_hand.keeps(vec![given]);
+    (stage, in_hand)
+}
+
+/// Only the first one was a question to them.
+#[tokio::test(start_paused = true)]
+async fn what_they_were_asked_about_ends_so_and_all_others_go_back() {
+    let back = |id| (id, Ended::GivesBack);
+    let (stage, in_hand) = three(true).await;
+    in_hand.asks();
+    let asks = (1, Ended::Asks("".into()));
+    assert_eq!(stage.keeper.ended(), [asks, back(2), back(3)]);
+    assert!(in_hand.is_empty() && stage.session.now.get().is_none());
+    // They were not asked about a command that only waits.
+    let (stage, in_hand) = two(false).await;
+    assert!(in_hand.holds(Why::Sends).now_or_never().is_none());
+    let waits = (1, Ended::Waits(Hold::Gate(Why::Sends)));
+    assert_eq!(stage.keeper.ended(), [waits, back(2)]);
+    in_hand.asks();
+    assert_eq!(stage.keeper.ended(), [back(1)]);
+    assert!(in_hand.is_empty() && !in_hand.is_holding());
+}
+
+/// Nobody else would do what it has not begun with, so of that the list has to hear.
+#[tokio::test(start_paused = true)]
+async fn what_is_forgotten_ends_without_a_word() {
+    let (stage, in_hand) = three(true).await;
+    in_hand.forgets();
+    assert_eq!(stage.keeper.ended(), [(3, Ended::GivesBack)]);
+    assert!(in_hand.is_empty() && stage.session.now.get().is_none());
+    let (stage, in_hand) = two(false).await;
+    assert!(in_hand.holds(Why::Sends).now_or_never().is_none());
+    stage.keeper.ended();
+    in_hand.forgets();
+    assert!(stage.keeper.ended().is_empty() && in_hand.is_empty() && !in_hand.is_holding());
+}
+
+#[tokio::test(start_paused = true)]
+async fn it_is_in_the_way_only_while_a_command_waits() {
+    let (_stage, in_hand) = two(false).await;
+    assert!(in_hand.gives_way().now_or_never().is_none());
+    assert!(!in_hand.is_in_the_way(), "nobody asks for the turn of one that acts");
+    for _ in 0..2 {
+        assert!(in_hand.holds(Why::Sends).now_or_never().is_none());
+        assert!(!in_hand.is_in_the_way());
+        assert!(in_hand.gives_way().now_or_never().is_none());
+        assert!(in_hand.is_in_the_way());
+    }
+    in_hand.gives_back();
+    assert!(!in_hand.is_in_the_way());
+}
+
 #[test]
 fn what_goes_back_and_all_their_words_are_done_alone() {
     let given = |what: What, undoes: &[u64]| Given {
