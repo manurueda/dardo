@@ -7,12 +7,16 @@
 //! they say meanwhile belongs to it. The order before it stays until then: it
 //! may still be taken back.
 
+mod asking;
 mod back;
 mod director;
 mod hands;
 mod left;
 #[cfg(test)]
 mod tests;
+mod trial;
+mod untold;
+mod whole;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::mem::take;
@@ -20,16 +24,16 @@ use std::mem::take;
 use dardo_gate::early::Why;
 use dardo_kernel::Sentence;
 use dardo_text::tongue::Tongue;
-use tokio::time::Instant;
 
-use self::director::Asking;
+use self::asking::Asking;
+use self::trial::Trial;
 use crate::entry::{By, Entry, Hand, Hold, Id, State, What};
 use crate::event::Event;
 use crate::quest::{Finding, Quest};
-use crate::work::Given;
 
+pub use self::asking::Asked;
 pub use self::back::Which;
-pub use self::director::Asked;
+pub use self::untold::Told;
 
 /// Who there is beside the Operators. What nobody else does, one of those does.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -83,6 +87,12 @@ pub struct List {
     is_told: bool,
     /// They had, at some time in this order.
     was_told: bool,
+    /// The last sentence before this round: from their first sound until they are taken
+    /// to have finished.
+    round: u64,
+    trial: Option<Trial>,
+    /// The numbers that the Director gave to parts of what is on trial, or was before.
+    parts: Vec<Id>,
 
     asking: Option<Asking>,
     /// The number of the last question to the Director, and so of its answer.
@@ -107,6 +117,8 @@ pub struct List {
     is_corrected: bool,
     /// It does not answer any more in this order.
     is_lost: bool,
+    /// The same, and nobody has needed it since.
+    gave_up: bool,
 
     /// What the hands have not read yet.
     news: BTreeMap<Id, News>,
@@ -121,11 +133,15 @@ pub struct List {
     goes_back: BTreeMap<Id, Hand>,
     /// They begin again after that.
     again: BTreeSet<Id>,
+    /// These only play something, which leads nowhere.
+    plays: BTreeSet<Id>,
     /// They were stopped, and this hand has not let go yet: a line of it may still be
     /// under way.
     stopped: BTreeMap<Id, Hand>,
     found: Vec<(Quest, Finding)>,
     last_ended: Option<Id>,
+    /// What they have not seen yet.
+    untold: Vec<(Id, Told)>,
 }
 
 /// What they say.
@@ -137,9 +153,14 @@ impl List {
         }
     }
 
-    /// What they speak, and the words of their own that Dardo knows how to spell.
-    pub fn speaks(&mut self, tongue: Tongue, names: Vec<String>) {
-        (self.tongue, self.names) = (tongue, names);
+    /// What they speak now.
+    pub fn speaks(&mut self, tongue: Tongue) {
+        self.tongue = tongue;
+    }
+
+    /// The words of their own that Dardo knows how to spell.
+    pub fn knows(&mut self, names: Vec<String>) {
+        self.names = names;
     }
 
     pub fn entries(&self) -> &[Entry] {
@@ -193,46 +214,35 @@ impl List {
     }
 
     /// It is for nobody here: the answer to what waited for them, or an order that
-    /// was done at once. They may have finished by then.
+    /// was done at once. So it is as if they had never said it, and they may have
+    /// finished by then.
     pub fn leaves_out(&mut self, number: u64) -> Vec<Event> {
-        self.heard.retain(|sentence| sentence.number != number);
-        self.asks_no_more(&[number], None);
-        self.settles(vec![])
+        let it = self.heard.iter().find(|sentence| sentence.number == number);
+        let never = it.map(|it| Sentence {
+            words: String::new(),
+            replaces: vec![number],
+            ..it.clone()
+        });
+        let events = never.map_or(vec![], |never| self.was_heard_wrong(&never));
+        self.settles(events)
     }
 
-    /// Something of what they say now is under way or done. What a hand asked them is
-    /// neither: it waits for what they say next.
-    pub fn has_begun(&self) -> bool {
-        self.of_this_order()
-            .any(|entry| entry.by == By::Voice && entry.began.is_some() && !has_asked(entry))
-    }
-
-    /// They have finished, and something `has_begun`.
+    /// They have finished, and what they said is not one question to a hand. If it was only
+    /// a noise, all is as before that.
     pub fn finishes(&mut self) -> Vec<Event> {
-        self.talks = false;
+        self.round_ends();
         self.settles(vec![])
     }
 
-    /// They have finished, and nothing has begun. So all of it goes to the first
-    /// Operator, which has heard these `words` and has an answer by now. What the
-    /// Director wrote down for it is not needed.
-    pub fn goes_whole(&mut self, words: String, now: Instant) -> (Given, Vec<Event>) {
-        self.begins();
-        (self.talks, self.is_lost) = (false, false);
-        self.is_answered();
-        let mut events = self.gives_way();
-        let id = self.adds_whole(words.clone());
-        events.push(Event::Added(id));
-        events.extend(self.takes(id, Hand::Operator(0), now));
-        let given = Given {
-            id,
-            what: What::Whole(words),
-            said: self.said(),
-            is_named: true,
-            found: vec![],
-            undoes: vec![],
-        };
-        (given, self.settles(events))
+    /// They are in an order and have not finished. What they only typed is over with its
+    /// last letter.
+    pub fn goes_on(&self) -> bool {
+        self.is_open && !self.is_told && (self.talks || !self.heard.is_empty())
+    }
+
+    /// There is a sentence of this order.
+    pub fn has_heard(&self) -> bool {
+        self.is_open && !self.heard.is_empty()
     }
 
     /// Whether what cannot be taken back may go out for it. Nothing else says so.
@@ -284,6 +294,18 @@ impl List {
 
 /// What follows from it.
 impl List {
+    /// They have finished, and all that they said stands. Nobody waits any more for what
+    /// the Director says of words that a hand has already.
+    fn round_ends(&mut self) {
+        self.talks = false;
+        let last = self.heard.iter().map(|sentence| sentence.number).max();
+        self.round = self.round.max(last.unwrap_or(0));
+        for sentence in &mut self.heard {
+            sentence.may_change = false;
+        }
+        self.asking.take_if(|asking| asking.whole.is_some());
+    }
+
     /// A new order, unless they are in one.
     fn begins(&mut self) {
         if self.is_open {
@@ -293,7 +315,9 @@ impl List {
         self.is_open = true;
         (self.is_told, self.was_told) = (false, false);
         (self.waited, self.is_held, self.knows_the_end) = (None, false, false);
-        (self.is_corrected, self.is_lost) = (false, false);
+        (self.is_corrected, self.is_lost, self.gave_up) = (false, false, false);
+        self.trial = None;
+        self.parts.clear();
         self.refused.clear();
         self.spoken_of.clear();
         self.found.clear();
@@ -317,13 +341,11 @@ impl List {
             .any(|entry| entry.by == By::Voice && entry.state.is_open())
     }
 
-    /// The Director has nothing more to say to it. Of one sentence alone nobody has
-    /// told it: that stays until somebody says that it goes whole. They can hold back
-    /// only what is left to do.
+    /// The Director has nothing more to say to it. They can hold back only what is left
+    /// to do.
     fn is_all_answered(&self) -> bool {
-        let is_heard = self.is_lost || self.last_heard() == self.answered;
         let is_held = self.is_held && self.is_left_to_do();
-        is_heard && !is_held && self.asking.is_none() && self.question().is_none()
+        !is_held && self.asking.is_none() && self.question().is_none()
     }
 
     fn settles(&mut self, mut events: Vec<Event>) -> Vec<Event> {
@@ -331,13 +353,21 @@ impl List {
             return events;
         }
         if !self.is_told && self.is_all_answered() {
-            if take(&mut self.is_lost) {
+            let is_missed = self.gave_up && self.needs_it().is_some();
+            if take(&mut self.is_lost) || is_missed && take(&mut self.gave_up) {
+                self.stands_by_itself();
                 events.extend(self.gives_way());
                 let words = self.said();
                 if !words.is_empty() {
                     events.push(Event::Added(self.adds_whole(words)));
                 }
                 self.is_answered();
+            } else if self.has_unheard() {
+                // Nobody asked a model about it, so the first hand is asked now.
+                self.stands_by_itself();
+                let new: Vec<u64> = self.unheard().collect();
+                let words = self.words_from(&new);
+                events.push(Event::Added(self.push(By::Voice, What::Whole(words), State::Now, new)));
             }
             if self.of_this_order().next().is_none() {
                 // It was a noise, or for somebody else.
@@ -346,6 +376,7 @@ impl List {
                 return events;
             }
             (self.is_told, self.was_told) = (true, true);
+            self.its_end_counts();
             events.push(Event::Finished);
             for entry in &self.entries {
                 if matches!(entry.state, State::Taken(_)) {
@@ -359,46 +390,6 @@ impl List {
             events.extend(self.forgets(self.order - 1));
         }
         events
-    }
-
-    /// All that they said goes to one hand, so nothing of it is done twice: what
-    /// waits is dropped, and whoever is at something leaves it as it is. It is the
-    /// answer, too, to what a hand asked about something that they had typed.
-    fn gives_way(&mut self) -> Vec<Event> {
-        let goes = |entry: &&Entry| match entry.by {
-            By::Voice => entry.state.is_open() && self.is_of_this_order(entry),
-            By::Typed => has_asked(entry),
-            By::Program(_) => false,
-        };
-        let ids: Vec<Id> = self.entries.iter().filter(goes).map(|entry| entry.id).collect();
-        let mut events = vec![];
-        for id in ids {
-            let is_unread = self.news.get(&id) == Some(&News::Changes);
-            let is_another = is_unread || self.then.get(&id) == Some(&Then::Changed);
-            self.tell(id, News::TakenBack);
-            match one(&mut self.entries, id) {
-                Some(entry) if matches!(entry.state, State::Taken(_)) => {
-                    let then = match is_another {
-                        true => Then::StaysHalf,
-                        false => Then::Stays,
-                    };
-                    self.then.insert(id, then);
-                }
-                Some(entry) if entry.state != State::Undoing => {
-                    entry.state = State::Dropped;
-                    events.push(Event::Is(id));
-                }
-                _ => {
-                    self.again.remove(&id);
-                }
-            }
-        }
-        events
-    }
-
-    fn adds_whole(&mut self, words: String) -> Id {
-        let from = self.heard.iter().map(|sentence| sentence.number).collect();
-        self.push(By::Voice, What::Whole(words), State::Now, from)
     }
 
     fn push(&mut self, by: By, what: What, state: State, from: Vec<u64>) -> Id {

@@ -16,6 +16,7 @@ use dardo_gate::early::Early;
 use dardo_kernel::job::{unless, wait_until};
 use dardo_kernel::noted::{Noted, Notes};
 use dardo_kernel::{Job, Sentence};
+use dardo_lines::LineId;
 use dardo_text::tongue::Tongue;
 use futures_util::future::LocalBoxFuture;
 use tokio::sync::Notify;
@@ -25,7 +26,7 @@ use tokio::time::{Instant, sleep_until};
 use crate::entry::{By, Entry, Hand, Id, What};
 use crate::event::Event;
 use crate::line::Line;
-use crate::list::{Helpers, List, Which};
+use crate::list::{Helpers, List, Told, Which};
 use crate::quest::{Quest, Scouts};
 use crate::shown::{Shown, Standing};
 use crate::work::{Did, Ended, Given, Turn, Work};
@@ -63,7 +64,7 @@ pub struct Question {
 
 impl Keeper {
     /// `allows`: what the gate says to a step of what they said
-    /// (`dardo_gate::early::of_words`).
+    /// (`dardo_gate::early::of_words`). Only inside a `LocalSet`, like each [`Job`].
     pub fn new(
         helpers: Helpers,
         scouts: Rc<dyn Scouts>,
@@ -92,6 +93,8 @@ impl Keeper {
         self.tell(&events);
     }
 
+    /// To whoever follows it, counts, looks things up or waits. Also when there is no
+    /// event: one more sentence is none, and the Director has to be asked.
     fn tell(&self, events: &[Event]) {
         let talks = self.list.borrow().is_talking();
         let was_silent = self.silent.get().is_some();
@@ -134,8 +137,12 @@ impl Keeper {
 
 /// What they say. Each does what [`List`] says of its function of that name.
 impl Keeper {
-    pub fn speaks(&self, tongue: Tongue, names: Vec<String>) {
-        self.list.borrow_mut().speaks(tongue, names);
+    pub fn speaks(&self, tongue: Tongue) {
+        self.list.borrow_mut().speaks(tongue);
+    }
+
+    pub fn knows(&self, names: Vec<String>) {
+        self.list.borrow_mut().knows(names);
     }
 
     pub fn talks(&self) {
@@ -169,8 +176,37 @@ impl Keeper {
         given
     }
 
-    pub fn has_begun(&self) -> bool {
-        self.list.borrow().has_begun()
+    pub fn may_go_whole(&self) -> bool {
+        self.list.borrow().may_go_whole()
+    }
+
+    pub fn has_heard(&self) -> bool {
+        self.list.borrow().has_heard()
+    }
+
+    pub fn goes_on(&self) -> bool {
+        self.list.borrow().goes_on()
+    }
+
+    pub fn came_of(&self, id: Id) {
+        self.change(|list| {
+            list.came_of(id);
+            vec![]
+        });
+    }
+
+    pub fn not_yet(&self, id: Id) {
+        self.change(|list| list.not_yet(id));
+    }
+
+    pub fn leaves(&self) {
+        self.change(List::leaves);
+    }
+
+    /// Waits until they have finished and there is something that they have not seen.
+    pub async fn untold(&self) -> Vec<(Id, Told)> {
+        let untold = || Some(self.list.borrow_mut().untold()).filter(|untold| !untold.is_empty());
+        wait_until(&self.news, untold).await
     }
 
     pub fn stops(&self) {
@@ -193,9 +229,10 @@ impl Keeper {
     fn asks(&self) -> Option<Question> {
         let mut list = self.list.borrow_mut();
         let asked = list.asks()?;
+        let (entries, sentences) = list.told();
         Some(Question {
-            entries: list.entries().to_vec(),
-            sentences: list.heard().to_vec(),
+            entries,
+            sentences,
             refused: asked.refused,
             finished: asked.finished,
         })
@@ -209,13 +246,16 @@ impl Keeper {
         self.change(List::answered);
     }
 
-    /// They may have stopped everything meanwhile, or all of it went to one hand. Then
-    /// nobody waits for that answer, and the next question goes out as always.
     pub fn lost(&self) {
-        self.change(|list| match list.is_asked() {
-            true => list.lost(),
-            false => vec![],
-        });
+        self.change(List::lost);
+    }
+
+    /// Waits until nobody waits for the answer to the last question any more: it is over,
+    /// or they have stopped everything, or said more.
+    pub async fn needs_no_answer(&self) {
+        let last = self.list.borrow().is_asked();
+        let is_over = || last.is_none() || self.list.borrow().is_asked() != last;
+        wait_until(&self.news, || is_over().then_some(())).await;
     }
 
     /// Waits until they begin to talk the next time.
@@ -274,7 +314,7 @@ impl Keeper {
         self.change(List::takes_up);
     }
 
-    /// Something that they said or typed is not over.
+    /// Something of what they said or typed goes on by itself, or they talk.
     pub fn is_open(&self) -> bool {
         self.list.borrow().has_open()
     }
@@ -326,5 +366,13 @@ impl Work for Keeper {
 
     fn order(&self, id: Id) -> u32 {
         self.list.borrow().get(id).map_or(0, |entry| entry.order)
+    }
+
+    fn ran(&self, id: Id) -> Vec<LineId> {
+        self.list.borrow().get(id).map_or(vec![], |entry| entry.ran.clone())
+    }
+
+    fn goes_out(&self, id: Id) -> bool {
+        self.list.borrow().goes_out(id)
     }
 }

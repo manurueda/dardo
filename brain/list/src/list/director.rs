@@ -1,118 +1,33 @@
-//! What the Director is asked, and what becomes of its lines.
+//! What becomes of the lines of the Director.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
-use dardo_gate::early::Early;
-use dardo_kernel::Sentence;
+use dardo_gate::early::{Early, Way};
 use dardo_writer::{Said, Text, Unsaid};
 
-use super::hands::begins_again;
 use super::{List, News, Then, goes_back_first, has_asked, one};
 use crate::entry::{By, Entry, Hold, Id, State, What};
 use crate::event::Event;
 use crate::line::{Line, Part, Step};
 use crate::quest::Quest;
 
-/// That the Director has to be asked now, with all that was heard and what is on
-/// the list.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Asked {
-    /// They have finished: nothing more comes.
-    pub finished: bool,
-    /// Its lines that were not taken, and why.
-    pub refused: Vec<String>,
-}
-
-/// The question that it answers now.
-#[derive(Debug, Default)]
-pub(super) struct Asking {
-    /// The last sentence of it.
-    until: u64,
-    /// Some are new in it. Else it is asked once more about the same.
-    is_new: bool,
-    /// They have finished and nothing else is in it: it only has to say whether what
-    /// waits may go out.
-    is_last: bool,
-    /// The entries that it was told of.
-    told: BTreeSet<Id>,
-    /// The numbers that it gave to others, and the ones that these have.
-    called: BTreeMap<Id, Id>,
-}
-
 impl List {
-    /// Whether it has to be asked now. From then on it is, until it has `answered`
-    /// or is `lost`.
-    pub fn asks(&mut self) -> Option<Asked> {
-        if self.asking.is_some() {
-            return None;
-        }
-        let asked = self.question()?;
-        self.is_corrected |= asked.finished && !asked.refused.is_empty();
-        self.knows_the_end = asked.finished;
-        self.refused.clear();
-        self.asked += 1;
-        let new = self.heard.iter().map(|sentence| sentence.number);
-        let new: Vec<u64> = new.filter(|number| *number > self.answered).collect();
-        let is_new = !new.is_empty();
-        if is_new {
-            self.last_new = new;
-        }
-        self.asking = Some(Asking {
-            until: self.last_heard(),
-            is_new,
-            is_last: asked.finished && asked.refused.is_empty() && !is_new,
-            told: self.entries.iter().map(|entry| entry.id).collect(),
-            called: BTreeMap::new(),
-        });
-        Some(asked)
-    }
-
-    /// Somebody waits for its answer.
-    pub(crate) fn is_asked(&self) -> bool {
-        self.asking.is_some()
-    }
-
-    /// Nobody has to answer these any more, or `instead` stands for them. An answer
-    /// to nothing else is for nobody, nor is what was wrong with it.
-    pub(super) fn asks_no_more(&mut self, gone: &[u64], instead: Option<u64>) {
-        let before = self.last_new.len();
-        self.last_new.retain(|number| !gone.contains(number));
-        if self.last_new.len() == before {
-            return;
-        }
-        self.last_new.extend(instead);
-        if self.last_new.is_empty() {
-            self.asking.take_if(|asking| asking.is_new);
-            self.refused.clear();
-        }
-    }
-
     /// One line of its answer. `allows`: what the gate says to a step of what they
     /// said. A line that cannot be is told to it with the next question.
     pub fn tells(&mut self, line: Line, allows: impl Fn(&str, &str) -> Early) -> Vec<Event> {
-        if self.asking.is_none() {
+        let Some(asking) = &self.asking else {
             return vec![];
+        };
+        if let Some(whole) = asking.whole {
+            return self.is_a_part(whole, line, &allows);
         }
         if line == Line::Wait {
             self.waited = Some(self.asked);
         }
         let about = line.about();
-        let done = match line {
-            Line::Now(number, step) => self.writes(number, step.into(), true, &allows),
-            Line::Ready(number, step) => self.writes(number, step.into(), false, &allows),
-            Line::Find(number, quest) => self.writes(number, What::Find(quest), true, &allows),
-            Line::Text(number, to) => {
-                let text = Text::new(self.tongue);
-                self.writes(number, What::Text { to, text }, true, &allows)
-            }
-            Line::Add(number, part) => self.adds_to(number, part),
-            Line::Change(number, step) => self.known(number).and_then(|id| self.changes(id, step, &allows)),
-            Line::Mend(number, piece, words) => {
-                self.writes_into(number, None, |text, from, said| text.change(piece, &words, from, said))
-            }
-            Line::Undo(number) => self.known(number).map(|id| self.undo(id)),
-            Line::UndoAll => Ok(self.undo_all()),
-            Line::Wait | Line::Done => Ok(vec![]),
+        let done = match about.and_then(|number| self.is_of_a_whole(number)) {
+            Some(id) => self.says_more(id, &line, &allows),
+            None => self.follows(line, &allows),
         };
         match done {
             Ok(events) => {
@@ -129,92 +44,71 @@ impl List {
         }
     }
 
-    /// Its answer is over.
-    pub fn answered(&mut self) -> Vec<Event> {
-        let waits = self.waited == Some(self.asked);
-        if let Some(asking) = self.asking.take() {
-            self.answered = asking.until;
-            if asking.is_last && self.knows_the_end && !waits {
-                self.waited = None;
+    fn follows(&mut self, line: Line, allows: &impl Fn(&str, &str) -> Early) -> Result<Vec<Event>, String> {
+        match line {
+            Line::Now(number, step) => self.writes(number, step.into(), true, allows),
+            Line::Ready(number, step) => self.writes(number, step.into(), false, allows),
+            Line::Find(number, quest) => self.writes(number, What::Find(quest), true, allows),
+            Line::Text(number, to) => {
+                let text = Text::new(self.tongue);
+                self.writes(number, What::Text { to, text }, true, allows)
+            }
+            Line::Add(number, part) => self.adds_to(number, part),
+            Line::Change(number, step) => self.known(number).and_then(|id| self.changes(id, step, allows)),
+            Line::Mend(number, piece, words) => {
+                self.writes_into(number, None, |text, from, said| text.change(piece, &words, from, said))
+            }
+            Line::Undo(number) => self.known(number).map(|id| self.undo(id)),
+            Line::UndoAll => Ok(self.undo_all()),
+            Line::Wait | Line::Done => Ok(vec![]),
+        }
+    }
+
+    /// The entry with that number, when one hand does all that they said there.
+    fn is_of_a_whole(&self, number: Id) -> Option<Id> {
+        let id = self.known(number).ok()?;
+        self.get(id).is_some_and(is_whole).then_some(id)
+    }
+
+    /// Its hand knows best what it did for their words. So it hears what they say, and
+    /// not what the Director makes of that. It goes back when they want no part of it.
+    fn says_more(&mut self, id: Id, line: &Line, allows: &impl Fn(&str, &str) -> Early) -> Result<Vec<Event>, String> {
+        if let (Line::Undo(part), Some(entry)) = (line, one(&mut self.entries, id)) {
+            entry.also.retain(|number| number != part);
+            if entry.also.is_empty() {
+                return Ok(self.undo(id));
             }
         }
-        self.is_held = self.knows_the_end && waits;
-        // It had its second try.
-        self.is_lost |= !self.talks && self.is_corrected && !self.refused.is_empty();
-        self.settles(vec![])
-    }
-
-    /// It gave no answer, or not in time. Nothing more of this order begins early,
-    /// and at the end all of their words go to the first Operator.
-    pub fn lost(&mut self) -> Vec<Event> {
-        self.asking = None;
-        self.is_lost = true;
-        self.settles(vec![])
-    }
-
-    /// It has to hear nothing of what was said until now.
-    pub(super) fn is_answered(&mut self) {
-        self.asking = None;
-        self.answered = self.last_heard();
-        (self.waited, self.is_held) = (None, false);
-        self.refused.clear();
-    }
-
-    pub(super) fn last_heard(&self) -> u64 {
-        let last = self.heard.iter().map(|sentence| sentence.number).max();
-        last.unwrap_or(0).max(self.answered)
-    }
-
-    pub(super) fn question(&self) -> Option<Asked> {
-        let finished = !self.talks;
-        let is_new = self.last_heard() > self.answered && !self.is_for_one_alone();
-        let is_unclear = !self.is_held && self.of_this_order().any(|entry| self.is_unclear(entry));
-        let is_wrong = !self.refused.is_empty() && !self.is_corrected;
-        (!self.is_lost && (is_new || finished && (is_unclear || is_wrong))).then(|| Asked {
-            finished,
-            refused: self.refused.clone(),
-        })
-    }
-
-    /// It waits for the end, and they asked to wait after the last line about it, or
-    /// about the text that it sends. So nobody knows yet whether it may go out.
-    fn is_unclear(&self, entry: &Entry) -> bool {
-        let last = |id: &Id| self.spoken_of.get(id).copied();
-        let last = match &entry.what {
-            What::Send(text) => last(&entry.id).max(last(text)),
-            _ => last(&entry.id),
+        let new = self.new_ones();
+        let Some(entry) = self.get(id) else {
+            return Ok(vec![]);
         };
-        let has_waited = self.waited.is_some_and(|waited| last <= Some(waited));
-        has_waited && entry.by == By::Voice && self.waits(entry)
-    }
-
-    /// It does now, or will once its hand has let go of it and it has gone back.
-    fn waits(&self, entry: &Entry) -> bool {
-        let is_another = self.then.get(&entry.id) == Some(&Then::Changed) || self.again.contains(&entry.id);
-        let begins = begins_again(entry, self.by_gate.get(&entry.id));
-        matches!(entry.state, State::Ready(_)) || is_another && begins != State::Now
-    }
-
-    /// One sentence, and nothing else of theirs is left to do: whoever answers one
-    /// today does it as quickly as ever. What a hand asked them is not to do, and
-    /// while nothing else has begun the sentence is for that hand.
-    fn is_for_one_alone(&self) -> bool {
-        let is_asked = self.of_this_order().any(has_asked) && !self.has_begun();
-        let is_new = |sentence: &&Sentence| !is_asked || sentence.number > self.answered;
-        let mut new = self.heard.iter().filter(is_new);
-        let (Some(only), None) = (new.next(), new.next()) else {
-            return false;
+        let What::Whole(words) = &entry.what else {
+            return Ok(vec![]);
         };
-        let theirs = |entry: &Entry| !matches!(entry.by, By::Program(_)) && entry.state.is_open();
-        only.may_change && !self.of_this_order().any(|entry| theirs(entry) && !has_asked(entry))
+        let words = match entry.from.is_empty() {
+            // Of what was left before there are only the words.
+            true => format!("{words} {}", self.words_from(&new)).trim_end().into(),
+            false => {
+                let from: Vec<u64> = entry.from.iter().chain(&new).copied().collect();
+                self.words_from(&from)
+            }
+        };
+        self.becomes(id, What::Whole(words), true, allows)
     }
 
     /// The entry that it means. The error is for it, like all of them here.
-    fn known(&self, number: Id) -> Result<Id, String> {
+    pub(super) fn known(&self, number: Id) -> Result<Id, String> {
         let asking = self.asking.as_ref();
         let called = asking.and_then(|asking| asking.called.get(&number).copied());
-        let told = asking.is_some_and(|asking| asking.told.contains(&number));
-        let id = called.or(told.then_some(number));
+        let is_told = |entry: &&Entry| asking.is_some_and(|asking| asking.told.contains(&entry.id));
+        // One that has parts has their numbers, and its own only if it is one of these.
+        let has_it = |entry: &&Entry| match entry.also.is_empty() {
+            true => entry.id == number,
+            false => entry.also.contains(&number),
+        };
+        let told = self.entries.iter().filter(is_told).find(has_it);
+        let id = called.or(told.map(|entry| entry.id));
         id.filter(|id| self.get(*id).is_some())
             .ok_or_else(|| format!("{number}: there is no {number} on the list"))
     }
@@ -228,10 +122,15 @@ impl List {
     }
 
     /// What the gate says to its words holds each time that it begins.
-    fn heeds(&mut self, id: Id, state: &State) {
+    fn heeds(&mut self, id: Id, what: &What, state: &State, allows: &impl Fn(&str, &str) -> Early) {
         match state {
             State::Ready(Hold::Gate(why)) => self.by_gate.insert(id, *why),
             _ => self.by_gate.remove(&id),
+        };
+        let plays = |step: &str| allows(&self.said(), step) == Early::Yes(Way::Plays);
+        match what {
+            What::Do(step) if *state == State::Now && plays(step) => self.plays.insert(id),
+            _ => self.plays.remove(&id),
         };
     }
 
@@ -248,8 +147,8 @@ impl List {
             return self.becomes(id, what, is_early, allows);
         }
         let state = self.begins_as(&what, is_early, allows);
-        let id = self.push(By::Voice, what, state.clone(), self.last_new.clone());
-        self.heeds(id, &state);
+        let id = self.push(By::Voice, what.clone(), state.clone(), self.last_new.clone());
+        self.heeds(id, &what, &state, allows);
         if let Some(asking) = &mut self.asking {
             asking.called.insert(number, id);
         }
@@ -271,7 +170,7 @@ impl List {
         }
     }
 
-    fn begins_as(&self, what: &What, is_early: bool, allows: &impl Fn(&str, &str) -> Early) -> State {
+    pub(super) fn begins_as(&self, what: &What, is_early: bool, allows: &impl Fn(&str, &str) -> Early) -> State {
         match what {
             What::Find(_) | What::Text { .. } => State::Now,
             What::Do(step) if is_early => match allows(&self.said(), step) {
@@ -293,7 +192,6 @@ impl List {
                     "CHANGE {id}: {id} is a text. TEXT {id} to … says where it goes, and CHANGE {id} s… its words"
                 ));
             }
-            (What::Whole(_), Step::Do(words)) => What::Whole(words),
             (What::Find(quest), Step::Do(asks)) => What::Find(Quest {
                 asks,
                 within: quest.within,
@@ -341,9 +239,12 @@ impl List {
         }
 
         let (order, new) = (self.order, self.new_ones());
+        if self.is_on_trial(id) {
+            self.stands_by_itself();
+        }
         self.comes_off(id);
         self.tell(id, News::Changes);
-        self.heeds(id, &state);
+        self.heeds(id, &what, &state, allows);
         let Some(entry) = one(&mut self.entries, id) else {
             return Ok(vec![]);
         };
@@ -438,7 +339,7 @@ impl List {
 }
 
 /// `new`, without what is there already.
-fn add_new(all: &mut Vec<u64>, new: Vec<u64>) {
+pub(super) fn add_new<T: PartialEq>(all: &mut Vec<T>, new: Vec<T>) {
     for number in new {
         if !all.contains(&number) {
             all.push(number);
@@ -448,4 +349,9 @@ fn add_new(all: &mut Vec<u64>, new: Vec<u64>) {
 
 fn is_text(what: &What) -> bool {
     matches!(what, What::Text { .. })
+}
+
+/// One hand does all that they said there.
+fn is_whole(entry: &Entry) -> bool {
+    entry.by == By::Voice && matches!(entry.what, What::Whole(_))
 }
