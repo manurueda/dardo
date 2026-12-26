@@ -214,8 +214,8 @@ pub(super) const ACTS: &[(Act, Cells)] = &[
          posta questo|postare|postalo|postala|twitta|twittare|carica … sul sito|carica … online|carica … su instagram|\
          metti … online|metti … in rete|metti … sul sito",
         "publica|publicar|publique|publiques|partilha|partilhar|partilhe|compartilha|compartilhar|compartilhe|posta a|\
-         posta o|posta as|posta os|posta isso|posta essa|posta esse|posta no|posta na|postar|poste|tuíta|tuitar|sobe … para o site|\
-         sobe … pro site|sobe … pro instagram|carrega … para o site|\
+         posta o|posta as|posta os|posta isso|posta essa|posta esse|posta no|posta na|postar|poste|tuíta|tuitar|\
+         sobe … para o site|sobe … pro site|sobe … pro instagram|carrega … para o site|\
          faz upload|fazer upload|faça upload|põe … no ar|coloca … no ar",
         "publiceer|publiceren|publiceert|deel de|deel het|deel dit|deel deze|deel mijn|deel een|deel ze|delen|post de|\
          post het|post dit|post deze|post een|posten|plaats … online|plaats een bericht|zet … online|zet … online op|\
