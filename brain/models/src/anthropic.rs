@@ -61,7 +61,7 @@ impl Anthropic {
                     Said::Nothing => {}
                 }
             }
-            Err(ModelError::other("Anthropic stream ended before message_stop"))?;
+            Err(self.endpoint.broke_off("Anthropic stream ended before message_stop"))?;
         }
     }
 }

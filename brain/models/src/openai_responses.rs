@@ -68,7 +68,7 @@ impl OpenAiResponses {
                     _ => {}
                 }
             }
-            Err(ModelError::other(format!("{whose} Responses: the stream ended too early")))?;
+            Err(self.endpoint.broke_off(format!("{whose} Responses: the stream ended too early")))?;
         }
     }
 }

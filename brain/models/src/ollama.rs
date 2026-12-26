@@ -95,7 +95,7 @@ impl Ollama {
                     return;
                 }
             }
-            Err(ModelError::other(format!("{}: the stream ended too early", self.endpoint.whose())))?;
+            Err(self.endpoint.broke_off(format!("{}: the stream ended too early", self.endpoint.whose())))?;
         }
     }
 }

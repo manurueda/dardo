@@ -104,6 +104,11 @@ impl Endpoint {
         self.http.post_json(request).await.map_err(|e| self.failed(e))
     }
 
+    /// Of a reply that ended before they said that it was over.
+    pub fn broke_off(&self, message: impl AsRef<str>) -> ModelError {
+        ModelError::other(message).means(Trouble::BrokeOff { of: self.whose() })
+    }
+
     /// With what is known of it besides its words.
     fn failed(&self, e: HttpError) -> ModelError {
         let trouble = match e.problem {
@@ -206,9 +211,44 @@ pub fn count(tokens: &Cell<Option<u64>>, usage: &Value, parts: &[&str]) {
 
 #[cfg(test)]
 mod tests {
+    use dardo_http::testing::StubServer;
     use dardo_providers::find;
+    use serde_json::json;
 
     use super::*;
+    use crate::testing::{events, lines, made, reply_to};
+
+    /// Of each protocol that says when a reply is over.
+    #[tokio::test]
+    async fn a_reply_without_its_end_has_broken_off() {
+        let delta = json!({"type": "text_delta", "text": "wait"});
+        for (spec, key, of, half) in [
+            (
+                "anthropic:m",
+                "ANTHROPIC_API_KEY",
+                "Anthropic",
+                events(&[json!({"type": "content_block_delta", "delta": delta})]),
+            ),
+            (
+                "openai:m",
+                "OPENAI_API_KEY",
+                "OpenAI",
+                events(&[json!({"type": "response.output_text.delta", "delta": "wait"})]),
+            ),
+            (
+                "ollama:m",
+                "OLLAMA_API_KEY",
+                "Ollama",
+                lines(&[json!({"message": {"content": "wait"}, "done": false})]),
+            ),
+        ] {
+            let server = StubServer::start([half]);
+            let model = made(spec, server.url("/v1"), &[(key, "k")]);
+            let e = reply_to(&*model, "go", &[], &StreamTiming::start()).await.unwrap_err();
+            assert_eq!(e.trouble, Some(Trouble::BrokeOff { of }), "{e}");
+            assert_eq!(e.cause, Cause::Other, "nobody asks again by itself");
+        }
+    }
 
     /// Everybody finds a service at its own address, so there it is the model.
     #[test]

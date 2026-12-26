@@ -324,9 +324,11 @@ impl ModelError {
         let says = &texts.gave_up;
         if let Some(trouble) = &self.trouble {
             let told = trouble.told(texts);
-            return match self.cause {
-                // Their own words may know more of it.
-                Cause::Status { .. } => texts.writing.sentences(&told, &self.failed(texts)),
+            return match (self.cause, trouble) {
+                // Their own words may know more of it, such as until when there is no more.
+                (Cause::Status { .. }, _) | (_, Trouble::NoMore { wait: None, .. }) => {
+                    texts.writing.sentences(&told, &self.failed(texts))
+                }
                 _ => told,
             };
         }
@@ -397,6 +399,10 @@ mod tests {
     #[test]
     fn says_what_the_user_can_do_and_then_why_it_failed() {
         let busy = |code, why| ModelError::status(code, None, why);
+        let limit = |wait| {
+            let of = "Claude Code";
+            ModelError::other("You've hit your limit · resets 3pm").means(Trouble::NoMore { of, wait })
+        };
         for (error, told) in [
             (
                 busy(401, "no such key"),
@@ -424,6 +430,15 @@ mod tests {
             (
                 busy(402, "HTTP 402").means(Trouble::NoMore { of: "Groq", wait: None }),
                 "Groq gives you no more for now. Try again later, or take another model. The model failed: HTTP 402",
+            ),
+            (
+                limit(None),
+                "Claude Code gives you no more for now. Try again later, or take another model. The model failed: \
+                 You've hit your limit · resets 3pm",
+            ),
+            (
+                limit(Some(7200)),
+                "Claude Code gives you no more for now. Try again in 2 hours.",
             ),
             (
                 ModelError::network("reset").means(Trouble::Unreached { of: "Groq" }),
