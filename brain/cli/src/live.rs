@@ -47,7 +47,6 @@ pub async fn call(
         phrases: config.phrases.clone(),
         silence: silence(config),
         finder: parts.finder,
-        tongue: parts.tongue,
         past: parts.past,
     };
     let live = Live::start(parts).await.map_err(|e| e.to_string())?;

@@ -62,5 +62,6 @@ has too little room. How well Dardo does depends on the model: tell us which one
 
 The same can be said with variables, which count before what you chose there:
 `DARDO_PROVIDER=openai-compatible:MODEL`, `DARDO_OPENAI_COMPATIBLE_BASE_URL` and
-`OPENAI_COMPATIBLE_API_KEY`. On Windows `setx NAME "value"` sets one for every program that starts after
-that, on Linux `export NAME=value` for the terminal that you are in.
+`OPENAI_COMPATIBLE_API_KEY`. On Windows `setx NAME "value"` sets one for every window that you open after
+that, so open a new Command Prompt and start Dardo there. On Linux `export NAME=value` sets it for the
+terminal that you are in.

@@ -14,6 +14,7 @@ use dardo_gate::Reply as Says;
 use dardo_kernel::config::SpokenShortcut;
 use dardo_kernel::testing::{Reply, ScriptedModel, ScriptedRecognizer};
 use dardo_language::ENGLISH;
+use dardo_text::tongue::Tongue;
 use tokio::task::LocalSet;
 
 use super::*;
@@ -63,6 +64,7 @@ impl Call {
         replies: impl IntoIterator<Item = R>,
     ) -> Call {
         let world = World::new();
+        world.desk.tongue.set(tongue);
         let model = ScriptedModel::new(replies);
         let phrases = Phrases::default();
         let parts = Parts {
@@ -72,7 +74,6 @@ impl Call {
             phrases: phrases.clone(),
             silence: Duration::from_millis(500),
             finder: world.finder(),
-            tongue,
             past: past.clone(),
         };
         let live = Live::start(parts).await.unwrap();

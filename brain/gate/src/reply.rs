@@ -9,7 +9,9 @@ use crate::asks_first::besides_no_questions;
 use crate::effect::Effects;
 use crate::rows::says_ja;
 use crate::spoken::plain;
-use crate::yes_or_no::{agrees, agrees_to_send, is_at_it, is_neither, lets_go, says_done, says_to_pay, says_to_send};
+use crate::yes_or_no::{
+    agrees, agrees_to_send, is_at_it, is_neither, lets_go, says_done, says_escape, says_to_pay, says_to_send,
+};
 
 /// A line that waits for the user.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -103,7 +105,7 @@ impl Question {
             is_to_this(Question::is_yes).then_some(Reply::Yes)
         } else if words.is_empty() || is_neither(words) || self.says_too_little(words) {
             None
-        } else if is_no(words) || self.is_on_its_button(words, |says| says.leave) {
+        } else if is_no(words) || says_escape(words) || self.is_on_its_button(words, |says| says.leave) {
             Some(Reply::No)
         } else {
             // "Envíalo" is to this as well, and it deletes.
@@ -170,9 +172,14 @@ impl Question {
         self.matter == Matter::Theirs && self.reply(words, None) == Some(Reply::No)
     }
 
-    /// All that they said leaves this as it is, or lets it go.
+    /// All that they said is for this alone, whatever has become of it while they talked: it leaves it as it is, lets it
+    /// go, or takes it back with "escape", which is no key then.
     pub fn stays_or_goes(&self, words: &str) -> bool {
-        self.is_yes(words) || self.is_yes_to_all(words) || is_neither(words) || self.says_too_little(words)
+        self.is_yes(words)
+            || self.is_yes_to_all(words)
+            || is_neither(words)
+            || self.says_too_little(words)
+            || says_escape(words)
     }
 }
 
@@ -630,6 +637,49 @@ mod tests {
         }
         let german = question("ask_2", Tongue::chosen("de", &[]));
         assert_eq!(german.reply("Ja.", Some(&german)), Some(Reply::Yes));
+    }
+
+    /// It takes the card away, as its button "No" does. Where nothing waits it is a key, so whoever asks there hears of
+    /// no answer.
+    #[test]
+    fn escape_is_a_no_to_whatever_waits_and_to_nothing_else() {
+        let messages = [false, true].map(|talked_since| Matter::Messages { talked_since });
+        let matters = [Matter::Line, Matter::Money, Matter::Theirs]
+            .into_iter()
+            .chain(messages);
+        let asks = |name: &str, by_itself, matter| Question {
+            name: name.into(),
+            by_itself,
+            matter,
+            ..Question::default()
+        };
+        for (matter, by_itself) in matters.flat_map(|matter| [(matter, false), (matter, true)]) {
+            let (now, before) = (asks("ask_2", by_itself, matter), asks("ask_1", by_itself, matter));
+            for words in [
+                "Escape.",
+                "escape",
+                "Esc",
+                "Escape, please.",
+                "Vale, escape, gracias.",
+                "No, escape!",
+                "Escape, bitte.",
+                "エスケープ",
+                "エスケープ、お願いします。",
+                "이스케이프",
+                "이스케이프, 부탁해요.",
+            ] {
+                for seen in [Some(&now), Some(&before), None] {
+                    assert_eq!(now.reply(words, seen), Some(Reply::No), "{words}: {now:?}");
+                }
+                assert!(now.stays_or_goes(words), "{words}: {now:?}");
+                assert!(!is_no(words) && !is_an_answer(words) && !is_yes_or_no(words), "{words}");
+            }
+            for words in ["press escape", "pulsa escape", "escape the room", "The Great Escape"] {
+                let other = by_itself.then(|| Reply::Else(words.into()));
+                assert_eq!(now.reply(words, Some(&now)), other, "{words}: {now:?}");
+                assert!(!now.stays_or_goes(words), "{words}: {now:?}");
+            }
+        }
     }
 
     /// They read it aloud from the card.
