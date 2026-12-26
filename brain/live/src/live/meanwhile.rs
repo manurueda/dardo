@@ -33,6 +33,7 @@ use crate::thinking::BLINK;
 /// What the model hears of the lines that did not run any more.
 const THEY_STOPPED: &str = "not run: the user said stop";
 const THEY_PRESSED: &str = "not run: the user stopped it";
+const IT_WAITED: &str = "not run: it waited, and comes again";
 const IT_ENDED: &str = "not run: the conversation ended";
 
 /// `talk` is the conversation without a list, and what is the same there is done there.
@@ -140,8 +141,7 @@ impl Alongside {
             // Nobody may wait for it any more.
             let _ = leaves.send(());
         }
-        // They have seen how it ended, and what they say next is something new.
-        self.heeds.came_of();
+        self.heeds.rests();
         let talk = &mut self.talk;
         // The hand was at something else since, and they were told the question only now.
         talk.mind.history.asks |= self.heeds.is_asked();
@@ -440,7 +440,7 @@ impl Alongside {
                         heeds.they_talk();
                         *leaves = None;
                         sounds.ears.is_patient = gives_time.get();
-                        heeds.is_theirs = user.asked.is_some() || gives_time.get();
+                        heeds.is_theirs = user.asked.is_some() || gives_time.get() && heeds.is_about_that();
                         holds = gives_time.get() || user.is_at_theirs();
                         None
                     }
@@ -560,6 +560,12 @@ impl Alongside {
                     self.stops();
                 }
                 self.ends(end).await
+            }
+            // It only waited for the model itself, so they do not speak of that. Asked now, the model would do these words
+            // before what stands on the list already.
+            Left::Listens { said, .. } if talk.mind.waits() && heeds.on_the_list => {
+                operator.breaks_off(&mut talk.mind, IT_WAITED);
+                self.they_pause(said, false)
             }
             Left::Listens { said, asked } => {
                 talk.user.interrupted = operator.listens(&mut talk.mind, asked);
