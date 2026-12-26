@@ -33,10 +33,7 @@ In Rust geschrieben
 MIT-Lizenz
 
 ## top.film
-Dardo erledigt vier Dinge, um die er in einem Atemzug gebeten wurde. Sie stehen als Liste oben rechts auf dem Bildschirm, und was erledigt ist, wird durchgestrichen
-
-## top.drawing
-Das ist eine Zeichnung. Der Film, ohne Schnitt und mit laufender Uhr, kommt als Nächstes.
+So sieht Dardo auf einem Mac aus. Die anderen Apps sind erfunden. Eine Aufnahme ohne Schnitt, mit laufender Uhr, kommt als Nächstes.
 
 ## what.text
 Dardo ist ein Open-Source-Agent für deinen Computer, mit dem du redest. Er hört dich über eine Spracherkennung, die auf deinem eigenen Mac läuft, und er denkt mit dem Claude- oder ChatGPT-Abo, das du schon hast, oder mit deinem eigenen Modell.

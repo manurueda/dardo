@@ -33,10 +33,7 @@ Written in Rust
 MIT licence
 
 ## top.film
-Dardo does four things that were asked for in one breath. They are a list at the top right of the screen, and what is done is crossed off
-
-## top.drawing
-This is a drawing. The film, in one take and with a clock, comes next.
+This is how Dardo looks on a Mac. The other apps are made up. A recording in one take, with a clock, comes next.
 
 ## what.text
 Dardo is an open-source agent for your computer that you talk to. It hears you with a speech model on your own Mac, and it thinks with the Claude or ChatGPT plan you already have, or with a model of your own.
