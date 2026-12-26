@@ -3,7 +3,7 @@
 //! "Payment method", "Pay faster next time" and "Google Pay" are words for money, and no money goes out where nothing
 //! else is said. What else a dialog can say has no end: "Extend your parking", "Total CHF 12.90", "This card was not
 //! accepted". So nobody looks for that here. All that a form says is on a list, and a dialog with one word more is
-//! something else.
+//! something else. So is one that begins with something else than the card: "Mobile data. Payment method".
 
 use std::sync::LazyLock;
 
@@ -14,47 +14,92 @@ use crate::spoken::plain;
 use crate::word_tables::form::{self as tables, Form};
 use crate::words::{amounts, before_an_amount};
 
-/// All of it stands on the form of a card, in one of the languages of the tables. Nothing at all does, too.
+/// All of it stands on the form of a card, in one of the languages of the tables, and it begins with that card or with
+/// a way to pay. Nothing at all does, too.
 pub(crate) fn is_of_a_form(text: &str) -> bool {
-    static SAYS: LazyLock<Vec<Regex>> = LazyLock::new(|| each(|form| form.says.to_vec()));
-    says_only(&SAYS, text)
+    static SAYS: LazyLock<Vec<Regex>> = LazyLock::new(|| {
+        let of = |form: &Form| {
+            let begins = [tables::WALLETS, form.is_about].concat().join("|");
+            format!("(?:(?:{begins}){NEXT}{})?", any_of(&[form.is_about, form.says]))
+        };
+        tables::FORMS.iter().map(|form| all_of(&of(form))).collect()
+    });
+    match without_its_total(text) {
+        Some(text) => is_of_a_wallet(&text) && is_one(&SAYS, &text),
+        None => is_one(&SAYS, text),
+    }
 }
 
-/// The same, or it asks whether to end or to delete something: "Cancel your plan? Your payment method is deleted, too."
-/// What that costs is not on the list.
+/// All of it stands on such a form, or it asks whether to end or to delete something: "Cancel your plan? Your payment
+/// method is deleted, too." What that costs is not on the list.
 pub(crate) fn is_of_an_end(text: &str) -> bool {
-    static SAYS: LazyLock<Vec<Regex>> = LazyLock::new(|| each(|form| [form.says, form.ends].concat()));
-    says_only(&SAYS, text)
+    static SAYS: LazyLock<Vec<Regex>> = LazyLock::new(|| {
+        let of = |form: &Form| any_of(&[form.is_about, form.says, form.ends]);
+        tables::FORMS.iter().map(|form| all_of(&of(form))).collect()
+    });
+    is_one(&SAYS, text)
 }
 
-fn each(says: impl Fn(&Form) -> Vec<&'static str>) -> Vec<Regex> {
-    let all = |form: &Form| {
-        let pieces = [tables::ON_ANY, &says(form)].concat().join("|");
-        // No sign of a currency is one between two words.
-        let between = r"[^\p{L}\p{N}\p{Sc}%]";
-        build(&format!("^{between}*(?:(?:{pieces})(?:{between}+|$))*$"))
-    };
-    tables::FORMS.iter().map(all).collect()
+/// What can stand between two words. No sign of a currency can.
+const BETWEEN: &str = r"[^\p{L}\p{N}\p{Sc}%]";
+/// A piece ends here.
+const NEXT: &str = r"(?:[^\p{L}\p{N}\p{Sc}%]+|$)";
+
+/// As many of these as there are, and of what stands on a form in any language.
+fn any_of(pieces: &[&[&str]]) -> String {
+    let pieces = [pieces, &[tables::WALLETS, tables::ON_ANY]].concat().concat().join("|");
+    format!("(?:(?:{pieces}|{}){NEXT})*", tables::E_MAIL)
 }
 
-fn says_only(ways: &[Regex], text: &str) -> bool {
-    let text = plain(&without_its_total(text)).replace('_', " ");
+/// `says`: all of a text, but for the button that closes it before that.
+fn all_of(says: &str) -> Regex {
+    build(&format!("^{BETWEEN}*(?:(?:{}){BETWEEN}+)*{says}$", tables::CLOSES))
+}
+
+fn is_one(ways: &[Regex], text: &str) -> bool {
+    let text = plain(text).replace('_', " ");
     let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
     ways.iter().any(|way| way.is_match(&text))
 }
 
-/// A wallet shows on its own form what the page will cost.
-fn without_its_total(text: &str) -> String {
-    static WALLETS: LazyLock<Regex> = LazyLock::new(|| build(&format!(r"\b(?:{})\b", tables::WALLETS)));
+/// `None`: it does not show one sum, and that as the total.
+fn without_its_total(text: &str) -> Option<String> {
     static TOTAL: LazyLock<Regex> = LazyLock::new(|| build(r"(?i)\btotal\s?:?\s*$"));
     let mut sums = amounts(text);
-    let (sum, before) = (sums.next(), before_an_amount(text));
-    match (sum, sums.next(), TOTAL.find(before)) {
-        (Some(sum), None, Some(total)) if WALLETS.is_match(&plain(text)) => {
-            format!("{} {}", &text[..total.start()], &text[before.len() + sum.len()..])
-        }
-        _ => text.to_owned(),
-    }
+    let sum = sums.next().filter(|_| sums.next().is_none())?;
+    let before = before_an_amount(text);
+    let total = TOTAL.find(before)?;
+    Some(format!(
+        "{} {}",
+        &text[..total.start()],
+        &text[before.len() + sum.len()..]
+    ))
+}
+
+/// A wallet shows on its own form of a card what the page will cost. It says its name, whose it is, and then comes the
+/// card. "Apple Pay, Google Pay, Card" are the ways to pay in a shop, and "Pay securely" stands there, too: "Samsung"
+/// may be the shop.
+fn is_of_a_wallet(text: &str) -> bool {
+    static BEGINS: LazyLock<Regex> = LazyLock::new(|| {
+        let card = tables::FORMS
+            .iter()
+            .flat_map(|form| form.is_about)
+            .copied()
+            .collect::<Vec<_>>()
+            .join("|");
+        let (wallets, mail) = (tables::WALLETS.join("|"), tables::E_MAIL);
+        build(&format!(
+            "^{BETWEEN}*(?:{wallets}){BETWEEN}+(?:{mail}{BETWEEN}+)?(?:{card}){NEXT}"
+        ))
+    });
+    static WALLETS: LazyLock<Vec<Regex>> = LazyLock::new(|| {
+        tables::WALLETS
+            .iter()
+            .map(|wallet| build(&format!(r"\b(?:{wallet})\b")))
+            .collect()
+    });
+    let text = plain(text);
+    BEGINS.is_match(&text) && WALLETS.iter().filter(|wallet| wallet.is_match(&text)).count() == 1
 }
 
 #[cfg(test)]
@@ -72,7 +117,9 @@ mod tests {
         let dialogs = [
             "",
             "Payment method. Card number CVC",
+            "× Close. Add a card. Card number CVC",
             "Add a card. Card number, expiry date, security code. Billing address, ZIP code",
+            "Name on card. Card number. Your data is always encrypted and we never share it.",
             "Google Pay. Your payment info is stored securely. Card number",
             "Save card? To pay faster next time, save your card and billing address to your account.",
             "Google Pay. Add your card and pay faster in every shop. Total: $25.00",
@@ -108,9 +155,13 @@ mod tests {
             "Aggiungi una carta di credito o di debito Numero della carta Scadenza Codice di sicurezza Titolare \
              Indirizzo di fatturazione CAP Città I tuoi dati sono protetti. Annulla Salva e continua",
         ];
-        for says in [is_of_a_form, is_of_an_end] {
-            assert_eq!(those(&dialogs, |dialog| !says(dialog)), [""; 0]);
-        }
+        assert_eq!(those(&dialogs, |dialog| !is_of_a_form(dialog)), [""; 0]);
+        // Whoever deletes something there has nothing to pay in the end.
+        let has_a_total = |dialog: &str| amounts(dialog).next().is_some();
+        assert_eq!(
+            those(&dialogs, |dialog| is_of_an_end(dialog) == has_a_total(dialog)),
+            [""; 0]
+        );
     }
 
     /// Whoever saves a card there may pay with it, and none of these has a word for that which others have as well.
@@ -154,7 +205,14 @@ mod tests {
             "Payment method, 5 %. Card number CVC",
             "Payment method. Card number CVC. Total $25.00",
             "Google Pay. Card number. Total $25.00, then $9.99",
+            "2@9.99. Payment method Card number CVC",
+            // These are the ways to pay in a shop, and "Samsung" may be the shop.
             "Google Pay Card PayPal. Card number CVC. Total $25.00",
+            "Apple Pay Google Pay Card number CVC Total $25.00",
+            "Google Pay Card number CVC Amazon Pay Total $25.00",
+            "Samsung Pay securely Total $499.00 Card number CVC",
+            "Google Pay. Total $25.00. Your phone. Card number CVC",
+            "Google Pay. Card number CVC. Total $25.00. Your phone",
             // In the other languages.
             "Tu método de pago ha caducado. Añade otra tarjeta para seguir con tu servicio. Número de tarjeta CVC",
             "Tu método de pago no es válido. Número de tarjeta CVC",
@@ -189,6 +247,111 @@ mod tests {
         }
         // With a card that they have already one pays.
         assert!(!is_of_a_form("Payment method Visa ending in 4242"));
+    }
+
+    /// Each word of these can stand on a form, and together they are what somebody buys.
+    #[test]
+    fn whatever_begins_with_something_else_than_the_card_is_no_form() {
+        for (form, headings) in [
+            (
+                "Payment method. Card number CVC",
+                &[
+                    "Mobile data",
+                    "Phone number",
+                    "Phone number. Country United States. City",
+                    "Line 2",
+                    "Your phone",
+                    "Your phone will be protected",
+                    "Private and secure online on all your devices",
+                    "Your data is stored securely online",
+                    "Data in Spain",
+                    "Visa United States",
+                    "Discover Spain",
+                    "An address in the United States",
+                    "Your apartment in the city",
+                    "Suite",
+                    "Your cards",
+                    "Pay securely online",
+                    "Your payment method expires. Add another card",
+                    "From account To account Date",
+                    "Company name",
+                ][..],
+            ),
+            (
+                "Método de pago. Número de tarjeta CVC",
+                &[
+                    "Seguro de móvil",
+                    "El seguro de tu móvil",
+                    "Seguro de tu tarjeta",
+                    "Seguro del piso",
+                    "Datos del móvil",
+                    "Datos en España",
+                    "Línea 2",
+                    "Número de teléfono",
+                    "Tu móvil, protegido",
+                    "Seguro y privado en todos tus dispositivos",
+                    "De la cuenta A la cuenta Fecha",
+                    "Vencimiento",
+                    "Tu empresa",
+                    "Tus tarjetas",
+                ],
+            ),
+            (
+                "Moyen de paiement. Numéro de carte",
+                &[
+                    "Données de votre mobile",
+                    "Ligne 2",
+                    "Un portable",
+                    "Votre portable protégé",
+                    "Numéro de téléphone",
+                    "Vos cartes",
+                ],
+            ),
+            (
+                "Zahlungsmethode. Kartennummer",
+                &[
+                    "Ihre Karten",
+                    "Weitere Karten hinzufügen",
+                    "Karten Datum Ort",
+                    "Ihre Nummer",
+                    "Ihre Daten, sicher gespeichert",
+                ],
+            ),
+            (
+                "Forma de pagamento. Número do cartão",
+                &[
+                    "Seguro Cartão Protegido",
+                    "Seguro do celular",
+                    "Seguro do dispositivo",
+                    "Dados do celular",
+                    "Linha 2",
+                    "Da conta Na conta Data de vencimento",
+                ],
+            ),
+            (
+                "Metodo di pagamento. Numero della carta",
+                &["Dati del telefono", "Un telefono", "Telefono protetto", "Il tuo numero"],
+            ),
+        ] {
+            assert!(is_of_a_form(form), "{form}");
+            for heading in headings {
+                assert!(!is_of_a_form(&format!("{heading}. {form}")), "{heading}. {form}");
+            }
+        }
+        // Nor does one of those stand on it anywhere else.
+        for more in [
+            "Mobile data",
+            "Your phone",
+            "Line 2",
+            "Seguro de móvil",
+            "Un portable",
+            "Ihre Karten",
+        ] {
+            assert!(
+                !is_of_a_form(&format!("Payment method. {more}. Card number CVC")),
+                "{more}"
+            );
+        }
     }
 
     #[test]

@@ -593,8 +593,10 @@ pub(crate) const REQUESTS: &[(Effect, &[&str])] = &[
         Effect::Leaves,
         &[
             r"unsubscribe|cancel (?:\w+ ){0,2}(?:subscription|membership|plan|account|order|trial)",
+            r"(?:cancel|stop|pause) (?:\w+ ){0,2}(?:payments?|purchases?|transfers?)",
             "(?:da|dar|des){me} de baja|desuscrib(?:e|ir|as?){me}",
             r"(?:cancel|anul)(?:a|ar|es?) (?:\w+ ){0,2}(?:suscripcion|cuenta|plan|pedido|reserva)",
+            r"(?:cancel|anul|paus)(?:a|ar|es?) (?:\w+ ){0,2}(?:pagos?|compras?|transferencias?)",
         ],
     ),
     (

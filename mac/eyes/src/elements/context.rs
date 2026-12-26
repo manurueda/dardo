@@ -74,7 +74,7 @@ pub(super) fn cut(text: &str, most: usize) -> &str {
 pub(super) fn dialog_text(dialog: &Handle, facts: &Facts) -> String {
     let (words, is_all) = words_in(dialog, facts);
     let some = cut(&words, DIALOG);
-    match words.is_empty() || is_all && some.len() == words.len() {
+    match is_all && some.len() == words.len() {
         true => words,
         false => format!("{some}…"),
     }
@@ -247,6 +247,10 @@ mod tests {
         // Nothing is known of it, and nothing is told.
         let nameless = FakeElement::new("AXSheet").around(&[text(" ")]);
         assert_eq!(told(&nameless), (String::new(), String::new()));
+        // This one has something to say.
+        let silent = text("$25").silent_on("AXRole", Unanswered::NoReply);
+        let nameless = FakeElement::new("AXSheet").around(&[silent]);
+        assert_eq!(told(&nameless), ("…".into(), String::new()));
     }
 
     fn text(says: &str) -> Arc<FakeElement> {

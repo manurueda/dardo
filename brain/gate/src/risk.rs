@@ -107,8 +107,13 @@ impl Case<'_> {
         if is_told && self.on().is_some_and(only_helps_to_write) {
             does.remove(&Effect::Sends);
         }
-        if is_told && meant.is_some_and(|meant| meant.pays_nothing) {
-            does.remove(&Effect::Pays);
+        if let Some(meant) = meant.filter(|_| is_told) {
+            if meant.pays_nothing {
+                does.remove(&Effect::Pays);
+            }
+            if meant.ends_a_payment && !does.contains(&Effect::Deletes) {
+                does.insert(Effect::Leaves);
+            }
         }
         let level = match does.is_empty() {
             true => mild_level(judged, LEVELS),
