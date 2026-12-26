@@ -105,7 +105,9 @@ fn look_for(app: &str) -> Option<Retained<NSImage>> {
 mod tests {
     use super::*;
 
-    const RING: NSRect = area(0.0, 0.0, SIDE, SIDE);
+    fn ring() -> NSRect {
+        area(0.0, 0.0, SIDE, SIDE)
+    }
 
     /// Whether there is ink at the middle of the line, so far around from the top.
     fn is_inked(path: &NSBezierPath, turn: f64) -> bool {
@@ -116,19 +118,19 @@ mod tests {
 
     #[test]
     fn it_fills_from_the_top_as_a_clock_goes() {
-        let quarter = arc(RING, 0.0, 0.25);
+        let quarter = arc(ring(), 0.0, 0.25);
         assert_eq!(
             [0.05, 0.2, 0.35, 0.75, 0.95].map(|turn| is_inked(&quarter, turn)),
             [true, true, false, false, false]
         );
-        let all = arc(RING, 0.0, 1.0);
+        let all = arc(ring(), 0.0, 1.0);
         assert!([0.0, 0.25, 0.5, 0.75].iter().all(|turn| is_inked(&all, *turn)));
-        assert!(!all.containsPoint(RING.mid()), "the app is in it");
+        assert!(!all.containsPoint(ring().mid()), "the app is in it");
     }
 
     #[test]
     fn a_piece_of_it_goes_around() {
-        let piece = arc(RING, 0.5, PIECE);
+        let piece = arc(ring(), 0.5, PIECE);
         assert_eq!(
             [0.45, 0.55, 0.75, 0.85].map(|turn| is_inked(&piece, turn)),
             [false, true, true, false]
