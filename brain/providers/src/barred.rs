@@ -1,5 +1,5 @@
 //! Plans that people pay for and that Dardo may not use, or not as far as anybody
-//! knows. Whoever has one is told why, and what to use instead.
+//! knows. Whoever has one is told why, what to use instead, and where that stands.
 
 use dardo_language::Texts;
 
@@ -13,8 +13,11 @@ pub struct Barred {
     pub plans: &'static [&'static str],
     pub company: &'static str,
     pub why: WhyNot,
-    /// The provider of the table that has models of the same maker, for a key.
+    /// The provider of the table to take with a key: one with models of the same maker,
+    /// or with those of many.
     pub instead: &'static str,
+    /// Of the company's, for a user to open: it says why.
+    pub page: &'static str,
 }
 
 /// What their own terms and pages say.
@@ -22,8 +25,10 @@ pub struct Barred {
 pub enum WhyNot {
     /// No other program may use it.
     NoOthers,
-    /// Only programming tools may, or those that they name.
+    /// Only programming tools may.
     OnlyTools,
+    /// Only programs that they name may.
+    OnlyNamed,
     /// Nothing of a way for others.
     NoWay,
     /// Nothing that settles it, as far as anybody has read.
@@ -31,6 +36,8 @@ pub enum WhyNot {
 }
 
 impl Barred {
+    /// It ends with the address of the page, and nothing is behind that: one can press or
+    /// copy it.
     pub fn told(&self, texts: &Texts) -> String {
         let (says, company) = (&texts.barred, self.company);
         let plans: Vec<String> = self.plans.iter().map(|plan| plan.to_string()).collect();
@@ -38,126 +45,234 @@ impl Barred {
         let why = match self.why {
             WhyNot::NoOthers => says.no_others(company, &plan),
             WhyNot::OnlyTools => says.only_tools(company, &plan),
+            WhyNot::OnlyNamed => says.only_named(company, &plan),
             WhyNot::NoWay => says.no_way(&plan),
             WhyNot::Unclear => says.unclear(&plan),
         };
         let instead = find(self.instead).map_or(self.instead, |provider| provider.name);
-        texts.writing.sentences(&why, &says.with_a_key(instead))
+        let said = texts.writing.sentences(&why, &says.with_a_key(instead));
+        texts.writing.sentences(&said, &says.see(company, self.page))
     }
 }
 
-/// As their terms and pages were on 25 December 2026.
+/// As their terms and pages were on 26 December 2026.
 pub const BARRED: &[Barred] = &[
-    // antigravity.google/terms, 6 b. The Gemini CLI has ended for these plans.
+    // Seven programs may use Ultra, as a trial until 9 January 2027. Pro is for no
+    // other program.
     Barred {
         ids: &["antigravity", "gemini-cli"],
         plans: &["Google AI Pro", "Google AI Ultra"],
         company: "Google",
-        why: WhyNot::NoOthers,
+        why: WhyNot::OnlyNamed,
         instead: "gemini",
+        page: "https://aistudio.google.com/docs/google-ai-plan-in-other-apps",
     },
-    // docs.z.ai/legal-agreement/subscription-terms
+    // One's own programs are ruled out in words.
     Barred {
         ids: &["zai-coding-plan", "glm-coding-plan"],
         plans: &["GLM Coding Plan"],
         company: "Z.ai",
         why: WhyNot::OnlyTools,
         instead: "zai",
+        page: "https://docs.z.ai/legal-agreement/subscription-terms",
     },
-    // alibabacloud.com/help/en/model-studio/token-plan-permissions-and-usage
+    // Any other program gets an error.
     Barred {
-        ids: &["alibaba-coding-plan", "alibaba-token-plan", "qwen-code"],
-        plans: &["Alibaba Coding Plan", "Alibaba Token Plan"],
+        ids: &["alibaba-coding-plan", "qwen-code"],
+        plans: &["Alibaba Coding Plan"],
         company: "Alibaba",
         why: WhyNot::OnlyTools,
         instead: "alibaba",
+        page: "https://www.alibabacloud.com/help/en/model-studio/coding-plan",
     },
-    // Its docs describe the way (docs.grok.com/build/overview). Its terms answer
-    // 403 to a program, so nobody has read them.
+    // Tools for programming and agents, while a person is using them.
     Barred {
-        ids: &["grok-build", "supergrok"],
-        plans: &["SuperGrok", "X Premium"],
+        ids: &["alibaba-token-plan"],
+        plans: &["Alibaba Token Plan"],
+        company: "Alibaba",
+        why: WhyNot::Unclear,
+        instead: "alibaba",
+        page: "https://www.alibabacloud.com/help/en/model-studio/token-plan-permissions-and-usage",
+    },
+    // Cursor became Grok Build on 30 November 2026 and has the same plans. Its terms
+    // answer 403 to a program, so nobody has read them.
+    Barred {
+        ids: &["grok-build", "supergrok", "cursor"],
+        plans: &["SuperGrok", "X Premium", "Cursor"],
         company: "xAI",
-        why: WhyNot::Unclear,
+        why: WhyNot::OnlyNamed,
         instead: "xai",
+        page: "https://docs.grok.com/x-subscription/usage-limits",
     },
-    // legal.mistral.ai/terms/row-consumer-terms, 3 g: nobody builds on it without
-    // their word.
-    Barred {
-        ids: &["vibe", "mistral-vibe"],
-        plans: &["Mistral Vibe"],
-        company: "Mistral",
-        why: WhyNot::Unclear,
-        instead: "mistral",
-    },
-    // kiro.dev/faq: editors for programming, and not what automates.
+    // Editors for programming, and not what automates.
     Barred {
         ids: &["kiro"],
         plans: &["Kiro"],
         company: "Amazon",
         why: WhyNot::OnlyTools,
         instead: "bedrock",
+        page: "https://kiro.dev/faq",
     },
-    // kimi.com/code/docs/en: other programs take the ordinary key.
+    // Agents may, while a person is using them, and the plan is meant for programming.
     Barred {
         ids: &["kimi-code"],
         plans: &["Kimi Code"],
         company: "Moonshot AI",
-        why: WhyNot::OnlyTools,
+        why: WhyNot::Unclear,
         instead: "moonshot",
+        page: "https://www.kimi.com/code/docs/en/",
     },
-    // opencode.ai/docs/go
     Barred {
         ids: &["opencode-go"],
         plans: &["OpenCode Go"],
         company: "OpenCode",
         why: WhyNot::OnlyTools,
         instead: "opencode",
+        page: "https://opencode.ai/docs/go",
     },
-    // cursor.com/docs/cli/acp leads to the page of Grok Build.
     Barred {
-        ids: &["cursor"],
-        plans: &["Cursor"],
-        company: "Cursor",
+        ids: &["augment"],
+        plans: &["Augment"],
+        company: "Augment",
+        why: WhyNot::OnlyTools,
+        instead: "openrouter",
+        page: "https://www.augmentcode.com/legal/professional-terms-of-service",
+    },
+    Barred {
+        ids: &["zed"],
+        plans: &["Zed Pro"],
+        company: "Zed",
+        why: WhyNot::NoOthers,
+        instead: "openrouter",
+        page: "https://zed.dev/terms",
+    },
+    Barred {
+        ids: &["jetbrains-ai"],
+        plans: &["JetBrains AI"],
+        company: "JetBrains",
+        why: WhyNot::NoOthers,
+        instead: "openrouter",
+        page: "https://www.jetbrains.com/legal/docs/terms/jetbrains-ai-platform/",
+    },
+    // Others may start its program, and no page says that the plan pays for it.
+    Barred {
+        ids: &["factory", "droid"],
+        plans: &["Factory Pro", "Factory Plus", "Factory Max"],
+        company: "Factory",
+        why: WhyNot::Unclear,
+        instead: "openrouter",
+        page: "https://factory.com/pricing",
+    },
+    Barred {
+        ids: &["kagi"],
+        plans: &["Kagi Ultimate"],
+        company: "Kagi",
         why: WhyNot::NoWay,
-        instead: "xai",
+        instead: "openrouter",
+        page: "https://help.kagi.com/kagi/plans/ultimate-plan.html",
+    },
+    Barred {
+        ids: &["brave-leo", "leo"],
+        plans: &["Brave Leo Premium"],
+        company: "Brave",
+        why: WhyNot::NoWay,
+        instead: "openrouter",
+        page: "https://brave.com/leo/",
+    },
+    Barred {
+        ids: &["raycast"],
+        plans: &["Raycast Pro"],
+        company: "Raycast",
+        why: WhyNot::NoWay,
+        instead: "openrouter",
+        page: "https://manual.raycast.com/ai",
+    },
+    Barred {
+        ids: &["warp"],
+        plans: &["Warp"],
+        company: "Warp",
+        why: WhyNot::NoWay,
+        instead: "openrouter",
+        page: "https://docs.warp.dev/agents/inference/custom-inference-endpoint/",
+    },
+    // It was Windsurf.
+    Barred {
+        ids: &["devin", "windsurf"],
+        plans: &["Devin"],
+        company: "Cognition",
+        why: WhyNot::NoWay,
+        instead: "openrouter",
+        page: "https://docs.devin.ai/admin/billing/self-serve.md",
+    },
+    // Only its own agent, and not its models.
+    Barred {
+        ids: &["amp"],
+        plans: &["Amp"],
+        company: "Amp",
+        why: WhyNot::NoWay,
+        instead: "openrouter",
+        page: "https://ampcode.com/docs/pricing",
     },
 ];
 
 #[cfg(test)]
 mod tests {
-    use dardo_language::ENGLISH;
+    use dardo_language::{ENGLISH, Written};
 
     use super::*;
 
     #[test]
-    fn whoever_has_such_a_plan_reads_why_and_what_works() {
-        let told = |id: &str| {
-            let plan = BARRED.iter().find(|plan| plan.ids.contains(&id)).unwrap();
-            plan.told(ENGLISH)
-        };
-        for (id, says) in [
+    fn whoever_has_such_a_plan_reads_why_what_works_and_where_that_stands() {
+        let spanish = Written::of("es").unwrap().texts();
+        for (id, texts, says) in [
             (
                 "gemini-cli",
-                "Google does not let other programs use Google AI Pro and Google AI Ultra. Dardo does work with a key \
-                 of Gemini.",
+                ENGLISH,
+                "Google allows Google AI Pro and Google AI Ultra only in programs that it names, and Dardo is none of \
+                 them. Dardo does work with a key of Gemini. What Google says: \
+                 https://aistudio.google.com/docs/google-ai-plan-in-other-apps",
+            ),
+            (
+                "gemini-cli",
+                spanish,
+                "Google solo permite Google AI Pro y Google AI Ultra en los programas que nombra, y Dardo no es uno \
+                 de ellos. Dardo sí funciona con una clave de Gemini. Lo que dice Google: \
+                 https://aistudio.google.com/docs/google-ai-plan-in-other-apps",
             ),
             (
                 "glm-coding-plan",
+                ENGLISH,
                 "Z.ai allows GLM Coding Plan only in programming tools, and Dardo is none. Dardo does work with a key \
-                 of GLM.",
+                 of GLM. What Z.ai says: https://docs.z.ai/legal-agreement/subscription-terms",
             ),
             (
-                "supergrok",
-                "It is not clear yet whether other programs may use SuperGrok and X Premium. Dardo does work with a \
-                 key of Grok.",
+                "kimi-code",
+                ENGLISH,
+                "It is not clear yet whether other programs may use Kimi Code. Dardo does work with a key of Kimi. \
+                 What Moonshot AI says: https://www.kimi.com/code/docs/en/",
             ),
             (
-                "cursor",
-                "There is no documented way for other programs to use Cursor. Dardo does work with a key of Grok.",
+                "zed",
+                ENGLISH,
+                "Zed does not let other programs use Zed Pro. Dardo does work with a key of OpenRouter. What Zed says: \
+                 https://zed.dev/terms",
+            ),
+            (
+                "windsurf",
+                ENGLISH,
+                "There is no documented way for other programs to use Devin. Dardo does work with a key of \
+                 OpenRouter. What Cognition says: https://docs.devin.ai/admin/billing/self-serve.md",
             ),
         ] {
-            assert_eq!(told(id), says);
+            let plan = BARRED.iter().find(|plan| plan.ids.contains(&id)).unwrap();
+            assert_eq!(plan.told(texts), says);
+        }
+    }
+
+    #[test]
+    fn each_has_a_page_that_one_can_open() {
+        for Barred { plans, page, .. } in BARRED {
+            assert!(page.starts_with("https://") && !page.contains(' '), "{plans:?}");
         }
     }
 }

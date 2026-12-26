@@ -96,7 +96,8 @@ pub fn conversation(spec: &str, config: &Config, http: &Http, system: System) ->
 /// knows it.
 pub fn unknown(vendor: &str) -> ConfigError {
     ConfigError::new(match BARRED.iter().find(|plan| plan.ids.contains(&vendor)) {
-        Some(plan) => format!("{} To take that one: dardo use {}", plan.told(ENGLISH), plan.instead),
+        // It ends with an address, which stays alone at the end of its line.
+        Some(plan) => format!("{}\nTo take that one: dardo use {}", plan.told(ENGLISH), plan.instead),
         None => {
             let mut known: Vec<&str> = all().map(|provider| provider.id).chain([FAKE]).collect();
             known.sort_unstable();
@@ -204,12 +205,13 @@ mod tests {
         }
     }
 
+    /// Nothing else is on the line behind the address, so one can press or copy it.
     #[test]
     fn a_plan_that_may_not_be_used_says_why_and_what_may() {
         assert_eq!(
             error("glm-coding-plan:glm-5.3"),
             "Z.ai allows GLM Coding Plan only in programming tools, and Dardo is none. Dardo does work with a key of \
-             GLM. To take that one: dardo use zai"
+             GLM. What Z.ai says: https://docs.z.ai/legal-agreement/subscription-terms\nTo take that one: dardo use zai"
         );
     }
 

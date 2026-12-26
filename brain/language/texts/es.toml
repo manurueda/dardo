@@ -1609,12 +1609,16 @@ charges_again = "{name} cobra la conversación entera otra vez en cada paso."
 no_others = "{company} no deja que otros programas usen {plan}."
 # en: {company} allows {plan} only in programming tools, and Dardo is none.
 only_tools = "{company} permite {plan} solo en herramientas de programación, y Dardo no es una."
+# en: {company} allows {plan} only in programs that it names, and Dardo is none of them.
+only_named = "{company} solo permite {plan} en los programas que nombra, y Dardo no es uno de ellos."
 # en: There is no documented way for other programs to use {plan}.
 no_way = "No hay una forma documentada de que otros programas usen {plan}."
 # en: It is not clear yet whether other programs may use {plan}.
 unclear = "Aún no está claro si otros programas pueden usar {plan}."
 # en: Dardo does work with a key of {name}.
 with_a_key = "Dardo sí funciona con una clave de {name}."
+# en: What {company} says: {page}
+see = "Lo que dice {company}: {page}"
 
 [hearing]
 # en: No speech heard

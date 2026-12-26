@@ -161,6 +161,8 @@ mod tests {
             }
         }
         assert_eq!(find("claude").map(|provider| provider.id), Some("anthropic"));
+        // The key of Mistral is what the plan of Vibe pays for.
+        assert_eq!(find("vibe").map(|provider| provider.id), Some("mistral"));
         assert_eq!(find("nobody"), None);
     }
 

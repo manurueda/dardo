@@ -177,7 +177,7 @@ mod tests {
             ),
             (
                 "supergrok",
-                "It is not clear yet whether other programs may use SuperGrok and X Premium. ",
+                "xAI allows SuperGrok, X Premium and Cursor only in programs that it names, and Dardo is none of them. ",
             ),
             ("nobody", "unknown provider vendor 'nobody'; known: "),
         ] {

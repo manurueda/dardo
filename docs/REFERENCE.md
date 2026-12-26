@@ -300,6 +300,12 @@ Whoever you take does all that Claude does, and gets what Claude would get: your
 text, and pictures of your screen. Your voice stays on your Mac. With a key you pay for each thing that
 Dardo hears and does not know by itself, and nobody has measured yet how well each model does.
 
+Some keys are paid by a plan by the month, among them those of Mistral, Poe and Ollama: `dardo models` has
+them under a title of their own. A server of yours at another address is named with `--at`, as in
+`dardo use ollama --at https://your-server/v1`. An Ollama behind a proxy that lets only `/v1` through is
+taken as `openai-compatible`, and so is whoever is not in the list but speaks Chat Completions:
+`dardo use openai-compatible:MODEL --at ADDRESS`.
+
 `dardo serve` opens the brain for a front end of your own, which talks to it as
 [protocol](../protocol/README.md) says. It takes API keys from its environment, or as `dardo key` saved
 them. What the app does not show can be set in `~/.config/dardo/config.toml`: every setting is in

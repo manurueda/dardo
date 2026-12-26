@@ -376,9 +376,11 @@ pub const HOSTS: &[Provider] = &[
         key: key("poe", "Poe", &["POE_API_KEY"], "https://poe.com/api/keys"),
         thinking: PERHAPS,
         start: Some("Claude-Sonnet-4.6"),
+        by_plan: true,
         ..ROW
     },
-    // docs.nano-gpt.com/api-reference/endpoint/chat-completion.md
+    // docs.nano-gpt.com/api-reference/endpoint/chat-completion.md: a key takes from the
+    // plan what is in it.
     Provider {
         id: "nanogpt",
         also: &["nano-gpt"],
@@ -395,6 +397,7 @@ pub const HOSTS: &[Provider] = &[
         thinking: NONE,
         keeps: asked(r#"{"promptCaching": {"enabled": true, "ttl": "5m"}}"#, "claude"),
         start: Some("meta/muse-ember-1.1"),
+        by_plan: true,
         ..ROW
     },
     // opencode.ai/docs/zen
@@ -457,6 +460,7 @@ pub const HOSTS: &[Provider] = &[
         key: super::OLLAMA_KEY,
         thinking: NONE,
         start: Some("gemma4:31b"),
+        by_plan: true,
         ..ROW
     },
     // docs.baseten.co/inference/model-apis/vision.md. With the same word they send a

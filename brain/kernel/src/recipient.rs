@@ -65,9 +65,11 @@ fn other_company(vendor: &str) -> Option<&'static str> {
     })
 }
 
-/// Who made a model that somebody else passes on: `google/gemini-3.1-flash-lite`.
+/// Who made a model that somebody else passes on: `google/gemini-3.1-flash-lite`. Some name
+/// who runs it for them there, and one of them also where: `azure:global/gpt-6-luna`.
 fn maker(model: &str) -> Option<&'static str> {
     let (maker, _) = model.split_once('/')?;
+    let maker = maker.split_once(':').map_or(maker, |(maker, _)| maker);
     Some(match maker.to_ascii_lowercase().as_str() {
         "google" => "Google",
         "openai" => "OpenAI",
@@ -80,7 +82,7 @@ fn maker(model: &str) -> Option<&'static str> {
         "moonshotai" => "Moonshot AI",
         "z-ai" => "Zhipu AI",
         "amazon" => "Amazon",
-        "microsoft" => "Microsoft",
+        "microsoft" | "azure" => "Microsoft",
         "cohere" => "Cohere",
         _ => return None,
     })
@@ -127,6 +129,9 @@ mod tests {
                 "OpenRouter (Google model)",
             ),
             ("jev:openrouter:typesafe/jev-1.14", "OpenRouter"),
+            // Who runs it for them, and where.
+            ("requesty:azure/gpt-6-luna", "Requesty (Microsoft model)"),
+            ("requesty:azure:global/gpt-6-luna", "Requesty (Microsoft model)"),
             // Asked of the Ollama on this computer, which passes it on.
             ("ollama:gemma4:cloud", "Ollama"),
             ("structured:ollama:gemma4:31b-cloud", "Ollama"),
