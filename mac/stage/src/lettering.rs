@@ -14,8 +14,10 @@ use objc2_app_kit::{
     NSFontWeightRegular, NSFontWeightSemibold, NSTrackingAttributeName,
 };
 use objc2_core_foundation::{CFData, CFDictionary, CFNumber, CFRange, CFRetained, CFString};
-use objc2_core_text::{CTFont, CTFontManagerCreateFontDescriptorFromData, kCTFontWeightTrait};
-use objc2_foundation::{NSArray, NSDictionary, NSMutableAttributedString, NSNumber, NSRange, NSString};
+use objc2_core_text::{
+    CTFont, CTFontManagerCreateFontDescriptorFromData, kCTFontWeightTrait, kCTLanguageAttributeName,
+};
+use objc2_foundation::{NSArray, NSDictionary, NSMutableAttributedString, NSNumber, NSRange, NSString, ns_string};
 
 /// How letters of one size are set.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -310,6 +312,21 @@ fn places(words: &str, is_one: impl Fn(char) -> bool) -> Vec<NSRange> {
     places
 }
 
+/// Whether ” opens in it, as in Swedish, or “ closes, as in German.
+fn turns_its_quotes(words: &str) -> bool {
+    let signs: Vec<char> = words.chars().collect();
+    let is_quote = |at: usize| {
+        let before = at.checked_sub(1).map_or(' ', |before| signs[before]);
+        let is_a_letter_next = signs.get(at + 1).is_some_and(|sign| sign.is_alphanumeric());
+        match signs[at] {
+            '”' => (before.is_whitespace() || before == '(') && is_a_letter_next,
+            '“' => !before.is_whitespace() && !is_a_letter_next,
+            _ => false,
+        }
+    };
+    (0..signs.len()).any(is_quote)
+}
+
 /// A text in that font, and as close as these letters are.
 pub fn written(words: &str, letters: Letters, font: &NSFont) -> Retained<NSMutableAttributedString> {
     let set = NSMutableAttributedString::initWithString(NSMutableAttributedString::alloc(), &NSString::from_str(words));
@@ -322,6 +339,12 @@ pub fn written(words: &str, letters: Letters, font: &NSFont) -> Retained<NSMutab
         for keys in places(words, |sign| KEYS.contains(sign)) {
             let system = NSFont::systemFontOfSize_weight(letters.points, NSFontWeightMedium);
             set.addAttribute_value_range(NSFontAttributeName, &system, keys);
+        }
+        // The system breaks a line after each ” and before each “, unless it is told that the text is in
+        // one of these languages.
+        if turns_its_quotes(words) {
+            let name = &*ptr::from_ref(kCTLanguageAttributeName).cast::<NSString>();
+            set.addAttribute_value_range(name, ns_string!("sv"), all);
         }
         for (is_one, other) in OTHERS {
             let places = places(words, is_one);
@@ -418,6 +441,28 @@ mod tests {
         }
         let wide = |weight| width("ಬಳಸಿ", &font(BODY, weight, false));
         assert!(wide(Weight::Regular) < wide(Weight::Medium) && wide(Weight::Medium) < wide(Weight::Strong));
+    }
+
+    #[test]
+    fn quotes_are_turned_where_the_sign_that_closes_opens() {
+        for turned in [
+            "Säg ”öppna Anteckningar”",
+            "”open Notes“ کہیں",
+            "(”open Notes”)",
+            "Sag „öffne Notizen“.",
+        ] {
+            assert!(turns_its_quotes(turned), "{turned}");
+        }
+        for usual in [
+            "Say “open Notes”, or (“press Save”)",
+            "“메모 열어 줘”라고",
+            "说“打开备忘录”",
+            "«open Notes»",
+            "14” wide",
+            "",
+        ] {
+            assert!(!turns_its_quotes(usual), "{usual}");
+        }
     }
 
     #[test]

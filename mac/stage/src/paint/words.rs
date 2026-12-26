@@ -277,6 +277,32 @@ mod tests {
     use crate::theme::WHITE;
 
     #[test]
+    fn a_quote_stays_with_its_words() {
+        for (text, opens, closes) in [
+            (
+                "Säg ”remember that I like short answers” (kom ihåg att jag gillar korta svar)",
+                '”',
+                '”',
+            ),
+            ("Dardo کی سیٹنگز کے لیے ”open Dardo's settings“ کہیں", '”', '“'),
+            (
+                "Tippe danach „press Save“ oder „press Cancel“: Dardo macht weiter",
+                '„',
+                '“',
+            ),
+        ] {
+            for wide in 120..320 {
+                let lines = Words::new(text, Style::Body, WHITE).lines(f64::from(wide));
+                let is_right = lines.iter().map(|line| line.trim()).all(|line| {
+                    let is_quoted = |sign| line.starts_with(sign) && !line[3..].starts_with(char::is_alphanumeric);
+                    !line.ends_with(&format!(" {opens}")) && line != opens.to_string() && !is_quoted(closes)
+                });
+                assert!(is_right, "{wide}: {lines:?}");
+            }
+        }
+    }
+
+    #[test]
     fn korean_breaks_between_words_and_chinese_anywhere() {
         let lines = |text: &str, wide: f64| Words::new(text, Style::Body, WHITE).lines(wide);
         let korean = "Control 키를 두 번 누르면 음소거, Dardo의 “메모 열어 줘”라고 다시 말하면 해제예요";
