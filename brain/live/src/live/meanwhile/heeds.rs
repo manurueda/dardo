@@ -120,7 +120,7 @@ impl Heeds {
             (Goes::Listens, _) => Some(Left::Listens {
                 asked: self.desk.question().is_some(),
             }),
-            (Goes::On, Asks::Now) if !is_out => Some(Left::Asks { counts: false }),
+            (Goes::On, Asks::Now) if !is_out => Some(Left::Asks),
             (Goes::On, Asks::At(at)) if !is_out => {
                 self.asks_at = Some(at);
                 None
