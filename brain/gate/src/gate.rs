@@ -15,6 +15,7 @@ use futures_util::future::{LocalBoxFuture, ready};
 
 use crate::asked_for::{AskedFor, Objection};
 use crate::draft::may_send;
+use crate::early::{self, Early, Ran, Seen, Way, Why};
 use crate::effect::{Effect, Effects};
 use crate::fields::{in_a_quiet_app, is_password, is_search, is_terminal};
 use crate::harmless::is_harmless;
@@ -163,6 +164,24 @@ pub trait Confirm {
     /// The app that the lines go to, by the name it shows. `None`: nobody knows.
     fn app(&self) -> Option<String> {
         None
+    }
+
+    /// Whether they have said all that they want. Until then only what can be taken back
+    /// runs, and nobody is asked anything. Without this, they have.
+    fn has_finished(&self) -> bool {
+        true
+    }
+
+    /// The number of what they are asking for. What ran early for another one counts no
+    /// longer.
+    fn order(&self) -> u32 {
+        0
+    }
+
+    /// Whether the app puts things back as they were. Without this, nobody does, and before
+    /// their end only those lines run that change nothing.
+    fn takes_back(&self) -> bool {
+        false
     }
 }
 
@@ -315,7 +334,8 @@ impl Gate {
     }
 
     /// The verdict in line order: checked again with the keys held now, asked
-    /// to the user when it must be, and remembered when the line runs.
+    /// to the user when it must be, and remembered when the line runs. While they
+    /// still talk nobody is asked: what cannot be taken back [waits](Verdict::waits).
     pub async fn finalize(&self, cmd: &Command, verdict: Verdict) -> Verdict {
         let mut then = Then {
             sum: verdict.sum.clone(),
@@ -323,6 +343,18 @@ impl Gate {
             can_look: true,
         };
         let (mut verdict, asked_for) = self.in_order(cmd, verdict);
+        if !self.has_finished() {
+            if let Some(why) = self.waits(cmd, &verdict) {
+                return verdict.waiting(why);
+            }
+            // Only what lets go of a button can still ask here or be refused, and that would leave it down.
+            (verdict.action, verdict.unasked) = (Action::Allow, false);
+            let ran = Ran {
+                cmd: cmd.clone(),
+                on: verdict.lands_on.clone(),
+            };
+            self.keyboard.ran_early(self.user.order(), ran);
+        }
         if !verdict.unasked {
             self.user.decided(cmd, &verdict);
         }
@@ -388,6 +420,12 @@ impl Gate {
         self.keyboard.keep_draft();
     }
 
+    /// See [`Confirm::has_finished`]. Until then each line needs a look at what it
+    /// [lands on](Verdict::lands_on) now.
+    pub fn has_finished(&self) -> bool {
+        self.user.has_finished()
+    }
+
     /// The user hears of what could go wrong: they want to, it is another program
     /// that wants it, or it is money or a message of which they always hear.
     pub fn asks(&self) -> bool {
@@ -410,6 +448,32 @@ impl Gate {
     /// By a line that ran or by the user.
     pub fn mouse_held(&self) -> bool {
         self.down(&BTreeSet::new()).mouse()
+    }
+
+    /// Why a line waits until they have finished. While they still talk it goes out only when all
+    /// of this is so, and nothing else lets one pass.
+    fn waits(&self, cmd: &Command, verdict: &Verdict) -> Option<Why> {
+        // What a line holds down comes up whatever happens.
+        if verdict.lets_go {
+            return None;
+        }
+        let (app, held) = (self.user.app(), self.down(&BTreeSet::new()));
+        let before = self.keyboard.early(self.user.order());
+        let seen = Seen {
+            on: &verdict.lands_on,
+            app: app.as_deref(),
+            held: &held,
+            before: &before,
+        };
+        let early = early::of_line(cmd, &seen);
+        // What it would ask is asked after their end: what they still say can change the answer.
+        let asks_nobody = verdict.action == Action::Allow;
+        let is_taken_back = early == Early::Yes(Way::Looks) || self.user.takes_back();
+        match early {
+            Early::Yes(_) if asks_nobody && is_taken_back => None,
+            Early::Yes(_) => Some(verdict.gravest()),
+            Early::Waits(why) => Some(why),
+        }
     }
 
     /// When nobody knows what it does, it may be anything.
@@ -476,7 +540,10 @@ impl Gate {
                     || self.costs(cmd, &asked, does, on, &held)
                     || self.asks_to_send(cmd, &asked, does, on, &held);
                 if !waits && self.is_for_the_model(objection, &asked) {
-                    self.settles(does);
+                    // One that waits for their end is written again after it, and that is no second look.
+                    if self.has_finished() {
+                        self.settles(does);
+                    }
                     return (verdict.unasked(SAID_NO), false);
                 }
                 let reason = format!("{} ({})", verdict.reason, objection.why());
