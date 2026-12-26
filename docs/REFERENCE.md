@@ -126,9 +126,8 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   card. It allows nothing: paying, sending and deleting go by your settings and by what you ask for
   then.
 - **Again and again.** “Every 10 minutes, see whether Ada has written” goes on until she has, or until
-  you say stop, also after a restart. Its ring beside the dart in the menu bar fills until the next
-  time: click it to change or stop it. What it finds comes down at the top right of the screen, with a
-  button that opens the app.
+  you say stop, also after a restart. Its ring beside the dart in the menu bar fills until the next time:
+  click it to change or stop it. What it finds comes down at the top right, with a button for the app.
 - **A long request** has a bar at the top right of the screen: the step that it is at, and how many
   there are. The list of all of them hangs from it for a moment at the start. Press the bar to see it
   again, and once more to put it away.
