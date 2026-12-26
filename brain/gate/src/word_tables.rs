@@ -6,6 +6,7 @@
 
 use crate::effect::Effect;
 
+pub(crate) mod form;
 pub(crate) mod misread;
 
 /// Words for one effect.

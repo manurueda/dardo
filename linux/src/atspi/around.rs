@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 
 use dardo_console::plan::Mapping;
-use dardo_console::privacy::{AxNode, ProcessProbe, TargetBinding, dialog_text};
+use dardo_console::privacy::{AxNode, DIALOG_NODES, ProcessProbe, TargetBinding, dialog_text};
 
 use super::roles::{ROLE_APPLICATION, is_dialog, is_page, is_secure};
 use super::{NodeInfo, ObjRef, Source, Walk, describe, some};
@@ -13,8 +13,8 @@ use super::{NodeInfo, ObjRef, Source, Walk, describe, some};
 const PARENTS: usize = 64;
 /// How far out from it the group that names it is looked for.
 const NAMES: usize = 12;
-/// Elements of a dialog that are looked at for its text.
-const PARTS: usize = 80;
+/// Elements of a dialog that are looked at for its text: itself, too, and one more than are read.
+const PARTS: usize = DIALOG_NODES + 2;
 
 /// An element, and what it says of itself.
 pub type Said = (ObjRef, NodeInfo);
@@ -71,7 +71,8 @@ fn name_around(around: &[Said]) -> Option<String> {
     groups.find_map(|info| some(&info.name).or_else(|| some(&info.description)))
 }
 
-/// The title of a dialog and what it says, but not what is written in it.
+/// The title of a dialog and what it says, but not what is written in it. It ends in "…" when it says more, and also
+/// when one of its elements does not answer: nobody knows what that one says.
 fn words(
     src: &mut dyn Source,
     probe: &dyn ProcessProbe,
@@ -88,9 +89,14 @@ fn words(
         reads_fields: false,
         most: PARTS,
         nodes: 0,
+        is_cut: false,
         listed: vec![],
     };
     // As one that is in something, and so none that is hidden.
     let dialog = walk.node(dialog, 1)?;
-    Some(dialog_text(&dialog, owner))
+    let says = dialog_text(&dialog, owner);
+    Some(match walk.is_cut && !says.is_empty() && !says.ends_with('…') {
+        true => says + "…",
+        false => says,
+    })
 }

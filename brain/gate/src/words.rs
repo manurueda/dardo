@@ -112,8 +112,14 @@ pub(crate) fn risky_words(text: &str) -> impl Iterator<Item = Range<usize>> {
 /// Without all of its words for money: "save card for future" of "save card for future payments". `text`: as it is
 /// [read](as_read).
 pub(crate) fn without_money(text: &str) -> String {
-    let pays = RISKY.iter().filter(|(effect, _)| *effect == Effect::Pays);
-    let words: Vec<&Regex> = pays.map(|(_, words)| words).chain([&*MOVES_MONEY, &*MONEY]).collect();
+    without_words_for(Effect::Pays, text)
+}
+
+/// Without all of its words that say this: "Delete this event? an e-mail to them?". `text`: as it is [read](as_read).
+pub(crate) fn without_words_for(effect: Effect, text: &str) -> String {
+    let of_it = RISKY.iter().filter(|(does, _)| *does == effect);
+    let of_money = [&*MOVES_MONEY, &*MONEY].into_iter().filter(|_| effect == Effect::Pays);
+    let words: Vec<&Regex> = of_it.map(|(_, words)| words).chain(of_money).collect();
     let mut left = text.to_owned();
     // Two of them behind one another have one space between them, which goes with the first.
     while let Some(words) = words.iter().find(|words| words.is_match(&left)) {
@@ -420,6 +426,13 @@ pub(crate) fn names_a_password(text: &str) -> bool {
 /// Cancel, No, Keep Editing. The whole name, on one line.
 pub(crate) fn backs_out(name: &str) -> bool {
     !name.contains('\n') && BACKS_OUT.is_match(name)
+}
+
+/// It says so, and nothing more: "Cancel" and "No". Who presses "Don't send" may do all the rest that a dialog says.
+pub(crate) fn only_backs_out(name: &str) -> bool {
+    static WHOLE: LazyLock<Regex> =
+        LazyLock::new(|| compile(&format!(r"\A(?:{})\Z", tables::BACKS_OUT.join("|")), IGNORE_CASE));
+    !name.contains('\n') && WHOLE.is_match(name)
 }
 
 #[cfg(test)]

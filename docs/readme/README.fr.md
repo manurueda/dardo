@@ -4,9 +4,9 @@
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/fr/logo-dark.webp"><img src="../../assets/readme/fr/logo-light.webp" alt="Dardo" width="256"></picture></p>
 
-<h1 align="center">Comment piloter votre Mac<br>les deux mains autour d’une tasse de café</h1>
+<h1 align="center">Alternative gratuite à Skydive,<br>entièrement open source, écrite en Rust</h1>
 
-<p align="center">Dites à votre Mac ce qu’il doit faire. Il regarde l’écran, clique, écrit et vérifie que ça a marché.</p>
+<p align="center">Dardo est un agent pour votre ordinateur, que vous dirigez à la voix.</p>
 
 <p align="center">
   <a href="../../docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-4%2C400%2B%20passing-2ea44f" alt="Plus de 4 400 tests, tous au vert"></a>
@@ -23,7 +23,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 <p align="center"><sub>Voilà à quoi ressemble Dardo sur un Mac. Les autres applications sont inventées. Un enregistrement en une seule prise, avec une horloge, viendra ensuite.</sub></p>
 
-Dardo est un agent open source pour votre ordinateur, que vous dirigez à la voix. Il vous entend avec un modèle de reconnaissance vocale, sur votre propre Mac, et il réfléchit avec l’abonnement Claude ou ChatGPT que vous avez déjà, ou avec un modèle à vous.
+Dardo vous entend avec un modèle de reconnaissance vocale, sur votre propre Mac, et il réfléchit avec l’abonnement Claude ou ChatGPT que vous avez déjà, ou avec un modèle à vous.
 
 Dardo est né de [Freefall, de Walid Boulanouar](https://github.com/walidboulanouar/freefall). C’en est une réécriture indépendante en Rust : un seul programme de 44 Mo, à la place d’une app Swift accompagnée d’un programme Python. [Ce qui change](../../DIFFERENCES.md) (en anglais).
 

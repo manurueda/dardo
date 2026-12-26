@@ -6,10 +6,10 @@ Tous les textes du README et de ses images. Pour les modifier : [docs/readme/R
 Dardo
 
 ## top.headline
-Comment piloter votre Mac<br>les deux mains autour d’une tasse de café
+Alternative gratuite à Skydive,<br>entièrement open source, écrite en Rust
 
 ## top.subtitle
-Dites à votre Mac ce qu’il doit faire. Il regarde l’écran, clique, écrit et vérifie que ça a marché.
+Dardo est un agent pour votre ordinateur, que vous dirigez à la voix.
 
 ## badge.tests
 Plus de 4 400 tests, tous au vert
@@ -36,7 +36,7 @@ Licence MIT
 Voilà à quoi ressemble Dardo sur un Mac. Les autres applications sont inventées. Un enregistrement en une seule prise, avec une horloge, viendra ensuite.
 
 ## what.text
-Dardo est un agent open source pour votre ordinateur, que vous dirigez à la voix. Il vous entend avec un modèle de reconnaissance vocale, sur votre propre Mac, et il réfléchit avec l’abonnement Claude ou ChatGPT que vous avez déjà, ou avec un modèle à vous.
+Dardo vous entend avec un modèle de reconnaissance vocale, sur votre propre Mac, et il réfléchit avec l’abonnement Claude ou ChatGPT que vous avez déjà, ou avec un modèle à vous.
 
 Dardo est né de [Freefall, de Walid Boulanouar](https://github.com/walidboulanouar/freefall). C’en est une réécriture indépendante en Rust : un seul programme de 44 Mo, à la place d’une app Swift accompagnée d’un programme Python. [Ce qui change]({root}DIFFERENCES.md) (en anglais).
 

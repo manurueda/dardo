@@ -54,6 +54,7 @@ mod effect;
 mod fast_path;
 mod fields;
 mod floor;
+mod form;
 mod gate;
 mod harmless;
 mod keyboard;
