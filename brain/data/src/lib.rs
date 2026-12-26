@@ -5,6 +5,7 @@
 
 mod app_check;
 mod dated;
+pub mod early;
 mod entry;
 mod folder;
 mod kept;
@@ -24,6 +25,7 @@ use dardo_kernel::private::reason;
 
 pub use app_check::{AppCheck, Lack, SOME_APPS_ONLY};
 pub use dardo_protocol::brain::{By, End};
+pub use early::Early;
 pub use entry::{Did, Entry, Times, began};
 pub use folder::report;
 pub use kept::{MAX_SAID, counted, without, without_texts};

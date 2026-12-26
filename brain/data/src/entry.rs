@@ -9,7 +9,7 @@ use dardo_planner::line_on;
 use dardo_protocol::brain::{By, End, Order, OrderBegan, OrderLine};
 use serde::{Deserialize, Serialize};
 
-use crate::{Moment, kept};
+use crate::{Early, Moment, kept};
 
 /// Lines that do something in an app begin so.
 const ACTS: [&str; 12] = [
@@ -43,9 +43,13 @@ pub struct Entry {
     /// millionths of the screen. `None`: nobody can say.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub changed: Option<i64>,
+    /// How it went from their first sentence on. `None`: nobody told.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub early: Option<Early>,
 }
 
-/// In milliseconds after [`Entry::at`]. `None`: it did not come to that.
+/// In milliseconds after [`Entry::at`], below 0 while they still talked. `None`: it
+/// did not come to that.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Times {
@@ -128,7 +132,8 @@ impl From<Entry> for Order {
             wrote: did.wrote,
             on: did.on,
             how: did.how,
-            after_ms: did.ms,
+            // What was done while they still talked was there at once, for them.
+            after_ms: did.ms.max(0),
             seen: did.seen,
         };
         Order {
@@ -140,7 +145,7 @@ impl From<Entry> for Order {
             did: entry.did.into_iter().map(line).collect(),
             ended: entry.ended,
             why: entry.why,
-            took_ms: entry.ms.end,
+            took_ms: entry.ms.end.max(0),
         }
     }
 }
@@ -203,6 +208,11 @@ impl Did {
     /// When that was known, in milliseconds after [`Entry::at`].
     pub fn ms(&self) -> i64 {
         self.ms
+    }
+
+    /// [`Entry::at`] is so many milliseconds later than it was taken to be.
+    pub fn counts_from(&mut self, later: i64) {
+        self.ms -= later;
     }
 
     pub(crate) fn line(&self) -> &str {
@@ -271,6 +281,7 @@ mod tests {
             },
             talk_ms: Some(2300),
             changed: Some(1250),
+            early: None,
         }
     }
 
