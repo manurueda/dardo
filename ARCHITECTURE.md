@@ -207,8 +207,6 @@ When the user says several things, or something happens meanwhile, `live.rs` in
   More than that is a new request, and the line does not run. To money "sí" is
   nothing: it takes "sí, paga" (`says_to_pay` in `brain/gate`). Whoever says less gets
   the question once more with what to say in front, under the same number.
-- "Escape" alone is a no to a line that waits, and nothing is pressed. Where none waits it
-  is the key (`says_escape` in `brain/gate`).
 - To what only they can do, "ya está" and "sí" say that it is done, and "déjalo" that it
   stays as it is. "Vale, voy" is said before one does it: it goes on waiting. Their mouse
   and their keys stop nothing meanwhile. While they talk about it nothing runs, for there
@@ -353,7 +351,12 @@ A crate uses only those below it.
 | `models` | Who thinks: Claude Code, Codex, services with a key, servers of the user |
 | `decide` | Who judges besides the words of the gate: a model or a service |
 | `speech` | From sound to words, on this computer or with a service |
+| `scouts` | Looks things up beside the work, and can only read |
+| `director` | Hears the user sentence by sentence while they talk, and says what follows from each |
+| `list` | All that the user wants, how far each of it is, and which hand may begin with what |
+| `writer` | The words of a text that grows while the user says it |
 | `gate` | Allow, ask or deny a line. One agent acts at a time, and a picture shows only what it may |
+| `undo` | How each line is taken back, and what became of that |
 | `http` | The one HTTP client: limits, streams, errors without secrets |
 | `kernel` | What everybody shares: settings, the clock, private files, what must not be shown, what a request costs, and the traits a part asks for |
 | `lines` | The lines a model writes, the names of keys, what nearly every app writes on its buttons, the list of elements |

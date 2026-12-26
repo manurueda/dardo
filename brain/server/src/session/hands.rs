@@ -108,6 +108,9 @@ impl RunHands {
             to_read: cmd.is_to_read().then_some(true),
             image: line.picture.map(image),
             reach,
+            keeps: None,
+            undoes: None,
+            untouched: None,
         }
     }
 

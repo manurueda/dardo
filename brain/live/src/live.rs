@@ -90,7 +90,14 @@ impl Live {
         let talk = Talk {
             sounds: Sounds {
                 inbox,
-                ears: Ears::new(parts.speech, parts.phrases, parts.silence, is_dictation),
+                ears: Ears::new(
+                    parts.speech,
+                    parts.phrases,
+                    parts.silence,
+                    is_dictation,
+                    desk.tongue(),
+                    None,
+                ),
             },
             notes,
             user: User::new(desk.clone()),
@@ -267,6 +274,7 @@ impl Talk {
             }
             Event::Heard(Heard::Paused(said)) => self.they_pause(said),
             Event::Heard(Heard::Done) => self.they_finish().await,
+            Event::Heard(Heard::Sentence(_) | Heard::Stands(_)) => None,
             Event::Stop => {
                 self.sounds.ears.forget();
                 self.user.takes_back();
@@ -567,6 +575,8 @@ impl Talk {
                     };
                     user.answers(said, is_answer) || was_noise
                 }
+                // What they mean for the work comes with the words of the pause.
+                Event::Heard(Heard::Sentence(_) | Heard::Stands(_)) => true,
                 Event::Stop | Event::Note(_) | Event::AppAsks(_) => false,
             };
             if !goes_on {

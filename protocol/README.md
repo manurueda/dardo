@@ -208,6 +208,16 @@ it open when the user has done something in it, when it is the last tab of its
 window, and when it is not certain that it is that very tab. To any other app it is
 an `open` like all others.
 
+An app that can put back what a line has changed says `undo` in its `capabilities`.
+Before it does a line with `keeps`, it keeps how things are: in memory only, for ten
+minutes at most, and never what a field for a password, a card or a code holds. With
+`what_it_can` the line runs in any case, with `everything` only when all of it can go
+back. A command with `undoes` has no line: it names earlier ones, and the app puts back
+what they changed, from the last change to the first, and looks whether it is as it was.
+What the user has changed since then stays. `taken` in `observed` says what became of
+each thing. With `untouched` the app does nothing once the user has pressed a key or a
+button since, and says `touched`.
+
 "Do you want to save the changes?" comes up some 100 to 500 ms after the line that
 brought it, when its result is long sent and nobody waits for anything any more. An
 app that sees one says so in `app_asks` of `client.state`, right away. The brain then

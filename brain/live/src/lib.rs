@@ -10,12 +10,15 @@ mod eyes;
 mod failure;
 mod finder;
 mod history;
+mod in_hand;
 mod kept;
 mod line;
 mod live;
 mod matching;
 mod mind;
 mod named;
+#[cfg_attr(not(test), expect(dead_code, reason = "the conversation does not work with it yet"))]
+mod operator;
 mod plan;
 mod pointing;
 mod prompt;

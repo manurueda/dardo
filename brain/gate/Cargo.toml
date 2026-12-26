@@ -12,6 +12,7 @@ dardo-language.workspace = true
 dardo-lines.workspace = true
 dardo-protocol.workspace = true
 dardo-text.workspace = true
+dardo-undo.workspace = true
 fancy-regex.workspace = true
 futures-util.workspace = true
 regex.workspace = true

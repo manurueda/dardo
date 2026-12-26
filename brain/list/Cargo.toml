@@ -1,0 +1,17 @@
+[package]
+name = "dardo-list"
+description = "The living list: all that the user wants, how far it is, and who may begin with it"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+dardo-gate.workspace = true
+dardo-kernel.workspace = true
+dardo-lines.workspace = true
+dardo-text.workspace = true
+dardo-undo.workspace = true
+dardo-writer.workspace = true
+futures-util.workspace = true
+tokio.workspace = true
