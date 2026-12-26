@@ -213,7 +213,7 @@ impl Desk for LiveDesk {
                 wire.tell(ev::PLAN_UPDATED, &listed(plan));
             }
             // The app goes on showing it. Nobody gets a message by the yes from before.
-            News::Stopped => self.asked.list(vec![]),
+            News::Stopped => self.asked.list(vec![], &[]),
             News::Muted => {
                 if let Some(live) = self.live.upgrade() {
                     live.mute();

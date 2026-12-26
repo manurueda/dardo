@@ -192,6 +192,11 @@ impl<'a> List<'a> {
         self.steps.iter().map(|step| step.says)
     }
 
+    /// See [`is_from_right`].
+    pub fn is_from_right(&self) -> bool {
+        is_from_right(self.says())
+    }
+
     /// No more lines than that, for the steps around the one that it is at: the last
     /// line says then how many there are besides.
     pub fn within(mut self, lines: usize) -> List<'a> {
@@ -210,6 +215,21 @@ impl<'a> List<'a> {
     pub fn is_short(&self) -> bool {
         self.kind == Kind::Short
     }
+}
+
+/// Whether most of them begin with a letter that is read from the right, as those of Arabic and
+/// Hebrew are. All that they are on is then the other way round.
+pub(crate) fn is_from_right<'a>(lines: impl Iterator<Item = &'a str>) -> bool {
+    let first = |line: &str| line.chars().find(|letter| letter.is_alphabetic());
+    let (mut right, mut all) = (0, 0);
+    for line in lines {
+        let first = first(line);
+        let is_so =
+            |letter| matches!(letter, '\u{590}'..='\u{8FF}' | '\u{FB1D}'..='\u{FDFF}' | '\u{FE70}'..='\u{FEFC}');
+        right += usize::from(first.is_some_and(is_so));
+        all += 1;
+    }
+    2 * right > all
 }
 
 /// Which lines of a list one sees, in their order, and how many there are besides.

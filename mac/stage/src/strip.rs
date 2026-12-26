@@ -50,8 +50,8 @@ pub(crate) enum State {
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Strip<'a> {
     pub says: Cow<'a, str>,
-    /// Before the words. `None`: they are the title of the list that is open.
-    pub sign: Option<Sign>,
+    /// In the ring before the words.
+    pub sign: Sign,
     pub state: State,
     /// These are the words of a step that is done just now.
     pub is_crossed_off: bool,
@@ -64,9 +64,11 @@ pub(crate) struct Strip<'a> {
     /// When it says something else by itself.
     pub changes: Option<Instant>,
     pub life: Life,
+    /// Most of its steps are read from the right, and so is all of it, as the list is.
+    pub is_from_right: bool,
 }
 
-/// Of the row that says how far all of it is.
+/// Of all that says how far it is.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct Piece {
     pub part: Part,

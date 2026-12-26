@@ -11,7 +11,7 @@ use dardo_protocol::Label;
 use dardo_protocol::brain::numbered;
 
 use crate::life::Life;
-use crate::list::{DONE, Kind, List, Part, Sign, Step, fold};
+use crate::list::{DONE, Kind, List, Part, Sign, Step, fold, is_from_right};
 use crate::small::Small;
 use crate::strip::{Ending, Piece, State, Strip, capital};
 use crate::touch::Touch;
@@ -385,6 +385,7 @@ impl Plan {
             pieces: self.seen().map(|(place, step)| self.piece(place, step)).collect(),
             changes: ends.map(|(.., until)| *until),
             life,
+            is_from_right: is_from_right(self.seen().map(|(_, step)| &*step.says)),
         };
         let does = self.does();
         let state = match does {
@@ -395,13 +396,18 @@ impl Plan {
         };
         if self.unfolding.is_open(now) && !self.title.is_empty() && !self.is_through() {
             let title = Cow::Borrowed(self.title.as_str());
-            return Some(strip(title, None, state, count(self.done)));
+            let sign = if state == State::Stopped {
+                Sign::Pause
+            } else {
+                Sign::Dart
+            };
+            return Some(strip(title, sign, state, count(self.done)));
         }
         if let Some((ending, only, _)) = ends {
             let Some(only) = *only else {
                 let done = ending.steps.iter().filter(|step| undone(**step).is_none()).count();
                 let several = words.several(done as u64);
-                let several = strip(several.into(), Some(Sign::Check), State::Done, None);
+                let several = strip(several.into(), Sign::Check, State::Done, None);
                 return Some(Strip {
                     since: ending.last,
                     ..several
@@ -421,21 +427,21 @@ impl Plan {
             return Some(Strip {
                 is_crossed_off: step.undone.is_none(),
                 since: ending.since,
-                ..strip(says, Some(sign), state, count(only))
+                ..strip(says, sign, state, count(only))
             });
         }
         Some(match (state, here) {
             (State::Done, _) | (_, None) => {
                 let done = self.seen().filter(|(_, step)| step.undone.is_none()).count();
                 let says = words.over(&self.seen().count().to_string(), &done.to_string());
-                strip(says.into(), Some(Sign::Check), State::Done, None)
+                strip(says.into(), Sign::Check, State::Done, None)
             }
             (State::Waits, _) => {
                 let says = if does == Does::Asks { words.waits } else { words.asks };
-                strip(says.into(), Some(Sign::Dart), state, count(self.done))
+                strip(says.into(), Sign::Dart, state, count(self.done))
             }
-            (State::Stopped, _) => strip(words.stopped.into(), Some(Sign::Pause), state, count(self.done)),
-            (_, Some(step)) => strip(plain(step).into(), Some(Sign::Dart), state, count(self.done)),
+            (State::Stopped, _) => strip(words.stopped.into(), Sign::Pause, state, count(self.done)),
+            (_, Some(step)) => strip(plain(step).into(), Sign::Dart, state, count(self.done)),
         })
     }
 
@@ -1105,7 +1111,7 @@ mod tests {
     }
 
     /// What the strip says then, with which sign, and how all of it is.
-    fn strip(world: &World, seconds: f64) -> (String, Option<Sign>, State) {
+    fn strip(world: &World, seconds: f64) -> (String, Sign, State) {
         let words = &dardo_language::texts(None).list;
         let strip = world.plan.strip(words, world.at(seconds)).expect("one sees it");
         (strip.says.into_owned(), strip.sign, strip.state)
@@ -1113,7 +1119,7 @@ mod tests {
 
     #[test]
     fn the_strip_shows_what_became_of_a_step_and_then_the_next_one() {
-        let says = |says: &str, sign, state| (says.to_owned(), Some(sign), state);
+        let says = |says: &str, sign, state| (says.to_owned(), sign, state);
         let mut steps = ["1. Lock up", "2. Dim the lights", "3. Call Ana", "4. Go home"];
         let mut world = World::of(&steps);
         assert_eq!(strip(&world, 0.5), says("Lock up", Sign::Dart, State::Works));
@@ -1146,25 +1152,42 @@ mod tests {
         for (done, at) in [(1, 1.0), (2, 1.4), (3, 1.8)] {
             world.done(done, at);
         }
-        assert_eq!(strip(&world, 2.4), ("3 done".into(), Some(Sign::Check), State::Done));
-        assert_eq!(strip(&world, 2.6), ("Go home".into(), Some(Sign::Dart), State::Works));
+        assert_eq!(strip(&world, 2.4), ("3 done".into(), Sign::Check, State::Done));
+        assert_eq!(strip(&world, 2.6), ("Go home".into(), Sign::Dart, State::Works));
     }
 
     /// The first one that fits.
+    #[test]
+    fn the_strip_and_its_list_are_read_from_the_same_end() {
+        let arabic = ["افتح الباب", "أغلق النافذة", "Open Mail"];
+        let english = ["Open the door", "Close the window", "افتح البريد"];
+        for (steps, is_from_right) in [(arabic, true), (english, false)] {
+            let world = World::of(&steps);
+            let words = &dardo_language::texts(None).list;
+            let strip = world.plan.strip(words, world.start).expect("one sees it");
+            let list = world.plan.list(world.start).expect("one sees it");
+            assert_eq!(
+                [strip.is_from_right, list.is_from_right()],
+                [is_from_right; 2],
+                "{steps:?}"
+            );
+        }
+    }
+
     #[test]
     fn what_the_strip_says_line_by_line() {
         use Sign::{Check, Cross, Dart, Dash, Pause};
         use State::{Done, Failed, Stopped, Waits, Works};
         type Happens = fn(&mut World);
         // What happens after ten seconds, when somebody looks, and what they see then.
-        type Case<'a> = (&'a str, Happens, f64, (&'a str, Option<Sign>, State, Option<&'a str>));
+        type Case<'a> = (&'a str, Happens, f64, (&'a str, Sign, State, Option<&'a str>));
         const SECOND: Option<&str> = Some("2 of 5");
         let cases: [Case; 20] = [
             (
                 "the list is out",
                 |world| world.plan.open(world.at(10.0)),
                 10.0,
-                ("Closing the shop", None, Works, SECOND),
+                ("Closing the shop", Dart, Works, SECOND),
             ),
             (
                 "and it waits for a yes",
@@ -1173,7 +1196,7 @@ mod tests {
                     world.label(Label::Asking, 10.0);
                 },
                 11.0,
-                ("Closing the shop", None, Waits, SECOND),
+                ("Closing the shop", Dart, Waits, SECOND),
             ),
             (
                 "and all is over",
@@ -1182,55 +1205,55 @@ mod tests {
                     world.done(5, 10.0);
                 },
                 11.0,
-                ("Finished: 5 of 5 done", Some(Check), Done, None),
+                ("Finished: 5 of 5 done", Check, Done, None),
             ),
             (
                 "a step was done",
                 |world| world.done(2, 10.0),
                 10.69,
-                ("Copy it", Some(Check), Done, SECOND),
+                ("Copy it", Check, Done, SECOND),
             ),
             (
                 "that was a while ago",
                 |world| world.done(2, 10.0),
                 10.7,
-                ("Send it", Some(Dart), Works, Some("3 of 5")),
+                ("Send it", Dart, Works, Some("3 of 5")),
             ),
             (
                 "one was skipped",
                 |world| world.second("-Copy it: it is there", 10.0),
                 11.69,
-                ("It is there", Some(Dash), Works, SECOND),
+                ("It is there", Dash, Works, SECOND),
             ),
             (
                 "and nobody said why",
                 |world| world.second("-Copy it", 10.0),
                 11.69,
-                ("Copy it", Some(Dash), Works, SECOND),
+                ("Copy it", Dash, Works, SECOND),
             ),
             (
                 "that was a while ago, too",
                 |world| world.second("-Copy it: it is there", 10.0),
                 11.7,
-                ("Send it", Some(Dart), Works, Some("3 of 5")),
+                ("Send it", Dart, Works, Some("3 of 5")),
             ),
             (
                 "one failed",
                 |world| world.second("!Copy it: the page is gone", 10.0),
                 12.09,
-                ("The page is gone", Some(Cross), Failed, SECOND),
+                ("The page is gone", Cross, Failed, SECOND),
             ),
             (
                 "and nobody said why it did",
                 |world| world.second("!Copy it", 10.0),
                 12.09,
-                ("Copy it", Some(Cross), Failed, SECOND),
+                ("Copy it", Cross, Failed, SECOND),
             ),
             (
                 "one failed a while ago",
                 |world| world.second("!Copy it", 10.0),
                 12.1,
-                ("Send it", Some(Dart), Works, Some("3 of 5")),
+                ("Send it", Dart, Works, Some("3 of 5")),
             ),
             (
                 "several were done one after the other",
@@ -1239,25 +1262,25 @@ mod tests {
                     world.done(3, 10.6);
                 },
                 11.29,
-                ("2 done", Some(Check), Done, None),
+                ("2 done", Check, Done, None),
             ),
             (
                 "all are over",
                 |world| world.done(5, 10.0),
                 10.7,
-                ("Finished: 5 of 5 done", Some(Check), Done, None),
+                ("Finished: 5 of 5 done", Check, Done, None),
             ),
             (
                 "a line waits for their yes",
                 |world| world.label(Label::Asking, 10.0),
                 11.0,
-                ("Waits for your yes", Some(Dart), Waits, SECOND),
+                ("Waits for your yes", Dart, Waits, SECOND),
             ),
             (
                 "they stopped it",
                 |world| world.label(Label::Paused, 10.0),
                 11.0,
-                ("Stopped: say “go on”", Some(Pause), Stopped, SECOND),
+                ("Stopped: say “go on”", Pause, Stopped, SECOND),
             ),
             (
                 "they stopped it, and it asks for something else",
@@ -1266,7 +1289,7 @@ mod tests {
                     world.label(Label::Asking, 11.0);
                 },
                 12.0,
-                ("Stopped: say “go on”", Some(Pause), Stopped, SECOND),
+                ("Stopped: say “go on”", Pause, Stopped, SECOND),
             ),
             (
                 "it waits for an answer",
@@ -1275,7 +1298,7 @@ mod tests {
                     world.label(Label::Listening, 10.0);
                 },
                 11.0,
-                ("Waits for your answer", Some(Dart), Waits, SECOND),
+                ("Waits for your answer", Dart, Waits, SECOND),
             ),
             (
                 "it waits for one, and something thinks",
@@ -1285,15 +1308,15 @@ mod tests {
                     world.plan.thinks(true, world.at(10.0));
                 },
                 11.0,
-                ("Copy it", Some(Dart), Works, SECOND),
+                ("Copy it", Dart, Works, SECOND),
             ),
             (
                 "nothing acts",
                 |world| world.label(Label::Listening, 10.0),
                 69.0,
-                ("Copy it", Some(Dart), Works, SECOND),
+                ("Copy it", Dart, Works, SECOND),
             ),
-            ("it is at work", |_| {}, 11.0, ("Copy it", Some(Dart), Works, SECOND)),
+            ("it is at work", |_| {}, 11.0, ("Copy it", Dart, Works, SECOND)),
         ];
         let words = &dardo_language::texts(None).list;
         for (what, happens, at, expected) in cases {
@@ -1366,7 +1389,7 @@ mod tests {
 
     #[test]
     fn what_they_have_stopped_says_so_until_it_comes_again() {
-        let stopped = || ("Stopped: say “go on”".to_owned(), Some(Sign::Pause), State::Stopped);
+        let stopped = || ("Stopped: say “go on”".to_owned(), Sign::Pause, State::Stopped);
         let mut world = World::new();
         world.label(Label::Paused, 1.0);
         assert_eq!(strip(&world, 61.0), stopped());
@@ -1387,13 +1410,13 @@ mod tests {
             "ten seconds after that began"
         );
         world.done(1, 70.0);
-        assert_eq!(strip(&world, 70.5), ("Find it".into(), Some(Sign::Check), State::Done));
+        assert_eq!(strip(&world, 70.5), ("Find it".into(), Sign::Check, State::Done));
 
         let mut world = World::new();
         world.label(Label::Paused, 1.0);
         world.done(1, 5.0);
-        assert_eq!(strip(&world, 5.5), ("Find it".into(), Some(Sign::Check), State::Done));
-        let next = ("Copy it".to_owned(), Some(Sign::Dart), State::Works);
+        assert_eq!(strip(&world, 5.5), ("Find it".into(), Sign::Check, State::Done));
+        let next = ("Copy it".to_owned(), Sign::Dart, State::Works);
         assert_eq!(strip(&world, 6.0), next, "it goes on");
         world.label(Label::Paused, 7.0);
         assert_eq!(strip(&world, 7.5), next, "that is said once more, and is no news");
@@ -1425,7 +1448,7 @@ mod tests {
         let mut world = World::new();
         assert_eq!(strip(&world, 1.0).0, "Find it", "nobody has said what it is about");
         world.plan.name("Closing the shop");
-        assert_eq!(strip(&world, 1.0), ("Closing the shop".into(), None, State::Works));
+        assert_eq!(strip(&world, 1.0), ("Closing the shop".into(), Sign::Dart, State::Works));
         assert_eq!(strip(&world, 1.86).0, "Find it", "it folds by itself");
         world.plan.open(world.at(3.0));
         assert_eq!(strip(&world, LATER).0, "Closing the shop");

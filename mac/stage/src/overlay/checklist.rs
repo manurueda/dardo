@@ -29,7 +29,7 @@ use crate::layout::{CARD, WIDE};
 use crate::lettering::{BODY, HEADING};
 use crate::life::Presence;
 use crate::list::{Kind, List, Part, Step};
-use crate::paint::{Canvas, Entry, Runner, SIGN, Style, WORDS, Words, is_from_right, keyed, rect, row, title};
+use crate::paint::{Canvas, Entry, Runner, SIGN, Style, WORDS, Words, keyed, rect, row, title};
 use crate::sheet::Sheet;
 use crate::theme::Look;
 use crate::touch::Touch;
@@ -129,8 +129,7 @@ impl Checklist {
             Kind::Theirs => THEIRS,
             Kind::News { .. } => NEWS,
         };
-        let right = list.says().filter(|says| is_from_right(says)).count();
-        let is_from_right = 2 * right > list.steps.len();
+        let is_from_right = list.is_from_right();
         let cross = large.sharp(match list.kind {
             Kind::Short => {
                 let sign = moved(SIGN, form.before, form.above).center();

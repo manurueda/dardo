@@ -17,6 +17,7 @@ mod crossing;
 mod curve;
 pub mod dart;
 mod drawing;
+mod far;
 mod fitting;
 mod flight;
 mod flow;

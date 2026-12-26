@@ -17,6 +17,7 @@ mod copied;
 mod drawings;
 mod drawn;
 mod entry;
+mod far;
 mod figure;
 mod fuse;
 mod glass;

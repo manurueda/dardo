@@ -135,7 +135,7 @@ impl Left {
         // These may only be the rest of what they said before.
         let since = Since {
             said: self.list.since.clone(),
-            went_to: vec![],
+            ..Since::default()
         };
         self.list.hears(&since);
     }
@@ -206,21 +206,6 @@ impl Past {
             since: Instant::now(),
             is_last: true,
         }));
-    }
-
-    /// They say this now, to whomever.
-    pub fn hears(&self, words: &str) {
-        let mut left = self.0.list.borrow_mut();
-        if let Some(left) = left.as_mut().filter(|_| !words.trim().is_empty()) {
-            left.is_last &= is_yes_or_no(words);
-            left.list.since += &format!("\n{words}");
-            // These may only be the rest of what they said before.
-            let since = Since {
-                said: left.list.since.clone(),
-                ..Since::default()
-            };
-            left.list.hears(&since);
-        }
     }
 
     /// The one that they stopped so, while they have said nothing else.

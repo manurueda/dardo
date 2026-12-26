@@ -928,6 +928,7 @@ impl Tools {
                 ..self.plan.borrow().clone()
             },
             since: since.said,
+            went_to: since.went_to,
             before: self.before.borrow().clone(),
             over: self.over.borrow().clone(),
         });
