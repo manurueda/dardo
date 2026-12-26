@@ -495,18 +495,18 @@ mod tests {
     fn it_does_not_say_that_the_model_thinks_about_what_they_said() {
         let mut world = World::new();
         world.stage.microphone(true, world.at(0));
-        assert_eq!(world.said(0), calmly("Dardo is listening"));
+        assert_eq!(world.said(0), calmly("Dardo: Listening"));
         world.stage.thinks(true, world.at(5000));
         assert_eq!(world.said(5000), None, "they may talk to somebody in the room");
         world.stage.label(Label::Working, world.at(8000));
         world.stage.thinks(false, world.at(8000));
-        assert_eq!(world.said(8000), calmly("Dardo is working"));
+        assert_eq!(world.said(8000), calmly("Dardo: Working"));
         world.stage.label(Label::Listening, world.at(11_000));
         world.stage.thinks(true, world.at(11_000));
         assert_eq!(world.said(11_000), None, "there is more to do");
-        assert_eq!(buttons(&world.scene.borrow(), world.at(11_000)), "Dardo, Thinking");
+        assert_eq!(buttons(&world.scene.borrow(), world.at(11_000)), "Dardo: Thinking");
         world.stage.thinks(false, world.at(14_000));
-        assert_eq!(world.said(14_000), calmly("Dardo is listening"));
+        assert_eq!(world.said(14_000), calmly("Dardo: Listening"));
     }
 
     #[test]
