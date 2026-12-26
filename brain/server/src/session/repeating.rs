@@ -90,18 +90,20 @@ pub async fn follow(place: &Rc<Workplace>, planning: &Rc<Planning>, is_at_work: 
         place,
         planning,
         repeats: place.services.repeats(),
+        is_at_work: &is_at_work,
         is_held: Cell::default(),
         seen: RefCell::default(),
     };
     // A turn that the last app did not end begins again.
     turns.repeats.change(|all| all.woke(now()));
-    join(turns.tell(), turns.take(is_at_work)).await.0
+    join(turns.tell(), turns.take()).await.0
 }
 
 struct Turns<'a> {
     place: &'a Rc<Workplace>,
     planning: &'a Rc<Planning>,
     repeats: Rc<KeptRepeats>,
+    is_at_work: &'a dyn Fn() -> bool,
     /// The time of one has come, and something is in the way.
     is_held: Cell<bool>,
     /// What the screen showed at the last look of each.
@@ -137,7 +139,7 @@ impl Turns<'_> {
         }
     }
 
-    async fn take(&self, is_at_work: impl Fn() -> bool) -> Infallible {
+    async fn take(&self) -> Infallible {
         let mut news = self.repeats.follow();
         let mut before = now();
         loop {
@@ -150,12 +152,14 @@ impl Turns<'_> {
                 let over = self.repeats.change(|all| all.ended(at));
                 over.iter().for_each(|one| self.ends(one, Over::Enough));
             }
-            let due = self.repeats.read(|all| all.due(at).cloned());
-            let is_held = due.as_ref().is_some_and(|one| self.is_in_the_way(one, &is_at_work));
+            let due = self
+                .repeats
+                .read(|all| all.due_of(at, |one| !self.is_in_the_way(one)).cloned());
+            let is_held = due.is_none() && self.repeats.read(|all| all.due(at).is_some());
             if self.is_held.replace(is_held) != is_held {
                 self.repeats.stir();
             }
-            if let Some(one) = due.filter(|_| !is_held) {
+            if let Some(one) = due {
                 self.turn(&one).await;
                 before = now();
                 continue;
@@ -176,11 +180,27 @@ impl Turns<'_> {
         }
     }
 
-    /// What goes on for them comes first. What is only said needs neither the screen nor the internet.
-    fn is_in_the_way(&self, one: &Repeat, is_at_work: impl Fn() -> bool) -> bool {
+    /// What goes on for them comes first. What is only said needs neither the screen nor the internet, and a look takes
+    /// nothing out of their hands.
+    fn is_in_the_way(&self, one: &Repeat) -> bool {
         let place = self.place;
         let can_see = || place.config.online.is() && place.screen.is_seen();
-        is_at_work() || one.wish.kind != RepeatKind::Tells && !can_see()
+        let is_in_the_way = match one.wish.kind {
+            RepeatKind::Tells => false,
+            RepeatKind::Looks => !can_see(),
+            RepeatKind::Does => !can_see() || place.client.reported.acts(),
+        };
+        is_in_the_way || (self.is_at_work)()
+    }
+
+    /// Whether they still want it once they rest their hands and nothing goes on for them: what they type meanwhile
+    /// would go to where Dardo works.
+    async fn may_act(&self, id: &str) -> bool {
+        let is_wanted = || self.repeats.read(|all| all.has(id));
+        while is_wanted() && ((self.is_at_work)() || self.place.client.reported.acts()) {
+            sleep(IN_THE_WAY).await;
+        }
+        is_wanted()
     }
 
     async fn turn(&self, one: &Repeat) {
@@ -199,7 +219,10 @@ impl Turns<'_> {
         }
         let (is_so, is_done) = (came == Turned::IsSo, came == Turned::Done);
         // They may have stopped it meanwhile, and then nobody wants to hear of it.
-        let is_wanted = self.repeats.read(|all| all.has(&one.id));
+        let is_wanted = match is_so && wish.then.is_some() {
+            true => self.may_act(&one.id).await,
+            false => self.repeats.read(|all| all.has(&one.id)),
+        };
         let over = self.repeats.change(|all| all.came(&one.id, came, now()));
         if !self.repeats.read(|all| all.has(&one.id)) {
             self.seen.borrow_mut().remove(&one.id);
@@ -267,7 +290,17 @@ impl Turns<'_> {
         let Some(is) = one.wish.is.as_deref() else {
             return Turned::Done;
         };
-        let Some(picture) = self.picture().await else {
+        let app = one.wish.app.as_deref();
+        let alone = match app {
+            Some(app) => self.alone(app).await,
+            None => None,
+        };
+        let is_alone = alone.is_some();
+        let picture = match alone {
+            Some(picture) => Some(picture),
+            None => self.picture().await,
+        };
+        let Some(picture) = picture else {
             return Turned::Nothing;
         };
         let before = self.seen.borrow().get(&one.id).cloned();
@@ -276,8 +309,14 @@ impl Turns<'_> {
         {
             return Turned::NotYet(None);
         }
-        let look = match (self.asks(is, &picture).await, &one.wish.app) {
-            (Some(Look::Elsewhere), Some(app)) => self.goes_there(app, is).await,
+        let look = match (self.asks(is, &picture).await, app) {
+            // In front that app shows the same.
+            (Some(Look::Elsewhere), Some(app)) if !is_alone => {
+                if !self.may_act(&one.id).await {
+                    return Turned::Stopped;
+                }
+                self.goes_there(app, is).await
+            }
             (look, _) => look,
         };
         match look {
@@ -310,6 +349,17 @@ impl Turns<'_> {
             let _ = opens(&had).await;
         }
         look
+    }
+
+    /// The windows of that app and nothing else, also behind theirs: nothing comes to the front for it, and what changes
+    /// in the others is no news. `None`: it shows none, or nobody can tell.
+    async fn alone(&self, app: &str) -> Option<Rc<Frame>> {
+        let place = self.place;
+        if !place.terms.can("ax.looks") {
+            return None;
+        }
+        let jpeg = place.client.looks_at(app).await?;
+        place.screen.read(&jpeg).ok().map(Rc::new)
     }
 
     /// `None`: the app keeps it back, or sends none.

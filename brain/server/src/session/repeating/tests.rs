@@ -44,6 +44,12 @@ fn another_screen(world: &World) {
     (0..60).for_each(|_| world.app.show_screen());
 }
 
+/// The app tells whether they type or click just now.
+async fn acts(world: &World, acts: bool) {
+    let state = json!({"held": [], "frontmost_app": "Notes", "pointer": {"x": 0, "y": 0}, "acts": acts});
+    world.say("client.state", state).await;
+}
+
 /// So often somebody was asked whether it is so.
 fn asked(world: &World) -> usize {
     let asked = world.services.decider.asked.borrow();
@@ -192,6 +198,99 @@ async fn what_is_on_another_page_is_looked_at_there_and_they_get_theirs_back() {
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
+async fn an_app_behind_others_is_looked_at_where_it_is() {
+    let can = json!({"capabilities": ["repeats", "ax.looks"]});
+    let world = World::new(can, ScriptedModel::new([""; 0]));
+    world.app.alone.set(Some(100));
+    answers(&world, NOT_SHOWN);
+    wish(&world, &format!("{LOOK} in \"Messages\"")).unwrap();
+    pass(1).await;
+    assert_eq!(world.app.values("ax.query", "looks"), ["Messages"]);
+    assert_eq!(asked(&world), 1);
+    // What changes in front of it is no news.
+    another_screen(&world);
+    pass(60).await;
+    assert_eq!(asked(&world), 1);
+    // It is on another page there, and would show the same in front.
+    world.app.alone.set(Some(200));
+    answers(&world, NOTHING_TO_SEE);
+    pass(60).await;
+    assert_eq!(asked(&world), 2);
+    world.app.alone.set(Some(30));
+    answers(&world, SHOWN);
+    pass(60).await;
+    assert_eq!(found(&world), ["Ada has written"]);
+    assert!(world.app.lines().is_empty(), "nothing came to the front");
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn an_app_without_a_window_is_opened_for_a_look() {
+    let can = json!({"capabilities": ["repeats", "ax.looks"]});
+    let world = World::new(can, ScriptedModel::new([""; 0]));
+    answers(&world, NOTHING_TO_SEE);
+    wish(&world, &format!("{LOOK} in \"Messages\"")).unwrap();
+    pass(10).await;
+    assert_eq!(world.app.lines(), ["open \"Messages\""]);
+}
+
+/// What they type would go to where Dardo works.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn nothing_is_done_until_their_hands_rest() {
+    let (world, _) = World::planning(json!({"capabilities": ["repeats"]}), ["done \"It is new\""]);
+    world.services.record.keep(true);
+    acts(&world, true).await;
+    wish(&world, "every 600 do \"Reload the page\"").unwrap();
+    // This takes nothing out of their hands.
+    wish(&world, "every 10 tell \"Drink\" times 1").unwrap();
+    pass(15).await;
+    assert!(world.orders().is_empty());
+    assert_eq!(told(&world)[0]["state"], "held");
+    assert_eq!(found(&world), ["Drink"]);
+    acts(&world, false).await;
+    pass(5).await;
+    assert_eq!(world.orders().len(), 1);
+    assert_eq!(told(&world)[0]["state"], "waits");
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_it_does_once_it_is_so_waits_for_their_hands_too() {
+    for is_stopped in [false, true] {
+        let done = "done \"It is another one\"";
+        let (world, _) = World::planning(json!({"capabilities": ["repeats"]}), [done]);
+        world.services.record.keep(true);
+        answers(&world, SHOWN);
+        acts(&world, true).await;
+        let used = "every 30 look \"See how much is used\" until \"It is 99 %\" then \"Change the account\"";
+        wish(&world, used).unwrap();
+        pass(20).await;
+        assert_eq!((asked(&world), world.orders().len()), (1, 0));
+        if is_stopped {
+            assert_eq!(wish(&world, "repeat all stop").unwrap(), "1 stopped");
+        }
+        acts(&world, false).await;
+        pass(5).await;
+        assert_eq!(world.orders().len(), usize::from(!is_stopped));
+        assert!(found(&world).is_empty());
+        assert_eq!(told(&world), json!([]));
+    }
+}
+
+/// They would lose the window that they write in.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn no_app_comes_to_the_front_for_a_look_while_they_type() {
+    let world = world();
+    acts(&world, true).await;
+    answers(&world, NOTHING_TO_SEE);
+    wish(&world, &format!("{LOOK} in \"Messages\"")).unwrap();
+    pass(30).await;
+    assert_eq!(asked(&world), 1);
+    assert!(world.app.lines().is_empty());
+    acts(&world, false).await;
+    pass(10).await;
+    assert_eq!(world.app.lines(), ["open \"Messages\"", "open \"Notes\""]);
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
 async fn it_waits_while_something_goes_on_for_them() {
     let world = world();
     answers(&world, NOT_SHOWN);
@@ -212,14 +311,11 @@ async fn without_a_picture_or_the_internet_it_waits_too() {
     wish(&world, LOOK).unwrap();
     pass(30).await;
     assert_eq!(told(&world)[0]["state"], "held");
-    // What is only said needs neither.
+    // What is only said needs neither, and does not wait for the other.
     wish(&world, "every 10 tell \"Drink\" times 1").unwrap();
     pass(15).await;
-    assert_eq!(
-        found(&world),
-        Vec::<String>::new(),
-        "the look has waited longer, and holds it up"
-    );
+    assert_eq!(found(&world), ["Drink"]);
+    assert_eq!(told(&world)[0]["state"], "held");
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]

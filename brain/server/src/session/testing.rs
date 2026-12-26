@@ -7,6 +7,8 @@ use std::convert::Infallible;
 use std::rc::Rc;
 use std::time::Duration;
 
+use base64::Engine;
+use base64::prelude::BASE64_STANDARD;
 use dardo_data::{Entry, KeptRepeats, Record};
 use dardo_kernel::connection::Message;
 use dardo_kernel::speech::Samples;
@@ -287,6 +289,8 @@ pub struct App {
     pub tells_in: Cell<Duration>,
     /// What a line opens does not come to the front.
     pub stays_behind: Cell<bool>,
+    /// The gray of an app that it is to show by itself. `None`: that has no window.
+    pub alone: Cell<Option<u8>>,
     /// The user says yes to every question, as soon as they see it.
     pub says_yes: Cell<bool>,
     frames: Cell<u32>,
@@ -329,6 +333,10 @@ impl App {
                 let unread = self.unread.get();
                 let read = unread.is_none().then_some(true);
                 let told = json!({"query_id": data["query_id"], "elements": [], "unread": unread, "read": read});
+                self.place.client.listed(serde_json::from_value(told).unwrap());
+            } else if kind == "ax.query" && data["looks"].is_string() {
+                let picture = self.alone.get().map(|level| BASE64_STANDARD.encode(jpeg(level)));
+                let told = json!({"query_id": data["query_id"], "elements": [], "picture": picture});
                 self.place.client.listed(serde_json::from_value(told).unwrap());
             } else if kind == "ax.query" {
                 sleep(self.tells_in.get()).await;
@@ -525,6 +533,7 @@ impl World {
             fails: RefCell::default(),
             stays_unsent: Cell::default(),
             stays_behind: Cell::default(),
+            alone: Cell::default(),
             unread: Cell::default(),
             takes: Cell::new(Duration::from_millis(5)),
             draws_in: Cell::default(),

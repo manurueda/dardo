@@ -408,6 +408,10 @@ pub struct AxQuery {
     /// Only whether that is still there.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kept: Option<bool>,
+    /// Only a picture of the windows of the app that `open` finds by this name, for a
+    /// client that can `ax.looks`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub looks: Option<String>,
 }
 
 /// In pixels of a frame.

@@ -8,6 +8,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
+use base64::Engine;
+use base64::prelude::BASE64_STANDARD;
 use dardo_gate::{Effect, Effects, Keyboard, Matter, Question, Reply, is_still};
 use dardo_instant::Last;
 use dardo_kernel::SessionClock;
@@ -43,6 +45,8 @@ const ANSWERS_LATER: Duration = Duration::from_secs(60);
 pub const LISTS_WITHIN: Duration = Duration::from_secs(2);
 /// Of one element only. A line waits for it.
 pub const TELLS_WITHIN: Duration = Duration::from_millis(300);
+/// The app gives up after 5 s.
+const LOOKS_WITHIN: Duration = Duration::from_secs(7);
 /// How often somebody looks whether what they are to pay with is still there.
 const LOOKS_EVERY: Duration = Duration::from_secs(3);
 /// Once it was seen that they have done what only they can, they may begin to say so for so long.
@@ -614,6 +618,17 @@ impl Client {
         };
         let found = self.list(query, TELLS_WITHIN).await;
         found.is_some_and(|found| !found.is_empty())
+    }
+
+    /// The windows of the app of that name and nothing else, also those behind others,
+    /// of an app that can `ax.looks`: a JPEG.
+    pub async fn looks_at(&self, name: &str) -> Option<Vec<u8>> {
+        let query = AxQuery {
+            looks: Some(name.into()),
+            ..AxQuery::default()
+        };
+        let picture = self.ask(query, LOOKS_WITHIN).await?.picture?;
+        BASE64_STANDARD.decode(picture).ok()
     }
 
     /// What has the keys once they are where the last line put them, of an app

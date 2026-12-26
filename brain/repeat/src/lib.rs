@@ -262,10 +262,15 @@ impl Repeats {
 
     /// Whose turn it is: of those that are due, the one that has waited longest. Nobody's while one goes on.
     pub fn due(&self, now: f64) -> Option<&Repeat> {
+        self.due_of(now, |_| true)
+    }
+
+    /// The same of those that `can` begin now.
+    pub fn due_of(&self, now: f64, can: impl Fn(&Repeat) -> bool) -> Option<&Repeat> {
         let due = self
             .all
             .iter()
-            .filter(|one| self.turn.is_none() && one.due_at(now) <= now);
+            .filter(|one| self.turn.is_none() && one.due_at(now) <= now && can(one));
         due.min_by(|a, b| a.next.total_cmp(&b.next))
     }
 
@@ -549,6 +554,17 @@ mod tests {
         assert!(repeats.wakes(later).is_none(), "nothing to do until that has ended");
         repeats.came("r_2", Came::Done, later + 1.0);
         assert_eq!(repeats.due(later + 1.0).unwrap().id, "r_1");
+    }
+
+    #[test]
+    fn one_that_cannot_begin_holds_up_no_other() {
+        let mut repeats = Repeats::default();
+        repeats.begin(looks(600), NOW).unwrap();
+        repeats.begin(wish(RepeatKind::Tells, "drink", 30), NOW).unwrap();
+        let is_said = |one: &Repeat| one.wish.kind == RepeatKind::Tells;
+        assert!(repeats.due_of(NOW + 1.0, is_said).is_none());
+        assert_eq!(repeats.due_of(NOW + 30.0, is_said).unwrap().id, "r_2");
+        assert_eq!(repeats.due(NOW + 30.0).unwrap().id, "r_1");
     }
 
     #[test]

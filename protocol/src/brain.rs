@@ -238,6 +238,9 @@ pub struct ClientState {
     /// its first words. `None`: nothing, or the client cannot tell.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub app_asks: Option<String>,
+    /// The user typed, clicked or scrolled a moment ago.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub acts: Option<bool>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]
@@ -352,6 +355,9 @@ pub struct AxResult {
     /// The app sees that it was read.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub read: Option<bool>,
+    /// What `looks` asked for: a JPEG, in base64.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub picture: Option<String>,
 }
 
 /// Why a program in a terminal has not read what was sent to it.

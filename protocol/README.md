@@ -180,6 +180,12 @@ down to that by yourself. While a turn goes on it is `busy`. Once what one looks
 is so, or one has something to say, `repeat.found` comes: show it until the user has
 seen it. What they change with the mouse goes back in `repeat.change`.
 
+An app that can show another app by itself, also behind the windows of others, says
+`ax.looks`. A look at that app then takes nothing away from what the user is at: the
+brain asks for its picture with `looks`, and nothing comes to the front. While they
+type or click, the app says so with `acts` in `client.state`, and whatever would act by
+itself waits until they rest their hands.
+
 A line that `sends` is a Return or a click that sends what is written. An app that
 can read the field looks whether the text has left it, for 0.7 s at most, or for 5 s
 while a browser is on its way to another page. It answers `still_there` when it has

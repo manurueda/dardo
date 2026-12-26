@@ -84,7 +84,8 @@ impl Lines {
     }
 }
 
-/// In which line each of them stands: all of them in the first one, beside the words, or none.
+/// In which line each of them stands: all of them in the first one, beside the words, or none. What is free in a line
+/// stands before them.
 fn places(room: f64, words: f64, wide: &[f64]) -> Vec<usize> {
     if words + wide.iter().map(|wide| GAP + wide).sum::<f64>() <= room {
         return vec![0; wide.len()];
@@ -94,7 +95,7 @@ fn places(room: f64, words: f64, wide: &[f64]) -> Vec<usize> {
         if used > 0.0 && used + GAP + wide > room {
             (place, used) = (place + 1, 0.0);
         }
-        used += if used > 0.0 { GAP + wide } else { *wide };
+        used += GAP + wide;
         place
     });
     places.collect()
@@ -113,6 +114,9 @@ mod tests {
             (40.0, vec![120.0, 60.0, 130.0], vec![1, 1, 2]),
             (40.0, vec![200.0, 200.0, 40.0], vec![1, 2, 2]),
             (40.0, vec![400.0, 400.0], vec![1, 2]),
+            (0.0, vec![130.0, 150.0], vec![0, 0]),
+            (40.0, vec![130.0, 150.0], vec![1, 1]),
+            (40.0, vec![131.0, 150.0], vec![1, 2]),
         ] {
             assert_eq!(places(300.0, words, &wide), expected, "{words} {wide:?}");
         }
