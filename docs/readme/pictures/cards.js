@@ -53,7 +53,7 @@ const CARDS = [
   () => card('window', itself()),
 ];
 
-const logo = () => `<section class="logo" data-picture="logo">${svg(150, 150, '1.6 1.6 26.6 26.6', `<defs><linearGradient id="logo" x1="2.8" y1="2.8" x2="23.8" y2="23.8" gradientUnits="userSpaceOnUse">${LIGHTS.listens.map((colour, i) => `<stop offset="${i / 4}" stop-color="${colour}"/>`).join('')}</linearGradient></defs><path d="${BODY}" fill="url(#logo)"/><path d="${NEEDLE}" fill="${look === 'dark' ? '#0d1117' : '#fff'}"/>`)}<b>Dardo</b></section>`;
+const logo = () => `<section class="logo" data-picture="logo">${svg(150, 150, '1.6 1.6 26.6 26.6', `<defs><linearGradient id="logo" x1="2.8" y1="2.8" x2="23.8" y2="23.8" gradientUnits="userSpaceOnUse">${LIGHT.map((colour, i) => `<stop offset="${i / 4}" stop-color="${colour}"/>`).join('')}</linearGradient></defs><path d="${BODY}" fill="url(#logo)"/><path d="${NEEDLE}" fill="${look === 'dark' ? '#0d1117' : '#fff'}"/>`)}<b>Dardo</b></section>`;
 CARDS.unshift(logo);
 
 /* How it works, on the ground of the page: three signs, and what each of them means. */
