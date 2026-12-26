@@ -55,7 +55,6 @@ impl Plate {
     }
 
     /// How round its corners are.
-    #[cfg(any(test, feature = "testing"))]
     pub fn round(&self) -> f64 {
         self.round
     }

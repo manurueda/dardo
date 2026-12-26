@@ -22,10 +22,10 @@ mod windows {
 
     use dardo_language::Written;
     use dardo_lines::testing::line;
-    use dardo_protocol::brain::InkShape;
+    use dardo_protocol::brain::{InkShape, PlanUpdated, StepWhy};
     use dardo_protocol::{Label, Payment};
     use dardo_stage::keys::{Cap, Keys};
-    use dardo_stage::testing::{icon, to_do};
+    use dardo_stage::testing::{STRIP_HIGH, icon, to_do};
     use dardo_stage::{Choices, FirstSteps, Landing, Overlay, PayWords, Stage, Talk, TextSize, Touch, Waits, WhatsNew};
     use dardo_system::testing::FakeDesk;
     use dardo_system::{Display, EVENT_TAG, OVERLAY, OVERLAY_ID, OwnWindows, Point, Rect};
@@ -62,6 +62,13 @@ mod windows {
     };
     /// A place on the main display with nothing to press.
     const AWAY: Point = Point::new(700.0, 500.0);
+    /// The bar of a long request on the main display.
+    const BAR: Rect = Rect::new(1116.0, 40.0, 380.0, STRIP_HIGH);
+
+    /// The list that hangs from it, so high.
+    const fn hangs(high: f64) -> Rect {
+        Rect::new(BAR.x, BAR.y + BAR.h + 12.0, BAR.w, high)
+    }
 
     // Over the menu bar, and one over the other.
     const DRAWINGS: isize = 997;
@@ -82,7 +89,7 @@ mod windows {
 
     type Test = fn(MainThreadMarker);
 
-    const TESTS: [(&str, Test); 55] = [
+    const TESTS: [(&str, Test); 60] = [
         ("each display has its own window", each_display_has_its_own_window),
         (
             "a full-screen window has no picture",
@@ -135,6 +142,20 @@ mod windows {
         ("an answer goes below the list", an_answer_goes_below_the_list),
         ("a copy of the screen is seen", a_copy_of_the_screen_is_seen),
         ("a list makes room for the agent", a_list_makes_room_for_the_agent),
+        ("the bar makes room for the agent", the_bar_makes_room_for_the_agent),
+        (
+            "a list comes out from under the bar",
+            a_list_comes_out_from_under_the_bar,
+        ),
+        ("a press on the bar opens its list", a_press_on_the_bar_opens_its_list),
+        (
+            "the bar minds a pointer that comes or leaves",
+            the_bar_minds_a_pointer_that_comes_or_leaves,
+        ),
+        (
+            "without motion a list is there or not",
+            without_motion_a_list_is_there_or_not,
+        ),
         ("a list grows softly", a_list_grows_softly),
         ("the user closes the list", the_user_closes_the_list),
         ("what waits is a line", what_waits_is_a_line),
@@ -198,6 +219,11 @@ mod windows {
 
     impl World {
         fn new(marker: MainThreadMarker) -> World {
+            World::with(marker, false)
+        }
+
+        /// `is_still`: the user wants no motion.
+        fn with(marker: MainThreadMarker, is_still: bool) -> World {
             // A click counts by the clock of the Mac: by then the user had
             // time to read what came up at the start.
             let start = Instant::now() - Duration::from_secs(1);
@@ -211,7 +237,7 @@ mod windows {
                 let posting = posting.clone();
                 Arc::new(move || posting.load(Ordering::Relaxed))
             };
-            let overlay = Overlay::unseen(marker, desk.clone(), scenes, own.clone(), touch, is_posting);
+            let overlay = Overlay::unseen(marker, desk.clone(), scenes, own.clone(), touch, is_posting, is_still);
             World {
                 marker,
                 desk,
@@ -274,10 +300,25 @@ mod windows {
             self.stage.touched(touch, self.start + Duration::from_millis(ms));
         }
 
+        /// But for the bar of a long request, which is at the level of the lists and none
+        /// of them.
         fn windows_at(&self, level: isize) -> Vec<Retained<NSWindow>> {
             let mut windows = windows(self.marker);
-            windows.retain(|window| window.level() == level);
+            windows.retain(|window| window.level() == level && !is_bar(window));
             windows
+        }
+
+        fn bar_window(&self) -> Option<Retained<NSWindow>> {
+            windows(self.marker).into_iter().find(|window| is_bar(window))
+        }
+
+        /// Where that is once it has come. Its shadow is in its window too, and above it as
+        /// much room as it is high.
+        fn bar(&self) -> Option<Rect> {
+            let bar = self.bar_window()?;
+            let area = area_of(&bar, MAIN).grown(-60.0);
+            let high = area.h / 2.0;
+            Some(Rect::new(area.x, area.y + high, area.w, high))
         }
 
         fn window_at(&self, level: isize) -> Retained<NSWindow> {
@@ -380,6 +421,21 @@ mod windows {
                 view.mouseUp(&click(&catcher, NSEventType::LeftMouseUp, at));
             });
         }
+    }
+
+    /// What VoiceOver calls the card of a list. The bar has none.
+    const CARDS: [&str; 3] = ["Dardo's list", "My list", "Mi lista"];
+
+    fn is_bar(window: &NSWindow) -> bool {
+        // Whoever has a view keeps its window.
+        let is_list = || {
+            autoreleasepool(|_| {
+                let card = window.contentView().unwrap().subviews().objectAtIndex(0);
+                let says = card.accessibilityLabel().map(|says| says.to_string());
+                says.is_some_and(|says| CARDS.contains(&&*says))
+            })
+        };
+        window.level() == LIST && !is_list()
     }
 
     fn click(window: &NSWindow, kind: NSEventType, at: Point) -> Retained<NSEvent> {
@@ -928,6 +984,7 @@ mod windows {
             for level in [DRAWINGS, LIST, ANSWER, COMPANION, CATCHER] {
                 assert_eq!(world.window_at(level).sharingType(), sharing, "at {level}");
             }
+            assert_eq!(world.bar_window().unwrap().sharingType(), sharing, "the bar");
             let drawn = [world.window_at(DRAWINGS), world.window_at(ANSWER)];
             let seen = if drawings_seen {
                 numbers(&drawn)
@@ -1443,15 +1500,22 @@ mod windows {
             ("Copy the answer", Touch::Copy("It is done.".into())),
             ("Dismiss the answer (Esc)", Touch::Dismiss(1)),
         ];
-        let list = [("Dismiss the list", Touch::DismissPlan)];
+        let list = [("Close the list", Touch::DismissPlan)];
+        let bar = [("Find the invoice, 1 of 3", Touch::OpenPlan)];
         let failure = [(REPORT, Touch::Report), ("Dismiss it (Esc)", Touch::Dismiss(2))];
-        for (level, expected) in [(ANSWER, &answer[..]), (LIST, &list), (ANSWER, &failure)] {
+        for (level, expected) in [(ANSWER, &answer[..]), (LIST, &list), (LIST, &bar), (ANSWER, &failure)] {
             if expected == failure {
                 world.failed("No network.", &["Load it again"]);
                 world.frame(AWAY, 1400);
             }
             let mut found = Vec::new();
-            autoreleasepool(|_| presses_in(&world.window_at(level).contentView().unwrap(), &mut found));
+            autoreleasepool(|_| {
+                let window = match expected == bar {
+                    true => world.bar_window().unwrap(),
+                    false => world.window_at(level),
+                };
+                presses_in(&window.contentView().unwrap(), &mut found);
+            });
             assert_eq!(found.len(), expected.len(), "at {level}");
             for (says, does) in expected {
                 let button = found.iter().find(|(name, _)| name == says);
@@ -1466,74 +1530,112 @@ mod windows {
     const STEPS: [&str; 3] = ["Find the invoice", "Copy the total", "Write it to Ana"];
     const REPORT: &str = "Report this";
 
+    /// The list hangs from the bar, which has the corner.
     fn a_list_has_its_corner(marker: MainThreadMarker) {
         let mut world = World::new(marker);
         world.label(Label::Working, 0);
         world.plan(&STEPS, 0, 0);
         world.frame(AWAY, 700);
-        let corner = Rect::new(MAIN.area.w - 16.0 - 380.0, 40.0, 380.0, 104.0);
-        assert_eq!(world.list(), corner);
-        let window = world.window_at(LIST).windowNumber();
-        for (done, ms) in [(1, 1000), (3, 2000)] {
+        let numbers = |world: &World| {
+            let windows = [world.bar_window().unwrap(), world.window_at(LIST)];
+            windows.map(|window| (window.windowNumber(), window.alphaValue()))
+        };
+        assert_eq!((world.bar(), world.list()), (Some(BAR), hangs(104.0)));
+        let first = numbers(&world);
+        for (done, ms) in [(1, 1000), (3, 1500)] {
             world.plan(&STEPS, done, ms);
             world.frame(AWAY, ms);
-            assert_eq!((world.list(), world.window_at(LIST).windowNumber()), (corner, window));
-            assert_eq!(world.window_at(LIST).alphaValue(), 1.0, "it does not come anew");
+            assert_eq!((world.bar(), world.list()), (Some(BAR), hangs(104.0)));
+            assert_eq!(numbers(&world), first, "they do not come anew");
         }
+        world.frame(AWAY, 5400);
+        assert_eq!(world.list(), hangs(104.0), "it goes together with the bar");
         world.frame(AWAY, 7000);
-        assert_eq!(world.windows_at(LIST).len(), 0, "all of it is done");
+        assert_eq!(
+            (world.bar(), world.windows_at(LIST).len()),
+            (None, 0),
+            "all of it is done"
+        );
 
-        world.plan(&STEPS[..1], 0, 8000);
-        world.frame(AWAY, 8700);
-        assert_eq!(world.list(), Rect { h: 48.0, ..corner });
-        world.stage.choose(Choices {
-            text_size: TextSize::ExtraLarge,
-            ..Choices::default()
-        });
-        world.frame(AWAY, 8710);
-        let large = world.list();
-        assert_eq!((large.right(), large.y, large.w), (corner.right(), corner.y, 570.0));
+        for (n, high) in [(1, 48.0), (2, 76.0), (4, 132.0)] {
+            let ms = 10_000 * n as u64;
+            // It is another one each time.
+            world.plan(&[], 0, ms);
+            world.plan(&[&STEPS[..], &["Close the page"]].concat()[..n], 0, ms);
+            world.frame(AWAY, ms);
+            world.frame(AWAY, ms + 700);
+            assert_eq!((world.bar(), world.list()), (Some(BAR), hangs(high)), "with {n} steps");
+        }
+        for (text_size, by) in [(TextSize::Large, 1.25), (TextSize::ExtraLarge, 1.5)] {
+            world.stage.choose(Choices {
+                text_size,
+                ..Choices::default()
+            });
+            world.frame(AWAY, 40_710);
+            let (bar, list) = (world.bar().unwrap(), world.list());
+            assert_eq!((bar.w, bar.h), (BAR.w * by, BAR.h * by), "{text_size:?}");
+            assert_eq!((bar.right(), bar.y), (BAR.right(), BAR.y), "{text_size:?}");
+            assert_eq!((list.x, list.w, list.y), (bar.x, bar.w, bar.bottom() + 12.0));
+        }
     }
 
     fn an_answer_goes_below_the_list(marker: MainThreadMarker) {
         let answer = "answer \"It is **done**.\"";
-        let mut world = World::new(marker);
-        world.label(Label::Working, 0);
-        world.draw(answer, MAIN);
-        world.frame(AWAY, 700);
-        let first = world.answer();
-        world.plan(&STEPS, 0, 1000);
-        world.frame(AWAY, 1000);
-        let (list, below) = (world.list(), world.answer());
-        assert_eq!((list.right(), list.y), (first.right(), first.y), "it has the corner");
-        assert_eq!((below.right(), below.y), (list.right(), list.bottom() + 12.0));
+        autoreleasepool(|_| {
+            let mut world = World::new(marker);
+            world.label(Label::Working, 0);
+            world.draw(answer, MAIN);
+            world.frame(AWAY, 700);
+            let first = world.answer();
+            assert_eq!((first.right(), first.y), (BAR.right(), BAR.y));
+            world.plan(&STEPS, 0, 1000);
+            for ms in [1000, 1010] {
+                world.frame(AWAY, ms);
+            }
+            let below = world.answer();
+            assert_eq!(
+                (world.bar(), world.list()),
+                (Some(BAR), hangs(104.0)),
+                "they have the corner"
+            );
+            assert_eq!((below.right(), below.y), (BAR.right(), hangs(104.0).bottom() + 12.0));
 
-        world.touched(&Touch::DismissPlan, 1100);
-        world.frame(AWAY, 1100);
-        assert_eq!(world.windows_at(LIST).len(), 0);
-        assert_eq!(world.answer(), below, "nobody pulls it away from who reads it");
-
+            world.touched(&Touch::DismissPlan, 1300);
+            for ms in [1300, 1520] {
+                world.frame(AWAY, ms);
+            }
+            assert_eq!(world.windows_at(LIST).len(), 0);
+            assert_eq!(world.answer(), below, "nobody pulls it away from who reads it");
+            world.draw_at("answer \"It is **here**.\"", MAIN, 1600);
+            world.frame(AWAY, 1600);
+            assert_eq!(world.answer().y, BAR.bottom() + 12.0, "another one goes below the bar");
+        });
         // There is no room below nine of them on a small one.
         let small = Display {
             area: Rect::new(0.0, 0.0, 1024.0, 380.0),
             ..MAIN
         };
+        let mut world = World::new(marker);
         world.desk.have_displays(&[small]);
-        world.overlay.looks_different();
-        world.stage.user_begins();
-        world.plan(&[STEPS[0]; 9], 0, 2000);
-        world.draw_at(answer, small, 2000);
-        world.frame(AWAY, 2700);
+        world.label(Label::Working, 0);
+        world.plan(&[STEPS[0]; 9], 0, 0);
+        world.draw(answer, small);
+        for ms in [0, 700] {
+            world.frame(AWAY, ms);
+        }
         let beside = area_of(&world.window_at(ANSWER), small);
         assert_eq!((world.list_on(small).right(), beside.x), (1024.0 - 16.0, 16.0));
     }
 
+    /// One that hangs from nothing goes to another corner.
     fn a_list_makes_room_for_the_agent(marker: MainThreadMarker) {
         let mut world = World::new(marker);
+        let two = [COURT[0], COURT[1], "+Find the invoice of November"];
         world.label(Label::Working, 0);
-        world.plan(&STEPS, 0, 0);
+        world.plan(&two, 0, 0);
         world.frame(AWAY, 700);
         let first = world.list();
+        assert_eq!((first.right(), first.y, first.h), (1496.0, 40.0, 62.0));
         world
             .stage
             .fly(Point::new(300.0, 80.0), world.start + Duration::from_millis(800));
@@ -1541,27 +1643,242 @@ mod windows {
         assert_eq!(world.list(), first, "it is somewhere else");
         world
             .stage
-            .fly(first.center(), world.start + Duration::from_millis(900));
-        world.plan(&STEPS[..2], 0, 900);
+            .fly(Point::new(1456.0, 58.0), world.start + Duration::from_millis(900));
+        world.plan(&COURT, 0, 900);
         world.frame(AWAY, 900);
         let next = world.card();
-        assert_eq!((next.x, next.y, next.h), (16.0, 40.0, 76.0), "it does not fly there");
+        assert_eq!((next.x, next.y, next.h), (16.0, 40.0, 36.0), "it does not fly there");
         world.stage.fly(AWAY, world.start + Duration::from_millis(1000));
         world.frame(AWAY, 1000);
         assert_eq!(world.list(), next, "it stays there");
-        world.plan(&STEPS, 0, 1050);
+        world.plan(&two, 0, 1050);
         for ms in [1050, 1250] {
             world.frame(AWAY, ms);
         }
-        assert_eq!(world.list(), Rect { h: 104.0, ..next }, "also when it gets longer");
+        let longer = Rect { x: next.x, ..first };
+        assert_eq!(world.list(), longer, "also when it gets longer");
         world.draw_at("box 40 50 100 40 \"Search\"", MAIN, 1300);
         world.frame(AWAY, 2000);
-        let last = world.list();
-        assert_eq!(
-            (last.x, last.y),
-            (first.x, first.y),
-            "nor does it hide what the agent shows"
-        );
+        assert_eq!(world.list(), first, "nor does it hide what the agent shows");
+    }
+
+    /// How well one sees the bar, and its list.
+    fn seen(world: &World) -> [f64; 2] {
+        [world.bar_window().unwrap(), world.window_at(LIST)].map(|window| window.alphaValue())
+    }
+
+    fn the_bar_makes_room_for_the_agent(marker: MainThreadMarker) {
+        autoreleasepool(|_| the_agent_acts_by_the_bar(marker));
+        autoreleasepool(|_| the_agent_draws_on_the_bar(marker));
+    }
+
+    /// One that stays out.
+    fn with_a_list(marker: MainThreadMarker) -> World {
+        let mut world = World::new(marker);
+        world.label(Label::Working, 0);
+        world.plan(&STEPS, 0, 0);
+        world.touched(&Touch::OpenPlan, 0);
+        world
+    }
+
+    fn the_agent_acts_by_the_bar(marker: MainThreadMarker) {
+        let mut world = with_a_list(marker);
+        let start = world.start;
+        let at = |ms: u64| start + Duration::from_millis(ms);
+        let list = hangs(104.0);
+        for ms in [0, 500, 1000] {
+            world.frame(AWAY, ms);
+        }
+        assert_eq!(seen(&world), [1.0, 1.0]);
+        for (n, (place, goes)) in [
+            (BAR.center(), [true, true]),
+            (Point::new(BAR.x - 23.0, 50.0), [true, true]),
+            (Point::new(BAR.x - 25.0, 50.0), [false, false]),
+            (Point::new(1300.0, list.bottom() + 23.0), [false, true]),
+            (Point::new(1300.0, list.bottom() + 25.0), [false, false]),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let ms = 2000 * (n as u64 + 1);
+            let so_far = |share: f64| goes.map(|goes| if goes { share } else { 1.0 });
+            world.stage.fly(place, at(ms));
+            for (later, share) in [(0, 1.0), (90, 0.5), (180, 0.0)] {
+                world.frame(AWAY, ms + later);
+                assert_eq!(seen(&world), so_far(share), "{place:?} after {later} ms");
+            }
+            assert_eq!(
+                (world.bar(), world.list()),
+                (Some(BAR), list),
+                "their place stays theirs"
+            );
+            world.stage.fly(AWAY, at(ms + 1000));
+            for (later, share) in [(1000, 0.0), (1060, 0.5), (1120, 1.0)] {
+                world.frame(AWAY, ms + later);
+                assert_eq!(seen(&world), so_far(share), "{place:?} after {later} ms");
+            }
+        }
+        // What it did there last is over once it rests.
+        world.stage.fly(BAR.center(), at(20_000));
+        for (ms, share) in [(20_000, 1.0), (20_180, 0.0)] {
+            world.frame(AWAY, ms);
+            assert_eq!(seen(&world), [share; 2]);
+        }
+        world.label(Label::Listening, 21_000);
+        for (ms, share) in [(21_000, 0.0), (21_120, 1.0)] {
+            world.frame(AWAY, ms);
+            assert_eq!(seen(&world), [share; 2]);
+        }
+    }
+
+    /// Clicks go to what is under them then, and they hold no list.
+    fn the_agent_draws_on_the_bar(marker: MainThreadMarker) {
+        let mut world = with_a_list(marker);
+        world.draw("box 1200 45 100 25", MAIN);
+        for ms in [0, 700] {
+            world.frame(AWAY, ms);
+        }
+        assert_eq!(seen(&world), [0.0, 0.0]);
+        let (list, line) = (hangs(104.0).center(), Point::new(1200.0, 57.0));
+        for on in [list, line] {
+            world.frame(on, 710);
+            let windows = [world.bar_window().unwrap(), world.window_at(LIST)];
+            assert!(windows.iter().all(|window| window.ignoresMouseEvents()), "{on:?}");
+            assert_eq!(world.touch(), None, "{on:?}");
+        }
+        world.click(line);
+        assert_eq!(world.touch(), Some(Touch::Dismiss(1)));
+        world.touched(&Touch::Dismiss(1), 720);
+        for (ms, share) in [(720, 0.0), (840, 1.0)] {
+            world.frame(list, ms);
+            assert_eq!(seen(&world), [share; 2]);
+        }
+        assert_eq!(world.touch(), Some(Touch::Over(Some(Waits::List))));
+    }
+
+    fn a_list_comes_out_from_under_the_bar(marker: MainThreadMarker) {
+        let mut world = World::new(marker);
+        world.label(Label::Working, 0);
+        world.plan(&STEPS, 0, 0);
+        world.frame(AWAY, 0);
+        assert_eq!((world.bar(), world.windows_at(LIST).len()), (Some(BAR), 0), "not yet");
+        for (ms, high) in [(120, 97.0), (240, 104.0), (1000, 104.0)] {
+            world.frame(AWAY, ms);
+            assert_eq!(world.card(), hangs(high), "after {ms} ms");
+            assert!(world.has_edge(), "what does not fit yet is not seen");
+        }
+        world.touched(&Touch::DismissPlan, 1000);
+        for (ms, high, share) in [(1000, 104.0, 1.0), (1110, 55.0, 0.25)] {
+            world.frame(AWAY, ms);
+            assert_eq!(world.card(), hangs(high), "after {ms} ms");
+            assert_eq!(seen(&world), [1.0, share], "after {ms} ms");
+        }
+        world.frame(AWAY, 1220);
+        assert_eq!((world.bar(), world.windows_at(LIST).len()), (Some(BAR), 0));
+    }
+
+    fn a_press_on_the_bar_opens_its_list(marker: MainThreadMarker) {
+        const SAYS: &str = "Copy the total, 2 of 3";
+        let mut world = World::new(marker);
+        world.label(Label::Working, 0);
+        world.plan(&STEPS, 1, 0);
+        world.frame(AWAY, 0);
+        world.frame(AWAY, 700);
+        let through = |world: &World| world.bar_window().unwrap().ignoresMouseEvents();
+        assert!(through(&world));
+        world.moved(BAR.center(), true, 710);
+        assert!(through(&world), "Dardo has brought the pointer there");
+        world.moved(BAR.center(), false, 720);
+        assert!(!through(&world), "the user has");
+        autoreleasepool(|_| {
+            let window = world.bar_window().unwrap();
+            assert!(!window.canBecomeKeyWindow() && !window.canBecomeMainWindow());
+            for kind in [NSEventType::LeftMouseDown, NSEventType::LeftMouseUp] {
+                window.sendEvent(&posted_click(&click(&window, kind, BAR.center())));
+            }
+        });
+        assert_eq!(world.touch(), None, "a click of the agent is for what lies under it");
+
+        // What it does, and whether the list is out a while after that.
+        let does = |world: &World| {
+            autoreleasepool(|_| {
+                let button = buttons(&world.bar_window().unwrap().contentView().unwrap()).remove(0);
+                button.toolTip().unwrap().to_string()
+            })
+        };
+        for (ms, words, touch, is_out) in [
+            (800, "Show the list", Touch::OpenPlan, true),
+            (60_000, "Close the list", Touch::DismissPlan, false),
+            (120_000, "Show the list", Touch::OpenPlan, true),
+        ] {
+            world.frame(AWAY, ms);
+            assert_eq!(does(&world), words, "after {ms} ms");
+            press(&world.bar_window().unwrap(), SAYS);
+            assert_eq!(world.touch().as_ref(), Some(&touch));
+            world.touched(&touch, ms);
+            world.frame(AWAY, ms);
+            world.frame(AWAY, ms + 30_000);
+            assert_eq!(world.windows_at(LIST).len(), usize::from(is_out), "after {ms} ms");
+        }
+    }
+
+    /// A bar at rest costs nothing.
+    fn the_bar_minds_a_pointer_that_comes_or_leaves(marker: MainThreadMarker) {
+        let mut world = World::new(marker);
+        world.stage.choose(Choices {
+            follows_pointer: false,
+            ..Choices::default()
+        });
+        world.plan(&STEPS, 1, 0);
+        let start = world.start;
+        let ends = Some(start + Duration::from_secs(60));
+        for ms in [0, 1000] {
+            world.frame(AWAY, ms);
+        }
+        assert!(world.overlay.feels_pointer(), "the X on its list comes with each step");
+        for ms in [1860, 2080] {
+            world.frame(AWAY, ms);
+        }
+        assert_eq!(world.frame(AWAY, 3000), ends, "nobody goes on with it for a minute");
+        let minds = |world: &World, pointer: Point| {
+            world.desk.point(pointer);
+            world.overlay.feels_pointer()
+        };
+        let (on, beside) = (BAR.center(), Point::new(BAR.x - 10.0, BAR.center().y));
+        assert!(!minds(&world, AWAY.moved(40.0, 0.0)));
+        assert!(!minds(&world, beside), "there is only its shadow");
+        assert!(minds(&world, on), "it comes");
+        assert_eq!(world.frame(on, 4000), ends);
+        assert!(!minds(&world, on.moved(40.0, 5.0)), "it goes on, and is there already");
+        assert!(minds(&world, beside), "it leaves");
+        assert_eq!(world.frame(beside, 5000), ends);
+        assert!(!minds(&world, AWAY));
+        assert_eq!(world.touch(), None);
+    }
+
+    fn without_motion_a_list_is_there_or_not(marker: MainThreadMarker) {
+        let mut world = World::with(marker, true);
+        world.label(Label::Working, 0);
+        world.plan(&STEPS, 0, 0);
+        // What is there of the list each ten milliseconds.
+        let seen = |from: u64, until: u64| -> Vec<bool> {
+            let there = (from..=until).step_by(10).map(|ms| {
+                world.frame(AWAY, ms);
+                let bar = world.bar_window().unwrap().alphaValue();
+                assert_eq!((world.bar(), bar), (Some(BAR), 1.0), "after {ms} ms");
+                let is_there = !world.windows_at(LIST).is_empty();
+                if is_there {
+                    assert_eq!(world.card(), hangs(104.0), "after {ms} ms");
+                    assert_eq!(world.window_at(LIST).alphaValue(), 1.0, "after {ms} ms");
+                }
+                is_there
+            });
+            let mut there: Vec<bool> = there.collect();
+            there.dedup();
+            there
+        };
+        assert_eq!(seen(0, 1000), [false, true]);
+        assert_eq!(seen(1010, 2500), [true, false]);
     }
 
     fn a_list_grows_softly(marker: MainThreadMarker) {
@@ -1626,8 +1943,10 @@ mod windows {
         assert!(through(&world), "there is only its shadow");
         world.frame(on, 60_200);
 
+        // It is another list, which comes out anew.
         world.plan(&STEPS, 0, 61_000);
         world.frame(AWAY, 61_000);
+        world.frame(AWAY, 61_300);
         assert!(through(&world));
         while let Some(over) = world.touch() {
             assert!(matches!(over, Touch::Over(_)));
@@ -1636,15 +1955,18 @@ mod windows {
             let card = world.window_at(LIST);
             assert!(!card.canBecomeKeyWindow() && !card.canBecomeMainWindow());
             let close = buttons(&card.contentView().unwrap()).remove(0);
-            assert_eq!(close.accessibilityLabel().unwrap().to_string(), "Dismiss the list");
+            assert_eq!(close.accessibilityLabel().unwrap().to_string(), "Close the list");
             // SAFETY: a click on it comes from nobody in particular.
             unsafe { close.performClick(None) };
         });
         let closes = world.touch().unwrap();
         assert_eq!(closes, Touch::DismissPlan);
-        world.touched(&closes, 61_100);
-        world.frame(AWAY, 61_100);
-        assert_eq!(world.windows_at(LIST).len(), 0, "at once");
+        world.touched(&closes, 61_400);
+        for (ms, count) in [(61_400, 1), (61_619, 1), (61_620, 0)] {
+            world.frame(AWAY, ms);
+            assert_eq!(world.windows_at(LIST).len(), count, "after {ms} ms");
+        }
+        assert_eq!(world.bar(), Some(BAR), "one still sees what it is at");
     }
 
     /// They asked for it while the agent was at something shorter than a list.
@@ -1686,9 +2008,12 @@ mod windows {
         assert_eq!((below.right(), below.y), (last.right(), last.bottom() + 12.0));
 
         // What they added turns out to be long.
+        assert_eq!(world.bar(), None);
         world.plan(&[COURT[0], "Open the club", "Take the court", "Pay it"], 1, 3000);
+        world.frame(AWAY, 3000);
+        assert_eq!((world.bar(), world.windows_at(LIST).len()), (Some(BAR), 0));
         world.frame(AWAY, 3700);
-        assert_eq!((world.list().w, world.list().h), (380.0, 132.0));
+        assert_eq!(world.list(), hangs(132.0));
     }
 
     fn the_user_hides_what_waits(marker: MainThreadMarker) {
@@ -1765,19 +2090,17 @@ mod windows {
         world.label(Label::Working, 2500);
         world.plan(&STEPS, 1, 2500);
         world.frame(AWAY, 3300);
-        assert_eq!(world.windows_at(LIST).len(), 2);
+        assert_eq!((world.bar(), world.windows_at(LIST).len()), (Some(BAR), 2));
+        assert_eq!(world.lists()[0], hangs(104.0));
         world.touched(&Touch::DismissPlan, 3400);
         world.frame(AWAY, 3400);
+        world.frame(AWAY, 3620);
 
-        autoreleasepool(|_| {
-            let close = buttons(&world.window_at(LIST).contentView().unwrap()).remove(0);
-            // SAFETY: a click on it comes from nobody in particular.
-            unsafe { close.performClick(None) };
-        });
+        press(&world.window_at(LIST), "Dismiss the list");
         assert_eq!(world.touch(), Some(Touch::DismissWhatsNew));
-        world.touched(&Touch::DismissWhatsNew, 3500);
-        world.frame(AWAY, 3500);
-        assert_eq!(world.windows_at(LIST).len(), 0, "at once");
+        world.touched(&Touch::DismissWhatsNew, 3700);
+        world.frame(AWAY, 3700);
+        assert_eq!((world.bar(), world.windows_at(LIST).len()), (Some(BAR), 0), "at once");
     }
 
     fn what_somebody_does_first_is_a_list_in_the_corner(marker: MainThreadMarker) {
@@ -1888,9 +2211,30 @@ mod windows {
         // It begins where one begins to read, and its X is at the other side.
         world.plan(&["افتح الميزانية", "أرسلها إلى Ana"], 0, 900);
         world.frame(AWAY, 1700);
-        let close = button_of(&world.window_at(LIST), "Dismiss the list");
+        let close = button_of(&world.window_at(LIST), "Close the list");
         assert_eq!(close.x - world.list().x, 11.0 + 13.0);
         assert!(found(&world).iter().all(|(_, [x, _])| *x >= 18.0));
+
+        // A reason that comes while the list is out is on it, too. This one has no room beside
+        // the words.
+        const WHY: &str = "Ana has it already, and she sends it to all of them on Monday";
+        let skipped = |why: &str| PlanUpdated {
+            skipped: vec![StepWhy {
+                step: 0,
+                why: why.into(),
+            }],
+            ..to_do(&STEPS, 1)
+        };
+        let mut highs = Vec::new();
+        for (why, ms) in [("", 2000), (WHY, 3000)] {
+            let now = world.start + Duration::from_millis(ms);
+            world.stage.plan(&skipped(why), now);
+            world.stage.touched(&Touch::OpenPlan, now);
+            world.frame(AWAY, ms);
+            world.frame(AWAY, ms + 500);
+            highs.push(world.list().h);
+        }
+        assert!(highs[1] > highs[0], "{highs:?}");
     }
 
     /// The views that are words, from the top to the bottom.
@@ -1941,24 +2285,45 @@ mod windows {
         world.plan(&STEPS, 0, 0);
         let start = world.start;
         let at = |ms: u64| start + Duration::from_millis(ms);
-        assert_eq!(world.frame(AWAY, 100), Some(at(100)), "it fades in");
+        assert_eq!(world.frame(AWAY, 100), Some(at(100)), "it comes");
         assert_eq!(world.frame(AWAY, 700), Some(at(800)), "the companion has a button then");
         world.frame(AWAY, 800);
-        assert_eq!(world.frame(AWAY, 920), None);
-        world.plan(&STEPS, 1, 2000);
-        for ms in [2000, 2300, 3200] {
+        assert_eq!(world.frame(AWAY, 920), Some(at(1860)), "then it folds");
+        for ms in [1860, 2079] {
+            assert_eq!(world.frame(AWAY, ms), Some(at(ms)), "after {ms} ms");
+        }
+        assert_eq!(world.frame(AWAY, 2080), None, "it has folded");
+        world.plan(&STEPS, 1, 3000);
+        assert_eq!(world.frame(AWAY, 3000), Some(at(3000)), "the bar crosses one off");
+        // How long that takes, and the next one after it, the painter knows.
+        for ms in (3000..5000).step_by(10) {
+            world.frame(AWAY, ms);
+        }
+        assert_eq!(world.frame(AWAY, 5000), None);
+
+        // The same on the list while that is out.
+        world.touched(&Touch::OpenPlan, 6000);
+        for ms in [6000, 6240, 7000] {
+            world.frame(AWAY, ms);
+        }
+        assert_eq!(world.frame(AWAY, 7100), None, "it stays");
+        world.plan(&STEPS, 2, 8000);
+        for ms in [8000, 8300, 9200] {
             assert_eq!(
                 world.frame(AWAY, ms),
                 Some(at(ms)),
                 "one is crossed off, and its line cools down"
             );
         }
-        assert_eq!(world.frame(AWAY, 3400), None, "the window server moves the sign");
-        world.label(Label::Listening, 4000);
-        world.frame(AWAY, 4000);
+        for ms in (9200..10_000).step_by(10) {
+            world.frame(AWAY, ms);
+        }
+        assert_eq!(world.frame(AWAY, 10_000), None, "the window server moves the sign");
+        world.label(Label::Listening, 11_000);
+        world.frame(AWAY, 11_000);
         assert_eq!(
-            world.frame(AWAY, 4180),
-            Some(at(64_000)),
+            world.frame(AWAY, 11_180),
+            Some(at(71_000)),
             "it waits a minute for a word"
         );
         assert_eq!(world.own.drawings(), BTreeSet::new(), "the model knows its list");
@@ -2036,7 +2401,8 @@ mod windows {
         let [steps, theirs] = world.lists()[..] else {
             panic!("both are there")
         };
-        assert_eq!((steps.x, steps.y, steps.h), (alone.x, alone.y, 104.0));
+        assert_eq!((alone.x, alone.y), (BAR.x, BAR.y));
+        assert_eq!((world.bar(), steps), (Some(BAR), hangs(104.0)), "they have the corner");
         assert_eq!(
             (theirs.x, theirs.y, theirs.h),
             (alone.x, steps.bottom() + 12.0, alone.h)
@@ -2168,21 +2534,31 @@ mod windows {
         world.frame(on, 1200);
         assert_eq!((world.lists().len(), world.small()), (1, None), "all of it instead");
 
-        // What the agent is at comes in its place.
+        // Something short that the agent is at comes in its place.
         world.touched(&Touch::DismissToDo, 2000);
         world.label(Label::Working, 2000);
-        world.plan(&STEPS, 1, 2000);
+        world.plan(&COURT, 1, 2000);
         world.touched(&Touch::DismissPlan, 2100);
         world.frame(AWAY, 2100);
         world.frame(AWAY, 2400);
-        press(&world.small_window().unwrap(), "Copy the total, in progress, 2 of 3");
+        press(&world.small_window().unwrap(), "Book the court, in progress");
         assert_eq!(world.touch(), Some(Touch::OpenPlan));
         world.touched(&Touch::OpenPlan, 2500);
         world.frame(AWAY, 2500);
         world.frame(AWAY, 3200);
-        assert_eq!(world.list().h, 104.0);
+        assert_eq!(world.list().h, 36.0);
         press(&world.small_window().unwrap(), "Buy milk, +3");
         assert_eq!(world.touch(), Some(Touch::OpenToDo), "it is their own list again");
+
+        // A long one has its bar, whether they see its list or not.
+        world.plan(&[], 0, 4000);
+        world.plan(&STEPS, 1, 4000);
+        for ms in [4000, 4500, 9000] {
+            world.frame(AWAY, ms);
+            assert_eq!(world.bar(), Some(BAR), "after {ms} ms");
+            press(&world.small_window().unwrap(), "Buy milk, +3");
+            assert_eq!(world.touch(), Some(Touch::OpenToDo), "after {ms} ms");
+        }
     }
 
     fn the_user_hides_what_is_small(marker: MainThreadMarker) {

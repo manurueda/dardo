@@ -62,8 +62,9 @@ const NEAR: f64 = 14.0;
 const EDGE: f64 = 8.0;
 /// Between a card and that.
 const APART: f64 = 16.0;
-/// Between the strip and the edge that it hangs from, and how long it takes to come.
-const TOP: f64 = 2.0;
+/// The strip comes from so far above its place, besides its own height, and how long it
+/// takes for that.
+const ABOVE: f64 = 4.0;
 const ARRIVES: Duration = Duration::from_millis(260);
 
 impl Row {
@@ -168,14 +169,10 @@ pub(crate) fn places(size: Size, display: Rect, list: Option<Rect>) -> impl Iter
     places.map(move |place| size.at(place.x.round(), place.y.round()))
 }
 
-/// The strip at the top hangs a little out of the menu bar. `is_aside`: at the right,
-/// where a card would be.
-pub(crate) fn strip(size: Size, display: Rect, is_aside: bool) -> Rect {
-    if is_aside {
-        let [first, ..] = corners(size, room(display));
-        return first;
-    }
-    size.at((display.center().x - size.w / 2.0).round(), display.y + TOP)
+/// The strip at the top of a display is where a card would be.
+pub(crate) fn strip(size: Size, display: Rect) -> Rect {
+    let [first, ..] = corners(size, room(display));
+    first
 }
 
 /// The list that comes out from under that.
@@ -188,20 +185,24 @@ pub(crate) fn room_under(strip: Rect, display: Rect) -> f64 {
     room(display).bottom() - strip.bottom() - BETWEEN
 }
 
-/// How much one sees of the strip, and how far over its place it is still: it comes
-/// down from the edge of the display, and goes up again.
-pub(crate) fn arrives(since: Instant, life: Life, size: Size, now: Instant) -> (f64, f64) {
-    let there = ease_out(share(since, ARRIVES, now));
-    let goes = 1.0 - share_left(life, now);
-    let away = (1.0 - there).max(goes * goes);
-    ((1.6 * (1.0 - away)).min(1.0), away * (size.h + 2.0 * TOP))
+/// How large one sees it while such a share of it is out, and how well. It is never lower
+/// than its two round ends, and on whole points until all of it is out.
+pub(crate) fn unfolded(whole: Size, round: f64, share: f64) -> (Size, f64) {
+    if share >= 1.0 {
+        return (whole, 1.0);
+    }
+    let ends = 2.0 * round;
+    let high = (ends + (whole.h - ends) * share).round();
+    (Size::new(whole.w, high), (2.0 * share).min(1.0))
 }
 
-fn share_left(life: Life, now: Instant) -> f64 {
-    match life.is_leaving(now) {
-        true => life.opacity(now),
-        false => 1.0,
-    }
+/// How much one sees of the strip, and how far over its place it is still: it comes
+/// down from above, and goes up again.
+pub(crate) fn arrives(since: Instant, life: Life, size: Size, now: Instant) -> (f64, f64) {
+    let there = ease_out(share(since, ARRIVES, now));
+    let goes = 1.0 - life.opacity(now);
+    let away = (1.0 - there).max(goes * goes);
+    ((1.6 * (1.0 - away)).min(1.0), away * (size.h + ABOVE))
 }
 
 /// Where something small is that waits all day: at the end of a display, over the
@@ -355,18 +356,54 @@ mod tests {
     const WORDS: Size = Size::new(60.0, 22.0);
 
     #[test]
-    fn the_strip_is_at_the_top_and_the_list_under_it() {
+    fn the_strip_has_the_corner_and_the_list_hangs_from_it() {
         let display = Rect::new(0.0, 0.0, 1280.0, 720.0);
-        for (is_aside, x, y) in [(false, 450.0, 2.0), (true, 884.0, 40.0)] {
-            let strip = strip(Size::new(WIDE, 36.0), display, is_aside);
-            let list = under(Size::new(WIDE, 500.0), strip);
-            assert_eq!([(strip.x, strip.y), (list.x, list.y)], [(x, y), (x, y + 48.0)]);
+        for (zoom, x) in [(1.0, 884.0), (1.25, 789.0), (1.5, 694.0)] {
+            let size = Size::new(WIDE, 36.0).times(zoom);
+            let strip = strip(size, display);
+            assert_eq!(strip, size.at(x, 40.0), "it ends at the same edge");
+            let list = under(Size::new(size.w, 500.0), strip);
+            assert_eq!((list.x, list.y), (x, strip.bottom() + 12.0));
             assert_eq!(
                 list.y + room_under(strip, display),
                 704.0,
                 "as low as every card can be"
             );
         }
+    }
+
+    #[test]
+    fn what_hangs_from_the_strip_is_as_high_as_it_is_out() {
+        let whole = Size::new(WIDE, 104.0);
+        for (share, high, seen) in [
+            (0.0, 48.0, 0.0),
+            (0.125, 55.0, 0.25),
+            (0.5, 76.0, 1.0),
+            (0.875, 97.0, 1.0),
+            (1.0, 104.0, 1.0),
+        ] {
+            assert_eq!(unfolded(whole, CARD, share), (Size::new(WIDE, high), seen));
+        }
+        let grows = Size::new(WIDE, 100.5);
+        assert_eq!(unfolded(grows, CARD, 1.0), (grows, 1.0), "softly, as every list");
+    }
+
+    #[test]
+    fn the_strip_comes_from_above_and_goes_there_again() {
+        let start = Instant::now();
+        let at = |ms: u64| start + Duration::from_millis(ms);
+        let size = Size::new(WIDE, 36.0);
+        let mut life = Life::open(start);
+        let there = |life: Life, ms: u64| arrives(start, life, size, at(ms));
+        assert_eq!([0, 130].map(|ms| there(life, ms)), [(0.0, 40.0), (1.0, 5.0)]);
+        assert_eq!([260, 9000].map(|ms| there(life, ms)), [(1.0, 0.0); 2]);
+        life.stay(Some(Duration::from_secs(4)), at(10_000));
+        assert_eq!(there(life, 14_000), (1.0, 0.0));
+        assert_eq!([14_400, 14_800].map(|ms| there(life, ms)), [(1.0, 10.0), (0.0, 40.0)]);
+        // Somebody goes on with it while it leaves.
+        life.stay(None, at(14_400));
+        assert_eq!(there(life, 14_400), (1.0, 10.0), "it does not jump");
+        assert_eq!(there(life, 14_475), (1.0, 0.0));
     }
 
     #[test]

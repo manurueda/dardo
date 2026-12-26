@@ -1,15 +1,14 @@
 //! A film of a long request, painted by the stage itself over pictures of a desk. No
 //! window is shown.
 //!
-//! `cargo run -p dardo-stage --features testing --example large -- OUT SCRIPT LOOK WAY WHAT`
+//! `cargo run -p dardo-stage --features testing --example large -- OUT SCRIPT LOOK WHAT`
 //!
 //! SCRIPT has a line for each thing that happens: when, in thousandths of a second,
 //! what, and its words, with a tab between them. The pictures that it names are beside
 //! it, as `NAME.png` and, blurred, `NAME-blurred.png`. The first one is `display`, with how
 //! large that is, the language and how large the letters are: `large` or `extra`. LOOK is
-//! `dark` or `light`, WAY is `light`, `glass` or `aside`. WHAT is `film:NAME:FROM:TO`, which
-//! `ffmpeg` writes, or `stills:NAME:AT,AT…`, with `NAME-AT` as the name of each; one can ask
-//! for many.
+//! `dark` or `light`. WHAT is `film:NAME:FROM:TO`, which `ffmpeg` writes, or
+//! `stills:NAME:AT,AT…`, with `NAME-AT` as the name of each; one can ask for many.
 
 #[cfg(not(target_os = "macos"))]
 fn main() {}
@@ -32,7 +31,7 @@ mod story {
     use dardo_lines::testing::line;
     use dardo_protocol::Label;
     use dardo_protocol::brain::{PlanUpdated, StepWhy};
-    use dardo_stage::testing::{Dress, Way, WholeFilm};
+    use dardo_stage::testing::WholeFilm;
     use dardo_stage::{Asks, Choices, Landing, Stage, TextSize};
     use dardo_system::testing::FakeDesk;
     use dardo_system::{Desk, Mapping, Point, Rect};
@@ -66,8 +65,8 @@ mod story {
 
     pub fn paint() {
         let mut args = args().skip(1);
-        let mut next = || args.next().expect("OUT SCRIPT LOOK WAY WHAT…");
-        let (out, script, look, way) = (PathBuf::from(next()), PathBuf::from(next()), next(), next());
+        let mut next = || args.next().expect("OUT SCRIPT LOOK WHAT…");
+        let (out, script, look) = (PathBuf::from(next()), PathBuf::from(next()), next());
         let wanted: Vec<String> = args.collect();
         let events = read(&fs::read_to_string(&script).expect("no script"));
         fs::create_dir_all(&out).expect("no folder");
@@ -78,13 +77,13 @@ mod story {
             match parts[0] {
                 "film" => {
                     let file = out.join(format!("{}-{look}.mp4", parts[1]));
-                    film(&events, &folder, &look, &way, ms(2)..ms(3), &file);
+                    film(&events, &folder, &look, ms(2)..ms(3), &file);
                 }
                 "stills" => {
                     let moments = parts[2].split(',').map(|at| at.parse().expect("milliseconds"));
                     let moments: Vec<u64> = moments.collect();
                     let file = |at: u64| out.join(format!("{}-{at}-{look}.png", parts[1]));
-                    stills(&events, &folder, &look, &way, &moments, file);
+                    stills(&events, &folder, &look, &moments, file);
                 }
                 other => panic!("{other} is neither a film nor stills"),
             }
@@ -101,13 +100,7 @@ mod story {
     }
 
     /// The display: the first thing that a script says.
-    fn begin(
-        events: &[Event],
-        folder: &Path,
-        look: &str,
-        way: &str,
-        start: Instant,
-    ) -> (World, WholeFilm, tokio_scene::Seen) {
+    fn begin(events: &[Event], folder: &Path, look: &str, start: Instant) -> (World, WholeFilm, tokio_scene::Seen) {
         let number = |text: &String| text.parse::<f64>().expect("a number");
         let (_, _, size) = events
             .iter()
@@ -125,11 +118,7 @@ mod story {
             ..Choices::default()
         };
         let (stage, seen) = Stage::new(choices, start);
-        let way = Way {
-            dress: if way == "glass" { Dress::Glass } else { Dress::Light },
-            is_aside: way == "aside",
-        };
-        let mut film = WholeFilm::new(area, look == "dark", choices.text_size, SCALE, way);
+        let mut film = WholeFilm::new(area, look == "dark", choices.text_size, SCALE);
         if let Ok(pointer) = fs::read(folder.join("pointer.png")) {
             let (_, _, size) = events
                 .iter()
@@ -152,13 +141,13 @@ mod story {
     /// Paints the frames that are `seen`, and tells `take` when each is there.
     fn run(
         events: &[Event],
-        (folder, look, way): (&Path, &str, &str),
+        (folder, look): (&Path, &str),
         until: u64,
         seen: impl Fn(u64) -> bool,
         mut take: impl FnMut(&WholeFilm),
     ) {
         let start = Instant::now();
-        let (mut world, mut film, scene) = begin(events, folder, look, way, start);
+        let (mut world, mut film, scene) = begin(events, folder, look, start);
         let mut left = events.iter().peekable();
         for frame in 0.. {
             let ms = frame * 1000 / FRAMES;
@@ -185,14 +174,14 @@ mod story {
         }
     }
 
-    fn stills(events: &[Event], folder: &Path, look: &str, way: &str, moments: &[u64], file: impl Fn(u64) -> PathBuf) {
+    fn stills(events: &[Event], folder: &Path, look: &str, moments: &[u64], file: impl Fn(u64) -> PathBuf) {
         let last = moments.iter().copied().max().unwrap_or_default();
         let names = moments.iter().map(|at| (at * FRAMES / 1000, file(*at)));
         let names: BTreeMap<u64, PathBuf> = names.collect();
         let mut files = names.values();
         run(
             events,
-            (folder, look, way),
+            (folder, look),
             last,
             |frame| names.contains_key(&frame),
             |film| {
@@ -202,12 +191,12 @@ mod story {
         );
     }
 
-    fn film(events: &[Event], folder: &Path, look: &str, way: &str, part: std::ops::Range<u64>, file: &Path) {
+    fn film(events: &[Event], folder: &Path, look: &str, part: std::ops::Range<u64>, file: &Path) {
         let mut ffmpeg: Option<Child> = None;
         let first = part.start * FRAMES / 1000;
         run(
             events,
-            (folder, look, way),
+            (folder, look),
             part.end,
             |frame| frame >= first,
             |film| {

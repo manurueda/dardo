@@ -129,9 +129,9 @@ impl Stage {
         });
     }
 
-    /// Everything drawn or said goes, as when the user presses Esc. Returns
-    /// what the brain has to hear, as everything here that returns an event
-    /// does.
+    /// Everything drawn or said goes, as when the user presses Esc. Of a long
+    /// request that is at work the strip stays. Returns what the brain has to
+    /// hear, as everything here that returns an event does.
     pub fn clear(&mut self, now: Instant) -> Option<DrawEvent> {
         self.board.forget_gone(now);
         let cleared = self.board.clear();
@@ -139,7 +139,7 @@ impl Stage {
         self.change(|scene| {
             scene.bubble = None;
             scene.moods.forget();
-            scene.close_plan();
+            scene.clear_plan(now);
             scene.close_to_do();
             scene.close_whats_new();
             scene.copied = None;
@@ -242,10 +242,14 @@ mod tests {
         world
             .stage
             .plan(&to_do(&["Find it", "Copy it", "Send it"], 1), world.at(0));
-        assert!(world.scene().list(world.at(100)).is_some());
+        assert!(world.scene().large(world.at(100)).is_some());
         fails(&mut world, 100);
-        assert!(world.scene().list(world.at(100)).is_none(), "nobody goes on with it");
+        assert!(world.scene().large(world.at(100)).is_none(), "nobody goes on with it");
         assert!(world.scene().card(world.at(100)).is_some());
+        world
+            .stage
+            .plan(&to_do(&["Find it", "Copy it", "Send it"], 2), world.at(200));
+        assert!(world.scene().large(world.at(200)).is_some(), "now somebody does");
     }
 
     #[test]

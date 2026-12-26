@@ -84,11 +84,6 @@ impl Life {
         self.stay.is_none()
     }
 
-    /// Whether it fades by now.
-    pub fn is_leaving(self, now: Instant) -> bool {
-        self.until().is_some_and(|until| now >= until)
-    }
-
     pub fn is_gone(self, now: Instant) -> bool {
         self.until().is_some_and(|until| now >= until + FADES_OUT)
     }

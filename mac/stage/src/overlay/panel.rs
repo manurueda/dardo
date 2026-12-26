@@ -273,6 +273,13 @@ impl Window {
         }
     }
 
+    /// Over those of its level that came later, too.
+    pub fn raise(&self) {
+        if self.is_shown && !self.setting.is_unseen {
+            self.panel.orderFrontRegardless();
+        }
+    }
+
     /// Whoever had the keyboard before gets it back.
     pub fn give_back_keyboard(&self) {
         if self.panel.isKeyWindow() {

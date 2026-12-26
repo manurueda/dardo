@@ -13,12 +13,16 @@ use dardo_protocol::brain::numbered;
 use crate::life::Life;
 use crate::list::{DONE, Kind, List, Part, Sign, Step, fold};
 use crate::small::Small;
-use crate::strip::{Ending, Piece, State, Strip, capital, unfolded};
+use crate::strip::{Ending, Piece, State, Strip, capital};
 use crate::touch::Touch;
+use crate::unfolding::Unfolding;
 
 /// How long it stays when the agent leaves off before all of it is done: it
 /// waits for a word of the user. The brain takes away what nobody goes on with.
 const LEFT_OFF: Duration = Duration::from_secs(60);
+/// They have stopped it, and something is at work again. It is not this one when it
+/// has not come by then.
+const COMES_AGAIN: Duration = Duration::from_secs(10);
 /// Fewer parts than that are no list, unless the agent begins with one.
 const LONG: usize = 3;
 /// So many lines fit on the smallest display of a Mac. Longer lists are rare, and they are
@@ -39,19 +43,49 @@ pub(crate) struct Plan {
     before: Option<(usize, Instant)>,
     /// What one sees end.
     ending: Option<Ending>,
-    /// Whether they see all of it under the strip, and since when.
-    is_open: (bool, Instant),
-    /// What the agent does now, and since when.
+    /// When all of it is out under the strip.
+    unfolding: Unfolding,
+    /// What the agent does now.
     label: Label,
-    labelled: Instant,
+    /// The model thinks about what they said in the conversation, while nothing acts.
+    thinks: bool,
+    /// The next step waits for a word of the user.
+    waits: bool,
+    stopped: Stopped,
+    /// Since when the strip says what it does, but for what one sees end.
+    says_since: Instant,
     /// The user has said something since it was shown.
     has_asked: bool,
     /// `None`: there is nothing to see of it.
     life: Option<Life>,
-    /// By the user, who does not want to see it again.
+    /// By the user, who does not want to see it again. Only what is short can be.
     is_closed: bool,
     /// Something of it did not work, and nobody goes on with it.
     is_given_up: bool,
+}
+
+/// Whether they have stopped it. That holds until it comes again, whatever the agent
+/// does meanwhile: they may have asked for something else.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Stopped {
+    No,
+    Yes,
+    /// Something is at work since.
+    Left,
+}
+
+/// What goes on with it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Does {
+    /// Something acts or thinks.
+    Works,
+    /// A line waits for their yes.
+    Asks,
+    /// Nothing acts, for its next step waits for an answer.
+    Waits,
+    /// Nothing acts, and nobody has said why.
+    Rests,
+    Stopped,
 }
 
 /// One of the parts.
@@ -71,27 +105,33 @@ impl Plan {
         let mut plan = Plan {
             title: String::new(),
             is_short: is_short(&steps),
+            unfolding: Unfolding::new(steps.len(), now),
             steps,
             done,
             since: now,
             before: None,
             ending: None,
-            is_open: (false, now),
             label,
-            labelled: now,
+            thinks: false,
+            waits: false,
+            stopped: Stopped::No,
+            says_since: now,
             has_asked: false,
             life: Some(Life::open(now)),
             is_closed: false,
             is_given_up: false,
         };
+        plan.unfolding.end(plan.is_through(), now);
         plan.stay(now);
         plan
     }
 
     /// Whether it is still this list when so many are done. A new one begins
-    /// with none, and can be what they add to one that is there.
+    /// with none, and can be what they add to one that is there, unless they have
+    /// put that away.
     pub fn is_same(&self, done: usize) -> bool {
-        done > 0 || (self.done == 0 && (!self.has_asked || self.life.is_some()))
+        let is_there = self.life.is_some() && !self.unfolding.is_put_away();
+        done > 0 || (self.done == 0 && (!self.has_asked || is_there))
     }
 
     /// The agent goes on with it, and it is there again.
@@ -105,14 +145,29 @@ impl Plan {
             let is_done = |place: usize| steps.get(place).is_some_and(|step| step.undone.is_none());
             self.ending = Some(Ending::go_on(self.ending.take(), ended, is_done, now));
         }
+        let (did, was_short) = (self.does(), self.is_short);
+        if self.steps.get(self.done).map(plain) != steps.get(done).map(plain) {
+            self.says_since = now;
+        }
+        let has_news = has_news(&self.steps, &steps, done);
         // What one has seen of a list stays.
         self.is_short &= is_short(&steps);
         (self.steps, self.done) = (steps, done);
-        (self.has_asked, self.is_given_up) = (false, false);
+        (self.has_asked, self.is_given_up, self.stopped) = (false, false, Stopped::No);
+        let begins = was_short && !self.is_short;
+        if begins {
+            // It has a strip from now on, whatever they did with the card.
+            (self.unfolding, self.is_closed) = (Unfolding::new(self.steps.len(), now), false);
+        }
+        self.unfolding.end(self.is_through(), now);
+        if has_news && !begins {
+            self.unfolding.has_news(now);
+        }
         if !self.is_closed {
             self.life = self.life(now).or(Some(Life::open(now)));
         }
         self.stay(now);
+        self.says_after(did, now);
     }
 
     /// In a few words, what it is about.
@@ -120,32 +175,67 @@ impl Plan {
         title.clone_into(&mut self.title);
     }
 
-    /// Whether they see all of it under the strip.
-    pub fn unfold(&mut self, is_open: bool, now: Instant) {
-        if self.is_open.0 != is_open {
-            self.is_open = (is_open, now);
-        }
+    pub fn title(&self) -> &str {
+        &self.title
     }
 
-    /// How much of that is out, from 0 to 1.
-    pub fn unfolded(&self, now: Instant) -> f64 {
-        let (is_open, since) = self.is_open;
-        unfolded(is_open, since, now)
+    pub fn unfolding(&self) -> Unfolding {
+        self.unfolding
     }
 
     pub fn label(&mut self, label: Label, now: Instant) {
-        let was_at_work = self.is_at_work();
-        if self.label != label {
-            self.labelled = now;
+        self.change(now, |plan| {
+            // The same can be said once more after it came again.
+            let stops = label == Label::Paused && plan.label != label;
+            if stops && plan.stopped == Stopped::No && !plan.is_short && !plan.is_through() {
+                // Nothing thinks any more either, and that is told right after this.
+                (plan.stopped, plan.thinks) = (Stopped::Yes, false);
+            }
+            plan.label = label;
+        });
+    }
+
+    /// Whether the model thinks about what they said in the conversation, while nothing acts:
+    /// between two lines it is still at work.
+    pub fn thinks(&mut self, thinks: bool, now: Instant) {
+        self.change(now, |plan| plan.thinks = thinks);
+    }
+
+    /// Whether the next step waits for a word of the user. `is_asked_about`: that is about
+    /// all of it, which they have to see.
+    pub fn wait(&mut self, waits: bool, is_asked_about: bool, now: Instant) {
+        self.change(now, |plan| plan.waits = waits);
+        self.unfolding.ask(is_asked_about, self.steps.len(), now);
+        if is_asked_about {
+            // They may have closed it when something else was on it.
+            self.come_back(now);
         }
-        self.label = label;
-        if self.is_at_work() == was_at_work {
+    }
+
+    /// Something else goes on now, or nothing does.
+    fn change(&mut self, now: Instant, change: impl FnOnce(&mut Plan)) {
+        let (did, was_at_work, stopped) = (self.does(), self.is_at_work(), self.stopped);
+        change(self);
+        if self.stopped == Stopped::Yes && self.is_anything_at_work() {
+            self.stopped = Stopped::Left;
+        }
+        self.says_after(did, now);
+        if (self.is_at_work(), self.stopped) == (was_at_work, stopped) {
             return;
         }
         if !was_at_work {
             self.life = self.life(now);
         }
         self.stay(now);
+    }
+
+    /// The strip may say something else than when it `did` that. At rest it goes on with
+    /// the step that it is at.
+    fn says_after(&mut self, did: Does, now: Instant) {
+        let said = |does: Does| if does == Does::Rests { Does::Works } else { does };
+        if said(self.does()) != said(did) {
+            self.says_since = now;
+        }
     }
 
     /// Who wants something new has no use for one that is through. What they say
@@ -157,17 +247,38 @@ impl Plan {
         }
     }
 
-    pub fn close(&mut self) {
-        (self.life, self.is_closed) = (None, true);
+    /// The user wants to see no more of all its steps. The strip of a long one stays.
+    pub fn close(&mut self, now: Instant) {
+        if self.is_short {
+            (self.life, self.is_closed) = (None, true);
+        } else {
+            self.unfolding.unfold(false, now);
+        }
     }
 
+    /// They want to see less. While nothing is at work on it the strip goes, too: else
+    /// nobody could be rid of it before its time.
+    pub fn clear(&mut self, now: Instant) {
+        if self.is_short || self.is_at_work() && self.unfolding.is_open(now) {
+            self.close(now);
+        } else if !self.is_at_work() {
+            self.life = None;
+        }
+    }
+
+    /// What is short stays away, as if they had closed it. A long one comes back when
+    /// somebody goes on with it.
     pub fn give_up(&mut self) {
-        self.close();
-        self.is_given_up = true;
+        (self.life, self.is_closed, self.is_given_up) = (None, self.is_short, true);
     }
 
-    /// The user wants to see it after all.
+    /// The user wants to see all of its steps after all.
     pub fn open(&mut self, now: Instant) {
+        self.come_back(now);
+        self.unfolding.unfold(true, now);
+    }
+
+    fn come_back(&mut self, now: Instant) {
         self.is_closed = false;
         self.life = self.life(now).or(Some(Life::open(now)));
         self.stay(now);
@@ -205,7 +316,7 @@ impl Plan {
     /// How far that one is, and how far it was before.
     fn piece(&self, place: usize, step: &ToDo) -> Piece {
         let part = match step.part(place, self.done) {
-            Part::Now if self.label == Label::Asking => Part::Waits,
+            Part::Now if matches!(self.does(), Does::Asks | Does::Waits) => Part::Waits,
             part => part,
         };
         let was = self.before.map(|(done, until)| (step.part(place, done), until));
@@ -227,12 +338,13 @@ impl Plan {
             };
             (ending, only, ending.until(only.and_then(undone)))
         });
-        let (is_open, opened) = self.is_open;
         let ends = ending.as_ref().filter(|(.., until)| now < *until);
         // Since when it is as it is, for all but what one sees end.
-        let since = [Some(self.since), Some(self.labelled), Some(opened)];
-        let since = since.into_iter().chain([ending.as_ref().map(|(.., until)| *until)]);
-        let since = since.flatten().filter(|since| *since <= now).max().unwrap_or(now);
+        let opened = Some(self.unfolding.since(now)).filter(|_| !self.title.is_empty());
+        let ended = ending.as_ref().map(|(.., until)| *until);
+        let since = [Some(self.since), Some(self.says_since), opened, ended];
+        let since = since.into_iter().flatten().filter(|since| *since <= now);
+        let since = since.max().unwrap_or(now);
         let count = |at: usize| self.count(at, words);
         let here = self.steps.get(self.done);
         let strip = |says, sign, state, count| Strip {
@@ -246,13 +358,14 @@ impl Plan {
             changes: ends.map(|(.., until)| *until),
             life,
         };
-        let state = match self.label {
+        let does = self.does();
+        let state = match does {
             _ if self.is_through() => State::Done,
-            Label::Asking => State::Waits,
-            label if label.is_rest() => State::Stopped,
-            _ => State::Works,
+            Does::Works | Does::Rests => State::Works,
+            Does::Asks | Does::Waits => State::Waits,
+            Does::Stopped => State::Stopped,
         };
-        if is_open && !self.title.is_empty() && !self.is_through() {
+        if self.unfolding.is_open(now) && !self.title.is_empty() && !self.is_through() {
             let title = Cow::Borrowed(self.title.as_str());
             return Some(strip(title, None, state, count(self.done)));
         }
@@ -289,16 +402,21 @@ impl Plan {
                 let says = words.over(&self.seen().count().to_string(), &done.to_string());
                 strip(says.into(), Some(Sign::Check), State::Done, None)
             }
-            (State::Waits, _) => strip(words.waits.into(), Some(Sign::Dart), state, count(self.done)),
+            (State::Waits, _) => {
+                let says = if does == Does::Asks { words.waits } else { words.asks };
+                strip(says.into(), Some(Sign::Dart), state, count(self.done))
+            }
             (State::Stopped, _) => strip(words.stopped.into(), Some(Sign::Pause), state, count(self.done)),
             (_, Some(step)) => strip(plain(step).into(), Some(Sign::Dart), state, count(self.done)),
         })
     }
 
-    /// The step that it is at, while they do not see all of them.
+    /// The step that it is at, while they do not see the card of what is short. A long one
+    /// has its strip.
     pub fn small(&self, words: &Texts, now: Instant) -> Option<Small<'_>> {
         let is_seen = self.life(now).is_some();
-        let step = self.steps.get(self.done).filter(|_| !is_seen && self.is_at_work())?;
+        let step = self.steps.get(self.done);
+        let step = step.filter(|_| self.is_short && !is_seen && self.is_at_work())?;
         Some(Small {
             says: plain(step),
             part: step.part(self.done, self.done),
@@ -328,11 +446,17 @@ impl Plan {
         Some((number(at)?, last))
     }
 
-    /// Whether the pointer is on it now.
+    /// Whether the pointer is on all of it now.
     pub fn point(&mut self, is_on: bool, now: Instant) {
         if let Some(life) = &mut self.life {
             life.point(is_on, now);
         }
+        self.unfolding.point(is_on, now);
+    }
+
+    /// Whether there is something to see of it on a strip. Else it is on a card.
+    pub fn has_strip(&self, now: Instant) -> bool {
+        !self.is_short && self.life(now).is_some()
     }
 
     fn life(&self, now: Instant) -> Option<Life> {
@@ -349,20 +473,37 @@ impl Plan {
         self.seen().all(|(n, _)| n < self.done)
     }
 
+    fn does(&self) -> Does {
+        match self.label {
+            _ if self.stopped != Stopped::No => Does::Stopped,
+            Label::Asking => Does::Asks,
+            _ if self.is_anything_at_work() => Does::Works,
+            _ if self.waits && !self.is_short => Does::Waits,
+            _ => Does::Rests,
+        }
+    }
+
+    /// It can be something else than this.
+    fn is_anything_at_work(&self) -> bool {
+        !self.label.is_rest() || self.thinks
+    }
+
     fn is_at_work(&self) -> bool {
-        !self.is_through() && !self.is_given_up && !self.label.is_rest()
+        !self.is_through() && !self.is_given_up && matches!(self.does(), Does::Works | Does::Asks)
     }
 
     /// It does not wait for the user.
     fn is_going_on(&self) -> bool {
-        self.is_at_work() && self.label != Label::Asking
+        self.is_at_work() && self.does() == Does::Works
     }
 
     /// From now on, for as long as it is of use.
     fn stay(&mut self, now: Instant) {
-        let lasts = match self.is_through() {
-            true => Some(DONE),
-            false => self.label.is_rest().then_some(LEFT_OFF),
+        let lasts = match self.does() {
+            _ if self.is_through() => Some(DONE),
+            Does::Works | Does::Asks => None,
+            Does::Stopped if self.stopped == Stopped::Left => Some(COMES_AGAIN),
+            Does::Waits | Does::Rests | Does::Stopped => Some(LEFT_OFF),
         };
         if let Some(life) = &mut self.life {
             life.stay(lasts, now);
@@ -391,6 +532,15 @@ fn plain(step: &ToDo) -> &str {
 fn is_short(steps: &[ToDo]) -> bool {
     let added = steps.iter().filter(|step| step.is_added).count();
     added > 0 && steps.len() - added < LONG
+}
+
+/// Whether there is more to see on it than that it goes on: other steps than before, or one
+/// is over whose turn has not come.
+fn has_news(before: &[ToDo], steps: &[ToDo], done: usize) -> bool {
+    let is_same = |(was, step): (&ToDo, &ToDo)| was.says == step.says;
+    let is_over_now = |(was, step): (&ToDo, &ToDo)| was.undone.is_none() && step.undone.is_some();
+    let both = || before.iter().zip(steps);
+    before.len() != steps.len() || !both().all(is_same) || both().skip(done).any(is_over_now)
 }
 
 #[cfg(test)]
@@ -519,15 +669,14 @@ mod tests {
         );
     }
 
-    /// Small in the corner it says "7 of 17", whatever they add or leave out.
+    /// On the strip it says "7 of 17", whatever they add or leave out.
     #[test]
     fn each_step_keeps_its_number() {
-        let small = |steps: &[&str], done: usize| {
+        let at = |steps: &[&str], done: usize| {
             let mut world = World::of(steps);
             world.done(done, 1.0);
-            world.plan.close();
-            let small = world.plan.small(&dardo_language::texts(None).list, world.at(2.0));
-            small.map(|small| (small.says.to_owned(), small.count))
+            let strip = world.plan.strip(&dardo_language::texts(None).list, world.at(4.0));
+            strip.map(|strip| (strip.says.into_owned(), strip.count))
         };
         let shop = [
             "1. Lock up",
@@ -542,16 +691,16 @@ mod tests {
             (3, "Lights off", Some("3 of 3")),
         ] {
             assert_eq!(
-                small(&shop, done),
+                at(&shop, done),
                 Some((says.into(), count.map(Into::into))),
                 "{done} are over"
             );
         }
         // They want only that of it, and one of its steps has two of its own.
         let some = ["5. Lock up", "6.1 Lights off", "6.2 Close the door", "7. Go home"];
-        assert_eq!(small(&some, 2), Some(("Close the door".into(), Some("6 of 7".into()))));
+        assert_eq!(at(&some, 2), Some(("Close the door".into(), Some("6 of 7".into()))));
         let own = ["Find it", "+Ask Ana", "Copy it", "Send it"];
-        assert_eq!(small(&own, 2), Some(("Copy it".into(), Some("2 of 3".into()))));
+        assert_eq!(at(&own, 2), Some(("Copy it".into(), Some("2 of 3".into()))));
     }
 
     #[test]
@@ -689,18 +838,28 @@ mod tests {
         assert!(world.plan.is_same(0), "the agent thinks again about its parts");
         world.done(1, 1.0);
         assert!(!world.plan.is_same(0) && world.plan.is_same(1));
-        let mut world = World::new();
-        world.plan.close();
-        world.plan.user_begins();
-        assert!(!world.plan.is_same(0), "they asked for it once more");
-        assert!(world.plan.is_same(1), "they said go on");
+        let away: [fn(&mut World); 2] = [
+            |world| world.plan.close(world.at(1.0)),
+            |world| {
+                world.label(Label::Listening, 1.0);
+                world.plan.clear(world.at(2.0));
+            },
+        ];
+        for put_away in away {
+            let mut world = World::new();
+            put_away(&mut world);
+            assert!(world.plan.is_same(0), "the agent thinks again about it");
+            world.plan.user_begins();
+            assert!(!world.plan.is_same(0), "they asked for it once more");
+            assert!(world.plan.is_same(1), "they said go on");
+        }
     }
 
     #[test]
-    fn who_has_closed_it_does_not_see_it_again() {
-        let mut world = World::new();
-        world.plan.close();
-        for at in 1..=3 {
+    fn who_has_closed_what_is_short_does_not_see_it_again() {
+        let mut world = World::of(&["Write to Ana", "+Book the court"]);
+        world.plan.close(world.at(0.5));
+        for at in 1..=2 {
             world.done(at, at as f64);
             assert_eq!(world.seen(at as f64 + 0.5), 0.0);
         }
@@ -711,20 +870,133 @@ mod tests {
 
     #[test]
     fn who_wants_to_see_it_again_does() {
-        let mut world = World::new();
-        world.plan.close();
-        world.done(1, 1.0);
+        let mut world = World::of(&["Write to Ana", "+Book the court", "Close the page"]);
+        world.plan.close(world.at(0.5));
         let small = |world: &World, at: f64| {
             let small = world.plan.small(&dardo_language::texts(None).list, world.at(at));
             small.map(|small| (small.says.to_owned(), small.count.unwrap()))
         };
-        assert_eq!(small(&world, 1.5), Some(("Copy it".into(), "2 of 3".into())));
+        assert_eq!(small(&world, 1.5), Some(("Write to Ana".into(), "1 of 2".into())));
         world.plan.open(world.at(2.0));
         assert_eq!([2.0, 2.15, LATER].map(|at| world.seen(at)), [0.0, 1.0, 1.0]);
         assert_eq!(small(&world, 2.5), None, "they see all of it");
-        world.done(3, 10.0);
+        world.done(2, 10.0);
         assert_eq!([14.0, 14.8].map(|at| world.seen(at)), [1.0, 0.0]);
-        assert_eq!(small(&world, 15.0), None, "all of it is done");
+        assert_eq!(small(&world, 15.0), None, "all that they asked for is done");
+    }
+
+    /// How much of the list of all steps is out then, and how much one sees of the strip.
+    fn out(world: &World, seconds: f64) -> (f64, f64) {
+        (world.plan.unfolding().share(world.at(seconds)), world.seen(seconds))
+    }
+
+    #[test]
+    fn of_a_long_one_the_strip_stays_when_they_fold_the_list() {
+        let mut world = World::new();
+        assert_eq!(out(&world, 1.0), (1.0, 1.0), "it begins open");
+        world.plan.close(world.at(1.0));
+        assert_eq!(out(&world, 1.5), (0.0, 1.0));
+        let words = &dardo_language::texts(None).list;
+        assert_eq!(world.plan.small(words, world.at(1.5)), None, "the strip says it");
+        world.done(1, 2.0);
+        assert_eq!(out(&world, LATER), (0.0, 1.0));
+        world.plan.open(world.at(LATER));
+        assert_eq!(out(&world, LATER + 1000.0), (1.0, 1.0), "until they fold it");
+    }
+
+    #[test]
+    fn who_clears_it_is_rid_of_the_strip_too_when_nothing_is_at_work_on_it() {
+        let mut world = World::new();
+        world.plan.clear(world.at(1.0));
+        assert_eq!(out(&world, 1.5), (0.0, 1.0), "it is at work");
+        let rests: [fn(&mut World); 4] = [
+            |world| world.label(Label::Listening, 5.0),
+            |world| world.label(Label::Paused, 5.0),
+            |world| {
+                world.plan.wait(true, false, world.at(5.0));
+                world.label(Label::Listening, 5.0);
+            },
+            |world| world.done(3, 5.0),
+        ];
+        for (n, rest) in rests.iter().enumerate() {
+            let mut world = World::new();
+            rest(&mut world);
+            assert_eq!(world.seen(6.0), 1.0, "{n}");
+            world.plan.clear(world.at(6.0));
+            world.label(Label::Working, 6.5);
+            assert_eq!(world.seen(7.0), 0.0, "{n}: it does not come by itself");
+            world.go_on(&["Find it", "Copy it", "Send it", "Lock up"], 1, 8.0);
+            assert_eq!(world.seen(8.5), 1.0, "{n}: the agent goes on with it");
+        }
+    }
+
+    /// They pressed Esc for something else.
+    #[test]
+    fn what_folded_by_itself_is_not_folded_by_them() {
+        let mut world = World::new();
+        world.plan.clear(world.at(5.0));
+        world.go_on(&["Find it", "Copy it", "Send it", "+Call Ana"], 0, 6.0);
+        assert_eq!(out(&world, 6.24), (1.0, 1.0));
+    }
+
+    #[test]
+    fn what_did_not_work_comes_back_only_when_it_is_long() {
+        for (parts, seen) in [
+            (&["Find it", "Copy it", "Send it"][..], 1.0),
+            (&["Write to Ana", "+Book the court"], 0.0),
+        ] {
+            let mut world = World::of(parts);
+            world.plan.give_up();
+            world.label(Label::Listening, 1.0);
+            world.label(Label::Working, 2.0);
+            assert_eq!(world.seen(2.5), 0.0, "nobody goes on with it");
+            world.done(1, 3.0);
+            assert_eq!(world.seen(3.5), seen, "{parts:?}");
+        }
+    }
+
+    #[test]
+    fn the_list_comes_out_when_there_is_more_to_see_than_that_it_goes_on() {
+        for (what, parts, done, is_out) in [
+            ("one is done", &["Find it", "Copy it", "Send it"][..], 1, false),
+            (
+                "nobody does it at its turn",
+                &["-Find it", "Copy it", "Send it"],
+                1,
+                false,
+            ),
+            ("nor before that", &["Find it", "Copy it", "-Send it"], 0, true),
+            ("one came", &["Find it", "Copy it", "Send it", "+Call Ana"], 0, true),
+            ("one went", &["Find it", "Send it"], 0, true),
+            ("one has other words", &["Find it", "Copy it twice", "Send it"], 0, true),
+            (
+                "one came, and all is over",
+                &["Find it", "Copy it", "Send it", "+Call Ana"],
+                4,
+                false,
+            ),
+        ] {
+            let mut world = World::new();
+            world.go_on(parts, done, 60.0);
+            let share = if is_out { 1.0 } else { 0.0 };
+            assert_eq!(out(&world, 60.24), (share, 1.0), "{what}");
+        }
+        // There is more to do after all.
+        let mut world = World::new();
+        world.done(3, 60.0);
+        world.go_on(&["Find it", "Copy it", "Send it", "+Call Ana"], 3, 61.0);
+        assert_eq!(out(&world, 61.24), (1.0, 1.0));
+    }
+
+    #[test]
+    fn a_short_one_that_becomes_long_begins_like_every_long_one() {
+        let mut world = World::of(&["Write to Ana", "+Book the court"]);
+        world.plan.close(world.at(0.5));
+        world.go_on(&["Write to Ana", "Open the club", "Take the court", "Pay it"], 1, 100.0);
+        assert_eq!(out(&world, 100.24), (1.0, 1.0), "whatever they did with its card");
+        // Four steps take 1.98 seconds to read.
+        assert_eq!(out(&world, 101.97), (1.0, 1.0));
+        assert_eq!(out(&world, 102.2), (0.0, 1.0));
     }
 
     #[test]
@@ -749,10 +1021,9 @@ mod tests {
         let mut world = World::of(&all[..17]);
         world.done(6, 2.0);
         assert_eq!((world.list().steps.len(), world.list().more), (17, 0));
-        world.plan.close();
-        let small = world.plan.small(&dardo_language::texts(None).list, world.at(3.0));
-        let small = small.map(|small| (small.says, small.part, small.count.unwrap()));
-        assert_eq!(small, Some(("Step 7", Part::Now, "7 of 17".into())));
+        let strip = world.plan.strip(&dardo_language::texts(None).list, world.at(3.0));
+        let strip = strip.map(|strip| (strip.says, strip.count.unwrap(), strip.pieces.len()));
+        assert_eq!(strip, Some(("Step 7".into(), "7 of 17".into(), 17)));
     }
 
     /// What the strip says then, with which sign, and how all of it is.
@@ -801,28 +1072,290 @@ mod tests {
         assert_eq!(strip(&world, 2.6), ("Go home".into(), Some(Sign::Dart), State::Works));
     }
 
+    /// The first one that fits.
     #[test]
-    fn the_strip_says_that_it_waits_and_that_they_have_stopped_it() {
-        let mut world = World::new();
-        for (label, says, sign, state) in [
-            (Label::Asking, "Waits for your yes", Sign::Dart, State::Waits),
-            (Label::Paused, "Stopped: say “go on”", Sign::Pause, State::Stopped),
-            (Label::Working, "Find it", Sign::Dart, State::Works),
-        ] {
-            world.label(label, 1.0);
-            assert_eq!(strip(&world, 2.0), (says.into(), Some(sign), state), "{label:?}");
+    fn what_the_strip_says_line_by_line() {
+        use Sign::{Check, Cross, Dart, Dash, Pause};
+        use State::{Done, Failed, Stopped, Waits, Works};
+        type Happens = fn(&mut World);
+        // What happens after ten seconds, when somebody looks, and what they see then.
+        type Case<'a> = (&'a str, Happens, f64, (&'a str, Option<Sign>, State, Option<&'a str>));
+        const SECOND: Option<&str> = Some("2 of 5");
+        let cases: [Case; 20] = [
+            (
+                "the list is out",
+                |world| world.plan.open(world.at(10.0)),
+                10.0,
+                ("Closing the shop", None, Works, SECOND),
+            ),
+            (
+                "and it waits for a yes",
+                |world| {
+                    world.plan.open(world.at(10.0));
+                    world.label(Label::Asking, 10.0);
+                },
+                11.0,
+                ("Closing the shop", None, Waits, SECOND),
+            ),
+            (
+                "and all is over",
+                |world| {
+                    world.plan.open(world.at(10.0));
+                    world.done(5, 10.0);
+                },
+                11.0,
+                ("Finished: 5 of 5 done", Some(Check), Done, None),
+            ),
+            (
+                "a step was done",
+                |world| world.done(2, 10.0),
+                10.69,
+                ("Copy it", Some(Check), Done, SECOND),
+            ),
+            (
+                "that was a while ago",
+                |world| world.done(2, 10.0),
+                10.7,
+                ("Send it", Some(Dart), Works, Some("3 of 5")),
+            ),
+            (
+                "one was skipped",
+                |world| world.second("-Copy it: it is there", 10.0),
+                11.69,
+                ("It is there", Some(Dash), Works, SECOND),
+            ),
+            (
+                "and nobody said why",
+                |world| world.second("-Copy it", 10.0),
+                11.69,
+                ("Copy it", Some(Dash), Works, SECOND),
+            ),
+            (
+                "that was a while ago, too",
+                |world| world.second("-Copy it: it is there", 10.0),
+                11.7,
+                ("Send it", Some(Dart), Works, Some("3 of 5")),
+            ),
+            (
+                "one failed",
+                |world| world.second("!Copy it: the page is gone", 10.0),
+                12.09,
+                ("The page is gone", Some(Cross), Failed, SECOND),
+            ),
+            (
+                "and nobody said why it did",
+                |world| world.second("!Copy it", 10.0),
+                12.09,
+                ("Copy it", Some(Cross), Failed, SECOND),
+            ),
+            (
+                "one failed a while ago",
+                |world| world.second("!Copy it", 10.0),
+                12.1,
+                ("Send it", Some(Dart), Works, Some("3 of 5")),
+            ),
+            (
+                "several were done one after the other",
+                |world| {
+                    world.done(2, 10.0);
+                    world.done(3, 10.6);
+                },
+                11.29,
+                ("2 done", Some(Check), Done, None),
+            ),
+            (
+                "all are over",
+                |world| world.done(5, 10.0),
+                10.7,
+                ("Finished: 5 of 5 done", Some(Check), Done, None),
+            ),
+            (
+                "a line waits for their yes",
+                |world| world.label(Label::Asking, 10.0),
+                11.0,
+                ("Waits for your yes", Some(Dart), Waits, SECOND),
+            ),
+            (
+                "they stopped it",
+                |world| world.label(Label::Paused, 10.0),
+                11.0,
+                ("Stopped: say “go on”", Some(Pause), Stopped, SECOND),
+            ),
+            (
+                "they stopped it, and it asks for something else",
+                |world| {
+                    world.label(Label::Paused, 10.0);
+                    world.label(Label::Asking, 11.0);
+                },
+                12.0,
+                ("Stopped: say “go on”", Some(Pause), Stopped, SECOND),
+            ),
+            (
+                "it waits for an answer",
+                |world| {
+                    world.plan.wait(true, false, world.at(10.0));
+                    world.label(Label::Listening, 10.0);
+                },
+                11.0,
+                ("Waits for your answer", Some(Dart), Waits, SECOND),
+            ),
+            (
+                "it waits for one, and something thinks",
+                |world| {
+                    world.plan.wait(true, false, world.at(10.0));
+                    world.label(Label::Listening, 10.0);
+                    world.plan.thinks(true, world.at(10.0));
+                },
+                11.0,
+                ("Copy it", Some(Dart), Works, SECOND),
+            ),
+            (
+                "nothing acts",
+                |world| world.label(Label::Listening, 10.0),
+                69.0,
+                ("Copy it", Some(Dart), Works, SECOND),
+            ),
+            ("it is at work", |_| {}, 11.0, ("Copy it", Some(Dart), Works, SECOND)),
+        ];
+        let words = &dardo_language::texts(None).list;
+        for (what, happens, at, expected) in cases {
+            let mut world = World::of(&FIVE);
+            world.plan.name("Closing the shop");
+            world.done(1, 1.0);
+            happens(&mut world);
+            let strip = world.plan.strip(words, world.at(at)).expect("one sees it");
+            let seen = (&*strip.says, strip.sign, strip.state, strip.count.as_deref());
+            assert_eq!(seen, expected, "{what}");
         }
+    }
+
+    const FIVE: [&str; 5] = ["Find it", "Copy it", "Send it", "Lock up", "Go home"];
+
+    impl World {
+        /// The second of five is over, and this is what became of it.
+        fn second(&mut self, step: &str, seconds: f64) {
+            let mut steps = FIVE;
+            steps[1] = step;
+            self.go_on(&steps, 2, seconds);
+        }
+    }
+
+    #[test]
+    fn a_step_that_waits_for_an_answer_looks_as_one_that_waits_for_a_yes() {
+        let mut world = World::new();
+        world.plan.wait(true, false, world.at(1.0));
+        assert_eq!(world.parts()[0].1, Part::Now, "it is still at work");
+        world.label(Label::Listening, 1.0);
+        assert_eq!(world.parts()[0].1, Part::Waits);
+        assert!(!world.list().is_going_on);
+        assert_eq!([61.0, 61.8].map(|at| world.seen(at)), [1.0, 0.0]);
+        // What is short is as it was.
+        let mut world = World::of(&["+Book the court", "Write to Ana"]);
+        world.plan.wait(true, false, world.at(1.0));
+        world.label(Label::Listening, 1.0);
+        assert_eq!(world.parts(), [("Book the court", Part::Now)]);
+    }
+
+    /// There the label rests, and only the thinking says that it goes on.
+    #[test]
+    fn between_two_lines_of_a_conversation_it_is_at_work() {
+        let words = &dardo_language::texts(None).list;
+        for parts in [
+            &["Find it", "Copy it", "Send it"][..],
+            &["Write to Ana", "+Book the court"],
+        ] {
+            let mut world = World::of(parts);
+            for (label, thinks, at) in [
+                (Label::Listening, true, 2.0),
+                (Label::Working, false, 3.0),
+                (Label::Listening, true, 4.0),
+                (Label::Working, false, 5.0),
+            ] {
+                world.label(label, at);
+                world.plan.thinks(thinks, world.at(at));
+                assert!(world.list().is_going_on, "{parts:?}: its circle turns");
+                assert_eq!(world.seen(LATER), 1.0, "{parts:?}");
+                if let Some(strip) = world.plan.strip(words, world.at(at + 0.5)) {
+                    let seen = (&*strip.says, strip.state, strip.since);
+                    assert_eq!(seen, ("Find it", State::Works, world.start), "all the time");
+                }
+            }
+            world.label(Label::Listening, 6.0);
+            assert!(!world.list().is_going_on);
+            assert_eq!([66.0, 66.8].map(|at| world.seen(at)), [1.0, 0.0], "{parts:?}");
+        }
+    }
+
+    #[test]
+    fn what_they_have_stopped_says_so_until_it_comes_again() {
+        let stopped = || ("Stopped: say “go on”".to_owned(), Some(Sign::Pause), State::Stopped);
+        let mut world = World::new();
+        world.label(Label::Paused, 1.0);
+        assert_eq!(strip(&world, 61.0), stopped());
+        // They ask for something else.
+        for (label, at) in [
+            (Label::Working, 50.0),
+            (Label::Asking, 52.0),
+            (Label::Listening, 54.0),
+            (Label::Working, 56.0),
+        ] {
+            world.label(label, at);
+            assert_eq!(strip(&world, at + 1.0), stopped(), "{label:?}");
+            assert!(!world.list().is_going_on, "{label:?}");
+        }
+        assert_eq!(
+            [60.0, 60.4, 60.8].map(|at| world.seen(at)),
+            [1.0, 0.5, 0.0],
+            "ten seconds after that began"
+        );
+        world.done(1, 70.0);
+        assert_eq!(strip(&world, 70.5), ("Find it".into(), Some(Sign::Check), State::Done));
+
+        let mut world = World::new();
+        world.label(Label::Paused, 1.0);
+        world.done(1, 5.0);
+        assert_eq!(strip(&world, 5.5), ("Find it".into(), Some(Sign::Check), State::Done));
+        let next = ("Copy it".to_owned(), Some(Sign::Dart), State::Works);
+        assert_eq!(strip(&world, 6.0), next, "it goes on");
+        world.label(Label::Paused, 7.0);
+        assert_eq!(strip(&world, 7.5), next, "that is said once more, and is no news");
+        world.label(Label::Working, 8.0);
+        assert_eq!(world.seen(LATER), 1.0);
+        world.label(Label::Paused, 9.0);
+        assert_eq!(strip(&world, 9.5), stopped());
+    }
+
+    #[test]
+    fn who_stops_it_while_it_thinks_has_as_long_to_say_go_on() {
+        let mut world = World::new();
+        world.label(Label::Listening, 1.0);
+        world.plan.thinks(true, world.at(1.0));
+        world.label(Label::Paused, 5.0);
+        world.plan.thinks(false, world.at(5.0));
+        assert_eq!([65.0, 65.8].map(|at| world.seen(at)), [1.0, 0.0]);
+        world.label(Label::Paused, 5.0);
+        world.plan.thinks(true, world.at(20.0));
+        assert_eq!(
+            [30.0, 30.8].map(|at| world.seen(at)),
+            [1.0, 0.0],
+            "that is something else"
+        );
     }
 
     #[test]
     fn over_the_whole_list_the_strip_is_its_title() {
         let mut world = World::new();
-        world.plan.unfold(true, world.at(1.0));
-        assert_eq!(strip(&world, 2.0).0, "Find it", "nobody has said what it is about");
+        assert_eq!(strip(&world, 1.0).0, "Find it", "nobody has said what it is about");
         world.plan.name("Closing the shop");
-        assert_eq!(strip(&world, 2.0), ("Closing the shop".into(), None, State::Works));
-        world.plan.unfold(false, world.at(3.0));
-        assert_eq!(strip(&world, 4.0).0, "Find it");
+        assert_eq!(strip(&world, 1.0), ("Closing the shop".into(), None, State::Works));
+        assert_eq!(strip(&world, 1.86).0, "Find it", "it folds by itself");
+        world.plan.open(world.at(3.0));
+        assert_eq!(strip(&world, LATER).0, "Closing the shop");
+        world.plan.close(world.at(LATER));
+        assert_eq!(strip(&world, LATER).0, "Find it");
+        let words = &dardo_language::texts(None).list;
+        let since = |at: f64| world.plan.strip(words, world.at(at)).unwrap().since;
+        assert_eq!([LATER, LATER + 9.0].map(since), [world.at(LATER); 2]);
     }
 
     #[test]

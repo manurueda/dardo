@@ -13,12 +13,15 @@ use crate::mood::{Mood, State};
 use crate::paint::Button;
 use crate::payment::{Came, Paying};
 use crate::scene::Scene;
+use crate::strip::Large;
 
 /// Between two that can wait. The one between them is not said.
 const APART: Duration = Duration::from_millis(1500);
 /// More of what is in the pill can come after a moment. It is said once none
 /// has for so long.
 const QUIET: Duration = Duration::from_millis(600);
+/// Of a sentence. A title seldom has one, and without it nobody hears where it ends.
+const ENDS: [char; 7] = ['.', '!', '?', '…', '。', '！', '？'];
 
 #[derive(Default)]
 pub(crate) struct Announcer {
@@ -27,9 +30,9 @@ pub(crate) struct Announcer {
     told: Option<Instant>,
     /// Of the answer in the pill, and of the one on a card.
     heard: [Heard; 2],
-    /// The list in the corner, the one in the middle, and what the user has to do,
-    /// each as it was when it was said last.
-    listed: [Option<Listed>; 3],
+    /// The steps of a long request, the list in the corner, the one in the middle, and
+    /// what the user has to do, each as it was when it was said last.
+    listed: [Option<Listed>; 4],
     /// It said that there is no internet since then.
     offline: Option<Instant>,
     /// It said what came of a payment, by when one saw that.
@@ -45,6 +48,8 @@ struct Listed {
     /// Each line by its place, and whether that was done. Of a long list those that
     /// one has seen so far.
     steps: BTreeMap<usize, (String, bool)>,
+    /// They heard all of it, and not only how many there are.
+    is_read: bool,
 }
 
 /// What the agent says, to read.
@@ -151,19 +156,29 @@ impl Announcer {
         offline.filter(|state| self.offline != Some(state.since))
     }
 
-    /// The first list with something that has not been said, and where it is.
+    /// The first list with something that has not been said, and where it is. Of a long
+    /// request also while nobody sees that.
     fn unlisted(&self, scene: &Scene, now: Instant) -> Option<(usize, Listed, String)> {
         let texts = texts(scene.choices.shown_in);
-        let there = [scene.list(now), scene.news(now), scene.to_do(now)];
-        let mut there = there.into_iter().zip(&self.listed).enumerate();
-        there.find_map(|(place, (list, told))| {
-            let list = list?;
-            let told = told.as_ref().filter(|told| told.since == list.since);
-            let words = match list.kind {
-                Kind::Theirs => unsaid_of_theirs(&list, told, texts),
-                _ => unsaid_of(&list, told, texts),
-            }?;
-            Some((place, Listed::with(told, &list), words))
+        let [of_large, others @ ..] = &self.listed;
+        let large = scene.large(now).and_then(|large| {
+            let list = &large.list;
+            let told = of_large.as_ref().filter(|told| told.since == list.since);
+            let words = unsaid_of_large(&large, told, texts)?;
+            Some((0, Listed::with(told, list, large.is_asked_about), words))
+        });
+        large.or_else(|| {
+            let there = [scene.list(now), scene.news(now), scene.to_do(now)];
+            let mut there = there.into_iter().zip(others).zip(1..);
+            there.find_map(|((list, told), place)| {
+                let list = list?;
+                let told = told.as_ref().filter(|told| told.since == list.since);
+                let words = match list.kind {
+                    Kind::Theirs => unsaid_of_theirs(&list, told, texts),
+                    _ => unsaid_of(&list, told, texts),
+                }?;
+                Some((place, Listed::with(told, &list, true), words))
+            })
         })
     }
 
@@ -179,6 +194,33 @@ impl Announcer {
         });
         unsaid.min_by_key(|(_, answer, _)| answer.up)
     }
+}
+
+/// What a long request is about and how many steps it has, and then what is done and what
+/// has come to it. Whoever has to agree to all of it hears each step.
+fn unsaid_of_large(large: &Large, told: Option<&Listed>, texts: &Texts) -> Option<String> {
+    let (list, says) = (&large.list, &texts.spoken);
+    let Some(told) = told.filter(|told| told.is_read || !large.is_asked_about) else {
+        let all = unsaid_of(list, None, texts)?;
+        if large.is_asked_about {
+            return Some(all);
+        }
+        let steps = says.steps((list.steps.len() + list.more) as u64);
+        return Some(match large.title {
+            "" => steps,
+            title if title.ends_with(ENDS) => texts.writing.sentences(title, &steps),
+            title => texts.writing.sentences(&format!("{title}."), &steps),
+        });
+    };
+    if told.is_of(list) {
+        return unsaid_of(list, Some(told), texts);
+    }
+    let new = told.lacks(list.steps.iter(), |_| true);
+    // Of a very long one other lines come up as well, and those are not new.
+    let new = new.filter(|step| !step.part.is_over() && (list.more == 0 || step.part == Part::Added));
+    let done = list.steps.iter().filter(|step| step.part == Part::Done);
+    let done = told.lacks(done, |is_done| is_done);
+    changed(one_by_one(new), one_by_one(done), says)
 }
 
 /// All that is to do, or what is done since it was told. `None`: nothing.
@@ -215,22 +257,29 @@ fn unsaid_of_theirs(list: &List, told: Option<&Listed>, texts: &Texts) -> Option
     };
     let says = &texts.spoken;
     match (unsaid(Part::New), unsaid(Part::Done)) {
+        (None, None) if told.is_some() => None,
+        (None, None) => Some(says.to_do(&with_the_others(in_lines(list, |_| true)?, list, texts))),
+        (new, done) => changed(new, done, says),
+    }
+}
+
+/// What is new on a list, and what is done of it. `None`: neither.
+fn changed(new: Option<String>, done: Option<String>, says: &spoken::Texts) -> Option<String> {
+    match (new, done) {
         (Some(new), Some(done)) => Some(format!("{}\n{}", says.to_do(&new), says.done(&done))),
         (Some(new), None) => Some(says.to_do(&new)),
         (None, Some(done)) => Some(says.done(&done)),
-        (None, None) if told.is_some() => None,
-        (None, None) => Some(says.to_do(&with_the_others(in_lines(list, |_| true)?, list, texts))),
+        (None, None) => None,
     }
 }
 
 /// Of a list, one under the other. `None`: it has none of those.
 fn in_lines(list: &List, counts: impl Fn(&Step) -> bool) -> Option<String> {
-    let lines: Vec<&str> = list
-        .steps
-        .iter()
-        .filter(|step| counts(step))
-        .map(|step| step.says)
-        .collect();
+    one_by_one(list.steps.iter().filter(|step| counts(step)))
+}
+
+fn one_by_one<'a>(steps: impl Iterator<Item = &'a Step<'a>>) -> Option<String> {
+    let lines: Vec<&str> = steps.map(|step| step.says).collect();
     (!lines.is_empty()).then(|| lines.join("\n"))
 }
 
@@ -243,8 +292,9 @@ fn with_the_others(lines: String, list: &List, texts: &Texts) -> String {
 }
 
 impl Listed {
-    /// What was told of it goes on with that.
-    fn with(told: Option<&Listed>, list: &List) -> Listed {
+    /// What was told of it goes on with that. `is_read`: all of it has been said now.
+    fn with(told: Option<&Listed>, list: &List, is_read: bool) -> Listed {
+        let is_read = is_read || told.is_some_and(|told| told.is_read);
         let told = told.filter(|told| told.is_of(list));
         let mut steps = told.map(|told| told.steps.clone()).unwrap_or_default();
         steps.extend(list.steps.iter().map(|step| {
@@ -254,6 +304,7 @@ impl Listed {
         Listed {
             since: list.since,
             steps,
+            is_read,
         }
     }
 
@@ -269,6 +320,22 @@ impl Listed {
 
     fn is_done(&self, step: &Step) -> bool {
         self.steps.get(&step.place).is_some_and(|(_, is_done)| *is_done)
+    }
+
+    /// Those of these steps that were not told, wherever they are now. `counts`: whether one
+    /// does that was told as done, or not. Two steps can have the same words, and each that
+    /// was told stands for one of them.
+    fn lacks<'a>(
+        &self,
+        steps: impl Iterator<Item = &'a Step<'a>>,
+        counts: impl Fn(bool) -> bool,
+    ) -> impl Iterator<Item = &'a Step<'a>> {
+        let told = self.steps.values().filter(|(_, is_done)| counts(*is_done));
+        let mut told: Vec<&str> = told.map(|(says, _)| says.as_str()).collect();
+        steps.filter(move |step| {
+            let place = told.iter().position(|says| *says == step.says);
+            place.map(|place| told.swap_remove(place)).is_none()
+        })
     }
 
     /// The same words, done as that or not, wherever they were.
@@ -378,6 +445,7 @@ pub(crate) fn name(scene: &Scene, button: Button) -> &'static str {
 mod tests {
     use dardo_language::Written;
     use dardo_protocol::Label;
+    use dardo_protocol::brain::PlanUpdated;
     use dardo_system::testing::FakeDesk;
     use tokio::sync::watch;
 
@@ -653,19 +721,19 @@ mod tests {
     }
 
     #[test]
-    fn it_says_the_list_once_and_then_what_is_done() {
+    fn it_says_how_long_a_request_is_and_then_what_is_done() {
         let mut world = World::new();
         let three = |done| to_do(&["Find it", "Copy it", "Send it"], done);
         world.stage.label(Label::Working, world.at(0));
         world.stage.plan(&three(0), world.at(0));
-        assert_eq!(
-            world.said(0),
-            calmly("To do: Find it\nCopy it\nSend it"),
-            "more than a mood"
-        );
+        assert_eq!(world.said(0), calmly("3 steps"), "more than a mood");
         assert_eq!((world.said(5000), world.next(5000)), (None, None), "once");
         world.stage.plan(&three(1), world.at(6000));
-        assert_eq!(world.said(6000), calmly("Done: Find it"));
+        assert_eq!(
+            world.said(6000),
+            calmly("Done: Find it"),
+            "though the list is folded by now"
+        );
         world.stage.plan(&three(2), world.at(6100));
         assert_eq!(world.said(6100), None, "too soon after the last one");
         world.stage.plan(&three(3), world.at(6200));
@@ -674,42 +742,148 @@ mod tests {
         assert_eq!((world.said(9500), world.next(9500)), (None, None));
 
         world.stage.plan(&three(0), world.at(20_000));
-        assert_eq!(
-            world.said(20_000),
-            calmly("To do: Find it\nCopy it\nSend it"),
-            "it is another list"
-        );
-        world
-            .stage
-            .plan(&to_do(&["Find it", "+Ask for it"], 1), world.at(22_000));
+        assert_eq!(world.said(20_000), calmly("3 steps"), "it is another list");
+        world.stage.touched(&Touch::DismissPlan, world.at(21_000));
+        world.stage.plan(&three(1), world.at(22_000));
         assert_eq!(
             world.said(22_000),
-            calmly("To do: Ask for it"),
-            "it has other parts now"
+            calmly("Done: Find it"),
+            "who has folded it hears that, too"
         );
-
-        world.stage.touched(&Touch::DismissPlan, world.at(23_000));
-        world.stage.plan(&three(2), world.at(24_000));
-        assert_eq!(world.said(24_000), None, "they have closed it");
     }
 
     #[test]
-    fn of_a_long_list_it_says_what_is_done_and_not_all_that_comes_up() {
+    fn it_begins_with_what_a_long_request_is_about() {
+        let steps = steps(17);
+        let steps: Vec<&str> = steps.iter().map(String::as_str).collect();
+        for (title, says) in [
+            ("Closing the shop", "Closing the shop. 17 steps"),
+            ("Ready to close?", "Ready to close? 17 steps"),
+        ] {
+            let closing = |done| PlanUpdated {
+                title: title.into(),
+                ..to_do(&steps, done)
+            };
+            let mut world = World::new();
+            world.stage.label(Label::Working, world.at(0));
+            world.stage.plan(&closing(0), world.at(0));
+            assert_eq!(world.said(0), calmly(says));
+            assert_eq!((world.said(5000), world.next(5000)), (None, None), "once");
+            world.stage.plan(&closing(1), world.at(9000));
+            assert_eq!(world.said(9000), calmly("Done: Step 1"));
+            for (done, ms) in [(2, 9500), (3, 10_100)] {
+                world.stage.plan(&closing(done), world.at(ms));
+                assert_eq!(world.said(ms), None, "too soon after the last one");
+            }
+            assert_eq!(world.next(10_100), Some(world.at(10_500)));
+            assert_eq!(world.said(10_500), calmly("Done: Step 2\nStep 3"));
+        }
+    }
+
+    /// "Step 1", "Step 2" and so on.
+    fn steps(count: usize) -> Vec<String> {
+        (1..=count).map(|number| format!("Step {number}")).collect()
+    }
+
+    #[test]
+    fn what_they_have_to_agree_to_is_read_to_its_end() {
+        let messages = |waits, done| PlanUpdated {
+            title: "Two messages".into(),
+            waits,
+            ..to_do(&["Nora: See you on Friday", "Theo: What a photo!"], done)
+        };
+        let all = calmly("To do: Nora: See you on Friday\nTheo: What a photo!");
         let mut world = World::new();
-        let steps: Vec<String> = (1..=30).map(|number| format!("Step {number}")).collect();
+        world.stage.label(Label::Working, world.at(0));
+        world.stage.plan(&messages(true, 0), world.at(0));
+        assert_eq!(world.said(0), all);
+        world.stage.plan(&messages(false, 0), world.at(5000));
+        assert_eq!((world.said(5000), world.next(5000)), (None, None), "once");
+        world.stage.plan(&messages(false, 1), world.at(6000));
+        assert_eq!(world.said(6000), calmly("Done: Nora: See you on Friday"));
+
+        let mut world = World::new();
+        world.stage.label(Label::Working, world.at(0));
+        world.stage.plan(&messages(false, 0), world.at(0));
+        assert_eq!(world.said(0), calmly("Two messages. 2 steps"));
+        world.stage.plan(&messages(true, 0), world.at(5000));
+        assert_eq!(world.said(5000), all, "nobody has read it to them yet");
+        assert_eq!((world.said(9000), world.next(9000)), (None, None), "once");
+    }
+
+    #[test]
+    fn of_the_steps_that_come_later_it_says_only_those() {
+        let mut world = World::new();
+        world.stage.label(Label::Working, world.at(0));
+        for (steps, done, ms, says) in [
+            (&["Find it", "Copy it"][..], 0, 0, "2 steps"),
+            (&["Find it", "+Call Ana", "Copy it"], 0, 3000, "To do: Call Ana"),
+            // They ask for the same once more.
+            (
+                &["Find it", "+Call Ana", "Copy it", "+Call Ana"],
+                1,
+                6000,
+                "To do: Call Ana\nDone: Find it",
+            ),
+            (
+                &["Find it", "+Call Ana", "Copy it", "+Call Ana"],
+                2,
+                9000,
+                "Done: Call Ana",
+            ),
+            (
+                &["Find it", "+Call Ana", "Copy it twice", "+Call Ana"],
+                2,
+                12_000,
+                "To do: Copy it twice",
+            ),
+        ] {
+            world.stage.plan(&to_do(steps, done), world.at(ms));
+            assert_eq!(world.said(ms), calmly(says));
+            assert_eq!((world.said(ms + 2000), world.next(ms + 2000)), (None, None), "once");
+        }
+    }
+
+    #[test]
+    fn what_is_short_is_said_as_it_is_until_they_close_it() {
+        let mut world = World::new();
+        let short = |done| to_do(&["Write to Ana", "+Book the court", "+Buy bread"], done);
+        world.stage.label(Label::Working, world.at(0));
+        world.stage.plan(&short(0), world.at(0));
+        assert_eq!(world.said(0), calmly("To do: Book the court\nBuy bread"));
+        world.stage.plan(&short(2), world.at(3000));
+        assert_eq!(world.said(3000), calmly("Done: Book the court"));
+        world.stage.touched(&Touch::DismissPlan, world.at(4000));
+        world.stage.plan(&short(3), world.at(5000));
+        assert_eq!((world.said(5000), world.next(5000)), (None, None));
+    }
+
+    #[test]
+    fn of_a_very_long_list_it_says_what_is_done_and_not_all_that_comes_up() {
+        let mut world = World::new();
+        let steps = steps(30);
         let steps: Vec<&str> = steps.iter().map(String::as_str).collect();
         world.stage.label(Label::Working, world.at(0));
         world.stage.plan(&to_do(&steps, 0), world.at(0));
-        let (said, _) = world.said(0).unwrap();
-        assert!(
-            said.starts_with("To do: Step 1\nStep 2\n") && said.ends_with("\nStep 24\n6 more"),
-            "{said}"
-        );
-        for done in 1..=30_u32 {
+        assert_eq!(world.said(0), calmly("30 steps"), "also those that nobody sees");
+        for done in 1..=15_u32 {
             let ms = u64::from(done) * 5000;
             world.stage.plan(&to_do(&steps, done as usize), world.at(ms));
             assert_eq!(world.said(ms), calmly(&format!("Done: Step {done}")));
             assert_eq!(world.next(ms + 100), None, "nothing of what one sees now is new");
+        }
+        // One is new, and with it comes up another that is not.
+        let mut more = steps.clone();
+        more.insert(20, "+Call Ana");
+        world.stage.plan(&to_do(&more, 17), world.at(80_000));
+        let new = "To do: Call Ana\nDone: Step 16\nStep 17";
+        assert_eq!(world.said(80_000), calmly(new));
+        assert_eq!(world.next(80_100), None);
+        for done in 18..=31_u32 {
+            let ms = u64::from(done) * 5000;
+            world.stage.plan(&to_do(&more, done as usize), world.at(ms));
+            let says = more[done as usize - 1].trim_start_matches('+');
+            assert_eq!(world.said(ms), calmly(&format!("Done: {says}")));
         }
     }
 
@@ -845,7 +1019,7 @@ mod tests {
         assert_eq!(world.said(0), calmly("Dardo: Trabajando"));
         let steps = |done| to_do(&["Busca el tren", "Compra el billete"], done);
         world.stage.plan(&steps(0), world.at(2000));
-        assert_eq!(world.said(2000), calmly("Por hacer: Busca el tren\nCompra el billete"));
+        assert_eq!(world.said(2000), calmly("2 pasos"));
         world.stage.plan(&steps(1), world.at(4000));
         assert_eq!(world.said(4000), calmly("Hecho: Busca el tren"));
         for (part, heard) in [

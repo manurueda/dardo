@@ -1,20 +1,37 @@
 //! The strip at the top of a display: what the agent is at in a long request, how
-//! far it is with all of it, and for a moment what became of the step before.
+//! far it is with all of it, and for a moment what became of the step before. The
+//! list of all steps hangs from it.
 
 use std::borrow::Cow;
 use std::time::{Duration, Instant};
 
-use crate::life::{Life, ease_out, share};
-use crate::list::{Part, Sign};
+use crate::life::Life;
+use crate::list::{List, Part, Sign};
 
 /// How long one sees what became of a step, before the next one takes its place.
 /// What nobody did has a reason to be read.
 const DONE: Duration = Duration::from_millis(700);
 const SKIPPED: Duration = Duration::from_millis(1700);
 const FAILED: Duration = Duration::from_millis(2100);
-/// How long the whole list takes to come out from under it, and to go back.
-const OPENS: Duration = Duration::from_millis(240);
-const FOLDS: Duration = Duration::from_millis(220);
+
+/// A long request as one sees it.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct Large<'a> {
+    /// The bar.
+    pub strip: Strip<'a>,
+    /// All of its steps, also while nobody sees them: who does not see the screen hears them.
+    pub list: List<'a>,
+    /// In a few words, what all of it is about. Empty: nobody has said it.
+    pub title: &'a str,
+    /// They have to agree to all of it before any of it is done.
+    pub is_asked_about: bool,
+    /// How much of the list is out from under the bar, from 0 to 1.
+    pub unfolded: f64,
+    /// It stays out until they fold it.
+    pub is_kept: bool,
+    /// When it opens or folds by itself. While it moves: now.
+    pub changes: Option<Instant>,
+}
 
 /// How it is as a whole, which its colour says from afar.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -22,7 +39,7 @@ pub(crate) enum State {
     Works,
     /// A step is done, or all of them are.
     Done,
-    /// It waits for a yes.
+    /// It waits for a yes, or for an answer.
     Waits,
     Failed,
     /// They have stopped it.
@@ -97,15 +114,6 @@ impl Ending {
                 Some(Part::Failed) => FAILED,
                 _ => DONE,
             }
-    }
-}
-
-/// How much of the whole list is out from under it, from 0 to 1, since it was
-/// opened or folded.
-pub(crate) fn unfolded(is_open: bool, since: Instant, now: Instant) -> f64 {
-    match is_open {
-        true => ease_out(share(since, OPENS, now)),
-        false => 1.0 - ease_out(share(since, FOLDS, now)),
     }
 }
 

@@ -61,6 +61,7 @@ mod theme;
 mod to_try;
 mod touch;
 mod underline;
+mod unfolding;
 mod wait;
 
 pub use answer::plain;

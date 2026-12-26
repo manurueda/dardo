@@ -94,7 +94,6 @@ pub(crate) use rings::Rings;
 pub(crate) use row::row;
 pub(crate) use runner::Runner;
 pub(crate) use spot::Button;
-pub use strip::Dress;
 pub(crate) use strip::{STRIP, Strip};
 pub use text::{Setting, Text, letters_as_they_are, spoken};
 pub(crate) use title::title;

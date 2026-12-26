@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 
 use dardo_system::{Point, Rect};
 use objc2::rc::Retained;
-use objc2_quartz_core::{CAGradientLayer, CALayer};
+use objc2_quartz_core::CALayer;
 
 use super::canvas::{Canvas, colour};
 use super::entry::{SIGN, THROUGH, WORDS, mark};
@@ -14,7 +14,6 @@ use super::place::{grown, point, rect};
 use super::runner::Runner;
 use super::words::{Style, Words};
 use crate::answer::Run;
-use crate::brand;
 use crate::colour::Colour;
 use crate::crossing::{Crossing, crossed, is_through};
 use crate::geometry::Size;
@@ -38,8 +37,6 @@ const THIN: f64 = 1.0;
 const BETWEEN: f64 = 3.0;
 /// From the words to how many there are.
 const NEAR: f64 = 9.0;
-/// The upper part of it is lit from above, as what one presses.
-const LIT: f64 = 5.0;
 const THICK: f64 = 1.5;
 
 /// One line of words goes up, and the next one comes from below.
@@ -47,33 +44,21 @@ const LEAVES: Duration = Duration::from_millis(120);
 const WAITS: Duration = Duration::from_millis(100);
 const COMES: Duration = Duration::from_millis(200);
 const ROLLS: f64 = 7.0;
-/// Another colour, the tick, and a piece that lights up.
-const DYES: Duration = Duration::from_millis(180);
+/// Another count, the tick, and a piece that lights up.
+const COUNTS: Duration = Duration::from_millis(180);
 const TICKS: Duration = Duration::from_millis(150);
 const LIGHTS: (Duration, Duration) = (Duration::from_millis(200), Duration::from_millis(180));
 
-/// What it is made of.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Dress {
-    /// The light of the dart, and a colour for each state.
-    Light,
-    /// The glass of the cards.
-    Glass,
-}
-
+/// On the glass of the cards.
 pub(crate) struct Strip {
     pub layer: Retained<CALayer>,
     /// Its shadow and its edge, which never change.
+    #[cfg(any(test, feature = "testing"))]
     pub around: Retained<CALayer>,
     canvas: Canvas,
-    dress: Dress,
-    /// It ends where the strip does.
-    on: Retained<CALayer>,
-    /// The newest colour is the last one, and those under it are gone soon.
-    grounds: Vec<(State, Instant, Retained<CAGradientLayer>)>,
     held: Retained<CALayer>,
     lines: Vec<Line>,
-    count: Option<(String, Instant, [Retained<CALayer>; 2])>,
+    count: Option<(String, Instant, Retained<CALayer>)>,
     pieces: Vec<Retained<CALayer>>,
     runner: Runner,
     area: Rect,
@@ -98,7 +83,7 @@ struct Line {
 }
 
 impl Strip {
-    pub fn new(canvas: Canvas, dress: Dress) -> Strip {
+    pub fn new(canvas: Canvas) -> Strip {
         let large = canvas.zoomed();
         let zoom = canvas.zoom();
         let (size, round) = (STRIP.times(zoom), ROUND * zoom);
@@ -108,52 +93,27 @@ impl Strip {
         around.fit(size, round);
         let around = around.layer;
         layer.addSublayer(&around);
+        // What is on it ends where it does.
         let on = canvas.group();
         on.setFrame(rect(size.at(0.0, 0.0)));
         on.setCornerRadius(round);
         on.setMasksToBounds(true);
         layer.addSublayer(&on);
-        let tint = match dress {
-            Dress::Light => [WHITE.faded(0.0); 2],
-            Dress::Glass => canvas.look.glass(),
-        };
-        let glass = Glass::alone(canvas, tint);
+        let glass = Glass::alone(canvas, canvas.look.glass());
         glass.fit(size, round);
-        if dress == Dress::Glass {
-            on.addSublayer(&glass.layer);
-        }
+        on.addSublayer(&glass.layer);
         let held = canvas.group();
         held.setAffineTransform(grown(zoom));
-        let runner = {
-            let light = |shares: [f64; 4]| match dress {
-                Dress::Light => shares.map(|share| WHITE.faded(share)),
-                Dress::Glass => {
-                    let pen = large.look.pen(None);
-                    [0, 1, 2, 3].map(|n| pen[n].faded(shares[n]))
-                }
-            };
-            Runner::new(large, light([1.0; 4]), light([0.9, 0.6, 0.3, 0.0]))
-        };
+        let pen = large.look.pen(None);
+        let light = |shares: [f64; 4]| [0, 1, 2, 3].map(|n| pen[n].faded(shares[n]));
+        let runner = Runner::new(large, light([1.0; 4]), light([0.9, 0.6, 0.3, 0.0]));
         held.addSublayer(&runner.layer);
         on.addSublayer(&held);
-        if dress == Dress::Light {
-            // The light from above, and on its edge.
-            let lit = canvas.gradient(
-                Rect::new(0.0, 0.0, size.w, LIT * zoom),
-                &[WHITE.faded(0.22), WHITE.faded(0.0)],
-                (0.5, 0.0),
-                (0.5, 1.0),
-            );
-            on.insertSublayer_atIndex(&lit, 0);
-            on.addSublayer(&glass.layer);
-        }
         Strip {
             layer,
+            #[cfg(any(test, feature = "testing"))]
             around,
             canvas: large,
-            dress,
-            on,
-            grounds: Vec::new(),
             held,
             lines: Vec::new(),
             count: None,
@@ -168,49 +128,25 @@ impl Strip {
         self.area = area;
         self.layer.setPosition(point(area.center()));
         self.layer.setOpacity(seen as f32);
-        let dyes = self.dye(says.state, now);
         let rolls = self.roll(says, now);
-        let counts = self.count(says.count.as_deref(), says.state, now);
-        let lights = self.light(&says.pieces, says.state, now);
-        dyes || rolls || counts || lights
+        let counts = self.count(says.count.as_deref(), now);
+        let lights = self.light(&says.pieces, now);
+        rolls || counts || lights
     }
 
     /// Where it is now.
+    #[cfg(any(test, feature = "testing"))]
     pub fn area(&self) -> Rect {
         self.area
     }
 
     /// Where the screen is seen through it.
     pub fn pane(&self) -> Option<Pane> {
-        (self.dress == Dress::Glass).then(|| Pane {
+        Some(Pane {
             area: self.area,
             round: ROUND * self.canvas.zoom(),
             opacity: f64::from(self.layer.opacity()),
         })
-    }
-
-    fn dye(&mut self, state: State, now: Instant) -> bool {
-        if self.dress == Dress::Glass {
-            return false;
-        }
-        if self.grounds.last().is_none_or(|(last, ..)| *last != state) {
-            let size = self.on.bounds().size;
-            let area = Rect::new(0.0, 0.0, size.width, size.height);
-            let ground = self.canvas.gradient(area, &fill(state), (0.0, 0.5), (1.0, 0.5));
-            self.on.insertSublayer_atIndex(&ground, self.grounds.len() as u32);
-            self.grounds.push((state, now, ground));
-        }
-        let is_alone = self.grounds.len() == 1;
-        let way = |since: Instant| if is_alone { 1.0 } else { share(since, DYES, now) };
-        for (_, since, ground) in &self.grounds {
-            ground.setOpacity(way(*since) as f32);
-        }
-        // Nobody sees what is under one that is all there.
-        let first = self.grounds.iter().rposition(|(_, since, _)| way(*since) >= 1.0);
-        for (_, _, gone) in self.grounds.drain(..first.unwrap_or(0)) {
-            gone.removeFromSuperlayer();
-        }
-        self.grounds.len() > 1
     }
 
     fn roll(&mut self, says: &Says, now: Instant) -> bool {
@@ -223,8 +159,8 @@ impl Strip {
         let ends = says.is_crossed_off && last.is_some_and(|line| line.says == says.says && line.ended.is_none());
         if ends {
             let line = self.lines.last_mut().expect("it is there");
-            line.end(canvas, self.dress, says.since);
-        } else if !is_same && !last.is_some_and(|line| line.ended == Some(says.since)) {
+            line.end(canvas, says.since);
+        } else if !is_same && last.is_none_or(|line| line.ended != Some(says.since)) {
             let is_first = last.is_none();
             // They count up where they stand.
             let counts = says.sign == Some(Sign::Check)
@@ -235,7 +171,7 @@ impl Strip {
             } else {
                 now
             };
-            let line = Line::new(canvas, self.dress, says, from, self.room(says));
+            let line = Line::new(canvas, says, from, self.room(says));
             if let Some(last) = self.lines.last_mut() {
                 last.left = Some(if counts { now - LEAVES } else { now });
             }
@@ -276,45 +212,31 @@ impl Strip {
         STRIP.w - SIDE - count - from
     }
 
-    fn count(&mut self, count: Option<&str>, state: State, now: Instant) -> bool {
+    /// Of how many there are.
+    fn count(&mut self, count: Option<&str>, now: Instant) -> bool {
         let there = self.count.as_ref().map(|(there, ..)| there.as_str());
         if there != count {
-            let since = if self.count.is_none() { now - DYES } else { now };
-            if let Some((_, _, layers)) = self.count.take() {
-                layers.iter().for_each(|layer| layer.removeFromSuperlayer());
+            let since = if self.count.is_none() { now - COUNTS } else { now };
+            if let Some((_, _, layer)) = self.count.take() {
+                layer.removeFromSuperlayer();
             }
             self.count = count.map(|count| {
-                // Both inks lie there, and one sees that of the ground.
-                let layers = [State::Works, State::Waits].map(|state| {
-                    let words = Words::new(count, Style::Body, self.paler(state));
-                    let line = words.line(WIDE);
-                    let layer = self.canvas.line(&words, line.at(STRIP.w - SIDE - line.w, LINE));
-                    self.held.addSublayer(&layer);
-                    layer
-                });
-                (count.to_owned(), since, layers)
+                let words = Words::new(count, Style::Body, self.canvas.look.pale());
+                let line = words.line(WIDE);
+                let layer = self.canvas.line(&words, line.at(STRIP.w - SIDE - line.w, LINE));
+                self.held.addSublayer(&layer);
+                (count.to_owned(), since, layer)
             });
         }
-        let Some((_, since, layers)) = &self.count else {
+        let Some((_, since, layer)) = &self.count else {
             return false;
         };
-        let seen = share(*since, DYES, now);
-        let is_dark = usize::from(state == State::Waits);
-        for (n, layer) in layers.iter().enumerate() {
-            layer.setOpacity(if n == is_dark { seen as f32 } else { 0.0 });
-        }
+        let seen = share(*since, COUNTS, now);
+        layer.setOpacity(seen as f32);
         seen < 1.0
     }
 
-    /// Of how many there are.
-    fn paler(&self, state: State) -> Colour {
-        match self.dress {
-            Dress::Light => ink(state),
-            Dress::Glass => self.canvas.look.pale(),
-        }
-    }
-
-    fn light(&mut self, pieces: &[Piece], state: State, now: Instant) -> bool {
+    fn light(&mut self, pieces: &[Piece], now: Instant) -> bool {
         if self.pieces.len() != pieces.len() {
             self.pieces.drain(..).for_each(|piece| piece.removeFromSuperlayer());
             self.pieces = pieces.iter().map(|_| self.canvas.group()).collect();
@@ -339,10 +261,8 @@ impl Strip {
             layer.setFrame(rect(self.canvas.sharp(area)));
             layer.setCornerRadius(high / 2.0);
             let share = (n as f64 + 0.5) / count;
-            let from_to = |(was, _): (Part, Instant)| self.piece(was, state, share);
-            let ink = self.piece(part, state, share);
-            let ink = was.map_or(ink, |was| {
-                mixed(from_to(was), self.piece(pieces[n].part, state, share), way)
+            let ink = was.map_or(self.piece(part, share), |(was, _)| {
+                mixed(self.piece(was, share), self.piece(pieces[n].part, share), way)
             });
             layer.setBackgroundColor(Some(&colour(ink)));
         }
@@ -350,30 +270,21 @@ impl Strip {
     }
 
     /// How a piece looks at that share of the row.
-    fn piece(&self, part: Part, state: State, share: f64) -> Colour {
+    fn piece(&self, part: Part, share: f64) -> Colour {
         let look = self.canvas.look;
-        let (done, rest) = match self.dress {
-            Dress::Light => (ink(state), ink(state)),
-            Dress::Glass => (along(&look.underline(), share), look.ink()),
-        };
+        let (done, rest) = (along(&look.underline(), share), look.ink());
         match part {
             Part::Done => done,
-            Part::Now | Part::Waits | Part::Loads => match self.dress {
-                Dress::Light => done.faded(0.66),
-                Dress::Glass => done.faded(0.55),
-            },
+            Part::Now | Part::Waits | Part::Loads => done.faded(0.55),
             Part::Skipped | Part::Failed => rest.faded(0.66),
-            _ => match self.dress {
-                Dress::Light => rest.faded(0.32),
-                Dress::Glass => rest.faded(0.20),
-            },
+            _ => rest.faded(0.20),
         }
     }
 }
 
 impl Line {
-    fn new(canvas: Canvas, dress: Dress, says: &Says, since: Instant, room: f64) -> Line {
-        let ink = words_ink(canvas.look, dress, says.state);
+    fn new(canvas: Canvas, says: &Says, since: Instant, room: f64) -> Line {
+        let ink = words_ink(canvas.look, says.state);
         let run = Run {
             text: says.says.to_string(),
             bold: true,
@@ -389,7 +300,7 @@ impl Line {
         through.setCornerRadius(THICK / 2.0);
         layer.addSublayer(&through);
         let mark = says.sign.map(|sign| {
-            let mark = sign_of(canvas, dress, sign, says.state);
+            let mark = sign_of(canvas, sign, says.state);
             layer.addSublayer(&mark);
             mark
         });
@@ -407,14 +318,14 @@ impl Line {
             long: line.w,
         };
         if says.is_crossed_off {
-            line.end(canvas, dress, says.since);
+            line.end(canvas, says.since);
         }
         line
     }
 
-    fn end(&mut self, canvas: Canvas, dress: Dress, since: Instant) {
+    fn end(&mut self, canvas: Canvas, since: Instant) {
         self.ended = Some(since);
-        let tick = sign_of(canvas, dress, Sign::Check, State::Done);
+        let tick = sign_of(canvas, Sign::Check, State::Done);
         // It grows around its middle.
         let area = place();
         let grows = canvas.group();
@@ -467,44 +378,23 @@ fn place() -> Rect {
     Rect::new(SIDE, LINE + SIGN.y, SIGN.w, SIGN.h)
 }
 
-fn sign_of(canvas: Canvas, dress: Dress, sign: Sign, state: State) -> Retained<CALayer> {
-    let ink = match (dress, state) {
-        (Dress::Light, _) => ink(state),
-        (Dress::Glass, State::Failed) => canvas.look.wrong(),
-        (Dress::Glass, State::Waits) => canvas.look.amber(),
-        (Dress::Glass, _) => canvas.look.stressed(),
+fn sign_of(canvas: Canvas, sign: Sign, state: State) -> Retained<CALayer> {
+    let ink = match state {
+        State::Failed => canvas.look.wrong(),
+        State::Waits => canvas.look.amber(),
+        _ => canvas.look.stressed(),
     };
-    let pen = match (dress, state) {
-        (Dress::Glass, State::Works | State::Done) => canvas.look.pen(None),
+    let pen = match state {
+        State::Works | State::Done => canvas.look.pen(None),
         _ => [ink; 4],
     };
     mark(canvas, sign, place(), ink, pen)
 }
 
-/// Under white words, but for the one that waits.
-fn fill(state: State) -> [Colour; 2] {
+fn words_ink(look: Look, state: State) -> Colour {
     match state {
-        State::Works => brand::FILL,
-        State::Done => [brand::FILL[1], brand::UNDER[3][0]],
-        State::Waits => [brand::AMBER[1], brand::WAITS[2]],
-        State::Failed => [brand::WRONG[0], brand::FAILED[4]],
-        State::Stopped => [brand::OFF[4], brand::PALE_INK[0]],
-    }
-    .map(Colour::hex)
-}
-
-fn ink(state: State) -> Colour {
-    match state {
-        State::Waits => Colour::hex(brand::INK[0]),
-        _ => WHITE,
-    }
-}
-
-fn words_ink(look: Look, dress: Dress, state: State) -> Colour {
-    match dress {
-        Dress::Light => ink(state),
-        Dress::Glass if state == State::Failed => look.wrong(),
-        Dress::Glass => look.stressed(),
+        State::Failed => look.wrong(),
+        _ => look.stressed(),
     }
 }
 
@@ -531,20 +421,4 @@ fn mixed(from: Colour, to: Colour, way: f64) -> Colour {
 fn over(share: f64) -> f64 {
     let left = share - 1.0;
     1.0 + 2.2 * left.powi(3) + 1.2 * left.powi(2)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::colour::contrast;
-
-    #[test]
-    fn its_words_can_be_read_in_every_colour() {
-        for state in [State::Works, State::Done, State::Waits, State::Failed, State::Stopped] {
-            for ground in fill(state) {
-                let contrast = contrast(ink(state), ground);
-                assert!(contrast >= 4.5, "{state:?}: {contrast}");
-            }
-        }
-    }
 }

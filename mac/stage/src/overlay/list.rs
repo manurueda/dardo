@@ -1,6 +1,7 @@
-//! A list in a window of its own: what the agent does is in a corner, below that
-//! what the user has to do, and what is new is in the middle. The clicks of the user
-//! end there, and those of the agent are for what lies under it.
+//! A list in a window of its own: the steps of a long request hang from its bar, those
+//! of something short are in a corner, below that is what the user has to do, and what
+//! is new is in the middle. The clicks of the user end there, and those of the agent
+//! are for what lies under it.
 
 use std::rc::Rc;
 use std::time::{Duration, Instant};
@@ -13,7 +14,7 @@ use super::checklist::Checklist;
 use super::panel::{Level, Setting, Window};
 use super::watching::hear_moves;
 use crate::geometry::{Size, display_of};
-use crate::layout::{middle, places, room};
+use crate::layout::{middle, places, room, room_under, under, unfolded};
 use crate::life::{Presence, earliest, ease_out, share};
 use crate::list::{Kind, List};
 use crate::paint::{Around, point};
@@ -50,10 +51,25 @@ pub(super) struct Site<'a> {
     pub pointer: Point,
     /// What is on each display.
     pub taken: &'a dyn Fn(Display) -> Taken,
+    /// `None`: it stands by itself.
+    pub hangs: Option<Hangs>,
+}
+
+/// From the bar of a long request.
+#[derive(Clone, Copy)]
+pub(super) struct Hangs {
+    /// Where that is, and on which display.
+    pub bar: Rect,
+    pub home: Display,
+    /// It makes room for the agent if not, and all that hangs from it does so, too.
+    pub is_there: bool,
+    /// How much of the list is out, from 0 to 1.
+    pub share: f64,
 }
 
 struct Shown {
-    says: Vec<String>,
+    /// Each line, and why nobody did it.
+    says: Vec<(String, String)>,
     looks: Looks,
     card: Checklist,
     around: Around,
@@ -64,8 +80,15 @@ struct Shown {
     standing: Standing<Rect>,
     /// Where the one before it was, and until when.
     before: Option<(Rect, Instant)>,
-    /// Where one sees it.
+    /// On its way from there to its place, and what one sees of that.
     at: Rect,
+    seen: Rect,
+    /// Where the pointer is on it.
+    felt: Rect,
+    /// It makes room for the agent if not.
+    is_there: bool,
+    /// `None`: nobody has looked yet whether it is there.
+    presence: Option<Presence>,
     /// Where the pointer was when it came up. It lies there, and nobody has it on
     /// this card.
     rests: Point,
@@ -80,6 +103,23 @@ struct Looks {
     more: usize,
 }
 
+impl Site<'_> {
+    /// How high a list can be on that display.
+    fn room(&self, home: Display) -> f64 {
+        match self.hangs {
+            Some(Hangs { bar, .. }) => room_under(bar, home.area),
+            None => room(home.area).h,
+        }
+    }
+
+    /// Whether the agent is at something there: it goes to a place close to that, or has
+    /// drawn there.
+    pub fn is_needed(&self, area: Rect, home: Display, now: Instant) -> bool {
+        let acts = self.scene.acts_at(now);
+        acts.is_some_and(|at| area.grown(ACTS).contains(at)) || (self.taken)(home).hidden_by(area) > 0.0
+    }
+}
+
 impl OnList {
     /// `list`: the one there is in the scene. Returns when it looks different the
     /// next time by itself.
@@ -87,11 +127,13 @@ impl OnList {
         let (setting, scene) = (site.setting, site.scene);
         let shown = self.shown.as_ref();
         let near = shown.map_or(site.near, |shown| shown.home.area.center());
-        let Some((list, home)) = list.zip(display_of(near, &setting.displays)) else {
+        let home = site.hangs.map(|hangs| hangs.home);
+        let home = home.or_else(|| display_of(near, &setting.displays));
+        let Some((list, home)) = list.zip(home) else {
             self.clear();
             return None;
         };
-        let list = Checklist::fitting(list, setting.canvas(home), room(home.area).h);
+        let list = Checklist::fitting(list, setting.canvas(home), site.room(home));
         let (shown, _before) = match self.shown.take() {
             Some(shown) if shown.is_of(&list) && shown.home == home => (shown, None),
             // That one goes when this one is there.
@@ -104,13 +146,14 @@ impl OnList {
         let says = &texts(setting.shown_in).spoken;
         let turns = shown.card.show(&list, says, now);
         let life = list.life.seen_with(setting.look);
-        shown.window.fade(life.opacity(now));
         let mut taken = (site.taken)(home);
         let acts = scene.trip.as_ref().and_then(|trip| trip.to);
         taken.shapes.extend(acts.map(|at| Rect::at(at).grown(ACTS)));
-        let grows = shown.place(&taken, now);
+        let (out, grows) = shown.place(site.hangs, &taken, now);
+        let there = shown.make_room(site, now);
+        shown.window.fade(life.opacity(now) * out * there.opacity(now));
         shown.window.show();
-        earliest([life.changes(now), list.changes, turns, grows])
+        earliest([life.changes(now), list.changes, turns, grows, there.changes(now)])
     }
 
     pub fn clear(&mut self) {
@@ -124,12 +167,15 @@ impl OnList {
         card.follow(is_on, &mut self.button, look, now)
     }
 
+    /// The place that it has, also while not all of it is out, and while it makes room
+    /// for the agent.
     pub fn area(&self) -> Option<Rect> {
         self.shown.as_ref().map(|shown| shown.standing.area())
     }
 
     pub fn is_at(&self, place: Point) -> bool {
-        self.area().is_some_and(|area| area.contains(place))
+        let shown = self.shown.as_ref();
+        shown.is_some_and(|shown| shown.is_there && shown.felt.contains(place))
     }
 
     /// Whether the user has the pointer on it, and did not leave it there before.
@@ -142,6 +188,11 @@ impl OnList {
         if let Some(shown) = &self.shown {
             shown.window.take_clicks(pointer.is_some_and(|place| self.is_at(place)));
         }
+    }
+
+    /// Of its window: a list with other parts has another one.
+    pub fn number(&self) -> Option<u32> {
+        self.shown.as_ref().map(|shown| shown.window.number())
     }
 }
 
@@ -166,7 +217,7 @@ impl Shown {
         let setting = site.setting;
         let canvas = setting.canvas(home);
         let words = texts(setting.shown_in);
-        let high = room(home.area).h;
+        let high = site.room(home);
         let card = Checklist::new(setting.marker, canvas, list, words, high, site.touch.clone());
         let plate = &card.plate;
         if setting.look.is_glass() {
@@ -192,8 +243,9 @@ impl Shown {
             }
         });
         let standing = same.map_or_else(Standing::nowhere, |same| Standing::at(home.area, same));
+        let says = list.steps.iter();
         Shown {
-            says: list.says().map(String::from).collect(),
+            says: says.map(|step| (step.says.to_owned(), step.why.to_owned())).collect(),
             looks: Looks::of(list),
             window: Window::new(setting, Level::List, &sheet, whole.at(0.0, 0.0), None),
             card,
@@ -202,22 +254,35 @@ impl Shown {
             standing,
             before: before.filter(|_| !setting.look.is_still).map(|before| (before, now)),
             at: Rect::default(),
+            seen: Rect::default(),
+            felt: Rect::default(),
+            is_there: true,
+            presence: old.and_then(|old| old.presence),
             rests,
         }
     }
 
     fn is_of(&self, list: &List) -> bool {
-        list.says().eq(&self.says) && self.looks == Looks::of(list)
+        let says = self.says.iter().map(|(says, why)| (says.as_str(), why.as_str()));
+        list.steps.iter().map(|step| (step.says, step.why)).eq(says) && self.looks == Looks::of(list)
     }
 
-    /// Returns when it is somewhere else by itself.
-    fn place(&mut self, taken: &Taken, now: Instant) -> Option<Instant> {
+    /// Returns how much of its light it has while it is not all out, and when it is
+    /// somewhere else by itself.
+    fn place(&mut self, hangs: Option<Hangs>, taken: &Taken, now: Instant) -> (f64, Option<Instant>) {
         let (size, display) = (self.card.plate.size, self.home.area);
         let best = || match self.looks.title {
             Some(_) => Some(middle(size, display)),
             None => taken.best(places(size, display, taken.list)),
         };
-        let area = self.standing.stand(display, taken, best);
+        let area = match hangs {
+            // That is its only place.
+            Some(Hangs { bar, .. }) => {
+                self.standing = Standing::at(display, under(size, bar));
+                self.standing.area()
+            }
+            None => self.standing.stand(display, taken, best),
+        };
         let way = self.before.map_or(1.0, |(_, since)| share(since, GROWS, now));
         // It does not fly from one corner to another.
         let is_near = |from: &Rect| {
@@ -233,15 +298,30 @@ impl Shown {
             w: along(from.w, area.w),
             h: along(from.h, area.h),
         };
-        if self.at != at {
-            self.at = at;
+        let whole = Size::new(at.w, at.h);
+        let out = hangs.map(|hangs| unfolded(whole, self.card.plate.round(), hangs.share));
+        let (fits, light) = out.unwrap_or((whole, 1.0));
+        let seen = fits.at(at.x, at.y);
+        self.felt = if hangs.is_some() { seen } else { area };
+        if (self.at, self.seen) != (at, seen) {
+            (self.at, self.seen) = (at, seen);
             self.window.place(from.with(area).grown(ROOM));
             let window = self.window.area();
             let place = Point::new(at.x - window.x, at.y - window.y);
             self.card.plate.view.setFrameOrigin(NSPoint::new(place.x, place.y));
             self.around.layer.setPosition(point(place));
-            self.card.plate.fit(Size::new(at.w, at.h), &self.around);
+            self.card.plate.fit(fits, &self.around);
         }
-        (from != area).then_some(now)
+        (light, (from != area).then_some(now))
+    }
+
+    /// What hangs from a bar goes while the agent is at something there, and comes back.
+    /// Its place stays its own.
+    fn make_room(&mut self, site: &Site, now: Instant) -> Presence {
+        let is_free = || !site.is_needed(self.standing.area(), self.home, now);
+        self.is_there = site.hangs.is_none_or(|hangs| hangs.is_there && is_free());
+        let there = self.presence.get_or_insert(Presence::at_once(self.is_there));
+        there.be_for(site.setting.look, self.is_there, now);
+        *there
     }
 }

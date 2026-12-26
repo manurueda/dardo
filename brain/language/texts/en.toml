@@ -708,6 +708,8 @@ several.other = "{count} done"
 over = "Finished: {done} of {all} done"
 # Dardo goes on once they say yes.
 waits = "Waits for your yes"
+# Dardo has asked them something, and goes on once they answer.
+asks = "Waits for your answer"
 # They have stopped it, and that is how it goes on.
 stopped = "Stopped: say “go on”"
 
@@ -1135,6 +1137,9 @@ note = "Dardo note: {says}"
 # What is new on a list: a line under the other.
 to_do = "To do: {what}"
 done = "Done: {what}"
+# How long a list is that Dardo begins with, behind what it is about: "Closing the shop. 17 steps".
+steps.one = "{count} step"
+steps.other = "{count} steps"
 # How far a line of it is: "Lock the door, done".
 line = "{what}, {how_far}"
 is_done = "done"

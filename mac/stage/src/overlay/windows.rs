@@ -14,6 +14,7 @@ use super::cover::Cover;
 use super::list::{ACTS, OnList, Site};
 use super::panel::{Level, Setting, Window};
 use super::small::{Around, OnSmall, Place};
+use super::strip::OnStrip;
 use super::voice_over::{self, announce};
 use crate::announcer::Announcer;
 use crate::choices::Choices;
@@ -26,6 +27,7 @@ use crate::scene::{Says, Scene};
 use crate::taken::Taken;
 use crate::theme::Look;
 use crate::touch::{Touch, Waits};
+use crate::unfolding::seen_with;
 
 pub(super) struct Windows {
     setting: Setting,
@@ -33,7 +35,11 @@ pub(super) struct Windows {
     companion: Option<OnCompanion>,
     rings: Vec<Sheet<Rings>>,
     drawings: Vec<Sheet<Drawings>>,
-    /// What the agent goes through, in a corner.
+    /// What the agent is at in a long request, and all the steps of that under it.
+    strip: OnStrip,
+    steps: OnList,
+    /// What the agent goes through when that is short, or what somebody does first: in
+    /// the same corner.
     list: OnList,
     /// What the user has to do, below that.
     to_do: OnList,
@@ -85,6 +91,8 @@ impl Windows {
             companion: None,
             rings: Vec::new(),
             drawings: Vec::new(),
+            strip: OnStrip::default(),
+            steps: OnList::default(),
             list: OnList::default(),
             to_do: OnList::default(),
             news: OnList::default(),
@@ -120,6 +128,8 @@ impl Windows {
         self.companion = None;
         self.rings.clear();
         self.drawings.clear();
+        self.strip.renew();
+        self.steps.clear();
         self.list.clear();
         self.to_do.clear();
         self.news.clear();
@@ -161,18 +171,30 @@ impl Windows {
             near: body.pose.tip,
             pointer,
             taken: &taken,
+            hangs: None,
         };
         let news = self.news.show(scene.news(now), &site, now);
+        let large = scene.large(now);
+        let strip = self.strip.show(large.as_ref(), &site, now);
+        // As much of all its steps as is out.
+        let out = large.as_ref().map(|large| seen_with(setting.look, large.unfolded));
+        let hangs = out.and_then(|share| self.strip.holds(share));
+        let steps = large.filter(|_| hangs.is_some()).map(|large| large.list);
+        let before = self.steps.number();
+        let steps = self.steps.show(steps, &Site { hangs, ..site }, now);
+        if self.steps.number() != before {
+            self.strip.raise();
+        }
         let list = self.list.show(scene.list(now), &site, now);
         // One goes below the other: what the user has to do, and then the answer.
-        let steps = [self.list.area()];
-        let below = |display| under(&steps, taken(display), display);
+        let above = [self.strip.area(), self.steps.area(), self.list.area()];
+        let below = |display| under(&above, taken(display), display);
         let site = Site { taken: &below, ..site };
         let to_do = self.to_do.show(scene.to_do(now), &site, now);
-        let both = [self.list.area(), self.to_do.area()];
-        let below = |display| under(&both, taken(display), display);
+        let all: Vec<_> = above.into_iter().chain([self.to_do.area()]).collect();
+        let below = |display| under(&all, taken(display), display);
         let answer = self.answer.show(scene, setting, touch, below, now);
-        let lists = earliest([news, list, to_do]);
+        let lists = earliest([news, strip, steps, list, to_do]);
         let copied = self.show_copied(scene, body.pose.tip, now);
         let drawings = self.show_drawings(scene, now);
         if let Some(new) = self.announcer.read(scene, now) {
@@ -228,11 +250,25 @@ impl Windows {
         self.copied.as_mut()?.show(new.life, self.setting.look, now)
     }
 
-    /// Where each of them is.
+    /// Where each of them is, and the bar.
     fn cards(&self) -> impl Iterator<Item = Rect> {
+        self.strip.area().into_iter().chain(self.under_the_pointer())
+    }
+
+    /// Those that look different with each step of the pointer: the bar only has to know
+    /// when that comes to it, or leaves it.
+    fn under_the_pointer(&self) -> impl Iterator<Item = Rect> {
         let answer = self.answer.area().map(|(_, area)| area);
-        let cards = [self.list.area(), self.to_do.area(), self.news.area(), answer];
-        cards.into_iter().flatten()
+        let lists = [&self.steps, &self.list, &self.to_do, &self.news].map(OnList::area);
+        lists.into_iter().chain([answer]).flatten()
+    }
+
+    /// Whether one of them is there, and takes the clicks.
+    fn is_on_card(&self, place: Point) -> bool {
+        let lists = [&self.steps, &self.list, &self.to_do, &self.news];
+        self.strip.is_at(place)
+            || lists.iter().any(|list| list.is_at(place))
+            || self.answer.area().is_some_and(|(_, area)| area.contains(place))
     }
 
     fn show_companion(&mut self, scene: &Scene, body: &Body, now: Instant) -> Option<Instant> {
@@ -308,6 +344,8 @@ impl Windows {
             companion.hover(button);
         }
         self.catcher.lie(&self.setting, on.map(|(_, area)| area));
+        self.strip.catch(pointer);
+        self.steps.catch(pointer);
         self.list.catch(pointer);
         self.to_do.catch(pointer);
         self.news.catch(pointer);
@@ -320,11 +358,12 @@ impl Windows {
         self.tell_seen(scene);
         let look = self.setting.look;
         let answer = self.answer.hover(matches!(over, Some(Waits::Answer(_))), look, now);
+        let steps = self.steps.hover(over == Some(Waits::List), look, now);
         let list = self.list.hover(over == Some(Waits::List), look, now);
         let to_do = self.to_do.hover(over == Some(Waits::ToDo), look, now);
         let news = self.news.hover(over == Some(Waits::News), look, now);
         let small = self.small.hover(pointer, &self.setting, now);
-        earliest([answer, list, to_do, news, small])
+        earliest([answer, steps, list, to_do, news, small])
     }
 
     /// What the pointer is on there, and does not go meanwhile.
@@ -338,7 +377,7 @@ impl Windows {
         if let Some((number, _)) = answer {
             return Some(Waits::Answer(number));
         }
-        if self.list.is_held(place) {
+        if self.steps.is_held(place) || self.list.is_held(place) {
             return Some(Waits::List);
         }
         if self.to_do.is_held(place) {
@@ -356,8 +395,7 @@ impl Windows {
     pub fn at(&self, place: Point, now: Instant) -> Option<(Target, Rect)> {
         let pill = self.companion.as_ref().and_then(|shown| shown.at(place));
         // A card lies over the drawings, and takes its clicks itself.
-        let is_on_card = self.cards().any(|card| card.contains(place)) || self.small.is_at(place);
-        if pill.is_some() || is_on_card {
+        if pill.is_some() || self.is_on_card(place) || self.small.is_at(place) {
             return pill;
         }
         let drawing = self.drawings.iter().find_map(|sheet| sheet.painter.at(place, now));
@@ -375,14 +413,14 @@ impl Windows {
     }
 
     /// Whether it matters when the pointer comes to a place, or leaves it. That is
-    /// all that what is small in the corner has to know.
-    pub fn has_small(&self) -> bool {
-        self.small.home().is_some()
+    /// all that the bar and what is small in the corner have to know.
+    pub fn minds_pointer(&self) -> bool {
+        self.strip.area().is_some() || self.small.home().is_some()
     }
 
-    /// Whether the pointer has come to that now, or left it.
-    pub fn feels(&self, pointer: Point) -> bool {
-        self.small.feels(pointer, &self.setting.displays)
+    /// Whether the pointer has come to one of them now, or left it.
+    pub fn feels_pointer(&self, pointer: Point) -> bool {
+        self.strip.feels(pointer) || self.small.feels(pointer, &self.setting.displays)
     }
 
     /// Whether each step of the pointer matters.
@@ -391,7 +429,7 @@ impl Windows {
         self.motion.is_shown && scene.follows_pointer(scene.moods.at(now).mood, now)
             || companion.is_some_and(OnCompanion::has_pill)
             || companion.is_some() && to_read(scene, now).is_some()
-            || self.cards().next().is_some()
+            || self.under_the_pointer().next().is_some()
             || !self.drawings.is_empty()
     }
 

@@ -994,6 +994,8 @@ several.other = "{count} hechos"
 over = "Listo: {done} de {all} hechos"
 # en: Waits for your yes
 waits = "Espera tu sí"
+# en: Waits for your answer
+asks = "Espera tu respuesta"
 # en: Stopped: say “go on”
 stopped = "Parado: di «sigue»"
 
@@ -1607,6 +1609,10 @@ note = "Nota de Dardo: {says}"
 to_do = "Por hacer: {what}"
 # en: Done: {what}
 done = "Hecho: {what}"
+# en: {count} step
+steps.one = "{count} paso"
+# en: {count} steps
+steps.other = "{count} pasos"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done

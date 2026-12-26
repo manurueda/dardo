@@ -27,26 +27,18 @@ use crate::list::List;
 use crate::motion::{Body, Motion};
 use crate::overlay::{Card, Checklist};
 use crate::paint::{
-    Around, Canvas, Companion, Dress, Outline, Pane, Played, STRIP, Strip, at_once, bitmap, png, rect, scale_shadows,
+    Around, Canvas, Companion, Outline, Pane, Played, STRIP, Strip, at_once, bitmap, png, rect, scale_shadows,
 };
 use crate::scene::Scene;
+use crate::strip::{Large, Strip as Says};
 use crate::taken::Taken;
 use crate::theme::Look;
 use crate::underline::grown;
-
-/// How the strip looks and where it is.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Way {
-    pub dress: Dress,
-    /// Where the list has been so far: at the right, under the menus.
-    pub is_aside: bool,
-}
 
 pub struct WholeFilm {
     main: MainThreadMarker,
     canvas: Canvas,
     area: Rect,
-    way: Way,
     motion: Motion,
     companion: Companion,
     strip: Option<Stripped>,
@@ -119,7 +111,7 @@ impl Still {
 
 impl WholeFilm {
     /// `area`: the display, whose top left corner is at 0, 0.
-    pub fn new(area: Rect, is_dark: bool, text_size: TextSize, scale: f64, way: Way) -> WholeFilm {
+    pub fn new(area: Rect, is_dark: bool, text_size: TextSize, scale: f64) -> WholeFilm {
         let canvas = Canvas {
             look: Look {
                 is_dark,
@@ -133,7 +125,6 @@ impl WholeFilm {
             main: MainThreadMarker::new().expect("AppKit makes a card only on the main thread"),
             canvas,
             area,
-            way,
             motion: Motion::default(),
             companion: at_once(|| Companion::new(canvas, area)),
             strip: None,
@@ -176,8 +167,13 @@ impl WholeFilm {
         all.setFrame(rect(Rect::new(0.0, 0.0, self.area.w, self.area.h)));
         let mut panes: Vec<Pane> = Vec::new();
 
-        let place = self.strip(scene, now);
-        let list = place.and_then(|place| self.list(scene, place, &all, now, is_seen, clock));
+        let large = scene.large(now);
+        let place = self.strip(large.as_ref().map(|large| &large.strip), now);
+        let list = large.zip(place).filter(|(large, _)| large.unfolded > 0.0);
+        let list = list.map(|hangs| self.list(scene, hangs, &all, now, is_seen, clock));
+        if list.is_none() {
+            self.list = None;
+        }
         panes.extend(&list);
         if let Some(Stripped { strip, around, .. }) = &self.strip {
             let over = canvas.over(self.area);
@@ -189,8 +185,7 @@ impl WholeFilm {
             panes.extend(strip.pane());
         }
         // What comes at the right stands under what is there of the list.
-        let aside = place.filter(|_| self.way.is_aside);
-        panes.extend(self.answer(scene, list.map(|pane| pane.area).or(aside), &all, now));
+        panes.extend(self.answer(scene, list.map(|pane| pane.area).or(place), &all, now));
         self.companion.show(scene, body, now);
         let its: Vec<Pane> = self.companion.panes().collect();
         // All that one sees of it: its light and its shadows reach so far.
@@ -208,15 +203,15 @@ impl WholeFilm {
     }
 
     /// Where it is once it has come.
-    fn strip(&mut self, scene: &Scene, now: Instant) -> Option<Rect> {
-        let Some(says) = scene.strip(now) else {
+    fn strip(&mut self, says: Option<&Says>, now: Instant) -> Option<Rect> {
+        let Some(says) = says else {
             self.strip = None;
             return None;
         };
-        let (canvas, way) = (self.canvas, self.way);
+        let canvas = self.canvas;
         let size = STRIP.times(canvas.zoom());
         let Stripped { strip, since, .. } = self.strip.get_or_insert_with(|| {
-            let strip = Strip::new(canvas, way.dress);
+            let strip = Strip::new(canvas);
             let around = Still::of(canvas, &strip.around, size);
             Stripped {
                 strip,
@@ -224,34 +219,28 @@ impl WholeFilm {
                 around,
             }
         });
-        let place = layout::strip(size, self.area, way.is_aside);
+        let place = layout::strip(size, self.area);
         let (seen, up) = layout::arrives(*since, says.life, size, now);
         let area = Rect {
             y: place.y - up,
             ..place
         };
-        strip.show(&says, area, seen, now);
+        strip.show(says, area, seen, now);
         Some(place)
     }
 
-    /// The whole list under it, as much as is out.
+    /// The whole list under the strip, as much as is out.
     fn list(
         &mut self,
         scene: &Scene,
-        strip: Rect,
+        (large, strip): (Large, Rect),
         on: &CALayer,
         now: Instant,
         is_seen: bool,
         clock: f64,
-    ) -> Option<Pane> {
-        let share = scene.unfolded(now);
-        let list = scene.list(now).filter(|_| share > 0.0);
-        let Some(list) = list else {
-            self.list = None;
-            return None;
-        };
+    ) -> Pane {
         let high = layout::room_under(strip, self.area);
-        let list = Checklist::fitting(list, self.canvas, high);
+        let list = Checklist::fitting(large.list, self.canvas, high);
         let says = |list: &List| -> Vec<(String, String)> {
             list.steps
                 .iter()
@@ -271,12 +260,10 @@ impl WholeFilm {
         }
         let there = self.list.as_mut().expect("it was put there");
         there.card.show(&list, &words.spoken, now);
-        let whole = there.card.plate.size;
         let round = there.card.plate.round();
-        let size = Size::new(whole.w, (2.0 * round + (whole.h - 2.0 * round) * share).round());
+        let (size, opacity) = layout::unfolded(there.card.plate.size, round, large.unfolded);
         there.card.plate.fit(size, &there.around);
         let area = layout::under(size, strip);
-        let opacity = (2.0 * share).min(1.0);
         if let Some(layer) = there.card.plate.view.layer() {
             self.played.show(&layer, clock, now);
         }
@@ -294,7 +281,7 @@ impl WholeFilm {
                 on.addSublayer(layer);
             }
         }
-        Some(Pane { area, round, opacity })
+        Pane { area, round, opacity }
     }
 
     fn answer(&mut self, scene: &Scene, list: Option<Rect>, on: &CALayer, now: Instant) -> Option<Pane> {

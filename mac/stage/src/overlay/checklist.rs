@@ -235,6 +235,8 @@ impl Checklist {
             // Nobody is to think that it is not done then.
             Kind::Short => words.on_screen.hide_list,
             Kind::Theirs => words.list.close,
+            // The bar over it shows it again.
+            Kind::Steps if closes == Touch::DismissPlan => words.list.close,
             Kind::Steps | Kind::News { .. } => words.on_screen.dismiss_list,
         };
         let close = Button::new(main, large, cross.w, says, move |_| tell(closes.clone()));
@@ -335,14 +337,7 @@ impl Checklist {
         self.cover(1.0);
     }
 
-    /// For a picture: a layer that shows it.
-    #[cfg(any(test, feature = "testing"))]
-    pub fn picture(&self, main: MainThreadMarker, canvas: Canvas) -> Retained<CALayer> {
-        let _window = self.in_window(main);
-        self.as_layer(canvas)
-    }
-
-    /// For many pictures: a window that nobody sees, which has to stay for as long.
+    /// For pictures: a window that nobody sees, which has to stay for as long.
     #[cfg(any(test, feature = "testing"))]
     pub fn in_window(&self, main: MainThreadMarker) -> Retained<NSWindow> {
         windowed(main, &self.plate.view, self.plate.size)
