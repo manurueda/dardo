@@ -194,11 +194,10 @@ impl Life {
     /// The Director has made an entry of what one hand does with all that they said.
     fn is_done_twice(&self, entry: &Entry) -> bool {
         let is_new = entry.by == By::Voice && entry.state.is_open() && entry.began.is_none();
-        let is_whole = |entry: &Entry| entry.by == By::Voice && matches!(entry.what, What::Whole(_));
+        let is_a_part = is_new && !entry.from.is_empty() && !matches!(entry.what, What::Whole(_));
         let has_them = |whole: &Entry| entry.from.iter().all(|number| whole.from.contains(number));
         let is_wanted = |whole: &Entry| self.list.is_left(whole) || matches!(whole.state, State::Done(_));
-        let mut wholes = self.list.entries().iter().filter(|whole| is_whole(whole));
-        is_new && !is_whole(entry) && !entry.from.is_empty() && wholes.any(|whole| has_them(whole) && is_wanted(whole))
+        is_a_part && self.wholes().any(|whole| has_them(whole) && is_wanted(whole))
     }
 
     /// They have finished, all of it is answered or one hand has it, and they did not
@@ -223,14 +222,39 @@ impl Life {
         self.unwanted.extend(events.iter().filter_map(speaks_of));
     }
 
+    /// What one hand does as they said it.
+    fn wholes(&self) -> impl Iterator<Item = &Entry> {
+        let is_whole = |entry: &&Entry| entry.by == By::Voice && matches!(entry.what, What::Whole(_));
+        self.list.entries().iter().filter(is_whole)
+    }
+
     /// When all that they said goes to one hand, nobody wants the rest of the order.
+    /// Then, and when they hear how it ended, nothing is on trial any more.
     fn settles(&mut self, events: &[Event]) {
         let added = events.iter().find(|event| matches!(event, Event::Added(_)));
         if let Some(whole) = added.and_then(speaks_of) {
-            let is_other = |entry: &&Entry| entry.id != whole && self.list.is_of_this_order(entry);
-            let all = self.list.entries().iter().filter(is_other).map(|entry| entry.id);
-            self.unwanted.extend(all);
-            self.answered = self.said;
+            self.on_trial = None;
+            let from = self.list.get(whole).map_or(vec![], |entry| entry.from.clone());
+            if self.list.heard().iter().all(|it| from.contains(&it.number)) {
+                let is_other = |entry: &&Entry| entry.id != whole && self.list.is_of_this_order(entry);
+                let all = self.list.entries().iter().filter(is_other).map(|entry| entry.id);
+                self.unwanted.extend(all);
+            }
+        }
+        let has_ended = |trial: &mut OnTrial| {
+            let entry = self.list.get(trial.id).map(|entry| &entry.state);
+            matches!(entry, Some(State::Done(_) | State::Failed(_) | State::Asks(_)))
+        };
+        if events.contains(&Event::Finished) {
+            self.on_trial.take_if(has_ended);
+        }
+    }
+
+    /// They want something else of these, or no longer.
+    fn are_other_ones(&mut self, events: &[Event]) {
+        events.iter().filter_map(speaks_of).for_each(|id| self.comes_of(id));
+        if let Some(trial) = &mut self.on_trial {
+            trial.is_changed |= !events.is_empty();
         }
     }
 }
