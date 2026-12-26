@@ -8,18 +8,17 @@ use dardo_system::{Point, Rect};
 use objc2::rc::Retained;
 use objc2_quartz_core::CALayer;
 
+use super::band::{Band, TOP, words};
 use super::canvas::{Canvas, colour};
 use super::entry::{SIGN, THROUGH, WORDS, mark};
 use super::far::Light;
-use super::glass::{Around, Glass, Pane};
 use super::place::{grown, point, rect};
 use super::runner::Runner;
 use super::words::{Style, Words};
-use crate::answer::Run;
 use crate::colour::Colour;
 use crate::crossing::{Crossing, crossed, is_through};
 use crate::geometry::{Size, side};
-use crate::layout::{LINE as HIGH, SIDE, WIDE};
+use crate::layout::{LINE, SIDE, WIDE};
 use crate::lettering::BODY;
 use crate::life::{ease_out, share};
 use crate::list::Sign;
@@ -28,13 +27,12 @@ use crate::theme::{Look, WHITE};
 
 /// As wide as the list that comes out from under it: the signs and the words of
 /// both stand in one line.
-pub(crate) const STRIP: Size = Size::new(WIDE, HIGH);
-const ROUND: f64 = STRIP.h / 2.0;
-/// From its top to the line of words.
-const LINE: f64 = (STRIP.h - BODY.pitch) / 2.0;
+pub(crate) const STRIP: Size = Size::new(WIDE, LINE);
 /// The words begin there. In the ring the sign is smaller, and they have a little more air.
 const FROM: f64 = SIDE + WORDS + 3.0;
 const IN_THE_RING: f64 = 0.66;
+/// From the middle of the ring to the middle of its line.
+const RING: f64 = 10.5;
 /// From the words to how many there are.
 const NEAR: f64 = 9.0;
 const THICK: f64 = 1.5;
@@ -50,18 +48,13 @@ const TICKS: Duration = Duration::from_millis(150);
 
 /// On the glass of the cards.
 pub(crate) struct Strip {
-    pub layer: Retained<CALayer>,
-    /// Its shadow and its edge, which never change.
-    #[cfg(any(test, feature = "testing"))]
-    pub around: Retained<CALayer>,
+    pub band: Band,
     canvas: Canvas,
-    held: Retained<CALayer>,
     lines: Vec<Line>,
     count: Option<(String, Instant, Retained<CALayer>)>,
     /// For words that begin at the left or, if that is so, at the right.
     light: Option<(bool, Light)>,
     runner: Runner,
-    area: Rect,
 }
 
 /// Some words, with the sign before them.
@@ -86,50 +79,24 @@ struct Line {
 
 impl Strip {
     pub fn new(canvas: Canvas) -> Strip {
-        let large = canvas.zoomed();
-        let zoom = canvas.zoom();
-        let (size, round) = (STRIP.times(zoom), ROUND * zoom);
-        let layer = canvas.group();
-        layer.setBounds(rect(size.at(0.0, 0.0)));
-        let around = Around::new(canvas);
-        around.fit(size, round);
-        let around = around.layer;
-        layer.addSublayer(&around);
-        // What is on it ends where it does.
-        let on = canvas.group();
-        on.setFrame(rect(size.at(0.0, 0.0)));
-        on.setCornerRadius(round);
-        on.setMasksToBounds(true);
-        layer.addSublayer(&on);
-        let glass = Glass::alone(canvas, canvas.look.glass());
-        glass.fit(size, round);
-        on.addSublayer(&glass.layer);
-        let held = canvas.group();
-        held.setAffineTransform(grown(zoom));
+        let (band, large) = (Band::new(canvas, STRIP), canvas.zoomed());
         let pen = large.look.pen(None);
         let light = |shares: [f64; 4]| [0, 1, 2, 3].map(|n| pen[n].faded(shares[n]));
         let runner = Runner::new(large, light([1.0; 4]), light([0.9, 0.6, 0.3, 0.0]));
-        held.addSublayer(&runner.layer);
-        on.addSublayer(&held);
+        band.held.addSublayer(&runner.layer);
         Strip {
-            layer,
-            #[cfg(any(test, feature = "testing"))]
-            around,
+            band,
             canvas: large,
-            held,
             lines: Vec::new(),
             count: None,
             light: None,
             runner,
-            area: Rect::default(),
         }
     }
 
     /// There, so much of it. Returns whether it looks different in a moment.
     pub fn show(&mut self, says: &Says, area: Rect, seen: f64, now: Instant) -> bool {
-        self.area = area;
-        self.layer.setPosition(point(area.center()));
-        self.layer.setOpacity(seen as f32);
+        self.band.show(area, seen);
         let light = match self.light.take() {
             Some((is_from_right, light)) if is_from_right == says.is_from_right => light,
             before => self.turn(before.map(|(_, light)| light), says.is_from_right),
@@ -141,21 +108,6 @@ impl Strip {
         rolls || counts || lights
     }
 
-    /// Where it is now.
-    #[cfg(any(test, feature = "testing"))]
-    pub fn area(&self) -> Rect {
-        self.area
-    }
-
-    /// Where the screen is seen through it.
-    pub fn pane(&self) -> Option<Pane> {
-        Some(Pane {
-            area: self.area,
-            round: ROUND * self.canvas.zoom(),
-            opacity: f64::from(self.layer.opacity()),
-        })
-    }
-
     /// Another list is read from the other end, and so is all that is on it.
     fn turn(&mut self, before: Option<Light>, is_from_right: bool) -> Light {
         if let Some(before) = before {
@@ -165,10 +117,7 @@ impl Strip {
             layer.removeFromSuperlayer();
         }
         self.lines.drain(..).for_each(|line| line.layer.removeFromSuperlayer());
-        let light = Light::new(self.canvas, STRIP, place(is_from_right).center(), is_from_right);
-        light.layer.setAffineTransform(grown(self.canvas.zoom()));
-        self.layer.addSublayer(&light.layer);
-        light
+        self.band.light((place(is_from_right).center(), RING), is_from_right)
     }
 
     fn roll(&mut self, says: &Says, now: Instant) -> bool {
@@ -197,7 +146,9 @@ impl Strip {
             if let Some(last) = self.lines.last_mut() {
                 last.left = Some(if counts { now - LEAVES } else { now });
             }
-            self.held.insertSublayer_below(&line.layer, Some(&self.runner.layer));
+            self.band
+                .held
+                .insertSublayer_below(&line.layer, Some(&self.runner.layer));
             self.lines.push(line);
         }
         let mut moves = false;
@@ -245,9 +196,9 @@ impl Strip {
             self.count = count.map(|count| {
                 let words = Words::new(count, Style::Body, self.canvas.look.pale());
                 let line = words.line(WIDE);
-                let area = line.at(STRIP.w - SIDE - line.w, LINE);
+                let area = line.at(STRIP.w - SIDE - line.w, TOP);
                 let layer = self.canvas.line(&words, side(area, STRIP.w, says.is_from_right));
-                self.held.addSublayer(&layer);
+                self.band.held.addSublayer(&layer);
                 (count.to_owned(), since, layer)
             });
         }
@@ -263,15 +214,10 @@ impl Strip {
 impl Line {
     fn new(canvas: Canvas, says: &Says, since: Instant, room: f64) -> Line {
         let ink = words_ink(canvas.look, says.state);
-        let run = Run {
-            text: says.says.to_string(),
-            bold: true,
-            ..Run::default()
-        };
-        let words = Words::marked(&[run], Style::Body, ink, ink);
+        let words = words(&says.says, ink);
         let line = words.line(room);
         let layer = canvas.group();
-        let area = side(line.at(FROM, LINE), STRIP.w, says.is_from_right);
+        let area = side(line.at(FROM, TOP), STRIP.w, says.is_from_right);
         layer.addSublayer(&canvas.line(&words, area));
         let through = canvas.group();
         through.setBackgroundColor(Some(&colour(ink)));
@@ -321,7 +267,7 @@ impl Line {
             return false;
         };
         let way = crossed(since, now);
-        let y = LINE + BODY.base() - THROUGH * BODY.points - THICK / 2.0;
+        let y = TOP + BODY.base() - THROUGH * BODY.points - THICK / 2.0;
         let through = Rect::new(FROM, y, way * self.long, THICK);
         self.through.setHidden(way <= 0.0);
         self.through.setFrame(rect(side(through, STRIP.w, self.is_from_right)));
@@ -336,7 +282,7 @@ impl Line {
 
     /// The dart that does it.
     fn crossing(&self) -> Option<Crossing> {
-        let y = LINE + BODY.base() - THROUGH * BODY.points;
+        let y = TOP + BODY.base() - THROUGH * BODY.points;
         let words = side(Rect::new(FROM, y, self.long, 0.0), STRIP.w, self.is_from_right);
         let (left, right) = (Point::new(words.x, y), Point::new(words.right(), y));
         Some(Crossing {
@@ -354,7 +300,7 @@ impl Line {
 
 /// Where the sign is. The ring is around the middle of that.
 fn place(is_from_right: bool) -> Rect {
-    side(Rect::new(SIDE, LINE + SIGN.y, SIGN.w, SIGN.h), STRIP.w, is_from_right)
+    side(Rect::new(SIDE, TOP + SIGN.y, SIGN.w, SIGN.h), STRIP.w, is_from_right)
 }
 
 fn sign_of(canvas: Canvas, sign: Sign, state: State, is_from_right: bool) -> Retained<CALayer> {

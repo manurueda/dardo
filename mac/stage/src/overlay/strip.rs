@@ -13,10 +13,9 @@ use objc2_app_kit::NSAccessibility;
 use objc2_foundation::NSString;
 
 use super::button::Button;
-use super::cover::empty;
-use super::glass::Panes;
+use super::cover::{Cover, from_above};
 use super::list::{Hangs, ROOM, Site};
-use super::panel::{Level, Setting, Window};
+use super::panel::{Level, Setting};
 use super::watching::hear_moves;
 use crate::geometry::{Size, display_of, moved};
 use crate::layout::{arrives, strip};
@@ -35,10 +34,8 @@ pub(super) struct OnStrip {
 
 struct Shown {
     strip: Strip,
-    /// None where the user wants no glass.
-    panes: Option<Panes>,
+    cover: Cover,
     opens: Opens,
-    window: Window,
     /// Where one sees it once it has come.
     area: Rect,
     /// It makes room for the agent if not.
@@ -82,15 +79,13 @@ impl OnStrip {
             }
         };
         let moves = shown.strip.show(&large.strip, moved(shown.area, 0.0, -up), seen, now);
-        if let Some(panes) = &mut shown.panes {
-            panes.lay(shown.strip.pane(), shown.window.area());
-        }
+        shown.cover.lay([shown.strip.band.pane()]);
         shown.opens.tell(&large.strip, large.is_kept, texts(setting.shown_in));
 
         shown.is_there = !site.is_needed(shown.area, home, now);
         shown.presence.be_for(setting.look, shown.is_there, now);
-        shown.window.fade(shown.presence.opacity(now));
-        shown.window.show();
+        shown.cover.window.fade(shown.presence.opacity(now));
+        shown.cover.window.show();
         earliest([
             (moves || up > 0.0).then_some(now),
             shown.presence.changes(now),
@@ -119,7 +114,7 @@ impl OnStrip {
     /// Over the shadow of its list, whose window is newer.
     pub fn raise(&self) {
         if let Some(shown) = &self.shown {
-            shown.window.raise();
+            shown.cover.window.raise();
         }
     }
 
@@ -143,7 +138,7 @@ impl OnStrip {
     pub fn catch(&mut self, pointer: Option<Point>) {
         if let Some(shown) = &mut self.shown {
             shown.is_pointed = pointer.is_some_and(|place| shown.is_at(place));
-            shown.window.take_clicks(shown.is_pointed);
+            shown.cover.window.take_clicks(shown.is_pointed);
         }
     }
 }
@@ -151,33 +146,24 @@ impl OnStrip {
 impl Shown {
     fn new(site: &Site, home: Display, now: Instant) -> Shown {
         let setting = site.setting;
-        let (marker, canvas) = (setting.marker, setting.canvas(home));
+        let canvas = setting.canvas(home);
         let size = STRIP.times(canvas.zoom());
         let area = strip(size, home.area);
-        let around = area.grown(ROOM);
-        // It comes from above, and is not cut off there.
-        let around = Rect {
-            y: around.y - size.h,
-            h: around.h + size.h,
-            ..around
-        };
+        let room = from_above(area);
         let strip = Strip::new(canvas);
-        let over = canvas.over(around);
-        over.addSublayer(&strip.layer);
-        let (view, on) = (empty(marker, around), empty(marker, around));
-        on.layer().expect("it has got one").addSublayer(&over);
-        view.addSubview(&on);
+        let over = canvas.over(room);
+        over.addSublayer(&strip.band.layer);
+        let cover = Cover::part(setting, Level::List, home, room, &over);
         let opens = Opens::new(setting, home, size, site.touch.clone());
         // AppKit counts from the bottom.
         opens.button.setFrame(rect(size.at(ROOM, ROOM)));
         hear_moves(&opens.button);
-        view.addSubview(&opens.button);
+        cover.view.addSubview(&opens.button);
         let is_there = !site.is_needed(area, home, now);
         Shown {
             strip,
-            panes: setting.look.is_glass().then(|| Panes::new(marker, &view, &on)),
+            cover,
             opens,
-            window: Window::new(setting, Level::List, &view, around, None),
             area,
             is_there,
             presence: Presence::at_once(is_there),

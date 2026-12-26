@@ -177,12 +177,12 @@ impl WholeFilm {
         panes.extend(&list);
         if let Some(Stripped { strip, around, .. }) = &self.strip {
             let over = canvas.over(self.area);
-            over.addSublayer(&strip.layer);
-            around.layer.setFrame(self.on_sheet(strip.area().grown(FAR)));
-            around.layer.setOpacity(strip.layer.opacity());
+            over.addSublayer(&strip.band.layer);
+            around.layer.setFrame(self.on_sheet(strip.band.area().grown(FAR)));
+            around.layer.setOpacity(strip.band.layer.opacity());
             all.addSublayer(&around.layer);
             all.addSublayer(&over);
-            panes.extend(strip.pane());
+            panes.push(strip.band.pane());
         }
         // What comes at the right stands under what is there of the list.
         panes.extend(self.answer(scene, list.map(|pane| pane.area).or(place), &all, now));
@@ -212,7 +212,7 @@ impl WholeFilm {
         let size = STRIP.times(canvas.zoom());
         let Stripped { strip, since, .. } = self.strip.get_or_insert_with(|| {
             let strip = Strip::new(canvas);
-            let around = Still::of(canvas, &strip.around, size);
+            let around = Still::of(canvas, &strip.band.around, size);
             Stripped {
                 strip,
                 since: now,

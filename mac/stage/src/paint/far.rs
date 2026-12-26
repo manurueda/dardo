@@ -18,8 +18,7 @@ use crate::life::share;
 use crate::strip::{Piece, State};
 use crate::theme::{Glow, Look, WHITE};
 
-/// From the middle of the ring to the middle of its line, and how wide that is.
-const AROUND: f64 = 10.5;
+/// How wide the line of the ring is.
 const LINE: f64 = 2.0;
 /// The same of the light on the edge, how far it lies inside of that, and what shines around it.
 const EDGE: f64 = 2.0;
@@ -48,10 +47,11 @@ struct Lit {
 }
 
 impl Light {
-    /// `middle`: of the ring. `is_from_right`: one begins to read at the right end.
-    pub fn new(canvas: Canvas, size: Size, middle: Point, is_from_right: bool) -> Light {
+    /// `around`: the middle of the ring, and how far it is from there to the middle of its line. `is_from_right`: one
+    /// begins to read at the right end.
+    pub fn new(canvas: Canvas, size: Size, around: (Point, f64), is_from_right: bool) -> Light {
         let layer = canvas.group();
-        let (ring, edge) = (ring(canvas, middle), edge(canvas, size));
+        let (ring, edge) = (ring(canvas, around), edge(canvas, size));
         if is_from_right {
             edge.on.setAffineTransform(mirrored(size.w));
         }
@@ -75,6 +75,10 @@ impl Light {
         self.ring.seen.setStrokeEnd(there);
         self.edge.seen.setStrokeStart(0.5 - there / 2.0);
         self.edge.seen.setStrokeEnd(0.5 + there / 2.0);
+        for lit in [&self.ring, &self.edge] {
+            // The round ends of a line without a length are a dot.
+            lit.light.setHidden(there <= 0.0);
+        }
 
         let (is, was, since) = self.state.unwrap_or((state, state, now - DYES));
         let (is, was, since) = if is == state {
@@ -94,11 +98,11 @@ impl Light {
 }
 
 /// From the top and clockwise, over a pale one that is whole.
-fn ring(canvas: Canvas, middle: Point) -> Lit {
+fn ring(canvas: Canvas, (middle, far): (Point, f64)) -> Lit {
     let on = canvas.group();
-    let whole = |middle: Point| Outline::new().arc(middle, AROUND, -FRAC_PI_2, TAU);
+    let whole = |middle: Point| Outline::new().arc(middle, far, -FRAC_PI_2, TAU);
     on.addSublayer(&canvas.stroke(whole(middle).path(), canvas.look.ink().faded(0.20), LINE));
-    let wide = 2.0 * (AROUND + LINE);
+    let wide = 2.0 * (far + LINE);
     let area = Size::new(wide, wide).around(middle);
     let light = canvas.gradient(area, &[WHITE; 4], (1.0, 0.0), (0.0, 1.0));
     lit(canvas, on, light, whole(middle.moved(-area.x, -area.y)), LINE)

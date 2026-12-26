@@ -472,7 +472,7 @@ impl Shot {
         let mut bar = Strip::new(canvas);
         bar.show(&large.strip, moved(place, 0.0, -up), seen, now);
         let on = canvas.over(self.area);
-        on.addSublayer(&bar.layer);
+        on.addSublayer(&bar.band.layer);
         (place, on)
     }
 

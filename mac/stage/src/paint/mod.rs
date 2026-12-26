@@ -3,10 +3,12 @@
 
 mod answers;
 mod asking;
+mod band;
 mod bar;
 mod beam;
 mod bitmap;
 mod burning;
+mod button;
 mod cancel;
 mod canvas;
 mod cap;
