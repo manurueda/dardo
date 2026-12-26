@@ -209,10 +209,6 @@ impl Keeper {
         wait_until(&self.news, untold).await
     }
 
-    pub fn goes_on(&self) -> bool {
-        self.list.borrow().goes_on()
-    }
-
     pub fn stops(&self) {
         self.change(List::stops);
     }

@@ -245,11 +245,6 @@ impl List {
         self.is_open && !self.heard.is_empty()
     }
 
-    /// They are in an order and have not finished.
-    pub fn goes_on(&self) -> bool {
-        self.is_open && !self.is_told
-    }
-
     /// Whether what cannot be taken back may go out for it. Nothing else says so.
     pub fn has_finished(&self, id: Id) -> bool {
         self.get(id).is_some_and(|entry| entry.by != By::Voice || self.is_told)
