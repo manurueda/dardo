@@ -55,6 +55,13 @@ const NONE: &[Thinking] = &[off(r#"{"reasoning_effort": "none"}"#), BY_ITSELF];
 /// It cannot be off.
 const LOW: &[Thinking] = &[low(r#"{"reasoning_effort": "low"}"#), BY_ITSELF];
 const NOT_ENABLED: &[Thinking] = &[off(r#"{"enable_thinking": false}"#), BY_ITSELF];
+/// The same, said to the template of the model: whoever serves it only hands that on.
+const TEMPLATE: &[Thinking] = &[
+    off(r#"{"chat_template_kwargs": {"enable_thinking": false}}"#),
+    BY_ITSELF,
+];
+/// Whether its models think is not said.
+const PERHAPS: &[Thinking] = &[BY_ITSELF];
 
 const BY_ITSELF: Thinking = low("{}");
 

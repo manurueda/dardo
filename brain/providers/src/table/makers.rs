@@ -1,6 +1,8 @@
 //! Those who make the models that they offer.
 
-use super::{BY_ITSELF, CHAT, CLAUDE_KEEPS, KEEPS_BY_NAME, LOW, NONE, NOT_ENABLED, ROW, key, key_in, low, off};
+use super::{
+    BY_ITSELF, CHAT, CLAUDE_KEEPS, KEEPS_BY_NAME, LOW, NONE, NOT_ENABLED, PERHAPS, ROW, TEMPLATE, key, key_in, low, off,
+};
 use crate::provider::{At, Chat, Key, Picture, Provider, Speaks, Thinking};
 
 /// Asked for no thinking at all. The models that always think do it as little as
@@ -16,6 +18,12 @@ const GROK: &[Thinking] = &[low(r#"{"reasoning": {"effort": "low"}}"#), BY_ITSEL
 const DEEPSEEK: &[Thinking] = &[off(r#"{"thinking": {"type": "disabled"}}"#)];
 /// Meta refuses "none".
 const META: &[Thinking] = &[low(r#"{"reasoning_effort": "minimal"}"#), BY_ITSELF];
+/// On unless one says so.
+const DISABLED: &[Thinking] = &[off(r#"{"thinking": {"type": "disabled"}}"#), BY_ITSELF];
+/// "None" only leads it there: it may think all the same.
+const INKLING: &[Thinking] = &[low(r#"{"reasoning_effort": "none"}"#), BY_ITSELF];
+/// On unless one says so to its template.
+const NAMAZU: &[Thinking] = &[off(r#"{"chat_template_kwargs": {"thinking": false}}"#), BY_ITSELF];
 
 const GEMINI_KEY: Option<Key> = key_in(
     "x-goog-api-key",
@@ -262,6 +270,217 @@ pub const MAKERS: &[Provider] = &[
         ),
         thinking: NONE,
         start: Some("holo4-35b-a3b"),
+        ..ROW
+    },
+    // docs.byteplus.com/docs/en/modelark/chat-api.md. One first switches the model on
+    // in its console. A key works in its region only: this is Asia.
+    Provider {
+        id: "byteplus",
+        also: &["modelark", "byteplus-modelark"],
+        name: "BytePlus",
+        company: "ByteDance",
+        at: At::Web("https://ark.ap-southeast.bytepluses.com/api/v3"),
+        key: key(
+            "byteplus",
+            "BytePlus ModelArk",
+            &["ARK_API_KEY"],
+            "https://ai.byteplus.com/ark/region:ap-southeast-1/apiKey",
+        ),
+        thinking: DISABLED,
+        start: Some("seed-2-0-mini-260428"),
+        ..ROW
+    },
+    // docs.volcengine.com/docs/zh/ark/model-list.md. The same in China, and by its terms
+    // only for mainland China. One first switches the model on in its console. Both call
+    // their key ARK_API_KEY, and neither takes that of the other.
+    Provider {
+        id: "volcengine",
+        also: &["doubao", "volcengine-ark"],
+        name: "Doubao",
+        company: "ByteDance",
+        at: At::Web("https://ark.cn-beijing.volces.com/api/v3"),
+        key: key(
+            "volcengine",
+            "Volcengine Ark",
+            &["VOLCENGINE_API_KEY"],
+            "https://ark.volcengine.com/region:cn-beijing/apiKey",
+        ),
+        thinking: DISABLED,
+        start: Some("doubao-seed-2-0-mini-260428"),
+        ..ROW
+    },
+    // tencentcloud.com/document/product/1300/82345. One first switches the model on in
+    // its console. A key works in its region only: this is Singapore.
+    Provider {
+        id: "tencent",
+        also: &["tokenhub", "hunyuan"],
+        name: "Tencent TokenHub",
+        company: "Tencent",
+        at: At::Web("https://tokenhub-intl.tencentcloudmaas.com/v1"),
+        key: key(
+            "tencent",
+            "Tencent TokenHub",
+            &["TENCENT_API_KEY"],
+            "https://console.tencentcloud.com/tokenhub/apikey",
+        ),
+        thinking: DISABLED,
+        keeps: KEEPS_BY_NAME,
+        start: Some("hy4-flash"),
+        ..ROW
+    },
+    // docs.perplexity.ai/docs/orchestrator/models.md. A field that it does not know is an
+    // error. Of this model alone a page says that it sees.
+    Provider {
+        id: "perplexity",
+        also: &["pplx"],
+        name: "Perplexity",
+        company: "Perplexity",
+        passes_on: true,
+        at: At::Web("https://api.perplexity.ai/orchestrator/v1"),
+        key: key(
+            "perplexity",
+            "Perplexity",
+            &["PERPLEXITY_API_KEY"],
+            "https://console.perplexity.ai/project/keys",
+        ),
+        thinking: NONE,
+        speaks: Speaks::Chat(Chat {
+            longest: "max_completion_tokens",
+            ..CHAT
+        }),
+        start: Some("perplexity/deepseek-v4.1-flash-1214"),
+        ..ROW
+    },
+    // developer.reka.ai/models, developer.reka.ai/reference. A field that the model does
+    // not take is an error; how much a reply used comes with its end, unasked.
+    Provider {
+        id: "reka",
+        name: "Reka",
+        company: "Reka AI",
+        at: At::Web("https://api.reka.ai/v1"),
+        key: key("reka", "Reka", &["REKA_API_KEY"], "https://developer.reka.ai/keys"),
+        thinking: NONE,
+        speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
+        start: Some("deepseek41-flash-20261214"),
+        ..ROW
+    },
+    // docs.sarvam.ai/api-reference/chat/chat-completions-v2.md. It trains on what it is
+    // sent until one says no in the settings of the account.
+    Provider {
+        id: "sarvam",
+        also: &["sarvam-ai"],
+        name: "Sarvam",
+        company: "Sarvam AI",
+        at: At::Web("https://api.sarvam.ai/v2"),
+        key: key(
+            "sarvam",
+            "Sarvam",
+            &["SARVAM_API_KEY"],
+            "https://indus.sarvam.ai/key-management",
+        ),
+        thinking: NONE,
+        start: Some("deepseekv4.1-flash-1214"),
+        ..ROW
+    },
+    // docs.compactif.ai/openai-compatibility, docs.compactif.ai/changelog
+    Provider {
+        id: "compactifai",
+        also: &["multiverse"],
+        name: "CompactifAI",
+        company: "Multiverse Computing",
+        at: At::Web("https://api.compactif.ai/v1"),
+        key: key(
+            "compactifai",
+            "CompactifAI",
+            &["COMPACTIFAI_API_KEY"],
+            "https://console.compactif.ai/",
+        ),
+        thinking: TEMPLATE,
+        speaks: Speaks::Chat(Chat {
+            longest: "max_completion_tokens",
+            ..CHAT
+        }),
+        start: Some("qwen-3-8-27b"),
+        ..ROW
+    },
+    // tinker-docs.thinkingmachines.ai/tinker/serving/quickstart. A beta, by its terms for
+    // business. One first accepts an addendum in its console and gives a card.
+    Provider {
+        id: "thinkingmachines",
+        also: &["thinking-machines", "tinker"],
+        name: "Thinking Machines",
+        company: "Thinking Machines Lab",
+        at: At::Web("https://serving.thinkingmachines.dev/prod/oai/api/v1"),
+        key: key(
+            "thinkingmachines",
+            "Tinker",
+            &["TINKER_API_KEY"],
+            "https://tinker.thinkingmachines.ai/keys",
+        ),
+        thinking: INKLING,
+        start: Some("thinkingmachines/Inkling-2-Mini:peft:262144:serving"),
+        ..ROW
+    },
+    // console.sakana.ai/models?model=sakana-namazu. Not for the EEA, the United Kingdom
+    // and Switzerland. It may train on what it is sent until one says no in its console.
+    Provider {
+        id: "sakana",
+        also: &["sakana-ai", "namazu"],
+        name: "Sakana AI",
+        company: "Sakana AI",
+        at: At::Web("https://api.sakana.ai/v1"),
+        key: key(
+            "sakana",
+            "Sakana AI",
+            &["SAKANA_API_KEY"],
+            "https://console.sakana.ai/api-keys",
+        ),
+        thinking: NAMAZU,
+        start: Some("sakana-namazu"),
+        ..ROW
+    },
+    // interfaze.ai/docs/api/chat-completion. It does not think unless one asks for it. It
+    // keeps what it is sent unless the header forbids it (interfaze.ai/docs/faqs).
+    Provider {
+        id: "interfaze",
+        also: &["jigsawstack"],
+        name: "Interfaze",
+        company: "JigsawStack",
+        at: At::Web("https://api.interfaze.ai/v1"),
+        key: key(
+            "interfaze",
+            "Interfaze",
+            &["INTERFAZE_API_KEY"],
+            "https://interfaze.ai/dashboard",
+        ),
+        speaks: Speaks::Chat(Chat {
+            header: Some(("x-interfaze-zdr", "true")),
+            ..CHAT
+        }),
+        start: Some("interfaze-1.1-lite"),
+        ..ROW
+    },
+    // docs.liquid.ai/api/guides/vision.md. A request has room for 4 MB, the picture with
+    // it. What a model does not take is an error.
+    Provider {
+        id: "liquid",
+        also: &["liquid-ai", "lfm"],
+        name: "Liquid AI",
+        company: "Liquid AI",
+        at: At::Web("https://api.liquid.ai/openai/v1"),
+        key: key(
+            "liquid",
+            "Liquid AI",
+            &["LIQUID_API_KEY"],
+            "https://console.liquid.ai/dashboard/api-keys",
+        ),
+        thinking: PERHAPS,
+        speaks: Speaks::Chat(Chat {
+            usage: false,
+            on_grid: true,
+            ..CHAT
+        }),
+        start: Some("lfm3-vl-2b"),
         ..ROW
     },
 ];

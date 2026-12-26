@@ -1,6 +1,9 @@
 //! Those who run or pass on the models of others.
 
-use super::{BY_ITSELF, CHAT, CLAUDE_KEEPS, KEEPS_BY_NAME, LOW, NONE, NOT_ENABLED, ROW, asked, key, key_in, low, off};
+use super::{
+    BY_ITSELF, CHAT, CLAUDE_KEEPS, KEEPS_BY_NAME, LOW, NONE, NOT_ENABLED, PERHAPS, ROW, TEMPLATE, asked, key, key_in,
+    low, off,
+};
 use crate::provider::{At, Chat, Keeps, Provider, Speaks, Thinking};
 
 /// Some models refuse to be without ("Reasoning is mandatory"): the lowest effort
@@ -27,8 +30,6 @@ const TOGETHER: &[Thinking] = &[
 ];
 /// It puts a prompt of its own before ours unless one asks it not to.
 const VENICE: &[Thinking] = &[low(r#"{"venice_parameters": {"include_venice_system_prompt": false}}"#)];
-/// Whether its models think is not said.
-const PERHAPS: &[Thinking] = &[BY_ITSELF];
 
 pub const HOSTS: &[Provider] = &[
     // openrouter.ai/docs/api/reference/authentication
@@ -456,6 +457,593 @@ pub const HOSTS: &[Provider] = &[
         key: super::OLLAMA_KEY,
         thinking: NONE,
         start: Some("gemma4:31b"),
+        ..ROW
+    },
+    // docs.baseten.co/inference/model-apis/vision.md. With the same word they send a
+    // request to the same server, which still knows what came before. A personal key ends
+    // within 90 days.
+    Provider {
+        id: "baseten",
+        name: "Baseten",
+        company: "Baseten",
+        at: At::Web("https://inference.baseten.co/v1"),
+        key: key(
+            "baseten",
+            "Baseten",
+            &["BASETEN_API_KEY"],
+            "https://app.baseten.co/settings/api_keys",
+        ),
+        thinking: NONE,
+        speaks: Speaks::Chat(Chat {
+            header: Some(("x-session-affinity", "dardo")),
+            ..CHAT
+        }),
+        start: Some("nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B"),
+        ..ROW
+    },
+    // docs.hetzner.com/ai/inference-api/api-usage/compatibility: a key has a cap for the
+    // month, 10 euros unless one changes it.
+    Provider {
+        id: "hetzner",
+        name: "Hetzner",
+        company: "Hetzner",
+        at: At::Web("https://inference.hetzner.com/v1"),
+        key: key(
+            "hetzner",
+            "Hetzner",
+            &["HETZNER_INFERENCE_TOKEN"],
+            "https://console.hetzner.com/create/inference-token",
+        ),
+        thinking: NONE,
+        start: Some("Qwen/Qwen4-35B-A3B"),
+        ..ROW
+    },
+    // docs.berget.ai/models/capabilities, and berget.ai/terms: only for companies and the
+    // self-employed. Its pages name no variable.
+    Provider {
+        id: "berget",
+        name: "Berget AI",
+        company: "Berget AI",
+        at: At::Web("https://api.berget.ai/v1"),
+        key: key("berget", "Berget AI", &["BERGET_API_KEY"], "https://console.berget.ai"),
+        thinking: NONE,
+        start: Some("google/gemma-4-31B-it"),
+        ..ROW
+    },
+    // docs.regolo.ai/models/features/vision. Which of its models see is said only in
+    // github.com/regolo-ai/opencode-configs.
+    Provider {
+        id: "regolo",
+        also: &["regolo-ai"],
+        name: "Regolo",
+        company: "Seeweb",
+        at: At::Web("https://api.regolo.ai/v1"),
+        key: key("regolo", "Regolo", &["REGOLOAI_API_KEY"], "https://dashboard.regolo.ai"),
+        thinking: NONE,
+        speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
+        start: Some("mistral-small-4-119b"),
+        ..ROW
+    },
+    // docs.nscale.com/docs/use-cases/chat.md. That the model sees is said by
+    // www.nscale.com/services/ai-services.
+    Provider {
+        id: "nscale",
+        name: "Nscale",
+        company: "Nscale",
+        at: At::Web("https://inference.api.nscale.com/v1"),
+        key: key(
+            "nscale",
+            "Nscale",
+            &["NSCALE_SERVICE_TOKEN"],
+            "https://docs.nscale.com/docs/manage/service-tokens",
+        ),
+        thinking: NONE,
+        speaks: Speaks::Chat(Chat {
+            longest: "max_completion_tokens",
+            ..CHAT
+        }),
+        start: Some("Qwen/Qwen3.8-27B"),
+        ..ROW
+    },
+    // docs.digitalocean.com/products/inference/how-to/use-multimodal-inference: a
+    // temperature of 1 at most.
+    Provider {
+        id: "digitalocean",
+        name: "DigitalOcean",
+        company: "DigitalOcean",
+        at: At::Web("https://inference.do-ai.run/v1"),
+        key: key(
+            "digitalocean",
+            "DigitalOcean",
+            &["MODEL_ACCESS_KEY"],
+            "https://cloud.digitalocean.com/model-studio/manage-keys",
+        ),
+        thinking: NONE,
+        speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
+        start: Some("nemotron-3.5-super-vl"),
+        ..ROW
+    },
+    // docs.crusoe.ai/serverless-inference.md, and for the pictures
+    // www.crusoe.ai/models/gemma-4-31b-it. How to think less is not said.
+    Provider {
+        id: "crusoe",
+        name: "Crusoe",
+        company: "Crusoe",
+        at: At::Web("https://api.inference.crusoecloud.com/v1"),
+        key: key(
+            "crusoe",
+            "Crusoe",
+            &["CRUSOE_API_KEY"],
+            "https://console.crusoecloud.com/security/inference-api-keys",
+        ),
+        thinking: PERHAPS,
+        start: Some("google/gemma-4-31b-it"),
+        ..ROW
+    },
+    // docs.coreweave.com/products/inference/serverless/multimodal.md. It was W&B Inference
+    // until lately, and its address still says so.
+    Provider {
+        id: "coreweave",
+        also: &["wandb"],
+        name: "CoreWeave",
+        company: "CoreWeave",
+        at: At::Web("https://api.inference.wandb.ai/v1"),
+        key: key(
+            "coreweave",
+            "CoreWeave",
+            &["FORGE_API_KEY"],
+            "https://forge.coreweave.com/settings",
+        ),
+        thinking: TEMPLATE,
+        speaks: Speaks::Chat(Chat {
+            longest: "max_completion_tokens",
+            ..CHAT
+        }),
+        start: Some("Qwen/Qwen4-35B-A3B"),
+        ..ROW
+    },
+    // docs.inference.net/inference/vision.md. Its terms forbid a robot that asks more
+    // often than a person could.
+    Provider {
+        id: "inference-net",
+        also: &["inferencenet", "inference.net"],
+        name: "Inference.net",
+        company: "Inference.net",
+        at: At::Web("https://api.inference.net/v1"),
+        key: key(
+            "inference-net",
+            "Inference.net",
+            &["INFERENCE_API_KEY"],
+            "https://inference.net/dashboard/api-keys",
+        ),
+        thinking: NONE,
+        speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
+        start: Some("deepseek-v4.1-flash-1214"),
+        ..ROW
+    },
+    // featherless.ai/docs/vision: with credit, by use. Its flat plan is only for chats by
+    // hand.
+    Provider {
+        id: "featherless",
+        name: "Featherless",
+        company: "Featherless AI",
+        at: At::Web("https://api.featherless.ai/v1"),
+        key: key(
+            "featherless",
+            "Featherless",
+            &["FEATHERLESS_API_KEY"],
+            "https://featherless.ai/account/api-keys",
+        ),
+        thinking: TEMPLATE,
+        speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
+        start: Some("google/gemma-4-26B-A4B-it"),
+        ..ROW
+    },
+    // docs.lyceum.technology/docs/inference/serverless.md: only for companies. Its pages
+    // name no variable.
+    Provider {
+        id: "lyceum",
+        name: "Lyceum",
+        company: "Lyceum",
+        at: At::Web("https://api.lyceum.technology/openai/v1"),
+        key: key(
+            "lyceum",
+            "Lyceum",
+            &["LYCEUM_API_KEY"],
+            "https://dashboard.lyceum.technology/inference",
+        ),
+        thinking: NONE,
+        start: Some("deepseek/deepseek-v4.1-flash-1214"),
+        ..ROW
+    },
+    // docs.evroc.com/products/think/supported-models.html
+    Provider {
+        id: "evroc",
+        name: "evroc",
+        company: "evroc",
+        at: At::Web("https://models.think.evroc.com/v1"),
+        key: key("evroc", "evroc", &["EVROC_API_KEY"], "https://cloud.evroc.com"),
+        thinking: NONE,
+        speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
+        start: Some("google/gemma-4-26B-A4B-it"),
+        ..ROW
+    },
+    // docs.tinfoil.sh/guides/image-processing.md. Its makers would rather have a small
+    // program of theirs in between, which checks the machine first.
+    Provider {
+        id: "tinfoil",
+        name: "Tinfoil",
+        company: "Tinfoil",
+        at: At::Web("https://inference.tinfoil.sh/v1"),
+        key: key("tinfoil", "Tinfoil", &["TINFOIL_API_KEY"], "https://tinfoil.sh"),
+        thinking: NONE,
+        speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
+        start: Some("gemma4-31b"),
+        ..ROW
+    },
+    // friendli.ai/docs/examples/models/zai-glm-5-3-flash/overview.md: it cannot be off,
+    // and it thinks the most when nothing is said.
+    Provider {
+        id: "friendli",
+        also: &["friendliai"],
+        name: "Friendli",
+        company: "FriendliAI",
+        at: At::Web("https://api.friendli.ai/serverless/v1"),
+        key: key(
+            "friendli",
+            "Friendli",
+            &["FRIENDLIAI_API_KEY"],
+            "https://friendli.ai/suite/~/setting/keys",
+        ),
+        thinking: LOW,
+        start: Some("zai-org/GLM-5.3-Flash"),
+        ..ROW
+    },
+    // docs.near.ai/api-reference/chat/create-chat-completion.md
+    Provider {
+        id: "near-ai",
+        also: &["nearai"],
+        name: "NEAR AI",
+        company: "NEAR AI",
+        at: At::Web("https://cloud-api.near.ai/v1"),
+        key: key("near-ai", "NEAR AI", &["NEARAI_API_KEY"], "https://cloud.near.ai"),
+        thinking: PERHAPS,
+        speaks: Speaks::Chat(Chat {
+            longest: "max_completion_tokens",
+            ..CHAT
+        }),
+        start: Some("Qwen/Qwen3-VL-30B-A3B-Instruct"),
+        ..ROW
+    },
+    // api.pinference.ai/api/v1/models: this one does not think unless asked. The key needs
+    // the permission "Inference".
+    Provider {
+        id: "prime-intellect",
+        also: &["primeintellect"],
+        name: "Prime Intellect",
+        company: "Prime Intellect",
+        at: At::Web("https://api.pinference.ai/api/v1"),
+        key: key(
+            "prime-intellect",
+            "Prime Intellect",
+            &["PRIME_API_KEY"],
+            "https://app.primeintellect.ai/dashboard/tokens",
+        ),
+        thinking: PERHAPS,
+        speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
+        start: Some("qwen/qwen3.5-9b"),
+        ..ROW
+    },
+    // github.com/scaleway/docs-content, pages/generative-apis: it sets up other agents
+    // with this key. Two messages of the user one after the other are an error.
+    Provider {
+        id: "scaleway",
+        name: "Scaleway",
+        company: "Scaleway",
+        at: At::Web("https://api.scaleway.ai/v1"),
+        key: key(
+            "scaleway",
+            "Scaleway",
+            &["SCW_SECRET_KEY"],
+            "https://console.scaleway.com/iam/users",
+        ),
+        thinking: NONE,
+        start: Some("mistral-small-3.2-24b-instruct-2506"),
+        ..ROW
+    },
+    // qwen3-vl-30b-a3b.endpoints.kepler.ai.cloud.ovh.net/doc/readme. Its guide for a code
+    // assistant (docs.ovhcloud.com) sets up another program with this key.
+    Provider {
+        id: "ovhcloud",
+        also: &["ovh"],
+        name: "OVHcloud",
+        company: "OVHcloud",
+        at: At::Web("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1"),
+        key: key(
+            "ovhcloud",
+            "OVHcloud",
+            &["OVH_AI_ENDPOINTS_ACCESS_TOKEN"],
+            "https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-getting-started",
+        ),
+        thinking: NONE,
+        start: Some("qwen3-vl-30b-a3b"),
+        ..ROW
+    },
+    // docs.stackit.cloud/products/data-and-ai/ai-model-serving/basics/available-shared-models:
+    // only for companies and public bodies. How to think less is not said.
+    Provider {
+        id: "stackit",
+        name: "STACKIT",
+        company: "STACKIT",
+        at: At::Web("https://api.openai-compat.model-serving.eu01.onstackit.cloud/v1"),
+        key: key(
+            "stackit",
+            "STACKIT",
+            &["STACKIT_MODEL_SERVING_API_KEY"],
+            "https://portal.stackit.cloud",
+        ),
+        thinking: PERHAPS,
+        speaks: Speaks::Chat(Chat {
+            usage: false,
+            longest: "max_completion_tokens",
+            ..CHAT
+        }),
+        start: Some("google/gemma-4-31B-it"),
+        ..ROW
+    },
+    // api.vultrinference.com/docs/concepts/documents. A name that it does not know is
+    // answered by another model, without an error.
+    Provider {
+        id: "vultr",
+        name: "Vultr",
+        company: "Vultr",
+        at: At::Web("https://api.vultrinference.com/v1"),
+        key: key(
+            "vultr",
+            "Vultr",
+            &["VULTR_INFERENCE_API_KEY"],
+            "https://console.vultr.com/inference/",
+        ),
+        thinking: NONE,
+        speaks: Speaks::Chat(Chat {
+            usage: false,
+            longest: "max_completion_tokens",
+            ..CHAT
+        }),
+        start: Some("qwen4-35b-a3b"),
+        ..ROW
+    },
+    // dev.synthetic.new/docs/openai/chat-completions. synthetic.new/blog/subscriptions:
+    // "we don't put any restrictions on how you use it". A name with `syn:` stays when
+    // the model behind it changes.
+    Provider {
+        id: "synthetic",
+        name: "Synthetic",
+        company: "Synthetic",
+        at: At::Web("https://api.synthetic.new/openai/v1"),
+        key: key(
+            "synthetic",
+            "Synthetic",
+            &["SYNTHETIC_API_KEY"],
+            "https://dev.synthetic.new/docs/api/getting-started",
+        ),
+        thinking: LOW,
+        start: Some("syn:small:vision"),
+        by_plan: true,
+        ..ROW
+    },
+    // abacus.ai/help/route-llm/chat-completions/image-analysis. Its list
+    // (routellm.abacus.ai/v1/models) does not mark this model as one that thinks.
+    Provider {
+        id: "abacus",
+        also: &["routellm", "chatllm"],
+        name: "Abacus.AI",
+        company: "Abacus.AI",
+        passes_on: true,
+        at: At::Web("https://routellm.abacus.ai/v1"),
+        key: key(
+            "abacus",
+            "Abacus.AI",
+            &["ABACUS_API_KEY"],
+            "https://abacus.ai/app/route-llm-apis",
+        ),
+        thinking: PERHAPS,
+        start: Some("claude-haiku-5-5"),
+        by_plan: true,
+        ..ROW
+    },
+    // info.mammouth.ai/docs/api-quick-start. Only info.mammouth.ai/docs/openclaw says
+    // which models take pictures here: three, and this is the cheapest.
+    Provider {
+        id: "mammouth",
+        name: "Mammouth",
+        company: "Mammouth AI",
+        passes_on: true,
+        at: At::Web("https://api.mammouth.ai/v1"),
+        key: key(
+            "mammouth",
+            "Mammouth",
+            &["MAMMOUTH_API_KEY"],
+            "https://mammouth.ai/app/account/settings/api",
+        ),
+        thinking: PERHAPS,
+        start: Some("kimi-k2.5"),
+        by_plan: true,
+        ..ROW
+    },
+    // docs.aimlapi.com/api-references/text-models-llm/openai/gpt-6-luna.md, which names
+    // no temperature.
+    Provider {
+        id: "aimlapi",
+        also: &["ai-ml-api"],
+        name: "AI/ML API",
+        company: "AI/ML API",
+        passes_on: true,
+        at: At::Web("https://api.aimlapi.com/v1"),
+        key: key(
+            "aimlapi",
+            "AI/ML API",
+            &["AIMLAPI_API_KEY", "AIML_API_KEY"],
+            "https://aimlapi.com/app/keys",
+        ),
+        thinking: NONE,
+        speaks: Speaks::Chat(Chat {
+            temperature: false,
+            ..CHAT
+        }),
+        start: Some("openai/gpt-6-luna"),
+        ..ROW
+    },
+    // docs.llmgateway.io/features/vision, docs.llmgateway.io/features/reasoning
+    Provider {
+        id: "llmgateway",
+        also: &["llm-gateway"],
+        name: "LLM Gateway",
+        company: "LLM Gateway",
+        passes_on: true,
+        at: At::Web("https://api.llmgateway.io/v1"),
+        key: key(
+            "llmgateway",
+            "LLM Gateway",
+            &["LLM_GATEWAY_API_KEY"],
+            "https://llmgateway.io/dashboard",
+        ),
+        thinking: NONE,
+        start: Some("gpt-6-luna"),
+        ..ROW
+    },
+    // www.edenai.co/docs/v3/llms/listing-models.md. For the same price OpenAI serves
+    // this model there, too, but only Azure's is marked as one that keeps nothing
+    // (api.edenai.run/v3/models?q=gpt-6-luna&view=endpoints).
+    Provider {
+        id: "edenai",
+        also: &["eden-ai", "eden"],
+        name: "Eden AI",
+        company: "Eden AI",
+        passes_on: true,
+        at: At::Web("https://api.edenai.run/v3"),
+        key: key("edenai", "Eden AI", &["EDEN_AI_API_KEY"], "https://app.edenai.run"),
+        thinking: NONE,
+        start: Some("azure/gpt-6-luna"),
+        ..ROW
+    },
+    // docs.opper.ai/build/multimodal/vision-pdfs.md. Azure's keeps nothing, and a bare
+    // `gpt-6-luna` is another model there, which only judges
+    // (api.opper.ai/v3/models?q=luna).
+    Provider {
+        id: "opper",
+        name: "Opper",
+        company: "Opper",
+        passes_on: true,
+        at: At::Web("https://api.opper.ai/v3/compat"),
+        key: key(
+            "opper",
+            "Opper",
+            &["OPPER_API_KEY"],
+            "https://platform.opper.ai/settings/api-keys",
+        ),
+        thinking: NONE,
+        keeps: CLAUDE_KEEPS,
+        start: Some("azure:global/gpt-6-luna"),
+        ..ROW
+    },
+    // ngrok.com/docs/ai-gateway/guides/use-any-model-with-any-sdk.md. Its own samples
+    // call a key AI_GATEWAY_API_KEY, which is Vercel's name.
+    Provider {
+        id: "ngrok-ai",
+        also: &["ngrok"],
+        name: "ngrok.ai",
+        company: "ngrok",
+        passes_on: true,
+        at: At::Web("https://gateway.ngrok.ai/v1"),
+        key: key(
+            "ngrok-ai",
+            "ngrok.ai",
+            &["NGROK_AI_API_KEY"],
+            "https://app.ngrok.ai/keys",
+        ),
+        thinking: NONE,
+        start: Some("openai/gpt-6-luna"),
+        ..ROW
+    },
+    // docs.orcarouter.ai/api-reference/chat/create-a-chat-completion.md: low is the
+    // least that it names. Its list (api.orcarouter.ai/v1/models) names no temperature
+    // for this model.
+    Provider {
+        id: "orcarouter",
+        name: "OrcaRouter",
+        company: "OrcaRouter",
+        passes_on: true,
+        at: At::Web("https://api.orcarouter.ai/v1"),
+        key: key(
+            "orcarouter",
+            "OrcaRouter",
+            &["ORCAROUTER_API_KEY"],
+            "https://www.orcarouter.ai/console",
+        ),
+        thinking: LOW,
+        speaks: Speaks::Chat(Chat {
+            temperature: false,
+            ..CHAT
+        }),
+        start: Some("openai/gpt-6-luna"),
+        ..ROW
+    },
+    // docs.cortecs.ai/routing/reasoning.md. Its terms take only whoever uses it for
+    // business (cortecs.ai/terms-and-conditions).
+    Provider {
+        id: "cortecs",
+        name: "Cortecs",
+        company: "Cortecs",
+        passes_on: true,
+        at: At::Web("https://api.cortecs.ai/v1"),
+        key: key(
+            "cortecs",
+            "Cortecs",
+            &["CORTECS_API_KEY"],
+            "https://cortecs.ai/console/credentials",
+        ),
+        thinking: NONE,
+        start: Some("gpt-6-luna"),
+        ..ROW
+    },
+    // docs.merge.dev/merge-gateway/capabilities/multimodal/images: the cheaper of the
+    // two in its samples. Whether openai/gpt-6-luna is there, its own pages do not
+    // agree.
+    Provider {
+        id: "merge-gateway",
+        also: &["merge"],
+        name: "Merge Gateway",
+        company: "Merge",
+        passes_on: true,
+        at: At::Web("https://api-gateway.merge.dev/v1"),
+        key: key(
+            "merge-gateway",
+            "Merge Gateway",
+            &["MERGE_GATEWAY_API_KEY"],
+            "https://gateway.merge.dev/api-keys",
+        ),
+        thinking: NONE,
+        start: Some("openai/gpt-5.1"),
+        ..ROW
+    },
+    // docs.orq.ai/ai-gateway/features/multimodal.md. It keeps what is sent for 14 or 30
+    // days (docs.orq.ai/ai-studio/organization/data-retention.md).
+    Provider {
+        id: "orq",
+        also: &["orq-ai"],
+        name: "Orq.ai",
+        company: "Orq.ai",
+        passes_on: true,
+        at: At::Web("https://my.orq.ai/v3/router"),
+        key: key(
+            "orq",
+            "Orq.ai",
+            &["ORQ_API_KEY"],
+            "https://docs.orq.ai/ai-gateway/configuration/api-keys",
+        ),
+        thinking: NONE,
+        start: Some("openai/gpt-6-luna"),
         ..ROW
     },
 ];

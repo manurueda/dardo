@@ -144,7 +144,10 @@ mod tests {
             for vendor in [provider.id].iter().chain(provider.also) {
                 let model = make(&format!("{vendor}:m"), &anywhere(), &Http::new()).unwrap();
                 assert_eq!(model.name(), format!("{}:m", provider.id));
-                let on_grid = matches!(provider.id, "gemini" | "vertex" | "deepseek" | "meta");
+                let on_grid = match provider.speaks {
+                    Speaks::Chat(chat) => chat.on_grid,
+                    speaks => speaks == Speaks::Gemini,
+                };
                 let space = if on_grid { Space::Norm1000 } else { Space::Pixels };
                 assert_eq!(model.space(), space, "{vendor}");
             }
@@ -195,9 +198,7 @@ mod tests {
             let error = error(spec);
             let vendor = spec.split(':').next().unwrap();
             assert!(
-                error.starts_with(&format!(
-                    "unknown provider vendor '{vendor}'; known: alibaba, anthropic, "
-                )),
+                error.starts_with(&format!("unknown provider vendor '{vendor}'; known: abacus, aimlapi, ")),
                 "{error}"
             );
         }

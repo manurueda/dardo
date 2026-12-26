@@ -240,11 +240,12 @@ impl<'a> ChatMessage<'a> {
 
 /// Models that point on the grid whoever serves them, as their makers say:
 /// Gemini, Gemma 4, Qwen3-VL, Qwen3.5 to 3.8, Holo3 and 4, which are made from
-/// those, and Meta's Muse. Qwen2.5-VL uses pixels.
+/// those, and Meta's Muse. DeepSeek's lands on the target there, and often misses
+/// when it is asked for pixels; no two write its name alike. Qwen2.5-VL uses pixels.
 pub fn space_of(model: &str) -> Space {
     static ON_GRID: LazyLock<Regex> = LazyLock::new(|| {
         let families = r"qwen3-vl|qwen-?3\.[5-8]|gemma-?4|holo-?[34](\.\d+)?|muse-[a-z]+";
-        Regex::new(&format!(r"gemini|(^|/)({families})($|[:-][^/]*$)")).expect("a constant")
+        Regex::new(&format!(r"gemini|deepseek|(^|/)({families})($|[:-][^/]*$)")).expect("a constant")
     });
     if ON_GRID.is_match(&model.to_lowercase()) {
         Space::Norm1000
@@ -600,7 +601,8 @@ mod tests {
         let grid = "qwen3.5:4b qwen3.5:9b-q4_K_M Qwen/Qwen3.5-9B qwen3.5 qwen/qwen3-vl-8b qwen3.6:27b \
                     qwen/qwen3.7-plus Qwen/Qwen3.8-27B ahmadwaqar/holo-3.1:4b-q4 Hcompany/Holo3.1-4B holo3 \
                     Hcompany/Holo4-27B gemma4:e4b google/gemma-4-26b-a4b-it google/gemini-3.1-flash-lite \
-                    qwen-3.8-27b @cf/qwen/qwen3.8-27b holo4-35b-a3b meta/muse-ember-1.1 muse-glimmer:12b";
+                    qwen-3.8-27b @cf/qwen/qwen3.8-27b holo4-35b-a3b meta/muse-ember-1.1 muse-glimmer:12b \
+                    deepseek/deepseek-v4.1-flash-1214 deepseek41-flash-20261214 deepseekv4.1-flash-1214";
         for model in grid.split_whitespace() {
             assert_eq!(space_of(model), Space::Norm1000, "{model}");
         }
