@@ -1,13 +1,13 @@
 //! Decides when a picture leaves and what is black in it. The camera,
 //! accessibility and the time are handed to it.
 
-use std::iter;
+#[cfg(target_os = "macos")]
+mod run;
+
 use std::sync::Arc;
-use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
 use dardo_system::{Desk, Rect};
-use objc2::rc::autoreleasepool;
 
 use crate::aim::{Aim, Aimed, Start, Target};
 use crate::audience::{Audience, End};
@@ -120,25 +120,6 @@ impl<C: Camera, L: Looker> Watcher<C, L> {
             asked: None,
             next: now,
         }
-    }
-
-    /// Until nobody looks any more or there is nothing to see.
-    pub fn run(mut self, events: &Receiver<Event<C::Pixels>>) {
-        let end = loop {
-            let done = autoreleasepool(|_| {
-                let wait = self.wakes().saturating_duration_since(Instant::now());
-                match events.recv_timeout(wait) {
-                    Ok(event) => newest(iter::once(event).chain(events.try_iter()).collect())
-                        .try_for_each(|event| self.take(event, Instant::now())),
-                    Err(RecvTimeoutError::Timeout) => self.wake(Instant::now()),
-                    Err(RecvTimeoutError::Disconnected) => Err(End::Unwatched),
-                }
-            });
-            if let Err(end) = done {
-                break end;
-            }
-        };
-        self.audience.end(end);
     }
 
     fn wakes(&self) -> Instant {
