@@ -353,6 +353,10 @@ reported = "Escribió un reporte en GitHub, para que lo envíes tú"
 # en: you stopped it
 you_stopped_it = "lo detuviste tú"
 
+[repeats]
+# en: Doing it now
+doing = "En eso"
+
 [asks]
 # en: Empty the trash
 empty_trash = "Vacío el basurero"

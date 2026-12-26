@@ -1048,6 +1048,39 @@ saturday.other = "do sobote do {time}"
 # en: until Sunday {time}
 sunday.other = "do nedelje do {time}"
 
+[repeats]
+# en: Looking
+looks = "Pogledam"
+# en: Doing it
+does = "Naredim"
+# en: Telling you
+tells = "Sporočim"
+# en: Looking now
+looking = "Gledam"
+# en: Doing it now
+doing = "Delam"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "čez {time}"
+# en: soon
+soon = "kmalu"
+# en: Every {time}: {what}
+each = "Vsakih {time}: {what}"
+
+# en: Every
+every = "Vsakih"
+# en: Until
+until = "Do"
+# en: it happens
+it_is_so = "izpolnitve"
+# en: I stop it
+they_stop_it = "ustavitve"
+# en: Now
+at_once = "Zdaj"
+# en: Stop
+stop = "Ustavi"
+
 [asks]
 # en: Close this tab
 close_tab = "Zaprem ta zavihek"

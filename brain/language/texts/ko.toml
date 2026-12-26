@@ -1007,6 +1007,39 @@ saturday.other = "토요일 {time}에 초기화"
 # en: until Sunday {time}
 sunday.other = "일요일 {time}에 초기화"
 
+[repeats]
+# en: Looking
+looks = "확인"
+# en: Doing it
+does = "실행"
+# en: Telling you
+tells = "알림"
+# en: Looking now
+looking = "확인 중"
+# en: Doing it now
+doing = "실행 중"
+# en: {what} {when}
+says = "{when} {what}"
+# en: in {time}
+in_time = "{time} 후"
+# en: soon
+soon = "곧"
+# en: Every {time}: {what}
+each = "{time}마다: {what}"
+
+# en: Every
+every = "간격"
+# en: Until
+until = "종료"
+# en: it happens
+it_is_so = "그렇게 되면"
+# en: I stop it
+they_stop_it = "내가 멈추면"
+# en: Now
+at_once = "지금"
+# en: Stop
+stop = "중단"
+
 [asks]
 # en: Close this tab
 close_tab = "이 탭을 닫을게요"

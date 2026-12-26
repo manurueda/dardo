@@ -1022,6 +1022,39 @@ saturday.other = "শনিবার {time} পর্যন্ত"
 # en: until Sunday {time}
 sunday.other = "রবিবার {time} পর্যন্ত"
 
+[repeats]
+# en: Looking
+looks = "দেখব"
+# en: Doing it
+does = "করব"
+# en: Telling you
+tells = "জানাব"
+# en: Looking now
+looking = "দেখছি"
+# en: Doing it now
+doing = "করছি"
+# en: {what} {when}
+says = "{when} {what}"
+# en: in {time}
+in_time = "{time} পরে"
+# en: soon
+soon = "একটু পরেই"
+# en: Every {time}: {what}
+each = "প্রতি {time}: {what}"
+
+# en: Every
+every = "প্রতি"
+# en: Until
+until = "শেষ"
+# en: it happens
+it_is_so = "ঘটলে"
+# en: I stop it
+they_stop_it = "আমি থামালে"
+# en: Now
+at_once = "এখনই"
+# en: Stop
+stop = "থামান"
+
 [asks]
 # en: Close this tab
 close_tab = "এই ট্যাব বন্ধ করব"

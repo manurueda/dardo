@@ -1022,6 +1022,39 @@ saturday.other = "శనివారం {time}కు రీసెట్"
 # en: until Sunday {time}
 sunday.other = "ఆదివారం {time}కు రీసెట్"
 
+[repeats]
+# en: Looking
+looks = "చూస్తాను"
+# en: Doing it
+does = "చేస్తాను"
+# en: Telling you
+tells = "చెబుతాను"
+# en: Looking now
+looking = "చూస్తున్నాను"
+# en: Doing it now
+doing = "చేస్తున్నాను"
+# en: {what} {when}
+says = "{when} {what}"
+# en: in {time}
+in_time = "{time}లో"
+# en: soon
+soon = "త్వరలో"
+# en: Every {time}: {what}
+each = "ప్రతి {time}: {what}"
+
+# en: Every
+every = "ప్రతి"
+# en: Until
+until = "ముగింపు"
+# en: it happens
+it_is_so = "అది జరిగినప్పుడు"
+# en: I stop it
+they_stop_it = "నేను ఆపినప్పుడు"
+# en: Now
+at_once = "ఇప్పుడు"
+# en: Stop
+stop = "ఆపండి"
+
 [asks]
 # en: Close this tab
 close_tab = "ఈ ట్యాబ్‌ను మూసివేస్తాను"

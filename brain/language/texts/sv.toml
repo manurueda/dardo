@@ -1022,6 +1022,39 @@ saturday.other = "till lördag kl. {time}"
 # en: until Sunday {time}
 sunday.other = "till söndag kl. {time}"
 
+[repeats]
+# en: Looking
+looks = "Tittar"
+# en: Doing it
+does = "Gör det"
+# en: Telling you
+tells = "Säger till"
+# en: Looking now
+looking = "Tittar nu"
+# en: Doing it now
+doing = "Gör det nu"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "om {time}"
+# en: soon
+soon = "strax"
+# en: Every {time}: {what}
+each = "Med {time} mellanrum: {what}"
+
+# en: Every
+every = "Mellanrum"
+# en: Until
+until = "Slutar"
+# en: it happens
+it_is_so = "när det händer"
+# en: I stop it
+they_stop_it = "när jag stoppar"
+# en: Now
+at_once = "Nu"
+# en: Stop
+stop = "Stoppa"
+
 [asks]
 # en: Close this tab
 close_tab = "Stänga den här fliken"

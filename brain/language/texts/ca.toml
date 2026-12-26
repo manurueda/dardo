@@ -1038,6 +1038,39 @@ sunday.one = "fins diumenge a la {time}"
 # en: until Sunday {time}
 sunday.other = "fins diumenge a les {time}"
 
+[repeats]
+# en: Looking
+looks = "Miro"
+# en: Doing it
+does = "Ho faig"
+# en: Telling you
+tells = "T’aviso"
+# en: Looking now
+looking = "Mirant"
+# en: Doing it now
+doing = "Ho estic fent"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "d’aquí a {time}"
+# en: soon
+soon = "de seguida"
+# en: Every {time}: {what}
+each = "Cada {time}: {what}"
+
+# en: Every
+every = "Cada"
+# en: Until
+until = "Fins"
+# en: it happens
+it_is_so = "que passi"
+# en: I stop it
+they_stop_it = "que ho aturi"
+# en: Now
+at_once = "Ara"
+# en: Stop
+stop = "Atura"
+
 [asks]
 # en: Close this tab
 close_tab = "Tanco aquesta pestanya"

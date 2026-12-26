@@ -1022,6 +1022,39 @@ saturday.other = "tot zaterdag {time}"
 # en: until Sunday {time}
 sunday.other = "tot zondag {time}"
 
+[repeats]
+# en: Looking
+looks = "Ik kijk"
+# en: Doing it
+does = "Ik doe het"
+# en: Telling you
+tells = "Ik meld het"
+# en: Looking now
+looking = "Ik kijk nu"
+# en: Doing it now
+doing = "Ben bezig"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "over {time}"
+# en: soon
+soon = "zo"
+# en: Every {time}: {what}
+each = "Elke {time}: {what}"
+
+# en: Every
+every = "Elke"
+# en: Until
+until = "Tot"
+# en: it happens
+it_is_so = "het gebeurt"
+# en: I stop it
+they_stop_it = "ik stop"
+# en: Now
+at_once = "Nu"
+# en: Stop
+stop = "Stop"
+
 [asks]
 # en: Close this tab
 close_tab = "Dit tabblad sluiten"

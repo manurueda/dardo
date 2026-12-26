@@ -1022,6 +1022,39 @@ saturday.other = "szombat {time}-ig"
 # en: until Sunday {time}
 sunday.other = "vasárnap {time}-ig"
 
+[repeats]
+# en: Looking
+looks = "megnézem"
+# en: Doing it
+does = "megcsinálom"
+# en: Telling you
+tells = "szólok"
+# en: Looking now
+looking = "Nézem"
+# en: Doing it now
+doing = "Csinálom"
+# en: {what} {when}
+says = "{when} {what}"
+# en: in {time}
+in_time = "{time} múlva"
+# en: soon
+soon = "Hamarosan"
+# en: Every {time}: {what}
+each = "{time} időközönként: {what}"
+
+# en: Every
+every = "Időköz"
+# en: Until
+until = "Vége"
+# en: it happens
+it_is_so = "ha megtörténik"
+# en: I stop it
+they_stop_it = "ha leállítom"
+# en: Now
+at_once = "Most"
+# en: Stop
+stop = "Leállítás"
+
 [asks]
 # en: Close this tab
 close_tab = "Bezárom ezt a lapot"

@@ -1022,6 +1022,39 @@ saturday.other = "yenilenme: cumartesi {time}"
 # en: until Sunday {time}
 sunday.other = "yenilenme: pazar {time}"
 
+[repeats]
+# en: Looking
+looks = "bakıyorum"
+# en: Doing it
+does = "yapıyorum"
+# en: Telling you
+tells = "söylüyorum"
+# en: Looking now
+looking = "Bakıyorum"
+# en: Doing it now
+doing = "Yapıyorum"
+# en: {what} {when}
+says = "{when} {what}"
+# en: in {time}
+in_time = "{time} sonra"
+# en: soon
+soon = "Birazdan"
+# en: Every {time}: {what}
+each = "Her {time}: {what}"
+
+# en: Every
+every = "Her"
+# en: Until
+until = "Bitiş"
+# en: it happens
+it_is_so = "olunca"
+# en: I stop it
+they_stop_it = "ben durdurunca"
+# en: Now
+at_once = "Şimdi"
+# en: Stop
+stop = "Durdur"
+
 [asks]
 # en: Close this tab
 close_tab = "Bu sekmeyi kapatacağım"

@@ -1007,6 +1007,39 @@ saturday.other = "เริ่มนับใหม่วันเสาร์ {
 # en: until Sunday {time}
 sunday.other = "เริ่มนับใหม่วันอาทิตย์ {time}"
 
+[repeats]
+# en: Looking
+looks = "จะดู"
+# en: Doing it
+does = "จะทำ"
+# en: Telling you
+tells = "จะบอก"
+# en: Looking now
+looking = "กำลังดู"
+# en: Doing it now
+doing = "กำลังทำ"
+# en: {what} {when}
+says = "{what}{when}"
+# en: in {time}
+in_time = "ใน {time}"
+# en: soon
+soon = "เร็วๆ นี้"
+# en: Every {time}: {what}
+each = "ทุก {time}: {what}"
+
+# en: Every
+every = "ทุก"
+# en: Until
+until = "สิ้นสุด"
+# en: it happens
+it_is_so = "เมื่อเกิดขึ้น"
+# en: I stop it
+they_stop_it = "เมื่อฉันหยุด"
+# en: Now
+at_once = "ตอนนี้"
+# en: Stop
+stop = "หยุด"
+
 [asks]
 # en: Close this tab
 close_tab = "จะปิดแถบนี้"

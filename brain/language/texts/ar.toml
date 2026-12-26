@@ -1074,6 +1074,39 @@ saturday.other = "حتى السبت الساعة {time}"
 # en: until Sunday {time}
 sunday.other = "حتى الأحد الساعة {time}"
 
+[repeats]
+# en: Looking
+looks = "أنظر"
+# en: Doing it
+does = "أنفّذ"
+# en: Telling you
+tells = "أخبرك"
+# en: Looking now
+looking = "أنظر الآن"
+# en: Doing it now
+doing = "أنفّذ الآن"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "بعد {time}"
+# en: soon
+soon = "قريبًا"
+# en: Every {time}: {what}
+each = "كل {time}: {what}"
+
+# en: Every
+every = "كل"
+# en: Until
+until = "حتى"
+# en: it happens
+it_is_so = "يحدث ذلك"
+# en: I stop it
+they_stop_it = "أوقفه"
+# en: Now
+at_once = "الآن"
+# en: Stop
+stop = "إيقاف"
+
 [asks]
 # en: Close this tab
 close_tab = "سأغلق علامة التبويب هذه"

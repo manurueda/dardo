@@ -1022,6 +1022,39 @@ saturday.other = "શનિવાર {time} સુધી"
 # en: until Sunday {time}
 sunday.other = "રવિવાર {time} સુધી"
 
+[repeats]
+# en: Looking
+looks = "જોઈશ"
+# en: Doing it
+does = "કરીશ"
+# en: Telling you
+tells = "જણાવીશ"
+# en: Looking now
+looking = "તપાસ ચાલુ"
+# en: Doing it now
+doing = "કામ ચાલુ"
+# en: {what} {when}
+says = "{when} {what}"
+# en: in {time}
+in_time = "{time} માં"
+# en: soon
+soon = "હમણાં જ"
+# en: Every {time}: {what}
+each = "દર {time}: {what}"
+
+# en: Every
+every = "દર"
+# en: Until
+until = "અંત"
+# en: it happens
+it_is_so = "એમ થાય ત્યારે"
+# en: I stop it
+they_stop_it = "હું અટકાવું ત્યારે"
+# en: Now
+at_once = "હમણાં"
+# en: Stop
+stop = "અટકાવો"
+
 [asks]
 # en: Close this tab
 close_tab = "આ ટૅબ બંધ કરું છું"

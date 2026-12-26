@@ -1040,6 +1040,39 @@ sunday.one = "fino a domenica all’{time}"
 # en: until Sunday {time}
 sunday.other = "fino a domenica alle {time}"
 
+[repeats]
+# en: Looking
+looks = "Guardo"
+# en: Doing it
+does = "Lo faccio"
+# en: Telling you
+tells = "Ti avviso"
+# en: Looking now
+looking = "Sto guardando"
+# en: Doing it now
+doing = "Lo sto facendo"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "tra {time}"
+# en: soon
+soon = "a momenti"
+# en: Every {time}: {what}
+each = "Ogni {time}: {what}"
+
+# en: Every
+every = "Ogni"
+# en: Until
+until = "Fino a"
+# en: it happens
+it_is_so = "quando succede"
+# en: I stop it
+they_stop_it = "quando lo fermo"
+# en: Now
+at_once = "Ora"
+# en: Stop
+stop = "Ferma"
+
 [asks]
 # en: Close this tab
 close_tab = "Chiudo questa scheda"

@@ -1035,6 +1035,39 @@ saturday.other = "do soboty {time}"
 # en: until Sunday {time}
 sunday.other = "do nedele {time}"
 
+[repeats]
+# en: Looking
+looks = "Pozriem sa"
+# en: Doing it
+does = "Urobím to"
+# en: Telling you
+tells = "Dám vedieť"
+# en: Looking now
+looking = "Pozerám sa"
+# en: Doing it now
+doing = "Robím to"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "o {time}"
+# en: soon
+soon = "hneď"
+# en: Every {time}: {what}
+each = "Každých {time}: {what}"
+
+# en: Every
+every = "Každých"
+# en: Until
+until = "Do"
+# en: it happens
+it_is_so = "splnenia"
+# en: I stop it
+they_stop_it = "zastavenia"
+# en: Now
+at_once = "Teraz"
+# en: Stop
+stop = "Zastaviť"
+
 [asks]
 # en: Close this tab
 close_tab = "Zatvorím tento tab"

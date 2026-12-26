@@ -1022,6 +1022,39 @@ saturday.other = "lauantaihin klo {time} asti"
 # en: until Sunday {time}
 sunday.other = "sunnuntaihin klo {time} asti"
 
+[repeats]
+# en: Looking
+looks = "Katson"
+# en: Doing it
+does = "Teen sen"
+# en: Telling you
+tells = "Kerron"
+# en: Looking now
+looking = "Katson nyt"
+# en: Doing it now
+doing = "Teen sitä nyt"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "{time} päästä"
+# en: soon
+soon = "kohta"
+# en: Every {time}: {what}
+each = "{time} välein: {what}"
+
+# en: Every
+every = "Väli"
+# en: Until
+until = "Loppuu"
+# en: it happens
+it_is_so = "kun se tapahtuu"
+# en: I stop it
+they_stop_it = "kun pysäytän"
+# en: Now
+at_once = "Nyt"
+# en: Stop
+stop = "Pysäytä"
+
 [asks]
 # en: Close this tab
 close_tab = "Suljen tämän välilehden"

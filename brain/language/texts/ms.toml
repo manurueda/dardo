@@ -1007,6 +1007,39 @@ saturday.other = "akan direset Sabtu {time}"
 # en: until Sunday {time}
 sunday.other = "akan direset Ahad {time}"
 
+[repeats]
+# en: Looking
+looks = "Melihat"
+# en: Doing it
+does = "Melakukannya"
+# en: Telling you
+tells = "Memberitahu"
+# en: Looking now
+looking = "Sedang melihat"
+# en: Doing it now
+doing = "Sedang dilakukan"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "dalam {time}"
+# en: soon
+soon = "sebentar lagi"
+# en: Every {time}: {what}
+each = "Setiap {time}: {what}"
+
+# en: Every
+every = "Setiap"
+# en: Until
+until = "Hingga"
+# en: it happens
+it_is_so = "ia berlaku"
+# en: I stop it
+they_stop_it = "saya hentikan"
+# en: Now
+at_once = "Sekarang"
+# en: Stop
+stop = "Henti"
+
 [asks]
 # en: Close this tab
 close_tab = "Tutup tab ini"

@@ -1022,6 +1022,39 @@ saturday.other = "शनिवार {time} बजे तक"
 # en: until Sunday {time}
 sunday.other = "रविवार {time} बजे तक"
 
+[repeats]
+# en: Looking
+looks = "जाँच"
+# en: Doing it
+does = "काम"
+# en: Telling you
+tells = "सूचना"
+# en: Looking now
+looking = "जाँच जारी"
+# en: Doing it now
+doing = "काम जारी"
+# en: {what} {when}
+says = "{when} {what}"
+# en: in {time}
+in_time = "{time} में"
+# en: soon
+soon = "जल्द ही"
+# en: Every {time}: {what}
+each = "हर {time}: {what}"
+
+# en: Every
+every = "हर"
+# en: Until
+until = "समाप्ति"
+# en: it happens
+it_is_so = "ऐसा होने पर"
+# en: I stop it
+they_stop_it = "मेरे रोकने पर"
+# en: Now
+at_once = "अभी"
+# en: Stop
+stop = "रोकें"
+
 [asks]
 # en: Close this tab
 close_tab = "यह टैब बंद कर रहा हूँ"

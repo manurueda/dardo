@@ -1009,6 +1009,39 @@ saturday.other = "周六 {time} 重新计算"
 # en: until Sunday {time}
 sunday.other = "周日 {time} 重新计算"
 
+[repeats]
+# en: Looking
+looks = "查看"
+# en: Doing it
+does = "执行"
+# en: Telling you
+tells = "提醒你"
+# en: Looking now
+looking = "正在查看"
+# en: Doing it now
+doing = "正在执行"
+# en: {what} {when}
+says = "{when}{what}"
+# en: in {time}
+in_time = "{time}后"
+# en: soon
+soon = "马上"
+# en: Every {time}: {what}
+each = "每{time}：{what}"
+
+# en: Every
+every = "每"
+# en: Until
+until = "直到"
+# en: it happens
+it_is_so = "发生"
+# en: I stop it
+they_stop_it = "我停止"
+# en: Now
+at_once = "现在"
+# en: Stop
+stop = "停止"
+
 [asks]
 # en: Close this tab
 close_tab = "关闭这个标签页"

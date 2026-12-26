@@ -1038,6 +1038,39 @@ sunday.one = "έως την Κυριακή στη {time}"
 # en: until Sunday {time}
 sunday.other = "έως την Κυριακή στις {time}"
 
+[repeats]
+# en: Looking
+looks = "Κοιτάζω"
+# en: Doing it
+does = "Το κάνω"
+# en: Telling you
+tells = "Σας ειδοποιώ"
+# en: Looking now
+looking = "Κοιτάζω τώρα"
+# en: Doing it now
+doing = "Το κάνω τώρα"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "σε {time}"
+# en: soon
+soon = "σε λίγο"
+# en: Every {time}: {what}
+each = "Κάθε {time}: {what}"
+
+# en: Every
+every = "Κάθε"
+# en: Until
+until = "Μέχρι"
+# en: it happens
+it_is_so = "να συμβεί"
+# en: I stop it
+they_stop_it = "να το σταματήσω"
+# en: Now
+at_once = "Τώρα"
+# en: Stop
+stop = "Διακοπή"
+
 [asks]
 # en: Close this tab
 close_tab = "Κλείνω αυτή την καρτέλα"

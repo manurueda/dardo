@@ -1035,6 +1035,39 @@ saturday.other = "do subote u {time}"
 # en: until Sunday {time}
 sunday.other = "do nedjelje u {time}"
 
+[repeats]
+# en: Looking
+looks = "Pogledat ću"
+# en: Doing it
+does = "Napravit ću"
+# en: Telling you
+tells = "Javit ću"
+# en: Looking now
+looking = "Gledam"
+# en: Doing it now
+doing = "Radim"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "za {time}"
+# en: soon
+soon = "uskoro"
+# en: Every {time}: {what}
+each = "Svakih {time}: {what}"
+
+# en: Every
+every = "Svakih"
+# en: Until
+until = "Do"
+# en: it happens
+it_is_so = "ispunjenja"
+# en: I stop it
+they_stop_it = "zaustavljanja"
+# en: Now
+at_once = "Sada"
+# en: Stop
+stop = "Zaustavi"
+
 [asks]
 # en: Close this tab
 close_tab = "Zatvaram ovu karticu"

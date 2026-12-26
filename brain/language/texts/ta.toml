@@ -1022,6 +1022,39 @@ saturday.other = "சனி {time}-க்கு ரீசெட்"
 # en: until Sunday {time}
 sunday.other = "ஞாயிறு {time}-க்கு ரீசெட்"
 
+[repeats]
+# en: Looking
+looks = "பார்க்கிறேன்"
+# en: Doing it
+does = "செய்கிறேன்"
+# en: Telling you
+tells = "சொல்கிறேன்"
+# en: Looking now
+looking = "பார்க்கிறேன்"
+# en: Doing it now
+doing = "செய்கிறேன்"
+# en: {what} {when}
+says = "{when} {what}"
+# en: in {time}
+in_time = "{time} இல்"
+# en: soon
+soon = "விரைவில்"
+# en: Every {time}: {what}
+each = "ஒவ்வொரு {time}: {what}"
+
+# en: Every
+every = "ஒவ்வொரு"
+# en: Until
+until = "முடிவு"
+# en: it happens
+it_is_so = "அது நடந்ததும்"
+# en: I stop it
+they_stop_it = "நான் நிறுத்தினால்"
+# en: Now
+at_once = "இப்போது"
+# en: Stop
+stop = "நிறுத்து"
+
 [asks]
 # en: Close this tab
 close_tab = "இந்த டேபை மூடுகிறேன்"

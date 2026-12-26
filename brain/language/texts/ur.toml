@@ -1025,6 +1025,39 @@ saturday.other = "ہفتے کو {time} بجے تک"
 # en: until Sunday {time}
 sunday.other = "اتوار کو {time} بجے تک"
 
+[repeats]
+# en: Looking
+looks = "جانچ"
+# en: Doing it
+does = "کام"
+# en: Telling you
+tells = "اطلاع"
+# en: Looking now
+looking = "جانچ جاری"
+# en: Doing it now
+doing = "کام جاری"
+# en: {what} {when}
+says = "{when} {what}"
+# en: in {time}
+in_time = "{time} میں"
+# en: soon
+soon = "جلد ہی"
+# en: Every {time}: {what}
+each = "ہر {time}: {what}"
+
+# en: Every
+every = "ہر"
+# en: Until
+until = "اختتام"
+# en: it happens
+it_is_so = "ایسا ہونے پر"
+# en: I stop it
+they_stop_it = "میرے روکنے پر"
+# en: Now
+at_once = "ابھی"
+# en: Stop
+stop = "روکیں"
+
 [asks]
 # en: Close this tab
 close_tab = "یہ ٹیب بند کر دوں گا"

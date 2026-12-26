@@ -1023,6 +1023,39 @@ saturday.other = "ଶନିବାର {time} ପର୍ଯ୍ୟନ୍ତ"
 # en: until Sunday {time}
 sunday.other = "ରବିବାର {time} ପର୍ଯ୍ୟନ୍ତ"
 
+[repeats]
+# en: Looking
+looks = "ଦେଖିବି"
+# en: Doing it
+does = "କରିବି"
+# en: Telling you
+tells = "ଜଣାଇବି"
+# en: Looking now
+looking = "ଦେଖୁଛି"
+# en: Doing it now
+doing = "କରୁଛି"
+# en: {what} {when}
+says = "{when} {what}"
+# en: in {time}
+in_time = "{time} ପରେ"
+# en: soon
+soon = "ଶୀଘ୍ର"
+# en: Every {time}: {what}
+each = "ପ୍ରତି {time}: {what}"
+
+# en: Every
+every = "ପ୍ରତି"
+# en: Until
+until = "ଶେଷ"
+# en: it happens
+it_is_so = "ଏହା ହେଲେ"
+# en: I stop it
+they_stop_it = "ମୁଁ ଅଟକାଇଲେ"
+# en: Now
+at_once = "ଏବେ"
+# en: Stop
+stop = "ଅଟକାନ୍ତୁ"
+
 [asks]
 # en: Close this tab
 close_tab = "ଏହି ଟାବ୍ ବନ୍ଦ କରିବି"

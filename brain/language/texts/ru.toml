@@ -1035,6 +1035,39 @@ saturday.other = "до {time} субботы"
 # en: until Sunday {time}
 sunday.other = "до {time} воскресенья"
 
+[repeats]
+# en: Looking
+looks = "Посмотрю"
+# en: Doing it
+does = "Сделаю"
+# en: Telling you
+tells = "Сообщу"
+# en: Looking now
+looking = "Смотрю"
+# en: Doing it now
+doing = "Делаю"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "через {time}"
+# en: soon
+soon = "скоро"
+# en: Every {time}: {what}
+each = "Каждые {time}: {what}"
+
+# en: Every
+every = "Каждые"
+# en: Until
+until = "До"
+# en: it happens
+it_is_so = "события"
+# en: I stop it
+they_stop_it = "остановки"
+# en: Now
+at_once = "Сейчас"
+# en: Stop
+stop = "Остановить"
+
 [asks]
 # en: Close this tab
 close_tab = "Закрываю эту вкладку"

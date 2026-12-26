@@ -1023,6 +1023,39 @@ saturday.other = "bis Samstag {time}"
 # en: until Sunday {time}
 sunday.other = "bis Sonntag {time}"
 
+[repeats]
+# en: Looking
+looks = "Ich schaue"
+# en: Doing it
+does = "Ich mach’s"
+# en: Telling you
+tells = "Ich sag’s dir"
+# en: Looking now
+looking = "Ich schaue gerade"
+# en: Doing it now
+doing = "Bin dabei"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "in {time}"
+# en: soon
+soon = "gleich"
+# en: Every {time}: {what}
+each = "Alle {time}: {what}"
+
+# en: Every
+every = "Alle"
+# en: Until
+until = "Bis"
+# en: it happens
+it_is_so = "es passiert"
+# en: I stop it
+they_stop_it = "ich stoppe"
+# en: Now
+at_once = "Jetzt"
+# en: Stop
+stop = "Stoppen"
+
 [asks]
 # en: Close this tab
 close_tab = "Diesen Tab schließen"

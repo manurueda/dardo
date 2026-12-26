@@ -1023,6 +1023,39 @@ saturday.other = "ಶನಿವಾರ {time} ಕ್ಕೆ ರೀಸೆಟ್"
 # en: until Sunday {time}
 sunday.other = "ಭಾನುವಾರ {time} ಕ್ಕೆ ರೀಸೆಟ್"
 
+[repeats]
+# en: Looking
+looks = "ನೋಡುತ್ತೇನೆ"
+# en: Doing it
+does = "ಮಾಡುತ್ತೇನೆ"
+# en: Telling you
+tells = "ತಿಳಿಸುತ್ತೇನೆ"
+# en: Looking now
+looking = "ನೋಡುತ್ತಿದ್ದೇನೆ"
+# en: Doing it now
+doing = "ಮಾಡುತ್ತಿದ್ದೇನೆ"
+# en: {what} {when}
+says = "{when} {what}"
+# en: in {time}
+in_time = "{time}ನಲ್ಲಿ"
+# en: soon
+soon = "ಶೀಘ್ರದಲ್ಲೇ"
+# en: Every {time}: {what}
+each = "ಪ್ರತಿ {time}: {what}"
+
+# en: Every
+every = "ಪ್ರತಿ"
+# en: Until
+until = "ಅಂತ್ಯ"
+# en: it happens
+it_is_so = "ಅದು ಆದಾಗ"
+# en: I stop it
+they_stop_it = "ನಾನು ನಿಲ್ಲಿಸಿದಾಗ"
+# en: Now
+at_once = "ಈಗ"
+# en: Stop
+stop = "ನಿಲ್ಲಿಸಿ"
+
 [asks]
 # en: Close this tab
 close_tab = "ಈ ಟ್ಯಾಬ್ ಮುಚ್ಚುತ್ತೇನೆ"

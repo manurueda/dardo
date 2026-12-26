@@ -1035,6 +1035,39 @@ saturday.other = "până sâmbătă la {time}"
 # en: until Sunday {time}
 sunday.other = "până duminică la {time}"
 
+[repeats]
+# en: Looking
+looks = "Mă uit"
+# en: Doing it
+does = "O fac"
+# en: Telling you
+tells = "Vă anunț"
+# en: Looking now
+looking = "Mă uit acum"
+# en: Doing it now
+doing = "Lucrez"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "în {time}"
+# en: soon
+soon = "imediat"
+# en: Every {time}: {what}
+each = "La fiecare {time}: {what}"
+
+# en: Every
+every = "La fiecare"
+# en: Until
+until = "Până"
+# en: it happens
+it_is_so = "se întâmplă"
+# en: I stop it
+they_stop_it = "opresc eu"
+# en: Now
+at_once = "Acum"
+# en: Stop
+stop = "Opriți"
+
 [asks]
 # en: Close this tab
 close_tab = "Închid fila aceasta"

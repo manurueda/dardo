@@ -1007,6 +1007,39 @@ saturday.other = "sẽ đặt lại lúc {time} thứ Bảy"
 # en: until Sunday {time}
 sunday.other = "sẽ đặt lại lúc {time} Chủ nhật"
 
+[repeats]
+# en: Looking
+looks = "Xem"
+# en: Doing it
+does = "Làm"
+# en: Telling you
+tells = "Báo"
+# en: Looking now
+looking = "Đang xem"
+# en: Doing it now
+doing = "Đang làm"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "sau {time}"
+# en: soon
+soon = "ngay"
+# en: Every {time}: {what}
+each = "Mỗi {time}: {what}"
+
+# en: Every
+every = "Mỗi"
+# en: Until
+until = "Đến"
+# en: it happens
+it_is_so = "khi xảy ra"
+# en: I stop it
+they_stop_it = "khi tôi dừng"
+# en: Now
+at_once = "Ngay"
+# en: Stop
+stop = "Dừng"
+
 [asks]
 # en: Close this tab
 close_tab = "Đóng tab này"

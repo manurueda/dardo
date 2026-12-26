@@ -1007,6 +1007,39 @@ saturday.other = "土曜日の{time}にリセット"
 # en: until Sunday {time}
 sunday.other = "日曜日の{time}にリセット"
 
+[repeats]
+# en: Looking
+looks = "見ます"
+# en: Doing it
+does = "実行します"
+# en: Telling you
+tells = "知らせます"
+# en: Looking now
+looking = "確認中"
+# en: Doing it now
+doing = "実行中"
+# en: {what} {when}
+says = "{when}{what}"
+# en: in {time}
+in_time = "{time}後に"
+# en: soon
+soon = "まもなく"
+# en: Every {time}: {what}
+each = "{time}ごと：{what}"
+
+# en: Every
+every = "間隔"
+# en: Until
+until = "終了"
+# en: it happens
+it_is_so = "そうなったら"
+# en: I stop it
+they_stop_it = "自分で止める"
+# en: Now
+at_once = "今すぐ"
+# en: Stop
+stop = "停止"
+
 [asks]
 # en: Close this tab
 close_tab = "このタブを閉じます"

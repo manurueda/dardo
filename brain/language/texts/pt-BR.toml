@@ -1039,6 +1039,39 @@ sunday.one = "até domingo à {time}"
 # en: until Sunday {time}
 sunday.other = "até domingo às {time}"
 
+[repeats]
+# en: Looking
+looks = "Olho"
+# en: Doing it
+does = "Faço"
+# en: Telling you
+tells = "Aviso você"
+# en: Looking now
+looking = "Olhando"
+# en: Doing it now
+doing = "Fazendo"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "em {time}"
+# en: soon
+soon = "logo"
+# en: Every {time}: {what}
+each = "A cada {time}: {what}"
+
+# en: Every
+every = "A cada"
+# en: Until
+until = "Até"
+# en: it happens
+it_is_so = "acontecer"
+# en: I stop it
+they_stop_it = "eu parar"
+# en: Now
+at_once = "Agora"
+# en: Stop
+stop = "Parar"
+
 [asks]
 # en: Close this tab
 close_tab = "Fechar esta aba"

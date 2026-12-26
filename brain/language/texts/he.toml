@@ -1038,6 +1038,39 @@ saturday.other = "עד יום שבת ב-{time}"
 # en: until Sunday {time}
 sunday.other = "עד יום ראשון ב-{time}"
 
+[repeats]
+# en: Looking
+looks = "בדיקה"
+# en: Doing it
+does = "ביצוע"
+# en: Telling you
+tells = "הודעה"
+# en: Looking now
+looking = "בבדיקה"
+# en: Doing it now
+doing = "בביצוע"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "בעוד {time}"
+# en: soon
+soon = "מיד"
+# en: Every {time}: {what}
+each = "כל {time}: {what}"
+
+# en: Every
+every = "כל"
+# en: Until
+until = "עד"
+# en: it happens
+it_is_so = "שזה יקרה"
+# en: I stop it
+they_stop_it = "שאעצור"
+# en: Now
+at_once = "עכשיו"
+# en: Stop
+stop = "עצירה"
+
 [asks]
 # en: Close this tab
 close_tab = "סוגר את הכרטיסיה הזו"

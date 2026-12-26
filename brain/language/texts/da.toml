@@ -1022,6 +1022,39 @@ saturday.other = "indtil lørdag kl. {time}"
 # en: until Sunday {time}
 sunday.other = "indtil søndag kl. {time}"
 
+[repeats]
+# en: Looking
+looks = "Kigger"
+# en: Doing it
+does = "Gør det"
+# en: Telling you
+tells = "Siger til"
+# en: Looking now
+looking = "Kigger nu"
+# en: Doing it now
+doing = "Gør det nu"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "om {time}"
+# en: soon
+soon = "snart"
+# en: Every {time}: {what}
+each = "Med {time} mellemrum: {what}"
+
+# en: Every
+every = "Mellemrum"
+# en: Until
+until = "Slutter"
+# en: it happens
+it_is_so = "når det sker"
+# en: I stop it
+they_stop_it = "når jeg stopper"
+# en: Now
+at_once = "Nu"
+# en: Stop
+stop = "Stop"
+
 [asks]
 # en: Close this tab
 close_tab = "Lukke denne fane"

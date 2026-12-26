@@ -1022,6 +1022,39 @@ saturday.other = "ਸ਼ਨੀਵਾਰ {time} ਤੱਕ"
 # en: until Sunday {time}
 sunday.other = "ਐਤਵਾਰ {time} ਤੱਕ"
 
+[repeats]
+# en: Looking
+looks = "ਜਾਂਚ"
+# en: Doing it
+does = "ਕੰਮ"
+# en: Telling you
+tells = "ਸੂਚਨਾ"
+# en: Looking now
+looking = "ਜਾਂਚ ਜਾਰੀ"
+# en: Doing it now
+doing = "ਕੰਮ ਜਾਰੀ"
+# en: {what} {when}
+says = "{when} {what}"
+# en: in {time}
+in_time = "{time} ਵਿੱਚ"
+# en: soon
+soon = "ਜਲਦੀ ਹੀ"
+# en: Every {time}: {what}
+each = "ਹਰ {time}: {what}"
+
+# en: Every
+every = "ਹਰ"
+# en: Until
+until = "ਅੰਤ"
+# en: it happens
+it_is_so = "ਅਜਿਹਾ ਹੋਣ ’ਤੇ"
+# en: I stop it
+they_stop_it = "ਮੇਰੇ ਰੋਕਣ ’ਤੇ"
+# en: Now
+at_once = "ਹੁਣੇ"
+# en: Stop
+stop = "ਰੋਕੋ"
+
 [asks]
 # en: Close this tab
 close_tab = "ਇਹ ਟੈਬ ਬੰਦ ਕਰ ਰਿਹਾ ਹਾਂ"

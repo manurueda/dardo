@@ -1022,6 +1022,39 @@ saturday.other = "ശനി {time}-ന് റീസെറ്റ്"
 # en: until Sunday {time}
 sunday.other = "ഞായർ {time}-ന് റീസെറ്റ്"
 
+[repeats]
+# en: Looking
+looks = "നോക്കാം"
+# en: Doing it
+does = "ചെയ്യാം"
+# en: Telling you
+tells = "അറിയിക്കാം"
+# en: Looking now
+looking = "നോക്കുന്നു"
+# en: Doing it now
+doing = "ചെയ്യുന്നു"
+# en: {what} {when}
+says = "{when} {what}"
+# en: in {time}
+in_time = "{time} കഴിഞ്ഞ്"
+# en: soon
+soon = "ഉടൻ"
+# en: Every {time}: {what}
+each = "ഓരോ {time}: {what}"
+
+# en: Every
+every = "ഓരോ"
+# en: Until
+until = "അവസാനം"
+# en: it happens
+it_is_so = "അത് സംഭവിക്കുമ്പോൾ"
+# en: I stop it
+they_stop_it = "ഞാൻ നിർത്തുമ്പോൾ"
+# en: Now
+at_once = "ഇപ്പോൾ"
+# en: Stop
+stop = "നിർത്തുക"
+
 [asks]
 # en: Close this tab
 close_tab = "ഈ ടാബ് അടയ്ക്കുന്നു"
