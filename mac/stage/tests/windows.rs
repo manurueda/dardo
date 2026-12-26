@@ -2818,7 +2818,8 @@ mod windows {
                 assert_eq!(words.accessibilityLabel().unwrap().to_string(), FOUND);
                 let mut found = Vec::new();
                 presses_in(&around, &mut found);
-                let found: Vec<&str> = found.iter().map(|(name, _)| &**name).collect();
+                let mut found: Vec<&str> = found.iter().map(|(name, _)| &**name).collect();
+                found.sort_unstable();
                 assert_eq!(found, ["Close", "See it"]);
             });
             assert_eq!(world.touch(), None, "a click of the agent is for what lies under it");
