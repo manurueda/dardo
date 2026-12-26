@@ -3,7 +3,8 @@
 //! that it wrote itself.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::mem::take;
+use std::mem::{replace, take};
+use std::slice;
 
 use dardo_kernel::Sentence;
 use dardo_lines::quote;
@@ -23,13 +24,20 @@ const TAKEN_BACK: &str = "taken back";
 pub(crate) struct Told {
     remembered: Option<String>,
     front: Option<Front>,
+    /// By its own numbers: one entry of the list may stand for several of them.
     entries: BTreeMap<Id, Known>,
-    /// Those that its `UNDO ALL` takes back.
+    /// The numbers that were handed over with the last question. What it wrote under
+    /// any other has no entry yet: the first sentences of an order are tried as they
+    /// stand, and only when something of it begins one entry gets all of its numbers.
+    handed: BTreeSet<Id>,
+    /// Those of them that belong to the last order.
     last: BTreeSet<Id>,
+    /// The numbers under which it wrote something in this order.
+    written: BTreeSet<Id>,
     /// The numbers of the sentences that it has read.
     read: BTreeSet<u64>,
-    /// And of those that it has answered. What follows from them is on the list, so
-    /// that stays when it forgets.
+    /// And of those that it has answered. What follows from them is on the list or
+    /// `written`, so that stays when it forgets.
     answered: BTreeSet<u64>,
     /// So many were new in the last question.
     new: u32,
@@ -50,12 +58,11 @@ impl Told {
     /// `remembered`: what they want kept in mind, as it is now. `forgot`: it
     /// remembers nothing.
     pub fn next(&mut self, now: &Now, remembered: Option<&str>, forgot: bool) -> Option<String> {
+        if self.is_another_order(now.sentences) {
+            self.written.clear();
+        }
         if forgot {
-            let answered = take(&mut self.answered);
-            *self = Told {
-                answered,
-                ..Told::default()
-            };
+            self.forgets(now.entries);
         }
         let is_answered = |(number, _): &(u64, String)| self.answered.contains(number);
         let (answered, new): (Vec<_>, Vec<_>) = self.unread(now.sentences).into_iter().partition(is_answered);
@@ -86,10 +93,7 @@ impl Told {
             // They want that text again, if they did not any more.
             Line::Add(id, _) | Line::Mend(id, ..) => return self.becomes(*id, None),
             Line::Undo(id) => return self.becomes(*id, Some(TAKEN_BACK)),
-            Line::UndoAll => {
-                let all = take(&mut self.last);
-                return all.into_iter().for_each(|id| self.becomes(id, Some(TAKEN_BACK)));
-            }
+            Line::UndoAll => return self.takes_all_back(),
             Line::Wait | Line::Done => return,
         };
         let known = Known {
@@ -98,6 +102,7 @@ impl Told {
             became: None,
         };
         self.entries.insert(id, known);
+        self.written.insert(id);
     }
 
     /// The answer to the last question came to its end: it is one to all that it has
@@ -137,38 +142,111 @@ impl Told {
     }
 
     /// The entries that it does not know as they are. When it `forgot`, a text comes
-    /// with its words. One that is not handed over any more is over for good.
+    /// with its words. One that was handed over and is not any more is over for good.
+    /// What it wrote and has no entry yet is still true, and no news.
     fn lists(&mut self, entries: &[Entry], forgot: bool) -> Vec<String> {
         let (mut lines, mut known) = (vec![], BTreeMap::new());
         for entry in entries {
-            let is = self.known(entry);
-            if self.entries.get(&entry.id) != Some(&is) {
-                let words = match &entry.what {
-                    What::Text { text, .. } if forgot => text.whole(),
-                    _ => String::new(),
-                };
-                lines.push(is.told(entry.id, &words));
+            for (numbers, is) in self.known(entry) {
+                if numbers.iter().any(|id| self.entries.get(id) != Some(&is)) {
+                    let words = match &entry.what {
+                        What::Text { text, .. } if forgot => text.whole(),
+                        _ => String::new(),
+                    };
+                    lines.push(is.told(&numbers, &words));
+                }
+                known.extend(numbers.into_iter().map(|id| (id, is.clone())));
             }
-            known.insert(entry.id, is);
         }
+        let before = replace(&mut self.handed, known.keys().copied().collect());
+        let mut to_come = take(&mut self.entries);
+        to_come.retain(|id, _| !before.contains(id) && !self.handed.contains(id));
+        if forgot {
+            lines.extend(to_come.iter().map(|(id, is)| is.told(&[*id], "")));
+        }
+        known.append(&mut to_come);
         (self.entries, self.last) = (known, last_order(entries));
         lines
     }
 
-    fn known(&self, entry: &Entry) -> Known {
-        let what = match &entry.what {
-            What::Text { to, .. } => text_to(to),
-            what => what.clone(),
-        };
+    /// An entry as it has to know it, with the numbers that it has for that.
+    fn known(&self, entry: &Entry) -> Vec<(Vec<Id>, Known)> {
+        if entry.also.is_empty() {
+            return vec![(vec![entry.id], self.as_it_is(entry))];
+        }
+        let mut all: Vec<(Vec<Id>, Known)> = vec![];
+        for id in &entry.also {
+            let is = self.as_it_wrote(*id, entry);
+            // Of what it did not write itself it knows only the whole: that is told once.
+            let is_whole = matches!(is.what, What::Whole(_));
+            match all.iter_mut().find(|(_, other)| is_whole && *other == is) {
+                Some((numbers, _)) => numbers.push(*id),
+                None => all.push((vec![*id], is)),
+            }
+        }
+        all
+    }
+
+    fn as_it_is(&self, entry: &Entry) -> Known {
         // It took that back itself, and a hand still has it or puts it back.
         let goes_back = matches!(entry.state, State::Taken(_) | State::Undoing);
-        let was = self.entries.get(&entry.id).and_then(|known| known.became.clone());
-        let was = was.filter(|was| goes_back && was == TAKEN_BACK);
-        Known {
-            what,
-            by: entry.by.clone(),
-            became: was.or_else(|| became(entry)),
+        let was = self.entries.get(&entry.id);
+        match was.filter(|was| goes_back && was.is_taken_back()) {
+            Some(was) => Known {
+                became: was.became.clone(),
+                ..Known::new(entry)
+            },
+            None => Known::new(entry),
         }
+    }
+
+    /// One of several numbers that an entry stands for. The entry has only what they
+    /// said, word for word: what Claude wrote under that number stays what it knows.
+    fn as_it_wrote(&self, id: Id, entry: &Entry) -> Known {
+        let Some(known) = self.entries.get(&id) else {
+            return Known::new(entry);
+        };
+        let text = match &known.what {
+            What::Send(text) => self.entries.get(text),
+            _ => None,
+        };
+        // It took that back itself, or the text that this sends: what becomes of the
+        // others is not about it.
+        if known.is_taken_back() || text.is_some_and(Known::is_taken_back) {
+            return known.clone();
+        }
+        // When a hand is at it once more, that may be for one of the others.
+        let became = became(&entry.state, &known.what);
+        Known {
+            became: became.or_else(|| known.became.clone()),
+            ..known.clone()
+        }
+    }
+
+    /// Another Claude has taken its place, and knows nothing. What is on the list it
+    /// hears from there. What the one before wrote and has no entry yet it can hear only
+    /// from here, or it would give the same numbers once more.
+    fn forgets(&mut self, entries: &[Entry]) {
+        let handed: BTreeSet<Id> = entries.iter().flat_map(numbers).copied().collect();
+        // Once one of them has an entry, all of them do: any other was not taken.
+        let has_none = self.written.is_disjoint(&handed) && self.written.is_disjoint(&self.handed);
+        let mut to_come = take(&mut self.entries);
+        to_come.retain(|id, _| has_none && self.written.contains(id));
+        *self = Told {
+            entries: to_come,
+            written: take(&mut self.written),
+            answered: take(&mut self.answered),
+            ..Told::default()
+        };
+    }
+
+    /// Nothing of what they say now has come before it.
+    fn is_another_order(&self, all: &[Sentence]) -> bool {
+        let is_new = |number: &u64| !self.read.contains(number) && !self.answered.contains(number);
+        !all.is_empty()
+            && all
+                .iter()
+                .all(|it| is_new(&it.number) && it.replaces.iter().all(is_new))
     }
 
     /// The sentences that it has not read, each with its number.
@@ -223,11 +301,37 @@ impl Told {
             known.became = became.map(str::to_owned);
         }
     }
+
+    /// All of the last order. That is this one as soon as it wrote something in it,
+    /// also when nobody has an entry for that yet.
+    fn takes_all_back(&mut self) {
+        let mut all = self.written.clone();
+        if all.is_empty() || !all.is_disjoint(&self.last) {
+            all.extend(&self.last);
+        }
+        all.into_iter().for_each(|id| self.becomes(id, Some(TAKEN_BACK)));
+    }
 }
 
 impl Known {
-    /// `words`: those of a text.
-    fn told(&self, id: Id, words: &str) -> String {
+    fn new(entry: &Entry) -> Known {
+        let what = match &entry.what {
+            What::Text { to, .. } => text_to(to),
+            what => what.clone(),
+        };
+        Known {
+            what,
+            by: entry.by.clone(),
+            became: became(&entry.state, &entry.what),
+        }
+    }
+
+    fn is_taken_back(&self) -> bool {
+        self.became.as_deref() == Some(TAKEN_BACK)
+    }
+
+    /// `numbers`: those that it has for this. `words`: those of a text.
+    fn told(&self, numbers: &[Id], words: &str) -> String {
         let by = match self.by {
             By::Voice => "",
             By::Typed => ", typed",
@@ -235,7 +339,18 @@ impl Known {
         };
         let words = (!words.is_empty()).then(|| quote(&squash(words)));
         let after: String = words.iter().chain(&self.became).map(|it| format!(": {it}")).collect();
-        format!("[list] {id} {}{by}{after}", told_as(&self.what))
+        format!("[list] {} {}{by}{after}", named(numbers), told_as(&self.what))
+    }
+}
+
+/// `1`, or `1, with 2 and 3 in it:`.
+fn named(numbers: &[Id]) -> String {
+    let mut numbers = numbers.iter().map(Id::to_string);
+    let first = numbers.next().unwrap_or_default();
+    let others: Vec<String> = numbers.collect();
+    match others.is_empty() {
+        true => first,
+        false => format!("{first}, with {} in it:", others.join(" and ")),
     }
 }
 
@@ -258,10 +373,10 @@ fn told_as(what: &What) -> String {
 
 /// The words that come with `Done` and `Failed` stay here: the name of a tab or a
 /// window can stand in them, and no model gets those.
-fn became(entry: &Entry) -> Option<String> {
-    Some(match &entry.state {
+fn became(state: &State, what: &What) -> Option<String> {
+    Some(match state {
         State::Now | State::Ready(_) | State::Taken(_) | State::Undoing => return None,
-        State::Done(_) if matches!(entry.what, What::Send(_)) => "sent".into(),
+        State::Done(_) if matches!(what, What::Send(_)) => "sent".into(),
         State::Done(_) => "done".into(),
         State::Failed(_) => "did not work".into(),
         State::Asks(question) => format!("asks them {}", quote(&squash(question))),
@@ -284,7 +399,16 @@ fn last_order(entries: &[Entry]) -> BTreeSet<Id> {
     let theirs = entries.iter().filter(|entry| !matches!(entry.by, By::Program(_)));
     let last = theirs.clone().map(|entry| entry.order).max();
     let of_it = theirs.filter(|entry| Some(entry.order) == last);
-    of_it.map(|entry| entry.id).collect()
+    of_it.flat_map(numbers).copied().collect()
+}
+
+/// Those that Claude has for an entry. When there are several, its own does not count:
+/// that may be one that Claude never gave.
+fn numbers(entry: &Entry) -> &[Id] {
+    match entry.also.is_empty() {
+        true => slice::from_ref(&entry.id),
+        false => &entry.also,
+    }
 }
 
 #[cfg(test)]
@@ -347,8 +471,21 @@ mod tests {
             rest.lines().map(str::to_owned).collect()
         }
 
+        /// Of the next question only what it says of the list.
+        fn listed(&mut self, forgot: bool) -> Vec<String> {
+            let mut lines = self.says(forgot);
+            lines.retain(|line| line.starts_with("[list] "));
+            lines
+        }
+
         fn wrote(&mut self, lines: impl IntoIterator<Item = Line>) {
             lines.into_iter().for_each(|line| self.told.wrote(&line));
+        }
+
+        /// Nothing that they said is left to do, and they say something else.
+        fn begins_another_order(&mut self) {
+            let last = self.sentences.last().map_or(0, |sentence| sentence.number);
+            self.sentences = vec![sentence(last + 1, "One more thing.")];
         }
     }
 
@@ -416,6 +553,31 @@ mod tests {
 
     fn done() -> State {
         State::Done("in the tab of the bank".into())
+    }
+
+    fn at_work() -> State {
+        State::Taken(Hand::Operator(0))
+    }
+
+    /// One hand has all that they said, word for word. Claude wrote it down under the
+    /// numbers `also`.
+    fn all_in_one(id: Id, also: &[Id], state: State) -> Entry {
+        let said = "Open the calendar and tell Ana that I am late.";
+        Entry {
+            also: also.into(),
+            state,
+            ..Entry::new(id, What::Whole(said.into()))
+        }
+    }
+
+    /// What it wrote down of that.
+    fn three_lines() -> [Line; 4] {
+        [
+            Line::Now(1, a_step("open the calendar")),
+            Line::Text(2, "Ana".into()),
+            Line::Add(2, Part::Words("I am late.".into())),
+            Line::Ready(3, Step::Send(2)),
+        ]
     }
 
     #[test]
@@ -535,6 +697,152 @@ mod tests {
         here.entries[1].state = State::Undoing;
         here.entries[2].state = State::Dropped;
         assert!(here.says(false).is_empty());
+    }
+
+    #[test]
+    fn one_entry_with_several_numbers_says_nothing_against_what_it_wrote() {
+        let all = |state| Some(all_in_one(1, &[1, 2, 3], state));
+        // Its number is one that Claude never gave.
+        let other = |state| Some(all_in_one(9, &[1, 2, 3], state));
+        let (calendar, ana, sent) = ("1 open the calendar: done", "2 to Ana: done", "3 send 2: sent");
+        let whole = "1, with 2 and 3 in it: \"Open the calendar and tell Ana that I am late.\"";
+        let whole_done = "1, with 2 and 3 in it: \"Open the calendar and tell Ana that I am late.\": done";
+        let one_done = "1 \"Open the calendar and tell Ana that I am late.\": done";
+        // Each row: what is on the list, what it wrote last, whether it forgot all of
+        // that, and what it is told.
+        for (entry, last, forgot, told) in [
+            (all(at_work()), None, false, vec![]),
+            (all(done()), None, false, vec![calendar, ana, sent]),
+            (all(done()), Some(Line::Undo(1)), false, vec![ana, sent]),
+            // Without the text nothing was sent.
+            (all(done()), Some(Line::Undo(2)), false, vec![calendar]),
+            (all(State::Undoing), Some(Line::UndoAll), false, vec![]),
+            (all(State::Undone(vec![])), Some(Line::UndoAll), false, vec![]),
+            (other(at_work()), None, false, vec![]),
+            (other(done()), None, false, vec![calendar, ana, sent]),
+            // Nobody has an entry for any of it yet.
+            (None, None, false, vec![]),
+            (all(at_work()), None, true, vec![whole]),
+            (all(done()), None, true, vec![whole_done]),
+            (other(done()), None, true, vec![whole_done]),
+            (Some(all_in_one(9, &[1], done())), None, true, vec![one_done]),
+        ] {
+            let mut here = Here::after_the_first();
+            here.wrote(three_lines());
+            here.wrote(last);
+            here.entries.extend(entry);
+            let told: Vec<String> = told.into_iter().map(|it| format!("[list] {it}")).collect();
+            assert_eq!(here.listed(forgot), told);
+            assert!(here.listed(false).is_empty(), "it knows that now");
+        }
+    }
+
+    #[test]
+    fn what_is_done_stays_done_while_a_hand_is_at_the_rest_of_it() {
+        let mut here = Here::after_the_first();
+        here.wrote(three_lines());
+        here.entries = vec![all_in_one(1, &[1, 2, 3], done())];
+        assert_eq!(here.listed(false).len(), 3);
+        here.wrote([Line::Change(1, a_step("open the calendar of May"))]);
+        here.entries[0].state = at_work();
+        assert!(here.listed(false).is_empty());
+        here.entries[0].state = done();
+        assert_eq!(here.listed(false), ["[list] 1 open the calendar of May: done"]);
+    }
+
+    #[test]
+    fn what_it_knows_only_as_a_whole_stays_one_line() {
+        let mut here = Here::after_the_first();
+        here.entries = vec![all_in_one(1, &[1, 2, 3], at_work())];
+        let said = "\"Open the calendar and tell Ana that I am late.\"";
+        assert_eq!(here.listed(true), [format!("[list] 1, with 2 and 3 in it: {said}")]);
+        here.entries[0].state = State::Asks("Which Ana?".into());
+        assert_eq!(
+            here.listed(false),
+            [format!(
+                "[list] 1, with 2 and 3 in it: {said}: asks them \"Which Ana?\""
+            )]
+        );
+        here.wrote([Line::Undo(2)]);
+        here.entries[0].state = done();
+        assert_eq!(here.listed(false), [format!("[list] 1, with 3 in it: {said}: done")]);
+    }
+
+    #[test]
+    fn what_has_no_entry_yet_is_still_true_when_it_gets_one() {
+        let mut here = Here::after_the_first();
+        here.wrote(three_lines());
+        for _ in 0..3 {
+            assert!(here.listed(false).is_empty());
+        }
+        // They finished before anything had begun, and it hears of that only now.
+        here.begins_another_order();
+        here.entries = vec![all_in_one(1, &[1, 2, 3], done())];
+        assert_eq!(here.listed(false).len(), 3);
+        // What was there once and is not any more is over: it would be news again.
+        here.entries.clear();
+        assert!(here.listed(false).is_empty());
+        here.entries = vec![all_in_one(1, &[1, 2, 3], done())];
+        assert_eq!(here.listed(false).len(), 1);
+    }
+
+    #[test]
+    fn all_of_an_order_is_taken_back_also_what_has_no_entry_yet() {
+        let mut here = Here::after_the_first();
+        here.entries = vec![is(done(), entry(1, "open the notes"))];
+        assert_eq!(here.listed(false), ["[list] 1 open the notes: done"]);
+        here.begins_another_order();
+        assert!(here.listed(false).is_empty());
+        here.wrote([Line::Now(2, a_step("open the calendar"))]);
+        assert!(here.listed(false).is_empty());
+        here.wrote([Line::Now(3, a_step("play some jazz")), Line::UndoAll]);
+        // The order before was not meant: that is done, as it knows.
+        assert!(here.listed(false).is_empty());
+        let all = all_in_one(2, &[2, 3], State::Undoing);
+        here.entries.push(Entry { order: 2, ..all });
+        for state in [State::Undoing, State::Undone(vec![])] {
+            here.entries[1].state = state;
+            assert!(here.listed(false).is_empty());
+        }
+    }
+
+    #[test]
+    fn as_long_as_they_want_nothing_new_the_order_before_is_the_last_one() {
+        let mut here = Here::after_the_first();
+        here.wrote(three_lines());
+        here.entries = vec![all_in_one(1, &[1, 2, 3], done())];
+        assert_eq!(here.listed(false).len(), 3);
+        here.begins_another_order();
+        assert!(here.listed(false).is_empty());
+        here.wrote([Line::UndoAll]);
+        here.entries[0].state = State::Undone(vec![]);
+        assert!(here.listed(false).is_empty());
+    }
+
+    /// Or it would give the same numbers once more.
+    #[test]
+    fn when_it_forgot_it_hears_what_it_wrote_and_has_no_entry_yet() {
+        let mut here = Here::after_the_first();
+        here.wrote(three_lines());
+        here.wrote([Line::Undo(1)]);
+        here.told.answered();
+        let lines = [
+            "[list] 1 open the calendar: taken back",
+            "[list] 2 to Ana",
+            "[list] 3 send 2",
+        ];
+        assert_eq!(here.listed(true), lines);
+        assert!(here.listed(false).is_empty());
+        assert_eq!(here.listed(true), lines, "and so does the one after that");
+        // As soon as one of them has an entry, what has none was not taken.
+        here.wrote([Line::Now(4, a_step("play some jazz"))]);
+        here.entries = vec![entry(4, "play some jazz")];
+        assert_eq!(here.listed(true), ["[list] 4 play some jazz"]);
+
+        let mut here = Here::after_the_first();
+        here.wrote(three_lines());
+        here.begins_another_order();
+        assert!(here.listed(true).is_empty(), "what has none by then never gets one");
     }
 
     #[test]

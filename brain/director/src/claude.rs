@@ -102,13 +102,15 @@ impl Director for Claude {
                         let is_cut_off = is_over && timing.truncated.get();
                         for line in whole.iter().map(|line| bare(line)).filter(|line| !line.is_empty()) {
                             until = Instant::now() + PATIENCE;
-                            let Some(line) = read(line).filter(|_| !is_cut_off) else {
+                            let meant = if is_cut_off { vec![] } else { read(line) };
+                            if meant.is_empty() {
                                 wrong.push(not_taken(&format!("{}: it is none of the lines", prefix(line, LONGEST))));
-                                continue;
-                            };
-                            told.wrote(&line);
-                            question.gives_a_line();
-                            yield line;
+                            }
+                            for line in meant {
+                                told.wrote(&line);
+                                question.gives_a_line();
+                                yield line;
+                            }
                         }
                         if is_over {
                             // Cut off between two lines, it had more to say.
@@ -192,7 +194,7 @@ mod tests {
     use dardo_list::{Entry, Part, Step, What};
     use futures_util::future::ready;
     use futures_util::stream::iter;
-    use tokio::time::timeout;
+    use tokio::time::{sleep, timeout};
 
     use super::*;
     use crate::{Front, director};
@@ -351,6 +353,38 @@ mod tests {
             tokens: Some(tokens),
         };
         assert_eq!(noted, [(0, asked(1)), (900, FIRST_LINE), (1100, used)]);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_sentence_put_in_other_words_is_given_on_as_two_lines_at_once() {
+        let mut here = World::new([written(&[
+            "TEXT 1 to Ana\nADD 1 s2 \"Milk\n",
+            "Two towels\"\n",
+            "READY 2 send 1",
+        ])]);
+        here.sentences = vec![sentence(1, "I have a list for Ana.")];
+        assert_eq!(
+            here.says("There are milk and two towels on it.").await,
+            [
+                (800, Ok(Line::Text(1, "Ana".into()))),
+                (900, Ok(Line::Add(1, Part::Said(2)))),
+                (900, Ok(Line::Mend(1, 2, "Milk\nTwo towels".into()))),
+                (1000, Ok(Line::Ready(2, Step::Send(1)))),
+            ]
+        );
+        assert_eq!(here.noted(), [asked(2), FIRST_LINE, answered(Answer::Used)]);
+    }
+
+    /// Whoever has it switched off, or says one sentence, starts no second process.
+    #[tokio::test(start_paused = true)]
+    async fn who_is_never_asked_does_not_touch_its_conversation() {
+        let here = World::new([written(&["DONE"])]);
+        here.remembered.set(Some(vec!["I take the train".into()]));
+        sleep(Duration::from_secs(60)).await;
+        assert!(here.noted().is_empty());
+        let World { model, claude, .. } = here;
+        drop(claude);
+        assert_eq!((model.readied.get(), model.turns()), (0, 0));
     }
 
     #[tokio::test(start_paused = true)]
@@ -598,7 +632,12 @@ mod tests {
 
     #[tokio::test(start_paused = true)]
     async fn the_line_at_which_it_was_cut_off_counts_for_nothing() {
-        for writes in ["NOW 1 open the mail\nREADY 2 delete the", "NOW 1 open the mail\n"] {
+        for writes in [
+            "NOW 1 open the mail\nREADY 2 delete the",
+            // Not even the first of the two that it stands for.
+            "NOW 1 open the mail\nADD 3 s1 \"Milk\"",
+            "NOW 1 open the mail\n",
+        ] {
             let cut_off = Broken {
                 starts: Ok(false),
                 writes,
