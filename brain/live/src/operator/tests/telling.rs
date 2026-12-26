@@ -137,7 +137,7 @@ async fn when_they_finish_in_the_middle_of_a_reply_they_see_its_last_words() {
 #[tokio::test(start_paused = true)]
 async fn a_problem_of_the_model_is_for_the_list_to_tell() {
     let gone = || Script::from(ModelError::other("it is signed out"));
-    let why = "The model failed: it is signed out.";
+    let why = "The model failed: it is signed out";
     for have_finished in [false, true] {
         let mut stage = Stage::new([gone()]);
         let keeper = stage.keeper.clone();

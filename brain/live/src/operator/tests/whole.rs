@@ -33,7 +33,9 @@ async fn whole(stage: &mut Stage, words: &str, order: Option<Order>, meanwhile: 
         meanwhile().await;
     };
     let work = stage.hand.whole(&mut stage.mind, order, Some(&request), true, &given);
-    join(work, they_finish).await.0
+    // The clock stands still, so without a limit one that never ends would hold up all others.
+    let both = timeout(Duration::from_secs(60), join(work, they_finish)).await;
+    both.expect("it ends").0
 }
 
 async fn nothing() {}
@@ -202,7 +204,8 @@ async fn what_can_begin_before_they_have_finished_takes_its_place() {
     };
     let given = SetOnce::new();
     let work = stage.hand.whole(&mut stage.mind, None, Some(&request), true, &given);
-    assert!(matches!(join(work, more).await.0, Whole::Overtaken));
+    let both = timeout(Duration::from_secs(60), join(work, more)).await;
+    assert!(matches!(both, Ok((Whole::Overtaken, ()))));
     assert_eq!((stage.session.ran(), stage.told()), (vec![], vec![]));
     stage.works(a_while()).await;
     assert_eq!(stage.session.ran(), ["1: press cmd+1"]);
@@ -268,6 +271,9 @@ async fn a_line_of_it_waits_as_any_other() {
                 (vec!["1: press cmd+n".into()], vec![held(1, Why::Sends)])
             );
             keeper.says("Now.", lines);
+            if !is_done {
+                a_while().await;
+            }
             keeper.finishes();
         };
         let ended = whole(&mut stage, WORDS, None, more).await;
@@ -319,6 +325,8 @@ async fn an_order_that_has_to_wait_comes_again() {
         .push_back(Ordered::Done("press enter (ok)".into()));
     stage.works(a_while()).await;
     assert_eq!((stage.model.turns(), stage.keeper.ended()), (0, vec![done(1, "")]));
+    let told = stage.mind.history.next_message(true);
+    assert_eq!(told.matches("Send it.").count(), 1, "they said it once: {told}");
 }
 
 #[tokio::test(start_paused = true)]
@@ -343,7 +351,9 @@ async fn before_they_have_finished_it_has_nothing_that_could_go_back() {
             (stage.keeper.ended(), stage.session.ran().len()),
             (ended, usize::from(is_given))
         );
-        assert_eq!(stage.mind.was_acting(), false);
+        // As whoever runs it does when nothing was given.
+        stage.mind.take_back();
+        assert!(!stage.mind.was_acting() && !stage.world.desk.is_acting());
     }
 }
 

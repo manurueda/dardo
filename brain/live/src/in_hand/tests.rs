@@ -1,10 +1,16 @@
-use dardo_list::{Quest, Within};
+use dardo_list::{Line, Part, Quest, Within};
 use futures_util::FutureExt;
 use futures_util::future::join;
 use tokio::time::{Instant, sleep, timeout};
 
 use super::*;
 use crate::operator::stage::{HAND, Keeper, Stage, at_the_end, change, done, ms, now};
+
+/// The clock stands still, so without a limit a test would wait for ever for what nobody gives out.
+async fn gets(in_hand: &InHand) -> Vec<Given> {
+    let given = timeout(ms(100), in_hand.next()).await;
+    given.expect("there is something to do")
+}
 
 /// Two parts are under way, and they have finished or still talk.
 async fn two(have_finished: bool) -> (Stage, InHand) {
@@ -19,7 +25,7 @@ async fn two(have_finished: bool) -> (Stage, InHand) {
         in_hand.is_empty() && in_hand.has_finished(),
         "nobody works for the list"
     );
-    in_hand.keeps(in_hand.next().await);
+    in_hand.keeps(gets(&in_hand).await);
     assert_eq!(
         (in_hand.now(), stage.session.now.get()),
         (None, None),
@@ -88,8 +94,7 @@ async fn goes_on(play: impl FnOnce(&Keeper)) -> Result<(), Vec<Id>> {
     assert_eq!(gone.len(), 1);
     play(&stage.keeper);
     stage.keeper.finishes();
-    let next = in_hand.next().await;
-    let goes_on = in_hand.lets_go(next);
+    let goes_on = in_hand.lets_go(gets(&in_hand).await);
     assert_eq!(
         holds.now_or_never().is_some(),
         goes_on.is_ok(),
@@ -120,24 +125,37 @@ async fn a_command_goes_on_only_with_all_that_its_reply_is_for() {
     assert_eq!(goes_on(is_another).await, Err(vec![1, 2]));
 }
 
+/// A text comes in their own words, so it is a question of its own after the others.
 #[tokio::test(start_paused = true)]
 async fn what_it_has_not_begun_with_goes_back_alone() {
-    let (stage, in_hand) = two(true).await;
-    stage.keeper.says("Open the map.", [now(3, "open the map")]);
-    in_hand.keeps(in_hand.next().await);
-    stage.keeper.says("No, the clock.", [change(3, "open the clock")]);
-    let (id, turn) = in_hand.news().await;
-    assert_eq!((id, turn), (3, Turn::Changes(What::Do("open the clock".into()))));
+    let stage = Stage::new(["DONE"]);
+    let writes = |words: &str| Line::Add(3, Part::Words(words.into()));
+    let lines = [
+        now(1, "open the mail"),
+        now(2, "find the bill"),
+        Line::Text(3, "Ana".into()),
+        writes("I come later."),
+    ];
+    stage.keeper.says(
+        "Open the mail, find the bill and write to Ana that I come later.",
+        lines,
+    );
+    stage.keeper.finishes();
+    let in_hand = InHand::new(HAND, stage.keeper.clone(), stage.session.clone());
+    in_hand.keeps(gets(&in_hand).await);
+    assert_eq!(in_hand.begins().len(), 2);
+    stage.keeper.says("At nine.", [writes("At nine.")]);
+    let news = timeout(ms(100), in_hand.news()).await;
+    assert!(matches!(news, Ok((3, Turn::Changes(What::Whole(_))))), "{news:?}");
     assert!(in_hand.leaves(3) && !in_hand.leaves(1));
     assert_eq!(
         (stage.keeper.ended(), in_hand.now()),
         (vec![(3, Ended::GivesBack)], Some(1))
     );
     // And when all is dropped, nothing is left.
-    in_hand.keeps(in_hand.next().await);
     in_hand.gives_back();
-    let all = [1, 2, 3].map(|id| (id, Ended::GivesBack));
-    assert_eq!((stage.keeper.ended(), in_hand.is_empty()), (all.into(), true));
+    let both = [1, 2].map(|id| (id, Ended::GivesBack));
+    assert_eq!((stage.keeper.ended(), in_hand.is_empty()), (both.into(), true));
     let news = timeout(ms(100), in_hand.news()).await;
     assert!(news.is_err(), "it has nothing to hear of");
 }
