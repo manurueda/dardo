@@ -594,10 +594,16 @@ dependencies = [
 name = "dardo-director"
 version = "0.0.0"
 dependencies = [
+ "async-stream",
+ "dardo-director",
+ "dardo-gate",
  "dardo-kernel",
+ "dardo-lines",
  "dardo-list",
  "dardo-text",
+ "dardo-writer",
  "futures-util",
+ "serde",
  "serde_json",
  "tokio",
 ]
