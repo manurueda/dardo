@@ -670,8 +670,13 @@ impl Asked {
             *length += len(&said.words);
             (*length <= MAX_WORDS).then_some(())
         });
-        // The last one stays, however long it is.
-        let kept = too_old.count().max(1);
+        // The last one stays, however long it is. With a list each sentence comes by itself, and all of what they want now
+        // does.
+        let stays = match self.has_a_list() {
+            true => request(&said).len(),
+            false => 1,
+        };
+        let kept = too_old.count().max(stays);
         let old = said.len() - kept;
         said.drain(..old);
     }
@@ -775,7 +780,6 @@ impl Asked {
     }
 
     /// For lines that have a cause of their own, and are for the entry that this one is for now.
-    #[cfg_attr(not(test), expect(dead_code, reason = "no hand works from the list yet"))]
     pub fn beside(&self, cause: Cause) -> Rc<Asked> {
         let works = Works {
             who: Who::Quick,
@@ -789,31 +793,32 @@ impl Asked {
     }
 
     /// The lines from now on are for this entry. `None`: for nothing on the list, and then none of them has to wait.
-    #[cfg_attr(not(test), expect(dead_code, reason = "no hand works from the list yet"))]
     pub fn works_for(&self, entry: Option<Id>) {
         self.works.id.set(entry);
     }
 
+    /// Whether they are for one. The words of a step are those of the model that wrote the list: whoever makes an order of
+    /// them has no wish of the user in it.
+    pub fn is_for_an_entry(&self) -> bool {
+        self.works.entry().is_some()
+    }
+
     /// Whether what nobody can take back may go out.
-    #[cfg_attr(not(test), expect(dead_code, reason = "no hand works from the list yet"))]
     pub fn has_finished(&self) -> bool {
         self.works.entry().is_none_or(|(list, id)| list.has_finished(id))
     }
 
     /// Whether there is a list: then the app keeps what was there before a line.
-    #[cfg_attr(not(test), expect(dead_code, reason = "no hand works from the list yet"))]
     pub fn has_a_list(&self) -> bool {
         self.works.list.is_some()
     }
 
     /// The number of the order that the entry belongs to. 0: there is none.
-    #[cfg_attr(not(test), expect(dead_code, reason = "no hand works from the list yet"))]
     pub fn order(&self) -> u32 {
         self.works.entry().map_or(0, |(list, id)| list.order(id))
     }
 
     /// A line goes to the app now. `verb`: its name.
-    #[cfg_attr(not(test), expect(dead_code, reason = "no hand works from the list yet"))]
     pub fn runs(&self, line: LineId, verb: &'static str) -> UnderWay {
         UnderWay {
             works: self.works.clone(),
@@ -841,7 +846,6 @@ pub struct UnderWay {
 
 impl UnderWay {
     /// The app says what came of it. `on`: what it was done in, if anybody knows. `ok`: it did what it says.
-    #[cfg_attr(not(test), expect(dead_code, reason = "no hand works from the list yet"))]
     pub fn ends(mut self, on: Option<String>, ok: bool) {
         (self.on, self.ok) = (on, ok);
     }
@@ -864,7 +868,7 @@ impl Drop for UnderWay {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use std::slice;
     use std::time::Duration;
 
@@ -1471,14 +1475,39 @@ mod tests {
         assert_eq!(Asked::once(task.clone()).cause(), task);
     }
 
+    /// Where there is a list, each of their sentences comes by itself.
+    #[test]
+    fn all_of_an_order_counts_however_long_it_is() {
+        const FIRST: &str = "delete the old notes";
+        const MORE: &str = "and look for a train to the coast that leaves before nine";
+        for (asked, counts) in [(with_a_list().0, true), (Asked::default(), false)] {
+            asked.hear("read my mail", true, false);
+            asked.hear(FIRST, true, false);
+            assert!(asked.in_their_words().unwrap().all.starts_with("read my mail"));
+            for _ in 0..20 {
+                // Also while they are in the middle of the next one.
+                asked.hear("and look", false, true);
+                asked.hear(MORE, true, true);
+            }
+            let Theirs { all, now, .. } = asked.in_their_words().unwrap();
+            let kept = now.lines().count();
+            assert_eq!(all, now, "what was before it goes first");
+            assert_eq!((now.starts_with(FIRST), kept > 20), (counts, counts), "{kept}");
+            // They want something else, and then it is old.
+            asked.hear("open the calendar", true, false);
+            assert_eq!(asked.in_their_words().unwrap().now, "open the calendar");
+            assert!(asked.said.borrow().len() < 20);
+        }
+    }
+
     /// An entry that they typed, so they have finished with it.
-    const TYPED: Id = 3;
+    pub const TYPED: Id = 3;
     /// One that they still talk of.
-    const SAID: Id = 4;
+    pub const SAID: Id = 4;
 
     /// A list with those two, and what it was told of their lines.
     #[derive(Default)]
-    struct FakeWork(RefCell<Vec<(Id, Did)>>);
+    pub struct FakeWork(pub RefCell<Vec<(Id, Did)>>);
 
     impl Work for FakeWork {
         fn next(&self, _: Hand) -> LocalBoxFuture<'_, Vec<Given>> {
@@ -1507,7 +1536,7 @@ mod tests {
     }
 
     /// A conversation that works from a list, that list, and whoever counts.
-    fn with_a_list() -> (Asked, Rc<FakeWork>, Rc<Kept>) {
+    pub fn with_a_list() -> (Asked, Rc<FakeWork>, Rc<Kept>) {
         let (list, notes) = (Rc::new(FakeWork::default()), Rc::new(Kept::default()));
         (Asked::new(Some(list.clone()), notes.clone()), list, notes)
     }
@@ -1571,6 +1600,7 @@ mod tests {
                 (has_finished, order),
                 "{entry:?}"
             );
+            assert_eq!(asked.is_for_an_entry(), entry.is_some());
         }
         let without: [Rc<Asked>; 3] = [
             Rc::default(),
@@ -1583,6 +1613,7 @@ mod tests {
                 (asked.has_a_list(), asked.has_finished(), asked.order()),
                 (false, true, 0)
             );
+            assert!(!asked.is_for_an_entry(), "their words are their own");
         }
     }
 
