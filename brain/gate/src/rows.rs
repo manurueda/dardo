@@ -9,6 +9,7 @@ use regex::{Captures, Regex};
 
 use crate::reading::normalize;
 use crate::spoken::{pattern, plain, whole, without_signs};
+use crate::word_tables as tables;
 
 /// The English that people mix into every language: "ok, danke", "nein, stop".
 const OK: &str = "ok|okay";
@@ -28,6 +29,13 @@ pub static DONE: LazyLock<Rows> = LazyLock::new(|| Rows::of(|row| vec![row.done]
 /// Neither a yes nor a no.
 pub static THANKS: LazyLock<Rows> = LazyLock::new(|| Rows::of(|row| vec![row.thanks], |_| vec![]));
 pub static NO: LazyLock<Rows> = LazyLock::new(|| Rows::of(|row| vec![STOP, row.stop, row.cancel, row.no], beside_a_no));
+/// A no only to a line that waits for them.
+pub static ESCAPE: LazyLock<Rows> = LazyLock::new(|| {
+    Rows::of(
+        |_| vec![tables::ESCAPE, tables::ESCAPE_ELSEWHERE],
+        |row| vec![OK, STOP, row.stop, row.cancel, row.no, row.thanks],
+    )
+});
 /// They want no more questions, and nothing else, or a yes: "ja, frag nicht mehr".
 static ASKS_NOTHING: LazyLock<Rows> =
     LazyLock::new(|| Rows::of(|row| vec![row.yes_to_all, row.ask_no_more], beside_a_no));

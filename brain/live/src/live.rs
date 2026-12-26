@@ -7,6 +7,7 @@ use std::pin::pin;
 use std::rc::Rc;
 use std::time::Duration;
 
+use dardo_gate::says_escape;
 use dardo_kernel::job::unless;
 use dardo_kernel::online::Online;
 use dardo_kernel::phrases::Phrases;
@@ -300,7 +301,10 @@ impl Talk {
             seen.stays_or_goes(words) || is_for_it && !is_stop(words) && !is_mute(words)
         };
         let goes_on = self.goes_on();
-        if !goes_on && self.user.answers(&said, is_answer) {
+        // Whatever the model has asked them, "escape" is for the card that they see.
+        let is_escape = |words: &String| says_escape(self.desk.means(words).as_ref().unwrap_or(words));
+        let may_answer_a_line = !goes_on || said.as_ref().is_ok_and(is_escape);
+        if may_answer_a_line && self.user.answers(&said, is_answer) {
             return None;
         }
         self.desk.note(Note::Silent(self.sounds.ears.quiet_since));
@@ -554,8 +558,9 @@ impl Talk {
                         let Some(line) = &line else {
                             return false;
                         };
-                        // The work goes on without what they do not want to do themselves. Any
-                        // other no is for the model, too: it may be about the rest of it.
+                        // The work goes on without what they do not want to do themselves, and
+                        // without the line after an "escape". Any other no is for the model,
+                        // too: it may be about the rest of it.
                         let still_waits = now.as_ref().is_some_and(|now| now.is_same(line));
                         let stops = is_stop(words) || is_cancel(words) || is_mute(words);
                         line.stays_or_goes(words) || still_waits && line.leaves_it(words) && !stops

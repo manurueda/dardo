@@ -619,6 +619,21 @@ async fn what_they_say_while_it_counts_down_stops_it_and_is_heard() {
     }
 }
 
+/// It takes the card away, and no key goes to what is behind it. Where nothing waits it is the key.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn escape_is_a_no_to_a_line_and_a_key_where_none_waits() {
+    for spoken in [false, true] {
+        let model = ScriptedModel::new(["press cmd+q\n", "done \"all right\"\n"]);
+        let world = World::with(json!({"mode": "background"}), model, judged_by_words());
+        world.types("tidy up", false).await;
+        assert!(world.waits().is_some_and(|(_, by_itself)| !by_itself));
+        world.types("escape", spoken).await;
+        assert_eq!((world.waits(), world.app.lines()), (None, vec![]), "{spoken}");
+        world.types("escape", spoken).await;
+        assert_eq!(world.app.lines(), ["press escape"], "{spoken}");
+    }
+}
+
 fn cancelling(mode: &str) -> Value {
     json!({"mode": mode, "capabilities": ["cancel"]})
 }
