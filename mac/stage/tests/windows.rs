@@ -1159,9 +1159,10 @@ mod windows {
                 let mut world = World::new(marker);
                 world.label(Label::Working, 0);
                 shows(&mut world);
-                // By then the companion has its own.
-                world.frame(AWAY, 800);
-                world.frame(AWAY, 1000);
+                // By then the companion has its own, and the bar has come down.
+                for ms in [0, 800, 1000] {
+                    world.frame(AWAY, ms);
+                }
                 let on = area_of(&world.window_at(level), MAIN).center();
                 for (pointer, is_posted, ms, share, goes_on) in [
                     (AWAY, false, 1000, 0.0, false),
