@@ -12,11 +12,15 @@ use dardo_live::Listed;
 use super::undo::takes_back;
 use super::workplace::Workplace;
 
-/// The one list of this session. `None`: Dardo begins when they are silent, as it always does for an app that is not of
-/// this program.
+/// Whether this session has one. An app that is not of this program never has.
+pub fn is_there(place: &Workplace) -> bool {
+    place.config.works_while_talking && place.terms.ours
+}
+
+/// The one list of this session. `None`: Dardo begins when they are silent, as it always does.
 pub fn of_session(place: &Workplace) -> Option<Listed> {
     let config = &place.config;
-    (config.works_while_talking && place.terms.ours).then(|| {
+    is_there(place).then(|| {
         // They will talk soon, and the first line that may begin early waits for no pattern then.
         thread::spawn(warm);
         let keeper = Keeper::new(Helpers::default(), Rc::new(NoScouts), Rc::new(NoNotes), of_words);
