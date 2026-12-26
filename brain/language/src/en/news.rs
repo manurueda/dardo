@@ -41,7 +41,7 @@ const VERSIONS: &[Version] = &[
         date: on(2026, 12, 26),
         new: &[],
         better: &[
-            "Claude no longer sees cards or passwords in the windows behind",
+            "Claude no longer sees cards or passwords in windows behind",
             "Your tick at “I’m not a robot” counts in a window behind, too",
         ],
     },
