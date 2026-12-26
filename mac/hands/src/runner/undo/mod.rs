@@ -25,6 +25,7 @@ use self::text::Words;
 use super::Runner;
 use crate::brake::Ticket;
 use crate::order::{Action, Order, Refusal, Scope, Target};
+use crate::question::asked_by;
 
 /// An element, compared by which one it is.
 #[derive(Clone)]
@@ -241,14 +242,27 @@ impl OnMac<'_> {
         let done = self.runner.run(&Order::Act(action), &scope, self.ticket);
         let asks = |refused: &Refusal| refused.error == NotDone::AsksFirst.as_str();
         let done = match done {
-            Err(refused) if asks(&refused) => {
-                let _ = self.runner.run(&Order::Cancel { any: false }, &scope, self.ticket);
-                Err(self.stays(Stays::AppAsks))
-            }
+            Err(refused) if asks(&refused) => Err(self.hears_no(app)),
             done => done.map(drop).map_err(|_| self.stays(Stays::DidNotWork)),
         };
         self.runner.app = goes_on;
         done
+    }
+
+    /// What the app asks before it does that hears a no, in front or behind. With a field
+    /// in it, it stays: something can be written there.
+    fn hears_no(&mut self, app: Process) -> Stays {
+        if let Some(scope) = self.only_in(app).filter(|_| self.runner.is_front(app)) {
+            let _ = self.runner.run(&Order::Cancel { any: false }, &scope, self.ticket);
+        } else if let Ok(Some(question)) = asked_by(&self.runner.desk.glance(app.pid))
+            && !question.may_hold_a_text()
+            && let Some(no) = question.button
+            && self.ticket.holds()
+        {
+            // That order is only for the app in front.
+            no.perform("AXPress");
+        }
+        self.stays(Stays::AppAsks)
     }
 
     /// `None`: it has ended.

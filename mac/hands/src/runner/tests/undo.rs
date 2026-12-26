@@ -164,14 +164,15 @@ fn an_app_that_did_not_run_ends_again() {
     world.desk.quit(CHAT);
     world.chat_opens();
     let desk = world.desk.clone();
-    world.mac.quits(move |app| desk.quit(app));
-    let (desk, mut has_started) = (world.desk.clone(), false);
-    world.mac.then(move || match std::mem::replace(&mut has_started, true) {
-        true => desk.bring_forward(NOTES),
-        false => {
-            desk.open_app(CHAT, "Chat", "org.example.chat");
-            desk.open_window(CHATS, CHAT, WINDOW);
-        }
+    world.mac.quits(move |app| {
+        desk.quit(app);
+        // macOS calls the next one forward.
+        desk.bring_forward(NOTES);
+    });
+    let desk = world.desk.clone();
+    world.mac.then(move || {
+        desk.open_app(CHAT, "Chat", "org.example.chat");
+        desk.open_window(CHATS, CHAT, WINDOW);
     });
     kept(&mut world, "1", Order::Open("Chat".into()), &drive()).unwrap();
     let taken = take_back(&mut world, &["1"], Mode::Drive);

@@ -499,27 +499,36 @@ fn no_key_goes_out_for_a_tab_that_is_gone_or_that_nobody_knows() {
 /// Whether to leave it, with something written in it.
 #[test]
 fn a_page_that_asks_first_stays_and_hears_a_no() {
-    let mut world = world();
-    let of = |address: &str| Attribute::Text(address.into());
-    let shown = window("Trains", &[]).with("AXDocument", of(INBOX));
-    has(&world, NOTES, from_ref(&shown));
-    let page = One::Page {
-        app: app(&world, NOTES),
-        window: Same(shown.clone()),
-        tab: None,
-    };
-    let before = look(&mut world, &page);
-    let shown = shown.with("AXDocument", of(NEWS));
-    let no = answer("Cancel");
-    let question = FakeElement::new("AXSheet").around(from_ref(&no));
-    let question = question.with("AXCancelButton", Attribute::Element(no.clone()));
-    let asked = question.clone();
-    once_told(&no, move || asked.forget());
-    world
-        .sent
-        .after(EVENTS, move || drop(shown.clone().around(from_ref(&question))));
-    assert_eq!(put(&mut world, &page, &before), Err(Stays::AppAsks));
-    assert_eq!((no.done(), world.keys().len()), (vec!["AXPress".to_owned()], 2));
+    for is_behind in [false, true] {
+        let mut world = world();
+        if is_behind {
+            world.show_chat();
+        }
+        let of = |address: &str| Attribute::Text(address.into());
+        let shown = window("Trains", &[]).with("AXDocument", of(INBOX));
+        has(&world, NOTES, from_ref(&shown));
+        let page = One::Page {
+            app: app(&world, NOTES),
+            window: Same(shown.clone()),
+            tab: None,
+        };
+        let before = look(&mut world, &page);
+        let shown = shown.with("AXDocument", of(NEWS));
+        let no = answer("Cancel");
+        let question = FakeElement::new("AXSheet").around(from_ref(&no));
+        let question = question.with("AXCancelButton", Attribute::Element(no.clone()));
+        let asked = question.clone();
+        once_told(&no, move || asked.forget());
+        world
+            .sent
+            .after(EVENTS, move || drop(shown.clone().around(from_ref(&question))));
+        assert_eq!(
+            put(&mut world, &page, &before),
+            Err(Stays::AppAsks),
+            "behind: {is_behind}"
+        );
+        assert_eq!((no.done(), world.keys().len()), (vec!["AXPress".to_owned()], 2));
+    }
 }
 
 #[test]
