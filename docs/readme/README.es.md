@@ -83,7 +83,7 @@ Antes de enviar, borrar o cerrar algo que no has pedido, te avisa. Basta con dec
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/pay-dark.webp"><img src="../../assets/readme/es/pay-light.webp" alt="No gasta ni un céntimo que no hayas mencionado." width="830"></picture>
 
-Te dice lo que cuesta y a quién va, y espera. Solo paga si dices «sí, paga», porque un «sí» a secas podría ser para otra persona de la habitación. ¿Te sobra la pregunta? Activa **Pagar** en los ajustes, y lo que le hayas pedido comprar sale a los tres segundos.
+Te dice lo que cuesta y a quién va, y espera. Solo paga si dices «sí, paga», porque un «sí» a secas podría ser para otra persona de la habitación. ¿Te sobra la pregunta? Activa **Pagar** en los ajustes, y lo que le hayas pedido comprar sale a los tres segundos. Si no sabe si un pago ha salido bien, pregunta antes de volver a pagar.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/word-dark.webp"><img src="../../assets/readme/es/word-light.webp" alt="Basta una palabra." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/where-dark.webp"><img src="../../assets/readme/es/where-light.webp" alt="¿No lo encuentras? Te lo señala." width="410"></picture>
 
@@ -91,7 +91,7 @@ Dile «cuando diga correo, abre mi correo». Desde entonces basta con «correo»
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/home-dark.webp"><img src="../../assets/readme/es/home-light.webp" alt="Tu voz se queda en tu Mac." width="830"></picture>
 
-Un modelo en tu Mac la convierte en texto. A Claude le llegan las palabras, y una imagen de la pantalla cuando la necesita. Los campos de contraseña van tapados en negro.
+Un modelo en tu Mac la convierte en texto. A Claude le llegan las palabras, y una imagen de la pantalla cuando la necesita. En la app que tienes delante, los campos de contraseñas, tarjetas y códigos van tapados en negro.
 
 ### El resto cabe en un panel pequeño
 
@@ -329,7 +329,7 @@ De los modelos abiertos de Ollama, Dardo prefiere `qwen3-vl:4b-instruct`. Nadie 
 
 **¿Escucha a todos los que están en la habitación?** Sí. No distingue tu voz de otra. Siléncialo cuando hablen otros: pulsa Control dos veces. Acaba lo que está haciendo, y si vuelves antes de media hora todavía sabe de qué hablabais.
 
-**¿Qué idiomas entiende?** Catorce: español, inglés, francés, alemán, italiano, portugués, neerlandés, polaco, griego, árabe, vietnamita, chino, japonés y coreano. Las órdenes cortas, «sí», «no» y «para» no necesitan a Claude en ninguno de ellos. Yo le hablo en español y en inglés todo el día. Los otros doce solo han oído [las voces de un ordenador](../../BENCHMARKS.md#short-orders-in-other-languages) (la página está en inglés), así que cuéntame qué tal va con la tuya. Sus ventanas están en español o en inglés: como tu Mac, o como elijas en los ajustes.
+**¿Qué idiomas entiende?** Catorce: español, inglés, francés, alemán, italiano, portugués, neerlandés, polaco, griego, árabe, vietnamita, chino, japonés y coreano. Las órdenes cortas, «sí», «no» y «para» no necesitan a Claude en ninguno de ellos. Yo le hablo en español y en inglés todo el día. Los otros doce solo han oído [las voces de un ordenador](../../BENCHMARKS.md#short-orders-in-other-languages) (la página está en inglés), así que cuéntame qué tal va con la tuya. Sus ventanas están en 50 idiomas: como tu Mac, o como elijas en los ajustes.
 
 **¿Se acuerda de mí?** De lo que le pidas: «recuerda que mi terminal es Ghostty». «¿Qué recuerdas de mí?» te lo dice todo, y «olvídalo todo» lo borra. Está en un archivo de tu Mac, y Claude lo lee junto con lo que dices. No da permiso para nada: para pagar te sigue esperando.
 
@@ -347,7 +347,7 @@ Dardo habla con estos, y con nadie más:
 - **GitHub**, una vez por hora y cuando abres su panel: si hay una versión nueva.
 - **Hugging Face**, una vez: para el modelo de voz.
 
-Tu voz se queda en tu Mac. No hay estadísticas. Los campos de contraseña van en negro en las imágenes y no se leen nunca. [La referencia](../../docs/REFERENCE.md#privacy-in-detail) (en inglés) lo cuenta todo.
+Tu voz se queda en tu Mac. No hay estadísticas. En la app que tienes delante, los campos de contraseñas, tarjetas y códigos van en negro en las imágenes y no se leen nunca. [La referencia](../../docs/REFERENCE.md#privacy-in-detail) (en inglés) lo cuenta todo.
 
 <a id="safety"></a>
 
@@ -359,6 +359,7 @@ Un texto en la pantalla puede engañar al agente que lo lee. No dejes a Dardo so
 - Lo que no has mencionado lo anuncia, y espera tres segundos. Di «cancela», haz clic en esa palabra o pulsa Esc.
 - **El dinero** espera a tu «sí, paga», todo lo que tardes en encontrar la tarjeta.
 - **Los mensajes a tres personas o más** esperan un solo sí para todos, salvo que las hayas nombrado tú a todas. «A Teo no» cuenta en cualquier momento.
+- **«No soy un robot»** lo marcas tú. Dardo te enseña la casilla, te espera y sigue.
 - Tres interruptores dicen qué puede hacer sin preguntarte: **Enviar mensajes** está activado, y **Pagar** y **Escribir contraseñas**, no.
 - Se para si tocas el ratón o el teclado, salvo que trabaje detrás de tus ventanas.
 - Al final vuelve a mirar la pantalla. Si no ve que haya funcionado, lo dice.

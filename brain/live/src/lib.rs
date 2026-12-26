@@ -28,11 +28,14 @@ mod still;
 mod targets;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;
+mod theirs;
+mod thinking;
 mod tools;
 mod user;
 mod waiting;
 
 pub use app_asks::{after_the_end, is_meant};
+pub use command::LOOK_AT_IT;
 pub use desk::{ActingTurn, Adds, Before, Delegated, Desk, NOT_UNDERSTOOD, News, Note, Order, Ordered, Since};
 pub use errand::Errand;
 pub use eyes::{Act, Eyes};
@@ -47,4 +50,5 @@ pub use plan::{End, Plan, Step};
 pub use prompt::{Reaches, for_computer, for_space, instructions};
 pub use reply::asks;
 pub use targets::Targets;
+pub use theirs::THEIRS_LASTS;
 pub use tools::{AFTER_A_FAILURE, BUSY, Tools};

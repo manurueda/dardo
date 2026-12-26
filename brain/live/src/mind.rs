@@ -33,6 +33,7 @@ use crate::kept::Kept;
 use crate::plan::still_on_it;
 use crate::reply::{BROKEN_OFF, Halt, Limits, Reply, asks, read, run};
 use crate::sight::Sight;
+use crate::thinking::Thinking;
 use crate::tools::Tools;
 use crate::user::Request;
 use crate::waiting::Waiting;
@@ -68,6 +69,8 @@ const WAIT: &str = "What they say comes next. Reply with exactly: .";
 const NOT_SHOWN: &str = "[Dardo note] What you wrote to the user after that was not shown to them.";
 /// The same, when what it had sent was not read.
 const NOT_TOLD: &str = "What you wrote to them was not shown.";
+/// Why they must not hear yet that something is paid.
+const PAYS_UNSEEN: &str = "Nobody has seen yet what came of that payment.";
 /// Why nothing is open, for the model that says it is.
 const STILL_IN_THE_TERMINAL: &str = "The terminal is still in front after your click. Unless what they want is in it, \
                                      nothing opened: open a file by its path and a page by its link, as in open \
@@ -102,6 +105,7 @@ pub struct Mind {
     pub done: Option<String>,
     /// It does nothing now, for the user to look.
     pub gives_time: Rc<Cell<bool>>,
+    pub thinking: Rc<Thinking>,
     pub tools: Tools,
     eyes: Eyes,
     /// Whether the model can be reached.
@@ -156,7 +160,14 @@ impl Answer {
 }
 
 impl Mind {
-    pub fn new(model: Box<dyn Conversation>, tools: Tools, eyes: Eyes, online: Online, most_steps: usize) -> Mind {
+    pub fn new(
+        model: Box<dyn Conversation>,
+        tools: Tools,
+        eyes: Eyes,
+        online: Online,
+        thinking: Rc<Thinking>,
+        most_steps: usize,
+    ) -> Mind {
         tools.are_for(model.name(), model.space());
         Mind {
             model,
@@ -164,6 +175,7 @@ impl Mind {
             kept: Kept::default(),
             done: None,
             gives_time: Rc::default(),
+            thinking,
             tools,
             eyes,
             online,
@@ -339,7 +351,7 @@ impl Mind {
     ) -> Result<Answer, ModelError> {
         let (mut acted, mut recheck) = (None, true);
         // What it was told already of what is not done.
-        let (mut owed, mut full) = (usize::MAX, None);
+        let (mut owed, mut full, mut pays) = (usize::MAX, None, false);
         let (mut circles, mut obstacles) = (Circles::default(), Obstacles::default());
         let mut waiting = Waiting::default();
         for step in 0..self.most_steps {
@@ -395,6 +407,11 @@ impl Mind {
                     };
                     Some(format!("{} {then}", still_on_it(&left)))
                 }
+                // Once: an app may keep the screen back.
+                None if !pays && self.pays_unseen() => {
+                    pays = true;
+                    Some(PAYS_UNSEEN.into())
+                }
                 // Once of each.
                 None if through.is_some() && through != full => {
                     full = through;
@@ -426,7 +443,9 @@ impl Mind {
             if reply.only_waits() {
                 // A noise breaks nothing off.
                 self.gives_time.set(true);
+                self.thinking.waits(waiting.is_long());
                 let seen = waiting.goes_on(&self.eyes, &self.sight).await;
+                self.thinking.waits(false);
                 self.gives_time.set(false);
                 let Some(seen) = seen else {
                     return Ok(Answer::Blocked(Obstacle::NeverComes));
@@ -507,9 +526,11 @@ impl Mind {
         }
         // A noise breaks nothing off.
         self.gives_time.set(true);
+        self.thinking.waits(true);
         // It stops at what nobody reads any more.
         let _ = self.model.ready().await;
         self.online.comes().await;
+        self.thinking.waits(false);
         self.gives_time.set(false);
     }
 
@@ -534,6 +555,11 @@ impl Mind {
         let is_up = || !self.tools.is_in_a_terminal();
         let is_open = self.eyes.is_so_within(act, OPENS_WITHIN, is_up).await;
         (!is_open).then_some(STILL_IN_THE_TERMINAL)
+    }
+
+    /// It tells them something after a line that pays, and has not looked since.
+    fn pays_unseen(&self) -> bool {
+        self.reply.borrow().speaks() && self.tools.is_paying()
     }
 
     /// What an app asks that the model knows nothing of, when the reply ends the

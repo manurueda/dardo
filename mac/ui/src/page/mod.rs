@@ -48,8 +48,11 @@ pub struct Row {
     /// The path of a small one. The row is that, and has no words.
     pub picture: Option<String>,
     pub style: Style,
-    /// A sentence goes on in the next line. Anything else is cut.
+    /// They are a sentence: the row is as high as its lines.
     pub wraps: bool,
+    /// They are the user's, or have the one line of a title: what has no room there is
+    /// cut. All others go on in the next line, for another language has longer ones.
+    pub is_cut: bool,
     /// Small, at the right, before the controls. On the window itself it goes
     /// on after the words.
     pub note: String,
@@ -164,7 +167,7 @@ pub fn heading(words: impl Into<String>) -> Row {
 pub fn head(words: impl Into<String>) -> Row {
     Row {
         style: Style::Title,
-        ..line(words).loose()
+        ..line(words).loose().cut()
     }
 }
 
@@ -192,18 +195,24 @@ impl Row {
         self
     }
 
-    /// On a line that nobody can click.
+    /// On one line, that nobody can click.
     pub fn keyed(self, keys: Keys, then: impl Into<String>, texts: &Texts) -> Row {
         let heard = keys.words(texts);
         Row {
             keys: Some((keys, heard)),
             then: then.into(),
-            ..self
+            ..self.cut()
         }
     }
 
     pub fn wrapped(self) -> Row {
         Row { wraps: true, ..self }
+    }
+
+    /// Its words stay on one line.
+    pub fn cut(self) -> Row {
+        let is_cut = true;
+        Row { is_cut, ..self }
     }
 
     pub fn apart(self) -> Row {

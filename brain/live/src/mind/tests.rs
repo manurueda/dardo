@@ -7,6 +7,7 @@ mod list;
 mod messages;
 mod procedure;
 mod screen;
+mod theirs;
 
 use super::*;
 use crate::desk::News;
@@ -17,7 +18,7 @@ use crate::reply::{MAX_COMMANDS, TOO_LONG};
 use crate::testing::{World, button, marked, view};
 use dardo_kernel::testing::{Reply as Script, ScriptedModel};
 use dardo_language::ENGLISH;
-use dardo_lines::{Area, Element, quote};
+use dardo_lines::{Area, Element, Point, quote};
 use dardo_planner::{How, Posted};
 use dardo_protocol::brain::Unread;
 use futures_util::future::join;
@@ -39,6 +40,7 @@ fn mind(world: &World, model: &Rc<ScriptedModel>) -> Mind {
         tools,
         world.eyes(),
         world.online.clone(),
+        Thinking::new(world.desk.clone()),
         STEPS,
     )
 }

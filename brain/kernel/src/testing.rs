@@ -62,6 +62,8 @@ pub struct Sent {
 pub struct ScriptedModel {
     replies: RefCell<VecDeque<Reply>>,
     pub sent: RefCell<Vec<Sent>>,
+    /// All pictures that it was sent.
+    pub pictures: RefCell<Vec<Rc<Frame>>>,
     pub space: Space,
     /// Each request to it is counted.
     pub is_paid: Cell<bool>,
@@ -99,6 +101,8 @@ impl ScriptedModel {
         messages: Vec<Message>,
         timing: &'a StreamTiming,
     ) -> LocalBoxStream<'a, Result<String, ModelError>> {
+        let shown = messages.iter().flat_map(|message| &message.images);
+        self.pictures.borrow_mut().extend(shown.cloned());
         let images = messages.iter().map(|message| message.images.len()).sum();
         self.sent.borrow_mut().push(Sent { messages, images });
         let reply = self.replies.borrow_mut().pop_front().unwrap_or_default();

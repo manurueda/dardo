@@ -79,9 +79,9 @@ const SHORT_CROSS: f64 = 18.0;
 const APART: f64 = 13.0;
 /// Of a part, at most. It has fewer where they would not all fit on the display.
 const LINES: usize = 2;
-/// Of a step. It can be a message with the name of whoever gets it, and the user says yes to the
-/// words that they see.
-const OF_A_STEP: usize = 3;
+/// Of a step, and of what is new. A step can be a message with the name of whoever gets it, and the
+/// user says yes to the words that they see. What is new can have what to say in two languages.
+const AT_LENGTH: usize = 3;
 
 pub(crate) struct Checklist {
     pub plate: Plate,
@@ -139,8 +139,8 @@ impl Checklist {
                 .collect()
         };
         let most = match list.kind {
-            Kind::Steps => OF_A_STEP,
-            Kind::Short | Kind::Theirs | Kind::News { .. } => LINES,
+            Kind::Steps | Kind::News { .. } => AT_LENGTH,
+            Kind::Short | Kind::Theirs => LINES,
         };
         let mut entries = set(most);
         for fewer in (1..most).rev() {

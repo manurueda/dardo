@@ -11,9 +11,9 @@ use dardo_kernel::job::Job;
 use dardo_lines::Button;
 use dardo_protocol::brain::{
     self, ClientEvent, ClientState, CommandResult, ConfirmReply, Incoming, InkShape, InputAudioEnd, InputNack,
-    InputTextAppend, LiveStart, Unread, encode_brain,
+    InputTextAppend, LiveStart, Paid, Unread, encode_brain,
 };
-use dardo_protocol::{NackScope, NotDone, Say};
+use dardo_protocol::{NackScope, NotDone, Payment, Say};
 use dardo_system::testing::{FakeDesk, FakeElement};
 use dardo_system::{Attribute, Display, Element as _, Handle, OwnWindows, Point, Process};
 use serde_json::{Value, json};
@@ -39,6 +39,7 @@ struct World {
     sent: FakePoster,
     workspace: FakeWorkspace,
     busy: Rc<Cell<bool>>,
+    stops: Rc<Cell<Stops>>,
     work: Job<()>,
 }
 
@@ -76,13 +77,16 @@ impl World {
             Rc::new(Hands::start(make).unwrap())
         };
         let (app, brain) = Connection::pair();
-        let busy = Rc::new(Cell::new(false));
+        let (busy, stops) = (Rc::new(Cell::new(false)), Rc::<Cell<Stops>>::default());
         let devices = Devices {
             desk: desk.clone(),
             hands: hands.clone(),
             heed: Box::new({
-                let busy = busy.clone();
-                move |is_busy| busy.set(is_busy)
+                let (busy, stops) = (busy.clone(), stops.clone());
+                move |now| {
+                    busy.set(now != Stops::Nothing);
+                    stops.set(now);
+                }
             }),
         };
         let (session, told) = Session::open(Plan::of(&settings), app.told, devices);
@@ -102,6 +106,7 @@ impl World {
             sent,
             workspace,
             busy,
+            stops,
             work,
         }
     }
@@ -542,8 +547,10 @@ async fn when_the_user_takes_over_everything_lets_go_until_the_brain_has_stopped
     assert!(!world.busy.get());
     world.state(|state| state.held.is_empty()).await;
     world.label(Label::Paused);
-    let asks =
-        told!(world, news @ (Told::Asks { .. } | Told::Label(Label::Paused)) => matches!(news, Told::Asks { .. }));
+    let asks = told!(
+        world,
+        news @ (Told::Asks { .. } | Told::Label { label: Label::Paused, .. }) => matches!(news, Told::Asks { .. })
+    );
     assert!(!asks, "nobody waits for that answer");
     // At rest there is nothing to wait for.
     world.session.stop(NackScope::Escape);
@@ -584,10 +591,10 @@ async fn the_user_can_interrupt_only_what_would_get_in_their_way() {
     ] {
         let mut world = World::new(|settings| settings.mode = mode);
         world.label(Label::Thinking);
-        told!(world, Told::Label(Label::Thinking) => ());
+        told!(world, Told::Label { label: Label::Thinking, .. } => ());
         assert_eq!(world.busy.get(), expected, "{mode:?}");
         world.label(Label::Asking);
-        told!(world, Told::Label(Label::Asking) => ());
+        told!(world, Told::Label { label: Label::Asking, .. } => ());
         assert!(!world.busy.get(), "they answer with the same mouse");
         if mode == Mode::Drive {
             world.line("c_1", "hold shift");
@@ -595,6 +602,23 @@ async fn the_user_can_interrupt_only_what_would_get_in_their_way() {
             assert!(world.busy.get(), "their click would be another one");
         }
     }
+}
+
+/// That is so after each sentence of theirs, and they use their Mac all the while.
+#[tokio::test(flavor = "local")]
+async fn while_the_model_thinks_about_what_they_said_they_interrupt_nothing() {
+    let mut world = World::new(|_| {});
+    let thinks = |label: Label| json!({"label": label.as_str(), "thinks": true});
+    world.says(ev::LABEL_UPDATED, thinks(Label::Listening));
+    let told = told!(world, Told::Label { label, thinks } => (label, thinks));
+    assert_eq!((told, world.busy.get()), ((Label::Listening, true), false));
+    world.label(Label::Working);
+    let told = told!(world, Told::Label { label, thinks } => (label, thinks));
+    assert_eq!((told, world.busy.get()), ((Label::Working, false), true));
+    // What a job thinks about they can interrupt, as ever.
+    world.says(ev::LABEL_UPDATED, thinks(Label::Thinking));
+    let told = told!(world, Told::Label { label, thinks } => (label, thinks));
+    assert_eq!((told, world.busy.get()), ((Label::Thinking, false), true));
 }
 
 #[tokio::test(flavor = "local")]
@@ -605,7 +629,7 @@ async fn a_question_waits_for_the_user() {
     world.label(Label::Asking);
     world.says(ev::CONFIRM_REQUEST, ask("ask_1"));
     let asked = told!(world, Told::Asks { about, by_itself, pays, .. } => (about, by_itself, pays));
-    assert_eq!(asked, ("Send it".into(), false, false));
+    assert_eq!(asked, ("Send it".into(), false, None));
     world.session.answer(true);
     world.session.answer(false);
     let expected = ConfirmReply {
@@ -635,18 +659,118 @@ async fn a_question_waits_for_the_user() {
 async fn a_question_about_money_has_no_end() {
     let mut world = World::new(|_| {});
     world.seen().await;
-    for (more, seconds) in [
-        (json!({}), Some(60)),
-        (json!({"pays": true}), None),
-        (json!({"pays": true, "by_itself": true}), Some(60)),
-    ] {
-        let mut asked = json!({"confirm_id": "ask_1", "summary": "Pay it", "countdown_s": 60.0});
+    let coffee = Payment {
+        amount: Some("18,40 €".into()),
+        to: Some("Tostado".into()),
+        what: None,
+    };
+    for (n, (more, seconds, pays)) in [
+        (json!({}), Some(60), None),
+        (json!({"pays": true}), None, Some(Payment::default())),
+        (json!({"pays": true, "payment": coffee}), None, Some(coffee.clone())),
+        (
+            json!({"pays": true, "payment": coffee, "by_itself": true}),
+            Some(60),
+            Some(coffee.clone()),
+        ),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let mut asked = json!({"confirm_id": format!("ask_{n}"), "summary": "Pay it", "countdown_s": 60.0});
         let what = more.as_object().unwrap().clone();
         asked.as_object_mut().unwrap().extend(what);
         world.says(ev::CONFIRM_REQUEST, asked);
-        let within = told!(world, Told::Asks { within, .. } => within);
+        let (within, says) = told!(world, Told::Asks { within, pays, .. } => (within, pays));
         assert_eq!(within.map(|within| within.as_secs()), seconds, "{more}");
+        assert_eq!(says, pays, "{more}");
     }
+}
+
+/// They do it with their own mouse, for as long as they need.
+#[tokio::test(flavor = "local")]
+async fn what_only_they_can_do_waits_and_stops_at_nothing_that_they_do() {
+    let mut world = World::new(|settings| settings.mode = Mode::Drive);
+    world.seen().await;
+    world.label(Label::Working);
+    world.line("c_1", "circle 10 20 24 @theirs keep");
+    let ring = told!(world, Told::Shows(showing) => showing);
+    assert!(ring.done.send(Ok(())).is_ok() && world.result().await.ok);
+    world.label(Label::Asking);
+    let theirs = json!({"confirm_id": "ask_1", "summary": "Tick the box", "countdown_s": 180.0, "theirs": true});
+    world.says(ev::CONFIRM_REQUEST, theirs);
+    let asked = told!(world, Told::Asks { about, is_theirs, within, .. } => (about, is_theirs, within));
+    assert_eq!(asked, ("Tick the box".into(), true, None));
+    assert!(!world.busy.get(), "it is their mouse now");
+    // The brain has seen it.
+    world.label(Label::Working);
+    told!(world, Told::Answered => ());
+}
+
+/// Their hand is on its way from the box when it goes on, or from the button of the card.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn for_two_seconds_after_what_only_they_could_do_the_pointer_alone_stops_nothing() {
+    for (is_theirs, then) in [(true, Stops::AllButMotion), (false, Stops::All)] {
+        for they_press in [false, true] {
+            let what = format!("theirs: {is_theirs}, with a button: {they_press}");
+            let mut world = World::new(|_| {});
+            world.label(Label::Asking);
+            let question =
+                json!({"confirm_id": "ask_1", "summary": "Tick the box", "countdown_s": 180.0, "theirs": is_theirs});
+            world.says(ev::CONFIRM_REQUEST, question);
+            told!(world, Told::Asks { .. } => ());
+            assert_eq!(world.stops.get(), Stops::Nothing, "{what}");
+            if they_press {
+                world.session.answer(true);
+            }
+            world.label(Label::Working);
+            told!(world, Told::Label { label: Label::Working, .. } => ());
+            assert_eq!(world.stops.get(), then, "{what}");
+            sleep(Duration::from_millis(1900)).await;
+            assert_eq!(world.stops.get(), then, "{what}");
+            sleep(Duration::from_millis(700)).await;
+            assert_eq!(world.stops.get(), Stops::All, "{what}");
+        }
+    }
+}
+
+/// Each payment has one end, and only the one whose card is there can have it.
+#[tokio::test(flavor = "local")]
+async fn what_comes_of_a_payment_is_told_once() {
+    let mut world = World::new(|_| {});
+    world.seen().await;
+    let asks = |id: &str| json!({"confirm_id": id, "summary": "Pay $5?", "countdown_s": 60.0, "pays": true});
+    world.says(ev::CONFIRM_REQUEST, asks("ask_1"));
+    told!(world, Told::Asks { .. } => ());
+    // They said "yes", and that is no yes to money.
+    world.says(ev::CONFIRM_REQUEST, asks("ask_1"));
+    told!(world, Told::SaysTooLittle => ());
+    world.says(ev::PAYMENT_BEGAN, json!({"confirm_id": "ask_1"}));
+    told!(world, Told::Pays => ());
+    // Of any other question this tells that it is answered.
+    world.label(Label::Working);
+    let is_known = |told: &Told| match told {
+        Told::Label { label, .. } => *label == Label::Working,
+        told => matches!(told, Told::Answered),
+    };
+    let next = told!(world, told if is_known(&told) => told);
+    assert!(matches!(next, Told::Label { .. }));
+    world.says(ev::PAYMENT_SEEN, json!({"confirm_id": "ask_1"}));
+    told!(world, Told::SeesThePage => ());
+    let ends = |id: &str, ended: &str| json!({"confirm_id": id, "ended": ended});
+    world.says(ev::PAYMENT_ENDED, ends("ask_1", "paid"));
+    let came = told!(world, Told::Paid(ended, why) => (ended, why));
+    assert_eq!(came, (Paid::Yes, None));
+
+    world.says(ev::CONFIRM_REQUEST, asks("ask_2"));
+    told!(world, Told::Asks { .. } => ());
+    world.says(ev::PAYMENT_SEEN, json!({"confirm_id": "ask_1"}));
+    world.says(ev::PAYMENT_ENDED, ends("ask_1", "unknown"));
+    let mut declined = ends("ask_2", "not paid");
+    declined["why"] = json!("The card was declined.");
+    world.says(ev::PAYMENT_ENDED, declined);
+    let came = told!(world, Told::Paid(ended, why) => (ended, why));
+    assert_eq!(came, (Paid::No, Some("The card was declined.".into())));
 }
 
 #[tokio::test(flavor = "local")]
@@ -1121,6 +1245,26 @@ async fn the_brain_hears_that_it_was_open_already() {
     assert_eq!((result.ok, result.error), (true, None));
     let observed = json!({"opened_app": "Chat", "was_open": true});
     assert_eq!(result.observed.map(Value::Object), Some(observed));
+}
+
+/// A page may write that so that nobody can read it in a picture.
+#[tokio::test(flavor = "local")]
+async fn the_brain_hears_what_a_list_says_after_a_pick() {
+    let mut world = World::new(|_| {});
+    let list = FakeElement::new("AXPopUpButton").of(EDITOR).holding("Choose one");
+    let app = FakeElement::new("AXApplication").of(EDITOR);
+    let app = app.with("AXFocusedUIElement", Attribute::Element(list.clone()));
+    world.desk.describe(EDITOR, app);
+    world.desk.float_window(7, EDITOR, SCREEN);
+    let desk = world.desk.clone();
+    world.sent.after(1, move || {
+        desk.close_window(7);
+        drop(list.clone().holding("France"));
+    });
+    world.line("c_1", "press return");
+    let result = world.result().await;
+    assert_eq!((result.ok, result.error), (true, None));
+    assert_eq!(result.observed.map(Value::Object), Some(json!({"chosen": "France"})));
 }
 
 /// Else it opens it again, and the user does not learn why they do not see it.

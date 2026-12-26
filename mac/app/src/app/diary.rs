@@ -3,7 +3,7 @@
 
 use dardo_hands::Takeover;
 use dardo_language::ENGLISH;
-use dardo_protocol::brain::{LiveActivity, LiveTranscript, Speaker};
+use dardo_protocol::brain::{LiveActivity, LiveTranscript, Paid, Speaker};
 use dardo_protocol::{ErrorEvent, Label};
 use dardo_text::text::len;
 use dardo_update::Update;
@@ -89,6 +89,7 @@ impl App {
         };
         let doing = match view.doing {
             None => "No session",
+            Some(Label::Listening) if view.thinks => "Thinks",
             Some(Label::Listening) => "Idle",
             Some(Label::Thinking) => "Thinks",
             Some(Label::Working) => "Works",
@@ -157,8 +158,16 @@ impl Noted {
                 self.has_written = true;
                 "The model shows something".into()
             }
+            Told::Asks { is_theirs: true, .. } => "Waits until they do that themselves".into(),
             Told::Asks { by_itself: false, .. } => "Asks before it goes on".into(),
             Told::Asks { by_itself: true, .. } => "Says what comes, and waits a moment".into(),
+            Told::SaysTooLittle => "That was no yes to money".into(),
+            Told::Pays => "The money may go".into(),
+            Told::SeesThePage => "It has pressed that, and sees the page".into(),
+            Told::Paid(Paid::Yes, _) => "The page says that it is paid".into(),
+            Told::Paid(Paid::No, None) => "Nothing is paid".into(),
+            Told::Paid(Paid::No, Some(_)) => "Nothing is paid, and they read why".into(),
+            Told::Paid(Paid::Unknown, _) => "Nobody can tell whether it is paid".into(),
             Told::Answered => "They have answered aloud".into(),
             Told::NeverMind => "Nobody waits for the answer any more".into(),
             Told::Error(ErrorEvent { code, tried, .. }) => match tried {

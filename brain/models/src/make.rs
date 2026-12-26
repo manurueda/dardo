@@ -50,7 +50,7 @@ pub fn make(spec: &str, config: &Config, http: &Http) -> Result<Rc<dyn Model>, C
     let access = || config.access(provider);
     let manners = || Manners::new(provider, model, ways(provider, config));
     Ok(match provider.speaks {
-        Speaks::ClaudeCode => Rc::new(ClaudeCodeModel::new(model, &config.env)),
+        Speaks::ClaudeCode => Rc::new(ClaudeCodeModel::new(model, ClaudeCode::of(config))),
         Speaks::Codex => Rc::new(ChatGpt::new(model, config)),
         Speaks::Chat(chat) => {
             let access = access()?;
@@ -75,7 +75,7 @@ pub fn conversation(spec: &str, config: &Config, http: &Http, system: System) ->
     let provider = find(&vendor).filter(|provider| provider.can_talk())?;
     Some(match provider.speaks {
         Speaks::ClaudeCode => {
-            let claude = ClaudeCode::new(&config.env);
+            let claude = ClaudeCode::of(config);
             let system = move || system(Space::Pixels);
             Box::new(KeptClaude::new(claude, model, Some(EFFORT), system, TURNS))
         }

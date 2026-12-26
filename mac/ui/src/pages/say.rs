@@ -28,7 +28,7 @@ pub(super) fn line_of(thing: &'static Thing, view: &View) -> Phrase {
     let all = texts(view.shown_in);
     let texts = &all.learn;
     let says = match (thing.how, view.settings.talk_key()) {
-        (How::Tried | How::Needs(_), _) => all.writing.quoted(thing.says),
+        (How::Tried | How::Needs(_), _) => thing.quoted(&all.writing),
         (How::Mutes, TalkKey::Keys(theirs)) => theirs.shown(&all.keys.names),
         _ => thing.says.to_owned(),
     };
@@ -112,7 +112,8 @@ pub(super) mod tests {
     fn what_can_be_tried_is_asked_for_in_these_words() {
         for language in Written::all() {
             let (page, texts) = (page(&in_language(language), &Own::default()), language.texts());
-            let mut asked = vec![];
+            let things = texts.learn.groups.iter().flat_map(|group| group.things);
+            let mut tried = things.filter(|thing| thing.how == How::Tried);
             for line in lines(&page) {
                 let Near::Button(title, press) = &line.near else {
                     continue;
@@ -124,12 +125,13 @@ pub(super) mod tests {
                 let [Wish::Ask(words)] = &wishes[..] else {
                     panic!("{} asks for nothing", line.says);
                 };
-                assert_eq!(line.says, texts.writing.quoted(words));
-                asked.push(words.clone());
+                let thing = tried.next().unwrap();
+                assert_eq!(
+                    (words.as_str(), &line.says),
+                    (thing.says, &thing.quoted(&texts.writing))
+                );
             }
-            let things = texts.learn.groups.iter().flat_map(|group| group.things);
-            let tried = things.filter(|thing| thing.how == How::Tried);
-            assert_eq!(asked, tried.map(|thing| thing.says).collect::<Vec<_>>());
+            assert_eq!(tried.next(), None);
         }
     }
 

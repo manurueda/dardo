@@ -2,6 +2,8 @@
 //! each language. A text without a gap is a field, and one with gaps a method that has them by
 //! name: `texts.window.quit` and `texts.window.updating(version)`.
 
+use std::borrow::Cow;
+
 use crate::check::{gaps_of_the_head, wrong};
 use crate::form::Form;
 use crate::gaps::{self, COUNT, Part, is_drawn};
@@ -24,8 +26,8 @@ struct Table<'a>(Vec<(&'a str, Node<'a>)>);
 enum Kind<'a> {
     /// As it is.
     Plain,
-    /// Two halves, with the keys between them.
-    Around,
+    /// So many parts, with what is drawn between them.
+    Around(usize),
     /// To be filled in. Some of it may be missing: then the text is another one.
     Filled { gaps: Vec<&'a str>, may_lack: Vec<&'a str> },
 }
@@ -78,7 +80,7 @@ impl<'a> Kind<'a> {
     fn of(text: &Text<'a>) -> Kind<'a> {
         match &text.gaps()[..] {
             [] => Kind::Plain,
-            [gap] if is_drawn(gap) && text.forms.len() == 1 => Kind::Around,
+            gaps if text.forms.len() == 1 && gaps.iter().all(|gap| is_drawn(gap)) => Kind::Around(gaps.len() + 1),
             gaps => Kind::Filled {
                 gaps: gaps.to_vec(),
                 may_lack: text.may_lack(),
@@ -165,7 +167,7 @@ fn type_of(name: &str, table: &Table, out: &mut String) {
         match node {
             Node::Text(text) => match Kind::of(text) {
                 Kind::Plain => fields += &format!("    pub {name}: &'static str,\n"),
-                Kind::Around => fields += &format!("    pub {name}: crate::Around,\n"),
+                Kind::Around(parts) => fields += &format!("    pub {name}: [&'static str; {parts}],\n"),
                 Kind::Filled { gaps, may_lack } => {
                     fields += &format!("    pub(super) {name}: crate::sentence::Sentence,\n");
                     methods += &method(name, &gaps, &may_lack);
@@ -216,9 +218,9 @@ fn method(name: &str, gaps: &[&str], may_lack: &[&str]) -> String {
         (false, []) => "whole()".to_owned(),
         (false, there) => format!("whole_if({})", there.join(" && ")),
     };
-    let (gives_back, fills) = match filled.len() < gaps.len() {
-        true => ("[String; 2]", "around"),
-        false => ("String", "filled"),
+    let (gives_back, fills) = match gaps.len() - filled.len() {
+        0 => ("String".to_owned(), "filled"),
+        drawn => (format!("[String; {}]", drawn + 1), "around"),
     };
     format!(
         "    pub fn {name}(&self{takes}) -> {gives_back} {{\n        crate::sentence::{fills}(self.{name}.{form}, &[{}])\n    }}\n",
@@ -314,8 +316,18 @@ impl Values<'_> {
             None if thing.find("pressed").is_some() => "Pressed".into(),
             None => "Always".into(),
         };
+        let is_borrowed = matches!(thing.find("says"), Some(Node::Text(says)) if self.is_borrowed(says));
         let [says, does] = ["says", "does"].map(|name| self.plain(thing.find(name)));
-        format!("crate::learn::Thing {{ says: {says}, does: {does}, how: crate::learn::How::{how} }},\n")
+        format!(
+            "crate::learn::Thing {{ says: {says}, does: {does}, how: crate::learn::How::{how}, is_borrowed: \
+             {is_borrowed} }},\n"
+        )
+    }
+
+    /// Neither the language has it nor the one that it is a variant of: it is in English there.
+    fn is_borrowed(&self, text: &Text) -> bool {
+        let english = &self.all.english().code;
+        self.language.code != *english && self.said(text).0.code == *english
     }
 
     /// One without gaps. What is not there is empty.
@@ -328,18 +340,22 @@ impl Values<'_> {
 
     fn text(&self, text: &Text) -> String {
         let (language, forms) = self.said(text);
+        let is_from_right = is_true(self.all, language, FROM_RIGHT);
+        let read = |words| match is_from_right {
+            true => begun_from_the_right(&closed_from_the_right(words)).into_owned().into(),
+            false => Cow::Borrowed(words),
+        };
         let whole = forms.last().map_or("", |(_, words)| *words);
         match Kind::of(text) {
-            Kind::Plain => format!("{whole:?}"),
-            Kind::Around => {
-                let (before, drawn) = whole.split_once('{').unwrap_or((whole, ""));
-                let after = drawn.split_once('}').map_or("", |(_, after)| after);
-                format!("[{before:?}, {after:?}]")
+            Kind::Plain => format!("{:?}", read(whole)),
+            Kind::Around(_) => {
+                let parts = whole.split('{');
+                let parts = parts.map(|part| part.split_once('}').map_or(part, |(_, after)| after));
+                format!("{:?}", parts.collect::<Vec<_>>())
             }
             Kind::Filled { gaps, .. } => {
                 let gaps: Vec<_> = gaps.into_iter().filter(|gap| !is_drawn(gap)).collect();
-                let is_apart = is_true(self.all, language, FROM_RIGHT);
-                let written = |words: &str| parts(words, &gaps, is_apart);
+                let written = |words| parts(&read(words), &gaps, is_from_right);
                 let none = forms.iter().find(|(form, _)| *form == Form::Nothing);
                 let none = none.map_or("None".to_owned(), |(_, words)| format!("Some({})", written(words)));
                 let forms = forms.iter().filter(|(form, _)| *form != Form::Nothing);
@@ -359,7 +375,7 @@ impl Values<'_> {
         let room = self.all.english().room(text.place);
         let there = |language: &'a Language| {
             let forms = text.needed(&language.rules).into_iter().map(|(form, numbers)| {
-                let words = language.text(&form.of(text.place))?;
+                let words = text.places(form).iter().find_map(|place| language.text(place))?;
                 wrong(words, text, form, &numbers, room)
                     .is_none()
                     .then_some((form, words))
@@ -375,6 +391,52 @@ impl Values<'_> {
 /// Whether the head says so, or that of the language that this is a variant of.
 fn is_true(all: &Languages, language: &Language, name: &str) -> bool {
     all.ways(language).into_iter().any(|way| way.head(name).is_some())
+}
+
+/// A line is read from the side of its first letter, and what is filled in is none of its own.
+/// One that begins with that, or with a name in the letters of English, would stand in the order
+/// of English. A mark that nobody sees is a letter from the right.
+fn begun_from_the_right(words: &str) -> Cow<'_, str> {
+    let parts = gaps::parts(words).unwrap_or_default();
+    let is_there = |letter: char| letter.is_alphabetic() && matches!(letter, '\u{590}'..='\u{8FF}');
+    let letters = parts.iter().flat_map(|part| match part {
+        Part::Words(words) => words.chars(),
+        Part::Gap(_) => "".chars(),
+    });
+    let mut letters = letters.filter(|letter| letter.is_alphabetic());
+    let begins = letters.next();
+    let is_said = begins.is_some_and(is_there);
+    // Around keys that are drawn there are two lines.
+    let is_whole = !parts.iter().any(|part| matches!(part, Part::Gap(gap) if is_drawn(gap)));
+    let is_other = letters.any(is_there) || words.contains('،') || matches!(parts[..], [Part::Gap(_), ..]);
+    match !is_said && is_whole && is_other {
+        true => format!("\u{200F}{words}").into(),
+        false => words.into(),
+    }
+}
+
+/// What stands between two words of English is painted as a part of them, and a quote would close
+/// at the wrong end when such a word comes next. The same mark behind it keeps it at its own.
+fn closed_from_the_right(words: &str) -> String {
+    const CLOSES: [char; 5] = ['“', '”', '»', '״', '"'];
+    let is_english = |letter: char| letter.is_alphabetic() && !matches!(letter, '\u{590}'..='\u{8FF}');
+    let first_letter = |words: &str| {
+        let parts = gaps::parts(words).unwrap_or_default().into_iter();
+        let mut letters = parts.flat_map(|part| match part {
+            Part::Words(words) => words.chars(),
+            Part::Gap(_) => "".chars(),
+        });
+        letters.find(|letter| letter.is_alphabetic())
+    };
+    let mut read = String::new();
+    for (at, sign) in words.char_indices() {
+        let is_behind_english = CLOSES.contains(&sign) && read.ends_with(is_english);
+        read.push(sign);
+        if is_behind_english && first_letter(&words[at + sign.len_utf8()..]).is_some_and(is_english) {
+            read.push('\u{200F}');
+        }
+    }
+    read
 }
 
 /// `gaps`: in the order in which the program gives them. `is_apart`: what is filled in can be
@@ -476,11 +538,13 @@ one = \"n = 1\"
 [window]
 quit = \"Quit\"
 to_talk = \"Press {drawn_keys} to talk\"
+say = \"Say {drawn_yes} or {drawn_no}\"
 steps.none = \"No steps\"
 steps.one = \"{count} step\"
 steps.other = \"{count} steps\"
 pressed.none = \"Pressed {drawn_keys}\"
 pressed.other = \"Pressed {drawn_keys} in {into}\"
+until.other = \"until {time}\"
 no_sound.short = \"No sound\"
 no_sound.full = \"No sound: {why}.\"
 
@@ -524,23 +588,59 @@ steps.few = \"{count} kroki\"
         for line in [
             "pub mod window {",
             "    pub quit: &'static str,",
-            "    pub to_talk: crate::Around,",
+            "    pub to_talk: [&'static str; 2],",
+            "    pub say: [&'static str; 3],",
             "    pub(super) steps: crate::sentence::Sentence,",
             "    pub fn steps(&self, count: u64) -> String {",
             "        crate::sentence::filled(self.steps.after(count), &[&count.to_string()])",
             "    pub fn pressed(&self, into: Option<&str>) -> [String; 2] {",
             "        crate::sentence::around(self.pressed.whole_if(into.is_some()), &[into.unwrap_or_default()])",
+            "    pub fn until(&self, count: u64, time: &str) -> String {",
+            "        crate::sentence::filled(self.until.after(count), &[&count.to_string(), time])",
             "    pub no_sound: crate::Failed,",
             "    pub groups: &'static [crate::learn::Group],",
             "    pub versions: &'static [crate::news::Version],",
             "const FORM_EN: fn(u64) -> usize = |n| if matches!(n, 1..=1) { 0 } else { 1 };",
             "to_talk: [\"Press \", \" to talk\"],",
-            "crate::learn::Thing { says: \"Put milk on my list\", does: \"\", how: crate::learn::How::Tried },",
+            "say: [\"Say \", \" or \", \"\"],",
+            "crate::learn::Thing { says: \"Put milk on my list\", does: \"\", how: crate::learn::How::Tried, \
+             is_borrowed: false },",
             "crate::news::Version { number: \"0.4.8\", date: crate::news::on(2026, 12, 5), new: &[",
             "\"A new look\",",
             "pub static WRITTEN: [&Texts; 1] = [&EN];",
         ] {
             assert!(rust.lines().any(|there| there == line), "{line}\n\nis not in\n\n{rust}");
+        }
+    }
+
+    #[test]
+    fn a_language_writes_once_what_is_alike_after_every_number() {
+        let until = |texts: &str| {
+            let head = "[language]\nname = \"X\"\n\n[language.forms]\none = \"n = 1\"\n";
+            let rust = written(&[("xx", &format!("{head}\n[window]\n{texts}\n"))]);
+            let (_, its_own) = rust.split_once("static XX: Texts").unwrap();
+            let line = its_own.lines().find(|line| line.starts_with("until: "));
+            line.unwrap().to_owned()
+        };
+        let sentence = |forms: [&str; 2]| {
+            let forms = forms.map(|words| format!("&[Words({words:?}), Gap(1)]")).join(", ");
+            format!("until: crate::sentence::Sentence {{ none: None, forms: &[{forms}], form: FORM_XX }},")
+        };
+        assert_eq!(until("until.other = \"bis {time}\""), sentence(["bis ", "bis "]));
+        let two = "until.one = \"hasta la {time}\"\nuntil.other = \"hasta las {time}\"";
+        assert_eq!(until(two), sentence(["hasta la ", "hasta las "]));
+    }
+
+    /// Its row on a page shows that. Who writes the English words there means them.
+    #[test]
+    fn what_one_says_knows_whether_it_is_only_borrowed_from_english() {
+        let lacks_it = "[language]\nname = \"Čeština\"\n\n[learn]\ntry_it = \"Zkusit\"\n";
+        let has_it = format!("{lacks_it}\n[learn.talk]\nmilk.says = \"Put milk on my list\"\n");
+        for (czech, is_borrowed) in [(lacks_it, true), (has_it.as_str(), false)] {
+            let rust = written(&[("cs", czech)]);
+            let (_, czech) = rust.split_once("static CS: Texts").unwrap();
+            let line = format!("how: crate::learn::How::Tried, is_borrowed: {is_borrowed} }}");
+            assert!(czech.contains(&line), "{line}\n\nis not in\n\n{czech}");
         }
     }
 
@@ -567,6 +667,55 @@ no_sound.full = \"אין צליל: {why}.\"
             "is_from_right: true",
         ];
         assert!(ways.iter().all(|way| rust.contains(way)), "{rust}");
+    }
+
+    #[test]
+    fn a_quote_closes_at_its_own_end_where_one_reads_from_the_right() {
+        for words in ["بولیں ”open Notes“| (Notes کھولیں)", "”One“|، ”two“|، ”three“ …"]
+        {
+            assert_eq!(
+                closed_from_the_right(&words.replace('|', "")),
+                words.replace('|', "\u{200F}")
+            );
+        }
+        for words in [
+            "قل «open Notes» (افتح Notes)",
+            "”{yes}“ یا ”{no}“",
+            "بولیں ”open Notes“ {name}",
+            "דו״ח",
+        ] {
+            assert_eq!(closed_from_the_right(words), words);
+        }
+    }
+
+    #[test]
+    fn a_line_is_read_from_the_right_whatever_it_begins_with() {
+        let read = |words: &str| begun_from_the_right(words).into_owned();
+        for words in [
+            "Dardo בודק",
+            "{does} (Dardo میں)",
+            "{who}: {said}",
+            "{all}.",
+            "”One“، ”two“",
+        ] {
+            assert_eq!(read(words), format!("\u{200F}{words}"));
+        }
+        for words in [
+            "פתח את Mail",
+            "\"{name}\" נפתח",
+            "{does} (ב-Dardo)",
+            // English, a price, and what is before keys and after them.
+            "Esc",
+            "${number}",
+            "{drawn_keys} ב-{into}",
+            "",
+        ] {
+            assert_eq!(read(words), words);
+        }
+        let urdu = "[language]\nname = \"اردو\"\nis_from_right = true\n\n[window]\nquit = \"Dardo بند کریں\"\n";
+        let rust = written(&[("ur", urdu)]);
+        assert!(rust.contains("quit: \"\\u{200f}Dardo بند کریں\""), "{rust}");
+        assert!(rust.contains("quit: \"Quit\""), "English is as it was");
     }
 
     #[test]

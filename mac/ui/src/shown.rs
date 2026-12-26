@@ -113,7 +113,13 @@ pub enum Need {
 }
 
 /// What is in it, as values.
-pub enum Content {
+pub struct Content {
+    pub pages: Pages,
+    /// One reads all of it from there.
+    pub is_from_right: bool,
+}
+
+pub enum Pages {
     Box(Page),
     FirstSteps(Page),
     Looked(Looked),
@@ -188,12 +194,19 @@ fn groups(texts: &Texts, at: Window) -> Vec<Group> {
 
 impl Shown {
     pub fn content(self, view: &View, own: &Own) -> Content {
+        Content {
+            pages: self.pages(view, own),
+            is_from_right: texts(view.shown_in).writing.is_from_right,
+        }
+    }
+
+    fn pages(self, view: &View, own: &Own) -> Pages {
         let Shown::Window(window) = self else {
-            return Content::Box(menu_box::page(view, own));
+            return Pages::Box(menu_box::page(view, own));
         };
         match window.listed() {
-            Some(listed) => Content::Looked(Looked::of(window, listed, view, own)),
-            None => Content::FirstSteps(first_steps::page(view)),
+            Some(listed) => Pages::Looked(Looked::of(window, listed, view, own)),
+            None => Pages::FirstSteps(first_steps::page(view)),
         }
     }
 
@@ -221,8 +234,8 @@ mod tests {
     }
 
     fn looked(window: Window, view: &View, own: &Own) -> Looked {
-        match Shown::Window(window).content(view, own) {
-            Content::Looked(looked) => looked,
+        match Shown::Window(window).pages(view, own) {
+            Pages::Looked(looked) => looked,
             _ => panic!("{window:?} is in the list"),
         }
     }

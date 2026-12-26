@@ -23,13 +23,14 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use dardo_eyes::{Scope, Seen, clicked, typing};
-use dardo_hands::{Hands, MenuCommand, command, commands};
+use dardo_hands::{Hands, MenuCommand, Stops, command, commands};
 use dardo_kernel::connection::Message;
 use dardo_kernel::job::{off_thread, unless, wait_until};
 use dardo_kernel::wire::Wire;
 use dardo_lines::way::way;
 use dardo_protocol::brain::{
-    AxElement, AxFocus, AxResult, InkDraw, LiveActivity, SafetyEvent, SafetyOutcome, Speaker, Unread,
+    AxElement, AxFocus, AxResult, InkDraw, LiveActivity, PaymentBegan, PaymentEnded, PaymentSeen, SafetyEvent,
+    SafetyOutcome, Speaker, Unread,
 };
 use dardo_protocol::media::{self, MediaKind};
 use dardo_protocol::{AxPlace, AxQuery, BrainEvent, Label, Mode, TaskUpdated, ev};
@@ -58,12 +59,16 @@ const TELLS_MENUS_WITHIN: Duration = Duration::from_millis(250);
 /// on when the brain waits no longer, and the next time they are there.
 const READS_MENUS_WITHIN: Duration = Duration::from_secs(1);
 
+/// For so long after they had to do something themselves their hand is still on the mouse, on its
+/// way from there: that the pointer moves is no stop.
+const THEIR_HAND: Duration = Duration::from_secs(2);
+
 /// What a session works with.
 pub struct Devices {
     pub desk: Arc<dyn Desk>,
     pub hands: Rc<Hands>,
-    /// Told whether the user has something to interrupt now.
-    pub heed: Box<dyn Fn(bool)>,
+    /// Told whether the user has something to interrupt now, and with what.
+    pub heed: Box<dyn Fn(Stops)>,
 }
 
 pub struct Session {
@@ -82,6 +87,12 @@ pub struct Session {
     task: RefCell<Option<Value>>,
     /// What the user has to say yes or no to.
     question: RefCell<Option<String>>,
+    /// That is no yes or no, but something that only they can do.
+    is_theirs: Cell<bool>,
+    /// When the last one of those was over.
+    theirs_ended: Cell<Option<tokio::time::Instant>>,
+    /// The payment that they were asked about last: its card is there until it ends.
+    payment: RefCell<Option<String>>,
     typing: RefCell<Option<Typing>>,
     app_questions: AppQuestions,
     sees: Cell<bool>,
@@ -112,6 +123,9 @@ impl Session {
             stopping: Cell::default(),
             task: RefCell::default(),
             question: RefCell::default(),
+            is_theirs: Cell::default(),
+            theirs_ended: Cell::default(),
+            payment: RefCell::default(),
             typing: RefCell::default(),
             sees: Cell::default(),
             queries: RefCell::default(),
@@ -148,24 +162,50 @@ impl Session {
     }
 
     fn void_question(&self, why: Told) {
-        if self.question.take().is_some() {
+        if self.question_ends().is_some() {
             self.tell(why);
         }
+    }
+
+    /// `None`: there is none.
+    fn question_ends(&self) -> Option<String> {
+        let question = self.question.take()?;
+        if self.is_theirs.take() {
+            self.theirs_ended.set(Some(tokio::time::Instant::now()));
+        }
+        Some(question)
+    }
+
+    /// Whether what is there to see is about this payment. They have answered it by now.
+    fn has_card(&self, confirm_id: &str) -> bool {
+        self.question.borrow_mut().take_if(|asked| asked == confirm_id);
+        self.payment.borrow().as_deref() == Some(confirm_id)
     }
 
     fn held(&self) -> Vec<String> {
         self.devices.hands.work().held()
     }
 
-    /// Whether the user stops it by touching the mouse.
+    /// What the user stops it with. This is looked at with all that happens, twice a second at
+    /// least: the reports are a part of that.
     fn heed(&self) {
-        (self.devices.heed)(self.is_busy());
+        let is_their_hand = || {
+            self.theirs_ended
+                .get()
+                .is_some_and(|ended| ended.elapsed() < THEIR_HAND)
+        };
+        (self.devices.heed)(match self.is_busy() {
+            false => Stops::Nothing,
+            true if is_their_hand() => Stops::AllButMotion,
+            true => Stops::All,
+        });
     }
 
     fn is_busy(&self) -> bool {
         // The agent has its own pointer there, so the user goes on with
         // theirs.
         let beside_user = matches!(self.worker.mode.get(), Mode::Background | Mode::Guide);
+        // While the model only thinks about what they said, the label rests.
         let acts = matches!(self.label.get(), Label::Thinking | Label::Working) || !self.worker.is_idle();
         !beside_user && !self.stopping.get() && (acts || !self.held().is_empty())
     }
@@ -401,7 +441,10 @@ impl Session {
                 } else if label != Label::Asking {
                     self.void_question(Told::Answered);
                 }
-                Told::Label(label)
+                Told::Label {
+                    label,
+                    thinks: label.is_rest() && news.thinks == Some(true),
+                }
             }
             BrainEvent::Commands(batch) => {
                 if self.app_questions.pause() {
@@ -419,15 +462,47 @@ impl Session {
                 if self.stopping.get() {
                     return;
                 }
-                self.question.replace(Some(request.confirm_id));
-                let (by_itself, pays) = (request.by_itself == Some(true), request.pays == Some(true));
-                let within = Duration::try_from_secs_f64(request.countdown_s).unwrap_or_default();
-                Told::Asks {
-                    about: request.summary,
-                    by_itself,
-                    pays,
-                    within: (by_itself || !pays).then_some(within),
+                let id = request.confirm_id;
+                let is_again = self.question.replace(Some(id.clone())).is_some_and(|asked| asked == id);
+                let (by_itself, is_theirs) = (request.by_itself == Some(true), request.theirs == Some(true));
+                self.is_theirs.set(is_theirs);
+                let pays = (request.pays == Some(true)).then(|| request.payment.unwrap_or_default());
+                if pays.is_some() {
+                    self.payment.replace(Some(id));
                 }
+                if pays.is_some() && is_again {
+                    Told::SaysTooLittle
+                } else {
+                    let within = Duration::try_from_secs_f64(request.countdown_s).unwrap_or_default();
+                    let has_no_end = is_theirs || pays.is_some() && !by_itself;
+                    Told::Asks {
+                        about: request.summary,
+                        by_itself,
+                        within: (!has_no_end).then_some(within),
+                        is_theirs,
+                        pays,
+                    }
+                }
+            }
+            BrainEvent::PaymentBegan(PaymentBegan { confirm_id }) => {
+                if !self.has_card(&confirm_id) || self.stopping.get() {
+                    return;
+                }
+                Told::Pays
+            }
+            BrainEvent::PaymentSeen(PaymentSeen { confirm_id }) => {
+                if !self.has_card(&confirm_id) {
+                    return;
+                }
+                Told::SeesThePage
+            }
+            // Also when they have stopped it: it may be too late for that.
+            BrainEvent::PaymentEnded(PaymentEnded { confirm_id, ended, why }) => {
+                if !self.has_card(&confirm_id) {
+                    return;
+                }
+                self.payment.take();
+                Told::Paid(ended, why)
             }
             BrainEvent::SafetyStarted(check) => {
                 let Some(place) = check.target.zip(self.picture(&check)) else {
@@ -466,6 +541,7 @@ impl Session {
                 Told::Talks(activity)
             }
             BrainEvent::TokensToday(tokens) => Told::Tokens(tokens),
+            BrainEvent::LimitsNow(limits) => Told::Limits(limits),
         });
     }
 

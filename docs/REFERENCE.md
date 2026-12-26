@@ -29,6 +29,7 @@ is there.
 | have its windows in another language | **Language**, under **General**. Until you choose, they are as your Mac is |
 | see its arrow only when it has something to say | Turn off **Show the arrow beside my mouse** there |
 | leave it out of your screenshots | Turn off **Show Dardo in screenshots and recordings** there |
+| see how much of your Claude plan is used | Turn on **Show my Claude usage in the menu bar** there. The number beside the icon is of the limit that ends first, of the week or of five hours. Rest the pointer on it, and it says which one that is and until when |
 | have no updates | Write `updates = false` in `~/.config/dardo/config.toml` |
 | delete what it knows about you | **Delete all**, at the bottom of the history. Your list, **My words** and your shortcuts stay: you wrote those, and you take them away where they are |
 
@@ -159,6 +160,9 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
 - When you ask for a tab and none has that name, your model gets the names of the tabs and windows
   that you have open, at most 40, to find the one you mean. For an app it gets the names of up to
   five that are called nearly so.
+- With **Show my Claude usage in the menu bar** on, your Claude Code asks Anthropic how much of
+  your plan is used: when you turn it on, and then at most every 15 minutes, while Dardo has nothing
+  to do. No model is asked, and no word and no picture of yours goes with it.
 - If you picked another model, that one gets all this in place of Claude. The app names everybody
   who gets something, under **What is sent** in the settings.
 
@@ -184,7 +188,8 @@ They are under **Privacy** in the settings. What they keep never leaves your Mac
   how long that took. `dardo tried` finds in it what did not work. The folder `pictures` beside it
   has small pictures of the screen, for the history: one for each app, page or tab that Dardo went
   to, and at most six for an order. When Dardo typed something, or you spoke of a password, a key or a
-  code, the line has only the number of letters, and there is no picture. A password that you say
+  code, the line has only the number of letters, and there is no picture. The number of a card and
+  what goes with it are never in the line: "•••" stands there. A password that you say
   without calling it one is in it, unless it was typed into a password field. Turn the switch off, and
   the record is deleted, with its pictures.
 - **Record my voice, for 7 days.** This is there to find out what the speech model misheard. Each
@@ -195,7 +200,21 @@ They are under **Privacy** in the settings. What they keep never leaves your Mac
 
 ### What cannot be known
 
-A field that its app does not call a password field looks like any other.
+The fields for a password are black in the pictures and read by nobody, also while a page shows what is in
+them. So are those for the number, the date and the code of a card, and those for a code that was sent to
+you. That is so in the app in front, and in the windows that you see behind it.
+
+**Behind the one in front it takes a moment**, because no picture waits for those windows. One that has
+just come up there can be read for about a second, and a page that scrolls or changes there by itself for
+some seconds. An app that is built with Electron, such as Slack or VS Code, says nothing of its fields
+before it was in front once. Share one app only when that matters.
+
+Apps that keep passwords, such as Passwords, 1Password and Bitwarden, are black wherever they stand, from
+the first picture on. So is the page where a browser keeps passwords and cards, behind the app in front
+after the same moment. Dardo opens them for you, and does not look into them.
+
+It knows a field by what its app or its page calls it. One that is called nothing of the kind looks like
+any other, and so does a number that stands in the text of a page.
 
 ### “Report this”
 
@@ -207,11 +226,12 @@ was typed is not in it, and names and addresses are left out.
 
 ### Money
 
-Dardo asks before it pays, with what it costs and who gets it when the button says so. It waits for a
+Dardo asks before it pays, with what it costs and who gets it when the page says so. It waits for a
 yes that says so, too: “yes, pay”, “pay it”, “buy it”, “go ahead and pay”. A “yes” alone pays nothing,
 because it can be meant for somebody else in the room. Then Dardo tells you once what to say, and goes
 on waiting. Take your time to find your card: this question does not end by itself. When the button has
-gone by then, Dardo pays nothing and says so. When it costs something else, it asks again.
+gone by then, Dardo pays nothing and says so. When it costs something else, it asks again. It says
+“Paid” only once the page shows that the shop has the order.
 
 ### Three switches
 
@@ -220,7 +240,8 @@ Under **Before it acts** they say what it does without asking you:
 - **Send messages** is on. Turn it off, and it asks each time before it sends something, also when you
   told it to.
 - **Pay** is off. Turn it on, and what you asked it to pay or buy needs no yes. You always have three
-  seconds to say “cancel”, or more if you chose more. Money you never spoke of still waits for “yes, pay”.
+  seconds to say “cancel”, or more if you chose more. Money you never spoke of still waits for “yes, pay”,
+  and so does a second payment when Dardo can't tell whether the first one went through.
 - **Type passwords** is off. Dardo then types one by itself only when you asked it to sign in. Turn it on,
   and it also types one that you gave it in the same request. It never looks one up.
 

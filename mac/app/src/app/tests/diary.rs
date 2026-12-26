@@ -88,6 +88,8 @@ async fn whoever_reads_it_can_follow_a_talk() {
     talks(&world, true).await;
     talks(&world, false).await;
     words(&world, "user", "are you coming").await;
+    world.thinks(true).await;
+    world.thinks(false).await;
     words(&world, "agent", "").await;
     assert_eq!(
         world.diary.read(),
@@ -95,6 +97,8 @@ async fn whoever_reads_it_can_follow_a_talk() {
             "Somebody talks",
             "Nobody talks any more",
             "Heard 14 letters",
+            "Thinks",
+            "Idle",
             "The model is through: silent",
         ]
     );
@@ -271,6 +275,8 @@ async fn the_talk_keys_and_what_came_of_a_question_stand_in_it() {
     settle().await;
     ask(true).await;
     world.label("Working").await;
+    let theirs = json!({"confirm_id": "q", "summary": "Tick the box", "countdown_s": 180.0, "theirs": true});
+    world.say("confirm.request", theirs).await;
     assert_eq!(
         world.diary.read(),
         [
@@ -283,8 +289,44 @@ async fn the_talk_keys_and_what_came_of_a_question_stand_in_it() {
             "Says what comes, and waits a moment",
             "They have answered aloud",
             "Works",
+            "Waits until they do that themselves",
         ]
     );
+}
+
+/// Never how much it was, nor for whom.
+#[tokio::test(flavor = "local")]
+async fn what_became_of_their_money_stands_in_it() {
+    let world = World::ready().await;
+    world.diary.read();
+    let asks = async || {
+        let payment = json!({"amount": "18,40 €", "to": "Tostado"});
+        let about =
+            json!({"confirm_id": "q", "summary": "Pay?", "countdown_s": 60.0, "pays": true, "payment": payment});
+        world.say("confirm.request", about).await;
+    };
+    asks().await;
+    asks().await;
+    world.say("payment.began", json!({"confirm_id": "q"})).await;
+    assert_eq!(
+        world.diary.read(),
+        ["Asks before it goes on", "That was no yes to money", "The money may go"]
+    );
+    for (mut ended, line) in [
+        (json!({"ended": "paid"}), "The page says that it is paid"),
+        (json!({"ended": "not paid"}), "Nothing is paid"),
+        (
+            json!({"ended": "not paid", "why": "The card was declined."}),
+            "Nothing is paid, and they read why",
+        ),
+        (json!({"ended": "unknown"}), "Nobody can tell whether it is paid"),
+    ] {
+        asks().await;
+        world.diary.read();
+        ended["confirm_id"] = json!("q");
+        world.say("payment.ended", ended).await;
+        assert_eq!(world.diary.read(), [line]);
+    }
 }
 
 #[tokio::test(flavor = "local")]

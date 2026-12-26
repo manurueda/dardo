@@ -64,8 +64,11 @@ impl Writing {
             }
         });
         let kept: String = kept.collect();
-        let kept = if self.is_from_right { isolated(&kept) } else { kept };
-        filled(self.quotes, &[&kept])
+        match self.is_from_right {
+            // They can be all that is on a line.
+            true => format!("\u{200F}{}", filled(self.quotes, &[&isolated(&kept)])),
+            false => filled(self.quotes, &[&kept]),
+        }
     }
 
     /// What opens and what closes its quotes. French has a space beside them.
@@ -145,13 +148,18 @@ impl Writing {
     /// `is_twelve_hours`: for who reads 15:04 as "3:04 PM". `hour`: from 0 to 23.
     pub fn time(&self, hour: u32, minute: u32, is_twelve_hours: bool) -> String {
         let half = of(self.halves, hour as usize * self.halves.len() / 24);
-        let hour = if is_twelve_hours { (hour + 11) % 12 + 1 } else { hour };
+        let hour = self.hour(hour, is_twelve_hours);
         let [in_two_digits, minute] = [hour, minute].map(|number| format!("{number:02}"));
         let hour = hour.to_string();
         match is_twelve_hours {
             true => filled(self.time_of_twelve, &[half, &in_two_digits, &hour, &minute]),
             false => filled(self.time, &[&in_two_digits, &hour, &minute]),
         }
+    }
+
+    /// The number of an hour in such a time: 15 or 3.
+    pub(crate) fn hour(&self, hour: u32, is_twelve_hours: bool) -> u32 {
+        if is_twelve_hours { (hour + 11) % 12 + 1 } else { hour }
     }
 }
 
@@ -165,10 +173,10 @@ pub fn marks() -> impl Iterator<Item = [char; 2]> {
     Written::all().filter_map(|language| language.texts().writing.marks())
 }
 
-/// A text without the marks that nobody sees. They keep what is filled in apart, and nobody types
-/// them.
+/// A text without the marks that nobody sees. They say from where it is read, and keep what is
+/// filled in apart: nobody types them.
 pub fn as_typed(text: &str) -> String {
-    text.replace(['\u{2067}', '\u{2068}', '\u{2069}'], "")
+    text.replace(['\u{200F}', '\u{2067}', '\u{2068}', '\u{2069}'], "")
 }
 
 /// Where words stand in the marks of any language, with those: a name, or what somebody can
@@ -253,9 +261,16 @@ mod tests {
             ("ja", "Ana、LeoとInés"),
             ("th", "Ana Leo และ Inés"),
             ("ur", "Ana، Leo، اور Inés"),
+            ("zh-Hans", "Ana、Leo和Inés"),
         ] {
             assert_eq!(list(code, &["Ana", "Leo", "Inés"]), of_three);
         }
+        // Whole clauses have another comma between them than names in some.
+        let clauses = ["一".to_owned(), "二".to_owned()];
+        assert_eq!(
+            ["zh-Hans", "ja"].map(|code| writing(code).commas(&clauses)),
+            ["一，二", "一、二"]
+        );
         assert_eq!(list("id", &["Ana", "Leo"]), "Ana dan Leo");
         assert_eq!(list("he", &["דואר", "קבצים"]), "דואר וקבצים");
     }
@@ -263,7 +278,7 @@ mod tests {
     #[test]
     fn a_name_from_elsewhere_turns_nothing_around_in_a_text_from_the_right() {
         let [arabic, english] = ["ar", "en"].map(writing);
-        assert_eq!(arabic.quoted("Slack"), "«\u{2068}Slack\u{2069}»");
+        assert_eq!(arabic.quoted("Slack"), "\u{200F}«\u{2068}Slack\u{2069}»");
         let names = ["Slack".to_owned(), "Notes".to_owned()];
         assert!(arabic.commas(&names).starts_with("\u{2068}Slack\u{2069}، "));
         assert_eq!(english.quoted("بريد"), "“بريد”", "there it goes as it always went");
@@ -338,7 +353,8 @@ mod tests {
             let [before, after] = texts.meanwhile.say_to_cancel;
             for name in ["Notes", "Ana’s 12", "דו״ח", "Send” to “Ana"] {
                 let name = texts.writing.quoted(name);
-                assert_eq!(found(&format!("{before}{name}{after}")), [name], "{language:?}");
+                let quotes = name.trim_start_matches('\u{200F}');
+                assert_eq!(found(&format!("{before}{name}{after}")), [quotes], "{language:?}");
             }
         }
     }

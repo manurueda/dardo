@@ -87,15 +87,21 @@ pub(crate) fn wrong(said: &str, text: &Text, form: Form, numbers: &[u64], room: 
     if let Some(gap) = english.iter().find(|gap| !there.contains(gap) && !is_clear(gap)) {
         return Some(format!("{{{gap}}} is missing"));
     }
-    let drawn = parts
-        .iter()
-        .filter(|part| matches!(part, Part::Gap(gap) if is_drawn(gap)));
-    if drawn.count() > 1 {
-        return Some("what is drawn can be there only once".into());
+    // The program draws one after another, and knows no names.
+    if drawn(&parts) != drawn(&gaps::parts(text.english(form)).unwrap_or_default()) {
+        return Some("what is drawn is there twice, or in another order than in English".into());
     }
     let letters = width(&parts);
     room.filter(|room| letters > *room)
         .map(|room| format!("it is {letters} letters long, and there is room for {room}"))
+}
+
+fn drawn<'a>(parts: &[Part<'a>]) -> Vec<&'a str> {
+    let gaps = parts.iter().filter_map(|part| match part {
+        Part::Gap(gap) if is_drawn(gap) => Some(*gap),
+        Part::Gap(_) | Part::Words(_) => None,
+    });
+    gaps.collect()
 }
 
 /// Catalan has one between two of its letters: "cancel·la".
@@ -106,16 +112,18 @@ fn has_a_sign(said: &str) -> Option<char> {
     catalan.chars().find(|letter| SIGNS.contains(letter))
 }
 
-/// In letters of ours, without what is filled in.
+/// Of the seconds that somebody spoke, or of a code of HTTP: where there is so little room, no more
+/// than that is filled in.
+const NUMBER: usize = 3;
+
+/// In letters of ours.
 fn width(parts: &[Part]) -> usize {
-    let words = parts.iter().filter_map(|part| match part {
-        Part::Words(words) => Some(*words),
-        Part::Gap(_) => None,
+    let of_words = |words: &str| words.chars().map(|letter| if is_wide(letter) { 2 } else { 1 }).sum();
+    let widths = parts.iter().map(|part| match part {
+        Part::Words(words) => of_words(words),
+        Part::Gap(_) => NUMBER,
     });
-    words
-        .flat_map(str::chars)
-        .map(|letter| if is_wide(letter) { 2 } else { 1 })
-        .sum()
+    widths.sum()
 }
 
 /// Of Chinese, Japanese and Korean.
@@ -168,17 +176,19 @@ impl Languages {
         for text in self.english().texts() {
             let room = self.english().room(text.place);
             let needed = text.needed(&language.rules);
-            let (there, missing): (Vec<_>, Vec<_>) = needed
+            let there = needed.iter().find_map(|(form, _)| language.said(&form.of(text.place)));
+            let is_missing = |form: Form| text.places(form).iter().all(|place| language.said(place).is_none());
+            let missing: Vec<_> = needed
                 .iter()
-                .map(|(form, _)| form.of(text.place))
-                .partition(|place| language.said(place).is_some());
+                .filter(|(form, _)| is_missing(*form))
+                .filter_map(|(form, _)| form.of(text.place).pop())
+                .collect();
             // Then all of it is shown in English.
-            if let (Some(said), false) = (there.first().and_then(|place| language.said(place)), missing.is_empty()) {
-                let forms: Vec<_> = missing.iter().filter_map(|place| place.last()).cloned().collect();
+            if let (Some(said), false) = (there, missing.is_empty()) {
                 mistakes.push(mistake(
                     language,
                     said,
-                    &format!("the form {} is missing", forms.join(", ")),
+                    &format!("the form {} is missing", missing.join(", ")),
                 ));
             }
             for (form, numbers) in needed {
@@ -269,6 +279,7 @@ one = \"n = 1\"
 
 [room]
 \"window.quit\" = 8
+\"window.took\" = 8
 
 [window]
 quit = \"Quit\"
@@ -278,6 +289,9 @@ steps.other = \"{count} steps\"
 waits.one = \"A minute\"
 waits.other = \"{count} minutes\"
 tried = true
+took = \"{ms} ms\"
+say = \"Say {drawn_yes} or {drawn_no}\"
+until.other = \"until {time}\"
 ";
 
     /// What is said of a variant of English with these lines in it.
@@ -297,6 +311,9 @@ tried = true
             "waits.one = \"{count} Minute\"\nwaits.other = \"{count} Minuten\"",
             "updated = \"Cancel·la {version}\"",
             "quit = \"終わりだ\"",
+            "say = \"{drawn_yes}か{drawn_no}と言って\"",
+            "until.other = \"bis {time}\"",
+            "until.one = \"hasta la {time}\"\nuntil.other = \"hasta las {time}\"",
         ] {
             assert_eq!(told(lines), [""; 0], "{lines}");
         }
@@ -314,6 +331,11 @@ tried = true
             ("updated = \"Jetzt da\"", "updated: {version} is missing"),
             ("steps.one = \"Schritt\"", "steps.one: the form other is missing"),
             (
+                "until.one = \"hasta la {time}\"",
+                "until.one: the form other is missing",
+            ),
+            ("until.other = \"bis\"", "until.other: {time} is missing"),
+            (
                 "updated = \"{version} {day}\"",
                 "updated: {day} is not in the English one",
             ),
@@ -329,6 +351,18 @@ tried = true
                 "quit = \"終わります\"",
                 "quit: it is 10 letters long, and there is room for 8",
             ),
+            (
+                "took = \"nach {ms} ms\"",
+                "took: it is 11 letters long, and there is room for 8",
+            ),
+            (
+                "say = \"{drawn_no} oder {drawn_yes}\"",
+                "say: what is drawn is there twice, or in another order than in English",
+            ),
+            (
+                "say = \"{drawn_yes}, {drawn_yes}, {drawn_no}\"",
+                "say: what is drawn is there twice, or in another order than in English",
+            ),
         ] {
             assert_eq!(told(line), [format!("xx.toml:5: window.{what}")], "{line}");
         }
@@ -339,6 +373,11 @@ tried = true
     #[test]
     fn a_wrong_name_in_the_english_file_is_found_as_well() {
         for (there, instead, told) in [
+            (
+                "steps.one = \"{count} step\"\n",
+                "",
+                "steps.other: the form one is missing",
+            ),
             (
                 "steps.one = \"{count} step\"\nsteps.other",
                 "steps",
@@ -353,7 +392,7 @@ tried = true
             let english = ENGLISH.replace(there, instead);
             let mistakes = Languages::of(&[("en", &english)]).unwrap().check();
             let mistakes: Vec<_> = mistakes.iter().map(Mistake::to_string).collect();
-            assert!(mistakes.contains(&format!("en.toml:26: window.{told}")), "{mistakes:?}");
+            assert!(mistakes.contains(&format!("en.toml:27: window.{told}")), "{mistakes:?}");
         }
     }
 

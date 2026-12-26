@@ -88,6 +88,8 @@ pub struct FakeHands {
     pub stays_behind: Cell<bool>,
     /// What the next line is to open is open already.
     pub is_open: Cell<bool>,
+    /// What the list says in whose menu the next line picks something.
+    pub chosen: Cell<Option<&'static str>>,
     /// What a click anywhere would press.
     pub there: RefCell<Option<Arc<Element>>>,
     /// The one command in its menus.
@@ -102,12 +104,16 @@ pub struct FakeHands {
     pub stranger: Cell<Option<&'static str>>,
     /// Who may have their message already.
     pub has_theirs: Cell<Option<&'static str>>,
+    /// What the next line presses was pressed to pay already.
+    pub may_be_paid: Cell<bool>,
     /// Whose message is next, when nobody has seen that their chat is there.
     pub unseen: Cell<Option<&'static str>>,
     /// What it was asked, in order: `run click 1 1`, `withdraw click 1 1`.
     pub calls: RefCell<Vec<String>>,
     /// The lines that had to empty their field.
     pub sent: RefCell<Vec<String>>,
+    /// Those by which money goes out.
+    pub paid: RefCell<Vec<String>>,
     /// Those that were checked for a window of its own.
     pub own: RefCell<Vec<String>>,
     begun: RefCell<Vec<String>>,
@@ -171,6 +177,10 @@ impl Hands for FakeHands {
         self.has_theirs.take().map(str::to_owned)
     }
 
+    fn may_be_paid_by<'a>(&'a self, _: &'a Element, _: bool) -> LocalBoxFuture<'a, bool> {
+        Box::pin(ready(self.may_be_paid.take()))
+    }
+
     fn unseen_chat_of(&self) -> Option<String> {
         self.unseen.get().map(str::to_owned)
     }
@@ -178,6 +188,7 @@ impl Hands for FakeHands {
     fn run<'a>(&'a self, line: Line<'a>) -> LocalBoxFuture<'a, Result<Ran, String>> {
         self.called(if line.ax_only { "try" } else { "run" }, &line.cmd.to_string());
         self.sent.borrow_mut().extend(line.sends.then(|| line.cmd.to_string()));
+        self.paid.borrow_mut().extend(line.pays.then(|| line.cmd.to_string()));
         self.own.borrow_mut().extend(line.own.then(|| line.cmd.to_string()));
         let fails = self.fails.borrow_mut().pop_front().flatten();
         Box::pin(async move {
@@ -197,6 +208,7 @@ impl Hands for FakeHands {
                 opened: None,
                 stayed_behind: self.stays_behind.take(),
                 was_open: self.is_open.take(),
+                chosen: self.chosen.take().map(str::to_owned),
             })
         })
     }
@@ -274,6 +286,7 @@ impl World {
                 reacts: Cell::new(true),
                 stays_behind: Cell::default(),
                 is_open: Cell::default(),
+                chosen: Cell::default(),
                 there: RefCell::default(),
                 command: RefCell::default(),
                 keys: RefCell::default(),
@@ -281,9 +294,11 @@ impl World {
                 app_asks: RefCell::default(),
                 stranger: Cell::default(),
                 has_theirs: Cell::default(),
+                may_be_paid: Cell::default(),
                 unseen: Cell::default(),
                 calls: RefCell::default(),
                 sent: RefCell::default(),
+                paid: RefCell::default(),
                 own: RefCell::default(),
                 begun: RefCell::default(),
                 ring: ring.clone(),

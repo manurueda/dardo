@@ -8,10 +8,10 @@ use std::time::Duration;
 
 use dardo_gate::{Matter, Question, Reply};
 use dardo_kernel::config::{Remembered, SpokenShortcut, SpokenShortcuts, ToDo, Words};
-use dardo_kernel::job::wait_until;
+use dardo_kernel::job::{unless, wait_until};
 use dardo_kernel::online::Online;
 use dardo_kernel::{Frame, FrameRing, SessionClock};
-use dardo_lines::{Area, Element};
+use dardo_lines::{Area, Element, Point};
 use dardo_picture::Picture;
 use dardo_planner::{Ended, FrameHold, How, Posted};
 use dardo_protocol::brain::Unread;
@@ -25,6 +25,7 @@ use crate::eyes::Eyes;
 use crate::finder::Finder;
 use crate::plan::Plan;
 use crate::targets::Targets;
+use crate::theirs::THEIRS_LASTS;
 use crate::tools::Tools;
 
 const WIDTH: usize = 320;
@@ -56,11 +57,17 @@ pub fn screen(t: f64, square: Option<(usize, usize)>) -> Frame {
 
 /// A gray screen where these areas are white.
 pub fn marked(t: f64, areas: &[Area]) -> Frame {
+    let white: Vec<_> = areas.iter().map(|area| (*area, 255)).collect();
+    painted(t, &white)
+}
+
+/// The same with areas that are as bright as that, the later ones on top.
+pub fn painted(t: f64, areas: &[(Area, u8)]) -> Frame {
     let mut rgb = vec![90; WIDTH * HEIGHT * 3];
-    for area in areas {
+    for (area, level) in areas {
         let (left, wide) = (area.x as usize, area.w as usize);
         for y in area.y as usize..(area.y + area.h) as usize {
-            rgb[(y * WIDTH + left) * 3..(y * WIDTH + left + wide) * 3].fill(255);
+            rgb[(y * WIDTH + left) * 3..(y * WIDTH + left + wide) * 3].fill(*level);
         }
     }
     frame(
@@ -75,6 +82,22 @@ pub fn marked(t: f64, areas: &[Area]) -> Frame {
 
 fn frame(t: f64, picture: Picture) -> Frame {
     Frame::new(picture.to_jpeg(90), picture.width as u32, picture.height as u32, t)
+}
+
+/// The box that asks whether one is a person.
+pub fn robot(is_on: bool) -> Element {
+    Element {
+        role: "AXCheckBox".into(),
+        title: "I'm not a robot".into(),
+        value: i32::from(is_on).to_string(),
+        area: Area {
+            x: 100,
+            y: 50,
+            w: 20,
+            h: 20,
+        },
+        ..Element::default()
+    }
 }
 
 /// A 40x20 button, from its left top corner.
@@ -151,12 +174,16 @@ impl Default for World {
 pub struct FakeDesk {
     me: Weak<FakeDesk>,
     elements: RefCell<Option<Vec<Element>>>,
+    /// How many times somebody asked for those.
+    pub asked: Cell<usize>,
     /// What the user saw and heard.
     pub news: RefCell<Vec<News>>,
     /// What it was told for a record.
     pub notes: RefCell<Vec<String>>,
     /// How many times the model was through with what they said.
     pub through: Cell<usize>,
+    /// Each time that it began to think about it, and that this was over.
+    pub thinks: RefCell<Vec<bool>>,
     /// How many times something new began.
     pub begins: Cell<usize>,
     /// The lines that got a turn, in order.
@@ -178,6 +205,11 @@ pub struct FakeDesk {
     pub first: RefCell<Option<String>>,
     /// The orders that began.
     pub ordered: Rc<RefCell<Vec<String>>>,
+    /// The next line is one that they let pay.
+    pub pays: Cell<bool>,
+    is_paying: Cell<bool>,
+    /// What the model said of that: why it is not paid, or that it is.
+    pub paid: RefCell<Vec<Option<String>>>,
     /// What they said to cancel something, and whether that may have been the
     /// work.
     pub cancels: RefCell<Vec<(String, bool)>>,
@@ -197,6 +229,9 @@ pub struct FakeDesk {
     pub elsewhere: RefCell<Option<String>>,
     /// A line waits until the user answers this.
     pub asks: RefCell<Option<Question>>,
+    /// What they were to do themselves, and where.
+    pub theirs: RefCell<Vec<(String, Option<Point>)>>,
+    just_done: RefCell<Option<Question>>,
     /// Who was on each list of messages that they were asked about.
     pub lists: RefCell<Vec<Vec<String>>>,
     /// And on each that went on without a question, since they had said yes to it.
@@ -208,6 +243,7 @@ pub struct FakeDesk {
     pub unread: Cell<Option<Unread>>,
     /// Until something else comes in front of it.
     pub is_in_a_terminal: Cell<bool>,
+    pub front_app: RefCell<Option<String>>,
     /// What the lines land on, by its name.
     pub on: RefCell<Option<String>>,
     /// What an app asks when the next lines have run.
@@ -286,6 +322,7 @@ impl Desk for FakeDesk {
     fn tell(&self, news: News) {
         match news {
             News::Through => self.through.set(self.through.get() + 1),
+            News::Thinks(thinks) => self.thinks.borrow_mut().push(thinks),
             news => self.news.borrow_mut().push(news),
         }
     }
@@ -293,6 +330,7 @@ impl Desk for FakeDesk {
     fn note(&self, note: Note<'_>) {
         if let Note::Asks(Some(_)) = note {
             self.app_asks.take();
+            self.is_paying.set(false);
         }
         self.notes.borrow_mut().push(match note {
             Note::Silent(since) => format!("silent for {} ms", since.elapsed().as_millis()),
@@ -306,6 +344,7 @@ impl Desk for FakeDesk {
     }
 
     fn elements(&self) -> LocalBoxFuture<'_, Option<Vec<Element>>> {
+        self.asked.set(self.asked.get() + 1);
         Box::pin(ready(self.elements.borrow().clone()))
     }
 
@@ -451,6 +490,15 @@ impl Desk for FakeDesk {
         self.since.borrow().clone()
     }
 
+    fn is_paying(&self) -> bool {
+        self.is_paying.get()
+    }
+
+    fn paid(&self, why_not: Option<&str>) -> Result<String, String> {
+        self.paid.borrow_mut().push(why_not.map(str::to_owned));
+        Ok("ok".into())
+    }
+
     fn shortcut(&self, says: &str, means: Option<&str>) -> Result<(), String> {
         let means = means.ok_or("they have none")?;
         let new = SpokenShortcut {
@@ -483,12 +531,20 @@ impl Desk for FakeDesk {
         self.is_in_a_terminal.get()
     }
 
+    fn front_app(&self) -> Option<String> {
+        self.front_app.borrow().clone()
+    }
+
     fn app_asks(&self) -> LocalBoxFuture<'_, String> {
         Box::pin(wait_until(&self.came_up, || self.app_asks.take()))
     }
 
     fn question(&self) -> Option<Question> {
         self.asks.borrow().clone()
+    }
+
+    fn just_done(&self) -> Option<Question> {
+        self.just_done.borrow().clone()
     }
 
     fn answer(&self, words: &str, seen: Option<&Question>) {
@@ -533,6 +589,9 @@ impl ActingTurn for FakeTurn {
             if let Some(question) = self.desk.bring_up.borrow_mut().pop_front().flatten() {
                 self.desk.app_asks(question);
             }
+            if self.desk.pays.take() {
+                self.desk.is_paying.set(true);
+            }
             let how = self.desk.ends.borrow_mut().pop_front().unwrap_or(Ok(How::Ran));
             how.map(|how| Ended {
                 line: line.into(),
@@ -540,6 +599,35 @@ impl ActingTurn for FakeTurn {
                 how,
                 posted: self.desk.posted.get(),
             })
+        })
+    }
+
+    /// Like a session, for so long at most.
+    fn leaves_to_them<'a>(
+        &'a self,
+        what: &'a str,
+        at: Option<Point>,
+        done: LocalBoxFuture<'a, ()>,
+    ) -> LocalBoxFuture<'a, Reply> {
+        Box::pin(async move {
+            let desk = &self.desk;
+            desk.theirs.borrow_mut().push((what.into(), at));
+            desk.asks(what, false, Matter::Theirs);
+            let _asks = Asks(desk);
+            let answered = async {
+                while desk.question().is_some() {
+                    sleep(Duration::from_millis(1)).await;
+                }
+                desk.answers.borrow().last().cloned()
+            };
+            match timeout(THEIRS_LASTS, unless(done, answered)).await {
+                Ok(Ok(reply)) => reply.unwrap_or(Reply::Nothing),
+                Ok(Err(())) => {
+                    desk.just_done.replace(desk.question());
+                    Reply::Yes
+                }
+                Err(_) => Reply::Nothing,
+            }
         })
     }
 }

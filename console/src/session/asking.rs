@@ -12,7 +12,7 @@ use dardo_gate::{Matter, Question, Reply, to_pay};
 use dardo_protocol::brain::{ConfirmReply, InputTextAppend};
 use dardo_protocol::{ConfirmRequest, Mode, ev};
 use dardo_text::answers::ToSay;
-use dardo_text::text::lower;
+use dardo_text::text::{lower, without_stop};
 
 use super::Client;
 use crate::safety::{EVENT_TAG, UserEvent, UserEventKind};
@@ -25,9 +25,9 @@ pub(super) const ANNOUNCED: Duration = Duration::from_secs(5);
 /// program sees that they have begun to type.
 pub(super) const ANNOUNCED_UNSEEN: Duration = Duration::from_secs(10);
 
-/// How long a payment waits: until they answer. It takes a while to find a card, and
-/// silence pays nothing.
-const FOR_MONEY: Duration = Duration::from_secs(24 * 60 * 60);
+/// How long what has no end waits: until they answer. It takes a while to find a card, and
+/// silence pays nothing. What only they can do is over when the brain says so.
+const NO_END: Duration = Duration::from_secs(24 * 60 * 60);
 
 /// How long the window that it works in may take to come back.
 pub(super) const COMES_BACK: Duration = Duration::from_secs(1);
@@ -84,28 +84,40 @@ impl Client {
         if self.stopping {
             return;
         }
+        let (by_itself, pays) = (request.by_itself == Some(true), request.pays == Some(true));
+        let matter = match request.theirs {
+            _ if pays => Matter::Money,
+            Some(true) => Matter::Theirs,
+            _ => Matter::Line,
+        };
         if !self.terms.answers {
             self.reply(request.confirm_id.clone(), false);
-            let why = "not done without your yes, and nobody is here to give it";
+            let why = match matter {
+                Matter::Theirs => "nobody is here to do it",
+                _ => "not done without your yes, and nobody is here to give it",
+            };
             return self.words.push(format!("{why}: {}", request.summary));
         }
-        let (by_itself, pays) = (request.by_itself == Some(true), request.pays == Some(true));
         let lasts = match by_itself {
             true if self.backends.desk.windows().is_none() => ANNOUNCED_UNSEEN,
             true => ANNOUNCED,
-            false if pays => FOR_MONEY,
+            false if matter != Matter::Line => NO_END,
             false => Duration::try_from_secs_f64(request.countdown_s).unwrap_or_default(),
         };
         self.asked = Some(Asked {
             question: Question {
                 name: request.confirm_id.clone(),
                 by_itself,
-                matter: if pays { Matter::Money } else { Matter::Line },
+                matter,
                 tongue: self.tongue,
                 ..Question::default()
             },
             summary: request.summary.clone(),
-            behind: self.comes_forward(),
+            // They do it in the window that it works in.
+            behind: match matter {
+                Matter::Theirs => self.over_the_terminal(),
+                _ => self.comes_forward(),
+            },
             turn: Turn::Answer,
             lasts,
             until: self.link.now() + lasts,
@@ -113,23 +125,33 @@ impl Client {
         });
     }
 
-    /// The terminal does, for them to read and to type in. Returns what was in
-    /// front of it.
-    fn comes_forward(&mut self) -> Option<u64> {
+    /// The window in front that is another one.
+    fn over_the_terminal(&mut self) -> Option<u64> {
         // In the background nothing depends on what is in front.
         if self.terms.mode != Mode::Drive {
             return None;
         }
-        let front = self.in_front().filter(|front| self.terminal != Some(*front))?;
+        self.in_front().filter(|front| self.terminal != Some(*front))
+    }
+
+    /// The terminal does, for them to read and to type in. Returns what was in
+    /// front of it.
+    fn comes_forward(&mut self) -> Option<u64> {
+        let front = self.over_the_terminal()?;
         self.backends.desk.bring(self.terminal?);
         Some(front)
     }
 
     /// The terminal is over what the agent works in, or they go there themselves. In
     /// a picture of that the place of a click looks different, and the brain would
-    /// not click there after their yes.
-    pub(super) fn covers_the_screen(&self) -> bool {
-        self.terms.mode == Mode::Drive && self.asked.is_some()
+    /// not click there after their yes. What they do themselves it has to see.
+    pub(super) fn covers_the_screen(&mut self) -> bool {
+        let is_theirs = |asked: &Asked| asked.question.matter == Matter::Theirs;
+        match self.asked.as_ref().map(is_theirs) {
+            _ if self.terms.mode != Mode::Drive => false,
+            Some(true) => self.terminal.is_some() && self.in_front() == self.terminal,
+            asked => asked.is_some(),
+        }
     }
 
     /// If somebody tells.
@@ -166,12 +188,13 @@ impl Client {
         } = self.asked.as_ref()?;
         let now = types.unwrap_or_else(|| self.link.now());
         let left = until.saturating_duration_since(now).as_secs_f64().ceil().to_string();
-        let ([yes, no], says) = (self.what_to_type(), &self.tongue.texts().terminal);
+        let ([yes, no], says) = (self.what_to_type(question), &self.tongue.texts().terminal);
         let line = match turn {
             // Esc twice does it too, but not on every system.
             Turn::Answer if question.by_itself => says.goes_by_itself(&no, &left, summary),
             // The question says itself which words pay.
             Turn::Answer if question.matter == Matter::Money => says.pay_or_no(&no, summary),
+            Turn::Answer if question.matter == Matter::Theirs => says.theirs(&no, without_stop(summary), &yes),
             Turn::Answer => says.yes_or_no(&no, summary, &yes),
             Turn::GoBack => says.go_back(&left),
             Turn::Return { .. } | Turn::Shown { .. } => return None,
@@ -182,10 +205,16 @@ impl Client {
         })
     }
 
-    /// A yes and a no, in words of theirs.
-    fn what_to_type(&self) -> [String; 2] {
-        let ToSay { yes, no, .. } = self.tongue.to_say();
-        [yes, no].map(|word| lower(word))
+    /// A yes and a no to that, in words of theirs.
+    fn what_to_type(&self, question: &Question) -> [String; 2] {
+        let &ToSay {
+            yes, no, done, leave, ..
+        } = self.tongue.to_say();
+        let words = match question.matter {
+            Matter::Theirs => [done, leave],
+            _ => [yes, no],
+        };
+        words.map(lower)
     }
 
     /// What they typed while a question stands.
@@ -223,7 +252,7 @@ impl Client {
                 // Their time begins again, for another try.
                 self.turns(Turn::Answer, lasts);
                 if !question.by_itself {
-                    let [yes, no] = self.what_to_type();
+                    let [yes, no] = self.what_to_type(&question);
                     let which = match question.matter {
                         Matter::Money => to_pay(self.tongue),
                         _ => self.tongue.texts().terminal.type_yes_or_no(&no, &yes),
@@ -281,16 +310,18 @@ impl Client {
         }
     }
 
-    /// Nobody waits for an answer any more.
+    /// Nobody waits for an answer any more. Whoever has done it themselves is there already.
     pub(super) fn leave_the_question(&mut self) {
-        if let Some(window) = self.asked.take().and_then(|asked| asked.behind) {
+        let asked = self.asked.take();
+        let asked = asked.filter(|asked| asked.question.matter != Matter::Theirs);
+        if let Some(window) = asked.and_then(|asked| asked.behind) {
             self.backends.desk.bring(window);
             self.expect_a_change();
         }
     }
 
     fn reply_with(&mut self, approved: bool) -> Result<(), String> {
-        if self.covers_the_screen() {
+        if self.terms.mode == Mode::Drive && self.asked.is_some() {
             self.show_at_once()?;
         }
         if let Some(asked) = self.asked.take() {

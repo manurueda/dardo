@@ -18,9 +18,12 @@ pub fn did_not_run(title: &str, why: &str, texts: &Texts) -> String {
     prefix(&told, MAX_MESSAGE).to_owned()
 }
 
-/// No code is for the user, nor what comes after it: that is for a model.
+/// No code is for the user, nor what comes after it: that is for a model. Before it can stand that the planner refused or
+/// skipped the line.
 pub fn in_words<'a>(why: &'a str, texts: &Texts) -> Cow<'a, str> {
-    let Some(code) = NotDone::of(why) else {
+    let rest = why.split_once(": ").map_or(why, |(_, rest)| rest);
+    let coded = [why, rest].into_iter().find_map(|why| Some((NotDone::of(why)?, why)));
+    let Some((code, why)) = coded else {
         return spelled_out(why);
     };
     if let Some(all) = how_many_tabs(why) {
@@ -60,6 +63,7 @@ fn said(code: NotDone, why: &not_done::Texts) -> &'static str {
         NotDone::NothingToCancel => why.nothing_asks,
         NotDone::OffTargetApp | NotDone::OffTargetElement => why.another_app,
         NotDone::OffTargetWindow => why.covered,
+        NotDone::OnlyTheirs => why.only_you,
         NotDone::OpenFailed => why.did_not_open,
         NotDone::OpenInvalidUrl => why.wrong_address,
         NotDone::OpenNotFound => why.not_found,

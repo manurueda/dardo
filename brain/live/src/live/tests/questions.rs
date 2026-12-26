@@ -20,6 +20,27 @@ async fn a_spoken_yes_lets_the_line_run_and_the_work_goes_on() {
         .await;
 }
 
+/// It begins like a stop in most languages, and ends nothing but the questions.
+#[tokio::test(start_paused = true)]
+async fn who_wants_no_more_questions_stops_nothing() {
+    LocalSet::new()
+        .run_until(async {
+            for words in [
+                "Stop asking me.",
+                "Hör auf zu fragen.",
+                "Arrête de me demander.",
+                "그만 물어봐.",
+            ] {
+                let call = asked_and_said(&[words], &[speech(400), quiet(700)]).await;
+                let desk = &call.world.desk;
+                assert_eq!(desk.answers.take(), [Says::YesToAll(words.into())], "{words}");
+                assert_eq!((desk.stops.get(), call.model.turns()), (0, 1), "{words}");
+                assert_eq!(call.news().last(), Some(&says("All set.")), "{words}");
+            }
+        })
+        .await;
+}
+
 #[tokio::test(start_paused = true)]
 async fn thanks_are_neither_a_yes_nor_a_no() {
     LocalSet::new()
@@ -298,6 +319,7 @@ async fn a_word_that_asks_for_something_takes_the_question_back() {
             for (heard, is_order) in [
                 ("Louder.", true),
                 ("200.", false),
+                ("先问我。", false),
                 ("No.", false),
                 ("The other.", false),
             ] {

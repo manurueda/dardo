@@ -6,7 +6,9 @@ use dardo_http::Http;
 use dardo_kernel::config::ConfigError;
 use dardo_kernel::model::System;
 use dardo_kernel::{Config, Conversation, Model, Recognizer};
+use dardo_models::claude_process::ask_limits;
 use dardo_speech::{HOW_TO_GET_ONE, OnDevice, Store};
+use futures_util::future::LocalBoxFuture;
 
 /// Whoever begins a brain says who they are. A test plays all of them.
 pub trait Outside {
@@ -16,6 +18,10 @@ pub trait Outside {
     /// A conversation with it. `system` says what its instructions are when that begins. `None`: it can hold none, or
     /// nobody knows it.
     fn conversation(&self, spec: &str, config: &Config, http: &Http, system: System) -> Option<Box<dyn Conversation>>;
+
+    /// Their Claude Code says how much of their plan is used, to whoever follows
+    /// `config.limits`.
+    fn ask_limits<'a>(&self, config: &'a Config) -> LocalBoxFuture<'a, ()>;
 
     /// The voice stays on this computer whatever push to talk uses.
     fn ear(&self, config: &Config) -> Result<Rc<dyn Recognizer>, String>;
@@ -31,6 +37,10 @@ impl Outside for Installed {
 
     fn conversation(&self, spec: &str, config: &Config, http: &Http, system: System) -> Option<Box<dyn Conversation>> {
         dardo_models::conversation(spec, config, http, system)
+    }
+
+    fn ask_limits<'a>(&self, config: &'a Config) -> LocalBoxFuture<'a, ()> {
+        Box::pin(ask_limits(config))
     }
 
     fn ear(&self, config: &Config) -> Result<Rc<dyn Recognizer>, String> {

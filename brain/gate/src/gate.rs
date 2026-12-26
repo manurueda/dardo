@@ -10,7 +10,8 @@ use dardo_kernel::config::RiskCheck;
 use dardo_kernel::{Decider, Frame, Platform};
 use dardo_lines::apps::is_terminal_by_name;
 use dardo_lines::{Command, Element, Hold, Verb};
-use futures_util::future::LocalBoxFuture;
+use dardo_protocol::Payment;
+use futures_util::future::{LocalBoxFuture, ready};
 
 use crate::asked_for::{AskedFor, Objection};
 use crate::draft::may_send;
@@ -19,22 +20,31 @@ use crate::fields::{in_a_quiet_app, is_password, is_search, is_terminal};
 use crate::harmless::is_harmless;
 use crate::keyboard::Keyboard;
 use crate::keys::{Held, MODIFIER_KEYS, reported_name};
+use crate::payment::paid_by;
 use crate::reply::Reply;
 use crate::rules::Rules;
+use crate::shop::is_the_same_shop;
+use crate::still::is_still;
 use crate::typed_line::is_a_sentence;
 use crate::verdict::{Action, Verdict};
 use crate::words::names_a_password;
 use crate::yes_or_no::says_to_pay;
-use crate::{fast_path, floor, own, question, risk};
+use crate::{fast_path, floor, own, person, question, risk, stays};
 
 /// Why what they dictated is not sent, for the model.
 const LEAVE_IT: &str = "they asked you to write it, not to send it: leave it in its field, and ask nothing";
 const TYPE_IT: &str = "they asked you to write it, not to send it: type it without the line break at the end";
 const NOBODY_CAN_SAY: &str = "nobody can say what it presses";
+/// So often a payment that they only hear of may cost something else than they heard, and still go by itself. A price that
+/// goes on like that would be let go by whoever looks away.
+const MAY_MOVE: u32 = 1;
 /// The model may have read their words another way than they stand there. It hears this once,
 /// and after that what it writes is what they want: who chose to have no questions gets none.
 const SAID_NO: &str = "not without a second look: they said no to something, or to wait. If that was about this, leave it, \
                        and ask nothing. If this is what they want now, write the line again, and it runs";
+/// It waited for their yes to pay, and it was not the first one.
+const GONE_ON: &str = "it is no longer there, and you had pressed something to pay before it: look at the page whether \
+                       that was paid";
 
 /// Where a line lands, as far as the planner can tell before it runs.
 #[derive(Debug, Clone, Default)]
@@ -63,6 +73,8 @@ pub struct Ask {
     ///
     /// [`says_to_pay`]: crate::says_to_pay
     pub pays: Option<String>,
+    /// What the page says of that money. It is there whenever `pays` is.
+    pub payment: Option<Payment>,
     /// Nothing when nobody knows it. A command that they read there can do anything.
     pub does: Effects,
     /// What it would press, if anybody knows. Money that waits has no other end than their
@@ -138,6 +150,11 @@ pub trait Confirm {
 
     /// What they say to it. It is a yes, too, when they let it go `by_itself`.
     fn ask(&self, ask: Ask) -> LocalBoxFuture<'_, Reply>;
+
+    /// All that the window in front of them shows. `None`: nobody can tell.
+    fn in_front(&self) -> LocalBoxFuture<'_, Option<Vec<Element>>> {
+        Box::pin(ready(None))
+    }
 
     /// They said yes to what does this, or whoever writes the lines looks twice at it: what they
     /// had said against it by then is in its way no longer. See [`AskedFor::settles`].
@@ -237,6 +254,14 @@ impl Gate {
 
     async fn judge(&self, case: risk::Case<'_>, held: &Held, landing: &Landing, fast: bool) -> Verdict {
         let cmd = case.cmd;
+        if let Some(verdict) = person::judge(cmd, case.elements) {
+            return verdict;
+        }
+        // Of one with a number in a list, what has the keys is among the targets only.
+        let on = [&landing.targets[..], case.elements].concat();
+        if let Some(verdict) = stays::judge(cmd, &on, held, self.settings.platform) {
+            return verdict;
+        }
         if let Some(verdict) = self.rules.rule_check(cmd, held) {
             return verdict;
         }
@@ -263,7 +288,10 @@ impl Gate {
             false => floor::asks(cmd, &landing.targets, case.plain, case.asked),
         };
         let target = asks.as_ref().map(|asks| asks.on.clone());
-        let asks = asks.map(|asks| Verdict::confirm(asks.why).doing(asks.does));
+        let asks = asks.map(|asks| Verdict {
+            needs_yes: asks.needs_yes,
+            ..Verdict::confirm(asks.why).doing(asks.does)
+        });
         let verdict = match risk.score {
             None => Verdict::confirm(format!("no usable risk score: {}", risk.backend)),
             Some(score) if !below(score, threshold) => {
@@ -289,6 +317,11 @@ impl Gate {
     /// The verdict in line order: checked again with the keys held now, asked
     /// to the user when it must be, and remembered when the line runs.
     pub async fn finalize(&self, cmd: &Command, verdict: Verdict) -> Verdict {
+        let mut then = Then {
+            sum: verdict.sum.clone(),
+            moved: verdict.moved,
+            can_look: true,
+        };
         let (mut verdict, asked_for) = self.in_order(cmd, verdict);
         if !verdict.unasked {
             self.user.decided(cmd, &verdict);
@@ -296,10 +329,26 @@ impl Gate {
         let asks = verdict.action == Action::Confirm && self.settings.live;
         if asks {
             let was_refused = self.user.asked_for().refuses(verdict.does.as_ref());
-            let question = self.question(cmd, &verdict);
-            let by_itself = question.by_itself;
+            let (question, reply) = loop {
+                let question = self.to_ask(cmd, &verdict, &then).await;
+                let reply = self.user.ask(question.clone()).await;
+                let still = match reply.is_a_yes() {
+                    true => self.costs_so_still(&question).await,
+                    false => Some(true),
+                };
+                if still == Some(true) {
+                    break (question, reply);
+                }
+                then = Then {
+                    sum: question.payment.and_then(|it| it.amount).or(then.sum),
+                    moved: then.moved + 1,
+                    can_look: still.is_some(),
+                };
+            };
             verdict.pays = question.pays.is_some();
-            let (action, answer) = match (self.user.ask(question).await, by_itself) {
+            verdict.sum = question.payment.and_then(|it| it.amount).or(then.sum);
+            verdict.moved = then.moved;
+            let (action, answer) = match (reply, question.by_itself) {
                 (Reply::Yes | Reply::YesToAll(_), false) => (Action::Allow, " (confirmed by user)"),
                 (Reply::No, false) => (Action::Deny, " (not confirmed)"),
                 (Reply::Yes | Reply::YesToAll(_), true) => (Action::Allow, " (not stopped by the user)"),
@@ -309,6 +358,8 @@ impl Gate {
                     (Action::Deny, " (the user said something else)")
                 }
                 (Reply::Nothing, _) => (Action::Deny, " (nobody answered)"),
+                // The page has gone on, and nobody can say that they paid nothing.
+                (Reply::Gone, _) if self.user.asked_for().may_be_paid() => return verdict.unasked(GONE_ON),
                 (Reply::Gone, _) => {
                     verdict.gone = true;
                     (Action::Deny, " (it is no longer there)")
@@ -567,7 +618,41 @@ impl Gate {
         is_known && held.with_line(cmd).iter().all(|key| key == "return" || key == "shift")
     }
 
-    fn question(&self, cmd: &Command, verdict: &Verdict) -> Ask {
+    /// The question, with what the window shows where the button of a payment says too little.
+    async fn to_ask(&self, cmd: &Command, verdict: &Verdict, then: &Then) -> Ask {
+        let ask = self.question(cmd, verdict, &[], then);
+        let is_known = |payment: &Payment| payment.amount.is_some() && payment.to.is_some();
+        if !then.can_look || ask.payment.as_ref().is_none_or(is_known) {
+            return ask;
+        }
+        let listed = self.user.in_front().await.unwrap_or_default();
+        self.question(cmd, verdict, &listed, then)
+    }
+
+    /// What only the window shows can be another sum by the time they say yes, or another shop, and then
+    /// they have to hear of that first. At the button itself somebody looks once more in any case.
+    /// `None`: nobody can see it now.
+    async fn costs_so_still(&self, ask: &Ask) -> Option<bool> {
+        let Some((on, then)) = ask.on.as_deref().zip(ask.payment.as_ref()) else {
+            return Some(true);
+        };
+        let is_it =
+            |paid: &Payment| paid.amount == then.amount && is_the_same_shop(paid.to.as_deref(), then.to.as_deref());
+        let own = paid_by(on, &[]);
+        if is_it(&own) {
+            return Some(true);
+        }
+        let listed = self.user.in_front().await.unwrap_or_default();
+        match listed.iter().find(|it| is_still(on, it)) {
+            Some(now) => Some(is_it(&paid_by(now, &listed))),
+            // With another window in front nobody sees what it costs by now, unless it says so
+            // itself. It can be pressed all the same: one beside that window stays where it was.
+            None => (then.amount == own.amount).then_some(true),
+        }
+    }
+
+    /// `listed`: what the window in front shows, when somebody has looked there.
+    fn question(&self, cmd: &Command, verdict: &Verdict, listed: &[Element], then: &Then) -> Ask {
         let (does, on, asked) = (verdict.does.as_ref(), verdict.target.as_deref(), self.user.asked_for());
         let (held, app) = (self.down(&BTreeSet::new()), self.user.app());
         let costs = self.costs(cmd, &asked, does, on, &held);
@@ -580,7 +665,8 @@ impl Gate {
         let signs_in = self.settings.may.signs_in && way == Asks::AtOnce;
         let is_a_password = || !signs_in && password(cmd, on).is_some();
         let is_kept = self.asks_to_send(cmd, &asked, does, on, &held) || is_a_password();
-        let by_itself = is_told && !is_kept && !verdict.needs_yes && !asked.waits_for(does);
+        let keeps_moving = then.moved > MAY_MOVE || !then.can_look;
+        let by_itself = is_told && !is_kept && !verdict.needs_yes && !asked.waits_for(does) && !keeps_moving;
         let tongue = asked.tongue();
         let texts = tongue.texts();
         let is_command = |line: &String| on.is_some_and(is_terminal) || self.rules.text_rules(line).is_some();
@@ -589,21 +675,32 @@ impl Gate {
             cmd,
             on,
             does,
+            costs,
             runs: runs.as_deref(),
             held: &held,
             platform: self.settings.platform,
             app: app.as_deref(),
+            listed,
             texts,
         };
         let asks = &texts.asks;
         let words = line.in_words();
         let words = if by_itself { words } else { asks.asked(&words) };
+        let words = match asked.pressed().filter(|_| costs) {
+            Some(pressed) => texts.writing.sentences(&question::may_be_paid(pressed, texts), &words),
+            None => words,
+        };
         let says = |words: String| match asked.program() {
             Some(name) => texts.orders.who_said(&words, name),
             None => words,
         };
         let pays = texts.writing.quoted(tongue.to_say().pays);
         let pays_again = costs.then(|| says(asks.pay_again(&pays, &words)));
+        let payment = || {
+            let paid = on.map(|on| paid_by(on, listed)).unwrap_or_default();
+            let what = question::beside_the_sum(paid.amount.as_deref(), then.sum.as_deref(), asked.program(), texts);
+            Payment { what, ..paid }
+        };
         let waits_for_money = costs && !by_itself;
         Ask {
             summary: says(if waits_for_money {
@@ -615,10 +712,22 @@ impl Gate {
             held: self.keyboard.held(),
             by_itself,
             pays: pays_again,
+            payment: costs.then(payment),
             does: does.filter(|_| runs.is_none()).cloned().unwrap_or_default(),
             on: verdict.target.clone(),
         }
     }
+}
+
+/// What they said yes to, or let go, when it is not sure any more that it is that.
+struct Then {
+    /// Of a payment, when it was known.
+    sum: Option<String>,
+    /// See [`Verdict::moved`].
+    moved: u32,
+    /// Else nobody saw what the window shows when it was time to press. One that is slow would show them the same sum
+    /// again and again.
+    can_look: bool,
 }
 
 /// What the line types where a password goes.

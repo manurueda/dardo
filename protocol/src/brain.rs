@@ -90,6 +90,9 @@ pub struct SessionCreate {
     /// they said that they want to sign in.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub signs_in: Option<bool>,
+    /// They want to see how much of their plan is used. Absent: nobody looks.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub limits: Option<bool>,
 }
 
 /// What the user has changed since. What is under way goes on, and what is not
@@ -108,6 +111,8 @@ pub struct SessionUpdate {
     pub pays: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub signs_in: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub limits: Option<bool>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
@@ -197,6 +202,18 @@ pub struct AxFocus {
     pub takes_text: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub after_cmd: Option<String>,
+    /// As in `AxElement`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hidden: Option<Hidden>,
+}
+
+/// Whether something is in a field of which nobody is told what: the number of a
+/// card, its date or its code, or a code that was sent to the user.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum Hidden {
+    Filled,
+    Empty,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
@@ -297,6 +314,9 @@ pub struct AxElement {
     /// people call it by this one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub first_text: Option<String>,
+    /// With it there is no `value`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hidden: Option<Hidden>,
     pub x: i64,
     pub y: i64,
     pub w: i64,
@@ -705,6 +725,26 @@ pub struct Tokens {
     pub unpriced: u64,
 }
 
+/// How much is used of the plan that the model runs on.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Default)]
+pub struct Limits {
+    /// When that was so, in seconds since 1970.
+    pub at: f64,
+    /// Those that hold for this model. None: there is no such plan.
+    pub all: Vec<Limit>,
+}
+
+/// So much can be used until it begins anew.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq)]
+pub struct Limit {
+    /// How long it lasts: 5, or the 168 of a week.
+    pub hours: u32,
+    /// How much of it is used. At 100 the model answers no more.
+    pub percent: u32,
+    /// When it begins anew, in seconds since 1970.
+    pub until: f64,
+}
+
 /// Something that the user asked for goes on. It comes again when its words
 /// change.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
@@ -811,6 +851,46 @@ impl OrderLine {
     pub const OK: &str = "ok";
     /// It ran, and the screen was the same after it.
     pub const NOTHING_CHANGED: &str = "nothing changed";
+}
+
+/// They let the payment go that this question was about, and the brain is about to
+/// press what pays.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+pub struct PaymentBegan {
+    pub confirm_id: String,
+}
+
+/// What pays was pressed, and the brain sees the page since then. Whatever covers that page can
+/// go: they, too, may have to do something there.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+pub struct PaymentSeen {
+    pub confirm_id: String,
+}
+
+/// What became of the payment that this question was about. It comes once for each
+/// that waited for them, whatever happened.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+pub struct PaymentEnded {
+    pub confirm_id: String,
+    pub ended: Paid,
+    /// Why nothing was paid, or that nobody can tell, in a few words for the user. `None`:
+    /// they said no, or stopped it in time, or nobody was asked to look.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub why: Option<String>,
+}
+
+/// Whether the money went out.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Paid {
+    /// The page says that it has the order. A click that went well is no reason to say
+    /// so.
+    #[serde(rename = "paid")]
+    Yes,
+    #[serde(rename = "not paid")]
+    No,
+    /// It was pressed, and nobody can tell what came of that.
+    #[serde(rename = "unknown")]
+    Unknown,
 }
 
 /// One brain envelope as JSON text: brain frames always carry id, session and ts.

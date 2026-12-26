@@ -84,6 +84,12 @@ impl App {
         }
     }
 
+    /// Of a payment that has begun: whoever could tell what comes of it is about to go. `None`: there is none.
+    pub(super) fn is_paid_or_not(&self) -> Option<&'static str> {
+        let is_paying = self.show.stage.is_paying();
+        is_paying.then(|| self.tongue.texts().payment.paid_or_not)
+    }
+
     /// Nothing of the session goes on, and nothing that it brought. Why, if it
     /// was the brain that ended it.
     pub(super) async fn leave(&mut self) -> Option<String> {
@@ -94,19 +100,24 @@ impl App {
         self.pictured = open.session.last_picture().or(self.pictured);
         self.live = Live::Off;
         self.is_unheard = false;
-        self.view.doing = None;
+        (self.view.doing, self.view.thinks) = (None, false);
         self.tasks.end();
         self.orders.end();
+        if let Some(unknown) = self.is_paid_or_not() {
+            self.is_not_paid(unknown);
+        }
         let stage = &mut self.show.stage;
         stage.answered(false, now());
         stage.cancel_preview(now());
         stage.label(Label::Listening, now());
+        stage.thinks(false, now());
         open.close().await
     }
 
     pub(super) async fn thinks(&mut self, news: Result<Thinker, String>) {
         self.leave().await;
         self.broken = None;
+        self.forget_limits();
         match news {
             Ok(thinker) => {
                 self.tongue = self.knows_tongue(&thinker.config).then(self.tongue);
@@ -193,10 +204,18 @@ impl App {
 
     /// Whoever has to think now, or to answer in Live, and cannot.
     pub(super) fn not_ready(&self) -> Option<&Provider> {
-        let config = &self.thinker.as_ref()?.config;
-        let live = self.view.settings.live.then_some(&config.live_provider);
-        let mut used = [&config.provider].into_iter().chain(live);
-        used.find_map(|model| self.is_not_ready(model))
+        let mut models = self.models().into_iter().flatten();
+        models.find_map(|model| self.is_not_ready(model))
+    }
+
+    /// Who thinks, and who answers in Live while that is on.
+    pub(super) fn models(&self) -> [Option<&str>; 2] {
+        let config = self.thinker.as_ref().map(|thinker| &thinker.config);
+        let live = config.filter(|_| self.view.settings.live);
+        [
+            config.map(|config| &*config.provider),
+            live.map(|config| &*config.live_provider),
+        ]
     }
 
     /// Whose model this is, when they cannot be used now.

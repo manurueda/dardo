@@ -152,8 +152,13 @@ impl Instant {
         let came = match self.lines(place).await {
             Ok(Some(lines)) if lines.is_empty() => Ordered::Done(IS_SO.into()),
             Ok(Some(lines)) => {
-                let ended = place.act(Rc::new(turn), Asked::once(self.cause(None)), lines).await;
-                self.came(place, ended.map_err(|refusal| refusal.to_string())).await
+                let asked = Asked::once(self.cause(None));
+                let ended = place.act(Rc::new(turn), asked.clone(), lines).await;
+                let came = self.came(place, ended.map_err(|refusal| refusal.to_string())).await;
+                if let Ordered::Done(_) = came {
+                    asked.is_done();
+                }
+                came
             }
             Ok(None) => Ordered::Unknown {
                 why: self.has_no_place(place),
@@ -294,11 +299,12 @@ impl Instant {
             Err(why) => return lost(&why),
         };
         let refused = lines.iter().enumerate().find_map(|(n, line)| match &line.how {
-            How::Ran | How::StayedBehind | How::WasOpen | How::InNoPicture | How::WouldAsk => None,
-            How::Denied(_) => Some(failed(says.denied)),
+            How::Ran | How::StayedBehind | How::WasOpen | How::Chose(_) | How::InNoPicture | How::WouldAsk => None,
+            // What stands there is for a model. A code has its words.
+            How::Denied(why) if NotDone::of(why).is_none() => Some(failed(says.denied)),
             How::Answered(_) => Some(failed(says.answered)),
             How::Gone => Some(Ordered::Failed(texts.asks.nothing_paid.into())),
-            How::Skipped(why) => Some(failed(why)),
+            How::Denied(why) | How::Skipped(why) => Some(failed(why)),
             How::Failed(why) => Some(match NotDone::of(why) {
                 // Somebody can look what lies there, or whether it came up after all.
                 Some(NotDone::OpenNotFound | NotDone::OpenFailed | NotDone::OpenTimeout) if self.opens_a_path() => {
@@ -1052,12 +1058,17 @@ mod tests {
         }
         let world = world(json!({"mode": "drive"}));
         hide(&world);
-        for (words, line) in [("open Notes", "open \"Notes\""), ("next song", "press nexttrack")] {
+        for (words, line) in [
+            ("open Notes", "open \"Notes\""),
+            ("next song", "press nexttrack"),
+            // It gets them out of what asks for a password.
+            ("escape", "press escape"),
+        ] {
             say(&world, words).await;
             assert_eq!(world.app.lines().last().unwrap(), line);
         }
         say(&world, "scroll down").await;
-        assert_eq!(world.app.lines().len(), 2, "nobody sees what it does");
+        assert_eq!(world.app.lines().len(), 3, "nobody sees what it does");
     }
 
     /// "Open Notes" is the first thing they try, and "report this" the way to tell us.
@@ -1127,6 +1138,35 @@ mod tests {
         world.app.show_screen();
         typed.await.unwrap();
         assert_eq!(world.app.lines(), ["type \"llego tarde\""]);
+    }
+
+    /// The app says it, or the gate, or the planner: with what a model is to do then.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn who_has_a_password_copied_reads_that_only_they_can_do_it() {
+        let why = "only_theirs: leave it there";
+        for (says, told) in [
+            (
+                "Copia esto.",
+                "«Copia esto.» no ha funcionado: eso solo lo puedes hacer tú",
+            ),
+            ("Copy this.", "“Copy this.” did not run: only you can do that"),
+        ] {
+            let world = writing(Some(named("AXSecureTextField", "Password")), nobody());
+            world.app.fails.borrow_mut().extend([why]);
+            say(&world, says).await;
+            assert_eq!(world.app.values("error", "message"), [told]);
+            let order = Instant::read(says, None, false, &world.place).unwrap();
+            for how in [How::Denied(why.into()), How::Skipped(format!("refused: {why}"))] {
+                let ended = Ended {
+                    line: "press cmd+c".into(),
+                    on: None,
+                    how,
+                    posted: None,
+                };
+                let came = order.came(&world.place, Ok(vec![ended])).await;
+                assert!(matches!(&came, Ordered::Failed(why) if why == told), "{came:?}");
+            }
+        }
     }
 
     /// The app says when it is asked what has the keys, and twice a second only which app is in front.

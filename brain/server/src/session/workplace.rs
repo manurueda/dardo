@@ -165,6 +165,11 @@ impl Workplace {
             tried: Some(tried),
         };
         self.client.wire.tell(ev::ERROR, &error);
+        self.stays();
+    }
+
+    /// The app shows them something until they close it.
+    pub fn stays(&self) {
         self.client.did(Last::stays(self.clock.now()));
         self.client.talks_on();
     }
@@ -172,7 +177,11 @@ impl Workplace {
     /// They were asked to pay, and it is no longer there. They may have been away, so it
     /// stays until they have read it.
     pub fn paid_nothing(&self) {
-        self.failed(GONE, Failure::because(self.texts().asks.nothing_paid));
+        match self.terms.can("payments") {
+            // The payment has ended so.
+            true => self.stays(),
+            false => self.failed(GONE, Failure::because(self.texts().asks.nothing_paid)),
+        }
     }
 
     /// A line of Live that needs an app is next.

@@ -1,12 +1,15 @@
 //! What the user says to a line that waits for them.
 
+use dardo_language::theirs;
+use dardo_text::text::without_stop;
 use dardo_text::tongue::Tongue;
 
 use crate::asked_for::{is_no, only_refuses, says_yes_to};
 use crate::asks_first::besides_no_questions;
 use crate::effect::Effects;
 use crate::rows::says_ja;
-use crate::yes_or_no::{agrees, agrees_to_send, is_neither, lets_go, says_to_pay, says_to_send};
+use crate::spoken::plain;
+use crate::yes_or_no::{agrees, agrees_to_send, is_at_it, is_neither, lets_go, says_done, says_to_pay, says_to_send};
 
 /// A line that waits for the user.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -34,6 +37,9 @@ pub enum Matter {
         /// that.
         talked_since: bool,
     },
+    /// Only they can do this, such as to tick the box that asks whether they are a person. They
+    /// are asked nothing: a yes says that it is done, and lets nothing go.
+    Theirs,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -97,7 +103,7 @@ impl Question {
             is_to_this(Question::is_yes).then_some(Reply::Yes)
         } else if words.is_empty() || is_neither(words) || self.says_too_little(words) {
             None
-        } else if is_no(words) {
+        } else if is_no(words) || self.is_on_its_button(words, |says| says.leave) {
             Some(Reply::No)
         } else {
             // "Envíalo" is to this as well, and it deletes.
@@ -121,23 +127,47 @@ impl Question {
             Matter::Money => says_to_pay(words),
             Matter::Messages { talked_since: true } => says_to_send(words),
             Matter::Messages { talked_since: false } => agrees_to_send(words) || is_ja(),
+            Matter::Theirs => {
+                let has_done_it = says_done(words) || self.is_on_its_button(words, |says| says.done);
+                has_done_it || !is_at_it(words) && (agrees(words) || is_ja())
+            }
         }
     }
 
+    /// They read aloud what a button under what only they can do says, or type it. In a language that has no row of
+    /// answers nothing else is one.
+    fn is_on_its_button(&self, words: &str, button: fn(&theirs::Texts) -> &'static str) -> bool {
+        let said = plain(words);
+        // "¿Ya está?" asks, and so it does with any other sign for that.
+        let said = without_stop(said.trim_end_matches('!'));
+        self.matter == Matter::Theirs && said == plain(button(&self.tongue.texts().theirs))
+    }
+
     fn is_yes_to_all(&self, words: &str) -> bool {
-        let has_to_say_more = matches!(self.matter, Matter::Money | Matter::Messages { talked_since: true });
-        !has_to_say_more && is_yes_to_all(words, |rest| says_yes_to(rest, &self.does))
+        match self.matter {
+            Matter::Line | Matter::Messages { talked_since: false } => {
+                is_yes_to_all(words, |rest| says_yes_to(rest, &self.does))
+            }
+            Matter::Money | Matter::Messages { talked_since: true } | Matter::Theirs => false,
+        }
     }
 
     /// They said yes, and not to what: "sí", "vale", "sí a todo". That sends no money, nor
-    /// messages that they were asked about before something else.
+    /// messages that they were asked about before something else. Of what only they can do they
+    /// said that they do it now: "vale, voy", "un momento".
     pub fn says_too_little(&self, words: &str) -> bool {
         let is_any_yes = || says_ja(words) || is_yes_to_all(words, lets_go);
         match self.matter {
             Matter::Line | Matter::Messages { talked_since: false } => false,
             Matter::Money => (lets_go(words) || is_any_yes()) && !says_to_pay(words),
             Matter::Messages { talked_since: true } => (agrees_to_send(words) || is_any_yes()) && !says_to_send(words),
+            Matter::Theirs => is_at_it(words) && !says_done(words),
         }
+    }
+
+    /// They do not want to do what only they can. Whoever waits for that goes on without it.
+    pub fn leaves_it(&self, words: &str) -> bool {
+        self.matter == Matter::Theirs && self.reply(words, None) == Some(Reply::No)
     }
 
     /// All that they said leaves this as it is, or lets it go.
@@ -154,8 +184,9 @@ fn is_yes_to_all(words: &str, is_yes: impl Fn(&str) -> bool) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use dardo_language::Written;
     use dardo_text::Language;
-    use dardo_text::answers::ToSay;
+    use dardo_text::answers::{ANSWERS, ToSay};
 
     use super::*;
     use crate::effect::Effect;
@@ -229,11 +260,15 @@ mod tests {
             (Closes, "Sí, y no me lo vuelvas a preguntar.", true),
             (Closes, "Yes to all.", true),
             (Closes, "Yes, and don't ask me again, thanks.", true),
+            (Sends, "Oui à tout, merci.", true),
+            (Closes, "Ja, und frag nicht mehr.", true),
             // It asks for something else.
             (Sends, "Bórralo y no me preguntes más.", false),
             (Closes, "Abre Slack y no me preguntes más.", false),
             (Sends, "Sí a todo menos a Ana.", false),
             (Closes, "No me preguntes por qué.", false),
+            (Sends, "Ja zu allem außer Ana.", false),
+            (Closes, "Nein, frag nicht mehr.", false),
         ] {
             for by_itself in [false, true] {
                 let question = |name: &str| Question {
@@ -253,6 +288,36 @@ mod tests {
         }
         assert!(Reply::Yes.is_a_yes() && Reply::YesToAll("sí a todo".into()).is_a_yes());
         assert!(!Reply::No.is_a_yes() && !Reply::Else("sí, pero mañana".into()).is_a_yes());
+    }
+
+    /// It pays nothing, and sends no list of messages that they were asked about before
+    /// something else.
+    #[test]
+    fn a_yes_to_all_is_one_in_every_language() {
+        for row in &ANSWERS {
+            for way in row.yes_to_all.split('|').chain(row.ask_no_more.split('|')) {
+                assert!(is_yes_or_no(way), "{way}");
+                for by_itself in [false, true] {
+                    let asks = |matter| Question {
+                        name: "ask_2".into(),
+                        by_itself,
+                        matter,
+                        does: [Effect::Closes].into(),
+                        ..Question::default()
+                    };
+                    for matter in [Matter::Line, Matter::Messages { talked_since: false }] {
+                        let question = asks(matter);
+                        let reply = question.reply(way, Some(&question));
+                        assert_eq!(reply, Some(Reply::YesToAll(way.into())), "{way}");
+                    }
+                    for matter in [Matter::Money, Matter::Messages { talked_since: true }] {
+                        let question = asks(matter);
+                        assert_eq!(question.reply(way, Some(&question)), None, "{way}");
+                        assert!(question.says_too_little(way), "{way}");
+                    }
+                }
+            }
+        }
     }
 
     #[test]
@@ -394,6 +459,8 @@ mod tests {
             ("Yes, go ahead.", true, None, None),
             ("Sí a todo.", true, None, None),
             ("Yes, and don't ask me again.", true, None, None),
+            ("Ja zu allem.", true, None, None),
+            ("Sì a tutto, paga.", false, None, other("Sì a tutto, paga.")),
             ("Oui, bezahlen.", false, None, other("Oui, bezahlen.")),
             ("Oui, paie.", false, Some(Reply::Yes), Some(Reply::Yes)),
             ("Ja, bezahl das bitte.", false, Some(Reply::Yes), Some(Reply::Yes)),
@@ -474,28 +541,165 @@ mod tests {
         }
     }
 
+    /// They have ticked the box, are about to, or do not want to. What else they say is for the
+    /// model.
+    #[test]
+    fn what_only_they_can_do_is_done_when_they_say_so() {
+        let question = |name: &str, tongue| Question {
+            name: name.into(),
+            matter: Matter::Theirs,
+            tongue,
+            ..Question::default()
+        };
+        let now = question("ask_2", Tongue::SPANISH);
+        for words in [
+            "Ya está.",
+            "Listo.",
+            "Hecho.",
+            "Vale, ya está, gracias.",
+            "Ya está marcada.",
+            "Ya la he marcado.",
+            "He puesto la contraseña.",
+            "Ya lo hice.",
+            "Ahí lo tienes.",
+            "Sí.",
+            "Sí, sigue.",
+            "Done.",
+            "OK, done.",
+            "I did it.",
+            "I've ticked the box.",
+            "It's done, go on.",
+            "Yes.",
+            "C'est fait.",
+            "Oui.",
+            "Fertig!",
+            "Ja, fertig.",
+            "Fatto.",
+            "できました。",
+            "다 했어요.",
+            "好了。",
+            "Xong rồi.",
+        ] {
+            assert_eq!(now.reply(words, Some(&now)), Some(Reply::Yes), "{words}");
+            assert!(now.stays_or_goes(words), "{words}");
+            // They began before it was there.
+            assert_eq!(now.reply(words, None), None, "{words}");
+        }
+        for words in [
+            "Vale.",
+            "OK.",
+            "Vale, voy.",
+            "Ya voy.",
+            "Un momento.",
+            "No, espera.",
+            "Todavía no.",
+            "One moment.",
+            "Not yet.",
+            "Hold on.",
+            "Gracias.",
+            "Mm-hmm.",
+        ] {
+            assert_eq!(now.reply(words, Some(&now)), None, "{words}");
+            assert!(now.stays_or_goes(words), "{words}: it goes on waiting");
+        }
+        for words in [
+            "Déjalo.",
+            "No.",
+            "No, gracias.",
+            "Olvídalo.",
+            "Leave it.",
+            "Never mind.",
+            "Laisse.",
+            "Nein.",
+        ] {
+            assert_eq!(now.reply(words, Some(&now)), Some(Reply::No), "{words}");
+            assert!(now.leaves_it(words) && !Question::default().leaves_it(words), "{words}");
+        }
+        for words in [
+            "¿Ya está?",
+            "¿Dónde está?",
+            "Envíalo.",
+            "Ya está, envíalo.",
+            "Márcala tú.",
+            "Put it in.",
+            "Sí a todo.",
+            "¿Qué hora es?",
+        ] {
+            assert_eq!(now.reply(words, Some(&now)), None, "{words}");
+            assert!(!now.stays_or_goes(words) && !now.leaves_it(words), "{words}");
+        }
+        let german = question("ask_2", Tongue::chosen("de", &[]));
+        assert_eq!(german.reply("Ja.", Some(&german)), Some(Reply::Yes));
+    }
+
     /// They read it aloud from the card.
     #[test]
     fn what_they_are_told_to_say_does_what_it_says_in_every_language() {
         let all = Language::ALL.map(Language::code);
         for language in all.into_iter().chain(["zh-Hant"]) {
             let tongue = Tongue::first_of(&[language.into()]);
-            let &ToSay { yes, no, cancel, pays } = tongue.to_say();
-            let reply = |words: &str, is_money| {
+            let &ToSay {
+                yes,
+                no,
+                cancel,
+                pays,
+                done,
+                leave,
+            } = tongue.to_say();
+            let reply = |words: &str, matter| {
                 let question = Question {
                     name: "ask_4".into(),
-                    matter: if is_money { Matter::Money } else { Matter::Line },
+                    matter,
                     tongue,
                     ..Question::default()
                 };
                 question.reply(words, Some(&question))
             };
-            assert_eq!(reply(yes, false), Some(Reply::Yes), "{language:?}: {yes}");
-            assert_eq!(reply(yes, true), None, "{language:?}: {yes}");
-            assert_eq!(reply(pays, true), Some(Reply::Yes), "{language:?}: {pays}");
-            for (words, is_money) in [(no, false), (no, true), (cancel, false), (cancel, true)] {
-                assert_eq!(reply(words, is_money), Some(Reply::No), "{language:?}: {words}");
+            assert_eq!(reply(yes, Matter::Line), Some(Reply::Yes), "{language:?}: {yes}");
+            assert_eq!(reply(yes, Matter::Money), None, "{language:?}: {yes}");
+            assert_eq!(reply(pays, Matter::Money), Some(Reply::Yes), "{language:?}: {pays}");
+            for words in [no, cancel] {
+                for matter in [Matter::Line, Matter::Money, Matter::Theirs] {
+                    assert_eq!(reply(words, matter), Some(Reply::No), "{language:?}: {words}");
+                }
             }
+            for words in [yes, done] {
+                assert_eq!(reply(words, Matter::Theirs), Some(Reply::Yes), "{language:?}: {words}");
+            }
+            assert_eq!(reply(leave, Matter::Theirs), Some(Reply::No), "{language:?}: {leave}");
+        }
+    }
+
+    /// In every language that there are texts in: also where it has no row of answers, and nobody hears it.
+    #[test]
+    fn what_a_button_says_is_an_answer_too() {
+        for language in Written::all() {
+            let question = Question {
+                name: "ask_5".into(),
+                matter: Matter::Theirs,
+                tongue: Tongue::chosen(language.code(), &[]),
+                ..Question::default()
+            };
+            let says = &language.texts().theirs;
+            for (button, is) in [(says.done, Reply::Yes), (says.leave, Reply::No)] {
+                for words in [button.to_owned(), format!("{}.", button.to_lowercase())] {
+                    let reply = question.reply(&words, Some(&question));
+                    assert_eq!(reply.as_ref(), Some(&is), "{}: {words}", language.code());
+                }
+            }
+            let asks = format!("{}?", says.done);
+            assert_eq!(
+                question.reply(&asks, Some(&question)),
+                None,
+                "{}: {asks}",
+                language.code()
+            );
+            // To money it says nothing.
+            let pays = Question {
+                matter: Matter::Money,
+                ..question
+            };
+            assert_eq!(pays.reply(says.done, Some(&pays)), None, "{}", language.code());
         }
     }
 

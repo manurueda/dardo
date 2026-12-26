@@ -96,6 +96,12 @@ impl World {
             .await;
     }
 
+    /// This is on the screen from now on.
+    pub fn films(&self, film: Job<()>) {
+        // The one before ends with it.
+        drop(self.app.film.replace(film));
+    }
+
     /// They say it, and have said it when this is over.
     pub async fn says(&self, words: &str) {
         self.voice.says(words);
@@ -246,6 +252,10 @@ impl Outside for Played {
         // One that begins has heard nothing yet.
         self.1.forgot.set(true);
         Some(Box::new(self.1.clone()))
+    }
+
+    fn ask_limits<'a>(&self, _: &'a Config) -> LocalBoxFuture<'a, ()> {
+        Box::pin(ready(()))
     }
 
     fn ear(&self, _: &Config) -> Result<Rc<dyn Recognizer>, String> {

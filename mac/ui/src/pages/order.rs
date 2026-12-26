@@ -15,13 +15,13 @@ use crate::page::{Mark, Page, Row, bare, button, line, picture, sentence};
 pub fn line_of(order: &Order, when: String, reads: Option<Written>) -> Row {
     // Nothing is to be said of what is done.
     let mark = sign(order).filter(|sign| *sign == Mark::Failed);
-    let row = line(words::asked(order, reads)).noted(when);
+    let row = line(words::asked(order, reads)).noted(when).cut();
     with_a_sign(row, mark, reads)
 }
 
 /// The same of one that goes on.
 pub fn line_of_open(order: &OrderBegan, when: String, reads: Option<Written>) -> Row {
-    let row = line(words::asks(order, reads)).noted(when);
+    let row = line(words::asks(order, reads)).noted(when).cut();
     with_a_sign(row, Some(Mark::Runs), reads)
 }
 
@@ -104,7 +104,7 @@ fn one_of_them(did: &OrderLine, took: String, reads: Option<Written>) -> Row {
         Came::NothingChanged => None,
         Came::NotDone(_) => Some(Mark::Failed),
     };
-    with_a_sign(row.noted(took), sign, reads)
+    with_a_sign(row.noted(took).cut(), sign, reads)
 }
 
 /// For whoever has to find out what went wrong, so it is in English whatever they read:

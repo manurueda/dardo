@@ -3,15 +3,17 @@
 
 mod messages;
 
+use std::future::pending;
 use std::mem::take;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
+use dardo_gate::Reply as Says;
 use dardo_instant::did_not_run;
 use dardo_kernel::Config;
 use dardo_kernel::testing::{Reply, ScriptedModel};
 use dardo_language::ENGLISH;
-use dardo_live::{Delegated, Failure, News, Note, Ordered, Plan, Step};
+use dardo_live::{Delegated, Failure, LOOK_AT_IT, News, Note, Ordered, Plan, Step};
 use dardo_protocol::Origin;
 use dardo_text::text::len;
 use dardo_text::tongue::Tongue;
@@ -150,6 +152,29 @@ async fn its_lines_run_in_one_turn() {
     world.place.screen.held(Some("a password".into())).unwrap();
     let why = desk.take_turn().unwrap().act("press tab").await.unwrap_err();
     assert!(why.contains("a password"), "{why}");
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_app_hears_that_the_model_thinks_before_its_lines_and_between_two() {
+    let (world, live) = world(json!({}), config());
+    let desk = desk(&world, &live).await;
+    desk.tell(News::Thinks(true));
+    for line in ["press tab", "press space"] {
+        let turn = desk.take_turn().unwrap();
+        assert!(turn.act(line).await.unwrap().ran());
+    }
+    desk.tell(News::Thinks(false));
+    sleep(Duration::from_millis(1)).await;
+    let [thinks, works, rests] = [
+        json!({"label": "Listening", "thinks": true}),
+        json!({"label": "Working"}),
+        json!({"label": "Listening"}),
+    ];
+    let heard = world.app.heard("computer.label.updated");
+    assert_eq!(
+        heard,
+        [&thinks, &works, &thinks, &works, &thinks, &rests].map(Value::clone)
+    );
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
@@ -438,6 +463,39 @@ async fn what_an_app_asks_is_for_whoever_ran_the_last_line() {
     assert_eq!(the_app_asks(Some("Save it?")).await, save());
 }
 
+/// The conversation goes on, and what they had asked for is over.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn nobody_looks_for_a_payment_once_the_answer_is_there() {
+    let terms = json!({"mode": "drive", "capabilities": ["payments", "ax.at"]});
+    let (world, live) = world(terms, config());
+    let desk = desk(&world, &live).await;
+    world.app.says_yes.set(true);
+    world.app.there.replace(Some(named("AXButton", "Pay $5")));
+    let ended = || world.app.values("payment.ended", "ended");
+    let pays = async || {
+        desk.begins();
+        let ended = desk.take_turn().unwrap().act("click 10 10").await.unwrap();
+        assert!(ended.ran() && desk.is_paying(), "{ended}");
+        assert_eq!(desk.paid(None), Err(LOOK_AT_IT.into()));
+        world.app.show_screen();
+        let shown = world.place.screen.ring.newest().unwrap();
+        desk.note(Note::Asks(Some(&shown)));
+        assert!(!desk.is_paying());
+    };
+    pays().await;
+    desk.tell(News::Through);
+    sleep(Duration::from_millis(1)).await;
+    assert_eq!(ended(), ["unknown"]);
+    assert!(desk.paid(None).is_err(), "it is too late to say so");
+    desk.tell(heard("buy a ticket to Oslo", false));
+    pays().await;
+    assert_eq!(desk.paid(None), Ok("ok".into()));
+    assert!(desk.paid(None).is_err(), "once is enough");
+    desk.tell(News::Through);
+    sleep(Duration::from_millis(1)).await;
+    assert_eq!(ended(), ["unknown", "paid"]);
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_task_is_not_judged_by_the_app_that_live_worked_in() {
     for (asked, stays) in [
@@ -530,6 +588,24 @@ async fn it_is_in_a_terminal_where_another_app_can_come_in_front() {
             world.say("client.state", state).await;
             assert_eq!(desk.is_in_a_terminal(), is_one && others_come, "{app}");
         }
+    }
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_app_in_front_is_one_that_they_come_back_to() {
+    for (mode, app, front) in [
+        ("drive", "Safari", Some("Safari")),
+        ("drive", "SecurityAgent", None),
+        ("background", "Safari", None),
+    ] {
+        let (world, live) = world(json!({"mode": mode}), config());
+        let desk = desk(&world, &live).await;
+        assert_eq!(desk.front_app(), None, "nobody has said");
+        let state = json!({
+            "held": [], "pointer": {"x": 0, "y": 0}, "drive_consent": true, "frontmost_app": app,
+        });
+        world.say("client.state", state).await;
+        assert_eq!(desk.front_app().as_deref(), front, "{mode}, {app}");
     }
 }
 
@@ -794,6 +870,44 @@ async fn a_question_can_be_answered_by_voice() {
     assert!(!deletes.await.unwrap().ran());
 }
 
+/// They see where it is, and Dardo does nothing until they have done it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_only_they_can_do_has_a_ring_until_it_is_over() {
+    const RING: &str = "circle 214 498 24 @theirs keep";
+    for (can, lines) in [(json!(["draw"]), &[RING, "erase @theirs"][..]), (json!([]), &[])] {
+        let (world, live) = world(json!({"mode": "drive", "capabilities": can}), judged_by_words());
+        let desk = desk(&world, &live).await;
+        desk.tell(heard("fill in the form and send it", false));
+        let turn = desk.take_turn().unwrap();
+        let ticks = Box::pin(sleep(Duration::from_secs(8)));
+        let mut waits = turn.leaves_to_them("Tick the box", Some((214, 498)), ticks);
+        assert!(timeout(Duration::from_secs(7), &mut waits).await.is_err(), "it waits");
+        assert_eq!(world.app.lines(), lines[..lines.len().min(1)]);
+        let asked = &world.app.heard("confirm.request")[0];
+        assert_eq!(
+            (&asked["summary"], &asked["theirs"]),
+            (&json!("Tick the box"), &json!(true))
+        );
+        assert_eq!(world.app.labels().last().unwrap(), "Waiting for you");
+        assert_eq!(waits.await, Says::Yes);
+        sleep(Duration::from_millis(100)).await;
+        assert_eq!(world.app.lines(), lines);
+        assert_eq!(world.app.labels().last().unwrap(), "Working", "and the card goes");
+        // They stop it, and nothing stays on their screen.
+        let mut waits = turn.leaves_to_them("Tick the box", Some((214, 498)), Box::pin(pending()));
+        assert!(timeout(Duration::from_secs(7), &mut waits).await.is_err());
+        drop(waits);
+        sleep(Duration::from_millis(100)).await;
+        assert_eq!(world.app.lines(), [lines, lines].concat());
+        // Such as a yes on their phone.
+        let mut waits = turn.leaves_to_them("Say yes on your phone", None, Box::pin(pending()));
+        assert!(timeout(Duration::from_secs(7), &mut waits).await.is_err());
+        desk.answer("ya está", desk.question().as_ref());
+        assert_eq!(waits.await, Says::Yes);
+        assert_eq!(world.app.lines().len(), 2 * lines.len(), "it is nowhere on the screen");
+    }
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_they_say_instead_of_a_yes_holds_the_line_back() {
     let terms = json!({"mode": "drive", "confirmations": false, "pays": true, "capabilities": ["countdown"]});
@@ -958,6 +1072,42 @@ async fn a_yes_to_another_question_lifts_no_refusal() {
         assert_eq!(asked.len(), usize::from(!runs));
         assert!(asked.iter().all(|asked| asked.get("by_itself").is_none()), "{asked:?}");
     }
+}
+
+/// Each reply of the model begins anew, and still it knows what it has pressed. What they ask
+/// for next pays as before.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn nobody_pays_twice_in_a_conversation() {
+    let terms = json!({"mode": "drive", "pays": true, "capabilities": ["countdown", "ax.at"]});
+    let (world, live) = world(terms, judged_by_words());
+    world.app.there.replace(Some(named("AXButton", "Buy")));
+    let desk = desk(&world, &live).await;
+    let by_itself = ("Buy it", true);
+    let asks = (
+        "I have pressed “Buy” already, and I can't tell whether it was paid. Buy it? Say “yes, pay”",
+        false,
+    );
+    for (says, looks_first, summary) in [
+        (Some("buy the ticket to Rome"), false, by_itself),
+        (None, true, asks),
+        (Some("again"), true, asks),
+        (Some("buy the ticket to Oslo"), false, by_itself),
+    ] {
+        says.into_iter().for_each(|says| desk.tell(heard(says, false)));
+        let turn = desk.take_turn().unwrap();
+        if looks_first {
+            let refused = turn.act("click 10 10").await.unwrap();
+            assert!(refused.to_string().contains("it may be paid"), "{refused}");
+        }
+        let mut buys = turn.act("click 10 10");
+        assert!(timeout(Duration::from_secs(1), &mut buys).await.is_err());
+        let asked = world.app.heard("confirm.request").pop().unwrap();
+        let is = (asked["summary"].as_str().unwrap(), asked.get("by_itself").is_some());
+        assert_eq!(is, summary, "{says:?}");
+        desk.answer("yes, pay", desk.question().as_ref());
+        assert!(buys.await.unwrap().ran());
+    }
+    assert_eq!(world.app.lines().len(), 4);
 }
 
 /// They read it, so the voice says nothing of it.

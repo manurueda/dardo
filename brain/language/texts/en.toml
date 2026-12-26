@@ -130,6 +130,21 @@ thinks = "This light: I'm thinking"
 offline = "Red wifi: no internet. I'll go on when it's back."
 muted = "Dim: I'm muted. Press {drawn_keys} to talk."
 
+# How much is used of what their plan with Claude lets them use in a week, or in some hours. "until" is one of
+# [clock.until]: "until Monday 7:00 AM".
+[limits]
+# Beside the icon in the menu bar, where there is very little room.
+percent = "{percent}%"
+# In the box, at the right of the word "Claude".
+used = "{percent}% used, {until}"
+# All of it, under the pointer.
+of_the_week = "Claude usage: {percent}% of this week, {until}"
+of_hours.one = "Claude usage: {percent}% of this hour, {until}"
+of_hours.other = "Claude usage: {percent}% of these {count} hours, {until}"
+# A switch in the settings, and what stands below it when there is no number.
+shows = "Show my Claude usage in the menu bar"
+no_plan = "Only with a Claude plan"
+
 # What Dardo tells of itself beside the companion, and in the box: what is missing, what did not work, what goes on.
 # "short" is one line beside the companion, and "full" is all of it for who wants to read it.
 [notices]
@@ -397,8 +412,8 @@ at_login = "Open at login"
 # Below it, when macOS does not let Dardo. "why" is what macOS says of it.
 at_login_stays_off = "Could not turn it on: {why}"
 at_login_stays_on = "Could not turn it off: {why}"
-# The path is as macOS calls it in its own settings.
-approve_login = "Approve it in System Settings > General > Login Items"
+# The path is as macOS calls it in its own settings, since macOS 15.
+approve_login = "Approve it in System Settings > General > Login Items & Extensions"
 programs = "Let other programs use Dardo"
 add = "Add"
 add_to_claude = "Add to Claude Code"
@@ -703,6 +718,20 @@ seconds = "{number} s"
 minutes = "{number} min"
 hours = "{number} h"
 
+# The end of [limits]: when what they may use of Claude begins anew. "time" is as their Mac writes it: "07:00",
+# "7:00 AM". The whole of it is one text for each day, so that your language can bend the day as it has to. English has
+# only `other`, since it says the same after every hour. Yours needs only that one too, unless it has another word before
+# one o'clock: then add the form for it, as Spanish does ("hasta la 1:00", "hasta las 2:00").
+[clock.until]
+today.other = "until {time}"
+monday.other = "until Monday {time}"
+tuesday.other = "until Tuesday {time}"
+wednesday.other = "until Wednesday {time}"
+thursday.other = "until Thursday {time}"
+friday.other = "until Friday {time}"
+saturday.other = "until Saturday {time}"
+sunday.other = "until Sunday {time}"
+
 # What Dardo says before it does something, in one plain sentence, as somebody says it who is about to do it. Often it
 # only counts down to it, and this is all that they read. Where it has to wait for their yes, "asked" makes a question
 # of it.
@@ -745,7 +774,7 @@ run_written = "Run the command"
 
 sign_in = "Sign in"
 type_password = "Type your password"
-leave = "Cancel the subscription"
+leave = "End the subscription"
 
 press = "Press {it}"
 # "place" is a part of the window.
@@ -772,6 +801,8 @@ go_on = "Go on"
 
 # One of those, and more: "Type “hello” in “Search”".
 in_place = "{does} in {place}"
+# So much money: "Press “Order now” for 18.40 €".
+for_amount = "{does} for {amount}"
 and_send = "{does} and send it"
 in_dardo = "{does} in Dardo"
 
@@ -786,12 +817,52 @@ pay_again = "To pay, say {pays}. {question}"
 to_pay = "To pay, say {pays}"
 # It went before they answered.
 nothing_paid = "I paid nothing: the payment is no longer on the screen."
+# "it" was pressed for a payment before, and nobody knows what came of that. The question whether to press it again stands
+# behind this. It says neither that it was paid nor that it was not.
+may_be_paid = "I have pressed {it} already, and I can't tell whether it was paid."
+# The same where the button has no name.
+may_be_paid_unnamed = "I have pressed something already, and I can't tell whether it was paid."
 
 # They said something that is neither a yes nor a no. "question" is "yes_or_no", or "to_pay".
 heard = "I heard {heard}. {question}"
 yes_or_no = "{yes} or {no}?"
 
 forget_all = "Forget all that you told me to remember?"
+
+# Only they can do that: tick “I'm not a robot” on a page, type a password that they want to type themselves, put a finger on
+# the key. Dardo draws a ring around the place, a card says what to do there in the words of the model, and nothing else goes
+# on until they have done it or leave it. These are the two buttons beside those words, each as short as one would say it:
+# whoever reads one aloud presses it.
+[theirs]
+# "I have done it, go on." Not "OK" and not "I'll do it": people say those before they do it.
+done = "Done"
+# "I don't want to do that, go on without it." It leaves no page and no app, and stops nothing else.
+leave = "Leave it"
+
+# A card that comes up over the page of a shop, 340 points wide and 214 high. The name of the shop, a large sum such as
+# "18.40 €" and an arrow are on it, or, where no sum is known, one of the questions above. It is about their money, so
+# each of these says as much as the English one and no more: a "yes" alone pays nothing, and "paid" is only what the shop
+# itself has confirmed.
+[payment]
+# One line below the card. Its gaps are two buttons with the words to say, in this order: "Say “yes, pay” or “cancel”".
+# A language that says something behind them has it there, and nothing has to stand before them.
+say = "Say {drawn_yes} or {drawn_cancel}"
+# Small and beside the arrow, in two lines of 27 letters with what is filled in. They said yes to this sum, and now it is
+# another one, which is the large one.
+before = "Before: {amount}"
+# "who" is another program, such as Claude Code.
+asked_by = "{who} asks for this"
+before_and_asked_by = "Before: {amount}. {who} asks for this"
+# The shop has the order. It is the largest word on the card: up to 11 letters have room, and a longer one is smaller.
+paid = "Paid"
+# They said no: nothing is bought. It stands where the words to say were.
+canceled = "Canceled"
+# "why" is a sentence of its own, such as one of the next two.
+not_paid = "It was not paid. {why}"
+is_gone = "The payment is no longer on the screen."
+not_pressed = "I did not press the button."
+# The button was pressed, and nobody knows what came of it.
+paid_or_not = "I can't tell whether it was paid."
 
 # Before several messages go out. One yes lets all of them go, one to each.
 [messages]
@@ -867,6 +938,8 @@ not_seen = "nobody can tell whether the text is there"
 nothing_asks = "no app asks anything"
 another_app = "this session only acts in its target app"
 covered = "that place is covered, or outside of the app"
+# Dardo never does it, whatever they asked for: copy a password out of its field, tick “I'm not a robot”.
+only_you = "only you can do that"
 did_not_open = "it did not open"
 wrong_address = "check the link or mail address"
 long_address = "the address is too long"
@@ -943,11 +1016,12 @@ slow_model_on_linux = "The model on this computer is too slow for this screensho
 # "who" is who thinks for Dardo: "Claude", "OpenAI", "Ollama".
 slow = "I heard you. {who} is slow."
 offline = "No internet. I'll go on when it's back."
+# When they have stopped it, also before it began to do what it was about to do. Not "Canceled": then somebody who
+# wanted to end a subscription, and did not let Dardo do it, reads that the subscription has ended.
 stopped = "Stopped"
 # Behind what is about to happen: what they can say or press so that it does not. That is drawn there.
 say_to_cancel = "Say {drawn_word} to cancel"
 press_to_cancel = "Press {drawn_keys} to cancel"
-canceled = "Canceled"
 
 # What they sent to Claude Code waits there.
 queued = "Claude Code is busy: it is in the queue and goes by itself."
@@ -1094,6 +1168,8 @@ goes_by_itself = "{what} in {seconds} s. Type {no} to stop it."
 # "question" says which words pay.
 pay_or_no = "{question} or {no}:"
 yes_or_no = "{question} {yes} or {no}:"
+# "what" is something that only they can do, such as "Tick the box": they do it, and only then type "yes".
+theirs = "{what}. Then type “{yes}”, or “{no}”:"
 type_yes_or_no = "Type {yes} or {no}."
 go_back = "Click the window that it works in. It goes on in {seconds} s."
 did_not_go_back = "not done: the window that it works in did not come back to the front"
@@ -1123,6 +1199,8 @@ stop = "Stop"
 cancel = "Cancel"
 yes = "Yes"
 no = "No"
+# The shop has the order: "Paid: 18.40 €".
+paid = "Paid: {amount}"
 
 # Cards, by what is on them.
 failure = "What did not work"
@@ -1508,8 +1586,69 @@ today = "{number}, today"
 yesterday = "{number}, yesterday"
 dated = "{number}, {date}"
 
+[news."0.5.0"]
+date = 2026-12-26
+# The words in its windows and on its cards, not what it hears. "General" is the page of the settings: `general` in [window].
+new.languages.does = "Dardo’s windows in 50 languages: choose yours in General"
+# What they say: `yes_to_all` of 0.4.83. In a language that Dardo doesn't hear they say it in English.
+better.yes_to_all = "“Yes to all” works in all 14 languages that it hears"
+
+[news."0.4.89"]
+date = 2026-12-26
+# As `sees_no_secrets` of 0.4.88, and now also in the windows behind the one that they use.
+better.no_secrets_behind = "Claude no longer sees cards or passwords in windows behind"
+# The page with that box need not be in front when Dardo asks for it. The words in quotes are those of
+# `not_a_robot` of 0.4.88.
+better.robot_behind = "Your tick at “I’m not a robot” counts in a window behind, too"
+
+[news."0.4.88"]
+date = 2026-12-26
+# They tick a box, or type a password themselves, and then say this: `done` in [theirs].
+new.done.says = "Done"
+new.done.does = "It goes on from there"
+new.done.first = "When it shows you what only you can do"
+# In quotes, the words that stand beside such a box on a page.
+better.not_a_robot = "“I’m not a robot”: you tick it, and Dardo does the rest"
+# "Cards" are those that one pays with. An app behind the one that they use is not hidden like that.
+better.sees_no_secrets = "In the app you use, Claude no longer sees cards or passwords"
+better.next_try_waits = "If a payment fails, the next try waits for your “yes, pay”"
+# This stands below the line above it, and waits for the same words.
+better.moving_price_waits = "So does a price that changes again and again"
+
+[news."0.4.87"]
+date = 2026-12-25
+# "General" is the page of the settings: `general` in [window].
+new.claude_usage.does = "Your Claude usage in the menu bar: turn it on in General"
+# The arrow is Dardo's own, beside their mouse.
+better.arrow_thinks = "The arrow shows when Dardo thinks, also between two steps"
+# A list that drops down in a form, as the one of the countries.
+better.reads_lists = "In a form it knows what a list says, even one that looks empty"
+
+[news."0.4.86"]
+date = 2026-12-25
+new.buy_it.says = "Buy it"
+new.buy_it.does = "A card: how much, and which shop"
+new.buy_it.first = "At the last button of a shop"
+# "yes, pay" and "yes" are what they say.
+better.only_yes_pay = "Only “yes, pay” pays: after a “yes” alone the words nod"
+better.price_changes = "If the price changes while it waits, it asks again"
+better.shows_paid = "“Paid” shows only when the shop confirms the order"
+
+[news."0.4.85"]
+date = 2026-12-25
+new.go_to_third.says = "Go to the third"
+new.go_to_third.does = "That tab: its number is enough"
+new.go_to_third.first = "In the terminal"
+new.go_to_next.says = "Go to the next one"
+new.go_to_next.does = "“Go to the previous one” goes back"
+new.go_to_next.first = "After going to a tab"
+better.never_pays_again = "It never pays a second time by itself: it asks you"
+better.tab_by_number = "A tab by its number: “tab three”, in all 14 languages"
+better.after_a_search = "After a search it goes on at once"
+
 [news."0.4.84"]
 date = 2026-12-25
+# Two people of the same name.
 better.which_ana = "With two Anas it asks which one, also at “At once”"
 
 [news."0.4.83"]

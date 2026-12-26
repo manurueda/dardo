@@ -5,7 +5,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use dardo_eyes::Hold;
 use dardo_hands::{Takeover, Twice};
 use dardo_lines::Verb;
-use dardo_protocol::brain::{LiveTranscript, Speaker, numbered};
+use dardo_protocol::brain::{LiveTranscript, Paid, Speaker, numbered};
 use dardo_protocol::{ErrorEvent, NackScope, TaskUpdated};
 use dardo_stage::{Touch, plain};
 use futures_util::stream::once;
@@ -20,7 +20,7 @@ use crate::notice::Notice;
 use crate::open;
 use crate::session::{Sees, Told};
 use crate::show::{self, now};
-use crate::tongue::{asks, stops};
+use crate::tongue::{asks, pay_words, stops, theirs};
 use crate::view::Rehearsal;
 use crate::words;
 
@@ -36,10 +36,11 @@ impl App {
         let only = self.open.as_ref().and_then(|open| open.plan.only_app.clone());
         let stage = &mut self.show.stage;
         match news {
-            Told::Label(label) => {
+            Told::Label { label, thinks } => {
                 self.live.works();
-                self.view.doing = Some(label);
+                (self.view.doing, self.view.thinks) = (Some(label), thinks);
                 stage.label(label, now());
+                stage.thinks(thinks, now());
             }
             Told::Task(task) => self.follow_task(task),
             Told::ToDo(plan) => {
@@ -51,13 +52,16 @@ impl App {
             Told::Ran(line) => self.did(Did::Ran(&line.verb)),
             Told::Began(order) => {
                 // What they say themselves they see as they say it.
-                if order.who.is_some() {
-                    stage.transcript(&words::asks(&order, self.view.shown_in), now());
+                match order.who {
+                    Some(_) => stage.transcript(&words::asks(&order, self.view.shown_in), now()),
+                    // Nobody else tells the app what they said with the keys held.
+                    None => self.tongue.hears(&order.said),
                 }
                 self.orders.begin(order);
             }
             Told::Order(order) => {
                 self.evidence.ends(&order);
+                self.forget_what_it_hides(&order.said);
                 if let Some(did) = press(&order) {
                     self.did(did);
                 }
@@ -77,7 +81,7 @@ impl App {
             Told::Blocked(note) => self.mention(&Notice::line(&note)),
             Told::Asks {
                 by_itself: true,
-                pays: false,
+                pays: None,
                 ..
             } if self.view.settings.ultra_fast && !self.ports.mac.is_locked() => {
                 self.answers(true);
@@ -88,16 +92,23 @@ impl App {
                 pays,
                 ..
             } if !self.ports.mac.is_locked() => {
-                let counts = Duration::from_secs(self.view.settings.countdown.into());
-                let lasts = if pays { counts.max(STOPS_MONEY) } else { counts };
+                let lasts = Duration::from_secs(self.view.settings.countdown.into());
                 let how = stops(self.tongue, self.live.is_on() && self.hears());
-                self.show.stage.notice(&about, how, lasts, now());
+                let stage = &mut self.show.stage;
+                match pays {
+                    Some(payment) => {
+                        let (words, lasts) = (pay_words(self.tongue), lasts.max(STOPS_MONEY));
+                        stage.pays_soon(payment, about, words, how, lasts, now());
+                    }
+                    None => stage.notice(&about, how, lasts, now()),
+                }
             }
             Told::Asks {
                 about,
                 by_itself,
+                pays,
+                is_theirs,
                 within,
-                ..
             } => {
                 // It would go by itself, and nobody sees that on a locked Mac. It is no
                 // question yet.
@@ -105,8 +116,16 @@ impl App {
                     true => self.tongue.texts().asks.asked(&about),
                     false => about,
                 };
-                stage.ask(asks(self.tongue, about), within, now());
+                let words = if is_theirs { theirs } else { asks };
+                match pays {
+                    Some(payment) => stage.ask_to_pay(payment, about, pay_words(self.tongue), now()),
+                    None => stage.ask(words(self.tongue, about), within, now()),
+                }
             }
+            Told::SaysTooLittle => stage.nods(now()),
+            Told::Pays => stage.pays(now()),
+            Told::SeesThePage => stage.sees_the_page(now()),
+            Told::Paid(ended, why) => self.shows_payment(ended, why.as_deref()),
             Told::Answered => stage.answered_aloud(now()),
             Told::NeverMind => stage.answered(false, now()),
             Told::Plans(at) => stage.preview(at, now()),
@@ -162,6 +181,7 @@ impl App {
                 }
             }
             Told::Tokens(tokens) => self.view.tokens = Some((tokens, since_1970())),
+            Told::Limits(limits) => self.limits = Some(limits),
             Told::Ended => self.lost_brain().await,
         }
     }
@@ -236,6 +256,24 @@ impl App {
             Touch::Over(_) | Touch::Dismiss(_) | Touch::DismissWindow(_) | Touch::Clear => {}
             Touch::DismissPlan | Touch::DismissToDo | Touch::OpenPlan | Touch::OpenToDo | Touch::HideSmall => {}
         }
+    }
+
+    /// What came of it, and never more than the brain knows.
+    fn shows_payment(&mut self, ended: Paid, why: Option<&str>) {
+        match (ended, why) {
+            (Paid::Yes, _) => self.show.stage.paid(now()),
+            (Paid::No, None) => self.show.stage.not_paid(None, now()),
+            (Paid::No, Some(why)) => self.is_not_paid(&self.tongue.texts().payment.not_paid(why)),
+            // Nobody has looked, or somebody says it already.
+            (Paid::Unknown, None) => self.show.stage.nothing_is_known(now()),
+            (Paid::Unknown, Some(why)) => self.is_not_paid(why),
+        }
+    }
+
+    /// As far as anybody knows.
+    pub(super) fn is_not_paid(&mut self, why: &str) {
+        self.show.stage.not_paid(Some(why), now());
+        self.reads(why);
     }
 
     /// To what waits for them.
@@ -338,9 +376,15 @@ impl App {
 
     /// Another session opens after a pause, or for the next thing they want.
     async fn lost_brain(&mut self) {
+        let unknown = self.is_paid_or_not();
         let broken = Broken::Stopped(self.leave().await);
         if self.brain_failed() == 1 {
-            self.give_up(&broken.notice(&self.shown().notices));
+            let mut notice = broken.notice(&self.shown().notices);
+            // First what is about their money.
+            if let Some(unknown) = unknown {
+                notice.full = format!("{unknown} {}", notice.full);
+            }
+            self.give_up(&notice);
         }
         self.broken = Some(broken);
     }
@@ -358,7 +402,7 @@ impl App {
     }
 }
 
-fn since_1970() -> f64 {
+pub(super) fn since_1970() -> f64 {
     let since_1970 = SystemTime::now().duration_since(UNIX_EPOCH);
     since_1970.unwrap_or_default().as_secs_f64()
 }

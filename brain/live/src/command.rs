@@ -2,18 +2,21 @@
 
 use std::cell::Cell;
 use std::fmt::Display;
+use std::sync::LazyLock;
 use std::time::Duration;
 
 use dardo_lines::drawing::only_draws;
 use dardo_lines::{self as lines, Button, Grammar, Point, Scale, Verb, all_said, is_verb, said, verb_of};
 use dardo_planner::{Ended, How, Obstacle, line_on};
 use dardo_text::text::prefix;
+use regex::Regex;
 use tokio::time::{Instant, sleep};
 
 use crate::desk::Note;
 use crate::eyes::{Act, DID_NOTHING, Eyes};
 use crate::plan::{End, is_number};
-use crate::targets::{ends, has_to_look};
+use crate::targets::{ends, has_to_look, place};
+use crate::theirs::Became;
 use crate::tools::{Tools, Turn};
 
 /// Of a command, when the model is told what came of it, in characters. It
@@ -21,13 +24,17 @@ use crate::tools::{Tools, Turn};
 const MAX_LINE: usize = 160;
 /// What the text of a terminal is called, when it has a name at all.
 const TEXT_OF_A_TERMINAL: &str = "\"Terminal content area\"";
-/// Why a step of a procedure is not over yet.
-const LOOK_AT_IT: &str = "not yet: nobody has seen whether it worked. Begin your next reply with that line, once the \
+/// Why a step of a procedure is not over yet, and nobody can say that something is paid.
+pub const LOOK_AT_IT: &str = "not yet: nobody has seen whether it worked. Begin your next reply with that line, once the \
                           screen shows it";
 /// And why a message has not gone out yet. What the model wrote after that is mostly what
 /// sends it, so it goes on.
 const NOT_OUT: &str = "not yet: nothing went out to them. Once the screen shows the message in their chat, write tick \
                        with its number";
+/// What the model is told of the line that pays. They see on a card what it says of that.
+const SAY_IF_IT_IS_PAID: &str = "[Dardo note] That pays. As soon as a screenshot shows that the shop has the order, \
+                                 write this line: paid. When it shows that it did not work, write: not paid \"why\", in \
+                                 their language. While it shows neither of them, write neither.";
 const NEEDS_TEXT: &str = "it needs text in quotes";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -40,6 +47,9 @@ pub enum Command {
     Wait(Duration),
     /// Exactly so long, for the user to look at what is there.
     Show(Duration),
+    /// Only the user can do `what`, `at` that place: pixels, `@"its words"` or `@t1`. `None`: it
+    /// is nowhere on the screen.
+    Theirs { at: Option<String>, what: String },
     /// A job that goes on beside the conversation.
     Delegate(String),
     /// The user has to do this, or no longer: it is on a list of their own.
@@ -63,6 +73,8 @@ pub enum Command {
     /// To several people, each with who gets it first. The user sees all of them, and says
     /// yes to that once.
     Messages(Vec<String>),
+    /// The page says that it has the order that they let it pay, or why it has not.
+    Paid { why_not: Option<String> },
     /// Nothing goes on that works for the user.
     Stop,
 }
@@ -75,6 +87,8 @@ pub struct Outcome {
     pub told: String,
     /// The user was asked about it, and said something else than yes or no.
     pub held_back: bool,
+    /// It could not run as things were, and may be written again.
+    pub is_undone: bool,
     /// Whether what it does on the screen got through, or what was in the way. `None`:
     /// it changes nothing there, or it was not to be: the user or the gate said so.
     pub came: Option<Result<(), Obstacle>>,
@@ -119,6 +133,14 @@ impl Command {
             "plan" if rest.is_empty() => Ok(Command::Plan(vec![])),
             "plan" if rest.starts_with('"') => parts(rest).map(Command::Plan),
             "messages" if rest.starts_with('"') => parts(rest).map(Command::Messages),
+            "paid" if rest.is_empty() => Ok(Command::Paid { why_not: None }),
+            "not" if rest.starts_with("paid \"") => {
+                let why = all_said(rest).join(" ");
+                match why.is_empty() {
+                    true => Err(NEEDS_TEXT.into()),
+                    false => Ok(Command::Paid { why_not: Some(why) }),
+                }
+            }
             "tick" => {
                 let (number, texts) = part(rest)?;
                 Ok(Command::Ends(number.or(texts.into_iter().next()), End::Done))
@@ -127,6 +149,7 @@ impl Command {
             // Without a number, all of the request did.
             "failed" => ends_with_why(rest, End::Failed)?,
             "stop" if rest.is_empty() => Ok(Command::Stop),
+            "theirs" => theirs(rest)?,
             "wait" => Ok(wait(line)),
             "show" => Ok(Command::Show(Duration::from_millis(rest.parse().ok()?))),
             // "cancel the order" and "report it to them" are for the user.
@@ -138,18 +161,43 @@ impl Command {
         })
     }
 
-    /// It does something on the screen, and does not only draw over it.
+    /// Something is done on the screen with it, and it does not only draw over that.
     pub fn acts(&self) -> bool {
-        matches!(self, Command::Act(line) if !only_draws(line))
+        match self {
+            Command::Act(line) => !only_draws(line),
+            command => command.is_theirs(),
+        }
     }
 
-    /// Where it clicks, drags or scrolls, when it says so in numbers. They are pixels here.
+    /// Only the user can do it.
+    pub fn is_theirs(&self) -> bool {
+        matches!(self, Command::Theirs { .. })
+    }
+
+    /// Where it is about, when it says so in numbers: where it clicks, drags or scrolls. They
+    /// are pixels here.
     pub fn points(&self, scale: Scale) -> Vec<Point> {
         match self {
             Command::Act(line) => ends(line, scale),
+            Command::Theirs { at: Some(at), .. } => ends(&place(at), scale),
             _ => vec![],
         }
     }
+}
+
+/// `214 498 "Tick the box"`. `None`: this is no such line.
+fn theirs(rest: &str) -> Option<Result<Command, String>> {
+    static LINE: LazyLock<Regex> = LazyLock::new(|| {
+        let place = r#"\d+[\s,]+\d+|@"[^"]+"|@'[^']+'|@t\d+"#;
+        Regex::new(&format!(r#"^({place})?[\s,]*(["'].*)?$"#)).expect("the pattern is valid")
+    });
+    let line = LINE.captures(rest)?;
+    let at = line.get(1).map(|at| at.as_str().to_owned());
+    Some(match said(line.get(2).map_or("", |what| what.as_str())) {
+        Ok(what) if what.is_empty() => Err(NEEDS_TEXT.into()),
+        Ok(what) => Ok(Command::Theirs { at, what }),
+        Err(why) => Err(why.to_owned()),
+    })
 }
 
 /// `"part" "part"`
@@ -231,6 +279,7 @@ impl Outcome {
             went_well: true,
             told: String::new(),
             held_back: false,
+            is_undone: false,
             came: None,
         }
     }
@@ -241,6 +290,7 @@ impl Outcome {
             went_well,
             told: format!("{} ({how})", prefix(line, MAX_LINE)),
             held_back: false,
+            is_undone: false,
             came: None,
         }
     }
@@ -323,6 +373,7 @@ impl<'a> Doer<'a> {
                 self.gives_time.set(false);
                 Ok("ok".into())
             }
+            Command::Theirs { at, what } => return self.leaves_to_them(line, at.as_deref(), what).await,
             Command::Delegate(job) => {
                 // That takes it.
                 self.turn = None;
@@ -359,6 +410,7 @@ impl<'a> Doer<'a> {
                     Err(why) => Err(why),
                 }
             }
+            Command::Paid { why_not } => self.tools.paid(why_not.as_deref()),
             Command::Ends(which, End::Done) if self.tools.is_not_out(which.is_some()) => {
                 return Outcome::new(line, true, NOT_OUT);
             }
@@ -398,12 +450,39 @@ impl<'a> Doer<'a> {
         told.map_or_else(Outcome::quiet, |told| Outcome::new(short, true, told))
     }
 
-    async fn act(&mut self, line: &str) -> Outcome {
+    /// It has it already after the first command that needs it.
+    fn takes_the_turn(&mut self) -> Result<(), String> {
         if self.turn.is_none() {
-            self.turn = match self.tools.take_turn() {
-                Ok(turn) => Some(turn),
-                Err(why) => return self.refused(line, why),
-            };
+            self.turn = Some(self.tools.take_turn()?);
+        }
+        Ok(())
+    }
+
+    /// Nothing else acts until they have done `what`, or do not want to.
+    async fn leaves_to_them(&mut self, line: &str, at: Option<&str>, what: &str) -> Outcome {
+        if let Err(why) = self.takes_the_turn() {
+            return self.refused(line, why);
+        }
+        // What changes from now on is what they do.
+        self.looks().await;
+        let began = self.eyes.at(Instant::now());
+        let turn = self.turn.as_ref().expect("it was taken");
+        let became = turn.leaves_to_them(self.eyes, at, what).await;
+        self.acted = Some(began.into());
+        match became {
+            Ok(became @ (Became::Done | Became::Changed)) => {
+                self.tools.note(Note::Did(line));
+                // Nothing else of the reply runs before somebody has looked what it is.
+                Outcome::new(line, became == Became::Done, became)
+            }
+            Ok(became) => self.refused(line, became),
+            Err(why) => self.refused(line, why),
+        }
+    }
+
+    async fn act(&mut self, line: &str) -> Outcome {
+        if let Err(why) = self.takes_the_turn() {
+            return self.refused(line, why);
         }
         // It may be what the command before this one brings: something else
         // of that name could be there until then, and a menu still moves.
@@ -428,7 +507,7 @@ impl<'a> Doer<'a> {
             }
             None => self.eyes.at(Instant::now()).into(),
         });
-        match ended {
+        let mut outcome = match ended {
             Ok(ended) => {
                 // One that counts on a grid would take pixels for its own numbers.
                 let told = match self.tools.scale() {
@@ -437,6 +516,7 @@ impl<'a> Doer<'a> {
                 };
                 Outcome {
                     held_back: matches!(ended.how, How::Answered(_)),
+                    is_undone: matches!(ended.how, How::Skipped(_)),
                     came: came(&ended),
                     ..Outcome::new(&line_on(told, ended.on.as_deref()), ended.ran(), ended.how)
                 }
@@ -445,7 +525,11 @@ impl<'a> Doer<'a> {
                 came: Some(Err(Obstacle::of(&why))),
                 ..Outcome::new(line, false, why)
             },
+        };
+        if self.tools.is_paying() {
+            outcome.told += &format!(" {SAY_IF_IT_IS_PAID}");
         }
+        outcome
     }
 }
 
@@ -470,6 +554,10 @@ mod tests {
     fn a_command_is_in_small_letters_and_words_are_not() {
         let learn = |word: &str, on| Command::Learn { word: word.into(), on };
         let ends = |which: Option<&str>, end| Command::Ends(which.map(str::to_owned), end);
+        let theirs = |at: Option<&str>, what: &str| Command::Theirs {
+            at: at.map(str::to_owned),
+            what: what.into(),
+        };
         for (line, command) in [
             ("click 640 212", Command::Act("click 640 212".into())),
             ("- `click 640 212`", Command::Act("click 640 212`".into())),
@@ -481,6 +569,19 @@ mod tests {
             ("wait 800", Command::Wait(Duration::from_millis(800))),
             ("wait a bit", Command::Act("wait a bit".into())),
             ("show 3000", Command::Show(Duration::from_secs(3))),
+            (
+                "theirs 214 498 \"Tick the box «I'm not a robot»\"",
+                theirs(Some("214 498"), "Tick the box «I'm not a robot»"),
+            ),
+            (
+                "theirs @\"I'm not a robot\" \"Tick the box\"",
+                theirs(Some("@\"I'm not a robot\""), "Tick the box"),
+            ),
+            ("`theirs @t1, 'Tick it'`", theirs(Some("@t1"), "Tick it")),
+            (
+                "theirs \"Say yes on your phone\"",
+                theirs(None, "Say yes on your phone"),
+            ),
             ("delegate \"tidy \\\"up\\\"\"", Command::Delegate("tidy \"up\"".into())),
             (
                 "task \"buy milk\"",
@@ -556,6 +657,13 @@ mod tests {
                 ends(Some("7"), End::Failed("the page; another page".into())),
             ),
             ("stop", Command::Stop),
+            ("`paid`", Command::Paid { why_not: None }),
+            (
+                "not paid \"The card was declined\"",
+                Command::Paid {
+                    why_not: Some("The card was declined".into()),
+                },
+            ),
         ] {
             assert_eq!(read(line), command, "{line}");
         }
@@ -576,6 +684,11 @@ mod tests {
             "skip the intro",
             "failed to open it",
             "show me the way",
+            "theirs is the blue one",
+            "theirs 7 boxes",
+            "paid the invoice",
+            "not paid yet",
+            "not the one that they paid",
             "¿Lo abro?",
             "ya está abierto",
             "3",
@@ -590,6 +703,9 @@ mod tests {
             ("skip 12", "it needs text in quotes"),
             ("plan \"Find it", "it needs text in quotes"),
             ("messages \"Nora: her post", "it needs text in quotes"),
+            ("not paid \"\"", "it needs text in quotes"),
+            ("theirs 214 498", "it needs text in quotes"),
+            ("theirs 214 498 \"Tick the", "unterminated quoted string"),
             ("delegate \"tidy the", "unterminated quoted string"),
         ] {
             assert_eq!(Command::read(line), Some(Err(why.into())), "{line}");
@@ -605,6 +721,9 @@ mod tests {
             ("type \"12 34\"", &[]),
             ("click @\"Apply\"", &[]),
             ("circle 1 2 3", &[]),
+            ("theirs 214 498 \"Tick 1 2\"", &[(214, 498)]),
+            ("theirs @\"I'm not a robot\" \"Tick it\"", &[]),
+            ("theirs \"Say yes on your phone\"", &[]),
             ("tasks", &[]),
         ] {
             assert_eq!(read(line).points(Scale::Unknown), points, "{line}");
@@ -668,6 +787,31 @@ mod tests {
             [(false, "press tab (busy: another action is running, and stop ends it)")]
         );
         drop(turn);
+    }
+
+    /// The model hears once how to say it, and nobody says it for the model.
+    #[tokio::test(start_paused = true)]
+    async fn the_line_that_pays_asks_what_came_of_it() {
+        let world = World::new();
+        world.desk.pays.set(true);
+        let came = outcomes(&world, &["click 1 2", "paid", "not paid \"The card was declined\""]).await;
+        let note = format!("click 1 2 (ok) {SAY_IF_IT_IS_PAID}");
+        assert_eq!(
+            told(&came),
+            [
+                (true, &*note),
+                (true, "paid (ok)"),
+                (true, "not paid \"The card was declined\" (ok)")
+            ]
+        );
+        let said = world.desk.paid.take();
+        assert_eq!(said, [None, Some("The card was declined".to_owned())]);
+        // It has seen the screen since, and this one pays nothing.
+        world.desk.note(Note::Asks(world.eyes().look().as_ref()));
+        assert_eq!(
+            told(&outcomes(&world, &["click 1 2"]).await),
+            [(true, "click 1 2 (ok)")]
+        );
     }
 
     #[tokio::test(start_paused = true)]

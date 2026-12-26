@@ -1,6 +1,7 @@
 //! What happens becomes what there is to show.
 
 mod drawings;
+mod paying;
 
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -19,6 +20,7 @@ use crate::keys::Keys;
 use crate::list::Part;
 use crate::mood::{Mood, Moods};
 use crate::notice::{Notice, Stops};
+use crate::payment::Paying;
 use crate::plan::{Plan, ToDo};
 use crate::question::{Asks, Question};
 use crate::scene::{Does, Scene, Trip};
@@ -27,6 +29,9 @@ use crate::their_list::TheirList;
 use crate::to_try::{FirstSteps, ToTry, WhatsNew};
 use crate::touch::{Touch, Waits};
 use crate::wait::Wait;
+
+/// The drawing around what only they can do has this name, and goes with its card.
+const AROUND_THEIRS: &str = "theirs";
 
 /// Everything Dardo shows over the screen. Whoever runs the app tells it
 /// what happens; an [`Overlay`](crate::Overlay) paints what follows.
@@ -45,6 +50,7 @@ impl Stage {
             moods: Moods::new(now),
             question: None,
             notice: None,
+            paying: None,
             bubble: None,
             hint: None,
             plan: None,
@@ -82,6 +88,12 @@ impl Stage {
                 plan.label(label, now);
             }
         });
+    }
+
+    /// Whether the model thinks about what they said in the conversation, while nothing acts. It
+    /// looks as when a job thinks, but there is nothing to stop: what they touch is theirs.
+    pub fn thinks(&mut self, thinks: bool, now: Instant) {
+        self.change(|scene| scene.moods.thinks(thinks, now));
     }
 
     /// The parts of what the user asked for, all of them each time.
@@ -305,6 +317,7 @@ impl Stage {
     pub fn ask(&mut self, what: impl Into<Asks>, lasts: impl Into<Option<Duration>>, now: Instant) {
         let question = Question::new(what, lasts, now);
         self.change(|scene| {
+            scene.leave_payment(now);
             scene.question = Some(question);
             scene.notice = None;
         });
@@ -319,6 +332,7 @@ impl Stage {
             wait: Wait::new(lasts, now),
         };
         self.change(|scene| {
+            scene.leave_payment(now);
             scene.notice = Some(notice);
             scene.question = None;
         });
@@ -329,8 +343,13 @@ impl Stage {
     pub fn hold(&mut self, talks: bool, now: Instant) {
         self.scene.send_if_modified(|scene| {
             let was_held = scene.wait().is_some_and(Wait::is_held);
+            let mut is_held = talks;
+            if let Some(paying) = &mut scene.paying {
+                paying.talk(talks, now);
+                is_held |= paying.asks() && paying.is_held();
+            }
             if let Some(notice) = &mut scene.notice {
-                notice.wait.hold(talks, now);
+                notice.wait.hold(is_held, now);
             }
             if let Some(question) = &mut scene.question {
                 question.talk(talks, now);
@@ -369,7 +388,17 @@ impl Stage {
     /// notice. It is a no when nobody needs the answer any more. What would have
     /// gone by itself is seen to be stopped.
     pub fn answered(&mut self, yes: bool, now: Instant) {
-        let done = self.scene.borrow().notice.as_ref().map(|notice| notice.stops.done);
+        let done = {
+            let scene = self.scene.borrow();
+            // The card of a payment says it.
+            let notice = scene.notice.as_ref().filter(|_| !scene.asks_to_pay());
+            notice.map(|notice| notice.stops.done)
+        };
+        if yes {
+            self.answer_payment(Paying::pays, now);
+        } else {
+            self.answer_payment(Paying::cancelled, now);
+        }
         self.waits_no_more(yes, now);
         if let Some(done) = done.filter(|_| !yes) {
             self.say(done, now);
@@ -378,6 +407,7 @@ impl Stage {
 
     /// The user, aloud. Whoever heard them tells what comes of it.
     pub fn answered_aloud(&mut self, now: Instant) {
+        self.answer_payment(Paying::was_heard, now);
         self.waits_no_more(false, now);
     }
 
@@ -387,6 +417,11 @@ impl Stage {
         }
         if !yes {
             self.cancel_preview(now);
+        }
+        let is_theirs = |question: &Question| question.asks.is_theirs;
+        if self.scene.borrow().question.as_ref().is_some_and(is_theirs) {
+            self.board.erase(AROUND_THEIRS);
+            self.show_board();
         }
         // The brain says it too, a moment later.
         self.label = if yes { Label::Working } else { Label::Listening };
@@ -408,10 +443,14 @@ impl Stage {
         self.go(Some(to), Does::Wait, Duration::ZERO, now);
     }
 
-    /// It does not.
+    /// It does not. By the card of a payment it stays until that has gone.
     pub fn cancel_preview(&mut self, now: Instant) {
         let is_preview = |trip: &Trip| trip.does == Does::Wait && trip.to.is_some();
-        if self.scene.borrow().trip.as_ref().is_some_and(is_preview) {
+        let goes_back = {
+            let scene = self.scene.borrow();
+            scene.trip.as_ref().is_some_and(is_preview) && scene.paying(now).is_none()
+        };
+        if goes_back {
             self.go(None, Does::Wait, Duration::ZERO, now);
         }
     }
@@ -671,6 +710,34 @@ mod tests {
         assert!(!world.stage.waits());
     }
 
+    /// Nobody needs it once they have done it, or do not want to.
+    #[test]
+    fn the_ring_around_what_only_they_can_do_goes_with_its_card() {
+        let ends: [fn(&mut World); 3] = [
+            |world| drop(world.stage.touched(&Touch::Yes, world.at(9000))),
+            |world| world.stage.answered_aloud(world.at(9000)),
+            |world| world.stage.answered(false, world.at(9000)),
+        ];
+        for (is_theirs, left) in [(true, &["@mine"][..]), (false, &["@mine", "@theirs"])] {
+            for end in ends {
+                let mut world = World::new();
+                world.draw("box 100 100 200 100 @mine keep").unwrap();
+                world.draw("circle 300 200 24 @theirs keep").unwrap();
+                let asks = Asks {
+                    is_theirs,
+                    ..Asks::from("Tick the box")
+                };
+                world.stage.ask(asks, None::<Duration>, world.start);
+                assert_eq!((world.drawn().len(), world.stage.waits()), (2, true));
+                end(&mut world);
+                assert_eq!(
+                    (world.drawn(), world.stage.waits()),
+                    (left.iter().map(ToString::to_string).collect(), false)
+                );
+            }
+        }
+    }
+
     #[test]
     fn a_no_ends_the_waiting() {
         for no in [Some(Touch::No), None] {
@@ -773,7 +840,7 @@ mod tests {
             Some(Says::Bubble(bubble)) => Some(bubble.text.clone()),
             Some(Says::Question(question)) => Some(question.asks.about.clone()),
             Some(Says::Notice(notice)) => Some(notice.about.clone()),
-            None => None,
+            Some(Says::Payment(..)) | None => None,
         };
         assert_eq!(words(&world).as_deref(), Some("No connection"));
         world.stage.say("I cannot reach the brain. Is it on?", world.start);
@@ -821,7 +888,10 @@ mod tests {
             world.stage.label(Label::Working, world.start);
             world.notice(0);
             let scene = world.scene();
-            assert!(!scene.follows_pointer(Mood::Idle), "it stands still to be read");
+            assert!(
+                !scene.follows_pointer(Mood::Idle, world.start),
+                "it stands still to be read"
+            );
             assert_eq!(scene.stops(), None, "it says how to stop it");
             world.stage.answered(yes, world.at(3000));
             assert_eq!((world.scene().notice, world.mood(3000)), (None, mood));

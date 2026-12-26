@@ -6,14 +6,18 @@ use dardo_eyes::{Hold, Lost};
 use dardo_hands::Refusal;
 use dardo_lines::Command;
 use dardo_protocol::brain::{
-    InkShape, LiveActivity, LiveState, LiveTranscript, Order, OrderBegan, PlanUpdated, Tokens,
+    InkShape, Limits, LiveActivity, LiveState, LiveTranscript, Order, OrderBegan, Paid, PlanUpdated, Tokens,
 };
-use dardo_protocol::{ErrorEvent, Label, TaskUpdated};
+use dardo_protocol::{ErrorEvent, Label, Payment, TaskUpdated};
 use dardo_system::{Facts, Handle, Mapping, Point, Rect};
 use tokio::sync::oneshot;
 
 pub enum Told {
-    Label(Label),
+    /// `thinks`: nothing acts, and the model thinks about what they said in the conversation.
+    Label {
+        label: Label,
+        thinks: bool,
+    },
     Task(TaskUpdated),
     /// The parts of what the user asked for, and how many are done.
     ToDo(PlanUpdated),
@@ -30,13 +34,25 @@ pub enum Told {
     Blocked(String),
     /// May the agent do this? The session waits for its answer, and the brain
     /// for so long. `by_itself`: it does, unless the user says no. `pays`: money goes
-    /// out by it. Without `by_itself` that waits until they answer, `within` no time.
+    /// out by it, and the page says this of that. Without `by_itself` it waits until they
+    /// answer, `within` no time. So does what `is_theirs`: only they can do that, and the brain
+    /// sees when they have.
     Asks {
         about: String,
         by_itself: bool,
-        pays: bool,
+        pays: Option<Payment>,
+        is_theirs: bool,
         within: Option<Duration>,
     },
+    /// They said something that is no yes to money, and the question waits still.
+    SaysTooLittle,
+    /// The money may go, and the agent presses what pays.
+    Pays,
+    /// It has pressed that, and sees the page since then.
+    SeesThePage,
+    /// What came of the payment whose card is there. Why, when it is not paid and they
+    /// wanted it.
+    Paid(Paid, Option<String>),
     /// They gave the answer aloud, and the brain has heard it.
     Answered,
     /// Nobody waits for the answer any more.
@@ -68,6 +84,8 @@ pub enum Told {
     Voice(Vec<i16>),
     /// What the models have read and written today.
     Tokens(Tokens),
+    /// How much of their plan with Claude is used.
+    Limits(Limits),
     /// The brain is gone.
     Ended,
 }

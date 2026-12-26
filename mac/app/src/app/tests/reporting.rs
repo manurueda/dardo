@@ -209,7 +209,8 @@ async fn what_they_have_deleted_is_in_no_report() {
 async fn the_card_is_in_a_language_of_their_mac() {
     for (languages, language, card) in [
         (&["en-US"][..], "", "That did not work"),
-        (&["en-US", "es-US"], "", "Eso no ha funcionado"),
+        (&["en-US", "es-ES"], "", "Eso no ha funcionado"),
+        (&["en-US", "es-US"], "", "Eso no funcionó"),
         (&["en-US"], "es", "Eso no ha funcionado"),
     ] {
         let mut world = World::live();

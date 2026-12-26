@@ -62,13 +62,15 @@ impl Intent {
     }
 
     /// It is about what the screen shows, so nobody does it while it cannot be
-    /// seen. A text goes where the caret is.
+    /// seen. A text goes where the caret is, and Escape gets the user out of what
+    /// hides it.
     pub fn needs_the_screen(&self) -> bool {
-        self.needs_an_app()
-            && !matches!(
-                self,
-                Intent::Type(_) | Intent::Send { .. } | Intent::Open(_) | Intent::Tab(_)
-            )
+        let goes_unseen = match self {
+            Intent::Press(keys) => keys == "escape",
+            Intent::Type(_) | Intent::Send { .. } | Intent::Open(_) | Intent::Tab(_) => true,
+            _ => false,
+        };
+        self.needs_an_app() && !goes_unseen
     }
 
     /// Whether it does no harm when the user had not finished: "next song" was

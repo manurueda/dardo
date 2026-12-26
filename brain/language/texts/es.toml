@@ -123,6 +123,22 @@ offline = "Wifi en rojo: sin internet. Sigo en cuanto vuelva."
 # en: Dim: I'm muted. Press {drawn_keys} to talk.
 muted = "Apagada: no te oigo. Pulsa {drawn_keys} para hablar."
 
+[limits]
+# en: {percent}%
+percent = "{percent} %"
+# en: {percent}% used, {until}
+used = "{percent} % usado, {until}"
+# en: Claude usage: {percent}% of this week, {until}
+of_the_week = "Uso de Claude: {percent} % de esta semana, {until}"
+# en: Claude usage: {percent}% of this hour, {until}
+of_hours.one = "Uso de Claude: {percent} % de esta hora, {until}"
+# en: Claude usage: {percent}% of these {count} hours, {until}
+of_hours.other = "Uso de Claude: {percent} % de estas {count} horas, {until}"
+# en: Show my Claude usage in the menu bar
+shows = "Mostrar mi uso de Claude en la barra de menús"
+# en: Only with a Claude plan
+no_plan = "Solo con un plan de Claude"
+
 [notices]
 # en: Turn on Screen Recording for Dardo
 screen.short = "Activa Grabación de pantalla para Dardo"
@@ -507,8 +523,8 @@ at_login = "Abrir al iniciar sesión"
 at_login_stays_off = "No se ha podido activar: {why}"
 # en: Could not turn it off: {why}
 at_login_stays_on = "No se ha podido desactivar: {why}"
-# en: Approve it in System Settings > General > Login Items
-approve_login = "Apruébalo en Ajustes del Sistema > General > Ítems de inicio"
+# en: Approve it in System Settings > General > Login Items & Extensions
+approve_login = "Apruébalo en Ajustes del Sistema > General > Ítems de inicio y extensiones"
 # en: Let other programs use Dardo
 programs = "Dejar que otros programas usen Dardo"
 # en: Add
@@ -994,6 +1010,40 @@ minutes = "{number} min"
 # en: {number} h
 hours = "{number} h"
 
+[clock.until]
+# en: until {time}
+today.one = "hasta la {time}"
+# en: until {time}
+today.other = "hasta las {time}"
+# en: until Monday {time}
+monday.one = "hasta el lunes a la {time}"
+# en: until Monday {time}
+monday.other = "hasta el lunes a las {time}"
+# en: until Tuesday {time}
+tuesday.one = "hasta el martes a la {time}"
+# en: until Tuesday {time}
+tuesday.other = "hasta el martes a las {time}"
+# en: until Wednesday {time}
+wednesday.one = "hasta el miércoles a la {time}"
+# en: until Wednesday {time}
+wednesday.other = "hasta el miércoles a las {time}"
+# en: until Thursday {time}
+thursday.one = "hasta el jueves a la {time}"
+# en: until Thursday {time}
+thursday.other = "hasta el jueves a las {time}"
+# en: until Friday {time}
+friday.one = "hasta el viernes a la {time}"
+# en: until Friday {time}
+friday.other = "hasta el viernes a las {time}"
+# en: until Saturday {time}
+saturday.one = "hasta el sábado a la {time}"
+# en: until Saturday {time}
+saturday.other = "hasta el sábado a las {time}"
+# en: until Sunday {time}
+sunday.one = "hasta el domingo a la {time}"
+# en: until Sunday {time}
+sunday.other = "hasta el domingo a las {time}"
+
 [asks]
 # en: Close this tab
 close_tab = "Cierro esta pestaña"
@@ -1058,7 +1108,7 @@ run_written = "Ejecuto el comando"
 sign_in = "Inicio sesión"
 # en: Type your password
 type_password = "Escribo tu contraseña"
-# en: Cancel the subscription
+# en: End the subscription
 leave = "Te doy de baja"
 
 # en: Press {it}
@@ -1098,6 +1148,8 @@ go_on = "Sigo adelante"
 
 # en: {does} in {place}
 in_place = "{does} en {place}"
+# en: {does} for {amount}
+for_amount = "{does} por {amount}"
 # en: {does} and send it
 and_send = "{does} y lo envío"
 # en: {does} in Dardo
@@ -1113,6 +1165,10 @@ pay_again = "Para pagar, di {pays}. {question}"
 to_pay = "Para pagar, di {pays}"
 # en: I paid nothing: the payment is no longer on the screen.
 nothing_paid = "No he pagado nada: el pago ya no está en la pantalla."
+# en: I have pressed {it} already, and I can't tell whether it was paid.
+may_be_paid = "Ya he pulsado {it} y no sé si se ha pagado."
+# en: I have pressed something already, and I can't tell whether it was paid.
+may_be_paid_unnamed = "Ya he pulsado algo y no sé si se ha pagado."
 
 # en: I heard {heard}. {question}
 heard = "He oído {heard}. {question}"
@@ -1121,6 +1177,34 @@ yes_or_no = "¿{yes} o {no}?"
 
 # en: Forget all that you told me to remember?
 forget_all = "¿Olvido todo lo que me has dicho que recuerde?"
+
+[theirs]
+# en: Done
+done = "Ya está"
+# en: Leave it
+leave = "Déjalo"
+
+[payment]
+# en: Say {drawn_yes} or {drawn_cancel}
+say = "Di {drawn_yes} o {drawn_cancel}"
+# en: Before: {amount}
+before = "Antes {amount}"
+# en: {who} asks for this
+asked_by = "{who} lo pide"
+# en: Before: {amount}. {who} asks for this
+before_and_asked_by = "Antes {amount}. {who} lo pide"
+# en: Paid
+paid = "Pagado"
+# en: Canceled
+canceled = "Cancelado"
+# en: It was not paid. {why}
+not_paid = "No se ha pagado. {why}"
+# en: The payment is no longer on the screen.
+is_gone = "El pago ya no está en la pantalla."
+# en: I did not press the button.
+not_pressed = "No he pulsado el botón."
+# en: I can't tell whether it was paid.
+paid_or_not = "No sé si se ha pagado."
 
 [messages]
 # en: {count} message. Shall I send it?
@@ -1235,6 +1319,8 @@ nothing_asks = "ninguna app pregunta nada"
 another_app = "esta sesión solo trabaja en su app"
 # en: that place is covered, or outside of the app
 covered = "ese sitio está tapado, o fuera de la app"
+# en: only you can do that
+only_you = "eso solo lo puedes hacer tú"
 # en: it did not open
 did_not_open = "no se ha abierto"
 # en: check the link or mail address
@@ -1358,8 +1444,6 @@ stopped = "Parado"
 say_to_cancel = "Di {drawn_word} para cancelar"
 # en: Press {drawn_keys} to cancel
 press_to_cancel = "Pulsa {drawn_keys} para cancelar"
-# en: Canceled
-canceled = "Cancelado"
 
 # en: Claude Code is busy: it is in the queue and goes by itself.
 queued = "Claude Code está ocupado: está en la cola y saldrá solo."
@@ -1563,6 +1647,8 @@ goes_by_itself = "{what} en {seconds} s. Escribe {no} para pararlo."
 pay_or_no = "{question} o {no}:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} {yes} o {no}:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. Luego escribe «{yes}», o «{no}»:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "Escribe {yes} o {no}."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1607,6 +1693,8 @@ cancel = "Cancelar"
 yes = "Sí"
 # en: No
 no = "No"
+# en: Paid: {amount}
+paid = "Pagado: {amount}"
 
 # en: What did not work
 failure = "Lo que no ha funcionado"
@@ -2189,6 +2277,76 @@ yesterday = "{number}, ayer"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.0"]
+# en: Dardo’s windows in 50 languages: choose yours in General
+new.languages.does = "Dardo, en 50 idiomas: elige el tuyo en General"
+# en: “Yes to all” works in all 14 languages that it hears
+better.yes_to_all = "«Sí a todo» ya vale en los 14 idiomas que oye Dardo"
+
+[news."0.4.89"]
+# en: Claude no longer sees cards or passwords in windows behind
+better.no_secrets_behind = "Claude no ve tarjetas ni contraseñas en las ventanas de detrás"
+# en: Your tick at “I’m not a robot” counts in a window behind, too
+better.robot_behind = "Dardo ve si marcas «No soy un robot» en otra ventana"
+
+[news."0.4.88"]
+# en: Done
+new.done.says = "Ya está"
+# en: It goes on from there
+new.done.does = "Sigue desde ahí"
+# en: When it shows you what only you can do
+new.done.first = "Cuando te enseñe algo que solo puedes hacer tú"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "«No soy un robot»: lo marcas tú, y Dardo hace lo demás"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "En la app que usas, Claude ya no ve tarjetas ni contraseñas"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "Si un pago falla, para reintentar espera a tu «sí, paga»"
+# en: So does a price that changes again and again
+better.moving_price_waits = "Y también si el precio cambia una y otra vez"
+
+[news."0.4.87"]
+# en: Your Claude usage in the menu bar: turn it on in General
+new.claude_usage.does = "Tu uso de Claude en la barra de menús: actívalo en General"
+# en: The arrow shows when Dardo thinks, also between two steps
+better.arrow_thinks = "La flecha enseña cuándo piensa, también entre dos pasos"
+# en: In a form it knows what a list says, even one that looks empty
+better.reads_lists = "En un formulario lee lo que pone cada lista, aunque no se vea"
+
+[news."0.4.86"]
+# en: Buy it
+new.buy_it.says = "Cómpralo"
+# en: A card: how much, and which shop
+new.buy_it.does = "Un recuadro: cuánto es y en qué tienda"
+# en: At the last button of a shop
+new.buy_it.first = "En el último botón de una tienda"
+# en: Only “yes, pay” pays: after a “yes” alone the words nod
+better.only_yes_pay = "Solo «sí, paga» paga: con un «sí» a secas no pasa nada"
+# en: If the price changes while it waits, it asks again
+better.price_changes = "Si el precio cambia mientras espera, vuelve a preguntar"
+# en: “Paid” shows only when the shop confirms the order
+better.shows_paid = "«Pagado» solo sale cuando la tienda confirma el pedido"
+
+[news."0.4.85"]
+# en: Go to the third
+new.go_to_third.says = "Ve a la tercera"
+# en: That tab: its number is enough
+new.go_to_third.does = "Esa pestaña: basta con su número"
+# en: In the terminal
+new.go_to_third.first = "En la terminal"
+# en: Go to the next one
+new.go_to_next.says = "Ve a la siguiente"
+# en: “Go to the previous one” goes back
+new.go_to_next.does = "«Vuelve a la anterior» vuelve"
+# en: After going to a tab
+new.go_to_next.first = "Después de ir a una pestaña"
+# en: It never pays a second time by itself: it asks you
+better.never_pays_again = "Nunca paga una segunda vez por su cuenta: te pregunta"
+# en: A tab by its number: “tab three”, in all 14 languages
+better.tab_by_number = "Una pestaña por su número: «pestaña tres», en 14 idiomas"
+# en: After a search it goes on at once
+better.after_a_search = "Después de buscar sigue sin esperar"
+
 [news."0.4.84"]
 # en: With two Anas it asks which one, also at “At once”
 better.which_ana = "Si hay dos Anas, pregunta a cuál, también en «Al momento»"
@@ -2207,7 +2365,7 @@ better.pay_dictate_claude = "«Paga» en lo que le dictas a Claude ya no es un p
 # en: What you think of Claude’s work gets there with no question
 better.what_you_think = "Lo que opinas de algo que hizo Claude le llega sin preguntas"
 # en: It fills in Figma’s number fields without a stop at each
-better.fills_figma_s = "Rellena los campos de números de Figma sin parar en cada uno"
+better.fills_figma_s = "Rellena los campos numéricos de Figma sin parar en cada uno"
 
 [news."0.4.82"]
 # en: Do what this note says

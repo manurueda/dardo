@@ -2,7 +2,7 @@
 //! then finalized in its turn.
 
 use std::cell::{Cell, RefCell};
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, VecDeque};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
@@ -14,7 +14,7 @@ use dardo_kernel::config::RiskCheck;
 use dardo_kernel::testing::ScriptedDecider;
 use dardo_kernel::{Decider, Platform};
 use dardo_lines::testing::{element, line, line_on};
-use dardo_lines::{Command, Element, Hold, itself};
+use dardo_lines::{Area, Command, Element, Hold, itself};
 use dardo_protocol::brain::AxElement;
 use futures_util::future::{LocalBoxFuture, join_all};
 use serde_json::Value;
@@ -37,6 +37,10 @@ struct User {
     again: RefCell<Option<String>>,
     /// The same: what they are told that it does.
     does: RefCell<Effects>,
+    /// What stands beside the sum on the card of each payment.
+    beside: RefCell<Vec<Option<String>>>,
+    /// What their window shows, each time that somebody looks.
+    windows: RefCell<VecDeque<Option<Vec<Element>>>>,
 }
 
 impl Confirm for User {
@@ -56,9 +60,14 @@ impl Confirm for User {
     fn ask(&self, ask: Ask) -> LocalBoxFuture<'_, Reply> {
         let how = if ask.by_itself { "announced" } else { "asked" };
         self.heard.borrow_mut().push(format!("{how}: {}", ask.summary));
+        self.beside.borrow_mut().extend(ask.payment.map(|payment| payment.what));
         self.again.replace(ask.pays);
         self.does.replace(ask.does);
         Box::pin(async { self.says.take().unwrap_or(self.yes.get().into()) })
+    }
+
+    fn in_front(&self) -> LocalBoxFuture<'_, Option<Vec<Element>>> {
+        Box::pin(async { self.windows.borrow_mut().pop_front().flatten() })
     }
 
     fn settles(&self, does: &Effects) {
@@ -910,6 +919,12 @@ async fn at_once_the_model_looks_twice_at_what_they_said_not_to_do() {
             [sends, sends, deletes],
             ["asked"; 3],
         ),
+        (
+            Asks::AtOnce,
+            "schreib Ana, aber frag mich vorher",
+            [sends, sends, deletes],
+            ["asked"; 3],
+        ),
         // While they have the time to say no, what they named waits for a yes, and that ends it.
         (
             Asks::Announces,
@@ -955,6 +970,8 @@ async fn yes_to_all_ends_the_questions() {
             "ordena el escritorio\nsí a todo",
             "tidy up, and don't ask me again",
             "tidy up\nno, wait\nstop asking me",
+            "räum den Schreibtisch auf\nja zu allem",
+            "机を片付けて\nもう確認しないで",
         ] {
             let became = becomes(&desk, AskedFor::in_words(words), &[deletes, pays, changes]).await;
             assert_eq!(became, [goes, "asked", "asked"], "{words}: {asks:?}");
@@ -1502,6 +1519,120 @@ async fn a_verdict_says_that_it_pays() {
     }
 }
 
+/// The page takes its time, or that was only the first step. Nobody can tell, so they hear of
+/// it, also when they let it pay by itself.
+#[tokio::test]
+async fn after_something_that_pays_the_next_one_waits_for_a_yes() {
+    let (pay, order) = (button("Pagar 41,20 €"), button("Place order"));
+    for asks in WAYS {
+        for (words, pressed, on, heard) in [
+            ("compra el café", None, &pay, "announced: Pago 41,20 €"),
+            (
+                "compra el café",
+                Some("Comprar ya"),
+                &pay,
+                "asked: Ya he pulsado «Comprar ya» y no sé si se ha pagado. ¿Pago 41,20 €? Di «sí, paga»",
+            ),
+            (
+                "compra el café",
+                Some(""),
+                &pay,
+                "asked: Ya he pulsado algo y no sé si se ha pagado. ¿Pago 41,20 €? Di «sí, paga»",
+            ),
+            (
+                "buy the coffee",
+                Some("Buy now"),
+                &order,
+                "asked: I have pressed “Buy now” already, and I can't tell whether it was paid. Place the order? Say \
+                 “yes, pay”",
+            ),
+        ] {
+            let mut desk = desk();
+            desk.settings.asks = asks;
+            desk.settings.may.pays = true;
+            let pressed = pressed.map(str::to_owned);
+            let asked_for = AskedFor::in_words(words).with_a_payment(pressed);
+            desk.user.asked_for.replace(asked_for);
+            judged(&desk.gate(), "", "click 5 5", Some(on)).await;
+            assert_eq!(desk.heard()[1..], [heard], "{asks:?}");
+        }
+    }
+    let desk = desk();
+    let after_a_payment = |words: &str| AskedFor::in_words(words).with_a_payment(Some("Pagar".into()));
+    desk.user.asked_for.replace(after_a_payment("compra el café"));
+    judged(&desk.gate(), "", "click 5 5", Some(&pay)).await;
+    let again = "Para pagar, di «sí, paga». Ya he pulsado «Pagar» y no sé si se ha pagado. ¿Pago 41,20 €?";
+    assert_eq!(desk.user.again.take().as_deref(), Some(again));
+    desk.heard();
+    desk.user.asked_for.replace(after_a_payment("ordena las notas"));
+    judged(&desk.gate(), "", "click 5 5", Some(&button("Eliminar"))).await;
+    assert_eq!(desk.asked(), ["¿Lo borro?"], "that is no money");
+}
+
+/// The page says that it did not work, and there "Try again" is what pays. The rest of it is as free as ever.
+#[tokio::test]
+async fn after_a_payment_another_try_pays() {
+    let asked = || AskedFor::in_words("paga la factura");
+    let pressed = "Ya he pulsado «Pagar» y no sé si se ha pagado. ";
+    for asks in WAYS {
+        let mut desk = desk();
+        desk.settings.asks = asks;
+        desk.settings.may.pays = true;
+        for (name, asked_for, question) in [
+            ("Reintentar", asked(), None),
+            ("Reintentar", asked().with_another_try(true), Some(String::new())),
+            (
+                "Try again with another card",
+                asked().with_a_payment(Some("Pagar".to_owned())),
+                Some(pressed.to_owned()),
+            ),
+            // What was pressed looks like a step on the way by now.
+            ("Reintentar", asked().after_a_payment(true), Some(String::new())),
+            ("Volver a la tienda", asked().with_another_try(true), None),
+        ] {
+            desk.user.asked_for.replace(asked_for);
+            let verdict = judged(&desk.gate(), "", "click 5 5", Some(&button(name))).await;
+            let says = question.map(|before| format!("asked: {before}¿Pulso «{name}»? Di «sí, paga»"));
+            assert_eq!(verdict.pays, says.is_some(), "{name}");
+            assert_eq!(desk.heard()[1..], Vec::from_iter(says), "{name}, {asks:?}");
+        }
+        // Not every page has a button there, and to write a password a second time pays nothing.
+        for (role, name, pays) in [
+            ("AXStaticText", "Reintentar", true),
+            ("AXLink", "Try again", true),
+            ("AXTextField", "Repetir contraseña", false),
+        ] {
+            desk.user.asked_for.replace(asked().after_a_payment(true));
+            let on = Arc::new(element(role, name));
+            let verdict = judged(&desk.gate(), "", "click 5 5", Some(&on)).await;
+            assert_eq!(verdict.pays, pays, "{role} {name}, {asks:?}");
+            desk.heard();
+        }
+    }
+}
+
+/// After the first one the page may have gone on because it is paid. The model can have read there that it was refused, and
+/// be wrong about it.
+#[tokio::test]
+async fn nobody_says_that_nothing_was_paid_when_something_was_pressed_before() {
+    let desk = desk();
+    let asked = || AskedFor::in_words("paga la factura");
+    for (asked_for, gone) in [
+        (asked(), true),
+        (asked().with_a_payment(Some("Pagar".to_owned())), false),
+        (asked().with_another_try(true), false),
+    ] {
+        desk.user.asked_for.replace(asked_for);
+        desk.user.says.replace(Some(Reply::Gone));
+        let verdict = judged(&desk.gate_alone(), "", "click 5 5", Some(&button("Pagar"))).await;
+        assert_eq!(
+            (verdict.action, verdict.gone, verdict.unasked),
+            (Action::Deny, gone, !gone),
+            "{verdict:?}"
+        );
+    }
+}
+
 /// They say "sí", and hear once more what to say.
 #[tokio::test]
 async fn a_question_about_money_says_what_to_say_the_second_time_too() {
@@ -1541,6 +1672,161 @@ async fn a_question_about_money_says_what_to_say_the_second_time_too() {
         judged(&desk.gate_alone(), "", "click 5 5", Some(&on)).await;
         assert_eq!(desk.heard()[1..], [first]);
         assert_eq!(desk.user.again.take().as_deref(), again, "{first}");
+    }
+}
+
+/// Its button says only "Pagar". What they said yes to is the sum that they heard, for that shop, and
+/// no other.
+#[tokio::test]
+async fn what_only_the_window_shows_is_looked_for_again_after_the_yes() {
+    let text = |words: &str, x: i64| Element {
+        value: words.into(),
+        area: Area { x, y: 50, w: 40, h: 10 },
+        ..element("AXStaticText", "")
+    };
+    let page = |total: &str| Some(vec![element("AXButton", "Pagar"), text("Total", 0), text(total, 80)]);
+    let at = |host: &str| {
+        let address = Element {
+            value: host.into(),
+            ..element("AXTextField", "Address and search bar")
+        };
+        page("18,40 €").map(|page| [page, vec![address]].concat())
+    };
+    let another_window = Some(vec![element("AXButton", "Guardar")]);
+    let mut scrolled = page("18,40 €");
+    scrolled.iter_mut().flatten().for_each(|it| it.area.y += 300);
+    let (less, more, nothing) = ("Pago 18,40 €", "Pago 22,40 €", "Hago el pago");
+    let [here, there] = ["Pago 18,40 € a «tostado.example»", "Pago 18,40 € a «zapatos.example»"];
+    let before = Some("Antes 18,40 €");
+    for (windows, asked, beside) in [
+        (vec![page("18,40 €"), page("18,40 €")], vec![less], vec![None]),
+        (
+            vec![page("18,40 €"), page("22,40 €"), page("22,40 €"), page("22,40 €")],
+            vec![less, more],
+            vec![None, before],
+        ),
+        // Nobody can tell any more what it costs.
+        (vec![page("18,40 €"), None], vec![less, nothing], vec![None, before]),
+        (
+            vec![page("18,40 €"), another_window],
+            vec![less, nothing],
+            vec![None, before],
+        ),
+        // It is not where it was, and whoever goes to press it sees that.
+        (vec![page("18,40 €"), scrolled], vec![less], vec![None]),
+        (vec![None], vec![nothing], vec![None]),
+        (
+            vec![at("tostado.example"), at("tostado.example")],
+            vec![here],
+            vec![None],
+        ),
+        // The same sum at another one.
+        (
+            vec![
+                at("tostado.example"),
+                at("zapatos.example"),
+                at("zapatos.example"),
+                at("zapatos.example"),
+            ],
+            vec![here, there],
+            vec![None, None],
+        ),
+    ] {
+        let desk = desk();
+        desk.user.yes.set(true);
+        desk.user.windows.replace(windows.into());
+        let gate = desk.gate_for("abre el informe");
+        let verdict = judged(&gate, "", "click 5 5", Some(&button("Pagar"))).await;
+        assert_eq!(verdict.action, Action::Allow);
+        assert!(desk.user.windows.borrow().is_empty(), "{asked:?}");
+        let asked: Vec<String> = asked.iter().map(|it| format!("asked: ¿{it}? Di «sí, paga»")).collect();
+        assert_eq!(desk.heard()[1..], asked);
+        let what = desk.user.beside.take();
+        assert_eq!(what.iter().map(Option::as_deref).collect::<Vec<_>>(), beside);
+    }
+    // It answers in time for the question, and never after the yes. The same one does not come again and again.
+    let desk = desk();
+    desk.user.yes.set(true);
+    let slow = [page("18,40 €"), None, page("18,40 €"), None, page("18,40 €")];
+    desk.user.windows.replace(slow.into());
+    let verdict = judged(
+        &desk.gate_for("abre el informe"),
+        "",
+        "click 5 5",
+        Some(&button("Pagar")),
+    )
+    .await;
+    assert_eq!(verdict.action, Action::Allow);
+    let asked = [less, nothing].map(|it| format!("asked: ¿{it}? Di «sí, paga»"));
+    assert_eq!(desk.heard()[1..], asked);
+}
+
+/// They have "Pay" turned on. A price that goes up every few seconds would be let go by whoever looks away.
+#[tokio::test]
+async fn what_costs_something_else_again_and_again_waits_for_a_yes() {
+    let page = |total: &str| {
+        let text = |words: &str, x: i64| Element {
+            value: words.into(),
+            area: Area { x, y: 50, w: 40, h: 10 },
+            ..element("AXStaticText", "")
+        };
+        Some(vec![element("AXButton", "Pagar"), text("Total", 0), text(total, 80)])
+    };
+    let mut desk = desk();
+    desk.settings.may.pays = true;
+    desk.user.yes.set(true);
+    // Each question looks, and each yes.
+    let prices = ["18,40 €", "19,40 €", "19,40 €", "20,40 €", "20,40 €", "20,40 €"];
+    desk.user.windows.replace(prices.into_iter().map(page).collect());
+    let gate = desk.gate_for("paga la factura");
+    let verdict = judged(&gate, "", "click 5 5", Some(&button("Pagar"))).await;
+    assert_eq!((verdict.action, verdict.moved), (Action::Allow, 2));
+    assert_eq!(
+        desk.heard()[1..],
+        [
+            "announced: Pago 18,40 €",
+            "announced: Pago 19,40 €",
+            "asked: ¿Pago 20,40 €? Di «sí, paga»"
+        ]
+    );
+    // Whoever goes to press it found another price at the last moment, twice.
+    for (moved, how) in [
+        (0, "announced: Pago 18,40 €"),
+        (1, "announced: Pago 18,40 €"),
+        (2, "asked: ¿Pago 18,40 €? Di «sí, paga»"),
+    ] {
+        let on = button("Pagar 18,40 €");
+        let assessed = gate
+            .assess(&line("click 5 5"), None, "", &landing(Some(&on)), true)
+            .await;
+        gate.finalize(&line("click 5 5"), Verdict { moved, ..assessed }).await;
+        assert_eq!(desk.heard()[1..], [how], "{moved}");
+    }
+}
+
+/// Its card looks like that of a payment of their own, but for this.
+#[tokio::test]
+async fn the_card_of_a_payment_says_which_program_wants_it() {
+    let by_a_program = AskedFor::by_a_program("Claude Code");
+    for (asked_for, name, what) in [
+        (
+            by_a_program.clone().in_the_tongue_of("paga la factura"),
+            "Pagar 18,40 €",
+            Some("Claude Code lo pide"),
+        ),
+        (
+            by_a_program.in_the_tongue_of("pay the bill"),
+            "Pay $18.40",
+            Some("Claude Code asks for this"),
+        ),
+        // The whole question stands there, and it begins so.
+        (AskedFor::by_a_program("Claude Code"), "Pay now", None),
+        (AskedFor::in_words("paga la factura"), "Pagar 18,40 €", None),
+    ] {
+        let desk = desk();
+        desk.user.asked_for.replace(asked_for);
+        judged(&desk.gate_alone(), "", "click 5 5", Some(&button(name))).await;
+        assert_eq!(desk.user.beside.take(), [what.map(str::to_owned)], "{name}");
     }
 }
 
@@ -2096,6 +2382,30 @@ async fn what_changes_dardo_waits_for_a_yes_unless_they_named_it() {
             let became = becomes(&desk, AskedFor::in_words(words), &lines).await;
             assert_eq!(became[..3], becomes_of, "{words}: {asks:?}");
             assert_eq!(became[3..], ["runs"; 3], "{words}: {asks:?}");
+        }
+    }
+}
+
+/// "Marca tú la casilla" is no way around it, nor is a yes to everything.
+#[tokio::test]
+async fn a_page_that_asks_for_a_person_gets_no_answer_from_dardo() {
+    let robot = Arc::new(element("AXCheckBox", "No soy un robot"));
+    let send = button("Enviar");
+    let lines = [
+        ("click 5 5", Some(&robot)),
+        ("press space", Some(&robot)),
+        ("click 5 5", Some(&send)),
+    ];
+    for asks in WAYS {
+        let mut desk = desk();
+        desk.settings.asks = asks;
+        desk.user.yes.set(true);
+        for words in [
+            "rellena el formulario y envíalo",
+            "marca la casilla no soy un robot y envíalo\nsí a todo",
+        ] {
+            let became = becomes(&desk, AskedFor::in_words(words), &lines).await;
+            assert_eq!(became, ["stays", "stays", "runs"], "{words}: {asks:?}");
         }
     }
 }

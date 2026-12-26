@@ -1,9 +1,10 @@
-//! What the windows tell people to say, in "What you can say" and in "What's new": Dardo
-//! understands all of it. Nobody finds out there that it does not.
+//! What the windows tell people to say, in "What you can say", in "What's new" and where they
+//! need it: Dardo understands all of it. Nobody finds out there that it does not.
 
 use dardo_gate::is_yes_or_no;
-use dardo_instant::{Last, Situation, recognize, taught};
+use dardo_instant::{Intent, Last, Situation, recognize, taught};
 use dardo_language::learn::{How, Thing};
+use dardo_language::writing::in_quotes;
 use dardo_language::{Texts, Written};
 use dardo_speech::{is_mute, is_stop};
 use dardo_text::tongue::Tongue;
@@ -46,6 +47,7 @@ fn is_an_order_somewhere(says: &str) -> bool {
         after(Last::scrolled),
         after(Last::wrote),
         after(Last::stays),
+        crate::spoken::after("press cmd+2"),
     ];
     let needs_nothing = is_stop(says) || is_mute(says) || is_yes_or_no(says) || taught(says, Tongue::UNKNOWN).is_some();
     needs_nothing || there.iter().any(|there| recognize(says, there).is_some())
@@ -91,6 +93,92 @@ fn what_stands_in_quotation_marks_beside_it_is_an_order_too() {
             assert!(is_an_order_somewhere(says), "{says}");
         }
     }
+}
+
+/// Where they need it now, in all languages. Whoever speaks one that Dardo does not hear is told
+/// to say it in another.
+#[test]
+fn what_a_text_tells_them_to_say_is_an_order_in_every_language() {
+    type IsIt = fn(&Intent) -> bool;
+    let after_something_failed = Situation {
+        last: Some(Last::stays(LIVE.now - 3.0)),
+        ..TYPED
+    };
+    let does = |text: &str, there: &Situation| {
+        let letters: Vec<char> = text.chars().collect();
+        let quoted = in_quotes(text).remove(0);
+        let says: String = letters[quoted.start + 1..quoted.end - 1].iter().collect();
+        recognize(says.trim(), there)
+    };
+    let mut wrong = vec![];
+    for language in Written::all() {
+        let texts = language.texts();
+        let told: [(&str, &Situation, IsIt); 5] = [
+            (texts.welcome.open, &TYPED, |does| matches!(does, Intent::Open(_))),
+            (texts.menu_box.say_something, &TYPED, |does| {
+                matches!(does, Intent::Open(_))
+            }),
+            (texts.welcome.report, &after_something_failed, |does| {
+                *does == Intent::Report
+            }),
+            (texts.unseen.something_asks, &TYPED, |does| {
+                *does == Intent::Press("escape".into())
+            }),
+            (texts.not_done.no_pointer, &TYPED, |does| *does == Intent::Click),
+        ];
+        for (text, there, is_it) in told {
+            let does = does(text, there);
+            if !does.as_ref().is_some_and(is_it) {
+                wrong.push(format!("{}: {text}: {does:?}", language.code()));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// Some say the question again, and take a breath: what they said until then must not stop what
+/// they were asked about.
+#[test]
+fn no_question_begins_with_a_word_that_stops_dardo() {
+    let mut wrong = vec![];
+    for language in Written::all() {
+        let asks = &language.texts().asks;
+        for text in [
+            asks.close_tab,
+            asks.close_window,
+            asks.close_windows,
+            asks.quit_this,
+            asks.delete_it,
+            asks.delete_selected,
+            asks.delete_text,
+            asks.remove_it,
+            asks.empty_trash,
+            asks.pay_it,
+            asks.buy_it,
+            asks.order_it,
+            asks.send_it,
+            asks.send_mail,
+            asks.send_message,
+            asks.send_money,
+            asks.publish,
+            asks.run_written,
+            asks.sign_in,
+            asks.leave,
+            asks.confirm,
+            asks.forget_all,
+        ] {
+            // Where there is no space between words, each letter may be the end of one.
+            let ends: Vec<usize> = match text.contains(' ') {
+                true => text.match_indices(' ').map(|(at, _)| at).collect(),
+                false => text.char_indices().map(|(at, _)| at).skip(1).collect(),
+            };
+            let stops = ends.into_iter().chain([text.len()]).any(|end| is_stop(&text[..end]));
+            if stops {
+                wrong.push(format!("{}: {text}", language.code()));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
 /// Nobody has to speak another language to be understood at once.

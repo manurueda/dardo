@@ -170,6 +170,7 @@ mod tests {
     #[test]
     fn nothing_that_one_can_say_is_cut() {
         let theme = Theme::default();
+        let mut cut = Vec::new();
         for language in Written::all() {
             let view = View {
                 shown_in: Some(language),
@@ -185,7 +186,9 @@ mod tests {
                 for is_near in [false, true] {
                     let [says, beside] = lay(line, inside(), is_near);
                     for part in [&says, &beside] {
-                        assert!(!part.text(theme).is_cut(), "{language:?}: {}", part.words);
+                        if part.text(theme).is_cut() {
+                            cut.push(format!("{language:?}: {}", part.words));
+                        }
                     }
                     if let Some((_, place)) = button(line, whole()).filter(|_| is_near) {
                         let free = place.min().x - says.room.min().x - says.text(theme).size().width;
@@ -194,5 +197,6 @@ mod tests {
                 }
             }
         }
+        assert!(cut.is_empty(), "{}", cut.join("\n"));
     }
 }

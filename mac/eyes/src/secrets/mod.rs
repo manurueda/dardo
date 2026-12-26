@@ -1,33 +1,42 @@
-//! Password fields: where they are in a picture, and when nobody can tell.
+//! Fields that hide something, a password above all: where they are in a picture, and when nobody can tell.
 //!
 //! The field with the keys is asked for with every picture, and any doubt
 //! about it holds the picture. An answer that comes late is about another
 //! moment than the picture, so it needs one from before that says the same.
 //! The other fields are looked for now and then: they show only dots, and an
-//! app can have too many elements to be sure.
+//! app can have too many elements to be sure. Of the few that show what is in
+//! them, as the number of a card, it is asked with every picture where they are.
+//! All that is about the app in front. [`behind`] has those of the others.
 
 mod ask;
+mod behind;
 mod focus;
 mod front;
 mod mac;
+mod names;
 mod page;
+#[cfg(feature = "testing")]
+pub(crate) mod played;
 mod probe;
 mod scan;
+mod shown;
 mod trees;
 
 use std::time::{Duration, Instant};
 
-use dardo_system::{Handle, Rect};
+use dardo_system::{Handle, Rect, Window};
 
 pub(crate) use ask::WEB_AREA;
 pub(crate) use focus::Focus;
 pub use focus::Scope;
 pub use mac::typing;
-pub(crate) use mac::{Accessibility, undo_a_crash};
+pub(crate) use mac::{Accessibility, as_it_was, is_on_a_closed_page, undo_a_crash};
 pub(crate) use page::Page;
 
 use crate::budget::Budget;
 use crate::hold::Hold;
+use behind::{Behind, Placed};
+use shown::Shown;
 
 /// How old the fields of an app and the check of a page may get before they
 /// are looked at again.
@@ -41,21 +50,32 @@ const FRESH: Duration = Duration::from_millis(150);
 /// How far apart two answers may be to speak for the time between them. A still
 /// screen is looked at once a second, and what gets other keys changes it.
 const APART: Duration = Duration::from_secs(2);
+/// Faster than anybody scrolls a page, in points in a second.
+const SCROLLS: f64 = 8000.0;
 
 /// Who has the keys, and who looks for what takes longer than a picture can
 /// wait.
 pub(crate) trait Looker {
-    /// And how long it took: [`Hold::FocusUnknown`] when an app does not say so
-    /// in time.
-    fn focus(&mut self, scope: Scope) -> (Focus, Duration);
+    fn look(&mut self, scope: Scope) -> Look;
     /// What it finds comes back later, to [`Secrets::learn`].
     fn send(&mut self, errand: Errand);
 }
 
+/// What is asked for one picture.
+pub(crate) struct Look {
+    /// [`Hold::FocusUnknown`] when an app does not say so in time.
+    pub focus: Focus,
+    /// Where the fields are now that hide something and can be read, in the
+    /// same order as long as they are the same.
+    pub open: Vec<Rect>,
+    /// How long it took.
+    pub took: Duration,
+}
+
 #[derive(Clone)]
 pub(crate) enum Errand {
-    /// Look for all password fields of that app.
-    Scan(i32),
+    /// Look for all fields that hide something, in the app in front and then in some behind it.
+    Scan { front: Option<i32>, behind: Vec<i32> },
     /// Look for one in this page.
     Check(Handle),
 }
@@ -64,25 +84,41 @@ pub(crate) enum Errand {
 #[derive(Clone)]
 pub(crate) enum Found {
     Fields(i32, Vec<Rect>),
+    /// `None`: that app did not say.
+    Behind(i32, Option<Vec<Placed>>),
     InPage(Handle, Page),
 }
 
-/// Every password field of an app, for whoever draws over it.
+/// Every field of an app that hides something, for whoever draws over it.
 pub(crate) fn fields_of(app: &Handle, is_late: &dyn Fn() -> bool) -> Vec<Rect> {
-    scan::scan(app, Budget::new(2 * scan::ELEMENTS, is_late))
+    let shown = Shown::new();
+    let with_dots = scan::scan(app, Budget::new(2 * scan::ELEMENTS, is_late), &shown);
+    let open = shown.open(app.pid()).unwrap_or_default();
+    with_dots.into_iter().chain(open).collect()
+}
+
+/// Between a picture and the answer a page that scrolls has moved a field: it is hidden as well where it can have been.
+fn on_its_way(now: Rect, before: Rect, meanwhile: Duration) -> Rect {
+    let farthest = meanwhile.as_secs_f64() * SCROLLS;
+    let back = |now: f64, before: f64| (before - now).clamp(-farthest, farthest);
+    let (x, y) = (now.x + back(now.x, before.x), now.y + back(now.y, before.y));
+    now.with(Rect::new(x, y, now.w, now.h))
 }
 
 #[derive(Default)]
 pub(crate) struct Secrets {
     keys: Option<Keys>,
     scan: Option<LastScan>,
-    is_scanning: bool,
+    behind: Behind,
+    /// So many apps are still being looked through: never two at once.
+    awaited: usize,
     pages: Vec<KnownPage>,
 }
 
 /// What the last answers about the keys agree on.
 struct Keys {
     password: Option<Rect>,
+    open: Vec<Rect>,
     since: Instant,
     last: Instant,
 }
@@ -100,15 +136,17 @@ struct KnownPage {
 }
 
 impl Secrets {
-    /// The fields to hide in a picture of `scope` that was `taken` then.
+    /// The fields to hide in a picture of `scope` that was `taken` then. `windows`: those in a picture of the screen,
+    /// the front one first.
     pub fn verdict(
         &mut self,
         scope: Scope,
+        windows: &[Window],
         taken: Instant,
         now: Instant,
         looker: &mut impl Looker,
     ) -> Result<Vec<Rect>, Hold> {
-        let (focus, took) = looker.focus(scope);
+        let Look { focus, open, took } = looker.look(scope);
         let (focused, hold) = match focus {
             Focus::Harmless => (None, None),
             Focus::Password(field) => (Some(field), None),
@@ -118,24 +156,49 @@ impl Secrets {
             Focus::Unsure(hold) => return self.doubt(hold),
             Focus::HiddenPage(_) => return self.doubt(Hold::PageHidden),
         };
-        let others = scope.app().map(|app| self.fields_of(app, now, looker));
+        let front = scope.app();
+        self.look_through(front, windows, now, looker);
         if let Some(hold) = hold {
             return self.doubt(hold);
         }
         let came = now + took;
-        let since = self.agree(focused, came);
+        let before = self.keys.as_ref().map(|keys| keys.open.clone());
+        let before = before
+            .filter(|before| before.len() == open.len())
+            .unwrap_or_else(|| open.clone());
+        let since = self.agree(focused, &open, came);
         if since > taken && came.duration_since(taken) > FRESH {
             return Err(Hold::FocusUnknown);
         }
-        Ok(focused.into_iter().chain(others.into_iter().flatten()).collect())
+        let open = open
+            .into_iter()
+            .zip(before)
+            .map(|(now, before)| on_its_way(now, before, came.duration_since(taken)));
+        let others = front.map(|app| self.fields_of(app)).unwrap_or_default();
+        let mut fields: Vec<Rect> = focused.into_iter().chain(open).chain(others).collect();
+        if !windows.is_empty() {
+            if let Some(app) = front {
+                let is_whole = self.last_scan(app).is_some();
+                self.behind.saw_in_front(app, is_whole, &fields, windows);
+            }
+            fields.extend(self.behind.seen(front, windows));
+        }
+        Ok(fields)
     }
 
-    /// Since when every answer about the keys was this one.
-    fn agree(&mut self, password: Option<Rect>, came: Instant) -> Instant {
-        let same = |keys: &Keys| keys.password == password && came.duration_since(keys.last) < APART;
+    /// A picture is not as the one before it in that place.
+    pub fn changed(&mut self, place: Rect) {
+        self.behind.changed(place);
+    }
+
+    /// Since when every answer was this one.
+    fn agree(&mut self, password: Option<Rect>, open: &[Rect], came: Instant) -> Instant {
+        let same =
+            |keys: &Keys| keys.password == password && keys.open == open && came.duration_since(keys.last) < APART;
         let since = self.keys.take().filter(same).map_or(came, |keys| keys.since);
         self.keys = Some(Keys {
             password,
+            open: open.to_vec(),
             since,
             last: came,
         });
@@ -152,8 +215,13 @@ impl Secrets {
     pub fn learn(&mut self, found: Found, now: Instant) -> bool {
         match found {
             Found::Fields(app, fields) => {
-                self.is_scanning = false;
+                self.awaited = self.awaited.saturating_sub(1);
                 self.scan = Some(LastScan { app, fields, at: now });
+                false
+            }
+            Found::Behind(app, fields) => {
+                self.awaited = self.awaited.saturating_sub(1);
+                self.behind.saw(app, fields);
                 false
             }
             Found::InPage(page, found) => {
@@ -166,16 +234,27 @@ impl Secrets {
         }
     }
 
-    /// As of the last scan. Another one never holds up a picture.
-    fn fields_of(&mut self, app: i32, now: Instant, looker: &mut impl Looker) -> Vec<Rect> {
-        let known = self.scan.as_ref().filter(|scan| scan.app == app);
-        let is_old = known.is_none_or(|scan| now.duration_since(scan.at) >= AGAIN);
-        let fields = known.map(|scan| scan.fields.clone()).unwrap_or_default();
-        if is_old && !self.is_scanning {
-            self.is_scanning = true;
-            looker.send(Errand::Scan(app));
+    fn last_scan(&self, app: i32) -> Option<&LastScan> {
+        self.scan.as_ref().filter(|scan| scan.app == app)
+    }
+
+    /// As of the last scan.
+    fn fields_of(&self, app: i32) -> Vec<Rect> {
+        self.last_scan(app).map(|scan| scan.fields.clone()).unwrap_or_default()
+    }
+
+    /// Another scan, which never holds up a picture.
+    pub fn look_through(&mut self, front: Option<i32>, windows: &[Window], now: Instant, looker: &mut impl Looker) {
+        if self.awaited > 0 {
+            return;
         }
-        fields
+        let behind = self.behind.next(front, windows, now);
+        let is_old = |scan: &LastScan| now.duration_since(scan.at) >= AGAIN;
+        let front = front.filter(|app| self.last_scan(*app).is_none_or(is_old));
+        self.awaited = behind.len() + usize::from(front.is_some());
+        if self.awaited > 0 {
+            looker.send(Errand::Scan { front, behind });
+        }
     }
 
     /// The keys go somewhere in this page. It does no harm only while a check
@@ -212,9 +291,15 @@ pub(crate) mod testing {
 
     use super::*;
 
+    /// What a look through an app behind tells of one field.
+    pub(crate) fn found_behind(app: i32, field: Rect, windows: &[Window]) -> Found {
+        Found::Behind(app, Some(Placed::of(field, app, windows)))
+    }
+
     /// Knows what a test told it, and keeps the errands it was given.
     pub(crate) struct FakeLooker {
         pub focus: Focus,
+        pub open: Vec<Rect>,
         pub took: Duration,
         pub scopes: Vec<Scope>,
         /// What happens while it looks.
@@ -226,6 +311,7 @@ pub(crate) mod testing {
         fn default() -> FakeLooker {
             FakeLooker {
                 focus: Focus::Harmless,
+                open: Vec::new(),
                 took: Duration::ZERO,
                 scopes: Vec::new(),
                 meanwhile: Box::new(|| {}),
@@ -237,19 +323,28 @@ pub(crate) mod testing {
     impl FakeLooker {
         /// Since the last time.
         pub fn given_out(&mut self) -> Vec<String> {
-            let name = |errand| match errand {
-                Errand::Scan(app) => format!("scan {app}"),
-                Errand::Check(page) => format!("check {}", page.text("AXTitle").unwrap()),
+            let names = |errand| match errand {
+                Errand::Scan { front, behind } => {
+                    let front = front.map(|app| format!("scan {app}")).into_iter();
+                    front
+                        .chain(behind.iter().map(|app| format!("scan {app} behind")))
+                        .collect()
+                }
+                Errand::Check(page) => vec![format!("check {}", page.text("AXTitle").unwrap())],
             };
-            mem::take(&mut self.errands).into_iter().map(name).collect()
+            mem::take(&mut self.errands).into_iter().flat_map(names).collect()
         }
     }
 
     impl Looker for FakeLooker {
-        fn focus(&mut self, scope: Scope) -> (Focus, Duration) {
+        fn look(&mut self, scope: Scope) -> Look {
             self.scopes.push(scope);
             (self.meanwhile)();
-            (self.focus.clone(), self.took)
+            Look {
+                focus: self.focus.clone(),
+                open: self.open.clone(),
+                took: self.took,
+            }
         }
 
         fn send(&mut self, errand: Errand) {
@@ -260,6 +355,8 @@ pub(crate) mod testing {
 
 #[cfg(test)]
 mod tests {
+    use std::slice::from_ref;
+
     use dardo_system::testing::FakeElement;
 
     use super::testing::FakeLooker;
@@ -296,7 +393,12 @@ mod tests {
         fn take_old(&mut self, taken: f64, now: f64, focus: Focus, app: i32) -> Result<Vec<Rect>, Hold> {
             let (taken, now) = (self.at(taken), self.at(now));
             self.looker.focus = focus;
-            self.secrets.verdict(Scope::App(app), taken, now, &mut self.looker)
+            self.secrets.verdict(Scope::App(app), &[], taken, now, &mut self.looker)
+        }
+
+        fn of_the_screen(&mut self, seconds: f64, front: i32, windows: &[Window]) -> Result<Vec<Rect>, Hold> {
+            let (scope, now) = (Scope::Screen { front: Some(front) }, self.at(seconds));
+            self.secrets.verdict(scope, windows, now, now, &mut self.looker)
         }
 
         fn scanned(&mut self, seconds: f64, app: i32, fields: &[Rect]) {
@@ -315,6 +417,32 @@ mod tests {
 
     fn page(title: &str) -> Handle {
         FakeElement::new("AXWebArea").titled(title)
+    }
+
+    #[test]
+    fn a_field_that_can_be_read_is_hidden_where_it_is_now_and_a_little_on_the_way_there() {
+        let mut pictures = Pictures::new();
+        let at = |y: f64| Rect::new(50.0, y, 80.0, 20.0);
+        let mut take = |seconds: f64, taken: f64, open: &[Rect]| {
+            pictures.looker.open = open.to_vec();
+            pictures.take_old(taken, seconds, Focus::Harmless, APP)
+        };
+        assert_eq!(take(0.0, 0.0, &[at(300.0), OTHER]), Ok(vec![at(300.0), OTHER]));
+        let from_there = Rect::new(50.0, 290.0, 80.0, 30.0);
+        assert_eq!(take(0.125, 0.0625, &[at(290.0), OTHER]), Ok(vec![from_there, OTHER]));
+        // Nothing scrolls all that way in no time.
+        assert_eq!(take(0.2, 0.2, &[at(100.0), OTHER]), Ok(vec![at(100.0), OTHER]));
+        let a_part = Rect::new(50.0, 100.0, 80.0, 520.0);
+        assert_eq!(
+            take(0.3125, 0.25, &[at(900.0), OTHER]),
+            Ok(vec![Rect::new(50.0, 400.0, 80.0, 520.0), OTHER])
+        );
+        assert_eq!(take(0.375, 0.3125, &[at(100.0), OTHER]), Ok(vec![a_part, OTHER]));
+        let still = take(0.4375, 0.375, &[at(100.0), OTHER]);
+        assert_eq!(still, Ok(vec![at(100.0), OTHER]));
+        // An older picture shows it where it was.
+        assert_eq!(take(0.9, 0.6, &[at(40.0), OTHER]), Err(Hold::FocusUnknown));
+        assert_eq!(take(1.0, 0.95, &[at(40.0)]), Ok(vec![at(40.0)]));
     }
 
     #[test]
@@ -347,11 +475,57 @@ mod tests {
     }
 
     #[test]
+    fn a_form_behind_another_app_is_black_and_no_picture_waits_for_it() {
+        const NOTES: i32 = 7;
+        let window = |id: u32, pid: i32, area: Rect| Window {
+            id,
+            pid,
+            owner: String::new(),
+            layer: 0,
+            area,
+            alpha: 1.0,
+        };
+        let form = window(1, APP, Rect::new(0.0, 0.0, 400.0, 300.0));
+        let mut pictures = Pictures::new();
+        pictures.looker.open = vec![OTHER];
+        assert_eq!(pictures.of_the_screen(0.0, APP, from_ref(&form)), Ok(vec![OTHER]));
+        assert_eq!(pictures.given_out(), ["scan 42"]);
+        pictures.looker.open = vec![];
+        let windows = [window(2, NOTES, Rect::new(200.0, 0.0, 200.0, 300.0)), form];
+        assert_eq!(
+            pictures.of_the_screen(0.1, NOTES, &windows),
+            Ok(vec![OTHER, OTHER]),
+            "now, and just before"
+        );
+        assert!(pictures.given_out().is_empty(), "never two at once");
+        pictures.scanned(0.2, APP, &[]);
+        assert_eq!(pictures.of_the_screen(0.3, NOTES, &windows), Ok(vec![OTHER]));
+        assert_eq!(pictures.given_out(), ["scan 7", "scan 42 behind"]);
+        pictures.scanned(0.4, NOTES, &[]);
+        assert_eq!(pictures.of_the_screen(0.9, NOTES, &windows), Ok(vec![OTHER]));
+        assert!(pictures.given_out().is_empty(), "it has not answered yet");
+        let now = pictures.at(1.0);
+        pictures.secrets.learn(Found::Behind(APP, None), now);
+        assert_eq!(
+            pictures.of_the_screen(1.1, NOTES, &windows),
+            Ok(vec![OTHER]),
+            "it hangs"
+        );
+        assert_eq!(pictures.given_out(), ["scan 7"]);
+        pictures.scanned(1.2, NOTES, &[]);
+        assert_eq!(pictures.of_the_screen(1.4, NOTES, &windows), Ok(vec![OTHER]));
+        assert_eq!(pictures.given_out(), ["scan 42 behind"], "once a second");
+        let now = pictures.at(1.5);
+        pictures.secrets.learn(Found::Behind(APP, Some(vec![])), now);
+        assert_eq!(pictures.of_the_screen(1.6, NOTES, &windows), Ok(vec![]), "it is gone");
+    }
+
+    #[test]
     fn a_password_prompt_is_hidden_even_when_no_app_is_in_front() {
         let (mut secrets, mut looker) = (Secrets::default(), FakeLooker::default());
         looker.focus = Focus::Password(FOCUSED);
         let (nobody, now) = (Scope::Screen { front: None }, Instant::now());
-        assert_eq!(secrets.verdict(nobody, now, now, &mut looker), Ok(vec![FOCUSED]));
+        assert_eq!(secrets.verdict(nobody, &[], now, now, &mut looker), Ok(vec![FOCUSED]));
         assert!(looker.given_out().is_empty());
     }
 
