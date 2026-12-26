@@ -383,7 +383,7 @@ impl Alongside {
                         match is_whole || stands || user.talking {
                             true => pending().await,
                             // Somebody else can be the last one who does something for them.
-                            false => heeds.is_through().await,
+                            false => heeds.keeper.over().await,
                         }
                         Came::IsThrough
                     };
@@ -401,12 +401,12 @@ impl Alongside {
                     heeds.came_of();
                 }
                 // The list is open from their first sentence on. So that does not say whether anything is under way.
-                let is_free = stands || !is_whole && heeds.trial.is_none() && heeds.may_go_whole();
+                let is_free = stands || !is_whole && heeds.trial.is_none() && heeds.keeper.may_go_whole();
                 let event = match came {
                     Came::Event(event) => event,
                     Came::IsQuiet => {
                         heeds.asks_at = None;
-                        let may_go_whole = heeds.may_go_whole();
+                        let may_go_whole = heeds.may_go_whole(user);
                         let then = heeds.meant.is_quiet(may_go_whole);
                         match heeds.follows(then, is_out) {
                             Some(left) => break left,

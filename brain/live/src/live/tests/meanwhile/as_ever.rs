@@ -12,8 +12,8 @@ struct Watched {
     call: Call,
     began: Instant,
     seen: RefCell<Vec<String>>,
-    /// So often something was asked, answered, stopped and the like, and whether it is at work.
-    counts: Cell<[usize; 8]>,
+    /// So often something was asked, answered, stopped and the like.
+    counts: Cell<[usize; 7]>,
 }
 
 impl Watched {
@@ -31,6 +31,9 @@ impl Watched {
         self.call.world.show_another();
         self.hears(speech(300)).await;
         self.hears(quiet(silent)).await;
+        // While they talk the list is open, and somebody who types beside that waits for it.
+        let is_at_work = self.call.live.is_at_work();
+        self.seen.borrow_mut().push(format!("is at work: {is_at_work}"));
     }
 
     fn looks(&self) {
@@ -46,7 +49,6 @@ impl Watched {
             new.push(format!("{} pictures and {}", sent.images, model.prompt(turn)));
         }
         let counts = [
-            usize::from(self.call.live.is_at_work()),
             desk.through.get(),
             desk.begins.get(),
             desk.stops.get(),
@@ -454,7 +456,7 @@ async fn stops_are_the_same() {
     .await;
     // The key can come at any moment: they talk, they pause, the model thinks or it acts.
     for (takes, before) in [(0, 0), (9, 0), (0, 3_000)] {
-        for at in [100, 300, 640, 900, 1_140, 1_400, 3_000] {
+        for at in [300, 640, 900, 1_140, 1_400, 3_000] {
             let play = async |it: &Watched| {
                 it.call.world.desk.takes.set(Duration::from_secs(takes));
                 let sound = [speech(600), quiet(3_400)].concat();

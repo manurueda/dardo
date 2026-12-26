@@ -1,12 +1,11 @@
 //! What they say while there is a list, as far as that needs no model: it goes on while the hand has it. The list hears
 //! what is for it, and whoever runs the conversation hears what becomes of the hand.
 
-use std::future::pending;
 use std::mem::take;
 use std::rc::Rc;
 
 use dardo_kernel::{Sentence, SpeechError};
-use dardo_list::{How, Id, Keeper, Shown, Told, Work};
+use dardo_list::{How, Id, Keeper, Told};
 use dardo_speech::is_mute;
 use tokio::time::Instant;
 
@@ -29,8 +28,8 @@ pub struct Heeds {
     pub is_theirs: bool,
     /// The sentences of this go.
     said: Vec<Sentence>,
-    /// They were told a question of the model that came up while they talked.
-    has_asked: bool,
+    /// The entries whose question they were told only when they had finished.
+    asked: Vec<Id>,
 }
 
 /// All their words went out as one question, as if they had finished. If they go on before anything comes of it, it is as
@@ -50,19 +49,30 @@ impl Heeds {
             trial: None,
             is_theirs: false,
             said: vec![],
-            has_asked: false,
+            asked: vec![],
         }
     }
 
-    /// They have seen a question of the model, and it still waits for what they say.
+    /// They were told a question of the model that came up while they talked, and it still waits for what they say.
     pub fn is_asked(&self) -> bool {
-        self.has_asked && self.keeper.shown().iter().any(|it| matches!(it.how, How::Asks(_)))
+        self.asks(|id, _| self.asked.contains(&id))
     }
 
-    /// Whether all that they say now can be one question to the model. The list speaks of the order that it had last, which
-    /// may be over since long.
-    pub fn may_go_whole(&self) -> bool {
-        !self.keeper.is_open() || self.keeper.may_go_whole()
+    /// Whether all that they say now can be one question to the model. To the list it can also be when the model has just
+    /// asked them something. While they talk they have not seen that, so nothing that they say answers it, unless it was
+    /// asked about the first part of the same question.
+    pub fn may_go_whole(&self, user: &User) -> bool {
+        let is_unseen = |id, question: &str| !question.is_empty() && !self.asked.contains(&id);
+        let goes_on = self.trial.is_some() || user.unanswered.is_some();
+        self.keeper.may_go_whole() && (goes_on || !self.asks(is_unseen))
+    }
+
+    /// Whether a question like that waits for them. One without words they have seen when it came.
+    fn asks(&self, is_it: impl Fn(Id, &str) -> bool) -> bool {
+        let shown = self.keeper.shown();
+        shown
+            .iter()
+            .any(|it| matches!(&it.how, How::Asks(question) if is_it(it.id, question)))
     }
 
     /// They begin to talk, or go on.
@@ -107,10 +117,7 @@ impl Heeds {
 
     pub fn they_pause(&mut self, are: Are, is_for_the_hand: bool, user: &User, quiet_since: Instant) -> Then {
         self.asks_at = None;
-        // Something before these words is a part of the same question. The list also has what they had said before that
-        // was answered, and the first words after an answer go out at once, as ever.
-        let has_heard = self.trial.is_some() || user.unanswered.is_some() || !self.said.is_empty();
-        let may_go_whole = self.may_go_whole();
+        let may_go_whole = self.may_go_whole(user);
         // The list is open from their first sentence on, so that does not say whether anything is at work.
         let at = match self.trial {
             Some(_) => At::Trial,
@@ -122,7 +129,7 @@ impl Heeds {
             at,
             is_for_the_hand,
             may_go_whole,
-            has_heard,
+            has_heard: self.keeper.has_heard(),
             quiet_since,
         })
     }
@@ -151,29 +158,6 @@ impl Heeds {
         }
     }
 
-    /// Waits until nobody has anything to do for them. The list stays open while they were asked something, and what they
-    /// say to that is another go.
-    pub async fn is_through(&self) {
-        let mut changes = self.keeper.follow();
-        while !self.has_nothing_to_do() {
-            if changes.recv().await.is_none() {
-                pending::<()>().await;
-            }
-        }
-    }
-
-    fn has_nothing_to_do(&self) -> bool {
-        // Before the Director has answered, more can come of what they have said.
-        let only_asks = |it: &Shown| match it.how {
-            How::Asks(_) => self.keeper.has_finished(it.id),
-            How::Done | How::Failed(_) | How::Dropped | How::WentBack(_) | How::FromBefore => true,
-            How::Waits | How::ForTheEnd(_) | How::UnderWay | How::LooksUp | How::GoesBack => false,
-        };
-        let shown = self.keeper.shown();
-        let asks = shown.iter().any(|it| matches!(it.how, How::Asks(_)));
-        !self.keeper.is_open() || asks && shown.iter().all(only_asks)
-    }
-
     /// Something has come of the last question, so it is on trial no longer.
     pub fn came_of(&mut self) {
         if let Some(Trial { id, .. }) = self.trial.take() {
@@ -191,7 +175,7 @@ impl Heeds {
         let words = said.iter().fold(String::new(), |before, it| it.after(&before));
         if words.is_empty() {
             user.takes_back();
-        } else if self.may_go_whole() {
+        } else if self.may_go_whole(user) {
             user.pauses(Ok(words), goes_on, false);
             return End::Asks;
         } else {
@@ -219,8 +203,10 @@ impl Heeds {
     /// With which words entries ended while they talked, and what went back.
     pub fn tells_them(&mut self, untold: Vec<(Id, Told)>) {
         let mut all: Option<String> = None;
-        for (_, told) in untold {
-            self.has_asked |= matches!(told, Told::Asks(_));
+        for (id, told) in untold {
+            if matches!(told, Told::Asks(_)) {
+                self.asked.push(id);
+            }
             match told {
                 Told::Done(words) | Told::Failed(words) | Told::Asks(words) => {
                     let joined = all.map(|before| self.desk.tongue().texts().writing.sentences(&before, &words));
