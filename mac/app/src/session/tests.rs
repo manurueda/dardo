@@ -1,5 +1,7 @@
 //! A session between a brain and a Mac that only pretend.
 
+mod undo;
+
 use std::cell::Cell;
 use std::time::Instant;
 
@@ -76,6 +78,17 @@ impl World {
             let make = move || Runner::new(desk, OwnWindows::default(), Box::new(sent), Box::new(workspace));
             Rc::new(Hands::start(make).unwrap())
         };
+        World::open(&settings, desk, hands, sent, workspace)
+    }
+
+    /// A session on that Mac, which may have had another one.
+    fn open(
+        settings: &Settings,
+        desk: Arc<FakeDesk>,
+        hands: Rc<Hands>,
+        sent: FakePoster,
+        workspace: FakeWorkspace,
+    ) -> World {
         let (app, brain) = Connection::pair();
         let (busy, stops) = (Rc::new(Cell::new(false)), Rc::<Cell<Stops>>::default());
         let devices = Devices {
@@ -89,7 +102,7 @@ impl World {
                 }
             }),
         };
-        let (session, told) = Session::open(Plan::of(&settings), app.told, devices);
+        let (session, told) = Session::open(Plan::of(settings), app.told, devices);
         let session = Rc::new(session);
         let (eyes, seen) = unbounded_channel();
         let work = Job::spawn({
