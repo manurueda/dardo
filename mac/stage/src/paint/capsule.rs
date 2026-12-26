@@ -14,13 +14,14 @@ use super::canvas::Canvas;
 use super::glass::{Glass, Pane};
 use super::place::{grown, rect};
 use super::speech::Speech;
-use super::spot::{Button, Spot};
+use super::spot::Spot;
 use super::swap::{Layered, Leaving};
 use super::telling::Telling;
 use crate::bubble::Bubble;
 use crate::geometry::{Size, between, larger, moved};
 use crate::layout::{self, ROUND};
 use crate::life::{Presence, earliest, ease_out, share};
+use crate::press::Button;
 use crate::scene::Says;
 
 /// From one size to another.

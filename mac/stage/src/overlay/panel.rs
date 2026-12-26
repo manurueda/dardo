@@ -15,29 +15,12 @@ use objc2_core_graphics::{CGEvent, CGEventField};
 use objc2_foundation::NSString;
 
 use crate::geometry::{turned_over, whole};
+use crate::level::Level;
 use crate::paint::{Canvas, rect};
 use crate::theme::Look;
 
 /// The key code of Esc.
 const ESCAPE: u16 = 53;
-
-/// The level of the companion, which is over the menu bar and full-screen apps:
-/// `NSScreenSaverWindowLevel`.
-pub const COMPANION: i64 = OVERLAY + Level::Companion as i64;
-/// The level of the list, below it and the answer.
-pub const LIST: i64 = OVERLAY + Level::List as i64;
-
-/// Which lies over which, from the bottom to the top.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Level {
-    Drawings,
-    /// What the agent goes through.
-    List,
-    Answer,
-    Companion,
-    /// What takes the user's clicks.
-    Catcher,
-}
 
 impl Level {
     fn number(self) -> NSWindowLevel {

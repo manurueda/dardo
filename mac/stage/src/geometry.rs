@@ -1,7 +1,12 @@
 //! What this crate needs of places that `dardo-system` does not have.
 
+#[cfg(target_os = "macos")]
+mod this_mac;
+
 use dardo_system::{Display, Point, Rect};
-use objc2_core_foundation::CGPoint;
+
+#[cfg(target_os = "macos")]
+pub(crate) use this_mac::place_of;
 
 /// How large something is, wherever it goes.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -81,11 +86,6 @@ pub(crate) fn display_of(place: Point, displays: &[Display]) -> Option<Display> 
     holds
         .or_else(|| displays.iter().min_by(|a, b| far(a).total_cmp(&far(b))))
         .copied()
-}
-
-/// AppKit's place, as the system counts them.
-pub(crate) fn place_of(place: CGPoint, main: Rect) -> Point {
-    Point::new(place.x, main.h - place.y)
 }
 
 /// The same place as AppKit counts, which is from the bottom of the main

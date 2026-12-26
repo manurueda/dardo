@@ -37,7 +37,6 @@ pub(crate) use card::Card;
 #[cfg(any(test, feature = "testing"))]
 pub(crate) use checklist::Checklist;
 use live::{Ground, Live, on};
-pub use panel::{COMPANION, LIST};
 #[cfg(any(test, feature = "testing"))]
 pub(crate) use single::Single;
 pub use watching::track;

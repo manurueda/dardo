@@ -14,7 +14,6 @@ use super::pay_card::PayCard;
 use super::place::{grown, point, posed};
 use super::ribbon::Ribbon;
 use super::round::Round;
-use super::spot::Button;
 use super::swap::Leaving;
 use crate::dart::{MIDDLE, TIP};
 use crate::geometry::Size;
@@ -22,6 +21,7 @@ use crate::layout;
 use crate::life::earliest;
 use crate::mood::Mood;
 use crate::motion::Body;
+use crate::press::Button;
 use crate::scene::Scene;
 
 /// How wide the light gets where it clicked, and when it is done.

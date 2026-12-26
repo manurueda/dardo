@@ -10,10 +10,11 @@ use dardo_system::{Display, Point, Rect};
 use objc2_foundation::NSPoint;
 
 use super::checklist::Checklist;
-use super::panel::{Level, Setting, Window};
+use super::panel::{Setting, Window};
 use super::watching::hear_moves;
 use crate::geometry::{Size, display_of};
 use crate::layout::{middle, places};
+use crate::level::Level;
 use crate::life::{Presence, earliest, ease_out, share};
 use crate::list::{Kind, List};
 use crate::paint::{Around, point};

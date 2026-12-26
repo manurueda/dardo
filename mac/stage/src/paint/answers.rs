@@ -12,7 +12,7 @@ use super::canvas::Canvas;
 use super::entry::is_from_right;
 use super::outline::Outline;
 use super::place::{point, rect};
-use super::spot::{Button, Spot};
+use super::spot::Spot;
 use super::words::{Style, Words};
 use crate::colour::Colour;
 use crate::geometry::{Size, moved, side};
@@ -20,6 +20,7 @@ use crate::layout::{LINE, Row, SIDE, WIDEST};
 use crate::notice::Stops;
 use crate::pace::{MOVES, part};
 use crate::payment::{Beat, Paying};
+use crate::press::Button;
 use crate::theme::WHITE;
 use crate::wait::Wait;
 

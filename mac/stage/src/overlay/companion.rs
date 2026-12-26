@@ -5,12 +5,13 @@ use std::time::Instant;
 use dardo_system::{Display, Point, Rect};
 
 use super::cover::Cover;
-use super::panel::{Level, Setting};
+use super::panel::Setting;
 use super::voice_over::{Pill, Press};
 use crate::announcer;
+use crate::level::Level;
 use crate::motion::Body;
-use crate::paint::{Button, Companion};
-use crate::press::Target;
+use crate::paint::Companion;
+use crate::press::{Button, Target};
 use crate::scene::Scene;
 
 pub(super) struct OnCompanion {

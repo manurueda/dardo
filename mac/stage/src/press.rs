@@ -5,9 +5,18 @@ use std::time::Instant;
 use dardo_language::on_screen::Texts;
 
 use crate::board::Mark;
-use crate::paint::Button;
 use crate::scene::Scene;
 use crate::touch::Touch;
+
+/// What can be pressed by the companion.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Button {
+    Stop,
+    Yes,
+    No,
+    /// What would happen by itself.
+    Cancel,
+}
 
 /// What the pointer is on.
 #[derive(Debug, Clone, Copy, PartialEq)]

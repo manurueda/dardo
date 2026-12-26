@@ -84,7 +84,6 @@ pub(crate) use place::{laid, point, rect};
 pub(crate) use rendered::Sheet;
 pub(crate) use rings::Rings;
 pub(crate) use row::row;
-pub(crate) use spot::Button;
 pub use text::{Setting, Text, letters_as_they_are, spoken};
 pub(crate) use title::title;
 pub(crate) use typeset::Typeset;

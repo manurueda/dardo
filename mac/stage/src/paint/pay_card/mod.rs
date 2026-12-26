@@ -26,13 +26,13 @@ use super::capsule::Capsule;
 use super::glass::Pane;
 use super::outline::Outline;
 use super::place::{point, rect};
-use super::spot::Button;
 use crate::colour::Colour;
 use crate::geometry::{Size, moved};
 use crate::layout::{self, ROUND};
 use crate::life::earliest;
 use crate::pace::{COMES, mix, part};
 use crate::payment::Paying;
+use crate::press::Button;
 use crate::scene::Says;
 use crate::theme::{BLACK, Glow};
 

@@ -10,8 +10,9 @@ use objc2_app_kit::{NSEvent, NSEventModifierFlags, NSMenu, NSMenuItem, NSView};
 use objc2_foundation::{NSRect, NSString, ns_string};
 
 use super::call::Call;
-use super::panel::{Level, Setting, Window};
+use super::panel::{Setting, Window};
 use super::watching::hear_moves;
+use crate::level::Level;
 use crate::touch::Touch;
 
 /// What the user does with the mouse there.

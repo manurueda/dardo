@@ -139,7 +139,10 @@ impl App {
     pub(super) fn knows_tongue(&self, config: &Config) -> Tongue {
         let languages = self.ports.mac.languages();
         let tongue = match &*config.stt_language {
-            "" => Tongue::reading(self.view.settings.shown_in.as_deref(), &languages),
+            "" => {
+                let read = self.view.settings.shown_in.clone();
+                Tongue::first_of(&read.into_iter().chain(languages).collect::<Vec<_>>())
+            }
             spoken => Tongue::chosen(spoken, &languages),
         };
         let is_deaf_to = |theirs| self.named(config).any(|model| !model.hears.contains(&theirs));

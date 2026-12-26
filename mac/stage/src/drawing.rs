@@ -128,6 +128,8 @@ mod tests {
         assert!(answer.is_answer() && !answer.keep, "none of them stays behind");
     }
 
+    /// Foundation takes the stars out of it.
+    #[cfg(target_os = "macos")]
     #[test]
     fn a_failure_is_a_title_and_a_list() {
         let tried = ["Open **Audio**: gone", "Load `it` again"].map(String::from);

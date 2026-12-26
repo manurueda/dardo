@@ -8,10 +8,11 @@ use dardo_language::texts;
 use dardo_system::{Display, Rect};
 
 use super::card::Card;
-use super::panel::{Closes, Level, Setting, Window};
+use super::panel::{Closes, Setting, Window};
 use super::watching::hear_moves;
 use crate::board::Mark;
 use crate::geometry::display_of;
+use crate::level::Level;
 use crate::life::{Presence, earliest};
 use crate::mood::Mood;
 use crate::scene::Scene;

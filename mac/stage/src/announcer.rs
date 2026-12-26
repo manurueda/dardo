@@ -10,8 +10,8 @@ use crate::answer::plain;
 use crate::life::earliest;
 use crate::list::{Kind, List, Part, Step, Talk};
 use crate::mood::{Mood, State};
-use crate::paint::Button;
 use crate::payment::{Came, Paying};
+use crate::press::Button;
 use crate::scene::Scene;
 
 /// Between two that can wait. The one between them is not said.
@@ -590,6 +590,8 @@ mod tests {
         }
     }
 
+    /// Foundation takes the stars out of it.
+    #[cfg(target_os = "macos")]
     #[test]
     fn it_says_an_answer_once_and_not_piece_by_piece() {
         let mut world = World::new();
@@ -620,6 +622,8 @@ mod tests {
         assert_eq!(world.said(6600), None, "the app says it itself");
     }
 
+    /// Foundation takes the stars out of it.
+    #[cfg(target_os = "macos")]
     #[test]
     fn it_says_an_answer_on_a_card_too() {
         let mut world = World::new();

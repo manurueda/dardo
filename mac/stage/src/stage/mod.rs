@@ -1107,6 +1107,8 @@ mod tests {
         world.stage.plan(&to_do(&steps, done), world.at(ms));
     }
 
+    /// Foundation takes the stars out of it.
+    #[cfg(target_os = "macos")]
     #[test]
     fn the_user_sees_what_the_agent_goes_through() {
         let mut world = World::new();

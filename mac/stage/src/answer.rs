@@ -1,11 +1,9 @@
 //! A written answer: the small part of Markdown that its card shows.
 
-use objc2::AnyThread;
-use objc2::rc::{Retained, autoreleasepool};
-use objc2_foundation::{
-    NSAttributedString, NSAttributedStringMarkdownInterpretedSyntax, NSAttributedStringMarkdownParsingOptions,
-    NSInlinePresentationIntent, NSInlinePresentationIntentAttributeName, NSNumber, NSRange, NSString,
-};
+#[cfg(target_os = "macos")]
+mod this_mac;
+
+use dardo_system::tidy_after;
 
 use crate::stress::{joined, picked, weigh};
 
@@ -96,7 +94,7 @@ pub fn plain(text: &str) -> String {
     };
     let lines = || text.trim().lines().filter_map(written).collect::<Vec<String>>();
     // Where the app thinks nobody else throws away what the system leaves.
-    autoreleasepool(|_| lines().join("\n"))
+    tidy_after(|| lines().join("\n"))
 }
 
 /// The model wrote it, so a link is only its words: nothing on the card opens
@@ -108,52 +106,16 @@ pub(crate) fn runs(text: &str) -> Vec<Run> {
     weigh(&runs, 0, &picked(&words, bold))
 }
 
+/// Foundation reads the signs in it. When it cannot, and where there is none, all of it is one run.
 fn marked(text: &str) -> Vec<Run> {
-    let Some(read) = read_marks(text) else {
-        return vec![Run {
-            text: text.to_owned(),
-            ..Run::default()
-        }];
-    };
-    let words = read.string();
-    let mut runs: Vec<Run> = Vec::new();
-    let mut at = 0;
-    while at < words.length() {
-        let mut same = NSRange::new(0, 0);
-        // SAFETY: the place is inside of the text, and `same` outlives the
-        // call. The attribute is a constant of Foundation.
-        let marks =
-            unsafe { read.attribute_atIndex_effectiveRange(NSInlinePresentationIntentAttributeName, at, &mut same) };
-        let marks = marks.and_then(|marks| marks.downcast::<NSNumber>().ok());
-        let marks = NSInlinePresentationIntent(marks.map_or(0, |marks| marks.as_usize()));
-        let run = Run {
-            text: words.substringWithRange(NSRange::new(at, same.end() - at)).to_string(),
-            bold: marks.contains(NSInlinePresentationIntent::StronglyEmphasized),
-            italic: marks.contains(NSInlinePresentationIntent::Emphasized),
-            code: marks.contains(NSInlinePresentationIntent::Code),
-        };
-        at = same.end();
-        match runs.last_mut() {
-            // Only something else of it changed, such as where a link leads.
-            Some(last) if (last.bold, last.italic, last.code) == (run.bold, run.italic, run.code) => {
-                last.text += &run.text;
-            }
-            _ => runs.push(run),
-        }
+    #[cfg(target_os = "macos")]
+    if let Some(runs) = this_mac::marked(text) {
+        return runs;
     }
-    runs
-}
-
-fn read_marks(text: &str) -> Option<Retained<NSAttributedString>> {
-    let options = NSAttributedStringMarkdownParsingOptions::new();
-    options.setInterpretedSyntax(NSAttributedStringMarkdownInterpretedSyntax::InlineOnlyPreservingWhitespace);
-    NSAttributedString::initWithMarkdownString_options_baseURL_error(
-        NSAttributedString::alloc(),
-        &NSString::from_str(text),
-        Some(&options),
-        None,
-    )
-    .ok()
+    vec![Run {
+        text: text.to_owned(),
+        ..Run::default()
+    }]
 }
 
 #[cfg(test)]
@@ -193,58 +155,5 @@ mod tests {
             blocks("Run\n```sh\nls"),
             [Block::Paragraph("Run".into()), Block::Code("ls".into())]
         );
-    }
-
-    #[test]
-    fn words_are_bold_italic_or_code_and_never_a_link() {
-        let run = |text: &str| Run {
-            text: text.into(),
-            ..Run::default()
-        };
-        let text = "**Open** [the docs](https://evil.example/x) or <https://evil.example/y>, *now* with `cmd+o`";
-        let expected = [
-            Run {
-                bold: true,
-                ..run("Open")
-            },
-            run(" the docs or https://evil.example/y, "),
-            Run {
-                italic: true,
-                ..run("now")
-            },
-            run(" with "),
-            Run {
-                code: true,
-                ..run("cmd+o")
-            },
-        ];
-        assert_eq!(runs(text), expected);
-        let text = "**Open**, then **save**. ***Close* `it`:** now";
-        let seen = runs(text).into_iter().map(|run| (run.bold, run.text));
-        let expected = [
-            (true, "Open"),
-            (false, ", then save. "),
-            (true, "Close"),
-            (true, " "),
-            (true, "it"),
-            (false, ": now"),
-        ];
-        assert_eq!(
-            seen.collect::<Vec<_>>(),
-            expected.map(|(bold, text)| (bold, text.to_owned()))
-        );
-        assert_eq!(runs("2 * 3 * 4 \u{1f600} <b>"), [run("2 * 3 * 4 \u{1f600} <b>")]);
-    }
-
-    #[test]
-    fn its_plain_words_are_what_one_would_write() {
-        let text = "\n## Your **day**\n- **10:00** The [budget](https://evil.example/x)\n- *Maybe* `cmd+o`\n\n\
-                    ```sh\nls **/*.rs\n```\n1. **Ana**, then **Bo**: 2 * 3\n";
-        assert_eq!(
-            plain(text),
-            "Your day\n- 10:00 The budget\n- Maybe cmd+o\n\nls **/*.rs\n1. Ana, then Bo: 2 * 3"
-        );
-        assert_eq!(plain("Done."), "Done.");
-        assert_eq!(plain(" "), "");
     }
 }

@@ -9,8 +9,9 @@ use objc2_app_kit::{NSView, NSViewLayerContentsRedrawPolicy};
 use objc2_quartz_core::CALayer;
 
 use super::glass::Panes;
-use super::panel::{Level, Setting, Window};
+use super::panel::{Setting, Window};
 use super::voice_over::{tell_of, words};
+use crate::level::Level;
 use crate::paint::{Pane, rect};
 
 pub(super) struct Cover {

@@ -11,11 +11,12 @@ use dardo_system::{Display, Point, Rect};
 use objc2_foundation::NSPoint;
 
 use super::list::ROOM;
-use super::panel::{Level, Setting, Window};
+use super::panel::{Setting, Window};
 use super::single::Single;
 use super::watching::hear_moves;
 use crate::geometry::{Size, display_of};
 use crate::layout::{corner, is_free};
+use crate::level::Level;
 use crate::life::Presence;
 use crate::paint::point;
 use crate::sheet::Sheet;

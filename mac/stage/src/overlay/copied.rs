@@ -7,8 +7,9 @@ use std::time::Instant;
 use dardo_system::{Display, Rect};
 
 use super::cover::Cover;
-use super::panel::{Level, Setting};
+use super::panel::Setting;
 use crate::copied::Copied;
+use crate::level::Level;
 use crate::life::Life;
 use crate::paint::copied;
 use crate::theme::Look;

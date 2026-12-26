@@ -1,6 +1,9 @@
 //! Hands that touch nothing and remember what they were told, and the real ones
 //! for a test on the Mac it runs on.
 
+#[cfg(target_os = "macos")]
+mod this_mac;
+
 use std::any::Any;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -9,15 +12,14 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use dardo_lines::itself::Part;
 use dardo_lines::keys::Key;
-use dardo_system::{Desk, OwnWindows};
 
-use crate::layout::Layout;
 use crate::order::Refusal;
 use crate::places::Place;
 use crate::plan::{Event, Input, To};
-use crate::poster::{Poster, Quartz};
-use crate::runner::Runner;
-use crate::workspace::{Itself, MacWorkspace, Opened, Opening, Tell, Workspace};
+use crate::poster::Poster;
+use crate::workspace::{Itself, Opened, Opening, Tell, Workspace};
+#[cfg(target_os = "macos")]
+pub use this_mac::real_runner;
 
 /// What went out. All its clones are the same one.
 #[derive(Clone, Default)]
@@ -97,13 +99,6 @@ impl Itself for NoWindows {
     fn cancel(&self, tell: Box<dyn FnOnce(bool) + Send>) {
         tell(false);
     }
-}
-
-/// What it runs is done on this Mac.
-pub fn real_runner(desk: Arc<dyn Desk>, layout: Layout) -> Runner {
-    let poster = Quartz::new(desk.clone(), layout);
-    let workspace = MacWorkspace::new(desk.clone(), Box::new(NoWindows));
-    Runner::new(desk, OwnWindows::default(), Box::new(poster), Box::new(workspace))
 }
 
 /// What a browser does with a link.

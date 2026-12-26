@@ -11,7 +11,7 @@ use objc2_quartz_core::{CAGradientLayer, CALayer};
 use super::burning::Burning;
 use super::canvas::{Canvas, colour, cut, shade};
 use super::place::rect;
-use super::spot::{Button, Spot};
+use super::spot::Spot;
 use super::words::{Style, Words};
 use crate::brand::KEY_EDGE;
 use crate::colour::Colour;
@@ -19,6 +19,7 @@ use crate::geometry::Size;
 use crate::keys::{Cap, Keys, SMALL};
 use crate::layout::WIDEST;
 use crate::notice::Stops;
+use crate::press::Button;
 use crate::theme::{Glow, Look, WHITE};
 use crate::wait::Wait;
 

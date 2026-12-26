@@ -207,8 +207,7 @@ fn chord(said: &str, platform: Platform) -> Option<String> {
 }
 
 fn click(words: &[&str]) -> Option<Intent> {
-    // Not "ahí" or "allí": those point at what they talk about.
-    let ([how @ .., "here" | "there" | "it" | "that" | "aqui"] | how) = words;
+    let ([how @ .., "here" | "there" | "it" | "that" | "aqui" | "ahi" | "alli"] | how) = words;
     let (["haz" | "da" | "dale", "un", how @ ..] | ["haz" | "da" | "dale", how @ ..] | how) = how;
     match how {
         ["click" | "clic" | "clica" | "pincha"] => Some(Intent::Click),

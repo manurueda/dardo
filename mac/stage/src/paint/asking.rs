@@ -11,11 +11,12 @@ use super::fuse::Fuse;
 use super::lines::Lines;
 use super::outline::Outline;
 use super::place::rect;
-use super::spot::{Button, Spot};
+use super::spot::Spot;
 use super::words::{Style, Words};
 use crate::geometry::{Size, side};
 use crate::layout::{LINE, Row, SIDE};
 use crate::mood::Mood;
+use crate::press::Button;
 use crate::question::{Asks, Question};
 use crate::signs::signs;
 

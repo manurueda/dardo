@@ -7,15 +7,7 @@ use objc2_quartz_core::CAShapeLayer;
 use super::canvas::Canvas;
 use super::outline::Outline;
 use crate::colour::Colour;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Button {
-    Stop,
-    Yes,
-    No,
-    /// What would happen by itself.
-    Cancel,
-}
+use crate::press::Button;
 
 /// A button on the glass.
 pub(crate) struct Spot {

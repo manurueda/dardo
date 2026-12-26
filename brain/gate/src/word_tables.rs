@@ -976,13 +976,6 @@ pub(crate) const WITH_A_NO: &str = "yet|better|thanks|thank you|for now|way|real
      todavia|aun|mejor|gracias|de momento|por ahora|quiero|hace falta|me|te|se l[oa]s?|les?|los|las|hagas|clic|pulses|\
      des|al?|enter|intro";
 
-/// The key that takes a question off the screen. To a line that waits its name is a no, and to nothing else.
-pub(crate) const ESCAPE: &str = "escape|esc";
-/// The same in Japanese and in Korean, with its marks: `plain` would take one off, and only the rows read it so.
-pub(crate) const ESCAPE_ELSEWHERE: &str = "エスケープ|이스케이프";
-/// Words that change nothing of it. Not all of [`THANKS`]: "The Great Escape" is a film.
-pub(crate) const WITH_ESCAPE: &str = "ok|okay|vale|venga|thanks|thank you|gracias";
-
 /// Words that change nothing of an answer.
 pub(crate) const FILLERS: &str = "now|right now|then|it|them|(?:this|that)(?: one)?|like (?:this|that)|as it is|\
      i do|you (?:can|may)|ya|ahora|ahora mismo|lo|es[aeo]s?(?: mism[ao]s?)?|asi|tal cual|\

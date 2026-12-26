@@ -17,7 +17,8 @@ use objc2_foundation::{NSArray, NSDictionary, NSNumber, NSString};
 
 use crate::announcer::Announcement;
 use crate::geometry::turned_over;
-use crate::paint::{Button, rect};
+use crate::paint::rect;
+use crate::press::Button;
 
 /// `false`: that does not count now.
 pub(super) type Press = Rc<dyn Fn(Button) -> bool>;

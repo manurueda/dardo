@@ -61,13 +61,14 @@ pub struct Workplace {
     /// The app knows where a line of Live worked. In Background the next one goes
     /// there when it says no place. A task goes on from nobody's.
     worked: Cell<bool>,
+    /// What the user talks in, as far as they have said something.
+    tongue: Cell<Tongue>,
 }
 
 impl Workplace {
     pub fn new(shared: &Shared, clock: SessionClock, terms: Terms, wire: Rc<Wire>) -> Workplace {
         let (config, services) = (shared.config.clone(), shared.services.clone());
-        let client = Client::new(wire.clone(), config.asked.clone(), config.tongue.clone());
-        let client = Rc::new(client);
+        let client = Rc::new(Client::new(wire.clone(), config.asked.clone()));
         let resting = client.clone();
         let elements = match terms.lists_elements() {
             true => ElementStore::expecting(),
@@ -76,6 +77,8 @@ impl Workplace {
         let screen = Screen::new(config.ring_size, elements, clock);
         let reacts_within = seconds(config.app_response_timeout_s);
         let shows_orders = terms.can("orders").then(|| wire.clone());
+        let tongue = *config.tongue.lock();
+        client.tongue.set(tongue);
         Workplace {
             journal: services.journal(wire.session()),
             traces: Traces::new(
@@ -92,6 +95,7 @@ impl Workplace {
             knows_behind: Cell::default(),
             forecast: Rc::new(RefCell::new(Forecast::new(terms.platform))),
             worked: Cell::default(),
+            tongue: Cell::new(tongue),
             terms: Rc::new(terms),
             config,
             services,
@@ -107,7 +111,9 @@ impl Workplace {
 
     /// The user orders this. `said`: in their words, when anybody knows them.
     pub fn orders(&self, said: &str, by: dardo_data::By, came: Came) -> Trace {
-        self.client.tongue.hears(said);
+        let mut tongue = self.tongue.get();
+        tongue.hears(said);
+        self.tongue.set(tongue);
         self.traces.begins(said, by, self.app(), came)
     }
 
@@ -116,9 +122,9 @@ impl Workplace {
         self.traces.asks(who, said, self.app())
     }
 
-    /// Of what they said last, or chose since. One word often does not tell.
+    /// Of what they said last. One word often does not tell.
     pub fn tongue(&self) -> Tongue {
-        self.client.tongue.now()
+        self.tongue.get()
     }
 
     /// What they are told in that.
@@ -231,8 +237,15 @@ impl Workplace {
         };
         let Cause { task, blind, .. } = asked.cause();
         let trace = turn.trace().clone();
-        let (client, terms) = (self.client.clone(), self.terms.clone());
-        let hands = Rc::new(RunHands::new(client, terms, self.clock, asked, trace.clone()));
+        let hands = RunHands::new(
+            self.client.clone(),
+            self.terms.clone(),
+            self.clock,
+            asked,
+            trace.clone(),
+            self.tongue(),
+        );
+        let hands = Rc::new(hands);
         let gate = Gate::new(decider, hands.clone(), self.safety(mode), self.client.keyboard.clone());
         let parts = Parts {
             settings: Settings {
