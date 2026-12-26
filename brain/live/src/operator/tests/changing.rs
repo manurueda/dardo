@@ -241,8 +241,8 @@ async fn a_line_that_waited_does_not_go_out_under_their_hand() {
     stage.hand.their_hands(&mut stage.mind);
     assert_eq!(
         stage.keeper.ended(),
-        [held(1, Why::Sends)],
-        "the list knows already that it waits"
+        [held(1, Why::Sends), given_back(1)],
+        "nobody holds it any more"
     );
     assert!(!stage.world.desk.is_acting() && stage.session.now.get().is_none());
     let play = async {

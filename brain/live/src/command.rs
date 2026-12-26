@@ -2,10 +2,12 @@
 
 use std::cell::Cell;
 use std::fmt::Display;
+use std::future::pending;
 use std::sync::LazyLock;
 use std::time::Duration;
 
 use dardo_gate::early::Why;
+use dardo_kernel::job::unless;
 use dardo_lines::drawing::only_draws;
 use dardo_lines::{self as lines, Button, Grammar, Point, Verb, all_said, is_verb, said, verb_of};
 use dardo_planner::{Ended, How, Obstacle, line_on};
@@ -385,11 +387,26 @@ impl<'a> Doer<'a> {
     }
 
     /// The command that was tried last has to wait. This ends once it may be tried again, and says whether another app
-    /// is in front by then: what points at nothing, such as a key, would go there.
+    /// is in front by then: what points at nothing, such as a key, would go there. When somebody else needs the turn
+    /// meanwhile, the hand drops all of this.
     pub async fn holds(&self, why: Why) -> bool {
         let front = self.tools.front_app();
-        self.tools.holds(why).await;
+        let is_wanted = async {
+            match &self.turn {
+                Some(turn) => turn.stopped().await,
+                None => pending().await,
+            }
+        };
+        self.only_waits(true);
+        if unless(self.tools.holds(why), is_wanted).await.is_ok() {
+            self.tools.gives_way().await;
+        }
+        self.only_waits(false);
         self.tools.front_app() != front
+    }
+
+    fn only_waits(&self, yes: bool) {
+        self.turn.iter().for_each(|turn| turn.only_waits(yes));
     }
 
     /// The last command on the screen, as far as anybody can see.

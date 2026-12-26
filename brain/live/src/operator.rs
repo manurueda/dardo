@@ -34,12 +34,23 @@ pub struct Operator {
     back: Rc<dyn TakesBack>,
     desk: Rc<dyn Desk>,
     told: Told,
+    /// See [`Operator::has_begun`]. The mind says it here while it is at work.
+    begun: Rc<Cell<bool>>,
+    /// All their words were a question that may still be taken back.
+    on_trial: Option<Trial>,
     /// They have taken the mouse, and nobody has seen that they have finished since.
     is_theirs: bool,
     /// All their words were an order that the gate held back before anything of it ran.
     untouched: Option<Id>,
     /// Something waited for a yes of theirs when the work was dropped.
     was_asked: Cell<bool>,
+}
+
+/// How it was before that question. When they only go on, it is so again.
+struct Trial {
+    told: Told,
+    /// The model had asked them something.
+    asks: bool,
 }
 
 /// What became of all their words as one question.
@@ -73,16 +84,18 @@ impl Operator {
             back,
             desk,
             told: Told::default(),
+            begun: Rc::default(),
+            on_trial: None,
             is_theirs: false,
             untouched: None,
             was_asked: Cell::default(),
         }
     }
 
-    /// Dropping it stops the line under way. If it had anything in hand, one of the next two has to follow. With nothing in
-    /// hand they do nothing.
+    /// Dropping it stops the line under way. If it had anything in hand, one of the calls below has to follow that says
+    /// why. With nothing in hand they do nothing.
     pub async fn works(&mut self, mind: &mut Mind) -> Infallible {
-        mind.tools.works_from(Some(self.in_hand.clone()));
+        self.works_with(mind);
         loop {
             if self.in_hand.is_empty() {
                 // Meanwhile the model gets ready and sees the screen, so the next question needs no picture.
@@ -97,7 +110,8 @@ impl Operator {
 
     /// All their words are one question, which goes out before anybody knows whether they have finished. Nothing of it runs
     /// or shows before it is `given`: then they have, and it stands in the list as that. Until then dropping it is as if
-    /// the model had not been asked, after [`Mind::take_back`].
+    /// the model had not been asked, after [`Mind::take_back`]. After that it is so with [`Operator::takes_back`], as long
+    /// as nothing `has_begun`, also when it has ended by then.
     pub async fn whole(
         &mut self,
         mind: &mut Mind,
@@ -106,7 +120,10 @@ impl Operator {
         look: bool,
         given: &SetOnce<Given>,
     ) -> Whole {
-        mind.tools.works_from(Some(self.in_hand.clone()));
+        self.works_with(mind);
+        // Whoever asks this has supposed these words in place of those before them, which count by that.
+        self.on_trial = None;
+        let asks = mind.history.asks;
         let sure = SetOnce::new();
         let came = {
             let mut work = pin!(async {
@@ -126,6 +143,8 @@ impl Operator {
                 Ok(next) => Err(next),
                 Err(given) => {
                     self.is_theirs = false;
+                    let told = self.told.clone();
+                    self.on_trial = Some(Trial { told, asks });
                     self.turns_to(given);
                     // They are in the history already.
                     self.told.hears(&given.said);
@@ -135,7 +154,7 @@ impl Operator {
                 }
             }
         };
-        match came {
+        let whole = match came {
             Err(next) => {
                 self.in_hand.keeps(next);
                 mind.take_back();
@@ -146,21 +165,28 @@ impl Operator {
                 Whole::Overtaken
             }
             Ok(Ok(carried)) => {
-                mind.history.settle();
                 let tells = self.in_hand.has_finished();
                 let news = self.is_carried_out(mind, carried, tells);
+                // Whoever runs this shows them that.
+                self.begun.set(self.begun.get() || news.is_some());
                 match self.untouched {
                     Some(_) => Whole::Overtaken,
                     None => Whole::Ended(news),
                 }
             }
+        };
+        if self.begun.get() {
+            self.settles(mind);
         }
+        whole
     }
 
     /// Everything was stopped, for this reason. The reply is closed, and what it still had goes back to the list.
     pub fn breaks_off(&mut self, mind: &mut Mind, why: &str) {
         if !self.in_hand.is_empty() {
+            self.in_hand.lets_go_of_what_waits();
             self.drops(mind, why, vec![]);
+            self.settles(mind);
         }
     }
 
@@ -168,18 +194,36 @@ impl Operator {
     /// they can do. The reply is closed. What it was at ends as asked about, and what was behind that goes back to the
     /// list. `asked`: a line waited for their yes or no at that moment. The answer is what the model has to hear with
     /// their words: see [`Request::interrupted`].
-    pub fn listens(&mut self, _mind: &mut Mind, _asked: bool) -> Option<&'static str> {
-        None
+    pub fn listens(&mut self, mind: &mut Mind, asked: bool) -> Option<&'static str> {
+        self.settles(mind);
+        if self.in_hand.is_empty() {
+            return None;
+        }
+        waits_no_longer(mind);
+        let note = mind.break_off_to_listen(asked, &*self.desk);
+        self.in_hand.asks();
+        note
     }
 
-    /// [`Operator::whole`] was dropped after `given` was set, nothing had come of it, and they only go on: it is as if the
-    /// model had not been asked. The list hears nothing of that.
-    pub fn takes_back(&mut self, _mind: &mut Mind) {}
+    /// [`Operator::whole`] was dropped after `given` was set, or it has ended by itself. Nothing had come of it, and they
+    /// only go on: it is as if the model had not been asked. The list hears nothing of that. Once [`Operator::works`] has
+    /// done something else, or the hand `listens`, it counts and this does nothing.
+    pub fn takes_back(&mut self, mind: &mut Mind) {
+        let Some(Trial { told, asks }) = self.on_trial.take() else {
+            return;
+        };
+        waits_no_longer(mind);
+        mind.take_back();
+        // They are of its answer, when it had one already.
+        (mind.done, mind.history.asks) = (None, asks);
+        (self.told, self.untouched) = (told, None);
+        self.in_hand.forgets();
+    }
 
     /// Whether anything came of the question under way: a line that began, or a word that they saw. It can be read while
-    /// the model is at work.
+    /// the model is at work. A line that was only tried, and waits until they have finished, is nothing yet.
     pub fn has_begun(&self) -> Rc<Cell<bool>> {
-        Rc::default()
+        self.begun.clone()
     }
 
     /// The user has taken the mouse while they talk. What was under way goes back to the list, and nothing begins in front
@@ -194,6 +238,19 @@ impl Operator {
         self.told.knows(said);
     }
 
+    /// All that the mind does from now on is for this hand.
+    fn works_with(&self, mind: &mut Mind) {
+        mind.tools.works_from(Some(self.in_hand.clone()));
+        mind.begun = self.begun.clone();
+    }
+
+    /// What was on trial counts, and the model goes on from there.
+    fn settles(&mut self, mind: &mut Mind) {
+        if self.on_trial.take().is_some() {
+            mind.history.settle();
+        }
+    }
+
     /// What comes first of all that it was given.
     async fn does_the_next(&mut self, mind: &mut Mind) -> Result<(), Dropped> {
         self.puts_off();
@@ -201,6 +258,8 @@ impl Operator {
         let Some(first) = given.first() else {
             return Ok(());
         };
+        // Not before that: it also works while there is nothing to do, and they may only go on then.
+        self.settles(mind);
         mind.tools.serves_the_user(true);
         if !first.undoes.is_empty() {
             self.puts_back(mind, first).await;
@@ -386,6 +445,13 @@ impl Operator {
         // It is dropped before the work is, also when nobody waits for this any more.
         let _asked = WasAsked(self);
         loop {
+            if self.in_hand.is_in_the_way() {
+                self.in_hand.lets_go_of_what_waits();
+                return Err(Dropped {
+                    why: WAITS,
+                    next: vec![],
+                });
+            }
             let changes = self.in_hand.changes();
             let heard = async {
                 let next = async {
@@ -422,14 +488,17 @@ impl Operator {
 
     /// The reply is closed, and the list has back what is not done. `next`: what it does now.
     fn drops(&mut self, mind: &mut Mind, why: &str, next: Vec<Given>) {
-        // They may have been set when it was dropped.
-        mind.gives_time.set(false);
-        mind.thinking.waits(false);
-        mind.history.settle();
+        waits_no_longer(mind);
         mind.break_off(why, self.was_asked.take() && mind.was_acting());
         self.in_hand.gives_back();
         self.in_hand.keeps(next);
     }
+}
+
+/// The work was dropped, and these may have been set then.
+fn waits_no_longer(mind: &Mind) {
+    mind.gives_time.set(false);
+    mind.thinking.waits(false);
 }
 
 /// Looks whether something waits for a yes of theirs, at the last moment when anybody can tell: the question goes with
