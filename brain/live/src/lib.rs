@@ -44,7 +44,7 @@ pub use eyes::{Act, Eyes};
 pub use failure::Failure;
 pub use finder::Finder;
 pub use history::{PAST_LASTS, Past};
-pub use live::{Live, Parts};
+pub use live::{Listed, Live, Meanwhile, Parts};
 pub use matching::{names_it, speaks_of, who_is};
 pub use mind::Answer;
 pub use named::{is_named, is_still, one_command, one_named, one_switch};

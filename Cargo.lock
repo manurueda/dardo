@@ -768,6 +768,7 @@ dependencies = [
 name = "dardo-live"
 version = "0.0.0"
 dependencies = [
+ "dardo-director",
  "dardo-gate",
  "dardo-kernel",
  "dardo-language",
