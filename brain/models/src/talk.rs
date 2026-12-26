@@ -23,18 +23,29 @@ const LETTERS: usize = 40_000;
 /// With a server of the user's, whose models have little room. Some of them drop the
 /// oldest words when it is full, and those are what the user wants.
 const LETTERS_THERE: usize = 24_000;
-/// Of a reply. Some services count all of it against a limit, used or not.
+/// Of a reply, unless the user set another limit. Some services count all of it against
+/// one of theirs, used or not.
 const LONGEST: u32 = 4096;
 /// A busy service is asked so often.
 const TRIES: u32 = 4;
 /// When it wants them to wait for longer, they hear that instead.
 const LONGEST_WAIT_S: f64 = 60.0;
 
+/// On which terms the user has the model.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Terms {
+    /// It is on a server of theirs.
+    pub is_theirs: bool,
+    /// Nobody pays for what it is asked.
+    pub is_free: bool,
+    /// The longest reply that the user wants, in tokens. `None`: they set none.
+    pub limit: Option<u32>,
+}
+
 pub struct Talk {
     model: Rc<dyn Model>,
     space: Space,
-    /// It is on a server of the user's.
-    is_theirs: bool,
+    terms: Terms,
     system: System,
     /// Its instructions, and what was said after them.
     said: Vec<Message>,
@@ -42,27 +53,29 @@ pub struct Talk {
     reply: String,
     /// It did not answer to all that was said.
     has_failed: bool,
+    /// Somebody wanted something of it.
+    was_asked: bool,
 }
 
 impl Talk {
-    /// `system` says what its instructions are now. `is_theirs`: the model is on a
-    /// server of the user's.
-    pub fn new(model: Rc<dyn Model>, space: Space, is_theirs: bool, system: System) -> Talk {
+    /// `system` says what its instructions are now.
+    pub fn new(model: Rc<dyn Model>, space: Space, terms: Terms, system: System) -> Talk {
         Talk {
             model,
             space,
-            is_theirs,
+            terms,
             system,
             said: vec![],
             reply: String::new(),
             has_failed: false,
+            was_asked: false,
         }
     }
 
     fn is_full(&self) -> bool {
         let pictures: usize = self.said.iter().map(|message| message.images.len()).sum();
         let letters: usize = self.said.iter().skip(1).map(|message| len(&message.content)).sum();
-        let most = if self.is_theirs { LETTERS_THERE } else { LETTERS };
+        let most = if self.terms.is_theirs { LETTERS_THERE } else { LETTERS };
         pictures >= PICTURES || letters > most
     }
 }
@@ -76,10 +89,10 @@ impl Conversation for Talk {
         self.space
     }
 
-    /// What a server of theirs has read, it still knows when the words come, and it
-    /// costs nothing.
+    /// What a server of theirs has read, it still knows when the words come. Where it is
+    /// paid, that would be paid twice, and so would each noise in the room.
     fn reads_ahead(&self) -> bool {
-        self.is_theirs
+        self.terms.is_free
     }
 
     fn ready(&mut self) -> LocalBoxFuture<'_, Result<bool, ModelError>> {
@@ -94,8 +107,12 @@ impl Conversation for Talk {
             if is_another || has_failed || self.is_full() {
                 self.said = vec![Message::new(Role::System, system)];
             }
-            // Whoever asks it gets the problem.
-            let _ = self.model.warm().await;
+            // A server of theirs reads gigabytes from the disk for that. It does so with their first
+            // question, and not each time that the computer starts.
+            if self.was_asked || !self.terms.is_theirs {
+                // Whoever asks it gets the problem.
+                let _ = self.model.warm().await;
+            }
             Ok(self.said.len() == 1)
         })
     }
@@ -106,6 +123,7 @@ impl Conversation for Talk {
         images: &'a [Rc<Frame>],
         timing: &'a StreamTiming,
     ) -> LocalBoxStream<'a, Result<String, ModelError>> {
+        self.was_asked = true;
         // Nobody waited for the answer to the last one, and many models want to
         // answer to each.
         let unanswered = self.said.last_mut().filter(|last| last.role == Role::User);
@@ -118,7 +136,7 @@ impl Conversation for Talk {
             None => self.said.push(Message::new(Role::User, text).showing(images)),
         }
         Box::pin(try_stream! {
-            let turn = Turn { messages: &self.said, max_tokens: LONGEST, timing };
+            let turn = Turn { messages: &self.said, max_tokens: self.terms.limit.unwrap_or(LONGEST), timing };
             for tries in 1.. {
                 let mut problem = None;
                 for await piece in self.model.stream(turn) {
@@ -170,6 +188,8 @@ mod tests {
 
     use dardo_kernel::testing::{Reply, ScriptedModel};
     use dardo_providers::Trouble;
+    use futures_util::future::ready;
+    use futures_util::stream::once;
     use futures_util::{StreamExt, TryStreamExt};
     use tokio::time::Instant;
 
@@ -177,7 +197,18 @@ mod tests {
     use crate::testing::frame;
 
     fn talk(model: &Rc<ScriptedModel>) -> Talk {
-        Talk::new(model.clone(), Space::Pixels, false, Box::new(|_| "SYS".into()))
+        talk_with(model.clone(), Terms::default())
+    }
+
+    fn talk_with(model: Rc<dyn Model>, terms: Terms) -> Talk {
+        Talk::new(model, Space::Pixels, terms, Box::new(|_| "SYS".into()))
+    }
+
+    fn on_a_server(is_theirs: bool) -> Terms {
+        Terms {
+            is_theirs,
+            ..Terms::default()
+        }
     }
 
     /// Whether it had to be told all, and what it answered.
@@ -255,11 +286,58 @@ mod tests {
     #[tokio::test]
     async fn a_server_of_the_users_has_less_room() {
         for (is_theirs, begins) in [(true, true), (false, false)] {
-            let model = ScriptedModel::new(["ok"; 2]);
-            let mut talk = Talk::new(model.clone(), Space::Pixels, is_theirs, Box::new(|_| "SYS".into()));
-            assert_eq!(talk.reads_ahead(), is_theirs);
+            let mut talk = talk_with(ScriptedModel::new(["ok"; 2]), on_a_server(is_theirs));
             ask(&mut talk, &"x".repeat(LETTERS_THERE), 0).await.1.unwrap();
             assert_eq!(ask(&mut talk, "b", 0).await.0, begins);
+        }
+    }
+
+    /// How much fits there says nothing of who pays for it.
+    #[test]
+    fn it_is_shown_the_screen_ahead_only_where_nobody_pays() {
+        for is_free in [true, false] {
+            for is_theirs in [true, false] {
+                let terms = Terms {
+                    is_free,
+                    ..on_a_server(is_theirs)
+                };
+                let talk = talk_with(ScriptedModel::new([""; 0]), terms);
+                assert_eq!(talk.reads_ahead(), is_free);
+            }
+        }
+    }
+
+    /// Answers to anything, and counts how often it was to get ready.
+    #[derive(Default)]
+    struct Loads(Cell<usize>);
+
+    impl Model for Loads {
+        fn name(&self) -> &str {
+            "fake:loads"
+        }
+
+        fn warm(&self) -> LocalBoxFuture<'_, Result<(), ModelError>> {
+            self.0.set(self.0.get() + 1);
+            Box::pin(ready(Ok(())))
+        }
+
+        fn stream<'a>(&'a self, _: Turn<'a>) -> LocalBoxStream<'a, Result<String, ModelError>> {
+            Box::pin(once(ready(Ok("ok".to_owned()))))
+        }
+    }
+
+    #[tokio::test]
+    async fn a_server_of_the_users_loads_a_model_for_nobody() {
+        for (is_theirs, loaded) in [(true, [0, 0, 1, 2]), (false, [1, 2, 3, 4])] {
+            let model = Rc::new(Loads::default());
+            let mut talk = talk_with(model.clone(), on_a_server(is_theirs));
+            // Each session gets ready, and more than once.
+            talk.ready().await.unwrap();
+            assert_eq!(model.0.get(), loaded[0], "{is_theirs}");
+            for loaded in &loaded[1..] {
+                ask(&mut talk, "a", 0).await.1.unwrap();
+                assert_eq!(model.0.get(), *loaded, "{is_theirs}");
+            }
         }
     }
 
@@ -269,7 +347,7 @@ mod tests {
         let words = Rc::new(Cell::new("one"));
         let told = words.clone();
         let system = move |space| format!("{} {space:?}", told.get());
-        let mut talk = Talk::new(model.clone(), Space::Norm1000, true, Box::new(system));
+        let mut talk = Talk::new(model.clone(), Space::Norm1000, on_a_server(true), Box::new(system));
         assert!(ask(&mut talk, "a", 0).await.0 && !ask(&mut talk, "b", 0).await.0);
         words.set("two");
         assert!(ask(&mut talk, "c", 0).await.0);

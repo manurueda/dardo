@@ -245,7 +245,8 @@ mod tests {
             ..Pick::of(dardo_providers::find("vllm").unwrap())
         };
         assert_eq!(brains.take(pick, Rc::new(settings().unwrap())).await, Ok(()));
-        assert_eq!(settings().unwrap().provider, "vllm:mine");
+        let now = settings().unwrap();
+        assert_eq!([now.provider, now.live_provider], ["vllm:mine"; 2]);
     }
 
     #[test]

@@ -9,11 +9,24 @@ use std::path::{Path, PathBuf};
 use toml::de::{DeTable, DeValue};
 use toml::{Table, Value};
 
-use super::{ConfigError, Env};
+use super::{CLAUDE, ConfigError, Env};
+use crate::egress::is_the_same_model;
 use crate::private;
 
 pub fn user_file(env: &Env) -> PathBuf {
     env.home().join(".config/dardo/config.toml")
+}
+
+/// Whether the user chose for Live alone: this file names somebody else there than for the
+/// rest, or `off`. Only the file tells. In the settings that run, a variable may name
+/// another one, and whoever has no key is left out.
+pub fn has_its_own_talker(file: &Path) -> bool {
+    let text = fs::read_to_string(file).unwrap_or_default();
+    // Whoever writes into it says what is wrong with it.
+    let settings = parsed(&text).unwrap_or_default();
+    let named = |name| settings.get(&name_in(&settings, name))?.as_str();
+    let plans = named("provider").unwrap_or(CLAUDE);
+    named("live_provider").is_some_and(|talks| !is_the_same_model(talks, plans))
 }
 
 /// A setting that a program writes.
@@ -65,12 +78,31 @@ impl Written<'_> {
     }
 }
 
+/// Windows PowerShell writes a byte order mark first.
+fn without_mark(text: &str) -> &str {
+    text.trim_start_matches('\u{feff}')
+}
+
+fn parsed(text: &str) -> Option<Table> {
+    without_mark(text).parse().ok()
+}
+
+/// As a setting is written there: a hyphen does as well as an underscore.
+fn name_in(settings: &Table, name: &str) -> String {
+    let hyphenated = name.replace('_', "-");
+    match !settings.contains_key(name) && settings.contains_key(&hyphenated) {
+        true => hyphenated,
+        false => name.into(),
+    }
+}
+
 /// The text with this setting. `None`: it is written there in a way that only a
 /// person can change.
 fn with(text: &str, setting: &Written) -> Option<String> {
-    // Windows PowerShell writes a byte order mark first.
-    let text = text.trim_start_matches('\u{feff}');
-    let mut wanted: Table = text.parse().ok()?;
+    let text = without_mark(text);
+    let mut wanted = parsed(text)?;
+    let name = &name_in(&wanted, setting.name);
+    let setting = &Written { name, ..*setting };
     setting.put(&mut wanted)?;
     let (at, new) = change(text, setting)?;
     let mut changed = text.to_owned();
@@ -150,6 +182,49 @@ mod tests {
             ),
         ] {
             assert_eq!(with(text, &provider("openai:gpt")).as_deref(), Some(changed), "{text}");
+        }
+    }
+
+    /// Or it would stand there twice, and nobody could say which of them counts.
+    #[test]
+    fn a_name_with_a_hyphen_is_the_same_one() {
+        let talks = Written {
+            name: "live_provider",
+            ..provider("openai:gpt")
+        };
+        for (text, changed) in [
+            ("live-provider = 'off'\n", "live-provider = \"openai:gpt\"\n"),
+            ("live_provider = 'off'\n", "live_provider = \"openai:gpt\"\n"),
+            ("max-turns = 4\n", "live_provider = \"openai:gpt\"\nmax-turns = 4\n"),
+        ] {
+            assert_eq!(with(text, &talks).as_deref(), Some(changed));
+        }
+        assert_eq!(
+            with("[base-urls]\nollama = 'O'\n", &address("U")).as_deref(),
+            Some("[base-urls]\nvllm = \"U\"\nollama = 'O'\n")
+        );
+    }
+
+    #[test]
+    fn the_two_lines_of_the_file_say_whether_somebody_is_there_for_live_alone() {
+        let folder = tempfile::tempdir().unwrap();
+        let file = folder.path().join("config.toml");
+        assert!(!has_its_own_talker(&file), "there is none yet");
+        for (text, is_so) in [
+            ("max_turns = 4", false),
+            ("provider = 'openai:m'", false),
+            ("provider = 'openai:m'\nlive_provider = 'openai:m'", false),
+            ("provider = 'grok:m'\nlive-provider = 'xai:m'", false),
+            // Claude Code does the rest where nobody is named for that.
+            ("live_provider = 'claude-code:claude-sonnet-5-6'", false),
+            ("live_provider = 'claude-code:claude-opus-5-6'", true),
+            ("live_provider = 'gemini-live:m'", true),
+            ("provider = 'openai:m'\nlive_provider = 'openai:another'", true),
+            ("\u{feff}provider = 'openai:m'\r\nlive-provider = 'off'\r\n", true),
+            ("not settings at all", false),
+        ] {
+            fs::write(&file, text).unwrap();
+            assert_eq!(has_its_own_talker(&file), is_so, "{text}");
         }
     }
 

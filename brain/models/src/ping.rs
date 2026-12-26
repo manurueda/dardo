@@ -20,6 +20,7 @@ const LINES: usize = 450;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Word {
+    /// Empty: it began to think, and had no room left for a word.
     pub text: String,
     /// Until it began, and until it was over.
     pub first: Duration,
@@ -40,7 +41,9 @@ pub async fn ping(model: &dyn Model) -> Result<Word, ModelError> {
     };
     let text: String = model.stream(turn).try_collect().await?;
     let text: String = text.trim().chars().take(20).collect();
-    if text.is_empty() {
+    // Whoever thinks before they write may use up all of it for that. They are there, take the
+    // picture and have room for the text.
+    if text.is_empty() && !timing.truncated.get() {
         let nothing = ModelError::other("no text returned within the 20-token ping limit");
         return Err(match provider {
             Some(provider) => nothing.means(Trouble::NoWords { of: provider.name }),
@@ -50,7 +53,7 @@ pub async fn ping(model: &dyn Model) -> Result<Word, ModelError> {
     let until = |at: Option<Instant>| at.unwrap_or_else(Instant::now) - timing.started;
     Ok(Word {
         text,
-        first: until(timing.first_token()),
+        first: until(timing.first_token().or(timing.done())),
         total: until(timing.done()),
     })
 }
@@ -78,15 +81,23 @@ mod tests {
             between: ms(10),
             ..Reply::default()
         };
-        let word = Word {
-            text: "ok".into(),
-            first: ms(300),
-            total: ms(310),
+        let word = |text: &str, first, total| Word {
+            text: text.into(),
+            first: ms(first),
+            total: ms(total),
+        };
+        // It thought for so long, and was cut short there.
+        let thinks = Reply {
+            deltas: vec!["\n".into()],
+            before_first: ms(300),
+            truncated: true,
+            ..Reply::default()
         };
         let nothing = || Err(ModelError::other("no text returned within the 20-token ping limit"));
         let gone = ModelError::other("model unavailable");
         for (reply, expected) in [
-            (ok, Ok(word)),
+            (ok, Ok(word("ok", 300, 310))),
+            (thinks, Ok(word("", 300, 300))),
             (Reply::from("  "), nothing()),
             (Reply::default(), nothing()),
             (Reply::from(gone.clone()), Err(gone)),

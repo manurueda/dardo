@@ -3,11 +3,13 @@
 use std::rc::Rc;
 
 use dardo_http::Http;
-use dardo_kernel::config::{ConfigError, split_spec};
+use dardo_kernel::config::{ConfigError, is_loopback_url, split_spec};
 use dardo_kernel::model::{Space, System};
+use dardo_kernel::redact::looks_like_a_key;
 use dardo_kernel::{Config, Conversation, Model};
 use dardo_language::ENGLISH;
-use dardo_providers::{BARRED, Speaks, all, find};
+use dardo_providers::ollama::in_its_cloud;
+use dardo_providers::{BARRED, Provider, Speaks, all, find};
 use dardo_text::text::quoted;
 
 use crate::anthropic::Anthropic;
@@ -21,7 +23,7 @@ use crate::manners::Manners;
 use crate::ollama::{self, Ollama};
 use crate::openai_compatible::OpenAiCompatible;
 use crate::openai_responses::OpenAiResponses;
-use crate::talk::Talk;
+use crate::talk::{Talk, Terms};
 use crate::thinking::ways;
 
 /// The one that plays a script. It is nobody's.
@@ -85,16 +87,41 @@ pub fn conversation(spec: &str, config: &Config, http: &Http, system: System) ->
             Box::new(KeptChatGpt::new(codex, space, system, TURNS))
         }
         _ => {
+            let terms = Terms {
+                is_theirs: provider.is_their_own(),
+                is_free: runs_at_theirs(provider, model, config),
+                // The usual one is only for the planner, which writes a step at a time.
+                limit: config.named.contains("max_tokens").then_some(config.max_tokens),
+            };
             let model = make(spec, config, http).ok()?;
             let space = config.coordinate_space.or(model.space());
-            Box::new(Talk::new(model, space, provider.is_their_own(), system))
+            Box::new(Talk::new(model, space, terms, system))
         }
     })
+}
+
+/// Whether the model itself is on a computer of the user's. One of their servers may hand on
+/// what it gets, to a service that is paid for each question.
+fn runs_at_theirs(provider: &Provider, model: &str, config: &Config) -> bool {
+    let is_here = config.base_url(provider.place()).is_ok_and(|url| is_loopback_url(&url));
+    // One takes that for any service on the web that is not in the table.
+    let may_be_a_service = provider.id == "openai-compatible" && !is_here;
+    provider.is_their_own() && !provider.passes_on && !in_its_cloud(model) && !may_be_a_service
+}
+
+/// Somebody typed a key where a name belongs. It is not said again.
+pub(crate) fn that_is_a_key(whose: &str) -> ConfigError {
+    ConfigError::new(format!(
+        "that looks like a key and not like a model. To give Dardo a key: dardo key {whose}"
+    ))
 }
 
 /// Whoever has a plan that Dardo may not use reads why, and not that nobody
 /// knows it.
 pub fn unknown(vendor: &str) -> ConfigError {
+    if looks_like_a_key(vendor) {
+        return that_is_a_key("NAME");
+    }
     ConfigError::new(match BARRED.iter().find(|plan| plan.ids.contains(&vendor)) {
         // It ends with an address, which stays alone at the end of its line.
         Some(plan) => format!("{}\nTo take that one: dardo use {}", plan.told(ENGLISH), plan.instead),
@@ -116,8 +143,10 @@ mod tests {
     use crate::testing::{env, events, lines, reply_to, sent};
     use dardo_http::testing::{Answer, StubServer};
     use dardo_kernel::StreamTiming;
+    use dardo_kernel::config::Sources;
     use dardo_kernel::model::Space;
     use dardo_providers::At;
+    use futures_util::TryStreamExt;
     use serde_json::{Value, json};
 
     fn error(spec: &str) -> String {
@@ -185,12 +214,90 @@ mod tests {
             };
             let model = make(&spec, &anywhere(), &Http::new()).unwrap();
             assert_eq!((talk.name(), talk.space()), (&*spec, model.space()));
-            let is_free = provider.is_their_own() || provider.id == "claude-code";
+            // LiteLLM hands on to whoever is paid.
+            let is_free = provider.is_their_own() && provider.id != "litellm" || provider.id == "claude-code";
             assert_eq!(talk.reads_ahead(), is_free, "{spec}");
         }
         for spec in ["fake:demo", "acme:m", "openai", "openai-realtime:m"] {
             assert!(talk(spec).is_none(), "{spec}");
         }
+    }
+
+    /// Elsewhere each question about the screen would be paid twice.
+    #[test]
+    fn only_who_runs_at_the_users_sees_the_screen_before_they_have_finished() {
+        let (here, web) = ("http://127.0.0.1:9999/v1", "https://models.example/v1");
+        for (spec, address, reads_ahead) in [
+            ("vllm:m", here, true),
+            // The user has it on another computer.
+            ("vllm:m", web, true),
+            ("ollama:qwen3-vl:4b", here, true),
+            ("ollama:gemma4:cloud", here, false),
+            ("litellm:m", here, false),
+            ("openai-compatible:m", here, true),
+            ("openai-compatible:gemma4:cloud", here, false),
+            ("openai-compatible:m", web, false),
+            ("groq:m", web, false),
+        ] {
+            let config = Config {
+                base_urls: [(split_spec(spec).0, address.to_owned())].into(),
+                ..Config::default()
+            };
+            let talk = conversation(spec, &config, &Http::new(), Box::new(|_| "SYS".into())).unwrap();
+            assert_eq!(talk.reads_ahead(), reads_ahead, "{spec} at {address}");
+        }
+    }
+
+    /// With settings that say this, and what the server was asked for two questions.
+    async fn asked_twice(spec: &str, settings: &str, answers: Vec<Answer>) -> Vec<Value> {
+        let (server, home) = (StubServer::start(answers), tempfile::tempdir().unwrap());
+        let file = home.path().join("config.toml");
+        let place = find(&split_spec(spec).0).unwrap().place();
+        let address = server.url("/v1");
+        std::fs::write(&file, format!("{settings}\nbase_urls.{place} = '{address}'")).unwrap();
+        let config = Config::load(Sources {
+            env: env(&[("OPENAI_API_KEY", "k")]),
+            file: Some(file),
+            ..Sources::default()
+        });
+        let mut talk = conversation(spec, &config.unwrap(), &Http::new(), Box::new(|_| "SYS".into())).unwrap();
+        for _ in 0..2 {
+            talk.ready().await.unwrap();
+            let timing = StreamTiming::start();
+            let said: Vec<String> = talk.ask("go", &[], &timing).try_collect().await.unwrap();
+            assert_eq!(said, ["ok"]);
+        }
+        sent(&server)
+    }
+
+    /// Whoever set one to pay little has it in Live, too.
+    #[tokio::test]
+    async fn a_limit_that_the_user_set_counts_in_a_conversation() {
+        for (settings, most) in [("max_tokens = 300", 300), ("max_turns = 4", 4096)] {
+            let ok = || {
+                events(&[
+                    json!({"type": "response.output_text.delta", "delta": "ok"}),
+                    json!({"type": "response.completed", "response": {}}),
+                ])
+            };
+            for asked in asked_twice("openai:m", settings, vec![ok(), ok()]).await {
+                assert_eq!(asked["max_output_tokens"], most, "{settings}");
+            }
+        }
+    }
+
+    /// It would read gigabytes from the disk for nobody whenever the computer starts.
+    #[tokio::test]
+    async fn ollama_loads_a_model_once_somebody_has_asked_it_something() {
+        let ok = || lines(&[json!({"message": {"content": "ok"}, "done": true, "done_reason": "stop"})]);
+        let loaded = Answer::ok(json!({"done": true, "done_reason": "load"}).to_string());
+        let asked = asked_twice("ollama:m", "", vec![ok(), loaded, ok()]).await;
+        let said: Vec<_> = asked
+            .iter()
+            .map(|body| body["messages"].as_array().unwrap().len())
+            .collect();
+        // The question, then nothing but the name of the model, and then the next question.
+        assert_eq!(said, [2, 0, 4]);
     }
 
     #[test]
@@ -203,6 +310,16 @@ mod tests {
                 "{error}"
             );
         }
+    }
+
+    /// After "dardo key", or "dardo use".
+    #[test]
+    fn a_key_in_the_place_of_a_name_is_not_said_again() {
+        let error = error(&"a1B2".repeat(8));
+        assert_eq!(
+            error,
+            "that looks like a key and not like a model. To give Dardo a key: dardo key NAME"
+        );
     }
 
     /// Nothing else is on the line behind the address, so one can press or copy it.
@@ -272,7 +389,6 @@ mod tests {
         use crate::testing::Stub;
         use dardo_language::Written;
         use dardo_providers::Where;
-        use futures_util::TryStreamExt;
 
         let spanish = Written::of("es").unwrap().texts();
         for (said, told) in [

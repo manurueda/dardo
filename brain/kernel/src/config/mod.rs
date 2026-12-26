@@ -47,7 +47,7 @@ pub use load::Sources;
 pub use remembered::Remembered;
 pub use shortcuts::{SpokenShortcut, SpokenShortcuts};
 pub use to_do::ToDo;
-pub use user_file::{Written, user_file, write_settings};
+pub use user_file::{Written, has_its_own_talker, user_file, write_settings};
 pub use words::Words;
 
 /// Who thinks and talks when the user names nobody: Claude Code, with the plan
@@ -176,7 +176,8 @@ pub struct Config {
     pub stt_early: EarlySpeech,
 
     // Live mode.
-    /// When this is not set, it is the model that plans. One that thinks reads
+    /// When Claude Code plans and this is not set, it is the same model. Anybody
+    /// else has to be named here, too, as `dardo use` does. One that thinks reads
     /// what the user says, and a service such as `gemini-live` hears it. `off`:
     /// there is no Live.
     pub live_provider: String,

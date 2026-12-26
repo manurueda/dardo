@@ -160,6 +160,24 @@ fn a_key_that_nobody_takes_is_not_said_again() {
     assert!(!why.contains("gsk-typed"), "{why}");
 }
 
+/// Nor is it written down.
+#[test]
+fn a_key_in_the_place_of_a_name_is_not_said_again() {
+    let key = "a1B2".repeat(8);
+    for (command, typed, whose) in [
+        ("use", format!("mistral:{key}"), "mistral"),
+        ("use", key.clone(), "NAME"),
+        ("key", key, "NAME"),
+    ] {
+        let home = tempfile::tempdir().unwrap();
+        let Output { status, stdout, stderr } = dardo(&home, &[command, &typed]).output().unwrap();
+        let why =
+            format!("error: that looks like a key and not like a model. To give Dardo a key: dardo key {whose}\n");
+        assert_eq!((status.code(), String::from_utf8(stderr).unwrap()), (Some(2), why));
+        assert!(stdout.is_empty() && !home.path().join(".config").exists());
+    }
+}
+
 /// Letters alone, so nobody could know by its shape what it is.
 #[test]
 fn a_key_of_the_environment_is_not_said_again_either() {

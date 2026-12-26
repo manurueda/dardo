@@ -310,9 +310,10 @@ taken as `openai-compatible`, and so is whoever is not in the list but speaks Ch
 [protocol](../protocol/README.md) says. It takes API keys from its environment, or as `dardo key` saved
 them. What the app does not show can be set in `~/.config/dardo/config.toml`: every setting is in
 [config](../brain/kernel/src/config/mod.rs). There `live_provider` names somebody else to talk with, or
-nobody: `off`. A voice service of Google, OpenAI or Qwen can be that for `dardo serve`, and then your
-voice goes there. `stt = "parakeet:ultra"` has another model write down what you say, in 25 languages of
-Europe.
+nobody: `off`. `dardo use` writes `provider` and `live_provider`, while a `provider` that you write there by
+hand only does things and talks with nobody, unless it is Claude Code. A voice service of Google, OpenAI or
+Qwen can be your `live_provider` for `dardo serve`, and then your voice goes there.
+`stt = "parakeet:ultra"` has another model write down what you say, in 25 languages of Europe.
 
 ## Windows and Linux
 

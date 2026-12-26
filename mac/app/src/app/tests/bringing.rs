@@ -161,7 +161,8 @@ async fn what_was_used_of_a_plan_is_forgotten_once_they_have_signed_in() {
 async fn nobody_needs_it_when_somebody_else_thinks_and_talks() {
     let mut world = World::live();
     world.give_key("GEMINI_API_KEY");
-    world.settings.model = Some(GEMINI.into());
+    world.settings.model = None;
+    world.set(&format!("provider = '{GEMINI}'\nlive_provider = '{GEMINI}'"));
     let both = [provider("gemini", None), claude(Some(Missing::Program))];
     world.brains.providers.replace(both.into());
     world.start();
