@@ -1592,6 +1592,10 @@ busy = "{name} está ocupado, o tiene un problema propio. Vuelve a intentarlo en
 slow.one = "{name} no ha dicho nada en {count} minuto."
 # en: {name} has not said a word in {count} minutes.
 slow.other = "{name} no ha dicho nada en {count} minutos."
+# en: {name} broke off in the middle of its answer. Try again.
+broke_off = "{name} se ha cortado a mitad de su respuesta. Inténtalo otra vez."
+# en: {name} answered without a word. Take another model.
+no_words = "{name} ha contestado sin decir nada. Elige otro modelo."
 # en: {name} did not answer as it should: {said}
 odd = "{name} no ha contestado como debería: {said}"
 # en: {name} answers, but Dardo could not write that down: {why}

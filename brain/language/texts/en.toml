@@ -1128,6 +1128,10 @@ unreached = "Dardo cannot reach {name}. Check your connection or proxy, then try
 busy = "{name} is busy, or has a problem of its own. Try again in a minute."
 slow.one = "{name} has not said a word in {count} minute."
 slow.other = "{name} has not said a word in {count} minutes."
+# It had begun to answer, and then nothing more came.
+broke_off = "{name} broke off in the middle of its answer. Try again."
+# It answered, and its answer was empty.
+no_words = "{name} answered without a word. Take another model."
 # "said" is what came instead, mostly in English.
 odd = "{name} did not answer as it should: {said}"
 not_kept = "{name} answers, but Dardo could not write that down: {why}"

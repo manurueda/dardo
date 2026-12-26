@@ -77,6 +77,10 @@ pub enum Trouble {
     Busy { of: &'static str },
     /// Not a word came in so many minutes.
     Slow { of: &'static str, minutes: u64 },
+    /// The answer had begun, and does not go on.
+    BrokeOff { of: &'static str },
+    /// The answer was complete, and nothing stood in it.
+    NoWords { of: &'static str },
     /// They answered, and with nothing that anybody could use: this.
     Odd { of: &'static str, said: String },
     /// They can think, and this is why that could not be written down.
@@ -148,6 +152,8 @@ impl Trouble {
             Trouble::Unreached { of } => says.unreached(of),
             Trouble::Busy { of } => says.busy(of),
             Trouble::Slow { of, minutes } => says.slow(*minutes, of),
+            Trouble::BrokeOff { of } => says.broke_off(of),
+            Trouble::NoWords { of } => says.no_words(of),
             Trouble::Odd { of, said } => says.odd(of, said),
             Trouble::NotKept { of, why } => says.not_kept(of, why),
             Trouble::Scripted => texts.refused.only_a_script.into(),
@@ -405,6 +411,14 @@ mod tests {
             (
                 Trouble::Slow { of: "Jan", minutes: 3 },
                 "Jan has not said a word in 3 minutes.",
+            ),
+            (
+                Trouble::BrokeOff { of: "Mistral" },
+                "Mistral broke off in the middle of its answer. Try again.",
+            ),
+            (
+                Trouble::NoWords { of: "vLLM" },
+                "vLLM answered without a word. Take another model.",
             ),
             (
                 no_room("lmstudio"),
