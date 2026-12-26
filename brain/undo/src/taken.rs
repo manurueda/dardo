@@ -17,6 +17,8 @@ pub enum Thing {
     Switch,
     Scrolled,
     Clipboard,
+    /// Whatever a line did beside these. Nobody can put it back.
+    Other,
 }
 
 /// Why something could not be put back.
