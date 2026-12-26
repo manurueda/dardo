@@ -113,15 +113,7 @@ impl Icon {
     /// And of the first ring there: what opens for it hangs from that.
     pub fn ring(&self, all: &[Display]) -> Option<(NSRect, Display)> {
         let (beside, display) = self.beside(all)?;
-        let left = match is_from_right(&self.button) {
-            true => beside.max().x - RING,
-            false => beside.min().x,
-        };
-        let ring = NSRect::new(
-            NSPoint::new(left, beside.min().y),
-            NSSize::new(RING, beside.size.height),
-        );
-        Some((ring, display))
+        Some((first_ring(beside, is_from_right(&self.button)), display))
     }
 
     fn shows_more(&self) -> bool {
@@ -167,6 +159,18 @@ fn parts(picture: NSRect, is_from_right: bool) -> [NSRect; 2] {
         true => [part(ICON, wide), part(0.0, ICON.min(picture.size.width))],
         false => [part(0.0, wide), part(wide, ICON.min(picture.size.width))],
     }
+}
+
+/// `beside`: the rings and their words.
+fn first_ring(beside: NSRect, is_from_right: bool) -> NSRect {
+    let left = match is_from_right {
+        true => beside.max().x - RING,
+        false => beside.min().x,
+    };
+    NSRect::new(
+        NSPoint::new(left, beside.min().y),
+        NSSize::new(RING, beside.size.height),
+    )
 }
 
 /// All that one sees of it.
@@ -215,8 +219,10 @@ fn sign(status: Status) -> Sign {
 mod tests {
     use dardo_app::{Talk, View};
     use dardo_protocol::Label;
+    use dardo_system::Point;
 
     use super::*;
+    use crate::place::middle;
 
     #[test]
     fn what_hangs_from_it_hangs_from_the_dart() {
@@ -239,6 +245,23 @@ mod tests {
             [area(5.0, 0.0), area(5.0, 18.0)],
             "nothing goes on"
         );
+    }
+
+    #[test]
+    fn what_opens_for_what_repeats_hangs_from_its_first_ring() {
+        let area = |x: f64, wide: f64| NSRect::new(NSPoint::new(x, 931.0), NSSize::new(wide, 24.0));
+        let beside = area(900.0, 100.0);
+        assert_eq!(first_ring(beside, false), area(900.0, RING));
+        assert_eq!(first_ring(beside, true), area(1000.0 - RING, RING));
+        // What begins goes to the middle of it, as the stage counts: from the top.
+        let screen = NSRect::new(NSPoint::ZERO, NSSize::new(1512.0, 955.0));
+        let display = Display {
+            frame: screen,
+            visible: screen,
+            notch: None,
+        };
+        let there = middle(first_ring(beside, false), &[display]);
+        assert_eq!(there, Some(Point::new(900.0 + RING / 2.0, 12.0)));
     }
 
     #[test]
