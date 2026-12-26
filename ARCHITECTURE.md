@@ -453,7 +453,9 @@ Private:
   copied out of any of them (`stays.rs` in `brain/gate`).
   On the Mac a password field stays one while its page shows what is in it, and
   what an app for passwords shows is neither seen nor listed (`secrets` and
-  `closed.rs` in `mac/eyes`, `stays.rs` in `mac/hands`). A value that is nowhere
+  `closed.rs` in `mac/eyes`, `stays.rs` in `mac/hands`). In a picture of the screen
+  the fields of the windows behind are black, too, but no picture waits for one of
+  them (`secrets/behind.rs`). A value that is nowhere
   else goes through the whole program in a test and may be found nowhere
   (`marked.rs` in `mac/program`). When some program takes a password there and
   nobody says where, there is no picture. Escape, another app and another tab work

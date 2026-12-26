@@ -1710,6 +1710,12 @@ yesterday = "{number}, včeraj"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.4.89"]
+# en: Claude no longer sees cards or passwords in windows behind
+better.no_secrets_behind = "Tudi v oknih zadaj Claude ne vidi več bančnih kartic in gesel"
+# en: Your tick at “I’m not a robot” counts in a window behind, too
+better.robot_behind = "»Nisem robot«: vaša oznaka šteje tudi v oknu zadaj"
+
 [news."0.4.88"]
 # en: Done
 new.done.says = "Done"

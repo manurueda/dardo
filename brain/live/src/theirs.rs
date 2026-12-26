@@ -3,11 +3,12 @@
 //! such a box often brings up a puzzle first. What nobody may see, such as a password, waits for
 //! their word.
 
+use std::cell::RefCell;
 use std::fmt::{self, Display, Formatter};
 use std::rc::Rc;
 use std::time::Duration;
 
-use dardo_gate::{hides, takes_text};
+use dardo_gate::{asks_for_a_person, hides, takes_text};
 use dardo_kernel::Frame;
 use dardo_kernel::redact::names_a_secret;
 use dardo_lines::secrets::Names;
@@ -60,9 +61,9 @@ impl Display for Became {
 /// Once the place shows that they did it: [`Became::Done`] or [`Became::Changed`]. The model
 /// pointed `at` it in the screenshot that it was `shown`, and tells them `what` to do there.
 pub async fn shows(desk: &dyn Desk, eyes: &Eyes, (at, what): (Point, &str), shown: Option<Rc<Frame>>) -> Became {
-    let front = desk.front_app();
+    let front = RefCell::new(desk.front_app());
     // They fetch a code there, and its window can be over the place.
-    let is_elsewhere = || front.is_some() && desk.front_app() != front;
+    let is_elsewhere = || front.borrow().is_some() && desk.front_app() != *front.borrow();
     let listed = desk.elements().await.unwrap_or_default();
     let mut it = meant(&listed, at, what).cloned();
     if it.as_ref().and_then(is_done) == Some(true) {
@@ -83,6 +84,11 @@ pub async fn shows(desk: &dyn Desk, eyes: &Eyes, (at, what): (Point, &str), show
         if is_elsewhere() {
             while is_elsewhere() {
                 sleep(RESTS).await;
+                let now = desk.front_app();
+                // The page stood beside what they worked in, and came to the front with their click.
+                if it.is_none() && now.is_some() && has_the_box(desk, at, what).await {
+                    front.replace(now);
+                }
             }
             seen = match eyes.look() {
                 Some(newest) => View::of(&newest).await,
@@ -118,6 +124,13 @@ pub async fn shows(desk: &dyn Desk, eyes: &Eyes, (at, what): (Point, &str), show
             }
         }
     }
+}
+
+/// Whether the app in front asks there if they are a person. Any other box could be of an app that
+/// they only went to for something else.
+async fn has_the_box(desk: &dyn Desk, at: Point, what: &str) -> bool {
+    let listed = desk.elements().await.unwrap_or_default();
+    meant(&listed, at, what).is_some_and(asks_for_a_person)
 }
 
 /// The box or the field that they are told of. `None`: its app lists none, such as the field for a
@@ -509,6 +522,30 @@ mod tests {
         // They ticked it and went at once, and nothing is over it.
         let came = watched(TICK_IT, off(), vec![(900, tick(), on())], there_and_back()).await;
         assert_eq!((came.0, came.1), (Became::Done, 21_200));
+    }
+
+    /// They work in a terminal, and the page stands beside it.
+    #[tokio::test(start_paused = true)]
+    async fn a_page_that_comes_to_the_front_with_their_click_counts() {
+        let other = Element {
+            title: "Remember me".into(),
+            ..robot(true, 50)
+        };
+        for (there, became) in [(robot(true, 50), Some(Became::Done)), (other, None)] {
+            let world = World::new();
+            world.desk.shows([]);
+            world.desk.front_app.replace(Some("Terminal".into()));
+            let clicks = async {
+                sleep(Duration::from_secs(3)).await;
+                world.desk.front_app.replace(Some("Browser".into()));
+                world.desk.shows([there]);
+                world.ring.push(marked(world.clock.now(), &[area(106, 56, 8)]));
+            };
+            let (desk, eyes) = (world.desk.clone(), world.eyes());
+            let watching = super::shows(&*desk, &eyes, (AT, TICK_IT), None);
+            let watching = timeout(Duration::from_secs(3600), watching);
+            assert_eq!(join(watching, clicks).await.0.ok(), became);
+        }
     }
 
     /// Their finger, or the password of an administrator. The dialog goes, and the app behind it

@@ -1603,6 +1603,12 @@ yesterday = "{number}, 어제"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.4.89"]
+# en: Claude no longer sees cards or passwords in windows behind
+better.no_secrets_behind = "뒤에 있는 창의 카드 번호와 비밀번호도 이제 Claude에게 보이지 않아요"
+# en: Your tick at “I’m not a robot” counts in a window behind, too
+better.robot_behind = "“로봇이 아닙니다”는 뒤에 있는 창에서 체크해도 알아봐요"
+
 [news."0.4.88"]
 # en: Done
 new.done.says = "다 했어요"

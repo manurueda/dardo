@@ -1497,6 +1497,14 @@ today = "{number}, today"
 yesterday = "{number}, yesterday"
 dated = "{number}, {date}"
 
+[news."0.4.89"]
+date = 2026-12-26
+# As `sees_no_secrets` of 0.4.88, and now also in the windows behind the one that they use.
+better.no_secrets_behind = "Claude no longer sees cards or passwords in windows behind"
+# The page with that box need not be in front when Dardo asks for it. The words in quotes are those of
+# `not_a_robot` of 0.4.88.
+better.robot_behind = "Your tick at “I’m not a robot” counts in a window behind, too"
+
 [news."0.4.88"]
 date = 2026-12-26
 # They tick a box, or type a password themselves, and then say this: `done` in [theirs].

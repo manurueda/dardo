@@ -92,12 +92,14 @@ fn is_like_a_card(name: &str) -> bool {
 
 static PASSWORD: LazyLock<Kind> = LazyLock::new(|| Kind {
     is: Words::of(&[&table::PASSWORDS]),
-    is_not: Words::of(&[&table::NO_PASSWORDS, &table::WHO, &table::SEARCHES]),
+    is_not: Words::of(&[&table::NO_PASSWORDS, &table::SEARCHES]),
+    asks_who: Some(Who::new()),
     is_read: true,
 });
 static CARD: LazyLock<Kind> = LazyLock::new(|| Kind {
     is: Words::of(&[&table::CARDS]),
     is_not: Words::of(&[&table::NO_CARDS, &table::SEARCHES]),
+    asks_who: None,
     is_read: false,
 });
 static CARD_DATE: LazyLock<Kind> = LazyLock::new(|| Kind::beside_a_card(&table::CARD_DATES));
@@ -105,6 +107,7 @@ static CARD_PART: LazyLock<Kind> = LazyLock::new(|| Kind::beside_a_card(&table::
 static CODE: LazyLock<Kind> = LazyLock::new(|| Kind {
     is: Words::of(&[&table::CODES]),
     is_not: Words::of(&[&table::SEARCHES]),
+    asks_who: None,
     is_read: false,
 });
 
@@ -112,6 +115,8 @@ static CODE: LazyLock<Kind> = LazyLock::new(|| Kind {
 struct Kind {
     is: Words,
     is_not: Words,
+    /// Another thing that is asked for with such a word.
+    asks_who: Option<Who>,
     /// What it is called inside counts only where somebody reads nothing: a page calls its field for an e-mail
     /// "forgotPasswordEmail". A password that shows dots needs no name.
     is_read: bool,
@@ -122,18 +127,53 @@ impl Kind {
         Kind {
             is: Words::of(&[is]),
             is_not: Words::of(&[&table::NO_CARDS, &table::NO_CARD_DATES, &table::SEARCHES]),
+            asks_who: None,
             is_read: false,
         }
     }
 
     /// The names as [`plain`] writes them. What somebody reads there says more than what it is called inside.
     fn is_named(&self, read: &[String], inside: &[String]) -> bool {
-        let is_none = |name: &String| self.is_not.are_in(name);
+        let asks_who = |name: &str| self.asks_who.as_ref().is_some_and(|who| who.is_asked_in(name));
+        let is_none = |name: &String| self.is_not.are_in(name) || asks_who(name);
         let is_one = |name: &String| self.is.are_in(name) && !is_none(name);
         let says_something = |name: &String| !name.trim().is_empty();
         let is_enough = self.is_read && read.iter().any(says_something);
         let inside: &[String] = if is_enough { &[] } else { inside };
-        !read.iter().any(is_none) && read.iter().chain(inside).any(is_one)
+        read.iter().chain(inside).any(is_one) && !read.iter().any(is_none)
+    }
+}
+
+/// "Enter your email to reset your password" asks who they are. "Email password" and "Contraseña del correo" say what a
+/// password opens.
+struct Who {
+    is: Words,
+    opens: Pattern,
+}
+
+impl Who {
+    fn new() -> Who {
+        let any_of = |rows: &[&'static str]| {
+            let names = rows.iter().flat_map(|names| names.split('|')).map(str::trim);
+            let parts = names.filter(|name| !name.is_empty() && !name.starts_with(['=', '^']));
+            let parts: Vec<String> = parts.map(|name| plain(name).trim().to_owned()).collect();
+            parts.join("|")
+        };
+        let [who, opens, password] = [&table::WHO, &table::OPENS, &table::PASSWORDS].map(|row| any_of(row));
+        // In English what stands after it has to do with one: "Password recovery email", "forgotPasswordEmail".
+        let elsewhere = any_of(&table::PASSWORDS[1..]);
+        Who {
+            is: Words::of(&[&table::WHO]),
+            opens: Pattern::plain(&format!(
+                "(?:{who})(?: account| konto)?[ の的]?(?:{password})|(?:{elsewhere}) ?(?:{who})\
+                 |(?:{password})(?: (?:{opens})){{1,4}} (?:{who})"
+            )),
+        }
+    }
+
+    /// `name`: as [`plain`] writes it.
+    fn is_asked_in(&self, name: &str) -> bool {
+        self.is.are_in(name) && !self.opens.is_in(name)
     }
 }
 
@@ -320,6 +360,30 @@ mod tests {
             "新しいパスワード",
             "새 암호",
             "確認密碼",
+            // What it opens.
+            "Email password",
+            "Your e-mail password",
+            "Email account password",
+            "emailPassword",
+            "Password for your email account",
+            "Contraseña del correo",
+            "Contraseña de tu correo electrónico",
+            "Contraseña de la cuenta de correo",
+            "Mot de passe de votre adresse mail",
+            "Mot de passe e-mail",
+            "E-Mail-Passwort",
+            "Passwort für Ihre E-Mail",
+            "Passwort Ihrer E-Mail-Adresse",
+            "Password dell’email",
+            "Senha do e-mail",
+            "Wachtwoord van je e-mail",
+            "Hasło do poczty e-mail",
+            "Κωδικός πρόσβασης ηλεκτρονικού ταχυδρομείου",
+            "كلمة مرور البريد الإلكتروني",
+            "メールアドレスのパスワード",
+            "이메일 비밀번호",
+            "您的邮箱密码",
+            "Mật khẩu email",
         ] {
             assert_eq!(read(name), Some(Secret::Password), "{name}");
         }
@@ -341,6 +405,15 @@ mod tests {
             "비밀번호를 찾으려면 이메일을 입력하세요",
             "输入您的邮箱以重置密码",
             "Nhập email để đặt lại mật khẩu",
+            "Password recovery email",
+            "Email for password reset",
+            "forgotPasswordEmail",
+            "To reset your password, enter your email",
+            "Email or username, not your password",
+            "¿Has olvidado la contraseña? Escribe tu correo",
+            "Passwort vergessen? Deine E-Mail-Adresse",
+            "Envía la contraseña a tu correo",
+            "Manda la password alla tua email",
             "Passenger",
             "Passport number",
             "Boarding pass",

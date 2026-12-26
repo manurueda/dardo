@@ -91,7 +91,7 @@ Di’ «quando dico posta, apri la mia posta». Da lì in poi basta «posta». U
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/home-dark.webp"><img src="../../assets/readme/it/home-light.webp" alt="La tua voce resta sul tuo Mac." width="830"></picture>
 
-Un modello sul tuo Mac la trasforma in testo. A Claude arrivano le parole, e un’immagine dello schermo quando gli serve. In quell’immagine, nell’app in primo piano, i campi per password, carte e codici sono neri.
+Un modello sul tuo Mac la trasforma in testo. A Claude arrivano le parole, e un’immagine dello schermo quando gli serve. In quell’immagine, i campi per password, carte e codici sono neri nell’app in primo piano.
 
 ### Il resto sta in un piccolo pannello
 
@@ -358,7 +358,7 @@ Un testo sullo schermo può ingannare un agente che lo legge. Non lasciare Dardo
 - Quello che gli chiedi lo fa, senza chiederti conferma.
 - Quello che non hai nominato lo annuncia, e aspetta tre secondi. Di’ «annulla», clicca su quella parola o premi Esc.
 - **I soldi** aspettano il tuo «sì, paga», tutto il tempo che ti serve per trovare la carta.
-- **I messaggi a tre persone o più** aspettano il tuo sì, uno solo per tutti.
+- **I messaggi a tre persone o più** aspettano il tuo sì, uno solo per tutti, a meno che tu non abbia fatto il nome di ognuna. «A Theo no» vale in qualsiasi momento.
 - **«Non sono un robot»** lo spunti tu. Dardo ti mostra la casella, ti aspetta e poi va avanti.
 - Tre interruttori dicono che cosa può fare senza chiedere: **Invia messaggi** è attivo, **Paga** e **Scrive le password** no.
 - Si ferma quando tocchi il mouse o la tastiera, a meno che non lavori dietro le tue finestre.

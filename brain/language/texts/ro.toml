@@ -1675,6 +1675,12 @@ yesterday = "{number}, ieri"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.4.89"]
+# en: Claude no longer sees cards or passwords in windows behind
+better.no_secrets_behind = "În ferestrele din spate, Claude nu mai vede carduri sau parole"
+# en: Your tick at “I’m not a robot” counts in a window behind, too
+better.robot_behind = "„Nu sunt robot”: bifa contează și într-o fereastră din spate"
+
 [news."0.4.88"]
 # en: Done
 new.done.says = "Done"

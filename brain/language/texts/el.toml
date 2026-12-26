@@ -1656,6 +1656,12 @@ yesterday = "{number}, χθες"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.4.89"]
+# en: Claude no longer sees cards or passwords in windows behind
+better.no_secrets_behind = "Ούτε στα πίσω παράθυρα βλέπει το Claude κάρτες ή κωδικούς"
+# en: Your tick at “I’m not a robot” counts in a window behind, too
+better.robot_behind = "«Δεν είμαι ρομπότ»: η επιλογή μετρά και σε πίσω παράθυρο"
+
 [news."0.4.88"]
 # en: Done
 new.done.says = "Έτοιμο"

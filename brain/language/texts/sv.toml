@@ -1640,6 +1640,12 @@ yesterday = "{number}, igår"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.4.89"]
+# en: Claude no longer sees cards or passwords in windows behind
+better.no_secrets_behind = "I fönster bakom ser Claude inte heller bankkort eller lösenord"
+# en: Your tick at “I’m not a robot” counts in a window behind, too
+better.robot_behind = "”Jag är inte en robot”: krysset räknas även i ett fönster bakom"
+
 [news."0.4.88"]
 # en: Done
 new.done.says = "Done"

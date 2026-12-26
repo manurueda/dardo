@@ -88,6 +88,23 @@ pub(crate) const WHO: Row = [
     "*邮箱地址|*你的邮箱|*您的邮箱|*电子邮件|*電子郵件|*電子信箱|*用户名|*用戶名|*使用者名稱",
     "địa chỉ email|tên đăng nhập|tên người dùng",
 ];
+/// The little words between a password and what it opens: "Contraseña de la cuenta de correo".
+pub(crate) const OPENS: Row = [
+    "for|of|your|the|account",
+    "de|del|para|tu|su|el|la|cuenta",
+    "de|du|d|l|la|pour|votre|compte",
+    "für|zu|zum|zur|des|der|das|ihr|ihre|ihrer|dein|deine|deiner|konto",
+    "di|del|della|dell|per|il|la|tua|conto",
+    "de|do|da|seu|sua|conta",
+    "van|voor|je|uw",
+    "do|dla|poczty|konta",
+    "για|το|του|της|σας|λογαριασμού",
+    "",
+    "",
+    "",
+    "",
+    "của|cho|tài khoản",
+];
 
 /// The number, the date and the code of a card for paying: no other field is called so.
 pub(crate) const CARDS: Row = [

@@ -95,6 +95,8 @@ pub(crate) struct Target {
     pub windows: Option<Vec<Rect>>,
     /// What there is to see of the apps that Dardo does not look into.
     pub closed: Vec<Rect>,
+    /// The windows of all others in a picture of the screen, the front one first. One of an app alone has none.
+    pub others: Vec<Window>,
     /// Older pictures can be of something else.
     pub since: Instant,
 }
@@ -225,6 +227,10 @@ impl<C: Camera> Aim<C> {
                 shown.moving = Some(Moving::on(before, &wanted, now)).filter(|moving| now < moving.ends());
             }
             if wanted == shown.view || shown.moving.is_some() {
+                let (is_alone, display) = (shown.app.is_some(), shown.view.display.area);
+                let is_another = |window: &Window| {
+                    !is_alone && !closed.contains(&window.pid) && window.area.common(display).is_some()
+                };
                 return Ok(Aimed::At(Box::new(Target {
                     view: shown.view.clone(),
                     app: shown.app,
@@ -233,6 +239,7 @@ impl<C: Camera> Aim<C> {
                         Some(_) => windows.clone().unwrap_or_default(),
                         None => seen_of(&closed, &all),
                     },
+                    others: all.into_iter().filter(is_another).collect(),
                     windows,
                     since: live.since,
                 })));
