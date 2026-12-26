@@ -14,6 +14,7 @@ use dardo_lines::{Element, LineId, Point};
 use dardo_list::{Did, Ended, Given, Hand, Helpers, Id, Line, List, Step, Turn, Work};
 use dardo_planner::{Ended as Ran, How};
 use dardo_protocol::brain::Unread;
+use dardo_text::tongue::Tongue;
 use dardo_undo::{Became, Taken, TakesBack, Thing};
 use futures_util::future::{LocalBoxFuture, ready};
 use tokio::sync::Notify;
@@ -264,6 +265,9 @@ impl Desk for Session {
     }
     fn is_ultra_fast(&self) -> bool {
         Desk::is_ultra_fast(&*self.desk)
+    }
+    fn tongue(&self) -> Tongue {
+        Desk::tongue(&*self.desk)
     }
     fn is_dictation(&self, words: &str) -> bool {
         self.desk.is_dictation(words)
