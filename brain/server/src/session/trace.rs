@@ -5,6 +5,7 @@
 
 mod came;
 mod draft;
+mod noted;
 mod picture;
 mod told;
 
@@ -12,8 +13,9 @@ use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 use std::time::{Duration, SystemTime};
 
-use dardo_data::{By, Did, End, Record};
+use dardo_data::{By, Did, End, Moment, Record};
 use dardo_kernel::clock::seconds;
+use dardo_kernel::noted::{NoNotes, Notes};
 use dardo_kernel::{FrameRing, Look, SessionClock};
 use dardo_lines::{Command, Verb};
 use dardo_planner::{Ended, FrameHold, How, Journal, Posted};
@@ -24,6 +26,7 @@ use tokio::task::spawn_local;
 use self::came::changed;
 pub use self::came::{Came, LETTERS, Part, REQUEST, Talk, WORDS};
 use self::draft::Draft;
+use self::noted::{Note, OfOrder};
 use self::picture::Out;
 use self::told::Told;
 use super::asker::{Asker, Heard};
@@ -57,6 +60,8 @@ pub struct Trace(Option<Rc<Worker>>);
 struct Worker {
     traces: Rc<Traces>,
     draft: Rc<RefCell<Draft>>,
+    /// What they told of it, one after another.
+    notes: RefCell<Vec<Note>>,
 }
 
 impl Traces {
@@ -105,9 +110,11 @@ impl Traces {
 
     fn opens(self: &Rc<Self>, said: &str, by: By, asker: Option<Asker>, app: Option<String>, came: Came) -> Trace {
         let ago = seconds(self.clock.now() - came.at);
+        let at = Moment::from(SystemTime::now() - ago);
+        let record = self.is_on().then(|| self.record.clone());
         let draft = Draft {
-            told: Told::new(self.is_on().then(|| self.record.clone()), self.wire.clone()),
-            at: (SystemTime::now() - ago).into(),
+            told: Told::new(at.since_1970(), record, self.wire.clone()),
+            at,
             came,
             said: said.into(),
             along: None,
@@ -122,11 +129,13 @@ impl Traces {
             last: None,
             ended: None,
             why: None,
+            early: None,
         };
         draft.goes_on();
         let worker = Rc::new(Worker {
             traces: self.clone(),
             draft: Rc::new(draft.into()),
+            notes: RefCell::default(),
         });
         let mut open = self.open.borrow_mut();
         open.retain(|worker| worker.strong_count() > 0);
@@ -193,6 +202,16 @@ impl Trace {
         self.0
             .as_ref()
             .filter(|worker| worker.draft.borrow().told.record.is_some())
+    }
+
+    /// Whoever has a part in it tells this what they do, for the record of it. When
+    /// there is none, nobody listens.
+    #[cfg_attr(not(test), expect(dead_code, reason = "nobody tells anything yet"))]
+    pub fn notes(&self) -> Rc<dyn Notes> {
+        match self.recorded() {
+            Some(worker) => Rc::new(OfOrder(Rc::downgrade(worker))),
+            None => Rc::new(NoNotes),
+        }
     }
 
     /// Sees how much of the screen changed while they talked. Nobody waits for
@@ -319,7 +338,7 @@ impl Trace {
     /// Keeps a picture of what the last line opened. The order is over without it,
     /// and only the app and the record wait.
     fn pictures(&self, posted: Posted) {
-        let Some(Worker { traces, draft }) = self.0.as_deref() else {
+        let Some(Worker { traces, draft, .. }) = self.0.as_deref() else {
             return;
         };
         let (told, last) = (draft.borrow().told.clone(), draft.borrow().last);
@@ -368,8 +387,10 @@ impl Trace {
 
 impl Drop for Worker {
     fn drop(&mut self) {
+        let clock = self.traces.clock;
         let mut draft = self.draft.borrow_mut();
-        draft.came.ms.end = draft.came.until(self.traces.clock.now());
+        draft.came.ms.end = draft.came.until(clock.now());
+        draft.was_told(&self.notes.take(), clock);
     }
 }
 

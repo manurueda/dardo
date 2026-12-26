@@ -40,6 +40,12 @@ impl Moment {
         self.ms - earlier.ms
     }
 
+    /// The one so many milliseconds after it, as the clock here shows it.
+    pub fn later(&self, ms: i64) -> Moment {
+        let ms = self.ms + ms;
+        Moment::shown(ms, clock_here((ms / 1000) as u64))
+    }
+
     /// `shows`: what the clock here shows then, from the year to the second.
     fn shown(ms: i64, shows: [i64; 6]) -> Moment {
         let [year, month, day, hour, minute, second] = shows;
@@ -173,6 +179,15 @@ mod tests {
     fn it_knows_how_long_ago_another_one_was() {
         let (one, other) = (after_1970(1_797_982_867_123), after_1970(1_797_982_868_500));
         assert_eq!((other.since(&one), one.since(&other)), (1377, -1377));
+    }
+
+    #[test]
+    fn a_later_one_is_as_the_clock_here_shows_it() {
+        let one = after_1970(1_797_982_867_123);
+        // Into the next second, the next minute and the next day.
+        for ms in [0, 877, 60_000, 86_400_000] {
+            assert_eq!(one.later(ms), after_1970(1_797_982_867_123 + ms as u64));
+        }
     }
 
     /// Also where the clocks change in spring, and where the day does not begin

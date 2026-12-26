@@ -3,7 +3,8 @@
 use std::mem::{replace, take};
 use std::rc::Rc;
 
-use dardo_data::{By, Did, End, Entry, MAX_SAID, Moment, began, counted, without_texts};
+use dardo_data::{By, Did, Early, End, Entry, MAX_SAID, Moment, began, counted, without_texts};
+use dardo_kernel::SessionClock;
 use dardo_kernel::redact::{names_a_secret, without_all_numbers, without_codes};
 use dardo_lines::drawing::Shape;
 use dardo_lines::{Command, Verb};
@@ -12,6 +13,7 @@ use dardo_protocol::ev;
 use dardo_text::text::len;
 
 use super::came::{ACTION, Came, WORDS};
+use super::noted::{Note, in_numbers, last_sound};
 use super::told::Told;
 use crate::session::asker::Asker;
 
@@ -43,6 +45,8 @@ pub struct Draft {
     /// `None`: nobody said it yet.
     pub ended: Option<End>,
     pub why: Option<String>,
+    /// What was told of it. `None`: nothing.
+    pub early: Option<Early>,
 }
 
 /// One order in the words of both, unless they are so many that somebody only
@@ -177,6 +181,22 @@ impl Draft {
             self.why = Some(why.into());
         }
     }
+
+    /// Nobody works for it any more, and that is all that was told of it. Only now
+    /// one knows which sound was their last one. All counts from there, and what was
+    /// done before that has a time below 0. Until now it had the moment by which the
+    /// app knows it.
+    pub fn was_told(&mut self, notes: &[Note], clock: SessionClock) {
+        if notes.is_empty() {
+            return;
+        }
+        if let Some(last) = last_sound(notes) {
+            let later = self.came.moves(clock.at(last));
+            self.at = self.at.later(later);
+            self.did.iter_mut().for_each(|did| did.counts_from(later));
+        }
+        self.early = Some(in_numbers(notes, |then| self.came.after(clock.at(then))));
+    }
 }
 
 impl Drop for Draft {
@@ -197,6 +217,7 @@ impl Drop for Draft {
             ms: self.came.ms,
             talk_ms: self.came.talk.as_ref().and_then(|talk| talk.ms),
             changed: self.came.talk.as_ref().and_then(|talk| talk.changed),
+            early: self.early.take(),
         };
         // Another program does not wait for pictures.
         if let Some(asker) = &self.asker {
