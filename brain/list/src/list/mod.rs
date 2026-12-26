@@ -242,9 +242,10 @@ impl List {
         self.is_open && !self.is_told && (self.talks || !self.heard.is_empty())
     }
 
-    /// There is a sentence of this order.
+    /// There is a sentence of this round. What is on trial still belongs to it.
     pub fn has_heard(&self) -> bool {
-        self.is_open && !self.heard.is_empty()
+        let before = self.trial.as_ref().map_or(self.round, |trial| trial.round);
+        self.is_open && self.heard.iter().any(|sentence| sentence.number > before)
     }
 
     /// Whether what cannot be taken back may go out for it. Nothing else says so.
