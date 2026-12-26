@@ -205,9 +205,11 @@ const ALL: [Ways; 14] = [
     },
 ];
 
-/// How Dardo asks whether to, in the languages it is written in: "¿Lo apunto?".
-const OFFERS_TO_KEEP: &str =
-    " (?:note (?:that|this|it|down)|save (?:that|this|it|your)|recuerdo|apunt[eo]|anot[eo]|guard[eo])";
+/// How Dardo asks whether to, in the languages it is written in: "¿Lo apunto?". "¿Guardo los cambios?" is about a
+/// document.
+const OFFERS_TO_KEEP: &str = " (?:note (?:that|this|it|down)|save (?:that (?:you|your|they|their|he|she)|your (?:full |first |last )?\
+     (?:name|surname|birthday|birth ?date|date of birth|age))|(?:to|in|into) my memory|recuerdo|apunt[eo]|anot[eo]|\
+     guard[eo] (?:que|tus? (?:nombre|apellidos?|cumpleaños|fecha de nacimiento|edad))|en mi memoria)";
 const OFFERS_TO_FORGET: &str = " olvid[eo]";
 
 static KEEP: LazyLock<Pattern> = LazyLock::new(|| any(|ways| ways.keep));
@@ -408,7 +410,25 @@ mod tests {
         ] {
             assert!(!wants_it_kept(nothing), "{nothing}");
         }
-        assert!(offers_to_keep("¿Guardo tu fecha de nacimiento?") && offers_to_keep("Shall I save your birthday?"));
+        for asks in [
+            "¿Guardo tu fecha de nacimiento?",
+            "¿Guardo en mi memoria que vives en León?",
+            "¿Guardo que vives en León?",
+            "Shall I save your birthday?",
+            "Shall I keep that in my memory?",
+        ] {
+            assert!(offers_to_keep(asks), "{asks}");
+        }
+        for asks in [
+            "¿Guardo los cambios?",
+            "¿Lo guardo?",
+            "¿Guardo tu dirección en este formulario?",
+            "Shall I save it?",
+            "Shall I save that file?",
+            "Shall I save your address on this site?",
+        ] {
+            assert!(!offers_to_keep(asks), "{asks}");
+        }
     }
 
     #[test]

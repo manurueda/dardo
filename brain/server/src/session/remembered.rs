@@ -105,10 +105,10 @@ pub fn keep(config: &Config, what: &str, instead: Option<&str>, said: &Theirs) -
             Some(words) => Some(the_one(words, all).map_err(|why| format!("{why}. {}", listed(all)))?),
             None => None,
         };
-        // That one they have said, too, and they have read what they said yes to.
+        // That one they have said, too, and what they were asked to have kept they have read.
         let before = gone.map_or("", |at| &all[at]);
-        let offered = Some(&*said.yes_to).filter(|it| offers_to_keep(it)).unwrap_or_default();
-        let strange = not_theirs(&what, &format!("{}\n{before}\n{offered}", said.all), &apps);
+        let offered: Vec<&str> = sentences(&said.yes_to).filter(|it| offers_to_keep(it)).collect();
+        let strange = not_theirs(&what, &format!("{}\n{before}\n{}", said.all, offered.join("\n")), &apps);
         if !strange.is_empty() {
             return Err(format!("the user did not say {strange:?}. {NOT_THEIRS}"));
         }
@@ -122,6 +122,18 @@ pub fn keep(config: &Config, what: &str, instead: Option<&str>, said: &Theirs) -
         put(all, &what, gone)
     };
     config.remembered.change(change).ok_or(NO_MEMORY)?
+}
+
+/// "Your number is on the page: 600. Shall I remember it?" are two.
+fn sentences(text: &str) -> impl Iterator<Item = &str> {
+    const ENDS: [char; 9] = ['.', '!', '?', '…', '؟', '。', '！', '？', '\n'];
+    let mut last = None;
+    text.split_inclusive(move |c: char| {
+        // An address has a full stop with no space behind it.
+        let is_new = last.is_some_and(|last| ENDS.contains(&last)) && c.is_whitespace() || ENDS[6..].contains(&c);
+        last = Some(c);
+        is_new
+    })
 }
 
 /// As it is kept.
@@ -413,8 +425,14 @@ mod tests {
         let why = keep(&config, what, None, &Theirs::request("guarda mi número")).unwrap_err();
         assert!(why.starts_with("the user did not say [\"600\", \"111\", \"222\"]. ") && why.contains("ask them"));
         // They were asked something else, or about another one.
-        for asked in ["¿Lo mando al 600 111 222?", "¿Guardo tu número, 600 111 223?"] {
-            assert!(keep(&config, what, None, &yes_to(asked, "guarda mi número")).is_err());
+        for asked in [
+            "¿Lo mando al 600 111 222?",
+            "¿Recuerdo tu número, 600 111 223?",
+            "¿Guardo los cambios? En la página pone 600 111 222.",
+            "En la página pone 600 111 222. ¿Recuerdo que ese es tu número?",
+        ] {
+            let kept = keep(&config, what, None, &yes_to(asked, "guarda mi número"));
+            assert!(kept.is_err(), "{asked}");
         }
         let said = yes_to("¿Guardo que tu número es el 600 111 222?", "guarda mi número");
         assert_eq!(keep(&config, what, None, &said), Ok("ok".into()));

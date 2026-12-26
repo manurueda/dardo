@@ -130,6 +130,8 @@ pub(crate) struct Secrets {
     behind: Behind,
     /// So many apps are still being looked through: never two at once.
     awaited: usize,
+    /// Since then.
+    begun: Option<Instant>,
     pages: Vec<KnownPage>,
 }
 
@@ -144,13 +146,22 @@ struct Keys {
 struct LastScan {
     app: i32,
     fields: Vec<Rect>,
+    begun: Instant,
     at: Instant,
 }
 
 struct KnownPage {
     page: Handle,
+    /// A picture had it for the first time.
+    came: Instant,
     is_checking: bool,
     last: Option<(Page, Instant)>,
+}
+
+impl KnownPage {
+    fn has_passwords(&self) -> bool {
+        matches!(&self.last, Some((Page::Known(fields), _)) if !fields.is_empty())
+    }
 }
 
 impl Secrets {
@@ -168,7 +179,7 @@ impl Secrets {
         let (focused, in_page) = match focus {
             Focus::Harmless => (None, Ok(vec![])),
             Focus::Password(field) => (Some(field), Ok(vec![])),
-            Focus::Page(page) => (None, self.passwords_in(page, now, looker)),
+            Focus::Page(page) => (None, self.passwords_in(page, scope.app(), now, looker)),
             // It says nothing about any moment.
             Focus::Unsure(hold @ (Hold::FocusUnknown | Hold::AppIsBusy)) => return Err(hold),
             Focus::Unsure(hold) => return self.doubt(hold),
@@ -234,13 +245,16 @@ impl Secrets {
         match found {
             Found::Fields { app, with_dots, is_new } => {
                 self.awaited = self.awaited.saturating_sub(1);
+                let waited = self.waits_for_a_look();
                 self.scan = Some(LastScan {
                     app,
                     fields: with_dots,
+                    begun: self.begun.unwrap_or(now),
                     at: now,
                 });
                 match is_new {
                     true => Learned::HidesMore,
+                    false if waited && !self.waits_for_a_look() => Learned::CanLeave,
                     false => Learned::Nothing,
                 }
             }
@@ -263,6 +277,12 @@ impl Secrets {
         }
     }
 
+    /// A page with a password in it came after the last look at its app had begun.
+    fn waits_for_a_look(&self) -> bool {
+        let is_seen = |known: &KnownPage| self.scan.as_ref().is_some_and(|scan| scan.begun >= known.came);
+        self.pages.iter().any(|known| known.has_passwords() && !is_seen(known))
+    }
+
     fn last_scan(&self, app: i32) -> Option<&LastScan> {
         self.scan.as_ref().filter(|scan| scan.app == app)
     }
@@ -278,18 +298,27 @@ impl Secrets {
             return;
         }
         let behind = self.behind.next(front, windows, now);
-        let is_old = |scan: &LastScan| now.duration_since(scan.at) >= AGAIN;
+        let is_waited_for = self.waits_for_a_look();
+        let is_old = |scan: &LastScan| is_waited_for || now.duration_since(scan.at) >= AGAIN;
         let front = front.filter(|app| self.last_scan(*app).is_none_or(is_old));
         self.awaited = behind.len() + usize::from(front.is_some());
         if self.awaited > 0 {
+            self.begun = Some(now);
             looker.send(Errand::Scan { front, behind });
         }
     }
 
     /// The keys go somewhere in this page: to any of its password fields, for all that is known. It does no harm while
     /// a check says where all of them are, and each is hidden. A page to sign in where nobody has clicked yet is such a
-    /// page, and held every picture for as long as it was in front.
-    fn passwords_in(&mut self, page: Handle, now: Instant, looker: &mut impl Looker) -> Result<Vec<Rect>, Hold> {
+    /// page, and held every picture for as long as it was in front. Whoever has a password there may have the number of
+    /// a card, too, so its app is looked through first.
+    fn passwords_in(
+        &mut self,
+        page: Handle,
+        front: Option<i32>,
+        now: Instant,
+        looker: &mut impl Looker,
+    ) -> Result<Vec<Rect>, Hold> {
         let age = |last: &Option<(Page, Instant)>| last.as_ref().map(|(_, at)| now.duration_since(*at));
         self.pages
             .retain(|known| known.is_checking || age(&known.last).is_some_and(|age| age < FORGET));
@@ -297,6 +326,7 @@ impl Secrets {
         let at = known.unwrap_or_else(|| {
             self.pages.push(KnownPage {
                 page: page.clone(),
+                came: now,
                 is_checking: false,
                 last: None,
             });
@@ -307,7 +337,14 @@ impl Secrets {
             known.is_checking = true;
             looker.send(Errand::Check(page));
         }
+        let came = known.came;
+        let looked = |app| {
+            self.scan
+                .as_ref()
+                .is_some_and(|scan| scan.app == app && scan.begun >= came)
+        };
         match known.last.as_ref().filter(|(_, at)| now.duration_since(*at) < GOOD) {
+            Some((Page::Known(fields), _)) if !fields.is_empty() && !front.is_none_or(looked) => Err(Hold::PageUnknown),
             Some((Page::Known(fields), _)) => Ok(fields.clone()),
             Some((Page::TooLarge, _)) => Err(Hold::PageTooLarge),
             Some((Page::Unknown, _)) | None => Err(Hold::PageUnknown),
@@ -690,6 +727,7 @@ mod tests {
         let (mut pictures, page) = (Pictures::new(), page("sign in"));
         let keys = || Focus::Page(page.clone());
         assert_eq!(pictures.take(0.0, keys(), APP), Err(Hold::PageUnknown));
+        pictures.scanned(0.1, APP, &[]);
         pictures.checked(0.1, &page, Page::Known(vec![FOCUSED, OTHER]));
         for (at, checked) in [(0.2, false), (0.6, true), (1.0, false), (1.2, true)] {
             assert_eq!(pictures.take(at, keys(), APP), Ok(vec![FOCUSED, OTHER]), "{at}");
@@ -702,6 +740,26 @@ mod tests {
         // The page answers nothing any more.
         pictures.checked(2.0, &page, Page::Unknown);
         assert_eq!(pictures.take(2.1, keys(), APP), Err(Hold::PageUnknown));
+    }
+
+    /// The number of a card can stand on the same page, and only a look through all of it finds that.
+    #[test]
+    fn whoever_has_a_password_there_is_looked_through_first() {
+        let (mut pictures, page) = (Pictures::new(), page("sign in"));
+        let keys = || Focus::Page(page.clone());
+        assert_eq!(pictures.take(0.0, Focus::Harmless, APP), Ok(vec![]));
+        assert_eq!(pictures.given_out(), ["scan 42"]);
+        assert_eq!(pictures.take(0.1, keys(), APP), Err(Hold::PageUnknown));
+        assert_eq!(pictures.given_out(), ["check sign in"]);
+        pictures.checked(0.2, &page, Page::Known(vec![FOCUSED]));
+        assert_eq!(pictures.take(0.2, keys(), APP), Err(Hold::PageUnknown));
+        // That look began before the page came.
+        pictures.scanned(0.3, APP, &[]);
+        assert_eq!(pictures.take(0.3, keys(), APP), Err(Hold::PageUnknown));
+        assert_eq!(pictures.given_out(), ["scan 42"]);
+        let learned = pictures.secrets.learn(found_in_front(APP, &[OTHER]), pictures.at(0.4));
+        assert_eq!(learned, Learned::CanLeave);
+        assert_eq!(pictures.take(0.4, keys(), APP), Ok(vec![FOCUSED, OTHER]));
     }
 
     #[test]

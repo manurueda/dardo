@@ -16,7 +16,7 @@ use crate::effect::{Effect, Effects};
 use crate::fields::{is_item, is_password, only_helps_to_write, return_may_send, signs_in, takes_text};
 use crate::keys::is_delete_key;
 use crate::misread::Meant;
-use crate::words::{agrees, button_does, confirms, effects, has_an_amount, is_of_a_page, orders};
+use crate::words::{agrees, backs_out, button_does, confirms, effects, has_an_amount, is_of_a_page, orders};
 
 /// Why a line asks, and what it would act on.
 #[derive(Debug, PartialEq)]
@@ -98,10 +98,13 @@ fn risky_target<'a>(cmd: &Command, element: &'a Arc<Element>, asked: &AskedFor) 
     let is_the_next_try = asked.is_after_a_payment() && says_again();
     let does = |name| effects(name).into_iter().chain(button_does(name));
     let mut by_name: Effects = on.names().into_iter().flat_map(does).collect();
-    let mut by_dialog = effects(&on.dialog);
-    // "Rent this film for $3.99?"
-    if has_an_amount(&on.dialog) && orders(&on.dialog).is_some() {
-        by_dialog.insert(Effect::Pays);
+    let mut by_dialog = Effects::new();
+    if !backs_out(element.name()) {
+        by_dialog = effects(&on.dialog);
+        // "Rent this film for $3.99?"
+        if has_an_amount(&on.dialog) && orders(&on.dialog).is_some() {
+            by_dialog.insert(Effect::Pays);
+        }
     }
     if pays_nothing {
         by_name.remove(&Effect::Pays);

@@ -745,11 +745,19 @@ fn a_page_to_sign_in_is_shown_with_its_password_black() {
     stage.focus(Focus::Page(page.clone()));
     stage.change(0.1, WHITE);
     assert!(stage.shots().is_empty(), "nobody has looked where they are");
+    let looked = |stage: &Stage, seconds| Event::Found(found_in_front(APP, &[]), stage.at(seconds));
+    stage.take(0.15, looked(&stage, 0.15)).unwrap();
     let passwords = Page::Known(vec![Rect::new(-220.0, 45.0, 20.0, 12.0)]);
     let checked = Event::Found(Found::InPage(page, passwords), stage.at(0.2));
     stage.take(0.2, checked).unwrap();
     stage.look(0.2).unwrap();
-    stage.answer(0.25, Some(white()));
+    assert!(
+        stage.camera().asked.is_empty(),
+        "that look at the app began before the page came"
+    );
+    stage.take(0.3, looked(&stage, 0.3)).unwrap();
+    stage.look(0.3).unwrap();
+    stage.answer(0.35, Some(white()));
     let shots = stage.shots();
     assert!(shots.len() == 1 && light(&shots[0], 60, 20) < 10);
     assert!(light(&shots[0], 10, 100) > 200, "the rest of it is there to see");

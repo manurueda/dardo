@@ -138,8 +138,10 @@ fn run(errand: Errand, desk: &dyn Desk, found: &dyn Fn(Found)) {
             }
         }
         Errand::Check(page) => {
-            let is_clean = page::check(&page, Budget::new(page::ELEMENTS, &after(LOOK)));
-            found(Found::InPage(page, is_clean));
+            let mut passwords = vec![];
+            let checked = page::check(&page, Budget::new(page::ELEMENTS, &after(LOOK)), &mut passwords);
+            SHOWN.has_dots(&page, passwords);
+            found(Found::InPage(page, checked));
         }
     }
 }

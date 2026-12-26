@@ -43,11 +43,8 @@ impl Meant {
         if !has_a_sum {
             send_what_is_no_money(&mut meant, asked);
         }
-        if backs_out(on.name()) {
-            meant.dialog.clear();
-        }
-        // Return in a field, or in a box to tick, can send all of the page.
-        if takes_text(on) || by.presses_return() && is_a_choice(on) {
+        // Return in a field, or in a box to tick, can send all of the page, and what is typed goes to whatever has the keys.
+        if takes_text(on) || by.typed().is_some() || by.presses_return() && is_a_choice(on) {
             return Meant {
                 on: meant,
                 pays_nothing: false,
@@ -57,10 +54,10 @@ impl Meant {
             *name = as_meant(name, on);
         }
         let pays_nothing = pays_nothing(on, &meant, asked, has_a_sum);
-        // It says itself that it does not do what the dialog is about. "Never pay for shipping again" is no such thing,
-        // with what that costs beside it. A menu only opens, and a box that is known only has its tick.
+        // It backs out, or says itself that it does not do what the dialog is about. "Never pay for shipping again" is
+        // no such thing, with what that costs beside it. A menu only opens, and a box that is known only has its tick.
         let leaves_it = !has_a_sum && without_what_it_leaves(&as_read(on.name())).is_some();
-        if leaves_it || is_a_menu(on) || is_a_box(on) && pays_nothing {
+        if backs_out(on.name()) || leaves_it || is_a_menu(on) || is_a_box(on) && pays_nothing {
             meant.dialog.clear();
         }
         Meant {
@@ -88,7 +85,11 @@ fn send_what_is_no_money(on: &mut Element, asked: &AskedFor) {
     let is_there = is_of_things && !asked.speaks_of_paying();
     let goes = |text: &str| is_theirs && !speaks_of_money(&without_a_transfer(text));
     if goes(&on.dialog) || is_of_things {
-        on.dialog = without_a_transfer(&on.dialog);
+        // "Delete them" does not do what else the dialog says that they can.
+        on.dialog = match only_ends(on.name()) {
+            true => transfers_as(&on.dialog, " "),
+            false => without_a_transfer(&on.dialog),
+        };
     }
     for name in names_mut(on) {
         if goes(name) || is_there && ALONE.is_match(as_read(name).trim()) {
@@ -267,10 +268,14 @@ fn moves_things(text: &str) -> bool {
 
 /// It sends them.
 fn without_a_transfer(text: &str) -> String {
+    transfers_as(text, " send ")
+}
+
+fn transfers_as(text: &str, instead: &str) -> String {
     static WORDS: LazyLock<Regex> = LazyLock::new(|| any_of(&[TRANSFER]));
     let read = as_read(text);
     match WORDS.is_match(&read) {
-        true => WORDS.replace_all(&read, " send ").into_owned(),
+        true => WORDS.replace_all(&read, instead).into_owned(),
         false => text.to_owned(),
     }
 }
