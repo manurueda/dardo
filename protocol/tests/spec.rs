@@ -210,6 +210,7 @@ fn client_payloads_round_trip_with_every_field() {
     check::<AxResult>(&s, "AXResult");
     check::<MemorySet>(&s, "MemorySet");
     check::<RecordSet>(&s, "RecordSet");
+    check::<RepeatChange>(&s, "RepeatChange");
     check::<DrawEvent>(&s, "DrawEvent");
 }
 
@@ -243,6 +244,8 @@ fn brain_payloads_round_trip_with_every_field() {
     check::<PaymentBegan>(&s, "PaymentBegan");
     check::<PaymentSeen>(&s, "PaymentSeen");
     check::<PaymentEnded>(&s, "PaymentEnded");
+    check::<RepeatsNow>(&s, "RepeatsNow");
+    check::<RepeatFound>(&s, "RepeatFound");
 }
 
 #[test]

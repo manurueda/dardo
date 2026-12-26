@@ -505,6 +505,7 @@ impl Session {
                 self.payment.take();
                 Told::Paid(ended, why)
             }
+            BrainEvent::RepeatsNow(_) | BrainEvent::RepeatFound(_) => return,
             BrainEvent::SafetyStarted(check) => {
                 let Some(place) = check.target.zip(self.picture(&check)) else {
                     return;

@@ -34,6 +34,7 @@ pub mod ev {
     pub const AX_ELEMENTS: &str = "ax.elements";
     pub const MEMORY_SET: &str = "memory.set";
     pub const RECORD_SET: &str = "record.set";
+    pub const REPEAT_CHANGE: &str = "repeat.change";
     /// Only from an app with the `draw` capability.
     pub const DRAW_EVENT: &str = "draw.event";
     // brain -> client
@@ -64,6 +65,9 @@ pub mod ev {
     pub const PAYMENT_BEGAN: &str = "payment.began";
     pub const PAYMENT_SEEN: &str = "payment.seen";
     pub const PAYMENT_ENDED: &str = "payment.ended";
+
+    pub const REPEATS_NOW: &str = "repeats.now";
+    pub const REPEAT_FOUND: &str = "repeat.found";
 }
 
 pub const CLIENT_TO_BRAIN: [&str; 19] = [
@@ -85,6 +89,7 @@ pub const CLIENT_TO_BRAIN: [&str; 19] = [
     ev::AX_ELEMENTS,
     ev::MEMORY_SET,
     ev::RECORD_SET,
+    ev::REPEAT_CHANGE,
     ev::DRAW_EVENT,
 ];
 pub const BRAIN_TO_CLIENT: [&str; 23] = [
@@ -111,6 +116,8 @@ pub const BRAIN_TO_CLIENT: [&str; 23] = [
     ev::PAYMENT_BEGAN,
     ev::PAYMENT_SEEN,
     ev::PAYMENT_ENDED,
+    ev::REPEATS_NOW,
+    ev::REPEAT_FOUND,
 ];
 
 /// What the apps of this repository can do: answer what accessibility lists,
@@ -458,6 +465,8 @@ pub enum BrainEvent {
     PaymentBegan(brain::PaymentBegan),
     PaymentSeen(brain::PaymentSeen),
     PaymentEnded(brain::PaymentEnded),
+    RepeatsNow(brain::RepeatsNow),
+    RepeatFound(brain::RepeatFound),
 }
 
 impl BrainEvent {
@@ -490,6 +499,8 @@ impl BrainEvent {
             ev::PAYMENT_BEGAN => BrainEvent::PaymentBegan(data(&env)?),
             ev::PAYMENT_SEEN => BrainEvent::PaymentSeen(data(&env)?),
             ev::PAYMENT_ENDED => BrainEvent::PaymentEnded(data(&env)?),
+            ev::REPEATS_NOW => BrainEvent::RepeatsNow(data(&env)?),
+            ev::REPEAT_FOUND => BrainEvent::RepeatFound(data(&env)?),
             other => return Err(format!("unknown event {other}")),
         })
     }

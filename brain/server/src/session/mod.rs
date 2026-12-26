@@ -249,6 +249,7 @@ impl Session {
             ClientEvent::MemorySet(memory) => self.planning.memory.set(&memory.text)?,
             ClientEvent::RecordSet(record) if place.terms.ours => place.services.record().keep(record.on),
             ClientEvent::RecordSet(_) => return Err("only the app of this program turns the record on".into()),
+            ClientEvent::RepeatChange(_) => return Err("nothing is done again and again yet".into()),
             ClientEvent::ClientState(state) => self.learn(state)?,
             // A client bound to one app sends that app's elements and no
             // others.

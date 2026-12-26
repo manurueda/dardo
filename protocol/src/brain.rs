@@ -423,6 +423,7 @@ pub enum ClientEvent {
     AxElements(AxElements),
     MemorySet(MemorySet),
     RecordSet(RecordSet),
+    RepeatChange(RepeatChange),
     DrawEvent(DrawEvent),
 }
 
@@ -461,6 +462,7 @@ impl ClientEvent {
             ev::AX_ELEMENTS => ClientEvent::AxElements(d(kind, data)?),
             ev::MEMORY_SET => ClientEvent::MemorySet(d(kind, data)?),
             ev::RECORD_SET => ClientEvent::RecordSet(d(kind, data)?),
+            ev::REPEAT_CHANGE => ClientEvent::RepeatChange(d(kind, data)?),
             ev::DRAW_EVENT => ClientEvent::DrawEvent(d(kind, data)?),
             other if BRAIN_TO_CLIENT.contains(&other) => return Err(format!("{other} goes brain to client")),
             other => return Err(format!("unknown event {other}")),
@@ -488,6 +490,7 @@ impl ClientEvent {
             ClientEvent::AxElements(_) => ev::AX_ELEMENTS,
             ClientEvent::MemorySet(_) => ev::MEMORY_SET,
             ClientEvent::RecordSet(_) => ev::RECORD_SET,
+            ClientEvent::RepeatChange(_) => ev::REPEAT_CHANGE,
             ClientEvent::DrawEvent(_) => ev::DRAW_EVENT,
         }
     }
@@ -895,6 +898,97 @@ pub enum Paid {
     /// It was pressed, and nobody can tell what came of that.
     #[serde(rename = "unknown")]
     Unknown,
+}
+
+/// All that Dardo does again and again for the user, the next one first. It comes as a whole, at the start and
+/// each time that something of it changes, but not while only the time goes on.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Default)]
+pub struct RepeatsNow {
+    pub all: Vec<Repeat>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub struct Repeat {
+    pub id: String,
+    /// In a few words, in the language of the user: "See whether Ada has written".
+    pub what: String,
+    pub kind: RepeatKind,
+    /// In seconds.
+    pub every: u32,
+    /// When it is due, in seconds since 1970.
+    pub next: f64,
+    pub state: RepeatState,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub until: Option<RepeatUntil>,
+    /// The app that it is about, by its bundle id.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub app: Option<String>,
+    /// What it saw there last, when that is a number or a word or two: "97 %".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seen: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum RepeatKind {
+    /// It looks whether something is so.
+    Looks,
+    /// It does something.
+    Does,
+    /// It tells them something.
+    Tells,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum RepeatState {
+    Waits,
+    /// It looks, or does it, just now.
+    Busy,
+    /// Its time has come, and something is in the way: they type or speak, the screen is locked, there is no internet.
+    Held,
+}
+
+/// When it ends by itself. Without one it goes on until they stop it.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum RepeatUntil {
+    /// Once that is so, in their words: "she writes".
+    Is(String),
+    /// In seconds since 1970.
+    At(f64),
+    /// So many times more.
+    Times(u32),
+}
+
+/// What it looked for is so, or what it was to say. The app shows it until they have seen it.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+pub struct RepeatFound {
+    pub id: String,
+    /// "Ada has written".
+    pub what: String,
+    /// Where they can see it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub app: Option<String>,
+}
+
+/// The user changed one of them with the mouse.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub struct RepeatChange {
+    pub id: String,
+    pub to: RepeatTo,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum RepeatTo {
+    /// Do it now, and count from here.
+    Now,
+    Stop,
+    /// In seconds.
+    Every(u32),
+    /// `None`: until they stop it.
+    Until(Option<RepeatUntil>),
 }
 
 /// One brain envelope as JSON text: brain frames always carry id, session and ts.

@@ -172,6 +172,12 @@ with an empty `did`), because the next one has the words of both. What another
 program asked for comes in the same way, with the name of that program in `who`.
 Show the name with the words: they are not the user's.
 
+An app that shows what is done again and again says `repeats` in its `capabilities`.
+It hears of all of them in `repeats.now`, each with the time of its next turn: count
+down to that by yourself. While a turn goes on it is `busy`. Once what one looks for
+is so, or one has something to say, `repeat.found` comes: show it until the user has
+seen it. What they change with the mouse goes back in `repeat.change`.
+
 A line that `sends` is a Return or a click that sends what is written. An app that
 can read the field looks whether the text has left it, for 0.7 s at most, or for 5 s
 while a browser is on its way to another page. It answers `still_there` when it has
