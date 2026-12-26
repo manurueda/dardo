@@ -91,7 +91,7 @@ Dites « quand je dis mail, ouvre mes mails ». Ensuite, « mail » suff
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/fr/home-dark.webp"><img src="../../assets/readme/fr/home-light.webp" alt="Votre voix reste sur votre Mac." width="830"></picture>
 
-Un modèle sur votre Mac la transforme en texte. Claude reçoit les mots, et une image de l’écran quand il en a besoin. Dans l’app au premier plan, les champs pour les mots de passe, les cartes et les codes y sont noirs.
+Un modèle sur votre Mac la transforme en texte. Claude reçoit les mots, et une image de l’écran quand il en a besoin. Sur cette image, les champs pour les mots de passe, les cartes et les codes sont noirs dans l’app au premier plan.
 
 ### Le reste tient dans un petit panneau
 
@@ -358,7 +358,7 @@ Un texte à l’écran peut tromper l’agent qui le lit. Ne laissez pas Dardo s
 - Il fait ce que vous demandez, sans demander confirmation.
 - Ce que vous n’avez pas mentionné, il l’annonce, et il attend trois secondes. Dites « annuler », cliquez sur ce mot ou appuyez sur Esc.
 - **L’argent** attend votre « oui, effectue le paiement », tout le temps qu’il vous faut pour trouver votre carte.
-- **Les messages à trois personnes ou plus** attendent votre oui, un seul pour tous.
+- **Les messages à trois personnes ou plus** attendent votre oui, un seul pour tous, sauf si vous avez nommé chaque personne vous-même. « Pas à Theo » compte, à tout moment.
 - **« Je ne suis pas un robot »**, c’est à vous de le cocher. Dardo vous montre la case, vous attend, puis continue.
 - Trois interrupteurs disent ce qu’il peut faire sans demander : **Send messages** (envoyer des messages) est activé, **Pay** et **Type passwords** (taper des mots de passe) sont désactivés.
 - Il s’arrête quand vous touchez la souris ou le clavier, sauf s’il travaille derrière vos fenêtres.

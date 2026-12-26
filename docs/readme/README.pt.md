@@ -91,7 +91,7 @@ Diga “quando eu disser e-mail, abre o meu e-mail”. Daí em diante, “e-mail
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/pt/home-dark.webp"><img src="../../assets/readme/pt/home-light.webp" alt="Sua voz fica no seu Mac." width="830"></picture>
 
-Um modelo no seu Mac transforma a voz em texto. O Claude recebe as palavras e, quando precisa, uma imagem da tela. Nela, os campos de senhas, cartões e códigos do app que está na frente ficam pretos.
+Um modelo no seu Mac transforma a voz em texto. O Claude recebe as palavras e, quando precisa, uma imagem da tela. Nela, os campos de senha, cartão e código ficam pretos no app que está na frente.
 
 ### O resto cabe em um painel pequeno
 
@@ -347,7 +347,7 @@ O Dardo fala com estes três, e com mais ninguém:
 - **GitHub**, uma vez por hora e quando você abre o painel do Dardo: para ver se há uma versão mais nova.
 - **Hugging Face**, uma vez: para o modelo de voz.
 
-A sua voz fica no seu Mac. Não há estatísticas. Os campos de senhas, cartões e códigos do app que está na frente ficam pretos nas imagens e nunca são lidos. [A referência](../../docs/REFERENCE.md#privacy-in-detail) (em inglês) conta tudo.
+A sua voz fica no seu Mac. Não há estatísticas. No app que está na frente, os campos de senha, cartão e código ficam pretos nas imagens e nunca são lidos. [A referência](../../docs/REFERENCE.md#privacy-in-detail) (em inglês) conta tudo.
 
 <a id="safety"></a>
 
@@ -358,7 +358,7 @@ Um texto na tela pode enganar o agente que o lê. Não deixe o Dardo sozinho com
 - Ele faz o que você pede sem pedir confirmação.
 - O que você não mencionou, ele anuncia, e espera três segundos. Diga “cancela”, clique nessa palavra ou aperte Esc.
 - **O dinheiro** espera o seu “sim, confirma o pagamento”, pelo tempo que você precisar para achar o cartão.
-- **Mensagens para três pessoas ou mais** esperam um único sim, que vale para todas.
+- **Mensagens para três pessoas ou mais** esperam um único sim, que vale para todas, a não ser que você tenha dito o nome de cada uma. “Para o Theo não” vale a qualquer momento.
 - **“Não sou um robô”** é você quem marca. O Dardo mostra a caixinha, espera por você e continua.
 - Três interruptores dizem o que ele pode fazer sem perguntar: **Send messages** (enviar mensagens) está ligado, **Pay** e **Type passwords** (digitar senhas) estão desligados.
 - Ele para quando você toca no mouse ou no teclado, a não ser que esteja trabalhando atrás das suas janelas.
