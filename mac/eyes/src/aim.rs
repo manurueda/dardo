@@ -13,7 +13,7 @@ use crate::camera::{Camera, Live, Refused};
 use crate::closed::{Closed, seen_of};
 use crate::pixels::windows_in;
 use crate::plan::{Subject, View, display_of, windows_of};
-use crate::seen::Sight;
+use crate::seen::{Lost, Sight};
 
 /// From one change to the next while there is always another one: each costs
 /// pictures.
@@ -267,7 +267,7 @@ impl<C: Camera> Aim<C> {
         }
         // Its name can be found again. Its process id would be somebody else.
         let is_by_name = matches!(&self.sight, Sight::App(name) if process_id(name).is_none());
-        Err(End::lost("capture stopped: the target app exited", is_by_name))
+        Err(End::lost(Lost::AppEnded, is_by_name))
     }
 }
 

@@ -57,7 +57,7 @@ pub fn warm() {
 fn answer(words: &str, matter: Matter) {
     let line = Question {
         matter,
-        tongue: Tongue::Neither,
+        tongue: Tongue::NEITHER,
         ..Question::default()
     };
     line.reply(words, None);

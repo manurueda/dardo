@@ -786,7 +786,7 @@ mod tests {
     /// In Spanish it is a laugh, and somebody may speak that.
     #[tokio::test(start_paused = true)]
     async fn a_ja_alone_is_a_yes_where_nobody_speaks_spanish() {
-        for (tongue, is_yes) in [(Tongue::Neither, true), (Tongue::Unknown, false)] {
+        for (tongue, is_yes) in [(Tongue::NEITHER, true), (Tongue::UNKNOWN, false)] {
             let (client, _app) = client();
             client.tongue.set(tongue);
             let (answer, ()) = join(client.confirm(Some(7), "press cmd+q".into(), false), async {

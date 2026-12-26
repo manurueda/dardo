@@ -919,6 +919,12 @@ async fn at_once_the_model_looks_twice_at_what_they_said_not_to_do() {
             [sends, sends, deletes],
             ["asked"; 3],
         ),
+        (
+            Asks::AtOnce,
+            "schreib Ana, aber frag mich vorher",
+            [sends, sends, deletes],
+            ["asked"; 3],
+        ),
         // While they have the time to say no, what they named waits for a yes, and that ends it.
         (
             Asks::Announces,
@@ -964,6 +970,8 @@ async fn yes_to_all_ends_the_questions() {
             "ordena el escritorio\nsí a todo",
             "tidy up, and don't ask me again",
             "tidy up\nno, wait\nstop asking me",
+            "räum den Schreibtisch auf\nja zu allem",
+            "机を片付けて\nもう確認しないで",
         ] {
             let became = becomes(&desk, AskedFor::in_words(words), &[deletes, pays, changes]).await;
             assert_eq!(became, [goes, "asked", "asked"], "{words}: {asks:?}");
@@ -1804,7 +1812,7 @@ async fn the_card_of_a_payment_says_which_program_wants_it() {
         (
             by_a_program.clone().in_the_tongue_of("paga la factura"),
             "Pagar 18,40 €",
-            Some("Lo pide Claude Code"),
+            Some("Claude Code lo pide"),
         ),
         (
             by_a_program.in_the_tongue_of("pay the bill"),

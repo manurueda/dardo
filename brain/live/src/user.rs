@@ -4,7 +4,7 @@
 use std::mem::{replace, take};
 use std::rc::Rc;
 
-use dardo_gate::{Matter, Question, is_an_answer, to_pay};
+use dardo_gate::{Matter, Question, asks_first, is_an_answer, to_pay};
 use dardo_kernel::SpeechError;
 use dardo_speech::{is_mute, is_stop, may_be_for_dardo};
 use dardo_text::answers::ToSay;
@@ -119,9 +119,8 @@ impl User {
         }
         self.show_words(true);
         if let Err(problem) = &self.said {
-            let problem = problem.to_string();
-            self.desk.note(Note::NotHeard(&problem));
-            self.desk.tell(News::Says(problem));
+            self.desk.note(Note::NotHeard(&problem.to_string()));
+            self.desk.tell(News::Says(problem.told(&tongue.texts().hearing)));
         }
         // What the model hears is no yes to the line of a job, so it does not go
         // by itself any more. A stop ends all.
@@ -206,7 +205,8 @@ impl User {
 /// One alone that answers nothing and asks for nothing.
 fn is_a_word_for_nobody(words: &str) -> bool {
     let is_one = words.split_whitespace().nth(1).is_none() && !words.contains(char::is_numeric);
-    is_one && !is_an_answer(words) && !is_stop(words) && !is_mute(words)
+    // A whole sentence is one word where nobody writes spaces: "先问我".
+    is_one && !is_an_answer(words) && !is_stop(words) && !is_mute(words) && !asks_first(words)
 }
 
 /// Whether one word that nobody understood may have been an answer to that. A list of
@@ -225,18 +225,16 @@ fn not_that(line: &Question, words: &str, tongue: Tongue) -> Option<String> {
     if line.says_too_little(words) || is_money && line.by_itself {
         return None;
     }
-    let heard = tongue.quote(words.trim_matches(|c: char| !c.is_alphanumeric()));
+    let texts = tongue.texts();
+    let heard = texts.writing.quoted(words.trim_matches(|c: char| !c.is_alphanumeric()));
     let &ToSay {
         yes, no, done, leave, ..
     } = tongue.to_say();
-    let or = |yes: &str, no: &str| {
-        let no = lower(no);
-        tongue.pick([format!("{yes} or {no}?"), format!("¿{yes} o {no}?")])
-    };
+    let or = |yes: &str, no: &str| texts.asks.yes_or_no(&lower(no), yes);
     let which = match line.matter {
         Matter::Money => to_pay(tongue),
         Matter::Theirs => or(done, leave),
         Matter::Line | Matter::Messages { .. } => or(yes, no),
     };
-    Some(format!("{} {heard}. {which}", tongue.pick(["I heard", "He oído"])))
+    Some(texts.asks.heard(&heard, &which))
 }

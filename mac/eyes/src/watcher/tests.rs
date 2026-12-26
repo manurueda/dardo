@@ -1165,10 +1165,7 @@ fn a_display_that_changes_is_measured_again_and_one_that_goes_away_is_lost() {
     assert!(stage.shots().is_empty(), "its places would be wrong");
     stage.desk.have_displays(&[SECOND]);
     let end = stage.look(2.2).unwrap_err();
-    assert_eq!(
-        end,
-        End::lost("Screen capture failed. Quit and open Dardo again.", true)
-    );
+    assert_eq!(end, End::lost(Lost::Failed, true));
 
     let mut stage = Stage::of(Sight::Screen(Some(2)));
     stage.look(0.0).unwrap();
@@ -1221,22 +1218,19 @@ fn an_app_gets_a_moment_to_show_its_window() {
     let mut stage = Stage::of(Sight::App("Mail".into()));
     stage.desk.close_window(1);
     stage.look(4.9).unwrap();
-    let end = End::lost("Show the shared app's window", true);
-    assert_eq!(stage.look(5.0), Err(end));
+    assert_eq!(stage.look(5.0), Err(End::lost(Lost::NoWindow, true)));
 }
 
 #[test]
-fn a_capture_that_cannot_start_says_what_would_help() {
+fn a_capture_that_cannot_start_says_why() {
     for sight in [Sight::Screen(None), Sight::App("Mail".into())] {
         let start = |refuses| {
             let mut stage = Stage::of(sight.clone());
             stage.camera().refuses = Some(refuses);
             stage.look(0.0).unwrap_err()
         };
-        let permission = End::lost("Check Screen Recording permission", false);
-        assert_eq!(start(Refused::NotAllowed), permission);
-        let failed = End::lost("Screen capture failed. Quit and open Dardo again.", true);
-        assert_eq!(start(Refused::Failed), failed);
+        assert_eq!(start(Refused::NotAllowed), End::lost(Lost::NotAllowed, false));
+        assert_eq!(start(Refused::Failed), End::lost(Lost::Failed, true));
     }
     let mut stage = Stage::app();
     stage.camera().refuses = Some(Refused::NotAllowed);
@@ -1266,13 +1260,13 @@ fn nothing_of_an_app_leaves_once_it_has_ended() {
         is_new: true,
     };
     let end = stage.take(0.1, picture).unwrap_err();
-    assert!(matches!(end, End::Lost { why, .. } if why.contains("the target app exited")));
+    assert_eq!(end, End::lost(Lost::AppEnded, true));
     assert!(stage.told().is_empty());
 }
 
 #[test]
 fn an_app_that_ended_is_not_looked_for_again() {
-    let gone = |again| Err(End::lost("capture stopped: the target app exited", again));
+    let gone = |again| Err(End::lost(Lost::AppEnded, again));
     // A name can come back; a process id would be somebody else.
     for (name, again) in [("Mail", true), ("42", false)] {
         let mut stage = Stage::of(Sight::App(name.into()));
@@ -1282,7 +1276,7 @@ fn an_app_that_ended_is_not_looked_for_again() {
         stage.desk.open_app(APP, "Mail", "com.example.mail");
         stage.desk.open_window(1, APP, ON_FIRST);
         assert_eq!(stage.look(1.1), gone(again), "not even with the same id");
-        let end = Event::Ended(End::lost("capture stopped: gone", true));
+        let end = Event::Ended(End::lost(Lost::Stopped("It is gone.".into()), true));
         assert_eq!(stage.take(1.2, end), gone(again), "that is why the stream ended");
     }
 }
@@ -1290,6 +1284,6 @@ fn an_app_that_ended_is_not_looked_for_again() {
 #[test]
 fn a_stream_that_ends_says_why() {
     let mut stage = Stage::screen();
-    let end = || End::lost("capture stopped: by the user", false);
+    let end = || End::lost(Lost::Stopped("By the user.".into()), false);
     assert_eq!(stage.take(1.0, Event::Ended(end())), Err(end()));
 }

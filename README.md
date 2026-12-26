@@ -329,7 +329,7 @@ Of the open models in Ollama, Dardo prefers `qwen3-vl:4b-instruct`. Nobody has m
 
 **Does it listen to everybody in the room?** Yes. It cannot tell your voice from another one. Mute it when others talk: press Control twice. It finishes what it is doing, and when you come back within half an hour it still knows what you were talking about.
 
-**Which languages does it understand?** Fourteen: English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Greek, Arabic, Vietnamese, Chinese, Japanese and Korean. Short orders, “yes”, “no” and “stop” need no Claude in any of them. I speak English and Spanish to it all day. The other twelve have only heard [the voices of a computer](BENCHMARKS.md#short-orders-in-other-languages), so tell me how it does with yours. Its windows are in English or Spanish: as your Mac is, or as you choose in the settings.
+**Which languages does it understand?** Fourteen: English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Greek, Arabic, Vietnamese, Chinese, Japanese and Korean. Short orders, “yes”, “no” and “stop” need no Claude in any of them. I speak English and Spanish to it all day. The other twelve have only heard [the voices of a computer](BENCHMARKS.md#short-orders-in-other-languages), so tell me how it does with yours. Its windows are in 50 languages: as your Mac is, or as you choose in the settings.
 
 **Does it remember me?** What you tell it to: “remember that my terminal is Ghostty”. “What do you remember about me?” tells you all of it, and “forget everything” takes it away. It is in a file on your Mac, and Claude reads it with what you say. It allows nothing: paying still waits for you.
 

@@ -20,9 +20,10 @@ pub(super) fn choose(model: &SpeechModel, set: &str, env: &Env) -> Vec<&'static 
 /// What the user is told things in, where no app asks their computer for it.
 pub fn tongue_of(config: &Config) -> Tongue {
     let chosen = chosen(&config.stt_language, &config.env);
+    let languages: Vec<String> = of_this_computer().collect();
     match chosen.into_iter().find(|one| !one.is_empty()) {
-        Some(one) => Tongue::first_of(&[one.to_owned()]),
-        None => Tongue::first_of(&of_this_computer().collect::<Vec<_>>()),
+        Some(one) => Tongue::chosen(one, &languages),
+        None => Tongue::first_of(&languages),
     }
 }
 
@@ -61,10 +62,12 @@ mod told {
             };
             tongue_of(&config)
         };
-        assert_eq!(of("fr", "de-DE"), Tongue::Other(Language::French));
-        assert_eq!(of("", "de-DE"), Tongue::Other(Language::German));
-        assert_eq!(of("es", ""), Tongue::OnlySpanish);
-        assert_eq!(of("sv", ""), Tongue::Neither);
+        // How it is written where they live is what their computer says of it.
+        let chosen = |one| Tongue::chosen(one, &of_this_computer().collect::<Vec<_>>());
+        assert_eq!(of("fr", "de-DE"), chosen("fr"));
+        assert_eq!(of("", "de-DE"), chosen("de-DE"));
+        assert_eq!(of("es", ""), chosen("es"));
+        assert_ne!(of("sv", ""), of("fr", ""));
     }
 }
 
