@@ -45,3 +45,6 @@ pub use reach::{MIN_SCROLLED, Reach};
 pub use stream::Stream;
 pub use table::{ElementTable, MAX_ELEMENTS};
 pub use tables::Tables;
+
+/// Names one line that went to the app, for as long as the session lives.
+pub type LineId = u64;

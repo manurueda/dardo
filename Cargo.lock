@@ -1009,6 +1009,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "dardo-undo"
+version = "0.0.0"
+dependencies = [
+ "dardo-lines",
+ "futures-util",
+ "serde",
+]
+
+[[package]]
 name = "dardo-update"
 version = "0.0.0"
 dependencies = [

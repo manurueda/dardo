@@ -20,6 +20,7 @@ members = [
   "brain/kernel",
   "brain/http",
   "brain/picture",
+  "brain/undo",
   "brain/gate",
   "brain/decide",
   "brain/models",
@@ -56,6 +57,7 @@ dardo-protocol = { path = "protocol" }
 # Without the engine for speech models: a program that listens asks for it.
 dardo = { path = "brain/cli", default-features = false }
 dardo-gate = { path = "brain/gate" }
+dardo-undo = { path = "brain/undo" }
 dardo-text = { path = "brain/text" }
 dardo-language = { path = "brain/language" }
 dardo-translate = { path = "brain/translate" }
