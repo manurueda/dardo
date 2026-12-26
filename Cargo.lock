@@ -872,6 +872,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "dardo-repeat"
+version = "0.0.0"
+dependencies = [
+ "dardo-protocol",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dardo-server"
 version = "0.0.0"
 dependencies = [

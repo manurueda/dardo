@@ -27,6 +27,7 @@ members = [
   "brain/planner",
   "brain/live",
   "brain/realtime",
+  "brain/repeat",
   "brain/server",
   "brain/cli",
   "mac/app",
@@ -72,6 +73,7 @@ dardo-server = { path = "brain/server" }
 dardo-data = { path = "brain/data" }
 dardo-instant = { path = "brain/instant" }
 dardo-realtime = { path = "brain/realtime" }
+dardo-repeat = { path = "brain/repeat" }
 dardo-app = { path = "mac/app" }
 dardo-eyes = { path = "mac/eyes" }
 dardo-hands = { path = "mac/hands" }
