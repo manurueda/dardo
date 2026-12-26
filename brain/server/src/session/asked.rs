@@ -761,7 +761,6 @@ impl Works {
 /// Its lines, and what they are for on the list of all that they want.
 impl Asked {
     /// For a conversation. `work`: the list that it works from, if there is one. `notes`: whoever counts.
-    #[cfg_attr(not(test), expect(dead_code, reason = "no hand works from the list yet"))]
     pub fn new(work: Option<Rc<dyn Work>>, notes: Rc<dyn Notes>) -> Asked {
         let works = Works {
             list: work,

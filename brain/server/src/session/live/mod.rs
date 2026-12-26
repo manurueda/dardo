@@ -8,15 +8,17 @@ use std::rc::Rc;
 
 use dardo_kernel::config::split_spec;
 use dardo_kernel::egress::{self, ON_DEVICE_SPEECH};
+use dardo_kernel::noted::NoNotes;
 use dardo_kernel::redact::redact;
 use dardo_kernel::speech::Samples;
 use dardo_kernel::{Config, Job};
-use dardo_list::Keeper;
+use dardo_list::{Keeper, Work};
 use dardo_live::{Finder, Listed};
 use dardo_protocol::brain::LiveState;
 use dardo_protocol::{Label, ev};
 use dardo_text::text::{prefix, squash};
 
+use super::asked::Asked;
 use super::desk::LiveDesk;
 use super::planning::Planning;
 use super::spoken::Spoken;
@@ -171,11 +173,13 @@ impl LiveMode {
         // Claude Code points by itself, in the screenshot that it gets when
         // something was not found.
         let pointer = (!egress::gets_words(spec)).then_some(&place.config.grounder);
+        // With it each line knows what it is for, and whether they have finished.
+        let list = self.list_for(spec).map(|list| list.keeper as Rc<dyn Work>);
         let desk = LiveDesk {
             place: place.clone(),
             planning: self.planning.clone(),
             turn: None,
-            asked: Rc::default(),
+            asked: Asked::new(list, Rc::new(NoNotes)).into(),
             spoken: Spoken::new(place.clone(), Trace::default()).into(),
             live: Rc::downgrade(self),
         };

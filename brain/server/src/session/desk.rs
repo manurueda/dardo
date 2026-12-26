@@ -35,6 +35,7 @@ use super::reported::name;
 use super::shortcuts::{self, Lesson};
 use super::spoken::Spoken;
 use super::to_do;
+use super::undo::in_words;
 use super::working::Working;
 use super::workplace::{Workplace, needs_an_app};
 
@@ -188,8 +189,11 @@ impl Desk for LiveDesk {
                 self.spoken.trace().tells(&text);
                 self.place.says(text);
             }
-            // Without a list nothing goes back.
-            News::Undone(_) => {}
+            News::Undone(taken) => {
+                if let Some(words) = in_words(&taken, self.tongue()) {
+                    self.tell(News::Says(words.into()));
+                }
+            }
             // It is about the question that waits, so what they say next is to that.
             News::NotThat(text) => {
                 self.asked.told(&text);

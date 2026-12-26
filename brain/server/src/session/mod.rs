@@ -35,7 +35,6 @@ mod to_do;
 mod tokens;
 mod told_in;
 mod trace;
-#[allow(dead_code, reason = "the hand that works from the list will call it")]
 mod undo;
 mod unheard;
 mod waiting;
