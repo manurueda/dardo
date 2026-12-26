@@ -613,6 +613,33 @@ mod tests {
         );
     }
 
+    /// The app shows nothing of what it cannot check. Whoever cannot leave that either is locked in: nothing that they
+    /// said for three minutes was done, and another app would have ended it.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn what_gets_them_out_of_there_waits_for_no_picture() {
+        let (world, desk) = live().await;
+        world.place.screen.held(Some("a password".into())).unwrap();
+        desk.tell(heard("Open Mail", true));
+        let ways_out = [
+            "open \"Mail\"",
+            "tab \"Inbox\"",
+            "press cmd+l",
+            "press cmd+tab",
+            "press escape",
+        ];
+        for line in ways_out {
+            assert!(desk.take_turn().unwrap().act(line).await.unwrap().ran(), "{line}");
+        }
+        assert_eq!(world.app.lines(), ways_out);
+        for line in ["click 10 10", "press return", "scroll 10 10 down"] {
+            let refusal = desk.take_turn().unwrap().act(line).await.unwrap_err();
+            assert!(
+                refusal.contains("a password") && refusal.contains("open, tab"),
+                "{line}: {refusal}"
+            );
+        }
+    }
+
     /// The runner notes only what it had.
     #[tokio::test(flavor = "local", start_paused = true)]
     async fn a_line_that_could_not_even_begin_says_why() {

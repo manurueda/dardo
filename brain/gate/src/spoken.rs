@@ -63,11 +63,13 @@ const NAMES: [(&str, &str); 20] = [
         "(?:files?|folders?|documents?|docs?|pdfs?|photos?|pictures?|images?|screenshots?|videos?|recordings?|movies?|\
          songs?|music|albums?|playlists?|notes?|e-?mails?|messages?|contacts?|calendars?|bookmarks?|tabs?|apps?|\
          settings|data|calls?|chats?|domains?|repos?|repository|projects?|code|versions?|slides?|\
-         presentations?|spreadsheets?|sheets?|reports?|tasks?|issues?|books?|ownership|\
+         presentations?|spreadsheets?|sheets?|reports?|tasks?|issues?|books?|ownership|licen[cs]es?|devices?|history|\
+         workspaces?|channels?|sites?|profiles?|numbers?|e?sims?|\
          archivos?|ficheros?|carpetas?|documentos?|fotos?|imagen(?:es)?|capturas?|grabacion(?:es)?|peliculas?|\
          cancion(?:es)?|musica|notas?|correos?|mensajes?|contactos?|calendarios?|aplicacion(?:es)?|datos|copias?|\
          ajustes|llamadas?|dominios?|repositorios?|proyectos?|codigo|version(?:es)?|diapositivas?|\
-         presentacion(?:es)?|hojas?|informes?|tareas?|libros?)",
+         presentacion(?:es)?|hojas?|informes?|tareas?|libros?|propiedad|titularidad|licencias?|dispositivos?|historial|\
+         canal(?:es)?|sitios?|perfil(?:es)?|numeros?)",
     ),
     ("{taxi}", "(?:taxi|cab|uber|cabify|lyft|ride)"),
     // Whoever books or gets one of these pays for it. A table, an appointment and a room to

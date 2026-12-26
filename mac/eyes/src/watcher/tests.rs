@@ -17,7 +17,7 @@ use crate::camera::Refused;
 use crate::camera::testing::FakeCamera;
 use crate::pixels::testing::Drawing;
 use crate::plan::Subject;
-use crate::secrets::testing::{FakeLooker, found_behind};
+use crate::secrets::testing::{FakeLooker, found_behind, found_in_front};
 use crate::secrets::{Focus, Page};
 use crate::seen::Sight;
 
@@ -576,7 +576,7 @@ fn password_fields_are_black() {
     stage.focus(Focus::Password(Rect::new(-220.0, 45.0, 20.0, 12.0)));
     let half_off = Rect::new(-250.0, 80.0, 20.0, 15.0);
     stage
-        .take(0.0, Event::Found(Found::Fields(APP, vec![half_off]), stage.start))
+        .take(0.0, Event::Found(found_in_front(APP, &[half_off]), stage.start))
         .unwrap();
     stage.change(0.1, WHITE);
     let shot = stage.shots().remove(0);
@@ -595,7 +595,7 @@ fn a_field_of_an_app_behind_is_black_from_the_first_picture() {
     stage.look(0.0).unwrap();
     assert_eq!(stage.watcher.looker.given_out(), ["scan 9", "scan 42 behind"]);
     let field = found_behind(APP, Rect::new(-220.0, 60.0, 40.0, 20.0), &stage.desk.windows());
-    for found in [Found::Fields(FRONT, vec![]), field.clone()] {
+    for found in [found_in_front(FRONT, &[]), field.clone()] {
         stage.take(0.05, Event::Found(found, stage.start)).unwrap();
     }
     stage.change(0.1, WHITE);
@@ -610,7 +610,7 @@ fn a_field_of_an_app_behind_is_black_from_the_first_picture() {
             let light = [0, 90][seconds % 2];
             now.fill(Area { x, y: 20, w: 20, h: 20 }, light);
             stage.picture(seconds as f64, now, true);
-            for found in [Found::Fields(FRONT, vec![]), field.clone()] {
+            for found in [found_in_front(FRONT, &[]), field.clone()] {
                 stage
                     .take(seconds as f64 + 0.1, Event::Found(found, stage.start))
                     .unwrap();
@@ -722,17 +722,37 @@ fn a_page_that_turns_out_harmless_is_shown_at_once() {
     stage.change(0.1, WHITE);
     let start = stage.start;
     let found = |page: &Handle, found| Event::Found(Found::InPage(page.clone(), found), start);
-    stage.take(0.2, found(&page, Page::HasPassword)).unwrap();
+    let clean = || Page::Known(vec![]);
+    stage.take(0.2, found(&page, Page::Unknown)).unwrap();
     assert_eq!(stage.next(), 1.1, "a new picture would be held too");
-    stage.take(0.3, found(&page, Page::Clean)).unwrap();
+    stage.take(0.3, found(&page, clean())).unwrap();
     assert_eq!(stage.next(), 0.3);
     stage.look(0.3).unwrap();
-    stage.take(0.32, found(&page, Page::Clean)).unwrap();
+    stage.take(0.32, found(&page, clean())).unwrap();
     assert_eq!(stage.next(), 5.3, "one at a time");
     stage.answer(0.35, Some(white()));
     assert_eq!(stage.shots().len(), 1);
-    stage.take(0.4, found(&page, Page::Clean)).unwrap();
+    stage.take(0.4, found(&page, clean())).unwrap();
     assert_eq!(stage.next(), 1.35, "nothing is held any more");
+}
+
+/// Nobody has clicked into a page to sign in, so nobody knows which of its fields has the keys. All but its passwords
+/// can be seen.
+#[test]
+fn a_page_to_sign_in_is_shown_with_its_password_black() {
+    let page: Handle = FakeElement::new("AXWebArea").titled("Sign in");
+    let mut stage = Stage::screen();
+    stage.focus(Focus::Page(page.clone()));
+    stage.change(0.1, WHITE);
+    assert!(stage.shots().is_empty(), "nobody has looked where they are");
+    let passwords = Page::Known(vec![Rect::new(-220.0, 45.0, 20.0, 12.0)]);
+    let checked = Event::Found(Found::InPage(page, passwords), stage.at(0.2));
+    stage.take(0.2, checked).unwrap();
+    stage.look(0.2).unwrap();
+    stage.answer(0.25, Some(white()));
+    let shots = stage.shots();
+    assert!(shots.len() == 1 && light(&shots[0], 60, 20) < 10);
+    assert!(light(&shots[0], 10, 100) > 200, "the rest of it is there to see");
 }
 
 /// Whoever waits for an app hears of a check later than it was done.
@@ -742,7 +762,7 @@ fn a_page_is_harmless_for_a_while_after_it_was_checked() {
     let mut stage = Stage::screen();
     stage.focus(Focus::Page(page.clone()));
     stage.change(0.05, WHITE);
-    let checked = Event::Found(Found::InPage(page, Page::Clean), stage.at(0.1));
+    let checked = Event::Found(Found::InPage(page, Page::Known(vec![])), stage.at(0.1));
     stage.take(0.9, checked).unwrap();
     stage.change(1.0, WHITE);
     assert_eq!(stage.shots().len(), 1);
@@ -806,12 +826,45 @@ fn a_password_field_that_is_found_later_changes_a_still_picture() {
     let mut stage = Stage::app();
     stage.change(0.1, WHITE);
     let field = Rect::new(-220.0, 60.0, 20.0, 12.0);
-    let found = Event::Found(Found::Fields(APP, vec![field]), stage.start);
+    let found = Event::Found(found_in_front(APP, &[field]), stage.start);
     stage.take(0.2, found).unwrap();
     stage.stillness(1.2);
     let shots = stage.shots();
     assert!(light(&shots[1], 60, 50) < 10);
     assert!(shots[1].changed.is_some());
+}
+
+/// A page has just opened, and the last picture shows the number in it. Nothing moves there any more.
+#[test]
+fn a_field_that_no_picture_knew_of_is_black_in_one_that_is_taken_at_once() {
+    let mut stage = Stage::screen();
+    stage.change(0.1, WHITE);
+    let start = stage.start;
+    let found = |is_new| {
+        let found = Found::Fields {
+            app: APP,
+            with_dots: vec![],
+            is_new,
+        };
+        Event::Found(found, start)
+    };
+    stage.take(0.3, found(false)).unwrap();
+    assert_eq!(stage.next(), 1.1, "the pictures know what is there");
+    stage.take(0.4, found(true)).unwrap();
+    assert_eq!(stage.next(), 0.4);
+    stage.watcher.looker.open = vec![Rect::new(-220.0, 60.0, 20.0, 12.0)];
+    stage.wake(0.4).unwrap();
+    stage.take(0.42, found(true)).unwrap();
+    assert_eq!((stage.asked(), stage.next()), (vec![0.4], 5.4), "one at a time");
+    stage.answer(0.45, Some(white()));
+    let shots = stage.shots();
+    assert_eq!(shots.len(), 2);
+    assert!(light(&shots[0], 60, 50) > 200 && light(&shots[1], 60, 50) < 10);
+    // The same while pictures are held.
+    stage.focus(Focus::Unsure(Hold::NoBounds));
+    stage.change(0.5, WHITE);
+    stage.take(0.6, found(true)).unwrap();
+    assert_eq!(stage.next(), 0.6);
 }
 
 /// The upper left quarter of the first display.

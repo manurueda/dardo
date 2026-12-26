@@ -34,18 +34,22 @@ const NO_MEMORY: &str = "nothing can be kept here: the user has turned that off 
 const A_SECRET: &str = "a password, a code, a key or the number of a card is never kept: tell them so";
 const NOT_THEIRS: &str = "Only what they said themselves is kept, and nothing that stands on the screen or in a \
                           file. A number, an address, a name and a \"no\" stay as they said them: write it in \
-                          their words";
+                          their words. If they want something kept that they have not said, ask them whether to \
+                          remember it, with all of it in the question: a yes to that makes it theirs";
 const NOT_ASKED: &str = "the user did not ask to remember that: ask them whether to. Without that only a whole \
                          sentence that they have just said about themselves is kept, or what has their \"always\" or \
                          \"never\" in it";
 const STAYS: &str = "stays: the user did not say that it is to be forgotten, or no longer so";
 const NO_ROOM: &str = "there is no room for more: ask them what may go";
+/// Who wants all of it forgotten means that, too, and only they can delete it.
+const IN_THE_HISTORY: &str = "What they asked for lately is still in the history: open \"Dardo's history\" shows it, \
+                              and a button under it deletes all of it. Tell them.";
 
 /// Before one of these stands what a sentence is about: "mi terminal es".
 const IS: [&str; 6] = ["es", "son", "esta", "estan", "is", "are"];
-/// Whose or which it is says nothing.
-const WHOSE: [&str; 12] = [
-    "mi", "mis", "tu", "tus", "el", "la", "los", "las", "my", "your", "the", "our",
+/// Whose or which it is says nothing. A model that writes of them says "su".
+const WHOSE: [&str; 15] = [
+    "mi", "mis", "tu", "tus", "su", "sus", "el", "la", "los", "las", "my", "your", "their", "the", "our",
 ];
 /// In words: "terminal", "correo del trabajo". What is longer is about more than one
 /// thing.
@@ -101,9 +105,10 @@ pub fn keep(config: &Config, what: &str, instead: Option<&str>, said: &Theirs) -
             Some(words) => Some(the_one(words, all).map_err(|why| format!("{why}. {}", listed(all)))?),
             None => None,
         };
-        // That one they have said, too.
+        // That one they have said, too, and they have read what they said yes to.
         let before = gone.map_or("", |at| &all[at]);
-        let strange = not_theirs(&what, &format!("{}\n{before}", said.all), &apps);
+        let offered = Some(&*said.yes_to).filter(|it| offers_to_keep(it)).unwrap_or_default();
+        let strange = not_theirs(&what, &format!("{}\n{before}\n{offered}", said.all), &apps);
         if !strange.is_empty() {
             return Err(format!("the user did not say {strange:?}. {NOT_THEIRS}"));
         }
@@ -187,7 +192,7 @@ pub fn forget(own: &Remembered, words: &str, said: &Theirs) -> Result<String, St
 pub async fn forget_all(place: &Workplace, turn: &Turn) -> Result<String, String> {
     let own = &place.config.remembered;
     if own.list().ok_or(NO_MEMORY)?.is_empty() {
-        return Ok("ok, there was nothing".into());
+        return Ok(format!("ok, there was nothing. {IN_THE_HISTORY}"));
     }
     let question = place.texts().asks.forget_all.to_owned();
     let reply = place.client.confirm(None, question, false);
@@ -195,7 +200,7 @@ pub async fn forget_all(place: &Workplace, turn: &Turn) -> Result<String, String
         return Err("they did not say yes to that, so all of it stays".into());
     }
     own.change(Vec::clear);
-    Ok("ok".into())
+    Ok(format!("ok. {IN_THE_HISTORY}"))
 }
 
 /// For a model that works for them. Another program that `asked` would hear from it how
@@ -368,6 +373,52 @@ mod tests {
             let config = keeps(&[]);
             assert_eq!(keep(&config, "Mi terminal es Ghostty", None, &said), Ok("ok".into()));
         }
+    }
+
+    /// He said his date, "eso te lo guardas en tu memoria", and it was refused twice.
+    #[test]
+    fn a_date_that_they_told_it_to_save_is_kept() {
+        for (said, what) in [
+            (
+                "nací el 3 de marzo de 1990, eso te lo guardas en tu memoria",
+                "Su fecha de nacimiento es el 3 de marzo de 1990",
+            ),
+            (
+                "I was born on 3 March 1990, save that in your memory",
+                "Their date of birth is 3 March 1990",
+            ),
+        ] {
+            let config = keeps(&[]);
+            assert_eq!(
+                keep(&config, what, None, &Theirs::request(said)),
+                Ok("ok".into()),
+                "{said}"
+            );
+        }
+        // It follows what they said before, on a line of its own.
+        let config = keeps(&[]);
+        let said = after_that([
+            "mi fecha de nacimiento es 3 de marzo de 1990",
+            "eso te lo guardas en tu memoria",
+        ]);
+        let what = "Mi fecha de nacimiento es el 3 de marzo de 1990";
+        assert_eq!(keep(&config, what, None, &said), Ok("ok".into()));
+    }
+
+    /// Their number stands on the page, and they have never said it.
+    #[test]
+    fn what_they_were_asked_to_keep_is_theirs_with_their_yes() {
+        let what = "Mi número es 600 111 222";
+        let config = keeps(&[]);
+        let why = keep(&config, what, None, &Theirs::request("guarda mi número")).unwrap_err();
+        assert!(why.starts_with("the user did not say [\"600\", \"111\", \"222\"]. ") && why.contains("ask them"));
+        // They were asked something else, or about another one.
+        for asked in ["¿Lo mando al 600 111 222?", "¿Guardo tu número, 600 111 223?"] {
+            assert!(keep(&config, what, None, &yes_to(asked, "guarda mi número")).is_err());
+        }
+        let said = yes_to("¿Guardo que tu número es el 600 111 222?", "guarda mi número");
+        assert_eq!(keep(&config, what, None, &said), Ok("ok".into()));
+        assert_eq!(kept(&config), [what]);
     }
 
     /// Whatever it says there, and also while they want something else remembered.

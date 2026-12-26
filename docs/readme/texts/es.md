@@ -170,7 +170,7 @@ Pagar
 «Paga la factura del agua»
 
 ## say.pay.1.does
-Va allí, te dice lo que cuesta y espera a que digas «sí, paga»
+Va allí, te dice lo que cuesta y espera a que digas «sí, confirma el pago»
 
 ## say.stop
 Parar
@@ -329,7 +329,7 @@ Total
 Pagar
 
 ## pay.text
-Te dice lo que cuesta y a quién va, y espera. Solo paga si dices «sí, paga», porque un «sí» a secas podría ser para otra persona de la habitación. ¿Te sobra la pregunta? Activa **Pagar** en los ajustes, y lo que le hayas pedido comprar sale a los tres segundos. Si no sabe si un pago ha salido bien, pregunta antes de volver a pagar.
+Te dice lo que cuesta y a quién va, y espera. Solo paga si dices «sí, confirma el pago», porque un «sí» a secas podría ser para otra persona de la habitación. ¿Te sobra la pregunta? Activa **Pagar** en los ajustes, y lo que le hayas pedido comprar sale a los tres segundos. Si no sabe si un pago ha salido bien, pregunta antes de volver a pagar.
 
 ## word.title
 Basta una palabra.
@@ -804,7 +804,7 @@ Un texto en la pantalla puede engañar al agente que lo lee. No dejes a Dardo so
 
 - Hace lo que le pides sin volver a preguntar.
 - Lo que no has mencionado lo anuncia, y espera tres segundos. Di «cancela», haz clic en esa palabra o pulsa Esc.
-- **El dinero** espera a tu «sí, paga», todo lo que tardes en encontrar la tarjeta.
+- **El dinero** espera a tu «sí, confirma el pago», todo lo que tardes en encontrar la tarjeta.
 - **Los mensajes a tres personas o más** esperan un solo sí para todos, salvo que las hayas nombrado tú a todas. «A Teo no» cuenta en cualquier momento.
 - **«No soy un robot»** lo marcas tú. Dardo te enseña la casilla, te espera y sigue.
 - Tres interruptores dicen qué puede hacer sin preguntarte: **Enviar mensajes** está activado, y **Pagar** y **Escribir contraseñas**, no.

@@ -16,6 +16,7 @@ use super::*;
 
 mod by_name;
 mod calls;
+mod known;
 mod language;
 mod paid;
 mod pays;
@@ -304,6 +305,33 @@ async fn a_no_that_is_said_with_the_keys_held_is_heard_at_once() {
         "and not that it is busy"
     );
     assert!(world.app.lines().is_empty());
+}
+
+/// The card said that a step had not worked.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn who_ends_a_job_with_a_no_reads_that_they_said_it() {
+    for (words, answer, told) in [
+        ("tidy up", Some("no"), "You said no."),
+        ("ordena el correo", Some("no"), "Dijiste que no."),
+        ("tidy up", None, "You were asked, and did not answer."),
+    ] {
+        let lines = ScriptedModel::new(["press cmd+q\n"]);
+        let world = World::with(json!({"mode": "background"}), lines, judged_by_words());
+        world.types(words, false).await;
+        assert!(world.waits().is_some(), "{words}");
+        match answer {
+            Some(no) => world.types(no, false).await,
+            // It waits for two minutes.
+            None => sleep(Duration::from_secs(150)).await,
+        }
+        assert_eq!(world.states(), [ACTIVE, STOPPED], "{words}");
+        assert_eq!(world.app.values("error", "message"), [told]);
+        assert!(world.app.lines().is_empty());
+    }
+    let (world, _) = announcing("background", ["press cmd+q\n"]);
+    world.types("tidy up", false).await;
+    world.types("no", false).await;
+    assert_eq!(world.app.values("error", "message"), ["You stopped it."]);
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
@@ -924,12 +952,12 @@ async fn vale_pays_nothing() {
     ] {
         let world = at_the_till(terms, "Pagar 41,20 €", &["click 10 10\ndone \"pagado\"\n"]);
         let asked = || world.app.values("confirm.request", "summary");
-        let first = "¿Pago 41,20 €? Di «sí, paga»";
+        let first = "¿Pago 41,20 €? Di «sí, confirma el pago»";
         world.types("paga la factura", spoken).await;
         assert_eq!(asked(), [first]);
         for words in ["vale", "Sí.", "ok"] {
             world.types(words, spoken).await;
-            let again = "Para pagar, di «sí, paga». ¿Pago 41,20 €?";
+            let again = "Para pagar, di «sí, confirma el pago». ¿Pago 41,20 €?";
             assert_eq!(asked(), [first, again], "{words}");
             assert_eq!(world.app.lines(), [""; 0], "{words}");
         }

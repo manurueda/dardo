@@ -326,7 +326,10 @@ async fn what_cannot_be_taken_back_waits_for_a_yes() {
 /// Whoever names the button has spoken of the money.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_button_that_pays_counts_down_when_it_may_pay() {
-    for (pays, asks) in [(false, "¿Hago el pago? Di «sí, paga»"), (true, "Hago el pago")] {
+    for (pays, asks) in [
+        (false, "¿Hago el pago? Di «sí, confirma el pago»"),
+        (true, "Hago el pago"),
+    ] {
         let mut terms = an_app_that_tells("drive");
         terms["pays"] = pays.into();
         terms["capabilities"].as_array_mut().unwrap().push("countdown".into());

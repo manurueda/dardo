@@ -12,11 +12,11 @@ use dardo_kernel::clock::seconds;
 use dardo_kernel::job::unless;
 use dardo_kernel::model::Space;
 use dardo_kernel::{Config, Decider, SessionClock};
-use dardo_language::Texts;
+use dardo_language::{Texts, Written};
 use dardo_lines::keys::{is_media, is_screenshot};
 use dardo_lines::{Command, Effect, Grammar, Verb, quote};
 use dardo_live::Failure;
-use dardo_planner::{ElementStore, Ended, Forecast, Journal, Parts, Runner, Settings};
+use dardo_planner::{ElementStore, Ended, Forecast, Journal, Parts, Runner, Settings, need_a_look};
 use dardo_protocol::brain::Speaker;
 use dardo_protocol::{ErrorEvent, Label, Mode, WireCommand, ev};
 use dardo_text::tongue::Tongue;
@@ -24,7 +24,7 @@ use tokio::sync::{oneshot, watch};
 use tokio::task::spawn_local;
 
 use super::Shared;
-use super::asked::{Asked, Cause};
+use super::asked::{Asked, Cause, Payments, Pressing};
 use super::asker::Heard;
 use super::board::Board;
 use super::client::Client;
@@ -55,6 +55,8 @@ pub struct Workplace {
     pub journal: Rc<dyn Journal>,
     /// What the user orders here, for the record and for an app that shows it.
     pub traces: Rc<Traces>,
+    /// What was pressed to pay here and may be paid already, whoever pressed it.
+    pub payments: Rc<Payments>,
     /// The user was told why nothing comes to the front in Background.
     pub knows_behind: Cell<bool>,
     forecast: Rc<RefCell<Forecast>>,
@@ -86,6 +88,7 @@ impl Workplace {
                 screen.hold.clone(),
                 reacts_within,
             ),
+            payments: Rc::default(),
             screen,
             board: Board::new(shared.ids.clone(), wire),
             floor: Rc::new(Floor::new(move || resting.rest(Label::Listening))),
@@ -124,6 +127,13 @@ impl Workplace {
     /// What they are told in that.
     pub fn texts(&self) -> &'static Texts {
         self.tongue().texts()
+    }
+
+    /// For what stands in the windows of the app: they look for it by the name that it has there.
+    /// Where nobody says what those are in, it is called as they speak.
+    pub fn windows(&self) -> &'static Texts {
+        let shown = *self.config.shown.lock();
+        shown.map_or_else(|| self.texts(), Written::texts)
     }
 
     pub fn show(&self, label: Label) {
@@ -230,6 +240,7 @@ impl Workplace {
             false => Some(acting::lock(&self.config.env.home())?),
         };
         let Cause { task, blind, .. } = asked.cause();
+        let pressing = Pressing::begin(&self.payments, &asked);
         let trace = turn.trace().clone();
         let (client, terms) = (self.client.clone(), self.terms.clone());
         let hands = Rc::new(RunHands::new(client, terms, self.clock, asked, trace.clone()));
@@ -251,6 +262,7 @@ impl Workplace {
         };
         Ok(Run {
             runner: Rc::new(Runner::new(task, parts)),
+            _pressing: pressing,
             turn,
             _acting: acting,
         })
@@ -284,7 +296,7 @@ impl Workplace {
         let trace = turn.trace().clone();
         // The run notes only what it had.
         let never_began = |why: &str| lines.iter().for_each(|line| trace.refused(line, why));
-        let ready = self.get_ready(turn, asked).await;
+        let ready = self.get_ready(turn, asked, lines).await;
         let run = ready.inspect_err(|refusal| never_began(&refusal.to_string()))?;
         match run.finish(unwanted, run.runner.act(lines)).await {
             (_, Some(_)) => Err(INTERRUPTED.into()),
@@ -292,8 +304,9 @@ impl Workplace {
         }
     }
 
-    async fn get_ready(&self, turn: Rc<Turn>, asked: Rc<Asked>) -> Result<Run, Refusal> {
-        if !asked.cause().blind {
+    async fn get_ready(&self, turn: Rc<Turn>, asked: Rc<Asked>, lines: &[String]) -> Result<Run, Refusal> {
+        // The app shows nothing of a page that it cannot check, and only what gets the user out of there ends that.
+        if !asked.cause().blind && need_a_look(lines, self.terms.platform) {
             unless(turn.stopped(), self.screen.fresh())
                 .await
                 .map_err(|_| INTERRUPTED)??;
@@ -385,6 +398,8 @@ pub fn acts_on_an_app(cmd: &Command) -> bool {
 /// session, and in a mode that acts not on this computer.
 pub struct Run {
     pub runner: Rc<Runner>,
+    /// It ends before the turn does: whoever has that next knows what was pressed.
+    _pressing: Pressing,
     turn: Rc<Turn>,
     _acting: Option<Acting>,
 }

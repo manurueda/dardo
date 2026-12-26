@@ -83,3 +83,19 @@ async fn hears_what_they_said_to_a_line_that_waited() {
                 press enter (not run: the one before it did not finish)";
     assert!(told.contains(&format!("{came}\n\n{HELD_BACK}\n\n")), "{told}");
 }
+
+/// Nothing on the screen waits for what is written down about them. That it is kept they hear only when it is.
+#[tokio::test(start_paused = true)]
+async fn what_it_could_not_remember_holds_nothing_back() {
+    let world = World::new();
+    let model = ScriptedModel::new([
+        "click 1 1\nremember \"My train goes at nine\"\nclick 2 2\nI will remember it.\nDONE Saved.",
+        "I keep nothing here.",
+    ]);
+    answer(&world, &model, "open the train at nine, and remember it", true).await;
+    assert_eq!(*world.desk.lines.borrow(), ["click 1 1", "click 2 2"]);
+    assert_eq!(*world.desk.news.borrow(), [says("I keep nothing here.")]);
+    let told = model.prompt(1);
+    let came = "\nremember \"My train goes at nine\" (they want no memory)\nclick 2 2 (ok)";
+    assert!(told.contains(&format!("{came}\n\n{NOT_SHOWN}\n\n")), "{told}");
+}

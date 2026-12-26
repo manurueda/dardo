@@ -162,7 +162,7 @@ async fn what_does_nothing_on_the_screen_stops_no_job() {
     for (reply, shown) in [
         (format!("DONE {long}"), Some(long)),
         (format!("answer \"{long}\"\ncircle 100 50 30\nclear"), None),
-        ("unlearn \"Figma\"\npress tab".into(), None),
+        ("tick 9\npress tab".into(), None),
     ] {
         LocalSet::new()
             .run_until(async {

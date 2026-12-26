@@ -10,7 +10,8 @@ use crate::effect::Effects;
 use crate::rows::says_ja;
 use crate::spoken::plain;
 use crate::yes_or_no::{
-    agrees, agrees_to_send, is_at_it, is_neither, lets_go, says_done, says_escape, says_to_pay, says_to_send,
+    agrees, agrees_to_send, is_at_it, is_neither, lets_go, may_say_to_pay, says_done, says_escape, says_to_pay,
+    says_to_send,
 };
 
 /// A line that waits for the user.
@@ -159,9 +160,11 @@ impl Question {
     /// said that they do it now: "vale, voy", "un momento".
     pub fn says_too_little(&self, words: &str) -> bool {
         let is_any_yes = || says_ja(words) || is_yes_to_all(words, lets_go);
+        // What pays by itself ends at the first word that may be a stop.
+        let may_say_so = || !self.by_itself && may_say_to_pay(words);
         match self.matter {
             Matter::Line | Matter::Messages { talked_since: false } => false,
-            Matter::Money => (lets_go(words) || is_any_yes()) && !says_to_pay(words),
+            Matter::Money => (lets_go(words) || is_any_yes() || may_say_so()) && !says_to_pay(words),
             Matter::Messages { talked_since: true } => (agrees_to_send(words) || is_any_yes()) && !says_to_send(words),
             Matter::Theirs => is_at_it(words) && !says_done(words),
         }
@@ -404,6 +407,10 @@ mod tests {
             (&[Sends], "Pulsa enter.", true),
             (&[Sends], "Bórralo.", false),
             (&[Sends], "Sí, bórralo.", false),
+            // In Spain that is "go on", too.
+            (&[Sends], "Tira.", true),
+            (&[SignsIn], "Vale, tira.", true),
+            (&[Sends], "Sí, tíralo.", false),
             (&[Sends], "Delete it.", false),
             (&[Sends], "Ciérralo.", false),
             (&[SignsIn], "Cancel my order.", false),
@@ -437,6 +444,81 @@ mod tests {
                 let is = other.filter(|_| by_itself && !is_yes);
                 assert_eq!(now.reply(words, Some(&before)), is, "{does:?}: {words}");
             }
+        }
+    }
+
+    /// "J'envoie le message à Theo", and their "oui, envoie-le" stopped it.
+    #[test]
+    fn a_word_for_sending_is_a_yes_to_what_sends_in_every_language() {
+        use Effect::{Closes, Deletes, Leaves, Pays, Sends};
+        let asks = |matter, by_itself, does: &[Effect]| Question {
+            name: "ask_2".into(),
+            by_itself,
+            matter,
+            does: does.iter().copied().collect(),
+            ..Question::default()
+        };
+        let list = |talked_since| asks(Matter::Messages { talked_since }, false, &[]);
+        let says = |question: &Question, words: &str| question.reply(words, Some(question));
+        for words in [
+            "Oui, envoie-le.",
+            "Oui, envoie-les.",
+            "Ja, schick sie ab.",
+            "Sì, inviale, grazie.",
+            "Sim, pode mandar.",
+            "Ja, verstuur maar.",
+            "Tak, wyślij je.",
+            "Ναι, στείλε το.",
+            "نعم، أرسله.",
+            "はい、送って。",
+            "네, 보내 주세요.",
+            "好的，发吧。",
+            "Vâng, gửi luôn đi.",
+        ] {
+            for question in [
+                asks(Matter::Line, false, &[Sends]),
+                asks(Matter::Line, true, &[Sends]),
+                list(false),
+                list(true),
+            ] {
+                assert_eq!(says(&question, words), Some(Reply::Yes), "{question:?}: {words}");
+                assert!(question.stays_or_goes(words), "{question:?}: {words}");
+                // They began before it was there.
+                assert_eq!(question.reply(words, None), None, "{question:?}: {words}");
+            }
+            // It takes something away, it is money, or nobody knows what it does.
+            for (matter, does) in [
+                (Matter::Line, &[Deletes][..]),
+                (Matter::Line, &[Sends, Deletes]),
+                (Matter::Line, &[Sends, Closes]),
+                (Matter::Line, &[Leaves]),
+                (Matter::Line, &[Sends, Pays]),
+                (Matter::Line, &[]),
+                (Matter::Money, &[Sends, Pays]),
+                (Matter::Theirs, &[]),
+            ] {
+                for by_itself in [false, true] {
+                    let reply = says(&asks(matter, by_itself, does), words);
+                    assert!(
+                        !reply.is_some_and(|reply| reply.is_a_yes()),
+                        "{matter:?} {does:?}: {words}"
+                    );
+                }
+            }
+            // When nothing waits it is a request.
+            assert!(!is_an_answer(words) && !is_yes_or_no(words), "{words}");
+        }
+        for words in [
+            "Oui, envoie-les à Nora.",
+            "Ja, schick sie an Nora.",
+            "Ja, schick sie nicht.",
+            "Schick mir das.",
+        ] {
+            for question in [asks(Matter::Line, false, &[Sends]), list(false), list(true)] {
+                assert_eq!(says(&question, words), None, "{question:?}: {words}");
+            }
+            let other = Some(Reply::Else(words.into()));
+            assert_eq!(says(&asks(Matter::Line, true, &[Sends]), words), other, "{words}");
         }
     }
 
@@ -502,6 +584,33 @@ mod tests {
         for seen in [None, Some(&before)] {
             assert_eq!(question.reply("Sí, paga.", seen), None);
         }
+    }
+
+    /// "Sí, paga" was written down as "sí, para", and the payment was gone. Nobody can tell which of the two it was, so
+    /// nothing is paid and nothing ends: they read once more what to say.
+    #[test]
+    fn a_stop_that_may_have_been_a_yes_to_money_leaves_it_waiting() {
+        let asks = |by_itself, matter| Question {
+            name: "ask_2".into(),
+            by_itself,
+            matter,
+            ..Question::default()
+        };
+        let waits = asks(false, Matter::Money);
+        for words in ["Sí, para.", "¡Sí, pa!", "¿Quién para?", "Haz el paro."] {
+            assert_eq!(waits.reply(words, Some(&waits)), None, "{words}");
+            assert!(waits.says_too_little(words) && waits.stays_or_goes(words), "{words}");
+            for other in [asks(true, Matter::Money), asks(false, Matter::Line)] {
+                assert!(!other.says_too_little(words), "{words}: {other:?}");
+            }
+        }
+        for words in ["Para.", "No, para.", "No.", "Cancela."] {
+            assert_eq!(waits.reply(words, Some(&waits)), Some(Reply::No), "{words}");
+            assert!(!waits.says_too_little(words), "{words}");
+        }
+        // It would go in a moment, and here the word can only save them money.
+        let goes = asks(true, Matter::Money);
+        assert_eq!(goes.reply("Sí, para.", Some(&goes)), Some(Reply::No));
     }
 
     /// Five people would get a message by a "vale" that was said to something else.

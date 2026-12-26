@@ -62,7 +62,10 @@ impl FrameHold {
     /// What to say about a line that would act on a covered frame.
     pub fn message(&self) -> String {
         match &*self.reason.borrow() {
-            Some(why) => format!("held: the app is not sending the screen ({why}); wait until it does"),
+            Some(why) => format!(
+                "held: the app is not sending the screen ({why}). Only what needs no look runs until it does: open, \
+                 tab, answer, report, and the keys that close the tab, go to another one or to the address bar"
+            ),
             None => "held: waiting for a fresh frame after the app resumed sending the screen".into(),
         }
     }
