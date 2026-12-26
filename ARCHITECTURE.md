@@ -207,8 +207,6 @@ When the user says several things, or something happens meanwhile, `live.rs` in
   More than that is a new request, and the line does not run. To money "sí" is
   nothing: it takes "sí, paga" (`says_to_pay` in `brain/gate`). Whoever says less gets
   the question once more with what to say in front, under the same number.
-- "Escape" alone is a no to a line that waits, and nothing is pressed. Where none waits it
-  is the key (`says_escape` in `brain/gate`).
 - To what only they can do, "ya está" and "sí" say that it is done, and "déjalo" that it
   stays as it is. "Vale, voy" is said before one does it: it goes on waiting. Their mouse
   and their keys stop nothing meanwhile. While they talk about it nothing runs, for there
@@ -398,9 +396,7 @@ touches the system decides nothing and is thin, because no test sees it.
 **Said once.** A rule, a sentence to the user and a name have one place.
 
 **They speak one language and may read another.** What answers them is in the one
-they speak (`Tongue`). Where they chose to read English or Spanish and speak another one
-that comes first on their computer, it is in the one they read, and only what they can say
-is in the one they speak. What comes by itself, and every window, is in the one they
+they speak (`Tongue`). What comes by itself, and every window, is in the one they
 chose or else that of their computer (`Written`): `View::shown_in`. Its words are whole
 sentences in `brain/language/texts`, and what has a gap in it takes that by name. No
 language is named in the code: which there are is read from that folder, and how one of

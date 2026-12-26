@@ -45,30 +45,7 @@ impl crate::Texts {
         };
         match sent.has_voice {
             true => sends,
-            false => self.writing.sentences(&sends, texts.voice_stays),
-        }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::Written;
-
-    #[test]
-    fn one_sentence_follows_another_as_its_language_writes_it() {
-        for (code, ends) in [
-            ("en", " to Anthropic. Your voice stays on this Mac."),
-            ("ja", "をAnthropicに送ります。あなたの声はこのMacから出ません。"),
-        ] {
-            let sent = Written::of(code).unwrap().texts().sent(&Sent {
-                is_live: false,
-                only_app: None,
-                has_voice: false,
-                has_memory: false,
-                to: &["Anthropic".to_owned()],
-            });
-            assert!(sent.ends_with(ends), "{sent}");
+            false => format!("{sends} {}", texts.voice_stays),
         }
     }
 }

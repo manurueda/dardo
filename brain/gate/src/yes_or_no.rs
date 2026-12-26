@@ -108,16 +108,6 @@ pub fn says_no(words: &str) -> bool {
     NO.is(words)
 }
 
-/// All that they said is "escape" or "esc, please". It is a no to a line that waits for them, and where none does it is
-/// the key: so `says_no` knows nothing of it.
-pub fn says_escape(words: &str) -> bool {
-    static ESCAPE: LazyLock<Answer> = LazyLock::new(|| {
-        let others = [&tables::TAKES_BACK, &tables::WITH_ESCAPE];
-        Answer::of([&tables::ESCAPE], others, &rows::ESCAPE)
-    });
-    ESCAPE.is(words)
-}
-
 /// What answers a question when nothing else is said with it.
 struct Answer {
     only: Regex,

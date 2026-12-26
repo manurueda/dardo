@@ -29,6 +29,7 @@ pub mod private;
 pub mod recipient;
 pub mod redact;
 pub mod ring;
+pub mod sentence;
 pub mod shared;
 pub mod speech;
 #[cfg(any(test, feature = "testing"))]
@@ -46,4 +47,5 @@ pub use limits::LimitsNow;
 pub use look::Look;
 pub use model::{Conversation, Message, Model, ModelError, Role, StreamTiming, Turn};
 pub use ring::FrameRing;
+pub use sentence::Sentence;
 pub use speech::{Recognizer, SpeechError};

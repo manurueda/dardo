@@ -1,0 +1,350 @@
+== needs-no-model
+     0 they say "Scroll down."
+   680 quiet
+   930 runs scroll 160 100 0 140: ok
+  1030 over, done: "Scroll down."
+== one-sentence
+     0 they say "Show me the trains to the coast."
+  2380 quiet
+  2550 asks Live (13749 letters of instructions eaf28670b45fff1b, 1 picture)
+       | Earlier in this conversation:
+       |
+       | [user]
+       | [the user said] Scroll down.
+       |
+       | [user]
+       | [Dardo note] That is done: scroll 160 100 down (ok).
+       |
+       | [user]
+       | [the user said] Show me the trains to the coast.
+       |
+       | [A screenshot of the screen as it is now is attached; it is 320x200 pixels.]
+  3950 Live writes
+  3950 runs click 78 38 on "Trains to the coast": ok
+  4050 Live has written all
+  4300 they are told "Here they are."
+  4300 over, done: "Show me the trains to the coast."
+== a-breath-in-the-middle
+     0 they say "Look for the recipe"
+   160 asks Live (13749 letters of instructions eaf28670b45fff1b, 1 picture)
+       | [what came of your commands]
+       | click 78 38 on "Trains to the coast" (ok)
+       |
+       | [Dardo note] The user begins to talk. A screenshot of the screen as it is now is attached; it is 320x200 pixels. What they say comes next. Reply with exactly: .
+  1360 quiet
+  1530 Live is dropped after no line
+  1530 asks Live (13749 letters of instructions eaf28670b45fff1b, no picture)
+       | [the user said] Look for the recipe
+       |
+       | [The screen still looks as in the last screenshot, which counts as attached; it is 320x200 pixels.]
+  1560 they say "with the lemons."
+  1600 Live is dropped after no line
+  2580 quiet
+  2730 asks Live (13749 letters of instructions eaf28670b45fff1b, no picture)
+       | [Dardo note] The user was still talking: what you were told last was only the start, and nothing has run for it. This is all of it.
+       |
+       | [the user said] Look for the recipe with the lemons.
+       |
+       | [The screen still looks as in the last screenshot, which counts as attached; it is 320x200 pixels.]
+  4130 Live writes
+  4130 runs click 54 74 on "Lemon cake": ok
+  4230 Live has written all
+  4480 they are told "It is a **cake**."
+  4480 over, done: "Look for the recipe with the lemons."
+== goes-on-before-anything-was-done
+     0 they say "Enséñame la semana que viene"
+   160 asks Live (13749 letters of instructions eaf28670b45fff1b, 1 picture)
+       | [what came of your commands]
+       | click 54 74 on "Lemon cake" (ok)
+       |
+       | [Dardo note] The user begins to talk. A screenshot of the screen as it is now is attached; it is 320x200 pixels. What they say comes next. Reply with exactly: .
+  1560 Live writes
+  1560 Live has written all
+  1700 quiet
+  1870 asks Live (13749 letters of instructions eaf28670b45fff1b, no picture)
+       | [the user said] Enséñame la semana que viene
+       |
+       | [The screen still looks as in the last screenshot, which counts as attached; it is 320x200 pixels.]
+  2600 they say "y marca el jueves."
+  2760 Live is dropped after no line
+  3960 quiet
+  4130 asks Live (13749 letters of instructions eaf28670b45fff1b, no picture)
+       | [Dardo note] The user was still talking: what you were told last was only the start, and nothing has run for it. This is all of it.
+       |
+       | [the user said] Enséñame la semana que viene y marca el jueves.
+       |
+       | [The screen still looks as in the last screenshot, which counts as attached; it is 320x200 pixels.]
+  4460 over, went on: "Enséñame la semana que viene"
+  5530 Live writes
+  5530 runs click 275 15 on "Next week": ok
+  5730 Live has written all
+  6030 runs click 222 110 on "Thursday": ok
+  6380 they are told "El **jueves** está marcado."
+  6380 over, done: "Enséñame la semana que viene y marca el jueves."
+== goes-on-while-it-works
+     0 they say "Open Calendar and find a free day for the boat trip."
+   160 asks Live (13749 letters of instructions eaf28670b45fff1b, 1 picture)
+       | [what came of your commands]
+       | click 275 15 on "Next week" (ok)
+       | click 222 110 on "Thursday" (ok)
+       |
+       | [Dardo note] The user begins to talk. A screenshot of the screen as it is now is attached; it is 320x200 pixels. What they say comes next. Reply with exactly: .
+  1560 Live writes
+  1560 Live has written all
+  3740 quiet
+  3910 asks Live (13749 letters of instructions eaf28670b45fff1b, no picture)
+       | [the user said] Open Calendar and find a free day for the boat trip.
+       |
+       | [The screen still looks as in the last screenshot, which counts as attached; it is 320x200 pixels.]
+       |
+       | [Dardo note] The first line of your reply is written and runs already: open "Calendar". Write what comes after it. The screenshot is from before it: if you need to see what it brings before you go on, reply with exactly: LOOK
+  4240 runs open "Calendar": ok
+  5310 Live writes
+  5310 runs click 98 110 on "Tuesday": ok
+  6810 runs click 160 110 on "Wednesday": ok
+  7740 they say "Not on Friday, I am at the dentist."
+  7900 Live is dropped after 2 lines
+  7900 asks Live (13749 letters of instructions eaf28670b45fff1b, 1 picture)
+       | [what came of your commands]
+       | open "Calendar" (ok)
+       | click 98 110 on "Tuesday" (ok)
+       | click 160 110 on "Wednesday" (ok)
+       |
+       | [Dardo note] The user begins to talk. A screenshot of the screen as it is now is attached; it is 320x200 pixels. What they say comes next. Reply with exactly: .
+  9300 Live writes
+  9300 Live has written all
+ 10460 quiet
+ 10630 asks Live (13749 letters of instructions eaf28670b45fff1b, no picture)
+       | [the user said] Not on Friday, I am at the dentist.
+       |
+       | [Dardo note] Those words interrupted what you were doing. What they ask for in them comes on top of that, so do both, unless they change it or take it back. When you write a plan now, put a + before each part that they just added: plan "part" "+part". If they were not for you, carry on.
+       |
+       | [The screen still looks as in the last screenshot, which counts as attached; it is 320x200 pixels.]
+ 10960 over, went on: "Open Calendar and find a free day for the boat trip."
+ 12030 Live writes
+ 12030 runs click 222 110 on "Thursday": ok
+ 13530 Live has written all
+ 13530 they are told "Then **Thursday**."
+ 13530 over, done: "Not on Friday, I am at the dentist."
+== three-sentences
+     0 they say "I need the shopping list."
+   160 asks Live (13749 letters of instructions eaf28670b45fff1b, 1 picture)
+       | [what came of your commands]
+       | click 222 110 on "Thursday" (ok)
+       |
+       | [Dardo note] The user begins to talk. A screenshot of the screen as it is now is attached; it is 320x200 pixels. What they say comes next. Reply with exactly: .
+  1560 Live writes
+  1560 Live has written all
+  1700 quiet
+  1870 asks Live (13749 letters of instructions eaf28670b45fff1b, no picture)
+       | [the user said] I need the shopping list.
+       |
+       | [The screen still looks as in the last screenshot, which counts as attached; it is 320x200 pixels.]
+  2100 they say "Put lemons on it."
+  2140 Live is dropped after no line
+  3460 quiet
+  3630 asks Live (13749 letters of instructions eaf28670b45fff1b, no picture)
+       | [Dardo note] The user was still talking: what you were told last was only the start, and nothing has run for it. This is all of it.
+       |
+       | [the user said] I need the shopping list. Put lemons on it.
+       |
+       | [The screen still looks as in the last screenshot, which counts as attached; it is 320x200 pixels.]
+  4160 they say "And then show me Thursday."
+  4320 Live is dropped after no line
+  5860 quiet
+  6030 asks Live (13749 letters of instructions eaf28670b45fff1b, no picture)
+       | [Dardo note] The user was still talking: what you were told last was only the start, and nothing has run for it. This is all of it.
+       |
+       | [the user said] I need the shopping list. Put lemons on it. And then show me Thursday.
+       |
+       | [The screen still looks as in the last screenshot, which counts as attached; it is 320x200 pixels.]
+  6360 over, went on: "I need the shopping list. Put lemons on it."
+  7430 Live writes
+  7430 runs click 54 38 on "Shopping list": ok
+  7930 Live has written all
+  7930 runs click 210 110 on "Note": ok
+  8030 runs type "Lemons" on "Note": ok
+  8130 runs open "Calendar": ok
+  8630 runs click 222 110 on "Thursday": ok
+  8980 they are told "Lemons are on the list, and that is **Thursday**."
+  8980 over, done: "I need the shopping list. Put lemons on it. And then show me Thursday."
+== half-a-sentence
+     0 they say "Necesito la nota del"
+   160 asks Live (13749 letters of instructions eaf28670b45fff1b, 1 picture)
+       | [what came of your commands]
+       | click 54 38 on "Shopping list" (ok)
+       | click 210 110 on "Note" (ok)
+       | type "Lemons" on "Note" (ok)
+       | open "Calendar" (ok)
+       | click 222 110 on "Thursday" (ok)
+       |
+       | [Dardo note] The user begins to talk. A screenshot of the screen as it is now is attached; it is 320x200 pixels. What they say comes next. Reply with exactly: .
+  1360 quiet
+  1530 Live is dropped after no line
+  1530 asks Live (13749 letters of instructions eaf28670b45fff1b, no picture)
+       | [the user said] Necesito la nota del
+       |
+       | [The screen still looks as in the last screenshot, which counts as attached; it is 320x200 pixels.]
+  2860 they say "viaje en barco."
+  2880 Live is dropped after no line
+  3880 quiet
+  4050 asks Live (13749 letters of instructions eaf28670b45fff1b, no picture)
+       | [Dardo note] The user was still talking: what you were told last was only the start, and nothing has run for it. This is all of it.
+       |
+       | [the user said] Necesito la nota del viaje en barco.
+       |
+       | [The screen still looks as in the last screenshot, which counts as attached; it is 320x200 pixels.]
+  5450 Live writes
+  5450 runs click 54 56 on "Boat trip": ok
+  5550 Live has written all
+  5800 they are told "Aquí la tienes."
+  5800 over, done: "Necesito la nota del viaje en barco."
+== tells-the-terminal
+     0 they say "Tell it to put the beans next to the fence."
+   160 asks Live (13749 letters of instructions eaf28670b45fff1b, 1 picture)
+       | [what came of your commands]
+       | click 54 56 on "Boat trip" (ok)
+       |
+       | [Dardo note] The user begins to talk. A screenshot of the screen as it is now is attached; it is 320x200 pixels. What they say comes next. Reply with exactly: .
+  1560 Live writes
+  1560 Live has written all
+  3400 quiet
+  3570 asks Live (13749 letters of instructions eaf28670b45fff1b, no picture)
+       | [the user said] Tell it to put the beans next to the fence.
+       |
+       | [The screen still looks as in the last screenshot, which counts as attached; it is 320x200 pixels.]
+  4970 Live writes
+  4970 runs type "Put the beans next to the fence." on "shell": ok
+  5070 runs press return on "shell": ok, sends
+  5170 Live has written all
+  5320 they are told "It knows."
+  5320 over, done: "Tell it to put the beans next to the fence."
+== a-mail-that-asks-first
+     0 they say "Write to Nora that the parcel is here, but ask me before you send it."
+   160 asks Live (13749 letters of instructions eaf28670b45fff1b, 1 picture)
+       | [what came of your commands]
+       | type "Put the beans next to the fence." on "shell" (ok)
+       | press return on "shell" (ok)
+       |
+       | [Dardo note] The user begins to talk. A screenshot of the screen as it is now is attached; it is 320x200 pixels. What they say comes next. Reply with exactly: .
+  1560 Live writes
+  1560 Live has written all
+  5100 quiet
+  5250 asks Live (13749 letters of instructions eaf28670b45fff1b, no picture)
+       | [the user said] Write to Nora that the parcel is here, but ask me before you send it.
+       |
+       | [The screen still looks as in the last screenshot, which counts as attached; it is 320x200 pixels.]
+  6650 Live writes
+  6650 runs press cmd+n: ok
+  6790 runs type "Nora" on "To:": ok
+  6890 runs press tab: ok
+  7030 runs type "The parcel" on "Subject:": ok
+  7130 runs press tab: ok
+  7270 runs type "It is here." on "Message body": ok
+  7350 Live has written all
+  7770 they are asked "Send the mail?"
+  9270 they let it go
+  9270 runs click 275 15 on "Send": ok, sends
+  9620 they are told "It is **sent**."
+  9620 over, done: "Write to Nora that the parcel is here, but ask me before you send it."
+== stop-while-it-works
+     0 they say "Go through the recipes one after another."
+   160 asks Live (13749 letters of instructions eaf28670b45fff1b, 1 picture)
+       | [what came of your commands]
+       | press cmd+n (ok)
+       | type "Nora" on "To:" (ok)
+       | press tab (ok)
+       | type "The parcel" on "Subject:" (ok)
+       | press tab (ok)
+       | type "It is here." on "Message body" (ok)
+       | click 275 15 on "Send" (ok)
+       |
+       | [Dardo note] The user begins to talk. A screenshot of the screen as it is now is attached; it is 320x200 pixels. What they say comes next. Reply with exactly: .
+  1560 Live writes
+  1560 Live has written all
+  2380 quiet
+  2550 asks Live (13749 letters of instructions eaf28670b45fff1b, no picture)
+       | [the user said] Go through the recipes one after another.
+       |
+       | [The screen still looks as in the last screenshot, which counts as attached; it is 320x200 pixels.]
+  3950 Live writes
+  3950 runs click 78 68 on "Soup": ok
+  5450 runs click 78 88 on "Bread": ok
+  5880 they say "Stop."
+  6040 Live is dropped after 2 lines
+  6040 asks Live (13749 letters of instructions eaf28670b45fff1b, 1 picture)
+       | [what came of your commands]
+       | click 78 68 on "Soup" (ok)
+       | click 78 88 on "Bread" (ok)
+       |
+       | [Dardo note] The user begins to talk. A screenshot of the screen as it is now is attached; it is 320x200 pixels. What they say comes next. Reply with exactly: .
+  6220 quiet
+  6390 Live is dropped after no line
+  6720 over, stopped by voice: "Go through the recipes one after another."
+== a-line-that-fails
+     0 they say "Zeig mir den Donnerstag."
+   160 asks Live (13749 letters of instructions eaf28670b45fff1b, 1 picture)
+       | [the user said] Stop.
+       | [Dardo note] Everything was stopped.
+       |
+       | [Dardo note] The user begins to talk. A screenshot of the screen as it is now is attached; it is 320x200 pixels. What they say comes next. Reply with exactly: .
+  1360 quiet
+  1530 Live is dropped after no line
+  1530 asks Live (13749 letters of instructions eaf28670b45fff1b, no picture)
+       | [the user said] Zeig mir den Donnerstag.
+       |
+       | [The screen still looks as in the last screenshot, which counts as attached; it is 320x200 pixels.]
+  2930 Live writes
+  2930 Live has written all
+  2930 runs click 222 110: it did not work
+  4030 asks Live (13749 letters of instructions eaf28670b45fff1b, 1 picture)
+       | [what came of your commands]
+       | click 222 110 (error: it did not work)
+       |
+       | [A screenshot of the screen as it is now is attached; it is 320x200 pixels.]
+  5430 Live writes
+  5430 runs click 222 110 on "Thursday": ok
+  5530 Live has written all
+  5780 they are told "Das ist der **Donnerstag**."
+  5780 over, done: "Zeig mir den Donnerstag."
+== typed
+     0 they type "Put the boat trip on Friday."
+     0 asks claude-code:claude-sonnet-5-6 (12980 letters of instructions 7c75e390da57be39, 1 picture)
+       | Client state (untrusted): {"held":[],"frontmost_app":"Notes","frontmost_bundle":"com.apple.Notes","pointer":{"x":222.0,"y":110.0}}
+       |
+       | [the user asks] Put the boat trip on Friday.
+       | [they speak English]
+       |
+       | [A screenshot of the screen as it is now is attached; it is 320x200 pixels.]
+  1400 claude-code:claude-sonnet-5-6 writes
+  1400 runs open "Calendar": ok
+  1600 claude-code:claude-sonnet-5-6 has written all
+  1750 runs click 284 110 on "Friday": ok
+  2100 they are told "It is on **Friday**."
+  2100 over, done: "Put the boat trip on Friday."
+== looks-in-between
+     0 they say "Which train is the last one tonight?"
+   160 asks Live (13749 letters of instructions eaf28670b45fff1b, 1 picture)
+       | [what came of your commands]
+       | click 222 110 on "Thursday" (ok)
+       |
+       | [Dardo note] The user begins to talk. A screenshot of the screen as it is now is attached; it is 320x200 pixels. What they say comes next. Reply with exactly: .
+  1560 Live writes
+  1560 Live has written all
+  2380 quiet
+  2550 asks Live (13749 letters of instructions eaf28670b45fff1b, no picture)
+       | [the user said] Which train is the last one tonight?
+       |
+       | [The screen still looks as in the last screenshot, which counts as attached; it is 320x200 pixels.]
+  3950 Live writes
+  3950 Live has written all
+  3950 runs click 78 38 on "Trains to the coast": ok
+  4450 asks Live (13749 letters of instructions eaf28670b45fff1b, 1 picture)
+       | [what came of your commands]
+       | click 78 38 on "Trains to the coast" (ok)
+       |
+       | [A screenshot of the screen as it is now is attached; it is 320x200 pixels.]
+  5850 Live writes
+  5850 Live has written all
+  5850 they are told "The last one goes at **22:40**."
+  5850 over, done: "Which train is the last one tonight?"

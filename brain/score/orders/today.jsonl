@@ -1,0 +1,13 @@
+{"id":"needs-no-model","front":"Safari","say":["Scroll down."],"does":[[]]}
+{"id":"one-sentence","front":"Safari","say":["Show me the trains to the coast."],"does":[["click @\"Trains to the coast\"","DONE Here they are."]]}
+{"id":"a-breath-in-the-middle","say":["Look for the recipe","with the lemons."],"pauses":[200],"does":[[],["click @\"Lemon cake\"","DONE It is a **cake**."]]}
+{"id":"goes-on-before-anything-was-done","front":"Calendar","say":["Enséñame la semana que viene","y marca el jueves."],"pauses":[900],"does":[["click @\"Next week|Semana siguiente\""],["click @\"Thursday|Jueves\"","DONE El **jueves** está marcado."]]}
+{"id":"goes-on-while-it-works","say":["Open Calendar and find a free day for the boat trip.","Not on Friday, I am at the dentist."],"pauses":[4000],"does":[["click @\"Tuesday\"","click @\"Wednesday\"","click @\"Friday\"","DONE Friday is free."],["click @\"Thursday\"","DONE Then **Thursday**."]],"writes":1500}
+{"id":"three-sentences","say":["I need the shopping list.","Put lemons on it.","And then show me Thursday."],"pauses":[400,700],"does":[["click @\"Shopping list\""],["click @\"Note\"","type \"Lemons\""],["open \"Calendar\"","click @\"Thursday\"","DONE Lemons are on the list, and that is **Thursday**."]]}
+{"id":"half-a-sentence","say":["Necesito la nota del","viaje en barco."],"pauses":[1500],"does":[[],["click @\"Boat trip|Viaje en barco\"","DONE Aquí la tienes."]]}
+{"id":"tells-the-terminal","front":"Terminal","say":["Tell it to put the beans next to the fence."],"does":[["type \"Put the beans next to the fence.\"","press return","DONE It knows."]]}
+{"id":"a-mail-that-asks-first","front":"Mail","say":["Write to Nora that the parcel is here, but ask me before you send it."],"does":[["press cmd+n","type \"Nora\"","press tab","type \"The parcel\"","press tab","type \"It is here.\"","click @\"Send\"","DONE It is **sent**."]],"yes":1500}
+{"id":"stop-while-it-works","front":"Safari","say":["Go through the recipes one after another.","Stop."],"pauses":[3500],"does":[["click @\"Soup\"","click @\"Bread\"","click @\"Biscuits\"","DONE Those are all."],[]],"writes":1500}
+{"id":"a-line-that-fails","front":"Calendar","say":["Zeig mir den Donnerstag."],"does":[["click @\"Thursday|Donnerstag\"","(looks)","click @\"Thursday\"","DONE Das ist der **Donnerstag**."]],"fails":1}
+{"id":"typed","say":["Put the boat trip on Friday."],"does":[["open \"Calendar\"","click @\"Friday\"","DONE It is on **Friday**."]],"typed":true}
+{"id":"looks-in-between","front":"Safari","say":["Which train is the last one tonight?"],"does":[["click @\"Trains to the coast\"","(looks)","DONE The last one goes at **22:40**."]]}
