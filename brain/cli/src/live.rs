@@ -144,6 +144,7 @@ impl Call for Service {
 
 #[cfg(test)]
 mod tests {
+    use std::future::ready;
     use std::path::Path;
 
     use dardo_http::testing::{Answer, StubServer};
@@ -181,6 +182,10 @@ mod tests {
             system: System,
         ) -> Option<Box<dyn Conversation>> {
             Installed.conversation(spec, config, http, system)
+        }
+
+        fn ask_limits<'a>(&self, _: &'a Config) -> LocalBoxFuture<'a, ()> {
+            Box::pin(ready(()))
         }
 
         fn ear(&self, _: &Config) -> Result<Rc<dyn Recognizer>, String> {
