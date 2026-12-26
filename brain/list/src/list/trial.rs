@@ -38,8 +38,10 @@ impl List {
             let whole = asking.whole.filter(|id| self.is_on_trial(*id));
             whole.is_none()
         });
+        // They went on before the Director was even asked about the round before.
+        let is_late = self.talks && self.unheard().any(|number| number <= self.round);
         let theirs = |entry: &&Entry| entry.by == By::Voice && !self.is_on_trial(entry.id);
-        !is_owed && !self.of_this_order().filter(theirs).any(is_in_the_way)
+        !is_owed && !is_late && !self.of_this_order().filter(theirs).any(is_in_the_way)
     }
 
     /// Nothing has come of it yet, and they may have more to say to it.

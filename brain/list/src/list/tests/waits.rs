@@ -102,6 +102,18 @@ fn for_what_may_begin_anyway_nobody_is_asked() {
     assert_eq!((list.finishes(), list.asks()), (vec![Event::Finished], None));
 }
 
+/// Nothing goes out with an answer, whatever they asked to wait with.
+#[test]
+fn nobody_is_asked_whether_they_may_be_told_something() {
+    let asks = Step::Answer("when does the train leave".into());
+    for (waits, last) in [(asks, None), (step("call the hut"), last_question())] {
+        let mut list = heard(Helpers::default(), &["Do that.", "One moment."]);
+        answers(&mut list, [Line::Ready(1, waits), Line::Wait]);
+        assert_eq!(list.finishes().is_empty(), last.is_some());
+        assert_eq!(list.asks(), last);
+    }
+}
+
 #[test]
 fn what_the_gate_or_a_hand_holds_waits_for_a_go_too() {
     let mut list = heard(

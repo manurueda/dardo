@@ -3,6 +3,7 @@
 
 use dardo_writer::Text;
 
+use super::trial::{goes_whole, says};
 use super::*;
 
 const SECOND: Hand = Hand::Operator(1);
@@ -49,6 +50,62 @@ fn a_line_that_ends_after_a_stop_goes_back_before_anything_else() {
     assert_eq!(list.did(1, 4), [Event::Ran(1, 4), Event::Is(1)]);
     list.ends(1, Ended::GivesBack);
     assert_eq!(next(&mut list, SECOND)[0].undoes, [4]);
+}
+
+/// The Director failed at the map. Before they had finished everything else was done, so
+/// all that is left goes to the first hand, and nothing of it goes there twice.
+#[test]
+fn what_goes_whole_makes_good_what_the_director_could_not_write_down() {
+    let mut list = List::default();
+    says(&mut list, "Open the mail.");
+    goes_whole(&mut list);
+    list.did(1, 4);
+    says(&mut list, "And the map.");
+    list.asks().unwrap();
+    list.tells(Line::Ready(2, Step::Send(9)), allows);
+    list.lost();
+    list.ends(1, done());
+    says(&mut list, "And the notes.");
+    let given = goes_whole(&mut list);
+    assert_eq!(given.what, What::Whole("And the map. And the notes.".into()));
+    assert_eq!((states(&list), list.asks()), (vec!["done", "taken"], None));
+    assert!(list.has_finished(given.id));
+    list.talks();
+    assert_eq!(list.asks(), None, "it is asked nothing more in this order");
+    assert_eq!(list.not_yet(given.id), [Event::Changed(given.id)]);
+}
+
+/// They had finished for a moment, and went on before anybody could ask the Director.
+#[test]
+fn what_they_said_in_the_round_before_is_not_forgotten_behind_what_goes_whole() {
+    let mut list = List::default();
+    says(&mut list, "Open the mail.");
+    goes_whole(&mut list);
+    list.did(1, 4);
+    says(&mut list, "And the map.");
+    list.finishes();
+    says(&mut list, "And the notes.");
+    list.ends(1, done());
+    assert!(!list.may_go_whole(), "somebody has to write down the map");
+    list.asks().unwrap();
+    assert_eq!(list.told().1.len(), 3);
+}
+
+/// They take the map back by a word of their own while the Director still writes.
+#[test]
+fn what_one_hand_has_since_does_not_begin_again_beside_it() {
+    let mut list = List::default();
+    says(&mut list, "Open the mail.");
+    goes_whole(&mut list);
+    list.did(1, 4);
+    says(&mut list, "On Friday, and open the map.");
+    list.asks().unwrap();
+    let map = || Line::Now(2, step("open the map"));
+    list.tells(map(), allows);
+    list.takes_back(Which::This(2));
+    list.tells(Line::Change(1, step("open the mail of Friday")), allows);
+    assert_eq!(list.tells(map(), allows), []);
+    assert_eq!(states(&list), ["taken", "dropped"]);
 }
 
 /// It was all of an order, so whoever does it knows what still holds of what it did.
