@@ -380,6 +380,8 @@ mod tests {
         ] {
             assert_eq!(targets.put_in(line).await.as_deref(), Ok(placed), "{line}");
         }
+        // Where the user has to press something themselves.
+        assert_eq!(targets.place_of("500, 500").await, Ok((800, 450)));
         let outside = targets.put_in("click 1340 20").await;
         assert_eq!(outside, Err("point 1340,20 outside screenshot".into()));
         assert_eq!(ends("drag 0 0 500 500", targets.scale()), [(0, 0), (800, 450)]);
