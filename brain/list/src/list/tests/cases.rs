@@ -66,7 +66,8 @@ fn what_goes_back_stays_with_who_puts_it_back_when_it_becomes_another_one() {
     answers(&mut list, [Line::Change(id, step("open the notes"))]);
     assert_eq!(next(&mut list, FIRST), [], "it is not back yet");
     list.ends(id, Ended::Undone(vec![]));
-    assert_eq!(next(&mut list, FIRST)[0].what, What::Whole("open the notes".into()));
+    let all = "Open the mail. No, wait. Open the notes.";
+    assert_eq!(next(&mut list, FIRST)[0].what, What::Whole(all.into()));
 }
 
 #[test]
@@ -91,10 +92,12 @@ fn what_they_add_to_an_order_that_is_over_belongs_to_the_new_one() {
 /// "Hm, what else." There was nothing else, and nothing that waits.
 #[test]
 fn a_wait_holds_up_no_order_of_which_nothing_waits() {
-    let mut list = heard(Helpers::default(), &["Open the mail.", "Hm, what else."]);
-    list.finishes();
-    answers(&mut list, [Line::Now(1, step("open the mail")), Line::Wait]);
+    let mut list = heard(Helpers::default(), &["Open the mail."]);
+    answers(&mut list, [Line::Now(1, step("open the mail"))]);
     next(&mut list, FIRST);
+    list.hears(sentence(2, "Hm, what else."));
+    list.finishes();
+    answers(&mut list, [Line::Wait]);
     assert!(!list.has_finished(1), "a line of it may still wait for their go");
     assert_eq!(list.ends(1, done()), [Event::Is(1), Event::Finished, Event::Over(1)]);
 }
@@ -291,6 +294,7 @@ fn an_answer_to_somebody_else_changes_nothing_that_waits() {
 fn nothing_comes_of_a_sentence_that_was_never_said() {
     let mut list = heard(Helpers::default(), &["Open the mail."]);
     list.goes_whole("Open the mail.".into(), Instant::now());
+    list.came_of(1);
     list.hears(sentence(2, "Open the notes."));
     assert!(list.asks().is_some());
     list.tells(Line::Now(2, step("open the notes")), allows);

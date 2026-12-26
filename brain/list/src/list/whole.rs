@@ -40,14 +40,15 @@ impl List {
                 _ => None,
             })
             .collect();
-        let id = self.push(By::Voice, What::Whole(words.clone()), State::Now, from);
-        let mut events = vec![Event::Added(id)];
+        let mut events = vec![];
         for (id, _) in &asked {
             if let Some(entry) = one(&mut self.entries, *id) {
                 entry.state = State::Dropped;
                 events.push(Event::Is(*id));
             }
         }
+        let id = self.push(By::Voice, What::Whole(words.clone()), State::Now, from);
+        events.push(Event::Added(id));
         self.comes_before(id, &waits);
         events.extend(self.takes(id, Hand::Operator(0), now));
         self.trial = Some(Trial { id, round, asked });

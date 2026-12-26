@@ -15,13 +15,9 @@ fn asks_which_one() -> List {
 #[test]
 fn the_answer_to_a_question_goes_to_the_hand_that_asked() {
     let mut list = asks_which_one();
-    assert!(!list.has_begun(), "nobody is at anything");
+    assert!(list.may_go_whole(), "nobody is at anything");
     list.hears(sentence(2, "My cousin."));
-    assert_eq!(
-        (list.asks(), list.has_begun()),
-        (None, false),
-        "it is one sentence alone"
-    );
+    assert_eq!((list.asks(), list.may_go_whole()), (None, true), "it is for that hand");
 
     let (given, events) = list.goes_whole("My cousin.".into(), Instant::now());
     assert_eq!(given.said, "Write to Ana. My cousin.");
@@ -32,13 +28,16 @@ fn the_answer_to_a_question_goes_to_the_hand_that_asked() {
     assert_eq!(list.ends(2, done()).last(), Some(&Event::Over(1)));
 }
 
+/// Nothing goes on before they have answered, so the hand that asked gets all of it.
 #[test]
-fn whoever_says_more_than_an_answer_is_heard_by_the_director_too() {
+fn whoever_says_more_than_an_answer_says_it_to_the_same_hand() {
     let mut list = asks_which_one();
     list.hears(sentence(2, "My cousin."));
     list.stands(2);
     list.hears(sentence(3, "And open the calendar."));
-    assert!(list.asks().is_some() && !list.has_begun());
+    assert!(list.asks().is_none() && list.may_go_whole());
+    list.goes_whole("My cousin. And open the calendar.".into(), Instant::now());
+    assert_eq!(list.entries()[1].from, [2, 3]);
 }
 
 /// The answer is for the list then: other hands work from it, too.
@@ -49,7 +48,7 @@ fn while_something_else_is_under_way_an_answer_is_no_sentence_alone() {
     answers(&mut list, lines);
     next(&mut list, FIRST);
     list.ends(2, Ended::Asks("Which Ana?".into()));
-    assert!(list.has_begun());
+    assert!(!list.may_go_whole());
     list.hears(sentence(3, "My cousin."));
     assert!(list.asks().is_some());
 }

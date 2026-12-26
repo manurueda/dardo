@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 
 use super::{List, Then};
 use crate::entry::{By, Entry, State, What};
+use crate::event::Event;
 
 impl List {
     /// Something of what they said or typed goes on by itself, or they talk. What waits
