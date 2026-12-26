@@ -1,6 +1,7 @@
 //! When the Director is asked, and what is over with its answer.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::mem::take;
 
 use dardo_kernel::Sentence;
 
@@ -33,6 +34,16 @@ pub(super) struct Asking {
     pub(super) told: BTreeSet<Id>,
     /// The numbers that it gave to others, and the ones that these have.
     pub(super) called: BTreeMap<Id, Id>,
+    before: Before,
+}
+
+/// What a question and its answer change, as it was before them.
+#[derive(Debug, Default)]
+struct Before {
+    new: Vec<u64>,
+    refused: Vec<String>,
+    waited: Option<u32>,
+    spoken_of: BTreeMap<Id, u32>,
 }
 
 impl List {
@@ -43,15 +54,23 @@ impl List {
             return None;
         }
         let asked = self.question()?;
+        let before = Before {
+            new: self.last_new.clone(),
+            refused: take(&mut self.refused),
+            waited: self.waited,
+            spoken_of: self.spoken_of.clone(),
+        };
         self.is_corrected |= asked.finished && !asked.refused.is_empty();
         self.knows_the_end = asked.finished;
-        self.refused.clear();
         self.asked += 1;
-        let new = self.heard.iter().map(|sentence| sentence.number);
-        let new: Vec<u64> = new.filter(|number| *number > self.answered).collect();
+        let heard = self.heard.iter().map(|sentence| sentence.number);
+        let new: Vec<u64> = heard.clone().filter(|number| *number > self.answered).collect();
         let is_new = !new.is_empty();
         if is_new {
             self.last_new = new;
+        } else if self.last_new.is_empty() {
+            // What was new to it last they had never said.
+            self.last_new = heard.collect();
         }
         self.asking = Some(Asking {
             until: self.last_heard(),
@@ -59,6 +78,7 @@ impl List {
             is_last: asked.finished && asked.refused.is_empty() && !is_new,
             told: self.entries.iter().map(|entry| entry.id).collect(),
             called: BTreeMap::new(),
+            before,
         });
         Some(asked)
     }
@@ -68,18 +88,23 @@ impl List {
         self.asking.is_some()
     }
 
-    /// Nobody has to answer these any more, or `instead` stands for them. An answer
-    /// to nothing else is for nobody, nor is what was wrong with it.
+    /// Nobody has to answer these any more, or `instead` stands for them. When the
+    /// question was about nothing else, it is as if nobody had asked it.
     pub(super) fn asks_no_more(&mut self, gone: &[u64], instead: Option<u64>) {
-        let before = self.last_new.len();
-        self.last_new.retain(|number| !gone.contains(number));
-        if self.last_new.len() == before {
+        if !self.last_new.iter().any(|number| gone.contains(number)) {
             return;
         }
+        self.last_new.retain(|number| !gone.contains(number));
         self.last_new.extend(instead);
-        if self.last_new.is_empty() {
-            self.asking.take_if(|asking| asking.is_new);
-            self.refused.clear();
+        if !self.last_new.is_empty() {
+            return;
+        }
+        // What was wrong with its answer is about them, too.
+        self.refused.clear();
+        if let Some(Asking { before, .. }) = self.asking.take_if(|asking| asking.is_new) {
+            (self.last_new, self.refused, self.is_corrected) = (before.new, before.refused, false);
+            (self.waited, self.spoken_of) = (before.waited, before.spoken_of);
+            self.asks_no_more(gone, None);
         }
     }
 

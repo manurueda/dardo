@@ -82,7 +82,7 @@ impl Life {
             last_line: 0,
             ran_for: BTreeMap::new(),
             unwanted: BTreeSet::new(),
-            story: vec![format!("life {seed}, {helpers:?}")],
+            story: vec![format!("{helpers:?}")],
         }
     }
 
@@ -147,11 +147,14 @@ impl Life {
         self.story.push(what);
     }
 
+    /// What happened last stands first, for whoever sees only the beginning.
     fn holds(&self, is_so: bool, rule: &'static str) -> Holds {
-        match is_so {
-            true => Ok(()),
-            false => Err((rule, self.story.join(" | "))),
+        if is_so {
+            return Ok(());
         }
+        let story: Vec<&str> = self.story.iter().rev().map(String::as_str).collect();
+        let lines: Vec<String> = story.chunks(4).map(|some| some.join(" < ")).collect();
+        Err((rule, lines.join("\n")))
     }
 
     /// What is true at any time.
@@ -217,7 +220,7 @@ fn whatever_happens_nothing_goes_out_too_early_and_nothing_hangs() {
     let mut broken = BTreeMap::new();
     for seed in 0..LIVES {
         if let Err((rule, story)) = Life::new(seed).live(3 + seed * LONGEST / LIVES) {
-            broken.entry(rule).or_insert(story);
+            broken.entry(rule).or_insert(format!("life {seed}\n{story}"));
         }
     }
     let broken: Vec<String> = broken.iter().map(|(rule, story)| format!("{rule}: {story}")).collect();

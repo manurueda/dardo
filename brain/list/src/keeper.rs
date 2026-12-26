@@ -92,8 +92,8 @@ impl Keeper {
         self.tell(&events);
     }
 
-    /// Whoever follows it, counts, looks things up or waits. Also when there is no
-    /// event: a sentence alone is none.
+    /// To whoever follows it, counts, looks things up or waits. Also when there is no
+    /// event: one more sentence is none, and the Director has to be asked.
     fn tell(&self, events: &[Event]) {
         let talks = self.list.borrow().is_talking();
         let was_silent = self.silent.get().is_some();

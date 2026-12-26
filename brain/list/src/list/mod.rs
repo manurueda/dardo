@@ -193,11 +193,17 @@ impl List {
     }
 
     /// It is for nobody here: the answer to what waited for them, or an order that
-    /// was done at once. They may have finished by then.
+    /// was done at once. So it is as if they had never said it, and they may have
+    /// finished by then.
     pub fn leaves_out(&mut self, number: u64) -> Vec<Event> {
-        self.heard.retain(|sentence| sentence.number != number);
-        self.asks_no_more(&[number], None);
-        self.settles(vec![])
+        let it = self.heard.iter().find(|sentence| sentence.number == number);
+        let never = it.map(|it| Sentence {
+            words: String::new(),
+            replaces: vec![number],
+            ..it.clone()
+        });
+        let events = never.map_or(vec![], |never| self.was_heard_wrong(&never));
+        self.settles(events)
     }
 
     /// Something of what they say now is under way or done. What a hand asked them is

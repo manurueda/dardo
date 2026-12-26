@@ -1,4 +1,7 @@
-//! What the random lives have found, each in a few steps.
+//! What went wrong when several things came together, each in a few steps. The
+//! random lives look for more of that.
+
+use dardo_writer::Text;
 
 use super::*;
 
@@ -29,6 +32,23 @@ fn nobody_puts_back_what_was_stopped_before_its_hand_has_let_go() {
         assert_eq!(next(&mut list, SECOND)[0].undoes, [5, 4]);
         assert_eq!(next(&mut list, FIRST), [], "one of them is enough");
     }
+}
+
+/// They stopped it in the middle of a line, and before that has ended it is to be
+/// another one.
+#[test]
+fn a_line_that_ends_after_a_stop_goes_back_before_anything_else() {
+    let mut list = heard(Helpers::default(), &["Open the photos.", "And the map."]);
+    answers(&mut list, [Line::Now(1, step("open the photos"))]);
+    next(&mut list, FIRST);
+    list.stops();
+    list.hears(sentence(3, "No, wait."));
+    list.hears(sentence(4, "Open the notes."));
+    answers(&mut list, [Line::Change(1, step("open the notes"))]);
+    assert_eq!(states(&list), ["now"], "nothing had run for it");
+    assert_eq!(list.did(1, 4), [Event::Ran(1, 4), Event::Is(1)]);
+    list.ends(1, Ended::GivesBack);
+    assert_eq!(next(&mut list, SECOND)[0].undoes, [4]);
 }
 
 /// It was all of an order, so whoever does it knows what still holds of what it did.
@@ -99,6 +119,41 @@ fn as_long_as_a_text_is_not_written_its_sending_waits() {
             (&What::Send(1), &State::Ready(Hold::SaidSo)),
             "{how:?}"
         );
+    }
+}
+
+/// "Write him a polite no": the hand has found the words, and has to wait with them.
+/// The writer types them at the end. Without one a hand finds them once more, and hears
+/// of that step alone.
+#[test]
+fn what_a_hand_has_written_is_the_writers_or_stays_the_step_that_it_was() {
+    for writer in [true, false] {
+        let helpers = Helpers {
+            writer,
+            ..Helpers::default()
+        };
+        let mut list = heard(helpers, &["Open the mail.", "Write him a polite no."]);
+        let lines = [
+            Line::Now(1, step("open the mail")),
+            Line::Now(2, step("write him a polite no")),
+        ];
+        answers(&mut list, lines);
+        next(&mut list, FIRST);
+        list.ends(1, done());
+        list.ends(2, Ended::Wrote("I am sorry, no.".into()));
+        assert_eq!(states(&list), ["done", "ready"]);
+        list.finishes();
+        let (hand, what) = match writer {
+            true => {
+                let (to, text) = (
+                    "here".into(),
+                    Text::composed("I am sorry, no.".into(), Tongue::default()),
+                );
+                (Hand::Writer, What::Text { to, text })
+            }
+            false => (FIRST, What::Do("write him a polite no".into())),
+        };
+        assert_eq!(next(&mut list, hand)[0].what, what);
     }
 }
 
@@ -196,24 +251,39 @@ fn an_answer_to_somebody_else_holds_nothing_up() {
     answers(&mut list, lines);
     list.hears(sentence(3, "Yes."));
     assert!(list.asks().is_some());
+    list.tells(Line::Now(3, step("say yes")), allows);
     assert_eq!(list.finishes(), []);
-    assert_eq!(list.leaves_out(3), [Event::Finished]);
-    assert_eq!(list.tells(Line::Now(3, step("say yes")), allows), []);
+    assert_eq!(list.leaves_out(3), [Event::Is(3), Event::Finished]);
+    assert_eq!(list.tells(Line::Now(4, step("say it again")), allows), []);
     assert_eq!((list.answered(), list.has_finished(1)), (vec![], true));
+    assert_eq!(states(&list), ["ready", "now", "dropped"]);
 }
 
-/// It took that "Yes." for somebody who thinks aloud, before anybody knew better.
+/// It is as if nobody had asked about that "Yes.": it is neither a go nor a wait for
+/// what they said before, and what was wrong before it still is.
 #[test]
-fn a_wait_because_of_an_answer_to_somebody_else_holds_nothing_back() {
-    let mut list = heard(Helpers::default(), &["Call the hut.", "Open the mail."]);
-    answers(&mut list, [Line::Ready(1, step("call the hut"))]);
-    list.hears(sentence(3, "Yes."));
-    list.finishes();
-    assert!(list.asks().is_some());
-    list.tells(Line::Wait, allows);
-    list.leaves_out(3);
-    assert_eq!(list.answered(), [], "it is asked once more, to be sure");
-    assert_eq!(answers(&mut list, [Line::Done]), [Event::Finished]);
+fn an_answer_to_somebody_else_changes_nothing_that_waits() {
+    let call = || Line::Ready(1, step("call the hut"));
+    let wrong = || Line::Ready(2, Step::Send(9));
+    let refused = |list: &mut List| list.asks().map(|asked| asked.refused);
+    for (before, because_of_it, asks) in [
+        (vec![call()], Line::Wait, None),
+        (vec![call(), Line::Wait], call(), Some(vec![])),
+        (
+            vec![call(), wrong()],
+            Line::Done,
+            Some(vec!["9: there is no 9 on the list".to_owned()]),
+        ),
+    ] {
+        let mut list = heard(Helpers::default(), &["Call the hut.", "Open the mail."]);
+        answers(&mut list, before);
+        list.hears(sentence(3, "Yes."));
+        list.finishes();
+        list.asks().unwrap();
+        list.tells(because_of_it, allows);
+        let goes = !list.leaves_out(3).is_empty();
+        assert_eq!((refused(&mut list), goes), (asks.clone(), asks.is_none()));
+    }
 }
 
 /// The ears take a sentence back while the Director thinks about it.
@@ -246,6 +316,24 @@ fn a_line_that_is_written_again_comes_from_the_same_sentences() {
     let all = "Write to Ana. I come later.";
     assert_eq!(list.left(), [all]);
     assert_eq!(next(&mut list, FIRST)[0].what, What::Whole(all.into()));
+}
+
+/// It is asked at the end about a call that waits. What it had been asked about last
+/// was a noise.
+#[test]
+fn whatever_it_writes_at_the_end_comes_from_something_that_they_said() {
+    let mut list = heard(Helpers::default(), &["Call the hut.", "One moment."]);
+    answers(&mut list, [Line::Ready(1, step("call the hut")), Line::Wait]);
+    list.hears(sentence(3, "Um."));
+    answers(&mut list, [Line::Done]);
+    let never = Sentence {
+        replaces: vec![3],
+        ..sentence(4, "")
+    };
+    list.hears(never);
+    list.finishes();
+    answers(&mut list, [Line::Text(2, "the hut".into())]);
+    assert_eq!(list.entries()[1].from, [1, 2]);
 }
 
 #[test]
