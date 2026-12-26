@@ -1,11 +1,12 @@
 //! What may begin while the user still talks: only what the gate lets go without
 //! a question, what can be taken back, and what this file knows to be harmless.
-//! Whatever nobody knows waits until they have finished. Until the rules are
-//! here nobody knows anything.
+//! Whatever nobody knows waits until they have finished.
 
 use std::sync::Arc;
 
-use dardo_lines::{Command, Element};
+use dardo_lines::links::is_link;
+use dardo_lines::paths::is_path;
+use dardo_lines::{Command, Deed, Element, Verb};
 
 use crate::keys::Held;
 
@@ -123,8 +124,19 @@ pub enum Grows {
 }
 
 /// Whether this line may go out now. This one counts.
-pub fn of_line(_cmd: &Command, _seen: &Seen) -> Early {
-    Early::Waits(Why::Unknown)
+pub fn of_line(cmd: &Command, seen: &Seen) -> Early {
+    // The few that nobody argues about. The rule for the rest is on its way.
+    let into_a_text = !seen.on.is_empty() && seen.on.iter().all(|on| on.role == "AXTextArea");
+    let is_empty = seen.on.iter().all(|on| on.value.trim().is_empty());
+    match &cmd.verb {
+        Verb::Say(_) | Verb::Wait(_) => Early::Yes(Way::Looks),
+        Verb::Tab(_) => Early::Yes(Way::GoesTo),
+        Verb::Open { name, .. } if !is_link(name) && !is_path(name) => Early::Yes(Way::Opens),
+        Verb::Use(_, Deed::Press | Deed::Focus) if into_a_text => Early::Yes(Way::GoesTo),
+        Verb::Type(_) | Verb::Use(_, Deed::Type(_)) if into_a_text && is_empty => Early::Yes(Way::Writes),
+        Verb::Press(keys) if keys.contains(&"return") => Early::Waits(Why::Sends),
+        _ => Early::Waits(Why::Unknown),
+    }
 }
 
 pub fn may_grow(_field: &Element) -> Grows {
