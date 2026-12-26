@@ -6,7 +6,7 @@ use dardo_providers::{At, Is, Offer, Provider, all};
 use futures_util::future::{join, join_all};
 
 use crate::accounts::{Report, check};
-use crate::offers::look;
+use crate::offers::look_with;
 
 pub struct Survey {
     pub accounts: Report,
@@ -15,10 +15,10 @@ pub struct Survey {
 }
 
 /// Asks the programs of the plans and the servers of the user's, all at once. No
-/// service hears of it.
+/// service hears of it, and no server gets a key that is meant for another one.
 pub async fn survey(config: &Config, http: &Http) -> Survey {
     let own = all().filter(|provider| provider.is_their_own());
-    let servers = join_all(own.map(|server| look(server, config, http)));
+    let servers = join_all(own.map(|server| look_with(config.key_for_a_look(server), server, config, http)));
     let (accounts, servers) = join(check(config), servers).await;
     let mut servers = servers.into_iter();
     let mut is = |provider: &Provider| match provider.at {

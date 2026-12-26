@@ -2,9 +2,12 @@
 
 use std::fmt;
 
-use dardo_providers::{At, Provider, Where};
+use dardo_providers::{At, Provider, Where, find, split_spec};
 
 use super::{Config, ConfigError, KeyPlace, MissingKey};
+
+/// The key of any server of the user's that has none of its own.
+const COMMON_KEY: &str = "openai-compatible";
 
 pub struct Access<'a> {
     /// Checked: keys and screenshots go there.
@@ -47,6 +50,25 @@ impl Config {
         self.key_place(self.name_of_key(provider)?)
     }
 
+    /// The key that goes along when nobody asked for this one, and Dardo only looks who is
+    /// there. At a port of this computer that may be anybody: a program that the user is
+    /// writing, or one of somebody else who works on it. So a server gets the key that is its
+    /// own. The common one, mostly that of a company's server, goes only to whom they named.
+    pub fn key_for_a_look(&self, provider: &Provider) -> Option<&str> {
+        let is_its_own = self.name_of_key(provider)? != COMMON_KEY;
+        if !is_its_own && !self.names(provider) {
+            return None;
+        }
+        self.access(provider).ok()?.key.ok().flatten()
+    }
+
+    /// As who thinks or talks, or by an address that is not the one of the table.
+    fn names(&self, provider: &Provider) -> bool {
+        let is_it = |spec: &String| find(&split_spec(spec).0).is_some_and(|named| named.id == provider.id);
+        let address = self.base_url_unchecked(provider.place());
+        [&self.provider, &self.live_provider].into_iter().any(is_it) || provider.address() != Some(&*address)
+    }
+
     /// One server gets a key that the others do not: by `[keys] vllm = "MY_KEY"`, or
     /// because the user gave it for this one.
     fn name_of_key(&self, provider: &Provider) -> Option<&'static str> {
@@ -72,7 +94,7 @@ impl Config {
 mod tests {
     use std::sync::Arc;
 
-    use dardo_providers::{all, find};
+    use dardo_providers::all;
 
     use super::super::Env;
     use super::*;
@@ -179,5 +201,55 @@ mod tests {
         ] {
             assert_eq!(config.access(find(id).unwrap()).unwrap().key, Ok(key), "{id}");
         }
+    }
+
+    /// Whoever is asked for by name gets it all the same.
+    #[test]
+    fn a_look_around_takes_the_common_key_only_to_whom_the_user_named() {
+        let mut config = with(&[
+            ("OPENAI_COMPATIBLE_API_KEY", "common"),
+            ("OLLAMA_API_KEY", "of-ollama"),
+            ("MY_SGLANG", "own"),
+            ("DARDO_LMSTUDIO_BASE_URL", "http://localhost:9999/v1"),
+        ]);
+        // As `[keys] sglang = "MY_SGLANG"` does.
+        config.key_envs.insert("sglang".into(), vec!["MY_SGLANG".into()]);
+        config
+            .base_urls
+            .insert("litellm".into(), "https://proxy.example/v1".into());
+        for (plans, talks, id, key) in [
+            ("openai:m", "off", "vllm", None),
+            ("openai:m", "off", "openai-compatible", None),
+            ("openai:m", "off", "ollama", Some("of-ollama")),
+            ("openai:m", "off", "sglang", Some("own")),
+            // They think or talk.
+            ("vllm:m", "off", "vllm", Some("common")),
+            ("vllm:m", "off", "omlx", None),
+            ("openai:m", "llama.cpp:m", "llama-cpp", Some("common")),
+            // The user said where these are.
+            ("openai:m", "off", "litellm", Some("common")),
+            ("openai:m", "off", "lmstudio", Some("common")),
+        ] {
+            (config.provider, config.live_provider) = (plans.into(), talks.into());
+            let provider = find(id).unwrap();
+            assert_eq!(config.key_for_a_look(provider), key, "{plans} {talks} {id}");
+            let by_name = config.access(provider).unwrap().key;
+            assert_eq!(by_name, Ok(key.or(Some("common"))), "{id}");
+        }
+    }
+
+    /// The system may ask the user something for each of them.
+    #[test]
+    fn a_look_around_reads_no_key_that_does_not_go_along() {
+        let vault = MemoryVault::with(&[("vllm", "k-vllm"), ("openai-compatible", "k-common")]);
+        let vault = Arc::new(vault);
+        let config = Config {
+            env: Env::default().with_vault(vault.clone()),
+            ..Config::default()
+        };
+        for (id, key) in [("lmstudio", None), ("vllm", Some("k-vllm"))] {
+            assert_eq!(config.key_for_a_look(find(id).unwrap()), key, "{id}");
+        }
+        assert_eq!(vault.asked(), ["names", "vllm"]);
     }
 }

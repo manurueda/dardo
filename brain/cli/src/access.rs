@@ -121,7 +121,9 @@ impl Computer<'_> {
         if access.problem.is_none() {
             return access;
         }
-        match first_model::pick(self.config, self.http, ready(self.accounts.plans())).await {
+        let other = first_model::pick(self.config, self.http, ready(self.accounts.plans())).await;
+        // It goes by whose keys are there, and the system may keep one to itself.
+        match other.filter(|spec| self.config.missing_key(spec).is_none()) {
             Some(spec) => access.or(&format!("Or use a model that is ready: dardo use {spec}")),
             None => access.or(&no_other()),
         }
@@ -462,6 +464,34 @@ mod tests {
             config.provider = spec.into();
             let access = found(config, (false, false), async |computer| computer.planner().await).await;
             check(&access, state, problem);
+        }
+    }
+
+    /// Who else could think is known by the names of the saved keys alone.
+    #[tokio::test]
+    async fn whose_key_the_system_keeps_to_itself_is_not_ready_either() {
+        for (is_locked, end) in [
+            (
+                false,
+                "Or use a model that is ready: dardo use groq:qwen/qwen3.8-27b".to_owned(),
+            ),
+            (true, no_other()),
+        ] {
+            let saved = MemoryVault::with(&[("groq", "gsk-never-shown")]);
+            let vault = if is_locked {
+                saved.locked("It is locked.")
+            } else {
+                saved
+            };
+            let mut config = config(&[]);
+            config.env = config.env.with_vault(Arc::new(vault));
+            config.provider = "mistral:m".into();
+            let access = found(config, (false, false), async |computer| computer.planner().await).await;
+            let problem = access.problem.unwrap();
+            assert!(
+                problem.starts_with("needs a key. ") && problem.ends_with(&end),
+                "{problem}"
+            );
         }
     }
 

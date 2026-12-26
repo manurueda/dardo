@@ -99,17 +99,30 @@ impl Provider {
     }
 
     /// Whether it is this one that answers there, and not another one of the table: several
-    /// servers listen at the same place by themselves. `owners`: what the models there have in
-    /// `owned_by`. Where the user says that this one is, it is.
-    pub fn answers_at(&self, address: &str, owners: &[&str]) -> bool {
+    /// servers listen at the same place by themselves. `owners`: what each of the models there
+    /// has in `owned_by`. Where the user says that this one is, it is.
+    pub fn answers_at(&self, address: &str, owners: &[Option<&str>]) -> bool {
         let is_signed_by = |provider: &Provider| {
             let is_theirs = |owner: &&str| provider.signs.iter().any(|sign| sign.eq_ignore_ascii_case(owner));
-            owners.iter().any(is_theirs)
+            owners.iter().flatten().any(is_theirs)
         };
         // A service on the web is at an address of its own, whatever it runs there.
         let others_may_be_there = self.is_their_own() && self.address() == Some(address);
         let is_any_server = self.id == "openai-compatible";
-        !others_may_be_there || is_any_server || is_signed_by(self) || !all().any(is_signed_by)
+        if !others_may_be_there || is_any_server || owners.is_empty() || is_signed_by(self) {
+            return true;
+        }
+        let is_unsigned = !all().any(is_signed_by);
+        let never_signs = |other: &Provider| other.signs.is_empty() && other.port() == self.port();
+        // Without a sign that anybody knows, it is one of those there who never sign. Where all
+        // of them do, each may be it.
+        is_unsigned && (never_signs(self) || !all().any(never_signs))
+    }
+
+    /// The port that a server of the user's listens at by itself, with its path. Of this
+    /// computer some rows write the name and some the number.
+    fn port(&self) -> Option<&'static str> {
+        self.address()?.rsplit(':').next()
     }
 }
 
@@ -282,22 +295,59 @@ mod tests {
     fn several_listen_at_the_same_place_and_their_models_say_who_it_is() {
         let by_itself = |id: &str| find(id).unwrap().address().unwrap();
         for (id, address, owners, is_it) in [
-            ("vllm", by_itself("vllm"), &["llamacpp"][..], false),
-            ("vllm", by_itself("vllm"), &["me", "LlamaCpp"], false),
-            ("localai", by_itself("localai"), &["llamacpp"], false),
-            ("vllm", "http://localhost:9999/v1", &["llamacpp"], true),
-            ("vllm", by_itself("vllm"), &["vLLM"], true),
+            ("vllm", by_itself("vllm"), &[Some("llamacpp")][..], false),
+            ("vllm", by_itself("vllm"), &[Some("me"), Some("LlamaCpp")], false),
+            ("localai", by_itself("localai"), &[Some("llamacpp")], false),
+            ("vllm", "http://localhost:9999/v1", &[Some("llamacpp")], true),
+            ("vllm", "http://localhost:9999/v1", &[None], true),
+            ("vllm", by_itself("vllm"), &[None, Some("vLLM")], true),
             // One of its models has its own sign.
-            ("vllm", by_itself("vllm"), &["llamacpp", "vllm"], true),
-            // Nobody signs like that.
-            ("vllm", by_itself("vllm"), &["my-llamacpp", "llama", ""], true),
-            ("vllm", by_itself("vllm"), &[], true),
-            ("openai-compatible", by_itself("openai-compatible"), &["vllm"], true),
+            ("vllm", by_itself("vllm"), &[Some("llamacpp"), Some("vllm")], true),
+            (
+                "openai-compatible",
+                by_itself("openai-compatible"),
+                &[Some("vllm")],
+                true,
+            ),
             // Nobody else is at the address of a company.
-            ("ollama-cloud", by_itself("ollama-cloud"), &["library"], true),
+            ("ollama-cloud", by_itself("ollama-cloud"), &[Some("library")], true),
         ] {
             let provider = find(id).unwrap();
             assert_eq!(provider.answers_at(address, owners), is_it, "{id} {address} {owners:?}");
+        }
+    }
+
+    /// Whoever never signs is it then, and where all of them do, nobody can tell.
+    #[test]
+    fn models_without_a_sign_are_not_of_somebody_who_signs() {
+        let nobodys = [Some("my-llamacpp"), Some(""), None];
+        for (id, is_it) in [
+            ("vllm", false),
+            ("omlx", false),
+            ("openai-compatible", true),
+            ("localai", true),
+            ("mlx-vlm", true),
+            ("llamafile", false),
+            // Its row writes this computer in another way than the others at that port.
+            ("strata", false),
+            ("llama-swap", false),
+            ("jan", true),
+            ("osaurus", true),
+            ("textgen", true),
+            ("tabbyapi", true),
+            // Nobody else listens where they do.
+            ("ollama", true),
+            ("lmstudio", true),
+        ] {
+            let provider = find(id).unwrap();
+            let address = provider.address().unwrap();
+            for owner in nobodys {
+                assert_eq!(provider.answers_at(address, &[owner]), is_it, "{id} {owner:?}");
+            }
+            assert!(
+                provider.answers_at(address, &[]),
+                "{id}: without a model it says nothing"
+            );
         }
     }
 }

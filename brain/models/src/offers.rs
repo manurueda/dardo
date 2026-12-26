@@ -91,14 +91,19 @@ async fn answer(
         let (name, value) = anthropic::VERSION;
         request = request.header(name, value);
     }
-    let answer = http.send(request).await.map_err(|why| instead(&why, key.is_some()))?;
+    let answer = http.send(request).await;
+    let answer = answer.map_err(|why| instead(&why, url, key.is_some()))?;
     Ok(json_body(answer).await.unwrap_or_default())
 }
 
-fn instead(why: &HttpError, was_sent: bool) -> NoList {
+/// `url`: what was asked for.
+fn instead(why: &HttpError, url: &str, was_sent: bool) -> NoList {
     let said = why.to_string();
     let is_the_key = |code| Meant::of(Some(code), without_server(&said)) == Some(Meant::Key);
     match (why.code(), why.problem) {
+        // On a Mac the system itself listens at port 5000, for AirPlay, and refuses everything
+        // without a word. A server of models that wants a key says so.
+        (Some(403), _) if why.says_nothing() && is_loopback_url(url) => NoList::Nobody,
         (Some(code), _) if is_the_key(code) => NoList::Key { was_sent, said },
         (Some(code), _) => NoList::Status(code),
         (None, Problem::Unusable) => NoList::Other,
@@ -119,7 +124,7 @@ fn listed(provider: &Provider, address: &str, body: &Value) -> Result<Vec<Offere
         Some(Value::Null) => &[],
         _ => return Err(NoList::Other),
     };
-    let owners: Vec<_> = models.iter().filter_map(|model| model["owned_by"].as_str()).collect();
+    let owners: Vec<_> = models.iter().map(|model| model["owned_by"].as_str()).collect();
     if !provider.answers_at(address, &owners) {
         return Err(NoList::Nobody);
     }
@@ -127,7 +132,15 @@ fn listed(provider: &Provider, address: &str, body: &Value) -> Result<Vec<Offere
     let beside = body.get("data").and(body["models"].as_array());
     let twin = |model| beside?.iter().find(|other| id_of(other) == id_of(model));
     let offered = |model| offered(provider, model, twin(model));
-    Ok(models.iter().filter_map(offered).collect())
+    let stay_here = models.iter().filter(|model| !is_elsewhere(provider, model));
+    Ok(stay_here.filter_map(offered).collect())
+}
+
+/// Jan lists the models of services, too, that the user connected there. What goes to one of
+/// them leaves the computer, and Dardo says of Jan that nothing does. Whoever wants such a
+/// service has a row for it.
+fn is_elsewhere(provider: &Provider, model: &Value) -> bool {
+    provider.id == "jan" && model["owned_by"] == "remote"
 }
 
 /// `twin`: what a second list says of it. `None`: it has no name, or nobody can talk with it.
@@ -336,6 +349,8 @@ mod tests {
                 Err(NoList::Status(403)),
                 false,
             ),
+            // AirPlay, and no server of models.
+            (Some(Answer::status(403, "")), Err(NoList::Nobody), false),
             (None, Err(NoList::Nobody), false),
         ] {
             for vendor in ["vllm", "jan"] {
@@ -495,6 +510,14 @@ mod tests {
                     {"id": "hears", "model_type": "audio"}]}"#,
                 &[("sees", yes), ("reads", no)],
             ),
+            // What goes to the second one leaves the computer.
+            (
+                "jan",
+                r#"{"data": [
+                    {"id": "stays", "owned_by": "llama.cpp"},
+                    {"id": "gpt-6-luna", "owned_by": "remote"}]}"#,
+                &[("stays", None)],
+            ),
             // On the web such a list says other things.
             (
                 "groq",
@@ -513,12 +536,16 @@ mod tests {
 
     /// vLLM is asked, and somebody else listens where it does by itself.
     #[test]
-    fn a_server_with_the_sign_of_another_is_nobody() {
+    fn a_server_without_its_own_sign_is_nobody() {
         let vllm = find("vllm").unwrap();
-        let said = serde_json::json!({"data": [{"id": "m", "owned_by": "llamacpp"}]});
-        let found = |address| listed(vllm, address, &said);
-        assert_eq!(found(vllm.address().unwrap()), Err(NoList::Nobody));
-        // Here the user says that it is.
-        assert_eq!(found("http://localhost:9999/v1"), Ok(vec![model("m", None)]));
+        for said in [
+            r#"{"data": [{"id": "m", "owned_by": "llamacpp"}]}"#,
+            r#"{"data": [{"id": "m"}]}"#,
+        ] {
+            let found = |address| listed(vllm, address, &serde_json::from_str(said).unwrap());
+            assert_eq!(found(vllm.address().unwrap()), Err(NoList::Nobody), "{said}");
+            // Here the user says that it is.
+            assert_eq!(found("http://localhost:9999/v1"), Ok(vec![model("m", None)]), "{said}");
+        }
     }
 }

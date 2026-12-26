@@ -6,6 +6,23 @@ use url::Url;
 use crate::config::{Config, split_spec};
 use crate::egress::{Job, is_local, speech_is_local};
 
+/// How the names of models begin that only one company makes, and who that is.
+const FAMILIES: [(&[&str], &str); 10] = [
+    (&["gpt-", "chatgpt-"], "OpenAI"),
+    (&["claude"], "Anthropic"),
+    (&["gemini", "gemma"], "Google"),
+    (&["grok"], "xAI"),
+    (&["kimi"], "Moonshot AI"),
+    (&["deepseek"], "DeepSeek"),
+    (&["qwen"], "Alibaba Cloud"),
+    (
+        &["mistral", "ministral", "magistral", "devstral", "codestral", "pixtral"],
+        "Mistral",
+    ),
+    (&["llama"], "Meta"),
+    (&["glm"], "Zhipu AI"),
+];
+
 /// Everybody who gets something from these models, once each.
 pub fn recipients<'a>(specs: impl IntoIterator<Item = &'a str>, config: &Config) -> Vec<String> {
     let mut all: Vec<String> = vec![];
@@ -66,9 +83,12 @@ fn other_company(vendor: &str) -> Option<&'static str> {
 }
 
 /// Who made a model that somebody else passes on: `google/gemini-3.1-flash-lite`. Some name
-/// who runs it for them there, and one of them also where: `azure:global/gpt-6-luna`.
+/// who runs it for them there, and one of them also where: `azure:global/gpt-6-luna`. Others
+/// name nobody: `gpt-6-luna`.
 fn maker(model: &str) -> Option<&'static str> {
-    let (maker, _) = model.split_once('/')?;
+    let Some((maker, _)) = model.split_once('/') else {
+        return maker_of_family(model);
+    };
     let maker = maker.split_once(':').map_or(maker, |(maker, _)| maker);
     Some(match maker.to_ascii_lowercase().as_str() {
         "google" => "Google",
@@ -86,6 +106,12 @@ fn maker(model: &str) -> Option<&'static str> {
         "cohere" => "Cohere",
         _ => return None,
     })
+}
+
+fn maker_of_family(model: &str) -> Option<&'static str> {
+    let model = model.to_ascii_lowercase();
+    let is_its = |(begins, _): &&(&[&str], &str)| begins.iter().any(|word| model.starts_with(word));
+    FAMILIES.iter().find(is_its).map(|(_, maker)| *maker)
 }
 
 /// A program that the user runs, here or on another computer: what the settings
@@ -132,6 +158,19 @@ mod tests {
             // Who runs it for them, and where.
             ("requesty:azure/gpt-6-luna", "Requesty (Microsoft model)"),
             ("requesty:azure:global/gpt-6-luna", "Requesty (Microsoft model)"),
+            // They leave out who made it, and its family tells that.
+            ("mammouth:kimi-k2.5", "Mammouth AI (Moonshot AI model)"),
+            ("cortecs:gpt-6-luna", "Cortecs (OpenAI model)"),
+            ("abacus:claude-haiku-5-5", "Abacus.AI (Anthropic model)"),
+            ("poe:Claude-Sonnet-4.6", "Poe (Anthropic model)"),
+            ("opencode:qwen3.8-omni-flash", "OpenCode (Alibaba Cloud model)"),
+            ("poe:Magistral-Medium-1.2", "Poe (Mistral model)"),
+            ("poe:Assistant", "Poe"),
+            // Only the beginning of the whole name counts.
+            ("huggingface:llamas-of-peru/reads", "Hugging Face"),
+            ("perplexity:perplexity/deepseek-v4.1-flash-1214", "Perplexity"),
+            // Whoever runs it by themselves keeps it.
+            ("regolo:mistral-small-4-119b", "Seeweb"),
             // Asked of the Ollama on this computer, which passes it on.
             ("ollama:gemma4:cloud", "Ollama"),
             ("structured:ollama:gemma4:31b-cloud", "Ollama"),
