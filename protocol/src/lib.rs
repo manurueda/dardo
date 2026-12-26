@@ -393,6 +393,10 @@ pub struct AxQuery {
     /// Only whether that is still there.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kept: Option<bool>,
+    /// With `at`: also where a link there leads, and the page that it is on. A client
+    /// that does not know this answers without them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub leads: Option<bool>,
 }
 
 /// In pixels of a frame.

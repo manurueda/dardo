@@ -105,6 +105,10 @@ An app that can tell what is under a point or what has the keyboard says so in
 `capabilities` (`ax.at`, `ax.focus`). The brain asks it with `ax.query` before a
 click, a Return or a text, and judges the line by what it hears. It types
 nothing where the app says that no text would take it (`takes_text`).
+With `leads` it asks also where a link at that point leads (`link`) and which page
+that is on (`page`), to find out whether a press on it only shows a page. Only a
+rule in its code reads these two, and no model and no log ever gets them, since an
+address can hold a key.
 
 One that can keep hold of an element says `ax.kept`. While a payment waits, the brain
 asks once what is there with `keeps`, and then now and then with `kept` whether that
