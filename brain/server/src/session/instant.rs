@@ -1140,8 +1140,10 @@ mod tests {
         assert_eq!(world.app.lines(), ["type \"llego tarde\""]);
     }
 
+    /// The app says it, or the gate, or the planner: with what a model is to do then.
     #[tokio::test(flavor = "local", start_paused = true)]
     async fn who_has_a_password_copied_reads_that_only_they_can_do_it() {
+        let why = "only_theirs: leave it there";
         for (says, told) in [
             (
                 "Copia esto.",
@@ -1150,9 +1152,20 @@ mod tests {
             ("Copy this.", "“Copy this.” did not run: only you can do that"),
         ] {
             let world = writing(Some(named("AXSecureTextField", "Password")), nobody());
+            world.app.fails.borrow_mut().extend([why]);
             say(&world, says).await;
-            assert!(world.app.lines().is_empty(), "{says}");
             assert_eq!(world.app.values("error", "message"), [told]);
+            let order = Instant::read(says, None, false, &world.place).unwrap();
+            for how in [How::Denied(why.into()), How::Skipped(format!("refused: {why}"))] {
+                let ended = Ended {
+                    line: "press cmd+c".into(),
+                    on: None,
+                    how,
+                    posted: None,
+                };
+                let came = order.came(&world.place, Ok(vec![ended])).await;
+                assert!(matches!(&came, Ordered::Failed(why) if why == told), "{came:?}");
+            }
         }
     }
 
