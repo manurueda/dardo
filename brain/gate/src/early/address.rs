@@ -18,7 +18,7 @@ use url::Url;
 
 pub use hosts::public;
 use parts::{is_language, is_number, is_of_letters, is_place, is_title};
-use sites::{ACTS_BY_ITSELF, OF_GITHUB, ONLY_HOME, RESULTS, SITES};
+use sites::{ACTS_BY_ITSELF, CHATS, OF_GITHUB, ONLY_HOME, RESULTS, SITES};
 pub(super) use words::acts;
 
 /// It is a page that is known: one of a site in the table, or the first page of a program on this computer.
@@ -106,10 +106,10 @@ fn is_known(url: &Url) -> bool {
 }
 
 /// Not even its home page may be asked for. `docs.new` makes a document by being opened, a machine may do on its first page
-/// what it is there for, and some begin to play.
+/// what it is there for, some begin to play, and in some a chat comes up.
 fn waits(host: &str) -> bool {
-    let acts = hosts::is_in(ACTS_BY_ITSELF, host) || host.ends_with(".new") || has_a_machine(host);
-    acts || can_hold_a_sentence(host)
+    let acts = [ACTS_BY_ITSELF, CHATS].iter().any(|hosts| hosts::is_in(hosts, host));
+    acts || host.ends_with(".new") || has_a_machine(host) || can_hold_a_sentence(host)
 }
 
 /// Words of the user can hide in the name of a host, and whoever owns that hears them as soon as somebody asks for it:

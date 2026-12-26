@@ -47,10 +47,12 @@ const DOES_ITS_WORK: &[&str] = &[
     "teamviewer", "anydesk", "rustdesk", "remote desktop",
 ];
 
-/// What chats are called, in every language. The one that comes up shows what is new in it, and the other side sees that it
-/// was read.
-const CHATS: &str =
-    "whatsapp|messenger|telegram|signal|slack|discord|teams|instagram|wechat|kakaotalk|viber|google ?chat";
+/// What chats are called: the one of a Mac has a name in each language. The last chat comes up with them and counts as read,
+/// and the other side sees that. The app for the Mac goes by their ids as well.
+const CHATS: &str = "whatsapp|messenger|telegram|signal|slack|discord|teams|instagram|wechat|kakaotalk|viber|google ?chat|\
+     messages|mensajes|missatges|mensagens|messaggi|mesaje|nachrichten|berichten|meddelanden|beskeder|meldinger|viestit|\
+     wiadomosci|zpravy|spravy|uzenetek|poruke|mesajlar|μηνυματα|сообщения|повідомлення|הודעות|الرسائل|संदेश|ข้อความ|\
+     tin nhan|pesan|mesej|信息|訊息|メッセージ|메시지";
 
 /// `None`: it waits. `said`: what they have said for this order.
 pub(super) fn way(name: &str, to_read: bool, said: &str) -> Option<Way> {
@@ -248,6 +250,13 @@ mod tests {
             "slack - trains",
             "Google Chat",
             "Telegram Lite",
+            "Messages",
+            "Wiadomości",
+            "Сообщения",
+            "Μηνύματα",
+            "Tin nhắn",
+            "ข้อความ",
+            "メッセージ",
         ] {
             assert!(is_a_chat(name), "{name}");
             assert_eq!(way(name, false), None, "{name}");

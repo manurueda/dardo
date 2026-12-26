@@ -256,9 +256,9 @@ pub(super) const ONLY_HOME: &[&str] = &[
     // A question in the address is sent at once.
     "chatgpt.com gemini.google.com perplexity.ai copilot.microsoft.com grok.com",
     // What is behind it joins a call.
-    "meet.google.com zoom.us teams.microsoft.com teams.live.com webex.com whereby.com meet.jit.si discord.com discord.gg",
+    "meet.google.com zoom.us webex.com whereby.com meet.jit.si discord.com discord.gg",
     // It writes to somebody, or joins a group.
-    "wa.me api.whatsapp.com web.whatsapp.com t.me web.telegram.org m.me signal.me",
+    "wa.me api.whatsapp.com t.me m.me signal.me",
     // Nobody sees where it leads.
     "bit.ly t.co goo.gl tinyurl.com lnkd.in ow.ly buff.ly is.gd rebrand.ly cutt.ly shorturl.at tiny.cc rb.gy",
     // It signs in and out.
@@ -279,6 +279,10 @@ pub(super) const ONLY_HOME: &[&str] = &[
 /// the last two use up what is paid for on the way.
 pub(super) const ACTS_BY_ITSELF: &str = "tiktok.com twitch.tv kick.com netflix.com disneyplus.com primevideo.com max.com \
      hbomax.com fast.com speedtest.net";
+
+/// Nor of these: the last chat can come up there and count as read, and the other side sees that.
+pub(super) const CHATS: &str = "web.whatsapp.com web.telegram.org messenger.com chat.google.com messages.google.com \
+     teams.microsoft.com teams.live.com";
 
 /// Nobody can be called like this on GitHub: these are pages of its own.
 pub(super) const OF_GITHUB: &str = "login logout join signup settings new session sessions sponsors orgs organizations \

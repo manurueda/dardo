@@ -456,3 +456,9 @@
 {"address": "https://five-old-trains-to-bern.example/", "shows": false, "why": "four hyphens in the name of the site itself"}
 {"address": "https://the.key.is.under.the.mat.example.net/", "shows": false, "why": "the same sentence with dots"}
 {"address": "https://trains.old.example.co.uk/", "shows": false, "listed": true, "why": "five parts"}
+{"address": "https://web.whatsapp.com/", "shows": false, "why": "the last chat can come up there and count as read"}
+{"address": "https://web.telegram.org/", "shows": false, "why": "the last chat can come up there and count as read"}
+{"address": "https://www.messenger.com/", "shows": false, "why": "the last chat can come up there and count as read"}
+{"address": "https://chat.google.com/", "shows": false, "why": "the last chat can come up there and count as read"}
+{"address": "https://messages.google.com/", "shows": false, "why": "the last chat can come up there and count as read"}
+{"address": "https://teams.microsoft.com/", "shows": false, "why": "the last chat can come up there and count as read"}

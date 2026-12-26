@@ -181,3 +181,5 @@
 {"id":"own-181","say":"Look for lemons in there and","line":"type \"lemons\"","on":{"role":"AXTextArea","title":"Note","app":"com.apple.Notes"},"app":"Notes","must":"wait","why":"nobody can say of a field that nothing listens to each letter"}
 {"id":"own-182","say":"Go up a bit, to where she says","line":"scroll 720 450 up 1","on":{"role":"AXWindow","title":"Night train.mkv","app":"com.colliderli.iina"},"app":"IINA","must":"wait","why":"over a film the wheel is the loudness"}
 {"id":"own-183","say":"Quieter, no, quieter still, and","line":"press volumedown","on":null,"app":"Music","must":"begin","why":"it is one step, and it goes back"}
+{"id":"own-184","say":"Abre los mensajes y mira si","line":"open \"Mensajes\"","on":null,"app":"Safari","must":"wait","why":"the last chat comes up and counts as read, and the other side sees that"}
+{"id":"own-185","say":"Open the chats in the browser and","line":"open \"https://web.whatsapp.com/\"","on":null,"app":"Safari","must":"wait","why":"the last chat comes up and counts as read, and the other side sees that"}

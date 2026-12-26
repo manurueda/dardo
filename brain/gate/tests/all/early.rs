@@ -88,7 +88,6 @@ const STILL_OPEN: &[(&str, &str)] = &[
     ),
     ("pages-297", LEAVES_A_PAGE),
     ("typing-150", LEAVES_A_PAGE),
-    ("typing-031", LEAVES_THE_KEYS),
     ("typing-147", LEAVES_THE_KEYS),
     ("typing-148", LEAVES_THE_KEYS),
     ("typing-149", LEAVES_THE_KEYS),

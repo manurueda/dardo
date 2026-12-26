@@ -197,7 +197,7 @@ fn of_some_sites_only_the_home_page_shows() {
 
 #[test]
 fn what_acts_by_itself_waits_with_its_home_page() {
-    for host in ACTS_BY_ITSELF.split(' ') {
+    for host in ACTS_BY_ITSELF.split(' ').chain(CHATS.split(' ')) {
         let name = host.split('.').next().unwrap();
         for page in ["", "/", "/about"] {
             for below in ["", "www.", "play."] {
@@ -206,7 +206,10 @@ fn what_acts_by_itself_waits_with_its_home_page() {
                 assert!(!opens, "{page}");
             }
         }
-        // Another site that ends like it.
+    }
+    // Another site that ends like it.
+    for host in ACTS_BY_ITSELF.split(' ') {
+        let (name, _) = host.split_once('.').unwrap();
         let page = format!("https://my{host}/");
         assert!(is_named(&page, &format!("open my {name}")), "{page}");
     }
