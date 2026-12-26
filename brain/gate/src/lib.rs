@@ -104,4 +104,4 @@ pub use total::is_worth;
 pub use typed_line::leaves_field_at;
 pub use verdict::{Action, Verdict};
 pub use warm::warm;
-pub use yes_or_no::{approves, lets_go, says_to_pay};
+pub use yes_or_no::{approves, lets_go, says_escape, says_to_pay};
