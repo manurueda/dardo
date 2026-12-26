@@ -64,7 +64,7 @@ Das hier bekommst du.
 
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/de/list-dark.webp"><img src="../../assets/readme/de/list-light.webp" alt="Drei Wünsche auf einmal. Dardo erfüllt alle drei." width="830"></picture>
+<picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/readme/de/list-dark.webp"><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/de/list-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/de/list-dark-moves.webp"><img src="../../assets/readme/de/list-light-moves.webp" alt="Drei Wünsche auf einmal. Dardo erfüllt alle drei." width="830"></picture>
 
 Eine Leiste oben am Bildschirm zeigt, was gerade dran ist, und ein Klick darauf die ganze Liste. Sag noch etwas, während Dardo arbeitet, und es kommt dazu. Stoppst du ihn, genügt „weiter“, und er macht da weiter, wo er war.
 

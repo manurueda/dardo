@@ -64,7 +64,7 @@ Voici ce qui vous attend.
 
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/fr/list-dark.webp"><img src="../../assets/readme/fr/list-light.webp" alt="Demandez trois choses. Il fait les trois." width="830"></picture>
+<picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/readme/fr/list-dark.webp"><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/fr/list-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/fr/list-dark-moves.webp"><img src="../../assets/readme/fr/list-light-moves.webp" alt="Demandez trois choses. Il fait les trois." width="830"></picture>
 
 En haut de l’écran, une barre dit laquelle est en cours, et un clic dessus montre toute la liste. Demandez-en une autre pendant qu’il travaille, et elle s’ajoute aux autres. Si vous l’arrêtez, dites « continue », et il reprend là où il en était.
 

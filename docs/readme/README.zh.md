@@ -64,7 +64,7 @@ Dardo 没有额度这回事。而且它的每一行代码，你都可以先读�
 
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/list-dark.webp"><img src="../../assets/readme/zh/list-light.webp" alt="你说三件事 它三件都办" width="830"></picture>
+<picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/readme/zh/list-dark.webp"><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/zh/list-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/list-dark-moves.webp"><img src="../../assets/readme/zh/list-light-moves.webp" alt="你说三件事 它三件都办" width="830"></picture>
 
 屏幕上方有一条横条，写着正在做哪一件，点一下就能看到整张清单。它正忙着，你又想起一件？说一声，就加进去了。中途叫停了，说“继续”，它就从停下的地方接着做。
 

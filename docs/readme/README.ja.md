@@ -64,7 +64,7 @@ Dardoにクレジットはありません。それに、マウスに近づける
 
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/list-dark.webp"><img src="../../assets/readme/ja/list-light.webp" alt="3つ頼めば、 3つともやります。" width="830"></picture>
+<picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/readme/ja/list-dark.webp"><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/ja/list-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/list-dark-moves.webp"><img src="../../assets/readme/ja/list-light-moves.webp" alt="3つ頼めば、 3つともやります。" width="830"></picture>
 
 画面の上のバーに、今どれをしているかが出ます。クリックすると、リスト全体が見えます。作業の途中でもう1つ言えば、それもリストに加わります。止めても、「続けて」と言えば、その続きから始めます。
 

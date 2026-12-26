@@ -1,5 +1,5 @@
-/* The card of the long task, at any moment of it: `film.html` draws many of them at once, and `film.sh` makes one moving
- * picture of those. Nothing moves by itself here, so that each time looks the same. */
+/* The card of the long task, at any moment of it: `film.html` shows one, and `film.mjs` makes one moving picture of many.
+ * Nothing moves by itself here, so that each time looks the same. */
 const share = (from, until, now) => Math.min(1, Math.max(0, (now - from) / (until - from)));
 const out = (x) => 1 - (1 - x) ** 3, both = (x) => (x < .5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2);
 /** Comes in 380 ms, and goes in 260. */
@@ -12,7 +12,7 @@ const WAY = [['rest', 0], ['rest', 1300], ['bill', 2100], ['bill', 3100], ['prin
 
 /** A window that comes up a little, and goes the same way. */
 const comes = (seen, inner) => `<div style="opacity:${seen};transform:translateY(${26 * (1 - seen)}px)">${inner}</div>`;
-const bill = (seen) => comes(seen, app(t('mail.name'), [84, 452, 340, 236], `<div class="inside" style="padding-top:14px"><h3>${t('sheet.printing')}</h3><div class="line" style="border:0;height:88px;font-size:27px"><span style="color:var(--dim)">${t('shop.total')}</span><b style="font-size:31px;position:relative">482<i data-id="bill" style="position:absolute;left:88%;top:80%"></i></b></div></div>`));
+const bill = (seen) => comes(seen, app(t('mail.name'), [84, 452, 340, 236], `<div class="inside" style="padding-top:14px"><h3>${t('sheet.printing')}</h3><div class="line" style="border:0;height:88px;font-size:27px"><span style="color:var(--dim)">${t('shop.total')}</span><b style="font-size:31px;position:relative">482<i data-id="bill" style="position:absolute;left:62%;top:96%"></i></b></div></div>`));
 const toAna = (seen, sent) => comes(seen, app('Ana', [84, 452, 340, 236], `<div class="inside" style="padding:18px 20px;height:184px;display:flex;flex-direction:column;justify-content:flex-end;gap:14px">
   <div class="bubble" style="background:var(--blue);color:#fff;align-self:flex-end;max-width:none;white-space:nowrap;opacity:${sent};transform:translateY(${40 * (1 - sent)}px)">${t('sheet.name')}</div>
   <div style="display:flex;gap:12px"><div style="flex:1;height:54px;border-radius:27px;background:var(--soft);padding:0 22px;line-height:54px;font-size:21px;white-space:nowrap;overflow:hidden">${sent ? '' : t('sheet.name')}</div>
@@ -32,7 +32,7 @@ const moment = (now) => {
   const seen = out(share(100, 500, now)) * (1 - share(ENDS - 300, ENDS, now));
   return `<section class="card" data-picture="${now}"><h2><span>${t('list.title')}</span></h2>${budget(now < ENDS - 300 ? typed : '')}${bill(there(900, 3000, now))}${toAna(there(5300, 8200, now), out(share(7100, 7340, now)))}
     ${work(470, 292, t('sheet.name'), step, tasks, { share: all, out: out(share(480, 980, now)), seen })}
-    <div class="at" data-id="rest" style="left:350px;top:590px"></div><div class="at" data-now="${now}">${arrow(49, 46)}${pointer(0, 0)}</div></section>`;
+    <div class="at" data-id="rest" style="left:560px;top:624px"></div><div class="at" data-now="${now}">${arrow(49, 46)}${pointer(0, 0)}</div></section>`;
 };
 /** Puts the arrow where it is on its way. After `settle`. */
 const fly = () => {

@@ -64,7 +64,7 @@ Esto es lo que te llevas.
 
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/list-dark.webp"><img src="../../assets/readme/es/list-light.webp" alt="Pídele tres cosas. Hace las tres." width="830"></picture>
+<picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/readme/es/list-dark.webp"><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/es/list-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/list-dark-moves.webp"><img src="../../assets/readme/es/list-light-moves.webp" alt="Pídele tres cosas. Hace las tres." width="830"></picture>
 
 Una barra arriba en la pantalla dice por cuál va, y con un clic ves la lista entera. Dile otra mientras trabaja y se añade a las demás. Si lo paras, con «sigue» lo retoma donde estaba.
 

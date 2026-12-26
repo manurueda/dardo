@@ -64,7 +64,7 @@ O Dardo não tem créditos. E você pode ler cada linha dele antes de deixar que
 
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/pt/list-dark.webp"><img src="../../assets/readme/pt/list-light.webp" alt="Peça três coisas. Ele faz as três." width="830"></picture>
+<picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/readme/pt/list-dark.webp"><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/pt/list-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/pt/list-dark-moves.webp"><img src="../../assets/readme/pt/list-light-moves.webp" alt="Peça três coisas. Ele faz as três." width="830"></picture>
 
 Uma barra no alto da tela mostra em qual ele está, e com um clique você vê a lista toda. Diga mais uma enquanto ele trabalha, e ela se junta às outras. Se você parar o Dardo, é só dizer “continua” que ele retoma de onde estava.
 
