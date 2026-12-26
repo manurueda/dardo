@@ -152,10 +152,7 @@ impl List {
     pub(super) fn is_a_part(&mut self, whole: Id, line: Line, allows: &impl Fn(&str, &str) -> Early) -> Vec<Event> {
         let (number, what) = match line {
             Line::Now(number, step) => (number, Some(step.into())),
-            Line::Find(number, quest) => {
-                let may_go_out = quest.may_go_out(&self.said());
-                (number, may_go_out.then_some(What::Find(quest)))
-            }
+            Line::Find(number, quest) => (number, Some(What::Find(quest))),
             Line::Text(number, to) => {
                 let text = Text::new(self.tongue);
                 (number, Some(What::Text { to, text }))

@@ -182,8 +182,7 @@ impl List {
         Ok(vec![Event::Added(id)])
     }
 
-    /// What is sent has to be a text, and what somebody looks up may hold nothing
-    /// that stays here.
+    /// What is sent has to be a text.
     fn checked(&self, number: Id, what: What) -> Result<What, String> {
         match what {
             What::Send(text) => {
@@ -192,7 +191,6 @@ impl List {
                 let send = is_text.then_some(What::Send(id));
                 send.ok_or_else(|| format!("{number}: {text} is no text"))
             }
-            What::Find(quest) if !quest.may_go_out(&self.said()) => Err(format!("{number}: that may not go out")),
             what => Ok(what),
         }
     }
@@ -205,6 +203,8 @@ impl List {
         allows: &impl Fn(&str, &str) -> Early,
     ) -> (State, bool) {
         let state = match what {
+            // They look it up on the screen, and for that all of it is said first.
+            What::Find(quest) if !quest.may_go_out(&self.said()) => State::Ready(Hold::SaidSo),
             What::Find(_) | What::Text { .. } => State::Now,
             What::Do(step) if is_early => {
                 return match allows(&self.said(), step) {

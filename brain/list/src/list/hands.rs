@@ -219,8 +219,11 @@ impl List {
         is_written && self.helpers.writer && !self.by_hand.contains(&written_in(entry))
     }
 
+    /// What may not leave this computer by itself they see on the screen, as always.
     fn is_the_scouts(&self, entry: &Entry) -> bool {
-        matches!(entry.what, What::Find(_)) && self.helpers.scouts && !self.by_hand.contains(&entry.id)
+        let may_go_out = |quest: &Quest| quest.may_go_out(&self.said());
+        let is_free = self.helpers.scouts && !self.by_hand.contains(&entry.id);
+        is_free && matches!(&entry.what, What::Find(quest) if may_go_out(quest))
     }
 
     /// The last thing that goes back and nobody puts back yet. Whoever writes a text

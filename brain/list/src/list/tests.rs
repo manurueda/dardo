@@ -760,6 +760,27 @@ fn what_no_scout_finds_a_hand_looks_for_on_the_screen() {
     assert_eq!((&given[0].what, given[0].is_named), (&What::Find(quest), false));
 }
 
+/// A word for a password is in "passport", and nobody can tell. So it is no scout's, and
+/// lost it is not either.
+#[test]
+fn what_may_hold_a_secret_waits_for_their_last_word_and_is_done_on_the_screen() {
+    let helpers = Helpers {
+        scouts: true,
+        ..Helpers::default()
+    };
+    let quest = Quest {
+        asks: "who takes passport photos on Elm Street".into(),
+        within: Within::Web,
+    };
+    let mut list = heard(helpers, &["Who takes passport photos?", "On Elm Street."]);
+    answers(&mut list, [Line::Find(1, quest.clone())]);
+    assert_eq!((list.quests(), next(&mut list, FIRST)), (vec![], vec![]));
+    assert_eq!(list.refused, Vec::<String>::new());
+    list.finishes();
+    let given = next(&mut list, FIRST);
+    assert_eq!((list.quests(), &given[0].what), (vec![], &What::Find(quest)));
+}
+
 #[test]
 fn when_all_goes_to_one_hand_the_others_leave_it_as_it_is() {
     let mut list = heard(Helpers::default(), &["Open the mail.", "Write to Ana."]);
