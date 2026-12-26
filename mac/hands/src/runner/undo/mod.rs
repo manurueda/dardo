@@ -2,7 +2,9 @@
 //! before, is here, a file for each kind. What goes back, in which order, and what
 //! is the user's by now, `dardo_undo` decides.
 
+mod before;
 mod front;
+mod keeper;
 mod opened;
 mod page;
 mod place;
@@ -13,6 +15,8 @@ use dardo_protocol::{Mode, NotDone};
 use dardo_system::{Handle, Process};
 use dardo_undo::{Computer, Look, Stays, Thing};
 
+pub use self::before::changes_nothing;
+pub use self::keeper::Keeper;
 use self::page::Address;
 use self::place::At;
 use self::shown::Showing;
@@ -200,8 +204,10 @@ impl Computer for OnMac<'_> {
         }
     }
 
+    /// A line that is not kept counts as well: what it has changed is of no other line,
+    /// and stays.
     fn touches(&self) -> u32 {
-        self.runner.desk.touches()
+        self.runner.desk.touches().wrapping_add(self.runner.unkept)
     }
 
     fn goes_on(&self) -> bool {

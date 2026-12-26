@@ -49,7 +49,7 @@ pub use places::{Place, installed_apps};
 pub use plan::{Event, Input, To};
 pub use poster::{Poster, Quartz};
 pub use question::{Question, asked_by};
-pub use runner::Runner;
+pub use runner::{Keeping, Runner};
 pub use takeover::{Stops, Tolerance};
 pub use tap::{Takeover, Tap};
 pub use twice::Twice;
