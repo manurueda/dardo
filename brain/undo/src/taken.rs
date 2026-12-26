@@ -57,3 +57,31 @@ pub struct Taken<L = LineId> {
     pub what: Thing,
     pub became: Became,
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn whatever_became_of_a_thing_is_one_word() {
+        for (became, word) in [
+            (Became::Back, "back"),
+            (Became::Yours, "yours"),
+            (Became::Stuck(Stays::WentOut), "went_out"),
+            (Became::Stuck(Stays::IsGone), "is_gone"),
+            (Became::Stuck(Stays::AppAsks), "app_asks"),
+            (Became::Stuck(Stays::DidNotWork), "did_not_work"),
+            (Became::Stuck(Stays::Stopped), "stopped"),
+            (Became::Stuck(Stays::Unseen), "unseen"),
+        ] {
+            let taken = Taken {
+                lines: vec!["0003".to_owned()],
+                what: Thing::Front,
+                became,
+            };
+            let told = format!(r#"{{"lines":["0003"],"what":"front","became":"{word}"}}"#);
+            assert_eq!(serde_json::to_string(&taken).unwrap(), told);
+            assert_eq!(serde_json::from_str::<Taken<String>>(&told).unwrap(), taken);
+        }
+    }
+}

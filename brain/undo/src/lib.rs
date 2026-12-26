@@ -6,12 +6,15 @@
 //! like before ([`Computer`]). In which order that happens, and what is the
 //! user's by now and stays, is decided here.
 
+mod back;
 mod computer;
 mod due;
 mod edit;
 mod kept;
 mod plays;
 mod taken;
+#[cfg(test)]
+mod testing;
 mod way;
 
 use dardo_lines::LineId;
