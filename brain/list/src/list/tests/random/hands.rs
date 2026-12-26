@@ -148,9 +148,13 @@ impl Life {
         if let (Ended::Asks(_), Some(entry)) = (&how, self.list.get(has.id)) {
             self.ran_for.extend(entry.ran.iter().map(|line| (*line, None)));
         }
-        // While they talk they see no answer, so it can still go away.
-        let is_an_answer = matches!(how, Ended::Done(_) | Ended::Failed(_) | Ended::Asks(_));
-        if !self.talks || !is_an_answer {
+        // While they talk they see no answer, so it can still go away, and so can what only
+        // waits.
+        let may_go_away = matches!(
+            how,
+            Ended::Done(_) | Ended::Failed(_) | Ended::Asks(_) | Ended::Waits(_)
+        );
+        if !self.talks || !may_go_away {
             self.comes_of(has.id);
         }
         let events = self.list.ends(has.id, how);

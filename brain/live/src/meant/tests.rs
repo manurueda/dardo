@@ -37,6 +37,13 @@ fn instead(number: u64, words: &str, of: &[u64]) -> Sentence {
     sentence
 }
 
+/// They paused in the middle of a sentence, and this is the rest of it.
+fn piece(number: u64, between: &str, words: &str) -> Sentence {
+    let mut sentence = goes(number, words);
+    sentence.goes_on = Some(between.into());
+    sentence
+}
+
 /// The first one of an order.
 fn pause(are: Are, at: At) -> Pause {
     Pause {
@@ -77,20 +84,26 @@ impl Talk {
         (then.hand, then.asks)
     }
 
-    /// All that in one breath, and a pause. The last sentence comes right in front of it, or late: when they have
-    /// finished. What follows from the pause and from that sentence.
+    /// All that in one breath, and a pause.
     fn says(&mut self, said: &[&str], waits: bool, pause: Pause, is_late: bool) -> [(Goes, Asks); 2] {
         self.after(Meant::talks);
-        let last = said.len() - 1;
-        for (number, words) in (1..).zip(&said[..last]) {
-            assert_eq!(self.after(|it| it.hears(goes(number, words), waits)), NOTHING);
+        let mut all: Vec<Sentence> = (1..).zip(said).map(|(number, words)| goes(number, words)).collect();
+        let last = all.pop().expect("they say something");
+        for sentence in all {
+            assert_eq!(self.after(|it| it.hears(sentence, waits)), NOTHING);
         }
-        let (number, words) = (said.len() as u64, said[last]);
+        self.pauses(last, waits, pause, is_late)
+    }
+
+    /// The last sentence comes right in front of the pause, or late: when they have finished. What follows from the
+    /// pause and from that sentence.
+    fn pauses(&mut self, mut last: Sentence, waits: bool, pause: Pause, is_late: bool) -> [(Goes, Asks); 2] {
+        last.may_change = !is_late;
         if is_late {
             let first = self.after(|it| it.pauses(pause));
-            return [first, self.after(|it| it.hears(goes(number, words), waits))];
+            return [first, self.after(|it| it.hears(last, waits))];
         }
-        let sentence = self.after(|it| it.hears(ends(number, words), waits));
+        let sentence = self.after(|it| it.hears(last, waits));
         [self.after(|it| it.pauses(pause)), sentence]
     }
 }
@@ -175,9 +188,7 @@ fn a_stop_is_one_when_they_say_nothing_more() {
             talk.says(&[stop], false, pause(Are::Stop, at), false);
             assert_eq!(talk.after(Meant::talks), NOTHING);
             assert_eq!(talk.list.said(), stop);
-            let mut rest = ends(2, rest);
-            rest.goes_on = Some(" ".into());
-            assert_eq!(talk.after(|it| it.hears(rest, false)), NOTHING);
+            assert_eq!(talk.after(|it| it.hears(piece(2, " ", rest), false)), NOTHING);
             assert_eq!(talk.after(|it| it.pauses(pause(Are::Words, at))), ASKS);
             assert_eq!((talk.list.said().as_str(), talk.meant.finishes()), (all, End::Counts));
         }
@@ -226,19 +237,52 @@ fn a_stop_that_they_end_with_counts_however_it_came() {
     assert_eq!(talk.meant.finishes(), End::Stops);
 }
 
-/// In Spanish it is "stop, Dardo", too, and that would lose the question.
+/// "Cancel" is the name of a button, too, and "please" stops nothing without what stands before it.
 #[test]
-fn para_dardo_belongs_to_a_question_of_which_nothing_came_yet() {
-    for (words, at, end) in [
-        ("Para Dardo.", At::Rest, End::Counts),
-        ("Para Dardo.", At::Trial, End::Counts),
-        ("Para, Dardo.", At::Trial, End::Stops),
-        ("Para Dardo.", At::Work, End::Stops),
+fn a_sentence_that_comes_in_pieces_is_a_stop_as_a_whole_or_not_at_all() {
+    for (first, between, rest, end) in [
+        ("And then press", " ", "cancel.", End::Counts),
+        ("Y luego pulsa", " ", "Cancelar.", End::Counts),
+        ("Dann drück auf", " ", "Abbrechen.", End::Counts),
+        ("Stop that.", ", ", "please.", End::Stops),
+        ("Para ya.", ", ", "por favor.", End::Stops),
+        ("Hör auf.", " ", "bitte.", End::Stops),
     ] {
         for is_late in [false, true] {
             let mut talk = Talk::default();
-            talk.says(&["Busca un tren.", words], false, pause(Are::Words, at), is_late);
-            assert_eq!(talk.meant.finishes(), end, "{words}, {at:?}");
+            talk.says(&["Open the mail.", first], false, pause(Are::Words, At::Work), false);
+            talk.after(Meant::talks);
+            let rest = piece(3, between, rest);
+            let follows = talk.pauses(rest, false, pause(Are::Words, At::Work), is_late);
+            let lets_go = follows.contains(&stops(At::Work));
+            assert_eq!(lets_go, end == End::Stops, "{first}, {is_late}: {follows:?}");
+            assert_eq!(talk.meant.finishes(), end, "{first}, {is_late}");
+        }
+    }
+}
+
+/// In Spanish it is "stop, Dardo", too. Behind a request it says who that is for, and What's new told them so.
+#[test]
+fn para_dardo_behind_a_request_stops_nothing() {
+    for (said, are, at, end) in [
+        (
+            &["Busca un tren.", "Para Dardo."][..],
+            Are::Words,
+            At::Rest,
+            End::Counts,
+        ),
+        (&["Busca un tren.", "Para Dardo."], Are::Words, At::Work, End::Counts),
+        (&["Busca un tren.", "Para Dardo."], Are::Words, At::Trial, End::Counts),
+        (&["Busca un tren.", "Para, Dardo."], Are::Words, At::Work, End::Stops),
+        (&["Busca un tren.", "Para, Dardo."], Are::Words, At::Trial, End::Stops),
+        // What it is alone says whoever has all their words.
+        (&["Para Dardo."], Are::Words, At::Trial, End::Counts),
+        (&["Para Dardo."], Are::Stop, At::Work, End::Stops),
+    ] {
+        for is_late in [false, true] {
+            let mut talk = Talk::default();
+            talk.says(said, false, pause(are, at), is_late);
+            assert_eq!(talk.meant.finishes(), end, "{said:?}, {at:?}");
         }
     }
 }
@@ -286,6 +330,25 @@ fn a_noise_and_a_mute_in_an_order_are_for_nobody() {
     let mut meant = Meant::default();
     meant.talks();
     assert_eq!(meant.pauses(pause(Are::Nothing, At::Work)), Then::default());
+}
+
+/// Else it would go on from what the list had before: "Write to Ana to that album."
+#[test]
+fn the_rest_of_a_sentence_that_was_for_nobody_stands_alone() {
+    for (first, are) in [("Stop listening.", Are::Mute), ("Mm-hmm.", Are::Nothing)] {
+        let mut talk = Talk::default();
+        talk.list.hears(goes(9, "Write to Ana."));
+        talk.says(&[first], false, pause(are, At::Work), false);
+        talk.after(Meant::talks);
+        talk.after(|it| it.hears(piece(2, " ", "to that album."), false));
+        assert_eq!(talk.list.said(), "Write to Ana. to that album.");
+        // The ears do not know that, and say it again when they hear it better.
+        let mut better = piece(3, " ", "to that song.");
+        better.replaces = vec![2];
+        talk.after(|it| it.hears(better, false));
+        talk.after(|it| it.hears(piece(4, " ", "of theirs."), false));
+        assert_eq!(talk.list.said(), "Write to Ana. to that song of theirs.");
+    }
 }
 
 /// What the list has right after it, and what comes once a pause has said that all of it is words.
@@ -417,9 +480,9 @@ impl Chance {
         (self.dice.get() >> 33) as usize % below
     }
 
-    /// A new sentence, or one in the place of up to two neighbours. `is_last`: they said nothing after it.
+    /// A sentence or a piece of one, new or in the place of up to two neighbours. `is_last`: they said no more.
     fn hears(&mut self, is_last: bool, may_change: bool) -> (Goes, Asks) {
-        let words = ["Open it.", "Ábrelo.", "Rufe.", "Stop.", "¡Para!", "Mute.", "Mhm.", ""][self.roll(8)];
+        let words = ["Open it.", "Ábrelo.", "Stop.", "¡Para!", "Dardo.", "Mute.", "Mhm.", ""][self.roll(8)];
         let all = self.said.len() - self.before;
         let n = [0, 0, 0, 1, 2][self.roll(5)].min(all);
         let behind = if is_last || n == 0 { 0 } else { self.roll(all - n + 1) };
@@ -428,8 +491,12 @@ impl Chance {
         self.number += 1;
         let mut sentence = instead(self.number, words, &of);
         sentence.may_change = may_change;
+        sentence.goes_on = [None, None, None, Some(" "), Some(", ")][self.roll(5)].map(str::to_owned);
         if !words.is_empty() {
-            self.said.insert(place, sentence.clone());
+            let mut stands = sentence.clone();
+            // With nothing of this go before it, it goes on from nothing.
+            stands.goes_on.take_if(|_| place == self.before);
+            self.said.insert(place, stands);
         }
         let waits = self.roll(4) == 0;
         self.talk.after(|it| it.hears(sentence, waits))
@@ -475,22 +542,28 @@ impl Chance {
                 }
             }
 
-            let last = self.said[self.before..].last();
-            let last = last.filter(|it| at != At::Rest && (it.words == "Stop." || it.words == "¡Para!"));
-            let ends_here = (is_over || is_late) && last.is_some_and(|it| it.number == self.number);
-            let is_a_stop = are == Are::Stop || are == Are::Words && ends_here;
+            // Each one that does not go on from the one before is another sentence.
+            let last = self.said[self.before..]
+                .iter()
+                .fold(String::new(), |before, it| match it.goes_on {
+                    Some(_) => it.after(&before),
+                    None => it.words.clone(),
+                });
+            let ends_in_one = at != At::Rest && is_stop(&last) && !may_be_for_dardo(&last);
+            let ends_here = (is_over || is_late) && self.said.last().is_some_and(|it| it.number == self.number);
+            let is_a_stop = are == Are::Stop || are == Are::Words && ends_in_one && ends_here;
             let lets_go = follows.iter().any(|it| it.0 == Goes::Stops);
             assert_eq!(lets_go, is_a_stop && at != At::Rest);
             let asked = follows.iter().filter(|it| it.1 == Asks::Now).count();
             assert!(asked <= 1, "{follows:?}");
             if !is_a_stop {
-                let shown = |it: &Sentence| (it.number, it.words.clone(), it.may_change);
+                let shown = |it: &Sentence| (it.number, it.words.clone(), it.goes_on.clone(), it.may_change);
                 let has: Vec<_> = self.talk.list.heard().iter().map(shown).collect();
                 assert_eq!(has, self.said.iter().map(shown).collect::<Vec<_>>());
             }
             if self.roll(3) == 0 {
                 // Nothing comes after that one any more, so it is what they end with.
-                let is_a_stop = is_a_stop || are == Are::Words && last.is_some();
+                let is_a_stop = is_a_stop || are == Are::Words && ends_in_one;
                 break (asked, is_for_the_model, is_a_stop);
             }
         };

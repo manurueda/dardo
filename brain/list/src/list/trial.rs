@@ -38,8 +38,10 @@ impl List {
             let whole = asking.whole.filter(|id| self.is_on_trial(*id));
             whole.is_none()
         });
+        // They went on before the Director was even asked about the round before.
+        let is_late = self.talks && self.unheard().any(|number| number <= self.round);
         let theirs = |entry: &&Entry| entry.by == By::Voice && !self.is_on_trial(entry.id);
-        !is_owed && !self.of_this_order().filter(theirs).any(is_in_the_way)
+        !is_owed && !is_late && !self.of_this_order().filter(theirs).any(is_in_the_way)
     }
 
     /// Nothing has come of it yet, and they may have more to say to it.
@@ -76,11 +78,10 @@ impl List {
     }
 
     /// They have finished, and said nothing new since. When it has ended meanwhile, they
-    /// hear now what came of it.
+    /// hear now what came of it, and what only waited for that goes out.
     pub(super) fn its_end_counts(&mut self) {
-        let has_ended = |entry: &Entry| matches!(entry.state, State::Done(_) | State::Failed(_) | State::Asks(_));
         let trial = self.trial.as_ref().and_then(|trial| self.get(trial.id));
-        if trial.is_some_and(has_ended) {
+        if trial.is_some_and(|entry| !matches!(entry.state, State::Taken(_))) {
             self.stands_by_itself();
         }
     }
@@ -151,10 +152,7 @@ impl List {
     pub(super) fn is_a_part(&mut self, whole: Id, line: Line, allows: &impl Fn(&str, &str) -> Early) -> Vec<Event> {
         let (number, what) = match line {
             Line::Now(number, step) => (number, Some(step.into())),
-            Line::Find(number, quest) => {
-                let may_go_out = quest.may_go_out(&self.said());
-                (number, may_go_out.then_some(What::Find(quest)))
-            }
+            Line::Find(number, quest) => (number, Some(What::Find(quest))),
             Line::Text(number, to) => {
                 let text = Text::new(self.tongue);
                 (number, Some(What::Text { to, text }))

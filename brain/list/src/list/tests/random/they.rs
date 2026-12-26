@@ -255,7 +255,9 @@ impl Life {
         self.notes("it has answered".into());
         if !question.is_moot {
             self.answered = self.answered.max(question.until);
-            self.has_answered.extend(&question.new);
+            // What was put in place of a sentence meanwhile it hears once more.
+            let new = question.new.iter().filter(|number| **number <= question.until);
+            self.has_answered.extend(new);
             self.is_held = question.finished && question.waits;
         }
         let events = self.list.answered();

@@ -47,6 +47,29 @@ async fn what_was_said_is_done_when_nobody_hears_them_any_more() {
     }
 }
 
+/// The question went out in the pause, with the middle of a sentence in it: "Delete the".
+#[tokio::test(start_paused = true)]
+async fn the_middle_of_a_sentence_is_for_nobody_when_it_has_gone_out_too() {
+    for (said, ran) in [
+        ("Delete the", vec![]),
+        ("Open the mail. Delete the", vec!["press cmd+2"]),
+    ] {
+        plays(async {
+            let replies = ["press cmd+1\nDONE", "press cmd+2\nDONE Here."];
+            let call = WithAList::start(&[said], replies, []).await;
+            call.hear([speech(600), quiet(1_200)].concat()).await;
+            assert_eq!((call.model.turns(), call.ran()), (1, vec![]), "{said}");
+            let is_over = call.live.finishes();
+            tokio::time::timeout(Duration::from_mins(1), is_over)
+                .await
+                .expect("it ends");
+            assert_eq!(call.ran(), ran, "{said}");
+            assert!(call.is_through(), "{said}: {:?}", call.states());
+        })
+        .await;
+    }
+}
+
 /// The microphone is open again, and nothing has happened.
 #[tokio::test(start_paused = true)]
 async fn who_is_heard_again_before_the_end_goes_on() {

@@ -33,6 +33,7 @@ use crate::thinking::BLINK;
 /// What the model hears of the lines that did not run any more.
 const THEY_STOPPED: &str = "not run: the user said stop";
 const THEY_PRESSED: &str = "not run: the user stopped it";
+const IT_WAITED: &str = "not run: it waited, and comes again";
 const IT_ENDED: &str = "not run: the conversation ended";
 
 /// `talk` is the conversation without a list, and what is the same there is done there.
@@ -140,8 +141,7 @@ impl Alongside {
             // Nobody may wait for it any more.
             let _ = leaves.send(());
         }
-        // They have seen how it ended, and what they say next is something new.
-        self.heeds.came_of();
+        self.heeds.rests();
         let talk = &mut self.talk;
         // The hand was at something else since, and they were told the question only now.
         talk.mind.history.asks |= self.heeds.is_asked();
@@ -279,7 +279,7 @@ impl Alongside {
         match end {
             End::Asks => return self.asks(true),
             End::Stops => self.heeds.keeper.stops(),
-            End::Counts => self.heeds.keeper.finishes(),
+            End::Counts => self.heeds.counts(),
         }
         match self.talk.nothing_for_the_model(was_asked, was_busy).await {
             Some(task) => Next::AtOnce(task),
@@ -440,7 +440,7 @@ impl Alongside {
                         heeds.they_talk();
                         *leaves = None;
                         sounds.ears.is_patient = gives_time.get();
-                        heeds.is_theirs = user.asked.is_some() || gives_time.get();
+                        heeds.is_theirs = user.asked.is_some() || gives_time.get() && heeds.is_about_that();
                         holds = gives_time.get() || user.is_at_theirs();
                         None
                     }
@@ -471,7 +471,7 @@ impl Alongside {
                                 user.finishes();
                                 match is_out {
                                     true => gives(heeds),
-                                    false => heeds.keeper.finishes(),
+                                    false => heeds.counts(),
                                 }
                                 thinking.begins(BLINK);
                                 if heeds::are(user) == Some(Are::Mute) {
@@ -485,15 +485,17 @@ impl Alongside {
                     Event::Finishes(over) => {
                         *leaves = Some(over);
                         sounds.ears.forget();
-                        if is_out {
+                        if is_out && !desk.is_unfinished(&words) {
                             // Whether they would have gone on nobody will know.
                             heeds.they_finish();
                             user.finishes();
                             gives(heeds);
                             None
                         } else {
-                            let end = user.talking.then(|| heeds.nobody_hears_them(user, true));
-                            end.filter(|end| *end != End::Counts).map(Left::Ends)
+                            // What has gone out ends in the middle of a sentence, and that is for nobody.
+                            let goes_on = !is_out || request.as_ref().is_some_and(|request| request.goes_on);
+                            let end = user.talking.then(|| heeds.nobody_hears_them(user, goes_on));
+                            end.filter(|end| is_out || *end != End::Counts).map(Left::Ends)
                         }
                     }
                     // Their words have gone out, and nobody has done anything for them yet.
@@ -508,12 +510,17 @@ impl Alongside {
                 }
             }
         };
+        let is_out = is_whole && !given.initialized();
+        if is_whole && !is_out {
+            // It has the words of the question before it as well, when nothing had come of that one.
+            self.talk.user.unanswered = None;
+        }
         if let Some(trial) = &mut self.heeds.trial
             && is_whole
         {
             trial.request = request;
         }
-        self.has_let_go(left, is_whole && !given.initialized()).await
+        self.has_let_go(left, is_out).await
     }
 
     /// The mind is free again. `is_out`: all their words were a question, and nobody knew yet whether they had finished.
@@ -538,8 +545,8 @@ impl Alongside {
             Left::Came(whole) => {
                 talk.user.unanswered = None;
                 match whole {
-                    // Something else could begin, or it waits on the list itself.
-                    Whole::Overtaken => heeds.came_of(),
+                    // Something else could begin, or it waits on the list itself: then they may still go on with it.
+                    Whole::Overtaken => heeds.asks_the_list(),
                     Whole::Ended(news) => {
                         if !talk.user.talking {
                             // They have seen how it ended, and what they say next is something new.
@@ -556,10 +563,22 @@ impl Alongside {
             }
             Left::Asks => self.asks(false),
             Left::Ends(end) => {
-                if end == End::Stops {
-                    self.stops();
+                match end {
+                    End::Stops => self.stops(),
+                    _ if is_out => talk.mind.take_back(),
+                    _ => {}
                 }
-                self.ends(end).await
+                match is_out && end == End::Counts {
+                    // Nothing that they said counts, and the list knows that already.
+                    true => Next::Works,
+                    false => self.ends(end).await,
+                }
+            }
+            // It only waited for the model itself, so they do not speak of that. Asked now, the model would do these words
+            // before what stands on the list already.
+            Left::Listens { said, .. } if talk.mind.waits() && heeds.on_the_list => {
+                operator.breaks_off(&mut talk.mind, IT_WAITED);
+                self.they_pause(said, false)
             }
             Left::Listens { said, asked } => {
                 talk.user.interrupted = operator.listens(&mut talk.mind, asked);

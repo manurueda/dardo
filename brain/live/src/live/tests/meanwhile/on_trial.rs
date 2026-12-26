@@ -1,6 +1,9 @@
 //! They had finished, as it seemed, all their words went to the model as one question, and now they go on.
 
+use dardo_gate::early::Why;
+
 use super::*;
+use crate::desk::Ordered;
 
 const MAIL: &str = "open the mail and send it";
 const TRAIN: &str = "then find the train";
@@ -61,6 +64,37 @@ async fn when_nothing_has_come_of_it_all_their_words_are_one_question() {
                 (vec!["press cmd+2".into()], vec!["Both.".into()])
             );
             assert!(call.is_through(), "{:?}", call.states());
+        })
+        .await;
+    }
+}
+
+/// "Send it." and half a second later "to Ana". Nothing went out for the first, which needs no model.
+#[tokio::test(start_paused = true)]
+async fn what_only_waits_is_one_question_with_what_they_add() {
+    for (more, ran, asked) in [("to Ana", vec!["press cmd+1"], 1), ("(cough)", vec![], 0)] {
+        plays(async {
+            let call = WithAList::start(&["send it", more], ["press cmd+1\nDONE Sent."], []).await;
+            let desk = &call.world.desk;
+            desk.finds_in.set(Duration::from_millis(700));
+            desk.names.borrow_mut().extend([Ordered::AfterTheEnd(Why::Sends)]);
+            call.talks(600, 600).await;
+            call.talks(600, 60).await;
+            assert_eq!((call.told(), call.model.turns()), (vec![], 0), "it waits");
+            // After a cough it is the same one again.
+            if asked == 0 {
+                desk.names
+                    .borrow_mut()
+                    .extend([Ordered::Done("press enter (ok)".into())]);
+            }
+            call.hear(quiet(A_WHILE)).await;
+            assert_eq!(call.ran(), ran, "{more}");
+            assert_eq!(call.model.turns(), asked, "{more}");
+            if asked == 1 {
+                let told = call.model.prompt(0);
+                assert!(told.contains("[the user said] send it to Ana\n"), "{told}");
+            }
+            assert!(call.is_through(), "{more}: {:?}", call.states());
         })
         .await;
     }

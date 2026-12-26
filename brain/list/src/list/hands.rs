@@ -140,9 +140,13 @@ impl List {
             self.last_ended = Some(id);
         }
         let is_over = !entry.state.is_open();
-        // While they talk they see no answer, and it can still be thrown away.
-        let is_an_answer = matches!(how, Ended::Done(_) | Ended::Failed(_) | Ended::Asks(_));
-        if !(self.talks && is_an_answer) {
+        // While they talk they see no answer, and it can still be thrown away. Of what only
+        // waits for their last word nothing has gone out.
+        let may_go_away = matches!(
+            how,
+            Ended::Done(_) | Ended::Failed(_) | Ended::Asks(_) | Ended::Waits(_)
+        );
+        if !(self.talks && may_go_away) {
             self.came_of(id);
         }
         self.is_to_be_told(id);
@@ -215,8 +219,11 @@ impl List {
         is_written && self.helpers.writer && !self.by_hand.contains(&written_in(entry))
     }
 
+    /// What may not leave this computer by itself they see on the screen, as always.
     fn is_the_scouts(&self, entry: &Entry) -> bool {
-        matches!(entry.what, What::Find(_)) && self.helpers.scouts && !self.by_hand.contains(&entry.id)
+        let may_go_out = |quest: &Quest| quest.may_go_out(&self.said());
+        let is_free = self.helpers.scouts && !self.by_hand.contains(&entry.id);
+        is_free && matches!(&entry.what, What::Find(quest) if may_go_out(quest))
     }
 
     /// The last thing that goes back and nobody puts back yet. Whoever writes a text

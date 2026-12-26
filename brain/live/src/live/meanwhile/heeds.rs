@@ -30,6 +30,8 @@ pub struct Heeds {
     said: Vec<Sentence>,
     /// The entries whose question they were told only when they had finished.
     asked: Vec<Id>,
+    /// Something that they said is an entry of its own, and no question to the model.
+    pub on_the_list: bool,
 }
 
 /// All their words went out as one question, as if they had finished. If they go on before anything comes of it, it is as
@@ -50,6 +52,7 @@ impl Heeds {
             is_theirs: false,
             said: vec![],
             asked: vec![],
+            on_the_list: false,
         }
     }
 
@@ -124,14 +127,28 @@ impl Heeds {
             None if may_go_whole => At::Rest,
             None => At::Work,
         };
-        self.meant.pauses(Pause {
+        let then = self.meant.pauses(Pause {
             are,
             at,
             is_for_the_hand,
             may_go_whole,
             has_heard: self.keeper.has_heard(),
             quiet_since,
-        })
+        });
+        self.on_the_list |= are == Are::Words && !may_go_whole && then.hand == Goes::On;
+        then
+    }
+
+    /// The model has given them time, and they begin to talk. It is about that, unless they only go on with what is on the
+    /// list already: then nobody may ask the model about it as well.
+    pub fn is_about_that(&self) -> bool {
+        self.said.is_empty() || !self.on_the_list
+    }
+
+    /// They have seen how all of it ended, and what they say next is something new.
+    pub fn rests(&mut self) {
+        self.came_of();
+        self.on_the_list = false;
     }
 
     /// The list hears what is for it. `None`: the hand goes on. `is_out`: all their words have gone to the model.
@@ -158,6 +175,17 @@ impl Heeds {
         }
     }
 
+    /// They have finished, and what they said is on the list. What only waited for that goes out now.
+    pub fn counts(&mut self) {
+        self.keeper.finishes();
+        self.asks_the_list();
+    }
+
+    /// Only the list knows whether the last question is still on trial once its hand has let go of it.
+    pub fn asks_the_list(&mut self) {
+        self.trial.take_if(|trial| !self.keeper.is_on_trial(trial.id));
+    }
+
     /// Something has come of the last question, so it is on trial no longer.
     pub fn came_of(&mut self) {
         if let Some(Trial { id, .. }) = self.trial.take() {
@@ -181,7 +209,7 @@ impl Heeds {
         } else {
             user.finishes();
         }
-        self.keeper.finishes();
+        self.counts();
         End::Counts
     }
 

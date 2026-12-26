@@ -88,11 +88,6 @@ fn now(id: Id, step: &str) -> Line {
     Line::Now(id, Step::Do(step.into()))
 }
 
-/// That it waits until they have finished.
-fn at_the_end(id: Id, step: &str) -> Line {
-    Line::Ready(id, Step::Do(step.into()))
-}
-
 /// Of a sentence that asks for one thing: an answer in a moment.
 fn writes(lines: impl IntoIterator<Item = Line>) -> Answer {
     Answer::Writes(100, lines.into_iter().collect())

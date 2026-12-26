@@ -52,6 +52,54 @@ async fn what_they_say_without_internet_is_done_when_it_is_back() {
     .await;
 }
 
+/// They went on before anything came of the first, and then both of it waited.
+#[tokio::test(start_paused = true)]
+async fn what_waits_for_the_internet_is_not_told_twice() {
+    plays(async {
+        let said = ["open the mail", "and book a seat", TRAIN];
+        let replies = [after(3_000, "press cmd+1\nDONE"), "press cmd+2\nDONE All.".into()];
+        let call = WithAList::start(&said, replies, []).await;
+        call.talks(600, 1_000).await;
+        call.talks(600, 60).await;
+        call.loses_internet().await;
+        call.hear(quiet(1_500)).await;
+        call.talks(600, 1_500).await;
+        assert_eq!((call.ran(), call.model.turns()), (vec![], 1), "it waits");
+        call.world.online.set(true);
+        call.hear(quiet(A_WHILE)).await;
+        let told = call.model.prompt(call.model.turns() - 1);
+        for words in ["open the mail", "book a seat", TRAIN] {
+            assert_eq!(told.matches(words).count(), 1, "{words}: {told}");
+        }
+        assert!(call.is_through(), "{:?}", call.states());
+    })
+    .await;
+}
+
+/// Asked at once, the model would do the last before what they had said first.
+#[tokio::test(start_paused = true)]
+async fn what_they_say_without_internet_comes_after_what_stands_on_the_list() {
+    plays(async {
+        let said = ["open the mail", TRAIN, "and book a seat"];
+        let replies = ["press cmd+1\nDONE", "press cmd+2\nDONE", "press cmd+3\nDONE"];
+        let answers = [writes([now(10, TRAIN)]), writes([now(11, "book a seat")])];
+        let call = WithAList::start(&said, replies, answers).await;
+        call.world.desk.takes.set(Duration::from_secs(3));
+        call.talks(600, 1_000).await;
+        call.talks(600, 700).await;
+        // The first is done without it, and the second waits.
+        call.loses_internet().await;
+        assert_eq!((call.ran(), call.model.turns()), (vec!["press cmd+1".into()], 1));
+        call.talks(600, 3_000).await;
+        call.world.online.set(true);
+        call.hear(quiet(A_WHILE)).await;
+        assert_eq!(call.ran(), ["press cmd+2", "press cmd+3"]);
+        assert_eq!(call.model.turns(), 3, "each once");
+        assert!(call.is_through(), "{:?}", call.states());
+    })
+    .await;
+}
+
 /// A job that ends, and what an app asks, wait until the hand is through with the list.
 #[tokio::test(start_paused = true)]
 async fn what_nobody_asked_for_waits_until_the_list_is_done() {

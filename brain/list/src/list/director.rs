@@ -28,6 +28,7 @@ impl List {
         let about = line.about();
         let done = match self.is_of_a_whole(&line) {
             Some(id) => self.says_more(id, &line, &allows),
+            None if self.is_with_a_whole(&line) => Ok(vec![]),
             None => self.follows(line, &allows),
         };
         match done {
@@ -81,6 +82,17 @@ impl List {
         let numbers = line.about().into_iter().chain(text);
         let mut all = numbers.filter_map(|number| self.known(number).ok()).chain(its_own);
         all.find(|id| self.get(*id).is_some_and(is_whole))
+    }
+
+    /// The line would begin something anew that is over, and one hand has got all the
+    /// words for that since.
+    fn is_with_a_whole(&self, line: &Line) -> bool {
+        let about = line.about().filter(|_| !matches!(line, Line::Undo(_)));
+        let entry = about.and_then(|number| self.get(self.known(number).ok()?));
+        entry.filter(|entry| !entry.state.is_open()).is_some_and(|entry| {
+            let words: Vec<u64> = entry.from.iter().chain(&self.last_new).copied().collect();
+            self.has_all(&words).is_some()
+        })
     }
 
     /// Its hand knows best what it did for their words. So it hears what they say, and
@@ -170,8 +182,7 @@ impl List {
         Ok(vec![Event::Added(id)])
     }
 
-    /// What is sent has to be a text, and what somebody looks up may hold nothing
-    /// that stays here.
+    /// What is sent has to be a text.
     fn checked(&self, number: Id, what: What) -> Result<What, String> {
         match what {
             What::Send(text) => {
@@ -180,7 +191,6 @@ impl List {
                 let send = is_text.then_some(What::Send(id));
                 send.ok_or_else(|| format!("{number}: {text} is no text"))
             }
-            What::Find(quest) if !quest.may_go_out(&self.said()) => Err(format!("{number}: that may not go out")),
             what => Ok(what),
         }
     }
@@ -193,6 +203,8 @@ impl List {
         allows: &impl Fn(&str, &str) -> Early,
     ) -> (State, bool) {
         let state = match what {
+            // They look it up on the screen, and for that all of it is said first.
+            What::Find(quest) if !quest.may_go_out(&self.said()) => State::Ready(Hold::SaidSo),
             What::Find(_) | What::Text { .. } => State::Now,
             What::Do(step) if is_early => {
                 return match allows(&self.said(), step) {
