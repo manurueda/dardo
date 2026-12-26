@@ -136,8 +136,9 @@ async fn it_does_not_go_out_on_another_screen() {
     }
 }
 
+/// The list gives that out. After any other step "this tab" could be another one.
 #[tokio::test(start_paused = true)]
-async fn a_step_that_may_begin_comes_before_what_waits() {
+async fn what_leads_nowhere_comes_before_what_waits() {
     let mut stage = Stage::new([
         "press cmd+n\npress enter\nDONE Sent.",
         "press cmd+2\nDONE",
@@ -148,7 +149,7 @@ async fn a_step_that_may_begin_comes_before_what_waits() {
     let play = async {
         keeper.says("Write to Ana and send it.", [now(1, WRITE)]);
         a_while().await;
-        keeper.says("And open the calendar.", [now(2, "open the calendar")]);
+        keeper.says("And play some music.", [now(2, "play some music")]);
         a_while().await;
         assert_eq!(session.ran(), ["1: press cmd+n", "2: press cmd+2"]);
         keeper.finishes();
@@ -161,8 +162,8 @@ async fn a_step_that_may_begin_comes_before_what_waits() {
         stage.model.prompt(1),
         format!(
             "[what came of your commands]\npress cmd+n (ok)\npress enter (not run: it waits until they have finished)\n\n\
-             [the user said] And open the calendar.\n\n[Dardo note] They are still talking. Your next part: \"open the \
-             calendar\"\n\n{KNOWN}"
+             [the user said] And play some music.\n\n[Dardo note] They are still talking. Your next part: \"play some \
+             music\"\n\n{KNOWN}"
         )
     );
     assert_eq!(
@@ -297,7 +298,7 @@ async fn what_changes_nothing_waits_for_nobody() {
     assert_eq!((stage.keeper.ended(), stage.told()), (vec![done(1, "")], vec![]));
 }
 
-/// In one reply for several, the ones behind it go back as well, for they may begin before it.
+/// In one reply for several, the ones behind it go back as well, for one of them may begin before it.
 #[tokio::test(start_paused = true)]
 async fn the_parts_behind_what_waits_go_back() {
     let mut stage = Stage::new([
@@ -308,8 +309,8 @@ async fn the_parts_behind_what_waits_go_back() {
     stage.session.sends("press enter");
     let keeper = stage.keeper.clone();
     keeper.says(
-        "Send it and open the notes.",
-        [now(1, "send it"), now(2, "open the notes")],
+        "Send it and play some music.",
+        [now(1, "send it"), now(2, "play some music")],
     );
     let play = async {
         a_while().await;

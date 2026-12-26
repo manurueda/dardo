@@ -58,7 +58,6 @@ fn first_note(part: &str) -> String {
 
 /// They were silent for long enough, so these words of theirs count, all as one question.
 fn goes_whole(keeper: &Keeper, words: &str) -> Given {
-    keeper.finishes();
     keeper.changes(|list| list.goes_whole(words.into(), tokio::time::Instant::now()).0)
 }
 

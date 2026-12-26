@@ -1,8 +1,6 @@
 //! Half a second of silence, and their words count. Then they go on. As long as nothing has come of the answer, it can
 //! still be as if nobody had asked.
 
-use dardo_list::Which;
-
 use super::whole::asks;
 use super::*;
 use crate::mind::INTERRUPTED;
@@ -43,12 +41,9 @@ async fn a_moment() {
     sleep(ms(400)).await;
 }
 
-/// What the list does when the entry on trial goes away as if it had never been there. The hand says nothing of it.
+/// The list hears of it from whoever runs the hand, which says nothing of it.
 fn not_yet(stage: &Stage, id: Id) {
-    stage.keeper.changes(|list| {
-        list.takes_back(Which::This(id));
-        list.ends(id, Ended::GivesBack);
-    });
+    stage.keeper.changes(|list| list.not_yet(id));
 }
 
 /// The usual beginning of an order.

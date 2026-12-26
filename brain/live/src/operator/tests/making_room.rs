@@ -94,7 +94,7 @@ async fn after_it_has_made_room_the_hand_goes_on() {
         assert!(acts.is_some(), "somebody else acts");
         a_while().await;
         drop(acts);
-        keeper.says("And open the calendar.", [now(2, "open the calendar")]);
+        keeper.says("And play some music.", [now(2, "play some music")]);
         a_while().await;
         assert_eq!(session.ran(), ["1: press cmd+n", "2: press cmd+2"]);
         keeper.finishes();

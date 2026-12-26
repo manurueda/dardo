@@ -1,7 +1,5 @@
 //! All their words as one question: it is what it was without a list, and stands on that once they have finished.
 
-use tokio::time::Instant;
-
 use super::*;
 
 /// The model reads their words before anybody knows whether that is all.
@@ -26,9 +24,7 @@ async fn whole(stage: &mut Stage, words: &str, order: Option<Order>, meanwhile: 
     let they_finish = async {
         sleep(ms(1_000)).await;
         assert!(desk.lines.borrow().is_empty() && desk.news.borrow().is_empty() && desk.ordered.borrow().is_empty());
-        keeper.finishes();
-        let all = keeper.changes(|list| list.goes_whole(words.into(), Instant::now()).0);
-        given.set(all).unwrap();
+        given.set(goes_whole(&keeper, words)).unwrap();
         meanwhile().await;
     };
     let work = stage.hand.whole(&mut stage.mind, order, Some(&request), true, &given);
@@ -246,11 +242,11 @@ async fn when_both_are_there_at_once_all_their_words_come_first() {
 #[tokio::test(start_paused = true)]
 async fn a_line_of_it_waits_as_any_other() {
     const WORDS: &str = "Write to Ana and send it.";
-    let write = "write to Eva and send it";
-    for (lines, is_done) in [
-        (vec![], true),
-        (vec![now(2, "open the notes")], false),
-        (vec![change(1, write)], false),
+    let eva = vec![change(1, "write to Eva and send it")];
+    for (says, lines, is_done) in [
+        ("Now.", vec![], true),
+        ("Play some music.", vec![now(2, "play some music")], false),
+        ("No, to Eva.", eva, false),
     ] {
         let mut stage = Stage::new([
             "press cmd+n\npress enter\nDONE Sent.",
@@ -260,7 +256,7 @@ async fn a_line_of_it_waits_as_any_other() {
         stage.world.desk.takes.set(ms(1_000));
         stage.session.sends("press enter");
         let (keeper, session) = (stage.keeper.clone(), stage.session.clone());
-        let is_changed = lines.contains(&change(1, write));
+        let is_changed = lines.iter().any(|line| matches!(line, Line::Change(..)));
         let more = async || {
             sleep(ms(500)).await;
             keeper.says("Ah.", []);
@@ -269,7 +265,7 @@ async fn a_line_of_it_waits_as_any_other() {
                 (session.ran(), keeper.ended()),
                 (vec!["1: press cmd+n".into()], vec![held(1, Why::Sends)])
             );
-            keeper.says("Now.", lines);
+            keeper.says(says, lines);
             if !is_done {
                 a_while().await;
             }
@@ -288,8 +284,9 @@ async fn a_line_of_it_waits_as_any_other() {
         stage.works(sleep(ms(20_000))).await;
         let told = stage.model.prompt(1);
         if is_changed {
+            // It has all their words, so it hears what they say, and not what the Director makes of that.
             let why = "press enter (not run: they want it another way)\n\n";
-            assert!(told.contains(&format!("{why}[the user said] {write}\n\n")), "{told}");
+            assert!(told.contains(&format!("{why}[the user said] {says}\n\n")), "{told}");
         } else {
             assert!(
                 told.contains("press enter (not run: it waits until they have finished)\n\n"),
@@ -337,10 +334,7 @@ async fn before_they_have_finished_it_has_nothing_that_could_go_back() {
         stage.keeper.hears("Open the mail.");
         let given = SetOnce::new();
         if is_given {
-            let all = stage
-                .keeper
-                .changes(|list| list.goes_whole("Open the mail.".into(), Instant::now()).0);
-            given.set(all).unwrap();
+            given.set(goes_whole(&stage.keeper, "Open the mail.")).unwrap();
         }
         let work = stage.hand.whole(&mut stage.mind, None, Some(&request), true, &given);
         assert!(timeout(ms(500), work).await.is_err());

@@ -71,13 +71,19 @@ impl Keeper {
         });
     }
 
-    /// The same, and the Director writes these lines.
+    /// The same, and the Director writes these lines. All of them may begin, and only what plays something leads nowhere.
     pub fn says(&self, words: &str, lines: impl IntoIterator<Item = Line>) {
         self.hears(words);
         self.changes(|list| {
+            // Something has come of the question on trial, or the lines would be about that one.
+            let all: Vec<Id> = list.entries().iter().map(|entry| entry.id).collect();
+            all.into_iter().for_each(|id| list.came_of(id));
             asks(list).expect("there is something to ask it");
             for line in lines {
-                list.tells(line, |_, _| Early::Yes(Way::Opens));
+                list.tells(line, |_, step| match step.starts_with("play ") {
+                    true => Early::Yes(Way::Plays),
+                    false => Early::Yes(Way::Opens),
+                });
             }
             list.answered();
         });

@@ -152,12 +152,13 @@ async fn a_problem_of_the_model_is_for_the_list_to_tell() {
         let ended = [(1, Ended::Failed(why.into())), (2, Ended::Failed("".into()))];
         assert_eq!((stage.told(), stage.keeper.ended()), (vec![], ended.into()));
     }
-    // Round in circles, and it is done with one of them.
+    // Round in circles, and it is done with one of them. That one is tried once more when they have finished, and what
+    // leads nowhere does not wait for it.
     let mut stage = Stage::new(["press cmd+1", "press cmd+1", "press cmd+1", "press cmd+2\nDONE"]);
     let keeper = stage.keeper.clone();
     keeper.says(
-        "Open the mail and the notes.",
-        [now(1, "open the mail"), now(2, "open the notes")],
+        "Open the mail and play some music.",
+        [now(1, "open the mail"), now(2, "play some music")],
     );
     stage.works(a_while()).await;
     let why = "I did the same three times and got nowhere, so I stopped.";

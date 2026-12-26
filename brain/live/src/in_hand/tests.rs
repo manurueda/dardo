@@ -15,8 +15,8 @@ async fn gets(in_hand: &InHand) -> Vec<Given> {
 /// Two parts are under way, and they have finished or still talk.
 async fn two(have_finished: bool) -> (Stage, InHand) {
     let stage = Stage::new(["DONE"]);
-    let lines = [now(1, "open the mail"), now(2, "find the bill")];
-    stage.keeper.says("Open the mail and find the bill.", lines);
+    let lines = [now(1, "open the mail"), now(2, "play some music")];
+    stage.keeper.says("Open the mail and play some music.", lines);
     if have_finished {
         stage.keeper.finishes();
     }
@@ -42,7 +42,7 @@ async fn no_line_is_for_nobody_until_the_reply_is_over() {
     is_for(Some(1));
     assert_eq!(
         in_hand.left(),
-        [(1, "open the mail".into()), (2, "find the bill".into())]
+        [(1, "open the mail".into()), (2, "play some music".into())]
     );
     in_hand.crosses_off(1, Ended::Done("".into()));
     is_for(Some(2));
@@ -50,7 +50,7 @@ async fn no_line_is_for_nobody_until_the_reply_is_over() {
         in_hand
             .unticked()
             .unwrap()
-            .starts_with("Still on the list: 2. \"find the bill\". Cross off")
+            .starts_with("Still on the list: 2. \"play some music\". Cross off")
     );
     in_hand.crosses_off(2, Ended::Done("".into()));
     is_for(Some(2));
@@ -87,7 +87,7 @@ async fn goes_on(play: impl FnOnce(&Keeper)) -> Result<(), Vec<Id>> {
     let mut holds = Box::pin(in_hand.holds(Why::Sends));
     assert!(holds.as_mut().now_or_never().is_none());
     assert!(in_hand.is_holding() && in_hand.now() == Some(1));
-    // The second one may begin before that, so somebody else has it by now.
+    // The second one leads nowhere and may begin before that, so somebody else has it by now.
     let gone = stage
         .keeper
         .changes(|list| list.next(Hand::Operator(1), Instant::now()).0);
@@ -120,7 +120,7 @@ async fn a_command_goes_on_only_with_all_that_its_reply_is_for() {
     );
     let is_another = |keeper: &Keeper| {
         back(keeper);
-        keeper.says("The bill of May.", [change(2, "find the bill of May")]);
+        keeper.says("Some jazz.", [change(2, "play some jazz")]);
     };
     assert_eq!(goes_on(is_another).await, Err(vec![1, 2]));
 }
@@ -254,17 +254,19 @@ async fn each_thing_has_words_for_the_model() {
         asks: "when does the train leave".into(),
         within: Within::Web,
     };
-    let (stage, _) = two(false).await;
-    let text = stage.keeper.changes(|list| {
-        list.ends(1, Ended::Wrote("I come later.".into()));
-        list.get(1).unwrap().what.clone()
-    });
+    let stage = Stage::new(["DONE"]);
+    let writes = [
+        Line::Text(1, "Ana".into()),
+        Line::Add(1, Part::Words("I come later.".into())),
+    ];
+    stage.keeper.says("Write to Ana that I come later.", writes);
+    let text = stage.keeper.changes(|list| list.get(1).unwrap().what.clone());
     for (what, says) in [
         (What::Do("open the mail".into()), "open the mail"),
         (What::Whole("Open the mail.".into()), "Open the mail."),
         (What::Answer("what time is it".into()), "answer them: what time is it"),
         (What::Find(quest), "find out: when does the train leave"),
-        (text, "write to here: I come later."),
+        (text, "write to Ana: I come later."),
         (What::Send(2), "send it"),
     ] {
         assert_eq!(words(&what), says);

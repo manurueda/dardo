@@ -236,7 +236,7 @@ async fn while_their_hand_is_on_the_mouse_nothing_begins_in_front_of_them() {
     assert_eq!(stage.keeper.ended(), [given_back(1)]);
     let play = async {
         a_while().await;
-        keeper.says("Open the map.", [now(2, "open the map")]);
+        keeper.says("Play some music.", [now(2, "play some music")]);
         a_while().await;
         assert_eq!(keeper.ended(), [waits_for_the_front(1), waits_for_the_front(2)]);
         assert_eq!(session.ran(), ["1: press cmd+1"]);

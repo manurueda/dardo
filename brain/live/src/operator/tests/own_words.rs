@@ -61,8 +61,8 @@ async fn what_comes_again_is_only_what_it_was() {
     let play = async {
         is_lost(&keeper, "Write to Ana and send it.");
         sleep(ms(500)).await;
-        let lines = [now(2, "open the notes"), at_the_end(3, "close it")];
-        keeper.says("Open the notes, and close it then.", lines);
+        let lines = [now(2, "play some music"), at_the_end(3, "close it")];
+        keeper.says("Play some music, and close it then.", lines);
         a_while().await;
         assert_eq!(keeper.ended(), [held(1, Why::Sends), done(2, "")]);
         keeper.finishes();
