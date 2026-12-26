@@ -28,6 +28,16 @@ pub trait Work {
 
     /// The number of the order that it belongs to. 0: nobody knows that entry.
     fn order(&self, id: Id) -> u32;
+
+    /// The lines that ran for it until now, in the order in which they ended.
+    fn ran(&self, _: Id) -> Vec<LineId> {
+        vec![]
+    }
+
+    /// Whether that text is to go out: its sending is on the list, and still open.
+    fn goes_out(&self, _: Id) -> bool {
+        false
+    }
 }
 
 /// What a hand is given to do.
