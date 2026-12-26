@@ -989,7 +989,7 @@ hours = "{number} jam"
 
 [clock.until]
 # en: until {time}
-today.other = "akan direset pukul {time}"
+today.other = "akan direset {time}"
 # en: until Monday {time}
 monday.other = "akan direset Isnin {time}"
 # en: until Tuesday {time}

@@ -1784,7 +1784,7 @@ new.shows_can_english.does = "Όσα δείχνει μπορούν να είνα
 # en: Your list stays small in the corner
 new.list_stays_small.does = "Η λίστα σας μένει μικρή στη γωνία"
 # en: “Yes”, “no” and “stop” work in 14 languages
-new.yes_stop_work.does = "Το «ναι», το «όχι» και το «σταμάτα» λειτουργούν σε 14 γλώσσες"
+new.yes_stop_work.does = "Τα «ναι», «όχι» και «σταμάτα» λειτουργούν σε 14 γλώσσες"
 # en: Remember that I use Safari
 new.remember_use_safari.says = "Θυμήσου ότι χρησιμοποιώ Safari"
 # en: It goes by that from then on

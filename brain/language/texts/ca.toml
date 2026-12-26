@@ -1752,7 +1752,7 @@ new.this_note_says.says = "Haz lo que pone esta nota"
 # en: Step by step, to its end
 new.this_note_says.does = "Fa el que diu la nota, pas a pas"
 # en: With a note of steps in front
-new.this_note_says.first = "Amb una nota de passos oberta"
+new.this_note_says.first = "Amb una nota de passos"
 # en: Write to each of these people
 new.write_each_these.says = "Escribe a cada uno lo suyo"
 # en: One yes for all of them

@@ -990,7 +990,7 @@ hours = "{number} jam"
 
 [clock.until]
 # en: until {time}
-today.other = "akan direset pukul {time}"
+today.other = "akan direset {time}"
 # en: until Monday {time}
 monday.other = "akan direset Senin {time}"
 # en: until Tuesday {time}
@@ -1644,7 +1644,7 @@ better.reads_lists = "Di formulir, Dardo tahu isi daftar pilihan, meski tampak k
 # en: Buy it
 new.buy_it.says = "Buy it"
 # en: A card: how much, and which shop
-new.buy_it.does = "Kartu di layar: harga dan nama toko, sebelum membeli"
+new.buy_it.does = "Kartu di layar: harga dan toko, sebelum membeli"
 # en: At the last button of a shop
 new.buy_it.first = "Saat sampai di tombol terakhir toko"
 # en: Only “yes, pay” pays: after a “yes” alone the words nod

@@ -1740,7 +1740,7 @@ new.this_note_says.first = "Open notitie met stappen"
 # en: Write to each of these people
 new.write_each_these.says = "Stuur elk van deze mensen een bericht"
 # en: One yes for all of them
-new.write_each_these.does = "Eén ja voor allemaal"
+new.write_each_these.does = "Eén ja voor alles"
 # en: With three people or more
 new.write_each_these.first = "Vanaf drie mensen"
 # en: After a stop, “go on” takes up its list where it was
