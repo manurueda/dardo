@@ -1,7 +1,7 @@
 //! What a line of the Director means. Nobody guesses here: a line that is none of
 //! those that its instructions teach is `None`, and it is asked to say it again.
 
-use dardo_lines::said;
+use dardo_lines::{is_quote, said};
 use dardo_list::{Id, Line, Part, Quest, Step, Within};
 use dardo_text::text::{digit_value, is_space, lstrip, strip};
 
@@ -149,11 +149,6 @@ fn in_quotes(words: &str) -> Option<String> {
         return None;
     }
     said(&format!("\"{inner}\"")).ok()
-}
-
-/// Those that `Cutter` knows.
-fn is_quote(c: char) -> bool {
-    matches!(c, '"' | '“' | '”' | '„')
 }
 
 /// `s4`.
