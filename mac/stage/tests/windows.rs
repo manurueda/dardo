@@ -20,13 +20,13 @@ mod windows {
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::time::{Duration, Instant};
 
-    use dardo_language::Language;
+    use dardo_language::Written;
     use dardo_lines::testing::line;
-    use dardo_protocol::Label;
     use dardo_protocol::brain::InkShape;
+    use dardo_protocol::{Label, Payment};
     use dardo_stage::keys::{Cap, Keys};
     use dardo_stage::testing::{icon, to_do};
-    use dardo_stage::{Choices, FirstSteps, Landing, Overlay, Stage, Talk, TextSize, Touch, Waits, WhatsNew};
+    use dardo_stage::{Choices, FirstSteps, Landing, Overlay, PayWords, Stage, Talk, TextSize, Touch, Waits, WhatsNew};
     use dardo_system::testing::FakeDesk;
     use dardo_system::{Display, EVENT_TAG, OVERLAY, OVERLAY_ID, OwnWindows, Point, Rect};
     use objc2::rc::{Retained, autoreleasepool};
@@ -82,7 +82,7 @@ mod windows {
 
     type Test = fn(MainThreadMarker);
 
-    const TESTS: [(&str, Test); 54] = [
+    const TESTS: [(&str, Test); 55] = [
         ("each display has its own window", each_display_has_its_own_window),
         (
             "a full-screen window has no picture",
@@ -114,6 +114,10 @@ mod windows {
         ("the agent hears of none of them", the_agent_hears_of_none_of_them),
         ("a yes comes only from the user", a_yes_comes_only_from_the_user),
         ("the agent clicks through", the_agent_clicks_through),
+        (
+            "the card of a payment takes its clicks",
+            the_card_of_a_payment_takes_its_clicks,
+        ),
         ("a click takes a drawing away", a_click_takes_a_drawing_away),
         ("a button has the arrow", a_button_has_the_arrow),
         ("buttons come with the pointer", buttons_come_with_the_pointer),
@@ -1005,6 +1009,47 @@ mod windows {
         assert_eq!(world.touch(), Some(Touch::Stop));
     }
 
+    fn the_card_of_a_payment_takes_its_clicks(marker: MainThreadMarker) {
+        let mut world = World::new(marker);
+        let words = PayWords {
+            say: ["Say ", " or ", ""],
+            no: "cancel",
+            yes: "yes, pay",
+            paid: "Paid",
+            cancelled: "Canceled",
+        };
+        let payment = Payment {
+            amount: Some("18,40 €".into()),
+            to: Some("Tostado".into()),
+            what: None,
+        };
+        world
+            .stage
+            .ask_to_pay(payment, "Pay 18,40 €?".into(), words, world.start);
+        world.frame(AWAY, 0);
+        world.frame(AWAY, 700);
+        let (yes, no) = (world.button("yes, pay"), world.button("cancel"));
+        assert!(yes.x < no.x && yes.y == no.y);
+        let on_the_card = Point::new(yes.x, yes.y - 120.0);
+        world.frame(on_the_card, 710);
+        assert_eq!(world.touch(), Some(Touch::Over(Some(Waits::Question(world.start)))));
+        world.click(on_the_card);
+        assert_eq!(
+            world.touch(),
+            None,
+            "it is no button, and what is behind it gets nothing"
+        );
+        for window in windows(marker) {
+            assert!(!window.canBecomeKeyWindow(), "they go on writing where they were");
+        }
+        world.frame(yes, 720);
+        world.click(yes);
+        assert_eq!(world.touch(), Some(Touch::Yes));
+        world.touched(&Touch::Yes, 730);
+        world.frame(yes, 730);
+        assert_eq!(world.windows_at(CATCHER).len(), 0, "Dardo's own click goes through");
+    }
+
     fn a_click_takes_a_drawing_away(marker: MainThreadMarker) {
         let mut world = World::new(marker);
         world.draw("box 100 100 200 80", MAIN);
@@ -1343,7 +1388,7 @@ mod windows {
         world.frame(AWAY, 900);
         assert_eq!(words(&world.parts(DRAWINGS)[0]), "Dardo note: Save it first.");
         let buttons = world.parts(COMPANION).remove(0);
-        assert_eq!(words(&buttons), "Dardo, Working");
+        assert_eq!(words(&buttons), "Dardo: Working");
         let stop = parts_of(&*buttons).remove(0);
         assert_eq!(words(&stop), "Stop");
         assert!(stop.accessibilityPerformPress());
@@ -1352,7 +1397,7 @@ mod windows {
         world.stage.ask("Press Send", Duration::from_secs(5), world.start);
         world.frame(AWAY, 910);
         let question = world.parts(COMPANION).remove(0);
-        assert_eq!(words(&question), "Dardo wants to press Send");
+        assert_eq!(words(&question), "Dardo: Press Send");
         world.frame(AWAY, 3_500);
         assert_eq!(world.parts(COMPANION)[0], question, "VoiceOver stays on it");
         let answers = parts_of(&*question);
@@ -2007,7 +2052,7 @@ mod windows {
     fn the_user_closes_what_they_have_to_do(marker: MainThreadMarker) {
         let mut world = World::new(marker);
         world.stage.choose(Choices {
-            shown_in: Some(Language::Spanish),
+            shown_in: Written::of("es"),
             ..Choices::default()
         });
         world.has_to_do(&TO_DO, 0);

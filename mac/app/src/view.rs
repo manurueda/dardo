@@ -5,13 +5,14 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use dardo_data::Lack;
-use dardo_language::Language;
+use dardo_language::Written;
 use dardo_protocol::Label;
 use dardo_protocol::brain::{Order, OrderBegan, Tokens};
 use dardo_text::tongue::Tongue;
 use dardo_update::Update;
 
 use crate::claude::{Claude, Missing};
+use crate::limits::Used;
 use crate::notice::Notice;
 use crate::ports::{Provider, SpeechModel};
 use crate::settings::Settings;
@@ -24,7 +25,7 @@ pub struct View {
     pub settings: Arc<Settings>,
     /// What the windows and the cards are written in, whatever they speak.
     /// `None`: nobody has asked their Mac yet.
-    pub shown_in: Option<Language>,
+    pub shown_in: Option<Written>,
     /// What they speak. An order in it cannot be a shortcut of theirs.
     pub tongue: Tongue,
     /// What the user has to put right before anything can be done.
@@ -39,6 +40,9 @@ pub struct View {
     pub added_to_claude: bool,
     /// What the agent is doing. `None`: nobody is there yet.
     pub doing: Option<Label>,
+    /// Nothing acts, and the model thinks about what they said in the conversation. There is
+    /// nothing to stop, and they go on with what they do.
+    pub thinks: bool,
     pub talk: Talk,
     /// Why nobody hears them although they want it, when `problem` and `asks`
     /// do not say it. It goes on by itself once it can.
@@ -75,6 +79,8 @@ pub struct View {
     /// What the models have read and written on one day, and when that was, in
     /// seconds since 1970. `None`: the brain has not said it.
     pub tokens: Option<(Tokens, f64)>,
+    /// How much of their plan with Claude is used, while they want to see it.
+    pub used: Used,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -117,6 +123,8 @@ impl View {
         match self.doing {
             Some(Label::Asking) => Status::Asking,
             Some(Label::Working) => Status::Working,
+            // Who mutes it sees that at once.
+            _ if self.hears() && self.thinks => Status::Thinking,
             _ if self.hears() => Status::Listening,
             Some(Label::Thinking) => Status::Thinking,
             _ if self.problem.is_some() || self.asks => Status::NeedsYou,
@@ -275,6 +283,11 @@ mod tests {
             view.doing = Some(label);
             assert_eq!(view.status(), status);
         }
+        (view.doing, view.thinks) = (Some(Label::Listening), true);
+        assert_eq!(view.status(), Status::Thinking, "about what they have just said");
+        view.talk = Talk::Off;
+        assert_eq!(view.status(), Status::NeedsYou, "they have muted it");
+        view.thinks = false;
         view.talk = Talk::LiveStarts;
         view.doing = Some(Label::Thinking);
         assert_eq!(view.status(), Status::Thinking);

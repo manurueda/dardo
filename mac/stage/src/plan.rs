@@ -233,7 +233,7 @@ impl Plan {
         let since = [Some(self.since), Some(self.labelled), Some(opened)];
         let since = since.into_iter().chain([ending.as_ref().map(|(.., until)| *until)]);
         let since = since.flatten().filter(|since| *since <= now).max().unwrap_or(now);
-        let count = |at: usize| self.place(at).map(|(at, all)| (words.step)(at, all));
+        let count = |at: usize| self.count(at, words);
         let here = self.steps.get(self.done);
         let strip = |says, sign, state, count| Strip {
             says,
@@ -259,7 +259,8 @@ impl Plan {
         if let Some((ending, only, _)) = ends {
             let Some(only) = *only else {
                 let done = ending.steps.iter().filter(|step| undone(**step).is_none()).count();
-                let several = strip((words.several)(done).into(), Some(Sign::Check), State::Done, None);
+                let several = words.several(done as u64);
+                let several = strip(several.into(), Some(Sign::Check), State::Done, None);
                 return Some(Strip {
                     since: ending.last,
                     ..several
@@ -285,7 +286,7 @@ impl Plan {
         Some(match (state, here) {
             (State::Done, _) | (_, None) => {
                 let done = self.seen().filter(|(_, step)| step.undone.is_none()).count();
-                let says = (words.over)(done, self.seen().count());
+                let says = words.over(&self.seen().count().to_string(), &done.to_string());
                 strip(says.into(), Some(Sign::Check), State::Done, None)
             }
             (State::Waits, _) => strip(words.waits.into(), Some(Sign::Dart), state, count(self.done)),
@@ -301,10 +302,16 @@ impl Plan {
         Some(Small {
             says: plain(step),
             part: step.part(self.done, self.done),
-            count: self.place(self.done).map(|(at, all)| (words.step)(at, all)),
+            count: self.count(self.done, words),
             is_going_on: self.is_going_on(),
             opens: Touch::OpenPlan,
         })
+    }
+
+    /// The same in words: "7 of 17".
+    fn count(&self, at: usize, words: &Texts) -> Option<String> {
+        let (at, all) = self.place(at)?;
+        Some(words.step(&all.to_string(), &at.to_string()))
     }
 
     /// The number of the step at that place, and that of the last one. Whoever counts
@@ -388,6 +395,8 @@ fn is_short(steps: &[ToDo]) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use dardo_language::ENGLISH;
+
     use super::*;
 
     struct World {
@@ -504,8 +513,8 @@ mod tests {
         let seen: Vec<Part> = world.parts().into_iter().map(|(_, part)| part).collect();
         assert_eq!(seen, [Done, Failed, Now, Skipped, ToCome]);
         assert_ne!(
-            Skipped.looks().said,
-            Failed.looks().said,
+            Skipped.heard(&ENGLISH.spoken),
+            Failed.heard(&ENGLISH.spoken),
             "who cannot see it hears which"
         );
     }

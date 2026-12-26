@@ -64,6 +64,8 @@ enum Called {
 pub(crate) struct Body {
     /// Whether it is there.
     pub is_shown: bool,
+    /// Where the pointer is, which it may not follow now.
+    pub pointer: Point,
     pub pose: Pose,
     /// Where it was a moment ago, the newest place first.
     pub trail: Vec<Point>,
@@ -118,8 +120,8 @@ impl Motion {
         // Without internet it still hears them, and can be stopped.
         let does = scene.moods.does(now).mood;
         let stands = self.speed == (0.0, 0.0) && self.tip.distance(pointer) < NEAR;
-        let waits = does == Mood::Thinking && stands;
-        if self.going.is_none() && scene.follows_pointer(mood) && !waits {
+        let waits = does == Mood::Thinking && stands && scene.moods.stops().is_some();
+        if self.going.is_none() && scene.follows_pointer(mood, now) && !waits {
             if jumps {
                 self.rest_at(rest);
             } else if self.swing(rest, step) {
@@ -145,6 +147,7 @@ impl Motion {
         self.last_step = changes.filter(|next| *next == now);
         Body {
             is_shown: self.is_shown,
+            pointer,
             pose,
             trail,
             ripple,
@@ -269,6 +272,7 @@ mod tests {
 
     use super::*;
     use crate::choices::Choices;
+    use crate::payment::tests::{WORDS, coffee};
     use crate::stage::Stage;
     use crate::testing::SAY_CANCEL;
 
@@ -374,6 +378,29 @@ mod tests {
     }
 
     #[test]
+    fn it_stays_by_the_card_of_a_payment_until_that_has_gone() {
+        let paid: fn(&mut World) = |world| {
+            world.stage.pays(world.at(1000));
+            world.stage.paid(world.at(3000));
+            world.stage.label(Label::Listening, world.at(3000));
+        };
+        let cancelled: fn(&mut World) = |world| world.stage.not_paid(None, world.at(1000));
+        for (ends, gone) in [(paid, 5520), (cancelled, 2970)] {
+            let mut world = World::new();
+            world.stage.preview(TARGET, world.at(0));
+            world.stage.ask_to_pay(coffee(), "Pay?".into(), WORDS, world.at(0));
+            world.run(0..=990);
+            ends(&mut world);
+            assert_eq!(
+                world.run(1000..=gone - 10).pose.tip,
+                TARGET,
+                "one reads what came of it"
+            );
+            assert_eq!(world.run(gone..=9000).pose.tip, REST);
+        }
+    }
+
+    #[test]
     fn while_it_thinks_the_pointer_can_reach_it() {
         let mut world = World::new();
         world.stage.label(Label::Thinking, world.start);
@@ -391,6 +418,16 @@ mod tests {
             Point::new(504.0, 120.0),
             "it is not in the way of who speaks"
         );
+    }
+
+    #[test]
+    fn while_the_model_thinks_about_what_they_said_it_goes_with_the_pointer() {
+        let mut world = World::new();
+        world.stage.microphone(true, world.start);
+        world.stage.thinks(true, world.start);
+        world.pointer = Point::new(170.0, 170.0);
+        let tip = world.run(0..=2000).pose.tip;
+        assert_eq!(tip, Point::new(194.0, 190.0), "there is no button to press");
     }
 
     #[test]

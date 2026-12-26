@@ -110,11 +110,13 @@ impl Reply {
         self.waits && self.commands.is_empty()
     }
 
-    /// All of its commands, when it does something with them. To wait after them is
-    /// that, too.
+    /// Its commands without those that could not run, when it does something with them. To
+    /// wait after them is that, too.
     pub fn did(&self) -> Option<String> {
-        let lines = self.commands.iter().map(|(line, _)| line.as_str());
-        (self.acts || self.waits).then(|| lines.collect::<Vec<_>>().join("\n"))
+        let is_undone = |outcome: &Option<Outcome>| outcome.as_ref().is_some_and(|it| it.is_undone);
+        let did = self.commands.iter().filter(|(_, outcome)| !is_undone(outcome));
+        let lines: Vec<&str> = did.map(|(line, _)| line.as_str()).collect();
+        ((self.acts || self.waits) && !lines.is_empty()).then(|| lines.join("\n"))
     }
 
     /// The user hears something, or that it is done.
@@ -244,10 +246,15 @@ pub async fn run(
             // Before the look: a job would go on changing the screen.
             doer.make_room().await;
         }
+        let is_theirs = command.as_ref().is_ok_and(Command::is_theirs);
+        if is_theirs {
+            // They may be quicker than the lines before it.
+            to_recheck = limits.shown.filter(|_| limits.recheck);
+        }
         let points = command.as_ref().map(Command::points).unwrap_or_default();
         if let Some(shown) = to_recheck.filter(|_| !points.is_empty()) {
             // What it opened covers what is in the screenshot.
-            if doer.acted.is_some_and(|act| act.opened) {
+            if is_theirs || doer.acted.is_some_and(|act| act.opened) {
                 doer.looks().await;
             }
             if eyes.moved(shown, points).await {
@@ -263,6 +270,10 @@ pub async fn run(
             Ok(_) if stuck => doer.refused(&line, AFTER_A_FAILURE),
             Ok(command) => doer.run(&line, command).await,
         };
+        if is_theirs {
+            // It was their screen until now.
+            to_recheck = limits.shown;
+        }
         stuck |= !outcome.went_well;
         reply.borrow_mut().commands[n].1 = Some(outcome);
         n += 1;

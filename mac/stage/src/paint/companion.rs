@@ -1,6 +1,6 @@
 //! The companion on a display, with all that is around it.
 
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use dardo_system::{Point, Rect};
 use objc2::rc::Retained;
@@ -10,6 +10,7 @@ use super::canvas::Canvas;
 use super::capsule::Capsule;
 use super::figure::Figure;
 use super::glass::Pane;
+use super::pay_card::PayCard;
 use super::place::{grown, point, posed};
 use super::ribbon::Ribbon;
 use super::round::Round;
@@ -35,11 +36,15 @@ pub(crate) struct Companion {
     ripple: Retained<CAGradientLayer>,
     burst: Retained<CAGradientLayer>,
     capsule: Capsule,
+    /// What it asks for a payment on. While that is there, all that is said is below it.
+    pay_card: PayCard,
     stop: Round,
     offline: Round,
     /// Holds the figure, and for a moment the one before.
     body: Retained<CALayer>,
     figure: Option<(Mood, Figure)>,
+    /// Since when a light runs through it. It is one light, whatever it does meanwhile.
+    lit: Option<Instant>,
     leaving: Leaving,
     /// The middle of it. One that has gone fades where it was.
     middle: Point,
@@ -51,12 +56,13 @@ impl Companion {
         let ribbon = Ribbon::new(canvas);
         let [ripple, burst] = [RIPPLE, BURST].map(|wide| pulse(canvas, wide));
         let capsule = Capsule::new(canvas);
+        let pay_card = PayCard::new(canvas, display);
         let (stop, offline) = (Round::stop(canvas), Round::offline(canvas));
         let body = canvas.group();
         let light: [&CALayer; 3] = [&ribbon.layer, &ripple, &burst];
         for part in light
             .into_iter()
-            .chain([&*capsule.layer, &stop.layer, &body, &offline.layer])
+            .chain([&*capsule.layer, &pay_card.layer, &stop.layer, &body, &offline.layer])
         {
             layer.addSublayer(part);
         }
@@ -68,10 +74,12 @@ impl Companion {
             ripple,
             burst,
             capsule,
+            pay_card,
             stop,
             offline,
             body,
             figure: None,
+            lit: None,
             leaving: Leaving::default(),
             middle: Point::default(),
         }
@@ -86,23 +94,36 @@ impl Companion {
         if body.is_shown {
             self.middle = middle(body.pose.tip);
         }
+        let goes_to = scene.trip.as_ref().and_then(|trip| trip.to);
+        let goes_to = goes_to.map_or(self.middle, middle);
         let middle = self.middle;
         show_pulse(&self.ripple, body.ripple);
         show_pulse(&self.burst, body.burst.map(|share| (middle, share)));
         self.show_figure(body.is_shown.then(|| scene.moods.at(now).mood), body, middle, now);
-        let says = self.capsule.show(scene.says(now).as_ref(), middle, self.display, now);
+        let (says, paying) = (scene.says(now), scene.paying(now));
+        let (beside, below) = match paying {
+            Some(_) => (None, says.as_ref()),
+            None => (says.as_ref(), None),
+        };
+        let says = self.capsule.show(beside, middle, self.display, now);
+        let pays = self.pay_card.show(paying, below, goes_to, body.pointer, now);
         let stop = layout::stop(middle, self.display, self.canvas.zoom());
         let stops = self.stop.show(scene.stops().filter(|_| body.is_shown), stop, now);
         let offline = layout::offline(middle, self.display, self.canvas.zoom());
         let is_offline = scene.offline().filter(|_| body.is_shown);
         let offline = self.offline.show(is_offline, offline, now);
         let moods = scene.moods.changes(now);
-        earliest([says, stops, offline, moods, self.leaving.sweep(now)])
+        earliest([says, pays, stops, offline, moods, self.leaving.sweep(now)])
     }
 
     fn show_figure(&mut self, mood: Option<Mood>, body: &Body, middle: Point, now: Instant) {
         if self.figure.as_ref().map(|(mood, _)| *mood) != mood {
-            let new = mood.map(|mood| (mood, Figure::new(self.canvas, mood)));
+            let is_lit = mood.is_some_and(Mood::has_light);
+            self.lit = is_lit.then(|| self.lit.unwrap_or(now));
+            let ran = self
+                .lit
+                .map_or(Duration::ZERO, |since| now.saturating_duration_since(since));
+            let new = mood.map(|mood| (mood, Figure::new(self.canvas, mood, ran)));
             let old = std::mem::replace(&mut self.figure, new);
             let [old, new] = [&old, &self.figure].map(|one| one.as_ref().map(|(_, figure)| &*figure.layer));
             self.leaving.swap(self.canvas, &self.body, old, new, now);
@@ -116,30 +137,46 @@ impl Companion {
 
     /// Where the screen is seen through glass.
     pub fn panes(&self) -> impl Iterator<Item = Pane> {
-        let beside = self.stop.pane().into_iter().chain(self.offline.pane());
-        self.capsule.pane().into_iter().chain(beside)
+        let says = self.capsule.pane().into_iter().chain(self.pay_card.pane());
+        says.chain(self.stop.pane()).chain(self.offline.pane())
     }
 
     /// Where the glass is with what it says or asks.
     pub fn says(&self) -> Option<Rect> {
-        self.capsule.pane().map(|pane| pane.area)
+        let pane = self.pay_card.pane().or_else(|| self.capsule.pane());
+        pane.map(|pane| pane.area)
     }
 
     /// What of it can be pressed, all of it.
     pub fn pressed(&self) -> Option<Rect> {
         let question = self.capsule.buttons().next().and_then(|_| self.capsule.pane());
-        question.map(|pane| pane.area).or(self.stop.area)
+        let payment = self.pay_card.buttons().next().and_then(|_| self.pay_card.pane());
+        let glass = payment.or(question).map(|pane| pane.area);
+        glass.or(self.stop.area)
+    }
+
+    /// The card of a payment, as long as there is one.
+    pub fn card(&self) -> Option<Rect> {
+        self.pay_card.area()
+    }
+
+    /// Where a click is not for what is behind it: what can be pressed, and the card of a payment
+    /// that asks, on which it does nothing.
+    pub fn catches(&self) -> impl Iterator<Item = Rect> {
+        let card = self.card().filter(|_| self.pay_card.asks());
+        [self.pressed(), card].into_iter().flatten()
     }
 
     /// Its buttons, and where they are.
     pub fn buttons(&self) -> impl Iterator<Item = (Button, Rect)> {
         let stop = self.stop.area.map(|area| (Button::Stop, area));
-        self.capsule.buttons().chain(stop)
+        self.capsule.buttons().chain(self.pay_card.buttons()).chain(stop)
     }
 
     /// `on`: the button that the pointer is on.
     pub fn hover(&self, on: Option<Button>) {
         self.capsule.hover(on);
+        self.pay_card.hover(on);
     }
 }
 
@@ -169,14 +206,15 @@ fn show_pulse(ring: &CAGradientLayer, state: Option<(Point, f64)>) {
 
 #[cfg(test)]
 mod tests {
-    use std::time::Duration;
-
     use dardo_protocol::Label;
+    use objc2_foundation::ns_string;
+    use objc2_quartz_core::CAMediaTiming;
     use tokio::sync::watch;
 
     use super::*;
     use crate::choices::Choices;
     use crate::motion::Motion;
+    use crate::payment::tests::{WORDS, coffee};
     use crate::stage::Stage;
     use crate::theme::Look;
 
@@ -229,6 +267,24 @@ mod tests {
         fn buttons(&self) -> Vec<Button> {
             self.companion.buttons().map(|(button, _)| button).collect()
         }
+
+        /// So many milliseconds the light had run when this figure came. `None`: none runs
+        /// through it.
+        fn light(&self) -> Option<f64> {
+            let (_, figure) = self.companion.figure.as_ref()?;
+            Some((run(&figure.layer)? * 1000.0).round())
+        }
+    }
+
+    /// Where the light in this layer began.
+    fn run(layer: &CALayer) -> Option<f64> {
+        // SAFETY: nobody changes them meanwhile.
+        let (light, within) = unsafe {
+            let light = layer.animationForKey(ns_string!("transform.translation.x"));
+            (light, layer.sublayers())
+        };
+        let within = || within?.iter().find_map(|layer| run(&layer));
+        light.map(|light| light.timeOffset()).or_else(within)
     }
 
     #[test]
@@ -263,6 +319,77 @@ mod tests {
         world.stage.label(Label::Working, world.at(1200));
         assert_eq!((world.show(1200), world.figures()), (Some(1380), 2));
         assert_eq!((world.show(1380), world.figures()), (None, 1));
+    }
+
+    #[test]
+    fn its_light_runs_on_from_one_mood_to_the_next() {
+        let mut world = World::new();
+        world.stage.microphone(true, world.at(0));
+        world.show(0);
+        assert_eq!(world.light(), None);
+        // They have finished, a line runs, and the model writes the next one.
+        world.stage.thinks(true, world.at(1000));
+        world.show(1000);
+        assert_eq!(world.light(), Some(0.0));
+        world.stage.label(Label::Working, world.at(3100));
+        world.stage.thinks(false, world.at(3100));
+        world.show(3100);
+        assert_eq!(world.light(), Some(2100.0));
+        world.stage.label(Label::Listening, world.at(3600));
+        world.stage.thinks(true, world.at(3600));
+        world.show(3600);
+        assert_eq!(world.light(), Some(2600.0));
+        world.stage.thinks(false, world.at(5000));
+        world.show(5000);
+        assert_eq!(world.light(), None);
+        world.stage.thinks(true, world.at(6000));
+        world.show(6000);
+        assert_eq!(world.light(), Some(0.0), "this is another one");
+        world.show(8000);
+        assert!(world.buttons().is_empty(), "there is nothing to stop");
+    }
+
+    #[test]
+    fn a_payment_has_its_card_with_the_words_below_it() {
+        let mut world = World::new();
+        world.stage.ask_to_pay(coffee(), "Pay?".into(), WORDS, world.at(0));
+        world.show(0);
+        world.show(1000);
+        assert_eq!(world.buttons(), [Button::Yes, Button::No]);
+        let (card, words) = (world.companion.card().unwrap(), world.companion.pressed().unwrap());
+        assert_eq!((card.w, card.h, words.y - card.bottom()), (340.0, 214.0, 16.0));
+        assert!((words.center().x - card.center().x).abs() <= 0.5);
+        let panes: Vec<Rect> = world.companion.panes().map(|pane| pane.area).collect();
+        assert_eq!(panes, [words], "the card itself is no glass");
+        world.stage.fly(Point::new(900.0, 600.0), world.at(1000));
+        world.show(1000);
+        world.show(1500);
+        assert_eq!(world.companion.card(), Some(card), "it stays where it came up");
+        assert_eq!(world.companion.catches().collect::<Vec<_>>(), [words, card]);
+        world.stage.pays(world.at(1500));
+        world.show(1500);
+        assert_eq!((world.buttons(), world.companion.catches().count()), (vec![], 0));
+        assert_eq!(
+            world.companion.card(),
+            Some(card),
+            "it is there, and Dardo clicks through it"
+        );
+    }
+
+    #[test]
+    fn what_else_it_asks_while_it_pays_is_answered_below_the_card() {
+        let mut world = World::new();
+        world.stage.ask_to_pay(coffee(), "Pay?".into(), WORDS, world.at(0));
+        world.show(0);
+        world.stage.pays(world.at(1000));
+        world.show(1000);
+        world.stage.ask("Type the code", Duration::from_secs(9), world.at(3000));
+        world.show(3000);
+        world.show(3500);
+        assert_eq!(world.buttons(), [Button::No, Button::Yes]);
+        let (card, words) = (world.companion.card().unwrap(), world.companion.pressed().unwrap());
+        assert_eq!(words.y - card.bottom(), 16.0);
+        assert_eq!(world.companion.catches().collect::<Vec<_>>(), [words]);
     }
 
     #[test]

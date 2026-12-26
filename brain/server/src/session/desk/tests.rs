@@ -3,14 +3,17 @@
 
 mod messages;
 
+use std::future::pending;
 use std::mem::take;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
+use dardo_gate::Reply as Says;
 use dardo_instant::did_not_run;
 use dardo_kernel::Config;
 use dardo_kernel::testing::{Reply, ScriptedModel};
-use dardo_live::{Delegated, Failure, News, Note, Ordered, Plan, Step};
+use dardo_language::ENGLISH;
+use dardo_live::{Delegated, Failure, LOOK_AT_IT, News, Note, Ordered, Plan, Step};
 use dardo_protocol::Origin;
 use dardo_text::text::len;
 use dardo_text::tongue::Tongue;
@@ -152,6 +155,29 @@ async fn its_lines_run_in_one_turn() {
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
+async fn the_app_hears_that_the_model_thinks_before_its_lines_and_between_two() {
+    let (world, live) = world(json!({}), config());
+    let desk = desk(&world, &live).await;
+    desk.tell(News::Thinks(true));
+    for line in ["press tab", "press space"] {
+        let turn = desk.take_turn().unwrap();
+        assert!(turn.act(line).await.unwrap().ran());
+    }
+    desk.tell(News::Thinks(false));
+    sleep(Duration::from_millis(1)).await;
+    let [thinks, works, rests] = [
+        json!({"label": "Listening", "thinks": true}),
+        json!({"label": "Working"}),
+        json!({"label": "Listening"}),
+    ];
+    let heard = world.app.heard("computer.label.updated");
+    assert_eq!(
+        heard,
+        [&thinks, &works, &thinks, &works, &thinks, &rests].map(Value::clone)
+    );
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
 async fn an_order_that_says_it_all_runs_by_itself() {
     let (world, live) = world(json!({"mode": "drive"}), config());
     let desk = desk(&world, &live).await;
@@ -168,7 +194,7 @@ async fn an_order_that_says_it_all_runs_by_itself() {
     let tab = desk.order("Tap de Audio.").unwrap();
     assert!(tab.is_harmless);
     let unknown = Ordered::Unknown {
-        why: did_not_run("Tap de Audio.", why, Tongue::English),
+        why: did_not_run("Tap de Audio.", why, ENGLISH),
         tried: Some(format!("tab \"Audio\" (error: {why})")),
     };
     assert_eq!(tab.run.await, unknown);
@@ -314,11 +340,7 @@ async fn what_it_said_goes_when_they_say_so() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_somebody_dictates_is_typed_only_where_a_text_has_the_keys() {
     let nowhere = || Ordered::Unknown {
-        why: did_not_run(
-            "Escribe hola.",
-            "click where the text goes, and say it again",
-            Tongue::English,
-        ),
+        why: did_not_run("Escribe hola.", "click where the text goes, and say it again", ENGLISH),
         tried: None,
     };
     for (focused, ended) in [
@@ -441,6 +463,39 @@ async fn what_an_app_asks_is_for_whoever_ran_the_last_line() {
     assert_eq!(the_app_asks(Some("Save it?")).await, save());
 }
 
+/// The conversation goes on, and what they had asked for is over.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn nobody_looks_for_a_payment_once_the_answer_is_there() {
+    let terms = json!({"mode": "drive", "capabilities": ["payments", "ax.at"]});
+    let (world, live) = world(terms, config());
+    let desk = desk(&world, &live).await;
+    world.app.says_yes.set(true);
+    world.app.there.replace(Some(named("AXButton", "Pay $5")));
+    let ended = || world.app.values("payment.ended", "ended");
+    let pays = async || {
+        desk.begins();
+        let ended = desk.take_turn().unwrap().act("click 10 10").await.unwrap();
+        assert!(ended.ran() && desk.is_paying(), "{ended}");
+        assert_eq!(desk.paid(None), Err(LOOK_AT_IT.into()));
+        world.app.show_screen();
+        let shown = world.place.screen.ring.newest().unwrap();
+        desk.note(Note::Asks(Some(&shown)));
+        assert!(!desk.is_paying());
+    };
+    pays().await;
+    desk.tell(News::Through);
+    sleep(Duration::from_millis(1)).await;
+    assert_eq!(ended(), ["unknown"]);
+    assert!(desk.paid(None).is_err(), "it is too late to say so");
+    desk.tell(heard("buy a ticket to Oslo", false));
+    pays().await;
+    assert_eq!(desk.paid(None), Ok("ok".into()));
+    assert!(desk.paid(None).is_err(), "once is enough");
+    desk.tell(News::Through);
+    sleep(Duration::from_millis(1)).await;
+    assert_eq!(ended(), ["unknown", "paid"]);
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_task_is_not_judged_by_the_app_that_live_worked_in() {
     for (asked, stays) in [
@@ -533,6 +588,24 @@ async fn it_is_in_a_terminal_where_another_app_can_come_in_front() {
             world.say("client.state", state).await;
             assert_eq!(desk.is_in_a_terminal(), is_one && others_come, "{app}");
         }
+    }
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_app_in_front_is_one_that_they_come_back_to() {
+    for (mode, app, front) in [
+        ("drive", "Safari", Some("Safari")),
+        ("drive", "SecurityAgent", None),
+        ("background", "Safari", None),
+    ] {
+        let (world, live) = world(json!({"mode": mode}), config());
+        let desk = desk(&world, &live).await;
+        assert_eq!(desk.front_app(), None, "nobody has said");
+        let state = json!({
+            "held": [], "pointer": {"x": 0, "y": 0}, "drive_consent": true, "frontmost_app": app,
+        });
+        world.say("client.state", state).await;
+        assert_eq!(desk.front_app().as_deref(), front, "{mode}, {app}");
     }
 }
 
@@ -726,8 +799,8 @@ async fn they_are_asked_in_their_language_and_about_the_app_in_front() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn who_reads_only_one_language_is_asked_in_that_one() {
     for (tongue, asks) in [
-        (Tongue::OnlyEnglish, "Close this tab?"),
-        (Tongue::OnlySpanish, "¿Cierro esta pestaña?"),
+        (Tongue::ONLY_ENGLISH, "Close this tab?"),
+        (Tongue::ONLY_SPANISH, "¿Cierro esta pestaña?"),
     ] {
         let config = judged_by_words();
         *config.tongue.lock() = tongue;
@@ -797,6 +870,44 @@ async fn a_question_can_be_answered_by_voice() {
     assert!(!deletes.await.unwrap().ran());
 }
 
+/// They see where it is, and Dardo does nothing until they have done it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_only_they_can_do_has_a_ring_until_it_is_over() {
+    const RING: &str = "circle 214 498 24 @theirs keep";
+    for (can, lines) in [(json!(["draw"]), &[RING, "erase @theirs"][..]), (json!([]), &[])] {
+        let (world, live) = world(json!({"mode": "drive", "capabilities": can}), judged_by_words());
+        let desk = desk(&world, &live).await;
+        desk.tell(heard("fill in the form and send it", false));
+        let turn = desk.take_turn().unwrap();
+        let ticks = Box::pin(sleep(Duration::from_secs(8)));
+        let mut waits = turn.leaves_to_them("Tick the box", Some((214, 498)), ticks);
+        assert!(timeout(Duration::from_secs(7), &mut waits).await.is_err(), "it waits");
+        assert_eq!(world.app.lines(), lines[..lines.len().min(1)]);
+        let asked = &world.app.heard("confirm.request")[0];
+        assert_eq!(
+            (&asked["summary"], &asked["theirs"]),
+            (&json!("Tick the box"), &json!(true))
+        );
+        assert_eq!(world.app.labels().last().unwrap(), "Waiting for you");
+        assert_eq!(waits.await, Says::Yes);
+        sleep(Duration::from_millis(100)).await;
+        assert_eq!(world.app.lines(), lines);
+        assert_eq!(world.app.labels().last().unwrap(), "Working", "and the card goes");
+        // They stop it, and nothing stays on their screen.
+        let mut waits = turn.leaves_to_them("Tick the box", Some((214, 498)), Box::pin(pending()));
+        assert!(timeout(Duration::from_secs(7), &mut waits).await.is_err());
+        drop(waits);
+        sleep(Duration::from_millis(100)).await;
+        assert_eq!(world.app.lines(), [lines, lines].concat());
+        // Such as a yes on their phone.
+        let mut waits = turn.leaves_to_them("Say yes on your phone", None, Box::pin(pending()));
+        assert!(timeout(Duration::from_secs(7), &mut waits).await.is_err());
+        desk.answer("ya está", desk.question().as_ref());
+        assert_eq!(waits.await, Says::Yes);
+        assert_eq!(world.app.lines().len(), 2 * lines.len(), "it is nowhere on the screen");
+    }
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_they_say_instead_of_a_yes_holds_the_line_back() {
     let terms = json!({"mode": "drive", "confirmations": false, "pays": true, "capabilities": ["countdown"]});
@@ -826,6 +937,58 @@ async fn what_they_say_instead_of_a_yes_holds_the_line_back() {
         // They begin to talk, and it is no yes.
         desk.tell(News::HeldBack);
     }
+}
+
+/// They chose to have no questions. Whatever they say while it works, a "no" that was for
+/// something else too, makes the model look twice at the next line, and nobody asks them.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn at_once_no_word_of_theirs_makes_it_ask_line_by_line() {
+    let at_once = json!({"confirmations": false, "ultra_fast": true, "capabilities": ["countdown", "ax.at"]});
+    for button in ["Send", "Delete", "Log in"] {
+        let mut terms = at_once.clone();
+        terms["mode"] = json!("drive");
+        let (world, live) = world(terms, judged_by_words());
+        world.app.there.replace(Some(named("AXButton", button)));
+        world.app.says_yes.set(true);
+        let desk = desk(&world, &live).await;
+        for (says, goes_on) in [
+            ("change the plan with the steps of that note", false),
+            ("bueno, no, espera, no se lo digas a Ana, hazlo tú", true),
+            ("cinco", true),
+            ("no, wait", true),
+            ("pero tienes que hacerlo con la nota", true),
+        ] {
+            desk.tell(heard(says, goes_on));
+            let turn = desk.take_turn().unwrap();
+            let first = turn.act("click 10 10").await.unwrap();
+            if !first.ran() {
+                assert!(first.to_string().contains("second look"), "{says}: {first}");
+                assert!(turn.act("click 10 10").await.unwrap().ran(), "{says}, {button}");
+            }
+        }
+        let asked = world.app.heard("confirm.request");
+        assert!(asked.iter().all(|asked| asked["by_itself"] == true), "{asked:?}");
+    }
+}
+
+/// "Sí a todo" is for the rest of it, whatever they chose. A new request asks again.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn yes_to_all_is_the_last_answer_to_a_request() {
+    let (world, live) = world(json!({"mode": "drive", "capabilities": ["ax.at"]}), judged_by_words());
+    world.app.there.replace(Some(named("AXButton", "Delete")));
+    let desk = desk(&world, &live).await;
+    desk.tell(heard("tidy up", false));
+    let turn = desk.take_turn().unwrap();
+    for (says, waits) in [(None, false), (Some("show me the calendar"), true)] {
+        says.into_iter().for_each(|says| desk.tell(heard(says, false)));
+        let mut deletes = turn.act("click 10 10");
+        assert!(timeout(Duration::from_secs(9), &mut deletes).await.is_err(), "it waits");
+        desk.answer(if waits { "yes" } else { "Sí a todo." }, desk.question().as_ref());
+        assert!(deletes.await.unwrap().ran());
+        let again = timeout(Duration::from_secs(9), turn.act("click 10 10")).await;
+        assert_eq!(again.is_err(), waits, "{says:?}");
+    }
+    assert_eq!(world.app.heard("confirm.request").len(), 3);
 }
 
 /// The switches of the app hold in each of the three ways: "Ask me", "Count down" and
@@ -911,6 +1074,42 @@ async fn a_yes_to_another_question_lifts_no_refusal() {
     }
 }
 
+/// Each reply of the model begins anew, and still it knows what it has pressed. What they ask
+/// for next pays as before.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn nobody_pays_twice_in_a_conversation() {
+    let terms = json!({"mode": "drive", "pays": true, "capabilities": ["countdown", "ax.at"]});
+    let (world, live) = world(terms, judged_by_words());
+    world.app.there.replace(Some(named("AXButton", "Buy")));
+    let desk = desk(&world, &live).await;
+    let by_itself = ("Buy it", true);
+    let asks = (
+        "I have pressed “Buy” already, and I can't tell whether it was paid. Buy it? Say “yes, pay”",
+        false,
+    );
+    for (says, looks_first, summary) in [
+        (Some("buy the ticket to Rome"), false, by_itself),
+        (None, true, asks),
+        (Some("again"), true, asks),
+        (Some("buy the ticket to Oslo"), false, by_itself),
+    ] {
+        says.into_iter().for_each(|says| desk.tell(heard(says, false)));
+        let turn = desk.take_turn().unwrap();
+        if looks_first {
+            let refused = turn.act("click 10 10").await.unwrap();
+            assert!(refused.to_string().contains("it may be paid"), "{refused}");
+        }
+        let mut buys = turn.act("click 10 10");
+        assert!(timeout(Duration::from_secs(1), &mut buys).await.is_err());
+        let asked = world.app.heard("confirm.request").pop().unwrap();
+        let is = (asked["summary"].as_str().unwrap(), asked.get("by_itself").is_some());
+        assert_eq!(is, summary, "{says:?}");
+        desk.answer("yes, pay", desk.question().as_ref());
+        assert!(buys.await.unwrap().ran());
+    }
+    assert_eq!(world.app.lines().len(), 4);
+}
+
 /// They read it, so the voice says nothing of it.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_payment_that_is_gone_is_told_once() {
@@ -932,6 +1131,7 @@ async fn a_payment_that_is_gone_is_told_once() {
     assert_eq!(world.app.lines(), [""; 0]);
 }
 
+/// The model looks twice before it wants that again, and then they can stop it once more.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_no_with_the_button_is_kept() {
     let terms = json!({"mode": "drive", "confirmations": false, "capabilities": ["countdown"]});
@@ -939,14 +1139,17 @@ async fn a_no_with_the_button_is_kept() {
     let desk = desk(&world, &live).await;
     desk.tell(heard("tidy up", false));
     let turn = desk.take_turn().unwrap();
-    for announced in [true, false] {
+    for times in 1..3 {
         let mut closes = turn.act("press cmd+q");
         assert!(timeout(Duration::from_secs(1), &mut closes).await.is_err());
         let asked = world.app.heard("confirm.request").pop().unwrap();
-        assert_eq!(asked.get("by_itself").is_some(), announced);
+        assert_eq!(asked["by_itself"], true);
         let no = json!({"confirm_id": asked["confirm_id"], "approved": false});
         world.say("confirm.reply", no).await;
         assert!(!closes.await.unwrap().ran());
+        let again = turn.act("press cmd+q").await.unwrap().to_string();
+        assert!(again.contains("second look"), "{again}");
+        assert_eq!(world.app.heard("confirm.request").len(), times);
     }
 }
 

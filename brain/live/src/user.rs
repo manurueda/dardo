@@ -4,7 +4,7 @@
 use std::mem::{replace, take};
 use std::rc::Rc;
 
-use dardo_gate::{Matter, Question, is_an_answer, to_pay};
+use dardo_gate::{Matter, Question, asks_first, is_an_answer, to_pay};
 use dardo_kernel::SpeechError;
 use dardo_speech::{is_mute, is_stop, may_be_for_dardo};
 use dardo_text::answers::ToSay;
@@ -68,13 +68,20 @@ impl User {
     pub fn talks(&mut self, goes_on: bool) {
         if !replace(&mut self.talking, true) {
             self.waits = true;
-            (self.said, self.means, self.asked) = (Ok(String::new()), None, self.desk.question());
+            let asked = self.desk.question().or_else(|| self.desk.just_done());
+            (self.said, self.means, self.asked) = (Ok(String::new()), None, asked);
             self.stops = false;
             if !goes_on {
                 self.desk.begins();
             }
             self.desk.tell(News::Talking(true));
         }
+    }
+
+    /// They began to talk when something waited that only they can do, or a moment later. There
+    /// can be more to it than that it is done: "ya está, pero no lo envíes".
+    pub fn is_at_theirs(&self) -> bool {
+        self.asked.as_ref().is_some_and(|line| line.matter == Matter::Theirs)
     }
 
     /// It is for the model, and answers no question about a line. `goes_on`: it is
@@ -112,9 +119,8 @@ impl User {
         }
         self.show_words(true);
         if let Err(problem) = &self.said {
-            let problem = problem.to_string();
-            self.desk.note(Note::NotHeard(&problem));
-            self.desk.tell(News::Says(problem));
+            self.desk.note(Note::NotHeard(&problem.to_string()));
+            self.desk.tell(News::Says(problem.told(&tongue.texts().hearing)));
         }
         // What the model hears is no yes to the line of a job, so it does not go
         // by itself any more. A stop ends all.
@@ -199,7 +205,8 @@ impl User {
 /// One alone that answers nothing and asks for nothing.
 fn is_a_word_for_nobody(words: &str) -> bool {
     let is_one = words.split_whitespace().nth(1).is_none() && !words.contains(char::is_numeric);
-    is_one && !is_an_answer(words) && !is_stop(words) && !is_mute(words)
+    // A whole sentence is one word where nobody writes spaces: "先问我".
+    is_one && !is_an_answer(words) && !is_stop(words) && !is_mute(words) && !asks_first(words)
 }
 
 /// Whether one word that nobody understood may have been an answer to that. A list of
@@ -207,7 +214,7 @@ fn is_a_word_for_nobody(words: &str) -> bool {
 fn may_be_to(line: &Question, words: &str) -> bool {
     match line.matter {
         Matter::Messages { talked_since } => !talked_since && !words.contains('?'),
-        Matter::Line | Matter::Money => !line.by_itself,
+        Matter::Line | Matter::Money | Matter::Theirs => !line.by_itself,
     }
 }
 
@@ -218,12 +225,16 @@ fn not_that(line: &Question, words: &str, tongue: Tongue) -> Option<String> {
     if line.says_too_little(words) || is_money && line.by_itself {
         return None;
     }
-    let heard = tongue.quote(words.trim_matches(|c: char| !c.is_alphanumeric()));
-    let ToSay { yes, no, .. } = tongue.to_say();
-    let no = lower(no);
-    let which = match is_money {
-        true => to_pay(tongue),
-        false => tongue.pick([format!("{yes} or {no}?"), format!("¿{yes} o {no}?")]),
+    let texts = tongue.texts();
+    let heard = texts.writing.quoted(words.trim_matches(|c: char| !c.is_alphanumeric()));
+    let &ToSay {
+        yes, no, done, leave, ..
+    } = tongue.to_say();
+    let or = |yes: &str, no: &str| texts.asks.yes_or_no(&lower(no), yes);
+    let which = match line.matter {
+        Matter::Money => to_pay(tongue),
+        Matter::Theirs => or(done, leave),
+        Matter::Line | Matter::Messages { .. } => or(yes, no),
     };
-    Some(format!("{} {heard}. {which}", tongue.pick(["I heard", "He oído"])))
+    Some(texts.asks.heard(&heard, &which))
 }

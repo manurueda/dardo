@@ -3,12 +3,15 @@
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
+use dardo_language::{Texts, spoken, texts};
+use dardo_protocol::Payment;
+
 use crate::answer::plain;
-use crate::brand::NAME;
 use crate::life::earliest;
 use crate::list::{Kind, List, Part, Step, Talk};
 use crate::mood::{Mood, State};
-use crate::question::Question;
+use crate::paint::Button;
+use crate::payment::{Came, Paying};
 use crate::scene::Scene;
 
 /// Between two that can wait. The one between them is not said.
@@ -29,6 +32,8 @@ pub(crate) struct Announcer {
     listed: [Option<Listed>; 3],
     /// It said that there is no internet since then.
     offline: Option<Instant>,
+    /// It said what came of a payment, by when one saw that.
+    paid: Option<Instant>,
     said: Option<Instant>,
 }
 
@@ -61,10 +66,13 @@ pub(crate) struct Announcement {
 impl Announcer {
     /// What of the scene is new since the last time.
     pub fn read(&mut self, scene: &Scene, now: Instant) -> Option<Announcement> {
+        let texts = texts(scene.choices.shown_in);
         let state = scene.moods.at(now);
         // Before it hears they would talk to nobody. Nothing is said of that,
-        // and that there is no internet is said in full.
-        let is_quiet = matches!(state.mood, Mood::Waking | Mood::Offline | Mood::StillOffline);
+        // and that there is no internet is said in full. In a conversation it thinks after
+        // every sentence, also after those that are for somebody else in the room.
+        let is_quiet = matches!(state.mood, Mood::Waking | Mood::Offline | Mood::StillOffline)
+            || state.mood == Mood::Thinking && scene.moods.stops().is_none();
         let mood = Some(state.mood).filter(|_| !is_quiet).or(self.mood);
         let before = std::mem::replace(&mut self.mood, mood);
         let wants = wants(scene);
@@ -77,6 +85,11 @@ impl Announcer {
             // It waits, and that was said.
             Some(_) => return None,
             // It says more than the mood that comes with it.
+            None if self.unpaid(scene, now).is_some() => {
+                let (since, words) = self.unpaid(scene, now)?;
+                self.paid = Some(since);
+                words
+            }
             None => match self.unsaid(scene, now) {
                 Some((place, answer, said)) if answer.due <= now => {
                     self.heard[place] = Some((answer.up, answer.text.chars().count()));
@@ -86,13 +99,13 @@ impl Announcer {
                 unsaid => match (self.untold(scene), self.unlisted(scene, now)) {
                     (Some(offline), _) => {
                         self.offline = Some(offline.since);
-                        in_words(offline)
+                        in_words(offline, texts)
                     }
                     (None, Some((place, listed, words))) => {
                         self.listed[place] = Some(listed);
                         words
                     }
-                    (None, None) if is_new && unsaid.is_none() => in_words(&state),
+                    (None, None) if is_new && unsaid.is_none() => in_words(&state, texts),
                     (None, None) => return None,
                 },
             },
@@ -118,6 +131,20 @@ impl Announcer {
         self.said.map_or(now, |said| (said + APART).max(now))
     }
 
+    /// What came of a payment, when that has not been said. Why it did not work is said as all
+    /// that goes wrong.
+    fn unpaid(&self, scene: &Scene, now: Instant) -> Option<(Instant, String)> {
+        let paying = scene.paying(now)?;
+        let (came, since) = paying.end(now).filter(|(_, since)| self.paid != Some(*since))?;
+        let words = match (came, &paying.payment.amount) {
+            (Came::Paid, Some(amount)) => texts(scene.choices.shown_in).spoken.paid(amount),
+            (Came::Paid, None) => paying.words.paid.into(),
+            (Came::Cancelled, _) => paying.words.cancelled.into(),
+            (Came::Failed | Came::Unknown, _) => return None,
+        };
+        Some((since, words))
+    }
+
     /// That there is no internet, when that has not been said.
     fn untold<'a>(&self, scene: &'a Scene) -> Option<&'a State> {
         let offline = scene.moods.without_internet();
@@ -126,14 +153,15 @@ impl Announcer {
 
     /// The first list with something that has not been said, and where it is.
     fn unlisted(&self, scene: &Scene, now: Instant) -> Option<(usize, Listed, String)> {
+        let texts = texts(scene.choices.shown_in);
         let there = [scene.list(now), scene.news(now), scene.to_do(now)];
         let mut there = there.into_iter().zip(&self.listed).enumerate();
         there.find_map(|(place, (list, told))| {
             let list = list?;
             let told = told.as_ref().filter(|told| told.since == list.since);
             let words = match list.kind {
-                Kind::Theirs => unsaid_of_theirs(&list, told),
-                _ => unsaid_of(&list, told),
+                Kind::Theirs => unsaid_of_theirs(&list, told, texts),
+                _ => unsaid_of(&list, told, texts),
             }?;
             Some((place, Listed::with(told, &list), words))
         })
@@ -154,7 +182,7 @@ impl Announcer {
 }
 
 /// All that is to do, or what is done since it was told. `None`: nothing.
-fn unsaid_of(list: &List, told: Option<&Listed>) -> Option<String> {
+fn unsaid_of(list: &List, told: Option<&Listed>, texts: &Texts) -> Option<String> {
     // Until it hears them it is too early for all of it.
     if list.steps.iter().any(|step| step.part == Part::Loads) {
         return None;
@@ -165,18 +193,18 @@ fn unsaid_of(list: &List, told: Option<&Listed>) -> Option<String> {
         None => !step.part.is_over(),
     })?;
     Some(match (told, list.kind) {
-        (Some(_), _) => format!("Done: {new}"),
+        (Some(_), _) => texts.spoken.done(&new),
         (None, Kind::News { title, talk }) => {
             let talk = talk.map(|Talk { text, .. }| format!("\n{}", text.concat()));
             format!("{title}\n{new}{}", talk.unwrap_or_default())
         }
-        (None, _) => format!("To do: {new}{}", and_more(list)),
+        (None, _) => texts.spoken.to_do(&with_the_others(new, list, texts)),
     })
 }
 
 /// The user knows what was on theirs: only what they put on it or have done, and all
 /// of it when they want to see that.
-fn unsaid_of_theirs(list: &List, told: Option<&Listed>) -> Option<String> {
+fn unsaid_of_theirs(list: &List, told: Option<&Listed>, texts: &Texts) -> Option<String> {
     let unsaid = |part: Part| {
         in_lines(list, |step| {
             // It is marked only for a moment.
@@ -185,12 +213,13 @@ fn unsaid_of_theirs(list: &List, told: Option<&Listed>) -> Option<String> {
             is_so && !told.is_some_and(|told| told.has(step))
         })
     };
+    let says = &texts.spoken;
     match (unsaid(Part::New), unsaid(Part::Done)) {
-        (Some(new), Some(done)) => Some(format!("To do: {new}\nDone: {done}")),
-        (Some(new), None) => Some(format!("To do: {new}")),
-        (None, Some(done)) => Some(format!("Done: {done}")),
+        (Some(new), Some(done)) => Some(format!("{}\n{}", says.to_do(&new), says.done(&done))),
+        (Some(new), None) => Some(says.to_do(&new)),
+        (None, Some(done)) => Some(says.done(&done)),
         (None, None) if told.is_some() => None,
-        (None, None) => Some(format!("To do: {}{}", in_lines(list, |_| true)?, and_more(list))),
+        (None, None) => Some(says.to_do(&with_the_others(in_lines(list, |_| true)?, list, texts))),
     }
 }
 
@@ -205,10 +234,11 @@ fn in_lines(list: &List, counts: impl Fn(&Step) -> bool) -> Option<String> {
     (!lines.is_empty()).then(|| lines.join("\n"))
 }
 
-fn and_more(list: &List) -> String {
+/// And how many there are that one does not see.
+fn with_the_others(lines: String, list: &List, texts: &Texts) -> String {
     match list.more {
-        0 => String::new(),
-        more => format!("\n{more} more"),
+        0 => lines,
+        more => format!("{lines}\n{}", texts.list.more(more as u64)),
     }
 }
 
@@ -275,28 +305,31 @@ fn answers(scene: &Scene, now: Instant) -> [Option<Answer<'_>>; 2] {
 
 /// What it wants to do, and when that came up.
 fn wants(scene: &Scene) -> Option<(Instant, String)> {
-    let asks = scene.question.as_ref();
-    let asks = asks.map(|question| (question.wait.since, about(question)));
+    let says = &texts(scene.choices.shown_in).spoken;
+    let paying = scene.paying.as_ref().filter(|paying| paying.asks());
+    let asks = scene.question.as_ref().map(|question| {
+        let words = paying.map_or_else(|| question.asks.about.clone(), payment);
+        (question.wait.since, says.dardo(&words))
+    });
     asks.or_else(|| {
         let notice = scene.notice.as_ref()?;
-        let stops = notice.stops.how.join(" ");
-        Some((notice.wait.since, format!("{NAME}: {}. {stops}", notice.about)))
+        let stops = notice.stops.in_words();
+        Some((notice.wait.since, says.dardo_and_more(&stops, &notice.about)))
     })
 }
 
 /// A line of a list, and how far it is.
-pub(crate) fn said(part: Part, step: &str) -> String {
-    match part.looks().said {
-        Some(so_far) => format!("{step}, {so_far}"),
+pub(crate) fn said(part: Part, step: &str, says: &spoken::Texts) -> String {
+    match part.heard(says) {
+        Some(how_far) => says.line(how_far, step),
         None => step.to_owned(),
     }
 }
 
-fn in_words(state: &State) -> String {
-    match state.mood {
-        Mood::Error | Mood::Offline => format!("{NAME}: {}", state.words),
-        Mood::Idle => format!("{NAME} is idle"),
-        _ => format!("{NAME} is {}", inside(&state.words)),
+fn in_words(state: &State, texts: &Texts) -> String {
+    match state.says(texts) {
+        "" => texts.spoken.idle.to_owned(),
+        words => texts.spoken.dardo(words),
     }
 }
 
@@ -304,34 +337,46 @@ fn in_words(state: &State) -> String {
 pub(crate) fn buttons(scene: &Scene, now: Instant) -> String {
     match wants(scene) {
         Some((_, wants)) => wants,
-        None => format!("{NAME}, {}", scene.moods.at(now).words),
+        None => in_words(&scene.moods.at(now), texts(scene.choices.shown_in)),
     }
 }
 
-/// "Press Send" is what it would do, and "Change it?" a question already, also when what
-/// to say stands behind it.
-fn about(question: &Question) -> String {
-    let about = &question.asks.about;
-    match about.ends_with('?') || about.contains("? ") {
-        true => format!("{NAME}: {about}"),
-        false => format!("{NAME} wants to {}", inside(about)),
+/// All that is on the card of a payment, and what there is to say to it, one under the other: each only when what it is
+/// about does not say it already.
+fn payment(paying: &Paying) -> String {
+    let (about, words) = (&*paying.about, paying.words);
+    let Payment { amount, to, what } = &paying.payment;
+    let more = [to, what, amount].into_iter().flatten().map(String::as_str);
+    let mut lines: Vec<&str> = more.filter(|part| !about.contains(part)).collect();
+    lines.push(about);
+    let [before, between, after] = words.say;
+    let to_say = [before, words.yes, between, words.no, after].concat();
+    if !about.contains(words.yes) {
+        lines.push(&to_say);
     }
+    lines.join("\n")
 }
 
-/// As it is written inside of a sentence.
-fn inside(words: &str) -> String {
-    let mut letters = words.chars();
-    match letters.next() {
-        Some(first) if !letters.clone().next().is_some_and(char::is_uppercase) => {
-            first.to_lowercase().chain(letters).collect()
-        }
-        // An abbreviation.
-        _ => words.to_owned(),
+/// What a button by the companion is called.
+pub(crate) fn name(scene: &Scene, button: Button) -> &'static str {
+    let says = &texts(scene.choices.shown_in).spoken;
+    let payment = scene.paying.as_ref().filter(|paying| paying.asks());
+    let theirs = scene.question.as_ref().map(|question| &question.asks);
+    let theirs = theirs.filter(|asks| asks.is_theirs).map(|asks| [asks.no, asks.yes]);
+    let words = payment.map(|paying| [paying.words.no, paying.words.yes]).or(theirs);
+    match (button, words) {
+        (Button::Yes, Some([_, yes])) => yes,
+        (Button::No | Button::Cancel, Some([no, _])) => no,
+        (Button::Stop, _) => says.stop,
+        (Button::No, None) => says.no,
+        (Button::Cancel, None) => says.cancel,
+        (Button::Yes, None) => says.yes,
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use dardo_language::Written;
     use dardo_protocol::Label;
     use dardo_system::testing::FakeDesk;
     use tokio::sync::watch;
@@ -340,6 +385,8 @@ mod tests {
     use crate::choices::Choices;
     use crate::keys::{Cap, Keys};
     use crate::landing::Landing;
+    use crate::payment::tests::{WORDS, coffee};
+    use crate::question::Asks;
     use crate::stage::Stage;
     use crate::testing::{SAY_CANCEL, line, to_do};
     use crate::to_try::{FirstSteps, WhatsNew};
@@ -402,24 +449,24 @@ mod tests {
     fn it_says_what_changes_and_what_it_wants_at_once() {
         let mut world = World::new();
         world.stage.label(Label::Working, world.at(0));
-        assert_eq!(world.said(0), calmly("Dardo is working"));
+        assert_eq!(world.said(0), calmly("Dardo: Working"));
         assert_eq!(world.said(100), None, "once");
         world.stage.label(Label::Paused, world.at(200));
         assert_eq!(world.said(200), None, "too soon after the last one");
 
         world.stage.label(Label::Asking, world.at(300));
         world.stage.ask("Press Send", Duration::from_secs(5), world.at(300));
-        let asked = at_once("Dardo wants to press Send");
+        let asked = at_once("Dardo: Press Send");
         assert_eq!(world.said(300), asked, "also right after another");
         assert_eq!(world.said(2500), None, "nor that it waits, which is the same");
 
         let buttons = |world: &World, ms: u64| super::buttons(&world.scene.borrow(), world.at(ms));
-        assert_eq!(buttons(&world, 2500), "Dardo wants to press Send");
+        assert_eq!(buttons(&world, 2500), "Dardo: Press Send");
 
         world.stage.answered(true, world.at(3000));
-        assert_eq!(buttons(&world, 3000), "Dardo, Working");
+        assert_eq!(buttons(&world, 3000), "Dardo: Working");
         world.stage.done(world.at(3000));
-        assert_eq!(world.said(3000), calmly("Dardo is done"));
+        assert_eq!(world.said(3000), calmly("Dardo: Done"));
         world.stage.error("No connection to the brain", world.at(5000));
         assert_eq!(world.said(5000), calmly("Dardo: No connection to the brain"));
         world.stage.label(Label::Listening, world.at(5100));
@@ -428,7 +475,7 @@ mod tests {
         world.stage.microphone(true, world.at(12_000));
         assert_eq!(world.said(12_000), None, "they would talk to nobody");
         world.stage.hears(true, world.at(12_800));
-        assert_eq!(world.said(12_800), calmly("Dardo is listening"));
+        assert_eq!(world.said(12_800), calmly("Dardo: Listening"));
         for hears in [false, true] {
             world.stage.hears(hears, world.at(14_500));
             assert_eq!(world.said(14_500), None, "their headset is called once more");
@@ -445,11 +492,79 @@ mod tests {
     }
 
     #[test]
+    fn it_does_not_say_that_the_model_thinks_about_what_they_said() {
+        let mut world = World::new();
+        world.stage.microphone(true, world.at(0));
+        assert_eq!(world.said(0), calmly("Dardo: Listening"));
+        world.stage.thinks(true, world.at(5000));
+        assert_eq!(world.said(5000), None, "they may talk to somebody in the room");
+        world.stage.label(Label::Working, world.at(8000));
+        world.stage.thinks(false, world.at(8000));
+        assert_eq!(world.said(8000), calmly("Dardo: Working"));
+        world.stage.label(Label::Listening, world.at(11_000));
+        world.stage.thinks(true, world.at(11_000));
+        assert_eq!(world.said(11_000), None, "there is more to do");
+        assert_eq!(buttons(&world.scene.borrow(), world.at(11_000)), "Dardo: Thinking");
+        world.stage.thinks(false, world.at(14_000));
+        assert_eq!(world.said(14_000), calmly("Dardo: Listening"));
+    }
+
+    #[test]
+    fn it_says_all_of_a_payment_and_what_came_of_it() {
+        let asks = |world: &mut World, about: &str, ms: u64| {
+            world.stage.ask_to_pay(coffee(), about.into(), WORDS, world.at(ms));
+        };
+        let mut world = World::new();
+        asks(&mut world, "Pay 18,40 €?", 0);
+        let asked = "Dardo: Tostado\n2 bags of coffee\nPay 18,40 €?\nSay yes, pay or cancel";
+        assert_eq!(world.said(0), at_once(asked));
+        assert_eq!(world.said(3000), None, "once");
+        world.stage.pays(world.at(4000));
+        world.said(4000);
+        world.stage.paid(world.at(9000));
+        assert_eq!(world.said(9000), calmly("Paid: 18,40 €"));
+        assert_eq!(world.said(10_600), None, "once, and not that it is done as well");
+
+        asks(&mut world, "Pay 18,40 € to Tostado? Say “yes, pay”", 20_000);
+        let asked = "Dardo: 2 bags of coffee\nPay 18,40 € to Tostado? Say “yes, pay”";
+        assert_eq!(world.said(20_000), at_once(asked), "nothing twice");
+        world.stage.touched(&Touch::No, world.at(23_000));
+        world.said(23_000);
+        assert_eq!(world.said(23_650), calmly("Canceled"));
+    }
+
+    #[test]
+    fn the_buttons_of_a_payment_are_called_as_what_there_is_to_say() {
+        let mut world = World::new();
+        let names = |world: &World| [Button::Yes, Button::No].map(|button| name(&world.scene.borrow(), button));
+        world.stage.ask("Press Send", Duration::from_secs(5), world.at(0));
+        assert_eq!(names(&world), ["Yes", "No"]);
+        world.stage.ask_to_pay(coffee(), "Pay?".into(), WORDS, world.at(100));
+        assert_eq!(names(&world), ["yes, pay", "cancel"]);
+    }
+
+    /// It wants nothing of them.
+    #[test]
+    fn what_only_they_can_do_is_said_as_it_stands_on_its_card() {
+        let mut world = World::new();
+        let theirs = Asks {
+            about: "Marca la casilla".into(),
+            no: "Déjalo",
+            yes: "Ya está",
+            is_theirs: true,
+        };
+        world.stage.ask(theirs, None::<Duration>, world.at(0));
+        assert_eq!(world.said(0), at_once("Dardo: Marca la casilla"));
+        let names = [Button::Yes, Button::No].map(|button| name(&world.scene.borrow(), button));
+        assert_eq!(names, ["Ya está", "Déjalo"]);
+    }
+
+    #[test]
     fn it_says_once_that_there_is_no_internet_whatever_it_does() {
         const OFFLINE: &str = "No internet. I'll go on when it's back.";
         let mut world = World::new();
         world.stage.microphone(true, world.at(0));
-        assert_eq!(world.said(0), calmly("Dardo is listening"));
+        assert_eq!(world.said(0), calmly("Dardo: Listening"));
         world.stage.offline(Some(OFFLINE), world.at(500));
         assert_eq!(world.said(500), None, "too soon after the last one");
         assert_eq!(world.next(500), Some(world.at(1500)), "it does not get lost");
@@ -612,7 +727,7 @@ mod tests {
         assert_eq!((world.said(9000), world.next(9000)), (None, None), "once");
         list(&mut world, &["Buy milk", "Call Ana", "Book the court"], 10_000);
         world.stage.ask("Press Send", Duration::from_secs(9), world.at(10_000));
-        assert_eq!(world.said(10_000), at_once("Dardo wants to press Send"));
+        assert_eq!(world.said(10_000), at_once("Dardo: Press Send"));
         world.stage.answered(true, world.at(14_000));
         assert_eq!(
             world.said(14_000),
@@ -698,7 +813,7 @@ mod tests {
         assert_eq!(world.said(2600), calmly("I have it."), "first the answer");
         assert_eq!(world.next(2600), Some(world.at(4100)));
         world.stage.ask("Send it", Duration::from_secs(60), world.at(3000));
-        assert_eq!(world.said(3000), at_once("Dardo wants to send it"));
+        assert_eq!(world.said(3000), at_once("Dardo: Send it"));
         assert_eq!((world.said(5000), world.next(5000)), (None, None));
         world.stage.answered(true, world.at(6000));
         assert_eq!(world.said(6000), calmly("Done: Find it"));
@@ -711,7 +826,7 @@ mod tests {
         world
             .stage
             .ask("Send it to Ana", Duration::from_secs(60), world.at(100));
-        assert_eq!(world.said(100), at_once("Dardo wants to send it to Ana"));
+        assert_eq!(world.said(100), at_once("Dardo: Send it to Ana"));
         assert_eq!(world.said(900), None);
         assert_eq!(world.next(900), None, "nothing happens until they answer");
         world.stage.answered(true, world.at(1000));
@@ -719,12 +834,29 @@ mod tests {
     }
 
     #[test]
-    fn what_is_a_question_already_is_said_as_it_is() {
-        for asks in ["“Agenda” means “abre Calendar”. Change it?", "Pay $5? Say “yes, pay”"] {
-            let mut world = World::new();
-            world.stage.ask(asks, Duration::from_secs(60), world.at(0));
-            assert_eq!(world.said(0), at_once(&format!("Dardo: {asks}")));
+    fn it_says_all_of_it_in_the_language_of_the_windows() {
+        let mut world = World::new();
+        let says = Written::of("es").unwrap().texts();
+        world.stage.choose(Choices {
+            shown_in: Written::of("es"),
+            ..Choices::default()
+        });
+        world.stage.label(Label::Working, world.at(0));
+        assert_eq!(world.said(0), calmly("Dardo: Trabajando"));
+        let steps = |done| to_do(&["Busca el tren", "Compra el billete"], done);
+        world.stage.plan(&steps(0), world.at(2000));
+        assert_eq!(world.said(2000), calmly("Por hacer: Busca el tren\nCompra el billete"));
+        world.stage.plan(&steps(1), world.at(4000));
+        assert_eq!(world.said(4000), calmly("Hecho: Busca el tren"));
+        for (part, heard) in [
+            (Part::Done, "Compra el billete, hecho"),
+            (Part::ToCome, "Compra el billete"),
+        ] {
+            assert_eq!(super::said(part, "Compra el billete", &says.spoken), heard);
         }
+        world.stage.label(Label::Listening, world.at(6000));
+        world.stage.touched(&Touch::DismissPlan, world.at(6000));
+        assert_eq!(world.said(6000), calmly("Dardo no hace nada"));
     }
 
     #[test]

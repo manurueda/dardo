@@ -76,7 +76,7 @@ impl Look {
     }
 
     /// Of what waits for them.
-    pub fn asks(self) -> Colour {
+    pub fn amber(self) -> Colour {
         self.pick(brand::AMBER)
     }
 

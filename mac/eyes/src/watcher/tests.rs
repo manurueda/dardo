@@ -17,7 +17,7 @@ use crate::camera::Refused;
 use crate::camera::testing::FakeCamera;
 use crate::pixels::testing::Drawing;
 use crate::plan::Subject;
-use crate::secrets::testing::FakeLooker;
+use crate::secrets::testing::{FakeLooker, found_behind};
 use crate::secrets::{Focus, Page};
 use crate::seen::Sight;
 
@@ -192,7 +192,7 @@ impl Stage {
     /// The windows of Dardo that the pictures have.
     fn shown_of_us(&mut self) -> Vec<u32> {
         match &self.camera().shown.last().unwrap().of {
-            Subject::Screen { but_show } => but_show.iter().copied().collect(),
+            Subject::Screen { but_show, .. } => but_show.iter().copied().collect(),
             Subject::App { .. } => panic!("a screen"),
         }
     }
@@ -585,6 +585,47 @@ fn password_fields_are_black() {
     assert_eq!(stage.watcher.looker.scopes, [Scope::Screen { front: Some(APP) }]);
 }
 
+/// The other app is beside the first one, and in front.
+#[test]
+fn a_field_of_an_app_behind_is_black_from_the_first_picture() {
+    const FRONT: i32 = 9;
+    let mut stage = Stage::of(Sight::Screen(None));
+    stage.desk.open_app(FRONT, "Notes", "com.apple.Notes");
+    stage.desk.open_window(2, FRONT, Rect::new(-240.0, 40.0, 40.0, 30.0));
+    stage.look(0.0).unwrap();
+    assert_eq!(stage.watcher.looker.given_out(), ["scan 9", "scan 42 behind"]);
+    let field = found_behind(APP, Rect::new(-220.0, 60.0, 40.0, 20.0), &stage.desk.windows());
+    for found in [Found::Fields(FRONT, vec![]), field.clone()] {
+        stage.take(0.05, Event::Found(found, stage.start)).unwrap();
+    }
+    stage.change(0.1, WHITE);
+    let shot = stage.shots().remove(0);
+    assert!(light(&shot, 100, 50) < 10, "beside the front one");
+    assert!(light(&shot, 60, 50) > 200, "under it");
+    assert!(stage.watcher.looker.given_out().is_empty(), "they are not asked twice");
+    // Of the one behind only its right side is to see. The left side changes, then the right one.
+    let mut looks = |from: usize, x: usize| {
+        for seconds in from..from + 20 {
+            let mut now = white();
+            let light = [0, 90][seconds % 2];
+            now.fill(Area { x, y: 20, w: 20, h: 20 }, light);
+            stage.picture(seconds as f64, now, true);
+            for found in [Found::Fields(FRONT, vec![]), field.clone()] {
+                stage
+                    .take(seconds as f64 + 0.1, Event::Found(found, stage.start))
+                    .unwrap();
+            }
+        }
+        let given_out = stage.watcher.looker.given_out();
+        given_out.iter().filter(|errand| errand.ends_with("behind")).count()
+    };
+    let (_, on_the_left, on_the_right) = (looks(1, 20), looks(30, 20), looks(60, 120));
+    assert_eq!((on_the_left, on_the_right), (0, 19), "from the next picture on");
+    // Of an app alone its own windows are all there is.
+    let mut stage = Stage::app();
+    assert_eq!(stage.watcher.looker.given_out(), ["scan 42"]);
+}
+
 #[test]
 fn only_the_windows_of_the_app_are_in_its_pictures() {
     let mut stage = Stage::app();
@@ -771,6 +812,50 @@ fn a_password_field_that_is_found_later_changes_a_still_picture() {
     let shots = stage.shots();
     assert!(light(&shots[1], 60, 50) < 10);
     assert!(shots[1].changed.is_some());
+}
+
+/// The upper left quarter of the first display.
+const KEEPS: Rect = Rect::new(-240.0, 40.0, 40.0, 30.0);
+const KEEPER: i32 = 77;
+
+fn with_a_keeper(sight: Sight, place: Rect) -> Stage {
+    let stage = Stage::of(sight);
+    stage.desk.open_app(KEEPER, "Keeper", "com.bitwarden.desktop");
+    stage.desk.open_window(7, KEEPER, place);
+    stage
+}
+
+#[test]
+fn an_app_for_passwords_is_left_out_and_its_place_is_black() {
+    let mut stage = with_a_keeper(Sight::Screen(None), KEEPS);
+    stage.look(0.0).unwrap();
+    let left_out = |stage: &mut Stage| match &stage.camera().shown.last().unwrap().of {
+        Subject::Screen { closed, .. } => closed.iter().copied().collect::<Vec<_>>(),
+        Subject::App { .. } => panic!("a screen"),
+    };
+    assert_eq!(left_out(&mut stage), [KEEPER]);
+    stage.change(0.1, WHITE);
+    let shot = stage.shots().remove(0);
+    assert!(light(&shot, 40, 30) < 10 && light(&shot, 72, 52) < 10);
+    assert!(light(&shot, 120, 30) > 200 && light(&shot, 40, 90) > 200);
+    // Another one comes over it.
+    stage.desk.open_window(8, APP, KEEPS);
+    stage.look(1.2).unwrap();
+    stage.change(1.3, WHITE);
+    assert!(light(&stage.shots().remove(0), 40, 30) > 200);
+    stage.desk.close_window(7);
+    stage.look(2.4).unwrap();
+    assert!(left_out(&mut stage).is_empty());
+}
+
+#[test]
+fn an_app_for_passwords_is_black_also_when_it_is_the_only_one_to_see() {
+    let mut stage = with_a_keeper(Sight::App("Keeper".into()), ON_FIRST);
+    stage.look(0.0).unwrap();
+    stage.change(0.1, WHITE);
+    let shot = stage.shots().remove(0);
+    let places = (0..12).flat_map(|x| (0..9).map(move |y| (13 * x + 4, 13 * y + 4)));
+    assert!(places.into_iter().all(|(x, y)| light(&shot, x, y) < 10));
 }
 
 // Dardo itself
@@ -1080,10 +1165,7 @@ fn a_display_that_changes_is_measured_again_and_one_that_goes_away_is_lost() {
     assert!(stage.shots().is_empty(), "its places would be wrong");
     stage.desk.have_displays(&[SECOND]);
     let end = stage.look(2.2).unwrap_err();
-    assert_eq!(
-        end,
-        End::lost("Screen capture failed. Quit and open Dardo again.", true)
-    );
+    assert_eq!(end, End::lost(Lost::Failed, true));
 
     let mut stage = Stage::of(Sight::Screen(Some(2)));
     stage.look(0.0).unwrap();
@@ -1136,22 +1218,19 @@ fn an_app_gets_a_moment_to_show_its_window() {
     let mut stage = Stage::of(Sight::App("Mail".into()));
     stage.desk.close_window(1);
     stage.look(4.9).unwrap();
-    let end = End::lost("Show the shared app's window", true);
-    assert_eq!(stage.look(5.0), Err(end));
+    assert_eq!(stage.look(5.0), Err(End::lost(Lost::NoWindow, true)));
 }
 
 #[test]
-fn a_capture_that_cannot_start_says_what_would_help() {
+fn a_capture_that_cannot_start_says_why() {
     for sight in [Sight::Screen(None), Sight::App("Mail".into())] {
         let start = |refuses| {
             let mut stage = Stage::of(sight.clone());
             stage.camera().refuses = Some(refuses);
             stage.look(0.0).unwrap_err()
         };
-        let permission = End::lost("Check Screen Recording permission", false);
-        assert_eq!(start(Refused::NotAllowed), permission);
-        let failed = End::lost("Screen capture failed. Quit and open Dardo again.", true);
-        assert_eq!(start(Refused::Failed), failed);
+        assert_eq!(start(Refused::NotAllowed), End::lost(Lost::NotAllowed, false));
+        assert_eq!(start(Refused::Failed), End::lost(Lost::Failed, true));
     }
     let mut stage = Stage::app();
     stage.camera().refuses = Some(Refused::NotAllowed);
@@ -1181,13 +1260,13 @@ fn nothing_of_an_app_leaves_once_it_has_ended() {
         is_new: true,
     };
     let end = stage.take(0.1, picture).unwrap_err();
-    assert!(matches!(end, End::Lost { why, .. } if why.contains("the target app exited")));
+    assert_eq!(end, End::lost(Lost::AppEnded, true));
     assert!(stage.told().is_empty());
 }
 
 #[test]
 fn an_app_that_ended_is_not_looked_for_again() {
-    let gone = |again| Err(End::lost("capture stopped: the target app exited", again));
+    let gone = |again| Err(End::lost(Lost::AppEnded, again));
     // A name can come back; a process id would be somebody else.
     for (name, again) in [("Mail", true), ("42", false)] {
         let mut stage = Stage::of(Sight::App(name.into()));
@@ -1197,7 +1276,7 @@ fn an_app_that_ended_is_not_looked_for_again() {
         stage.desk.open_app(APP, "Mail", "com.example.mail");
         stage.desk.open_window(1, APP, ON_FIRST);
         assert_eq!(stage.look(1.1), gone(again), "not even with the same id");
-        let end = Event::Ended(End::lost("capture stopped: gone", true));
+        let end = Event::Ended(End::lost(Lost::Stopped("It is gone.".into()), true));
         assert_eq!(stage.take(1.2, end), gone(again), "that is why the stream ended");
     }
 }
@@ -1205,6 +1284,6 @@ fn an_app_that_ended_is_not_looked_for_again() {
 #[test]
 fn a_stream_that_ends_says_why() {
     let mut stage = Stage::screen();
-    let end = || End::lost("capture stopped: by the user", false);
+    let end = || End::lost(Lost::Stopped("By the user.".into()), false);
     assert_eq!(stage.take(1.0, Event::Ended(end())), Err(end()));
 }

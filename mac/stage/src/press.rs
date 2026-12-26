@@ -2,6 +2,8 @@
 
 use std::time::Instant;
 
+use dardo_language::on_screen::Texts;
+
 use crate::board::Mark;
 use crate::paint::Button;
 use crate::scene::Scene;
@@ -57,14 +59,14 @@ impl Press {
 }
 
 /// What a right click on a drawing offers.
-pub(crate) fn menu(mark: &Mark) -> Vec<(&'static str, Touch)> {
+pub(crate) fn menu(mark: &Mark, says: &Texts) -> Vec<(&'static str, Touch)> {
     let others = mark
         .is_on_window
-        .then_some(("Erase drawings in this window", Touch::DismissWindow(mark.number)));
-    [("Erase this drawing", Touch::Dismiss(mark.number))]
+        .then_some((says.erase_in_window, Touch::DismissWindow(mark.number)));
+    [(says.erase, Touch::Dismiss(mark.number))]
         .into_iter()
         .chain(others)
-        .chain([("Erase all drawings", Touch::Clear)])
+        .chain([(says.erase_all, Touch::Clear)])
         .collect()
 }
 
@@ -72,8 +74,11 @@ pub(crate) fn menu(mark: &Mark) -> Vec<(&'static str, Touch)> {
 mod tests {
     use std::time::Duration;
 
+    use dardo_language::ENGLISH;
+
     use super::*;
     use crate::choices::Choices;
+    use crate::payment::tests::{WORDS, coffee};
     use crate::stage::Stage;
     use crate::testing::{SAY_CANCEL, drawn};
 
@@ -125,6 +130,19 @@ mod tests {
         assert_eq!(world.press(YES, 499, 700, false), None, "it was on its way before");
         assert_eq!(world.press(YES, 500, 600, false), Some(Touch::Yes));
         assert_eq!(world.press(NO, 0, 0, false), Some(Touch::No), "a no always counts");
+    }
+
+    #[test]
+    fn the_yes_to_a_payment_counts_when_its_card_has_stood_there() {
+        let mut world = World::new();
+        world.stage.ask_to_pay(coffee(), "Pay?".into(), WORDS, world.at(0));
+        for (down, up) in [(300, 400), (759, 759), (759, 900)] {
+            assert_eq!(world.press(YES, down, up, false), None, "{down} to {up}");
+        }
+        assert_eq!(world.press(YES, 760, 900, false), Some(Touch::Yes));
+        assert_eq!(world.press(NO, 0, 0, false), Some(Touch::No), "a no always counts");
+        world.stage.touched(&Touch::Yes, world.at(1000));
+        assert_eq!(world.press(YES, 1100, 1200, false), None, "nobody asks any more");
     }
 
     #[test]
@@ -183,7 +201,7 @@ mod tests {
         let mut mark = (*scene.marks[0]).clone();
         let mut titles = |is_on_window| {
             mark.is_on_window = is_on_window;
-            let items = menu(&mark).into_iter();
+            let items = menu(&mark, &ENGLISH.on_screen).into_iter();
             items.map(|(title, _)| title).collect::<Vec<_>>()
         };
         let all = [

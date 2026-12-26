@@ -6,6 +6,7 @@ use std::ops::Range;
 use std::slice;
 use std::time::{Duration, Instant};
 
+use dardo_language::writing::in_quotes;
 use dardo_system::{Point, Rect};
 use objc2::rc::Retained;
 use objc2_quartz_core::CALayer;
@@ -24,7 +25,7 @@ use crate::geometry::{Size, side};
 use crate::lettering::BODY;
 use crate::life::{ease_out, share};
 use crate::list::{Bold, Part, Sign, Tone};
-use crate::stress::{quoted, weigh};
+use crate::stress::weigh;
 use crate::theme::{Look, WHITE};
 
 pub(crate) const SIGN: Rect = Rect::new(0.0, (BODY.pitch - 16.0) / 2.0, 16.0, 16.0);
@@ -51,6 +52,9 @@ const COOLS: Duration = Duration::from_millis(400);
 const APART: f64 = 12.0;
 /// So far some letters reach out of their line.
 const REACH: f64 = 4.0;
+/// One for each way in which its words can be bold. Which of them is the widest depends on the
+/// letters: of ours the bold ones are, and in Japanese the others.
+const WEIGHTS: [Part; 3] = [Part::Now, Part::ToCome, Part::ToTry];
 
 pub(crate) struct Entry {
     pub layer: Retained<CALayer>,
@@ -63,6 +67,8 @@ pub(crate) struct Entry {
     said: Vec<Range<usize>>,
     /// The sign is at the right, where the words begin.
     is_from_right: bool,
+    /// And whether one reads its words from there. Of a list some can be in another language.
+    of_right: bool,
     /// The small dart crosses it off, and goes to the next one.
     is_run: bool,
     /// So much of its sign is under a button.
@@ -97,9 +103,9 @@ impl Entry {
     pub fn with(canvas: Canvas, text: &str, why: &str, wide: f64, most: usize, is_from_right: bool) -> Entry {
         let room = wide - WORDS;
         let reason = Words::new(why, Style::Body, canvas.look.pale());
-        let long = Words::new(text, Style::Body, WHITE).line(f64::MAX).w;
         let its = reason.line(f64::MAX);
-        let is_beside = why.is_empty() || long + APART + its.w <= room;
+        let alone = Words::new(text, Style::Body, WHITE).line(f64::MAX).w;
+        let is_beside = why.is_empty() || alone + APART + its.w <= room;
         let joined;
         let text = if is_beside {
             text
@@ -107,9 +113,14 @@ impl Entry {
             joined = format!("{text}: {why}");
             &joined
         };
-        // No other is as wide.
-        let now = |text: &str| words(canvas, text, Part::Now, &[]);
-        let mut lines = balanced(text, room, |text, room| now(text).lines(room));
+        let of_right = self::is_from_right(text);
+        let set = |text: &str, part: Part, said: &[Range<usize>]| words(canvas, text, part, said, of_right);
+        let long = |part: &Part| set(text, *part, &[]).typeset().width();
+        let widest = WEIGHTS
+            .into_iter()
+            .max_by(|one, other| long(one).total_cmp(&long(other)));
+        let widest = widest.unwrap_or(Part::Now);
+        let mut lines = balanced(text, room, |text, room| set(text, widest, &[]).lines(room));
         let rest = lines.split_off(lines.len().clamp(1, most) - 1).concat();
         lines.push(rest);
         let size = Size::new(wide, lines.len() as f64 * BODY.pitch);
@@ -119,17 +130,22 @@ impl Entry {
             let area = side(its.at(wide - its.w, 0.0), wide, is_from_right);
             layer.addSublayer(&canvas.line(&reason, area));
         }
+        let said = in_quotes(text);
+        let mut before = 0;
         let lines = lines.into_iter().map(|line| {
-            let wide = now(&line).line(room).w.max(1.0);
-            (line, wide)
+            let here = from(&said, before);
+            before += line.chars().count();
+            let widths = WEIGHTS.map(|part| set(&line, part, &here).line(room).w);
+            (line, widths.into_iter().fold(1.0, f64::max))
         });
         Entry {
             layer,
             size,
             canvas,
             lines: lines.collect(),
-            said: quoted(text),
+            said,
             is_from_right,
+            of_right,
             is_run: false,
             covered: 0.0,
             shown: None,
@@ -299,9 +315,7 @@ impl Entry {
         let mut before = 0;
         let mut shines = Vec::new();
         let lines = self.lines.iter().enumerate().map(|(n, (text, wide))| {
-            let here = |at: usize| at.saturating_sub(before);
-            let said = self.said.iter().map(|said| here(said.start)..here(said.end));
-            let words = words(canvas, text, part, &said.collect::<Vec<_>>());
+            let words = words(canvas, text, part, &from(&self.said, before), self.of_right);
             before += text.chars().count();
             let area = words.line(*wide).at(WORDS, n as f64 * BODY.pitch);
             let line = canvas.group();
@@ -387,13 +401,20 @@ pub(super) fn mark(canvas: Canvas, what: Sign, area: Rect, ink: Colour, pen: [Co
     }
 }
 
+/// The same places, counted from that letter on.
+fn from(said: &[Range<usize>], first: usize) -> Vec<Range<usize>> {
+    let here = |at: usize| at.saturating_sub(first);
+    said.iter().map(|said| here(said.start)..here(said.end)).collect()
+}
+
 /// Whether one reads it from the right to the left.
 pub(crate) fn is_from_right(text: &str) -> bool {
     Words::new(text, Style::Body, WHITE).typeset().is_from_right()
 }
 
-/// `said`: which of these letters somebody can say.
-fn words(canvas: Canvas, text: &str, part: Part, said: &[Range<usize>]) -> Words {
+/// A line of a text. `said`: which of its letters somebody can say. `of_right`: whether one reads
+/// the text from the right.
+fn words(canvas: Canvas, text: &str, part: Part, said: &[Range<usize>], of_right: bool) -> Words {
     let look = canvas.look;
     let text = text.trim_end().to_owned();
     let all = 0..text.chars().count();
@@ -405,7 +426,7 @@ fn words(canvas: Canvas, text: &str, part: Part, said: &[Range<usize>]) -> Words
         Bold::Said => said,
     };
     let ink = ink(look, looks.tone);
-    Words::marked(&weigh(&[run], 0, bold), Style::Body, ink, look.stressed())
+    Words::marked(&weigh(&[run], 0, bold), Style::Body, ink, look.stressed()).read(of_right)
 }
 
 fn ink(look: Look, tone: Tone) -> Colour {
@@ -413,7 +434,7 @@ fn ink(look: Look, tone: Tone) -> Colour {
         Tone::Plain => look.answer(),
         Tone::Pale => look.pale(),
         Tone::New => look.added(),
-        Tone::Asks => look.asks(),
+        Tone::Asks => look.amber(),
         Tone::Wrong => look.wrong(),
     }
 }
@@ -536,6 +557,29 @@ mod tests {
         let wide = entry.narrowest();
         entry.narrow(wide);
         assert!(wide <= WIDE && entry.size.h == 2.0 * BODY.pitch);
+    }
+
+    #[test]
+    fn there_is_room_for_its_words_however_bold_they_are() {
+        for text in [
+            "Say “open Notes”",
+            "「メモを開いて」と言ってみてください",
+            "「短い答えが好きだと覚えておいて」と言ってみてください",
+            "说“打开备忘录”试试看",
+            "“메모 열어 줘”라고 말해 보세요",
+            "พูดว่า “open Notes” ดูสิ",
+        ] {
+            let entry = Entry::new(canvas(false), text, WIDE, 3, false);
+            let mut before = 0;
+            for (line, wide) in &entry.lines {
+                for part in WEIGHTS {
+                    let set = words(entry.canvas, line, part, &from(&entry.said, before), false);
+                    let long = set.typeset().width();
+                    assert!(long <= *wide, "{line}: {long} of {wide} when it is {part:?}");
+                }
+                before += line.chars().count();
+            }
+        }
     }
 
     #[test]

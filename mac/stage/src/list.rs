@@ -3,6 +3,8 @@
 
 use std::time::{Duration, Instant};
 
+use dardo_language::spoken::Texts;
+
 use crate::keys::Keys;
 use crate::life::Life;
 use crate::touch::Touch;
@@ -44,8 +46,6 @@ pub(crate) struct Looks {
     pub bold: Bold,
     /// A line goes through its words.
     pub is_crossed_off: bool,
-    /// After its words, to who cannot see it.
-    pub said: Option<&'static str>,
 }
 
 /// Before the words.
@@ -94,16 +94,15 @@ impl Part {
         use Bold::{All, Nothing, Said};
         use Sign::{Check, Cross, Dart, Dash, Ring};
         use Tone::{Asks, New, Pale, Plain, Wrong};
-        let (sign, sign_tone, tone, bold, is_crossed_off, said) = match self {
-            Part::Done => (Check, Pale, Pale, Nothing, true, Some("done")),
-            Part::Now | Part::Loads => (Dart, Plain, Plain, All, false, Some("in progress")),
-            Part::Waits => (Dart, Asks, Plain, All, false, Some("waits for you")),
-            Part::ToCome => (Ring, Pale, Plain, Nothing, false, None),
-            Part::Added => (Ring, New, New, Nothing, false, Some("waiting")),
-            Part::Skipped => (Dash, Pale, Pale, Nothing, false, Some("skipped")),
-            Part::Failed => (Cross, Wrong, Wrong, Nothing, false, Some("did not work")),
-            Part::New => (Ring, New, New, Nothing, false, Some("new")),
-            Part::ToTry => (Ring, Pale, Plain, Said, false, None),
+        let (sign, sign_tone, tone, bold, is_crossed_off) = match self {
+            Part::Done => (Check, Pale, Pale, Nothing, true),
+            Part::Now | Part::Loads => (Dart, Plain, Plain, All, false),
+            Part::Waits => (Dart, Asks, Plain, All, false),
+            Part::ToCome => (Ring, Pale, Plain, Nothing, false),
+            Part::Added | Part::New => (Ring, New, New, Nothing, false),
+            Part::Skipped => (Dash, Pale, Pale, Nothing, false),
+            Part::Failed => (Cross, Wrong, Wrong, Nothing, false),
+            Part::ToTry => (Ring, Pale, Plain, Said, false),
         };
         Looks {
             sign,
@@ -111,7 +110,21 @@ impl Part {
             tone,
             bold,
             is_crossed_off,
-            said,
+        }
+    }
+
+    /// The same for who cannot see it, after its words. `None`: there is nothing to
+    /// say of it.
+    pub fn heard(self, says: &Texts) -> Option<&'static str> {
+        match self {
+            Part::Done => Some(says.is_done),
+            Part::Now | Part::Loads => Some(says.goes_on),
+            Part::Waits => Some(says.waits_for_you),
+            Part::Added => Some(says.waits),
+            Part::Skipped => Some(says.is_skipped),
+            Part::Failed => Some(says.did_not_work),
+            Part::New => Some(says.is_new),
+            Part::ToCome | Part::ToTry => None,
         }
     }
 }

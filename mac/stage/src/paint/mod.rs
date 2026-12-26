@@ -1,6 +1,7 @@
 //! What is on the screen, as layers. Here nothing is decided: the layers copy
 //! what the scene, the motion and the layout say.
 
+mod answers;
 mod asking;
 mod bar;
 mod beam;
@@ -26,15 +27,19 @@ mod lines;
 #[cfg(any(test, feature = "testing"))]
 mod logo;
 mod looping;
+mod mirror;
 mod outline;
 mod page;
 mod parts;
+mod pay_card;
 #[cfg(any(test, feature = "testing"))]
 mod picture;
 mod pixels;
 mod place;
 #[cfg(any(test, feature = "testing"))]
 mod played;
+#[cfg(feature = "testing")]
+mod rendered;
 mod ribbon;
 mod rings;
 mod room;
@@ -68,6 +73,7 @@ pub(crate) use icon::{ICON, icon};
 pub(crate) use keyed::keyed;
 #[cfg(any(test, feature = "testing"))]
 pub(crate) use logo::logo;
+pub use mirror::{mirrored, upright};
 pub(crate) use outline::Outline;
 #[cfg(test)]
 pub(crate) use outline::holds;
@@ -82,6 +88,8 @@ pub(crate) use place::grown;
 pub(crate) use place::{laid, point, rect};
 #[cfg(any(test, feature = "testing"))]
 pub(crate) use played::Played;
+#[cfg(feature = "testing")]
+pub(crate) use rendered::Sheet;
 pub(crate) use rings::Rings;
 pub(crate) use row::row;
 pub(crate) use runner::Runner;

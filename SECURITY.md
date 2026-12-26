@@ -12,7 +12,8 @@ What counts, above all:
 
 - a line that acts although the mode, the gate or the user said no
 - a picture, a text or a sound that leaves although nobody agreed to it, or that
-  shows a password field or an app that was not shared
+  shows a password field, what is of a card, an app for passwords or an app that was
+  not shared
 - a key or a token in a log, an error or a file that others can read
 - a page, a file or another program that makes the brain do something
 
@@ -30,10 +31,24 @@ What counts, above all:
   Code sends that to Claude like all it works with, and keeps it with its
   conversations.
 - **What apps say of themselves.** A password field is known because its app calls
-  it one. A field that an app draws by itself, without telling the system, looks
-  like any other. Share one app instead of the screen when that matters. While
-  no app says which field has the keyboard, Return runs without a question, and
-  it may send what is there.
+  it one, or because its name says so in one of the languages that Dardo hears. So are
+  the fields for the number, the date and the code of a card, and for a code that was
+  sent. All of them are black in a picture, and a model reads the names of the last
+  two and whether something is in them. In the windows behind the one in front they
+  are black, too, but no picture waits for that: a window that has just come up there
+  can be read for about a second. After that they are looked through when something
+  changes there, one app each second, so that a page that scrolls or changes by itself
+  can be read for some seconds. An app that is built with Electron says nothing of its
+  fields before it was in front once. On Windows and Linux only the field that has the
+  keyboard is sure to be black in a picture of the whole screen.
+  A field that an app draws by itself, without telling the system, looks like any
+  other, and so does a number in the text of a page. Share one app instead of the
+  screen when that matters. While no app says which field has the keyboard, Return
+  runs without a question, and it may send what is there.
+- **Which apps keep passwords.** On a Mac, Dardo knows them by a list (`closed.rs` in
+  `brain/lines`): it opens them and does not look into them, and no line copies, cuts
+  or drags out of them. One that is not in the list looks like any other app, and on
+  Windows and Linux all of them do.
 - **The gate.** What is risky is found by rules on the words and by a judge, and
   neither is perfect. A page can hold words that are meant to fool the model.
 - **Your words.** What you asked for runs without a question, unless it costs money
@@ -59,8 +74,9 @@ What counts, above all:
   not count. It knows nothing of a call on a phone beside your Mac: mute it for that.
 - **Your silence.** What you did not ask for is on the screen for three seconds, or
   as many as you chose in the settings, and then it happens, unless you say anything
-  but a yes or thanks. With "At once" in its place it just happens. Who does not
-  look does not see it, and while the screen is locked nobody can: then it waits
+  but a yes or thanks. With "At once" in its place it just happens, and so it does once
+  you say "yes to all": also messages to many people, and what you had said not to do, if
+  Claude still wants it after a second look. Who does not look does not see it, and while the screen is locked nobody can: then it waits
   for a yes. A password that you did not ask it to type waits for one, and so do what
   another program asks for and a text that hides a command: letters spelled in
   escape codes, or a line that starts another agent. For everything else there is
@@ -98,13 +114,15 @@ What counts, above all:
   point of it. It also has what other programs asked for, with their names. It never
   has what Dardo typed, what is in your files, or keys. The words of an order are only
   counted when you speak of a password, a key or a code in it, or when something of it
-  was typed into a password field. A password that you say for anything else, without
-  calling it one, is in it. When a model gives up or asks you something, that is there
-  in its own words, which can be about what was on your screen.
+  was typed into a password field. Of the number of a card, of what goes with it and
+  of a code, the words stay without the digits. A password that you say for anything
+  else, without calling it one, is in it. When a model gives up or asks you something,
+  that is there in its own words, which can be about what was on your screen.
   For each app, page or tab that Dardo went to, `~/.dardo/pictures` has a small
   picture of the screen, with all that was there: also a mail or a chat. They are the
-  pictures that a model can get, only smaller: password fields are black, and there is
-  none while Dardo holds the screen back, nor of an order whose words are only counted.
+  pictures that a model can get, only smaller: what a model may not see is black, and
+  there is none while Dardo holds the screen back, nor of an order whose words are only
+  counted or lack a number.
   No report has one. Only you can read these files, and so can a program that runs as
   you.
 - **Your recordings.** "Record my voice, for 7 days" in the settings is off until

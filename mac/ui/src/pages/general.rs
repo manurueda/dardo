@@ -1,13 +1,14 @@
 //! What is about all of it: how it hears, how it looks, and in which language.
 
-use dardo_app::{Settings, View, Wish};
+use dardo_app::{Settings, Used, View, Wish};
 use dardo_language::window::Texts;
-use dardo_language::{WRITTEN, texts};
+use dardo_language::{Written, texts};
 use dardo_stage::TextSize;
+use dardo_text::unicode::lower_without_marks;
 use dardo_voice::login_item::State;
 
-use super::{apart, capital, with_a_note};
-use crate::own::{Login, Own, Todo};
+use super::{apart, with_a_note};
+use crate::own::{Login, Own, Todo, Trouble};
 use crate::page::{Page, Row, Sign, button, choice, line, sets, switch};
 
 pub fn page(view: &View, own: &Own) -> Page {
@@ -18,9 +19,15 @@ pub fn page(view: &View, own: &Own) -> Page {
         arrow(settings, texts),
         list_in_corner(view),
         in_screenshots(settings, texts),
-        language(settings, texts),
     ];
-    let all = [first, at_login(&own.login, texts), programs(view, texts), apart(looks)];
+    let all = [
+        first,
+        at_login(&own.login, texts),
+        programs(view, texts),
+        apart(looks),
+        limits(view),
+        vec![language(settings, texts)],
+    ];
     Page(all.into_iter().flatten().collect())
 }
 
@@ -59,8 +66,14 @@ fn at_login(Login { state, trouble }: &Login, texts: &Texts) -> Vec<Row> {
     let opens = switch(*state != State::Off, |on, own| own.todo.push(Todo::OpenAtLogin(on)));
     let is_waiting = *state == State::NeedsApproval;
     let approve = is_waiting.then(|| texts.approve_login.to_owned());
-    let wrong = trouble.as_deref().map(capital).or(approve);
-    with_a_note(line(texts.at_login).signed(Sign::Login).with(opens), wrong)
+    let refused = trouble.as_ref().map(|Trouble { wanted, why }| match wanted {
+        true => texts.at_login_stays_off(why),
+        false => texts.at_login_stays_on(why),
+    });
+    with_a_note(
+        line(texts.at_login).signed(Sign::Login).with(opens),
+        refused.or(approve),
+    )
 }
 
 /// Claude Code is one of them, and hears of Dardo here.
@@ -103,10 +116,25 @@ fn in_screenshots(settings: &Settings, texts: &Texts) -> Row {
     line(texts.in_screenshots).signed(Sign::Screen).with(is_there)
 }
 
+/// There is little room in the menu bar: it stands there only for who wants it.
+fn limits(view: &View) -> Vec<Row> {
+    let texts = &texts(view.shown_in).limits;
+    let is_there = switch(
+        view.settings.shows_limits,
+        sets(|settings, on| settings.shows_limits = on),
+    );
+    let why_not = (view.used == Used::NoPlan).then(|| texts.no_plan.to_owned());
+    with_a_note(line(texts.shows).signed(Sign::Gauge).with(is_there), why_not)
+}
+
 /// Of the windows and the cards. What it answers is in the language that they speak.
 fn language(settings: &Settings, texts: &Texts) -> Row {
-    let written = WRITTEN.into_iter();
-    let written = written.map(|(language, _)| (Some(language.code().to_owned()), language.name().to_owned()));
+    let mut all: Vec<_> = Written::all().collect();
+    // Čeština stands among those with a C.
+    all.sort_by_cached_key(|language| lower_without_marks(language.name()));
+    let written = all
+        .iter()
+        .map(|language| (Some(language.code().to_owned()), language.name().to_owned()));
     let usual = (None, texts.as_this_mac.to_owned());
     let options: Vec<_> = [usual].into_iter().chain(written).collect();
     let choose = sets(|settings, code| settings.shown_in = code);
@@ -118,11 +146,10 @@ fn language(settings: &Settings, texts: &Texts) -> Row {
 mod tests {
     use std::sync::Arc;
 
-    use dardo_language::Language;
     use dardo_voice::Input;
 
     use super::*;
-    use crate::testing::samples::ready;
+    use crate::testing::samples::{ready, used_up};
 
     const MICROPHONE: &str = "Microphone";
     const SIZE: &str = "Text size of answers";
@@ -132,6 +159,7 @@ mod tests {
     const ARROW: &str = "Show the arrow beside my mouse";
     const LIST: &str = "Show my list in the corner";
     const IN_SCREENSHOTS: &str = "Show Dardo in screenshots and recordings";
+    const LIMITS: &str = "Show my Claude usage in the menu bar";
     const LANGUAGE: &str = "Language";
 
     fn with(settings: Settings) -> View {
@@ -149,7 +177,17 @@ mod tests {
     fn there_is_only_this() {
         assert_eq!(
             shown(&Own::default()).words(),
-            [MICROPHONE, SIZE, LOGIN, PROGRAMS, ARROW, LIST, IN_SCREENSHOTS, LANGUAGE]
+            [
+                MICROPHONE,
+                SIZE,
+                LOGIN,
+                PROGRAMS,
+                ARROW,
+                LIST,
+                IN_SCREENSHOTS,
+                LIMITS,
+                LANGUAGE
+            ]
         );
     }
 
@@ -167,6 +205,7 @@ mod tests {
         page.turn(ARROW, !usual.companion, &mut own);
         page.turn(LIST, !usual.list_in_corner, &mut own);
         page.turn(IN_SCREENSHOTS, !usual.in_screenshots, &mut own);
+        page.turn(LIMITS, !usual.shows_limits, &mut own);
         page.turn(PROGRAMS, !usual.programs_ask, &mut own);
         page.choose(MICROPHONE, "AirPods", &mut own);
         page.choose(SIZE, "Large", &mut own);
@@ -175,6 +214,7 @@ mod tests {
             companion: !usual.companion,
             list_in_corner: !usual.list_in_corner,
             in_screenshots: !usual.in_screenshots,
+            shows_limits: !usual.shows_limits,
             programs_ask: !usual.programs_ask,
             microphone: Some("2".into()),
             text_size: TextSize::Large,
@@ -186,11 +226,23 @@ mod tests {
         for name in [ARROW, LIST, IN_SCREENSHOTS] {
             assert!(usual.is_on(name), "{name}: until they do not");
         }
+        assert!(!usual.is_on(LIMITS), "not until they want it");
+    }
+
+    #[test]
+    fn it_says_why_there_is_no_number() {
+        let words = |used| {
+            let view = View { used, ..used_up(94) };
+            page(&view, &Own::default()).words().join(", ")
+        };
+        let why = format!("{LIMITS}, Only with a Claude plan, {LANGUAGE}");
+        assert!(words(Used::NoPlan).ends_with(&why));
+        assert!(words(Used::Unknown).ends_with(&format!("{LIMITS}, {LANGUAGE}")));
     }
 
     #[test]
     fn a_language_has_the_name_that_its_people_give_it() {
-        let options = |shown_in: Option<Language>| {
+        let options = |shown_in: Option<Written>| {
             let settings = Settings {
                 shown_in: shown_in.map(|language| language.code().to_owned()),
                 ..Settings::default()
@@ -206,10 +258,17 @@ mod tests {
             (own(options), chosen.map(str::to_owned))
         };
         let (names, chosen) = options(None);
-        assert_eq!(names, ["As this Mac", "English", "Español"]);
         assert_eq!(chosen.as_deref(), Some("As this Mac"));
-        let (names, chosen) = options(Some(Language::Spanish));
-        assert_eq!(names, ["El de este Mac", "English", "Español"]);
+        assert_eq!(names[0], "As this Mac");
+        assert!(
+            ["English", "Español"]
+                .iter()
+                .all(|own| names.iter().any(|name| name == own))
+        );
+        assert_eq!(names.len(), 1 + Written::all().count());
+        assert!(names[1..].is_sorted_by_key(|name| lower_without_marks(name)));
+        let (names, chosen) = options(Written::of("es"));
+        assert_eq!(names[0], "El de este Mac");
         assert_eq!(chosen.as_deref(), Some("Español"));
     }
 
@@ -297,21 +356,28 @@ mod tests {
         // The user has to approve it in the System Settings, and can take it back here.
         let waits = with(State::NeedsApproval);
         assert!(waits.is_on(LOGIN));
-        assert_eq!(note(&waits), "Approve it in System Settings > General > Login Items");
+        assert_eq!(
+            note(&waits),
+            "Approve it in System Settings > General > Login Items & Extensions"
+        );
         assert!(!with(State::Unavailable).has(LOGIN));
     }
 
     #[test]
     fn it_says_why_macos_did_not_let_it() {
-        let login = Login {
-            state: State::Off,
-            trouble: Some("could not turn on opening at login: not allowed".into()),
-        };
-        let page = shown(&Own {
-            login,
-            ..Own::default()
-        });
-        assert!(!page.is_on(LOGIN));
-        assert_eq!(note(&page), "Could not turn on opening at login: not allowed");
+        for (wanted, state, says) in [
+            (true, State::Off, "Could not turn it on: not allowed"),
+            (false, State::On, "Could not turn it off: not allowed"),
+        ] {
+            let trouble = Some(Trouble {
+                wanted,
+                why: "not allowed".into(),
+            });
+            let page = shown(&Own {
+                login: Login { state, trouble },
+                ..Own::default()
+            });
+            assert_eq!((page.is_on(LOGIN), note(&page)), (!wanted, says));
+        }
     }
 }

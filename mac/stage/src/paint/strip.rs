@@ -471,7 +471,7 @@ fn sign_of(canvas: Canvas, dress: Dress, sign: Sign, state: State) -> Retained<C
     let ink = match (dress, state) {
         (Dress::Light, _) => ink(state),
         (Dress::Glass, State::Failed) => canvas.look.wrong(),
-        (Dress::Glass, State::Waits) => canvas.look.asks(),
+        (Dress::Glass, State::Waits) => canvas.look.amber(),
         (Dress::Glass, _) => canvas.look.stressed(),
     };
     let pen = match (dress, state) {

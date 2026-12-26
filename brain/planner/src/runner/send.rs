@@ -7,7 +7,7 @@ use std::slice;
 use std::sync::Arc;
 use std::time::Duration;
 
-use dardo_gate::{Action, Landing, Verdict, costs_the_same, is_for_anybody, is_still, reader, takes_text};
+use dardo_gate::{Action, Landing, Verdict, costs_the_same, is_for_anybody, is_place, is_still, reader, takes_text};
 use dardo_kernel::{Frame, Platform};
 use dardo_lines::apps::is_terminal;
 use dardo_lines::{Command, Element, Place, Point, Verb};
@@ -30,6 +30,9 @@ use crate::unread::why_unread;
 /// longer.
 const FIELD_COMES_WITHIN: f64 = 1.0;
 const LOOKS_EVERY: Duration = Duration::from_millis(50);
+/// How long an app may take to say that a field has the keys which the click before the text has opened, in seconds.
+/// The drawing programs in a browser have such fields. A look of the model takes four times as long and more.
+const TELLS_OF_IT_WITHIN: f64 = 0.3;
 /// How long an app may take to say that what they pay with is still there, in seconds.
 const TELLS_WITHIN: f64 = 1.0;
 /// How long a page may take to turn a button on after its box was ticked, in
@@ -110,6 +113,10 @@ impl Runner {
         let checked = (&mut step.check).await;
         let checked = self.checked_now(cmd, checked, &step.planned, frame).await;
         let checked = match checked.and_then(|checked| self.for_whom_it_knows(cmd, checked)) {
+            Ok(checked) => self.pays_once(cmd, checked).await,
+            refused => refused,
+        };
+        let checked = match checked {
             Ok(checked) => checked,
             Err(refusal) => return Err(undone(Miss::Refused(refusal))),
         };
@@ -153,6 +160,7 @@ impl Runner {
                 ax_only: verdict.fast,
                 sends: verdict.sends,
                 is_a_message: verdict.is_a_message(),
+                pays: verdict.pays,
                 own: verdict.own,
                 on: verdict.target.as_deref(),
             };
@@ -212,7 +220,8 @@ impl Runner {
         planned: &Planned,
         frame: &Rc<Frame>,
     ) -> Result<Verdict, Refusal> {
-        let targets = if self.needs_the_keys(cmd) && planned.waits_for_the_keys().await {
+        let needs_the_keys = self.needs_the_keys(cmd) || planned.takes_out;
+        let targets = if needs_the_keys && planned.waits_for_the_keys().await {
             // In a dry run no click gave them to a field.
             let is_text = types_a_text(cmd) && !self.parts.settings.dry_run();
             let Some(focused) = self.focused(is_text).await else {
@@ -278,9 +287,11 @@ impl Runner {
             targets: vec![now],
             ..Landing::default()
         };
-        Ok(Some(
-            gate.assess(&cmd, Some(frame), &self.context(), &landing, false).await,
-        ))
+        Ok(Some(Verdict {
+            sum: verdict.sum.clone(),
+            moved: verdict.moved + 1,
+            ..gate.assess(&cmd, Some(frame), &self.context(), &landing, false).await
+        }))
     }
 
     /// What is at these places now, or has the keys when there are none.
@@ -317,6 +328,15 @@ impl Runner {
         match hands.unseen_chat_of().filter(|_| is_for_a_chat || may_be_for_one) {
             Some(who) => Err(refusal::for_whoever_is_there(&cmd.written, &who)),
             None => Ok(checked),
+        }
+    }
+
+    /// A page that takes its time looks as if nobody had pressed its button.
+    async fn pays_once(&self, cmd: &Command, checked: Verdict) -> Result<Verdict, Refusal> {
+        let hands = &self.parts.hands;
+        match checked.target.as_deref() {
+            Some(on) if hands.may_be_paid_by(on, checked.may_pay()).await => Err(refusal::may_be_paid(&cmd.written)),
+            _ => Ok(checked),
         }
     }
 
@@ -420,6 +440,23 @@ impl Runner {
         false
     }
 
+    /// Whether what has the keys turns out to be a field with this text in it.
+    async fn a_field_has(&self, text: &str) -> bool {
+        let Parts { hands, clock, .. } = &self.parts;
+        let letters = |text: &str| -> String { text.split_whitespace().collect() };
+        // The app sends no more than the beginning of what is in it.
+        let begins: String = letters(text).chars().take(24).collect();
+        let latest = clock.now() + TELLS_OF_IT_WITHIN;
+        while clock.now() < latest {
+            sleep(LOOKS_EVERY).await;
+            let has = hands.keys().await.filter(|has| takes_text(has));
+            if has.is_some_and(|has| letters(&has.value).contains(&begins)) {
+                return true;
+            }
+        }
+        false
+    }
+
     /// A model typed into something that may take no text, as a list, and its app
     /// cannot say. In Background its window may be behind another, and no picture
     /// shows the text.
@@ -437,7 +474,19 @@ impl Runner {
             return false;
         }
         let into = hands.keys().await.filter(|into| may_take_none(into));
-        into.is_some_and(|into| !is_terminal(&into.app) && forecast.borrow_mut().needs_a_look(text, into, clock.now()))
+        let Some(into) = into.filter(|into| !is_terminal(&into.app)) else {
+            return false;
+        };
+        // Nothing opens in a list.
+        let may_have_one = is_place(&into);
+        if !forecast.borrow_mut().needs_a_look(text, into, clock.now()) {
+            return false;
+        }
+        if may_have_one && self.a_field_has(text).await {
+            forecast.borrow_mut().went_into_a_field();
+            return false;
+        }
+        true
     }
 
     /// They let the line go for this thing, and its app says that it is there
@@ -472,9 +521,8 @@ impl Runner {
 /// asked before, an app may first tell only that it is one.
 fn is_the_same(had: &Element, has: &Element) -> bool {
     let is_in_it = had.area.contains(has.area.center());
-    let is_there = is_in_it || had.area == has.area || has.area.contains(had.area.center());
     let is_called_so = !had.name().is_empty() && had.name() == has.name();
-    let is_one = had.role == has.role && (is_there || is_called_so);
+    let is_one = had.role == has.role && (had.area.is_where(has.area) || is_called_so);
     had.app == has.app && (is_one || is_in_it && !takes_text(had))
 }
 

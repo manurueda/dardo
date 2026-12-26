@@ -3,7 +3,8 @@
 use std::fmt::{self, Display, Formatter};
 use std::sync::Arc;
 
-use dardo_protocol::brain::AxElement;
+use dardo_protocol::brain::{AxElement, Hidden};
+use dardo_text::card::without_cards;
 use dardo_text::text::{is_format_char, is_printable_char, lower, prefix, squash};
 
 use crate::itself;
@@ -17,6 +18,8 @@ const MAX_ROLE: usize = 64;
 const MAX_NAME: usize = 80;
 /// Of a value after a name.
 const MAX_VALUE: usize = 60;
+/// In the place of the number of a card.
+const A_CARD: &str = "(the number of a card)";
 /// What is listed first because it is open over the rest.
 const LAYERS: [&str; 4] = ["menu", "popover", "sheet", "dialog"];
 
@@ -37,6 +40,8 @@ pub struct Element {
     pub help: String,
     pub id: String,
     pub value: String,
+    /// Nobody is told what is in it, only whether something is: the number of a card. Then it has no value.
+    pub hidden: Option<Hidden>,
     /// The nearest thing around it that has a name.
     pub ancestor: String,
     /// Title and text of the dialog, sheet or alert it is in.
@@ -68,7 +73,8 @@ impl Element {
             placeholder: words(told.placeholder),
             help: words(told.help),
             id: words(told.id),
-            value: words(told.value),
+            value: words(told.value.filter(|_| told.hidden.is_none())),
+            hidden: told.hidden,
             ancestor: words(told.ancestor),
             dialog: words(told.dialog),
             layer: told
@@ -152,30 +158,47 @@ impl Element {
         if !self.name().is_empty() {
             out += &format!(" {}", quote(prefix(self.name(), longest)));
         }
+        match self.hidden {
+            Some(Hidden::Filled) => out += " (filled, hidden)",
+            Some(Hidden::Empty) => out += " (empty)",
+            None => {}
+        }
         if !self.value.is_empty() && self.value != self.name() {
             out += &format!(" = {}", quote(prefix(&self.value, MAX_VALUE)));
         }
         out
     }
 
-    /// `button "Send"`, or `button in "Message actions"` when it has no name.
+    /// Of a list without a name: what is chosen in it tells it from the others.
+    pub fn choice(&self) -> Option<&str> {
+        let is_nameless = self.role == "AXPopUpButton" && self.name().is_empty();
+        Some(prefix(&self.value, MAX_VALUE)).filter(|says| is_nameless && !says.is_empty())
+    }
+
+    /// `button "Send"`, or `button in "Message actions"` when it has no name, or
+    /// `popupbutton = "France" in "Address"`.
     pub fn describe(&self) -> String {
+        let kind = match self.choice() {
+            Some(choice) => format!("{} = {}", self.kind(), quote(choice)),
+            None => self.kind(),
+        };
         match (self.short_name(), self.ancestor.as_str()) {
-            ("", "") => self.kind(),
-            ("", ancestor) => format!("{} in {}", self.kind(), quote(prefix(ancestor, MAX_NAME))),
-            (name, _) => format!("{} {}", self.kind(), quote(name)),
+            ("", "") => kind,
+            ("", ancestor) => format!("{kind} in {}", quote(prefix(ancestor, MAX_NAME))),
+            (name, _) => format!("{kind} {}", quote(name)),
         }
     }
 }
 
-/// One line of what can be seen: "Se\u{200b}nd" is Send.
+/// One line of what can be seen: "Se\u{200b}nd" is Send. Without the numbers of cards, wherever an app shows one.
 pub fn clean(words: &str) -> String {
     let seen = words.chars().filter_map(|c| match c {
         _ if is_printable_char(c) => Some(c),
         _ if is_format_char(c) => None,
         _ => Some(' '),
     });
-    prefix(&squash(&seen.collect::<String>()), MAX_WORDS).to_owned()
+    let line = squash(&seen.collect::<String>());
+    prefix(&without_cards(&line, A_CARD), MAX_WORDS).to_owned()
 }
 
 /// The elements that the model was shown, by number.
@@ -258,6 +281,30 @@ mod tests {
             ..element("AXLink")
         };
         assert_eq!(long.describe(), format!("link \"{}\"", "é".repeat(80)));
+    }
+
+    /// Nobody can tell two of them apart by "popupbutton in Address".
+    #[test]
+    fn a_list_without_a_name_says_what_is_chosen_in_it() {
+        let list = |title: &str, value: &str, ancestor: &str| Element {
+            title: title.into(),
+            value: value.into(),
+            ancestor: ancestor.into(),
+            ..element("AXPopUpButton")
+        };
+        for (list, told) in [
+            (list("", "France", "Address"), r#"popupbutton = "France" in "Address""#),
+            (list("", "France", ""), r#"popupbutton = "France""#),
+            (list("", "", "Address"), r#"popupbutton in "Address""#),
+            (list("Country", "France", ""), r#"popupbutton "Country""#),
+        ] {
+            assert_eq!(list.describe(), told);
+        }
+        let typed = Element {
+            value: "Ana".into(),
+            ..element("AXTextField")
+        };
+        assert_eq!(typed.describe(), "textfield", "nor what somebody writes");
     }
 
     #[test]

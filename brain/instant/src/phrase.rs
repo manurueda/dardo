@@ -21,7 +21,7 @@ use crate::orders;
 use crate::path::path;
 use crate::report;
 use crate::scroll::{is_to_read, scroll};
-use crate::tab::{number_alone, numbered, place_to_go_to, tab_to_go_to};
+use crate::tab::{number_alone, numbered, numbered_there, place_to_go_to, tab_to_go_to};
 use crate::to_do;
 use crate::words::{
     as_order, split_first, without_a_bit, without_courtesies, without_courtesies_before, without_first, without_last,
@@ -46,6 +46,8 @@ pub struct Situation<'a> {
     pub last: Option<Last>,
     /// The microphone is always open: some words are for somebody else.
     pub overheard: bool,
+    /// What they speak beside English and Spanish, of those that Dardo hears.
+    pub speaks: Option<Language>,
     /// "Dos" goes to the second tab of the terminal.
     pub numbers: bool,
     /// The names of the tabs and windows that are open.
@@ -62,9 +64,14 @@ pub fn is_dictation(begins: &str) -> bool {
     dictation::Order::read(&words, asked.asks, true).is_some()
 }
 
-/// The tab of the terminal that is meant by who says nothing but its number.
-pub fn tab_alone(text: &str) -> Option<u8> {
-    number_alone(without_stutter(without_courtesies(strip(text)).words))
+/// The tab of the terminal that is meant by who says nothing but its number, in any of the languages. `speaks`: what
+/// they speak beside English and Spanish.
+pub fn tab_alone(text: &str, speaks: Option<Language>) -> Option<u8> {
+    number(text, speaks).or_else(|| in_english(text).iter().find_map(|said| number(said, None)))
+}
+
+fn number(text: &str, speaks: Option<Language>) -> Option<u8> {
+    number_alone(without_stutter(without_courtesies(strip(text)).words), speaks)
 }
 
 /// The command that `text` asks for, in any of the languages that Dardo hears. `None`: it is a task for the model.
@@ -87,7 +94,7 @@ pub fn in_english_or_spanish(text: &str, situation: &Situation) -> Option<Intent
     let last = situation.last.as_ref().filter(|last| last.is_fresh(situation.now));
     // The programs for the other systems show no cards and know no tabs.
     let is_mac = situation.platform == Platform::Macos;
-    if let Some(nth) = tab_alone(text) {
+    if let Some(nth) = number(text, situation.speaks) {
         // It may be the rest of a text that waits.
         let is_a_tab = is_mac && situation.numbers && !last.is_some_and(Last::waits);
         return is_a_tab.then_some(Intent::Tab(Tab::OfTheTerminal(Nth::At(nth))));
@@ -155,7 +162,9 @@ pub fn in_english_or_spanish(text: &str, situation: &Situation) -> Option<Intent
     }
     let goes = || {
         let said = split(request);
-        numbered(&words, situation.app)
+        let by_its_number = numbered(&words, situation.app)
+            .or_else(|| numbered_there(&words, situation.app).filter(|_| situation.numbers));
+        by_its_number
             .or_else(|| tab_to_go_to(&words, &said, situation.overheard).map(|name| Intent::Tab(Tab::Named(name))))
             .or_else(|| place_to_go_to(&words, &said, situation))
     };
@@ -198,11 +207,12 @@ fn chord(said: &str, platform: Platform) -> Option<String> {
 }
 
 fn click(words: &[&str]) -> Option<Intent> {
-    let ([how @ .., "here" | "there" | "it" | "that"] | how) = words;
+    let ([how @ .., "here" | "there" | "it" | "that" | "aqui" | "ahi" | "alli"] | how) = words;
+    let (["haz" | "da" | "dale", "un", how @ ..] | ["haz" | "da" | "dale", how @ ..] | how) = how;
     match how {
-        ["click"] => Some(Intent::Click),
-        ["double", "click"] | ["double-click"] => Some(Intent::DoubleClick),
-        ["right", "click"] | ["right-click"] => Some(Intent::RightClick),
+        ["click" | "clic" | "clica" | "pincha"] => Some(Intent::Click),
+        ["double", "click"] | ["double-click"] | ["doble", "clic" | "click"] => Some(Intent::DoubleClick),
+        ["right", "click"] | ["right-click"] | ["clic" | "click", "derecho"] => Some(Intent::RightClick),
         _ => None,
     }
 }

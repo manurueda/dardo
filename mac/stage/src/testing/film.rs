@@ -1,5 +1,5 @@
-//! A film of what is shown: one scene after another, each as it is on the screen at
-//! that moment, over pictures of a desk.
+//! A film of all that is shown: one scene after another, each as it is on the screen at
+//! that moment, over pictures of a desk. [`Film`](super::Film) has only the companion.
 
 use std::io::{self, Write};
 use std::iter::once;
@@ -42,7 +42,7 @@ pub struct Way {
     pub is_aside: bool,
 }
 
-pub struct Film {
+pub struct WholeFilm {
     main: MainThreadMarker,
     canvas: Canvas,
     area: Rect,
@@ -117,9 +117,9 @@ impl Still {
     }
 }
 
-impl Film {
+impl WholeFilm {
     /// `area`: the display, whose top left corner is at 0, 0.
-    pub fn new(area: Rect, is_dark: bool, text_size: TextSize, scale: f64, way: Way) -> Film {
+    pub fn new(area: Rect, is_dark: bool, text_size: TextSize, scale: f64, way: Way) -> WholeFilm {
         let canvas = Canvas {
             look: Look {
                 is_dark,
@@ -129,7 +129,7 @@ impl Film {
             scale,
             still_at: None,
         };
-        Film {
+        WholeFilm {
             main: MainThreadMarker::new().expect("AppKit makes a card only on the main thread"),
             canvas,
             area,
@@ -192,18 +192,12 @@ impl Film {
         let aside = place.filter(|_| self.way.is_aside);
         panes.extend(self.answer(scene, list.map(|pane| pane.area).or(aside), &all, now));
         self.companion.show(scene, body, now);
-        let its: Vec<Pane> = self.companion.panes().into_iter().collect();
+        let its: Vec<Pane> = self.companion.panes().collect();
         // All that one sees of it: its light and its shadows reach so far.
-        let near = its.iter().map(|pane| pane.area.grown(FAR));
-        let near = near.chain(
-            once(body.pose.tip)
-                .chain(body.trail.iter().copied())
-                .map(|place| Rect::new(place.x, place.y, 0.0, 0.0).grown(FAR)),
-        );
-        let ripple = body
-            .ripple
-            .map(|(place, _)| Rect::new(place.x, place.y, 0.0, 0.0).grown(FAR));
-        let near = near.chain(ripple).reduce(union).unwrap_or(self.area);
+        let places = once(body.pose.tip).chain(body.trail.iter().copied());
+        let places = places.chain(body.ripple.map(|(place, _)| place)).map(Rect::at);
+        let near = its.iter().map(|pane| pane.area).chain(places);
+        let near = near.reduce(Rect::with).unwrap_or(self.area).grown(FAR);
         panes.extend(its);
         for layer in [&all, &self.companion.layer] {
             self.played.show(layer, clock, now);
@@ -256,7 +250,7 @@ impl Film {
             self.list = None;
             return None;
         };
-        let high = layout::below(strip, self.area);
+        let high = layout::room_under(strip, self.area);
         let list = Checklist::fitting(list, self.canvas, high);
         let says = |list: &List| -> Vec<(String, String)> {
             list.steps
@@ -264,8 +258,8 @@ impl Film {
                 .map(|step| (step.says.to_owned(), step.why.to_owned()))
                 .collect()
         };
+        let words = texts(scene.choices.shown_in);
         if self.list.as_ref().is_none_or(|there| there.says != says(&list)) {
-            let words = &texts(scene.choices.shown_in).list;
             let card = Checklist::new(self.main, self.canvas, &list, words, high, Rc::new(|_| {}));
             self.list = Some(Listed {
                 around: card.plate.around(self.canvas),
@@ -276,7 +270,7 @@ impl Film {
             });
         }
         let there = self.list.as_mut().expect("it was put there");
-        there.card.show(&list, now);
+        there.card.show(&list, &words.spoken, now);
         let whole = there.card.plate.size;
         let round = there.card.plate.round();
         let size = Size::new(whole.w, (2.0 * round + (whole.h - 2.0 * round) * share).round());
@@ -428,15 +422,8 @@ impl Film {
 
     /// The same as the bytes of a PNG.
     pub fn png(&self) -> Vec<u8> {
-        png(&CGBitmapContextCreateImage(Some(&self.sheet)).expect("no memory for a picture"))
+        png(&self.sheet)
     }
-}
-
-/// Both, and what is between them.
-fn union(one: Rect, other: Rect) -> Rect {
-    let (x, y) = (one.x.min(other.x), one.y.min(other.y));
-    let (right, bottom) = (one.right().max(other.right()), one.bottom().max(other.bottom()));
-    Rect::new(x, y, right - x, bottom - y)
 }
 
 /// Ready to be painted often.

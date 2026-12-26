@@ -25,6 +25,7 @@ use objc2_screen_capture_kit::{
 use crate::audience::End;
 use crate::camera::{Camera, Live, Refused};
 use crate::plan::{Subject, View};
+use crate::seen::Lost;
 use crate::watcher::Event;
 pub(crate) use sample::Buffer;
 pub use start::is_unanswered;
@@ -208,19 +209,19 @@ impl Filter {
                 };
                 Ok(Filter { filter, hides_us: true })
             }
-            Subject::Screen { but_show } => {
-                let us: Vec<_> = app(process::id() as i32).into_iter().collect();
-                let (all_but, shown) = (NSArray::from_retained_slice(&us), these(but_show));
+            Subject::Screen { but_show, closed } => {
+                let us = app(process::id() as i32);
+                let hides_us = us.is_some();
+                // Where one is that is not listed, the picture is black all the same.
+                let left_out: Vec<_> = closed.iter().filter_map(|pid| app(*pid)).chain(us).collect();
+                let (all_but, shown) = (NSArray::from_retained_slice(&left_out), these(but_show));
                 // SAFETY: as above.
                 let filter = unsafe {
                     SCContentFilter::initWithDisplay_excludingApplications_exceptingWindows(
                         new, &display, &all_but, &shown,
                     )
                 };
-                Ok(Filter {
-                    filter,
-                    hides_us: !us.is_empty(),
-                })
+                Ok(Filter { filter, hides_us })
             }
         }
     }
@@ -301,7 +302,7 @@ fn ended(error: &NSError) -> End {
     // Whoever stopped it from the menu bar does not want another one.
     let by_the_user = [SCStreamErrorCode::UserStopped, SCStreamErrorCode::UserDeclined];
     let again = !by_the_user.iter().any(|code| has_code(error, *code));
-    End::lost(format!("capture stopped: {}", error.localizedDescription()), again)
+    End::lost(Lost::Stopped(error.localizedDescription().to_string()), again)
 }
 
 fn refused(error: &NSError) -> Refused {
@@ -411,7 +412,10 @@ mod tests {
             // SAFETY: a name of the system, and no notes.
             let error = unsafe { NSError::errorWithDomain_code_userInfo(SCStreamErrorDomain, code.0, None) };
             match ended(&error) {
-                End::Lost { why, again } if why.starts_with("capture stopped: ") => again,
+                End::Lost {
+                    why: Lost::Stopped(_),
+                    again,
+                } => again,
                 end => panic!("{end:?}"),
             }
         };

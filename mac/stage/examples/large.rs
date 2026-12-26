@@ -21,17 +21,18 @@ fn main() {
 
 #[cfg(target_os = "macos")]
 mod story {
-    use std::collections::{BTreeMap, VecDeque};
+    use std::collections::BTreeMap;
     use std::env::args;
     use std::fs;
     use std::path::{Path, PathBuf};
     use std::process::{Child, Command, Stdio};
     use std::time::{Duration, Instant};
 
+    use dardo_language::Written;
     use dardo_lines::testing::line;
     use dardo_protocol::Label;
     use dardo_protocol::brain::{PlanUpdated, StepWhy};
-    use dardo_stage::testing::{Dress, Film, Way};
+    use dardo_stage::testing::{Dress, Way, WholeFilm};
     use dardo_stage::{Asks, Choices, Landing, Stage, TextSize};
     use dardo_system::testing::FakeDesk;
     use dardo_system::{Desk, Mapping, Point, Rect};
@@ -106,7 +107,7 @@ mod story {
         look: &str,
         way: &str,
         start: Instant,
-    ) -> (World, Film, tokio_scene::Seen) {
+    ) -> (World, WholeFilm, tokio_scene::Seen) {
         let number = |text: &String| text.parse::<f64>().expect("a number");
         let (_, _, size) = events
             .iter()
@@ -114,12 +115,8 @@ mod story {
             .expect("no display");
         let area = Rect::new(0.0, 0.0, number(&size[0]), number(&size[1]));
         let speaks = size.get(2).map_or("es", String::as_str);
-        let language = match speaks {
-            "en" => dardo_language::Language::English,
-            _ => dardo_language::Language::Spanish,
-        };
         let choices = Choices {
-            shown_in: Some(language),
+            shown_in: Some(Written::of(speaks).expect("nobody has written that language")),
             text_size: match size.get(3).map(String::as_str) {
                 Some("large") => TextSize::Large,
                 Some("extra") => TextSize::ExtraLarge,
@@ -132,7 +129,7 @@ mod story {
             dress: if way == "glass" { Dress::Glass } else { Dress::Light },
             is_aside: way == "aside",
         };
-        let mut film = Film::new(area, look == "dark", choices.text_size, SCALE, way);
+        let mut film = WholeFilm::new(area, look == "dark", choices.text_size, SCALE, way);
         if let Ok(pointer) = fs::read(folder.join("pointer.png")) {
             let (_, _, size) = events
                 .iter()
@@ -158,17 +155,17 @@ mod story {
         (folder, look, way): (&Path, &str, &str),
         until: u64,
         seen: impl Fn(u64) -> bool,
-        mut take: impl FnMut(&Film),
+        mut take: impl FnMut(&WholeFilm),
     ) {
         let start = Instant::now();
         let (mut world, mut film, scene) = begin(events, folder, look, way, start);
-        let mut left: VecDeque<&Event> = events.iter().collect();
+        let mut left = events.iter().peekable();
         for frame in 0.. {
             let ms = frame * 1000 / FRAMES;
             if ms > until {
                 return;
             }
-            while let Some((at, what, words)) = left.pop_front_if(|(at, ..)| *at <= ms) {
+            while let Some((at, what, words)) = left.next_if(|(at, ..)| *at <= ms) {
                 world.tell(*at, what, words);
             }
             let is_seen = seen(frame);
@@ -278,8 +275,8 @@ mod story {
         }
 
         /// What is behind it now. Most of those before nobody has seen.
-        fn lay(&mut self, film: &mut Film) {
-            let puts: [fn(&mut Film, &[u8]); 2] = [Film::behind, Film::through_glass];
+        fn lay(&mut self, film: &mut WholeFilm) {
+            let puts: [fn(&mut WholeFilm, &[u8]); 2] = [WholeFilm::behind, WholeFilm::through_glass];
             for (one, put) in self.behind.iter_mut().zip(puts) {
                 if one.wanted != one.there {
                     let file = self.folder.join(format!("{}.png", one.wanted));
@@ -326,8 +323,13 @@ mod story {
                 }
                 "ask" => {
                     let [no, yes] = self.answers;
-                    let about = text.to_owned();
-                    stage.ask(Asks { about, no, yes }, None, now);
+                    let asks = Asks {
+                        about: text.to_owned(),
+                        no,
+                        yes,
+                        is_theirs: false,
+                    };
+                    stage.ask(asks, None::<Duration>, now);
                 }
                 "answered" => stage.answered_aloud(now),
                 "yes" => stage.answered(true, now),

@@ -10,7 +10,7 @@ use dardo_hands::Tolerance;
 use dardo_instant::{put, shortcut as spoken_shortcut};
 use dardo_kernel::config::SpokenShortcut;
 use dardo_kernel::private;
-use dardo_language::Language;
+use dardo_language::Written;
 use dardo_protocol::Mode;
 use dardo_stage::{Speed, TextSize};
 use serde::{Deserialize, Serialize};
@@ -94,6 +94,8 @@ pub struct Settings {
     /// What they have to do is small in a corner of the screen while its card is
     /// not there, and so is the step that Dardo is at.
     pub list_in_corner: bool,
+    /// How much of their plan with Claude is used is beside the icon in the menu bar.
+    pub shows_limits: bool,
 
     /// `vendor:model`. `None`: as the brain's settings say.
     pub model: Option<String>,
@@ -164,6 +166,7 @@ impl Default for Settings {
             drawings_seen: true,
             in_screenshots: true,
             list_in_corner: true,
+            shows_limits: false,
             model: None,
             live: true,
             microphone: None,
@@ -242,7 +245,7 @@ impl Settings {
         for text in [&mut self.only_app, &mut self.model, &mut self.speech] {
             blank(text);
         }
-        self.shown_in.take_if(|code| Language::of(code).is_none());
+        self.shown_in.take_if(|code| Written::of(code).is_none());
         // Whoever writes one again writes it another way.
         let mut known = BTreeSet::new();
         let words = self.words.iter().rev();

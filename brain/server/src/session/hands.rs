@@ -7,18 +7,20 @@ use std::sync::Arc;
 
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
-use dardo_gate::{Action, Ask, AskedFor, Confirm, Reply, Verdict, is_password};
+use dardo_gate::{Action, Ask, AskedFor, Confirm, Effects, Reply, Verdict, hides, is_password};
 use dardo_instant::Last;
 use dardo_kernel::{Frame, SessionClock};
-use dardo_lines::{Area, Command, Element, Point, Verb, sent};
+use dardo_lines::{Area, Command, Element, Point, Verb, clean, sent};
 use dardo_planner::{Copied, Hands, Line, LineId, Marks, Posted, Ran, Report, may_bring_another_page, moves_focus};
 use dardo_protocol::brain::{self, CommandResult, InkDraw, InkShape, SafetyEvent, SafetyOutcome};
-use dardo_protocol::{AxPlace, ElementRef, Label, Mode, NotDone, WireCommand, WireImage, ev};
+use dardo_protocol::{AxPlace, ElementRef, Label, Mode, NotDone, Payment, WireCommand, WireImage, ev};
+use dardo_text::text::prefix;
 use dardo_text::tongue::Tongue;
 use futures_util::future::{LocalBoxFuture, ready};
 
 use super::asked::Asked;
-use super::client::{Client, TELLS_WITHIN, is_observed, observed};
+use super::client::{Client, Money, TELLS_WITHIN, is_observed, observed};
+use super::paying::Paying;
 use super::reported::name;
 use super::terms::{Terms, is_app_name};
 use super::trace::Trace;
@@ -28,7 +30,8 @@ use super::workplace::acts_on_an_app;
 /// shortcut, in seconds. Until then it says where they were.
 const SETTLES: f64 = 0.04;
 const INSPECT_SHOWS_MS: u64 = 1200;
-const CLIPBOARD_NOTICE: &str = "I copied a picture to your clipboard. It replaced what you had copied before.";
+/// Of what a list says, in characters.
+const MAX_CHOSEN: usize = 80;
 
 pub struct RunHands {
     client: Rc<Client>,
@@ -82,6 +85,19 @@ impl RunHands {
             Some(on) => self.client.leaves(&on, self.at.get()).await,
             None => pending().await,
         }
+    }
+
+    /// They are asked about money. The request holds on to what follows it from then on.
+    fn money(&self, again: String, payment: Payment) -> Money {
+        let is_next = self.asked.may_be_paid().is_some();
+        let may_be_paid = is_next || self.asked.was_refused();
+        let is_shown = self.terms.can("payments");
+        let paying = is_shown.then(|| Rc::new(Paying::new(self.client.wire.clone(), self.tongue, may_be_paid)));
+        self.asked.pays(paying.clone(), payment.amount.clone());
+        // With the sum its card would look like the one before. Without it the question stands
+        // there, which says that this can be the second time.
+        let payment = if is_next { Payment::default() } else { payment };
+        Money { again, payment, paying }
     }
 
     fn command(&self, line: Line) -> WireCommand {
@@ -188,6 +204,19 @@ impl Hands for RunHands {
         self.asked.may_have_theirs()
     }
 
+    fn may_be_paid_by<'a>(&'a self, button: &'a Element, pays: bool) -> LocalBoxFuture<'a, bool> {
+        Box::pin(async move {
+            if !self.asked.was_pressed() {
+                return false;
+            }
+            self.asked.comes_back_to(button);
+            if pays && let Some(listed) = self.in_front().await {
+                self.asked.goes_on_to(button, &listed);
+            }
+            self.asked.may_be_paid_by(button)
+        })
+    }
+
     fn unseen_chat_of(&self) -> Option<String> {
         self.asked.unseen_chat_of()
     }
@@ -217,7 +246,7 @@ impl Hands for RunHands {
     }
 
     fn run<'a>(&'a self, line: Line<'a>) -> LocalBoxFuture<'a, Result<Ran, String>> {
-        let (id, cmd, is_a_message) = (line.id, line.cmd, line.is_a_message);
+        let (id, cmd, is_a_message, pays) = (line.id, line.cmd, line.is_a_message, line.pays);
         self.show(cmd);
         self.client.wire.show(Label::Working);
         if acts_on_an_app(cmd) {
@@ -226,7 +255,12 @@ impl Hands for RunHands {
         if may_bring_another_page(cmd, line.on, self.terms.platform) {
             self.asked.moves_on();
         }
+        // Before it is, in case nobody waits for the answer.
+        if pays {
+            self.asked.presses_to_pay(line.on);
+        }
         let done = self.client.run(self.command(line));
+        let paying = self.asked.paying().filter(|paying| paying.is_pressed());
         // From now on, in case nobody waits for the answer, and once more when
         // it is here.
         self.note_focus(cmd, id);
@@ -241,12 +275,17 @@ impl Hands for RunHands {
             if is_on_their_list && not_done.is_some() {
                 self.asked.stays();
             }
+            // After anything else that the app can say, it may be paid.
+            if pays && matches!(not_done, Some(NotDone::StaleTarget | NotDone::ElementDisabled)) {
+                self.asked.was_not_pressed();
+                paying.iter().for_each(|paying| paying.is_not_pressed());
+            }
             let result = result?;
             if let Some(last) = Last::of(cmd, self.clock.now()) {
                 self.client.did(last);
             }
             if matches!(cmd.verb, Verb::Copy(_)) && self.mode != Mode::DryRun && !self.told_clipboard.replace(true) {
-                self.say(CLIPBOARD_NOTICE);
+                self.say(self.tongue.texts().meanwhile.copied_a_picture);
             }
             Ok(Ran {
                 posted: Posted {
@@ -257,11 +296,15 @@ impl Hands for RunHands {
                     .filter(|_| matches!(cmd.verb, Verb::Open { .. } | Verb::Tab(_)) && self.mode == Mode::Drive),
                 stayed_behind: self.mode == Mode::Background && is_observed(&result, "stayed_behind"),
                 was_open: is_observed(&result, "was_open"),
+                chosen: chosen(&result),
             })
         })
     }
 
     fn withdraw(&self, id: LineId) {
+        if let Some(paying) = self.asked.paying() {
+            paying.is_withdrawn();
+        }
         if self.previewed.get() && self.line.get() == id {
             let withdrawn = SafetyEvent {
                 cmd_id: name(id),
@@ -280,6 +323,10 @@ impl Hands for RunHands {
 impl Confirm for RunHands {
     fn asked_for(&self) -> AskedFor {
         let asked = self.asked.cause().asked.told_in(self.tongue);
+        let asked = asked
+            .with_a_payment(self.asked.may_be_paid())
+            .with_another_try(self.asked.was_refused())
+            .after_a_payment(self.asked.can_be_tried_again());
         match self.asked.is_on_their_list() {
             Some(is_on_it) => asked.with_a_list(is_on_it).with_a_next(self.asked.has_a_next()),
             None => asked,
@@ -292,8 +339,10 @@ impl Confirm for RunHands {
 
     fn decided(&self, cmd: &Command, verdict: &Verdict) {
         let writes = cmd.typed().is_some() || !cmd.keys().is_empty();
-        if writes && verdict.target.as_deref().is_some_and(is_password) {
-            self.trace.hides_words();
+        match verdict.target.as_deref().filter(|_| writes) {
+            Some(target) if is_password(target) => self.trace.hides_words(),
+            Some(target) if hides(target) => self.trace.hides_numbers(),
+            _ => {}
         }
         let finished = SafetyEvent {
             cmd_id: name(self.line.get()),
@@ -321,18 +370,31 @@ impl Confirm for RunHands {
                     self.trace.asks(&ask.summary);
                     let gone = self.leaves(ask.on);
                     let (says, does) = (ask.summary, ask.does);
-                    let reply = self.client.asks(Some(id), says, ask.by_itself, ask.pays, does, gone);
+                    let money = ask.pays.zip(ask.payment);
+                    let money = money.map(|(again, payment)| self.money(again, payment));
+                    let reply = self.client.asks(Some(id), says, ask.by_itself, money, does, gone);
                     let reply = reply.await;
                     self.trace.waited(self.clock.now() - since);
                     reply
                 }
             };
-            self.asked.answered(&reply);
-            if goes_twice && reply == Reply::Yes {
+            self.asked.answered(&reply, self.terms.asks());
+            if goes_twice && reply.is_a_yes() {
                 self.asked.lets_go(line);
             }
             reply
         })
+    }
+
+    fn in_front(&self) -> LocalBoxFuture<'_, Option<Vec<Element>>> {
+        match self.terms.can("ax.query") {
+            true => Box::pin(self.client.in_front(TELLS_WITHIN)),
+            false => Box::pin(ready(None)),
+        }
+    }
+
+    fn settles(&self, does: &Effects) {
+        self.asked.settles(does);
     }
 
     fn app(&self) -> Option<String> {
@@ -360,12 +422,19 @@ fn opened(result: &CommandResult) -> Option<String> {
     is_app_name(name).then(|| name.to_owned())
 }
 
+/// What a list says now. They are the words of a page.
+fn chosen(result: &CommandResult) -> Option<String> {
+    let says = clean(observed(result, "chosen")?.as_str()?);
+    (!says.is_empty()).then(|| prefix(&says, MAX_CHOSEN).to_owned())
+}
+
 #[cfg(test)]
 mod tests {
     use std::iter;
     use std::time::Duration;
 
     use dardo_kernel::Config;
+    use dardo_language::ENGLISH;
     use dardo_lines::Elements;
     use dardo_lines::testing::{element, line_in};
     use futures_util::FutureExt;
@@ -429,6 +498,7 @@ mod tests {
                 ax_only: false,
                 sends: false,
                 is_a_message: false,
+                pays: false,
                 own: false,
                 on: None,
             };
@@ -479,6 +549,7 @@ mod tests {
                 ax_only: false,
                 sends: false,
                 is_a_message: false,
+                pays: false,
                 own,
                 on: None,
             };
@@ -658,7 +729,10 @@ mod tests {
         };
         assert_eq!(
             of("say"),
-            [&json!({"text": "here it is"}), &json!({"text": CLIPBOARD_NOTICE})]
+            [
+                &json!({"text": "here it is"}),
+                &json!({"text": ENGLISH.meanwhile.copied_a_picture})
+            ]
         );
         let looked = json!({"shape": "rect", "x": 1, "y": 2, "w": 30, "h": 40, "ttl_ms": INSPECT_SHOWS_MS});
         assert_eq!(of("ink.draw"), [&looked]);
@@ -704,6 +778,23 @@ mod tests {
         }
     }
 
+    #[tokio::test]
+    async fn the_app_says_what_a_list_says_now() {
+        let long = "x".repeat(200);
+        for (observed, chosen) in [
+            (json!({"chosen": "Send press releases"}), Some("Send press releases")),
+            // What a page writes is one line, and not a long one.
+            (json!({"chosen": "Se\u{200b}nd\nnews "}), Some("Send news")),
+            (json!({"chosen": long}), Some(&long[..80])),
+            (json!({"chosen": " \u{200b}"}), None),
+            (json!({"chosen": true}), None),
+            (json!(null), None),
+        ] {
+            let ran = World::new("drive").run(&line("click 40 60"), observed).unwrap();
+            assert_eq!(ran.chosen.as_deref(), chosen);
+        }
+    }
+
     #[tokio::test(start_paused = true)]
     async fn focus_may_move_from_the_moment_a_line_is_posted() {
         let world = World::new("drive");
@@ -727,6 +818,7 @@ mod tests {
             ax_only: false,
             sends: false,
             is_a_message: false,
+            pays: false,
             own: false,
             on: None,
         };

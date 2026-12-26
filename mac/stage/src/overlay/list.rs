@@ -101,7 +101,8 @@ impl OnList {
             }
         };
         let shown = self.shown.insert(shown);
-        let turns = shown.card.show(&list, now);
+        let says = &texts(setting.shown_in).spoken;
+        let turns = shown.card.show(&list, says, now);
         let life = list.life.seen_with(setting.look);
         shown.window.fade(life.opacity(now));
         let mut taken = (site.taken)(home);
@@ -164,7 +165,7 @@ impl Shown {
     fn new(site: &Site, home: Display, list: &List, before: Option<&Shown>, now: Instant) -> Shown {
         let setting = site.setting;
         let canvas = setting.canvas(home);
-        let words = &texts(setting.shown_in).list;
+        let words = texts(setting.shown_in);
         let high = room(home.area).h;
         let card = Checklist::new(setting.marker, canvas, list, words, high, site.touch.clone());
         let plate = &card.plate;

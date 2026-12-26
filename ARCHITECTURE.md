@@ -95,13 +95,19 @@ may run, and checks what came of it.
    in the end. After half an hour it gives up (`waiting.rs` in `brain/live`).
 5. `gate` lets a line pass, announces it, asks the user or refuses it. Nothing
    runs around it. What the user asked for in their own words passes. What else
-   sends, deletes or closes is announced, and runs unless they stop it. When a
-   field says that its message is for somebody whom nobody named, and Claude has
-   not seen that their chat is open, nothing is written there: it looks first.
-   Messages to three people or more are a list, which the user sees and says yes to
-   once. That yes is for one message to each of them, in the order of the list. The
-   session keeps it and not Claude (`agreed.rs` in `brain/server`): any other message
-   waits for a yes of its own, and whoever may have theirs already is looked at first.
+   sends, deletes or closes is announced, and runs unless they stop it. After a
+   "no, wait" the model looks at such a line a second time first. What they named
+   ("don't send it yet") waits for a yes. Where they want no questions, by "At
+   once" or by "yes to all", the model looks twice at that, too, and nobody asks
+   them line by line (`Objection` in `brain/gate`): only money, Dardo itself and
+   what a rule holds back still wait. When a field says that its message is for
+   somebody whom nobody named, and Claude has not seen that their chat is open,
+   nothing is written there: it looks first. Messages to three people or more are
+   a list, which the user sees and says yes to once, unless they want no
+   questions. That yes is for one message to each of them, in the order of the
+   list. The session keeps it and not Claude (`agreed.rs` in `brain/server`): any
+   other message waits for a yes of its own, and whoever may have theirs already
+   is looked at first.
 6. The app does it and says what came of it. In Drive, nothing opens twice:
    `open "Figma"` goes to the tab of that name when no app is called so, and a link
    to the page that a browser has open. The model hears that it was there. The next
@@ -120,11 +126,28 @@ may run, and checks what came of it.
    `protocol`), the model looks again, and nobody is told that it is done. What a
    click did, only the screen says, and that of a busy terminal changes all the time:
    when something was to open with it, Claude says so once another app is in front.
+   After a pick in the menu of a list the app says what the list says now
+   (`chosen.rs` in `mac/hands`): a page may write that black on black.
    The programs for a terminal tell less: that a line went out, and that an app is
    open once a window of its own is in front. When it is another one, nothing is
    typed there before the model has seen it. By their path they open folders and no
    files yet: nothing there knows which file would run something.
-7. "Do you want to save the changes?" comes up a moment after the line that brought
+7. What only the user can do is a line, too (`theirs`): the box that asks whether
+   they are a person, a password that they type themselves, a finger on the key.
+   Everything else is done first. Then they see the card with what to do and a ring
+   around the place, and `theirs.rs` in `brain/live` waits: until they say "done", or
+   until the box in that place is on, and for three minutes at most. It looks at the
+   pictures that come anyway and asks the app what stands there only once that place
+   has changed and rests. No model is asked meanwhile, for a puzzle of pictures may
+   have come up and they are at it. Where nobody can tell what stands there, a change
+   that rests for two seconds ends it, and the model looks before anything else runs.
+   A password, a code and the number of a card wait for their word, as nobody may see
+   whether all of it is there, or until their field has gone with its page. Nothing
+   counts while another app is in front than at the start: they may fetch a code there.
+   Only a question of macOS goes for good once it is answered, and another app follows.
+   Once it is over, the pointer alone stops nothing for two seconds, since their hand is
+   still on it.
+8. "Do you want to save the changes?" comes up a moment after the line that brought
    it. For two seconds after its last line the app looks whether anybody asks
    something new, beside everything else, and tells it (`app_asks`). If Claude is
    about to say that all is done, it gets a new picture instead, with what is asked.
@@ -174,6 +197,9 @@ When the user says several things, or something happens meanwhile, `live.rs` in
   `brain/text`, which both ask as well. Nobody knows the language of a single word,
   so one is only there when it means the same wherever it is a word. "Ja" does not:
   it is a laugh in Spanish, and a yes only where the computer has no Spanish.
+- So are "yes to all", "don't ask me again" and "ask me first" (`asks_first` in
+  `brain/gate`). In the languages with a row the first two are whole sentences, and the
+  third may end one: "schreib Ana, aber frag mich vorher".
 - A line that waits takes a yes or a no, if it was there when they began to say it.
   "Envíalo" is a yes to what sends. "Bórralo" is none there: the line does not run, and
   the model hears it (`says_yes_to` in `brain/gate`).
@@ -181,6 +207,11 @@ When the user says several things, or something happens meanwhile, `live.rs` in
   More than that is a new request, and the line does not run. To money "sí" is
   nothing: it takes "sí, paga" (`says_to_pay` in `brain/gate`). Whoever says less gets
   the question once more with what to say in front, under the same number.
+- To what only they can do, "ya está" and "sí" say that it is done, and "déjalo" that it
+  stays as it is. "Vale, voy" is said before one does it: it goes on waiting. Their mouse
+  and their keys stop nothing meanwhile. While they talk about it nothing runs, for there
+  can be more to it ("ya está, pero no lo envíes"). Whoever says "ya está" within two
+  seconds after it was seen that they had done it says nothing new.
 - Until something came of a request, what they say is a part of it. A "yes" in that
   approves nothing: nobody has asked them yet.
 - After that it goes into the same conversation. What ran stays done, the rest of
@@ -326,7 +357,8 @@ A crate uses only those below it.
 | `lines` | The lines a model writes, the names of keys, what nearly every app writes on its buttons, the list of elements |
 | `picture` | Pictures of a screen: made, cut, compared, encoded |
 | `text` | What is a letter, a space or the same letter, for whatever must be safe; the languages that Dardo hears, which of them somebody talks in, and how they say stop, yes and no in each |
-| `language` | What Dardo shows and says by itself: a folder for each language, with a file for each place where it is read |
+| `language` | What Dardo shows and says by itself: a file for each language, which becomes a part of the program when it is built |
+| `translate` | Reads those files, says what is wrong in one and what it lacks, and writes what macOS shows of the app. It is in no program |
 
 | `mac/` | One job |
 |---|---|
@@ -365,8 +397,15 @@ touches the system decides nothing and is thin, because no test sees it.
 
 **They speak one language and may read another.** What answers them is in the one
 they speak (`Tongue`). What comes by itself, and every window, is in the one they
-chose or else that of their computer (`Language`): `View::shown_in`. Its words are in
-`brain/language`, whole sentences: what has a gap in it is a function.
+chose or else that of their computer (`Written`): `View::shown_in`. Its words are whole
+sentences in `brain/language/texts`, and what has a gap in it takes that by name. No
+language is named in the code: which there are is read from that folder, and how one of
+them quotes, counts, writes a list or a day is in its file.
+[How to add one](docs/languages.md).
+
+**What went wrong is a value on its way up**, such as `Lost` of the microphone or `Why` of a
+model, and whoever shows it makes a sentence of it: only there somebody knows the language. A
+model, the diary and the journal read English.
 
 **Only what is used.** A setting, a branch or an event nobody needs goes.
 
@@ -409,11 +448,22 @@ Private:
   encoded, and nothing else is read or pressed. When the app is gone, so is the
   session.
 - A password field is never read, nor anything in it, and black in the pictures.
-  On the Mac, when some program takes a password and nobody says where, there is
-  no picture. Escape, another app and another tab work then, too: nobody is
-  locked in. On Windows and Linux every field of an app that was chosen is black,
-  and of the whole screen the one that has the keys: of any other nobody tells
-  them, nor on Wayland where one is.
+  So is a field for a card or for a code that was sent: of that one a model hears
+  its name and whether something is in it (`secrets.rs` in `brain/lines`). Nothing is
+  copied out of any of them (`stays.rs` in `brain/gate`).
+  On the Mac a password field stays one while its page shows what is in it, and
+  what an app for passwords shows is neither seen nor listed (`secrets` and
+  `closed.rs` in `mac/eyes`, `stays.rs` in `mac/hands`). In a picture of the screen
+  the fields of the windows behind are black, too, but no picture waits for one of
+  them (`secrets/behind.rs`). A value that is nowhere
+  else goes through the whole program in a test and may be found nowhere
+  (`marked.rs` in `mac/program`). When some program takes a password there and
+  nobody says where, there is no picture. Escape, another app and another tab work
+  then, too: nobody is locked in.
+  On Windows and Linux every such field of an app that was chosen is black, and of
+  the whole screen the one that has the keys. When that one is for a card, Windows
+  tells the others of its form, too. Of any other nobody tells them, nor on Wayland
+  where one is.
 
 Safe:
 
@@ -426,8 +476,19 @@ Safe:
 - A program that cannot ask says no, and tells the user. Silence is a yes only to
   what is announced, and any words but a yes stop that. Only an app that can count
   down hears of it.
+- Where a page asks whether a person is there, the person answers. Dardo never ticks such
+  a box, never solves its pictures and never looks for a way around it: it shows it to the
+  user and waits. The gate refuses a line that would press one that goes by its usual words
+  (`person.rs` in `brain/gate`), whatever they asked for and whatever they chose. To wait
+  for them is no question of ours, so it comes also where they want none, and it allows
+  nothing: whether a form goes out is decided by what they asked for.
 - Money is always told, whatever the settings say: it waits for a yes that names it, or
   counts down for three seconds at least when the user lets it pay what they asked for.
+  As long as nobody knows what came of the first payment, the next one waits for a yes.
+- What it costs and who gets it is what the button, its dialog or the total in the window
+  says, never what a model says. When that is not exactly what goes out there is no sum,
+  and they read all that the button says. "Paid" is what the page says, never that a click
+  went well.
 - A yes that the speech model is not sure of is none, for a cough sounds like one,
   nor is one that was said before anything was asked. A no counts however badly it
   was heard.

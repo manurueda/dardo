@@ -13,8 +13,8 @@ use futures_util::FutureExt;
 use futures_util::future::{LocalBoxFuture, ready};
 
 use crate::{
-    Ask, AskedFor, Asks, Confirm, Gate, Landing, Matter, May, Question, Reply, Settings, Verdict, is_an_answer,
-    is_yes_or_no, takes_off, what_of_the_others,
+    Ask, AskedFor, Asks, Confirm, Effects, Gate, Landing, Matter, May, Question, Reply, Settings, Verdict,
+    asks_for_a_person, is_an_answer, is_another_try, is_yes_or_no, takes_off, what_of_the_others,
 };
 
 /// Judges a text, a Return, a button and an answer that nobody wrote or gave, so
@@ -26,8 +26,10 @@ pub fn warm() {
         Matter::Money,
         Matter::Messages { talked_since: false },
         Matter::Messages { talked_since: true },
+        Matter::Theirs,
     ] {
         answer("open the mail", matter);
+        answer("send it and don't ask me again", matter);
     }
     for asked in [
         "ask me first\ndon't send it without asking me\nsend it",
@@ -43,13 +45,19 @@ pub fn warm() {
     AskedFor::in_words("write, to Ana: hello").sends_to(&["Ana".to_owned()]);
     // What costs is looked at more closely.
     judge("pay Ana 20 and order me some cookies", "hello", ["Message", "Order"]);
+    is_another_try("Order");
+    asks_for_a_person(&Element {
+        role: "AXCheckBox".to_owned(),
+        title: "Order".to_owned(),
+        ..Element::default()
+    });
 }
 
 /// What they say to a line that waits for them.
 fn answer(words: &str, matter: Matter) {
     let line = Question {
         matter,
-        tongue: Tongue::Neither,
+        tongue: Tongue::NEITHER,
         ..Question::default()
     };
     line.reply(words, None);
@@ -116,6 +124,8 @@ impl Confirm for Somebody {
     fn ask(&self, _: Ask) -> LocalBoxFuture<'_, Reply> {
         Box::pin(ready(Reply::Nothing))
     }
+
+    fn settles(&self, _: &Effects) {}
 }
 
 #[cfg(test)]
@@ -139,12 +149,21 @@ mod tests {
             judge(asked, "llego tarde", ["Mensaje", "Eliminar"]);
         }
         judge("paga 20 a Ana y pídeme unas galletas", "gracias", ["Mensaje", "Pedir"]);
-        for said in ["sí", "はい", "no, espera", "Ja.", "thanks", "abre el correo"] {
+        for said in [
+            "sí",
+            "はい",
+            "no, espera",
+            "Ja.",
+            "thanks",
+            "abre el correo",
+            "te digo que sí a todo",
+        ] {
             for talked_since in [false, true] {
                 answer(said, Matter::Messages { talked_since });
             }
             answer(said, Matter::Line);
             answer(said, Matter::Money);
+            answer(said, Matter::Theirs);
         }
         assert_eq!(BUILT.get(), built);
     }

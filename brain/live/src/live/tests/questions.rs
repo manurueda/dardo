@@ -20,6 +20,27 @@ async fn a_spoken_yes_lets_the_line_run_and_the_work_goes_on() {
         .await;
 }
 
+/// It begins like a stop in most languages, and ends nothing but the questions.
+#[tokio::test(start_paused = true)]
+async fn who_wants_no_more_questions_stops_nothing() {
+    LocalSet::new()
+        .run_until(async {
+            for words in [
+                "Stop asking me.",
+                "Hör auf zu fragen.",
+                "Arrête de me demander.",
+                "그만 물어봐.",
+            ] {
+                let call = asked_and_said(&[words], &[speech(400), quiet(700)]).await;
+                let desk = &call.world.desk;
+                assert_eq!(desk.answers.take(), [Says::YesToAll(words.into())], "{words}");
+                assert_eq!((desk.stops.get(), call.model.turns()), (0, 1), "{words}");
+                assert_eq!(call.news().last(), Some(&says("All set.")), "{words}");
+            }
+        })
+        .await;
+}
+
 #[tokio::test(start_paused = true)]
 async fn thanks_are_neither_a_yes_nor_a_no() {
     LocalSet::new()
@@ -174,17 +195,20 @@ async fn a_word_that_is_no_answer_takes_no_question_back() {
 async fn who_speaks_another_language_is_told_the_words_of_theirs() {
     LocalSet::new()
         .run_until(async {
-            let greek = Tongue::Other(Language::Greek);
-            for (matter, told) in [
-                (Matter::Line, "I heard “Βήμα”. Ναι or όχι?"),
-                (Matter::Money, "I heard “Βήμα”. To pay, say “ναι, πλήρωσέ το”"),
+            let greek = Tongue::chosen("el", &[]);
+            let texts = greek.texts();
+            let to_pay = texts.writing.quoted("ναι, πλήρωσέ το");
+            for (matter, which) in [
+                (Matter::Line, texts.asks.yes_or_no("όχι", "Ναι")),
+                (Matter::Money, texts.asks.to_pay(&to_pay)),
             ] {
+                let told = texts.asks.heard(&texts.writing.quoted("Βήμα"), &which);
                 let heard = ScriptedRecognizer::new(ok(&["Γράψε στην Άννα.", "Βήμα."]));
                 let call = Call::told_in(greek, heard, [PRESS, "DONE All right."]).await;
                 call.world.desk.asks("may I?", false, matter);
                 call.say().await;
                 call.say().await;
-                assert_eq!(call.news().last(), Some(&News::NotThat(told.into())));
+                assert_eq!(call.news().last(), Some(&News::NotThat(told)));
                 assert!(call.world.desk.is_acting(), "it goes on waiting");
             }
         })
@@ -295,6 +319,7 @@ async fn a_word_that_asks_for_something_takes_the_question_back() {
             for (heard, is_order) in [
                 ("Louder.", true),
                 ("200.", false),
+                ("先问我。", false),
                 ("No.", false),
                 ("The other.", false),
             ] {

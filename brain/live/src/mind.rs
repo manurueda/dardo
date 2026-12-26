@@ -10,9 +10,10 @@ use std::time::Duration;
 
 use dardo_kernel::job::unless;
 use dardo_kernel::model::Cause;
-use dardo_kernel::online::{OFFLINE, Online};
+use dardo_kernel::online::Online;
 use dardo_kernel::{Conversation, Frame, ModelError, StreamTiming};
-use dardo_planner::{AGAIN, ANOTHER_WAY, Blocked, Circles, Obstacle, Obstacles, Round, STUCK, answer_card};
+use dardo_language::Texts;
+use dardo_planner::{AGAIN, ANOTHER_WAY, Blocked, Circles, Obstacle, Obstacles, Round, answer_card};
 use dardo_text::text::prefix;
 use dardo_text::tongue::Tongue;
 use futures_util::StreamExt;
@@ -31,6 +32,7 @@ use crate::kept::Kept;
 use crate::plan::still_on_it;
 use crate::reply::{BROKEN_OFF, Halt, Limits, Reply, asks, read, run};
 use crate::sight::Sight;
+use crate::thinking::Thinking;
 use crate::tools::Tools;
 use crate::user::Request;
 use crate::waiting::Waiting;
@@ -66,6 +68,8 @@ const WAIT: &str = "What they say comes next. Reply with exactly: .";
 const NOT_SHOWN: &str = "[Dardo note] What you wrote to the user after that was not shown to them.";
 /// The same, when what it had sent was not read.
 const NOT_TOLD: &str = "What you wrote to them was not shown.";
+/// Why they must not hear yet that something is paid.
+const PAYS_UNSEEN: &str = "Nobody has seen yet what came of that payment.";
 /// Why nothing is open, for the model that says it is.
 const STILL_IN_THE_TERMINAL: &str = "The terminal is still in front after your click. Unless what they want is in it, \
                                      nothing opened: open a file by its path and a page by its link, as in open \
@@ -78,8 +82,6 @@ pub const WAITED: &str = "[Dardo note] You could not be reached until now, so th
                           screen may be another one by now.";
 /// So long nobody wonders whether they were heard.
 const PATIENCE: Duration = Duration::from_secs(6);
-/// What they are told then.
-pub const SLOW: [&str; 2] = ["I heard you. Claude is slow.", "Te he oído. Claude está tardando."];
 /// What it is told of a reply that ended where the connection did.
 const CUT_OFF: &str = "[Dardo note] The connection was lost, and your reply broke off there. What you wrote to the \
                        user in it was not shown to them.";
@@ -92,11 +94,6 @@ const UNDONE_STEPS: &str = "Do each of them to its end. What the screen shows as
                             What the user does not want, or what was so already: skip 5 \"why\". What does not work in \
                             another way either: failed 5 \"what you tried\". Ask the user where you need a word of \
                             theirs. If nobody can go on, end once more.";
-/// What the user is told.
-const NO_ANSWER: [&str; 2] = [
-    "The model gave no answer to that. Try saying it another way.",
-    "El modelo no ha contestado a eso. Prueba a decirlo de otra manera.",
-];
 
 pub struct Mind {
     pub model: Box<dyn Conversation>,
@@ -107,6 +104,7 @@ pub struct Mind {
     pub done: Option<String>,
     /// It does nothing now, for the user to look.
     pub gives_time: Rc<Cell<bool>>,
+    pub thinking: Rc<Thinking>,
     pub tools: Tools,
     eyes: Eyes,
     /// Whether the model can be reached.
@@ -147,24 +145,28 @@ pub enum Answer {
 
 impl Answer {
     /// For the user, who has not seen yet that it did not end well.
-    pub fn problem(&self, tongue: Tongue) -> Option<Failure> {
+    pub fn problem(&self, texts: &Texts) -> Option<Failure> {
+        let says = &texts.gave_up;
         let why = match self {
             Answer::Given(_) | Answer::Asked(_) | Answer::GaveUp(_) => return None,
-            Answer::Unfinished(steps) => tongue.pick([
-                format!("Stopped after {steps} steps."),
-                format!("Lo he dejado después de {steps} pasos."),
-            ]),
-            Answer::Stuck => tongue.pick(STUCK).into(),
-            Answer::Blocked(by) => by.told(tongue).into(),
-            Answer::Failed(problem) if problem.cause == Cause::Refused => tongue.pick(NO_ANSWER).into(),
-            Answer::Failed(problem) => problem.to_string(),
+            Answer::Unfinished(steps) => says.steps(*steps as u64),
+            Answer::Stuck => says.same_thing.into(),
+            Answer::Blocked(by) => by.told(says).into(),
+            Answer::Failed(problem) => problem.told(texts),
         };
         Some(Failure::because(&why))
     }
 }
 
 impl Mind {
-    pub fn new(model: Box<dyn Conversation>, tools: Tools, eyes: Eyes, online: Online, most_steps: usize) -> Mind {
+    pub fn new(
+        model: Box<dyn Conversation>,
+        tools: Tools,
+        eyes: Eyes,
+        online: Online,
+        thinking: Rc<Thinking>,
+        most_steps: usize,
+    ) -> Mind {
         tools.are_for(model.name());
         Mind {
             model,
@@ -172,6 +174,7 @@ impl Mind {
             kept: Kept::default(),
             done: None,
             gives_time: Rc::default(),
+            thinking,
             tools,
             eyes,
             online,
@@ -208,7 +211,12 @@ impl Mind {
             return;
         }
         let news = self.history.next_message(remembers_nothing);
-        let news = self.kept.before(news, self.tools.remembered(), remembers_nothing);
+        let news = self.kept.before(
+            news,
+            self.tools.remembered(),
+            self.tools.wants_no_questions(),
+            remembers_nothing,
+        );
         let message = format!("{news}\n\n{BEGINS} {} {WAIT}", attached(&frame));
         // It stays in the conversation also when nobody waits for the answer.
         self.sight.gets(&self.eyes, Some(&frame));
@@ -280,10 +288,11 @@ impl Mind {
     /// Only when the model did not get there.
     async fn fails(&mut self, asked: &str, first: Option<String>, look: bool, sure: &SetOnce<()>) -> Option<News> {
         let answer = self.answer(asked, first, look, sure).await;
-        let failure = answer.problem(self.tongue)?;
-        let left = self.tools.breaks_off(self.tongue);
+        let texts = self.tongue.texts();
+        let failure = answer.problem(texts)?;
+        let left = self.tools.breaks_off(texts);
         Some(News::Failed(match left {
-            Some(left) => failure.with(&left),
+            Some(left) => failure.with(&left, texts),
             None => failure,
         }))
     }
@@ -339,7 +348,7 @@ impl Mind {
     ) -> Result<Answer, ModelError> {
         let (mut acted, mut recheck) = (None, true);
         // What it was told already of what is not done.
-        let (mut owed, mut full) = (usize::MAX, None);
+        let (mut owed, mut full, mut pays) = (usize::MAX, None, false);
         let (mut circles, mut obstacles) = (Circles::default(), Obstacles::default());
         let mut waiting = Waiting::default();
         for step in 0..self.most_steps {
@@ -395,6 +404,11 @@ impl Mind {
                     };
                     Some(format!("{} {then}", still_on_it(&left)))
                 }
+                // Once: an app may keep the screen back.
+                None if !pays && self.pays_unseen() => {
+                    pays = true;
+                    Some(PAYS_UNSEEN.into())
+                }
                 // Once of each.
                 None if through.is_some() && through != full => {
                     full = through;
@@ -426,7 +440,9 @@ impl Mind {
             if reply.only_waits() {
                 // A noise breaks nothing off.
                 self.gives_time.set(true);
+                self.thinking.waits(waiting.is_long());
                 let seen = waiting.goes_on(&self.eyes, &self.sight).await;
+                self.thinking.waits(false);
                 self.gives_time.set(false);
                 let Some(seen) = seen else {
                     return Ok(Answer::Blocked(Obstacle::NeverComes));
@@ -454,10 +470,11 @@ impl Mind {
     /// Nothing comes after this reply. `left`: the parts of its list that nobody
     /// has done. `is_theirs`: it is to something that the user said.
     async fn ends(&mut self, mut reply: Reply, left: &[String], is_theirs: bool) -> Answer {
-        let count = self.tools.count(self.tongue);
+        let texts = self.tongue.texts();
+        let count = self.tools.count(texts);
         if let Some(mut failure) = reply.failed.take() {
             if let Some(count) = count {
-                failure = failure.with(&count);
+                failure = failure.with(&count, texts);
             }
             self.history.told_them(&failure.what);
             self.tools.give_up(&failure);
@@ -471,7 +488,8 @@ impl Mind {
         // It goes on with what they say to that.
         let count = count.filter(|_| !is_question || self.tools.left().is_empty());
         let words = count.into_iter().chain(Some(words).filter(|words| !words.is_empty()));
-        let words = words.collect::<Vec<_>>().join(" ");
+        let words = words.reduce(|count, words| texts.writing.sentences(&count, &words));
+        let words = words.unwrap_or_default();
         // They were asked about the list, and wanted something else. Nobody can tell
         // that when they are asked again, and a procedure waits for it.
         let is_dropped = is_theirs && self.tools.list_waits();
@@ -501,13 +519,15 @@ impl Mind {
         }
         self.has_begun = true;
         if !replace(&mut self.history.waits, true) && is_new {
-            self.tools.say(self.tongue.pick(OFFLINE));
+            self.tools.say(self.tongue.texts().meanwhile.offline);
         }
         // A noise breaks nothing off.
         self.gives_time.set(true);
+        self.thinking.waits(true);
         // It stops at what nobody reads any more.
         let _ = self.model.ready().await;
         self.online.comes().await;
+        self.thinking.waits(false);
         self.gives_time.set(false);
     }
 
@@ -532,6 +552,11 @@ impl Mind {
         let is_up = || !self.tools.is_in_a_terminal();
         let is_open = self.eyes.is_so_within(act, OPENS_WITHIN, is_up).await;
         (!is_open).then_some(STILL_IN_THE_TERMINAL)
+    }
+
+    /// It tells them something after a line that pays, and has not looked since.
+    fn pays_unseen(&self) -> bool {
+        self.reply.borrow().speaks() && self.tools.is_paying()
     }
 
     /// What an app asks that the model knows nothing of, when the reply ends the
@@ -593,7 +618,7 @@ impl Mind {
             let procedure = procedure.map(|whole| format!("[Dardo note] You are at a list of theirs. {whole}"));
             let waited = history.waits.then(|| WAITED.into());
             let news = history.next_message(remembers_nothing);
-            let news = kept.before(news, tools.remembered(), remembers_nothing);
+            let news = kept.before(news, tools.remembered(), tools.wants_no_questions(), remembers_nothing);
             let is_known = limits.is_known && !remembers_nothing;
             let picture = limits.shown.filter(|_| !is_known);
             if picture.is_some() || remembers_nothing {
@@ -625,7 +650,7 @@ impl Mind {
             limits.sure.wait().await;
             sleep(PATIENCE).await;
             if !has_begun.get() {
-                tools.say(self.tongue.pick(SLOW));
+                tools.say(self.tongue.texts().meanwhile.slow);
                 // They can say more, and a noise breaks nothing off.
                 is_late.set(true);
                 gives_time.set(true);

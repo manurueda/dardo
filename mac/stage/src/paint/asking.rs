@@ -13,7 +13,7 @@ use super::outline::Outline;
 use super::place::rect;
 use super::spot::{Button, Spot};
 use super::words::{Style, Words};
-use crate::geometry::Size;
+use crate::geometry::{Size, side};
 use crate::layout::{LINE, Row, SIDE};
 use crate::mood::Mood;
 use crate::question::{Asks, Question};
@@ -39,21 +39,25 @@ pub(crate) struct Asking {
 impl Asking {
     pub fn new(canvas: Canvas, question: &Question, is_right: bool) -> Asking {
         let look = canvas.look;
-        let Asks { about, no, yes } = &question.asks;
+        let Asks { about, no, yes, .. } = &question.asks;
         let no = Words::new(no, Style::Strong, look.ink());
         let yes = Words::new(yes, Style::Strong, look.surface());
-        let about = asked(about);
-        let about = Lines::new(&about, Style::Large, look.ink(), WIDEST, MOST_LINES);
+        let about = Lines::new(&signs(about), Style::Large, look.ink(), WIDEST, MOST_LINES);
         let button = |words: &Words| Size::new((words.line(WIDEST).w + 30.0).max(52.0), HIGH);
         let mut row = Row::new(SIDE, about.size.h + LINE - about.pitch);
         let text = row.put(about.size);
         row.skip(SIDE);
-        let on_no = canvas.sharp(row.put(button(&no)));
+        let on_no = row.put(button(&no));
         row.skip(6.0);
-        let on_yes = canvas.sharp(row.put(button(&yes)));
+        let on_yes = row.put(button(&yes));
         row.skip((LINE - HIGH) / 2.0);
 
         let size = row.size();
+        // The answers come after the question, wherever one begins to read. What it is about can be a few words of a page
+        // in another language: then the answers say where that is.
+        let is_from_right = about.are_from_right() || no.stand_right() || yes.stand_right();
+        let place = |area: Rect| canvas.sharp(side(area, size.w, is_from_right));
+        let [text, on_no, on_yes] = [text, on_no, on_yes].map(place);
         let inside = canvas.group();
         inside.setMasksToBounds(true);
         inside.addSublayer(&about.paint(canvas, text));
@@ -92,13 +96,6 @@ impl Asking {
     }
 }
 
-/// "Press Send" is what it would do. Behind a question may stand what to say.
-fn asked(about: &str) -> String {
-    let about = signs(about.trim_end_matches('.'));
-    let asks = about.ends_with(['?', '!', '？', '！', '؟']) || about.contains("? ");
-    if asks { about } else { format!("{about}?") }
-}
-
 #[cfg(test)]
 mod tests {
     use std::time::Duration;
@@ -107,16 +104,27 @@ mod tests {
     use crate::theme::{Look, WHITE};
 
     #[test]
-    fn it_ends_with_one_sign() {
-        for (about, asks) in [
-            ("Press Send", "Press Send?"),
-            ("Press Send.", "Press Send?"),
-            ("¿Lo envío?", "¿Lo envío?"),
-            ("Pay $5? Say “yes, pay”", "Pay $5? Say “yes, pay”"),
-            ("Say \"Go!\"", "Say “Go!”?"),
-            ("送信しますか？", "送信しますか？"),
+    fn it_is_read_from_the_side_of_its_answers_also_about_words_of_another_language() {
+        let canvas = Canvas {
+            look: Look::default(),
+            scale: 1.0,
+            still_at: None,
+        };
+        for (about, answers, is_from_right) in [
+            ("“I’m not a robot”", ["Leave it", "Done"], false),
+            ("«I’m not a robot»", ["اتركه", "تم"], true),
+            ("“أنا لست روبوت”", ["Leave it", "Done"], true),
         ] {
-            assert_eq!(asked(about), asks);
+            let mut question = Question::new(about, Duration::from_secs(5), Instant::now());
+            [question.asks.no, question.asks.yes] = answers.map(Into::into);
+            let asking = Asking::new(canvas, &question, true);
+            let [no, yes] = asking.buttons.map(|spot| spot.area);
+            let to_the_end = if is_from_right {
+                yes.x
+            } else {
+                asking.size.w - yes.right()
+            };
+            assert_eq!((yes.x < no.x, to_the_end), (is_from_right, 7.0), "{about} {answers:?}");
         }
     }
 
@@ -127,7 +135,7 @@ mod tests {
             scale: 1.0,
             still_at: None,
         };
-        for about in ["Press Send", "Move 214 messages from last year to the bin", "Go"] {
+        for about in ["Press Send?", "Move 214 messages from last year to the bin?", "Go?"] {
             let question = Question::new(about, Duration::from_secs(5), Instant::now());
             let asking = Asking::new(canvas, &question, true);
             let [no, yes] = asking.buttons.map(|spot| spot.area);
@@ -146,5 +154,19 @@ mod tests {
             );
             assert!(no.x >= SIDE + SIDE);
         }
+    }
+
+    #[test]
+    fn the_answers_are_at_the_left_of_a_question_that_is_read_from_the_right() {
+        let canvas = Canvas {
+            look: Look::default(),
+            scale: 1.0,
+            still_at: None,
+        };
+        let question = Question::new("ללחוץ על Send?", Duration::from_secs(5), Instant::now());
+        let asking = Asking::new(canvas, &question, true);
+        let [no, yes] = asking.buttons.map(|spot| spot.area);
+        assert!(yes.x == 7.0 && yes.right() + 6.0 == no.x, "{yes:?} {no:?}");
+        assert!(no.right() + SIDE + SIDE <= asking.size.w);
     }
 }

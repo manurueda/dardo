@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use dardo_gate::Question;
+use dardo_gate::{Question, Reply};
 use dardo_kernel::{Frame, Look};
 use dardo_lines::{Element, Point};
 use dardo_planner::Ended;
@@ -54,6 +54,9 @@ pub enum News {
     /// What the model answers, from the start of its reply. It goes on while
     /// it is not complete.
     Answers { words: String, complete: bool },
+    /// The model thinks about what they said, or no longer does. Its lines run meanwhile, and
+    /// one sees those anyway.
+    Thinks(bool),
     /// The model is through with what they said until now. It may not have been
     /// for it, or only a noise: then nothing else is told.
     Through,
@@ -158,7 +161,8 @@ pub trait Desk {
     /// the model writes all of it.
     fn first_step<'a>(&'a self, words: &'a str) -> LocalBoxFuture<'a, Option<String>>;
 
-    /// An order that does no harm runs as soon as its words are understood.
+    /// An order that does no harm runs as soon as its words are understood, and the
+    /// model asks them nothing.
     fn is_ultra_fast(&self) -> bool;
 
     /// Whether a text to write begins with these words. It may be long.
@@ -206,6 +210,13 @@ pub trait Desk {
     /// Of the last messages that they let go out, or of those that they have just asked for.
     fn since_their_yes(&self) -> Since;
 
+    /// What they let go was pressed and pays, and the model has not seen since what came
+    /// of it. Never when no app shows that.
+    fn is_paying(&self) -> bool;
+
+    /// The page says that it has the order, or `why_not`. Both answers are for the model.
+    fn paid(&self, why_not: Option<&str>) -> Result<String, String>;
+
     /// The user wants to say `says` for `means` from now on, or for nothing any
     /// more. The error says why they cannot, for the model.
     fn shortcut(&self, says: &str, means: Option<&str>) -> Result<(), String>;
@@ -224,12 +235,20 @@ pub trait Desk {
     /// A terminal is in front, and whatever opens comes in front of it.
     fn is_in_a_terminal(&self) -> bool;
 
+    /// The app that the user has in front of them. `None`: nobody can say, they do something else
+    /// there while Dardo works behind it, or macOS asks something, which goes with the answer.
+    fn front_app(&self) -> Option<String>;
+
     /// What an app asks because of the last line here, as soon as there is
     /// something that the model has not seen. It is told once.
     fn app_asks(&self) -> LocalBoxFuture<'_, String>;
 
     /// A line that waits for the user, until they have answered.
     fn question(&self) -> Option<Question>;
+
+    /// What only they could do, when it was seen a moment ago that they had. Nobody waits for it
+    /// any more, but they may be saying so just now.
+    fn just_done(&self) -> Option<Question>;
 
     /// They said that, to the line that waits for them if there is one. `seen`:
     /// the one that waited when they began.
@@ -267,6 +286,16 @@ pub trait ActingTurn {
     /// One line, through the safety gate to the app. An error: it could not
     /// even begin. Dropping the answer stops the line.
     fn act<'a>(&'a self, line: &'a str) -> LocalBoxFuture<'a, Result<Ended, String>>;
+
+    /// Only the user can do `what`: they see `at` which place, and nobody acts until they have.
+    /// A yes says that they did it, or `done` has ended: that can be seen. A no says that they
+    /// do not want to. Without either it is nothing after a while.
+    fn leaves_to_them<'a>(
+        &'a self,
+        what: &'a str,
+        at: Option<Point>,
+        done: LocalBoxFuture<'a, ()>,
+    ) -> LocalBoxFuture<'a, Reply>;
 }
 
 /// Tells whoever does a job what they add to it. False: it is over.

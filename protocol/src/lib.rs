@@ -55,9 +55,15 @@ pub mod ev {
     pub const AX_QUERY: &str = "ax.query";
     /// Only to an app with the `tokens` capability.
     pub const TOKENS_TODAY: &str = "tokens.today";
+    /// Only to an app whose user wants to see them.
+    pub const LIMITS_NOW: &str = "limits.now";
     /// Both only to an app with the `orders` capability.
     pub const ORDER_BEGAN: &str = "order.began";
     pub const ORDER_ENDED: &str = "order.ended";
+    /// All three only to an app with the `payments` capability.
+    pub const PAYMENT_BEGAN: &str = "payment.began";
+    pub const PAYMENT_SEEN: &str = "payment.seen";
+    pub const PAYMENT_ENDED: &str = "payment.ended";
 }
 
 pub const CLIENT_TO_BRAIN: [&str; 19] = [
@@ -81,7 +87,7 @@ pub const CLIENT_TO_BRAIN: [&str; 19] = [
     ev::RECORD_SET,
     ev::DRAW_EVENT,
 ];
-pub const BRAIN_TO_CLIENT: [&str; 19] = [
+pub const BRAIN_TO_CLIENT: [&str; 23] = [
     ev::SESSION_CREATED,
     ev::LABEL_UPDATED,
     ev::COMMANDS,
@@ -99,8 +105,12 @@ pub const BRAIN_TO_CLIENT: [&str; 19] = [
     ev::LIVE_ACTIVITY,
     ev::AX_QUERY,
     ev::TOKENS_TODAY,
+    ev::LIMITS_NOW,
     ev::ORDER_BEGAN,
     ev::ORDER_ENDED,
+    ev::PAYMENT_BEGAN,
+    ev::PAYMENT_SEEN,
+    ev::PAYMENT_ENDED,
 ];
 
 /// What the apps of this repository can do: answer what accessibility lists,
@@ -227,6 +237,9 @@ impl Label {
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct LabelUpdated {
     pub label: String,
+    /// Nothing acts, and the model thinks about what they said in the conversation.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub thinks: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
 }
@@ -303,6 +316,27 @@ pub struct ConfirmRequest {
     /// want of it for the rest.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pays: Option<bool>,
+    /// What the page says of that money. It is there whenever `pays` is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub payment: Option<Payment>,
+    /// It is no question: `summary` says what only the user can do, and a yes says that
+    /// they have. The client counts nothing, since the brain says when it is over.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub theirs: Option<bool>,
+}
+
+/// What is known of a payment that they are asked about, as the page says it.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Payment {
+    /// As it is written there: "18,40 €".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub amount: Option<String>,
+    /// Who gets it: a shop, a person.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub to: Option<String>,
+    /// What else there is to say of it: "2 bags of coffee", "Before: $18.40".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub what: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
@@ -410,8 +444,12 @@ pub enum BrainEvent {
     LiveTranscript(brain::LiveTranscript),
     LiveActivity(brain::LiveActivity),
     TokensToday(brain::Tokens),
+    LimitsNow(brain::Limits),
     OrderBegan(brain::OrderBegan),
     OrderEnded(brain::Order),
+    PaymentBegan(brain::PaymentBegan),
+    PaymentSeen(brain::PaymentSeen),
+    PaymentEnded(brain::PaymentEnded),
 }
 
 impl BrainEvent {
@@ -438,8 +476,12 @@ impl BrainEvent {
             ev::LIVE_TRANSCRIPT => BrainEvent::LiveTranscript(data(&env)?),
             ev::LIVE_ACTIVITY => BrainEvent::LiveActivity(data(&env)?),
             ev::TOKENS_TODAY => BrainEvent::TokensToday(data(&env)?),
+            ev::LIMITS_NOW => BrainEvent::LimitsNow(data(&env)?),
             ev::ORDER_BEGAN => BrainEvent::OrderBegan(data(&env)?),
             ev::ORDER_ENDED => BrainEvent::OrderEnded(data(&env)?),
+            ev::PAYMENT_BEGAN => BrainEvent::PaymentBegan(data(&env)?),
+            ev::PAYMENT_SEEN => BrainEvent::PaymentSeen(data(&env)?),
+            ev::PAYMENT_ENDED => BrainEvent::PaymentEnded(data(&env)?),
             other => return Err(format!("unknown event {other}")),
         })
     }

@@ -9,6 +9,7 @@ mod did;
 mod hearing;
 mod internet;
 mod lights;
+mod limits;
 mod live;
 mod patience;
 mod pause;
@@ -36,6 +37,7 @@ use std::sync::Arc;
 use dardo_data::{AppCheck, Lack, Recordings};
 use dardo_language::{Failed, Texts};
 use dardo_protocol::NackScope;
+use dardo_protocol::brain::Limits;
 use dardo_stage::{Choices, Stage, Touch};
 use dardo_system::Mapping;
 use dardo_text::tongue::Tongue;
@@ -54,7 +56,7 @@ use crate::notice::Notice;
 use crate::open::{self, Open};
 use crate::orders::Orders;
 use crate::others::Others;
-use crate::ports::{Places, Ports};
+use crate::ports::{Places, Ports, Why};
 use crate::report::Evidence;
 use crate::settings::Settings;
 use crate::shortcut::TalkKey;
@@ -120,7 +122,7 @@ struct App {
     broken: Option<Broken>,
     /// Why Claude Code did not come when they wanted it, and what was missing of
     /// it then.
-    trouble: Option<(Missing, String)>,
+    trouble: Option<(Missing, Why)>,
     /// They wanted to speak and macOS does not let the app hear them.
     deaf: bool,
     /// macOS lets it use the apps that the user chose, and no other.
@@ -159,6 +161,8 @@ struct App {
     /// What `dardo doctor` knows of the app.
     check: Option<AppCheck>,
     noted: Noted,
+    /// What was said last of their plan with Claude, while they want to see it.
+    limits: Option<Limits>,
     /// When somebody last did something, or it did something for them.
     stirred: Instant,
     /// A newer version waits until nobody would notice.
@@ -232,6 +236,8 @@ enum Errand {
     /// Until more of it is.
     OldRecordings,
     DeleteRecordings,
+    /// Until what is known of their plan with Claude does not hold any more.
+    Limits,
 }
 
 /// What comes of an errand.
@@ -310,6 +316,7 @@ impl App {
             escaped: [false; 2],
             check: None,
             noted: Noted::default(),
+            limits: None,
             stirred: Instant::now(),
             is_due: false,
             is_replaced: false,
@@ -436,6 +443,7 @@ impl App {
         let talks = self.is_unheard || self.wants.pressed.is_some();
         self.show.stage.hold(talks, now());
         self.show_internet();
+        self.show_limits();
         self.fetch_speech_model();
         self.look_for_needs();
         self.look_for_a_picture();
@@ -474,7 +482,7 @@ impl App {
         self.errands.cancel(&Errand::Words);
         self.ports.sound.hush();
         if self.rehearses() {
-            self.view.rehearsal = Some(Rehearsal::Failed("You stopped it.".into()));
+            self.view.rehearsal = Some(Rehearsal::Failed(self.shown().orders.ended.by_hand.into()));
         }
         self.show.stage.cancel_preview(now());
     }

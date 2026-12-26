@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use dardo::{Installed, Outside};
 use dardo_app::testing::{FakeSound, home};
-use dardo_app::{Brain, Mac as _, Provider, Settings, SpeechModel, Talk, View, Wish};
+use dardo_app::{Brain, Mac as _, Provider, Settings, SpeechModel, Talk, View, Why, Wish};
 use dardo_hands::{Hands, Input, Scope, Takeover, Twice};
 use dardo_http::Http;
 use dardo_kernel::config::ConfigError;
@@ -92,6 +92,12 @@ impl World {
     pub async fn hears_them(&self) {
         self.comes(|| matches!(self.view.borrow().talk, Talk::Live { .. }))
             .await;
+    }
+
+    /// This is on the screen from now on.
+    pub fn films(&self, film: Job<()>) {
+        // The one before ends with it.
+        drop(self.app.film.replace(film));
     }
 
     /// They say it, and have said it when this is over.
@@ -242,6 +248,10 @@ impl Outside for Played {
         Box::new(self.1.clone())
     }
 
+    fn ask_limits<'a>(&self, _: &'a Config) -> LocalBoxFuture<'a, ()> {
+        Box::pin(ready(()))
+    }
+
     fn ear(&self, _: &Config) -> Result<Rc<dyn Recognizer>, String> {
         Ok(self.0.clone())
     }
@@ -278,19 +288,19 @@ impl dardo_app::Brains for Equipped {
         }]
     }
 
-    fn download(&self, _: &str, _: Box<dyn Fn(f64)>) -> LocalBoxFuture<'static, Result<(), String>> {
+    fn download(&self, _: &str, _: Box<dyn Fn(f64)>) -> LocalBoxFuture<'static, Result<(), Why>> {
         unreachable!("it is there")
     }
 
-    fn install_claude(&self) -> LocalBoxFuture<'static, Result<(), String>> {
+    fn install_claude(&self) -> LocalBoxFuture<'static, Result<(), Why>> {
         unreachable!("it is there")
     }
 
-    fn sign_in_to_claude(&self) -> LocalBoxFuture<'static, Result<(), String>> {
+    fn sign_in_to_claude(&self) -> LocalBoxFuture<'static, Result<(), Why>> {
         unreachable!("they are")
     }
 
-    fn add_to_claude(&self) -> LocalBoxFuture<'static, Result<(), String>> {
+    fn add_to_claude(&self) -> LocalBoxFuture<'static, Result<(), Why>> {
         unreachable!("no other program asks for anything")
     }
 }

@@ -5,17 +5,18 @@ use std::cell::{Cell, RefCell};
 use std::pin::pin;
 use std::rc::Rc;
 
+use dardo_gate::Gate;
 use dardo_gate::acting::{self, Acting};
-use dardo_gate::{Gate, nothing_paid};
 use dardo_instant::Last;
 use dardo_kernel::clock::seconds;
 use dardo_kernel::job::unless;
 use dardo_kernel::model::Space;
 use dardo_kernel::{Config, Decider, SessionClock};
+use dardo_language::Texts;
 use dardo_lines::keys::{is_media, is_screenshot};
 use dardo_lines::{Command, Effect, Grammar, Verb, quote};
 use dardo_live::Failure;
-use dardo_planner::{ElementStore, Ended, Forecast, Journal, Parts, Runner, Settings, told_read};
+use dardo_planner::{ElementStore, Ended, Forecast, Journal, Parts, Runner, Settings};
 use dardo_protocol::brain::Speaker;
 use dardo_protocol::{ErrorEvent, Label, Mode, WireCommand, ev};
 use dardo_text::tongue::Tongue;
@@ -126,6 +127,11 @@ impl Workplace {
         self.tongue.get()
     }
 
+    /// What they are told in that.
+    pub fn texts(&self) -> &'static Texts {
+        self.tongue().texts()
+    }
+
     pub fn show(&self, label: Label) {
         self.client.wire.show(label);
     }
@@ -145,7 +151,7 @@ impl Workplace {
     pub async fn tells_what_was_read(&self) {
         loop {
             self.client.is_read_at_last().await;
-            self.says(told_read(self.tongue()).into());
+            self.says(self.texts().meanwhile.gone.into());
         }
     }
 
@@ -159,6 +165,11 @@ impl Workplace {
             tried: Some(tried),
         };
         self.client.wire.tell(ev::ERROR, &error);
+        self.stays();
+    }
+
+    /// The app shows them something until they close it.
+    pub fn stays(&self) {
         self.client.did(Last::stays(self.clock.now()));
         self.client.talks_on();
     }
@@ -166,7 +177,11 @@ impl Workplace {
     /// They were asked to pay, and it is no longer there. They may have been away, so it
     /// stays until they have read it.
     pub fn paid_nothing(&self) {
-        self.failed(GONE, Failure::because(nothing_paid(self.tongue())));
+        match self.terms.can("payments") {
+            // The payment has ended so.
+            true => self.stays(),
+            false => self.failed(GONE, Failure::because(self.texts().asks.nothing_paid)),
+        }
     }
 
     /// A line of Live that needs an app is next.

@@ -4,6 +4,7 @@ use std::sync::{Arc, LazyLock};
 
 use dardo_lines::apps;
 use dardo_lines::keys::{LINE_BREAKS, has_line_break};
+use dardo_lines::secrets::Names;
 use dardo_lines::{Command, Deed, Element, TEXT_FIELDS, Verb};
 use dardo_text::text::{is_format_char, lower};
 use regex::Regex;
@@ -45,7 +46,63 @@ const MULTILINE_ROLES: &[&str] = &["AXTextArea", "document"];
 /// fields): Safari's and Firefox's identifiers, the Chromium browsers' name,
 /// and Firefox's placeholder.
 const ADDRESS_BAR_IDS: &[&str] = &["web_browser_address_and_search_field", "urlbar-input"];
-const ADDRESS_BAR_NAMES: &[&str] = &["address and search bar", "search or enter address"];
+/// Chrome's as its own files have it, in each of its languages, then Firefox's.
+const ADDRESS_BAR_NAMES: &[&str] = &[
+    "address and search bar",
+    "barra de direcciones y de búsqueda",
+    "barre d'adresse et de recherche",
+    "adress- und suchleiste",
+    "barra degli indirizzi e di ricerca",
+    "barra de endereço e de pesquisa",
+    "barra de pesquisa e endereço",
+    "adres- en zoekbalk",
+    "pasek adresu i wyszukiwania",
+    "γραμμή διευθύνσεων και αναζήτησης",
+    "شريط العناوين والبحث",
+    "アドレス検索バー",
+    "주소창 및 검색창",
+    "地址和搜索栏",
+    "網址與搜尋列",
+    "thanh địa chỉ và tìm kiếm",
+    "barra d'adreces i de cerca",
+    "adres- en soekbalk",
+    "የአድራሻ እና ፍለጋ አሞሌ",
+    "лента за адреси и за търсене",
+    "ঠিকানা এবং সার্চ দণ্ড",
+    "adresní a vyhledávací řádek",
+    "adresse og søgelinje",
+    "aadressi- ja otsinguriba",
+    "نوار جستجو و آدرس",
+    "osoite- ja hakupalkki",
+    "address bar at bar sa paghahanap",
+    "સરનામું અને શોધ બાર",
+    "שורת חיפוש וכתובות אתרים",
+    "पता और सर्च बार",
+    "adresna traka i traka za pretraživanje",
+    "cím- és keresősáv",
+    "bilah penelusuran dan alamat",
+    "ವಿಳಾಸ ಹಾಗೂ ಹುಡುಕಾಟ ಪಟ್ಟಿ",
+    "adreso ir paieškos juosta",
+    "adreses un meklēšanas josla",
+    "വിലാസവും തിരയൽ ബാറും",
+    "पत्ता आणि शोध बार",
+    "bar alamat dan carian",
+    "adresse- og søkefelt",
+    "bara de adrese și de căutare",
+    "адресная строка и строка поиска",
+    "panel s adresou a vyhľadávací panel",
+    "naslovna in iskalna vrstica",
+    "трака за адресу и претрагу",
+    "adress- och sökfält",
+    "upau wa anwani na utafutaji",
+    "முகவரி மற்றும் தேடல் பட்டி",
+    "అడ్రస్ మరియు శోధన బార్",
+    "ที่อยู่และแถบค้นหา",
+    "adres ve arama çubuğu",
+    "адресний і пошуковий рядок",
+    "پتہ اور تلاش بار",
+    "search or enter address",
+];
 
 /// Document apps (macOS bundle ids), where Return in any text area starts a
 /// new line unless what is around it reads like a chat or a terminal. Exact
@@ -168,6 +225,18 @@ pub fn is_password(element: &Element) -> bool {
     element.role == PASSWORD_ROLE
 }
 
+/// What is in it is for nobody to see: a password, also one that its page shows, what is of a card, and a code that was
+/// sent to them.
+pub fn hides(element: &Element) -> bool {
+    let read = [&*element.title, &*element.label, &*element.placeholder];
+    let by_name = || Names::new(read, &element.help, [&element.id, ""]).hides().is_some();
+    let is_for_one = matches!(
+        element.role.as_str(),
+        "AXTextField" | "AXComboBox" | "field" | "combobox"
+    );
+    is_password(element) || element.hidden.is_some() || is_for_one && by_name()
+}
+
 /// Who gets the message that is written in this, when it says so.
 pub fn reader(field: &Element) -> Option<&str> {
     let mut names = field.names().into_iter().filter(|name| is_for_a_message(name));
@@ -184,10 +253,15 @@ pub fn takes_text(element: &Element) -> bool {
     is_text_input(element) || is_password(element)
 }
 
+/// A window, a page or a part of it, with whatever is in there. It is no list and nothing in one.
+pub fn is_place(element: &Element) -> bool {
+    PLACE_ROLES.contains(&element.role.as_str())
+}
+
 /// What Delete throws away when it has the keys: a mail, an event, a file, or
 /// the list they are selected in.
 pub(crate) fn is_item(element: &Element) -> bool {
-    !takes_text(element) && !PLACE_ROLES.contains(&element.role.as_str())
+    !takes_text(element) && !is_place(element)
 }
 
 /// It is one item, and its name says which. A list has a name, too, and what is
@@ -320,8 +394,9 @@ pub fn is_search(element: &Element) -> bool {
 }
 
 /// Return there searches or loads, it does not send.
-fn is_address_bar(element: &Element) -> bool {
-    let is_one_of = |names: &[&str], name| names.contains(&lower(name).as_str());
+pub(crate) fn is_address_bar(element: &Element) -> bool {
+    // Behind the Spanish name of Chrome's stands a blank.
+    let is_one_of = |names: &[&str], name: &str| names.contains(&lower(name.trim()).as_str());
     let mut names = element.names().into_iter();
     is_one_of(ADDRESS_BAR_IDS, &element.id) || names.any(|name| is_one_of(ADDRESS_BAR_NAMES, name))
 }
@@ -357,6 +432,8 @@ fn reads_like_a_chat(element: &Element) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use dardo_lines::clean;
+
     use super::*;
     use crate::testing::{element, line};
 
@@ -479,6 +556,13 @@ mod tests {
     }
 
     #[test]
+    fn the_names_of_address_bars_are_as_they_are_compared() {
+        for name in ADDRESS_BAR_NAMES {
+            assert_eq!(lower(&clean(name)), *name);
+        }
+    }
+
+    #[test]
     fn return_sends_a_field_that_neither_searches_nor_loads() {
         let placeholder = Element {
             placeholder: "Search or enter address".into(),
@@ -494,6 +578,13 @@ mod tests {
             // Windows and Linux have no search role, and a label is no proof.
             (element("field", "Search"), true),
             (element("AXTextField", "Address and search bar"), false),
+            // A blank behind the Spanish one, and a letter that nobody sees in the Telugu one: both are Chrome's.
+            (element("AXTextField", "Barra de direcciones y de búsqueda "), false),
+            (element("AXTextField", &clean("అడ్రస్\u{200c} మరియు శోధన బార్")), false),
+            (element("AXTextField", "Adresní a vyhledávací řádek"), false),
+            (element("AXTextField", "Γραμμή διευθύνσεων και αναζήτησης"), false),
+            (element("AXTextField", "Adres ve arama çubuğu"), false),
+            (element("AXTextField", "पता और सर्च बार"), false),
             (placeholder, false),
             (id, false),
             (element("AXTextField", "Email address"), true),

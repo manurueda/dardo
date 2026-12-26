@@ -69,6 +69,22 @@ pub fn agrees_to_send(words: &str) -> bool {
     AGREES.is(words)
 }
 
+/// All that they said is that they have done what only they could do: "ya está", "vale,
+/// hecho", "I've ticked it". "¿Ya está?" asks.
+pub fn says_done(words: &str) -> bool {
+    static DONE: LazyLock<Answer> = LazyLock::new(|| {
+        let others = tables::YES.iter().chain([&tables::GOES_ON, &tables::THANKS]);
+        Answer::of(tables::DONE, others, &rows::DONE)
+    });
+    !plain(words).contains('?') && DONE.is(words)
+}
+
+/// All that they said is that they do it now: "vale, voy", "no, espera", "one moment".
+pub fn is_at_it(words: &str) -> bool {
+    static AT_IT: LazyLock<Answer> = LazyLock::new(|| Answer::of(tables::AT_IT, [&tables::THANKS, &"no"], None));
+    AT_IT.is(words)
+}
+
 /// All that they said is thanks or praise, or "mm-hmm", which may be a cough: neither a
 /// yes nor a no.
 pub fn is_neither(words: &str) -> bool {
@@ -473,6 +489,9 @@ mod tests {
                 (row.no, [false, false, false, true, false]),
                 (row.stop, [false, false, false, true, false]),
                 (row.cancel, [false, false, false, true, false]),
+                (row.yes_to_all, [false; 5]),
+                (row.ask_no_more, [false; 5]),
+                (row.ask_first, [false; 5]),
             ] {
                 for way in cell.split('|') {
                     assert_eq!(is(way), means, "{:?}: {way}", row.language);

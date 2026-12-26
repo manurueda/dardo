@@ -4,7 +4,8 @@ use dardo_lines::apps::{is_browser, is_terminal_by_name};
 use dardo_lines::called::{Fit, fit};
 use dardo_lines::itself::{NAME, part_of};
 use dardo_lines::{Nth, Tab};
-use dardo_text::text::{len, split};
+use dardo_text::Language;
+use dardo_text::text::{len, lower, split};
 use dardo_text::unicode::{is_letter, lower_without_marks};
 
 use crate::Intent;
@@ -80,11 +81,35 @@ const PLACES: [&str; 9] = [
     "octavo|octava|eighth",
     "noveno|novena|ninth",
 ];
+/// One to nine, as those who speak the others that Dardo hears say them. Only for them: "um" is one in Portuguese, and in
+/// English a pause. What is a number to everybody, "drei" or "numero tre", is read by `in_english`. Left out is what is
+/// also a sigh or a small word, such as the Korean "이" and the Japanese "に".
+#[rustfmt::skip]
+const NUMBERS_OF: [(Language, [&str; 9]); 12] = [
+    (Language::French, ["un|une", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf"]),
+    (Language::German, ["eins", "zwei|zwo", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun"]),
+    (Language::Italian, ["uno|una", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove"]),
+    (Language::Portuguese, ["um|uma", "dois|duas", "três", "quatro", "cinco", "seis", "sete", "oito", "nove"]),
+    (Language::Dutch, ["een|één|eén", "twee", "drie", "vier", "vijf", "zes", "zeven", "acht", "negen"]),
+    (Language::Polish, ["jeden|jedna|jedno", "dwa|dwie", "trzy", "cztery", "pięć", "sześć", "siedem", "osiem",
+        "dziewięć"]),
+    (Language::Greek, ["ένα|μία|μια", "δύο|δυο", "τρία|τρεις", "τέσσερα|τέσσερις", "πέντε", "έξι", "επτά|εφτά",
+        "οκτώ|οχτώ", "εννέα|εννιά"]),
+    (Language::Arabic, ["واحد|واحدة|١", "اثنان|اثنين|إثنان|إثنين|٢", "ثلاثة|ثلاث|٣", "أربعة|أربع|اربعة|٤", "خمسة|خمس|٥",
+        "ستة|ست|٦", "سبعة|سبع|٧", "ثمانية|ثماني|ثمان|٨", "تسعة|تسع|٩"]),
+    (Language::Japanese, ["一|いち", "二", "三|さん", "四|よん", "五", "六|ろく", "七|なな", "八|はち", "九|きゅう"]),
+    (Language::Korean, ["하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉"]),
+    (Language::Chinese, ["一", "二|两|兩", "三", "四", "五", "六", "七", "八", "九"]),
+    (Language::Vietnamese, ["một", "hai", "ba", "bốn", "năm", "sáu", "bảy|bẩy", "tám", "chín"]),
+];
 /// More tabs than that nobody counts.
 const MOST: u8 = 40;
 /// In a browser the key for the ninth goes to the last one.
 const WITH_A_KEY: u8 = 8;
 const LAST: &str = "ultimo|ultima|last";
+
+/// Of a sentence, in all the languages that Dardo hears.
+const ENDS: [char; 8] = ['.', '!', '?', ';', '؟', '。', '！', '？'];
 
 /// Most often a part of the page or of the app in front.
 const SELDOM_MEANT: [&str; 8] = [
@@ -156,17 +181,22 @@ pub fn place_to_go_to(words: &[&str], said: &[&str], situation: &Situation) -> O
 
 /// "Dos", "la tres", "number four": each tab of the terminal has its number,
 /// whatever is in front. Said in passing it is heard as a question: "¿Tres?".
-pub fn number_alone(said: &str) -> Option<u8> {
-    let said = said.trim_start_matches('¿').trim_end_matches(['.', '!', '?']);
+/// `speaks`: what they speak beside English and Spanish.
+pub fn number_alone(said: &str, speaks: Option<Language>) -> Option<u8> {
+    let said = said.trim_start_matches('¿').trim_end_matches(ENDS);
     let low = lower_without_marks(said);
     let words = split(&low);
     let (number, before) = words.split_last()?;
     let ways = ["[el|la|al] [numero]", "a la [numero]", "[the] [number]"];
-    counted(number).filter(|_| fits_any(&ways, before))
+    let in_theirs = || {
+        let (_, numbers) = NUMBERS_OF.iter().find(|(language, _)| Some(*language) == speaks)?;
+        which(numbers, &lower(said))
+    };
+    counted(number).filter(|_| fits_any(&ways, before)).or_else(in_theirs)
 }
 
-/// "Vete al tap dos", "go to the second tab": of the window in front. "Terminal
-/// dos" is one of the terminal, whatever is in front.
+/// "Vete al tap dos", "go to the second tab", "the last tab": of the window in
+/// front. "Terminal dos" is one of the terminal, whatever is in front.
 pub fn numbered(words: &[&str], app: Option<&str>) -> Option<Intent> {
     let (number, before) = words.split_last()?;
     let of_the_terminal = [
@@ -190,6 +220,7 @@ pub fn numbered(words: &[&str], app: Option<&str>) -> Option<Intent> {
     let nth = match words {
         _ if fits_any(&by_number, before) => counted(number).map(Nth::At),
         [before @ .., place, "tab" | "tap" | "pestana"] if fits_any(&by_place, before) => placed(place),
+        _ if fits_any(&["[the] last tab", "[la|el] ultima|ultimo tab|tap|pestana"], words) => Some(Nth::Last),
         _ => None,
     }?;
     match app? {
@@ -198,12 +229,43 @@ pub fn numbered(words: &[&str], app: Option<&str>) -> Option<Intent> {
     }
 }
 
+/// "Vete a la tres", "go to the fourth": enough where the terminal is in front,
+/// whose tabs are called by their number. The ear also writes "vete la tres".
+pub fn numbered_there(words: &[&str], app: Option<&str>) -> Option<Intent> {
+    let by_number = [
+        "ve a|al|la|el [la|el] [numero]",
+        "cambia|pasa|salta|vuelve a|al [la|el] [numero]",
+        "go|switch|jump|change [back] to [number]",
+    ];
+    // Not "vuelve a la última": that may be the one where they were last.
+    let by_place = [
+        "ve a|al|la|el [la|el]",
+        "cambia|pasa|salta a|al [la|el]",
+        "go|switch|jump|change to the",
+    ];
+    let words = match words {
+        [bare @ .., "one"] if bare.last().is_some_and(|place| placed(place).is_some()) => bare,
+        _ => words,
+    };
+    let (nth, before) = words.split_last()?;
+    // "Go to seis" was said in another language, where it can be the time.
+    let is_spanish = NUMBERS.iter().any(|way| way.split('|').next() == Some(*nth));
+    let is_meant = !(is_spanish && matches!(before, ["go" | "switch" | "jump" | "change", ..]));
+    let number = counted(nth)
+        .map(Nth::At)
+        .filter(|_| is_meant && fits_any(&by_number, before));
+    let nth = number.or_else(|| placed(nth).filter(|_| fits_any(&by_place, before)))?;
+    app.is_some_and(is_terminal_by_name).then(|| in_the_terminal(nth))
+}
+
 /// "A la segunda", right after they went to another one, which was one of the
 /// terminal or of a browser.
 pub fn numbered_again(words: &[&str], of_the_terminal: bool) -> Option<Intent> {
     let place = match words {
         [before @ .., place, "one"] if fits("[go to] the", before) => place,
         [before @ .., place] if fits("[ve] a|al [la|el]", before) || fits("[go to] the", before) => place,
+        // All others by their place may be of something else.
+        [.., last] if fits("[la|el] ultima|ultimo", words) => last,
         _ => return None,
     };
     let nth = placed(place)?;

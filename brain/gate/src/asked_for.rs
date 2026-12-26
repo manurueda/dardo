@@ -17,7 +17,7 @@ use dardo_lines::{Element, itself};
 use dardo_text::tongue::Tongue;
 use regex::Regex;
 
-use crate::asks_first::asks_first;
+use crate::asks_first::{Questions, asks_nothing, questions};
 use crate::dictated::{self, Text};
 use crate::effect::{Effect, Effects};
 use crate::fields::{is_mail, is_search};
@@ -96,6 +96,13 @@ pub struct AskedFor {
     is_on_their_list: Option<bool>,
     /// That list goes on, and somebody else on it gets the next one by their yes.
     has_a_next: bool,
+    /// What was pressed to pay for it already, by its name, when nobody knows what came of
+    /// that. It can have none.
+    pressed: Option<String>,
+    /// They paid for it once already, as the model has read, and it was refused.
+    is_another_try: bool,
+    /// Something was pressed to pay for it already, whatever came of that.
+    is_after_a_payment: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -113,7 +120,7 @@ struct Wants {
     gives: bool,
     /// What they want to be another way in Dardo itself, in their words.
     itself: Vec<String>,
-    asks_first: bool,
+    questions: Questions,
     text: Text,
 }
 
@@ -121,11 +128,22 @@ impl AskedFor {
     /// In the user's own words, the last ones last, each time they spoke on a
     /// line of its own.
     pub fn in_words(words: &str) -> AskedFor {
-        let said = plain(words);
+        AskedFor::in_turns(&[(words, &Effects::new())])
+    }
+
+    /// The same, and with the words of each time that they spoke whatever [settled](Self::settles)
+    /// since.
+    pub fn in_turns(turns: &[(&str, &Effects)]) -> AskedFor {
         let mut wants = Wants::default();
-        for line in words.lines() {
-            wants.follow(line);
+        for (words, settled) in turns {
+            words.lines().for_each(|line| wants.follow(line));
+            if !settled.is_empty() {
+                wants.settles(settled);
+            }
         }
+        let words: Vec<&str> = turns.iter().map(|(words, _)| *words).collect();
+        let words = &*words.join("\n");
+        let said = plain(words);
         // "Yes" says it all, and what it is about is on the screen.
         if words.lines().last().is_some_and(approves) {
             wants.extend(Wants::all());
@@ -133,7 +151,7 @@ impl AskedFor {
             wants.stopped.clear();
             wants.text = Text::GoesOut;
         }
-        wants.asks_first = asks_first(words);
+        wants.questions = questions(words);
         AskedFor {
             wants,
             unsure: Wants::elsewhere(words),
@@ -218,7 +236,7 @@ impl AskedFor {
         }
         self.unsure.extend(Wants::elsewhere(words));
         self.said = format!("{}\n{said}", self.said);
-        self.wants.asks_first |= asks_first(words);
+        self.wants.questions = self.wants.questions.then(questions(words));
         words.lines().for_each(|line| self.tongue.hears(line));
     }
 
@@ -233,6 +251,9 @@ impl AskedFor {
         self.wants.itself.retain(|change| before.itself.contains(change));
         self.wants.by_return &= before.by_return;
         self.wants.text = before.text;
+        if self.wants.questions == Questions::None {
+            self.wants.questions = before.questions;
+        }
     }
 
     /// They want `more` as well, of whoever does this. What they do not want stays so
@@ -253,7 +274,7 @@ impl AskedFor {
         let wants = &mut self.wants;
         wants.refused.append(&mut more.refused);
         wants.stopped.append(&mut more.stopped);
-        wants.asks_first |= more.asks_first;
+        wants.questions = wants.questions.then(more.questions);
         if more.text != Text::Unsaid {
             wants.text = take(&mut more.text);
         }
@@ -273,6 +294,27 @@ impl AskedFor {
     /// Whether somebody on that list is next, also when the one before is not ticked yet.
     pub fn with_a_next(mut self, has_a_next: bool) -> AskedFor {
         self.has_a_next = has_a_next;
+        self
+    }
+
+    /// `pressed`: the name of what was pressed to pay for this, when nobody knows what came of
+    /// it. Then nothing pays until they say so, whatever they had asked for.
+    pub fn with_a_payment(mut self, pressed: Option<String>) -> AskedFor {
+        self.pressed = pressed;
+        self
+    }
+
+    /// `is_one`: something was pressed to pay for this, and the model has read that it was refused. It can be wrong
+    /// about that, so the next one waits for a yes, too.
+    pub fn with_another_try(mut self, is_one: bool) -> AskedFor {
+        self.is_another_try = is_one;
+        self
+    }
+
+    /// `is_one`: something was pressed to pay for this, also if it looks like a step on the way to what came after it.
+    /// Where it stands now, "Try again" pays.
+    pub fn after_a_payment(mut self, is_one: bool) -> AskedFor {
+        self.is_after_a_payment = is_one;
         self
     }
 
@@ -312,9 +354,24 @@ impl AskedFor {
         self.is_theirs.then_some(&self.wants.effects)
     }
 
-    /// They spoke of money that has to go out.
+    /// They spoke of money that has to go out, and nothing was pressed for it yet.
     pub(crate) fn pays(&self) -> bool {
-        self.effects().is_some_and(|wants| wants.contains(&Effect::Pays))
+        !self.may_be_paid() && self.effects().is_some_and(|wants| wants.contains(&Effect::Pays))
+    }
+
+    /// Something was pressed to pay for it. Nobody knows what came of that, or the model has read that it was refused.
+    pub(crate) fn may_be_paid(&self) -> bool {
+        self.pressed.is_some() || self.is_another_try
+    }
+
+    /// See [`after_a_payment`](Self::after_a_payment).
+    pub(crate) fn is_after_a_payment(&self) -> bool {
+        self.is_after_a_payment || self.may_be_paid()
+    }
+
+    /// See [`with_a_payment`](Self::with_a_payment).
+    pub(crate) fn pressed(&self) -> Option<&str> {
+        self.pressed.as_deref()
     }
 
     /// The request is for something that costs, whoever wrote it. That is no yes to it.
@@ -450,7 +507,7 @@ impl AskedFor {
 
     /// What becomes of a text that they dictated.
     pub(crate) fn text(&self) -> &Text {
-        match self.wants.asks_first {
+        match self.asks_first() {
             // They are asked about that.
             true => &Text::GoesOut,
             false => &self.wants.text,
@@ -473,7 +530,13 @@ impl AskedFor {
 
     /// They want to be asked before any of it is done.
     pub fn asks_first(&self) -> bool {
-        self.wants.asks_first
+        self.wants.questions == Questions::First
+    }
+
+    /// They want no more questions about it: "yes to all". Of money and of whatever another
+    /// program wants they hear all the same.
+    pub fn asks_nothing(&self) -> bool {
+        self.is_theirs && self.wants.questions == Questions::None
     }
 
     /// Nothing that they said is against sending something just like that.
@@ -482,10 +545,58 @@ impl AskedFor {
     }
 
     /// What they said against doing it just like that.
-    pub(crate) fn objects(&self, does: Option<&Effects>) -> Option<&'static str> {
-        match self.wants.refuses(does) {
-            true => Some("the user said not to"),
-            false => self.wants.asks_first.then_some("the user wants to be asked first"),
+    pub(crate) fn objects(&self, does: Option<&Effects>) -> Option<Objection> {
+        let (wants, pays) = (&self.wants, Effect::Pays);
+        // When nobody knows what it does, it may be anything.
+        let is_in = |these: &Effects| match does {
+            Some(does) => !does.is_disjoint(these),
+            None => !these.is_empty(),
+        };
+        // What goes out may be the money.
+        let may_pay = does.is_none_or(|does| does.contains(&pays) || does.contains(&Effect::Sends));
+        if may_pay && wants.refused.contains(&pays) {
+            return Some(Objection::NoMoney);
+        }
+        if self.asks_first() {
+            return Some(Objection::AsksFirst);
+        }
+        if is_in(&wants.refused) {
+            return Some(Objection::SaidNot);
+        }
+        is_in(&wants.stopped).then_some(Objection::Waits)
+    }
+
+    /// They said not to do that, or to wait.
+    pub(crate) fn refuses(&self, does: Option<&Effects>) -> bool {
+        self.objects(does)
+            .is_some_and(|objection| objection != Objection::AsksFirst)
+    }
+
+    /// They said yes to something that does this, or whoever wrote it looks at it a second
+    /// time: what they had said against that is in its way no longer, and a "wait" that named
+    /// nothing is over. Only what they said of money stays.
+    pub fn settles(&mut self, does: &Effects) {
+        self.wants.settles(does);
+    }
+}
+
+/// Why something waits that they may want.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Objection {
+    /// "Fill the cart, but don't order it", and this may be what orders it.
+    NoMoney,
+    /// "Don't send it yet": they named it.
+    SaidNot,
+    /// "No, wait": that was to whatever went on then.
+    Waits,
+    AsksFirst,
+}
+
+impl Objection {
+    pub(crate) fn why(self) -> &'static str {
+        match self {
+            Objection::NoMoney | Objection::SaidNot | Objection::Waits => "the user said not to",
+            Objection::AsksFirst => "the user wants to be asked first",
         }
     }
 }
@@ -553,14 +664,11 @@ impl Wants {
         &self.refused | &self.stopped
     }
 
-    fn refuses(&self, does: Option<&Effects>) -> bool {
-        let refused = self.all_refused();
-        let Some(does) = does else {
-            return !refused.is_empty();
-        };
-        // What goes out may be the money.
-        let may_pay = does.contains(&Effect::Sends) && self.refused.contains(&Effect::Pays);
-        may_pay || !does.is_disjoint(&refused)
+    /// See [`AskedFor::settles`].
+    fn settles(&mut self, does: &Effects) {
+        self.stopped.clear();
+        self.refused
+            .retain(|effect| *effect == Effect::Pays || !does.contains(effect));
     }
 
     /// What they said not to do stays that way.
@@ -593,6 +701,10 @@ impl Wants {
         let line = &*DECIMAL.replace_all(line, "$1$2");
         let mut both = Both::default();
         let (is_no, mut nothing) = (says_no(said), false);
+        if asks_nothing(said) {
+            // The "wait" is over. What they named stays as they said it.
+            self.stopped.clear();
+        }
         let text = Text::read(line);
         // What they dictate asks for nothing.
         let is_in_itself = IN_ITSELF.is_match(line) && !matches!(text, Text::Stays(_));
@@ -787,7 +899,7 @@ pub fn only_refuses(words: &str) -> bool {
     clauses.peek().is_some()
         && clauses.all(|clause| {
             let wants = AskedFor::in_words(clause).wants;
-            wants.is_nothing() && wants.refuses(None)
+            wants.is_nothing() && !wants.all_refused().is_empty()
         })
 }
 
@@ -800,6 +912,13 @@ pub fn names_what_not(words: &str) -> bool {
 pub fn refers_back(words: &str) -> bool {
     static BACK: LazyLock<Regex> = LazyLock::new(|| word(&[tables::REFERS_BACK]));
     BACK.is_match(&plain(words))
+}
+
+/// "Paga las que faltan": some of what they asked for before may be done. "Read the rest of it" says that, too, so it is
+/// not enough to let anything go that they want no more.
+pub fn is_for_the_rest(words: &str) -> bool {
+    static REST: LazyLock<Regex> = LazyLock::new(|| word(&[tables::THE_REST]));
+    REST.is_match(&plain(words))
 }
 
 #[cfg(test)]

@@ -87,6 +87,21 @@ async fn a_line_says_that_what_it_opens_was_open_already() {
     );
 }
 
+/// The box looked empty, and it picked again.
+#[tokio::test(start_paused = true)]
+async fn a_line_says_what_the_list_says_after_it() {
+    let world = World::new(settings());
+    world.hands.chosen.set(Some("Send \"news\""));
+    let log = on(&world, &["click 40 60", "click 40 60"]).await;
+    assert_eq!(
+        log,
+        [
+            "click 40 60 (ok, and the list says \"Send \\\"news\\\"\" now, whatever the picture shows)",
+            "click 40 60 (ok)"
+        ]
+    );
+}
+
 /// It looked for the card in its next picture, and showed it once more.
 #[tokio::test(start_paused = true)]
 async fn a_line_says_that_no_picture_has_what_it_shows() {
@@ -285,6 +300,46 @@ async fn a_text_for_what_may_take_none_needs_a_look() {
     }
 }
 
+/// A drawing program in a browser opens the field for a width with the click on it, and says so when the text is in it.
+#[tokio::test(start_paused = true)]
+async fn a_field_that_a_click_opened_may_say_so_late() {
+    let (page, table) = (keys("AXGroup", None), keys("AXTable", None));
+    let field = |value: &str| {
+        let element = element("AXTextField", "W");
+        let value = value.into();
+        Some(Arc::new(Element { value, ..element }))
+    };
+    for (before, after, comes_ms, runs, within_ms) in [
+        (&page, field("390"), 100, true, 100..200),
+        // Whatever else stands in it.
+        (&page, field("390 px"), 220, true, 220..320),
+        // It has the keys, and the text went somewhere else.
+        (&page, field("100"), 100, false, 300..400),
+        (&page, field("390"), 900, false, 300..400),
+        // In a list nothing opens.
+        (&table, field("390"), 100, false, 0..60),
+    ] {
+        let world = in_mode(Mode::Drive);
+        world.hands.keys.replace(before.clone());
+        let (hands, told) = (world.hands.clone(), format!("{after:?}"));
+        let start = Instant::now();
+        let runner = world.runner();
+        let lines = ["type \"390\"", "press tab"].map(str::to_owned);
+        let act = async {
+            tokio::task::spawn_local(async move {
+                sleep(Duration::from_millis(comes_ms)).await;
+                hands.keys.replace(after);
+            });
+            let log = runner.act(&lines).await.unwrap();
+            (log, start.elapsed().as_millis() as u64)
+        };
+        let (log, waited) = LocalSet::new().run_until(act).await;
+        assert_eq!(log.len(), if runs { 2 } else { 1 }, "{told} {log:?}");
+        assert_eq!(log[0].to_string().contains("(error: not_seen: "), !runs, "{log:?}");
+        assert!(within_ms.contains(&waited), "{waited} ms for {told}");
+    }
+}
+
 /// A click for a menu went to another chat.
 #[tokio::test(start_paused = true)]
 async fn a_message_is_not_for_a_stranger() {
@@ -380,6 +435,33 @@ async fn the_model_looks_once_before_anybody_gets_a_message_twice() {
             .await;
         assert!(world.user.asked.borrow().is_empty(), "nobody is asked about it");
     }
+}
+
+/// It was pressed, and the page takes its time.
+#[tokio::test(start_paused = true)]
+async fn the_model_looks_once_before_anybody_pays_twice() {
+    let world = World::new(settings());
+    world.hands.there.replace(Some(element("AXButton", "Pay").into()));
+    world.hands.may_be_paid.set(true);
+    let runner = world.runner();
+    let act = |lines: &[&str]| {
+        let lines: Vec<String> = lines.iter().map(|line| line.to_string()).collect();
+        let runner = runner.clone();
+        async move { runner.act(&lines).await.unwrap() }
+    };
+    LocalSet::new()
+        .run_until(async {
+            let log = act(&["click 10 10", "say \"Paid.\""]).await;
+            assert!(log.iter().all(|line| !line.ran()), "{log:?}");
+            let news = runner.story.take_news().concat();
+            assert!(news.contains("click 10 10 refused, and nothing was pressed"), "{news}");
+            assert!(world.user.asked.borrow().is_empty(), "nobody is asked about it");
+            assert_eq!(runner.halt.stopped(), None, "it may go on from there");
+            let log = act(&["click 10 10"]).await;
+            assert!(log.last().unwrap().ran(), "it was told once: {log:?}");
+        })
+        .await;
+    assert_eq!(world.hands.paid.borrow()[..], ["click 10 10"]);
 }
 
 #[tokio::test(start_paused = true)]
