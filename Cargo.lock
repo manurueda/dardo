@@ -1084,8 +1084,10 @@ name = "dardo-undo"
 version = "0.0.0"
 dependencies = [
  "dardo-lines",
+ "dardo-text",
  "futures-util",
  "serde",
+ "serde_json",
 ]
 
 [[package]]

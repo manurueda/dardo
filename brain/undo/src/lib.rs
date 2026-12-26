@@ -15,7 +15,7 @@ mod taken;
 mod way;
 
 use dardo_lines::LineId;
-use futures_util::future::LocalBoxFuture;
+use futures_util::future::{LocalBoxFuture, ready};
 
 pub use computer::{Computer, Look};
 pub use due::{Due, due};
@@ -30,4 +30,11 @@ pub trait TakesBack {
     /// All that these lines did, the last one first. The answer has one for each
     /// thing.
     fn take_back<'a>(&'a self, lines: &'a [LineId]) -> LocalBoxFuture<'a, Vec<Taken>>;
+
+    /// The same once all that they asked for is over: "undo" can be about what they
+    /// did themselves since then. `None`: they have pressed something since the last of
+    /// these lines, or nobody can tell, and nothing was done.
+    fn take_back_untouched<'a>(&'a self, _lines: &'a [LineId]) -> LocalBoxFuture<'a, Option<Vec<Taken>>> {
+        Box::pin(ready(None))
+    }
 }
