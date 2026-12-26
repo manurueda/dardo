@@ -6,10 +6,10 @@ Alle Texte des README und seiner Bilder. So ändert man sie: [docs/readme/README
 Dardo
 
 ## top.headline
-So bedienst du deinen Mac<br>mit beiden Händen an der Kaffeetasse
+Kostenlose Alternative zu Skydive,<br>komplett Open Source, in Rust geschrieben
 
 ## top.subtitle
-Sag deinem Mac, was er tun soll. Er schaut auf den Bildschirm, klickt, tippt und prüft, ob es geklappt hat.
+Dardo ist ein Agent für deinen Computer, den du per Sprache steuerst.
 
 ## badge.tests
 Mehr als 4.400 Tests, alle bestanden
@@ -36,7 +36,7 @@ MIT-Lizenz
 So sieht Dardo auf einem Mac aus. Die anderen Apps sind erfunden. Eine Aufnahme ohne Schnitt, mit laufender Uhr, kommt als Nächstes.
 
 ## what.text
-Dardo ist ein Open-Source-Agent für deinen Computer, mit dem du redest. Er hört dich über eine Spracherkennung, die auf deinem eigenen Mac läuft, und er denkt mit dem Claude- oder ChatGPT-Abo, das du schon hast, oder mit deinem eigenen Modell.
+Dardo hört dich über eine Spracherkennung, die auf deinem eigenen Mac läuft, und er denkt mit dem Claude- oder ChatGPT-Abo, das du schon hast, oder mit deinem eigenen Modell.
 
 Angefangen hat Dardo als [Freefall von Walid Boulanouar](https://github.com/walidboulanouar/freefall), und er ist eine unabhängige Neufassung davon in Rust: ein einziges Programm mit 44 MB statt einer Swift-App mit einem Python-Programm daneben. [Was anders ist]({root}DIFFERENCES.md) (auf Englisch).
 

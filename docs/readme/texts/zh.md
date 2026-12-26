@@ -6,10 +6,10 @@ README 和图片里的每一个字都在这里。怎么改，请看 [docs/readme
 Dardo
 
 ## top.headline
-双手捧着咖啡<br>怎么用 Mac？
+免费的 Skydive 替代品<br>完全开源，用 Rust 编写
 
 ## top.subtitle
-想做什么，跟 Mac 说一声就行。它看屏幕、点鼠标、打字，做完再检查一遍成没成。
+Dardo 是一个电脑智能体，你跟它说话就行。
 
 ## badge.tests
 4,400 多项测试，全部通过
@@ -36,7 +36,7 @@ MIT 许可证
 Dardo 在 Mac 上就是这个样子，其他应用都是虚构的。一镜到底、带着时钟的录屏随后就来。
 
 ## what.text
-Dardo 是一个开源的电脑智能体，你跟它说话就行。听你说话，靠的是你自己 Mac 上的语音模型；动脑子，靠的是你已有的 Claude 或 ChatGPT 订阅，或者你自己的模型。
+Dardo 听你说话，靠的是你自己 Mac 上的语音模型；动脑子，靠的是你已有的 Claude 或 ChatGPT 订阅，或者你自己的模型。
 
 Dardo 是从 [Walid Boulanouar 的 Freefall](https://github.com/walidboulanouar/freefall) 起步的，用 Rust 独立重写：原来是一个 Swift 应用，旁边还跑着一个 Python 程序，现在只有一个 44 MB 的程序。[有什么不同]({root}DIFFERENCES.md)（英文）。
 

@@ -311,7 +311,7 @@ impl Secrets {
     /// The keys go somewhere in this page: to any of its password fields, for all that is known. It does no harm while
     /// a check says where all of them are, and each is hidden. A page to sign in where nobody has clicked yet is such a
     /// page, and held every picture for as long as it was in front. Whoever has a password there may have the number of
-    /// a card, too, so its app is looked through first.
+    /// a card, too, so its app is looked through first. Nobody can do that while it is not known which app is in front.
     fn passwords_in(
         &mut self,
         page: Handle,
@@ -344,7 +344,9 @@ impl Secrets {
                 .is_some_and(|scan| scan.app == app && scan.begun >= came)
         };
         match known.last.as_ref().filter(|(_, at)| now.duration_since(*at) < GOOD) {
-            Some((Page::Known(fields), _)) if !fields.is_empty() && !front.is_none_or(looked) => Err(Hold::PageUnknown),
+            Some((Page::Known(fields), _)) if !fields.is_empty() && !front.is_some_and(looked) => {
+                Err(Hold::PageUnknown)
+            }
             Some((Page::Known(fields), _)) => Ok(fields.clone()),
             Some((Page::TooLarge, _)) => Err(Hold::PageTooLarge),
             Some((Page::Unknown, _)) | None => Err(Hold::PageUnknown),
@@ -606,6 +608,21 @@ mod tests {
         let (nobody, now) = (Scope::Screen { front: None }, Instant::now());
         assert_eq!(secrets.verdict(nobody, &[], now, now, &mut looker), Ok(vec![FOCUSED]));
         assert!(looker.given_out().is_empty());
+    }
+
+    #[test]
+    fn a_page_with_a_password_is_not_seen_while_nobody_knows_which_app_is_in_front() {
+        let (mut secrets, mut looker, page) = (Secrets::default(), FakeLooker::default(), page("sign in"));
+        looker.focus = Focus::Page(page.clone());
+        let (nobody, now) = (Scope::Screen { front: None }, Instant::now());
+        for (found, verdict) in [
+            (Page::Known(vec![FOCUSED]), Err(Hold::PageUnknown)),
+            (clean(), Ok(vec![])),
+        ] {
+            let _ = secrets.verdict(nobody, &[], now, now, &mut looker);
+            secrets.learn(Found::InPage(page.clone(), found), now);
+            assert_eq!(secrets.verdict(nobody, &[], now, now, &mut looker), verdict);
+        }
     }
 
     #[test]

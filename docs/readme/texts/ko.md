@@ -6,10 +6,10 @@ README와 그 그림에 나오는 말이 모두 여기 있어요. 바꾸는 방�
 Dardo
 
 ## top.headline
-커피잔을 두 손으로 감싼 채<br>Mac을 쓰는 방법
+Skydive를 대신할 무료 앱,<br>전부 오픈 소스, Rust로 만들었어요
 
 ## top.subtitle
-Mac에게 할 일을 말해 보세요. 화면을 보고, 클릭하고, 글자를 입력하고, 제대로 됐는지까지 확인해요.
+Dardo는 말로 시키는 컴퓨터 에이전트예요.
 
 ## badge.tests
 4,400개가 넘는 테스트, 모두 통과
@@ -36,7 +36,7 @@ MIT 라이선스
 Mac에서 Dardo는 이렇게 보여요. 다른 앱은 지어낸 거예요. 시계를 켜 놓고 한 번에 찍은 녹화는 이어서 올릴게요.
 
 ## what.text
-Dardo는 말로 시키는 오픈 소스 컴퓨터 에이전트예요. 말은 Mac 안에서 돌아가는 음성 모델이 알아듣고, 생각은 이미 쓰고 있는 Claude나 ChatGPT 요금제로 해요. 직접 마련한 모델을 써도 돼요.
+말은 Mac 안에서 돌아가는 음성 모델이 알아듣고, 생각은 이미 쓰고 있는 Claude나 ChatGPT 요금제로 해요. 직접 마련한 모델을 써도 돼요.
 
 Dardo는 [Walid Boulanouar의 Freefall](https://github.com/walidboulanouar/freefall)에서 출발했고, 그걸 Rust로 따로 다시 쓴 프로그램이에요. Swift 앱 옆에서 Python 프로그램이 돌아가던 것이 44MB짜리 프로그램 하나가 됐어요. [무엇이 다른지 보기]({root}DIFFERENCES.md)(영어).
 

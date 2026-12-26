@@ -4,9 +4,9 @@
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/logo-dark.webp"><img src="assets/readme/en/logo-light.webp" alt="Dardo" width="256"></picture></p>
 
-<h1 align="center">How to run your Mac<br>with both hands around a cup of coffee</h1>
+<h1 align="center">Free Skydive alternative,<br>fully open source, built in Rust</h1>
 
-<p align="center">Tell your Mac what to do. It looks at the screen, clicks, types, and checks that it worked.</p>
+<p align="center">Dardo is an agent for your computer that you control by talking.</p>
 
 <p align="center">
   <a href="docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-4%2C400%2B%20passing-2ea44f" alt="More than 4,400 tests, all passing"></a>
@@ -23,7 +23,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 <p align="center"><sub>This is how Dardo looks on a Mac. The other apps are made up. A recording in one take, with a clock, comes next.</sub></p>
 
-Dardo is an open-source agent for your computer that you talk to. It hears you with a speech model on your own Mac, and it thinks with the Claude or ChatGPT plan you already have, or with a model of your own.
+Dardo hears you with a speech model on your own Mac, and it thinks with the Claude or ChatGPT plan you already have, or with a model of your own.
 
 Dardo began as [Freefall by Walid Boulanouar](https://github.com/walidboulanouar/freefall), and is an independent rewrite of it in Rust: one program of 44 MB in place of a Swift app with a Python program beside it. [What is different](DIFFERENCES.md).
 

@@ -260,6 +260,32 @@ mod tests {
         assert_eq!(ok.in_dialog.as_deref(), Some("Delete report? This cannot be undone."));
     }
 
+    /// What it costs may stand behind all that was read.
+    #[test]
+    fn a_dialog_that_was_not_read_to_its_end_says_so() {
+        let dialog = |labels: usize, others: &[&str]| {
+            let mut bus = FakeBus::fixture();
+            let labels: Vec<String> = (0..labels).map(|n| format!("/ask/{n}")).collect();
+            for path in &labels {
+                bus.put(path, LABEL, "Save card.", [160, 160, 150, 20], &[]);
+            }
+            bus.put("/ask/ok", BUTTON, "OK", [160, 200, 60, 20], &[]);
+            let inside: Vec<&str> = labels
+                .iter()
+                .map(String::as_str)
+                .chain(others.iter().copied())
+                .collect();
+            bus.put("/ask", ROLE_DIALOG, "Card", [150, 150, 200, 100], &inside);
+            bus.show("/ask");
+            click(&mut bus, [170, 210]).unwrap().in_dialog
+        };
+        assert_eq!(dialog(79, &["/ask/ok"]).as_deref(), Some("Card Save card."));
+        assert_eq!(dialog(80, &["/ask/ok"]).as_deref(), Some("Card Save card.…"));
+        assert_eq!(dialog(500, &["/ask/ok"]).as_deref(), Some("Card Save card.…"));
+        let with_one_that_is_gone = dialog(1, &["/ask/ok", "/ask/gone"]);
+        assert_eq!(with_one_that_is_gone.as_deref(), Some("Card Save card.…"));
+    }
+
     #[test]
     fn a_button_without_a_name_goes_by_the_group_it_is_in() {
         for (group, told) in [("Delete the project", Some("Delete the project")), ("", None)] {
