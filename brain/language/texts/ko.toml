@@ -1603,6 +1603,12 @@ yesterday = "{number}, 어제"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.0"]
+# en: Dardo’s windows in 50 languages: choose yours in General
+new.languages.does = "Dardo를 50개 언어로 볼 수 있어요. “일반”에서 골라 보세요"
+# en: “Yes to all” works in all 14 languages that it hears
+better.yes_to_all = "“전부 다 해도 돼”는 Dardo가 듣는 14개 언어 모두에서 통해요"
+
 [news."0.4.89"]
 # en: Claude no longer sees cards or passwords in windows behind
 better.no_secrets_behind = "뒤에 있는 창의 카드 번호와 비밀번호도 이제 Claude에게 보이지 않아요"

@@ -1497,6 +1497,13 @@ today = "{number}, today"
 yesterday = "{number}, yesterday"
 dated = "{number}, {date}"
 
+[news."0.5.0"]
+date = 2026-12-26
+# The words in its windows and on its cards, not what it hears. "General" is the page of the settings: `general` in [window].
+new.languages.does = "Dardo’s windows in 50 languages: choose yours in General"
+# What they say: `yes_to_all` of 0.4.83. In a language that Dardo doesn't hear they say it in English.
+better.yes_to_all = "“Yes to all” works in all 14 languages that it hears"
+
 [news."0.4.89"]
 date = 2026-12-26
 # As `sees_no_secrets` of 0.4.88, and now also in the windows behind the one that they use.

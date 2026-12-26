@@ -1640,6 +1640,12 @@ yesterday = "{number}, ഇന്നലെ"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.0"]
+# en: Dardo’s windows in 50 languages: choose yours in General
+new.languages.does = "Dardo 50 ഭാഷകളിൽ: “പൊതുവായവ” പേജിൽ തിരഞ്ഞെടുക്കൂ"
+# en: “Yes to all” works in all 14 languages that it hears
+better.yes_to_all = "Dardo കേൾക്കുന്ന 14 ഭാഷകളിലും “Yes to all” പ്രവർത്തിക്കും"
+
 [news."0.4.89"]
 # en: Claude no longer sees cards or passwords in windows behind
 better.no_secrets_behind = "പിന്നിലെ വിൻഡോയിലും കാർഡും പാസ്‌വേഡും Claude കാണില്ല"

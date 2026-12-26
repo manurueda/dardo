@@ -1640,6 +1640,12 @@ yesterday = "{number}, నిన్న"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.0"]
+# en: Dardo’s windows in 50 languages: choose yours in General
+new.languages.does = "50 భాషల్లో Dardo: “సాధారణం”లో మీ భాషను ఎంచుకోండి"
+# en: “Yes to all” works in all 14 languages that it hears
+better.yes_to_all = "Dardo వినే 14 భాషలన్నింటిలో “Yes to all” పనిచేస్తుంది"
+
 [news."0.4.89"]
 # en: Claude no longer sees cards or passwords in windows behind
 better.no_secrets_behind = "వెనుక విండోలలోనూ కార్డ్ నంబర్లు, పాస్‌వర్డ్‌లు Claudeకు కనిపించవు"
