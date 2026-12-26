@@ -4,6 +4,7 @@
 use std::sync::{Arc, LazyLock};
 
 use dardo_lines::{Command, Deed, Element, Hold, Verb};
+use dardo_protocol::NotDone;
 use dardo_text::pattern::IGNORE_CASE;
 use dardo_text::unicode::lower_without_marks;
 use regex::Regex;
@@ -51,7 +52,7 @@ pub(crate) fn judge(cmd: &Command, elements: &[Arc<Element>]) -> Option<Verdict>
     presses(cmd).then(|| Verdict {
         target: Some(Arc::clone(on)),
         unasked: true,
-        ..Verdict::deny(LEAVE_IT)
+        ..Verdict::deny(NotDone::OnlyTheirs.saying(LEAVE_IT))
     })
 }
 
@@ -92,7 +93,8 @@ mod tests {
     use crate::testing::{element, line};
 
     fn is_refused(text: &str, on: &Element) -> bool {
-        judge(&line(text), &[Arc::new(on.clone())]).is_some_and(|verdict| verdict.unasked)
+        let is_theirs = |verdict: Verdict| NotDone::of(&verdict.reason) == Some(NotDone::OnlyTheirs) && verdict.unasked;
+        judge(&line(text), &[Arc::new(on.clone())]).is_some_and(is_theirs)
     }
 
     #[test]

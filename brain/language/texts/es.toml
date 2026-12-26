@@ -1317,6 +1317,8 @@ nothing_asks = "ninguna app pregunta nada"
 another_app = "esta sesión solo trabaja en su app"
 # en: that place is covered, or outside of the app
 covered = "ese sitio está tapado, o fuera de la app"
+# en: only you can do that
+only_you = "eso solo lo puedes hacer tú"
 # en: it did not open
 did_not_open = "no se ha abierto"
 # en: check the link or mail address

@@ -539,6 +539,9 @@ fn says_why_nothing_happened() {
             "Guide mode never acts; switch to Background or Drive to run it",
         ),
         ("bad_command: that key is never sent", "that key is never sent"),
+        ("only_theirs: tell them that they can copy it", "only you can do that"),
+        ("refused: only_theirs: leave it to them", "only you can do that"),
+        ("skipped: interrupted", "interrupted"),
         ("blocked by the safety gate", "blocked by the safety gate"),
         ("set OPENAI_API_KEY", "set OPENAI_API_KEY"),
         // An app of another version.
