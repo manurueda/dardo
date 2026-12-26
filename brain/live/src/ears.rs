@@ -8,6 +8,11 @@
 //! pause. Anything else ends there, and what follows is something new: with
 //! music in the room, or somebody on the telephone, they may never seem to
 //! finish.
+//!
+//! Whoever wants each sentence as soon as it ends gets it from the same words:
+//! nothing is transcribed for that, and nothing else comes sooner or later.
+
+mod by_sentence;
 
 use std::cell::Cell;
 use std::collections::VecDeque;
@@ -25,6 +30,9 @@ use dardo_speech::{OnePhrase, Pause, PauseWatch, Vad, Voice, clean_transcript, j
 use dardo_text::tongue::Tongue;
 use tokio::time::Instant;
 
+use crate::sentences::Change;
+use by_sentence::{BySentence, Talked};
+
 /// So many samples at most are transcribed at once: the words are wanted in the
 /// pause that follows them.
 const PART: usize = 20 * RATE as usize;
@@ -41,6 +49,12 @@ const LAST: usize = 2 * BEFORE;
 /// Quiet for so long, they have paused. Between two words that belong together
 /// there is hardly ever more (measured).
 const PAUSES: Duration = Duration::from_millis(120);
+/// So long a sentence waits that can be over. It is told with the words of the
+/// pause: whoever has them can begin with it.
+const WHOLE: Duration = PAUSES;
+/// The same when it ends in a number or in a name. People stop for a moment before
+/// the next digit or the surname, and what was told too soon is to be replaced.
+const MAY_GO_ON: Duration = Duration::from_millis(300);
 
 /// So long people look for the next word, in the middle of a sentence.
 const THINKS: Duration = Duration::from_secs(2);
@@ -56,10 +70,8 @@ pub enum Heard {
     Done,
     /// One sentence of it, as soon as it is known: after `Talking`, before
     /// `Done`.
-    #[expect(dead_code)]
     Sentence(Sentence),
     /// They went on, and this one stays as it was told.
-    #[expect(dead_code)]
     Stands(u64),
 }
 
@@ -82,19 +94,26 @@ pub struct Ears {
     /// Whether a text to write begins with these words.
     is_dictation: Box<dyn Fn(&str) -> bool>,
     /// What they say is long: all of it until the end of this part.
-    part: Option<Job<Words>>,
+    part: Option<(Job<Words>, Talked)>,
     /// The words of the last part. Its end is in `vad`, too.
     before: Option<String>,
     /// They paused, and what they said until then is or was transcribed.
     paused: bool,
     coming: VecDeque<Coming>,
+    /// Each sentence is told, too.
+    by_sentence: Option<BySentence>,
 }
 
 type Words = Result<String, SpeechError>;
 
+/// With the words comes when they talked until then, if that is for somebody.
 enum Coming {
     Ready(Heard),
-    Words(Job<Words>),
+    /// A sentence of the words that follow, which is over.
+    Change(Change),
+    Words(Job<Words>, Talked),
+    /// The words are there, and nobody has looked for sentences in them.
+    Known(Words, Talked),
 }
 
 impl Ears {
@@ -105,8 +124,8 @@ impl Ears {
         phrases: Phrases,
         silence: Duration,
         is_dictation: impl Fn(&str) -> bool + 'static,
-        _tongue: Tongue,
-        _by_sentence: Option<Rc<Cell<u64>>>,
+        tongue: Tongue,
+        by_sentence: Option<Rc<Cell<u64>>>,
     ) -> Ears {
         Ears {
             is_patient: false,
@@ -123,6 +142,7 @@ impl Ears {
             before: None,
             paused: false,
             coming: VecDeque::new(),
+            by_sentence: by_sentence.map(|count| BySentence::new(count, tongue)),
         }
     }
 
@@ -141,6 +161,9 @@ impl Ears {
                 self.watch = Some(watch);
                 self.before = None;
                 self.paused = false;
+                if let Some(by) = &mut self.by_sentence {
+                    by.begins(self.vad.utterance().len());
+                }
             }
             Some(Voice::Ended(rest)) => {
                 self.part = None;
@@ -148,7 +171,7 @@ impl Ears {
                     return;
                 }
                 if !take(&mut self.paused) {
-                    self.quiet_since = Instant::now();
+                    self.falls_silent(Instant::now());
                     self.transcribe(rest);
                 }
                 self.is_over();
@@ -159,27 +182,52 @@ impl Ears {
                 match pause {
                     Some(Pause::Began) => {
                         let quiet = self.watch.as_ref().map(PauseWatch::quiet).unwrap_or_default();
-                        self.quiet_since = Instant::now() - quiet;
+                        self.falls_silent(Instant::now() - quiet);
                         self.went_on();
                         self.transcribe(self.vad.utterance().into());
                         self.paused = true;
                     }
-                    Some(Pause::Broken) => self.went_on(),
+                    Some(Pause::Broken) => {
+                        self.went_on();
+                        if let Some(by) = &mut self.by_sentence {
+                            by.goes_on();
+                        }
+                    }
                     None => {}
                 }
                 if self.watch.is_some()
                     && self.part.is_none()
                     && let Some(part) = self.vad.utterance().get(..PART)
                 {
-                    self.part = Some(self.words(part.into()));
+                    let words = self.words(part.into());
+                    if !self.paused {
+                        // Only of this part: they talk on.
+                        self.falls_silent(Instant::now());
+                    }
                     self.quiet_since = Instant::now();
+                    self.part = Some((words, self.talked()));
                 }
             }
         }
     }
 
+    /// Of what they said until now, their last sound was `at` that moment.
+    fn falls_silent(&mut self, at: Instant) {
+        self.quiet_since = at;
+        if let Some(by) = &mut self.by_sentence {
+            by.falls_silent(at);
+        }
+    }
+
+    /// For whoever wants each sentence. Nobody else needs it.
+    fn talked(&self) -> Talked {
+        let talked = self.by_sentence.as_ref().map(|by| by.talked.clone());
+        talked.unwrap_or_default()
+    }
+
     /// The words of a part are known.
     fn goes_on(&mut self, words: Words) {
+        let talked = self.part.take().map(|(_, talked)| talked).unwrap_or_default();
         if let Ok(said) = &words
             && (self.is_dictation)(said)
         {
@@ -187,6 +235,14 @@ impl Ears {
             self.before = Some(said.clone());
             // What came before the rest of it is in the part.
             self.begins([].into());
+            // The words of a pause say as much, and how it ends.
+            if !self.paused
+                && !self.have_finished()
+                && let Some(by) = &mut self.by_sentence
+            {
+                let over = by.hears_a_part(&words, &talked);
+                self.tells_first(over);
+            }
             return;
         }
         // As if they had paused there.
@@ -194,8 +250,8 @@ impl Ears {
         self.last = said[PART - LAST..].to_vec();
         let since = since.to_vec();
         self.went_on();
-        self.finish();
-        self.coming.push_back(Coming::Ready(Heard::Paused(words)));
+        self.ends();
+        self.coming.push_back(Coming::Known(words, talked));
         self.coming.push_back(Coming::Ready(Heard::Done));
         for chunk in since.chunks(CHUNK) {
             self.feed(chunk);
@@ -208,8 +264,32 @@ impl Ears {
     }
 
     /// What was heard says it all, and nothing else is coming. What the user
-    /// says from now on is something new.
-    pub fn finish(&mut self) {
+    /// says from now on is something new. The answer is the end of what they said,
+    /// if that was still to be told as a sentence.
+    pub fn finish(&mut self) -> Option<Sentence> {
+        self.ends();
+        let by = self.by_sentence.as_mut()?;
+        let end = match self.coming.front() {
+            // Nobody was told what comes before it.
+            Some(Coming::Change(_)) => None,
+            _ => by.tells_the_end(true, Duration::ZERO),
+        };
+        by.begins_anew();
+        self.coming.retain(|coming| !matches!(coming, Coming::Change(_)));
+        // The words that are still to come are told, but no sentence of them.
+        for coming in &mut self.coming {
+            if let Coming::Words(_, talked) | Coming::Known(_, talked) = coming {
+                talked.clear();
+            }
+        }
+        match end? {
+            Heard::Sentence(end) => Some(end),
+            _ => None,
+        }
+    }
+
+    /// They have finished, whether it is quiet now or not.
+    fn ends(&mut self) {
         self.vad.end();
         self.watch = None;
         self.part = None;
@@ -223,6 +303,9 @@ impl Ears {
         self.watch = None;
         self.part = None;
         self.is_over();
+        if let Some(by) = &mut self.by_sentence {
+            by.begins_anew();
+        }
     }
 
     /// A phrase, or the next part of one.
@@ -241,7 +324,13 @@ impl Ears {
         if !take(&mut self.paused) {
             return;
         }
-        if let Some(Coming::Words(_) | Coming::Ready(Heard::Paused(_))) = self.coming.back() {
+        // Once they have finished, what waits is from before this, and is told.
+        if !self.have_finished()
+            && let Some(by) = &mut self.by_sentence
+        {
+            by.drops_the_end();
+        }
+        if let Some(Coming::Words(..) | Coming::Ready(Heard::Paused(_))) = self.coming.back() {
             self.coming.pop_back();
         } else {
             self.coming.push_back(Coming::Ready(Heard::Talking));
@@ -251,7 +340,7 @@ impl Ears {
     fn transcribe(&mut self, samples: Samples) {
         self.waking = None;
         let words = self.words(samples);
-        self.coming.push_back(Coming::Words(words));
+        self.coming.push_back(Coming::Words(words, self.talked()));
     }
 
     /// All they said in one go until the end of `samples`.
@@ -273,39 +362,85 @@ impl Ears {
     /// Nothing is lost when this is dropped before it is ready.
     pub async fn next(&mut self) -> Heard {
         loop {
-            let is_last = self.coming.len() == 1;
-            let may_go_on = self.is_patient && is_last;
-            let is_early = is_last && self.watch.as_ref().is_some_and(|watch| watch.quiet() < PAUSES);
+            self.finds_sentences();
+            if let Some(heard) = self.tells() {
+                return heard;
+            }
             let (coming, part) = (self.coming.front_mut(), &mut self.part);
-            let heard = async {
-                let Some(coming) = coming else { return pending().await };
-                if let Coming::Words(job) = coming {
-                    let said = Heard::Paused(job.await);
-                    *coming = Coming::Ready(said);
-                }
+            let words = async {
                 match coming {
-                    Coming::Ready(Heard::Paused(_)) if is_early => pending().await,
-                    Coming::Ready(heard) if !(may_go_on && is_a_word(heard)) => heard.clone(),
+                    Some(Coming::Words(job, _)) => job.await,
                     _ => pending().await,
                 }
             };
-            let words = async {
+            let of_a_part = async {
                 match part {
+                    Some((job, _)) => job.await,
                     None => pending().await,
-                    Some(job) => job.await,
                 }
             };
-            match unless(heard, words).await {
-                Err(heard) => {
-                    self.coming.pop_front();
-                    return heard;
+            match unless(words, of_a_part).await {
+                Err(words) => {
+                    if let Some(Coming::Words(_, talked)) = self.coming.pop_front() {
+                        self.coming.push_front(Coming::Known(words, talked));
+                    }
                 }
-                Ok(words) => {
-                    self.part = None;
-                    self.goes_on(words);
-                }
+                Ok(words) => self.goes_on(words),
             }
         }
+    }
+
+    /// The words that come next are known. What of them is over goes first.
+    fn finds_sentences(&mut self) {
+        let Some(Coming::Known(words, talked)) = self.coming.front() else {
+            return;
+        };
+        let over = self.by_sentence.as_mut().map(|by| by.hears(words, talked));
+        let said = Heard::Paused(words.clone());
+        self.coming[0] = Coming::Ready(said);
+        self.tells_first(over.unwrap_or_default());
+    }
+
+    fn tells_first(&mut self, over: Vec<Change>) {
+        for change in over.into_iter().rev() {
+            self.coming.push_front(Coming::Change(change));
+        }
+    }
+
+    /// What is told now, if it is time for anything.
+    fn tells(&mut self) -> Option<Heard> {
+        let have_finished = self.have_finished();
+        let quiet = self.watch.as_ref().map(PauseWatch::quiet);
+        let is_last = self.coming.len() == 1;
+        let may_go_on = self.is_patient && is_last;
+        let is_early = is_last && quiet.is_some_and(|quiet| quiet < PAUSES);
+        if let Some(by) = &mut self.by_sentence {
+            if matches!(self.coming.front(), Some(Coming::Change(_)))
+                && let Some(Coming::Change(change)) = self.coming.pop_front()
+            {
+                return Some(by.tells(change));
+            }
+            let end = by.tells_the_end(have_finished, quiet.unwrap_or_default());
+            if end.is_some() {
+                return end;
+            }
+        }
+        let heard = match self.coming.front()? {
+            Coming::Ready(Heard::Paused(_)) if is_early => return None,
+            Coming::Ready(heard) if !(may_go_on && is_a_word(heard)) => heard.clone(),
+            _ => return None,
+        };
+        self.coming.pop_front();
+        if let (Heard::Done, Some(by)) = (&heard, &mut self.by_sentence) {
+            by.begins_anew();
+        }
+        Some(heard)
+    }
+
+    /// Nobody was told yet that they have.
+    fn have_finished(&self) -> bool {
+        let is_done = |coming: &Coming| matches!(coming, Coming::Ready(Heard::Done));
+        self.coming.iter().any(is_done)
     }
 }
 
