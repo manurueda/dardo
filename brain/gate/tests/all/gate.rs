@@ -3062,23 +3062,29 @@ async fn under_a_held_key_a_text_waits_and_what_is_said_does_not() {
     }
 }
 
-/// On a PC, where nobody can say what is there, they would be asked about it after a "not yet", or
-/// the model would have to look twice.
+/// It never waits, and what they would be asked about it once they have finished they are asked now,
+/// too: on a PC, where nobody can say what is there, it can be a click.
 #[tokio::test]
-async fn what_lets_go_of_a_button_waits_for_nobody() {
+async fn what_lets_go_of_a_button_gets_the_same_answer_at_any_time() {
     for asks in WAYS {
-        let mut desk = desk_on(Platform::Windows);
-        desk.settings.asks = asks;
-        let words = AskedFor::in_words("write to Ana, but do not send it yet");
-        desk.user.asked_for.replace(words);
-        desk.user.still_talks.set(true);
-        let lets_go = Verdict {
-            lets_go: true,
-            ..Verdict::allow("")
-        };
-        let verdict = desk.gate().finalize(&line("release mouse"), lets_go).await;
-        assert_eq!(why_it_waits(&verdict), None, "{asks:?}");
-        assert_eq!(desk.heard(), ["allow release mouse"], "{asks:?}");
+        for words in ["write to Ana, but do not send it yet", "write to Ana"] {
+            let answers = [true, false].map(|still_talks| async move {
+                let mut desk = desk_on(Platform::Windows);
+                desk.settings.asks = asks;
+                desk.user.asked_for.replace(AskedFor::in_words(words));
+                desk.user.still_talks.set(still_talks);
+                let lets_go = Verdict {
+                    lets_go: true,
+                    ..Verdict::allow("")
+                };
+                let verdict = desk.gate().finalize(&line("release mouse"), lets_go).await;
+                assert_eq!(verdict.waits, None, "{asks:?}: {words}");
+                assert!(desk.keyboard.early(0).is_empty(), "{asks:?}: {words}");
+                (verdict, desk.heard())
+            });
+            let [while_they_talk, after] = answers;
+            assert_eq!(while_they_talk.await, after.await, "{asks:?}: {words}");
+        }
     }
 }
 

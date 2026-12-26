@@ -343,12 +343,11 @@ impl Gate {
             can_look: true,
         };
         let (mut verdict, asked_for) = self.in_order(cmd, verdict);
-        if !self.has_finished() {
+        // What a line holds down comes up whatever happens: that gets the same answer at any time.
+        if !self.has_finished() && !verdict.lets_go {
             if let Some(why) = self.waits(cmd, &verdict) {
                 return verdict.waiting(why);
             }
-            // Only what lets go of a button can still ask here or be refused, and that would leave it down.
-            (verdict.action, verdict.unasked) = (Action::Allow, false);
             let ran = Ran {
                 cmd: cmd.clone(),
                 on: verdict.lands_on.clone(),
@@ -453,10 +452,6 @@ impl Gate {
     /// Why a line waits until they have finished. While they still talk it goes out only when all
     /// of this is so, and nothing else lets one pass.
     fn waits(&self, cmd: &Command, verdict: &Verdict) -> Option<Why> {
-        // What a line holds down comes up whatever happens.
-        if verdict.lets_go {
-            return None;
-        }
         let (app, held) = (self.user.app(), self.down(&BTreeSet::new()));
         let before = self.keyboard.early(self.user.order());
         let seen = Seen {
