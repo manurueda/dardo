@@ -142,6 +142,7 @@ impl Stage {
             scene.clear_plan(now);
             scene.close_to_do();
             scene.close_whats_new();
+            scene.close_again(now);
             scene.copied = None;
             scene.rings = Arc::default();
             // One that shows something has nothing to show any more.

@@ -137,6 +137,10 @@ pub struct Read {
     pub talk: Option<String>,
     /// The picture of the screen that went into the clipboard.
     pub copied: Option<Vec<u8>>,
+    /// What goes on by itself from now on, for as long as they see that.
+    pub begins: Option<String>,
+    /// What it has found by itself, and the app where they can see it.
+    pub found: Option<(String, Option<String>)>,
     /// How many drawings there are.
     pub drawings: usize,
     /// What did not work, and what was tried for it, a line for each.
@@ -201,6 +205,9 @@ impl Scene {
             copied: (self.copied.as_ref())
                 .filter(|copied| !copied.life.is_gone(now))
                 .map(|copied| copied.picture.to_vec()),
+            begins: (self.again(now).filter(|again| !again.is_found)).map(|begins| begins.words.clone()),
+            found: (self.again(now).filter(|again| again.is_found))
+                .map(|found| (found.words.clone(), found.app.clone())),
             drawings: self.marks.iter().filter(|mark| !mark.life.is_gone(now)).count(),
             failed: (self.card(now).filter(|mark| mark.drawing.shape == Shape::Failure))
                 .map(|mark| plain(&mark.drawing.words)),
@@ -460,7 +467,8 @@ impl Shot {
     fn strip(&self, canvas: Canvas, large: &Large, now: Instant) -> (Rect, Retained<CALayer>) {
         let size = STRIP.times(canvas.zoom());
         let place = strip(size, self.area);
-        let (seen, up) = arrives(large.list.since, large.strip.life, size, now);
+        let goes = 1.0 - large.strip.life.opacity(now);
+        let (seen, up) = arrives(large.list.since, goes, size, now);
         let mut bar = Strip::new(canvas);
         bar.show(&large.strip, moved(place, 0.0, -up), seen, now);
         let on = canvas.over(self.area);

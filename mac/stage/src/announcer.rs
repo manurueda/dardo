@@ -6,6 +6,7 @@ use std::time::{Duration, Instant};
 use dardo_language::{Texts, spoken, texts};
 use dardo_protocol::Payment;
 
+use crate::again::Again;
 use crate::answer::plain;
 use crate::life::earliest;
 use crate::list::{Kind, List, Part, Step, Talk};
@@ -37,6 +38,8 @@ pub(crate) struct Announcer {
     offline: Option<Instant>,
     /// It said what came of a payment, by when one saw that.
     paid: Option<Instant>,
+    /// Of what goes on by itself, by when that came up, it said this one.
+    again: Option<Instant>,
     said: Option<Instant>,
 }
 
@@ -85,6 +88,14 @@ impl Announcer {
         let is_urgent = self.told.is_some() && self.told != told;
         let is_new = before.is_some() && before != self.mood;
         let is_soon = now < self.calm(now);
+        // What was found the app reads aloud itself, and it is not said once more when they turn that off.
+        if let Some(found) = scene
+            .again
+            .as_ref()
+            .filter(|again| again.is_found && scene.choices.speaks)
+        {
+            self.again = Some(found.since);
+        }
         let words = match wants {
             Some((_, words)) if is_urgent => words,
             // It waits, and that was said.
@@ -101,17 +112,21 @@ impl Announcer {
                     plain(&answer.text.chars().skip(said).collect::<String>())
                 }
                 _ if is_soon => return None,
-                unsaid => match (self.untold(scene), self.unlisted(scene, now)) {
-                    (Some(offline), _) => {
+                unsaid => match (self.untold(scene), self.unheard(scene), self.unlisted(scene, now)) {
+                    (Some(offline), ..) => {
                         self.offline = Some(offline.since);
                         in_words(offline, texts)
                     }
-                    (None, Some((place, listed, words))) => {
+                    (None, Some(again), _) => {
+                        self.again = Some(again.since);
+                        again.words.clone()
+                    }
+                    (None, None, Some((place, listed, words))) => {
                         self.listed[place] = Some(listed);
                         words
                     }
-                    (None, None) if is_new && unsaid.is_none() => in_words(&state, texts),
-                    (None, None) => return None,
+                    (None, None, None) if is_new && unsaid.is_none() => in_words(&state, texts),
+                    (None, None, None) => return None,
                 },
             },
         };
@@ -127,8 +142,9 @@ impl Announcer {
         }
         let answer = self.unsaid(scene, now).map(|(_, answer, _)| answer.due);
         let offline = self.untold(scene).map(|_| self.calm(now));
+        let again = self.unheard(scene).map(|_| self.calm(now));
         let list = self.unlisted(scene, now).map(|_| self.calm(now));
-        earliest([answer, offline, list])
+        earliest([answer, offline, again, list])
     }
 
     /// From then on it can say what can wait.
@@ -154,6 +170,12 @@ impl Announcer {
     fn untold<'a>(&self, scene: &'a Scene) -> Option<&'a State> {
         let offline = scene.moods.without_internet();
         offline.filter(|state| self.offline != Some(state.since))
+    }
+
+    /// What goes on by itself, when it has begun or found something and that has not been said. Also when it is gone by
+    /// now: it may have waited for an answer.
+    fn unheard<'a>(&self, scene: &'a Scene) -> Option<&'a Again> {
+        scene.again.as_ref().filter(|again| self.again != Some(again.since))
     }
 
     /// The first list with something that has not been said, and where it is. Of a long
@@ -656,6 +678,41 @@ mod tests {
             world.stage.offline(Some(OFFLINE), world.at(ms + 5000));
             assert_eq!(world.said(ms + 5000), told, "{label:?}");
         }
+    }
+
+    #[test]
+    fn it_says_what_goes_on_by_itself_and_what_that_finds_once() {
+        let mut world = World::new();
+        world
+            .stage
+            .begins("Every 10 min: See whether Ada has written", None, world.at(0));
+        assert_eq!(world.said(0), calmly("Every 10 min: See whether Ada has written"));
+        assert_eq!((world.said(2000), world.next(2000)), (None, None), "once");
+
+        world.stage.label(Label::Working, world.at(9000));
+        assert_eq!(world.said(9000), calmly("Dardo: Working"));
+        world.stage.found("Ada has written", Some("Messages"), world.at(9100));
+        assert_eq!(world.said(9100), None, "too soon after the last one");
+        assert_eq!(world.next(9100), Some(world.at(10_500)), "it does not get lost");
+        assert_eq!(world.said(10_500), calmly("Ada has written"));
+        assert_eq!((world.said(40_000), world.next(40_000)), (None, None), "once");
+
+        for speaks in [true, false] {
+            world.stage.choose(Choices {
+                speaks,
+                ..Choices::default()
+            });
+            if speaks {
+                world.stage.found("Theo has written", None, world.at(50_000));
+            }
+            assert_eq!(
+                (world.said(50_000), world.next(50_000)),
+                (None, None),
+                "the app said it"
+            );
+        }
+        world.stage.begins("Every 10 min: Get up", None, world.at(60_000));
+        assert_eq!(world.said(60_000), calmly("Every 10 min: Get up"));
     }
 
     #[test]

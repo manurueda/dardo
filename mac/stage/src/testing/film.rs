@@ -220,7 +220,7 @@ impl WholeFilm {
             }
         });
         let place = layout::strip(size, self.area);
-        let (seen, up) = layout::arrives(*since, says.life, size, now);
+        let (seen, up) = layout::arrives(*since, 1.0 - says.life.opacity(now), size, now);
         let area = Rect {
             y: place.y - up,
             ..place

@@ -76,7 +76,10 @@ impl OnStrip {
         let life = large.strip.life.seen_with(setting.look);
         let (seen, up) = match setting.look.is_still {
             true => (life.opacity(now), 0.0),
-            false => arrives(since, life, Size::new(shown.area.w, shown.area.h), now),
+            false => {
+                let size = Size::new(shown.area.w, shown.area.h);
+                arrives(since, 1.0 - life.opacity(now), size, now)
+            }
         };
         let moves = shown.strip.show(&large.strip, moved(shown.area, 0.0, -up), seen, now);
         if let Some(panes) = &mut shown.panes {

@@ -8,6 +8,7 @@ use std::time::{Duration, Instant};
 use dardo_language::texts;
 use dardo_system::{Display, Point, Rect};
 
+use crate::again::Again;
 use crate::board::Mark;
 use crate::bubble::{Bubble, Voice};
 use crate::choices::Choices;
@@ -59,6 +60,8 @@ pub struct Scene {
     pub(crate) whats_new: Option<ToTry>,
     /// The same.
     pub(crate) copied: Option<Copied>,
+    /// What goes on by itself, when it began last or found something. The same.
+    pub(crate) again: Option<Again>,
     pub(crate) trip: Option<Trip>,
     /// How loud the user speaks, from 0 to 1.
     pub(crate) voice: f64,
@@ -177,6 +180,11 @@ impl Scene {
         self.to_do.as_ref()?.list(now)
     }
 
+    /// What goes on by itself, while there is something to see of it.
+    pub(crate) fn again(&self, now: Instant) -> Option<&Again> {
+        self.again.as_ref().filter(|again| !again.is_gone(now))
+    }
+
     /// What is small in the corner: the step that the agent is at when they have closed the
     /// card of what is short, or else the first thing that they have to do.
     pub(crate) fn small(&self, sight: Sight, now: Instant) -> Option<Small<'_>> {
@@ -221,6 +229,9 @@ impl Scene {
         }
         if let Some(to_do) = &mut self.to_do {
             to_do.point(on == Some(Waits::ToDo), now);
+        }
+        if let Some(again) = &mut self.again {
+            again.point(on == Some(Waits::Found(again.since)), now);
         }
     }
 
@@ -288,6 +299,12 @@ impl Scene {
     pub(crate) fn close_whats_new(&mut self) {
         if let Some(new) = &mut self.whats_new {
             new.close();
+        }
+    }
+
+    pub(crate) fn close_again(&mut self, now: Instant) {
+        if let Some(again) = &mut self.again {
+            again.put_away(now);
         }
     }
 

@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 use dardo_system::{Point, Rect};
 
 use crate::geometry::{Size, moved};
-use crate::life::{Life, ease_out, share};
+use crate::life::{ease_out, share};
 use crate::placing::edge;
 use crate::shape::Shape;
 use crate::taken::Taken;
@@ -65,7 +65,7 @@ const APART: f64 = 16.0;
 /// The strip comes from so far above its place, besides its own height, and how long it
 /// takes for that.
 const ABOVE: f64 = 4.0;
-const ARRIVES: Duration = Duration::from_millis(260);
+pub(crate) const ARRIVES: Duration = Duration::from_millis(260);
 
 impl Row {
     pub fn new(start: f64, height: f64) -> Row {
@@ -197,10 +197,9 @@ pub(crate) fn unfolded(whole: Size, round: f64, share: f64) -> (Size, f64) {
 }
 
 /// How much one sees of the strip, and how far over its place it is still: it comes
-/// down from above, and goes up again.
-pub(crate) fn arrives(since: Instant, life: Life, size: Size, now: Instant) -> (f64, f64) {
+/// down from above, and goes up again. `goes`: so much of it has gone, from 0 to 1.
+pub(crate) fn arrives(since: Instant, goes: f64, size: Size, now: Instant) -> (f64, f64) {
     let there = ease_out(share(since, ARRIVES, now));
-    let goes = 1.0 - life.opacity(now);
     let away = (1.0 - there).max(goes * goes);
     ((1.6 * (1.0 - away)).min(1.0), away * (size.h + ABOVE))
 }
@@ -394,7 +393,7 @@ mod tests {
         let at = |ms: u64| start + Duration::from_millis(ms);
         let size = Size::new(WIDE, 36.0);
         let mut life = Life::open(start);
-        let there = |life: Life, ms: u64| arrives(start, life, size, at(ms));
+        let there = |life: Life, ms: u64| arrives(start, 1.0 - life.opacity(at(ms)), size, at(ms));
         assert_eq!([0, 130].map(|ms| there(life, ms)), [(0.0, 40.0), (1.0, 5.0)]);
         assert_eq!([260, 9000].map(|ms| there(life, ms)), [(1.0, 0.0); 2]);
         life.stay(Some(Duration::from_secs(4)), at(10_000));

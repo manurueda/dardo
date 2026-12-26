@@ -29,6 +29,10 @@ pub enum Touch {
     DismissFirstSteps,
     /// So does the card of what the user has to do. It is small then.
     DismissToDo,
+    /// So does what it has found by itself.
+    DismissFound,
+    /// The same, and they want to see it in the app of that name.
+    See(String),
     /// They want to see all the steps of the agent, of which the bar, or what is small in the
     /// corner, says only one. They stay until the user has seen enough.
     OpenPlan,
@@ -57,4 +61,6 @@ pub enum Waits {
     News,
     /// The one of what they have to do.
     ToDo,
+    /// What it has found by itself, by when that came up.
+    Found(Instant),
 }

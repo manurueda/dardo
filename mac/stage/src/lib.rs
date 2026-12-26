@@ -3,6 +3,7 @@
 //! on the engine's thread; [`Overlay`] paints it, on the main one.
 #![cfg(target_os = "macos")]
 
+mod again;
 mod announcer;
 mod answer;
 mod blur;

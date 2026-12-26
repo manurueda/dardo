@@ -12,6 +12,7 @@ use dardo_protocol::brain::{DrawEvent, PlanUpdated, StepState};
 use dardo_system::Point;
 use tokio::sync::watch;
 
+use crate::again::Again;
 use crate::answer::plain;
 use crate::board::Board;
 use crate::bubble::{Bubble, Named, Voice};
@@ -43,6 +44,8 @@ pub struct Stage {
     thinks: bool,
     microphone: bool,
     rings: u64,
+    /// Where the ring of what goes on by itself is in the menu bar. `None`: nobody knows.
+    goes_on_at: Option<Point>,
 }
 
 impl Stage {
@@ -62,6 +65,7 @@ impl Stage {
             first_steps: None,
             whats_new: None,
             copied: None,
+            again: None,
             trip: None,
             voice: 0.0,
             rings: Arc::default(),
@@ -74,6 +78,7 @@ impl Stage {
             thinks: false,
             microphone: false,
             rings: 0,
+            goes_on_at: None,
         };
         (stage, seen)
     }
@@ -214,6 +219,38 @@ impl Stage {
         self.change(|scene| scene.copied = Some(copied));
     }
 
+    /// This goes on by itself from now on. They see that for a moment, and then it goes to its ring in the menu bar.
+    /// `app`: what it is about, by its name.
+    pub fn begins(&mut self, what: &str, app: Option<&str>, now: Instant) {
+        self.again(what, app, false, now);
+    }
+
+    /// What goes on by itself has found this. It waits for them for a while, with a button for the `app` where they can
+    /// see it.
+    pub fn found(&mut self, what: &str, app: Option<&str>, now: Instant) {
+        self.again(what, app, true, now);
+    }
+
+    fn again(&mut self, what: &str, app: Option<&str>, is_found: bool, now: Instant) {
+        let words = signs(&plain(what)).split_whitespace().collect::<Vec<_>>().join(" ");
+        let ring = self.goes_on_at;
+        self.change(|scene| {
+            let mut again = Again::new(words, app, is_found, scene.again.as_ref(), now);
+            again.ring = ring;
+            scene.again = Some(again);
+        });
+    }
+
+    /// The middle of its ring in the menu bar. `None`: nobody can see one.
+    pub fn goes_on_at(&mut self, ring: Option<Point>) {
+        self.goes_on_at = ring;
+        self.change(|scene| {
+            if let Some(again) = &mut scene.again {
+                again.ring = ring;
+            }
+        });
+    }
+
     /// Whether somebody hears the user. In Live it can open while they read.
     pub fn microphone(&mut self, open: bool, now: Instant) {
         if self.microphone != open {
@@ -331,11 +368,13 @@ impl Stage {
         scene.speech(now).is_some_and(|bubble| bubble.text == text)
     }
 
-    /// Whether the user still has something to read: an answer, or what went
-    /// wrong.
+    /// Whether the user still has something to read: an answer, what went
+    /// wrong, or what it has found by itself.
     pub fn is_read(&self, now: Instant) -> bool {
         let scene = self.scene.borrow();
-        scene.card(now).is_some() || scene.speech(now).is_some_and(Bubble::is_to_read)
+        scene.card(now).is_some()
+            || scene.speech(now).is_some_and(Bubble::is_to_read)
+            || scene.again(now).is_some_and(|again| again.is_found)
     }
 
     fn speak(&mut self, text: &str, named: Option<Named>, voice: Voice, now: Instant) {
@@ -523,6 +562,10 @@ impl Stage {
                 self.change(Scene::close_to_do);
                 None
             }
+            Touch::DismissFound | Touch::See(_) => {
+                self.change(|scene| scene.close_again(now));
+                None
+            }
             Touch::OpenPlan => {
                 self.change(|scene| scene.unfold_plan(true, now));
                 None
@@ -598,6 +641,65 @@ mod tests {
         assert_eq!(seen(&world, 11_100), Some(b"two".into()));
         world.stage.clear(world.at(11_200));
         assert_eq!(seen(&world, 11_300), None, "they pressed Esc");
+    }
+
+    #[test]
+    fn what_begins_by_itself_is_seen_for_a_moment_and_what_it_finds_waits_for_them() {
+        let mut world = World::new();
+        let seen = |world: &World, ms: u64| {
+            let read = world.scene().read(world.at(ms));
+            (read.begins, read.found)
+        };
+        world
+            .stage
+            .begins("Every 10 min: See\nwhether Ada has said \"yes\"", None, world.start);
+        let begins = Some("Every 10 min: See whether Ada has said “yes”".to_owned());
+        assert_eq!(seen(&world, 2999), (begins, None), "on one line");
+        assert!(!world.stage.is_read(world.at(1000)), "nobody has to wait for that");
+        assert_eq!(seen(&world, 3000), (None, None));
+
+        world
+            .stage
+            .found("**Ada** has written", Some("Messages"), world.at(9000));
+        let found = Some(("Ada has written".to_owned(), Some("Messages".to_owned())));
+        assert_eq!(seen(&world, 29_000), (None, found));
+        assert!(world.stage.is_read(world.at(29_000)));
+        let over = Touch::Over(Some(Waits::Found(world.at(9000))));
+        world.stage.touched(&over, world.at(29_000));
+        assert!(world.stage.is_read(world.at(90_000)), "the pointer is on it");
+        world.stage.touched(&Touch::Over(None), world.at(90_000));
+        assert_eq!(seen(&world, 93_400), (None, None));
+    }
+
+    #[test]
+    fn what_it_has_found_goes_when_they_close_it_or_want_to_see_it() {
+        let ways: [fn(&mut World); 3] = [
+            |world| drop(world.stage.touched(&Touch::DismissFound, world.at(1000))),
+            |world| drop(world.stage.touched(&Touch::See("Messages".into()), world.at(1000))),
+            |world| drop(world.stage.clear(world.at(1000))),
+        ];
+        for close in ways {
+            let mut world = World::new();
+            world.stage.found("Ada has written", Some("Messages"), world.start);
+            close(&mut world);
+            let found = |ms: u64| world.scene().read(world.at(ms)).found.is_some();
+            assert_eq!([1399, 1400].map(found), [true, false]);
+        }
+    }
+
+    /// The app hears where that is once it goes on.
+    #[test]
+    fn what_begins_goes_to_the_ring_that_comes_after_it() {
+        let mut world = World::new();
+        let ring = |world: &World| world.scene().again.and_then(|again| again.ring);
+        world.stage.begins("Get up", None, world.start);
+        assert_eq!(ring(&world), None);
+        world.stage.goes_on_at(Some(HERE));
+        assert_eq!(ring(&world), Some(HERE));
+        world.stage.begins("Drink", None, world.at(9000));
+        assert_eq!(ring(&world), Some(HERE), "it is there still");
+        world.stage.goes_on_at(None);
+        assert_eq!(ring(&world), None);
     }
 
     const WINDOW: Rect = Rect::new(100.0, 50.0, 500.0, 250.0);
