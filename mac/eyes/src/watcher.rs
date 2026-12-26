@@ -157,7 +157,8 @@ impl<C: Camera, L: Looker> Watcher<C, L> {
     fn look(&mut self, now: Instant) -> Result<(), End> {
         self.next = now + HEARTBEAT;
         if !self.aim.is_set() {
-            return self.begin(now);
+            self.begin(now)?;
+            return self.look_ahead(now);
         }
         if let Some((pixels, at)) = self.waits.take()
             && self.consider(&pixels, at, now)?
@@ -179,20 +180,23 @@ impl<C: Camera, L: Looker> Watcher<C, L> {
         Ok(())
     }
 
-    fn begin(&mut self, now: Instant) -> Result<(), End> {
-        self.next = now + SOON;
-        match self.aim.find(now)? {
-            Start::App(app, process) => self.audience.tell(Seen::Bound(app, process))?,
-            Start::Screen => {}
-            Start::Nothing if now < self.gives_up => return Ok(()),
-            Start::Nothing => return Err(End::lost("Show the shared app's window", true)),
-        }
-        // The first picture takes a moment, and the apps in it can be looked through meanwhile.
+    /// The first picture takes a moment, and the apps in it can be looked through meanwhile.
+    fn look_ahead(&mut self, now: Instant) -> Result<(), End> {
         if let Some(target) = self.follow(now)? {
             let front = self.scope_of(&target).app();
             self.secrets.look_through(front, &target.others, now, &mut self.looker);
         }
         Ok(())
+    }
+
+    fn begin(&mut self, now: Instant) -> Result<(), End> {
+        self.next = now + SOON;
+        match self.aim.find(now)? {
+            Start::App(app, process) => self.audience.tell(Seen::Bound(app, process)),
+            Start::Screen => Ok(()),
+            Start::Nothing if now < self.gives_up => Ok(()),
+            Start::Nothing => Err(End::lost("Show the shared app's window", true)),
+        }
     }
 
     pub fn take(&mut self, event: Event<C::Pixels>, now: Instant) -> Result<(), End> {
