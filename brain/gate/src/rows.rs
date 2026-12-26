@@ -24,10 +24,14 @@ pub static YES: LazyLock<Rows> = LazyLock::new(|| Rows::of(|row| vec![OK, row.ye
 pub static GOES: LazyLock<Rows> = LazyLock::new(|| Rows::of(|row| vec![OK, row.yes, row.go_on], beside_a_yes));
 /// A yes that money may go by.
 pub static PAYS: LazyLock<Rows> = LazyLock::new(|| Rows::of(|row| vec![row.pays], beside_a_no));
+/// A yes to messages that says what goes out.
+pub static SENDS: LazyLock<Rows> = LazyLock::new(|| Rows::of(|row| vec![row.sends], beside_a_no));
 /// They have done what only they could do.
 pub static DONE: LazyLock<Rows> = LazyLock::new(|| Rows::of(|row| vec![row.done], beside_a_no));
 /// Neither a yes nor a no.
 pub static THANKS: LazyLock<Rows> = LazyLock::new(|| Rows::of(|row| vec![row.thanks], |_| vec![]));
+/// The same, whatever yes is with it.
+pub static WITH_THANKS: LazyLock<Rows> = LazyLock::new(|| Rows::of(|row| vec![row.thanks], beside_a_no));
 pub static NO: LazyLock<Rows> = LazyLock::new(|| Rows::of(|row| vec![STOP, row.stop, row.cancel, row.no], beside_a_no));
 /// A no only to a line that waits for them.
 pub static ESCAPE: LazyLock<Rows> = LazyLock::new(|| {
@@ -48,6 +52,11 @@ pub fn says_ja(words: &str) -> bool {
     // More of them are a laugh for anybody, and "já" is Portuguese for "now".
     let is_yes = !line.contains("ja ja") && !normalize(words).contains("já");
     is_yes && JA_ALONE.is_match(&line) && !asks(words)
+}
+
+/// All that they said is that it goes out: "oui, envoie-les". Alone it is a request, and a yes only to what sends.
+pub fn says_to_send(words: &str) -> bool {
+    SENDS.has(&without_signs(&plain(words)), words)
 }
 
 /// All that they said is that they want no more questions.

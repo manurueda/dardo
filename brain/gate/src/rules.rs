@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 
 use dardo_kernel::Platform;
 use dardo_kernel::config::RiskCheck;
+use dardo_lines::itself::names_a_file;
 use dardo_lines::keys::{has_line_break, is_modifier};
 use dardo_lines::way::titles;
 use dardo_lines::{Command, Deed, Element, Hold, Verb, quote};
@@ -50,15 +51,20 @@ impl Rules {
         if agent == Some(Launch::Unchecked) {
             return Some(Verdict::deny("starts another Dardo agent with its checks off"));
         }
+        let of_ours = names_a_file(text).then(about_a_file_of_ours);
         if windows && windows_asks(text) {
-            return Some(Verdict::confirm("changes Microsoft Defender's protection"));
+            return Some(Verdict::confirm("changes Microsoft Defender's protection").or_stricter(of_ours));
         }
         if agent == Some(Launch::Checked) {
             return Some(Verdict::confirm("starts another Dardo agent").needing_yes());
         }
         // Escape codes that spell a letter ($'\x73'udo) may hide a command
         // from the readings above, whatever the quoting around them.
-        spells_command(text).then(|| Verdict::confirm("types text spelled in escape codes").needing_yes())
+        let hides = spells_command(text).then(|| Verdict::confirm("types text spelled in escape codes").needing_yes());
+        match of_ours {
+            Some(of_ours) => Some(of_ours.or_stricter(hides)),
+            None => hides,
+        }
     }
 
     /// Never, or only after asking. `None`: the rules have nothing to say.
@@ -68,11 +74,13 @@ impl Rules {
         // or wherever the Tab went. Else it asks where a Return does (`floor`).
         let returns = has_line_break(text) && (!held.is_empty() || text.contains('\t'));
         let returns = returns.then(|| Verdict::confirm("multiline text presses Return").doing([Effect::Sends]));
+        let opens = opened(cmd).is_some_and(names_a_file).then(about_a_file_of_ours);
         let combos = self.combos();
         let chords = held
             .chords(cmd)
             .flat_map(|keys| [combos.never(&keys), combos.asks(&keys)]);
-        let all = self.text_rules(text).into_iter().chain(returns).chain(chords.flatten());
+        let by_text = self.text_rules(text).into_iter().chain(opens);
+        let all = by_text.chain(returns).chain(chords.flatten());
         all.reduce(|first, next| first.or_stricter(Some(next)))
     }
 
@@ -109,7 +117,8 @@ impl Rules {
         let does = |what: Effect| verdict.does.as_ref().is_some_and(|does| does.contains(&what));
         // As the keys for it would.
         let closes = matches!(cmd.verb, Verb::Choose(_)) && does(Effect::Closes);
-        let is_ours = does(Effect::Itself);
+        // Beside another reason to ask `does` can be `None`: see `or_stricter`.
+        let is_ours = does(Effect::Itself) || cmd.typed().or(opened(cmd)).is_some_and(names_a_file);
         match self.closes(cmd, held) {
             Some(reason) => Verdict { reason, ..verdict },
             None if is_ours || closes => verdict,
@@ -145,6 +154,20 @@ impl Rules {
             Verb::Wait(_) | Verb::Inspect(_) => false,
             Verb::Say(_) | Verb::Done(_) | Verb::Note(_) | Verb::Task(_) => false,
         }
+    }
+}
+
+/// What it may do without asking stands in one: a line about that is like a change in a window of Dardo.
+fn about_a_file_of_ours() -> Verdict {
+    let asks = Verdict::confirm("is about a file of Dardo itself");
+    asks.doing([Effect::Itself]).needing_yes()
+}
+
+/// The name in `open "..."`.
+fn opened(cmd: &Command) -> Option<&str> {
+    match &cmd.verb {
+        Verb::Open { name, .. } => Some(name),
+        _ => None,
     }
 }
 
@@ -402,5 +425,56 @@ mod tests {
         for text in ["su\\\ndo ls", "su\\\r\ndo ls", "su\\\x0bdo ls", "sudo \\\nls"] {
             assert_eq!(says(MAC, &[], &typed(text)), "deny: dangerous shell text", "{text:?}");
         }
+    }
+
+    #[test]
+    fn a_line_about_a_file_of_dardo_waits_for_a_yes() {
+        let held = Held::default();
+        for (platform, cmd) in [
+            (MAC, line("open \"~/.config/dardo/config.toml\"")),
+            (MAC, typed(r"nano ~/Library/Application\ Support/Dardo/settings.json")),
+            (Platform::Linux, typed("nano ~/.dardo/notes.txt")),
+            (Platform::Windows, typed(r"notepad ~\.config\dardo\config.toml")),
+        ] {
+            let asks = Verdict::confirm("is about a file of Dardo itself");
+            let asks = asks.doing([Effect::Itself]).needing_yes();
+            assert_eq!(rules(platform).rule_check(&cmd, &held), Some(asks.clone()), "{cmd}");
+            let off = rules(platform).without_confirmations(&cmd, asks.clone(), &held);
+            assert_eq!(off, asks, "{cmd}");
+        }
+        for cmd in [line("open \"~/code/dardo\""), typed("nano ~/.dardorc")] {
+            assert_eq!(says(MAC, &[], &cmd), "", "{cmd}");
+        }
+    }
+
+    /// Neither reason makes the other one weaker: what asks about a text that they dictate goes on doing so.
+    #[test]
+    fn it_waits_beside_another_reason_to_ask_too() {
+        let held = Held::default();
+        for (platform, text, why) in [
+            (
+                Platform::Windows,
+                r"Set-MpPreference -MAPSReporting 0; notepad ~\.dardo\notes.txt",
+                "changes Microsoft Defender's protection",
+            ),
+            (
+                MAC,
+                "dardo run --text hi; nano ~/.dardo/notes.txt",
+                "starts another Dardo agent",
+            ),
+            (
+                MAC,
+                r"echo $'\x41' > ~/.dardo/notes.txt",
+                "is about a file of Dardo itself",
+            ),
+        ] {
+            let cmd = typed(text);
+            let verdict = rules(platform).rule_check(&cmd, &held).unwrap();
+            assert_eq!(verdict, Verdict::confirm(why).needing_yes(), "{text}");
+            let off = rules(platform).without_confirmations(&cmd, verdict.clone(), &held);
+            assert_eq!(off, verdict, "{text}");
+        }
+        let denied = typed("sudo nano ~/.dardo/notes.txt");
+        assert_eq!(says(MAC, &[], &denied), "deny: dangerous shell text");
     }
 }

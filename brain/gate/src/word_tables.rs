@@ -1,6 +1,6 @@
 //! The words behind the offline risk check and the fast path, by language.
 //! Data only: `words.rs` says what a match means. More words only ever ask for
-//! more confirmations, except in `BACKS_OUT`.
+//! more confirmations, except in `BACKS_OUT` and `NEW_TEXT`.
 //!
 //! Each entry is a piece of a pattern: alternatives with `|` between them.
 
@@ -285,6 +285,64 @@ pub(crate) const SENDS_ANYWHERE: &[&str] = &[
     // Chinese (simplified, traditional), Japanese, Korean
     "发送|發送|发布|提交|送信|投稿|보내|전송|게시",
 ];
+
+/// How the title of a window begins in which a mail is written.
+pub(crate) const NEW_MAIL: &str =
+    "new (?:message|mail|email)|compose|nuevo (?:mensaje|correo)|(?:mensaje|correo) nuevo|redactar";
+
+/// The same of all that is written for others. There only the button that says so sends, and
+/// the word for a post in the title is no reason to ask about the one for photos.
+pub(crate) const NEW_TEXT: &[&str] = &[
+    NEW_MAIL,
+    // English
+    "new (?:post|reply|comment|story)|create (?:a )?(?:new )?(?:post|story)|edit (?:post|comment|message)|reply to|quote",
+    "write (?:a )?(?:new )?(?:post|message|mail|email|reply|comment|review)",
+    // Spanish. In Portuguese "responder a" is the same.
+    "componer|nuev[oa] (?:post|publicación|respuesta|comentario|historia)|post nuevo|responder a|citar",
+    "crear (?:una? )?(?:nuev[oa] )?(?:post|publicación|historia)|editar (?:post|publicación|comentario|mensaje)",
+    "escrib(?:ir|e) (?:una? )?(?:nuev[oa] )?(?:post|mensaje|correo|respuesta|comentario|reseña)",
+    // French
+    "rédiger|composer|nouveau (?:post|message|mail|commentaire)|nouvelle (?:publication|réponse)|répondre à",
+    "créer (?:une? )?(?:nouveau |nouvelle )?(?:post|publication|story)|écrire une?",
+    // German
+    "neue[rns]? (?:post|beitrag|nachricht|e-?mail|antwort|kommentar)|antwort an",
+    "(?:post|beitrag|nachricht) (?:erstellen|verfassen|schreiben|bearbeiten)",
+    // Italian
+    "componi|scrivi|nuov[oa] (?:post|messaggio|e-?mail|risposta|commento)|rispondi a",
+    "crea (?:una? )?(?:nuov[oa] )?(?:post|storia)",
+    // Portuguese
+    "escrever|redigir|nov[oa] (?:post|mensagem|e-?mail|publicação|resposta|comentário)",
+    "criar (?:uma? )?(?:nov[oa] )?(?:post|publicação|story)",
+    // Dutch
+    "nieuwe? (?:post|bericht|e-?mail|reactie|antwoord)|antwoord aan",
+    "(?:post|bericht) (?:maken|opstellen|schrijven|bewerken)",
+    // Polish, Greek
+    "nowy (?:post|wpis|e-?mail|komentarz)|nowa (?:wiadomość|odpowiedź)|utwórz (?:nowy )?(?:post|wpis)|napisz",
+    "σύνταξη|νέ[αο] (?:ανάρτηση|μήνυμα|δημοσίευση)|δημιουργία (?:νέας )?(?:ανάρτησης|δημοσίευσης)",
+    // Arabic, Vietnamese
+    "إنشاء منشور|منشور جديد|رسالة جديدة",
+    "soạn|(?:tin nhắn|bài viết|bài đăng|thư) mới|tạo bài (?:viết|đăng)",
+];
+
+/// The same, where the title can go on without a space: Japanese, Korean, Chinese.
+pub(crate) const NEW_TEXT_RUNS_ON: &[&str] = &[
+    "新しい(?:ポスト|投稿|メッセージ)|新規(?:投稿|メッセージ|メール)|(?:ポスト|投稿|メッセージ)を作成",
+    "새 (?:게시물|메시지|메일)|게시물 (?:작성|만들기)|메시지 작성",
+    "撰写|撰寫|新(?:帖子|貼文|消息|訊息|邮件|郵件)|创建帖子|建立貼文",
+];
+
+/// In such a window a button with a word that begins so sends what is written, too, as the
+/// sites for short texts call it: "Postear", "Jetzt posten".
+pub(crate) const POSTS: &[&str] = &["(?:post|tweet|tuit|twitt)\\w*"];
+/// The same, anywhere in the text.
+pub(crate) const POSTS_ANYWHERE: &[&str] = &["ポスト|ツイート|シェア|트윗|发帖|發文"];
+
+/// There it sends as well when its name begins like one of these, in any language that the
+/// table of buttons has them in: "Reply to Ana", and not "Everyone can reply".
+pub(crate) const ANSWERS_THERE: &[&str] = &["Reply", "Reply All", "Forward", "Comment"];
+/// These are about all that the window is for, and say as little of it as OK does. In "Edit
+/// post" it is "Save" that everybody sees. The whole name.
+pub(crate) const ENDS_IT: &[&str] = &["Continue", "Save", "Update", "Create"];
 
 /// Pages of the settings whose names have a word that asks. The whole name.
 pub(crate) const PAGES: &[&str] = &[
@@ -629,6 +687,13 @@ pub(crate) const WITH_THE_NEXT: &[&str] = &["{who}(?:,? {and}(?: {to})* \\w+(?: 
 /// gets hers.
 pub(crate) const BEGINS_WITH_THEM: &str = "(?:^|[.,;:!?¡¿()]|\\b(?:pero|but|sino)) ?\
      (?:(?:y|and|no|ok|okay|vale|bueno|venga|oye|pues|entonces|mejor|al final|well|so|que) )*(?:{to} )*$";
+/// Names of a list, one behind the other up to an "and": "theo, a ada y a nora". A comma alone makes no
+/// row: "a Theo, Ada no" can be said to Ada.
+pub(crate) const A_ROW: &str = "\\b{who}(?:(?:(?:,{from} ?{who})+,?)? {and}{from} {who})+\\b";
+/// Right behind a row a "no" is about all of it only when nothing was asked for before it: see
+/// [`BEGINS_WITH_THEM`].
+pub(crate) const A_NO_BEHIND: &str = "^,?(?: (?:ya|aun|todavia|al final))? \
+     (?:no|not|neither|tampoco|nada|nunca|jamas|never|don't|dont|do not)\\b";
 /// "That's not Theo": it is another chat, and nobody is off the list by that.
 pub(crate) const IS_NOT_THEM: &str = "(?:'s|\\b(?:is|was|are|were)) not {who}\\b";
 /// What these say is in the message: "diles que vamos sin Theo". It ends where the next thing is asked for:
@@ -884,6 +949,18 @@ pub(crate) const NOBODY: &[&str] = &[
      final|menos|principio|parecer|dia|hoy|manana|(?:el )?(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)",
     "be|do|have|see|get|move|say|ask|thank|me|us|today|tomorrow|now|(?:mon|tues|wednes|thurs|fri|satur|sun)day",
 ];
+/// Nor by these behind the place where to write: "escribe en la tabla, a la derecha: 5", "escribe en el
+/// documento a medida que hablo".
+pub(crate) const NOBODY_THERE: &str = "medida|la (?:derecha|izquierda|vez)|lado";
+/// "Write Ana that I'm late" says no "to", and any word may be who gets it but these: "write down that…", "write
+/// some text", "write below that line". Nor does a text go to what it begins with: "write sorry that I'm late",
+/// "write does that work for you?".
+pub(crate) const NO_READER: &str = "an?|the|this|that|these|those|it|something|anything|everything|nothing|me|you|my|our|\
+     your|his|their|some|any|all|one|more|new|short|quick|\
+     down|here|there|in|on|out|up|about|under|below|above|over|after|before|into|at|by|with|from|for|to|as|like|\
+     only|just|again|now|also|then|first|instead|exactly|please|what|how|why|who|when|where|if|so|\
+     is|are|was|does|do|did|can|could|will|would|should|has|have|\
+     yes|no|ok|okay|sorry|thanks|hope|glad|happy|know|got|code|tests";
 /// Whoever reads it is there, or is no more than "him": "escribe en el grupo que…", "write him that…".
 pub(crate) const READERS: &[&str] = &[
     "^(?:back|him|her|them|us)",
@@ -923,7 +1000,8 @@ pub(crate) const REFERS_BACK: &str =
 /// Something of what they asked for before is still to be done.
 pub(crate) const THE_REST: &str = "(?:el|la|lo|los|las) (?:resto|demas|otr[oa]s?|que (?:falta|queda)n?)|\
      the (?:rest|remaining|others?|other ones?|last one|missing one|one (?:that's|that is) (?:left|missing))|\
-     what(?:'s| is) left|(?:vuelv[ea]|volver) a \\w+[aei]r(?:l[oa]s?)?|reintent\\w*|una vez mas|retry|once more";
+     what(?:'s| is) left|(?:vuelv[ea]|volver) a \\w+[aei]r(?:l[oa]s?)?|reintent\\w*|intental[oa]s?|una vez mas|\
+     retry|try it|once more";
 
 /// Words of a yes.
 pub(crate) const YES: &[&str] = &[

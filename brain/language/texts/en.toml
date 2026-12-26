@@ -300,6 +300,7 @@ record_stopped = "macOS stopped it: {says}"
 # Accessibility is called as macOS calls it in its settings.
 needs_accessibility = "Allow Accessibility to share the screen"
 something_asks = "Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”."
+app_is_busy = "The app in front is busy, and Dardo waits: a field in it is for nobody to see."
 in_a_password_field = "Screen paused: a password field is focused"
 page_unknown = "Dardo can't check this page for password fields. Click into the page to continue."
 page_too_large = "This page is too large to check for password fields. Click into a field to continue."
@@ -1027,9 +1028,10 @@ not_gone = "It has not gone yet: Claude Code still has it in the box."
 no_reaction = "I have answered, but Claude Code has not reacted yet."
 gone = "Claude Code has your message now."
 
-# An app opened, and it is behind their windows. The switch is the one in the menu ("works_behind").
+# An app opened, and it is behind their windows. "switch" is the name of the one in the menu ("works_behind"), in the
+# language of their windows, which can be another one than this.
 is_open = "It is open."
-is_open_behind = "It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo."
+is_open_behind = "It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo."
 
 copied_a_picture = "I copied a picture to your clipboard. It replaced what you had copied before."
 
