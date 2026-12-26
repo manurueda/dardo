@@ -1,5 +1,6 @@
 //! What Live needs from the session it runs in.
 
+use std::future::pending;
 use std::rc::Rc;
 
 use dardo_gate::early::Why;
@@ -322,6 +323,15 @@ pub trait ActingTurn {
         at: Option<Point>,
         done: LocalBoxFuture<'a, ()>,
     ) -> LocalBoxFuture<'a, Reply>;
+
+    /// Yes: its next line waits until the user has finished, and nothing runs in it. It is kept all the same, so that a
+    /// click or a key of theirs is noticed. No: that is over, and the line is tried again.
+    fn only_waits(&self, _: bool) {}
+
+    /// Ends when somebody else needs it, and then whoever has it lets go. It is asked only while it `only_waits`.
+    fn stopped(&self) -> LocalBoxFuture<'_, ()> {
+        Box::pin(pending())
+    }
 }
 
 /// Tells whoever does a job what they add to it. False: it is over.

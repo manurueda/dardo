@@ -5,12 +5,10 @@ use std::rc::Rc;
 
 use dardo_gate::early::of_words;
 use dardo_kernel::noted::NoNotes;
-use dardo_lines::LineId;
 use dardo_list::{Helpers, Keeper, NoScouts};
 use dardo_live::Listed;
-use dardo_undo::{Became, Stays, Taken, TakesBack, Thing};
-use futures_util::future::{LocalBoxFuture, ready};
 
+use super::undo::takes_back;
 use super::workplace::Workplace;
 
 /// The one list of this session. `None`: Dardo begins when they are silent, as it always does for an app that is not of
@@ -22,24 +20,10 @@ pub fn of_session(place: &Workplace) -> Option<Listed> {
         keeper.knows(config.words.list());
         Listed {
             keeper,
-            back: Rc::new(NoWayBack),
+            back: takes_back(place.client.clone(), place.terms.clone(), place.clock),
             sentences: Rc::default(),
         }
     })
-}
-
-/// Until the app is asked to put something back: all of it stays as it is, and nobody may believe anything else.
-struct NoWayBack;
-
-impl TakesBack for NoWayBack {
-    fn take_back<'a>(&'a self, lines: &'a [LineId]) -> LocalBoxFuture<'a, Vec<Taken>> {
-        let stays = |line: &LineId| Taken {
-            lines: vec![*line],
-            what: Thing::Other,
-            became: Became::Stuck(Stays::DidNotWork),
-        };
-        Box::pin(ready(lines.iter().map(stays).collect()))
-    }
 }
 
 #[cfg(test)]
@@ -68,15 +52,5 @@ mod tests {
             let is_new = |list: Listed| !list.keeper.is_open() && list.sentences.get() == 0;
             assert!(list.is_none_or(is_new));
         }
-    }
-
-    #[tokio::test(flavor = "local", start_paused = true)]
-    async fn nobody_believes_that_something_went_back() {
-        let world = ours(while_they_talk());
-        let list = of_session(&world.place).unwrap();
-        let taken = list.back.take_back(&[7, 6]).await;
-        let of: Vec<_> = taken.iter().flat_map(|taken| &taken.lines).collect();
-        assert_eq!(of, [&7, &6], "it says so of every line");
-        assert!(taken.iter().all(|taken| matches!(taken.became, Became::Stuck(_))));
     }
 }
