@@ -733,8 +733,11 @@
     },
     "RepeatUntil": {
       "description": "When it ends by itself: once that is so, in the words of the user; at that time, in seconds since 1970; after so many times more.",
-      "type": "object", "minProperties": 1, "maxProperties": 1, "additionalProperties": false,
-      "properties": {"is": {"type": "string"}, "at": {"type": "number", "minimum": 0}, "times": {"type": "integer", "minimum": 1}}
+      "oneOf": [
+        {"type": "object", "required": ["is"], "additionalProperties": false, "properties": {"is": {"type": "string"}}},
+        {"type": "object", "required": ["at"], "additionalProperties": false, "properties": {"at": {"type": "number", "minimum": 0}}},
+        {"type": "object", "required": ["times"], "additionalProperties": false, "properties": {"times": {"type": "integer", "minimum": 1}}}
+      ]
     },
     "RepeatFound": {
       "x-events": ["repeat.found"], "x-direction": "brain-to-client",
@@ -751,8 +754,8 @@
         "id": {"type": "string"},
         "to": {"oneOf": [
           {"enum": ["now", "stop"]},
-          {"type": "object", "minProperties": 1, "maxProperties": 1, "additionalProperties": false,
-           "properties": {"every": {"type": "integer", "minimum": 10, "maximum": 86400}, "until": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/RepeatUntil"}]}}}
+          {"type": "object", "required": ["every"], "additionalProperties": false, "properties": {"every": {"type": "integer", "minimum": 10, "maximum": 86400}}},
+          {"type": "object", "required": ["until"], "additionalProperties": false, "properties": {"until": {"oneOf": [{"$ref": "#/$defs/RepeatUntil"}, {"type": "null"}]}}}
         ]}
       },
       "examples": [{"id": "r_1", "to": "now"}, {"id": "r_1", "to": {"every": 300}}, {"id": "r_1", "to": {"until": {"at": 1798311600.0}}}, {"id": "r_1", "to": {"until": null}}]
