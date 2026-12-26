@@ -1188,9 +1188,9 @@ say = "Di {drawn_yes} o {drawn_cancel}"
 # en: Before: {amount}
 before = "Antes {amount}"
 # en: {who} asks for this
-asked_by = "Lo pide {who}"
+asked_by = "{who} lo pide"
 # en: Before: {amount}. {who} asks for this
-before_and_asked_by = "Antes {amount}. Lo pide {who}"
+before_and_asked_by = "Antes {amount}. {who} lo pide"
 # en: Paid
 paid = "Pagado"
 # en: Canceled
@@ -1532,8 +1532,8 @@ goes_by_itself = "{what} en {seconds} s. Escribe {no} para pararlo."
 pay_or_no = "{question} o {no}:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} {yes} o {no}:"
-# en: {what}. Then type {yes}, or {no}:
-theirs = "{what}. Luego escribe {yes}, o {no}:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. Luego escribe «{yes}», o «{no}»:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "Escribe {yes} o {no}."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -2190,7 +2190,7 @@ better.reads_lists = "En un formulario lee lo que pone cada lista, aunque no se 
 # en: Buy it
 new.buy_it.says = "Cómpralo"
 # en: A card: how much, and which shop
-new.buy_it.does = "Una tarjeta: cuánto es y en qué tienda"
+new.buy_it.does = "Un recuadro: cuánto es y en qué tienda"
 # en: At the last button of a shop
 new.buy_it.first = "En el último botón de una tienda"
 # en: Only “yes, pay” pays: after a “yes” alone the words nod

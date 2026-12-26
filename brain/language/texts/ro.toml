@@ -1167,15 +1167,21 @@ yes_or_no = "„{yes}” sau „{no}”?"
 # en: Forget all that you told me to remember?
 forget_all = "Uit tot ce mi-ați spus să țin minte?"
 
+[theirs]
+# en: Done
+done = "Gata"
+# en: Leave it
+leave = "Omiteți"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "Spuneți {drawn_yes} sau {drawn_cancel}"
 # en: Before: {amount}
 before = "Înainte: {amount}"
 # en: {who} asks for this
-asked_by = "Cerut de {who}"
+asked_by = "{who} cere asta"
 # en: Before: {amount}. {who} asks for this
-before_and_asked_by = "Înainte: {amount}. Cerut de {who}"
+before_and_asked_by = "Înainte: {amount}. {who} cere asta"
 # en: Paid
 paid = "Plătit"
 # en: Canceled
@@ -1322,6 +1328,8 @@ nothing_asks = "nicio aplicație nu întreabă nimic"
 another_app = "sesiunea aceasta acționează doar în aplicația ei"
 # en: that place is covered, or outside of the app
 covered = "locul acela este acoperit sau în afara aplicației"
+# en: only you can do that
+only_you = "doar dumneavoastră puteți face asta"
 # en: it did not open
 did_not_open = "nu s-a deschis"
 # en: check the link or mail address
@@ -1537,6 +1545,8 @@ goes_by_itself = "{what} peste {seconds} s. Scrieți „{no}” ca să opriți."
 pay_or_no = "{question} sau „{no}”:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} „{yes}” sau „{no}”:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. Apoi scrieți „{yes}” sau „{no}”:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "Scrieți „{yes}” sau „{no}”."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1665,6 +1675,22 @@ yesterday = "{number}, ieri"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.4.88"]
+# en: Done
+new.done.says = "Done"
+# en: It goes on from there
+new.done.does = "Continuă de acolo"
+# en: When it shows you what only you can do
+new.done.first = "Când vă arată ceva ce puteți face numai dvs."
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "„Nu sunt robot”: caseta o bifați dvs., iar restul îl face Dardo"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "În aplicația activă, Claude nu mai vede nici carduri, nici parole"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "Dacă o plată eșuează, reîncearcă doar când spuneți „yes, pay”"
+# en: So does a price that changes again and again
+better.moving_price_waits = "Așteaptă „yes, pay” și când prețul se tot schimbă"
+
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General
 new.claude_usage.does = "Vedeți în bara de meniu cât folosiți Claude: activați în General"
@@ -1677,7 +1703,7 @@ better.reads_lists = "Într-un formular știe ce spune o listă, chiar dacă par
 # en: Buy it
 new.buy_it.says = "Buy it"
 # en: A card: how much, and which shop
-new.buy_it.does = "Un card pe ecran: cât costă și la ce magazin"
+new.buy_it.does = "O fereastră mică: cât costă și la ce magazin"
 # en: At the last button of a shop
 new.buy_it.first = "La ultimul buton al unui magazin"
 # en: Only “yes, pay” pays: after a “yes” alone the words nod

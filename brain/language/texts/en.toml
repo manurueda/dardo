@@ -1080,7 +1080,7 @@ goes_by_itself = "{what} in {seconds} s. Type {no} to stop it."
 pay_or_no = "{question} or {no}:"
 yes_or_no = "{question} {yes} or {no}:"
 # "what" is something that only they can do, such as "Tick the box": they do it, and only then type "yes".
-theirs = "{what}. Then type {yes}, or {no}:"
+theirs = "{what}. Then type “{yes}”, or “{no}”:"
 type_yes_or_no = "Type {yes} or {no}."
 go_back = "Click the window that it works in. It goes on in {seconds} s."
 did_not_go_back = "not done: the window that it works in did not come back to the front"

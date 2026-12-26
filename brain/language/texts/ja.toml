@@ -1139,6 +1139,12 @@ yes_or_no = "{yes}ですか、{no}ですか？"
 # en: Forget all that you told me to remember?
 forget_all = "覚えておくように頼まれたことを、すべて忘れますか？"
 
+[theirs]
+# en: Done
+done = "できました"
+# en: Leave it
+leave = "やめておく"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "{drawn_yes}か{drawn_cancel}と言ってください"
@@ -1254,6 +1260,8 @@ nothing_asks = "何かをたずねているアプリはありません"
 another_app = "このセッションで操作するのは、対象のアプリだけです"
 # en: that place is covered, or outside of the app
 covered = "その場所は隠れているか、アプリの外にあります"
+# en: only you can do that
+only_you = "それはあなたにしかできません"
 # en: it did not open
 did_not_open = "開きませんでした"
 # en: check the link or mail address
@@ -1465,6 +1473,8 @@ goes_by_itself = "{seconds}秒後に{what}。やめるには「{no}」と入力�
 pay_or_no = "{question}。やめるときは「{no}」："
 # en: {question} {yes} or {no}:
 yes_or_no = "{question}「{yes}」か「{no}」："
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}。終わったら「{yes}」、しないときは「{no}」と入力してください："
 # en: Type {yes} or {no}.
 type_yes_or_no = "「{yes}」か「{no}」と入力してください。"
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1593,6 +1603,22 @@ yesterday = "{number}、昨日"
 # en: {number}, {date}
 dated = "{number}、{date}"
 
+[news."0.4.88"]
+# en: Done
+new.done.says = "できました"
+# en: It goes on from there
+new.done.does = "Dardoがそこから続けます"
+# en: When it shows you what only you can do
+new.done.first = "あなたにしかできない操作を示されたときに"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "「私はロボットではありません」はあなたが、残りはDardoが"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "使用中アプリのカード番号やパスワードはClaudeに見えません"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "支払いに失敗したら、「はい、払って」を待ってやり直します"
+# en: So does a price that changes again and again
+better.moving_price_waits = "金額が何度も変わるときも、「はい、払って」を待ちます"
+
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General
 new.claude_usage.does = "Claudeの使用量をメニューバーに出せます。「一般」でオンに"
@@ -1605,7 +1631,7 @@ better.reads_lists = "フォームの選択リストは、空に見えても中�
 # en: Buy it
 new.buy_it.says = "これを買って"
 # en: A card: how much, and which shop
-new.buy_it.does = "カードが出て、金額と店がわかります"
+new.buy_it.does = "金額と店がわかるカードが画面に出ます"
 # en: At the last button of a shop
 new.buy_it.first = "注文の最後のボタンがある画面で"
 # en: Only “yes, pay” pays: after a “yes” alone the words nod

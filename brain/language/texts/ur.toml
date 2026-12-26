@@ -1157,6 +1157,12 @@ yes_or_no = "{yes} (ہاں) یا {no} (نہیں)؟"
 # en: Forget all that you told me to remember?
 forget_all = "کیا وہ سب بھلا دوں جو آپ نے یاد رکھنے کو کہا تھا؟"
 
+[theirs]
+# en: Done
+done = "کر دیا"
+# en: Leave it
+leave = "رہنے دیں"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "بولیں {drawn_yes} (ہاں، ادا کریں) یا {drawn_cancel} (منسوخ کریں)"
@@ -1292,6 +1298,8 @@ nothing_asks = "کوئی ایپ کچھ نہیں پوچھ رہی"
 another_app = "یہ سیشن صرف اپنی مقررہ ایپ میں کام کرتا ہے"
 # en: that place is covered, or outside of the app
 covered = "وہ جگہ ڈھکی ہوئی ہے یا ایپ سے باہر ہے"
+# en: only you can do that
+only_you = "یہ صرف آپ کر سکتے ہیں"
 # en: it did not open
 did_not_open = "یہ نہیں کھلا"
 # en: check the link or mail address
@@ -1505,6 +1513,8 @@ goes_by_itself = "{what}، {seconds} سیکنڈ میں۔ روکنے کے لیے 
 pay_or_no = "{question} یا {no} (نہیں):"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} {yes} (ہاں) یا {no} (نہیں):"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}۔ پھر ”{yes}“ (کر دیا) ٹائپ کریں، یا ”{no}“ (رہنے دیں):"
 # en: Type {yes} or {no}.
 type_yes_or_no = "ٹائپ کریں: {yes} (ہاں) یا {no} (نہیں)۔"
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1632,6 +1642,22 @@ today = "{number}، آج"
 yesterday = "{number}، گزشتہ کل"
 # en: {number}, {date}
 dated = "{number}، {date}"
+
+[news."0.4.88"]
+# en: Done
+new.done.says = "Done"
+# en: It goes on from there
+new.done.does = "کر دیا: یہ وہیں سے آگے بڑھتا ہے"
+# en: When it shows you what only you can do
+new.done.first = "جب یہ ایسا کام دکھائے جو صرف آپ کر سکتے ہیں"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "”میں ایک روبوٹ نہیں ہوں“: ٹک آپ لگاتے ہیں، باقی سب Dardo کرتا ہے"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "سامنے کھلی ایپ میں Claude کو اب بینک کارڈ اور پاس ورڈ نظر نہیں آتے"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "ادائیگی ناکام ہو تو اگلی کوشش آپ کے ”yes, pay“ کہنے کا انتظار کرتی ہے"
+# en: So does a price that changes again and again
+better.moving_price_waits = "قیمت بار بار بدلے، تب بھی یہ اسی طرح انتظار کرتا ہے"
 
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General

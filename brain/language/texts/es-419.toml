@@ -522,6 +522,8 @@ lost = "Se cortó el servicio de voz."
 [terminal]
 # en: {what} in {seconds} s. Type {no} to stop it.
 goes_by_itself = "{what} en {seconds} s. Escribe {no} para detenerlo."
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. Luego escribe “{yes}”, o “{no}”:"
 # en: not done: the window that it works in did not come back to the front
 did_not_go_back = "no se hizo: la ventana en la que trabaja no volvió al frente"
 # en: It stopped because you used the mouse or the keyboard.
@@ -664,6 +666,14 @@ tokens.says = "¿Cuánto gastaste hoy?"
 
 # en: Hide the arrow beside my mouse
 hide_the_arrow.says = "Esconde la flecha del mouse"
+
+[news."0.4.88"]
+# en: When it shows you what only you can do
+new.done.first = "Cuando te muestre algo que solo tú puedes hacer"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "“No soy un robot”: lo marcas tú, y Dardo hace lo demás"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "Si un pago falla, para reintentar espera tu “sí, paga”"
 
 [news."0.4.87"]
 # en: The arrow shows when Dardo thinks, also between two steps

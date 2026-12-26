@@ -1170,6 +1170,12 @@ yes_or_no = "{yes} ή {no};"
 # en: Forget all that you told me to remember?
 forget_all = "Να ξεχάσω όλα όσα μου ζητήσατε να θυμάμαι;"
 
+[theirs]
+# en: Done
+done = "Έτοιμο"
+# en: Leave it
+leave = "Άσε"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "Πείτε {drawn_yes} ή {drawn_cancel}"
@@ -1305,6 +1311,8 @@ nothing_asks = "καμία εφαρμογή δεν ρωτά κάτι"
 another_app = "αυτή η συνεδρία δουλεύει μόνο στη δική της εφαρμογή"
 # en: that place is covered, or outside of the app
 covered = "αυτό το σημείο είναι καλυμμένο ή έξω από την εφαρμογή"
+# en: only you can do that
+only_you = "αυτό μπορείτε να το κάνετε μόνο εσείς"
 # en: it did not open
 did_not_open = "δεν άνοιξε"
 # en: check the link or mail address
@@ -1518,6 +1526,8 @@ goes_by_itself = "{what} σε {seconds} δευτ. Πληκτρολογήστε {
 pay_or_no = "{question} ή {no}:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} {yes} ή {no}:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. Μετά πληκτρολογήστε «{yes}» ή «{no}»:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "Πληκτρολογήστε {yes} ή {no}."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1646,6 +1656,22 @@ yesterday = "{number}, χθες"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.4.88"]
+# en: Done
+new.done.says = "Έτοιμο"
+# en: It goes on from there
+new.done.does = "Συνεχίζει από εκεί"
+# en: When it shows you what only you can do
+new.done.first = "Όταν σας δείχνει κάτι που πρέπει να κάνετε εσείς"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "«Δεν είμαι ρομπότ»: το επιλέγετε εσείς, τα υπόλοιπα το Dardo"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "Στην ενεργή εφαρμογή το Claude δε βλέπει κάρτες ή κωδικούς"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "Αν αποτύχει η πληρωμή, περιμένει πάλι το «ναι, πλήρωσέ το»"
+# en: So does a price that changes again and again
+better.moving_price_waits = "Περιμένει κι όταν η τιμή αλλάζει ξανά και ξανά"
+
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General
 new.claude_usage.does = "Χρήση του Claude στη γραμμή μενού: διακόπτης στα «Γενικά»"
@@ -1658,11 +1684,11 @@ better.reads_lists = "Σε φόρμες ξέρει τι έχει επιλεγε�
 # en: Buy it
 new.buy_it.says = "Αγόρασέ το"
 # en: A card: how much, and which shop
-new.buy_it.does = "Μια κάρτα λέει πόσο και σε ποιο κατάστημα"
+new.buy_it.does = "Παράθυρο με το ποσό και το κατάστημα"
 # en: At the last button of a shop
 new.buy_it.first = "Στο τελευταίο κουμπί ενός καταστήματος"
 # en: Only “yes, pay” pays: after a “yes” alone the words nod
-better.only_yes_pay = "Μόνο «ναι, πλήρωσέ το» πληρώνει: στο «ναι» κουνά τις λέξεις"
+better.only_yes_pay = "Πληρώνει μόνο με «ναι, πλήρωσέ το», όχι με σκέτο «ναι»"
 # en: If the price changes while it waits, it asks again
 better.price_changes = "Αν αλλάξει η τιμή όσο περιμένει, ρωτά ξανά"
 # en: “Paid” shows only when the shop confirms the order

@@ -1180,6 +1180,12 @@ yes_or_no = "»{yes}« ali »{no}«?"
 # en: Forget all that you told me to remember?
 forget_all = "Naj pozabim vse, kar sem si zapomnil po vaši želji?"
 
+[theirs]
+# en: Done
+done = "Narejeno"
+# en: Leave it
+leave = "Preskoči"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "Recite {drawn_yes} ali {drawn_cancel}"
@@ -1355,6 +1361,8 @@ nothing_asks = "nobena aplikacija ničesar ne sprašuje"
 another_app = "ta seja dela samo v svoji aplikaciji"
 # en: that place is covered, or outside of the app
 covered = "to mesto je prekrito ali zunaj aplikacije"
+# en: only you can do that
+only_you = "to lahko naredite samo vi"
 # en: it did not open
 did_not_open = "ni se odprlo"
 # en: check the link or mail address
@@ -1572,6 +1580,8 @@ goes_by_itself = "{what} čez {seconds} s. Če želite to ustaviti, vpišite »
 pay_or_no = "{question} ali »{no}«:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} »{yes}« ali »{no}«:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. Nato vpišite »{yes}« (narejeno) ali »{no}« (preskoči):"
 # en: Type {yes} or {no}.
 type_yes_or_no = "Vpišite »{yes}« ali »{no}«."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1700,6 +1710,22 @@ yesterday = "{number}, včeraj"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.4.88"]
+# en: Done
+new.done.says = "Done"
+# en: It goes on from there
+new.done.does = "Nadaljuje od tam"
+# en: When it shows you what only you can do
+new.done.first = "Ko vam pokaže, kaj morate narediti vi"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "»Nisem robot«: to označite vi, Dardo pa naredi ostalo"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "V aktivni aplikaciji Claude ne vidi več bančnih kartic in gesel"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "Če plačilo ne uspe, naslednji poskus čaka na vaš »yes, pay«"
+# en: So does a price that changes again and again
+better.moving_price_waits = "Čaka tudi, če se cena vedno znova spreminja"
+
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General
 new.claude_usage.does = "Poraba Claude v menijski vrstici: vklopite na strani »Splošno«"
@@ -1712,7 +1738,7 @@ better.reads_lists = "V obrazcu ve, kaj je izbrano na seznamu, tudi če se zdi p
 # en: Buy it
 new.buy_it.says = "Buy it"
 # en: A card: how much, and which shop
-new.buy_it.does = "Pokaže kartico: koliko in v kateri trgovini"
+new.buy_it.does = "Pokaže okence: koliko in v kateri trgovini"
 # en: At the last button of a shop
 new.buy_it.first = "Pri zadnjem gumbu v trgovini"
 # en: Only “yes, pay” pays: after a “yes” alone the words nod

@@ -122,17 +122,17 @@ muted = "Не горит: микрофон выключен. Чтобы гово
 # en: {percent}%
 percent = "{percent} %"
 # en: {percent}% used, {until}
-used = "Потрачено {percent} %, {until}"
+used = "Исчерпано {percent} %, {until}"
 # en: Claude usage: {percent}% of this week, {until}
-of_the_week = "Расход Claude: {percent} % лимита на эту неделю, {until}"
+of_the_week = "Использование Claude: {percent} % лимита на эту неделю, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
-of_hours.one = "Расход Claude: {percent} % лимита на этот {count} час, {until}"
+of_hours.one = "Использование Claude: {percent} % лимита на этот {count} час, {until}"
 # en: Claude usage: {percent}% of these {count} hours, {until}
-of_hours.few = "Расход Claude: {percent} % лимита на эти {count} часа, {until}"
+of_hours.few = "Использование Claude: {percent} % лимита на эти {count} часа, {until}"
 # en: Claude usage: {percent}% of these {count} hours, {until}
-of_hours.other = "Расход Claude: {percent} % лимита на эти {count} часов, {until}"
+of_hours.other = "Использование Claude: {percent} % лимита на эти {count} часов, {until}"
 # en: Show my Claude usage in the menu bar
-shows = "Показывать мой расход Claude в строке меню"
+shows = "Показывать использование Claude в строке меню"
 # en: Only with a Claude plan
 no_plan = "Только с подпиской Claude"
 
@@ -1167,6 +1167,12 @@ yes_or_no = "«{yes}» или «{no}»?"
 # en: Forget all that you told me to remember?
 forget_all = "Забыть всё, что вы просили запомнить?"
 
+[theirs]
+# en: Done
+done = "Готово"
+# en: Leave it
+leave = "Пропустить"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "Скажите {drawn_yes} или {drawn_cancel}"
@@ -1322,6 +1328,8 @@ nothing_asks = "ни одно приложение ничего не спраш�
 another_app = "в этом сеансе Dardo работает только в выбранном приложении"
 # en: that place is covered, or outside of the app
 covered = "это место чем-то закрыто или находится за пределами приложения"
+# en: only you can do that
+only_you = "это можете сделать только вы"
 # en: it did not open
 did_not_open = "это не открылось"
 # en: check the link or mail address
@@ -1537,6 +1545,8 @@ goes_by_itself = "{what} через {seconds} с. Чтобы остановит�
 pay_or_no = "{question} или «{no}»:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} «{yes}» или «{no}»:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. Затем введите «{yes}» (готово) или «{no}» (пропустить):"
 # en: Type {yes} or {no}.
 type_yes_or_no = "Введите «{yes}» или «{no}»."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1665,9 +1675,25 @@ yesterday = "{number}, вчера"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.4.88"]
+# en: Done
+new.done.says = "Done"
+# en: It goes on from there
+new.done.does = "Продолжает с того же места"
+# en: When it shows you what only you can do
+new.done.first = "Когда показывает, что нужно сделать именно вам"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "«Я не робот»: галочку ставите вы, остальное делает Dardo"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "В активном окне Claude не видит паролей и данных карт"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "После неудачного платежа новая попытка ждет «yes, pay»"
+# en: So does a price that changes again and again
+better.moving_price_waits = "Ждет и тогда, когда цена меняется снова и снова"
+
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General
-new.claude_usage.does = "Расход Claude в строке меню: включите в «Основных»"
+new.claude_usage.does = "Использование Claude в строке меню: опция в «Основных»"
 # en: The arrow shows when Dardo thinks, also between two steps
 better.arrow_thinks = "Стрелка показывает, когда Dardo думает, и между шагами"
 # en: In a form it knows what a list says, even one that looks empty
@@ -1677,7 +1703,7 @@ better.reads_lists = "В форме знает, что выбрано в спи�
 # en: Buy it
 new.buy_it.says = "Buy it"
 # en: A card: how much, and which shop
-new.buy_it.does = "Покажет карточку: сколько и в каком магазине"
+new.buy_it.does = "Покажет окошко: сколько и в каком магазине"
 # en: At the last button of a shop
 new.buy_it.first = "Перед последней кнопкой в магазине"
 # en: Only “yes, pay” pays: after a “yes” alone the words nod
@@ -1709,7 +1735,7 @@ better.after_a_search = "После поиска сразу продолжает
 
 [news."0.4.84"]
 # en: With two Anas it asks which one, also at “At once”
-better.which_ana = "Если Ana две, спросит, какая, даже при выборе «Сразу»"
+better.which_ana = "Если Анны две, спросит, какая, даже при выборе «Сразу»"
 
 [news."0.4.83"]
 # en: Yes to all

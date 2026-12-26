@@ -1155,6 +1155,12 @@ yes_or_no = "{yes} କିମ୍ବା {no}?"
 # en: Forget all that you told me to remember?
 forget_all = "ଆପଣ ମନେ ରଖିବାକୁ କହିଥିବା ସବୁ କଥା ଭୁଲିଯିବି?"
 
+[theirs]
+# en: Done
+done = "କରିଦେଲି"
+# en: Leave it
+leave = "ଛାଡ଼ିଦିଅନ୍ତୁ"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "{drawn_yes} କିମ୍ବା {drawn_cancel} କୁହନ୍ତୁ"
@@ -1169,7 +1175,7 @@ paid = "ପେମେଣ୍ଟ ହୋଇଛି"
 # en: Canceled
 canceled = "ବାତିଲ ହେଲା"
 # en: It was not paid. {why}
-not_paid = "ପେମେଣ୍ଟ ହୋଇନାହିଁ। {why}"
+not_paid = "ପେମେଣ୍ଟ ହେଲା ନାହିଁ। {why}"
 # en: The payment is no longer on the screen.
 is_gone = "ପେମେଣ୍ଟ ଆଉ ସ୍କ୍ରିନରେ ନାହିଁ।"
 # en: I did not press the button.
@@ -1290,6 +1296,8 @@ nothing_asks = "କୌଣସି ଆପ୍ କିଛି ପଚାରୁନାହ�
 another_app = "ଏହି ସେସନ୍ କେବଳ ନିଜ ପାଇଁ ଠିକ୍ ହୋଇଥିବା ଆପରେ କାମ କରେ"
 # en: that place is covered, or outside of the app
 covered = "ସେହି ଜାଗା ଢାଙ୍କି ହୋଇଯାଇଛି, କିମ୍ବା ଆପ୍ ବାହାରେ ଅଛି"
+# en: only you can do that
+only_you = "ଏହା କେବଳ ଆପଣ ହିଁ କରିପାରିବେ"
 # en: it did not open
 did_not_open = "ଏହା ଖୋଲିଲା ନାହିଁ"
 # en: check the link or mail address
@@ -1503,6 +1511,8 @@ goes_by_itself = "{seconds} ସେକେଣ୍ଡ ପରେ {what}। ଅଟକ�
 pay_or_no = "{question} କିମ୍ବା {no}:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} {yes} କିମ୍ବା {no}:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}। ତା’ପରେ “{yes}” (କରିଦେଲି) ଟାଇପ୍ କରନ୍ତୁ, କିମ୍ବା “{no}” (ଛାଡ଼ିଦିଅନ୍ତୁ):"
 # en: Type {yes} or {no}.
 type_yes_or_no = "{yes} କିମ୍ବା {no} ଟାଇପ୍ କରନ୍ତୁ।"
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1630,6 +1640,22 @@ today = "{number}, ଆଜି"
 yesterday = "{number}, ଗତକାଲି"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.88"]
+# en: Done
+new.done.says = "Done"
+# en: It goes on from there
+new.done.does = "କରିଦେଲି: ଏହା ସେଇଠୁ ଆଗକୁ ବଢ଼େ"
+# en: When it shows you what only you can do
+new.done.first = "କେବଳ ଆପଣ କରିପାରିବେ ଏପରି କିଛି ଏହା ଦେଖାଇଲେ"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "“ମୁଁ ଏକ ରୋବଟ୍ ନୁହେଁ”: ଟିକ୍ ଆପଣ କରନ୍ତି, ବାକି ସବୁ Dardo କରେ"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "ସାମ୍ନାରେ ଥିବା ଆପରେ Claude କୁ ଆଉ ବ୍ୟାଙ୍କ କାର୍ଡ ଓ ପାସୱାର୍ଡ ଦେଖାଯାଏ ନାହିଁ"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "ପେମେଣ୍ଟ ନ ହେଲେ ପରବର୍ତ୍ତୀ ଚେଷ୍ଟା ଆପଣଙ୍କ “yes, pay” ପାଇଁ ଅପେକ୍ଷା କରେ"
+# en: So does a price that changes again and again
+better.moving_price_waits = "ଦାମ୍ ବାରମ୍ବାର ବଦଳିଲେ ମଧ୍ୟ ଏହା ସେହିପରି ଅପେକ୍ଷା କରେ"
 
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General

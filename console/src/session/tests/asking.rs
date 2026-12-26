@@ -134,7 +134,7 @@ fn what_only_they_can_do_waits_behind_the_window_that_they_do_it_in() {
     ] {
         for mode in [Mode::Background, Mode::Drive] {
             let mut world = begin(mode);
-            assert_eq!(line(&world).unwrap(), "Tick the box. Then type done, or leave it:");
+            assert_eq!(line(&world).unwrap(), "Tick the box. Then type “done”, or “leave it”:");
             assert!(brought(&world).is_empty(), "nothing covers what they have to do");
             world.wait(Duration::from_secs(5));
             assert!(answers(&mut world).is_empty(), "the brain counts, and not the terminal");

@@ -1155,6 +1155,12 @@ yes_or_no = "«{yes}» eller «{no}»?"
 # en: Forget all that you told me to remember?
 forget_all = "Skal jeg glemme alt du har bedt meg huske?"
 
+[theirs]
+# en: Done
+done = "Ferdig"
+# en: Leave it
+leave = "La det være"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "Si {drawn_yes} eller {drawn_cancel}"
@@ -1290,6 +1296,8 @@ nothing_asks = "ingen app spør om noe"
 another_app = "denne økten jobber bare i den valgte appen"
 # en: that place is covered, or outside of the app
 covered = "det stedet er dekket eller ligger utenfor appen"
+# en: only you can do that
+only_you = "det kan bare du gjøre"
 # en: it did not open
 did_not_open = "det ble ikke åpnet"
 # en: check the link or mail address
@@ -1503,6 +1511,8 @@ goes_by_itself = "{what} om {seconds} s. Skriv «{no}» for å stoppe det."
 pay_or_no = "{question} eller «{no}»:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} «{yes}» eller «{no}»:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. Skriv deretter «{yes}» eller «{no}»:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "Skriv «{yes}» eller «{no}»."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1631,6 +1641,22 @@ yesterday = "{number}, i går"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.4.88"]
+# en: Done
+new.done.says = "Done"
+# en: It goes on from there
+new.done.does = "Den fortsetter derfra"
+# en: When it shows you what only you can do
+new.done.first = "Når den viser deg noe som bare du kan gjøre"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "«Jeg er ikke en robot»: Du krysser av, og Dardo gjør resten"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "I appen du bruker, ser Claude ikke lenger bankkort og passord"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "Mislykkes en betaling, venter neste forsøk på ditt «yes, pay»"
+# en: So does a price that changes again and again
+better.moving_price_waits = "Den venter også hvis prisen endrer seg igjen og igjen"
+
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General
 new.claude_usage.does = "Claude-bruken din i menylinjen: Slå den på i «Generelt»"
@@ -1643,13 +1669,13 @@ better.reads_lists = "I skjemaer leser den også nedtrekkslister som ser tomme u
 # en: Buy it
 new.buy_it.says = "Buy it"
 # en: A card: how much, and which shop
-new.buy_it.does = "Et lite kort med beløpet og navnet på butikken"
+new.buy_it.does = "En liten boks på skjermen med beløp og butikk"
 # en: At the last button of a shop
 new.buy_it.first = "Ved den siste knappen i en nettbutikk"
 # en: Only “yes, pay” pays: after a “yes” alone the words nod
 better.only_yes_pay = "Bare «yes, pay» betaler: Ved «yes» alene vipper bare teksten"
 # en: If the price changes while it waits, it asks again
-better.price_changes = "Hvis prisen endrer seg mens den venter, spør den igjen"
+better.price_changes = "Hvis prisen endrer seg mens Dardo venter, spør den igjen"
 # en: “Paid” shows only when the shop confirms the order
 better.shows_paid = "«Betalt» vises først når butikken bekrefter bestillingen"
 
@@ -1669,7 +1695,7 @@ new.go_to_next.first = "Når du har byttet fane"
 # en: It never pays a second time by itself: it asks you
 better.never_pays_again = "Den betaler aldri to ganger på egen hånd: Den spør deg"
 # en: A tab by its number: “tab three”, in all 14 languages
-better.tab_by_number = "Velg fane ved nummer: «tab three», på de 14 språkene den kan"
+better.tab_by_number = "Si fanens nummer: «tab three», på de 14 språkene Dardo kan"
 # en: After a search it goes on at once
 better.after_a_search = "Etter et søk fortsetter den straks"
 

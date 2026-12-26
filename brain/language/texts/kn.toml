@@ -1155,6 +1155,12 @@ yes_or_no = "{yes} ಅಥವಾ {no}?"
 # en: Forget all that you told me to remember?
 forget_all = "ನೀವು ನೆನಪಿಡಲು ಹೇಳಿದ್ದನ್ನೆಲ್ಲಾ ಮರೆತುಬಿಡಲೇ?"
 
+[theirs]
+# en: Done
+done = "ಮಾಡಿದ್ದೇನೆ"
+# en: Leave it
+leave = "ಬಿಟ್ಟುಬಿಡಿ"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "{drawn_yes} ಅಥವಾ {drawn_cancel} ಎಂದು ಹೇಳಿ"
@@ -1290,6 +1296,8 @@ nothing_asks = "ಯಾವ ಆ್ಯಪ್ ಕೂಡ ಏನನ್ನೂ ಕೇಳ
 another_app = "ಈ ಸೆಷನ್ ಅದಕ್ಕೆಂದೇ ಇರುವ ಆ್ಯಪ್‌ನಲ್ಲಿ ಮಾತ್ರ ಕೆಲಸ ಮಾಡುತ್ತದೆ"
 # en: that place is covered, or outside of the app
 covered = "ಆ ಜಾಗವನ್ನು ಏನೋ ಮುಚ್ಚಿದೆ, ಅಥವಾ ಅದು ಆ್ಯಪ್‌ನ ಹೊರಗಿದೆ"
+# en: only you can do that
+only_you = "ಅದನ್ನು ನೀವು ಮಾತ್ರ ಮಾಡಲು ಸಾಧ್ಯ"
 # en: it did not open
 did_not_open = "ಅದು ತೆರೆಯಲಿಲ್ಲ"
 # en: check the link or mail address
@@ -1503,6 +1511,8 @@ goes_by_itself = "{seconds} ಸೆಕೆಂಡಿನಲ್ಲಿ {what}. ನಿ�
 pay_or_no = "{question} ಅಥವಾ {no}:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} {yes} ಅಥವಾ {no}:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. ಮಾಡಿದ ಮೇಲೆ “{yes}”, ಬೇಡವಾದರೆ “{no}” ಎಂದು ಟೈಪ್ ಮಾಡಿ:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "{yes} ಅಥವಾ {no} ಎಂದು ಟೈಪ್ ಮಾಡಿ."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1630,6 +1640,22 @@ today = "{number}, ಇಂದು"
 yesterday = "{number}, ನಿನ್ನೆ"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.88"]
+# en: Done
+new.done.says = "Done"
+# en: It goes on from there
+new.done.does = "ಮಾಡಿದ್ದೇನೆ: Dardo ಅಲ್ಲಿಂದ ಮುಂದುವರಿಸುತ್ತದೆ"
+# en: When it shows you what only you can do
+new.done.first = "ನೀವೇ ಮಾಡಬೇಕಾದದ್ದನ್ನು Dardo ತೋರಿಸಿದಾಗ"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "“ನಾನು ರೋಬಾಟ್ ಅಲ್ಲ”: ನೀವು ಟಿಕ್ ಮಾಡಿ, ಉಳಿದದ್ದು Dardo ಕೆಲಸ"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "ಬಳಸುವ ಆ್ಯಪ್‌ನ ಕಾರ್ಡ್ ಸಂಖ್ಯೆ, ಪಾಸ್‌ವರ್ಡ್ ಇನ್ನು Claude ಗೆ ಕಾಣುವುದಿಲ್ಲ"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "ಪಾವತಿ ವಿಫಲವಾದರೆ, “yes, pay” ಎಂದ ಮೇಲೆಯೇ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತದೆ"
+# en: So does a price that changes again and again
+better.moving_price_waits = "ಬೆಲೆ ಪದೇ ಪದೇ ಬದಲಾದರೂ ನಿಮ್ಮ “yes, pay” ಗಾಗಿ ಕಾಯುತ್ತದೆ"
 
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General

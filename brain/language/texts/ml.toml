@@ -1154,6 +1154,12 @@ yes_or_no = "{yes} അല്ലെങ്കിൽ {no}?"
 # en: Forget all that you told me to remember?
 forget_all = "ഓർത്തുവെക്കാൻ നിങ്ങൾ പറഞ്ഞതെല്ലാം മറക്കട്ടെ?"
 
+[theirs]
+# en: Done
+done = "ചെയ്തു"
+# en: Leave it
+leave = "വിട്ടേക്കുക"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "{drawn_yes} അല്ലെങ്കിൽ {drawn_cancel} എന്ന് പറയൂ"
@@ -1289,6 +1295,8 @@ nothing_asks = "ഒരു ആപ്പും ഒന്നും ചോദിക�
 another_app = "ഈ സെഷൻ അതിനായുള്ള ആപ്പിൽ മാത്രമേ പ്രവർത്തിക്കൂ"
 # en: that place is covered, or outside of the app
 covered = "ആ സ്ഥലം മറ്റെന്തോ മറച്ചിരിക്കുന്നു, അല്ലെങ്കിൽ അത് ആപ്പിന് പുറത്താണ്"
+# en: only you can do that
+only_you = "അത് നിങ്ങൾക്ക് മാത്രമേ ചെയ്യാനാകൂ"
 # en: it did not open
 did_not_open = "അത് തുറന്നില്ല"
 # en: check the link or mail address
@@ -1502,6 +1510,8 @@ goes_by_itself = "{seconds} സെക്കൻഡിൽ {what}. നിർത്�
 pay_or_no = "{question} അല്ലെങ്കിൽ {no}:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} {yes} അല്ലെങ്കിൽ {no}:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. ചെയ്ത ശേഷം “{yes}” എന്നും, വേണ്ടെങ്കിൽ “{no}” എന്നും ടൈപ്പ് ചെയ്യൂ:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "{yes} അല്ലെങ്കിൽ {no} എന്ന് ടൈപ്പ് ചെയ്യൂ."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1629,6 +1639,22 @@ today = "{number}, ഇന്ന്"
 yesterday = "{number}, ഇന്നലെ"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.88"]
+# en: Done
+new.done.says = "Done"
+# en: It goes on from there
+new.done.does = "ചെയ്തു: Dardo അവിടെ നിന്ന് തുടരും"
+# en: When it shows you what only you can do
+new.done.first = "നിങ്ങൾ തന്നെ ചെയ്യേണ്ടത് Dardo കാണിക്കുമ്പോൾ"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "“ഞാൻ ഒരു റോബോട്ടല്ല”: നിങ്ങൾ ടിക്ക് ചെയ്യൂ, ബാക്കി Dardo ചെയ്യും"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "മുന്നിലെ ആപ്പിൽ ബാങ്ക് കാർഡും പാസ്‌വേഡും Claude ഇനി കാണില്ല"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "പേയ്‌മെന്റ് പരാജയപ്പെട്ടാൽ “yes, pay” പറഞ്ഞാലേ വീണ്ടും ശ്രമിക്കൂ"
+# en: So does a price that changes again and again
+better.moving_price_waits = "വില മാറിക്കൊണ്ടിരുന്നാലും “yes, pay” കേൾക്കാൻ കാത്തിരിക്കും"
 
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General

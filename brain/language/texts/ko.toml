@@ -1139,6 +1139,12 @@ yes_or_no = "{yes}, {no} 중 어느 쪽인가요?"
 # en: Forget all that you told me to remember?
 forget_all = "기억해 달라고 한 것을 전부 잊을까요?"
 
+[theirs]
+# en: Done
+done = "다 했어요"
+# en: Leave it
+leave = "그냥 둬요"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "{drawn_yes} 또는 {drawn_cancel}라고 말하세요"
@@ -1254,6 +1260,8 @@ nothing_asks = "무언가를 묻고 있는 앱이 없어요"
 another_app = "이 세션은 정해진 앱에서만 작업해요"
 # en: that place is covered, or outside of the app
 covered = "그 자리가 가려져 있거나 앱 밖에 있어요"
+# en: only you can do that
+only_you = "그건 본인만 할 수 있어요"
 # en: it did not open
 did_not_open = "열리지 않았어요"
 # en: check the link or mail address
@@ -1465,6 +1473,8 @@ goes_by_itself = "{seconds}초 뒤에 {what}. 멈추려면 “{no}” 입력하�
 pay_or_no = "{question}. 그만두려면 “{no}”:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} “{yes}” 또는 “{no}”:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. 다 하면 “{yes}”, 하지 않으려면 “{no}” 입력하세요:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "“{yes}” 또는 “{no}” 입력하세요."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1592,6 +1602,22 @@ today = "{number}, 오늘"
 yesterday = "{number}, 어제"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.88"]
+# en: Done
+new.done.says = "다 했어요"
+# en: It goes on from there
+new.done.does = "거기서부터 이어서 해요"
+# en: When it shows you what only you can do
+new.done.first = "본인만 할 수 있는 일을 보여 줄 때"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "“로봇이 아닙니다”는 직접 체크하고, 나머지는 Dardo가 해요"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "쓰고 있는 앱의 카드 번호와 비밀번호는 이제 Claude에게 보이지 않아요"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "결제에 실패하면 “네, 결제해 주세요”라고 해야 다시 시도해요"
+# en: So does a price that changes again and again
+better.moving_price_waits = "금액이 자꾸 바뀔 때도 “네, 결제해 주세요”를 기다려요"
 
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General

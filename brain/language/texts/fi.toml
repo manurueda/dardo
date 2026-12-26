@@ -1154,6 +1154,12 @@ yes_or_no = "”{yes}” vai ”{no}”?"
 # en: Forget all that you told me to remember?
 forget_all = "Unohdanko kaiken, mitä pyysit muistamaan?"
 
+[theirs]
+# en: Done
+done = "Valmis"
+# en: Leave it
+leave = "Anna olla"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "Sano {drawn_yes} tai {drawn_cancel}"
@@ -1289,6 +1295,8 @@ nothing_asks = "mikään appi ei kysy mitään"
 another_app = "tässä istunnossa Dardo toimii vain valitussa apissa"
 # en: that place is covered, or outside of the app
 covered = "kohta on peitossa tai apin ulkopuolella"
+# en: only you can do that
+only_you = "vain sinä voit tehdä sen"
 # en: it did not open
 did_not_open = "se ei avautunut"
 # en: check the link or mail address
@@ -1502,6 +1510,8 @@ goes_by_itself = "{what} {seconds} sekunnin kuluttua. Pysäytä kirjoittamalla �
 pay_or_no = "{question} tai ”{no}”:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} ”{yes}” tai ”{no}”:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. Kirjoita sitten ”{yes}” tai ”{no}”:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "Kirjoita ”{yes}” tai ”{no}”."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1630,6 +1640,22 @@ yesterday = "{number}, eilen"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.4.88"]
+# en: Done
+new.done.says = "Done"
+# en: It goes on from there
+new.done.does = "Se jatkaa siitä"
+# en: When it shows you what only you can do
+new.done.first = "Kun se näyttää jotain, minkä vain sinä voit tehdä"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "”En ole robotti”: sinä rastitat ruudun, Dardo hoitaa loput"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "Claude ei enää näe aktiivisen apin korttitietoja eikä salasanoja"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "Jos maksu epäonnistuu, uusi yritys odottaa sanojasi ”yes, pay”"
+# en: So does a price that changes again and again
+better.moving_price_waits = "Se odottaa myös, jos hinta muuttuu yhä uudelleen"
+
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General
 new.claude_usage.does = "Claude-käyttösi valikkorivillä: laita se päälle kohdassa ”Yleiset”"
@@ -1642,11 +1668,11 @@ better.reads_lists = "Lomakkeissa se lukee myös tyhjiltä näyttävät pudotusv
 # en: Buy it
 new.buy_it.says = "Buy it"
 # en: A card: how much, and which shop
-new.buy_it.does = "Näyttää pienellä kortilla summan ja kaupan"
+new.buy_it.does = "Näyttää, paljonko se maksaa ja missä kaupassa"
 # en: At the last button of a shop
 new.buy_it.first = "Verkkokaupan viimeisen painikkeen kohdalla"
 # en: Only “yes, pay” pays: after a “yes” alone the words nod
-better.only_yes_pay = "Vain ”yes, pay” hyväksyy maksun: ”yes” vain heilauttaa tekstiä"
+better.only_yes_pay = "Maksu vaatii ”yes, pay”: pelkkä ”yes” vain heilauttaa tekstiä"
 # en: If the price changes while it waits, it asks again
 better.price_changes = "Jos hinta muuttuu odotuksen aikana, se kysyy uudelleen"
 # en: “Paid” shows only when the shop confirms the order

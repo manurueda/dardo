@@ -1154,6 +1154,12 @@ yes_or_no = "{yes} (evet) ya da {no} (hayır)?"
 # en: Forget all that you told me to remember?
 forget_all = "Hatırlamamı istediğiniz her şeyi unutayım mı?"
 
+[theirs]
+# en: Done
+done = "Yaptım"
+# en: Leave it
+leave = "Atla"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "{drawn_yes} (evet, öde) veya {drawn_cancel} (vazgeç) deyin"
@@ -1289,6 +1295,8 @@ nothing_asks = "hiçbir uygulama bir şey sormuyor"
 another_app = "bu oturum yalnızca kendi uygulamasında çalışıyor"
 # en: that place is covered, or outside of the app
 covered = "o nokta örtülü ya da uygulamanın dışında"
+# en: only you can do that
+only_you = "bunu yalnızca siz yapabilirsiniz"
 # en: it did not open
 did_not_open = "açılmadı"
 # en: check the link or mail address
@@ -1502,6 +1510,8 @@ goes_by_itself = "{what} ({seconds} sn. içinde). Durdurmak için {no} (hayır) 
 pay_or_no = "{question} ya da {no} (hayır):"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} {yes} (evet) ya da {no} (hayır):"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. Sonra “{yes}” (yaptım) ya da “{no}” (atla) yazın:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "{yes} (evet) ya da {no} (hayır) yazın."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1630,6 +1640,22 @@ yesterday = "{number}, dün"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.4.88"]
+# en: Done
+new.done.says = "Done"
+# en: It goes on from there
+new.done.does = "Kaldığı yerden devam eder"
+# en: When it shows you what only you can do
+new.done.first = "Sizin yapmanız gereken bir şeyi gösterdiğinde"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "“Ben robot değilim”: siz işaretlersiniz, gerisini Dardo yapar"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "Kullandığınız uygulamada Claude kart bilgisi ve parola görmez"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "Ödeme geçmezse sonraki deneme “yes, pay” demenizi bekler"
+# en: So does a price that changes again and again
+better.moving_price_waits = "Fiyat tekrar tekrar değişirse de bunu bekler"
+
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General
 new.claude_usage.does = "Claude kullanımınız menü çubuğunda: “Genel” sayfasında açın"
@@ -1642,7 +1668,7 @@ better.reads_lists = "Formdaki bir listede neyin seçili olduğunu bilir, boş g
 # en: Buy it
 new.buy_it.says = "Buy it"
 # en: A card: how much, and which shop
-new.buy_it.does = "Bir kart gösterir: ne kadar ve hangi mağaza"
+new.buy_it.does = "Küçük bir pencere açılır: ne kadar ve hangi mağaza"
 # en: At the last button of a shop
 new.buy_it.first = "Bir mağazanın son düğmesinde"
 # en: Only “yes, pay” pays: after a “yes” alone the words nod
@@ -1674,7 +1700,7 @@ better.after_a_search = "Aramadan sonra hemen devam eder"
 
 [news."0.4.84"]
 # en: With two Anas it asks which one, also at “At once”
-better.which_ana = "İki Ana varsa hangisi diye sorar, “Hemen yap” seçiliyken de"
+better.which_ana = "İki Ayşe varsa hangisi diye sorar, “Hemen yap” seçiliyken de"
 
 [news."0.4.83"]
 # en: Yes to all

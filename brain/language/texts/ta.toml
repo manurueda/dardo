@@ -1154,6 +1154,12 @@ yes_or_no = "{yes} அல்லது {no}?"
 # en: Forget all that you told me to remember?
 forget_all = "நீங்கள் நினைவில் வைக்கச் சொன்ன எல்லாவற்றையும் மறந்துவிடவா?"
 
+[theirs]
+# en: Done
+done = "செய்துவிட்டேன்"
+# en: Leave it
+leave = "தவிர்"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "{drawn_yes} அல்லது {drawn_cancel} என்று சொல்லுங்கள்"
@@ -1289,6 +1295,8 @@ nothing_asks = "எந்த ஆப்பும் எதையும் கே�
 another_app = "இந்த செஷன் அதற்கான ஆப்பில் மட்டுமே வேலை செய்யும்"
 # en: that place is covered, or outside of the app
 covered = "அந்த இடம் மறைந்துள்ளது, அல்லது ஆப்புக்கு வெளியே உள்ளது"
+# en: only you can do that
+only_you = "அதை உங்களால் மட்டுமே செய்ய முடியும்"
 # en: it did not open
 did_not_open = "அது திறக்கவில்லை"
 # en: check the link or mail address
@@ -1502,6 +1510,8 @@ goes_by_itself = "{seconds} வினாடிகளில் {what}. நிற�
 pay_or_no = "{question} அல்லது {no}:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} {yes} அல்லது {no}:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. செய்து முடித்ததும் “{yes}”, வேண்டாமென்றால் “{no}” என்று டைப் செய்யுங்கள்:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "{yes} அல்லது {no} என்று டைப் செய்யுங்கள்."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1629,6 +1639,22 @@ today = "{number}, இன்று"
 yesterday = "{number}, நேற்று"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.88"]
+# en: Done
+new.done.says = "Done"
+# en: It goes on from there
+new.done.does = "செய்துவிட்டேன்: Dardo அங்கிருந்து தொடரும்"
+# en: When it shows you what only you can do
+new.done.first = "நீங்களே செய்ய வேண்டியதை Dardo காட்டும்போது"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "“நான் ரோபோ இல்லை”: நீங்கள் டிக் செய்தால் மீதி Dardo செய்யும்"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "பயன்படுத்தும் ஆப்பில் கார்டு, பாஸ்வேர்டை Claude இனி பார்க்காது"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "பேமெண்ட் தோல்வியுற்றால் “yes, pay” என்ற பிறகே மீண்டும் முயலும்"
+# en: So does a price that changes again and again
+better.moving_price_waits = "விலை மாறிக்கொண்டிருந்தாலும் “yes, pay”-க்காகக் காத்திருக்கும்"
 
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General

@@ -1154,6 +1154,12 @@ yes_or_no = "{yes} లేదా {no}?"
 # en: Forget all that you told me to remember?
 forget_all = "మీరు గుర్తుంచుకోమని చెప్పినవన్నీ మర్చిపోవాలా?"
 
+[theirs]
+# en: Done
+done = "చేశాను"
+# en: Leave it
+leave = "వదిలేయండి"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "{drawn_yes} లేదా {drawn_cancel} అని చెప్పండి"
@@ -1289,6 +1295,8 @@ nothing_asks = "ఏ యాప్ కూడా ఏమీ అడగడం లే�
 another_app = "ఈ సెషన్ దానికి కేటాయించిన యాప్‌లో మాత్రమే పని చేస్తుంది"
 # en: that place is covered, or outside of the app
 covered = "ఆ చోటికి ఏదో అడ్డుగా ఉంది, లేదా అది యాప్ బయట ఉంది"
+# en: only you can do that
+only_you = "అది మీరు మాత్రమే చేయగలరు"
 # en: it did not open
 did_not_open = "అది తెరుచుకోలేదు"
 # en: check the link or mail address
@@ -1502,6 +1510,8 @@ goes_by_itself = "{seconds} సెకన్లలో {what}. ఆపడాని�
 pay_or_no = "{question} లేదా {no}:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} {yes} లేదా {no}:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. చేశాక “{yes}” అని, వద్దనుకుంటే “{no}” అని టైప్ చేయండి:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "{yes} లేదా {no} అని టైప్ చేయండి."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1629,6 +1639,22 @@ today = "{number}, ఈ రోజు"
 yesterday = "{number}, నిన్న"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.88"]
+# en: Done
+new.done.says = "Done"
+# en: It goes on from there
+new.done.does = "చేశాను: Dardo అక్కడి నుండి కొనసాగిస్తుంది"
+# en: When it shows you what only you can do
+new.done.first = "మీరే చేయాల్సినదాన్ని Dardo చూపినప్పుడు"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "“నేను రోబోట్‌ని కాను”: మీరు టిక్ చేయండి, మిగతాది Dardo చేస్తుంది"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "మీరు వాడే యాప్‌లో కార్డ్ నంబర్లు, పాస్‌వర్డ్‌లు ఇక Claudeకు కనిపించవు"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "పేమెంట్ విఫలమైతే, “yes, pay” అన్నాకే మళ్లీ ప్రయత్నిస్తుంది"
+# en: So does a price that changes again and again
+better.moving_price_waits = "ధర పదే పదే మారుతున్నా, మీ “yes, pay” కోసం ఎదురుచూస్తుంది"
 
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General

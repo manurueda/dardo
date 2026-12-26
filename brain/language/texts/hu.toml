@@ -1154,15 +1154,21 @@ yes_or_no = "„{yes}” vagy „{no}”?"
 # en: Forget all that you told me to remember?
 forget_all = "Elfelejtsek mindent, amit az Ön kérésére megjegyeztem?"
 
+[theirs]
+# en: Done
+done = "Kész"
+# en: Leave it
+leave = "Kihagyom"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "Mondja: {drawn_yes} vagy {drawn_cancel}"
 # en: Before: {amount}
 before = "Korábban: {amount}"
 # en: {who} asks for this
-asked_by = "Kéri: {who}"
+asked_by = "{who} kéri ezt"
 # en: Before: {amount}. {who} asks for this
-before_and_asked_by = "Korábban: {amount}. Kéri: {who}"
+before_and_asked_by = "Korábban: {amount}. {who} kéri ezt"
 # en: Paid
 paid = "Fizetve"
 # en: Canceled
@@ -1289,6 +1295,8 @@ nothing_asks = "egyik app sem kérdez semmit"
 another_app = "ebben a munkamenetben a Dardo csak a kiválasztott appban dolgozik"
 # en: that place is covered, or outside of the app
 covered = "azt a helyet eltakarja valami, vagy az appon kívül van"
+# en: only you can do that
+only_you = "ezt csak Ön teheti meg"
 # en: it did not open
 did_not_open = "nem nyílt meg"
 # en: check the link or mail address
@@ -1502,6 +1510,8 @@ goes_by_itself = "{what} {seconds} mp múlva. A leállításhoz írja be: „{no
 pay_or_no = "{question} vagy „{no}”:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} „{yes}” vagy „{no}”:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. Utána írja be, hogy „{yes}” vagy „{no}”:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "Írja be: „{yes}” vagy „{no}”."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1630,6 +1640,22 @@ yesterday = "{number}, tegnap"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.4.88"]
+# en: Done
+new.done.says = "Done"
+# en: It goes on from there
+new.done.does = "A Dardo onnan folytatja"
+# en: When it shows you what only you can do
+new.done.first = "Amikor a Dardo olyat mutat, amit csak Ön tehet meg"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "„Nem vagyok robot”: ezt Ön pipálja ki, a többit a Dardo intézi"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "Az aktív appban a Claude már nem lát bankkártyát és jelszót"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "Ha egy fizetés nem sikerül, az újabb próba a „yes, pay”-re vár"
+# en: So does a price that changes again and again
+better.moving_price_waits = "A Dardo akkor is vár, ha az ár újra meg újra megváltozik"
+
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General
 new.claude_usage.does = "Claude-használat a menüsoron: kapcsoló az Általános oldalon"
@@ -1642,7 +1668,7 @@ better.reads_lists = "Az űrlapok üresnek látszó legördülő listáit is elo
 # en: Buy it
 new.buy_it.says = "Buy it"
 # en: A card: how much, and which shop
-new.buy_it.does = "Kis kártyán mutatja az összeget és a boltot"
+new.buy_it.does = "Kis ablakban mutatja az összeget és a boltot"
 # en: At the last button of a shop
 new.buy_it.first = "Egy webáruház utolsó gombjánál"
 # en: Only “yes, pay” pays: after a “yes” alone the words nod

@@ -1206,6 +1206,12 @@ yes_or_no = "{yes} أم {no}؟"
 # en: Forget all that you told me to remember?
 forget_all = "هل أنسى كل ما طلبت مني أن أتذكّره؟"
 
+[theirs]
+# en: Done
+done = "تم"
+# en: Leave it
+leave = "اتركه"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "قل {drawn_yes} أو {drawn_cancel}"
@@ -1421,6 +1427,8 @@ nothing_asks = "لا يسأل أي تطبيق عن شيء"
 another_app = "لا تعمل هذه الجلسة إلا في التطبيق المحدد لها"
 # en: that place is covered, or outside of the app
 covered = "هذا المكان مغطى أو خارج التطبيق"
+# en: only you can do that
+only_you = "لا يستطيع فعل ذلك إلا أنت"
 # en: it did not open
 did_not_open = "لم يُفتح"
 # en: check the link or mail address
@@ -1642,6 +1650,8 @@ goes_by_itself = "{what} خلال {seconds} ث. اكتب {no} لإيقاف ذل�
 pay_or_no = "{question} أو {no}:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} {yes} أو {no}:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. ثم اكتب «{yes}»، أو «{no}»:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "اكتب {yes} أو {no}."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1769,6 +1779,22 @@ today = "{number}، اليوم"
 yesterday = "{number}، أمس"
 # en: {number}, {date}
 dated = "{number}، {date}"
+
+[news."0.4.88"]
+# en: Done
+new.done.says = "تم"
+# en: It goes on from there
+new.done.does = "يتابع من حيث توقّف"
+# en: When it shows you what only you can do
+new.done.first = "عندما يُريك أمرًا لا يستطيع فعله إلا أنت"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "«أنا لست برنامج روبوت»: أنت تضع العلامة، ويتولّى Dardo الباقي"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "في التطبيق الذي تستخدمه، لم يعد Claude يرى بطاقات الدفع ولا كلمات السر"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "إذا فشل الدفع، فلا يعيد المحاولة إلا بعد أن تقول «نعم، ادفع»"
+# en: So does a price that changes again and again
+better.moving_price_waits = "وينتظر ذلك أيضًا إذا ظلّ السعر يتغيّر مرة بعد مرة"
 
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General

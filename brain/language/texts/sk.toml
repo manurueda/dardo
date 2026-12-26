@@ -1167,6 +1167,12 @@ yes_or_no = "„{yes}“ alebo „{no}“?"
 # en: Forget all that you told me to remember?
 forget_all = "Mám zabudnúť všetko, čo si na vaše želanie pamätám?"
 
+[theirs]
+# en: Done
+done = "Hotovo"
+# en: Leave it
+leave = "Preskočiť"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "Povedzte {drawn_yes} alebo {drawn_cancel}"
@@ -1322,6 +1328,8 @@ nothing_asks = "žiadna apka sa na nič nepýta"
 another_app = "táto relácia pracuje len vo svojej apke"
 # en: that place is covered, or outside of the app
 covered = "to miesto je zakryté alebo mimo apky"
+# en: only you can do that
+only_you = "to môžete urobiť len vy"
 # en: it did not open
 did_not_open = "neotvorilo sa to"
 # en: check the link or mail address
@@ -1537,6 +1545,8 @@ goes_by_itself = "{what} o {seconds} s. Ak to chcete zastaviť, napíšte „{
 pay_or_no = "{question} alebo „{no}“:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} „{yes}“ alebo „{no}“:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. Potom napíšte „{yes}“ (hotovo) alebo „{no}“ (preskočiť):"
 # en: Type {yes} or {no}.
 type_yes_or_no = "Napíšte „{yes}“ alebo „{no}“."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1665,6 +1675,22 @@ yesterday = "{number}, včera"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.4.88"]
+# en: Done
+new.done.says = "Done"
+# en: It goes on from there
+new.done.does = "Pokračuje od toho miesta"
+# en: When it shows you what only you can do
+new.done.first = "Keď vám ukáže, čo musíte urobiť vy"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "„Nie som robot“: zaškrtnete to vy a Dardo urobí zvyšok"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "V používanej apke už Claude nevidí platobné karty ani heslá"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "Keď platba zlyhá, ďalší pokus čaká na vaše „yes, pay“"
+# en: So does a price that changes again and again
+better.moving_price_waits = "Čaká aj vtedy, keď sa cena mení znova a znova"
+
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General
 new.claude_usage.does = "Využitie Claude v lište: zapnete ho na strane „Všeobecné“"
@@ -1677,7 +1703,7 @@ better.reads_lists = "Vo formulári vie, čo je v zozname vybrané, hoci vyzer�
 # en: Buy it
 new.buy_it.says = "Buy it"
 # en: A card: how much, and which shop
-new.buy_it.does = "Ukáže kartičku: koľko a v akom obchode"
+new.buy_it.does = "Ukáže okienko: koľko a v akom obchode"
 # en: At the last button of a shop
 new.buy_it.first = "Pri poslednom tlačidle v obchode"
 # en: Only “yes, pay” pays: after a “yes” alone the words nod
@@ -1709,7 +1735,7 @@ better.after_a_search = "Po hľadaní hneď pokračuje"
 
 [news."0.4.84"]
 # en: With two Anas it asks which one, also at “At once”
-better.which_ana = "Keď sú Any dve, opýta sa, ktorá to má byť, aj pri voľbe „Hneď“"
+better.which_ana = "Keď sú dve Anny, opýta sa, ktorá to má byť, aj pri voľbe „Hneď“"
 
 [news."0.4.83"]
 # en: Yes to all

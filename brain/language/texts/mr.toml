@@ -1154,6 +1154,12 @@ yes_or_no = "{yes} की {no}?"
 # en: Forget all that you told me to remember?
 forget_all = "तुम्ही लक्षात ठेवायला सांगितलेले सर्व काही विसरू का?"
 
+[theirs]
+# en: Done
+done = "मी केले"
+# en: Leave it
+leave = "राहू द्या"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "{drawn_yes} किंवा {drawn_cancel} म्हणा"
@@ -1289,6 +1295,8 @@ nothing_asks = "कोणतेही ॲप काही विचारत न
 another_app = "हे सेशन फक्त त्याच्या ठरलेल्या ॲपमध्येच काम करते"
 # en: that place is covered, or outside of the app
 covered = "ती जागा झाकलेली आहे, किंवा ॲपच्या बाहेर आहे"
+# en: only you can do that
+only_you = "हे फक्त तुम्हीच करू शकता"
 # en: it did not open
 did_not_open = "ते उघडले नाही"
 # en: check the link or mail address
@@ -1502,6 +1510,8 @@ goes_by_itself = "{seconds} सेकंदांत {what}. थांबवण�
 pay_or_no = "{question} किंवा {no}:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} {yes} की {no}:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. मग “{yes}” (मी केले) टाइप करा, किंवा “{no}” (राहू द्या):"
 # en: Type {yes} or {no}.
 type_yes_or_no = "{yes} किंवा {no} टाइप करा."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1629,6 +1639,22 @@ today = "{number}, आज"
 yesterday = "{number}, काल"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.88"]
+# en: Done
+new.done.says = "Done"
+# en: It goes on from there
+new.done.does = "मी केले: तो तिथूनच पुढे जातो"
+# en: When it shows you what only you can do
+new.done.first = "फक्त तुम्हीच करू शकता असे काही तो दाखवतो तेव्हा"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "“मी रोबोट नाही”: टिक तुम्ही करता, बाकी सर्व Dardo करतो"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "समोर उघडलेल्या ॲपमध्ये Claude ला आता बँक कार्ड व पासवर्ड दिसत नाहीत"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "पेमेंट झाले नाही, तर पुढचा प्रयत्न तुमच्या “yes, pay” ची वाट पाहतो"
+# en: So does a price that changes again and again
+better.moving_price_waits = "किंमत पुन्हा पुन्हा बदलली, तरीही तो तशीच वाट पाहतो"
 
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General

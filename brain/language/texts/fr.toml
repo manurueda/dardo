@@ -1154,15 +1154,21 @@ yes_or_no = "{yes} ou {no} ?"
 # en: Forget all that you told me to remember?
 forget_all = "J’oublie tout ce que vous m’avez dit de retenir ?"
 
+[theirs]
+# en: Done
+done = "C’est fait"
+# en: Leave it
+leave = "Laisse"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "Dites {drawn_yes} ou {drawn_cancel}"
 # en: Before: {amount}
 before = "Avant : {amount}"
 # en: {who} asks for this
-asked_by = "Demandé par {who}"
+asked_by = "{who} le demande"
 # en: Before: {amount}. {who} asks for this
-before_and_asked_by = "Avant : {amount}. Demandé par {who}"
+before_and_asked_by = "Avant : {amount}. {who} le demande"
 # en: Paid
 paid = "Payé"
 # en: Canceled
@@ -1289,6 +1295,8 @@ nothing_asks = "aucune app ne demande quoi que ce soit"
 another_app = "cette session n’agit que dans l’app prévue"
 # en: that place is covered, or outside of the app
 covered = "cet endroit est caché, ou en dehors de l’app"
+# en: only you can do that
+only_you = "il n’y a que vous qui puissiez le faire"
 # en: it did not open
 did_not_open = "ça ne s’est pas ouvert"
 # en: check the link or mail address
@@ -1502,6 +1510,8 @@ goes_by_itself = "{what} dans {seconds} s. Tapez {no} pour annuler."
 pay_or_no = "{question} ou {no} :"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} {yes} ou {no} :"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. Tapez ensuite « {yes} », ou « {no} » :"
 # en: Type {yes} or {no}.
 type_yes_or_no = "Tapez {yes} ou {no}."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1630,9 +1640,25 @@ yesterday = "{number}, hier"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.4.88"]
+# en: Done
+new.done.says = "C’est fait"
+# en: It goes on from there
+new.done.does = "Il continue à partir de là"
+# en: When it shows you what only you can do
+new.done.first = "Quand il vous montre que c’est à vous d’agir"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "« Je ne suis pas un robot » : vous cochez, Dardo fait le reste"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "Dans l’app active, Claude ne voit plus ni carte ni mot de passe"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "Si un paiement échoue, il attend « oui, effectue le paiement »"
+# en: So does a price that changes again and again
+better.moving_price_waits = "Il attend aussi quand le prix n’arrête pas de changer"
+
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General
-new.claude_usage.does = "Votre usage de Claude dans la barre des menus : voir Général"
+new.claude_usage.does = "Usage de Claude en barre des menus : à activer dans Général"
 # en: The arrow shows when Dardo thinks, also between two steps
 better.arrow_thinks = "La flèche montre que Dardo réfléchit, même entre deux étapes"
 # en: In a form it knows what a list says, even one that looks empty

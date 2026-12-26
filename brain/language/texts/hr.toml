@@ -122,17 +122,17 @@ muted = "Jedva svijetli: utišan sam. Za govor pritisnite {drawn_keys}."
 # en: {percent}%
 percent = "{percent} %"
 # en: {percent}% used, {until}
-used = "Potrošeno {percent} %, {until}"
+used = "Iskorišteno {percent} %, {until}"
 # en: Claude usage: {percent}% of this week, {until}
-of_the_week = "Claude potrošnja: {percent} % limita za ovaj tjedan, {until}"
+of_the_week = "Korištenje Claudea: {percent} % limita za ovaj tjedan, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
-of_hours.one = "Claude potrošnja: {percent} % limita za ovaj {count} sat, {until}"
+of_hours.one = "Korištenje Claudea: {percent} % limita za ovaj {count} sat, {until}"
 # en: Claude usage: {percent}% of these {count} hours, {until}
-of_hours.few = "Claude potrošnja: {percent} % limita za ova {count} sata, {until}"
+of_hours.few = "Korištenje Claudea: {percent} % limita za ova {count} sata, {until}"
 # en: Claude usage: {percent}% of these {count} hours, {until}
-of_hours.other = "Claude potrošnja: {percent} % limita za ovih {count} sati, {until}"
+of_hours.other = "Korištenje Claudea: {percent} % limita za ovih {count} sati, {until}"
 # en: Show my Claude usage in the menu bar
-shows = "Prikaži moju Claude potrošnju u traci s izbornicima"
+shows = "Prikaži moje korištenje Claudea u traci s izbornicima"
 # en: Only with a Claude plan
 no_plan = "Samo uz Claude plan"
 
@@ -1167,6 +1167,12 @@ yes_or_no = "„{yes}” ili „{no}”?"
 # en: Forget all that you told me to remember?
 forget_all = "Da zaboravim sve što ste mi rekli da zapamtim?"
 
+[theirs]
+# en: Done
+done = "Gotovo"
+# en: Leave it
+leave = "Preskoči"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "Recite {drawn_yes} ili {drawn_cancel}"
@@ -1322,6 +1328,8 @@ nothing_asks = "nijedna aplikacija ništa ne pita"
 another_app = "ova sesija radi samo u svojoj aplikaciji"
 # en: that place is covered, or outside of the app
 covered = "to je mjesto prekriveno ili izvan aplikacije"
+# en: only you can do that
+only_you = "to možete napraviti samo vi"
 # en: it did not open
 did_not_open = "nije se otvorilo"
 # en: check the link or mail address
@@ -1537,6 +1545,8 @@ goes_by_itself = "{what} za {seconds} s. Da to zaustavite, upišite „{no}”.
 pay_or_no = "{question} ili „{no}”:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} „{yes}” ili „{no}”:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. Zatim upišite „{yes}” (gotovo) ili „{no}” (preskoči):"
 # en: Type {yes} or {no}.
 type_yes_or_no = "Upišite „{yes}” ili „{no}”."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1665,9 +1675,25 @@ yesterday = "{number}, jučer"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.4.88"]
+# en: Done
+new.done.says = "Done"
+# en: It goes on from there
+new.done.does = "Nastavlja odande"
+# en: When it shows you what only you can do
+new.done.first = "Kad vam pokaže što trebate napraviti vi"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "„Nisam robot”: to označite vi, a ostalo radi Dardo"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "U aktivnoj aplikaciji Claude više ne vidi lozinke i podatke kartica"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "Ako plaćanje ne uspije, idući pokušaj čeka vaš „yes, pay”"
+# en: So does a price that changes again and again
+better.moving_price_waits = "Čeka i kad se cijena stalno iznova mijenja"
+
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General
-new.claude_usage.does = "Claude potrošnja u traci s izbornicima: uključite u „Općenito”"
+new.claude_usage.does = "Korištenje Claudea u traci s izbornicima: uključite u „Općenito”"
 # en: The arrow shows when Dardo thinks, also between two steps
 better.arrow_thinks = "Strelica pokazuje kad Dardo razmišlja, i između dva koraka"
 # en: In a form it knows what a list says, even one that looks empty

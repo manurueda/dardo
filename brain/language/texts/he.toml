@@ -1170,6 +1170,12 @@ yes_or_no = "{yes} (כן) או {no} (לא)?"
 # en: Forget all that you told me to remember?
 forget_all = "לשכוח את כל מה שביקשת ממני לזכור?"
 
+[theirs]
+# en: Done
+done = "עשיתי"
+# en: Leave it
+leave = "דילוג"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "יש לומר {drawn_yes} (כן, לשלם) או {drawn_cancel} (ביטול)"
@@ -1325,6 +1331,8 @@ nothing_asks = "אף יישום לא שואל שום דבר"
 another_app = "הפעילות הזו מוגבלת ליישום שנקבע לה"
 # en: that place is covered, or outside of the app
 covered = "המקום הזה מכוסה או נמצא מחוץ ליישום"
+# en: only you can do that
+only_you = "את זה אפשר לעשות רק בעצמך"
 # en: it did not open
 did_not_open = "זה לא נפתח"
 # en: check the link or mail address
@@ -1540,6 +1548,8 @@ goes_by_itself = "{what} בעוד {seconds} שנ׳. כדי לעצור יש לה�
 pay_or_no = "{question} או {no} (לא):"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} {yes} (כן) או {no} (לא):"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. אחר כך יש להקליד ״{yes}״ (עשיתי), או ״{no}״ (דילוג):"
 # en: Type {yes} or {no}.
 type_yes_or_no = "יש להקליד {yes} (כן) או {no} (לא)."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1667,6 +1677,22 @@ today = "{number}, היום"
 yesterday = "{number}, אתמול"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.88"]
+# en: Done
+new.done.says = "Done"
+# en: It goes on from there
+new.done.does = "עשיתי: הוא ממשיך משם"
+# en: When it shows you what only you can do
+new.done.first = "כשהוא מראה לך משהו שאפשר לעשות רק בעצמך"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "״אני לא רובוט״: הסימון עליך, ואת כל השאר עושה Dardo"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "ביישום שבחזית, Claude כבר לא רואה כרטיסי אשראי או סיסמאות"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "אם תשלום נכשל, הניסיון הבא מחכה ל״yes, pay״ (כן, לשלם) שלך"
+# en: So does a price that changes again and again
+better.moving_price_waits = "וגם כשהמחיר משתנה שוב ושוב, הוא מחכה לזה"
 
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General

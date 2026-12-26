@@ -1154,6 +1154,12 @@ yes_or_no = "{yes} নাকি {no}?"
 # en: Forget all that you told me to remember?
 forget_all = "আপনি যা যা মনে রাখতে বলেছেন, সব ভুলে যাব?"
 
+[theirs]
+# en: Done
+done = "করেছি"
+# en: Leave it
+leave = "বাদ দিন"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "{drawn_yes} বা {drawn_cancel} বলুন"
@@ -1289,6 +1295,8 @@ nothing_asks = "কোনো অ্যাপ কিছু জিজ্ঞাস�
 another_app = "এই সেশন শুধু তার নির্দিষ্ট অ্যাপেই কাজ করে"
 # en: that place is covered, or outside of the app
 covered = "জায়গাটি ঢাকা পড়ে আছে, অথবা অ্যাপের বাইরে"
+# en: only you can do that
+only_you = "এটি শুধু আপনিই করতে পারেন"
 # en: it did not open
 did_not_open = "এটি খোলেনি"
 # en: check the link or mail address
@@ -1502,6 +1510,8 @@ goes_by_itself = "{seconds} সেকেন্ড পরে {what}। থাম�
 pay_or_no = "{question} অথবা {no}:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} {yes} বা {no}:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}। তারপর “{yes}” (করেছি) টাইপ করুন, অথবা “{no}” (বাদ দিন):"
 # en: Type {yes} or {no}.
 type_yes_or_no = "{yes} বা {no} টাইপ করুন।"
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1629,6 +1639,22 @@ today = "{number}, আজ"
 yesterday = "{number}, গতকাল"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.88"]
+# en: Done
+new.done.says = "Done"
+# en: It goes on from there
+new.done.does = "করেছি: এটি সেখান থেকেই এগিয়ে যায়"
+# en: When it shows you what only you can do
+new.done.first = "যখন এটি এমন কিছু দেখায় যা শুধু আপনিই করতে পারেন"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "“আমি রোবট নই”: টিক দেন আপনি, বাকি সব Dardo করে"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "সামনে খোলা অ্যাপে Claude আর ব্যাংক কার্ড বা পাসওয়ার্ড দেখতে পায় না"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "পেমেন্ট না হলে পরের চেষ্টা আপনার “yes, pay” বলার অপেক্ষায় থাকে"
+# en: So does a price that changes again and again
+better.moving_price_waits = "দাম বারবার বদলালেও এটি একইভাবে অপেক্ষা করে"
 
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General

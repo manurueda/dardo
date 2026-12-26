@@ -989,21 +989,21 @@ hours = "{number} giờ"
 
 [clock.until]
 # en: until {time}
-today.other = "tính lại từ {time}"
+today.other = "sẽ đặt lại lúc {time}"
 # en: until Monday {time}
-monday.other = "tính lại từ {time} thứ Hai"
+monday.other = "sẽ đặt lại lúc {time} thứ Hai"
 # en: until Tuesday {time}
-tuesday.other = "tính lại từ {time} thứ Ba"
+tuesday.other = "sẽ đặt lại lúc {time} thứ Ba"
 # en: until Wednesday {time}
-wednesday.other = "tính lại từ {time} thứ Tư"
+wednesday.other = "sẽ đặt lại lúc {time} thứ Tư"
 # en: until Thursday {time}
-thursday.other = "tính lại từ {time} thứ Năm"
+thursday.other = "sẽ đặt lại lúc {time} thứ Năm"
 # en: until Friday {time}
-friday.other = "tính lại từ {time} thứ Sáu"
+friday.other = "sẽ đặt lại lúc {time} thứ Sáu"
 # en: until Saturday {time}
-saturday.other = "tính lại từ {time} thứ Bảy"
+saturday.other = "sẽ đặt lại lúc {time} thứ Bảy"
 # en: until Sunday {time}
-sunday.other = "tính lại từ {time} Chủ nhật"
+sunday.other = "sẽ đặt lại lúc {time} Chủ nhật"
 
 [asks]
 # en: Close this tab
@@ -1139,6 +1139,12 @@ yes_or_no = "{yes} hay {no}?"
 # en: Forget all that you told me to remember?
 forget_all = "Quên tất cả những gì bạn đã bảo tôi ghi nhớ?"
 
+[theirs]
+# en: Done
+done = "Xong rồi"
+# en: Leave it
+leave = "Bỏ qua"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "Hãy nói {drawn_yes} hoặc {drawn_cancel}"
@@ -1254,6 +1260,8 @@ nothing_asks = "không có ứng dụng nào đang hỏi gì"
 another_app = "phiên này chỉ làm việc trong ứng dụng đã chọn"
 # en: that place is covered, or outside of the app
 covered = "chỗ đó bị che, hoặc nằm ngoài ứng dụng"
+# en: only you can do that
+only_you = "việc đó chỉ bạn mới làm được"
 # en: it did not open
 did_not_open = "không mở được"
 # en: check the link or mail address
@@ -1465,6 +1473,8 @@ goes_by_itself = "{what} sau {seconds} giây. Gõ “{no}” để dừng."
 pay_or_no = "{question} hoặc “{no}”:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} “{yes}” hay “{no}”:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. Làm xong thì gõ “{yes}”, không làm thì gõ “{no}”:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "Hãy gõ “{yes}” hoặc “{no}”."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1593,6 +1603,22 @@ yesterday = "{number}, hôm qua"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.4.88"]
+# en: Done
+new.done.says = "Xong rồi"
+# en: It goes on from there
+new.done.does = "Dardo làm tiếp từ chỗ đó"
+# en: When it shows you what only you can do
+new.done.first = "Khi Dardo chỉ ra việc bạn phải tự làm"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "“Tôi không phải là người máy”: bạn đánh dấu, còn lại Dardo lo"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "Ở ứng dụng bạn dùng, Claude không còn thấy số thẻ, mật khẩu"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "Nếu thanh toán lỗi, Dardo chờ “có, thanh toán đi” rồi mới thử lại"
+# en: So does a price that changes again and again
+better.moving_price_waits = "Giá cứ thay đổi liên tục thì Dardo cũng chờ “có, thanh toán đi”"
+
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General
 new.claude_usage.does = "Mức dùng Claude trên thanh menu: bật trong Cài đặt chung"
@@ -1605,7 +1631,7 @@ better.reads_lists = "Dardo đọc được danh sách trong biểu mẫu, dù t
 # en: Buy it
 new.buy_it.says = "Mua món này"
 # en: A card: how much, and which shop
-new.buy_it.does = "Hiện một thẻ: bao nhiêu tiền, cửa hàng nào"
+new.buy_it.does = "Màn hình hiện thẻ ghi số tiền và tên cửa hàng"
 # en: At the last button of a shop
 new.buy_it.first = "Khi đến nút cuối cùng của cửa hàng"
 # en: Only “yes, pay” pays: after a “yes” alone the words nod

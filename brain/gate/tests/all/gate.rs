@@ -1812,7 +1812,7 @@ async fn the_card_of_a_payment_says_which_program_wants_it() {
         (
             by_a_program.clone().in_the_tongue_of("paga la factura"),
             "Pagar 18,40 €",
-            Some("Lo pide Claude Code"),
+            Some("Claude Code lo pide"),
         ),
         (
             by_a_program.in_the_tongue_of("pay the bill"),

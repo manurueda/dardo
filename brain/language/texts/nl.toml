@@ -1154,6 +1154,12 @@ yes_or_no = "{yes} of {no}?"
 # en: Forget all that you told me to remember?
 forget_all = "Alles vergeten wat ik voor je moest onthouden?"
 
+[theirs]
+# en: Done
+done = "Klaar"
+# en: Leave it
+leave = "Laat het"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "Zeg {drawn_yes} of {drawn_cancel}"
@@ -1289,6 +1295,8 @@ nothing_asks = "geen enkele app vraagt iets"
 another_app = "deze sessie werkt alleen in de gekozen app"
 # en: that place is covered, or outside of the app
 covered = "die plek is bedekt of ligt buiten de app"
+# en: only you can do that
+only_you = "dat kun je alleen zelf doen"
 # en: it did not open
 did_not_open = "het ging niet open"
 # en: check the link or mail address
@@ -1502,6 +1510,8 @@ goes_by_itself = "{what} over {seconds} s. Typ {no} om het te stoppen."
 pay_or_no = "{question} of {no}:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} {yes} of {no}:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. Typ daarna ‘{yes}’ of ‘{no}’:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "Typ {yes} of {no}."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1630,6 +1640,22 @@ yesterday = "{number}, gisteren"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.4.88"]
+# en: Done
+new.done.says = "Klaar"
+# en: It goes on from there
+new.done.does = "Hij gaat vanaf daar verder"
+# en: When it shows you what only you can do
+new.done.first = "Als hij je iets laat zien wat alleen jij kunt doen"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "‘Ik ben geen robot’: jij vinkt het aan en Dardo doet de rest"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "In je actieve app ziet Claude bankpas en wachtwoord niet meer"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "Mislukt een betaling, dan wacht hij opnieuw op ‘ja, betaal maar’"
+# en: So does a price that changes again and again
+better.moving_price_waits = "Hij wacht ook als de prijs steeds weer verandert"
+
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General
 new.claude_usage.does = "Je Claude-gebruik in de menubalk: zet het aan in ‘Algemeen’"
@@ -1642,13 +1668,13 @@ better.reads_lists = "In formulieren leest hij ook keuzelijsten die leeg lijken"
 # en: Buy it
 new.buy_it.says = "Koop dit"
 # en: A card: how much, and which shop
-new.buy_it.does = "Een kaartje met het bedrag en de winkel"
+new.buy_it.does = "Een klein venster met het bedrag en de winkel"
 # en: At the last button of a shop
 new.buy_it.first = "Bij de laatste knop van een webwinkel"
 # en: Only “yes, pay” pays: after a “yes” alone the words nod
 better.only_yes_pay = "Alleen ‘ja, betaal maar’ betaalt: bij een los ‘ja’ wiebelt de tekst"
 # en: If the price changes while it waits, it asks again
-better.price_changes = "Verandert de prijs terwijl hij wacht, dan vraagt hij het opnieuw"
+better.price_changes = "Verandert de prijs terwijl Dardo wacht, dan vraagt hij opnieuw"
 # en: “Paid” shows only when the shop confirms the order
 better.shows_paid = "‘Betaald’ staat er pas als de winkel de bestelling bevestigt"
 

@@ -1154,6 +1154,12 @@ yes_or_no = "{yes} या {no}?"
 # en: Forget all that you told me to remember?
 forget_all = "आपने जो याद रखने को कहा है, वह सब भूल जाऊँ?"
 
+[theirs]
+# en: Done
+done = "कर दिया"
+# en: Leave it
+leave = "रहने दें"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "{drawn_yes} या {drawn_cancel} बोलें"
@@ -1289,6 +1295,8 @@ nothing_asks = "कोई ऐप कुछ नहीं पूछ रहा"
 another_app = "यह सेशन सिर्फ़ अपने तय ऐप में काम करता है"
 # en: that place is covered, or outside of the app
 covered = "वह जगह ढकी हुई है, या ऐप के बाहर है"
+# en: only you can do that
+only_you = "यह सिर्फ़ आप कर सकते हैं"
 # en: it did not open
 did_not_open = "वह नहीं खुला"
 # en: check the link or mail address
@@ -1502,6 +1510,8 @@ goes_by_itself = "{what}, {seconds} सेकंड में। रोकने
 pay_or_no = "{question} या {no}:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} {yes} या {no}:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}। फिर “{yes}” (कर दिया) टाइप करें, या “{no}” (रहने दें):"
 # en: Type {yes} or {no}.
 type_yes_or_no = "{yes} या {no} टाइप करें।"
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1629,6 +1639,22 @@ today = "{number}, आज"
 yesterday = "{number}, कल"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.88"]
+# en: Done
+new.done.says = "Done"
+# en: It goes on from there
+new.done.does = "कर दिया: यह वहीं से आगे बढ़ता है"
+# en: When it shows you what only you can do
+new.done.first = "जब यह ऐसा काम दिखाए जो सिर्फ़ आप कर सकते हैं"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "“मैं रोबोट नहीं हूं”: टिक आप करते हैं, बाकी सब Dardo करता है"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "आपके सामने खुले ऐप में Claude को अब बैंक कार्ड और पासवर्ड नहीं दिखते"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "पेमेंट न हो पाए, तो अगली कोशिश आपके “yes, pay” का इंतज़ार करती है"
+# en: So does a price that changes again and again
+better.moving_price_waits = "कीमत बार-बार बदले, तब भी यह इसी तरह इंतज़ार करता है"
 
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General

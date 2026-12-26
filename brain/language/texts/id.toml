@@ -990,21 +990,21 @@ hours = "{number} jam"
 
 [clock.until]
 # en: until {time}
-today.other = "dihitung ulang {time}"
+today.other = "akan direset pukul {time}"
 # en: until Monday {time}
-monday.other = "dihitung ulang Senin {time}"
+monday.other = "akan direset Senin {time}"
 # en: until Tuesday {time}
-tuesday.other = "dihitung ulang Selasa {time}"
+tuesday.other = "akan direset Selasa {time}"
 # en: until Wednesday {time}
-wednesday.other = "dihitung ulang Rabu {time}"
+wednesday.other = "akan direset Rabu {time}"
 # en: until Thursday {time}
-thursday.other = "dihitung ulang Kamis {time}"
+thursday.other = "akan direset Kamis {time}"
 # en: until Friday {time}
-friday.other = "dihitung ulang Jumat {time}"
+friday.other = "akan direset Jumat {time}"
 # en: until Saturday {time}
-saturday.other = "dihitung ulang Sabtu {time}"
+saturday.other = "akan direset Sabtu {time}"
 # en: until Sunday {time}
-sunday.other = "dihitung ulang Minggu {time}"
+sunday.other = "akan direset Minggu {time}"
 
 [asks]
 # en: Close this tab
@@ -1140,6 +1140,12 @@ yes_or_no = "“{yes}” atau “{no}”?"
 # en: Forget all that you told me to remember?
 forget_all = "Lupakan semua yang Anda minta untuk saya ingat?"
 
+[theirs]
+# en: Done
+done = "Sudah"
+# en: Leave it
+leave = "Lewati"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "Katakan {drawn_yes} atau {drawn_cancel}"
@@ -1255,6 +1261,8 @@ nothing_asks = "tidak ada app yang menanyakan apa pun"
 another_app = "sesi ini hanya bekerja di app tujuannya"
 # en: that place is covered, or outside of the app
 covered = "tempat itu tertutup, atau di luar app"
+# en: only you can do that
+only_you = "hanya Anda yang bisa melakukannya"
 # en: it did not open
 did_not_open = "tidak terbuka"
 # en: check the link or mail address
@@ -1466,6 +1474,8 @@ goes_by_itself = "{what} otomatis dalam {seconds} detik. Ketik “{no}” untuk 
 pay_or_no = "{question} atau “{no}”:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} “{yes}” atau “{no}”:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. Setelah itu ketik “{yes}”, atau “{no}” jika tidak mau:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "Ketik “{yes}” atau “{no}”."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1594,6 +1604,22 @@ yesterday = "{number}, kemarin"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.4.88"]
+# en: Done
+new.done.says = "Done"
+# en: It goes on from there
+new.done.does = "Sudah: Dardo melanjutkan dari situ"
+# en: When it shows you what only you can do
+new.done.first = "Saat Dardo menunjuk yang hanya bisa Anda lakukan"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "“Saya bukan robot”: Anda yang centang, sisanya oleh Dardo"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "App yang dipakai: Claude tak lagi melihat kartu bank dan sandi"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "Jika pembayaran gagal, dicoba lagi hanya setelah “yes, pay”"
+# en: So does a price that changes again and again
+better.moving_price_waits = "Jika harga terus berubah, Dardo juga menunggu “yes, pay”"
+
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General
 new.claude_usage.does = "Pemakaian Claude Anda di bar menu: nyalakan di “Umum”"
@@ -1606,7 +1632,7 @@ better.reads_lists = "Di formulir, Dardo tahu isi daftar pilihan, meski tampak k
 # en: Buy it
 new.buy_it.says = "Buy it"
 # en: A card: how much, and which shop
-new.buy_it.does = "Kartu berisi harga dan nama toko sebelum membeli"
+new.buy_it.does = "Kartu di layar: harga dan nama toko, sebelum membeli"
 # en: At the last button of a shop
 new.buy_it.first = "Saat sampai di tombol terakhir toko"
 # en: Only “yes, pay” pays: after a “yes” alone the words nod

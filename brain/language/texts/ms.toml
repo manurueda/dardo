@@ -989,21 +989,21 @@ hours = "{number} jam"
 
 [clock.until]
 # en: until {time}
-today.other = "dikira semula {time}"
+today.other = "akan direset pukul {time}"
 # en: until Monday {time}
-monday.other = "dikira semula Isnin {time}"
+monday.other = "akan direset Isnin {time}"
 # en: until Tuesday {time}
-tuesday.other = "dikira semula Selasa {time}"
+tuesday.other = "akan direset Selasa {time}"
 # en: until Wednesday {time}
-wednesday.other = "dikira semula Rabu {time}"
+wednesday.other = "akan direset Rabu {time}"
 # en: until Thursday {time}
-thursday.other = "dikira semula Khamis {time}"
+thursday.other = "akan direset Khamis {time}"
 # en: until Friday {time}
-friday.other = "dikira semula Jumaat {time}"
+friday.other = "akan direset Jumaat {time}"
 # en: until Saturday {time}
-saturday.other = "dikira semula Sabtu {time}"
+saturday.other = "akan direset Sabtu {time}"
 # en: until Sunday {time}
-sunday.other = "dikira semula Ahad {time}"
+sunday.other = "akan direset Ahad {time}"
 
 [asks]
 # en: Close this tab
@@ -1139,6 +1139,12 @@ yes_or_no = "“{yes}” atau “{no}”?"
 # en: Forget all that you told me to remember?
 forget_all = "Lupakan semua yang anda minta saya ingat?"
 
+[theirs]
+# en: Done
+done = "Sudah"
+# en: Leave it
+leave = "Langkau"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "Sebut {drawn_yes} atau {drawn_cancel}"
@@ -1254,6 +1260,8 @@ nothing_asks = "tiada app yang bertanya apa-apa"
 another_app = "sesi ini hanya bekerja dalam app sasarannya"
 # en: that place is covered, or outside of the app
 covered = "tempat itu terlindung, atau di luar app"
+# en: only you can do that
+only_you = "hanya anda yang dapat melakukannya"
 # en: it did not open
 did_not_open = "tidak terbuka"
 # en: check the link or mail address
@@ -1465,6 +1473,8 @@ goes_by_itself = "{what} secara automatik dalam masa {seconds} saat. Taip “{no
 pay_or_no = "{question} atau “{no}”:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} “{yes}” atau “{no}”:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. Selepas itu taip “{yes}”, atau “{no}” jika tidak mahu:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "Taip “{yes}” atau “{no}”."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1593,6 +1603,22 @@ yesterday = "{number}, semalam"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.4.88"]
+# en: Done
+new.done.says = "Done"
+# en: It goes on from there
+new.done.does = "Sudah: Dardo menyambung dari situ"
+# en: When it shows you what only you can do
+new.done.first = "Apabila Dardo menunjuk yang hanya anda dapat buat"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "“Saya bukan robot”: anda yang tandakan, yang lain Dardo buat"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "App semasa: Claude tak lagi nampak kad bank dan kata laluan"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "Jika bayaran gagal, cubaan seterusnya menunggu “yes, pay”"
+# en: So does a price that changes again and again
+better.moving_price_waits = "Jika harga asyik berubah, Dardo juga menunggu “yes, pay”"
+
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General
 new.claude_usage.does = "Penggunaan Claude anda dalam bar menu: aktifkan di “Umum”"
@@ -1605,11 +1631,11 @@ better.reads_lists = "Dardo tahu isi senarai pilihan borang, walau tampak kosong
 # en: Buy it
 new.buy_it.says = "Buy it"
 # en: A card: how much, and which shop
-new.buy_it.does = "Kad dengan harga dan nama kedai sebelum membeli"
+new.buy_it.does = "Kad pada skrin: harga dan kedai, sebelum membeli"
 # en: At the last button of a shop
 new.buy_it.first = "Apabila sampai ke butang terakhir kedai"
 # en: Only “yes, pay” pays: after a “yes” alone the words nod
-better.only_yes_pay = "Hanya “yes, pay” yang membayar; “yes” menggoyang teks"
+better.only_yes_pay = "Hanya “yes, pay” membayar; “yes” sahaja menggoyang teks"
 # en: If the price changes while it waits, it asks again
 better.price_changes = "Jika harga berubah semasa menunggu, Dardo bertanya lagi"
 # en: “Paid” shows only when the shop confirms the order

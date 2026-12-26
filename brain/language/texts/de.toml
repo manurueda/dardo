@@ -1155,6 +1155,12 @@ yes_or_no = "{yes} oder {no}?"
 # en: Forget all that you told me to remember?
 forget_all = "Alles vergessen, was ich mir merken sollte?"
 
+[theirs]
+# en: Done
+done = "Fertig"
+# en: Leave it
+leave = "Lass es"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "Sag {drawn_yes} oder {drawn_cancel}"
@@ -1290,6 +1296,8 @@ nothing_asks = "keine App fragt etwas"
 another_app = "diese Sitzung arbeitet nur in ihrer Ziel-App"
 # en: that place is covered, or outside of the app
 covered = "diese Stelle ist verdeckt oder liegt außerhalb der App"
+# en: only you can do that
+only_you = "das kannst nur du tun"
 # en: it did not open
 did_not_open = "es ist nicht aufgegangen"
 # en: check the link or mail address
@@ -1503,6 +1511,8 @@ goes_by_itself = "Noch {seconds} s: {what}. Tippe {no}, um es zu stoppen."
 pay_or_no = "{question} oder {no}:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} {yes} oder {no}:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. Tippe danach „{yes}“ oder „{no}“:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "Tippe {yes} oder {no}."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1631,6 +1641,22 @@ yesterday = "{number}, gestern"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.4.88"]
+# en: Done
+new.done.says = "Fertig"
+# en: It goes on from there
+new.done.does = "Er macht genau dort weiter"
+# en: When it shows you what only you can do
+new.done.first = "Wenn er dir etwas zeigt, das nur du tun kannst"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "„Ich bin kein Roboter“: Das hakst du an, den Rest macht Dardo"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "Aktive App: Claude sieht Bankkarte und Passwort nicht mehr"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "Klappt eine Zahlung nicht, wartet er wieder auf „ja, bezahlen“"
+# en: So does a price that changes again and again
+better.moving_price_waits = "Er wartet auch, wenn sich der Preis immer wieder ändert"
+
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General
 new.claude_usage.does = "Claude-Nutzung in der Menüleiste: in „Allgemein“ einschalten"
@@ -1643,13 +1669,13 @@ better.reads_lists = "In Formularen liest er auch Auswahllisten, die leer ausseh
 # en: Buy it
 new.buy_it.says = "Kauf das"
 # en: A card: how much, and which shop
-new.buy_it.does = "Ein Kärtchen mit Preis und Shop"
+new.buy_it.does = "Ein kleines Fenster mit Preis und Shop"
 # en: At the last button of a shop
 new.buy_it.first = "Beim letzten Knopf im Shop"
 # en: Only “yes, pay” pays: after a “yes” alone the words nod
 better.only_yes_pay = "Nur „ja, bezahlen“ bezahlt: Bei „ja“ allein wackelt nur der Text"
 # en: If the price changes while it waits, it asks again
-better.price_changes = "Ändert sich der Preis, während er wartet, fragt er noch einmal"
+better.price_changes = "Ändert sich der Preis, während Dardo wartet, fragt er noch mal"
 # en: “Paid” shows only when the shop confirms the order
 better.shows_paid = "„Bezahlt“ steht erst da, wenn der Shop die Bestellung bestätigt"
 

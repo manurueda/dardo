@@ -1141,6 +1141,12 @@ yes_or_no = "“{yes}”还是“{no}”？"
 # en: Forget all that you told me to remember?
 forget_all = "要忘掉你让我记住的所有事吗？"
 
+[theirs]
+# en: Done
+done = "完成了"
+# en: Leave it
+leave = "不用了"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "请说{drawn_yes}或{drawn_cancel}"
@@ -1256,6 +1262,8 @@ nothing_asks = "没有应用在问什么"
 another_app = "这次只能在指定的应用里操作"
 # en: that place is covered, or outside of the app
 covered = "那个位置被挡住了，或者不在应用里"
+# en: only you can do that
+only_you = "这件事只能由你来做"
 # en: it did not open
 did_not_open = "没有打开"
 # en: check the link or mail address
@@ -1467,6 +1475,8 @@ goes_by_itself = "{seconds} 秒后{what}。输入“{no}”就能停下。"
 pay_or_no = "{question}，或者“{no}”："
 # en: {question} {yes} or {no}:
 yes_or_no = "{question}“{yes}”还是“{no}”："
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}。做完后输入“{yes}”，不做就输入“{no}”："
 # en: Type {yes} or {no}.
 type_yes_or_no = "请输入“{yes}”或“{no}”。"
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1594,6 +1604,22 @@ today = "{number}，今天"
 yesterday = "{number}，昨天"
 # en: {number}, {date}
 dated = "{number}，{date}"
+
+[news."0.4.88"]
+# en: Done
+new.done.says = "完成了"
+# en: It goes on from there
+new.done.does = "它会从那里接着做"
+# en: When it shows you what only you can do
+new.done.first = "它指出只能由你来做的事时"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "“我不是机器人”由你来勾选，其余的交给 Dardo"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "你正在用的应用里，Claude 不会再看到银行卡号和密码"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "如果付款失败，它会等你说“好的，确认付款”再重试"
+# en: So does a price that changes again and again
+better.moving_price_waits = "价格变来变去时，它也会等你说“好的，确认付款”"
 
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General

@@ -1167,6 +1167,12 @@ yes_or_no = "{yes} czy {no}?"
 # en: Forget all that you told me to remember?
 forget_all = "Mam zapomnieć wszystko, co pamiętam na Twoją prośbę?"
 
+[theirs]
+# en: Done
+done = "Gotowe"
+# en: Leave it
+leave = "Zostaw"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "Powiedz {drawn_yes} albo {drawn_cancel}"
@@ -1322,6 +1328,8 @@ nothing_asks = "żadna aplikacja o nic nie pyta"
 another_app = "ta sesja działa tylko w swojej aplikacji"
 # en: that place is covered, or outside of the app
 covered = "to miejsce jest zasłonięte albo poza aplikacją"
+# en: only you can do that
+only_you = "to możesz zrobić tylko Ty"
 # en: it did not open
 did_not_open = "nie otworzyło się"
 # en: check the link or mail address
@@ -1537,6 +1545,8 @@ goes_by_itself = "{what} za {seconds} s. Wpisz „{no}”, żeby to zatrzymać.
 pay_or_no = "{question} albo „{no}”:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} „{yes}” albo „{no}”:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. Potem wpisz „{yes}” albo „{no}”:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "Wpisz „{yes}” albo „{no}”."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1664,6 +1674,22 @@ today = "{number}, dziś"
 yesterday = "{number}, wczoraj"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.88"]
+# en: Done
+new.done.says = "Gotowe"
+# en: It goes on from there
+new.done.does = "Rusza dalej od tego miejsca"
+# en: When it shows you what only you can do
+new.done.first = "Gdy pokaże Ci coś, co musisz zrobić Ty"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "„Nie jestem robotem”: Ty to zaznaczasz, a Dardo robi resztę"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "Claude nie widzi już danych kart ani haseł w używanej aplikacji"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "Po nieudanej płatności kolejna próba czeka na „tak, zapłać to”"
+# en: So does a price that changes again and again
+better.moving_price_waits = "Czeka też wtedy, gdy cena zmienia się raz po raz"
 
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General

@@ -311,7 +311,7 @@ mod pictures {
                     payment(
                         Some("22,40 €"),
                         Some("Tostado"),
-                        Some("Antes 18,40 €. Lo pide Claude Code"),
+                        Some("Antes 18,40 €. Claude Code lo pide"),
                     ),
                 ),
                 (

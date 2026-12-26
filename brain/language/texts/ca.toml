@@ -1170,15 +1170,21 @@ yes_or_no = "{yes} o {no}?"
 # en: Forget all that you told me to remember?
 forget_all = "Oblido tot el que m’has dit que recordi?"
 
+[theirs]
+# en: Done
+done = "Ja està"
+# en: Leave it
+leave = "Deixa-ho"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "Digues {drawn_yes} o {drawn_cancel}"
 # en: Before: {amount}
 before = "Abans: {amount}"
 # en: {who} asks for this
-asked_by = "Ho demana {who}"
+asked_by = "{who} ho demana"
 # en: Before: {amount}. {who} asks for this
-before_and_asked_by = "Abans: {amount}. Ho demana {who}"
+before_and_asked_by = "Abans: {amount}. {who} ho demana"
 # en: Paid
 paid = "Pagat"
 # en: Canceled
@@ -1305,6 +1311,8 @@ nothing_asks = "cap app no pregunta res"
 another_app = "aquesta sessió només actua a la seva app"
 # en: that place is covered, or outside of the app
 covered = "aquest punt està tapat, o és fora de l’app"
+# en: only you can do that
+only_you = "això només ho pots fer tu"
 # en: it did not open
 did_not_open = "no s’ha obert"
 # en: check the link or mail address
@@ -1518,6 +1526,8 @@ goes_by_itself = "{what} d’aquí a {seconds} s. Escriu {no} per aturar-ho."
 pay_or_no = "{question} o {no}:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} {yes} o {no}:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what}. Després escriu «{yes}», o «{no}»:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "Escriu {yes} o {no}."
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1646,6 +1656,22 @@ yesterday = "{number}, ahir"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.4.88"]
+# en: Done
+new.done.says = "Ya está"
+# en: It goes on from there
+new.done.does = "El Dardo continua des d’allà"
+# en: When it shows you what only you can do
+new.done.first = "Quan et mostri una cosa que només pots fer tu"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "«No soc un robot»: ho marques tu, i el Dardo fa la resta"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "A l’app que uses, el Claude ja no veu targetes ni contrasenyes"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "Si un pagament falla, espera el teu «sí, paga» per tornar-hi"
+# en: So does a price that changes again and again
+better.moving_price_waits = "També s’espera quan el preu no para de canviar"
+
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General
 new.claude_usage.does = "El teu ús del Claude a la barra de menús: activa’l a General"
@@ -1658,7 +1684,7 @@ better.reads_lists = "En un formulari sap què diu una llista, encara que sembli
 # en: Buy it
 new.buy_it.says = "Cómpralo"
 # en: A card: how much, and which shop
-new.buy_it.does = "Una targeta: quant és, i a quina botiga"
+new.buy_it.does = "Un requadre: quant és, i a quina botiga"
 # en: At the last button of a shop
 new.buy_it.first = "A l’últim botó d’una botiga"
 # en: Only “yes, pay” pays: after a “yes” alone the words nod

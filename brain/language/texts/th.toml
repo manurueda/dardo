@@ -1139,6 +1139,12 @@ yes_or_no = "ตอบว่า {yes} หรือ {no}"
 # en: Forget all that you told me to remember?
 forget_all = "ให้ลืมทุกอย่างที่คุณบอกให้จำไว้ไหม"
 
+[theirs]
+# en: Done
+done = "ทำแล้ว"
+# en: Leave it
+leave = "ข้ามไป"
+
 [payment]
 # en: Say {drawn_yes} or {drawn_cancel}
 say = "พูดว่า {drawn_yes} หรือ {drawn_cancel}"
@@ -1254,6 +1260,8 @@ nothing_asks = "ไม่มีแอปไหนกำลังถามอะ�
 another_app = "เซสชั่นนี้ทำงานในแอปเป้าหมายเท่านั้น"
 # en: that place is covered, or outside of the app
 covered = "ตำแหน่งนั้นถูกบังอยู่ หรืออยู่นอกแอป"
+# en: only you can do that
+only_you = "มีแต่คุณเท่านั้นที่ทำสิ่งนั้นได้"
 # en: it did not open
 did_not_open = "เปิดไม่สำเร็จ"
 # en: check the link or mail address
@@ -1465,6 +1473,8 @@ goes_by_itself = "{what} ในอีก {seconds} วินาที พิม�
 pay_or_no = "{question} หรือ {no}:"
 # en: {question} {yes} or {no}:
 yes_or_no = "{question} {yes} หรือ {no}:"
+# en: {what}. Then type “{yes}”, or “{no}”:
+theirs = "{what} ทำเสร็จแล้วพิมพ์ “{yes}” ถ้าไม่ทำพิมพ์ “{no}”:"
 # en: Type {yes} or {no}.
 type_yes_or_no = "พิมพ์ {yes} หรือ {no}"
 # en: Click the window that it works in. It goes on in {seconds} s.
@@ -1592,6 +1602,22 @@ today = "{number}, วันนี้"
 yesterday = "{number}, เมื่อวานนี้"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.4.88"]
+# en: Done
+new.done.says = "Done"
+# en: It goes on from there
+new.done.does = "เมื่อคุณทำแล้ว Dardo จะทำต่อจากตรงนั้น"
+# en: When it shows you what only you can do
+new.done.first = "เมื่อ Dardo ชี้ให้ดูสิ่งที่คุณต้องทำเอง"
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+better.not_a_robot = "“ฉันไม่ใช่โปรแกรมอัตโนมัติ”: คุณเป็นคนติ๊ก ที่เหลือ Dardo ทำให้"
+# en: In the app you use, Claude no longer sees cards or passwords
+better.sees_no_secrets = "ในแอปที่คุณใช้อยู่ Claude จะไม่เห็นบัตรธนาคารและรหัสผ่านอีก"
+# en: If a payment fails, the next try waits for your “yes, pay”
+better.next_try_waits = "ถ้าจ่ายเงินไม่สำเร็จ Dardo จะรอ “yes, pay” จากคุณก่อนลองใหม่"
+# en: So does a price that changes again and again
+better.moving_price_waits = "ถ้าราคาเปลี่ยนไปเรื่อยๆ ก็รอ “yes, pay” จากคุณเช่นกัน"
 
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General
