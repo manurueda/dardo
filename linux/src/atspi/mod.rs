@@ -210,6 +210,8 @@ struct Walk<'a> {
     reads_fields: bool,
     most: usize,
     nodes: usize,
+    /// Something in it was not looked at: there is too much of it, or it did not answer.
+    is_cut: bool,
     listed: Vec<Listed>,
 }
 
@@ -229,10 +231,14 @@ impl Walk<'_> {
 
     fn node(&mut self, obj: &ObjRef, depth: usize) -> Option<AxNode> {
         if depth > MAX_DEPTH || self.nodes >= self.most {
+            self.is_cut = true;
             return None;
         }
         self.nodes += 1;
-        let info = self.src.info(obj).ok()?;
+        let Ok(info) = self.src.info(obj) else {
+            self.is_cut = true;
+            return None;
+        };
         // The application root has no SHOWING state; below it, hidden
         // subtrees (other tabs, closed menus) are skipped.
         if depth > 0 && !has_state(&info.states, state::SHOWING) {
@@ -254,7 +260,9 @@ impl Walk<'_> {
             rect: node.rect,
             obj: obj.clone(),
         });
-        for child in self.src.children(obj).unwrap_or_default() {
+        let children = self.src.children(obj);
+        self.is_cut |= children.is_err();
+        for child in children.unwrap_or_default() {
             if child.bus == obj.bus || self.owned_by_target(&child.bus) {
                 node.children.extend(self.node(&child, depth + 1));
             }
@@ -296,6 +304,7 @@ pub fn read_tree(
         reads_fields: true,
         most: MAX_NODES,
         nodes: 0,
+        is_cut: false,
         listed: Vec::new(),
     };
     let roots = apps.iter().filter_map(|app| w.node(app, 0)).collect();

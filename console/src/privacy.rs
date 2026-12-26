@@ -249,8 +249,8 @@ pub fn can_be_read(node: &AxNode) -> bool {
 
 /// Longest `dialog` text, in characters (as on macOS).
 pub const DIALOG_LIMIT: usize = 600;
-/// Nodes read under a dialog for its text.
-const DIALOG_NODES: usize = 80;
+/// Nodes read under a dialog for its text. Whoever walks it looks for one more: that one says that there is more.
+pub const DIALOG_NODES: usize = 80;
 
 /// A dialog's title (its name, else its description), then the text nodes
 /// under it, whitespace collapsed, repeats dropped, on one line and capped
