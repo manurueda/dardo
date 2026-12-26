@@ -25,6 +25,7 @@ mod writes;
 
 pub use dardo_undo::Way;
 pub use said::of_words;
+pub(crate) use said::waits_for_their_word;
 pub use warm::warm;
 pub use writes::may_grow;
 

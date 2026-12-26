@@ -2915,6 +2915,32 @@ fn why_it_waits(verdict: &Verdict) -> Option<Why> {
     verdict.waits
 }
 
+/// Also when they say so while the lines run, and not to whoever writes them.
+#[tokio::test]
+async fn nothing_begins_before_they_are_through_when_they_ask_for_that() {
+    let lines = ["open \"Notes\"", "say \"One moment.\""];
+    for wants in ["No hagas nada hasta que acabe.", "Đừng làm gì vội."] {
+        let desk = talking_desk();
+        desk.user.asked_for.replace(AskedFor::in_words("Open Notes."));
+        for line in lines {
+            assert_eq!(why_it_waits(&in_its_turn(&desk, line, None).await), None, "{line}");
+        }
+        desk.user.asked_for.borrow_mut().overhears(wants);
+        for line in lines {
+            let waits = why_it_waits(&in_its_turn(&desk, line, None).await);
+            assert_eq!(waits, Some(Why::Unknown), "{wants} {line}");
+        }
+        desk.user.still_talks.set(false);
+        for line in lines {
+            assert_eq!(
+                why_it_waits(&in_its_turn(&desk, line, None).await),
+                None,
+                "{wants} {line}"
+            );
+        }
+    }
+}
+
 /// A password that they have just said waits, and the record of what they say has to know.
 #[tokio::test]
 async fn of_a_line_that_waits_the_record_hears_what_it_is_about() {

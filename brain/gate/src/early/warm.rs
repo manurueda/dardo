@@ -5,12 +5,12 @@ use std::sync::Arc;
 
 use dardo_lines::{Command, Element, Verb};
 
-use super::{Seen, may_grow, of_line};
+use super::{Seen, may_grow, of_line, of_words};
 use crate::keys::Held;
 
 /// Asks whether an app, a page and a text may go out while they still talk, the text into a field of each kind that has
-/// patterns of its own. So the first line finds them there. For a thread of its own, once, when somebody begins to work
-/// like that.
+/// patterns of its own, and whether a step may be tried. So the first line finds them there. For a thread of its own,
+/// once, when somebody begins to work like that.
 pub fn warm() {
     // With a code, the number of a line and a long word in it, a text is looked at more closely for a secret.
     const TEXT: &str = "look at the international code in line 120";
@@ -47,6 +47,10 @@ pub fn warm() {
         });
         may_grow(&field);
         ask(Verb::Type(TEXT.into()), &[field]);
+    }
+    // One that waits, and one that may be tried.
+    for step in ["if it is there then press send", "open the mail"] {
+        of_words("open the mail and send it", step);
     }
 }
 
@@ -98,6 +102,9 @@ mod tests {
             });
             may_grow(&field);
             of_line(&line(text), &seen(&[field], &Held::default()));
+        }
+        for step in ["pulsa enviar", "wenn sie da ist, lösch die Notiz", "メモを開いて"] {
+            of_words("Abre el correo.", step);
         }
         assert_eq!(BUILT.get(), built);
     }

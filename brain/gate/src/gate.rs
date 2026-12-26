@@ -479,6 +479,9 @@ impl Gate {
         };
         // What it would ask is asked after their end: what they still say can change the answer.
         let asks_nobody = verdict.action == Action::Allow;
+        if self.user.asked_for().waits_for_their_word() {
+            return Some(Why::Unknown);
+        }
         let is_taken_back = early == Early::Yes(Way::Looks) || self.user.takes_back();
         match early {
             Early::Yes(_) if asks_nobody && is_taken_back => None,
