@@ -95,7 +95,7 @@ fn words(
     // As one that is in something, and so none that is hidden.
     let dialog = walk.node(dialog, 1)?;
     let says = dialog_text(&dialog, owner);
-    Some(match walk.is_cut && !says.is_empty() && !says.ends_with('…') {
+    Some(match walk.is_cut && !says.ends_with('…') {
         true => says + "…",
         false => says,
     })
