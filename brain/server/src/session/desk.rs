@@ -245,7 +245,7 @@ impl Desk for LiveDesk {
     }
 
     fn order(&self, words: &str) -> Option<Order> {
-        if let Some(lesson) = Lesson::read(words) {
+        if let Some(lesson) = Lesson::read(words, &self.place) {
             let (place, spoken) = (self.place.clone(), self.spoken.clone());
             return Some(Order {
                 is_harmless: false,

@@ -6,8 +6,8 @@
 use dardo_protocol::brain::*;
 use dardo_protocol::media::HEADER_BYTES;
 use dardo_protocol::{
-    AxQuery, BRAIN_TO_CLIENT, BrainEvent, CAPABILITIES, CLIENT_TO_BRAIN, Commands, ConfirmRequest, ErrorEvent,
-    LabelUpdated, Mode, Payment, Say, SessionCreated, TaskUpdated, WireCommand,
+    AxQuery, BRAIN_TO_CLIENT, BrainEvent, CAPABILITIES, CLIENT_TO_BRAIN, Commands, ConfirmRequest, ElementRef,
+    ErrorEvent, LabelUpdated, Mode, Payment, Say, SessionCreated, TaskUpdated, WireCommand, WireImage,
 };
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -298,4 +298,40 @@ fn frames_parse_and_encode() {
         assert!(encode_brain(kind, "i", "s", 0.0, &json!({})).is_ok());
     }
     assert!(encode_brain("session.create", "i", "s", 0.0, &json!({})).is_err());
+}
+
+/// Letter by letter, so that an app that knows less goes on understanding it.
+#[test]
+fn what_nobody_sets_is_not_in_a_command() {
+    let command = WireCommand {
+        cmd_id: "0001".into(),
+        line: "copy 1 2 30 40".into(),
+        frame_seq: Some(17),
+        mode: Some(Mode::Drive),
+        element: Some(ElementRef {
+            table: "t1".into(),
+            n: 2,
+        }),
+        ax_only: Some(true),
+        image: Some(WireImage {
+            png: "aGk=".into(),
+            width: Some(30),
+            height: Some(40),
+        }),
+        reach: Some("down".into()),
+        sends: Some(true),
+        own: Some(true),
+        to_read: Some(true),
+    };
+    let commands = Commands { cmds: vec![command] };
+    let text = concat!(
+        r#"{"type":"computer.commands","id":"evt_3","session":"s1","ts":2.0,"data":{"cmds":[{"#,
+        r#""ax_only":true,"cmd_id":"0001","element":{"n":2,"table":"t1"},"frame_seq":17,"#,
+        r#""image":{"height":40,"png":"aGk=","width":30},"line":"copy 1 2 30 40","mode":"drive","#,
+        r#""own":true,"reach":"down","sends":true,"to_read":true}]}}"#,
+    );
+    assert_eq!(
+        encode_brain("computer.commands", "evt_3", "s1", 2.0, &commands).unwrap(),
+        text
+    );
 }

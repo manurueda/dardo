@@ -197,6 +197,9 @@ When the user says several things, or something happens meanwhile, `live.rs` in
   `brain/text`, which both ask as well. Nobody knows the language of a single word,
   so one is only there when it means the same wherever it is a word. "Ja" does not:
   it is a laugh in Spanish, and a yes only where the computer has no Spanish.
+- So are "yes to all", "don't ask me again" and "ask me first" (`asks_first` in
+  `brain/gate`). In the languages with a row the first two are whole sentences, and the
+  third may end one: "schreib Ana, aber frag mich vorher".
 - A line that waits takes a yes or a no, if it was there when they began to say it.
   "Envíalo" is a yes to what sends. "Bórralo" is none there: the line does not run, and
   the model hears it (`says_yes_to` in `brain/gate`).
@@ -354,7 +357,8 @@ A crate uses only those below it.
 | `lines` | The lines a model writes, the names of keys, what nearly every app writes on its buttons, the list of elements |
 | `picture` | Pictures of a screen: made, cut, compared, encoded |
 | `text` | What is a letter, a space or the same letter, for whatever must be safe; the languages that Dardo hears, which of them somebody talks in, and how they say stop, yes and no in each |
-| `language` | What Dardo shows and says by itself: a folder for each language, with a file for each place where it is read |
+| `language` | What Dardo shows and says by itself: a file for each language, which becomes a part of the program when it is built |
+| `translate` | Reads those files, says what is wrong in one and what it lacks, and writes what macOS shows of the app. It is in no program |
 
 | `mac/` | One job |
 |---|---|
@@ -393,8 +397,15 @@ touches the system decides nothing and is thin, because no test sees it.
 
 **They speak one language and may read another.** What answers them is in the one
 they speak (`Tongue`). What comes by itself, and every window, is in the one they
-chose or else that of their computer (`Language`): `View::shown_in`. Its words are in
-`brain/language`, whole sentences: what has a gap in it is a function.
+chose or else that of their computer (`Written`): `View::shown_in`. Its words are whole
+sentences in `brain/language/texts`, and what has a gap in it takes that by name. No
+language is named in the code: which there are is read from that folder, and how one of
+them quotes, counts, writes a list or a day is in its file.
+[How to add one](docs/languages.md).
+
+**What went wrong is a value on its way up**, such as `Lost` of the microphone or `Why` of a
+model, and whoever shows it makes a sentence of it: only there somebody knows the language. A
+model, the diary and the journal read English.
 
 **Only what is used.** A setting, a branch or an event nobody needs goes.
 

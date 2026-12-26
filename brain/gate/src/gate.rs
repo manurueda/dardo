@@ -21,7 +21,6 @@ use crate::harmless::is_harmless;
 use crate::keyboard::Keyboard;
 use crate::keys::{Held, MODIFIER_KEYS, reported_name};
 use crate::payment::paid_by;
-use crate::phrases::{PAY_AGAIN, PAY_FIRST, Phrase};
 use crate::reply::Reply;
 use crate::rules::Rules;
 use crate::shop::is_the_same_shop;
@@ -669,6 +668,7 @@ impl Gate {
         let keeps_moving = then.moved > MAY_MOVE || !then.can_look;
         let by_itself = is_told && !is_kept && !verdict.needs_yes && !asked.waits_for(does) && !keeps_moving;
         let tongue = asked.tongue();
+        let texts = tongue.texts();
         let is_command = |line: &String| on.is_some_and(is_terminal) || self.rules.text_rules(line).is_some();
         let runs = self.keyboard.run_by(cmd, &held).filter(is_command);
         let line = question::Line {
@@ -681,33 +681,37 @@ impl Gate {
             platform: self.settings.platform,
             app: app.as_deref(),
             listed,
-            tongue,
+            texts,
         };
+        let asks = &texts.asks;
         let words = line.in_words();
-        let words = if by_itself { words } else { tongue.ask(&words) };
+        let words = if by_itself { words } else { asks.asked(&words) };
         let words = match asked.pressed().filter(|_| costs) {
-            Some(pressed) => format!("{} {words}", question::may_be_paid(pressed, tongue)),
+            Some(pressed) => texts.writing.sentences(&question::may_be_paid(pressed, texts), &words),
             None => words,
         };
-        let says = |phrase: Phrase| {
-            let words = question::with_what_pays(phrase, tongue).replace("{}", &words);
-            match asked.program() {
-                Some(name) => format!("{name}: {words}"),
-                None => words,
-            }
+        let says = |words: String| match asked.program() {
+            Some(name) => texts.orders.who_said(&words, name),
+            None => words,
         };
+        let pays = texts.writing.quoted(tongue.to_say().pays);
+        let pays_again = costs.then(|| says(asks.pay_again(&pays, &words)));
         let payment = || {
             let paid = on.map(|on| paid_by(on, listed)).unwrap_or_default();
-            let what = question::beside_the_sum(paid.amount.as_deref(), then.sum.as_deref(), asked.program(), tongue);
+            let what = question::beside_the_sum(paid.amount.as_deref(), then.sum.as_deref(), asked.program(), texts);
             Payment { what, ..paid }
         };
         let waits_for_money = costs && !by_itself;
         Ask {
-            summary: says(if waits_for_money { PAY_FIRST } else { ["{}"; 2] }),
+            summary: says(if waits_for_money {
+                asks.pay_first(&pays, &words)
+            } else {
+                words
+            }),
             reason: verdict.reason.clone(),
             held: self.keyboard.held(),
             by_itself,
-            pays: costs.then(|| says(PAY_AGAIN)),
+            pays: pays_again,
             payment: costs.then(payment),
             does: does.filter(|_| runs.is_none()).cloned().unwrap_or_default(),
             on: verdict.target.clone(),

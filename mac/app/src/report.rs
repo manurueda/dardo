@@ -9,7 +9,7 @@ use std::sync::LazyLock;
 
 use dardo_data::without;
 use dardo_kernel::redact::redact;
-use dardo_language::{Language, texts};
+use dardo_language::{Written, texts};
 use dardo_lines::verb_of;
 use dardo_protocol::brain::{End, Order, OrderLine};
 use dardo_stage::brand::NAME;
@@ -22,7 +22,7 @@ use url::Url;
 use crate::words::{Came, came, did, plain};
 
 /// Who makes the app reads it.
-const ENGLISH: Option<Language> = Some(Language::English);
+const ENGLISH: Option<Written> = Some(Written::ENGLISH);
 
 /// In characters. GitHub takes no title that is much longer.
 const TITLE: usize = 200;

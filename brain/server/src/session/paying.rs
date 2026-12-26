@@ -13,15 +13,6 @@ use dardo_text::tongue::Tongue;
 
 use super::wire::Wire;
 
-// Why it is not paid.
-const GONE: [&str; 2] = [
-    "The payment is no longer on the screen.",
-    "El pago ya no está en la pantalla.",
-];
-/// They said yes, and it was not pressed after all.
-const NOT_PRESSED: [&str; 2] = ["I did not press the button.", "No he pulsado el botón."];
-/// It was pressed, and nobody has said what came of it.
-const UNCLEAR: [&str; 2] = ["I can't tell whether it was paid.", "No sé si se ha pagado."];
 /// Why, in letters. It is a few words, and the page can say anything.
 const WHY: usize = 160;
 /// What the model is told that says what came of a payment.
@@ -79,7 +70,7 @@ impl Paying {
             }
             // The page may have gone on because it is paid.
             Reply::Gone if self.is_next => self.ends(Paid::Unknown, None),
-            Reply::Gone => self.ends(Paid::No, Some(self.tongue.pick(GONE))),
+            Reply::Gone => self.ends(Paid::No, Some(self.tongue.texts().payment.is_gone)),
             Reply::No | Reply::Else(_) | Reply::Nothing => self.ends(Paid::No, None),
         }
     }
@@ -102,7 +93,7 @@ impl Paying {
 
     /// The app did not press it, and says so.
     pub fn is_not_pressed(&self) {
-        self.ends(Paid::No, Some(self.tongue.pick(NOT_PRESSED)));
+        self.ends(Paid::No, Some(self.tongue.texts().payment.not_pressed));
     }
 
     /// The model sees the screen.
@@ -170,7 +161,7 @@ impl Drop for Paying {
     fn drop(&mut self) {
         match self.stage.get() {
             // Also when they have stopped it: it was too late for that.
-            Stage::Pressed | Stage::Seen => self.ends(Paid::Unknown, Some(self.tongue.pick(UNCLEAR))),
+            Stage::Pressed | Stage::Seen => self.ends(Paid::Unknown, Some(self.tongue.texts().payment.paid_or_not)),
             Stage::Asked | Stage::LetGo | Stage::Over => self.ends(Paid::No, None),
         }
     }

@@ -621,6 +621,7 @@ name = "dardo-gate"
 version = "0.0.0"
 dependencies = [
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-protocol",
  "dardo-text",
@@ -689,6 +690,7 @@ dependencies = [
 name = "dardo-kernel"
 version = "0.0.0"
 dependencies = [
+ "dardo-language",
  "dardo-protocol",
  "dardo-text",
  "futures-util",
@@ -704,13 +706,14 @@ dependencies = [
 name = "dardo-language"
 version = "0.0.0"
 dependencies = [
- "dardo-text",
+ "dardo-translate",
 ]
 
 [[package]]
 name = "dardo-lines"
 version = "0.0.0"
 dependencies = [
+ "dardo-language",
  "dardo-lines",
  "dardo-protocol",
  "dardo-text",
@@ -740,6 +743,7 @@ version = "0.0.0"
 dependencies = [
  "dardo-gate",
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-picture",
  "dardo-planner",
@@ -762,6 +766,7 @@ dependencies = [
  "dardo-hands",
  "dardo-http",
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-models",
  "dardo-picture",
@@ -789,6 +794,7 @@ dependencies = [
  "async-stream",
  "dardo-http",
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-text",
  "futures-util",
@@ -817,6 +823,7 @@ version = "0.0.0"
 dependencies = [
  "dardo-gate",
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-picture",
  "dardo-protocol",
@@ -837,6 +844,9 @@ dependencies = [
 [[package]]
 name = "dardo-readme"
 version = "0.0.0"
+dependencies = [
+ "dardo-language",
+]
 
 [[package]]
 name = "dardo-realtime"
@@ -870,6 +880,7 @@ dependencies = [
  "dardo-gate",
  "dardo-instant",
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-live",
  "dardo-picture",
@@ -894,6 +905,7 @@ dependencies = [
  "base64",
  "dardo-http",
  "dardo-kernel",
+ "dardo-language",
  "dardo-text",
  "futures-util",
  "libc",
@@ -920,6 +932,7 @@ dependencies = [
  "dardo-protocol",
  "dardo-stage",
  "dardo-system",
+ "dardo-text",
  "libc",
  "objc2",
  "objc2-app-kit",
@@ -956,9 +969,17 @@ dependencies = [
 name = "dardo-text"
 version = "0.0.0"
 dependencies = [
+ "dardo-language",
  "fancy-regex",
  "icu_normalizer",
  "serde_json",
+]
+
+[[package]]
+name = "dardo-translate"
+version = "0.0.0"
+dependencies = [
+ "toml",
 ]
 
 [[package]]

@@ -1,7 +1,7 @@
 //! What a model and the user hear of an app that opened behind their windows.
 //! In Background none comes to the front, and who asked to see it sees nothing.
 
-use dardo_text::tongue::Tongue;
+use dardo_language::Texts;
 
 /// For a model, beside the line that opened it.
 pub const STAYED_BEHIND: &str = "ok, but it stays behind the other windows: Background is on. No line brings it to the \
@@ -14,13 +14,9 @@ pub const WHY_BEHIND: &str = "That is open, but behind the other windows: Backgr
 
 /// For the user, where no model says it. Who `knows` why they do not see it
 /// hears no more than that it is there.
-pub fn told_behind(tongue: Tongue, knows: bool) -> &'static str {
-    if knows {
-        return tongue.pick(["It is open.", "Está abierto."]);
+pub fn told_behind(texts: &Texts, knows: bool) -> &'static str {
+    match knows {
+        true => texts.meanwhile.is_open,
+        false => texts.meanwhile.is_open_behind,
     }
-    tongue.pick([
-        "It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.",
-        "Está abierto, pero detrás de tus ventanas. Para verlo, desactiva «Work behind my windows» en el menú de \
-         Dardo.",
-    ])
 }
