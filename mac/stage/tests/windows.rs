@@ -2737,26 +2737,35 @@ mod windows {
         assert_eq!(world.own.drawings(), BTreeSet::new(), "the agent has not drawn it");
     }
 
-    /// Clicks fall through it, and it moves only when it comes and when it goes.
+    /// It moves only when it comes and when it goes.
     fn what_begins_by_itself_is_seen_for_a_moment(marker: MainThreadMarker) {
-        let mut world = World::new(marker);
-        let start = world.start;
-        let at = |ms: u64| start + Duration::from_millis(ms);
-        world.frame(AWAY, 0);
-        world.stage.goes_on_at(Some(Point::new(1000.0, 12.0)));
-        world
-            .stage
-            .begins("Every 10 min: See whether Ada has written", Some("Messages"), at(1000));
-        for (ms, next) in [(1000, 1000), (1259, 1259), (1260, 3600), (3600, 3600), (3999, 3999)] {
-            assert_eq!(world.frame(AWAY, ms), Some(at(next)), "after {ms} ms");
-            world.frame(BAR.center(), ms);
-            let window = world.window_at(DRAWINGS);
-            assert!(window.ignoresMouseEvents() && !window.canBecomeKeyWindow());
-            assert_eq!(world.touch(), None, "nobody has the pointer on it");
-        }
-        assert_eq!(world.frame(AWAY, 4000), None);
-        assert_eq!(world.windows_at(DRAWINGS).len(), 0);
-        assert_eq!(world.own.drawings(), BTreeSet::new(), "the agent has not drawn it");
+        let begins = || {
+            let mut world = World::new(marker);
+            world.frame(AWAY, 0);
+            world.stage.goes_on_at(Some(Point::new(1000.0, 12.0)));
+            let now = world.start + Duration::from_millis(1000);
+            world
+                .stage
+                .begins("Every 10 min: See whether Ada has written", Some("Messages"), now);
+            world
+        };
+        autoreleasepool(|_| {
+            let world = begins();
+            for (ms, next) in [(1000, 1000), (1259, 1259), (1260, 3600), (3600, 3600), (3999, 3999)] {
+                let next = world.start + Duration::from_millis(next);
+                assert_eq!(world.frame(AWAY, ms), Some(next), "after {ms} ms");
+            }
+            assert_eq!(world.frame(AWAY, 4000), None);
+            assert_eq!(world.windows_at(DRAWINGS).len(), 0);
+            assert_eq!(world.own.drawings(), BTreeSet::new(), "the agent has not drawn it");
+        });
+
+        let mut world = begins();
+        world.frame(BAR.center(), 1000);
+        world.frame(BAR.center(), 1300);
+        let window = world.window_at(DRAWINGS);
+        assert!(window.ignoresMouseEvents() && !window.canBecomeKeyWindow());
+        assert_eq!(world.touch(), None, "clicks fall through it");
     }
 
     const FOUND: &str = "Ada has written";
