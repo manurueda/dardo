@@ -44,6 +44,8 @@ pub enum Wish {
     TalkKeys(Result<TalkKey, String>),
     /// Something that goes on by itself is to go on in another way, or no longer.
     Repeat(RepeatChange),
+    /// Where the ring of what goes on by itself is in the menu bar: its middle. `None`: nobody can see one.
+    Ring(Option<Point>),
     /// Where its icon is, to [`View::seeks_icon`](crate::View::seeks_icon).
     /// `None`: the menu bar has no room for it.
     Icon(Option<Point>),

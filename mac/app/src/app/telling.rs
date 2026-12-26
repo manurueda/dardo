@@ -263,11 +263,13 @@ impl App {
                 self.evidence.is_on_the_card();
                 self.report();
             }
+            Touch::See(app) => self.see(app),
             Touch::DismissWhatsNew => self.knows_whats_new(),
             // The next look at the list sees it.
             Touch::DismissFirstSteps => {}
             Touch::Over(_) | Touch::Dismiss(_) | Touch::DismissWindow(_) | Touch::Clear => {}
-            Touch::DismissPlan | Touch::DismissToDo | Touch::OpenPlan | Touch::OpenToDo | Touch::HideSmall => {}
+            Touch::DismissPlan | Touch::DismissToDo | Touch::DismissFound => {}
+            Touch::OpenPlan | Touch::OpenToDo | Touch::HideSmall => {}
         }
     }
 

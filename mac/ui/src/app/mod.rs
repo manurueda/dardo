@@ -11,7 +11,7 @@ use std::rc::{Rc, Weak};
 
 use dardo_app::{Shortcut, View, Wish};
 use dardo_language::texts;
-use dardo_system::spawn_on_main;
+use dardo_system::{Point, spawn_on_main};
 use objc2::MainThreadMarker;
 use objc2::rc::Retained;
 use objc2_app_kit::{NSMenu, NSWindow};
@@ -26,7 +26,7 @@ use crate::pages::first_steps;
 use crate::pages::how::how;
 use crate::pages::limits::beside_the_icon;
 use crate::pages::repeats::beside_the_dart;
-use crate::place::{Display, below};
+use crate::place::{Display, below, middle};
 use crate::shell::{Icon, menu};
 use crate::shortcuts::Key;
 use crate::shown::{Shown, Window};
@@ -53,6 +53,8 @@ pub struct App {
     each_second: RefCell<Option<Retained<NSTimer>>>,
     /// There while something goes on by itself, and how many seconds are between two looks at the clock.
     time: RefCell<Option<(f64, Retained<NSTimer>)>>,
+    /// The middle of its ring, where the app thinks that it is.
+    ring: Cell<Option<Point>>,
     act: Act,
     icon: Option<Icon>,
     windows: Windows,
@@ -86,6 +88,7 @@ impl App {
                 seen: RefCell::default(),
                 each_second: RefCell::default(),
                 time: RefCell::default(),
+                ring: Cell::default(),
                 icon: host.status_item().and_then(|item| Icon::new(item, &act, mtm)),
                 windows: Windows::new(act.clone(), moved, mtm),
                 act,
@@ -275,6 +278,21 @@ impl App {
             let used = beside_the_icon(&view, || self.clock());
             let beside = beside_the_dart(&view, || self.clock());
             icon.show(view.status(), &how(&view), used.as_ref(), beside);
+            self.find_ring(icon, !view.repeats.is_empty());
+        }
+    }
+
+    /// What begins goes there. macOS may have no place for it until a moment after it has come, and can move it, so the
+    /// app hears of each other place that it has.
+    fn find_ring(&self, icon: &Icon, is_there: bool) {
+        let place = || {
+            let displays = self.host.displays();
+            let (ring, _) = icon.ring(&displays)?;
+            middle(ring, &displays)
+        };
+        let ring = is_there.then(place).flatten();
+        if self.ring.replace(ring) != ring {
+            self.wish(Wish::Ring(ring));
         }
     }
 

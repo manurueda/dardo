@@ -170,6 +170,8 @@ struct App {
     noted: Noted,
     /// What was said last of their plan with Claude, while they want to see it.
     limits: Option<Limits>,
+    /// The brain of this session has said what goes on by itself. What is new after that begins now.
+    knows_repeats: bool,
     /// When somebody last did something, or it did something for them.
     stirred: Instant,
     /// A newer version waits until nobody would notice.
@@ -245,6 +247,8 @@ enum Errand {
     DeleteRecordings,
     /// Until what is known of their plan with Claude does not hold any more.
     Limits,
+    /// The app opens where they can see what was found.
+    Sees,
 }
 
 /// What comes of an errand.
@@ -326,6 +330,7 @@ impl App {
             check: None,
             noted: Noted::default(),
             limits: None,
+            knows_repeats: false,
             stirred: Instant::now(),
             is_due: false,
             is_replaced: false,
@@ -414,6 +419,7 @@ impl App {
             Wish::DeleteRecordings => self.delete_recordings(),
             Wish::TalkKeys(keys) => self.talk_keys = keys,
             Wish::Repeat(change) => self.change_repeat(&change),
+            Wish::Ring(ring) => self.show.stage.goes_on_at(ring),
             Wish::Icon(icon) => self.found_home(icon),
         }
     }

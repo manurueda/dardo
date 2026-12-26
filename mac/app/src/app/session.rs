@@ -94,6 +94,7 @@ impl App {
         self.pictured = open.session.last_picture().or(self.pictured);
         self.live = Live::Off;
         self.is_unheard = false;
+        self.knows_repeats = false;
         (self.view.doing, self.view.thinks) = (None, false);
         self.tasks.end();
         self.orders.end();

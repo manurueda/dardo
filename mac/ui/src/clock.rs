@@ -1,5 +1,6 @@
 //! Times in words, for whoever looks at them now.
 
+use dardo_app::words::how_often;
 use dardo_language::{Texts, Written, texts};
 
 const DAY: f64 = 86_400.0;
@@ -83,7 +84,7 @@ impl Clock {
 
     /// "10 min": how often something is done, as somebody said it.
     pub fn every(&self, seconds: u32) -> String {
-        how_often(seconds, self.language)
+        how_often(seconds, &self.texts().clock)
     }
 
     /// "4 min": how long until something comes. `every`: how often it does.
@@ -125,19 +126,6 @@ impl Clock {
     /// In days since 1970.
     fn date(&self, then: f64) -> i64 {
         self.here(then).div_euclid(DAY) as i64
-    }
-}
-
-/// "30 s", "10 min", "2 h".
-pub fn how_often(seconds: u32, language: Option<Written>) -> String {
-    let clock = &texts(language).clock;
-    let whole = |unit: u32| seconds.is_multiple_of(unit).then(|| (seconds / unit).to_string());
-    if let Some(hours) = whole(3600) {
-        clock.hours(&hours)
-    } else if let Some(minutes) = whole(60) {
-        clock.minutes(&minutes)
-    } else {
-        clock.seconds(&seconds.to_string())
     }
 }
 

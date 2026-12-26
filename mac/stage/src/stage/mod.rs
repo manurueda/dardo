@@ -233,6 +233,9 @@ impl Stage {
 
     fn again(&mut self, what: &str, app: Option<&str>, is_found: bool, now: Instant) {
         let words = signs(&plain(what)).split_whitespace().collect::<Vec<_>>().join(" ");
+        if words.is_empty() {
+            return;
+        }
         let ring = self.goes_on_at;
         self.change(|scene| {
             let mut again = Again::new(words, app, is_found, scene.again.as_ref(), now);
@@ -653,10 +656,12 @@ mod tests {
         world
             .stage
             .begins("Every 10 min: See\nwhether Ada has said \"yes\"", None, world.start);
-        let begins = Some("Every 10 min: See whether Ada has said “yes”".to_owned());
+        let begins = Some(("Every 10 min: See whether Ada has said “yes”".to_owned(), None));
         assert_eq!(seen(&world, 2999), (begins, None), "on one line");
         assert!(!world.stage.is_read(world.at(1000)), "nobody has to wait for that");
         assert_eq!(seen(&world, 3000), (None, None));
+        world.stage.found(" \n", Some("Messages"), world.at(8000));
+        assert_eq!(seen(&world, 8000), (None, None), "it says nothing");
 
         world
             .stage

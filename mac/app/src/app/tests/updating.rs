@@ -385,6 +385,7 @@ async fn what_happens_by_itself_does_not_keep_it_waiting() {
     let world = quiet().await;
     world.see().await;
     world.say("live.state", json!({"on": false})).await;
+    world.wish(Wish::Ring(Some(Point::new(900.0, 12.0)))).await;
     assert_eq!(tick(&world).await, 1);
 }
 

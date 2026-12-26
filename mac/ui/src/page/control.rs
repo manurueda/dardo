@@ -5,11 +5,11 @@ use std::ops::RangeInclusive;
 use std::rc::Rc;
 
 use dardo_app::Settings;
+use dardo_app::words::how_often;
 use dardo_language::{Around, Written, texts};
 use dardo_stage::keys::Keys;
 
 use super::{Phrase, Sign};
-use crate::clock::how_often;
 use crate::own::Own;
 
 /// In seconds: what one says when one says how often.
@@ -136,7 +136,7 @@ impl Seconds {
 
     /// As one sees them.
     pub fn short(self) -> String {
-        how_often(self.now, self.shown_in)
+        how_often(self.now, &texts(self.shown_in).clock)
     }
 
     /// As one hears them.
