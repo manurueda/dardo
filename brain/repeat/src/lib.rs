@@ -205,8 +205,8 @@ impl Repeat {
 }
 
 impl Repeats {
-    /// What was kept, after Dardo was not there for a while. What nobody can read is left out, and the others stay.
-    pub fn read(kept: Vec<Value>, now: f64) -> Repeats {
+    /// What was kept. What nobody can read is left out, and the others stay.
+    pub fn read(kept: Vec<Value>) -> Repeats {
         let mut repeats = Repeats::default();
         for one in kept
             .into_iter()
@@ -219,7 +219,6 @@ impl Repeats {
             }
         }
         repeats.all.truncate(MOST);
-        repeats.woke(now);
         repeats
     }
 
@@ -318,6 +317,16 @@ impl Repeats {
         Some((self.all.remove(at), over))
     }
 
+    pub fn has(&self, id: &str) -> bool {
+        self.position(id).is_some()
+    }
+
+    /// Whether [`Repeats::ended`] has any.
+    pub fn has_ended(&self, now: f64) -> bool {
+        let is_over = |one: &Repeat| !self.is_at_it(one) && one.ends_at().is_some_and(|at| at <= now);
+        self.all.iter().any(is_over)
+    }
+
     /// Those that were to go on until a time that has come. One whose turn goes on stays for that.
     pub fn ended(&mut self, now: f64) -> Vec<Repeat> {
         let is_over = |one: &Repeat| !self.is_at_it(one) && one.ends_at().is_some_and(|at| at <= now);
@@ -365,6 +374,8 @@ impl Repeats {
     /// The computer slept, or Dardo was not there. What was to be done or looked at meanwhile comes once. What was to
     /// be said does not: nobody wants to hear all at once in the morning that they have sat for too long.
     pub fn woke(&mut self, now: f64) {
+        // A turn that nobody ended comes again.
+        self.turn = None;
         let is_late = |one: &&mut Repeat| one.wish.kind == RepeatKind::Tells && one.next + LATE < now;
         for one in self.all.iter_mut().filter(is_late) {
             one.since = now;
@@ -724,12 +735,13 @@ mod tests {
         };
         kept.push(json!({"id": "r_9", "what": "of another version"}));
         kept.push(json!("nothing"));
-        let again = Repeats::read(kept.clone(), NOW + 60.0);
+        let again = Repeats::read(kept.clone());
         assert_eq!(again.all(), repeats.all());
 
         // A night later: one look, and a reminder that begins anew.
         let morning = NOW + 9.0 * 60.0 * MINUTE;
-        let mut again = Repeats::read(kept, morning);
+        let mut again = Repeats::read(kept);
+        again.woke(morning);
         assert_eq!(again.due(morning).unwrap().id, "r_1");
         turn(&mut again, morning, 1.0, Came::NotYet(None));
         assert!(again.due(morning + 1.0).is_none());

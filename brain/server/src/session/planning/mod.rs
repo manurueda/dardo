@@ -327,6 +327,15 @@ impl Planning {
         Ok(Way::Planned(spec, minds))
     }
 
+    /// Whoever can say what a picture shows. `None`: nobody here sees one.
+    pub fn looker(&self) -> Judge {
+        let place = &self.place;
+        match place.decider()?.filter(|decider| !decider.text_only()) {
+            Some(decider) => Ok(Some(decider)),
+            None => place.services.decider(&format!("structured:{}", place.config.provider)),
+        }
+    }
+
     /// Where no decider can tell whether a task is done, its own model looks
     /// at the screen once more, which it sees anyway. One on this computer
     /// would take too long.

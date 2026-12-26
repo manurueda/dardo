@@ -4,7 +4,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use dardo_data::{Notes, Record, RunLog, TokensToday};
+use dardo_data::{KeptRepeats, Notes, Record, RunLog, TokensToday};
 use dardo_http::Http;
 use dardo_kernel::config::ConfigError;
 use dardo_kernel::{Config, Conversation, Model, Recognizer, Tokens, split_spec};
@@ -29,6 +29,7 @@ pub struct Adapters {
     tokens: Rc<TokensToday>,
     count: Count,
     record: Rc<Record>,
+    repeats: Rc<KeptRepeats>,
 }
 
 impl Adapters {
@@ -38,6 +39,7 @@ impl Adapters {
         let sum = tokens.clone();
         Adapters {
             record: Rc::new(Record::in_folder(&config.data_dir)),
+            repeats: Rc::new(KeptRepeats::in_folder(&config.data_dir)),
             speech: push_to_talk(&config, &http),
             config,
             http,
@@ -104,6 +106,10 @@ impl Services for Adapters {
 
     fn record(&self) -> Rc<Record> {
         self.record.clone()
+    }
+
+    fn repeats(&self) -> Rc<KeptRepeats> {
+        self.repeats.clone()
     }
 
     fn tokens(&self) -> watch::Receiver<Tokens> {

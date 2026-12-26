@@ -19,6 +19,7 @@ mod paying;
 mod planning;
 mod refusal;
 mod remembered;
+mod repeating;
 mod reported;
 mod screen;
 mod sent;
@@ -56,7 +57,7 @@ use dardo_protocol::brain::{
 use dardo_protocol::media::{self, MediaKind};
 use dardo_protocol::{Mode, NackScope, Origin, SessionCreated, ev};
 use dardo_speech::{clean_transcript, early_enabled, is_cancel, is_stop};
-use futures_util::future::{join3, join4};
+use futures_util::future::{join3, join5};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
 use self::board::Ending;
@@ -183,7 +184,8 @@ impl Session {
         let ready = self.planning.get_ready();
         let limits = limits::tell(place, || self.is_at_work());
         let tells = join3(count, limits, place.tells_what_was_read());
-        join4(fulfil, place.board.follow(), ready, tells).await;
+        let repeats = repeating::follow(place, &self.planning, || self.is_at_work());
+        join5(fulfil, place.board.follow(), ready, tells, repeats).await;
         pending().await
     }
 
@@ -249,7 +251,7 @@ impl Session {
             ClientEvent::MemorySet(memory) => self.planning.memory.set(&memory.text)?,
             ClientEvent::RecordSet(record) if place.terms.ours => place.services.record().keep(record.on),
             ClientEvent::RecordSet(_) => return Err("only the app of this program turns the record on".into()),
-            ClientEvent::RepeatChange(_) => return Err("nothing is done again and again yet".into()),
+            ClientEvent::RepeatChange(change) => repeating::changes(place, &change)?,
             ClientEvent::ClientState(state) => self.learn(state)?,
             // A client bound to one app sends that app's elements and no
             // others.

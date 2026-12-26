@@ -7,7 +7,7 @@ use std::convert::Infallible;
 use std::rc::Rc;
 use std::time::Duration;
 
-use dardo_data::{Entry, Record};
+use dardo_data::{Entry, KeptRepeats, Record};
 use dardo_kernel::connection::Message;
 use dardo_kernel::speech::Samples;
 use dardo_kernel::testing::{ScriptedDecider, ScriptedModel, ScriptedRecognizer};
@@ -62,6 +62,7 @@ pub struct FakeServices {
     pub asks_limits: Cell<usize>,
     /// It is off until a test wants one.
     pub record: Rc<Record>,
+    pub repeats: Rc<KeptRepeats>,
     _data: TempDir,
 }
 
@@ -80,6 +81,7 @@ impl FakeServices {
             tokens: watch::Sender::default(),
             asks_limits: Cell::default(),
             record: Rc::new(Record::in_folder(data.path())),
+            repeats: Rc::new(KeptRepeats::in_folder(data.path())),
             _data: data,
         }
     }
@@ -137,6 +139,10 @@ impl Services for FakeServices {
 
     fn record(&self) -> Rc<Record> {
         self.record.clone()
+    }
+
+    fn repeats(&self) -> Rc<KeptRepeats> {
+        self.repeats.clone()
     }
 
     fn tokens(&self) -> watch::Receiver<Tokens> {
