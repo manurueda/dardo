@@ -19,15 +19,9 @@
   <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/list-dark.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="../../assets/list-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/list-dark.webp">
-    <img src="../../assets/list-light.webp" alt="한꺼번에 부탁한 네 가지 일을 Dardo가 해내요. 할 일은 화면 오른쪽 위에 목록으로 뜨고, 끝난 일에는 줄이 그어져요" width="830">
-  </picture>
-  <br><sub>이건 그림이에요. 시계를 켜 놓고 한 번에 찍은 영상은 이어서 올릴게요.</sub>
-</p>
+https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
+
+<p align="center"><sub>Mac에서 Dardo는 이렇게 보여요. 다른 앱은 지어낸 거예요. 시계를 켜 놓고 한 번에 찍은 녹화는 이어서 올릴게요.</sub></p>
 
 Dardo는 말로 시키는 오픈 소스 컴퓨터 에이전트예요. 말은 Mac 안에서 돌아가는 음성 모델이 알아듣고, 생각은 이미 쓰고 있는 Claude나 ChatGPT 요금제로 해요. 직접 마련한 모델을 써도 돼요.
 

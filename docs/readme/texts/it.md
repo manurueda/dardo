@@ -33,10 +33,7 @@ Scritto in Rust
 Licenza MIT
 
 ## top.film
-Dardo fa quattro cose chieste tutte d’un fiato. Stanno in una lista in alto a destra sullo schermo, e quelle già fatte sono barrate
-
-## top.drawing
-Questo è un disegno. Il filmato, in un’unica ripresa e con un orologio, verrà dopo.
+Ecco com’è Dardo su un Mac. Le altre app sono inventate. Una registrazione in un’unica ripresa, con un orologio, verrà dopo.
 
 ## what.text
 Dardo è un agente open source per il tuo computer, e lo comandi parlando. Ti sente con un modello di riconoscimento vocale, sul tuo Mac, e pensa con l’abbonamento a Claude o a ChatGPT che hai già, o con un modello tuo.
