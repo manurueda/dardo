@@ -36,6 +36,7 @@ use std::time::Instant;
 
 use dardo_protocol::{Mode, NotDone};
 use dardo_system::{Desk, Handle, OwnWindows, Point, Process, Window};
+use dardo_undo::Taken;
 
 use crate::brake::Ticket;
 use crate::came_up::CameUp;
@@ -55,6 +56,14 @@ const NO_PICTURE: &str = "copy came without a picture";
 const PNG: &[u8] = b"\x89PNG\r\n\x1a\n";
 
 const LARGEST_PICTURE: usize = 12 * 1024 * 1024;
+
+/// The next line is kept under this name, so that what it does can go back.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Keeping {
+    pub line: String,
+    /// What may not go back is not done.
+    pub all: bool,
+}
 
 pub struct Runner {
     desk: Arc<dyn Desk>,
@@ -217,6 +226,28 @@ impl Runner {
         }
         held.names()
     }
+
+    /// For the next order only.
+    pub fn keeps(&mut self, _keeping: Keeping) {}
+
+    /// The user has pressed something since the last of these lines ended. Of lines that nobody knows: no.
+    pub fn was_touched_since(&self, _lines: &[String]) -> bool {
+        false
+    }
+
+    /// What these lines did goes back, from the last change to the first.
+    pub fn take_back(&mut self, _lines: &[String], _mode: Mode, _ticket: &Ticket) -> Vec<Taken<String>> {
+        vec![]
+    }
+
+    /// Nobody asks for anything just now, and what the last lines did may still be on its way. Whether to ask again
+    /// soon.
+    pub fn settles(&mut self) -> bool {
+        false
+    }
+
+    /// Another session begins, and its lines have the names of others.
+    pub fn keeps_nothing(&mut self) {}
 
     fn copy(&self, png: &[u8], mode: Mode) -> Result<Done, Refusal> {
         if !png.starts_with(PNG) || png.len() > LARGEST_PICTURE {

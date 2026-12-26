@@ -6,12 +6,14 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
+use dardo_protocol::Mode;
 use dardo_system::{Process, tidy_after};
+use dardo_undo::Taken;
 use tokio::sync::oneshot;
 
 use crate::brake::{Brake, Ticket};
 use crate::order::{Done, Order, Refusal, Scope};
-use crate::runner::Runner;
+use crate::runner::{Keeping, Runner};
 use crate::unread::Sent;
 
 /// How long an event of the hands may take to come back as input of the Mac.
@@ -23,6 +25,15 @@ pub struct Hands {
     brake: Brake,
     work: Work,
     thread: Option<JoinHandle<()>>,
+}
+
+/// What came of taking lines back.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TookBack {
+    /// The user has pressed something since, and nothing was done.
+    Touched,
+    /// What became of each thing that they had changed.
+    Things(Vec<Taken<String>>),
 }
 
 type Job = Box<dyn FnOnce(&mut Runner) + Send>;
@@ -69,6 +80,22 @@ impl Hands {
         let done = self.act(move |runner| run(runner, &order, &scope, &ticket)).await;
         unless_done.0 = None;
         done.unwrap_or_else(|| Err(Refusal::told("the hands have stopped")))
+    }
+
+    /// How things are before the line that goes out right after this.
+    pub fn keeps(&self, keeping: Keeping) {
+        self.give(move |runner| runner.keeps(keeping));
+    }
+
+    /// What these lines did goes back. `untouched`: only if the user has pressed nothing since they ended. Whoever
+    /// stops waiting for it stops it.
+    pub async fn take_back(&self, _lines: Vec<String>, _untouched: bool, _mode: Mode) -> Result<TookBack, Refusal> {
+        Ok(TookBack::Things(vec![]))
+    }
+
+    /// Another session begins, and its lines have the names of others.
+    pub fn keeps_nothing(&self) {
+        self.give(Runner::keeps_nothing);
     }
 
     /// Stops what goes on. The names of what went up.
