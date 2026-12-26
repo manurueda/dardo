@@ -160,11 +160,13 @@ pub fn is_back(part: &str, all: bool) -> String {
     format!("\"{part}\" is not wanted any more, and Dardo has put {what}")
 }
 
-/// What stands behind `before` in `now`. `None`: `now` does not begin with it, or goes on in the middle of a word.
+/// What stands behind `before` in `now`. `None`: `now` does not begin with it, or goes on in the middle of a word. A
+/// sentence that had only seemed to be over loses its full stop.
 fn rest_of<'a>(now: &'a str, before: &str) -> Option<&'a str> {
     if before.is_empty() {
         return Some(now);
     }
+    let before = before.trim_end_matches(ENDS);
     let rest = now.strip_prefix(before)?;
     let is_of_a_word = |c: char| c.is_alphanumeric() && !needs_no_space(c);
     let is_cut = before.ends_with(is_of_a_word) && rest.starts_with(is_of_a_word);
@@ -264,6 +266,11 @@ mod tests {
             ("", "Open the mail.", "Open the mail."),
             ("", "… and open the mail.", "… and open the mail."),
             ("Open the mail.", "Open the mail. Find the bill.", "Find the bill."),
+            (
+                "Open the mail.",
+                "Open the mail and find the bill.",
+                "and find the bill.",
+            ),
             ("Open the mail", "Open the mail. ¿Y la factura?", "¿Y la factura?"),
             ("Open the mail.", "Open the mail.", ""),
             ("メールを開いて", "メールを開いて請求書を探して。", "請求書を探して。"),
