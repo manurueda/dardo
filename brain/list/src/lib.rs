@@ -22,7 +22,7 @@ mod work;
 
 pub use entry::{By, Entry, Hand, Hold, Id, State, What};
 pub use event::Event;
-pub use keeper::{Keeper, Question};
+pub use keeper::{Keeper, Question, Told};
 pub use line::{Line, Part, Step};
 pub use list::{Asked, Helpers, List, Which};
 pub use quest::{Finding, Material, NoScouts, Place, Quest, Scouts, Within};
