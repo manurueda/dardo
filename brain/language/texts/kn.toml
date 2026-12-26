@@ -31,7 +31,7 @@ hear = "ನೀವು ಹೇಳುವುದನ್ನು ಕೇಳಲು"
 # en: Click and type for you
 act = "ನಿಮಗಾಗಿ ಕ್ಲಿಕ್, ಟೈಪ್ ಮಾಡಲು"
 # en: See your screen
-see = "ನಿಮ್ಮ ಸ್ಕ್ರೀನ್ ನೋಡಲು"
+see = "ಸ್ಕ್ರೀನ್ ನೋಡಲು"
 # en: What is sent
 what_is_sent = "Dardo ಏನನ್ನು ಕಳುಹಿಸುತ್ತದೆ"
 
@@ -54,7 +54,7 @@ starting = "ಶುರುವಾಗುತ್ತಿದೆ"
 # en: Loading, {percent}%
 loading = "ಡೌನ್‌ಲೋಡ್ {percent}%"
 # en: Needs you
-needs_you = "ನಿಮ್ಮ ಸಹಾಯ ಬೇಕು"
+needs_you = "ನಿಮ್ಮ ನೆರವು ಬೇಕು"
 # en: No internet
 offline = "ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ"
 # en: Muted
@@ -479,11 +479,11 @@ privacy = "ಗೌಪ್ಯತೆ"
 # en: {version}, up to date
 up_to_date = "{version}, ಇತ್ತೀಚಿನ ಆವೃತ್ತಿ"
 # en: {version}, could not check
-not_checked = "{version}, ಅಪ್‌ಡೇಟ್ ಚೆಕ್ ಆಗಲಿಲ್ಲ"
+not_checked = "{version}, ಅಪ್‌ಡೇಟ್ ಚೆಕ್ ಆಗಿಲ್ಲ"
 # en: Updating to {version}
 updating = "ಅಪ್‌ಡೇಟ್ ಆಗುತ್ತಿದೆ: {version}"
 # en: {version} is out, get it
-is_out = "{version} ಬಂದಿದೆ, ಅಪ್‌ಡೇಟ್ ಮಾಡಿ"
+is_out = "{version} ಬಂದಿದೆ, ಪಡೆಯಿರಿ"
 # en: Its home on GitHub
 home = "GitHub ನಲ್ಲಿ ಅದರ ಪುಟ"
 
@@ -1649,7 +1649,7 @@ better.yes_to_all = "Dardo ಕೇಳುವ ಎಲ್ಲಾ 14 ಭಾಷೆಗಳ
 
 [news."0.4.89"]
 # en: Claude no longer sees cards or passwords in windows behind
-better.no_secrets_behind = "ಹಿಂದಿರುವ ವಿಂಡೋಗಳಲ್ಲೂ ಕಾರ್ಡ್, ಪಾಸ್‌ವರ್ಡ್ Claude ಗೆ ಕಾಣುವುದಿಲ್ಲ"
+better.no_secrets_behind = "ಹಿಂದಿರುವ ವಿಂಡೋಗಳ ಕಾರ್ಡ್, ಪಾಸ್‌ವರ್ಡೂ Claude ಗೆ ಕಾಣುವುದಿಲ್ಲ"
 # en: Your tick at “I’m not a robot” counts in a window behind, too
 better.robot_behind = "“ನಾನು ರೋಬಾಟ್ ಅಲ್ಲ”: ಹಿಂದಿರುವ ವಿಂಡೋದ ಟಿಕ್ ಕೂಡ ಸಾಕು"
 
@@ -1663,7 +1663,7 @@ new.done.first = "ನೀವೇ ಮಾಡಬೇಕಾದದ್ದನ್ನು Dar
 # en: “I’m not a robot”: you tick it, and Dardo does the rest
 better.not_a_robot = "“ನಾನು ರೋಬಾಟ್ ಅಲ್ಲ”: ನೀವು ಟಿಕ್ ಮಾಡಿ, ಉಳಿದದ್ದು Dardo ಕೆಲಸ"
 # en: In the app you use, Claude no longer sees cards or passwords
-better.sees_no_secrets = "ಬಳಸುವ ಆ್ಯಪ್‌ನ ಕಾರ್ಡ್ ಸಂಖ್ಯೆ, ಪಾಸ್‌ವರ್ಡ್ ಇನ್ನು Claude ಗೆ ಕಾಣುವುದಿಲ್ಲ"
+better.sees_no_secrets = "ಬಳಸುವ ಆ್ಯಪ್‌ನಲ್ಲಿ ಕಾರ್ಡ್, ಪಾಸ್‌ವರ್ಡ್ ಇನ್ನು Claude ಗೆ ಕಾಣುವುದಿಲ್ಲ"
 # en: If a payment fails, the next try waits for your “yes, pay”
 better.next_try_waits = "ಪಾವತಿ ವಿಫಲವಾದರೆ, “yes, pay” ಎಂದ ಮೇಲೆಯೇ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತದೆ"
 # en: So does a price that changes again and again
@@ -1671,11 +1671,11 @@ better.moving_price_waits = "ಬೆಲೆ ಪದೇ ಪದೇ ಬದಲಾದರ
 
 [news."0.4.87"]
 # en: Your Claude usage in the menu bar: turn it on in General
-new.claude_usage.does = "ಮೆನು ಬಾರ್‌ನಲ್ಲಿ ನಿಮ್ಮ Claude ಬಳಕೆ: “ಸಾಮಾನ್ಯ” ಪುಟದಲ್ಲಿ ಆನ್ ಮಾಡಿ"
+new.claude_usage.does = "ಮೆನು ಬಾರ್‌ನಲ್ಲಿ ನಿಮ್ಮ Claude ಬಳಕೆ: “ಸಾಮಾನ್ಯ”ದಲ್ಲಿ ಆನ್ ಮಾಡಿ"
 # en: The arrow shows when Dardo thinks, also between two steps
 better.arrow_thinks = "Dardo ಯೋಚಿಸುವಾಗ ಬಾಣ ತೋರಿಸುತ್ತದೆ, ಎರಡು ಹಂತಗಳ ನಡುವೆಯೂ"
 # en: In a form it knows what a list says, even one that looks empty
-better.reads_lists = "ಫಾರ್ಮ್‌ನ ಪಟ್ಟಿ ಖಾಲಿ ಕಾಣಿಸಿದರೂ, ಅದರಲ್ಲಿ ಏನಿದೆ ಎಂದು ಅದಕ್ಕೆ ಗೊತ್ತು"
+better.reads_lists = "ಫಾರ್ಮ್‌ನ ಪಟ್ಟಿ ಖಾಲಿ ಕಂಡರೂ, ಅದರಲ್ಲಿ ಏನಿದೆ ಎಂದು ಅದಕ್ಕೆ ಗೊತ್ತು"
 
 [news."0.4.86"]
 # en: Buy it
@@ -1753,7 +1753,7 @@ better.list_up_40 = "ಪಟ್ಟಿಯಲ್ಲಿ 40 ಹಂತಗಳವರೆ�
 
 [news."0.4.81"]
 # en: Short orders run at once in all 14 languages
-new.short_orders_run.does = "ಅದಕ್ಕೆ ಗೊತ್ತಿರುವ 14 ಭಾಷೆಗಳಲ್ಲೂ ಚಿಕ್ಕ ಕಮಾಂಡ್‌ಗಳು ತಕ್ಷಣ ನಡೆಯುತ್ತವೆ"
+new.short_orders_run.does = "ಅದಕ್ಕೆ ಗೊತ್ತಿರುವ 14 ಭಾಷೆಗಳಲ್ಲೂ ಚಿಕ್ಕ ಕಮಾಂಡ್ ತಕ್ಷಣ ನಡೆಯುತ್ತದೆ"
 # en: “Onglet suivant” and “Nächster Tab” need no Claude
 better.onglet_suivant_nachster = "“Onglet suivant” ಮತ್ತು “Nächster Tab” ಗೆ Claude ಬೇಕಿಲ್ಲ"
 # en: “Ouvre Notes” opens the app as soon as you have said it
@@ -1787,10 +1787,10 @@ better.before_pays_asks = "ಹಣ ಪಾವತಿಸುವ ಮೊದಲು ಕ�
 # en: To send, to pay and to type passwords: a switch for each
 better.send_pay_type = "ಕಳುಹಿಸಲು, ಪಾವತಿಸಲು, ಪಾಸ್‌ವರ್ಡ್ ಟೈಪ್ ಮಾಡಲು: ಬೇರೆ ಬೇರೆ ಸ್ವಿಚ್"
 # en: Menus go by their name, too: “press Export”
-better.menus_go_their = "ಮೆನುವಿನಲ್ಲಿ ಇರುವುದನ್ನೂ ಹೆಸರು ಹೇಳಿ ಒತ್ತಿಸಬಹುದು: “press Export”"
+better.menus_go_their = "ಮೆನುವಿನಲ್ಲಿರುವುದನ್ನೂ ಹೆಸರು ಹೇಳಿ ಒತ್ತಿಸಬಹುದು: “press Export”"
 # en: A button is found by the first line of what it says
 better.button_found_first = "ಬಟನ್ ಮೇಲೆ ಬರೆದಿರುವ ಮೊದಲ ಸಾಲಿನಿಂದಲೇ ಅದನ್ನು ಹುಡುಕುತ್ತದೆ"
 # en: “Open the camera settings” opens that page of Privacy
 better.open_camera_settings = "“Open the camera settings”: Privacy ಯಲ್ಲಿ ಆ ಪುಟ ತೆರೆಯುತ್ತದೆ"
 # en: It waits for a slow page before it says “not sent”
-better.waits_slow_page = "“ಕಳುಹಿಸಿಲ್ಲ” ಎಂದು ಹೇಳುವ ಮೊದಲು, ನಿಧಾನವಾದ ಪುಟಕ್ಕಾಗಿ ಕಾಯುತ್ತದೆ"
+better.waits_slow_page = "“ಕಳುಹಿಸಿಲ್ಲ” ಎಂದು ಹೇಳುವ ಮೊದಲು, ನಿಧಾನವಾದ ಪುಟಕ್ಕೆ ಕಾಯುತ್ತದೆ"
