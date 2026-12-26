@@ -7,6 +7,7 @@ use dardo_language::Texts;
 
 use crate::ollama;
 use crate::provider::{At, Keeps, Provider};
+use crate::table::all;
 use crate::trouble::{NoAddress, Trouble, Where};
 
 #[derive(Debug, Clone, PartialEq)]
@@ -61,6 +62,7 @@ pub struct Offered {
 pub enum NoList {
     /// The settings have no address, or one where nothing may go.
     Address(NoAddress),
+    /// Nobody answers there, or only another one of the table.
     Nobody,
     /// They want a key, or another one than they were sent. And what they say of it.
     Key {
@@ -94,6 +96,20 @@ impl Provider {
     /// ordinary. It is no reason not to.
     pub fn but(&self, texts: &Texts) -> Option<String> {
         (self.keeps == Keeps::Nothing).then(|| texts.unready.charges_again(self.name))
+    }
+
+    /// Whether it is this one that answers there, and not another one of the table: several
+    /// servers listen at the same place by themselves. `owners`: what the models there have in
+    /// `owned_by`. Where the user says that this one is, it is.
+    pub fn answers_at(&self, address: &str, owners: &[&str]) -> bool {
+        let is_signed_by = |provider: &Provider| {
+            let is_theirs = |owner: &&str| provider.signs.iter().any(|sign| sign.eq_ignore_ascii_case(owner));
+            owners.iter().any(is_theirs)
+        };
+        // A service on the web is at an address of its own, whatever it runs there.
+        let others_may_be_there = self.is_their_own() && self.address() == Some(address);
+        let is_any_server = self.id == "openai-compatible";
+        !others_may_be_there || is_any_server || is_signed_by(self) || !all().any(is_signed_by)
     }
 }
 
@@ -138,10 +154,10 @@ impl Found {
 
     /// Those that take pictures, or may.
     pub fn that_see(&self, provider: &Provider) -> Vec<&str> {
-        if provider.id == "ollama" {
-            return ollama::that_see(self.names());
-        }
         let models = self.models.iter().flatten();
+        if provider.id == "ollama" {
+            return ollama::that_see(models);
+        }
         let see = models.filter(|model| model.sees != Some(false));
         see.map(|model| &*model.id).collect()
     }
@@ -251,11 +267,37 @@ mod tests {
             ("vllm", Ok(&[][..]), blind("vLLM", None)),
             ("vllm", Ok(&[("reads", Some(false))]), blind("vLLM", None)),
             ("vllm", Ok(&[("reads", Some(false)), ("who-knows", None)]), None),
-            // Ollama's list says nothing, and their names do.
-            ("ollama", Ok(&[("llama3:8b", None)]), blind("Ollama", get)),
+            // The list of an older Ollama says nothing, and their names do.
+            ("ollama", Ok(&[("llama3:8b", None)]), blind("Ollama", get.clone())),
             ("ollama", Ok(&[("llama3:8b", None), ("gemma3:4b", None)]), None),
+            // That of a newer one says it, whatever they are called.
+            ("ollama", Ok(&[("gemma3:4b", Some(false))]), blind("Ollama", get)),
+            ("ollama", Ok(&[("my-own:latest", Some(true))]), None),
         ] {
             assert_eq!(trouble(id, server(models.clone())), expected, "{id} {models:?}");
+        }
+    }
+
+    #[test]
+    fn several_listen_at_the_same_place_and_their_models_say_who_it_is() {
+        let by_itself = |id: &str| find(id).unwrap().address().unwrap();
+        for (id, address, owners, is_it) in [
+            ("vllm", by_itself("vllm"), &["llamacpp"][..], false),
+            ("vllm", by_itself("vllm"), &["me", "LlamaCpp"], false),
+            ("localai", by_itself("localai"), &["llamacpp"], false),
+            ("vllm", "http://localhost:9999/v1", &["llamacpp"], true),
+            ("vllm", by_itself("vllm"), &["vLLM"], true),
+            // One of its models has its own sign.
+            ("vllm", by_itself("vllm"), &["llamacpp", "vllm"], true),
+            // Nobody signs like that.
+            ("vllm", by_itself("vllm"), &["my-llamacpp", "llama", ""], true),
+            ("vllm", by_itself("vllm"), &[], true),
+            ("openai-compatible", by_itself("openai-compatible"), &["vllm"], true),
+            // Nobody else is at the address of a company.
+            ("ollama-cloud", by_itself("ollama-cloud"), &["library"], true),
+        ] {
+            let provider = find(id).unwrap();
+            assert_eq!(provider.answers_at(address, owners), is_it, "{id} {address} {owners:?}");
         }
     }
 }

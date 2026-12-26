@@ -1,5 +1,7 @@
-//! What one knows of a model of Ollama by its name alone: its own list does not say
-//! what a model can.
+//! Which models of Ollama are for Dardo. Its own list says what a model can since 0.30, and
+//! of an older one only their names tell it.
+
+use crate::offer::Offered;
 
 /// The one to get for Dardo.
 pub const START: &str = "qwen3-vl:4b-instruct";
@@ -47,20 +49,59 @@ pub fn in_its_cloud(model: &str) -> bool {
 
 /// Those that take pictures and run on the user's own computer, the one of Dardo's
 /// choice before the others.
-pub fn that_see<'a>(pulled: impl IntoIterator<Item = &'a str>) -> Vec<&'a str> {
-    let sees = |name: &&str| {
-        let name = name.to_lowercase();
-        let is_one_of = |parts: &[&str]| parts.iter().any(|part| name.contains(part));
-        is_one_of(&SEES) && !is_one_of(&BLIND) && !in_its_cloud(&name)
+pub(crate) fn that_see<'a>(pulled: impl IntoIterator<Item = &'a Offered>) -> Vec<&'a str> {
+    let sees = |model: &&Offered| {
+        let name = model.id.trim();
+        !in_its_cloud(name) && model.sees.unwrap_or_else(|| its_name_tells(name))
     };
-    let mut models: Vec<_> = pulled.into_iter().map(str::trim).filter(sees).collect();
+    let that_see = pulled.into_iter().filter(sees);
+    let mut models: Vec<_> = that_see.map(|model| model.id.trim()).collect();
     models.sort_by_key(|name| *name != START);
     models
+}
+
+fn its_name_tells(model: &str) -> bool {
+    let name = model.to_lowercase();
+    let is_one_of = |parts: &[&str]| parts.iter().any(|part| name.contains(part));
+    is_one_of(&SEES) && !is_one_of(&BLIND)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn seen(pulled: &[(&str, Option<bool>)]) -> Vec<String> {
+        let offered = |(id, sees): &(&str, Option<bool>)| Offered {
+            id: id.to_string(),
+            sees: *sees,
+        };
+        let pulled: Vec<_> = pulled.iter().map(offered).collect();
+        that_see(&pulled).into_iter().map(String::from).collect()
+    }
+
+    /// Whatever their names say.
+    #[test]
+    fn what_its_list_says_counts() {
+        for (pulled, expected) in [
+            (
+                &[("my-own:latest", Some(true)), ("llava:7b", Some(false))][..],
+                &["my-own:latest"][..],
+            ),
+            // It could not read the second one.
+            (
+                &[("my-own:latest", Some(true)), ("gemma3:4b", None), ("mine:4b", None)],
+                &["my-own:latest", "gemma3:4b"],
+            ),
+            (
+                &[("my-own:latest", Some(true)), (START, Some(true))],
+                &[START, "my-own:latest"],
+            ),
+            // They are not on this computer.
+            (&[("gemma4:cloud", Some(true)), ("gemma4:31b-cloud", Some(true))], &[]),
+        ] {
+            assert_eq!(seen(pulled), expected, "{pulled:?}");
+        }
+    }
 
     #[test]
     fn their_names_tell_which_of_them_see() {
@@ -91,7 +132,8 @@ mod tests {
             // Those of its cloud are not on this computer.
             (&["qwen3-vl:235b-cloud", "gemma3:cloud", "gemma3:4b"], &["gemma3:4b"]),
         ] {
-            assert_eq!(that_see(names.iter().copied()), expected);
+            let pulled: Vec<_> = names.iter().map(|name| (*name, None)).collect();
+            assert_eq!(seen(&pulled), expected);
         }
     }
 }
