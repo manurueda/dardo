@@ -68,7 +68,8 @@ fn presses(cmd: &Command) -> bool {
     is_mouse || cmd.typed().is_some() || cmd.keys().iter().any(|key| ["return", "space"].contains(key))
 }
 
-fn asks_for_a_person(on: &Element) -> bool {
+/// Whether a page asks there if a person is at the computer.
+pub fn asks_for_a_person(on: &Element) -> bool {
     static WORDS: LazyLock<Regex> = LazyLock::new(|| any_word(&any_of(SAYS)));
     static UNSPACED: LazyLock<Regex> = LazyLock::new(|| compile(&any_of(SAYS_UNSPACED), IGNORE_CASE));
     let is_a_box = ["AXCheckBox", "checkbox"].contains(&on.role.as_str());

@@ -92,6 +92,7 @@ pub use fields::{
 };
 pub use gate::{Ask, Asks, Confirm, Gate, Landing, May, Settings};
 pub use keyboard::Keyboard;
+pub use person::asks_for_a_person;
 pub use question::{nothing_paid, to_pay};
 pub use reply::{Matter, Question, Reply, is_an_answer, is_yes_or_no};
 pub use several::{Others, takes_off, what_of_the_others};
