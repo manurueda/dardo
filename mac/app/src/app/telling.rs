@@ -20,7 +20,7 @@ use crate::notice::Notice;
 use crate::open;
 use crate::session::{Sees, Told};
 use crate::show::{self, now};
-use crate::tongue::{asks, pay_words, stops, texts_in};
+use crate::tongue::{asks, pay_words, stops, texts_in, theirs};
 use crate::view::Rehearsal;
 use crate::words;
 
@@ -61,6 +61,7 @@ impl App {
             Told::Order(order) => {
                 self.evidence.ends(&order);
                 self.begun.take_if(|at| *at == order.at);
+                self.forget_what_it_hides(&order.said);
                 if let Some(did) = press(&order) {
                     self.did(did);
                 }
@@ -107,7 +108,15 @@ impl App {
                 pays: Some(payment),
                 ..
             } => stage.ask_to_pay(payment, about, pay_words(self.tongue), now()),
-            Told::Asks { about, within, .. } => stage.ask(asks(self.tongue, about), within, now()),
+            Told::Asks {
+                about,
+                is_theirs,
+                within,
+                ..
+            } => {
+                let words = if is_theirs { theirs } else { asks };
+                stage.ask(words(self.tongue, about), within, now());
+            }
             Told::SaysTooLittle => stage.nods(now()),
             Told::Pays => stage.pays(now()),
             Told::SeesThePage => stage.sees_the_page(now()),

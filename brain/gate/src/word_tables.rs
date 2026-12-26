@@ -180,6 +180,23 @@ pub(crate) const MOVES_MONEY: &[&str] = &[
     "faire un don|vendre|spenden|einzahlen|auszahlen|verkaufen|doar|пожертвовать|продать",
 ];
 
+/// In the name of a button that pays it goes on with how, and not with what for: "Pay with PayPal".
+pub(crate) const HOW_THEY_PAY: &str = "with|by|via|using|con|mediante|avec|par|mit|per|com|met|przez|με|qua|bang";
+
+/// In the name of a button that does something once more: "Pay again", "Volver a pagar". Whole words. "Volver" alone goes
+/// back, and so does the Vietnamese "quay lại".
+pub(crate) const ONCE_MORE: &str = "again|once more|another (?:try|attempt)|\
+     de nuevo|otra vez|una vez más|nuevamente|volver a (?:pagar|comprar|pedir|hacer|realizar|enviar|intentar\\w*)|\
+     à nouveau|de nouveau|encore une fois|une nouvelle fois|erneut|nochmals?|noch einmal|\
+     di nuovo|nuovamente|ancora una volta|un.altra volta|de novo|novamente|outra vez|mais uma vez|\
+     voltar a (?:pagar|comprar|pedir|fazer|enviar|tentar)|opnieuw|nogmaals|nog (?:een keer|eens)|\
+     ponownie|jeszcze raz|ξανά|πάλι|εκ νέου|άλλη μια φορά|مرة (?:أخرى|ثانية)|مجددا|من جديد|\
+     lần nữa|(?:thanh toán|trả tiền|mua|đặt hàng) lại";
+
+/// The same, anywhere in the name: Japanese, Korean, Chinese.
+pub(crate) const ONCE_MORE_ANYWHERE: &str = "もう一[度回]|再度|再び|再(?:支払|決済|注文|購入)|다시|한 ?번 더|\
+     재(?:결제|주문|구매)|再次|重新|再(?:付|买|買|支付)";
+
 /// What goes out when a button with an amount or one of these on it sends or
 /// agrees. Whole words.
 pub(crate) const MONEY: &[&str] = &[
@@ -903,6 +920,11 @@ pub(crate) const FOR_ME: &[&str] = &[
 pub(crate) const REFERS_BACK: &str =
     "tambien|tampoco|lo mismo|otra vez|de nuevo|too|also|as well|the same|again|one more|uno mas|una mas";
 
+/// Something of what they asked for before is still to be done.
+pub(crate) const THE_REST: &str = "(?:el|la|lo|los|las) (?:resto|demas|otr[oa]s?|que (?:falta|queda)n?)|\
+     the (?:rest|remaining|others?|other ones?|last one|missing one|one (?:that's|that is) (?:left|missing))|\
+     what(?:'s| is) left|(?:vuelv[ea]|volver) a \\w+[aei]r(?:l[oa]s?)?|reintent\\w*|una vez mas|retry|once more";
+
 /// Words of a yes.
 pub(crate) const YES: &[&str] = &[
     "yes|yeah|yep|yup|sure(?: thing)?|ok|okay|go ahead|go for it|(?:let's )?do (?:it|that)|please do|right|correct",
@@ -922,6 +944,28 @@ pub(crate) const GOES_ON: &str = "go on|continue|keep going|carry on|proceed|sig
 pub(crate) const THANKS: &str = "(?:many )?thanks|thank you(?: (?:so|very) much)?|let's go|no problem|\
      (?:that's |very )?(?:great|perfect|good|fine|nice|cool)|(?:muchas |mil )?gracias|vamos|genial|(?:muy )?bien|\
      estupendo|fenomenal|guay|sin problemas?|ningun problema";
+
+/// They have done what only they could do: "ya está", "I've ticked it". "Put it in" is for
+/// whoever hears it, and is not here. A line for each language.
+pub(crate) const DONE: &[&str] = &[
+    "(?:(?:i|i'm|i am|i've|i have|it's|it is|that's|that is|all|just|already) )*\
+     (?:done|did|finished|ready|ticked|checked|clicked|pressed|typed|entered|solved|signed)\
+     (?: (?:it|that|the (?:box|pictures|puzzle|code|password)))?(?: in)?|all set|there you go",
+    "(?:(?:ya|todo|esta|estan|estoy|queda) )*(?:list|hech|marcad|puest|resuelt|firmad|terminad)[oa]s?|\
+     ya (?:esta|estan|estoy)(?: todo)?|ahi (?:l[oa] )?(?:tienes|esta)|\
+     (?:(?:ya|me|l[oa]s?) )*he (?:hecho|marcado|pulsado|puesto|escrito|metido|resuelto|firmado|terminado|acabado)\
+     (?: (?:la (?:casilla|contrasena|clave|huella)|el (?:codigo|dedo)|las (?:imagenes|fotos)))?|\
+     ya (?:l[oa]s? )?(?:hice|marque|puse|meti|escribi|resolvi|firme|termine|acabe)",
+];
+
+/// They are about to do it, or still at it: "vale, voy", "un momento", "not yet". Whoever says
+/// "vale" to "tick the box" has not ticked it.
+pub(crate) const AT_IT: &[&str] = &[
+    "ok|okay|sure(?: thing)?|all right|alright|of course|(?:i'm )?(?:on it|doing it|coming)|i will|i'll do it|wait|\
+     hold on|hang on|(?:one|a|just a) (?:moment|second|minute)|not yet",
+    "vale|okey|venga|claro(?: que si)?|de acuerdo|por supuesto|(?:(?:ya|ahora) )*voy(?: a ello)?|(?:estoy )?en ello|\
+     (?:ahora )?lo hago|espera(?:te)?|un (?:momento|momentito|segundo|minuto)|(?:todavia|aun) no",
+];
 
 /// Words of a no, beside the ones that take a request back.
 pub(crate) const NO: &str = "nope|nah|not|never|don't|dont|hang on|forget it|(?:one|a|just a) (?:moment|second|minute)|\

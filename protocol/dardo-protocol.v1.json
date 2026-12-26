@@ -272,7 +272,8 @@
                      "description": "What Space or Return would press: the focused element of the target app; without a target, that of the app that has the keyboard, also when it is a panel over the frontmost one, or in Background mode of the app last acted on. Absent: nobody can tell. title is its name (title, description, placeholder, help, else its nearest named ancestor); context is the title and text of the dialog around it. Never a value.",
                      "properties": {"role": {"type": "string"}, "title": {"type": "string"}, "context": {"type": "string"},
                                     "takes_text": {"type": "boolean", "description": "Whether text typed now goes into a text there. false only when that is certain, as of a page to read or a button: the brain then types nothing. Absent: the client cannot tell, as of a game."},
-                                    "after_cmd": {"type": "string", "description": "cmd_id of the last command the client had run when it read this focus; the brain ignores a focus read that a later focus-moving command may have made stale."}}},
+                                    "after_cmd": {"type": "string", "description": "cmd_id of the last command the client had run when it read this focus; the brain ignores a focus read that a later focus-moving command may have made stale."},
+                                    "hidden": {"enum": ["filled", "empty"], "description": "As in an AXElement."}}},
         "frames_held": {"type": "string", "maxLength": 200, "description": "Present while the client has held every frame for about 2 s because it cannot hide a password field or has no Accessibility access: the reason. The brain starts no turn and Live acts on nothing until it is gone and a newer frame arrives."},
         "app_asks": {"type": "string", "maxLength": 200, "description": "What an app asks the user now and did not ask before the agent began, in a sheet, an alert or a dialog of a web page: its title and its first words, on one line, and never a value. A question often comes up a moment after the command that brought it, so the client looks for about 2 s after the last one, and no longer once the user pressed something. Never told while frames are held. Absent: there is none, or the client cannot tell."}
       },
@@ -323,9 +324,10 @@
         "takes_text": {"type": "boolean", "description": "Only of what has the keyboard (a query with focus): as in ax_focus."},
         "keys": {"type": "string", "description": "Only of a command in a closed menu (a query with menus or chooses): the keys that do the same, as a `press` line takes them."},
         "first_text": {"type": "string", "description": "Of a control that has texts in it: the first one that can be read, when the app tells of each by itself, or the first line of a name in several lines. No text is cut at a comma or a space. People call a row by it that says more below."},
+        "hidden": {"enum": ["filled", "empty"], "description": "Only of a field for the number, the date or the code of a card, or for a code that was sent to the user: whether something is in it. What it is nobody is told, so there is no value then, and the field is black in every frame."},
         "x": {"type": "integer"}, "y": {"type": "integer"}, "w": {"type": "integer"}, "h": {"type": "integer"}
       },
-      "examples": [{"n": 2, "role": "field", "placeholder": "Search", "enabled": false, "x": 10, "y": 20, "w": 200, "h": 24}]
+      "examples": [{"n": 2, "role": "field", "placeholder": "Search", "enabled": false, "x": 10, "y": 20, "w": 200, "h": 24}, {"n": 3, "role": "AXTextField", "label": "Card number", "hidden": "filled", "x": 10, "y": 60, "w": 200, "h": 24}]
     },
     "AXResult": {
       "x-events": ["ax.result"], "x-direction": "client-to-brain",
@@ -434,7 +436,7 @@
     },
     "ConfirmRequest": {
       "x-events": ["confirm.request"], "x-direction": "brain-to-client",
-      "description": "summary says what will happen, in the language the user talks in. A client without UI answers from its policy; the default is deny. A timeout is a denial. by_itself, only for clients that announce countdown, and true: the user said that nobody has to ask them. The client shows what is about to happen and how to stop it, waits a few seconds, longer while somebody talks, and then answers yes. pays, and true: money goes out. With by_itself a client gives them three seconds at least, also when its user wants no countdown. Without it, the question waits without an end, whatever countdown_s says: a client that hears nothing answers nothing. Its summary also says what to say, since a yes alone is not enough out loud. The same confirm_id once more is the same question in other words: they said only yes. payment is there whenever pays is.",
+      "description": "summary says what will happen, in the language the user talks in. A client without UI answers from its policy; the default is deny. A timeout is a denial. by_itself, only for clients that announce countdown, and true: the user said that nobody has to ask them. The client shows what is about to happen and how to stop it, waits a few seconds, longer while somebody talks, and then answers yes. pays, and true: money goes out. With by_itself a client gives them three seconds at least, also when its user wants no countdown. Without it, the question waits without an end, whatever countdown_s says: a client that hears nothing answers nothing. Its summary also says what to say, since a yes alone is not enough out loud. The same confirm_id once more is the same question in other words: they said only yes. payment is there whenever pays is. theirs, and true: it asks nothing. summary says what only the user can do, such as to tick the box that asks whether they are a person, and nobody does it for them. The client shows it as it is, with a way to say that it is done (approved) and one to leave it (not approved), until they say so or the label is another: the brain sees by itself that they did it, and gives up after countdown_s.",
       "type": "object", "required": ["confirm_id", "summary", "countdown_s"], "additionalProperties": false,
       "properties": {
         "confirm_id": {"type": "string"},
@@ -443,13 +445,15 @@
         "countdown_s": {"type": "number"},
         "by_itself": {"type": "boolean"},
         "pays": {"type": "boolean"},
-        "payment": {"$ref": "#/$defs/Payment"}
+        "payment": {"$ref": "#/$defs/Payment"},
+        "theirs": {"type": "boolean"}
       },
       "examples": [
         {"confirm_id": "0004", "cmd_id": "0004", "summary": "Send the message?", "countdown_s": 60},
         {"confirm_id": "0005", "cmd_id": "0005", "summary": "Envío el mensaje", "countdown_s": 60, "by_itself": true},
         {"confirm_id": "0006", "cmd_id": "0006", "summary": "Pay $41.20? Say “yes, pay”", "countdown_s": 60, "pays": true, "payment": {"amount": "$41.20"}},
-        {"confirm_id": "0007", "cmd_id": "0007", "summary": "Pago 18,40 € a «Tostado»", "countdown_s": 60, "by_itself": true, "pays": true, "payment": {"amount": "18,40 €", "to": "Tostado"}}
+        {"confirm_id": "0007", "cmd_id": "0007", "summary": "Pago 18,40 € a «Tostado»", "countdown_s": 60, "by_itself": true, "pays": true, "payment": {"amount": "18,40 €", "to": "Tostado"}},
+        {"confirm_id": "0008", "cmd_id": null, "summary": "Tick the box “I'm not a robot”", "countdown_s": 180, "theirs": true}
       ]
     },
     "Payment": {

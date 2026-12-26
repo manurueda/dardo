@@ -38,11 +38,16 @@ fn head(number: &str, when: When) -> String {
 const VERSIONS: &[Version] = &[
     Version {
         number: "0.4.88",
-        date: on(2026, 12, 25),
+        date: on(2026, 12, 26),
         new: &[
-            always("It can listen only while you hold the keys: see General"),
+            needs("Done", "It goes on from there", "When it shows you what only you can do"),
         ],
-        better: &[],
+        better: &[
+            "“I’m not a robot”: you tick it, and Dardo does the rest",
+            "In the app you use, Claude no longer sees cards or passwords",
+            "If a payment fails, the next try waits for your “yes, pay”",
+            "So does a price that changes again and again",
+        ],
     },
     Version {
         number: "0.4.87",
