@@ -29,6 +29,7 @@ members = [
   "brain/realtime",
   "brain/server",
   "brain/cli",
+  "brain/score",
   "mac/app",
   "mac/eyes",
   "mac/hands",

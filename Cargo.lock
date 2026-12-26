@@ -872,6 +872,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "dardo-score"
+version = "0.0.0"
+dependencies = [
+ "dardo",
+ "dardo-http",
+ "dardo-kernel",
+ "dardo-lines",
+ "dardo-protocol",
+ "dardo-server",
+ "futures-util",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "dardo-server"
 version = "0.0.0"
 dependencies = [
