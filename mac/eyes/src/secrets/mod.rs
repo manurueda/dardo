@@ -238,7 +238,7 @@ impl Secrets {
     }
 
     /// Another scan, which never holds up a picture.
-    fn look_through(&mut self, front: Option<i32>, windows: &[Window], now: Instant, looker: &mut impl Looker) {
+    pub fn look_through(&mut self, front: Option<i32>, windows: &[Window], now: Instant, looker: &mut impl Looker) {
         if self.awaited > 0 {
             return;
         }
@@ -284,6 +284,11 @@ pub(crate) mod testing {
     use std::mem;
 
     use super::*;
+
+    /// What a look through an app behind tells of one field.
+    pub(crate) fn found_behind(app: i32, field: Rect, windows: &[Window]) -> Found {
+        Found::Behind(app, Some(Placed::of(field, app, windows)))
+    }
 
     /// Knows what a test told it, and keeps the errands it was given.
     pub(crate) struct FakeLooker {

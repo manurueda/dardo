@@ -130,13 +130,12 @@ pub(crate) fn undo_a_crash(note: &Path, desk: &dyn Desk) {
 fn run(errand: Errand, desk: &dyn Desk, found: &dyn Fn(Found)) {
     match errand {
         Errand::Scan { front, behind } => {
-            let look = |app: &Handle| {
-                trees().show(app, false, desk, Instant::now());
-                scan::scan(app, Budget::new(scan::ELEMENTS, &after(LOOK)), &SHOWN)
-            };
-            if let Some(app) = front {
-                found(Found::Fields(app, look(&quick(app))));
+            let look = |app: &Handle| scan::scan(app, Budget::new(scan::ELEMENTS, &after(LOOK)), &SHOWN);
+            if let Some(app) = front.map(quick) {
+                trees().show(&app, false, desk, Instant::now());
+                found(Found::Fields(app.pid(), look(&app)));
             }
+            // Nothing is switched on in these: it would cost them more than a form in one of them is likely.
             for app in behind {
                 found(behind::look(&quick(app), desk, &SHOWN, look));
             }

@@ -14,8 +14,7 @@ use super::names::Names;
 const MOST: usize = 64;
 /// Rounding alone moves a field by less.
 const NEAR: f64 = 1.0;
-
-/// The one in front and those behind it.
+/// Whose names are kept: the one in front and those behind it.
 const APPS: usize = 8;
 
 /// Nothing is asked of an app while a lock is held.
@@ -114,6 +113,7 @@ impl Shown {
     /// What a look through that app found. `is_whole`: it came to the end.
     pub(super) fn saw(&self, app: i32, names: Names, found: Vec<Field>, is_whole: bool) {
         let mut all = self.names.lock().unwrap_or_else(PoisonError::into_inner);
+        all.retain(|names| !names.is_of(app));
         all.push(names);
         let too_many = all.len().saturating_sub(APPS);
         all.drain(..too_many);

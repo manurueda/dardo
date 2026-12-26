@@ -182,11 +182,17 @@ impl<C: Camera, L: Looker> Watcher<C, L> {
     fn begin(&mut self, now: Instant) -> Result<(), End> {
         self.next = now + SOON;
         match self.aim.find(now)? {
-            Start::App(app, process) => self.audience.tell(Seen::Bound(app, process)),
-            Start::Screen => Ok(()),
-            Start::Nothing if now < self.gives_up => Ok(()),
-            Start::Nothing => Err(End::lost("Show the shared app's window", true)),
+            Start::App(app, process) => self.audience.tell(Seen::Bound(app, process))?,
+            Start::Screen => {}
+            Start::Nothing if now < self.gives_up => return Ok(()),
+            Start::Nothing => return Err(End::lost("Show the shared app's window", true)),
         }
+        // The first picture takes a moment, and the apps in it can be looked through meanwhile.
+        if let Some(target) = self.follow(now)? {
+            let front = self.scope_of(&target).app();
+            self.secrets.look_through(front, &target.others, now, &mut self.looker);
+        }
+        Ok(())
     }
 
     pub fn take(&mut self, event: Event<C::Pixels>, now: Instant) -> Result<(), End> {
@@ -263,15 +269,19 @@ impl<C: Camera, L: Looker> Watcher<C, L> {
         Ok(None)
     }
 
-    /// What to hide in a picture that was `taken` then: password fields and their
-    /// like, and apps as a whole. `None`: it cannot leave.
-    fn secrets_in(&mut self, target: &Target, taken: Instant, now: Instant) -> Result<Option<Vec<Rect>>, End> {
-        let scope = match target.app {
+    fn scope_of(&self, target: &Target) -> Scope {
+        match target.app {
             Some(app) => Scope::App(app.pid),
             None => Scope::Screen {
                 front: self.desk.active().map(|active| active.pid),
             },
-        };
+        }
+    }
+
+    /// What to hide in a picture that was `taken` then: password fields and their
+    /// like, and apps as a whole. `None`: it cannot leave.
+    fn secrets_in(&mut self, target: &Target, taken: Instant, now: Instant) -> Result<Option<Vec<Rect>>, End> {
+        let scope = self.scope_of(target);
         match self
             .secrets
             .verdict(scope, &target.others, taken, now, &mut self.looker)

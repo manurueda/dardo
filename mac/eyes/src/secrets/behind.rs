@@ -26,19 +26,22 @@ pub(crate) struct Placed {
 }
 
 impl Placed {
-    /// In the first window of that app that has its middle. One that is in none counts for the front one.
-    fn new(field: Rect, app: i32, windows: &[Window]) -> Option<Placed> {
-        let its_own = || {
-            windows
-                .iter()
-                .filter(|window| window.pid == app && shows_something(window))
-        };
-        let around = its_own().find(|window| window.area.contains(field.center()));
-        let window = around.or_else(|| its_own().next())?;
-        Some(Placed {
+    /// In each window of that app that has its middle: which of them is its own nobody says. One that is in none counts
+    /// for the front one.
+    pub(super) fn of(field: Rect, app: i32, windows: &[Window]) -> Vec<Placed> {
+        let is_its = |window: &&Window| window.pid == app && shows_something(window);
+        let has_it = |window: &&Window| window.area.contains(field.center());
+        let its_own = || windows.iter().filter(is_its);
+        let in_none = its_own().next().filter(|_| !its_own().any(|window| has_it(&window)));
+        let within = its_own().filter(has_it).chain(in_none);
+        within.map(|window| Placed::in_window(field, window)).collect()
+    }
+
+    fn in_window(field: Rect, window: &Window) -> Placed {
+        Placed {
             window: window.id,
             area: Rect::new(field.x - window.area.x, field.y - window.area.y, field.w, field.h),
-        })
+        }
     }
 
     /// What is to see of it.
@@ -64,7 +67,7 @@ pub(super) fn look(app: &Handle, desk: &dyn Desk, shown: &Shown, look: impl FnOn
     let with_dots = look(app);
     let fields = shown.open(pid).map(|open| {
         let (fields, windows) = (with_dots.into_iter().chain(open), desk.windows());
-        fields.filter_map(|field| Placed::new(field, pid, &windows)).collect()
+        fields.flat_map(|field| Placed::of(field, pid, &windows)).collect()
     });
     Found::Behind(pid, fields.ok())
 }
@@ -73,6 +76,8 @@ pub(super) fn look(app: &Handle, desk: &dyn Desk, shown: &Shown, look: impl FnOn
 pub(super) struct Behind {
     /// The one that was looked through last is the last one.
     known: Vec<Known>,
+    /// The windows of those that were looked through.
+    looked_at: Vec<u32>,
     looked: Option<Instant>,
     /// Those of the picture before.
     windows: Vec<Window>,
@@ -84,18 +89,21 @@ struct Known {
 }
 
 impl Behind {
-    /// Whom to look through now: all that nobody has looked through yet, or else one of the others in turn.
+    /// Whom to look through now: all with a window that is new, or else one of the others in turn.
     pub fn next(&mut self, front: Option<i32>, windows: &[Window], now: Instant) -> Vec<i32> {
         let apps = behind(front, windows);
-        let is_new = |app: &i32| self.known.iter().all(|known| known.app != *app);
-        let mut next: Vec<i32> = apps.iter().copied().filter(is_new).collect();
+        let is_new = |window: &&Window| window.is_ordinary() && !self.looked_at.contains(&window.id);
+        let with_new: Vec<i32> = windows.iter().filter(is_new).map(|window| window.pid).collect();
+        let mut next: Vec<i32> = apps.iter().copied().filter(|app| with_new.contains(app)).collect();
         if next.is_empty() && self.looked.is_none_or(|looked| now.duration_since(looked) >= AGAIN) {
-            let known = self.known.iter().map(|known| known.app);
-            next.extend(known.filter(|app| apps.contains(app)).take(1));
+            let turn = |app: &i32| self.known.iter().position(|known| known.app == *app);
+            next.extend(apps.iter().copied().min_by_key(turn));
         }
         if !next.is_empty() {
             self.looked = Some(now);
         }
+        let is_looked_at = |window: &&Window| Some(window.pid) == front || apps.contains(&window.pid);
+        self.looked_at = windows.iter().filter(is_looked_at).map(|window| window.id).collect();
         next
     }
 
@@ -111,7 +119,7 @@ impl Behind {
 
     /// Those of the app in front, for when it is behind another.
     pub fn saw_in_front(&mut self, app: i32, fields: &[Rect], windows: &[Window]) {
-        let fields = fields.iter().filter_map(|field| Placed::new(*field, app, windows));
+        let fields = fields.iter().flat_map(|field| Placed::of(*field, app, windows));
         self.saw(app, Some(fields.collect()));
     }
 
@@ -251,7 +259,20 @@ mod tests {
         assert_eq!(next(3.0, &windows), [NOTES]);
         windows.insert(1, window(4, 13, Rect::new(300.0, 0.0, 100.0, 100.0)));
         assert_eq!(next(3.1, &windows), [13]);
+        windows.push(window(5, NOTES, Rect::new(600.0, 0.0, 100.0, 100.0)));
+        assert_eq!(next(3.2, &windows), [NOTES], "it has another window");
+        assert!(next(3.3, &windows).is_empty());
         assert!(next(9.0, &windows[..1]).is_empty(), "none is behind");
+        assert_eq!(next(9.1, &windows), [13, NOTES, FORM], "they are back");
+    }
+
+    #[test]
+    fn a_field_of_two_windows_that_lie_over_each_other_is_black_when_the_upper_one_goes() {
+        let upper = window(6, FORM, Rect::new(110.0, 110.0, 400.0, 300.0));
+        let mut behind = Behind::default();
+        behind.saw_in_front(FORM, &[NUMBER], &[upper.clone(), form()]);
+        assert_eq!(behind.seen_twice(&[upper, form()]), [NUMBER]);
+        assert_eq!(behind.seen_twice(&[form()]), [NUMBER]);
     }
 
     #[test]
