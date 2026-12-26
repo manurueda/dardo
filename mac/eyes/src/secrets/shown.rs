@@ -2,7 +2,6 @@
 //! and what it is called may not say so: it hides the same as before, until its page is gone. And "Month" was one of a
 //! card only beside the number of that card.
 
-use std::mem::take;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use dardo_lines::secrets::Secret;
@@ -15,11 +14,14 @@ use super::names::Names;
 const MOST: usize = 64;
 /// Rounding alone moves a field by less.
 const NEAR: f64 = 1.0;
+/// Whose names are kept: the one in front and those behind it.
+const APPS: usize = 8;
 
 /// Nothing is asked of an app while a lock is held.
 pub(crate) struct Shown {
     fields: Mutex<Vec<Field>>,
-    names: Mutex<Names>,
+    /// Those of an app each, the last one that was looked through at the end.
+    names: Mutex<Vec<Names>>,
 }
 
 pub(super) struct Field {
@@ -97,18 +99,25 @@ impl Shown {
     pub const fn new() -> Shown {
         Shown {
             fields: Mutex::new(Vec::new()),
-            names: Mutex::new(Names::new()),
+            names: Mutex::new(Vec::new()),
         }
     }
 
     /// For a look at that app. Whoever takes them brings them back with [`Shown::saw`].
     pub(super) fn names(&self, app: i32) -> Names {
-        take(&mut *self.names.lock().unwrap_or_else(PoisonError::into_inner)).next(app)
+        let mut names = self.names.lock().unwrap_or_else(PoisonError::into_inner);
+        let known = names.iter().position(|names| names.is_of(app));
+        known.map(|at| names.remove(at)).unwrap_or_default().next(app)
     }
 
     /// What a look through that app found. `is_whole`: it came to the end.
     pub(super) fn saw(&self, app: i32, names: Names, found: Vec<Field>, is_whole: bool) {
-        *self.names.lock().unwrap_or_else(PoisonError::into_inner) = names;
+        let mut all = self.names.lock().unwrap_or_else(PoisonError::into_inner);
+        all.retain(|names| !names.is_of(app));
+        all.push(names);
+        let too_many = all.len().saturating_sub(APPS);
+        all.drain(..too_many);
+        drop(all);
         let mut fields = self.fields();
         // One of another look that took longer than this one is from before.
         for field in fields.iter_mut().filter(|field| is_whole && field.element.pid() == app) {
@@ -218,7 +227,7 @@ mod tests {
     }
 
     fn note(shown: &Shown, page: &Arc<FakeElement>, field: &Arc<FakeElement>) {
-        shown.saw(APP, Names::new(), vec![found(page, field)], false);
+        shown.saw(APP, Names::default(), vec![found(page, field)], false);
     }
 
     /// For a password, and it can be read.
@@ -275,7 +284,7 @@ mod tests {
             let facts = || element.facts().unwrap();
             assert_eq!(shown.as_it_was(&element, facts()).hides(), None);
             let of_a_card = Field::new(page(), element.clone(), facts().hiding(Secret::Card), true);
-            shown.saw(APP, Names::new(), vec![of_a_card], true);
+            shown.saw(APP, Names::default(), vec![of_a_card], true);
             assert_eq!(shown.as_it_was(&element, facts()).hides(), Some(Secret::Card));
             shown.fields().clear();
         }
@@ -291,7 +300,7 @@ mod tests {
         };
         shown.saw(
             APP,
-            Names::new(),
+            Names::default(),
             vec![found(&page, &open), with_dots, found(&page, &elsewhere)],
             true,
         );
@@ -309,9 +318,9 @@ mod tests {
         let _ = open.clone().silent_on("AXPosition", Unanswered::Failed);
         assert_eq!(shown.open(APP), Ok(vec![]), "it is gone");
         // Another tab is in front of its page.
-        shown.saw(APP, Names::new(), vec![], false);
+        shown.saw(APP, Names::default(), vec![], false);
         assert!(shown.has_open(APP), "nobody looked through all of it");
-        shown.saw(APP, Names::new(), vec![], true);
+        shown.saw(APP, Names::default(), vec![], true);
         assert!(!shown.has_open(APP));
         assert!(has(&shown, &open), "and it is one still");
     }
