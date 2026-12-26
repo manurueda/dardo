@@ -12,7 +12,7 @@ use serde_json::Value;
 use url::Url;
 
 use crate::error::{HttpError, Problem};
-use crate::events::EventParser;
+use crate::events::{EventParser, LINES};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 /// Between two pieces of a reply, the first one included.
@@ -89,6 +89,16 @@ impl Http {
         }
     }
 
+    /// How long it waits for the next piece of an answer from there, the first one
+    /// included.
+    pub fn patience(url: &str) -> Duration {
+        if is_loopback_url(url) {
+            LOCAL_READ_TIMEOUT
+        } else {
+            READ_TIMEOUT
+        }
+    }
+
     /// A POST for bodies that are not JSON, such as audio in a form.
     pub fn post(&self, url: &str) -> RequestBuilder {
         self.client(url).post(url)
@@ -153,7 +163,8 @@ impl Http {
     }
 
     /// Each event's JSON object as it arrives. Dropping the stream closes the
-    /// request.
+    /// request. Whether `[DONE]` stood at the end is in `timing`: some say no more
+    /// than that of a reply that is whole.
     pub fn events<'a, P: Serialize + ?Sized>(
         &'a self,
         request: Request<'a, P>,
@@ -175,7 +186,10 @@ impl Http {
             for event in parser.finish() {
                 yield event;
             }
-            if !parser.saw_data() {
+            timing.said_done.set(parser.is_done());
+            // A page, or a list. Whoever says that events come and sends none has
+            // broken off, and whoever reads them misses their end.
+            if !parser.saw_data() && !is_of_events(&kind) {
                 let why = format!("{host} sent no stream events (reply type {kind})");
                 Err(HttpError::new(Problem::Unusable, why))?;
             }
@@ -214,6 +228,11 @@ fn content_type(answer: &Response) -> String {
     }
 }
 
+/// The type of an answer says that events are to come.
+fn is_of_events(kind: &str) -> bool {
+    kind == "text/event-stream" || kind == LINES
+}
+
 /// `Retry-After` in seconds; its date form is ignored.
 fn retry_seconds(value: &str) -> Option<f64> {
     value.trim().parse().ok().filter(|s: &f64| s.is_finite() && *s >= 0.0)
@@ -221,22 +240,24 @@ fn retry_seconds(value: &str) -> Option<f64> {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
+
     use super::*;
     use crate::testing::{Answer, StubServer};
+    use reqwest::dns::{Name, Resolve, Resolving};
     use serde_json::json;
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
-    async fn read_events(server: &StubServer) -> Result<Vec<Value>, HttpError> {
+    async fn read_events(server: &StubServer, timing: &StreamTiming) -> Result<Vec<Value>, HttpError> {
         let http = Http::new();
         let url = server.url("/v1/chat");
-        let timing = StreamTiming::start();
         let request = Request {
             url: &url,
             headers: &[],
             payload: &json!({}),
             timeout: None,
         };
-        let events = http.events(request, &timing);
+        let events = http.events(request, timing);
         futures_util::pin_mut!(events);
         let mut out = vec![];
         while let Some(event) = events.next().await {
@@ -249,20 +270,43 @@ mod tests {
     #[tokio::test]
     async fn streams_events_and_sends_what_it_was_given() {
         let server = StubServer::start([Answer::ok("data: {\"n\": 1}\n\ndata: [DONE]\n\n")]);
-        assert_eq!(read_events(&server).await.unwrap(), [json!({"n": 1})]);
+        let events = read_events(&server, &StreamTiming::start()).await;
+        assert_eq!(events.unwrap(), [json!({"n": 1})]);
         let sent = &server.requests()[0];
         assert_eq!((sent.path.as_str(), sent.json()), ("/v1/chat", json!({})));
         assert_eq!(sent.header("user-agent"), Some("dardo"));
     }
 
+    /// Of the last request, where several have one timing.
+    #[tokio::test]
+    async fn whether_done_stood_at_the_end_is_handed_on() {
+        let one = "data: {\"n\": 1}\n\n";
+        let server = StubServer::start([Answer::ok(format!("{one}data: [DONE]")), Answer::ok(one)]);
+        let timing = StreamTiming::start();
+        for said_done in [true, false] {
+            assert_eq!(read_events(&server, &timing).await.unwrap(), [json!({"n": 1})]);
+            assert_eq!(timing.said_done.get(), said_done);
+        }
+    }
+
     #[tokio::test]
     async fn a_reply_without_events_is_an_error() {
-        let server = StubServer::start([Answer::ok("{}").header("content-type", "application/json; x=1")]);
-        let e = read_events(&server).await.unwrap_err();
+        let answer = |body: &str, kind| StubServer::start([Answer::ok(body).header("content-type", kind)]);
+        let timing = StreamTiming::start();
+        let page = answer("{}", "application/json; x=1");
+        let e = read_events(&page, &timing).await.unwrap_err();
         assert_eq!(
             e.to_string(),
             "127.0.0.1 sent no stream events (reply type application/json)"
         );
+        // These said that some come, so it is no page.
+        for (body, kind) in [
+            (": keepalive\n\n", "text/event-stream; charset=utf-8"),
+            ("", "application/x-ndjson"),
+        ] {
+            let events = read_events(&answer(body, kind), &timing).await;
+            assert_eq!((events, timing.said_done.get()), (Ok(vec![]), false), "{kind}");
+        }
     }
 
     #[tokio::test]
@@ -327,6 +371,33 @@ mod tests {
             ask(slow.url("/x"), Some(Duration::from_millis(50))).await.problem,
             Problem::TimedOut
         );
+    }
+
+    /// Nobody ever hears from it where somebody is.
+    struct Nowhere;
+
+    impl Resolve for Nowhere {
+        fn resolve(&self, _: Name) -> Resolving {
+            Box::pin(std::future::pending())
+        }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn who_does_not_even_take_a_connection_in_time_is_not_there() {
+        let client = Client::builder().no_proxy().connect_timeout(CONNECT_TIMEOUT);
+        let client = client.dns_resolver(Arc::new(Nowhere)).build().unwrap();
+        let e = client.get("http://far.example/").send().await.unwrap_err();
+        assert!(e.is_timeout(), "{e:?}");
+        let e = HttpError::transport("far.example", &e);
+        assert_eq!(e.problem, Problem::Unreachable);
+        assert_eq!(e.to_string(), "far.example could not be reached");
+    }
+
+    #[test]
+    fn a_server_on_this_computer_gets_more_patience() {
+        let minutes = |url| Http::patience(url).as_secs() / 60;
+        let waits = ["http://localhost:8000/v1", "https://api.example/v1"].map(minutes);
+        assert_eq!(waits, [5, 1]);
     }
 
     #[tokio::test]

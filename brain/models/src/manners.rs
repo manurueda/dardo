@@ -3,14 +3,18 @@
 //! from then on.
 
 use std::cell::Cell;
+use std::sync::LazyLock;
 
 use async_stream::try_stream;
-use dardo_kernel::ModelError;
 use dardo_kernel::model::Cause;
+use dardo_kernel::{ModelError, Turn};
 use dardo_providers::{Keeps, Provider, Speaks};
 use futures_util::Stream;
+use regex::Regex;
 use serde_json::{Map, Value};
 
+use crate::endpoint::without_server;
+use crate::prompt::images;
 use crate::thinking::{Way, fields};
 
 /// What a model may spend on thinking on top of the turn's own tokens. It
@@ -39,6 +43,8 @@ struct Takes {
     usage: bool,
     longest: &'static str,
     keeps: bool,
+    /// So many in one request, at most.
+    pictures: usize,
 }
 
 /// One request, in the manner of a service.
@@ -52,6 +58,8 @@ pub struct Manner {
     /// Its name for `max_tokens`.
     pub longest: &'static str,
     pub max_tokens: u32,
+    /// It takes so many, and the older ones stay here.
+    pub pictures: usize,
 }
 
 impl Manners {
@@ -68,6 +76,7 @@ impl Manners {
             usage,
             longest,
             keeps: true,
+            pictures: usize::MAX,
         };
         let keeps = match provider.keeps {
             Keeps::Asked(ask) if model.to_lowercase().contains(ask.of) => fields(ask.fields),
@@ -80,25 +89,26 @@ impl Manners {
         }
     }
 
-    /// `request` asks the model once, in the manner that it is given.
+    /// `request` asks the model for this turn once, in the manner that it is given.
     pub fn ask<'a, S>(
         &'a self,
-        max_tokens: u32,
+        turn: Turn<'a>,
         request: impl Fn(Manner) -> S + 'a,
     ) -> impl Stream<Item = Result<String, ModelError>> + 'a
     where
         S: Stream<Item = Result<String, ModelError>> + 'a,
     {
         try_stream! {
+            let pictures = images(turn.messages).count();
             let mut has_text = false;
             loop {
                 let takes = self.takes.get();
                 let mut instead = None;
-                for await piece in request(self.manner(takes, max_tokens)) {
+                for await piece in request(self.manner(takes, turn.max_tokens)) {
                     match piece {
                         Err(e) => {
                             // Nothing is said twice.
-                            instead = self.after(takes, &e).filter(|_| !has_text);
+                            instead = self.after(takes, pictures, &e).filter(|_| !has_text);
                             if instead.is_none() {
                                 Err(e)?;
                             }
@@ -128,16 +138,26 @@ impl Manners {
             usage: takes.usage,
             longest: takes.longest,
             max_tokens: max_tokens + room,
+            pictures: takes.pictures,
         }
     }
 
     /// What is left to try after an error. `None`: it is about something else.
-    /// Each step takes something away, so there is an end to it.
-    fn after(&self, takes: Takes, e: &ModelError) -> Option<Takes> {
-        if !matches!(e.cause, Cause::Status { code: 400 | 422, .. }) {
+    /// Each step takes something away, so there is an end to it. `pictures`: so many
+    /// are in the conversation.
+    fn after(&self, takes: Takes, pictures: usize, e: &ModelError) -> Option<Takes> {
+        let Cause::Status { code, .. } = e.cause else {
+            return None;
+        };
+        let said = e.to_string().to_lowercase();
+        // One that takes none at all cannot be used, and that stands.
+        let fewer = 1..pictures.min(takes.pictures);
+        if let Some(pictures) = most_pictures(code, without_server(&said)).filter(|most| fewer.contains(most)) {
+            return Some(Takes { pictures, ..takes });
+        }
+        if !matches!(code, 400 | 422) {
             return None;
         }
-        let said = e.to_string().to_lowercase();
         let names = |words: &[&str]| words.iter().any(|word| said.contains(word));
         let has = |fields: &Map<String, Value>| fields.keys().any(|field| said.contains(&field.to_lowercase()));
         if takes.temperature && names(&["temperature"]) {
@@ -174,6 +194,23 @@ impl Manner {
     }
 }
 
+/// How many pictures one request may have, as a refusal says it in small letters: "at most 1
+/// image(s) may be provided in one prompt". `None`: it is about something else.
+fn most_pictures(code: u16, said: &str) -> Option<usize> {
+    static MOST: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"(?:at most|up to|maximum of|more than|only) (\d+|one) image").expect("a constant")
+    });
+    let number = |most: &str| if most == "one" { Some(1) } else { most.parse().ok() };
+    match code {
+        // One may say how many came, too: that is more.
+        400 | 422 => MOST.captures_iter(said).filter_map(|most| number(&most[1])).min(),
+        // The pictures are what is heavy in it. A gateway in front of a server says no more
+        // than that, and a service that counts tokens means those.
+        413 if !said.contains("token") => Some(1),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use dardo_kernel::Config;
@@ -194,10 +231,14 @@ mod tests {
             usage: true,
             longest: LONGEST,
             keeps: true,
+            pictures: usize::MAX,
         };
         assert_eq!(takes, expected);
         (manners, takes)
     }
+
+    /// Pictures in a conversation.
+    const SENT: usize = 3;
 
     fn refused(said: &str) -> ModelError {
         ModelError::status(400, None, said)
@@ -242,7 +283,54 @@ mod tests {
             ),
             ("Extra inputs are not permitted, field: 'reasoning_effort'", next),
         ] {
-            assert_eq!(manners.after(takes, &refused(said)), Some(instead), "{said}");
+            assert_eq!(manners.after(takes, SENT, &refused(said)), Some(instead), "{said}");
+        }
+    }
+
+    /// As vLLM and others say it, and whoever stands in front of a server.
+    #[test]
+    fn whoever_takes_fewer_pictures_gets_fewer() {
+        let (manners, takes) = all();
+        let after = |sent, code, said: &str| {
+            let e = ModelError::status(code, None, format!("HTTP {code} from tokens.example: {said}"));
+            let instead = manners.after(takes, sent, &e)?;
+            assert_eq!(
+                instead,
+                Takes {
+                    pictures: instead.pictures,
+                    ..takes
+                }
+            );
+            Some(instead.pictures)
+        };
+        let at_most_one = "At most 1 image(s) may be provided in one prompt.";
+        for (code, said, pictures) in [
+            (400, at_most_one, Some(1)),
+            (422, "This model supports up to 2 images", Some(2)),
+            (400, "A maximum of 2 images may go with a message", Some(2)),
+            (400, "This model does not support more than 1 image", Some(1)),
+            (400, "Only one image is supported", Some(1)),
+            (
+                400,
+                "You sent more than 2 images. The limit is at most 1 image",
+                Some(1),
+            ),
+            (413, "<h1>413 Request Entity Too Large</h1>", Some(1)),
+            // So many went out, so it is about something else.
+            (400, "This model supports up to 3 images", None),
+            // It takes none.
+            (400, "At most 0 image(s) may be provided in one prompt.", None),
+            (
+                413,
+                "Request too large for model `m` on tokens per minute (TPM): Limit 8000, Requested 9211",
+                None,
+            ),
+            (500, at_most_one, None),
+        ] {
+            assert_eq!(after(SENT, code, said), pictures, "{code} {said}");
+        }
+        for (code, said) in [(400, at_most_one), (413, "Payload Too Large")] {
+            assert_eq!(after(1, code, said), None, "it got one: {code} {said}");
         }
     }
 
@@ -256,30 +344,37 @@ mod tests {
             ModelError::status(429, None, "too much reasoning"),
             ModelError::other("temperature"),
         ] {
-            assert_eq!(manners.after(takes, &e), None, "{e}");
+            assert_eq!(manners.after(takes, SENT, &e), None, "{e}");
         }
     }
 
     #[test]
     fn there_is_an_end_to_it() {
         let (manners, mut takes) = all();
-        let everything = refused("temperature, stream_options, max_completion_tokens, cache_control, reasoning_effort");
+        let everything = refused(
+            "temperature, stream_options, max_completion_tokens, cache_control, reasoning_effort, at most 1 image",
+        );
         let mut steps = 0;
-        while let Some(instead) = manners.after(takes, &everything) {
+        while let Some(instead) = manners.after(takes, SENT, &everything) {
             takes = instead;
             steps += 1;
         }
-        assert_eq!(steps, 6);
+        assert_eq!(steps, 7);
         let left = Takes {
             way: 2,
             temperature: false,
             usage: false,
             longest: LONGEST_NOW,
             keeps: false,
+            pictures: 1,
         };
         assert_eq!(takes, left);
         let without = Manners::new(find("openrouter").unwrap(), "m", vec![]);
-        assert_eq!(without.after(takes, &everything), None, "nothing is said of thinking");
+        assert_eq!(
+            without.after(takes, SENT, &everything),
+            None,
+            "nothing is said of thinking"
+        );
     }
 
     #[test]

@@ -22,6 +22,18 @@ pub struct Answer {
     headers: Vec<(String, String)>,
     body: Vec<u8>,
     delay: Duration,
+    last: Last,
+}
+
+/// What comes behind the body.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Last {
+    /// That was all of it.
+    End,
+    /// More was to come, and the connection breaks.
+    Break,
+    /// More was to come, and nothing does.
+    Nothing,
 }
 
 impl Answer {
@@ -31,6 +43,7 @@ impl Answer {
             headers: vec![],
             body: body.into(),
             delay: Duration::ZERO,
+            last: Last::End,
         }
     }
 
@@ -45,6 +58,18 @@ impl Answer {
 
     pub fn after(mut self, delay: Duration) -> Answer {
         self.delay = delay;
+        self
+    }
+
+    /// The connection breaks behind the body, which was to go on.
+    pub fn breaks(mut self) -> Answer {
+        self.last = Last::Break;
+        self
+    }
+
+    /// The body was to go on, and nothing more comes.
+    pub fn stands_still(mut self) -> Answer {
+        self.last = Last::Nothing;
         self
     }
 }
@@ -127,17 +152,21 @@ fn serve(socket: TcpStream, state: &Mutex<State>) -> Option<()> {
             state.answers.pop_front()?
         };
         thread::sleep(answer.delay);
+        let missing = usize::from(answer.last != Last::End);
         let mut head = format!(
             "HTTP/1.1 {} Stub\r\ncontent-length: {}\r\n",
             answer.status,
-            answer.body.len()
+            answer.body.len() + missing
         );
         for (name, value) in &answer.headers {
             head.push_str(&format!("{name}: {value}\r\n"));
         }
         head.push_str("\r\n");
-        let socket = socket.get_mut();
-        socket.write_all(&[head.as_bytes(), &answer.body].concat()).ok()?;
+        let to = socket.get_mut();
+        to.write_all(&[head.as_bytes(), &answer.body].concat()).ok()?;
+        if answer.last == Last::Break {
+            return None;
+        }
     }
 }
 

@@ -22,4 +22,4 @@ url.workspace = true
 
 [dev-dependencies]
 dardo-http = { path = ".", features = ["testing"] }
-tokio = { workspace = true, features = ["io-util", "macros"] }
+tokio = { workspace = true, features = ["io-util", "macros", "test-util"] }

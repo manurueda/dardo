@@ -113,6 +113,8 @@ pub struct StreamTiming {
     /// The reply stopped at the token limit: its last line may be cut in the
     /// middle, so it is not run.
     pub truncated: Cell<bool>,
+    /// `[DONE]` stood behind it, with which many services say that a reply is whole.
+    pub said_done: Cell<bool>,
 }
 
 impl StreamTiming {
@@ -127,6 +129,7 @@ impl StreamTiming {
             output_tokens: Cell::new(None),
             price: Cell::new(None),
             truncated: Cell::new(false),
+            said_done: Cell::new(false),
         }
     }
 
@@ -249,7 +252,7 @@ pub struct ModelError {
 pub enum Cause {
     /// The server answered with an error status, and how long it asks to wait.
     Status { code: u16, retry_after: Option<f64> },
-    /// It could not be reached, or the connection broke.
+    /// It could not be reached, or its reply broke off. What it had written before counts.
     Network,
     /// It took the request and did not answer in time.
     TimedOut,
@@ -368,6 +371,34 @@ impl fmt::Display for ModelError {
 
 impl std::error::Error for ModelError {}
 
+/// So many replies in a row that broke off before a line of theirs ran are enough, and so
+/// many whatever ran.
+const FOR_NOTHING: u32 = 3;
+const IN_A_ROW: u32 = 10;
+
+/// Replies that broke off one after the other, while there was internet. Whoever asks again
+/// after each of them would go on for ever.
+#[derive(Debug, Default)]
+pub struct Breaks {
+    in_a_row: u32,
+    /// The last of them, of which nothing ran.
+    for_nothing: u32,
+}
+
+impl Breaks {
+    /// One more broke off. `ran`: a line of it did. True: that was the last one.
+    pub fn again(&mut self, ran: bool) -> bool {
+        self.in_a_row += 1;
+        self.for_nothing = if ran { 0 } else { self.for_nothing + 1 };
+        self.for_nothing >= FOR_NOTHING || self.in_a_row >= IN_A_ROW
+    }
+
+    /// One came to its end.
+    pub fn over(&mut self) {
+        *self = Breaks::default();
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use dardo_language::ENGLISH;
@@ -444,6 +475,14 @@ mod tests {
                 ModelError::network("reset").means(Trouble::Unreached { of: "Groq" }),
                 "Dardo cannot reach Groq. Check your connection or proxy, then try again.",
             ),
+            (
+                ModelError::network("it ended too early").means(Trouble::BrokeOff { of: "Groq" }),
+                "Groq broke off in the middle of its answer. Try again.",
+            ),
+            (
+                ModelError::new(Cause::TimedOut, "no answer in time").means(Trouble::Slow { of: "vLLM", minutes: 5 }),
+                "vLLM has not said a word in 5 minutes.",
+            ),
         ] {
             assert_eq!(error.told(ENGLISH), told);
         }
@@ -455,6 +494,34 @@ mod tests {
     fn knows_a_reply_the_server_could_not_parse() {
         assert!(ModelError::other("XML syntax error on line 3: unexpected EOF").unreadable_reply());
         assert!(!ModelError::other("no such model").unreadable_reply());
+    }
+
+    /// `x`: it broke off, and nothing of it ran. `+`: something did. `v`: it was whole.
+    #[test]
+    fn replies_that_break_off_have_an_end() {
+        let ends = |replies: &str| {
+            let mut breaks = Breaks::default();
+            let last = replies.chars().position(|reply| match reply {
+                'v' => {
+                    breaks.over();
+                    false
+                }
+                reply => breaks.again(reply == '+'),
+            });
+            last.map(|at| at + 1)
+        };
+        for (replies, last) in [
+            ("xx", None),
+            ("xxx", Some(3)),
+            ("xx+xxx", Some(6)),
+            ("xxvxxvxx", None),
+            ("+++++++++", None),
+            ("++++++++++", Some(10)),
+            ("x+x+x+x+x+", Some(10)),
+            ("+++++++++v+++++++++", None),
+        ] {
+            assert_eq!(ends(replies), last, "{replies}");
+        }
     }
 
     #[test]

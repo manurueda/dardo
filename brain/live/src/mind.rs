@@ -9,7 +9,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use dardo_kernel::job::unless;
-use dardo_kernel::model::{Cause, Space};
+use dardo_kernel::model::{Breaks, Cause, Space};
 use dardo_kernel::online::Online;
 use dardo_kernel::recipient::thinker;
 use dardo_kernel::{Conversation, Frame, ModelError, StreamTiming};
@@ -31,7 +31,7 @@ use crate::failure::Failure;
 use crate::history::History;
 use crate::kept::Kept;
 use crate::plan::still_on_it;
-use crate::reply::{BROKEN_OFF, Halt, Limits, Reply, asks, read, run};
+use crate::reply::{BROKEN_OFF, Halt, Limits, NoEnd, Reply, asks, read, run};
 use crate::sight::Sight;
 use crate::thinking::Thinking;
 use crate::tools::Tools;
@@ -83,9 +83,6 @@ pub const WAITED: &str = "[Dardo note] You could not be reached until now, so th
                           screen may be another one by now.";
 /// So long nobody wonders whether they were heard.
 const PATIENCE: Duration = Duration::from_secs(6);
-/// What it is told of a reply that ended where the connection did.
-const CUT_OFF: &str = "[Dardo note] The connection was lost, and your reply broke off there. What you wrote to the \
-                       user in it was not shown to them.";
 /// Why it is not done, when parts of its list are left. What they are comes
 /// before that.
 const UNDONE: &str = "Cross off what is done, go on with what is not, and ask the user where you need a word of \
@@ -353,7 +350,7 @@ impl Mind {
         // What it was told already of what is not done.
         let (mut owed, mut full, mut pays) = (usize::MAX, None, false);
         let (mut circles, mut obstacles) = (Circles::default(), Obstacles::default());
-        let mut waiting = Waiting::default();
+        let (mut waiting, mut breaks) = (Waiting::default(), Breaks::default());
         for step in 0..self.most_steps {
             if let Some(act) = acted.take() {
                 self.tools.note(Note::Looked(self.eyes.settled(act).await));
@@ -387,12 +384,20 @@ impl Mind {
                     return Err(problem);
                 }
             }
-            if let Some(why) = self.reply.get_mut().broke_off {
-                self.close("");
-                self.history.tell(why);
+            if let Some(why) = self.reply.get_mut().no_end.take() {
+                let ran = self.close("").went_well() > 0;
+                self.history.tell(why.told());
+                match why {
+                    NoEnd::BrokeOff(problem) if breaks.again(ran) => return Err(problem),
+                    // It said all that it may.
+                    NoEnd::TooLong => breaks.over(),
+                    // The internet is waited for.
+                    NoEnd::BrokeOff(_) | NoEnd::Offline => {}
+                }
                 (look, recheck) = (true, true);
                 continue;
             }
+            breaks.over();
             sure.wait().await;
             let left = self.leaves();
             let through = self.tools.through_a_full_one().filter(|_| self.ends_the_work());
@@ -648,7 +653,7 @@ impl Mind {
         // What was written by the time the connection is lost runs to its end.
         let is_cut_off = |problem: &ModelError| {
             let has_begun = !reply.borrow().written.is_empty();
-            !self.online.is() || has_begun && problem.cause == Cause::Network
+            has_begun && problem.cause == Cause::Network
         };
         let waiting = async {
             limits.sure.wait().await;
@@ -662,16 +667,16 @@ impl Mind {
             pending::<Infallible>().await
         };
         let reading = async {
-            let read = match unless(self.online.goes(), unless(waiting, reading)).await {
-                Ok(Ok(Err(Halt::Failed(problem)))) if is_cut_off(&problem) => None,
-                Ok(Ok(read)) => Some(read),
-                Err(()) => None,
-            };
+            let read = unless(self.online.goes(), unless(waiting, reading)).await;
             answers();
-            if read.is_none() {
-                reply.borrow_mut().broke_off = Some(CUT_OFF);
-            }
-            read.unwrap_or(Ok(()))
+            let no_end = match read {
+                Err(()) => NoEnd::Offline,
+                Ok(Ok(Err(Halt::Failed(_)))) if !self.online.is() => NoEnd::Offline,
+                Ok(Ok(Err(Halt::Failed(problem)))) if is_cut_off(&problem) => NoEnd::BrokeOff(problem),
+                Ok(Ok(read)) => return read,
+            };
+            reply.borrow_mut().no_end = Some(no_end);
+            Ok(())
         };
         let doer = Doer::new(tools, eyes, &self.gives_time);
         let running = run(queue, &limits, reply, eyes, doer);

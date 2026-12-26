@@ -7,25 +7,51 @@ use std::rc::Rc;
 use dardo_http::Http;
 use dardo_http::testing::{Answer, StubServer};
 use dardo_kernel::config::Env;
+use dardo_kernel::model::Cause;
 use dardo_kernel::{Config, Frame, Message, Model, ModelError, Role, StreamTiming, Turn, split_spec};
-use dardo_providers::find;
+use dardo_language::ENGLISH;
+use dardo_providers::{Trouble, find};
 use futures_util::TryStreamExt;
 use serde_json::Value;
+
+use crate::endpoint::Ending;
 
 pub fn env(vars: &[(&str, &str)]) -> Env {
     vars.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect()
 }
 
-/// The model that `spec` names, at `address` instead of where it is, with these
-/// variables set.
-pub fn made(spec: &str, address: String, vars: &[(&str, &str)]) -> Rc<dyn Model> {
+fn settings(spec: &str, address: String, vars: &[(&str, &str)]) -> Config {
     let provider = find(&split_spec(spec).0).expect(spec);
-    let config = Config {
+    Config {
         env: env(vars),
         base_urls: [(provider.place().to_owned(), address)].into(),
         ..Config::default()
+    }
+}
+
+/// The model that `spec` names, at `address` instead of where it is, with these
+/// variables set.
+pub fn made(spec: &str, address: String, vars: &[(&str, &str)]) -> Rc<dyn Model> {
+    crate::make(spec, &settings(spec, address, vars), &Http::new()).unwrap()
+}
+
+/// What a reply with this event is for whoever talks with the model, and after how many
+/// requests: they ask again where that may help.
+pub async fn comes_of(spec: &str, key: (&str, &str), event: Value) -> (Ending, usize) {
+    let (server, timing) = (StubServer::start([events(&[event])]), StreamTiming::start());
+    let config = settings(spec, server.url("/v1"), &[key]);
+    let talk = crate::conversation(spec, &config, &Http::new(), Box::new(|_| "SYS".into()));
+    let mut talk = talk.expect(spec);
+    talk.ready().await.unwrap();
+    let answer: Result<String, _> = talk.ask("go", &[], &timing).try_collect().await;
+    let ending = match answer.map_err(|e| (e.cause, e.told(ENGLISH), e.trouble)) {
+        Ok(_) if timing.truncated.get() => Ending::TooLong,
+        Ok(_) => Ending::Whole,
+        Err((Cause::Refused, told, None)) if told == ENGLISH.gave_up.no_answer => Ending::Refused,
+        Err((Cause::Network, _, Some(Trouble::BrokeOff { .. }))) => Ending::BrokeOff,
+        Err(e) => panic!("{e:?}"),
     };
-    crate::make(spec, &config, &Http::new()).unwrap()
+    (ending, server.requests().len())
 }
 
 /// A screenshot whose bytes are not a picture: no adapter looks inside.
@@ -70,8 +96,16 @@ pub fn counted(timing: &StreamTiming) -> (Option<u64>, Option<u64>, Option<u64>)
 
 /// A reply of a service: its events, and the end.
 pub fn events(events: &[Value]) -> Answer {
-    let lines: String = events.iter().map(|e| format!("data: {e}\n\n")).collect();
-    Answer::ok(lines + "data: [DONE]\n\n")
+    Answer::ok(written(events) + "data: [DONE]\n\n")
+}
+
+/// The same without the end, as of one that broke off and closed its body well.
+pub fn unended(events: &[Value]) -> Answer {
+    Answer::ok(written(events)).header("content-type", "text/event-stream")
+}
+
+fn written(events: &[Value]) -> String {
+    events.iter().map(|event| format!("data: {event}\n\n")).collect()
 }
 
 /// The same of Ollama: a line for each event, and nothing else.
@@ -102,9 +136,8 @@ pub fn script(folder: &Path, name: &str, body: &str) -> PathBuf {
     path
 }
 
-/// Waits for something a program does. That takes real time, whatever the
-/// clock of the test says.
-#[cfg(unix)]
+/// Waits for something a program or a server does. That takes real time,
+/// whatever the clock of the test says.
 pub async fn until(what: &str, mut done: impl FnMut() -> bool) {
     for _ in 0..5000 {
         if done() {
@@ -119,7 +152,6 @@ pub async fn until(what: &str, mut done: impl FnMut() -> bool) {
 /// For a test whose clock is paused: no time passes as long as this lives,
 /// however busy the machine is. Afterwards a time limit passes as soon as
 /// nothing else happens.
-#[cfg(unix)]
 #[must_use]
 pub fn stand_still() -> std::sync::mpsc::Sender<()> {
     let (held, released) = std::sync::mpsc::channel();

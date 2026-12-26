@@ -23,7 +23,7 @@ use tokio::time::timeout;
 
 use super::SIGN_IN_HINT;
 use super::launch::Launch;
-use super::problem::{Asked, more_in, not_ready, not_started, problem, stopped};
+use super::problem::{Asked, late, more_in, not_ready, not_started, odd, problem, stopped};
 use crate::program::Program;
 
 const START_LIMIT: Duration = Duration::from_secs(30);
@@ -140,7 +140,7 @@ impl Server {
     /// turned off, without tools.
     async fn check_servers_are_off(&self) -> Result<(), ModelError> {
         let unsure = |why: &str| {
-            ModelError::other(format!(
+            odd(&format!(
                 "could not confirm that Codex MCP servers are off ({why}), so Dardo will not use this Codex"
             ))
         };
@@ -184,15 +184,13 @@ impl Server {
         if self.has_stopped() {
             return Err(self.stopped(""));
         }
-        let late = |_| {
-            ModelError::other(format!(
-                "the Codex CLI did not answer {method} in {} s",
-                limit.as_secs()
-            ))
+        let is_late = |_| {
+            let why = format!("the Codex CLI did not answer {method} in {} s", limit.as_secs());
+            late(&why, limit)
         };
         let mut answer = timeout(limit, answer)
             .await
-            .map_err(late)?
+            .map_err(is_late)?
             .map_err(|_| self.stopped(""))?;
         match answer.get("error") {
             Some(error) => Err(problem(&format!("Codex {method} failed"), error, Asked::Unknown)),

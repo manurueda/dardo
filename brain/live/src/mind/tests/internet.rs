@@ -120,6 +120,82 @@ async fn a_reply_that_loses_its_connection_goes_on_at_once() {
     assert_eq!(model.turns(), 1);
 }
 
+/// What comes of a request when the model gives these replies, and how often it is asked.
+/// Nothing else ends it.
+async fn comes_of(world: &World, replies: Vec<Script>) -> (Answer, usize) {
+    let model = ScriptedModel::new(replies);
+    let mut mind = mind(world, &model);
+    mind.most_steps = usize::MAX;
+    mind.history.tell("fill it in");
+    let sure = SetOnce::new_with(Some(()));
+    let answer = mind.answer("fill it in", None, true, &sure).await;
+    (answer, model.turns())
+}
+
+/// Three in a row that do nothing are enough, and ten whatever they do. The user reads what
+/// the last one broke off with. `x`: only half a line came. `+`: a whole one before that.
+/// `t`: it was too long. `v`: it came to its end.
+#[tokio::test(start_paused = true)]
+async fn replies_that_keep_breaking_off_have_an_end() {
+    for (replies, lines, last) in [
+        ("xv", 1, None),
+        ("xxv", 1, None),
+        ("xxxv", 0, Some(3)),
+        ("+xx+xxv", 3, None),
+        ("+xxxv", 1, Some(4)),
+        ("xxtxxv", 1, None),
+        ("+++++++++v", 10, None),
+        ("++++++++++v", 10, Some(10)),
+    ] {
+        let world = World::new();
+        let why = |n: usize| ModelError::network(format!("it broke off, number {n}"));
+        let reply = |(n, reply): (usize, char)| match reply {
+            'x' => Script {
+                error: Some(why(n + 1)),
+                ..written(&["click 640 4"])
+            },
+            '+' => Script {
+                error: Some(why(n + 1)),
+                ..written(&["press tab\n", "click 640 4"])
+            },
+            't' => Script {
+                truncated: true,
+                ..written(&["click 640 4"])
+            },
+            _ => written(&["press enter\nDONE Done."]),
+        };
+        let (answer, asked) = comes_of(&world, replies.chars().enumerate().map(reply).collect()).await;
+        let expected = last.map(|n| why(n).told(ENGLISH));
+        assert_eq!(answer.problem(ENGLISH).map(|failed| failed.what), expected, "{replies}");
+        assert_eq!(asked, last.unwrap_or(replies.len()), "{replies}");
+        let ran = world.desk.lines.take();
+        assert_eq!(ran.len(), lines, "{replies}");
+        assert!(!ran.iter().any(|line| line.starts_with("click")), "{replies}: {ran:?}");
+    }
+}
+
+/// That is no such reply, however often it goes.
+#[tokio::test(start_paused = true)]
+async fn whoever_loses_the_internet_again_and_again_only_waits() {
+    let world = World::new();
+    let long = || Script {
+        between: Duration::from_secs(9),
+        ..written(&["press sp", "ace\nDONE"])
+    };
+    let goes = async {
+        for _ in 0..4 {
+            sleep(Duration::from_secs(1)).await;
+            world.online.set(false);
+            sleep(AWAY).await;
+            world.online.set(true);
+        }
+    };
+    let replies = vec![long(), long(), long(), long(), "press enter\nDONE Done.".into()];
+    let ((answer, asked), ()) = join(comes_of(&world, replies), goes).await;
+    assert!(answer.problem(ENGLISH).is_none(), "{answer:?}");
+    assert_eq!((asked, world.desk.lines.take()), (5, vec!["press enter".to_owned()]));
+}
+
 #[tokio::test(start_paused = true)]
 async fn whoever_gets_no_answer_hears_of_it_and_can_go_on() {
     let world = World::new();

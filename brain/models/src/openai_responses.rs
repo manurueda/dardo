@@ -15,7 +15,7 @@ use serde_json::{Map, Value};
 
 use crate::endpoint::{Endpoint, count, told};
 use crate::manners::{Manner, Manners};
-use crate::prompt::written;
+use crate::prompt::{with_at_most, written};
 
 pub struct OpenAiResponses {
     model: String,
@@ -35,9 +35,10 @@ impl OpenAiResponses {
     fn ask<'a>(&'a self, turn: Turn<'a>, manner: Manner) -> impl Stream<Item = Result<String, ModelError>> + 'a {
         let whose = self.endpoint.whose();
         try_stream! {
+            let messages = with_at_most(turn.messages, manner.pictures);
             let body = Body {
                 model: &self.model,
-                input: written(turn.messages, Item::new),
+                input: written(&*messages, Item::new),
                 stream: true,
                 store: false,
                 max_output_tokens: manner.max_tokens,
@@ -55,14 +56,16 @@ impl OpenAiResponses {
                         return;
                     }
                     // As long as it may be. What it wrote until there counts.
-                    "response.incomplete"
-                        if event["response"]["incomplete_details"]["reason"] == "max_output_tokens" =>
-                    {
+                    "response.incomplete" if why_incomplete(&event) == "max_output_tokens" => {
                         turn.timing.truncated.set(true);
                         ended(&event["response"], turn.timing);
                         return;
                     }
-                    kind @ ("error" | "response.failed" | "response.incomplete" | "response.refusal.done") => {
+                    "response.incomplete" if why_incomplete(&event) == FILTERED => {
+                        Err(self.endpoint.refused(FILTERED))?;
+                    }
+                    kind @ "response.refusal.done" => Err(self.endpoint.refused(kind))?,
+                    kind @ ("error" | "response.failed" | "response.incomplete") => {
                         Err(ModelError::other(format!("{whose} Responses: {kind}{}", reason(&event))))?;
                     }
                     _ => {}
@@ -80,8 +83,17 @@ impl Model for OpenAiResponses {
 
     fn stream<'a>(&'a self, turn: Turn<'a>) -> LocalBoxStream<'a, Result<String, ModelError>> {
         let request = move |manner| self.ask(turn, manner);
-        Box::pin(self.endpoint.explained(self.manners.ask(turn.max_tokens, request)))
+        Box::pin(self.endpoint.explained(self.manners.ask(turn, request)))
     }
+}
+
+/// Somebody there stopped the reply because of what it says.
+const FILTERED: &str = "content_filter";
+
+/// Their word for it. Empty: they give none.
+fn why_incomplete(event: &Value) -> &str {
+    let reason = &event["response"]["incomplete_details"]["reason"];
+    reason.as_str().unwrap_or_default()
 }
 
 fn ended(response: &Value, timing: &StreamTiming) {
@@ -159,7 +171,8 @@ impl<'a> Item<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::testing::{counted, events, frame, made, reply_to, sent, text_of};
+    use crate::endpoint::Ending;
+    use crate::testing::{comes_of, counted, events, frame, made, reply_to, sent, text_of};
     use dardo_http::testing::{Answer, StubServer};
     use serde_json::json;
 
@@ -245,12 +258,8 @@ mod tests {
                 "OpenAI Responses: error: went wrong (ERR_SOMETHING)",
             ),
             (
-                json!({"type": "response.incomplete", "response": {"incomplete_details": {"reason": "content_filter"}}}),
-                r#"OpenAI Responses: response.incomplete: {"reason":"content_filter"}"#,
-            ),
-            (
-                json!({"type": "response.refusal.done"}),
-                "OpenAI Responses: response.refusal.done",
+                json!({"type": "response.incomplete", "response": {"incomplete_details": {"reason": "other"}}}),
+                r#"OpenAI Responses: response.incomplete: {"reason":"other"}"#,
             ),
             (
                 json!({"type": "response.output_text.delta", "delta": "half"}),
@@ -258,6 +267,26 @@ mod tests {
             ),
         ] {
             assert_eq!(error(events(&[event])).await, shown);
+        }
+    }
+
+    /// What the model says of it is about what they asked for, so no log has that.
+    #[tokio::test]
+    async fn whoever_refuses_is_asked_once() {
+        let filtered = json!({"incomplete_details": {"reason": "content_filter"}});
+        for (event, word) in [
+            (
+                json!({"type": "response.incomplete", "response": filtered}),
+                "content_filter",
+            ),
+            (
+                json!({"type": "response.refusal.done", "refusal": "I will not write to Nora."}),
+                "response.refusal.done",
+            ),
+        ] {
+            let why = format!("The model gave no answer: OpenAI: {word}");
+            assert_eq!(error(events(&[event.clone()])).await, why);
+            assert_eq!(comes_of("openai:m", KEY, event).await, (Ending::Refused, 1), "{word}");
         }
     }
 

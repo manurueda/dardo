@@ -428,10 +428,37 @@ mod tests {
         ] {
             let stub = Stub::codex(DONE);
             stub.set(settings);
-            let error = error(&stub, &model(&stub, "")).await;
-            assert!(error.starts_with(expected), "{error}");
+            let codex = model(&stub, "");
+            let error = reply_to(&codex, "go", &[], &StreamTiming::start()).await.unwrap_err();
+            let said = error.to_string();
+            assert!(said.starts_with(expected), "{said}");
+            // Whoever reads another language gets these words in a sentence of theirs.
+            let is_unsure = said.starts_with("could not confirm");
+            let odd = Trouble::Odd { of: "ChatGPT", said };
+            assert_eq!(error.trouble, is_unsure.then_some(odd));
             assert!(!asked(&stub).contains(&"thread/start".into()));
         }
+    }
+
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn one_that_does_not_even_say_hello_is_slow() {
+        let clock = stand_still();
+        let stub = Stub::codex(DONE);
+        // It hears all of it, and its output stays open.
+        stub.set(r#"case "$*" in app-server*) echo $$ >> "$seen/pids"; while read -r line; do :; done; exit ;; esac"#);
+        let (codex, timing) = (model(&stub, ""), StreamTiming::start());
+        let time_passes = async {
+            stub.wait_seen("pids", 1).await;
+            drop(clock);
+        };
+        let (reply, ()) = join(reply_to(&codex, "go", &[], &timing), time_passes).await;
+        let error = reply.unwrap_err();
+        assert_eq!(error.to_string(), "the Codex CLI did not answer initialize in 30 s");
+        let slow = Trouble::Slow {
+            of: "ChatGPT",
+            minutes: 1,
+        };
+        assert_eq!(error.trouble, Some(slow));
     }
 
     #[tokio::test(flavor = "local")]
@@ -640,6 +667,11 @@ mod tests {
                 tokio::time::pause();
                 let error = reply.next().await.unwrap().unwrap_err();
                 assert_eq!(error.to_string(), "the Codex turn took longer than 90 s");
+                let slow = Trouble::Slow {
+                    of: "ChatGPT",
+                    minutes: 2,
+                };
+                assert_eq!(error.trouble, Some(slow));
                 tokio::time::resume();
             }
             drop(reply);

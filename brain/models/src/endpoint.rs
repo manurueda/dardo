@@ -19,12 +19,26 @@ use crate::meant::Meant;
 /// So much of an error in the middle of a reply is shown.
 const MAX_ERROR: usize = 200;
 
+/// What the word means that a service gives for the end of a reply.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Ending {
+    /// The model had no more to say.
+    Whole,
+    /// It is as long as it may be.
+    TooLong,
+    /// They do not answer to that.
+    Refused,
+    /// Something went wrong where the model is.
+    BrokeOff,
+}
+
 pub struct Endpoint {
     http: Http,
     provider: Provider,
     model: String,
     /// The model as the settings name it, `vendor:model`.
     name: String,
+    /// As the settings have it.
     address: String,
     url: String,
     headers: Vec<(&'static str, String)>,
@@ -74,6 +88,12 @@ impl Endpoint {
         self
     }
 
+    /// Asked there, and not behind the address that the user knows.
+    pub fn asked_at(self, url: String) -> Endpoint {
+        Endpoint { url, ..self }
+    }
+
+    /// Whether `[DONE]` stood at the end is in `timing`.
     pub fn events<'a, P: Serialize>(
         &'a self,
         payload: &'a P,
@@ -85,7 +105,7 @@ impl Endpoint {
             }
             let request = Request { url: &self.url, headers: &self.headers, payload, timeout: None };
             for await event in self.http.events(request, timing) {
-                yield event.map_err(|e| self.failed(e))?;
+                yield event.map_err(|e| self.failed(e, timing.first_token().is_some()))?;
             }
         }
     }
@@ -101,17 +121,50 @@ impl Endpoint {
             payload,
             timeout: None,
         };
-        self.http.post_json(request).await.map_err(|e| self.failed(e))
+        self.http.post_json(request).await.map_err(|e| self.failed(e, false))
     }
 
-    /// Of a reply that ended before they said that it was over.
+    /// Of a reply that ended before they said that it was over. Its whole lines count, and
+    /// whoever asked goes on from there, as after a connection that was lost.
     pub fn broke_off(&self, message: impl AsRef<str>) -> ModelError {
-        ModelError::other(message).means(Trouble::BrokeOff { of: self.whose() })
+        ModelError::network(message).means(Trouble::BrokeOff { of: self.whose() })
     }
 
-    /// With what is known of it besides its words.
-    fn failed(&self, e: HttpError) -> ModelError {
+    /// Nothing more came, and nothing said that this was all.
+    pub fn ended_too_early(&self) -> ModelError {
+        self.broke_off(format!("{}: the stream ended too early", self.whose()))
+    }
+
+    /// They do not answer to that, and this is their word for it.
+    pub fn refused(&self, word: &str) -> ModelError {
+        ModelError::refused(Some(&format!("{}: {}", self.whose(), shown(word))))
+    }
+
+    /// What a reply is that ended with this word of theirs. An error: it is not whole.
+    pub fn ended(&self, ending: Ending, word: &str, timing: &StreamTiming) -> Result<(), ModelError> {
+        match ending {
+            Ending::Whole => Ok(()),
+            Ending::TooLong => {
+                timing.truncated.set(true);
+                Ok(())
+            }
+            Ending::Refused => Err(self.refused(word)),
+            Ending::BrokeOff => {
+                let why = format!("{}: the reply ended with {}", self.whose(), shown(word));
+                Err(self.broke_off(why))
+            }
+        }
+    }
+
+    /// With what is known of it besides its words. `has_begun`: they had written something
+    /// by then.
+    fn failed(&self, e: HttpError, has_begun: bool) -> ModelError {
         let trouble = match e.problem {
+            Problem::Network | Problem::TimedOut if has_begun => return self.broke_off(e.to_string()),
+            Problem::TimedOut => Some(Trouble::Slow {
+                of: self.whose(),
+                minutes: Http::patience(&self.url).as_secs().div_ceil(60),
+            }),
             Problem::Unreachable => Some(self.provider.away(&self.address)),
             // A page of a website, or a list of something.
             Problem::Unusable if self.is_where_they_say() => Some(self.bad_address()),
@@ -201,6 +254,12 @@ pub fn told(error: &Value) -> String {
     prefix(&error_text(error.to_string().as_bytes()), MAX_ERROR).to_owned()
 }
 
+/// Their word for the end of a reply. Until there is one some write nothing there, and
+/// some an empty text.
+pub fn reason(word: &Value) -> Option<&str> {
+    word.as_str().filter(|word| !word.is_empty())
+}
+
 /// Keeps a token count when `usage` has one. Some services tell it in parts.
 pub fn count(tokens: &Cell<Option<u64>>, usage: &Value, parts: &[&str]) {
     let parts = parts.iter().filter_map(|part| usage[part].as_u64());
@@ -211,42 +270,101 @@ pub fn count(tokens: &Cell<Option<u64>>, usage: &Value, parts: &[&str]) {
 
 #[cfg(test)]
 mod tests {
-    use dardo_http::testing::StubServer;
+    use std::time::Duration;
+
+    use dardo_http::testing::{Answer, StubServer};
     use dardo_providers::find;
+    use futures_util::future::join;
     use serde_json::json;
 
     use super::*;
-    use crate::testing::{events, lines, made, reply_to};
+    use crate::testing::{lines, made, reply_to, stand_still, unended, until};
 
-    /// Of each protocol that says when a reply is over.
+    /// Of each protocol. Whoever asked goes on from what it wrote until then.
     #[tokio::test]
     async fn a_reply_without_its_end_has_broken_off() {
         let delta = json!({"type": "text_delta", "text": "wait"});
-        for (spec, key, of, half) in [
+        for (spec, key, of, piece, body) in [
             (
                 "anthropic:m",
                 "ANTHROPIC_API_KEY",
                 "Anthropic",
-                events(&[json!({"type": "content_block_delta", "delta": delta})]),
+                json!({"type": "content_block_delta", "delta": delta}),
+                unended as fn(&[Value]) -> Answer,
             ),
             (
                 "openai:m",
                 "OPENAI_API_KEY",
                 "OpenAI",
-                events(&[json!({"type": "response.output_text.delta", "delta": "wait"})]),
+                json!({"type": "response.output_text.delta", "delta": "wait"}),
+                unended,
             ),
             (
                 "ollama:m",
                 "OLLAMA_API_KEY",
                 "Ollama",
-                lines(&[json!({"message": {"content": "wait"}, "done": false})]),
+                json!({"message": {"content": "wait"}, "done": false}),
+                lines,
+            ),
+            (
+                "groq:m",
+                "GROQ_API_KEY",
+                "Groq",
+                json!({"choices": [{"delta": {"content": "wait"}}]}),
+                unended,
+            ),
+            (
+                "gemini:m",
+                "GEMINI_API_KEY",
+                "Gemini",
+                json!({"candidates": [{"content": {"parts": [{"text": "wait"}]}}]}),
+                unended,
             ),
         ] {
-            let server = StubServer::start([half]);
-            let model = made(spec, server.url("/v1"), &[(key, "k")]);
-            let e = reply_to(&*model, "go", &[], &StreamTiming::start()).await.unwrap_err();
-            assert_eq!(e.trouble, Some(Trouble::BrokeOff { of }), "{e}");
-            assert_eq!(e.cause, Cause::Other, "nobody asks again by itself");
+            let half = body(&[piece]);
+            // The body ends well, or in the middle, or before the first word.
+            for answer in [half.clone(), half.breaks(), body(&[])] {
+                let server = StubServer::start([answer]);
+                let model = made(spec, server.url("/v1"), &[(key, "k")]);
+                let e = reply_to(&*model, "go", &[], &StreamTiming::start()).await.unwrap_err();
+                assert_eq!(
+                    (e.cause, &e.trouble),
+                    (Cause::Network, &Some(Trouble::BrokeOff { of })),
+                    "{e}"
+                );
+            }
+        }
+    }
+
+    /// Their connection is fine, and they do not read that they have to look at it.
+    #[tokio::test(start_paused = true)]
+    async fn whoever_says_nothing_for_long_is_slow_and_has_broken_off_if_it_had_begun() {
+        let piece = json!({"choices": [{"delta": {"content": "wait"}}]});
+        let of = "vLLM";
+        for (answer, has_begun, cause, trouble) in [
+            (
+                Answer::ok("").after(Duration::from_secs(60)),
+                false,
+                Cause::TimedOut,
+                Trouble::Slow { of, minutes: 5 },
+            ),
+            (
+                unended(&[piece]).stands_still(),
+                true,
+                Cause::Network,
+                Trouble::BrokeOff { of },
+            ),
+        ] {
+            let (server, clock) = (StubServer::start([answer]), stand_still());
+            let (model, timing) = (made("vllm:m", server.url("/v1"), &[]), StreamTiming::start());
+            let time_passes = async {
+                let is_asked = || server.requests().len() == 1 && timing.first_token().is_some() == has_begun;
+                until("it has all that comes", is_asked).await;
+                drop(clock);
+            };
+            let (reply, ()) = join(reply_to(&*model, "go", &[], &timing), time_passes).await;
+            let e = reply.unwrap_err();
+            assert_eq!((e.cause, e.trouble), (cause, Some(trouble)));
         }
     }
 
@@ -264,7 +382,7 @@ mod tests {
         };
         let trouble = |address, e: HttpError| {
             let groq = groq(address);
-            groq.explain(groq.failed(e)).trouble
+            groq.explain(groq.failed(e, false)).trouble
         };
         let status = Problem::Status {
             code: 404,
@@ -290,17 +408,45 @@ mod tests {
         let away = HttpError::new(Problem::Unreachable, "there could not be reached");
         let connection = Trouble::Unreached { of: "Groq" };
         assert_eq!(trouble(Some(address), away), Some(connection));
+        let late = HttpError::new(Problem::TimedOut, "there did not answer in time");
+        let slow = Trouble::Slow { of: "Groq", minutes: 1 };
+        assert_eq!(trouble(Some(address), late), Some(slow));
     }
 
-    #[test]
-    fn how_long_to_wait_is_in_whole_seconds() {
+    /// At its own address.
+    fn groq() -> Endpoint {
         let provider = find("groq").unwrap();
         let access = Access {
             address: provider.address().unwrap().into(),
             key: Ok(Some("k")),
             choose_in: Where::Here,
         };
-        let groq = Endpoint::new(&Http::new(), provider, "m", access, "/chat/completions");
+        Endpoint::new(&Http::new(), provider, "m", access, "/chat/completions")
+    }
+
+    #[test]
+    fn their_word_for_the_end_of_a_reply_is_for_the_log() {
+        let timing = StreamTiming::start();
+        for (ending, word, says) in [
+            (Ending::Whole, "stop", None),
+            (Ending::TooLong, "length", None),
+            (
+                Ending::Refused,
+                "content_filter",
+                Some("The model gave no answer: Groq: content_filter"),
+            ),
+            (Ending::BrokeOff, "abort", Some("Groq: the reply ended with abort")),
+        ] {
+            timing.truncated.set(false);
+            let why = groq().ended(ending, word, &timing).err().map(|e| e.to_string());
+            assert_eq!(why.as_deref(), says, "{word}");
+            assert_eq!(timing.truncated.get(), ending == Ending::TooLong, "{word}");
+        }
+    }
+
+    #[test]
+    fn how_long_to_wait_is_in_whole_seconds() {
+        let groq = groq();
         for (retry_after, wait) in [(Some(61.2), Some(62)), (Some(0.0), Some(0)), (None, None)] {
             let e = groq.explain(ModelError::status(429, retry_after, "HTTP 429 from there: slow down"));
             assert_eq!(e.trouble, Some(Trouble::NoMore { of: "Groq", wait }));

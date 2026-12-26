@@ -17,10 +17,12 @@ use serde_json::{Map, Value, json};
 
 use crate::endpoint::{Endpoint, count};
 use crate::manners::{Manner, Manners};
-use crate::prompt::{said, system, written};
+use crate::prompt::{said, system, with_at_most, written};
 
 /// Goes with every request.
 pub const VERSION: (&str, &str) = ("anthropic-version", "2026-10-21");
+/// A reply ends for this reason when the model can hold no more, however short it is.
+const IS_FULL: &str = "model_context_window_exceeded";
 
 pub struct Anthropic {
     model: String,
@@ -40,16 +42,22 @@ impl Anthropic {
 
     fn ask<'a>(&'a self, turn: Turn<'a>, manner: Manner) -> impl Stream<Item = Result<String, ModelError>> + 'a {
         try_stream! {
+            let messages = with_at_most(turn.messages, manner.pictures);
             let body = Body {
                 model: &self.model,
                 max_tokens: manner.max_tokens,
-                messages: written(said(turn.messages), Content::new),
+                messages: written(said(&messages), Content::new),
                 stream: true,
-                system: instructions(system(turn.messages), manner.mark()),
+                system: instructions(system(&messages), manner.mark()),
                 rest: manner.fields,
             };
             for await event in self.endpoint.events(&body, turn.timing) {
-                match read(&event?, turn.timing)? {
+                let event = event?;
+                // Not in `read`: Claude Code makes room by itself, and stays as it is.
+                if event["delta"]["stop_reason"] == IS_FULL {
+                    turn.timing.truncated.set(true);
+                }
+                match read(&event, turn.timing)? {
                     Said::Text(text) => {
                         turn.timing.mark_token();
                         yield text;
@@ -73,7 +81,7 @@ impl Model for Anthropic {
 
     fn stream<'a>(&'a self, turn: Turn<'a>) -> LocalBoxStream<'a, Result<String, ModelError>> {
         let request = move |manner| self.ask(turn, manner);
-        Box::pin(self.endpoint.explained(self.manners.ask(turn.max_tokens, request)))
+        Box::pin(self.endpoint.explained(self.manners.ask(turn, request)))
     }
 }
 
@@ -341,6 +349,24 @@ mod tests {
         assert_eq!(reply.unwrap(), "click 1 2\n");
         assert_eq!(counted(&timing), (Some(3412), Some(3000), Some(4)));
         assert!(timing.truncated.get() && timing.first_token().is_some() && timing.done().is_some());
+    }
+
+    #[tokio::test]
+    async fn the_reason_of_its_end_says_whether_a_reply_was_cut() {
+        for (reason, is_cut) in [
+            ("end_turn", false),
+            ("stop_sequence", false),
+            ("max_tokens", true),
+            ("model_context_window_exceeded", true),
+        ] {
+            let (reply, timing) = reply(&[
+                text(json!("click 640 4")),
+                json!({"type": "message_delta", "delta": {"stop_reason": reason}}),
+                json!({"type": "message_stop"}),
+            ])
+            .await;
+            assert_eq!((reply.is_ok(), timing.truncated.get()), (true, is_cut), "{reason}");
+        }
     }
 
     #[tokio::test]

@@ -34,6 +34,15 @@ const SURELY_DONE: f64 = 0.8;
 pub(super) const CUT_OFF: &str =
     "The connection was lost, and your last reply broke off there. Go on from what the screen shows.";
 
+/// How a reply ended of which lines have run.
+pub(super) enum End {
+    Whole,
+    /// The internet went in the middle of it.
+    Offline,
+    /// It broke off with this error, while there was internet.
+    BrokeOff(ModelError),
+}
+
 /// Why a turn ended before its reply did.
 pub(super) enum Cut {
     /// The screen already showed the task complete.
@@ -49,9 +58,8 @@ struct Extras {
 }
 
 impl Planner {
-    /// Ask the model for its next lines and run them as they come. The answer
-    /// is whether the reply came to its end: the connection may before.
-    pub(super) async fn ask(&self, n: u32, frames: &[Rc<Frame>], maybe_done: bool) -> Result<bool, Cut> {
+    /// Ask the model for its next lines and run them as they come.
+    pub(super) async fn ask(&self, n: u32, frames: &[Rc<Frame>], maybe_done: bool) -> Result<End, Cut> {
         let (runner, frame) = (&self.runner, &frames[frames.len() - 1]);
         runner.new_turn(frame).await;
         let asked = self.parts().clock.now();
@@ -94,7 +102,7 @@ impl Planner {
             runner.story.put_back(extras.news);
             runner.zooms.borrow_mut().splice(..0, extras.zooms);
         }
-        ended.map(|(is_whole, ())| is_whole)
+        ended.map(|(end, ())| end)
     }
 
     fn messages(&self, n: u32, frames: &[Rc<Frame>], extras: &Extras) -> [Message; 2] {
@@ -154,8 +162,7 @@ impl Planner {
         ]
     }
 
-    /// Hand over each line as soon as the model finished writing it. The answer
-    /// is that of [`Self::ask`].
+    /// Hand over each line as soon as the model finished writing it.
     async fn read(
         &self,
         messages: &[Message],
@@ -163,7 +170,7 @@ impl Planner {
         asked: f64,
         queue: UnboundedSender<Step>,
         lines: &Cell<usize>,
-    ) -> Result<bool, ModelError> {
+    ) -> Result<End, ModelError> {
         let (
             runner,
             Parts {
@@ -199,7 +206,7 @@ impl Planner {
         let elements = table.as_ref().map(|table| &table.elements);
         let mut reply = Reply::new(frame, elements, settings, &runner.story, &**journal);
         let mut stream = self.minds.model.stream(turn);
-        let (online, mut is_whole) = (&self.minds.online, true);
+        let (online, mut end) = (&self.minds.online, End::Whole);
         loop {
             let Ok(piece) = unless(runner.halt.asked(), unless(online.goes(), stream.next())).await else {
                 break;
@@ -216,7 +223,10 @@ impl Planner {
                 // What it wrote until then has its effect.
                 Some(Err(error)) if lines.get() > 0 && (error.cause == Cause::Network || !online.is()) => {
                     runner.story.tell(CUT_OFF);
-                    is_whole = false;
+                    end = match online.is() {
+                        true => End::BrokeOff(error),
+                        false => End::Offline,
+                    };
                     break;
                 }
                 Some(piece) => hand_over(reply.feed(&piece?, now)),
@@ -231,7 +241,7 @@ impl Planner {
                 "output_tokens": timing.output_tokens.get(),
             }),
         );
-        Ok(is_whole)
+        Ok(end)
     }
 }
 
