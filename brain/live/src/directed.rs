@@ -34,7 +34,7 @@ pub async fn directs(mut director: Box<dyn Director>, keeper: Rc<Keeper>, desk: 
                     refused: &question.refused,
                     finished: question.finished,
                 });
-                // They stop everything, or all their words go to one hand: then the rest of it is for nobody.
+                // They stop everything, or are asked about anew: then the rest of it is for nobody.
                 let _ = unless(keeper.needs_no_answer(), passes_on(answer, &keeper)).await;
             }
         }

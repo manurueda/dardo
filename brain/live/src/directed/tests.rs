@@ -295,23 +295,18 @@ async fn they_wait_no_longer_for_one_that_does_not_get_warm() {
 
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn an_answer_that_nobody_needs_any_more_is_dropped_and_what_they_say_next_is_asked_about() {
-    for (is_stopped, next) in [(true, vec![3, 4]), (false, vec![1, 2, 3, 4])] {
-        let call = Call::asked().await;
-        match is_stopped {
-            true => call.keeper.stops(),
-            false => drop(call.keeper.goes_whole("Open the mail. And the notes.".into())),
-        }
-        call.director.says(Ok(opens(2, "the notes")));
-        moment().await;
-        assert!(!call.director.is_heard());
-        let is_there = call.keeper.shown().iter().any(|shown| shown.words == "open the notes");
-        assert!(!is_there, "that line came too late");
+    let call = Call::asked().await;
+    call.keeper.stops();
+    call.director.says(Ok(opens(2, "the notes")));
+    moment().await;
+    assert!(!call.director.is_heard());
+    let is_there = call.keeper.shown().iter().any(|shown| shown.words == "open the notes");
+    assert!(!is_there, "that line came too late");
 
-        call.orders("Open the photos.");
-        call.says("And the calendar.");
-        moment().await;
-        assert_eq!(call.director.asked_about(), [vec![1, 2], next]);
-    }
+    call.orders("Open the photos.");
+    call.says("And the calendar.");
+    moment().await;
+    assert_eq!(call.director.asked_about(), [[1, 2], [3, 4]]);
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
