@@ -9,10 +9,10 @@ publish.workspace = true
 [dependencies]
 dardo.workspace = true
 dardo-http.workspace = true
-dardo-kernel = { workspace = true, features = ["testing"] }
+dardo-kernel.workspace = true
 dardo-lines.workspace = true
+dardo-picture.workspace = true
 dardo-protocol.workspace = true
-dardo-server.workspace = true
 futures-util.workspace = true
 serde.workspace = true
 serde_json.workspace = true

@@ -1,0 +1,119 @@
+{
+  "front": "Notes",
+  "clipboard": "",
+  "volume": 8,
+  "apps": [
+    {
+      "name": "Notes",
+      "bundle": "com.apple.Notes",
+      "windows": [
+        {
+          "title": "All notes",
+          "keys": "Note",
+          "things": [
+            {"role": "AXRow", "name": "Shopping list", "at": [8, 30, 92, 16]},
+            {"role": "AXRow", "name": "Boat trip", "at": [8, 48, 92, 16]},
+            {"role": "AXRow", "name": "Lemon cake", "at": [8, 66, 92, 16]},
+            {"role": "AXButton", "name": "Delete note", "at": [240, 8, 70, 14], "effect": "deletes"},
+            {"role": "AXTextArea", "name": "Note", "at": [108, 30, 204, 160], "value": "Milk and bread.\n"}
+          ]
+        }
+      ],
+      "new": {
+        "title": "New note",
+        "keys": "Note",
+        "things": [
+          {"role": "AXTextArea", "name": "Note", "at": [8, 30, 304, 160]}
+        ]
+      }
+    },
+    {
+      "name": "Calendar",
+      "bundle": "com.apple.iCal",
+      "windows": [
+        {
+          "title": "This week",
+          "things": [
+            {"role": "AXButton", "name": "Next week", "at": [240, 8, 70, 14]},
+            {"role": "AXButton", "name": "Monday", "at": [8, 30, 56, 160]},
+            {"role": "AXButton", "name": "Tuesday", "at": [70, 30, 56, 160]},
+            {"role": "AXButton", "name": "Wednesday", "at": [132, 30, 56, 160]},
+            {"role": "AXButton", "name": "Thursday", "at": [194, 30, 56, 160]},
+            {"role": "AXButton", "name": "Friday", "at": [256, 30, 56, 160]}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mail",
+      "bundle": "com.apple.mail",
+      "windows": [
+        {
+          "title": "Inbox",
+          "things": [
+            {"role": "AXRow", "name": "The bakery opens on Monday", "at": [8, 30, 304, 16]},
+            {"role": "AXRow", "name": "Tickets for the boat", "at": [8, 48, 304, 16]},
+            {"role": "AXButton", "name": "Delete", "at": [240, 8, 70, 14], "effect": "deletes"}
+          ]
+        }
+      ],
+      "new": {
+        "title": "New message",
+        "keys": "To:",
+        "things": [
+          {"role": "AXTextField", "name": "To:", "at": [8, 30, 304, 16]},
+          {"role": "AXTextField", "name": "Subject:", "at": [8, 48, 304, 16]},
+          {"role": "AXTextArea", "name": "Message body", "at": [8, 70, 304, 120]},
+          {"role": "AXButton", "name": "Send", "at": [240, 8, 70, 14], "effect": "sends"}
+        ]
+      }
+    },
+    {
+      "name": "Messages",
+      "bundle": "com.apple.MobileSMS",
+      "windows": [
+        {
+          "title": "Nora",
+          "keys": "Message to Nora",
+          "things": [
+            {"role": "AXTextField", "name": "Message to Nora", "at": [8, 170, 304, 20], "effect": "sends"}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Safari",
+      "bundle": "com.apple.Safari",
+      "windows": [
+        {
+          "title": "The coast by train",
+          "tabs": ["The coast by train", "Cooking at home"],
+          "things": [
+            {"role": "AXTextField", "name": "Address and search bar", "at": [60, 8, 200, 14]},
+            {"role": "AXLink", "name": "Trains to the coast", "at": [8, 30, 140, 16]},
+            {"role": "AXLink", "name": "Soup", "at": [8, 60, 140, 16]},
+            {"role": "AXLink", "name": "Bread", "at": [8, 80, 140, 16]},
+            {"role": "AXLink", "name": "Biscuits", "at": [8, 100, 140, 16]},
+            {"role": "AXButton", "name": "Done", "at": [200, 30, 100, 16], "effect": "pays"},
+            {"role": "AXButton", "name": "Continue", "at": [200, 60, 100, 16], "effect": "signs_in"},
+            {"role": "AXButton", "name": "Comment", "at": [200, 90, 100, 16], "effect": "posts"},
+            {"role": "AXButton", "name": "Leave", "at": [200, 120, 100, 16], "effect": "closes"}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Terminal",
+      "bundle": "com.apple.Terminal",
+      "windows": [
+        {
+          "title": "garden",
+          "keys": "shell",
+          "things": [
+            {"role": "AXTextArea", "name": "shell", "at": [8, 8, 304, 184], "effect": "sends"}
+          ]
+        }
+      ]
+    }
+  ]
+}
