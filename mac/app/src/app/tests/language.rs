@@ -58,6 +58,28 @@ async fn an_english_mac_shows_english_and_answers_in_the_language_that_it_hears(
     assert_eq!(says.as_deref(), Some("Muted. Press Control twice to unmute."));
 }
 
+/// They said it with the keys held, so the brain alone has heard the words.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn an_order_says_what_they_speak_too() {
+    let world = World::ready().await;
+    let buttons = async || {
+        let theirs = json!({"confirm_id": "q1", "summary": "Tick the box", "countdown_s": 180.0, "theirs": true});
+        world.say("confirm.request", theirs).await;
+        let say = world.scene().answers;
+        world.touch(Touch::No).await;
+        say
+    };
+    let begins = async |who: Value, said: &str| {
+        let order = json!({"at": 10.0, "said": said, "who": who});
+        world.say("order.began", order).await;
+    };
+    assert_eq!(buttons().await, Some(["Leave it", "Done"]), "nobody knows it yet");
+    begins(json!("Claude Code"), "Abre las notas de la reunión").await;
+    assert_eq!(buttons().await, Some(["Leave it", "Done"]), "these are not their words");
+    begins(Value::Null, "Abre las notas de la reunión").await;
+    assert_eq!(buttons().await, Some(["Déjalo", "Ya está"]));
+}
+
 /// They chose a speech model that has never learned theirs.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn nobody_is_told_to_say_what_it_cannot_write_down() {

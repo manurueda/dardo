@@ -52,8 +52,10 @@ impl App {
             Told::Ran(line) => self.did(Did::Ran(&line.verb)),
             Told::Began(order) => {
                 // What they say themselves they see as they say it.
-                if order.who.is_some() {
-                    stage.transcript(&words::asks(&order, self.view.shown_in), now());
+                match order.who {
+                    Some(_) => stage.transcript(&words::asks(&order, self.view.shown_in), now()),
+                    // Nobody else tells the app what they said with the keys held.
+                    None => self.tongue.hears(&order.said),
                 }
                 self.orders.begin(order);
             }
