@@ -66,7 +66,7 @@ Voici ce qui vous attend.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/fr/list-dark.webp"><img src="../../assets/readme/fr/list-light.webp" alt="Demandez trois choses. Il fait les trois." width="830"></picture>
 
-Elles apparaissent dans une liste, où elles sont rayées une à une. Demandez-en une autre pendant qu’il travaille, et elle s’ajoute aux autres. Si vous l’arrêtez, dites « continue », et il reprend là où il en était.
+En haut de l’écran, une barre dit laquelle est en cours, et un clic dessus montre toute la liste. Demandez-en une autre pendant qu’il travaille, et elle s’ajoute aux autres. Si vous l’arrêtez, dites « continue », et il reprend là où il en était.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/fr/write-dark.webp"><img src="../../assets/readme/fr/write-light.webp" alt="Vous parlez. Il écrit." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/fr/mouse-dark.webp"><img src="../../assets/readme/fr/mouse-light.webp" alt="Il travaille. La souris reste à vous." width="410"></picture>
 

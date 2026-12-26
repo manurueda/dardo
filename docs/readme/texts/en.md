@@ -211,6 +211,9 @@ Copy the total to the budget
 ## list.three
 Send it to Ana
 
+## list.step
+2 of 3
+
 ## sheet.name
 Budget 2027
 
@@ -233,7 +236,7 @@ Travel
 Photos
 
 ## list.text
-They come up as a list and get crossed off. Say another one while it works, and it joins them. Stop it, and “go on” takes up where it was.
+A bar at the top of the screen shows the one it is at, and one click on it shows the whole list. Say another one while it works, and it joins them. Stop it, and “go on” takes up where it was.
 
 ## write.title
 You talk.<br>It types.

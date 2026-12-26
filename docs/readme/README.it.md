@@ -66,7 +66,7 @@ Ecco che cosa ti porti a casa.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/list-dark.webp"><img src="../../assets/readme/it/list-light.webp" alt="Chiedigli tre cose. Le fa tutte e tre." width="830"></picture>
 
-Compaiono in una lista e vengono spuntate una a una. Chiedigliene un’altra mentre lavora, e si aggiunge alle altre. Se lo fermi, di’ «continua», e riprende da dove era rimasto.
+Una barra in alto sullo schermo dice a quale è arrivato, e con un clic si vede tutta la lista. Chiedigliene un’altra mentre lavora, e si aggiunge alle altre. Se lo fermi, di’ «continua», e riprende da dove era rimasto.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/write-dark.webp"><img src="../../assets/readme/it/write-light.webp" alt="Tu parli. Lui scrive." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/mouse-dark.webp"><img src="../../assets/readme/it/mouse-light.webp" alt="Lui lavora. Il mouse resta tuo." width="410"></picture>
 

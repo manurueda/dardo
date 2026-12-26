@@ -66,7 +66,7 @@ Esto es lo que te llevas.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/list-dark.webp"><img src="../../assets/readme/es/list-light.webp" alt="Pídele tres cosas. Hace las tres." width="830"></picture>
 
-Salen en una lista y se van tachando. Dile otra mientras trabaja y se añade a las demás. Si lo paras, con «sigue» lo retoma donde estaba.
+Una barra arriba en la pantalla dice por cuál va, y con un clic ves la lista entera. Dile otra mientras trabaja y se añade a las demás. Si lo paras, con «sigue» lo retoma donde estaba.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/write-dark.webp"><img src="../../assets/readme/es/write-light.webp" alt="Tú hablas. Él escribe." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/mouse-dark.webp"><img src="../../assets/readme/es/mouse-light.webp" alt="Trabaja. El ratón es tuyo." width="410"></picture>
 

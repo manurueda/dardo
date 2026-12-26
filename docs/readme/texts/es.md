@@ -211,6 +211,9 @@ Copia el total al presupuesto
 ## list.three
 Envíaselo a Ana
 
+## list.step
+2 de 3
+
 ## sheet.name
 Presupuesto 2027
 
@@ -233,7 +236,7 @@ Viajes
 Fotos
 
 ## list.text
-Salen en una lista y se van tachando. Dile otra mientras trabaja y se añade a las demás. Si lo paras, con «sigue» lo retoma donde estaba.
+Una barra arriba en la pantalla dice por cuál va, y con un clic ves la lista entera. Dile otra mientras trabaja y se añade a las demás. Si lo paras, con «sigue» lo retoma donde estaba.
 
 ## write.title
 Tú hablas.<br>Él escribe.

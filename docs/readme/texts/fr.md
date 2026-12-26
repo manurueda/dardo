@@ -211,6 +211,9 @@ Copier le total dans le budget
 ## list.three
 L’envoyer à Ana
 
+## list.step
+2 sur 3
+
 ## sheet.name
 Budget 2027
 
@@ -233,7 +236,7 @@ Déplacements
 Photos
 
 ## list.text
-Elles apparaissent dans une liste, où elles sont rayées une à une. Demandez-en une autre pendant qu’il travaille, et elle s’ajoute aux autres. Si vous l’arrêtez, dites « continue », et il reprend là où il en était.
+En haut de l’écran, une barre dit laquelle est en cours, et un clic dessus montre toute la liste. Demandez-en une autre pendant qu’il travaille, et elle s’ajoute aux autres. Si vous l’arrêtez, dites « continue », et il reprend là où il en était.
 
 ## write.title
 Vous parlez.<br>Il écrit.

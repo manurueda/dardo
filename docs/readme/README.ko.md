@@ -66,7 +66,7 @@ Dardo에는 크레딧이 없어요. 그리고 마우스를 맡기기 전에, 코
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/list-dark.webp"><img src="../../assets/readme/ko/list-light.webp" alt="세 가지를 부탁하면 세 가지를 다 해요." width="830"></picture>
 
-부탁한 일은 목록으로 뜨고, 끝나면 줄이 그어져요. 일하는 동안 하나 더 말하면 그것도 목록에 들어가요. 멈췄다가 “계속해 줘”라고 하면 하던 데서부터 이어서 해요.
+화면 위쪽 막대에 지금 하는 일이 뜨고, 누르면 전체 목록이 보여요. 일하는 동안 하나 더 말하면 그것도 목록에 들어가요. 멈췄다가 “계속해 줘”라고 하면 하던 데서부터 이어서 해요.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/write-dark.webp"><img src="../../assets/readme/ko/write-light.webp" alt="말은 내가 하고 글은 Dardo가 써요." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/mouse-dark.webp"><img src="../../assets/readme/ko/mouse-light.webp" alt="일은 Dardo가 하고 마우스는 내가 써요." width="410"></picture>
 

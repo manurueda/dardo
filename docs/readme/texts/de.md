@@ -211,6 +211,9 @@ Kopier die Summe ins Budget
 ## list.three
 Schick es Ana
 
+## list.step
+2 von 3
+
 ## sheet.name
 Budget 2027
 
@@ -233,7 +236,7 @@ Reisen
 Fotos
 
 ## list.text
-Sie erscheinen als Liste und werden abgehakt. Sag noch etwas, während Dardo arbeitet, und es kommt dazu. Stoppst du ihn, genügt „weiter“, und er macht da weiter, wo er war.
+Eine Leiste oben am Bildschirm zeigt, was gerade dran ist, und ein Klick darauf die ganze Liste. Sag noch etwas, während Dardo arbeitet, und es kommt dazu. Stoppst du ihn, genügt „weiter“, und er macht da weiter, wo er war.
 
 ## write.title
 Du redest.<br>Dardo tippt.

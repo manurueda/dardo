@@ -8,7 +8,7 @@ const budget = () => {
   const line = (name, a, b, kind = '') => [cell(name, kind), cell(a, 'number ' + kind), cell(b, 'number ' + kind)];
   const lines = [line('', t('sheet.january'), t('sheet.february'), 'head'), line(t('sheet.rent'), number(1200), number(1200)), line(t('sheet.printing'), '482', '310', ''), line(t('sheet.travel'), '640', '525'), line(t('sheet.photos'), '350', '350')];
   lines[2][1] = `<div class="number lit" data-id="printing">482</div>`;
-  return app(t('sheet.name'), [60, 244, 640, 540], rows(lines.flat(), '1.3fr 1fr 1fr'));
+  return app(t('sheet.name'), [40, 244, 640, 540], rows(lines.flat(), '1.05fr .85fr 1.2fr'));
 };
 const chat = ([x, y, wide, high], typed, sent) => app(t('chat.name'), [x, y, wide, high], `<div style="display:flex;flex-direction:column;justify-content:flex-end;gap:12px;height:${high - 52}px;padding:0 30px 26px">
   <div class="bubble">${t('chat.table')}</div><div class="bubble">${t('chat.close')}</div>${sent ? `<div class="bubble" style="background:var(--blue);color:#fff;align-self:flex-end">${sent}</div>` : ''}
@@ -28,7 +28,7 @@ const shop = () => app(t('shop.name'), [90, 236, 780, 760], `<div class="inside"
     <div class="line" style="border:0;align-items:center"><span class="button" data-id="pay" style="margin:0">${t('shop.pay')}</span><span>${t('shop.total')} <b style="font-size:29px;margin-left:16px">${t('shop.price')}</b></span></div></div>`) + pays();
 
 const CARDS = [
-  () => card('list', budget() + list(470, 470, [['done', t('list.one')], ['now', t('list.two')], ['', t('list.three')]]) + dardo('printing')),
+  () => card('list', budget() + work(470, 292, t('sheet.name'), t('list.step'), [['done', t('list.one')], ['now', t('list.two')], ['', t('list.three')]]) + dardo('printing')),
 
   () => card('pay', shop(), 'tall'),
 

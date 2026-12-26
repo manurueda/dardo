@@ -211,6 +211,9 @@ Copiare il totale nel budget
 ## list.three
 Mandarlo ad Ana
 
+## list.step
+2 di 3
+
 ## sheet.name
 Budget 2027
 
@@ -233,7 +236,7 @@ Viaggi
 Foto
 
 ## list.text
-Compaiono in una lista e vengono spuntate una a una. Chiedigliene un’altra mentre lavora, e si aggiunge alle altre. Se lo fermi, di’ «continua», e riprende da dove era rimasto.
+Una barra in alto sullo schermo dice a quale è arrivato, e con un clic si vede tutta la lista. Chiedigliene un’altra mentre lavora, e si aggiunge alle altre. Se lo fermi, di’ «continua», e riprende da dove era rimasto.
 
 ## write.title
 Tu parli.<br>Lui scrive.

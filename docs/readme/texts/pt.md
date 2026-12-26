@@ -211,6 +211,9 @@ Copia o total para o orçamento
 ## list.three
 Manda para a Ana
 
+## list.step
+2 de 3
+
 ## sheet.name
 Orçamento 2027
 
@@ -233,7 +236,7 @@ Viagens
 Fotos
 
 ## list.text
-Elas aparecem em uma lista e vão sendo riscadas. Diga mais uma enquanto ele trabalha, e ela se junta às outras. Se você parar o Dardo, é só dizer “continua” que ele retoma de onde estava.
+Uma barra no alto da tela mostra em qual ele está, e com um clique você vê a lista toda. Diga mais uma enquanto ele trabalha, e ela se junta às outras. Se você parar o Dardo, é só dizer “continua” que ele retoma de onde estava.
 
 ## write.title
 Você fala.<br>Ele digita.

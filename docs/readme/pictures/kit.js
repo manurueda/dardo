@@ -71,4 +71,13 @@ const settle = () => {
 const app = (name, [x, y, wide, high], inner) => `<div class="window" style="left:${x}px;top:${y}px;width:${wide}px;height:${high}px"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><b>${name}</b></div>${inner}</div>`;
 const CHECK = svg(27, 27, '0 0 24 24', '<path d="M5 12.500l4.500 4.500L19 7.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>');
 const NOW = svg(27, 27, '1 1 28 28', `<path d="${BODY}" fill="#3F7BFF"/><path d="${NEEDLE}" fill="#fff"/>`);
-const list = (x, y, tasks) => `<div class="glass list" data-fits style="left:${x}px;top:${y}px">${tasks.map(([state, text]) => `<div class="task ${state}">${{ done: CHECK, now: NOW }[state] || '<i></i>'}<span>${text}</span></div>`).join('')}</div>`;
+const task = ([state, text]) => `<div class="task ${state}">${{ done: CHECK, now: NOW }[state] || '<i></i>'}<span>${text}</span></div>`;
+/** What is long: a bar with the task that it is at, its light as far along the edge as all of it has come, and under that the list. */
+const work = (x, y, what, step, tasks) => {
+  const share = (tasks.findIndex(([state]) => state === 'now') + .5) / tasks.length, around = 34 * Math.PI;
+  const circle = (more) => `<circle cx="20" cy="20" r="17" stroke-width="3" ${more}/>`;
+  const ring = circle('stroke="var(--quiet)" stroke-opacity=".5"') + circle(`stroke="#4ba8ff" stroke-linecap="round" stroke-dasharray="${around * share} ${around}" transform="rotate(-90 20 20)"`);
+  const dart = `<g transform="translate(12.200 12.200) scale(.62)"><path d="${BODY}" fill="#4592ff"/><path d="${NEEDLE}" fill="#fff"/></g>`;
+  return `<div class="at work" data-fits style="left:${x}px;top:${y}px"><div class="glass step">${svg(40, 40, '0 0 40 40', ring + dart)}<b>${what}</b><span>${step}</span><i style="right:${100 * (1 - share)}%"><u style="width:${100 / share}%"></u></i></div>
+    <div class="glass list">${tasks.map(task).join('')}</div></div>`;
+};

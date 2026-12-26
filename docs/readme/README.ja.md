@@ -66,7 +66,7 @@ Dardoにクレジットはありません。それに、マウスに近づける
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/list-dark.webp"><img src="../../assets/readme/ja/list-light.webp" alt="3つ頼めば、 3つともやります。" width="830"></picture>
 
-頼んだことはリストに並び、済むと線が引かれます。作業の途中でもう1つ言えば、それもリストに加わります。止めても、「続けて」と言えば、その続きから始めます。
+画面の上のバーに、今どれをしているかが出ます。クリックすると、リスト全体が見えます。作業の途中でもう1つ言えば、それもリストに加わります。止めても、「続けて」と言えば、その続きから始めます。
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/write-dark.webp"><img src="../../assets/readme/ja/write-light.webp" alt="話すのはあなた。 打つのはDardo。" width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/mouse-dark.webp"><img src="../../assets/readme/ja/mouse-light.webp" alt="Dardoは作業中。 マウスはあなたの手に。" width="410"></picture>
 

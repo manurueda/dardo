@@ -66,7 +66,7 @@ This is what you get.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/list-dark.webp"><img src="assets/readme/en/list-light.webp" alt="Ask for three things. It does all three." width="830"></picture>
 
-They come up as a list and get crossed off. Say another one while it works, and it joins them. Stop it, and “go on” takes up where it was.
+A bar at the top of the screen shows the one it is at, and one click on it shows the whole list. Say another one while it works, and it joins them. Stop it, and “go on” takes up where it was.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/write-dark.webp"><img src="assets/readme/en/write-light.webp" alt="You talk. It types." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/mouse-dark.webp"><img src="assets/readme/en/mouse-light.webp" alt="It works. You keep your mouse." width="410"></picture>
 

@@ -66,7 +66,7 @@ Das hier bekommst du.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/de/list-dark.webp"><img src="../../assets/readme/de/list-light.webp" alt="Drei Wünsche auf einmal. Dardo erfüllt alle drei." width="830"></picture>
 
-Sie erscheinen als Liste und werden abgehakt. Sag noch etwas, während Dardo arbeitet, und es kommt dazu. Stoppst du ihn, genügt „weiter“, und er macht da weiter, wo er war.
+Eine Leiste oben am Bildschirm zeigt, was gerade dran ist, und ein Klick darauf die ganze Liste. Sag noch etwas, während Dardo arbeitet, und es kommt dazu. Stoppst du ihn, genügt „weiter“, und er macht da weiter, wo er war.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/de/write-dark.webp"><img src="../../assets/readme/de/write-light.webp" alt="Du redest. Dardo tippt." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/de/mouse-dark.webp"><img src="../../assets/readme/de/mouse-light.webp" alt="Dardo arbeitet. Du behältst die Maus." width="410"></picture>
 
