@@ -53,7 +53,8 @@ const PAUSES: Duration = Duration::from_millis(120);
 /// pause: whoever has them can begin with it.
 const WHOLE: Duration = PAUSES;
 /// The same when it ends in a number or in a name. People stop for a moment before
-/// the next digit or the surname, and what was told too soon is to be replaced.
+/// the next digit or the surname, and nobody is to begin with half of it. Nothing
+/// was measured for this one yet.
 const MAY_GO_ON: Duration = Duration::from_millis(300);
 
 /// So long people look for the next word, in the middle of a sentence.
@@ -106,7 +107,8 @@ pub struct Ears {
 
 type Words = Result<String, SpeechError>;
 
-/// With the words comes when they talked until then, if that is for somebody.
+/// With the words comes when they talked until then. Empty: no sentence is told of
+/// them.
 enum Coming {
     Ready(Heard),
     /// A sentence of the words that follow, which is over.
@@ -219,7 +221,7 @@ impl Ears {
         }
     }
 
-    /// For whoever wants each sentence. Nobody else needs it.
+    /// When they talked until now, if somebody wants each sentence.
     fn talked(&self) -> Talked {
         let talked = self.by_sentence.as_ref().map(|by| by.talked.clone());
         talked.unwrap_or_default()
@@ -235,7 +237,8 @@ impl Ears {
             self.before = Some(said.clone());
             // What came before the rest of it is in the part.
             self.begins([].into());
-            // The words of a pause say as much, and how it ends.
+            // In a pause its own words say as much, and how it ends. What they said
+            // before this comes first, too.
             if !self.paused
                 && !self.have_finished()
                 && let Some(by) = &mut self.by_sentence
@@ -454,6 +457,8 @@ async fn words_in(speech: &dyn Recognizer, samples: Samples) -> Words {
 
 #[cfg(test)]
 mod tests {
+    mod by_sentence;
+
     use super::*;
     use crate::testing::{quiet, speech};
     use dardo_kernel::phrases::Phrase;
@@ -490,11 +495,15 @@ mod tests {
 
     /// And what whoever records them gets.
     fn recorded(speech: &Rc<ScriptedRecognizer>) -> (Ears, UnboundedReceiver<Phrase>) {
+        hearing(speech.clone(), None)
+    }
+
+    fn hearing(speech: Rc<dyn Recognizer>, by_sentence: Option<Rc<Cell<u64>>>) -> (Ears, UnboundedReceiver<Phrase>) {
         let is_dictation = |words: &str| words.starts_with("type");
         let phrases = Phrases::default();
         let told = phrases.follow();
         let silence = Duration::from_millis(500);
-        let ears = Ears::new(speech.clone(), phrases, silence, is_dictation, Tongue::UNKNOWN, None);
+        let ears = Ears::new(speech, phrases, silence, is_dictation, Tongue::UNKNOWN, by_sentence);
         (ears, told)
     }
 
