@@ -12,6 +12,7 @@ mod reads;
 mod same_tab;
 mod stays;
 mod tab;
+mod undo_ends;
 mod undo_opened;
 mod undo_place;
 mod undo_shown;

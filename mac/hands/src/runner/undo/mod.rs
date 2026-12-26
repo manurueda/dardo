@@ -2,6 +2,7 @@
 //! before, is here, a file for each kind. What goes back, in which order, and what
 //! is the user's by now, `dardo_undo` decides.
 
+mod ends;
 mod front;
 mod opened;
 mod page;

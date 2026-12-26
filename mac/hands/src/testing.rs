@@ -121,6 +121,9 @@ struct Inside {
     /// Whoever asked still waits for these.
     unanswered: Vec<Box<dyn Any + Send>>,
     opened: Vec<(Opening, bool)>,
+    /// What happens on the desk when an app is asked to end.
+    quits: Option<Box<dyn FnMut(i32) + Send>>,
+    asked_to_end: Vec<i32>,
     /// A window of Dardo itself asks the user something.
     asks: bool,
     copied: Vec<Vec<u8>>,
@@ -172,6 +175,16 @@ impl FakeWorkspace {
     /// Since the last time somebody asked, and whether it came to the front.
     pub fn opened(&self) -> Vec<(Opening, bool)> {
         std::mem::take(&mut self.inside().opened)
+    }
+
+    /// What happens when an app is asked to end. Without this nobody can be asked.
+    pub fn quits(&self, quits: impl FnMut(i32) + Send + 'static) {
+        self.inside().quits = Some(Box::new(quits));
+    }
+
+    /// The apps that were to end, since the last time somebody asked.
+    pub fn asked_to_end(&self) -> Vec<i32> {
+        std::mem::take(&mut self.inside().asked_to_end)
     }
 
     /// A window of Dardo itself asks the user something, until it is cancelled.
@@ -233,6 +246,18 @@ impl Workspace for FakeWorkspace {
             let _ = told.send(inside.opener.clone());
         }
         Ok(opened)
+    }
+
+    fn ends(&self, app: i32) -> bool {
+        let mut inside = self.inside();
+        inside.asked_to_end.push(app);
+        match &mut inside.quits {
+            Some(quits) => {
+                quits(app);
+                true
+            }
+            None => false,
+        }
     }
 
     fn cancel_ours(&self) -> Receiver<bool> {
