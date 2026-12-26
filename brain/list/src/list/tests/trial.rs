@@ -368,7 +368,7 @@ fn what_was_looked_up_in_this_round_is_not_asked_again() {
     says(&mut list, "When does the museum close?");
     answers(&mut list, [Line::Find(1, quest())]);
     assert!(!list.may_go_whole());
-    list.finds(&quest(), Finding::Answer(Material::new("At nine.".into())));
+    list.finds(&quest(), Finding::Answer(Material::of_a_page("At nine.", None).unwrap()));
     assert_eq!((states(&list), list.may_go_whole()), (vec!["done"], false));
 }
 

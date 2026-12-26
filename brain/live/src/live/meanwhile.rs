@@ -23,7 +23,7 @@ use tokio::time::{sleep, sleep_until};
 
 use self::heeds::{Heeds, Trial};
 use super::{Event, Meanwhile, SOON, Talk, Task, is_noise};
-use crate::desk::{Desk, News};
+use crate::desk::News;
 use crate::directed::directs;
 use crate::ears::Heard;
 use crate::meant::{Are, Asks, End, Goes, Then};
