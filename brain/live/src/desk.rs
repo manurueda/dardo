@@ -2,9 +2,11 @@
 
 use std::rc::Rc;
 
+use dardo_gate::early::Why;
 use dardo_gate::{Question, Reply};
 use dardo_kernel::{Frame, Look};
 use dardo_lines::{Element, Point};
+use dardo_list::Id;
 use dardo_planner::Ended;
 use dardo_protocol::brain::Unread;
 use dardo_text::tongue::Tongue;
@@ -129,6 +131,9 @@ pub trait Desk {
 
     /// It changes nothing of what is done.
     fn note(&self, _: Note<'_>) {}
+
+    /// The lines from now on are for this entry of the list, or for none.
+    fn works_for(&self, _: Option<Id>) {}
 
     /// The user begins to say something new: nothing is under way that it could
     /// be about, and nothing was asked. Its lines do not go on from the ones
@@ -288,6 +293,19 @@ pub enum Ordered {
     Unknown { why: String, tried: Option<String> },
     /// There was nothing to do it to, and nobody has to hear of that.
     Nothing,
+    /// The gate lets it go only once they have finished, for this reason. Nothing of it ran.
+    AfterTheEnd(Why),
+}
+
+impl Ordered {
+    /// For the user: what they do not see by themselves.
+    pub fn told(&self) -> Option<&str> {
+        match self {
+            Ordered::Waits { told, .. } => Some(told),
+            Ordered::Failed(why) => Some(why),
+            Ordered::Done(_) | Ordered::Unknown { .. } | Ordered::Nothing | Ordered::AfterTheEnd(_) => None,
+        }
+    }
 }
 
 pub trait ActingTurn {
