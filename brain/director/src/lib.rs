@@ -2,31 +2,35 @@
 //! answers with a line of the list for each thing that follows. It does nothing
 //! itself, sees no picture and is told no name of a tab or a window.
 
+mod claude;
+mod read;
+#[cfg(feature = "testing")]
+pub mod testing;
+mod told;
+
 use std::rc::Rc;
 
+use dardo_kernel::config::Remembered;
 use dardo_kernel::noted::Notes;
 use dardo_kernel::{Conversation, ModelError, Sentence};
 use dardo_list::{Entry, Line};
 use futures_util::future::{LocalBoxFuture, ready};
-use futures_util::stream::{LocalBoxStream, once};
+use futures_util::stream::LocalBoxStream;
+
+pub use read::read;
 
 /// What its model is told before anything else. The user's own words come behind
 /// it.
 pub const INSTRUCTIONS: &str = include_str!("instructions.txt");
 
-/// The one that asks a model, which was told the `INSTRUCTIONS`.
-pub fn director(_conversation: Box<dyn Conversation>, _notes: Rc<dyn Notes>) -> Box<dyn Director> {
-    Box::new(Nobody)
-}
-
-/// Until it is here nobody listens, and all goes as it did without one.
-struct Nobody;
-
-impl Director for Nobody {
-    fn hears<'a>(&'a mut self, _: Now<'a>) -> LocalBoxStream<'a, Result<Line, Lost>> {
-        let gone = Lost::Gone(ModelError::other("nobody listens yet"));
-        Box::pin(once(ready(Err(gone))))
-    }
+/// The one that asks a model, which was told the `INSTRUCTIONS`. `remembered`: what
+/// the user wants kept in mind says what their words mean, so it is told, too.
+pub fn director(
+    conversation: Box<dyn Conversation>,
+    notes: Rc<dyn Notes>,
+    remembered: Remembered,
+) -> Box<dyn Director> {
+    Box::new(claude::Claude::new(conversation, notes, remembered))
 }
 
 pub trait Director {
