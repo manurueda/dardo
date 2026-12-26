@@ -27,6 +27,8 @@ mod stays;
 mod tab;
 #[cfg(test)]
 mod tests;
+#[allow(dead_code, reason = "no line keeps anything yet")]
+mod undo;
 
 use std::process;
 use std::sync::Arc;
