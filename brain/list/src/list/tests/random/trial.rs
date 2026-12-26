@@ -42,6 +42,8 @@ impl Life {
         let from: Vec<u64> = new.clone().map(|sentence| sentence.number).collect();
         let words = joined(new);
         self.notes(format!("goes whole: {words}"));
+        // One that they were not told yet they do not answer.
+        let unseen: Vec<Id> = self.list.untold.iter().map(|(id, _)| *id).collect();
         let given = self.list.goes_whole(words, self.now).0;
         self.have_finished();
         self.takes(0, given.id, false);
@@ -57,7 +59,7 @@ impl Life {
         self.holds(given.said == self.list.said(), "it does not know all that they said")?;
         for was in before {
             let is = self.list.get(was.id);
-            if has_asked(&was) && was.by != By::Program("Notes".into()) {
+            if has_asked(&was) && !unseen.contains(&was.id) && was.by != By::Program("Notes".into()) {
                 self.unwanted.insert(was.id);
                 let is_answered = is.is_some_and(|is| is.state == State::Dropped && is.ran == was.ran);
                 self.holds(is_answered, "a question is not answered")?;
