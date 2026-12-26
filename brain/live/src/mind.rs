@@ -3,8 +3,9 @@
 
 use std::cell::{Cell, RefCell};
 use std::convert::Infallible;
-use std::future::pending;
+use std::future::{pending, poll_fn};
 use std::mem::{replace, take};
+use std::pin::pin;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -24,7 +25,7 @@ use tokio::time::{Instant, sleep};
 
 use crate::app_asks::{before_the_end, is_meant, opens};
 use crate::command::{Command, Doer, Outcome};
-use crate::desk::{News, Note, Order, Ordered};
+use crate::desk::{Desk, News, Note, Order, Ordered};
 use crate::eyes::{Act, DID_NOTHING, Eyes};
 use crate::failure::Failure;
 use crate::history::History;
@@ -120,6 +121,11 @@ pub struct Mind {
     has_begun: bool,
     /// The reply under way has not begun for so long that they were told.
     is_late: Cell<bool>,
+    /// They have seen words of the model for that request.
+    has_shown: bool,
+    /// Whether anything came of the request, for whoever runs this: they can read it while this is at work. A word that
+    /// they saw counts there, besides what [`Mind::did_nothing`] goes by.
+    pub begun: Rc<Cell<bool>>,
     /// The user has seen the words of its last answer. They have not if they still talked when it ended.
     pub is_seen: bool,
     /// What they are told in.
@@ -193,6 +199,8 @@ impl Mind {
             ordered: false,
             has_begun: false,
             is_late: Cell::default(),
+            has_shown: false,
+            begun: Rc::default(),
             is_seen: true,
             tongue: Tongue::default(),
             sight: Sight::default(),
@@ -295,7 +303,9 @@ impl Mind {
     /// Something new is to be done.
     pub fn turns_to_this(&mut self) {
         self.has_begun = self.history.waits;
+        self.has_shown = false;
         self.done = None;
+        self.shows_whether_it_has_begun();
     }
 
     /// The control that they name, when that is all of it. While a job is at work, that may be one more part of it.
@@ -312,6 +322,7 @@ impl Mind {
             self.tools.make_room().await;
         }
         self.ordered = true;
+        self.shows_whether_it_has_begun();
         let came = order.run.await;
         self.ordered = false;
         self.tools.note(Note::Ordered(&came));
@@ -323,6 +334,7 @@ impl Mind {
             Ordered::Nothing | Ordered::AfterTheEnd(_) => None,
         };
         self.has_begun |= note.is_some() && !matches!(came, Ordered::Unknown { .. });
+        self.shows_whether_it_has_begun();
         note.into_iter().for_each(|note| self.history.note(note));
         came
     }
@@ -382,6 +394,7 @@ impl Mind {
     async fn takes_up_the_last(&mut self) {
         // That needs no model, and they may be asked.
         self.ordered = true;
+        self.shows_whether_it_has_begun();
         let note = self.tools.takes_up_the_last().await;
         (self.ordered, self.has_begun) = (false, true);
         note.into_iter().for_each(|note| self.history.note(note));
@@ -496,7 +509,7 @@ impl Mind {
             }
             if !words.is_empty() {
                 if self.tools.they_have_finished() {
-                    self.history.told_them(&words);
+                    self.shows_them(&words);
                     self.tools.say(&words);
                     unseen.clear();
                 } else {
@@ -547,7 +560,7 @@ impl Mind {
                 failure = failure.with(&count, texts);
             }
             if self.is_seen {
-                self.history.told_them(&failure.what);
+                self.shows_them(&failure.what);
             }
             self.tools.give_up(&failure);
             return Answer::GaveUp(failure);
@@ -571,7 +584,7 @@ impl Mind {
             self.tools.end_plan();
         }
         if self.is_seen {
-            self.history.told_them(&words);
+            self.shows_them(&words);
             self.show(&words).await;
         }
         match is_question {
@@ -592,6 +605,7 @@ impl Mind {
             return;
         }
         self.has_begun = true;
+        self.shows_whether_it_has_begun();
         let is_news = !replace(&mut self.history.waits, true) && is_new;
         let tells = async {
             if is_news {
@@ -757,7 +771,16 @@ impl Mind {
         };
         let doer = Doer::new(tools, eyes, &self.gives_time);
         let running = run(queue, &limits, reply, eyes, doer);
-        try_join(reading, running).await.map(|((), acted)| acted)
+        let mut both = pin!(try_join(reading, running));
+        // In there a command begins, or is held before anything of it ran, and a late reply comes after all. So whenever
+        // others get their turn, they find what is so then.
+        let each_time = poll_fn(|cx| {
+            let came = both.as_mut().poll(cx);
+            self.begun
+                .set(self.has_shown || has_come(self.has_begun, is_late, reply));
+            came
+        });
+        each_time.await.map(|((), acted)| acted)
     }
 
     /// They said these words in the middle of it, and that may be one more part of its
@@ -806,7 +829,18 @@ impl Mind {
 
     /// Whether nothing came of the request so far: no line of it began.
     pub fn did_nothing(&self) -> bool {
-        !(self.has_begun || self.is_late.get() || self.ordered || self.reply.borrow().has_begun())
+        !has_come(self.has_begun || self.ordered, &self.is_late, &self.reply)
+    }
+
+    fn shows_whether_it_has_begun(&self) {
+        self.begun.set(self.has_shown || !self.did_nothing());
+    }
+
+    /// They see these words of its last reply now.
+    fn shows_them(&mut self, words: &str) {
+        self.history.told_them(words);
+        self.has_shown |= !words.is_empty();
+        self.shows_whether_it_has_begun();
     }
 
     /// Nothing came of what they said, and it was not all: it is as if the model
@@ -831,6 +865,29 @@ impl Mind {
             let what = if was_waiting { why } else { BROKEN_OFF };
             self.history.note(format!("That was {what}."));
         }
+    }
+
+    /// The work was dropped because they said something else. `asked`: something waited for their yes or no then, which can
+    /// be a line of a job. The answer is what the model has to hear with their words. `None`: nothing was under way, for
+    /// it only waited itself.
+    pub fn break_off_to_listen(&mut self, asked: bool, desk: &dyn Desk) -> Option<&'static str> {
+        let was_waiting = asked && self.was_acting();
+        let (why, note) = match was_waiting {
+            true => (
+                "not run: the user was asked about it, and said something else",
+                HELD_BACK,
+            ),
+            false => ("not run: the user started talking over you", INTERRUPTED),
+        };
+        if was_waiting {
+            desk.tell(News::HeldBack);
+        }
+        let note = (!self.waits()).then_some(note);
+        if note.is_some() {
+            self.tools.goes_on_with_the_list();
+        }
+        self.break_off(why, was_waiting);
+        note
     }
 
     /// The reply is over: it and what came of it are history. `why`: what to
@@ -883,6 +940,12 @@ impl Mind {
             self.tools.say(words);
         }
     }
+}
+
+/// Whether anything came of a request: something did `before` the reply under way, the user was told that this `is_late`,
+/// or a command of it has begun.
+fn has_come(before: bool, is_late: &Cell<bool>, reply: &RefCell<Reply>) -> bool {
+    before || is_late.get() || reply.borrow().has_begun()
 }
 
 fn about_the_screen(eyes: &Eyes, limits: &Limits<'_>, is_known: bool) -> String {

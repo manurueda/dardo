@@ -6,7 +6,7 @@ use tokio::time::Instant;
 use super::*;
 
 /// The model reads their words before anybody knows whether that is all.
-fn asks(mind: &mut Mind, words: &str) -> Request {
+pub fn asks(mind: &mut Mind, words: &str) -> Request {
     mind.history.suppose();
     mind.tools.serves_the_user(true);
     mind.tongue.hears(words);

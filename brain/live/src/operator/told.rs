@@ -21,7 +21,7 @@ const FINISHED: &str = "They have finished";
 /// What stands between two pieces of what somebody says, beside the [`ENDS`] of a sentence.
 const BETWEEN: [char; 9] = [',', ';', ':', '，', '、', '；', '：', '،', '؛'];
 
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 pub struct Told {
     /// The order that they are in. `None`: nobody has said which.
     order: Option<u32>,
@@ -31,7 +31,7 @@ pub struct Told {
 }
 
 /// Something that it knows of, or that was done without it.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 struct Part {
     id: Id,
     /// As it was then.

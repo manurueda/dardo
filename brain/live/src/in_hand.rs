@@ -2,6 +2,7 @@
 //! tools and its commands share it, and all that they say to the list goes through here.
 
 use std::cell::{Cell, RefCell};
+use std::convert::Infallible;
 use std::future::pending;
 use std::iter::{once, repeat};
 use std::rc::Rc;
@@ -27,6 +28,8 @@ pub struct InHand {
     has_ticks: Cell<bool>,
     /// A command of the first one waits until they have finished. The list has all of them back meanwhile.
     holds: Cell<bool>,
+    /// Somebody else needs the turn that it keeps for that command.
+    is_wanted: Cell<bool>,
     /// It has these, too, and has not begun with them.
     later: RefCell<Vec<Given>>,
     /// Any of that is another one, or they have finished.
@@ -43,6 +46,7 @@ impl InHand {
             crossed_off: RefCell::default(),
             has_ticks: Cell::default(),
             holds: Cell::default(),
+            is_wanted: Cell::default(),
             later: RefCell::default(),
             changed: Notify::new(),
         }
@@ -199,6 +203,23 @@ impl InHand {
         self.goes_on();
     }
 
+    /// The first one was a question to them, and they say something to it. All others go back, and so does one with a
+    /// command that waits: nobody has asked them about that.
+    pub fn asks(&self) {
+        match self.holds.get() {
+            true => self.lets_go_of_what_waits(),
+            false => self.is_over(Ended::Asks(String::new()), Ended::GivesBack),
+        }
+        self.gives_back();
+    }
+
+    /// It is as if nobody had given it what is under way, and the list hears nothing of that. What it has not begun with
+    /// goes back: nobody else would do it.
+    pub fn forgets(&self) {
+        self.given.take();
+        self.gives_back();
+    }
+
     /// The command under way has to wait, for this reason, and all behind it. This ends once it may be tried again. What
     /// may begin before that is for the list to say, so all others go back.
     pub async fn holds(&self, why: Why) {
@@ -206,6 +227,7 @@ impl InHand {
         for (id, how) in self.ids().into_iter().zip(once(waits).chain(repeat(Ended::GivesBack))) {
             self.work.ends(id, how);
         }
+        self.is_wanted.set(false);
         self.holds.set(true);
         self.puts_off(&Ended::GivesBack, |_| true);
         wait_until(&self.changed, || (!self.holds.get()).then_some(())).await;
@@ -213,6 +235,28 @@ impl InHand {
 
     pub fn is_holding(&self) -> bool {
         self.holds.get()
+    }
+
+    /// Somebody else needs the turn while a command only waits. The hand drops its work for that, so this never ends.
+    pub async fn gives_way(&self) -> Infallible {
+        self.is_wanted.set(true);
+        self.changed.notify_waiters();
+        pending().await
+    }
+
+    /// Its work has to be dropped, for somebody else to act.
+    pub fn is_in_the_way(&self) -> bool {
+        self.holds.get() && self.is_wanted.get()
+    }
+
+    /// The command that waits is dropped by the hand itself. The list has its entry already and hears that nobody holds
+    /// it any more. When the list is why it is dropped, it knows that.
+    pub fn lets_go_of_what_waits(&self) {
+        if self.holds.get()
+            && let Some(id) = self.now()
+        {
+            self.work.ends(id, Ended::GivesBack);
+        }
     }
 
     /// The list gives out the `next` ones while a command waits. When they begin with all that its reply is for, and
