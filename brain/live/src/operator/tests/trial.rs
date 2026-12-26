@@ -10,6 +10,7 @@ const NOTES: &str = "And the notes.";
 const BOTH: &str = "Open the mail. And the notes.";
 const ONLY_A_START: &str = "[Dardo note] The user was still talking: what you were told last was only the start, and \
                             nothing has run for it.";
+const WHY: &str = "not run: the user stopped it";
 
 /// They say these sentences, the last one just now, and all of them are one question. After half a second it counts, and
 /// they may go on right then. What the hand answers, if it is through before `play` is, which begins at that moment.
@@ -299,11 +300,34 @@ async fn an_order_that_only_waits_is_nothing_that_came_of_it() {
     assert_eq!(stage.session.ran(), ["2: press enter"]);
 }
 
+/// The model has to know of the line that ran, and the list how that ended.
+#[tokio::test(start_paused = true)]
+async fn what_has_begun_is_not_taken_back() {
+    for (reply, how) in [
+        // It is dropped behind that line, or it is through by then.
+        (slowly(&["press cmd+1\n", "DONE"]), given_back(1)),
+        ("press cmd+1\nDONE".into(), done(1, "")),
+    ] {
+        let mut stage = Stage::new([reply.clone(), "DONE".into()]);
+        asked(&mut stage, None, &[MAIL], true, a_moment()).await;
+        assert!(stage.hand.has_begun().get(), "{reply:?}");
+        stage.hand.takes_back(&mut stage.mind);
+        stage.hand.breaks_off(&mut stage.mind, WHY);
+        assert_eq!(stage.keeper.ended(), [how], "{reply:?}");
+        stage.keeper.changes(|list| list.stops());
+        asked(&mut stage, None, &[NOTES], false, a_while()).await;
+        assert_eq!(
+            stage.model.prompt(1),
+            format!("[what came of your commands]\npress cmd+1 (ok)\n\n[the user said] {NOTES}\n\n{KNOWN}"),
+            "{reply:?}"
+        );
+    }
+}
+
 /// The model has written its line by then. If the hand did not know that it has their words, the entry would stay taken for
 /// ever, and what is left of that reply would be mixed up with the next one.
 #[tokio::test(start_paused = true)]
 async fn words_that_count_at_the_moment_when_the_hand_is_dropped_are_in_its_hand() {
-    const WHY: &str = "not run: the user stopped it";
     let at_once = async || {
         let mut stage = Stage::new(["press cmd+1\nDONE One.", "press cmd+2\nDONE Two."]);
         assert!(asked(&mut stage, None, &[MAIL], true, async {}).await.is_none());
