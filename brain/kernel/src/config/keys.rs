@@ -373,10 +373,10 @@ mod tests {
         assert!(!names.contains("claude-code") && !names.contains("chatgpt"));
     }
 
-    /// "no Gemini API key" and never "no gemini API key".
+    /// "no Gemini API key" and never "no gemini API key". Only evroc writes itself so.
     #[test]
     fn every_key_is_somebodys() {
-        for vendor in usual_variables().keys() {
+        for vendor in usual_variables().keys().filter(|vendor| *vendor != "evroc") {
             assert_ne!(whose_key(vendor), vendor);
         }
     }
