@@ -408,7 +408,7 @@ fn begun_from_the_right(words: &str) -> Cow<'_, str> {
     let is_said = begins.is_some_and(is_there);
     // Around keys that are drawn there are two lines.
     let is_whole = !parts.iter().any(|part| matches!(part, Part::Gap(gap) if is_drawn(gap)));
-    let is_other = letters.any(is_there) || matches!(parts[..], [Part::Gap(_), ..]);
+    let is_other = letters.any(is_there) || words.contains('،') || matches!(parts[..], [Part::Gap(_), ..]);
     match !is_said && is_whole && is_other {
         true => format!("\u{200F}{words}").into(),
         false => words.into(),
@@ -691,7 +691,13 @@ no_sound.full = \"אין צליל: {why}.\"
     #[test]
     fn a_line_is_read_from_the_right_whatever_it_begins_with() {
         let read = |words: &str| begun_from_the_right(words).into_owned();
-        for words in ["Dardo בודק", "{does} (Dardo میں)", "{who}: {said}", "{all}."] {
+        for words in [
+            "Dardo בודק",
+            "{does} (Dardo میں)",
+            "{who}: {said}",
+            "{all}.",
+            "”One“، ”two“",
+        ] {
             assert_eq!(read(words), format!("\u{200F}{words}"));
         }
         for words in [

@@ -64,8 +64,11 @@ impl Writing {
             }
         });
         let kept: String = kept.collect();
-        let kept = if self.is_from_right { isolated(&kept) } else { kept };
-        filled(self.quotes, &[&kept])
+        match self.is_from_right {
+            // They can be all that is on a line.
+            true => format!("\u{200F}{}", filled(self.quotes, &[&isolated(&kept)])),
+            false => filled(self.quotes, &[&kept]),
+        }
     }
 
     /// What opens and what closes its quotes. French has a space beside them.
@@ -275,7 +278,7 @@ mod tests {
     #[test]
     fn a_name_from_elsewhere_turns_nothing_around_in_a_text_from_the_right() {
         let [arabic, english] = ["ar", "en"].map(writing);
-        assert_eq!(arabic.quoted("Slack"), "«\u{2068}Slack\u{2069}»");
+        assert_eq!(arabic.quoted("Slack"), "\u{200F}«\u{2068}Slack\u{2069}»");
         let names = ["Slack".to_owned(), "Notes".to_owned()];
         assert!(arabic.commas(&names).starts_with("\u{2068}Slack\u{2069}، "));
         assert_eq!(english.quoted("بريد"), "“بريد”", "there it goes as it always went");
@@ -350,7 +353,8 @@ mod tests {
             let [before, after] = texts.meanwhile.say_to_cancel;
             for name in ["Notes", "Ana’s 12", "דו״ח", "Send” to “Ana"] {
                 let name = texts.writing.quoted(name);
-                assert_eq!(found(&format!("{before}{name}{after}")), [name], "{language:?}");
+                let quotes = name.trim_start_matches('\u{200F}');
+                assert_eq!(found(&format!("{before}{name}{after}")), [quotes], "{language:?}");
             }
         }
     }
