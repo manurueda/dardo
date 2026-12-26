@@ -137,9 +137,14 @@ impl List {
         }
     }
 
-    /// What they speak, and the words of their own that Dardo knows how to spell.
-    pub fn speaks(&mut self, tongue: Tongue, names: Vec<String>) {
-        (self.tongue, self.names) = (tongue, names);
+    /// What they speak now.
+    pub fn speaks(&mut self, tongue: Tongue) {
+        self.tongue = tongue;
+    }
+
+    /// The words of their own that Dardo knows how to spell.
+    pub fn knows(&mut self, names: Vec<String>) {
+        self.names = names;
     }
 
     pub fn entries(&self) -> &[Entry] {
@@ -233,6 +238,11 @@ impl List {
             undoes: vec![],
         };
         (given, self.settles(events))
+    }
+
+    /// They are in an order and have not finished.
+    pub fn goes_on(&self) -> bool {
+        self.is_open && !self.is_told
     }
 
     /// Whether what cannot be taken back may go out for it. Nothing else says so.

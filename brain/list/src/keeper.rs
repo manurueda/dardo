@@ -134,8 +134,12 @@ impl Keeper {
 
 /// What they say. Each does what [`List`] says of its function of that name.
 impl Keeper {
-    pub fn speaks(&self, tongue: Tongue, names: Vec<String>) {
-        self.list.borrow_mut().speaks(tongue, names);
+    pub fn speaks(&self, tongue: Tongue) {
+        self.list.borrow_mut().speaks(tongue);
+    }
+
+    pub fn knows(&self, names: Vec<String>) {
+        self.list.borrow_mut().knows(names);
     }
 
     pub fn talks(&self) {
@@ -171,6 +175,10 @@ impl Keeper {
 
     pub fn has_begun(&self) -> bool {
         self.list.borrow().has_begun()
+    }
+
+    pub fn goes_on(&self) -> bool {
+        self.list.borrow().goes_on()
     }
 
     pub fn stops(&self) {
