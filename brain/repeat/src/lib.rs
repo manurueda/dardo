@@ -3,8 +3,11 @@
 //!
 //! There is no clock and no file in here. The time comes in, in seconds since 1970, and so does what came of a turn.
 
+use std::fmt::{self, Display, Formatter};
 use std::mem;
 
+use dardo_lines::quote;
+use dardo_lines::repeating::{Change, Every, Until};
 use dardo_protocol::brain::{Repeat as Shown, RepeatKind, RepeatState, RepeatTo, RepeatUntil, RepeatsNow};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -25,19 +28,28 @@ const LATE: f64 = 60.0;
 /// What the user asked for.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct Wish {
-    /// In a few words, for the menu bar: "See whether Ada has written".
+    /// What is looked at, done or said each time, in their language: "See whether Ada has written".
     pub what: String,
-    /// What is to be done each time, in their words.
-    pub does: String,
-    /// What is to be done once it is so. Without it they are told.
+    /// The same in a word or two: "Looking".
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub then: Option<String>,
+    pub short: Option<String>,
+    /// What they said when they asked for it: a turn may do what they have asked for, and nothing else.
+    pub said: String,
     pub kind: RepeatKind,
     /// In seconds.
     pub every: u32,
+    /// What is looked for: "Ada has written". Once that is so it is over, unless they want it `always`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub until: Option<RepeatUntil>,
-    /// The app that it is about, by its bundle id.
+    pub is: Option<String>,
+    #[serde(default)]
+    pub always: bool,
+    /// What is to be done once it is so. Without it they are told.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub then: Option<String>,
+    /// A time, or so many times more.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    until: Option<RepeatUntil>,
+    /// The app that it is about, by its name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub app: Option<String>,
 }
@@ -102,6 +114,62 @@ pub struct Repeats {
     turn: Option<String>,
     /// The number of the newest. It is given only once, or an app would take one for another.
     newest: u64,
+}
+
+impl Wish {
+    /// What a line of a model asks for. `clock`: when it is that time next, in seconds since 1970.
+    pub fn of(line: Every, said: &str, clock: impl FnOnce(u8, u8) -> f64) -> Wish {
+        Wish {
+            what: line.what,
+            short: line.short,
+            said: said.into(),
+            kind: line.kind,
+            every: line.seconds,
+            is: line.is,
+            always: line.always,
+            then: line.then,
+            until: line.until.map(|until| ends(until, clock)),
+            app: line.app,
+        }
+    }
+
+    /// When it ends by itself, for the user.
+    pub fn until(&self) -> Option<RepeatUntil> {
+        let once_it_is_so = || self.is.clone().filter(|_| !self.always).map(RepeatUntil::Is);
+        self.until.clone().or_else(once_it_is_so)
+    }
+}
+
+/// What a line of a model changes. `clock` as in [`Wish::of`].
+pub fn change(to: Change, clock: impl FnOnce(u8, u8) -> f64) -> RepeatTo {
+    match to {
+        Change::Now => RepeatTo::Now,
+        Change::Stop => RepeatTo::Stop,
+        Change::Every(seconds) => RepeatTo::Every(seconds),
+        Change::Until(until) => RepeatTo::Until(Some(ends(until, clock))),
+        Change::UntilSo(is) => RepeatTo::Until(Some(RepeatUntil::Is(is))),
+        Change::Always => RepeatTo::Until(None),
+    }
+}
+
+fn ends(until: Until, clock: impl FnOnce(u8, u8) -> f64) -> RepeatUntil {
+    match until {
+        Until::Clock { hour, minute } => RepeatUntil::At(clock(hour, minute)),
+        Until::Times(times) => RepeatUntil::Times(times),
+    }
+}
+
+/// For the model, which tells the user.
+impl Display for Refused {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Refused::TooOften => "every 10 seconds at most",
+            Refused::TooSeldom => "every day at least",
+            Refused::TooMany => "ten go on already: one of them has to stop first",
+            Refused::NoTimeLeft => "that time is over already",
+            Refused::Gone => "nothing of that id goes on",
+        })
+    }
 }
 
 impl Repeat {
@@ -240,7 +308,7 @@ impl Repeats {
         let over = match came {
             Came::Nothing => (one.in_vain >= IN_VAIN).then_some(Over::InVain),
             Came::Stopped => None,
-            Came::IsSo if matches!(one.wish.until, Some(RepeatUntil::Is(_))) => Some(Over::IsSo),
+            Came::IsSo if !one.wish.always => Some(Over::IsSo),
             Came::NotYet(seen) => {
                 one.seen = seen.or(one.seen.take());
                 one.counts().then_some(Over::Enough)
@@ -272,6 +340,15 @@ impl Repeats {
                 one.wish.every = *every;
                 one.next = (one.since + one.every()).max(now);
             }
+            RepeatTo::Until(None) => {
+                one.wish.always = true;
+                one.wish.until = None;
+            }
+            RepeatTo::Until(Some(RepeatUntil::Is(is))) => {
+                one.wish.is = Some(is.clone());
+                one.wish.always = false;
+                one.wish.until = None;
+            }
             RepeatTo::Until(until) => {
                 has_time(until.as_ref(), now)?;
                 one.wish.until.clone_from(until);
@@ -300,6 +377,7 @@ impl Repeats {
         let shown = |one: &Repeat| Shown {
             id: one.id.clone(),
             what: one.wish.what.clone(),
+            short: one.wish.short.clone(),
             kind: one.wish.kind,
             every: one.wish.every,
             next: one.due_at(now),
@@ -308,7 +386,7 @@ impl Repeats {
                 true => RepeatState::Held,
                 false => RepeatState::Waits,
             },
-            until: one.wish.until.clone(),
+            until: one.wish.until(),
             app: one.wish.app.clone(),
             seen: one.seen.clone(),
         };
@@ -318,6 +396,23 @@ impl Repeats {
             is_later(a).cmp(&is_later(b)).then(a.next.total_cmp(&b.next))
         });
         RepeatsNow { all }
+    }
+
+    /// For the model: what goes on, by the ids that it writes to change one.
+    pub fn told(&self, now: f64) -> Vec<String> {
+        let told = |one: &Repeat| {
+            let is = one.wish.is.iter().map(|is| format!(" until {}", quote(is)));
+            let then = one.wish.then.iter().map(|then| format!(" then {}", quote(then)));
+            let more: String = is.chain(then).collect();
+            let next = (one.due_at(now) - now).max(0.0).ceil();
+            format!(
+                "{} every {} s: {}{more}, next in {next} s",
+                one.id,
+                one.wish.every,
+                quote(&one.wish.what)
+            )
+        };
+        self.all.iter().map(told).collect()
     }
 
     fn is_at_it(&self, one: &Repeat) -> bool {
@@ -346,10 +441,10 @@ fn has_time(until: Option<&RepeatUntil>, now: f64) -> Result<(), Refused> {
     has.then_some(()).ok_or(Refused::NoTimeLeft)
 }
 
-/// "Mira si ha escrito Ada" and "mira si ha escrito Ada." are one.
+/// "See whether Ada has written" and "see whether Ada has written." are one.
 fn is_the_same(one: &Wish, other: &Wish) -> bool {
     let words = |wish: &Wish| -> String {
-        wish.does
+        wish.what
             .to_lowercase()
             .chars()
             .filter(|c| c.is_alphanumeric())
@@ -367,22 +462,24 @@ mod tests {
     const NOW: f64 = 1_800_000_000.0;
     const MINUTE: f64 = 60.0;
 
-    fn wish(kind: RepeatKind, does: &str, every: u32) -> Wish {
+    fn wish(kind: RepeatKind, what: &str, every: u32) -> Wish {
         Wish {
-            what: does.into(),
-            does: does.into(),
-            then: None,
+            what: what.into(),
+            short: None,
+            said: what.into(),
             kind,
             every,
+            is: None,
+            always: false,
+            then: None,
             until: None,
             app: None,
         }
     }
 
     fn looks(every: u32) -> Wish {
-        let until = Some(RepeatUntil::Is("she has written".into()));
         Wish {
-            until,
+            is: Some("Ada has written".into()),
             ..wish(RepeatKind::Looks, "see whether Ada has written", every)
         }
     }
@@ -457,7 +554,7 @@ mod tests {
         assert!(repeats.all().is_empty());
         // They wanted to hear of it each time.
         let always = Wish {
-            until: None,
+            always: true,
             ..looks(600)
         };
         assert_eq!(repeats.begin(always, NOW).unwrap().id, "r_2");
@@ -531,7 +628,7 @@ mod tests {
         let mut repeats = Repeats::default();
         repeats.begin(looks(600), NOW).unwrap();
         let again = Wish {
-            does: "See whether Ada has written.".into(),
+            what: "See whether Ada has written.".into(),
             ..looks(300)
         };
         assert_eq!(repeats.begin(again, NOW + 1.0).unwrap().id, "r_1");
@@ -576,9 +673,18 @@ mod tests {
             change(RepeatTo::Until(Some(RepeatUntil::At(NOW))), NOW + 60.0),
             Err(Refused::NoTimeLeft)
         );
-        assert_eq!(change(RepeatTo::Until(None), NOW + 60.0), Ok(false));
         assert_eq!(next(&repeats, NOW + 60.0), 240.0);
-        assert_eq!(repeats.all()[0].wish.until, None);
+        for (to, until) in [
+            (None, None),
+            (Some(RepeatUntil::Times(3)), Some(RepeatUntil::Times(3))),
+            (
+                Some(RepeatUntil::Is("it is so".into())),
+                Some(RepeatUntil::Is("it is so".into())),
+            ),
+        ] {
+            repeats.change("r_1", &RepeatTo::Until(to), NOW + 60.0).unwrap();
+            assert_eq!(repeats.shown(false, NOW + 60.0).all[0].until, until);
+        }
         // Less than has gone by already: it is due at once, and not in the past.
         repeats.change("r_1", &RepeatTo::Every(30), NOW + 60.0).unwrap();
         assert_eq!(next(&repeats, NOW + 60.0), 0.0);
@@ -635,6 +741,41 @@ mod tests {
                 .unwrap()
                 .id,
             "r_3"
+        );
+    }
+
+    #[test]
+    fn a_line_of_a_model_says_what_is_wanted() {
+        let Some(Ok(line)) = dardo_lines::Grammar::default().read(
+            "every 30 look \"See how much is used\" until \"It is 99 % or more\" then \"Change the account\" until 22:00",
+        ) else {
+            panic!("no line")
+        };
+        let dardo_lines::Verb::Repeat(dardo_lines::repeating::Repeating::Begins(line)) = line.verb else {
+            panic!("{line:?}")
+        };
+        let wish = Wish::of(line, "every 30 seconds look at it", |hour, minute| {
+            NOW + f64::from(hour) * 60.0 * MINUTE + f64::from(minute)
+        });
+        assert_eq!(wish.until(), Some(RepeatUntil::At(NOW + 22.0 * 60.0 * MINUTE)));
+        let mut repeats = Repeats::default();
+        repeats.begin(wish, NOW).unwrap();
+        assert_eq!(
+            repeats.told(NOW),
+            [
+                "r_1 every 30 s: \"See how much is used\" until \"It is 99 % or more\" then \"Change the account\", next in 0 s"
+            ]
+        );
+        assert_eq!(
+            turn(&mut repeats, NOW, 1.0, Came::IsSo),
+            Some(Over::IsSo),
+            "that comes before the time does"
+        );
+        let clock = |_, _| NOW;
+        assert_eq!(change(Change::Always, clock), RepeatTo::Until(None));
+        assert_eq!(
+            change(Change::Until(Until::Times(2)), clock),
+            RepeatTo::Until(Some(RepeatUntil::Times(2)))
         );
     }
 

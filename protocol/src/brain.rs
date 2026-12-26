@@ -912,6 +912,9 @@ pub struct Repeat {
     pub id: String,
     /// In a few words, in the language of the user: "See whether Ada has written".
     pub what: String,
+    /// The same in a word or two, for where there is little room: "Looking". `None`: say it by its `kind`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub short: Option<String>,
     pub kind: RepeatKind,
     /// In seconds.
     pub every: u32,
@@ -920,7 +923,7 @@ pub struct Repeat {
     pub state: RepeatState,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub until: Option<RepeatUntil>,
-    /// The app that it is about, by its bundle id.
+    /// The app that it is about, by its name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub app: Option<String>,
     /// What it saw there last, when that is a number or a word or two: "97 %".
@@ -953,7 +956,7 @@ pub enum RepeatState {
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 #[serde(rename_all = "lowercase")]
 pub enum RepeatUntil {
-    /// Once that is so, in their words: "she writes".
+    /// Once that is so: "Ada has written".
     Is(String),
     /// In seconds since 1970.
     At(f64),

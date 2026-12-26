@@ -63,7 +63,8 @@ impl Wanted {
         let command = received(line, size, row.map(|row| &row.info), false).map_err(Refusal::told)?;
         let element = row.map(|row| (row.element.clone(), row.facts.clone()));
         let what = match (&command.verb, element) {
-            (Verb::Say(_) | Verb::Done(_) | Verb::Note(_) | Verb::Task(_) | Verb::Inspect(_), _) => What::Nothing,
+            (Verb::Say(_) | Verb::Done(_) | Verb::Note(_) | Verb::Task(_) | Verb::Repeat(_), _) => What::Nothing,
+            (Verb::Inspect(_), _) => What::Nothing,
             (Verb::Wait(ms), _) => What::Rest(Duration::from_millis(*ms)),
             (Verb::Report, _) => What::Report,
             (Verb::Point(..) | Verb::Draw(_) | Verb::Erase(_) | Verb::Clear, element) => {

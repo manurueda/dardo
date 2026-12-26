@@ -8,6 +8,7 @@ use crate::keys::{self, Key, closes, has_line_break, is_media};
 use crate::place::{Area, Place, Point};
 use crate::quotes::quote;
 use crate::reach::Reach;
+use crate::repeating::Repeating;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Default)]
 pub enum Button {
@@ -74,6 +75,8 @@ pub enum Verb {
     Done(String),
     Note(String),
     Task(Task),
+    /// Something that is done again and again begins, or changes.
+    Repeat(Repeating),
     /// The companion goes there, with a label or without.
     Point(Place, String),
     Draw(Drawing),
@@ -149,6 +152,7 @@ impl Command {
             Verb::Type(text) | Verb::Use(_, Deed::Type(text)) => text,
             Verb::Open { name, .. } | Verb::Tab(Tab::Named(name)) | Verb::Choose(name) => name,
             Verb::Say(text) | Verb::Done(text) | Verb::Note(text) | Verb::Task(Task::Add(text)) => text,
+            Verb::Repeat(Repeating::Begins(every)) => &every.what,
             Verb::Draw(drawing) => &drawing.words,
             _ => "",
         }
@@ -247,7 +251,7 @@ impl Command {
             Verb::Move(_) | Verb::Release(_) => Effect::Prepares,
             Verb::Point(..) | Verb::Draw(_) | Verb::Erase(_) | Verb::Clear | Verb::Report => Effect::Shows,
             Verb::Wait(_) | Verb::Inspect(_) => Effect::None,
-            Verb::Say(_) | Verb::Done(_) | Verb::Note(_) | Verb::Task(_) => Effect::None,
+            Verb::Say(_) | Verb::Done(_) | Verb::Note(_) | Verb::Task(_) | Verb::Repeat(_) => Effect::None,
         }
     }
 
@@ -314,6 +318,7 @@ impl Display for Verb {
             Verb::Task(Task::Add(words)) => write!(f, "task add {}", quote(words)),
             Verb::Task(Task::Activate(id)) => write!(f, "task activate {id}"),
             Verb::Task(Task::Done(id)) => write!(f, "task done {id}"),
+            Verb::Repeat(what) => what.fmt(f),
             Verb::Point(place, label) => {
                 write!(f, "point {place}")?;
                 match label.is_empty() {

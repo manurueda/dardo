@@ -715,24 +715,25 @@
       "description": "Only sent to clients whose session.create capabilities include repeats: all that is done again and again for the user, the next one first. It comes whole, at the start and each time that something of it changes, but not while only the time goes on.",
       "type": "object", "required": ["all"], "additionalProperties": false,
       "properties": {"all": {"type": "array", "maxItems": 10, "items": {"$ref": "#/$defs/Repeat"}}},
-      "examples": [{"all": []}, {"all": [{"id": "r_1", "what": "See whether Ada has written", "kind": "looks", "every": 600, "next": 1798300600.5, "state": "waits", "until": {"is": "she writes"}, "app": "com.apple.MobileSMS"}]}]
+      "examples": [{"all": []}, {"all": [{"id": "r_1", "what": "See whether Ada has written", "short": "Looking", "kind": "looks", "every": 600, "next": 1798300600.5, "state": "waits", "until": {"is": "Ada has written"}, "app": "Messages"}]}]
     },
     "Repeat": {
       "type": "object", "required": ["id", "what", "kind", "every", "next", "state"], "additionalProperties": false,
       "properties": {
         "id": {"type": "string"},
         "what": {"type": "string", "description": "In a few words, in the language of the user."},
+        "short": {"type": "string", "description": "The same in a word or two, for where there is little room. Without it, say it by its kind."},
         "kind": {"enum": ["looks", "does", "tells"], "description": "looks: whether something is so. does: something. tells: the user something."},
         "every": {"type": "integer", "minimum": 10, "maximum": 86400, "description": "In seconds."},
         "next": {"type": "number", "minimum": 0, "description": "When it is due, in seconds since 1970."},
         "state": {"enum": ["waits", "busy", "held"], "description": "busy: it looks, or does it, just now. held: its time has come, and something is in the way."},
         "until": {"$ref": "#/$defs/RepeatUntil"},
-        "app": {"type": "string", "description": "The bundle id of the app that it is about."},
+        "app": {"type": "string", "description": "The name of the app that it is about."},
         "seen": {"type": "string", "description": "What it saw there last, when that is a number or a word or two."}
       }
     },
     "RepeatUntil": {
-      "description": "When it ends by itself: once that is so, in the words of the user; at that time, in seconds since 1970; after so many times more.",
+      "description": "When it ends by itself: once that is so; at that time, in seconds since 1970; after so many times more.",
       "oneOf": [
         {"type": "object", "required": ["is"], "additionalProperties": false, "properties": {"is": {"type": "string"}}},
         {"type": "object", "required": ["at"], "additionalProperties": false, "properties": {"at": {"type": "number", "minimum": 0}}},
@@ -744,7 +745,7 @@
       "description": "Only sent to clients whose session.create capabilities include repeats: what it looked for is so, or what it was to tell the user. Show it until they have seen it. app: where they can see it.",
       "type": "object", "required": ["id", "what"], "additionalProperties": false,
       "properties": {"id": {"type": "string"}, "what": {"type": "string"}, "app": {"type": "string"}},
-      "examples": [{"id": "r_1", "what": "Ada has written", "app": "com.apple.MobileSMS"}, {"id": "r_2", "what": "Get up and walk a little"}]
+      "examples": [{"id": "r_1", "what": "Ada has written", "app": "Messages"}, {"id": "r_2", "what": "Get up and walk a little"}]
     },
     "RepeatChange": {
       "x-events": ["repeat.change"], "x-direction": "client-to-brain",

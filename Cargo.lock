@@ -875,6 +875,7 @@ dependencies = [
 name = "dardo-repeat"
 version = "0.0.0"
 dependencies = [
+ "dardo-lines",
  "dardo-protocol",
  "serde",
  "serde_json",

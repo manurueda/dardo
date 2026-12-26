@@ -25,6 +25,7 @@ pub mod paths;
 mod place;
 mod quotes;
 mod reach;
+pub mod repeating;
 pub mod secrets;
 pub mod settings;
 mod stream;
