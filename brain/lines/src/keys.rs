@@ -103,6 +103,20 @@ pub fn is_media(key: &str) -> bool {
     MEDIA.contains(&key)
 }
 
+/// They get the user out of what is in front, whatever that is: its tab or its window closes, a new one or another one
+/// comes, another app does, or the keys go to the address bar. `on_mac`: elsewhere Control does what Cmd does there.
+pub fn gets_out(keys: &[Key], on_mac: bool) -> bool {
+    let (main, of_apps) = if on_mac { ("cmd", "cmd") } else { ("control", "option") };
+    let mut keys: Vec<&str> = keys.iter().map(|key| unside(key)).collect();
+    keys.sort_unstable();
+    match keys[..] {
+        ["escape"] | ["control", "tab"] | ["control", "shift", "tab"] => true,
+        [with, "w" | "t" | "l"] => with == main,
+        [with, "tab"] => with == of_apps,
+        _ => false,
+    }
+}
+
 /// A Mac takes a picture of its whole screen with them, whatever app is in front, and needs no more of the user. The
 /// other keys for a screenshot wait for their hand.
 pub fn is_screenshot(keys: &[Key]) -> bool {

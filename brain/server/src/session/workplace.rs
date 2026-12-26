@@ -16,7 +16,7 @@ use dardo_language::{Texts, Written};
 use dardo_lines::keys::{is_media, is_screenshot};
 use dardo_lines::{Command, Effect, Grammar, Verb, quote};
 use dardo_live::Failure;
-use dardo_planner::{ElementStore, Ended, Forecast, Journal, Parts, Runner, Settings};
+use dardo_planner::{ElementStore, Ended, Forecast, Journal, Parts, Runner, Settings, need_a_look};
 use dardo_protocol::brain::Speaker;
 use dardo_protocol::{ErrorEvent, Label, Mode, WireCommand, ev};
 use dardo_text::tongue::Tongue;
@@ -296,7 +296,7 @@ impl Workplace {
         let trace = turn.trace().clone();
         // The run notes only what it had.
         let never_began = |why: &str| lines.iter().for_each(|line| trace.refused(line, why));
-        let ready = self.get_ready(turn, asked).await;
+        let ready = self.get_ready(turn, asked, lines).await;
         let run = ready.inspect_err(|refusal| never_began(&refusal.to_string()))?;
         match run.finish(unwanted, run.runner.act(lines)).await {
             (_, Some(_)) => Err(INTERRUPTED.into()),
@@ -304,8 +304,9 @@ impl Workplace {
         }
     }
 
-    async fn get_ready(&self, turn: Rc<Turn>, asked: Rc<Asked>) -> Result<Run, Refusal> {
-        if !asked.cause().blind {
+    async fn get_ready(&self, turn: Rc<Turn>, asked: Rc<Asked>, lines: &[String]) -> Result<Run, Refusal> {
+        // The app shows nothing of a page that it cannot check, and only what gets the user out of there ends that.
+        if !asked.cause().blind && need_a_look(lines, self.terms.platform) {
             unless(turn.stopped(), self.screen.fresh())
                 .await
                 .map_err(|_| INTERRUPTED)??;

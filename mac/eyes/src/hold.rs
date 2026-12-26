@@ -28,9 +28,7 @@ impl Hold {
     pub fn reason(self) -> &'static str {
         match self {
             Hold::NoAccess => "frame held: Accessibility is off, so password fields cannot be hidden",
-            Hold::FocusUnknown => {
-                "frame held: something asks for a password and does not say where; escape, open and tab work meanwhile"
-            }
+            Hold::FocusUnknown => "frame held: something asks for a password and does not say where",
             Hold::AppIsBusy => {
                 "frame held: the app in front is busy and has a field that nobody may see; it is looked at again as soon \
                  as it answers"
