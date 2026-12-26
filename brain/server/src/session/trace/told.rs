@@ -17,9 +17,6 @@ const PICTURES: usize = 6;
 /// They get it when this goes: nobody works for the order any more, and nobody
 /// waits for a picture for it.
 pub struct Told {
-    /// When they had said it, as the app heard when it began, in seconds since 1970.
-    /// By that it knows the order again, also when they said more of it later.
-    at: f64,
     /// `None`: it was off when they gave the order. Nothing of it is kept then,
     /// also when it is on by the end.
     pub record: Option<Rc<Record>>,
@@ -33,9 +30,8 @@ pub struct Told {
 }
 
 impl Told {
-    pub fn new(at: f64, record: Option<Rc<Record>>, wire: Option<Rc<Wire>>) -> Rc<Told> {
+    pub fn new(record: Option<Rc<Record>>, wire: Option<Rc<Wire>>) -> Rc<Told> {
         Rc::new(Told {
-            at,
             record,
             wire,
             entry: RefCell::default(),
@@ -76,11 +72,7 @@ impl Drop for Told {
             }
         }
         if let Some(wire) = &self.wire {
-            let order = Order {
-                at: self.at,
-                ..Order::from(entry.clone())
-            };
-            wire.tell(ev::ORDER_ENDED, &order);
+            wire.tell(ev::ORDER_ENDED, &Order::from(entry.clone()));
         }
         if let Some(record) = &self.record {
             record.add(entry);

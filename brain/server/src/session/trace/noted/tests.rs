@@ -11,6 +11,7 @@ use dardo_kernel::noted::Answer;
 use dardo_kernel::testing::ScriptedModel;
 use dardo_lines::Grammar;
 use dardo_planner::{Ended, How, Journal, Posted};
+use dardo_protocol::brain::Order;
 use serde_json::{Value, json};
 use tokio::time::{sleep, sleep_until};
 
@@ -179,6 +180,7 @@ async fn what_was_done_while_they_talked_was_before_their_last_sound() {
     };
     assert_eq!((order.did[0].ms(), order.ms), (-5600, ms));
     let early = json!({
+        "began": -7300,
         "said": [
             {"from": -9100, "to": -7300, "known": -7120, "letters": 14},
             {"from": -5200, "to": -2600, "known": -2450, "letters": 36},
@@ -202,6 +204,7 @@ async fn what_was_done_while_they_talked_was_before_their_last_sound() {
     assert_eq!((later * 1000.0).round(), 7300.0, "from the first to the last of them");
     let [after, took] = [&ended["did"][0]["after_ms"], &ended["took_ms"]];
     assert_eq!((after, took), (&json!(0), &json!(2400)), "none is below 0 there");
+    assert_eq!(ended, json!(Order::from(order)), "the record has the same");
 }
 
 /// With the switch off, that is each of them.

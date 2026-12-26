@@ -15,6 +15,10 @@ const MOST: usize = 200;
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Early {
+    /// The sound that was taken for their last one when the order began: the app
+    /// knows it by that moment. 0: it was the last one.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub began: i64,
     /// Each sentence that stands at the end, as they said them.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub said: Vec<Sentence>,
@@ -151,6 +155,7 @@ impl Early {
     pub fn cut(mut self) -> Early {
         // All by their names: a new list is not forgotten here.
         let Early {
+            began: _,
             said,
             finished,
             asked,
@@ -175,8 +180,8 @@ fn cut<T>(rows: &mut Vec<T>) -> u32 {
     more as u32
 }
 
-fn is_zero(number: &u32) -> bool {
-    *number == 0
+fn is_zero<N: Default + PartialEq>(number: &N) -> bool {
+    *number == N::default()
 }
 
 #[cfg(test)]
@@ -184,7 +189,7 @@ mod tests {
     use dardo_protocol::brain::Order;
 
     use super::*;
-    use crate::{By, Did, End, Entry, Times};
+    use crate::{Entry, Moment, Times};
 
     /// They wanted their notes, and a mail about a train to which they added
     /// something after a pause.
@@ -193,7 +198,7 @@ mod tests {
         r#""said":"Open my notes. Write to Ada that the train is late and that I walk.","by":"voice","#,
         r#""did":[{"line":"open \"Notes\"","how":"ok","ms":-5600}],"ended":"done","#,
         r#""ms":{"words":-7120,"request":-7120,"action":-5600,"end":2400},"#,
-        r#""early":{"said":[{"from":-9100,"to":-7300,"known":-7120,"letters":14},"#,
+        r#""early":{"began":-7300,"said":[{"from":-9100,"to":-7300,"known":-7120,"letters":14},"#,
         r#"{"from":-5200,"to":-2600,"known":-2450,"letters":36},"#,
         r#"{"from":-1800,"to":0,"known":160,"letters":16,"goes_on":true}],"#,
         r#""finished":[{"at":-2100,"not":true},{"at":500}],"#,
@@ -239,6 +244,7 @@ mod tests {
             unpriced: 0,
         };
         Early {
+            began: -7300,
             said: vec![
                 sentence(-9100, -7300, -7120, 14),
                 sentence(-5200, -2600, -2450, 36),
@@ -335,32 +341,13 @@ mod tests {
     }
 
     fn entry() -> Entry {
-        Entry {
-            at: "2026-12-26T09:20:11.500+01:00".parse().unwrap(),
-            said: "Open my notes. Write to Ada that the train is late and that I walk.".into(),
-            by: By::Voice,
-            who: None,
-            app: None,
-            did: vec![Did::ran("open \"Notes\"", None, -5600)],
-            ended: End::Done,
-            why: None,
-            ms: Times {
-                words: Some(-7120),
-                request: Some(-7120),
-                action: Some(-5600),
-                end: 2400,
-                ..Times::default()
-            },
-            talk_ms: None,
-            changed: None,
-            early: Some(early()),
-        }
+        serde_json::from_str(LINE).unwrap()
     }
 
     #[test]
     fn an_order_that_began_early_is_one_line_too() {
+        assert_eq!(entry().early, Some(early()));
         assert_eq!(serde_json::to_string(&entry()).unwrap(), LINE);
-        assert_eq!(serde_json::from_str::<Entry>(LINE).unwrap(), entry());
         assert_eq!(entry().tidied(), entry(), "there is no word in it");
     }
 
@@ -395,5 +382,12 @@ mod tests {
         assert!(!serde_json::to_string(&order).unwrap().contains("early"));
         let odd = Times { end: -1, ..entry().ms };
         assert_eq!(Order::from(Entry { ms: odd, ..entry() }).took_ms, 0);
+    }
+
+    /// Else it would show the same order twice once it reads the record.
+    #[test]
+    fn the_app_knows_it_by_the_moment_when_it_began() {
+        let began: Moment = "2026-12-26T09:20:04.200+01:00".parse().unwrap();
+        assert_eq!(Order::from(entry()).at, began.since_1970());
     }
 }

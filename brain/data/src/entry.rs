@@ -112,8 +112,8 @@ impl Entry {
     }
 }
 
-/// What the app hears while it goes on. `at`, `said` and `who`: as in its
-/// [`Entry`].
+/// What the app hears while it goes on. `at`, `said` and `who`: as its [`Entry`]
+/// would have them by then.
 pub fn began(at: &Moment, said: &str, who: Option<&str>) -> OrderBegan {
     OrderBegan {
         at: at.since_1970(),
@@ -136,8 +136,10 @@ impl From<Entry> for Order {
             after_ms: did.ms.max(0),
             seen: did.seen,
         };
+        // They may have said more of it since the app heard that it began.
+        let began = entry.early.as_ref().map_or(0, |early| early.began);
         Order {
-            at: entry.at.since_1970(),
+            at: entry.at.later(began).since_1970(),
             said: entry.said,
             by: entry.by,
             who: entry.who,

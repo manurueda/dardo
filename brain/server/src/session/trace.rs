@@ -13,7 +13,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 use std::time::{Duration, SystemTime};
 
-use dardo_data::{By, Did, End, Moment, Record};
+use dardo_data::{By, Did, End, Record};
 use dardo_kernel::clock::seconds;
 use dardo_kernel::noted::{NoNotes, Notes};
 use dardo_kernel::{FrameRing, Look, SessionClock};
@@ -110,11 +110,9 @@ impl Traces {
 
     fn opens(self: &Rc<Self>, said: &str, by: By, asker: Option<Asker>, app: Option<String>, came: Came) -> Trace {
         let ago = seconds(self.clock.now() - came.at);
-        let at = Moment::from(SystemTime::now() - ago);
-        let record = self.is_on().then(|| self.record.clone());
         let draft = Draft {
-            told: Told::new(at.since_1970(), record, self.wire.clone()),
-            at,
+            told: Told::new(self.is_on().then(|| self.record.clone()), self.wire.clone()),
+            at: (SystemTime::now() - ago).into(),
             came,
             said: said.into(),
             along: None,
