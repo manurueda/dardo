@@ -326,10 +326,11 @@ impl Instant {
         };
         let refused = lines.iter().enumerate().find_map(|(n, line)| match &line.how {
             How::Ran | How::StayedBehind | How::WasOpen | How::Chose(_) | How::InNoPicture | How::WouldAsk => None,
-            How::Denied(_) => Some(failed(tongue.pick(DENIED))),
+            // What stands there is for a model. A code has its words.
+            How::Denied(why) if NotDone::of(why).is_none() => Some(failed(tongue.pick(DENIED))),
             How::Answered(_) => Some(failed(tongue.pick(ANSWERED))),
             How::Gone => Some(Ordered::Failed(nothing_paid(tongue).into())),
-            How::Skipped(why) => Some(failed(why)),
+            How::Denied(why) | How::Skipped(why) => Some(failed(why)),
             How::Failed(why) => Some(match NotDone::of(why) {
                 // Somebody can look what lies there, or whether it came up after all.
                 Some(NotDone::OpenNotFound | NotDone::OpenFailed | NotDone::OpenTimeout) if self.opens_a_path() => {
@@ -1147,6 +1148,22 @@ mod tests {
         world.app.show_screen();
         typed.await.unwrap();
         assert_eq!(world.app.lines(), ["type \"llego tarde\""]);
+    }
+
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn who_has_a_password_copied_reads_that_only_they_can_do_it() {
+        for (says, told) in [
+            (
+                "Copia esto.",
+                "«Copia esto.» no ha funcionado: eso solo lo puedes hacer tú",
+            ),
+            ("Copy this.", "“Copy this.” did not run: only you can do that"),
+        ] {
+            let world = writing(Some(named("AXSecureTextField", "Password")), nobody());
+            say(&world, says).await;
+            assert!(world.app.lines().is_empty(), "{says}");
+            assert_eq!(world.app.values("error", "message"), [told]);
+        }
     }
 
     /// The app says when it is asked what has the keys, and twice a second only which app is in front.

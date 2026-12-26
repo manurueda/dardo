@@ -18,9 +18,12 @@ pub fn did_not_run(title: &str, why: &str, tongue: Tongue) -> String {
     prefix(&format!("{title} {did_not}: {}", in_words(why, tongue)), MAX_MESSAGE).to_owned()
 }
 
-/// No code is for the user, nor what comes after it: that is for a model.
+/// No code is for the user, nor what comes after it: that is for a model. Before it can stand that the planner refused or
+/// skipped the line.
 pub fn in_words(why: &str, tongue: Tongue) -> Cow<'_, str> {
-    let Some(code) = NotDone::of(why) else {
+    let rest = why.split_once(": ").map_or(why, |(_, rest)| rest);
+    let coded = [why, rest].into_iter().find_map(|why| Some((NotDone::of(why)?, why)));
+    let Some((code, why)) = coded else {
         return spelled_out(why);
     };
     if let Some(all) = how_many_tabs(why) {
@@ -74,6 +77,7 @@ fn said(code: NotDone) -> [&'static str; 2] {
         ],
         NotDone::NoTargetApp => ["there is no app to do it in", "no hay ninguna app en la que hacerlo"],
         NotDone::NotClosed => ["it is still open", "sigue ahí"],
+        NotDone::OnlyTheirs => ["only you can do that", "eso solo lo puedes hacer tú"],
         NotDone::NotInBackground => [
             "it does not reach an app in the background",
             "no llega a una app que está detrás",

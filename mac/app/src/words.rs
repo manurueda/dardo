@@ -8,6 +8,7 @@ use dardo_instant::in_words;
 use dardo_language::orders::{Did, Texts, Why};
 use dardo_language::{Language, texts};
 use dardo_lines::{drawing, verb_of};
+use dardo_protocol::NotDone;
 use dardo_protocol::brain::{End, Order, OrderBegan, OrderLine};
 use dardo_stage::keys::Keys;
 use dardo_text::pattern::{Pattern, group};
@@ -235,8 +236,11 @@ pub fn explained(line: &OrderLine, reads: Option<Language>) -> Option<String> {
 fn why_not(how: &str, reads: Option<Language>) -> Cow<'_, str> {
     let texts = &orders(reads).why;
     let (kind, why) = how.split_once(": ").unwrap_or_default();
+    // Also the gate and the planner can say it by a code.
+    if kind == "error" || NotDone::of(why).is_some() {
+        return in_words(why, of_a_reader(reads));
+    }
     match kind {
-        "error" => in_words(why, of_a_reader(reads)),
         "denied" => match DENIED.iter().find(|(end, _)| why.ends_with(end)) {
             Some((_, who)) => who(texts).into(),
             None => (texts.may_not)(why).into(),
@@ -456,6 +460,8 @@ mod tests {
                 "the one before it did not finish",
             ),
             ("skipped: interrupted", "interrupted"),
+            ("denied: only_theirs: leave it there", "only you can do that"),
+            ("refused: only_theirs: leave it to them", "only you can do that"),
             ("could not find \"Send\" on screen", "could not find \"Send\" on screen"),
         ] {
             let came = came(&line("click 1 2", None, how), ENGLISH);
