@@ -184,18 +184,16 @@ impl Draft {
 
     /// Nobody works for it any more, and that is all that was told of it. Only now
     /// one knows which sound was their last one. All counts from there, and what was
-    /// done before that has a time below 0. Until now it had the moment by which the
-    /// app knows it.
+    /// before that has a time below 0: also the moment by which the app knows it.
     pub fn was_told(&mut self, notes: &[Note], clock: SessionClock) {
         if notes.is_empty() {
             return;
         }
-        if let Some(last) = last_sound(notes) {
-            let later = self.came.moves(clock.at(last));
-            self.at = self.at.later(later);
-            self.did.iter_mut().for_each(|did| did.counts_from(later));
-        }
-        self.early = Some(in_numbers(notes, |then| self.came.after(clock.at(then))));
+        let later = last_sound(notes).map_or(0, |last| self.came.moves(clock.at(last)));
+        self.at = self.at.later(later);
+        self.did.iter_mut().for_each(|did| did.counts_from(later));
+        let early = in_numbers(notes, |then| self.came.after(clock.at(then)));
+        self.early = Some(Early { began: -later, ..early });
     }
 }
 

@@ -40,7 +40,8 @@ impl Moment {
         self.ms - earlier.ms
     }
 
-    /// The one so many milliseconds after it, as the clock here shows it.
+    /// The one so many milliseconds after it, as the clock here shows it. Below 0:
+    /// before it.
     pub fn later(&self, ms: i64) -> Moment {
         let ms = self.ms + ms;
         Moment::shown(ms, clock_here((ms / 1000) as u64))
@@ -183,10 +184,11 @@ mod tests {
 
     #[test]
     fn a_later_one_is_as_the_clock_here_shows_it() {
-        let one = after_1970(1_797_982_867_123);
-        // Into the next second, the next minute and the next day.
-        for ms in [0, 877, 60_000, 86_400_000] {
-            assert_eq!(one.later(ms), after_1970(1_797_982_867_123 + ms as u64));
+        const MS: i64 = 1_797_982_867_123;
+        let one = after_1970(MS as u64);
+        // Into the next second, the next minute and the next day, and some seconds back.
+        for ms in [0, 877, 60_000, 86_400_000, -7300] {
+            assert_eq!(one.later(ms), after_1970((MS + ms) as u64));
         }
     }
 
