@@ -26,6 +26,7 @@ mod prompt;
 mod random_talk;
 mod reply;
 mod request;
+mod sentences;
 mod sight;
 mod still;
 mod targets;
