@@ -90,8 +90,15 @@ impl Life {
         let asks = self.list.entries().iter().filter(|entry| has_asked(entry));
         asks.for_each(|entry| drop(self.unwanted.remove(&entry.id)));
 
-        self.holds(events.first() == Some(&Event::Changed(id)), "nobody hears that it is gone")?;
-        let is_known = self.list.entries().iter().any(|entry| entry.id == id || entry.after.contains(&id));
+        self.holds(
+            events.first() == Some(&Event::Changed(id)),
+            "nobody hears that it is gone",
+        )?;
+        let is_known = self
+            .list
+            .entries()
+            .iter()
+            .any(|entry| entry.id == id || entry.after.contains(&id));
         let is_shown = self.list.standing().ended == Some(id) || self.list.turn(id).is_some();
         self.holds(!is_known && !is_shown, "somebody still knows what was on trial")?;
         let theirs = |entries: &[Entry]| -> Vec<Entry> {

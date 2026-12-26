@@ -398,7 +398,10 @@ fn what_nobody_has_when_they_have_finished_goes_to_the_first_hand() {
     list.ends(1, Ended::Asks("Which Thursday?".into()));
     says(&mut list, "The next one.");
     list.finishes();
-    assert_eq!((states(&list), ids(&next(&mut list, FIRST))), (vec!["dropped", "now"], vec![2]));
+    assert_eq!(
+        (states(&list), ids(&next(&mut list, FIRST))),
+        (vec!["dropped", "now"], vec![2])
+    );
 
     // The same beside an answer that is still on trial.
     let mut list = on_trial();
