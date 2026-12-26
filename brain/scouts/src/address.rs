@@ -5,7 +5,7 @@ mod written;
 
 use dardo_lines::links::{decoded, link_error};
 use dardo_text::text::{is_space, len, lower};
-use url::Url;
+use url::{Position, Url};
 
 pub use self::acts::acts;
 pub use self::written::{named_in, written_in};
@@ -15,17 +15,20 @@ const HTTPS: &str = "https://";
 const LONGEST: usize = 2000;
 
 /// Nothing that ends in one of these names is a page of the open web.
-const INSIDE: [&str; 6] = [
+const INSIDE: [&str; 7] = [
     // This computer.
     "localhost localdomain",
     // The network of a home or of a company.
     "local lan home home.arpa corp internal intranet private",
     // Their router answers to these.
-    "fritz.box easy.box speedport.ip my.router routerlogin.net tplinkwifi.net tplinkmodem.net miwifi.com",
+    "fritz.box easy.box speedport.ip my.router routerlogin.net routerlogin.com tplinkwifi.net tplinkmodem.net miwifi.com",
     // The whole world knows these, and they lead to this computer, or to the number that stands before them.
     "nip.io sslip.io xip.io localtest.me lvh.me vcap.me lacolhost.com",
+    // The way into a home, with a certificate of its own, so that `https` is no help.
+    "plex.direct ui.direct quickconnect.to myfritz.net synology.me duckdns.org nabu.casa",
     // The way into somebody's computer.
-    "ts.net ngrok.io ngrok.app ngrok-free.app trycloudflare.com loca.lt serveo.net",
+    "ts.net ngrok.io ngrok.app ngrok.dev ngrok-free.app ngrok-free.dev trycloudflare.com loca.lt serveo.net lhr.life \
+     localhost.run bore.pub pagekite.me",
     // For tests, and of another net.
     "test invalid onion",
 ];
@@ -72,6 +75,16 @@ fn is_outside(host: &str) -> bool {
 pub fn is_same(a: &Url, b: &Url) -> bool {
     let bare = |page: &Url| lower(path(page).trim_end_matches('/'));
     is_of_site(a, b) && bare(a) == bare(b) && a.query_pairs().eq(b.query_pairs())
+}
+
+/// Whether the site hears the same of both, letter by letter. It never hears what stands behind the `#`.
+pub fn is_to_the_letter(a: &Url, b: &Url) -> bool {
+    a[..Position::AfterQuery] == b[..Position::AfterQuery]
+}
+
+/// The front door of its site.
+pub fn is_home(page: &Url) -> bool {
+    page.path() == "/" && page.query().is_none()
 }
 
 pub fn is_of_site(a: &Url, b: &Url) -> bool {
@@ -212,6 +225,28 @@ mod tests {
             ("https://museum.example/a?q=b%26c=d", "https://museum.example/a?q=b&c=d"),
         ] {
             assert!(!is_same(&url(a), &url(b)) && !is_same(&url(b), &url(a)), "{a} {b}");
+        }
+    }
+
+    #[test]
+    fn to_the_letter_is_what_the_site_hears() {
+        let hours = url("https://museum.example/caf%C3%A9?q=b%20c");
+        for same in [
+            "https://MUSEUM.example:443/caf\u{e9}?q=b%20c",
+            "https://museum.example/caf%C3%A9?q=b%20c#sunday",
+        ] {
+            assert!(is_to_the_letter(&hours, &url(same)), "{same}");
+        }
+        for other in [
+            "https://museum.example/Caf%C3%A9?q=b%20c",
+            "https://museum.example/%63af%C3%A9?q=b%20c",
+            "https://museum.example/caf%c3%a9?q=b%20c",
+            "https://museum.example/caf%C3%A9/?q=b%20c",
+            "https://museum.example/caf%C3%A9?q=b+c",
+            "https://museum.example/caf%C3%A9?q=b%20c&",
+            "https://www.museum.example/caf%C3%A9?q=b%20c",
+        ] {
+            assert!(!is_to_the_letter(&hours, &url(other)), "{other}");
         }
     }
 

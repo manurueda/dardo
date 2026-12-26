@@ -18,7 +18,8 @@ pub fn acts(address: &Url) -> bool {
     let path = path(address);
     let has = |is_one: fn(&str) -> bool| path.split('/').any(is_one);
     let mut asks = address.query_pairs();
-    asks.any(|(name, value)| is_an_act(&name) || looks_like_a_key(&value)) || has(is_an_act) && has(looks_like_a_key)
+    asks.any(|(name, value)| is_an_act(&name) || looks_like_a_key(&value))
+        || has(is_an_act) && (has(looks_like_a_key) || address.query().is_some())
 }
 
 fn is_an_act(name: &str) -> bool {
@@ -61,6 +62,8 @@ mod tests {
             "/unsubscribe/8f3a91bc02d7e6a4",
             "/news/8f3a91bc02d7e6a4/Confirm/",
             &format!("/vote%2F{ID}"),
+            // It says for whom.
+            "/unsubscribe?u=482&list=all",
         ] {
             assert!(acts(&of(rest)), "{rest}");
         }
