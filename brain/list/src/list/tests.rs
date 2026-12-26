@@ -11,6 +11,7 @@ use dardo_gate::early::{Early, Way, Why};
 use dardo_undo::{Became, Stays, Taken, Thing};
 use tokio::time::Instant;
 
+use super::testing::asks;
 use super::*;
 use crate::line::{Line, Part, Step};
 use crate::quest::{Material, Within};
@@ -54,22 +55,7 @@ fn heard(helpers: Helpers, said: &[&str]) -> List {
     list
 }
 
-/// The Director is asked. It hears of nothing before something of what they say has
-/// begun, so here is something that has, for this one moment.
-pub(crate) fn asks(list: &mut List) -> Option<Asked> {
-    list.entries.push(Entry {
-        from: list.heard.iter().map(|sentence| sentence.number).collect(),
-        state: State::Done(String::new()),
-        began: Some(Instant::now()),
-        order: list.order,
-        ..Entry::new(0, What::Do("look at the screen".into()))
-    });
-    let asked = list.asks();
-    list.entries.pop();
-    asked
-}
-
-/// The same, and it answers with these.
+/// The Director is asked, and it answers with these.
 fn answers(list: &mut List, lines: impl IntoIterator<Item = Line>) -> Vec<Event> {
     asks(list).expect("there is something to ask it");
     let mut events: Vec<Event> = lines.into_iter().flat_map(|line| list.tells(line, allows)).collect();

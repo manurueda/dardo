@@ -835,7 +835,7 @@ mod tests {
         assert_eq!(
             told(&came),
             [
-                (false, "press enter (denied: only_after_the_end: sends)"),
+                (false, "press enter (not run: it waits until they have finished)"),
                 (true, "task \"buy milk\" (ok)")
             ]
         );

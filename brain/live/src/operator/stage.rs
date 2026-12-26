@@ -11,6 +11,7 @@ use dardo_kernel::Sentence;
 use dardo_kernel::job::{unless, wait_until};
 use dardo_kernel::testing::{Reply as Script, ScriptedModel};
 use dardo_lines::{Element, LineId, Point};
+use dardo_list::testing::asks;
 use dardo_list::{Did, Ended, Given, Hand, Helpers, Id, Line, List, Step, Turn, Work};
 use dardo_planner::{Ended as Ran, How};
 use dardo_protocol::brain::Unread;
@@ -95,7 +96,7 @@ impl Keeper {
     pub fn says(&self, words: &str, lines: impl IntoIterator<Item = Line>) {
         self.hears(words);
         self.changes(|list| {
-            list.asks().expect("there is something to ask it");
+            asks(list).expect("there is something to ask it");
             for line in lines {
                 list.tells(line, |_, _| Early::Yes(Way::Opens));
             }

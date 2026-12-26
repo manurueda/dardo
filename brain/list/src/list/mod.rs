@@ -12,8 +12,10 @@ mod back;
 mod director;
 mod hands;
 mod left;
+#[cfg(any(test, feature = "testing"))]
+pub mod testing;
 #[cfg(test)]
-pub(crate) mod tests;
+mod tests;
 mod trial;
 mod untold;
 mod whole;

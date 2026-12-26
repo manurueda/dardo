@@ -9,7 +9,7 @@ use tokio::time::sleep;
 use super::*;
 use crate::entry::Hold;
 use crate::line::Step;
-use crate::list::tests::asks;
+use crate::list::testing::asks;
 use crate::quest::NoScouts;
 
 const FIRST: Hand = Hand::Operator(0);
