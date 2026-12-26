@@ -76,6 +76,7 @@ fn takes_back(story: &mut Story, lines: &[u8], said: &mut BTreeSet<String>) -> b
         }
         let does_as_told = seed % 2 == 0 && !is_stopped && !story.vague.contains(one);
         let has_to_be = match is_ours {
+            false if story.is_unsure(one) => continue,
             false => had,
             true if does_as_told && FIELDS.contains(&one) => state.as_str(),
             true => continue,

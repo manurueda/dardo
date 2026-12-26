@@ -293,6 +293,14 @@ impl Story {
         }
     }
 
+    /// The last line at it left it as it was and is forgotten, and at times nobody could see
+    /// how it is: that line can count as one that changed it, or not.
+    pub fn is_unsure(&self, one: &str) -> bool {
+        let last = self.truth[one].last_chunk();
+        let has_changed_nothing = last.is_some_and(|[(_, before), (who, now)]| *who == Who::Nobody && before == now);
+        has_changed_nothing && self.vague.contains(one)
+    }
+
     /// All who were at it, without those of these lines that left it as it was.
     pub fn at(&self, one: &str, lines: &[u8]) -> Vec<&(Who, String)> {
         let all = &self.truth[one];
