@@ -4,9 +4,9 @@
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/logo-dark.webp"><img src="../../assets/readme/zh/logo-light.webp" alt="Dardo" width="256"></picture></p>
 
-<h1 align="center">双手捧着咖啡<br>怎么用 Mac？</h1>
+<h1 align="center">免费的 Skydive 替代品<br>完全开源，用 Rust 编写</h1>
 
-<p align="center">想做什么，跟 Mac 说一声就行。它看屏幕、点鼠标、打字，做完再检查一遍成没成。</p>
+<p align="center">Dardo 是一个电脑智能体，你跟它说话就行。</p>
 
 <p align="center">
   <a href="../../docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-4%2C400%2B%20passing-2ea44f" alt="4,400 多项测试，全部通过"></a>
@@ -23,7 +23,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 <p align="center"><sub>Dardo 在 Mac 上就是这个样子，其他应用都是虚构的。一镜到底、带着时钟的录屏随后就来。</sub></p>
 
-Dardo 是一个开源的电脑智能体，你跟它说话就行。听你说话，靠的是你自己 Mac 上的语音模型；动脑子，靠的是你已有的 Claude 或 ChatGPT 订阅，或者你自己的模型。
+Dardo 听你说话，靠的是你自己 Mac 上的语音模型；动脑子，靠的是你已有的 Claude 或 ChatGPT 订阅，或者你自己的模型。
 
 Dardo 是从 [Walid Boulanouar 的 Freefall](https://github.com/walidboulanouar/freefall) 起步的，用 Rust 独立重写：原来是一个 Swift 应用，旁边还跑着一个 Python 程序，现在只有一个 44 MB 的程序。[有什么不同](../../DIFFERENCES.md)（英文）。
 
