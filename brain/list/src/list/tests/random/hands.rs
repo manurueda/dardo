@@ -191,7 +191,7 @@ impl Life {
         for quest in self.list.quests() {
             let finding = match self.dice.roll(2) {
                 0 => Finding::Nothing("no page has it".into()),
-                _ => Finding::Answer(Material::new("At nine.".into())),
+                _ => Finding::Answer(Material::of_a_page("At nine.", None).unwrap()),
             };
             self.notes(format!("a scout is back: {finding:?}"));
             let events = self.list.finds(&quest, finding);
