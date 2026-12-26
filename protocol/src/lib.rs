@@ -70,7 +70,7 @@ pub mod ev {
     pub const REPEAT_FOUND: &str = "repeat.found";
 }
 
-pub const CLIENT_TO_BRAIN: [&str; 19] = [
+pub const CLIENT_TO_BRAIN: [&str; 20] = [
     ev::SESSION_CREATE,
     ev::SESSION_UPDATE,
     ev::INPUT_TEXT_APPEND,
@@ -92,7 +92,7 @@ pub const CLIENT_TO_BRAIN: [&str; 19] = [
     ev::REPEAT_CHANGE,
     ev::DRAW_EVENT,
 ];
-pub const BRAIN_TO_CLIENT: [&str; 23] = [
+pub const BRAIN_TO_CLIENT: [&str; 25] = [
     ev::SESSION_CREATED,
     ev::LABEL_UPDATED,
     ev::COMMANDS,
