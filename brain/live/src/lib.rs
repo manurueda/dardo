@@ -16,6 +16,8 @@ mod live;
 mod matching;
 mod mind;
 mod named;
+#[expect(dead_code, reason = "the conversation does not work with it yet")]
+mod operator;
 mod plan;
 mod pointing;
 mod prompt;
