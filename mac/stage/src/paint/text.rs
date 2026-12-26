@@ -316,6 +316,15 @@ mod tests {
         }
     }
 
+    /// AppKit lays out here what Core Text does elsewhere, and not all fonts right.
+    #[test]
+    fn no_part_of_a_kannada_letter_stands_before_its_line() {
+        for words in ["ಪ್ರೋಗ್ರಾಂ", "ಕ್ಟೋಬರ್", "ನ್ನೋ"] {
+            let text = line(words, BODY, 380.0);
+            assert_eq!(text.lines.locationForGlyphAtIndex(0).x, 0.0, "{words}");
+        }
+    }
+
     #[test]
     fn all_lines_are_as_far_apart_whatever_is_in_them() {
         for letters in LETTERS {
