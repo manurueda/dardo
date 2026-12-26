@@ -19,13 +19,13 @@ const ANSWERS_WITHIN: Duration = Duration::from_millis(2500);
 
 /// Asks the Director whenever the list has something for it, for as long as the conversation lives.
 pub async fn directs(mut director: Box<dyn Director>, keeper: Rc<Keeper>, desk: Rc<dyn Desk>) -> Infallible {
-    let _leaves = Leaves(&keeper);
     warms(&mut *director, &keeper).await;
     loop {
-        // What waits already goes first: it would only wait longer until it is warm.
+        // What waits already goes out at once: to warm it first would only take longer.
         match unless(keeper.question(), keeper.voice()).await {
             Ok(()) => warms(&mut *director, &keeper).await,
             Err(question) => {
+                let _question = UnderWay(&keeper);
                 let front = in_front(&*desk);
                 let answer = director.hears(Now {
                     front: &front,
@@ -41,8 +41,8 @@ pub async fn directs(mut director: Box<dyn Director>, keeper: Rc<Keeper>, desk: 
     }
 }
 
-/// A question may come soon. One that comes before this is over waits for it. But an answer that was dropped has to end
-/// first, which can take a minute: once they have finished they wait no longer for that than for a line.
+/// Gets it ready for a question that may come soon. One that comes meanwhile waits for that. It can take a minute, when an
+/// answer that was dropped has to end first: once they have finished they wait no longer for it than for a line.
 async fn warms(director: &mut dyn Director, keeper: &Keeper) {
     let mut warm = director.warm();
     while unless(keeper.silent_for(ANSWERS_WITHIN), &mut warm).await.is_err() {
@@ -52,13 +52,14 @@ async fn warms(director: &mut dyn Director, keeper: &Keeper) {
     }
 }
 
-/// To the list: each line as soon as it is there, and then how the answer ended.
+/// To the list: each line as soon as it is there, and then that it was the last one.
 async fn passes_on(mut answer: LocalBoxStream<'_, Result<Line, Lost>>, keeper: &Keeper) {
     loop {
         match unless(keeper.silent_for(ANSWERS_WITHIN), answer.next()).await {
             Ok(Some(Ok(line))) => keeper.tells(line),
             Ok(None) => return keeper.answered(),
-            Ok(Some(Err(_))) | Err(()) => return keeper.lost(),
+            // It fails, or takes too long.
+            Ok(Some(Err(_))) | Err(()) => return,
         }
     }
 }
@@ -72,11 +73,15 @@ fn in_front(desk: &dyn Desk) -> Front {
     }
 }
 
-/// The conversation can end in the middle of an answer. The list outlives it, and would wait for that for good.
-struct Leaves<'a>(&'a Keeper);
+/// A question to the Director. Whatever ends it before the whole answer is there, the list hears that it is lost, or it
+/// would wait for good: also when the conversation ends, which it outlives. It takes no notice of that when nobody waits.
+struct UnderWay<'a>(&'a Keeper);
 
-impl Drop for Leaves<'_> {
+impl Drop for UnderWay<'_> {
     fn drop(&mut self) {
         self.0.lost();
     }
 }
+
+#[cfg(test)]
+mod tests;

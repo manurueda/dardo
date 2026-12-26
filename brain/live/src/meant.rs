@@ -12,7 +12,7 @@ use tokio::time::Instant;
 
 /// So long the model waits for the rest of a sentence. Two of three pauses in a long order are in the middle of one, and a
 /// question that is thrown away costs them their plan.
-const MAY_GO_ON: Duration = Duration::from_millis(300);
+const FOR_THE_REST: Duration = Duration::from_millis(300);
 
 /// What is at work when they are silent for a moment.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -86,7 +86,7 @@ pub enum Asks {
     #[default]
     Not,
     Now,
-    /// Unless they say something before: then [`Meant::is_quiet`].
+    /// Then, if they say nothing before: see [`Meant::is_quiet`].
     At(Instant),
 }
 
@@ -104,13 +104,13 @@ pub enum End {
 /// One go of theirs, and after it the next one.
 #[derive(Default)]
 pub struct Meant {
-    /// What they said in it that is not for nobody, in its order.
+    /// What they said in it, in its order, without what is for nobody.
     said: Vec<Sentence>,
     /// The list has so many of these, from the first one on. The others are held.
     listed: usize,
     /// One ended since they began to talk last, and nothing came after it.
     ends: bool,
-    /// They are silent, and this says what becomes of a sentence that comes late. The hand has listened by then, and
+    /// They are silent, and a sentence that comes late goes the way of this. The hand has listened by then, and
     /// `may_go_whole` stays only while the moment of [`Asks::At`] is still to come.
     paused: Option<Pause>,
 }
@@ -133,7 +133,7 @@ impl Meant {
         self.said.retain(|it| !is_wrong(it));
         self.listed -= wrong.len();
 
-        // Only a pause can say whether that is all they want, unless the list has more behind it.
+        // A pause has to say whether that is all they want. With more behind it on the list it is not.
         let words = &sentence.words;
         let is_unclear = place >= self.listed && (is_stop(words) || is_mute(words) || is_murmur(words));
         let is_said = !words.is_empty();
@@ -145,18 +145,14 @@ impl Meant {
             self.listed += usize::from(is_said);
             list.push(Tell::Hears(sentence.clone()));
         }
-        if !is_said {
-            return Then {
-                list,
-                ..Then::default()
-            };
+        if is_said {
+            // One that comes late ends with the pause, too.
+            self.ends |= sentence.may_change || self.paused.is_some();
+            self.said.insert(place, sentence);
         }
-        // One that comes late ends with the pause, too.
-        self.ends |= sentence.may_change || self.paused.is_some();
-        self.said.insert(place, sentence);
         let then = match self.paused.take() {
             Some(pause) => self.pauses(pause),
-            None if waits || is_unclear => Then::default(),
+            None if waits || is_unclear || !is_said => Then::default(),
             // They went on, so what was held before it are words like others.
             None => self.tells(place + 1),
         };
@@ -175,10 +171,7 @@ impl Meant {
     }
 
     pub fn pauses(&mut self, mut pause: Pause) -> Then {
-        // "Para Dardo" is "for Dardo", too. Then it belongs to the question that is on trial.
-        let is_for_dardo = |words: &str| pause.at == At::Trial && may_be_for_dardo(words);
-        let stops = |last: &Sentence| self.ends && is_stop(&last.words) && !is_for_dardo(&last.words);
-        if pause.are == Are::Words && pause.at != At::Rest && self.said.last().is_some_and(stops) {
+        if self.ends && self.is_a_stop(&pause) {
             pause.are = Are::Stop;
         }
         let (hand, asks) = match pause.are {
@@ -188,7 +181,7 @@ impl Meant {
             // The list has them.
             Are::Words if !pause.may_go_whole => (Goes::On, Asks::Not),
             Are::Words if !pause.has_heard || self.ends => (Goes::On, Asks::Now),
-            Are::Words => (Goes::On, Asks::At(pause.quiet_since + MAY_GO_ON)),
+            Are::Words => (Goes::On, Asks::At(pause.quiet_since + FOR_THE_REST)),
         };
         let list = match pause.are {
             Are::Nothing | Are::Mute => {
@@ -205,37 +198,47 @@ impl Meant {
 
     /// The moment of [`Asks::At`] has come, and they have said nothing more.
     pub fn is_quiet(&mut self, may_go_whole: bool) -> Then {
+        let mut then = Then::default();
         let is_due = self.paused.as_mut().is_some_and(|pause| take(&mut pause.may_go_whole));
-        let asks = if is_due && may_go_whole { Asks::Now } else { Asks::Not };
-        Then {
-            asks,
-            ..Then::default()
+        if is_due && may_go_whole {
+            then.asks = Asks::Now;
         }
+        then
     }
 
-    /// What they say next is another go.
     pub fn finishes(&mut self) -> End {
-        match take(self).paused {
-            Some(Pause { are: Are::Stop, .. }) => End::Stops,
-            Some(Pause { may_go_whole: true, .. }) => End::Asks,
+        let go = take(self);
+        match &go.paused {
+            // Every sentence was told by now, so the last one is what they ended with, whenever it came.
+            Some(pause) if go.is_a_stop(pause) => End::Stops,
+            Some(pause) if pause.may_go_whole => End::Asks,
             _ => End::Counts,
         }
     }
 
-    /// What they have said in this go is for nobody. What the list has of it, whoever says so tells the list.
+    /// What they have said in this go is for nobody. The list hears that from whoever says so.
     pub fn forgets(&mut self) {
         *self = Meant::default();
     }
 
+    /// All of it is, or the last sentence by itself while something is at work. "Para Dardo" is "for Dardo", too, and then
+    /// it belongs to the question that is on trial.
+    fn is_a_stop(&self, pause: &Pause) -> bool {
+        let stops = |last: &Sentence| match pause.at {
+            At::Rest => false,
+            At::Work => is_stop(&last.words),
+            At::Trial => is_stop(&last.words) && !may_be_for_dardo(&last.words),
+        };
+        pause.are == Are::Stop || pause.are == Are::Words && self.said.last().is_some_and(stops)
+    }
+
     /// The list hears what is held in front of this place.
     fn tells(&mut self, place: usize) -> Then {
+        let mut then = Then::default();
         let held = self.said.iter().take(place).skip(self.listed);
-        let list = held.cloned().map(Tell::Hears).collect();
+        then.list.extend(held.cloned().map(Tell::Hears));
         self.listed = self.listed.max(place);
-        Then {
-            list,
-            ..Then::default()
-        }
+        then
     }
 }
 
