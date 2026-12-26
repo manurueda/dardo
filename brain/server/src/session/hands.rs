@@ -13,7 +13,7 @@ use dardo_kernel::{Frame, SessionClock};
 use dardo_lines::{Area, Command, Element, Point, Verb, clean, sent};
 use dardo_planner::{Copied, Hands, Line, LineId, Marks, Posted, Ran, Report, may_bring_another_page, moves_focus};
 use dardo_protocol::brain::{self, CommandResult, InkDraw, InkShape, SafetyEvent, SafetyOutcome};
-use dardo_protocol::{AxPlace, ElementRef, Label, Mode, NotDone, Payment, WireCommand, WireImage, ev};
+use dardo_protocol::{AxPlace, ElementRef, Keeps, Label, Mode, NotDone, Payment, WireCommand, WireImage, ev};
 use dardo_text::text::prefix;
 use futures_util::future::{LocalBoxFuture, ready};
 
@@ -108,7 +108,22 @@ impl RunHands {
             to_read: cmd.is_to_read().then_some(true),
             image: line.picture.map(image),
             reach,
+            keeps: self.keeps(cmd),
+            undoes: None,
+            untouched: None,
         }
+    }
+
+    /// How much of what this line changes the app has to keep, to put it back. `None`: it cannot do that, or there is no
+    /// list that says what goes back.
+    fn keeps(&self, cmd: &Command) -> Option<Keeps> {
+        let goes_back = self.asked.has_a_list() && self.takes_back();
+        goes_back.then(|| match cmd.verb {
+            // Nothing can put that back, and what is down has to come up all the same.
+            Verb::Release(_) => Keeps::WhatItCan,
+            _ if self.asked.has_finished() => Keeps::WhatItCan,
+            _ => Keeps::Everything,
+        })
     }
 
     /// Some lines show the user something, too.
@@ -249,6 +264,7 @@ impl Hands for RunHands {
         if pays {
             self.asked.presses_to_pay(line.on);
         }
+        let under_way = self.asked.runs(id, cmd.verb.name());
         let done = self.client.run(self.command(line));
         let paying = self.asked.paying().filter(|paying| paying.is_pressed());
         // From now on, in case nobody waits for the answer, and once more when
@@ -257,6 +273,7 @@ impl Hands for RunHands {
         let is_on_their_list = is_a_message && self.asked.goes_out();
         Box::pin(async move {
             let result = done.await;
+            under_way.ends(self.app(), result.is_ok());
             self.note_focus(cmd, id);
             let not_done = result.as_ref().err().and_then(|why| NotDone::of(why));
             if not_done != Some(NotDone::StaleTarget) {
@@ -390,6 +407,18 @@ impl Confirm for RunHands {
     fn app(&self) -> Option<String> {
         self.terms.app(&self.client.reported)
     }
+
+    fn has_finished(&self) -> bool {
+        self.asked.has_finished()
+    }
+
+    fn order(&self) -> u32 {
+        self.asked.order()
+    }
+
+    fn takes_back(&self) -> bool {
+        self.terms.can("undo")
+    }
 }
 
 fn image(copied: Copied) -> WireImage {
@@ -424,9 +453,11 @@ mod tests {
     use std::time::Duration;
 
     use dardo_kernel::Config;
+    use dardo_kernel::noted::{Noted, Who};
     use dardo_language::ENGLISH;
     use dardo_lines::Elements;
     use dardo_lines::testing::{element, line_in};
+    use dardo_list::Did;
     use futures_util::FutureExt;
     use futures_util::future::join;
     use serde_json::{Value, json};
@@ -434,6 +465,7 @@ mod tests {
     use tokio::time::{Instant, sleep};
 
     use super::*;
+    use crate::session::asked::tests::{SAID, TYPED, with_a_list};
     use crate::session::testing::event;
     use crate::session::wire::Wire;
     use dardo_kernel::connection::Message;
@@ -452,6 +484,11 @@ mod tests {
         }
 
         fn that_can(capabilities: &[&str], mode: &str) -> World {
+            World::working_for(Rc::default(), capabilities, mode)
+        }
+
+        /// Its lines are for what they want of this.
+        fn working_for(theirs: Rc<Asked>, capabilities: &[&str], mode: &str) -> World {
             let (out, app) = unbounded_channel();
             let clock = SessionClock::start();
             let wire = Wire::new("s".into(), clock, out);
@@ -465,15 +502,15 @@ mod tests {
             let mut frame = Frame::new(*b"a frame", 100, 80, 0.0);
             frame.seq = 5;
             World {
-                hands: RunHands::new(client.clone(), Rc::new(terms), clock, Rc::default(), Trace::default()),
+                hands: RunHands::new(client.clone(), Rc::new(terms), clock, theirs, Trace::default()),
                 client,
                 app,
                 frame: Rc::new(frame),
             }
         }
 
-        /// Run a line that the app says it ran, and what it says it saw.
-        fn run(&mut self, cmd: &Command, observed: Value) -> Result<Ran, String> {
+        /// The app has the line, and has said nothing of it yet.
+        fn posts<'a>(&'a self, cmd: &'a Command) -> (LineId, LocalBoxFuture<'a, Result<Ran, String>>) {
             let id = self.hands.begin(cmd, &self.frame);
             let line = Line {
                 id,
@@ -487,7 +524,12 @@ mod tests {
                 own: false,
                 on: None,
             };
-            let done = self.hands.run(line);
+            (id, self.hands.run(line))
+        }
+
+        /// Run a line that the app says it ran, and what it says it saw.
+        fn run(&mut self, cmd: &Command, observed: Value) -> Result<Ran, String> {
+            let (id, done) = self.posts(cmd);
             let result = json!({"cmd_id": name(id), "ok": true, "at": 4.0, "observed": observed});
             self.client
                 .ran(serde_json::from_value(json!({"results": [result]})).unwrap());
@@ -777,6 +819,90 @@ mod tests {
         ] {
             let ran = World::new("drive").run(&line("click 40 60"), observed).unwrap();
             assert_eq!(ran.chosen.as_deref(), chosen);
+        }
+    }
+
+    #[test]
+    fn the_gate_hears_of_the_entry_that_the_lines_are_for() {
+        for (entry, can, hears) in [
+            (Some(SAID), "undo", (false, 40, true)),
+            (Some(TYPED), "draw", (true, 30, false)),
+            (None, "undo", (true, 0, true)),
+        ] {
+            let (asked, ..) = with_a_list();
+            asked.works_for(entry);
+            let hands = World::working_for(asked.into(), &[can], "drive").hands;
+            let told = (hands.has_finished(), hands.order(), hands.takes_back());
+            assert_eq!(told, hears, "{entry:?}");
+        }
+    }
+
+    /// While they talk it does nothing that it cannot put back.
+    #[tokio::test]
+    async fn the_app_hears_how_much_it_has_to_keep_of_what_a_line_changes() {
+        let (all, some) = (json!("everything"), json!("what_it_can"));
+        for (entry, can, text, keeps) in [
+            (Some(SAID), "undo", "click 40 60", &all),
+            (Some(TYPED), "undo", "click 40 60", &some),
+            (None, "undo", "click 40 60", &some),
+            // What is down comes up, whether anybody can put that back or not.
+            (Some(SAID), "undo", "release mouse", &some),
+            (Some(SAID), "draw", "click 40 60", &Value::Null),
+        ] {
+            let (asked, ..) = with_a_list();
+            asked.works_for(entry);
+            let mut world = World::working_for(asked.into(), &[can], "drive");
+            world.run(&line(text), json!(null)).unwrap();
+            let sent = &world.heard_of("computer.commands")[0]["cmds"][0];
+            assert_eq!(&sent["keeps"], keeps, "{entry:?}, {can}: {text}");
+        }
+        // There is nothing on which it says what goes back.
+        let mut world = World::that_can(&["undo"], "drive");
+        world.run(&line("click 40 60"), json!(null)).unwrap();
+        let sent = &world.heard_of("computer.commands")[0]["cmds"][0];
+        let as_ever = json!({"cmd_id": "c_000000000001", "line": "click 40 60", "frame_seq": 5, "mode": "drive"});
+        assert_eq!(*sent, as_ever);
+    }
+
+    /// Also of one that the app did not do, and of one for whose answer nobody waits any more: it may have run.
+    #[tokio::test(start_paused = true)]
+    async fn the_list_hears_of_each_line_once() {
+        let (asked, list, notes) = with_a_list();
+        asked.works_for(Some(SAID));
+        let world = World::working_for(asked.into(), &[], "drive");
+        let in_front = json!({"held": [], "pointer": {"x": 0, "y": 0}, "frontmost_app": "Notes"});
+        let in_front = serde_json::from_value(in_front).unwrap();
+        world.client.reported.update(world.hands.clock.now(), in_front);
+        let cmd = line("click 40 60");
+        for (error, on, ok) in [
+            (Some(""), Some("Notes"), true),
+            (Some("stale_target"), Some("Notes"), false),
+            (None, None, false),
+        ] {
+            let (id, done) = world.posts(&cmd);
+            assert!(list.0.borrow().is_empty(), "the app has it");
+            match error {
+                Some(error) => {
+                    let result = json!({"cmd_id": name(id), "ok": ok, "at": 4.0, "error": error});
+                    let results = serde_json::from_value(json!({"results": [result]})).unwrap();
+                    world.client.ran(results);
+                    assert_eq!(done.await.is_ok(), ok);
+                }
+                None => drop(done),
+            }
+            let did = Did {
+                line: id,
+                on: on.map(Into::into),
+            };
+            assert_eq!(list.0.take(), [(SAID, did)]);
+            let line = Noted::Line {
+                id: Some(SAID),
+                who: Who::Operator(0),
+                verb: "click",
+                began: Instant::now(),
+                ok,
+            };
+            assert_eq!(notes.take(), [(Instant::now(), line)]);
         }
     }
 
