@@ -1677,15 +1677,15 @@ dated = "{number}, {date}"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General
-new.languages.does = "Dardo v 50 jazykoch: svoj si vyberte na strane „Všeobecné“"
+new.languages.does = "Dardo v 50 jazykoch: svoj si vyberte na strane „Všeobecné“"
 # en: “Yes to all” works in all 14 languages that it hears
-better.yes_to_all = "„Yes to all“ funguje vo všetkých 14 jazykoch, ktoré Dardo počuje"
+better.yes_to_all = "„Yes to all“ funguje vo všetkých 14 jazykoch, ktoré Dardo počuje"
 
 [news."0.4.89"]
 # en: Claude no longer sees cards or passwords in windows behind
-better.no_secrets_behind = "Ani v oknách vzadu už Claude nevidí platobné karty a heslá"
+better.no_secrets_behind = "Ani v oknách vzadu už Claude nevidí platobné karty a heslá"
 # en: Your tick at “I’m not a robot” counts in a window behind, too
-better.robot_behind = "„Nie som robot“: zaškrtnutie platí aj v okne vzadu"
+better.robot_behind = "„Nie som robot“: zaškrtnutie platí aj v okne vzadu"
 
 [news."0.4.88"]
 # en: Done

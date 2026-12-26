@@ -1648,7 +1648,7 @@ better.yes_to_all = "« Oui à tout » marche dans les 14 langues que Dardo 
 
 [news."0.4.89"]
 # en: Claude no longer sees cards or passwords in windows behind
-better.no_secrets_behind = "À l’arrière-plan, Claude ne voit plus ni carte ni mot de passe"
+better.no_secrets_behind = "Autres fenêtres : Claude n’y voit ni carte ni mot de passe"
 # en: Your tick at “I’m not a robot” counts in a window behind, too
 better.robot_behind = "« Je ne suis pas un robot » : ça compte aussi à l’arrière-plan"
 

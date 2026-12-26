@@ -1645,9 +1645,9 @@ dated = "{number}، {date}"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General
-new.languages.does = "Dardo 50 زبانوں میں: ”عمومی“ میں اپنی زبان چنیں"
+new.languages.does = "50 زبانوں میں Dardo: ”عمومی“ میں اپنی زبان چنیں"
 # en: “Yes to all” works in all 14 languages that it hears
-better.yes_to_all = "Dardo جو 14 زبانیں سنتا ہے، ان سب میں ”Yes to all“ چلتا ہے"
+better.yes_to_all = "جو 14 زبانیں Dardo سنتا ہے، ان سب میں ”Yes to all“ چلتا ہے"
 
 [news."0.4.89"]
 # en: Claude no longer sees cards or passwords in windows behind

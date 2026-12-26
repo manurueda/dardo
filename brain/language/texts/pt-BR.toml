@@ -1667,7 +1667,7 @@ better.yes_to_all = "“Sim para tudo” vale nos 14 idiomas que o Dardo ouve"
 # en: Claude no longer sees cards or passwords in windows behind
 better.no_secrets_behind = "O Claude não vê mais cartão nem senha nas janelas de trás"
 # en: Your tick at “I’m not a robot” counts in a window behind, too
-better.robot_behind = "“Não sou um robô”: sua marca vale também em outra janela"
+better.robot_behind = "“Não sou um robô”: marcar em outra janela também vale"
 
 [news."0.4.88"]
 # en: Done

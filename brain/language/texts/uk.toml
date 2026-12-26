@@ -1679,11 +1679,11 @@ dated = "{number}, {date}"
 # en: Dardo’s windows in 50 languages: choose yours in General
 new.languages.does = "Dardo 50 мовами: виберіть свою в «Загальних»"
 # en: “Yes to all” works in all 14 languages that it hears
-better.yes_to_all = "«Yes to all» діє всіма 14 мовами, які чує Dardo"
+better.yes_to_all = "«Yes to all» діє в усіх 14 мовах, які чує Dardo"
 
 [news."0.4.89"]
 # en: Claude no longer sees cards or passwords in windows behind
-better.no_secrets_behind = "Claude не бачить паролів і даних карток і у вікнах позаду"
+better.no_secrets_behind = "Claude не бачить паролів і даних карток у вікнах позаду"
 # en: Your tick at “I’m not a robot” counts in a window behind, too
 better.robot_behind = "«Я не робот»: ваша позначка враховується і у вікні позаду"
 

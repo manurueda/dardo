@@ -1605,7 +1605,7 @@ dated = "{number}, {date}"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General
-new.languages.does = "Dardo có 50 ngôn ngữ: chọn của bạn trong Cài đặt chung"
+new.languages.does = "Dardo có 50 ngôn ngữ để bạn chọn trong Cài đặt chung"
 # en: “Yes to all” works in all 14 languages that it hears
 better.yes_to_all = "“Đồng ý hết” dùng được với 14 ngôn ngữ Dardo nghe được"
 

@@ -33,6 +33,7 @@ is the English text that it was made from. What it is for stands over the same n
    number. `also` are the codes of those who read this one for want of their own. A variant, such as `en-GB`, has
    `belongs_to = "en"`, and in its file only what differs. All of it is as macOS writes it. Some say more there:
    - `is_from_right = true`, as Arabic: whatever is filled into a text then keeps its own direction.
+     Begin a line with a word in your letters, not with “Dardo”: the first letter says from which side it runs.
    - `nouns_are_capital = true`, as German: its keys have their capital too.
    - `other_and`, for "and" before some letters. `between` and `and_of_three`, for a list of three or more.
    - A name in `halves` for each of the 24 hours, where one says "noon" and "night".

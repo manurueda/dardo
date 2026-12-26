@@ -1611,7 +1611,7 @@ better.yes_to_all = "“Yes to all” ใช้ได้ในทั้ง 14 �
 
 [news."0.4.89"]
 # en: Claude no longer sees cards or passwords in windows behind
-better.no_secrets_behind = "ในหน้าต่างด้านหลัง Claude ก็ไม่เห็นบัตรธนาคารและรหัสผ่านแล้ว"
+better.no_secrets_behind = "Claude ไม่เห็นบัตรธนาคารและรหัสผ่านในหน้าต่างด้านหลังแล้ว"
 # en: Your tick at “I’m not a robot” counts in a window behind, too
 better.robot_behind = "“ฉันไม่ใช่โปรแกรมอัตโนมัติ”: ติ๊กในหน้าต่างด้านหลังก็นับ"
 

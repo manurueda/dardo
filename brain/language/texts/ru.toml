@@ -1683,7 +1683,7 @@ better.yes_to_all = "«Yes to all» работает на 14 языках, ко�
 
 [news."0.4.89"]
 # en: Claude no longer sees cards or passwords in windows behind
-better.no_secrets_behind = "И в окнах позади Claude не видит паролей и данных карт"
+better.no_secrets_behind = "Claude и в окнах позади не видит паролей и данных карт"
 # en: Your tick at “I’m not a robot” counts in a window behind, too
 better.robot_behind = "«Я не робот»: ваша галочка засчитывается и в окне позади"
 
