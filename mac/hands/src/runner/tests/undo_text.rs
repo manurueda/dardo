@@ -187,8 +187,8 @@ fn a_password_a_card_and_a_code_are_never_read() {
         assert!(field_with_the_keys(&mut world, NOTES).is_none());
     }
     // Its app has not said yet whether it is one.
-    let unsure = field().silent_on("AXSubrole", Unanswered::NoReply);
-    for field in hidden.iter().chain([&unsure]) {
+    let unsure = ["AXSubrole", "AXTitle", "AXHelp"].map(|name| field().silent_on(name, Unanswered::NoReply));
+    for field in hidden.iter().chain(&unsure) {
         let one = text_in(&world, field);
         assert!(look(&mut world, &one) == Look::Silent);
         assert_eq!(put(&mut world, &one, &before), Err(Stays::DidNotWork));

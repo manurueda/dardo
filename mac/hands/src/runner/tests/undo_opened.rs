@@ -338,6 +338,20 @@ fn of_windows_in_one_place_each_line_closes_its_own() {
     assert_eq!(scene.on_the_screen(), [4, 1]);
 }
 
+/// The app does not tell of the front one yet, and the user can have opened the other.
+#[test]
+fn while_the_front_one_is_not_told_the_next_one_is_not_taken_for_it() {
+    let mut scene = Scene::new();
+    let below = Rect::new(100.0, 500.0, 400.0, 300.0);
+    let [old, theirs, new] = [(1, LEFT), (3, RIGHT), (4, below)].map(|(number, area)| shown(number, area, &[]));
+    scene.shows(&[&old]);
+    let came = scene.came_up(&[], |scene| {
+        scene.shows(&[&new, &theirs, &old]);
+        has(&scene.world, NOTES, &[theirs.element.clone(), old.element.clone()]);
+    });
+    assert!(came.is_none());
+}
+
 /// They lie in one place, and the app may not tell of the new one yet.
 #[test]
 fn a_window_of_the_user_is_never_taken_for_the_new_one() {
@@ -568,6 +582,22 @@ fn a_question_from_before_hears_nothing() {
     let no = button("Cancel");
     let question = FakeElement::new("AXSheet").around(slice::from_ref(&no));
     let (mut scene, [_, new], one) = with_window(&[question]);
+    assert_eq!(scene.closes(&one), Err(Stays::DidNotWork));
+    assert_eq!((no.done(), new.close.done()), (vec![], vec!["AXPress".into()]));
+}
+
+/// That window comes to the front when the other one has closed, and the number of the
+/// other can stay for a while.
+#[test]
+fn a_question_from_before_in_another_window_hears_nothing() {
+    let no = button("Cancel");
+    let (mut scene, [old, new], one) = with_window(&[]);
+    let question = FakeElement::new("AXSheet").around(slice::from_ref(&no));
+    let (goes, comes) = (new.element.clone(), old.element.clone().around(&[question]));
+    once_told(&new.close, move || {
+        goes.forget();
+        comes.set("AXMain", Attribute::Flag(true));
+    });
     assert_eq!(scene.closes(&one), Err(Stays::DidNotWork));
     assert_eq!((no.done(), new.close.done()), (vec![], vec!["AXPress".into()]));
 }
