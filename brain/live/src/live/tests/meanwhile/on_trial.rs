@@ -88,7 +88,8 @@ async fn what_only_waits_is_one_question_with_what_they_add() {
                     .extend([Ordered::Done("press enter (ok)".into())]);
             }
             call.hear(quiet(A_WHILE)).await;
-            assert_eq!((call.ran(), call.model.turns()), (ran, asked), "{more}");
+            assert_eq!(call.ran(), ran, "{more}");
+            assert_eq!(call.model.turns(), asked, "{more}");
             if asked == 1 {
                 let told = call.model.prompt(0);
                 assert!(told.contains("[the user said] send it to Ana\n"), "{told}");

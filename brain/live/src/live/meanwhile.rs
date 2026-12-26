@@ -508,12 +508,17 @@ impl Alongside {
                 }
             }
         };
+        let is_out = is_whole && !given.initialized();
+        if is_whole && !is_out {
+            // It has the words of the question before it as well, when nothing had come of that one.
+            self.talk.user.unanswered = None;
+        }
         if let Some(trial) = &mut self.heeds.trial
             && is_whole
         {
             trial.request = request;
         }
-        self.has_let_go(left, is_whole && !given.initialized()).await
+        self.has_let_go(left, is_out).await
     }
 
     /// The mind is free again. `is_out`: all their words were a question, and nobody knew yet whether they had finished.
