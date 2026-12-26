@@ -13,7 +13,7 @@ const SAID: &str = "Rellena el formulario y envíalo.";
 
 impl World {
     /// The box that asks whether they are a person, as the app and the screen show it.
-    fn shows_the_box(&self, is_ticked: bool) {
+    pub(super) fn shows_the_box(&self, is_ticked: bool) {
         let element = |role| FakeElement::new(role).of(EDITOR);
         let tick = Attribute::Number(u8::from(is_ticked).into());
         let there = element("AXCheckBox")
@@ -29,7 +29,7 @@ impl World {
 }
 
 /// All is filled in, and they see what is left for them.
-async fn waits_for_them(replies: impl IntoIterator<Item = Reply>) -> World {
+pub(super) async fn waits_for_them(settings: Settings, replies: impl IntoIterator<Item = Reply>) -> World {
     let first = lines(
         0.6,
         0.0,
@@ -40,9 +40,13 @@ async fn waits_for_them(replies: impl IntoIterator<Item = Reply>) -> World {
             "DONE Enviado.",
         ],
     );
-    let world = World::new(Settings::default(), "New note", [first].into_iter().chain(replies)).await;
+    let holds = settings.holds_to_talk;
+    let world = World::new(settings, "New note", [first].into_iter().chain(replies)).await;
     world.shows_the_box(false);
-    world.says(SAID).await;
+    match holds {
+        true => world.holds_and_says(SAID).await,
+        false => world.says(SAID).await,
+    }
     world.is_asked().await;
     let read = world.scene.borrow().read(now());
     assert_eq!(read.asks.as_deref(), Some("Marca la casilla"));
@@ -58,7 +62,7 @@ async fn waits_for_them(replies: impl IntoIterator<Item = Reply>) -> World {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn it_goes_on_by_itself_once_they_have_ticked_it_or_say_so() {
     for said in [None, Some("Ya está.")] {
-        let world = waits_for_them([]).await;
+        let world = waits_for_them(Settings::default(), []).await;
         match said {
             None => world.shows_the_box(true),
             Some(words) => world.says(words).await,
@@ -78,7 +82,8 @@ async fn it_goes_on_by_itself_once_they_have_ticked_it_or_say_so() {
 
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn nothing_goes_on_when_they_leave_it() {
-    let world = waits_for_them([lines(0.6, 0.0, ["DONE Falta la casilla."])]).await;
+    let says_so = lines(0.6, 0.0, ["DONE Falta la casilla."]);
+    let world = waits_for_them(Settings::default(), [says_so]).await;
     world.says("Déjalo.").await;
     world.comes(|| world.says_to_them("Falta la casilla.")).await;
     world.sees(|read| read.asks.is_none() && read.drawings == 0).await;

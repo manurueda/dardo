@@ -3,7 +3,9 @@
 
 use dardo_app::Settings;
 use dardo_protocol::brain::End;
+use dardo_stage::Touch;
 
+use super::theirs::waits_for_them;
 use super::world::{NOTE, World, lines};
 
 const BUTTON: &str = "Delete account";
@@ -114,5 +116,45 @@ async fn a_yes_lets_it_happen_and_a_no_does_not() {
         assert_eq!(world.did(), does, "{word} It asks: {ask_first}");
         world.pass(10.0).await;
         assert!(world.did().is_empty(), "{word} It asks: {ask_first}");
+    }
+}
+
+/// What they do about the box that only they can tick.
+#[derive(Debug)]
+enum How {
+    Ticks,
+    Says(&'static str),
+    Presses(Touch),
+}
+
+/// "Ya está" is for nobody while the keys are up, and the card has a button for each of its two words.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_only_they_can_do_waits_for_the_box_a_button_or_a_word_with_the_keys_held() {
+    for (how, does, turns) in [
+        (How::Ticks, &["tab"][..], 1),
+        (How::Says("Ya está."), &["tab"], 1),
+        (How::Presses(Touch::Yes), &["tab"], 1),
+        (How::Says("Déjalo."), &[], 2),
+        (How::Presses(Touch::No), &[], 2),
+    ] {
+        let says_so = lines(0.6, 0.0, ["DONE Falta la casilla."]);
+        let world = waits_for_them(holds(false), [says_so]).await;
+        world.says("Ya está.").await;
+        world.pass(10.0).await;
+        let asks = world.scene.borrow().read(super::now()).asks;
+        assert_eq!(asks.as_deref(), Some("Marca la casilla"), "nobody heard that");
+        assert!(world.did().is_empty(), "nobody heard that");
+
+        match &how {
+            How::Ticks => world.shows_the_box(true),
+            How::Says(words) => world.holds_and_says(words).await,
+            How::Presses(touch) => world.touches.send(touch.clone()).unwrap(),
+        }
+        world.ends(1).await;
+        world.sees(|read| read.asks.is_none() && read.drawings == 0).await;
+        assert_eq!(world.did(), does, "{how:?}");
+        world.pass(10.0).await;
+        assert!(world.did().is_empty(), "{how:?}");
+        assert_eq!(world.model.turns(), turns, "{how:?}");
     }
 }

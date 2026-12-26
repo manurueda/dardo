@@ -245,6 +245,45 @@ async fn what_counts_down_names_a_key_and_waits_while_they_talk() {
     assert_eq!(answers(&world), [("q1".into(), true)], "it was about something else");
 }
 
+/// Nobody hears "done" while the keys are up, so what they can do at once is on its two buttons.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_only_they_can_do_waits_for_a_button_or_for_the_keys() {
+    let world = at_rest().await;
+    let ask = async || {
+        world.label("Waiting for you").await;
+        let theirs = json!({"confirm_id": "q1", "summary": "Tick the box", "countdown_s": 180.0, "theirs": true});
+        world.say("confirm.request", theirs).await;
+        pass(&world, 100).await;
+    };
+    let waits = |why: &str| {
+        let scene = world.scene();
+        let card = (scene.asks.as_deref(), scene.answers, scene.left);
+        assert_eq!(card, (Some("Tick the box"), Some(["Leave it", "Done"]), None), "{why}");
+        assert_eq!(world.view().status(), Status::Asking, "{why}");
+    };
+    for (touch, done) in [(Touch::Yes, true), (Touch::No, false)] {
+        ask().await;
+        waits("nothing counts down");
+        world.touch(touch).await;
+        assert_eq!((answers(&world), world.scene().asks), (vec![("q1".into(), done)], None));
+    }
+    assert!(
+        world.sound.opened.borrow().is_empty(),
+        "nobody has to hear them for that"
+    );
+
+    ask().await;
+    holds(&world).await;
+    world.speak(&[1]).await;
+    waits("they are saying something");
+    lets_go(&world).await;
+    waits("nobody knows yet what that was");
+    assert_eq!(answers(&world), []);
+    world.label("Working").await;
+    assert_eq!(world.scene().asks, None, "it was that");
+    shows(&world, Status::Working, "Working");
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn who_chooses_it_while_it_works_loses_nothing_of_that() {
     let world = at_work().await;
