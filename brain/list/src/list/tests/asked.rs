@@ -74,6 +74,7 @@ fn what_stands_behind_a_question_goes_on_after_the_answer() {
         list.did(1, 7);
         list.finishes();
         list.ends(1, Ended::Asks("Which Ana?".into()));
+        list.untold();
         list.ends(2, Ended::GivesBack);
         assert_eq!(
             (states(&list), next(&mut list, FIRST)),
