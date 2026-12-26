@@ -18,7 +18,7 @@ use super::look::INK;
 use super::photo::photo;
 use super::target::{Act, Target};
 use super::words::{Label, Setting};
-use super::{keys, marks, signs};
+use super::{keys, marks, round, signs};
 use crate::page::{Control, Do, Gap, Ground, Kind, Look, Mark, Row, Sign, Style};
 
 /// Over and under a sentence, so that one of a single line is as high as any
@@ -46,6 +46,7 @@ pub struct RowView {
     then: Option<Retained<Label>>,
     note: Retained<Label>,
     mark: Option<Retained<Drawn>>,
+    round: Option<Retained<Drawn>>,
     controls: Vec<ControlView>,
 }
 
@@ -79,6 +80,11 @@ impl RowView {
             let sign = signed(sign, mtm);
             line.addArrangedSubview(&sign);
             line.setCustomSpacing_afterView(IN - SIGN, &sign);
+        }
+        let round = (row.round.as_ref()).map(|_| Drawn::upright(NSSize::new(round::SIDE, round::SIDE), mtm));
+        if let Some(round) = &round {
+            line.addArrangedSubview(round);
+            line.setCustomSpacing_afterView(IN - round::SIDE, round);
         }
         let marked = |here: MarkPlace| {
             if let Some(mark) = mark.as_ref().filter(|_| place == here) {
@@ -149,6 +155,7 @@ impl RowView {
             then,
             note,
             mark,
+            round,
             controls,
         };
         made.set(&made.row);
@@ -201,6 +208,9 @@ impl RowView {
         if let (Some(view), Some(mark)) = (&self.mark, row.mark) {
             marks::show(view, mark, row.heard);
         }
+        if let (Some(view), Some(round)) = (&self.round, row.round.clone()) {
+            view.show(Box::new(move |area| round::draw(&round, area)));
+        }
     }
 
     /// What the mark and the controls leave of the line, in whole points: with a hair less
@@ -247,7 +257,7 @@ impl RowView {
             (
                 (row.ground, row.style, row.gap == Gap::None),
                 (row.wraps, row.is_cut, row.leads),
-                (row.sign, row.is_under),
+                (row.sign, row.round.is_some(), row.is_under),
                 // Which one it is changes nothing, but for the room of a dart.
                 row.mark.filter(|_| !is_whole).map(|mark| matches!(mark, Mark::Dart(_))),
                 row.words.is_empty(),
@@ -421,6 +431,7 @@ fn setting(row: &Row) -> Setting {
     let setting = Setting::of(row.style).wrapped(!row.is_cut);
     match row.mark {
         Some(Mark::Dart(_)) => setting.weighing(Weight::Medium),
+        None if row.round.is_some() => setting.weighing(Weight::Medium),
         _ => setting,
     }
 }

@@ -81,6 +81,34 @@ impl Clock {
         }
     }
 
+    /// "10 min": how often something is done, as somebody said it.
+    pub fn every(&self, seconds: u32) -> String {
+        how_often(seconds, self.language)
+    }
+
+    /// "4 min": how long until something comes. `every`: how often it does.
+    pub fn left(&self, then: f64, every: u32) -> String {
+        let clock = &self.texts().clock;
+        let left = (then - self.now).max(1.0);
+        // Nobody wants to see each second go by. What comes soon again goes by ten of them.
+        if every < 120 {
+            return clock.seconds(&((left / 10.0).ceil() * 10.0).min(f64::from(every)).to_string());
+        }
+        match (left / 60.0).ceil() {
+            minutes if minutes <= 90.0 => clock.minutes(&minutes.to_string()),
+            minutes => clock.hours(&(minutes / 60.0).round().to_string()),
+        }
+    }
+
+    /// When a clock on the wall says that hour next, and not in a few minutes.
+    pub fn next(&self, hour: u32) -> f64 {
+        const SOON: f64 = 1800.0;
+        let here = self.here(self.now);
+        let today = here.div_euclid(DAY) * DAY + f64::from(hour) * 3600.0;
+        let next = if today - here < SOON { today + DAY } else { today };
+        next - (self.offset)(self.now)
+    }
+
     fn texts(&self) -> &'static Texts {
         texts(self.language)
     }
@@ -97,6 +125,19 @@ impl Clock {
     /// In days since 1970.
     fn date(&self, then: f64) -> i64 {
         self.here(then).div_euclid(DAY) as i64
+    }
+}
+
+/// "30 s", "10 min", "2 h".
+pub fn how_often(seconds: u32, language: Option<Written>) -> String {
+    let clock = &texts(language).clock;
+    let whole = |unit: u32| (seconds % unit == 0).then(|| (seconds / unit).to_string());
+    if let Some(hours) = whole(3600) {
+        clock.hours(&hours)
+    } else if let Some(minutes) = whole(60) {
+        clock.minutes(&minutes)
+    } else {
+        clock.seconds(&seconds.to_string())
     }
 }
 
@@ -134,6 +175,38 @@ mod tests {
             language: Written::of("es"),
             ..clock
         }
+    }
+
+    #[test]
+    fn what_comes_says_how_long_that_is_and_not_each_second() {
+        let left = |seconds: f64, every: u32| madrid().left(NOW + seconds, every);
+        assert_eq!(
+            [600.0, 599.0, 61.0, 59.0, 0.0].map(|left_| left(left_, 600)),
+            ["10 min", "10 min", "2 min", "1 min", "1 min"]
+        );
+        assert_eq!(
+            [30.0, 21.0, 9.0, -4.0].map(|left_| left(left_, 30)),
+            ["30 s", "30 s", "10 s", "10 s"]
+        );
+        assert_eq!(
+            [5400.0, 5401.0, 40_000.0].map(|left_| left(left_, 86_400)),
+            ["90 min", "2 h", "11 h"]
+        );
+        assert_eq!(
+            [45, 90, 5400, 7200].map(|every| madrid().every(every)),
+            ["45 s", "90 s", "90 min", "2 h"]
+        );
+    }
+
+    #[test]
+    fn the_next_evening_is_where_the_user_is() {
+        // It is four minutes after four there.
+        let next = |hour: u32| madrid().next(hour);
+        assert_eq!(madrid().time(next(22)), "22:00");
+        assert_eq!(
+            (next(22) - NOW, next(16) - NOW),
+            (5.0 * HOUR + 56.0 * 60.0, 23.0 * HOUR + 56.0 * 60.0)
+        );
     }
 
     #[test]

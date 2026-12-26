@@ -12,6 +12,9 @@ use crate::draw::{Act, turn};
 use crate::shell::{Frame, ManyPages, MenuBox, Moved, OnePage};
 use crate::shown::{Content, Pages, Shown, Window};
 
+/// To the middle of the dart, and of a ring, in the first row of a box.
+const DART: f64 = 45.0;
+const RING: f64 = 47.0;
 /// How wide the first steps are.
 const FIRST_STEPS: f64 = 548.0;
 
@@ -20,6 +23,8 @@ pub struct Windows {
     moved: Moved,
     mtm: MainThreadMarker,
     pub menu_box: MenuBox,
+    /// What goes on by itself.
+    repeats: OnceCell<MenuBox>,
     first_steps: OnceCell<OnePage>,
     /// The window with the list, and the page of it that they looked at last.
     pages: OnceCell<ManyPages>,
@@ -31,7 +36,8 @@ pub struct Windows {
 impl Windows {
     pub fn new(act: Act, moved: Moved, mtm: MainThreadMarker) -> Windows {
         Windows {
-            menu_box: MenuBox::new(&act, moved.clone(), mtm),
+            menu_box: MenuBox::new(DART, &act, moved.clone(), mtm),
+            repeats: OnceCell::new(),
             first_steps: OnceCell::new(),
             pages: OnceCell::new(),
             at: Cell::new(Window::General),
@@ -49,6 +55,10 @@ impl Windows {
         let is_open = |frame: Option<&Frame>| frame.is_some_and(Frame::is_open);
         let all = [
             self.menu_box.is_open().then_some(Shown::Box),
+            self.repeats
+                .get()
+                .is_some_and(MenuBox::is_open)
+                .then_some(Shown::Repeats),
             is_open(pages).then(|| Shown::Window(self.at.get())),
             is_open(first_steps).then_some(Shown::Window(Window::FirstSteps)),
         ];
@@ -58,6 +68,7 @@ impl Windows {
     pub fn show(&self, Content { pages, is_from_right }: Content, is_news: bool) {
         let window: &NSWindow = match &pages {
             Pages::Box(_) => self.menu_box.window(),
+            Pages::Repeats(_) => self.repeats().window(),
             Pages::FirstSteps(_) => &self.first_steps().frame.window,
             Pages::Looked(_) => &self.pages().frame.window,
         };
@@ -66,6 +77,7 @@ impl Windows {
         turn(&all, is_from_right);
         match pages {
             Pages::Box(page) => self.menu_box.show(page, is_news),
+            Pages::Repeats(page) => self.repeats().show(page, is_news),
             Pages::FirstSteps(page) => self.first_steps().show(page, is_news),
             Pages::Looked(looked) => self.pages().show(looked, is_news),
         }
@@ -78,8 +90,23 @@ impl Windows {
         let pages = self.pages.get().map(|pages| &pages.frame);
         let first_steps = self.first_steps.get().map(|one| &one.frame);
         let frames = [pages, first_steps].into_iter().flatten();
-        let all = frames.map(|frame| &*frame.window).chain([self.menu_box.window()]);
+        let boxes = [Some(&self.menu_box), self.repeats.get()].into_iter().flatten();
+        let all = frames.map(|frame| &*frame.window).chain(boxes.map(MenuBox::window));
         all.for_each(|window| show_to_others(window, on));
+    }
+
+    /// What opens from the menu bar.
+    pub fn from_the_menu_bar(&self, shown: Shown) -> &MenuBox {
+        match shown {
+            Shown::Repeats => self.repeats(),
+            Shown::Box | Shown::Window(_) => &self.menu_box,
+        }
+    }
+
+    /// The one of those that is open.
+    pub fn open_box(&self) -> Option<&MenuBox> {
+        let all = [Some(&self.menu_box), self.repeats.get()];
+        all.into_iter().flatten().find(|one| one.is_open())
     }
 
     /// They look at this one from now on, from its beginning.
@@ -103,6 +130,11 @@ impl Windows {
             Window::FirstSteps => &self.first_steps().frame,
             _ => &self.pages().frame,
         }
+    }
+
+    fn repeats(&self) -> &MenuBox {
+        let make = || MenuBox::new(RING, &self.act, self.moved.clone(), self.mtm);
+        self.repeats.get_or_init(make)
     }
 
     fn first_steps(&self) -> &OnePage {

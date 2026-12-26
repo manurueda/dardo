@@ -731,6 +731,36 @@ friday.other = "until Friday {time}"
 saturday.other = "until Saturday {time}"
 sunday.other = "until Sunday {time}"
 
+# What Dardo does again and again by itself, because they asked for it: "every 30 seconds look at my screen, and tell me when it
+# is at 99 %". While that goes on it stands beside the dart in the menu bar, and in the glass that opens from there.
+[repeats]
+# In a word or two, what it does each time: it looks at the screen, does something, or says something to them.
+looks = "Looking"
+does = "Doing it"
+tells = "Telling you"
+# While it is at that.
+looking = "Looking now"
+doing = "Doing it now"
+# "what" is one of the first three, or a few words of theirs, and "when" is the next text or the one after it:
+# "Looking in 12 s".
+says = "{what} {when}"
+in_time = "in {time}"
+# Its time has come, and something else is in the way for a moment.
+soon = "soon"
+# All of it in one line, for whoever holds the pointer over it or cannot see it: "Every 30 s: the weekly limit".
+each = "Every {time}: {what}"
+
+# Before the choice of how often: "Every" and then "30 s", with one button for less and one for more.
+every = "Every"
+# Before the choice of when it ends, whose buttons go on with these words: "Until", and then "it happens", a time such as
+# "22:00", or "I stop it".
+until = "Until"
+it_is_so = "it happens"
+they_stop_it = "I stop it"
+# Two buttons: once more at once, and never again.
+at_once = "Now"
+stop = "Stop"
+
 # What Dardo says before it does something, in one plain sentence, as somebody says it who is about to do it. Often it
 # only counts down to it, and this is all that they read. Where it has to wait for their yes, "asked" makes a question
 # of it.

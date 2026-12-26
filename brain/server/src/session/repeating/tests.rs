@@ -39,6 +39,11 @@ fn answers(world: &World, choice: &str) {
     world.services.decider.choice.replace(Some(choice.into()));
 }
 
+/// Another screen, as anybody sees: each picture is only a little lighter than the one before.
+fn another_screen(world: &World) {
+    (0..60).for_each(|_| world.app.show_screen());
+}
+
 /// So often somebody was asked whether it is so.
 fn asked(world: &World) -> usize {
     let asked = world.services.decider.asked.borrow();
@@ -118,11 +123,11 @@ async fn it_looks_until_it_is_so_and_asks_nobody_twice_about_the_same_picture() 
     assert_eq!(asked(&world), 1);
     pass(180).await;
     assert_eq!(asked(&world), 1, "the screen is as it was");
-    world.app.show_screen();
+    another_screen(&world);
     pass(60).await;
     assert_eq!(asked(&world), 2);
     assert!(found(&world).is_empty());
-    world.app.show_screen();
+    another_screen(&world);
     answers(&world, SHOWN);
     pass(60).await;
     assert_eq!(found(&world), ["Ada has written"]);

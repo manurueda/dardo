@@ -17,6 +17,8 @@ pub struct Ivars {
     /// Its light needs so much more on every side, which nobody has to leave
     /// free.
     glow: f64,
+    /// It is no other one where one reads from the right.
+    is_upright: bool,
     draw: RefCell<Draw>,
 }
 
@@ -35,7 +37,12 @@ define_class!(
 
         #[unsafe(method(drawRect:))]
         fn draw(&self, _: NSRect) {
-            draw_as_read(self, || (self.ivars().draw.borrow())(self.bounds()));
+            let Ivars { is_upright, draw, .. } = self.ivars();
+            let all = self.bounds();
+            match is_upright {
+                true => (draw.borrow())(all),
+                false => draw_as_read(self, || (draw.borrow())(all)),
+            }
         }
 
         #[unsafe(method(intrinsicContentSize))]
@@ -52,9 +59,19 @@ define_class!(
 
 impl Drawn {
     pub fn new(size: NSSize, glow: f64, mtm: MainThreadMarker) -> Retained<Drawn> {
+        Drawn::made(size, glow, false, mtm)
+    }
+
+    /// Of what has a picture in it, or goes as a clock does.
+    pub fn upright(size: NSSize, mtm: MainThreadMarker) -> Retained<Drawn> {
+        Drawn::made(size, 0.0, true, mtm)
+    }
+
+    fn made(size: NSSize, glow: f64, is_upright: bool, mtm: MainThreadMarker) -> Retained<Drawn> {
         let view = Drawn::alloc(mtm).set_ivars(Ivars {
             size,
             glow,
+            is_upright,
             draw: RefCell::new(Box::new(|_| {})),
         });
         // SAFETY: `init` of an NSView.

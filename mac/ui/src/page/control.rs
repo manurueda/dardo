@@ -9,7 +9,13 @@ use dardo_language::{Around, Written, texts};
 use dardo_stage::keys::Keys;
 
 use super::{Phrase, Sign};
+use crate::clock::how_often;
 use crate::own::Own;
+
+/// In seconds: what one says when one says how often.
+const OFTEN: [u32; 18] = [
+    10, 20, 30, 60, 120, 180, 300, 600, 900, 1200, 1800, 2700, 3600, 7200, 10_800, 21_600, 43_200, 86_400,
+];
 
 #[derive(Clone, PartialEq)]
 pub struct Control {
@@ -54,7 +60,7 @@ pub enum Kind {
     /// One less or one more at a time.
     Seconds {
         seconds: Seconds,
-        set: Do<u8>,
+        set: Do<u32>,
     },
     /// The dart where the user meets it.
     Dart,
@@ -87,9 +93,11 @@ pub struct ToPress {
 /// How many there are now, and how few and how many there can be.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Seconds {
-    pub least: u8,
-    pub now: u8,
-    pub most: u8,
+    pub least: u32,
+    pub now: u32,
+    pub most: u32,
+    /// It goes from each of these to the next. None: it goes by one second.
+    pub steps: &'static [u32],
     /// Who hears how many they are hears it in this.
     pub shown_in: Option<Written>,
 }
@@ -116,7 +124,11 @@ pub enum Look {
 impl Seconds {
     /// So many more, or less. `None`: it goes no further.
     pub fn step(self, by: i8) -> Option<Seconds> {
-        let now = self.now.checked_add_signed(by)?;
+        let now = match self.steps {
+            [] => self.now.checked_add_signed(by.into())?,
+            steps if by > 0 => *steps.iter().find(|step| **step > self.now)?,
+            steps => *steps.iter().rfind(|step| **step < self.now)?,
+        };
         (self.least..=self.most)
             .contains(&now)
             .then_some(Seconds { now, ..self })
@@ -124,12 +136,15 @@ impl Seconds {
 
     /// As one sees them.
     pub fn short(self) -> String {
-        texts(self.shown_in).clock.seconds(&self.now.to_string())
+        how_often(self.now, self.shown_in)
     }
 
     /// As one hears them.
     pub fn spoken(self) -> String {
-        texts(self.shown_in).window.seconds(self.now.into())
+        match self.steps {
+            [] => texts(self.shown_in).window.seconds(self.now.into()),
+            _ => self.short(),
+        }
     }
 }
 
@@ -249,9 +264,24 @@ pub fn seconds(
 ) -> Control {
     let (least, most) = ends.into_inner();
     let seconds = Seconds {
-        least,
-        now,
-        most,
+        least: least.into(),
+        now: now.into(),
+        most: most.into(),
+        steps: &[],
+        shown_in,
+    };
+    // It stays between those two.
+    let set = Do::new(move |now, own| set(u8::try_from(now).unwrap_or(most), own));
+    unnamed(Kind::Seconds { seconds, set })
+}
+
+/// How often something is done, from ten seconds to a day.
+pub fn often(every: u32, shown_in: Option<Written>, set: impl Fn(u32, &mut Own) + 'static) -> Control {
+    let seconds = Seconds {
+        least: 10,
+        now: every,
+        most: 86_400,
+        steps: &OFTEN,
         shown_in,
     };
     let set = Do::new(set);
@@ -313,6 +343,7 @@ mod tests {
             least: 1,
             now: 3,
             most: 4,
+            steps: &[],
             shown_in: None,
         };
         let way = |by: i8| {
@@ -329,5 +360,24 @@ mod tests {
             ..three
         };
         assert_eq!(spanish.spoken(), "3 segundos");
+    }
+
+    #[test]
+    fn how_often_goes_by_what_one_says() {
+        let from = |now: u32, by: i8| {
+            let Kind::Seconds { seconds, .. } = often(now, None, |_, _| {}).kind else {
+                panic!("it is one")
+            };
+            seconds.step(by).map(|seconds| seconds.short())
+        };
+        assert_eq!(
+            [600, 420, 2700].map(|now| from(now, 1).unwrap()),
+            ["15 min", "10 min", "1 h"]
+        );
+        assert_eq!(
+            [600, 420, 60].map(|now| from(now, -1).unwrap()),
+            ["5 min", "5 min", "30 s"]
+        );
+        assert_eq!((from(86_400, 1), from(10, -1)), (None, None));
     }
 }
