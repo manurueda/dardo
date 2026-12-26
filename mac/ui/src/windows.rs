@@ -96,7 +96,7 @@ impl Windows {
     }
 
     /// What opens from the menu bar.
-    pub fn from_the_menu_bar(&self, shown: Shown) -> &MenuBox {
+    pub fn under_the_menu_bar(&self, shown: Shown) -> &MenuBox {
         match shown {
             Shown::Repeats => self.repeats(),
             Shown::Box | Shown::Window(_) => &self.menu_box,

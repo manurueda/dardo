@@ -39,7 +39,7 @@ fn windows(mtm: MainThreadMarker) -> Windows {
 
 fn window(windows: &Windows, shown: Shown) -> &NSWindow {
     match shown {
-        Shown::Box | Shown::Repeats => windows.from_the_menu_bar(shown).window(),
+        Shown::Box | Shown::Repeats => windows.under_the_menu_bar(shown).window(),
         Shown::Window(window) => &windows.frame(window).window,
     }
 }

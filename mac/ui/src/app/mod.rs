@@ -110,7 +110,7 @@ impl App {
         let nothing_goes_on = view.repeats.is_empty();
         self.view.replace(view);
         if nothing_goes_on && self.shown().contains(&Shown::Repeats) {
-            self.windows.from_the_menu_bar(Shown::Repeats).close();
+            self.windows.under_the_menu_bar(Shown::Repeats).close();
         }
         self.keep_time();
         self.follow(true);
@@ -201,11 +201,11 @@ impl App {
 
     /// What opens from the menu bar.
     fn toggle(&self, shown: Shown) {
-        let its = self.windows.from_the_menu_bar(shown);
+        let its = self.windows.under_the_menu_bar(shown);
         if its.is_open() {
             its.close();
         } else {
-            self.open_from_the_menu_bar(shown);
+            self.open_under_the_menu_bar(shown);
         }
     }
 
@@ -216,17 +216,17 @@ impl App {
             Some((beside, _)) if is_over(self.host.pointer().x, beside) => Shown::Repeats,
             _ => Shown::Box,
         };
-        if !self.windows.from_the_menu_bar(shown).has_just_closed() {
+        if !self.windows.under_the_menu_bar(shown).has_just_closed() {
             self.toggle(shown);
         }
     }
 
     fn open_box(&self) -> Option<&NSWindow> {
-        self.open_from_the_menu_bar(Shown::Box)
+        self.open_under_the_menu_bar(Shown::Box)
     }
 
     /// `None`: there is no display.
-    fn open_from_the_menu_bar(&self, shown: Shown) -> Option<&NSWindow> {
+    fn open_under_the_menu_bar(&self, shown: Shown) -> Option<&NSWindow> {
         let displays = self.host.displays();
         let under_the_pointer = Display::at(self.host.pointer(), &displays)?;
         let icon = self.icon.as_ref().and_then(|icon| match shown {
@@ -239,7 +239,7 @@ impl App {
         };
         // It has all it shows, and its size, before anybody sees it.
         self.draw(shown, true);
-        let window = self.windows.from_the_menu_bar(shown).open(under, display);
+        let window = self.windows.under_the_menu_bar(shown).open(under, display);
         self.host.front(window);
         self.follow(true);
         Some(window)
