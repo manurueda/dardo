@@ -4,6 +4,7 @@
 use std::collections::BTreeSet;
 
 use dardo_kernel::vault::Vault;
+use dardo_providers::NotOpen;
 use security_framework::base::Error;
 use security_framework::item::{ItemClass, ItemSearchOptions, Limit, SearchResult};
 use security_framework::passwords::{PasswordOptions, delete_generic_password, generic_password, set_generic_password};
@@ -27,7 +28,7 @@ impl Vault for Keychain {
         "your Keychain"
     }
 
-    fn names(&self) -> Result<BTreeSet<String>, String> {
+    fn names(&self) -> Result<BTreeSet<String>, NotOpen> {
         let mut search = ItemSearchOptions::new();
         search
             .class(ItemClass::generic_password())
@@ -42,16 +43,18 @@ impl Vault for Keychain {
         Ok(about.filter_map(|mut about| about.remove(ACCOUNT)).collect())
     }
 
-    fn key(&self, name: &str) -> Result<String, String> {
-        let key = generic_password(PasswordOptions::new_generic_password(self.service, name));
-        String::from_utf8(key.map_err(said)?).map_err(|_| "What is saved there is no key.".into())
+    fn key(&self, name: &str) -> Result<Option<String>, NotOpen> {
+        match generic_password(PasswordOptions::new_generic_password(self.service, name)) {
+            Err(why) if why.code() == NOT_FOUND => Ok(None),
+            key => Ok(String::from_utf8(key.map_err(said)?).ok()),
+        }
     }
 
-    fn save(&self, name: &str, key: &str) -> Result<(), String> {
+    fn save(&self, name: &str, key: &str) -> Result<(), NotOpen> {
         set_generic_password(self.service, name, key.as_bytes()).map_err(said)
     }
 
-    fn forget(&self, name: &str) -> Result<(), String> {
+    fn forget(&self, name: &str) -> Result<(), NotOpen> {
         match delete_generic_password(self.service, name) {
             Err(why) if why.code() == NOT_FOUND => Ok(()),
             done => done.map_err(said),
@@ -60,8 +63,8 @@ impl Vault for Keychain {
 }
 
 /// In the words of macOS, and in its language.
-fn said(why: Error) -> String {
-    why.to_string()
+fn said(why: Error) -> NotOpen {
+    NotOpen::Says(why.to_string())
 }
 
 #[cfg(test)]
@@ -78,11 +81,11 @@ mod tests {
         vault.save("openai", "one").unwrap();
         vault.save("openai", "two").unwrap();
         assert_eq!(vault.names(), Ok(["openai".to_owned()].into()));
-        assert_eq!(vault.key("openai").as_deref(), Ok("two"));
+        assert_eq!(vault.key("openai"), Ok(Some("two".into())));
         for _ in 0..2 {
             vault.forget("openai").unwrap();
         }
         assert_eq!(vault.names(), Ok(BTreeSet::new()));
-        assert!(vault.key("openai").is_err());
+        assert_eq!(vault.key("openai"), Ok(None));
     }
 }

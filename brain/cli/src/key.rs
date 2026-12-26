@@ -9,7 +9,7 @@ use dardo_kernel::redact;
 use dardo_kernel::vault::Vault;
 use dardo_models::offers::look_with;
 use dardo_models::unknown;
-use dardo_providers::{NoList, Provider, Where, find, key_in};
+use dardo_providers::{NoList, NotOpen, Provider, Where, find, key_in};
 
 use crate::args::Key;
 use crate::{Failure, hidden, runtime, tell};
@@ -19,7 +19,7 @@ pub fn run(args: Key, env: Env) -> Result<(), Failure> {
     let whose = whose(&args.name, &config).map_err(Failure::Usage)?;
     let vault = config.env.vault().expect("the program brings the one of the system");
     if args.forget {
-        tell(forget(&whose, &**vault).map_err(Failure::Other)?);
+        tell(forget(&whose, &**vault)?);
         return Ok(());
     }
     let Some(typed) = hidden::line(&whose.asked())? else {
@@ -32,7 +32,7 @@ pub fn run(args: Key, env: Env) -> Result<(), Failure> {
         return Ok(());
     };
     let untried = tried.map_err(Failure::Other)?;
-    vault.save(&whose.name, key).map_err(Failure::Other)?;
+    vault.save(&whose.name, key)?;
     for line in saved(&whose, untried, &config, vault.name()) {
         tell(line);
     }
@@ -134,7 +134,7 @@ fn saved(whose: &Whose, untried: Option<String>, config: &Config, place: &str) -
     lines
 }
 
-fn forget(whose: &Whose, vault: &dyn Vault) -> Result<String, String> {
+fn forget(whose: &Whose, vault: &dyn Vault) -> Result<String, NotOpen> {
     let (of, place) = (&whose.of, vault.name());
     if !vault.names()?.contains(&whose.name) {
         return Ok(format!("There is no key of {of} in {place}."));

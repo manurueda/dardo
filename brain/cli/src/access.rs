@@ -4,7 +4,7 @@ use std::fmt::Display;
 use std::future::ready;
 
 use dardo_http::Http;
-use dardo_kernel::config::{key_vendor, split_spec};
+use dardo_kernel::config::{MissingKey, key_vendor, split_spec};
 use dardo_kernel::{Config, egress};
 use dardo_models::accounts::{self, Plan, Report};
 use dardo_models::first_model;
@@ -225,14 +225,14 @@ impl Computer<'_> {
             return Access::ready("needs no key");
         };
         let config = self.config;
-        let kept = config.key_of(&vendor).err().and_then(|missing| missing.kept);
-        match (config.key_place(&vendor), kept) {
-            (Some(place), None) => Access::ready(format!("key found in {place}")),
-            (Some(place), Some(why)) => Access::stopped(
+        match (config.key_of(&vendor), config.key_place(&vendor)) {
+            (Ok(_), Some(place)) => Access::ready(format!("key found in {place}")),
+            (Err(MissingKey { kept: Some(why), .. }), Some(place)) => Access::stopped(
                 format!("key kept in {place}"),
                 format!("needs its key, and {place} does not hand it out: {why}"),
             ),
-            (None, _) => self.no_key(&vendor),
+            // One may have a place, and be gone from there when it is read.
+            _ => self.no_key(&vendor),
         }
     }
 
@@ -368,6 +368,7 @@ mod tests {
 
     use dardo_http::testing::{Answer, StubServer};
     use dardo_kernel::testing::MemoryVault;
+    use dardo_kernel::vault::Vault;
 
     use super::testing::{accounts, config};
     use super::*;
@@ -440,7 +441,7 @@ mod tests {
         let saved = || MemoryVault::with(&[("groq", "gsk-never-shown")]);
         let is_locked = "needs its key, and the test's memory does not hand it out: It is locked.";
         let nobody_knows = "needs a key. Type dardo key xai, or set XAI_API_KEY in your environment. Nobody can see \
-                            whether you saved one: There is no such place.";
+                            whether you saved one: There is no keyring here. ";
         for (spec, vault, state, problem) in [
             ("groq:m", saved(), "key found in the test's memory", ""),
             (
@@ -451,7 +452,7 @@ mod tests {
             ),
             (
                 "xai:m",
-                MemoryVault::missing("There is no such place."),
+                MemoryVault::missing(),
                 "key missing (XAI_API_KEY)",
                 nobody_knows,
             ),
@@ -462,6 +463,18 @@ mod tests {
             let access = found(config, (false, false), async |computer| computer.planner().await).await;
             check(&access, state, problem);
         }
+    }
+
+    #[tokio::test]
+    async fn a_key_that_is_gone_from_there_is_missing() {
+        let vault = Arc::new(MemoryVault::with(&[("groq", "gsk-never-shown")]));
+        let mut config = config(&[]);
+        config.env = config.env.with_vault(vault.clone());
+        assert!(config.key_place("groq").is_some());
+        vault.forget("groq").unwrap();
+        let access = found(config, (false, false), async |computer| computer.model("groq:m").await).await;
+        let problem = "needs a key. Type dardo key groq, or set GROQ_API_KEY in your environment.";
+        assert_eq!(access, Access::stopped("key missing (GROQ_API_KEY)", problem));
     }
 
     #[tokio::test]

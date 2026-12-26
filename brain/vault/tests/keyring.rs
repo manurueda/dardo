@@ -17,11 +17,11 @@ fn a_key_is_kept_until_it_is_forgotten() {
     vault.save("openai", "two").unwrap();
     vault.save("groq", "three").unwrap();
     assert_eq!(vault.names(), Ok(["groq", "openai"].map(str::to_owned).into()));
-    assert_eq!(vault.key("openai").as_deref(), Ok("two"));
+    assert_eq!(vault.key("openai"), Ok(Some("two".into())));
     for _ in 0..2 {
         vault.forget("openai").unwrap();
     }
-    assert!(vault.key("openai").is_err());
+    assert_eq!(vault.key("openai"), Ok(None));
     assert_eq!(vault.names(), Ok(["groq".to_owned()].into()));
 }
 

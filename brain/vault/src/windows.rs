@@ -6,6 +6,7 @@ use std::ffi::c_void;
 use std::{ptr, slice};
 
 use dardo_kernel::vault::Vault;
+use dardo_providers::NotOpen;
 use windows::Win32::Foundation::ERROR_NOT_FOUND;
 use windows::Win32::Security::Credentials::{
     CRED_MAX_CREDENTIAL_BLOB_SIZE, CRED_PERSIST_LOCAL_MACHINE, CRED_TYPE_GENERIC, CREDENTIALW, CredDeleteW,
@@ -37,7 +38,7 @@ impl Vault for CredentialManager {
         "the Credential Manager of Windows"
     }
 
-    fn names(&self) -> Result<BTreeSet<String>, String> {
+    fn names(&self) -> Result<BTreeSet<String>, NotOpen> {
         let (mut count, mut found) = (0, ptr::null_mut());
         // SAFETY: Windows writes both, and neither is read when it says that it failed.
         let asked = unsafe { CredEnumerateW(&self.target("*"), None, &mut count, &mut found) };
@@ -58,10 +59,14 @@ impl Vault for CredentialManager {
             .collect())
     }
 
-    fn key(&self, name: &str) -> Result<String, String> {
+    fn key(&self, name: &str) -> Result<Option<String>, NotOpen> {
         let mut found = ptr::null_mut();
         // SAFETY: Windows writes it, and it is not read when it says that it failed.
-        unsafe { CredReadW(&self.target(name), CRED_TYPE_GENERIC, None, &mut found) }.map_err(said)?;
+        let asked = unsafe { CredReadW(&self.target(name), CRED_TYPE_GENERIC, None, &mut found) };
+        match asked {
+            Err(why) if is_not_found(&why) => return Ok(None),
+            asked => asked.map_err(said)?,
+        }
         let found = Held(found);
         // SAFETY: it points to a whole credential, until it is dropped.
         let credential = unsafe { &*found.0 };
@@ -75,13 +80,14 @@ impl Vault for CredentialManager {
                 pairs.map(|pair| u16::from_le_bytes([pair[0], pair[1]])).collect()
             }
         };
-        String::from_utf16(&letters).map_err(|_| "What is saved there is no key.".into())
+        Ok(String::from_utf16(&letters).ok())
     }
 
-    fn save(&self, name: &str, key: &str) -> Result<(), String> {
+    fn save(&self, name: &str, key: &str) -> Result<(), NotOpen> {
         let mut bytes: Vec<u8> = key.encode_utf16().flat_map(u16::to_le_bytes).collect();
         if bytes.len() > LONGEST * LETTER {
-            return Err(format!("It is too long: Windows keeps {LONGEST} letters."));
+            let why = format!("It is too long: Windows keeps {LONGEST} letters.");
+            return Err(NotOpen::Says(why));
         }
         let (target, user) = (self.target(name), HSTRING::from(name));
         let credential = CREDENTIALW {
@@ -97,7 +103,7 @@ impl Vault for CredentialManager {
         unsafe { CredWriteW(&credential, 0) }.map_err(said)
     }
 
-    fn forget(&self, name: &str) -> Result<(), String> {
+    fn forget(&self, name: &str) -> Result<(), NotOpen> {
         // SAFETY: it reads the name and nothing else.
         match unsafe { CredDeleteW(&self.target(name), CRED_TYPE_GENERIC, None) } {
             Err(why) if is_not_found(&why) => Ok(()),
@@ -121,8 +127,8 @@ fn is_not_found(why: &Error) -> bool {
 }
 
 /// In the words of Windows, and in its language.
-fn said(why: Error) -> String {
-    why.message()
+fn said(why: Error) -> NotOpen {
+    NotOpen::Says(why.message())
 }
 
 #[cfg(test)]
@@ -141,14 +147,16 @@ mod tests {
         vault.save("llama-cpp", &"k".repeat(LONGEST)).unwrap();
         let names = ["llama-cpp", "openai"].map(str::to_owned);
         assert_eq!(vault.names(), Ok(names.clone().into()));
-        assert_eq!(vault.key("openai").as_deref(), Ok("two"));
-        assert_eq!(vault.key("llama-cpp").map(|key| key.len()), Ok(LONGEST));
-        assert!(vault.save("openai", &"k".repeat(LONGEST + 1)).is_err());
+        assert_eq!(vault.key("openai"), Ok(Some("two".into())));
+        let longest = "k".repeat(LONGEST);
+        assert_eq!(vault.key("llama-cpp"), Ok(Some(longest.clone())));
+        let why = "It is too long: Windows keeps 1280 letters.";
+        assert_eq!(vault.save("openai", &(longest + "k")), Err(NotOpen::Says(why.into())));
         for name in names {
             vault.forget(&name).unwrap();
             vault.forget(&name).unwrap();
         }
         assert_eq!(vault.names(), Ok(BTreeSet::new()));
-        assert!(vault.key("openai").is_err());
+        assert_eq!(vault.key("openai"), Ok(None));
     }
 }

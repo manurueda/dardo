@@ -5,59 +5,62 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::sync::{Arc, OnceLock};
 
+use dardo_providers::NotOpen;
+
 use crate::redact;
 
 /// The safe place itself. A key lies there under the name of whose it is, and only
 /// Dardo's own are looked at. The system may ask the user something, and a call takes
-/// until they answered. An error is a sentence for them.
+/// until they answered.
 pub trait Vault: Send + Sync {
     /// As in "it is in your Keychain".
     fn name(&self) -> &'static str;
     /// Whose keys are there. Nobody is asked anything for it.
-    fn names(&self) -> Result<BTreeSet<String>, String>;
-    fn key(&self, name: &str) -> Result<String, String>;
-    fn save(&self, name: &str, key: &str) -> Result<(), String>;
-    fn forget(&self, name: &str) -> Result<(), String>;
+    fn names(&self) -> Result<BTreeSet<String>, NotOpen>;
+    /// `None`: there is none of that name, or what lies there is no text.
+    fn key(&self, name: &str) -> Result<Option<String>, NotOpen>;
+    fn save(&self, name: &str, key: &str) -> Result<(), NotOpen>;
+    fn forget(&self, name: &str) -> Result<(), NotOpen>;
 }
 
 /// What was read there. Whoever needs no key waits for nobody, and of several only
 /// the one that is needed is read.
 #[derive(Clone, Default)]
-pub struct SavedKeys(Arc<OnceLock<Result<Keys, String>>>);
+pub struct SavedKeys(Arc<OnceLock<Result<Keys, NotOpen>>>);
 
-type Keys = BTreeMap<String, OnceLock<Result<String, String>>>;
+type Keys = BTreeMap<String, OnceLock<Result<Option<String>, NotOpen>>>;
 
 impl SavedKeys {
     /// As if this one was there, and no other.
     pub(crate) fn only(name: &str, key: &str) -> SavedKeys {
         redact::remember([key.to_owned()]);
-        let keys = BTreeMap::from([(name.to_owned(), OnceLock::from(Ok(key.to_owned())))]);
+        let keys = BTreeMap::from([(name.to_owned(), OnceLock::from(Ok(Some(key.to_owned()))))]);
         SavedKeys(Arc::new(OnceLock::from(Ok(keys))))
     }
 
     /// Whose there are, or why nobody can say it.
-    pub(crate) fn names(&self, vault: &dyn Vault) -> Result<impl Iterator<Item = &str>, &str> {
+    pub(crate) fn names(&self, vault: &dyn Vault) -> Result<impl Iterator<Item = &str>, &NotOpen> {
         self.all(vault).map(|keys| keys.keys().map(String::as_str))
     }
 
-    /// `None`: there is none of that name.
-    pub(crate) fn key(&self, vault: &dyn Vault, name: &str) -> Option<Result<&str, &str>> {
+    /// `None`: there is none of that name, or not any more.
+    pub(crate) fn key(&self, vault: &dyn Vault, name: &str) -> Option<Result<&str, &NotOpen>> {
         let read = || {
             let key = vault.key(name)?;
             // Before anybody can say it in an error.
-            redact::remember([key.clone()]);
+            redact::remember(key.clone());
             Ok(key)
         };
         let key = self.all(vault).ok()?.get(name)?.get_or_init(read);
-        Some(key.as_deref().map_err(String::as_str))
+        key.as_ref().map(Option::as_deref).transpose()
     }
 
-    fn all(&self, vault: &dyn Vault) -> Result<&Keys, &str> {
+    fn all(&self, vault: &dyn Vault) -> Result<&Keys, &NotOpen> {
         let look = || {
             let names = vault.names()?;
             Ok(names.into_iter().map(|name| (name, OnceLock::new())).collect())
         };
-        self.0.get_or_init(look).as_ref().map_err(String::as_str)
+        self.0.get_or_init(look).as_ref()
     }
 }
 
@@ -98,6 +101,7 @@ mod tests {
         let vault = MemoryVault::with(&[("openai", "k-openai-2")]).locked("It is locked.");
         let saved = SavedKeys::default();
         assert_eq!(saved.names(&vault).map(Iterator::count), Ok(1));
-        assert_eq!(saved.key(&vault, "openai"), Some(Err("It is locked.")));
+        let why = NotOpen::Says("It is locked.".into());
+        assert_eq!(saved.key(&vault, "openai"), Some(Err(&why)));
     }
 }

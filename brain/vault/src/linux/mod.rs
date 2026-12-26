@@ -7,6 +7,7 @@ use std::slice;
 
 use dardo_kernel::config::whose_keys;
 use dardo_kernel::vault::Vault;
+use dardo_providers::NotOpen;
 
 use self::service::{Marks, Service};
 
@@ -31,7 +32,7 @@ impl Vault for Keyring {
         "your keyring"
     }
 
-    fn names(&self) -> Result<BTreeSet<String>, String> {
+    fn names(&self) -> Result<BTreeSet<String>, NotOpen> {
         let service = Service::connect()?;
         let (open, locked) = service.find(&Marks::from([OURS]))?;
         let mut names = BTreeSet::new();
@@ -55,19 +56,21 @@ impl Vault for Keyring {
         Ok(names)
     }
 
-    fn key(&self, name: &str) -> Result<String, String> {
+    fn key(&self, name: &str) -> Result<Option<String>, NotOpen> {
         let service = Service::connect()?;
         let (open, locked) = service.find(&marks(name))?;
-        let item = open.first().or(locked.first()).ok_or("It is not there any more.")?;
+        let Some(item) = open.first().or(locked.first()) else {
+            return Ok(None);
+        };
         service.unlock(slice::from_ref(item))?;
-        String::from_utf8(service.secret(item)?).map_err(|_| "What is saved there is no key.".into())
+        Ok(String::from_utf8(service.secret(item)?).ok())
     }
 
-    fn save(&self, name: &str, key: &str) -> Result<(), String> {
+    fn save(&self, name: &str, key: &str) -> Result<(), NotOpen> {
         Service::connect()?.save(&format!("Dardo: {name}"), &marks(name), key.as_bytes())
     }
 
-    fn forget(&self, name: &str) -> Result<(), String> {
+    fn forget(&self, name: &str) -> Result<(), NotOpen> {
         let service = Service::connect()?;
         let (open, locked) = service.find(&marks(name))?;
         service.unlock(&locked)?;

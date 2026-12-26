@@ -160,6 +160,26 @@ fn a_key_that_nobody_takes_is_not_said_again() {
     assert!(!why.contains("gsk-typed"), "{why}");
 }
 
+/// Letters alone, so nobody could know by its shape what it is.
+#[test]
+fn a_key_of_the_environment_is_not_said_again_either() {
+    let key = "nightferrytotheislands";
+    let home = tempfile::tempdir().unwrap();
+    let body = format!(r#"{{"error": "{key} is no key"}}"#);
+    let refuses = StubServer::start([Answer::status(401, body)]);
+    let mut command = dardo(&home, &["models", "groq"]);
+    command
+        .env("GROQ_API_KEY", key)
+        .env("DARDO_GROQ_BASE_URL", refuses.url("/v1"));
+    let Output { status, stderr, .. } = command.output().unwrap();
+    assert_eq!(status.code(), Some(1));
+    assert_eq!(
+        String::from_utf8(stderr).unwrap(),
+        "error: Groq wants a key, or another one than it got: dardo key groq (HTTP 401 from 127.0.0.1: [redacted] is \
+         no key)\n"
+    );
+}
+
 #[test]
 fn another_agent_gets_its_answers_over_stdio() {
     let home = tempfile::tempdir().unwrap();

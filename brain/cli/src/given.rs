@@ -5,10 +5,10 @@ use std::env::current_dir;
 use std::io;
 
 use dardo_http::Http;
-use dardo_kernel::Config;
 use dardo_kernel::config::{ConfigError, Env, Sources};
 use dardo_kernel::egress::keep_unnamed_local;
 use dardo_kernel::keyless::leave_out;
+use dardo_kernel::{Config, redact};
 use dardo_models::accounts;
 use dardo_models::first_model::{self, Plans};
 use dardo_speech::tongue_of;
@@ -104,14 +104,17 @@ impl Settings {
         self
     }
 
+    /// Whoever has them says no key of the environment any more, whatever a service answers.
     pub fn load(self, env: Env) -> Result<Config, ConfigError> {
-        Config::load(Sources {
+        let config = Config::load(Sources {
             env,
             file: self.file.map(Into::into),
             working_directory: current_dir().ok(),
             overrides: self.options,
             app_provider: None,
-        })
+        })?;
+        redact::remember(redact::secrets_in(&config));
+        Ok(config)
     }
 
     /// What a brain can start with. Claude Code thinks for whoever names no
@@ -307,6 +310,17 @@ mod tests {
             assert!(!is_told, "{ms} {live}");
         }
         assert!(settle("", &[]).notes.is_empty(), "nobody asked for less");
+    }
+
+    /// No command has to think of it.
+    #[test]
+    fn a_key_of_the_environment_is_scrubbed_from_then_on() {
+        let key = "sleepertothecoast";
+        let said = format!("no such key: {key}");
+        assert_eq!(redact::redact(&said), said, "nobody could know it by its shape");
+        let (settings, env) = typed("", &[("GROQ_API_KEY", key)]);
+        settings.load(env).unwrap();
+        assert_eq!(redact::redact(&said), "no such key: [redacted]");
     }
 
     #[test]
