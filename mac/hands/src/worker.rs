@@ -14,6 +14,7 @@ use tokio::sync::oneshot;
 use crate::brake::{Brake, Ticket};
 use crate::order::{Done, Order, Refusal, Scope};
 use crate::runner::{Keeping, Runner};
+use crate::touched::Touched;
 use crate::unread::Sent;
 
 /// How long an event of the hands may take to come back as input of the Mac.
@@ -23,6 +24,7 @@ const GRACE: Duration = Duration::from_millis(300);
 pub struct Hands {
     jobs: Option<Sender<Job>>,
     brake: Brake,
+    touched: Touched,
     work: Work,
     thread: Option<JoinHandle<()>>,
 }
@@ -44,6 +46,8 @@ impl Hands {
     /// `make`: on the thread where the hands stay.
     pub fn start(make: impl FnOnce() -> Runner + Send + 'static) -> std::io::Result<Hands> {
         let (jobs, todo) = channel::<Job>();
+        let touched = Touched::default();
+        let its = touched.clone();
         let thread = thread::Builder::new().name("hands".into()).spawn(move || {
             #[cfg(target_os = "macos")]
             // SAFETY: it changes this thread only.
@@ -51,6 +55,7 @@ impl Hands {
                 libc::pthread_set_qos_class_self_np(libc::qos_class_t::QOS_CLASS_USER_INTERACTIVE, 0);
             }
             let mut runner = make();
+            runner.touched = its;
             for job in todo {
                 tidy_after(|| job(&mut runner));
             }
@@ -59,6 +64,7 @@ impl Hands {
         Ok(Hands {
             jobs: Some(jobs),
             brake: Brake::default(),
+            touched,
             work: Work::default(),
             thread: Some(thread),
         })
@@ -138,6 +144,10 @@ impl Hands {
 
     pub fn brake(&self) -> Brake {
         self.brake.clone()
+    }
+
+    pub fn touched(&self) -> Touched {
+        self.touched.clone()
     }
 
     pub fn work(&self) -> Work {
@@ -249,6 +259,7 @@ mod tests {
     use crate::places::Place;
     use crate::plan::{Input, To};
     use crate::testing::{FakePoster, FakeWorkspace};
+    use crate::touched::Did;
 
     const DRIVE: Scope = Scope {
         mode: Mode::Drive,
@@ -329,6 +340,14 @@ mod tests {
         let ended = work.last();
         tokio::time::sleep(Duration::from_millis(1)).await;
         assert_eq!(work.last(), ended);
+    }
+
+    #[tokio::test]
+    async fn the_hands_know_what_the_tap_hears_of_the_user() {
+        let ((hands, _), at) = (hands(), Instant::now());
+        hands.touched().note(Did::Key, at);
+        let known = hands.act(|runner| runner.touched.last()).await;
+        assert_eq!(known, Some(Some(at)));
     }
 
     #[tokio::test]
