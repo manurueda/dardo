@@ -591,6 +591,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "dardo-director"
+version = "0.0.0"
+dependencies = [
+ "dardo-kernel",
+ "dardo-list",
+ "dardo-text",
+ "futures-util",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "dardo-eyes"
 version = "0.0.0"
 dependencies = [
@@ -625,6 +637,7 @@ dependencies = [
  "dardo-lines",
  "dardo-protocol",
  "dardo-text",
+ "dardo-undo",
  "fancy-regex",
  "futures-util",
  "regex",
@@ -735,6 +748,20 @@ dependencies = [
  "tempfile",
  "x11rb",
  "zbus",
+]
+
+[[package]]
+name = "dardo-list"
+version = "0.0.0"
+dependencies = [
+ "dardo-gate",
+ "dardo-kernel",
+ "dardo-lines",
+ "dardo-text",
+ "dardo-undo",
+ "dardo-writer",
+ "futures-util",
+ "tokio",
 ]
 
 [[package]]
@@ -868,6 +895,39 @@ dependencies = [
  "serde_json",
  "tokio",
  "tokio-tungstenite",
+ "url",
+]
+
+[[package]]
+name = "dardo-score"
+version = "0.0.0"
+dependencies = [
+ "dardo",
+ "dardo-http",
+ "dardo-kernel",
+ "dardo-lines",
+ "dardo-protocol",
+ "dardo-server",
+ "futures-util",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
+name = "dardo-scouts"
+version = "0.0.0"
+dependencies = [
+ "dardo-kernel",
+ "dardo-lines",
+ "dardo-list",
+ "dardo-protocol",
+ "dardo-text",
+ "futures-util",
+ "regex",
+ "serde_json",
+ "tokio",
  "url",
 ]
 
@@ -1072,6 +1132,15 @@ dependencies = [
  "dardo-protocol",
  "tempfile",
  "windows",
+]
+
+[[package]]
+name = "dardo-writer"
+version = "0.0.0"
+dependencies = [
+ "dardo-kernel",
+ "dardo-text",
+ "tokio",
 ]
 
 [[package]]

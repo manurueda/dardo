@@ -49,6 +49,7 @@ mod combos;
 pub mod deny;
 mod dictated;
 mod draft;
+pub mod early;
 mod effect;
 mod fast_path;
 mod fields;

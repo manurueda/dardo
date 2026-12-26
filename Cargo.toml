@@ -22,6 +22,10 @@ members = [
   "brain/picture",
   "brain/undo",
   "brain/gate",
+  "brain/writer",
+  "brain/list",
+  "brain/director",
+  "brain/scouts",
   "brain/decide",
   "brain/models",
   "brain/speech",
@@ -30,6 +34,7 @@ members = [
   "brain/realtime",
   "brain/server",
   "brain/cli",
+  "brain/score",
   "mac/app",
   "mac/eyes",
   "mac/hands",
@@ -58,6 +63,10 @@ dardo-protocol = { path = "protocol" }
 dardo = { path = "brain/cli", default-features = false }
 dardo-gate = { path = "brain/gate" }
 dardo-undo = { path = "brain/undo" }
+dardo-writer = { path = "brain/writer" }
+dardo-list = { path = "brain/list" }
+dardo-director = { path = "brain/director" }
+dardo-scouts = { path = "brain/scouts" }
 dardo-text = { path = "brain/text" }
 dardo-language = { path = "brain/language" }
 dardo-translate = { path = "brain/translate" }
