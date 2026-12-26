@@ -253,6 +253,8 @@ fn what_nobody_has_drawn_is_not_passed_for_done() {
         "double 9 9",
         "click 9 9 right",
         "press cmd+n",
+        "open \"https://example.com/trains\"",
+        "open \"~/notes/boat.pdf\"",
         "press cmd+shift+p",
         "choose \"File > Print\"",
         "tab 2",
