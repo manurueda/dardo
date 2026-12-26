@@ -262,6 +262,44 @@ mod tests {
         );
     }
 
+    /// In their language, with the model that was asked and where they take another one.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn both_ways_to_claude_code_say_why_it_does_not_think() {
+        use crate::testing::Stub;
+        use dardo_language::Written;
+        use dardo_providers::Where;
+        use futures_util::TryStreamExt;
+
+        let spanish = Written::of("es").unwrap().texts();
+        for (said, told) in [
+            (
+                "Not logged in · Please run /login",
+                "Nadie ha iniciado sesión en Claude Code. Escribe «claude auth login» en un terminal e inicia sesión.",
+            ),
+            (
+                "Model m not found",
+                "Claude Code no tiene el modelo «m», o no para ti. Elige otro en los ajustes, en Modelos.",
+            ),
+        ] {
+            let stub = Stub::claude(&format!("start; fail '\"result\":\"{said}\"'"));
+            let config = Config {
+                env: stub.env(),
+                choose_in: Where::Settings,
+                ..Config::default()
+            };
+            let (spec, http, timing) = ("claude-code:m", Http::new(), StreamTiming::start());
+            let step = make(spec, &config, &http).unwrap();
+            let planned = reply_to(&*step, "go", &[], &timing).await;
+            let mut talk = conversation(spec, &config, &http, Box::new(|_| "SYS".into())).unwrap();
+            talk.ready().await.unwrap();
+            let answered: Result<Vec<String>, _> = talk.ask("go", &[], &timing).try_collect().await;
+            for error in [planned.unwrap_err(), answered.unwrap_err()] {
+                assert_eq!(error.told(spanish), told);
+            }
+        }
+    }
+
     /// The bodies and the keys `vendor` was sent for each of `settings`.
     async fn asked(vendor: &str, vars: &[(&str, &str)], settings: Vec<Config>) -> Vec<(Value, Option<String>)> {
         let reply = || match vendor {

@@ -4,6 +4,7 @@ use std::io;
 use std::sync::LazyLock;
 
 use dardo_kernel::ModelError;
+use dardo_kernel::redact::redact;
 use dardo_providers::{CHATGPT, Is, Offer, SignIn, Trouble, Where};
 use dardo_text::text::prefix;
 use regex::Regex;
@@ -43,10 +44,15 @@ pub fn not_started(why: io::Error) -> ModelError {
     ModelError::other(format!("could not start the Codex CLI ({why})"))
 }
 
-/// It ended by itself. `said`: what it wrote about that, if anything.
+/// It ended by itself. `when`: in the middle of what. Empty: of no turn, so there was no
+/// answer. `said`: what it wrote about that, if anything.
 pub fn stopped(when: &str, said: &str) -> ModelError {
     let colon = if said.is_empty() { "" } else { ": " };
-    ModelError::other(format!("the Codex CLI stopped{when}{colon}{said}"))
+    let e = ModelError::other(format!("the Codex CLI stopped{when}{colon}{said}"));
+    match when {
+        "" => e,
+        _ => e.means(Trouble::BrokeOff { of: CHATGPT.name }),
+    }
 }
 
 /// Codex often hands on the service's JSON body as its message. The message
@@ -60,7 +66,8 @@ pub fn problem(what: &str, error: &Value, asked: Asked) -> ModelError {
     } else {
         String::new()
     };
-    let e = ModelError::other(format!("{what}: {}{hint}", prefix(&text, MAX_ERROR)));
+    // Scrubbed before it is cut, so a key is never left half visible.
+    let e = ModelError::other(format!("{what}: {}{hint}", prefix(&redact(&text), MAX_ERROR)));
     match trouble(&error["codexErrorInfo"], raw, asked) {
         Some(trouble) => e.means(trouble),
         None => e,
@@ -197,6 +204,21 @@ mod tests {
         }
         let long = shown(json!("x".repeat(400)), Asked::Nothing);
         assert_eq!(long, format!("Codex error: {}", "x".repeat(300)));
+    }
+
+    #[test]
+    fn no_half_of_a_key_is_left_where_its_words_are_cut() {
+        let before = "x ".repeat(145);
+        let said = shown(json!(format!("{before}sk-test-not-real")), Asked::Nothing);
+        assert_eq!(said, format!("Codex error: {before}[redacted]"));
+    }
+
+    #[test]
+    fn only_in_a_turn_is_there_an_answer_that_can_break_off() {
+        let broke_off = Trouble::BrokeOff { of: "ChatGPT" };
+        for (when, trouble) in [("", None), (" mid-turn", Some(broke_off))] {
+            assert_eq!(stopped(when, "no room").trouble, trouble, "{when}");
+        }
     }
 
     #[test]
