@@ -182,36 +182,6 @@ async fn who_has_no_spanish_on_their_computer_is_told_nothing_in_it() {
     }
 }
 
-/// In the settings, while the conversation goes on.
-#[tokio::test(start_paused = true)]
-async fn what_they_are_told_next_is_in_the_language_that_they_choose_meanwhile() {
-    LocalSet::new()
-        .run_until(async {
-            let said = ok(&["open the mail", "and the calendar", "Step."]);
-            let call = Call::start(said, [late(9, "DONE Here it is."), late(9, PRESS)]).await;
-            call.say().await;
-            call.hear(quiet(6000)).await;
-            assert_eq!(call.news().pop(), Some(says(ENGLISH.meanwhile.slow)));
-            call.hear(quiet(4000)).await;
-            assert_eq!(call.news().pop(), Some(says("Here it is.")));
-
-            let (desk, german) = (&call.world.desk, Tongue::chosen("de", &[]));
-            let texts = german.texts();
-            desk.tongue.set(german);
-            call.say().await;
-            call.hear(quiet(6000)).await;
-            assert_eq!(call.news().pop(), Some(says(texts.meanwhile.slow)));
-            desk.ask("may I?");
-            call.hear(quiet(4000)).await;
-            assert!(desk.is_acting(), "it waits for a yes");
-            call.say().await;
-            let which = texts.asks.yes_or_no("nein", "Ja");
-            let told = texts.asks.heard(&texts.writing.quoted("Step"), &which);
-            assert_eq!(call.news().last(), Some(&News::NotThat(told)));
-        })
-        .await;
-}
-
 /// It has to start first.
 #[tokio::test(start_paused = true)]
 async fn a_model_that_is_not_there_yet_is_a_slow_one() {

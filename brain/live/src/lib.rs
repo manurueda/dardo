@@ -14,8 +14,13 @@ mod kept;
 mod line;
 mod live;
 mod matching;
+// Its tests use all of it.
+#[cfg_attr(not(test), expect(dead_code, reason = "the conversation does not ask it yet"))]
+mod meant;
 mod mind;
 mod named;
+#[expect(dead_code, reason = "the conversation does not work with it yet")]
+mod operator;
 mod plan;
 mod pointing;
 mod prompt;

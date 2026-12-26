@@ -12,7 +12,6 @@ use dardo_gate::{Effects, Keyboard, Matter, Question, Reply, is_still};
 use dardo_instant::Last;
 use dardo_kernel::SessionClock;
 use dardo_kernel::job::unless;
-use dardo_kernel::shared::Shared;
 use dardo_lines::Element;
 use dardo_live::{NOT_UNDERSTOOD, PAST_LASTS, THEIRS_LASTS};
 use dardo_planner::LineId;
@@ -28,7 +27,6 @@ use super::app_asks::AppQuestions;
 use super::paying::Paying;
 use super::reported::{Reported, name};
 use super::sent::Sent;
-use super::told_in::ToldIn;
 use super::waiting::Waiting;
 use super::wire::Wire;
 
@@ -57,7 +55,8 @@ pub struct Client {
     pub last: RefCell<Option<Last>>,
     /// When the keys are where the last line put them, at the earliest.
     pub settles: Cell<f64>,
-    pub tongue: ToldIn,
+    /// What was known of the languages that they speak when the session began.
+    pub tongue: Cell<Tongue>,
     /// How many lines began so far. The next one has the next number.
     lines: Cell<LineId>,
     questions: Cell<u64>,
@@ -112,8 +111,7 @@ struct Again {
 }
 
 impl Client {
-    /// `tongue`: see [`Config::tongue`](dardo_kernel::Config::tongue).
-    pub fn new(wire: Rc<Wire>, asked: Arc<AtomicBool>, tongue: Shared<Tongue>) -> Client {
+    pub fn new(wire: Rc<Wire>, asked: Arc<AtomicBool>) -> Client {
         Client {
             wire,
             reported: Reported::default(),
@@ -121,7 +119,7 @@ impl Client {
             keyboard: Rc::default(),
             last: RefCell::default(),
             settles: Cell::default(),
-            tongue: ToldIn::new(tongue),
+            tongue: Cell::default(),
             lines: Cell::default(),
             questions: Cell::default(),
             results: Waiting::default(),
@@ -183,7 +181,7 @@ impl Client {
             by_itself: self.announced.get(),
             matter: self.matter.get(),
             does: self.does.borrow().clone(),
-            tongue: self.tongue.now(),
+            tongue: self.tongue.get(),
         })
     }
 
@@ -609,14 +607,9 @@ mod tests {
     const ANSWERS_WITHIN: Duration = CONFIRMS_WITHIN.saturating_add(ANSWERS_LATER);
 
     fn client() -> (Client, UnboundedReceiver<Message>) {
-        told_in(&Shared::default())
-    }
-
-    /// `tongue`: where the app says it.
-    fn told_in(tongue: &Shared<Tongue>) -> (Client, UnboundedReceiver<Message>) {
         let (out, app) = unbounded_channel();
         let wire = Wire::new("s".into(), SessionClock::start(), out);
-        (Client::new(Rc::new(wire), Arc::default(), tongue.clone()), app)
+        (Client::new(Rc::new(wire), Arc::default()), app)
     }
 
     fn next(app: &mut UnboundedReceiver<Message>) -> (String, Value) {
@@ -794,7 +787,8 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn a_ja_alone_is_a_yes_where_nobody_speaks_spanish() {
         for (tongue, is_yes) in [(Tongue::NEITHER, true), (Tongue::UNKNOWN, false)] {
-            let (client, _app) = told_in(&tongue.into());
+            let (client, _app) = client();
+            client.tongue.set(tongue);
             let (answer, ()) = join(client.confirm(Some(7), "press cmd+q".into(), false), async {
                 let question = client.question();
                 assert_eq!(client.hears("Ja.", question.as_ref()), is_yes, "{tongue:?}");
@@ -1010,25 +1004,6 @@ mod tests {
         })
         .await;
         assert_eq!(came, Reply::Yes);
-    }
-
-    /// While it waits they choose Swedish, and can answer in that from then on. Dardo has no words
-    /// of answer in it, and nobody who speaks it laughs with "ja".
-    #[tokio::test(start_paused = true)]
-    async fn what_waits_hears_the_language_that_they_choose_meanwhile() {
-        let swedish = Tongue::reading(Some("sv"), &[]);
-        for (words, reply) in [(swedish.texts().theirs.leave, Reply::No), ("Ja.", Reply::Yes)] {
-            let app_says = Shared::default();
-            let (client, _app) = told_in(&app_says);
-            let hears = || client.hears(words, client.question().as_ref());
-            let (came, ()) = join(client.leaves_to_them("Tick the box".into(), pending()), async {
-                assert!(!hears(), "{words}: not yet");
-                *app_says.lock() = swedish;
-                assert!(hears(), "{words}");
-            })
-            .await;
-            assert_eq!(came, reply, "{words}");
-        }
     }
 
     /// It has gone before they came back.

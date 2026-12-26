@@ -15,6 +15,7 @@ use dardo_planner::{Copied, Hands, Line, LineId, Marks, Posted, Ran, Report, may
 use dardo_protocol::brain::{self, CommandResult, InkDraw, InkShape, SafetyEvent, SafetyOutcome};
 use dardo_protocol::{AxPlace, ElementRef, Label, Mode, NotDone, Payment, WireCommand, WireImage, ev};
 use dardo_text::text::prefix;
+use dardo_text::tongue::Tongue;
 use futures_util::future::{LocalBoxFuture, ready};
 
 use super::asked::Asked;
@@ -38,6 +39,8 @@ pub struct RunHands {
     clock: SessionClock,
     asked: Rc<Asked>,
     trace: Trace,
+    /// What the user is told things in.
+    tongue: Tongue,
     mode: Mode,
     /// The line whose turn it is.
     line: Cell<LineId>,
@@ -52,7 +55,14 @@ pub struct RunHands {
 
 impl RunHands {
     /// For a run in the mode the session is in now, and for what they `asked`.
-    pub fn new(client: Rc<Client>, terms: Rc<Terms>, clock: SessionClock, asked: Rc<Asked>, trace: Trace) -> RunHands {
+    pub fn new(
+        client: Rc<Client>,
+        terms: Rc<Terms>,
+        clock: SessionClock,
+        asked: Rc<Asked>,
+        trace: Trace,
+        tongue: Tongue,
+    ) -> RunHands {
         RunHands {
             mode: terms.mode(),
             client,
@@ -60,6 +70,7 @@ impl RunHands {
             clock,
             asked,
             trace,
+            tongue,
             line: Cell::default(),
             written: RefCell::default(),
             previewed: Cell::default(),
@@ -81,8 +92,7 @@ impl RunHands {
         let is_next = self.asked.may_be_paid().is_some();
         let may_be_paid = is_next || self.asked.was_refused();
         let is_shown = self.terms.can("payments");
-        let Client { wire, tongue, .. } = &*self.client;
-        let paying = is_shown.then(|| Rc::new(Paying::new(wire.clone(), tongue.now(), may_be_paid)));
+        let paying = is_shown.then(|| Rc::new(Paying::new(self.client.wire.clone(), self.tongue, may_be_paid)));
         self.asked.pays(paying.clone(), payment.amount.clone());
         // With the sum its card would look like the one before. Without it the question stands
         // there, which says that this can be the second time.
@@ -108,6 +118,9 @@ impl RunHands {
             to_read: cmd.is_to_read().then_some(true),
             image: line.picture.map(image),
             reach,
+            keeps: None,
+            undoes: None,
+            untouched: None,
         }
     }
 
@@ -275,7 +288,7 @@ impl Hands for RunHands {
                 self.client.did(last);
             }
             if matches!(cmd.verb, Verb::Copy(_)) && self.mode != Mode::DryRun && !self.told_clipboard.replace(true) {
-                self.say(self.client.tongue.now().texts().meanwhile.copied_a_picture);
+                self.say(self.tongue.texts().meanwhile.copied_a_picture);
             }
             Ok(Ran {
                 posted: Posted {
@@ -312,7 +325,7 @@ impl Hands for RunHands {
 
 impl Confirm for RunHands {
     fn asked_for(&self) -> AskedFor {
-        let asked = self.asked.cause().asked.told_in(self.client.tongue.for_a_question());
+        let asked = self.asked.cause().asked.told_in(self.tongue);
         let asked = asked
             .with_a_payment(self.asked.may_be_paid())
             .with_another_try(self.asked.was_refused())
@@ -437,7 +450,6 @@ mod tests {
     use crate::session::testing::event;
     use crate::session::wire::Wire;
     use dardo_kernel::connection::Message;
-    use dardo_kernel::shared::Shared;
 
     struct World {
         hands: RunHands,
@@ -454,8 +466,7 @@ mod tests {
         fn that_can(capabilities: &[&str], mode: &str) -> World {
             let (out, app) = unbounded_channel();
             let clock = SessionClock::start();
-            let wire = Wire::new("s".into(), clock, out);
-            let client = Rc::new(Client::new(wire.into(), Arc::default(), Shared::default()));
+            let client = Rc::new(Client::new(Rc::new(Wire::new("s".into(), clock, out)), Arc::default()));
             let asked = json!({
                 "mode": mode, "modes": ["dry-run", "background", "drive", "guide"], "drive_consent": true,
                 "capabilities": capabilities,
@@ -465,7 +476,14 @@ mod tests {
             let mut frame = Frame::new(*b"a frame", 100, 80, 0.0);
             frame.seq = 5;
             World {
-                hands: RunHands::new(client.clone(), Rc::new(terms), clock, Rc::default(), Trace::default()),
+                hands: RunHands::new(
+                    client.clone(),
+                    Rc::new(terms),
+                    clock,
+                    Rc::default(),
+                    Trace::default(),
+                    Tongue::default(),
+                ),
                 client,
                 app,
                 frame: Rc::new(frame),

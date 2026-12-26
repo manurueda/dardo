@@ -9,6 +9,7 @@
 //! music in the room, or somebody on the telephone, they may never seem to
 //! finish.
 
+use std::cell::Cell;
 use std::collections::VecDeque;
 use std::future::pending;
 use std::mem::take;
@@ -18,9 +19,10 @@ use std::time::Duration;
 use dardo_kernel::job::unless;
 use dardo_kernel::phrases::Phrases;
 use dardo_kernel::speech::Samples;
-use dardo_kernel::{Job, Recognizer, SpeechError};
+use dardo_kernel::{Job, Recognizer, Sentence, SpeechError};
 use dardo_protocol::media::RATE;
 use dardo_speech::{OnePhrase, Pause, PauseWatch, Vad, Voice, clean_transcript, join, wake};
+use dardo_text::tongue::Tongue;
 use tokio::time::Instant;
 
 /// So many samples at most are transcribed at once: the words are wanted in the
@@ -52,6 +54,13 @@ pub enum Heard {
     Paused(Result<String, SpeechError>),
     /// They had.
     Done,
+    /// One sentence of it, as soon as it is known: after `Talking`, before
+    /// `Done`.
+    #[expect(dead_code)]
+    Sentence(Sentence),
+    /// They went on, and this one stays as it was told.
+    #[expect(dead_code)]
+    Stands(u64),
 }
 
 pub struct Ears {
@@ -89,12 +98,15 @@ enum Coming {
 }
 
 impl Ears {
-    /// The user has finished after `silence`.
+    /// The user has finished after `silence`. `by_sentence`: each sentence is
+    /// told, too, and this many of the session were told before.
     pub fn new(
         speech: Rc<dyn Recognizer>,
         phrases: Phrases,
         silence: Duration,
         is_dictation: impl Fn(&str) -> bool + 'static,
+        _tongue: Tongue,
+        _by_sentence: Option<Rc<Cell<u64>>>,
     ) -> Ears {
         Ears {
             is_patient: false,
@@ -347,7 +359,8 @@ mod tests {
         let phrases = Phrases::default();
         let told = phrases.follow();
         let silence = Duration::from_millis(500);
-        (Ears::new(speech.clone(), phrases, silence, is_dictation), told)
+        let ears = Ears::new(speech.clone(), phrases, silence, is_dictation, Tongue::UNKNOWN, None);
+        (ears, told)
     }
 
     /// The words of each phrase, and how long its sound was.

@@ -271,7 +271,7 @@ impl App {
         let checked = AppCheck::load(&ports.env.home());
         let some_apps_only = checked.is_some_and(|(check, _)| check.some_apps_only);
         let memory = Memory::load(&memory_file(&ports.places));
-        let mut tongue = Tongue::reading(view.settings.shown_in.as_deref(), &ports.mac.languages());
+        let mut tongue = Tongue::first_of(&ports.mac.languages());
         tongue.hears(&memory.kept().join(" "));
         tongue.hears(&memory.context());
         let (welcomed, known) = (view.settings.welcomed, view.settings.known_news);

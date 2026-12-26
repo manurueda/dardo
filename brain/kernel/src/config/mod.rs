@@ -176,6 +176,10 @@ pub struct Config {
     /// Silence that ends an utterance before the live model answers. Claude
     /// Code waits for at least half a second.
     pub live_silence_ms: u32,
+    /// Claude Code begins while they still talk, with what can be taken back, and
+    /// all that they want is on one list. Off: it waits until they have finished,
+    /// and what they say while it works breaks that off.
+    pub works_while_talking: bool,
 
     // Models that run as programs or servers of the user's.
     /// An absolute path; empty: a `codex` in a trusted folder.
@@ -229,10 +233,8 @@ pub struct Config {
     /// How much of their plan is used, as the program says that thinks on it.
     #[serde(skip)]
     pub limits: LimitsNow,
-    /// What the user is told things in. The app that starts a brain says it before a
-    /// session begins, and again whenever they choose another language: it knows what
-    /// their computer is in and what they said before. A session looks at it before it
-    /// tells them something.
+    /// What the user is told things in, for the next session. The app that starts a
+    /// brain says it: it knows what their computer is in and what they said before.
     #[serde(skip)]
     pub tongue: Shared<Tongue>,
 
@@ -275,6 +277,7 @@ impl Default for Config {
             live_provider: CLAUDE.into(),
             grounder: String::new(),
             live_silence_ms: 300,
+            works_while_talking: false,
             codex_bin: String::new(),
             codex_effort: "low".into(),
             ollama: Ollama::default(),

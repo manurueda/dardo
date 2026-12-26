@@ -2,7 +2,7 @@
 
 All that Dardo shows and says by itself is in [brain/language/texts](../brain/language/texts): a file for
 each language, called by its code, such as `fr.toml` or `pt-BR.toml`. Nobody needs to know how to program
-for it: the list of languages in the settings is made from these files.
+for it, and nothing else has to change: the list of languages in the settings is made from these files.
 
 ## To correct a sentence
 
@@ -42,7 +42,6 @@ is the English text that it was made from. What it is for stands over the same n
    than the news of the last three versions, and `--without learn` for nothing of that table.
 3. Write each text between its marks. What stays empty is shown in English, that one text alone.
 4. `cargo run -p dardo-translate -- put out` puts them all in their place, and says what is wrong.
-   `cargo run -p dardo-readme` then writes the new number of languages into the README.
 
 When an English text is written another way, `lacks` asks for that one again and shows the old one. The tests of
 `dardo-translate` find a name that English has not, something to be filled in that is not there, a form that a
