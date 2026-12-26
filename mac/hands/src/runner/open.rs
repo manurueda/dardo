@@ -70,6 +70,7 @@ impl Runner {
         let asked = Instant::now();
         let mut done = Done::since(asked);
         let running = self.desk.apps();
+        self.may_come_up(|runner| runner.acts_by_itself(opening), ticket)?;
         self.keep_before(opening, ticket)?;
         let opened = answer(&self.workspace.open(opening, is_drive)?, ticket)?;
         let app = self.desk.process(opened.pid);
@@ -174,7 +175,7 @@ impl Runner {
         !self.shows(settings, page) && self.titles(settings).any(is_another)
     }
 
-    fn titles(&self, app: i32) -> impl Iterator<Item = String> {
+    pub(super) fn titles(&self, app: i32) -> impl Iterator<Item = String> {
         let windows = self.desk.glance(app).windows().into_iter();
         windows.filter_map(|window| window.text("AXTitle"))
     }

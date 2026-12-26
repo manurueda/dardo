@@ -1,4 +1,5 @@
-//! Why a line waits until the user has finished talking, though it could go back: the reasons that only the app sees.
+//! A line that begins while the user still talks, and why it waits though it could go back: the reasons that only the app
+//! sees. In doubt it waits.
 
 mod apps;
 mod script;
@@ -6,14 +7,16 @@ mod script;
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use dardo_protocol::Mode;
+use dardo_protocol::{Mode, NotDone};
 use dardo_system::{App, Point, Process, Window};
 
+pub(super) use self::apps::is_called_a_chat;
 use self::script::is_script;
-use super::Runner;
 use super::send::LOOK;
+use super::{Keeping, Runner};
+use crate::address::is_page;
 use crate::brake::{Brake, Ticket};
-use crate::order::{Action, Order, Scope};
+use crate::order::{Action, Done, Order, Refusal, Scope};
 use crate::places::{self, Place};
 use crate::plan::{Route, To};
 use crate::workspace::Opening;
@@ -24,8 +27,48 @@ pub(super) const QUIET: Duration = Duration::from_millis(1500);
 /// Whoever talks for so long after their last key may still go on writing where they were.
 const GOES_ON: Duration = Duration::from_secs(30);
 
-#[allow(dead_code, reason = "no line begins yet while they talk")]
 impl Runner {
+    /// Does the order while they still talk, or says that it waits.
+    pub(super) fn run_early(
+        &mut self,
+        line: Keeping,
+        order: &Order,
+        scope: &Scope,
+        sends: bool,
+        ticket: &Ticket,
+    ) -> Result<Done, Refusal> {
+        let way = match order {
+            // To close the tab that was read, that one comes up once more.
+            Order::HasRead => None,
+            _ if self.hands_are_busy(ticket) => None,
+            _ => self.without_the_pointer(order, scope),
+        };
+        let Some((order, its)) = way else {
+            self.let_go();
+            return Err(unknown().unless_stopped(ticket));
+        };
+        let goes_on = self.app;
+        let done = self.run_kept(line, &order, &its, sends, ticket);
+        if its.mode != scope.mode {
+            // No line in front says where the next keys go.
+            self.app = goes_on;
+        }
+        done
+    }
+
+    /// Asked right before something comes to the front, or shows something else there. While they still talk it may not
+    /// when it `acts` by itself, or when their hands have gone to work since the line began.
+    pub(super) fn may_come_up(&mut self, acts: impl FnOnce(&Runner) -> bool, ticket: &Ticket) -> Result<(), Refusal> {
+        if self.is_early && (acts(self) || self.hands_are_busy(ticket)) {
+            // Whoever is told so may go on by another way. The line is over all the same.
+            if let Some(keeper) = &mut self.keeper {
+                keeper.refuses();
+            }
+            return Err(unknown());
+        }
+        Ok(())
+    }
+
     /// Whether they may be typing or dragging. If another window came to the front then, their next keys would land
     /// there: the rest of a password, in a chat. It waits until their hands are quiet, if that comes within [`QUIET`].
     pub(super) fn hands_are_busy(&self, ticket: &Ticket) -> bool {
@@ -60,21 +103,24 @@ impl Runner {
         self.touched.is_heard() && !self.desk.types_in_secret()
     }
 
-    /// Whether it does something as soon as it opens, which nobody can take back.
+    /// Whether it may do something as soon as it opens, which nobody can take back.
     pub(super) fn acts_by_itself(&self, opening: &Opening) -> bool {
         match opening {
             Opening::Place(Place::App(app)) | Opening::Link { with: Some(app), .. } => self.acts_when_it_comes_up(app),
+            // Nobody knows yet which program the Mac opens it in. For a page it is a browser.
+            Opening::Place(Place::File(_)) => true,
+            Opening::Link { url, with: None } => !is_page(url),
             // What would run something by its path is refused before.
-            Opening::Place(Place::Folder(_) | Place::File(_) | Place::Program(_)) => false,
-            Opening::Place(Place::Page(_) | Place::Itself(_)) | Opening::Link { with: None, .. } => false,
+            Opening::Place(Place::Folder(_) | Place::Program(_) | Place::Page(_) | Place::Itself(_)) => false,
         }
     }
 
-    /// The same of a program. A chat and a script do so each time, and any other only when it starts, unless it is known
-    /// to do nothing then.
+    /// The same of a program. A chat, a window with one and a script do so each time, and any other only when it starts,
+    /// unless it is known to do nothing then.
     fn acts_when_it_comes_up(&self, app: &Path) -> bool {
+        let shows_one = |app: &App| self.titles(app.pid).any(|title| is_called_a_chat(&title));
         let may_come = match self.program_from(app) {
-            Some(running) => !is_chat(&running),
+            Some(running) => !is_chat(&running) && !shows_one(&running),
             None => self.workspace.bundle_id(app).is_some_and(|id| apps::may_start(&id)),
         };
         !may_come || is_script(app)
@@ -104,6 +150,7 @@ impl Runner {
                 };
                 self.turns_behind(&wheel, scope).then_some((Order::Act(wheel), behind))
             }
+            Order::Act(action) if scope.mode == Mode::Drive && action.place().is_some() => None,
             Order::Use(mut it) => {
                 // A field that does not take the keys would get a click in its middle, and a link may be there.
                 it.only_ax = true;
@@ -138,7 +185,13 @@ impl Runner {
     }
 }
 
-/// What was written last in it counts as read once it comes up, by its own name or by that of a tab or a window.
+/// What was written last in it counts as read once it comes up, by its own name or by that of a tab or a window. A page
+/// that was put into the Dock has only the name.
 pub(super) fn is_chat(app: &App) -> bool {
-    app.bundle.as_deref().is_some_and(apps::is_chat)
+    app.bundle.as_deref().is_some_and(apps::is_chat) || is_called_a_chat(&app.name)
+}
+
+/// The line waits until they have finished.
+pub(super) fn unknown() -> Refusal {
+    Refusal::saying(NotDone::OnlyAfterTheEnd, "unknown")
 }

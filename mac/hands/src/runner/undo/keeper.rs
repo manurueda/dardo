@@ -19,6 +19,7 @@ use crate::echo::letters;
 use crate::open_now::Open;
 use crate::order::{Done, Order, Refusal, Scope};
 use crate::places::{Place, SETTINGS, is_same};
+use crate::runner::early::unknown;
 use crate::runner::{Keeping, Runner};
 use crate::tabs::AppWindow;
 use crate::workspace::Opening;
@@ -133,7 +134,8 @@ impl Keeper {
         let Some(before) = mac.before(order, scope, sends) else {
             return Ok(());
         };
-        if keeping.all && before.is_more {
+        let moves_the_caret = || before.things.iter().any(|one| matches!(one, One::Keys(_)));
+        if keeping.all && (before.is_more || moves_the_caret() && mac.runner.they_may_be_writing()) {
             return Err(unknown());
         }
         let is_text = |one: &&One| before.can_send && matches!(one, One::Text { .. });
@@ -363,6 +365,13 @@ impl Keeper {
     fn is_refused(&self) -> bool {
         self.under_way.as_ref().is_some_and(|line| line.is_refused)
     }
+
+    /// The line under way may not go on, and nothing of it stays.
+    pub(in crate::runner) fn refuses(&mut self) {
+        if let Some(line) = &mut self.under_way {
+            line.is_refused = true;
+        }
+    }
 }
 
 impl Line {
@@ -454,9 +463,15 @@ impl Runner {
             keeper.begins(&keeping, order, scope, sends, mac)
         });
         let has_run = begun.is_ok();
+        self.is_early = keeping.all;
         let done = begun.and_then(|()| self.does(order, scope, sends, ticket));
+        self.is_early = false;
+        // It would need a click.
+        let has_failed = |refused: &Refusal| refused.error == NotDone::AxFocusFailed.as_str();
         // Whoever was told so may have gone on by another way.
-        let is_refused = !has_run || self.keeper.as_ref().is_some_and(Keeper::is_refused);
+        let is_refused = !has_run
+            || self.keeper.as_ref().is_some_and(Keeper::is_refused)
+            || keeping.all && done.as_ref().is_err_and(has_failed);
         let did = done.as_ref().map_or_else(|refused| refused.at.is_some(), |_| true);
         self.with_keeper(scope.mode, ticket, |keeper, mac| match is_refused {
             true => keeper.gives_up(&keeping.line, has_run, mac),
@@ -587,10 +602,6 @@ impl Runner {
 fn in_the_dock(desk: &dyn Desk) -> Vec<Process> {
     let apps = desk.apps().into_iter().filter(|app| app.in_dock);
     apps.filter_map(|app| desk.process(app.pid)).collect()
-}
-
-fn unknown() -> Refusal {
-    Refusal::saying(NotDone::OnlyAfterTheEnd, "unknown")
 }
 
 fn written_in(field: &One, mac: &mut OnMac<'_>) -> Option<Words> {

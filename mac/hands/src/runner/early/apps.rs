@@ -147,6 +147,21 @@ const CHATS: [&str; 16] = [
     "us.zoom.xos",
 ];
 
+/// A chat can be a page, too, in a tab or in a window of its own. Whatever has one of these in its name is taken for one:
+/// a page that only tells about it waits as well, and that does no harm.
+const CHATS_BY_NAME: [&str; 10] = [
+    "whatsapp",
+    "telegram",
+    "messenger",
+    "slack",
+    "discord",
+    "microsoft teams",
+    "google chat",
+    "google messages",
+    "instagram",
+    "wechat",
+];
+
 /// While they still talk.
 pub fn may_start(id: &str) -> bool {
     MAY_START.contains(&&*lower(id))
@@ -154,6 +169,12 @@ pub fn may_start(id: &str) -> bool {
 
 pub fn is_chat(id: &str) -> bool {
     CHATS.contains(&&*lower(id))
+}
+
+/// `name`: that of a program, a tab or a window.
+pub fn is_called_a_chat(name: &str) -> bool {
+    let name = lower(name);
+    CHATS_BY_NAME.iter().any(|chat| name.contains(chat))
 }
 
 #[cfg(test)]
@@ -179,6 +200,20 @@ mod tests {
         }
         for id in ["com.apple.MobileSMS", "net.whatsapp.WhatsApp", "com.hnc.Discord"] {
             assert!(is_chat(id) && !may_start(id), "{id}");
+        }
+    }
+
+    #[test]
+    fn a_page_is_a_chat_by_what_stands_in_its_name() {
+        for name in [
+            "(2) WhatsApp",
+            "trips (Channel) - Trains - Slack",
+            "Chat | Microsoft Teams",
+        ] {
+            assert!(is_called_a_chat(name), "{name}");
+        }
+        for name in ["Trains to Lisbon", "Inbox (3)", "Our teams", ""] {
+            assert!(!is_called_a_chat(name), "{name}");
         }
     }
 

@@ -8,9 +8,12 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError, channel};
 use dardo_system::App;
 use tempfile::TempDir;
 
+use super::again::{BROWSER, NEWS, browsing, drive};
+use super::tab::{comes_forward, has, tabbed, window};
+use super::undo_place::{bar, list};
 use super::*;
 use crate::runner::early::{QUIET, is_chat};
-use crate::touched::{Did, Listening};
+use crate::touched::{Did, Listening, Touched};
 
 impl World {
     /// Somebody hears the user, who did this so long ago and nothing since. The answer: when that was.
@@ -262,6 +265,11 @@ fn a_chat_waits_also_when_it_runs_and_by_a_tab() {
         ..running(MESSAGES)
     };
     assert!(!is_chat(&without_an_id));
+    let in_the_dock = App {
+        name: "WhatsApp".into(),
+        ..running(NOTES)
+    };
+    assert!(is_chat(&in_the_dock), "a page of its own has only the name");
 }
 
 #[test]
@@ -288,7 +296,15 @@ fn a_link_asks_the_same_about_the_program_that_it_opens_in() {
     assert!(!acts(Some(&known)) && acts(Some(&unknown)) && acts(Some(&script)));
     world.desk.lies_at(NOTES, &unknown);
     assert!(!acts(Some(&unknown)), "it runs");
-    assert!(!acts(None), "the Mac chooses the program");
+    assert!(!acts(None), "it is a browser, whichever the Mac takes");
+    let draft = Opening::Link {
+        url: "mailto:ana@example.com".into(),
+        with: None,
+    };
+    assert!(
+        world.runner.acts_by_itself(&draft),
+        "nobody knows which program that is"
+    );
 }
 
 #[test]
@@ -298,7 +314,6 @@ fn what_is_no_program_does_nothing_by_itself() {
     for place in [
         // Whatever it looks like inside: these run nothing.
         Place::Folder(script.clone()),
-        Place::File(script.clone()),
         Place::Program(script),
         Place::Page(page("Sound", "Sound")),
         Place::Itself(Part::Settings),
@@ -306,6 +321,11 @@ fn what_is_no_program_does_nothing_by_itself() {
         let opening = Opening::Place(place);
         assert!(!world.runner.acts_by_itself(&opening), "{opening:?}");
     }
+    let file = Opening::Place(Place::File("/trips/tickets.pdf".into()));
+    assert!(
+        world.runner.acts_by_itself(&file),
+        "nobody knows which program opens it"
+    );
 }
 
 const MIDDLE: Point = Point::new(720.0, 450.0);
@@ -451,8 +471,15 @@ fn every_other_mode_and_every_other_line_comes_back_as_it_came() {
             comes_back(scroll(at, Reach::Pages(1.0)), only_notes(mode));
         }
     }
-    for action in [click(INSIDE), Action::Move(OUTSIDE), text("hi")] {
+    for action in [text("hi"), Action::Press(vec!["cmd", "1"])] {
         comes_back(action, everywhere(Mode::Drive));
+    }
+    for action in [click(INSIDE), Action::Move(OUTSIDE)] {
+        comes_back(action.clone(), everywhere(Mode::Background));
+        let now = world
+            .runner
+            .without_the_pointer(&Order::Act(action), &everywhere(Mode::Drive));
+        assert!(now.is_none(), "their pointer would go there");
     }
 }
 
@@ -473,5 +500,137 @@ fn a_field_that_does_not_take_the_keys_gets_no_click_and_the_line_says_so() {
         let order = using(use_of(&field, Deed::Focus));
         world.run_early(&order, &notes).unwrap().unwrap();
         assert!(!field.done().is_empty() && world.sent.sent().is_empty(), "{mode:?}");
+    }
+}
+
+/// The line begins while they still talk, and somebody hears what their hands do. Whether it ran. If not, it waits.
+fn runs_early(world: &mut World, order: Order, scope: &Scope) -> bool {
+    let _listening = world.runner.touched.listening();
+    let line = "1".into();
+    world.runner.keeps(Keeping { line, all: true });
+    match world.run(order, scope) {
+        Ok(_) => true,
+        Err(refused) => {
+            assert_eq!(refused.error, "only_after_the_end: unknown");
+            false
+        }
+    }
+}
+
+fn hold_a_button(touched: &Touched) {
+    touched.note(Did::Press(Button::Left), Instant::now());
+}
+
+fn to_the_tab(name: &str) -> Order {
+    Order::Tab(Tab::Named(name.into()))
+}
+
+#[test]
+fn a_tab_comes_up_while_they_talk_and_not_under_a_hand_at_work() {
+    for is_at_work in [false, true] {
+        let (mut world, chats, tabs) = tabbed();
+        if is_at_work {
+            hold_a_button(&world.runner.touched);
+        }
+        assert_eq!(runs_early(&mut world, to_the_tab("audio"), &drive()), !is_at_work);
+        assert_eq!(chats.done().is_empty() && tabs[0].done().is_empty(), is_at_work);
+        assert_eq!(world.front(), Some(if is_at_work { NOTES } else { CHAT }));
+    }
+}
+
+#[test]
+fn nothing_comes_up_when_a_hand_goes_to_work_while_it_is_looked_for() {
+    let (mut world, chats, tabs) = tabbed();
+    let touched = world.runner.touched.clone();
+    let chats = chats.meanwhile(move || hold_a_button(&touched));
+    assert!(!runs_early(&mut world, to_the_tab("audio"), &drive()));
+    assert!(chats.done().is_empty() && tabs[0].done().is_empty());
+    assert_eq!((world.front(), world.mac.opened()), (Some(NOTES), vec![]));
+}
+
+#[test]
+fn a_chat_stays_behind_while_they_talk_by_whatever_name_it_would_come() {
+    for (app, id, shows, is_one) in [
+        ("Messages", "com.apple.MobileSMS", "Ana", true),
+        // A page that was put into the Dock.
+        ("WhatsApp", "com.google.Chrome.app.example", "Ana", true),
+        ("Browser", "org.example.browser", "(2) WhatsApp", true),
+        ("Browser", "org.example.browser", "Trains", false),
+    ] {
+        for (order, how) in [(to_the_tab(shows), "its window"), (Order::Open(app.into()), "its name")] {
+            let (mut world, disk) = (world(), tempfile::tempdir().unwrap());
+            let path = install(&disk, &format!("{app}.app"), Some(id));
+            world.desk.open_app(BROWSER, app, id);
+            world.desk.lies_at(BROWSER, &path);
+            world.desk.open_window(5, BROWSER, WINDOW);
+            world.desk.bring_forward(NOTES);
+            has(&world, BROWSER, &[window(shows, &[])]);
+            comes_forward(&world, BROWSER);
+            world.mac.knows(&app.to_lowercase(), Place::App(path));
+            world.mac.opens_in(BROWSER, app);
+            assert_eq!(
+                runs_early(&mut world, order, &drive()),
+                !is_one,
+                "{app}, {shows}: {how}"
+            );
+            let front = if is_one { NOTES } else { BROWSER };
+            assert_eq!(world.front(), Some(front), "{app}, {shows}: {how}");
+        }
+    }
+}
+
+#[test]
+fn the_caret_leaves_no_text_that_they_may_go_on_writing() {
+    for (ago, may_go) in [(5, false), (31, true)] {
+        let (mut world, search) = (world(), field());
+        world.show(&[search.clone(), field()]);
+        let _heard = world.heard(Did::Key, Duration::from_secs(ago));
+        let order = using(use_of(&search, Deed::Focus));
+        assert_eq!(
+            runs_early(&mut world, order, &only_notes(Mode::Drive)),
+            may_go,
+            "{ago} s ago"
+        );
+        assert_eq!(search.done().is_empty(), !may_go, "{ago} s ago");
+    }
+}
+
+#[test]
+fn a_field_that_would_need_a_click_waits_and_gets_none() {
+    let mut world = world();
+    let deaf = FakeElement::new("AXTextField").of(NOTES).holding("");
+    let deaf = deaf.placed(Rect::new(140.0, 140.0, 100.0, 20.0));
+    world.show(std::slice::from_ref(&deaf));
+    let order = using(use_of(&deaf, Deed::Focus));
+    assert!(!runs_early(&mut world, order, &only_notes(Mode::Drive)));
+    assert!(world.sent.sent().is_empty());
+}
+
+#[test]
+fn a_wheel_while_they_talk_leaves_the_pointer_and_the_next_keys_where_they_were() {
+    let (mut world, at) = (world(), Point::new(300.0, 240.0));
+    list(&world, bar().taking(&["AXValue"]));
+    assert!(runs_early(&mut world, wheel(at), &drive()));
+    let sent = world.sent.sent();
+    assert!(turned_only_in(&sent, NOTES, at), "{sent:?}");
+    assert_eq!(world.runner.app(), None);
+}
+
+#[test]
+fn a_page_to_read_opens_while_they_talk_and_its_tab_closes_afterwards() {
+    let (mut world, _) = browsing();
+    assert!(runs_early(&mut world, Order::Read(NEWS.into()), &drive()));
+    assert_eq!(world.links(), [NEWS]);
+    assert!(!runs_early(&mut world, Order::HasRead, &drive()));
+}
+
+#[test]
+fn what_opens_in_a_program_that_nobody_knows_yet_waits() {
+    let mut world = world();
+    world.mac.knows("tickets", Place::File("/trips/tickets.pdf".into()));
+    world.mac.opens_in(CHAT, "Chat");
+    for name in ["tickets", "mailto:ana@example.com"] {
+        assert!(!runs_early(&mut world, Order::Open(name.into()), &drive()), "{name}");
+        assert_eq!(world.mac.opened(), [], "{name}");
     }
 }
