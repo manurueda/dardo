@@ -2,6 +2,7 @@
 //! them. They are known from when their app was in front, and after that from a look now and then. No picture waits for
 //! one.
 
+use std::collections::BTreeSet;
 use std::time::{Duration, Instant};
 
 use dardo_system::{Desk, Handle, Rect, Unanswered, Window};
@@ -76,8 +77,8 @@ pub(super) fn look(app: &Handle, desk: &dyn Desk, shown: &Shown, look: impl FnOn
 pub(super) struct Behind {
     /// The one that was looked through last is the last one.
     known: Vec<Known>,
-    /// The windows of those that were looked through.
-    looked_at: Vec<u32>,
+    /// The windows of those that were looked through, also of the one in front.
+    looked_at: BTreeSet<u32>,
     looked: Option<Instant>,
     /// Those of the picture before.
     windows: Vec<Window>,
@@ -102,7 +103,7 @@ impl Behind {
         if !next.is_empty() {
             self.looked = Some(now);
         }
-        let is_looked_at = |window: &&Window| Some(window.pid) == front || apps.contains(&window.pid);
+        let is_looked_at = |window: &&Window| apps.contains(&window.pid);
         self.looked_at = windows.iter().filter(is_looked_at).map(|window| window.id).collect();
         next
     }
@@ -117,8 +118,10 @@ impl Behind {
         self.known.drain(..too_many);
     }
 
-    /// Those of the app in front, for when it is behind another.
-    pub fn saw_in_front(&mut self, app: i32, fields: &[Rect], windows: &[Window]) {
+    /// Those of the app in front, for when it is behind another. `is_whole`: it was looked through.
+    pub fn saw_in_front(&mut self, app: i32, is_whole: bool, fields: &[Rect], windows: &[Window]) {
+        let its_own = windows.iter().filter(|window| is_whole && window.pid == app);
+        self.looked_at.extend(its_own.map(|window| window.id));
         let fields = fields.iter().flat_map(|field| Placed::of(*field, app, windows));
         self.saw(app, Some(fields.collect()));
     }
@@ -180,7 +183,7 @@ mod tests {
     /// The form was in front, and a picture showed it.
     fn after_the_form(fields: &[Rect]) -> Behind {
         let mut behind = Behind::default();
-        behind.saw_in_front(FORM, fields, &[form()]);
+        behind.saw_in_front(FORM, true, fields, &[form()]);
         let seen = behind.seen(Some(FORM), &[form()]);
         assert!(seen.is_empty(), "whoever takes the picture asks the app in front");
         behind
@@ -267,9 +270,26 @@ mod tests {
     fn a_field_of_two_windows_that_lie_over_each_other_is_black_when_the_upper_one_goes() {
         let upper = window(6, FORM, Rect::new(110.0, 110.0, 400.0, 300.0));
         let mut behind = Behind::default();
-        behind.saw_in_front(FORM, &[NUMBER], &[upper.clone(), form()]);
+        behind.saw_in_front(FORM, true, &[NUMBER], &[upper.clone(), form()]);
         assert_eq!(behind.seen_twice(&[upper, form()]), [NUMBER]);
         assert_eq!(behind.seen_twice(&[form()]), [NUMBER]);
+    }
+
+    #[test]
+    fn an_app_that_nobody_looked_through_while_it_was_in_front_is_new() {
+        let start = Instant::now();
+        let beside = window(2, NOTES, Rect::new(600.0, 0.0, 200.0, 200.0));
+        for (is_whole, looked_through) in [(true, vec![]), (false, vec![FORM])] {
+            let mut behind = Behind::default();
+            assert_eq!(behind.next(Some(FORM), &[form(), beside.clone()], start), [NOTES]);
+            behind.saw_in_front(FORM, is_whole, &[], &[form(), beside.clone()]);
+            behind.saw(NOTES, None);
+            let soon = start + Duration::from_millis(100);
+            assert_eq!(
+                behind.next(Some(NOTES), &[beside.clone(), form()], soon),
+                looked_through
+            );
+        }
     }
 
     #[test]

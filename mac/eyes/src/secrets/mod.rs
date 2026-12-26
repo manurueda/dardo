@@ -178,7 +178,8 @@ impl Secrets {
         let mut fields: Vec<Rect> = focused.into_iter().chain(open).chain(others).collect();
         if !windows.is_empty() {
             if let Some(app) = front {
-                self.behind.saw_in_front(app, &fields, windows);
+                let is_whole = self.last_scan(app).is_some();
+                self.behind.saw_in_front(app, is_whole, &fields, windows);
             }
             fields.extend(self.behind.seen(front, windows));
         }
