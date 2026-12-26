@@ -20,7 +20,7 @@ const SERVER: Provider = Provider {
 };
 
 pub const OWN: &[Provider] = &[
-    // docs.ollama.com/api/chat
+    // docs.ollama.com/api/chat. What a model can is in its own list since 0.30.
     Provider {
         id: "ollama",
         name: "Ollama",
@@ -30,9 +30,11 @@ pub const OWN: &[Provider] = &[
         },
         key: OLLAMA_KEY,
         speaks: Speaks::Ollama,
+        list: Some("/api/tags"),
+        signs: &["library"],
         ..SERVER
     },
-    // lmstudio.ai/docs/developer/openai-compat
+    // lmstudio.ai/docs/developer/openai-compat, and …/rest/list since 0.4
     Provider {
         id: "lmstudio",
         name: "LM Studio",
@@ -40,6 +42,7 @@ pub const OWN: &[Provider] = &[
             address: "http://localhost:1234/v1",
             start: Start::InItsWindow,
         },
+        list: Some("/api/v1/models"),
         ..SERVER
     },
     // docs.vllm.ai/en/latest/features/reasoning_outputs.html
@@ -51,6 +54,7 @@ pub const OWN: &[Provider] = &[
             start: Start::Command("vllm serve <model>"),
         },
         thinking: NONE,
+        signs: &["vllm"],
         ..SERVER
     },
     // github.com/ggml-org/llama.cpp, tools/server/README.md. An older one listens
@@ -64,6 +68,7 @@ pub const OWN: &[Provider] = &[
             start: Start::Command("llama-server -m <model> --mmproj <its file for pictures>"),
         },
         thinking: NONE,
+        signs: &["llamacpp"],
         ..SERVER
     },
     // docs.litellm.ai/docs/proxy/quick_start. It passes on to whom its owner says,
@@ -87,9 +92,10 @@ pub const OWN: &[Provider] = &[
             address: "http://127.0.0.1:1337/v1",
             start: Start::InItsWindow,
         },
+        signs: &["llama.cpp", "mlx"],
         ..SERVER
     },
-    // localai.io/docs/start/quickstart
+    // localai.io/docs/start/quickstart, and …/api/api-discovery for its list
     Provider {
         id: "localai",
         name: "LocalAI",
@@ -97,6 +103,7 @@ pub const OWN: &[Provider] = &[
             address: "http://localhost:8080/v1",
             start: Start::Command("local-ai"),
         },
+        list: Some("/v1/models/capabilities"),
         ..SERVER
     },
     // docs.docker.com/ai/model-runner/api-reference

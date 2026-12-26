@@ -23,6 +23,14 @@ pub struct Provider {
     /// The model to start with: it sees, and it answers soon. `None`: only the
     /// user knows one.
     pub start: Option<&'static str>,
+    /// What the user pays there by the month pays for it, too: the key belongs to a plan.
+    pub by_plan: bool,
+    /// The path of a list that says of each model what it can, from the root of the
+    /// server. `None`: the usual one, behind the address, says all that they tell.
+    pub list: Option<&'static str>,
+    /// What their models have in `owned_by`. Several servers listen at the same place by
+    /// themselves, and this tells which one it is.
+    pub signs: &'static [&'static str],
 }
 
 /// Where it is.

@@ -35,6 +35,9 @@ const ROW: Provider = Provider {
     thinking: &[],
     keeps: Keeps::Unasked,
     start: None,
+    by_plan: false,
+    list: None,
+    signs: &[],
 };
 
 /// Chat Completions as most take them.
