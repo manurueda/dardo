@@ -104,7 +104,7 @@ async fn a_job_is_done_again_and_again_as_an_order_of_theirs() {
     pass(5).await;
     let orders = || -> Vec<(String, By)> { world.orders().into_iter().map(|one| (one.said, one.by)).collect() };
     let order = ("Reload the page".to_owned(), By::Again);
-    assert_eq!(orders(), [order.clone()]);
+    assert_eq!(orders(), std::slice::from_ref(&order));
     pass(60).await;
     assert_eq!(orders(), [order.clone(), order]);
 }

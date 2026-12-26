@@ -410,18 +410,12 @@ impl Repeats {
     }
 
     /// For the model: what goes on, by the ids that it writes to change one.
-    pub fn told(&self, now: f64) -> Vec<String> {
+    pub fn told(&self) -> Vec<String> {
         let told = |one: &Repeat| {
             let is = one.wish.is.iter().map(|is| format!(" until {}", quote(is)));
             let then = one.wish.then.iter().map(|then| format!(" then {}", quote(then)));
             let more: String = is.chain(then).collect();
-            let next = (one.due_at(now) - now).max(0.0).ceil();
-            format!(
-                "{} every {} s: {}{more}, next in {next} s",
-                one.id,
-                one.wish.every,
-                quote(&one.wish.what)
-            )
+            format!("{} every {} s: {}{more}", one.id, one.wish.every, quote(&one.wish.what))
         };
         self.all.iter().map(told).collect()
     }
@@ -773,10 +767,8 @@ mod tests {
         let mut repeats = Repeats::default();
         repeats.begin(wish, NOW).unwrap();
         assert_eq!(
-            repeats.told(NOW),
-            [
-                "r_1 every 30 s: \"See how much is used\" until \"It is 99 % or more\" then \"Change the account\", next in 0 s"
-            ]
+            repeats.told(),
+            ["r_1 every 30 s: \"See how much is used\" until \"It is 99 % or more\" then \"Change the account\""]
         );
         assert_eq!(
             turn(&mut repeats, NOW, 1.0, Came::IsSo),

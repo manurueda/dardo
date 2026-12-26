@@ -10,6 +10,7 @@ use std::time::Duration;
 use dardo_gate::Reply;
 use dardo_kernel::{Frame, Job};
 use dardo_language::Texts;
+use dardo_lines::repeating::Repeating;
 use dardo_lines::{Grammar, quote};
 use dardo_planner::{Ended, How, why_unread};
 use dardo_text::text::prefix;
@@ -949,6 +950,16 @@ impl Tools {
     /// What the user has to do, for the model.
     pub fn tasks(&self) -> Result<String, String> {
         self.desk.tasks()
+    }
+
+    /// Something is done again and again from now on, or no longer.
+    pub fn repeat(&self, line: Repeating) -> Result<String, String> {
+        self.desk.repeat(line)
+    }
+
+    /// What is done again and again, for the model.
+    pub fn goes_on(&self) -> Option<String> {
+        self.desk.goes_on()
     }
 
     /// One of the user's own words, or none of them any more.

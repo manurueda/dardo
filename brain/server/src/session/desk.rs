@@ -9,6 +9,7 @@ use dardo_kernel::Model;
 use dardo_kernel::job::unless;
 use dardo_kernel::redact::redact;
 use dardo_lines::apps::{asks_for_macos, is_terminal_by_name};
+use dardo_lines::repeating::Repeating;
 use dardo_lines::{Element, Point};
 use dardo_live::{
     ActingTurn, Adds, Answer, Before, Delegated, Desk, Eyes, Finder, News, Note, Order, Ordered, Plan, Since, Step,
@@ -31,6 +32,7 @@ use super::paying::NOTHING_TO_PAY;
 use super::planning::{Planning, Wanted};
 use super::refusal::BUSY;
 use super::remembered;
+use super::repeating;
 use super::reported::name;
 use super::shortcuts::{self, Lesson};
 use super::spoken::Spoken;
@@ -354,6 +356,17 @@ impl Desk for LiveDesk {
     fn tasks(&self) -> Result<String, String> {
         self.is_for_them()?;
         Ok(to_do::told(&self.place.config.to_do.list()))
+    }
+
+    fn repeat(&self, line: Repeating) -> Result<String, String> {
+        self.is_for_them()?;
+        let said = self.asked.in_their_words().unwrap_or_default();
+        repeating::wants(&self.place, line, &said.all)
+    }
+
+    fn goes_on(&self) -> Option<String> {
+        self.is_for_them().ok()?;
+        repeating::told(&self.place)
     }
 
     fn learn(&self, word: &str, on: bool) -> Result<(), String> {

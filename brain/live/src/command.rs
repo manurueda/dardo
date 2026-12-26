@@ -6,6 +6,7 @@ use std::sync::LazyLock;
 use std::time::Duration;
 
 use dardo_lines::drawing::only_draws;
+use dardo_lines::repeating::Repeating;
 use dardo_lines::{self as lines, Button, Grammar, Point, Verb, all_said, is_verb, said, verb_of};
 use dardo_planner::{Ended, How, Obstacle, line_on};
 use dardo_text::text::prefix;
@@ -56,6 +57,8 @@ pub enum Command {
     Task { what: String, on: bool },
     /// What is on it.
     Tasks,
+    /// Something goes on by itself from now on, or changes, or stops.
+    Repeat(Repeating),
     /// A word is one of the user's own from now on, or not any more.
     Learn { word: String, on: bool },
     /// The user wants this kept for good. `instead`: in place of the one that has
@@ -152,6 +155,14 @@ impl Command {
             "theirs" => theirs(rest)?,
             "wait" => Ok(wait(line)),
             "show" => Ok(Command::Show(Duration::from_millis(rest.parse().ok()?))),
+            "every" | "repeat" => match Grammar::default().read(line)? {
+                Ok(dardo_lines::Command {
+                    verb: Verb::Repeat(line),
+                    ..
+                }) => Ok(Command::Repeat(line)),
+                Ok(_) => return None,
+                Err(rejected) => Err(rejected.reason),
+            },
             // "cancel the order" and "report it to them" are for the user.
             "cancel" | "report" if read(line).is_none() => return None,
             // So is "choose the one that you like". What is wrong with a way is for the grammar to say.
@@ -376,6 +387,7 @@ impl<'a> Doer<'a> {
             }
             Command::Task { what, on } => self.tools.task(what, *on),
             Command::Tasks => self.tools.tasks(),
+            Command::Repeat(line) => self.tools.repeat(line.clone()),
             Command::Learn { word, on } => self.tools.learn(word, *on).map(|()| "ok".into()),
             Command::Remember { what, instead } => self.tools.remember(what, instead.as_deref()),
             Command::Forget(what) => {
@@ -528,6 +540,8 @@ mod tests {
     use tokio::sync::mpsc::unbounded_channel;
     use tokio::task::LocalSet;
 
+    use dardo_lines::repeating::Change;
+
     use super::*;
     use crate::desk::Desk;
     use crate::testing::{World, button};
@@ -585,6 +599,13 @@ mod tests {
                 },
             ),
             ("`tasks`", Command::Tasks),
+            (
+                "repeat r_1 stop",
+                Command::Repeat(Repeating::Changes {
+                    id: "r_1".into(),
+                    to: Change::Stop,
+                }),
+            ),
             ("learn \"Ada Byron\"", learn("Ada Byron", true)),
             ("unlearn \"STAGE\"", learn("STAGE", false)),
             (

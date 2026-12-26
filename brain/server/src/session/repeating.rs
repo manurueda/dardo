@@ -23,7 +23,7 @@ use tokio::time::{sleep, timeout};
 use super::asked::{Asked, Cause};
 use super::board::Ending;
 use super::planning::{Planning, Wanted};
-use super::trace::{Came, changed};
+use super::trace::{Came, Trace, changed};
 use super::workplace::Workplace;
 
 /// While something is in the way it looks so often whether it is gone.
@@ -63,6 +63,12 @@ pub fn wants(place: &Workplace, line: Repeating, said: &str) -> Result<String, S
             ))
         }
     }
+}
+
+/// What goes on, for the model. `None`: nothing.
+pub fn told(place: &Workplace) -> Option<String> {
+    let told = place.services.repeats().read(Repeats::told);
+    (place.terms.ours && !told.is_empty()).then(|| told.join("; "))
 }
 
 /// What the user changes in the app, with the mouse.
@@ -273,7 +279,7 @@ impl Turns<'_> {
     /// The app that it is about comes to the front for a moment, and then the one that they had there.
     async fn goes_there(&self, app: &str, is: &str) -> Option<Look> {
         let place = self.place;
-        let turn = Rc::new(place.floor.take()?);
+        let turn = Rc::new(place.floor.take_for(Trace::default())?);
         let had = place.app();
         let opens = |name: &str| {
             let line = format!("open {}", quote(name));

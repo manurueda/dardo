@@ -11,6 +11,7 @@ use dardo_kernel::config::{Remembered, SpokenShortcut, SpokenShortcuts, ToDo, Wo
 use dardo_kernel::job::{unless, wait_until};
 use dardo_kernel::online::Online;
 use dardo_kernel::{Frame, FrameRing, SessionClock};
+use dardo_lines::repeating::Repeating;
 use dardo_lines::{Area, Element, Point};
 use dardo_picture::Picture;
 use dardo_planner::{Ended, FrameHold, How, Posted};
@@ -262,6 +263,8 @@ pub struct FakeDesk {
     pub words: Words,
     pub shortcuts: SpokenShortcuts,
     pub to_do: ToDo,
+    /// What goes on by itself: the lines that asked for it.
+    pub repeats: RefCell<Vec<String>>,
     /// `None`: they want no memory.
     pub remembered: Remembered,
 }
@@ -447,6 +450,16 @@ impl Desk for FakeDesk {
 
     fn tasks(&self) -> Result<String, String> {
         Ok(self.to_do.list().join("\n"))
+    }
+
+    fn repeat(&self, line: Repeating) -> Result<String, String> {
+        self.repeats.borrow_mut().push(line.to_string());
+        Ok("ok".into())
+    }
+
+    fn goes_on(&self) -> Option<String> {
+        let repeats = self.repeats.borrow();
+        (!repeats.is_empty()).then(|| repeats.join("; "))
     }
 
     fn learn(&self, word: &str, on: bool) -> Result<(), String> {

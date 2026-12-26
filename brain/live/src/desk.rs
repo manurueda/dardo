@@ -4,6 +4,7 @@ use std::rc::Rc;
 
 use dardo_gate::{Question, Reply};
 use dardo_kernel::{Frame, Look};
+use dardo_lines::repeating::Repeating;
 use dardo_lines::{Element, Point};
 use dardo_planner::Ended;
 use dardo_protocol::brain::Unread;
@@ -194,6 +195,12 @@ pub trait Desk {
 
     /// What is on that list, for the model.
     fn tasks(&self) -> Result<String, String>;
+
+    /// Something goes on by itself from now on, or changes, or stops. The answer is for the model, and so is the error.
+    fn repeat(&self, line: Repeating) -> Result<String, String>;
+
+    /// What goes on by itself, as the model is told it. `None`: nothing.
+    fn goes_on(&self) -> Option<String>;
 
     /// The user wants this to be one of their own words, or none any more. The
     /// error says why it cannot.
