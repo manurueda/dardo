@@ -247,7 +247,7 @@ impl Life {
         }
         let has_ended = |trial: &mut OnTrial| {
             let entry = self.list.get(trial.id).map(|entry| &entry.state);
-            matches!(entry, Some(State::Done(_) | State::Failed(_) | State::Asks(_)))
+            !matches!(entry, Some(State::Taken(_)))
         };
         if events.contains(&Event::Finished) {
             self.on_trial.take_if(has_ended);

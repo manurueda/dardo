@@ -175,6 +175,17 @@ impl Heeds {
         }
     }
 
+    /// They have finished, and what they said is on the list. What only waited for that goes out now.
+    pub fn counts(&mut self) {
+        self.keeper.finishes();
+        self.asks_the_list();
+    }
+
+    /// Only the list knows whether the last question is still on trial once its hand has let go of it.
+    pub fn asks_the_list(&mut self) {
+        self.trial.take_if(|trial| !self.keeper.is_on_trial(trial.id));
+    }
+
     /// Something has come of the last question, so it is on trial no longer.
     pub fn came_of(&mut self) {
         if let Some(Trial { id, .. }) = self.trial.take() {
@@ -198,7 +209,7 @@ impl Heeds {
         } else {
             user.finishes();
         }
-        self.keeper.finishes();
+        self.counts();
         End::Counts
     }
 

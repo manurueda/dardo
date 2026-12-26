@@ -140,9 +140,13 @@ impl List {
             self.last_ended = Some(id);
         }
         let is_over = !entry.state.is_open();
-        // While they talk they see no answer, and it can still be thrown away.
-        let is_an_answer = matches!(how, Ended::Done(_) | Ended::Failed(_) | Ended::Asks(_));
-        if !(self.talks && is_an_answer) {
+        // While they talk they see no answer, and it can still be thrown away. Of what only
+        // waits for their last word nothing has gone out.
+        let may_go_away = matches!(
+            how,
+            Ended::Done(_) | Ended::Failed(_) | Ended::Asks(_) | Ended::Waits(_)
+        );
+        if !(self.talks && may_go_away) {
             self.came_of(id);
         }
         self.is_to_be_told(id);

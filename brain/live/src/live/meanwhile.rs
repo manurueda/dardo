@@ -279,7 +279,7 @@ impl Alongside {
         match end {
             End::Asks => return self.asks(true),
             End::Stops => self.heeds.keeper.stops(),
-            End::Counts => self.heeds.keeper.finishes(),
+            End::Counts => self.heeds.counts(),
         }
         match self.talk.nothing_for_the_model(was_asked, was_busy).await {
             Some(task) => Next::AtOnce(task),
@@ -471,7 +471,7 @@ impl Alongside {
                                 user.finishes();
                                 match is_out {
                                     true => gives(heeds),
-                                    false => heeds.keeper.finishes(),
+                                    false => heeds.counts(),
                                 }
                                 thinking.begins(BLINK);
                                 if heeds::are(user) == Some(Are::Mute) {
@@ -538,8 +538,8 @@ impl Alongside {
             Left::Came(whole) => {
                 talk.user.unanswered = None;
                 match whole {
-                    // Something else could begin, or it waits on the list itself.
-                    Whole::Overtaken => heeds.came_of(),
+                    // Something else could begin, or it waits on the list itself: then they may still go on with it.
+                    Whole::Overtaken => heeds.asks_the_list(),
                     Whole::Ended(news) => {
                         if !talk.user.talking {
                             // They have seen how it ended, and what they say next is something new.

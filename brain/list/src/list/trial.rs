@@ -78,11 +78,10 @@ impl List {
     }
 
     /// They have finished, and said nothing new since. When it has ended meanwhile, they
-    /// hear now what came of it.
+    /// hear now what came of it, and what only waited for that goes out.
     pub(super) fn its_end_counts(&mut self) {
-        let has_ended = |entry: &Entry| matches!(entry.state, State::Done(_) | State::Failed(_) | State::Asks(_));
         let trial = self.trial.as_ref().and_then(|trial| self.get(trial.id));
-        if trial.is_some_and(has_ended) {
+        if trial.is_some_and(|entry| !matches!(entry.state, State::Taken(_))) {
             self.stands_by_itself();
         }
     }

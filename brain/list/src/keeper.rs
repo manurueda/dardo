@@ -188,6 +188,11 @@ impl Keeper {
         self.list.borrow().goes_on()
     }
 
+    /// Nothing has come of that question yet, so it can still be [`Keeper::not_yet`].
+    pub fn is_on_trial(&self, id: Id) -> bool {
+        self.list.borrow().is_on_trial(id)
+    }
+
     pub fn came_of(&self, id: Id) {
         self.change(|list| {
             list.came_of(id);
