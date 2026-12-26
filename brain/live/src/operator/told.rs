@@ -96,8 +96,9 @@ impl Told {
             .parts
             .iter()
             .any(|part| part.asked_in.is_some() && part.asked_in == self.order);
+        let asked = |id: Id| self.parts.iter().find(|part| part.id == id && part.asked_in.is_some());
         let note = match parts {
-            [(id, now)] => one(now, self.words_of(*id), is_first, have_finished),
+            [(id, now)] => one(now, asked(*id).map(|part| &*part.words), is_first, have_finished),
             _ => several(parts, have_finished),
         };
         for (id, words) in parts {
@@ -117,8 +118,8 @@ impl Told {
     }
 }
 
-/// Of one part as it is `now`. `before`: the words in which the model has heard of it. `is_first`: it has heard of none
-/// in this order.
+/// Of one part as it is `now`. `before`: the words in which the model was told to do it. `is_first`: it was told to do
+/// none in this order.
 fn one(now: &str, before: Option<&str>, is_first: bool, have_finished: bool) -> String {
     let they = if have_finished { FINISHED } else { TALK };
     match before.map(|before| (before, rest_of(now, before))) {

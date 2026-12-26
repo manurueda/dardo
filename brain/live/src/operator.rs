@@ -36,6 +36,8 @@ pub struct Operator {
     told: Told,
     /// They have taken the mouse, and nobody has seen that they have finished since.
     is_theirs: bool,
+    /// All their words were an order that the gate held back before anything of it ran.
+    untouched: Option<Id>,
     /// Something waited for a yes of theirs when the work was dropped.
     was_asked: Cell<bool>,
 }
@@ -72,6 +74,7 @@ impl Operator {
             desk,
             told: Told::default(),
             is_theirs: false,
+            untouched: None,
             was_asked: Cell::default(),
         }
     }
@@ -144,11 +147,11 @@ impl Operator {
             }
             Ok(Ok(carried)) => {
                 mind.history.settle();
-                let is_left = matches!(carried, Carried::Ordered(Ordered::AfterTheEnd(_)));
                 let tells = self.in_hand.has_finished();
-                match self.is_carried_out(mind, carried, tells) {
-                    _ if is_left => Whole::Overtaken,
-                    news => Whole::Ended(news),
+                let news = self.is_carried_out(mind, carried, tells);
+                match self.untouched {
+                    Some(_) => Whole::Overtaken,
+                    None => Whole::Ended(news),
                 }
             }
         }
@@ -206,7 +209,7 @@ impl Operator {
         mind.turns_to_this();
         self.turns_to(first);
         if let What::Whole(words) = &first.what {
-            return self.does_whole(mind, words, &first.said).await;
+            return self.does_whole(mind, first, words).await;
         }
         for part in &given {
             if !self.does_by_itself(mind, part).await? {
@@ -253,16 +256,22 @@ impl Operator {
         self.in_hand.ends(given.id, Ended::Undone(taken));
     }
 
-    /// `words`: all that they `said`, or all that they said about one thing. Without a list they would be the same
-    /// question, unless the model has heard some of them already.
-    async fn does_whole(&mut self, mind: &mut Mind, words: &str, said: &str) -> Result<(), Dropped> {
-        if let Some(new) = self.told.hears_whole(words, said) {
-            self.tells(mind, &new);
-            mind.history.note(ALL_OF_IT);
-            return self.is_asked(mind, words, None).await;
-        }
+    /// `words`: all that they said, or all that they said about one thing. Without a list they would be the same
+    /// question, unless the model has heard some of them already: then a part of it may be done.
+    async fn does_whole(&mut self, mind: &mut Mind, given: &Given, words: &str) -> Result<(), Dropped> {
+        let new = match self.untouched.take() == Some(given.id) {
+            true => self.told.hears(&given.said),
+            false => match self.told.hears_whole(words, &given.said) {
+                Some(new) => {
+                    self.tells(mind, &new);
+                    mind.history.note(ALL_OF_IT);
+                    return self.is_asked(mind, words, None).await;
+                }
+                None => words.to_owned(),
+            },
+        };
         let order = self.desk.order(words);
-        self.tells(mind, words);
+        self.tells(mind, &new);
         mind.tells_what_is_left(words);
         let look = order.is_some() || needs_screen(words);
         let request = Request {
@@ -335,11 +344,15 @@ impl Operator {
     }
 
     /// What it was for is over. `tells`: whoever runs this tells them the answer, so the list has no words for them.
-    fn is_carried_out(&self, mind: &Mind, carried: Carried, tells: bool) -> Option<News> {
+    fn is_carried_out(&mut self, mind: &Mind, carried: Carried, tells: bool) -> Option<News> {
+        self.untouched = None;
         let came = match carried {
             Carried::Answered(answer) => return self.is_answered(mind, answer, tells),
             Carried::Ordered(came) => came,
         };
+        if let Ordered::AfterTheEnd(_) = came {
+            self.untouched = self.in_hand.now();
+        }
         let how = ended(&came, tells).unwrap_or(Ended::GivesBack);
         self.in_hand.is_over(how, Ended::GivesBack);
         came.told().filter(|_| tells).map(|told| News::Says(told.into()))

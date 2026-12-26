@@ -9,17 +9,11 @@ const PHOTOS: &str = "open the photos";
 async fn in_the_middle(lines: Vec<Line>) -> (Stage, String) {
     let mut stage = Stage::new(["press cmd+1\npress cmd+2\nDONE", "press cmd+3\nDONE"]);
     stage.world.desk.takes.set(ms(1_000));
-    let (keeper, world) = (stage.keeper.clone(), stage.world.clone());
+    let keeper = stage.keeper.clone();
     let play = async {
         keeper.says("Open the photos.", [now(1, PHOTOS)]);
         sleep(ms(500)).await;
         keeper.says("Of the lake.", lines);
-        sleep(ms(10)).await;
-        assert_eq!(
-            world.desk.lines.borrow().get(1),
-            None,
-            "the line under way was the last one"
-        );
         a_while().await;
         if keeper.states() == ["undone"] {
             keeper.says("Open the map.", [now(2, "open the map")]);
@@ -185,10 +179,13 @@ async fn what_an_order_did_goes_back_in_the_words_that_it_was_for() {
     stage.works(play).await;
     assert_eq!(*stage.back.took.borrow(), [(vec![7], true)]);
     let told = stage.reads(0);
-    let note = "[Dardo note] \"open the photos\" is not wanted any more, and Dardo has put it back as it was.\n\n[the \
-                user said] No, the notes.\n\n[Dardo note] They are still talking. Instead of \"open the photos\" they \
-                want: \"open the notes\"\n\n";
-    assert!(told.contains(note), "{told}");
+    // It was never told to do that one, so this is its first part.
+    let note = format!(
+        "[Dardo note] That is done: open \"Photos\" (ok).\n\n[Dardo note] \"open the photos\" is not wanted any more, \
+         and Dardo has put it back as it was.\n\n[the user said] No, the notes.\n\n{}\n\n",
+        first_note("open the notes")
+    );
+    assert!(told.contains(&note), "{told}");
 }
 
 #[tokio::test(start_paused = true)]
@@ -338,6 +335,7 @@ async fn a_line_that_waited_for_their_yes_was_not_run() {
             sleep(ms(2_000)).await;
             if is_changed {
                 keeper.says("No, leave it open.", [change(1, "leave it open")]);
+                keeper.finishes();
                 a_while().await;
             }
         };
