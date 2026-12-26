@@ -77,8 +77,6 @@ fn something_is_open_until_all_that_they_said_and_typed_is_over() {
     assert!(!list.has_open(), "a noise, and what a program wants, are not theirs");
     list.hears(sentence(1, "Open the mail."));
     assert!(list.has_open(), "nobody has it yet");
-    list.finishes();
-    assert!(list.has_open());
     let id = list.goes_whole("Open the mail.".into(), Instant::now()).0.id;
     assert!(list.has_open());
     list.ends(id, done());

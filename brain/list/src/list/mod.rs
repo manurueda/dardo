@@ -13,7 +13,7 @@ mod director;
 mod hands;
 mod left;
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 mod trial;
 mod untold;
 mod whole;
