@@ -8,26 +8,37 @@ use dardo_voice::login_item::State;
 
 use super::{apart, capital, with_a_note};
 use crate::own::{Login, Own, Todo};
-use crate::page::{Page, Row, Sign, button, choice, line, sets, switch};
+use crate::page::{Page, Row, Sign, bare, button, choice, heading, line, sets, switch, ways};
 
 pub fn page(view: &View, own: &Own) -> Page {
     let settings = &view.settings;
     let texts = &texts(view.shown_in).window;
-    let first = vec![microphone(settings, own, texts), text_size(settings, texts)];
-    let looks = vec![
+    let mut hears = when_it_listens(settings, texts);
+    hears.push(microphone(settings, own, texts));
+    let reads = vec![text_size(settings, texts), language(settings, texts)];
+    let mut shows = vec![
         arrow(settings, texts),
         list_in_corner(view),
         in_screenshots(settings, texts),
     ];
+    shows.extend(limits(view));
     let all = [
-        first,
+        hears,
+        apart(reads),
         at_login(&own.login, texts),
         programs(view, texts),
-        apart(looks),
-        limits(view),
-        vec![language(settings, texts)],
+        apart(shows),
     ];
     Page(all.into_iter().flatten().collect())
+}
+
+fn when_it_listens(settings: &Settings, texts: &Texts) -> Vec<Row> {
+    let all = vec![
+        (false, Sign::Microphone, texts.all_the_time),
+        (true, Sign::Press, texts.while_i_hold),
+    ];
+    let ways = ways(all, &settings.holds_to_talk, sets(Settings::hold_to_talk));
+    vec![heading(texts.when_it_listens), bare(ways.named(texts.when_it_listens))]
 }
 
 fn microphone(settings: &Settings, own: &Own, texts: &Texts) -> Row {
@@ -139,8 +150,9 @@ mod tests {
     use dardo_voice::Input;
 
     use super::*;
-    use crate::testing::samples::{ready, used_up};
+    use crate::testing::samples::{holds, ready, used_up};
 
+    const WHEN: &str = "When it listens";
     const MICROPHONE: &str = "Microphone";
     const SIZE: &str = "Text size of answers";
     const LOGIN: &str = "Open at login";
@@ -168,17 +180,43 @@ mod tests {
         assert_eq!(
             shown(&Own::default()).words(),
             [
+                WHEN,
                 MICROPHONE,
                 SIZE,
+                LANGUAGE,
                 LOGIN,
                 PROGRAMS,
                 ARROW,
                 LIST,
                 IN_SCREENSHOTS,
-                LIMITS,
-                LANGUAGE
+                LIMITS
             ]
         );
+    }
+
+    #[test]
+    fn it_listens_all_the_time_or_while_they_hold_the_keys() {
+        let muted = Settings {
+            live: false,
+            ..Settings::default()
+        };
+        for (before, way, live, holds_to_talk) in [
+            (Settings::default(), "While I hold the keys", false, true),
+            (muted, "While I hold the keys", false, true),
+            (Settings::clone(&holds().settings), "All the time", true, false),
+        ] {
+            let (page, mut own) = (page(&with(before.clone()), &Own::default()), Own::default());
+            let (ways, chosen) = page.options(WHEN);
+            assert_eq!(ways, ["All the time", "While I hold the keys"]);
+            assert_ne!(chosen, Some(way));
+            page.choose(WHEN, way, &mut own);
+            let expected = Settings {
+                live,
+                holds_to_talk,
+                ..before.clone()
+            };
+            assert_eq!(own.changed(&before), expected);
+        }
     }
 
     #[test]
@@ -225,9 +263,8 @@ mod tests {
             let view = View { used, ..used_up(94) };
             page(&view, &Own::default()).words().join(", ")
         };
-        let why = format!("{LIMITS}, Only with a Claude plan, {LANGUAGE}");
-        assert!(words(Used::NoPlan).ends_with(&why));
-        assert!(words(Used::Unknown).ends_with(&format!("{LIMITS}, {LANGUAGE}")));
+        assert!(words(Used::NoPlan).ends_with(&format!("{LIMITS}, Only with a Claude plan")));
+        assert!(words(Used::Unknown).ends_with(LIMITS));
     }
 
     #[test]

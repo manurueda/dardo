@@ -13,7 +13,7 @@ use crate::page::{Page, Phrase, Row, heading, label, phrase};
 pub fn page(view: &View, own: &Own) -> Page {
     let texts = &texts(view.shown_in).learn;
     let mut rows = vec![];
-    for (title, things) in texts.found(&own.say, lower_without_marks) {
+    for (title, things) in texts.found(&own.say, view.settings.holds_to_talk, lower_without_marks) {
         rows.push(heading(title));
         rows.extend(things.into_iter().map(|thing| Row::from(line_of(thing, view))));
     }
@@ -42,7 +42,7 @@ pub(super) fn line_of(thing: &'static Thing, view: &View) -> Phrase {
 
 #[cfg(test)]
 pub(super) mod tests {
-    use dardo_app::Shortcut;
+    use dardo_app::{Settings, Shortcut};
     use dardo_language::{Language, WRITTEN};
 
     use super::*;
@@ -82,10 +82,33 @@ pub(super) mod tests {
             let groups = texts.learn.groups;
             let titles: Vec<_> = groups.iter().map(|group| group.title).collect();
             assert_eq!(page.words(), titles);
-            let things: usize = groups.iter().map(|group| group.things.len()).sum();
+            let things = groups.iter().flat_map(|group| group.things);
+            let things = things.filter(|thing| thing.holds != Some(true)).count();
             assert_eq!(lines(&page).len(), things);
             assert_eq!(page.0.len(), titles.len() + things);
         }
+    }
+
+    #[test]
+    fn who_holds_the_keys_to_talk_reads_that_first() {
+        let first = |view: &View| {
+            let page = page(view, &Own::default());
+            let line = lines(&page)[0];
+            (line.says.clone(), line.does.clone())
+        };
+        let view = in_language(Language::English);
+        assert_eq!(first(&view).1, "Just talk: it listens from the start");
+        let holds = |settings: &mut Settings| settings.hold_to_talk(true);
+        let says = "Hold while you talk: it hears nothing else".to_owned();
+        assert_eq!(
+            first(&samples::with(view.clone(), holds)),
+            ("Control twice".into(), says.clone())
+        );
+        let theirs = samples::with(view, |settings| {
+            holds(settings);
+            settings.talk = Some("control+option+m".parse().unwrap());
+        });
+        assert_eq!(first(&theirs), ("⌃⌥M".into(), says));
     }
 
     #[test]

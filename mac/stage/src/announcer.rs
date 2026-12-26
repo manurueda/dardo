@@ -611,6 +611,24 @@ mod tests {
     }
 
     #[test]
+    fn it_is_ready_when_they_let_go_of_the_keys_to_talk() {
+        let mut world = World::new();
+        world.stage.mute(true);
+        world.stage.hold_to_talk(true);
+        world.stage.microphone(true, world.at(0));
+        assert_eq!(world.said(0), calmly("Dardo is listening"));
+        world.stage.microphone(false, world.at(3000));
+        assert_eq!(world.said(3000), calmly("Dardo is ready"));
+        world.stage.microphone(true, world.at(6000));
+        assert_eq!(world.said(6000), calmly("Dardo is listening"));
+        world.stage.microphone(false, world.at(9000));
+        world.stage.thinks(true, world.at(9000));
+        assert_eq!(world.said(9000), None, "it is about what they said");
+        world.stage.thinks(false, world.at(12_000));
+        assert_eq!(world.said(12_000), calmly("Dardo is ready"));
+    }
+
+    #[test]
     fn it_says_an_answer_once_and_not_piece_by_piece() {
         let mut world = World::new();
         world.stage.transcript("When is it?", world.at(0));

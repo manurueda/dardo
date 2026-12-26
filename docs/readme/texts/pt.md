@@ -777,7 +777,7 @@ Perguntas
 
 **Preciso segurar uma tecla enquanto falo?** Com o Claude, não: ele ouve até você desligar o microfone dele.
 
-**Ele ouve todo mundo na sala?** Sim. Ele não distingue a sua voz de outra. Desligue o microfone dele quando outras pessoas estiverem falando: aperte Control duas vezes. Ele termina o que está fazendo, e se você voltar em até meia hora ele ainda sabe do que vocês estavam falando.
+**Ele ouve todo mundo na sala?** Sim. Ele não distingue a sua voz de outra. Desligue o microfone dele quando outras pessoas estiverem falando: aperte Control duas vezes. Ele termina o que está fazendo, e se você voltar em até meia hora ele ainda sabe do que vocês estavam falando. Onde outras pessoas falam o dia todo, escolha **While I hold the keys** (enquanto eu seguro as teclas) nos ajustes: o microfone fica desligado até você apertar Control duas vezes e segurar.
 
 **Quais idiomas ele entende?** Quatorze: português, inglês, espanhol, francês, alemão, italiano, holandês, polonês, grego, árabe, vietnamita, chinês, japonês e coreano. Comandos curtos, “sim”, “não” e “pare” não precisam do Claude em nenhum deles. Eu falo inglês e espanhol com ele o dia todo. Nos outros doze, até agora ele só ouviu [vozes de computador]({root}BENCHMARKS.md#short-orders-in-other-languages) (a página é em inglês), então me conte como ele se sai com a sua. As janelas dele existem em inglês e em espanhol. Em um Mac em português elas aparecem em inglês, e nos ajustes você pode mudar isso.
 

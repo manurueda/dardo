@@ -1,4 +1,4 @@
-use crate::learn::{Group, Texts, always, mutes, needs, pressed, tried};
+use crate::learn::{Group, Texts, always, held, live, mutes, needs, pressed, tried};
 
 pub const TEXTS: Texts = Texts {
     try_it: "Probar",
@@ -12,14 +12,16 @@ const GROUPS: &[Group] = &[
     Group {
         title: "Habla con Dardo",
         things: &[
-            always("Habla sin más: te escucha desde el principio"),
+            live(always("Habla sin más: te escucha desde el principio")),
+            held(mutes("Control dos veces", "No sueltes mientras hablas: no oye nada más")),
             tried("¿Qué hay en mi pantalla?", "Te lo cuenta en pocas palabras"),
             needs("¿Y mañana?", "Sabe de qué hablabais", "Después de otra pregunta"),
-            mutes("Control dos veces", "Apaga su micrófono, o lo enciende"),
-            always("Mantén pulsadas las teclas de silencio para decirle una sola cosa"),
-            needs("Deja de escuchar", "Lo silencia, y para lo que está haciendo", "Dicho en voz alta"),
+            live(mutes("Control dos veces", "Apaga su micrófono, o lo enciende")),
+            live(always("Mantén pulsadas las teclas de silencio para decirle una sola cosa")),
+            live(needs("Deja de escuchar", "Lo silencia, y para lo que está haciendo", "Dicho en voz alta")),
             needs("Para", "Lo para todo, igual que Esc dos veces", "Mientras trabaja"),
-            always("No oye nada mientras estás en una llamada"),
+            live(always("No oye nada mientras estás en una llamada")),
+            live(always("Puede oírte solo mientras pulsas las teclas: mira en General")),
             always("Entiende 14 idiomas, y contesta en el tuyo"),
         ],
     },

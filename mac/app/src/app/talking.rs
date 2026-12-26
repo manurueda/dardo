@@ -9,6 +9,7 @@ use dardo_stage::Touch;
 use dardo_voice::{Access, NO_MICROPHONE, Permission};
 use tokio::time::Instant;
 
+use super::did::Did;
 use super::live::Live;
 use super::{App, missing};
 use crate::microphone::{Microphone, News};
@@ -25,8 +26,7 @@ const SILENCE: usize = 150;
 impl App {
     pub(super) fn talk(&mut self, on: bool) {
         if !on {
-            let pressed = self.wants.pressed.take();
-            return match pressed.is_some_and(|pressed| pressed.elapsed() < TAP) {
+            return match self.is_tap() {
                 true => self.tapped(),
                 false => self.wants.talks = false,
             };
@@ -49,20 +49,55 @@ impl App {
 
     /// They went on to press something else with it.
     pub(super) fn meant_another_key(&mut self) {
-        self.wants.pressed = None;
-        self.talk(false);
+        match self.is_tap() {
+            true => self.forget_tap(false),
+            false => self.wants.talks = false,
+        }
     }
 
-    /// The talk keys are the switch of Live too.
+    /// The keys go up, and they did not hold them.
+    fn is_tap(&mut self) -> bool {
+        let pressed = self.wants.pressed.take();
+        pressed.is_some_and(|pressed| pressed.elapsed() < TAP)
+    }
+
+    /// The talk keys are the switch of Live too, unless they are there to be held.
     fn tapped(&mut self) {
+        let (holds, could_talk) = (self.view.settings.holds_to_talk, self.wants.talks);
+        self.forget_tap(!holds);
+        if !holds {
+            self.switch_live(!self.view.settings.live);
+        } else if could_talk {
+            self.say_how_to_talk();
+        }
+    }
+
+    /// Nobody says anything in a tap. `goes_live`: it turns Live on, which goes on with
+    /// the microphone.
+    fn forget_tap(&mut self, goes_live: bool) {
         if std::mem::take(&mut self.wants.talks) && self.live == Live::Off {
-            self.microphone.iter_mut().for_each(Microphone::goes_live);
+            match goes_live {
+                true => self.microphone.iter_mut().for_each(Microphone::goes_live),
+                false => self.microphone = None,
+            }
             if let Some(open) = &self.open {
-                // It forgets what it heard: nobody says anything in a tap.
                 open.session.stop_live();
             }
         }
-        self.switch_live(!self.view.settings.live);
+    }
+
+    /// To who holds the keys for that. If those do not work nobody can talk to it, and
+    /// they have to know.
+    pub(super) fn say_how_to_talk(&mut self) {
+        let texts = &self.shown().keys;
+        let stage = &mut self.show.stage;
+        match &self.talk_keys {
+            Ok(keys) => {
+                let [before, after] = texts.to_hold;
+                stage.say_keys([before, &keys.shown(texts), after], keys.keys(&texts.names), now());
+            }
+            Err(why) => stage.say(why, now()),
+        }
     }
 
     /// Whether the user can be heard, or soon. If not, they know what to do.
@@ -230,11 +265,26 @@ impl App {
         self.microphone.as_ref().is_some_and(Microphone::hears)
     }
 
+    /// Who holds the keys to talk has said all of it when they let go, and from then on it is
+    /// about that. The brain says so only once it knows their words.
+    pub(super) fn show_that_it_thinks(&mut self) {
+        self.view.thinks = match &self.microphone {
+            _ if !self.view.settings.holds_to_talk => self.model_thinks,
+            // It hears them now.
+            Some(microphone) if microphone.is_open() => false,
+            // The last sound is on its way.
+            Some(_) => true,
+            None => self.is_unheard || self.begun.is_some() || self.model_thinks,
+        };
+        self.show.stage.thinks(self.view.thinks, now());
+    }
+
     fn spoken(&mut self, said: Vec<i16>) {
         self.said = said;
         if let Some(open) = &self.open {
             open.session.end_of_speech();
             self.is_unheard = true;
+            self.did(Did::Talked);
         }
     }
 

@@ -97,17 +97,24 @@ fn open(world: &World, layer: i64, height: f64) {
 
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn it_says_once_that_it_is_a_newer_version() {
-    for (live, says) in [
-        (true, "🎉 Updated to 1.2.3"),
-        (false, "🎉 Updated to 1.2.3. Still muted: press Control twice to unmute"),
+    let updated = "🎉 Updated to 1.2.3";
+    for (live, holds_to_talk, says) in [
+        (true, false, updated),
+        (
+            false,
+            false,
+            "🎉 Updated to 1.2.3. Still muted: press Control twice to unmute",
+        ),
+        // They want it so, and nobody has muted it.
+        (false, true, updated),
     ] {
         let mut world = World::new();
-        world.settings.live = live;
+        (world.settings.live, world.settings.holds_to_talk) = (live, holds_to_talk);
         world.updates.arrived.set(Version::read("1.2.3"));
         world.start();
         settle().await;
         assert_eq!(world.scene().bubble.as_deref(), Some(says));
-        assert_eq!(world.scene().keys.is_some(), !live, "one sees what to press");
+        assert_eq!(world.scene().keys.is_some(), says != updated, "one sees what to press");
         assert_eq!(world.updates.arrived.get(), None);
     }
 }

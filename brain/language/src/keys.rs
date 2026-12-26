@@ -1,5 +1,7 @@
 //! The keys: how each is called, and why they cannot have some of them.
 
+use crate::told::Around;
+
 #[derive(Debug)]
 pub struct Texts {
     pub names: Names,
@@ -11,11 +13,15 @@ pub struct Texts {
 
     // To choose others.
     pub mutes: &'static str,
+    /// For who is heard only while they hold them. It says how things are, too.
+    pub holds: &'static str,
     pub others: &'static str,
     pub cancel: &'static str,
     /// Nobody would guess the last of it.
     pub how_with_control: &'static str,
     pub how: fn(keys: &str) -> String,
+    /// The same for who holds them.
+    pub to_hold: Around,
 
     // Why not these.
     pub one_alone: &'static str,

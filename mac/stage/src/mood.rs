@@ -15,6 +15,8 @@ const SOON: Duration = Duration::from_millis(800);
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Mood {
     Idle,
+    /// Nobody hears them, and so they want it until they hold the keys to talk.
+    Ready,
     /// They may speak in a moment: the microphone does not hear them yet.
     Waking,
     Listening,
@@ -57,6 +59,9 @@ pub(crate) struct Moods {
     offline: Option<(State, Stay)>,
     /// They do not want to be heard, and it rests for that.
     is_muted: bool,
+    /// They are heard while they hold the keys to talk, and nothing is wrong when it
+    /// rests.
+    holds_to_talk: bool,
     /// Since when it has something to do. `None`: it has nothing.
     busy: Option<Instant>,
     /// Whether an open microphone hears by now.
@@ -81,6 +86,7 @@ impl Moods {
             brief: None,
             offline: None,
             is_muted: false,
+            holds_to_talk: false,
             busy: None,
             hears: true,
         }
@@ -119,11 +125,16 @@ impl Moods {
     }
 
     /// The same when nothing has just happened. What it thinks about looks as a job does. Who
-    /// mutes it sees that at once, and what they said before goes on.
+    /// mutes it sees that at once, and what they said before goes on. Who holds the keys to talk
+    /// has not muted it: they see it think, and else ready. After a stop too, since they can say
+    /// what to do instead.
     fn steady(&self) -> State {
-        let acts = matches!(self.steady.mood, Mood::Thinking | Mood::Working | Mood::Asking);
-        match self.thinks.filter(|_| !acts && !self.is_muted) {
+        let (mood, holds) = (self.steady.mood, self.holds_to_talk);
+        let acts = matches!(mood, Mood::Thinking | Mood::Working | Mood::Asking);
+        let rests = matches!(mood, Mood::Idle | Mood::Paused);
+        match self.thinks.filter(|_| !acts && (holds || !self.is_muted)) {
             Some(since) => State::new(Mood::Thinking, Label::Thinking.as_str(), since),
+            None if holds && rests => State::new(Mood::Ready, "Ready", self.steady.since),
             None => self.steady.clone(),
         }
     }
@@ -132,7 +143,7 @@ impl Moods {
     /// then than whether it hears them.
     pub fn rests(&self, now: Instant) -> bool {
         match self.does(now).mood {
-            Mood::Idle | Mood::Paused => true,
+            Mood::Idle | Mood::Ready | Mood::Paused => true,
             // Who has muted it is heard only while they hold the keys to talk.
             Mood::Waking | Mood::Listening => !self.is_muted,
             _ => false,
@@ -183,6 +194,17 @@ impl Moods {
         self.is_muted = is_muted;
     }
 
+    pub fn hold_to_talk(&mut self, holds: bool) {
+        self.holds_to_talk = holds;
+        self.busy = self.busy.filter(|_| !self.rests_in(self.steady.mood));
+    }
+
+    /// Who holds the keys to talk can say at any time after a stop what to do instead.
+    fn rests_in(&self, mood: Mood) -> bool {
+        let is_stopped = self.holds_to_talk && mood == Mood::Paused;
+        is_stopped || matches!(mood, Mood::Idle | Mood::Waking | Mood::Listening)
+    }
+
     /// Whether an open microphone hears by now.
     pub fn hears(&mut self, hears: bool, now: Instant) {
         self.hears = hears;
@@ -208,7 +230,7 @@ impl Moods {
         };
         let is_brief = self.brief.as_ref().is_some_and(|(_, stay)| stay.over(now).is_none());
         // It rests like that too while the user can speak at any time.
-        let rests = matches!(mood, Mood::Idle | Mood::Waking | Mood::Listening);
+        let rests = self.rests_in(mood);
         let interrupts = !rests && is_brief;
         if interrupts {
             self.brief = None;
@@ -411,6 +433,78 @@ mod tests {
     }
 
     const OFFLINE: &str = "No internet";
+
+    #[test]
+    fn who_holds_the_keys_to_talk_sees_it_ready_and_not_muted() {
+        let now = Instant::now();
+        let mut moods = Moods::new(now);
+        moods.mute(true);
+        moods.hold_to_talk(true);
+        for (label, microphone, mood, words, rests) in [
+            (Label::Listening, false, Mood::Ready, "Ready", true),
+            // They can say at once what to do instead.
+            (Label::Paused, false, Mood::Ready, "Ready", true),
+            (Label::Listening, true, Mood::Listening, "Listening", false),
+            (Label::Working, false, Mood::Working, "Working", false),
+        ] {
+            moods.label(label, microphone, now);
+            assert_eq!(seen(&moods, now), (mood, words.to_owned()), "{label:?}, {microphone}");
+            assert_eq!(moods.rests(now), rests, "{label:?}, {microphone}");
+        }
+        moods.offline(Some(OFFLINE), now);
+        moods.label(Label::Listening, false, now);
+        assert_eq!(moods.at(now).mood, Mood::Ready, "they want nothing of it now");
+        moods.hold_to_talk(false);
+        assert_eq!(moods.at(now).mood, Mood::Idle, "from then on it is muted");
+    }
+
+    #[test]
+    fn who_holds_the_keys_to_talk_has_nothing_to_stop_after_a_stop() {
+        let start = Instant::now();
+        let at = |ms: u64| start + Duration::from_millis(ms);
+        let mut moods = Moods::new(start);
+        moods.mute(true);
+        moods.label(Label::Working, false, start);
+        moods.label(Label::Paused, false, at(1000));
+        moods.hold_to_talk(true);
+        assert_eq!(moods.stops(), None, "they choose it then");
+        moods.label(Label::Working, false, at(2000));
+        assert_eq!(moods.stops(), Some(at(2800)));
+        // The microphone closes with the stop.
+        moods.label(Label::Paused, true, at(3000));
+        moods.error("Stopped", at(3000));
+        moods.label(Label::Paused, false, at(3000));
+        assert_eq!(seen(&moods, at(3000)), (Mood::Error, "Stopped".to_owned()));
+        moods.forget();
+        assert_eq!((moods.at(at(4000)).mood, moods.stops()), (Mood::Ready, None));
+    }
+
+    #[test]
+    fn who_holds_the_keys_to_talk_sees_that_it_thinks_about_what_they_said() {
+        let start = Instant::now();
+        let at = |ms: u64| start + Duration::from_millis(ms);
+        for rest in [Label::Listening, Label::Paused] {
+            let mut moods = Moods::new(start);
+            moods.mute(true);
+            moods.hold_to_talk(true);
+            moods.label(rest, false, start);
+            moods.thinks(true, start);
+            assert_eq!(
+                seen(&moods, at(1000)),
+                (Mood::Thinking, "Thinking".to_owned()),
+                "{rest:?}"
+            );
+            assert!(!moods.rests(at(1000)), "who hides it sees it now");
+            for (label, mood) in [(Label::Working, Mood::Working), (Label::Asking, Mood::Asking)] {
+                moods.label(label, false, at(2000));
+                assert_eq!(moods.at(at(2000)).mood, mood, "that says more");
+            }
+            moods.label(rest, false, at(3000));
+            assert_eq!(moods.at(at(3000)).mood, Mood::Thinking, "of what comes next");
+            moods.thinks(false, at(4000));
+            assert_eq!((moods.at(at(4000)).mood, moods.rests(at(4000))), (Mood::Ready, true));
+        }
+    }
 
     #[test]
     fn without_internet_that_shows_unless_it_has_more_to_tell() {

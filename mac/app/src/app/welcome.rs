@@ -21,13 +21,15 @@ const LOOKS: Duration = Duration::from_secs(1);
 /// What they do first, in this order. Every Mac has what that takes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum First {
+    /// Who holds the keys to talk can say nothing before they know that.
+    Hold,
     Open,
     Write,
     Mute,
     Report,
 }
 
-const ALL: [First; 4] = [First::Open, First::Write, First::Mute, First::Report];
+const ALL: [First; 5] = [First::Hold, First::Open, First::Write, First::Mute, First::Report];
 
 #[derive(Default)]
 pub(super) struct Welcome {
@@ -47,10 +49,16 @@ enum At {
 }
 
 impl First {
-    /// `keys`: those that mute it. `None`: they cannot do that.
-    fn says(self, texts: &Texts, keys: Option<&TalkKey>) -> Option<String> {
+    /// `keys`: those that mute it, or that they hold to talk. `None`: they cannot do that.
+    fn says(self, texts: &Texts, keys: Option<&TalkKey>, holds: bool) -> Option<String> {
         let welcome = &texts.welcome;
         Some(match self {
+            First::Hold if !holds => return None,
+            First::Mute if holds => return None,
+            First::Hold => {
+                let [before, after] = texts.keys.to_hold;
+                [before, &keys?.shown(&texts.keys), after].concat()
+            }
             First::Open => welcome.open.into(),
             First::Write => welcome.write.into(),
             First::Mute => match keys? {
@@ -64,6 +72,7 @@ impl First {
     /// Whether they have done it, when that came of what they said or pressed.
     fn is_it(self, did: Did) -> bool {
         match self {
+            First::Hold => did == Did::Talked,
             First::Open => matches!(did, Did::Ran(Verb::Open { .. })),
             First::Write => did == Did::Wrote,
             First::Mute => did == Did::Unmuted,
@@ -78,10 +87,10 @@ impl Welcome {
         self.done.extend(new);
     }
 
-    /// `download`: what they wait for. `keys`: those that mute it.
-    fn steps(&self, download: Option<&Download>, keys: Option<&TalkKey>, texts: &Texts) -> FirstSteps {
+    /// `download`: what they wait for. The rest as in [`First::says`].
+    fn steps(&self, download: Option<&Download>, keys: Option<&TalkKey>, holds: bool, texts: &Texts) -> FirstSteps {
         let tries = ALL.into_iter().filter_map(|first| {
-            let says = first.says(texts, keys)?;
+            let says = first.says(texts, keys, holds)?;
             Some((says, self.done.contains(&first)))
         });
         FirstSteps {
@@ -101,16 +110,18 @@ impl App {
     pub(super) fn follow_welcome(&mut self) {
         self.view.seeks_icon = self.welcomes(At::Home);
         // Whatever else it lacks, they are told before its speech model comes.
-        let is_deaf = self.view.download.is_some();
+        let (is_deaf, holds) = (self.view.download.is_some(), self.view.settings.holds_to_talk);
         let waits = || is_deaf && self.live_waits(self.shown()).is_some();
-        if self.welcomes(At::Waits) && (self.live.is_on() || waits()) {
-            self.begin_welcome(is_deaf);
+        // Nobody hears those who hold the keys to talk before they do.
+        let is_ready = || holds && self.open.is_some() && self.problem(self.shown()).is_none();
+        if self.welcomes(At::Waits) && (self.live.is_on() || waits() || is_ready()) {
+            self.begin_welcome(is_deaf && !holds);
         }
         let is_list = self.welcomes(At::List);
         self.look_while(is_list, Errand::Welcome, LOOKS, App::look_at_welcome);
         if let Some(welcome) = self.welcome.as_ref().filter(|_| is_list) {
             let keys = self.talk_keys.as_ref().ok();
-            let steps = welcome.steps(self.view.download.as_ref(), keys, self.shown());
+            let steps = welcome.steps(self.view.download.as_ref(), keys, holds, self.shown());
             self.show.stage.first_steps(Some(&steps), now());
         }
     }

@@ -4,11 +4,13 @@ use dardo_app::{Status, Talk, View};
 use dardo_language::texts;
 
 pub fn how(view: &View) -> String {
-    let texts = &texts(view.shown_in).menu_box;
+    let shown = texts(view.shown_in);
+    let texts = &shown.menu_box;
     let words = match view.status() {
         Status::Starting => return starting(view),
         Status::NeedsYou => texts.needs_you,
         Status::Offline => texts.offline,
+        Status::Ready if view.settings.holds_to_talk => shown.keys.holds,
         // They want it so, or another app has the microphone.
         Status::Ready if !matches!(view.talk, Talk::Waits(_)) => texts.muted,
         Status::Ready => texts.unheard,
@@ -34,6 +36,8 @@ fn starting(view: &View) -> String {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
+
     use dardo_app::{Download, Notice};
     use dardo_language::Language;
     use dardo_protocol::Label;
@@ -56,6 +60,18 @@ mod tests {
         assert_eq!(how(&with(Talk::Held)), "Listening");
         let on_a_call = Talk::Waits("Zoom uses the microphone".into());
         assert_eq!(how(&with(on_a_call)), "Can't hear you");
+    }
+
+    #[test]
+    fn who_holds_the_keys_to_talk_is_told_to_and_not_that_it_is_muted() {
+        let mut view = with(Talk::Off);
+        Arc::make_mut(&mut view.settings).hold_to_talk(true);
+        assert_eq!(how(&view), "Hold to talk");
+        view.talk = Talk::Held;
+        assert_eq!(how(&view), "Listening");
+        view.talk = Talk::Off;
+        view.doing = Some(Label::Paused);
+        assert_eq!(how(&view), "Hold to talk", "they can say what to do instead");
     }
 
     #[test]

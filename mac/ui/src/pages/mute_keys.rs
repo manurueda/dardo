@@ -1,5 +1,5 @@
-//! The keys that mute it and unmute it: which they are, and others in their
-//! place.
+//! The keys that mute it and unmute it, or that they hold to talk: which they are, and
+//! others in their place.
 
 use dardo_app::{Settings, TalkKey};
 use dardo_language::keys::Texts;
@@ -24,7 +24,10 @@ pub fn keys(settings: &Settings, own: &Own, texts: &Texts) -> Control {
         Some(TalkKey::Keys(keys)) => own.change(|settings| settings.talk = Some(keys)),
         None => own.record(true),
     });
-    keys.named(texts.mutes)
+    keys.named(match settings.holds_to_talk {
+        true => texts.holds,
+        false => texts.mutes,
+    })
 }
 
 /// Why they do not work, or why the last ones that they pressed cannot be
@@ -36,12 +39,16 @@ pub fn trouble(settings: &Settings, own: &Own, texts: &Texts) -> Option<String> 
     }
 }
 
-/// Nobody would guess the last of it. Nothing when the keys do not do that
-/// now.
-pub fn how_to_mute(settings: &Settings, own: &Own, texts: &Texts) -> String {
+/// What the keys do. Nobody would guess that one can also hold those that mute it.
+/// Nothing when they do not do that now.
+pub fn how(settings: &Settings, own: &Own, texts: &Texts) -> String {
     let now = settings.talk_key();
     if own.is_recording || own.keyboard.trouble(&now, texts).is_some() {
         return String::new();
+    }
+    if settings.holds_to_talk {
+        let [before, after] = texts.to_hold;
+        return [before, &now.shown(texts), after, "."].concat();
     }
     match now {
         TalkKey::ControlTwice => texts.how_with_control.into(),
@@ -81,8 +88,8 @@ mod tests {
         super::trouble(settings, own, &texts(None).keys)
     }
 
-    fn how_to_mute(settings: &Settings, own: &Own) -> String {
-        super::how_to_mute(settings, own, &texts(None).keys)
+    fn how(settings: &Settings, own: &Own) -> String {
+        super::how(settings, own, &texts(None).keys)
     }
 
     fn usual(own: &Own) -> Page {
@@ -121,7 +128,7 @@ mod tests {
             page.options(MUTE),
             (vec!["Control twice", theirs, OTHERS], Some(theirs))
         );
-        assert!(how_to_mute(&settings, &own).starts_with("Press ⌥⌘K to mute"));
+        assert!(how(&settings, &own).starts_with("Press ⌥⌘K to mute"));
         page.choose(MUTE, theirs, &mut own);
         assert_eq!(own.changed(&settings).talk, settings.talk);
         page.choose(MUTE, "Control twice", &mut own);
@@ -158,7 +165,7 @@ mod tests {
             page(&own).options("Silenciar y volver a oír"),
             (vec![twice, theirs, "Otras teclas…"], Some(theirs))
         );
-        let how = super::how_to_mute(&settings, &own, spanish);
+        let how = super::how(&settings, &own, spanish);
         assert!(how.starts_with("Pulsa ⇧⌘Espacio para"), "{how}");
         // What was wrong with the last ones is not said in the language of then.
         own.record(true);
@@ -218,7 +225,7 @@ mod tests {
         assert_eq!(settings.talk, Some(shortcut("option+shift+cmd")));
 
         assert_eq!(trouble(&settings, &own), None);
-        assert!(how_to_mute(&settings, &own).starts_with("Press ⌥⇧⌘ to mute, and once more"));
+        assert!(how(&settings, &own).starts_with("Press ⌥⇧⌘ to mute, and once more"));
         let (page, theirs) = (shown(&settings, &own), "Option, Shift and Command");
         assert_eq!(page.options(MUTE).1, Some(theirs));
         let caps = [
@@ -269,14 +276,35 @@ mod tests {
     }
 
     #[test]
+    fn who_holds_them_to_talk_chooses_them_here_too() {
+        let (mut settings, mut own) = (Settings::default(), Own::default());
+        settings.hold_to_talk(true);
+        let page = shown(&settings, &own);
+        assert!(!page.has(MUTE));
+        assert_eq!(
+            page.options("Hold to talk"),
+            (vec!["Control twice", OTHERS], Some("Control twice"))
+        );
+        assert_eq!(how(&settings, &own), "Press Control twice and hold to talk.");
+        page.choose("Hold to talk", OTHERS, &mut own);
+        assert_eq!(how(&settings, &own), "");
+        own.pressed(shortcut("option+cmd+k"), &settings);
+        let settings = own.changed(&settings);
+        assert!(settings.holds_to_talk, "that stays as they want it");
+        assert_eq!(how(&settings, &own), "Press ⌥⌘K and hold to talk.");
+        own.keyboard.taken = vec![shortcut("option+cmd+k")];
+        assert_eq!(how(&settings, &own), "", "nobody would hear them");
+    }
+
+    #[test]
     fn it_says_when_somebody_else_has_them() {
         let (usual, mut own) = (Settings::default(), Own::default());
         assert_eq!(trouble(&usual, &own), None);
-        assert!(how_to_mute(&usual, &own).starts_with("Press Control twice to mute, and twice again"));
+        assert!(how(&usual, &own).starts_with("Press Control twice to mute, and twice again"));
         own.keyboard.dictates = true;
         let says = trouble(&usual, &own).unwrap();
         assert!(says.starts_with("macOS starts its own dictation"), "{says}");
-        assert_eq!(how_to_mute(&usual, &own), "");
+        assert_eq!(how(&usual, &own), "");
         own.keyboard.taken = vec![shortcut("option+cmd+k")];
         let theirs = with_keys("option+cmd+k").settings;
         let says = trouble(&theirs, &own);

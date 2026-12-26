@@ -17,6 +17,7 @@ is there.
 |---|---|
 | mute it, or unmute it | Control twice, in any app, or the switch in the panel. What it is doing goes on to its end. “Mute” and “deja de escuchar” work, too, and end that as well |
 | say one thing while it is muted | Control twice, and keep it down the second time while you talk |
+| have it listen only while you hold the keys | Choose **While I hold the keys**, under **When it listens** in **General**. The microphone is closed until you press Control twice and keep it down, also on a call and after a restart, and what you said counts as soon as you let go |
 | stop whatever it does | Esc twice, or say “stop” |
 | go on with your own mouse and keyboard meanwhile | Turn on **Work behind my windows** in the panel. A few apps ignore clicks while they are behind |
 | be asked before it sends, deletes or closes | Choose **Ask me** in place of **Count down**, under **Before it acts**, or say “ask me first” |
@@ -43,7 +44,8 @@ Dardo sees them, too, and changes a setting when you name it: “turn off Live i
 ### What its arrow, its history and its cards tell you
 
 - **The arrow** is lit while it hears you and gray while it does not. A light runs through
-  it while it thinks. The first time that you see each, it says beside it what that means.
+  it while it thinks. The first time that you see each, it says beside it what that means. When it
+  listens only while you hold the keys, it has its colors and no light until you do.
 - **On a call** it hears nothing as long as another app uses the microphone, and says so.
   Afterwards it listens again by itself, or at once with Control twice.
 - **A MacBook with its lid closed** turns its own microphone off. Then Dardo needs a
@@ -59,9 +61,10 @@ Dardo sees them, too, and changes a setting when you name it: “turn off Live i
 - **What's new** in a newer version is in the middle of the screen once you pause: a few things,
   and what to say to try each. What you have tried is crossed off, and after a minute all of it
   goes. “What's new?” brings it back.
-- **Other keys** to mute it can be picked beside the switch in the panel.
+- **Other keys** to mute it, or to hold while you talk, can be picked in the panel.
 - **Esc twice** mutes the microphone when nothing runs and you are talking, as on the phone.
-  Twice again unmutes it.
+  Twice again unmutes it. When it listens only while you hold the keys, there is nothing to mute:
+  it stops what runs, and that is all.
 - **“Cancel”** stops everything, too, and answers no to a question of the app in front of you,
   such as whether a tab may close. If there was something to stop, a question with a text field
   in it stays open. Say “cancel” again, and it closes.
@@ -150,8 +153,8 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
 
 - A picture of the screen can go to Claude as soon as you begin to talk, before your words are
   there, because Claude takes longer to read it than to read them. That is so after an order that
-  was about the screen, while the screen keeps still. Mute the microphone, or turn Live off, and
-  none goes.
+  was about the screen, while the screen keeps still. Mute the microphone, turn Live off, or let it
+  listen only while you hold the keys, and none goes.
 - What you told Dardo to remember goes with what you say.
 - Claude Code by itself adds the e-mail address of your account and the date to each
   conversation. Dardo never sees that address, and has no way to leave it out.

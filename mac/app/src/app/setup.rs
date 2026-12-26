@@ -51,6 +51,14 @@ impl App {
         if settings.speaks != before.speaks {
             self.end_live();
         }
+        if settings.holds_to_talk != before.holds_to_talk {
+            // What Esc had muted is no more to be undone.
+            self.switched_by_esc = None;
+            self.greets = settings.live;
+            if settings.holds_to_talk {
+                self.say_how_to_talk();
+            }
+        }
         if settings.microphone != before.microphone {
             self.microphone.take_if(|microphone| microphone.is_live());
         }
@@ -59,6 +67,7 @@ impl App {
     pub(super) fn show_as_chosen(&mut self) {
         self.show.stage.choose(choices(&self.view));
         self.show.stage.mute(!self.view.settings.live);
+        self.show.stage.hold_to_talk(self.view.settings.holds_to_talk);
     }
 
     /// Which of them work now.

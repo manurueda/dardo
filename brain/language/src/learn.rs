@@ -2,7 +2,8 @@
 //!
 //! One thing more is a line in its group in `en/learn.rs`, and the same at the same
 //! place in every other language: while one lacks it, nothing compiles. Only what
-//! breaks nothing and needs nothing first is [`tried`].
+//! breaks nothing and needs nothing first is [`tried`]. What is not so for everybody is
+//! [`live`] or [`held`].
 
 use crate::WRITTEN;
 
@@ -29,6 +30,9 @@ pub struct Thing {
     /// What comes of it. Empty: that is clear from what one says.
     pub does: &'static str,
     pub how: How,
+    /// Whether it is only for who holds the keys to talk, or only for who does not.
+    /// `None`: it is for both.
+    pub holds: Option<bool>,
 }
 
 /// How one comes to it.
@@ -38,7 +42,8 @@ pub enum How {
     Tried,
     /// They need this first.
     Needs(&'static str),
-    /// The keys that mute it. Who has chosen others knows it by those.
+    /// The keys that mute it, or that one holds to talk. Who has chosen others knows it
+    /// by those.
     Mutes,
     /// These keys.
     Pressed,
@@ -47,36 +52,57 @@ pub enum How {
 }
 
 pub(crate) const fn tried(says: &'static str, does: &'static str) -> Thing {
-    let how = How::Tried;
-    Thing { says, does, how }
+    thing(says, does, How::Tried)
 }
 
 pub(crate) const fn needs(says: &'static str, does: &'static str, first: &'static str) -> Thing {
-    let how = How::Needs(first);
-    Thing { says, does, how }
+    thing(says, does, How::Needs(first))
 }
 
 pub(crate) const fn mutes(says: &'static str, does: &'static str) -> Thing {
-    let how = How::Mutes;
-    Thing { says, does, how }
+    thing(says, does, How::Mutes)
 }
 
 pub(crate) const fn pressed(says: &'static str, does: &'static str) -> Thing {
-    let how = How::Pressed;
-    Thing { says, does, how }
+    thing(says, does, How::Pressed)
 }
 
 pub(crate) const fn always(does: &'static str) -> Thing {
-    let (says, how) = ("", How::Always);
-    Thing { says, does, how }
+    thing("", does, How::Always)
+}
+
+const fn thing(says: &'static str, does: &'static str, how: How) -> Thing {
+    Thing {
+        says,
+        does,
+        how,
+        holds: None,
+    }
+}
+
+/// It is so while it listens all the time.
+pub(crate) const fn live(thing: Thing) -> Thing {
+    let holds = Some(false);
+    Thing { holds, ..thing }
+}
+
+/// It is so while it listens only to who holds the keys.
+pub(crate) const fn held(thing: Thing) -> Thing {
+    let holds = Some(true);
+    Thing { holds, ..thing }
 }
 
 impl Texts {
     /// The groups with those things that have all of these words, in what one says
     /// or in what comes of it, and in any language: who has the windows in one may
-    /// speak another. `plain`: how a text reads for whom large letters and accents
-    /// make no difference.
-    pub fn found(&self, search: &str, plain: fn(&str) -> String) -> Vec<(&'static str, Vec<&'static Thing>)> {
+    /// speak another. `holds`: whether they hold the keys to talk. `plain`: how a text
+    /// reads for whom large letters and accents make no difference.
+    pub fn found(
+        &self,
+        search: &str,
+        holds: bool,
+        plain: fn(&str) -> String,
+    ) -> Vec<(&'static str, Vec<&'static Thing>)> {
         let search = plain(search);
         let has_them = |thing: &Thing| {
             let text = plain(&format!("{} {}", thing.says, thing.does));
@@ -88,6 +114,7 @@ impl Texts {
         };
         let groups = self.groups.iter().enumerate().map(|(place, group)| {
             let things = group.things.iter().enumerate();
+            let things = things.filter(|(_, thing)| thing.holds.is_none_or(|only| only == holds));
             let things = things.filter(|(thing, _)| is_meant(place, *thing));
             (group.title, things.map(|(_, thing)| thing).collect::<Vec<_>>())
         });
@@ -106,7 +133,8 @@ pub(crate) const fn are_alike(one: &[Group], other: &[Group]) -> bool {
     is_so
 }
 
-/// Whether each thing is in both, at the same place, and comes in the same way.
+/// Whether each thing is in both, at the same place, comes in the same way, and is for
+/// the same people.
 pub(crate) const fn have_the_same(one: &[Thing], other: &[Thing]) -> bool {
     let mut is_so = one.len() == other.len();
     let mut at = 0;
@@ -118,6 +146,9 @@ pub(crate) const fn have_the_same(one: &[Thing], other: &[Thing]) -> bool {
                 | (How::Mutes, How::Mutes)
                 | (How::Pressed, How::Pressed)
                 | (How::Always, How::Always)
+        ) && matches!(
+            (one[at].holds, other[at].holds),
+            (None, None) | (Some(true), Some(true)) | (Some(false), Some(false))
         );
         at += 1;
     }
@@ -140,7 +171,7 @@ mod tests {
     }
 
     fn says(search: &str) -> Vec<&'static str> {
-        let found = WRITTEN[0].1.learn.found(search, str::to_lowercase);
+        let found = WRITTEN[0].1.learn.found(search, false, str::to_lowercase);
         let things = found.into_iter().flat_map(|(_, things)| things);
         things.map(|thing| thing.says).collect()
     }
@@ -184,15 +215,35 @@ mod tests {
         assert_eq!(says("  LIST milk "), says("milk"), "each word, wherever it is");
         assert_eq!(says("spells"), ["Learn Siobhan"], "in what comes of it");
         assert!(says("milk trombone").is_empty(), "all of them");
-        let groups = WRITTEN[0].1.learn.groups.iter();
-        let all: usize = groups.map(|group| group.things.len()).sum();
-        assert_eq!(says(" ").len(), all, "they look for nothing yet");
+        let things = WRITTEN[0].1.learn.groups.iter().flat_map(|group| group.things);
+        let theirs = things.filter(|thing| thing.holds != Some(true));
+        assert_eq!(says(" ").len(), theirs.count(), "they look for nothing yet");
+    }
+
+    /// Nobody is told to press what does nothing, or that it hears them when it does not.
+    #[test]
+    fn who_holds_the_keys_to_talk_reads_what_is_so_for_them() {
+        for (language, texts) in WRITTEN {
+            let of = |holds| {
+                let found = texts.learn.found("", holds, str::to_lowercase);
+                let things = found.into_iter().flat_map(|(_, things)| things);
+                things.copied().collect::<Vec<_>>()
+            };
+            let [live, held] = [of(false), of(true)];
+            let first = |things: &[Thing]| (things[0].how, things[0].holds);
+            assert_eq!(first(&live), (How::Always, Some(false)), "{language:?}");
+            assert_eq!(first(&held), (How::Mutes, Some(true)), "{language:?}");
+            let keys = |things: &[Thing]| things.iter().filter(|thing| thing.how == How::Mutes).count();
+            assert_eq!([keys(&live), keys(&held)], [1, 1], "{language:?}");
+            let both = |things: Vec<Thing>| things.into_iter().filter(|thing| thing.holds.is_none());
+            assert!(both(live).eq(both(held)), "{language:?}: the rest is the same");
+        }
     }
 
     #[test]
     fn a_search_finds_what_another_language_says() {
         assert_eq!(says("leche"), says("milk"));
-        let found = |search| WRITTEN[1].1.learn.found(search, str::to_lowercase);
+        let found = |search| WRITTEN[1].1.learn.found(search, false, str::to_lowercase);
         let titles = |search| found(search).into_iter().map(|(title, _)| title).collect::<Vec<_>>();
         assert_eq!(
             titles("milk"),

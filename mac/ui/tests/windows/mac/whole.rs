@@ -225,6 +225,7 @@ pub fn voice_over_has_something_to_say_wherever_it_stops(mtm: MainThreadMarker) 
         samples::with_words(&["STAGE"]),
         samples::with_shortcuts(&[("mail", "open Gmail")]),
         samples::muted(),
+        samples::holds(),
         samples::on_a_call(),
         samples::loading(),
         samples::working(),
