@@ -1605,6 +1605,16 @@ yesterday = "{number}, เมื่อวานนี้"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "บันทึกบัตรหรือลบผู้ใช้ ไม่นับเป็นการจ่ายเงินแล้ว"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "ถ้าไม่แน่ใจว่าคุณพูด “yes, pay” Dardo จะถามอีกครั้ง"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "หน้าลงชื่อเข้าใช้ไม่ทำให้ Dardo หยุดอีกต่อไป"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "พูดว่า “save my birthday” แล้ว Dardo จะจำไว้"
+
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list
 better.takes_off_three = "“Not to Ana, Theo or Ada” ตัดทั้งสามคนออกจากรายการ"

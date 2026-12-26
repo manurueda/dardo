@@ -1499,6 +1499,17 @@ today = "{number}, today"
 yesterday = "{number}, yesterday"
 dated = "{number}, {date}"
 
+[news."0.5.2"]
+date = 2026-12-26
+# Of a card that a page keeps for later, and of a person that an administrator deletes. It asked “yes, pay” there.
+better.no_payment = "Saving a card or deleting a user is no longer a payment"
+# Money waits for those words. What is in quotes is as in `may_be_paid_waits` of 0.5.1.
+better.misheard_yes = "If it isn’t sure you said “yes, pay”, it asks again"
+# Dardo saw nothing at such a page, and ran nothing, for as long as it was in front.
+better.signs_in = "A page to sign in no longer holds Dardo up"
+# What they say, in quotes, is in a language that Dardo hears. It keeps that for good.
+better.saves_it = "Say “save my birthday” and it remembers it"
+
 [news."0.5.1"]
 date = 2026-12-26
 # In quotes, what they say to a list of messages that waits for their yes. The three names are only an example.

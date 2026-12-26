@@ -1607,6 +1607,16 @@ yesterday = "{number}，昨天"
 # en: {number}, {date}
 dated = "{number}，{date}"
 
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "保存银行卡或删除用户，不再算作付款"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "不确定你说了“好的，确认付款”时，它会再问一次"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "登录页面不会再让 Dardo 停住"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "说“保存我的生日”，它就会记住"
+
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list
 better.takes_off_three = "说“别发给安娜、西奥和艾达”，三个人都会从清单里去掉"

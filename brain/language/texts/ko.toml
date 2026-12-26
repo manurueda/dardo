@@ -1605,6 +1605,16 @@ yesterday = "{number}, 어제"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "카드 저장이나 사용자 삭제는 이제 결제로 보지 않아요"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "“네, 결제해 주세요”가 확실하지 않으면 다시 물어봐요"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "로그인 페이지에서 Dardo가 더는 멈추지 않아요"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "“내 생일 저장해 줘”라고 하면 기억해요"
+
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list
 better.takes_off_three = "“아나, 테오, 에이다한테는 보내지 마”라고 하면 셋 다 목록에서 빠져요"

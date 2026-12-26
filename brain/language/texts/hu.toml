@@ -1642,6 +1642,16 @@ yesterday = "{number}, tegnap"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Kártya mentése vagy felhasználó törlése már nem fizetés"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Ha nem biztos a „yes, pay”-ben, újra megkérdezi"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Egy bejelentkező oldal már nem állítja meg a Dardót"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Mondja: „save my birthday”, és megjegyzi"
+
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list
 better.takes_off_three = "A „Not to Ana, Theo or Ada” mindhármukat leveszi a listáról"

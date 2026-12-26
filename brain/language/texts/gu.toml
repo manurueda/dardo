@@ -1642,6 +1642,16 @@ yesterday = "{number}, ગઈકાલે"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "કાર્ડ સેવ કરવું કે યુઝર કાઢવો હવે પેમેન્ટ ગણાતું નથી"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "“yes, pay” કહ્યું કે નહીં તેની ખાતરી ન હોય, તો ફરી પૂછે છે"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "સાઇન-ઇનના પેજ પર Dardo હવે અટકતું નથી"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "“Save my birthday” કહો, અને તે યાદ રાખે છે"
+
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list
 better.takes_off_three = "“Not to Ana, Theo or Ada” કહો તો ત્રણેય યાદીમાંથી નીકળી જાય છે"

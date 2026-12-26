@@ -1605,6 +1605,16 @@ yesterday = "{number}, hôm qua"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Lưu thẻ hay xóa người dùng không còn bị coi là thanh toán"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Nếu không chắc bạn nói “có, thanh toán đi”, Dardo hỏi lại"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Trang đăng nhập không còn làm Dardo dừng lại"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Nói “lưu sinh nhật của tôi”, Dardo sẽ nhớ"
+
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list
 better.takes_off_three = "“Đừng gửi cho Ana, Theo hay Ada” bỏ cả ba khỏi danh sách"

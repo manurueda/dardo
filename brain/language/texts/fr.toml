@@ -1642,6 +1642,16 @@ yesterday = "{number}, hier"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Enregistrer une carte ne compte plus comme un paiement"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Pas sûr de « oui, effectue le paiement » ? Il redemande"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Une page de connexion n’arrête plus Dardo"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Dites « enregistre mon anniversaire » et il s’en souvient"
+
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list
 better.takes_off_three = "« Pas à Ana, Theo ni Ada » retire les trois de la liste"

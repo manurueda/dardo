@@ -1677,6 +1677,16 @@ yesterday = "{number}, ieri"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Salvarea unui card sau ștergerea unui cont nu mai e plată"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Dacă nu e sigur că ați spus „yes, pay”, întreabă din nou"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "O pagină de conectare nu-l mai oprește pe Dardo"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Spuneți „save my birthday” și ține minte"
+
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list
 better.takes_off_three = "„Not to Ana, Theo or Ada” îi scoate pe toți trei de pe listă"

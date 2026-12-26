@@ -669,6 +669,12 @@ tokens.says = "¿Cuánto gastaste hoy?"
 # en: Hide the arrow beside my mouse
 hide_the_arrow.says = "Esconde la flecha del mouse"
 
+[news."0.5.2"]
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Si oye “sí, para”, no paga ni cancela: pregunta otra vez"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Di “guarda mi cumpleaños” y lo recuerda"
+
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list
 better.takes_off_three = "“A Ana, a Theo y a Ada no” quita a los tres de la lista"
