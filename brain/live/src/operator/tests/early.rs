@@ -144,6 +144,43 @@ async fn the_next_step_brings_only_what_is_new() {
     assert_eq!(stage.keeper.ended(), [done(1, ""), done(2, "")]);
 }
 
+/// Each word of an order that the model reads again costs time.
+#[tokio::test(start_paused = true)]
+async fn of_an_order_in_three_parts_each_question_holds_only_what_is_new() {
+    let mut stage = Stage::new([
+        "press cmd+1\nDONE".into(),
+        // They say the third one while it thinks about the second.
+        after(ms(2_000), "press cmd+2\nDONE"),
+        "press cmd+3\nDONE".into(),
+    ]);
+    let keeper = stage.keeper.clone();
+    let play = async {
+        keeper.says("Open the mail.", [now(1, "open the mail")]);
+        a_while().await;
+        keeper.says("Find the bill of May.", [now(2, "find the bill of May")]);
+        sleep(ms(1_000)).await;
+        keeper.says("Then copy its number.", [now(3, "copy its number")]);
+        a_while().await;
+    };
+    stage.works(play).await;
+    for (question, line, said, part) in [
+        (1, "press cmd+1", "Find the bill of May.", "find the bill of May"),
+        (2, "press cmd+2", "Then copy its number.", "copy its number"),
+    ] {
+        assert_eq!(
+            stage.model.prompt(question),
+            format!(
+                "[what came of your commands]\n{line} (ok)\n\n[the user said] {said}\n\n[Dardo note] They are still \
+                 talking. Your next part: \"{part}\"\n\n{KNOWN}"
+            )
+        );
+    }
+    assert_eq!(
+        stage.session.ran(),
+        ["1: press cmd+1", "2: press cmd+2", "3: press cmd+3"]
+    );
+}
+
 /// It has the screen by then, so the next question needs no picture.
 #[tokio::test(start_paused = true)]
 async fn between_two_steps_the_model_sees_what_the_last_one_brought() {

@@ -65,8 +65,14 @@ impl Told {
     }
 
     /// The same of `words` that it is to do as a whole. They are all that they `said`, or only the sentences that one
-    /// thing comes from. `None`: it knows nothing of them, so they are a question of their own.
-    pub fn hears_whole(&mut self, words: &str, said: &str) -> Option<String> {
+    /// thing comes from. `None`: it knows nothing of them, so they are a question of their own. Else some of it may be
+    /// done, or it was at this one before.
+    pub fn hears_whole(&mut self, id: Id, words: &str, said: &str) -> Option<String> {
+        let comes_again = self.words_of(id) == Some(words);
+        self.did(id, words);
+        if comes_again {
+            return Some(self.hears(said));
+        }
         let is_all = words == said || rest_of(words, &self.said).is_some();
         if !self.said.is_empty() && is_all {
             return Some(self.hears(words));
@@ -85,7 +91,7 @@ impl Told {
         self.parts.iter().find(|part| part.id == id).map(|part| &*part.words)
     }
 
-    /// That part is done without it. It hears of that later.
+    /// That one is done now, and it was told no part for it: it needs no model, or all their words are the question.
     pub fn did(&mut self, id: Id, words: &str) {
         self.knows_of(id, words, None);
     }
@@ -303,8 +309,12 @@ mod tests {
         ] {
             let mut told = Told::default();
             told.knows(knows);
-            assert_eq!(told.hears_whole(words, ALL).as_deref(), new, "{knows}: {words}");
+            assert_eq!(told.hears_whole(1, words, ALL).as_deref(), new, "{knows}: {words}");
             assert_eq!(told.hears(ALL), then, "{knows}: {words}");
+            // It was broken off, and comes again as it was. Another one of the same words is new.
+            let more = format!("{ALL} Now.");
+            assert_eq!(told.hears_whole(1, words, &more).as_deref(), Some("Now."));
+            assert_eq!(told.hears_whole(2, "Write to Ana.", &more), None);
         }
     }
 

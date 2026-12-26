@@ -77,6 +77,36 @@ async fn what_they_do_not_want_any_more_stops_and_goes_back() {
     assert_eq!(stage.keeper.states(), ["undone", "done"]);
 }
 
+/// The model has read it and written nothing yet, so no line says that it is off. Else it would still do it.
+#[tokio::test(start_paused = true)]
+async fn what_they_take_back_before_the_model_answers_was_never_asked() {
+    let mut stage = Stage::new([after(ms(2_000), "press cmd+1\nDONE"), "press cmd+3\nDONE".into()]);
+    let keeper = stage.keeper.clone();
+    let play = async {
+        keeper.says("Open the photos.", [now(1, PHOTOS)]);
+        sleep(ms(1_000)).await;
+        keeper.says("No, leave them.", [Line::Undo(1)]);
+        a_while().await;
+        assert_eq!(
+            (keeper.ended(), keeper.states()),
+            (vec![given_back(1)], vec!["dropped"])
+        );
+        keeper.says("Open the map.", [now(2, "open the map")]);
+        a_while().await;
+    };
+    stage.works(play).await;
+    assert_eq!(stage.session.ran(), ["2: press cmd+3"]);
+    assert_eq!(
+        stage.model.prompt(1),
+        format!(
+            "[Dardo note] The user was still talking: what you were told last was only the start, and nothing has run \
+             for it.\n\n[the user said] Open the photos. No, leave them. Open the map.\n[they speak English]\n\n{}\n\n\
+             {KNOWN}",
+            first_note("open the map")
+        )
+    );
+}
+
 /// All of the question goes back: nobody can tell which of its lines are for which.
 #[tokio::test(start_paused = true)]
 async fn when_one_of_several_changes_all_that_is_left_is_asked_again() {
@@ -171,13 +201,13 @@ async fn what_an_order_did_goes_back_in_the_words_that_it_was_for() {
     let play = async {
         keeper.says("Open the photos.", [now(1, PHOTOS)]);
         a_while().await;
-        // The session tells the list of the lines of an order.
-        dardo_list::Work::did(&*keeper, 1, dardo_list::Did { line: 7, on: None });
+        // The session tells the list of the line that the order was.
+        keeper.ran(1);
         keeper.says("No, the notes.", [change(1, "open the notes")]);
         a_while().await;
     };
     stage.works(play).await;
-    assert_eq!(*stage.back.took.borrow(), [(vec![7], true)]);
+    assert_eq!(*stage.back.took.borrow(), [(vec![1], true)]);
     let told = stage.reads(0);
     // It was never told to do that one, so this is its first part.
     let note = format!(
