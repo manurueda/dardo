@@ -1,5 +1,7 @@
 //! All that they said goes to one hand, as one entry.
 
+use std::mem::take;
+
 use dardo_kernel::Sentence;
 use tokio::time::Instant;
 
@@ -19,6 +21,10 @@ impl List {
         self.stands_by_itself();
         let round = self.round;
         self.round_ends();
+        // Whatever the Director could not write down of them, that hand has it now. It is
+        // not asked again in this order all the same.
+        self.gave_up |= take(&mut self.is_lost);
+        self.refused.clear();
         let new = self.heard.iter().map(|sentence| sentence.number);
         let from = new.filter(|number| *number > round).collect();
         let (id, asked, mut events) = self.is_one_entry(words.clone(), from);

@@ -28,6 +28,7 @@ impl List {
         let about = line.about();
         let done = match self.is_of_a_whole(&line) {
             Some(id) => self.says_more(id, &line, &allows),
+            None if self.is_with_a_whole(&line) => Ok(vec![]),
             None => self.follows(line, &allows),
         };
         match done {
@@ -81,6 +82,17 @@ impl List {
         let numbers = line.about().into_iter().chain(text);
         let mut all = numbers.filter_map(|number| self.known(number).ok()).chain(its_own);
         all.find(|id| self.get(*id).is_some_and(is_whole))
+    }
+
+    /// The line would begin something anew that is over, and one hand has got all the
+    /// words for that since.
+    fn is_with_a_whole(&self, line: &Line) -> bool {
+        let about = line.about().filter(|_| !matches!(line, Line::Undo(_)));
+        let entry = about.and_then(|number| self.get(self.known(number).ok()?));
+        entry.filter(|entry| !entry.state.is_open()).is_some_and(|entry| {
+            let words: Vec<u64> = entry.from.iter().chain(&self.last_new).copied().collect();
+            self.has_all(&words).is_some()
+        })
     }
 
     /// Its hand knows best what it did for their words. So it hears what they say, and

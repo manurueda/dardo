@@ -1,6 +1,7 @@
 //! A hand asked them something. Nothing is under way then, and what they say next is
 //! for that hand.
 
+use super::trial::{goes_whole, says};
 use super::*;
 
 /// What they want went whole to the first hand, and that asks them something.
@@ -51,6 +52,60 @@ fn while_something_else_is_under_way_an_answer_is_no_sentence_alone() {
     assert!(!list.may_go_whole());
     list.hears(sentence(3, "My cousin."));
     assert!(list.asks().is_some());
+}
+
+/// "Which Ana?", and two steps stand behind that. Their answer goes whole to the hand
+/// that asked, and maybe they have more to say to it.
+#[test]
+fn what_stands_behind_a_question_goes_on_after_the_answer() {
+    for goes_on in [false, true] {
+        let mut list = heard(
+            Helpers::default(),
+            &["Write to Ana.", "Open the map.", "Close the mail."],
+        );
+        let lines = [
+            Line::Now(1, step("write to Ana")),
+            Line::Now(2, step("open the map")),
+            Line::Ready(3, step("close the mail")),
+        ];
+        answers(&mut list, lines);
+        next(&mut list, FIRST);
+        list.did(1, 7);
+        list.finishes();
+        list.ends(1, Ended::Asks("Which Ana?".into()));
+        list.ends(2, Ended::GivesBack);
+        assert_eq!(
+            (states(&list), next(&mut list, FIRST)),
+            (vec!["asks", "now", "ready"], vec![])
+        );
+
+        says(&mut list, "My cousin.");
+        assert!(list.asks().is_none() && list.may_go_whole());
+        let mut id = goes_whole(&mut list).id;
+        assert_eq!(
+            states(&list),
+            ["dropped", "taken", "now", "ready"],
+            "it stands before the two"
+        );
+        assert_eq!(next(&mut list, FIRST), []);
+        if goes_on {
+            says(&mut list, "The one in Rome.");
+            assert_eq!(list.not_yet(id), [Event::Changed(id), Event::Is(1)]);
+            assert_eq!(list.entries()[0].state, State::Asks("Which Ana?".into()));
+            assert_eq!(
+                (states(&list), next(&mut list, FIRST)),
+                (vec!["asks", "now", "ready"], vec![])
+            );
+            id = goes_whole(&mut list).id;
+            assert_eq!(list.get(id).unwrap().from, [4, 5]);
+        }
+        // Given back, it comes again before the two.
+        list.ends(id, Ended::GivesBack);
+        assert_eq!(ids(&next(&mut list, FIRST)), [id, 2, 3]);
+        [id, 2, 3].map(|id| list.ends(id, done()));
+        assert_eq!(states(&list), ["dropped", "done", "done", "done"]);
+        assert_eq!(list.get(1).unwrap().ran, [7], "nothing went back");
+    }
 }
 
 /// Whatever they typed is an order of its own, which holds none of theirs open.

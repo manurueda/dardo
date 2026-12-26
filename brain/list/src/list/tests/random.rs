@@ -165,7 +165,7 @@ impl Life {
             return Ok(());
         }
         let story: Vec<&str> = self.story.iter().rev().map(String::as_str).collect();
-        let lines: Vec<String> = story.chunks(4).map(|some| some.join(" < ")).collect();
+        let lines: Vec<String> = story.chunks(12).map(|some| some.join(" < ")).collect();
         Err((rule, lines.join("\n")))
     }
 
@@ -218,8 +218,11 @@ impl Life {
         }
     }
 
+    /// Something else can begin because of that.
     fn nobody_wants(&mut self, events: &[Event]) {
-        self.unwanted.extend(events.iter().filter_map(speaks_of));
+        let is_new = |event: &&Event| matches!(event, Event::Added(_));
+        let gone = events.iter().filter(|event| !is_new(event));
+        self.unwanted.extend(gone.filter_map(speaks_of));
     }
 
     /// What one hand does as they said it.
@@ -274,6 +277,7 @@ fn whatever_happens_nothing_goes_out_too_early_and_nothing_hangs() {
             broken.entry(rule).or_insert(format!("life {seed}\n{story}"));
         }
     }
-    let broken: Vec<String> = broken.iter().map(|(rule, story)| format!("{rule}: {story}")).collect();
-    assert!(broken.is_empty(), "{}", broken.join("\n"));
+    let rules: Vec<&str> = broken.keys().copied().collect();
+    let stories: Vec<String> = broken.iter().map(|(rule, story)| format!("{rule}: {story}")).collect();
+    assert!(rules.is_empty(), "{}\n{}", rules.join("; "), stories.join("\n"));
 }
