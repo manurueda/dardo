@@ -3,7 +3,8 @@
 //! done once, and after a stop not at all. With a list it is also done in the
 //! order in which they said it, whatever becomes of the Director.
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
+use std::fmt::Display;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -21,7 +22,7 @@ use futures_util::StreamExt;
 use futures_util::future::{LocalBoxFuture, ready};
 use futures_util::stream::{LocalBoxStream, iter, pending};
 use tokio::task::LocalSet;
-use tokio::time::{sleep, timeout};
+use tokio::time::{Instant, sleep, timeout};
 
 use crate::desk::Ordered;
 use crate::testing::{World, quiet};
@@ -85,13 +86,36 @@ fn numbers(text: &str) -> impl Iterator<Item = &str> {
     text.split(|c: char| !c.is_numeric()).filter(|word| !word.is_empty())
 }
 
+/// What happened in a conversation, for whoever has to find out why it went wrong.
+#[derive(Clone)]
+struct Trace {
+    began: Instant,
+    all: Rc<RefCell<Vec<String>>>,
+}
+
+impl Trace {
+    fn has(&self, what: impl Display) {
+        let at = self.began.elapsed().as_millis();
+        self.all.borrow_mut().push(format!("{at}: {what}"));
+    }
+
+    /// The newest first, some on each line.
+    fn told(&self) -> String {
+        let all = self.all.borrow();
+        let last: Vec<&str> = all.iter().rev().map(String::as_str).collect();
+        let lines: Vec<String> = last.chunks(7).map(|some| some.join(" < ")).collect();
+        lines.join("\n")
+    }
+}
+
 /// It does what it was told, and nothing that is done or may be.
-struct Able(Dice);
+struct Able(Dice, Trace);
 
 impl Able {
     /// What is left to do after all that it was told. A note says when it is only a part of what they said.
     fn todo(text: &str) -> Vec<&str> {
         let (mut todo, mut last, mut part) = (vec![], vec![], None);
+        let mut done: Vec<&str> = vec![];
         for line in text.lines() {
             if let Some(said) = line.strip_prefix("[the user said] ") {
                 last = numbers(said).collect();
@@ -103,16 +127,20 @@ impl Able {
                 todo.retain(|word| !last.contains(word));
             } else if line.ends_with("(ok)") || line.contains("(broken off") {
                 todo.retain(|word| !line.starts_with(&command(word)));
+                done.extend(numbers(line));
             } else if line.contains("All that they said is yours now") {
                 part = None;
             } else if line.starts_with("[Dardo note] They ") && line.contains('"') {
-                part = Some(line);
+                // Every second piece between two quotes stands in them. It may not have heard that in their own words.
+                let quoted: Vec<&str> = line.split('"').skip(1).step_by(2).flat_map(numbers).collect();
+                let is_new = |word: &&str| !todo.contains(word) && !done.contains(word);
+                let new: Vec<&str> = quoted.iter().copied().filter(is_new).collect();
+                todo.extend(new);
+                part = Some(quoted);
             }
         }
         if let Some(part) = part {
-            // Every second piece between two quotes stands in them.
-            let quoted: Vec<&str> = part.split('"').skip(1).step_by(2).flat_map(numbers).collect();
-            todo.retain(|word| quoted.contains(word));
+            todo.retain(|word| part.contains(word));
         }
         todo
     }
@@ -133,7 +161,11 @@ impl Conversation for Able {
         _images: &'a [Rc<Frame>],
         _timing: &'a StreamTiming,
     ) -> LocalBoxStream<'a, Result<String, ModelError>> {
-        let commands: Vec<String> = Able::todo(text).into_iter().map(command).collect();
+        let todo = Able::todo(text);
+        let said = text.lines().filter_map(|line| line.strip_prefix("[the user said] "));
+        let heard: Vec<&str> = said.collect();
+        self.1.has(format!("does {} of {}", todo.join(" "), heard.join("/")));
+        let commands: Vec<String> = todo.into_iter().map(command).collect();
         let lines = commands.into_iter().chain(["DONE".to_owned()]).enumerate();
         let write = async |(n, line)| {
             self.0.wait(if n == 0 { 1500 } else { 200 }).await;
@@ -147,31 +179,32 @@ fn command(word: &str) -> String {
     format!("type \"{word}\"")
 }
 
-/// It writes one step for each sentence. Now and then it waits for more, fails, or is never heard of again.
+/// It writes one step for each sentence of which nothing is on the list. Now and then it waits for more, fails, or is never
+/// heard of again.
 struct Directs {
     dice: Dice,
-    /// The last sentence that it wrote a step for.
-    last: u64,
+    trace: Trace,
 }
 
 impl Director for Directs {
     fn hears<'a>(&'a mut self, now: Now<'a>) -> LocalBoxStream<'a, Result<Line, Lost>> {
         let fate = self.dice.roll(12);
+        let is_there = |number: &u64| now.entries.iter().any(|entry| entry.from.contains(number));
+        let new = now.sentences.iter().filter(|it| !is_there(&it.number));
+        let step = |words: &str| Step::Do(words.trim_end_matches('.').to_owned());
+        let mut lines: Vec<Line> = new
+            .map(|it| Line::Now(1_000 + it.number as u32, step(&it.words)))
+            .collect();
+        let asked: Vec<&str> = now.sentences.iter().map(|it| it.words.as_str()).collect();
+        self.trace.has(format!("Director {fate}: {}", asked.join("/")));
         if fate == 0 {
             return pending().boxed_local();
         }
         if fate == 1 {
             return iter([Err(Lost::Late)]).boxed_local();
         }
-        let new = now.sentences.iter().filter(|it| it.number > self.last);
-        let step = |words: &str| Step::Do(words.trim_end_matches('.').to_owned());
-        let mut lines: Vec<Line> = new
-            .map(|it| Line::Now(1_000 + it.number as u32, step(&it.words)))
-            .collect();
         if fate < 4 && !now.finished {
             lines = vec![Line::Wait];
-        } else if let Some(last) = now.sentences.last() {
-            self.last = last.number;
         }
         let write = async |line| {
             self.dice.wait(900).await;
@@ -190,7 +223,7 @@ impl TakesBack for Nothing {
     }
 }
 
-fn a_list(dice: &Dice) -> Meanwhile {
+fn a_list(dice: &Dice, trace: &Trace) -> Meanwhile {
     let allows = |_: &str, _: &str| Early::Yes(Way::Opens);
     Meanwhile {
         list: Listed {
@@ -200,16 +233,17 @@ fn a_list(dice: &Dice) -> Meanwhile {
         },
         director: Box::new(Directs {
             dice: dice.clone(),
-            last: 0,
+            trace: trace.clone(),
         }),
     }
 }
 
 /// It is never there or gone for long.
-async fn comes_and_goes(online: Online, dice: Dice) {
+async fn comes_and_goes(online: Online, dice: Dice, trace: Trace) {
     loop {
         dice.wait(5000).await;
         online.set(!online.is());
+        trace.has(format!("online: {}", online.is()));
     }
 }
 
@@ -223,10 +257,14 @@ async fn converse(seed: u64, has_a_list: bool) {
         let mut orders = world.desk.orders.borrow_mut();
         orders.resize(2 * SENTENCES, Ordered::Done("it".into()));
     }
-    let meanwhile = has_a_list.then(|| a_list(&dice));
+    let trace = Trace {
+        began: Instant::now(),
+        all: Rc::default(),
+    };
+    let meanwhile = has_a_list.then(|| a_list(&dice, &trace));
     let list = meanwhile.as_ref().map(|it| it.list.keeper.clone());
     let parts = Parts {
-        model: Box::new(Able(dice.clone())),
+        model: Box::new(Able(dice.clone(), trace.clone())),
         online: world.online.clone(),
         speech: Rc::new(Hears {
             dice: dice.clone(),
@@ -239,7 +277,10 @@ async fn converse(seed: u64, has_a_list: bool) {
         meanwhile,
     };
     let live = Live::start(parts).await.unwrap();
-    let outages = loses_internet.then(|| Job::spawn(comes_and_goes(world.online.clone(), dice.clone())));
+    let outages = loses_internet.then(|| {
+        let goes = comes_and_goes(world.online.clone(), dice.clone(), trace.clone());
+        Job::spawn(goes)
+    });
     let hear = async |sound: Vec<i16>| {
         for chunk in sound.chunks(480) {
             live.hear(chunk.into());
@@ -253,14 +294,25 @@ async fn converse(seed: u64, has_a_list: bool) {
         done.sort();
         done
     };
+    // Each entry with its words, and how far it is in a few letters.
+    let on_the_list = || {
+        let shown = list.as_ref().map(|list| list.shown()).unwrap_or_default();
+        let each = shown.iter().map(|it| {
+            let how = format!("{:?}", it.how);
+            format!("{} {how:.6}", it.words)
+        });
+        each.collect::<Vec<_>>().join(", ")
+    };
     let (mut wanted, mut is_stopped) = (vec![], false);
     for n in 0..SENTENCES {
         if !is_stopped {
             wanted.push(n);
         }
+        trace.has(format!("{n} [{}]", on_the_list()));
         hear(sentence(n, 220)).await;
         let before = done();
         hear(sentence(n, dice.roll(800) as usize)).await;
+        trace.has(format!("silence [{}]", on_the_list()));
         if !has_a_list {
             assert_eq!(done(), before, "conversation {seed}: something began over sentence {n}");
         }
@@ -272,6 +324,7 @@ async fn converse(seed: u64, has_a_list: bool) {
         hear(quiet(until)).await;
         if stops && dice.roll(3) == 0 {
             live.stop();
+            trace.has("Esc");
             wanted = done();
             // The rest of it is for nobody, unless it was done already.
             is_stopped = !wanted.contains(&n);
@@ -283,10 +336,16 @@ async fn converse(seed: u64, has_a_list: bool) {
     drop(outages);
     world.online.set(true);
     sleep(Duration::from_secs(if has_a_list { 60 } else { 20 })).await;
-    assert_eq!(done(), wanted, "conversation {seed}");
-    if let Some(list) = list {
-        assert!(each(&world.desk.lines.borrow()).is_sorted(), "conversation {seed}");
-        assert!(!list.is_open(), "conversation {seed}: {:?}", list.shown());
+    assert_eq!(done(), wanted, "conversation {seed}: {}", trace.told());
+    if let Some(list) = &list {
+        let lines = each(&world.desk.lines.borrow());
+        assert!(lines.is_sorted(), "conversation {seed}: {lines:?}, {}", trace.told());
+        assert!(
+            !list.is_open(),
+            "conversation {seed}: {:?}, {}",
+            list.shown(),
+            trace.told()
+        );
     }
 }
 
