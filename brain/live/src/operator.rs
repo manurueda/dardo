@@ -211,10 +211,10 @@ impl Operator {
     }
 
     /// [`Operator::whole`] was dropped, or it has ended by itself. Nothing had come of it, and they only go on: it is as if
-    /// the model had not been asked. The list hears nothing of that. Once [`Operator::works`] has something else to do, or
-    /// the hand `listens` or was stopped, it counts and this does nothing.
+    /// the model had not been asked. The list hears nothing of that. Once something of it `has_begun`, [`Operator::works`]
+    /// has something else to do, or the hand `listens` or was stopped, it counts and this does nothing.
     pub fn takes_back(&mut self, mind: &mut Mind) {
-        let Some(Trial { told, asks }) = self.on_trial.take() else {
+        let Some(Trial { told, asks }) = self.on_trial.take_if(|_| !self.begun.get()) else {
             return;
         };
         waits_no_longer(mind);
