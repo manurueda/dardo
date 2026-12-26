@@ -1,7 +1,7 @@
 //! For whom it is meant what they say while Dardo works: for the list, for the model, for the hand, or for nobody.
 //!
-//! All that they say until they have finished is one go. Whoever runs the conversation tells what the ears hear of it, in
-//! that order, and does what follows. Nothing here waits, asks or acts.
+//! All that they say until they have finished is one go. Whoever runs the conversation tells what the ears hear of it,
+//! in that order, and does what follows. Nothing here waits, asks or acts.
 
 use std::mem::take;
 use std::time::Duration;
@@ -10,8 +10,8 @@ use dardo_kernel::Sentence;
 use dardo_speech::{is_murmur, is_mute, is_stop, may_be_for_dardo};
 use tokio::time::Instant;
 
-/// So long the model waits for the rest of a sentence. Two of three pauses in a long order are in the middle of one, and a
-/// question that is thrown away costs them their plan.
+/// So long the model waits for the rest of a sentence. Two of three pauses in a long order are in the middle of one,
+/// and a question that is thrown away costs them their plan.
 const FOR_THE_REST: Duration = Duration::from_millis(300);
 
 /// What is at work when they are silent for a moment.
@@ -28,7 +28,7 @@ pub enum At {
 /// What all their words of this go are.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Are {
-    /// No words, a murmur, or an answer to the line that waits: whoever heard them has done with them what is to be done.
+    /// No words, a murmur, or an answer to the line that waits: whoever heard them has done what is to be done.
     Nothing,
     /// An order to stop everything.
     Stop,
@@ -41,7 +41,7 @@ pub enum Are {
 pub struct Pause {
     pub are: Are,
     pub at: At,
-    /// A line of the hand waits for their yes, for a look, or for what only they can do, and these words do not answer it.
+    /// A line of the hand waits for their yes, for a look, or for what only they can do, and this is no answer to it.
     pub is_for_the_hand: bool,
     /// All that they say now can still be one question to the model (`Keeper::may_go_whole`).
     pub may_go_whole: bool,
@@ -79,8 +79,8 @@ pub enum Goes {
     Listens,
 }
 
-/// When all their words go to the model as they are. Whoever asks it anew while the last answer is on trial takes that back
-/// first.
+/// When all their words go to the model as they are. Whoever asks it anew while the last answer is on trial takes that
+/// back first.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Asks {
     #[default]
@@ -132,6 +132,10 @@ impl Meant {
         let wrong: Vec<u64> = listed.map(|it| it.number).collect();
         self.said.retain(|it| !is_wrong(it));
         self.listed -= wrong.len();
+        if place == 0 {
+            // What it went on from was for nobody, and the list would join it to whatever it had before.
+            sentence.goes_on = None;
+        }
 
         // A pause has to say whether that is all they want. With more behind it on the list it is not.
         let words = &sentence.words;
@@ -221,15 +225,16 @@ impl Meant {
         *self = Meant::default();
     }
 
-    /// All of it is, or the last sentence by itself while something is at work. "Para Dardo" is "for Dardo", too, and then
-    /// it belongs to the question that is on trial.
+    /// All of it is, or the last sentence by itself while something is at work. "Para Dardo" behind a request is "for
+    /// Dardo", and stops nothing.
     fn is_a_stop(&self, pause: &Pause) -> bool {
-        let stops = |last: &Sentence| match pause.at {
-            At::Rest => false,
-            At::Work => is_stop(&last.words),
-            At::Trial => is_stop(&last.words) && !may_be_for_dardo(&last.words),
-        };
-        pause.are == Are::Stop || pause.are == Are::Words && self.said.last().is_some_and(stops)
+        // They may have paused in the middle of it: "press … cancel", "stop that … please".
+        let first = self.said.iter().rposition(|it| it.goes_on.is_none()).unwrap_or(0);
+        let last = self.said[first..]
+            .iter()
+            .fold(String::new(), |before, it| it.after(&before));
+        let ends_in_one = pause.at != At::Rest && is_stop(&last) && !may_be_for_dardo(&last);
+        pause.are == Are::Stop || pause.are == Are::Words && ends_in_one
     }
 
     /// The list hears what is held in front of this place.

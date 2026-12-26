@@ -485,15 +485,17 @@ impl Alongside {
                     Event::Finishes(over) => {
                         *leaves = Some(over);
                         sounds.ears.forget();
-                        if is_out {
+                        if is_out && !desk.is_unfinished(&words) {
                             // Whether they would have gone on nobody will know.
                             heeds.they_finish();
                             user.finishes();
                             gives(heeds);
                             None
                         } else {
-                            let end = user.talking.then(|| heeds.nobody_hears_them(user, true));
-                            end.filter(|end| *end != End::Counts).map(Left::Ends)
+                            // What has gone out ends in the middle of a sentence, and that is for nobody.
+                            let goes_on = !is_out || request.as_ref().is_some_and(|request| request.goes_on);
+                            let end = user.talking.then(|| heeds.nobody_hears_them(user, goes_on));
+                            end.filter(|end| is_out || *end != End::Counts).map(Left::Ends)
                         }
                     }
                     // Their words have gone out, and nobody has done anything for them yet.
@@ -561,10 +563,16 @@ impl Alongside {
             }
             Left::Asks => self.asks(false),
             Left::Ends(end) => {
-                if end == End::Stops {
-                    self.stops();
+                match end {
+                    End::Stops => self.stops(),
+                    _ if is_out => talk.mind.take_back(),
+                    _ => {}
                 }
-                self.ends(end).await
+                match is_out && end == End::Counts {
+                    // Nothing that they said counts, and the list knows that already.
+                    true => Next::Works,
+                    false => self.ends(end).await,
+                }
             }
             // It only waited for the model itself, so they do not speak of that. Asked now, the model would do these words
             // before what stands on the list already.

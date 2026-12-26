@@ -293,7 +293,11 @@ impl Hands for RunHands {
                 self.asked.stays();
             }
             // After anything else that the app can say, it may be paid.
-            if pays && matches!(not_done, Some(NotDone::StaleTarget | NotDone::ElementDisabled)) {
+            let was_not_pressed = matches!(
+                not_done,
+                Some(NotDone::StaleTarget | NotDone::ElementDisabled | NotDone::OnlyAfterTheEnd)
+            );
+            if pays && was_not_pressed {
                 self.asked.was_not_pressed();
                 paying.iter().for_each(|paying| paying.is_not_pressed());
             }
