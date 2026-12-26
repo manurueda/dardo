@@ -1,3 +1,8 @@
+mod asked;
+mod left;
+mod random;
+mod waits;
+
 use std::time::Duration;
 
 use dardo_gate::early::{Early, Way, Why};
@@ -365,8 +370,8 @@ fn who_asks_it_to_wait_has_to_say_go() {
     list.talks();
     assert_eq!((list.finishes(), next(&mut list, FIRST)), (vec![], vec![]));
 
-    list.hears(sentence(4, "Now."));
-    answers(&mut list, [Line::Done]);
+    list.hears(sentence(4, "Now call her."));
+    answers(&mut list, [Line::Ready(2, step("call my mother"))]);
     assert_eq!(list.finishes(), [Event::Finished]);
     assert_eq!(ids(&next(&mut list, FIRST)), [2]);
 }
@@ -571,15 +576,23 @@ fn a_step_that_fails_before_all_is_said_is_tried_once_more_at_the_end() {
 
 #[test]
 fn an_answer_to_what_a_hand_asked_goes_on_from_there() {
-    let mut list = heard(Helpers::default(), &["Write to Ana.", "Say hello."]);
-    answers(&mut list, [Line::Now(1, step("open the chat of Ana"))]);
+    let mut list = heard(Helpers::default(), &["Open the mail.", "And the chat of Ana."]);
+    let lines = [
+        Line::Now(1, step("open the mail")),
+        Line::Now(2, step("open the chat of Ana")),
+    ];
+    answers(&mut list, lines);
     next(&mut list, FIRST);
-    list.did(1, 3);
-    list.ends(1, Ended::Asks("Which Ana?".into()));
-    assert_eq!(list.shown()[0].how, How::Asks("Which Ana?".into()));
+    list.ends(1, done());
+    list.did(2, 3);
+    list.ends(2, Ended::Asks("Which Ana?".into()));
+    assert_eq!(list.shown()[1].how, How::Asks("Which Ana?".into()));
     list.hears(sentence(3, "My cousin."));
-    answers(&mut list, [Line::Change(1, step("open the chat of Ana, my cousin"))]);
-    assert_eq!((states(&list), &list.entries()[0].ran[..]), (vec!["now"], &[3][..]));
+    answers(&mut list, [Line::Change(2, step("open the chat of Ana, my cousin"))]);
+    assert_eq!(
+        (states(&list), &list.entries()[1].ran[..]),
+        (vec!["done", "now"], &[3][..])
+    );
 }
 
 #[test]

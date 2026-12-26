@@ -8,6 +8,7 @@ use dardo_lines::{Element, Point};
 use dardo_planner::Ended;
 use dardo_protocol::brain::Unread;
 use dardo_text::tongue::Tongue;
+use dardo_undo::Taken;
 use futures_util::future::LocalBoxFuture;
 use tokio::time::Instant;
 
@@ -42,6 +43,8 @@ pub enum News {
     HeldBack,
     /// A few words from the model.
     Says(String),
+    /// What they did not want any more went back, or stayed.
+    Undone(Vec<Taken>),
     /// What they said to a line that waits for them was not understood, and it still waits.
     /// They are asked this about it.
     NotThat(String),

@@ -78,6 +78,7 @@ impl LiveMode {
                 speak,
                 ours: place.terms.ours,
                 past: this.planning.memory.past.clone(),
+                list: None,
             };
             match place.services.live(&spec, parts).await {
                 Ok(call) => this.started(&spec, call),

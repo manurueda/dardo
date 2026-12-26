@@ -15,3 +15,7 @@ dardo-undo.workspace = true
 dardo-writer.workspace = true
 futures-util.workspace = true
 tokio.workspace = true
+
+[dev-dependencies]
+dardo-kernel = { workspace = true, features = ["testing"] }
+tokio = { workspace = true, features = ["macros", "test-util"] }
