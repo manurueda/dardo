@@ -45,22 +45,40 @@ const CODES: &str = r"\b(?:codes?|mã)\b|رمز|كود|コード|코드|代码|�
 /// day.
 const OPEN_CODES: &[&str] = &[
     // Not only in English. "Quellcode" and "foutcode" are words of their own, and a code for iCloud is a code.
-    r"\b(?:claude|vs|visual studio|source|error|status|exit|http|qr|bar|zip|postal)[ -]?codes?",
-    "codes? (?:source|d['’](?:erreur|état)|de (?:statut|sortie)|(?:à )?barres|postal|http|qr)",
+    r"\b(?:source|error|status|http|qr|bar|zip|postal)[ -]?codes?",
+    "codes? (?:source|d['’](?:erreur|état)|de statut|(?:à )?barres|postal|http|qr)",
     // Spanish and Portuguese, Italian
-    r"c[oó]digos?[ -](?:de )?(?:fuente|fonte|error|erro|estado|status|salida|saída|barras|postal|http|qr)\b",
-    "codic[ei] (?:sorgente|(?:di |d['’])?errore|di (?:stato|uscita)|a barre|postale|http|qr)",
+    r"c[oó]digos?[ -](?:de )?(?:fuente|fonte|error|erro|estado|status|barras|postal|http|qr)\b",
+    "codic[ei] (?:sorgente|(?:di |d['’])?errore|di stato|a barre|postale|http|qr)",
     // Polish, Greek
-    "kod(?:y|u|em|ów)? (?:źródłow|błęd|status|wyjści|kreskow|pocztow|http|qr)",
-    "κωδικ(?:ός|ό|ού|οί|ούς) (?:σφάλματος|κατάστασης|εξόδου|http|qr)",
+    "kod(?:y|u|em|ów)? (?:źródłow|błęd|status|kreskow|pocztow|http|qr)",
+    "κωδικ(?:ός|ό|ού|οί|ούς) (?:σφάλματος|κατάστασης|http|qr)",
     // Arabic, Vietnamese
-    "(?:رمز|كود) (?:ال)?(?:خطأ|حالة|خروج|مصدر|qr)|الكود المصدري|الرمز البريدي",
-    "mã (?:nguồn|lỗi|trạng thái|thoát|vạch|bưu chính|bưu điện|http|qr)",
+    "(?:رمز|كود) (?:ال)?(?:خطأ|حالة|مصدر|qr)|الكود المصدري|الرمز البريدي",
+    "mã (?:nguồn|lỗi|trạng thái|vạch|bưu chính|bưu điện|http|qr)",
     // Japanese, Korean, Chinese
-    "(?:ソース|エラー|ステータス|終了|バー|qr ?)コード",
-    "(?:소스|오류|에러|상태|종료|바|qr) ?코드",
-    "(?:源|错误|錯誤|状态|狀態|退出)(?:代码|代碼)",
+    "(?:ソース|エラー|ステータス|バー|qr ?)コード",
+    "(?:소스|오류|에러|상태|바|qr) ?코드",
+    "(?:源|错误|錯誤|状态|狀態)(?:代码|代碼)",
 ];
+/// What a program ends with has three digits at most: "El código de salida del parking es 4821" lets somebody out.
+const EXIT_CODES: &[&str] = &[
+    r"\bexit[ -]?codes?",
+    "codes? de sortie",
+    "c[oó]digos? de (?:salida|saída)",
+    "codic[ei] di uscita",
+    "kod(?:y|u|em|ów)? wyjści",
+    "κωδικ(?:ός|ό|ού|οί|ούς) εξόδου",
+    "(?:رمز|كود) (?:ال)?خروج",
+    "mã thoát",
+    "終了コード",
+    "종료 ?코드",
+    "退出(?:代码|代碼)",
+];
+/// Programs: "My Claude code is 482913" says another thing than "Claude Code".
+const PROGRAMS: &str = r"\b(?:claude|vs|visual studio)[ -]?codes?";
+/// Between a code and what it is.
+const IS: &str = r"\b(?:is|es|est|ist|è|é|jest|είναι|هو|là)\b|[=:は는은是为為]";
 /// Which line, which request, which version: with one of these before it a number is no code.
 const PLACES: &str = "lines?|l[ií]neas?|lignes?|zeilen?|rig(?:a|he)|linhas?|regels?|lini[aięe]|wiersz[aeu]?|γραμμ(?:ή|ής|ές)|dòng\
                       |(?:ال)?سطر|prs?|pull requests?|merge requests?|issues?|versi[oó]n(?:e|en)?|versão|errors?|erreurs?|fehler\
@@ -116,16 +134,32 @@ fn speaks_of(words: &Pattern, text: &str) -> bool {
 
 /// The text without what is only called a code, and without the numbers that say where something is.
 fn without_open_codes(text: &str) -> String {
+    const SPOKEN: &str = "c[oó]digos?|codic[ei]";
     static OPEN: LazyLock<Pattern> = LazyLock::new(|| Pattern::new(&OPEN_CODES.join("|"), IGNORE_CASE));
     static PLACE: LazyLock<Pattern> = LazyLock::new(|| {
+        // "The code is #4829" names the code itself. "The code of #1234" does not.
+        let is_the_code = format!(r"(?:{CODES}|{SPOKEN}|\bkod\b|κωδικός)(?:[^#0-9.?!]{{0,40}}(?:{IS}))? ?#\d+");
         let before = format!(r"\b(?:{PLACES})[ #]*(?:n[º°.]? ?|number |número )?\d+(?:\.\d+)*");
-        Pattern::new(&format!(r"{before}|#\d+|\d+ ?(?:{PLACES_AFTER})"), IGNORE_CASE)
+        let all = format!(r"({is_the_code})|{before}|#\d+|\d+ ?(?:{PLACES_AFTER})");
+        Pattern::new(&all, IGNORE_CASE)
     });
-    static CODE: LazyLock<Pattern> = LazyLock::new(|| Pattern::new("c[oó]digos?|codic[ei]", IGNORE_CASE));
+    static OPEN_BESIDE_FEW_DIGITS: LazyLock<Pattern> = LazyLock::new(|| {
+        let exits = EXIT_CODES.join("|");
+        let programs = format!(r"{PROGRAMS}(?! ?(?:{IS})? ?#?(?:[0-9][ -]?){{5}})");
+        Pattern::new(
+            &format!("(?:{exits})(?![^0-9]*(?:[0-9] ?){{4}})|{programs}"),
+            IGNORE_CASE,
+        )
+    });
+    static CODE: LazyLock<Pattern> = LazyLock::new(|| Pattern::new(SPOKEN, IGNORE_CASE));
     let named = OPEN.replace(text, |_| " ".into());
-    let rest = PLACE.replace(&named, |_| " ".into());
+    let placed = PLACE.replace(&named, |found| match group(found, 1) {
+        "" => " ".into(),
+        code => code.into(),
+    });
+    let rest = OPEN_BESIDE_FEW_DIGITS.replace(&placed, |_| " ".into());
     // "El código de la línea 120" is that of a program, unless another number is left: that one may be a code.
-    match rest == named || rest.contains(char::is_numeric) {
+    match placed == named || rest.contains(char::is_numeric) {
         true => rest,
         false => CODE.replace(&rest, |_| " ".into()),
     }
@@ -465,6 +499,11 @@ mod tests {
             "运行第120行的代码",
             "mã lỗi 404 là gì",
             "chạy mã ở dòng 120",
+            "revisa el código de #1234",
+            "what is #1234 about? look at the code",
+            "Claude Code is 1000 times faster",
+            "el código de salida es 137",
+            "the exit code of issue 4821 is 137",
         ] {
             assert_eq!(without_codes(said), said);
             assert!(!names_a_secret(said), "{said}");
@@ -496,6 +535,20 @@ mod tests {
             ("kod to 482913", "kod to •••"),
             ("コードは482913です", "コードは•••です"),
             ("代码是482913", "代码是•••"),
+            ("the door code is #4829", "the door code is #•••"),
+            ("el código es #482913", "el código es #•••"),
+            ("my code #4829", "my code #•••"),
+            (
+                "el código de salida del parking es 4821",
+                "el código de salida del parking es •••",
+            ),
+            ("my Claude code is 482913", "my Claude code is •••"),
+            (
+                "En Claude Code pon el código 482913",
+                "En Claude Code pon el código •••",
+            ),
+            ("pon el código 482913 en VS Code", "pon el código ••• en VS Code"),
+            ("código 48 29 13", "código •••"),
         ] {
             assert_eq!(without_codes(said), kept, "{said}");
             assert!(holds_a_secret(said), "{said}");
