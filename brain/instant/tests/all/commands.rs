@@ -180,9 +180,9 @@ fn clicks_only_where_the_user_points() {
         ("clic", "click 10 20"),
         ("Haz clic aquí.", "click 10 20"),
         ("dale click", "click 10 20"),
-        ("pincha ahí", "click 10 20"),
+        ("pincha aquí", "click 10 20"),
         ("doble clic", "double 10 20"),
-        ("Haz un doble clic allí.", "double 10 20"),
+        ("Haz un doble clic aquí.", "double 10 20"),
         ("haz clic derecho", "click 10 20 right"),
         ("scroll up", "scroll 10 20 up"),
     ] {
@@ -201,6 +201,9 @@ fn clicks_only_where_the_user_points() {
             "double",
             "haz clic en Enviar",
             "haz",
+            // They talk about something that they see.
+            "pincha ahí",
+            "Haz un doble clic allí.",
         ],
     );
 }
