@@ -89,7 +89,7 @@ mod windows {
 
     type Test = fn(MainThreadMarker);
 
-    const TESTS: [(&str, Test); 60] = [
+    const TESTS: [(&str, Test); 66] = [
         ("each display has its own window", each_display_has_its_own_window),
         (
             "a full-screen window has no picture",
@@ -204,6 +204,30 @@ mod windows {
             "what is small costs nothing at rest",
             what_is_small_costs_nothing_at_rest,
         ),
+        (
+            "what begins by itself is seen for a moment",
+            what_begins_by_itself_is_seen_for_a_moment,
+        ),
+        (
+            "what it has found is where the bar is",
+            what_it_has_found_is_where_the_bar_is,
+        ),
+        (
+            "the user opens what it has found or closes it",
+            the_user_opens_what_it_has_found_or_closes_it,
+        ),
+        (
+            "what it has found goes below the lists",
+            what_it_has_found_goes_below_the_lists,
+        ),
+        (
+            "what it has found makes room for the agent",
+            what_it_has_found_makes_room_for_the_agent,
+        ),
+        (
+            "what it has found waits for the pointer",
+            what_it_has_found_waits_for_the_pointer,
+        ),
     ];
 
     struct World {
@@ -295,6 +319,12 @@ mod windows {
             self.stage.label(label, self.start + Duration::from_millis(ms));
         }
 
+        /// What goes on by itself does.
+        fn finds(&mut self, what: &str, ms: u64) {
+            self.stage
+                .found(what, Some("Messages"), self.start + Duration::from_millis(ms));
+        }
+
         /// It does there what the user did.
         fn touched(&mut self, touch: &Touch, ms: u64) {
             self.stage.touched(touch, self.start + Duration::from_millis(ms));
@@ -312,13 +342,15 @@ mod windows {
             windows(self.marker).into_iter().find(|window| is_bar(window))
         }
 
-        /// Where that is once it has come. Its shadow is in its window too, and above it as
-        /// much room as it is high.
+        /// Where that is once it has come.
         fn bar(&self) -> Option<Rect> {
-            let bar = self.bar_window()?;
-            let area = area_of(&bar, MAIN).grown(-60.0);
-            let high = area.h / 2.0;
-            Some(Rect::new(area.x, area.y + high, area.w, high))
+            self.bar_window().map(|bar| comes_down_to(&bar))
+        }
+
+        /// The same of what goes on by itself and has found something. It has something to press as well, and is
+        /// under the cards.
+        fn found(&self) -> Option<Rect> {
+            self.small_window().map(|found| comes_down_to(&found))
         }
 
         fn window_at(&self, level: isize) -> Retained<NSWindow> {
@@ -510,6 +542,14 @@ mod windows {
     fn area_of(window: &NSWindow, main: Display) -> Rect {
         let [x, y, w, h] = frame_of(window);
         Rect::new(x, main.area.h - y - h, w, h)
+    }
+
+    /// The place of what comes from above. Its shadow is in its window too, and above it as much
+    /// room as it is high.
+    fn comes_down_to(window: &NSWindow) -> Rect {
+        let area = area_of(window, MAIN).grown(-60.0);
+        let high = area.h / 2.0;
+        Rect::new(area.x, area.y + high, area.w, high)
     }
 
     fn numbers(windows: &[Retained<NSWindow>]) -> BTreeSet<u32> {
@@ -2696,5 +2736,212 @@ mod windows {
             assert_eq!(world.frame(AWAY, ms), None, "after {ms} ms");
         }
         assert_eq!(world.own.drawings(), BTreeSet::new(), "the agent has not drawn it");
+    }
+
+    /// Clicks fall through it, and it moves only when it comes and when it goes.
+    fn what_begins_by_itself_is_seen_for_a_moment(marker: MainThreadMarker) {
+        let mut world = World::new(marker);
+        let start = world.start;
+        let at = |ms: u64| start + Duration::from_millis(ms);
+        world.frame(AWAY, 0);
+        world.stage.goes_on_at(Some(Point::new(1000.0, 12.0)));
+        world
+            .stage
+            .begins("Every 10 min: See whether Ada has written", Some("Messages"), at(1000));
+        for (ms, next) in [(1000, 1000), (1259, 1259), (1260, 3600), (3600, 3600), (3999, 3999)] {
+            assert_eq!(world.frame(AWAY, ms), Some(at(next)), "after {ms} ms");
+            world.frame(BAR.center(), ms);
+            let window = world.window_at(DRAWINGS);
+            assert!(window.ignoresMouseEvents() && !window.canBecomeKeyWindow());
+            assert_eq!(world.touch(), None, "nobody has the pointer on it");
+        }
+        assert_eq!(world.frame(AWAY, 4000), None);
+        assert_eq!(world.windows_at(DRAWINGS).len(), 0);
+        assert_eq!(world.own.drawings(), BTreeSet::new(), "the agent has not drawn it");
+    }
+
+    const FOUND: &str = "Ada has written";
+
+    fn what_it_has_found_is_where_the_bar_is(marker: MainThreadMarker) {
+        let mut world = World::new(marker);
+        let start = world.start;
+        let at = |ms: u64| Some(start + Duration::from_millis(ms));
+        world.finds(FOUND, 0);
+        assert_eq!(world.frame(AWAY, 0), at(0), "it comes down");
+        assert_eq!(world.frame(AWAY, 1000), at(20_000), "and waits for them");
+        let found = world.found().unwrap();
+        assert_eq!((found.right(), found.y, found.h), (BAR.right(), BAR.y, BAR.h));
+        assert!(
+            found.w > 240.0 && found.w < 340.0,
+            "{found:?}: no wider than what it says"
+        );
+
+        let long = "Ada has written that the court is booked for Monday, and wants to know who brings the balls";
+        world.finds(long, 2000);
+        world.frame(AWAY, 2000);
+        assert_eq!(world.windows_at(DRAWINGS).len(), 1, "it takes its place");
+        assert_eq!(world.found(), Some(BAR), "no wider than the bar");
+        assert_eq!(world.frame(AWAY, 22_100), at(22_100), "it leaves");
+        assert_eq!(world.frame(AWAY, 22_400), None);
+        assert_eq!(world.windows_at(DRAWINGS).len(), 0);
+    }
+
+    fn the_user_opens_what_it_has_found_or_closes_it(marker: MainThreadMarker) {
+        let buttons = [
+            ("Close", Touch::DismissFound),
+            ("See it", Touch::See("Messages".into())),
+        ];
+        for (says, touch) in &buttons {
+            let mut world = World::new(marker);
+            world.finds(FOUND, 0);
+            world.frame(AWAY, 0);
+            world.frame(AWAY, 700);
+            let on = world.found().unwrap().center();
+            let through = |world: &World| world.small_window().unwrap().ignoresMouseEvents();
+            assert!(through(&world));
+            world.moved(on, true, 710);
+            assert!(through(&world), "Dardo has brought the pointer there");
+            world.moved(on, false, 720);
+            assert!(!through(&world), "the user has");
+            assert_eq!(world.touch(), Some(Touch::Over(Some(Waits::Found(world.start)))));
+            autoreleasepool(|_| {
+                let window = world.small_window().unwrap();
+                assert!(!window.canBecomeKeyWindow() && !window.canBecomeMainWindow());
+                let place = button_of(&window, says);
+                assert_eq!(place.y, on.y);
+                for kind in [NSEventType::LeftMouseDown, NSEventType::LeftMouseUp] {
+                    window.sendEvent(&posted_click(&click(&window, kind, place)));
+                }
+                // Who cannot see it finds the words, and both of the buttons in them.
+                let around = window.contentView().unwrap();
+                let words = around.subviews().lastObject().unwrap();
+                assert_eq!(words.accessibilityLabel().unwrap().to_string(), FOUND);
+                let mut found = Vec::new();
+                presses_in(&around, &mut found);
+                let found: Vec<&str> = found.iter().map(|(name, _)| &**name).collect();
+                assert_eq!(found, ["Close", "See it"]);
+            });
+            assert_eq!(world.touch(), None, "a click of the agent is for what lies under it");
+            press(&world.small_window().unwrap(), says);
+            assert_eq!(world.touch().as_ref(), Some(touch));
+            world.touched(touch, 1000);
+            world.frame(on, 1000);
+            world.frame(on, 1400);
+            assert_eq!(world.windows_at(DRAWINGS).len(), 0, "{says}");
+        }
+        // Nobody knows where they could see that.
+        let mut world = World::new(marker);
+        world.stage.found("Get up", None, world.start);
+        world.frame(AWAY, 0);
+        let mut found = Vec::new();
+        autoreleasepool(|_| presses_in(&world.small_window().unwrap().contentView().unwrap(), &mut found));
+        assert_eq!(found.len(), 1);
+    }
+
+    /// All that is there goes below what was there before.
+    fn what_it_has_found_goes_below_the_lists(marker: MainThreadMarker) {
+        let mut world = World::new(marker);
+        let (below_the_bar, below_the_list) = (BAR.bottom() + 12.0, hangs(104.0).bottom() + 12.0);
+        world.label(Label::Working, 0);
+        world.plan(&STEPS, 0, 0);
+        for ms in [0, 700] {
+            world.frame(AWAY, ms);
+        }
+        world.finds(FOUND, 1000);
+        world.frame(AWAY, 1000);
+        let first = world.found().unwrap();
+        assert_eq!((first.right(), first.y), (BAR.right(), below_the_list));
+        for ms in [1860, 2080, 3000] {
+            world.frame(AWAY, ms);
+        }
+        assert_eq!(world.windows_at(LIST).len(), 0, "it has folded");
+        assert_eq!(world.found(), Some(first), "nobody pulls it away from who reads it");
+
+        world.finds("Grace has written", 4000);
+        world.frame(AWAY, 4000);
+        assert_eq!(
+            world.found().unwrap().y,
+            below_the_bar,
+            "another one goes below the bar"
+        );
+        world.touched(&Touch::OpenPlan, 5000);
+        let high = [5000, 5010, 5110, 5210].map(|ms| {
+            world.frame(AWAY, ms);
+            world.found().unwrap().y
+        });
+        assert_eq!((high[1], high[3]), (below_the_bar, below_the_list));
+        assert!(
+            high[2] > below_the_bar && high[2] < below_the_list,
+            "it makes room softly: {high:?}"
+        );
+        world.draw_at("answer \"It is **done**.\"", MAIN, 6000);
+        world.frame(AWAY, 6000);
+        assert_eq!(world.answer().y, world.found().unwrap().bottom() + 12.0);
+    }
+
+    fn what_it_has_found_makes_room_for_the_agent(marker: MainThreadMarker) {
+        let mut world = World::new(marker);
+        let start = world.start;
+        let at = |ms: u64| start + Duration::from_millis(ms);
+        world.label(Label::Working, 0);
+        world.finds(FOUND, 0);
+        for ms in [0, 1000] {
+            world.frame(AWAY, ms);
+        }
+        let place = world.found();
+        let on = place.unwrap().center();
+        let seen = |world: &World, ms: u64| {
+            world.frame(AWAY, ms);
+            world.small_window().unwrap().alphaValue()
+        };
+        world.stage.fly(on, at(2000));
+        assert_eq!([2000, 2090, 2180].map(|ms| seen(&world, ms)), [1.0, 0.5, 0.0]);
+        world.frame(on, 2200);
+        assert!(world.small_window().unwrap().ignoresMouseEvents());
+        assert_eq!(
+            (world.found(), world.touch()),
+            (place, None),
+            "nobody has the pointer on it"
+        );
+        world.stage.fly(AWAY, at(3000));
+        assert_eq!([3000, 3060, 3120].map(|ms| seen(&world, ms)), [0.0, 0.5, 1.0]);
+    }
+
+    /// And it costs nothing at rest.
+    fn what_it_has_found_waits_for_the_pointer(marker: MainThreadMarker) {
+        let mut world = World::new(marker);
+        world.stage.choose(Choices {
+            follows_pointer: false,
+            ..Choices::default()
+        });
+        let start = world.start;
+        let at = |ms: u64| Some(start + Duration::from_millis(ms));
+        let there = Point::new(BAR.right() - 200.0, BAR.center().y);
+        world.finds(FOUND, 0);
+        for ms in [0, 1000] {
+            world.frame(there, ms);
+        }
+        assert_eq!(world.touch(), None, "the pointer lay there before it came");
+        let minds = |world: &World, pointer: Point| {
+            world.desk.point(pointer);
+            world.overlay.feels_pointer()
+        };
+        let on = there.moved(5.0, 0.0);
+        assert!(minds(&world, on), "they come for it");
+        world.frame(on, 2000);
+        let over = Touch::Over(Some(Waits::Found(start)));
+        assert_eq!(world.touch().as_ref(), Some(&over));
+        world.touched(&over, 2000);
+        assert_eq!(world.frame(on, 60_000), None, "for as long as they want");
+        assert!(!minds(&world, on.moved(20.0, 5.0)), "it is there already");
+        let beside = Point::new(world.found().unwrap().x - 10.0, on.y);
+        assert!(minds(&world, beside), "it leaves");
+        world.frame(beside, 61_000);
+        assert_eq!(world.touch(), Some(Touch::Over(None)));
+        world.touched(&Touch::Over(None), 61_000);
+        assert!(!minds(&world, AWAY), "there was only its shadow");
+        assert_eq!(world.frame(AWAY, 61_000), at(64_000), "it stays for a moment more");
+        world.frame(AWAY, 64_400);
+        assert_eq!(world.windows_at(DRAWINGS).len(), 0);
     }
 }

@@ -349,6 +349,7 @@ fn inside(area: Rect, room: Rect) -> Rect {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::life::Life;
     use crate::shape::Tool;
 
     const DISPLAY: Rect = Rect::new(0.0, 0.0, 1512.0, 982.0);
