@@ -1321,8 +1321,7 @@ async fn where_the_app_puts_nothing_back_nothing_opens_before_their_end() {
     );
 }
 
-/// The list knows the search of an app. By the turn of the line something else may be in its place, or
-/// nobody can say.
+/// The list knows a note. By the turn of the line something else may be in its place, or nobody can say.
 #[tokio::test(start_paused = true)]
 async fn while_they_talk_counts_what_is_there_in_the_turn_of_a_line() {
     let in_notes = |role: &str, title: &str| {
@@ -1331,19 +1330,18 @@ async fn while_they_talk_counts_what_is_there_in_the_turn_of_a_line() {
             ..element(role, title)
         })
     };
-    let (search, note) = (in_notes("AXSearchField", "Search"), in_notes("AXTextArea", "Note"));
-    let delete = in_notes("AXButton", "Delete");
+    let (note, delete) = (in_notes("AXTextArea", "Note"), in_notes("AXButton", "Delete"));
     for (text, by_now, goes) in [
         ("scroll 40 40 down", Some(&note), true),
         ("scroll 40 40 down", Some(&delete), false),
         ("scroll 40 40 down", None, false),
         // Of a field that only gets the keys the list is enough, unless something else is there.
-        ("press #1", Some(&search), true),
+        ("press #1", Some(&note), true),
         ("press #1", None, true),
         ("press #1", Some(&delete), false),
         // Whatever is there.
-        ("type #1 \"milk\"", Some(&search), false),
-        ("type \"milk\"", Some(&search), false),
+        ("type #1 \"milk\"", Some(&note), false),
+        ("type \"milk\"", Some(&note), false),
     ] {
         let world = World::new(settings());
         world.user.still_talks.set(true);
@@ -1353,8 +1351,8 @@ async fn while_they_talk_counts_what_is_there_in_the_turn_of_a_line() {
         };
         let (runner, frame) = (world.runner(), world.ring.newest().unwrap());
         let work = async {
-            shows(Some(&search));
-            let step = runner.plan(line_on(text, &search), &frame, Marks::at(0.0, 0.0));
+            shows(Some(&note));
+            let step = runner.plan(line_on(text, &note), &frame, Marks::at(0.0, 0.0));
             shows(by_now);
             runner.run(step, &frame).await;
         };

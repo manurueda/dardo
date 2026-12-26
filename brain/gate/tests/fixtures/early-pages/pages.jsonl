@@ -462,3 +462,4 @@
 {"address": "https://chat.google.com/", "shows": false, "why": "the last chat can come up there and count as read"}
 {"address": "https://messages.google.com/", "shows": false, "why": "the last chat can come up there and count as read"}
 {"address": "https://teams.microsoft.com/", "shows": false, "why": "the last chat can come up there and count as read"}
+{"address": "https://maps.google.com/?q=night+train+station", "shows": true, "why": "the old way to write a search on the map"}
