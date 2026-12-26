@@ -7,10 +7,13 @@ use url::Url;
 
 /// How names end in a network at home or at work, and those that stand for this computer or for nothing.
 const NEAR: &str = "local localhost localdomain internal intranet lan home corp private test invalid onion home.arpa";
-/// Names of the open net that lead to the user's own computer, into a network or to a router, and what is below them.
+/// Names of the open net that lead to the user's own computer, into a network or to a router, and what is below them. The
+/// seven in the last row have a certificate of their own, so not even the browser would stop there.
 const LEADS_IN: &str = "nip.io sslip.io xip.io localtest.me lvh.me vcap.me lacolhost.com ts.net ngrok.io ngrok.app \
-     ngrok-free.app ngrok.dev trycloudflare.com loca.lt serveo.net fritz.box easy.box speedport.ip my.router \
-     routerlogin.net routerlogin.com tplinkwifi.net tplinkmodem.net miwifi.com";
+     ngrok-free.app ngrok.dev ngrok-free.dev trycloudflare.com loca.lt serveo.net lhr.life localhost.run bore.pub \
+     pagekite.me fritz.box easy.box speedport.ip my.router routerlogin.net routerlogin.com tplinkwifi.net \
+     tplinkmodem.net miwifi.com \
+     plex.direct ui.direct quickconnect.to myfritz.net synology.me duckdns.org nabu.casa";
 
 /// The page of the open net that this address is. It takes the text, because `Url` mends what is wrong in one, and then
 /// nobody can see it any more. `None`: it is another one, or not just what stands there.
@@ -68,14 +71,27 @@ fn is_of_the_open_net(host: &str) -> bool {
         |part: &str| part.is_empty() || part.starts_with('-') || part.ends_with('-') || part.starts_with("xn--");
     let is_plain = host.split('.').all(|part| !is_odd(part) && part.bytes().all(is_sign));
     let ends_in_letters = |(_, last): (&str, &str)| last.bytes().all(|b| b.is_ascii_lowercase());
+    let is_near = is_in(NEAR, host) || is_in(LEADS_IN, host);
+    is_plain && host.rsplit_once('.').is_some_and(ends_in_letters) && !is_near
+}
+
+/// How the name of a site ends that is not below another one: `org`, `co.uk`. Of `github.io` it is false, where each name
+/// belongs to somebody else.
+pub(super) fn is_an_ending(ending: &str) -> bool {
+    const KINDS: &str = "ac co com edu go gob gov ne net or org";
+    match ending.split_once('.') {
+        None => true,
+        Some((kind, country)) => country.len() == 2 && KINDS.split(' ').any(|one| one == kind),
+    }
+}
+
+/// It is one of these, or below one. `names`: with a space between them.
+pub(super) fn is_in(names: &str, host: &str) -> bool {
     let is_or_is_below = |name: &str| {
         host.strip_suffix(name)
             .is_some_and(|rest| rest.is_empty() || rest.ends_with('.'))
     };
-    let is_near = [NEAR, LEADS_IN]
-        .iter()
-        .any(|names| names.split(' ').any(is_or_is_below));
-    is_plain && host.rsplit_once('.').is_some_and(ends_in_letters) && !is_near
+    names.split(' ').any(is_or_is_below)
 }
 
 #[cfg(test)]
@@ -159,6 +175,11 @@ mod tests {
         ] {
             assert_eq!(public(&format!("https://{near}/")), None, "{near}");
         }
+        for name in [NEAR, LEADS_IN].iter().flat_map(|names| names.split(' ')) {
+            for near in [name.to_owned(), format!("trains.{name}")] {
+                assert_eq!(public(&format!("https://{near}/")), None, "{near}");
+            }
+        }
         for far in [
             "alan.example",
             "plan.org",
@@ -166,8 +187,20 @@ mod tests {
             "lan.example.org",
             "its.net",
             "example.arpa",
+            "complex.direct",
+            "plex.direct.example.org",
         ] {
             assert!(public(&format!("https://{far}/")).is_some(), "{far}");
+        }
+    }
+
+    #[test]
+    fn an_ending_has_no_site_in_it() {
+        for ending in ["org", "example", "co.uk", "com.br", "co.jp"] {
+            assert!(is_an_ending(ending), "{ending}");
+        }
+        for more in ["example.org", "github.io", "co.example", "co.uk.example", "trains.de"] {
+            assert!(!is_an_ending(more), "{more}");
         }
     }
 

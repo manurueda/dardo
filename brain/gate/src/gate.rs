@@ -467,11 +467,13 @@ impl Gate {
     fn waits(&self, cmd: &Command, verdict: &Verdict) -> Option<Why> {
         let (app, held) = (self.user.app(), self.down(&BTreeSet::new()));
         let before = self.keyboard.early(self.user.order());
+        let asked = self.user.asked_for();
         let seen = Seen {
             on: &verdict.lands_on,
             app: app.as_deref(),
             held: &held,
             before: &before,
+            said: asked.said(),
         };
         let early = match self.user.grows() {
             true => early::of_growing(cmd, &seen),

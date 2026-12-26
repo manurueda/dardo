@@ -1321,34 +1321,29 @@ async fn where_the_app_puts_nothing_back_nothing_opens_before_their_end() {
     );
 }
 
-/// The list knows an empty note. By the turn of the line something else may be in its place, or
-/// words in it, or nobody can say.
+/// The list knows the search of an app. By the turn of the line something else may be in its place, or
+/// nobody can say.
 #[tokio::test(start_paused = true)]
 async fn while_they_talk_counts_what_is_there_in_the_turn_of_a_line() {
-    let in_notes = |role: &str, title: &str, value: &str| {
+    let in_notes = |role: &str, title: &str| {
         Arc::new(Element {
             app: "com.apple.Notes".into(),
-            value: value.into(),
             ..element(role, title)
         })
     };
-    let (empty, written) = (
-        in_notes("AXTextArea", "Note", ""),
-        in_notes("AXTextArea", "Note", "bread"),
-    );
-    let delete = in_notes("AXButton", "Delete", "");
+    let (search, note) = (in_notes("AXSearchField", "Search"), in_notes("AXTextArea", "Note"));
+    let delete = in_notes("AXButton", "Delete");
     for (text, by_now, goes) in [
-        ("type #1 \"milk\"", Some(&empty), true),
-        ("type #1 \"milk\"", Some(&written), false),
-        ("type #1 \"milk\"", Some(&delete), false),
-        ("type #1 \"milk\"", None, false),
-        ("type \"milk\"", Some(&empty), true),
-        ("type \"milk\"", Some(&written), false),
-        ("type \"milk\"", None, false),
+        ("scroll 40 40 down", Some(&note), true),
+        ("scroll 40 40 down", Some(&delete), false),
+        ("scroll 40 40 down", None, false),
         // Of a field that only gets the keys the list is enough, unless something else is there.
-        ("press #1", Some(&empty), true),
+        ("press #1", Some(&search), true),
         ("press #1", None, true),
         ("press #1", Some(&delete), false),
+        // Whatever is there.
+        ("type #1 \"milk\"", Some(&search), false),
+        ("type \"milk\"", Some(&search), false),
     ] {
         let world = World::new(settings());
         world.user.still_talks.set(true);
@@ -1358,8 +1353,8 @@ async fn while_they_talk_counts_what_is_there_in_the_turn_of_a_line() {
         };
         let (runner, frame) = (world.runner(), world.ring.newest().unwrap());
         let work = async {
-            shows(Some(&empty));
-            let step = runner.plan(line_on(text, &empty), &frame, Marks::at(0.0, 0.0));
+            shows(Some(&search));
+            let step = runner.plan(line_on(text, &search), &frame, Marks::at(0.0, 0.0));
             shows(by_now);
             runner.run(step, &frame).await;
         };
@@ -1502,6 +1497,7 @@ async fn before_their_end_nothing_gets_past_the_gate_and_the_rule() {
                 app: None,
                 held: &Held::default(),
                 before: &[],
+                said: "",
             };
             let may = matches!(of_line(&cmd, &seen), Early::Yes(_));
             let (_, as_ever) = reaches_the_app(text, &listed, false).await;

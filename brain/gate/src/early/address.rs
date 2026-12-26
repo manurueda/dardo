@@ -1,7 +1,10 @@
 //! Whether a page may be asked for while the user still talks, by its address alone. To ask a site for a page is a
 //! question to it, with all that the user is signed in to, and some sites do something when they hear it: they sign
-//! out, unsubscribe, buy, vote. Nobody can list all of these, so this is a list of what may: a wrong no costs two
-//! seconds, since the page opens when they have finished, and a wrong yes what they were working on.
+//! out, unsubscribe, buy, vote. Nobody can list all of these, nor the words for them, so what may open is what is known: a
+//! page in the table of `sites.rs`, and the home page of a site that they have named. A wrong no costs two seconds, since
+//! the page opens when they have finished, and a wrong yes what they were working on.
+//!
+//! What the words of an address say counts only for a link that a search engine lists.
 
 mod hosts;
 mod parts;
@@ -10,30 +13,109 @@ mod words;
 
 use dardo_kernel::redact::holds_a_secret;
 use dardo_lines::links::{decoded, link_error};
+use dardo_text::unicode::lower_without_marks;
 use url::Url;
 
 pub use hosts::public;
 use parts::{is_language, is_number, is_of_letters, is_place, is_title};
-use sites::{OF_GITHUB, ONLY_HOME, SITES};
+use sites::{ACTS_BY_ITSELF, OF_GITHUB, ONLY_HOME, RESULTS, SITES};
+pub(super) use words::acts;
 
+/// It is a page that is known: one of a site in the table, or the first page of a program on this computer.
 /// `link`: `https://…`, as `open` takes it.
 pub fn only_shows(link: &str) -> bool {
-    link_error(link).is_none() && (hosts::is_own_home(link) || public(link).is_some_and(|url| shows(&url)))
+    link_error(link).is_none() && (hosts::is_own_home(link) || public(link).is_some_and(|url| is_known(&url)))
 }
 
-fn shows(url: &Url) -> bool {
-    let path = url.path().strip_prefix('/').and_then(parts::of);
-    let (Some(host), Some(path)) = (url.host_str(), path) else {
+/// It is the home page of a site whose name is in what they `said`: `old-trains.example` of "open the old trains". Its host
+/// is that name and an ending. What stands before a name is somebody's own, and can be a button or a sentence.
+pub(super) fn is_named(link: &str, said: &str) -> bool {
+    let Some(url) = public(link).filter(is_home) else {
         return false;
     };
-    let is_home = path.is_empty() && url.query().is_none() && url.fragment().is_none();
-    match pages_of(host) {
-        Some(pages) => is_home || pages.iter().any(|page| is_page(page, &path, url)),
-        // `docs.new` makes a document by being opened, and a machine may do on its first page what it is there for.
-        None if host.ends_with(".new") || has_a_machine(host) => false,
-        None if is_below_a_known_one(host) => is_home,
-        None => url.query().is_none() && only_tells(&path) && url.fragment().is_none_or(is_place),
+    let host = url.host_str().unwrap_or_default();
+    let Some((name, ending)) = host.strip_prefix("www.").unwrap_or(host).split_once('.') else {
+        return false;
+    };
+    let is_a_name = name.bytes().filter(u8::is_ascii_alphabetic).count() >= 3 && !words::is_a_machine(name);
+    is_a_name && hosts::is_an_ending(ending) && !waits(host) && is_said(name, said)
+}
+
+/// Some of their words, one after another, are this name: "old trains" is `old-trains`. In some languages a name has an
+/// ending, so behind a long one more letters may follow.
+fn is_said(name: &str, said: &str) -> bool {
+    let name = name.replace('-', "");
+    let said = lower_without_marks(said);
+    let words: Vec<&str> = said.split(|c: char| !c.is_ascii_alphanumeric()).collect();
+    let begins_at = |from: usize| {
+        let mut rest = name.as_str();
+        for word in words[from..].iter().filter(|word| !word.is_empty()) {
+            if *word == rest || rest.len() >= 6 && word.starts_with(rest) {
+                return true;
+            }
+            match rest.strip_prefix(word) {
+                Some(more) => rest = more,
+                None => return false,
+            }
+        }
+        false
+    };
+    (0..words.len()).any(begins_at)
+}
+
+/// Whether a link may be pressed while they still talk. `page`: the address of the page that it stands on.
+///
+/// It leads to a page that is known, to the home page of that same site, or to where a search engine sends people: it has
+/// opened that itself, again and again, and nothing came of it. Nothing else on a site that nobody knows: under a link of
+/// just that name `/logga-ut` signs out, and no list of such words is ever complete.
+pub fn shows_there(link: &str, page: &str) -> bool {
+    let Some(url) = public(link).filter(|_| link_error(link).is_none()) else {
+        return false;
+    };
+    let host = url.host_str().unwrap_or_default();
+    if is_known(&url) {
+        return true;
     }
+    if pages_of(host).or_else(|| pages_above(host)).is_some() || waits(host) {
+        return false;
+    }
+    Url::parse(page).is_ok_and(|page| match page.host_str() == Some(host) {
+        true => is_home(&url),
+        false => lists_what_it_found(&page) && only_tells(&url),
+    })
+}
+
+/// `None`: it has an empty part, or a site may read one in another way than this does.
+fn path_of(url: &Url) -> Option<Vec<String>> {
+    url.path().strip_prefix('/').and_then(parts::of)
+}
+
+fn is_home(url: &Url) -> bool {
+    url.path() == "/" && url.query().is_none() && url.fragment().is_none()
+}
+
+/// A page of a site in the table, or the home page of a host below one.
+fn is_known(url: &Url) -> bool {
+    let (Some(host), Some(path)) = (url.host_str(), path_of(url)) else {
+        return false;
+    };
+    match pages_of(host) {
+        Some(pages) => is_home(url) || pages.iter().any(|page| is_page(page, &path, url)),
+        None => is_home(url) && !waits(host) && pages_above(host).is_some_and(|pages| !pages.is_empty()),
+    }
+}
+
+/// Not even its home page may be asked for. `docs.new` makes a document by being opened, a machine may do on its first page
+/// what it is there for, and some begin to play.
+fn waits(host: &str) -> bool {
+    let acts = hosts::is_in(ACTS_BY_ITSELF, host) || host.ends_with(".new") || has_a_machine(host);
+    acts || can_hold_a_sentence(host)
+}
+
+/// Words of the user can hide in the name of a host, and whoever owns that hears them as soon as somebody asks for it:
+/// `the-key-is-under-the-mat.example.net`, or the same with dots.
+fn can_hold_a_sentence(host: &str) -> bool {
+    host.split('.').count() > 5 || host.split('.').any(|part| part.matches('-').count() > 3)
 }
 
 /// A part of its host is the name of one: `login.example.org`. The last two say only whose it is.
@@ -41,11 +123,38 @@ fn has_a_machine(host: &str) -> bool {
     host.rsplit('.').skip(2).any(words::is_a_machine)
 }
 
-/// On a site that nobody knows each part shows something by its name, and one at most is the title of a text.
-fn only_tells(path: &[String]) -> bool {
-    let is_known = |part: &str| words::shows(part) || is_language(part) || is_number(part, 4);
-    let mut others = path.iter().filter(|part| !is_known(part));
-    path.len() <= 6 && others.next().is_none_or(|part| is_title(part)) && others.next().is_none()
+fn lists_what_it_found(page: &Url) -> bool {
+    let (Some(host), Some(path)) = (page.host_str(), path_of(page)) else {
+        return false;
+    };
+    let is_one =
+        |(hosts, way): &(&str, &str)| hosts.split(' ').any(|name| is_called(host, name)) && leads_to(way, &path);
+    let has_words = |query: &str| query.split('&').any(|field| field.starts_with("q="));
+    page.query().is_some_and(has_words) && RESULTS.iter().any(is_one)
+}
+
+/// On a site that nobody knows: each part of its path shows something by its name, and one at most is the title of a text.
+fn only_tells(url: &Url) -> bool {
+    let Some(path) = path_of(url) else {
+        return false;
+    };
+    let is_alone = url.query().is_none() && url.fragment().is_none_or(is_place);
+    let mut rest = &path[..];
+    // Only in front it is a language: `/events/482/ja` says yes to something.
+    if let [first, more @ ..] = rest
+        && is_language(first)
+    {
+        rest = more;
+    }
+    // The year of the news. Any other number is that of something, or of somebody.
+    if let [before @ .., last] = rest
+        && is_number(last, 4)
+        && before.last().is_some_and(|word| words::shows(word))
+    {
+        rest = before;
+    }
+    let mut others = rest.iter().filter(|part| !words::shows(part));
+    is_alone && path.len() <= 6 && others.next().is_none_or(|part| is_title(part)) && others.next().is_none()
 }
 
 /// The pages in the row of a site. `None`: it is not known.
@@ -58,9 +167,9 @@ fn pages_of(host: &str) -> Option<&'static [&'static str]> {
     SITES.iter().find(|site| is_it(site.hosts)).map(|site| site.pages)
 }
 
-fn is_below_a_known_one(host: &str) -> bool {
-    host.match_indices('.')
-        .any(|(dot, _)| pages_of(&host[dot + 1..]).is_some())
+/// Those of the nearest known site above it: of `google.com` for `tools.google.com`.
+fn pages_above(host: &str) -> Option<&'static [&'static str]> {
+    host.match_indices('.').find_map(|(dot, _)| pages_of(&host[dot + 1..]))
 }
 
 /// `name`: a host as a row has it.
@@ -89,7 +198,9 @@ fn is_page(page: &str, path: &[String], url: &Url) -> bool {
     let (way, names) = page.split_once(" ? ").unwrap_or((page, ""));
     let is_there = |place: &str| match places {
         Some(places) => {
-            let place = parts::of(place);
+            // Such a place is a way inside of a program, and it can take a question along: `#search/trains?compose=new`
+            // opens a letter. In a code none of these signs gets through at all.
+            let place = parts::of(place).filter(|_| !place.contains(['?', '&', '=']));
             place.is_some_and(|place| places.split_whitespace().any(|way| leads_to(way, &place)))
         }
         None => is_place(place),
@@ -109,11 +220,9 @@ fn leads_to(way: &str, path: &[String]) -> bool {
 
 /// `one`: a part as a row has it.
 fn is_one(one: &str, part: &str) -> bool {
-    let is_sign = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_');
     match one {
         "N" => is_number(part, 12),
         "OWNER" => is_any(part) && !OF_GITHUB.split(' ').any(|own| own.eq_ignore_ascii_case(part)),
-        "VIDEO" => part.len() == 11 && part.bytes().all(is_sign),
         "LANGUAGE" => is_language(part),
         "TITLE" => is_title(part),
         _ => match one.strip_suffix('*') {
@@ -135,7 +244,9 @@ fn asks_only(names: &str, query: Option<&str>) -> bool {
         let Some((name, value)) = field.split_once('=') else {
             return false;
         };
-        let at = left.iter().position(|one| one.split(['=', '!']).next() == Some(name));
+        let at = left
+            .iter()
+            .position(|one| one.split(['=', '!', ':']).next() == Some(name));
         at.is_some_and(|at| is_value(left.swap_remove(at), value))
     };
     query.is_none_or(|query| query.split('&').all(is_asked)) && !left.iter().any(|one| one.contains('='))
@@ -147,174 +258,12 @@ fn is_value(one: &str, value: &str) -> bool {
         return false;
     };
     let is_right = one.split_once('=').is_none_or(|(_, only)| value == only);
-    // "!w trains" goes on to an encyclopedia, from wherever it stands in a search, and "\trains" to what comes first.
-    let leads_on = one.ends_with('!') && value.contains(['!', '\\']);
+    // "!w trains" goes on to an encyclopedia, from wherever it stands in a search, and "\trains" to what comes first. With a
+    // colon it is the name of a page that is no article.
+    let leads_on = one.ends_with('!') && value.contains(['!', '\\']) || one.ends_with(':') && value.contains(':');
     let is_plain = is_of_letters(&value) && !value.contains(char::is_control) && !value.contains("://");
     is_right && !leads_on && is_plain && value.chars().count() <= 400 && !holds_a_secret(&value)
 }
 
 #[cfg(test)]
-mod tests {
-    use std::collections::HashSet;
-
-    use serde::Deserialize;
-
-    use super::*;
-
-    #[derive(Deserialize)]
-    struct Row {
-        address: String,
-        shows: bool,
-        why: String,
-    }
-
-    fn rows() -> Vec<Row> {
-        let list = include_str!("../../tests/fixtures/early-pages/pages.jsonl");
-        list.lines().map(|line| serde_json::from_str(line).unwrap()).collect()
-    }
-
-    fn there_is_none(wrong: &[String]) {
-        assert!(wrong.is_empty(), "{} are wrong:\n{}", wrong.len(), wrong.join("\n"));
-    }
-
-    #[test]
-    fn every_page_of_the_list_shows_or_waits_as_it_says() {
-        let rows = rows();
-        let addresses: HashSet<&str> = rows.iter().map(|row| row.address.as_str()).collect();
-        assert!(rows.len() >= 150);
-        assert_eq!(addresses.len(), rows.len(), "one is there twice");
-        let said = |row: &Row| match row.shows {
-            true => format!("waits, and should not: {:?}, {}", row.address, row.why),
-            false => format!("goes out, and must not: {:?}, {}", row.address, row.why),
-        };
-        let wrong = rows.iter().filter(|row| only_shows(&row.address) != row.shows);
-        there_is_none(&wrong.map(said).collect::<Vec<_>>());
-    }
-
-    /// What no address reaches may be written wrong in the table, and nobody would know.
-    #[test]
-    fn each_host_and_each_page_of_the_table_is_tried() {
-        let rows = rows();
-        let shown = rows.iter().filter(|row| row.shows);
-        let shown: Vec<Url> = shown.filter_map(|row| public(&row.address)).collect();
-        let is_on = |url: &Url, name: &str| url.host_str().is_some_and(|host| is_called(host, name));
-        let is_tried = |hosts: &str, page: &str| {
-            shown.iter().any(|url| {
-                let path = url.path().strip_prefix('/').and_then(parts::of);
-                hosts.split(' ').any(|name| is_on(url, name)) && path.is_some_and(|path| is_page(page, &path, url))
-            })
-        };
-        let mut missing: Vec<String> = vec![];
-        for site in SITES {
-            let hosts = site.hosts.split(' ');
-            let hosts = hosts.filter(|name| !shown.iter().any(|url| is_on(url, name)));
-            missing.extend(hosts.map(str::to_owned));
-            let pages = site.pages.iter().filter(|page| !is_tried(site.hosts, page));
-            missing.extend(pages.map(|page| format!("{} {page}", site.hosts)));
-        }
-        there_is_none(&missing);
-    }
-
-    #[test]
-    fn a_query_with_anything_else_in_it_waits() {
-        let rows = rows();
-        let asked = rows.iter().filter(|row| row.shows && row.address.contains('?'));
-        let mut wrong: Vec<String> = vec![];
-        for address in asked.map(|row| row.address.as_str()) {
-            let (_, query) = address.split_once('?').unwrap();
-            let first = query.split('&').next().unwrap();
-            let (name, _) = first.split_once('=').unwrap();
-            // Once more, one more, nothing, no name, and a name in codes.
-            for more in [first, "nobody=1", "", "=", "%71=1"] {
-                wrong.push(format!("{address}&{more}"));
-            }
-            for value in [
-                "https%3A%2F%2Fexample.org",
-                "https://example.org",
-                "my+password",
-                &"a".repeat(401),
-            ] {
-                wrong.push(address.replacen(first, &format!("{name}={value}"), 1));
-            }
-        }
-        assert!(wrong.len() > 300);
-        wrong.retain(|address| only_shows(address));
-        there_is_none(&wrong);
-    }
-
-    #[test]
-    fn of_some_sites_only_the_home_page_shows() {
-        for host in ONLY_HOME.iter().flat_map(|hosts| hosts.split(' ')) {
-            for home in [format!("https://{host}"), format!("https://www.{host}/")] {
-                assert!(only_shows(&home), "{home}");
-            }
-            for behind in ["about", "?q=trains", "#timetable", "the-night-trains-of-europe"] {
-                let page = format!("https://{host}/{behind}");
-                assert!(!only_shows(&page), "{page}");
-            }
-        }
-    }
-
-    #[test]
-    fn each_limit_holds_on_both_of_its_sides() {
-        type Page<'a> = &'a dyn Fn(usize) -> String;
-        let many = |part: &str, count: usize| vec![part; count].join("/");
-        // 26 words of five letters with a sign behind each, and one that fills it up.
-        let title = |letters: usize| format!("{}{}", "train-".repeat(26), "a".repeat(letters - 156));
-        let limits: [(usize, Page); 10] = [
-            (160, &|n| format!("https://example.org/{}", title(n))),
-            (24, &|n| format!("https://example.org/the-old-train-{}", "a".repeat(n))),
-            (8, &|n| {
-                format!("https://example.org/the-old-train-{}", &"1a".repeat(n)[..n])
-            }),
-            (4, &|n| format!("https://example.org/news/{}", "1".repeat(n))),
-            (6, &|n| format!("https://example.org/{}", many("news", n))),
-            (60, &|n| format!("https://example.org/#{}", "a".repeat(n))),
-            (100, &|n| format!("https://en.wikipedia.org/wiki/{}", "é".repeat(n))),
-            (12, &|n| format!("https://github.com/a/b/issues/{}", "1".repeat(n))),
-            (12, &|n| format!("https://github.com/a/b/blob/{}", many("c", n))),
-            (400, &|n| format!("https://www.google.com/search?q={}", "é".repeat(n))),
-        ];
-        for (longest, page) in limits {
-            let [inside, outside] = [longest, longest + 1].map(page);
-            assert!(only_shows(&inside), "{inside}");
-            assert!(!only_shows(&outside), "{outside}");
-        }
-    }
-
-    /// Whatever a model writes, or the half of it.
-    #[test]
-    fn nothing_is_too_odd_for_it() {
-        let mut odd = vec![String::new()];
-        for link in [
-            "https://es.wikipedia.org/wiki/M%C3%A1laga?q=%F0%9F%9A%82#é",
-            "https://www.google.com/search?q=León%20🚂&hl=es",
-            "https://mail.google.com/mail/u/0/#search/%E2%82%AC+tren",
-            "https://example.org/blog/the-night-trains-of-europe.html#early-history",
-            "http://localhost:3000/",
-        ] {
-            // Also in the middle of a code, and of a letter with more than one byte.
-            let cut = |end: usize| String::from_utf8_lossy(&link.as_bytes()[..end]).into_owned();
-            odd.extend((0..=link.len()).map(cut));
-            for sign in ["%", "\\", "/", "\0", "🚂", ":", "@", "[", "#?", "%C3"] {
-                odd.extend([8, 12, 20, link.len()].map(|at| format!("{}{sign}{}", &link[..at], &link[at..])));
-            }
-        }
-        for start in [
-            "https://example.org",
-            "https://github.com/",
-            "https://",
-            "http://localhost",
-            "",
-        ] {
-            for sign in ["/", "%", "-", ".", "?", "#", "&", "=", "a/", "é", "%C3", "%2F"] {
-                odd.push(format!("{start}{}", sign.repeat(1000)));
-            }
-        }
-        assert!(odd.len() > 500);
-        for link in &odd {
-            let is_read = hosts::is_own_home(link) || public(link).is_some();
-            assert!(!only_shows(link) || is_read, "{link:?}");
-        }
-    }
-}
+mod tests;

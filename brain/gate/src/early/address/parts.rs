@@ -45,7 +45,7 @@ pub(super) fn is_language(part: &str) -> bool {
 }
 
 /// `the-night-trains-of-europe.html`: who calls a page so has written something to read. No word in it acts, and none
-/// may be a key or the number of something.
+/// may be a key, a code of letters and digits, or the number of something. Such a code says who came.
 pub(super) fn is_title(part: &str) -> bool {
     let title = part
         .strip_suffix(".html")
@@ -54,9 +54,9 @@ pub(super) fn is_title(part: &str) -> bool {
     let between = if title.contains('_') { '_' } else { '-' };
     let words: Vec<&str> = title.split(between).collect();
     let has_a_digit = |word: &str| word.bytes().any(|b| b.is_ascii_digit());
-    let is_word = |word: &str| {
-        let longest = if has_a_digit(word) { 8 } else { 24 };
-        (1..=longest).contains(&word.len()) && word.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+    let is_word = |word: &str| match has_a_digit(word) {
+        true => word.len() <= 8 && word.bytes().all(|b| b.is_ascii_digit()),
+        false => (1..=24).contains(&word.len()) && word.bytes().all(|b| b.is_ascii_lowercase()),
     };
     title.len() <= 160
         && words.len() >= 4
@@ -161,6 +161,7 @@ mod tests {
             "the-night-trains-of-europe.html.html",
             "the-night-trains-of-europe.pdf",
             "12-26-2026-old-trains",
+            "the-night-train-is-back-8f3k",
             "the-night-train-8f3a2b9c1",
             "the-night-train-123456789",
             "the-way-to-pay-for-a-train",

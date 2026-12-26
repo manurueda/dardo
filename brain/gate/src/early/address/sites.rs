@@ -4,7 +4,8 @@
 //!
 //! Whoever adds a site writes one row, its hosts and then its pages, and an address for each page in
 //! `tests/fixtures/early-pages`. A page belongs here only if it does nothing by being asked for, also for somebody who
-//! is signed in, and also a second time.
+//! is signed in, and also a second time. A list of what is new for them does something: what is on it is no longer new
+//! after that. And so does a page that begins to play: they still talk, and the microphone hears it as well.
 //!
 //! Hosts have a space between them. `[www.]` is there or not, `a.com|co.uk` is `a.com` and `a.co.uk`, `*` is any one
 //! part, and `WIKI` one of 2 to 12 letters or hyphens, as the languages of an encyclopedia have it.
@@ -13,25 +14,38 @@
 //! - `a|b` is one of these words, and `N` a number of 12 digits at most.
 //! - `*` is any one part of 100 letters at most, `@*` one that begins so, and `**` is all that follows, 12 parts at
 //!   most. No colon is in them.
-//! - `LANGUAGE` and `TITLE` are as on a site that nobody knows, `VIDEO` is one of eleven signs, and `OWNER` is nothing
-//!   that GitHub uses itself.
+//! - `LANGUAGE` and `TITLE` are as on a site that nobody knows, and `OWNER` is nothing that GitHub uses itself.
 //!
 //! In the query only the `names` may stand, each once, with a value of 400 letters at most that holds no address and no
-//! secret. `view=cm` has to be there, and just so. The value of `q!` must not lead on to another site.
+//! secret. `view=cm` has to be there, and just so. The value of `q!` must not lead on to another site, and that of
+//! `search:` has no colon in it.
 //!
 //! Behind the page there may be a place as on a site that nobody knows. With a `#` in the row only its own `places` may
-//! be there, or none.
+//! be there, or none, and no question behind them.
 
 pub(super) struct Site {
     pub hosts: &'static str,
     pub pages: &'static [&'static str],
 }
 
+/// Only the countries where that name is its own: in India it is `google.co.in`.
+const GOOGLE: &str = "[www.]google.com|es|de|fr|it|nl|pl|se|be|ie|at|ch|ca|com.mx|com.br|com.ar|com.au|com.tr|co.uk|co.jp|\
+     ae|pt|gr|com.vn|co.kr|com.tw|com.hk";
+const DUCKDUCKGO: &str = "duckduckgo.com";
+const BING: &str = "[www.]bing.com";
+const OTHER_ENGINES: &str = "www.ecosia.org search.brave.com kagi.com";
+
+/// Where a search engine lists what it has found: its hosts, and the path of that page. What was looked for is its `q`.
+pub(super) const RESULTS: [(&str, &str); 4] = [
+    (GOOGLE, "/search"),
+    (DUCKDUCKGO, "/"),
+    (BING, "/search"),
+    (OTHER_ENGINES, "/search"),
+];
+
 pub(super) const SITES: &[Site] = &[
     Site {
-        // Only the countries where that name is its own: in India it is `google.co.in`.
-        hosts: "[www.]google.com|es|de|fr|it|nl|pl|se|be|ie|at|ch|ca|com.mx|com.br|com.ar|com.au|com.tr|co.uk|co.jp|ae|pt|\
-                gr|com.vn|co.kr|com.tw|com.hk",
+        hosts: GOOGLE,
         pages: &[
             // Never `btnI`: it goes to whatever comes first.
             "/search ? q hl gl tbm udm num start",
@@ -44,6 +58,11 @@ pub(super) const SITES: &[Site] = &[
             "/travel/flights ? q hl",
             "/travel/hotels ? q hl",
         ],
+    },
+    Site {
+        // The old way to write a search on the map.
+        hosts: "maps.google.com",
+        pages: &["/ ? q"],
     },
     Site {
         hosts: "news.google.com",
@@ -95,39 +114,33 @@ pub(super) const SITES: &[Site] = &[
         ],
     },
     Site {
+        // Never `/watch` and `/playlist`, nor the first page of a channel: a film begins there.
         hosts: "[www.]youtube.com m.youtube.com",
         pages: &[
             "/results ? search_query sp",
-            "/watch ? v t list index",
-            "/playlist ? list",
             "/feed/subscriptions|history|trending|you",
-            "/@*",
             "/@*/videos",
         ],
-    },
-    Site {
-        hosts: "youtu.be",
-        pages: &["/VIDEO ? t"],
     },
     Site {
         hosts: "music.youtube.com",
         pages: &["/search ? q"],
     },
     Site {
-        // What is no article has a colon in its name: `Special:UserLogout`.
+        // What is no article has a colon in its name: `Special:UserLogout`. A search for that name goes straight there.
         hosts: "WIKI.wikipedia.org|wiktionary.org",
-        pages: &["/wiki/*", "/w/index.php ? search"],
+        pages: &["/wiki/*", "/w/index.php ? search:"],
     },
     Site {
-        hosts: "duckduckgo.com",
+        hosts: DUCKDUCKGO,
         pages: &["/ ? q! ia iax kl"],
     },
     Site {
-        hosts: "[www.]bing.com",
+        hosts: BING,
         pages: &["/search ? q", "/images|news|videos/search ? q"],
     },
     Site {
-        hosts: "www.ecosia.org search.brave.com kagi.com",
+        hosts: OTHER_ENGINES,
         pages: &["/search|images|news ? q!"],
     },
     Site {
@@ -154,7 +167,7 @@ pub(super) const SITES: &[Site] = &[
         pages: &[
             "/search ? q type",
             "/notifications|issues|pulls|explore|trending",
-            "/OWNER",
+            "/OWNER ? tab",
             "/OWNER/* ? tab",
             "/OWNER/*/issues|pulls|actions|releases|tags|branches|commits|wiki|discussions|projects|security|pulse|graphs \
              ? q page",
@@ -197,16 +210,14 @@ pub(super) const SITES: &[Site] = &[
         pages: &["/ ? q query"],
     },
     Site {
+        // Never `/notifications`: all that is new there counts as seen then, and nobody can say afterwards what was.
         hosts: "x.com twitter.com",
-        pages: &["/home|explore|notifications", "/search ? q f src"],
+        pages: &["/home|explore", "/search ? q f src"],
     },
     Site {
-        // Never `/in/…`: the other one sees who looked.
-        hosts: "www.linkedin.com",
-        pages: &[
-            "/feed|jobs|notifications",
-            "/search/results/all|people|companies ? keywords",
-        ],
+        // The same here, and never `/in/…`: the other one sees who looked.
+        hosts: "[www.]linkedin.com",
+        pages: &["/feed|jobs", "/search/results/all|people|companies ? keywords"],
     },
     Site {
         hosts: "open.spotify.com",
@@ -240,7 +251,7 @@ pub(super) const SITES: &[Site] = &[
     },
 ];
 
-/// Of these only the home page, with `www.` in front or without it.
+/// Of these only the home page, with `www.` in front or without it, and nothing below them: `ana.t.me` is a chat.
 pub(super) const ONLY_HOME: &[&str] = &[
     // A question in the address is sent at once.
     "chatgpt.com gemini.google.com perplexity.ai copilot.microsoft.com grok.com",
@@ -253,7 +264,9 @@ pub(super) const ONLY_HOME: &[&str] = &[
     // It signs in and out.
     "accounts.google.com login.microsoftonline.com appleid.apple.com",
     // Others may see who looked.
-    "instagram.com facebook.com tiktok.com",
+    "instagram.com facebook.com",
+    // A film begins to play.
+    "youtu.be",
     // To ask for it starts something.
     "hooks.slack.com hooks.zapier.com maker.ifttt.com webhook.site",
     // It books and pays.
@@ -261,6 +274,11 @@ pub(super) const ONLY_HOME: &[&str] = &[
     // Its pages belong to whoever wrote them, under names that say nothing.
     "gist.github.com",
 ];
+
+/// Of these not even the home page, nor anything below them, also when they have named it: it begins to play by itself, and
+/// the last two use up what is paid for on the way.
+pub(super) const ACTS_BY_ITSELF: &str = "tiktok.com twitch.tv kick.com netflix.com disneyplus.com primevideo.com max.com \
+     hbomax.com fast.com speedtest.net";
 
 /// Nobody can be called like this on GitHub: these are pages of its own.
 pub(super) const OF_GITHUB: &str = "login logout join signup settings new session sessions sponsors orgs organizations \

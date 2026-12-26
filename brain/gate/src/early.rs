@@ -8,7 +8,7 @@ use std::sync::Arc;
 use dardo_lines::keys::{closes, unside};
 use dardo_lines::links::is_link;
 use dardo_lines::paths::is_path;
-use dardo_lines::{Button, Command, Deed, Element, Reach, Verb};
+use dardo_lines::{Command, Deed, Element, Tab, Verb};
 
 use crate::effect::{Effect, Effects};
 use crate::fields::sends_with_return;
@@ -20,6 +20,7 @@ mod keys;
 mod opens;
 mod presses;
 mod said;
+mod scrolls;
 mod warm;
 mod writes;
 
@@ -98,6 +99,8 @@ pub struct Seen<'a> {
     pub held: &'a Held,
     /// What went out for the same order before this one, and before its end.
     pub before: &'a [Ran],
+    /// All that they have said for this order. Empty: nobody named anything.
+    pub said: &'a str,
 }
 
 /// A line that ran before they had finished.
@@ -115,14 +118,6 @@ pub enum Grows {
     OutOfSight(&'static str),
 }
 
-/// A wheel turns these, and not the page that they are on: a number, a color, what is chosen in a list. The last ones are
-/// those of a PC.
-#[rustfmt::skip]
-const TURNED_BY_A_WHEEL: &[&str] = &[
-    "AXSlider", "AXIncrementor", "AXStepper", "AXPopUpButton", "AXComboBox", "AXDateField", "AXTimeField",
-    "AXValueIndicator", "AXLevelIndicator", "AXColorWell", "AXMenu", "AXMenuItem", "slider", "spinner", "combobox",
-];
-
 /// Whether this line may go out now. This one counts.
 pub fn of_line(cmd: &Command, seen: &Seen) -> Early {
     if seen.on.iter().any(|on| on.is_own()) {
@@ -134,25 +129,24 @@ pub fn of_line(cmd: &Command, seen: &Seen) -> Early {
         Verb::Say(_) | Verb::Done(_) | Verb::Note(_) | Verb::Task(_) => return Early::Yes(Way::Looks),
         Verb::Wait(_) | Verb::Inspect(_) => return Early::Yes(Way::Looks),
         Verb::Point(..) | Verb::Draw(_) | Verb::Erase(_) | Verb::Clear => return Early::Yes(Way::Looks),
-        Verb::Move(_) => Some(Way::Looks),
-        Verb::Tab(_) => Some(Way::GoesTo),
-        Verb::Open { name, to_read } => opens::way(name, *to_read),
+        // In a corner of the screen the pointer alone can lock the Mac, or put it to sleep.
+        Verb::Move(_) => None,
+        Verb::Tab(Tab::Named(name)) => (!opens::is_a_chat(name)).then_some(Way::GoesTo),
+        Verb::Tab(Tab::OfTheTerminal(_)) => Some(Way::GoesTo),
+        Verb::Open { name, to_read } => opens::way(name, *to_read, seen.said),
         Verb::Press(pressed) => keys::way(pressed, seen),
-        Verb::Scroll { by, .. } => scrolls(by, seen.on).then_some(Way::Scrolls),
-        Verb::Type(text) | Verb::Use(_, Deed::Type(text)) => writes::way(text, seen),
-        Verb::Use(_, Deed::Focus) => presses::puts_the_caret(seen.on).then_some(Way::GoesTo),
-        Verb::Use(_, Deed::Press)
-        | Verb::Click {
-            button: Button::Left,
-            times: 1,
-            ..
-        } => (presses::puts_the_caret(seen.on) || presses::chooses(seen.on)).then_some(Way::GoesTo),
+        Verb::Scroll { by, .. } => scrolls::moves(by, seen.on).then_some(Way::Scrolls),
+        // Nobody can say of a field that nothing listens to each letter: a search, a till, whoever else has the page open.
+        Verb::Type(_) | Verb::Use(_, Deed::Type(_)) => None,
+        Verb::Use(_, Deed::Focus | Deed::Press) => presses::puts_the_caret(seen.on).then_some(Way::GoesTo),
         Verb::Click { .. } | Verb::Double(_) | Verb::Drag { .. } | Verb::Hold(_) | Verb::Release(_) => None,
         Verb::Choose(_) | Verb::Cancel { .. } | Verb::Copy(_) | Verb::Report => None,
     };
     match way {
         // It makes a shortcut of a letter, and another click of a click.
         _ if !seen.held.is_empty() => Early::Waits(Why::Unknown),
+        // Those who go the way back say whether there is one, and it has to be this. So each of the two only holds back more.
+        Some(way) if dardo_undo::way(cmd, seen.on) != Some(way) => Early::Waits(Why::Unknown),
         Some(way) => Early::Yes(way),
         None => Early::Waits(why(cmd, seen.on)),
     }
@@ -165,18 +159,6 @@ pub fn of_growing(cmd: &Command, seen: &Seen) -> Early {
         Verb::Type(text) | Verb::Use(_, Deed::Type(text)) if writes::grows(text, seen) => Early::Yes(Way::Writes),
         _ => Early::Waits(why(cmd, seen.on)),
     }
-}
-
-/// It goes up or down, over something that is there and that no wheel turns.
-fn scrolls(by: &Reach, on: &[Arc<Element>]) -> bool {
-    let is_upright = match by {
-        // Sideways it archives a mail in a list of them.
-        Reach::Pixels(right, _) => *right == 0,
-        Reach::Pages(_) | Reach::Top | Reach::Bottom => true,
-        Reach::NextSection | Reach::PreviousSection | Reach::Words(_) => true,
-    };
-    let is_turned = |on: &Arc<Element>| TURNED_BY_A_WHEEL.contains(&on.role.as_str());
-    is_upright && !on.is_empty() && !on.iter().any(is_turned)
 }
 
 /// Why it waits, for the list and for the user. Nothing depends on it, so what its keys and its names say is enough.
@@ -262,28 +244,40 @@ mod tests {
         let page = || of(SAFARI, "AXWebArea", "Timetable");
         let field = || of(SAFARI, "AXTextField", "From");
         let note = || of("com.apple.Notes", "AXTextArea", "Note");
+        let search = || of("com.apple.finder", "AXSearchField", "Search");
+        let chat = || of("net.whatsapp.WhatsApp", "AXTextArea", "Write a message");
         let file = || of("com.apple.finder", "AXRow", "Bread.pdf");
         for (text, on, way) in [
-            ("move 5 5", page(), Some(Way::Looks)),
+            ("move 5 5", page(), None),
+            ("point 5 5", page(), Some(Way::Looks)),
             ("open \"Notes\"", page(), Some(Way::Opens)),
             ("open \"~/tidy.command\"", page(), None),
             ("tab \"Timetable\"", page(), Some(Way::GoesTo)),
             ("tab 3", page(), Some(Way::GoesTo)),
             ("tab last", page(), Some(Way::GoesTo)),
-            ("press playpause", page(), Some(Way::Plays)),
+            ("tab \"Slack\"", page(), None),
+            ("scroll 5 5 down", page(), Some(Way::Scrolls)),
+            ("scroll 5 5 down", of(SAFARI, "AXSlider", "Volume"), None),
+            ("press volumedown", page(), Some(Way::Plays)),
+            ("press playpause", page(), None),
             ("press cmd+2", page(), Some(Way::GoesTo)),
+            ("press cmd+2", field(), None),
             ("press cmd+2", note(), None),
             ("press #1", field(), Some(Way::GoesTo)),
             ("focus #1", field(), Some(Way::GoesTo)),
-            ("click 5 5", field(), Some(Way::GoesTo)),
-            ("press #1", file(), Some(Way::GoesTo)),
-            ("click 5 5", file(), Some(Way::GoesTo)),
+            ("press #1", chat(), None),
+            ("focus #1", chat(), None),
+            ("press #1", file(), None),
             ("focus #1", file(), None),
             ("press #1", page(), None),
-            ("type \"Milk\"", note(), Some(Way::Writes)),
-            ("type #1 \"Milk\"", note(), Some(Way::Writes)),
+            // What a hand types, wherever.
+            ("type \"Milk\"", search(), None),
+            ("type #1 \"Milk\"", search(), None),
+            ("type \"Milk\"", note(), None),
             ("type \"Milk\"", field(), None),
-            // Any other click.
+            // What lies at a place can copy, or take away what is marked.
+            ("click 5 5", field(), None),
+            ("click 5 5", file(), None),
             ("click 5 5 right", field(), None),
             ("click 5 5 middle", field(), None),
             ("click 5 5 x2", field(), None),
@@ -294,6 +288,46 @@ mod tests {
                 Some(way) => assert_eq!(early, Early::Yes(way), "{text} on {on:?}"),
                 None => assert!(matches!(early, Early::Waits(_)), "{text} on {on:?}"),
             }
+        }
+    }
+
+    #[test]
+    fn a_site_opens_by_its_name_when_they_have_said_it() {
+        let open = |said| {
+            let held = Held::default();
+            let seen = Seen {
+                said,
+                ..seen(&[], &held)
+            };
+            of_line(
+                &line_on("open \"https://night-trains.example/\"", &Element::default()),
+                &seen,
+            )
+        };
+        assert_eq!(open("open the night trains and"), Early::Yes(Way::Opens));
+        assert!(matches!(open("open the timetable and"), Early::Waits(_)));
+        assert!(matches!(open(""), Early::Waits(_)));
+    }
+
+    /// What the rules here let go, and nobody knows how to take back.
+    #[test]
+    fn a_line_waits_when_nobody_takes_it_back_in_that_way() {
+        let page = || of(SAFARI, "AXWebArea", "Timetable");
+        let letter = Element {
+            takes_text: Some(true),
+            ..of("com.apple.iWork.Pages", "AXWebArea", "")
+        };
+        for (text, on) in [
+            // A window of Dardo itself.
+            ("open \"Dardo history\"", page()),
+            // The caret comes back to a field, and nobody says that this is one.
+            ("press #1", letter),
+        ] {
+            assert_eq!(early(text, &on), Early::Waits(Why::Unknown), "{text} on {on:?}");
+        }
+        // What only looks never comes to the app, so nobody has to take it back.
+        for text in ["say \"One moment\"", "task add \"Buy milk\"", "point 5 5", "clear"] {
+            assert_eq!(early(text, &page()), Early::Yes(Way::Looks), "{text}");
         }
     }
 
@@ -312,7 +346,7 @@ mod tests {
         ] {
             let text = format!("scroll 5 5 {far}");
             assert_eq!(early(&text, &page), Early::Yes(Way::Scrolls), "{text}");
-            for role in TURNED_BY_A_WHEEL {
+            for role in ["AXSlider", "AXIncrementor", "AXPopUpButton", "AXWindow"] {
                 let turned = of(SAFARI, role, "Platform");
                 assert_eq!(early(&text, &turned), Early::Waits(Why::Unknown), "{text} on {role}");
             }
@@ -340,7 +374,7 @@ mod tests {
                 "move 5 5",
                 "open \"Notes\"",
                 "tab 3",
-                "press playpause",
+                "press volumedown",
                 "click 5 5",
                 "scroll 5 5 down",
                 "press return",
@@ -359,7 +393,7 @@ mod tests {
         for text in [
             "click 5 5",
             "scroll 5 5 down",
-            "press playpause",
+            "press volumedown",
             "tab 3",
             "say \"Hello\"",
         ] {
@@ -418,18 +452,19 @@ mod tests {
     /// Each verb, where nobody knows anything, and on something of which only its role is known: one that no caret goes to,
     /// and that a wheel turns.
     #[test]
-    fn where_nothing_is_known_only_what_looks_goes_or_plays_begins() {
+    fn where_nothing_is_known_hardly_anything_begins() {
         #[rustfmt::skip]
         const BEGIN: &[&str] = &[
             "say \"Hello\"", "done \"Hello\"", "note \"Hello\"", "task add \"Hello\"", "task activate 1", "task done 1",
             "wait 100", "inspect 0 0 50 50", "point 5 5 \"here\"", "point #1", "box #1 \"here\"", "erase @a", "clear",
-            "move 5 5", "open \"Notes\"", "tab \"Notes\"", "tab 3", "tab last", "press volumeup",
+            "open \"Notes\"", "tab \"Notes\"", "tab 3", "tab last", "press volumedown",
         ];
         #[rustfmt::skip]
         const WAIT: &[&str] = &[
-            "click 5 5", "click 5 5 right", "click 5 5 x3", "double 5 5", "drag 5 5 50 50", "scroll 5 5 down",
-            "type \"Hello\"", "press a", "press cmd+1", "press pagedown", "press return", "hold cmd", "hold mouse",
-            "release cmd", "release mouse", "release all", "press #1", "focus #1", "type #1 \"Hello\"",
+            "move 5 5", "click 5 5", "click 5 5 right", "click 5 5 x3", "double 5 5", "drag 5 5 50 50",
+            "scroll 5 5 down", "type \"Hello\"", "press a", "press cmd+1", "press pagedown", "press return",
+            "press volumeup", "press mute", "press playpause", "press nexttrack", "press previoustrack", "hold cmd",
+            "hold mouse", "release cmd", "release mouse", "release all", "press #1", "focus #1", "type #1 \"Hello\"",
             "open \"~/tidy.command\"", "choose \"File > Save\"", "cancel", "cancel any", "copy 0 0 50 50", "report",
         ];
         let held = Held::default();

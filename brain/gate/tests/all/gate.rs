@@ -123,22 +123,27 @@ struct Desk {
     settings: Settings,
 }
 
-/// Background mode on a Mac, with a decider that sees no risk anywhere.
+/// Background mode on a Mac.
+pub fn settings() -> Settings {
+    Settings {
+        platform: Platform::Macos,
+        live: true,
+        asks: Asks::First,
+        may: May::default(),
+        risk_check: RiskCheck::Mutating,
+        fast_path: true,
+        threshold: 0.6,
+        timeout: Duration::from_secs(2),
+    }
+}
+
+/// With a decider that sees no risk anywhere.
 fn desk() -> Desk {
     Desk {
         user: Rc::default(),
         decider: Rc::default(),
         keyboard: Rc::default(),
-        settings: Settings {
-            platform: Platform::Macos,
-            live: true,
-            asks: Asks::First,
-            may: May::default(),
-            risk_check: RiskCheck::Mutating,
-            fast_path: true,
-            threshold: 0.6,
-            timeout: Duration::from_secs(2),
-        },
+        settings: settings(),
     }
 }
 
@@ -2876,13 +2881,20 @@ async fn only_a_plain_editor_of_a_pc_gets_many_lines_without_a_question() {
     }
 }
 
-/// A note with this in it.
-fn note(value: &str) -> Arc<Element> {
+fn in_notes(role: &str, title: &str) -> Arc<Element> {
     Arc::new(Element {
         app: "com.apple.Notes".into(),
-        value: value.into(),
-        ..element("AXTextArea", "Note")
+        ..element(role, title)
     })
+}
+
+fn note() -> Arc<Element> {
+    in_notes("AXTextArea", "Note")
+}
+
+/// Of one line.
+fn search() -> Arc<Element> {
+    in_notes("AXSearchField", "Search")
 }
 
 /// In front of somebody who has not finished yet.
@@ -2933,7 +2945,7 @@ async fn of_a_line_that_waits_the_record_hears_what_it_is_about() {
 /// asks more of them.
 #[tokio::test]
 async fn once_they_have_finished_everything_is_as_it_was() {
-    let (empty, delete) = (note(""), button("Delete"));
+    let (note, delete) = (note(), button("Delete"));
     let message = Arc::new(element("AXTextArea", "Message"));
     // One of each kind, and nobody says a word about it.
     #[rustfmt::skip]
@@ -2944,10 +2956,10 @@ async fn once_they_have_finished_everything_is_as_it_was() {
         "inspect 5 5 90 90", "say \"One moment.\"", "done \"Bought.\"", "note \"milk\"", "task add \"next\"",
         "point 5 5", "circle 5 5 3", "erase @here", "clear", "report",
     ];
-    let on_a_note = plain.map(|text| (text, Some(&empty), Action::Allow, ""));
+    let on_a_note = plain.map(|text| (text, Some(&note), Action::Allow, ""));
     let anywhere = plain.map(|text| (text, None, Action::Allow, ""));
     let others = [
-        ("type \"sudo ls\"", Some(&empty), Action::Deny, "dangerous shell text"),
+        ("type \"sudo ls\"", Some(&note), Action::Deny, "dangerous shell text"),
         (
             "press return",
             Some(&message),
@@ -2984,23 +2996,26 @@ async fn once_they_have_finished_everything_is_as_it_was() {
 /// never been there.
 #[tokio::test]
 async fn while_they_talk_only_what_can_be_taken_back_goes_out() {
-    let (empty, written, delete) = (note(""), note("bread"), button("Delete"));
+    let (note, search, delete) = (note(), search(), button("Delete"));
     for (text, on, goes) in [
         ("open \"Notes\"", None, true),
         ("tab \"Timetable\"", None, true),
         ("say \"One moment.\"", None, true),
         ("wait 100", None, true),
-        ("press #1", Some(&empty), true),
-        ("focus #1", Some(&empty), true),
-        ("type #1 \"milk\"", Some(&empty), true),
-        ("type \"milk\"", Some(&empty), true),
-        ("type \"milk\"", Some(&written), false),
+        ("press #1", Some(&note), true),
+        ("focus #1", Some(&note), true),
+        ("press #1", Some(&search), true),
+        // Something may listen to each letter, wherever it is written.
+        ("type #1 \"milk\"", Some(&search), false),
+        ("type \"milk\"", Some(&search), false),
+        ("type \"milk\"", Some(&note), false),
         ("type \"milk\"", None, false),
         ("press #1", Some(&delete), false),
         ("press return", None, false),
         ("press escape", None, false),
         ("press cmd+w", None, false),
         ("click 40 40", None, false),
+        ("click 40 40", Some(&note), false),
     ] {
         let desk = talking_desk();
         let verdict = in_its_turn(&desk, text, on).await;
@@ -3019,14 +3034,15 @@ async fn while_they_talk_only_what_can_be_taken_back_goes_out() {
 /// runs is refused then.
 #[tokio::test]
 async fn what_the_gate_asks_about_or_refuses_waits_like_the_rest() {
-    let (empty, robot) = (note(""), Arc::new(element("AXCheckBox", "No soy un robot")));
+    let (note, search) = (note(), search());
+    let robot = Arc::new(element("AXCheckBox", "No soy un robot"));
     let risky = talking_desk();
     // The judge sees something that no word says.
     risky.decider.score.set(4.0);
-    let verdict = in_its_turn(&risky, "press #1", Some(&empty)).await;
+    let verdict = in_its_turn(&risky, "press #1", Some(&note)).await;
     assert_eq!(why_it_waits(&verdict), Some(Why::Unknown));
     let desk = talking_desk();
-    for (text, on) in [("type \"sudo ls\"", &empty), ("press #1", &robot)] {
+    for (text, on) in [("type \"sudo ls\"", &search), ("press #1", &robot)] {
         let verdict = in_its_turn(&desk, text, Some(on)).await;
         assert!(why_it_waits(&verdict).is_some(), "{text}");
     }
@@ -3035,10 +3051,10 @@ async fn what_the_gate_asks_about_or_refuses_waits_like_the_rest() {
     for desk in [&risky, &desk] {
         desk.user.still_talks.set(false);
     }
-    in_its_turn(&risky, "press #1", Some(&empty)).await;
+    in_its_turn(&risky, "press #1", Some(&note)).await;
     assert_eq!(risky.asked().len(), 1);
     assert_eq!(
-        in_its_turn(&desk, "type \"sudo ls\"", Some(&empty)).await.reason,
+        in_its_turn(&desk, "type \"sudo ls\"", Some(&search)).await.reason,
         "dangerous shell text"
     );
     assert!(in_its_turn(&desk, "press #1", Some(&robot)).await.unasked);
@@ -3086,7 +3102,7 @@ async fn under_a_held_key_a_text_waits_and_what_is_said_does_not() {
         desk.user.still_talks.set(true);
         // The gate of today asks about the one with a "w" in it, and lets the other go.
         for text in ["type \"two tickets\"", "type \"milk\""] {
-            let verdict = in_its_turn(&desk, text, Some(&note(""))).await;
+            let verdict = in_its_turn(&desk, text, Some(&note())).await;
             assert!(why_it_waits(&verdict).is_some(), "{text}, by a line: {by_a_line}");
         }
         let says = in_its_turn(&desk, "say \"One moment.\"", None).await;
@@ -3124,17 +3140,17 @@ async fn what_lets_go_of_a_button_gets_the_same_answer_at_any_time() {
 #[tokio::test]
 async fn what_ran_before_their_end_is_kept_for_the_rest_of_that_order() {
     let desk = talking_desk();
-    let empty = note("");
+    let search = search();
     let ran = |order| {
         let early = desk.keyboard.early(order).into_iter();
         early.map(|ran| (ran.cmd.written, ran.on)).collect::<Vec<_>>()
     };
-    in_its_turn(&desk, "type #1 \"milk\"", Some(&empty)).await;
+    in_its_turn(&desk, "press #1", Some(&search)).await;
     // It waits.
     in_its_turn(&desk, "press escape", None).await;
     in_its_turn(&desk, "say \"One moment.\"", None).await;
     let both = [
-        ("type #1 \"milk\"".to_owned(), vec![empty.clone()]),
+        ("press #1".to_owned(), vec![search.clone()]),
         ("say \"One moment.\"".to_owned(), vec![]),
     ];
     assert_eq!(ran(0), both);

@@ -340,6 +340,12 @@ impl AskedFor {
         self.is_theirs && is_no_more && later.itself.is_empty()
     }
 
+    /// All that they said for it, in small letters without accents. Of what another program wants it is
+    /// nothing: those are not their words.
+    pub(crate) fn said(&self) -> &str {
+        if self.is_theirs { &self.said } else { "" }
+    }
+
     pub(crate) fn tongue(&self) -> Tongue {
         self.tongue
     }
