@@ -328,9 +328,6 @@ Total
 ## shop.pay
 Payer
 
-## pay.asks
-Pay 24,90 €? Say “oui, effectue le paiement”
-
 ## pay.text
 Il vous dit combien ça coûte et à qui va l’argent, puis il attend. Il ne paie que si vous dites « oui, effectue le paiement », parce qu’un « oui » tout court pourrait s’adresser à quelqu’un d’autre dans la pièce. Une question de trop ? Activez **Payer** dans les réglages, et l’achat que vous avez demandé se fait au bout de trois secondes. S’il ne sait pas si un paiement est passé, il vous demande avant de payer une deuxième fois.
 
@@ -845,12 +842,6 @@ Le 22 décembre, personne n’avait entendu parler de Dardo. Cette courbe, c’e
 
 ## stars.shows
 Les étoiles de Dardo sur GitHub, heure par heure. La courbe est à zéro pendant presque tout le 23 décembre, puis elle grimpe en flèche, et elle est à 165 le 25 décembre
-
-## word.yes
-Oui
-
-## word.no
-Non
 
 ## word.cancel
 Say *“annuler”* to cancel

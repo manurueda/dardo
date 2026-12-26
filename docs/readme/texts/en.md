@@ -328,9 +328,6 @@ Total
 ## shop.pay
 Pay now
 
-## pay.asks
-Pay €24.90? Say “yes, pay”
-
 ## pay.text
 It tells you what it costs and who gets it, and waits. Only “yes, pay” pays, because a “yes” alone could be meant for somebody else in the room. One question too many? Turn on **Pay** in the settings, and what you asked it to buy goes ahead after three seconds. If it can’t tell whether a payment went through, it asks before it pays again.
 
@@ -845,12 +842,6 @@ On 22 December nobody had heard of Dardo. This line is what came after. The big 
 
 ## stars.shows
 The stars of Dardo on GitHub, hour by hour. The line is at zero for most of 23 December, then it climbs steeply, and it is at 165 on 25 December
-
-## word.yes
-Yes
-
-## word.no
-No
 
 ## word.cancel
 Say *“cancel”* to cancel

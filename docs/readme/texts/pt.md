@@ -328,9 +328,6 @@ R$ 24,90
 ## shop.pay
 Pagar agora
 
-## pay.asks
-Pay R$ 24,90? Say “sim, confirma o pagamento”
-
 ## pay.text
 Ele diz quanto custa e quem recebe, e espera. Só “sim, confirma o pagamento” paga, porque um “sim” sozinho pode ser para outra pessoa na sala. Acha que é pergunta demais? Ligue **Pagar** nos ajustes e, depois de três segundos, ele compra o que você pediu. Se não souber se um pagamento foi concluído, ele pergunta antes de pagar de novo.
 
@@ -845,12 +842,6 @@ Em 22 de dezembro ninguém tinha ouvido falar do Dardo. Esta linha é o que veio
 
 ## stars.shows
 As estrelas do Dardo no GitHub, hora a hora. A linha fica em zero por quase todo o dia 23 de dezembro, depois sobe depressa e está em 165 em 25 de dezembro
-
-## word.yes
-Sim
-
-## word.no
-Não
 
 ## word.cancel
 Say *“cancela”* to cancel

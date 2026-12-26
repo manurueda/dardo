@@ -328,9 +328,6 @@ Summe
 ## shop.pay
 Jetzt bezahlen
 
-## pay.asks
-Pay 24,90 €? Say “ja, bezahlen”
-
 ## pay.text
 Dardo sagt dir, was es kostet und wer das Geld bekommt, und wartet. Nur bei „ja, bezahlen“ wird bezahlt, denn ein „ja“ allein könnte jemand anderem im Raum gelten. Eine Frage zu viel? Schalte in den Einstellungen **Bezahlen** ein, und was er für dich kaufen soll, kauft er nach drei Sekunden. Weiß er nicht, ob eine Zahlung durchgegangen ist, fragt er, bevor er noch einmal bezahlt.
 
@@ -845,12 +842,6 @@ Am 22. Dezember hatte noch niemand von Dardo gehört. Diese Linie ist das, was d
 
 ## stars.shows
 Die Sterne von Dardo auf GitHub, Stunde für Stunde. Die Linie liegt fast den ganzen 23. Dezember bei null, dann steigt sie steil an und steht am 25. Dezember bei 165
-
-## word.yes
-Ja
-
-## word.no
-Nein
 
 ## word.cancel
 Say *“stopp”* to cancel

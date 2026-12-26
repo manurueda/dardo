@@ -328,9 +328,6 @@ Totale
 ## shop.pay
 Paga ora
 
-## pay.asks
-Pay 24,90 €? Say “sì, paga”
-
 ## pay.text
 Ti dice quanto costa e a chi vanno i soldi, e aspetta. Paga solo se dici «sì, paga», perché un «sì» da solo potrebbe essere per qualcun altro nella stanza. Una domanda di troppo? Attiva **Paga** nelle impostazioni, e l’acquisto che gli hai chiesto parte dopo tre secondi. Se non sa se un pagamento è andato a buon fine, chiede prima di pagare di nuovo.
 
@@ -845,12 +842,6 @@ Il 22 dicembre nessuno aveva sentito parlare di Dardo. Questa linea è quello ch
 
 ## stars.shows
 Le stelle di Dardo su GitHub, ora per ora. La linea è a zero per quasi tutto il 23 dicembre, poi sale ripida, ed è a 165 il 25 dicembre
-
-## word.yes
-Sì
-
-## word.no
-No
 
 ## word.cancel
 Say *“annulla”* to cancel
