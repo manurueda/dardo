@@ -18,7 +18,6 @@ mod names;
 mod page;
 #[cfg(feature = "testing")]
 pub(crate) mod played;
-#[cfg(target_os = "macos")]
 mod probe;
 mod scan;
 mod shown;

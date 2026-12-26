@@ -6,8 +6,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
-use dardo_system::Process;
-use objc2::rc::autoreleasepool;
+use dardo_system::{Process, tidy_after};
 use tokio::sync::oneshot;
 
 use crate::brake::{Brake, Ticket};
@@ -35,11 +34,14 @@ impl Hands {
     pub fn start(make: impl FnOnce() -> Runner + Send + 'static) -> std::io::Result<Hands> {
         let (jobs, todo) = channel::<Job>();
         let thread = thread::Builder::new().name("hands".into()).spawn(move || {
+            #[cfg(target_os = "macos")]
             // SAFETY: it changes this thread only.
-            unsafe { libc::pthread_set_qos_class_self_np(libc::qos_class_t::QOS_CLASS_USER_INTERACTIVE, 0) };
+            unsafe {
+                libc::pthread_set_qos_class_self_np(libc::qos_class_t::QOS_CLASS_USER_INTERACTIVE, 0);
+            }
             let mut runner = make();
             for job in todo {
-                autoreleasepool(|_| job(&mut runner));
+                tidy_after(|| job(&mut runner));
             }
             runner.let_go();
         })?;
