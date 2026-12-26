@@ -1,10 +1,11 @@
 //! How one gets to a provider: its address and its key, as the settings have them.
 
+use std::fmt;
+
 use dardo_providers::{At, Provider, Where};
 
 use super::{Config, ConfigError, KeyPlace, MissingKey};
 
-#[derive(Debug)]
 pub struct Access<'a> {
     /// Checked: keys and screenshots go there.
     pub address: String,
@@ -12,6 +13,14 @@ pub struct Access<'a> {
     pub key: Result<Option<&'a str>, MissingKey>,
     /// Where the user changes that.
     pub choose_in: Where,
+}
+
+/// No key gets into a log this way.
+impl fmt::Debug for Access<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let has_key = matches!(self.key, Ok(Some(_)));
+        write!(f, "Access({:?}, a key: {has_key})", self.address)
+    }
 }
 
 impl Config {
@@ -106,6 +115,19 @@ mod tests {
         assert_eq!(
             (&*access.address, access.key),
             ("https://mine.openai.azure.com/openai/v1", Ok(Some("k-azure")))
+        );
+    }
+
+    #[test]
+    fn a_key_is_shown_to_nobody() {
+        let config = with(&[("GROQ_API_KEY", "gsk-never-shown")]);
+        let shown = |id| format!("{:?}", config.access(find(id).unwrap()).unwrap());
+        assert_eq!(
+            [shown("groq"), shown("mistral")],
+            [
+                r#"Access("https://api.groq.com/openai/v1", a key: true)"#,
+                r#"Access("https://api.mistral.ai/v1", a key: false)"#,
+            ]
         );
     }
 

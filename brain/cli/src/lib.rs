@@ -26,6 +26,7 @@ use std::fmt;
 use std::io::{self, Write};
 
 use dardo_kernel::config::{ConfigError, Env};
+use dardo_providers::NotOpen;
 pub use dardo_vault::vault;
 
 use crate::args::Command;
@@ -50,6 +51,12 @@ impl From<io::Error> for Failure {
 impl From<ConfigError> for Failure {
     fn from(error: ConfigError) -> Failure {
         Failure::Usage(error.to_string())
+    }
+}
+
+impl From<NotOpen> for Failure {
+    fn from(why: NotOpen) -> Failure {
+        Failure::Other(why.to_string())
     }
 }
 

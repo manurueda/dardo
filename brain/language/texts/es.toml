@@ -1513,6 +1513,10 @@ give_key = "Dásela en los ajustes, en {page}."
 type_it = "Escribe {command} en un terminal y arranca Dardo de nuevo."
 # en: The key of {name} is saved, but your system does not hand it out: {why}
 key_is_kept = "La clave de {name} está guardada, pero tu sistema no la entrega: {why}"
+# en: There is no keyring here. GNOME Keyring, KWallet and KeePassXC are one.
+no_keyring = "Aquí no hay ningún llavero. Sirven GNOME Keyring, KWallet y KeePassXC."
+# en: Your keyring asked you something and got no answer.
+keyring_waits = "Tu llavero te ha preguntado algo y no ha recibido respuesta."
 # en: That is no key: it has a space in it, or a sign that no key has.
 is_no_key = "Eso no es una clave: tiene un espacio, o un signo que ninguna clave tiene."
 # en: {name} does not accept this key.

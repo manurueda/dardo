@@ -1049,6 +1049,7 @@ name = "dardo-vault"
 version = "0.0.0"
 dependencies = [
  "dardo-kernel",
+ "dardo-providers",
  "security-framework",
  "serde",
  "windows",

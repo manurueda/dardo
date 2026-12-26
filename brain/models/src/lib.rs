@@ -17,6 +17,8 @@ mod json;
 mod make;
 mod manners;
 mod meant;
+#[cfg(test)]
+mod never_said;
 pub mod offers;
 mod ollama;
 mod openai_compatible;

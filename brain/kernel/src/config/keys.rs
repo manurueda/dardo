@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
-use dardo_providers::{Key, Trouble, Where, all, find, split_spec};
+use dardo_providers::{Key, NotOpen, Trouble, Where, all, find, split_spec};
 
 use super::Config;
 use crate::vault::SavedKeys;
@@ -49,7 +49,7 @@ pub struct MissingKey {
     /// nobody knows them.
     pub variable: Option<String>,
     /// It is saved, and this is why the system does not hand it out.
-    pub kept: Option<String>,
+    pub kept: Option<NotOpen>,
 }
 
 impl fmt::Display for MissingKey {
@@ -107,7 +107,7 @@ impl Config {
     pub fn key_of(&self, vendor: &str) -> Result<&str, MissingKey> {
         let kept = match self.find_key(vendor) {
             Some(Ok(key)) => return Ok(key),
-            Some(Err(why)) => Some(why.into()),
+            Some(Err(why)) => Some(why.clone()),
             None => None,
         };
         Err(MissingKey {
@@ -122,7 +122,7 @@ impl Config {
         self.find_key(vendor)?.ok()
     }
 
-    fn find_key(&self, vendor: &str) -> Option<Result<&str, &str>> {
+    fn find_key(&self, vendor: &str) -> Option<Result<&str, &NotOpen>> {
         match self.key_variable(vendor) {
             Some(variable) => self.env.get(variable).map(Ok),
             None => self.saved.key(&**self.env.vault()?, vendor),
@@ -163,7 +163,7 @@ impl Config {
     }
 
     /// Why nobody can say which keys the user saved.
-    pub fn no_saved_keys(&self) -> Option<&str> {
+    pub fn no_saved_keys(&self) -> Option<&NotOpen> {
         self.saved.names(&**self.env.vault()?).err()
     }
 
@@ -316,10 +316,25 @@ mod tests {
         assert_eq!(config.key_of("xai").unwrap_err().kept, None);
     }
 
+    /// They took it away with a program of their system, while Dardo ran.
+    #[test]
+    fn a_key_that_is_not_there_any_more_is_as_if_nobody_had_saved_one() {
+        let vault = Arc::new(MemoryVault::with(&[("openai", "k")]));
+        let config = Config {
+            env: Env::default().with_vault(vault.clone()),
+            ..Config::default()
+        };
+        assert_eq!(config.key_place("openai"), Some(KeyPlace::Saved("the test's memory")));
+        vault.forget("openai").unwrap();
+        let missing = config.key_of("openai").unwrap_err();
+        assert_eq!(missing.kept, None);
+        assert_eq!(missing.trouble(Where::Here).to_string(), "OpenAI needs a key.");
+    }
+
     #[test]
     fn whoever_misses_a_key_is_named_as_people_know_them() {
-        let locked = MemoryVault::with(&[("groq", "k")]).locked("It is locked.");
-        let config = with(&[], locked);
+        let waits = MemoryVault::with(&[("groq", "k")]).closed(NotOpen::NoAnswer);
+        let config = with(&[], waits);
         let trouble = |spec| config.missing_key(spec).unwrap().trouble(Where::Here);
         let needs = |of: &str, name: &str| Trouble::NoKey {
             of: of.into(),
@@ -330,7 +345,7 @@ mod tests {
         assert_eq!(trouble("qwen:m"), needs("Qwen Cloud", "dashscope"));
         let kept = Trouble::KeyIsKept {
             of: "Groq".into(),
-            why: "It is locked.".into(),
+            why: NotOpen::NoAnswer,
         };
         assert_eq!(trouble("groq:m"), kept);
     }

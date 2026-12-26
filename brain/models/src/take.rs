@@ -7,7 +7,7 @@ use dardo_http::Http;
 use dardo_kernel::config::{Env, user_file};
 use dardo_kernel::job::off_thread;
 use dardo_kernel::{Config, Model};
-use dardo_providers::{Is, Offer, Pick, Provider, Trouble, Where};
+use dardo_providers::{Is, NotOpen, Offer, Pick, Provider, Trouble, Where};
 use tokio::time::timeout;
 
 use crate::accounts;
@@ -63,7 +63,7 @@ async fn answers(of: &'static str, model: &dyn Model) -> Result<(), Trouble> {
 /// The one that is saved for them. An error is why it does not go.
 pub fn forget_key(provider: &Provider, env: &Env) -> Result<(), String> {
     match provider.key_name().zip(env.vault()) {
-        Some((name, vault)) => vault.forget(name),
+        Some((name, vault)) => vault.forget(name).map_err(|why| why.to_string()),
         None => Ok(()),
     }
 }
@@ -101,12 +101,13 @@ fn with_key(pick: &Pick, config: &Config) -> Result<Config, Trouble> {
 }
 
 /// The key first: whoever reads the settings after that has it.
-fn keep(chosen: &Chosen, key: Option<(&str, String)>, env: &Env) -> Result<(), String> {
+fn keep(chosen: &Chosen, key: Option<(&str, String)>, env: &Env) -> Result<(), NotOpen> {
     if let Some((name, key)) = key {
-        let vault = env.vault().ok_or("There is no safe place for a key here.")?;
+        let vault = env.vault().expect("the program brings the one of the system");
         vault.save(name, &key)?;
     }
-    chosen.write(&user_file(env)).map_err(|why| why.to_string())
+    let written = chosen.write(&user_file(env));
+    written.map_err(|why| NotOpen::Says(why.to_string()))
 }
 
 #[cfg(test)]
@@ -133,8 +134,12 @@ mod tests {
 
     impl User {
         fn with(keys: &[(&str, &str)]) -> User {
+            User::of(MemoryVault::with(keys))
+        }
+
+        fn of(vault: MemoryVault) -> User {
             let home = tempfile::tempdir().unwrap();
-            let vault = Arc::new(MemoryVault::with(keys));
+            let vault = Arc::new(vault);
             let place = home.path().to_str().unwrap();
             let env = env(&[("HOME", place), ("USERPROFILE", place)]).with_vault(vault.clone());
             let config = Config {
@@ -218,6 +223,28 @@ mod tests {
             assert_eq!(user.takes(&pick("groq", "m", "", "k-typed")).await, Err(trouble));
             assert_eq!(user.has(), (String::new(), one("groq", "k-before")));
         }
+    }
+
+    #[tokio::test]
+    async fn whoever_answers_and_cannot_be_kept_says_what_is_in_the_way() {
+        let takes = async |user: &User, key: &str| {
+            let server = StubServer::start([ok()]);
+            match user.takes(&pick("vllm", "m", &server.url("/v1"), key)).await {
+                Err(Trouble::NotKept { of: "vLLM", why }) => why,
+                other => panic!("{other:?}"),
+            }
+        };
+        let waits = User::of(MemoryVault::default().closed(NotOpen::NoAnswer));
+        assert_eq!(takes(&waits, "k-typed").await, NotOpen::NoAnswer);
+        assert_eq!(waits.has(), (String::new(), vec![]), "nor do their settings name them");
+        // Nobody can write into a folder.
+        let user = User::with(&[]);
+        fs::create_dir_all(user_file(&user.config.env)).unwrap();
+        let why = takes(&user, "").await.to_string();
+        assert!(
+            why.starts_with("cannot read ") && why.contains("config.toml: "),
+            "{why}"
+        );
     }
 
     #[tokio::test]

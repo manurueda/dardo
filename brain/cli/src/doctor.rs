@@ -9,7 +9,7 @@ use std::path::Path;
 use dardo_http::Http;
 use dardo_kernel::config::Env;
 use dardo_kernel::keyless::{who_listens, who_talks};
-use dardo_kernel::redact::{self, redact};
+use dardo_kernel::redact::redact;
 use dardo_kernel::{Config, ModelError};
 use dardo_models::accounts::{self, Report};
 use dardo_models::ping::{Word, ping};
@@ -41,7 +41,6 @@ struct Facts {
 
 pub fn run(args: Doctor, env: Env) -> Result<(), Failure> {
     let mut config = args.settings.load(env)?;
-    redact::remember(redact::secrets_in(&config));
     let home = config.env.home();
     // The others have a program for a terminal, with its brain in it and no ear.
     let app = cfg!(target_os = "macos").then(|| App::look(&home));

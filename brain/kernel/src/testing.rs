@@ -7,6 +7,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use dardo_protocol::brain::Tokens;
+use dardo_providers::NotOpen;
 use futures_util::future::LocalBoxFuture;
 use futures_util::stream::{self, LocalBoxStream, StreamExt};
 use tokio::time::Instant;
@@ -301,9 +302,9 @@ impl Recognizer for ScriptedRecognizer {
 pub struct MemoryVault {
     keys: Mutex<BTreeMap<String, String>>,
     /// Why it hands out none.
-    lock: Option<&'static str>,
+    lock: Option<NotOpen>,
     /// Why it does not even say whose are there.
-    missing: Option<&'static str>,
+    missing: Option<NotOpen>,
     asked: Mutex<Vec<String>>,
 }
 
@@ -316,7 +317,12 @@ impl MemoryVault {
         }
     }
 
+    /// In words of its own.
     pub fn locked(self, why: &'static str) -> MemoryVault {
+        self.closed(NotOpen::Says(why.into()))
+    }
+
+    pub fn closed(self, why: NotOpen) -> MemoryVault {
         MemoryVault {
             lock: Some(why),
             ..self
@@ -324,10 +330,10 @@ impl MemoryVault {
     }
 
     /// A system without such a place.
-    pub fn missing(why: &'static str) -> MemoryVault {
+    pub fn missing() -> MemoryVault {
         MemoryVault {
-            missing: Some(why),
-            ..MemoryVault::default().locked(why)
+            missing: Some(NotOpen::NoKeyring),
+            ..MemoryVault::default().closed(NotOpen::NoKeyring)
         }
     }
 
@@ -340,9 +346,9 @@ impl MemoryVault {
         held(&self.keys).clone()
     }
 
-    fn open(&self) -> Result<MutexGuard<'_, BTreeMap<String, String>>, String> {
-        match self.lock {
-            Some(why) => Err(why.into()),
+    fn open(&self) -> Result<MutexGuard<'_, BTreeMap<String, String>>, NotOpen> {
+        match &self.lock {
+            Some(why) => Err(why.clone()),
             None => Ok(held(&self.keys)),
         }
     }
@@ -357,26 +363,25 @@ impl Vault for MemoryVault {
         "the test's memory"
     }
 
-    fn names(&self) -> Result<BTreeSet<String>, String> {
+    fn names(&self) -> Result<BTreeSet<String>, NotOpen> {
         held(&self.asked).push("names".into());
-        match self.missing {
-            Some(why) => Err(why.into()),
+        match &self.missing {
+            Some(why) => Err(why.clone()),
             None => Ok(held(&self.keys).keys().cloned().collect()),
         }
     }
 
-    fn key(&self, name: &str) -> Result<String, String> {
+    fn key(&self, name: &str) -> Result<Option<String>, NotOpen> {
         held(&self.asked).push(name.into());
-        let key = self.open()?.get(name).cloned();
-        key.ok_or_else(|| "It is not there any more.".into())
+        Ok(self.open()?.get(name).cloned())
     }
 
-    fn save(&self, name: &str, key: &str) -> Result<(), String> {
+    fn save(&self, name: &str, key: &str) -> Result<(), NotOpen> {
         self.open()?.insert(name.into(), key.into());
         Ok(())
     }
 
-    fn forget(&self, name: &str) -> Result<(), String> {
+    fn forget(&self, name: &str) -> Result<(), NotOpen> {
         self.open()?.remove(name);
         Ok(())
     }

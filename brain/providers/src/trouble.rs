@@ -18,7 +18,7 @@ pub enum Trouble {
     /// They gave none. `name`: what it is given under.
     NoKey { of: String, name: String, choose_in: Where },
     /// It is saved, and this is why the system does not hand it out.
-    KeyIsKept { of: String, why: String },
+    KeyIsKept { of: String, why: NotOpen },
     /// What they typed cannot be one.
     IsNoKey,
     /// They do not take it. `page`: where one makes one.
@@ -84,7 +84,7 @@ pub enum Trouble {
     /// They answered, and with nothing that anybody could use: this.
     Odd { of: &'static str, said: String },
     /// They can think, and this is why that could not be written down.
-    NotKept { of: &'static str, why: String },
+    NotKept { of: &'static str, why: NotOpen },
     /// It is nobody: it plays what a file says.
     Scripted,
 }
@@ -114,6 +114,17 @@ pub enum NoAddress {
     IsOpen,
 }
 
+/// Why a key, or whom the user chose, cannot be saved or read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum NotOpen {
+    /// No program keeps passwords here. Only a Linux can be without one.
+    NoKeyring,
+    /// The keyring asked the user something, and they closed it or said nothing.
+    NoAnswer,
+    /// This, in the words of the system, or of whoever could not write a file.
+    Says(String),
+}
+
 impl Trouble {
     /// In a sentence or two: what is the matter, and what they can do.
     pub fn told(&self, texts: &Texts) -> String {
@@ -130,7 +141,7 @@ impl Trouble {
             Trouble::NoProgram(Program { name, page, .. }) => says.no_program(name, page),
             Trouble::NoSignIn(Program { name, sign_in, .. }) => says.no_sign_in(&quoted(sign_in), name),
             Trouble::NoKey { of, .. } => says.no_key(of),
-            Trouble::KeyIsKept { of, why } => says.key_is_kept(of, why),
+            Trouble::KeyIsKept { of, why } => says.key_is_kept(of, &why.told(texts)),
             Trouble::IsNoKey => says.is_no_key.into(),
             Trouble::BadKey { of, .. } => says.bad_key(of),
             Trouble::NoMoney { of } => says.no_money(of),
@@ -155,7 +166,7 @@ impl Trouble {
             Trouble::BrokeOff { of } => says.broke_off(of),
             Trouble::NoWords { of } => says.no_words(of),
             Trouble::Odd { of, said } => says.odd(of, said),
-            Trouble::NotKept { of, why } => says.not_kept(of, why),
+            Trouble::NotKept { of, why } => says.not_kept(of, &why.told(texts)),
             Trouble::Scripted => texts.refused.only_a_script.into(),
         }
     }
@@ -281,6 +292,24 @@ impl fmt::Display for NoAddress {
             NoAddress::HasPassword => "a password is in its address",
             NoAddress::IsOpen => "its address is not safe",
         })
+    }
+}
+
+impl NotOpen {
+    /// In a sentence, to stand behind what does not go because of it.
+    pub fn told(&self, texts: &Texts) -> String {
+        match self {
+            NotOpen::NoKeyring => texts.unready.no_keyring.into(),
+            NotOpen::NoAnswer => texts.unready.keyring_waits.into(),
+            NotOpen::Says(words) => words.clone(),
+        }
+    }
+}
+
+/// For a terminal, a log or a model.
+impl fmt::Display for NotOpen {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.told(ENGLISH))
     }
 }
 
@@ -459,5 +488,38 @@ mod tests {
             of("xai").no_key(Where::Settings).told(spanish),
             "Grok necesita una clave. Dásela en los ajustes, en Modelos."
         );
+    }
+
+    /// Only what the system says itself is as it says it.
+    #[test]
+    fn what_does_not_open_is_said_inside_of_the_sentence_and_in_its_language() {
+        let spanish = Written::of("es").unwrap().texts();
+        let kept = |why| Trouble::KeyIsKept { of: "Groq".into(), why };
+        for (trouble, english, in_spanish) in [
+            (
+                kept(NotOpen::NoAnswer),
+                "The key of Groq is saved, but your system does not hand it out: Your keyring asked you something and \
+                 got no answer.",
+                "La clave de Groq está guardada, pero tu sistema no la entrega: Tu llavero te ha preguntado algo y no \
+                 ha recibido respuesta.",
+            ),
+            (
+                kept(NotOpen::Says("Llavero bloqueado.".into())),
+                "The key of Groq is saved, but your system does not hand it out: Llavero bloqueado.",
+                "La clave de Groq está guardada, pero tu sistema no la entrega: Llavero bloqueado.",
+            ),
+            (
+                Trouble::NotKept {
+                    of: "Groq",
+                    why: NotOpen::NoKeyring,
+                },
+                "Groq answers, but Dardo could not write that down: There is no keyring here. GNOME Keyring, KWallet \
+                 and KeePassXC are one.",
+                "Groq contesta, pero Dardo no ha podido apuntarlo: Aquí no hay ningún llavero. Sirven GNOME Keyring, \
+                 KWallet y KeePassXC.",
+            ),
+        ] {
+            assert_eq!([trouble.to_string(), trouble.told(spanish)], [english, in_spanish]);
+        }
     }
 }

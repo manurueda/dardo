@@ -1073,8 +1073,12 @@ no_key = "{name} needs a key."
 give_key = "Give it one in the settings, under {page}."
 # Behind it, or behind one about an address, where one gives it by typing: "dardo key openai".
 type_it = "Type {command} in a terminal, then start Dardo again."
-# "why" is what the system says of it.
+# "why" is what the system says of it, or one of the two below.
 key_is_kept = "The key of {name} is saved, but your system does not hand it out: {why}"
+# Behind that, or behind "not_kept". A keyring is the program of a Linux that keeps passwords.
+no_keyring = "There is no keyring here. GNOME Keyring, KWallet and KeePassXC are one."
+# Behind one of them, too. It asked in a window of its own, such as for the password that opens it.
+keyring_waits = "Your keyring asked you something and got no answer."
 is_no_key = "That is no key: it has a space in it, or a sign that no key has."
 bad_key = "{name} does not accept this key."
 # Behind it. "page" is where one makes a key.
