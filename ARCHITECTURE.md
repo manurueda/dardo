@@ -396,7 +396,9 @@ touches the system decides nothing and is thin, because no test sees it.
 **Said once.** A rule, a sentence to the user and a name have one place.
 
 **They speak one language and may read another.** What answers them is in the one
-they speak (`Tongue`). What comes by itself, and every window, is in the one they
+they speak (`Tongue`). Where they chose to read English or Spanish and speak another one
+that comes first on their computer, it is in the one they read, and only what they can say
+is in the one they speak. What comes by itself, and every window, is in the one they
 chose or else that of their computer (`Written`): `View::shown_in`. Its words are whole
 sentences in `brain/language/texts`, and what has a gap in it takes that by name. No
 language is named in the code: which there are is read from that folder, and how one of

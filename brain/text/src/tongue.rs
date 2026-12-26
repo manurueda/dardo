@@ -50,6 +50,9 @@ pub struct Tongue {
     spanish: Option<Written>,
     /// They like another language best, and are told all in it, whatever they say.
     own: Option<Written>,
+    /// They chose to read this one of ours, and speak what comes first on their computer: only
+    /// what they can say is in that.
+    read: Option<Written>,
 }
 
 impl Tongue {
@@ -66,6 +69,7 @@ impl Tongue {
             english: None,
             spanish: None,
             own: None,
+            read: None,
         }
     }
 
@@ -123,6 +127,26 @@ impl Tongue {
             english: theirs(Language::English),
             spanish: theirs(Language::Spanish),
             own,
+            read: None,
+        }
+    }
+
+    /// Of somebody who has said nothing yet. `read`: the language that they chose for all that
+    /// Dardo shows, if they did. `languages`: those of their computer, the one that they like best
+    /// first.
+    pub fn reading(read: Option<&str>, languages: &[String]) -> Tongue {
+        let theirs = Tongue::first_of(languages);
+        let Some(read) = read else {
+            return theirs;
+        };
+        let is_ours = matches!(Language::of(read), Some(Language::English | Language::Spanish));
+        match theirs.speaks {
+            // Many read English windows, and that does not say that they speak it.
+            Speaks::Other(_) | Speaks::Neither if is_ours => Tongue {
+                read: Written::of(read),
+                ..theirs
+            },
+            _ => Tongue::first_of(&[&[read.to_owned()][..], languages].concat()),
         }
     }
 
@@ -152,6 +176,17 @@ impl Tongue {
     pub fn unheard(self) -> Tongue {
         let speaks = match self.speaks {
             Speaks::Other(_) => Speaks::Neither,
+            speaks => speaks,
+        };
+        Tongue { speaks, ..self }
+    }
+
+    /// The same for one question: what they had said before they chose this does not change it.
+    /// Whether they may speak the other one it does not tell any more.
+    pub fn whatever_they_said(self) -> Tongue {
+        let speaks = match self.speaks {
+            Speaks::Unknown | Speaks::English => Speaks::OnlyEnglish,
+            Speaks::Spanish => Speaks::OnlySpanish,
             speaks => speaks,
         };
         Tongue { speaks, ..self }
@@ -204,7 +239,7 @@ impl Tongue {
             Speaks::Spanish | Speaks::OnlySpanish => self.spanish.or_else(|| Written::of(Language::Spanish.code())),
             _ => self.english,
         };
-        texts(self.own.or_else(written))
+        texts(self.read.or(self.own).or_else(written))
     }
 
     /// What they can say to it, in words of theirs.
@@ -442,6 +477,75 @@ mod tests {
         }
         assert_eq!(chosen("fr", &["en-US"]), of_a_computer_in(&["fr"]));
         assert_eq!(chosen("fr-CA", &["fr-FR"]), of_a_computer_in(&["fr-CA"]));
+    }
+
+    /// English windows on the computer of somebody who speaks German.
+    #[test]
+    fn who_reads_ours_and_speaks_another_is_told_what_to_say_in_that_one() {
+        for (languages, read, other, pays) in [
+            (&["de-DE", "en-DE"][..], "en", Some("de"), "ja, bezahlen"),
+            (&["de-DE", "en-DE"], "en-GB", Some("de"), "ja, bezahlen"),
+            (
+                &["fr-FR", "en-US", "es-ES"],
+                "es",
+                Some("fr"),
+                "oui, effectue le paiement",
+            ),
+            // In the signs that they read at home.
+            (&["zh-Hant-TW", "en-TW"], "en", Some("zh"), "好的，確認付款"),
+            // Dardo does not hear it.
+            (&["hi-IN", "en-IN"], "en", None, "yes, pay"),
+        ] {
+            let mut tongue = Tongue::reading(Some(read), &codes(languages));
+            for words in ["", "Öffne den Kalender.", "Abre el correo.", "Open the mail."] {
+                assert_eq!(tongue.of_the_first(words), None, "{languages:?}: {words}");
+                tongue.hears(words);
+                assert_eq!(told(tongue), read, "{languages:?}: {words}");
+            }
+            let speaks = tongue.other().map(Language::code);
+            assert_eq!((speaks, tongue.to_say().pays), (other, pays), "{languages:?}");
+            assert_eq!([tongue.typed(), tongue.unheard()].map(told), [read; 2], "{languages:?}");
+            assert_eq!(Tongue::reading(None, &codes(languages)), of_a_computer_in(languages));
+        }
+    }
+
+    /// Nobody knows then that they speak another one than they read.
+    #[test]
+    fn who_chose_any_other_to_read_is_told_all_in_it_as_if_it_came_first() {
+        let reading = |read: &str, languages: &[&str]| Tongue::reading(Some(read), &codes(languages));
+        for (theirs, read, told_in) in [
+            ("en-US", "es", [SPANISH, ENGLISH, SPANISH, ENGLISH]),
+            ("es-ES", "en", [ENGLISH, ENGLISH, SPANISH, ENGLISH]),
+            ("en-US", "fr", ["fr"; 4]),
+        ] {
+            let mut tongue = reading(read, &[theirs]);
+            let said = ["", "Open the mail.", "Abre el correo.", "Send it."];
+            for (words, code) in said.into_iter().zip(told_in) {
+                tongue.hears(words);
+                assert_eq!(told(tongue), code, "{read}: {words}");
+            }
+            assert_eq!(Tongue::reading(None, &codes(&[theirs])), of_a_computer_in(&[theirs]));
+        }
+        assert_eq!(reading("fr", &["en-US"]).other(), Some(Language::French));
+        assert_eq!(reading("es", &[]), of_a_computer_in(&["es"]));
+        assert_eq!(Tongue::reading(None, &[]), Tongue::UNKNOWN);
+    }
+
+    #[test]
+    fn what_they_had_said_before_they_chose_it_does_not_change_it() {
+        let french = of_a_computer_in(&["fr-FR"]);
+        for (chosen, code) in [
+            (Tongue::SPANISH, SPANISH),
+            (Tongue::ENGLISH, ENGLISH),
+            (Tongue::UNKNOWN, ENGLISH),
+            (french, "fr"),
+        ] {
+            for before in [Tongue::ENGLISH, Tongue::SPANISH, Tongue::UNKNOWN] {
+                let tongue = chosen.whatever_they_said().then(before);
+                assert_eq!(told(tongue), code, "{chosen:?} after {before:?}");
+                assert_eq!(tongue.to_say().pays, chosen.to_say().pays);
+            }
+        }
     }
 
     #[test]

@@ -103,6 +103,47 @@ async fn nobody_is_told_to_say_what_it_cannot_write_down() {
     assert_eq!(told(&[Language::English, Language::Greek]).await, says("cancel"));
 }
 
+/// Many a Mac of somebody who speaks German has its windows in English. They read the card in
+/// that, and say what it tells them in German.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn who_reads_english_and_speaks_german_is_told_german_words_to_say() {
+    let mut world = World::live();
+    world.mac.languages.replace(vec!["de-DE".into(), "en-DE".into()]);
+    world.settings.shown_in = Some("en".into());
+    let world = world.hears().await;
+    words(&world, "user", "Öffne den Kalender").await;
+    announce(&world, "q1").await;
+    assert_eq!(world.scene().notice.unwrap().1, "Say “stopp” to cancel");
+    assert_eq!(world.view().tongue.other(), Some(Language::German));
+}
+
+/// They chose it the last time, and have said nothing since Dardo started again.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_first_card_is_in_the_language_that_they_chose() {
+    let mut world = World::live();
+    world.mac.languages.replace(vec!["en-US".into()]);
+    world.settings.shown_in = Some("es".into());
+    let world = world.hears().await;
+    announce(&world, "q1").await;
+    assert_eq!(world.scene().notice.unwrap().1, "Di «cancela» para cancelar");
+}
+
+/// It goes on with what it does, and asks in the new one from then on.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_brain_that_runs_knows_the_language_that_they_choose() {
+    let world = World::ready().await;
+    for code in ["de", "es", "en"] {
+        world
+            .change(move |settings| settings.shown_in = Some(code.into()))
+            .await;
+        let started = world.brains.started();
+        let tongue = *started[0].tongue.lock();
+        assert_eq!((tongue, started.len()), (world.view().tongue, 1), "{code}");
+        assert_eq!(tongue.texts().writing.code, code);
+    }
+    assert_eq!(world.brain().sessions(), 1);
+}
+
 /// They refuse a shortcut that is an order in the language that they speak.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn the_windows_know_what_they_speak() {
