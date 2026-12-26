@@ -43,9 +43,9 @@ pub(crate) const SAVES: &[&str] = &[
 ];
 
 /// Whoever does one of these with a card may pay with it what the last one did not: "Update payment method". A name
-/// begins with it, or ends with it in German.
+/// begins with it, or ends with it in German. "Set up payment method" only opens a form.
 pub(crate) const USES: &[&str] = &[
-    "^(?:use|update|change|replace|switch|try|set|make) ",
+    "^(?:(?:use|update|change|replace|switch|try|make) |set (?:[^u]|u[^p]))",
     "^(?:(?:utiliz|actualiz|cambi|modific|reemplaz)(?:a|ar)|us(?:a|ar|e)|sustitu(?:ye|ir)|establecer?|pon(?:er)?) ",
     "^(?:(?:utilis|modifi|chang|remplac)(?:e|er|ez)|defini(?:r|s|ssez)) ",
     " (?:verwenden|nutzen|benutzen|aktualisieren|andern|ersetzen|festlegen)$",
@@ -81,7 +81,7 @@ pub(crate) const THE_FIRST: &str = "default|primary|main|preferred|backup|predet
 
 /// Whoever gets one of the next may buy it: "Add data" at a phone company, "Add a number to my account".
 pub(crate) const GETS: &[&str] = &[
-    "^(?:add|get|keep) ",
+    "^(?:add|get|keep|set up) ",
     "^(?:anad(?:e|ir)|(?:agreg|configur|conserv)(?:a|ar)) ",
     "^(?:ajout|configur|conserv|gard)(?:e|er|ez) ",
     " (?:hinzufugen|einrichten|behalten)$",
