@@ -126,6 +126,16 @@ impl RunHands {
         })
     }
 
+    /// What it types where a password, a card or a code belongs stays out of the record.
+    fn hides_what_it_types(&self, cmd: &Command, verdict: &Verdict) {
+        let writes = cmd.typed().is_some() || !cmd.keys().is_empty();
+        match verdict.target.as_deref().filter(|_| writes) {
+            Some(target) if is_password(target) => self.trace.hides_words(),
+            Some(target) if hides(target) => self.trace.hides_numbers(),
+            _ => {}
+        }
+    }
+
     /// Some lines show the user something, too.
     fn show(&self, cmd: &Command) {
         match &cmd.verb {
@@ -345,12 +355,7 @@ impl Confirm for RunHands {
     }
 
     fn decided(&self, cmd: &Command, verdict: &Verdict) {
-        let writes = cmd.typed().is_some() || !cmd.keys().is_empty();
-        match verdict.target.as_deref().filter(|_| writes) {
-            Some(target) if is_password(target) => self.trace.hides_words(),
-            Some(target) if hides(target) => self.trace.hides_numbers(),
-            _ => {}
-        }
+        self.hides_what_it_types(cmd, verdict);
         let finished = SafetyEvent {
             cmd_id: name(self.line.get()),
             risk: verdict.risk,
@@ -419,6 +424,10 @@ impl Confirm for RunHands {
     fn takes_back(&self) -> bool {
         self.terms.can("undo")
     }
+
+    fn holds_back(&self, cmd: &Command, verdict: &Verdict) {
+        self.hides_what_it_types(cmd, verdict);
+    }
 }
 
 fn image(copied: Copied) -> WireImage {
@@ -452,8 +461,9 @@ mod tests {
     use std::iter;
     use std::time::Duration;
 
-    use dardo_kernel::Config;
+    use dardo_data::{By, Record};
     use dardo_kernel::noted::{Noted, Who};
+    use dardo_kernel::{Config, FrameRing};
     use dardo_language::ENGLISH;
     use dardo_lines::Elements;
     use dardo_lines::testing::{element, line_in};
@@ -467,6 +477,7 @@ mod tests {
     use super::*;
     use crate::session::asked::tests::{SAID, TYPED, with_a_list};
     use crate::session::testing::event;
+    use crate::session::trace::{Came, Traces};
     use crate::session::wire::Wire;
     use dardo_kernel::connection::Message;
     use dardo_kernel::shared::Shared;
@@ -834,6 +845,41 @@ mod tests {
             let hands = World::working_for(asked.into(), &[can], "drive").hands;
             let told = (hands.has_finished(), hands.order(), hands.takes_back());
             assert_eq!(told, hears, "{entry:?}");
+        }
+    }
+
+    /// The app hears nothing of one that waits, so nobody else would say that these words are for no record.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn what_goes_into_such_a_field_is_in_no_record_also_while_the_line_waits() {
+        type Tells = fn(&RunHands, &Command, &Verdict);
+        let ways: [(Tells, usize); 2] = [(RunHands::decided, 1), (RunHands::holds_back, 0)];
+        for (role, called, said, kept) in [
+            (
+                "AXSecureTextField",
+                "Password",
+                "log me in with hunter2",
+                "(22 letters)",
+            ),
+            ("AXTextField", "Card number", "type 482913 there", "type ••• there"),
+            ("AXTextField", "When", "type 482913 there", "type 482913 there"),
+        ] {
+            let verdict = Verdict {
+                target: Some(element(role, called).into()),
+                ..Verdict::allow("")
+            };
+            for (tells, events) in ways {
+                let home = tempfile::tempdir().unwrap();
+                let record = Rc::new(Record::in_folder(home.path()));
+                record.keep(true);
+                let mut world = World::new("drive");
+                let (clock, ring) = (world.hands.clock, Rc::new(FrameRing::new(1)));
+                let traces = Traces::new(record.clone(), None, clock, ring, Rc::default(), Duration::ZERO);
+                world.hands.trace = traces.begins(said, By::Typed, None, Came::now(clock));
+                tells(&world.hands, &line("type \"482913\""), &verdict);
+                assert_eq!(world.heard().len(), events, "{called}");
+                drop(world);
+                assert_eq!(record.all().unwrap()[0].said, kept, "{called}");
+            }
         }
     }
 
