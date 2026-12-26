@@ -342,7 +342,7 @@ impl Values<'_> {
         let (language, forms) = self.said(text);
         let is_from_right = is_true(self.all, language, FROM_RIGHT);
         let read = |words| match is_from_right {
-            true => begun_from_the_right(words),
+            true => begun_from_the_right(&closed_from_the_right(words)).into_owned().into(),
             false => Cow::Borrowed(words),
         };
         let whole = forms.last().map_or("", |(_, words)| *words);
@@ -413,6 +413,30 @@ fn begun_from_the_right(words: &str) -> Cow<'_, str> {
         true => format!("\u{200F}{words}").into(),
         false => words.into(),
     }
+}
+
+/// What stands between two words of English is painted as a part of them, and a quote would close
+/// at the wrong end when such a word comes next. The same mark behind it keeps it at its own.
+fn closed_from_the_right(words: &str) -> String {
+    const CLOSES: [char; 5] = ['“', '”', '»', '״', '"'];
+    let is_english = |letter: char| letter.is_alphabetic() && !matches!(letter, '\u{590}'..='\u{8FF}');
+    let first_letter = |words: &str| {
+        let parts = gaps::parts(words).unwrap_or_default().into_iter();
+        let mut letters = parts.flat_map(|part| match part {
+            Part::Words(words) => words.chars(),
+            Part::Gap(_) => "".chars(),
+        });
+        letters.find(|letter| letter.is_alphabetic())
+    };
+    let mut read = String::new();
+    for (at, sign) in words.char_indices() {
+        let is_behind_english = CLOSES.contains(&sign) && read.ends_with(is_english);
+        read.push(sign);
+        if is_behind_english && first_letter(&words[at + sign.len_utf8()..]).is_some_and(is_english) {
+            read.push('\u{200F}');
+        }
+    }
+    read
 }
 
 /// `gaps`: in the order in which the program gives them. `is_apart`: what is filled in can be
@@ -643,6 +667,25 @@ no_sound.full = \"אין צליל: {why}.\"
             "is_from_right: true",
         ];
         assert!(ways.iter().all(|way| rust.contains(way)), "{rust}");
+    }
+
+    #[test]
+    fn a_quote_closes_at_its_own_end_where_one_reads_from_the_right() {
+        for words in ["بولیں ”open Notes“| (Notes کھولیں)", "”One“|، ”two“|، ”three“ …"]
+        {
+            assert_eq!(
+                closed_from_the_right(&words.replace('|', "")),
+                words.replace('|', "\u{200F}")
+            );
+        }
+        for words in [
+            "قل «open Notes» (افتح Notes)",
+            "”{yes}“ یا ”{no}“",
+            "بولیں ”open Notes“ {name}",
+            "דו״ח",
+        ] {
+            assert_eq!(closed_from_the_right(words), words);
+        }
     }
 
     #[test]
