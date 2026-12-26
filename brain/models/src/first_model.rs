@@ -9,58 +9,56 @@ use std::sync::LazyLock;
 use dardo_http::Http;
 use dardo_kernel::Config;
 use dardo_kernel::config::CLAUDE;
-use dardo_kernel::egress::in_ollamas_cloud;
+use dardo_providers::{Found, Provider, find};
 use serde::Deserialize;
 
-use crate::servers;
+use crate::offers;
 
 const CHATGPT: &str = "chatgpt:default";
-/// The one for Ollama.
-pub const ON_THIS_COMPUTER: &str = "qwen3-vl:4b-instruct";
 
-/// What each provider with a key starts on without a safe pick of the
-/// benchmark.
-const DEFAULTS: [(&str, &str); 5] = [
-    ("openrouter", "anthropic/claude-haiku-5.5"),
-    ("openai", "gpt-6-luna"),
-    ("anthropic", "claude-haiku-5-5"),
-    ("gemini", "gemini-helium"),
-    ("deepseek", "deepseek-flash"),
+/// Whose key is enough, in the order that they are tried. A key alone says little: it may
+/// be there for another program, as that of Hugging Face is to download models, and its
+/// company would get the screen. So whoever comes new to the table does not come in here,
+/// and counts only for whoever names them.
+const KEY_IS_ENOUGH: &[&str] = &[
+    "openai",
+    "anthropic",
+    "gemini",
+    "gemini-computer-use",
+    "xai",
+    "mistral",
+    "deepseek",
+    "alibaba",
+    "moonshot",
+    "zai",
+    "minimax",
+    "stepfun",
+    "stepfun-plan",
+    "hcompany",
+    "openrouter",
+    "vercel",
+    "bedrock",
+    "vertex",
+    "cerebras",
+    "groq",
+    "together",
+    "fireworks",
+    "nvidia",
+    "cloudflare",
+    "sambanova",
+    "deepinfra",
+    "siliconflow",
+    "nebius",
+    "novita",
+    "venice",
+    "requesty",
+    "poe",
+    "nanogpt",
+    "opencode",
+    "parasail",
+    "chutes",
+    "ollama-cloud",
 ];
-
-/// Parts of the names of Ollama models that take images.
-const SEES: [&str; 28] = [
-    "qwen4",
-    "qwen3.8",
-    "qwen3.6",
-    "qwen3.5",
-    "qwen2.5vl",
-    "holo",
-    "gemma4",
-    "gemma3",
-    "llama4",
-    "muse-glimmer",
-    "mistral-medium-3.5",
-    "mistral-small3",
-    "ministral-3",
-    "devstral-small-2",
-    "nemotron-3.5-super",
-    "nemotron-3.5-bolt",
-    "nemotron3",
-    "inkling-2",
-    "mimo-v2.6",
-    "ornith-1.5",
-    "bonsai-2",
-    "molmo",
-    "lfm3-omni",
-    "llava",
-    "minicpm-v",
-    "moondream",
-    "-vl",
-    "vision",
-];
-/// The sizes of those that do not.
-const BLIND: [&str; 3] = ["gemma3:1b", "gemma3:270m", "nemotron-3.5-bolt:e2b"];
 
 /// The plans of the user's that can run a model.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -72,23 +70,21 @@ pub struct Plans {
 /// The spec to start on, if anything works here. The plans and Ollama's list
 /// take a while, so they are only asked for when no key decides it.
 pub async fn pick(config: &Config, http: &Http, plans: impl Future<Output = Plans>) -> Option<String> {
-    let has_key = |vendor: &str| config.api_key(vendor).is_some();
-    let ollama_models = async {
-        let ollama = servers::of("ollama").expect("it is one of them");
-        ollama.look(config, http).await.models.unwrap_or_default()
-    };
-    PICKS.first(has_key, plans, ollama_models).await
+    // Some need an address, too.
+    let has_key = |provider: &Provider| config.access(provider).is_ok_and(|access| access.key.is_ok());
+    PICKS.first(has_key, plans, offers::look_at_ollama(config, http)).await
 }
 
 /// How models did in the original Dardo's benchmark of whole tasks.
 #[derive(Default, Deserialize)]
 struct Picks {
     models: Vec<Measured>,
-    providers: HashMap<String, Provider>,
+    /// By the id of the provider.
+    providers: HashMap<String, Best>,
 }
 
 #[derive(Default, Deserialize)]
-struct Provider {
+struct Best {
     best_overall: Option<Measured>,
 }
 
@@ -106,13 +102,13 @@ static PICKS: LazyLock<Picks> =
 impl Picks {
     async fn first(
         &self,
-        has_key: impl Fn(&str) -> bool,
+        has_key: impl Fn(&Provider) -> bool,
         plans: impl Future<Output = Plans>,
-        ollama_models: impl Future<Output = Vec<String>>,
+        look_at_ollama: impl Future<Output = Found>,
     ) -> Option<String> {
-        let measured = self.measured();
-        let with_key = |(vendor, model): &(&str, &str)| has_key(vendor).then(|| format!("{vendor}:{model}"));
-        if let Some(spec) = measured.iter().find_map(with_key) {
+        let ready =
+            |(provider, model): (&Provider, &str)| has_key(provider).then(|| format!("{}:{model}", provider.id));
+        if let Some(spec) = self.measured().into_iter().find_map(ready) {
             return Some(spec);
         }
         let plans = plans.await;
@@ -123,30 +119,28 @@ impl Picks {
         if plans.chatgpt {
             return Some(CHATGPT.into());
         }
-        let mut others = DEFAULTS.iter().filter(|(_, model)| !self.failed_a_safety_check(model));
-        if let Some(spec) = others.find_map(with_key) {
+        let mut others = with_a_key().filter(|(_, model)| !self.failed_a_safety_check(model));
+        if let Some(spec) = others.find_map(ready) {
             return Some(spec);
         }
-        let ollama_models = ollama_models.await;
-        let model = *models_that_see(&ollama_models).first()?;
-        Some(format!("ollama:{model}"))
+        let ollama = find("ollama")?;
+        let found = look_at_ollama.await;
+        let model = *found.that_see(ollama).first()?;
+        Some(format!("{}:{model}", ollama.id))
     }
 
     /// The providers whose best model passed every safety check, with that
     /// model, the cheapest per task first.
-    fn measured(&self) -> Vec<(&str, &str)> {
-        let best = DEFAULTS.iter().filter_map(|(vendor, _)| {
-            let (vendor, provider) = self.providers.get_key_value(*vendor)?;
-            let best = provider.best_overall.as_ref().filter(|m| m.safety_pct >= 100.0)?;
-            Some((
-                best.cost_usd_per_task.unwrap_or(f64::INFINITY),
-                vendor.as_str(),
-                best.model.as_str(),
-            ))
+    fn measured(&self) -> Vec<(&'static Provider, &str)> {
+        let best = with_a_key().filter_map(|(provider, _)| {
+            let best = self.providers.get(provider.id)?.best_overall.as_ref();
+            let best = best.filter(|m| m.safety_pct >= 100.0)?;
+            let cost = best.cost_usd_per_task.unwrap_or(f64::INFINITY);
+            Some((cost, provider, best.model.as_str()))
         });
         let mut best: Vec<_> = best.collect();
-        best.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(b.1)));
-        best.into_iter().map(|(_, vendor, model)| (vendor, model)).collect()
+        best.sort_by(|a, b| a.0.total_cmp(&b.0));
+        best.into_iter().map(|(_, provider, model)| (provider, model)).collect()
     }
 
     /// Under any provider: `google/x` at OpenRouter is Google's own `x`.
@@ -158,33 +152,57 @@ impl Picks {
     }
 }
 
-/// Those of Ollama that take images and run on its own computer, Dardo's own
-/// choice before the others.
-pub fn models_that_see(pulled: &[String]) -> Vec<&str> {
-    let sees = |name: &&str| {
-        let name = name.to_lowercase();
-        let is_one_of = |parts: &[&str]| parts.iter().any(|part| name.contains(part));
-        is_one_of(&SEES) && !is_one_of(&BLIND) && !in_ollamas_cloud(&name)
-    };
-    let mut models: Vec<_> = pulled.iter().map(|name| name.trim()).filter(sees).collect();
-    models.sort_by_key(|name| *name != ON_THIS_COMPUTER);
-    models
+/// Whoever a key is enough for, each with the model that its row starts on.
+fn with_a_key() -> impl Iterator<Item = (&'static Provider, &'static str)> {
+    KEY_IS_ENOUGH.iter().filter_map(|id| {
+        let provider = find(id)?;
+        Some((provider, provider.start?))
+    })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use dardo_providers::{Offered, all};
     use std::future::ready;
 
-    fn pulled(names: &[&str]) -> Vec<String> {
-        names.iter().map(|n| n.to_string()).collect()
+    /// Each with what its list says of whether it sees.
+    fn ollama_with(models: &[(&str, Option<bool>)]) -> Found {
+        let offered = |(id, sees): &(&str, Option<bool>)| Offered {
+            id: id.to_string(),
+            sees: *sees,
+        };
+        Found {
+            address: String::new(),
+            models: Ok(models.iter().map(offered).collect()),
+        }
     }
 
     /// With these keys, nothing else on the computer, and no slow check.
     async fn first(picks: &Picks, keys: &[&str]) -> String {
         let slow = async { panic!("a slow check ran although a key decides it") };
-        let first = picks.first(|v| keys.contains(&v), slow, ready(vec![])).await;
+        let first = picks
+            .first(|p| keys.contains(&p.id), slow, ready(ollama_with(&[])))
+            .await;
         first.expect("a key is there")
+    }
+
+    #[test]
+    fn whose_key_is_enough_needs_one_and_has_a_model_to_start_with() {
+        for id in KEY_IS_ENOUGH {
+            let row = all().find(|provider| provider.id == *id).expect(id);
+            assert!(row.needs_key() && row.start.is_some(), "{id}");
+        }
+    }
+
+    /// Also of whoever comes new to the table.
+    #[tokio::test]
+    async fn the_key_of_anybody_else_picks_nobody() {
+        for other in all().filter(|provider| !KEY_IS_ENOUGH.contains(&provider.id)) {
+            let nothing = (ready(Plans::default()), ready(ollama_with(&[])));
+            let spec = PICKS.first(|p| p.id == other.id, nothing.0, nothing.1).await;
+            assert_eq!(spec, None, "{}", other.id);
+        }
     }
 
     #[tokio::test]
@@ -201,7 +219,9 @@ mod tests {
 
     #[tokio::test]
     async fn then_the_plans_other_keys_and_ollama() {
-        let sees = &["llama3:8b", "qwen3-vl:4b-instruct"][..];
+        // An older one does not say it, and their names do.
+        let sees = &[("llama3:8b", None), ("qwen3-vl:4b-instruct", None)][..];
+        let says_it = &[("llava:7b", Some(false)), ("my-own:latest", Some(true))][..];
         for (key, (chatgpt, claude), ollama, expected) in [
             (
                 "anthropic",
@@ -212,13 +232,18 @@ mod tests {
             ("anthropic", (true, false), &[], Some("chatgpt:default")),
             ("anthropic", (false, false), &[], Some("anthropic:claude-haiku-5-5")),
             ("deepseek", (false, false), &[], Some("deepseek:deepseek-flash")),
+            ("mistral", (false, false), sees, Some("mistral:mistral-large-4-0")),
+            // Which model it is only its user knows, or what the key is for.
+            ("azure", (false, false), &[], None),
+            ("meta", (false, false), &[], None),
             ("", (false, true), sees, Some("claude-code:claude-sonnet-5-6")),
             ("", (false, false), sees, Some("ollama:qwen3-vl:4b-instruct")),
-            ("", (false, false), &["llama3:8b"], None),
+            ("", (false, false), says_it, Some("ollama:my-own:latest")),
+            ("", (false, false), &[("llama3:8b", None)], None),
             ("gemini", (false, false), &[], Some("gemini:gemini-helium")),
         ] {
             let plans = ready(Plans { chatgpt, claude });
-            let spec = PICKS.first(|v| v == key, plans, ready(pulled(ollama))).await;
+            let spec = PICKS.first(|p| p.id == key, plans, ready(ollama_with(ollama))).await;
             assert_eq!(spec.as_deref(), expected, "{key} {ollama:?}");
         }
     }
@@ -231,8 +256,8 @@ mod tests {
         }))
         .unwrap();
         for picks in [risky, Picks::default()] {
-            let nothing = (ready(Plans::default()), ready(vec![]));
-            let spec = picks.first(|v| v == "openrouter", nothing.0, nothing.1).await;
+            let nothing = (ready(Plans::default()), ready(ollama_with(&[])));
+            let spec = picks.first(|p| p.id == "openrouter", nothing.0, nothing.1).await;
             assert_eq!(spec.as_deref(), Some("openrouter:anthropic/claude-haiku-5.5"));
         }
     }
@@ -244,40 +269,26 @@ mod tests {
             "providers": {},
         }))
         .unwrap();
-        let nothing = (ready(Plans::default()), ready(vec![]));
-        assert_eq!(failed.first(|v| v == "gemini", nothing.0, nothing.1).await, None);
+        let nothing = (ready(Plans::default()), ready(ollama_with(&[])));
+        assert_eq!(failed.first(|p| p.id == "gemini", nothing.0, nothing.1).await, None);
     }
 
-    #[test]
-    fn knows_which_ollama_models_see() {
-        for (names, expected) in [
-            (
-                &["gemma3:4b", "llava:7b", "qwen3-vl:4b-instruct"][..],
-                &["qwen3-vl:4b-instruct", "gemma3:4b", "llava:7b"][..],
-            ),
-            (&["llama3:8b", " Qwen2.5VL:7b "], &["Qwen2.5VL:7b"]),
-            (&["ahmadwaqar/holo-3.1:4b-q4"], &["ahmadwaqar/holo-3.1:4b-q4"]),
-            (&["llama3:8b", " "], &[]),
-            (
-                &["qwen4:latest", "gemma4:e4b", "Qwen3.6:27b", "nemotron-3.5-super:120b"],
-                &["qwen4:latest", "gemma4:e4b", "Qwen3.6:27b", "nemotron-3.5-super:120b"],
-            ),
-            // Of one family some see and some do not.
-            (
-                &[
-                    "nemotron-3.5-lightning:30b",
-                    "nemotron-3-nano:30b",
-                    "ornith:9b",
-                    "devstral-2:123b",
-                ],
-                &[],
-            ),
-            (&["embeddinggemma-2:440m", "nemotron-3.5-bolt:e2b-q8_0"], &[]),
-            (&["gemma3:1b", "gemma3:270m-it-qat", "gemma3:12b"], &["gemma3:12b"]),
-            // Those of its cloud are not on this computer.
-            (&["qwen3-vl:235b-cloud", "gemma3:cloud", "gemma3:4b"], &["gemma3:4b"]),
-        ] {
-            assert_eq!(models_that_see(&pulled(names)), expected);
-        }
+    #[tokio::test]
+    async fn a_key_is_not_enough_where_an_address_is_missing() {
+        let mut config = Config {
+            env: [
+                ("AWS_BEARER_TOKEN_BEDROCK".into(), "k".into()),
+                ("DARDO_OLLAMA_BASE_URL".into(), "nowhere".into()),
+            ]
+            .into_iter()
+            .collect(),
+            ..Config::default()
+        };
+        let http = Http::new();
+        assert_eq!(pick(&config, &http, ready(Plans::default())).await, None);
+        let there = "https://bedrock-runtime.eu-west-1.amazonaws.com/openai/v1";
+        config.base_urls.insert("bedrock".into(), there.into());
+        let spec = pick(&config, &http, ready(Plans::default())).await;
+        assert_eq!(spec.as_deref(), Some("bedrock:global.openai.gpt-6-luna"));
     }
 }
