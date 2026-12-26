@@ -289,10 +289,11 @@ impl Client {
             // They clicked on it, too, only say thanks, or do not say to what they say yes.
             None => {
                 let still_waits = self.question().filter(|now| seen.is_some_and(|seen| seen.is_same(now)));
-                if still_waits.is_some_and(|now| now.says_too_little(words)) {
+                let is_to_it = still_waits.is_some_and(|now| now.says_too_little(words));
+                if is_to_it {
                     self.asks_again();
                 }
-                seen.is_some_and(|seen| seen.stays_or_goes(words))
+                is_to_it || seen.is_some_and(|seen| seen.stays_or_goes(words))
             }
         }
     }

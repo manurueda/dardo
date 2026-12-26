@@ -153,11 +153,8 @@ pub(super) fn orders(language: &str, hints: &Hints) -> Vec<Order> {
     let mut apps: BTreeMap<String, &str> = apps.map(|app| (letters(app), app)).collect();
     apps.remove("");
     let mut orders: Vec<Order> = theirs.collect();
-    // To a payment they say "paga", and that sounds like it. Whoever says it is heard all the same (measured).
-    let is_expected = |order: &&&str| !(hints.asked && **order == "para");
-    let alone: Vec<&str> = said.alone.iter().filter(is_expected).copied().collect();
     let mut add = |words: &[&str], kind| orders.extend(words.iter().map(|words| Order::new(*words, kind)));
-    add(&alone, Kind::Alone);
+    add(said.alone, Kind::Alone);
     add(said.unique, Kind::Unique);
     add(said.unexpected, Kind::Unexpected);
     add(said.of_apps, Kind::Begins);
@@ -228,17 +225,6 @@ mod tests {
         for language in ["es", "en", "fr"] {
             assert!(expected(language, &hints).contains(&"mi día".into()), "{language}");
         }
-    }
-
-    #[test]
-    fn who_is_asked_something_may_say_what_sounds_like_a_stop() {
-        let asked = Hints {
-            asked: true,
-            ..hints(&[])
-        };
-        let says = |hints: &Hints, order: &str| expected("es", hints).contains(&order.into());
-        assert!(says(&hints(&[]), "para") && !says(&asked, "para"));
-        assert!(says(&asked, "cancela") && says(&asked, "sí"));
     }
 
     #[test]

@@ -5,6 +5,8 @@ use std::sync::LazyLock;
 use dardo_text::courtesies::{COURTESIES, HESITATIONS, MURMURS, OPENINGS};
 use regex::{Match, Regex};
 
+use crate::asked_for::is_no;
+use crate::linear::build;
 use crate::rows::{self, Rows};
 use crate::spoken::{plain, whole, without_signs, word};
 use crate::word_tables as tables;
@@ -50,16 +52,22 @@ pub fn says_to_pay(words: &str) -> bool {
 }
 
 /// All that they said may have been "sí, paga", and nobody can tell: "sí, para" is what most voices are written down
-/// with. So it is no yes. Whoever wants it to stop says that alone, or "no".
+/// with. So it is no yes. Whoever wants it to stop says that alone, or "no": "vale, para" and "¿qué? ¡para!" are stops.
 pub fn may_say_to_pay(words: &str) -> bool {
-    static AFTER_A_YES: LazyLock<Regex> = LazyLock::new(|| word(&[tables::TAKEN_FOR_PAYS]));
+    const ENDS: [char; 4] = ['.', '!', '?', '…'];
+    static AFTER_A_YES: LazyLock<Regex> =
+        LazyLock::new(|| build(&format!("(?:^| )s[ií] (?:{})$", tables::TAKEN_FOR_PAYS)));
     static ALL_OF_IT: LazyLock<Answer> = LazyLock::new(|| {
         let others = tables::YES.iter().chain([&tables::GOES_ON, &tables::WITH_PAYS]);
         Answer::with(tables::BEFORE_PAYS, tables::TAKEN_FOR_ALL_OF_IT, others, None)
     });
+    let sentences = words.trim_end_matches(|c: char| ENDS.contains(&c) || c.is_whitespace());
+    if sentences.rsplit_once(ENDS).is_some_and(|(_, last)| is_no(last)) {
+        return false;
+    }
     let line = without_signs(&plain(words));
-    let rest = AFTER_A_YES.replace_all(&line, "");
-    rest != line && agrees(&rest) || ALL_OF_IT.is(words)
+    let rest = AFTER_A_YES.replace(&line, "");
+    rest != line && (rest.trim().is_empty() || agrees(&rest)) || ALL_OF_IT.is(words)
 }
 
 /// All that they said is a yes that several messages may go by, whatever else was talked of
@@ -411,6 +419,11 @@ mod tests {
             "No, para.",
             "Para, por favor.",
             "Para ya.",
+            "OK, para.",
+            "Vale, para.",
+            "Venga, para.",
+            "¿Qué? ¡Para!",
+            "¡Sí! ¡Para!",
             // It says something else.
             "Sí, para mañana.",
             "Sí, para Ana.",

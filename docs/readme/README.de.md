@@ -19,15 +19,9 @@
   <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/list-dark.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="../../assets/list-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/list-dark.webp">
-    <img src="../../assets/list-light.webp" alt="Dardo erledigt vier Dinge, um die er in einem Atemzug gebeten wurde. Sie stehen als Liste oben rechts auf dem Bildschirm, und was erledigt ist, wird durchgestrichen" width="830">
-  </picture>
-  <br><sub>Das ist eine Zeichnung. Der Film, ohne Schnitt und mit laufender Uhr, kommt als Nächstes.</sub>
-</p>
+https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
+
+<p align="center"><sub>So sieht Dardo auf einem Mac aus. Die anderen Apps sind erfunden. Eine Aufnahme ohne Schnitt, mit laufender Uhr, kommt als Nächstes.</sub></p>
 
 Dardo ist ein Open-Source-Agent für deinen Computer, mit dem du redest. Er hört dich über eine Spracherkennung, die auf deinem eigenen Mac läuft, und er denkt mit dem Claude- oder ChatGPT-Abo, das du schon hast, oder mit deinem eigenen Modell.
 

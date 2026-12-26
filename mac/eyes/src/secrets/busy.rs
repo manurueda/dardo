@@ -9,7 +9,14 @@ use crate::hold::Hold;
 
 /// What has the keys, and where the fields are at this moment that can be read.
 pub(super) fn with_open(focus: Focus, scope: Scope, keys: &dyn Keys, shown: &Shown) -> (Focus, Vec<Rect>) {
-    match scope.app().map_or(Ok(vec![]), |app| shown.open(&keys.app_of(app))) {
+    let open = || {
+        let mut open = scope.app().map_or(Ok(vec![]), |app| shown.open(&keys.app_of(app)))?;
+        if let Focus::Page(page) = &focus {
+            open.extend(shown.dots(page)?);
+        }
+        Ok(open)
+    };
+    match open() {
         Ok(open) => (focus, open),
         Err(why) => (nowhere(why, keys.are_secret()), vec![]),
     }
@@ -63,6 +70,24 @@ mod tests {
         let app: Handle = app;
         scan(&app, Budget::new(ELEMENTS, &never), &shown);
         (keys, field, shown)
+    }
+
+    /// A page scrolls, and the check that found its passwords is from before that.
+    #[test]
+    fn the_dots_of_a_page_are_hidden_where_they_are_now() {
+        let (keys, _, shown) = page_with("Name");
+        let field = FakeElement::new("AXTextField").of(APP).placed(PLACE);
+        let page = |title: &str| -> Handle { FakeElement::new(WEB_AREA).of(APP).titled(title) };
+        let (sign_in, other) = (page("Sign in"), page("Other"));
+        shown.has_dots(&sign_in, vec![field.clone()]);
+        let hides = |page: &Handle| with_open(Focus::Page(page.clone()), Scope::App(APP), &keys, &shown);
+        assert_eq!(hides(&sign_in).1, [PLACE]);
+        let further_up = Rect::new(10.0, 5.0, 100.0, 22.0);
+        let field = field.placed(further_up);
+        assert_eq!(hides(&sign_in).1, [further_up]);
+        assert!(hides(&other).1.is_empty());
+        let _silent = field.silent_on("AXPosition", Unanswered::NoReply);
+        assert!(matches!(hides(&sign_in), (Focus::Unsure(_), open) if open.is_empty()));
     }
 
     /// Why no picture leaves, and what is black in one.

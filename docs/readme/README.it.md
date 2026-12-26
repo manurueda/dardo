@@ -19,15 +19,9 @@
   <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/list-dark.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="../../assets/list-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/list-dark.webp">
-    <img src="../../assets/list-light.webp" alt="Dardo fa quattro cose chieste tutte d’un fiato. Stanno in una lista in alto a destra sullo schermo, e quelle già fatte sono barrate" width="830">
-  </picture>
-  <br><sub>Questo è un disegno. Il filmato, in un’unica ripresa e con un orologio, verrà dopo.</sub>
-</p>
+https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
+
+<p align="center"><sub>Ecco com’è Dardo su un Mac. Le altre app sono inventate. Una registrazione in un’unica ripresa, con un orologio, verrà dopo.</sub></p>
 
 Dardo è un agente open source per il tuo computer, e lo comandi parlando. Ti sente con un modello di riconoscimento vocale, sul tuo Mac, e pensa con l’abbonamento a Claude o a ChatGPT che hai già, o con un modello tuo.
 

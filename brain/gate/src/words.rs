@@ -109,6 +109,19 @@ pub(crate) fn risky_words(text: &str) -> impl Iterator<Item = Range<usize>> {
     words.flat_map(|words| words.find_iter(text)).map(|found| found.range())
 }
 
+/// Without all of its words for money: "save card for future" of "save card for future payments". `text`: as it is
+/// [read](as_read).
+pub(crate) fn without_money(text: &str) -> String {
+    let pays = RISKY.iter().filter(|(effect, _)| *effect == Effect::Pays);
+    let words: Vec<&Regex> = pays.map(|(_, words)| words).chain([&*MOVES_MONEY, &*MONEY]).collect();
+    let mut left = text.to_owned();
+    // Two of them behind one another have one space between them, which goes with the first.
+    while let Some(words) = words.iter().find(|words| words.is_match(&left)) {
+        left = words.replace_all(&left, " ").into_owned();
+    }
+    left
+}
+
 /// It has a word for money, or an amount: "Send money".
 pub(crate) fn speaks_of_money(text: &str) -> bool {
     has(&MONEY, &as_read(text))

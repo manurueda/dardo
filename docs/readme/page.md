@@ -19,15 +19,9 @@
   <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="{root}assets/list-dark.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="{root}assets/list-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="{root}assets/list-dark.webp">
-    <img src="{root}assets/list-light.webp" alt="{{top.film}}" width="830">
-  </picture>
-  <br><sub>{{top.drawing}}</sub>
-</p>
+https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
+
+<p align="center"><sub>{{top.film}}</sub></p>
 
 {{what.text}}
 

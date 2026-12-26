@@ -159,12 +159,17 @@ impl Question {
     /// messages that they were asked about before something else. Of what only they can do they
     /// said that they do it now: "vale, voy", "un momento".
     pub fn says_too_little(&self, words: &str) -> bool {
-        let is_any_yes = || says_ja(words) || is_yes_to_all(words, lets_go);
         // What pays by itself ends at the first word that may be a stop.
-        let may_say_so = || !self.by_itself && may_say_to_pay(words);
+        let may_say_so = || self.matter == Matter::Money && !self.by_itself && may_say_to_pay(words);
+        self.says_yes_to_nothing(words) || may_say_so()
+    }
+
+    /// The same, and it is a yes for sure.
+    fn says_yes_to_nothing(&self, words: &str) -> bool {
+        let is_any_yes = || says_ja(words) || is_yes_to_all(words, lets_go);
         match self.matter {
             Matter::Line | Matter::Messages { talked_since: false } => false,
-            Matter::Money => (lets_go(words) || is_any_yes() || may_say_so()) && !says_to_pay(words),
+            Matter::Money => (lets_go(words) || is_any_yes()) && !says_to_pay(words),
             Matter::Messages { talked_since: true } => (agrees_to_send(words) || is_any_yes()) && !says_to_send(words),
             Matter::Theirs => is_at_it(words) && !says_done(words),
         }
@@ -181,7 +186,7 @@ impl Question {
         self.is_yes(words)
             || self.is_yes_to_all(words)
             || is_neither(words)
-            || self.says_too_little(words)
+            || self.says_yes_to_nothing(words)
             || says_escape(words)
     }
 }
@@ -599,12 +604,14 @@ mod tests {
         let waits = asks(false, Matter::Money);
         for words in ["Sí, para.", "¡Sí, pa!", "¿Quién para?", "Haz el paro."] {
             assert_eq!(waits.reply(words, Some(&waits)), None, "{words}");
-            assert!(waits.says_too_little(words) && waits.stays_or_goes(words), "{words}");
+            assert!(waits.says_too_little(words), "{words}");
+            // Once it is gone the word is what it says, a stop for the rest of the work.
+            assert!(!waits.stays_or_goes(words), "{words}");
             for other in [asks(true, Matter::Money), asks(false, Matter::Line)] {
                 assert!(!other.says_too_little(words), "{words}: {other:?}");
             }
         }
-        for words in ["Para.", "No, para.", "No.", "Cancela."] {
+        for words in ["Para.", "Vale, para.", "¿Qué? ¡Para!", "No, para.", "No.", "Cancela."] {
             assert_eq!(waits.reply(words, Some(&waits)), Some(Reply::No), "{words}");
             assert!(!waits.says_too_little(words), "{words}");
         }

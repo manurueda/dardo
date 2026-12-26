@@ -21,11 +21,12 @@ pub(crate) enum Page {
     Unknown,
 }
 
-pub(crate) fn check(page: &Handle, budget: Budget) -> Page {
+/// `passwords`: those that it finds, for whoever has to know at another moment where they are.
+pub(crate) fn check(page: &Handle, budget: Budget, passwords: &mut Vec<Handle>) -> Page {
     let found = match page.text_fields(FIELDS) {
         Ok(Some(fields)) if fields.len() >= FIELDS => Ok(Page::TooLarge),
-        Ok(Some(fields)) => check_fields(&fields),
-        Ok(None) => walk(page, budget),
+        Ok(Some(fields)) => check_fields(&fields, passwords),
+        Ok(None) => walk(page, budget, passwords),
         Err(why) => Err(why),
     };
     match found {
@@ -44,19 +45,20 @@ fn whole(page: &Handle) -> Result<Option<Rect>, Unanswered> {
     area(position, size)
 }
 
-fn check_fields(fields: &[Handle]) -> Result<Page, Unanswered> {
+fn check_fields(fields: &[Handle], passwords: &mut Vec<Handle>) -> Result<Page, Unanswered> {
     let mut found = vec![];
     for field in fields {
         let [role, subrole, position, size] = ask(field, ["AXRole", "AXSubrole", "AXPosition", "AXSize"]);
         if kind(role, subrole)?.is_secret() {
             // One that is nowhere or of no size, as in a form that a page keeps for later, is in no picture.
             found.extend(area(position, size)?);
+            passwords.push(field.clone());
         }
     }
     Ok(Page::Known(found))
 }
 
-fn walk(page: &Handle, mut budget: Budget) -> Result<Page, Unanswered> {
+fn walk(page: &Handle, mut budget: Budget, passwords: &mut Vec<Handle>) -> Result<Page, Unanswered> {
     let (mut found, mut left) = (vec![], vec![page.clone()]);
     while let Some(element) = left.pop() {
         if !budget.take() {
@@ -66,7 +68,10 @@ fn walk(page: &Handle, mut budget: Budget) -> Result<Page, Unanswered> {
         let [role, subrole, position, size, children] = ask(&element, all);
         match kind(role, subrole)?.is_secret() {
             // Nothing in it is read.
-            true => found.extend(area(position, size)?),
+            true => {
+                found.extend(area(position, size)?);
+                passwords.push(element);
+            }
             false => left.extend(elements(children)?.into_iter().flatten()),
         }
     }
@@ -112,7 +117,7 @@ mod tests {
 
     fn check_all(page: &Arc<FakeElement>) -> Page {
         let page: Handle = page.clone();
-        check(&page, Budget::new(ELEMENTS, &never))
+        check(&page, Budget::new(ELEMENTS, &never), &mut vec![])
     }
 
     #[test]
@@ -193,13 +198,13 @@ mod tests {
     fn a_page_that_is_too_large_is_not_clean() {
         let groups: Vec<_> = (0..47).map(|_| FakeElement::new("AXGroup")).collect();
         let page: Handle = FakeElement::new(WEB_AREA).around(&groups);
-        assert_eq!(check(&page, Budget::new(48, &never)), clean());
-        assert_eq!(check(&page, Budget::new(47, &never)), Page::TooLarge);
+        assert_eq!(check(&page, Budget::new(48, &never), &mut vec![]), clean());
+        assert_eq!(check(&page, Budget::new(47, &never), &mut vec![]), Page::TooLarge);
         let looks = Cell::new(0);
         let late = || {
             looks.set(looks.get() + 1);
             looks.get() > 3
         };
-        assert_eq!(check(&page, Budget::new(48, &late)), Page::TooLarge);
+        assert_eq!(check(&page, Budget::new(48, &late), &mut vec![]), Page::TooLarge);
     }
 }

@@ -21,6 +21,7 @@ use crate::asks_first::{Questions, asks_nothing, questions};
 use crate::dictated::{self, THERE, Text};
 use crate::effect::{Effect, Effects};
 use crate::fields::{is_mail, is_search};
+use crate::misread::speaks_of_what_is_kept;
 use crate::rows;
 use crate::spoken::{any_name_of, begins, pattern, plain, whole, word};
 use crate::word_tables as tables;
@@ -422,6 +423,11 @@ impl AskedFor {
     pub(crate) fn moves_a_file(&self) -> bool {
         let mut clauses = self.said.lines().flat_map(|line| CLAUSE.split(line));
         self.is_theirs && !self.speaks_of_paying() && clauses.any(|clause| MOVES_FILES.is_match(clause.trim()))
+    }
+
+    /// They speak of a card or of where somebody lives, and of no payment: "fill in my card".
+    pub(crate) fn is_about_a_card(&self) -> bool {
+        self.is_theirs && !self.speaks_of_paying() && speaks_of_what_is_kept(&self.said)
     }
 
     /// Whether money may go out by this line. Its button says so, or it sends something in
