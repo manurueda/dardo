@@ -1166,7 +1166,8 @@ mod tests {
         world.stage.label(Label::Working, world.start);
         plan(&mut world, 0, 0);
         let says = |world: &World, ms: u64| {
-            let large = world.scene().large(world.at(ms)).expect("one sees it");
+            let scene = world.scene();
+            let large = scene.large(world.at(ms)).expect("one sees it");
             large.strip.says.into_owned()
         };
         world.stage.label(Label::Asking, world.at(1000));
