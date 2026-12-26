@@ -724,7 +724,7 @@ pub(crate) const NOT_ELSEWHERE: [&str; 2] = [
     "pas|sauf|sans|aucune?|rien|jamais|nicht|kein(?:e[mnrs]?)?|außer|ohne|non|tranne|eccetto|senza|n[ãa]o|exceto|sem|\
      niet|geen|behalve|zonder|nie|oprócz|poza|bez|δεν|μην?|όχι|εκτός|χωρίς|[وف]?(?:لا|ليس|إلا|الا|سوى|عدا|بدون|دون)|\
      không|đừng|trừ|chưa|안",
-    "ない|ません|以外|いや|なし|やめ|除|말고|말아|마세요|않|빼고|제외|아니|不|别|別|没|沒|勿",
+    "ない|ません|以外|いや|なし|やめ|除|外し|抜き|飛ばし|말고|말아|마세요|지 ?마|않|빼|제외|아니|不|别|別|没|沒|勿|跳过|跳過",
 ];
 
 /// Unless it is an order in Spanish, in a form that no "no" goes with. People say
