@@ -119,4 +119,12 @@ impl Call for Live {
     fn is_at_work(&self) -> bool {
         Live::is_at_work(self)
     }
+
+    fn finishes(&self) -> LocalBoxFuture<'static, ()> {
+        Live::finishes(self)
+    }
+
+    fn their_hands(&self) {
+        Live::their_hands(self);
+    }
 }

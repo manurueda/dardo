@@ -49,6 +49,10 @@ struct User {
     /// know either once they have finished.
     order: Cell<u32>,
     takes_nothing_back: Cell<bool>,
+    /// The next text is one that grows while they dictate it.
+    grows: Cell<bool>,
+    /// The lines that wait for their end, each with what it lands on.
+    held_back: RefCell<Vec<(String, Option<String>)>>,
 }
 
 impl Confirm for User {
@@ -98,6 +102,17 @@ impl Confirm for User {
     fn takes_back(&self) -> bool {
         assert!(self.still_talks.get(), "they have finished");
         !self.takes_nothing_back.get()
+    }
+
+    fn grows(&self) -> bool {
+        assert!(self.still_talks.get(), "they have finished");
+        self.grows.get()
+    }
+
+    fn holds_back(&self, cmd: &Command, verdict: &Verdict) {
+        assert!(self.still_talks.get(), "they have finished");
+        let on = verdict.target.as_ref().map(|on| on.role.clone());
+        self.held_back.borrow_mut().push((cmd.written.clone(), on));
     }
 }
 
@@ -2900,6 +2915,20 @@ fn why_it_waits(verdict: &Verdict) -> Option<Why> {
     verdict.waits
 }
 
+/// A password that they have just said waits, and the record of what they say has to know.
+#[tokio::test]
+async fn of_a_line_that_waits_the_record_hears_what_it_is_about() {
+    let desk = talking_desk();
+    let field = Arc::new(element("AXSecureTextField", "Password"));
+    let typed = in_its_turn(&desk, "type \"maple 7\"", Some(&field)).await;
+    assert!(why_it_waits(&typed).is_some());
+    let said = in_its_turn(&desk, "say \"One moment.\"", None).await;
+    assert_eq!(why_it_waits(&said), None);
+    let held_back = desk.user.held_back.take();
+    let field = Some("AXSecureTextField".to_owned());
+    assert_eq!(held_back, [("type \"maple 7\"".to_owned(), field)]);
+}
+
 /// Word for word, and with nothing kept for later. The stand-in for the user minds when anybody
 /// asks more of them.
 #[tokio::test]
@@ -3055,8 +3084,11 @@ async fn under_a_held_key_a_text_waits_and_what_is_said_does_not() {
             desk.user.holds.replace(vec!["cmd".into()]);
         }
         desk.user.still_talks.set(true);
-        let text = in_its_turn(&desk, "type \"two tickets\"", Some(&note(""))).await;
-        assert!(why_it_waits(&text).is_some(), "by a line: {by_a_line}");
+        // The gate of today asks about the one with a "w" in it, and lets the other go.
+        for text in ["type \"two tickets\"", "type \"milk\""] {
+            let verdict = in_its_turn(&desk, text, Some(&note(""))).await;
+            assert!(why_it_waits(&verdict).is_some(), "{text}, by a line: {by_a_line}");
+        }
         let says = in_its_turn(&desk, "say \"One moment.\"", None).await;
         assert_eq!(why_it_waits(&says), None, "by a line: {by_a_line}");
     }
@@ -3115,4 +3147,46 @@ async fn what_ran_before_their_end_is_kept_for_the_rest_of_that_order() {
     in_its_turn(&desk, "wait 100", None).await;
     assert_eq!(ran(1), [("wait 100".to_owned(), vec![])]);
     assert!(ran(0).is_empty(), "another order has begun");
+}
+
+/// What they dictate for a mail may be seen in it as it grows. Whoever types that reads the field
+/// itself, so here only the kind of field counts.
+#[tokio::test]
+async fn a_text_that_grows_goes_only_where_it_may_be_seen_growing() {
+    let mail = Arc::new(Element {
+        app: "com.apple.mail".into(),
+        takes_text: Some(true),
+        ..element("AXWebArea", "message body")
+    });
+    // The first part of it stands there already.
+    let begun = Arc::new(Element {
+        value: "The night".into(),
+        ..(*mail).clone()
+    });
+    let chat = Arc::new(Element {
+        app: "com.tinyspeck.slackmacgap".into(),
+        ..element("AXTextArea", "Message to general")
+    });
+    for (text, on, goes) in [
+        ("type \"The night train\"", Some(&mail), true),
+        ("type \"The night train\\nis late\"", Some(&mail), true),
+        ("type \" train is late\"", Some(&begun), true),
+        ("type \"@Theo look at this\"", Some(&mail), false),
+        ("type \"my password is hunter2\"", Some(&mail), false),
+        ("type \"The night train\"", Some(&chat), false),
+        // Nobody can say where it goes.
+        ("type \"The night train\"", None, false),
+        // It is about a text, and about nothing else that such a hand does.
+        ("press return", Some(&mail), false),
+        ("press cmd+a", Some(&mail), false),
+        ("open \"Notes\"", None, false),
+    ] {
+        let desk = talking_desk();
+        desk.user.grows.set(true);
+        let verdict = in_its_turn(&desk, text, on).await;
+        assert_eq!(why_it_waits(&verdict).is_none(), goes, "{text} on {on:?}");
+        // Nor where nobody could take it back.
+        desk.user.takes_nothing_back.set(true);
+        assert!(why_it_waits(&in_its_turn(&desk, text, on).await).is_some(), "{text}");
+    }
 }

@@ -44,7 +44,7 @@ impl Life {
             }
         }
         self.does_what_is_typed();
-        self.finds_nothing();
+        self.scouts_come_back();
         Ok(())
     }
 
@@ -58,9 +58,12 @@ impl Life {
         let waited: Vec<Id> = self.list.entries().iter().filter(waits).map(|entry| entry.id).collect();
         let hand = self.hands[at].0;
         self.list.lets_go(hand);
+        let had_open = self.list.has_open();
         let (all, _) = self.list.next(hand, self.now);
         for given in all {
             let Given { id, what, undoes, .. } = given;
+            // What goes back can be of a program.
+            self.holds(had_open || !undoes.is_empty(), "it was over, and something begins")?;
             self.notes(format!("{hand:?} has {id}: {what:?} {undoes:?}"));
             let mut has = self.hands.iter().flat_map(|(_, has)| has);
             self.holds(!has.any(|has| has.id == id), "two hands have it")?;
@@ -96,10 +99,12 @@ impl Life {
     fn does_a_line(&mut self, at: usize, nth: usize) {
         let Has { id, what, puts_back } = &self.hands[at].1[nth];
         if !puts_back {
+            let id = *id;
             self.last_line += 1;
             self.ran_for.insert(self.last_line, what.clone());
-            self.list.did(*id, self.last_line);
+            self.list.did(id, self.last_line);
             self.notes(format!("line {} for {id}", self.last_line));
+            self.comes_of(id);
         }
     }
 
@@ -143,6 +148,11 @@ impl Life {
         if let (Ended::Asks(_), Some(entry)) = (&how, self.list.get(has.id)) {
             self.ran_for.extend(entry.ran.iter().map(|line| (*line, None)));
         }
+        // While they talk they see no answer, so it can still go away.
+        let is_an_answer = matches!(how, Ended::Done(_) | Ended::Failed(_) | Ended::Asks(_));
+        if !self.talks || !is_an_answer {
+            self.comes_of(has.id);
+        }
         let events = self.list.ends(has.id, how);
         self.settles(&events);
     }
@@ -158,7 +168,7 @@ impl Life {
                 self.notes(format!("somebody else wants {id}"));
                 self.does_what_is_typed();
             }
-            1 => self.finds_nothing(),
+            1 => self.scouts_come_back(),
             _ if self.said > self.answered => self.leave_out(),
             _ => {}
         }
@@ -177,10 +187,15 @@ impl Life {
         }
     }
 
-    fn finds_nothing(&mut self) {
+    fn scouts_come_back(&mut self) {
         for quest in self.list.quests() {
-            self.notes("no scout finds it".into());
-            let events = self.list.finds(&quest, Finding::Nothing("no page has it".into()));
+            let finding = match self.dice.roll(2) {
+                0 => Finding::Nothing("no page has it".into()),
+                _ => Finding::Answer(Material::of_a_page("At nine.", None).unwrap()),
+            };
+            self.notes(format!("a scout is back: {finding:?}"));
+            let events = self.list.finds(&quest, finding);
+            self.are_other_ones(&events);
             self.settles(&events);
         }
     }

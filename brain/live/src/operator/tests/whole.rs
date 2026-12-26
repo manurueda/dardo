@@ -1,12 +1,9 @@
 //! All their words as one question: it is what it was without a list, and stands on that once they have finished.
 
-use dardo_list::{Part, Step};
-use tokio::time::Instant;
-
 use super::*;
 
 /// The model reads their words before anybody knows whether that is all.
-fn asks(mind: &mut Mind, words: &str) -> Request {
+pub fn asks(mind: &mut Mind, words: &str) -> Request {
     mind.history.suppose();
     mind.tools.serves_the_user(true);
     mind.tongue.hears(words);
@@ -27,13 +24,13 @@ async fn whole(stage: &mut Stage, words: &str, order: Option<Order>, meanwhile: 
     let they_finish = async {
         sleep(ms(1_000)).await;
         assert!(desk.lines.borrow().is_empty() && desk.news.borrow().is_empty() && desk.ordered.borrow().is_empty());
-        keeper.finishes();
-        let all = keeper.changes(|list| list.goes_whole(words.into(), Instant::now()).0);
-        given.set(all).unwrap();
+        given.set(goes_whole(&keeper, words)).unwrap();
         meanwhile().await;
     };
     let work = stage.hand.whole(&mut stage.mind, order, Some(&request), true, &given);
-    join(work, they_finish).await.0
+    // The clock stands still, so without a limit one that never ends would hold up all others.
+    let both = timeout(Duration::from_secs(60), join(work, they_finish)).await;
+    both.expect("it ends").0
 }
 
 async fn nothing() {}
@@ -202,7 +199,8 @@ async fn what_can_begin_before_they_have_finished_takes_its_place() {
     };
     let given = SetOnce::new();
     let work = stage.hand.whole(&mut stage.mind, None, Some(&request), true, &given);
-    assert!(matches!(join(work, more).await.0, Whole::Overtaken));
+    let both = timeout(Duration::from_secs(60), join(work, more)).await;
+    assert!(matches!(both, Ok((Whole::Overtaken, ()))));
     assert_eq!((stage.session.ran(), stage.told()), (vec![], vec![]));
     stage.works(a_while()).await;
     assert_eq!(stage.session.ran(), ["1: press cmd+1"]);
@@ -244,11 +242,11 @@ async fn when_both_are_there_at_once_all_their_words_come_first() {
 #[tokio::test(start_paused = true)]
 async fn a_line_of_it_waits_as_any_other() {
     const WORDS: &str = "Write to Ana and send it.";
-    let write = "write to Eva and send it";
-    for (lines, is_done) in [
-        (vec![], true),
-        (vec![now(2, "open the notes")], false),
-        (vec![change(1, write)], false),
+    let eva = vec![change(1, "write to Eva and send it")];
+    for (says, lines, is_done) in [
+        ("Now.", vec![], true),
+        ("Play some music.", vec![now(2, "play some music")], false),
+        ("No, to Eva.", eva, false),
     ] {
         let mut stage = Stage::new([
             "press cmd+n\npress enter\nDONE Sent.",
@@ -258,7 +256,7 @@ async fn a_line_of_it_waits_as_any_other() {
         stage.world.desk.takes.set(ms(1_000));
         stage.session.sends("press enter");
         let (keeper, session) = (stage.keeper.clone(), stage.session.clone());
-        let is_changed = lines.contains(&change(1, write));
+        let is_changed = lines.iter().any(|line| matches!(line, Line::Change(..)));
         let more = async || {
             sleep(ms(500)).await;
             keeper.says("Ah.", []);
@@ -267,7 +265,10 @@ async fn a_line_of_it_waits_as_any_other() {
                 (session.ran(), keeper.ended()),
                 (vec!["1: press cmd+n".into()], vec![held(1, Why::Sends)])
             );
-            keeper.says("Now.", lines);
+            keeper.says(says, lines);
+            if !is_done {
+                a_while().await;
+            }
             keeper.finishes();
         };
         let ended = whole(&mut stage, WORDS, None, more).await;
@@ -283,8 +284,9 @@ async fn a_line_of_it_waits_as_any_other() {
         stage.works(sleep(ms(20_000))).await;
         let told = stage.model.prompt(1);
         if is_changed {
+            // It has all their words, so it hears what they say, and not what the Director makes of that.
             let why = "press enter (not run: they want it another way)\n\n";
-            assert!(told.contains(&format!("{why}[the user said] {write}\n\n")), "{told}");
+            assert!(told.contains(&format!("{why}[the user said] {says}\n\n")), "{told}");
         } else {
             assert!(
                 told.contains("press enter (not run: it waits until they have finished)\n\n"),
@@ -319,6 +321,8 @@ async fn an_order_that_has_to_wait_comes_again() {
         .push_back(Ordered::Done("press enter (ok)".into()));
     stage.works(a_while()).await;
     assert_eq!((stage.model.turns(), stage.keeper.ended()), (0, vec![done(1, "")]));
+    let told = stage.mind.history.next_message(true);
+    assert_eq!(told.matches("Send it.").count(), 1, "they said it once: {told}");
 }
 
 #[tokio::test(start_paused = true)]
@@ -330,10 +334,7 @@ async fn before_they_have_finished_it_has_nothing_that_could_go_back() {
         stage.keeper.hears("Open the mail.");
         let given = SetOnce::new();
         if is_given {
-            let all = stage
-                .keeper
-                .changes(|list| list.goes_whole("Open the mail.".into(), Instant::now()).0);
-            given.set(all).unwrap();
+            given.set(goes_whole(&stage.keeper, "Open the mail.")).unwrap();
         }
         let work = stage.hand.whole(&mut stage.mind, None, Some(&request), true, &given);
         assert!(timeout(ms(500), work).await.is_err());
@@ -343,124 +344,8 @@ async fn before_they_have_finished_it_has_nothing_that_could_go_back() {
             (stage.keeper.ended(), stage.session.ran().len()),
             (ended, usize::from(is_given))
         );
-        assert_eq!(stage.mind.was_acting(), false);
+        // As whoever runs it does when nothing was given.
+        stage.mind.take_back();
+        assert!(!stage.mind.was_acting() && !stage.world.desk.is_acting());
     }
-}
-
-/// Nobody can cut the rest into parts any more, so one hand gets all of it.
-#[tokio::test(start_paused = true)]
-async fn after_some_parts_it_hears_what_is_new_and_that_all_of_it_is_its_own() {
-    let mut stage = Stage::new(["press cmd+1\nDONE", "press cmd+2\nDONE", "press cmd+3\nDONE All of it."]);
-    let keeper = stage.keeper.clone();
-    let play = async {
-        keeper.says("Open the mail.", [now(1, "open the mail")]);
-        a_while().await;
-        keeper.says("Open the notes.", [now(2, "open the notes")]);
-        a_while().await;
-        keeper.hears("And write that down.");
-        keeper.changes(|list| {
-            list.asks();
-            list.lost();
-        });
-        keeper.finishes();
-        a_while().await;
-    };
-    stage.works(play).await;
-    assert_eq!(
-        stage.session.ran(),
-        ["1: press cmd+1", "2: press cmd+2", "3: press cmd+3"],
-        "each once"
-    );
-    assert_eq!(
-        stage.model.prompt(2),
-        format!(
-            "[what came of your commands]\npress cmd+2 (ok)\n\n[the user said] And write that down.\n\n[Dardo note] They \
-             have finished. All that they said is yours now: do what of it is not done yet.\n\n{KNOWN}"
-        )
-    );
-    assert_eq!(
-        (stage.keeper.ended(), stage.told()),
-        (vec![done(1, ""), done(2, ""), done(3, "")], vec![says("All of it.")])
-    );
-}
-
-/// Without a writer a text comes in their own words, once they have finished. Beside it the others stay what they are.
-#[tokio::test(start_paused = true)]
-async fn what_they_said_of_one_thing_is_a_question_of_its_own() {
-    let mut stage = Stage::new(["press cmd+1\nDONE", "press cmd+n\nDONE Sent.", "press cmd+w\nDONE"]);
-    let keeper = stage.keeper.clone();
-    let play = async {
-        keeper.says("Open the mail.", [now(1, "open the mail")]);
-        a_while().await;
-        let text = [
-            Line::Text(2, "Ana".into()),
-            Line::Add(2, Part::Words("I come later.".into())),
-            Line::Ready(3, Step::Send(2)),
-        ];
-        keeper.says("Write to Ana that I come later.", text);
-        keeper.says("Close the notes.", [at_the_end(4, "close the notes")]);
-        a_while().await;
-        keeper.finishes();
-        a_while().await;
-    };
-    stage.works(play).await;
-    assert_eq!(
-        stage.session.ran(),
-        ["1: press cmd+1", "2: press cmd+n", "4: press cmd+w"]
-    );
-    for (question, told) in [
-        (1, "[the user said] Write to Ana that I come later.".to_owned()),
-        (
-            2,
-            "[the user said] Close the notes.\n\n[Dardo note] They have finished. Your next part: \"close the notes\""
-                .into(),
-        ),
-    ] {
-        let prompt = stage.model.prompt(question);
-        assert!(prompt.ends_with(&format!(" (ok)\n\n{told}\n\n{KNOWN}")), "{prompt}");
-    }
-}
-
-/// Its words come as they would without a list, so what needs no model does not wait for one.
-#[tokio::test(start_paused = true)]
-async fn all_that_they_said_may_need_no_model() {
-    let mut stage = Stage::new(["DONE"]);
-    stage
-        .world
-        .desk
-        .orders
-        .borrow_mut()
-        .push_back(Ordered::Done("press nexttrack (ok)".into()));
-    let keeper = stage.keeper.clone();
-    let play = async {
-        keeper.hears("Next song.");
-        keeper.changes(|list| {
-            list.asks();
-            list.lost();
-        });
-        keeper.finishes();
-        a_while().await;
-    };
-    stage.works(play).await;
-    assert_eq!(*stage.world.desk.ordered.borrow(), ["Next song."]);
-    assert_eq!((stage.model.turns(), stage.keeper.ended()), (0, vec![done(1, "")]));
-}
-
-/// Whoever asked it before the hand did says so.
-#[tokio::test(start_paused = true)]
-async fn what_the_model_has_heard_already_is_not_told_again() {
-    let mut stage = Stage::new(["press cmd+2\nDONE"]);
-    stage.keeper.hears("Open the mail.");
-    stage.hand.has_told("Open the mail.");
-    let keeper = stage.keeper.clone();
-    let play = async {
-        keeper.says("And the notes.", [now(1, "open the notes")]);
-        a_while().await;
-    };
-    stage.works(play).await;
-    assert!(
-        stage.reads(0).starts_with("[the user said] And the notes.\n"),
-        "{}",
-        stage.reads(0)
-    );
 }

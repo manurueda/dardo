@@ -243,11 +243,14 @@ fn letters(sign: char) -> impl Iterator<Item = char> {
     parts.into_iter().flatten().filter_map(char::from_u32)
 }
 
+/// All that one line of an answer stands for: that comes at once.
+type Meant = Vec<Line>;
+
 /// A Director that says the right lines of an order, each time a moment after it was
 /// asked.
 pub struct Played {
-    lines: Vec<Vec<Line>>,
-    finished: Vec<Line>,
+    lines: Vec<Vec<Meant>>,
+    finished: Vec<Meant>,
     first: Duration,
     between: Duration,
     loses: BTreeMap<usize, Lost>,
@@ -256,6 +259,8 @@ pub struct Played {
     /// So many sentences of the session came before its first one. `None`: it was not
     /// asked yet.
     before: Option<u64>,
+    /// These it never heard: another one was there in their place when it was asked.
+    instead: BTreeMap<u64, u64>,
     /// The numbers that its entries have in this session, and the highest of all.
     ids: BTreeMap<Id, Id>,
     highest: Id,
@@ -264,7 +269,11 @@ pub struct Played {
 
 impl Played {
     pub fn new(order: &Order) -> Played {
-        let read = |line: &String| read(line).unwrap_or_else(|| panic!("{}: nobody can read {line}", order.id));
+        let read = |line: &String| {
+            let meant = read(line);
+            assert!(!meant.is_empty(), "{}: nobody can read {line}", order.id);
+            meant
+        };
         Played {
             lines: order
                 .lines
@@ -277,6 +286,7 @@ impl Played {
             loses: BTreeMap::new(),
             answered: 0,
             before: None,
+            instead: BTreeMap::new(),
             ids: BTreeMap::new(),
             highest: 0,
             asked: Rc::default(),
@@ -300,7 +310,7 @@ impl Played {
     }
 
     /// `None`: nothing is new, so there is no question.
-    fn answers(&mut self, now: &Now) -> Option<Vec<Result<Line, Lost>>> {
+    fn answers(&mut self, now: &Now) -> Option<Vec<Result<Meant, Lost>>> {
         let numbers = now.sentences.iter().map(|sentence| sentence.number);
         if self.before.is_none() {
             // The first one may have been heard wrong, and is gone by now.
@@ -309,35 +319,49 @@ impl Played {
             self.before = first.map(|first| first - 1);
         }
         let before = self.before.unwrap_or_default();
-        let new: Vec<u64> = numbers
-            .filter(|number| *number > before + self.answered as u64)
-            .collect();
+        let heard = before + self.answered as u64;
+        let new: Vec<u64> = numbers.filter(|number| *number > heard).collect();
         if new.is_empty() && now.refused.is_empty() && !now.finished {
             return None;
         }
         let last = new.iter().max().map_or(self.answered, |last| (last - before) as usize);
+        let are_several = new.len() > 1;
         self.asked.borrow_mut().push(new);
         if let Some(how) = (self.answered + 1..=last).find_map(|at| self.loses.remove(&at)) {
             return Some(vec![Err(how)]);
         }
+        for sentence in now.sentences {
+            let never_heard = sentence.replaces.iter().filter(|old| **old > heard);
+            self.instead.extend(never_heard.map(|old| (*old, sentence.number)));
+        }
 
-        let its = self.lines.iter().take(last).skip(self.answered);
-        let mut lines: Vec<Line> = its.flatten().cloned().collect();
+        let says = |at: usize, line: &Meant| match &line[..] {
+            [Line::Add(id, Part::Words(words))] if are_several => words_from(at as u64, *id, words),
+            _ => line.clone(),
+        };
+        let mut lines: Vec<Meant> = vec![];
+        for (at, its) in (1..=last).zip(&self.lines).skip(self.answered) {
+            lines.extend(its.iter().map(|line| says(at, line)));
+        }
         self.answered = last;
-        let mut alone = lines.last().cloned();
-        lines.retain(|line| !matches!(line, Line::Wait | Line::Done));
+        // It hears them all at once, so it waits only for what comes after the last one.
+        let waits = lines.last().is_some_and(|line| *line == [Line::Wait]);
+        lines.retain(|line| !matches!(line[..], [Line::Wait | Line::Done]));
         if now.finished && self.answered >= self.lines.len() {
             // They asked it to wait: that stays so, and beside other lines, too.
-            lines.extend(self.finished.iter().filter(|line| **line != Line::Done).cloned());
-            self.finished.retain(|line| *line == Line::Wait);
-            alone = None;
+            let rest = self.finished.iter().filter(|line| **line != [Line::Done]);
+            lines.extend(rest.map(|line| says(last, line)));
+            self.finished.retain(|line| *line == [Line::Wait]);
+        } else if waits {
+            lines.push(vec![Line::Wait]);
         }
         if lines.is_empty() {
-            lines.push(alone.unwrap_or(Line::Done));
+            lines.push(vec![Line::Done]);
         }
         let taken = now.entries.iter().map(|entry| entry.id).max();
         self.highest = self.highest.max(taken.unwrap_or(0));
-        Some(lines.into_iter().map(|line| Ok(self.here(line, before))).collect())
+        let mut here = |line: Meant| -> Meant { line.into_iter().map(|one| self.here(one, before)).collect() };
+        Some(lines.into_iter().map(|line| Ok(here(line))).collect())
     }
 
     /// The same line with the numbers of this session.
@@ -348,9 +372,9 @@ impl Played {
             Line::Change(id, step) => Line::Change(self.id(id), self.step(step)),
             Line::Find(id, quest) => Line::Find(self.id(id), quest),
             Line::Text(id, to) => Line::Text(self.id(id), to),
-            Line::Add(id, Part::Said(number)) => Line::Add(self.id(id), Part::Said(before + number)),
+            Line::Add(id, Part::Said(number)) => Line::Add(self.id(id), Part::Said(self.sentence(before + number))),
             Line::Add(id, words) => Line::Add(self.id(id), words),
-            Line::Mend(id, number, words) => Line::Mend(self.id(id), before + number, words),
+            Line::Mend(id, number, words) => Line::Mend(self.id(id), self.sentence(before + number), words),
             Line::Undo(id) => Line::Undo(self.id(id)),
             Line::UndoAll | Line::Wait | Line::Done => line,
         }
@@ -363,6 +387,11 @@ impl Played {
         }
     }
 
+    /// For a sentence that it never heard, the one that was there in its place.
+    fn sentence(&self, number: u64) -> u64 {
+        self.instead.get(&number).copied().unwrap_or(number)
+    }
+
     /// A new entry gets the next number that is free, as from the real one.
     fn id(&mut self, id: Id) -> Id {
         *self.ids.entry(id).or_insert_with(|| {
@@ -370,6 +399,13 @@ impl Played {
             self.highest
         })
     }
+}
+
+/// Of several sentences a line has to say which one its words come from, as `read`
+/// gives `ADD 3 s4 "words"`.
+fn words_from(sentence: u64, id: Id, words: &str) -> Meant {
+    let as_said = Line::Add(id, Part::Said(sentence));
+    vec![as_said, Line::Mend(id, sentence, words.to_owned())]
 }
 
 impl Director for Played {
@@ -381,7 +417,14 @@ impl Director for Played {
         Box::pin(stream! {
             for line in answer {
                 sleep(wait).await;
-                yield line;
+                match line {
+                    Ok(meant) => {
+                        for one in meant {
+                            yield Ok(one);
+                        }
+                    }
+                    Err(how) => yield Err(how),
+                }
                 wait = between;
             }
         })
@@ -545,31 +588,107 @@ mod tests {
             ]
         );
         assert_eq!(answer(&mut played, now).await, [], "it has said that");
-        let now = Now {
-            sentences: &sentences[..4],
-            ..now
-        };
-        assert_eq!(
-            answer(&mut played, now).await,
-            [
-                (800, Ok(Line::Add(9, Part::Said(13)))),
-                (850, Ok(Line::Mend(9, 13, "I am late.".into()))),
-            ]
-        );
         let refused = ["9: there is no 9".to_owned()];
         let now = Now {
             refused: &refused,
             ..now
         };
         assert_eq!(answer(&mut played, now).await, [(800, Ok(Line::Done))]);
-        assert_eq!(*asked.borrow(), [vec![11, 12], vec![13, 14], vec![]]);
+        assert_eq!(*asked.borrow(), [vec![11, 12], vec![]]);
     }
 
     #[tokio::test(start_paused = true)]
-    async fn wait_and_done_stand_only_alone() {
+    async fn of_several_sentences_it_says_which_one_the_words_come_from() {
+        let say = r#"["Tell Ana that I am late.","She can begin without me.","The key is at the"]"#;
+        let lines = r#"[["TEXT 1 to Ana","ADD 1 \"I am late.\"","READY 2 send 1"],["ADD 1 \"You can begin without me.\""],["WAIT"]]"#;
+        let order = Order {
+            finished: vec!["ADD 1 \"The key is at the\"".into()],
+            ..short(say, lines)
+        };
+        let sentences = order.sentences(5, Instant::now());
+        let ana = |at| (at, Ok(Line::Text(1, "Ana".into())));
+        let send = |at| (at, Ok(Line::Ready(2, Step::Send(1))));
+        let alone = |at, words: &str| (at, Ok(Line::Add(1, Part::Words(words.into()))));
+        // Both at the same moment, as from the real one.
+        let from = |at, number, words: &str| {
+            let as_said = (at, Ok(Line::Add(1, Part::Said(number))));
+            [as_said, (at, Ok(Line::Mend(1, number, words.into())))]
+        };
+        let (late, begin, key) = ("I am late.", "You can begin without me.", "The key is at the");
+        for (questions, answers) in [
+            (
+                vec![(1, false), (2, false)],
+                vec![ana(800), alone(850, late), send(900), alone(800, begin)],
+            ),
+            (
+                vec![(2, false)],
+                [
+                    vec![ana(800)],
+                    from(850, 5, late).into(),
+                    vec![send(900)],
+                    from(950, 6, begin).into(),
+                ]
+                .concat(),
+            ),
+            (
+                vec![(1, false), (3, true)],
+                [
+                    vec![ana(800), alone(850, late), send(900)],
+                    from(800, 6, begin).into(),
+                    from(850, 7, key).into(),
+                ]
+                .concat(),
+            ),
+        ] {
+            let (mut played, mut all) = (Played::new(&order), vec![]);
+            for (until, finished) in questions {
+                let now = Now {
+                    sentences: &sentences[..until],
+                    finished,
+                    ..nothing_yet(&order.front)
+                };
+                all.extend(answer(&mut played, now).await);
+            }
+            assert_eq!(all, answers);
+        }
+    }
+
+    /// What a text has of a sentence stands under the number of the one that it heard.
+    #[tokio::test(start_paused = true)]
+    async fn a_sentence_that_it_never_heard_has_the_number_of_the_one_in_its_place() {
+        let order = order();
+        let all = order.sentences(11, Instant::now());
+        // As the list has them once the third was heard wrong.
+        let right = [&all[..2], &all[3..4]].concat();
+        for (before, number, heard) in [
+            (2, 14, vec![vec![11, 12], vec![14]]),
+            (3, 13, vec![vec![11, 12, 13], vec![14]]),
+        ] {
+            let mut played = Played::new(&order);
+            let asked = played.asked();
+            let mut lines = vec![];
+            for sentences in [&all[..before], &right[..]] {
+                let now = Now {
+                    sentences,
+                    ..nothing_yet(&order.front)
+                };
+                lines.extend(answer(&mut played, now).await.into_iter().map(|(_, line)| line));
+            }
+            let text = [
+                Ok(Line::Add(2, Part::Said(number))),
+                Ok(Line::Mend(2, number, "I am late.".into())),
+            ];
+            assert_eq!(lines[3..], text);
+            assert_eq!(*asked.borrow(), heard);
+        }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn done_stands_only_alone_and_a_wait_is_about_the_last_sentence() {
         let front = Front::default();
-        let say = r#"["Hm.","Thank you.","Open the mail.","Hm."]"#;
-        let order = short(say, r#"[["WAIT"],["DONE"],["NOW 1 open the mail"],["WAIT"]]"#);
+        let say = r#"["Hm.","Thank you.","Open the mail.","But read me the title first."]"#;
+        let lines = r#"[["WAIT"],["DONE"],["NOW 1 open the mail"],["NOW 2 read me the title","WAIT"]]"#;
+        let order = short(say, lines);
         let sentences = order.sentences(1, Instant::now());
         let ask = |until: usize, finished| Now {
             sentences: &sentences[..until],
@@ -577,12 +696,17 @@ mod tests {
             ..nothing_yet(&front)
         };
         let mail = || Ok(Line::Now(1, a_step("open the mail")));
+        let title = || Ok(Line::Now(2, a_step("read me the title")));
         for (questions, answers) in [
             // The last word counts.
             (vec![(2, false), (3, false)], vec![Ok(Line::Done), mail()]),
+            (vec![(3, false), (4, false)], vec![mail(), title(), Ok(Line::Wait)]),
             // At the end nothing is said twice, and nobody waits who was not asked to.
-            (vec![(4, false), (4, true)], vec![mail(), Ok(Line::Done)]),
-            (vec![(3, false), (4, true)], vec![mail(), Ok(Line::Done)]),
+            (
+                vec![(4, false), (4, true)],
+                vec![mail(), title(), Ok(Line::Wait), Ok(Line::Done)],
+            ),
+            (vec![(3, false), (4, true)], vec![mail(), title()]),
             // They had not finished: more of it came.
             (vec![(1, true), (3, false)], vec![Ok(Line::Wait), mail()]),
         ] {

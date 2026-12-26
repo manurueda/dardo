@@ -32,8 +32,8 @@ fn whatever_else_they_say_after_a_wait_is_no_go() {
         let mut list = call_and_wait();
         says(
             &mut list,
-            "Meanwhile open the map.",
-            [Line::Now(2, step("open the map"))],
+            "Meanwhile play some jazz.",
+            [Line::Now(2, step("play some jazz"))],
         );
         assert_eq!(list.finishes(), [], "nobody has said that it may go out");
         assert!(!list.has_finished(1) && ids(&next(&mut list, FIRST)) == [2]);
@@ -106,20 +106,20 @@ fn for_what_may_begin_anyway_nobody_is_asked() {
 fn what_the_gate_or_a_hand_holds_waits_for_a_go_too() {
     let mut list = heard(
         Helpers::default(),
-        &["Delete the last one.", "Answer Ana.", "One moment."],
+        &["Answer Ana.", "Delete the last one.", "One moment."],
     );
     let lines = [
-        Line::Now(1, step("delete the last one")),
-        Line::Now(2, step("answer Ana")),
+        Line::Now(1, step("answer Ana")),
+        Line::Now(2, step("delete the last one")),
         Line::Wait,
     ];
     answers(&mut list, lines);
-    next(&mut list, FIRST);
-    list.ends(2, Ended::Waits(Hold::Gate(Why::Sends)));
+    assert_eq!(ids(&next(&mut list, FIRST)), [1]);
+    list.ends(1, Ended::Waits(Hold::Gate(Why::Sends)));
     assert_eq!(list.finishes(), []);
-    let lines = [Line::Undo(1), Line::Wait];
-    assert_eq!(answers(&mut list, lines), [Event::Is(1)]);
-    assert!(!list.has_finished(2), "that waits, too");
+    let lines = [Line::Undo(2), Line::Wait];
+    assert_eq!(answers(&mut list, lines), [Event::Is(2)]);
+    assert!(!list.has_finished(1), "that waits, too");
 }
 
 /// It was under way, and now it is another call.

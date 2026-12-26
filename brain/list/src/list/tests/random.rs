@@ -1,15 +1,17 @@
 //! Random lives of a list. However they talk, stop it and want things back,
 //! whatever the Director makes of that and however the hands end: nothing has two
-//! hands, nothing goes out before its time, nothing begins that nobody wants, and
-//! nothing hangs.
+//! hands, nothing is done twice, nothing goes out before its time, nothing begins
+//! that nobody wants, and nothing hangs.
 
 mod hands;
 mod they;
+mod trial;
 
 use dardo_lines::LineId;
 
 use self::hands::Has;
 use self::they::Question;
+use self::trial::OnTrial;
 use super::*;
 
 const LIVES: u64 = 4000;
@@ -37,12 +39,17 @@ struct Life {
     list: List,
     now: Instant,
     talks: bool,
-    /// The number of the last sentence, and of the last one before they had finished.
+    /// The number of the last sentence, and of the last one before this round.
     said: u64,
     finished: u64,
+    /// The ears change nothing any more up to this one.
+    stands: u64,
+    on_trial: Option<OnTrial>,
     asked: Option<Question>,
     /// The Director has answered to all of them up to this one.
     answered: u64,
+    /// It was asked about these, and nobody has taken its answer away.
+    has_answered: BTreeSet<u64>,
     /// They asked to wait, and said no more.
     is_held: bool,
     hands: [(Hand, Vec<Has>); 2],
@@ -75,8 +82,11 @@ impl Life {
             talks: false,
             said: 0,
             finished: 0,
+            stands: 0,
+            on_trial: None,
             asked: None,
             answered: 0,
+            has_answered: BTreeSet::new(),
             is_held: false,
             hands: [(FIRST, vec![]), (second, vec![])],
             last_line: 0,
@@ -91,18 +101,29 @@ impl Life {
             self.now += Duration::from_millis(100);
             match self.dice.roll(100) {
                 0..5 => self.make_a_sound(),
-                5..25 => self.say(),
-                25..35 => self.finish(),
-                35..60 => self.directs()?,
-                60..90 => {
+                5..23 => self.say(),
+                23..35 => self.finish()?,
+                35..58 => self.directs()?,
+                58..86 => {
                     let at = self.dice.roll(2);
                     self.works(at)?;
                 }
+                86..88 => self.begins_a_line(),
+                88..90 => {
+                    // Mostly that is not on trial, or they are silent and it counts.
+                    let id = self.any();
+                    if self.talks || !self.is_on_trial(id) {
+                        self.not_yet(id)?;
+                    }
+                }
                 90..92 => self.stop(),
-                92..96 => self.take_back(),
+                92 => self.leave(),
+                93..96 => self.take_back(),
                 _ => self.others(),
             }
             self.looks()?;
+            let untold = self.list.untold();
+            self.holds(untold.is_empty() || !self.talks, "it is told while they talk")?;
         }
         self.comes_to_its_end()
     }
@@ -114,9 +135,7 @@ impl Life {
                 return Ok(());
             }
             let before = self.story.len();
-            if self.talks {
-                self.finish();
-            }
+            self.finish()?;
             self.director_answers()?;
             self.hands_do_all()?;
             self.looks()?;
@@ -127,18 +146,11 @@ impl Life {
         self.holds(false, "it never ends")
     }
 
-    /// Nobody has anything to do, so it has to be their turn. One sentence alone is
-    /// for nobody but the first hand.
+    /// Nobody has anything to do, so it has to be their turn.
     fn waits_for_them(&mut self) -> Holds {
-        let is_new = |sentence: &&Sentence| sentence.number > self.answered;
-        let new = self.list.heard().iter().filter(is_new).count();
-        let mut open = self.list.entries().iter().filter(|entry| entry.state.is_open());
-        if new == 1 && open.all(has_asked) {
-            self.goes_whole();
-            return Ok(());
-        }
         let is_their_turn = self.is_held || self.list.entries().iter().any(has_asked);
-        self.holds(new == 0 && is_their_turn, "it hangs")?;
+        self.holds(is_their_turn, "it hangs")?;
+        self.holds(!self.list.has_open(), "it says that something goes on")?;
         self.say();
         Ok(())
     }
@@ -172,14 +184,28 @@ impl Life {
                 let mut all = entry.ran.iter().filter_map(|line| self.ran_for[line].as_ref());
                 self.holds(all.all(|what| *what == entry.what), "it was done in other words")?;
             }
+            self.holds(!self.is_done_twice(entry), "one hand has these words already")?;
         }
-        Ok(())
+        let on_trial = self.list.trial.as_ref().map(|trial| trial.id);
+        let is_agreed = on_trial == self.on_trial.as_ref().map(|trial| trial.id);
+        self.holds(is_agreed, "something else is on trial")
     }
 
-    /// They have finished, all of it is answered, and they did not ask to wait.
+    /// The Director has made an entry of what one hand does with all that they said.
+    fn is_done_twice(&self, entry: &Entry) -> bool {
+        let is_new = entry.by == By::Voice && entry.state.is_open() && entry.began.is_none();
+        let is_a_part = is_new && !entry.from.is_empty() && !matches!(entry.what, What::Whole(_));
+        let has_them = |whole: &Entry| entry.from.iter().all(|number| whole.from.contains(number));
+        let is_wanted = |whole: &Entry| self.list.is_left(whole) || matches!(whole.state, State::Done(_));
+        is_a_part && self.wholes().any(|whole| has_them(whole) && is_wanted(whole))
+    }
+
+    /// They have finished, all of it is answered or one hand has it, and they did not
+    /// ask to wait.
     fn may_go_out(&self) -> bool {
-        let mut heard = self.list.heard().iter();
-        let is_answered = heard.all(|sentence| sentence.number <= self.answered);
+        let has_it = |number: &u64| self.wholes().any(|whole| whole.from.contains(number));
+        let mut heard = self.list.heard().iter().map(|sentence| sentence.number);
+        let is_answered = heard.all(|number| number <= self.answered || has_it(&number));
         let is_asked = self.asked.as_ref().is_some_and(|question| !question.is_moot);
         !self.talks && is_answered && !is_asked && !self.is_held
     }
@@ -196,14 +222,39 @@ impl Life {
         self.unwanted.extend(events.iter().filter_map(speaks_of));
     }
 
+    /// What one hand does as they said it.
+    fn wholes(&self) -> impl Iterator<Item = &Entry> {
+        let is_whole = |entry: &&Entry| entry.by == By::Voice && matches!(entry.what, What::Whole(_));
+        self.list.entries().iter().filter(is_whole)
+    }
+
     /// When all that they said goes to one hand, nobody wants the rest of the order.
+    /// Then, and when they hear how it ended, nothing is on trial any more.
     fn settles(&mut self, events: &[Event]) {
         let added = events.iter().find(|event| matches!(event, Event::Added(_)));
         if let Some(whole) = added.and_then(speaks_of) {
-            let is_other = |entry: &&Entry| entry.id != whole && self.list.is_of_this_order(entry);
-            let all = self.list.entries().iter().filter(is_other).map(|entry| entry.id);
-            self.unwanted.extend(all);
-            self.answered = self.said;
+            self.on_trial = None;
+            let from = self.list.get(whole).map_or(vec![], |entry| entry.from.clone());
+            if self.list.heard().iter().all(|it| from.contains(&it.number)) {
+                let is_other = |entry: &&Entry| entry.id != whole && self.list.is_of_this_order(entry);
+                let all = self.list.entries().iter().filter(is_other).map(|entry| entry.id);
+                self.unwanted.extend(all);
+            }
+        }
+        let has_ended = |trial: &mut OnTrial| {
+            let entry = self.list.get(trial.id).map(|entry| &entry.state);
+            matches!(entry, Some(State::Done(_) | State::Failed(_) | State::Asks(_)))
+        };
+        if events.contains(&Event::Finished) {
+            self.on_trial.take_if(has_ended);
+        }
+    }
+
+    /// They want something else of these, or no longer.
+    fn are_other_ones(&mut self, events: &[Event]) {
+        events.iter().filter_map(speaks_of).for_each(|id| self.comes_of(id));
+        if let Some(trial) = &mut self.on_trial {
+            trial.is_changed |= !events.is_empty();
         }
     }
 }

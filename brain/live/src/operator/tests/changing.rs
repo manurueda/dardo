@@ -9,17 +9,11 @@ const PHOTOS: &str = "open the photos";
 async fn in_the_middle(lines: Vec<Line>) -> (Stage, String) {
     let mut stage = Stage::new(["press cmd+1\npress cmd+2\nDONE", "press cmd+3\nDONE"]);
     stage.world.desk.takes.set(ms(1_000));
-    let (keeper, world) = (stage.keeper.clone(), stage.world.clone());
+    let keeper = stage.keeper.clone();
     let play = async {
         keeper.says("Open the photos.", [now(1, PHOTOS)]);
         sleep(ms(500)).await;
         keeper.says("Of the lake.", lines);
-        sleep(ms(10)).await;
-        assert_eq!(
-            world.desk.lines.borrow().get(1),
-            None,
-            "the line under way was the last one"
-        );
         a_while().await;
         if keeper.states() == ["undone"] {
             keeper.says("Open the map.", [now(2, "open the map")]);
@@ -81,6 +75,36 @@ async fn what_they_do_not_want_any_more_stops_and_goes_back() {
         )
     );
     assert_eq!(stage.keeper.states(), ["undone", "done"]);
+}
+
+/// The model has read it and written nothing yet, so no line says that it is off. Else it would still do it.
+#[tokio::test(start_paused = true)]
+async fn what_they_take_back_before_the_model_answers_was_never_asked() {
+    let mut stage = Stage::new([after(ms(2_000), "press cmd+1\nDONE"), "press cmd+3\nDONE".into()]);
+    let keeper = stage.keeper.clone();
+    let play = async {
+        keeper.says("Open the photos.", [now(1, PHOTOS)]);
+        sleep(ms(1_000)).await;
+        keeper.says("No, leave them.", [Line::Undo(1)]);
+        a_while().await;
+        assert_eq!(
+            (keeper.ended(), keeper.states()),
+            (vec![given_back(1)], vec!["dropped"])
+        );
+        keeper.says("Open the map.", [now(2, "open the map")]);
+        a_while().await;
+    };
+    stage.works(play).await;
+    assert_eq!(stage.session.ran(), ["2: press cmd+3"]);
+    assert_eq!(
+        stage.model.prompt(1),
+        format!(
+            "[Dardo note] The user was still talking: what you were told last was only the start, and nothing has run \
+             for it.\n\n[the user said] Open the photos. No, leave them. Open the map.\n[they speak English]\n\n{}\n\n\
+             {KNOWN}",
+            first_note("open the map")
+        )
+    );
 }
 
 /// All of the question goes back: nobody can tell which of its lines are for which.
@@ -177,18 +201,21 @@ async fn what_an_order_did_goes_back_in_the_words_that_it_was_for() {
     let play = async {
         keeper.says("Open the photos.", [now(1, PHOTOS)]);
         a_while().await;
-        // The session tells the list of the lines of an order.
-        dardo_list::Work::did(&*keeper, 1, dardo_list::Did { line: 7, on: None });
+        // The session tells the list of the line that the order was.
+        keeper.ran(1);
         keeper.says("No, the notes.", [change(1, "open the notes")]);
         a_while().await;
     };
     stage.works(play).await;
-    assert_eq!(*stage.back.took.borrow(), [(vec![7], true)]);
+    assert_eq!(*stage.back.took.borrow(), [(vec![1], true)]);
     let told = stage.reads(0);
-    let note = "[Dardo note] \"open the photos\" is not wanted any more, and Dardo has put it back as it was.\n\n[the \
-                user said] No, the notes.\n\n[Dardo note] They are still talking. Instead of \"open the photos\" they \
-                want: \"open the notes\"\n\n";
-    assert!(told.contains(note), "{told}");
+    // It was never told to do that one, so this is its first part.
+    let note = format!(
+        "[Dardo note] That is done: open \"Photos\" (ok).\n\n[Dardo note] \"open the photos\" is not wanted any more, \
+         and Dardo has put it back as it was.\n\n[the user said] No, the notes.\n\n{}\n\n",
+        first_note("open the notes")
+    );
+    assert!(told.contains(&note), "{told}");
 }
 
 #[tokio::test(start_paused = true)]
@@ -209,7 +236,7 @@ async fn while_their_hand_is_on_the_mouse_nothing_begins_in_front_of_them() {
     assert_eq!(stage.keeper.ended(), [given_back(1)]);
     let play = async {
         a_while().await;
-        keeper.says("Open the map.", [now(2, "open the map")]);
+        keeper.says("Play some music.", [now(2, "play some music")]);
         a_while().await;
         assert_eq!(keeper.ended(), [waits_for_the_front(1), waits_for_the_front(2)]);
         assert_eq!(session.ran(), ["1: press cmd+1"]);
@@ -244,8 +271,8 @@ async fn a_line_that_waited_does_not_go_out_under_their_hand() {
     stage.hand.their_hands(&mut stage.mind);
     assert_eq!(
         stage.keeper.ended(),
-        [held(1, Why::Sends)],
-        "the list knows already that it waits"
+        [held(1, Why::Sends), given_back(1)],
+        "nobody holds it any more"
     );
     assert!(!stage.world.desk.is_acting() && stage.session.now.get().is_none());
     let play = async {
@@ -338,6 +365,7 @@ async fn a_line_that_waited_for_their_yes_was_not_run() {
             sleep(ms(2_000)).await;
             if is_changed {
                 keeper.says("No, leave it open.", [change(1, "leave it open")]);
+                keeper.finishes();
                 a_while().await;
             }
         };

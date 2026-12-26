@@ -208,6 +208,13 @@ impl Tools {
         }
     }
 
+    /// See [`InHand::gives_way`].
+    pub async fn gives_way(&self) {
+        if let Some(in_hand) = self.in_hand() {
+            in_hand.gives_way().await;
+        }
+    }
+
     /// See [`InHand::unticked`].
     pub fn unticked(&self) -> Option<String> {
         self.in_hand()?.unticked()
@@ -1065,6 +1072,16 @@ impl Turn<'_> {
         let placed = placed.inspect_err(|why| self.tools.note(Note::Refused { line, why }))?;
         self.tools.has_acted.set(true);
         self.turn.act(&placed).await
+    }
+
+    /// See [`ActingTurn::only_waits`].
+    pub fn only_waits(&self, yes: bool) {
+        self.turn.only_waits(yes);
+    }
+
+    /// See [`ActingTurn::stopped`].
+    pub async fn stopped(&self) {
+        self.turn.stopped().await;
     }
 
     /// Only the user can do `what`, and it shows `at` that place when they have. `None`: it does

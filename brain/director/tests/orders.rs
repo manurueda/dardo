@@ -7,7 +7,7 @@ use std::fs;
 use dardo_director::testing::{Order, Played, orders};
 use dardo_director::{Director, Now, read};
 use dardo_gate::early::{Early, Way};
-use dardo_list::{Entry, Helpers, Line, List, State, Step, What};
+use dardo_list::{Entry, Helpers, Id, Line, List, State, Step, What, Which};
 use futures_util::StreamExt;
 use tokio::time::Instant;
 
@@ -53,10 +53,10 @@ fn each_line_can_be_read_and_nothing_is_sent_at_once() {
     let mut wrong = vec![];
     for order in orders() {
         for line in order.lines.iter().flatten().chain(&order.finished) {
-            match read(line) {
-                None => wrong.push((order.id.clone(), format!("nobody can read {line}"))),
-                Some(Line::Now(_, Step::Send(_))) => wrong.push((order.id.clone(), format!("{line} does not wait"))),
-                Some(_) => {}
+            match read(line).as_slice() {
+                [] => wrong.push((order.id.clone(), format!("nobody can read {line}"))),
+                [Line::Now(_, Step::Send(_))] => wrong.push((order.id.clone(), format!("{line} does not wait"))),
+                _ => {}
             }
         }
     }
@@ -65,32 +65,51 @@ fn each_line_can_be_read_and_nothing_is_sent_at_once() {
 
 #[tokio::test(start_paused = true)]
 async fn the_right_answers_make_the_list_that_the_order_wants() {
+    all_played(1).await;
+}
+
+#[tokio::test(start_paused = true)]
+async fn they_do_with_two_sentences_in_one_question() {
+    all_played(2).await;
+}
+
+#[tokio::test(start_paused = true)]
+async fn they_do_with_three_sentences_in_one_question() {
+    all_played(3).await;
+}
+
+/// `at_once`: so many sentences are in each question.
+async fn all_played(at_once: usize) {
     let mut wrong = vec![];
     for order in orders() {
-        let whys = played(&order).await;
+        let whys = played(&order, at_once).await;
         wrong.extend(whys.into_iter().map(|why| (order.id.clone(), why)));
     }
     nothing_is(wrong);
 }
 
-/// They say it sentence by sentence, and each has its answer before the next one.
-/// What is wrong with the list then.
-async fn played(order: &Order) -> Vec<String> {
+/// They say it sentence by sentence, and those of a question have their answer before
+/// the next one. What is wrong with the list then.
+async fn played(order: &Order, at_once: usize) -> Vec<String> {
     let (mut list, mut director) = (List::new(Helpers::default()), Played::new(order));
     let (mut wrong, mut is_mended) = (vec![], false);
-    for sentence in order.sentences(1, Instant::now()) {
-        let (number, is_instead) = (sentence.number, !sentence.replaces.is_empty());
-        list.hears(sentence);
-        list.stands(number - 1);
-        if list.heard().len() == 1 {
+    for sentences in order.sentences(1, Instant::now()).chunks(at_once) {
+        for sentence in sentences {
+            list.hears(sentence.clone());
+            list.stands(sentence.number - 1);
+        }
+        if let [only] = list.heard() {
             // Of one alone nobody tells the Director, unless it is over.
+            let number = only.number;
             list.stands(number);
         }
         let refused = asks(&mut list, &mut director, order).await;
         wrong.extend(refused.into_iter().flatten().filter(|_| !is_mended));
         // What was added as they said it the list puts right by itself, so the line
-        // that does the same finds nothing of the old sentence.
-        is_mended = is_instead;
+        // that does the same finds nothing of the old sentence. One that nobody has
+        // told the Director stands in no line.
+        let is_told = |old: &u64| *old < sentences[0].number;
+        is_mended = sentences.iter().flat_map(|it| &it.replaces).any(is_told);
     }
     list.finishes();
     while let Some(refused) = asks(&mut list, &mut director, order).await {
@@ -133,9 +152,19 @@ async fn asks(list: &mut List, director: &mut Played, order: &Order) -> Option<V
         finished: asked.finished,
     };
     let lines: Vec<_> = director.hears(now).collect().await;
+    let ids = |list: &List| -> BTreeSet<Id> { list.entries().iter().map(|entry| entry.id).collect() };
+    let told = ids(list);
     for line in lines {
         let line = line.expect("this one is never lost");
+        let is_all = line == Line::UndoAll;
         list.tells(line, |_, _| Early::Yes(Way::Opens));
+        if is_all {
+            // The list takes back only what it had told of. What came before this line in
+            // the same answer is not wanted either.
+            for id in ids(list).difference(&told) {
+                list.takes_back(Which::This(*id));
+            }
+        }
     }
     list.answered();
     Some(asked.refused)

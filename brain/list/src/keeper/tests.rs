@@ -1,4 +1,5 @@
 mod told;
+mod waits;
 
 use dardo_gate::early::{Way, Why};
 use dardo_kernel::noted::NoNotes;
@@ -9,6 +10,7 @@ use tokio::time::sleep;
 use super::*;
 use crate::entry::Hold;
 use crate::line::Step;
+use crate::list::testing::asks;
 use crate::quest::NoScouts;
 
 const FIRST: Hand = Hand::Operator(0);
@@ -48,12 +50,12 @@ fn heard(said: &[&str]) -> Rc<Keeper> {
     keeper
 }
 
-/// The Director is asked and answers with these.
-fn answers(keeper: &Keeper, lines: impl IntoIterator<Item = Line>) -> Question {
-    let question = keeper.question().now_or_never();
+/// The Director is asked, as if something of what they say had begun, and answers with
+/// these.
+fn answers(keeper: &Keeper, lines: impl IntoIterator<Item = Line>) {
+    asks(&mut keeper.list.borrow_mut()).expect("there is something to ask it");
     lines.into_iter().for_each(|line| keeper.tells(line));
     keeper.answered();
-    question.expect("there is something to ask it")
 }
 
 fn ids(given: &[Given]) -> Vec<Id> {
@@ -168,46 +170,63 @@ async fn what_has_to_wait_is_given_out_again_once_they_have_finished() {
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
-async fn the_director_is_asked_from_the_second_sentence_on_and_hears_what_was_wrong() {
+async fn the_director_is_asked_as_soon_as_they_go_on_and_hears_what_was_wrong() {
     let keeper = heard(&["Open the mail."]);
-    assert!(keeper.question().now_or_never().is_none(), "one sentence alone");
+    assert!(keeper.question().now_or_never().is_none(), "one hand gets all of it");
+    let id = keeper.goes_whole("Open the mail.".into()).id;
+    assert!(keeper.question().now_or_never().is_none(), "they have finished");
     let they = async {
         sleep(seconds(1.0)).await;
-        keeper.hears(sentence(2, "And send it to Ana."));
+        keeper.talks();
     };
     let (question, ()) = join(keeper.question(), they).await;
-    let said: Vec<u64> = question.sentences.iter().map(|sentence| sentence.number).collect();
-    assert_eq!((said, question.finished), (vec![1, 2], false));
+    let numbers = |question: &Question| -> Vec<u64> { question.sentences.iter().map(|it| it.number).collect() };
+    assert_eq!((numbers(&question), question.finished), (vec![1], false));
+    assert_eq!(question.entries, [], "what is on trial is still to be written down");
 
+    // It stands by itself now, so the next sentence is for the Director.
     keeper.tells(Line::Now(1, step("open the mail")));
-    keeper.tells(Line::Ready(2, Step::Send(9)));
-    keeper.finishes();
+    keeper.hears(sentence(2, "And send it to Ana."));
     assert!(keeper.question().now_or_never().is_none(), "one question at a time");
     let answers = async {
         sleep(seconds(1.0)).await;
         keeper.answered();
     };
     let (question, ()) = join(keeper.question(), answers).await;
+    let whole = &question.entries[0];
+    assert_eq!((whole.id, &whole.also[..]), (id, &[1][..]));
+    assert_eq!(whole.what, What::Whole("Open the mail.".into()));
+    assert_eq!((numbers(&question), question.finished), (vec![1, 2], false));
+
+    keeper.tells(Line::Ready(2, Step::Send(9)));
+    keeper.finishes();
+    keeper.answered();
+    let question = keeper.question().await;
     assert_eq!(question.refused, ["9: there is no 9 on the list"]);
     assert!(question.finished && question.entries.len() == 1);
 }
 
-/// All of it went to one hand meanwhile. The next question goes out as always, and
-/// that hand goes on.
+/// They only made a sound, and its words have a hand already. The next question goes out
+/// as always, and that hand goes on.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn an_answer_that_nobody_waits_for_is_no_loss() {
-    let keeper = heard(&["Open the mail.", "And the notes."]);
+    let keeper = heard(&["Open the mail."]);
+    let id = keeper.goes_whole("Open the mail.".into()).id;
+    keeper.talks();
     keeper.question().await;
-    let id = keeper.goes_whole("Open the mail and the notes.".into()).id;
+    keeper.finishes();
     keeper.lost();
     assert_eq!(keeper.news(id).await, Turn::Finished);
-    keeper.hears(sentence(3, "And the map."));
-    answers(&keeper, [Line::Now(2, step("open the map"))]);
+    keeper.came_of(id);
+    keeper.hears(sentence(2, "And the map."));
+    keeper.question().await;
+    keeper.tells(Line::Now(2, step("open the map")));
+    keeper.answered();
     keeper.finishes();
     assert_eq!(keeper.news(id).await, Turn::Finished);
 
     // This time somebody waited for it.
-    keeper.hears(sentence(4, "And the calendar."));
+    keeper.hears(sentence(3, "And the calendar."));
     keeper.question().await;
     keeper.finishes();
     keeper.lost();

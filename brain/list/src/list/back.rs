@@ -55,8 +55,12 @@ impl List {
         self.then.clear();
         self.held.clear();
         self.again.clear();
-        (self.talks, self.is_lost) = (false, false);
+        self.untold.clear();
+        self.parts.clear();
+        self.trial = None;
+        (self.is_lost, self.gave_up) = (false, false);
         self.is_answered();
+        self.round_ends();
         self.settles(events)
     }
 
@@ -101,6 +105,7 @@ impl List {
     /// They do not want it: it never begins, or what it did goes back. Without a text
     /// nothing is sent.
     pub(super) fn undo(&mut self, id: Id) -> Vec<Event> {
+        self.came_of(id);
         self.comes_off(id);
         self.again.remove(&id);
         let Some(entry) = self.get(id) else {

@@ -21,7 +21,7 @@ const FINISHED: &str = "They have finished";
 /// What stands between two pieces of what somebody says, beside the [`ENDS`] of a sentence.
 const BETWEEN: [char; 9] = [',', ';', ':', '，', '、', '；', '：', '،', '؛'];
 
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 pub struct Told {
     /// The order that they are in. `None`: nobody has said which.
     order: Option<u32>,
@@ -31,7 +31,7 @@ pub struct Told {
 }
 
 /// Something that it knows of, or that was done without it.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 struct Part {
     id: Id,
     /// As it was then.
@@ -65,8 +65,14 @@ impl Told {
     }
 
     /// The same of `words` that it is to do as a whole. They are all that they `said`, or only the sentences that one
-    /// thing comes from. `None`: it knows nothing of them, so they are a question of their own.
-    pub fn hears_whole(&mut self, words: &str, said: &str) -> Option<String> {
+    /// thing comes from. `None`: it knows nothing of them, so they are a question of their own. Else some of it may be
+    /// done, or it was at this one before.
+    pub fn hears_whole(&mut self, id: Id, words: &str, said: &str) -> Option<String> {
+        let comes_again = self.words_of(id) == Some(words);
+        self.did(id, words);
+        if comes_again {
+            return Some(self.hears(said));
+        }
         let is_all = words == said || rest_of(words, &self.said).is_some();
         if !self.said.is_empty() && is_all {
             return Some(self.hears(words));
@@ -85,7 +91,7 @@ impl Told {
         self.parts.iter().find(|part| part.id == id).map(|part| &*part.words)
     }
 
-    /// That part is done without it. It hears of that later.
+    /// That one is done now, and it was told no part for it: it needs no model, or all their words are the question.
     pub fn did(&mut self, id: Id, words: &str) {
         self.knows_of(id, words, None);
     }
@@ -96,8 +102,9 @@ impl Told {
             .parts
             .iter()
             .any(|part| part.asked_in.is_some() && part.asked_in == self.order);
+        let asked = |id: Id| self.parts.iter().find(|part| part.id == id && part.asked_in.is_some());
         let note = match parts {
-            [(id, now)] => one(now, self.words_of(*id), is_first, have_finished),
+            [(id, now)] => one(now, asked(*id).map(|part| &*part.words), is_first, have_finished),
             _ => several(parts, have_finished),
         };
         for (id, words) in parts {
@@ -117,8 +124,8 @@ impl Told {
     }
 }
 
-/// Of one part as it is `now`. `before`: the words in which the model has heard of it. `is_first`: it has heard of none
-/// in this order.
+/// Of one part as it is `now`. `before`: the words in which the model was told to do it. `is_first`: it was told to do
+/// none in this order.
 fn one(now: &str, before: Option<&str>, is_first: bool, have_finished: bool) -> String {
     let they = if have_finished { FINISHED } else { TALK };
     match before.map(|before| (before, rest_of(now, before))) {
@@ -153,11 +160,13 @@ pub fn is_back(part: &str, all: bool) -> String {
     format!("\"{part}\" is not wanted any more, and Dardo has put {what}")
 }
 
-/// What stands behind `before` in `now`. `None`: `now` does not begin with it, or goes on in the middle of a word.
+/// What stands behind `before` in `now`. `None`: `now` does not begin with it, or goes on in the middle of a word. A
+/// sentence that had only seemed to be over loses its full stop.
 fn rest_of<'a>(now: &'a str, before: &str) -> Option<&'a str> {
     if before.is_empty() {
         return Some(now);
     }
+    let before = before.trim_end_matches(ENDS);
     let rest = now.strip_prefix(before)?;
     let is_of_a_word = |c: char| c.is_alphanumeric() && !needs_no_space(c);
     let is_cut = before.ends_with(is_of_a_word) && rest.starts_with(is_of_a_word);
@@ -257,6 +266,11 @@ mod tests {
             ("", "Open the mail.", "Open the mail."),
             ("", "… and open the mail.", "… and open the mail."),
             ("Open the mail.", "Open the mail. Find the bill.", "Find the bill."),
+            (
+                "Open the mail.",
+                "Open the mail and find the bill.",
+                "and find the bill.",
+            ),
             ("Open the mail", "Open the mail. ¿Y la factura?", "¿Y la factura?"),
             ("Open the mail.", "Open the mail.", ""),
             ("メールを開いて", "メールを開いて請求書を探して。", "請求書を探して。"),
@@ -302,8 +316,12 @@ mod tests {
         ] {
             let mut told = Told::default();
             told.knows(knows);
-            assert_eq!(told.hears_whole(words, ALL).as_deref(), new, "{knows}: {words}");
+            assert_eq!(told.hears_whole(1, words, ALL).as_deref(), new, "{knows}: {words}");
             assert_eq!(told.hears(ALL), then, "{knows}: {words}");
+            // It was broken off, and comes again as it was. Another one of the same words is new.
+            let more = format!("{ALL} Now.");
+            assert_eq!(told.hears_whole(1, words, &more).as_deref(), Some("Now."));
+            assert_eq!(told.hears_whole(2, "Write to Ana.", &more), None);
         }
     }
 
