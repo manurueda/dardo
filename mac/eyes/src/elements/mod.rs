@@ -18,7 +18,7 @@ use dardo_lines::itself;
 use dardo_protocol::brain::{AxElement, AxFocus, Hidden};
 use dardo_system::{Desk, Facts, Handle, Mapping, Rect};
 
-use self::context::{NAME, cut, dialog_text, is_dialog, name, own_name};
+use self::context::{NAME, cut, dialog_text, first_words, is_dialog, name, own_name};
 use self::icons::icons;
 use self::on_top::on_top;
 use self::takes_text::takes_text;
@@ -190,7 +190,7 @@ fn focus_on(focused: &Handle) -> Option<AxFocus> {
 /// The title of a dialog and the first words in it, and never what somebody wrote
 /// there. `None`: it has no words, or not yet, or it is gone.
 pub fn words_of(dialog: &Handle) -> Option<String> {
-    let words = dialog_text(dialog, &dialog.facts()?);
+    let words = first_words(dialog, &dialog.facts()?);
     (!words.is_empty()).then_some(words)
 }
 

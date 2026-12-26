@@ -248,14 +248,16 @@ pub fn can_be_read(node: &AxNode) -> bool {
 }
 
 /// Longest `dialog` text, in characters (as on macOS).
-pub const DIALOG_LIMIT: usize = 200;
+pub const DIALOG_LIMIT: usize = 600;
 /// Nodes read under a dialog for its text.
 const DIALOG_NODES: usize = 80;
 
 /// A dialog's title (its name, else its description), then the text nodes
 /// under it, whitespace collapsed, repeats dropped, on one line and capped
 /// at DIALOG_LIMIT characters. A bounded walk that never reads under a
-/// field that hides something nor into another process's nodes.
+/// field that hides something nor into another process's nodes. It ends in
+/// "…" when the dialog says more: then nobody can tell from it that no money
+/// goes out there.
 pub fn dialog_text(d: &AxNode, binding: TargetBinding) -> String {
     let own = d
         .title
@@ -266,8 +268,10 @@ pub fn dialog_text(d: &AxNode, binding: TargetBinding) -> String {
     let by_a_card = has_a_card(d);
     let mut stack: Vec<&AxNode> = d.children.iter().rev().collect();
     let mut seen = 0;
+    let mut is_all = true;
     while let Some(n) = stack.pop() {
         if seen >= DIALOG_NODES {
+            is_all = false;
             break;
         }
         seen += 1;
@@ -288,7 +292,12 @@ pub fn dialog_text(d: &AxNode, binding: TargetBinding) -> String {
             out.push(p);
         }
     }
-    out.join(" ").chars().take(DIALOG_LIMIT).collect()
+    let words = out.join(" ");
+    let some: String = words.chars().take(DIALOG_LIMIT).collect();
+    match words.is_empty() || is_all && some.len() == words.len() {
+        true => words,
+        false => some + "…",
+    }
 }
 
 /// An element as the brain is told of it, but for what is written in it.
@@ -775,9 +784,18 @@ mod tests {
         outer.children = vec![inner];
         let (table, _) = element_table(&[outer], APP, [400, 300]);
         assert_eq!(table[0].dialog.as_deref(), Some("Erase disk?"));
-        let mut long = node("window", &"x".repeat(500), APP, [0, 0, 400, 300]);
-        long.dialog = true;
-        assert_eq!(dialog_text(&long, APP).chars().count(), DIALOG_LIMIT);
+        let with = |title: &str, texts: usize| {
+            let mut dialog = node("window", title, APP, [0, 0, 400, 300]);
+            dialog.dialog = true;
+            dialog.children = vec![node("text", "$25", APP, [10, 10, 50, 20]); texts];
+            dialog_text(&dialog, APP)
+        };
+        let all = "x".repeat(DIALOG_LIMIT);
+        assert_eq!(with(&all, 0), all);
+        assert_eq!(with(&all, 1), format!("{all}…"));
+        assert_eq!(with("Pay", DIALOG_NODES), "Pay $25");
+        assert_eq!(with("Pay", DIALOG_NODES + 1), "Pay $25…");
+        assert_eq!(with("", 0), "");
     }
 
     /// The gate of the brain reads the same file in its tests: both agree on
