@@ -51,6 +51,8 @@ struct User {
     takes_nothing_back: Cell<bool>,
     /// The next text is one that grows while they dictate it.
     grows: Cell<bool>,
+    /// The lines that wait for their end, each with what it lands on.
+    held_back: RefCell<Vec<(String, Option<String>)>>,
 }
 
 impl Confirm for User {
@@ -105,6 +107,12 @@ impl Confirm for User {
     fn grows(&self) -> bool {
         assert!(self.still_talks.get(), "they have finished");
         self.grows.get()
+    }
+
+    fn holds_back(&self, cmd: &Command, verdict: &Verdict) {
+        assert!(self.still_talks.get(), "they have finished");
+        let on = verdict.target.as_ref().map(|on| on.role.clone());
+        self.held_back.borrow_mut().push((cmd.written.clone(), on));
     }
 }
 
@@ -2905,6 +2913,20 @@ fn why_it_waits(verdict: &Verdict) -> Option<Why> {
     assert!(code.is_none_or(|code| code == verdict.reason), "{verdict:?}");
     assert!(!verdict.unasked, "it is no refusal: {verdict:?}");
     verdict.waits
+}
+
+/// A password that they have just said waits, and the record of what they say has to know.
+#[tokio::test]
+async fn of_a_line_that_waits_the_record_hears_what_it_is_about() {
+    let desk = talking_desk();
+    let field = Arc::new(element("AXSecureTextField", "Password"));
+    let typed = in_its_turn(&desk, "type \"maple 7\"", Some(&field)).await;
+    assert!(why_it_waits(&typed).is_some());
+    let said = in_its_turn(&desk, "say \"One moment.\"", None).await;
+    assert_eq!(why_it_waits(&said), None);
+    let held_back = desk.user.held_back.take();
+    let field = Some("AXSecureTextField".to_owned());
+    assert_eq!(held_back, [("type \"maple 7\"".to_owned(), field)]);
 }
 
 /// Word for word, and with nothing kept for later. The stand-in for the user minds when anybody

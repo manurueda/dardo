@@ -184,6 +184,11 @@ pub trait Confirm {
         false
     }
 
+    /// This line waits for their end, and nobody is told so. What it types, and where, is known by
+    /// now: it can be the password that they have just said, which no record keeps. Without this,
+    /// nobody minds.
+    fn holds_back(&self, _: &Command, _: &Verdict) {}
+
     /// Whether this text grows where they dictate it. Whoever types that reads the field itself,
     /// right before, and sees that nothing stands there but what it wrote. Without this, it is a
     /// text like any other.
@@ -353,6 +358,7 @@ impl Gate {
         // What a line holds down comes up whatever happens: that gets the same answer at any time.
         if !self.has_finished() && !verdict.lets_go {
             if let Some(why) = self.waits(cmd, &verdict) {
+                self.user.holds_back(cmd, &verdict);
                 return verdict.waiting(why);
             }
             let ran = Ran {
