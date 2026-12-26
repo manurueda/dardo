@@ -209,9 +209,9 @@ just come up there can be read for about a second, and a page that scrolls or ch
 some seconds. An app that is built with Electron, such as Slack or VS Code, says nothing of its fields
 before it was in front once. Share one app only when that matters.
 
-Apps that keep passwords, such as Passwords, 1Password and Bitwarden, are black wherever they stand, and
-so is the page in front where a browser keeps passwords and cards. Dardo opens them for you, and does not
-look into them.
+Apps that keep passwords, such as Passwords, 1Password and Bitwarden, are black wherever they stand, from
+the first picture on. So is the page where a browser keeps passwords and cards, behind the app in front
+after the same moment. Dardo opens them for you, and does not look into them.
 
 It knows a field by what its app or its page calls it. One that is called nothing of the kind looks like
 any other, and so does a number that stands in the text of a page.
