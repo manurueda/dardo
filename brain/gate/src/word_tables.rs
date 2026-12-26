@@ -6,6 +6,8 @@
 
 use crate::effect::Effect;
 
+pub(crate) mod misread;
+
 /// Words for one effect.
 pub(crate) struct Risky {
     pub effect: Effect,
@@ -910,6 +912,9 @@ pub(crate) const NOTHING_OF_IT: &[&str] = &[
      mails|e-?mails|messages|notes|tasks|reminders|rows|columns|lines|names|numbers|dates|results|pages|slides|layers|\
      bookmarks|list|playlist|entries|records|paragraphs|sections|chapters|steps)",
     "pay(?:ing)? (?:[^ ]+ )?(?:attention|heed|a visit)|para alquilar|se alquilan?",
+    // Why they want something else done, and that is not to pay.
+    "(?:to|so (?:that )?(?:i|we)(?: can)?) (?:pay (?:less|nothing)|not pay|stop paying)(?: (?:for|so much))?",
+    "(?:para|asi) (?:(?:no|dejar de|no seguir) pag(?:ar|ando|o|amos|uemos)|pag(?:ar|o|amos|uemos) (?:menos|nada))",
     "transfer (?:page|form|screen|tab|history|list|section|limits?|fees?|speed)",
     r"\w+ to rent(?: (?:in|near|around|for|by|with)\b|$)",
     "(?:meeting|conference|class|study|board|training|team|chat|waiting) ?rooms?",

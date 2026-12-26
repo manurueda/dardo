@@ -485,6 +485,7 @@ impl<'a> Doer<'a> {
         }
         let turn = self.turn.as_ref().expect("it was taken");
         let is_in_a_terminal = self.tools.is_in_a_terminal();
+        let was_paying = self.tools.is_paying();
         let ended = turn.act(line).await;
         // The app says when it did something.
         let done = ended.as_ref().ok().and_then(|ended| Some((ended, ended.posted?)));
@@ -513,7 +514,8 @@ impl<'a> Doer<'a> {
                 ..Outcome::new(line, false, why)
             },
         };
-        if self.tools.is_paying() {
+        // The lines behind it pay nothing.
+        if !was_paying && self.tools.is_paying() {
             outcome.told += &format!(" {SAY_IF_IT_IS_PAID}");
         }
         outcome
@@ -781,12 +783,14 @@ mod tests {
     async fn the_line_that_pays_asks_what_came_of_it() {
         let world = World::new();
         world.desk.pays.set(true);
-        let came = outcomes(&world, &["click 1 2", "paid", "not paid \"The card was declined\""]).await;
+        let lines = ["click 1 2", "click 3 4", "paid", "not paid \"The card was declined\""];
+        let came = outcomes(&world, &lines).await;
         let note = format!("click 1 2 (ok) {SAY_IF_IT_IS_PAID}");
         assert_eq!(
             told(&came),
             [
                 (true, &*note),
+                (true, "click 3 4 (ok)"),
                 (true, "paid (ok)"),
                 (true, "not paid \"The card was declined\" (ok)")
             ]

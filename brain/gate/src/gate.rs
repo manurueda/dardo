@@ -21,6 +21,7 @@ use crate::fields::{in_a_quiet_app, is_password, is_search, is_terminal};
 use crate::harmless::is_harmless;
 use crate::keyboard::Keyboard;
 use crate::keys::{Held, MODIFIER_KEYS, reported_name};
+use crate::misread::Meant;
 use crate::payment::paid_by;
 use crate::reply::Reply;
 use crate::rules::Rules;
@@ -595,7 +596,9 @@ impl Gate {
         let is_told = |line: String| is_a_sentence(&line) && !says_to_pay(&line);
         let tells_a_program =
             || self.is_command(on) == Some(true) && self.keyboard.run_by(cmd, held).is_some_and(is_told);
-        asked.costs(does, on) && !(only_sends && tells_a_program())
+        // A Return in a box to tick can send the whole page.
+        let is_free = || !cmd.presses_return() && on.is_some_and(|on| Meant::of(on, asked).pays_nothing);
+        asked.costs(does, on) && !(only_sends && (tells_a_program() || is_free()))
     }
 
     /// They want to be asked before anything goes out, or it is none of the messages that

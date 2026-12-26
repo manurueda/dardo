@@ -6,6 +6,7 @@
 
 use std::borrow::Cow;
 use std::cmp::Reverse;
+use std::ops::Range;
 use std::sync::LazyLock;
 
 use dardo_lines::buttons::{Does, Language, Name, does, plain, words_for};
@@ -78,7 +79,7 @@ fn any_of(whole: &[&str], anywhere: &[&str], flags: Flags) -> Regex {
 
 /// A name to look for words in. An underscore is a space: `send_button` may be
 /// the only name an icon button has, and `national_id` the one of a field.
-fn as_read(name: &str) -> String {
+pub(crate) fn as_read(name: &str) -> String {
     normalize(name).replace('_', " ")
 }
 
@@ -100,6 +101,17 @@ pub(crate) fn effects(text: &str) -> Effects {
         found.insert(Effect::Pays);
     }
     found
+}
+
+/// Where the words stand that say so. `text`: as it is [read](as_read).
+pub(crate) fn risky_words(text: &str) -> impl Iterator<Item = Range<usize>> {
+    let words = RISKY.iter().map(|(_, words)| words).chain([&*MOVES_MONEY]);
+    words.flat_map(|words| words.find_iter(text)).map(|found| found.range())
+}
+
+/// It has a word for money, or an amount: "Send money".
+pub(crate) fn speaks_of_money(text: &str) -> bool {
+    has(&MONEY, &as_read(text))
 }
 
 /// What a button does that has just this name, in any language that Dardo hears.
@@ -146,18 +158,6 @@ pub(crate) fn orders(name: &str) -> Option<String> {
     let name = only_words(name)?;
     let what = ORDERS.captures(&name)?.get(1).map_or("", |what| what.as_str());
     (!NOTHING.is_match(what)).then(|| what.to_owned())
-}
-
-/// The [`effects`] of a text where files are moved: "Transfer" sends them. With a word for
-/// money beside it, it is what it always is.
-pub(crate) fn effects_on_files(text: &str) -> Effects {
-    static TRANSFER: LazyLock<Regex> = LazyLock::new(|| any_word(tables::TRANSFER));
-    let text = as_read(text);
-    let rest = TRANSFER.replace_all(&text, " ");
-    match rest == text || has(&MONEY, &rest) {
-        true => effects(&text),
-        false => effects(&rest).into_iter().chain([Effect::Sends]).collect(),
-    }
 }
 
 /// What a request wants that says in another language than English and Spanish that it is for
@@ -625,23 +625,6 @@ mod tests {
         ] {
             assert_eq!(orders(name).as_deref(), what, "{name}");
         }
-    }
-
-    #[test]
-    fn a_transfer_of_files_sends_them() {
-        use Effect::{Deletes, Pays, Sends};
-        for (name, does) in [
-            ("Transfer", vec![Sends]),
-            ("Transférer", vec![Sends]),
-            ("Transfer and delete", vec![Sends, Deletes]),
-            ("Transfer money", vec![Pays]),
-            ("Transfer €20", vec![Pays]),
-            ("Buy", vec![Pays]),
-            ("Open", vec![]),
-        ] {
-            assert_eq!(effects_on_files(name).into_iter().collect::<Vec<_>>(), does, "{name}");
-        }
-        assert_eq!(effects("Transfer"), [Pays].into());
     }
 
     #[test]

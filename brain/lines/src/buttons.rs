@@ -135,8 +135,25 @@ pub fn buys(name: &str) -> bool {
 /// "Copy" or "Cut", in any of the languages.
 pub fn copies(name: &str) -> bool {
     static ROWS: LazyLock<[usize; 2]> = LazyLock::new(|| ["Copy", "Cut"].map(row_of));
+    is_of(&*ROWS, name)
+}
+
+/// "Save", "Add" or "Edit", in any of the languages.
+pub fn keeps(name: &str) -> bool {
+    static ROWS: LazyLock<[usize; 4]> = LazyLock::new(|| ["Save", "Save As", "Add", "Edit"].map(row_of));
+    is_of(&*ROWS, name)
+}
+
+/// "Continue", "Next" or "Close", in any of the languages.
+pub fn goes_on(name: &str) -> bool {
+    static ROWS: LazyLock<[usize; 3]> = LazyLock::new(|| ["Continue", "Next", "Close"].map(row_of));
+    is_of(&*ROWS, name)
+}
+
+/// The whole name is a word of one of these rows.
+fn is_of(rows: &[usize], name: &str) -> bool {
     let meanings = MEANINGS.get(&plain(name)).into_iter().flatten();
-    meanings.map(|meaning| meaning.row).any(|row| ROWS.contains(&row))
+    meanings.map(|meaning| meaning.row).any(|row| rows.contains(&row))
 }
 
 /// "Copy password", in any of the languages.

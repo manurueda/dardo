@@ -15,9 +15,8 @@ use crate::asked_for::AskedFor;
 use crate::effect::{Effect, Effects};
 use crate::fields::{is_item, is_password, only_helps_to_write, return_may_send, signs_in, takes_text};
 use crate::keys::is_delete_key;
-use crate::words::{
-    agrees, backs_out, button_does, confirms, effects, effects_on_files, has_an_amount, is_of_a_page, orders,
-};
+use crate::misread::Meant;
+use crate::words::{agrees, button_does, confirms, effects, has_an_amount, is_of_a_page, orders};
 
 /// Why a line asks, and what it would act on.
 #[derive(Debug, PartialEq)]
@@ -92,25 +91,21 @@ pub(crate) fn asks<'a>(
 fn risky_target<'a>(element: &'a Arc<Element>, asked: &AskedFor) -> Option<Asks<'a>> {
     let names = element.names();
     let is_beside_it = has_an_amount(&element.dialog) || names.iter().any(|name| has_an_amount(name));
-    // "Transfer the file to Ana", and the button says "Transfer". A bank has an amount there.
-    let is_a_file = !is_beside_it && asked.moves_a_file();
-    let read = |text: &str| match is_a_file {
-        true => effects_on_files(text),
-        false => effects(text),
-    };
+    let Meant { on, pays_nothing } = Meant::of(element, asked);
     // The page says that it did not work, or nothing yet, and there it pays once more. They have to say so: the first
     // one may be paid. "Repetir contraseña" is a field.
     let says_again = || !takes_text(element) && names.iter().any(|name| tries_again(name));
     let is_the_next_try = asked.is_after_a_payment() && says_again();
-    let does = |name| read(name).into_iter().chain(button_does(name));
-    let mut by_name: Effects = names.into_iter().flat_map(does).collect();
-    let mut by_dialog = Effects::new();
-    if !element.dialog.is_empty() && !backs_out(element.name()) {
-        by_dialog = read(&element.dialog);
-        // "Rent this film for $3.99?"
-        if has_an_amount(&element.dialog) && orders(&element.dialog).is_some() {
-            by_dialog.insert(Effect::Pays);
-        }
+    let does = |name| effects(name).into_iter().chain(button_does(name));
+    let mut by_name: Effects = on.names().into_iter().flat_map(does).collect();
+    let mut by_dialog = effects(&on.dialog);
+    // "Rent this film for $3.99?"
+    if has_an_amount(&on.dialog) && orders(&on.dialog).is_some() {
+        by_dialog.insert(Effect::Pays);
+    }
+    if pays_nothing {
+        by_name.remove(&Effect::Pays);
+        by_dialog.remove(&Effect::Pays);
     }
     if only_helps_to_write(element) {
         by_dialog.remove(&Effect::Sends);
@@ -121,7 +116,7 @@ fn risky_target<'a>(element: &'a Arc<Element>, asked: &AskedFor) -> Option<Asks<
     let has_said_it = [Effect::Deletes, Effect::Leaves]
         .iter()
         .any(|does| by_dialog.contains(does));
-    let may_pay = || (is_beside_it || asked.speaks_of_paying()) && may_pay(element, asked);
+    let may_pay = || !pays_nothing && (is_beside_it || asked.speaks_of_paying()) && may_pay(element, asked);
     if is_the_next_try || !has_said_it && may_pay() {
         by_name.insert(Effect::Pays);
     }

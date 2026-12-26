@@ -2076,6 +2076,73 @@ async fn what_costs_nothing_asks_for_no_payment() {
     }
 }
 
+/// To keep a card is not to pay, and neither is to delete somebody where their data can be transferred, nor to say no
+/// to that.
+#[tokio::test]
+async fn a_word_for_money_alone_asks_for_no_payment() {
+    const CARD: &str = "Google Pay. Add your card and pay faster in every shop. Total: $25.00";
+    const USERS: &str = "Delete 2 users. You can transfer their data to somebody else before that.";
+    let there = |role: &str, name: &str, dialog: &str| {
+        Arc::new(Element {
+            dialog: dialog.into(),
+            ..element(role, name)
+        })
+    };
+    for asks in WAYS {
+        for (on, pays) in [
+            (there("AXButton", "Save and continue", CARD), false),
+            (there("AXButton", "Save card", CARD), false),
+            (there("AXCheckBox", "Save for future payments", CARD), false),
+            (there("AXCheckBox", "Save my info for faster checkout", ""), false),
+            (there("AXLink", "Payment methods", ""), false),
+            (there("AXButton", "Guardar para futuras compras", ""), false),
+            (there("AXButton", "Delete all users", USERS), false),
+            (there("AXButton", "Don't transfer data", USERS), false),
+            (there("AXRadioButton", "Transfer data to another user", USERS), false),
+            (there("AXButton", "Cancel", "Pay $20 to Ana?"), false),
+            // By these it goes out, and by nothing else that they say.
+            (there("AXButton", "Save and pay", CARD), true),
+            (there("AXButton", "Save card and pay", CARD), true),
+            (there("AXButton", "Pay with card", CARD), true),
+            (there("AXButton", "Save", "Pay $20 to Ana every month"), true),
+            (there("AXButton", "Don't pay now, pay later", ""), true),
+            (there("AXButton", "Remove ads", "Pay once, and they are gone."), true),
+            (there("AXCheckBox", "Auto-pay", ""), true),
+            (there("AXButton", "Confirm payment", ""), true),
+            (there("AXButton", "Complete purchase", ""), true),
+            (there("AXButton", "Checkout", ""), true),
+            (there("AXButton", "Transfer", ""), true),
+            (there("AXButton", "Transfer funds", USERS), true),
+        ] {
+            for words in ["fill in the address", "buy the SIM card", "delete the two users"] {
+                let mut desk = desk();
+                desk.settings.asks = asks;
+                desk.user.asked_for.replace(AskedFor::in_words(words));
+                judged(&desk.gate_alone(), "", "click 5 5", Some(&on)).await;
+                let asks_for_money = desk.user.again.take().is_some();
+                assert_eq!(asks_for_money, pays, "{words}: {on:?}, {asks:?}, {:?}", desk.heard());
+            }
+        }
+    }
+}
+
+/// The question is about what it does: a yes to a payment would be none to this.
+#[tokio::test]
+async fn who_deletes_somebody_is_asked_about_that_and_not_about_money() {
+    let desk = desk();
+    desk.user
+        .asked_for
+        .replace(AskedFor::in_words("open the page of the users"));
+    let delete = Arc::new(Element {
+        dialog: "Delete 2 users. You can transfer their data to somebody else before that.".into(),
+        ..element("AXButton", "Delete all users")
+    });
+    judged(&desk.gate_alone(), "", "click 5 5", Some(&delete)).await;
+    assert_eq!(*desk.user.does.borrow(), [Effect::Deletes].into());
+    let question = "Press “Delete all users” in “Delete 2 users. You can transfer their d…”?";
+    assert_eq!(desk.heard()[1..], [format!("asked: {question}")]);
+}
+
 /// "Pay Ana 20 and tell her thanks": some send money in a chat, and the field for what it is
 /// about is a message, too.
 #[tokio::test]
