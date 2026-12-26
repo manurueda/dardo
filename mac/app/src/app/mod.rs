@@ -15,6 +15,7 @@ mod patience;
 mod pause;
 mod programs;
 mod recording;
+mod repeats;
 mod reporting;
 mod seen;
 mod session;
@@ -412,6 +413,7 @@ impl App {
             Wish::Forget => self.forget(),
             Wish::DeleteRecordings => self.delete_recordings(),
             Wish::TalkKeys(keys) => self.talk_keys = keys,
+            Wish::Repeat(change) => self.change_repeat(&change),
             Wish::Icon(icon) => self.found_home(icon),
         }
     }

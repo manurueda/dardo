@@ -1,5 +1,6 @@
 //! What the session tells, and what the user does on the screen.
 
+use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use dardo_eyes::Hold;
@@ -192,6 +193,8 @@ impl App {
             }
             Told::Tokens(tokens) => self.view.tokens = Some((tokens, since_1970())),
             Told::Limits(limits) => self.limits = Some(limits),
+            Told::Repeats(all) => self.repeats(all),
+            Told::Found(found) => self.found(&found),
             Told::Ended => self.lost_brain().await,
         }
     }
@@ -403,6 +406,8 @@ impl App {
 
     /// Another session opens after a pause, or for the next thing they want.
     async fn lost_brain(&mut self) {
+        // Whoever comes next says what still goes on.
+        self.view.repeats = Arc::default();
         let is_paying = self.show.stage.is_paying();
         let broken = Broken::Stopped(self.leave().await);
         if self.brain_failed() == 1 {

@@ -12,6 +12,7 @@ mod orders;
 mod programs;
 mod record;
 mod recording;
+mod repeats;
 mod reporting;
 mod to_do;
 mod unseen;

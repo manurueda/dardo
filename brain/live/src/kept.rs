@@ -98,8 +98,7 @@ mod tests {
     #[test]
     fn it_knows_whether_they_want_questions() {
         let mut kept = Kept::default();
-        let mut told =
-            |no_questions, remembers_nothing| kept.before("open it".into(), None, no_questions, remembers_nothing);
+        let mut told = |no_questions, starts| kept.before("open it".into(), None, None, no_questions, starts);
         assert_eq!(told(false, true), "open it", "it may ask unless it hears otherwise");
         assert_eq!(told(true, false), "[no questions]\n\nopen it");
         assert_eq!(told(true, false), "open it");
@@ -112,7 +111,10 @@ mod tests {
         assert_eq!(told(false, false), "open it");
         assert_eq!(told(true, false), "[no questions]\n\nopen it");
         assert_eq!(told(false, true), "open it", "that one never heard of it");
-        let both = Kept::default().before("open it".into(), Some("- a".into()), true, true);
-        assert_eq!(both, "[Dardo note] - a\n\n[no questions]\n\nopen it");
+        let both = Kept::default().before("open it".into(), Some("- a".into()), Some("r_1".into()), true, true);
+        assert_eq!(
+            both,
+            "[Dardo note] - a\n\n[Dardo note] This goes on by itself: r_1\n\n[no questions]\n\nopen it"
+        );
     }
 }

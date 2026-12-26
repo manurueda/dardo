@@ -4,7 +4,7 @@ use std::process;
 
 use dardo_protocol::brain::{
     ConfirmReply, DrawEvent, Empty, InputAudioEnd, InputNack, InputTextAppend, LiveStart, MemorySet, Point, RecordSet,
-    SessionUpdate,
+    RepeatChange, SessionUpdate,
 };
 use dardo_protocol::{Mode, NackScope, ev};
 use dardo_system::Process;
@@ -74,6 +74,11 @@ impl Session {
     /// brain writes it, and drops what there is when they do not.
     pub fn record(&self, on: bool) {
         self.wire.tell(ev::RECORD_SET, &RecordSet { on });
+    }
+
+    /// They changed something that goes on by itself.
+    pub fn change_repeat(&self, change: &RepeatChange) {
+        self.wire.tell(ev::REPEAT_CHANGE, change);
     }
 
     /// Something happened to the drawings that are on the screen.

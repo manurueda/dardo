@@ -6,7 +6,8 @@ use dardo_eyes::{Hold, Lost};
 use dardo_hands::Refusal;
 use dardo_lines::Command;
 use dardo_protocol::brain::{
-    InkShape, Limits, LiveActivity, LiveState, LiveTranscript, Order, OrderBegan, Paid, PlanUpdated, Tokens,
+    InkShape, Limits, LiveActivity, LiveState, LiveTranscript, Order, OrderBegan, Paid, PlanUpdated, Repeat,
+    RepeatFound, Tokens,
 };
 use dardo_protocol::{ErrorEvent, Label, Payment, TaskUpdated};
 use dardo_system::{Facts, Handle, Mapping, Point, Rect};
@@ -87,6 +88,10 @@ pub enum Told {
     Tokens(Tokens),
     /// How much of their plan with Claude is used.
     Limits(Limits),
+    /// What goes on by itself for them, each time something of it changes.
+    Repeats(Vec<Repeat>),
+    /// What one of those looked for is so, or it is time for what they want to hear.
+    Found(RepeatFound),
     /// The brain is gone.
     Ended,
 }
