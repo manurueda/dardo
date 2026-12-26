@@ -28,6 +28,7 @@ pub struct Touched(Arc<Mutex<Hand>>);
 struct Hand {
     presses: u32,
     last: Option<Instant>,
+    last_key: Option<Instant>,
     /// The buttons that are down, a bit for each.
     down: u8,
     /// So many listen: the tap of a new session can be there before that of the last one has gone.
@@ -49,6 +50,11 @@ impl Touched {
         self.hand(|hand| hand.last)
     }
 
+    /// When they pressed a key last, or it came once more because they hold it. The mouse does not count.
+    pub fn last_key(&self) -> Option<Instant> {
+        self.hand(|hand| hand.last_key)
+    }
+
     pub fn holds_a_button(&self) -> bool {
         self.hand(|hand| hand.down != 0)
     }
@@ -68,7 +74,7 @@ impl Touched {
         let bit = |button: Button| 1 << button as u8;
         self.hand(|hand| {
             match did {
-                Did::Key | Did::HeldKey => {}
+                Did::Key | Did::HeldKey => hand.last_key = Some(at),
                 Did::Press(button) | Did::Drag(button) => hand.down |= bit(button),
                 Did::LetGo(button) => hand.down &= !bit(button),
                 // Nobody may have heard that one went up.
@@ -144,6 +150,26 @@ mod tests {
             (Did::Press(Button::Middle), 5, 9, true),
             (Did::LetGo(Button::Middle), 5, 10, false),
         ]);
+    }
+
+    #[test]
+    fn the_last_key_stays_the_last_one_whatever_the_mouse_does() {
+        let (touched, start, left) = (Touched::default(), Instant::now(), Button::Left);
+        let second = |nth| start + Duration::from_secs(nth);
+        for (now, (did, last_key)) in (1..).zip([
+            (Did::Press(left), None),
+            (Did::Drag(left), None),
+            (Did::LetGo(left), None),
+            (Did::Key, Some(4)),
+            (Did::Press(left), Some(4)),
+            (Did::LetGo(left), Some(4)),
+            (Did::Move, Some(4)),
+            (Did::Key, Some(8)),
+            (Did::HeldKey, Some(9)),
+        ]) {
+            touched.note(did, second(now));
+            assert_eq!(touched.last_key(), last_key.map(second), "{did:?} in second {now}");
+        }
     }
 
     /// The Mac gives up on a tap that was slow once, until that begins again.
