@@ -206,10 +206,15 @@ const ALL: [Ways; 14] = [
 ];
 
 /// How Dardo asks whether to, in the languages it is written in: "¿Lo apunto?". "¿Guardo los cambios?" is about a
-/// document.
+/// document, and so is what it would write down in one.
 const OFFERS_TO_KEEP: &str = " (?:note (?:that|this|it|down)|save (?:that (?:you|your|they|their|he|she)|your (?:full |first |last )?\
      (?:name|surname|birthday|birth ?date|date of birth|age))|(?:to|in|into) my memory|recuerdo|apunt[eo]|anot[eo]|\
      guard[eo] (?:que|tus? (?:nombre|apellidos?|cumpleaños|fecha de nacimiento|edad))|en mi memoria)";
+/// "¿Apunto 600 111 222 en la hoja?".
+const IN_A_DOCUMENT: &str = " (?:en|al?|in|on|to|into) (?:[^ ]+ ){0,2}(?:hojas?|documentos?|notas?|calendario|agenda|lista|\
+     tabla|celda|formulario|campo|archivo|fichero|recordatorios?|tareas?|mensaje|correo|contactos?|pagina|excel|\
+     sheets?|spreadsheets?|documents?|docs?|notes?|calendar|list|table|cell|form|field|file|reminders?|tasks?|message|\
+     e-?mail|contacts?|page) ";
 const OFFERS_TO_FORGET: &str = " olvid[eo]";
 
 static KEEP: LazyLock<Pattern> = LazyLock::new(|| any(|ways| ways.keep));
@@ -244,7 +249,8 @@ pub fn wants_it_kept(said: &str) -> bool {
 /// Dardo asks them whether to keep something.
 pub fn offers_to_keep(question: &str) -> bool {
     static OFFERS: LazyLock<Pattern> = LazyLock::new(|| Pattern::plain(OFFERS_TO_KEEP));
-    wants_it_kept(question) || is_in(&OFFERS, question)
+    static ELSEWHERE: LazyLock<Pattern> = LazyLock::new(|| Pattern::plain(IN_A_DOCUMENT));
+    wants_it_kept(question) || is_in(&OFFERS, question) && !is_in(&ELSEWHERE, question)
 }
 
 /// It is so each time, or never.

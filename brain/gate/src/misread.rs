@@ -5,10 +5,11 @@
 //! to say it to anything.
 //!
 //! `words.rs` says what a text speaks of, wherever that stands. Here is what is known to pay nothing, and only when all
-//! of a name is known: "Save card and continue" is, and "Save card and subscribe" is not. Whatever has one word more, a
-//! sum, or something of money that moves beside it, stays what it was. So what the tables lack costs them one
-//! question, and never money.
+//! of a name is known: "Save card and continue" is, and "Save card and subscribe" is not. Whatever has one word more,
+//! or beside it a sum or any word for money that is not of the form of a card, stays what it was. So what the tables
+//! lack costs them one question, and never money.
 
+use std::ops::Range;
 use std::sync::LazyLock;
 
 use dardo_lines::buttons::{goes_on, keeps, only_fills_a_basket};
@@ -23,7 +24,8 @@ use crate::spoken::plain;
 use crate::word_tables::TRANSFER;
 use crate::word_tables::misread::{self as tables, Keeps};
 use crate::words::{
-    as_read, backs_out, button_does, effects, has_an_amount, risky_words, speaks_of_money, without_money,
+    amounts, as_read, before_an_amount, button_does, effects, has_an_amount, only_backs_out, risky_words,
+    speaks_of_money, without_amounts, without_money, without_words_for,
 };
 
 /// What a press does there, by its words.
@@ -43,7 +45,8 @@ impl Meant {
         if !has_a_sum {
             send_what_is_no_money(&mut meant, asked);
         }
-        // Return in a field, or in a box to tick, can send all of the page, and what is typed goes to whatever has the keys.
+        // Return in a field, or in a box to tick, can send all of the page, and what is typed goes to whatever has the
+        // keys.
         if takes_text(on) || by.typed().is_some() || by.presses_return() && is_a_choice(on) {
             return Meant {
                 on: meant,
@@ -54,17 +57,27 @@ impl Meant {
             *name = as_meant(name, on);
         }
         let pays_nothing = pays_nothing(on, &meant, asked, has_a_sum);
-        // It backs out, or says itself that it does not do what the dialog is about. "Never pay for shipping again" is
-        // no such thing, with what that costs beside it. A menu only opens, and a box that is known only has its tick.
-        let leaves_it = !has_a_sum && without_what_it_leaves(&as_read(on.name())).is_some();
-        if backs_out(on.name()) || leaves_it || is_a_menu(on) || is_a_box(on) && pays_nothing {
+        // "Never pay for shipping again" leaves nothing, with what that costs beside it.
+        let name = as_read(on.name());
+        let left = left_by(&name).filter(|_| !has_a_sum).map(|at| &name[at]);
+        // It backs out, or it goes on with what they have. A menu only opens, and a box only has its tick.
+        let is_only_ticked = is_a_menu(on) || is_a_box(on) && (pays_nothing || left.is_some());
+        if only_backs_out(on.name()) || only_stays(&name, &meant.dialog) || is_only_ticked {
             meant.dialog.clear();
+        } else if let Some(left) = left {
+            meant.dialog = without_the_same(left, &meant.dialog);
         }
         Meant {
             on: meant,
             pays_nothing,
         }
     }
+}
+
+/// "Keep plan" where the dialog would end it. "Keep Pro and pay $9.99 a month" is something else.
+fn only_stays(name: &str, dialog: &str) -> bool {
+    static STAYS: LazyLock<Regex> = LazyLock::new(|| build(r"^\s*keep\b"));
+    STAYS.is_match(name) && ![name, dialog].into_iter().any(may_move_money)
 }
 
 fn names_mut(on: &mut Element) -> [&mut String; 5] {
@@ -77,11 +90,18 @@ fn names_mut(on: &mut Element) -> [&mut String; 5] {
     ]
 }
 
-/// "Transfer" sends the file where they asked for that, or where the dialog says that it is about data.
+/// "Transfer" sends the file where they asked for that, or where something is deleted that has data. "Transfer Note Ana
+/// Amount" is of a bank, and all that a dialog says stands in one line.
 fn send_what_is_no_money(on: &mut Element, asked: &AskedFor) {
     static ALONE: LazyLock<Regex> = LazyLock::new(|| all_of(&[TRANSFER]));
+    static OF_A_BANK: LazyLock<Regex> = LazyLock::new(|| any_of(tables::OF_A_BANK));
+    if is_in(&OF_A_BANK, &on.dialog) {
+        return;
+    }
     let is_theirs = asked.moves_a_file();
-    let is_of_things = moves_things(&on.dialog);
+    let ends = |does: &Effects| [Effect::Deletes, Effect::Leaves].iter().any(|end| does.contains(end));
+    let something_ends = only_ends(on.name()) || ends(&effects(&on.dialog)) || asked.effects().is_some_and(ends);
+    let is_of_things = (is_theirs || something_ends) && moves_things(&on.dialog);
     let is_there = is_of_things && !asked.speaks_of_paying();
     let goes = |text: &str| is_theirs && !speaks_of_money(&without_a_transfer(text));
     if goes(&on.dialog) || is_of_things {
@@ -104,12 +124,12 @@ fn as_meant(name: &str, on: &Element) -> String {
         return name.to_owned();
     }
     let text = as_read(name);
-    let left = without_what_it_leaves(&text);
+    let left = left_by(&text).map(|at| format!("{} {}", &text[..at.start], &text[at.end..]));
     let said = left.as_deref().unwrap_or(&text);
     match is_a_box(on) {
         true if is_a_known_tick(said, on) => without_money(said),
         false if says_only(said, |part| THINGS.is_match(part)) => without_a_transfer(said),
-        false if is_known(said) => without_money(said),
+        false if is_known(said) && !may_pay_with_it(said) => without_money(said),
         _ => left.unwrap_or_else(|| name.to_owned()),
     }
 }
@@ -132,13 +152,42 @@ fn pays_nothing(on: &Element, meant: &Element, asked: &AskedFor, has_a_sum: bool
     if on.name().is_empty() {
         return false;
     }
-    let around = || names.iter().copied().chain([&*meant.dialog]);
+    let all_of_it = meant
+        .names()
+        .into_iter()
+        .chain([&*meant.dialog])
+        .collect::<Vec<_>>()
+        .join("\n");
     let is_of_a_card = || speaks_of_what_is_kept(name) || speaks_of_what_is_kept(&meant.dialog);
     let is_kept = || is_of_a_card() || !has_a_sum && asked.is_about_a_card();
-    let costs_to_end = || around().any(|text| is_in(&COSTS_TO_END, text));
+    let costs_to_end = || is_in(&COSTS_TO_END, &all_of_it) || speaks_of_paying(&all_of_it);
     only_fills_a_basket(name)
-        || only_keeps(name) && !around().any(|text| is_in(&MONEY_GOES, text)) && is_kept()
+        || only_keeps(name) && !may_pay_with_it(name) && is_kept() && !may_move_money(&all_of_it)
         || only_ends(name) && !has_a_sum && !costs_to_end()
+}
+
+/// Something in a text is of money, and not of the form of a card alone, as "payment method" is. So is the total that a
+/// wallet shows there: it has a button of its own that pays.
+fn speaks_of_paying(text: &str) -> bool {
+    static WALLETS: LazyLock<Regex> = LazyLock::new(|| any_of(&[tables::WALLETS]));
+    static TOTAL: LazyLock<Regex> = LazyLock::new(|| build(r"\btotal\s?:?\s*$"));
+    let text = as_read(text);
+    let rest = ON_A_FORM.replace_all(&text, " ");
+    let is_its_total =
+        WALLETS.is_match(&text) && TOTAL.is_match(before_an_amount(&text)) && amounts(&text).count() == 1;
+    let rest = if is_its_total { without_amounts(&rest) } else { rest };
+    has_an_amount(&rest) || speaks_of_money(&rest) || effects(&rest).contains(&Effect::Pays)
+}
+
+/// The same, or a word is there that says so without one for money: "Your plan is renewed each month".
+fn may_move_money(text: &str) -> bool {
+    speaks_of_paying(text) || is_in(&MONEY_GOES, &ON_A_FORM.replace_all(&as_read(text), " "))
+}
+
+/// What was not paid with the last card may be paid with this one: "Update payment method", "Use this card".
+fn may_pay_with_it(name: &str) -> bool {
+    static WITH: LazyLock<Regex> = LazyLock::new(|| build(&format!(r"\b(?:{})\b", tables::PAYS_WITH_IT)));
+    is_in(&WITH, name)
 }
 
 static BETWEEN: LazyLock<Regex> = LazyLock::new(|| build(tables::BETWEEN));
@@ -152,6 +201,7 @@ static THINGS: LazyLock<Regex> = LazyLock::new(|| {
     all_of(&of)
 });
 static OF_WHAT_IS_KEPT: LazyLock<Regex> = LazyLock::new(|| any_of(tables::OF_WHAT_IS_KEPT));
+static ON_A_FORM: LazyLock<Regex> = LazyLock::new(|| any_of(tables::ON_A_FORM));
 static MONEY_GOES: LazyLock<Regex> = LazyLock::new(|| any_of(tables::MONEY_GOES));
 static COSTS_TO_END: LazyLock<Regex> = LazyLock::new(|| any_of(tables::COSTS_TO_END));
 
@@ -229,20 +279,25 @@ fn is_a_known_tick(name: &str, on: &Element) -> bool {
     says_only(name, |part| is_one(part) || is_a_way(part)) || agrees_to_terms(name)
 }
 
-/// "I have read and accept the conditions of sale", and not one word more.
+/// "I have read and accept the conditions of sale", and not one word more. "I accept the payments and the conditions"
+/// has one.
 fn agrees_to_terms(name: &str) -> bool {
     static WORDS: LazyLock<Regex> = LazyLock::new(|| {
         let words = tables::TERMS.join("|");
         build(&format!("^(?:{words}|{})$", tables::TERMS_THEMSELVES))
     });
     static TERMS: LazyLock<Regex> = LazyLock::new(|| any_of(&[tables::TERMS_THEMSELVES]));
+    static OF_WHAT: LazyLock<Regex> =
+        LazyLock::new(|| build(&format!(r"\b({})\s{}\b", tables::TERMS_THEMSELVES, tables::TERMS_OF)));
+    static WHICH: LazyLock<Regex> = LazyLock::new(|| build(&format!(r"\bpayment ({})\b", tables::TERMS_THEMSELVES)));
     let name = plain(&as_read(name));
+    let name = WHICH.replace_all(&OF_WHAT.replace_all(&name, "$1"), "$1").into_owned();
     let words = name.split(|c: char| !c.is_alphanumeric() && c != '\'');
     TERMS.is_match(&name) && words.filter(|word| !word.is_empty()).all(|word| WORDS.is_match(word))
 }
 
-/// "Don't data" of "Don't transfer data". `None`: it says no such thing.
-fn without_what_it_leaves(name: &str) -> Option<String> {
+/// Where in a name the word stands that it says no to: "transfer" in "Don't transfer data". `None`: it says no such thing.
+fn left_by(name: &str) -> Option<Range<usize>> {
     static BEFORE: LazyLock<Regex> = LazyLock::new(|| build(&format!(r"^\s*(?:{})", tables::LEAVES_IT)));
     static BEHIND: LazyLock<Regex> = LazyLock::new(|| build(&format!("^(?:{})", tables::LEAVES_IT_BEHIND)));
     let (at, end) = match BEFORE.find(name) {
@@ -256,7 +311,17 @@ fn without_what_it_leaves(name: &str) -> Option<String> {
             left.next().map(|word| (word.start, word.end))?
         }
     };
-    Some(format!("{} {}", &name[..at], &name[end..]))
+    Some(at..end)
+}
+
+/// What a dialog may still do when they say no to this word of it: "Delete this event?" when nobody is told.
+fn without_the_same(word: &str, dialog: &str) -> String {
+    match without_a_transfer(word) == word {
+        true => effects(word)
+            .into_iter()
+            .fold(as_read(dialog), |left, does| without_words_for(does, &left)),
+        false => transfers_as(dialog, " "),
+    }
 }
 
 /// "You can transfer their data to somebody else", and nothing of money.
@@ -396,6 +461,15 @@ mod tests {
             "Añadir pago",
             "Enregistrer le virement",
             "Zahlung speichern",
+            // What the last card did not pay may be paid with this one.
+            "Update payment method",
+            "Use this payment method",
+            "Change payment method and continue",
+            "Actualizar método de pago",
+            "Modifier le mode de paiement",
+            "Zahlungsmethode aktualisieren",
+            "Atualizar forma de pagamento",
+            "Aggiorna metodo di pagamento",
             // The words of money are what it does.
             "Save 20% on this purchase",
             "Save it to purchase later",
@@ -515,7 +589,11 @@ mod tests {
                 "Delete 2 users. You can transfer their data.",
             ),
             ("AXButton", "Delete payment method", PLAIN),
-            ("AXButton", "Cancel subscription", "Your next payment is on Monday."),
+            (
+                "AXButton",
+                "Cancel plan",
+                "Cancel your plan? Your payment method is deleted, too.",
+            ),
         ] {
             assert!(
                 pays_nothing_there(role, name, dialog, "buy the ticket"),
@@ -570,6 +648,22 @@ mod tests {
             // Whoever is rid of it pays for that.
             ("AXButton", "Remove ads", "Pay once, and they are gone."),
             ("AXButton", "Delete", "Pay $5 to delete it."),
+            (
+                "AXButton",
+                "Cancel plan",
+                "If you cancel now you will have to pay for the remaining months.",
+            ),
+            (
+                "AXButton",
+                "Cancelar suscripción",
+                "Si cancelas ahora, tendrás que pagar los meses que quedan.",
+            ),
+            (
+                "AXButton",
+                "Cancel subscription",
+                "Your last payment is taken when you cancel.",
+            ),
+            ("AXButton", "Delete pocket", "Transfer its money to your main account"),
             ("AXButton", "Delete and order again", PLAIN),
             // A box that pays by itself from then on.
             ("AXCheckBox", "Auto-pay", PLAIN),
@@ -590,6 +684,8 @@ mod tests {
             ("AXCheckBox", "", CARD),
             ("AXCheckBox", "Add insurance for $5", CARD),
             ("AXCheckBox", "I agree to the terms and authorize the payments", CARD),
+            ("AXCheckBox", "I consent to payments and the terms", CARD),
+            ("AXCheckBox", "Acepto los pagos y las condiciones", CARD),
             ("AXCheckBox", "Pay with a card", CARD),
             ("AXRadioButton", "Pay in full, $25", CARD),
         ] {
@@ -599,6 +695,242 @@ mod tests {
                     "{name}: {dialog}, {asked}"
                 );
             }
+        }
+    }
+
+    /// Nothing there but the form of a card, or something more: a sum, a plan, what was not paid.
+    #[test]
+    fn who_keeps_a_card_may_pay_where_more_is_said_than_what_a_form_says() {
+        let english = [
+            "Save",
+            "Add",
+            "Save changes",
+            "Save and continue",
+            "Save card",
+            "Add payment method",
+        ];
+        let spanish = [
+            "Guardar",
+            "Añadir",
+            "Guardar y continuar",
+            "Guardar tarjeta",
+            "Añadir método de pago",
+        ];
+        let french = [
+            "Enregistrer",
+            "Ajouter",
+            "Enregistrer la carte",
+            "Ajouter un moyen de paiement",
+        ];
+        let german = [
+            "Speichern",
+            "Hinzufügen",
+            "Karte speichern",
+            "Zahlungsmethode hinzufügen",
+        ];
+        let portuguese = ["Salvar", "Adicionar", "Salvar cartão", "Adicionar forma de pagamento"];
+        let italian = ["Salva", "Aggiungi", "Salva carta", "Aggiungi metodo di pagamento"];
+        for (names, only_a_form, more) in [
+            (
+                &english[..],
+                &[
+                    "Payment method. Card number CVC",
+                    "Add a card. Card number, expiry date, security code. Billing address, ZIP code",
+                    "Google Pay. Your payment info is stored securely. Card number",
+                    "Save card? To pay faster next time, save your card and billing address to your account.",
+                    "Google Pay. Add your card and pay faster in every shop. Total: $25.00",
+                ][..],
+                &[
+                    "First month free, then $9.99 a month. Cancel anytime. Payment method Card number CVC",
+                    "Free for 7 days. Billed yearly after that. Payment method Card number CVC",
+                    "Change plan. Payment method Visa ending in 4242",
+                    "Add people to the team. E-mail address. You pay for each seat.",
+                    "Add credits. $10 $20 $50. Payment method Visa ending in 4242",
+                    "Daily budget $20. Payment method Visa ending in 4242",
+                    "We are having a problem billing your account. Update your payment method.",
+                    "Your payment did not go through. Card ending in 4242",
+                    "Outstanding balance $25.00. Payment method Card number CVC",
+                    "Your order will ship once your payment method is updated. Total $25.00",
+                    "Your account is on hold. Payment method Visa ending in 4242",
+                    "New regular payment. Payee Ana. Address Main Street 1. Every month",
+                    "New payment. Payee Ana. Address Main Street 1. Reference Rent",
+                    "Your card will be billed $25.00 when your order ships. Payment method",
+                    "Checkout. Total $25.00. Card ending in 4242",
+                    "Checkout. Google Pay. Total $25.00. Card ending in 4242",
+                    "Google Pay. Card number. Total $25.00, then $9.99",
+                ][..],
+            ),
+            (
+                &spanish,
+                &[
+                    "Método de pago. Número de tarjeta CVC",
+                    "Google Pay. Añade tu tarjeta y paga más rápido en todas las tiendas. Total: 25,00 €",
+                    "Datos de pago. Titular, caducidad. Dirección de facturación",
+                ],
+                &[
+                    "Primer mes gratis, luego 9,99 € al mes. Método de pago Número de tarjeta CVC",
+                    "Gratis durante 7 días. Después se factura cada año. Método de pago",
+                    "Añadir a alguien al equipo. Dirección de correo. Pagas 10 € al mes por cada persona.",
+                    "Hay un problema con tu último pago. Actualiza tu método de pago.",
+                    "El pago no se ha podido procesar. Tarjeta terminada en 4242",
+                    "Nuevo pago periódico. Beneficiaria Ana. Dirección Calle Mayor 1. Cada mes",
+                    "Añade 1 GB por 5 €. Usaremos tu método de pago.",
+                ],
+            ),
+            (
+                &french,
+                &[
+                    "Moyen de paiement. Numéro de carte",
+                    "Carte de paiement. Adresse de facturation",
+                ],
+                &[
+                    "Premier mois gratuit, puis 9,99 € par mois. Moyen de paiement Numéro de carte",
+                    "Un problème est survenu avec votre dernier paiement. Carte se terminant par 4242",
+                    "Votre forfait est renouvelé chaque mois. Moyen de paiement. Numéro de carte",
+                ],
+            ),
+            (
+                &german,
+                &[
+                    "Zahlungsmethode. Kartennummer Prüfziffer",
+                    "Karte hinzufügen und schneller bezahlen. Kartennummer",
+                ],
+                &[
+                    "Erster Monat gratis, danach 9,99 € im Monat. Zahlung mit Karte. Kartennummer",
+                    "Ihre Zahlung war nicht erfolgreich. Karte endet auf 4242",
+                    "Offene Rechnung. Schneller bezahlen mit Karte. Kartennummer",
+                ],
+            ),
+            (
+                &portuguese,
+                &["Forma de pagamento. Número do cartão"],
+                &[
+                    "Primeiro mês grátis, depois R$ 9,99 por mês. Forma de pagamento Número do cartão",
+                    "Há um problema com o seu último pagamento. Cartão com final 4242",
+                ],
+            ),
+            (
+                &italian,
+                &["Metodo di pagamento. Numero della carta"],
+                &[
+                    "Primo mese gratis, poi 9,99 € al mese. Metodo di pagamento Numero della carta",
+                    "Il pagamento non è andato a buon fine. Carta che termina con 4242",
+                ],
+            ),
+        ] {
+            for name in names {
+                for (dialogs, pays_nothing) in [(only_a_form, true), (more, false)] {
+                    for dialog in dialogs {
+                        for asked in ["fill in the form and save it", "save my card"] {
+                            let there = pays_nothing_there("AXButton", name, dialog, asked);
+                            assert_eq!(there, pays_nothing, "{name}: {dialog}, {asked}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// What a dialog says stands in one line there: "Transfer", "Note", "Ana", "Amount".
+    #[test]
+    fn a_form_of_a_bank_transfers_money_whatever_stands_in_it() {
+        let meant = |name: &str, dialog: &str, asked: &str| {
+            let on = Element {
+                dialog: dialog.into(),
+                ..button(name)
+            };
+            let on = Meant::of(&on, &line("click 5 5"), &AskedFor::in_words(asked)).on;
+            effects(&format!("{} {}", on.title, on.dialog))
+        };
+        for dialog in [
+            "Transfer Note Ana Amount",
+            "Transfer Contacts Ana Grace IBAN Reference",
+            "Transfer Messages Ana",
+            "Transferir Nota Ana Importe",
+        ] {
+            for asked in ["send Ana 20 for dinner", "press confirm", "go on"] {
+                assert!(
+                    meant("Confirm", dialog, asked).contains(&Effect::Pays),
+                    "{dialog}, {asked}"
+                );
+            }
+        }
+        let dialog = "Transfer Note Ana Amount";
+        assert!(meant("Transfer", dialog, "transfer the photos to Ana").contains(&Effect::Pays));
+        // Something is deleted there, or they asked for that.
+        for (name, dialog, asked) in [
+            (
+                "Continue",
+                "Delete 2 users. You can transfer their data before that.",
+                "go on",
+            ),
+            (
+                "Delete all users",
+                "Transfer data for these apps. Transfer to: search for a user",
+                "go on",
+            ),
+            (
+                "Continue",
+                "Transfer data for these apps. Transfer to: search for a user",
+                "delete the two users",
+            ),
+        ] {
+            assert!(!meant(name, dialog, asked).contains(&Effect::Pays), "{name}: {dialog}");
+        }
+    }
+
+    /// It does all the rest that stands there.
+    #[test]
+    fn who_says_no_to_one_thing_says_it_to_that_one() {
+        for (role, name, dialog, does) in [
+            (
+                "AXButton",
+                "Don't send",
+                "Delete this event? Send an e-mail to the guests?",
+                &[Effect::Deletes][..],
+            ),
+            (
+                "AXButton",
+                "No enviar",
+                "¿Eliminar este evento? ¿Quieres enviar correos?",
+                &[Effect::Deletes],
+            ),
+            (
+                "AXButton",
+                "Don't transfer data",
+                "Delete 2 users. You can transfer their data.",
+                &[Effect::Deletes],
+            ),
+            (
+                "AXRadioButton",
+                "Don't transfer data",
+                "Delete 2 users. You can transfer their data.",
+                &[],
+            ),
+            ("AXButton", "Don't delete", "Delete 2 users?", &[]),
+            ("AXButton", "Don't notify", "Delete this event?", &[Effect::Deletes]),
+            (
+                "AXButton",
+                "Cancel",
+                "Delete this event? Send an e-mail to the guests?",
+                &[],
+            ),
+            ("AXButton", "Keep files", "Delete 2 files?", &[]),
+            (
+                "AXButton",
+                "Keep Pro",
+                "Your trial ends today. Keep Pro and buy it for a year",
+                &[Effect::Pays],
+            ),
+        ] {
+            let on = Element {
+                dialog: dialog.into(),
+                ..element(role, name)
+            };
+            let dialog = Meant::of(&on, &line("click 5 5"), &AskedFor::in_words("go on"))
+                .on
+                .dialog;
+            assert_eq!(effects(&dialog), does.iter().copied().collect(), "{name}: {dialog}");
         }
     }
 

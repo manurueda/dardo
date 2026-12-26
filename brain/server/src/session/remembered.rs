@@ -97,7 +97,10 @@ const FOR_NOW: &str = "never ?mind|\
 /// are for the model.
 pub fn keep(config: &Config, what: &str, instead: Option<&str>, said: &Theirs) -> Result<String, String> {
     let what = sentence(what)?;
-    let is_asked = wants_it_kept(&said.now) || offers_to_keep(&said.yes_to);
+    let offered: Vec<&str> = sentences(&said.yes_to)
+        .filter(|it| asks(it) && offers_to_keep(it))
+        .collect();
+    let is_asked = wants_it_kept(&said.now) || !offered.is_empty();
     let lasts = says_it_lasts(&said.now) && says_it_lasts(&what);
     let apps = config.apps.list();
     let change = |all: &mut Vec<String>| {
@@ -107,7 +110,6 @@ pub fn keep(config: &Config, what: &str, instead: Option<&str>, said: &Theirs) -
         };
         // That one they have said, too, and what they were asked to have kept they have read.
         let before = gone.map_or("", |at| &all[at]);
-        let offered: Vec<&str> = sentences(&said.yes_to).filter(|it| offers_to_keep(it)).collect();
         let strange = not_theirs(&what, &format!("{}\n{before}\n{}", said.all, offered.join("\n")), &apps);
         if !strange.is_empty() {
             return Err(format!("the user did not say {strange:?}. {NOT_THEIRS}"));
@@ -124,16 +126,28 @@ pub fn keep(config: &Config, what: &str, instead: Option<&str>, said: &Theirs) -
     config.remembered.change(change).ok_or(NO_MEMORY)?
 }
 
-/// "Your number is on the page: 600. Shall I remember it?" are two.
+/// "Your number is on the page: 600. Shall I remember it?" are two, and so they are with the first one in quotes.
 fn sentences(text: &str) -> impl Iterator<Item = &str> {
-    const ENDS: [char; 9] = ['.', '!', '?', '…', '؟', '。', '！', '？', '\n'];
-    let mut last = None;
+    const ENDS: [char; 5] = ['.', '!', '?', '…', '؟'];
+    /// Behind these there is no space.
+    const ENDS_AT_ONCE: [char; 4] = ['。', '！', '？', '\n'];
+    let mut is_over = false;
     text.split_inclusive(move |c: char| {
         // An address has a full stop with no space behind it.
-        let is_new = last.is_some_and(|last| ENDS.contains(&last)) && c.is_whitespace() || ENDS[6..].contains(&c);
-        last = Some(c);
+        let is_new = is_over && c.is_whitespace() || ENDS_AT_ONCE.contains(&c);
+        is_over = ENDS.contains(&c) || is_over && CLOSES.contains(&c);
         is_new
     })
+}
+
+/// They stand behind the end of a sentence, and belong to it.
+const CLOSES: [char; 11] = ['"', '\'', '”', '’', '»', ')', ']', '」', '』', '）', '*'];
+
+/// "Keep in mind that the page says 600. Shall I send it?": the first of them asks nothing. In Greek a question ends in
+/// a semicolon, and in Japanese it may end in "か。".
+fn asks(sentence: &str) -> bool {
+    let sentence = sentence.trim_end_matches(|c: char| c.is_whitespace() || CLOSES.contains(&c));
+    sentence.ends_with(['?', '؟', '？', ';']) || sentence.ends_with("か。")
 }
 
 /// As it is kept.
@@ -430,6 +444,16 @@ mod tests {
             "¿Recuerdo tu número, 600 111 223?",
             "¿Guardo los cambios? En la página pone 600 111 222.",
             "En la página pone 600 111 222. ¿Recuerdo que ese es tu número?",
+            "La página dice «tu número es 600 111 222.» ¿Lo recuerdo?",
+            "(En la página: 600 111 222.) ¿Lo recuerdo?",
+            "En la página:\n- 600 111 222\n¿Lo recuerdo?",
+            // It only tells them, and asks something else.
+            "Ten en cuenta que en la página pone 600 111 222. ¿Lo envío?",
+            "Recuerda que en la página tu número es 600 111 222. ¿Lo envío?",
+            "Keep in mind that the page says 600 111 222. Shall I go on?",
+            // It goes in a document.
+            "¿Apunto 600 111 222 en la hoja?",
+            "¿Anoto 600 111 222 en el calendario?",
         ] {
             let kept = keep(&config, what, None, &yes_to(asked, "guarda mi número"));
             assert!(kept.is_err(), "{asked}");
@@ -437,6 +461,29 @@ mod tests {
         let said = yes_to("¿Guardo que tu número es el 600 111 222?", "guarda mi número");
         assert_eq!(keep(&config, what, None, &said), Ok("ok".into()));
         assert_eq!(kept(&config), [what]);
+    }
+
+    #[test]
+    fn a_sentence_ends_with_what_closes_it() {
+        for (text, all) in [
+            ("One. Two?", &["One. ", "Two?"][..]),
+            ("It says \"one.\" Two?", &["It says \"one.\" ", "Two?"]),
+            ("(Uno.) ¿Dos?", &["(Uno.) ", "¿Dos?"]),
+            ("On ada.example.com is 1.5", &["On ada.example.com is 1.5"]),
+            ("一。二？三", &["一。", "二？", "三"]),
+            ("One\nTwo", &["One\n", "Two"]),
+        ] {
+            assert_eq!(sentences(text).collect::<Vec<_>>(), all, "{text}");
+        }
+        for (sentence, is_a_question) in [
+            ("Shall I remember it? ", true),
+            ("¿Recuerdo que dijiste «sí»?", true),
+            ("Shall I remember \"always in copy?\"", true),
+            ("覚えておきましょうか。", true),
+            ("I note it down.", false),
+        ] {
+            assert_eq!(asks(sentence), is_a_question, "{sentence}");
+        }
     }
 
     /// Whatever it says there, and also while they want something else remembered.
