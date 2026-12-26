@@ -12,6 +12,7 @@ mod chosen;
 mod closes;
 mod copies;
 mod draft;
+mod early;
 mod element;
 mod files;
 mod menu;
@@ -46,6 +47,7 @@ use crate::order::{Action, Done, Order, Refusal, Scope};
 use crate::pace::Pace;
 use crate::plan::{Held, Route, To};
 use crate::poster::Poster;
+use crate::touched::Touched;
 use crate::unread::Sent;
 use crate::workspace::Workspace;
 
@@ -70,6 +72,8 @@ pub struct Runner {
     own: OwnWindows,
     poster: Box<dyn Poster>,
     workspace: Box<dyn Workspace>,
+    /// Of the user's own hands. Nobody writes this one until `Hands` puts that of the tap in its place.
+    pub(crate) touched: Touched,
     held: Held,
     /// For as long as a button is down.
     pace: Option<Pace>,
@@ -112,6 +116,7 @@ impl Runner {
             own,
             poster,
             workspace,
+            touched: Touched::default(),
             held: Held::default(),
             pace: None,
             app: None,
