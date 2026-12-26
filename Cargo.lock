@@ -489,6 +489,7 @@ version = "0.4.89"
 dependencies = [
  "dardo-data",
  "dardo-decide",
+ "dardo-director",
  "dardo-http",
  "dardo-kernel",
  "dardo-live",
@@ -952,6 +953,7 @@ dependencies = [
  "dardo-protocol",
  "dardo-speech",
  "dardo-text",
+ "dardo-undo",
  "futures-util",
  "getrandom 0.4.4",
  "rustix",
