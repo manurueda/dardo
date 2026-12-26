@@ -208,9 +208,10 @@ impl Heeds {
     }
 
     /// With which words entries ended while they talked, and what went back.
-    pub fn tells_them(&self, untold: Vec<(Id, Told)>) {
+    pub fn tells_them(&mut self, untold: Vec<(Id, Told)>) {
         let mut all: Option<String> = None;
         for (_, told) in untold {
+            self.has_asked |= matches!(told, Told::Asks(_));
             match told {
                 Told::Done(words) | Told::Failed(words) | Told::Asks(words) => {
                     let joined = all.map(|before| self.desk.tongue().texts().writing.sentences(&before, &words));
