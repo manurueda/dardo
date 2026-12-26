@@ -4,6 +4,7 @@ use dardo_data::Lack;
 use dardo_kernel::Config;
 use dardo_kernel::config::split_spec;
 use dardo_language::{Texts, notices};
+use dardo_protocol::brain::PlanUpdated;
 use dardo_protocol::{Label, Mode};
 use dardo_text::tongue::Tongue;
 
@@ -106,6 +107,8 @@ impl App {
         stage.cancel_preview(now());
         stage.label(Label::Listening, now());
         stage.thinks(false, now());
+        // Nobody else can go on with the list.
+        stage.plan(&PlanUpdated::default(), now());
         open.close().await
     }
 

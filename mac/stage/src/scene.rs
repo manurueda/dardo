@@ -17,7 +17,7 @@ use crate::list::List;
 use crate::mood::{Mood, Moods};
 use crate::notice::Notice;
 use crate::payment::Paying;
-use crate::plan::{Plan, ToDo, ends};
+use crate::plan::{Plan, ToDo, Wants, ends};
 use crate::question::Question;
 use crate::small::{Sight, Small};
 use crate::strip::Large;
@@ -288,6 +288,18 @@ impl Scene {
     pub(crate) fn close_whats_new(&mut self) {
         if let Some(new) = &mut self.whats_new {
             new.close();
+        }
+    }
+
+    /// The list says that it waits for them only while there is a question.
+    pub(crate) fn tell_plan(&mut self, now: Instant) {
+        let asks = |question: &Question| match question.asks.is_theirs {
+            true => Wants::Theirs,
+            false => Wants::Yes,
+        };
+        let wants = self.question.as_ref().map(asks);
+        if let Some(plan) = &mut self.plan {
+            plan.asks(wants, now);
         }
     }
 

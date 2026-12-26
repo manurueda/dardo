@@ -59,8 +59,10 @@ name `theirs`. It goes with the card.
 For a request with several parts the brain sends a list of them (`plan.updated`),
 and sends it again each time one more is done or something was added. Show it
 while the agent works, and for a while when it leaves off with a part undone: that
-may wait for the user's word. An empty list takes it away. An app that has no place
-for it leaves it out.
+may wait for the user's word. An empty list takes it away. When the user stops the
+agent the list stays, and the brain says nothing of it: "go on" is about that one. The
+`title` says in a few words what all of it is about. An app that has no place for
+the list leaves it out.
 What the user asked for while the agent was at something else is `added`: show that it
 waits. A shorter request has no list until then, so those parts are all there is to
 show of it.
