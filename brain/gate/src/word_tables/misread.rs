@@ -249,7 +249,9 @@ pub(crate) const PAYS_WITH_IT: &str = "(?:use|update|change|replace|switch to|tr
      (?:us|utiliz|atualiz|alter|mud)(?:e|ar) (?:(?:uma?|o|a|os|as|meus?|minhas?|seus?|suas?|este|esta|outr[ao]|\
      nov[ao]) )*(?:cartao|cartoes|(?:formas?|metodos?|meios?|dados) de pagamento)|\
      (?:us|utilizz|aggiorn|modific|cambi)(?:a|are) (?:(?:una?|il|la|lo|i|le|mi[oa]|tu[oa]|quest[oa]|altr[oa]|\
-     nuov[oa]) )*(?:cart[ae]|(?:metod[oi]|dati) di pagamento)";
+     nuov[oa]) )*(?:cart[ae]|(?:metod[oi]|dati) di pagamento)|\
+     (?:set|make) (?:[a-z]+ ){0,3}default|(?:establec|pon)er (?:[a-z]+ ){0,4}(?:predeterminad|por defecto)[a-z]*|\
+     definir (?:[a-z]+ ){0,4}(?:padrao|par defaut)|als standard [a-z]+|imposta(?:re)? (?:[a-z]+ ){0,4}predefinit[oa]";
 
 /// "Transfer data to another user": whole words, and none of a bank.
 pub(crate) const MOVES_THINGS: &str = "(?:transfer(?:ring)?|transf(?:iere|erir|ira)|transferer|transferez) (?:(?:my|\

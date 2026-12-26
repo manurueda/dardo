@@ -476,6 +476,9 @@ mod tests {
             "Zahlungsmethode aktualisieren",
             "Atualizar forma de pagamento",
             "Aggiorna metodo di pagamento",
+            "Set as default payment method",
+            "Make this my default payment method",
+            "Establecer como método de pago predeterminado",
             // The words of money are what it does.
             "Save 20% on this purchase",
             "Save it to purchase later",
