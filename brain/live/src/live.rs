@@ -627,6 +627,8 @@ impl Talk {
             let goes_on = match &next {
                 Event::Heard(Heard::Done) => {
                     user.finishes();
+                    // The work went on, so all of it was a noise or answered a line. That is nothing for the list.
+                    missed.clear();
                     holds = false;
                     // It is already when they only answered a question.
                     let _ = task.sure.set(());

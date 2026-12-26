@@ -18,7 +18,6 @@ use dardo_kernel::Job;
 use dardo_kernel::job::unless;
 use dardo_list::{Given, Hand, Id, Told};
 use futures_util::FutureExt;
-use futures_util::future::Either;
 use tokio::sync::{SetOnce, oneshot};
 use tokio::time::{sleep, sleep_until};
 
@@ -333,6 +332,10 @@ impl Alongside {
             // They may be set when the last work was dropped.
             gives_time.set(false);
             thinking.waits(false);
+            if is_whole {
+                // That was the question before this one, and the hand has not begun with this one yet.
+                has_begun.set(false);
+            }
             let is_harmless = order.as_ref().is_some_and(|order| order.is_harmless);
             let soon = if desk.is_ultra_fast() { Duration::ZERO } else { SOON };
             let mut soon = pin!(sleep(soon));
@@ -387,7 +390,7 @@ impl Alongside {
                         match is_whole || stands || user.talking {
                             true => pending().await,
                             // Somebody else can be the last one who does something for them.
-                            false => heeds.keeper.over().await,
+                            false => heeds.is_through().await,
                         }
                         Came::IsOver
                     };
@@ -452,7 +455,9 @@ impl Alongside {
                         holds &= user.is_at_theirs();
                         let may_say_for_whom = heeds.trial.is_some() && !is_elsewhere && user.asked.is_none();
                         let are = heeds.takes(user, said, was_held, quiet_since, may_say_for_whom);
-                        let then = heeds.they_pause(are, heeds.is_theirs, quiet_since);
+                        // Before anything has come of the question the line that waits is one of a job.
+                        let is_for_the_hand = heeds.is_theirs && heeds.trial.is_none();
+                        let then = heeds.they_pause(are, is_for_the_hand, quiet_since);
                         heeds.follows(then, is_out)
                     }
                     Event::Heard(Heard::Done) => {

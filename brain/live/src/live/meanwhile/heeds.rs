@@ -1,11 +1,12 @@
 //! What they say while there is a list, as far as that needs no model: it goes on while the hand has it. The list hears
 //! what is for it, and whoever runs the conversation hears what becomes of the hand.
 
+use std::future::pending;
 use std::mem::take;
 use std::rc::Rc;
 
 use dardo_kernel::{Sentence, SpeechError};
-use dardo_list::{Id, Keeper, Told};
+use dardo_list::{How, Id, Keeper, Shown, Told, Work};
 use dardo_speech::is_mute;
 use tokio::time::Instant;
 
@@ -28,6 +29,8 @@ pub struct Heeds {
     pub is_theirs: bool,
     /// The sentences of this go.
     said: Vec<Sentence>,
+    /// They were told a question of the model that came up while they talked.
+    has_asked: bool,
 }
 
 /// All their words went out as one question, as if they had finished. If they go on before anything comes of it, it is as
@@ -47,7 +50,13 @@ impl Heeds {
             trial: None,
             is_theirs: false,
             said: vec![],
+            has_asked: false,
         }
+    }
+
+    /// They have seen a question of the model, and it still waits for what they say.
+    pub fn is_asked(&self) -> bool {
+        self.has_asked && self.keeper.shown().iter().any(|it| matches!(it.how, How::Asks(_)))
     }
 
     /// They begin to talk, or go on.
@@ -72,20 +81,15 @@ impl Heeds {
         }
     }
 
-    /// They pause while the hand is at work. What are all their words of this go?
+    /// They pause while the hand is at work, and it goes on. What are all their words of this go?
     pub fn takes(
         &mut self,
         user: &mut User,
         said: Result<String, SpeechError>,
-        was_held: bool,
         quiet_since: Instant,
         may_say_for_whom: bool,
     ) -> Are {
-        let was_noise = was_held && said.as_ref().is_ok_and(|words| is_noise(words));
-        if user.answers_at_work(&said) || was_noise {
-            return Are::Nothing;
-        }
-        let is_asked = user.asked.is_some();
+        let is_asked = user.asked.is_some() || self.is_asked();
         let said = said.map(|words| match is_noise(&words) && !is_asked {
             true => String::new(),
             false => words,
@@ -97,16 +101,18 @@ impl Heeds {
 
     pub fn they_pause(&mut self, are: Are, is_for_the_hand: bool, quiet_since: Instant) -> Then {
         self.asks_at = None;
+        let may_go_whole = self.keeper.may_go_whole();
+        // The list is open from their first sentence on, so that does not say whether anything is at work.
         let at = match self.trial {
             Some(_) => At::Trial,
-            None if self.keeper.is_open() => At::Work,
-            None => At::Rest,
+            None if may_go_whole => At::Rest,
+            None => At::Work,
         };
         self.meant.pauses(Pause {
             are,
             at,
             is_for_the_hand,
-            may_go_whole: self.keeper.may_go_whole(),
+            may_go_whole,
             has_heard: self.keeper.has_heard(),
             quiet_since,
         })
@@ -117,15 +123,12 @@ impl Heeds {
         self.tells(then.list);
         match (then.hand, then.asks) {
             (Goes::Stops, _) => Some(Left::Stops),
-            (Goes::Listens, _) => Some(Left::Listens {
-                asked: self.desk.question().is_some(),
-            }),
-            (Goes::On, Asks::Now) if !is_out => Some(Left::Asks),
-            (Goes::On, Asks::At(at)) if !is_out => {
+            (_, Asks::Now) if !is_out => Some(Left::Asks),
+            (_, Asks::At(at)) if !is_out => {
                 self.asks_at = Some(at);
                 None
             }
-            (Goes::On, _) => None,
+            _ => None,
         }
     }
 
@@ -139,6 +142,29 @@ impl Heeds {
         }
     }
 
+    /// Waits until nobody has anything to do for them. The list stays open while they were asked something, and what they
+    /// say to that is another go.
+    pub async fn is_through(&self) {
+        let mut changes = self.keeper.follow();
+        while !self.has_nothing_to_do() {
+            if changes.recv().await.is_none() {
+                pending::<()>().await;
+            }
+        }
+    }
+
+    fn has_nothing_to_do(&self) -> bool {
+        // Before the Director has answered, more can come of what they have said.
+        let only_asks = |it: &Shown| match it.how {
+            How::Asks(_) => self.keeper.has_finished(it.id),
+            How::Done | How::Failed(_) | How::Dropped | How::WentBack(_) | How::FromBefore => true,
+            How::Waits | How::ForTheEnd(_) | How::UnderWay | How::LooksUp | How::GoesBack => false,
+        };
+        let shown = self.keeper.shown();
+        let asks = shown.iter().any(|it| matches!(it.how, How::Asks(_)));
+        !self.keeper.is_open() || asks && shown.iter().all(only_asks)
+    }
+
     /// Something has come of the last question, so it is on trial no longer.
     pub fn came_of(&mut self) {
         if let Some(Trial { id, .. }) = self.trial.take() {
@@ -146,23 +172,24 @@ impl Heeds {
         }
     }
 
-    /// Nobody hears them any more. The middle of a sentence is for nobody, and those that are over stand. True: they go
-    /// to the model.
-    pub fn nobody_hears_them(&mut self, user: &mut User, goes_on: bool) -> bool {
-        self.asks_at = None;
-        self.meant.forgets();
+    /// Nobody hears them any more. The middle of a sentence is for nobody, and those that are over stand. `Counts`: the
+    /// list has them, and knows that nothing more comes.
+    pub fn nobody_hears_them(&mut self, user: &mut User, goes_on: bool) -> End {
         let said = take(&mut self.said);
+        if self.they_finish() == End::Stops {
+            return End::Stops;
+        }
         let words = said.iter().fold(String::new(), |before, it| it.after(&before));
         if words.is_empty() {
             user.takes_back();
         } else if self.keeper.may_go_whole() {
             user.pauses(Ok(words), goes_on, false);
-            return true;
+            return End::Asks;
         } else {
             user.finishes();
         }
         self.keeper.finishes();
-        false
+        End::Counts
     }
 
     /// They have finished, and what they say next is another go.

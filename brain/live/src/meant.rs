@@ -238,3 +238,6 @@ impl Meant {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;
