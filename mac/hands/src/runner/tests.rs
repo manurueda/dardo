@@ -12,6 +12,10 @@ mod reads;
 mod same_tab;
 mod stays;
 mod tab;
+mod undo_opened;
+mod undo_place;
+mod undo_shown;
+mod undo_text;
 
 use std::collections::VecDeque;
 use std::sync::OnceLock;

@@ -44,6 +44,7 @@ dardo-lines.workspace = true
 dardo-protocol.workspace = true
 dardo-system.workspace = true
 dardo-text.workspace = true
+dardo-undo.workspace = true
 tokio.workspace = true
 block2.workspace = true
 libc.workspace = true
