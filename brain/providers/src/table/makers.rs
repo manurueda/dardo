@@ -105,9 +105,12 @@ pub const MAKERS: &[Provider] = &[
         ..ROW
     },
     // docs.mistral.ai/api/endpoint/chat: a field that it does not know is an
-    // error, and how much a reply used is not among them.
+    // error, and how much a reply used is not among them. Pro, Max and Team hold an
+    // allowance for the API that this key spends, so whoever has Vibe takes it, too:
+    // docs.mistral.ai/admin/billing-usage/subscriptions
     Provider {
         id: "mistral",
+        also: &["vibe", "mistral-vibe"],
         name: "Mistral",
         company: "Mistral",
         at: At::Web("https://api.mistral.ai/v1"),
@@ -125,6 +128,7 @@ pub const MAKERS: &[Provider] = &[
         }),
         keeps: KEEPS_BY_NAME,
         start: Some("mistral-large-4-0"),
+        by_plan: true,
         ..ROW
     },
     // api-docs.deepseek.com/guides/vision. Asked for pixels it often misses
@@ -221,6 +225,7 @@ pub const MAKERS: &[Provider] = &[
             ..CHAT
         }),
         start: Some("MiniMax-M3.1-Flash"),
+        by_plan: true,
         ..ROW
     },
     STEPFUN,
@@ -229,6 +234,7 @@ pub const MAKERS: &[Provider] = &[
         id: "stepfun-plan",
         name: "StepFun's Step Plan",
         at: At::Web("https://api.stepfun.ai/step_plan/v1"),
+        by_plan: true,
         ..STEPFUN
     },
     // dev.meta.ai/docs/models

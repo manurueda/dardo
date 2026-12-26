@@ -1144,10 +1144,14 @@ charges_again = "{name} charges for the whole conversation again at every step."
 [barred]
 no_others = "{company} does not let other programs use {plan}."
 only_tools = "{company} allows {plan} only in programming tools, and Dardo is none."
+only_named = "{company} allows {plan} only in programs that it names, and Dardo is none of them."
 no_way = "There is no documented way for other programs to use {plan}."
 unclear = "It is not clear yet whether other programs may use {plan}."
-# Behind one of those. "name" is a service that has models of the same maker: "Gemini".
+# Behind one of those. "name" is a service that has models of the same maker, or of many: "Gemini", "OpenRouter".
 with_a_key = "Dardo does work with a key of {name}."
+# Behind that. "page" is the address of a page of that company. Nothing stands behind it, no full stop either, so that
+# one can press or copy it.
+see = "What {company} says: {page}"
 
 # Why Dardo did not understand what they said while they held the keys, in one line beside the companion.
 [hearing]

@@ -222,7 +222,7 @@ mod tests {
             (
                 "supergrok",
                 None,
-                "It is not clear yet whether other programs may use SuperGrok and X Premium. ",
+                "xAI allows SuperGrok, X Premium and Cursor only in programs that it names, and Dardo is none of them. ",
             ),
         ] {
             let Err(Unclear::Wrong(said)) = chosen(spec, address).await else {

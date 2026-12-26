@@ -13,6 +13,11 @@ use crate::choose::OF_THE_APP;
 use crate::given::name_a_model;
 use crate::{Failure, runtime, tell};
 
+const PLAN: &str = "With a plan that you have:";
+const KEY_OF_A_PLAN: &str = "With a key that a plan can pay for:";
+const KEY: &str = "With a key:";
+const OWN: &str = "On a computer of yours:";
+
 pub fn run(config: Config) -> Result<(), Failure> {
     let Some(lines) = runtime::run(found(config))? else {
         return Ok(());
@@ -42,15 +47,12 @@ fn lines(config: &Config, offers: &[Offer]) -> Vec<String> {
         format!("{mark} {:<20} {:<24} {}", provider.id, provider.name, state(&offer.is))
     };
     let mut lines = vec![];
-    // In this order they are in the table.
-    let mut group = "";
-    for offer in offers {
-        let title = title(&offer.is);
-        if title != group {
+    for title in [PLAN, KEY_OF_A_PLAN, KEY, OWN] {
+        let mut group = offers.iter().filter(|offer| title_over(offer) == title).peekable();
+        if group.peek().is_some() {
             lines.push(title.to_owned());
-            group = title;
+            lines.extend(group.map(line));
         }
-        lines.push(line(offer));
     }
     lines.push(format!("\n* thinks for Dardo now: {}", config.provider));
     if let Some(why) = config.no_saved_keys() {
@@ -62,11 +64,12 @@ fn lines(config: &Config, offers: &[Offer]) -> Vec<String> {
     lines
 }
 
-fn title(is: &Is) -> &'static str {
-    match is {
-        Is::Plan(_) => "With a plan that you have:",
-        Is::Service { .. } => "With a key:",
-        Is::Server(_) => "On a computer of yours:",
+fn title_over(offer: &Offer) -> &'static str {
+    match offer.is {
+        Is::Plan(_) => PLAN,
+        Is::Service { .. } if offer.provider.by_plan => KEY_OF_A_PLAN,
+        Is::Service { .. } => KEY,
+        Is::Server(_) => OWN,
     }
 }
 
@@ -90,7 +93,7 @@ fn state(is: &Is) -> String {
 #[cfg(test)]
 mod tests {
     use dardo_http::testing::{Answer, StubServer};
-    use dardo_providers::all;
+    use dardo_providers::{Provider, all};
 
     use super::*;
     use crate::access::testing::config;
@@ -133,10 +136,50 @@ mod tests {
         ] {
             assert_eq!(row(id), expected);
         }
-        let titles = lines.iter().filter(|line| line.ends_with(':')).count();
-        assert_eq!(titles, 3, "each group is together");
+        let titles: Vec<&String> = lines.iter().filter(|line| line.ends_with(':')).collect();
+        assert_eq!(
+            titles,
+            [
+                "With a plan that you have:",
+                "With a key that a plan can pay for:",
+                "With a key:",
+                "On a computer of yours:",
+            ],
+            "each group is together"
+        );
+        let below = |title: &str| {
+            let rows = lines.iter().skip_while(|line| *line != title).skip(1);
+            let rows = rows.take_while(|line| line.starts_with([' ', '*']));
+            rows.map(|row| row[2..].split_whitespace().next().unwrap())
+                .collect::<Vec<_>>()
+        };
+        let named = |is_one: fn(&Provider) -> bool| {
+            let ids = all().filter(|provider| is_one(provider)).map(|provider| provider.id);
+            ids.collect::<Vec<_>>()
+        };
+        let by_plan = named(|provider| provider.by_plan);
+        assert!(by_plan.contains(&"poe") && !by_plan.contains(&"xai"), "{by_plan:?}");
+        assert_eq!(below(titles[1]), by_plan);
+        assert_eq!(
+            below(titles[2]),
+            named(|provider| provider.needs_key() && !provider.by_plan)
+        );
         let all = lines.join("\n");
         assert!(all.contains("\n* thinks for Dardo now: grok:grok-x\n"), "{all}");
         assert!(!all.contains("never-shown"));
+    }
+
+    #[test]
+    fn a_group_with_nobody_in_it_has_no_title() {
+        let poe = Offer {
+            provider: find("poe").unwrap(),
+            is: Is::Service {
+                key: None,
+                address: Ok("https://api.poe.com/v1".into()),
+            },
+        };
+        let lines = lines(&config(&[]), &[poe]);
+        let titles: Vec<&String> = lines.iter().filter(|line| line.ends_with(':')).collect();
+        assert_eq!(titles, ["With a key that a plan can pay for:"]);
     }
 }
