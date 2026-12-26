@@ -66,9 +66,9 @@ mod tests {
         let (none, low) = (json!({"reasoning_effort": "none"}), json!({"reasoning_effort": "low"}));
         for (id, effort, expected) in [
             ("vllm", "", vec![(none.clone(), false), (json!({}), true)]),
-            ("vllm", "none", vec![(none, false)]),
+            ("vllm", "none", vec![(none.clone(), false)]),
             // It may think, whatever one says to it.
-            ("lmstudio", "", vec![(none.clone(), true), (json!({}), true)]),
+            ("lmstudio", "", vec![(none, true), (json!({}), true)]),
             ("jan", "", vec![(json!({}), true)]),
             ("mlx-vlm", "", vec![]),
             ("lmstudio", " low ", vec![(low.clone(), true)]),
