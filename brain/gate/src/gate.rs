@@ -183,6 +183,13 @@ pub trait Confirm {
     fn takes_back(&self) -> bool {
         false
     }
+
+    /// Whether this text grows where they dictate it. Whoever types that reads the field itself,
+    /// right before, and sees that nothing stands there but what it wrote. Without this, it is a
+    /// text like any other.
+    fn grows(&self) -> bool {
+        false
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -460,7 +467,10 @@ impl Gate {
             held: &held,
             before: &before,
         };
-        let early = early::of_line(cmd, &seen);
+        let early = match self.user.grows() {
+            true => early::of_growing(cmd, &seen),
+            false => early::of_line(cmd, &seen),
+        };
         // What it would ask is asked after their end: what they still say can change the answer.
         let asks_nobody = verdict.action == Action::Allow;
         let is_taken_back = early == Early::Yes(Way::Looks) || self.user.takes_back();
