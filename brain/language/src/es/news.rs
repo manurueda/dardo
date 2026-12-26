@@ -42,7 +42,7 @@ const VERSIONS: &[Version] = &[
         new: &[],
         better: &[
             "Claude no ve tarjetas ni contraseñas en las ventanas de detrás",
-            "Ve si marcas «No soy un robot» en una ventana de detrás",
+            "Dardo ve si marcas «No soy un robot» en otra ventana",
         ],
     },
     Version {
