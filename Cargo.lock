@@ -944,6 +944,7 @@ dependencies = [
  "dardo-kernel",
  "dardo-language",
  "dardo-lines",
+ "dardo-list",
  "dardo-live",
  "dardo-picture",
  "dardo-planner",
