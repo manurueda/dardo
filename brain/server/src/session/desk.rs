@@ -188,6 +188,8 @@ impl Desk for LiveDesk {
                 self.spoken.trace().tells(&text);
                 self.place.says(text);
             }
+            // Without a list nothing goes back.
+            News::Undone(_) => {}
             // It is about the question that waits, so what they say next is to that.
             News::NotThat(text) => {
                 self.asked.told(&text);

@@ -47,6 +47,23 @@ pub enum Part {
     Words(String),
 }
 
+impl Line {
+    /// The number of the entry that it speaks of, if it is about one.
+    pub(crate) fn about(&self) -> Option<Id> {
+        match self {
+            Line::Now(id, _)
+            | Line::Find(id, _)
+            | Line::Ready(id, _)
+            | Line::Text(id, _)
+            | Line::Add(id, _)
+            | Line::Change(id, _)
+            | Line::Mend(id, ..)
+            | Line::Undo(id) => Some(*id),
+            Line::UndoAll | Line::Wait | Line::Done => None,
+        }
+    }
+}
+
 impl From<Step> for What {
     fn from(step: Step) -> What {
         match step {

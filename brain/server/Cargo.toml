@@ -20,6 +20,7 @@ dardo-planner.workspace = true
 dardo-protocol.workspace = true
 dardo-text.workspace = true
 dardo-speech.workspace = true
+dardo-undo.workspace = true
 base64.workspace = true
 futures-util.workspace = true
 getrandom.workspace = true

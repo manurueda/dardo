@@ -7,13 +7,16 @@ use std::pin::pin;
 use std::rc::Rc;
 use std::time::Duration;
 
+use dardo_director::Director;
 use dardo_gate::says_escape;
 use dardo_kernel::job::unless;
 use dardo_kernel::online::Online;
 use dardo_kernel::phrases::Phrases;
 use dardo_kernel::speech::Samples;
 use dardo_kernel::{Conversation, Job, ModelError, Recognizer, SpeechError};
+use dardo_list::Keeper;
 use dardo_speech::{ends_with_para_dardo, is_cancel, is_murmur, is_mute, is_stop, may_be_for_dardo};
+use dardo_undo::TakesBack;
 use tokio::sync::SetOnce;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 use tokio::time::sleep;
@@ -58,6 +61,25 @@ pub struct Parts {
     pub finder: Finder,
     /// Of the conversation before this one, and for the one after it.
     pub past: Past,
+    /// It works while they talk. `None`: it begins when they are silent, and what they say more breaks that off.
+    pub meanwhile: Option<Meanwhile>,
+}
+
+/// What a conversation needs to work while they talk.
+pub struct Meanwhile {
+    pub list: Listed,
+    /// It writes the list from what they say.
+    pub director: Box<dyn Director>,
+}
+
+/// The list of what they want, and what whoever works from it needs. The session has it for longer than a conversation
+/// lasts.
+#[derive(Clone)]
+pub struct Listed {
+    pub keeper: Rc<Keeper>,
+    pub back: Rc<dyn TakesBack>,
+    /// So many sentences were heard in this session.
+    pub sentences: Rc<Cell<u64>>,
 }
 
 /// A live conversation. It ends when this is dropped.

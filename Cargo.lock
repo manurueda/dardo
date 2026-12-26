@@ -594,10 +594,16 @@ dependencies = [
 name = "dardo-director"
 version = "0.0.0"
 dependencies = [
+ "async-stream",
+ "dardo-director",
+ "dardo-gate",
  "dardo-kernel",
+ "dardo-lines",
  "dardo-list",
  "dardo-text",
+ "dardo-writer",
  "futures-util",
+ "serde",
  "serde_json",
  "tokio",
 ]
@@ -770,6 +776,7 @@ dependencies = [
 name = "dardo-live"
 version = "0.0.0"
 dependencies = [
+ "dardo-director",
  "dardo-gate",
  "dardo-kernel",
  "dardo-language",
@@ -953,6 +960,7 @@ dependencies = [
  "dardo-protocol",
  "dardo-speech",
  "dardo-text",
+ "dardo-undo",
  "futures-util",
  "getrandom 0.4.4",
  "rustix",

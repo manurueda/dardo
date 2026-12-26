@@ -75,6 +75,7 @@ impl Call {
             silence: Duration::from_millis(500),
             finder: world.finder(),
             past: past.clone(),
+            meanwhile: None,
         };
         let live = Live::start(parts).await.unwrap();
         Call {
