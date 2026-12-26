@@ -21,6 +21,23 @@ impl List {
         self.round_ends();
         let new = self.heard.iter().map(|sentence| sentence.number);
         let from = new.filter(|number| *number > round).collect();
+        let (id, asked, mut events) = self.is_one_entry(words.clone(), from);
+        events.extend(self.takes(id, Hand::Operator(0), now));
+        self.trial = Some(Trial { id, round, asked });
+        let given = Given {
+            id,
+            what: What::Whole(words),
+            said: self.said(),
+            is_named: true,
+            found: vec![],
+            undoes: vec![],
+        };
+        (given, self.settles(events))
+    }
+
+    /// One entry for these words. It is the answer to what hands had asked them, with the
+    /// questions: what waited for that waits for this one now. Nothing goes back.
+    pub(super) fn is_one_entry(&mut self, words: String, from: Vec<u64>) -> (Id, Vec<(Id, String)>, Vec<Event>) {
         // Before anything is answered.
         let is_theirs = |entry: &&Entry| match entry.by {
             By::Voice => self.is_of_this_order(entry),
@@ -48,20 +65,10 @@ impl List {
                 events.push(Event::Is(*id));
             }
         }
-        let id = self.push(By::Voice, What::Whole(words.clone()), State::Now, from);
+        let id = self.push(By::Voice, What::Whole(words), State::Now, from);
         events.push(Event::Added(id));
         self.comes_before(id, &waits);
-        events.extend(self.takes(id, Hand::Operator(0), now));
-        self.trial = Some(Trial { id, round, asked });
-        let given = Given {
-            id,
-            what: What::Whole(words),
-            said: self.said(),
-            is_named: true,
-            found: vec![],
-            undoes: vec![],
-        };
-        (given, self.settles(events))
+        (id, asked, events)
     }
 
     /// The last entry stands in front of these, which wait for it.
@@ -107,10 +114,13 @@ impl List {
     }
 
     /// That hand has these sentences from now on. What the Director has made of them, and
-    /// nobody has begun with, would be done twice: it is a part of that.
+    /// nobody is at, would be done twice: it is a part of that.
     pub(super) fn takes_in(&mut self, whole: Id, numbers: &[u64]) -> Vec<Event> {
         let is_of_them = |entry: &Entry| entry.from.iter().all(|number| numbers.contains(number));
-        let waits = |entry: &Entry| entry.began.is_none() && matches!(entry.state, State::Now | State::Ready(_));
+        let waits = |entry: &Entry| {
+            let has_begun = !entry.ran.is_empty() || self.held.contains(&entry.id);
+            matches!(entry.state, State::Now | State::Ready(_)) && !has_begun
+        };
         let is_a_part = |entry: &&Entry| entry.by == By::Voice && entry.id != whole && !entry.from.is_empty();
         let parts = self.of_this_order().filter(is_a_part);
         let parts: Vec<Id> = parts
