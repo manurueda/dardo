@@ -70,7 +70,7 @@ impl Talk {
             match tell {
                 Tell::Hears(it) if !has(&it.number) && it.replaces.iter().all(has) => drop(self.list.hears(it)),
                 Tell::Stands(number) if has(&number) => self.list.stands(number),
-                Tell::LeavesOut(number) if has(&number) => self.list.leaves_out(number),
+                Tell::LeavesOut(number) if has(&number) => drop(self.list.leaves_out(number)),
                 tell => panic!("{tell:?}"),
             }
         }
