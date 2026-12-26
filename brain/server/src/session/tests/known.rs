@@ -61,7 +61,7 @@ fn clicks(world: &World) -> usize {
 /// The card that says that this was pressed before, and waits for "sí, paga".
 fn waits_after(pressed: &str, asks: &str) -> Option<(String, bool)> {
     let first = format!("Ya he pulsado «{pressed}» y no sé si se ha pagado.");
-    Some((format!("{first} {asks} Di «sí, paga»"), false))
+    Some((format!("{first} {asks} Di «sí, confirma el pago»"), false))
 }
 
 fn another_try() -> Option<(String, bool)> {
@@ -116,7 +116,7 @@ async fn a_yes_goes_on_with_the_same_request() {
     pays_the_bill(&world).await;
     shows(&world, "Realizar pedido");
     world.types("sí", false).await;
-    let waits = Some(("¿Hago el pedido? Di «sí, paga»".to_owned(), false));
+    let waits = Some(("¿Hago el pedido? Di «sí, confirma el pago»".to_owned(), false));
     assert_eq!(world.waits(), waits);
 }
 
@@ -230,7 +230,7 @@ async fn what_the_page_said_is_known_to_the_next_request() {
             "not paid \"sin saldo\"",
             "reinténtalo",
             "Reintentar",
-            Some(("¿Pulso «Reintentar»? Di «sí, paga»", false)),
+            Some(("¿Pulso «Reintentar»? Di «sí, confirma el pago»", false)),
         ),
     ] {
         let looks = format!("{came}\n{SAYS_DONE}");

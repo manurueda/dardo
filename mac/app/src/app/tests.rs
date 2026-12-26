@@ -2782,7 +2782,7 @@ async fn money_always_counts_down() {
 #[tokio::test(flavor = "local")]
 async fn a_yes_that_says_too_little_pays_nothing() {
     let world = World::ready().await;
-    let first = "¿Pago 41,20 €? Di «sí, paga»";
+    let first = "¿Pago 41,20 €? Di «sí, confirma el pago»";
     let ask = async |about: &str| {
         let question = json!({"confirm_id": "q1", "summary": about, "countdown_s": 60.0, "pays": true});
         world.say("confirm.request", question).await;
@@ -2791,7 +2791,7 @@ async fn a_yes_that_says_too_little_pays_nothing() {
     };
     ask(first).await;
     after(90.0).await;
-    ask("Para pagar, di «sí, paga». ¿Pago 41,20 €?").await;
+    ask("Para pagar, di «sí, confirma el pago». ¿Pago 41,20 €?").await;
     after(90.0).await;
     assert_eq!(answers(&world), [], "they have all the time that they need");
     world.label("Working").await;

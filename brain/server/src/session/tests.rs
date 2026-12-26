@@ -928,12 +928,12 @@ async fn vale_pays_nothing() {
     ] {
         let world = at_the_till(terms, "Pagar 41,20 €", &["click 10 10\ndone \"pagado\"\n"]);
         let asked = || world.app.values("confirm.request", "summary");
-        let first = "¿Pago 41,20 €? Di «sí, paga»";
+        let first = "¿Pago 41,20 €? Di «sí, confirma el pago»";
         world.types("paga la factura", spoken).await;
         assert_eq!(asked(), [first]);
         for words in ["vale", "Sí.", "ok"] {
             world.types(words, spoken).await;
-            let again = "Para pagar, di «sí, paga». ¿Pago 41,20 €?";
+            let again = "Para pagar, di «sí, confirma el pago». ¿Pago 41,20 €?";
             assert_eq!(asked(), [first, again], "{words}");
             assert_eq!(world.app.lines(), [""; 0], "{words}");
         }

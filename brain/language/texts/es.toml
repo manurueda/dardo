@@ -2087,7 +2087,7 @@ yes_to_all.does = "No pregunta más en ese encargo"
 yes_to_all.first = "Cuando pregunte demasiado"
 
 # en: Yes, pay
-yes_pay.says = "Sí, paga"
+yes_pay.says = "Sí, confirma el pago"
 # en: For money, a yes alone is not enough
 yes_pay.does = "Para pagar, un sí a secas no basta"
 # en: When it asks whether to pay

@@ -1544,7 +1544,10 @@ fn unasked(asks: Asks) -> &'static str {
 #[tokio::test]
 async fn money_waits_for_a_yes_unless_they_let_it_pay_what_they_ask_for() {
     let pay = button("Pagar 41,20 €");
-    let (waits, goes) = ("asked: ¿Pago 41,20 €? Di «sí, paga»", "announced: Pago 41,20 €");
+    let (waits, goes) = (
+        "asked: ¿Pago 41,20 €? Di «sí, confirma el pago»",
+        "announced: Pago 41,20 €",
+    );
     for asks in WAYS {
         for (pays, words, heard) in [
             (false, "compra el café", waits),
@@ -1614,13 +1617,13 @@ async fn after_something_that_pays_the_next_one_waits_for_a_yes() {
                 "compra el café",
                 Some("Comprar ya"),
                 &pay,
-                "asked: Ya he pulsado «Comprar ya» y no sé si se ha pagado. ¿Pago 41,20 €? Di «sí, paga»",
+                "asked: Ya he pulsado «Comprar ya» y no sé si se ha pagado. ¿Pago 41,20 €? Di «sí, confirma el pago»",
             ),
             (
                 "compra el café",
                 Some(""),
                 &pay,
-                "asked: Ya he pulsado algo y no sé si se ha pagado. ¿Pago 41,20 €? Di «sí, paga»",
+                "asked: Ya he pulsado algo y no sé si se ha pagado. ¿Pago 41,20 €? Di «sí, confirma el pago»",
             ),
             (
                 "buy the coffee",
@@ -1644,7 +1647,7 @@ async fn after_something_that_pays_the_next_one_waits_for_a_yes() {
     let after_a_payment = |words: &str| AskedFor::in_words(words).with_a_payment(Some("Pagar".into()));
     desk.user.asked_for.replace(after_a_payment("compra el café"));
     judged(&desk.gate(), "", "click 5 5", Some(&pay)).await;
-    let again = "Para pagar, di «sí, paga». Ya he pulsado «Pagar» y no sé si se ha pagado. ¿Pago 41,20 €?";
+    let again = "Para pagar, di «sí, confirma el pago». Ya he pulsado «Pagar» y no sé si se ha pagado. ¿Pago 41,20 €?";
     assert_eq!(desk.user.again.take().as_deref(), Some(again));
     desk.heard();
     desk.user.asked_for.replace(after_a_payment("ordena las notas"));
@@ -1675,7 +1678,7 @@ async fn after_a_payment_another_try_pays() {
         ] {
             desk.user.asked_for.replace(asked_for);
             let verdict = judged(&desk.gate(), "", "click 5 5", Some(&button(name))).await;
-            let says = question.map(|before| format!("asked: {before}¿Pulso «{name}»? Di «sí, paga»"));
+            let says = question.map(|before| format!("asked: {before}¿Pulso «{name}»? Di «sí, confirma el pago»"));
             assert_eq!(verdict.pays, says.is_some(), "{name}");
             assert_eq!(desk.heard()[1..], Vec::from_iter(says), "{name}, {asks:?}");
         }
@@ -1727,14 +1730,14 @@ async fn a_question_about_money_says_what_to_say_the_second_time_too() {
         (
             AskedFor::in_words("abre el informe"),
             button("Pay now"),
-            "asked: ¿Hago el pago? Di «sí, paga»",
-            Some("Para pagar, di «sí, paga». ¿Hago el pago?"),
+            "asked: ¿Hago el pago? Di «sí, confirma el pago»",
+            Some("Para pagar, di «sí, confirma el pago». ¿Hago el pago?"),
         ),
         (
             AskedFor::in_words("envíale veinte euros a Ana"),
             to_ana,
-            "asked: ¿Pago 20 € a «Ana»? Di «sí, paga»",
-            Some("Para pagar, di «sí, paga». ¿Pago 20 € a «Ana»?"),
+            "asked: ¿Pago 20 € a «Ana»? Di «sí, confirma el pago»",
+            Some("Para pagar, di «sí, confirma el pago». ¿Pago 20 € a «Ana»?"),
         ),
         (
             AskedFor::by_a_program("Claude Code").in_the_tongue_of("buy the coffee"),
@@ -1822,7 +1825,10 @@ async fn what_only_the_window_shows_is_looked_for_again_after_the_yes() {
         let verdict = judged(&gate, "", "click 5 5", Some(&button("Pagar"))).await;
         assert_eq!(verdict.action, Action::Allow);
         assert!(desk.user.windows.borrow().is_empty(), "{asked:?}");
-        let asked: Vec<String> = asked.iter().map(|it| format!("asked: ¿{it}? Di «sí, paga»")).collect();
+        let asked: Vec<String> = asked
+            .iter()
+            .map(|it| format!("asked: ¿{it}? Di «sí, confirma el pago»"))
+            .collect();
         assert_eq!(desk.heard()[1..], asked);
         let what = desk.user.beside.take();
         assert_eq!(what.iter().map(Option::as_deref).collect::<Vec<_>>(), beside);
@@ -1840,7 +1846,7 @@ async fn what_only_the_window_shows_is_looked_for_again_after_the_yes() {
     )
     .await;
     assert_eq!(verdict.action, Action::Allow);
-    let asked = [less, nothing].map(|it| format!("asked: ¿{it}? Di «sí, paga»"));
+    let asked = [less, nothing].map(|it| format!("asked: ¿{it}? Di «sí, confirma el pago»"));
     assert_eq!(desk.heard()[1..], asked);
 }
 
@@ -1860,10 +1866,13 @@ async fn a_page_does_not_say_who_gets_the_money() {
     let of_the_page = address("tostado.example", true);
     let of_the_browser = address("molido.example", false);
     for (fields, asked) in [
-        (vec![of_the_page.clone()], "asked: ¿Pago 18,40 €? Di «sí, paga»"),
+        (
+            vec![of_the_page.clone()],
+            "asked: ¿Pago 18,40 €? Di «sí, confirma el pago»",
+        ),
         (
             vec![of_the_browser, of_the_page],
-            "asked: ¿Pago 18,40 € a «molido.example»? Di «sí, paga»",
+            "asked: ¿Pago 18,40 € a «molido.example»? Di «sí, confirma el pago»",
         ),
     ] {
         let page = vec![element("AXButton", "Pagar"), text("Total", 0), text("18,40 €", 80)];
@@ -1900,14 +1909,14 @@ async fn what_costs_something_else_again_and_again_waits_for_a_yes() {
         [
             "announced: Pago 18,40 €",
             "announced: Pago 19,40 €",
-            "asked: ¿Pago 20,40 €? Di «sí, paga»"
+            "asked: ¿Pago 20,40 €? Di «sí, confirma el pago»"
         ]
     );
     // Whoever goes to press it found another price at the last moment, twice.
     for (moved, how) in [
         (0, "announced: Pago 18,40 €"),
         (1, "announced: Pago 18,40 €"),
-        (2, "asked: ¿Pago 18,40 €? Di «sí, paga»"),
+        (2, "asked: ¿Pago 18,40 €? Di «sí, confirma el pago»"),
     ] {
         let on = button("Pagar 18,40 €");
         let assessed = gate
@@ -2017,12 +2026,12 @@ async fn what_costs_waits_for_a_yes_without_a_word_for_it_on_the_button() {
             (
                 theirs("pídeme una pizza"),
                 button("Confirmar pedido"),
-                "¿Hago el pedido? Di «sí, paga»",
+                "¿Hago el pedido? Di «sí, confirma el pago»",
             ),
             (
                 theirs("resérvame una habitación en Lugo"),
                 button("Reservar"),
-                "¿Pulso «Reservar»? Di «sí, paga»",
+                "¿Pulso «Reservar»? Di «sí, confirma el pago»",
             ),
             (
                 theirs("get me an Uber"),
@@ -2032,7 +2041,7 @@ async fn what_costs_waits_for_a_yes_without_a_word_for_it_on_the_button() {
             (
                 theirs("compra el billete"),
                 button("Conferma"),
-                "¿Pulso «Conferma»? Di «sí, paga»",
+                "¿Pulso «Conferma»? Di «sí, confirma el pago»",
             ),
             (
                 theirs("achète-moi ce billet"),

@@ -1068,8 +1068,8 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn a_question_that_comes_once_more_is_in_the_language_that_it_was_in() {
         let (client, mut app) = told_in(&Tongue::SPANISH.into());
-        let again = "Para pagar, di «sí, paga». ¿Pago 5 €?";
-        let says = ("¿Pago 5 €? Di «sí, paga»".into(), Tongue::SPANISH);
+        let again = "Para pagar, di «sí, confirma el pago». ¿Pago 5 €?";
+        let says = ("¿Pago 5 €? Di «sí, confirma el pago»".into(), Tongue::SPANISH);
         let pays = client.asks(Some(7), says, false, money(again), Effects::new(), pending());
         let agrees = client.agrees("4 mensajes. ¿Los envío?".into(), "Siguen ahí. ¿Los envío?".into());
         for asks in [agrees.boxed_local(), pays.boxed_local()] {

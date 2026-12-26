@@ -974,7 +974,11 @@ async fn what_they_say_instead_of_a_yes_holds_the_line_back() {
             "Press something that may pay? Say “yes, pay”",
         ),
         ("pay it", true, "Press something that may pay"),
-        ("¿cuánto es?", true, "¿Pulso algo que quizá pague? Di «sí, paga»"),
+        (
+            "¿cuánto es?",
+            true,
+            "¿Pulso algo que quizá pague? Di «sí, confirma el pago»",
+        ),
         // It is of any language.
         ("ok", true, "Pulso algo que quizá pague"),
     ] {

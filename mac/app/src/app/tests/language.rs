@@ -103,7 +103,7 @@ async fn what_stands_beside_a_question_is_in_the_language_of_that() {
         (english, None, None, ["No", "Yes"]),
         (spanish, Some("en"), Some("theirs"), ["Leave it", "Done"]),
         (spanish, Some("en"), Some("pays"), ["cancel", "yes, pay"]),
-        (english, Some("es"), Some("pays"), ["cancela", "sí, paga"]),
+        (english, Some("es"), Some("pays"), ["cancela", "sí, confirma el pago"]),
     ] {
         let scene = asks(said, language, kind).await;
         assert_eq!(scene.answers, Some(buttons), "{said}: {language:?}, {kind:?}");

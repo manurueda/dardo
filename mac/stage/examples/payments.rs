@@ -31,7 +31,7 @@ mod pictures {
     const WORDS: PayWords = PayWords {
         say: ["Di ", " o ", ""],
         no: "cancela",
-        yes: "sí, paga",
+        yes: "sí, confirma el pago",
         paid: "Pagado",
         cancelled: "Cancelado",
     };
@@ -118,7 +118,7 @@ mod pictures {
     }
 
     fn asks(world: &mut World, now: Instant) {
-        asks_for(world, coffee(), "¿Pago 18,40 €? Di «sí, paga»", WORDS, now);
+        asks_for(world, coffee(), "¿Pago 18,40 €? Di «sí, confirma el pago»", WORDS, now);
     }
 
     fn counts(world: &mut World, now: Instant) {
@@ -325,11 +325,18 @@ mod pictures {
                 ),
             ] {
                 let asked = |world: &mut World, now: Instant| {
-                    asks_for(world, payment.clone(), "¿Pulso «Comprar»? Di «sí, paga»", WORDS, now);
+                    asks_for(
+                        world,
+                        payment.clone(),
+                        "¿Pulso «Comprar»? Di «sí, confirma el pago»",
+                        WORDS,
+                        now,
+                    );
                 };
                 self.still(name, &[(0.0, &asked)], &[1.2], usual)?;
             }
-            let plans = "¿Pulso «Empezar» en «7 días gratis, luego 9,99 € al mes o 99,00 € al año»? Di «sí, paga»";
+            let plans =
+                "¿Pulso «Empezar» en «7 días gratis, luego 9,99 € al mes o 99,00 € al año»? Di «sí, confirma el pago»";
             for (name, shop) in [("question", None), ("question-shop", Some("Tostado"))] {
                 let asked = |world: &mut World, now: Instant| {
                     asks_for(world, payment(None, shop, Some("Antes 9,99 €")), plans, WORDS, now);
