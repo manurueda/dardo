@@ -951,6 +951,7 @@ dependencies = [
  "dardo-protocol",
  "dardo-speech",
  "dardo-text",
+ "dardo-undo",
  "futures-util",
  "getrandom 0.4.4",
  "rustix",
