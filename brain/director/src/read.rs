@@ -1,35 +1,40 @@
 //! What a line of the Director means. Nobody guesses here: a line that is none of
-//! those that its instructions teach is `None`, and it is asked to say it again.
+//! those that its instructions teach means nothing, and it is asked to say it again.
 
 use dardo_lines::{is_quote, said};
 use dardo_list::{Id, Line, Part, Quest, Step, Within};
 use dardo_text::text::{digit_value, is_space, lstrip, strip};
 
-/// One line, already cut. Only the words that the instructions teach are English:
-/// what they want done stands in their own language.
-pub fn read(line: &str) -> Option<Line> {
-    let line = bare(line);
+/// All that one line, already cut, stands for on the list: in this order, and one
+/// right behind the other. Empty: nobody can read it. Only the words that the
+/// instructions teach are English: what they want done stands in their own language.
+pub fn read(line: &str) -> Vec<Line> {
+    meant(bare(line)).unwrap_or_default()
+}
+
+fn meant(line: &str) -> Option<Vec<Line>> {
     for (word, meant) in [("WAIT", Line::Wait), ("DONE", Line::Done)] {
         if let Some(rest) = line.strip_prefix(word) {
-            return is_over(rest).then_some(meant);
+            return is_over(rest).then(|| vec![meant]);
         }
     }
     let (kind, rest) = first_word(line);
     let (number, rest) = first_word(rest);
     if (kind, unmarked(number), rest) == ("UNDO", "ALL", "") {
-        return Some(Line::UndoAll);
+        return Some(vec![Line::UndoAll]);
     }
     let id = entry(number)?;
-    Some(match kind {
+    let one = match kind {
         "NOW" => Line::Now(id, step(rest)?),
         "READY" => Line::Ready(id, step(rest)?),
         "FIND" => Line::Find(id, quest(rest)?),
         "TEXT" => Line::Text(id, place(rest)?),
-        "ADD" => Line::Add(id, part(rest)?),
+        "ADD" => return added(id, rest),
         "CHANGE" => change(id, rest)?,
         "UNDO" if rest.is_empty() => Line::Undo(id),
         _ => return None,
-    })
+    };
+    Some(vec![one])
 }
 
 /// Without what a model puts around a line.
@@ -95,9 +100,19 @@ fn place(words: &str) -> Option<String> {
     whole(whom).filter(|_| to == "to")
 }
 
-fn part(words: &str) -> Option<Part> {
-    let said = sentence(words).map(Part::Said);
-    said.or_else(|| quoted(words).map(Part::Words))
+/// `s4`, `"words"`, or `s4 "words"`: that sentence, put in these words. It goes in as
+/// they said it and gets its words right behind. So a later line about that sentence
+/// finds them, and nobody has to learn another kind of line.
+fn added(id: Id, words: &str) -> Option<Vec<Line>> {
+    let (first, rest) = first_word(words);
+    let Some(number) = sentence(first) else {
+        return quoted(words).map(|words| vec![Line::Add(id, Part::Words(words))]);
+    };
+    let as_said = Line::Add(id, Part::Said(number));
+    if rest.is_empty() {
+        return Some(vec![as_said]);
+    }
+    quoted(rest).map(|words| vec![as_said, Line::Mend(id, number, words)])
 }
 
 /// The list takes a TEXT and a FIND with a number that it knows for a change.
@@ -207,9 +222,10 @@ mod tests {
         Line::Add(id, Part::Words(words.into()))
     }
 
+    /// Each of them is one on the list, too.
     fn all_read(lines: impl IntoIterator<Item = (&'static str, Line)>) {
         for (line, meant) in lines {
-            assert_eq!(read(line), Some(meant), "{line}");
+            assert_eq!(read(line), [meant], "{line}");
         }
     }
 
@@ -320,6 +336,35 @@ mod tests {
     }
 
     #[test]
+    fn a_sentence_put_in_other_words_goes_in_first_and_gets_its_words_then() {
+        for (line, words) in [
+            ("ADD 3 s4 \"I am late.\"", "I am late."),
+            ("ADD 3 s4 \"\\nTwo towels\"", "\nTwo towels"),
+            (
+                "ADD 3 s4 \"She says \"maybe\" to that.\"",
+                "She says \"maybe\" to that.",
+            ),
+            (
+                "ADD 3 s4 \"Trae \\\"El faro\\\" y\\nuna manta.\"",
+                "Trae \"El faro\" y\nuna manta.",
+            ),
+            ("ADD 3 s4 „Bring „Der Garten“ mit.“", "Bring „Der Garten“ mit."),
+            ("ADD ٣ s٤ \"أنا متأخر.\"", "أنا متأخر."),
+            (
+                "ADD 3 s4 \"「駅」で待って。\\n五時に着く。\"",
+                "「駅」で待って。\n五時に着く。",
+            ),
+            // They want a new line.
+            ("ADD 3 s4 \"\\n\"", "\n"),
+            // In the words a number is only a word.
+            ("- `ADD 3. s4 \"s5 is a train.\"`", "s5 is a train."),
+        ] {
+            let both = [Line::Add(3, Part::Said(4)), Line::Mend(3, 4, words.into())];
+            assert_eq!(read(line), both, "{line}");
+        }
+    }
+
+    #[test]
     fn what_a_model_puts_around_a_line_does_not_count() {
         let mail = || Line::Now(1, to_do("open the mail"));
         all_read([
@@ -427,6 +472,16 @@ mod tests {
             "ADD 3 s",
             "ADD 3 S4",
             "ADD 3 s4 s5",
+            "ADD 3 s4 I am late.",
+            "ADD 3 s4 \"\"",
+            "ADD 3 s4 \" \"",
+            "ADD 3 s4 \"I am",
+            "ADD 3 s4 \"I am late.\" s5",
+            "ADD 3 s4 s5 \"I am late.\"",
+            "ADD 3 s4 to \"I am late.\"",
+            "ADD 3 4 \"I am late.\"",
+            "ADD 3 s \"I am late.\"",
+            "ADD s4 \"I am late.\"",
             "ADD 3 s18446744073709551616",
             "ADD 3 \"\"",
             "ADD 3 \" \"",
@@ -456,7 +511,7 @@ mod tests {
             "DONE_",
             "Done.",
         ] {
-            assert_eq!(read(line), None, "{line}");
+            assert_eq!(read(line), [], "{line}");
         }
     }
 
@@ -465,6 +520,8 @@ mod tests {
         for (line, may) in [
             ("ADD 3 \"Milk", true),
             ("- ADD ٣ „Milch", true),
+            ("ADD 3 s4 \"Milk", true),
+            ("ADD 3 s4 Milk", false),
             ("CHANGE 3 s2 \"Milk", true),
             ("FIND 2 web \"when does", true),
             ("CHANGE 1 \"which trains", true),
@@ -489,7 +546,7 @@ mod tests {
                 (Some(from), Some(to)) => format!("{}open the mail{}", &line[..from], &line[to + 1..]),
                 _ => line.to_owned(),
             };
-            assert!(read(&filled).is_some(), "{filled}");
+            assert!(!read(&filled).is_empty(), "{filled}");
             kinds.insert(first_word(line).0);
         }
         let all = ["ADD", "CHANGE", "DONE", "FIND", "NOW", "READY", "TEXT", "UNDO", "WAIT"];
