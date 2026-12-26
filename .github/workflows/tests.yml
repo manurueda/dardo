@@ -1,8 +1,8 @@
 # Every test that a Linux or a Windows can run, on GitHub's computers: for each
 # push to main or to try/, for each pull request, and by hand. Of mac/ that is
-# what calls no macOS in system, eyes and update. Of the rest only the
-# lints are here: its tests run on a Mac before a release (CONTRIBUTING.md). No
-# secret and no login: whoever thinks in a test plays a script.
+# what calls no macOS in system, eyes, hands, voice and update. Of the rest only
+# the lints are here: its tests run on a Mac before a release (CONTRIBUTING.md).
+# No secret and no login: whoever thinks in a test plays a script.
 name: Tests
 
 on:
@@ -88,7 +88,7 @@ jobs:
         # takes its name out here.
         run: |
           for crate in $(cargo metadata --locked --no-deps --format-version 1 |
-            jq -r '.packages[] | select(.manifest_path | test("/mac/(app|hands|program|stage|ui|voice)/") | not) | .name'); do
+            jq -r '.packages[] | select(.manifest_path | test("/mac/(app|program|stage|ui)/") | not) | .name'); do
             grep -q -E -- "-p $crate( |\"|$)" .github/workflows/tests.yml || { echo "::error::$crate is not"; missing=1; }
           done
           [ -z "${missing:-}" ]
@@ -120,7 +120,7 @@ jobs:
           - system: Linux
             part: gate
             crates: >-
-              -p dardo-system -p dardo-eyes -p dardo-update
+              -p dardo-system -p dardo-eyes -p dardo-hands -p dardo-voice -p dardo-update
               -p dardo-gate -p dardo-text -p dardo-lines -p dardo-kernel -p dardo-protocol -p dardo-picture
               -p dardo-http -p dardo-language -p dardo-readme -p dardo-translate
           # They need almost the same crates of ours, and here each is built once.

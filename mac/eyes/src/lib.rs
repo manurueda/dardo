@@ -16,6 +16,7 @@ mod closed;
 mod elements;
 mod gate;
 mod hold;
+mod hurried;
 mod jpeg;
 mod pace;
 mod pixels;
@@ -26,8 +27,6 @@ mod seen;
 pub mod testing;
 mod watcher;
 
-#[cfg(target_os = "macos")]
-mod hurried;
 #[cfg(target_os = "macos")]
 mod stream;
 #[cfg(target_os = "macos")]

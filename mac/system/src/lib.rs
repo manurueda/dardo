@@ -14,6 +14,7 @@ mod process;
 mod reopen;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;
+mod tidy;
 mod under;
 
 #[cfg(target_os = "macos")]
@@ -37,6 +38,7 @@ pub use own::OwnWindows;
 pub use place::{Display, Mapping, Point, Rect};
 pub use process::Process;
 pub use reopen::Reopen;
+pub use tidy::tidy_after;
 
 #[cfg(target_os = "macos")]
 pub use event::{EVENT_TAG, address};
