@@ -110,6 +110,9 @@ mod tests {
     use crate::choices::TextSize;
     use crate::theme::Look;
 
+    /// No Mac has it. An icon is for the main thread alone, and these tests run on others.
+    const BOAT: Option<&str> = Some("The boat of Ada");
+
     fn canvas(text_size: TextSize) -> Canvas {
         Canvas {
             look: Look {
@@ -128,7 +131,7 @@ mod tests {
 
     #[test]
     fn it_is_as_wide_as_its_words_until_those_are_too_long() {
-        let begins = |words: &str| painted(words, Some("Messages"), false, "See it", TextSize::Standard);
+        let begins = |words: &str| painted(words, BOAT, false, "See it", TextSize::Standard);
         let short = begins("Every 10 min: Get up");
         let wide = words("Every 10 min: Get up", Look::default().ink()).line(WIDE).w;
         assert_eq!((short.band.size(), short.is_cut), (Size::new(wide + 70.0, 44.0), false));
@@ -140,7 +143,7 @@ mod tests {
     #[test]
     fn what_it_has_found_can_be_put_away_and_seen_in_its_app() {
         let found = |app| painted("Ada has written", app, true, "See it", TextSize::Standard);
-        let [with, without] = [found(Some("Messages")), found(None)];
+        let [with, without] = [found(BOAT), found(None)];
         let (away, see) = (with.away.unwrap(), with.see.unwrap());
         assert!(away.right() + 6.0 == see.x && see.right() + 7.0 == with.band.size().w);
         assert_eq!((away.w, away.h, see.y, see.h), (30.0, 30.0, 7.0, 30.0));
@@ -155,7 +158,7 @@ mod tests {
             ("עדה כתבה", "הצגה", true),
             ("Ada has written", "הצגה", true),
         ] {
-            let found = painted(words, Some("Messages"), true, see, TextSize::Standard);
+            let found = painted(words, BOAT, true, see, TextSize::Standard);
             let (away, see) = (found.away.unwrap(), found.see.unwrap());
             let to_the_end = if is_from_right {
                 see.x
@@ -170,7 +173,7 @@ mod tests {
     fn it_grows_with_what_they_read_and_stays_on_whole_points() {
         for (text_size, by) in [(TextSize::Large, 1.25), (TextSize::ExtraLarge, 1.5)] {
             for words in ["Ada has written", "Get up", "The train has a new time"] {
-                let found = painted(words, Some("Messages"), true, "See it", text_size);
+                let found = painted(words, BOAT, true, "See it", text_size);
                 let (size, see) = (found.band.size(), found.see.unwrap());
                 assert_eq!((size.w.fract(), size.h, see.h), (0.0, 44.0 * by, 30.0 * by), "{words}");
                 assert!(
