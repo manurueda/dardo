@@ -20,7 +20,7 @@ impl List {
     /// The words with which entries ended, and what went back, in the order of the list
     /// and each once. While they talk there is nothing.
     pub fn untold(&mut self) -> Vec<(Id, Told)> {
-        let have_finished = self.is_told || !self.is_open || self.is_held;
+        let have_finished = self.is_told || !self.is_open || self.is_held_back();
         if self.talks || !have_finished {
             return vec![];
         }

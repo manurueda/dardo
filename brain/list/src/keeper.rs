@@ -170,6 +170,10 @@ impl Keeper {
         self.change(List::finishes);
     }
 
+    pub fn misses_the_end(&self) {
+        self.change(List::misses_the_end);
+    }
+
     pub fn goes_whole(&self, words: String) -> Given {
         let (given, events) = self.list.borrow_mut().goes_whole(words, Instant::now());
         self.tell(&events);

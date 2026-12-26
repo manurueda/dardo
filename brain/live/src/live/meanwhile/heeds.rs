@@ -175,9 +175,13 @@ impl Heeds {
         }
     }
 
-    /// They have finished, and what they said is on the list. What only waited for that goes out now.
-    pub fn counts(&mut self) {
-        self.keeper.finishes();
+    /// They have finished, and what they said is on the list. What only waited for that goes out now, unless nobody knows
+    /// what they said last.
+    pub fn counts(&mut self, user: &User) {
+        match user.was_not_understood() {
+            true => self.keeper.misses_the_end(),
+            false => self.keeper.finishes(),
+        }
         self.asks_the_list();
     }
 
@@ -209,7 +213,7 @@ impl Heeds {
         } else {
             user.finishes();
         }
-        self.counts();
+        self.counts(user);
         End::Counts
     }
 

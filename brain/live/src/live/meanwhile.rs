@@ -279,7 +279,7 @@ impl Alongside {
         match end {
             End::Asks => return self.asks(true),
             End::Stops => self.heeds.keeper.stops(),
-            End::Counts => self.heeds.counts(),
+            End::Counts => self.heeds.counts(&self.talk.user),
         }
         match self.talk.nothing_for_the_model(was_asked, was_busy).await {
             Some(task) => Next::AtOnce(task),
@@ -471,7 +471,7 @@ impl Alongside {
                                 user.finishes();
                                 match is_out {
                                     true => gives(heeds),
-                                    false => heeds.counts(),
+                                    false => heeds.counts(user),
                                 }
                                 thinking.begins(BLINK);
                                 if heeds::are(user) == Some(Are::Mute) {

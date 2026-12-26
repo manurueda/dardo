@@ -145,6 +145,38 @@ fn a_text_and_its_sending_say_one_thing() {
     assert_eq!(list.untold(), [(1, Told::Done("She has it.".into()))]);
 }
 
+/// It may have been "no, not the hut". So nothing calls them before they say more, and
+/// what is done they hear.
+#[test]
+fn what_waits_goes_on_waiting_when_nobody_understood_the_last_of_it() {
+    let mut list = heard(Helpers::default(), &["Look at the mail.", "Then call the hut."]);
+    let lines = [
+        Line::Now(1, step("look at the mail")),
+        Line::Ready(2, step("call the hut")),
+    ];
+    answers(&mut list, lines);
+    next(&mut list, FIRST);
+    list.talks();
+    list.misses_the_end();
+    list.ends(1, with_words("Three are new."));
+    assert_eq!((list.untold().len(), next(&mut list, FIRST)), (1, vec![]));
+    assert!(!list.has_finished(2) && !list.has_open(), "{list:?}");
+    list.talks();
+    list.finishes();
+    assert_eq!(ids(&next(&mut list, FIRST)), [2]);
+}
+
+#[test]
+fn what_nobody_understood_holds_no_order_open_when_nothing_waits_for_it() {
+    let mut list = under_way(&["look at the mail", "open the map"]);
+    list.ends(1, with_words("Three are new."));
+    list.talks();
+    list.misses_the_end();
+    list.ends(2, done());
+    assert!(!list.is_open, "{list:?}");
+    assert_eq!(list.untold().len(), 1);
+}
+
 /// They asked to wait with the call, and are silent. The mail is no secret for that.
 #[test]
 fn what_is_done_is_told_also_when_something_waits_for_their_go() {

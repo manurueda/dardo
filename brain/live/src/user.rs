@@ -153,6 +153,11 @@ impl User {
         self.means.as_deref().unwrap_or(said)
     }
 
+    /// They said something, and nobody could tell what.
+    pub fn was_not_understood(&self) -> bool {
+        self.said.is_err()
+    }
+
     /// The one that they said, and what it stands for.
     pub fn shortcut(&self) -> Option<(&str, &str)> {
         self.said.as_deref().ok().zip(self.means.as_deref())
