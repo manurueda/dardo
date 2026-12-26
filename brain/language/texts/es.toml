@@ -2183,6 +2183,12 @@ yesterday = "{number}, ayer"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Una barra arriba dice por qué paso va una tarea larga"
+# en: Press that bar to see the whole list
+better.opens = "Pulsa la barra y ves la lista entera"
+
 [news."0.5.2"]
 # en: Saving a card or deleting a user is no longer a payment
 better.no_payment = "Guardar una tarjeta o borrar un usuario ya no es un pago"

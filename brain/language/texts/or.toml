@@ -1663,6 +1663,12 @@ yesterday = "{number}, ଗତକାଲି"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "ଲମ୍ବା କାମ କେଉଁ ପର୍ଯ୍ୟାୟରେ ଅଛି ଉପର ବାର୍ ଦେଖାଏ"
+# en: Press that bar to see the whole list
+better.opens = "ପୂରା ଲିଷ୍ଟ ଦେଖିବାକୁ ବାର୍ ଦବାନ୍ତୁ"
+
 [news."0.5.2"]
 # en: Saving a card or deleting a user is no longer a payment
 better.no_payment = "କାର୍ଡ ସେଭ କିମ୍ବା ୟୁଜର ଡିଲିଟ କରିବା ଆଉ ପେମେଣ୍ଟ ନୁହେଁ"

@@ -1621,6 +1621,12 @@ yesterday = "{number}, semalam"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Bar di atas menunjukkan langkah tugas yang panjang"
+# en: Press that bar to see the whole list
+better.opens = "Tekan bar itu untuk melihat seluruh senarai"
+
 [news."0.5.2"]
 # en: Saving a card or deleting a user is no longer a payment
 better.no_payment = "Simpan kad atau padam pengguna bukan lagi pembayaran"

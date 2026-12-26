@@ -1678,6 +1678,12 @@ yesterday = "{number}, χθες"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Μια μπάρα επάνω δείχνει σε ποιο βήμα είναι μια εργασία"
+# en: Press that bar to see the whole list
+better.opens = "Πατήστε τη μπάρα για να δείτε όλη τη λίστα"
+
 [news."0.5.2"]
 # en: Saving a card or deleting a user is no longer a payment
 better.no_payment = "Αποθήκευση κάρτας ή διαγραφή χρήστη δεν είναι πληρωμή"

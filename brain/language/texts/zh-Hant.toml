@@ -1623,6 +1623,12 @@ yesterday = "{number}，昨天"
 # en: {number}, {date}
 dated = "{number}，{date}"
 
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "螢幕上方的橫條顯示長任務進行到哪一步"
+# en: Press that bar to see the whole list
+better.opens = "按一下橫條，就能看到整個清單"
+
 [news."0.5.2"]
 # en: Saving a card or deleting a user is no longer a payment
 better.no_payment = "儲存信用卡或刪除使用者，不再算作付款"

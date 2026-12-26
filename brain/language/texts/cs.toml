@@ -1701,6 +1701,12 @@ yesterday = "{number}, včera"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Lišta nahoře ukazuje, u kterého kroku dlouhý úkol je"
+# en: Press that bar to see the whole list
+better.opens = "Klepnutím na lištu zobrazíte celý seznam"
+
 [news."0.5.2"]
 # en: Saving a card or deleting a user is no longer a payment
 better.no_payment = "Uložení karty nebo smazání uživatele už není platba"

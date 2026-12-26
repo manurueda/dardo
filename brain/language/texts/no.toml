@@ -1663,6 +1663,12 @@ yesterday = "{number}, i går"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "En linje øverst viser hvor langt en lang oppgave er"
+# en: Press that bar to see the whole list
+better.opens = "Trykk på linjen for å se hele listen"
+
 [news."0.5.2"]
 # en: Saving a card or deleting a user is no longer a payment
 better.no_payment = "Å lagre et kort eller slette en bruker er ikke en betaling"

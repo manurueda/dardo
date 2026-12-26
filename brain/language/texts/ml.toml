@@ -1662,6 +1662,12 @@ yesterday = "{number}, ഇന്നലെ"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "നീണ്ട ജോലി ഏത് ഘട്ടത്തിലെന്ന് മുകളിലെ ബാർ കാണിക്കും"
+# en: Press that bar to see the whole list
+better.opens = "മുഴുവൻ ലിസ്റ്റും കാണാൻ ബാറിൽ അമർത്തുക"
+
 [news."0.5.2"]
 # en: Saving a card or deleting a user is no longer a payment
 better.no_payment = "കാർഡ് സേവ് ചെയ്യുന്നതോ യൂസറെ നീക്കുന്നതോ പേയ്‌മെന്റല്ല"

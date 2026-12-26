@@ -1621,6 +1621,12 @@ yesterday = "{number}, เมื่อวานนี้"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "แถบด้านบนบอกว่างานยาวอยู่ที่ขั้นตอนไหน"
+# en: Press that bar to see the whole list
+better.opens = "กดแถบนั้นเพื่อดูรายการทั้งหมด"
+
 [news."0.5.2"]
 # en: Saving a card or deleting a user is no longer a payment
 better.no_payment = "บันทึกบัตรหรือลบผู้ใช้ ไม่นับเป็นการจ่ายเงินแล้ว"

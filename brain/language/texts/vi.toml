@@ -1621,6 +1621,12 @@ yesterday = "{number}, hôm qua"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Thanh ở trên cho biết một việc dài đang ở bước nào"
+# en: Press that bar to see the whole list
+better.opens = "Nhấn vào thanh đó để xem cả danh sách"
+
 [news."0.5.2"]
 # en: Saving a card or deleting a user is no longer a payment
 better.no_payment = "Lưu thẻ hay xóa người dùng không còn bị coi là thanh toán"

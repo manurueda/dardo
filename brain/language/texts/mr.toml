@@ -1662,6 +1662,12 @@ yesterday = "{number}, काल"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "मोठे काम कोणत्या टप्प्यावर आहे ते वरची पट्टी दाखवते"
+# en: Press that bar to see the whole list
+better.opens = "पूर्ण यादी पाहण्यासाठी पट्टी दाबा"
+
 [news."0.5.2"]
 # en: Saving a card or deleting a user is no longer a payment
 better.no_payment = "कार्ड सेव्ह करणे किंवा युजर काढणे आता पेमेंट नाही"

@@ -1701,6 +1701,12 @@ yesterday = "{number}, вчера"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Полоса сверху показывает, на каком шаге долгая задача"
+# en: Press that bar to see the whole list
+better.opens = "Нажмите на неё, и появится весь список"
+
 [news."0.5.2"]
 # en: Saving a card or deleting a user is no longer a payment
 better.no_payment = "Сохранение карты больше не считается платежом"

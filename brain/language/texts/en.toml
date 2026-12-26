@@ -1517,6 +1517,13 @@ today = "{number}, today"
 yesterday = "{number}, yesterday"
 dated = "{number}, {date}"
 
+[news."0.5.3"]
+date = 2026-12-27
+# At the top right of the screen, in place of a card with the list: the dart in a ring, the step, and "2 of 5".
+better.bar = "A bar at the top shows the step a long task is at"
+# The list comes out under it, and one more press puts it away.
+better.opens = "Press that bar to see the whole list"
+
 [news."0.5.2"]
 date = 2026-12-26
 # Of a card that a page keeps for later, and of a person that an administrator deletes. It asked “yes, pay” there.
