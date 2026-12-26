@@ -6,10 +6,10 @@ READMEとその絵に出てくる言葉は、すべてここにあります。�
 Dardo
 
 ## top.headline
-両手でコーヒーカップを包んだまま<br>Macを使う方法
+Skydiveに代わる無料アプリ<br>完全オープンソース、Rust製
 
 ## top.subtitle
-してほしいことをMacに言ってください。Macが画面を見て、クリックして、文字を打って、うまくいったかどうかを確かめます。
+Dardoは、声で話しかけて使うパソコン用エージェントです。
 
 ## badge.tests
 4,400件を超えるテスト、すべて合格
@@ -36,7 +36,7 @@ MITライセンス
 MacでのDardoは、このとおりの見た目です。ほかのアプリは架空のものです。時計を映しながら一発で撮った録画は、次に載せます。
 
 ## what.text
-Dardoは、声で話しかけて使う、オープンソースのパソコン用エージェントです。声は、お使いのMacの中で動く音声モデルが聞き取ります。考えるときは、すでにお持ちのClaudeかChatGPTのプラン、または自前のモデルを使います。
+声は、お使いのMacの中で動く音声モデルが聞き取ります。考えるときは、すでにお持ちのClaudeかChatGPTのプラン、または自前のモデルを使います。
 
 Dardoは[Walid BoulanouarさんのFreefall](https://github.com/walidboulanouar/freefall)から始まりました。それをRustで独自に書き直したものです。Swiftのアプリの横でPythonのプログラムが動く形だったのが、44MBのプログラム1つになりました。[違いはこちら]({root}DIFFERENCES.md)（英語）。
 
