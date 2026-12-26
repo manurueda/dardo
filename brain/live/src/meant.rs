@@ -45,7 +45,7 @@ pub struct Pause {
     pub is_for_the_hand: bool,
     /// All that they say now can still be one question to the model (`Keeper::may_go_whole`).
     pub may_go_whole: bool,
-    /// A sentence of this order is over already (`Keeper::has_heard`).
+    /// Something before these words would be a part of the same question.
     pub has_heard: bool,
     /// Their last sound (`Ears::quiet_since`).
     pub quiet_since: Instant,

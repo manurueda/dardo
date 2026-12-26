@@ -2,6 +2,7 @@ mod asked;
 mod cases;
 mod left;
 mod random;
+mod trial;
 mod waits;
 
 use std::time::Duration;
@@ -10,6 +11,7 @@ use dardo_gate::early::{Early, Way, Why};
 use dardo_undo::{Became, Stays, Taken, Thing};
 use tokio::time::Instant;
 
+use super::testing::asks;
 use super::*;
 use crate::line::{Line, Part, Step};
 use crate::quest::{Material, Within};
@@ -34,11 +36,12 @@ fn step(words: &str) -> Step {
     Step::Do(words.into())
 }
 
-/// A gate that knows one word.
+/// A gate that knows two words.
 fn allows(_: &str, step: &str) -> Early {
-    match step.starts_with("delete") {
-        true => Early::Waits(Why::Deletes),
-        false => Early::Yes(Way::Opens),
+    match step.split(' ').next() {
+        Some("delete") => Early::Waits(Why::Deletes),
+        Some("play") => Early::Yes(Way::Plays),
+        _ => Early::Yes(Way::Opens),
     }
 }
 
@@ -52,9 +55,9 @@ fn heard(helpers: Helpers, said: &[&str]) -> List {
     list
 }
 
-/// The Director is asked and answers with these.
+/// The Director is asked, and it answers with these.
 fn answers(list: &mut List, lines: impl IntoIterator<Item = Line>) -> Vec<Event> {
-    list.asks().expect("there is something to ask it");
+    asks(list).expect("there is something to ask it");
     let mut events: Vec<Event> = lines.into_iter().flat_map(|line| list.tells(line, allows)).collect();
     events.extend(list.answered());
     events
@@ -80,10 +83,8 @@ fn done() -> Ended {
 fn one_sentence_alone_asks_nobody_and_goes_whole_to_the_first_hand() {
     let mut list = List::default();
     list.hears(sentence(1, "Open the mail."));
-    assert_eq!(list.asks(), None);
-    assert!(!list.has_begun());
+    assert!(list.asks().is_none() && list.may_go_whole());
 
-    assert_eq!(list.finishes(), [], "nobody has it yet");
     let (given, events) = list.goes_whole("Open the mail.".into(), Instant::now());
     let id = given.id;
     assert_eq!(
@@ -91,7 +92,7 @@ fn one_sentence_alone_asks_nobody_and_goes_whole_to_the_first_hand() {
         (What::Whole("Open the mail.".into()), "Open the mail.")
     );
     assert_eq!(events, [Event::Added(1), Event::Is(1), Event::Finished]);
-    assert!(list.has_begun() && list.has_finished(id));
+    assert!(list.has_finished(id));
     assert_eq!(list.entries()[0].state, State::Taken(FIRST));
     assert_eq!(list.ends(id, done()), [Event::Is(1), Event::Over(1)]);
 }
@@ -111,8 +112,8 @@ fn a_noise_is_no_order() {
 #[test]
 fn what_can_be_taken_back_begins_while_they_talk_and_the_rest_waits_for_the_end() {
     let mut list = heard(Helpers::default(), &["Open the mail.", "Send the letter to Ana."]);
-    assert_eq!(list.asks().map(|asked| asked.finished), Some(false));
-    assert_eq!(list.asks(), None, "one question at a time");
+    assert_eq!(asks(&mut list).map(|asked| asked.finished), Some(false));
+    assert_eq!(asks(&mut list), None, "one question at a time");
     list.tells(Line::Now(1, step("open the mail")), allows);
     list.tells(Line::Ready(2, step("send the letter to Ana")), allows);
     assert_eq!(list.answered(), []);
@@ -148,11 +149,11 @@ fn nothing_goes_out_before_the_director_has_answered_the_last_sentence() {
 }
 
 #[test]
-fn what_the_gate_holds_waits_and_holds_up_nothing_else() {
-    let mut list = heard(Helpers::default(), &["Delete the last one.", "Open the notes."]);
+fn what_the_gate_holds_waits_and_holds_up_nothing_that_leads_nowhere() {
+    let mut list = heard(Helpers::default(), &["Delete the last one.", "Play some jazz."]);
     let lines = [
         Line::Now(1, step("delete the last one")),
-        Line::Now(2, step("open the notes")),
+        Line::Now(2, step("play some jazz")),
     ];
     answers(&mut list, lines);
     assert_eq!(list.entries()[0].state, State::Ready(Hold::Gate(Why::Deletes)));
@@ -181,6 +182,7 @@ fn a_step_waits_for_the_one_before_it_when_another_hand_has_that() {
 fn what_they_add_stops_nothing_that_is_under_way() {
     let mut list = heard(Helpers::default(), &["Write a letter to Ana."]);
     list.goes_whole("Write a letter to Ana.".into(), Instant::now());
+    list.did(1, 7);
     list.turn(1);
 
     assert_eq!(list.hears(sentence(2, "And open the calendar.")), [Event::GoesOn]);
@@ -259,6 +261,18 @@ fn what_they_do_not_want_never_begins_or_goes_back() {
     list.ends(1, Ended::Undone(taken.clone()));
     assert_eq!(list.entries()[0].state, State::Undone(taken));
     assert_eq!(list.finishes(), [Event::Finished, Event::Over(1)]);
+}
+
+#[test]
+fn what_the_same_answer_wrote_before_is_not_wanted_either() {
+    let mut list = heard(Helpers::default(), &["Open the calendar.", "No, forget all of that."]);
+    asks(&mut list).unwrap();
+    list.adds(By::Typed, What::Whole("play some jazz".into()));
+    for line in [Line::Now(1, step("open the calendar")), Line::UndoAll] {
+        list.tells(line, allows);
+    }
+    list.answered();
+    assert_eq!(states(&list), ["now", "dropped"], "what they typed meanwhile stays");
 }
 
 #[test]
@@ -557,7 +571,7 @@ fn what_was_typed_or_comes_from_a_program_waits_for_no_voice() {
     assert_eq!(next(&mut list, FIRST), [], "whoever they went to does them");
 
     // They can say what they think of what they typed.
-    assert!(list.asks().is_some());
+    assert!(asks(&mut list).is_some());
     list.tells(Line::Undo(typed), allows);
     list.answered();
     assert_eq!(states(&list), ["dropped", "now"]);
@@ -665,9 +679,9 @@ fn what_a_hand_had_not_heard_when_it_was_done_is_done_again() {
         writer: true,
         ..Helpers::default()
     };
-    let mut list = heard(helpers, &["Write: the train is late.", "Open the notes."]);
+    let mut list = heard(helpers, &["Write Ana: the train is late.", "Open the notes."]);
     let lines = [
-        Line::Text(1, "here".into()),
+        Line::Text(1, "Ana".into()),
         Line::Add(1, Part::Words("The train is late.".into())),
         Line::Now(2, step("open the notes")),
     ];
@@ -751,6 +765,8 @@ fn when_all_goes_to_one_hand_the_others_leave_it_as_it_is() {
     next(&mut list, FIRST);
     list.ends(1, done());
     list.did(2, 6);
+    list.hears(sentence(3, "And to Paula."));
+    list.asks().unwrap();
     list.lost();
     list.finishes();
     assert_eq!(list.turn(2), Some(Turn::TakenBack));
@@ -767,7 +783,10 @@ fn what_a_program_wants_goes_on_beside_their_orders() {
     list.takes(id, FIRST, Instant::now());
     for number in 1..3 {
         list.hears(sentence(number, "Open the mail."));
-        assert!(!list.has_begun() && list.asks().is_none(), "one sentence alone");
+        assert!(
+            list.may_go_whole() && list.asks().is_none(),
+            "nothing of theirs is open"
+        );
         let whole = list.goes_whole("Open the mail.".into(), Instant::now()).0.id;
         assert!(list.ends(whole, done()).contains(&Event::Over(number as u32)));
     }

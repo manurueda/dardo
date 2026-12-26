@@ -63,7 +63,7 @@ impl Life {
         if !self.talks {
             return;
         }
-        let is_free = self.hands[0].1.is_empty() && !self.list.has_begun();
+        let is_free = self.hands[0].1.is_empty() && self.list.may_go_whole();
         // Else they only made a sound, or said nothing after all.
         let has_words = self.said > self.finished && !self.list.heard().is_empty();
         if is_free && has_words && self.dice.roll(2) == 0 {

@@ -135,12 +135,15 @@ async fn a_line_that_waits_gets_their_answer_and_the_list_goes_on_after_it() {
             let call = at_the_mail(&[TRAIN, says], replies, [writes([now(10, TRAIN)])]).await;
             call.talks(600, 700).await;
             let desk = &call.world.desk;
-            desk.takes.set(Duration::ZERO);
+            desk.takes.set(Duration::from_secs(1));
+            // The second line has begun, and asks when it comes to that.
+            call.hear(quiet(1_400)).await;
             desk.ask("may I?");
-            call.hear(quiet(3_000)).await;
+            call.hear(quiet(1_600)).await;
             assert!(desk.is_acting() && call.model.turns() == 1);
             call.talks(600, A_WHILE).await;
-            assert_eq!((desk.answers.take(), call.ran()), (answers, lines.to_vec()), "{says}");
+            assert_eq!(desk.answers.take(), answers, "{says}");
+            assert_eq!(call.ran(), lines, "{says}");
             if !is_answer {
                 let told = call.model.prompt(1);
                 assert!(told.contains(&format!("[the user said] {says}\n")), "{told}");
@@ -150,6 +153,28 @@ async fn a_line_that_waits_gets_their_answer_and_the_list_goes_on_after_it() {
         })
         .await;
     }
+}
+
+/// They say yes and click on the button, too. So the line has run before they say what else they want.
+#[tokio::test(start_paused = true)]
+async fn what_they_add_to_a_yes_is_for_the_list_once_the_line_has_run() {
+    plays(async {
+        let more = "yes, but change the date";
+        let replies = ["press cmd+1\nDONE Sent.", "press cmd+2\nDONE There."];
+        let answers = [writes([now(10, "change the date")])];
+        let call = WithAList::start(&["write to Ana", "yes", more], replies, answers).await;
+        call.world.desk.ask("may I?");
+        call.talks(600, 1_000).await;
+        call.talks(400, 200).await;
+        call.world.desk.asks.take();
+        call.hear(quiet(200)).await;
+        assert_eq!((call.ran(), call.told()), (vec!["press cmd+1".into()], vec![]));
+        call.talks(600, A_WHILE).await;
+        assert_eq!(call.ran(), ["press cmd+2"]);
+        assert_eq!(call.model.turns(), 2);
+        assert!(call.is_through(), "{:?}", call.states());
+    })
+    .await;
 }
 
 /// They hear the question when they have finished, and what they say to it goes to the model as it is.

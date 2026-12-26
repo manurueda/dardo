@@ -23,7 +23,7 @@ use tokio::time::{sleep, sleep_until};
 
 use self::heeds::{Heeds, Trial};
 use super::{Event, Meanwhile, SOON, Talk, Task, is_noise};
-use crate::desk::{Desk, News};
+use crate::desk::News;
 use crate::directed::directs;
 use crate::ears::Heard;
 use crate::meant::{Are, Asks, End, Goes, Then};
@@ -229,7 +229,7 @@ impl Alongside {
             true => heeds::are(&talk.user).unwrap_or(Are::Words),
             false => Are::Nothing,
         };
-        let then = heeds.they_pause(are, is_for_the_hand, talk.sounds.ears.quiet_since);
+        let then = heeds.they_pause(are, is_for_the_hand, &talk.user, talk.sounds.ears.quiet_since);
         self.follows(then)
     }
 
@@ -401,12 +401,13 @@ impl Alongside {
                     heeds.came_of();
                 }
                 // The list is open from their first sentence on. So that does not say whether anything is under way.
-                let is_free = stands || !is_whole && heeds.trial.is_none() && heeds.keeper.may_go_whole();
+                let is_free = stands || !is_whole && heeds.trial.is_none() && heeds.may_go_whole();
                 let event = match came {
                     Came::Event(event) => event,
                     Came::IsQuiet => {
                         heeds.asks_at = None;
-                        let then = heeds.meant.is_quiet(heeds.keeper.may_go_whole());
+                        let may_go_whole = heeds.may_go_whole();
+                        let then = heeds.meant.is_quiet(may_go_whole);
                         match heeds.follows(then, is_out) {
                             Some(left) => break left,
                             None => continue,
@@ -456,12 +457,11 @@ impl Alongside {
                         let are = match is_nothing {
                             true => Are::Nothing,
                             false => {
-                                let may_say_for_whom =
-                                    heeds.trial.is_some() && !is_elsewhere && user.asked.is_none();
+                                let may_say_for_whom = heeds.trial.is_some() && !is_elsewhere && user.asked.is_none();
                                 heeds.takes(user, said, quiet_since, may_say_for_whom)
                             }
                         };
-                        let then = heeds.they_pause(are, false, quiet_since);
+                        let then = heeds.they_pause(are, false, user, quiet_since);
                         heeds.follows(then, is_out)
                     }
                     Event::Heard(Heard::Done) => {

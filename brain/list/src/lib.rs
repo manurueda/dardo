@@ -22,9 +22,11 @@ mod work;
 
 pub use entry::{By, Entry, Hand, Hold, Id, State, What};
 pub use event::Event;
-pub use keeper::{Keeper, Question, Told};
+pub use keeper::{Keeper, Question};
 pub use line::{Line, Part, Step};
-pub use list::{Asked, Helpers, List, Which};
+#[cfg(any(test, feature = "testing"))]
+pub use list::testing;
+pub use list::{Asked, Helpers, List, Told, Which};
 pub use quest::{Finding, Material, NoScouts, Place, Quest, Scouts, Within};
 pub use shown::{How, Shown, Standing, is_named};
 pub use work::{Did, Ended, Given, Turn, Work};

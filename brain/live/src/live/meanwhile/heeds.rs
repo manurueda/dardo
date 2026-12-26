@@ -59,6 +59,12 @@ impl Heeds {
         self.has_asked && self.keeper.shown().iter().any(|it| matches!(it.how, How::Asks(_)))
     }
 
+    /// Whether all that they say now can be one question to the model. The list speaks of the order that it had last, which
+    /// may be over since long.
+    pub fn may_go_whole(&self) -> bool {
+        !self.keeper.is_open() || self.keeper.may_go_whole()
+    }
+
     /// They begin to talk, or go on.
     pub fn they_talk(&mut self) {
         self.asks_at = None;
@@ -99,9 +105,12 @@ impl Heeds {
         are(user).unwrap_or(Are::Nothing)
     }
 
-    pub fn they_pause(&mut self, are: Are, is_for_the_hand: bool, quiet_since: Instant) -> Then {
+    pub fn they_pause(&mut self, are: Are, is_for_the_hand: bool, user: &User, quiet_since: Instant) -> Then {
         self.asks_at = None;
-        let may_go_whole = self.keeper.may_go_whole();
+        // Something before these words is a part of the same question. The list also has what they had said before that
+        // was answered, and the first words after an answer go out at once, as ever.
+        let has_heard = self.trial.is_some() || user.unanswered.is_some() || !self.said.is_empty();
+        let may_go_whole = self.may_go_whole();
         // The list is open from their first sentence on, so that does not say whether anything is at work.
         let at = match self.trial {
             Some(_) => At::Trial,
@@ -113,7 +122,7 @@ impl Heeds {
             at,
             is_for_the_hand,
             may_go_whole,
-            has_heard: self.keeper.has_heard(),
+            has_heard,
             quiet_since,
         })
     }
@@ -182,7 +191,7 @@ impl Heeds {
         let words = said.iter().fold(String::new(), |before, it| it.after(&before));
         if words.is_empty() {
             user.takes_back();
-        } else if self.keeper.may_go_whole() {
+        } else if self.may_go_whole() {
             user.pauses(Ok(words), goes_on, false);
             return End::Asks;
         } else {
