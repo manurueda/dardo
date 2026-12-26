@@ -1082,6 +1082,12 @@ they_stop_it = "остановки"
 at_once = "Сейчас"
 # en: Stop
 stop = "Остановить"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Остановлено, потому что каждый раз не получается: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Время вышло, а этого не произошло: {what}"
+# en: See it
+see = "Показать"
 
 [asks]
 # en: Close this tab

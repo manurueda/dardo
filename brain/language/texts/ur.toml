@@ -1070,6 +1070,12 @@ they_stop_it = "میرے روکنے پر"
 at_once = "ابھی"
 # en: Stop
 stop = "روکیں"
+# en: Stopped, because it fails each time: {what}
+in_vain = "روک دیا، کیونکہ یہ ہر بار ناکام ہو رہا ہے: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "وقت ختم ہو گیا اور ایسا نہیں ہوا: {what}"
+# en: See it
+see = "دیکھیں"
 
 [asks]
 # en: Close this tab

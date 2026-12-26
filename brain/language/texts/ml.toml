@@ -1067,6 +1067,12 @@ they_stop_it = "ഞാൻ നിർത്തുമ്പോൾ"
 at_once = "ഇപ്പോൾ"
 # en: Stop
 stop = "നിർത്തുക"
+# en: Stopped, because it fails each time: {what}
+in_vain = "നിർത്തി, കാരണം ഓരോ തവണയും പരാജയപ്പെടുന്നു: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "സമയം കഴിഞ്ഞു, അത് സംഭവിച്ചില്ല: {what}"
+# en: See it
+see = "കാണുക"
 
 [asks]
 # en: Close this tab

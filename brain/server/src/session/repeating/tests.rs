@@ -1,4 +1,4 @@
-use dardo_kernel::decider::NOTHING_TO_SEE;
+use dardo_kernel::decider::{DecideError, NOTHING_TO_SEE};
 use dardo_kernel::testing::ScriptedModel;
 use dardo_lines::Verb;
 use dardo_lines::testing::line;
@@ -131,6 +131,34 @@ async fn it_looks_until_it_is_so_and_asks_nobody_twice_about_the_same_picture() 
     answers(&world, SHOWN);
     pass(60).await;
     assert_eq!(found(&world), ["Ada has written"]);
+    assert_eq!(told(&world), json!([]));
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn they_hear_that_the_time_is_up_and_it_has_not_happened() {
+    let world = world();
+    answers(&world, NOT_SHOWN);
+    wish(&world, &format!("{LOOK} times 2")).unwrap();
+    pass(30).await;
+    assert!(found(&world).is_empty());
+    pass(60).await;
+    assert_eq!(found(&world), ["Time is up, and it has not happened: Ada has written"]);
+    assert_eq!(told(&world), json!([]));
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn they_hear_that_it_has_stopped_because_it_fails_each_time() {
+    let world = world();
+    let nobody = DecideError::Unreachable("nobody is there".into());
+    world.services.decider.error.replace(Some(nobody));
+    wish(&world, LOOK).unwrap();
+    pass(200).await;
+    assert!(found(&world).is_empty(), "it tries again for a while");
+    pass(200).await;
+    assert_eq!(
+        found(&world),
+        ["Stopped, because it fails each time: See whether Ada has written"]
+    );
     assert_eq!(told(&world), json!([]));
 }
 

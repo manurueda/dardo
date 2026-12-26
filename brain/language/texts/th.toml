@@ -1050,6 +1050,12 @@ they_stop_it = "เมื่อฉันหยุด"
 at_once = "ตอนนี้"
 # en: Stop
 stop = "หยุด"
+# en: Stopped, because it fails each time: {what}
+in_vain = "หยุดแล้ว เพราะไม่สำเร็จทุกครั้ง: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "หมดเวลาแล้ว แต่ยังไม่เกิดขึ้น: {what}"
+# en: See it
+see = "ดู"
 
 [asks]
 # en: Close this tab

@@ -1085,6 +1085,12 @@ they_stop_it = "שאעצור"
 at_once = "עכשיו"
 # en: Stop
 stop = "עצירה"
+# en: Stopped, because it fails each time: {what}
+in_vain = "הופסק, כי זה נכשל בכל פעם: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "הזמן נגמר וזה לא קרה: {what}"
+# en: See it
+see = "הצגה"
 
 [asks]
 # en: Close this tab

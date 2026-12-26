@@ -1067,6 +1067,12 @@ they_stop_it = "நான் நிறுத்தினால்"
 at_once = "இப்போது"
 # en: Stop
 stop = "நிறுத்து"
+# en: Stopped, because it fails each time: {what}
+in_vain = "நிறுத்தப்பட்டது, ஒவ்வொரு முறையும் தோல்வியடைகிறது: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "நேரம் முடிந்தது, அது நடக்கவில்லை: {what}"
+# en: See it
+see = "பார்"
 
 [asks]
 # en: Close this tab

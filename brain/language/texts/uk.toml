@@ -1082,6 +1082,12 @@ they_stop_it = "зупинки"
 at_once = "Зараз"
 # en: Stop
 stop = "Зупинити"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Зупинено, бо щоразу не вдається: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Час вийшов, а цього не сталося: {what}"
+# en: See it
+see = "Показати"
 
 [asks]
 # en: Close this tab

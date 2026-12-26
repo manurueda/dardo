@@ -1067,6 +1067,12 @@ they_stop_it = "när jag stoppar"
 at_once = "Nu"
 # en: Stop
 stop = "Stoppa"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Stoppat, för det misslyckas varje gång: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Tiden är ute och det har inte hänt: {what}"
+# en: See it
+see = "Visa"
 
 [asks]
 # en: Close this tab

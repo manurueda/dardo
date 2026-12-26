@@ -1067,6 +1067,12 @@ they_stop_it = "kun pysäytän"
 at_once = "Nyt"
 # en: Stop
 stop = "Pysäytä"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Pysäytetty, koska se epäonnistuu joka kerta: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Aika loppui, eikä sitä tapahtunut: {what}"
+# en: See it
+see = "Näytä"
 
 [asks]
 # en: Close this tab

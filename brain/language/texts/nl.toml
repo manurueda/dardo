@@ -1067,6 +1067,12 @@ they_stop_it = "ik stop"
 at_once = "Nu"
 # en: Stop
 stop = "Stop"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Gestopt, want het mislukt elke keer: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "De tijd is om en het is niet gebeurd: {what}"
+# en: See it
+see = "Bekijk"
 
 [asks]
 # en: Close this tab

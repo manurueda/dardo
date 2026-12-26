@@ -1097,6 +1097,12 @@ they_stop_it = "ustavitve"
 at_once = "Zdaj"
 # en: Stop
 stop = "Ustavi"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Ustavljeno, ker vsakič spodleti: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Čas je potekel in to se ni zgodilo: {what}"
+# en: See it
+see = "Pokaži"
 
 [asks]
 # en: Close this tab

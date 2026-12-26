@@ -1052,6 +1052,12 @@ they_stop_it = "我停止"
 at_once = "現在"
 # en: Stop
 stop = "停止"
+# en: Stopped, because it fails each time: {what}
+in_vain = "每次都失敗，已停止：{what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "時間到了，還沒有發生：{what}"
+# en: See it
+see = "檢視"
 
 [asks]
 # en: Close this tab

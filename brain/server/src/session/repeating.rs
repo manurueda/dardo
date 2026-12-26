@@ -16,7 +16,7 @@ use dardo_lines::quote;
 use dardo_lines::repeating::{ALL, Change, Repeating};
 use dardo_protocol::brain::{RepeatChange, RepeatFound, RepeatKind};
 use dardo_protocol::{Origin, ev};
-use dardo_repeat::{Came as Turned, Refused, Repeat, Repeats, Wish, change};
+use dardo_repeat::{Came as Turned, Over, Refused, Repeat, Repeats, Wish, change};
 use futures_util::future::{join, pending};
 use tokio::time::{sleep, timeout};
 
@@ -147,7 +147,8 @@ impl Turns<'_> {
                 self.repeats.change(|all| all.woke(at));
             }
             if self.repeats.read(|all| all.has_ended(at)) {
-                self.repeats.change(|all| all.ended(at));
+                let over = self.repeats.change(|all| all.ended(at));
+                over.iter().for_each(|one| self.ends(one, Over::Enough));
             }
             let due = self.repeats.read(|all| all.due(at).cloned());
             let is_held = due.as_ref().is_some_and(|one| self.is_in_the_way(one, &is_at_work));
@@ -199,15 +200,28 @@ impl Turns<'_> {
         let (is_so, is_done) = (came == Turned::IsSo, came == Turned::Done);
         // They may have stopped it meanwhile, and then nobody wants to hear of it.
         let is_wanted = self.repeats.read(|all| all.has(&one.id));
-        self.repeats.change(|all| all.came(&one.id, came, now()));
+        let over = self.repeats.change(|all| all.came(&one.id, came, now()));
         if !self.repeats.read(|all| all.has(&one.id)) {
             self.seen.borrow_mut().remove(&one.id);
+        }
+        if let Some((one, why)) = over {
+            self.ends(&one, why);
         }
         match (&wish.then, &wish.is) {
             _ if !is_wanted => {}
             _ if is_done && wish.kind == RepeatKind::Tells => self.tells(one, &wish.what),
             (Some(then), _) if is_so => drop(self.does(then, wish).await),
             (None, Some(is)) if is_so => self.tells(one, is),
+            _ => {}
+        }
+    }
+
+    /// They still count on it. So they hear when it goes on no more and has not come to what they wanted.
+    fn ends(&self, one: &Repeat, why: Over) {
+        let texts = &self.place.texts().repeats;
+        match (why, &one.wish.is) {
+            (Over::InVain, _) => self.tells(one, &texts.in_vain(&one.wish.what)),
+            (Over::Enough, Some(is)) if !one.wish.always => self.tells(one, &texts.not_so(is)),
             _ => {}
         }
     }

@@ -1050,6 +1050,12 @@ they_stop_it = "khi tôi dừng"
 at_once = "Ngay"
 # en: Stop
 stop = "Dừng"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Đã dừng vì lần nào cũng không được: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Đã hết giờ mà vẫn chưa xảy ra: {what}"
+# en: See it
+see = "Xem"
 
 [asks]
 # en: Close this tab

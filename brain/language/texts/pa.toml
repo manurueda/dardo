@@ -1067,6 +1067,12 @@ they_stop_it = "ਮੇਰੇ ਰੋਕਣ ’ਤੇ"
 at_once = "ਹੁਣੇ"
 # en: Stop
 stop = "ਰੋਕੋ"
+# en: Stopped, because it fails each time: {what}
+in_vain = "ਰੋਕ ਦਿੱਤਾ, ਕਿਉਂਕਿ ਇਹ ਹਰ ਵਾਰ ਨਾਕਾਮ ਹੋ ਰਿਹਾ ਹੈ: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "ਸਮਾਂ ਪੂਰਾ ਹੋ ਗਿਆ ਅਤੇ ਅਜਿਹਾ ਨਹੀਂ ਹੋਇਆ: {what}"
+# en: See it
+see = "ਵੇਖੋ"
 
 [asks]
 # en: Close this tab

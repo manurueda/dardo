@@ -1082,6 +1082,12 @@ they_stop_it = "zastavení"
 at_once = "Teď"
 # en: Stop
 stop = "Zastavit"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Zastaveno, protože se to pokaždé nepodaří: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Čas vypršel a nestalo se to: {what}"
+# en: See it
+see = "Zobrazit"
 
 [asks]
 # en: Close this tab

@@ -1067,6 +1067,12 @@ they_stop_it = "ben durdurunca"
 at_once = "Şimdi"
 # en: Stop
 stop = "Durdur"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Durduruldu, çünkü her seferinde başarısız oluyor: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Süre doldu ve bu olmadı: {what}"
+# en: See it
+see = "Gör"
 
 [asks]
 # en: Close this tab

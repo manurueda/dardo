@@ -1068,6 +1068,12 @@ they_stop_it = "ich stoppe"
 at_once = "Jetzt"
 # en: Stop
 stop = "Stoppen"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Gestoppt, weil es jedes Mal fehlschlägt: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Die Zeit ist um, und es ist nicht passiert: {what}"
+# en: See it
+see = "Ansehen"
 
 [asks]
 # en: Close this tab

@@ -1127,6 +1127,12 @@ they_stop_it = "أوقفه"
 at_once = "الآن"
 # en: Stop
 stop = "إيقاف"
+# en: Stopped, because it fails each time: {what}
+in_vain = "توقّف ذلك لأنه يفشل في كل مرة: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "انتهى الوقت ولم يحدث ذلك: {what}"
+# en: See it
+see = "عرض"
 
 [asks]
 # en: Close this tab

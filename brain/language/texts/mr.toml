@@ -1067,6 +1067,12 @@ they_stop_it = "मी थांबवल्यावर"
 at_once = "आता"
 # en: Stop
 stop = "थांबवा"
+# en: Stopped, because it fails each time: {what}
+in_vain = "थांबवले, कारण प्रत्येक वेळी अयशस्वी होत आहे: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "वेळ संपली आणि तसे झाले नाही: {what}"
+# en: See it
+see = "पहा"
 
 [asks]
 # en: Close this tab

@@ -777,6 +777,11 @@ stop = "Stop"
 # the app where they can see it.
 see = "See it"
 
+# It goes on no more, and they still count on it. "what" is what it did each time ("See whether Ada has written"), and in the
+# second one what they waited for ("Ada has written").
+in_vain = "Stopped, because it fails each time: {what}"
+not_so = "Time is up, and it has not happened: {what}"
+
 # What Dardo says before it does something, in one plain sentence, as somebody says it who is about to do it. Often it
 # only counts down to it, and this is all that they read. Where it has to wait for their yes, "asked" makes a question
 # of it.

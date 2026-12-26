@@ -1050,6 +1050,12 @@ they_stop_it = "自分で止める"
 at_once = "今すぐ"
 # en: Stop
 stop = "停止"
+# en: Stopped, because it fails each time: {what}
+in_vain = "毎回失敗するので停止しました：{what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "時間になりましたが、起こりませんでした：{what}"
+# en: See it
+see = "見る"
 
 [asks]
 # en: Close this tab

@@ -1068,6 +1068,12 @@ they_stop_it = "ମୁଁ ଅଟକାଇଲେ"
 at_once = "ଏବେ"
 # en: Stop
 stop = "ଅଟକାନ୍ତୁ"
+# en: Stopped, because it fails each time: {what}
+in_vain = "ଅଟକାଗଲା, କାରଣ ପ୍ରତିଥର ବିଫଳ ହେଉଛି: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "ସମୟ ସରିଗଲା, କିନ୍ତୁ ଏହା ହେଲା ନାହିଁ: {what}"
+# en: See it
+see = "ଦେଖନ୍ତୁ"
 
 [asks]
 # en: Close this tab

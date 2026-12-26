@@ -356,6 +356,8 @@ you_stopped_it = "lo detuviste tú"
 [repeats]
 # en: Doing it now
 doing = "En eso"
+# en: Time is up, and it has not happened: {what}
+not_so = "Se acabó el tiempo y no pasó: {what}"
 
 [asks]
 # en: Empty the trash

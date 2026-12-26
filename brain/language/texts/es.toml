@@ -1091,6 +1091,10 @@ at_once = "Ahora"
 stop = "Parar"
 # en: See it
 see = "Verlo"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Lo dejo, porque falla cada vez: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Se acabó el tiempo y no ha pasado: {what}"
 
 [asks]
 # en: Close this tab

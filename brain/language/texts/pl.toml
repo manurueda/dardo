@@ -1082,6 +1082,12 @@ they_stop_it = "zatrzymania"
 at_once = "Teraz"
 # en: Stop
 stop = "Zatrzymaj"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Zatrzymane, bo za każdym razem się nie udaje: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Czas minął, a to się nie stało: {what}"
+# en: See it
+see = "Zobacz"
 
 [asks]
 # en: Close this tab

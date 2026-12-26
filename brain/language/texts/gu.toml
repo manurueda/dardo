@@ -1067,6 +1067,12 @@ they_stop_it = "હું અટકાવું ત્યારે"
 at_once = "હમણાં"
 # en: Stop
 stop = "અટકાવો"
+# en: Stopped, because it fails each time: {what}
+in_vain = "અટકાવ્યું, કારણ કે દર વખતે નિષ્ફળ જાય છે: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "સમય પૂરો થયો અને એવું થયું નહીં: {what}"
+# en: See it
+see = "જુઓ"
 
 [asks]
 # en: Close this tab

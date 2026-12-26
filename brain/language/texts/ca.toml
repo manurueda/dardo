@@ -1083,6 +1083,12 @@ they_stop_it = "que ho aturi"
 at_once = "Ara"
 # en: Stop
 stop = "Atura"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Ho deixo, perquè falla cada vegada: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "S’ha acabat el temps i no ha passat: {what}"
+# en: See it
+see = "Veure-ho"
 
 [asks]
 # en: Close this tab

@@ -1067,6 +1067,12 @@ they_stop_it = "আমি থামালে"
 at_once = "এখনই"
 # en: Stop
 stop = "থামান"
+# en: Stopped, because it fails each time: {what}
+in_vain = "থামানো হয়েছে, কারণ প্রতিবারই ব্যর্থ হচ্ছে: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "সময় শেষ, কিন্তু তা ঘটেনি: {what}"
+# en: See it
+see = "দেখুন"
 
 [asks]
 # en: Close this tab

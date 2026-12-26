@@ -1085,6 +1085,12 @@ they_stop_it = "quando lo fermo"
 at_once = "Ora"
 # en: Stop
 stop = "Ferma"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Fermato, perché ogni volta non riesce: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Il tempo è scaduto e non è successo: {what}"
+# en: See it
+see = "Vedi"
 
 [asks]
 # en: Close this tab

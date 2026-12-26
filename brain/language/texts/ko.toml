@@ -1050,6 +1050,12 @@ they_stop_it = "내가 멈추면"
 at_once = "지금"
 # en: Stop
 stop = "중단"
+# en: Stopped, because it fails each time: {what}
+in_vain = "매번 실패해서 중단했어요: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "시간이 다 됐지만 그렇게 되지 않았어요: {what}"
+# en: See it
+see = "보기"
 
 [asks]
 # en: Close this tab

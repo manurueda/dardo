@@ -1083,6 +1083,12 @@ they_stop_it = "να το σταματήσω"
 at_once = "Τώρα"
 # en: Stop
 stop = "Διακοπή"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Σταμάτησε, γιατί αποτυγχάνει κάθε φορά: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Ο χρόνος τελείωσε και δεν συνέβη: {what}"
+# en: See it
+see = "Προβολή"
 
 [asks]
 # en: Close this tab
