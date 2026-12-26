@@ -278,6 +278,18 @@ fn what_they_do_not_want_never_begins_or_goes_back() {
 }
 
 #[test]
+fn what_the_same_answer_wrote_before_is_not_wanted_either() {
+    let mut list = heard(Helpers::default(), &["Open the calendar.", "No, forget all of that."]);
+    asks(&mut list).unwrap();
+    list.adds(By::Typed, What::Whole("play some jazz".into()));
+    for line in [Line::Now(1, step("open the calendar")), Line::UndoAll] {
+        list.tells(line, allows);
+    }
+    list.answered();
+    assert_eq!(states(&list), ["now", "dropped"], "what they typed meanwhile stays");
+}
+
+#[test]
 fn no_not_that_is_what_was_under_way_when_they_began_to_say_so() {
     let mut list = heard(Helpers::default(), &["Open the mail.", "Open the notes."]);
     let start = Instant::now();

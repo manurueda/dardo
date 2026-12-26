@@ -456,8 +456,7 @@ impl Alongside {
                         let are = match is_nothing {
                             true => Are::Nothing,
                             false => {
-                                let may_say_for_whom =
-                                    heeds.trial.is_some() && !is_elsewhere && user.asked.is_none();
+                                let may_say_for_whom = heeds.trial.is_some() && !is_elsewhere && user.asked.is_none();
                                 heeds.takes(user, said, quiet_since, may_say_for_whom)
                             }
                         };

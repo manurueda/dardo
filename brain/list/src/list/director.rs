@@ -330,11 +330,13 @@ impl List {
         }
     }
 
-    /// Of all that it was told, what belongs to the last order.
+    /// Of all that it knows, what belongs to the last order: what it was told of, and what
+    /// it wrote before that line.
     fn undo_all(&mut self) -> Vec<Event> {
-        let asking = self.asking.as_ref();
-        let told = asking.map_or(BTreeSet::new(), |asking| asking.told.clone());
-        self.undo_the_last_of(|entry| told.contains(&entry.id))
+        let asking = self.asking.iter();
+        let knows = asking.flat_map(|asking| asking.told.iter().chain(asking.called.values()));
+        let knows: BTreeSet<Id> = knows.copied().collect();
+        self.undo_the_last_of(|entry| knows.contains(&entry.id))
     }
 }
 
