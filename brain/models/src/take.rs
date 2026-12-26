@@ -206,15 +206,11 @@ mod tests {
             model: "m".into(),
             choose_in: Where::Here,
         };
-        let nothing = Trouble::Odd {
-            of: "Groq",
-            said: "no text returned within the 20-token ping limit".into(),
-        };
         for (answer, trouble) in [
             (refusal(401, "Invalid API Key"), groq.bad_key()),
             (refusal(402, "Insufficient credits"), Trouble::NoMoney { of: "Groq" }),
             (refusal(400, "this model does not support image input"), blind),
-            (Some(events(&[])), nothing),
+            (Some(events(&[])), Trouble::NoWords { of: "Groq" }),
         ] {
             let server = StubServer::start(answer);
             let mut user = User::with(&[("groq", "k-before")]);

@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use dardo_kernel::{Frame, Message, Model, ModelError, Role, StreamTiming, Turn, split_spec};
 use dardo_picture::Picture;
-use dardo_providers::{Provider, find};
+use dardo_providers::{Provider, Trouble, find};
 use futures_util::TryStreamExt;
 use tokio::time::Instant;
 
@@ -29,7 +29,8 @@ pub struct Word {
 /// It costs next to nothing, and tells them nothing of the user: the picture is black.
 pub async fn ping(model: &dyn Model) -> Result<Word, ModelError> {
     let timing = StreamTiming::start();
-    let is_theirs = find(&split_spec(model.name()).0).is_some_and(Provider::is_their_own);
+    let provider = find(&split_spec(model.name()).0);
+    let is_theirs = provider.is_some_and(Provider::is_their_own);
     let text = FILLS.repeat(if is_theirs { LINES } else { 0 }) + ASKS;
     let asks = Message::new(Role::User, text).showing(&[black()]);
     let turn = Turn {
@@ -40,7 +41,11 @@ pub async fn ping(model: &dyn Model) -> Result<Word, ModelError> {
     let text: String = model.stream(turn).try_collect().await?;
     let text: String = text.trim().chars().take(20).collect();
     if text.is_empty() {
-        return Err(ModelError::other("no text returned within the 20-token ping limit"));
+        let nothing = ModelError::other("no text returned within the 20-token ping limit");
+        return Err(match provider {
+            Some(provider) => nothing.means(Trouble::NoWords { of: provider.name }),
+            None => nothing,
+        });
     }
     let until = |at: Option<Instant>| at.unwrap_or_else(Instant::now) - timing.started;
     Ok(Word {
