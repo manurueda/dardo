@@ -548,6 +548,32 @@ mod tests {
         }
     }
 
+    /// They type "stop" when it is at the second part, and then that. After anything else in
+    /// between it is about nothing.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn go_on_is_about_a_list_of_its_own_right_after_a_stop() {
+        for (between, reply, done) in [
+            (None, "press space\ntick\nDONE Both.", &[0, 1, 1, 2][..]),
+            (Some("next tab"), "DONE", &[0, 1]),
+        ] {
+            let begins = "plan \"Read the mail\" \"Write it down\"\npress tab\ntick\nshow 9000";
+            let (world, model) = world("drive", [begins, reply]);
+            let typed = ["read the mail and write it down", "stop"].into_iter();
+            for words in typed.chain(between).chain(["go on"]) {
+                world.say("input.text.append", json!({"text": words})).await;
+                sleep(Duration::from_secs(2)).await;
+            }
+            assert_eq!(model.turns(), 2, "{between:?}");
+            let told = model.prompt(1);
+            let list = "They stopped this in the middle, and want you to go on with it. They had asked: \"read the \
+                        mail and write it down\". 1 of 2 are over. Next: \"Write it down\".";
+            assert_eq!(told.contains(list), between.is_none(), "{told}");
+            let lists = world.app.heard("plan.updated");
+            let seen: Vec<u64> = lists.iter().map(|list| list["done"].as_u64().unwrap()).collect();
+            assert_eq!(seen, done, "none of them is empty: {lists:?}");
+        }
+    }
+
     /// They type something else while it is at the list. The model reads that the rest of it
     /// comes after that, and how.
     #[tokio::test(flavor = "local", start_paused = true)]

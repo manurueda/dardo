@@ -15,7 +15,7 @@ async fn how_a_job_ended_is_no_reason_to_go_on_after_a_stop() {
                     call.hear(speech(1500)).await;
                     if !by_voice {
                         call.live.stop();
-                        call.world.desk.stop().await;
+                        call.world.desk.stop(false).await;
                     }
                     call.hear(quiet(3000)).await;
                     assert_eq!(call.model.turns(), 1, "{takes} {by_voice}");

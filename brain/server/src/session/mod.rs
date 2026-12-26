@@ -329,10 +329,12 @@ impl Session {
 
     /// Everything that works for the user ends. Live goes on listening.
     async fn stop(&self, how: End) {
+        // Before Live hears of it, and is at work no longer.
+        let was_at_work = self.is_at_work();
         self.place.traces.stopped(how, &Trace::default());
         self.talk.cancel();
         self.live.halt();
-        self.place.halt("the user stopped it").await;
+        self.place.halt("the user stopped it", was_at_work).await;
     }
 
     async fn answer(&self, input: InputTextAppend) -> Result<(), Refusal> {

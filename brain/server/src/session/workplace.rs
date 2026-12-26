@@ -314,11 +314,12 @@ impl Workplace {
         self.client.did(Last::said(self.clock.now()));
     }
 
-    /// Stop whatever acts, and wait until it has let go of everything.
-    pub async fn halt(&self, why: &'static str) {
+    /// Stop whatever acts, and wait until it has let go of everything. `was_at_work`:
+    /// somebody was, also when nothing acts just now, as between two lines of a conversation.
+    pub async fn halt(&self, why: &'static str, was_at_work: bool) {
         self.screen.hold.stopped(self.clock.now());
         self.client.app_questions.end();
-        let stops = self.floor.is_busy();
+        let stops = self.floor.is_busy() || was_at_work;
         self.floor.clear(why).await;
         self.client.rest(if stops { Label::Paused } else { Label::Listening });
     }

@@ -87,7 +87,7 @@ impl Chats {
         chats.ticks();
         meanwhile.iter().for_each(|words| chats.desk.tell(heard(words, true)));
         let mut since = chats.desk.since_their_yes();
-        chats.desk.tell(News::Plan(Plan::default()));
+        chats.desk.tell(News::Stopped);
         chats.desk.tell(heard(then, false));
         since.said += &format!("\n{then}");
         chats.list.borrow_mut().hears(&since);
@@ -445,7 +445,7 @@ async fn without_a_yes_each_message_asks_by_itself() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn the_model_hears_when_they_said_nothing_to_it() {
     let chats = Chats::quiet().await;
-    let stops = chats.world.place.halt("they typed something else");
+    let stops = chats.world.place.halt("they typed something else", false);
     assert_eq!(chats.asks_while(stops).await, Err(NO_ANSWER.into()));
 }
 
@@ -464,6 +464,24 @@ async fn what_was_broken_off_goes_on_by_the_same_yes_after_a_look() {
     chats.ticks();
     assert!(chats.sends_to("Ada").await.ends_with("(ok)"));
     assert_eq!(chats.questions(), [ASKS]);
+}
+
+/// They still see the list after a stop, and only thank for it. The model sends the next one all the
+/// same.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_list_that_was_stopped_stays_where_they_see_it_and_their_yes_ends() {
+    let chats = Chats::agreed().await;
+    assert!(chats.sends_to("Nora").await.ends_with("(ok)"));
+    chats.ticks();
+    let shown = || chats.world.app.heard("plan.updated").len();
+    let before = shown();
+    chats.desk.tell(News::Stopped);
+    chats.desk.tell(heard("thanks", false));
+    chats.world.app.says_yes.set(true);
+    chats.writes_to("Theo").await; // It has to look whose chat that is.
+    assert!(chats.sends_to("Theo").await.contains("(ok"));
+    assert_eq!(chats.questions(), [ASKS, "Send the message to “Theo”?"]);
+    assert_eq!(shown(), before);
 }
 
 /// Their yes does not come back with the list, whatever they want now.

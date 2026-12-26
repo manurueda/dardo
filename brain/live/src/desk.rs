@@ -52,6 +52,9 @@ pub enum News {
     /// What it is going to do for a longer request, and what of that is done.
     /// It takes the place of the one before.
     Plan(Plan),
+    /// They stopped the work in the middle of that. They still see the list as it was, but a
+    /// yes that they said to its messages is over.
+    Stopped,
     /// What the model answers, from the start of its reply. It goes on while
     /// it is not complete.
     Answers { words: String, complete: bool },
@@ -226,8 +229,9 @@ pub trait Desk {
     /// more. The error says why they cannot, for the model.
     fn shortcut(&self, says: &str, means: Option<&str>) -> Result<(), String>;
 
-    /// Stop everything that works for the user.
-    fn stop(&self) -> LocalBoxFuture<'_, ()>;
+    /// Stop everything that works for the user. `was_at_work`: the conversation was, also when
+    /// it had no line under way just then. So they see that it was stopped.
+    fn stop(&self, was_at_work: bool) -> LocalBoxFuture<'_, ()>;
 
     /// The user wants something now: whoever acts stops for that, and has let go
     /// when this ends. A note for the model: of what they had asked for elsewhere.

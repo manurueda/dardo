@@ -348,7 +348,7 @@ mod tests {
         desk.tell(News::Talking(false));
         desk.tell(heard("Cancela", true));
         let cancel = desk.cancel("Cancela", false).unwrap();
-        desk.stop().await;
+        desk.stop(false).await;
         world.app.fails.borrow_mut().push_back("nothing_to_cancel");
         let ordered = cancel.run.await;
         desk.note(Note::Ordered(&ordered));
@@ -563,7 +563,7 @@ mod tests {
         desk.note(Note::Answered(&given("On it.")));
         desk.tell(heard("What time is it?", true));
         desk.tell(heard("Stop.", true));
-        desk.stop().await;
+        desk.stop(false).await;
         after(1).await;
         let mut ended = ended(&world);
         ended.sort_by_key(|(said, _)| said.clone());

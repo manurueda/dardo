@@ -66,8 +66,9 @@ pub enum Command {
     /// The user says that for something longer from now on, or not any more.
     Shortcut { says: String, means: Option<String> },
     /// The user sees these parts of what they asked for, as a list. Without any, a
-    /// procedure that was broken off goes on.
-    Plan(Vec<String>),
+    /// procedure that was broken off goes on. `title`: what all of it is about. Empty: it does
+    /// not say.
+    Plan { title: String, steps: Vec<String> },
     /// That part ended so: the next one, when none is named.
     Ends(Option<String>, End),
     /// To several people, each with who gets it first. The user sees all of them, and says
@@ -130,8 +131,9 @@ impl Command {
                 let means = all.next();
                 Ok(Command::Shortcut { says, means })
             }
-            "plan" if rest.is_empty() => Ok(Command::Plan(vec![])),
-            "plan" if rest.starts_with('"') => parts(rest).map(Command::Plan),
+            "plan" if rest.is_empty() => Ok(untitled(vec![])),
+            "plan" if rest.starts_with('"') => parts(rest).map(untitled),
+            "plan" => titled(rest)?,
             "messages" if rest.starts_with('"') => parts(rest).map(Command::Messages),
             "paid" if rest.is_empty() => Ok(Command::Paid { why_not: None }),
             "not" if rest.starts_with("paid \"") => {
@@ -206,6 +208,29 @@ fn parts(rest: &str) -> Result<Vec<String>, String> {
         true => Err(NEEDS_TEXT.into()),
         false => Ok(parts),
     }
+}
+
+/// A list that does not say what it is about.
+fn untitled(steps: Vec<String>) -> Command {
+    Command::Plan {
+        title: String::new(),
+        steps,
+    }
+}
+
+/// `about "title" "part" "part"`. `None`: this is no such line.
+fn titled(rest: &str) -> Option<Result<Command, String>> {
+    let texts = rest.strip_prefix("about")?.trim_start();
+    if !texts.starts_with('"') {
+        return None;
+    }
+    let mut texts = all_said(texts).into_iter();
+    let title = texts.next().unwrap_or_default();
+    let steps: Vec<String> = texts.collect();
+    Some(match steps.iter().all(|step| step.trim().is_empty()) {
+        true => Err(NEEDS_TEXT.into()),
+        false => Ok(Command::Plan { title, steps }),
+    })
 }
 
 /// The part of the list that a line is about, and what the line says of it: `12
@@ -386,12 +411,12 @@ impl<'a> Doer<'a> {
                 self.tools.forget(what.as_deref()).await
             }
             Command::Shortcut { says, means } => self.tools.shortcut(says, means.as_deref()).map(|()| "ok".into()),
-            Command::Plan(steps) => {
+            Command::Plan { title, steps } => {
                 if self.tools.has_unsent() {
                     // As for messages.
                     self.turn = None;
                 }
-                match self.tools.plan(steps).await {
+                match self.tools.plan(title, steps).await {
                     Ok(told) => return self.did_to_the_list(line, "plan", told),
                     Err(why) => Err(why),
                 }
@@ -545,6 +570,10 @@ mod tests {
             at: at.map(str::to_owned),
             what: what.into(),
         };
+        let plan = |title: &str, steps: &[&str]| Command::Plan {
+            title: title.into(),
+            steps: steps.iter().map(|&step| step.into()).collect(),
+        };
         for (line, command) in [
             ("click 640 212", Command::Act("click 640 212".into())),
             ("- `click 640 212`", Command::Act("click 640 212`".into())),
@@ -617,11 +646,13 @@ mod tests {
                     means: None,
                 },
             ),
+            ("plan \"Find it\" \"Send it\"", plan("", &["Find it", "Send it"])),
+            ("plan", plan("", &[])),
             (
-                "plan \"Find it\" \"Send it\"",
-                Command::Plan(vec!["Find it".into(), "Send it".into()]),
+                "plan about \"Closing the shop\" \"1. Lock the back door\"",
+                plan("Closing the shop", &["1. Lock the back door"]),
             ),
-            ("plan", Command::Plan(vec![])),
+            ("plan \"about\" \"b\"", plan("", &["about", "b"])),
             (
                 "messages \"Nora: her post\" \"Theo: his photo\"",
                 Command::Messages(vec!["Nora: her post".into(), "Theo: his photo".into()]),
@@ -661,6 +692,8 @@ mod tests {
             "cancel the order first",
             "choose the one that you like",
             "plan the trip with her",
+            "plan about the trip",
+            "plan about",
             "messages are in the other tab",
             "shortcut keys are in the menu",
             "remember to water the plants",
@@ -689,6 +722,9 @@ mod tests {
             ("forget \"\"", "it needs text in quotes"),
             ("skip 12", "it needs text in quotes"),
             ("plan \"Find it", "it needs text in quotes"),
+            ("plan about \"x\"", "it needs text in quotes"),
+            ("plan about \"x\" \"\"", "it needs text in quotes"),
+            ("plan about \"x\" \"Find it", "it needs text in quotes"),
             ("messages \"Nora: her post", "it needs text in quotes"),
             ("not paid \"\"", "it needs text in quotes"),
             ("theirs 214 498", "it needs text in quotes"),

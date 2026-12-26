@@ -110,6 +110,43 @@ async fn the_app_shows_the_conversation() {
     assert_eq!(app.heard("plan.updated"), plans);
 }
 
+/// The names only once they said yes to the messages, and not of what came on the list later.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_app_hears_what_a_list_is_about_and_who_gets_its_messages() {
+    let (world, live) = world(json!({}), config());
+    let desk = desk(&world, &live).await;
+    let to = ["Nora: her talk", "Theo Lind: a photo: the bridge"].map(String::from);
+    let asked_about = Plan::of_messages(&to).unwrap().unsent();
+    let mut agreed = Plan {
+        title: "The evening".into(),
+        waits: false,
+        is_agreed: true,
+        ..asked_about.clone()
+    };
+    agreed.end(None, dardo_live::End::Done).unwrap();
+    agreed.steps.push(Step {
+        says: "3. Ada: her post".into(),
+        is_added: true,
+        end: None,
+    });
+    for plan in [asked_about, agreed] {
+        desk.tell(News::Plan(plan));
+    }
+    sleep(Duration::from_millis(1)).await;
+    let (nora, theo) = ("1. Nora: her talk", "2. Theo Lind: a photo: the bridge");
+    let plans = [
+        json!({"steps": [nora, theo], "done": 0, "waits": true}),
+        json!({
+            "title": "The evening",
+            "steps": [nora, theo, "3. Ada: her post"],
+            "done": 1,
+            "added": [2],
+            "to": [{"step": 0, "name": "Nora"}, {"step": 1, "name": "Theo Lind"}],
+        }),
+    ];
+    assert_eq!(world.app.heard("plan.updated"), plans);
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn the_app_plays_the_models_voice() {
     let (world, live) = world(json!({}), config());
@@ -455,7 +492,7 @@ async fn what_an_app_asks_is_for_whoever_ran_the_last_line() {
     world.place.board.end(task, Ending::Done);
     desk.begins();
     act("press cmd+w").await;
-    desk.stop().await;
+    desk.stop(false).await;
     assert_eq!(the_app_asks(Some("Save it?")).await, None, "they said stop");
     world.app.show_screen();
     desk.begins();
@@ -1350,7 +1387,7 @@ async fn what_it_handed_over_ends_with_a_stop_or_with_the_conversation() {
         sleep(Duration::from_secs(1)).await;
         match says_stop {
             true => {
-                desk.stop().await;
+                desk.stop(false).await;
                 assert!(job.ended.await.starts_with("stopped"));
             }
             false => drop(job),

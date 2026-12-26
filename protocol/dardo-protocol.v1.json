@@ -512,12 +512,16 @@
                     "description": "The parts that nobody does, and why. It can be one whose turn has not come. Left out when there are none."},
         "failed": {"type": "array", "items": {"$ref": "#/$defs/StepWhy"}, "minItems": 1, "maxItems": 40,
                    "description": "The parts that did not work, and what was tried. The agent went on with the others. Left out when there are none."},
+        "to": {"type": "array", "items": {"$ref": "#/$defs/StepTo"}, "minItems": 1, "maxItems": 40,
+               "description": "The parts that are a message for somebody, and who gets it, once the user has said yes to them, and also when they are over. Where there is no room for the message, a client says only who gets it. Left out when there are none."},
         "waits": {"type": "boolean", "description": "true: the next part waits for a word of the user, who was asked something in words. While a line waits for their yes, confirm.request says so, and not this. Absent or false: it does not."}
       },
       "examples": [{"steps": ["Find the invoice", "Copy the total", "Write it to Ana"], "done": 1},
                    {"steps": ["Write to Ana", "Book the court"], "done": 0, "added": [1]},
                    {"steps": ["1. Lock the back door", "2. Count the till", "3. Write the total down", "4. Turn the lights off"], "done": 2,
-                    "skipped": [{"step": 3, "why": "you said no"}], "failed": [{"step": 1, "why": "the drawer does not open"}], "waits": true}]
+                    "skipped": [{"step": 3, "why": "you said no"}], "failed": [{"step": 1, "why": "the drawer does not open"}], "waits": true},
+                   {"steps": ["1. Nora: See you on Friday", "2. Theo: I have your book", "3. Ada: My train is late", "Book the court"], "done": 1, "added": [3],
+                    "to": [{"step": 0, "name": "Nora"}, {"step": 1, "name": "Theo"}, {"step": 2, "name": "Ada"}]}]
     },
     "StepWhy": {
       "description": "A part of a list by its place in `steps`, from 0, and a few words for the user. Without why nobody has said it.",
@@ -525,6 +529,14 @@
       "properties": {
         "step": {"type": "integer", "minimum": 0, "maximum": 39},
         "why": {"type": "string", "minLength": 1, "maxLength": 80}
+      }
+    },
+    "StepTo": {
+      "description": "A part of a list by its place in `steps`, from 0, and the name of who gets its message.",
+      "type": "object", "required": ["step", "name"], "additionalProperties": false,
+      "properties": {
+        "step": {"type": "integer", "minimum": 0, "maximum": 39},
+        "name": {"type": "string", "minLength": 1, "maxLength": 80}
       }
     },
     "ClockReport": {
