@@ -14,6 +14,10 @@ pub type Id = u32;
 #[derive(Debug, Clone, PartialEq)]
 pub struct Entry {
     pub id: Id,
+    /// The numbers under which the Director wrote parts of it down, when one hand
+    /// does all of it. Then only these count for the Director, and `id` may be one
+    /// of them. Empty: its own number counts.
+    pub also: Vec<Id>,
     pub by: By,
     pub what: What,
     /// The numbers of the sentences that it comes from.
@@ -109,6 +113,7 @@ impl Entry {
     pub fn new(id: Id, what: What) -> Entry {
         Entry {
             id,
+            also: vec![],
             by: By::Voice,
             what,
             from: vec![],
