@@ -60,8 +60,13 @@ impl Life {
 
     /// When nothing has begun, the first hand may have an answer to all of it by now.
     pub fn finish(&mut self) {
+        if !self.talks {
+            return;
+        }
         let is_free = self.hands[0].1.is_empty() && !self.list.has_begun();
-        if is_free && !self.list.heard().is_empty() && self.dice.roll(2) == 0 {
+        // Else they only made a sound, or said nothing after all.
+        let has_words = self.said > self.finished && !self.list.heard().is_empty();
+        if is_free && has_words && self.dice.roll(2) == 0 {
             return self.goes_whole();
         }
         self.notes("they have finished".into());

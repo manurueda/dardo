@@ -2,6 +2,7 @@
 
 use std::rc::Weak;
 
+use dardo_gate::early::of_words;
 use dardo_kernel::noted::Kept;
 use dardo_undo::{Became, Stays, Taken, Thing};
 
@@ -274,7 +275,7 @@ async fn whoever_is_told_finds_the_list_free() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn nothing_goes_on_once_nobody_has_the_keeper() {
     let pool = Rc::new(Pool::default());
-    let keeper = Keeper::new(Helpers::default(), pool.clone(), Rc::new(NoNotes), allows);
+    let keeper = Keeper::new(Helpers::default(), pool.clone(), Rc::new(NoNotes), of_words);
     let mut events = keeper.follow();
     an_order(&keeper, 1, 7);
     let hand: Rc<dyn Work> = keeper.clone();

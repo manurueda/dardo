@@ -72,10 +72,20 @@ impl Life {
                 let waits = |entry: &Entry| entry.what == What::Send(id) && matches!(entry.state, State::Ready(_));
                 let is_sent_apart = hand != Hand::Writer && self.list.entries().iter().any(waits);
                 self.holds(!is_sent_apart, "a text comes without its sending")?;
+                self.holds(!self.is_unwritten(at, id), "it is sent before it is written")?;
             }
             self.takes(at, id, !undoes.is_empty());
         }
         Ok(())
+    }
+
+    /// It sends a text that is not over, and that this hand does not have as well.
+    fn is_unwritten(&self, at: usize, id: Id) -> bool {
+        let Some(What::Send(text)) = self.list.get(id).map(|entry| &entry.what) else {
+            return false;
+        };
+        let is_open = self.list.get(*text).is_some_and(|text| text.state.is_open());
+        is_open && !self.hands[at].1.iter().any(|has| has.id == *text)
     }
 
     pub fn takes(&mut self, at: usize, id: Id, puts_back: bool) {

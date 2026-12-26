@@ -63,7 +63,7 @@ pub struct Question {
 
 impl Keeper {
     /// `allows`: what the gate says to a step of what they said
-    /// (`dardo_gate::early::of_words`).
+    /// (`dardo_gate::early::of_words`). Only inside a `LocalSet`, like each [`Job`].
     pub fn new(
         helpers: Helpers,
         scouts: Rc<dyn Scouts>,
@@ -92,6 +92,8 @@ impl Keeper {
         self.tell(&events);
     }
 
+    /// To whoever follows it, counts, looks things up or waits. Also when there is no
+    /// event: one more sentence is none, and the Director has to be asked.
     fn tell(&self, events: &[Event]) {
         let talks = self.list.borrow().is_talking();
         let was_silent = self.silent.get().is_some();

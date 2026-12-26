@@ -57,10 +57,19 @@ impl List {
     /// A line of it has ended. One that was under way when they stopped it can come
     /// after that.
     pub fn did(&mut self, id: Id, line: LineId) -> Vec<Event> {
-        one(&mut self.entries, id).map_or(vec![], |entry| {
-            entry.ran.push(line);
-            vec![Event::Ran(id, line)]
-        })
+        let Some(entry) = one(&mut self.entries, id) else {
+            return vec![];
+        };
+        entry.ran.push(line);
+        let mut events = vec![Event::Ran(id, line)];
+        // They want something else of it by now, and this was not for that.
+        let is_another = self.stopped.contains_key(&id) && matches!(entry.state, State::Now | State::Ready(_));
+        if is_another && goes_back_first(entry) {
+            self.again.insert(id);
+            entry.state = State::Undoing;
+            events.push(Event::Is(id));
+        }
+        events
     }
 
     /// Its hand has it no longer.
@@ -103,10 +112,13 @@ impl List {
             (Ended::Failed(why), None) => State::Failed(why),
             (Ended::Asks(question), None) => State::Asks(question),
             (Ended::Wrote(words), None) => {
-                entry.what = What::Text {
-                    to: "here".into(),
-                    text: Text::composed(words, self.tongue),
-                };
+                // Without the writer whoever does it hears of it once more, as it was.
+                if self.helpers.writer {
+                    entry.what = What::Text {
+                        to: "here".into(),
+                        text: Text::composed(words, self.tongue),
+                    };
+                }
                 State::Ready(Hold::SaidSo)
             }
             (Ended::Waits(hold), None) => {
@@ -262,16 +274,22 @@ impl List {
     /// Whether nothing before it has to end first, but what the same hand does
     /// `with` it. What may begin early waits neither for what may not nor for what
     /// somebody looks up or writes beside it. A text is written where the steps
-    /// before it lead, so it waits for those. What the writer has to do waits for a
-    /// text before it, so nobody who sends that waits for the writer.
+    /// before it lead, so it waits for those, and its sending waits for it, also when
+    /// it is of the order before.
     fn is_free(&self, entry: &Entry, with: &[Id]) -> bool {
         let overtakes = entry.state == State::Now && !matches!(entry.what, What::Text { .. });
-        let goes_along = matches!(entry.what, What::Send(text) if with.contains(&text)) && !self.is_the_writers(entry);
-        let before = entry.after.iter().filter(|id| !with.contains(id));
+        let text = match &entry.what {
+            What::Send(text) => Some(text),
+            _ => None,
+        };
+        let goes_along = text.is_some_and(|text| with.contains(text)) && !self.is_the_writers(entry);
+        let before = entry.after.iter().chain(text).filter(|id| !with.contains(id));
         before.filter_map(|id| self.get(*id)).all(|before| {
             let is_beside = matches!(before.what, What::Find(_) | What::Text { .. });
             match before.state {
-                _ if before.by != By::Voice || goes_along && self.is_the_writers(before) => true,
+                _ if before.by != By::Voice => true,
+                // The writer in turn waits for the text that goes out here.
+                _ if goes_along && self.is_the_writers(before) => true,
                 State::Ready(_) => overtakes,
                 State::Now | State::Taken(_) | State::Asks(_) | State::Undoing => overtakes && is_beside,
                 _ => true,
