@@ -1189,6 +1189,22 @@ async fn a_long_reply_goes_on_the_card_too() {
     assert!(runner.turned().asks(), "no model wrote the card");
 }
 
+/// Its card would end the run if it had to wait, and nobody wrote that.
+#[tokio::test(start_paused = true)]
+async fn what_comes_behind_a_long_reply_runs_while_they_talk_too() {
+    let world = World::new(Settings {
+        draw: true,
+        ..settings()
+    });
+    world.user.still_talks.set(true);
+    let long = format!("say \"{}\"", "word ".repeat(30));
+    let log = on(&world, &[&*long, "open \"Notes\""]).await;
+    assert!(log.iter().all(|line| line.contains("(ok")), "{log:?}");
+    let ran = world.hands.ran();
+    assert!(ran.iter().any(|line| line.starts_with("answer")), "{ran:?}");
+    assert!(ran.iter().any(|line| line == "open \"Notes\""), "{ran:?}");
+}
+
 #[tokio::test(start_paused = true)]
 async fn pointing_at_an_element_uses_its_place() {
     let world = World::new(settings());
