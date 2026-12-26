@@ -405,7 +405,7 @@ mod tests {
     async fn what_happens_to_the_connection_after_its_end_is_nobodys() {
         for (answer, reply) in [
             (unended(&[text(&["wait 1"])]), Ok("wait 1")),
-            (unended(&[text(&["wait 1"])]).breaks(), Ok("wait 1")),
+            (unended(&[text(&["wait 1"])]).breaks_off(), Ok("wait 1")),
             // Google writes nothing else at the end.
             (
                 events(&[json!({"candidates": [{"content": {"parts": [{"text": "click 640 4"}]}}]})]),

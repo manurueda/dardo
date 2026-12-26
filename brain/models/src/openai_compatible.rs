@@ -380,8 +380,8 @@ mod tests {
             unended(&[line(), usage()]),
             unended(&[line(), usage(), cost]),
             // Whatever happens to the connection then.
-            unended(&[ends("wait 1", json!("stop"))]).breaks(),
-            unended(&[line(), usage()]).breaks(),
+            unended(&[ends("wait 1", json!("stop"))]).breaks_off(),
+            unended(&[line(), usage()]).breaks_off(),
         ] {
             let (server, timing) = (StubServer::start([answer]), StreamTiming::start());
             let reply = reply_to(&*at(&server), "go", &[], &timing).await;

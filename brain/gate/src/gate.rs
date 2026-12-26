@@ -11,6 +11,7 @@ use dardo_kernel::{Decider, Frame, Platform};
 use dardo_lines::apps::is_terminal_by_name;
 use dardo_lines::{Command, Element, Hold, Verb};
 use dardo_protocol::Payment;
+use dardo_text::tongue::Tongue;
 use futures_util::future::{LocalBoxFuture, ready};
 
 use crate::asked_for::{AskedFor, Objection};
@@ -23,6 +24,7 @@ use crate::keys::{Held, MODIFIER_KEYS, reported_name};
 use crate::payment::paid_by;
 use crate::reply::Reply;
 use crate::rules::Rules;
+use crate::said_no::{NOBODY_ANSWERED, NOT_CONFIRMED, STOPPED};
 use crate::shop::is_the_same_shop;
 use crate::still::is_still;
 use crate::typed_line::is_a_sentence;
@@ -73,6 +75,8 @@ pub struct Ask {
     ///
     /// [`says_to_pay`]: crate::says_to_pay
     pub pays: Option<String>,
+    /// What `summary` and `pays` are told in.
+    pub told_in: Tongue,
     /// What the page says of that money. It is there whenever `pays` is.
     pub payment: Option<Payment>,
     /// Nothing when nobody knows it. A command that they read there can do anything.
@@ -350,14 +354,14 @@ impl Gate {
             verdict.moved = then.moved;
             let (action, answer) = match (reply, question.by_itself) {
                 (Reply::Yes | Reply::YesToAll(_), false) => (Action::Allow, " (confirmed by user)"),
-                (Reply::No, false) => (Action::Deny, " (not confirmed)"),
+                (Reply::No, false) => (Action::Deny, NOT_CONFIRMED),
                 (Reply::Yes | Reply::YesToAll(_), true) => (Action::Allow, " (not stopped by the user)"),
-                (Reply::No, true) => (Action::Deny, " (stopped by the user)"),
+                (Reply::No, true) => (Action::Deny, STOPPED),
                 (Reply::Else(words), _) => {
                     verdict.instead = Some(words);
                     (Action::Deny, " (the user said something else)")
                 }
-                (Reply::Nothing, _) => (Action::Deny, " (nobody answered)"),
+                (Reply::Nothing, _) => (Action::Deny, NOBODY_ANSWERED),
                 // The page has gone on, and nobody can say that they paid nothing.
                 (Reply::Gone, _) if self.user.asked_for().may_be_paid() => return verdict.unasked(GONE_ON),
                 (Reply::Gone, _) => {
@@ -712,6 +716,7 @@ impl Gate {
             held: self.keyboard.held(),
             by_itself,
             pays: pays_again,
+            told_in: tongue,
             payment: costs.then(payment),
             does: does.filter(|_| runs.is_none()).cloned().unwrap_or_default(),
             on: verdict.target.clone(),

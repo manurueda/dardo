@@ -323,7 +323,7 @@ mod tests {
         ] {
             let half = body(&[piece]);
             // The body ends well, or in the middle, or before the first word.
-            for answer in [half.clone(), half.breaks(), body(&[])] {
+            for answer in [half.clone(), half.breaks_off(), body(&[])] {
                 let server = StubServer::start([answer]);
                 let model = made(spec, server.url("/v1"), &[(key, "k")]);
                 let e = reply_to(&*model, "go", &[], &StreamTiming::start()).await.unwrap_err();

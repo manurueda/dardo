@@ -337,8 +337,9 @@ for, and goes by none of it.
   nothing goes on and they make a pause, and ticks what they try (`Did`).
 - **"Report this"** makes an issue for GitHub of the last failure that they were
   told (`report.rs` in `mac/app`), with the size of the screen and of its last
-  picture, and without names, addresses or anything that was written. It opens in
-  their browser, and they send it themselves. When nothing failed, there is none.
+  picture, and without names in quotes, addresses or anything that was written. It
+  opens in their browser, and they send it themselves. When nothing failed, there
+  is none.
 
 ## Crates
 
@@ -403,13 +404,14 @@ touches the system decides nothing and is thin, because no test sees it.
 **Said once.** A rule, a sentence to the user and a name have one place.
 
 **They speak one language and may read another.** What answers them is in the one
-they speak (`Tongue`). Where they chose to read English or Spanish and speak another one
-that comes first on their computer, it is in the one they read, and only what they can say
-is in the one they speak. What comes by itself, and every window, is in the one they
-chose or else that of their computer (`Written`): `View::shown_in`. Its words are whole
-sentences in `brain/language/texts`, and what has a gap in it takes that by name. No
-language is named in the code: which there are is read from that folder, and how one of
-them quotes, counts, writes a list or a day is in its file.
+they speak (`Tongue`). Where they chose to read English and speak another one that comes
+first on their computer, it is in English, and only what they can say is in the one they
+speak. Whoever chose any other to read says the words of that, too. A question says which one
+it is in, and what stands beside it is in the same (`beside`). What comes by itself, and
+every window, is in the one they chose or else that of their computer (`Written`):
+`View::shown_in`. Its words are whole sentences in `brain/language/texts`, and what has a gap
+in it takes that by name. No language is named in the code: which there are is read from that
+folder, and how one of them quotes, counts, writes a list or a day is in its file.
 [How to add one](docs/languages.md).
 
 **What went wrong is a value on its way up**, such as `Lost` of the microphone or `Why` of a

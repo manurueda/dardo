@@ -9,10 +9,12 @@ use std::time::Duration;
 
 use dardo_gate::{
     Action, Ask, AskedFor, Asks, Confirm, Effect, Effects, Gate, Keyboard, Landing, May, Reply, Settings, Verdict,
+    who_said_no,
 };
 use dardo_kernel::config::RiskCheck;
 use dardo_kernel::testing::ScriptedDecider;
 use dardo_kernel::{Decider, Platform};
+use dardo_language::ENGLISH;
 use dardo_lines::testing::{element, line, line_on};
 use dardo_lines::{Area, Command, Element, Hold, itself};
 use dardo_protocol::brain::AxElement;
@@ -1428,8 +1430,11 @@ async fn who_wants_to_be_asked_is_asked_about_a_text_too() {
 #[tokio::test]
 async fn it_is_told_what_they_said_instead_and_that_nobody_answered() {
     let mut desk = desk();
-    for asks in [Asks::First, Asks::Announces] {
+    for (asks, who) in [(Asks::First, "you said no"), (Asks::Announces, "you stopped it")] {
         desk.settings.asks = asks;
+        desk.user.says.replace(Some(Reply::No));
+        let said = desk.run(&["press cmd+q"]).await.remove(0);
+        assert_eq!(who_said_no(&said.reason, &ENGLISH.orders.why), Some(who), "{said:?}");
         for (says, ends, instead) in [
             (Reply::Else("how much?".into()), "something else)", Some("how much?")),
             (Reply::Nothing, "(nobody answered)", None),
@@ -1759,6 +1764,37 @@ async fn what_only_the_window_shows_is_looked_for_again_after_the_yes() {
     assert_eq!(verdict.action, Action::Allow);
     let asked = [less, nothing].map(|it| format!("asked: ¿{it}? Di «sí, paga»"));
     assert_eq!(desk.heard()[1..], asked);
+}
+
+/// No address of the browser shows in full screen, and a page can call a field of its own as the browser calls that one.
+#[tokio::test]
+async fn a_page_does_not_say_who_gets_the_money() {
+    let text = |words: &str, x: i64| Element {
+        value: words.into(),
+        area: Area { x, y: 50, w: 40, h: 10 },
+        ..element("AXStaticText", "")
+    };
+    let address = |host: &str, is_in_a_page| Element {
+        value: host.into(),
+        is_in_a_page,
+        ..element("AXTextField", "Address and search bar")
+    };
+    let of_the_page = address("tostado.example", true);
+    let of_the_browser = address("molido.example", false);
+    for (fields, asked) in [
+        (vec![of_the_page.clone()], "asked: ¿Pago 18,40 €? Di «sí, paga»"),
+        (
+            vec![of_the_browser, of_the_page],
+            "asked: ¿Pago 18,40 € a «molido.example»? Di «sí, paga»",
+        ),
+    ] {
+        let page = vec![element("AXButton", "Pagar"), text("Total", 0), text("18,40 €", 80)];
+        let desk = desk();
+        desk.user.windows.replace([Some([fields, page].concat())].into());
+        let gate = desk.gate_for("paga la factura");
+        judged(&gate, "", "click 5 5", Some(&button("Pagar"))).await;
+        assert_eq!(desk.heard()[1..], [asked]);
+    }
 }
 
 /// They have "Pay" turned on. A price that goes up every few seconds would be let go by whoever looks away.

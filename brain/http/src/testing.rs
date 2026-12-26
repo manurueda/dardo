@@ -61,8 +61,8 @@ impl Answer {
         self
     }
 
-    /// The connection breaks behind the body, which was to go on.
-    pub fn breaks(mut self) -> Answer {
+    /// The connection is gone before the end of the body.
+    pub fn breaks_off(mut self) -> Answer {
         self.last = Last::Break;
         self
     }
