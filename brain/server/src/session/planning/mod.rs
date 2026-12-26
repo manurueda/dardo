@@ -149,7 +149,7 @@ impl Planning {
             };
             // "Paused" says that something was stopped.
             let rests = place.client.wire.label();
-            match cancel.run(place, turn).await {
+            match cancel.run(place, turn, &Asked::default(), None).await {
                 Ordered::Unknown { tried, .. } => {
                     let wanted = Wanted {
                         tried,
