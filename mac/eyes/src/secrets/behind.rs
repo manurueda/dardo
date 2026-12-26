@@ -15,7 +15,7 @@ use crate::closed::{left_of, shows_something};
 const AGAIN: Duration = Duration::from_secs(1);
 /// So often is an app looked through after a change in its windows: what it says of a page can come later than the page.
 const LOOKS: usize = 5;
-/// More than all that somebody has open.
+/// So many are kept. Whoever has no window now goes first.
 const MOST: usize = 64;
 
 /// A field in a window: it goes where that goes.
@@ -58,10 +58,10 @@ impl Placed {
     }
 }
 
-/// What came of a look through an app behind, which found `with_dots`. `look`: nothing of it when the app hangs.
+/// Looks through an app behind. `look` finds the fields with dots.
 pub(super) fn look(app: &Handle, desk: &dyn Desk, shown: &Shown, look: impl FnOnce(&Handle) -> Vec<Rect>) -> Found {
     let pid = app.pid();
-    // Asked for by itself: a look keeps others from asking the app in front.
+    // One question first: all of them would take long when it hangs, and the app in front waits for its turn.
     if let Some(Err(Unanswered::NoReply)) = app.ask(&["AXRole"]).first() {
         return Found::Behind(pid, None);
     }
@@ -126,12 +126,13 @@ impl Behind {
         }
     }
 
-    /// `None`: it did not say, and what was known still counts.
+    /// `None`: it did not say. What was known still counts, and that was no look.
     pub fn saw(&mut self, app: i32, fields: Option<Vec<Placed>>) {
         let before = self.forget(app);
         let looks = before.as_ref().map_or(LOOKS, |before| before.looks);
+        let looks = looks.saturating_sub(usize::from(fields.is_some()));
         let fields = fields.or(before.map(|before| before.fields));
-        self.keep(app, fields.unwrap_or_default(), looks.saturating_sub(1));
+        self.keep(app, fields.unwrap_or_default(), looks);
     }
 
     fn forget(&mut self, app: i32) -> Option<Known> {
@@ -141,8 +142,11 @@ impl Behind {
 
     fn keep(&mut self, app: i32, fields: Vec<Placed>, looks: usize) {
         self.known.push(Known { app, fields, looks });
-        let too_many = self.known.len().saturating_sub(MOST);
-        self.known.drain(..too_many);
+        if self.known.len() > MOST {
+            let is_there = |known: &Known| self.windows.iter().any(|window| window.pid == known.app);
+            let gone = self.known.iter().position(|known| !is_there(known));
+            self.known.remove(gone.unwrap_or(0));
+        }
     }
 
     /// Those of the app in front, for when it is behind another. `is_whole`: it was looked through.
@@ -343,7 +347,7 @@ mod tests {
             change.into_iter().for_each(|place| behind.changed(place));
             let looks = (from..from + 100).flat_map(|seconds| {
                 let next = behind.next(None, &windows, start + Duration::from_secs(seconds));
-                next.iter().for_each(|app| behind.saw(*app, None));
+                next.iter().for_each(|app| behind.saw(*app, Some(vec![])));
                 next
             });
             looks.collect::<Vec<_>>()
@@ -364,7 +368,7 @@ mod tests {
         let mut behind = after_the_form(&[NUMBER]);
         behind.seen_twice(&[over, form()]);
         for _ in 0..LOOKS {
-            behind.saw(FORM, None);
+            behind.saw(FORM, Some(vec![]));
         }
         for (place, looks) in [(Rect::new(300.0, 150.0, 90.0, 20.0), 0), (NUMBER, LOOKS)] {
             behind.changed(place);
@@ -386,8 +390,21 @@ mod tests {
         behind.saw(FORM, look(&its_own));
         let _ = app.silent_on("AXRole", Unanswered::NoReply);
         assert_eq!(look(&its_own), None);
+        let looks = behind.known[0].looks;
         behind.saw(FORM, look(&its_own));
         assert_eq!(behind.seen_twice(&[form()]), [NUMBER]);
+        assert_eq!(behind.known[0].looks, looks, "it is asked again");
+    }
+
+    #[test]
+    fn a_window_that_is_there_is_not_forgotten_for_many_that_are_gone() {
+        let mut behind = after_the_form(&[NUMBER]);
+        behind.seen_twice(&[form()]);
+        for app in 0..2 * MOST as i32 {
+            behind.saw(100 + app, Some(vec![]));
+        }
+        assert_eq!(behind.seen_twice(&[form()]), [NUMBER]);
+        assert_eq!(behind.known.len(), MOST);
     }
 
     impl Behind {

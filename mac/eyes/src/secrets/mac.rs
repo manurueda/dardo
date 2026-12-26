@@ -135,7 +135,7 @@ fn run(errand: Errand, desk: &dyn Desk, found: &dyn Fn(Found)) {
                 trees().show(&app, false, desk, Instant::now());
                 found(Found::Fields(app.pid(), look(&app)));
             }
-            // Nothing is switched on in these: it would cost them more than a form in one of them is likely.
+            // Nothing is switched on in these: it costs such an app memory and work all the time, and a form in one is rare.
             for app in behind {
                 found(behind::look(&quick(app), desk, &SHOWN, look));
             }

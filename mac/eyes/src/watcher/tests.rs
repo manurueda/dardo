@@ -595,7 +595,7 @@ fn a_field_of_an_app_behind_is_black_from_the_first_picture() {
     stage.look(0.0).unwrap();
     assert_eq!(stage.watcher.looker.given_out(), ["scan 9", "scan 42 behind"]);
     let field = found_behind(APP, Rect::new(-220.0, 60.0, 40.0, 20.0), &stage.desk.windows());
-    for found in [Found::Fields(FRONT, vec![]), field] {
+    for found in [Found::Fields(FRONT, vec![]), field.clone()] {
         stage.take(0.05, Event::Found(found, stage.start)).unwrap();
     }
     stage.change(0.1, WHITE);
@@ -610,7 +610,7 @@ fn a_field_of_an_app_behind_is_black_from_the_first_picture() {
             let light = [0, 90][seconds % 2];
             now.fill(Area { x, y: 20, w: 20, h: 20 }, light);
             stage.picture(seconds as f64, now, true);
-            for found in [Found::Fields(FRONT, vec![]), Found::Behind(APP, None)] {
+            for found in [Found::Fields(FRONT, vec![]), field.clone()] {
                 stage
                     .take(seconds as f64 + 0.1, Event::Found(found, stage.start))
                     .unwrap();
