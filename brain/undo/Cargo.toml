@@ -8,5 +8,10 @@ publish.workspace = true
 
 [dependencies]
 dardo-lines.workspace = true
+dardo-text.workspace = true
 futures-util.workspace = true
 serde.workspace = true
+
+[dev-dependencies]
+dardo-lines = { workspace = true, features = ["testing"] }
+serde_json.workspace = true
