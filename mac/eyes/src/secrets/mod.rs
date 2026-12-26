@@ -186,6 +186,11 @@ impl Secrets {
         Ok(fields)
     }
 
+    /// A picture is not as the one before it in that place.
+    pub fn changed(&mut self, place: Rect) {
+        self.behind.changed(place);
+    }
+
     /// Since when every answer was this one.
     fn agree(&mut self, password: Option<Rect>, open: &[Rect], came: Instant) -> Instant {
         let same =

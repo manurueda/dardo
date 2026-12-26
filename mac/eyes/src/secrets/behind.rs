@@ -1,6 +1,6 @@
 //! The fields of the apps behind the one in front: a picture of the screen shows them, too, where no other window is over
-//! them. They are known from when their app was in front, and after that from a look now and then. No picture waits for
-//! one.
+//! them. They are known from when their app was in front, and after that from a look when something changes there. No
+//! picture waits for one.
 
 use std::collections::BTreeSet;
 use std::time::{Duration, Instant};
@@ -13,8 +13,8 @@ use crate::closed::{left_of, shows_something};
 
 /// How long from a look at one of these apps to the next look, which is at another one.
 const AGAIN: Duration = Duration::from_secs(1);
-/// So many of them take turns, the nearest to the front.
-const IN_TURN: usize = 4;
+/// So often is an app looked through after a change in its windows: what it says of a page can come later than the page.
+const LOOKS: usize = 5;
 /// More than all that somebody has open.
 const MOST: usize = 64;
 
@@ -87,18 +87,20 @@ pub(super) struct Behind {
 struct Known {
     app: i32,
     fields: Vec<Placed>,
+    /// So many are left until something changes there. Most windows behind are still, and nobody asks them for ever.
+    looks: usize,
 }
 
 impl Behind {
-    /// Whom to look through now: all with a window that is new, or else one of the nearest in turn.
+    /// Whom to look through now: all with a window that is new, or else one of those that changed, in turn.
     pub fn next(&mut self, front: Option<i32>, windows: &[Window], now: Instant) -> Vec<i32> {
         let apps = behind(front, windows);
         let is_new = |window: &&Window| window.is_ordinary() && !self.looked_at.contains(&window.id);
         let with_new: Vec<i32> = windows.iter().filter(is_new).map(|window| window.pid).collect();
         let mut next: Vec<i32> = apps.iter().copied().filter(|app| with_new.contains(app)).collect();
         if next.is_empty() && self.looked.is_none_or(|looked| now.duration_since(looked) >= AGAIN) {
-            let turn = |app: &i32| self.known.iter().position(|known| known.app == *app);
-            next.extend(apps.iter().copied().take(IN_TURN).min_by_key(turn));
+            let turns = self.known.iter().filter(|known| apps.contains(&known.app));
+            next.extend(turns.filter(|known| known.looks > 0).map(|known| known.app).take(1));
         }
         if !next.is_empty() {
             self.looked = Some(now);
@@ -108,12 +110,37 @@ impl Behind {
         next
     }
 
+    /// A picture is not as the one before it in that place.
+    pub fn changed(&mut self, place: Rect) {
+        let windows = &self.windows;
+        let is_to_see = |(at, window): (usize, &Window)| {
+            let part = window.area.common(place).into_iter();
+            part.flat_map(|part| left_of(part, &windows[..at])).next().is_some()
+        };
+        for known in &mut self.known {
+            let its_own = windows.iter().enumerate();
+            let mut its_own = its_own.filter(|(_, window)| window.pid == known.app && window.is_ordinary());
+            if its_own.any(is_to_see) {
+                known.looks = LOOKS;
+            }
+        }
+    }
+
     /// `None`: it did not say, and what was known still counts.
     pub fn saw(&mut self, app: i32, fields: Option<Vec<Placed>>) {
-        let known = self.known.iter().position(|known| known.app == app);
-        let before = known.map(|at| self.known.remove(at).fields);
-        let fields = fields.or(before).unwrap_or_default();
-        self.known.push(Known { app, fields });
+        let before = self.forget(app);
+        let looks = before.as_ref().map_or(LOOKS, |before| before.looks);
+        let fields = fields.or(before.map(|before| before.fields));
+        self.keep(app, fields.unwrap_or_default(), looks.saturating_sub(1));
+    }
+
+    fn forget(&mut self, app: i32) -> Option<Known> {
+        let known = self.known.iter().position(|known| known.app == app)?;
+        Some(self.known.remove(known))
+    }
+
+    fn keep(&mut self, app: i32, fields: Vec<Placed>, looks: usize) {
+        self.known.push(Known { app, fields, looks });
         let too_many = self.known.len().saturating_sub(MOST);
         self.known.drain(..too_many);
     }
@@ -123,7 +150,8 @@ impl Behind {
         let its_own = windows.iter().filter(|window| is_whole && window.pid == app);
         self.looked_at.extend(its_own.map(|window| window.id));
         let fields = fields.iter().flat_map(|field| Placed::of(*field, app, windows));
-        self.saw(app, Some(fields.collect()));
+        self.forget(app);
+        self.keep(app, fields.collect(), LOOKS);
     }
 
     /// Where they are in a picture with these windows. One of them can have moved since it was taken: where they were in
@@ -305,21 +333,43 @@ mod tests {
     }
 
     #[test]
-    fn all_are_looked_through_once_and_then_the_nearest_in_turn() {
+    fn a_window_where_nothing_changes_is_not_looked_through_for_ever() {
         let start = Instant::now();
-        let beside = |n: u32| window(n, 20 + n as i32, Rect::new(100.0 * f64::from(n), 0.0, 50.0, 50.0));
-        let windows: Vec<_> = (0..6).map(beside).collect();
+        let place = |n: u32| Rect::new(100.0 * f64::from(n), 0.0, 50.0, 50.0);
+        let windows: Vec<_> = (0..3).map(|n| window(n, 20 + n as i32, place(n))).collect();
         let mut behind = Behind::default();
-        let turns = (0..6).map(|seconds| {
-            let next = behind.next(None, &windows, start + Duration::from_secs(seconds));
-            for app in &next {
-                behind.saw(*app, None);
-            }
-            next
-        });
-        let turns: Vec<_> = turns.collect();
-        assert_eq!(turns[0], [20, 21, 22, 23, 24, 25]);
-        assert_eq!(turns[1..].concat(), [20, 21, 22, 23, 20]);
+        behind.seen(None, &windows);
+        let mut looks = |change: Option<Rect>, from: u64| {
+            change.into_iter().for_each(|place| behind.changed(place));
+            let looks = (from..from + 100).flat_map(|seconds| {
+                let next = behind.next(None, &windows, start + Duration::from_secs(seconds));
+                next.iter().for_each(|app| behind.saw(*app, None));
+                next
+            });
+            looks.collect::<Vec<_>>()
+        };
+        assert_eq!(looks(None, 0), [20, 21, 22].repeat(LOOKS));
+        assert!(looks(None, 100).is_empty());
+        let around = Rect::new(140.0, 10.0, 500.0, 500.0);
+        assert_eq!(looks(Some(around), 200), [21, 22].repeat(LOOKS));
+        assert!(
+            looks(Some(Rect::new(160.0, 10.0, 20.0, 20.0)), 300).is_empty(),
+            "beside them"
+        );
+    }
+
+    #[test]
+    fn a_change_in_the_window_over_it_is_none_of_its_own() {
+        let over = window(2, NOTES, Rect::new(200.0, 0.0, 900.0, 900.0));
+        let mut behind = after_the_form(&[NUMBER]);
+        behind.seen_twice(&[over, form()]);
+        for _ in 0..LOOKS {
+            behind.saw(FORM, None);
+        }
+        for (place, looks) in [(Rect::new(300.0, 150.0, 90.0, 20.0), 0), (NUMBER, LOOKS)] {
+            behind.changed(place);
+            assert_eq!(behind.known[0].looks, looks, "{place:?}");
+        }
     }
 
     #[test]

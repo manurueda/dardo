@@ -603,6 +603,24 @@ fn a_field_of_an_app_behind_is_black_from_the_first_picture() {
     assert!(light(&shot, 100, 50) < 10, "beside the front one");
     assert!(light(&shot, 60, 50) > 200, "under it");
     assert!(stage.watcher.looker.given_out().is_empty(), "they are not asked twice");
+    // Of the one behind only its right side is to see. The left side changes, then the right one.
+    let mut looks = |from: usize, x: usize| {
+        for seconds in from..from + 20 {
+            let mut now = white();
+            let light = [0, 90][seconds % 2];
+            now.fill(Area { x, y: 20, w: 20, h: 20 }, light);
+            stage.picture(seconds as f64, now, true);
+            for found in [Found::Fields(FRONT, vec![]), Found::Behind(APP, None)] {
+                stage
+                    .take(seconds as f64 + 0.1, Event::Found(found, stage.start))
+                    .unwrap();
+            }
+        }
+        let given_out = stage.watcher.looker.given_out();
+        given_out.iter().filter(|errand| errand.ends_with("behind")).count()
+    };
+    let (_, on_the_left, on_the_right) = (looks(1, 20), looks(30, 20), looks(60, 120));
+    assert_eq!((on_the_left, on_the_right), (0, 19), "from the next picture on");
     // Of an app alone its own windows are all there is.
     let mut stage = Stage::app();
     assert_eq!(stage.watcher.looker.given_out(), ["scan 42"]);

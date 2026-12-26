@@ -326,6 +326,9 @@ impl<C: Camera, L: Looker> Watcher<C, L> {
             return self.cannot_read(now).map(|()| false);
         };
         (self.hold, self.unread) = (None, None);
+        if let Some(changed) = changed {
+            self.secrets.changed(changed.on_screen(view.mapping));
+        }
         let Some(jpeg) = jpeg else {
             return Ok(true);
         };
