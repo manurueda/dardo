@@ -169,6 +169,18 @@ impl Command {
         }
     }
 
+    /// The lines behind it need it. What is only written down for the user or about them helps none of those.
+    pub fn is_needed(&self) -> bool {
+        !matches!(
+            self,
+            Command::Remember { .. }
+                | Command::Forget(_)
+                | Command::Learn { .. }
+                | Command::Shortcut { .. }
+                | Command::Task { .. }
+        )
+    }
+
     /// Only the user can do it.
     pub fn is_theirs(&self) -> bool {
         matches!(self, Command::Theirs { .. })

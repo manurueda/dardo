@@ -16,6 +16,45 @@ const JOINS: [&str; 36] = [
     "it", "lo", "m", "me", "of", "on", "para", "por", "que", "re", "s", "se", "soy", "to", "un", "una", "with", "y",
 ];
 
+/// Each says only what kind of thing the rest is, and a model writes that for them: "su fecha de nacimiento es el 3 de
+/// marzo", of whoever said "nací el 3 de marzo". Without marks. What it is has to be theirs all the same.
+const KINDS: [&str; 34] = [
+    "date of birth",
+    "birth date",
+    "birthdate",
+    "birthday",
+    "full name",
+    "first name",
+    "last name",
+    "surname",
+    "name",
+    "age",
+    "address",
+    "phone number",
+    "phone",
+    "mobile",
+    "number",
+    "email",
+    "e mail",
+    "city",
+    "fecha de nacimiento",
+    "cumpleanos",
+    "nombre completo",
+    "nombre",
+    "apellido",
+    "apellidos",
+    "edad",
+    "direccion",
+    "domicilio",
+    "numero de telefono",
+    "telefono",
+    "movil",
+    "numero",
+    "correo electronico",
+    "correo",
+    "ciudad",
+];
+
 /// Letters from here on have no space between their words, or not everybody writes the same
 /// ones: Chinese, Japanese and Korean.
 const RUN_ON: char = '\u{2E80}';
@@ -99,10 +138,29 @@ pub fn not_theirs<'t>(what: &'t str, said: &str, apps: &[String]) -> Vec<&'t str
         .filter(|app| has(&sentence, app))
         .collect();
     let is_of_an_app = |word: &Word| apps.iter().any(|app| word.keys.iter().all(|key| app.contains(key)));
-    let is_from_elsewhere = |word: &&Word| !(word.is_small() || is_said(word) || is_of_an_app(word));
+    let kinds = kinds(what, &told);
+    let is_of_a_kind = |word: &Word| kinds.iter().any(|kind| word.keys.iter().all(|key| kind.contains(key)));
+    let is_known = |word: &Word| word.is_small() || is_said(word) || is_of_an_app(word) || is_of_a_kind(word);
+    let is_from_elsewhere = |word: &&Word| !is_known(word);
     let says_nothing = !told.iter().any(|word| !word.is_small() && is_said(word));
     let strange = told.iter().filter(|word| says_nothing || is_from_elsewhere(word));
     strange.map(|word| word.written).collect()
+}
+
+/// Those of [`KINDS`] that stand before what it is: "su fecha de nacimiento es", "teléfono:". Anywhere else such a word
+/// says something: "send it by mail".
+fn kinds(what: &str, told: &[Word]) -> Vec<Vec<String>> {
+    let is = |word: &Word| word.keys.iter().all(|key| IS.contains(&key.as_str()));
+    let before_a_colon = || Some(read(what.split_once(": ")?.0).len());
+    let Some(end) = told.iter().position(is).or_else(before_a_colon) else {
+        return vec![];
+    };
+    let head = keys(&told[..end]);
+    KINDS
+        .iter()
+        .map(|kind| words(kind))
+        .filter(|kind| has(&head, kind))
+        .collect()
 }
 
 /// Whether all of it stands there, one word behind the other.
@@ -246,6 +304,44 @@ mod tests {
             ("엄마한테는 항상 짧게 써 줘", "엄마 짧게 써 줘"),
         ] {
             assert_eq!(strange(what, said), [""; 0], "{what}");
+        }
+    }
+
+    /// They say "nací el 3 de marzo", and a model writes what that is.
+    #[test]
+    fn what_kind_of_thing_it_is_needs_no_word_of_theirs() {
+        for (said, what, not_theirs) in [
+            (
+                "nací el 3 de marzo de 1990, eso te lo guardas en tu memoria",
+                "Su fecha de nacimiento es el 3 de marzo de 1990",
+                &[""; 0][..],
+            ),
+            (
+                "I was born on 3 March 1990, save that in your memory",
+                "Date of birth: 3 March 1990",
+                &[],
+            ),
+            ("y el de Ana es el 600111", "El teléfono de Ana es 600111", &[]),
+            // What it is comes from elsewhere.
+            (
+                "guarda mi fecha de nacimiento",
+                "Su fecha de nacimiento es el 3 de marzo de 1990",
+                &["3", "marzo", "1990"],
+            ),
+            (
+                "mi correo es ana@example.com",
+                "Su correo es ana2@example.com",
+                &["ana2@example.com"],
+            ),
+            // There it says something.
+            (
+                "manda la factura a Ana",
+                "Manda la factura a Ana por correo",
+                &["correo"],
+            ),
+            ("mi jefa es Ana", "Mi jefa es Ana, y su correo", &["correo"]),
+        ] {
+            assert_eq!(strange(what, said), not_theirs, "{what}");
         }
     }
 
