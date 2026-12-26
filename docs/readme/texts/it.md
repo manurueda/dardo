@@ -145,6 +145,21 @@ Fa le cose una dopo l’altra, e le spunta da una lista
 ## say.long.2.does
 Legge prima tutti i passi, e spunta ognuno quando ha visto che ha funzionato
 
+## say.again
+Ripetere
+
+## say.again.1
+«Ogni 10 minuti guarda se Ana ha scritto»
+
+## say.again.1.does
+Guarda da solo, e ti avvisa appena ha scritto
+
+## say.again.2
+«Ogni ora dimmi di alzarmi»
+
+## say.again.2.does
+Te lo dice in alto sullo schermo, finché non gli dici di smettere
+
 ## say.keep
 Ricordare
 

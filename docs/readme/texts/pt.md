@@ -145,6 +145,21 @@ Faz uma coisa depois da outra e vai riscando da lista
 ## say.long.2.does
 Lê todos os passos primeiro e risca cada um depois de ver que deu certo
 
+## say.again
+Repetir
+
+## say.again.1
+“A cada 10 minutos, vê se a Ana escreveu”
+
+## say.again.1.does
+Olha sozinho e avisa você assim que ela escrever
+
+## say.again.2
+“A cada hora, me diz para levantar”
+
+## say.again.2.does
+Avisa no alto da tela, até você dizer para parar
+
 ## say.keep
 Guardar
 

@@ -145,6 +145,21 @@ Dardo 是从 [Walid Boulanouar 的 Freefall](https://github.com/walidboulanouar/
 ## say.long.2.does
 先把所有步骤读完，看到一步做成了，才划掉一步
 
+## say.again
+重复
+
+## say.again.1
+“每 10 分钟看看 Ana 有没有来信”
+
+## say.again.1.does
+自己去看，她一来信就告诉你
+
+## say.again.2
+“每小时叫我起来走走”
+
+## say.again.2.does
+在屏幕顶部叫你，直到你说停
+
 ## say.keep
 记
 

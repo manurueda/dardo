@@ -145,6 +145,21 @@ Does one after the other, and crosses them off a list
 ## say.long.2.does
 Reads all of its steps first, and crosses each off once it has seen that it worked
 
+## say.again
+Repeat
+
+## say.again.1
+“Every 10 minutes, see whether Ana has written”
+
+## say.again.1.does
+Looks by itself, and tells you once she has
+
+## say.again.2
+“Every hour, tell me to get up”
+
+## say.again.2.does
+Tells you at the top of the screen, until you say stop
+
 ## say.keep
 Keep
 

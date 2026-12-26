@@ -45,6 +45,8 @@ Dardo 是从 [Walid Boulanouar 的 Freefall](https://github.com/walidboulanouar/
 <tr><td>“指给我看时钟在哪儿”</td><td>指给你看，什么也不点</td></tr>
 <tr><td rowspan="2">📋 <b>长任务</b></td><td>“找一趟火车，加进日历，再告诉 Marta”</td><td>一件接一件地做，做完一件就从清单上划掉</td></tr>
 <tr><td>“照这个页面上写的做”</td><td>先把所有步骤读完，看到一步做成了，才划掉一步</td></tr>
+<tr><td rowspan="2">🔁 <b>重复</b></td><td>“每 10 分钟看看 Ana 有没有来信”</td><td>自己去看，她一来信就告诉你</td></tr>
+<tr><td>“每小时叫我起来走走”</td><td>在屏幕顶部叫你，直到你说停</td></tr>
 <tr><td rowspan="2">📌 <b>记</b></td><td>“把牛奶加到我的清单上”</td><td>记下来。清单缩得小小的，待在屏幕一角</td></tr>
 <tr><td>“记住我用的是 Safari”</td><td>以后都照这个来</td></tr>
 <tr><td>💳 <b>付款</b></td><td>“把水费交了”</td><td>打开缴费页面，告诉你多少钱，等你说“好的，确认付款”</td></tr>

@@ -45,6 +45,8 @@ O Dardo começou como o [Freefall, de Walid Boulanouar](https://github.com/walid
 <tr><td>“Mostra onde fica o relógio”</td><td>Aponta para ele e não clica em nada</td></tr>
 <tr><td rowspan="2">📋 <b>Tarefas longas</b></td><td>“Procura um trem, põe no meu calendário e avisa a Marta”</td><td>Faz uma coisa depois da outra e vai riscando da lista</td></tr>
 <tr><td>“Faz o que está escrito nesta página”</td><td>Lê todos os passos primeiro e risca cada um depois de ver que deu certo</td></tr>
+<tr><td rowspan="2">🔁 <b>Repetir</b></td><td>“A cada 10 minutos, vê se a Ana escreveu”</td><td>Olha sozinho e avisa você assim que ela escrever</td></tr>
+<tr><td>“A cada hora, me diz para levantar”</td><td>Avisa no alto da tela, até você dizer para parar</td></tr>
 <tr><td rowspan="2">📌 <b>Guardar</b></td><td>“Põe leite na minha lista”</td><td>Anota. A sua lista fica pequena em um canto da tela</td></tr>
 <tr><td>“Lembra que eu uso o Safari”</td><td>Daí em diante, leva isso em conta</td></tr>
 <tr><td>💳 <b>Pagar</b></td><td>“Paga a conta de água”</td><td>Vai até lá, diz quanto custa e espera o seu “sim, confirma o pagamento”</td></tr>

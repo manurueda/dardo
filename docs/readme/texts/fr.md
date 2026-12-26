@@ -145,6 +145,21 @@ Fait les choses l’une après l’autre, et les raye d’une liste
 ## say.long.2.does
 Lit d’abord toutes les étapes, et raye chacune dès qu’il a vu que ça a marché
 
+## say.again
+Répéter
+
+## say.again.1
+« Toutes les 10 minutes, regarde si Ana a écrit »
+
+## say.again.1.does
+Regarde tout seul, et vous prévient dès qu’elle a écrit
+
+## say.again.2
+« Toutes les heures, dis-moi de me lever »
+
+## say.again.2.does
+Vous le dit en haut de l’écran, jusqu’à ce que vous disiez d’arrêter
+
 ## say.keep
 Retenir
 

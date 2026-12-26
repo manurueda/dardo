@@ -43,6 +43,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <tr><td>{{say.find.2}}</td><td>{{say.find.2.does}}</td></tr>
 <tr><td rowspan="2">📋 <b>{{say.long}}</b></td><td>{{say.long.1}}</td><td>{{say.long.1.does}}</td></tr>
 <tr><td>{{say.long.2}}</td><td>{{say.long.2.does}}</td></tr>
+<tr><td rowspan="2">🔁 <b>{{say.again}}</b></td><td>{{say.again.1}}</td><td>{{say.again.1.does}}</td></tr>
+<tr><td>{{say.again.2}}</td><td>{{say.again.2.does}}</td></tr>
 <tr><td rowspan="2">📌 <b>{{say.keep}}</b></td><td>{{say.keep.1}}</td><td>{{say.keep.1.does}}</td></tr>
 <tr><td>{{say.keep.2}}</td><td>{{say.keep.2.does}}</td></tr>
 <tr><td>💳 <b>{{say.pay}}</b></td><td>{{say.pay.1}}</td><td>{{say.pay.1.does}}</td></tr>

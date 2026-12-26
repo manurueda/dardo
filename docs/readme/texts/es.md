@@ -145,6 +145,21 @@ Hace una cosa detrás de otra y las va tachando de una lista
 ## say.long.2.does
 Lee antes todos los pasos, y tacha cada uno cuando ha visto que ha salido bien
 
+## say.again
+Repetir
+
+## say.again.1
+«Cada 10 minutos, mira si ha escrito Ana»
+
+## say.again.1.does
+Mira él solo, y te avisa cuando ha escrito
+
+## say.again.2
+«Cada hora, dime que me levante»
+
+## say.again.2.does
+Te lo dice arriba en la pantalla, hasta que le digas que pare
+
 ## say.keep
 Guardar
 

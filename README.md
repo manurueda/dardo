@@ -45,6 +45,8 @@ Dardo began as [Freefall by Walid Boulanouar](https://github.com/walidboulanouar
 <tr><td>“Show me where the clock is”</td><td>Points at it, and clicks nothing</td></tr>
 <tr><td rowspan="2">📋 <b>Long jobs</b></td><td>“Find a train, put it in my calendar and tell Marta”</td><td>Does one after the other, and crosses them off a list</td></tr>
 <tr><td>“Do what this page says”</td><td>Reads all of its steps first, and crosses each off once it has seen that it worked</td></tr>
+<tr><td rowspan="2">🔁 <b>Repeat</b></td><td>“Every 10 minutes, see whether Ana has written”</td><td>Looks by itself, and tells you once she has</td></tr>
+<tr><td>“Every hour, tell me to get up”</td><td>Tells you at the top of the screen, until you say stop</td></tr>
 <tr><td rowspan="2">📌 <b>Keep</b></td><td>“Put milk on my list”</td><td>Writes it down. Your list stays small in a corner of the screen</td></tr>
 <tr><td>“Remember that I use Safari”</td><td>Goes by that from then on</td></tr>
 <tr><td>💳 <b>Pay</b></td><td>“Pay the water bill”</td><td>Goes there, tells you what it costs, and waits for your “yes, pay”</td></tr>

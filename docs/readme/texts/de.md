@@ -145,6 +145,21 @@ Macht eins nach dem anderen und hakt es auf einer Liste ab
 ## say.long.2.does
 Liest zuerst alle Schritte und hakt jeden ab, sobald er sieht, dass es geklappt hat
 
+## say.again
+Wiederholen
+
+## say.again.1
+„Schau alle 10 Minuten, ob Ana geschrieben hat“
+
+## say.again.1.does
+Schaut von allein nach und sagt dir Bescheid, sobald sie geschrieben hat
+
+## say.again.2
+„Sag mir jede Stunde, dass ich aufstehen soll“
+
+## say.again.2.does
+Sagt es dir oben auf dem Bildschirm, bis du „Stopp“ sagst
+
 ## say.keep
 Merken
 

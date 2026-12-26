@@ -45,6 +45,8 @@ Dardo è nato da [Freefall, di Walid Boulanouar](https://github.com/walidboulano
 <tr><td>«Mostrami dov’è l’orologio»</td><td>Te lo indica, senza cliccare su nulla</td></tr>
 <tr><td rowspan="2">📋 <b>Lavori lunghi</b></td><td>«Trova un treno, mettilo nel mio calendario e avvisa Marta»</td><td>Fa le cose una dopo l’altra, e le spunta da una lista</td></tr>
 <tr><td>«Fai quello che dice questa pagina»</td><td>Legge prima tutti i passi, e spunta ognuno quando ha visto che ha funzionato</td></tr>
+<tr><td rowspan="2">🔁 <b>Ripetere</b></td><td>«Ogni 10 minuti guarda se Ana ha scritto»</td><td>Guarda da solo, e ti avvisa appena ha scritto</td></tr>
+<tr><td>«Ogni ora dimmi di alzarmi»</td><td>Te lo dice in alto sullo schermo, finché non gli dici di smettere</td></tr>
 <tr><td rowspan="2">📌 <b>Ricordare</b></td><td>«Metti il latte nella mia lista»</td><td>Lo annota. La tua lista resta in piccolo in un angolo dello schermo</td></tr>
 <tr><td>«Ricordati che uso Safari»</td><td>Da lì in poi ne tiene conto</td></tr>
 <tr><td>💳 <b>Pagare</b></td><td>«Paga la bolletta dell’acqua»</td><td>Ci va, ti dice quanto costa e aspetta il tuo «sì, paga»</td></tr>

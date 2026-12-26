@@ -45,6 +45,8 @@ Dardo empezó siendo [Freefall, de Walid Boulanouar](https://github.com/walidbou
 <tr><td>«Enséñame dónde está el reloj»</td><td>Lo señala, sin hacer clic en nada</td></tr>
 <tr><td rowspan="2">📋 <b>Tareas largas</b></td><td>«Busca un tren, ponlo en mi calendario y avisa a Marta»</td><td>Hace una cosa detrás de otra y las va tachando de una lista</td></tr>
 <tr><td>«Haz lo que pone en esta página»</td><td>Lee antes todos los pasos, y tacha cada uno cuando ha visto que ha salido bien</td></tr>
+<tr><td rowspan="2">🔁 <b>Repetir</b></td><td>«Cada 10 minutos, mira si ha escrito Ana»</td><td>Mira él solo, y te avisa cuando ha escrito</td></tr>
+<tr><td>«Cada hora, dime que me levante»</td><td>Te lo dice arriba en la pantalla, hasta que le digas que pare</td></tr>
 <tr><td rowspan="2">📌 <b>Guardar</b></td><td>«Apunta comprar leche»</td><td>Lo apunta. Tu lista se queda en pequeño en una esquina de la pantalla</td></tr>
 <tr><td>«Recuerda que uso Safari»</td><td>Desde entonces lo tiene en cuenta</td></tr>
 <tr><td>💳 <b>Pagar</b></td><td>«Paga la factura del agua»</td><td>Va allí, te dice lo que cuesta y espera a que digas «sí, confirma el pago»</td></tr>
