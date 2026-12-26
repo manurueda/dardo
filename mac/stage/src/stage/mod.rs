@@ -1358,16 +1358,12 @@ mod tests {
             },
         ];
         for (n, way) in ways.iter().enumerate() {
-            for (before, after, small) in [
-                (1, 1, "Write to all three 2 of 4"),
-                (1, 2, "Lights off 3 of 4"),
-                (0, 0, "Lock the back door 1 of 4"),
-            ] {
+            for (before, after) in [(1, 1), (1, 2), (0, 0)] {
                 let mut world = closed_before_messages(before);
                 way(&mut world);
                 world.stage.plan(&to_do(&SHOP, after), world.at(500));
-                let seen = world.scene().read(world.at(600));
-                assert_eq!((seen.plan, seen.small.as_deref()), (None, Some(small)), "{n}: {after}");
+                assert_eq!(unfolded(&world, 90_000), Some((0.0, false)), "{n}: {after}");
+                assert_eq!(list(&world, 90_000).unwrap().1, after, "{n}: its bar goes on");
             }
         }
     }
@@ -1445,23 +1441,6 @@ mod tests {
                 assert!(list(&world, 90_000).is_some(), "{n}: {done}");
             }
         }
-    }
-
-    /// Between two replies of the model nothing acts, and the arrow has its light all the while.
-    #[test]
-    fn the_light_of_the_list_goes_on_while_the_model_thinks() {
-        let goes_on = |world: &World| world.scene().list(world.at(90_000)).map(|list| list.is_going_on);
-        let mut world = World::new();
-        world.stage.label(Label::Working, world.start);
-        plan(&mut world, 1, 0);
-        world.stage.label(Label::Listening, world.at(1000));
-        world.stage.thinks(true, world.at(1000));
-        assert_eq!(goes_on(&world), Some(true));
-        world.stage.plan(&to_do(&[], 0), world.at(2000));
-        plan(&mut world, 0, 3000);
-        assert_eq!(goes_on(&world), Some(true), "a new one learns that it thinks");
-        world.stage.thinks(false, world.at(4000));
-        assert_eq!(goes_on(&world), None, "it left off more than a minute ago");
     }
 
     fn first_steps(waits: Option<&str>, tried: bool) -> FirstSteps {

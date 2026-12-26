@@ -278,8 +278,8 @@ mod tests {
                     world.stage.label(Label::Listening, world.at(5.0));
                     world.stage.thinks(true, world.at(5.0));
                 },
-                &[],
-                Some("Find the page 2 of 5"),
+                &["bar"],
+                Some(MILK),
             ),
             (
                 "an app has the whole screen",
