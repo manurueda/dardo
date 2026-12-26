@@ -158,13 +158,13 @@ fn a_window_that_came_up_closes_and_the_app_from_before_is_in_front() {
     all_back(&taken, &[Thing::Opened, Thing::Front]);
 }
 
-/// Whoever joins this with `Workspace::ends` lets it quit there: `world.mac.quits`.
 #[test]
-#[ignore = "no app can be asked to end here yet"]
 fn an_app_that_did_not_run_ends_again() {
     let mut world = world();
     world.desk.quit(CHAT);
     world.chat_opens();
+    let desk = world.desk.clone();
+    world.mac.quits(move |app| desk.quit(app));
     let (desk, mut has_started) = (world.desk.clone(), false);
     world.mac.then(move || match std::mem::replace(&mut has_started, true) {
         true => desk.bring_forward(NOTES),

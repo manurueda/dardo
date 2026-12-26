@@ -3,6 +3,7 @@
 //! is the user's by now, `dardo_undo` decides.
 
 mod before;
+mod ends;
 mod front;
 mod keeper;
 mod opened;
@@ -196,7 +197,7 @@ impl Computer for OnMac<'_> {
             }
             (One::Text { app, field, .. }, Look::Is(State::Written(words))) => self.writes_back(*app, &field.0, words),
             (One::Place { app, what, .. }, Look::Is(State::At(at))) => self.scrolls_back(*app, &what.0, at),
-            (One::App(app), Look::Gone) => self.ends(*app),
+            (One::App(app), Look::Gone) => self.quits(*app),
             (One::Window { app, number, window }, Look::Gone) => self.closes_the_window(*app, *number, window),
             (One::Tab { app, window, tab }, Look::Gone) => self.closes_the_tab(*app, window, tab),
             // Nobody has seen how it was.

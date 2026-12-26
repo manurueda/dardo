@@ -27,7 +27,6 @@ mod stays;
 mod tab;
 #[cfg(test)]
 mod tests;
-#[allow(dead_code, reason = "how each kind of thing goes back is not here yet")]
 mod undo;
 
 use std::process;

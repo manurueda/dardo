@@ -97,11 +97,6 @@ impl OnMac<'_> {
         is_there.map_or(Look::Silent, |is_there| there(self, is_there))
     }
 
-    /// The app ends, as when the user chooses Quit.
-    pub(super) fn ends(&mut self, _app: Process) -> Result<(), Stays> {
-        Err(Stays::Unseen)
-    }
-
     pub(super) fn closes_the_window(&mut self, app: Process, number: u32, window: &Same) -> Result<(), Stays> {
         let (desk, window) = (self.runner.desk.clone(), &window.0);
         let is_gone = || !desk.numbers().contains(&number);
