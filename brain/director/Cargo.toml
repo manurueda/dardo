@@ -25,5 +25,6 @@ tokio.workspace = true
 dardo-director = { path = ".", features = ["testing"] }
 dardo-gate.workspace = true
 dardo-kernel = { workspace = true, features = ["testing"] }
+dardo-list = { workspace = true, features = ["testing"] }
 dardo-writer.workspace = true
 tokio = { workspace = true, features = ["macros", "test-util"] }

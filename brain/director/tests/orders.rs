@@ -7,7 +7,7 @@ use std::fs;
 use dardo_director::testing::{Order, Played, orders};
 use dardo_director::{Director, Now, read};
 use dardo_gate::early::{Early, Way};
-use dardo_list::{Entry, Helpers, Id, Line, List, State, Step, What, Which};
+use dardo_list::{Entry, Helpers, Id, Line, List, State, Step, What, Which, testing};
 use futures_util::StreamExt;
 use tokio::time::Instant;
 
@@ -143,7 +143,7 @@ async fn played(order: &Order, at_once: usize) -> Vec<String> {
 /// One question, if there is any, and the right answer to it. The lines of the answer
 /// before it that were not taken.
 async fn asks(list: &mut List, director: &mut Played, order: &Order) -> Option<Vec<String>> {
-    let asked = list.asks()?;
+    let asked = testing::asks(list)?;
     let now = Now {
         front: &order.front,
         entries: list.entries(),
