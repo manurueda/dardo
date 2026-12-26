@@ -1,14 +1,14 @@
-//! A yes, a no and thanks in the languages that have a row in `dardo_text::answers`. English
-//! and Spanish are in `word_tables`.
+//! A yes, a no and thanks in the languages that have a row in `dardo_text::answers`, and
+//! whether they want to be asked. English and Spanish are in `word_tables`.
 
 use std::sync::LazyLock;
 
 use dardo_text::answers::{ANSWERS, Answers, JA};
 use dardo_text::courtesies::{COURTESIES, HESITATIONS, MURMURS, OPENINGS};
-use regex::Regex;
+use regex::{Captures, Regex};
 
 use crate::reading::normalize;
-use crate::spoken::{plain, whole, without_signs};
+use crate::spoken::{pattern, plain, whole, without_signs};
 
 /// The English that people mix into every language: "ok, danke", "nein, stop".
 const OK: &str = "ok|okay";
@@ -28,6 +28,9 @@ pub static DONE: LazyLock<Rows> = LazyLock::new(|| Rows::of(|row| vec![row.done]
 /// Neither a yes nor a no.
 pub static THANKS: LazyLock<Rows> = LazyLock::new(|| Rows::of(|row| vec![row.thanks], |_| vec![]));
 pub static NO: LazyLock<Rows> = LazyLock::new(|| Rows::of(|row| vec![STOP, row.stop, row.cancel, row.no], beside_a_no));
+/// They want no more questions, and nothing else, or a yes: "ja, frag nicht mehr".
+static ASKS_NOTHING: LazyLock<Rows> =
+    LazyLock::new(|| Rows::of(|row| vec![row.yes_to_all, row.ask_no_more], beside_a_no));
 
 /// All that they said is one "ja", with nothing else that says yes: "Ja.", "ja, sofort". It is
 /// a yes only where nobody speaks Spanish.
@@ -37,6 +40,20 @@ pub fn says_ja(words: &str) -> bool {
     // More of them are a laugh for anybody, and "já" is Portuguese for "now".
     let is_yes = !line.contains("ja ja") && !normalize(words).contains("já");
     is_yes && JA_ALONE.is_match(&line) && !asks(words)
+}
+
+/// All that they said is that they want no more questions.
+pub fn asks_nothing(words: &str) -> bool {
+    ASKS_NOTHING.has(&without_signs(&plain(words)), words)
+}
+
+/// They want to be asked before it is done. A sentence is that, or ends with it: "schreib Ana,
+/// aber frag mich vorher". So "frag mich erst, wenn du fertig bist" is none.
+pub fn asks_first(sentence: &str) -> bool {
+    static PLAIN: LazyLock<Regex> = LazyLock::new(|| ends_in_any_row(false));
+    static MARKED: LazyLock<Regex> = LazyLock::new(|| ends_in_any_row(true));
+    let is_marked = MARKED.is_match(&in_parts(&normalize(sentence)));
+    is_marked || PLAIN.is_match(&in_parts(&plain(sentence)))
 }
 
 /// What answers a question when nothing else is said with it, all of it in one language.
@@ -106,12 +123,7 @@ fn in_row(row: &Answers, words: &[&str], others: &[&str]) -> String {
 
 /// Each way to say it, with the space behind it.
 fn ways(row: &Answers, cells: &[&str]) -> String {
-    let cells = cells.join("|");
-    let cells = if row.needs_marks {
-        normalize(&cells)
-    } else {
-        plain(&cells)
-    };
+    let cells = as_it_reads(row, cells);
     if !row.runs_on {
         return format!("(?:{})(?: |$)", cells.replace('-', "[ -]"));
     }
@@ -121,4 +133,58 @@ fn ways(row: &Answers, cells: &[&str]) -> String {
         format!("{}{behind}", way.replace(' ', " ?").replace('-', "[ -]"))
     });
     ways.collect::<Vec<_>>().join("|")
+}
+
+fn as_it_reads(row: &Answers, cells: &[&str]) -> String {
+    let cells = cells.join("|");
+    if row.needs_marks {
+        normalize(&cells)
+    } else {
+        plain(&cells)
+    }
+}
+
+/// The words, with a tab where they paused. In Arabic "and" is written on to the next word.
+fn in_parts(line: &str) -> String {
+    static BETWEEN: LazyLock<Regex> = LazyLock::new(|| pattern(r"[^\w'-]+"));
+    let between = |signs: &Captures| if signs[0].trim().is_empty() { " " } else { "\t" };
+    BETWEEN.replace_all(line, between).trim().replace(" و", "\tو")
+}
+
+fn ends_in_any_row(needs_marks: bool) -> Regex {
+    let rows = ANSWERS.iter().filter(|row| row.needs_marks == needs_marks);
+    let rows: Vec<String> = rows.map(asks_first_in).collect();
+    pattern(&format!("(?:{})$", rows.join("|")))
+}
+
+fn asks_first_in(row: &Answers) -> String {
+    let part = |cells: &[&str]| part(row, cells);
+    let (first, me, you, act) = (
+        part(&[row.ask_first]),
+        part(&[row.ask_me, row.ask_first]),
+        part(&[row.before_you]),
+        part(&[row.act]),
+    );
+    let polite = format!("(?:{})*", part(&[&[row.please, "dardo"][..], &COURTESIES].concat()));
+    let around = format!("(?:{})*", part(&[row.before, row.please, "dardo"]));
+    let behind = [&[row.please, row.fillers, row.thanks, OK, "dardo"][..], &COURTESIES].concat();
+    let behind = format!("(?:{})*", part(&behind));
+    if row.runs_on {
+        // Nobody has to pause before the two halves.
+        let begins = format!(r"(?:^|\t|{}){around}", part(&[row.but]));
+        return format!(r"(?:{begins}{first}|{act}\S{{0,6}}?\s?{you}{polite}{me}){behind}");
+    }
+    let begins = format!(r"(?:^|\t|(?:^|\s){}){around}", part(&[row.but, row.before]));
+    let before = format!(r"{you}(?:\S+\s){{0,4}}?{act}(?:\S+(?:\s|$)){{0,5}}?");
+    format!("{begins}(?:{first}|{me}{polite}{before}|{before}{polite}{me}){behind}")
+}
+
+/// Each way to say a part of a sentence, with what is between it and the next one.
+fn part(row: &Answers, cells: &[&str]) -> String {
+    let (within, behind) = match row.runs_on {
+        true => (r"\s?", r"\s?"),
+        false => (r"\s", r"(?:\s|$)"),
+    };
+    let cells = as_it_reads(row, cells).replace('-', r"[\s-]");
+    format!("(?:{}){behind}", cells.replace(' ', within))
 }

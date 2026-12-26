@@ -90,8 +90,9 @@ pub struct FakeHands {
     pub is_open: Cell<bool>,
     /// What the list says in whose menu the next line picks something.
     pub chosen: Cell<Option<&'static str>>,
-    /// What a click anywhere would press.
+    /// What a click anywhere would press, and how often it was asked.
     pub there: RefCell<Option<Arc<Element>>>,
+    pub asked_there: Cell<usize>,
     /// The one command in its menus.
     pub command: RefCell<Option<Arc<Element>>>,
     /// What has the keys, and how often it was asked.
@@ -148,6 +149,7 @@ impl Hands for FakeHands {
     }
 
     fn under(&self, _: Point, _: &Frame) -> LocalBoxFuture<'static, Option<Arc<Element>>> {
+        self.asked_there.update(|asked| asked + 1);
         Box::pin(ready(self.there.borrow().clone()))
     }
 
@@ -288,6 +290,7 @@ impl World {
                 is_open: Cell::default(),
                 chosen: Cell::default(),
                 there: RefCell::default(),
+                asked_there: Cell::default(),
                 command: RefCell::default(),
                 keys: RefCell::default(),
                 asked_keys: Cell::default(),

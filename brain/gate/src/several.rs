@@ -12,6 +12,7 @@ use regex::Regex;
 use crate::asked_for::{AskedFor, CLAUSE};
 use crate::effect::Effect;
 use crate::reading::normalize;
+use crate::rows::asks_nothing;
 use crate::spoken::{any_name_of, pattern, plain, whole, word};
 use crate::word_tables as tables;
 
@@ -60,6 +61,8 @@ pub fn what_of_the_others(words: &str, names: &[&str]) -> Others {
     let may_wait = || ONLY.is_match(&marked) || !is_named(words) && NOT.is_match(&marked) || is_only_somebody();
     match waits {
         true => Others::Wait,
+        // The "not" of "frag nicht mehr" holds nobody back.
+        false if asks_nothing(words) => Others::GoOn,
         false if may_wait() => Others::MayWait,
         false => Others::GoOn,
     }
@@ -371,6 +374,8 @@ mod tests {
                     "solo falta Theo",
                     "¿solo a Nora?",
                     "no solo a Nora",
+                    "ja, frag nicht mehr",
+                    "もう確認しないで",
                 ][..],
                 GoOn,
             ),
@@ -409,6 +414,7 @@ mod tests {
             (
                 &[
                     "nur an Ada",
+                    "nicht an Bob, und frag nicht mehr",
                     "seulement à Ada",
                     "tylko do Ady",
                     "不要发给西奥",

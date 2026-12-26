@@ -802,10 +802,12 @@ mod tests {
                     assert!(!lets_send(&asked), "{reply:?}, {asks:?}");
                 }
             }
-            let asked = begin();
-            asked.answered(&Reply::No, Asks::First);
-            asked.answered(&Reply::YesToAll("sí a todo".into()), Asks::First);
-            assert!(asked.cause().asked.asks_nothing() && lets_send(&asked));
+            for to_all in ["sí a todo", "Ja zu allem.", "Ne me demande plus.", "全部OK"] {
+                let asked = begin();
+                asked.answered(&Reply::No, Asks::First);
+                asked.answered(&Reply::YesToAll(to_all.into()), Asks::First);
+                assert!(asked.cause().asked.asks_nothing() && lets_send(&asked), "{to_all}");
+            }
         }
     }
 

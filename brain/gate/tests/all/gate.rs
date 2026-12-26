@@ -919,6 +919,12 @@ async fn at_once_the_model_looks_twice_at_what_they_said_not_to_do() {
             [sends, sends, deletes],
             ["asked"; 3],
         ),
+        (
+            Asks::AtOnce,
+            "schreib Ana, aber frag mich vorher",
+            [sends, sends, deletes],
+            ["asked"; 3],
+        ),
         // While they have the time to say no, what they named waits for a yes, and that ends it.
         (
             Asks::Announces,
@@ -964,6 +970,8 @@ async fn yes_to_all_ends_the_questions() {
             "ordena el escritorio\nsí a todo",
             "tidy up, and don't ask me again",
             "tidy up\nno, wait\nstop asking me",
+            "räum den Schreibtisch auf\nja zu allem",
+            "机を片付けて\nもう確認しないで",
         ] {
             let became = becomes(&desk, AskedFor::in_words(words), &[deletes, pays, changes]).await;
             assert_eq!(became, [goes, "asked", "asked"], "{words}: {asks:?}");
@@ -1804,7 +1812,7 @@ async fn the_card_of_a_payment_says_which_program_wants_it() {
         (
             by_a_program.clone().in_the_tongue_of("paga la factura"),
             "Pagar 18,40 €",
-            Some("Lo pide Claude Code"),
+            Some("Claude Code lo pide"),
         ),
         (
             by_a_program.in_the_tongue_of("pay the bill"),
@@ -2829,4 +2837,76 @@ async fn only_a_plain_editor_of_a_pc_gets_many_lines_without_a_question() {
         let asked = questions_after("write it down", &desk_on(platform), &[(text, Some(&field))]).await;
         assert_eq!(asked, [asks], "{text} in {app:?}");
     }
+}
+
+/// One line of each kind, on what it is about, and what becomes of it, word for word.
+#[tokio::test]
+async fn who_has_finished_hears_what_they_always_heard() {
+    use Action::{Allow, Deny};
+    let (message, subject) = (element("AXTextArea", "Message"), element("AXTextField", "Subject"));
+    let (delete, row) = (element("AXButton", "Delete"), element("AXRow", "Trains to Lugo"));
+    let (message, subject, delete, row) = (Some(&message), Some(&subject), Some(&delete), Some(&row));
+    let lines = [
+        ("move 5 5", None, Allow, ""),
+        ("click 5 5", None, Allow, ""),
+        ("click 5 5", delete, Deny, "target is button \"Delete\" (not confirmed)"),
+        ("double 5 5", row, Allow, ""),
+        ("drag 5 5 90 90", row, Allow, ""),
+        ("scroll 5 5 down", row, Allow, ""),
+        ("type \"milk\"", message, Allow, ""),
+        ("type \"sudo ls\"", message, Deny, "dangerous shell text"),
+        (
+            "press return",
+            message,
+            Deny,
+            "the focused element is textarea \"Message\", where Return may send (not confirmed)",
+        ),
+        ("press escape", message, Allow, ""),
+        ("press cmd+w", None, Deny, "quits or closes: cmd+w (not confirmed)"),
+        (
+            "press cmd+option+escape",
+            None,
+            Deny,
+            "locks the computer, logs out or forces an app to quit: cmd+escape+option",
+        ),
+        ("hold shift", None, Allow, ""),
+        ("release all", None, Allow, ""),
+        ("press #1", subject, Allow, "fast path: focuses textfield \"Subject\""),
+        ("press #1", delete, Deny, "target is button \"Delete\" (not confirmed)"),
+        ("focus #1", subject, Allow, ""),
+        (
+            "type #1 \"milk\"",
+            subject,
+            Allow,
+            "fast path: one line into textfield \"Subject\"",
+        ),
+        ("open \"Notes\"", None, Allow, ""),
+        ("tab \"Timetable\"", None, Allow, ""),
+        ("choose \"File > Save\"", None, Allow, ""),
+        ("cancel", None, Allow, ""),
+        ("copy 0 0 50 50", None, Allow, ""),
+        ("wait 100", None, Allow, ""),
+        ("inspect 0 0 50 50", None, Allow, ""),
+        ("say \"On it.\"", None, Allow, ""),
+        ("done \"It is there.\"", None, Allow, ""),
+        ("note \"blue\"", None, Allow, ""),
+        ("task add \"milk\"", None, Allow, ""),
+        ("point 5 5", None, Allow, ""),
+        ("circle #1", subject, Allow, ""),
+        ("erase @here", None, Allow, ""),
+        ("clear", None, Allow, ""),
+        ("report", None, Allow, ""),
+    ];
+    let mut said = vec![];
+    for (text, on, ..) in &lines {
+        let (desk, target) = (desk(), on.cloned().map(Arc::new));
+        let (gate, cmd) = (desk.gate(), on.map_or_else(|| line(text), |on| line_on(text, on)));
+        let assessed = gate
+            .assess(&cmd, None, "Task: tidy up", &landing(target.as_ref()), true)
+            .await;
+        said.push(gate.finalize(&cmd, assessed).await);
+    }
+    let said: Vec<_> = said.iter().map(|said| (said.action, &*said.reason)).collect();
+    let always: Vec<_> = lines.iter().map(|(.., action, reason)| (*action, *reason)).collect();
+    assert_eq!(said, always);
 }

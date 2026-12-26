@@ -205,9 +205,9 @@ async fn a_text_that_is_dictated_and_cannot_be_typed_is_not_lost() {
         (
             json!({"capabilities": ["draw"]}),
             &["answer \"llego tarde\""][..],
-            "Speech recognized. Task did not start.",
+            "Te he oído, pero no he podido empezar.",
         ),
-        (json!({}), &[], "Speech recognized. Task did not start. “llego tarde”"),
+        (json!({}), &[], "Te he oído, pero no he podido empezar. «llego tarde»"),
     ] {
         let config = Config {
             decider: "acme".into(),

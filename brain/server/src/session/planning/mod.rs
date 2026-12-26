@@ -17,7 +17,7 @@ use dardo_data::{By, End};
 use dardo_gate::{AskedFor, is_an_answer, names_what_not};
 use dardo_kernel::job::unless;
 use dardo_kernel::model::Space;
-use dardo_kernel::online::{OFFLINE, Online};
+use dardo_kernel::online::Online;
 use dardo_kernel::{Conversation, Decider, egress};
 use dardo_live::Ordered;
 use dardo_planner::{Briefing, Ended, Minds, Outcome, Planner, Runner, drawing_news, untyped};
@@ -157,7 +157,7 @@ impl Planning {
                         ..Wanted::new(cancel.title(), Origin::User)
                     };
                     if let Err(refusal) = trace.unless_begun(planning.begin(wanted).await) {
-                        place.error(refusal.code(), refusal.to_string());
+                        place.error(refusal.code(), refusal.told(place.texts()));
                     }
                 }
                 came => {
@@ -328,7 +328,8 @@ impl Planning {
             }
         };
         let ending = AssertUnwindSafe(work).catch_unwind().await;
-        let mut ending = ending.unwrap_or_else(|_| self.gave_up(task, "task", "Task failed".into()));
+        let broke = self.place.texts().gave_up.broke;
+        let mut ending = ending.unwrap_or_else(|_| self.gave_up(task, "task", broke.into()));
         let stop = at_work.turn.stop();
         if ending == Ending::Stopped && stop == Some(Stop::MadeRoom) {
             self.place.board.note(task, Stop::MadeRoom.as_str());
@@ -403,7 +404,7 @@ impl Planning {
         let this_line = Asked::once(instant.cause(by_another));
         let run = match place.run(at_work.turn.clone(), this_line.clone(), Space::Pixels, decider) {
             Ok(run) => run,
-            Err(refusal) => return self.gave_up(task, refusal.code(), refusal.to_string()),
+            Err(refusal) => return self.gave_up(task, refusal.code(), refusal.told(place.texts())),
         };
         match run.finish(self.too_late(), run.runner.act(&lines)).await {
             (_, Some(Cut::Stopped)) => Ending::Stopped,
@@ -454,7 +455,7 @@ impl Planning {
             minds.decider.clone(),
         ) {
             Ok(run) => run,
-            Err(refusal) => return self.gave_up(task, refusal.code(), refusal.to_string()),
+            Err(refusal) => return self.gave_up(task, refusal.code(), refusal.told(place.texts())),
         };
         self.runner.replace(Rc::downgrade(&run.runner));
         let online = minds.online.clone();
@@ -470,7 +471,7 @@ impl Planning {
         let planner = Planner::new(run.runner.clone(), minds, briefing);
         let says_so = async {
             online.goes().await;
-            place.client.says(place.tongue().pick(OFFLINE));
+            place.client.says(place.texts().meanwhile.offline);
             pending::<Infallible>().await
         };
         let work = async {
@@ -570,6 +571,7 @@ mod tests {
     use dardo_kernel::model::Cause;
     use dardo_kernel::testing::{Reply, ScriptedModel};
     use dardo_kernel::{Config, Model, ModelError, Turn as Asked};
+    use dardo_language::ENGLISH;
     use dardo_text::text::len;
     use futures_util::future::join;
     use futures_util::stream::LocalBoxStream;
@@ -629,7 +631,10 @@ mod tests {
             let started = world.session.planning.start(wanted).unwrap();
             sleep(Duration::from_secs(600)).await;
             assert_eq!(asked.turns(), turns, "{model}");
-            assert_eq!(world.app.values("say", "text"), vec![OFFLINE[0]; 1 - turns]);
+            assert_eq!(
+                world.app.values("say", "text"),
+                vec![ENGLISH.meanwhile.offline; 1 - turns]
+            );
             world.place.config.online.set(true);
             started.work.await.unwrap();
             assert_eq!(world.app.lines(), ["press tab", "done \"moved on\""]);
@@ -760,7 +765,7 @@ mod tests {
                 "{message}"
             );
             assert!(
-                message.starts_with("Task exceeded its time limit") && message.contains(hint),
+                message.starts_with(ENGLISH.gave_up.too_late) && message.contains(hint),
                 "{message}"
             );
             assert_eq!(update(&world, "stopped")["notes"], json!([message]));
@@ -778,7 +783,11 @@ mod tests {
         let error = &world.app.heard("error")[0];
         let message = error["message"].as_str().unwrap();
         assert_eq!((&error["code"], len(message)), (&json!("error"), MAX_MESSAGE));
-        assert!(message.starts_with("Model call failed (fake:scripted): ") && message.ends_with("a smaller model."));
+        let begins = "Check your connection or proxy, then try again. The model failed: xxx";
+        assert!(
+            message.starts_with(begins) && message.ends_with("a smaller model."),
+            "{message}"
+        );
     }
 
     #[tokio::test(flavor = "local", start_paused = true)]
@@ -846,7 +855,7 @@ mod tests {
         ask(planning, "a").await;
         assert_eq!(
             world.app.heard("error"),
-            [json!({"code": "task", "message": "Task failed"})]
+            [json!({"code": "task", "message": "Something broke, so I stopped."})]
         );
         world.services.model.replace(ScriptedModel::new(["done\n"]));
         ask(planning, "b").await;

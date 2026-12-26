@@ -13,14 +13,14 @@ use futures_util::stream::once;
 use super::did::{Did, press};
 use super::live::Live;
 use super::session::Broken;
-use super::unseen::advice;
+use super::unseen::{advice, lost};
 use super::whats_new::News;
 use super::{App, Errand, some_apps_only, then};
 use crate::notice::Notice;
 use crate::open;
 use crate::session::{Sees, Told};
 use crate::show::{self, now};
-use crate::tongue::{asks, pay_words, stops, texts_in, theirs};
+use crate::tongue::{asks, pay_words, stops, theirs};
 use crate::view::Rehearsal;
 use crate::words;
 
@@ -105,17 +105,22 @@ impl App {
             }
             Told::Asks {
                 about,
-                pays: Some(payment),
-                ..
-            } => stage.ask_to_pay(payment, about, pay_words(self.tongue), now()),
-            Told::Asks {
-                about,
+                by_itself,
+                pays,
                 is_theirs,
                 within,
-                ..
             } => {
+                // It would go by itself, and nobody sees that on a locked Mac. It is no
+                // question yet.
+                let about = match by_itself {
+                    true => self.tongue.texts().asks.asked(&about),
+                    false => about,
+                };
                 let words = if is_theirs { theirs } else { asks };
-                stage.ask(words(self.tongue, about), within, now());
+                match pays {
+                    Some(payment) => stage.ask_to_pay(payment, about, pay_words(self.tongue), now()),
+                    None => stage.ask(words(self.tongue, about), within, now()),
+                }
             }
             Told::SaysTooLittle => stage.nods(now()),
             Told::Pays => stage.pays(now()),
@@ -206,7 +211,7 @@ impl App {
                 // Also what the app knows nothing of.
                 self.stop();
                 if self.escaped != [false; 2] {
-                    self.mention(&Notice::line(self.tongue.pick(["Stopped", "Parado"])));
+                    self.mention(&Notice::line(self.tongue.texts().meanwhile.stopped));
                 } else if switches {
                     self.switch_with_esc();
                 }
@@ -258,7 +263,7 @@ impl App {
         match (ended, why) {
             (Paid::Yes, _) => self.show.stage.paid(now()),
             (Paid::No, None) => self.show.stage.not_paid(None, now()),
-            (Paid::No, Some(why)) => self.is_not_paid(&(texts_in(self.tongue).notices.not_paid)(why)),
+            (Paid::No, Some(why)) => self.is_not_paid(&self.tongue.texts().payment.not_paid(why)),
             // Nobody has looked, or somebody says it already.
             (Paid::Unknown, None) => self.show.stage.nothing_is_known(now()),
             (Paid::Unknown, Some(why)) => self.is_not_paid(why),
@@ -290,7 +295,7 @@ impl App {
                 "done" => self.view.rehearsal = Some(Rehearsal::Done),
                 "stopped" => {
                     let note = task.notes.and_then(|mut notes| notes.pop());
-                    let why = note.unwrap_or_else(|| "It stopped before the end.".into());
+                    let why = note.unwrap_or_else(|| self.shown().orders.ended.stopped.into());
                     self.view.rehearsal = Some(Rehearsal::Failed(why));
                 }
                 _ => {}
@@ -308,7 +313,7 @@ impl App {
             }
             self.misheard();
         }
-        let notice = Notice::of(&error, self.tongue);
+        let notice = Notice::of(&error, self.tongue.texts());
         if self.rehearses() {
             self.view.rehearsal = Some(Rehearsal::Failed(notice.full.clone()));
         }
@@ -336,7 +341,7 @@ impl App {
                 }
                 _ => {
                     app.misheard();
-                    app.notify(&Notice::of(&error, app.tongue));
+                    app.notify(&Notice::of(&error, app.tongue.texts()));
                 }
             })
         };
@@ -361,6 +366,7 @@ impl App {
             Sees::Lost { why, .. } => {
                 self.look_at_permissions();
                 if !self.is_blocked() {
+                    let why = lost(&why, self.shown());
                     self.unseen = Some(why.clone());
                     self.notify(&Notice::new(self.shown().notices.sees_nothing, why));
                 }

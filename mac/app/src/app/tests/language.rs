@@ -5,16 +5,19 @@ use super::updating::{pass, words};
 use super::whats_new::pauses;
 use super::*;
 
-const ENGLISH: Option<Language> = Some(Language::English);
-const SPANISH: Option<Language> = Some(Language::Spanish);
+const ENGLISH: Option<Written> = Some(Written::ENGLISH);
+
+fn spanish() -> Option<Written> {
+    Written::of("es")
+}
 
 /// The language of the card of what is new. What they can say stands on it in quotation
 /// marks, and each of the two has its own.
-fn on_the_card(world: &World) -> Option<Language> {
+fn on_the_card(world: &World) -> Option<Written> {
     let first = world.scene().whats_new.unwrap().remove(0).0;
     match (first.contains('“'), first.contains('«')) {
         (true, false) => ENGLISH,
-        (false, true) => SPANISH,
+        (false, true) => spanish(),
         _ => panic!("neither of them: {first}"),
     }
 }
@@ -93,21 +96,23 @@ async fn nobody_is_told_to_say_what_it_cannot_write_down() {
         announce(&world, "q1").await;
         world.scene().notice.unwrap().1
     };
-    assert_eq!(told(&Language::ALL).await, "Say “キャンセル” to cancel");
-    assert_eq!(
-        told(&[Language::English, Language::Greek]).await,
-        "Say “cancel” to cancel"
-    );
+    let texts = Tongue::chosen("ja", &[]).texts();
+    let [before, after] = texts.meanwhile.say_to_cancel;
+    let says = |word: &str| format!("{before}{}{after}", texts.writing.quoted(word));
+    assert_eq!(told(&Language::ALL).await, says("キャンセル"));
+    assert_eq!(told(&[Language::English, Language::Greek]).await, says("cancel"));
 }
 
-/// They are written in two languages only, and refuse a shortcut that is an order in the
-/// one that they speak.
+/// They refuse a shortcut that is an order in the language that they speak.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn the_windows_know_what_they_speak() {
     let world = World::live();
     world.mac.languages.replace(vec!["de-DE".into()]);
     let view = world.hears().await.view();
-    assert_eq!((view.shown_in, view.tongue), (ENGLISH, Tongue::Other(Language::German)));
+    assert_eq!(
+        (view.shown_in, view.tongue),
+        (Written::of("de"), Tongue::chosen("de", &[]))
+    );
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
@@ -124,9 +129,9 @@ async fn another_language_is_seen_at_once() {
     };
     assert!(problem().starts_with("macOS lets Dardo use only the apps you chose"));
 
-    assert_eq!(shows(Some("es")).await, SPANISH);
+    assert_eq!(shows(Some("es")).await, spanish());
     assert!(problem().starts_with("macOS solo deja"), "{}", problem());
-    assert_eq!(on_the_card(&world), SPANISH);
+    assert_eq!(on_the_card(&world), spanish());
 
     assert_eq!(shows(None).await, ENGLISH, "as their Mac is");
     assert!(problem().starts_with("macOS lets Dardo"));
@@ -140,7 +145,7 @@ async fn what_they_chose_holds_from_the_start() {
     (world.settings.welcomed, world.settings.shown_in) = (false, Some("es".into()));
     world.mac.languages.replace(vec!["en-GB".into()]);
     let world = world.hears().await;
-    assert_eq!(world.view().shown_in, SPANISH);
+    assert_eq!(world.view().shown_in, spanish());
     let steps = || world.scene().first_steps.unwrap().remove(0).0;
     assert_eq!(steps(), "Di «abre Notas»");
     words(&world, "user", "Open the notes of the meeting").await;
@@ -152,7 +157,7 @@ async fn what_they_chose_holds_from_the_start() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_it_waits_for_is_said_in_the_new_one_too() {
     let world = speaks_spanish().await;
-    world.sound.tell(Heard::Lost(NO_MICROPHONE.into()));
+    world.sound.tell(Heard::Lost(Lost::NoMicrophone));
     settle().await;
     let waits = || world.view().live_waits.unwrap().short;
     assert_eq!(waits(), "This Mac has no microphone: connect one");
