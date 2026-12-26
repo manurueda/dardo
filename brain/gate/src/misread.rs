@@ -700,6 +700,9 @@ mod tests {
             // It says which sums it is about, and that is not known.
             ("AXButton", "Save", "Card number. Ana's flowers"),
             ("AXButton", "Use this card for all future payments", PLAIN),
+            ("AXButton", "Choose this card", PLAIN),
+            ("AXButton", "Diese Karte wählen", PLAIN),
+            ("AXButton", "Save as default payment method", PLAIN),
             ("AXButton", "Add card to continue", PLAIN),
             // Whoever is rid of it pays for that.
             ("AXButton", "Remove ads", "Pay once, and they are gone."),

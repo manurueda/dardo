@@ -265,6 +265,12 @@ pub(crate) const PAYS_WITH_IT: &str = "(?:use|update|change|replace|switch to|tr
      nov[ao]) )*(?:cartao|cartoes|(?:formas?|metodos?|meios?|dados) de pagamento)|\
      (?:us|utilizz|aggiorn|modific|cambi)(?:a|are) (?:(?:una?|il|la|lo|i|le|mi[oa]|tu[oa]|quest[oa]|altr[oa]|\
      nuov[oa]) )*(?:cart[ae]|(?:metod[oi]|dati) di pagamento)|\
+     (?:choose|select|pick) (?:this|that) (?:(?:credit|debit|bank|saved) )*(?:card|payment method)|\
+     (?:elige|elegir|escog(?:e|er)|seleccion(?:a|ar)) est[ae] (?:tarjeta|(?:metodo|forma) de pago)|\
+     (?:choisir|choisissez|selectionn(?:e|er|ez)) (?:cette|ce) (?:carte|(?:moyen|mode) de paiement)|\
+     diese (?:(?:kredit|bank)?karte|zahlungsmethode) (?:wahlen|auswahlen)|\
+     (?:escolh(?:a|er)|selecion(?:e|ar)) est[ae] (?:cartao|(?:metodo|forma) de pagamento)|\
+     (?:scegli(?:ere)?|seleziona(?:re)?) quest[oa] (?:carta|metodo di pagamento)|\
      (?:set|make|save|use|keep) (?:[a-z]+ ){0,4}default|(?:establecer|poner|guard(?:a|ar)|us(?:a|ar)) \
      (?:[a-z]+ ){0,4}(?:predeterminad|por defecto)[a-z]*|(?:definir|enregistrer|salvar|usar|utiliser) \
      (?:[a-z]+ ){0,4}(?:padrao|par defaut)|als standard[a-z]* [a-z]+|(?:imposta(?:re)?|salva(?:re)?|usa(?:re)?) \
