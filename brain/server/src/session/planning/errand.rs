@@ -553,7 +553,8 @@ mod tests {
     #[tokio::test(flavor = "local", start_paused = true)]
     async fn go_on_is_about_a_list_of_its_own_right_after_a_stop() {
         for (between, reply, done) in [
-            (None, "press space\ntick\nDONE Both.", &[0, 1, 1, 2][..]),
+            // It has seen no picture since, and that key waits for none.
+            (None, "press escape\ntick\nDONE Both.", &[0, 1, 1, 2][..]),
             (Some("next tab"), "DONE", &[0, 1]),
         ] {
             let begins = "plan \"Read the mail\" \"Write it down\"\npress tab\ntick\nshow 9000";

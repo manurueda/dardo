@@ -473,6 +473,8 @@ async fn a_list_that_was_stopped_stays_where_they_see_it_and_their_yes_ends() {
     let chats = Chats::agreed().await;
     assert!(chats.sends_to("Nora").await.ends_with("(ok)"));
     chats.ticks();
+    // The app hears of that.
+    sleep(Duration::from_millis(1)).await;
     let shown = || chats.world.app.heard("plan.updated").len();
     let before = shown();
     chats.desk.tell(News::Stopped);
