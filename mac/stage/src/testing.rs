@@ -1,5 +1,7 @@
 //! For tests: what is shown, as somebody who looks at the screen can tell it.
 
+mod film;
+
 use std::borrow::Cow;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
@@ -16,23 +18,31 @@ use crate::answer::plain;
 use crate::board::Mark;
 use crate::choices::TextSize;
 use crate::colour::{self, Colour};
-use crate::geometry::Size;
+use crate::geometry::{Size, moved};
 use crate::keys::{Cap, Keys};
-use crate::layout::{corner, is_free, middle, places};
+use crate::layout::{arrives, corner, is_free, middle, places, room, room_under, strip, under, unfolded};
 use crate::list::{Kind, List, Part, Step};
 use crate::motion::Motion;
 use crate::notice::Stops;
 use crate::overlay::{Card, Checklist, Single};
 #[cfg(feature = "testing")]
 use crate::paint::Sheet;
-use crate::paint::{self, Around, Canvas, Companion, Drawings, ICON, Rings, at_once, picture, point, rect};
+use crate::paint::{
+    self, Around, Canvas, Companion, Drawings, ICON, Rings, STRIP, Strip, at_once, picture, point, rect,
+};
 use crate::payment::Came;
 use crate::scene::Scene;
 use crate::shape::Shape;
 use crate::small::Sight;
+use crate::strip::Large;
 use crate::taken::Taken;
 use crate::theme::Look;
 use crate::underline::grown;
+
+pub use film::WholeFilm;
+
+/// How high the bar of a long request is where letters have their usual size.
+pub const STRIP_HIGH: f64 = STRIP.h;
 
 /// A list as the brain sends it. `+`: the user asked for that part while the
 /// agent was at something else. `-`: nobody does it.
@@ -112,7 +122,8 @@ pub struct Read {
     pub left: Option<Duration>,
     /// There is a sign that there is no internet.
     pub is_offline: bool,
-    /// The parts of what the agent does, and how many are done.
+    /// The parts of what the agent does, and how many are done. Of a long request also
+    /// while its list is folded.
     pub plan: Option<(Vec<String>, usize)>,
     /// What the user has to do, on its card, and whether that is done.
     pub to_do: Option<Vec<(String, bool)>>,
@@ -167,11 +178,13 @@ impl Scene {
             }),
             left: self.wait().and_then(|wait| wait.left(now)),
             is_offline: self.offline().is_some(),
-            plan: self.plan.as_ref().and_then(|plan| plan.list(now)).map(|list| {
-                let lines = lines(&list);
-                let done = lines.iter().filter(|(_, is_done)| *is_done).count();
-                (lines.into_iter().map(|(says, _)| says).collect(), done)
-            }),
+            plan: (self.large(now).map(|large| large.list))
+                .or_else(|| self.list(now).filter(List::is_short))
+                .map(|list| {
+                    let lines = lines(&list);
+                    let done = lines.iter().filter(|(_, is_done)| *is_done).count();
+                    (lines.into_iter().map(|(says, _)| says).collect(), done)
+                }),
             to_do: self.to_do(now).map(|list| lines(&list)),
             small: self.small(Sight::default(), now).map(|small| {
                 let count = small.count.map(|count| format!(" {count}"));
@@ -362,30 +375,50 @@ impl Shot {
             drawings.arrange(scene, None, now);
             let mut taken = drawings.taken();
             let words = texts(scene.choices.shown_in);
+            let whole = (room(self.area).h, 1.0);
+            let large = scene.large(now);
+            let bar = large.as_ref().map(|large| self.strip(canvas, large, now));
+            let hangs = bar.as_ref().zip(large).filter(|(_, large)| large.unfolded > 0.0);
+            let steps = hangs.and_then(|((bar, _), large)| {
+                let out = (room_under(*bar, self.area), large.unfolded);
+                let place = |size: Size| Some(under(size, *bar));
+                self.list(canvas, Some(large.list), words, out, place, now)
+            });
             let place = |size: Size| taken.best(places(size, self.area, None));
-            let list = self.list(canvas, scene.list(now), words, place, now);
+            let list = self.list(canvas, scene.list(now), words, whole, place, now);
             let news = |size: Size| Some(middle(size, self.area));
-            let news = self.list(canvas, scene.news(now), words, news, now);
-            taken.list = list.as_ref().map(|(area, _)| *area);
-            let place = |size: Size| taken.best(places(size, self.area, taken.list));
-            let to_do = self.list(canvas, scene.to_do(now), words, place, now);
-            if let Some((area, _)) = &to_do {
-                let above = taken.list.replace(*area);
+            let news = self.list(canvas, scene.news(now), words, whole, news, now);
+            let bar_area = bar.as_ref().map(|(area, _)| *area);
+            // Each goes below the one before.
+            let stands = |taken: &mut Taken, area: Option<Rect>| {
+                let above = area.and_then(|area| taken.list.replace(area));
                 taken.words.extend(above);
+            };
+            stands(&mut taken, bar_area);
+            for list in [&steps, &list] {
+                stands(&mut taken, list.as_ref().map(|(area, _)| *area));
             }
+            let place = |size: Size| taken.best(places(size, self.area, taken.list));
+            let to_do = self.list(canvas, scene.to_do(now), words, whole, place, now);
+            stands(&mut taken, to_do.as_ref().map(|(area, _)| *area));
             let card = self.card(canvas, scene, &taken, now);
             drawings.show(scene, card.as_ref().map(|(number, area, _)| (*number, *area)), now);
             let hovered = drawings.at(self.pointer, now);
             drawings.hover(hovered.map(|(number, _)| number));
             desk.addSublayer(&drawings.layer);
-            let cards = [&list, &to_do, &news].map(|list| list.as_ref().map(|(area, _)| *area));
-            let cards = cards.into_iter().chain([card.as_ref().map(|(_, area, _)| *area)]);
+            let cards = [&steps, &list, &to_do, &news].map(|list| list.as_ref().map(|(area, _)| *area));
+            let cards = cards
+                .into_iter()
+                .chain([bar_area, card.as_ref().map(|(_, area, _)| *area)]);
             let cards: Vec<Rect> = cards.flatten().collect();
             let copied = scene.copied.as_ref();
             let copied = copied.and_then(|new| paint::copied(canvas, &new.picture, self.area, &cards));
             let small = self.small(canvas, scene, words, &cards, now);
             let small = small.filter(|_| copied.is_none()).into_iter().flatten();
-            let lists = list.into_iter().chain(to_do).chain(news).flat_map(|(_, list)| list);
+            let lists = [steps, list, to_do, news].into_iter().flatten();
+            let lists = lists.flat_map(|(_, list)| list);
+            // The bar is over what hangs from it.
+            let lists = lists.chain(bar.map(|(_, bar)| bar));
             let cards = small.chain(lists).chain(card.map(|(_, _, card)| card));
             for card in cards.chain(copied) {
                 desk.addSublayer(&card);
@@ -423,28 +456,46 @@ impl Shot {
         Some((*number, area, layer))
     }
 
+    /// The bar of a long request: where it is once it has come, and itself.
+    fn strip(&self, canvas: Canvas, large: &Large, now: Instant) -> (Rect, Retained<CALayer>) {
+        let size = STRIP.times(canvas.zoom());
+        let place = strip(size, self.area);
+        let (seen, up) = arrives(large.list.since, large.strip.life, size, now);
+        let mut bar = Strip::new(canvas);
+        bar.show(&large.strip, moved(place, 0.0, -up), seen, now);
+        let on = canvas.over(self.area);
+        on.addSublayer(&bar.layer);
+        (place, on)
+    }
+
     /// A list, whose window is never shown: where it is, what is around it, and
-    /// itself.
+    /// itself. `high`: how much room it has. `share`: so much of it is out.
     fn list(
         &self,
         canvas: Canvas,
         list: Option<List>,
         words: &Texts,
+        (high, share): (f64, f64),
         place: impl FnOnce(Size) -> Option<Rect>,
         now: Instant,
     ) -> Option<(Rect, [Retained<CALayer>; 2])> {
-        let list = list?;
+        let list = Checklist::fitting(list?, canvas, high);
         let life = list.life;
         let main = MainThreadMarker::new().expect("AppKit makes a card only on the main thread");
-        let mut card = Checklist::new(main, canvas, &list, words, self.area, Rc::new(|_| {}));
+        let mut card = Checklist::new(main, canvas, &list, words, high, Rc::new(|_| {}));
         card.show(&list, &words.spoken, now);
-        let area = place(card.plate.size)?;
+        let (size, seen) = unfolded(card.plate.size, card.plate.round(), share);
+        let area = place(size)?;
         if area.contains(self.pointer) {
             card.point();
         }
-        let layers = self.lay(canvas, &card.plate.around(canvas), card.picture(main, canvas), area);
+        let (around, _window) = (card.plate.around(canvas), card.in_window(main));
+        if share < 1.0 {
+            card.plate.fit(size, &around);
+        }
+        let layers = self.lay(canvas, &around, card.as_layer(canvas), area);
         for layer in &layers {
-            layer.setOpacity(life.opacity(now) as f32);
+            layer.setOpacity((life.opacity(now) * seen) as f32);
         }
         Some((area, layers))
     }

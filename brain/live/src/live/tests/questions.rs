@@ -120,8 +120,8 @@ async fn what_they_add_comes_with_what_is_left_of_the_list() {
             let seen = [News::Plan(all), says("What do I tell her?"), News::Plan(waits)];
             assert!(call.news().ends_with(&seen), "it waits for another word of theirs");
             call.say().await;
-            let gone = News::Plan(Plan::default());
-            assert_eq!(call.news().last(), Some(&gone), "it stops with all the rest");
+            let is_a_list = |news: &News| matches!(news, News::Plan(_));
+            assert!(!call.news().iter().any(is_a_list), "they see where it stopped");
             call.say().await;
             let told = call.model.prompt(4);
             assert!(told.contains("is it dark?") && !told.contains("the list"), "{told}");

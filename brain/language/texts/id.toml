@@ -978,6 +978,17 @@ close = "Tutup daftar"
 # en: Show my list in the corner
 in_corner = "Tampilkan daftar saya di sudut layar"
 
+# en: {count} done
+several.other = "{count} selesai"
+# en: Finished: {done} of {all} done
+over = "Tuntas: {done} dari {all} selesai"
+# en: Waits for your yes
+waits = "Menunggu persetujuan Anda"
+# en: Waits for your answer
+asks = "Menunggu jawaban Anda"
+# en: Stopped: say “go on”
+stopped = "Berhenti: ucapkan “go on”"
+
 [clock]
 # en: Today
 today = "Hari ini"
@@ -1594,6 +1605,11 @@ marked_goes_on = "Sedang dikerjakan"
 # en: Not done
 marked_not_done = "Tidak selesai"
 
+# en: {count} steps
+steps.other = "{count} langkah"
+# en: waits for you
+waits_for_you = "menunggu Anda"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Dardo mendengarkan sampai Anda mematikan mikrofonnya. Suara Anda tetap di Mac ini."
@@ -1638,6 +1654,22 @@ today = "{number}, hari ini"
 yesterday = "{number}, kemarin"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Bilah di atas menunjukkan langkah tugas yang panjang"
+# en: Press that bar to see the whole list
+better.opens = "Tekan bilah itu untuk melihat seluruh daftar"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Simpan kartu atau hapus pengguna bukan lagi pembayaran"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Kalau tidak yakin Anda bilang “yes, pay”, Dardo bertanya lagi"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Halaman masuk tidak lagi menghentikan Dardo"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Ucapkan “save my birthday” dan Dardo mengingatnya"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

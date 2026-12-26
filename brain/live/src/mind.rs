@@ -713,7 +713,7 @@ impl Mind {
     /// an answer, and nothing for the internet.
     pub fn let_go(&mut self) {
         self.tools.let_go();
-        self.tools.end_plan();
+        self.tools.stops_the_list();
         self.done = None;
         (self.history.asks, self.history.waits) = (false, false);
     }

@@ -992,6 +992,19 @@ close = "లిస్ట్‌ను మూసివేయండి"
 # en: Show my list in the corner
 in_corner = "నా లిస్ట్‌ను మూలలో చూపించాలి"
 
+# en: {count} done
+several.one = "{count} అయ్యాయి"
+# en: {count} done
+several.other = "{count} అయ్యాయి"
+# en: Finished: {done} of {all} done
+over = "పూర్తి: {all}లో {done} అయ్యాయి"
+# en: Waits for your yes
+waits = "మీ అంగీకారం కోసం ఆగింది"
+# en: Waits for your answer
+asks = "మీ జవాబు కోసం ఆగింది"
+# en: Stopped: say “go on”
+stopped = "ఆగింది: “go on” అనండి"
+
 [clock]
 # en: Today
 today = "ఈ రోజు"
@@ -1630,6 +1643,13 @@ marked_goes_on = "జరుగుతోంది"
 # en: Not done
 marked_not_done = "చేయలేదు"
 
+# en: {count} step
+steps.one = "{count} దశలు"
+# en: {count} steps
+steps.other = "{count} దశలు"
+# en: waits for you
+waits_for_you = "మీ కోసం ఆగింది"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "మీరు మ్యూట్ చేసే వరకు వింటుంది. మీ వాయిస్ ఈ Macలోనే ఉంటుంది."
@@ -1674,6 +1694,22 @@ today = "{number}, ఈ రోజు"
 yesterday = "{number}, నిన్న"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "పెద్ద పని ఏ దశలో ఉందో పైన ఉన్న బార్ చూపిస్తుంది"
+# en: Press that bar to see the whole list
+better.opens = "మొత్తం లిస్ట్ చూడటానికి బార్ నొక్కండి"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "కార్డ్ సేవ్ చేయడం, యూజర్‌ను తొలగించడం పేమెంట్ కాదు"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "“yes, pay” అన్నారో లేదో ఖచ్చితం కాకపోతే మళ్లీ అడుగుతుంది"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "సైన్-ఇన్ పేజీలో Dardo ఇక ఆగిపోదు"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "“Save my birthday” అనండి, గుర్తుంచుకుంటుంది"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

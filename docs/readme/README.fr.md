@@ -19,15 +19,9 @@
   <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/list-dark.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="../../assets/list-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/list-dark.webp">
-    <img src="../../assets/list-light.webp" alt="Dardo fait quatre choses qu’on lui a demandées d’une traite. Elles forment une liste en haut à droite de l’écran, et ce qui est fait est rayé" width="830">
-  </picture>
-  <br><sub>Ceci est un dessin. Le film, en une seule prise et avec une horloge, viendra ensuite.</sub>
-</p>
+https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
+
+<p align="center"><sub>Voilà à quoi ressemble Dardo sur un Mac. Les autres applications sont inventées. Un enregistrement en une seule prise, avec une horloge, viendra ensuite.</sub></p>
 
 Dardo est un agent open source pour votre ordinateur, que vous dirigez à la voix. Il vous entend avec un modèle de reconnaissance vocale, sur votre propre Mac, et il réfléchit avec l’abonnement Claude ou ChatGPT que vous avez déjà, ou avec un modèle à vous.
 
@@ -72,7 +66,7 @@ Voici ce qui vous attend.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/fr/list-dark.webp"><img src="../../assets/readme/fr/list-light.webp" alt="Demandez trois choses. Il fait les trois." width="830"></picture>
 
-Elles apparaissent dans une liste, où elles sont rayées une à une. Demandez-en une autre pendant qu’il travaille, et elle s’ajoute aux autres. Si vous l’arrêtez, dites « continue », et il reprend là où il en était.
+En haut de l’écran, une barre dit laquelle est en cours, et un clic dessus montre toute la liste. Demandez-en une autre pendant qu’il travaille, et elle s’ajoute aux autres. Si vous l’arrêtez, dites « continue », et il reprend là où il en était.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/fr/write-dark.webp"><img src="../../assets/readme/fr/write-light.webp" alt="Vous parlez. Il écrit." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/fr/mouse-dark.webp"><img src="../../assets/readme/fr/mouse-light.webp" alt="Il travaille. La souris reste à vous." width="410"></picture>
 

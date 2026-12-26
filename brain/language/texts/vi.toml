@@ -977,6 +977,17 @@ close = "Đóng danh sách"
 # en: Show my list in the corner
 in_corner = "Hiện danh sách của tôi ở góc màn hình"
 
+# en: {count} done
+several.other = "Xong {count}"
+# en: Finished: {done} of {all} done
+over = "Kết thúc: xong {done} trên {all}"
+# en: Waits for your yes
+waits = "Chờ bạn đồng ý"
+# en: Waits for your answer
+asks = "Chờ bạn trả lời"
+# en: Stopped: say “go on”
+stopped = "Đã dừng: nói “tiếp tục”"
+
 [clock]
 # en: Today
 today = "Hôm nay"
@@ -1593,6 +1604,11 @@ marked_goes_on = "Đang làm"
 # en: Not done
 marked_not_done = "Chưa làm"
 
+# en: {count} steps
+steps.other = "{count} bước"
+# en: waits for you
+waits_for_you = "chờ bạn"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Dardo nghe cho đến khi bạn tắt micrô. Giọng nói của bạn ở lại trên máy Mac này."
@@ -1637,6 +1653,22 @@ today = "{number}, hôm nay"
 yesterday = "{number}, hôm qua"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Thanh ở trên cho biết một việc dài đang ở bước nào"
+# en: Press that bar to see the whole list
+better.opens = "Nhấn vào thanh đó để xem cả danh sách"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Lưu thẻ hay xóa người dùng không còn bị coi là thanh toán"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Nếu không chắc bạn nói “có, thanh toán đi”, Dardo hỏi lại"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Trang đăng nhập không còn làm Dardo dừng lại"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Nói “lưu sinh nhật của tôi”, Dardo sẽ nhớ"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

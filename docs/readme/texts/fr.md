@@ -33,10 +33,7 @@ Authentifié par Apple
 Licence MIT
 
 ## top.film
-Dardo fait quatre choses qu’on lui a demandées d’une traite. Elles forment une liste en haut à droite de l’écran, et ce qui est fait est rayé
-
-## top.drawing
-Ceci est un dessin. Le film, en une seule prise et avec une horloge, viendra ensuite.
+Voilà à quoi ressemble Dardo sur un Mac. Les autres applications sont inventées. Un enregistrement en une seule prise, avec une horloge, viendra ensuite.
 
 ## what.text
 Dardo est un agent open source pour votre ordinateur, que vous dirigez à la voix. Il vous entend avec un modèle de reconnaissance vocale, sur votre propre Mac, et il réfléchit avec l’abonnement Claude ou ChatGPT que vous avez déjà, ou avec un modèle à vous.
@@ -214,6 +211,9 @@ Copier le total dans le budget
 ## list.three
 L’envoyer à Ana
 
+## list.step
+2 sur 3
+
 ## sheet.name
 Budget 2027
 
@@ -236,7 +236,7 @@ Déplacements
 Photos
 
 ## list.text
-Elles apparaissent dans une liste, où elles sont rayées une à une. Demandez-en une autre pendant qu’il travaille, et elle s’ajoute aux autres. Si vous l’arrêtez, dites « continue », et il reprend là où il en était.
+En haut de l’écran, une barre dit laquelle est en cours, et un clic dessus montre toute la liste. Demandez-en une autre pendant qu’il travaille, et elle s’ajoute aux autres. Si vous l’arrêtez, dites « continue », et il reprend là où il en était.
 
 ## write.title
 Vous parlez.<br>Il écrit.

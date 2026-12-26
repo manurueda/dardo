@@ -104,7 +104,11 @@ mod tests {
             (format!("{before}{yes}{between}{no}{after}"), [paid, cancelled])
         };
         for (tongue, to_say, ends) in [
-            (Tongue::SPANISH, "Di sí, paga o cancela", ["Pagado", "Cancelado"]),
+            (
+                Tongue::SPANISH,
+                "Di sí, confirma el pago o cancela",
+                ["Pagado", "Cancelado"],
+            ),
             (Tongue::UNKNOWN, "Say yes, pay or cancel", ["Paid", "Canceled"]),
         ] {
             assert_eq!(words(tongue), (to_say.to_owned(), ends));

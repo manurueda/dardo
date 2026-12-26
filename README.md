@@ -19,15 +19,9 @@
   <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/list-dark.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/list-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="assets/list-dark.webp">
-    <img src="assets/list-light.webp" alt="Dardo does four things that were asked for in one breath. They are a list at the top right of the screen, and what is done is crossed off" width="830">
-  </picture>
-  <br><sub>This is a drawing. The film, in one take and with a clock, comes next.</sub>
-</p>
+https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
+
+<p align="center"><sub>This is how Dardo looks on a Mac. The other apps are made up. A recording in one take, with a clock, comes next.</sub></p>
 
 Dardo is an open-source agent for your computer that you talk to. It hears you with a speech model on your own Mac, and it thinks with the Claude or ChatGPT plan you already have, or with a model of your own.
 
@@ -72,7 +66,7 @@ This is what you get.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/list-dark.webp"><img src="assets/readme/en/list-light.webp" alt="Ask for three things. It does all three." width="830"></picture>
 
-They come up as a list and get crossed off. Say another one while it works, and it joins them. Stop it, and “go on” takes up where it was.
+A bar at the top of the screen shows the one it is at, and one click on it shows the whole list. Say another one while it works, and it joins them. Stop it, and “go on” takes up where it was.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/write-dark.webp"><img src="assets/readme/en/write-light.webp" alt="You talk. It types." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/mouse-dark.webp"><img src="assets/readme/en/mouse-light.webp" alt="It works. You keep your mouse." width="410"></picture>
 

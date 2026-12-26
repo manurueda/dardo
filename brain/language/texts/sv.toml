@@ -992,6 +992,19 @@ close = "Stäng listan"
 # en: Show my list in the corner
 in_corner = "Visa min lista i hörnet"
 
+# en: {count} done
+several.one = "{count} klara"
+# en: {count} done
+several.other = "{count} klara"
+# en: Finished: {done} of {all} done
+over = "Färdigt: {done} av {all} klara"
+# en: Waits for your yes
+waits = "Väntar på ditt ja"
+# en: Waits for your answer
+asks = "Väntar på ditt svar"
+# en: Stopped: say “go on”
+stopped = "Stoppad: säg ”go on”"
+
 [clock]
 # en: Today
 today = "Idag"
@@ -1630,6 +1643,13 @@ marked_goes_on = "Pågår"
 # en: Not done
 marked_not_done = "Inte gjort"
 
+# en: {count} step
+steps.one = "{count} steg"
+# en: {count} steps
+steps.other = "{count} steg"
+# en: waits for you
+waits_for_you = "väntar på dig"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Den lyssnar tills du slår av dess mikrofon. Din röst stannar på den här Macen."
@@ -1674,6 +1694,22 @@ today = "{number}, idag"
 yesterday = "{number}, igår"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Ett fält högst upp visar vilket steg en lång uppgift är på"
+# en: Press that bar to see the whole list
+better.opens = "Tryck på fältet så ser du hela listan"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Spara ett kort eller ta bort någon räknas inte som betalning"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Är den inte säker på ditt ”yes, pay” frågar den igen"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "En inloggningssida stoppar inte längre Dardo"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Säg ”save my birthday” så kommer den ihåg det"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

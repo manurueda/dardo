@@ -117,7 +117,7 @@ mod pictures {
             }
         }
 
-        /// They have closed the card of the agent's steps.
+        /// They have closed the card of the agent's steps, or folded the list of a long request.
         fn closed(&mut self, parts: &[&str], done: usize) {
             self.stage.label(Label::Working, self.start);
             self.plan_at(parts, done, 0);
@@ -497,8 +497,9 @@ mod pictures {
     ];
 
     /// What the agent goes through.
-    const LISTS: [Story; 21] = [
+    const LISTS: [Story; 22] = [
         ("list", 1000, &|world| world.plan(&PARTS, 1, TextSize::Standard)),
+        ("list-folded", 1000, &|world| world.closed(&PARTS, 1)),
         ("list-begins", 1000, &|world| world.plan(&PARTS, 0, TextSize::Standard)),
         ("list-done", 1000, &|world| world.plan(&PARTS, 3, TextSize::Standard)),
         ("list-one", 1000, &|world| {
@@ -646,9 +647,9 @@ mod pictures {
         }),
         ("small-steps", 1000, &|world| {
             world.theirs(&TO_DO, &TO_DO, TextSize::Standard);
-            world.closed(&LONG_PARTS, 1);
+            world.closed(&COURT, 1);
         }),
-        ("small-steps-alone", 1000, &|world| world.closed(&LONG_PARTS, 4)),
+        ("small-steps-alone", 1000, &|world| world.closed(&COURT, 0)),
     ];
     const TO_DO: [&str; 4] = [
         "Comprar leche",
@@ -1019,9 +1020,10 @@ mod pictures {
                 world.plan_at(&[&list[..], &["+Ana"]].concat(), 1, 0);
             }),
             ("small", 1000, &theirs),
+            // Only what is short is ever small.
             ("small-steps", 1000, &|world| {
                 theirs(world);
-                world.closed(&list, 1);
+                world.closed(&[list[0], list[1], "+Ana"], 1);
             }),
         ];
         let ending = format!("-{}", language.code());
@@ -1090,6 +1092,8 @@ mod pictures {
         }
         let tall = Rect::new(0.0, 0.0, AREA.w, TALL);
         let large = LARGE_AREA;
+        // The bar takes some of the room.
+        let lists = Rect::new(0.0, 0.0, large.w, large.h + 48.0);
         let read = |stories, area| Scenes {
             pointer: READ,
             ..drawn(stories, area)
@@ -1137,8 +1141,12 @@ mod pictures {
             pointed(&LARGE, large),
             read(&FAILED, tall),
             pointed(&FAILED, tall),
-            read(&LISTS, large),
-            pointed(&LISTS, large),
+            read(&LISTS, lists),
+            Scenes {
+                // On what hangs from the bar.
+                pointer: Point::new(300.0, 108.0),
+                ..pointed(&LISTS, lists)
+            },
             read(&WAITS, tall),
             pointed(&WAITS, tall),
             read(&THEIRS, large),
@@ -1148,7 +1156,7 @@ mod pictures {
                 pointer: Point::new(600.0, 528.0),
                 ..pointed(&SMALL, large)
             },
-            read(&crossed, Rect::new(0.0, 0.0, 440.0, 170.0)),
+            read(&crossed, Rect::new(0.0, 0.0, 440.0, 220.0)),
             Scenes {
                 scrolled: 90.0,
                 ..pointed(&SCROLLED[..1], tall)

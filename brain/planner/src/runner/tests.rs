@@ -1087,6 +1087,7 @@ async fn nothing_acts_on_a_screen_from_before_a_hold() {
         "press escape",
         "open \"Terminal\"",
         "tab \"notes\"",
+        "press cmd+l",
         "answer \"Close it\"",
     ];
     let log = on(&world, &ways_out).await;
@@ -1122,6 +1123,10 @@ async fn what_is_about_nothing_on_the_screen_needs_no_frame_at_all() {
         let refused = LocalSet::new().run_until(unseen(blind).runner().act(&lines)).await;
         assert_eq!(refused.unwrap_err(), why);
     }
+    // Dardo was started at a page that the app does not show.
+    let world = unseen(false);
+    world.hold.report(Some("a password field".into()));
+    assert_eq!(on(&world, &["open \"Notes\""]).await, ["open \"Notes\" (ok)"]);
 }
 
 #[tokio::test(start_paused = true)]

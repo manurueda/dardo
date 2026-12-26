@@ -992,6 +992,19 @@ close = "Κλείσιμο της λίστας"
 # en: Show my list in the corner
 in_corner = "Εμφάνιση της λίστας μου στη γωνία"
 
+# en: {count} done
+several.one = "{count} έγινε"
+# en: {count} done
+several.other = "{count} έγιναν"
+# en: Finished: {done} of {all} done
+over = "Τέλος: έγιναν {done} από {all}"
+# en: Waits for your yes
+waits = "Περιμένει το ναι σας"
+# en: Waits for your answer
+asks = "Περιμένει απάντηση"
+# en: Stopped: say “go on”
+stopped = "Σταμάτησε: πείτε «συνέχισε»"
+
 [clock]
 # en: Today
 today = "Σήμερα"
@@ -1646,6 +1659,13 @@ marked_goes_on = "Σε εξέλιξη"
 # en: Not done
 marked_not_done = "Δεν έγινε"
 
+# en: {count} step
+steps.one = "{count} βήμα"
+# en: {count} steps
+steps.other = "{count} βήματα"
+# en: waits for you
+waits_for_you = "σας περιμένει"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Ακούει μέχρι να σταματήσετε την ακρόαση. Η φωνή σας μένει σε αυτό το Mac."
@@ -1690,6 +1710,22 @@ today = "{number}, σήμερα"
 yesterday = "{number}, χθες"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Μια μπάρα επάνω δείχνει σε ποιο βήμα είναι μια εργασία"
+# en: Press that bar to see the whole list
+better.opens = "Πατήστε τη μπάρα για να δείτε όλη τη λίστα"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Αποθήκευση κάρτας ή διαγραφή χρήστη δεν είναι πληρωμή"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Αν δεν είναι σίγουρο το «ναι, πλήρωσέ το», ξαναρωτά"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Οι σελίδες σύνδεσης δεν σταματούν πια το Dardo"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Πείτε «αποθήκευσε τα γενέθλιά μου» και τα θυμάται"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

@@ -992,6 +992,19 @@ close = "ലിസ്റ്റ് അടയ്ക്കുക"
 # en: Show my list in the corner
 in_corner = "എന്റെ ലിസ്റ്റ് സ്ക്രീനിന്റെ മൂലയിൽ കാണിക്കുക"
 
+# en: {count} done
+several.one = "{count} എണ്ണം കഴിഞ്ഞു"
+# en: {count} done
+several.other = "{count} എണ്ണം കഴിഞ്ഞു"
+# en: Finished: {done} of {all} done
+over = "തീർന്നു: {all}-ൽ {done} കഴിഞ്ഞു"
+# en: Waits for your yes
+waits = "നിങ്ങളുടെ സമ്മതം കാക്കുന്നു"
+# en: Waits for your answer
+asks = "നിങ്ങളുടെ മറുപടി കാക്കുന്നു"
+# en: Stopped: say “go on”
+stopped = "നിർത്തി: “go on” എന്നു പറയൂ"
+
 [clock]
 # en: Today
 today = "ഇന്ന്"
@@ -1630,6 +1643,13 @@ marked_goes_on = "നടക്കുന്നു"
 # en: Not done
 marked_not_done = "ചെയ്തിട്ടില്ല"
 
+# en: {count} step
+steps.one = "{count} ഘട്ടം"
+# en: {count} steps
+steps.other = "{count} ഘട്ടം"
+# en: waits for you
+waits_for_you = "നിങ്ങളെ കാക്കുന്നു"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "നിങ്ങൾ മ്യൂട്ട് ചെയ്യുന്നതുവരെ ഇത് കേട്ടുകൊണ്ടിരിക്കും. നിങ്ങളുടെ ശബ്ദം ഈ Mac-ൽ തന്നെ തുടരും."
@@ -1674,6 +1694,22 @@ today = "{number}, ഇന്ന്"
 yesterday = "{number}, ഇന്നലെ"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "നീണ്ട ജോലി ഏത് ഘട്ടത്തിലെന്ന് മുകളിലെ ബാർ കാണിക്കും"
+# en: Press that bar to see the whole list
+better.opens = "മുഴുവൻ ലിസ്റ്റും കാണാൻ ബാറിൽ അമർത്തുക"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "കാർഡ് സേവ് ചെയ്യുന്നതോ യൂസറെ നീക്കുന്നതോ പേയ്‌മെന്റല്ല"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "“yes, pay” ഉറപ്പില്ലെങ്കിൽ വീണ്ടും ചോദിക്കും"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "സൈൻ ഇൻ പേജിൽ Dardo ഇനി നിന്നുപോകില്ല"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "“Save my birthday” എന്നു പറഞ്ഞാൽ അത് ഓർക്കും"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

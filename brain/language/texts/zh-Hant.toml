@@ -979,6 +979,17 @@ close = "關閉清單"
 # en: Show my list in the corner
 in_corner = "在螢幕角落顯示我的清單"
 
+# en: {count} done
+several.other = "完成 {count} 項"
+# en: Finished: {done} of {all} done
+over = "結束：{all} 項中完成 {done} 項"
+# en: Waits for your yes
+waits = "等你同意"
+# en: Waits for your answer
+asks = "等你回答"
+# en: Stopped: say “go on”
+stopped = "已停下：說「繼續」"
+
 [clock]
 # en: Today
 today = "今天"
@@ -1595,6 +1606,11 @@ marked_goes_on = "進行中"
 # en: Not done
 marked_not_done = "未完成"
 
+# en: {count} steps
+steps.other = "{count} 個步驟"
+# en: waits for you
+waits_for_you = "等你同意"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "它會一直聽，直到你關掉麥克風。你的聲音留在這台 Mac 上。"
@@ -1639,6 +1655,22 @@ today = "{number}，今天"
 yesterday = "{number}，昨天"
 # en: {number}, {date}
 dated = "{number}，{date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "螢幕上方的橫條顯示長任務進行到哪一步"
+# en: Press that bar to see the whole list
+better.opens = "按一下橫條，就能看到整個清單"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "儲存信用卡或刪除使用者，不再算作付款"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "不確定你說了「好的，確認付款」時，它會再問一次"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "登入頁面不會再讓 Dardo 停住"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "說「保存我的生日」，它就會記住"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

@@ -993,6 +993,19 @@ close = "Fechar a lista"
 # en: Show my list in the corner
 in_corner = "Mostrar a minha lista no canto"
 
+# en: {count} done
+several.one = "{count} feito"
+# en: {count} done
+several.other = "{count} feitos"
+# en: Finished: {done} of {all} done
+over = "Pronto: {done} de {all} feitos"
+# en: Waits for your yes
+waits = "Espera o seu sim"
+# en: Waits for your answer
+asks = "Espera a sua resposta"
+# en: Stopped: say “go on”
+stopped = "Parado: diga “continua”"
+
 [clock]
 # en: Today
 today = "Hoje"
@@ -1647,6 +1660,13 @@ marked_goes_on = "Em andamento"
 # en: Not done
 marked_not_done = "Não feito"
 
+# en: {count} step
+steps.one = "{count} passo"
+# en: {count} steps
+steps.other = "{count} passos"
+# en: waits for you
+waits_for_you = "espera por você"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Ele ouve você até você desligar o microfone dele. A sua voz fica neste Mac."
@@ -1691,6 +1711,22 @@ today = "{number}, hoje"
 yesterday = "{number}, ontem"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Uma barra no alto mostra em que passo está a tarefa longa"
+# en: Press that bar to see the whole list
+better.opens = "Clique na barra e veja a lista toda"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Salvar um cartão ou excluir um usuário não é pagamento"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Sem certeza do “sim, confirma o pagamento”, pergunta de novo"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Uma página de login não para mais o Dardo"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Diga “salva o meu aniversário” e ele se lembra"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

@@ -116,25 +116,46 @@ impl Stage {
                 StepState::Failed(_) => Some(Part::Failed),
                 _ => None,
             },
+            why: match plan.state(place) {
+                StepState::Skipped(why) | StepState::Failed(why) => signs(&plain(why)),
+                _ => String::new(),
+            },
         });
         let steps: Arc<[ToDo]> = steps.collect();
-        let (done, is_asked_about) = (plan.done.min(steps.len()), plan.is_asked_about());
-        let (label, thinks) = (self.label, self.thinks);
+        let (done, label, thinks) = (plan.done.min(steps.len()), self.label, self.thinks);
+        let title = signs(&plain(&plan.title));
         self.change(|scene| {
             let is_back = scene.makes_room_for(&steps, done);
-            match &mut scene.plan {
-                plan if steps.is_empty() => *plan = None,
-                Some(plan) if plan.is_same(done) => plan.go_on(steps, done, now),
-                plan => {
-                    *plan = Some(Plan::new(steps, done, label, thinks, now));
-                    scene.is_small_hidden = false;
+            if steps.is_empty() {
+                scene.plan = None;
+                return;
+            }
+            let there = match scene.plan.take() {
+                Some(mut there) if there.is_same(done) => {
+                    there.go_on(steps, done, now);
+                    there
                 }
+                _ => {
+                    scene.is_small_hidden = false;
+                    Plan::new(steps, done, label, thinks, now)
+                }
+            };
+            let there = scene.plan.insert(there);
+            there.name(&title);
+            if is_back && !plan.is_asked_about() {
+                there.close(now);
             }
-            match &mut scene.plan {
-                Some(plan) if is_asked_about => plan.asks(now),
-                Some(plan) if is_back => plan.close(),
-                _ => {}
-            }
+            there.wait(plan.waits, plan.is_asked_about(), now);
+        });
+    }
+
+    /// Whether they want to see all the steps of the agent: of a long request under the
+    /// strip, and of what is short on its card.
+    pub fn unfold(&mut self, is_open: bool, now: Instant) {
+        self.change(|scene| {
+            scene.unfold_plan(is_open, now);
+            // What they said for it is done.
+            scene.bubble.take_if(|bubble| bubble.voice == Voice::Heard);
         });
     }
 
@@ -487,7 +508,7 @@ impl Stage {
             Touch::DismissWindow(number) => self.board.dismiss_window_of(*number),
             Touch::Clear => return self.clear(now),
             Touch::DismissPlan => {
-                self.change(Scene::close_plan);
+                self.change(|scene| scene.unfold_plan(false, now));
                 None
             }
             Touch::DismissWhatsNew => {
@@ -503,7 +524,7 @@ impl Stage {
                 None
             }
             Touch::OpenPlan => {
-                self.change(|scene| scene.open_plan(now));
+                self.change(|scene| scene.unfold_plan(true, now));
                 None
             }
             Touch::OpenToDo => {
@@ -1107,10 +1128,11 @@ mod tests {
         assert_eq!(world.scene().stops(), None);
     }
 
-    /// The parts of what the agent does, as one sees them then.
+    /// The parts of what the agent does, under the bar or on the card in the corner.
     fn list(world: &World, ms: u64) -> Option<(Vec<String>, usize)> {
-        let scene = world.scene();
-        let list = scene.list(world.at(ms))?;
+        let (scene, now) = (world.scene(), world.at(ms));
+        let large = scene.large(now).map(|large| large.list);
+        let list = large.or_else(|| scene.list(now))?;
         let done = list.steps.iter().filter(|step| step.part == Part::Done).count();
         Some((list.says().map(String::from).collect(), done))
     }
@@ -1135,6 +1157,20 @@ mod tests {
     }
 
     #[test]
+    fn what_they_said_to_see_the_list_goes_when_it_opens() {
+        let mut world = World::new();
+        world.stage.label(Label::Working, world.start);
+        plan(&mut world, 0, 0);
+        world.stage.transcript("Show me the list", world.at(100));
+        assert!(world.scene().bubble.is_some());
+        world.stage.unfold(true, world.at(200));
+        assert!(world.scene().bubble.is_none());
+        world.stage.say("It is the second one", world.at(300));
+        world.stage.unfold(false, world.at(400));
+        assert!(world.scene().bubble.is_some(), "that is no order of theirs");
+    }
+
+    #[test]
     fn what_is_left_of_the_list_waits_for_the_user_until_they_clear_it() {
         let says: [fn(&mut World); 2] = [
             |world| world.stage.transcript("the blue one", world.at(500)),
@@ -1150,9 +1186,12 @@ mod tests {
             world.stage.label(Label::Working, world.at(50_000));
             assert!(list(&world, 90_000).is_some(), "the agent goes on with it");
             world.stage.clear(world.at(90_000));
-            assert_eq!(list(&world, 90_000), None);
-            plan(&mut world, 0, 90_100);
-            assert!(list(&world, 90_100).is_some(), "that is another list");
+            assert!(list(&world, 90_100).is_some(), "it is at work");
+            world.stage.label(Label::Listening, world.at(90_200));
+            world.stage.clear(world.at(90_300));
+            assert_eq!(list(&world, 90_300), None);
+            plan(&mut world, 0, 90_400);
+            assert!(list(&world, 90_400).is_some(), "that is another list");
         }
     }
 
@@ -1167,33 +1206,112 @@ mod tests {
         world.stage.touched(&Touch::Over(None), world.at(90_000));
         assert!(list(&world, 93_800).is_none());
 
-        for close in ["clear", "the X"] {
-            plan(&mut world, 0, 100_000);
+        let short = |world: &mut World, done: usize, ms: u64| {
+            let steps = ["Write to Ana", "+Book the court"];
+            world.stage.plan(&to_do(&steps, done), world.at(ms));
+        };
+        for close in CLOSES {
+            short(&mut world, 0, 100_000);
             assert!(list(&world, 100_000).is_some());
-            match close {
-                "clear" => world.draw_at("clear", 100_100).unwrap(),
-                _ => drop(world.stage.touched(&Touch::DismissPlan, world.at(100_100))),
-            }
-            plan(&mut world, 1, 100_200);
+            closed(&mut world, close, 100_100);
+            short(&mut world, 1, 100_200);
             assert_eq!(list(&world, 100_300), None, "{close}");
         }
+    }
+
+    const CLOSES: [&str; 3] = ["clear", "the X", "aloud"];
+
+    fn closed(world: &mut World, close: &str, ms: u64) {
+        match close {
+            "clear" => world.draw_at("clear", ms).unwrap(),
+            "the X" => drop(world.stage.touched(&Touch::DismissPlan, world.at(ms))),
+            _ => world.stage.unfold(false, world.at(ms)),
+        }
+    }
+
+    /// How much of the list is out from under the bar then, and whether it stays.
+    fn unfolded(world: &World, ms: u64) -> Option<(f64, bool)> {
+        let scene = world.scene();
+        let large = scene.large(world.at(ms))?;
+        Some((large.unfolded, large.is_kept))
+    }
+
+    #[test]
+    fn of_a_long_request_they_fold_the_list_and_open_it_again() {
+        for close in CLOSES {
+            let mut world = World::new();
+            world.stage.label(Label::Working, world.start);
+            plan(&mut world, 0, 0);
+            assert_eq!(unfolded(&world, 1000), Some((1.0, false)), "it begins open");
+            closed(&mut world, close, 1000);
+            plan(&mut world, 1, 1100);
+            assert_eq!(unfolded(&world, 90_000), Some((0.0, false)), "{close}");
+            world.stage.touched(&Touch::OpenPlan, world.at(90_000));
+            assert_eq!(unfolded(&world, 900_000), Some((1.0, true)), "{close}");
+            world.stage.unfold(false, world.at(900_000));
+            assert_eq!(unfolded(&world, 900_220), Some((0.0, false)), "{close}");
+        }
+    }
+
+    #[test]
+    fn the_list_does_not_fold_under_the_pointer() {
+        let mut world = World::new();
+        world.stage.label(Label::Working, world.start);
+        plan(&mut world, 0, 0);
+        world.stage.touched(&Touch::Over(Some(Waits::List)), world.at(1000));
+        assert_eq!(unfolded(&world, 90_000), Some((1.0, false)));
+        world.stage.touched(&Touch::Over(None), world.at(90_000));
+        assert_eq!(unfolded(&world, 90_400), Some((1.0, false)));
+        assert_eq!(unfolded(&world, 90_620), Some((0.0, false)));
+    }
+
+    /// In a conversation the label rests all the while.
+    #[test]
+    fn a_list_knows_whether_the_model_thinks() {
+        let mut world = World::new();
+        world.stage.thinks(true, world.start);
+        plan(&mut world, 0, 0);
+        let goes_on = |world: &World, ms: u64| {
+            let scene = world.scene();
+            scene.large(world.at(ms)).is_some_and(|large| large.list.is_going_on)
+        };
+        assert!(goes_on(&world, 90_000), "also one that comes meanwhile");
+        world.stage.thinks(false, world.at(90_000));
+        assert!(!goes_on(&world, 90_000));
+        world.stage.thinks(true, world.at(91_000));
+        assert!(goes_on(&world, 900_000));
     }
 
     /// They say yes to all that is on it.
     #[test]
     fn a_list_that_they_are_asked_about_is_there_whatever_they_closed() {
+        let messages = PlanUpdated {
+            waits: true,
+            ..to_do(&["1. Nora: her talk", "2. Theo: his photo"], 0)
+        };
         let mut world = World::new();
         world.stage.label(Label::Working, world.start);
         plan(&mut world, 0, 0);
         world.stage.touched(&Touch::DismissPlan, world.at(100));
         plan(&mut world, 0, 200);
-        assert_eq!(list(&world, 300), None);
-        let messages = PlanUpdated {
-            waits: true,
-            ..to_do(&["1. Nora: her talk", "2. Theo: his photo"], 0)
-        };
+        assert_eq!(unfolded(&world, 400), Some((0.0, false)));
         world.stage.plan(&messages, world.at(400));
+        assert_eq!(unfolded(&world, 90_000), Some((1.0, false)));
         assert_eq!(list(&world, 90_000).unwrap().0, messages.steps);
+        assert!(world.scene().large(world.at(90_000)).unwrap().is_asked_about);
+
+        // Only what they have added to something short.
+        let court = PlanUpdated {
+            waits: true,
+            ..to_do(&["+Book the court", "Write to Ana"], 0)
+        };
+        let mut world = World::new();
+        world.stage.label(Label::Working, world.start);
+        world.stage.plan(&court, world.start);
+        world.stage.touched(&Touch::DismissPlan, world.at(100));
+        assert_eq!(list(&world, 300), None);
+        world.stage.plan(&court, world.at(400));
+        assert_eq!(list(&world, 90_000).unwrap().0, ["Book the court"]);
     }
 
     const SHOP: [&str; 4] = [

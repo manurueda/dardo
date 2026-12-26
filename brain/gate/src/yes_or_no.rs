@@ -5,6 +5,8 @@ use std::sync::LazyLock;
 use dardo_text::courtesies::{COURTESIES, HESITATIONS, MURMURS, OPENINGS};
 use regex::{Match, Regex};
 
+use crate::asked_for::is_no;
+use crate::linear::build;
 use crate::rows::{self, Rows};
 use crate::spoken::{plain, whole, without_signs, word};
 use crate::word_tables as tables;
@@ -47,6 +49,25 @@ pub fn says_to_pay(words: &str) -> bool {
         Answer::with(tables::BEFORE_PAYS, tables::PAYS, others, &rows::PAYS)
     });
     !plain(words).contains('?') && PAYS.is(words)
+}
+
+/// All that they said may have been "sí, paga", and nobody can tell: "sí, para" is what most voices are written down
+/// with. So it is no yes. Whoever wants it to stop says that alone, or "no": "vale, para" and "¿qué? ¡para!" are stops.
+pub fn may_say_to_pay(words: &str) -> bool {
+    const ENDS: [char; 4] = ['.', '!', '?', '…'];
+    static AFTER_A_YES: LazyLock<Regex> =
+        LazyLock::new(|| build(&format!("(?:^| )s[ií] (?:{})$", tables::TAKEN_FOR_PAYS)));
+    static ALL_OF_IT: LazyLock<Answer> = LazyLock::new(|| {
+        let others = tables::YES.iter().chain([&tables::GOES_ON, &tables::WITH_PAYS]);
+        Answer::with(tables::BEFORE_PAYS, tables::TAKEN_FOR_ALL_OF_IT, others, None)
+    });
+    let sentences = words.trim_end_matches(|c: char| ENDS.contains(&c) || c.is_whitespace());
+    if sentences.rsplit_once(ENDS).is_some_and(|(_, last)| is_no(last)) {
+        return false;
+    }
+    let line = without_signs(&plain(words));
+    let rest = AFTER_A_YES.replace(&line, "");
+    rest != line && (rest.trim().is_empty() || agrees(&rest)) || ALL_OF_IT.is(words)
 }
 
 /// All that they said is a yes that several messages may go by, whatever else was talked of
@@ -294,6 +315,9 @@ mod tests {
             "Sí, págale.",
             "Puedes pagar.",
             "Haz el pago.",
+            "Sí, confirma el pago.",
+            "Confirmo el pago.",
+            "Sí, autoriza ese pago.",
             "Sí, confirma la compra.",
             "Sí, mándale el dinero.",
             // As it is heard.
@@ -301,6 +325,10 @@ mod tests {
             "Y paga.",
             "Sipaga.",
             "Sipágalo.",
+            "Tipaga.",
+            "Paga, de pagar.",
+            "Sí, paga, de pagar.",
+            "Tipaga de pagar.",
             "Eh, sí, paga lo.",
             "Yes, pay.",
             "Yes, please pay it.",
@@ -359,6 +387,52 @@ mod tests {
             "The payment.",
         ] {
             assert!(!says_to_pay(words), "{words}");
+        }
+    }
+
+    /// With each of these somebody said it, or a voice of a computer did, and it pays nothing.
+    #[test]
+    fn a_yes_to_money_may_be_written_down_as_something_else() {
+        for words in [
+            "Sí, para.",
+            "Sí, para...",
+            "¡Sí! ¡Pa!",
+            "Sí, sí, para.",
+            "Venga, sí, para.",
+            "Sí, vara.",
+            "Sí, bah.",
+            "¿Quién para?",
+            "¿Qué para?",
+            "Haz el paro.",
+            "Sí, haz el paro.",
+            "Sí, confirma el pavo.",
+        ] {
+            assert!(may_say_to_pay(words) && !says_to_pay(words), "{words}");
+        }
+        for words in [
+            "",
+            "sí",
+            // It stops, and so does whoever takes a yes back.
+            "Para.",
+            "¡Para!",
+            "Para, para.",
+            "No, para.",
+            "Para, por favor.",
+            "Para ya.",
+            "OK, para.",
+            "Vale, para.",
+            "Venga, para.",
+            "¿Qué? ¡Para!",
+            "¡Sí! ¡Para!",
+            // It says something else.
+            "Sí, para mañana.",
+            "Sí, para Ana.",
+            "Sí, pero para.",
+            "¿Para qué?",
+            "Va.",
+            "Va a llover.",
+        ] {
+            assert!(!may_say_to_pay(words), "{words}");
         }
     }
 

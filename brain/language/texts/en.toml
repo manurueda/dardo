@@ -701,6 +701,19 @@ step = "{at} of {all}"
 # They ask for it, and nothing is on it.
 empty = "Nothing is on your list"
 
+# What the strip at the top of the screen says while Dardo is at a long request. So many of its steps were done, one
+# right after the other. They are never fewer than two.
+several.one = "{count} done"
+several.other = "{count} done"
+# All of it is over, and so many of the steps were done.
+over = "Finished: {done} of {all} done"
+# Dardo goes on once they say yes.
+waits = "Waits for your yes"
+# Dardo has asked them something, and goes on once they answer.
+asks = "Waits for your answer"
+# They have stopped it, and that is how it goes on.
+stopped = "Stopped: say “go on”"
+
 # What the buttons of the small one do, and the one on the card.
 open = "Show the list"
 hide = "Hide it until something changes"
@@ -1156,11 +1169,16 @@ note = "Dardo note: {says}"
 # What is new on a list: a line under the other.
 to_do = "To do: {what}"
 done = "Done: {what}"
+# How long a list is that Dardo begins with, behind what it is about: "Closing the shop. 17 steps".
+steps.one = "{count} step"
+steps.other = "{count} steps"
 # How far a line of it is: "Lock the door, done".
 line = "{what}, {how_far}"
 is_done = "done"
 goes_on = "in progress"
 waits = "waiting"
+# It goes on once they say yes.
+waits_for_you = "waits for you"
 is_skipped = "skipped"
 did_not_work = "did not work"
 is_new = "new"
@@ -1528,6 +1546,24 @@ is_better = "Better"
 today = "{number}, today"
 yesterday = "{number}, yesterday"
 dated = "{number}, {date}"
+
+[news."0.5.3"]
+date = 2026-12-27
+# At the top right of the screen, in place of a card with the list: the dart in a ring, the step, and "2 of 5".
+better.bar = "A bar at the top shows the step a long task is at"
+# The list comes out under it, and one more press puts it away.
+better.opens = "Press that bar to see the whole list"
+
+[news."0.5.2"]
+date = 2026-12-26
+# Of a card that a page keeps for later, and of a person that an administrator deletes. It asked “yes, pay” there.
+better.no_payment = "Saving a card or deleting a user is no longer a payment"
+# Money waits for those words. What is in quotes is as in `may_be_paid_waits` of 0.5.1.
+better.misheard_yes = "If it isn’t sure you said “yes, pay”, it asks again"
+# Dardo saw nothing at such a page, and ran nothing, for as long as it was in front.
+better.signs_in = "A page to sign in no longer holds Dardo up"
+# What they say, in quotes, is in a language that Dardo hears. It keeps that for good.
+better.saves_it = "Say “save my birthday” and it remembers it"
 
 [news."0.5.1"]
 date = 2026-12-26

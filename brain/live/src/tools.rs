@@ -77,6 +77,8 @@ const SAY_WHY: &str = "The user sees that nobody does them. Tell them why: skip 
 const NOTHING_LEFT: &str = "there is no list to go on with: write its parts in quotes";
 /// It may have been in the middle of it.
 const LOOK_FIRST: &str = "Part of the next one may be done: look before you do it";
+/// Before what they had asked for, when "go on" is about a list of its own.
+const THEY_STOPPED_IT: &str = "They stopped this in the middle, and want you to go on with it.";
 /// The model would be gone in the middle of its work.
 const LOSES_ITSELF: &str = "that signs Claude Code out on this computer. You run on it, so your work would end there. \
                             /login changes the account in one step, without signing out first. If they want to be \
@@ -131,7 +133,7 @@ pub struct Tools {
     has_acted: Cell<bool>,
     /// They have not said yet what becomes of those.
     list_waits: Cell<bool>,
-    /// Where a procedure is left that is not done to its end.
+    /// Where a procedure is left that is not done to its end, and any list that they stopped.
     past: Past,
     /// The model runs in Claude Code.
     in_claude_code: Cell<bool>,
@@ -140,7 +142,9 @@ pub struct Tools {
 }
 
 impl Drop for Tools {
+    /// Whoever comes to an end by themselves has ended their list by then, so this was stopped.
     fn drop(&mut self) {
+        self.leaves_its_own();
         self.leaves_the_procedure();
     }
 }
@@ -319,14 +323,15 @@ impl Tools {
 
     /// What is left to do for the user, part by part. A list that is not
     /// through goes on, whatever they said since, and a procedure also when it was
-    /// broken off: without parts, that one. The answer is for the model, when it has
-    /// to know something of it, and so is the error: then nothing has changed.
-    pub async fn plan(&self, steps: &[String]) -> Result<Option<String>, String> {
+    /// broken off: without parts, that one. `title`: what all of it is about. When it is
+    /// empty, a list that goes on keeps the one that it has. The answer is for the model,
+    /// when it has to know something of it, and so is the error: then nothing has changed.
+    pub async fn plan(&self, title: &str, steps: &[String]) -> Result<Option<String>, String> {
         let steps = plan::read(steps);
         if steps.is_empty() {
             return self.takes_up(Before::Agreed).await.map(Some);
         }
-        if let Some(told) = self.stays_behind_the_messages(&steps)? {
+        if let Some(told) = self.stays_behind_the_messages(title, &steps)? {
             return Ok(Some(told.into()));
         }
         let has_numbers = plan::has_numbers(&steps);
@@ -348,6 +353,7 @@ impl Tools {
         };
         let makes_way = plan.makes_way_for(&steps);
         let left_out = plan.go_on_with(steps)?;
+        plan.name(title);
         let _question = self.asks_again(before.as_ref(), Before::Agreed).await?;
         match goes_on {
             true if makes_way => self.keeps_the_count(),
@@ -377,7 +383,7 @@ impl Tools {
     /// Messages that they said yes to stay at hand until all of them are over: they see that list,
     /// and their yes is for it. Next to it the model writes one of its own, with the same in other
     /// words or with more. What it hears of that one. `None`: it is no such list.
-    fn stays_behind_the_messages(&self, steps: &[Step]) -> Result<Option<&'static str>, String> {
+    fn stays_behind_the_messages(&self, title: &str, steps: &[Step]) -> Result<Option<&'static str>, String> {
         let readers = self.plan.borrow().agreed();
         if readers.is_empty() || !self.plan.borrow().is_another(steps, names_it) {
             return Ok(None);
@@ -395,6 +401,7 @@ impl Tools {
         }
         let mut plan = Plan::default();
         plan.go_on_with(steps.to_vec())?;
+        plan.name(title);
         *before = Some(Box::new(BrokenOff {
             asked: self.wanted.borrow().clone(),
             plan,
@@ -524,6 +531,7 @@ impl Tools {
     /// This is the list at hand from now on. What they said while they were asked about it
     /// counts.
     fn begins_with(&self, plan: Plan) {
+        self.past.drop_its_own();
         self.plan.replace(plan);
         self.tells_the_lists(&self.desk.since_their_yes());
         self.goes_on_with_the_list();
@@ -555,7 +563,7 @@ impl Tools {
             self.wanted.replace(self.asks.borrow().clone());
             return;
         };
-        self.past.take_list();
+        self.past.takes_up(list);
         self.leaves_the_procedure();
         self.before.replace(list.before.clone());
         self.over.borrow_mut().extend(list.over.iter().cloned());
@@ -622,6 +630,9 @@ impl Tools {
     /// Then it is at hand before the model hears of it. What that hears of it: when it has to
     /// wait, it stays where it was.
     pub async fn takes_up_the_last(&self) -> Option<String> {
+        if let Some(list) = self.past.its_own() {
+            return Some(self.takes_up_its_own(list).await);
+        }
         let list = self.past.list()?;
         let before = match self.past.is_fresh() && !list.is_limited() {
             true => Before::GoesOn as fn(String) -> Before,
@@ -630,11 +641,30 @@ impl Tools {
         let BrokenOff { asked, plan, .. } = list;
         Some(match self.takes_up(before).await {
             Ok(all) => format!("A list of theirs goes on. They had asked: {asked:?}. {all}"),
-            Err(why) => format!(
-                "A list of theirs was broken off: {}. They had asked: {asked:?}. It does not go on now: {why}",
-                plan.progress(true)
-            ),
+            Err(why) => stays_broken_off(&plan, &asked, &why),
         })
+    }
+
+    /// The same of a list of the model's own, which they have just stopped. The model reads all
+    /// of it, and none of what is for numbers. They are asked only about messages that go on
+    /// after it.
+    async fn takes_up_its_own(&self, list: BrokenOff) -> String {
+        let before = match list.is_limited() {
+            true => Before::Agreed as fn(String) -> Before,
+            false => Before::GoesOn,
+        };
+        let _question = match self.asks_again(Some(&list), before).await {
+            Ok(question) => question,
+            Err(why) => return stays_broken_off(&list.plan, &list.asked, &why),
+        };
+        self.begins_a_list(Some(&list));
+        self.begins_with(list.plan);
+        self.show_plan();
+        let (whole, messages) = (self.plan.borrow().whole(), plan::messages(&self.over.borrow()));
+        format!(
+            "{THEY_STOPPED_IT} They had asked: {:?}. {whole}{messages}\n{LOOK_FIRST}.",
+            list.asked
+        )
     }
 
     /// The procedure at hand, or the one that was broken off. The answer is all of
@@ -858,6 +888,20 @@ impl Tools {
         }
     }
 
+    /// They stopped the work. What is left of the list is at hand no longer, but stays where
+    /// they see it: with "go on" it goes on. One that nobody can go on with ends as always.
+    pub fn stops_the_list(&self) {
+        if self.left().is_empty() {
+            return self.end_plan();
+        }
+        self.leaves_its_own();
+        self.leaves_the_procedure();
+        self.list_waits.set(false);
+        self.asked.take();
+        self.plan.take();
+        self.desk.tell(News::Stopped);
+    }
+
     /// The work ended before a list of theirs did. What they are told of it, for they can come
     /// back to it. `None`: it was at none.
     pub fn breaks_off(&self, texts: &Texts) -> Option<String> {
@@ -870,7 +914,28 @@ impl Tools {
         self.past.left_since(now, texts)
     }
 
-    /// Nobody comes back to a list of the model's own.
+    /// They stopped it in the middle of a list of the model's own, and can say "go on". Before
+    /// [`Tools::leaves_the_procedure`], which takes away what goes on after that list.
+    fn leaves_its_own(&self) {
+        if self.left().is_empty() || self.plan.borrow().has_numbers() {
+            return;
+        }
+        let since = self.desk.since_their_yes();
+        self.tells_the_lists(&since);
+        self.past.leave_its_own(BrokenOff {
+            asked: self.wanted.borrow().clone(),
+            plan: Plan {
+                waits: false,
+                ..self.plan.borrow().clone()
+            },
+            since: since.said,
+            went_to: since.went_to,
+            before: self.before.borrow().clone(),
+            over: self.over.borrow().clone(),
+        });
+    }
+
+    /// Nobody comes back to a list of the model's own, unless they stopped it.
     fn leaves_the_procedure(&self) {
         // It waited for a word of theirs, and they wanted something else.
         let is_last = self.is_planned.get() || !self.list_waits();
@@ -996,7 +1061,8 @@ impl Tools {
     /// Stop everything that works for the user.
     pub async fn stop(&self) {
         self.let_go();
-        self.desk.stop().await;
+        // The model ends a job that it handed over, and goes on itself.
+        self.desk.stop(false).await;
     }
 
     /// Why the model should not write this into a terminal. It is told once: the
@@ -1015,6 +1081,14 @@ impl Drop for Shows<'_> {
     fn drop(&mut self) {
         self.0.show_plan();
     }
+}
+
+/// For the model: what they had `asked` for goes on at another time, because of this.
+fn stays_broken_off(plan: &Plan, asked: &str, why: &str) -> String {
+    format!(
+        "A list of theirs was broken off: {}. They had asked: {asked:?}. It does not go on now: {why}",
+        plan.progress(true)
+    )
 }
 
 /// It types what signs Claude Code out: `/logout`, `claude auth logout`.
@@ -1127,7 +1201,7 @@ mod tests {
 
     fn write(tools: &Tools, steps: &[&str]) -> Result<Option<String>, String> {
         let steps: Vec<String> = steps.iter().map(|&step| step.into()).collect();
-        tools.plan(&steps).now_or_never().expect("it asks them nothing")
+        tools.plan("", &steps).now_or_never().expect("it asks them nothing")
     }
 
     fn list(tools: &Tools, steps: &[&str]) {
@@ -1403,6 +1477,141 @@ mod tests {
         }
     }
 
+    const TRIP: [&str; 3] = ["Find a train", "Book it", "Write to Ana"];
+
+    /// The first part of a list of its own is done, and they stop it.
+    fn stopped(world: &World, past: &Past) -> Tools {
+        let tools = world.tools(unbounded_channel().0).goes_on_from(past.clone());
+        let asked = "book a train and tell Ana";
+        tools.hears(asked);
+        tools.begin(asked);
+        list(&tools, &TRIP);
+        tick(&tools);
+        tools.stops_the_list();
+        tools
+    }
+
+    /// It is for their very next words. A procedure from before it waits as long as ever.
+    #[tokio::test(start_paused = true)]
+    async fn go_on_takes_up_a_list_of_its_own_that_they_have_just_stopped() {
+        let world = World::new();
+        for (said, minutes, goes_on) in [
+            (&[][..], 0, true),
+            (&["vale", "gracias", ""], 29, true),
+            (&["open Notes"], 0, false),
+            (&[], 31, false),
+        ] {
+            let past = broken_off(&world);
+            let tools = stopped(&world, &past);
+            sleep(Duration::from_mins(minutes)).await;
+            for words in said {
+                tools.hears(words);
+            }
+            assert_eq!(tools.is_to_go_on("sigue"), goes_on, "{said:?}, {minutes}");
+            assert!(!tools.is_to_go_on("sigue con el tren") && !tools.is_to_go_on("sí"));
+            let note = tools.broken_off().unwrap();
+            assert!(note.contains("close the shop") && !note.contains("train"), "{note}");
+            if goes_on {
+                assert_eq!(
+                    tools.takes_up_the_last().await.unwrap(),
+                    "They stopped this in the middle, and want you to go on with it. They had asked: \"book a train \
+                     and tell Ana\". 1 of 3 are over. Next: \"Book it\". All of it:\nFind a train (done)\nBook \
+                     it\nWrite to Ana\nPart of the next one may be done: look before you do it."
+                );
+                assert_eq!(shown(&world), Some((TRIP.join(", "), 1)));
+                assert_eq!(tools.left(), TRIP[1..]);
+                assert!(!tools.is_to_go_on("sigue"), "it is at hand");
+            }
+            assert!(past.list().is_some(), "that one is left all the while");
+        }
+    }
+
+    /// That was typed, so its tools are gone with the stop.
+    #[tokio::test(start_paused = true)]
+    async fn what_a_list_of_its_own_came_in_the_middle_of_goes_on_after_it() {
+        let (world, past) = (World::new(), Past::default());
+        let tools = world.tools(unbounded_channel().0).goes_on_from(past.clone());
+        tools.begin("close the shop as it says there");
+        write(&tools, &SHOP).unwrap();
+        tools.end(None, End::Done).unwrap();
+        tools.begin("find a train first, and tell Ana");
+        list(&tools, &["Find a train", "Write to Ana"]);
+        tick(&tools);
+        drop(tools);
+        assert!(
+            past.list().unwrap().plan.has_numbers(),
+            "the model hears of that as ever"
+        );
+        let tools = world.tools(unbounded_channel().0).goes_on_from(past.clone());
+        assert!(tools.is_to_go_on("sigue"));
+        let told = tools.takes_up_the_last().await.unwrap();
+        assert!(
+            told.starts_with(THEY_STOPPED_IT) && told.contains("\"find a train first, and tell Ana\""),
+            "{told}"
+        );
+        assert!(past.list().is_none(), "it is at hand, too");
+        let told = tools.end(None, End::Done).unwrap().unwrap();
+        assert_eq!(told, format!("{GOES_ON}: 1 of 4 are over. Next: \"2. Count the till\""));
+        assert_eq!(shown(&world), Some((SHOP.join(", "), 1)));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_stopped_list_that_is_forgotten_or_done_since_does_not_come_back() {
+        let (world, past) = (World::new(), Past::default());
+        let tools = stopped(&world, &past);
+        past.forget();
+        assert!(!tools.is_to_go_on("sigue"), "they want no memory");
+        // The model went on after a "sí", and wrote down what was left.
+        let tools = stopped(&world, &past);
+        tools.hears("sí");
+        list(&tools, &TRIP[1..]);
+        tick(&tools);
+        tick(&tools);
+        assert!(!tools.is_to_go_on("sigue"));
+    }
+
+    /// They see how far it got, and that they can say "go on".
+    #[tokio::test(start_paused = true)]
+    async fn a_list_that_they_stop_stays_where_they_see_it() {
+        let world = World::new();
+        let tools = world.tools(unbounded_channel().0);
+        for (steps, minutes, seen) in [
+            (&TRIP[..], 0, News::Stopped),
+            (&SHOP, 60, News::Stopped),
+            // Nobody can go on with that one any more.
+            (&TRIP, 6, News::Plan(Plan::default())),
+        ] {
+            write(&tools, steps).unwrap();
+            tools.end(None, End::Done).unwrap();
+            world.desk.news.take();
+            sleep(Duration::from_mins(minutes)).await;
+            tools.stops_the_list();
+            assert_eq!(world.desk.news.take(), [seen], "{steps:?}");
+            assert!(tools.left().is_empty(), "nobody is at it");
+        }
+    }
+
+    /// It goes along with its list, also through a stop.
+    #[tokio::test(start_paused = true)]
+    async fn a_title_stays_until_another_list_begins() {
+        let world = World::new();
+        let tools = world.tools(unbounded_channel().0);
+        let title = || tools.plan.borrow().title.clone();
+        tools.begin("book a train and tell Ana");
+        tools.plan("The trip", &owned(&TRIP)).await.unwrap();
+        tick(&tools);
+        write(&tools, &["Book it by phone", "Write to Ana"]).unwrap();
+        tools.end(None, End::Skipped("you said no".into())).unwrap();
+        assert_eq!(title(), "The trip");
+        tools.stops_the_list();
+        assert_eq!(title(), "");
+        tools.takes_up_the_last().await.unwrap();
+        assert_eq!(title(), "The trip");
+        tools.begin("close the shop as it says there");
+        write(&tools, &SHOP).unwrap();
+        assert_eq!(title(), "", "that is about something else");
+    }
+
     /// Another list came in the middle of it, or when it had asked them something.
     #[tokio::test(start_paused = true)]
     async fn a_procedure_goes_on_after_another_list() {
@@ -1514,7 +1723,7 @@ mod tests {
         // Something ends all of it before the last one, and then it goes on.
         tools.end_plan();
         assert!(tools.left().is_empty() && tools.has_unsent());
-        let (told, ()) = join(tools.plan(&[]), answers(&world, "yes")).await;
+        let (told, ()) = join(tools.plan("", &[]), answers(&world, "yes")).await;
         let told = told.unwrap().unwrap();
         assert_eq!(
             world.desk.lists.borrow().last().unwrap(),
@@ -1573,7 +1782,8 @@ mod tests {
         tools.end(None, End::Done).unwrap();
         // There is more to do than to write to them.
         let all = ["Escribir a los tres", "Reservar la mesa"];
-        assert_eq!(write(&tools, &all), Ok(Some(COMES_AFTER.into())));
+        let told = tools.plan("La cena", &owned(&all)).await;
+        assert_eq!(told, Ok(Some(COMES_AFTER.into())));
         assert_eq!(write(&tools, &["Pagar la mesa"]), Ok(Some(ONE_WAITS.into())));
         is_at_hand(2);
         let told = tools.end(None, End::Done).unwrap().unwrap();
@@ -1582,6 +1792,7 @@ mod tests {
             format!("3 of 3 are over. {GOES_ON}: 0 of 2 are over. Next: \"Escribir a los tres\"")
         );
         assert_eq!(shown(&world), Some((all.join(", "), 0)));
+        assert_eq!(tools.plan.borrow().title, "La cena");
         // They want something else in the middle of it.
         asked_about(
             &world,
@@ -1672,7 +1883,7 @@ mod tests {
             since(&world, "a Nora tampoco", &[]);
             answers(&world, "yes").await;
         };
-        let (told, ()) = join(tools.plan(&[]), answer).await;
+        let (told, ()) = join(tools.plan("", &[]), answer).await;
         assert_eq!(world.desk.lists.borrow()[1..], [["Nora", "Ada"]]);
         let told = told.unwrap().unwrap();
         assert!(told.starts_with("2 of 3 are over. Next: \"3. Ada"), "{told}");
@@ -1707,7 +1918,7 @@ mod tests {
             }
             // The rest of the procedure is still to do, and it takes that up without a question.
             assert!(note.contains("1 of 4 are over. Next: \"2. Count the till\""), "{note}");
-            let all = tools.plan(&[]).await.unwrap().unwrap();
+            let all = tools.plan("", &[]).await.unwrap().unwrap();
             assert!(
                 all.contains("A step that is about them is done") && all.contains(ends),
                 "{all}"

@@ -19,15 +19,9 @@
   <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/list-dark.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="../../assets/list-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/list-dark.webp">
-    <img src="../../assets/list-light.webp" alt="ひと息で頼まれた4つのことを、Dardoがこなしていきます。頼みごとは画面の右上にリストで並び、済んだものには線が引かれます" width="830">
-  </picture>
-  <br><sub>これは絵です。時計を映しながら一発で撮った動画は、次に載せます。</sub>
-</p>
+https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
+
+<p align="center"><sub>MacでのDardoは、このとおりの見た目です。ほかのアプリは架空のものです。時計を映しながら一発で撮った録画は、次に載せます。</sub></p>
 
 Dardoは、声で話しかけて使う、オープンソースのパソコン用エージェントです。声は、お使いのMacの中で動く音声モデルが聞き取ります。考えるときは、すでにお持ちのClaudeかChatGPTのプラン、または自前のモデルを使います。
 
@@ -72,7 +66,7 @@ Dardoにクレジットはありません。それに、マウスに近づける
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/list-dark.webp"><img src="../../assets/readme/ja/list-light.webp" alt="3つ頼めば、 3つともやります。" width="830"></picture>
 
-頼んだことはリストに並び、済むと線が引かれます。作業の途中でもう1つ言えば、それもリストに加わります。止めても、「続けて」と言えば、その続きから始めます。
+画面の上のバーに、今どれをしているかが出ます。クリックすると、リスト全体が見えます。作業の途中でもう1つ言えば、それもリストに加わります。止めても、「続けて」と言えば、その続きから始めます。
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/write-dark.webp"><img src="../../assets/readme/ja/write-light.webp" alt="話すのはあなた。 打つのはDardo。" width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/mouse-dark.webp"><img src="../../assets/readme/ja/mouse-light.webp" alt="Dardoは作業中。 マウスはあなたの手に。" width="410"></picture>
 

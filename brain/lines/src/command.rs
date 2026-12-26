@@ -4,7 +4,7 @@ use std::fmt::{self, Display, Formatter};
 
 use crate::drawing::{Drawing, Erase, Shape};
 use crate::element::{Element, Target};
-use crate::keys::{self, Key, closes, has_line_break, is_media};
+use crate::keys::{self, Key, closes, gets_out, has_line_break, is_media};
 use crate::place::{Area, Place, Point};
 use crate::quotes::quote;
 use crate::reach::Reach;
@@ -197,11 +197,12 @@ impl Command {
 
     /// It was written for what the screen shows. The others come to the same
     /// whatever is there, and get the user out when nobody can see it.
-    pub fn is_about_the_screen(&self) -> bool {
+    /// `on_mac`: the keys that do so are others elsewhere.
+    pub fn is_about_the_screen(&self, on_mac: bool) -> bool {
         match &self.verb {
             Verb::Open { .. } | Verb::Tab(_) | Verb::Cancel { .. } => false,
             Verb::Release(_) | Verb::Erase(_) | Verb::Clear | Verb::Report => false,
-            Verb::Press(keys) => keys[..] != ["escape"] && !keys.iter().all(|key| is_media(key)),
+            Verb::Press(keys) => !gets_out(keys, on_mac) && !keys.iter().all(|key| is_media(key)),
             Verb::Draw(drawing) => drawing.shape != Shape::Answer,
             _ => self.effect() != Effect::None,
         }
@@ -391,6 +392,11 @@ mod tests {
     fn what_gets_the_user_out_is_about_nothing_on_the_screen() {
         for out in [
             "press escape",
+            "press cmd+w",
+            "press cmd+l",
+            "press cmd+t",
+            "press cmd+tab",
+            "press control+tab",
             "open \"Terminal\"",
             "open \"https://example.com\"",
             "tab \"notes\"",
@@ -403,20 +409,33 @@ mod tests {
             "release all",
             "wait 100",
         ] {
-            assert!(!line(out).is_about_the_screen(), "{out}");
+            assert!(!line(out).is_about_the_screen(true), "{out}");
         }
         for seen in [
             "click 5 5",
             "scroll 5 5 down",
             "type \"yes\"",
             "press return",
-            "press cmd+w",
+            "press cmd+q",
+            "press cmd+shift+w",
             "press shift+escape",
+            // In a text these delete a word and turn two letters around.
+            "press control+w",
+            "press control+t",
             "choose \"File > Close Tab\"",
             "copy 0 0 50 50",
             "circle 5 5 3",
         ] {
-            assert!(line(seen).is_about_the_screen(), "{seen}");
+            assert!(line(seen).is_about_the_screen(true), "{seen}");
+        }
+        for (keys, gets_out) in [
+            ("control+w", true),
+            ("control+l", true),
+            ("option+tab", true),
+            ("cmd+w", false),
+        ] {
+            let elsewhere = line(&format!("press {keys}")).is_about_the_screen(false);
+            assert_eq!(!elsewhere, gets_out, "{keys}");
         }
     }
 }

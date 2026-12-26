@@ -992,6 +992,19 @@ close = "Sulje lista"
 # en: Show my list in the corner
 in_corner = "Näytä listani näytön kulmassa"
 
+# en: {count} done
+several.one = "{count} valmis"
+# en: {count} done
+several.other = "{count} valmis"
+# en: Finished: {done} of {all} done
+over = "Loppu: {done}/{all} valmiina"
+# en: Waits for your yes
+waits = "Odottaa lupaasi"
+# en: Waits for your answer
+asks = "Odottaa vastaustasi"
+# en: Stopped: say “go on”
+stopped = "Pysäytetty: sano ”go on”"
+
 [clock]
 # en: Today
 today = "Tänään"
@@ -1630,6 +1643,13 @@ marked_goes_on = "Meneillään"
 # en: Not done
 marked_not_done = "Tekemättä"
 
+# en: {count} step
+steps.one = "{count} vaihe"
+# en: {count} steps
+steps.other = "{count} vaihetta"
+# en: waits for you
+waits_for_you = "odottaa sinua"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Dardo kuuntelee, kunnes mykistät sen. Äänesi pysyy tässä Macissa."
@@ -1674,6 +1694,22 @@ today = "{number}, tänään"
 yesterday = "{number}, eilen"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Yläreunan palkki näyttää, missä pitkä tehtävä on menossa"
+# en: Press that bar to see the whole list
+better.opens = "Paina palkkia, niin näet koko listan"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Kortin tallennus tai käyttäjän poisto ei enää ole maksu"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Jos se ei ole varma sanoistasi ”yes, pay”, se kysyy taas"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Kirjautumissivu ei enää pysäytä Dardoa"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Sano ”save my birthday”, niin se muistaa sen"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

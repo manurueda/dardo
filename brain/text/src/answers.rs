@@ -45,7 +45,8 @@ static IN_SPANISH: ToSay = ToSay {
     yes: "Sí",
     no: "No",
     cancel: "cancela",
-    pays: "sí, paga",
+    // "Sí, paga" is a yes as well, and most voices say it so that "sí, para" is written down.
+    pays: "sí, confirma el pago",
     done: "Ya está",
     leave: "Déjalo",
 };

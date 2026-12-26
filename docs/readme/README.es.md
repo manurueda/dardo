@@ -19,15 +19,9 @@
   <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/list-dark.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="../../assets/list-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/list-dark.webp">
-    <img src="../../assets/list-light.webp" alt="Dardo hace cuatro cosas que le han pedido de una vez. Salen en una lista arriba a la derecha de la pantalla, y lo que ya está hecho queda tachado" width="830">
-  </picture>
-  <br><sub>Esto es un dibujo. El vídeo, en una sola toma y con reloj, viene después.</sub>
-</p>
+https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
+
+<p align="center"><sub>Así se ve Dardo en un Mac. Las otras aplicaciones son inventadas. Después vendrá una grabación en una sola toma, con reloj.</sub></p>
 
 Dardo es un agente de código abierto para tu ordenador al que le hablas. Te oye con un modelo de voz en tu propio Mac, y piensa con el plan de Claude o de ChatGPT que ya tienes, o con un modelo tuyo.
 
@@ -53,7 +47,7 @@ Dardo empezó siendo [Freefall, de Walid Boulanouar](https://github.com/walidbou
 <tr><td>«Haz lo que pone en esta página»</td><td>Lee antes todos los pasos, y tacha cada uno cuando ha visto que ha salido bien</td></tr>
 <tr><td rowspan="2">📌 <b>Guardar</b></td><td>«Apunta comprar leche»</td><td>Lo apunta. Tu lista se queda en pequeño en una esquina de la pantalla</td></tr>
 <tr><td>«Recuerda que uso Safari»</td><td>Desde entonces lo tiene en cuenta</td></tr>
-<tr><td>💳 <b>Pagar</b></td><td>«Paga la factura del agua»</td><td>Va allí, te dice lo que cuesta y espera a que digas «sí, paga»</td></tr>
+<tr><td>💳 <b>Pagar</b></td><td>«Paga la factura del agua»</td><td>Va allí, te dice lo que cuesta y espera a que digas «sí, confirma el pago»</td></tr>
 <tr><td rowspan="2">✋ <b>Parar</b></td><td>«Cancela»</td><td>Para</td></tr>
 <tr><td>Esc, dos veces</td><td>Lo para todo, en menos de 50 milisegundos</td></tr>
 </table>
@@ -72,7 +66,7 @@ Esto es lo que te llevas.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/list-dark.webp"><img src="../../assets/readme/es/list-light.webp" alt="Pídele tres cosas. Hace las tres." width="830"></picture>
 
-Salen en una lista y se van tachando. Dile otra mientras trabaja y se añade a las demás. Si lo paras, con «sigue» lo retoma donde estaba.
+Una barra arriba en la pantalla dice por cuál va, y con un clic ves la lista entera. Dile otra mientras trabaja y se añade a las demás. Si lo paras, con «sigue» lo retoma donde estaba.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/write-dark.webp"><img src="../../assets/readme/es/write-light.webp" alt="Tú hablas. Él escribe." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/mouse-dark.webp"><img src="../../assets/readme/es/mouse-light.webp" alt="Trabaja. El ratón es tuyo." width="410"></picture>
 
@@ -84,7 +78,7 @@ Antes de enviar, borrar o cerrar algo que no has pedido, te avisa. Basta con dec
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/pay-dark.webp"><img src="../../assets/readme/es/pay-light.webp" alt="No gasta ni un céntimo que no hayas mencionado." width="830"></picture>
 
-Te dice lo que cuesta y a quién va, y espera. Solo paga si dices «sí, paga», porque un «sí» a secas podría ser para otra persona de la habitación. ¿Te sobra la pregunta? Activa **Pagar** en los ajustes, y lo que le hayas pedido comprar sale a los tres segundos. Si no sabe si un pago ha salido bien, pregunta antes de volver a pagar.
+Te dice lo que cuesta y a quién va, y espera. Solo paga si dices «sí, confirma el pago», porque un «sí» a secas podría ser para otra persona de la habitación. ¿Te sobra la pregunta? Activa **Pagar** en los ajustes, y lo que le hayas pedido comprar sale a los tres segundos. Si no sabe si un pago ha salido bien, pregunta antes de volver a pagar.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/word-dark.webp"><img src="../../assets/readme/es/word-light.webp" alt="Basta una palabra." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/where-dark.webp"><img src="../../assets/readme/es/where-light.webp" alt="¿No lo encuentras? Te lo señala." width="410"></picture>
 
@@ -358,7 +352,7 @@ Un texto en la pantalla puede engañar al agente que lo lee. No dejes a Dardo so
 
 - Hace lo que le pides sin volver a preguntar.
 - Lo que no has mencionado lo anuncia, y espera tres segundos. Di «cancela», haz clic en esa palabra o pulsa Esc.
-- **El dinero** espera a tu «sí, paga», todo lo que tardes en encontrar la tarjeta.
+- **El dinero** espera a tu «sí, confirma el pago», todo lo que tardes en encontrar la tarjeta.
 - **Los mensajes a tres personas o más** esperan un solo sí para todos, salvo que las hayas nombrado tú a todas. «A Teo no» cuenta en cualquier momento.
 - **«No soy un robot»** lo marcas tú. Dardo te enseña la casilla, te espera y sigue.
 - Tres interruptores dicen qué puede hacer sin preguntarte: **Enviar mensajes** está activado, y **Pagar** y **Escribir contraseñas**, no.

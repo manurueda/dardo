@@ -398,7 +398,7 @@ impl Runner {
             clock,
             ..
         } = &self.parts;
-        let needs_it = !settings.blind && cmd.is_about_the_screen();
+        let needs_it = !settings.blind && cmd.is_about_the_screen(settings.platform == Platform::Macos);
         let looks_different = sight::changed_under(cmd, frame, ring, clock.now()).await;
         // Next to a video it would look different each time. The model has seen the
         // new picture and means that place, and nobody had to be asked about it.

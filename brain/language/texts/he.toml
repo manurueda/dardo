@@ -1008,6 +1008,21 @@ close = "סגירת הרשימה"
 # en: Show my list in the corner
 in_corner = "הצגת הרשימה שלי בפינה"
 
+# en: {count} done
+several.one = "{count} בוצעו"
+# en: {count} done
+several.two = "{count} בוצעו"
+# en: {count} done
+several.other = "{count} בוצעו"
+# en: Finished: {done} of {all} done
+over = "הסתיים: {done} מתוך {all} בוצעו"
+# en: Waits for your yes
+waits = "מחכה לאישור שלך"
+# en: Waits for your answer
+asks = "מחכה לתשובה שלך"
+# en: Stopped: say “go on”
+stopped = "נעצר: אפשר לומר ״go on״"
+
 [clock]
 # en: Today
 today = "היום"
@@ -1668,6 +1683,15 @@ marked_goes_on = "בתהליך"
 # en: Not done
 marked_not_done = "לא בוצע"
 
+# en: {count} step
+steps.one = "שלב אחד ({count})"
+# en: {count} steps
+steps.two = "{count} שלבים"
+# en: {count} steps
+steps.other = "{count} שלבים"
+# en: waits for you
+waits_for_you = "מחכה לך"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "הוא מאזין עד שמכבים את ההאזנה. הקול שלך נשאר ב-Mac הזה."
@@ -1712,6 +1736,22 @@ today = "{number}, היום"
 yesterday = "{number}, אתמול"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "פס למעלה מראה באיזה שלב נמצאת משימה ארוכה"
+# en: Press that bar to see the whole list
+better.opens = "לחיצה על הפס מציגה את כל הרשימה"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "שמירת כרטיס או מחיקת משתמש כבר לא נחשבות לתשלום"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "אם הוא לא בטוח שנאמר ״yes, pay״, הוא שואל שוב"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "דף התחברות כבר לא עוצר את Dardo"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "אומרים ״save my birthday״ והוא זוכר"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

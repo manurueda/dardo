@@ -228,6 +228,8 @@ pub struct FakeDesk {
     /// Turns taken so far.
     pub turns: Cell<usize>,
     pub stops: Cell<usize>,
+    /// The conversation was, at the last of those.
+    pub was_at_work: Cell<bool>,
     /// How many times somebody had to stop for the user.
     pub rooms: Cell<usize>,
     /// What they had asked for elsewhere, and stops the next time.
@@ -537,8 +539,9 @@ impl Desk for FakeDesk {
     }
 
     /// Like a session, it waits until whoever acts has let go.
-    fn stop(&self) -> LocalBoxFuture<'_, ()> {
+    fn stop(&self, was_at_work: bool) -> LocalBoxFuture<'_, ()> {
         self.stops.set(self.stops.get() + 1);
+        self.was_at_work.set(was_at_work);
         self.let_go()
     }
 

@@ -47,6 +47,8 @@ pub fn still_on_it(left: &[String]) -> String {
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Plan {
+    /// What all of it is about, in a few words for the user. Empty: nobody has said it.
+    pub title: String,
     pub steps: Vec<Step>,
     /// The next one waits for a word of theirs.
     pub waits: bool,
@@ -258,6 +260,7 @@ impl Plan {
             steps: messages.cloned().collect(),
             waits: true,
             is_agreed: false,
+            ..Plan::default()
         }
     }
 
@@ -266,6 +269,22 @@ impl Plan {
         let steps = if self.is_agreed { &self.steps[..] } else { &[] };
         let done = steps.iter().filter(|step| step.end == Some(End::Done));
         done.filter_map(Step::who)
+    }
+
+    /// Who gets which of its messages, by the place of that one, once they said yes to them. It
+    /// can be over. What was added to the list later has no such yes.
+    pub fn to(&self) -> impl Iterator<Item = (usize, &str)> {
+        let steps = if self.is_agreed { &self.steps[..] } else { &[] };
+        let theirs = steps.iter().enumerate().filter(|(_, step)| !step.is_added);
+        theirs.filter_map(|(place, step)| Some((place, step.who()?)))
+    }
+
+    /// In a few words, what all of it is about. Without any it keeps those that it has.
+    pub fn name(&mut self, title: &str) {
+        let title = on_one_line(title, LONGEST);
+        if !title.is_empty() {
+            self.title = title;
+        }
     }
 
     /// Who is through without a message, of a list that they said yes to: skipped, or it did not work.
@@ -579,6 +598,8 @@ impl Plan {
         let ended = |end: &Option<End>| match end {
             None => String::new(),
             Some(End::Done) => " (done)".into(),
+            // The model left it out of a list of its own, and has not said why.
+            Some(End::Skipped(why)) if why.is_empty() && !self.is_agreed => " (skipped)".into(),
             Some(End::Skipped(why)) if why.is_empty() => " (skipped: they want none to go there)".into(),
             Some(End::Skipped(why)) => format!(" (skipped: {why})"),
             Some(End::Failed(tried)) => format!(" (did not work: {tried})"),
@@ -684,7 +705,7 @@ fn has_no_gap(steps: &[Step]) -> Result<(), String> {
     }
 }
 
-/// A procedure that nobody is at now, for whoever takes it up again.
+/// A list that nobody is at now, for whoever takes it up again.
 #[derive(Clone)]
 pub struct BrokenOff {
     /// What they had asked for.
@@ -724,6 +745,12 @@ impl BrokenOff {
             self.over.extend(over);
             (self.asked, self.before) = (asked, before);
         }
+    }
+
+    /// It is the same one, whatever became of its steps since.
+    pub fn is(&self, other: &BrokenOff) -> bool {
+        let (these, those) = (self.plan.steps.iter(), other.plan.steps.iter());
+        these.map(|step| &step.says).eq(those.map(|step| &step.says))
     }
 
     /// The lists of messages that they said yes to, here and on what goes on after it, also those
@@ -921,6 +948,21 @@ mod tests {
         assert_eq!(list, plan(&["Look up the total", "Write it to Ana"], 1));
         assert!(tick(&mut list) && !tick(&mut list));
         assert!(list.over() == 2 && list.left().next().is_none());
+    }
+
+    /// Whatever the model writes of it later, unless that says something else.
+    #[test]
+    fn it_keeps_what_it_is_about() {
+        let mut list = plan(&["Find it", "Copy it", "Send it"], 0);
+        list.name(" The invoice\nof  March ");
+        write(&mut list, &["Copy it", "Send it", "Print it"]).unwrap();
+        assert!(tick(&mut list));
+        list.end(None, End::Skipped("you said no".into())).unwrap();
+        list.name(" ");
+        assert_eq!(list.title, "The invoice of March");
+        list.name(&"é".repeat(LONGEST + 1));
+        assert_eq!(list.title, "é".repeat(LONGEST));
+        assert_eq!(messages(&["Nora: her talk"]).unwrap().title, "", "the names say it");
     }
 
     /// These are no steps 10, 12 and 18 of something, with others missing between them.
@@ -1304,6 +1346,9 @@ mod tests {
         write(&mut list, &["2. Bob: his photo", "4. Zoe: her boat"]).unwrap();
         assert_eq!(list.agreed(), ["Theo"], "nobody comes in for somebody else");
         assert_eq!(list.steps[3], Step::read("+4. Zoe: her boat"));
+        let to: Vec<(usize, &str)> = list.to().collect();
+        assert_eq!(to, [(0, "Nora"), (1, "Theo"), (2, "Ada")], "also of what is over");
+        assert_eq!(list.unsent().to().count(), 0, "they have to say yes to these again");
         assert!(list.whole().contains(". All of it, and these may go out:\n1. "));
         assert_eq!(
             both().map(|texts| list.count(texts, true)),
@@ -1558,6 +1603,10 @@ mod tests {
             "3 of 4 are over. Next: \"3. Lock door 3\". All of it:\n1. Lock door 1 (done)\n2. Lock door 2 (did not \
              work: no key)\n3. Lock door 3\n4. Lock door 4 (skipped: you said no)"
         );
+        // It has left out a part of its own list, and nobody has said why.
+        let mut list = plan(&["Find it", "Copy it", "Send it"], 1);
+        write(&mut list, &["Send it"]).unwrap();
+        assert!(list.whole().ends_with("\nFind it (done)\nCopy it (skipped)\nSend it"));
     }
 
     /// It is written down in two halves.
@@ -1567,6 +1616,7 @@ mod tests {
         let mut list = Plan::default();
         assert!(list.go_on_with(read(&all)).is_err());
         list.go_on_with(read(&all[..MOST])).unwrap();
+        list.name("Closing the shop");
         assert!(
             list.go_on_with(read(&all[MOST..])).is_err(),
             "the first half is not over"
@@ -1576,5 +1626,6 @@ mod tests {
         }
         list.go_on_with(read(&all[MOST..])).unwrap();
         assert_eq!((list.steps.len(), list.over()), (5, 0));
+        assert_eq!(list.title, "Closing the shop");
     }
 }

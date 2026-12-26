@@ -415,7 +415,7 @@ mod tests {
             (&["sv-SE", "fr-FR", "en-US", "es-ES"], "oui, effectue le paiement"),
             (&["fr-FR", "es-ES", "en-US"], "oui, effectue le paiement"),
             (&["fr-FR", "es-ES"], "oui, effectue le paiement"),
-            (&["sv-SE", "es-ES"], "sí, paga"),
+            (&["sv-SE", "es-ES"], "sí, confirma el pago"),
             (&[], "yes, pay"),
         ] {
             let mut tongue = of_a_computer_in(languages);
@@ -584,18 +584,18 @@ mod tests {
         let german = Tongue::reading(Some("en"), &codes(&["de-DE", "en-DE"]));
         let unheard = of_a_computer_in(&["fr-FR"]).unheard();
         for (theirs, code, told_in, pays) in [
-            (Tongue::SPANISH, Some("es"), "es", "sí, paga"),
+            (Tongue::SPANISH, Some("es"), "es", "sí, confirma el pago"),
             (Tongue::SPANISH, Some("en"), "en", "yes, pay"),
-            (Tongue::ENGLISH, Some("es"), "es", "sí, paga"),
+            (Tongue::ENGLISH, Some("es"), "es", "sí, confirma el pago"),
             // They read English, and say it in German.
             (german, Some("en"), "en", "ja, bezahlen"),
-            (german, Some("es"), "es", "sí, paga"),
+            (german, Some("es"), "es", "sí, confirma el pago"),
             // Nobody could write down what they say in French.
             (unheard, Some("fr"), "fr", "yes, pay"),
-            (Tongue::SPANISH, Some("es-MX"), "es-419", "sí, paga"),
+            (Tongue::SPANISH, Some("es-MX"), "es-419", "sí, confirma el pago"),
             (Tongue::ENGLISH, Some("zh-Hant"), "zh-Hant", "好的，確認付款"),
             (german, None, "en", "ja, bezahlen"),
-            (Tongue::SPANISH, None, "es", "sí, paga"),
+            (Tongue::SPANISH, None, "es", "sí, confirma el pago"),
             // Nobody has written it.
             (Tongue::SPANISH, Some("tlh"), "en", "yes, pay"),
         ] {

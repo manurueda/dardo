@@ -29,7 +29,10 @@ const ALL: [Ways; 14] = [
     Ways {
         is_apart: true,
         keep: "remember|memori[sz]e|(?:keep|bear) (?:that |this |it )?in mind|(?:don'?t|do not|never) forget|\
-               note that|make a note|learn that|from (?:now|today|here) on|going forward",
+               note that|make a note|learn that|from (?:now|today|here) on|going forward|(?:to|in|into) your memory|\
+               (?:save|store|keep|put|add|commit) (?:{some})?(?:to|in|into) (?:the )?memory(?! (?:card|stick|of))|\
+               (?:save|store|keep) my (?:name|surname|birthday|birth ?date|date of birth|age|\
+               (?:home |e-?mail )?address|(?:phone |mobile )?(?:number|phone)|e-?mail)",
         lasts: "in (?:the )?future|always|never(?! ?mind)|(?:every|each|any|next) time|whenever|by default|as a rule|\
                for good|forever",
         forget: "(?<!don't )(?<!dont )(?<!not )(?<!never )forget",
@@ -43,7 +46,10 @@ const ALL: [Ways; 14] = [
         keep: "recuerd[ae][sn]?(?:l[oa]s?)?|record(?:ar|ad)(?:l[oa]s?)?|acuerd(?:ate|ese|[ae]s)|\
                acord(?:arte|arse|aos)|no (?:(?:te|se|lo|la) ){0,2}olvid{any}|memoriza{any}|apunta(?:l[oa]|te|telo)?|\
                anota(?:l[oa]|te|telo)?|ten(?:l[oa]|er|erl[oa]|gas?)? (?:en cuenta|presente)|que (?:lo )?sepas|\
-               a partir de (?:ahora|hoy|ya)|en adelante|desde (?:ahora|hoy|ya)",
+               a partir de (?:ahora|hoy|ya)|en adelante|desde (?:ahora|hoy|ya)|(?:en|a) tu memoria|\
+               en (?:la )?memoria(?! (?:del?|usb|externa|interna))|te (?:l[oa]s? )?guard[ae]s|\
+               guárdate(?:l[oa]s?)?|guardarte(?:l[oa]s?)?|guard(?:a|e|es|ar) mis? (?:nombre|apellidos?|cumpleaños|\
+               fecha de nacimiento|edad|dirección|(?:número de )?(?:teléfono|móvil)|número|correo|e-?mail|datos)",
         lasts: "en (?:el )?futuro|siempre|nunca|jamás|cada vez|la próxima(?: vez)?|por (?:defecto|norma)",
         forget: "olvida(?:l[oa]s?|te|os)?|olvidar(?:l[oa]s?|te)?|que (?:te |l[oa] )?olvides",
         gone: "ya no|borr{any}|quit{any}|elimin{any}|suprim{any}|tach{any}|sac{any}|fuera|dej(?:a|es|ar) de|\
@@ -55,7 +61,10 @@ const ALL: [Ways; 14] = [
         keep: "rappelle[- ]toi|rappelez[- ]vous|souviens[- ]toi|souvenez[- ]vous|retiens|retenez|retenir|\
                n'oubli{any} (?:pas|jamais)|ne pas oublier|gard{any} (?:ça |cela )?en (?:tête|mémoire)|mémoris{any}|\
                not(?:e|ez) (?:bien )?que|sach(?:e|ez) que|désormais|dorénavant|\
-               à partir (?:de maintenant|d'aujourd'hui)|dès maintenant|à l'avenir",
+               à partir (?:de maintenant|d'aujourd'hui)|dès maintenant|à l'avenir|(?:dans|en) (?:ta|votre) mémoire|\
+               (?:enregistr|sauvegard|gard|met){any} (?:{some})?(?:en|dans la) mémoire(?! (?:du?|de|usb|interne))|\
+               (?:enregistre|sauvegarde|garde)z? (?:mon|ma|mes) (?:nom|prénom|anniversaire|date de naissance|âge|\
+               adresse|numéro|téléphone|e-?mail|mail|coordonnées)",
         lasts: "toujours|jamais|chaque fois|la prochaine fois|par défaut",
         forget: "oubli(?:e|ez)(?:-l[ea])?|(?<!pas )oublier",
         gone: "ne {some}plus|n'{any} {some}?plus|plus besoin|supprim{any}|effac{any}|enlev{any}|retir{any}|faux|\
@@ -66,7 +75,10 @@ const ALL: [Ways; 14] = [
         is_apart: true,
         keep: "merk(?:e|en)?|erinnere? dich|erinnern sie sich|(?:vergiss|vergesst) (?:das |es |bitte )?nicht|\
                nicht vergessen|denk(?:e|en)? (?:daran|dran)|behalt(?:e|en)?|notier(?:e|en)?|\
-               ab (?:jetzt|sofort|heute|nun)|von (?:jetzt|nun|heute) an|fortan",
+               ab (?:jetzt|sofort|heute|nun)|von (?:jetzt|nun|heute) an|fortan|in (?:dein|ihr)(?:em|en)? gedächtnis|\
+               (?:speicher|sicher|leg|pack|schreib)(?:e|n)? (?:{some})?(?:im|ins) gedächtnis|\
+               (?:speicher|sicher)(?:e|n)? (?:dir )?meine?n? (?:namen?|nachnamen|geburtstag|geburtsdatum|alter|adresse|\
+               (?:telefon|handy)?nummer|e-?mail(?:-?adresse)?|daten)",
         lasts: "in zukunft|künftig|zukünftig|immer|nie|niemals|jedes ?mal|nächstes mal|beim nächsten mal|\
                standardmäßig|grundsätzlich",
         forget: "(?:vergiss|vergesst)(?! (?:das |es |bitte )?nicht )|(?<!nicht )vergessen",
@@ -78,7 +90,11 @@ const ALL: [Ways; 14] = [
         is_apart: true,
         keep: "ricord(?:a|i|ati|alo|atelo|are|arti|arlo|artelo)|non (?:ti )?dimenticar{any}|\
                tien{any} (?:a mente|presente|conto)|memorizza{any}|annota{any}|appunta(?:ti|telo)?|segna(?:ti|telo)|\
-               sappi che|d'ora in (?:poi|avanti)|da (?:ora|adesso|oggi) in (?:poi|avanti)|da oggi",
+               sappi che|d'ora in (?:poi|avanti)|da (?:ora|adesso|oggi) in (?:poi|avanti)|da oggi|\
+               nella (?:tua|sua) memoria|\
+               (?:salv|mett|tien){any} (?:{some})?(?:in|nella) memoria(?! (?:del|di|usb|interna))|\
+               salva(?:re|ti)? (?:il mio|la mia|i miei) (?:nome|cognome|compleanno|data di nascita|età|indirizzo|\
+               numero|telefono|e-?mail|dati)",
         lasts: "in futuro|sempre|mai|ogni volta|la prossima volta|di default",
         forget: "dimentica(?:l[oa]|ti|telo|tene)?|(?<!non )dimenticare",
         gone: "non {some}più|cancell{any}|elimin{any}|togli{any}|rimuov{any}|sbagliat{any}|non è vero|smett{any}|\
@@ -90,7 +106,10 @@ const ALL: [Ways; 14] = [
         keep: "lembr(?:a|e|ar)(?:-?(?:te|se|lo))?|record(?:a|e|ar)(?:-?(?:te|se))?|\
                não (?:(?:te|se|me|o|a) ){0,2}esque{any}|memoriz{any}|anot[ae]|(?:tem|tenha|ter) em (?:conta|mente)|\
                a partir de (?:agora|hoje)|de agora em diante|daqui (?:em|por) diante|daqui (?:para a|pra) frente|\
-               doravante",
+               doravante|na (?:tua|sua) memória|\
+               (?:guard|salv|grav|põe){any} (?:{some})?na memória(?! (?:d[oa]|usb|interna|externa))|\
+               (?:guard|salv|grav)(?:a|e|ar) (?:[oa]s? )?(?:meus?|minhas?) (?:nome|apelido|sobrenome|aniversário|\
+               data de nascimento|idade|endereço|morada|número|telefone|telemóvel|celular|e-?mail|dados)",
         lasts: "no futuro|sempre|nunca|jamais|cada vez|toda vez|todas as vezes|[dn]?a próxima vez|\
                por (?:padrão|defeito)",
         forget: "(?<!não )(?<!te )(?<!se )(?<!me )esque(?:ce|ça|cer)(?:-?(?:o|a|te|se))?",
@@ -101,7 +120,10 @@ const ALL: [Ways; 14] = [
     Ways {
         is_apart: true,
         keep: "onthoud?|onthouden|herinner je|vergeet (?:het |dat )?niet|niet vergeten|denk (?:eraan|erom)|\
-               noteer|houd? er rekening|vanaf (?:nu|vandaag)|van nu af aan|voortaan|in het vervolg",
+               noteer|houd? er rekening|vanaf (?:nu|vandaag)|van nu af aan|voortaan|in het vervolg|\
+               in (?:je|jouw|uw) geheugen|(?:bewaar|sla|zet|stop) (?:{some})?in het geheugen(?! van)|\
+               (?:bewaar|sla) mijn (?:naam|achternaam|verjaardag|geboortedatum|leeftijd|adres|(?:telefoon)?nummer|\
+               e-?mail(?:adres)?|gegevens)",
         lasts: "in de toekomst|altijd|nooit|(?:elke|iedere|volgende) keer|standaard",
         forget: "vergeet(?! (?:het |dat )?niet )|(?<!niet )vergeten",
         gone: "niet (?:langer|meer)|geen {some}meer|verwijder{any}|wis|haal {some}weg|schrap{any}|klopt niet|fout|\
@@ -111,7 +133,10 @@ const ALL: [Ways; 14] = [
     Ways {
         is_apart: true,
         keep: "(?:za)?pamięta(?:j|jcie|ć|sz)|nie zapom{any}|miej na uwadze|weź pod uwagę|zanotuj|\
-               od (?:teraz|dziś|dzisiaj)|od tej pory|odtąd",
+               od (?:teraz|dziś|dzisiaj)|od tej pory|odtąd|(?:w|do) (?:swojej|twojej) pamięci|\
+               (?:zapisz|zachowaj|dodaj|wpisz) (?:{some})?(?:w|do) pamięci(?! (?:telefonu|urządzenia|usb))|\
+               (?:zapisz|zachowaj) (?:mój|moje|moją) (?:imię|nazwisko|urodziny|datę urodzenia|wiek|adres|numer|telefon|\
+               e-?mail|dane)",
         lasts: "na przyszłość|w przyszłości|zawsze|nigdy|za każdym razem|następnym razem|domyślnie",
         forget: "(?<!nie )zapomnij|(?<!nie )zapomnieć",
         gone: "już nie|nie {some}już|usuń|usunąć|skasuj|wykreśl|wymaż|nieprawda|błąd|źle|przestań|zmieni{any}",
@@ -120,7 +145,10 @@ const ALL: [Ways; 14] = [
     Ways {
         is_apart: true,
         keep: "θυμήσου|θυμάσαι|θυμηθείς|μην? (?:το |την |τον )?ξεχ{any}|έχε υπόψη|σημείωσε|\
-               από (?:εδώ|δω) και (?:πέρα|εμπρός|στο εξής)|από (?:τώρα|σήμερα)|στο εξής",
+               από (?:εδώ|δω) και (?:πέρα|εμπρός|στο εξής)|από (?:τώρα|σήμερα)|στο εξής|στη μνήμη σου|\
+               (?:αποθήκευσε|κράτα|κράτησε|βάλε) (?:{some})?στη μνήμη(?! (?:του|της))|\
+               (?:αποθήκευσε|κράτα|κράτησε) (?:το|την?|τα) (?:όνομα|επώνυμο|γενέθλια|ημερομηνία γέννησης|ηλικία|\
+               διεύθυνση|τηλέφωνο|αριθμό|e-?mail|στοιχεία) μου",
         lasts: "στο μέλλον|πάντα|πάντοτε|ποτέ|κάθε φορά|την επόμενη φορά",
         forget: "ξέχασε|ξέχνα|ξεχάστε",
         gone: "δεν {some}πια|όχι πια|διέγραψε|σβήσε|βγάλε|αφαίρεσε|λάθος|δεν ισχύει|σταμάτα|άλλαξ{any}",
@@ -128,7 +156,8 @@ const ALL: [Ways; 14] = [
     // Arabic: "تذكرة" is a ticket.
     Ways {
         is_apart: false,
-        keep: "تذكر(?![ةت])|لا تنس|في ذاكرتك|ضع في اعتبارك|من الآن|من اليوم",
+        keep: "تذكر(?![ةت])|لا تنس|في ذاكرتك|ضع في اعتبارك|من الآن|من اليوم|احفظ[^ ]* في الذاكرة(?! (?:ال|لل))|\
+               احفظ (?:اسمي|عنواني|رقمي|رقم هاتفي|تاريخ ميلادي|عيد ميلادي|عمري|بريدي|بياناتي)",
         lasts: "دائما|أبدا|كل مرة|المرة القادمة|المرة المقبلة|في المستقبل|مستقبلا",
         forget: " انس | انسى | انسي | انسه | انسها ",
         gone: "لم يعد|لم تعد|لم أعد|احذف|امسح|أزل|خطأ|غير صحيح|توقف عن|تغير",
@@ -136,7 +165,9 @@ const ALL: [Ways; 14] = [
     // Japanese
     Ways {
         is_apart: false,
-        keep: "覚えて|覚えと|おぼえて|おぼえと|忘れないで|忘れずに|記憶して|メモして|今後|今日から|次から|今度から",
+        keep: "覚えて|覚えと|おぼえて|おぼえと|忘れないで|忘れずに|記憶して|メモして|今後|今日から|次から|今度から|\
+               記憶に(?:保存|登録|入れ|残|とど|留)|\
+               私?の?(?:名前|誕生日|生年月日|年齢|住所|電話番号|メールアドレス)を(?:保存|登録)して",
         lasts: "これから|以後|次回|いつも|必ず|常に|毎回|絶対|決して|二度と|ずっと|デフォルト",
         forget: "忘れて(?![ない])|忘れろ",
         gone: "もう|消して|削除|取り消して|外して|やめて|違う|違います|間違い|変わった|変わりました",
@@ -144,7 +175,8 @@ const ALL: [Ways; 14] = [
     // Korean
     Ways {
         is_apart: false,
-        keep: "기억해|기억하|잊지 ?[마말]|외워|메모해|명심|이제부터|지금부터|오늘부터|다음부터",
+        keep: "기억해|기억하|잊지 ?[마말]|외워|메모해|명심|이제부터|지금부터|오늘부터|다음부터|기억에 ?(?:저장|넣|담|남)|\
+               내 (?:이름|생일|생년월일|나이|주소|전화번호|번호|이메일)[을를도만]? ?저장해",
         lasts: "앞으로|항상|언제나|절대|매번|다음번|결코|기본으로",
         forget: "잊어",
         gone: "더 ?이상|더는|이제 ?안|이제 ?아니|지워|삭제|빼 ?줘|틀렸|틀려|그만|바뀌었|바꿨",
@@ -152,7 +184,9 @@ const ALL: [Ways; 14] = [
     // Chinese (simplified, traditional)
     Ways {
         is_apart: false,
-        keep: "记住|記住|记得|記得|记下|記下|[别別]忘|不要忘|从现在|從現在|从今|從今|从此|從此|今后|今後",
+        keep: "记住|記住|记得|記得|记下|記下|[别別]忘|不要忘|从现在|從現在|从今|從今|从此|從此|今后|今後|\
+               (?:存|放|记|記|写|寫|加)(?:到|在|进|進|入)?[你您]?的?(?:记忆|記憶)|\
+               (?:保存|存下)我的?(?:名字|姓名|生日|出生日期|年龄|年齡|地址|电话|電話|手机|手機|号码|號碼|邮箱|郵箱)",
         lasts: "以后|以後|往后|往後|将来|將來|总是|總是|一直|永远|永遠|从不|從不|每次|每当|每當|下次|默认|默認|預設|始终|始終|一律",
         forget: "(?<![别別要])忘(?:了|掉|记|記)",
         gone: "不再|不用|删除|刪除|删掉|刪掉|去掉|不对|不對|错了|錯了|已经不|已經不|不是了|改了|变了|變了",
@@ -160,7 +194,10 @@ const ALL: [Ways; 14] = [
     // Vietnamese
     Ways {
         is_apart: true,
-        keep: "(?:hãy|ghi|phải) nhớ|nhớ (?:rằng|là|giúp|cho)|đừng (?:có )?quên|lưu ý|từ (?:nay|giờ|bây giờ|hôm nay)",
+        keep: "(?:hãy|ghi|phải) nhớ|nhớ (?:rằng|là|giúp|cho)|đừng (?:có )?quên|lưu ý|từ (?:nay|giờ|bây giờ|hôm nay)|\
+               (?:vào|trong) (?:bộ|trí) nhớ (?:của )?(?:bạn|em|cậu)|(?:lưu|cất) (?:{some})?vào trí nhớ|\
+               lưu (?:họ tên|tên|ngày sinh|sinh nhật|tuổi|địa chỉ|số điện thoại|số|e-?mail) \
+               (?:của )?(?:tôi|mình|em|anh|chị)",
         lasts: "kể từ|về sau|sau này|trong tương lai|luôn|không bao giờ|đừng bao giờ|mỗi (?:khi|lần)|lần (?:sau|tới)|\
                mặc định|mãi mãi",
         forget: "(?<!đừng )(?<!đừng có )quên",
@@ -168,8 +205,11 @@ const ALL: [Ways; 14] = [
     },
 ];
 
-/// How Dardo asks whether to, in the languages it is written in: "¿Lo apunto?".
-const OFFERS_TO_KEEP: &str = " (?:note (?:that|this|it|down)|recuerdo|apunt[eo]|anot[eo])";
+/// How Dardo asks whether to, in the languages it is written in: "¿Lo apunto?". "¿Guardo los cambios?" is about a
+/// document.
+const OFFERS_TO_KEEP: &str = " (?:note (?:that|this|it|down)|save (?:that (?:you|your|they|their|he|she)|your (?:full |first |last )?\
+     (?:name|surname|birthday|birth ?date|date of birth|age))|(?:to|in|into) my memory|recuerdo|apunt[eo]|anot[eo]|\
+     guard[eo] (?:que|tus? (?:nombre|apellidos?|cumpleaños|fecha de nacimiento|edad))|en mi memoria)";
 const OFFERS_TO_FORGET: &str = " olvid[eo]";
 
 static KEEP: LazyLock<Pattern> = LazyLock::new(|| any(|ways| ways.keep));
@@ -322,6 +362,74 @@ mod tests {
             "Đọc cho tôi trang này",
         ],
     ];
+
+    /// "Eso te lo guardas en tu memoria" was no wish to keep it. A photo in the memory of a phone is none.
+    #[test]
+    fn to_save_it_in_its_memory_is_to_keep_it() {
+        for (in_yours, about_them) in [
+            ("I was born in May, save that in your memory", "Save my date of birth"),
+            (
+                "Nací en mayo, eso te lo guardas en tu memoria",
+                "Guarda mi fecha de nacimiento",
+            ),
+            ("Garde ça dans ta mémoire", "Enregistre ma date de naissance"),
+            ("Speicher das in deinem Gedächtnis", "Speichere mein Geburtsdatum"),
+            ("Mettilo nella tua memoria", "Salva la mia data di nascita"),
+            ("Guarda isso na tua memória", "Guarda a minha data de nascimento"),
+            ("Bewaar dat in je geheugen", "Sla mijn geboortedatum op"),
+            ("Zapisz to w swojej pamięci", "Zapisz moją datę urodzenia"),
+            ("Κράτα το στη μνήμη σου", "Αποθήκευσε την ημερομηνία γέννησής μου"),
+            ("احفظ هذا في ذاكرتك", "احفظ تاريخ ميلادي"),
+            ("記憶に残しておいて", "私の誕生日を保存して"),
+            ("기억에 저장해 줘", "내 생일 저장해 줘"),
+            ("存到你的记忆里", "保存我的生日"),
+            ("Lưu vào trí nhớ của bạn", "Lưu ngày sinh của tôi"),
+        ] {
+            assert!(wants_it_kept(in_yours), "{in_yours}");
+            assert!(wants_it_kept(about_them), "{about_them}");
+        }
+        for nothing in [
+            "Save this document",
+            "Copy the photo to the memory card",
+            "How much is in the memory of my phone?",
+            "Guarda el documento",
+            "Guarda la foto en la memoria del móvil",
+            "Guárdalo en el escritorio",
+            "Enregistre la photo dans la mémoire du téléphone",
+            "Speichere das Dokument",
+            "Salva la foto nella memoria del telefono",
+            "Guarda a foto na memória do telemóvel",
+            "Bewaar de foto in het geheugen van de telefoon",
+            "Zapisz zdjęcie w pamięci telefonu",
+            "Αποθήκευσε το έγγραφο",
+            "احفظ المستند",
+            "書類を保存して",
+            "문서를 저장해 줘",
+            "保存这个文件",
+            "Lưu tài liệu này",
+        ] {
+            assert!(!wants_it_kept(nothing), "{nothing}");
+        }
+        for asks in [
+            "¿Guardo tu fecha de nacimiento?",
+            "¿Guardo en mi memoria que vives en León?",
+            "¿Guardo que vives en León?",
+            "Shall I save your birthday?",
+            "Shall I keep that in my memory?",
+        ] {
+            assert!(offers_to_keep(asks), "{asks}");
+        }
+        for asks in [
+            "¿Guardo los cambios?",
+            "¿Lo guardo?",
+            "¿Guardo tu dirección en este formulario?",
+            "Shall I save it?",
+            "Shall I save that file?",
+            "Shall I save your address on this site?",
+        ] {
+            assert!(!offers_to_keep(asks), "{asks}");
+        }
+    }
 
     #[test]
     fn each_language_can_say_it() {

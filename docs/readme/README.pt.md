@@ -19,15 +19,9 @@
   <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/list-dark.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="../../assets/list-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/list-dark.webp">
-    <img src="../../assets/list-light.webp" alt="O Dardo faz quatro coisas pedidas de um fôlego só. Elas ficam em uma lista no canto superior direito da tela, e o que já está feito aparece riscado" width="830">
-  </picture>
-  <br><sub>Isto é um desenho. O vídeo, sem cortes e com relógio, vem em seguida.</sub>
-</p>
+https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
+
+<p align="center"><sub>É assim que o Dardo aparece em um Mac. Os outros aplicativos são inventados. Uma gravação sem cortes, com relógio, vem em seguida.</sub></p>
 
 O Dardo é um agente de código aberto para o seu computador, e você fala com ele. Ele ouve você com um modelo de voz no seu próprio Mac e pensa com o plano do Claude ou do ChatGPT que você já tem, ou com um modelo seu.
 
@@ -72,7 +66,7 @@ O Dardo não tem créditos. E você pode ler cada linha dele antes de deixar que
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/pt/list-dark.webp"><img src="../../assets/readme/pt/list-light.webp" alt="Peça três coisas. Ele faz as três." width="830"></picture>
 
-Elas aparecem em uma lista e vão sendo riscadas. Diga mais uma enquanto ele trabalha, e ela se junta às outras. Se você parar o Dardo, é só dizer “continua” que ele retoma de onde estava.
+Uma barra no alto da tela mostra em qual ele está, e com um clique você vê a lista toda. Diga mais uma enquanto ele trabalha, e ela se junta às outras. Se você parar o Dardo, é só dizer “continua” que ele retoma de onde estava.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/pt/write-dark.webp"><img src="../../assets/readme/pt/write-light.webp" alt="Você fala. Ele digita." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/pt/mouse-dark.webp"><img src="../../assets/readme/pt/mouse-light.webp" alt="Ele trabalha. O mouse é seu." width="410"></picture>
 

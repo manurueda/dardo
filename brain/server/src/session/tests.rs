@@ -4,7 +4,7 @@ use std::time::Duration;
 use dardo_kernel::testing::{Reply, ScriptedModel};
 use dardo_kernel::{Config, SpeechError};
 use dardo_protocol::brain::Unread;
-use dardo_protocol::media;
+use dardo_protocol::{Label, media};
 use futures_util::FutureExt;
 use futures_util::future::join;
 use serde_json::{Value, json};
@@ -147,6 +147,30 @@ async fn live_goes_on_after_a_stop() {
     assert_eq!(states(), 1);
     world.say("live.stop", json!({})).await;
     assert_eq!((states(), world.services.call.ended.get()), (2, 1));
+}
+
+/// Nothing acts between two lines of a conversation, and still there was something to stop. By Esc or
+/// by voice.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn they_see_that_a_conversation_was_stopped_when_it_was_at_work() {
+    for (is_at_work, by_voice) in [(true, false), (true, true), (false, false), (false, true)] {
+        let config = Config {
+            live_provider: "claude-code:m".into(),
+            ..Config::default()
+        };
+        let world = World::with(json!({}), ScriptedModel::new([""; 0]), config);
+        world.say("live.start", json!({})).await;
+        world.services.call.at_work.set(is_at_work);
+        if by_voice {
+            let desk = world.services.finder.borrow().as_ref().unwrap().desk.clone();
+            desk.stop(is_at_work).await;
+        } else {
+            let nack = json!({"scope": "escape", "cmd_ids": [], "released": []});
+            world.say("computer.input.nack", nack).await;
+        }
+        let rests = if is_at_work { Label::Paused } else { Label::Listening };
+        assert_eq!(world.place.client.wire.label(), rests, "{is_at_work}, {by_voice}");
+    }
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
@@ -596,7 +620,7 @@ async fn what_an_order_stopped_goes_on_after_it() {
         if stays {
             world.types("stop", false).await;
         } else {
-            assert!(world.place.halt("the user said stop").now_or_never().is_none());
+            assert!(world.place.halt("the user said stop", false).now_or_never().is_none());
         }
         sleep(Duration::from_secs(9)).await;
         assert_eq!(world.states(), [ACTIVE, STOPPED, ACTIVE, STOPPED], "{stays}");
@@ -928,12 +952,12 @@ async fn vale_pays_nothing() {
     ] {
         let world = at_the_till(terms, "Pagar 41,20 €", &["click 10 10\ndone \"pagado\"\n"]);
         let asked = || world.app.values("confirm.request", "summary");
-        let first = "¿Pago 41,20 €? Di «sí, paga»";
+        let first = "¿Pago 41,20 €? Di «sí, confirma el pago»";
         world.types("paga la factura", spoken).await;
         assert_eq!(asked(), [first]);
         for words in ["vale", "Sí.", "ok"] {
             world.types(words, spoken).await;
-            let again = "Para pagar, di «sí, paga». ¿Pago 41,20 €?";
+            let again = "Para pagar, di «sí, confirma el pago». ¿Pago 41,20 €?";
             assert_eq!(asked(), [first, again], "{words}");
             assert_eq!(world.app.lines(), [""; 0], "{words}");
         }

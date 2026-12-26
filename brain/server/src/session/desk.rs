@@ -15,7 +15,9 @@ use dardo_live::{
     ActingTurn, Adds, Answer, Before, Delegated, Desk, Eyes, Finder, News, Note, Order, Ordered, Plan, Since, Step,
 };
 use dardo_planner::Ended;
-use dardo_protocol::brain::{InkDraw, InkShape, LiveActivity, LiveTranscript, PlanUpdated, Speaker, StepWhy, Unread};
+use dardo_protocol::brain::{
+    InkDraw, InkShape, LiveActivity, LiveTranscript, PlanUpdated, Speaker, StepTo, StepWhy, Unread,
+};
 use dardo_protocol::{Mode, Origin, TaskUpdated, WireCommand, ev};
 use dardo_text::text::squash;
 use dardo_text::tongue::Tongue;
@@ -212,6 +214,8 @@ impl Desk for LiveDesk {
                 self.asked.list(plan.agreed(), &plan.got_none());
                 wire.tell(ev::PLAN_UPDATED, &listed(plan));
             }
+            // The app goes on showing it. Nobody gets a message by the yes from before.
+            News::Stopped => self.asked.list(vec![], &[]),
             News::Muted => {
                 if let Some(live) = self.live.upgrade() {
                     live.mute();
@@ -463,9 +467,9 @@ impl Desk for LiveDesk {
         }
     }
 
-    fn stop(&self) -> LocalBoxFuture<'_, ()> {
+    fn stop(&self, was_at_work: bool) -> LocalBoxFuture<'_, ()> {
         self.place.traces.stopped(End::ByVoice, &self.spoken.trace());
-        Box::pin(self.place.halt("the user said stop"))
+        Box::pin(self.place.halt("the user said stop", was_at_work))
     }
 
     fn make_room(&self) -> LocalBoxFuture<'_, Option<String>> {
@@ -545,9 +549,15 @@ fn said(role: Speaker, words: &str, complete: bool) -> LiveTranscript {
 
 /// As the app gets it.
 fn listed(plan: Plan) -> PlanUpdated {
+    let to = plan.to().map(|(step, who)| StepTo {
+        step,
+        name: who.to_owned(),
+    });
     let mut to_do = PlanUpdated {
+        to: to.collect(),
         done: plan.over(),
         waits: plan.waits,
+        title: plan.title,
         ..PlanUpdated::default()
     };
     for (step, Step { says, is_added, end }) in plan.steps.into_iter().enumerate() {

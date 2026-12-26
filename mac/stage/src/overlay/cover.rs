@@ -64,10 +64,10 @@ impl Cover {
     }
 }
 
-/// As large as the display. It paints nothing itself, and needs no picture of
-/// that size.
-fn empty(marker: MainThreadMarker, display: Rect) -> Retained<NSView> {
-    let room = rect(Rect::new(0.0, 0.0, display.w, display.h));
+/// As large as the display, or as a part of it. It paints nothing itself, and needs no
+/// picture of that size.
+pub(super) fn empty(marker: MainThreadMarker, area: Rect) -> Retained<NSView> {
+    let room = rect(Rect::new(0.0, 0.0, area.w, area.h));
     let view = NSView::initWithFrame(NSView::alloc(marker), room);
     view.setWantsLayer(true);
     view.setLayerContentsRedrawPolicy(NSViewLayerContentsRedrawPolicy::Never);

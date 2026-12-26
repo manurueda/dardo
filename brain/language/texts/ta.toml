@@ -992,6 +992,19 @@ close = "பட்டியலை மூடு"
 # en: Show my list in the corner
 in_corner = "என் பட்டியலை மூலையில் காட்டு"
 
+# en: {count} done
+several.one = "{count} முடிந்தன"
+# en: {count} done
+several.other = "{count} முடிந்தன"
+# en: Finished: {done} of {all} done
+over = "முடிந்தது: {all}-இல் {done} முடிந்தன"
+# en: Waits for your yes
+waits = "உங்கள் சம்மதத்துக்குக் காத்திருக்கிறது"
+# en: Waits for your answer
+asks = "உங்கள் பதிலுக்குக் காத்திருக்கிறது"
+# en: Stopped: say “go on”
+stopped = "நின்றுள்ளது: “go on” எனுங்கள்"
+
 [clock]
 # en: Today
 today = "இன்று"
@@ -1630,6 +1643,13 @@ marked_goes_on = "நடக்கிறது"
 # en: Not done
 marked_not_done = "செய்யப்படவில்லை"
 
+# en: {count} step
+steps.one = "{count} படிகள்"
+# en: {count} steps
+steps.other = "{count} படிகள்"
+# en: waits for you
+waits_for_you = "உங்களுக்காகக் காத்திருக்கிறது"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "நீங்கள் மியூட் செய்யும் வரை கேட்கும். உங்கள் குரல் இந்த Mac-இலேயே இருக்கும்."
@@ -1674,6 +1694,22 @@ today = "{number}, இன்று"
 yesterday = "{number}, நேற்று"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "நீண்ட வேலை எந்தப் படியில் உள்ளது என மேல் பட்டை காட்டும்"
+# en: Press that bar to see the whole list
+better.opens = "முழுப் பட்டியலைக் காண பட்டையை அழுத்துங்கள்"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "கார்டைச் சேமிப்பதும் பயனரை நீக்குவதும் கட்டணம் அல்ல"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "“yes, pay” என்றீர்களா என உறுதியில்லை எனில் மீண்டும் கேட்கும்"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "உள்நுழைவுப் பக்கத்தில் Dardo இனி நிற்காது"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "“Save my birthday” என்றால், நினைவில் வைக்கும்"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

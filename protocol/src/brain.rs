@@ -591,6 +591,9 @@ pub const SEEN_AT_ONCE: usize = 12;
 /// part leaves it while the work goes on.
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq, Eq)]
 pub struct PlanUpdated {
+    /// What all of it is about, in a few words for the user: "Closing the shop". Empty: nobody has said it.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub title: String,
     /// A step of a written procedure has its number before its words, which [`numbered`] tells apart. Another one has the
     /// number of its place among those that are not `added`.
     pub steps: Vec<String>,
@@ -607,6 +610,9 @@ pub struct PlanUpdated {
     /// Those that did not work, and what was tried.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub failed: Vec<StepWhy>,
+    /// Those that are a message, and who gets it. The user has said yes to them, and one that is over is still here.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub to: Vec<StepTo>,
     /// The next one waits for a word of the user.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub waits: bool,
@@ -619,6 +625,14 @@ pub struct StepWhy {
     /// In a few words for the user. Empty: nobody has said it.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub why: String,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+pub struct StepTo {
+    /// Its place, from 0.
+    pub step: usize,
+    /// Who gets it, as the list calls them.
+    pub name: String,
 }
 
 /// How far a step is.

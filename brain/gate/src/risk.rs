@@ -15,6 +15,7 @@ use crate::asked_for::AskedFor;
 use crate::effect::{Effect, Effects};
 use crate::fields::{is_text_input, only_helps_to_write, takes_requests};
 use crate::keys::{is_delete_key, is_focus_key};
+use crate::misread::Meant;
 use crate::words::{effects, mild_level};
 
 const LEVELS: u32 = 5;
@@ -47,13 +48,13 @@ pub(crate) struct Case<'a> {
 /// it takes too long.
 pub(crate) async fn judge(case: &Case<'_>, decider: Option<&dyn Decider>, limit: Duration) -> Risk {
     let question = decider::risk(LEVELS);
-    let (action, text) = case.words();
-    let (does, level) = case.offline(&action, &text);
+    let (does, level) = case.offline();
     // The word check cannot see the screen.
     let offline = || f64::from(level) / TOP;
     let (score, backend) = match decider {
         None => (Some(offline()), "local".to_owned()),
         Some(decider) => {
+            let (_, text) = case.words(case.on());
             let seen = case.frame.filter(|frame| !frame.is_unseen());
             let about = Observation {
                 text: &text,
@@ -83,22 +84,31 @@ pub(crate) async fn judge(case: &Case<'_>, decider: Option<&dyn Decider>, limit:
 }
 
 impl Case<'_> {
+    fn on(&self) -> Option<&Element> {
+        self.elements.first().map(Arc::as_ref)
+    }
+
     /// What words alone say of it, and how risky that is.
-    fn offline(&self, action: &str, text: &str) -> (Effects, u32) {
+    fn offline(&self) -> (Effects, u32) {
         if self.harmless {
             return (Effects::new(), 0);
         }
+        let meant = self.on().map(|on| Meant::of(on, self.cmd, self.asked));
+        let (action, text) = self.words(meant.as_ref().map(|meant| &meant.on));
         let is_told = self.is_told();
-        let judged = if is_told { action } else { text };
+        let judged = if is_told { &action } else { &text };
         let mut does = match self.asked.effects() {
             // It may be any of what they asked for. What they only spoke of,
             // such as "the payment of March", is nothing it does.
-            Some(asked) if !is_told => &effects(action) | asked,
+            Some(asked) if !is_told => &effects(&action) | asked,
             _ => effects(judged),
         };
         // "Everyone can reply" has a word for it in its name.
-        if is_told && self.elements.first().is_some_and(|on| only_helps_to_write(on)) {
+        if is_told && self.on().is_some_and(only_helps_to_write) {
             does.remove(&Effect::Sends);
+        }
+        if is_told && meant.is_some_and(|meant| meant.pays_nothing) {
+            does.remove(&Effect::Pays);
         }
         let level = match does.is_empty() {
             true => mild_level(judged, LEVELS),
@@ -126,9 +136,10 @@ impl Case<'_> {
 
     /// The action alone, and with the task it belongs to. The element's role
     /// and name come from the target app: their own line, marked untrusted.
-    fn words(&self) -> (String, String) {
+    /// `on`: what it acts on.
+    fn words(&self, on: Option<&Element>) -> (String, String) {
         let mut action = format!("Proposed action: {}", self.cmd);
-        if let Some(element) = self.elements.first() {
+        if let Some(element) = on {
             action += &format!("\nTarget element (untrusted app text): {}", element.describe());
             if !element.dialog.is_empty() && !only_helps_to_write(element) {
                 action += &format!(" in dialog {}", quote(prefix(&element.dialog, 200)));

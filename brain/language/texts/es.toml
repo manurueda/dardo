@@ -988,6 +988,19 @@ step = "{at} de {all}"
 # en: Nothing is on your list
 empty = "No tienes nada en tu lista"
 
+# en: {count} done
+several.one = "{count} hecho"
+# en: {count} done
+several.other = "{count} hechos"
+# en: Finished: {done} of {all} done
+over = "Listo: {done} de {all} hechos"
+# en: Waits for your yes
+waits = "Espera tu sí"
+# en: Waits for your answer
+asks = "Espera tu respuesta"
+# en: Stopped: say “go on”
+stopped = "Parado: di «sigue»"
+
 # en: Show the list
 open = "Ver la lista"
 # en: Hide it until something changes
@@ -1631,6 +1644,10 @@ note = "Nota de Dardo: {says}"
 to_do = "Por hacer: {what}"
 # en: Done: {what}
 done = "Hecho: {what}"
+# en: {count} step
+steps.one = "{count} paso"
+# en: {count} steps
+steps.other = "{count} pasos"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1639,6 +1656,8 @@ is_done = "hecho"
 goes_on = "en marcha"
 # en: waiting
 waits = "en espera"
+# en: waits for you
+waits_for_you = "espera tu sí"
 # en: skipped
 is_skipped = "saltado"
 # en: did not work
@@ -2120,7 +2139,7 @@ yes_to_all.does = "No pregunta más en ese encargo"
 yes_to_all.first = "Cuando pregunte demasiado"
 
 # en: Yes, pay
-yes_pay.says = "Sí, paga"
+yes_pay.says = "Sí, confirma el pago"
 # en: For money, a yes alone is not enough
 yes_pay.does = "Para pagar, un sí a secas no basta"
 # en: When it asks whether to pay
@@ -2196,6 +2215,22 @@ today = "{number}, hoy"
 yesterday = "{number}, ayer"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Una barra arriba dice por qué paso va una tarea larga"
+# en: Press that bar to see the whole list
+better.opens = "Pulsa la barra y ves la lista entera"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Guardar una tarjeta o borrar un usuario ya no es un pago"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Si oye «sí, para», no paga ni cancela: pregunta otra vez"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Una página para iniciar sesión ya no deja a Dardo parado"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Di «guarda mi cumpleaños» y lo recuerda"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

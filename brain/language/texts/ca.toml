@@ -992,6 +992,19 @@ close = "Tanca la llista"
 # en: Show my list in the corner
 in_corner = "Mostra la meva llista a la cantonada"
 
+# en: {count} done
+several.one = "{count} fet"
+# en: {count} done
+several.other = "{count} fets"
+# en: Finished: {done} of {all} done
+over = "Fet: {done} de {all}"
+# en: Waits for your yes
+waits = "Espera el teu sí"
+# en: Waits for your answer
+asks = "Espera la teva resposta"
+# en: Stopped: say “go on”
+stopped = "Aturat: digues «sigue»"
+
 [clock]
 # en: Today
 today = "Avui"
@@ -1646,6 +1659,13 @@ marked_goes_on = "En curs"
 # en: Not done
 marked_not_done = "Sense fer"
 
+# en: {count} step
+steps.one = "{count} pas"
+# en: {count} steps
+steps.other = "{count} passos"
+# en: waits for you
+waits_for_you = "espera el teu sí"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "T’escolta fins que li silenciïs el micròfon. La teva veu es queda en aquest Mac."
@@ -1690,6 +1710,22 @@ today = "{number}, avui"
 yesterday = "{number}, ahir"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Una barra a dalt mostra per quin pas va una tasca llarga"
+# en: Press that bar to see the whole list
+better.opens = "Prem la barra per veure tota la llista"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Desar una targeta o eliminar un usuari ja no és un pagament"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Si sent «sí, para», ni paga ni cancel·la: torna a preguntar"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Una pàgina per iniciar sessió ja no atura Dardo"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Digues «guarda mi cumpleaños» i ho recorda"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

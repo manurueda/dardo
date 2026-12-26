@@ -992,6 +992,19 @@ close = "A lista bezárása"
 # en: Show my list in the corner
 in_corner = "A saját listám megjelenítése a sarokban"
 
+# en: {count} done
+several.one = "{count} kész"
+# en: {count} done
+several.other = "{count} kész"
+# en: Finished: {done} of {all} done
+over = "Vége: {done}/{all} kész"
+# en: Waits for your yes
+waits = "Az igenjére vár"
+# en: Waits for your answer
+asks = "A válaszára vár"
+# en: Stopped: say “go on”
+stopped = "Leállt: mondja: „go on”"
+
 [clock]
 # en: Today
 today = "Ma"
@@ -1630,6 +1643,13 @@ marked_goes_on = "Folyamatban"
 # en: Not done
 marked_not_done = "Nincs kész"
 
+# en: {count} step
+steps.one = "{count} lépés"
+# en: {count} steps
+steps.other = "{count} lépés"
+# en: waits for you
+waits_for_you = "Önre vár"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "A Dardo addig figyel, amíg Ön el nem némítja. Az Ön hangja ezen a Macen marad."
@@ -1674,6 +1694,22 @@ today = "{number}, ma"
 yesterday = "{number}, tegnap"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Egy sáv felül mutatja, hol tart egy hosszú feladat"
+# en: Press that bar to see the whole list
+better.opens = "Kattintson a sávra, és látja az egész listát"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Kártya mentése vagy felhasználó törlése már nem fizetés"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Ha nem biztos a „yes, pay”-ben, újra megkérdezi"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Egy bejelentkező oldal már nem állítja meg a Dardót"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Mondja: „save my birthday”, és megjegyzi"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

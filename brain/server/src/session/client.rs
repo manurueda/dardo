@@ -289,10 +289,11 @@ impl Client {
             // They clicked on it, too, only say thanks, or do not say to what they say yes.
             None => {
                 let still_waits = self.question().filter(|now| seen.is_some_and(|seen| seen.is_same(now)));
-                if still_waits.is_some_and(|now| now.says_too_little(words)) {
+                let is_to_it = still_waits.is_some_and(|now| now.says_too_little(words));
+                if is_to_it {
                     self.asks_again();
                 }
-                seen.is_some_and(|seen| seen.stays_or_goes(words))
+                is_to_it || seen.is_some_and(|seen| seen.stays_or_goes(words))
             }
         }
     }
@@ -1068,8 +1069,8 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn a_question_that_comes_once_more_is_in_the_language_that_it_was_in() {
         let (client, mut app) = told_in(&Tongue::SPANISH.into());
-        let again = "Para pagar, di «sí, paga». ¿Pago 5 €?";
-        let says = ("¿Pago 5 €? Di «sí, paga»".into(), Tongue::SPANISH);
+        let again = "Para pagar, di «sí, confirma el pago». ¿Pago 5 €?";
+        let says = ("¿Pago 5 €? Di «sí, confirma el pago»".into(), Tongue::SPANISH);
         let pays = client.asks(Some(7), says, false, money(again), Effects::new(), pending());
         let agrees = client.agrees("4 mensajes. ¿Los envío?".into(), "Siguen ahí. ¿Los envío?".into());
         for asks in [agrees.boxed_local(), pays.boxed_local()] {

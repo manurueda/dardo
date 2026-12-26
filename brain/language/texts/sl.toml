@@ -1018,6 +1018,23 @@ close = "Zapri seznam"
 # en: Show my list in the corner
 in_corner = "Prikaži moj seznam v kotu"
 
+# en: {count} done
+several.one = "Končano: {count}"
+# en: {count} done
+several.two = "Končano: {count}"
+# en: {count} done
+several.few = "Končano: {count}"
+# en: {count} done
+several.other = "Končano: {count}"
+# en: Finished: {done} of {all} done
+over = "Konec: končano {done} od {all}"
+# en: Waits for your yes
+waits = "Čaka na vaš da"
+# en: Waits for your answer
+asks = "Čaka na vaš odgovor"
+# en: Stopped: say “go on”
+stopped = "Ustavljeno: recite »go on«"
+
 [clock]
 # en: Today
 today = "Danes"
@@ -1700,6 +1717,17 @@ marked_goes_on = "V teku"
 # en: Not done
 marked_not_done = "Ni končano"
 
+# en: {count} step
+steps.one = "{count} korak"
+# en: {count} steps
+steps.two = "{count} koraka"
+# en: {count} steps
+steps.few = "{count} koraki"
+# en: {count} steps
+steps.other = "{count} korakov"
+# en: waits for you
+waits_for_you = "čaka na vas"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Posluša, dokler ga ne utišate. Vaš glas ostane na tem Macu."
@@ -1744,6 +1772,22 @@ today = "{number}, danes"
 yesterday = "{number}, včeraj"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Vrstica zgoraj kaže, pri katerem koraku je dolga naloga"
+# en: Press that bar to see the whole list
+better.opens = "Pritisnite vrstico in vidite ves seznam"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Shranjevanje kartice ali izbris uporabnika ni več plačilo"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Če ni prepričan o vašem »yes, pay«, vpraša znova"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Na strani za prijavo se Dardo ne ustavi več"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Recite »save my birthday« in si zapomni"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

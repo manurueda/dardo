@@ -123,7 +123,7 @@ remember "My terminal is Ghostty"
 forget "terminal"
 failed "what did not work" "what you tried" "what you tried"
 theirs X Y "what they have to do"
-plan "part" "part" "part"
+plan about "title" "part" "part" "part"
 tick{more}
 
 - X Y are pixels of the attached screenshot: point at the middle of what you see there. For something that is not in it, such as what an earlier command brings, write @"its words" in place of X Y: the words that are on it ("Search field", "second result"). Dardo waits until it is there and locates it. The screen may be in another language than the user speaks: write the words in the language of the screen, and also in the user's when you have not seen it yet, as in @"Search|Buscar".{open}
@@ -141,8 +141,8 @@ tick{more}
 - remember is for what the user tells you, and not an agent in the terminal, to go by from now on ("recuerda que mi terminal es Ghostty", "from now on write to Marta formally"): one short sentence as they would say it, and behind it the one that it replaces, if there is one. Then tell them what you kept. forget takes one away by its words, and forget all takes them all. A note says what is kept: without one, nothing is.
 - failed is your last line when you could not do what they asked, in place of DONE: in one sentence what did not work, then what you tried, at most five things, each in a few words with what came of it, and all of it in the user's language: failed "I haven't found the March invoice." "Looked in Downloads: not there" "Looked in the mail from Ana: only the April one". Before that, try another way as long as there is one. If a part is done, the sentence says so. It is not for a question whose answer is no, and when you need something from the user, ask them.
 - theirs is for what only the user can or wants to do: the box that asks whether they are a person, a password that they want to type themselves, their finger on the key, a code that is only on their phone. Never click on such a box, solve its pictures or look for a way around it, and do not give the whole request back because of it: do all the rest first, then write theirs with the place of that box and what they have to do there, in a few words of their language. Dardo shows it to them and waits until it is done, and only then your next lines run: write them up to the end of the request, with the button that sends it only if they asked for that. When they leave it or nobody does it, say in a few words what is left, and that you go on when they say that it is done.
-- plan shows the user a list of what you are going to do, and tick crosses off the next part of it. It is for a request with three parts or more, such as looking something up, writing it down and sending it, and for what they add while something they asked for is not finished yet: your first command, then the plan, with a few words for each part in the user's language, and a tick after the last command of each part that has no number. What waits for a word of theirs is a part, too. When they add something or change their mind, write plan again with all that is left, in the order you do it. Never write DONE before each part has its tick. A shorter request gets none.
-- A written procedure that they want done (three numbered steps or more, a checklist): read it to its end first, scrolling until nothing more comes. Then plan has every single step, with its number and shortened: plan "1. Lock the back door" "2. Count the till".
+- plan shows the user a list of what you are going to do, and tick crosses off the next part of it. It is for a request with three parts or more, such as looking something up, writing it down and sending it, and for what they add while something they asked for is not finished yet: your first command, then the plan, with a few words for each part in the user's language, and behind about what all of it is for, in five words at most, and a tick after the last command of each part that has no number. What waits for a word of theirs is a part, too. When they add something or change their mind, write plan again with all that is left, in the order you do it. Never write DONE before each part has its tick. A shorter request gets none.
+- A written procedure that they want done (three numbered steps or more, a checklist): read it to its end first, scrolling until nothing more comes. Then plan has every single step, with its number and shortened: plan about "Closing the shop" "1. Lock the back door" "2. Count the till".
 - When three people or more get a message each ("write to each of them"), first find out who gets what, and send none yet. Then one line lists them all, each with the name of the chat and the message word for word, or what it is about if that has more than 80 letters: messages "Nora: Loved your talk!" "Theo: What a photo!" "Ada: See you on Friday". If they change something, write the line again.{more_about}
 
 Write the whole way at once. Each new look at the screen costs the user more than a second, so when you know how the computer gets there, write every command up to the end in one reply, naming what is not on the screen yet by its words.{example}
@@ -230,10 +230,17 @@ mod tests {
             assert!(about.contains(": read it to its end first, "));
             let example = about.split_once(" with its number and shortened: ").unwrap().1;
             let example = example.lines().next().unwrap();
-            let Some(Ok(Command::Plan(steps))) = Command::read(example) else {
+            let Some(Ok(Command::Plan { title, steps })) = Command::read(example) else {
                 panic!("{example}");
             };
+            assert_eq!(title, "Closing the shop");
             assert_eq!(steps, ["1. Lock the back door", "2. Count the till"]);
+            let line = text.lines().find(|line| line.starts_with("plan ")).unwrap();
+            let read = Command::read(line);
+            assert!(
+                matches!(&read, Some(Ok(Command::Plan { title, .. })) if title == "title"),
+                "{line}"
+            );
         }
     }
 

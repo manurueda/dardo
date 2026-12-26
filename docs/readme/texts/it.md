@@ -33,10 +33,7 @@ Scritto in Rust
 Licenza MIT
 
 ## top.film
-Dardo fa quattro cose chieste tutte d’un fiato. Stanno in una lista in alto a destra sullo schermo, e quelle già fatte sono barrate
-
-## top.drawing
-Questo è un disegno. Il filmato, in un’unica ripresa e con un orologio, verrà dopo.
+Ecco com’è Dardo su un Mac. Le altre app sono inventate. Una registrazione in un’unica ripresa, con un orologio, verrà dopo.
 
 ## what.text
 Dardo è un agente open source per il tuo computer, e lo comandi parlando. Ti sente con un modello di riconoscimento vocale, sul tuo Mac, e pensa con l’abbonamento a Claude o a ChatGPT che hai già, o con un modello tuo.
@@ -214,6 +211,9 @@ Copiare il totale nel budget
 ## list.three
 Mandarlo ad Ana
 
+## list.step
+2 di 3
+
 ## sheet.name
 Budget 2027
 
@@ -236,7 +236,7 @@ Viaggi
 Foto
 
 ## list.text
-Compaiono in una lista e vengono spuntate una a una. Chiedigliene un’altra mentre lavora, e si aggiunge alle altre. Se lo fermi, di’ «continua», e riprende da dove era rimasto.
+Una barra in alto sullo schermo dice a quale è arrivato, e con un clic si vede tutta la lista. Chiedigliene un’altra mentre lavora, e si aggiunge alle altre. Se lo fermi, di’ «continua», e riprende da dove era rimasto.
 
 ## write.title
 Tu parli.<br>Lui scrive.

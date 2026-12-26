@@ -39,6 +39,7 @@ readme`, then `cwebp -q 90 FOLDER/pay-en-dark.png -o docs/readme/pictures/window
 
 - `{root}` in a link is the way to the root of the repository. `{windows}` is the number of languages that the windows of Dardo are in: the page counts them. `<br>` begins a new line, `*word*` in what Dardo says is what matters in it.
 - `write.sure` says how many letters of `write.heard` are bright: that far Dardo is sure of the words.
+- The film at the top is not in the repository: a page plays only what was uploaded to GitHub. Drop a new one into a new issue, which need not be sent, and put the address that it gets in `page.md`, on a line of its own.
 - The pictures make room for long words by themselves. Look at them all the same.
 - Dardo's own letters are Latin. For all others the system has some: `--letters` in `pictures/kit.css` says which, and `--close` how close they stand.
 - What one says to Dardo on the page has to work: “Open Notes” without Claude, and the words for no, stop and paying as `brain/text/src/answers.rs` has them.

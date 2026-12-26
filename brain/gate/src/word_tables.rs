@@ -6,6 +6,8 @@
 
 use crate::effect::Effect;
 
+pub(crate) mod misread;
+
 /// Words for one effect.
 pub(crate) struct Risky {
     pub effect: Effect,
@@ -910,6 +912,9 @@ pub(crate) const NOTHING_OF_IT: &[&str] = &[
      mails|e-?mails|messages|notes|tasks|reminders|rows|columns|lines|names|numbers|dates|results|pages|slides|layers|\
      bookmarks|list|playlist|entries|records|paragraphs|sections|chapters|steps)",
     "pay(?:ing)? (?:[^ ]+ )?(?:attention|heed|a visit)|para alquilar|se alquilan?",
+    // Why they want something else done, and that is not to pay.
+    "(?:to|so (?:that )?(?:i|we)(?: can)?) (?:pay (?:less|nothing)|not pay|stop paying)(?: (?:for|so much))?",
+    "(?:para|asi) (?:(?:no|dejar de|no seguir) pag(?:ar|ando|o|amos|uemos)|pag(?:ar|o|amos|uemos) (?:menos|nada))",
     "transfer (?:page|form|screen|tab|history|list|section|limits?|fees?|speed)",
     r"\w+ to rent(?: (?:in|near|around|for|by|with)\b|$)",
     "(?:meeting|conference|class|study|board|training|team|chat|waiting) ?rooms?",
@@ -1124,15 +1129,24 @@ pub(crate) const BEFORE_AN_ANSWER: &str = "and|just|actually|the|y|que|pues|ento
 /// A yes to money says that it is to be paid or bought, whatever yes comes with it: "sí,
 /// paga", "go ahead and buy it". A "sí" alone is none: it can be for somebody else in the
 /// room. Nor is one that names who or what: "paga Ana" is said to Ana, and "paga la otra" is
-/// about another payment. "Sipaga" is how "sí, paga" may be heard. A line for each language.
+/// about another payment. "Sipaga" and "tipaga" are how "sí, paga" may be heard, and "paga, de pagar" says that it was
+/// no "para". A line for each language.
 pub(crate) const PAYS: &[&str] = &[
     "pay|buy|(?:pay(?: for)?|buy|purchase|order|transfer) (?:it|them|(?:this|that)(?: one)?)|pay (?:him|her)|\
      (?:make|confirm) the (?:payment|purchase|transfer)|(?:place|confirm) the order|(?:send|transfer) the money|\
      go ahead with the (?:payment|purchase|order)",
-    "(?:puedes )?(?:si)?(?:pag(?:a|ar)(?:les?)?|compr(?:a|ar))(?: est?[aeo]s?)?|\
-     (?:puedes )?(?:si)?(?:pag(?:a|ar|ue)|compr(?:a|ar|e)) ?(?:me|te|se|nos)?l[oa]s?|\
-     (?:haz|realiza|confirma|adelante con) (?:el pago|la compra|el pedido|la transferencia|el bizum)|\
+    "(?:puedes )?(?:[st]i)?(?:pag(?:a|ar)(?:les?)?|compr(?:a|ar))(?: est?[aeo]s?)?|(?:[st]i)?paga de pagar|\
+     (?:puedes )?(?:[st]i)?(?:pag(?:a|ar|ue)|compr(?:a|ar|e)) ?(?:me|te|se|nos)?l[oa]s?|\
+     (?:haz|hacer|realiza|realizar|confirm(?:a|o|ar)|autori(?:za|zo|zar)|adelante con) \
+     (?:(?:el|este|ese) (?:pago|pedido|bizum)|(?:la|esta|esa) (?:compra|transferencia))|\
      (?:envia|manda|transfiere)(?:le)? el dinero|transfierel[oa]",
+];
+/// What "paga" and "el pago" are written down as, more often than not: "sí, para", "¿quién para?", "haz el paro". The
+/// first are none without a yes before them, since "para" alone is a stop.
+pub(crate) const TAKEN_FOR_PAYS: &str = "para+|par|pa|va|vara|vaga|baga|bada|bah?";
+pub(crate) const TAKEN_FOR_ALL_OF_IT: &[&str] = &[
+    "(?:que|quien|chi|hija) (?:para|pa)",
+    "(?:haz|confirm(?:a|o)|adelante con) el (?:paro|pavo|palo|paso|lago|vago)",
 ];
 /// A yes to all the messages of a list says that they are to be sent: "sí, envíalos", "send
 /// them all". Without that it can be to whatever was said since they were asked. Not so

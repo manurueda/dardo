@@ -20,7 +20,8 @@ pub enum Touch {
     DismissWindow(u64),
     /// All of them go.
     Clear,
-    /// The list of what the agent does goes, and stays away.
+    /// They want to see no more of all the steps of the agent. Of a long request the bar
+    /// is there still, and the card of a short one stays away.
     DismissPlan,
     /// So does what is new.
     DismissWhatsNew,
@@ -28,9 +29,10 @@ pub enum Touch {
     DismissFirstSteps,
     /// So does the card of what the user has to do. It is small then.
     DismissToDo,
-    /// They want to see all of what is small in the corner: the steps of the agent.
+    /// They want to see all the steps of the agent, of which the bar, or what is small in the
+    /// corner, says only one. They stay until the user has seen enough.
     OpenPlan,
-    /// The same of what they have to do.
+    /// The same of what they have to do, which goes by itself.
     OpenToDo,
     /// What is small in the corner goes, until something on it is another.
     HideSmall,
@@ -49,7 +51,7 @@ pub enum Waits {
     Words(Instant),
     /// By its number.
     Answer(u64),
-    /// The list in a corner.
+    /// The steps of the agent, or what somebody does first.
     List,
     /// The one in the middle.
     News,

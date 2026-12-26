@@ -977,6 +977,17 @@ close = "목록 닫기"
 # en: Show my list in the corner
 in_corner = "화면 구석에 내 목록 표시"
 
+# en: {count} done
+several.other = "{count}개 완료"
+# en: Finished: {done} of {all} done
+over = "끝: {all}개 중 {done}개 완료"
+# en: Waits for your yes
+waits = "승인을 기다려요"
+# en: Waits for your answer
+asks = "답을 기다려요"
+# en: Stopped: say “go on”
+stopped = "멈춤: “계속”이라고 말하세요"
+
 [clock]
 # en: Today
 today = "오늘"
@@ -1593,6 +1604,11 @@ marked_goes_on = "진행 중"
 # en: Not done
 marked_not_done = "못 끝냄"
 
+# en: {count} steps
+steps.other = "{count}단계"
+# en: waits for you
+waits_for_you = "승인을 기다려요"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "음소거할 때까지 듣고 있어요. 목소리는 이 Mac을 벗어나지 않아요."
@@ -1637,6 +1653,22 @@ today = "{number}, 오늘"
 yesterday = "{number}, 어제"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "긴 작업이 몇 단계인지 위쪽 막대에 표시돼요"
+# en: Press that bar to see the whole list
+better.opens = "막대를 누르면 전체 목록이 보여요"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "카드 저장이나 사용자 삭제는 이제 결제로 보지 않아요"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "“네, 결제해 주세요”가 확실하지 않으면 다시 물어봐요"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "로그인 페이지에서 Dardo가 더는 멈추지 않아요"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "“내 생일 저장해 줘”라고 하면 기억해요"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

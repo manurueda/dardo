@@ -33,10 +33,7 @@ Escrito em Rust
 Licença MIT
 
 ## top.film
-O Dardo faz quatro coisas pedidas de um fôlego só. Elas ficam em uma lista no canto superior direito da tela, e o que já está feito aparece riscado
-
-## top.drawing
-Isto é um desenho. O vídeo, sem cortes e com relógio, vem em seguida.
+É assim que o Dardo aparece em um Mac. Os outros aplicativos são inventados. Uma gravação sem cortes, com relógio, vem em seguida.
 
 ## what.text
 O Dardo é um agente de código aberto para o seu computador, e você fala com ele. Ele ouve você com um modelo de voz no seu próprio Mac e pensa com o plano do Claude ou do ChatGPT que você já tem, ou com um modelo seu.
@@ -214,6 +211,9 @@ Copia o total para o orçamento
 ## list.three
 Manda para a Ana
 
+## list.step
+2 de 3
+
 ## sheet.name
 Orçamento 2027
 
@@ -236,7 +236,7 @@ Viagens
 Fotos
 
 ## list.text
-Elas aparecem em uma lista e vão sendo riscadas. Diga mais uma enquanto ele trabalha, e ela se junta às outras. Se você parar o Dardo, é só dizer “continua” que ele retoma de onde estava.
+Uma barra no alto da tela mostra em qual ele está, e com um clique você vê a lista toda. Diga mais uma enquanto ele trabalha, e ela se junta às outras. Se você parar o Dardo, é só dizer “continua” que ele retoma de onde estava.
 
 ## write.title
 Você fala.<br>Ele digita.

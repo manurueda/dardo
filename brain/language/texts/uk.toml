@@ -1005,6 +1005,21 @@ close = "Закрити список"
 # en: Show my list in the corner
 in_corner = "Показувати мій список у кутку екрана"
 
+# en: {count} done
+several.one = "Готово: {count}"
+# en: {count} done
+several.few = "Готово: {count}"
+# en: {count} done
+several.other = "Готово: {count}"
+# en: Finished: {done} of {all} done
+over = "Кінець: готово {done} з {all}"
+# en: Waits for your yes
+waits = "Чекає на ваше «так»"
+# en: Waits for your answer
+asks = "Чекає на відповідь"
+# en: Stopped: say “go on”
+stopped = "Зупинено: скажіть «go on»"
+
 [clock]
 # en: Today
 today = "Сьогодні"
@@ -1665,6 +1680,15 @@ marked_goes_on = "Виконується"
 # en: Not done
 marked_not_done = "Не зроблено"
 
+# en: {count} step
+steps.one = "{count} крок"
+# en: {count} steps
+steps.few = "{count} кроки"
+# en: {count} steps
+steps.other = "{count} кроків"
+# en: waits for you
+waits_for_you = "чекає на вас"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Dardo слухає, поки ви не вимкнете мікрофон. Ваш голос лишається на цьому Mac."
@@ -1709,6 +1733,22 @@ today = "{number}, сьогодні"
 yesterday = "{number}, учора"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Смуга вгорі показує, на якому кроці довге завдання"
+# en: Press that bar to see the whole list
+better.opens = "Натисніть на неї, і з’явиться весь список"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Збереження картки більше не вважається оплатою"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Якщо він не певен щодо «yes, pay», перепитає"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Сторінка входу більше не зупиняє Dardo"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Скажіть «save my birthday», і він запам’ятає"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

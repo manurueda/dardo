@@ -995,6 +995,19 @@ close = "فہرست بند کریں"
 # en: Show my list in the corner
 in_corner = "میری فہرست کونے میں دکھائے"
 
+# en: {count} done
+several.one = "{count} ہو گئے"
+# en: {count} done
+several.other = "{count} ہو گئے"
+# en: Finished: {done} of {all} done
+over = "ختم: {all} میں سے {done} ہوئے"
+# en: Waits for your yes
+waits = "آپ کی ہاں کا انتظار ہے"
+# en: Waits for your answer
+asks = "آپ کے جواب کا انتظار ہے"
+# en: Stopped: say “go on”
+stopped = "رکا ہوا ہے: ”go on“ کہیں"
+
 [clock]
 # en: Today
 today = "آج"
@@ -1633,6 +1646,13 @@ marked_goes_on = "جاری ہے"
 # en: Not done
 marked_not_done = "نہیں ہوا"
 
+# en: {count} step
+steps.one = "{count} مراحل"
+# en: {count} steps
+steps.other = "{count} مراحل"
+# en: waits for you
+waits_for_you = "آپ کا انتظار ہے"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "یہ تب تک سنتا ہے جب تک آپ اسے سننے سے نہ روکیں۔ آپ کی آواز اسی Mac پر رہتی ہے۔"
@@ -1677,6 +1697,22 @@ today = "{number}، آج"
 yesterday = "{number}، گزشتہ کل"
 # en: {number}, {date}
 dated = "{number}، {date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "اوپر کی پٹی بتاتی ہے کہ لمبا کام کس مرحلے پر ہے"
+# en: Press that bar to see the whole list
+better.opens = "پوری فہرست دیکھنے کے لیے پٹی دبائیں"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "کارڈ محفوظ کرنا یا صارف حذف کرنا اب ادائیگی نہیں"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "”yes, pay“ کا یقین نہ ہو تو دوبارہ پوچھتا ہے"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "سائن اِن کے صفحے پر Dardo اب نہیں رکتا"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "”Save my birthday“ کہیں، اور وہ یاد رکھتا ہے"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

@@ -335,7 +335,7 @@ impl Talk {
             let is_for_an_app = is_cancel(&words) && !was_asked;
             let order = is_for_an_app.then(|| self.desk.cancel(&words, was_busy));
             self.stop(&format!("{SAID} {words}\n"));
-            self.desk.stop().await;
+            self.desk.stop(was_busy).await;
             let order = order.flatten()?;
             self.mind.tools.serves_the_user(true);
             return Some(Task::at_once(Some(order)));

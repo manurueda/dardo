@@ -993,6 +993,19 @@ close = "Lukk listen"
 # en: Show my list in the corner
 in_corner = "Vis listen min i hjørnet"
 
+# en: {count} done
+several.one = "{count} gjort"
+# en: {count} done
+several.other = "{count} gjort"
+# en: Finished: {done} of {all} done
+over = "Ferdig: {done} av {all} gjort"
+# en: Waits for your yes
+waits = "Venter på ditt ja"
+# en: Waits for your answer
+asks = "Venter på svaret ditt"
+# en: Stopped: say “go on”
+stopped = "Stoppet: si «go on»"
+
 [clock]
 # en: Today
 today = "I dag"
@@ -1631,6 +1644,13 @@ marked_goes_on = "I gang"
 # en: Not done
 marked_not_done = "Ikke gjort"
 
+# en: {count} step
+steps.one = "{count} trinn"
+# en: {count} steps
+steps.other = "{count} trinn"
+# en: waits for you
+waits_for_you = "venter på deg"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Den lytter helt til du slår av mikrofonen dens. Stemmen din blir på denne Macen."
@@ -1675,6 +1695,22 @@ today = "{number}, i dag"
 yesterday = "{number}, i går"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "En linje øverst viser hvor langt en lang oppgave er"
+# en: Press that bar to see the whole list
+better.opens = "Trykk på linjen for å se hele listen"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Å lagre et kort eller slette en bruker er ikke en betaling"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Er den ikke sikker på ditt «yes, pay», spør den igjen"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "En innloggingsside stopper ikke Dardo lenger"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Si «save my birthday», så husker den det"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

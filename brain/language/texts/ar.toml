@@ -1044,6 +1044,27 @@ close = "إغلاق القائمة"
 # en: Show my list in the corner
 in_corner = "إظهار قائمتي في زاوية الشاشة"
 
+# en: {count} done
+several.zero = "{count} تم"
+# en: {count} done
+several.one = "{count} تم"
+# en: {count} done
+several.two = "{count} تم"
+# en: {count} done
+several.few = "{count} تم"
+# en: {count} done
+several.many = "{count} تم"
+# en: {count} done
+several.other = "{count} تم"
+# en: Finished: {done} of {all} done
+over = "انتهى: تم {done} من {all}"
+# en: Waits for your yes
+waits = "بانتظار موافقتك"
+# en: Waits for your answer
+asks = "بانتظار ردّك"
+# en: Stopped: say “go on”
+stopped = "متوقف: قل «استمر»"
+
 [clock]
 # en: Today
 today = "اليوم"
@@ -1770,6 +1791,21 @@ marked_goes_on = "قيد التنفيذ"
 # en: Not done
 marked_not_done = "لم يتم"
 
+# en: {count} steps
+steps.zero = "{count} خطوة"
+# en: {count} step
+steps.one = "خطوة واحدة ({count})"
+# en: {count} steps
+steps.two = "خطوتان ({count})"
+# en: {count} steps
+steps.few = "{count} خطوات"
+# en: {count} steps
+steps.many = "{count} خطوة"
+# en: {count} steps
+steps.other = "{count} خطوة"
+# en: waits for you
+waits_for_you = "بانتظار موافقتك"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "يستمر في الاستماع حتى توقفه. ويبقى صوتك على هذا الـ Mac."
@@ -1814,6 +1850,22 @@ today = "{number}، اليوم"
 yesterday = "{number}، أمس"
 # en: {number}, {date}
 dated = "{number}، {date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "شريط في الأعلى يبيّن خطوة المهمة الطويلة"
+# en: Press that bar to see the whole list
+better.opens = "اضغط الشريط لترى القائمة كلها"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "حفظ بطاقة أو حذف مستخدم لم يعد يُحسب دفعًا"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "إذا لم يتأكد أنك قلت «نعم، ادفع»، يسألك من جديد"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "صفحات تسجيل الدخول لم تعد توقف Dardo"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "قل «احفظ تاريخ ميلادي» وسيتذكره"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

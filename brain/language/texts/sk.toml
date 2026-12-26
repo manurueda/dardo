@@ -1005,6 +1005,21 @@ close = "Zatvoriť zoznam"
 # en: Show my list in the corner
 in_corner = "Zobraziť môj zoznam v rohu"
 
+# en: {count} done
+several.one = "Hotovo: {count}"
+# en: {count} done
+several.few = "Hotovo: {count}"
+# en: {count} done
+several.other = "Hotovo: {count}"
+# en: Finished: {done} of {all} done
+over = "Koniec: hotovo {done} z {all}"
+# en: Waits for your yes
+waits = "Čaká na vaše áno"
+# en: Waits for your answer
+asks = "Čaká na vašu odpoveď"
+# en: Stopped: say “go on”
+stopped = "Zastavené: povedzte „go on“"
+
 [clock]
 # en: Today
 today = "Dnes"
@@ -1665,6 +1680,15 @@ marked_goes_on = "Prebieha"
 # en: Not done
 marked_not_done = "Nehotové"
 
+# en: {count} step
+steps.one = "{count} krok"
+# en: {count} steps
+steps.few = "{count} kroky"
+# en: {count} steps
+steps.other = "{count} krokov"
+# en: waits for you
+waits_for_you = "čaká na vás"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Počúva, kým ho nestíšite. Váš hlas zostáva na tomto Macu."
@@ -1709,6 +1733,22 @@ today = "{number}, dnes"
 yesterday = "{number}, včera"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Lišta hore ukazuje, pri ktorom kroku je dlhá úloha"
+# en: Press that bar to see the whole list
+better.opens = "Kliknutím na lištu zobrazíte celý zoznam"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Uloženie karty či zmazanie používateľa už nie je platba"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Keď si nie je istý vaším „yes, pay“, opýta sa znova"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Prihlasovacia stránka už Dardo nezastaví"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Povedzte „save my birthday“ a zapamätá si to"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

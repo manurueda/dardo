@@ -47,6 +47,59 @@ async fn go_on_takes_up_the_list_that_they_stopped() {
         .await;
 }
 
+/// The lists that they were told of since the last time.
+fn lists(call: &Call) -> Vec<Plan> {
+    let list = |news: News| match news {
+        News::Plan(plan) => Some(plan),
+        _ => None,
+    };
+    call.news().into_iter().filter_map(list).collect()
+}
+
+/// The same of a list of the model's own. All the while they see how far it got.
+#[tokio::test(start_paused = true)]
+async fn go_on_takes_up_a_list_of_its_own_that_they_stopped() {
+    let begins = "plan about \"The trip\" \"Find a train\" \"Write to Ana\"\npress tab\ntick\npress down";
+    let ends = "press up\ntick\nDONE All set.";
+    for is_spoken in [true, false] {
+        LocalSet::new()
+            .run_until(async {
+                let said = ["find a train and tell Ana", "stop", "go on"];
+                let said = said.into_iter().filter(|words| is_spoken || *words != "stop");
+                let call = Call::start(ok(&said.collect::<Vec<_>>()), [begins, ends]).await;
+                call.world.desk.takes.set(Duration::from_secs(1));
+                call.say().await;
+                call.hear(quiet(1200)).await;
+                assert_eq!(call.lines(), ["press tab", "press down"], "it is at the second part");
+                let before = lists(&call).pop().unwrap();
+                assert_eq!((&*before.title, before.steps.len(), before.over()), ("The trip", 2, 1));
+                match is_spoken {
+                    true => call.say().await,
+                    false => call.live.stop(),
+                }
+                call.hear(quiet(500)).await;
+                assert_eq!(lists(&call), [], "it stays where it was");
+                assert!(!call.live.is_at_work() && !call.world.desk.is_acting());
+                call.say().await;
+                call.hear(quiet(9000)).await;
+                let told = call.model.prompt(1);
+                for part in [
+                    "[the user said] go on\n",
+                    "[Dardo note] They stopped this in the middle, and want you to go on with it. They had asked: \
+                     \"find a train and tell Ana\". 1 of 2 are over. Next: \"Write to Ana\". All of it:\nFind a \
+                     train (done)\nWrite to Ana\n",
+                ] {
+                    assert!(told.contains(part), "{part}: {told}");
+                }
+                assert!(!told.contains("tick and its number"), "it has no numbers: {told}");
+                let after = lists(&call);
+                assert_eq!(after[0], before, "at hand before the model is asked");
+                assert_eq!(after.last().unwrap().over(), 2);
+            })
+            .await;
+    }
+}
+
 #[tokio::test(start_paused = true)]
 async fn a_cancel_is_for_what_an_app_asks_too() {
     LocalSet::new()
@@ -155,6 +208,7 @@ async fn a_cancel_may_be_for_the_work_alone() {
                 call.say().await;
                 assert_eq!(desk.cancels.take(), [("cancel".into(), was_busy)], "{case:?}");
                 assert!(desk.stops.get() == 1 && !call.live.is_at_work());
+                assert_eq!(desk.was_at_work.get(), was_busy, "for whoever shows it: {case:?}");
             })
             .await;
     }

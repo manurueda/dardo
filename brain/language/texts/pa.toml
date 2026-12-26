@@ -992,6 +992,19 @@ close = "ਲਿਸਟ ਬੰਦ ਕਰੋ"
 # en: Show my list in the corner
 in_corner = "ਮੇਰੀ ਲਿਸਟ ਕੋਨੇ ਵਿੱਚ ਦਿਖਾਓ"
 
+# en: {count} done
+several.one = "{count} ਹੋ ਗਏ"
+# en: {count} done
+several.other = "{count} ਹੋ ਗਏ"
+# en: Finished: {done} of {all} done
+over = "ਪੂਰਾ: {all} ਵਿੱਚੋਂ {done} ਹੋਏ"
+# en: Waits for your yes
+waits = "ਤੁਹਾਡੀ ਹਾਂ ਦੀ ਉਡੀਕ ਹੈ"
+# en: Waits for your answer
+asks = "ਤੁਹਾਡੇ ਜਵਾਬ ਦੀ ਉਡੀਕ ਹੈ"
+# en: Stopped: say “go on”
+stopped = "ਰੁਕਿਆ ਹੈ: “go on” ਕਹੋ"
+
 [clock]
 # en: Today
 today = "ਅੱਜ"
@@ -1630,6 +1643,13 @@ marked_goes_on = "ਚੱਲ ਰਿਹਾ ਹੈ"
 # en: Not done
 marked_not_done = "ਨਹੀਂ ਹੋਇਆ"
 
+# en: {count} step
+steps.one = "{count} ਕਦਮ"
+# en: {count} steps
+steps.other = "{count} ਕਦਮ"
+# en: waits for you
+waits_for_you = "ਤੁਹਾਡੀ ਉਡੀਕ ਹੈ"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "ਇਹ ਉਦੋਂ ਤੱਕ ਸੁਣਦਾ ਹੈ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇਸਨੂੰ ਮਿਊਟ ਨਹੀਂ ਕਰਦੇ। ਤੁਹਾਡੀ ਆਵਾਜ਼ ਇਸੇ Mac ’ਤੇ ਰਹਿੰਦੀ ਹੈ।"
@@ -1674,6 +1694,22 @@ today = "{number}, ਅੱਜ"
 yesterday = "{number}, ਕੱਲ੍ਹ"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "ਉੱਪਰਲੀ ਪੱਟੀ ਦੱਸਦੀ ਹੈ ਕਿ ਲੰਮਾ ਕੰਮ ਕਿਸ ਪੜਾਅ ’ਤੇ ਹੈ"
+# en: Press that bar to see the whole list
+better.opens = "ਪੂਰੀ ਲਿਸਟ ਦੇਖਣ ਲਈ ਪੱਟੀ ਦਬਾਓ"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "ਕਾਰਡ ਸੇਵ ਕਰਨਾ ਜਾਂ ਯੂਜ਼ਰ ਹਟਾਉਣਾ ਹੁਣ ਪੇਮੈਂਟ ਨਹੀਂ ਹੈ"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "“yes, pay” ਕਿਹਾ ਜਾਂ ਨਹੀਂ, ਪੱਕਾ ਨਾ ਹੋਵੇ ਤਾਂ ਦੁਬਾਰਾ ਪੁੱਛਦਾ ਹੈ"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "ਸਾਈਨ-ਇਨ ਪੇਜ ’ਤੇ Dardo ਹੁਣ ਨਹੀਂ ਰੁਕਦਾ"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "“Save my birthday” ਕਹੋ, ਅਤੇ ਇਹ ਯਾਦ ਰੱਖਦਾ ਹੈ"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

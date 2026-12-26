@@ -1005,6 +1005,21 @@ close = "Zamknij listę"
 # en: Show my list in the corner
 in_corner = "Pokazuj moją listę w rogu"
 
+# en: {count} done
+several.one = "Zrobione: {count}"
+# en: {count} done
+several.few = "Zrobione: {count}"
+# en: {count} done
+several.other = "Zrobione: {count}"
+# en: Finished: {done} of {all} done
+over = "Koniec: zrobione {done} z {all}"
+# en: Waits for your yes
+waits = "Czeka na Twoje „tak”"
+# en: Waits for your answer
+asks = "Czeka na odpowiedź"
+# en: Stopped: say “go on”
+stopped = "Zatrzymane: powiedz „dalej”"
+
 [clock]
 # en: Today
 today = "Dziś"
@@ -1665,6 +1680,15 @@ marked_goes_on = "W toku"
 # en: Not done
 marked_not_done = "Niezrobione"
 
+# en: {count} step
+steps.one = "{count} krok"
+# en: {count} steps
+steps.few = "{count} kroki"
+# en: {count} steps
+steps.other = "{count} kroków"
+# en: waits for you
+waits_for_you = "czeka na Ciebie"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Słucha, dopóki go nie wyciszysz. Twój głos zostaje na tym Macu."
@@ -1709,6 +1733,22 @@ today = "{number}, dziś"
 yesterday = "{number}, wczoraj"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Pasek u góry pokazuje, na którym kroku jest długie zadanie"
+# en: Press that bar to see the whole list
+better.opens = "Naciśnij pasek, aby zobaczyć całą listę"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Zapis karty lub usunięcie użytkownika to już nie płatność"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Gdy nie ma pewności co do „tak, zapłać to”, pyta znowu"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Strona logowania już nie zatrzymuje Dardo"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Powiedz „zapisz moje urodziny”, a zapamięta"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

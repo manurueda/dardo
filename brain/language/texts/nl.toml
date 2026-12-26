@@ -992,6 +992,19 @@ close = "Sluit de lijst"
 # en: Show my list in the corner
 in_corner = "Toon mijn lijst in de hoek"
 
+# en: {count} done
+several.one = "{count} klaar"
+# en: {count} done
+several.other = "{count} klaar"
+# en: Finished: {done} of {all} done
+over = "Klaar: {done} van {all} gedaan"
+# en: Waits for your yes
+waits = "Wacht op je ja"
+# en: Waits for your answer
+asks = "Wacht op je antwoord"
+# en: Stopped: say “go on”
+stopped = "Gestopt: zeg ‘ga door’"
+
 [clock]
 # en: Today
 today = "Vandaag"
@@ -1630,6 +1643,13 @@ marked_goes_on = "Bezig"
 # en: Not done
 marked_not_done = "Niet gedaan"
 
+# en: {count} step
+steps.one = "{count} stap"
+# en: {count} steps
+steps.other = "{count} stappen"
+# en: waits for you
+waits_for_you = "wacht op jou"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Hij luistert tot je zijn microfoon uitzet. Je stem blijft op deze Mac."
@@ -1674,6 +1694,22 @@ today = "{number}, vandaag"
 yesterday = "{number}, gisteren"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Een balk bovenaan toont bij welke stap een lange taak is"
+# en: Press that bar to see the whole list
+better.opens = "Klik op de balk en je ziet de hele lijst"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Een kaart bewaren of gebruiker wissen is geen betaling meer"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Niet zeker van ‘ja, betaal maar’? Dan vraagt hij het weer"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Een inlogpagina houdt Dardo niet meer op"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Zeg ‘bewaar mijn verjaardag’ en hij onthoudt het"
 
 [news."0.5.1"]
 # en: “Not to Ana, Theo or Ada” takes all three off the list

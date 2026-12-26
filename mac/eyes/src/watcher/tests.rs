@@ -722,17 +722,45 @@ fn a_page_that_turns_out_harmless_is_shown_at_once() {
     stage.change(0.1, WHITE);
     let start = stage.start;
     let found = |page: &Handle, found| Event::Found(Found::InPage(page.clone(), found), start);
-    stage.take(0.2, found(&page, Page::HasPassword)).unwrap();
+    let clean = || Page::Known(vec![]);
+    stage.take(0.2, found(&page, Page::Unknown)).unwrap();
     assert_eq!(stage.next(), 1.1, "a new picture would be held too");
-    stage.take(0.3, found(&page, Page::Clean)).unwrap();
+    stage.take(0.3, found(&page, clean())).unwrap();
     assert_eq!(stage.next(), 0.3);
     stage.look(0.3).unwrap();
-    stage.take(0.32, found(&page, Page::Clean)).unwrap();
+    stage.take(0.32, found(&page, clean())).unwrap();
     assert_eq!(stage.next(), 5.3, "one at a time");
     stage.answer(0.35, Some(white()));
     assert_eq!(stage.shots().len(), 1);
-    stage.take(0.4, found(&page, Page::Clean)).unwrap();
+    stage.take(0.4, found(&page, clean())).unwrap();
     assert_eq!(stage.next(), 1.35, "nothing is held any more");
+}
+
+/// Nobody has clicked into a page to sign in, so nobody knows which of its fields has the keys. All but its passwords
+/// can be seen.
+#[test]
+fn a_page_to_sign_in_is_shown_with_its_password_black() {
+    let page: Handle = FakeElement::new("AXWebArea").titled("Sign in");
+    let mut stage = Stage::screen();
+    stage.focus(Focus::Page(page.clone()));
+    stage.change(0.1, WHITE);
+    assert!(stage.shots().is_empty(), "nobody has looked where they are");
+    let looked = |stage: &Stage, seconds| Event::Found(found_in_front(APP, &[]), stage.at(seconds));
+    stage.take(0.15, looked(&stage, 0.15)).unwrap();
+    let passwords = Page::Known(vec![Rect::new(-220.0, 45.0, 20.0, 12.0)]);
+    let checked = Event::Found(Found::InPage(page, passwords), stage.at(0.2));
+    stage.take(0.2, checked).unwrap();
+    stage.look(0.2).unwrap();
+    assert!(
+        stage.camera().asked.is_empty(),
+        "that look at the app began before the page came"
+    );
+    stage.take(0.3, looked(&stage, 0.3)).unwrap();
+    stage.look(0.3).unwrap();
+    stage.answer(0.35, Some(white()));
+    let shots = stage.shots();
+    assert!(shots.len() == 1 && light(&shots[0], 60, 20) < 10);
+    assert!(light(&shots[0], 10, 100) > 200, "the rest of it is there to see");
 }
 
 /// Whoever waits for an app hears of a check later than it was done.
@@ -742,7 +770,7 @@ fn a_page_is_harmless_for_a_while_after_it_was_checked() {
     let mut stage = Stage::screen();
     stage.focus(Focus::Page(page.clone()));
     stage.change(0.05, WHITE);
-    let checked = Event::Found(Found::InPage(page, Page::Clean), stage.at(0.1));
+    let checked = Event::Found(Found::InPage(page, Page::Known(vec![])), stage.at(0.1));
     stage.take(0.9, checked).unwrap();
     stage.change(1.0, WHITE);
     assert_eq!(stage.shots().len(), 1);
