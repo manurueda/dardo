@@ -497,7 +497,7 @@ fn a_scout_looks_things_up_beside_the_work() {
     list.finishes();
     assert_eq!(next(&mut list, FIRST), []);
 
-    let found = Finding::Answer(Material::new("At nine.".into()));
+    let found = Finding::Answer(Material::of_a_page("At nine.", None).unwrap());
     list.finds(&quest("when does the museum close on Sunday"), found.clone());
     assert_eq!(list.quests(), []);
     let given = next(&mut list, FIRST);
