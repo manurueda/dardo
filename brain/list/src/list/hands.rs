@@ -1,5 +1,6 @@
 //! What the hands take from the list, and what they say of it.
 
+use dardo_gate::early::Why;
 use dardo_lines::LineId;
 use dardo_writer::Text;
 use tokio::time::Instant;
@@ -18,15 +19,18 @@ impl List {
         if let Some(given) = self.puts_back(hand) {
             return (vec![given], vec![]);
         }
-        let mut ids = vec![];
-        for entry in &self.entries {
-            if self.may_take(entry, hand, &ids) {
-                ids.push(entry.id);
-            }
-        }
+        let ids = self.free_for(hand);
         let given = ids.iter().filter_map(|id| self.give(*id, &ids)).collect();
         let taken = ids.iter().flat_map(|id| self.takes(*id, hand, now)).collect();
         (given, taken)
+    }
+
+    /// Whoever asks for the next one is at nothing: it has let go of what was
+    /// stopped, also when it could not say so. True: there was something.
+    pub(crate) fn lets_go(&mut self, hand: Hand) -> bool {
+        let before = self.stopped.len();
+        self.stopped.retain(|_, stopped| *stopped != hand);
+        self.stopped.len() < before
     }
 
     /// This hand has it, whoever else might want it.
@@ -61,22 +65,22 @@ impl List {
 
     /// Its hand has it no longer.
     pub fn ends(&mut self, id: Id, how: Ended) -> Vec<Event> {
+        if self.stopped.remove(&id).is_some() {
+            // They stopped it meanwhile, and from now on another hand may have it.
+            return vec![];
+        }
         let is_the_writers = self.get(id).is_some_and(|entry| self.is_the_writers(entry));
         let Some(entry) = one(&mut self.entries, id) else {
             return vec![];
         };
-        let is_back = entry.state == State::Undoing && self.goes_back.remove(&id);
+        let is_back = entry.state == State::Undoing && self.goes_back.remove(&id).is_some();
         if !is_back && !matches!(entry.state, State::Taken(_)) {
-            // They stopped it meanwhile.
             return vec![];
         }
         // It has not read that yet, so what it says is of the words before.
         let is_late = self.news.remove(&id) == Some(News::Changes);
         let then = self.then.remove(&id).or(is_late.then_some(Then::Changed));
-        let begins = match entry.is_early {
-            true => State::Now,
-            false => State::Ready(Hold::SaidSo),
-        };
+        let begins = begins_again(entry, self.by_gate.get(&id));
         entry.state = match (how.clone(), then) {
             (Ended::Undone(_), _) if is_back && self.again.remove(&id) => {
                 entry.ran.clear();
@@ -92,8 +96,8 @@ impl List {
                 State::Undoing
             }
             (_, Some(Then::Changed)) => begins,
-            (Ended::Done(words), _) => State::Done(words),
-            (_, Some(Then::Stays)) => State::Dropped,
+            (Ended::Done(words), None | Some(Then::Stays)) => State::Done(words),
+            (_, Some(Then::Stays | Then::StaysHalf)) => State::Dropped,
             // Half of it may not have been said yet, so it is tried once more.
             (Ended::Failed(_), None) if !self.is_told && entry.by == By::Voice => State::Ready(Hold::SaidSo),
             (Ended::Failed(why), None) => State::Failed(why),
@@ -121,7 +125,10 @@ impl List {
         }
         let mut events = vec![Event::Is(id)];
         if !is_the_writers {
-            // Whoever wrote it sent it, too.
+            // Whoever wrote it sent it, too. As long as it is not written, for whatever
+            // reason, its sending only waits for it.
+            let is_sent = matches!(how, Ended::Done(_)) || !entry.state.is_open();
+            let how = if is_sent { how } else { Ended::GivesBack };
             let went_along = |entry: &&Entry| entry.what == What::Send(id) && matches!(entry.state, State::Taken(_));
             let sends: Vec<Id> = self.entries.iter().filter(went_along).map(|entry| entry.id).collect();
             events.extend(sends.into_iter().flat_map(|send| self.ends(send, how.clone())));
@@ -184,8 +191,9 @@ impl List {
     /// holds its field, and puts that back.
     fn puts_back(&mut self, hand: Hand) -> Option<Given> {
         let is_next = |entry: &&Entry| {
-            let is_free = entry.state == State::Undoing && !self.goes_back.contains(&entry.id);
-            is_free
+            let has_it = self.goes_back.contains_key(&entry.id) || self.stopped.contains_key(&entry.id);
+            entry.state == State::Undoing
+                && !has_it
                 && match hand {
                     Hand::Writer => self.is_the_writers(entry),
                     Hand::Operator(_) => !self.is_the_writers(entry),
@@ -197,13 +205,40 @@ impl List {
             undoes: entry.ran.iter().rev().copied().collect(),
             ..self.given(entry)
         };
-        self.goes_back.insert(given.id);
+        self.goes_back.insert(given.id, hand);
         Some(given)
+    }
+
+    /// All that this hand may take, in the order in which they said it.
+    fn free_for(&self, hand: Hand) -> Vec<Id> {
+        let mut later = vec![];
+        loop {
+            let mut ids = vec![];
+            for entry in &self.entries {
+                if !later.contains(&entry.id) && self.may_take(entry, hand, &ids) {
+                    ids.push(entry.id);
+                }
+            }
+            let too_early = ids.iter().copied().find(|id| self.is_sent_later(*id, &ids));
+            match too_early {
+                Some(text) => later.push(text),
+                None => return ids,
+            }
+        }
+    }
+
+    /// Without the writer whoever writes a text hears that it is to be sent, and sends
+    /// it. So it waits until both may be done, or it would go out twice.
+    fn is_sent_later(&self, text: Id, with: &[Id]) -> bool {
+        let sends = |entry: &Entry| entry.what == What::Send(text) && entry.state.is_open();
+        let is_apart = |entry: &Entry| sends(entry) && !self.is_the_writers(entry) && !with.contains(&entry.id);
+        self.entries.iter().any(is_apart)
     }
 
     fn may_take(&self, entry: &Entry, hand: Hand, with: &[Id]) -> bool {
         let is_whole_only = matches!(entry.what, What::Text { .. }) && !self.is_the_writers(entry);
         let is_time = match entry.state {
+            _ if self.stopped.contains_key(&entry.id) => false,
             State::Now => self.is_told || !is_whole_only,
             State::Ready(_) => self.is_told,
             _ => false,
@@ -227,14 +262,16 @@ impl List {
     /// Whether nothing before it has to end first, but what the same hand does
     /// `with` it. What may begin early waits neither for what may not nor for what
     /// somebody looks up or writes beside it. A text is written where the steps
-    /// before it lead, so it waits for those.
+    /// before it lead, so it waits for those. What the writer has to do waits for a
+    /// text before it, so nobody who sends that waits for the writer.
     fn is_free(&self, entry: &Entry, with: &[Id]) -> bool {
         let overtakes = entry.state == State::Now && !matches!(entry.what, What::Text { .. });
+        let goes_along = matches!(entry.what, What::Send(text) if with.contains(&text)) && !self.is_the_writers(entry);
         let before = entry.after.iter().filter(|id| !with.contains(id));
         before.filter_map(|id| self.get(*id)).all(|before| {
             let is_beside = matches!(before.what, What::Find(_) | What::Text { .. });
             match before.state {
-                _ if before.by != By::Voice => true,
+                _ if before.by != By::Voice || goes_along && self.is_the_writers(before) => true,
                 State::Ready(_) => overtakes,
                 State::Now | State::Taken(_) | State::Asks(_) | State::Undoing => overtakes && is_beside,
                 _ => true,
@@ -280,8 +317,23 @@ impl List {
         let is_wanted = |it: &&Entry| it.what == What::Send(entry.id) && it.state != State::Dropped;
         let sends = self.entries.iter().filter(is_wanted).flat_map(|it| &it.from);
         let from: Vec<u64> = sends.chain(&entry.from).copied().collect();
+        self.words_from(&from)
+    }
+
+    /// The sentences with these numbers, as one text.
+    pub(super) fn words_from(&self, numbers: &[u64]) -> String {
         let all = self.before.iter().chain(&self.heard);
-        joined(all.filter(|sentence| from.contains(&sentence.number)))
+        joined(all.filter(|sentence| numbers.contains(&sentence.number)))
+    }
+}
+
+/// How far it is when it begins again. `holds`: why the gate lets nobody try its
+/// words before the end.
+pub(super) fn begins_again(entry: &Entry, holds: Option<&Why>) -> State {
+    match holds {
+        _ if !entry.is_early => State::Ready(Hold::SaidSo),
+        Some(why) => State::Ready(Hold::Gate(*why)),
+        None => State::Now,
     }
 }
 

@@ -41,7 +41,11 @@ impl List {
     /// They stopped everything. Nothing is put back by itself.
     pub fn stops(&mut self) -> Vec<Event> {
         let mut events = vec![];
+        self.stopped.append(&mut self.goes_back);
         for entry in &mut self.entries {
+            if let State::Taken(hand) = &entry.state {
+                self.stopped.insert(entry.id, *hand);
+            }
             if entry.state.is_open() {
                 entry.state = State::Dropped;
                 events.push(Event::Is(entry.id));
@@ -50,7 +54,6 @@ impl List {
         self.news.clear();
         self.then.clear();
         self.held.clear();
-        self.goes_back.clear();
         self.again.clear();
         (self.talks, self.is_lost) = (false, false);
         self.is_answered();
