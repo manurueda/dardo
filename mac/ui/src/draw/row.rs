@@ -14,6 +14,7 @@ use super::control::{ControlView, hug, resist, stretches};
 use super::drawn::Drawn;
 use super::faces::{Face, GAP, HEIGHT, On};
 use super::ground::Place;
+use super::lines::Lines;
 use super::look::INK;
 use super::photo::photo;
 use super::target::{Act, Target};
@@ -48,6 +49,8 @@ pub struct RowView {
     mark: Option<Retained<Drawn>>,
     round: Option<Retained<Drawn>>,
     controls: Vec<ControlView>,
+    /// Of one with several controls.
+    lines: Option<Lines>,
 }
 
 enum Said {
@@ -147,16 +150,28 @@ impl RowView {
             rest();
         }
         marked(MarkPlace::Ends);
+        let lines = has_lines(&row).then(|| {
+            let of_the_same = row.clone();
+            let as_wide = move |line: Retained<NSStackView>| {
+                let width = line.widthAnchor().constraintEqualToConstant(room.width);
+                width.setActive(true);
+                line
+            };
+            let more = move || as_wide(self::line(&of_the_same, room, mtm));
+            Lines::new(as_wide(line.clone()), controls.len(), more, mtm)
+        });
+        let view = lines.as_ref().map_or(line, |lines| lines.all.clone());
         let made = RowView {
             row,
             inside,
-            view: line.into_super(),
+            view: view.into_super(),
             words,
             then,
             note,
             mark,
             round,
             controls,
+            lines,
         };
         made.set(&made.row);
         made
@@ -200,6 +215,9 @@ impl RowView {
         };
         self.note.say(note);
         self.note.setHidden(note.is_empty());
+        if let (Some(lines), Said::Words(words)) = (&self.lines, &self.words) {
+            lines.lay(self.inside, words.width(), &self.controls);
+        }
         if let (Said::Words(words), false) = (&self.words, row.is_cut) {
             let [wide, note] = shared(self.room(row), [words.width(), self.note.width()]);
             words.fit(wide);
@@ -218,7 +236,9 @@ impl RowView {
     fn room(&self, row: &Row) -> f64 {
         let mark = self.mark.as_ref();
         let mark = mark.map(|mark| mark.intrinsicContentSize().width + beside_the_mark(row));
-        let controls = self.controls.iter().map(|control| control.width() + GAP);
+        let are_beside = !self.lines.as_ref().is_some_and(Lines::are_below);
+        let controls = self.controls.iter().filter(|_| are_beside);
+        let controls = controls.map(|control| control.width() + GAP);
         (self.inside - controls.chain(mark).sum::<f64>()).floor()
     }
 
@@ -321,6 +341,12 @@ fn place_of(row: &Row) -> MarkPlace {
         (Ground::Plate, Gap::None) => MarkPlace::BeforeTheNote,
         (Ground::Plate, _) => MarkPlace::Ends,
     }
+}
+
+/// Its controls go below its words when there is no room for them beside these.
+fn has_lines(row: &Row) -> bool {
+    let is_plain = row.press.is_none() && row.mark.is_none() && !row.leads && row.ground == Ground::Plate;
+    is_plain && !row.words.is_empty() && row.controls.len() > 1 && !row.controls.iter().any(stretches)
 }
 
 /// The one thing to do on a page: it stands in the corner of the window.

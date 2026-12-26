@@ -14,6 +14,7 @@ mod glass;
 mod ground;
 mod icon;
 mod keys;
+mod lines;
 mod list;
 mod look;
 mod make;
