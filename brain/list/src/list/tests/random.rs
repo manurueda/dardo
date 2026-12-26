@@ -132,7 +132,8 @@ impl Life {
     fn waits_for_them(&mut self) -> Holds {
         let is_new = |sentence: &&Sentence| sentence.number > self.answered;
         let new = self.list.heard().iter().filter(is_new).count();
-        if new == 1 {
+        let mut open = self.list.entries().iter().filter(|entry| entry.state.is_open());
+        if new == 1 && open.all(has_asked) {
             self.goes_whole();
             return Ok(());
         }

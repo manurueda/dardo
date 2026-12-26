@@ -262,12 +262,17 @@ impl List {
     /// Whether nothing before it has to end first, but what the same hand does
     /// `with` it. What may begin early waits neither for what may not nor for what
     /// somebody looks up or writes beside it. A text is written where the steps
-    /// before it lead, so it waits for those. What the writer has to do waits for a
-    /// text before it, so nobody who sends that waits for the writer.
+    /// before it lead, so it waits for those. Its sending waits for it, also when it
+    /// is of the order before. A text of the writer's waits for one before it that an
+    /// Operator writes and sends, so that sending does not wait for the writer.
     fn is_free(&self, entry: &Entry, with: &[Id]) -> bool {
         let overtakes = entry.state == State::Now && !matches!(entry.what, What::Text { .. });
-        let goes_along = matches!(entry.what, What::Send(text) if with.contains(&text)) && !self.is_the_writers(entry);
-        let before = entry.after.iter().filter(|id| !with.contains(id));
+        let text = match &entry.what {
+            What::Send(text) => Some(text),
+            _ => None,
+        };
+        let goes_along = text.is_some_and(|text| with.contains(text)) && !self.is_the_writers(entry);
+        let before = entry.after.iter().chain(text).filter(|id| !with.contains(id));
         before.filter_map(|id| self.get(*id)).all(|before| {
             let is_beside = matches!(before.what, What::Find(_) | What::Text { .. });
             match before.state {
