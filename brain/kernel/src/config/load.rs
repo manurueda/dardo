@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use toml::Table;
 
 use super::layers::{Layers, Trust};
-use super::{Config, ConfigError, Env, split_spec};
+use super::{CLAUDE, Config, ConfigError, Env, split_spec, user_file};
 use crate::{egress, language};
 
 /// Where settings come from.
@@ -35,7 +35,7 @@ impl Config {
         match file {
             Some(path) => layers.add_file(&path, true, Trust::Full)?,
             None => {
-                layers.add_file(&env.home().join(".config/dardo/config.toml"), false, Trust::Full)?;
+                layers.add_file(&user_file(&env), false, Trust::Full)?;
                 if let Some(dir) = working_directory {
                     layers.add_file(&dir.join("dardo.toml"), false, Trust::WorkingDirectory)?;
                 }
@@ -63,7 +63,9 @@ impl Config {
 
     /// The app's planner against the one the user wrote. The user's model wins
     /// on the service the app chose. On another service the app's choice
-    /// stays: it told the user which company gets the screen.
+    /// stays: it told the user which company gets the screen. Then a
+    /// `live_provider` that was written with that `provider` does not count either,
+    /// or one of them would think and the other talk.
     fn meet_app_provider(&mut self, app: String) {
         let named = self.named.contains("provider");
         if named && egress::service(&self.provider) == egress::service(&app) {
@@ -81,13 +83,19 @@ impl Config {
                  app's choice is used (model in its settings.json)",
                 self.provider
             ));
+            if egress::is_the_same_model(&self.live_provider, &self.provider) && self.named.remove("live_provider") {
+                self.live_provider = CLAUDE.into();
+            }
         }
         self.provider = app;
         self.named.insert("provider".into());
     }
 
     /// Whoever named a model for one job means it for the one beside it, too:
-    /// the Claude that plans talks, and what hears Live hears the talk keys.
+    /// the Claude that plans talks, and what hears Live hears the talk keys. Anybody
+    /// else who plans talks only when they are named for that as well. People wrote
+    /// that line when nobody but Claude could talk, and no update opens their
+    /// microphone or begins to cost them money.
     fn go_by_the_named(&mut self) {
         let is_claude = split_spec(&self.provider).0 == "claude-code";
         if is_claude && !self.named.contains("live_provider") {
@@ -117,7 +125,7 @@ impl Config {
 mod tests {
     use std::fs;
 
-    use super::super::Think;
+    use super::super::{KeyPlace, Think};
     use super::*;
 
     struct Home(PathBuf);
@@ -191,6 +199,40 @@ mod tests {
             load("provider = 'openai:gpt-6-luna'", None)[1],
             "claude-code:claude-sonnet-5-6"
         );
+    }
+
+    /// They wrote that line when it meant so, and no update opens their microphone.
+    #[test]
+    fn a_model_on_this_computer_that_only_plans_has_no_live() {
+        let home = Home::new("only-plans");
+        let plans = "provider = 'ollama:qwen3-vl:4b'";
+        let c = home.user_file(plans).load(&[], "", None).unwrap();
+        assert_eq!(c.live_provider, "off");
+        assert_eq!(c.notes.len(), 1, "{:?}", c.notes);
+        assert!(c.notes[0].contains("so Live is off"), "{:?}", c.notes);
+        let both = format!("{plans}\nlive_provider = 'ollama:qwen3-vl:4b'");
+        let c = home.user_file(&both).load(&[], "", None).unwrap();
+        assert_eq!((c.live_provider, c.notes), (c.provider, vec![]));
+    }
+
+    /// `dardo use` writes two lines, and an older version of the app keeps whom it chose.
+    #[test]
+    fn whom_the_app_chose_talks_in_the_place_of_whoever_was_taken_in_a_terminal() {
+        let home = Home::new("app-talks");
+        let (opus, openai) = ("claude-code:claude-opus-5-6", "openai:gpt-6-luna");
+        let talks = |live: &str, app| {
+            let file = format!("provider = '{openai}'\nlive_provider = '{live}'");
+            home.user_file(&file).load(&[], "", Some(app)).unwrap().live_provider
+        };
+        assert_eq!(talks(openai, opus), opus);
+        // As it was before anybody took one there.
+        for (app, live) in [("gemini:m", CLAUDE), ("ollama:llava", "off")] {
+            assert_eq!(home.user_file("").load(&[], "", Some(app)).unwrap().live_provider, live);
+            assert_eq!(talks(openai, app), live);
+        }
+        // Somebody whom they want for that alone, and a model of the same service.
+        assert_eq!(talks("gemini-live:x", opus), "gemini-live:x");
+        assert_eq!(talks(openai, "openai:another"), openai);
     }
 
     #[test]
@@ -370,10 +412,10 @@ mod tests {
             .load(&[("MY_OPENAI", "secret-value"), ("CLAUDE_API_KEY", "other")], "", None)
             .unwrap();
         assert_eq!(
-            (c.api_key("openai"), c.api_key_source("openai")),
-            (Some("secret-value"), Some("MY_OPENAI"))
+            (c.api_key("openai"), c.key_place("openai")),
+            (Some("secret-value"), Some(KeyPlace::Variable("MY_OPENAI")))
         );
-        assert_eq!(c.api_key_source("anthropic"), Some("CLAUDE_API_KEY"));
+        assert_eq!(c.key_place("anthropic"), Some(KeyPlace::Variable("CLAUDE_API_KEY")));
         assert_eq!(c.api_key("gemini"), None);
         assert!(!format!("{c:?}").contains("secret-value"));
     }
