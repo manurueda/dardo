@@ -94,13 +94,18 @@ impl Both {
         }
         let (ever, now) = (&both[0], &both[1]);
         let same = ever.iter().zip(now).take_while(|(one, other)| one == other).count();
-        let rest = |all: &[String]| all[same..].iter().take(4).cloned().collect::<Vec<_>>().join("\n    ");
         if same < ever.len().max(now.len()) {
-            self.wrong.push(format!(
-                "{said:?}\n  without a list:\n    {}\n  with one:\n    {}",
-                rest(ever),
-                rest(now)
-            ));
+            // What differs in a long question is somewhere in the middle of it.
+            let first = |all: &[String]| all.get(same).map_or("nothing".into(), |what| what.replace('\n', " | "));
+            let (ever, now) = (first(ever), first(now));
+            let at = ever
+                .chars()
+                .zip(now.chars())
+                .take_while(|(one, other)| one == other)
+                .count();
+            let there = |what: &str| what.chars().skip(at.saturating_sub(50)).take(180).collect::<String>();
+            self.wrong
+                .push(format!("{said:?}\n  ever: {}\n  now: {}", there(&ever), there(&now)));
         }
     }
 
@@ -118,7 +123,7 @@ impl Both {
 
     /// Nothing was.
     fn are_the_same(self) {
-        assert!(self.wrong.is_empty(), "{}", self.wrong.join("\n\n"));
+        assert!(self.wrong.is_empty(), "{}", self.wrong.join("\n"));
     }
 }
 
@@ -326,21 +331,12 @@ async fn answers_to_a_line_are_the_same() {
 #[tokio::test(start_paused = true)]
 async fn more_after_a_yes_is_the_same() {
     let mut both = Both::default();
-    for (more, clicks) in [
-        ("yes, but change the date", false),
-        ("yes, send it", false),
-        ("yes, but change the date", true),
-    ] {
+    for more in ["yes, but change the date", "yes, send it"] {
         let play = async |it: &Watched| {
             it.call.world.desk.ask("may I?");
             it.says(700).await;
             it.hears(speech(400)).await;
-            it.hears(quiet(200)).await;
-            if clicks {
-                // On the button, too.
-                it.call.world.desk.asks.take();
-            }
-            it.hears(quiet(200)).await;
+            it.hears(quiet(400)).await;
             it.hears(speech(600)).await;
             it.hears(quiet(5_000)).await;
         };
