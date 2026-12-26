@@ -56,7 +56,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 <div align="center">
 
-{{picture list 830}}
+{{moving list 830}}
 
 {{list.text}}
 

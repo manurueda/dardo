@@ -71,13 +71,15 @@ const settle = () => {
 const app = (name, [x, y, wide, high], inner) => `<div class="window" style="left:${x}px;top:${y}px;width:${wide}px;height:${high}px"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><b>${name}</b></div>${inner}</div>`;
 const CHECK = svg(27, 27, '0 0 24 24', '<path d="M5 12.500l4.500 4.500L19 7.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>');
 const NOW = svg(27, 27, '1 1 28 28', `<path d="${BODY}" fill="#3F7BFF"/><path d="${NEEDLE}" fill="#fff"/>`);
-const task = ([state, text]) => `<div class="task ${state}">${{ done: CHECK, now: NOW }[state] || '<i></i>'}<span>${text}</span></div>`;
-/** What is long: a bar with the task that it is at, its light as far along the edge as all of it has come, and under that the list. */
-const work = (x, y, what, step, tasks) => {
-  const share = (tasks.findIndex(([state]) => state === 'now') + .5) / tasks.length, around = 34 * Math.PI;
-  const circle = (more) => `<circle cx="20" cy="20" r="17" stroke-width="3" ${more}/>`;
+/** `through`: how much of its words is crossed off, from 0 to 1. */
+const task = ([state, text, through = state === 'done' ? 1 : 0]) => `<div class="task ${state}">${{ done: CHECK, now: NOW }[state] || '<i></i>'}<span data-text="${text}" style="background-size:${100 * through}% 2px">${text}</span></div>`;
+/** What is long: a bar with what all of it is about, its light so much of the way along the edge, and under that the list.
+ * `share`: how far all of it has come, by itself half of the task that it is at. `out`: how much of the list is out. */
+const work = (x, y, what, step, tasks, { share = (tasks.findIndex(([state]) => state === 'now') + .5) / tasks.length, out = 1, seen = 1 } = {}) => {
+  const around = 34 * Math.PI, circle = (more) => `<circle cx="20" cy="20" r="17" stroke-width="3" ${more}/>`;
   const ring = circle('stroke="var(--quiet)" stroke-opacity=".5"') + circle(`stroke="#4ba8ff" stroke-linecap="round" stroke-dasharray="${around * share} ${around}" transform="rotate(-90 20 20)"`);
   const dart = `<g transform="translate(12.200 12.200) scale(.62)"><path d="${BODY}" fill="#4592ff"/><path d="${NEEDLE}" fill="#fff"/></g>`;
-  return `<div class="at work" data-fits style="left:${x}px;top:${y}px"><div class="glass step">${svg(40, 40, '0 0 40 40', ring + dart)}<b>${what}</b><span>${step}</span><i style="right:${100 * (1 - share)}%"><u style="width:${100 / share}%"></u></i></div>
-    <div class="glass list">${tasks.map(task).join('')}</div></div>`;
+  const tick = '<path d="M13 20.500l5 5L27.500 15.500" stroke="#4ba8ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+  return `<div class="at work" data-fits style="left:${x}px;top:${y - 24 * (1 - seen)}px;opacity:${seen}"><div class="glass step">${svg(40, 40, '0 0 40 40', ring + (share === 1 ? tick : dart))}<b>${what}</b><span>${step}</span>${share ? `<i style="right:${100 * (1 - share)}%"><u style="width:${100 / share}%"></u></i>` : ''}</div>
+    <div class="out" style="clip-path:inset(-14px -60px ${out < 1 ? 100 * (1 - out) + '%' : '-60px'} -60px)"><div class="glass list" style="transform:translateY(${-60 * (1 - out)}px);opacity:${Math.min(1, 3 * out)}">${tasks.map(task).join('')}</div></div></div>`;
 };

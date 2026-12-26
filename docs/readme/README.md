@@ -12,7 +12,7 @@
 
 1. Change it in `texts/en.md`, and in the other languages. Each heading is the name of a text, and what is under it is the text.
 2. `cargo run -p dardo-readme` writes all pages.
-3. Is the text inside a picture? Then `docs/readme/pictures.sh` draws them again. `docs/readme/pictures.sh es` draws only the Spanish ones.
+3. Is the text inside a picture? Then `docs/readme/pictures.sh` draws them again. `docs/readme/pictures.sh es` draws only the Spanish ones. The one that moves is made by `node docs/readme/pictures/film.mjs`, which takes a language too.
 
 A test fails when a page is older than its texts, when a language lacks a text, or when a picture is not there.
 

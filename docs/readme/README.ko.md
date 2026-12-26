@@ -64,7 +64,7 @@ Dardo에는 크레딧이 없어요. 그리고 마우스를 맡기기 전에, 코
 
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/list-dark.webp"><img src="../../assets/readme/ko/list-light.webp" alt="세 가지를 부탁하면 세 가지를 다 해요." width="830"></picture>
+<picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/readme/ko/list-dark.webp"><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/ko/list-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/list-dark-moves.webp"><img src="../../assets/readme/ko/list-light-moves.webp" alt="세 가지를 부탁하면 세 가지를 다 해요." width="830"></picture>
 
 화면 위쪽 막대에 지금 하는 일이 뜨고, 누르면 전체 목록이 보여요. 일하는 동안 하나 더 말하면 그것도 목록에 들어가요. 멈췄다가 “계속해 줘”라고 하면 하던 데서부터 이어서 해요.
 

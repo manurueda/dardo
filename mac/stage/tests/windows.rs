@@ -1199,9 +1199,10 @@ mod windows {
                 let mut world = World::new(marker);
                 world.label(Label::Working, 0);
                 shows(&mut world);
-                // By then the companion has its own.
-                world.frame(AWAY, 800);
-                world.frame(AWAY, 1000);
+                // By then the companion has its own, and the bar has come down.
+                for ms in [0, 800, 1000] {
+                    world.frame(AWAY, ms);
+                }
                 let on = area_of(&world.window_at(level), MAIN).center();
                 for (pointer, is_posted, ms, share, goes_on) in [
                     (AWAY, false, 1000, 0.0, false),
@@ -1930,16 +1931,12 @@ mod windows {
         world.frame(AWAY, 1000);
         let small = world.card();
         assert_eq!((small, small.h), (world.list(), 76.0));
-        let at = |ms: u64| world.start + Duration::from_millis(ms);
-        let (first, half, last) = (at(1000), at(1100), at(1200));
+        let start = world.start;
+        let at = |ms: u64| start + Duration::from_millis(ms);
         world.plan(&STEPS, 0, 1000);
         let mut highs = Vec::new();
-        for (ms, next) in [(1000, Some(first)), (1100, Some(half)), (1200, None)] {
-            assert_eq!(
-                world.frame(AWAY, ms).filter(|next| *next <= last),
-                next,
-                "after {ms} ms"
-            );
+        for ms in [1000, 1100, 1200] {
+            assert_eq!(world.frame(AWAY, ms), Some(at(ms)), "after {ms} ms");
             let card = world.card();
             assert_eq!((card.x, card.y, card.w), (small.x, small.y, small.w));
             assert!(world.has_edge(), "what does not fit yet is not seen");
@@ -1948,6 +1945,8 @@ mod windows {
         }
         assert_eq!(highs, [76.0, 76.0 + 28.0 * 0.875, 104.0]);
         assert_eq!(world.card(), world.list());
+        let next = world.frame(AWAY, 1700);
+        assert!(next > Some(at(1700)), "the light along the bar is there, too");
 
         world.plan(&STEPS[..1], 0, 2000);
         world.frame(AWAY, 2000);

@@ -3,11 +3,12 @@
 const card = (key, inner, kind = '') => `<section class="card ${kind}" data-picture="${key}"><h2><span>${t(key + '.title')}</span></h2>${inner}</section>`;
 const rows = (cells, columns) => `<div class="cells" style="grid-template-columns:${columns}">${cells.join('')}</div>`;
 
-const budget = () => {
+/** `typed`: what stands in the one cell so far. */
+const budget = (typed = '482') => {
   const cell = (text, kind = '') => `<div class="${kind}">${text}</div>`;
   const line = (name, a, b, kind = '') => [cell(name, kind), cell(a, 'number ' + kind), cell(b, 'number ' + kind)];
   const lines = [line('', t('sheet.january'), t('sheet.february'), 'head'), line(t('sheet.rent'), number(1200), number(1200)), line(t('sheet.printing'), '482', '310', ''), line(t('sheet.travel'), '640', '525'), line(t('sheet.photos'), '350', '350')];
-  lines[2][1] = `<div class="number lit" data-id="printing">482</div>`;
+  lines[2][1] = `<div class="number lit" data-id="printing">${typed}</div>`;
   return app(t('sheet.name'), [40, 244, 640, 540], rows(lines.flat(), '1.05fr .85fr 1.2fr'));
 };
 const chat = ([x, y, wide, high], typed, sent) => app(t('chat.name'), [x, y, wide, high], `<div style="display:flex;flex-direction:column;justify-content:flex-end;gap:12px;height:${high - 52}px;padding:0 30px 26px">

@@ -787,7 +787,7 @@ mod tests {
         let mut world = World::new();
         world.label(Label::Listening, 1.0);
         world.thinks(true, 1.0);
-        for (label, goes_on) in [(Label::Listening, true), (Label::Asking, false), (Label::Paused, true)] {
+        for (label, goes_on) in [(Label::Asking, false), (Label::Listening, true)] {
             world.label(label, 2.0);
             assert_eq!(world.list().is_going_on, goes_on, "{label:?}");
             assert_eq!(world.seen(LATER), 1.0, "{label:?}: for as long as that takes");

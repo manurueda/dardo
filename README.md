@@ -64,7 +64,7 @@ This is what you get.
 
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/list-dark.webp"><img src="assets/readme/en/list-light.webp" alt="Ask for three things. It does all three." width="830"></picture>
+<picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/readme/en/list-dark.webp"><source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/list-light.webp"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/list-dark-moves.webp"><img src="assets/readme/en/list-light-moves.webp" alt="Ask for three things. It does all three." width="830"></picture>
 
 A bar at the top of the screen shows the one it is at, and one click on it shows the whole list. Say another one while it works, and it joins them. Stop it, and “go on” takes up where it was.
 

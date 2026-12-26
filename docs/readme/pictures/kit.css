@@ -71,7 +71,10 @@ u, em { font-style: normal; text-decoration: none; }
 .light .step u::before { border-color: #1a8cf0; box-shadow: 0 0 9px rgb(26 140 240 / .45), inset 0 0 9px rgb(26 140 240 / .2); }
 .list { border-radius: 32px; padding: 22px 32px; }
 .task { display: flex; align-items: center; gap: 17px; height: 54px; color: var(--answer); }
-.task.now { color: var(--said); font-weight: 650; } .task.done { color: var(--quiet); text-decoration: line-through; }
+.task.now { color: var(--said); font-weight: 650; } .task.done { color: var(--quiet); }
+.task span { background: linear-gradient(currentColor, currentColor) 0 19px / 0 2px no-repeat; }
+/* As wide as it is when its turn comes, so that nothing moves then. */
+.task span::after { content: attr(data-text); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 650; }
 .task svg, .task i { width: 27px; height: 27px; flex: none; } .task i { border-radius: 50%; border: 2.5px solid var(--quiet); }
 
 /* a chart, on the ground of the page */
