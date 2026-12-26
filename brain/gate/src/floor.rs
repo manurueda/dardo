@@ -43,7 +43,7 @@ pub(crate) fn asks<'a>(
     asked: &AskedFor,
 ) -> Option<Asks<'a>> {
     let elements = elements(cmd, targets);
-    let risky = elements.iter().filter_map(|element| risky_target(element, asked));
+    let risky = elements.iter().filter_map(|element| risky_target(cmd, element, asked));
     // A known text field is no reason to trust the score: Return in a chat box
     // sends, and a low score let it run.
     let sends = |field: &&Arc<Element>| cmd.presses_return() && return_may_send(field, plain);
@@ -88,10 +88,10 @@ pub(crate) fn asks<'a>(
 /// window for writing only the button that says so sends (`only_helps_to_write`).
 /// What a button does that is called just "Kaufen" or "Quit" is known in more
 /// languages than the words of a sentence.
-fn risky_target<'a>(element: &'a Arc<Element>, asked: &AskedFor) -> Option<Asks<'a>> {
+fn risky_target<'a>(cmd: &Command, element: &'a Arc<Element>, asked: &AskedFor) -> Option<Asks<'a>> {
     let names = element.names();
     let is_beside_it = has_an_amount(&element.dialog) || names.iter().any(|name| has_an_amount(name));
-    let Meant { on, pays_nothing } = Meant::of(element, asked);
+    let Meant { on, pays_nothing } = Meant::of(element, cmd, asked);
     // The page says that it did not work, or nothing yet, and there it pays once more. They have to say so: the first
     // one may be paid. "Repetir contraseña" is a field.
     let says_again = || !takes_text(element) && names.iter().any(|name| tries_again(name));

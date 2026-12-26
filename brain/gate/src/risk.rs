@@ -93,7 +93,7 @@ impl Case<'_> {
         if self.harmless {
             return (Effects::new(), 0);
         }
-        let meant = self.on().map(|on| Meant::of(on, self.asked));
+        let meant = self.on().map(|on| Meant::of(on, self.cmd, self.asked));
         let (action, text) = self.words(meant.as_ref().map(|meant| &meant.on));
         let is_told = self.is_told();
         let judged = if is_told { &action } else { &text };

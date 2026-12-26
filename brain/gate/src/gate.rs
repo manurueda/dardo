@@ -596,8 +596,7 @@ impl Gate {
         let is_told = |line: String| is_a_sentence(&line) && !says_to_pay(&line);
         let tells_a_program =
             || self.is_command(on) == Some(true) && self.keyboard.run_by(cmd, held).is_some_and(is_told);
-        // A Return in a box to tick can send the whole page.
-        let is_free = || !cmd.presses_return() && on.is_some_and(|on| Meant::of(on, asked).pays_nothing);
+        let is_free = || on.is_some_and(|on| Meant::of(on, cmd, asked).pays_nothing);
         asked.costs(does, on) && !(only_sends && (tells_a_program() || is_free()))
     }
 

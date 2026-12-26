@@ -1,8 +1,8 @@
-//! What `misread.rs` looks for: words for money where they pay nothing. In small letters, with an accent or without it.
+//! What `misread.rs` knows of names with a word for money that pay nothing. All in small letters without accents.
 //! Data only.
 //!
-//! A word that is missing here costs them one question. One too many can cost them money, so a word that also buys
-//! something is in none of these.
+//! Each of these says all of a name, or of one of the things that it says. A word that is missing here costs them one
+//! question. So nothing stands here that also buys something, and no pattern ends in "and whatever else".
 
 /// Where one thing that a name says ends: "Save and pay", "保存して支払う".
 pub(crate) const BETWEEN: &str =
@@ -14,177 +14,298 @@ pub(crate) const LEAVES_IT: &str =
 /// Behind it: "送信しない".
 pub(crate) const LEAVES_IT_BEHIND: &str = "し(?:ない|ません)|せず| ?안 ?(?:함|하기)|하?지 ?(?:않|마)";
 
-/// With one of these it may be the last word: "Confirm payment method", "Continue to checkout". Whole words.
-pub(crate) const GOES_AHEAD: &[&str] = &[
+/// How one language says that something is kept, changed or shown: "Save my card for future purchases". "Save payment"
+/// is not here: that can be one of each month.
+pub(crate) struct Keeps {
+    pub verbs: &'static str,
+    /// They stand behind it all, as in German.
+    pub ends_with_them: bool,
+    /// In place of a thing: "Save it for later".
+    pub it: &'static str,
+    /// What can stand before a thing. Nothing that is a verb, too: "Purchase card" buys one.
+    pub which: &'static str,
+    pub things: &'static str,
+    /// What can stand behind it, and what for.
+    pub behind: &'static str,
+}
+
+pub(crate) const KEEPS: &[Keeps] = &[
     // English
-    "complet(?:e|ing)|confirm(?:ing)?|finish(?:ing)?|mak(?:e|ing)|plac(?:e|ing)|submit(?:ting)?|authori[sz](?:e|ing)",
-    "approv(?:e|ing)|proceed(?:ing)?|continu(?:e|ing)|go|start|begin|send|accept|agree|sign|schedule|subscribe|order",
-    "rent|book|reserve|upgrade|renew|activate|enable|unlock|buy|pay",
+    Keeps {
+        verbs: "save|store|remember|keep|add|edit|change|update|remove|delete|use|choose|select|enter|replace|manage|\
+                view|see|show|check|review|set up|set|make",
+        ends_with_them: false,
+        it: "it|this|that|them|these|me",
+        which: "an?|the|my|your|our|this|that|these|another|new|different|other|all|any|or|default|primary|main|\
+                preferred|backup|credit|debit|bank|billing|shipping|delivery|contact|personal|saved|stored|company|\
+                business|tax|card|payment|account|existing|old|expired|selected|current|first|last|full|\
+                e-?mail|phone|mobile|postal|home|work",
+        things: "cards?|payment methods?|address(?:es)?|info|information|details?|data|profile|names?|numbers?|\
+                 e-?mails?|phones?|changes|drafts?|preferences|settings|accounts?",
+        behind: "for (?:(?:my|your|the|all|any|an?) )*(?:future|next|later|upcoming|fast|faster|quick|quicker|easy|\
+                 (?:one|1)[- ]click|easier|other)(?: (?:use|payments?|purchases?|orders?|checkouts?|visits?|time|\
+                 transactions?|bookings?|trips?))?|(?:as )?(?:(?:my|the|your|an?) )*(?:default|primary|main|preferred|\
+                 backup)(?: (?:card|payment method|method|address|account|option))?|as (?:an? )?draft|(?:to|in|on|\
+                 from) (?:(?:my|your|the|this|our) )*(?:(?:google|apple) )?(?:account|profile|wallet|file|device|phone|\
+                 browser|computer|mac)|(?:to|in|from) (?:google|apple|samsung|shop|amazon) pay|(?:that )?(?:ending|\
+                 ends)(?: in| with)? [0-9]{2,4}|securely",
+    },
     // Spanish
-    "complet(?:a|ar|e)|confirm(?:a|ar|e|o)|termin(?:a|ar|e)|finali[zc](?:a|ar|e)|reali[zc](?:a|ar|e)|haz|hacer|haga",
-    "tramit(?:a|ar|e)|autori[zc](?:a|ar|e)|aprueb[ae]|aprobar|proced(?:a|e|er)|contin[uú](?:a|ar|e)|ir",
-    "env[ií](?:a|ar|e)|acept(?:a|ar|e|o)|firm(?:a|ar|e)|program(?:a|ar|e)|suscr[ií]b(?:e|ete|ir|irse|irme)|pid[ea]",
-    "pedir|alquil(?:a|ar|e)|reserv(?:a|ar|e)|renovar|renueva|activ(?:a|ar|e)|empezar|empieza|paga|pagar|comprar",
+    Keeps {
+        verbs: "guard(?:a|ar|e|ame|al[ao]|arl[ao])|almacen(?:a|ar)|recuerda|recordar|conserv(?:a|ar)|anad(?:e|ir)|\
+                agreg(?:a|ar)|edit(?:a|ar)|cambi(?:a|ar)|modific(?:a|ar)|actualiz(?:a|ar)|us(?:a|ar|e)|\
+                utiliz(?:a|ar)|elige|elegir|escog(?:e|er)|seleccion(?:a|ar)|introduc(?:e|ir)|quit(?:a|ar)|\
+                elimin(?:a|ar)|borr(?:a|ar)|gestion(?:a|ar)|administr(?:a|ar)|configur(?:a|ar)|ver|mostrar|\
+                revis(?:a|ar)|consult(?:a|ar)|establecer",
+        ends_with_them: false,
+        it: "l[ao]s?|est[aeo]|est[ao]s|eso",
+        which: "una?|el|la|los|las|mis?|tus?|sus?|nuestr[ao]s?|esta?|este|estos|estas|otr[ao]s?|nuev[ao]s?|tod[ao]s|o",
+        things: "(?:tarjetas?|(?:metodos?|medios?|formas?) de pago|direccion(?:es)?|informacion|datos|detalles|perfil|\
+                 nombres?|apellidos?|numeros?|correos?|telefonos?|cambios|borrador|preferencias|ajustes|cuentas?)(?: \
+                 (?:de|del) (?:(?:la|el|mi|tu|su) )?(?:pago|facturacion|envio|entrega|contacto|tarjeta|credito(?: o \
+                 debito)?|debito(?: o credito)?|telefono|movil|correo|perfil|cuenta))*(?: (?:nuev[ao]s?|personales|\
+                 fiscales|bancari[ao]s?|guardad[ao]s?|electronico|predeterminad[ao]s?|principal(?:es)?))*",
+        behind: "para (?:(?:mis?|los|las|el|la|tus?|una?) )*(?:futur[ao]s?|proxim[ao]s?|siguientes?|otr[ao]s?|\
+                 mas tarde|despues|luego)(?: (?:pagos?|compras?|pedidos?|vez|visitas?|reservas?))?|\
+                 para (?:(?:mis|los|las|tus) )*(?:pagos|compras|pedidos) (?:futur[ao]s|posteriores)|\
+                 como (?:(?:mi|la|el|tu) )*(?:(?:tarjeta|(?:metodo|forma) de pago|direccion|cuenta) )?\
+                 (?:predeterminad[ao]|principal|preferid[ao]|habitual)|como borrador|\
+                 (?:a|en|de) (?:(?:mi|tu|la|el|este|esta) )*(?:cuenta(?: de google)?|perfil|cartera|dispositivo|\
+                 telefono|movil|navegador|ordenador|mac|google pay|apple pay)|\
+                 (?:que )?(?:terminad[ao]|termina|acabad[ao]) en [0-9]{2,4}",
+    },
     // French
-    "(?:termin|confirm|finalis|effectu|pass|valid|autoris|proc[eé]d|continu|envoy|accept|sign|command|r[eé]serv|pay|\
-     achet)(?:e|er|ez)",
-    "aller|faire|souscrire|louer|(?:s['’])?abonner",
-    // German. A sharp s is two of them in small letters.
-    "abschlie(?:ß|ss)en|best[aä]tigen|ausf[uü]hren|durchf[uü]hren|t[aä]tigen|freigeben|fortfahren|weiter|senden",
-    "zustimmen|abonnieren|bestellen|buchen|mieten|kaufen|zahlen|bezahlen|starten",
-    // Portuguese, Italian
-    "conclu(?:a|ir)|efetu(?:e|ar)|fazer|fa[cç]a|prosseguir|prossiga|aceitar|aceite|assinar|assine|come[cç]ar|alugar",
-    "(?:conferm|effettu|invi|accett|abbon|ordin|prenot|noleggi|pag|acquist|firm|continu|autorizz)(?:a|are|ati|arsi)",
-    "completare|proced(?:i|ere)|iniziare|inizia",
-    // Russian
-    "подтвердить|завершить|оформить|продолжить|перейти|отправить|совершить|принять|начать|оплатить|купить",
+    Keeps {
+        verbs: "(?:enregistr|sauvegard|memoris|conserv|gard|ajout|modifi|chang|affich|consult|selectionn|utilis|retir|\
+                supprim|configur)(?:e|er|ez)|gerer|gerez|voir|choisir|choisissez",
+        ends_with_them: false,
+        it: "le|la|les|ceci|cela",
+        which: "une?|le|la|les|ma|mon|mes|votre|vos|cette|ce|ces|autres?|nouvelles?|nouveaux?|toutes|tous|ou",
+        things: "(?:(?:l'|d')?(?:cartes?|(?:moyens?|modes?|methodes?) de paiement|adresses?|informations?|infos?|\
+                 donnees|coordonnees|details?|profil|noms?|prenoms?|numeros?|e-?mails?|telephones?|modifications|\
+                 brouillon|preferences|parametres|comptes?))(?: (?:de la |de l'|de |du |des |d')(?:paiement|\
+                 facturation|livraison|contact|carte|credit(?: ou de debit)?|debit|compte|telephone))*(?: \
+                 (?:bancaires?|personnelles?|enregistree?s?|par defaut))*",
+        behind: "pour (?:(?:mes|vos|les|la|mon|une?) )*(?:futurs?|futures|prochaine?s?|plus tard|autres?)\
+                 (?: (?:paiements?|achats?|commandes?|fois|visites?|reservations?))?|\
+                 pour (?:(?:mes|vos|les) )*(?:paiements|achats|commandes)(?: (?:futurs?|futures|ulterieure?s|\
+                 a venir))?|comme (?:(?:ma|mon|la|le) )*(?:(?:carte|moyen de paiement|adresse) )?(?:par defaut|\
+                 principale?)|comme brouillon|(?:a|dans|sur|de) (?:(?:mon|ma|votre|ce|cet|cette) )*(?:compte|profil|\
+                 portefeuille|appareil|telephone|navigateur|ordinateur|mac|google pay|apple pay)",
+    },
+    // German
+    Keeps {
+        verbs: "speichern|sichern|merken|hinzufugen|bearbeiten|andern|aktualisieren|verwalten|anzeigen|ansehen|\
+                auswahlen|wahlen|verwenden|nutzen|loschen|entfernen|einrichten|eingeben|ersetzen|festlegen",
+        ends_with_them: true,
+        it: "diese|dies|sie|es",
+        which: "neuen?|neues|andere[nrs]?|weitere[nrs]?|diesen?|dieses|meinen?|mein|ihre[nr]?|die|der|das|den|\
+                eine[nr]?|ein|alle|gespeicherten?|oder",
+        things: "(?:kredit|debit|bank)?karten?|kartendaten|kartennummer|zahlungs(?:methoden?|arten?|mittel|daten|\
+                 informationen)|(?:liefer|rechnungs|versand)?adressen?|anschrift|daten|angaben|anderungen|\
+                 informationen|infos|details|profil|namen?|nummern?|telefonnummer|e-?mail(?:-adresse)?|konto|entwurf|\
+                 einstellungen",
+        behind: "fur (?:(?:meine|ihre|die|alle|das|zukunftigen?|kunftigen?|nachste[ns]?|weiteren?|spateren?) )*\
+                 (?:zahlungen|einkaufe|kaufe|bestellungen|mal|besuche|buchungen|spater)|\
+                 als (?:(?:meine|mein|neue) )*(?:standard(?:karte|zahlungsmethode|adresse)?|entwurf)|\
+                 (?:in|auf|zu|im|aus|von) (?:(?:meinem|meiner|ihrem|diesem|dem|der) )*(?:google-)?(?:konto|profil|\
+                 gerat|telefon|handy|browser|computer|mac|google pay|apple pay|wallet)",
+    },
+    // Portuguese
+    Keeps {
+        verbs: "(?:salv|guard|lembr|adicion|edit|alter|mud|atualiz|gerenci|mostr|selecion|us|utiliz|configur|consult|\
+                apag)(?:e|ar)|escolh(?:a|er)|remov(?:a|er)|exclu(?:a|ir)|ver",
+        ends_with_them: false,
+        it: "isto|isso|este|esta",
+        which: "uma?|o|a|os|as|meus?|minhas?|seus?|suas?|este|esta|estes|estas|outr[ao]s?|nov[ao]s?|tod[ao]s|ou",
+        things: "(?:cartao|cartoes|(?:formas?|metodos?|meios?) de pagamento|enderecos?|informac(?:ao|oes)|dados|\
+                 detalhes|perfil|nomes?|numeros?|telefones?|e-?mails?|alteracoes|rascunho|preferencias|configuracoes|\
+                 contas?)(?: (?:de|do|da) (?:pagamento|cobranca|entrega|credito(?: ou debito)?|debito|contato|\
+                 cartao|conta|telefone))*(?: (?:bancari[ao]s?|pessoais|salv[ao]s?|padrao))*",
+        behind: "para (?:(?:as|os|meus|minhas|uma|a) )*(?:futur[ao]s|proxim[ao]s?|outr[ao]s?|mais tarde|depois)\
+                 (?: (?:pagamentos?|compras?|pedidos?|vez|visitas?))?|para (?:pagamentos|compras) futur[ao]s|\
+                 como (?:(?:meu|minha|o|a) )*(?:(?:cartao|forma de pagamento|endereco) )?(?:padrao|principal)|\
+                 como rascunho|(?:a|ao|na|no|da|do) (?:(?:minha|meu|sua|seu) )*(?:conta|perfil|carteira|dispositivo|\
+                 telefone|navegador|computador|mac|google pay|apple pay)",
+    },
+    // Italian
+    Keeps {
+        verbs: "(?:salv|memorizz|ricord|modific|cambi|aggiorn|mostr|selezion|us|utilizz|elimin|configur)(?:a|are)|\
+                aggiung(?:i|ere)|gesti(?:sci|re)|vedi|scegli(?:ere)?|rimuov(?:i|ere)|inseri(?:sci|re)",
+        ends_with_them: false,
+        it: "l[oaie]|quest[oa]",
+        which: "una?|il|la|lo|i|le|gli|mi[oae]|miei|tu[oae]|tuoi|quest[oaei]|altr[oaei]|nuov[oaei]|tutt[ei]|o",
+        things: "(?:l')?(?:cart[ae]|metod[oi] di pagamento|indirizz[oi]|informazioni|dati|dettagli|profilo|nom[ei]|\
+                 numer[oi]|telefono|e-?mail|modifiche|bozza|preferenze|impostazioni|cont[oi])(?: (?:di|della|del) \
+                 (?:pagamento|fatturazione|spedizione|consegna|credito(?: o debito)?|debito|contatto|carta|conto|\
+                 telefono))*(?: (?:bancari[oae]|personali|salvat[oaei]|predefinit[oa]))*",
+        behind: "per (?:(?:i|le|gli|la|miei|mie|una?) )*(?:futur[ie]|prossim[aeio]|altr[ie]|dopo|piu tardi)\
+                 (?: (?:pagamenti|acquisti|ordini|volta|visite))?|per (?:pagamenti|acquisti) futuri|\
+                 come (?:(?:mi[oa]|la|il) )*(?:(?:carta|metodo di pagamento|indirizzo) )?(?:predefinit[oa]|\
+                 principale)|come bozza|(?:al|nel|sul|dal|su|in) (?:(?:mi[oa]|tu[oa]|questo) )*(?:conto|account|\
+                 profilo|portafoglio|dispositivo|telefono|browser|computer|mac|google pay|apple pay)",
+    },
 ];
 
-/// What belongs to paying and pays nothing itself: "Payment methods". Whole words.
-pub(crate) const OF_PAYING: &[&str] = &[
+/// The name of a page or a list, how one gets there, and what takes something off it: "Payment history", "Manage
+/// payment methods", "Cancel transfer". With "the payment" alone it may be the last word on it.
+pub(crate) const SHOWS: &[&str] = &[
     // English
-    "(?:payments?|purchases?) (?:methods?|details?|info(?:rmation)?|history|settings|preferences|options?|profiles?|\
-     cards?|receipts?|reminders?|terms|polic(?:y|ies)|records?|dates?|status|address(?:es)?|activity|limits?|pages?|\
-     alerts?|notifications?)",
-    "transfers? (?:limits?|fees?|status|receipts?|schedule)",
-    "(?:future|next|upcoming|past|previous|recent|last|pending|scheduled) (?:payments?|purchases?|transfers)",
-    "restor(?:e|ing) (?:(?:my|your|the|all|previous|past) )*purchases?",
-    "(?:for|at|during) checkout|checkout (?:[^ ]+ ){0,3}(?:branch|commit|tag|revision|pull request)",
+    "(?:(?:view|see|show|manage|open|check|go to|edit|change) )?(?:(?:my|your|the|all) )*(?:payments? (?:methods?|\
+     details?|info|information|history|settings|preferences|options?|profiles?|cards?|receipts?|reminders?|terms|\
+     polic(?:y|ies)|records?|dates?|status|activity|limits?|pages?|alerts?|notifications?)|purchases? (?:history|\
+     details|info|information|settings|preferences|receipts?|terms|activity|status)|transfers? (?:limits?|fees?|status|\
+     receipts?|history)|(?:future|upcoming|past|previous|recent|last|pending|scheduled) (?:payments|purchases|\
+     transfers)|payments|purchases|transfers)",
+    "restore (?:(?:my|your|the|all|previous|past) )*purchases?",
+    "(?:cancel|delete|remove|stop|pause) (?:(?:this|the|my|your|all|an?|scheduled|pending|upcoming|future|next|last|\
+     automatic|recurring) )*(?:payments?|purchases?|transfers?)",
+    "check ?out (?:(?:this|the|an?|new|remote|local|selected) )*(?:branch|commit|tag|revision|pull request)",
     // Spanish
-    "(?:m[eé]todos?|medios?|formas?|historial|datos|detalles?|informaci[oó]n|ajustes|opciones|preferencias|tarjetas?|\
-     recibos?|recordatorios?|condiciones|pol[ií]tica|fechas?|estado|l[ií]mites?) de \
-     (?:(?:los|las|mis|tus|sus|la|el|mi|tu|su) )?(?:pagos?|compras?|transferencias?)",
-    "(?:futur[oa]s?|pr[oó]xim[oa]s?|[uú]ltim[oa]s?|anterior(?:es)?|recientes?|pendientes?) (?:pagos?|compras?)",
-    "(?:pagos?|compras?) (?:futur[oa]s?|anterior(?:es)?|recientes?|pendientes?|programad[oa]s?)",
+    "(?:(?:ver|mostrar|gestionar|administrar|consultar|editar|cambiar|ir a) )?(?:(?:los|las|mis|tus|sus|el|la) \
+     )*(?:(?:metodos?|medios?|formas?|historial|datos|detalles?|informacion|ajustes|opciones|preferencias|tarjetas?|\
+     recibos?|recordatorios?|avisos|condiciones|politica|fechas?|estado|limites?) de (?:(?:los|las|mis|tus|sus|la|el) \
+     )?(?:pagos?|compras?|transferencias?)|(?:(?:futur|proxim|ultim)[ao]s )?(?:pagos|compras|transferencias)(?: \
+     (?:futur[ao]s|anteriores|recientes|pendientes|programad[ao]s))?)",
     "restaurar (?:(?:las|mis|tus) )?compras",
+    "(?:cancel|elimin|borr|quit|anul|paus)(?:a|ar) (?:(?:este|esta|el|la|los|las|mis?|una?|proxim[ao]) )*(?:pagos?|\
+     compras?|transferencias?)(?: (?:programad[ao]s?|pendientes?|automatic[ao]s?|recurrentes?))?",
     // French
-    "(?:moyens?|modes?|m[eé]thodes?|historique|informations?|coordonn[eé]es|d[eé]tails?|param[eè]tres|options?|cartes?|\
-     re[cç]us?|rappels?|conditions) (?:de |des |du |d['’])(?:(?:mes|vos|les|la) )?(?:paiements?|achats?|virements?)",
+    "(?:(?:voir|afficher|gerer|consulter|modifier) )?(?:(?:les|mes|vos|le|la|l') ?)?(?:(?:moyens?|modes?|methodes?|\
+     historique|informations?|coordonnees|details?|parametres|options?|cartes?|recus?|rappels?|conditions) (?:de |des |\
+     du |d')(?:(?:mes|vos|les|la) )?(?:paiements?|achats?|virements?)|paiements|achats|virements)",
     "restaurer (?:(?:les|mes|vos) )?achats",
+    // German
+    "(?:(?:meine|ihre|alle) )?(?:zahlungen|zahlungs(?:methoden?|arten?|verlauf|details|informationen|einstellungen))\
+     (?: (?:anzeigen|verwalten|ansehen))?",
     // Portuguese, Italian
-    "(?:m[eé]todos?|formas?|meios?|hist[oó]rico|dados|detalhes?|informa[cç](?:[aã]o|[oõ]es)|configura[cç][oõ]es|\
-     op[cç][oõ]es|cart(?:[aã]o|[oõ]es)|recibos?) (?:de|do|dos|das) (?:pagamentos?|compras?)",
-    "(?:metod[oi]|cronologia|dati|dettagli|impostazioni|informazioni|cart[ae]|opzioni) (?:di|dei|degli) \
-     (?:pagamento|pagamenti)",
+    "(?:(?:ver|mostrar|gerenciar|consultar) )?(?:(?:os|as|meus|minhas|seus|suas) )?(?:(?:metodos?|formas?|meios?|\
+     historico|dados|detalhes?|informac(?:ao|oes)|configuracoes|opcoes|cart(?:ao|oes)|recibos?) (?:de|do|dos|das) \
+     (?:pagamentos?|compras?)|pagamentos|compras)",
+    "(?:(?:vedi|mostra|gestisci) )?(?:(?:i|le|miei|mie) )?(?:(?:metod[oi]|cronologia|dati|dettagli|impostazioni|\
+     informazioni|cart[ae]|opzioni) (?:di|dei|degli) (?:pagamento|pagamenti)|pagamenti|acquisti)",
     // Russian
     "(?:способы?|история|данные|настройки|детали) (?:оплаты|покупок|платежей)",
-];
-/// All of a thing that a name says: a page or a list of them.
-pub(crate) const PAGES_OF_THEM: &str = "(?:(?:my|your|all|the) )?(?:payments|purchases|transfers)|\
-     (?:(?:mis|tus|los|las|mes|vos|meus|seus) )?(?:pagos|compras|paiements|achats|virements|zahlungen|pagamentos)";
-/// The same in the languages that write no space between their words.
-pub(crate) const OF_PAYING_ANYWHERE: &[&str] = &[
+    // Chinese, Japanese, Korean
     "(?:付款|支付|购买|購買)(?:方式|方法|信息|資訊|资料|資料|记录|記錄|历史|歷史|设置|設定|选项|選項)",
     "お?(?:支払い?|購入|決済)(?:方法|情報|履歴|設定|手段)",
     "(?:결제|구매) ?(?:수단|방법|정보|내역|설정|기록)",
-    "भुगतान (?:विधि|विधियां|के तरीके|का तरीका|जानकारी|इतिहास|सेटिंग)",
-    "(?:طريقة|طرق|وسيلة|وسائل|معلومات|بيانات|سجل|إعدادات) (?:ال)?(?:دفع|شراء)",
+    // What stands beside one of these: "Payments & subscriptions".
+    "(?:subscriptions?|billing|orders|invoices|receipts|refunds|returns|wallet|suscripciones|facturacion|pedidos|\
+     facturas|devoluciones|abonnements|commandes|factures)",
 ];
 
-/// It keeps something, changes what is kept, or shows it. What stands behind is what it does that to. Whole words.
-pub(crate) const KEEPS: &[&str] = &[
-    // English
-    "sav(?:e|ing)|stor(?:e|ing)|remember|keep|add|edit|chang(?:e|ing)|updat(?:e|ing)|manag(?:e|ing)|view|see|show",
-    "choos(?:e|ing)|select|pick|us(?:e|ing)|review|check|remov(?:e|ing)|delet(?:e|ing)|cancel|enter|set up|download",
-    "print|export|search|find|filter|sort|replace|switch|track|hide|skip|link|open",
-    // Spanish
-    "gu[aá]rd(?:a|ar|e|al[oa]s?|arl[oa]s?)|recuerda|recordar|conserv(?:a|ar)|a[nñ]ad(?:e|ir)|agreg(?:a|ar)",
-    "edit(?:a|ar)|cambi(?:a|ar)|actualiz(?:a|ar)|gestion(?:a|ar)|administr(?:a|ar)|modific(?:a|ar)|ver|mostrar",
-    "muestra|elige|elegir",
-    "escog(?:e|er)|seleccion(?:a|ar)|us(?:a|ar)|utiliz(?:a|ar)|revis(?:a|ar)|consult(?:a|ar)|quit(?:a|ar)",
-    "elimin(?:a|ar)|borr(?:a|ar)|cancel(?:a|ar)|anul(?:a|ar)|configur(?:a|ar)|introduc(?:e|ir)|descarg(?:a|ar)",
-    "busc(?:a|ar)|vincul(?:a|ar)|omit(?:e|ir)",
-    // French
-    "(?:enregistr|sauvegard|m[eé]moris|conserv|ajout|modifi|chang|g[eé]r|affich|consult|s[eé]lectionn|utilis|supprim|\
-     retir|annul|configur|t[eé]l[eé]charg|ignor)(?:e|er|ez)|voir|choisir|choisissez",
+/// Of a box to tick, or one of several to choose from: they are told of payments, two addresses are the same.
+pub(crate) const TICKS: &[&str] = &[
+    "optional|recommended|opcional|recomendado|facultatif|recommande|empfohlen|facoltativo|consigliato",
+    "(?:payment|purchase|transfer|order)s? (?:reminders?|alerts?|notifications?|receipts?)",
+    "(?:recordatorios?|avisos|alertas|notificaciones|recibos?) de (?:los |mis )?(?:pagos?|compras?|transferencias?)",
+    "(?:(?:my|the|billing|shipping|delivery|contact|address|details|info|information|is|are|as|use|for) )*same\
+     (?: (?:my|the|billing|shipping|delivery|contact|address|details|info|information|is|are|as|for))*",
+    "(?:(?:mi|la|el|los|direccion|datos|de|facturacion|envio|entrega|es|son|usar|utilizar) )*mism[ao]s?\
+     (?: (?:mi|la|el|los|direccion|datos|de|facturacion|envio|entrega|que|para))*",
+];
+/// With what they pay: one of several to choose from.
+pub(crate) const WAYS_TO_PAY: &[&str] = &[
+    "(?:(?:pay|payment|pagar|pago|payer|paiement|pagamento|paga) (?:with|by|via|using|in|on|con|por|mediante|par|avec|\
+     com|di) )?(?:(?:an?|the|my|your|new|another|saved|credit|debit|or|una|la|mi|tu|otra|o|une|ma|bank) )*\
+     (?:cards?|tarjetas?|cartes?|cart[ae]|cartao|google pay|apple pay|samsung pay|amazon pay|shop pay|paypal|bizum|\
+     klarna|ideal|sofort|venmo|zelle|cash|cash on delivery|efectivo|contra reembolso|contanti|dinheiro|pix|boleto|\
+     bank transfer|transferencia(?: bancaria)?|virement(?: bancaire)?|bonifico(?: bancario)?)\
+     (?: (?:de (?:credito|debito|credit)|bancaire|bancaria|di credito))?(?: (?:ending in|terminada en) [0-9]{2,4})?",
+    "(?:mit )?(?:kredit)?karte(?: (?:be)?zahlen)?|per (?:rechnung|lastschrift|uberweisung)",
+];
+/// All of these words, and one of the last, are of a box where they agree to what is written somewhere: "I accept the
+/// terms and conditions of purchase".
+pub(crate) const TERMS: &[&str] = &[
+    // English, Spanish
+    "i|we|have|read|accept|agree|understand|consent|to|with|the|these|all|of|for|your|our|and|general|use|service|sale|\
+     sales|purchase|payment|payments|refund|returns?|cancellation|privacy|delivery|shipping|website|site|store",
+    "he|leido|acepto|aceptar|estoy|de|acuerdo|con|entiendo|la|las|los|el|del|y|legal|generales|compra|compras|venta|\
+     pago|pagos|uso|servicio|privacidad|devolucion|devoluciones|cancelacion|envio|contratacion|reembolso",
+    // French, German
+    "j'ai|j'accepte|je|suis|d'accord|lu|accepte|avec|et|les|le|des|du|generales?|vente|ventes|achat|achats|d'achat|\
+     paiement|d'utilisation|utilisation|confidentialite|retour|remboursement|annulation|livraison",
+    "ich|habe|die|den|der|das|allgemeinen?|gelesen|und|akzeptiere|stimme|zu|bin|mit|einverstanden",
     // Portuguese, Italian
-    "(?:salv|guard|lembr|adicion|edit|alter|mud|atualiz|gerenci|mostr|selecion|us|utiliz|cancel|configur|consult|apag)\
-     (?:e|ar)|escolh(?:a|er)|remov(?:a|er)|exclu(?:a|ir)",
-    "(?:salv|memorizz|modific|cambi|aggiorn|mostr|selezion|us|utilizz|elimin|annull|configur)(?:a|are)",
-    "aggiung(?:i|ere)|gesti(?:sci|re)|vedi|scegli(?:ere)?|rimuov(?:i|ere)",
-    // Russian
-    "сохранить|запомнить|добавить|изменить|обновить|управление|посмотреть|показать|выбрать|использовать|удалить",
-    "отменить",
+    "li|e|aceito|concordo|com|os|as|do|da|dos|das|gerais|privacidade|devolucao|entrega|ho|letto|accetto|i|gli|di|della|\
+     dei|generali|vendita|acquisto|pagamento|utilizzo|servizio|riservatezza|recesso",
 ];
-/// The same in German, where it stands behind what it does that to: "Karte für Zahlungen speichern".
-pub(crate) const KEEPS_BEHIND: &[&str] = &[
-    "speichern|sichern|merken|hinzuf[uü]gen|bearbeiten|[aä]ndern|aktualisieren|verwalten|anzeigen|ansehen|ausw[aä]hlen",
-    "w[aä]hlen|verwenden|l[oö]schen|entfernen|abbrechen|stornieren|einrichten|eingeben|[uü]berspringen",
-];
-/// It costs less so, and that is another way to save: "Save 20% on this purchase".
-pub(crate) const IS_CHEAPER: &str = r"save (?:\d|(?:up|big|more|extra|an? extra|when|if|with|by|on|now|today|money)\b)";
+pub(crate) const TERMS_THEMSELVES: &str = "terms|conditions|policy|policies|terminos|condiciones|politicas?|aviso|\
+     politique|geschaftsbedingungen|agb|(?:nutzungs|verkaufs|zahlungs)bedingungen|widerrufsbelehrung|\
+     datenschutzerklarung|termos|condicoes|termini|condizioni|informativa";
 
-/// The nouns. "Purchase" and "checkout" are more than that: `misread.rs` says when.
-pub(crate) const PAYMENTS: &[&str] = &[
-    "payments?|purchases?|transfers?|(?:faster|quick|quicker|easy|easier|future|next|secure|[^ ]+[- ]click) checkout",
-    "pagos?|compras?|transferencias?|paiements?|achats?|virements?|zahlung(?:en)?|bezahlung|kauf|k[aä]ufe",
-    "[uü]berweisung(?:en)?|pagamentos?|pagamenti|acquist[oi]|оплат[аыу]|покупк[аиу]",
-];
+/// "Transfer data to another user": whole words, and none of a bank.
+pub(crate) const MOVES_THINGS: &str = "(?:transfer(?:ring)?|transf(?:iere|erir|ira)|transferer|transferez) (?:(?:my|\
+     your|our|their|his|her|its|the|this|that|these|those|all|any|an?|of|users?|user's|account|company|group|shared|\
+     selected|existing|current|old|app|drive|docs?|work|personal|phone|mobile|remaining|other|call|chat|project|mis?|\
+     tus?|sus?|el|la|los|las|este|esta|estos|estas|tod[ao]s|una?|de|del|les|vos|mes|mon|votre|os|as|seus?|meus?) \
+     )*(?:data|files?|folders?|documents?|photos?|pictures?|images?|videos?|music|notes?|contacts?|calendars?|\
+     e-?mails?|messages?|chats?|calls?|history|settings|bookmarks?|ownership|projects?|repositor(?:y|ies)|repos?|\
+     licen[cs]es?|workspaces?|channels?|sites?|reports?|tasks?|issues?|content|datos|archivos?|ficheros?|carpetas?|\
+     documentos?|fotos?|imagenes|musica|notas?|contactos?|calendarios?|correos?|mensajes?|llamadas?|historial|ajustes|\
+     propiedad|titularidad|proyectos?|repositorios?|licencias?|canales|informes?|tareas?|contenido|donnees|fichiers?|\
+     dossiers?|propriete|appels?|projets?|dados|pastas?|contatos?|propriedade|titularidade|chamadas?)";
+/// Their number, and never one to send something to.
+pub(crate) const MOVES_A_NUMBER: &str = "(?:transfer(?:ring)?|transf(?:iere|erir|ira)) (?:e?sims?|(?:(?:my|your|the|\
+     this|an?|existing|current|old|phone|mobile|mi|tu|su|el|un) )+(?:numbers?|numero(?: de telefono)?|e?sims?))";
+/// Behind one of these: to whom, and where.
+pub(crate) const TO_THEM: &str = "(?: (?:to|into|from|between|a|al|para|en|de|vers|au|aux) [^ ]+(?: [^ ]+){0,7})?";
 
-/// These have the verb in their name.
-pub(crate) const WALLETS: &str = "(?:google|apple|samsung|shop|amazon|garmin|fitbit|g) pay";
-/// To use one can be to pay with it, and these are not that.
-pub(crate) const PUTS_INTO_A_WALLET: &[&str] = &[
-    "save|store|add|set up|manage|remove|edit|guardar?|a[nñ]ad(?:e|ir)|agreg(?:a|ar)|configur(?:a|ar|er)|gestionar?",
-    "quitar|ajouter|enregistrer|supprimer|hinzuf[uü]gen|einrichten|entfernen|adicionar|salvar|remover|aggiungi|salva",
-    "rimuovi",
+/// A page says with one of these what they keep there: a card, or where they live. Whole words.
+pub(crate) const OF_WHAT_IS_KEPT: &[&str] = &[
+    "cards?|cardholder|security code|cvc|cvv|payment methods?|address(?:es)?|zip code|postal code",
+    "tarjetas?|titular|codigo de seguridad|caducidad|(?:metodos?|medios?|formas?) de pago|direccion(?:es)?|codigo \
+     postal",
+    "cartes?|cryptogramme|(?:moyens?|modes?) de paiement|adresses?|code postal",
+    "(?:kredit|debit|bank)?karten?|kartennummer|prufziffer|ablaufdatum|zahlungs(?:methoden?|arten?|mittel)|\
+     (?:liefer|rechnungs)?adressen?|anschrift|postleitzahl",
+    "cartao|cartoes|codigo de seguranca|(?:formas?|metodos?|meios?) de pagamento|enderecos?|cep",
+    "cart[ae]|titolare|codice di sicurezza|metod[oi] di pagamento|indirizz[oi]",
 ];
-
-/// All of a thing that a name says, in small letters without accents: it keeps that, and no more.
-pub(crate) const KEEPS_THIS: &[&str] = &[
-    "(?:save|store|remember|add|edit|change|update|remove|use|choose|select|enter)\
-     (?: (?:an?|the|my|your|this|that|these|another|new|different|all|or|default|primary|main|credit|debit|bank|\
-     billing|shipping|delivery|contact|personal|saved|company|tax|card|payment|account))* \
-     (?:cards?|payments?|methods?|address(?:es)?|info|information|details?|data|profile|names?|numbers?|e-?mails?|\
-     phones?|changes|drafts?|preferences|settings|accounts?)(?: (?:for|as|to|on|in|ending) .*)?",
-    "(?:guard(?:a|ar|e)|recuerda|recordar|anad(?:e|ir)|agreg(?:a|ar)|edit(?:a|ar)|cambi(?:a|ar)|modific(?:a|ar)|\
-     actualiz(?:a|ar)|us(?:a|ar|e)|utiliz(?:a|ar)|elige|elegir|escog(?:e|er)|seleccion(?:a|ar)|introduc(?:e|ir)|\
-     quit(?:a|ar))\
-     (?: (?:una?|el|la|los|las|mis?|tus?|sus?|esta?|estos|estas|otr[ao]|nuev[ao]|todos|todas|o|de|del|credito|debito|\
-     facturacion|envio|entrega|pago|contacto|personales|fiscales|bancari[ao]))* \
-     (?:tarjetas?|pago|metodos?|formas? de pago|direccion(?:es)?|informacion|datos|detalles|perfil|nombres?|numeros?|\
-     correos?|telefonos?|cambios|borrador|preferencias|ajustes|cuentas?)(?: (?:de|del|para|como|en|a) .*)?",
-    "(?:enregistr|sauvegard|memoris|ajout|modifi|chang|utilis|selectionn|retir)(?:e|er|ez)\
-     (?: (?:une?|la|le|les|ma|mon|mes|votre|vos|cette|ce|ces|autre|nouvelle?|ou|de|du|des|credit|bancaire|facturation|\
-     livraison|paiement))* \
-     (?:cartes?|paiement|adresses?|informations?|infos?|donnees|coordonnees|details|profil|noms?|numeros?|\
-     modifications|brouillon|preferences|parametres|comptes?)(?: (?:de|du|pour|comme|en|dans) .*)?",
-    "(?:(?:neue|andere|diese|meine|die|eine|den|das|als) )*\
-     (?:(?:kredit)?karte|zahlungsmethode|zahlungsart|(?:liefer|rechnungs)?adresse|daten|angaben|anderungen|\
-     informationen|profil|konto)(?: (?:fur|als) .*)? \
-     (?:speichern|sichern|hinzufugen|bearbeiten|andern|verwenden|auswahlen|entfernen|aktualisieren|merken)",
-    "(?:(?:salv|guard|adicion|edit|alter|atualiz|us|utiliz|selecion)(?:e|ar)|escolh(?:a|er)|remov(?:a|er))\
-     (?: (?:uma?|o|a|os|as|meu|minha|seu|sua|este|esta|outr[ao]|nov[ao]|ou|de|do|da|credito|debito|cobranca|entrega|\
-     pagamento))* \
-     (?:cartao|cartoes|pagamento|metodo|forma de pagamento|enderecos?|informacoes|dados|detalhes|perfil|alteracoes|\
-     rascunho|preferencias|configuracoes|conta)(?: (?:de|do|para|como|em) .*)?",
-    "(?:(?:salv|memorizz|modific|cambi|aggiorn|us|utilizz|selezion)(?:a|are)|aggiung(?:i|ere)|scegli(?:ere)?|\
-     rimuov(?:i|ere))\
-     (?: (?:una?|il|la|lo|i|le|mi[oa]|tu[oa]|quest[oa]|altr[oa]|nuov[oa]|o|di|credito|debito|fatturazione|spedizione|\
-     pagamento))* \
-     (?:carta|carte|pagamento|metodo|indirizzo|informazioni|dati|dettagli|profilo|modifiche|bozza|preferenze|\
-     impostazioni|conto)(?: (?:di|per|come|in) .*)?",
-];
-
-/// Of a box to tick: from then on it pays without them. Whole words.
-pub(crate) const PAYS_BY_ITSELF: &[&str] = &[
-    "auto[- ]?pay(?:ments?)?|automatic(?:ally)? pay(?:ments?)?|pay(?:ments?)? automatically",
-    "pagos? autom[aá]ticos?|pagar autom[aá]ticamente|paiements? automatiques?|automatische zahlung(?:en)?",
-    "pagamentos? autom[aá]ticos?|pagament[oi] automatic[oi]",
+/// And with one of these that money may go by it all the same: a transfer of each month, a card that was refused, a
+/// trial that begins. Whole words.
+pub(crate) const MONEY_GOES: &[&str] = &[
+    // English
+    "transfer[a-z]*|top[- ]?ups?|recharge|reload|refill|funds|money|cash|crypto|bitcoins?|deposits?|withdraw[a-z]*|\
+     invest[a-z]*|amounts?|recurring|standing orders?|schedul[a-z]*|auto[- ]?(?:pay|renew|top|reload|refill|invest|buy|\
+     charge|debit|recharge|bill)[a-z]*|automatic[a-z]*|subscri[a-z]*|trials?|memberships?|renew[a-z]*|donat[a-z]*|\
+     bids?|charg(?:e|ed|es|ing)|fail(?:s|ed|ure)?|declin[a-z]*|unsuccessful|overdue|past due|ow(?:e|ed|ing)|\
+     instal?lments?|retry|try again|pay (?:now|today|off)|pay [^a-z0-9 ]?[0-9][^ ]*|buy(?:ing)?|place (?:your |the \
+     )?order",
+    // Spanish
+    "transfer[a-z]*|transfier[a-z]*|recarg[a-z]*|fondos|dinero|deposit[a-z]*|invertir|inversion(?:es)?|\
+     importes?|recurrentes?|program(?:ar|ad[ao]s?)|domicili[a-z]*|automatic[a-z]*|suscri[a-z]*|(?:periodo de )?prueba|\
+     renov[a-z]*|renuev[a-z]*|don(?:ar|acion|ativo)|puj[a-z]*|cobr[a-z]*|cargos?|cargar[a-z]*|fall(?:o|ado|id[ao]s?)|\
+     rechazad[ao]s?|denegad[ao]s?|vencid[ao]s?|atrasad[ao]s?|debes|deudas?|plazos|reint[a-z]*|de nuevo|\
+     pagar? (?:ahora|hoy|ya)|pagar? [^a-z0-9 ]?[0-9][^ ]*|comprar",
+    // French
+    "virements?|transfer[a-z]*|recharg[a-z]*|fonds|argent|depot|deposer|investi[a-z]*|montants?|recurrente?s?|\
+     programme[re][a-z]*|planifi[a-z]*|prelev[a-z]*|automatique[a-z]*|abonn[a-z]*|essai|renouvel[a-z]*|encher[a-z]*|\
+     debite[a-z]*|facture[er][a-z]*|echou[a-z]*|echec|refuse[a-z]*|impaye[a-z]*|en retard|mensualites|reessay[a-z]*|\
+     a nouveau|payer (?:maintenant|aujourd'hui)|acheter",
+    // German
+    "uberweis[a-z]*|auflad[a-z]*|guthaben|geld|einzahl[a-z]*|auszahl[a-z]*|investier[a-z]*|betrag|wiederkehrend[a-z]*|\
+     dauerauftrag|geplant[a-z]*|planen|lastschrift|automatisch[a-z]*|abonn[a-z]*|abo|probe[a-z]*|testphase|\
+     mitgliedschaft|verlanger[a-z]*|spende[a-z]*|gebot[a-z]*|belast[a-z]*|abgebucht|fehlgeschlagen|abgelehnt|\
+     uberfallig|schuld[a-z]*|raten|erneut|(?:jetzt|heute) (?:be)?zahlen|kaufen",
+    // Portuguese
+    "transfer[a-z]*|recarreg[a-z]*|recarga|fundos|dinheiro|deposit[a-z]*|sacar|saque|investi[a-z]*|recorrentes?|\
+     agend[a-z]*|automatic[a-z]*|assin[a-z]*|(?:periodo de )?teste|renova[a-z]*|doar|doacao|cobra(?:do|da|r|remos)|\
+     falhou|falha|recusad[ao]s?|atrasad[ao]s?|vencid[ao]s?|parcelas?|novamente|pagar (?:agora|hoje)",
+    // Italian
+    "bonific[a-z]*|trasferi[a-z]*|ricaric[a-z]*|fondi|denaro|soldi|deposit[a-z]*|prelev[a-z]*|invest[a-z]*|importo|\
+     ricorrent[a-z]*|programmat[a-z]*|addebit[a-z]*|automatic[a-z]*|abbon[a-z]*|prova|rinnov[a-z]*|donazion[a-z]*|\
+     fallit[ao]|non riuscit[ao]|rifiutat[ao]|scadut[ao]|in ritardo|riprova|di nuovo|pagare? (?:ora|oggi|adesso)|\
+     acquistare",
 ];
 
-/// Who wants to be rid of one of these pays for that. Whole words.
-pub(crate) const IS_SOLD: &[&str] = &[
+/// Who wants to be rid of one of these pays for that, and so does who has to pay for the end itself. Whole words.
+pub(crate) const COSTS_TO_END: &[&str] = &[
     "ads?|adverts?|advertis(?:ements?|ing)|watermarks?|limits?|branding|paywall|restrictions?",
-    "anuncios?|publicidad|marcas? de agua|l[ií]mites?|restricciones|pubs?|publicit[eé]s?|filigranes?|werbung|anzeigen",
-    "wasserzeichen|an[uú]ncios?|marca d['’]?[aá]gua|pubblicit[aà]|annunci|filigrana|limiti|реклам[аыу]",
+    "anuncios?|publicidad|marcas? de agua|limites?|restricciones|pubs?|publicites?|filigranes?|werbung|anzeigen",
+    "wasserzeichen|marca d'?agua|pubblicita|annunci|filigrana|limiti|реклам[аыу]",
+    "(?:cancell?ation|termination|early[- ][a-z]+) (?:fees?|charges?)|penalt(?:y|ies)|penalizacion|\
+     (?:comision|cargo) (?:por|de) (?:cancelacion|baja)|frais (?:de |d')?(?:resiliation|annulation)|penalites?|\
+     (?:kundigungs|storno)gebuhr(?:en)?|vertragsstrafe|multa|taxa de cancelamento|penale",
 ];
-
-/// "Transfer data to another user". In small letters without accents; `spoken.rs` says what stands in braces.
-pub(crate) const MOVES_THINGS: &str = "\\b(?:transfer(?:ring|er|e)?|transf(?:iere|erir|ira)) (?:{which} ){0,3}\
-     (?:{word} ){0,2}(?:{file}|donnees|fichiers?|propriete|appels?|dossiers?|domaine|arquivos?|dados|propriedade|\
-     titularidade|chamadas?|contatos?)(?:{and_so}|[^\\w ])";
-/// Between the two one of these is what goes: "Transfer balance to project". Whole words.
-pub(crate) const OF_A_BANK: &str = "balance|savings|checking|accounts?|bank|iban|payees?|amounts?|credits?|debit|\
-     wallets?|funds?|money|cash|salary|rent|deposit|saldo|cuentas?|ahorros?|banco|importe|cantidad|fondos|dinero|\
-     comptes?|solde|banque|epargne|argent|contas?|poupanca|valor|dinheiro";

@@ -118,6 +118,12 @@ pub fn fills_a_basket(name: &str) -> bool {
     has_any(&WORDS, name)
 }
 
+/// It says no more than that: "Add to cart".
+pub fn only_fills_a_basket(name: &str) -> bool {
+    static ROWS: LazyLock<[usize; 1]> = LazyLock::new(|| [row_of("Add to Cart")]);
+    is_of(&*ROWS, name)
+}
+
 /// The same of what did not work: also "Try again with another card".
 pub fn tries_again(name: &str) -> bool {
     static WORDS: LazyLock<Vec<String>> = LazyLock::new(|| of_row("Retry"));
