@@ -61,7 +61,11 @@ impl List {
             return vec![];
         };
         entry.ran.push(line);
+        self.came_of(id);
         let mut events = vec![Event::Ran(id, line)];
+        let Some(entry) = one(&mut self.entries, id) else {
+            return events;
+        };
         // They want something else of it by now, and this was not for that.
         let is_another = self.stopped.contains_key(&id) && matches!(entry.state, State::Now | State::Ready(_));
         if is_another && goes_back_first(entry) {
@@ -135,15 +139,25 @@ impl List {
         if matches!(entry.state, State::Done(_) | State::Failed(_) | State::Undone(_)) {
             self.last_ended = Some(id);
         }
+        let is_over = !entry.state.is_open();
+        // While they talk they see no answer, and it can still be thrown away.
+        let is_an_answer = matches!(how, Ended::Done(_) | Ended::Failed(_) | Ended::Asks(_));
+        if !(self.talks && is_an_answer) {
+            self.came_of(id);
+        }
+        self.is_to_be_told(id);
         let mut events = vec![Event::Is(id)];
         if !is_the_writers {
             // Whoever wrote it sent it, too. As long as it is not written, for whatever
             // reason, its sending only waits for it.
-            let is_sent = matches!(how, Ended::Done(_)) || !entry.state.is_open();
+            let is_sent = matches!(how, Ended::Done(_)) || is_over;
             let how = if is_sent { how } else { Ended::GivesBack };
             let went_along = |entry: &&Entry| entry.what == What::Send(id) && matches!(entry.state, State::Taken(_));
             let sends: Vec<Id> = self.entries.iter().filter(went_along).map(|entry| entry.id).collect();
+            // Its words are told once.
+            let untold = self.untold.clone();
             events.extend(sends.into_iter().flat_map(|send| self.ends(send, how.clone())));
+            self.untold = untold;
         }
         self.settles(events)
     }
@@ -182,6 +196,12 @@ impl List {
             self.found.push((quest.clone(), finding));
         }
         self.settles(events)
+    }
+
+    /// That text is to go out, and has not yet.
+    pub(crate) fn goes_out(&self, text: Id) -> bool {
+        let sends = |entry: &Entry| entry.what == What::Send(text) && entry.state.is_open();
+        self.entries.iter().any(sends)
     }
 
     pub(crate) fn last_ended(&self) -> Option<Id> {
@@ -248,14 +268,28 @@ impl List {
     }
 
     fn may_take(&self, entry: &Entry, hand: Hand, with: &[Id]) -> bool {
-        let is_whole_only = matches!(entry.what, What::Text { .. }) && !self.is_the_writers(entry);
         let is_time = match entry.state {
             _ if self.stopped.contains_key(&entry.id) => false,
-            State::Now => self.is_told || !is_whole_only,
+            State::Now => self.is_told || !self.is_whole_only(entry),
             State::Ready(_) => self.is_told,
             _ => false,
         };
         entry.by == By::Voice && is_time && self.does(hand, entry) && self.is_free(entry, with)
+    }
+
+    /// Nobody may begin with it before they have finished, or before something else has
+    /// ended.
+    pub(super) fn has_to_wait(&self, entry: &Entry) -> bool {
+        match entry.state {
+            State::Now => self.is_whole_only(entry) || !self.is_free(entry, &[]),
+            State::Ready(_) => true,
+            _ => false,
+        }
+    }
+
+    /// Without the writer a text is written in one go.
+    fn is_whole_only(&self, entry: &Entry) -> bool {
+        matches!(entry.what, What::Text { .. }) && !self.is_the_writers(entry)
     }
 
     fn does(&self, hand: Hand, entry: &Entry) -> bool {
@@ -272,12 +306,15 @@ impl List {
     }
 
     /// Whether nothing before it has to end first, but what the same hand does
-    /// `with` it. What may begin early waits neither for what may not nor for what
-    /// somebody looks up or writes beside it. A text is written where the steps
-    /// before it lead, so it waits for those, and its sending waits for it, also when
-    /// it is of the order before.
-    fn is_free(&self, entry: &Entry, with: &[Id]) -> bool {
+    /// `with` it. What may begin early does not wait for what somebody looks up or
+    /// writes beside it, nor for what only goes out or is told at the end. It does for
+    /// any other step that waits: "this tab" would be another one after it, unless it
+    /// only plays something. A text is written where the steps before it lead, so it
+    /// waits for those, and its sending waits for it, also when it is of the order
+    /// before.
+    pub(super) fn is_free(&self, entry: &Entry, with: &[Id]) -> bool {
         let overtakes = entry.state == State::Now && !matches!(entry.what, What::Text { .. });
+        let leads_nowhere = matches!(entry.what, What::Find(_)) || self.plays.contains(&entry.id);
         let text = match &entry.what {
             What::Send(text) => Some(text),
             _ => None,
@@ -290,11 +327,22 @@ impl List {
                 _ if before.by != By::Voice => true,
                 // The writer in turn waits for the text that goes out here.
                 _ if goes_along && self.is_the_writers(before) => true,
-                State::Ready(_) => overtakes,
+                // It is written where they are now.
+                _ if self.is_here(before) => overtakes && leads_nowhere || !before.state.is_open(),
+                State::Ready(_) => {
+                    let is_only_told = matches!(before.what, What::Send(_) | What::Answer(_));
+                    overtakes && (leads_nowhere || is_beside || is_only_told)
+                }
                 State::Now | State::Taken(_) | State::Asks(_) | State::Undoing => overtakes && is_beside,
                 _ => true,
             }
         })
+    }
+
+    /// A text for where they are when they say it, or its sending.
+    fn is_here(&self, entry: &Entry) -> bool {
+        let text = self.get(written_in(entry)).map(|entry| &entry.what);
+        matches!(text, Some(What::Text { to, .. }) if to == "here")
     }
 
     /// `with`: what the hand gets together with it. `None`: it is done with one of

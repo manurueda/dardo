@@ -2,23 +2,55 @@
 
 use tokio::time::Instant;
 
+use super::trial::Trial;
 use super::{List, News, Then, has_asked, one};
 use crate::entry::{By, Entry, Hand, Id, State, What};
 use crate::event::Event;
 use crate::work::Given;
 
 impl List {
-    /// They have finished, and nothing has begun. So all of it goes to the first
-    /// Operator, which has heard these `words` and has an answer by now. What the
-    /// Director wrote down for it is not needed.
+    /// They have finished, and all that is new [`may_go_whole`](List::may_go_whole). So
+    /// it goes to the first Operator, which has heard these `words` and has an answer by
+    /// now. It is also the answer to what a hand had asked them. Until something comes of
+    /// it they may go on, and then it can still be [`not_yet`](List::not_yet).
     pub fn goes_whole(&mut self, words: String, now: Instant) -> (Given, Vec<Event>) {
         self.begins();
-        (self.talks, self.is_lost) = (false, false);
-        self.is_answered();
-        let mut events = self.gives_way();
-        let id = self.adds_whole(words.clone());
-        events.push(Event::Added(id));
+        self.stands_by_itself();
+        let round = self.round;
+        self.round_ends();
+        let new = self.heard.iter().map(|sentence| sentence.number);
+        let from = new.filter(|number| *number > round).collect();
+        // Before anything is answered.
+        let is_theirs = |entry: &&Entry| match entry.by {
+            By::Voice => self.is_of_this_order(entry),
+            By::Typed => true,
+            By::Program(_) => false,
+        };
+        let waits: Vec<Id> = self
+            .of_this_order()
+            .filter(|entry| !has_asked(entry) && self.waits_for_an_answer(entry))
+            .map(|entry| entry.id)
+            .collect();
+        let asked: Vec<(Id, String)> = self
+            .entries
+            .iter()
+            .filter(is_theirs)
+            .filter_map(|entry| match &entry.state {
+                State::Asks(question) => Some((entry.id, question.clone())),
+                _ => None,
+            })
+            .collect();
+        let id = self.push(By::Voice, What::Whole(words.clone()), State::Now, from);
+        let mut events = vec![Event::Added(id)];
+        for (id, _) in &asked {
+            if let Some(entry) = one(&mut self.entries, *id) {
+                entry.state = State::Dropped;
+                events.push(Event::Is(*id));
+            }
+        }
+        self.comes_before(id, &waits);
         events.extend(self.takes(id, Hand::Operator(0), now));
+        self.trial = Some(Trial { id, round, asked });
         let given = Given {
             id,
             what: What::Whole(words),
@@ -28,6 +60,24 @@ impl List {
             undoes: vec![],
         };
         (given, self.settles(events))
+    }
+
+    /// The last entry stands in front of these, which wait for it.
+    fn comes_before(&mut self, id: Id, others: &[Id]) {
+        let at = self.entries.iter().position(|entry| others.contains(&entry.id));
+        let Some(at) = at else {
+            return;
+        };
+        let Some(mut entry) = self.entries.pop() else {
+            return;
+        };
+        entry.after.retain(|before| !others.contains(before));
+        for other in &mut self.entries {
+            if others.contains(&other.id) {
+                other.after.push(id);
+            }
+        }
+        self.entries.insert(at, entry);
     }
 
     /// Nothing of it is done twice: what waits is dropped, and whoever is at something
