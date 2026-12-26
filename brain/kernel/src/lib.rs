@@ -21,6 +21,7 @@ pub mod keyless;
 pub mod language;
 pub mod limits;
 pub mod look;
+pub mod lookup;
 pub mod model;
 pub mod online;
 pub mod phrases;
