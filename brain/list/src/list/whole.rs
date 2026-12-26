@@ -1,5 +1,6 @@
 //! All that they said goes to one hand, as one entry.
 
+use dardo_kernel::Sentence;
 use tokio::time::Instant;
 
 use super::trial::Trial;
@@ -81,6 +82,53 @@ impl List {
         self.entries.insert(at, entry);
     }
 
+    /// Its words with these sentences behind them. What was left from before a restart
+    /// begins with words that no sentence has.
+    pub(super) fn words_with(&self, id: Id, new: &[u64]) -> String {
+        let Some(entry) = self.get(id) else {
+            return String::new();
+        };
+        let What::Whole(words) = &entry.what else {
+            return String::new();
+        };
+        let left = words.strip_suffix(&*self.words_from(&entry.from)).unwrap_or_default();
+        let is_of_it = |it: &&Sentence| entry.from.contains(&it.number) || new.contains(&it.number);
+        let all = self.before.iter().chain(&self.heard).filter(is_of_it);
+        all.fold(left.trim_end().to_owned(), |before, sentence| sentence.after(&before))
+    }
+
+    /// Whoever has all of these sentences as they said them, and still wants that.
+    pub(super) fn has_all(&self, numbers: &[u64]) -> Option<Id> {
+        let has_them = |entry: &&Entry| is_whole(entry) && numbers.iter().all(|number| entry.from.contains(number));
+        let is_over = |entry: &Entry| matches!(entry.state, State::Done(_) | State::Failed(_));
+        let mut all = self.of_this_order().filter(has_them);
+        let has_it = all.find(|entry| is_over(entry) || self.is_left(entry))?;
+        (!numbers.is_empty()).then_some(has_it.id)
+    }
+
+    /// That hand has these sentences from now on. What the Director has made of them, and
+    /// nobody has begun with, would be done twice: it is a part of that.
+    pub(super) fn takes_in(&mut self, whole: Id, numbers: &[u64]) -> Vec<Event> {
+        let is_of_them = |entry: &Entry| entry.from.iter().all(|number| numbers.contains(number));
+        let waits = |entry: &Entry| entry.began.is_none() && matches!(entry.state, State::Now | State::Ready(_));
+        let is_a_part = |entry: &&Entry| entry.by == By::Voice && entry.id != whole && !entry.from.is_empty();
+        let parts = self.of_this_order().filter(is_a_part);
+        let parts: Vec<Id> = parts
+            .filter(|entry| waits(entry) && is_of_them(entry))
+            .map(|entry| entry.id)
+            .collect();
+        let mut events = vec![];
+        for part in parts {
+            events.push(self.goes_away(part));
+            self.is_called(whole, part);
+            if let Some(asking) = &mut self.asking {
+                let its = asking.called.values_mut().filter(|id| **id == part);
+                its.for_each(|id| *id = whole);
+            }
+        }
+        events
+    }
+
     /// Nothing of it is done twice: what waits is dropped, and whoever is at something
     /// leaves it as it is. It is the answer, too, to what a hand asked about something
     /// that they had typed.
@@ -120,4 +168,9 @@ impl List {
         let from = self.heard.iter().map(|sentence| sentence.number).collect();
         self.push(By::Voice, What::Whole(words), State::Now, from)
     }
+}
+
+/// One hand does all that they said there.
+pub(super) fn is_whole(entry: &Entry) -> bool {
+    entry.by == By::Voice && matches!(entry.what, What::Whole(_))
 }

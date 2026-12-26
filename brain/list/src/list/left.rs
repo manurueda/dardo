@@ -76,7 +76,7 @@ impl List {
     }
 
     /// They still want it: it does not only go back, and nobody else does it.
-    fn is_left(&self, entry: &Entry) -> bool {
+    pub(super) fn is_left(&self, entry: &Entry) -> bool {
         let goes_on = match (&entry.state, self.then.get(&entry.id)) {
             (State::Undoing, _) => self.again.contains(&entry.id),
             (State::Taken(_), then) => matches!(then, None | Some(Then::Changed)),

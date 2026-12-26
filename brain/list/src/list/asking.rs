@@ -6,6 +6,7 @@ use std::mem::take;
 use dardo_kernel::Sentence;
 
 use super::hands::begins_again;
+use super::whole::is_whole;
 use super::{List, Then};
 use crate::entry::{By, Entry, Id, State, What};
 use crate::event::Event;
@@ -197,7 +198,6 @@ impl List {
 
     /// What neither it has answered nor a hand has as a part of all their words.
     pub(super) fn unheard(&self) -> impl Iterator<Item = u64> {
-        let is_whole = |entry: &Entry| entry.by == By::Voice && matches!(entry.what, What::Whole(_));
         let has_it = move |number: u64| self.of_this_order().any(|it| is_whole(it) && it.from.contains(&number));
         let numbers = self.heard.iter().map(|sentence| sentence.number);
         numbers.filter(move |number| *number > self.answered && !has_it(*number))
