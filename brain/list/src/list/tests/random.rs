@@ -139,6 +139,7 @@ impl Life {
             self.director_answers()?;
             self.hands_do_all()?;
             self.looks()?;
+            self.list.untold();
             if self.story.len() == before {
                 self.waits_for_them()?;
             }

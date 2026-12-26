@@ -101,6 +101,7 @@ fn what_waits_for_an_answer_of_theirs_does_not_go_on_by_itself() {
     next(&mut list, FIRST);
     list.finishes();
     list.ends(1, Ended::Asks("Which Ana?".into()));
+    list.untold();
     assert!(list.has_open(), "a hand still has the map");
     list.ends(2, Ended::GivesBack);
     assert!(!list.has_open(), "that stands behind the question");

@@ -1,7 +1,7 @@
 //! Nothing is said while they talk. What came of it meanwhile they hear once they have
 //! finished.
 
-use super::trial::says;
+use super::trial::{goes_whole, says};
 use super::*;
 
 fn with_words(words: &str) -> Ended {
@@ -101,6 +101,25 @@ fn a_question_that_they_have_answered_meanwhile_is_none() {
     next(&mut list, FIRST);
     list.ends(1, asks());
     assert_eq!(list.untold(), told);
+}
+
+/// They hear the question once they have finished, and what they said meanwhile waits
+/// behind it.
+#[test]
+fn what_they_said_before_they_saw_a_question_does_not_answer_it() {
+    let mut list = under_way(&["open the chat of Ana"]);
+    list.ends(1, Ended::Asks("Which Ana?".into()));
+    says(&mut list, "And some jazz.");
+    list.finishes();
+    assert_eq!(states(&list), ["asks", "now"]);
+    assert_eq!(list.untold(), [(1, Told::Asks("Which Ana?".into()))]);
+    assert_eq!((next(&mut list, FIRST), list.has_open()), (vec![], false));
+
+    says(&mut list, "My cousin.");
+    assert_eq!(goes_whole(&mut list).what, What::Whole("My cousin.".into()));
+    assert_eq!(states(&list), ["dropped", "taken", "now"]);
+    list.ends(3, done());
+    assert_eq!(ids(&next(&mut list, FIRST)), [2]);
 }
 
 #[test]

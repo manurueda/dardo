@@ -410,6 +410,7 @@ fn what_nobody_has_when_they_have_finished_goes_to_the_first_hand() {
 
     // It is the answer to a question, too.
     list.ends(1, Ended::Asks("Which Thursday?".into()));
+    list.untold();
     says(&mut list, "The next one.");
     list.finishes();
     assert_eq!(

@@ -9,6 +9,7 @@ fn asks_which_one() -> List {
     let id = list.goes_whole("Write to Ana.".into(), Instant::now()).0.id;
     list.did(id, 3);
     list.ends(id, Ended::Asks("Which Ana?".into()));
+    list.untold();
     list
 }
 
@@ -60,6 +61,7 @@ fn an_answer_by_voice_ends_the_question_to_what_they_typed() {
     let (typed, _) = list.adds(By::Typed, What::Whole("write to Ana".into()));
     list.takes(typed, FIRST, Instant::now());
     list.ends(typed, Ended::Asks("Which Ana?".into()));
+    list.untold();
     list.hears(sentence(1, "My cousin."));
     assert_eq!(list.asks(), None);
     list.goes_whole("My cousin.".into(), Instant::now());

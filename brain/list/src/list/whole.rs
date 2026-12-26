@@ -36,7 +36,8 @@ impl List {
     }
 
     /// One entry for these words. It is the answer to what hands had asked them, with the
-    /// questions: what waited for that waits for this one now. Nothing goes back.
+    /// questions: what waited for that waits for this one now. Nothing goes back. While
+    /// they talked they saw no question, so it answers none that they were not told yet.
     pub(super) fn is_one_entry(&mut self, words: String, from: Vec<u64>) -> (Id, Vec<(Id, String)>, Vec<Event>) {
         // Before anything is answered.
         let is_theirs = |entry: &&Entry| match entry.by {
@@ -44,6 +45,7 @@ impl List {
             By::Typed => true,
             By::Program(_) => false,
         };
+        let is_seen = |entry: &&Entry| !self.untold.iter().any(|(id, _)| *id == entry.id);
         let waits: Vec<Id> = self
             .of_this_order()
             .filter(|entry| !has_asked(entry) && self.waits_for_an_answer(entry))
@@ -53,6 +55,7 @@ impl List {
             .entries
             .iter()
             .filter(is_theirs)
+            .filter(is_seen)
             .filter_map(|entry| match &entry.state {
                 State::Asks(question) => Some((entry.id, question.clone())),
                 _ => None,
@@ -67,7 +70,9 @@ impl List {
         }
         let id = self.push(By::Voice, What::Whole(words), State::Now, from);
         events.push(Event::Added(id));
-        self.comes_before(id, &waits);
+        if !asked.is_empty() {
+            self.comes_before(id, &waits);
+        }
         (id, asked, events)
     }
 
