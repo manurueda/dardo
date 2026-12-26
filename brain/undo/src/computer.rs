@@ -12,6 +12,13 @@ pub enum Look<S> {
     Silent,
 }
 
+impl<S: PartialEq> Look<S> {
+    /// Whether both say the same. Two that say nothing do not: nobody knows.
+    pub(crate) fn is(&self, other: &Look<S>) -> bool {
+        *self != Look::Silent && self == other
+    }
+}
+
 pub trait Computer {
     /// One of its things: this field, that window. Two are equal when they are the
     /// same one.

@@ -111,6 +111,8 @@ impl Session {
         wire.tell(ev::SESSION_CREATE, &plan.greeting());
         let screen = Rc::new(Screen::new(wire.clone(), devices.desk.clone()));
         let hands = devices.hands.clone();
+        // Its lines have the names of those of the session before it.
+        hands.keeps_nothing();
         let session = Session {
             wanted: Cell::new(plan.mode),
             app_questions: AppQuestions::new(devices.desk.clone()),
