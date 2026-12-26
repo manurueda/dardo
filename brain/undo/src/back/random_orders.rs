@@ -60,7 +60,11 @@ fn takes_back(story: &mut Story, lines: &[u8], said: &mut BTreeSet<String>) -> b
     for one in FIELDS.into_iter().chain(WINDOWS).filter(|one| !is_new(one)) {
         let ((who, state), is_ours) = story.stays(one, lines);
         let (now, had) = (story.says(one), had[one].as_str());
-        if now == GONE && had != GONE {
+        // What had gone with its window before stays gone.
+        if now == GONE && had == GONE {
+            continue;
+        }
+        if now == GONE {
             let is_free = match who {
                 Who::Nobody => true,
                 // They had put it back by hand, or nobody could know that they were there.

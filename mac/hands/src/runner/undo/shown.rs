@@ -20,7 +20,6 @@ pub struct Showing {
     /// number when it is there again. `None`: nobody can tell which window it is.
     pub number: Option<u32>,
     pub window: Same,
-    pub name: String,
     /// `None`: it names no tabs.
     pub tab: Option<TabOn>,
 }
@@ -34,7 +33,7 @@ pub struct TabOn {
     pub of: usize,
 }
 
-/// Another title says nothing: a page that loads changes it.
+/// Its title is not in it: a page that loads changes that.
 impl PartialEq for Showing {
     fn eq(&self, other: &Showing) -> bool {
         let numbers = self.number.zip(other.number);
@@ -118,7 +117,6 @@ impl Showing {
         Look::Is(Showing {
             number: number_of(runner, app, facts.area),
             window: Same(window),
-            name: facts.title,
             tab,
         })
     }

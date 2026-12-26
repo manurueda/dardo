@@ -8,9 +8,8 @@ use dardo_system::Process;
 use dardo_undo::Stays;
 
 use super::OnMac;
-use crate::order::Order;
 use crate::question::asks;
-use crate::runner::send::LOOK;
+use crate::runner::send::{FORWARD, LOOK, is_so_within};
 use crate::tabs::shown_by;
 
 /// For an app to put away what it has open.
@@ -33,24 +32,18 @@ impl OnMac<'_> {
         let until = Instant::now() + ENDS_WITHIN;
         while self.runner.is_running(app) {
             if !had_asked && self.asks_something(app) {
-                return Err(self.hears_a_no(app));
+                return Err(self.hears_no(app));
             }
             if Instant::now() >= until || !self.ticket.rest(LOOK) {
                 return Err(self.stays(Stays::DidNotWork));
             }
         }
+        // macOS calls the next one forward a moment later, and until then nobody is in front.
+        is_so_within(FORWARD, self.ticket, || self.runner.front().is_some());
         Ok(())
     }
 
     fn asks_something(&self, app: Process) -> bool {
         shown_by(&self.runner.desk.glance(app.pid)).is_some_and(|front| asks(&front))
-    }
-
-    /// It stays open then, as it is.
-    fn hears_a_no(&mut self, app: Process) -> Stays {
-        if let Some(scope) = self.only_in(app) {
-            let _ = self.runner.run(&Order::Cancel { any: false }, &scope, self.ticket);
-        }
-        self.stays(Stays::AppAsks)
     }
 }

@@ -123,9 +123,10 @@ fn the_no_is_for_that_app_alone() {
     world.desk.bring_forward(NOTES);
     let (theirs, their_no) = question();
     shows(&world.desk, NOTES, &theirs);
-    let (question, _) = question();
+    let (question, no) = question();
     once_asked(&world, move |desk| shows(desk, CHAT, &question));
     assert_eq!(quits(&mut world, chat), Err(Stays::AppAsks));
+    assert_eq!(no.done(), ["AXPress"], "from behind, too");
     assert!(their_no.done().is_empty() && world.sent.sent().is_empty());
 }
 
