@@ -131,7 +131,7 @@ impl Clock {
 /// "30 s", "10 min", "2 h".
 pub fn how_often(seconds: u32, language: Option<Written>) -> String {
     let clock = &texts(language).clock;
-    let whole = |unit: u32| (seconds % unit == 0).then(|| (seconds / unit).to_string());
+    let whole = |unit: u32| seconds.is_multiple_of(unit).then(|| (seconds / unit).to_string());
     if let Some(hours) = whole(3600) {
         clock.hours(&hours)
     } else if let Some(minutes) = whole(60) {
