@@ -22,6 +22,7 @@ pub mod language;
 pub mod limits;
 pub mod look;
 pub mod model;
+pub mod noted;
 pub mod online;
 pub mod phrases;
 pub mod price;
