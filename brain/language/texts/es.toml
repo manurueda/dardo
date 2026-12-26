@@ -1089,6 +1089,8 @@ they_stop_it = "siempre"
 at_once = "Ahora"
 # en: Stop
 stop = "Parar"
+# en: See it
+see = "Verlo"
 
 [asks]
 # en: Close this tab

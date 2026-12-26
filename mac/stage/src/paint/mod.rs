@@ -1,6 +1,7 @@
 //! What is on the screen, as layers. Here nothing is decided: the layers copy
 //! what the scene, the motion and the layout say.
 
+mod again;
 mod answers;
 mod asking;
 mod band;
@@ -60,10 +61,11 @@ mod typeset;
 mod underlined;
 mod words;
 
+pub(crate) use again::Again;
 pub(crate) use bar::Bar;
 #[cfg(any(test, feature = "testing"))]
 pub(crate) use bitmap::bitmap;
-pub(crate) use canvas::{Canvas, at_once, colour, cut, dye, locate, warm};
+pub(crate) use canvas::{Canvas, at_once, colour, cover, cut, dye, locate, warm};
 pub(crate) use cap::SIDE as CAP;
 pub(crate) use capped::Capped;
 pub(crate) use companion::Companion;

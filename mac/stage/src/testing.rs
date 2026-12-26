@@ -14,6 +14,7 @@ use objc2::rc::Retained;
 use objc2_core_foundation::CGRect;
 use objc2_quartz_core::CALayer;
 
+use crate::again::Again;
 use crate::answer::plain;
 use crate::board::Mark;
 use crate::choices::TextSize;
@@ -408,6 +409,10 @@ impl Shot {
             let place = |size: Size| taken.best(places(size, self.area, taken.list));
             let to_do = self.list(canvas, scene.to_do(now), words, whole, place, now);
             stands(&mut taken, to_do.as_ref().map(|(area, _)| *area));
+            let again = scene.again(now);
+            let again = again.map(|again| self.again(canvas, again, words, &taken, now));
+            let again_area = again.as_ref().map(|(area, _)| *area);
+            stands(&mut taken, again_area);
             let card = self.card(canvas, scene, &taken, now);
             drawings.show(scene, card.as_ref().map(|(number, area, _)| (*number, *area)), now);
             let hovered = drawings.at(self.pointer, now);
@@ -416,7 +421,7 @@ impl Shot {
             let cards = [&steps, &list, &to_do, &news].map(|list| list.as_ref().map(|(area, _)| *area));
             let cards = cards
                 .into_iter()
-                .chain([bar_area, card.as_ref().map(|(_, area, _)| *area)]);
+                .chain([bar_area, again_area, card.as_ref().map(|(_, area, _)| *area)]);
             let cards: Vec<Rect> = cards.flatten().collect();
             let copied = scene.copied.as_ref();
             let copied = copied.and_then(|new| paint::copied(canvas, &new.picture, self.area, &cards));
@@ -424,8 +429,9 @@ impl Shot {
             let small = small.filter(|_| copied.is_none()).into_iter().flatten();
             let lists = [steps, list, to_do, news].into_iter().flatten();
             let lists = lists.flat_map(|(_, list)| list);
-            // The bar is over what hangs from it.
+            // The bar is over what hangs from it, and what goes on by itself is under all of them.
             let lists = lists.chain(bar.map(|(_, bar)| bar));
+            let lists = again.map(|(_, again)| again).into_iter().chain(lists);
             let cards = small.chain(lists).chain(card.map(|(_, _, card)| card));
             for card in cards.chain(copied) {
                 desk.addSublayer(&card);
@@ -473,6 +479,25 @@ impl Shot {
         bar.show(&large.strip, moved(place, 0.0, -up), seen, now);
         let on = canvas.over(self.area);
         on.addSublayer(&bar.band.layer);
+        (place, on)
+    }
+
+    /// What goes on by itself: where it stands, and itself.
+    fn again(
+        &self,
+        canvas: Canvas,
+        again: &Again,
+        words: &Texts,
+        taken: &Taken,
+        now: Instant,
+    ) -> (Rect, Retained<CALayer>) {
+        let mut painted = paint::Again::new(canvas, again, words.repeats.see);
+        let place = taken.best(places(painted.band.size(), self.area, taken.list));
+        let place = place.expect("a display has corners");
+        let (at, seen) = again.seen(place, self.area, canvas.look, now);
+        painted.band.show(at, seen);
+        let on = canvas.over(self.area);
+        on.addSublayer(&painted.band.layer);
         (place, on)
     }
 

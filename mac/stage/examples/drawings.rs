@@ -117,6 +117,14 @@ mod pictures {
             }
         }
 
+        fn begins(&mut self, what: &str, app: Option<&str>) {
+            self.stage.begins(what, app, self.start);
+        }
+
+        fn found(&mut self, what: &str, app: Option<&str>) {
+            self.stage.found(what, app, self.start);
+        }
+
         /// They have closed the card of the agent's steps, or folded the list of a long request.
         fn closed(&mut self, parts: &[&str], done: usize) {
             self.stage.label(Label::Working, self.start);
@@ -671,6 +679,36 @@ mod pictures {
         "Comprar los billetes de tren",
         "Pedir cita para el DNI",
     ];
+    /// What goes on by itself, as it begins and once it has found something.
+    const AGAIN: [Story; 9] = [
+        ("again", 1000, &|world| world.begins(WHETHER, Some("Messages"))),
+        ("again-no-app", 1000, &|world| {
+            world.begins("Every 30 min: get up", None)
+        }),
+        ("again-goes", 2790, &|world| {
+            world.stage.goes_on_at(Some(Point::new(430.0, 12.0)));
+            world.begins(WHETHER, Some("Messages"));
+        }),
+        ("again-found", 1000, &|world| {
+            world.found("Ada has written", Some("Messages"))
+        }),
+        ("again-found-no-app", 1000, &|world| world.found("Get up", None)),
+        ("again-found-long", 1000, &|world| {
+            world.found("Ada has written, and asks whether Thursday is fine", Some("Messages"))
+        }),
+        ("again-found-largest", 1000, &|world| {
+            world.read_in(TextSize::ExtraLarge);
+            world.found("Ada has written", Some("Messages"));
+        }),
+        ("again-found-from-right", 1000, &|world| {
+            world.found("كتبت Ada", Some("Messages"))
+        }),
+        ("again-found-under-the-bar", 1000, &|world| {
+            world.plan(&LONG_PARTS, 4, TextSize::Standard);
+            world.found("Ada has written", Some("Messages"));
+        }),
+    ];
+    const WHETHER: &str = "Every 10 min: see whether Ada has written";
     const COPIED: [Story; 2] = [
         ("copied", 1000, &|world| world.copied()),
         ("copied-list", 1000, &|world| {
@@ -979,7 +1017,8 @@ mod pictures {
         ];
         let list = [asks.empty_trash, asks.send_mail, asks.delete_selected, asks.buy_it];
         let theirs = |world: &mut World| world.stage.to_do(&list.map(String::from), world.start);
-        let cards: [Story; 7] = [
+        let cards: [Story; 8] = [
+            ("found", 1000, &|world| world.found(asks.send_mail, Some("Mail"))),
             ("new", 1000, &|world| {
                 let new = &texts.whats_new;
                 let tries = [
@@ -1156,6 +1195,7 @@ mod pictures {
                 pointer: Point::new(600.0, 528.0),
                 ..pointed(&SMALL, large)
             },
+            read(&AGAIN, large),
             read(&crossed, Rect::new(0.0, 0.0, 440.0, 220.0)),
             Scenes {
                 scrolled: 90.0,

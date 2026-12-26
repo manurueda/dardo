@@ -773,6 +773,9 @@ they_stop_it = "I stop it"
 # Two buttons: once more at once, and never again.
 at_once = "Now"
 stop = "Stop"
+# It has found something, such as "Ada has written", and stands at the top of the screen with that. This button beside it opens
+# the app where they can see it.
+see = "See it"
 
 # What Dardo says before it does something, in one plain sentence, as somebody says it who is about to do it. Often it
 # only counts down to it, and this is all that they read. Where it has to wait for their yes, "asked" makes a question
