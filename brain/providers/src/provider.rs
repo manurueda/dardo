@@ -29,7 +29,7 @@ pub struct Provider {
     /// server. `None`: the usual one, behind the address, says all that they tell.
     pub list: Option<&'static str>,
     /// What their models have in `owned_by`. Several servers listen at the same place by
-    /// themselves, and this tells which one it is.
+    /// themselves, and this tells which one it is. Empty: they never sign.
     pub signs: &'static [&'static str],
 }
 

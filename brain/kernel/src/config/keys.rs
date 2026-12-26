@@ -376,7 +376,8 @@ mod tests {
     /// "no Gemini API key" and never "no gemini API key".
     #[test]
     fn every_key_is_somebodys() {
-        for vendor in usual_variables().keys() {
+        // One company writes itself in small letters.
+        for vendor in usual_variables().keys().filter(|vendor| *vendor != "evroc") {
             assert_ne!(whose_key(vendor), vendor);
         }
     }
