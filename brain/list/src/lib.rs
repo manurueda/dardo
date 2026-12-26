@@ -7,9 +7,13 @@
 //! each thing that follows. What it says can be taken back may begin while they
 //! still talk. Everything else waits until they have finished, and that is
 //! decided in one place: [`List::has_finished`].
+//!
+//! The rules are those of the [`List`], which waits for nobody. A session has one
+//! [`Keeper`] of it, where everybody waits.
 
 mod entry;
 mod event;
+mod keeper;
 mod line;
 mod list;
 mod quest;
@@ -18,6 +22,7 @@ mod work;
 
 pub use entry::{By, Entry, Hand, Hold, Id, State, What};
 pub use event::Event;
+pub use keeper::{Keeper, Question};
 pub use line::{Line, Part, Step};
 pub use list::{Asked, Helpers, List, Which};
 pub use quest::{Finding, Material, NoScouts, Place, Quest, Scouts, Within};
