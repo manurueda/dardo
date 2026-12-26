@@ -1,11 +1,9 @@
 //! An app in its ring, as in the menu bar and in the glass that opens from there.
 
-use std::cell::RefCell;
-use std::collections::BTreeMap;
-
+use dardo_system::icon_of;
 use objc2::rc::Retained;
-use objc2_app_kit::{NSBezierPath, NSImage, NSWindingRule, NSWorkspace};
-use objc2_foundation::{NSPoint, NSRect, NSString};
+use objc2_app_kit::{NSBezierPath, NSWindingRule};
+use objc2_foundation::{NSPoint, NSRect};
 
 use super::icon;
 use super::look::{INK, lit};
@@ -32,7 +30,7 @@ pub fn draw(round: &Round, whole: NSRect) {
     if share > 0.0 {
         blend_over(&arc(ring, from, share), ring, &lit()[..3], 90.0);
     }
-    match round.app.as_deref().and_then(picture) {
+    match round.app.as_deref().and_then(icon_of) {
         Some(app) => app.drawInRect(in_the_middle(ring, APP)),
         None => fill(&icon::body(in_the_middle(ring, DART)), INK),
     }
@@ -69,36 +67,6 @@ fn arc(ring: NSRect, from: f64, share: f64) -> Retained<NSBezierPath> {
     goes(on_the_line(begins), LINE / 2.0, begins + 180.0, begins + 360.0, false);
     path.closePath();
     path
-}
-
-/// As macOS shows the app everywhere. `None`: there is none of that name here.
-fn picture(app: &str) -> Option<Retained<NSImage>> {
-    thread_local! {
-        /// It is drawn many times, and looked for once.
-        static FOUND: RefCell<BTreeMap<String, Retained<NSImage>>> = const { RefCell::new(BTreeMap::new()) };
-    }
-    let known = FOUND.with_borrow(|found| found.get(app).cloned());
-    known.or_else(|| {
-        let new = look_for(app)?;
-        FOUND.with_borrow_mut(|found| found.insert(app.to_owned(), new.clone()));
-        Some(new)
-    })
-}
-
-fn look_for(app: &str) -> Option<Retained<NSImage>> {
-    let mac = NSWorkspace::sharedWorkspace();
-    let name = NSString::from_str(app);
-    // In their language it is called so only while it runs.
-    let running = mac.runningApplications();
-    let its = running
-        .iter()
-        .find(|one| one.localizedName().is_some_and(|its| *its == *name));
-    its.and_then(|its| its.icon()).or_else(|| {
-        // What came in its place wants the name that programs have for it.
-        #[allow(deprecated)]
-        let path = mac.fullPathForApplication(&name)?;
-        Some(mac.iconForFile(&path))
-    })
 }
 
 #[cfg(test)]
