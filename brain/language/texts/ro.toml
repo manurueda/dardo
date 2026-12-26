@@ -1005,6 +1005,21 @@ close = "Închideți lista"
 # en: Show my list in the corner
 in_corner = "Afișați lista mea în colț"
 
+# en: {count} done
+several.one = "Gata: {count}"
+# en: {count} done
+several.few = "Gata: {count}"
+# en: {count} done
+several.other = "Gata: {count}"
+# en: Finished: {done} of {all} done
+over = "Încheiat: {done} din {all} gata"
+# en: Waits for your yes
+waits = "Așteaptă acordul dvs."
+# en: Waits for your answer
+asks = "Așteaptă răspunsul dvs."
+# en: Stopped: say “go on”
+stopped = "Oprit: spuneți „go on”"
+
 [clock]
 # en: Today
 today = "Astăzi"
@@ -1631,6 +1646,15 @@ marked_done = "Gata"
 marked_goes_on = "În curs"
 # en: Not done
 marked_not_done = "Nefăcut"
+
+# en: {count} step
+steps.one = "{count} pas"
+# en: {count} steps
+steps.few = "{count} pași"
+# en: {count} steps
+steps.other = "{count} de pași"
+# en: waits for you
+waits_for_you = "vă așteaptă"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

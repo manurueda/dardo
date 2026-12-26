@@ -1018,6 +1018,23 @@ close = "Zapri seznam"
 # en: Show my list in the corner
 in_corner = "Prikaži moj seznam v kotu"
 
+# en: {count} done
+several.one = "Končano: {count}"
+# en: {count} done
+several.two = "Končano: {count}"
+# en: {count} done
+several.few = "Končano: {count}"
+# en: {count} done
+several.other = "Končano: {count}"
+# en: Finished: {done} of {all} done
+over = "Konec: končano {done} od {all}"
+# en: Waits for your yes
+waits = "Čaka na vaš da"
+# en: Waits for your answer
+asks = "Čaka na vaš odgovor"
+# en: Stopped: say “go on”
+stopped = "Ustavljeno: recite »go on«"
+
 [clock]
 # en: Today
 today = "Danes"
@@ -1666,6 +1683,17 @@ marked_done = "Končano"
 marked_goes_on = "V teku"
 # en: Not done
 marked_not_done = "Ni končano"
+
+# en: {count} step
+steps.one = "{count} korak"
+# en: {count} steps
+steps.two = "{count} koraka"
+# en: {count} steps
+steps.few = "{count} koraki"
+# en: {count} steps
+steps.other = "{count} korakov"
+# en: waits for you
+waits_for_you = "čaka na vas"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

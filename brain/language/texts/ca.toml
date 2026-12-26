@@ -992,6 +992,19 @@ close = "Tanca la llista"
 # en: Show my list in the corner
 in_corner = "Mostra la meva llista a la cantonada"
 
+# en: {count} done
+several.one = "{count} fet"
+# en: {count} done
+several.other = "{count} fets"
+# en: Finished: {done} of {all} done
+over = "Fet: {done} de {all}"
+# en: Waits for your yes
+waits = "Espera el teu sí"
+# en: Waits for your answer
+asks = "Espera la teva resposta"
+# en: Stopped: say “go on”
+stopped = "Aturat: digues «sigue»"
+
 [clock]
 # en: Today
 today = "Avui"
@@ -1612,6 +1625,13 @@ marked_done = "Fet"
 marked_goes_on = "En curs"
 # en: Not done
 marked_not_done = "Sense fer"
+
+# en: {count} step
+steps.one = "{count} pas"
+# en: {count} steps
+steps.other = "{count} passos"
+# en: waits for you
+waits_for_you = "espera el teu sí"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

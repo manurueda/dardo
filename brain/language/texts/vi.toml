@@ -977,6 +977,17 @@ close = "Đóng danh sách"
 # en: Show my list in the corner
 in_corner = "Hiện danh sách của tôi ở góc màn hình"
 
+# en: {count} done
+several.other = "Xong {count}"
+# en: Finished: {done} of {all} done
+over = "Kết thúc: xong {done} trên {all}"
+# en: Waits for your yes
+waits = "Chờ bạn đồng ý"
+# en: Waits for your answer
+asks = "Chờ bạn trả lời"
+# en: Stopped: say “go on”
+stopped = "Đã dừng: nói “tiếp tục”"
+
 [clock]
 # en: Today
 today = "Hôm nay"
@@ -1559,6 +1570,11 @@ marked_done = "Đã xong"
 marked_goes_on = "Đang làm"
 # en: Not done
 marked_not_done = "Chưa làm"
+
+# en: {count} steps
+steps.other = "{count} bước"
+# en: waits for you
+waits_for_you = "chờ bạn"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

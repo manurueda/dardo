@@ -993,6 +993,19 @@ close = "ಪಟ್ಟಿಯನ್ನು ಮುಚ್ಚಿ"
 # en: Show my list in the corner
 in_corner = "ನನ್ನ ಪಟ್ಟಿಯನ್ನು ಮೂಲೆಯಲ್ಲಿ ತೋರಿಸಿ"
 
+# en: {count} done
+several.one = "{count} ಆಯಿತು"
+# en: {count} done
+several.other = "{count} ಆಯಿತು"
+# en: Finished: {done} of {all} done
+over = "ಮುಗಿದಿದೆ: {all} ರಲ್ಲಿ {done} ಆಯಿತು"
+# en: Waits for your yes
+waits = "ನಿಮ್ಮ ಒಪ್ಪಿಗೆಗೆ ಕಾಯುತ್ತಿದೆ"
+# en: Waits for your answer
+asks = "ನಿಮ್ಮ ಉತ್ತರಕ್ಕೆ ಕಾಯುತ್ತಿದೆ"
+# en: Stopped: say “go on”
+stopped = "ನಿಂತಿದೆ: “go on” ಎನ್ನಿ"
+
 [clock]
 # en: Today
 today = "ಇಂದು"
@@ -1597,6 +1610,13 @@ marked_done = "ಮುಗಿಯಿತು"
 marked_goes_on = "ನಡೆಯುತ್ತಿದೆ"
 # en: Not done
 marked_not_done = "ಮಾಡಿಲ್ಲ"
+
+# en: {count} step
+steps.one = "{count} ಹಂತಗಳು"
+# en: {count} steps
+steps.other = "{count} ಹಂತಗಳು"
+# en: waits for you
+waits_for_you = "ನಿಮಗಾಗಿ ಕಾಯುತ್ತಿದೆ"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

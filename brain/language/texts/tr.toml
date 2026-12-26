@@ -992,6 +992,19 @@ close = "Listeyi kapat"
 # en: Show my list in the corner
 in_corner = "Listemi köşede göster"
 
+# en: {count} done
+several.one = "{count} tamam"
+# en: {count} done
+several.other = "{count} tamam"
+# en: Finished: {done} of {all} done
+over = "Bitti: {all} adımdan {done} tamam"
+# en: Waits for your yes
+waits = "Onayınızı bekliyor"
+# en: Waits for your answer
+asks = "Yanıtınızı bekliyor"
+# en: Stopped: say “go on”
+stopped = "Durdu: “go on” deyin"
+
 [clock]
 # en: Today
 today = "Bugün"
@@ -1596,6 +1609,13 @@ marked_done = "Yapıldı"
 marked_goes_on = "Sürüyor"
 # en: Not done
 marked_not_done = "Yapılmadı"
+
+# en: {count} step
+steps.one = "{count} adım"
+# en: {count} steps
+steps.other = "{count} adım"
+# en: waits for you
+waits_for_you = "sizi bekliyor"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

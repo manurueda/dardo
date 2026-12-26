@@ -1005,6 +1005,21 @@ close = "Zamknij listę"
 # en: Show my list in the corner
 in_corner = "Pokazuj moją listę w rogu"
 
+# en: {count} done
+several.one = "Zrobione: {count}"
+# en: {count} done
+several.few = "Zrobione: {count}"
+# en: {count} done
+several.other = "Zrobione: {count}"
+# en: Finished: {done} of {all} done
+over = "Koniec: zrobione {done} z {all}"
+# en: Waits for your yes
+waits = "Czeka na Twoje „tak”"
+# en: Waits for your answer
+asks = "Czeka na odpowiedź"
+# en: Stopped: say “go on”
+stopped = "Zatrzymane: powiedz „dalej”"
+
 [clock]
 # en: Today
 today = "Dziś"
@@ -1631,6 +1646,15 @@ marked_done = "Zrobione"
 marked_goes_on = "W toku"
 # en: Not done
 marked_not_done = "Niezrobione"
+
+# en: {count} step
+steps.one = "{count} krok"
+# en: {count} steps
+steps.few = "{count} kroki"
+# en: {count} steps
+steps.other = "{count} kroków"
+# en: waits for you
+waits_for_you = "czeka na Ciebie"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

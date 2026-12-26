@@ -993,6 +993,19 @@ close = "Lukk listen"
 # en: Show my list in the corner
 in_corner = "Vis listen min i hjørnet"
 
+# en: {count} done
+several.one = "{count} gjort"
+# en: {count} done
+several.other = "{count} gjort"
+# en: Finished: {done} of {all} done
+over = "Ferdig: {done} av {all} gjort"
+# en: Waits for your yes
+waits = "Venter på ditt ja"
+# en: Waits for your answer
+asks = "Venter på svaret ditt"
+# en: Stopped: say “go on”
+stopped = "Stoppet: si «go on»"
+
 [clock]
 # en: Today
 today = "I dag"
@@ -1597,6 +1610,13 @@ marked_done = "Ferdig"
 marked_goes_on = "I gang"
 # en: Not done
 marked_not_done = "Ikke gjort"
+
+# en: {count} step
+steps.one = "{count} trinn"
+# en: {count} steps
+steps.other = "{count} trinn"
+# en: waits for you
+waits_for_you = "venter på deg"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

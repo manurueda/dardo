@@ -977,6 +977,17 @@ close = "リストを閉じる"
 # en: Show my list in the corner
 in_corner = "画面の隅に自分のリストを出す"
 
+# en: {count} done
+several.other = "{count}件完了"
+# en: Finished: {done} of {all} done
+over = "終了：{all}件中{done}件完了"
+# en: Waits for your yes
+waits = "承認を待っています"
+# en: Waits for your answer
+asks = "返事を待っています"
+# en: Stopped: say “go on”
+stopped = "停止中：「続けて」でどうぞ"
+
 [clock]
 # en: Today
 today = "今日"
@@ -1559,6 +1570,11 @@ marked_done = "完了"
 marked_goes_on = "進行中"
 # en: Not done
 marked_not_done = "未完了"
+
+# en: {count} steps
+steps.other = "{count}ステップ"
+# en: waits for you
+waits_for_you = "承認待ち"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

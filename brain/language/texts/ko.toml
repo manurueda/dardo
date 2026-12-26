@@ -977,6 +977,17 @@ close = "목록 닫기"
 # en: Show my list in the corner
 in_corner = "화면 구석에 내 목록 표시"
 
+# en: {count} done
+several.other = "{count}개 완료"
+# en: Finished: {done} of {all} done
+over = "끝: {all}개 중 {done}개 완료"
+# en: Waits for your yes
+waits = "승인을 기다려요"
+# en: Waits for your answer
+asks = "답을 기다려요"
+# en: Stopped: say “go on”
+stopped = "멈춤: “계속”이라고 말하세요"
+
 [clock]
 # en: Today
 today = "오늘"
@@ -1559,6 +1570,11 @@ marked_done = "완료"
 marked_goes_on = "진행 중"
 # en: Not done
 marked_not_done = "못 끝냄"
+
+# en: {count} steps
+steps.other = "{count}단계"
+# en: waits for you
+waits_for_you = "승인을 기다려요"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

@@ -992,6 +992,19 @@ close = "பட்டியலை மூடு"
 # en: Show my list in the corner
 in_corner = "என் பட்டியலை மூலையில் காட்டு"
 
+# en: {count} done
+several.one = "{count} முடிந்தன"
+# en: {count} done
+several.other = "{count} முடிந்தன"
+# en: Finished: {done} of {all} done
+over = "முடிந்தது: {all}-இல் {done} முடிந்தன"
+# en: Waits for your yes
+waits = "உங்கள் சம்மதத்துக்குக் காத்திருக்கிறது"
+# en: Waits for your answer
+asks = "உங்கள் பதிலுக்குக் காத்திருக்கிறது"
+# en: Stopped: say “go on”
+stopped = "நின்றுள்ளது: “go on” எனுங்கள்"
+
 [clock]
 # en: Today
 today = "இன்று"
@@ -1596,6 +1609,13 @@ marked_done = "முடிந்தது"
 marked_goes_on = "நடக்கிறது"
 # en: Not done
 marked_not_done = "செய்யப்படவில்லை"
+
+# en: {count} step
+steps.one = "{count} படிகள்"
+# en: {count} steps
+steps.other = "{count} படிகள்"
+# en: waits for you
+waits_for_you = "உங்களுக்காகக் காத்திருக்கிறது"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

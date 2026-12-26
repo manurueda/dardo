@@ -1005,6 +1005,21 @@ close = "Zavřít seznam"
 # en: Show my list in the corner
 in_corner = "Zobrazit můj seznam v rohu"
 
+# en: {count} done
+several.one = "Hotovo: {count}"
+# en: {count} done
+several.few = "Hotovo: {count}"
+# en: {count} done
+several.other = "Hotovo: {count}"
+# en: Finished: {done} of {all} done
+over = "Konec: hotovo {done} z {all}"
+# en: Waits for your yes
+waits = "Čeká na vaše ano"
+# en: Waits for your answer
+asks = "Čeká na vaši odpověď"
+# en: Stopped: say “go on”
+stopped = "Zastaveno: řekněte „go on“"
+
 [clock]
 # en: Today
 today = "Dnes"
@@ -1631,6 +1646,15 @@ marked_done = "Hotovo"
 marked_goes_on = "Probíhá"
 # en: Not done
 marked_not_done = "Nehotovo"
+
+# en: {count} step
+steps.one = "{count} krok"
+# en: {count} steps
+steps.few = "{count} kroky"
+# en: {count} steps
+steps.other = "{count} kroků"
+# en: waits for you
+waits_for_you = "čeká na vás"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

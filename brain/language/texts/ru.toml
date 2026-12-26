@@ -1005,6 +1005,21 @@ close = "Закрыть список"
 # en: Show my list in the corner
 in_corner = "Показывать мой список в углу экрана"
 
+# en: {count} done
+several.one = "Готово: {count}"
+# en: {count} done
+several.few = "Готово: {count}"
+# en: {count} done
+several.other = "Готово: {count}"
+# en: Finished: {done} of {all} done
+over = "Конец: готово {done} из {all}"
+# en: Waits for your yes
+waits = "Ждет вашего «да»"
+# en: Waits for your answer
+asks = "Ждет вашего ответа"
+# en: Stopped: say “go on”
+stopped = "Остановлено: скажите «go on»"
+
 [clock]
 # en: Today
 today = "Сегодня"
@@ -1631,6 +1646,15 @@ marked_done = "Готово"
 marked_goes_on = "Выполняется"
 # en: Not done
 marked_not_done = "Не сделано"
+
+# en: {count} step
+steps.one = "{count} шаг"
+# en: {count} steps
+steps.few = "{count} шага"
+# en: {count} steps
+steps.other = "{count} шагов"
+# en: waits for you
+waits_for_you = "ждет вас"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

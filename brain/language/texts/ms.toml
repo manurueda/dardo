@@ -977,6 +977,17 @@ close = "Tutup senarai"
 # en: Show my list in the corner
 in_corner = "Tunjukkan senarai saya di sudut skrin"
 
+# en: {count} done
+several.other = "{count} selesai"
+# en: Finished: {done} of {all} done
+over = "Tamat: {done} daripada {all} selesai"
+# en: Waits for your yes
+waits = "Menunggu persetujuan anda"
+# en: Waits for your answer
+asks = "Menunggu jawapan anda"
+# en: Stopped: say “go on”
+stopped = "Berhenti: sebut “go on”"
+
 [clock]
 # en: Today
 today = "Hari ini"
@@ -1559,6 +1570,11 @@ marked_done = "Selesai"
 marked_goes_on = "Sedang dibuat"
 # en: Not done
 marked_not_done = "Tidak selesai"
+
+# en: {count} steps
+steps.other = "{count} langkah"
+# en: waits for you
+waits_for_you = "menunggu anda"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

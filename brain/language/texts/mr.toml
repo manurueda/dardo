@@ -992,6 +992,19 @@ close = "यादी बंद करा"
 # en: Show my list in the corner
 in_corner = "माझी यादी कोपऱ्यात दाखवा"
 
+# en: {count} done
+several.one = "{count} झाले"
+# en: {count} done
+several.other = "{count} झाले"
+# en: Finished: {done} of {all} done
+over = "पूर्ण: {all} पैकी {done} झाले"
+# en: Waits for your yes
+waits = "तुमच्या होची वाट पाहतो"
+# en: Waits for your answer
+asks = "तुमच्या उत्तराची वाट पाहतो"
+# en: Stopped: say “go on”
+stopped = "थांबले: “go on” म्हणा"
+
 [clock]
 # en: Today
 today = "आज"
@@ -1596,6 +1609,13 @@ marked_done = "झाले"
 marked_goes_on = "सुरू आहे"
 # en: Not done
 marked_not_done = "झाले नाही"
+
+# en: {count} step
+steps.one = "{count} टप्पे"
+# en: {count} steps
+steps.other = "{count} टप्पे"
+# en: waits for you
+waits_for_you = "तुमची वाट पाहतो"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

@@ -992,6 +992,19 @@ close = "A lista bezárása"
 # en: Show my list in the corner
 in_corner = "A saját listám megjelenítése a sarokban"
 
+# en: {count} done
+several.one = "{count} kész"
+# en: {count} done
+several.other = "{count} kész"
+# en: Finished: {done} of {all} done
+over = "Vége: {done}/{all} kész"
+# en: Waits for your yes
+waits = "Az igenjére vár"
+# en: Waits for your answer
+asks = "A válaszára vár"
+# en: Stopped: say “go on”
+stopped = "Leállt: mondja: „go on”"
+
 [clock]
 # en: Today
 today = "Ma"
@@ -1596,6 +1609,13 @@ marked_done = "Kész"
 marked_goes_on = "Folyamatban"
 # en: Not done
 marked_not_done = "Nincs kész"
+
+# en: {count} step
+steps.one = "{count} lépés"
+# en: {count} steps
+steps.other = "{count} lépés"
+# en: waits for you
+waits_for_you = "Önre vár"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

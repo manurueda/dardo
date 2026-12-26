@@ -1044,6 +1044,27 @@ close = "إغلاق القائمة"
 # en: Show my list in the corner
 in_corner = "إظهار قائمتي في زاوية الشاشة"
 
+# en: {count} done
+several.zero = "{count} تم"
+# en: {count} done
+several.one = "{count} تم"
+# en: {count} done
+several.two = "{count} تم"
+# en: {count} done
+several.few = "{count} تم"
+# en: {count} done
+several.many = "{count} تم"
+# en: {count} done
+several.other = "{count} تم"
+# en: Finished: {done} of {all} done
+over = "انتهى: تم {done} من {all}"
+# en: Waits for your yes
+waits = "بانتظار موافقتك"
+# en: Waits for your answer
+asks = "بانتظار ردّك"
+# en: Stopped: say “go on”
+stopped = "متوقف: قل «استمر»"
+
 [clock]
 # en: Today
 today = "اليوم"
@@ -1736,6 +1757,21 @@ marked_done = "تم"
 marked_goes_on = "قيد التنفيذ"
 # en: Not done
 marked_not_done = "لم يتم"
+
+# en: {count} steps
+steps.zero = "{count} خطوة"
+# en: {count} step
+steps.one = "خطوة واحدة ({count})"
+# en: {count} steps
+steps.two = "خطوتان ({count})"
+# en: {count} steps
+steps.few = "{count} خطوات"
+# en: {count} steps
+steps.many = "{count} خطوة"
+# en: {count} steps
+steps.other = "{count} خطوة"
+# en: waits for you
+waits_for_you = "بانتظار موافقتك"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

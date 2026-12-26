@@ -995,6 +995,19 @@ close = "فہرست بند کریں"
 # en: Show my list in the corner
 in_corner = "میری فہرست کونے میں دکھائے"
 
+# en: {count} done
+several.one = "{count} ہو گئے"
+# en: {count} done
+several.other = "{count} ہو گئے"
+# en: Finished: {done} of {all} done
+over = "ختم: {all} میں سے {done} ہوئے"
+# en: Waits for your yes
+waits = "آپ کی ہاں کا انتظار ہے"
+# en: Waits for your answer
+asks = "آپ کے جواب کا انتظار ہے"
+# en: Stopped: say “go on”
+stopped = "رکا ہوا ہے: ”go on“ کہیں"
+
 [clock]
 # en: Today
 today = "آج"
@@ -1599,6 +1612,13 @@ marked_done = "ہو گیا"
 marked_goes_on = "جاری ہے"
 # en: Not done
 marked_not_done = "نہیں ہوا"
+
+# en: {count} step
+steps.one = "{count} مراحل"
+# en: {count} steps
+steps.other = "{count} مراحل"
+# en: waits for you
+waits_for_you = "آپ کا انتظار ہے"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

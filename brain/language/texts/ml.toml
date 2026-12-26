@@ -992,6 +992,19 @@ close = "ലിസ്റ്റ് അടയ്ക്കുക"
 # en: Show my list in the corner
 in_corner = "എന്റെ ലിസ്റ്റ് സ്ക്രീനിന്റെ മൂലയിൽ കാണിക്കുക"
 
+# en: {count} done
+several.one = "{count} എണ്ണം കഴിഞ്ഞു"
+# en: {count} done
+several.other = "{count} എണ്ണം കഴിഞ്ഞു"
+# en: Finished: {done} of {all} done
+over = "തീർന്നു: {all}-ൽ {done} കഴിഞ്ഞു"
+# en: Waits for your yes
+waits = "നിങ്ങളുടെ സമ്മതം കാക്കുന്നു"
+# en: Waits for your answer
+asks = "നിങ്ങളുടെ മറുപടി കാക്കുന്നു"
+# en: Stopped: say “go on”
+stopped = "നിർത്തി: “go on” എന്നു പറയൂ"
+
 [clock]
 # en: Today
 today = "ഇന്ന്"
@@ -1596,6 +1609,13 @@ marked_done = "പൂർത്തിയായി"
 marked_goes_on = "നടക്കുന്നു"
 # en: Not done
 marked_not_done = "ചെയ്തിട്ടില്ല"
+
+# en: {count} step
+steps.one = "{count} ഘട്ടം"
+# en: {count} steps
+steps.other = "{count} ഘട്ടം"
+# en: waits for you
+waits_for_you = "നിങ്ങളെ കാക്കുന്നു"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

@@ -1008,6 +1008,21 @@ close = "סגירת הרשימה"
 # en: Show my list in the corner
 in_corner = "הצגת הרשימה שלי בפינה"
 
+# en: {count} done
+several.one = "{count} בוצעו"
+# en: {count} done
+several.two = "{count} בוצעו"
+# en: {count} done
+several.other = "{count} בוצעו"
+# en: Finished: {done} of {all} done
+over = "הסתיים: {done} מתוך {all} בוצעו"
+# en: Waits for your yes
+waits = "מחכה לאישור שלך"
+# en: Waits for your answer
+asks = "מחכה לתשובה שלך"
+# en: Stopped: say “go on”
+stopped = "נעצר: אפשר לומר ״go on״"
+
 [clock]
 # en: Today
 today = "היום"
@@ -1634,6 +1649,15 @@ marked_done = "בוצע"
 marked_goes_on = "בתהליך"
 # en: Not done
 marked_not_done = "לא בוצע"
+
+# en: {count} step
+steps.one = "שלב אחד ({count})"
+# en: {count} steps
+steps.two = "{count} שלבים"
+# en: {count} steps
+steps.other = "{count} שלבים"
+# en: waits for you
+waits_for_you = "מחכה לך"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

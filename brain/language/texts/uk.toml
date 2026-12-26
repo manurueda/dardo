@@ -1005,6 +1005,21 @@ close = "Закрити список"
 # en: Show my list in the corner
 in_corner = "Показувати мій список у кутку екрана"
 
+# en: {count} done
+several.one = "Готово: {count}"
+# en: {count} done
+several.few = "Готово: {count}"
+# en: {count} done
+several.other = "Готово: {count}"
+# en: Finished: {done} of {all} done
+over = "Кінець: готово {done} з {all}"
+# en: Waits for your yes
+waits = "Чекає на ваше «так»"
+# en: Waits for your answer
+asks = "Чекає на відповідь"
+# en: Stopped: say “go on”
+stopped = "Зупинено: скажіть «go on»"
+
 [clock]
 # en: Today
 today = "Сьогодні"
@@ -1631,6 +1646,15 @@ marked_done = "Готово"
 marked_goes_on = "Виконується"
 # en: Not done
 marked_not_done = "Не зроблено"
+
+# en: {count} step
+steps.one = "{count} крок"
+# en: {count} steps
+steps.few = "{count} кроки"
+# en: {count} steps
+steps.other = "{count} кроків"
+# en: waits for you
+waits_for_you = "чекає на вас"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

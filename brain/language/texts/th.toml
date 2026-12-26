@@ -977,6 +977,17 @@ close = "ปิดรายการ"
 # en: Show my list in the corner
 in_corner = "แสดงรายการของฉันที่มุมหน้าจอ"
 
+# en: {count} done
+several.other = "เสร็จ {count} อย่าง"
+# en: Finished: {done} of {all} done
+over = "จบแล้ว: เสร็จ {done} จาก {all}"
+# en: Waits for your yes
+waits = "รอคุณตอบตกลง"
+# en: Waits for your answer
+asks = "รอคำตอบจากคุณ"
+# en: Stopped: say “go on”
+stopped = "หยุดอยู่: พูดว่า “go on”"
+
 [clock]
 # en: Today
 today = "วันนี้"
@@ -1559,6 +1570,11 @@ marked_done = "เสร็จแล้ว"
 marked_goes_on = "กำลังทำ"
 # en: Not done
 marked_not_done = "ยังไม่เสร็จ"
+
+# en: {count} steps
+steps.other = "{count} ขั้นตอน"
+# en: waits for you
+waits_for_you = "รอคุณ"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

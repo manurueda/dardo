@@ -992,6 +992,19 @@ close = "Sluit de lijst"
 # en: Show my list in the corner
 in_corner = "Toon mijn lijst in de hoek"
 
+# en: {count} done
+several.one = "{count} klaar"
+# en: {count} done
+several.other = "{count} klaar"
+# en: Finished: {done} of {all} done
+over = "Klaar: {done} van {all} gedaan"
+# en: Waits for your yes
+waits = "Wacht op je ja"
+# en: Waits for your answer
+asks = "Wacht op je antwoord"
+# en: Stopped: say “go on”
+stopped = "Gestopt: zeg ‘ga door’"
+
 [clock]
 # en: Today
 today = "Vandaag"
@@ -1596,6 +1609,13 @@ marked_done = "Klaar"
 marked_goes_on = "Bezig"
 # en: Not done
 marked_not_done = "Niet gedaan"
+
+# en: {count} step
+steps.one = "{count} stap"
+# en: {count} steps
+steps.other = "{count} stappen"
+# en: waits for you
+waits_for_you = "wacht op jou"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

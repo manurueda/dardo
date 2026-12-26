@@ -979,6 +979,17 @@ close = "关闭清单"
 # en: Show my list in the corner
 in_corner = "在屏幕一角显示我的清单"
 
+# en: {count} done
+several.other = "完成 {count} 项"
+# en: Finished: {done} of {all} done
+over = "结束：{all} 项中完成 {done} 项"
+# en: Waits for your yes
+waits = "等你同意"
+# en: Waits for your answer
+asks = "等你回答"
+# en: Stopped: say “go on”
+stopped = "已停下：说“继续”"
+
 [clock]
 # en: Today
 today = "今天"
@@ -1561,6 +1572,11 @@ marked_done = "已完成"
 marked_goes_on = "进行中"
 # en: Not done
 marked_not_done = "未完成"
+
+# en: {count} steps
+steps.other = "{count} 个步骤"
+# en: waits for you
+waits_for_you = "等你同意"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

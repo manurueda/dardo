@@ -992,6 +992,19 @@ close = "યાદી બંધ કરો"
 # en: Show my list in the corner
 in_corner = "મારી યાદી ખૂણામાં બતાવો"
 
+# en: {count} done
+several.one = "{count} થયાં"
+# en: {count} done
+several.other = "{count} થયાં"
+# en: Finished: {done} of {all} done
+over = "પૂરું: {all}માંથી {done} થયાં"
+# en: Waits for your yes
+waits = "તમારી હા ની રાહ જુએ છે"
+# en: Waits for your answer
+asks = "તમારા જવાબની રાહ જુએ છે"
+# en: Stopped: say “go on”
+stopped = "અટકેલું: “go on” કહો"
+
 [clock]
 # en: Today
 today = "આજે"
@@ -1596,6 +1609,13 @@ marked_done = "થઈ ગયું"
 marked_goes_on = "ચાલુ છે"
 # en: Not done
 marked_not_done = "થયું નથી"
+
+# en: {count} step
+steps.one = "{count} પગલાં"
+# en: {count} steps
+steps.other = "{count} પગલાં"
+# en: waits for you
+waits_for_you = "તમારી રાહ જુએ છે"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

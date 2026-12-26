@@ -992,6 +992,19 @@ close = "Sulje lista"
 # en: Show my list in the corner
 in_corner = "Näytä listani näytön kulmassa"
 
+# en: {count} done
+several.one = "{count} valmis"
+# en: {count} done
+several.other = "{count} valmis"
+# en: Finished: {done} of {all} done
+over = "Loppu: {done}/{all} valmiina"
+# en: Waits for your yes
+waits = "Odottaa lupaasi"
+# en: Waits for your answer
+asks = "Odottaa vastaustasi"
+# en: Stopped: say “go on”
+stopped = "Pysäytetty: sano ”go on”"
+
 [clock]
 # en: Today
 today = "Tänään"
@@ -1596,6 +1609,13 @@ marked_done = "Valmis"
 marked_goes_on = "Meneillään"
 # en: Not done
 marked_not_done = "Tekemättä"
+
+# en: {count} step
+steps.one = "{count} vaihe"
+# en: {count} steps
+steps.other = "{count} vaihetta"
+# en: waits for you
+waits_for_you = "odottaa sinua"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

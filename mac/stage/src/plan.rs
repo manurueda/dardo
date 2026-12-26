@@ -1448,7 +1448,10 @@ mod tests {
         let mut world = World::new();
         assert_eq!(strip(&world, 1.0).0, "Find it", "nobody has said what it is about");
         world.plan.name("Closing the shop");
-        assert_eq!(strip(&world, 1.0), ("Closing the shop".into(), Sign::Dart, State::Works));
+        assert_eq!(
+            strip(&world, 1.0),
+            ("Closing the shop".into(), Sign::Dart, State::Works)
+        );
         assert_eq!(strip(&world, 1.86).0, "Find it", "it folds by itself");
         world.plan.open(world.at(3.0));
         assert_eq!(strip(&world, LATER).0, "Closing the shop");

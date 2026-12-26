@@ -992,6 +992,19 @@ close = "लिस्ट बंद करें"
 # en: Show my list in the corner
 in_corner = "मेरी लिस्ट कोने में दिखाएँ"
 
+# en: {count} done
+several.one = "{count} हो गए"
+# en: {count} done
+several.other = "{count} हो गए"
+# en: Finished: {done} of {all} done
+over = "पूरा: {all} में से {done} हुए"
+# en: Waits for your yes
+waits = "आपकी हाँ का इंतज़ार है"
+# en: Waits for your answer
+asks = "आपके जवाब का इंतज़ार है"
+# en: Stopped: say “go on”
+stopped = "रुका है: “go on” कहें"
+
 [clock]
 # en: Today
 today = "आज"
@@ -1596,6 +1609,13 @@ marked_done = "हो गया"
 marked_goes_on = "चल रहा है"
 # en: Not done
 marked_not_done = "नहीं हुआ"
+
+# en: {count} step
+steps.one = "{count} चरण"
+# en: {count} steps
+steps.other = "{count} चरण"
+# en: waits for you
+waits_for_you = "आपका इंतज़ार है"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.

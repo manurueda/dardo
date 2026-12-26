@@ -992,6 +992,19 @@ close = "Stäng listan"
 # en: Show my list in the corner
 in_corner = "Visa min lista i hörnet"
 
+# en: {count} done
+several.one = "{count} klara"
+# en: {count} done
+several.other = "{count} klara"
+# en: Finished: {done} of {all} done
+over = "Färdigt: {done} av {all} klara"
+# en: Waits for your yes
+waits = "Väntar på ditt ja"
+# en: Waits for your answer
+asks = "Väntar på ditt svar"
+# en: Stopped: say “go on”
+stopped = "Stoppad: säg ”go on”"
+
 [clock]
 # en: Today
 today = "Idag"
@@ -1596,6 +1609,13 @@ marked_done = "Klart"
 marked_goes_on = "Pågår"
 # en: Not done
 marked_not_done = "Inte gjort"
+
+# en: {count} step
+steps.one = "{count} steg"
+# en: {count} steps
+steps.other = "{count} steg"
+# en: waits for you
+waits_for_you = "väntar på dig"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
