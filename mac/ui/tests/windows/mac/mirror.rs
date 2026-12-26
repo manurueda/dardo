@@ -19,8 +19,9 @@ use super::pages::{LEFT, RIGHT, key, middle, place};
 use super::sheet;
 use super::stage::{Mac, rect};
 
-const ALL: [Shown; 10] = [
+const ALL: [Shown; 11] = [
     Shown::Box,
+    Shown::Repeats,
     Shown::Window(Window::Say),
     Shown::Window(Window::News),
     Shown::Window(Window::MyWords),
@@ -38,14 +39,18 @@ fn windows(mtm: MainThreadMarker) -> Windows {
 
 fn window(windows: &Windows, shown: Shown) -> &NSWindow {
     match shown {
-        Shown::Box => windows.menu_box.window(),
+        Shown::Box | Shown::Repeats => windows.from_the_menu_bar(shown).window(),
         Shown::Window(window) => &windows.frame(window).window,
     }
 }
 
 /// Always in the same words.
 fn show(windows: &Windows, shown: Shown, is_from_right: bool) {
-    let content = shown.content(&samples::ready(), &samples::own());
+    let view = match shown {
+        Shown::Repeats => samples::repeating(1),
+        _ => samples::ready(),
+    };
+    let content = shown.content(&view, &samples::own());
     windows.show(
         Content {
             is_from_right,
