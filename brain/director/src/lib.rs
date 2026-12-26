@@ -2,10 +2,32 @@
 //! answers with a line of the list for each thing that follows. It does nothing
 //! itself, sees no picture and is told no name of a tab or a window.
 
-use dardo_kernel::{ModelError, Sentence};
+use std::rc::Rc;
+
+use dardo_kernel::noted::Notes;
+use dardo_kernel::{Conversation, ModelError, Sentence};
 use dardo_list::{Entry, Line};
 use futures_util::future::{LocalBoxFuture, ready};
-use futures_util::stream::LocalBoxStream;
+use futures_util::stream::{LocalBoxStream, once};
+
+/// What its model is told before anything else. The user's own words come behind
+/// it.
+pub const INSTRUCTIONS: &str = include_str!("instructions.txt");
+
+/// The one that asks a model, which was told the `INSTRUCTIONS`.
+pub fn director(_conversation: Box<dyn Conversation>, _notes: Rc<dyn Notes>) -> Box<dyn Director> {
+    Box::new(Nobody)
+}
+
+/// Until it is here nobody listens, and all goes as it did without one.
+struct Nobody;
+
+impl Director for Nobody {
+    fn hears<'a>(&'a mut self, _: Now<'a>) -> LocalBoxStream<'a, Result<Line, Lost>> {
+        let gone = Lost::Gone(ModelError::other("nobody listens yet"));
+        Box::pin(once(ready(Err(gone))))
+    }
+}
 
 pub trait Director {
     /// Somebody begins to talk, so a question may come soon. This asks none.
