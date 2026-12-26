@@ -155,7 +155,8 @@ impl Default for Before {
 struct Late {
     /// It gets what is typed now.
     has_keys: bool,
-    /// The last look found the box of a program in it.
+    /// It shows the box of a program, and a text was seen in one. Before that nobody knows whether this box is the one
+    /// that gets the keys: two programs can share a window.
     has_box: bool,
     /// How the last text ended. It may still stand in that box, because it was not sent.
     end: String,
@@ -182,12 +183,12 @@ impl Echo {
             return;
         }
         let field = desk.elements(terminal.app).focused();
-        let shown = field.and_then(|field| self.look(&field, terminal));
+        let shown = field.and_then(|field| look(&field, terminal));
         self.before = Before::Counted(shown.as_deref().map(bare).unwrap_or_default());
     }
 
-    /// Whether the end of the box will tell that this text is there. Then nobody looks before it: that picture would hide
-    /// the text for as long as the terminal tells it again.
+    /// Whether the end of the box will tell that this text is there. Then nobody looks before it: that picture would
+    /// hide the text for as long as the terminal tells it again.
     fn box_will_tell(&self, text: &str) -> bool {
         let Late { has_box, end: last, .. } = &self.late;
         let end = end_of(self.end.chars().chain(letters(text)));
@@ -244,6 +245,7 @@ impl Echo {
         if is_there == Some(false) && ticket.holds() {
             // Only once: who asks again knows better.
             self.forget();
+            self.late.has_box = false;
             return Err(Refusal::saying(NotDone::NoEcho, NOT_THERE));
         }
         ticket.rest(if is_there.is_some() { AFTER } else { BLIND });
@@ -252,29 +254,40 @@ impl Echo {
 
     /// `None`: it does not say what it shows, or nobody can tell whether that is this text.
     fn is_in(&mut self, field: &Handle, terminal: Terminal) -> Option<bool> {
-        let shown = self.look(field, terminal)?;
+        let shown = look(field, terminal);
+        let written = shown
+            .as_deref()
+            .filter(|_| terminal.tells_late)
+            .and_then(boxed)
+            .map(bare);
+        let ends_there = written.as_ref().is_some_and(|written| written.ends_with(&self.end));
+        if terminal.tells_late {
+            self.late.has_box = ends_there || self.late.has_box && written.is_some();
+        }
+        let shown = shown?;
         match &self.before {
             Before::Counted(before) => {
                 let shown = bare(&shown);
                 let is_new = |text: &str| shown.matches(text).count() > before.matches(text).count();
                 Some(self.letters >= LONG && is_new(PASTED) || is_new(&self.end))
             }
-            Before::InTheBox => match boxed(&shown) {
-                Some(written) => Some(bare(written).ends_with(&self.end)),
+            Before::InTheBox => match written {
+                // Read as one piece with the text before it, it shows as pasted, and an older one can look the same.
+                Some(written) if self.letters >= LONG && written.contains(PASTED) => None,
+                Some(_) => Some(ends_there),
                 // They are in another tab now. What stands there can be from an earlier time.
                 None => (!bare(&shown).contains(&self.end)).then_some(false),
             },
         }
     }
+}
 
-    /// What it shows now, of one that tells late without white space, as `boxed` takes it. `None`: it does not say.
-    fn look(&mut self, field: &Handle, terminal: Terminal) -> Option<String> {
-        if !terminal.tells_late {
-            return field.value();
-        }
-        let shown = shown(field);
-        self.late.has_box = shown.as_deref().and_then(boxed).is_some();
-        shown
+/// What it shows now, of one that tells late without white space, as `boxed` takes it. `None`: it does not say.
+fn look(field: &Handle, terminal: Terminal) -> Option<String> {
+    if terminal.tells_late {
+        shown(field)
+    } else {
+        field.value()
     }
 }
 
@@ -384,10 +397,11 @@ mod tests {
         echo.wait(&RETURN, desk, terminal, &Brake::default().ticket())
     }
 
-    /// The last text went to a terminal that tells late, and a program with a box was there.
+    /// The last text went to a terminal that tells late, and was seen in the box of a program there.
     fn after_a_box() -> Echo {
-        let (mut echo, (desk, _)) = (Echo::default(), desk(&claude("", ""), 0));
+        let (mut echo, (desk, _)) = (Echo::default(), desk_after(&claude("", ""), &claude("", MAIL), 1));
         types(&mut echo, MAIL, &desk, LATE);
+        sends(&mut echo, &desk, LATE).unwrap();
         echo.note(&RETURN, true);
         echo
     }
@@ -501,8 +515,8 @@ mod tests {
         }
     }
 
-    /// What it told before the text it would tell for half a second more. It is asked then only when the end of the box
-    /// would not say enough.
+    /// What it told before the text it would tell for half a second more. It is asked then only when the end of the
+    /// box would not say enough.
     #[test]
     fn a_terminal_that_tells_late_is_not_asked_before_a_text() {
         let over = format!("❯ {TRAIN}\n⏺ It is written.");
@@ -589,6 +603,28 @@ mod tests {
         }
     }
 
+    /// Two programs share a window. The last box in it is not the one that gets the keys.
+    #[test]
+    fn a_box_that_no_text_was_seen_in_tells_nothing() {
+        let both = |written: &str| format!("{}\n{}", claude("", written), claude("", ""));
+        let mut echo = Echo::default();
+        for text in [MAIL, TRAIN] {
+            let (desk, field) = desk_after(&both(""), &both(text), 1);
+            types(&mut echo, text, &desk, LATE);
+            assert_eq!(field.reads(), 1, "it is counted");
+            assert_eq!(sends(&mut echo, &desk, LATE), Ok(()));
+            echo.note(&RETURN, true);
+        }
+        // They came there from another window. It costs one text, not every one.
+        let (mut echo, (desk, field)) = (after_a_box(), desk(&both(TRAIN), 0));
+        types(&mut echo, TRAIN, &desk, LATE);
+        assert_eq!(field.reads(), 0);
+        assert!(sends(&mut echo, &desk, LATE).is_err());
+        let looks = field.reads();
+        types(&mut echo, MAIL, &desk, LATE);
+        assert_eq!(field.reads(), looks + 1);
+    }
+
     #[test]
     fn a_text_that_may_show_as_pasted_is_counted_there_too() {
         let over = "❯ [Pasted text #1]";
@@ -608,6 +644,18 @@ mod tests {
             types(&mut echo, &word.repeat(100), &desk, LATE);
             assert_eq!(field.reads(), asked, "{word}");
         }
+    }
+
+    /// Read as one piece they show as one that is pasted. Nobody counted before them, so nobody can tell.
+    #[test]
+    fn a_short_text_behind_a_long_one_may_show_as_pasted() {
+        let (mut echo, (desk, field)) = (after_a_box(), desk(&claude("", "[Pasted text #1]"), 0));
+        types(&mut echo, &"mail ".repeat(120), &desk, LATE);
+        types(&mut echo, "and tell her about the two tickets", &desk, LATE);
+        let since = Instant::now();
+        assert_eq!(sends(&mut echo, &desk, LATE), Ok(()));
+        assert!(since.elapsed() >= BLIND);
+        assert_eq!(field.reads(), 1);
     }
 
     #[test]
