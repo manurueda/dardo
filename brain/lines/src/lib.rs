@@ -32,6 +32,7 @@ mod table;
 mod tables;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;
+pub mod touches;
 pub mod way;
 
 pub use command::{Button, Command, Deed, Effect, Hold, Nth, Tab, Task, Verb};
