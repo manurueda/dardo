@@ -44,6 +44,25 @@ pub(crate) const SAVES: &[&str] = &[
     "^(?:(?:salv|memorizz|ricord)(?:a|are)|aggiung(?:i|ere)|inseri(?:sci|re)) ",
 ];
 
+/// Whoever adds one of these may buy it: "Add data" at a phone company, "Add number", "Add account".
+pub(crate) const MAY_BE_BOUGHT: &str = "(?:add|use|set up|set|make|choose|select) (?:(?:an?|the|my|your|this|that|\
+     another|new|other|different|company|business|personal|home|work|phone|mobile) )*(?:data|numbers?|accounts?|\
+     phones?|profile|names?|e-?mails?)|\
+     (?:anad(?:e|ir)|agreg(?:a|ar)|us(?:a|ar|e)|utiliz(?:a|ar)|elige|elegir|escog(?:e|er)|seleccion(?:a|ar)|\
+     configur(?:a|ar)|establecer) (?:(?:una?|el|la|los|las|mis?|tus?|sus?|est[ae]|otr[ao]s?|nuev[ao]s?) )*(?:datos|\
+     numeros?|cuentas?|telefonos?|perfil|nombres?|correos?)(?: (?:de|del) (?:telefono|movil))?|\
+     (?:ajout|utilis|selectionn|configur)(?:e|er|ez) (?:(?:une?|le|la|les|des|ma|mon|mes|votre|vos|cette|ce|ces|\
+     autres?|nouvelles?|nouveaux?) )*(?:donnees|numeros?|comptes?|telephones?|profil|noms?|e-?mails?)(?: de \
+     telephone)?|\
+     (?:(?:neuen?|neues|andere[nrs]?|weitere[nrs]?|diesen?|dieses|meinen?|mein|ihre[nr]?|die|der|das|den|eine[nr]?|\
+     ein) )*(?:daten|nummern?|telefonnummer|konto|profil|namen?|e-?mail(?:-adresse)?) (?:hinzufugen|verwenden|nutzen|\
+     einrichten|auswahlen|wahlen|festlegen)|\
+     (?:adicion|us|utiliz|selecion|configur)(?:e|ar) (?:(?:uma?|o|a|os|as|meus?|minhas?|seus?|suas?|este|esta|\
+     outr[ao]s?|nov[ao]s?) )*(?:dados|numeros?|contas?|telefones?|perfil|nomes?|e-?mails?)(?: de telefone)?|\
+     (?:aggiung(?:i|ere)|usa(?:re)?|utilizza(?:re)?|selezion(?:a|are)|configura(?:re)?) (?:(?:una?|il|la|lo|i|le|\
+     mi[oae]|tu[oae]|quest[oa]|altr[oaie]|nuov[oaie]) )*(?:dati|numer[oi]|account|telefon[oi]|profilo|nom[ei]|\
+     e-?mail)(?: di telefono)?";
+
 pub(crate) const KEEPS: &[Keeps] = &[
     // English
     Keeps {

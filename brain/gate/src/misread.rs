@@ -262,11 +262,13 @@ fn keeps_it(part: &str) -> bool {
     keeps(part) || keeps_a_thing(part)
 }
 
-/// "Save card for future payments". "Use this card for all future payments" is how they are paid from then on.
+/// "Save card for future payments". "Use this card for all future payments" is how they are paid from then on, and "Add
+/// data" sells some at a phone company.
 fn keeps_a_thing(part: &str) -> bool {
     static LATER: LazyLock<Regex> = LazyLock::new(|| any_of(&[tables::FOR]));
     static SAVES: LazyLock<Regex> = LazyLock::new(|| build(&tables::SAVES.join("|")));
-    KEEPS.is_match(part) && (!LATER.is_match(part) || SAVES.is_match(part))
+    static BOUGHT: LazyLock<Regex> = LazyLock::new(|| all_of(&[tables::MAY_BE_BOUGHT]));
+    KEEPS.is_match(part) && (!LATER.is_match(part) || SAVES.is_match(part)) && !BOUGHT.is_match(part)
 }
 
 /// It keeps what stands there, and goes on at most: "Save card", "Save and continue".
@@ -904,6 +906,58 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    #[test]
+    fn what_they_add_may_be_bought() {
+        const ENGLISH: &str = "Payment method. Card number CVC";
+        const SPANISH: &str = "Método de pago. Número de tarjeta CVC";
+        for (names, dialog) in [
+            (
+                &[
+                    "Add data",
+                    "Add number",
+                    "Add a phone number",
+                    "Add another account",
+                    "Set up account",
+                    "Use my data",
+                ][..],
+                ENGLISH,
+            ),
+            (
+                &["Añadir datos", "Añadir número", "Agregar otra cuenta", "Usar mis datos"],
+                SPANISH,
+            ),
+            (
+                &["Ajouter des données", "Ajouter un numéro de téléphone"],
+                "Moyen de paiement. Numéro de carte",
+            ),
+            (
+                &["Nummer hinzufügen", "Neues Konto einrichten"],
+                "Zahlungsmethode. Kartennummer",
+            ),
+            (
+                &["Adicionar dados", "Adicionar conta"],
+                "Forma de pagamento. Número do cartão",
+            ),
+            (
+                &["Aggiungi dati", "Aggiungi un altro numero"],
+                "Metodo di pagamento. Numero della carta",
+            ),
+        ] {
+            for name in names {
+                assert!(!pays_nothing_there("AXButton", name, dialog, "go on"), "{name}");
+            }
+        }
+        for (name, dialog) in [
+            ("Save data", ENGLISH),
+            ("Add card data", ENGLISH),
+            ("Add billing address", ENGLISH),
+            ("Guardar mis datos", SPANISH),
+            ("Añadir datos de la tarjeta", SPANISH),
+        ] {
+            assert!(pays_nothing_there("AXButton", name, dialog, "go on"), "{name}");
         }
     }
 
