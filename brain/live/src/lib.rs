@@ -4,6 +4,7 @@
 mod app_asks;
 mod command;
 mod desk;
+mod directed;
 mod ears;
 mod errand;
 mod eyes;
@@ -15,9 +16,9 @@ mod kept;
 mod line;
 mod live;
 mod matching;
+mod meant;
 mod mind;
 mod named;
-#[cfg_attr(not(test), expect(dead_code, reason = "the conversation does not work with it yet"))]
 mod operator;
 mod plan;
 mod pointing;

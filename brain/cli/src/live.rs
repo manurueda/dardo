@@ -113,7 +113,7 @@ fn while_they_talk(
     let model = conversation(spec, system, config, outside, count)?;
     Some(Meanwhile {
         list,
-        director: director(model, Rc::new(NoNotes)),
+        director: director(model, Rc::new(NoNotes), config.remembered.clone()),
     })
 }
 

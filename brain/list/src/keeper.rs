@@ -9,6 +9,7 @@ mod tests;
 
 use std::cell::{Cell, RefCell};
 use std::convert::Infallible;
+use std::future::pending;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -18,6 +19,7 @@ use dardo_kernel::noted::{Noted, Notes};
 use dardo_kernel::{Job, Sentence};
 use dardo_lines::LineId;
 use dardo_text::tongue::Tongue;
+use dardo_undo::Taken;
 use futures_util::future::LocalBoxFuture;
 use tokio::sync::Notify;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
@@ -289,6 +291,52 @@ impl Keeper {
     pub fn takes(&self, id: Id, hand: Hand) {
         self.change(|list| list.takes(id, hand, Instant::now()));
     }
+}
+
+/// STAND-INS: the mission of the list writes these now, and they come in their place.
+impl Keeper {
+    /// Whether all that they say now can still be one question to the model, as today.
+    pub fn may_go_whole(&self) -> bool {
+        !self.has_begun()
+    }
+
+    /// There is a sentence of this order.
+    pub fn has_heard(&self) -> bool {
+        !self.list.borrow().heard().is_empty()
+    }
+
+    /// The hand has begun a line for it, or they have seen a word of it. So it is on
+    /// trial no longer.
+    pub fn came_of(&self, _id: Id) {}
+
+    /// The entry on trial goes away as if it had never been there, and its sentences
+    /// wait for the next question. For any other nothing changes.
+    pub fn not_yet(&self, _id: Id) {}
+
+    /// Waits until they have finished and there is something that they have not seen:
+    /// the words with which entries ended, and what went back, in the order of the
+    /// list, each once.
+    pub async fn untold(&self) -> Vec<(Id, Told)> {
+        pending().await
+    }
+
+    /// Waits until the question that `question` gave last is over: answered, lost, or
+    /// not needed any more.
+    pub async fn needs_no_answer(&self) {
+        pending().await
+    }
+
+    /// Whoever talked with them is gone in the middle of it: what is open is left.
+    pub fn leaves(&self) {}
+}
+
+/// STAND-IN, as those above. What they have not seen yet.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Told {
+    Done(String),
+    Failed(String),
+    Asks(String),
+    Undone(Vec<Taken>),
 }
 
 /// For whoever shows it, and whoever keeps it.
