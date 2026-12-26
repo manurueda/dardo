@@ -196,6 +196,7 @@ mod tests {
 
     use dardo_gate::Reply;
     use dardo_kernel::SessionClock;
+    use dardo_kernel::shared::Shared;
     use dardo_kernel::testing::ScriptedRecognizer;
     use dardo_live::NOT_UNDERSTOOD;
     use futures_util::future::join;
@@ -216,7 +217,7 @@ mod tests {
 
     fn world(speech: &Rc<ScriptedRecognizer>, early: bool) -> World {
         let wire = Wire::new("s".into(), SessionClock::start(), unbounded_channel().0);
-        let client = Rc::new(Client::new(wire.into(), Arc::default()));
+        let client = Rc::new(Client::new(wire.into(), Arc::default(), Shared::default()));
         let said = Rc::<RefCell<Vec<String>>>::default();
         let unread = Rc::<RefCell<Vec<Unheard>>>::default();
         let (words, whys) = (said.clone(), unread.clone());

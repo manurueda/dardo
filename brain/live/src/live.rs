@@ -13,7 +13,6 @@ use dardo_kernel::phrases::Phrases;
 use dardo_kernel::speech::Samples;
 use dardo_kernel::{Conversation, Job, ModelError, Recognizer, SpeechError};
 use dardo_speech::{ends_with_para_dardo, is_cancel, is_murmur, is_mute, is_stop, may_be_for_dardo};
-use dardo_text::tongue::Tongue;
 use tokio::sync::SetOnce;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 use tokio::time::sleep;
@@ -56,8 +55,6 @@ pub struct Parts {
     /// The user has finished after this much of it.
     pub silence: Duration,
     pub finder: Finder,
-    /// What the user is told things in until they say something.
-    pub tongue: Tongue,
     /// Of the conversation before this one, and for the one after it.
     pub past: Past,
 }
@@ -88,7 +85,6 @@ impl Live {
         // As many replies as it takes: the user hears and sees what goes on.
         let thinking = Thinking::new(desk.clone());
         let mut mind = Mind::new(parts.model, tools, eyes, parts.online, thinking, usize::MAX);
-        mind.tongue = parts.tongue;
         mind.history = parts.past.take();
         let talk = Talk {
             sounds: Sounds {
@@ -261,6 +257,8 @@ impl Talk {
 
     /// Nothing is under way. The answer is what to do now.
     async fn react(&mut self, event: Event) -> Option<Task> {
+        // They may have chosen another one in the settings meanwhile.
+        self.mind.tongue = self.desk.tongue();
         match event {
             Event::Heard(Heard::Talking) => {
                 self.user.talks(self.goes_on());
@@ -270,7 +268,7 @@ impl Talk {
             Event::Heard(Heard::Done) => self.they_finish().await,
             Event::Stop => {
                 self.sounds.ears.forget();
-                self.user.takes_back(self.mind.tongue);
+                self.user.takes_back();
                 self.stop("");
                 None
             }
@@ -326,7 +324,7 @@ impl Talk {
     /// Nothing that they said was for the model, or it would be at work.
     async fn they_finish(&mut self) -> Option<Task> {
         let (was_asked, was_busy) = (self.user.asked.is_some(), self.goes_on());
-        self.user.finishes(self.mind.tongue);
+        self.user.finishes();
         let words = self.user.words().to_owned();
         if self.user.stops {
             // To a line that waited for them it was a no, and that is all.
@@ -491,7 +489,7 @@ impl Talk {
             desk,
             ..
         } = self;
-        let (gives_time, thinking, tongue) = (mind.gives_time.clone(), mind.thinking.clone(), mind.tongue);
+        let (gives_time, thinking) = (mind.gives_time.clone(), mind.thinking.clone());
         // They may be set when the last answer was broken off.
         gives_time.set(false);
         thinking.waits(false);
@@ -534,7 +532,7 @@ impl Talk {
             };
             let goes_on = match &next {
                 Event::Heard(Heard::Done) => {
-                    user.finishes(tongue);
+                    user.finishes();
                     holds = false;
                     // It is already when they only answered a question.
                     let _ = task.sure.set(());

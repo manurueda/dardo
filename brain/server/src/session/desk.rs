@@ -17,6 +17,7 @@ use dardo_planner::Ended;
 use dardo_protocol::brain::{InkDraw, InkShape, LiveActivity, LiveTranscript, PlanUpdated, Speaker, StepWhy, Unread};
 use dardo_protocol::{Mode, Origin, TaskUpdated, WireCommand, ev};
 use dardo_text::text::squash;
+use dardo_text::tongue::Tongue;
 use futures_util::future::LocalBoxFuture;
 
 use super::agreed;
@@ -126,6 +127,10 @@ impl LiveDesk {
 impl Desk for LiveDesk {
     fn is_ultra_fast(&self) -> bool {
         self.place.terms.is_ultra_fast()
+    }
+
+    fn tongue(&self) -> Tongue {
+        self.place.tongue()
     }
 
     fn tell(&self, news: News) {

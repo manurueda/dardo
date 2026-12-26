@@ -821,6 +821,41 @@ async fn who_reads_only_one_language_is_asked_in_that_one() {
     }
 }
 
+/// In the settings, while the session goes on. The app writes what it knows again and again, and
+/// that takes nothing back of what they say since.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn they_are_asked_in_the_language_that_they_choose_meanwhile() {
+    let config = judged_by_words();
+    let app_says = config.tongue.clone();
+    let (world, live) = world(json!({"mode": "drive"}), config);
+    world.app.says_yes.set(true);
+    let browser = json!({"held": [], "pointer": {"x": 0, "y": 0}, "frontmost_app": "Safari"});
+    world.say("client.state", browser).await;
+    let desk = desk(&world, &live).await;
+    let chosen = |code: &str| Tongue::reading(Some(code), &["en-US".into()]);
+    let (german, spanish) = (chosen("de"), chosen("es"));
+    let texts = &german.texts().asks;
+    for (says, chosen, asks) in [
+        ("What is the weather in Rome?", Tongue::ENGLISH, "Close this tab?"),
+        ("", german, &*texts.asked(texts.close_tab)),
+        // They asked for it in English, but before they chose this.
+        ("", spanish, "¿Cierro esta pestaña?"),
+        ("Look for a flight to Rome.", spanish, "Close this tab?"),
+        ("", spanish, "Close this tab?"),
+        ("Busca un hotel en Roma.", spanish, "¿Cierro esta pestaña?"),
+    ] {
+        if !says.is_empty() {
+            desk.tell(heard(says, false));
+        }
+        *app_says.lock() = chosen;
+        let asked = desk.take_turn().unwrap().act("press cmd+w").await.unwrap();
+        assert!(asked.ran(), "{says}: {asked}");
+        let asked = world.app.values("confirm.request", "summary");
+        assert_eq!(asked.last().unwrap(), asks, "{chosen:?}: {says}");
+    }
+    assert_eq!(world.services.call.ended.get(), 0, "the conversation is the same");
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_click_nobody_can_name_is_judged_by_what_they_said() {
     for (says, asked) in [

@@ -96,8 +96,7 @@ impl User {
         self.show_words(false);
     }
 
-    /// `tongue`: what they are told in.
-    pub fn finishes(&mut self, tongue: Tongue) {
+    pub fn finishes(&mut self) {
         (self.talking, self.interrupted) = (false, None);
         self.desk.tell(News::Talking(false));
         let (asked, answer) = (self.asked.take(), self.answer.take());
@@ -109,7 +108,7 @@ impl User {
             if !words.is_empty() {
                 let is_there = |line: &Question| self.desk.question().is_some_and(|now| now.is_same(line));
                 let still_waits = line.filter(|line| asked.is_some_and(|asked| asked.is_same(line)) && is_there(line));
-                let again = still_waits.and_then(|line| not_that(&line, &words, tongue));
+                let again = still_waits.and_then(|line| not_that(&line, &words, self.desk.tongue()));
                 self.desk.tell(News::Answered(words));
                 if let Some(again) = again {
                     self.desk.tell(News::NotThat(again));
@@ -120,7 +119,8 @@ impl User {
         self.show_words(true);
         if let Err(problem) = &self.said {
             self.desk.note(Note::NotHeard(&problem.to_string()));
-            self.desk.tell(News::Says(problem.told(&tongue.texts().hearing)));
+            let texts = self.desk.tongue().texts();
+            self.desk.tell(News::Says(problem.told(&texts.hearing)));
         }
         // What the model hears is no yes to the line of a job, so it does not go
         // by itself any more. A stop ends all.
@@ -132,11 +132,11 @@ impl User {
     }
 
     /// What they said so far is for nobody.
-    pub fn takes_back(&mut self, tongue: Tongue) {
+    pub fn takes_back(&mut self) {
         (self.said, self.means, self.answer) = (Ok(String::new()), None, None);
         self.stops = false;
         if self.talking {
-            self.finishes(tongue);
+            self.finishes();
         }
     }
 

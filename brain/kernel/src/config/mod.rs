@@ -229,8 +229,10 @@ pub struct Config {
     /// How much of their plan is used, as the program says that thinks on it.
     #[serde(skip)]
     pub limits: LimitsNow,
-    /// What the user is told things in, for the next session. The app that starts a
-    /// brain says it: it knows what their computer is in and what they said before.
+    /// What the user is told things in. The app that starts a brain says it before a
+    /// session begins, and again whenever they choose another language: it knows what
+    /// their computer is in and what they said before. A session looks at it before it
+    /// tells them something.
     #[serde(skip)]
     pub tongue: Shared<Tongue>,
 
