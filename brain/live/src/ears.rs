@@ -208,14 +208,12 @@ impl Ears {
     }
 
     /// What was heard says it all, and nothing else is coming. What the user
-    /// says from now on is something new. The answer is the last sentence, if it
-    /// was not told yet (STAND-IN: the mission of the ears writes that now).
-    pub fn finish(&mut self) -> Option<Sentence> {
+    /// says from now on is something new.
+    pub fn finish(&mut self) {
         self.vad.end();
         self.watch = None;
         self.part = None;
         self.is_over();
-        None
     }
 
     /// What was said until now is for nobody, and neither is the rest of a
