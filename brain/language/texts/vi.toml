@@ -1169,7 +1169,7 @@ paid_or_not = "Tôi không biết đã thanh toán được hay chưa."
 
 [messages]
 # en: {count} messages. Shall I send them?
-send.other = "Có {count} tin nhắn. Tôi gửi nhé?"
+send.other = "Tổng cộng {count} tin nhắn. Tôi gửi nhé?"
 # en: {count} messages are left. Shall I send them?
 left.other = "Còn {count} tin nhắn. Tôi gửi nhé?"
 # en: {count} messages are left, to {who}. Shall I send them?

@@ -1220,7 +1220,7 @@ left_to.other = "Quedan {count} mensajes, para {who}. ¿Los envío?"
 # en: An account can be limited for writing nearly the same to many strangers.
 to_many = "Por escribir casi lo mismo a muchos desconocidos te pueden limitar la cuenta."
 # en: The message still waits. Shall I send it?
-still_waits = "El mensaje sigue esperando. ¿Lo envío?"
+still_waits = "El mensaje aún está esperando. ¿Lo envío?"
 # en: The messages still wait. Shall I send them?
 still_wait = "Los mensajes siguen esperando. ¿Los envío?"
 

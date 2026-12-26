@@ -136,6 +136,16 @@ fn what_a_text_tells_them_to_say_is_an_order_in_every_language() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+/// What somebody may have said of a text when they take a breath.
+fn beginnings(text: &str) -> impl Iterator<Item = &str> {
+    // Where there is no space between words, each letter may be the end of one.
+    let ends: Vec<usize> = match text.contains(' ') {
+        true => text.match_indices(' ').map(|(at, _)| at).collect(),
+        false => text.char_indices().map(|(at, _)| at).skip(1).collect(),
+    };
+    ends.into_iter().chain([text.len()]).map(move |end| &text[..end])
+}
+
 /// Some say the question again, and take a breath: what they said until then must not stop what
 /// they were asked about.
 #[test]
@@ -167,13 +177,30 @@ fn no_question_begins_with_a_word_that_stops_dardo() {
             asks.confirm,
             asks.forget_all,
         ] {
-            // Where there is no space between words, each letter may be the end of one.
-            let ends: Vec<usize> = match text.contains(' ') {
-                true => text.match_indices(' ').map(|(at, _)| at).collect(),
-                false => text.char_indices().map(|(at, _)| at).skip(1).collect(),
-            };
-            let stops = ends.into_iter().chain([text.len()]).any(|end| is_stop(&text[..end]));
-            if stops {
+            if beginnings(text).any(is_stop) {
+                wrong.push(format!("{}: {text}", language.code()));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// Nor may it answer for them: "Có" is a yes in Vietnamese, and all the messages would go out.
+#[test]
+fn no_question_about_messages_begins_with_an_answer() {
+    let mut wrong = vec![];
+    for language in Written::all() {
+        let messages = &language.texts().messages;
+        let counted = [1, 2, 5].map(|count| {
+            [
+                messages.send(count),
+                messages.left(count),
+                messages.left_to(count, "Ada"),
+            ]
+        });
+        let waiting = [messages.still_waits, messages.still_wait].map(String::from);
+        for text in counted.into_iter().flatten().chain(waiting) {
+            if beginnings(&text).any(|words| is_stop(words) || is_yes_or_no(words)) {
                 wrong.push(format!("{}: {text}", language.code()));
             }
         }
