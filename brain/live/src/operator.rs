@@ -1,6 +1,7 @@
 //! The hand of the conversation. It does what stands in the list of what the user wants, one thing after another, with
 //! the same model and the same tools as ever. What they say meanwhile changes the list and stops nothing here.
 
+use std::cell::Cell;
 use std::convert::Infallible;
 use std::future::pending;
 use std::rc::Rc;
@@ -57,6 +58,24 @@ impl Operator {
 
     /// Everything was stopped, for this reason. The reply is closed, and what it still had goes back to the list.
     pub fn breaks_off(&mut self, _mind: &mut Mind, _why: &str) {}
+
+    /// They said something that is for the model, which had asked them something, given them time or left them what only
+    /// they can do. The reply is closed. What it was at ends as asked about, and what was behind that goes back to the
+    /// list. `asked`: a line waited for their yes or no at that moment. The answer is what the model has to hear with
+    /// their words: see [`Request::interrupted`].
+    pub fn listens(&mut self, _mind: &mut Mind, _asked: bool) -> Option<&'static str> {
+        None
+    }
+
+    /// [`Operator::whole`] was dropped after `given` was set, nothing had come of it, and they only go on: it is as if the
+    /// model had not been asked. The list hears nothing of that.
+    pub fn takes_back(&mut self, _mind: &mut Mind) {}
+
+    /// Whether anything came of the question under way: a line that began, or a word that they saw. It can be read while
+    /// the model is at work.
+    pub fn has_begun(&self) -> Rc<Cell<bool>> {
+        Rc::default()
+    }
 
     /// The user has taken the mouse while they talk. What was under way goes back to the list, and nothing begins in front
     /// of them until they have finished.
