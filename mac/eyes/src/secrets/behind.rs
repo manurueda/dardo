@@ -10,10 +10,10 @@ use super::Found;
 use super::shown::Shown;
 use crate::closed::{left_of, shows_something};
 
-/// So many of these apps, the nearest to the front.
-const APPS: usize = 4;
-/// How long from a look at one of them to the next.
+/// How long from a look at one of these apps to the next look, which is at another one.
 const AGAIN: Duration = Duration::from_secs(1);
+/// So many of them take turns, the nearest to the front.
+const IN_TURN: usize = 4;
 /// More than all that somebody has open.
 const MOST: usize = 64;
 
@@ -89,7 +89,7 @@ struct Known {
 }
 
 impl Behind {
-    /// Whom to look through now: all with a window that is new, or else one of the others in turn.
+    /// Whom to look through now: all with a window that is new, or else one of the nearest in turn.
     pub fn next(&mut self, front: Option<i32>, windows: &[Window], now: Instant) -> Vec<i32> {
         let apps = behind(front, windows);
         let is_new = |window: &&Window| window.is_ordinary() && !self.looked_at.contains(&window.id);
@@ -97,7 +97,7 @@ impl Behind {
         let mut next: Vec<i32> = apps.iter().copied().filter(|app| with_new.contains(app)).collect();
         if next.is_empty() && self.looked.is_none_or(|looked| now.duration_since(looked) >= AGAIN) {
             let turn = |app: &i32| self.known.iter().position(|known| known.app == *app);
-            next.extend(apps.iter().copied().min_by_key(turn));
+            next.extend(apps.iter().copied().take(IN_TURN).min_by_key(turn));
         }
         if !next.is_empty() {
             self.looked = Some(now);
@@ -145,9 +145,6 @@ fn behind(front: Option<i32>, windows: &[Window]) -> Vec<i32> {
         let is_another = Some(window.pid) != front && !apps.contains(&window.pid);
         if is_another && window.is_ordinary() && !left_of(window.area, &windows[..at]).is_empty() {
             apps.push(window.pid);
-        }
-        if apps.len() == APPS {
-            break;
         }
     }
     apps
@@ -285,10 +282,24 @@ mod tests {
         let windows = [icon, window(3, MAIL, all), form(), window(2, NOTES, corner)];
         assert_eq!(super::behind(Some(MAIL), &windows), [NOTES]);
         assert_eq!(super::behind(None, &windows), [MAIL, NOTES]);
-        let many: Vec<_> = (0..9)
-            .map(|n| window(n, 20 + n as i32, Rect::new(100.0 * f64::from(n), 0.0, 50.0, 50.0)))
-            .collect();
-        assert_eq!(super::behind(None, &many), [20, 21, 22, 23]);
+    }
+
+    #[test]
+    fn all_are_looked_through_once_and_then_the_nearest_in_turn() {
+        let start = Instant::now();
+        let beside = |n: u32| window(n, 20 + n as i32, Rect::new(100.0 * f64::from(n), 0.0, 50.0, 50.0));
+        let windows: Vec<_> = (0..6).map(beside).collect();
+        let mut behind = Behind::default();
+        let turns = (0..6).map(|seconds| {
+            let next = behind.next(None, &windows, start + Duration::from_secs(seconds));
+            for app in &next {
+                behind.saw(*app, None);
+            }
+            next
+        });
+        let turns: Vec<_> = turns.collect();
+        assert_eq!(turns[0], [20, 21, 22, 23, 24, 25]);
+        assert_eq!(turns[1..].concat(), [20, 21, 22, 23, 20]);
     }
 
     #[test]
