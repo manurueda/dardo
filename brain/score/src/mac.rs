@@ -164,7 +164,8 @@ impl Mac {
     /// The error leaves it as it was.
     pub fn does(&mut self, line: &Command) -> Result<Did, No> {
         match &line.verb {
-            Verb::Open { name, .. } => self.opens(name),
+            // A link or a path opens on a real one, too, and nobody has drawn what.
+            Verb::Open { name, to_read: false } if !name.contains('/') => self.opens(name),
             Verb::Tab(Tab::Named(name)) => self.goes_to(name),
             Verb::Click {
                 at,
