@@ -3062,8 +3062,11 @@ async fn under_a_held_key_a_text_waits_and_what_is_said_does_not() {
             desk.user.holds.replace(vec!["cmd".into()]);
         }
         desk.user.still_talks.set(true);
-        let text = in_its_turn(&desk, "type \"two tickets\"", Some(&note(""))).await;
-        assert!(why_it_waits(&text).is_some(), "by a line: {by_a_line}");
+        // The gate of today asks about the one with a "w" in it, and lets the other go.
+        for text in ["type \"two tickets\"", "type \"milk\""] {
+            let verdict = in_its_turn(&desk, text, Some(&note(""))).await;
+            assert!(why_it_waits(&verdict).is_some(), "{text}, by a line: {by_a_line}");
+        }
         let says = in_its_turn(&desk, "say \"One moment.\"", None).await;
         assert_eq!(why_it_waits(&says), None, "by a line: {by_a_line}");
     }

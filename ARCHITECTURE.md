@@ -107,7 +107,9 @@ may run, and checks what came of it.
    questions. That yes is for one message to each of them, in the order of the
    list. The session keeps it and not Claude (`agreed.rs` in `brain/server`): any
    other message waits for a yes of its own, and whoever may have theirs already
-   is looked at first.
+   is looked at first. While they still talk, a line goes out only when it needs no
+   question and can be taken back (`early.rs` in `brain/gate`). Any other one waits
+   for their end, without a word to anybody, and passes the gate again then.
 6. The app does it and says what came of it. In Drive, nothing opens twice:
    `open "Figma"` goes to the tab of that name when no app is called so, and a link
    to the page that a browser has open. The model hears that it was there. The next
