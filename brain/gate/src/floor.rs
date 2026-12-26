@@ -91,7 +91,11 @@ pub(crate) fn asks<'a>(
 fn risky_target<'a>(cmd: &Command, element: &'a Arc<Element>, asked: &AskedFor) -> Option<Asks<'a>> {
     let names = element.names();
     let is_beside_it = has_an_amount(&element.dialog) || names.iter().any(|name| has_an_amount(name));
-    let Meant { on, pays_nothing } = Meant::of(element, cmd, asked);
+    let Meant {
+        on,
+        pays_nothing,
+        ends_a_payment,
+    } = Meant::of(element, cmd, asked);
     // The page says that it did not work, or nothing yet, and there it pays once more. They have to say so: the first
     // one may be paid. "Repetir contraseña" is a field.
     let says_again = || !takes_text(element) && names.iter().any(|name| tries_again(name));
@@ -109,6 +113,9 @@ fn risky_target<'a>(cmd: &Command, element: &'a Arc<Element>, asked: &AskedFor) 
     if pays_nothing {
         by_name.remove(&Effect::Pays);
         by_dialog.remove(&Effect::Pays);
+    }
+    if ends_a_payment && !by_name.contains(&Effect::Deletes) {
+        by_name.insert(Effect::Leaves);
     }
     if only_helps_to_write(element) {
         by_dialog.remove(&Effect::Sends);
@@ -499,6 +506,26 @@ mod tests {
         ] {
             assert_eq!(does(words, &in_dialog("Confirm", dialog)), [does_it].into(), "{dialog}");
         }
+    }
+
+    /// It costs nothing, and somebody may wait for the money.
+    #[test]
+    fn whoever_stops_a_payment_is_asked_as_for_a_plan() {
+        use Effect::{Deletes, Leaves, Pays};
+        for name in [
+            "Stop payment",
+            "Cancel payment",
+            "Cancel transfer",
+            "Pause payments",
+            "Cancel payment and close",
+            "Anular pago",
+            "Cancelar compra",
+        ] {
+            assert_eq!(does("go on", &button(name)), [Leaves].into(), "{name}");
+        }
+        assert_eq!(does("go on", &button("Delete payment")), [Deletes].into());
+        let on = in_dialog("Stop payment", "Stop payment on check 102? A fee of $35 applies.");
+        assert!(does("go on", &on).contains(&Pays));
     }
 
     /// "Compose new post" has a word that sends in it, and so every button there was one that does.
