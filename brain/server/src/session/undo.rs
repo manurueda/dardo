@@ -110,6 +110,7 @@ mod tests {
     use dardo_instant::Last;
     use dardo_kernel::Config;
     use dardo_kernel::connection::Message;
+    use dardo_kernel::shared::Shared;
     use dardo_protocol::Mode;
     use futures_util::FutureExt;
     use serde_json::{Value, json};
@@ -133,7 +134,8 @@ mod tests {
         fn that_can(capabilities: &[&str]) -> World {
             let (out, app) = unbounded_channel();
             let clock = SessionClock::start();
-            let client = Rc::new(Client::new(Rc::new(Wire::new("s".into(), clock, out)), Arc::default()));
+            let wire = Rc::new(Wire::new("s".into(), clock, out));
+            let client = Rc::new(Client::new(wire, Arc::default(), Shared::default()));
             for line in 1..=3 {
                 assert_eq!(client.begin_line(), line);
             }
