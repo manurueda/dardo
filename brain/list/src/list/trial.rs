@@ -95,16 +95,7 @@ impl List {
         // They had not finished after all. Whether they had before it, the entry knows.
         let had_finished = self.get(id).is_some_and(|entry| entry.is_added);
         (self.is_told, self.was_told) = (false, had_finished);
-        self.entries.retain(|entry| entry.id != id);
-        self.untold.retain(|(told, _)| *told != id);
-        self.last_ended.take_if(|ended| *ended == id);
-        self.news.remove(&id);
-        self.then.remove(&id);
-        self.held.remove(&id);
-        let mut events = vec![Event::Changed(id)];
-        for entry in &mut self.entries {
-            entry.after.retain(|before| *before != id);
-        }
+        let mut events = vec![self.goes_away(id)];
         for (asked, question) in trial.asked {
             let its_answer_is_gone = |entry: &&mut Entry| entry.state == State::Dropped;
             if let Some(entry) = one(&mut self.entries, asked).filter(its_answer_is_gone) {
@@ -115,6 +106,44 @@ impl List {
         self.round = trial.round;
         self.answered = self.answered.min(trial.round);
         events
+    }
+
+    /// It is as if it had never been there, and nobody can find it any more.
+    pub(super) fn goes_away(&mut self, id: Id) -> Event {
+        self.entries.retain(|entry| entry.id != id);
+        for entry in &mut self.entries {
+            entry.after.retain(|before| *before != id);
+        }
+        self.untold.retain(|(told, _)| *told != id);
+        self.last_ended.take_if(|ended| *ended == id);
+        self.news.remove(&id);
+        self.then.remove(&id);
+        self.held.remove(&id);
+        Event::Changed(id)
+    }
+
+    /// The Director has this number for a part of what that hand does.
+    pub(super) fn is_called(&mut self, whole: Id, number: Id) {
+        if self.known(number).is_ok() {
+            return;
+        }
+        if let Some(asking) = &mut self.asking {
+            asking.called.insert(number, whole);
+        }
+        // When somebody else got it meanwhile it is another one, as always.
+        let is_taken = self.get(number).is_some_and(|entry| entry.id != whole);
+        let number = if is_taken { self.highest + 1 } else { number };
+        // No entry gets one that stands for something else already.
+        self.highest = self.highest.max(number);
+        if self.is_on_trial(whole) {
+            return add_new(&mut self.parts, vec![number]);
+        }
+        let was_told = self.asking.as_ref().is_some_and(|asking| asking.told.contains(&whole));
+        if let Some(entry) = one(&mut self.entries, whole) {
+            // Until now it had only its own one for all of it.
+            let its_own = (was_told && entry.also.is_empty()).then_some(whole);
+            add_new(&mut entry.also, its_own.into_iter().chain([number]).collect());
+        }
     }
 
     /// A line about words that one hand has already. It makes no entry of its own: its
@@ -133,20 +162,9 @@ impl List {
             Line::Ready(number, _) => (number, None),
             _ => return vec![],
         };
-        // Those that it was told of are others.
-        if self.known(number).is_ok_and(|id| id != whole) {
-            return vec![];
-        }
-        // No entry gets a number that the Director has for something else.
-        self.highest = self.highest.max(number);
-        add_new(&mut self.parts, vec![number]);
-        let begins = what.is_some_and(|what| self.begins_as(&what, true, allows) == State::Now);
-        if self.is_on_trial(whole) {
-            if begins {
-                self.stands_by_itself();
-            }
-        } else if let Some(entry) = one(&mut self.entries, whole) {
-            add_new(&mut entry.also, take(&mut self.parts));
+        self.is_called(whole, number);
+        if what.is_some_and(|what| self.begins_as(&what, true, allows).0 == State::Now) {
+            self.came_of(whole);
         }
         vec![]
     }

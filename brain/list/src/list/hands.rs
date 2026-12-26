@@ -308,13 +308,14 @@ impl List {
     /// Whether nothing before it has to end first, but what the same hand does
     /// `with` it. What may begin early does not wait for what somebody looks up or
     /// writes beside it, nor for what only goes out or is told at the end. It does for
-    /// any other step that waits: "this tab" would be another one after it, unless it
-    /// only plays something. A text is written where the steps before it lead, so it
-    /// waits for those, and its sending waits for it, also when it is of the order
-    /// before.
+    /// any other step that waits, and for a text that is written where they are now:
+    /// "this tab" would be another one after it. Sound leads nowhere, so it waits only
+    /// for other sound. A text is written where the steps before it lead, so it waits
+    /// for those, and its sending waits for it, also when it is of the order before.
     pub(super) fn is_free(&self, entry: &Entry, with: &[Id]) -> bool {
         let overtakes = entry.state == State::Now && !matches!(entry.what, What::Text { .. });
-        let leads_nowhere = matches!(entry.what, What::Find(_)) || self.plays.contains(&entry.id);
+        let looks_up = matches!(entry.what, What::Find(_));
+        let plays = |entry: &Entry| self.plays.contains(&entry.id);
         let text = match &entry.what {
             What::Send(text) => Some(text),
             _ => None,
@@ -324,17 +325,16 @@ impl List {
         before.filter_map(|id| self.get(*id)).all(|before| {
             let is_beside = matches!(before.what, What::Find(_) | What::Text { .. });
             match before.state {
-                _ if before.by != By::Voice => true,
+                _ if before.by != By::Voice || !before.state.is_open() => true,
                 // The writer in turn waits for the text that goes out here.
                 _ if goes_along && self.is_the_writers(before) => true,
-                // It is written where they are now.
-                _ if self.is_here(before) => overtakes && leads_nowhere || !before.state.is_open(),
+                _ if overtakes && plays(entry) && !plays(before) => true,
+                _ if self.is_here(before) => overtakes && looks_up,
                 State::Ready(_) => {
                     let is_only_told = matches!(before.what, What::Send(_) | What::Answer(_));
-                    overtakes && (leads_nowhere || is_beside || is_only_told)
+                    overtakes && (looks_up || is_beside || is_only_told)
                 }
-                State::Now | State::Taken(_) | State::Asks(_) | State::Undoing => overtakes && is_beside,
-                _ => true,
+                _ => overtakes && is_beside,
             }
         })
     }

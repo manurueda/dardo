@@ -408,6 +408,15 @@ fn what_nobody_has_when_they_have_finished_goes_to_the_first_hand() {
     assert_eq!(list.finishes(), [Event::Added(1), Event::Finished]);
     assert_eq!(next(&mut list, FIRST)[0].what, What::Whole(CALENDAR.into()));
 
+    // It is the answer to a question, too.
+    list.ends(1, Ended::Asks("Which Thursday?".into()));
+    says(&mut list, "The next one.");
+    list.finishes();
+    assert_eq!(
+        (states(&list), ids(&next(&mut list, FIRST))),
+        (vec!["dropped", "now"], vec![2])
+    );
+
     // The same beside an answer that is still on trial.
     let mut list = on_trial();
     says(&mut list, JAZZ);

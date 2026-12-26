@@ -370,7 +370,7 @@ impl List {
                 self.stands_by_itself();
                 let new: Vec<u64> = self.unheard().collect();
                 let words = self.words_from(&new);
-                events.push(Event::Added(self.push(By::Voice, What::Whole(words), State::Now, new)));
+                events.extend(self.is_one_entry(words, new).2);
             }
             if self.of_this_order().next().is_none() {
                 // It was a noise, or for somebody else.

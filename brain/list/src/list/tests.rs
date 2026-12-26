@@ -1,9 +1,12 @@
 mod asked;
 mod cases;
 mod left;
+mod overtakes;
 mod random;
 mod trial;
+mod untold;
 mod waits;
+mod whole;
 
 use std::time::Duration;
 
@@ -794,6 +797,24 @@ fn what_a_program_wants_goes_on_beside_their_orders() {
     assert_eq!(list.shown().len(), 2);
     list.takes_back(Which::All);
     assert_eq!(states(&list), ["taken", "dropped"], "that one is not theirs");
+}
+
+/// It can change each time that they begin to talk. Their own words are the same.
+#[test]
+fn a_text_is_in_the_language_that_they_speak_when_it_begins() {
+    let mut list = heard(Helpers::default(), &["Write to Ana."]);
+    list.knows(vec!["Dardo".into()]);
+    for (number, tongue) in [(1, Tongue::ENGLISH), (2, Tongue::SPANISH)] {
+        list.speaks(tongue);
+        list.hears(sentence(u64::from(number) + 1, "Escribe a Ana."));
+        answers(&mut list, [Line::Text(number, "Ana".into())]);
+        let text = What::Text {
+            to: "Ana".into(),
+            text: dardo_writer::Text::new(tongue),
+        };
+        assert_eq!(list.get(number).unwrap().what, text);
+        assert_eq!(list.names, ["Dardo"]);
+    }
 }
 
 #[test]

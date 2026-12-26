@@ -1,4 +1,5 @@
 mod told;
+mod waits;
 
 use dardo_gate::early::{Way, Why};
 use dardo_kernel::noted::NoNotes;
