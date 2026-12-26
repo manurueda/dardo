@@ -12,7 +12,7 @@ use super::shown::comes_first;
 use super::{OnMac, Same, State};
 use crate::address::is_same_page;
 use crate::brake::Ticket;
-use crate::order::{Action, Order};
+use crate::order::Action;
 use crate::question::asks;
 use crate::runner::again::shows;
 use crate::runner::open::SHOWS_WITHIN;
@@ -144,10 +144,7 @@ impl OnMac<'_> {
         // As whether to leave a page with something written in it.
         let front = shown_by(&self.runner.desk.glance(app.pid));
         if front.is_some_and(|front| asks(&front)) {
-            if let Some(scope) = self.only_in(app) {
-                let _ = self.runner.run(&Order::Cancel { any: false }, &scope, self.ticket);
-            }
-            return Err(self.stays(Stays::AppAsks));
+            return Err(self.hears_no(app));
         }
         match goes_by_its_field(self, app, window, tab, address) && is_so_within(SHOWS_WITHIN, self.ticket, is_back) {
             true => Ok(()),

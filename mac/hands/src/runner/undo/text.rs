@@ -22,6 +22,17 @@ pub(super) const ANSWERS_WITHIN: Duration = Duration::from_millis(150);
 /// Nobody keeps a text of more letters.
 const MOST: usize = 100_000;
 
+/// By these a field can be one for a password, a card or a code.
+const TELL_WHAT_IT_HIDES: [&str; 7] = [
+    "AXSubrole",
+    "AXTitle",
+    "AXDescription",
+    "AXPlaceholderValue",
+    "AXHelp",
+    "AXIdentifier",
+    "AXDOMIdentifier",
+];
+
 /// What is selected in a field. What is set there takes its place.
 const SELECTED: &str = "AXSelectedText";
 
@@ -94,7 +105,7 @@ impl OnMac<'_> {
         let until = Instant::now() + ANSWERS_WITHIN;
         // This has to come first: a password that its app has not called one yet looks
         // like any other text.
-        self.element_says(field, ["AXSubrole"], until)?;
+        self.element_says(field, TELL_WHAT_IT_HIDES, until)?;
         let facts = field.facts().filter(|facts| facts.hides().is_none());
         let facts = facts.ok_or(Unanswered::NoReply)?;
         let [says] = self.element_says(field, ["AXValue"], until)?;

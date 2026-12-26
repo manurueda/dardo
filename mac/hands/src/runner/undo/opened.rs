@@ -10,8 +10,8 @@ use dardo_undo::{Look, Stays};
 use super::{OnMac, One, Same, State};
 use crate::find::is_near;
 use crate::open_now::Goal;
-use crate::order::{Action, Order};
-use crate::question::{asked_by, asks};
+use crate::order::Action;
+use crate::question::asks;
 use crate::runner::send::{FORWARD, is_so_within};
 use crate::tabs::{Tab, shown_by, tabs_in};
 
@@ -108,7 +108,9 @@ impl OnMac<'_> {
         let Some(tabs) = tabs.filter(|tabs| *tabs < 2 || !is_browser(self, app)) else {
             return Err(self.stays(Stays::DidNotWork));
         };
-        let has_asked = is_asking(&*desk, app, window);
+        // About something else than what closes now.
+        let all = desk.glance(app.pid).windows().into_iter().chain([window.clone()]);
+        let asked: Vec<Handle> = all.filter(asks).collect();
         // With the tabs of macOS this one is a tab, and the button closes the others, too.
         let button = window
             .element("AXCloseButton")
@@ -125,7 +127,11 @@ impl OnMac<'_> {
                 presses_cmd_w(self, app, &goal, |front| front.number == number)
             }
         };
-        let asks_now = || !has_asked && is_asking(&*desk, app, window);
+        let asks_now = || {
+            let front = shown_by(&desk.glance(app.pid));
+            let mut both = front.into_iter().chain([window.clone()]);
+            both.any(|one| !asked.iter().any(|asked| asked.is(&*one)) && asks(&one))
+        };
         if told.is_ok() {
             is_so_within(CLOSES_WITHIN, self.ticket, || is_gone() || asks_now());
         }
@@ -133,7 +139,7 @@ impl OnMac<'_> {
             // Also when the line with the keys says that nothing closed. It watches the first
             // window of the app, and of one that is behind that can be another.
             _ if is_gone() => Ok(()),
-            Ok(()) if asks_now() => Err(hears_no(self, app)),
+            Ok(()) if asks_now() => Err(self.hears_no(app)),
             told => told.and(Err(self.stays(Stays::DidNotWork))),
         }
     }
@@ -212,7 +218,18 @@ fn bar_once_it_answers(mac: &OnMac, window: &Handle) -> Option<Vec<Tab>> {
     bar_of(window)
 }
 
-/// The front one of the windows that were not there.
+/// What an app tells of a window that is on the screen.
+enum Told {
+    Is(Handle),
+    /// Nobody can make it the main one: what macOS and browsers put over a window, as a
+    /// sign at the text cursor or a bubble that asks something.
+    IsOver,
+    /// Nothing in time, or not which one it is.
+    Unknown,
+}
+
+/// The front one of the windows that were not there. While nobody can tell what that is,
+/// it is none: the next one can be of the user.
 fn new_window(desk: &dyn Desk, app: Process, had: &Had, known: &[One]) -> Option<One> {
     let is_known = |window: &Window| {
         let is_it = |one: &One| matches!(one, One::Window { number, .. } if *number == window.id);
@@ -220,13 +237,20 @@ fn new_window(desk: &dyn Desk, app: Process, had: &Had, known: &[One]) -> Option
     };
     let mut seen = desk.windows();
     seen.retain(|window| window.pid == app.pid && window.is_ordinary());
-    let mut new = seen.iter().filter(|window| !is_known(window));
-    let (number, window) = new.find_map(|window| Some((window.id, told_of(desk, window, &seen)?)))?;
-    Some(One::Window {
-        app,
-        number,
-        window: Same(window),
-    })
+    for new in seen.iter().filter(|window| !is_known(window)) {
+        match told_of(desk, new, &seen) {
+            Told::Is(window) => {
+                return Some(One::Window {
+                    app,
+                    number: new.id,
+                    window: Same(window),
+                });
+            }
+            Told::IsOver => {}
+            Told::Unknown => return None,
+        }
+    }
+    None
 }
 
 /// The same window as its app tells of it. `seen`: all that the app has on the screens.
@@ -234,7 +258,7 @@ fn new_window(desk: &dyn Desk, app: Process, had: &Had, known: &[One]) -> Option
 /// Several can lie in one place, as those that fill the screen, and one of them is the
 /// user's. There only the front one can be told: it is the first in both lists, and has the
 /// keys. And its app has to tell of all that lie there, or the new one may be missing.
-fn told_of(desk: &dyn Desk, window: &Window, seen: &[Window]) -> Option<Handle> {
+fn told_of(desk: &dyn Desk, window: &Window, seen: &[Window]) -> Told {
     let (app, until) = (desk.glance(window.pid), Instant::now() + TELLS_WITHIN);
     let is_there = |told: &Handle| {
         let facts = told.facts().filter(|facts| facts.role == "AXWindow");
@@ -247,15 +271,18 @@ fn told_of(desk: &dyn Desk, window: &Window, seen: &[Window]) -> Option<Handle> 
     let told: Vec<Handle> = told.filter(is_there).collect();
     let seen: Vec<&Window> = seen.iter().filter(|seen| is_near(seen.area, window.area)).collect();
     let it = match (&seen[..], &told[..]) {
-        ([_], [only]) => only.clone(),
+        ([_], [only]) => Some(only.clone()),
         ([front, ..], [first, ..]) if front.id == window.id && seen.len() == told.len() => {
-            shown_by(&app).filter(|shown| shown.is(&**first))?
+            shown_by(&app).filter(|shown| shown.is(&**first))
         }
-        _ => return None,
+        _ => None,
     };
-    // What macOS and browsers put over a window is told of, too: a sign at the text cursor, a
-    // bubble that asks something. Nobody can make that the main one.
-    (Instant::now() < until && it.can_set("AXMain")).then_some(it)
+    match it.map(|it| (it.can_set("AXMain"), it)) {
+        _ if Instant::now() >= until => Told::Unknown,
+        Some((true, it)) => Told::Is(it),
+        Some((false, _)) => Told::IsOver,
+        None => Told::Unknown,
+    }
 }
 
 /// The one tab that was not there, in the window that was in front.
@@ -286,12 +313,6 @@ fn new_tab(desk: &dyn Desk, app: Process, had: &Had, known: &[One]) -> Option<On
     })
 }
 
-/// The app waits for an answer, in that window or in one of its own before it.
-fn is_asking(desk: &dyn Desk, app: Process, window: &Handle) -> bool {
-    let front = shown_by(&desk.glance(app.pid)).filter(|front| !front.is(&**window));
-    asks(window) || front.is_some_and(|front| asks(&front))
-}
-
 fn is_browser(mac: &OnMac, app: Process) -> bool {
     let path = mac.runner.desk.running(app.pid).and_then(|app| app.path);
     path.is_some_and(|path| mac.runner.workspace.is_browser(&path))
@@ -303,12 +324,15 @@ fn presses_cmd_w(mac: &mut OnMac, app: Process, goal: &Goal, is_it: impl Fn(&Fro
     let desk = mac.runner.desk.clone();
     let running = desk.running(app.pid).filter(|_| mac.ticket.holds());
     let running = running.ok_or_else(|| mac.stays(Stays::IsGone))?;
-    // One that is behind is not raised: it could cover what the user looks at.
-    let in_front = mac.mode == Mode::Drive && mac.runner.is_front(app);
     let goes_on = mac.runner.app;
-    let came = mac.runner.go_to(&running, goal, in_front, mac.ticket);
+    // The app is never called forward: the user may be in another one by now.
+    let came = mac.runner.go_to(&running, goal, false, mac.ticket);
     // The next line goes on from where it would have without this.
     mac.runner.app = goes_on;
+    // One that is behind is not raised: it could cover what the user looks at.
+    if came.is_ok() && mac.mode == Mode::Drive && mac.runner.is_front(app) {
+        goal.window.perform("AXRaise");
+    }
     let has_the_keys = || {
         let front = Front::of(&*desk, app).filter(|front| front.window.is(&**goal.window));
         front.is_some_and(|front| is_it(&front))
@@ -316,24 +340,5 @@ fn presses_cmd_w(mac: &mut OnMac, app: Process, goal: &Goal, is_it: impl Fn(&Fro
     if came.is_err() || !is_so_within(FORWARD, mac.ticket, has_the_keys) {
         return Err(mac.stays(Stays::DidNotWork));
     }
-    match mac.acts(app, Action::Press(vec!["cmd", "w"])) {
-        // In front it has heard a no by now.
-        Err(Stays::AppAsks) if !mac.runner.is_front(app) => Err(hears_no(mac, app)),
-        closed => closed,
-    }
-}
-
-/// What the app asks before it closes anything hears a no.
-fn hears_no(mac: &mut OnMac, app: Process) -> Stays {
-    if let Some(scope) = mac.only_in(app).filter(|_| mac.runner.is_front(app)) {
-        let _ = mac.runner.run(&Order::Cancel { any: false }, &scope, mac.ticket);
-    } else if let Ok(Some(question)) = asked_by(&mac.runner.desk.glance(app.pid))
-        && !question.may_hold_a_text()
-        && let Some(no) = question.button
-        && mac.ticket.holds()
-    {
-        // That order is only for the app in front.
-        no.perform("AXPress");
-    }
-    mac.stays(Stays::AppAsks)
+    mac.acts(app, Action::Press(vec!["cmd", "w"]))
 }
