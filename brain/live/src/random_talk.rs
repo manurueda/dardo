@@ -138,6 +138,7 @@ async fn converse(seed: u64) {
         silence: Duration::from_millis(500),
         finder: world.finder(),
         past: Past::default(),
+        meanwhile: None,
     };
     let live = Live::start(parts).await.unwrap();
     let outages = loses_internet.then(|| Job::spawn(comes_and_goes(world.online.clone(), dice.clone())));

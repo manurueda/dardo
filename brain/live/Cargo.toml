@@ -11,15 +11,18 @@ publish.workspace = true
 testing = []
 
 [dependencies]
+dardo-director.workspace = true
 dardo-gate.workspace = true
 dardo-kernel.workspace = true
 dardo-language.workspace = true
 dardo-lines.workspace = true
+dardo-list.workspace = true
 dardo-picture.workspace = true
 dardo-planner.workspace = true
 dardo-protocol.workspace = true
 dardo-text.workspace = true
 dardo-speech.workspace = true
+dardo-undo.workspace = true
 futures-util.workspace = true
 regex.workspace = true
 serde_json.workspace = true
