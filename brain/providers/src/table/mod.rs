@@ -55,7 +55,9 @@ const NONE: &[Thinking] = &[off(r#"{"reasoning_effort": "none"}"#), BY_ITSELF];
 /// It cannot be off.
 const LOW: &[Thinking] = &[low(r#"{"reasoning_effort": "low"}"#), BY_ITSELF];
 const NOT_ENABLED: &[Thinking] = &[off(r#"{"enable_thinking": false}"#), BY_ITSELF];
-/// The same, said to the template of the model: whoever serves it only hands that on.
+/// `NONE`, of whoever may not heed it: then it thinks, and needs the room for that.
+const NONE_IF_HEEDED: &[Thinking] = &[low(r#"{"reasoning_effort": "none"}"#), BY_ITSELF];
+/// The same as `NOT_ENABLED`, said to the template of the model.
 const TEMPLATE: &[Thinking] = &[
     off(r#"{"chat_template_kwargs": {"enable_thinking": false}}"#),
     BY_ITSELF,

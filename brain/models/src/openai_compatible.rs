@@ -303,7 +303,8 @@ mod tests {
                     {"role": "user", "content": [image, {"type": "text", "text": "go"}]},
                 ],
                 "stream": true,
-                "max_tokens": 800,
+                "max_tokens": 2848,
+                "reasoning_effort": "none",
                 "temperature": 0.2,
                 "stream_options": {"include_usage": true},
             })
@@ -592,7 +593,7 @@ mod tests {
         last.as_object_mut().unwrap().remove("messages");
         assert_eq!(
             last,
-            json!({"model": "mine", "stream": true, "max_completion_tokens": 800})
+            json!({"model": "mine", "stream": true, "max_completion_tokens": 2848})
         );
     }
 

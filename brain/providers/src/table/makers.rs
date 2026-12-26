@@ -1,7 +1,8 @@
 //! Those who make the models that they offer.
 
 use super::{
-    BY_ITSELF, CHAT, CLAUDE_KEEPS, KEEPS_BY_NAME, LOW, NONE, NOT_ENABLED, PERHAPS, ROW, TEMPLATE, key, key_in, low, off,
+    BY_ITSELF, CHAT, CLAUDE_KEEPS, KEEPS_BY_NAME, LOW, NONE, NONE_IF_HEEDED, NOT_ENABLED, PERHAPS, ROW, TEMPLATE, key,
+    key_in, low, off,
 };
 use crate::provider::{At, Chat, Key, Picture, Provider, Speaks, Thinking};
 
@@ -20,8 +21,6 @@ const DEEPSEEK: &[Thinking] = &[off(r#"{"thinking": {"type": "disabled"}}"#)];
 const META: &[Thinking] = &[low(r#"{"reasoning_effort": "minimal"}"#), BY_ITSELF];
 /// On unless one says so.
 const DISABLED: &[Thinking] = &[off(r#"{"thinking": {"type": "disabled"}}"#), BY_ITSELF];
-/// "None" only leads it there: it may think all the same.
-const INKLING: &[Thinking] = &[low(r#"{"reasoning_effort": "none"}"#), BY_ITSELF];
 /// On unless one says so to its template.
 const NAMAZU: &[Thinking] = &[off(r#"{"chat_template_kwargs": {"thinking": false}}"#), BY_ITSELF];
 
@@ -417,7 +416,7 @@ pub const MAKERS: &[Provider] = &[
             &["TINKER_API_KEY"],
             "https://tinker.thinkingmachines.ai/keys",
         ),
-        thinking: INKLING,
+        thinking: NONE_IF_HEEDED,
         start: Some("thinkingmachines/Inkling-2-Mini:peft:262144:serving"),
         ..ROW
     },

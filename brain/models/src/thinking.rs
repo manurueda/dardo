@@ -67,7 +67,10 @@ mod tests {
         for (id, effort, expected) in [
             ("vllm", "", vec![(none.clone(), false), (json!({}), true)]),
             ("vllm", "none", vec![(none, false)]),
-            ("lmstudio", "", vec![]),
+            // It may think, whatever one says to it.
+            ("lmstudio", "", vec![(none.clone(), true), (json!({}), true)]),
+            ("jan", "", vec![(json!({}), true)]),
+            ("mlx-vlm", "", vec![]),
             ("lmstudio", " low ", vec![(low.clone(), true)]),
             // Whoever is no server of theirs goes by its row.
             ("mistral", "high", vec![(low, true), (json!({}), true)]),
