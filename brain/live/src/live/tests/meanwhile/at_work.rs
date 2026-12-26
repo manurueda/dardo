@@ -140,7 +140,8 @@ async fn a_line_that_waits_gets_their_answer_and_the_list_goes_on_after_it() {
             call.hear(quiet(3_000)).await;
             assert!(desk.is_acting() && call.model.turns() == 1);
             call.talks(600, A_WHILE).await;
-            assert_eq!((desk.answers.take(), call.ran()), (answers, lines.to_vec()), "{says}");
+            assert_eq!(desk.answers.take(), answers, "{says}");
+            assert_eq!(call.ran(), lines, "{says}");
             if !is_answer {
                 let told = call.model.prompt(1);
                 assert!(told.contains(&format!("[the user said] {says}\n")), "{told}");
