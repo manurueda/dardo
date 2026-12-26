@@ -157,10 +157,13 @@ pub fn parse(args: &[String]) -> Result<Command, String> {
             })
         }
         "models" => {
-            let mut given = Given::read(rest, &[], &["vision", "tools", "refresh"])?;
-            let of = match &given.words()[..] {
-                [] => None,
-                [name] => Some(name.to_string()),
+            // `--vendor NAME` is not in the help. Version 0.5.0 took no other form, and people have
+            // it in their scripts.
+            let mut given = Given::read(rest, &["vendor"], &["vision", "tools", "refresh"])?;
+            let vendor = given.option("vendor");
+            let of = match (&given.words()[..], vendor) {
+                ([], vendor) => vendor,
+                ([name], None) => Some(name.to_string()),
                 _ => return Err("models takes one name, such as openrouter".into()),
             };
             Command::Models(Models {
@@ -321,6 +324,22 @@ mod tests {
         ] {
             assert_eq!(parsed(line), Ok(command), "{line}");
         }
+    }
+
+    /// It is in scripts and in what people wrote down.
+    #[test]
+    fn whose_models_they_want_may_be_said_as_it_was_before() {
+        for options in ["", " --vision --tools", " --refresh"] {
+            let now = parsed(&format!("models vercel{options}"));
+            for vendor in ["--vendor vercel", "--vendor=vercel"] {
+                assert_eq!(parsed(&format!("models {vendor}{options}")), now);
+                assert_eq!(parsed(&format!("models{options} {vendor}")), now);
+            }
+        }
+        let one = Err("models takes one name, such as openrouter".into());
+        assert_eq!(parsed("models openrouter --vendor vercel"), one);
+        assert_eq!(parsed("models --vendor"), Err("--vendor needs a value".into()));
+        assert!(!HELP.contains("--vendor"));
     }
 
     #[test]

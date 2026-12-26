@@ -5,10 +5,12 @@ use std::path::Path;
 
 use dardo_http::Http;
 use dardo_kernel::Config;
-use dardo_kernel::config::{ConfigError, Written, base_of, split_spec, write_settings};
+use dardo_kernel::config::{ConfigError, Written, base_of, has_its_own_talker, split_spec, write_settings};
+use dardo_kernel::egress::gets_words;
+use dardo_kernel::redact::looks_like_a_key;
 use dardo_providers::{Provider, Trouble, find};
 
-use crate::make::make;
+use crate::make::{make, that_is_a_key};
 use crate::offers::look;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -20,19 +22,23 @@ pub struct Chosen {
 }
 
 impl Chosen {
-    /// Into a file of settings, with every other line as it was.
+    /// Into a file of settings, with every other line as it was. They are Dardo from then
+    /// on, so they run Live as well, if they can and the user chose nobody for that alone.
     pub fn write(&self, file: &Path) -> Result<(), ConfigError> {
-        let provider = Written {
-            name: "provider",
+        let does = |job| Written {
+            name: job,
             of: None,
             value: &self.spec,
         };
+        let talks = gets_words(&self.spec) && !has_its_own_talker(file);
         let address = self.address.as_ref().map(|(place, value)| Written {
             name: "base_urls",
             of: Some(place),
             value,
         });
-        let settings: Vec<_> = [provider].into_iter().chain(address).collect();
+        // Each new line goes above the ones before it.
+        let live = talks.then(|| does("live_provider"));
+        let settings: Vec<_> = live.into_iter().chain([does("provider")]).chain(address).collect();
         write_settings(file, &settings)
     }
 }
@@ -63,6 +69,11 @@ pub async fn choose(spec: &str, address: Option<&str>, config: &mut Config, http
             address: None,
         });
     };
+    // After `dardo key mistral` some type it here. Then it would be in the settings, and in all that
+    // says who thinks. At an address of somebody's own a model may be called anything.
+    if address.is_none() && looks_like_a_key(model) {
+        return Err(that_is_a_key(provider.key_name().unwrap_or(provider.id)).into());
+    }
     if address.is_some() && provider.is_a_plan() {
         return Err(ConfigError::new(format!("{} is at no address", provider.name)).into());
     }
@@ -128,6 +139,8 @@ async fn first_of(provider: &'static Provider, config: &Config, http: &Http) -> 
 
 #[cfg(test)]
 mod tests {
+    use std::fs;
+
     use dardo_http::testing::{Answer, StubServer};
     use serde_json::json;
 
@@ -189,6 +202,72 @@ mod tests {
         let nobody = StubServer::start([]).url("/v1");
         let away = find("lmstudio").unwrap().away(&nobody);
         assert_eq!(chosen("lmstudio", Some(&nobody)).await, Err(Unclear::Not(away)));
+    }
+
+    /// What a file says once this one was taken.
+    fn after(file: &str, spec: &str) -> String {
+        let folder = tempfile::tempdir().unwrap();
+        let place = folder.path().join("config.toml");
+        fs::write(&place, file).unwrap();
+        let chosen = Chosen {
+            spec: spec.into(),
+            address: None,
+        };
+        chosen.write(&place).unwrap();
+        fs::read_to_string(&place).unwrap()
+    }
+
+    #[test]
+    fn whoever_is_taken_runs_live_as_well() {
+        let both = |spec: &str| format!("provider = \"{spec}\"\nlive_provider = \"{spec}\"\n");
+        let (openai, claude) = ("openai:gpt-6-luna", "claude-code:claude-sonnet-5-6");
+        assert_eq!(after("", openai), both(openai));
+        assert_eq!(after(&both(openai), claude), both(claude), "and back");
+        // The usual one does the rest, so that was nobody for Live alone.
+        let usual = format!("live_provider = '{claude}'\n");
+        assert_eq!(after(&usual, openai), both(openai));
+        // It answers with clicks, and nobody can talk with it.
+        let clicks = "gemini-computer-use:x";
+        assert_eq!(after("", clicks), format!("provider = \"{clicks}\"\n"));
+        assert_eq!(after("", "fake:demo"), "provider = \"fake:demo\"\n");
+    }
+
+    /// Whom they want for Live alone stays, and so does nobody.
+    #[test]
+    fn whom_the_user_chose_for_live_stays() {
+        for live in ["off", "gemini-live:x", "openai:another", "claude-code:claude-opus-5-6"] {
+            for plans in ["", "provider = \"openai:m\"\n"] {
+                let live = format!("live_provider = \"{live}\"\n");
+                let written = after(&format!("{plans}{live}"), "xai:m");
+                assert_eq!(written, format!("provider = \"xai:m\"\n{live}"));
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_key_is_not_taken_for_a_model() {
+        let uuid = "123e4567-e89b-12d3-a456-426614174000";
+        for (vendor, key, whose) in [
+            ("mistral", "a1B2".repeat(8), "mistral"),
+            ("Grok", "a1B2".repeat(8), "xai"),
+            ("groq", format!("gsk_{}", "a1B2".repeat(10)), "groq"),
+            ("scaleway", uuid.into(), "scaleway"),
+            ("vllm", uuid.into(), "vllm"),
+            ("gemini-computer-use", "a1B2".repeat(8), "gemini"),
+        ] {
+            let nobody_asks = StubServer::start([Answer::ok("{}")]);
+            let mut config = Config::default();
+            let place = find(&vendor.to_lowercase()).unwrap().place();
+            config.base_urls.insert(place.into(), nobody_asks.url("/v1"));
+            let why = choose(&format!("{vendor}:{key}"), None, &mut config, &Http::new()).await;
+            let said = format!("that looks like a key and not like a model. To give Dardo a key: dardo key {whose}");
+            assert_eq!(why, Err(Unclear::Wrong(ConfigError::new(said))));
+            assert!(nobody_asks.requests().is_empty(), "{vendor}");
+        }
+        // Whoever has a server of their own calls a model as they like.
+        let address = "https://models.example/v1";
+        let spec = format!("vllm:{uuid}");
+        assert_eq!(chosen(&spec, Some(address)).await, Ok(at(&spec, "vllm", address)));
     }
 
     #[tokio::test]

@@ -91,6 +91,8 @@ const MARK: &str = "[redacted]";
 const HIDDEN: &str = "•••";
 /// A shorter value is not a key and would scrub ordinary words.
 const MIN_SECRET: usize = 8;
+/// Letters and digits in a row. No name of a model has so many, and the keys of Mistral and others are nothing else.
+const LONG_KEY: usize = 32;
 /// The fewest digits that a card has. With the code of its country a telephone has
 /// fewer.
 const LONG_NUMBER: usize = 13;
@@ -242,6 +244,11 @@ fn percent_decoded(s: &str) -> String {
         .unwrap_or_default()
 }
 
+/// How the keys of others in the table begin: Groq, xAI, Hugging Face, Fireworks, Cerebras, Perplexity, DigitalOcean and
+/// GitHub, and then NVIDIA and Together AI, whose keys may have a `-` or a `_` anywhere. Some words begin so, too, and
+/// have no 20 letters and digits behind that.
+const OTHER_KEYS: &str = r"\b(?:(?:gsk_|xai-|hf_|fw_|csk-|pplx-|do[op]_v1_|gh[opsu]_|github_pat_)[A-Za-z0-9]{20}|(?:nvapi-|tgp_v1_)(?:[A-Za-z0-9][_\-]?){20})[A-Za-z0-9_\-]*";
+
 struct Shape {
     pattern: Pattern,
     /// Keep group 1 before the mark.
@@ -289,6 +296,7 @@ static SHAPES: LazyLock<Vec<Shape>> = LazyLock::new(|| {
         bare(r"\bxox[abposr]-[A-Za-z0-9\-]{8,}"),
         bare(r"\bvck_[A-Za-z0-9_\-]{16,}"),
         bare(r"\bAIza[0-9A-Za-z_\-]{30,}"),
+        bare(OTHER_KEYS),
         // A JSON web token: three parts, the first one an encoded `{"alg"`.
         bare(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}"),
     ]
@@ -370,9 +378,14 @@ fn is_keyish(run: &str, before: &str) -> bool {
         return false;
     }
     let masked = run.contains("****") && run.chars().any(|c| c.is_ascii_alphanumeric());
-    masked
-        || run.split(['-', '_', '*', '+', '/', '=']).any(looks_random)
-        || (run.contains(['+', '/', '=']) && looks_base64(run))
+    masked || run.split(['-', '_', '*', '+', '/', '=']).any(looks_random) || may_be_base64(run).any(looks_base64)
+}
+
+/// The parts of a run that base64 could be. None has a `/` and a `-`, and the names of models have both, with letters
+/// and digits as mixed as there: Qwen/Qwen3-VL-235B-A22B-Instruct.
+fn may_be_base64(run: &str) -> impl Iterator<Item = &str> {
+    let between: &[char] = if run.contains('/') { &['-', '_'] } else { &[] };
+    run.split(between).filter(|part| part.contains(['+', '/', '=']))
 }
 
 /// Long, letters and digits mixed, many different characters: what words,
@@ -381,6 +394,18 @@ fn looks_random(piece: &str) -> bool {
     let digits = piece.chars().filter(char::is_ascii_digit).count();
     let letters = piece.chars().filter(char::is_ascii_alphabetic).count();
     piece.len() >= 16 && digits >= 2 && letters >= 2 && piece.chars().collect::<BTreeSet<_>>().len() >= 10
+}
+
+/// Whether somebody has typed a key where another word belongs, such as the name of a model. Only of a word alone: in
+/// what a service says, a UUID or a long hash is mostly what its support wants to know.
+pub fn looks_like_a_key(word: &str) -> bool {
+    static A_UUID: LazyLock<Pattern> =
+        LazyLock::new(|| Pattern::new("[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", IGNORE_CASE));
+    let has = |run: &str, kind: fn(&char) -> bool| run.chars().any(|c| kind(&c));
+    let is_long_and_mixed =
+        |run: &str| run.len() >= LONG_KEY && has(run, char::is_ascii_digit) && has(run, char::is_ascii_alphabetic);
+    let mut runs = word.split(|c: char| !c.is_ascii_alphanumeric());
+    redact_provider_text(word) != word || runs.any(is_long_and_mixed) || A_UUID.is_in(word)
 }
 
 /// Random base64 changes between lower case, upper case and digits about
@@ -422,6 +447,68 @@ mod tests {
             ),
         ] {
             assert_eq!(redact(text), clean, "{text}");
+        }
+    }
+
+    #[test]
+    fn the_keys_of_whoever_is_in_the_table_are_known_by_how_they_begin() {
+        let behind = "a1B2".repeat(5);
+        for begins in [
+            "gsk_",
+            "xai-",
+            "nvapi-",
+            "hf_",
+            "fw_",
+            "csk-",
+            "pplx-",
+            "tgp_v1_",
+            "dop_v1_",
+            "doo_v1_",
+            "ghp_",
+            "gho_",
+            "ghu_",
+            "ghs_",
+            "github_pat_",
+        ] {
+            let said = format!("no such key: {begins}{behind}.");
+            assert_eq!(redact(&said), "no such key: [redacted].", "{begins}");
+            let word = format!("{begins}{}", "model".repeat(3));
+            assert_eq!(redact(&word), word);
+        }
+        for key in [
+            format!("nvapi-{}", "a1B-".repeat(8)),
+            format!("tgp_v1_{}", "a_1B".repeat(8)),
+            format!("github_pat_{behind}_{behind}"),
+        ] {
+            assert_eq!(redact(&key), MARK, "to its end");
+        }
+    }
+
+    #[test]
+    fn a_key_is_told_from_the_name_of_a_model() {
+        for key in [
+            // Mistral's have no beginning of their own, and Scaleway's are a UUID.
+            "a1B2".repeat(8),
+            "123e4567-e89b-12d3-a456-426614174000".into(),
+            "123E4567-E89B-12D3-A456-426614174000".into(),
+            format!("gsk_{}", "a1B2".repeat(10)),
+            format!("{}.{}", "0a1b".repeat(8), "x".repeat(16)),
+            "a8F3kd92LmQ0xZ71pT".into(),
+        ] {
+            assert!(looks_like_a_key(&key), "{key}");
+        }
+        let to_start_with = dardo_providers::all().filter_map(|provider| provider.start);
+        let others = [
+            "nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4",
+            "anthropic/claude-haiku-5.5-20261001",
+            "gemini-robotics-er-2-preview",
+            "ahmadwaqar/holo-3.1:4b-q4",
+            "hf.co/unsloth/Qwen3-VL-30B-A3B-Instruct-GGUF:UD-Q4_K_XL",
+            "nemotron-3.5-lightning:30b",
+            "x/y:free",
+        ];
+        for name in to_start_with.chain(others) {
+            assert!(!looks_like_a_key(name), "{name}");
         }
     }
 
@@ -649,10 +736,15 @@ mod tests {
             redact_provider_text("key a8F3kd92LmQ0xZ71pT was refused"),
             "key [redacted] was refused"
         );
+        // Base64, also where a path stands before it.
+        for secret in ["aB3/xY9+Qz1Lm5Nk7Rt2Wp4", "my-keys/aB3/xY9+Qz1Lm5Nk7Rt2Wp4"] {
+            assert_eq!(redact_provider_text(&format!("bad {secret}")), "bad [redacted]");
+        }
         for kept in [
             "request id req_a8F3kd92LmQ0xZ71pT",
             "trace id: a8f3kd92lmq0xz71pt00aabbccddeeff",
             "model anthropic/claude-haiku-5.5-20261001 not found",
+            "model Qwen/Qwen3-VL-235B-A22B-Instruct not found",
             "at /v1beta/models/gemini-3.1-flash-lite/streamGenerateContent",
             "id 123e4567-e89b-12d3-a456-426614174000",
         ] {

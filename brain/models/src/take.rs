@@ -116,6 +116,8 @@ mod tests {
     use std::sync::Arc;
 
     use dardo_http::testing::{Answer, StubServer};
+    use dardo_kernel::config::Sources;
+    use dardo_kernel::keyless::leave_out;
     use dardo_kernel::testing::{MemoryVault, Reply, ScriptedModel};
     use dardo_kernel::vault::Vault;
     use dardo_providers::{At, NoAddress, find};
@@ -123,6 +125,8 @@ mod tests {
     use tempfile::TempDir;
 
     use super::*;
+    #[cfg(unix)]
+    use crate::testing::script;
     use crate::testing::{env, events};
 
     /// Somebody new, with these keys in the safe place of their computer.
@@ -147,6 +151,13 @@ mod tests {
                 ..Config::default()
             };
             User { home, vault, config }
+        }
+
+        /// By hand, into their settings file.
+        fn wrote(&self, text: &str) {
+            let file = user_file(&self.config.env);
+            fs::create_dir_all(file.parent().unwrap()).unwrap();
+            fs::write(file, text).unwrap();
         }
 
         async fn takes(&self, pick: &Pick) -> Result<(), Trouble> {
@@ -177,6 +188,24 @@ mod tests {
         vec![(name.into(), key.into())]
     }
 
+    /// The lines of whoever does all of it.
+    fn both(spec: &str) -> String {
+        format!("provider = \"{spec}\"\nlive_provider = \"{spec}\"\n")
+    }
+
+    /// The settings that the app runs with, from their file. `chosen`: whom an older version
+    /// of it wrote down.
+    fn as_in_the_app(env: &Env, chosen: Option<&str>) -> Config {
+        let sources = Sources {
+            env: env.clone(),
+            app_provider: chosen.map(String::from),
+            ..Sources::default()
+        };
+        let mut config = Config::load(sources).unwrap();
+        leave_out(&mut config);
+        config
+    }
+
     #[tokio::test]
     async fn whoever_answers_is_kept_with_the_key_that_was_typed() {
         let server = StubServer::start([ok()]);
@@ -186,7 +215,7 @@ mod tests {
         assert_eq!(user.takes(&vllm).await, Ok(()));
         let asked = &server.requests()[0];
         assert_eq!(asked.header("authorization"), Some("Bearer k-typed"));
-        let file = format!("base_urls.vllm = \"{at}\"\nprovider = \"vllm:my/model\"\n");
+        let file = format!("base_urls.vllm = \"{at}\"\n{}", both("vllm:my/model"));
         assert_eq!(user.has(), (file, one("vllm", "k-typed")));
     }
 
@@ -199,7 +228,75 @@ mod tests {
         user.vault.save("groq", "k-saved").unwrap();
         assert_eq!(user.takes(&pick("groq", "m", "", "")).await, Ok(()));
         assert_eq!(server.requests()[0].header("authorization"), Some("Bearer k-saved"));
-        assert_eq!(user.has().0, "provider = \"groq:m\"\n");
+        assert_eq!(user.has().0, both("groq:m"));
+    }
+
+    /// The app has no key for whom they want for Live, and so another one runs it for now.
+    #[tokio::test]
+    async fn a_line_of_theirs_stays_whoever_runs_in_its_place() {
+        let server = StubServer::start([ok()]);
+        let mut user = User::with(&[]);
+        user.wrote("live_provider = \"gemini-live:x\"\n");
+        user.config = as_in_the_app(&user.config.env, None);
+        assert_eq!(user.config.live_provider, "claude-code:claude-sonnet-5-6");
+        let vllm = pick("vllm", "m", &server.url("/v1"), "");
+        assert_eq!(user.takes(&vllm).await, Ok(()));
+        let file = user.has().0;
+        assert!(
+            file.ends_with("provider = \"vllm:m\"\nlive_provider = \"gemini-live:x\"\n"),
+            "{file}"
+        );
+    }
+
+    /// An older version of the app wrote down whom they chose there, and that one runs.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn whoever_goes_back_to_claude_has_nobody_else_for_live() {
+        let is_signed_in = json!({"loggedIn": true});
+        let delta = json!({"type": "text_delta", "text": "ok"});
+        let says_ok = [
+            json!({"type": "system", "subtype": "init", "tools": [], "mcp_servers": []}),
+            json!({"type": "stream_event", "event": {"type": "content_block_delta", "delta": delta}}),
+            json!({"type": "stream_event", "event": {"type": "message_stop"}}),
+            json!({"type": "result", "is_error": false, "result": "ok"}),
+        ];
+        let says_ok = says_ok.map(|line| format!("echo '{line}'")).join("\n");
+        let body = format!("[ \"$1\" = auth ] && echo '{is_signed_in}' && exit\nwhile read -r _; do\n{says_ok}\ndone");
+        let mut user = User::with(&[]);
+        let claude = script(&user.home.path().join("bin"), "claude", &body);
+        let env = env(&[
+            ("HOME", user.home.path().to_str().unwrap()),
+            ("DARDO_CLAUDE_BIN", claude.to_str().unwrap()),
+            ("DARDO_CODEX_BIN", "/nowhere/codex"),
+        ]);
+        user.wrote(&both("openai:gpt-6-luna"));
+        user.config = as_in_the_app(&env, Some("claude-code:claude-opus-5-6"));
+        assert_eq!(user.config.live_provider, "claude-code:claude-opus-5-6");
+        assert_eq!(user.takes(&pick("claude-code", "", "", "")).await, Ok(()));
+        assert_eq!(user.has().0, both("claude-code:claude-sonnet-5-6"));
+    }
+
+    /// The first question leaves no room for a word to one that thinks unless told otherwise.
+    #[tokio::test]
+    async fn one_that_began_to_think_has_answered() {
+        for (why, taken) in [
+            ("length", Ok(())),
+            (
+                "stop",
+                Err(Trouble::NoWords {
+                    of: "Vercel AI Gateway",
+                }),
+            ),
+        ] {
+            let thinks = json!({"choices": [{"delta": {"content": "", "reasoning": "The picture is"}}]});
+            let ends = json!({"choices": [{"delta": {}, "finish_reason": why}]});
+            let server = StubServer::start([events(&[thinks, ends])]);
+            let mut user = User::with(&[("vercel", "k")]);
+            user.config.base_urls.insert("vercel".into(), server.url("/v1"));
+            let file = if taken.is_ok() { both("vercel:m") } else { String::new() };
+            assert_eq!(user.takes(&pick("vercel", "m", "", "")).await, taken, "{why}");
+            assert_eq!(user.has().0, file, "{why}");
+        }
     }
 
     #[tokio::test]

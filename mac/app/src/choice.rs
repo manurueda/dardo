@@ -87,13 +87,21 @@ mod tests {
         let (_home, env) = user("");
         let config = settled(&model(claude), &env);
         assert_eq!((&*config.provider, &*config.live_provider), (claude, claude));
-        let (_home, env) = user("provider = 'ollama:qwen3-vl:4b'");
-        let config = settled(&Choice::default(), &env);
-        assert_eq!(config.live_provider, "ollama:qwen3-vl:4b", "they talk with it, too");
         let (_home, env) = user("provider = 'ollama:qwen3-vl:4b'\nlive_provider = 'claude-code:claude-haiku-5-5'");
         let config = settled(&Choice::default(), &env);
         assert_eq!(config.provider, "ollama:qwen3-vl:4b");
         assert_eq!(config.live_provider, "claude-code:claude-haiku-5-5");
+    }
+
+    /// `dardo use openai` in a terminal writes both, and here they chose Claude once.
+    #[test]
+    fn whom_they_chose_here_does_all_of_it() {
+        let claude = "claude-code:claude-opus-5-6";
+        let (_home, env) = user("provider = 'openai:gpt-6-luna'\nlive_provider = 'openai:gpt-6-luna'");
+        let config = settled(&model(claude), &env);
+        assert_eq!((&*config.provider, &*config.live_provider), (claude, claude));
+        let config = settled(&Choice::default(), &env);
+        assert_eq!(config.live_provider, "openai:gpt-6-luna", "with nobody chosen here");
     }
 
     #[test]

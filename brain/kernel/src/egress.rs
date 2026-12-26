@@ -190,6 +190,12 @@ fn id_of(vendor: String) -> String {
     find(&vendor).map_or(vendor, |Provider { id, .. }| id.to_string())
 }
 
+/// Whether two specs name one model: `grok:m` is `xai:m`.
+pub fn is_the_same_model(one: &str, other: &str) -> bool {
+    let ((vendor, model), (other_vendor, other_model)) = (split_spec(one), split_spec(other));
+    id_of(vendor) == id_of(other_vendor) && model == other_model
+}
+
 fn allows(allowed: &str, spec: &str) -> bool {
     if allowed.trim() == "*" {
         return true;
@@ -374,6 +380,19 @@ mod tests {
         assert_eq!(service("typesafe:model"), ["jev"]);
         assert_eq!(service("grok:grok-4.7"), service("xai:other"));
         assert_ne!(service("litellm:a/x"), service("litellm:b/x"));
+    }
+
+    #[test]
+    fn one_model_may_be_written_in_two_ways() {
+        for (one, other, is_it) in [
+            ("grok:grok-4.7", " XAI : grok-4.7", true),
+            ("ollama:qwen3-vl:4b", "ollama:qwen3-vl:4b", true),
+            ("xai:grok-4.7", "xai:grok-x", false),
+            ("openai:m", "openai-realtime:m", false),
+            ("off", "openai:m", false),
+        ] {
+            assert_eq!(is_the_same_model(one, other), is_it, "{one} {other}");
+        }
     }
 
     #[test]

@@ -97,7 +97,12 @@ fn wrong_with(url: &str, cleartext_ok: bool) -> Option<NoAddress> {
     let Ok(parsed) = Url::parse(url) else {
         return Some(NoAddress::IsNone);
     };
-    if !parsed.username().is_empty() || parsed.password().is_some() || parsed.authority().contains('@') {
+    let names_somebody =
+        !parsed.username().is_empty() || parsed.password().is_some() || parsed.authority().contains('@');
+    // As in `/v1?api_key=…`. The path of each request goes behind it, so that never works. Then the
+    // user would read, and hear, the whole of an address that is no good.
+    let has_more_than_a_path = parsed.query().is_some() || parsed.fragment().is_some();
+    if names_somebody || has_more_than_a_path {
         return Some(NoAddress::HasPassword);
     }
     let host = parsed.host_str().filter(|host| !host.is_empty());
@@ -123,6 +128,8 @@ fn must(why: NoAddress) -> &'static str {
 
 #[cfg(test)]
 mod tests {
+    use dardo_providers::Where;
+
     use super::*;
 
     #[test]
@@ -176,11 +183,35 @@ mod tests {
         for (url, why) in [
             ("http://proxy.example/v1", "cleartext"),
             ("https://user:pw-1234@proxy.example/v1", "credentials"),
+            ("https://proxy.example/v1?api_key=pw-1234", "credentials"),
+            ("http://127.0.0.1:9/v1#pw-1234", "credentials"),
             ("ftp://proxy.example", "must be an http://"),
             ("not a url", "must be an http://"),
         ] {
             let e = with(url).unwrap_err().to_string();
             assert!(e.contains(why) && !e.contains("pw-1234"), "{url}: {e}");
+        }
+    }
+
+    /// Whoever says it to the user has only this, and nothing of the address.
+    #[test]
+    fn a_key_in_an_address_is_said_by_nobody() {
+        let mut config = Config::default();
+        let vllm = dardo_providers::find("vllm").unwrap();
+        let there = "https://host/v1?api_key=k-never-said";
+        config.base_urls.insert("vllm".into(), there.into());
+        let why = config.address_of(vllm).unwrap_err();
+        assert_eq!(why, NoAddress::HasPassword);
+        let trouble = vllm.no_address(why, Where::Terminal);
+        let access = config.access(vllm).unwrap_err();
+        let said = [
+            config.base_url("vllm").unwrap_err().to_string(),
+            access.to_string(),
+            trouble.to_string(),
+            format!("{trouble:?}"),
+        ];
+        for words in said {
+            assert!(!words.contains("never-said"), "{words}");
         }
     }
 
@@ -194,6 +225,8 @@ mod tests {
             ("x.example/v1", Some(NoAddress::IsNone)),
             ("ftp://x.example/v1", Some(NoAddress::IsNone)),
             ("https://me:pw@x.example/v1", Some(NoAddress::HasPassword)),
+            ("https://x.example/v1?", Some(NoAddress::HasPassword)),
+            ("http://x.example/v1?key=k", Some(NoAddress::HasPassword)),
             ("http://x.example/v1", Some(NoAddress::IsOpen)),
         ] {
             let mut config = Config::default();

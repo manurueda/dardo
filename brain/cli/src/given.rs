@@ -216,14 +216,10 @@ mod tests {
             notes,
             ..
         } = settle("--provider anthropic:m", &[key]);
-        assert_eq!([&*decider, &*live_provider], ["local", "anthropic:m"]);
+        assert_eq!([&*decider, &*live_provider], ["local", "off"]);
         assert_eq!(stt, Config::default().stt, "it hears here");
-        assert!(notes.is_empty(), "{notes:?}");
-        // Nobody can talk with this one.
-        let clicks = settle("--provider gemini-computer-use:m", &[key]);
-        assert_eq!(clicks.live_provider, "off");
         let why = "this brain sends data only to hosted services you named";
-        assert!(clicks.notes[0].starts_with(why), "{:?}", clicks.notes);
+        assert!(notes.len() == 1 && notes[0].starts_with(why), "{notes:?}");
         let live = ("DARDO_LIVE_PROVIDER", "openai:y");
         let named = settle("--provider anthropic:m --decider openai:x", &[key, live]);
         assert_eq!([&*named.decider, &*named.live_provider], ["openai:x", "openai:y"]);

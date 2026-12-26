@@ -1677,7 +1677,9 @@ async fn live_begins_by_itself_once_nothing_is_missing() {
 async fn whoever_thinks_answers_in_live_too() {
     let mut world = World::live();
     world.settings.model = None;
-    world.set("provider = 'ollama:qwen3-vl:4b'");
+    // As `dardo use` and the window of the app write it.
+    world.set("provider = 'ollama:qwen3-vl:4b'\nlive_provider = 'ollama:qwen3-vl:4b'");
+    world.brains.providers.replace(vec![provider("ollama", None)]);
     world.start();
     world.until(|view| view.doing.is_some()).await;
     settle().await;
@@ -1686,20 +1688,28 @@ async fn whoever_thinks_answers_in_live_too() {
     assert_eq!(begins(&world), 1);
 }
 
+/// Whoever wrote only who does things did so when that had no Live, and no update opens
+/// their microphone.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn nobody_hears_them_when_no_model_runs_live() {
-    let mut world = World::live();
-    world.set("live_provider = 'off'");
-    world.start();
-    sleep(Duration::from_secs(60)).await;
-    let view = world.view();
-    assert_eq!(
-        (view.problem, view.live_waits.unwrap().short),
-        (None, "No model runs Live".into())
-    );
-    assert!(world.sound.opened.borrow().is_empty());
-    world.wish(Wish::Talk(true)).await;
-    assert_eq!(world.view().talk, Talk::Held, "the keys work all the same");
+    for file in ["provider = 'ollama:qwen3-vl:4b'", "live_provider = 'off'"] {
+        let mut world = World::live();
+        world.settings.model = None;
+        world.set(file);
+        let there = ["claude-code", "ollama"].map(|vendor| provider(vendor, None));
+        world.brains.providers.replace(there.into());
+        world.start();
+        sleep(Duration::from_secs(60)).await;
+        let view = world.view();
+        assert_eq!(
+            (view.problem, view.live_waits.unwrap().short),
+            (None, "No model runs Live".into()),
+            "{file}"
+        );
+        assert!(world.sound.opened.borrow().is_empty(), "{file}");
+        world.wish(Wish::Talk(true)).await;
+        assert_eq!(world.view().talk, Talk::Held, "the keys work all the same");
+    }
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]

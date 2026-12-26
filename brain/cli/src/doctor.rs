@@ -153,6 +153,10 @@ fn surroundings(app: Option<&App>, facts: &Facts) -> Vec<String> {
 
 fn pinged(config: &Config, facts: &Facts) -> Vec<String> {
     let said = match &facts.ping {
+        Some(Ok(Word { text, total, .. })) if text.is_empty() => {
+            let total = total.as_millis();
+            format!("ok, total {total} ms, it began to think and had no room for a word")
+        }
         Some(Ok(Word { text, first, total })) => {
             let (first, total) = (first.as_millis(), total.as_millis());
             format!("ok, first token {first} ms, total {total} ms, reply {text:?}")
@@ -513,17 +517,22 @@ All good. The brain is running.";
     #[test]
     fn a_word_is_told_with_how_long_it_took() {
         let ms = Duration::from_millis;
-        let word = Word {
-            text: "ok".into(),
-            first: ms(300),
-            total: ms(310),
-        };
-        let facts = Facts {
-            ping: Some(Ok(word)),
-            ..facts()
-        };
-        let said = "  claude-code:claude-sonnet-5-6: ok, first token 300 ms, total 310 ms, reply \"ok\"";
-        assert_eq!(pinged(&config(&[]), &facts)[1], said);
+        for (text, said) in [
+            ("ok", "first token 300 ms, total 310 ms, reply \"ok\""),
+            ("", "total 310 ms, it began to think and had no room for a word"),
+        ] {
+            let word = Word {
+                text: text.into(),
+                first: ms(300),
+                total: ms(310),
+            };
+            let facts = Facts {
+                ping: Some(Ok(word)),
+                ..facts()
+            };
+            let line = format!("  claude-code:claude-sonnet-5-6: ok, {said}");
+            assert_eq!(pinged(&config(&[]), &facts)[1], line);
+        }
     }
 
     /// Some servers have no list, and an address that is right all the same.

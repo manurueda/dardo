@@ -1,8 +1,7 @@
 //! What the brain does instead of what the settings ask for when a key is
 //! missing.
 
-use crate::config::{Config, key_vendor};
-use crate::egress::gets_words;
+use crate::config::{Config, key_vendor, split_spec};
 
 /// Changes the settings to what can run, and notes it.
 pub fn leave_out(config: &mut Config) {
@@ -41,13 +40,13 @@ pub fn who_listens(config: &Config) -> Option<&'static str> {
     (deepseek_plans && can).then_some("deepseek:asr")
 }
 
-/// Who runs Live when the model of the settings has no key: the one that plans, which
-/// sees the screen already.
+/// Who runs Live when the model of the settings has no key: Claude Code, when
+/// it plans. With anybody else Live stays without its key and says so: no other
+/// company hears the user because of a key that they have for something else.
 pub fn who_talks(config: &Config) -> Option<String> {
-    let plans = &config.provider;
-    let can = gets_words(plans) && config.missing_key(plans).is_none();
-    let is_needed = config.missing_key(&config.live_provider).is_some();
-    (can && is_needed).then(|| plans.clone())
+    let claude_plans = split_spec(&config.provider).0 == "claude-code";
+    let can = claude_plans && config.missing_key(&config.live_provider).is_some();
+    can.then(|| config.provider.clone())
 }
 
 #[cfg(test)]
@@ -75,11 +74,7 @@ mod tests {
         assert!(nothing.notes[0].starts_with("safety checker openai:gpt-6-luna has no key"));
         let mut openai = config(&[("OPENAI_API_KEY", "x")]);
         leave_out(&mut openai);
-        assert_eq!((&*openai.stt, &*openai.live_provider), ("openai:whisper-1", "openai:x"));
-        assert_eq!(
-            openai.notes,
-            ["Live with gemini-live:gemini-live-1 has no key, using openai:x"]
-        );
+        assert_eq!((&*openai.stt, openai.notes.len()), ("openai:whisper-1", 0));
         let mut new = Config::default();
         leave_out(&mut new);
         let usual = Config::default();
@@ -99,12 +94,17 @@ mod tests {
     }
 
     #[test]
-    fn whoever_plans_talks_too_where_the_one_for_it_has_no_key() {
-        for plans in ["claude-code:claude-opus-5-6", "ollama:qwen3-vl:4b"] {
-            let mut config = config(&[]);
-            config.provider = plans.into();
-            leave_out(&mut config);
-            assert_eq!(config.live_provider, plans);
+    fn whoever_plans_with_claude_code_talks_with_it_too() {
+        let mut claude = config(&[]);
+        claude.provider = "claude-code:claude-opus-5-6".into();
+        leave_out(&mut claude);
+        assert_eq!(claude.live_provider, "claude-code:claude-opus-5-6");
+        // They have that key for something else, and that server for itself.
+        for plans in ["openai:x", "ollama:qwen3-vl:4b"] {
+            let mut other = config(&[("OPENAI_API_KEY", "x")]);
+            other.provider = plans.into();
+            leave_out(&mut other);
+            assert_eq!(other.live_provider, "gemini-live:gemini-live-1", "{plans}");
         }
         let mut gemini = config(&[("GEMINI_API_KEY", "x")]);
         gemini.provider = "claude-code:claude-opus-5-6".into();
