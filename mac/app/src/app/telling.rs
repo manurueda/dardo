@@ -54,7 +54,11 @@ impl App {
                 // What they say themselves they see as they say it.
                 match order.who {
                     Some(_) => stage.transcript(&words::asks(&order, self.view.shown_in), now()),
-                    None => self.begun = Some(order.at),
+                    None => {
+                        self.begun = Some(order.at);
+                        // Nobody else tells the app what they said with the keys held.
+                        self.tongue.hears(&order.said);
+                    }
                 }
                 self.orders.begin(order);
             }

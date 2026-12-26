@@ -43,10 +43,17 @@ fn shows(world: &World, status: Status, pill: &str) {
 }
 
 /// The brain knows what they said, which is an order now.
-async fn begins_with_it(world: &World) {
+async fn begins_with(world: &World, said: &str) {
     let talks = json!({"who": "user", "active": false});
     world.brain().say("live.activity", talks);
-    world.say("order.began", json!({"at": 10.0, "said": "next tab"})).await;
+    world.say("order.began", json!({"at": 10.0, "said": said})).await;
+}
+
+/// Something is left that only they can do.
+async fn leaves_to_them(world: &World) {
+    world.label("Waiting for you").await;
+    let theirs = json!({"confirm_id": "q1", "summary": "Tick the box", "countdown_s": 180.0, "theirs": true});
+    world.say("confirm.request", theirs).await;
 }
 
 /// What they chose, as it is on the disk: that it hears them, and that they hold the
@@ -109,7 +116,7 @@ async fn it_thinks_from_the_moment_that_they_let_go_until_it_is_done() {
         pass(&world, 5).await;
         shows(&world, Status::Thinking, "Thinking");
     }
-    begins_with_it(&world).await;
+    begins_with(&world, "next tab").await;
     assert_eq!(
         world.view().doing,
         Some(Label::Listening),
@@ -140,7 +147,7 @@ async fn it_is_ready_again_when_there_is_nothing_to_do() {
     shows(&world, Status::Ready, "Ready");
 
     speaks().await;
-    begins_with_it(&world).await;
+    begins_with(&world, "next tab").await;
     shows(&world, Status::Thinking, "Thinking");
     world.say("order.ended", over(9.0, "find a train", "done")).await;
     shows(&world, Status::Thinking, "Thinking");
@@ -249,12 +256,6 @@ async fn what_counts_down_names_a_key_and_waits_while_they_talk() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_only_they_can_do_waits_for_a_button_or_for_the_keys() {
     let world = at_rest().await;
-    let ask = async || {
-        world.label("Waiting for you").await;
-        let theirs = json!({"confirm_id": "q1", "summary": "Tick the box", "countdown_s": 180.0, "theirs": true});
-        world.say("confirm.request", theirs).await;
-        pass(&world, 100).await;
-    };
     let waits = |why: &str| {
         let scene = world.scene();
         let card = (scene.asks.as_deref(), scene.answers, scene.left);
@@ -262,7 +263,8 @@ async fn what_only_they_can_do_waits_for_a_button_or_for_the_keys() {
         assert_eq!(world.view().status(), Status::Asking, "{why}");
     };
     for (touch, done) in [(Touch::Yes, true), (Touch::No, false)] {
-        ask().await;
+        leaves_to_them(&world).await;
+        pass(&world, 100).await;
         waits("nothing counts down");
         world.touch(touch).await;
         assert_eq!((answers(&world), world.scene().asks), (vec![("q1".into(), done)], None));
@@ -272,7 +274,7 @@ async fn what_only_they_can_do_waits_for_a_button_or_for_the_keys() {
         "nobody has to hear them for that"
     );
 
-    ask().await;
+    leaves_to_them(&world).await;
     holds(&world).await;
     world.speak(&[1]).await;
     waits("they are saying something");
@@ -282,6 +284,25 @@ async fn what_only_they_can_do_waits_for_a_button_or_for_the_keys() {
     world.label("Working").await;
     assert_eq!(world.scene().asks, None, "it was that");
     shows(&world, Status::Working, "Working");
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_answers_them_is_in_the_language_of_what_they_said() {
+    let world = at_rest().await;
+    let buttons = async || {
+        leaves_to_them(&world).await;
+        let say = world.scene().answers;
+        world.touch(Touch::No).await;
+        say
+    };
+    assert_eq!(buttons().await, Some(["Leave it", "Done"]), "nobody knows it yet");
+    holds(&world).await;
+    world.speak(&[1]).await;
+    lets_go(&world).await;
+    begins_with(&world, "Abre las notas de la reunión").await;
+    assert_eq!(buttons().await, Some(["Déjalo", "Ya está"]));
+    announce(&world, "q2").await;
+    assert_eq!(world.scene().notice.unwrap().1, "Pulsa Esc para cancelar");
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
