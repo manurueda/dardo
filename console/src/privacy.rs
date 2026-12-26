@@ -294,7 +294,7 @@ pub fn dialog_text(d: &AxNode, binding: TargetBinding) -> String {
     }
     let words = out.join(" ");
     let some: String = words.chars().take(DIALOG_LIMIT).collect();
-    match words.is_empty() || is_all && some.len() == words.len() {
+    match is_all && some.len() == words.len() {
         true => words,
         false => some + "…",
     }
@@ -384,7 +384,7 @@ pub fn element_table(roots: &[AxNode], binding: TargetBinding, frame: [u32; 2]) 
     type Found<'a> = Vec<(u8, &'a AxNode, Option<String>, bool)>;
     let mut found: Found = Vec::new();
     /// `dialog`: the text of the innermost dialog `n` sits in. A dialog with
-    /// no text keeps the one around it: the field is never dropped.
+    /// no text, or none that was read, keeps the one around it: the field is never dropped.
     fn walk<'a>(
         n: &'a AxNode,
         by_a_card: bool,
@@ -409,7 +409,8 @@ pub fn element_table(roots: &[AxNode], binding: TargetBinding, frame: [u32; 2]) 
         if let (Some(g), true) = (group, inside) {
             out.push((g, n, dialog.map(str::to_string), hidden.is_some()));
         }
-        let own = n.dialog.then(|| dialog_text(n, binding)).filter(|t| !t.is_empty());
+        let says_something = |text: &String| !text.is_empty() && (dialog.is_none() || text != "…");
+        let own = n.dialog.then(|| dialog_text(n, binding)).filter(says_something);
         let inner = own.as_deref().or(dialog);
         // What is chosen in a list can be a text in it. What one can choose is no secret.
         let is_told = |c: &&AxNode| hidden.is_none() || n.role == "combobox" && c.role != "text";
@@ -782,8 +783,14 @@ mod tests {
         inner.dialog = true;
         inner.children = vec![node("button", "Erase", APP, [10, 10, 50, 20])];
         outer.children = vec![inner];
-        let (table, _) = element_table(&[outer], APP, [400, 300]);
+        let (table, _) = element_table(std::slice::from_ref(&outer), APP, [400, 300]);
         assert_eq!(table[0].dialog.as_deref(), Some("Erase disk?"));
+        // So does one with more in it than is read, and then there is more in the outer one, too.
+        outer.children[0].children = vec![node("button", "Erase", APP, [10, 10, 50, 20]); DIALOG_NODES + 1];
+        let (table, _) = element_table(std::slice::from_ref(&outer), APP, [400, 300]);
+        assert_eq!(table[0].dialog.as_deref(), Some("Erase disk?…"));
+        let (table, _) = element_table(&outer.children, APP, [400, 300]);
+        assert_eq!(table[0].dialog.as_deref(), Some("…"), "nobody knows what it says");
         let with = |title: &str, texts: usize| {
             let mut dialog = node("window", title, APP, [0, 0, 400, 300]);
             dialog.dialog = true;

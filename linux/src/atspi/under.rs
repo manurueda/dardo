@@ -263,7 +263,7 @@ mod tests {
     /// What it costs may stand behind all that was read.
     #[test]
     fn a_dialog_that_was_not_read_to_its_end_says_so() {
-        let dialog = |labels: usize, others: &[&str]| {
+        let titled = |title: &str, labels: usize, others: &[&str]| {
             let mut bus = FakeBus::fixture();
             let labels: Vec<String> = (0..labels).map(|n| format!("/ask/{n}")).collect();
             for path in &labels {
@@ -275,15 +275,19 @@ mod tests {
                 .map(String::as_str)
                 .chain(others.iter().copied())
                 .collect();
-            bus.put("/ask", ROLE_DIALOG, "Card", [150, 150, 200, 100], &inside);
+            bus.put("/ask", ROLE_DIALOG, title, [150, 150, 200, 100], &inside);
             bus.show("/ask");
             click(&mut bus, [170, 210]).unwrap().in_dialog
         };
+        let dialog = |labels: usize, others: &[&str]| titled("Card", labels, others);
         assert_eq!(dialog(79, &["/ask/ok"]).as_deref(), Some("Card Save card."));
         assert_eq!(dialog(80, &["/ask/ok"]).as_deref(), Some("Card Save card.…"));
         assert_eq!(dialog(500, &["/ask/ok"]).as_deref(), Some("Card Save card.…"));
         let with_one_that_is_gone = dialog(1, &["/ask/ok", "/ask/gone"]);
         assert_eq!(with_one_that_is_gone.as_deref(), Some("Card Save card.…"));
+        // Nobody knows what that one says, and there is nothing else.
+        assert_eq!(titled("", 0, &["/ask/ok", "/ask/gone"]).as_deref(), Some("…"));
+        assert_eq!(titled("", 0, &["/ask/ok"]), None);
     }
 
     #[test]

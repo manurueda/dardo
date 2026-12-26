@@ -35,6 +35,8 @@ pub(crate) struct Meant {
     pub on: Element,
     /// No money goes out by it, whatever else is written there.
     pub pays_nothing: bool,
+    /// It stops some that would have: "Cancel transfer".
+    pub ends_a_payment: bool,
 }
 
 impl Meant {
@@ -46,6 +48,7 @@ impl Meant {
         let around = format!("{}{}", on.dialog, on.rest_of_dialog);
         let has_a_sum = has_an_amount(&around) || on.names().into_iter().any(has_an_amount);
         let mut meant = on.clone();
+        let ends_a_payment = on.names().into_iter().any(ends_a_payment);
         // "Never pay for shipping again" leaves nothing, with what that costs beside it.
         let name = as_read(on.name());
         let left = left_by(&name).filter(|_| is_only_pressed && !has_a_sum);
@@ -60,6 +63,7 @@ impl Meant {
             return Meant {
                 on: meant,
                 pays_nothing: false,
+                ends_a_payment,
             };
         }
         let dialog = meant.all_of_its_dialog();
@@ -77,6 +81,7 @@ impl Meant {
         Meant {
             on: meant,
             pays_nothing,
+            ends_a_payment,
         }
     }
 }
@@ -105,9 +110,10 @@ fn is_all_known(on: &Element, dialog: Option<&str>) -> bool {
     let names = [&on.title, &on.label, &on.placeholder, &on.help];
     let mut names = names.into_iter().filter(|name| !name.is_empty());
     // To tick a box does what the box says, whatever its page is about, and a menu only opens. With another card to pay
-    // with, the page has a say.
+    // with, the page has a say, and nobody knows what one is about that is no dialog.
     let is_its_own = is_a_choice(on) && !names.clone().any(|name| may_pay_with_it(name));
-    names.all(|name| is_one(name) || says(name)) && (is_its_own || dialog.is_some_and(says))
+    let is_unknown = is_a_choice(on) && dialog == Some("");
+    names.all(|name| is_one(name) || says(name)) && (is_its_own || !is_unknown && dialog.is_some_and(says))
 }
 
 fn names_mut(on: &mut Element) -> [&mut String; 5] {
@@ -192,15 +198,28 @@ fn pays_nothing(on: &Element, meant: &Element, asked: &AskedFor, has_a_sum: bool
     only_fills_a_basket(name) || is_quiet && (keeps() || only_ends(name) && !has_a_sum)
 }
 
-/// What was not paid with the last card may be paid with this one: "Update payment method", "Use this card".
+/// What was not paid with the last card may be paid with this one: "Update payment method", "Use this card". So may
+/// what comes next, with "Save as my default card".
 fn may_pay_with_it(name: &str) -> bool {
-    static WITH: LazyLock<Regex> = LazyLock::new(|| build(&format!(r"\b(?:{})\b", tables::PAYS_WITH_IT)));
-    is_in(&WITH, name)
+    static THIS_ONE: LazyLock<Regex> = LazyLock::new(|| any_of(&[tables::THIS_ONE]));
+    static THE_FIRST: LazyLock<Regex> = LazyLock::new(|| any_of(&[tables::THE_FIRST]));
+    let pays = |part: &String| {
+        let (uses, chooses) = (USES.is_match(part), CHOOSES.is_match(part));
+        let is_that_one = uses || chooses && THIS_ONE.is_match(part);
+        let keeps_it = || uses || chooses || SAVES.is_match(part);
+        is_that_one && A_CARD.is_match(part) || THE_FIRST.is_match(part) && keeps_it()
+    };
+    read_as(name).iter().flatten().any(pays)
 }
 
 static BETWEEN: LazyLock<Regex> = LazyLock::new(|| build(tables::BETWEEN));
 static KEEPS: LazyLock<Regex> =
     LazyLock::new(|| all_of(&tables::KEEPS.iter().map(says_that_it_keeps).collect::<Vec<_>>()));
+static SAVES: LazyLock<Regex> = LazyLock::new(|| build(&tables::SAVES.join("|")));
+static USES: LazyLock<Regex> = LazyLock::new(|| build(&tables::USES.join("|")));
+static CHOOSES: LazyLock<Regex> = LazyLock::new(|| build(&tables::CHOOSES.join("|")));
+static A_CARD: LazyLock<Regex> = LazyLock::new(|| any_of(&[tables::A_CARD]));
+static ENDS_A_PAYMENT: LazyLock<Regex> = LazyLock::new(|| all_of(tables::ENDS_A_PAYMENT));
 static SHOWS: LazyLock<Regex> = LazyLock::new(|| all_of(tables::SHOWS));
 static TICKS: LazyLock<Regex> = LazyLock::new(|| all_of(tables::TICKS));
 static WAYS_TO_PAY: LazyLock<Regex> = LazyLock::new(|| all_of(tables::WAYS_TO_PAY));
@@ -242,19 +261,31 @@ fn is_in(words: &Regex, text: &str) -> bool {
     words.is_match(&plain(&as_read(text)))
 }
 
-/// Each of the things that a name says is one of these. "Save-card" may be the name that a page has for it.
-fn says_only(name: &str, is_one: impl Fn(&str) -> bool) -> bool {
+/// The things that a name says, one by one: "save card" and "continue". "Save-card" may be the name that a page has for
+/// it, and so there are two ways to read it.
+fn read_as(name: &str) -> [Vec<String>; 2] {
     let read = plain(&as_read(name));
-    [read.replace('-', " "), read].iter().any(|name| {
-        let parts = BETWEEN.split(name).map(str::trim).filter(|part| !part.is_empty());
-        let mut parts = parts.peekable();
-        parts.peek().is_some() && parts.all(&is_one)
+    [read.replace('-', " "), read].map(|name| {
+        let parts = BETWEEN.split(&name).map(str::trim).filter(|part| !part.is_empty());
+        parts.map(str::to_owned).collect()
     })
+}
+
+/// Each of the things that a name says is one of these.
+fn says_only(name: &str, is_one: impl Fn(&str) -> bool) -> bool {
+    let is_all = |parts: &Vec<String>| !parts.is_empty() && parts.iter().all(|part| is_one(part));
+    read_as(name).iter().any(is_all)
 }
 
 /// It pays nothing by its own words. Those around it may say more.
 fn is_known(name: &str) -> bool {
-    says_only(name, |part| keeps_it(part) || goes_on(part) || SHOWS.is_match(part))
+    let is_one = |part: &str| SHOWS.is_match(part) || ENDS_A_PAYMENT.is_match(part);
+    says_only(name, |part| keeps_it(part) || goes_on(part) || is_one(part))
+}
+
+/// "Stop payment", "Cancel transfer and close".
+fn ends_a_payment(name: &str) -> bool {
+    says_only(name, |part| ENDS_A_PAYMENT.is_match(part) || goes_on(part)) && !says_only(name, goes_on)
 }
 
 /// "Save card", "Save", "Add".
@@ -266,9 +297,15 @@ fn keeps_it(part: &str) -> bool {
 /// data" sells some at a phone company.
 fn keeps_a_thing(part: &str) -> bool {
     static LATER: LazyLock<Regex> = LazyLock::new(|| any_of(&[tables::FOR]));
-    static SAVES: LazyLock<Regex> = LazyLock::new(|| build(&tables::SAVES.join("|")));
-    static BOUGHT: LazyLock<Regex> = LazyLock::new(|| all_of(&[tables::MAY_BE_BOUGHT]));
-    KEEPS.is_match(part) && (!LATER.is_match(part) || SAVES.is_match(part)) && !BOUGHT.is_match(part)
+    KEEPS.is_match(part) && (!LATER.is_match(part) || SAVES.is_match(part)) && !may_be_bought(part)
+}
+
+/// Data, a number or an account, and not what stands on a card or where they live.
+fn may_be_bought(part: &str) -> bool {
+    static GETS: LazyLock<Regex> = LazyLock::new(|| build(&tables::GETS.join("|")));
+    static SOLD: LazyLock<Regex> = LazyLock::new(|| any_of(&[tables::SOLD]));
+    let gets = [&*GETS, &*USES, &*CHOOSES].iter().any(|gets| gets.is_match(part));
+    gets && SOLD.is_match(part) && !A_CARD.is_match(part) && !OF_WHAT_IS_KEPT.is_match(part)
 }
 
 /// It keeps what stands there, and goes on at most: "Save card", "Save and continue".
@@ -320,11 +357,10 @@ struct Left {
 }
 
 impl Left {
-    /// Nothing is left there that it may do instead. "Don't buy insurance" goes on with the order.
+    /// Nothing is left there that it may do instead. "Don't buy insurance" goes on with the order, and with "Don't pay
+    /// now" they pay later.
     fn is_all_that(&self, name: &str) -> bool {
-        static NOW: LazyLock<Regex> = LazyLock::new(|| all_of(&[tables::NOW]));
-        let rest = plain(self.rest.trim());
-        rest.is_empty() || NOW.is_match(&rest) || THINGS.is_match(&plain(&name[self.word.start..]))
+        self.rest.trim().is_empty() || THINGS.is_match(&plain(&name[self.word.start..]))
     }
 }
 
@@ -515,6 +551,57 @@ mod tests {
             "Set as default payment method",
             "Make this my default payment method",
             "Establecer como método de pago predeterminado",
+            "Use backup payment method",
+            "Use primary payment method",
+            "Use preferred payment method",
+            "Use selected payment method",
+            "Use stored payment method",
+            "Use company payment method",
+            "Use current payment method",
+            "Use backup card",
+            "Update expired payment method",
+            "Update current payment method",
+            "Update default payment method",
+            "Update primary payment method",
+            "Update expired card",
+            "Replace expired payment method",
+            "Replace current payment method",
+            "Replace expired card",
+            "Change default payment method",
+            "Change primary payment method",
+            "Set as primary payment method",
+            "Set as preferred payment method",
+            "Set as main payment method",
+            "Set as backup payment method",
+            "Make this my primary payment method",
+            "Make primary",
+            "Save as primary payment method",
+            "Add as backup payment method",
+            "Set payment method",
+            "Choose selected payment method",
+            "Select saved payment method",
+            "Choose card ending in 4242",
+            "Establecer como método de pago principal",
+            "Usar como método de pago principal",
+            "Guardar como método de pago principal",
+            "Elegir como método de pago preferido",
+            "Establecer como método de pago habitual",
+            "Usar como tarjeta principal",
+            "Enregistrer comme moyen de paiement principal",
+            "Utiliser comme moyen de paiement principal",
+            "Salvar como forma de pagamento principal",
+            "Usar como forma de pagamento principal",
+            "Usa come metodo di pagamento principale",
+            "Aggiorna le informazioni di pagamento",
+            "Update billing information",
+            "Update billing info",
+            "Actualizar los datos de tu tarjeta",
+            "Kartendaten aktualisieren",
+            "Debitkarte verwenden",
+            "Karte als Standardkarte speichern",
+            "Atualizar dados do cartão",
+            "Aggiorna i dati della carta",
+            "Modifier les informations de la carte",
             // The words of money are what it does.
             "Save 20% on this purchase",
             "Save it to purchase later",
@@ -705,6 +792,13 @@ mod tests {
             ("AXButton", "Choose this card", PLAIN),
             ("AXButton", "Diese Karte wählen", PLAIN),
             ("AXButton", "Save as default payment method", PLAIN),
+            (
+                "AXButton",
+                "Use backup payment method",
+                "Payment method. Card number CVC",
+            ),
+            ("AXButton", "Use backup payment method", ""),
+            ("AXLink", "Set as primary payment method", ""),
             ("AXButton", "Add card to continue", PLAIN),
             // Whoever is rid of it pays for that.
             ("AXButton", "Remove ads", "Pay once, and they are gone."),
@@ -754,6 +848,13 @@ mod tests {
                 "AXCheckBox",
                 "Use as my default payment method",
                 "Payment failed. Card number",
+            ),
+            // What that page is about, nobody knows.
+            ("AXCheckBox", "Use backup payment method", ""),
+            (
+                "AXCheckBox",
+                "Add data to my account",
+                "Payment method. Card number CVC",
             ),
             ("AXRadioButton", "Pay in full, $25", CARD),
         ] {
@@ -920,29 +1021,57 @@ mod tests {
                     "Add number",
                     "Add a phone number",
                     "Add another account",
+                    "Add data to my account",
+                    "Add data for my next trip",
+                    "Add a number to my account",
+                    "Add primary number",
                     "Set up account",
                     "Use my data",
+                    "Replace my phone",
+                    "Change my number",
+                    "Keep my number",
                 ][..],
                 ENGLISH,
             ),
             (
-                &["Añadir datos", "Añadir número", "Agregar otra cuenta", "Usar mis datos"],
+                &[
+                    "Añadir datos",
+                    "Añadir datos a mi cuenta",
+                    "Añadir número",
+                    "Añadir un número a mi cuenta",
+                    "Agregar otra cuenta",
+                    "Usar mis datos",
+                    "Cambiar mi número",
+                    "Conservar mi número",
+                ],
                 SPANISH,
             ),
             (
-                &["Ajouter des données", "Ajouter un numéro de téléphone"],
+                &[
+                    "Ajouter des données",
+                    "Ajouter un numéro de téléphone",
+                    "Ajouter un numéro à mon compte",
+                ],
                 "Moyen de paiement. Numéro de carte",
             ),
             (
-                &["Nummer hinzufügen", "Neues Konto einrichten"],
+                &[
+                    "Nummer hinzufügen",
+                    "Nummer zu meinem Konto hinzufügen",
+                    "Neues Konto einrichten",
+                ],
                 "Zahlungsmethode. Kartennummer",
             ),
             (
-                &["Adicionar dados", "Adicionar conta"],
+                &["Adicionar dados", "Adicionar dados à minha conta", "Adicionar conta"],
                 "Forma de pagamento. Número do cartão",
             ),
             (
-                &["Aggiungi dati", "Aggiungi un altro numero"],
+                &[
+                    "Aggiungi dati",
+                    "Aggiungi dati al mio account",
+                    "Aggiungi un altro numero",
+                ],
                 "Metodo di pagamento. Numero della carta",
             ),
         ] {
@@ -952,8 +1081,12 @@ mod tests {
         }
         for (name, dialog) in [
             ("Save data", ENGLISH),
+            ("Save my number", ENGLISH),
             ("Add card data", ENGLISH),
+            ("Add card to my account", ENGLISH),
             ("Add billing address", ENGLISH),
+            ("Set up payment method", ENGLISH),
+            ("Set up payment method", ""),
             ("Guardar mis datos", SPANISH),
             ("Añadir datos de la tarjeta", SPANISH),
         ] {
@@ -1059,7 +1192,14 @@ mod tests {
                 "Buy your tickets now. Buy insurance?",
                 &[Effect::Pays],
             ),
-            ("AXButton", "Don't buy now", "Buy your tickets now", &[]),
+            // They pay later.
+            (
+                "AXButton",
+                "Don't pay now",
+                "Buy now, pay later. Visa ending in 4242",
+                &[Effect::Pays],
+            ),
+            ("AXButton", "Don't buy", "Buy your tickets now", &[]),
             ("AXButton", "삭제하지 않기", "삭제할까요?", &[]),
             ("AXButton", "Don't notify", "Delete this event?", &[Effect::Deletes]),
             (
