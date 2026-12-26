@@ -72,6 +72,11 @@ impl InHand {
         self.given.borrow().is_empty() && self.later.borrow().is_empty()
     }
 
+    /// Nothing else is to do after what is under way.
+    pub fn is_alone(&self) -> bool {
+        self.later.borrow().is_empty()
+    }
+
     /// It does these after what is under way.
     pub fn keeps(&self, given: Vec<Given>) {
         self.later.borrow_mut().extend(given);

@@ -1,6 +1,8 @@
 //! The hand of the conversation. It does what stands in the list of what the user wants, one thing after another, with
 //! the same model and the same tools as ever. What they say meanwhile changes the list and stops nothing here.
 
+mod beside;
+mod ending;
 #[cfg(test)]
 pub mod stage;
 mod told;
@@ -13,12 +15,14 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use dardo_kernel::job::unless;
-use dardo_list::{Ended, Given, Hand, Hold, Id, Turn, What, Work};
+use dardo_list::{Ended, Given, Hand, Hold, Id, What, Work};
 use dardo_undo::{Became, TakesBack};
 use tokio::sync::SetOnce;
 use tokio::time::sleep;
 
-use self::told::{ALL_OF_IT, ANOTHER_WAY, NOT_WANTED, Told, WAITS, is_back};
+use self::beside::{Dropped, waits_no_longer};
+use self::ending::{Ending, of_answer, of_order};
+use self::told::{ALL_OF_IT, NOT_WANTED, Told, WAITS, is_back};
 use crate::desk::{Desk, News, Order, Ordered};
 use crate::in_hand::{InHand, words};
 use crate::mind::{Answer, Carried, Mind};
@@ -57,24 +61,10 @@ struct Trial {
 pub enum Whole {
     /// It is done. The answer is for the user, as that of [`Mind::carry_out`].
     Ended(Option<News>),
-    /// Something of the list could begin before they had finished, or they changed this one in the middle of it. The
-    /// question is dropped, and [`Operator::works`] goes on with what there is to do now.
+    /// Something of the list could begin before they had finished, or they changed this one in the middle of it, or
+    /// somebody else had to act while a line of it only waited. The question is dropped, and [`Operator::works`] goes on
+    /// with what there is to do now.
     Overtaken,
-}
-
-/// The work under way is not to go on.
-struct Dropped {
-    /// Why, as the model hears it of what did not run.
-    why: &'static str,
-    /// What the list gave out in its place.
-    next: Vec<Given>,
-}
-
-/// What the list has to say to a hand at work.
-enum Heard {
-    News(Id, Turn),
-    /// To do now, while a command waits.
-    Given(Vec<Given>),
 }
 
 impl Operator {
@@ -102,8 +92,19 @@ impl Operator {
                 let Err(given) = unless(self.in_hand.next(), mind.rest(true)).await;
                 self.in_hand.keeps(given);
             }
-            if let Err(Dropped { why, next }) = self.does_the_next(mind).await {
-                self.drops(mind, why, next);
+            // Not before that: as long as there is nothing else to do, they may still only go on.
+            self.settles(mind);
+            let knew = self.told.clone();
+            mind.history.suppose();
+            match self.does_the_next(mind).await {
+                Ok(()) => mind.history.settle(),
+                // The model has not even answered. Told nothing of it, it could still do what it was asked.
+                Err(Dropped { why: NOT_WANTED, .. }) if mind.wrote_nothing() => {
+                    self.told = knew;
+                    mind.take_back();
+                    self.drops(mind, NOT_WANTED, vec![]);
+                }
+                Err(Dropped { why, next }) => self.drops(mind, why, next),
             }
         }
     }
@@ -122,8 +123,10 @@ impl Operator {
     ) -> Whole {
         self.works_with(mind);
         // Whoever asks this has supposed these words in place of those before them, which count by that.
-        self.on_trial = None;
-        let asks = mind.history.asks;
+        self.on_trial = Some(Trial {
+            told: self.told.clone(),
+            asks: mind.history.asks,
+        });
         let sure = SetOnce::new();
         let came = {
             let mut work = pin!(async {
@@ -138,16 +141,18 @@ impl Operator {
             };
             // When both are there at once, it is given.
             let begins = unless(given.wait(), self.in_hand.next());
-            let Err(begins) = unless(begins, goes_on).await;
+            let Err(begins) = {
+                let _counts = Counts(&self.in_hand, given);
+                unless(begins, goes_on).await
+            };
             match begins {
                 Ok(next) => Err(next),
                 Err(given) => {
                     self.is_theirs = false;
-                    let told = self.told.clone();
-                    self.on_trial = Some(Trial { told, asks });
                     self.turns_to(given);
                     // They are in the history already.
                     self.told.hears(&given.said);
+                    self.told.did(given.id, &words(&given.what));
                     self.in_hand.takes(vec![given.clone()]);
                     let _ = sure.set(());
                     Ok(self.beside(work).await)
@@ -158,6 +163,7 @@ impl Operator {
             Err(next) => {
                 self.in_hand.keeps(next);
                 mind.take_back();
+                self.on_trial = None;
                 Whole::Overtaken
             }
             Ok(Err(Dropped { why, next })) => {
@@ -186,7 +192,6 @@ impl Operator {
         if !self.in_hand.is_empty() {
             self.in_hand.lets_go_of_what_waits();
             self.drops(mind, why, vec![]);
-            self.settles(mind);
         }
     }
 
@@ -205,9 +210,9 @@ impl Operator {
         note
     }
 
-    /// [`Operator::whole`] was dropped after `given` was set, or it has ended by itself. Nothing had come of it, and they
-    /// only go on: it is as if the model had not been asked. The list hears nothing of that. Once [`Operator::works`] has
-    /// done something else, or the hand `listens`, it counts and this does nothing.
+    /// [`Operator::whole`] was dropped, or it has ended by itself. Nothing had come of it, and they only go on: it is as if
+    /// the model had not been asked. The list hears nothing of that. Once [`Operator::works`] has something else to do, or
+    /// the hand `listens` or was stopped, it counts and this does nothing.
     pub fn takes_back(&mut self, mind: &mut Mind) {
         let Some(Trial { told, asks }) = self.on_trial.take() else {
             return;
@@ -246,9 +251,8 @@ impl Operator {
 
     /// What was on trial counts, and the model goes on from there.
     fn settles(&mut self, mind: &mut Mind) {
-        if self.on_trial.take().is_some() {
-            mind.history.settle();
-        }
+        self.on_trial = None;
+        mind.history.settle();
     }
 
     /// What comes first of all that it was given.
@@ -258,8 +262,6 @@ impl Operator {
         let Some(first) = given.first() else {
             return Ok(());
         };
-        // Not before that: it also works while there is nothing to do, and they may only go on then.
-        self.settles(mind);
         mind.tools.serves_the_user(true);
         if !first.undoes.is_empty() {
             self.puts_back(mind, first).await;
@@ -320,10 +322,16 @@ impl Operator {
     async fn does_whole(&mut self, mind: &mut Mind, given: &Given, words: &str) -> Result<(), Dropped> {
         let new = match self.untouched.take() == Some(given.id) {
             true => self.told.hears(&given.said),
-            false => match self.told.hears_whole(words, &given.said) {
+            false => match self.told.hears_whole(given.id, words, &given.said) {
                 Some(new) => {
                     self.tells(mind, &new);
-                    mind.history.note(ALL_OF_IT);
+                    let have_finished = self.in_hand.has_finished();
+                    // Else it would do the others with it, and those have a question of their own.
+                    let is_all = have_finished && self.in_hand.is_alone();
+                    mind.history.note(match is_all {
+                        true => ALL_OF_IT.to_owned(),
+                        false => self.told.note(&self.in_hand.left(), have_finished),
+                    });
                     return self.is_asked(mind, words, None).await;
                 }
                 None => words.to_owned(),
@@ -361,7 +369,7 @@ impl Operator {
         let new = self.told.hears(&given.said);
         self.tells(mind, &new);
         let came = self.beside(mind.runs(order)).await?;
-        let Some(how) = ended(&came, false) else {
+        let Some(how) = of_order(&came, false) else {
             return Ok(false);
         };
         self.in_hand.ends(given.id, how);
@@ -412,113 +420,31 @@ impl Operator {
         if let Ordered::AfterTheEnd(_) = came {
             self.untouched = self.in_hand.now();
         }
-        let how = ended(&came, tells).unwrap_or(Ended::GivesBack);
-        self.in_hand.is_over(how, Ended::GivesBack);
+        let first = of_order(&came, tells).unwrap_or(Ended::GivesBack);
+        self.in_hand.is_over(first, Ended::GivesBack);
         came.told().filter(|_| tells).map(|told| News::Says(told.into()))
     }
 
     /// The same, when the model did it. What it told them itself they have seen, unless they talked at that moment.
     fn is_answered(&self, mind: &Mind, answer: Answer, tells: bool) -> Option<News> {
         let problem = mind.problem(&answer);
-        let why = problem.as_ref().filter(|_| !tells);
-        let why = Ended::Failed(why.map_or(String::new(), |problem| problem.what.clone()));
-        let unseen = |words: String| if mind.is_seen { String::new() } else { words };
-        let (first, others) = match answer {
-            Answer::Given(words) => {
-                self.in_hand.is_done(unseen(words));
-                return None;
-            }
-            Answer::Asked(question) => (Ended::Asks(unseen(question)), Ended::GivesBack),
-            Answer::GaveUp(failure) => (Ended::Failed(unseen(failure.what)), Ended::GivesBack),
-            // The next one would fail as well.
-            Answer::Failed(_) => (why, Ended::Failed(String::new())),
-            Answer::Unfinished(_) | Answer::Stuck | Answer::Blocked(_) => (why, Ended::GivesBack),
-        };
-        self.in_hand.is_over(first, others);
+        match of_answer(answer, mind.is_seen, problem.as_ref().filter(|_| !tells)) {
+            Ending::Done(words) => self.in_hand.is_done(words),
+            Ending::Not { first, others } => self.in_hand.is_over(first, others),
+        }
         problem.filter(|_| tells).map(News::Failed)
     }
-
-    /// `work` goes on to its end, whatever is new on the list. The error: they want what it is for in another way or no
-    /// longer, or one of its commands waits and something else comes first.
-    async fn beside<T>(&self, work: impl Future<Output = T>) -> Result<T, Dropped> {
-        let mut work = pin!(work);
-        // It is dropped before the work is, also when nobody waits for this any more.
-        let _asked = WasAsked(self);
-        loop {
-            if self.in_hand.is_in_the_way() {
-                self.in_hand.lets_go_of_what_waits();
-                return Err(Dropped {
-                    why: WAITS,
-                    next: vec![],
-                });
-            }
-            let changes = self.in_hand.changes();
-            let heard = async {
-                let next = async {
-                    match self.in_hand.is_holding() {
-                        true => self.in_hand.next().await,
-                        false => pending().await,
-                    }
-                };
-                match unless(self.in_hand.news(), next).await {
-                    Err((id, turn)) => Heard::News(id, turn),
-                    Ok(next) => Heard::Given(next),
-                }
-            };
-            match unless(changes, unless(heard, work.as_mut())).await {
-                // It has something else now, or a command waits.
-                Err(()) => {}
-                Ok(Ok(done)) => return Ok(done),
-                // It had not begun with that one.
-                Ok(Err(Heard::News(id, _))) if self.in_hand.leaves(id) => {}
-                Ok(Err(Heard::News(_, turn))) => {
-                    let why = match turn {
-                        Turn::Changes(_) => ANOTHER_WAY,
-                        Turn::TakenBack | Turn::Finished => NOT_WANTED,
-                    };
-                    return Err(Dropped { why, next: vec![] });
-                }
-                Ok(Err(Heard::Given(next))) => {
-                    let goes_on = self.in_hand.lets_go(next);
-                    goes_on.map_err(|next| Dropped { why: WAITS, next })?;
-                }
-            }
-        }
-    }
-
-    /// The reply is closed, and the list has back what is not done. `next`: what it does now.
-    fn drops(&mut self, mind: &mut Mind, why: &str, next: Vec<Given>) {
-        waits_no_longer(mind);
-        mind.break_off(why, self.was_asked.take() && mind.was_acting());
-        self.in_hand.gives_back();
-        self.in_hand.keeps(next);
-    }
 }
 
-/// The work was dropped, and these may have been set then.
-fn waits_no_longer(mind: &Mind) {
-    mind.gives_time.set(false);
-    mind.thinking.waits(false);
-}
+/// All their words can count at the very moment when the work is dropped, before it had another turn: they stopped it
+/// just then. The list thinks that the hand has them, so it has, and what follows is as at any other moment.
+struct Counts<'a>(&'a InHand, &'a SetOnce<Given>);
 
-/// Looks whether something waits for a yes of theirs, at the last moment when anybody can tell: the question goes with
-/// the work that asks it.
-struct WasAsked<'a>(&'a Operator);
-
-impl Drop for WasAsked<'_> {
+impl Drop for Counts<'_> {
     fn drop(&mut self) {
-        self.0.was_asked.set(self.0.desk.question().is_some());
-    }
-}
-
-/// How an entry ends that needed no model, with the words that nobody has told them. `None`: the model has to read it.
-fn ended(came: &Ordered, tells: bool) -> Option<Ended> {
-    let unseen = came.told().filter(|_| !tells).unwrap_or_default().to_owned();
-    match came {
-        Ordered::Done(_) | Ordered::Waits { .. } | Ordered::Nothing => Some(Ended::Done(unseen)),
-        Ordered::Failed(_) => Some(Ended::Failed(unseen)),
-        Ordered::AfterTheEnd(why) => Some(Ended::Waits(Hold::Gate(*why))),
-        Ordered::Unknown { .. } => None,
+        if let Some(given) = self.1.get() {
+            self.0.takes(vec![given.clone()]);
+        }
     }
 }
 

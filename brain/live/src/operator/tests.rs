@@ -1,8 +1,13 @@
+mod begun;
 mod changing;
 mod early;
 mod holding;
+mod listening;
+mod making_room;
+mod own_words;
 mod several;
 mod telling;
+mod trial;
 mod whole;
 
 use std::time::Duration;
@@ -49,6 +54,12 @@ fn first_note(part: &str) -> String {
          before it. Until then no words to them and no plan, only commands, and DONE alone, or DONE and the answer if \
          they ask for one."
     )
+}
+
+/// They were silent for long enough, so these words of theirs count, all as one question.
+fn goes_whole(keeper: &Keeper, words: &str) -> Given {
+    keeper.finishes();
+    keeper.changes(|list| list.goes_whole(words.into(), tokio::time::Instant::now()).0)
 }
 
 /// It begins to answer after so long.
