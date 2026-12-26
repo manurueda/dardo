@@ -70,9 +70,11 @@ mod tests {
     use super::*;
     use std::rc::Rc;
 
-    use crate::testing::{counted, events, frame, made, reply_to, sent, text_of};
+    use crate::testing::{counted, events, frame, made, reply_to, sent, text_of, unended};
     use dardo_http::testing::{Answer, StubServer};
-    use dardo_kernel::StreamTiming;
+    use dardo_kernel::{Message, Role, StreamTiming};
+    use dardo_providers::Trouble;
+    use futures_util::StreamExt;
     use serde_json::Value;
 
     fn at(server: &StubServer) -> Rc<dyn Model> {
@@ -103,7 +105,8 @@ mod tests {
                 call("teleport_cursor", json!({})),
             ])),
             parts(json!([{"text": " \n"}, {"text": "All\ndone"}, {"text": "bye"}])),
-            json!({"usageMetadata": {"promptTokenCount": 1200, "candidatesTokenCount": 45}}),
+            json!({"candidates": [{"finishReason": "STOP"}],
+                   "usageMetadata": {"promptTokenCount": 1200, "candidatesTokenCount": 45}}),
         ])]);
         let (model, timing) = (at(&server), StreamTiming::start());
         assert_eq!(model.name(), "gemini-computer-use:gemini-4-neon");
@@ -140,13 +143,37 @@ mod tests {
 
     #[tokio::test]
     async fn an_action_shows_that_it_works_without_the_thinking_setting() {
-        let click = || events(&[parts(json!([call("click", json!({"x": 500, "y": 500}))]))]);
-        let server = StubServer::start([Answer::status(400, "{}"), click(), click()]);
+        let end = json!({"candidates": [{"finishReason": "STOP"}]});
+        let click = parts(json!([call("click", json!({"x": 500, "y": 500}))]));
+        let clicks = events(&[click, end]);
+        let server = StubServer::start([Answer::status(400, "{}"), clicks.clone(), clicks]);
         let model = at(&server);
         for _ in 0..2 {
             assert_eq!(text_of(&*model, &[]).await, "click 640 400\n");
         }
         let sent = sent(&server);
         assert!(sent[0] != sent[1] && sent[1] == sent[2]);
+    }
+
+    /// An action is whole when it comes, and of what it was about to say nobody hears a half.
+    #[tokio::test]
+    async fn what_it_did_before_it_broke_off_counts() {
+        let half = [
+            parts(json!([call("click", json!({"x": 500, "y": 500}))])),
+            parts(json!([{"text": "Now I ty"}])),
+        ];
+        let server = StubServer::start([unended(&half)]);
+        let (model, timing) = (at(&server), StreamTiming::start());
+        let messages = [Message::new(Role::User, "go")];
+        let turn = Turn {
+            messages: &messages,
+            max_tokens: 800,
+            timing: &timing,
+        };
+        let reply: Vec<_> = model.stream(turn).collect().await;
+        assert_eq!(reply[0], Ok("click 640 400\n".into()));
+        let trouble = reply[1].as_ref().unwrap_err().trouble.clone();
+        let of = "Gemini for computers";
+        assert_eq!((reply.len(), trouble), (2, Some(Trouble::BrokeOff { of })));
     }
 }

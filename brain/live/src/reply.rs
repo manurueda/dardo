@@ -26,6 +26,9 @@ pub const BROKEN_OFF: &str = "broken off: it may be done, or a part of it";
 /// What the model is told of a reply that was longer than it may be.
 pub const TOO_LONG: &str = "[Dardo note] Your reply was too long and broke off there. What you wrote to the user in it \
                             was not shown to them. Go on from there, with less in each reply.";
+/// And of one that ended where the connection did.
+pub const CUT_OFF: &str = "[Dardo note] The connection was lost, and your reply broke off there. What you wrote to \
+                           the user in it was not shown to them.";
 
 #[derive(Debug, Default)]
 pub struct Reply {
@@ -45,8 +48,29 @@ pub struct Reply {
     /// It wants to see the screen, and was shown it: something that it waits for
     /// is not there yet.
     pub waits: bool,
-    /// It has no end. What the model is told of that.
-    pub broke_off: Option<&'static str>,
+    /// Why it has no end.
+    pub no_end: Option<NoEnd>,
+}
+
+/// Why a reply has no end. Its last line does not run then, and the model goes on from there.
+#[derive(Debug)]
+pub enum NoEnd {
+    /// It was longer than it may be.
+    TooLong,
+    /// The internet went.
+    Offline,
+    /// It broke off with this error, while there was internet.
+    BrokeOff(ModelError),
+}
+
+impl NoEnd {
+    /// For the model.
+    pub fn told(&self) -> &'static str {
+        match self {
+            NoEnd::TooLong => TOO_LONG,
+            NoEnd::Offline | NoEnd::BrokeOff(_) => CUT_OFF,
+        }
+    }
 }
 
 /// Why a reply was not read to its end.
@@ -193,7 +217,7 @@ pub async fn read(
                 let is_command = matches!(last, Some(Line::Do(..)));
                 // Words alone are an answer, and need no more than what is there.
                 let is_cut = timing.truncated.get() && (is_command || !reply.commands.is_empty());
-                reply.broke_off = is_cut.then_some(TOO_LONG);
+                reply.no_end = is_cut.then_some(NoEnd::TooLong);
                 // Nobody knows what it was going to be.
                 last.into_iter().filter(|_| !(is_cut && is_command)).collect()
             }

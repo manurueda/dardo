@@ -50,10 +50,11 @@ impl HttpError {
     }
 
     pub(crate) fn transport(host: &str, e: &reqwest::Error) -> HttpError {
-        let (problem, what) = if e.is_timeout() {
-            (Problem::TimedOut, "did not answer in time")
-        } else if e.is_connect() {
+        // Where not even a connection came in time, nobody is there who could be slow.
+        let (problem, what) = if e.is_connect() {
             (Problem::Unreachable, "could not be reached")
+        } else if e.is_timeout() {
+            (Problem::TimedOut, "did not answer in time")
         } else {
             (Problem::Network, "closed the connection")
         };

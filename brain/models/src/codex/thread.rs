@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 use tokio::sync::mpsc::UnboundedReceiver;
 use tokio::time::{Instant, timeout, timeout_at};
 
-use super::problem::{Asked, problem};
+use super::problem::{Asked, late, problem};
 use super::server::{Server, refusal};
 use crate::endpoint::count;
 
@@ -172,14 +172,12 @@ impl Thread {
 
     /// What comes next in its turn. After an error it takes no other one.
     pub async fn next(&mut self, asked: Asked<'_>, timing: &StreamTiming) -> Result<Said, ModelError> {
-        let late = |_| {
-            Err(ModelError::other(format!(
-                "the Codex turn took longer than {} s",
-                LIMIT.as_secs()
-            )))
+        let is_late = |_| {
+            let why = format!("the Codex turn took longer than {} s", LIMIT.as_secs());
+            Err(late(&why, LIMIT))
         };
         let said = timeout_at(self.deadline, self.said(asked, timing)).await;
-        let e = match said.unwrap_or_else(late) {
+        let e = match said.unwrap_or_else(is_late) {
             Ok(said) => return Ok(said),
             Err(e) => e,
         };

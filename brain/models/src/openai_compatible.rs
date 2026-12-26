@@ -1,6 +1,7 @@
 //! Chat Completions, which most speak: the servers that people run, the services
 //! that serve many labs' models, and most of the labs.
 
+use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::LazyLock;
 
@@ -17,10 +18,14 @@ use regex::Regex;
 use serde::Serialize;
 use serde_json::{Map, Value, json};
 
-use crate::endpoint::{Endpoint, count, shown, told};
+use crate::endpoint::{Ending, Endpoint, count, reason, shown, told};
 use crate::manners::{Manner, Manners};
 use crate::prompt;
 use crate::thoughts::Thoughts;
+
+/// After so many replies without a sign of their end, and none with one, there is no
+/// reason to wait for a sign.
+const NEVER_SAYS_IT: u32 = 3;
 
 pub struct OpenAiCompatible {
     model: String,
@@ -28,6 +33,9 @@ pub struct OpenAiCompatible {
     space: Space,
     picture: Picture,
     manners: Manners,
+    /// The replies so far whose body ended without a sign that this was all, as those of a
+    /// small server that somebody wrote themselves. `None`: one had a sign.
+    without_a_sign: Cell<Option<u32>>,
 }
 
 impl OpenAiCompatible {
@@ -49,38 +57,58 @@ impl OpenAiCompatible {
             space: if chat.on_grid { Space::Norm1000 } else { space_of(model) },
             picture: chat.picture,
             manners,
+            without_a_sign: Cell::new(Some(0)),
         }
     }
 
+    /// There are three signs that a reply is whole, and each service has its own of them:
+    /// the reason of its end, a last event with the usage and no choice, and `[DONE]`. The
+    /// end of the body is none: a gateway whose own service broke off ends it well, too.
     fn ask<'a>(&'a self, turn: Turn<'a>, manner: Manner) -> impl Stream<Item = Result<String, ModelError>> + 'a {
         let timing = turn.timing;
         try_stream! {
             let mark = manner.mark().cloned();
+            let messages = prompt::with_at_most(turn.messages, manner.pictures);
             let body = Body {
                 model: &self.model,
-                messages: prompt::written(turn.messages, |role, text, images| {
+                messages: prompt::written(&*messages, |role, text, images| {
                     ChatMessage::new(role, text, images, self.picture, mark.as_ref())
                 }),
                 stream: true,
                 rest: rest(manner),
             };
             let mut thoughts = Thoughts::default();
+            let (mut has_begun, mut has_reason, mut is_last) = (false, false, false);
             for await event in self.endpoint.events(&body, timing) {
-                let event = event?;
+                let event = match event {
+                    // It had said all before that happened to the connection.
+                    Err(_) if has_reason || is_last => break,
+                    event => event?,
+                };
+                has_begun = true;
                 if !event["error"].is_null() {
                     Err(self.refused(&event["error"]))?;
                 }
-                for choice in event["choices"].as_array().into_iter().flatten() {
+                let choices = event["choices"].as_array().map_or(&[][..], Vec::as_slice);
+                for choice in choices {
                     let text = thoughts.without(&written(&choice["delta"]["content"]));
                     if !text.is_empty() {
                         timing.mark_token();
                         yield text;
                     }
-                    if choice["finish_reason"] == "length" {
-                        timing.truncated.set(true);
+                    if let Some(word) = reason(&choice["finish_reason"]) {
+                        has_reason = true;
+                        self.without_a_sign.set(None);
+                        self.endpoint.ended(ending(word), word, timing)?;
                     }
                 }
+                // Some send what it cost behind that one.
+                is_last = choices.is_empty() && (is_last || event["usage"].is_object());
                 count_all(&event["usage"], timing);
+            }
+            let has_a_sign = has_reason || is_last || timing.said_done.get();
+            if !self.is_whole(has_a_sign, has_begun) {
+                Err(self.endpoint.ended_too_early())?;
             }
             let held = thoughts.rest();
             if !held.is_empty() {
@@ -89,6 +117,20 @@ impl OpenAiCompatible {
             }
             timing.mark_done();
         }
+    }
+
+    /// Whether a reply is whose body came to its end. One in which nothing came never is.
+    fn is_whole(&self, has_a_sign: bool, has_begun: bool) -> bool {
+        if has_a_sign {
+            self.without_a_sign.set(None);
+            return true;
+        }
+        if !has_begun {
+            return false;
+        }
+        let so_far = self.without_a_sign.get().map(|replies| replies + 1);
+        self.without_a_sign.set(so_far);
+        so_far.is_some_and(|replies| replies >= NEVER_SAYS_IT)
     }
 
     /// An error in the middle of the reply. Some have no words, only a number, which
@@ -120,7 +162,18 @@ impl Model for OpenAiCompatible {
 
     fn stream<'a>(&'a self, turn: Turn<'a>) -> LocalBoxStream<'a, Result<String, ModelError>> {
         let request = move |manner| self.ask(turn, manner);
-        Box::pin(self.endpoint.explained(self.manners.ask(turn.max_tokens, request)))
+        Box::pin(self.endpoint.explained(self.manners.ask(turn, request)))
+    }
+}
+
+/// What a `finish_reason` means. Nobody knows all of them (`stop`, `tool_calls`, `eos`,
+/// `COMPLETE`), and any other word is an end.
+fn ending(word: &str) -> Ending {
+    match &*word.to_lowercase() {
+        "length" | "max_tokens" | "model_length" | "max_output_tokens" => Ending::TooLong,
+        "content_filter" | "sensitive" | "safety" | "recitation" => Ending::Refused,
+        "error" | "network_error" | "insufficient_system_resource" | "abort" => Ending::BrokeOff,
+        _ => Ending::Whole,
     }
 }
 
@@ -257,7 +310,7 @@ pub fn space_of(model: &str) -> Space {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::testing::{counted, events, frame, made, reply_to, sent, text_of};
+    use crate::testing::{comes_of, counted, events, frame, made, reply_to, sent, text_of, unended};
     use dardo_http::testing::{Answer, StubServer};
     use dardo_providers::{Trouble, Where};
 
@@ -309,6 +362,129 @@ mod tests {
                 "stream_options": {"include_usage": true},
             })
         );
+    }
+
+    fn ends(text: &str, word: Value) -> Value {
+        json!({"choices": [{"delta": {"content": text}, "finish_reason": word}]})
+    }
+
+    /// Many send only one of them.
+    #[tokio::test]
+    async fn a_reply_with_one_of_three_signs_is_whole() {
+        let line = || text("wait 1");
+        let usage = || json!({"choices": [], "usage": {"completion_tokens": 2}});
+        let cost = json!({"choices": [], "cost": "0"});
+        for answer in [
+            events(&[line()]),
+            unended(&[ends("wait 1", json!("stop"))]),
+            unended(&[line(), usage()]),
+            unended(&[line(), usage(), cost]),
+            // Whatever happens to the connection then.
+            unended(&[ends("wait 1", json!("stop"))]).breaks(),
+            unended(&[line(), usage()]).breaks(),
+        ] {
+            let (server, timing) = (StubServer::start([answer]), StreamTiming::start());
+            let reply = reply_to(&*at(&server), "go", &[], &timing).await;
+            assert_eq!(reply, Ok(vec!["wait 1".to_owned()]));
+            assert!(timing.done().is_some());
+        }
+        for pieces in [
+            [text("wait 1\n"), text("click 640 4")],
+            // These are none.
+            [usage(), text("click 640 4")],
+            [ends("", json!("")), ends("click 640 4", json!(null))],
+        ] {
+            let (server, timing) = (StubServer::start([unended(&pieces)]), StreamTiming::start());
+            let e = reply_to(&*at(&server), "go", &[], &timing).await.unwrap_err();
+            assert_eq!(e.to_string(), "LM Studio: the stream ended too early");
+            assert_eq!(timing.done(), None);
+        }
+    }
+
+    /// And never by one that broke off and usually gives a sign.
+    #[tokio::test]
+    async fn who_never_gives_a_sign_is_believed_from_the_third_time_on() {
+        let plain = || unended(&[text("wait 1")]);
+        let signed = || events(&[text("wait 1")]);
+        let nothing = || unended(&[]);
+        for (answers, are_whole) in [
+            ([plain(), plain(), plain(), plain()], [false, false, true, true]),
+            ([plain(), plain(), signed(), plain()], [false, false, true, false]),
+            ([signed(), plain(), plain(), plain()], [true, false, false, false]),
+            (
+                [plain(), unended(&[ends("", json!("abort"))]), plain(), plain()],
+                [false; 4],
+            ),
+            // There is no reply whose end that could be.
+            ([nothing(), nothing(), nothing(), plain()], [false; 4]),
+            ([plain(), plain(), plain(), nothing()], [false, false, true, false]),
+        ] {
+            let server = StubServer::start(answers);
+            let model = at(&server);
+            for (n, is_whole) in are_whole.into_iter().enumerate() {
+                let reply = reply_to(&*model, "go", &[], &StreamTiming::start()).await;
+                assert_eq!(reply.is_ok(), is_whole, "{n} of {are_whole:?}");
+            }
+        }
+    }
+
+    /// Each with one request, also where nothing was written.
+    #[tokio::test]
+    async fn the_reason_of_its_end_says_what_a_reply_is() {
+        for (line, word, ending) in [
+            ("click 640 4", "stop", Ending::Whole),
+            ("click 640 4", "tool_calls", Ending::Whole),
+            ("click 640 4", "eos", Ending::Whole),
+            ("click 640 4", "end_turn", Ending::Whole),
+            ("click 640 4", "COMPLETE", Ending::Whole),
+            ("click 640 4", "length", Ending::TooLong),
+            ("click 640 4", "max_tokens", Ending::TooLong),
+            ("click 640 4", "model_length", Ending::TooLong),
+            ("click 640 4", "MAX_OUTPUT_TOKENS", Ending::TooLong),
+            ("", "content_filter", Ending::Refused),
+            ("", "sensitive", Ending::Refused),
+            ("", "safety", Ending::Refused),
+            ("", "RECITATION", Ending::Refused),
+            ("click 640 4", "error", Ending::BrokeOff),
+            ("click 640 4", "network_error", Ending::BrokeOff),
+            ("click 640 4", "insufficient_system_resource", Ending::BrokeOff),
+            ("click 640 4", "abort", Ending::BrokeOff),
+        ] {
+            let came = comes_of("groq:m", ("GROQ_API_KEY", "k"), ends(line, json!(word))).await;
+            assert_eq!(came, (ending, 1), "{word}");
+        }
+    }
+
+    /// As vLLM says it, and whoever stands in front of a server and takes 1 MB.
+    #[tokio::test]
+    async fn a_server_that_takes_one_picture_gets_the_newest() {
+        let pictures = [1, 2].map(|n| Rc::new(Frame::new(vec![n], 4, 2, n.into())));
+        let too_many = r#"{"object": "error", "message": "At most 1 image(s) may be provided in one prompt."}"#;
+        let too_heavy = "<html><h1>413 Request Entity Too Large</h1></html>";
+        for refusal in [Answer::status(400, too_many), Answer::status(413, too_heavy)] {
+            let answer = || events(&[text("wait 1")]);
+            let server = StubServer::start([refusal, answer(), answer()]);
+            let model = made("vllm:m", server.url("/v1"), &[]);
+            for _ in 0..2 {
+                assert_eq!(text_of(&*model, &pictures).await, "wait 1");
+            }
+            let image = |data: &str| json!({"type": "image_url", "image_url": {"url": data}});
+            let [old, new] = ["AQ==", "Ag=="].map(|data| image(&format!("data:image/jpeg;base64,{data}")));
+            let go = json!({"type": "text", "text": "go"});
+            let asked: Vec<_> = sent(&server)
+                .iter()
+                .map(|body| body["messages"][1]["content"].clone())
+                .collect();
+            assert_eq!(asked, [json!([old, new, go]), json!([new, go]), json!([new, go])]);
+        }
+        let tokens = r#"{"error": {"message": "Request too large on tokens per minute (TPM): Limit 8000", "code": "rate_limit_exceeded"}}"#;
+        let server = StubServer::start([Answer::status(413, tokens)]);
+        let model = made("groq:m", server.url("/v1"), &[("GROQ_API_KEY", "k")]);
+        let e = reply_to(&*model, "go", &pictures, &StreamTiming::start())
+            .await
+            .unwrap_err();
+        assert_eq!(e.trouble, Some(Trouble::NoMore { of: "Groq", wait: None }));
+        assert_eq!(sent(&server).len(), 1);
     }
 
     #[tokio::test]

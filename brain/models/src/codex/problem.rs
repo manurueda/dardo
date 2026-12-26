@@ -2,6 +2,7 @@
 
 use std::io;
 use std::sync::LazyLock;
+use std::time::Duration;
 
 use dardo_kernel::ModelError;
 use dardo_kernel::redact::redact;
@@ -53,6 +54,22 @@ pub fn stopped(when: &str, said: &str) -> ModelError {
         "" => e,
         _ => e.means(Trouble::BrokeOff { of: CHATGPT.name }),
     }
+}
+
+/// It did not say it within `limit`.
+pub fn late(message: &str, limit: Duration) -> ModelError {
+    ModelError::other(message).means(Trouble::Slow {
+        of: CHATGPT.name,
+        minutes: limit.as_secs().div_ceil(60),
+    })
+}
+
+/// It answered, and nobody can go by that. Only these words say why.
+pub fn odd(message: &str) -> ModelError {
+    let e = ModelError::other(message);
+    // As the error has them: without a key.
+    let said = e.to_string();
+    e.means(Trouble::Odd { of: CHATGPT.name, said })
 }
 
 /// Codex often hands on the service's JSON body as its message. The message

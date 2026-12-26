@@ -2,6 +2,9 @@
 
 use serde_json::Value;
 
+/// The content type of a stream in which each line is an object.
+pub const LINES: &str = "application/x-ndjson";
+
 /// Feed it the stream's bytes; it gives back each event's JSON object.
 ///
 /// Some compatible servers leave out the blank line between complete objects
@@ -23,7 +26,7 @@ impl EventParser {
     /// `kind`: the content type of the stream.
     pub fn of(kind: &str) -> EventParser {
         EventParser {
-            is_bare: kind == "application/x-ndjson",
+            is_bare: kind == LINES,
             ..EventParser::default()
         }
     }
@@ -134,7 +137,7 @@ mod tests {
 
     #[test]
     fn some_send_only_the_objects() {
-        for (kind, expected) in [("application/x-ndjson", 2), ("text/event-stream", 0)] {
+        for (kind, expected) in [(LINES, 2), ("text/event-stream", 0)] {
             let mut parser = EventParser::of(kind);
             let events = parser.push(b"{\"n\": 1}\n{\"n\": 2}\n");
             assert_eq!((events.len(), parser.saw_data()), (expected, expected > 0), "{kind}");

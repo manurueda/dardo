@@ -25,9 +25,10 @@ use crate::prompt::written;
 use crate::thoughts::Thoughts;
 
 const PORT: u16 = 11434;
-/// In tokens: what Dardo tells it, a conversation with three screenshots, and its answer.
-/// Each of them takes memory, and many computers have little.
-const ROOM: u32 = 16_384;
+/// In tokens: what Dardo tells it, a full conversation with three screenshots, and its
+/// answer, as every other server is asked to have. Each of them takes memory, and many
+/// computers have little.
+const ROOM: u32 = 20_480;
 
 pub struct Ollama {
     model: String,
@@ -46,11 +47,11 @@ pub fn is_at(address: &str) -> bool {
 impl Ollama {
     pub fn new(http: &Http, provider: &Provider, model: &str, access: Access<'_>, config: &Config) -> Ollama {
         // That is where the other one is.
-        let address = access.address.strip_suffix("/v1").unwrap_or(&access.address).to_owned();
-        let access = Access { address, ..access };
+        let root = access.address.strip_suffix("/v1").unwrap_or(&access.address);
+        let url = format!("{root}/api/chat");
         Ollama {
             model: model.into(),
-            endpoint: Endpoint::new(http, provider, model, access, "/api/chat"),
+            endpoint: Endpoint::new(http, provider, model, access, "").asked_at(url),
             space: space_of(model),
             think: thinking(model, config),
         }
@@ -95,7 +96,7 @@ impl Ollama {
                     return;
                 }
             }
-            Err(self.endpoint.broke_off(format!("{}: the stream ended too early", self.endpoint.whose())))?;
+            Err(self.endpoint.ended_too_early())?;
         }
     }
 }
@@ -221,7 +222,7 @@ mod tests {
                 ],
                 "stream": true,
                 "think": false,
-                "options": {"num_ctx": 16384, "num_predict": 800, "temperature": 0.2},
+                "options": {"num_ctx": 20480, "num_predict": 800, "temperature": 0.2},
             })
         );
     }
@@ -234,9 +235,27 @@ mod tests {
         let asked = &sent(&server)[0];
         assert_eq!(
             (&asked["messages"], &asked["options"]["num_ctx"]),
-            (&json!([]), &json!(16384))
+            (&json!([]), &json!(20480))
         );
         assert!(at(&StubServer::start([])).warm().await.is_err());
+    }
+
+    /// It is asked beside that address, and nobody reads that `/v1` is missing who has it.
+    #[tokio::test]
+    async fn what_is_wrong_with_its_address_names_the_one_in_the_settings() {
+        let page = Answer::ok("<html>hello</html>").header("content-type", "text/html");
+        for (path, step) in [
+            ("/v1", "Is that address right?"),
+            ("/mine", "Is /v1 missing at the end?"),
+        ] {
+            let server = StubServer::start([page.clone()]);
+            let (model, address) = (made("ollama:m", server.url(path), &[]), server.url(path));
+            let e = reply_to(&*model, "go", &[], &StreamTiming::start()).await.unwrap_err();
+            let says = format!("Ollama answers at {address}, but not as a model does. {step}");
+            assert_eq!(e.trouble.unwrap().to_string(), says);
+            let asked = server.requests()[0].path.clone();
+            assert_eq!(asked, format!("{}/api/chat", path.trim_end_matches("/v1")));
+        }
     }
 
     #[tokio::test]

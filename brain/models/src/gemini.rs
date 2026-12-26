@@ -17,7 +17,7 @@ use regex::Regex;
 use serde::Serialize;
 use serde_json::Value;
 
-use crate::endpoint::{Endpoint, count, shown};
+use crate::endpoint::{Ending, Endpoint, count, reason, shown};
 use crate::prompt::{said, system, written};
 
 /// Room for thinking on top of the turn's own tokens. Gemini counts thinking
@@ -58,6 +58,7 @@ impl Service {
 
     /// A model that refuses the thinking setting (HTTP 400, before any
     /// output) is asked once more without it, and from then on if that worked.
+    /// A reply is whole once it gave the reason of its end.
     pub fn reply<'a>(
         &'a self,
         turn: Turn<'a>,
@@ -71,7 +72,7 @@ impl Service {
                 system_instruction: (!system.is_empty()).then_some(Content { role: None, parts: vec![Part::Text(&system)] }),
                 tools,
             };
-            let mut refused = false;
+            let (mut refused, mut is_whole) = (false, false);
             loop {
                 let asked = body.generation_config.thinking_config.is_some();
                 for await event in self.endpoint.events(&body, turn.timing) {
@@ -80,6 +81,8 @@ impl Service {
                             refused = true;
                             break;
                         }
+                        // It had said all before that happened to the connection.
+                        Err(_) if is_whole => break,
                         event => event?,
                     };
                     for piece in read(&event, turn.timing)? {
@@ -88,15 +91,43 @@ impl Service {
                         }
                         yield piece;
                     }
+                    if let Some((ending, word)) = end_of(&event) {
+                        self.endpoint.ended(ending, word, turn.timing)?;
+                        is_whole = true;
+                    }
                 }
                 if !(asked && refused) {
                     break;
                 }
                 body.generation_config = Generation::new(turn.max_tokens, None);
             }
+            if !is_whole {
+                Err(self.endpoint.ended_too_early())?;
+            }
             turn.timing.mark_done();
         })
     }
+}
+
+/// How a reply ends with this event, and their word for it. `None`: more is to come.
+fn end_of(event: &Value) -> Option<(Ending, &str)> {
+    // They did not even begin to answer, so there is no candidate.
+    if let Some(word) = reason(&event["promptFeedback"]["blockReason"]) {
+        return Some((Ending::Refused, word));
+    }
+    let candidates = event["candidates"].as_array()?;
+    let word = candidates
+        .iter()
+        .find_map(|candidate| reason(&candidate["finishReason"]))?;
+    let ending = match word {
+        "MAX_TOKENS" => Ending::TooLong,
+        "SAFETY" | "RECITATION" | "LANGUAGE" | "BLOCKLIST" | "PROHIBITED_CONTENT" | "SPII" | "IMAGE_SAFETY" => {
+            Ending::Refused
+        }
+        "MALFORMED_FUNCTION_CALL" | "UNEXPECTED_TOOL_CALL" | "OTHER" => Ending::BrokeOff,
+        _ => Ending::Whole,
+    };
+    Some((ending, word))
 }
 
 fn read<'e>(event: &'e Value, timing: &StreamTiming) -> Result<Vec<Piece>, ModelError> {
@@ -125,9 +156,6 @@ fn read<'e>(event: &'e Value, timing: &StreamTiming) -> Result<Vec<Piece>, Model
             } else if let Some(text) = part["text"].as_str().filter(|t| !t.is_empty()) {
                 pieces.push(Piece::Text(text.into()));
             }
-        }
-        if candidate["finishReason"] == "MAX_TOKENS" {
-            timing.truncated.set(true);
         }
     }
     let usage = &event["usageMetadata"];
@@ -280,21 +308,24 @@ impl Model for Gemini {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::testing::{counted, events, frame, made, reply_to, sent, text_of};
+    use crate::testing::{comes_of, counted, events, frame, made, reply_to, sent, text_of, unended};
     use dardo_http::testing::{Answer, StubServer};
     use serde_json::json;
 
+    const KEY: (&str, &str) = ("GEMINI_API_KEY", "g");
+
     fn at(server: &StubServer, model: &str) -> Rc<dyn Model> {
-        made(
-            &format!("gemini:{model}"),
-            server.url("/v1beta"),
-            &[("GEMINI_API_KEY", "g")],
-        )
+        made(&format!("gemini:{model}"), server.url("/v1beta"), &[KEY])
     }
 
+    /// The last event of a reply.
     fn text(texts: &[&str]) -> Value {
+        ends(texts, "STOP")
+    }
+
+    fn ends(texts: &[&str], word: &str) -> Value {
         let parts: Vec<Value> = texts.iter().map(|t| json!({"text": t})).collect();
-        json!({"candidates": [{"content": {"parts": parts}}]})
+        json!({"candidates": [{"content": {"parts": parts}, "finishReason": word}]})
     }
 
     fn refusal() -> Answer {
@@ -340,6 +371,52 @@ mod tests {
                 },
             })
         );
+    }
+
+    /// Each with one request. Whoever stops a question sends no candidate, and the user's
+    /// screen does not go there a second time.
+    #[tokio::test]
+    async fn the_reason_of_its_end_says_what_a_reply_is() {
+        let writes = |word: &str| ends(&["click 640 4"], word);
+        let writes_nothing = |word: &str| ends(&[], word);
+        let is_stopped = |word: &str| json!({"promptFeedback": {"blockReason": word}});
+        for (event, word, ending) in [
+            (writes as fn(&str) -> Value, "STOP", Ending::Whole),
+            (writes, "FINISH_REASON_UNSPECIFIED", Ending::Whole),
+            (writes, "MAX_TOKENS", Ending::TooLong),
+            (writes_nothing, "SAFETY", Ending::Refused),
+            (writes_nothing, "RECITATION", Ending::Refused),
+            (writes_nothing, "LANGUAGE", Ending::Refused),
+            (writes_nothing, "BLOCKLIST", Ending::Refused),
+            (writes_nothing, "PROHIBITED_CONTENT", Ending::Refused),
+            (writes_nothing, "SPII", Ending::Refused),
+            (writes_nothing, "IMAGE_SAFETY", Ending::Refused),
+            (is_stopped, "OTHER", Ending::Refused),
+            (writes, "MALFORMED_FUNCTION_CALL", Ending::BrokeOff),
+            (writes, "UNEXPECTED_TOOL_CALL", Ending::BrokeOff),
+            (writes, "OTHER", Ending::BrokeOff),
+        ] {
+            let came = comes_of("gemini:gemini-3.8-flash", KEY, event(word)).await;
+            assert_eq!(came, (ending, 1), "{word}");
+        }
+    }
+
+    #[tokio::test]
+    async fn what_happens_to_the_connection_after_its_end_is_nobodys() {
+        for (answer, reply) in [
+            (unended(&[text(&["wait 1"])]), Ok("wait 1")),
+            (unended(&[text(&["wait 1"])]).breaks(), Ok("wait 1")),
+            // Google writes nothing else at the end.
+            (
+                events(&[json!({"candidates": [{"content": {"parts": [{"text": "click 640 4"}]}}]})]),
+                Err("Gemini: the stream ended too early"),
+            ),
+        ] {
+            let server = StubServer::start([answer]);
+            let said = reply_to(&*at(&server, "gemini-4-neon"), "go", &[], &StreamTiming::start()).await;
+            let said = said.map(|pieces| pieces.concat()).map_err(|e| e.to_string());
+            assert_eq!(said.as_deref().map_err(String::as_str), reply);
+        }
     }
 
     #[test]
