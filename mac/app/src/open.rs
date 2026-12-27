@@ -9,7 +9,7 @@ use dardo_kernel::Job;
 use dardo_kernel::connection::Connection;
 use dardo_kernel::job::unless;
 use dardo_protocol::Mode;
-use dardo_system::{Desk, Display, Window};
+use dardo_system::{Desk, Display, Point, Window};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 use tokio::time::{Instant, sleep, timeout};
 
@@ -35,6 +35,8 @@ pub struct Open {
     guard: Option<Rc<dyn Guard>>,
     mac: Rc<dyn Mac>,
     sight: Sight,
+    /// The display that Dardo went to by itself, and where the pointer was then.
+    went: Option<(u32, Point)>,
     seen: UnboundedSender<Seen>,
     eyes: Job<()>,
     brain: Job<Result<(), String>>,
@@ -87,6 +89,7 @@ impl Open {
             session,
             mac,
             sight,
+            went: None,
             seen,
         };
         open.heed(settings);
@@ -119,10 +122,33 @@ impl Open {
         }
     }
 
-    /// The user wants something, and means the display they are at.
+    /// The user wants something, and means the display they are at: that of their pointer, or
+    /// the one where Dardo went, as long as they have left the pointer alone since.
     pub fn look(&mut self) {
-        let sight = sight(&self.plan, &*self.mac.desk());
+        let desk = self.mac.desk();
+        let is_there = |display: u32| desk.displays().iter().any(|one| one.id == display);
+        let stays = |(display, pointer): &(u32, Point)| *pointer == desk.pointer() && is_there(*display);
+        self.went = self.went.filter(stays);
+        let sight = match self.went {
+            Some((display, _)) => Sight::Screen(Some(display)),
+            None => sight(&self.plan, &*desk),
+        };
+        self.turns(sight);
+    }
+
+    /// Dardo has brought something to the front on that display.
+    pub fn goes_to(&mut self, display: u32) {
+        self.went = Some((display, self.mac.desk().pointer()));
+        self.turns(Sight::Screen(Some(display)));
+    }
+
+    fn turns(&mut self, sight: Sight) {
         if sight != self.sight || self.eyes.is_finished() {
+            let display = match &sight {
+                Sight::Screen(display) => *display,
+                Sight::App(_) => None,
+            };
+            self.session.is_shown(display);
             self.eyes = Job::spawn(watch(self.mac.clone(), sight.clone(), self.seen.clone()));
             self.sight = sight;
         }
@@ -325,6 +351,46 @@ mod tests {
         open.close().await;
         settle().await;
         assert_eq!(mac.looks_at(), None);
+    }
+
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn it_stays_where_it_went_until_they_move_the_pointer() {
+        let mac = Rc::new(FakeMac::with_two_displays());
+        let (mut open, _brain) = open(plan(Mode::Drive), &mac);
+        settle().await;
+        assert_eq!(mac.looks_at(), Some(Sight::Screen(Some(LEFT))));
+        open.goes_to(RIGHT);
+        settle().await;
+        assert_eq!(mac.looks_at(), Some(Sight::Screen(Some(RIGHT))));
+        open.look();
+        settle().await;
+        assert_eq!(
+            mac.looks_at(),
+            Some(Sight::Screen(Some(RIGHT))),
+            "they left the pointer where it was"
+        );
+        assert_eq!(mac.looked(), 2, "the same one goes on");
+        mac.desk.point(Point::new(10.0, 30.0));
+        open.look();
+        settle().await;
+        assert_eq!(mac.looks_at(), Some(Sight::Screen(Some(LEFT))));
+
+        open.goes_to(RIGHT);
+        settle().await;
+        let left = mac
+            .desk
+            .displays()
+            .into_iter()
+            .find(|display| display.id == LEFT)
+            .unwrap();
+        mac.desk.have_displays(&[left]);
+        open.look();
+        settle().await;
+        assert_eq!(
+            mac.looks_at(),
+            Some(Sight::Screen(Some(LEFT))),
+            "nobody has the other one any more"
+        );
     }
 
     #[tokio::test(flavor = "local", start_paused = true)]

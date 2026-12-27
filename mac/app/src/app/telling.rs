@@ -53,6 +53,11 @@ impl App {
                 }
             }
             Told::Ran(line) => self.did(Did::Ran(&line.verb)),
+            Told::LooksAt(display) => {
+                if let Some(open) = &mut self.open {
+                    open.goes_to(display);
+                }
+            }
             Told::Began(order) => {
                 self.glance.is_over();
                 // What they say themselves they see as they say it.

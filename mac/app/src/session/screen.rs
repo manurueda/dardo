@@ -33,6 +33,8 @@ pub struct Screen {
     pub tables: RefCell<Tables<Row>>,
     /// The process of the only app, once its windows are in the pictures.
     pub shared: Cell<Option<Process>>,
+    /// The display that the pictures are to be of. `None`: whatever comes.
+    pub display: Cell<Option<u32>>,
     /// Why no picture leaves.
     pub hides: Cell<Option<Hold>>,
     /// The last picture, as a JPEG.
@@ -55,6 +57,7 @@ impl Screen {
             frames: RefCell::default(),
             tables: RefCell::new(Tables::new('e', TABLES, |row| &row.info)),
             shared: Cell::default(),
+            display: Cell::default(),
             hides: Cell::default(),
             last: RefCell::default(),
             newest: watch::Sender::new(None),
@@ -64,6 +67,26 @@ impl Screen {
     /// What is typed now is for nobody to see.
     pub fn hides_typing(&self) -> bool {
         self.hides.get().is_some() || self.desk.types_in_secret()
+    }
+
+    /// It was on its way when the eyes went to another display, and shows nothing of what is there.
+    pub fn is_from_before(&self, shot: &Shot) -> bool {
+        self.display
+            .get()
+            .is_some_and(|display| display != shot.mapping.display)
+    }
+
+    /// The display that whatever has the keys is on, when the pictures are of another one.
+    pub async fn elsewhere(&self) -> Option<u32> {
+        let last = || self.frames.borrow().mapping(None).map(|picture| picture.display);
+        let shown = self.display.get().or_else(last)?;
+        let desk = self.desk.clone();
+        let there = off_thread(move || {
+            // With one display nobody has to look.
+            let has_others = desk.displays().len() > 1;
+            has_others.then(|| desk.display_in_front()).flatten()
+        });
+        there.await.map(|display| display.id).filter(|there| *there != shown)
     }
 
     pub fn show(&self, shot: Shot) {

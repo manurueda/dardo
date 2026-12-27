@@ -174,18 +174,23 @@ impl Report {
 }
 
 /// Of their screen, in points, and of the last picture that came of it, in
-/// pixels: what goes wrong with a picture does so at some sizes only. `picture`:
-/// none has ever come without it.
-pub fn sizes(screen: Option<Display>, picture: Option<Mapping>) -> String {
+/// pixels: what goes wrong with a picture does so at some sizes only. `screens`: so
+/// many are there. `picture`: none has ever come without it.
+pub fn sizes(screen: Option<Display>, screens: usize, picture: Option<Mapping>) -> String {
     let screen = match screen {
         Some(Display { area, scale, .. }) => format!("Screen {} x {} at {scale}x", area.w, area.h),
         None => "No screen".into(),
+    };
+    let others = if screens > 1 {
+        format!(", one of {screens}")
+    } else {
+        String::new()
     };
     let picture = match picture {
         Some(Mapping { width, height, .. }) => format!("picture {width} x {height}"),
         None => "no picture yet".into(),
     };
-    format!("{screen}, {picture}")
+    format!("{screen}{others}, {picture}")
 }
 
 /// Whether anything was done besides talking.
@@ -339,9 +344,13 @@ mod tests {
             display: id,
             area,
         };
-        assert_eq!(sizes(screen, Some(picture)), SEEN);
-        assert_eq!(sizes(screen, None), "Screen 1512 x 982 at 2x, no picture yet");
-        assert_eq!(sizes(None, None), "No screen, no picture yet");
+        assert_eq!(sizes(screen, 1, Some(picture)), SEEN);
+        assert_eq!(sizes(screen, 1, None), "Screen 1512 x 982 at 2x, no picture yet");
+        assert_eq!(
+            sizes(screen, 3, None),
+            "Screen 1512 x 982 at 2x, one of 3, no picture yet"
+        );
+        assert_eq!(sizes(None, 0, None), "No screen, no picture yet");
     }
 
     #[test]

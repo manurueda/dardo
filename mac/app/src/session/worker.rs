@@ -4,6 +4,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
 use std::convert::Infallible;
 use std::rc::Rc;
+use std::time::Duration;
 
 use dardo_hands::{Action, Done, Hands, Order, Refusal, Scope, Target, unchanged};
 use dardo_kernel::job::{off_thread, unless};
@@ -22,6 +23,10 @@ use super::screen::Screen;
 use super::told::{Showing, Told};
 use super::wanted::{Wanted, What, copied};
 use crate::show::now;
+
+/// So often it looks after a line whether something came up on another display, and so long before each look.
+const LOOKS: usize = 5;
+const LOOKS_EVERY: Duration = Duration::from_millis(400);
 
 pub struct Worker {
     /// Where it works now.
@@ -46,6 +51,8 @@ pub struct Worker {
     stopped: Notify,
     /// A line has run, and none waits.
     pub through: Notify,
+    /// A line has run in front of the user.
+    acted: Notify,
     /// The last line that has run.
     last: RefCell<Option<String>>,
 }
@@ -73,6 +80,7 @@ impl Worker {
             news: Notify::new(),
             stopped: Notify::new(),
             through: Notify::new(),
+            acted: Notify::new(),
             last: RefCell::default(),
         }
     }
@@ -151,10 +159,16 @@ impl Worker {
         let told = wanted.as_ref().ok().map(|wanted| (&wanted.line, wanted.mode));
         let told = told.filter(|(line, _)| line.typed().is_none());
         let told = told.map(|(line, mode)| (line.clone(), mode));
+        let is_in_front = wanted.as_ref().is_ok_and(|wanted| wanted.mode == Mode::Drive);
         let done = match wanted {
             Ok(wanted) => self.carry_out(wanted).await,
             Err(refusal) => Err(refusal),
         };
+        if is_in_front && done.is_ok() {
+            // Before the brain hears of the line: a picture of the display before would say that nothing came of it.
+            self.goes_along().await;
+            self.acted.notify_one();
+        }
         self.answer(line, &done);
         self.last.replace(Some(line.cmd_id.clone()));
         if let Err(Refusal { note: Some(note), .. }) = &done {
@@ -165,6 +179,28 @@ impl Worker {
                 self.tell(Told::Copied(picture));
             }
             self.tell(Told::Ran(Box::new(command)));
+        }
+    }
+
+    /// The pictures go to the display with what a line has brought to the front.
+    async fn goes_along(&self) {
+        if self.only_app.is_some() {
+            return;
+        }
+        if let Some(display) = self.screen.elsewhere().await {
+            self.screen.display.set(Some(display));
+            self.tell(Told::LooksAt(display));
+        }
+    }
+
+    /// A window can come up a moment after the line that opens it.
+    pub async fn follow_front(&self) -> Infallible {
+        loop {
+            self.acted.notified().await;
+            for _ in 0..LOOKS {
+                sleep(LOOKS_EVERY).await;
+                self.goes_along().await;
+            }
         }
     }
 

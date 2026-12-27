@@ -29,6 +29,8 @@ const CHAT: i32 = 11;
 const TERMINAL: i32 = 12;
 /// The pictures have half the pixels of the screen: pixel 10 is at 21.
 const SCREEN: Rect = Rect::new(0.0, 0.0, 400.0, 200.0);
+/// To the right of it, for whoever has two.
+const BESIDE: Rect = Rect::new(400.0, 0.0, 400.0, 200.0);
 
 struct World {
     session: Rc<Session>,
@@ -253,11 +255,15 @@ impl World {
     }
 
     fn shows(&self, jpeg: &[u8]) {
+        self.shows_of(1, SCREEN, jpeg);
+    }
+
+    fn shows_of(&self, display: u32, area: Rect, jpeg: &[u8]) {
         let picture = Mapping {
             width: 200,
             height: 100,
-            display: 1,
-            area: SCREEN,
+            display,
+            area,
         };
         let shot = Shot {
             jpeg: jpeg.into(),
@@ -698,6 +704,65 @@ async fn a_question_about_money_has_no_end() {
         assert_eq!(within.map(|within| within.as_secs()), seconds, "{more}");
         assert_eq!(says, pays, "{more}");
     }
+}
+
+/// Two displays, with the chat on the second one and the editor in front on the first.
+async fn with_two_displays(mode: Mode) -> World {
+    let mut world = World::new(|settings| settings.mode = mode);
+    let display = |id, area| Display { id, area, scale: 2.0 };
+    world.desk.have_displays(&[display(1, SCREEN), display(2, BESIDE)]);
+    world.desk.open_window(2, CHAT, BESIDE);
+    world.desk.open_window(3, EDITOR, SCREEN);
+    world.seen().await;
+    world.label(Label::Working);
+    world
+}
+
+#[tokio::test(flavor = "local")]
+async fn the_pictures_go_to_the_display_where_it_brings_something_up() {
+    let mut world = with_two_displays(Mode::Drive).await;
+    world.line("c_1", "wait 10");
+    assert!(world.result().await.ok);
+    world.desk.bring_forward(CHAT);
+    world.line("c_2", "wait 10");
+    assert_eq!(
+        told!(world, Told::LooksAt(display) => display),
+        2,
+        "and nobody went anywhere before"
+    );
+    assert!(world.result().await.ok);
+    // One of the first display was on its way.
+    world.shows(b"from before");
+    world.shows_of(2, BESIDE, b"the chat");
+    let display = world.until(|message| match event(message) {
+        Some(ClientEvent::FrameMeta(picture)) => Some(picture.display),
+        _ => None,
+    });
+    assert_eq!(display.await, Some(2));
+    world.desk.bring_forward(EDITOR);
+    world.line("c_3", "wait 10");
+    assert_eq!(told!(world, Told::LooksAt(display) => display), 1);
+}
+
+#[tokio::test(flavor = "local")]
+async fn what_comes_up_a_moment_after_its_line_is_followed_too() {
+    let mut world = with_two_displays(Mode::Drive).await;
+    world.line("c_1", "wait 10");
+    assert!(world.result().await.ok);
+    sleep(Duration::from_millis(500)).await;
+    world.desk.bring_forward(CHAT);
+    assert_eq!(told!(world, Told::LooksAt(display) => display), 2);
+}
+
+#[tokio::test(flavor = "local")]
+async fn while_it_works_behind_them_the_pictures_stay_where_they_are() {
+    let mut world = with_two_displays(Mode::Background).await;
+    world.desk.bring_forward(CHAT);
+    world.line("c_1", "wait 10");
+    assert!(world.result().await.ok);
+    sleep(Duration::from_millis(500)).await;
+    let mut told = std::iter::from_fn(|| world.told.try_recv().ok());
+    assert!(!told.any(|told| matches!(told, Told::LooksAt(_))));
 }
 
 /// They do it with their own mouse, for as long as they need.
