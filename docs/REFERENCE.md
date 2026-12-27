@@ -138,7 +138,8 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   a time of day, such as every morning at nine.
 - **A long request** has a bar at the top right of the screen: the step that it is at, and how many
   there are. The list of all of them hangs from it for a moment at the start. Press the bar to see it
-  again, and once more to put it away.
+  again, and once more to put it away. “Show me the list” and “close the list” do the same with your
+  voice, and the work goes on meanwhile.
 - **A written procedure**, “do what this page says”, gets a line for each of its steps, up to 40.
   Dardo reads it to its end first. It crosses a step off once the screen shows that it worked, and at
   the end you hear how many are done, and which are not and why. When it is broken off, by you or by a

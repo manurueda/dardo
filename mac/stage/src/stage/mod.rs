@@ -1447,6 +1447,13 @@ mod tests {
         }
     }
 
+    #[test]
+    fn without_steps_there_is_nothing_to_unfold() {
+        let mut world = World::new();
+        assert!(!world.stage.unfold(true, world.at(0)));
+        assert_eq!(unfolded(&world, 1000), None);
+    }
+
     /// How much of the list is out from under the bar then, and whether it stays.
     fn unfolded(world: &World, ms: u64) -> Option<(f64, bool)> {
         let scene = world.scene();
@@ -1466,7 +1473,7 @@ mod tests {
             assert_eq!(unfolded(&world, 90_000), Some((0.0, false)), "{close}");
             world.stage.touched(&Touch::OpenPlan, world.at(90_000));
             assert_eq!(unfolded(&world, 900_000), Some((1.0, true)), "{close}");
-            world.stage.unfold(false, world.at(900_000));
+            assert!(world.stage.unfold(false, world.at(900_000)));
             assert_eq!(unfolded(&world, 900_220), Some((0.0, false)), "{close}");
         }
     }

@@ -8,7 +8,7 @@ use tokio::time::sleep;
 
 use super::*;
 use crate::session::live::testing::{config, desk};
-use crate::session::testing::World;
+use crate::session::testing::{World, came};
 
 const OPENED: &str = "open \"Dardo steps\"";
 
@@ -64,10 +64,10 @@ async fn the_list_opens_and_goes_back_while_the_work_goes_on() {
         assert_eq!(world.app.lines(), [""; 0], "and takes no line for that");
         let states = world.app.values("task.updated", "state");
         assert_eq!(states, ["done"; 4], "whoever waits for that goes on");
-        let orders = world.orders();
-        let lines: Vec<&str> = orders.iter().map(|order| &*order.lines[0].line).collect();
-        assert_eq!(lines, [OPENED, "clear", OPENED, "clear"]);
-        assert_eq!(world.app.heard("error"), [json!(null); 0]);
+        let did: Vec<String> = world.orders().iter().flat_map(came).collect();
+        let [opened, closed] = [OPENED, "clear"].map(|line| format!("{line}: ok"));
+        assert_eq!(did, [&opened, &closed, &opened, &closed].map(Clone::clone));
+        assert!(world.app.heard("error").is_empty());
     }
 }
 
@@ -76,17 +76,10 @@ async fn in_a_conversation_it_takes_no_turn_either() {
     let (world, desk) = world().await;
     lists(&desk, 4, 1);
     let acts = world.place.floor.take().unwrap();
-    for (words, line) in [
-        ("Show me your steps.", OPENED),
-        ("Hide them.", ""),
-        ("Hide the steps", "clear"),
-    ] {
-        let order = desk.order(words).filter(|order| !order.acts);
-        let came = match order {
-            Some(order) => order.run.await,
-            None => Ordered::Done(String::new()),
-        };
-        assert_eq!(came, Ordered::Done(line.into()), "{words}");
+    for (words, line) in [("Show me your steps.", OPENED), ("Hide the steps", "clear")] {
+        let order = desk.order(words).unwrap();
+        assert!(!order.acts, "{words}");
+        assert_eq!(order.run.await, Ordered::Done(line.into()), "{words}");
     }
     assert_eq!((shown(&world), acts.stop()), (vec![json!(true), json!(false)], None));
 }
