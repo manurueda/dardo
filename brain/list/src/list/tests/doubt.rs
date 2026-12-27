@@ -146,6 +146,7 @@ fn a_no_that_the_director_made_something_new_of_leaves_all_before_it_in_doubt() 
         ("Don't delete it yet.", new("write that it stays"), &[1, 2][..]),
         ("No, the first one.", new("open the first one"), &[1, 2]),
         ("Wait, I want to read it.", Line::Done, &[1, 2]),
+        ("Wait, I want to read it.", Line::Wait, &[]),
         ("Don't delete it yet.", Line::Undo(2), &[]),
         ("No, the first one.", Line::Change(2, step("delete the first one")), &[]),
         ("What time is it?", new("say what time it is"), &[]),

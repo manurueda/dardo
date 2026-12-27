@@ -100,6 +100,8 @@ pub struct List {
     lost_after: Option<u64>,
     /// They have wanted these all the same since: until which sentence.
     sure: BTreeMap<Id, u64>,
+    /// The Director answered these with a "wait": all that waits heard of them.
+    held_by: BTreeSet<u64>,
     /// What they took back with that sentence can be about these as well, and their hands have not heard it.
     unsure: BTreeMap<Id, u64>,
     /// The last sentence before this round: from their first sound until they are taken
@@ -405,6 +407,7 @@ impl List {
         (self.is_told, self.was_told, self.lost_after) = (false, false, None);
         self.sure.clear();
         self.unsure.clear();
+        self.held_by.clear();
         (self.waited, self.is_held, self.knows_the_end) = (None, false, false);
         (self.is_corrected, self.is_lost, self.gave_up) = (false, false, false);
         self.trial = None;

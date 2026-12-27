@@ -180,6 +180,9 @@ impl List {
         if asking.whole.is_none() {
             let waits = self.waited == Some(self.asked);
             self.leaves_to_nobody(asking.is_new, waits);
+            if waits {
+                self.held_by.extend(&self.last_new);
+            }
             self.is_held = self.knows_the_end && waits;
             if asking.is_last && self.knows_the_end && !waits {
                 self.waited = None;

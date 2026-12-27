@@ -154,6 +154,7 @@ impl List {
             let mut told = self.entries.iter().filter(was_there);
             self.get(id).is_some_and(|entry| was_there(&entry))
                 && !told.any(|entry| self.said_of(entry).contains(&it.number))
+                && !self.held_by.contains(&it.number)
                 && has_a_no(&it.words)
         };
         self.heard.iter().rfind(is_missed).map(|it| it.number)

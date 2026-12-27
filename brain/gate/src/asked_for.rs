@@ -1020,8 +1020,8 @@ pub fn names_what_not(words: &str) -> bool {
 /// There is a "no" in it or a "wait", whatever it is about: "don't send it yet", "no, to Grace".
 pub fn has_a_no(words: &str) -> bool {
     let words = plain(words);
-    let first = CLAUSE.split(&words).map(str::trim).find(|clause| !clause.is_empty());
-    first.is_some_and(says_no) || !AskedFor::in_words(&words).wants.all_refused().is_empty()
+    let mut clauses = CLAUSE.split(&words).map(str::trim).filter(|clause| !clause.is_empty());
+    clauses.any(says_no) || !AskedFor::in_words(&words).wants.all_refused().is_empty()
 }
 
 /// "And to Juan, too": it is about what they asked for before.
@@ -1756,6 +1756,7 @@ mod tests {
             "Don't send it yet, I want to read it.",
             "No lo envíes, eh,",
             "Espera, que lo leo.",
+            "Ah, no, que tengo ahí el billete.",
             "Open the notes, but don't close anything.",
             "Nein, warte.",
         ] {
