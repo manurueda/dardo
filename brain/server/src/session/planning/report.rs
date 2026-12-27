@@ -1,7 +1,6 @@
 //! How a task ended: for the user, for the task list and for the tasks after it.
 
 use dardo_data::End;
-use dardo_gate::who_said_no;
 use dardo_kernel::redact::redact;
 use dardo_kernel::{Platform, egress};
 use dardo_language::Texts;
@@ -60,10 +59,7 @@ impl Planning {
             _ => self.place.failed(outcome.as_str(), failure),
         }
         self.place.board.note(task, &note);
-        match outcome {
-            Outcome::Stopped(why) if who_said_no(why, &texts.orders.why).is_some() => Ending::Stopped,
-            _ => Ending::Failed,
-        }
+        Ending::Failed
     }
 
     /// The model could not do it, and has told the user so.

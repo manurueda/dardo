@@ -250,8 +250,8 @@ async fn they_hear_that_it_has_stopped_because_it_fails_each_time() {
     let nobody = DecideError::Unreachable("nobody is there".into());
     world.services.decider.error.replace(Some(nobody));
     wish(&world, LOOK).unwrap();
-    pass(200).await;
-    assert!(found(&world).is_empty(), "it tries again for a while");
+    pass(1700).await;
+    assert!(found(&world).is_empty(), "it tries again for half an hour");
     pass(200).await;
     assert_eq!(
         found(&world),
@@ -270,10 +270,10 @@ async fn a_job_that_fails_each_time_ends_as_well() {
     let world = World::new(json!({"capabilities": ["repeats"]}), ScriptedModel::new(replies));
     world.services.record.keep(true);
     wish(&world, "every 60 do \"Reload the page\"").unwrap();
-    pass(500).await;
+    pass(3600).await;
     assert_eq!(world.orders().len(), 9);
     assert!(found(&world).is_empty(), "it counts anew after one that worked");
-    pass(600).await;
+    pass(100).await;
     assert_eq!(world.orders().len(), 10);
     let over = "Stopped, because it fails each time: Reload the page";
     assert_eq!(found(&world), [over]);
@@ -940,4 +940,63 @@ async fn what_they_ask_for_does_not_wait_until_the_half_hour_is_over() {
     pass(5).await;
     assert!(!world.place.floor.is_busy());
     assert_eq!(told(&world).as_array().unwrap().len(), 1, "it goes on");
+}
+
+/// They say no each time that it asks. How often it asked, what they heard of it, and how each turn ended.
+async fn after_noes(world: &World, job: &str) -> (usize, Vec<String>, String) {
+    wish(world, &format!("every 60 do {job:?}")).unwrap();
+    for _ in 0..7 {
+        pass(30).await;
+        if let Some(one) = world.app.heard("confirm.request").pop() {
+            let no = json!({"confirm_id": one["confirm_id"], "approved": false});
+            world.say("confirm.reply", no).await;
+        }
+        pass(30).await;
+    }
+    let ended: Vec<_> = (1..90).filter_map(|task| world.place.board.ending(task)).collect();
+    let told = world.app.values("error", "message").pop();
+    let asked = world.app.heard("confirm.request").len();
+    (asked, found(world), format!("{ended:?} {told:?}"))
+}
+
+/// A no is for this time, also to an order that no model has to read.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_no_to_an_order_that_needs_no_model_is_for_this_time() {
+    let asks = json!({"mode": "drive", "capabilities": ["ax.focus", "repeats"], "sends": false});
+    let world = World::with(asks, ScriptedModel::new([""; 0]), judged_by_words());
+    world.app.focused.replace(Some(named("AXTextArea", "Message")));
+    let came = after_noes(&world, "Press enter").await;
+    assert!(came.0 == 7 && came.1.is_empty(), "{came:?}");
+}
+
+/// The model hears of the no, and says that it could not do it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn nor_does_a_no_end_it_after_which_the_model_gives_up() {
+    let world = acting("Send", false, CLICKS);
+    let replies = (0..14).map(|n| match n % 2 {
+        0 => "click 10 10",
+        _ => "FAILED \"You said no to that.\"",
+    });
+    world.services.kept.replace(Some(ScriptedModel::new(replies)));
+    let came = after_noes(&world, "Answer Ada that I am late").await;
+    assert!(came.0 == 7 && came.1.is_empty(), "{came:?}");
+}
+
+/// The server is away for some minutes, or their plan is used up until the next hour.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn it_outlives_a_model_that_is_away_for_a_while() {
+    let is_used_up = Cause::Status {
+        code: 429,
+        retry_after: Some(3600.0),
+    };
+    let mut ended = vec![];
+    for cause in [is_used_up, Cause::Network, Cause::TimedOut] {
+        let replies = (0..90).map(|_| Reply::from(ModelError::new(cause, "not now")));
+        let world = World::new(json!({"capabilities": ["repeats"]}), ScriptedModel::new(replies));
+        world.services.record.keep(true);
+        wish(&world, "every 60 do \"Reload the page\"").unwrap();
+        pass(900).await;
+        ended.push((cause, world.orders().len(), found(&world)));
+    }
+    assert!(ended.iter().all(|one| one.2.is_empty()), "{ended:?}");
 }

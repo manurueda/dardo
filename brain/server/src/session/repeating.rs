@@ -447,6 +447,7 @@ impl Turns<'_> {
     }
 
     async fn carries_out(&self, job: &str, one: &Repeat) -> Turned {
+        let noes = self.place.client.noes();
         let trace = self.place.orders(job, By::Again, Came::now(self.place.clock));
         let wanted = Wanted {
             asked: Some(AskedFor::by_itself().in_the_tongue_of(&one.wish.words())),
@@ -471,6 +472,8 @@ impl Turns<'_> {
         match place.board.ending(started.task) {
             Some(Ending::Done) => Turned::Done,
             Some(Ending::Stopped | Ending::MadeRoom) => Turned::Stopped,
+            // A no of theirs is for this time, whatever the model makes of it.
+            _ if place.client.noes() != noes => Turned::Stopped,
             _ => Turned::Nothing,
         }
     }

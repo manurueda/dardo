@@ -89,6 +89,8 @@ pub struct Client {
     until: Cell<Option<Instant>>,
     /// The words of their no to the last one.
     no: RefCell<Option<String>>,
+    /// See [`Client::noes`].
+    noes: Cell<usize>,
     /// What only they could do, and when it was seen that they had.
     done: RefCell<Option<(Question, Instant)>>,
     /// They were away, and nobody answered: [`Silence::NoLater`].
@@ -190,6 +192,7 @@ impl Client {
             told: Cell::default(),
             until: Cell::default(),
             no: RefCell::default(),
+            noes: Cell::default(),
             done: RefCell::default(),
             unanswered: Notify::new(),
             asked,
@@ -584,12 +587,20 @@ impl Client {
         if silence == Silence::NoLater && is_unanswered {
             self.unanswered.notify_one();
         }
+        if matches!(reply, Reply::No | Reply::Else(_)) {
+            self.noes.set(self.noes.get() + 1);
+        }
         // Before the label, which says of any other question only that it is answered.
         if let Some(paying) = paying {
             paying.hears(&reply);
         }
         self.wire.show(Label::Working);
         reply
+    }
+
+    /// So many questions have come to no yes, since they said no or something else to them.
+    pub fn noes(&self) -> usize {
+        self.noes.get()
     }
 
     /// Ends when a question of [that kind](Silence::NoLater) had no answer.

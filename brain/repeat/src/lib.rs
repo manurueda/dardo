@@ -23,6 +23,9 @@ const REST: f64 = 10.0;
 /// After so many turns in a row that came to nothing it ends by itself. After so many looks that did not show the place
 /// where it would be seen, they hear of that.
 const IN_VAIN: u32 = 5;
+/// After a turn that came to nothing the next one waits so long, and twice as long after each one more. So five of them take
+/// half an hour, and whoever was away for some minutes ends nothing that they count on.
+const AWAY: f64 = 120.0;
 /// So late something can still be said that comes again.
 const LATE: f64 = 60.0;
 /// Whoever says "stop" within so many seconds means what has just come.
@@ -371,12 +374,16 @@ impl Repeats {
         // They may have stopped it meanwhile.
         let at = self.position(id)?;
         let one = &mut self.all[at];
-        one.next = (one.since + one.every()).max(now + REST.min(one.every() / 2.0));
         one.in_vain = match came {
             Came::Nothing => one.in_vain + 1,
             Came::Stopped => one.in_vain,
             Came::NotYet(_) | Came::Unseen | Came::IsSo | Came::Done => 0,
         };
+        let rests = match came {
+            Came::Nothing => AWAY * 2_f64.powi(one.in_vain.min(IN_VAIN) as i32 - 1),
+            _ => REST.min(one.every() / 2.0),
+        };
+        one.next = (one.since + one.every()).max(now + rests);
         one.unseen = match came {
             Came::Unseen => one.unseen.saturating_add(1),
             Came::NotYet(_) | Came::IsSo => 0,
@@ -950,19 +957,34 @@ mod tests {
     fn it_gives_up_after_five_in_a_row() {
         let mut repeats = Repeats::default();
         repeats.begin(looks(60), NOW).unwrap();
-        let at = |minute: u32| NOW + f64::from(minute) * MINUTE;
-        for minute in 0..4 {
-            assert_eq!(turn(&mut repeats, at(minute), 1.0, Came::Nothing), None);
+        let mut now = NOW;
+        // When it comes the next time, in minutes after a turn that ended then.
+        let mut next = |repeats: &mut Repeats, came: Came| {
+            let over = turn(repeats, now, 0.0, came);
+            let comes = repeats.all().first().map(|one| (one.next - now) / MINUTE);
+            now += comes.unwrap_or_default() * MINUTE;
+            (over, comes)
+        };
+        for _ in 0..2 {
+            for minutes in [2.0, 4.0, 8.0, 16.0] {
+                assert_eq!(next(&mut repeats, Came::Nothing), (None, Some(minutes)));
+            }
+            let is_well = next(&mut repeats, Came::NotYet(None));
+            assert_eq!(is_well, (None, Some(1.0)), "it counts anew");
         }
-        assert_eq!(
-            turn(&mut repeats, at(4), 1.0, Came::NotYet(None)),
-            None,
-            "it is well again"
-        );
-        for minute in 5..9 {
-            assert_eq!(turn(&mut repeats, at(minute), 1.0, Came::Nothing), None);
+        for _ in 0..4 {
+            assert_eq!(next(&mut repeats, Came::Nothing).0, None);
         }
-        assert_eq!(turn(&mut repeats, at(9), 1.0, Came::Nothing), Some(Over::InVain));
+        assert_eq!(next(&mut repeats, Came::Nothing), (Some(Over::InVain), None));
+    }
+
+    /// Every hour is soon enough for whoever was away.
+    #[test]
+    fn what_comes_seldom_does_not_wait_any_longer_after_a_turn_in_vain() {
+        let mut repeats = Repeats::default();
+        repeats.begin(looks(3600), NOW).unwrap();
+        turn(&mut repeats, NOW, 1.0, Came::Nothing);
+        assert_eq!(repeats.all()[0].next, NOW + 3600.0);
     }
 
     #[test]

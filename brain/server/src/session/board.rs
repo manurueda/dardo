@@ -15,9 +15,9 @@ pub enum Ending {
     Done,
     /// The model needs an answer from the user, who gives it with a new task.
     Asked,
-    /// Somebody stopped it, or the user said no to a part of it.
+    /// Somebody stopped it.
     Stopped,
-    /// It could not be done.
+    /// It could not be done, or not without a yes that did not come.
     Failed,
     /// Stopped for what the user asked for next. It may go on after that.
     MadeRoom,

@@ -452,8 +452,10 @@ impl App {
         let goes_on = self.open.as_mut().zip(plan.as_ref());
         if !goes_on.is_some_and(|(open, plan)| open.follow(plan)) {
             self.leave().await;
-            if let Some(plan) = plan {
-                self.enter(plan);
+            match plan {
+                Some(plan) => self.enter(plan),
+                // Nobody is there to do any of it. Whoever comes next says what still goes on.
+                None => self.view.repeats = Arc::default(),
             }
         }
         if self.wants_anything()
