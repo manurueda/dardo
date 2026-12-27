@@ -68,4 +68,6 @@ pub trait Workspace {
     fn copy(&self, png: &[u8]) -> bool;
     /// Another number each time that something else is in it.
     fn clipboard(&self) -> isize;
+    /// macOS takes a picture of the screen right now, for a file: the program that does it ends with that.
+    fn takes_a_picture(&self) -> bool;
 }

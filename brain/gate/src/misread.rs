@@ -22,6 +22,7 @@ use crate::fields::takes_text;
 use crate::form::{is_of_a_form, is_of_an_end};
 use crate::linear::build;
 use crate::spoken::plain;
+use crate::title::is_a_title;
 use crate::word_tables::TRANSFER;
 use crate::word_tables::misread::{self as tables, Keeps};
 use crate::words::{
@@ -71,7 +72,9 @@ impl Meant {
         for name in names_mut(&mut meant) {
             *name = as_meant(name, on, is_quiet);
         }
-        let pays_nothing = pays_nothing(on, &meant, asked, has_a_sum, is_quiet);
+        let may_cost = has_a_sum || asked.speaks_of_paying() || asked.is_after_a_payment();
+        let only_shows = || !may_cost && !has_money(&around) && is_a_title(on);
+        let pays_nothing = pays_nothing(on, &meant, asked, has_a_sum, is_quiet) || only_shows();
         // It backs out, or it goes on with what they have. A menu only opens, and a box only has its tick.
         let is_only_ticked = is_a_menu(on) || is_a_box(on) && (pays_nothing || left.is_some());
         let only_stays = only_stays(&name) && dialog.is_some_and(|all| !has_money(&all));

@@ -1719,6 +1719,8 @@ yesterday = "{number}، گزشتہ کل"
 dated = "{number}، {date}"
 
 [news."0.5.6"]
+# en: Writing about payments is no longer a payment
+better.only_writes = "ادائیگی کے بارے میں لکھنا اب ادائیگی نہیں"
 # en: What repeats waits when your Claude plan is used up
 better.waits_for_plan = "Claude پلان ختم ہو تو بار بار والا کام انتظار کرتا ہے"
 # en: What keeps failing stops after half an hour and tells you

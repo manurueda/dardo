@@ -21,8 +21,6 @@
 
 https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
-<p align="center"><sub>MacでのDardoは、このとおりの見た目です。ほかのアプリは架空のものです。時計を映しながら一発で撮った録画は、次に載せます。</sub></p>
-
 声は、お使いのMacの中で動く音声モデルが聞き取ります。考えるときは、すでにお持ちのClaudeかChatGPTのプラン、または自前のモデルを使います。
 
 Dardoは[Walid BoulanouarさんのFreefall](https://github.com/walidboulanouar/freefall)から始まりました。それをRustで独自に書き直したものです。Swiftのアプリの横でPythonのプログラムが動く形だったのが、44MBのプログラム1つになりました。[違いはこちら](../../DIFFERENCES.md)（英語）。

@@ -2603,6 +2603,99 @@ async fn a_text_does_nothing_of_what_it_says() {
     }
 }
 
+/// A row of a list, a link and a tab go by the title of what they show, and that can be about money.
+#[tokio::test]
+async fn a_title_that_speaks_of_money_asks_for_none() {
+    const PLAIN: &str = "open the second one";
+    for (words, role, name, dialog, pays) in [
+        (PLAIN, "AXLink", "How to pay less for servers - Google Docs", "", false),
+        (PLAIN, "AXLink", "¿Cuánto paga cada cliente?", "", false),
+        (PLAIN, "AXRow", "Theo I will pay you tomorrow", "", false),
+        (PLAIN, "AXRow", "Payments 2026", "", false),
+        (PLAIN, "AXButton", "Invoice to pay.pdf", "", false),
+        (PLAIN, "AXRadioButton", "Best places to buy a bike", "", false),
+        (
+            "open the notes about paying customers",
+            "AXLink",
+            "Your payment of March",
+            "",
+            false,
+        ),
+        (
+            "abre la lista de lo que paga cada cliente",
+            "AXRow",
+            "Pagos de marzo",
+            "",
+            false,
+        ),
+        // It says what it does.
+        (PLAIN, "AXLink", "Pay now", "", true),
+        (PLAIN, "AXLink", "Proceed to checkout", "", true),
+        (PLAIN, "AXLink", "Click here to pay your bill now", "", true),
+        (PLAIN, "AXStaticText", "Complete your purchase in one step", "", true),
+        (PLAIN, "AXButton", "Buy tickets", "", true),
+        // There is a sum beside it, its dialog is about money, or they asked for something that costs.
+        (PLAIN, "AXRow", "Theo I will pay you $20 tomorrow", "", true),
+        (
+            PLAIN,
+            "AXRow",
+            "Your payment of March",
+            "Which bill do you want to pay?",
+            true,
+        ),
+        ("buy the ticket", "AXLink", "Your payment", "", true),
+    ] {
+        for asks in WAYS {
+            let mut desk = desk();
+            desk.settings.asks = asks;
+            desk.user.asked_for.replace(AskedFor::in_words(words));
+            let on = Arc::new(Element {
+                app: "com.google.Chrome".into(),
+                dialog: dialog.into(),
+                ..element(role, name)
+            });
+            judged(&desk.gate_alone(), &format!("Task: {words}"), "click 5 5", Some(&on)).await;
+            let asked = desk.user.again.take().is_some();
+            assert_eq!(asked, pays, "{words}: {role} {name:?} in {dialog:?}, {asks:?}");
+        }
+    }
+}
+
+/// "Google Pay" and "Checkout" are apps, and to open one costs nothing.
+#[tokio::test]
+async fn to_open_an_app_pays_nothing() {
+    for name in ["Google Pay", "Checkout", "Payments"] {
+        let desk = desk();
+        judged(&desk.gate_alone(), "", &format!("open \"{name}\""), None).await;
+        assert_eq!((desk.asked().len(), desk.user.again.take()), (0, None), "{name}");
+    }
+}
+
+/// Many a page goes on by itself behind the last number of a code, also with a payment. And letters with a key held are
+/// shortcuts.
+#[tokio::test]
+async fn a_code_where_something_is_paid_waits_for_a_yes() {
+    let code = Arc::new(Element {
+        dialog: "Your bank has sent you a code. Enter it to pay the bill.".into(),
+        ..element("AXTextField", "Code")
+    });
+    let name = Arc::new(Element {
+        dialog: "Pay the bill".into(),
+        ..element("AXTextField", "First name")
+    });
+    for (text, on, pays) in [
+        ("type \"123456\"", &code, true),
+        ("type \"G-48213\"", &code, true),
+        ("type \"4242 4242\"", &code, true),
+        ("type \"Ada Lind\"", &name, false),
+        ("type \"Calle Mayor 3\"", &name, false),
+    ] {
+        let desk = desk();
+        judged(&desk.gate_alone(), "", text, Some(on)).await;
+        assert_eq!(desk.user.again.take().is_some(), pays, "{text}");
+    }
+}
+
 /// In a terminal, in Siri's field and in a menu it is done, and what is in a dialog can answer that.
 #[tokio::test]
 async fn a_text_that_is_done_where_it_goes_can_pay() {

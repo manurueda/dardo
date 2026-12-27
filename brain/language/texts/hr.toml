@@ -1755,6 +1755,8 @@ yesterday = "{number}, jučer"
 dated = "{number}, {date}"
 
 [news."0.5.6"]
+# en: Writing about payments is no longer a payment
+better.only_writes = "Pisanje o plaćanjima više nije plaćanje"
 # en: What repeats waits when your Claude plan is used up
 better.waits_for_plan = "Ono što se ponavlja čeka kad potrošite Claude plan"
 # en: What keeps failing stops after half an hour and tells you

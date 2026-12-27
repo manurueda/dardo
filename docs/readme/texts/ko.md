@@ -32,9 +32,6 @@ Rust로 만들었어요
 ## badge.licence
 MIT 라이선스
 
-## top.film
-Mac에서 Dardo는 이렇게 보여요. 다른 앱은 지어낸 거예요. 시계를 켜 놓고 한 번에 찍은 녹화는 이어서 올릴게요.
-
 ## what.text
 말은 Mac 안에서 돌아가는 음성 모델이 알아듣고, 생각은 이미 쓰고 있는 Claude나 ChatGPT 요금제로 해요. 직접 마련한 모델을 써도 돼요.
 

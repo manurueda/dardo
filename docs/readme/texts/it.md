@@ -32,9 +32,6 @@ Scritto in Rust
 ## badge.licence
 Licenza MIT
 
-## top.film
-Ecco com’è Dardo su un Mac. Le altre app sono inventate. Una registrazione in un’unica ripresa, con un orologio, verrà dopo.
-
 ## what.text
 Dardo ti sente con un modello di riconoscimento vocale, sul tuo Mac, e pensa con l’abbonamento a Claude o a ChatGPT che hai già, o con un modello tuo.
 

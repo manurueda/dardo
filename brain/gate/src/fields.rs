@@ -439,14 +439,20 @@ pub(crate) fn does_what_is_typed(element: &Element) -> bool {
     is_terminal(element) || takes_requests(element) || !is_written
 }
 
-/// What it can do by writing letters there, and nothing else: they are a password at most. Whatever the field and its page
-/// are about, money and messages go out by a Return, or by a press.
-pub(crate) fn by_letters(cmd: &Command, on: &Element, does: Effects) -> Effects {
-    let only_writes = cmd.typed().is_some_and(is_plain_line) && !does_what_is_typed(on);
-    match only_writes {
-        true => &does & &[Effect::SignsIn].into(),
-        false => does,
+/// What words do that are written there: they are a password at most. Whatever the field and its page are about, money
+/// and messages go out by a Return, or by a press.
+pub(crate) fn by_words(on: &Element, does: Effects) -> Effects {
+    match does_what_is_typed(on) {
+        true => does,
+        false => &does & &[Effect::SignsIn].into(),
     }
+}
+
+/// Words, and not the last number of a code: many a page goes on by itself behind that, also with a payment.
+pub(crate) fn are_words(text: &str) -> bool {
+    let is_a_word = |word: &str| word.chars().nth(1).is_some() && word.chars().all(char::is_alphabetic);
+    let is_a_code = text.contains(char::is_numeric) && !text.split_whitespace().any(is_a_word);
+    is_plain_line(text) && !is_a_code
 }
 
 /// What a Return does there depends on what was typed.

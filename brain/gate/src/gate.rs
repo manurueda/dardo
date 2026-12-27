@@ -18,7 +18,7 @@ use crate::asked_for::{AskedFor, Objection};
 use crate::draft::may_send;
 use crate::early::{self, Early, Ran, Seen, Way, Why};
 use crate::effect::{Effect, Effects};
-use crate::fields::{are_quiet, does_what_is_typed, is_password, is_search, is_terminal};
+use crate::fields::{are_quiet, are_words, does_what_is_typed, is_password, is_search, is_terminal};
 use crate::harmless::is_harmless;
 use crate::keyboard::Keyboard;
 use crate::keys::{Held, MODIFIER_KEYS, reported_name};
@@ -274,6 +274,7 @@ impl Gate {
             // A held key turns typing and presses into shortcuts.
             harmless: held.is_empty() && !hides && is_harmless(cmd, elements, plain),
             does_its_text: self.does_its_text(cmd, elements),
+            only_words: held.is_empty() && cmd.typed().is_some_and(are_words),
             plain,
             frame,
             context,
@@ -321,7 +322,7 @@ impl Gate {
         let threshold = self.settings.threshold;
         let asks = match case.harmless {
             true => None,
-            false => floor::asks(cmd, &landing.targets, case.plain, case.asked),
+            false => floor::asks(cmd, &landing.targets, case.plain, case.only_words, case.asked),
         };
         let target = asks.as_ref().map(|asks| asks.on.clone());
         let asks = asks.map(|asks| Verdict {
