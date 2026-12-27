@@ -209,7 +209,14 @@ async fn what_they_ask_for_without_internet_is_done_once_it_is_back() {
     let waits = ["en", "es"].map(|code| Written::of(code).unwrap().texts().meanwhile.offline);
     world.comes(|| waits.iter().any(|says| world.says_to_them(says))).await;
     world.says("Baja el volumen.").await;
-    assert_eq!(world.does().await, ["volumedown", "volumedown"]);
+    // The hands press them one after the other, on a thread of their own.
+    let mut did = vec![];
+    let both = || {
+        did.extend(world.did());
+        did.len() > 1
+    };
+    world.comes(both).await;
+    assert_eq!(did, ["volumedown", "volumedown"]);
     world.pass(60.0).await;
     assert!(world.did().is_empty());
     assert_eq!(world.model.turns(), 0);
