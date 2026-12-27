@@ -93,7 +93,7 @@ mod word_tables;
 pub mod words;
 mod yes_or_no;
 
-pub use asked_for::{AskedFor, is_for_the_rest, names_what_not, refers_back, says_yes_to};
+pub use asked_for::{AskedFor, has_a_no, is_for_the_rest, names_what_not, refers_back, says_yes_to};
 pub use asks_first::asks_first;
 pub use effect::{Effect, Effects};
 pub use fields::{

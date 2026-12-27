@@ -662,7 +662,7 @@ impl AskedFor {
 }
 
 /// Why what is in doubt waits.
-pub(crate) const WORDS_WERE_LOST: &str = "words of the user were lost since, and it may have been a no";
+pub(crate) const MAY_BE_A_NO: &str = "the user may have said no to it since";
 
 /// Why something waits that they may want.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -683,7 +683,7 @@ impl Objection {
         match self {
             Objection::NoMoney | Objection::SaidNot | Objection::Waits => "the user said not to",
             Objection::AsksFirst => "the user wants to be asked first",
-            Objection::InDoubt => WORDS_WERE_LOST,
+            Objection::InDoubt => MAY_BE_A_NO,
         }
     }
 }
@@ -1015,6 +1015,13 @@ pub fn only_refuses(words: &str) -> bool {
 /// The same, and they name it. A "no" or a "wait" does not.
 pub fn names_what_not(words: &str) -> bool {
     only_refuses(words) && !AskedFor::in_words(words).wants.refused.is_empty()
+}
+
+/// There is a "no" in it or a "wait", whatever it is about: "don't send it yet", "no, to Grace".
+pub fn has_a_no(words: &str) -> bool {
+    let words = plain(words);
+    let first = CLAUSE.split(&words).map(str::trim).find(|clause| !clause.is_empty());
+    first.is_some_and(says_no) || !AskedFor::in_words(&words).wants.all_refused().is_empty()
 }
 
 /// "And to Juan, too": it is about what they asked for before.
@@ -1739,6 +1746,29 @@ mod tests {
             "escribe el código de verificación 482913",
         ] {
             assert_eq!(*AskedFor::in_words(code).text(), Text::GoesOut, "{code}");
+        }
+    }
+
+    #[test]
+    fn a_no_can_be_anywhere_in_what_they_say() {
+        for words in [
+            "No, to Grace.",
+            "Don't send it yet, I want to read it.",
+            "No lo envíes, eh,",
+            "Espera, que lo leo.",
+            "Open the notes, but don't close anything.",
+            "Nein, warte.",
+        ] {
+            assert!(has_a_no(words), "{words}");
+        }
+        for words in [
+            "Send it to Grace.",
+            "I know nobody there.",
+            "Tell her that I am late.",
+            "Yes.",
+            "",
+        ] {
+            assert!(!has_a_no(words), "{words}");
         }
     }
 

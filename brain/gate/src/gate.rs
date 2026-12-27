@@ -14,7 +14,7 @@ use dardo_protocol::Payment;
 use dardo_text::tongue::Tongue;
 use futures_util::future::{LocalBoxFuture, ready};
 
-use crate::asked_for::{AskedFor, Objection, WORDS_WERE_LOST};
+use crate::asked_for::{AskedFor, MAY_BE_A_NO, Objection};
 use crate::draft::may_send;
 use crate::early::{self, Early, Ran, Seen, Way, Why};
 use crate::effect::{Effect, Effects};
@@ -376,7 +376,7 @@ impl Gate {
         } else if verdict.was_in_doubt && verdict.action == Action::Allow && !verdict.lets_go {
             // Until then it would have waited, so it is what nobody can take back.
             let is_final = self.waits(cmd, &verdict).is_some();
-            verdict = verdict.or_stricter(is_final.then(|| Verdict::confirm(WORDS_WERE_LOST)));
+            verdict = verdict.or_stricter(is_final.then(|| Verdict::confirm(MAY_BE_A_NO)));
         }
         if !verdict.unasked {
             self.user.decided(cmd, &verdict);

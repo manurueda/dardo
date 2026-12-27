@@ -290,7 +290,7 @@ impl List {
         // They have said since how they want it. Of a text and a whole that says nothing about the rest.
         let is_since = |lost: u64| new.iter().any(|number| *number > lost);
         if !matches!(what, What::Whole(_) | What::Text { .. }) && self.lost_after.is_some_and(is_since) {
-            self.sure.insert(id);
+            self.sure.insert(id, self.last_heard());
         }
         let Some(entry) = one(&mut self.entries, id) else {
             return Ok(vec![]);

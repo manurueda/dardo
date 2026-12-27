@@ -98,8 +98,8 @@ pub struct List {
     was_told: bool,
     /// The last sentence before words of theirs that nobody could tell, or that were cut off.
     lost_after: Option<u64>,
-    /// They have wanted these all the same since.
-    sure: BTreeSet<Id>,
+    /// They have wanted these all the same since: until which sentence.
+    sure: BTreeMap<Id, u64>,
     /// What they took back with that sentence can be about these as well, and their hands have not heard it.
     unsure: BTreeMap<Id, u64>,
     /// The last sentence before this round: from their first sound until they are taken
@@ -281,17 +281,19 @@ impl List {
         self.finishes()
     }
 
-    /// Words of theirs were lost since they asked for this, and nothing that they said after
-    /// that is clearly about it: a yes, the same once more, or how they want it instead. Then
-    /// nothing of it that nobody can take back goes out without a yes.
+    /// Words of theirs were lost since they asked for this, or [nobody was told](Self::missed_no) of
+    /// a "no" of theirs, and nothing that they said after that is clearly about it: a yes, the same
+    /// once more, or how they want it instead. Then nothing of it that nobody can take back goes out
+    /// without a yes.
     pub fn is_in_doubt(&self, id: Id) -> bool {
-        let Some(lost) = self.lost_after.max(self.unsure.get(&id).copied()) else {
+        let sure = self.sure.get(&id).copied();
+        let lost = self.lost_after.max(self.unsure.get(&id).copied());
+        let missed = self.missed_no(id).filter(|no| sure < Some(*no));
+        let Some(lost) = lost.filter(|_| sure.is_none()).max(missed) else {
             return false;
         };
         let is_before = |number: u64| number <= lost;
-        let entry = self
-            .get(id)
-            .filter(|entry| entry.by == By::Voice && !self.sure.contains(&id));
+        let entry = self.get(id).filter(|entry| entry.by == By::Voice);
         let Some(entry) = entry.filter(|entry| entry.from.iter().any(|number| is_before(*number))) else {
             return false;
         };
@@ -312,7 +314,7 @@ impl List {
 
     /// They said yes to a line of it.
     pub fn is_sure(&mut self, id: Id) {
-        self.sure.insert(id);
+        self.sure.insert(id, self.last_heard());
     }
 
     /// They have finished, and what waited for that still does.

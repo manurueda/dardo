@@ -1,16 +1,23 @@
-//! Words of theirs were lost: cut off, or nobody understood them. They may have been "no".
+//! They may have said "no", and nobody who does something was told of it: their words were lost, or the Director misread
+//! them.
 
 use super::trial::{goes_whole, says};
 use super::*;
 
-/// The mail is open, and the last one is to be deleted. Then nobody understood them.
-fn lost() -> List {
+/// The mail is open, and the last one is to be deleted.
+fn asked_for_two() -> List {
     let mut list = heard(Helpers::default(), &["Open the mail.", "Delete the last one."]);
     let lines = [
         Line::Now(1, step("open the mail")),
         Line::Ready(2, step("delete the last one")),
     ];
     answers(&mut list, lines);
+    list
+}
+
+/// Then nobody understood them.
+fn lost() -> List {
+    let mut list = asked_for_two();
     list.talks();
     list.misses_the_end();
     list
@@ -128,5 +135,39 @@ fn what_they_take_back_of_the_order_before_can_be_about_this_one_too() {
     answers(&mut list, [Line::Undo(first)]);
     assert_eq!((in_doubt(&list), list.turn(id)), (vec![id], None));
     says(&mut list, "Yes.");
+    assert!(in_doubt(&list).is_empty());
+}
+
+/// A model can misread it, and then nobody hears of it who was about to send something.
+#[test]
+fn a_no_that_the_director_made_something_new_of_leaves_all_before_it_in_doubt() {
+    let new = |words: &str| Line::Now(3, step(words));
+    for (words, line, left) in [
+        ("Don't delete it yet.", new("write that it stays"), &[1, 2][..]),
+        ("No, the first one.", new("open the first one"), &[1, 2]),
+        ("Wait, I want to read it.", Line::Done, &[1, 2]),
+        ("Don't delete it yet.", Line::Undo(2), &[]),
+        ("No, the first one.", Line::Change(2, step("delete the first one")), &[]),
+        ("What time is it?", new("say what time it is"), &[]),
+    ] {
+        let mut list = asked_for_two();
+        says(&mut list, words);
+        answers(&mut list, [line]);
+        list.finishes();
+        assert_eq!(in_doubt(&list), left, "{words}");
+    }
+}
+
+#[test]
+fn a_yes_is_for_what_they_said_before_it() {
+    let mut list = asked_for_two();
+    list.is_sure(2);
+    says(&mut list, "Don't delete it yet.");
+    answers(&mut list, [Line::Now(3, step("write that it stays"))]);
+    assert_eq!(in_doubt(&list), [1, 2], "they said no since");
+    list.is_sure(2);
+    assert_eq!(in_doubt(&list), [1]);
+    says(&mut list, "Go on.");
+    list.finishes();
     assert!(in_doubt(&list).is_empty());
 }

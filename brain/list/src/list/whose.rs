@@ -5,7 +5,7 @@
 use std::collections::BTreeSet;
 
 use dardo_gate::early::{Early, Why};
-use dardo_gate::{is_neither, lets_go};
+use dardo_gate::{has_a_no, is_neither, lets_go};
 use dardo_kernel::Sentence;
 
 use super::director::add_new;
@@ -139,6 +139,24 @@ impl List {
             self.unsure.insert(id, *last);
             self.sure.remove(&id);
         }
+    }
+
+    /// The last "no" of theirs since they asked for this one, when nobody who had something to do by then was told of it.
+    /// The Director can have misread it, and made something new of it.
+    pub(super) fn missed_no(&self, id: Id) -> Option<u64> {
+        let is_missed = |it: &&Sentence| {
+            let first = self
+                .with_their_beginning(vec![it.number])
+                .first()
+                .copied()
+                .unwrap_or(it.number);
+            let was_there = |entry: &&Entry| entry.from.iter().any(|number| *number < first);
+            let mut told = self.entries.iter().filter(was_there);
+            self.get(id).is_some_and(|entry| was_there(&entry))
+                && !told.any(|entry| self.said_of(entry).contains(&it.number))
+                && has_a_no(&it.words)
+        };
+        self.heard.iter().rfind(is_missed).map(|it| it.number)
     }
 
     /// Whoever does something as they said it reads these as well: it may be the "no" to a part of that, and the Director
