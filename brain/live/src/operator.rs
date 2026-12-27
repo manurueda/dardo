@@ -294,7 +294,7 @@ impl Operator {
     }
 
     /// Whoever acts stops for it, and it waits until they have.
-    async fn puts_back(&self, mind: &mut Mind, given: &Given) {
+    async fn puts_back(&mut self, mind: &mut Mind, given: &Given) {
         let taken = {
             let _turn = loop {
                 mind.tools.make_room().await;
