@@ -271,7 +271,7 @@ impl List {
     }
 
     /// They have finished, and what waited for that still does.
-    fn is_held_back(&self) -> bool {
+    pub fn is_held_back(&self) -> bool {
         (self.is_held || self.missed_the_end) && !self.talks
     }
 
