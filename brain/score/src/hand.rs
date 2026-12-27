@@ -23,6 +23,12 @@ const CAME: &str = "[what came of your commands]";
 /// there, and in `refusal.rs` of `brain/planner`.
 const SEES_IT_NOW: [&str; 2] = ["(not run: the screen changed after that screenshot", "(refused: "];
 const BEHIND_IT: &str = "(not run: the one before it did not finish";
+/// Dardo cannot say whether that is done. Claude can, with the picture: here a line that has begun is always done
+/// whole.
+const BROKEN_OFF: &str = "(broken off";
+/// Nobody ran that line. And there were no words in the sound that stopped it, so it goes on where it was.
+const NOT_RUN: &str = "(not run: ";
+const NOISE: &str = "A noise interrupted you; no words were heard";
 /// So often in one order, and then it gives up.
 const TRIES: usize = 5;
 /// They only begin to talk, and it is to look at the screen.
@@ -88,12 +94,14 @@ pub struct Hand {
     now: VecDeque<Line>,
     /// What comes after it, once it has seen what that came to.
     rest: VecDeque<VecDeque<Line>>,
-    /// The commands that somebody has read of its last answer.
+    /// What somebody has read of its last answer, but for the words at its end.
     wrote: Vec<Line>,
     /// All that is done and has not gone back.
     done: Vec<Line>,
     /// What it has to write once more: nobody tried it, or read it.
     again: Vec<Line>,
+    /// What was left of its last answer when they made a sound. They may say what they want instead.
+    stopped: Vec<Line>,
     /// The words at the end of its last answer.
     end: Option<Line>,
     /// So often it has written something again.
@@ -192,7 +200,10 @@ impl Hand {
 
         let takes_back = |n: &usize| order.does[*n].iter().any(|line| line == INSTEAD);
         let is_wanted = |line: &Line| line.of.is_none_or(|(step, _)| self.steps[step].words.is_some());
-        let mut again = take(&mut self.again);
+        let (mut again, stopped) = (take(&mut self.again), take(&mut self.stopped));
+        if again.is_empty() && question.contains(NOISE) {
+            again = stopped.clone();
+        }
         again.retain(|line| is_wanted(line) && !lines.contains(line) && !new.iter().any(takes_back));
         match says {
             Some(says) => {
@@ -205,7 +216,7 @@ impl Hand {
                 self.now = self.rest.pop_front().unwrap_or_default();
             }
             // Nobody reads what it says then, and what is left comes after that.
-            None if question.trim_end().ends_with(ONLY_LOOKS) => self.again = again,
+            None if question.trim_end().ends_with(ONLY_LOOKS) => (self.again, self.stopped) = (again, stopped),
             None if !again.is_empty() => self.now = again.into(),
             None => self.now = self.rest.pop_front().unwrap_or_default(),
         }
@@ -225,16 +236,20 @@ impl Hand {
     /// Somebody has read the next line of its answer.
     pub fn wrote(&mut self) {
         let line = self.now.pop_front();
-        self.wrote.extend(line.filter(|line| is_command(&line.text)));
+        self.wrote
+            .extend(line.filter(|line| line.text.starts_with(char::is_lowercase)));
     }
 
-    /// `came`: a line for each of the commands that it `wrote`, in their order: `press tab (ok)`. `unread`: the lines
-    /// behind them.
+    /// `came`: a line for each of the commands that it `wrote`, in their order: `press tab (ok)`. Of a part that it
+    /// crossed off it hears only when nobody took that. `unread`: the lines behind them.
     fn hears_what_came(&mut self, wrote: Vec<Line>, came: &str, unread: &VecDeque<Line>) {
-        let mut again = vec![];
-        let came = came.lines().filter(|line| !line.is_empty());
-        for (line, came) in wrote.into_iter().zip(came) {
-            if came.ends_with("(ok)") || came.contains("(ok) ") {
+        let (mut again, mut stopped) = (vec![], vec![]);
+        let mut wrote = wrote.into_iter();
+        for came in came.lines().filter(|line| !line.is_empty()) {
+            let Some(line) = wrote.find(|line| is_command(&line.text) == is_command(came)) else {
+                break;
+            };
+            if came.ends_with("(ok)") || came.contains("(ok) ") || came.contains(BROKEN_OFF) {
                 if let Some((step, place)) = line.of {
                     self.steps[step].done = place + 1;
                 }
@@ -242,15 +257,21 @@ impl Hand {
             } else if SEES_IT_NOW.iter().any(|why| came.contains(why)) || !again.is_empty() && came.contains(BEHIND_IT)
             {
                 again.push(line);
+            } else if came.contains(NOT_RUN) {
+                stopped.push(line);
             }
         }
+        let ends = |lines: &mut Vec<Line>| match unread.is_empty() {
+            true => lines.extend(self.end.clone()),
+            false => lines.extend(unread.iter().cloned()),
+        };
         if !again.is_empty() && self.tries < TRIES {
             self.tries += 1;
-            again.extend(unread.iter().cloned());
-            if unread.is_empty() {
-                again.extend(self.end.take());
-            }
+            ends(&mut again);
             self.again = again;
+        } else if again.is_empty() {
+            ends(&mut stopped);
+            self.stopped = stopped;
         }
     }
 
@@ -462,7 +483,7 @@ fn in_one<'a>(
     (left, says)
 }
 
-/// Somebody does it, and Claude hears what came of it. Of a step that it crosses off it hears nothing.
+/// Somebody does it, and Claude hears what came of it.
 fn is_command(line: &str) -> bool {
     line.starts_with(char::is_lowercase) && verb_of(line).is_some_and(|verb| verb != "tick")
 }

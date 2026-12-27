@@ -7,7 +7,7 @@ use std::thread;
 use dardo_score::{Order, Play, Times, Typed, What, without};
 
 /// So many are played: about as many as fit into ten seconds on the computers of GitHub.
-const PLAYED: u64 = 120;
+const PLAYED: u64 = 1200;
 /// Plays that one alone and shows both plays of it, whatever comes of them: for whoever wants to know why.
 const ONLY: Option<u64> = None;
 /// The orders in which something is not as it should be yet, by their numbers, and what happens instead.

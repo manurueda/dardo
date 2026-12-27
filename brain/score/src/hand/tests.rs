@@ -7,6 +7,7 @@ const HISTORY: &str = include_str!("../../../live/src/history.rs");
 const ERRAND: &str = include_str!("../../../live/src/errand.rs");
 const REPLY: &str = include_str!("../../../live/src/reply.rs");
 const TOOLS: &str = include_str!("../../../live/src/tools.rs");
+const LIVE: &str = include_str!("../../../live/src/live.rs");
 const REFUSAL: &str = include_str!("../../../planner/src/refusal.rs");
 
 fn order() -> Order {
@@ -180,6 +181,9 @@ fn a_look_at_the_screen_takes_nothing_from_what_is_left() {
 fn what_nobody_tried_it_writes_again_with_all_that_stood_behind_it() {
     let changed = "press tab (not run: the screen changed after that screenshot. Here it is now.)";
     let refused = "press tab (refused: look which chat is open)\npress esc (not run: the one before it did not finish)";
+    let talked_over = "press tab (broken off: it may be done, or a part of it)\n\
+                       press esc (not run: the user started talking over you)";
+    let noise = "\n\n[Dardo note] A noise interrupted you; no words were heard.";
     let does = |lines: &[&str]| lines.iter().map(|&line| line.into()).collect::<Vec<String>>();
     let lines = ["click @\"Bill\"", "press tab", "press esc", "DONE Both."];
     let order = Order {
@@ -203,6 +207,11 @@ fn what_nobody_tried_it_writes_again_with_all_that_stood_behind_it() {
             &["press tab", "press esc", "press cmd+a", "DONE"],
         ),
         (2, changed, "\n\n[the user said] No, not that.", &["DONE"]),
+        // It was only a sound, so it goes on where it was, and it sees that the one that was broken off is done.
+        (4, talked_over, noise, &["press esc", "DONE Both."]),
+        (2, "press tab (ok)", noise, &["press esc", "DONE Both."]),
+        (4, "press tab (ok)\npress esc (ok)", noise, &["DONE Both."]),
+        (2, changed, noise, &["press tab", "press esc", "DONE Both."]),
         // That one did not work, and the order says itself what follows then.
         (2, "press tab (failed: it is gone)", "", &["DONE"]),
     ] {
@@ -225,6 +234,22 @@ fn what_nobody_tried_it_writes_again_with_all_that_stood_behind_it() {
             );
         }
     }
+}
+
+/// That it crossed a part off is lost with the lines before it, when nobody took those.
+#[test]
+fn a_part_that_nobody_saw_crossed_off_is_crossed_off_again() {
+    let mut hand = Hand::default();
+    let next = told(&format!(
+        "{FINISHED}. Do what is left, {}4. \"open the mail\" 5. \"all of it\". {}4. Write no plan: they see one.",
+        SEVERAL[0], SEVERAL[1]
+    ));
+    let question = format!("[the user said] Then find a free day.\n\n{next}");
+    let lines = ["open \"Mail\"", "tick 4", "press cmd+a", "tick 5", "DONE"];
+    assert_eq!(answers(&mut hand, &question), lines);
+    let why = "(not run: the screen changed after that screenshot. Here it is now.)";
+    let question = format!("{CAME}\nopen \"Mail\" (ok)\npress cmd+a {why}\ntick 5 {why}");
+    assert_eq!(answers(&mut hand, &question), ["press cmd+a", "tick 5", "DONE"]);
 }
 
 #[test]
@@ -389,13 +414,15 @@ fn the_marks_are_the_words_of_the_brain() {
     let of_told: Vec<&str> = [FIRST, NEXT, SEVERAL].concat();
     let of_told = [&of_told[..], &ADDS, &THEY_WANT, &[ALL_OF_IT, IS_BACK, TALK, FINISHED]].concat();
     let of_mind = [&RUNS[..], &[IS_DONE, CAME, ONLY_LOOKS, INTERRUPTED]].concat();
+    let of_reply = vec![&SEES_IT_NOW[0][1..], &NOT_RUN[1..]];
     for (file, text, marks) in [
         ("operator/told.rs", TOLD, of_told),
         ("in_hand.rs", IN_HAND, [&OPEN[..], &QUESTIONS].concat()),
         ("mind.rs", MIND, of_mind),
         ("history.rs", HISTORY, vec![NOTE, SAID]),
         ("errand.rs", ERRAND, vec![ASKS]),
-        ("reply.rs", REPLY, vec![&SEES_IT_NOW[0][1..]]),
+        ("reply.rs", REPLY, of_reply),
+        ("live.rs", LIVE, vec![NOISE]),
         ("../../planner/src/refusal.rs", REFUSAL, vec![&SEES_IT_NOW[1][1..]]),
         ("tools.rs", TOOLS, vec![&BEHIND_IT[1..]]),
     ] {
