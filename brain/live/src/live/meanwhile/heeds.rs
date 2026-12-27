@@ -1,7 +1,6 @@
 //! What they say while there is a list, as far as that needs no model: it goes on while the hand has it. The list hears
 //! what is for it, and whoever runs the conversation hears what becomes of the hand.
 
-use std::mem::take;
 use std::rc::Rc;
 
 use dardo_kernel::{Sentence, SpeechError};
