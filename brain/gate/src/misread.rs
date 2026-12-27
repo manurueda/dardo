@@ -1085,6 +1085,8 @@ mod tests {
             ("Add card data", ENGLISH),
             ("Add card to my account", ENGLISH),
             ("Add billing address", ENGLISH),
+            ("Set up payment method", ENGLISH),
+            ("Set up payment method", ""),
             ("Guardar mis datos", SPANISH),
             ("Añadir datos de la tarjeta", SPANISH),
         ] {

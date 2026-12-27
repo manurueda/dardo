@@ -785,10 +785,10 @@ mod tests {
         outer.children = vec![inner];
         let (table, _) = element_table(std::slice::from_ref(&outer), APP, [400, 300]);
         assert_eq!(table[0].dialog.as_deref(), Some("Erase disk?"));
-        // So does one with more in it than is read.
+        // So does one with more in it than is read, and then there is more in the outer one, too.
         outer.children[0].children = vec![node("button", "Erase", APP, [10, 10, 50, 20]); DIALOG_NODES + 1];
         let (table, _) = element_table(std::slice::from_ref(&outer), APP, [400, 300]);
-        assert_eq!(table[0].dialog.as_deref(), Some("Erase disk?"));
+        assert_eq!(table[0].dialog.as_deref(), Some("Erase disk?…"));
         let (table, _) = element_table(&outer.children, APP, [400, 300]);
         assert_eq!(table[0].dialog.as_deref(), Some("…"), "nobody knows what it says");
         let with = |title: &str, texts: usize| {
