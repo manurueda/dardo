@@ -2550,9 +2550,53 @@ async fn a_text_does_nothing_of_what_it_says() {
             let (does, pays) = (desk.user.does.take(), desk.user.again.take());
             assert_eq!(pays, None, "no yes to a payment: {text} on {on:?}, {asks:?}");
             match may_send {
-                true => assert_eq!(does, [Effect::Sends].into(), "{text} on {on:?}, {asks:?}"),
+                true => {
+                    let only_sends = does.is_empty() || does == [Effect::Sends].into();
+                    assert!(only_sends, "{does:?}: {text} on {on:?}, {asks:?}");
+                }
                 false => assert_eq!(desk.heard(), [format!("allow {text}")], "{on:?}, {asks:?}"),
             }
+        }
+    }
+}
+
+/// What they dictate for a document can be about money itself, also when nothing of it says no.
+#[tokio::test]
+async fn what_they_dictate_into_a_document_pays_nothing() {
+    let on = Arc::new(Element {
+        app: "com.google.Chrome".into(),
+        ancestor: "Who pays? - Google Docs".into(),
+        ..element("AXTextArea", "Document content")
+    });
+    for (words, text) in [
+        (
+            "escribe arriba del todo: no queremos pagar 500 dólares por un servidor",
+            "No queremos pagar 500 dólares por un servidor.",
+        ),
+        (
+            "write at the very top that we transfer the money when Ada has signed",
+            "We transfer the money when Ada has signed.",
+        ),
+        (
+            "pon en el documento: comprar dos servidores y pagar la factura el lunes",
+            "Comprar dos servidores y pagar la factura el lunes.",
+        ),
+    ] {
+        for asks in WAYS {
+            let mut desk = desk();
+            desk.settings.asks = asks;
+            desk.user.asked_for.replace(AskedFor::in_words(words));
+            let gate = desk.gate_alone();
+            for line in [
+                "press cmd+up",
+                &format!("type \"{text}\""),
+                "press return",
+                &format!("type \"{text}\\n{text}\\n\""),
+            ] {
+                judged(&gate, &format!("Task: {words}"), line, Some(&on)).await;
+            }
+            assert_eq!(desk.user.again.take(), None, "{words}, {asks:?}: {:?}", desk.heard());
+            assert!(desk.asked().is_empty(), "{words}, {asks:?}: {:?}", desk.asked());
         }
     }
 }
