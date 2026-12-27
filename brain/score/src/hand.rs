@@ -27,7 +27,7 @@ const FIRST: [&str; 2] = [
 ];
 const NEXT: [&str; 2] = [". Your next part: \"", "\""];
 const ADDS: [&str; 3] = [", and add to \"", "\": \"", "\""];
-const INSTEAD: [&str; 3] = [". Instead of \"", "\" they want: \"", "\""];
+const THEY_WANT: [&str; 3] = [". Instead of \"", "\" they want: \"", "\""];
 const SEVERAL: [&str; 2] = [
     "in this order, all in one reply: ",
     "After the last command of a part cross it off by its number: tick ",
@@ -308,7 +308,7 @@ impl Note {
         } else {
             let step = between(note, FIRST).or_else(|| last(note, &NEXT));
             step.or_else(|| last(note, &ADDS))
-                .or_else(|| last(note, &INSTEAD))
+                .or_else(|| last(note, &THEY_WANT))
                 .map(one)
         };
         let names_steps = [TALK, FINISHED].iter().any(|they| note.starts_with(they));

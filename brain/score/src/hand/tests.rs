@@ -283,7 +283,7 @@ fn the_marks_are_the_words_of_the_brain() {
         whole.replace("\\\"", "\"")
     };
     let of_told: Vec<&str> = [FIRST, NEXT, SEVERAL].concat();
-    let of_told = [&of_told[..], &ADDS, &INSTEAD, &[ALL_OF_IT, IS_BACK, TALK, FINISHED]].concat();
+    let of_told = [&of_told[..], &ADDS, &THEY_WANT, &[ALL_OF_IT, IS_BACK, TALK, FINISHED]].concat();
     let of_mind = [&RUNS[..], &[IS_DONE, CAME, ONLY_LOOKS, INTERRUPTED]].concat();
     for (file, text, marks) in [
         ("operator/told.rs", TOLD, of_told),
