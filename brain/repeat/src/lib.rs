@@ -761,11 +761,11 @@ mod tests {
     #[test]
     fn they_hear_once_that_the_place_is_not_to_be_seen() {
         let mut repeats = Repeats::default();
-        repeats.begin(looks(60), NOW).unwrap();
-        let mut minute = 0.0;
+        repeats.begin(looks(600), NOW).unwrap();
+        let mut at = NOW;
         let mut hears = |came: Came| {
-            assert_eq!(turn(&mut repeats, NOW + minute * MINUTE, 1.0, came), None, "it goes on");
-            minute += 1.0;
+            assert_eq!(turn(&mut repeats, at, 1.0, came), None, "it goes on");
+            at += 600.0;
             repeats.is_out_of_sight("r_1")
         };
         // They have just asked for it, and can open that app.
@@ -921,8 +921,9 @@ mod tests {
         assert_eq!(turn(&mut repeats, NOW, 1.0, Came::Done), None);
         // What came to nothing, or was stopped, is none of them.
         assert_eq!(turn(&mut repeats, NOW + 60.0, 1.0, Came::Nothing), None);
-        assert_eq!(turn(&mut repeats, NOW + 120.0, 1.0, Came::Stopped), None);
-        assert_eq!(turn(&mut repeats, NOW + 180.0, 1.0, Came::Done), Some(Over::Enough));
+        assert_eq!(next(&repeats, NOW + 61.0), AWAY);
+        assert_eq!(turn(&mut repeats, NOW + 181.0, 1.0, Came::Stopped), None);
+        assert_eq!(turn(&mut repeats, NOW + 241.0, 1.0, Came::Done), Some(Over::Enough));
 
         let until_then = Wish {
             until: Some(RepeatUntil::At(NOW + 90.0)),
