@@ -45,7 +45,7 @@ fn what_may_begin_at_once_keeps_the_answer_on_its_way() {
     ] {
         let mut list = on_trial();
         assert_eq!(list.asks(), Some(Asked::default()));
-        let (entries, sentences) = list.told();
+        let (entries, sentences, _) = list.told();
         assert_eq!(
             (entries.len(), sentences.len()),
             (0, 1),
@@ -59,7 +59,7 @@ fn what_may_begin_at_once_keeps_the_answer_on_its_way() {
 
         says(&mut list, JAZZ);
         assert_eq!(list.asks(), Some(Asked::default()), "at once");
-        let (entries, sentences) = list.told();
+        let (entries, sentences, _) = list.told();
         assert_eq!((entries.len(), sentences.len()), (1, 2));
         assert_eq!(entries[0].what, What::Whole(CALENDAR.into()));
         assert_eq!(entries[0].also, [1, 2]);
@@ -142,7 +142,7 @@ fn what_something_came_of_at_once_the_director_hears_of_as_it_is() {
     assert_eq!(list.asks(), None);
     says(&mut list, JAZZ);
     list.asks().unwrap();
-    let (entries, _) = list.told();
+    let (entries, ..) = list.told();
     assert_eq!(entries[0].what, What::Whole(CALENDAR.into()));
     assert!(entries[0].also.is_empty(), "its own number counts");
 }

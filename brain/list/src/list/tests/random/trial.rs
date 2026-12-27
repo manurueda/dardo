@@ -54,12 +54,18 @@ impl Life {
             is_changed: false,
         });
 
-        let is_from = self.list.get(given.id).map(|entry| entry.from.clone());
-        self.holds(is_from == Some(from), "it is not what they have just said")?;
+        // What had asked them goes on with the answer, and knows what it is about.
+        let had = before.iter().find(|was| was.id == given.id);
+        self.holds(had.is_none_or(has_asked), "it goes on, and nothing was asked")?;
+        let is_from = |entry: &Entry| entry.from.ends_with(&from);
+        self.holds(
+            self.list.get(given.id).is_some_and(is_from),
+            "it is not what they have just said",
+        )?;
         self.holds(given.said == self.list.heard(), "it does not know all that they said")?;
-        for was in before {
+        for was in before.iter().filter(|was| was.id != given.id) {
             let is = self.list.get(was.id);
-            if has_asked(&was) && !unseen.contains(&was.id) && was.by != By::Program("Notes".into()) {
+            if has_asked(was) && !unseen.contains(&was.id) && was.by != By::Program("Notes".into()) {
                 self.unwanted.insert(was.id);
                 let is_answered = is.is_some_and(|is| is.state == State::Dropped && is.ran == was.ran);
                 self.holds(is_answered, "a question is not answered")?;
@@ -98,13 +104,11 @@ impl Life {
             events.first() == Some(&Event::Changed(id)),
             "nobody hears that it is gone",
         )?;
-        let is_known = self
-            .list
-            .entries()
-            .iter()
-            .any(|entry| entry.id == id || entry.after.contains(&id));
-        let is_shown = self.list.standing().ended == Some(id) || self.list.turn(id).is_some();
-        self.holds(!is_known && !is_shown, "somebody still knows what was on trial")?;
+        self.holds(self.list.turn(id).is_none(), "a hand still hears of it")?;
+        let was_there = trial.before.iter().any(|was| was.id == id);
+        let knows_it = |entry: &Entry| entry.id == id || entry.after.contains(&id);
+        let is_known = self.list.standing().ended == Some(id) || self.list.entries().iter().any(knows_it);
+        self.holds(was_there || !is_known, "somebody still knows what was on trial")?;
         let theirs = |entries: &[Entry]| -> Vec<Entry> {
             let theirs = entries.iter().filter(|entry| entry.by == By::Voice);
             theirs.cloned().collect()

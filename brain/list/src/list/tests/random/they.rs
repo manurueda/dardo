@@ -262,7 +262,7 @@ impl Life {
         let Some(asked) = self.list.asks() else {
             return Ok(());
         };
-        let (entries, sentences) = self.list.told();
+        let (entries, sentences, _) = self.list.told();
         let on_trial = self.on_trial.as_ref().map(|trial| trial.id).filter(|_| self.talks);
         let from = match on_trial.and_then(|id| self.list.get(id)) {
             Some(entry) => entry.from.clone(),
