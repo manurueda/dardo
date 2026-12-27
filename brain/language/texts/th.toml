@@ -351,6 +351,8 @@ record_stopped = "macOS หยุดการบันทึกหน้าจ�
 needs_accessibility = "อนุญาต “การช่วยการเข้าถึง” เพื่อแชร์หน้าจอ"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "มีบางอย่างกำลังขอรหัสผ่าน Dardo จึงไม่ดูหน้าจอ ถ้าจะทำต่อ ให้ปิดสิ่งนั้น หรือพูดว่า “escape” (กด Esc)"
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "แอปที่อยู่ข้างหน้ากำลังไม่ว่าง Dardo จึงรอ เพราะในแอปนั้นมีช่องที่ไม่ควรให้ใครเห็น"
 # en: Screen paused: a password field is focused
 in_a_password_field = "พักการดูหน้าจอ: คุณอยู่ในช่องรหัสผ่าน"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -975,6 +977,23 @@ close = "ปิดรายการ"
 # en: Show my list in the corner
 in_corner = "แสดงรายการของฉันที่มุมหน้าจอ"
 
+# en: {count} done
+several.other = "เสร็จ {count} อย่าง"
+# en: Finished: {done} of {all} done
+over = "จบแล้ว: เสร็จ {done} จาก {all}"
+# en: Waits for your yes
+waits = "รอคุณตอบตกลง"
+# en: Waits for your answer
+asks = "รอคำตอบจากคุณ"
+# en: Stopped: say “go on”
+stopped = "หยุดอยู่: พูดว่า “go on”"
+# en: There are no steps to see now
+no_steps = "ตอนนี้ไม่มีขั้นตอนให้ดู"
+# en: Write to {who}
+write_to = "ข้อความถึง {who}"
+# en: go on
+goes_on = "go on"
+
 [clock]
 # en: Today
 today = "วันนี้"
@@ -1004,6 +1023,51 @@ friday.other = "เริ่มนับใหม่วันศุกร์ {ti
 saturday.other = "เริ่มนับใหม่วันเสาร์ {time}"
 # en: until Sunday {time}
 sunday.other = "เริ่มนับใหม่วันอาทิตย์ {time}"
+
+[repeats]
+# en: Looking
+looks = "จะดู"
+# en: Doing it
+does = "จะทำ"
+# en: Telling you
+tells = "จะบอก"
+# en: Looking now
+looking = "กำลังดู"
+# en: Doing it now
+doing = "กำลังทำ"
+# en: {what} {when}
+says = "{what}{when}"
+# en: in {time}
+in_time = "ใน {time}"
+# en: soon
+soon = "เร็วๆ นี้"
+# en: Every {time}: {what}
+each = "ทุก {time}: {what}"
+
+# en: Every
+every = "ทุก"
+# en: Until
+until = "สิ้นสุด"
+# en: it happens
+it_is_so = "เมื่อเกิดขึ้น"
+# en: I stop it
+they_stop_it = "เมื่อฉันหยุด"
+# en: Now
+at_once = "ตอนนี้"
+# en: Stop
+stop = "หยุด"
+# en: Stopped, because it fails each time: {what}
+in_vain = "หยุดแล้ว เพราะไม่สำเร็จทุกครั้ง: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "หมดเวลาแล้ว แต่ยังไม่เกิดขึ้น: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "มองไม่เห็นบนหน้าจอ: {what}"
+# en: It waited for your yes: {what}
+no_yes = "รอให้คุณตอบตกลงอยู่: {what}"
+# en: Stopped: {what}
+stopped = "หยุดแล้ว: {what}"
+# en: See it
+see = "ดู"
 
 [asks]
 # en: Close this tab
@@ -1558,6 +1622,11 @@ marked_goes_on = "กำลังทำ"
 # en: Not done
 marked_not_done = "ยังไม่เสร็จ"
 
+# en: {count} steps
+steps.other = "{count} ขั้นตอน"
+# en: waits for you
+waits_for_you = "รอคุณ"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Dardo ฟังอยู่จนกว่าคุณจะปิดไมค์ เสียงของคุณไม่ออกไปจาก Mac เครื่องนี้"
@@ -1602,6 +1671,66 @@ today = "{number}, วันนี้"
 yesterday = "{number}, เมื่อวานนี้"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Show me the list"
+# en: Shows every step, and goes on working
+new.show_list.does = "แสดงทุกขั้นตอนและทำงานต่อไป"
+# en: During a long task
+new.show_list.first = "ระหว่างงานยาว"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "วางตัวชี้บนแถบ: รายการจะเปิดและ Dardo จะรอ"
+# en: The bar says who it writes to, not what
+better.to_whom = "แถบบอกว่าเขียนถึงใคร ไม่บอกว่าเขียนอะไร"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "บอกคุณทันทีที่เธอเขียน"
+# en: With her chat open
+new.every_so_often.first = "เปิดแชตของเธอไว้"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "จนกว่าคุณจะพูด “stop”"
+# en: With anything you like
+new.remind_me.first = "กับอะไรก็ได้"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "วงแหวนในแถบเมนูบอกว่าเมื่อไร: คลิกที่วงแหวนได้"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "การใช้งาน Claude เป็นตัวเลขเดียวกับ /usage แล้ว"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "แถบด้านบนบอกว่างานยาวอยู่ที่ขั้นตอนไหน"
+# en: Press that bar to see the whole list
+better.opens = "กดแถบนั้นเพื่อดูรายการทั้งหมด"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "บันทึกบัตรหรือลบผู้ใช้ ไม่นับเป็นการจ่ายเงินแล้ว"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "ถ้าไม่แน่ใจว่าคุณพูด “yes, pay” Dardo จะถามอีกครั้ง"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "หน้าลงชื่อเข้าใช้ไม่ทำให้ Dardo หยุดอีกต่อไป"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "พูดว่า “save my birthday” แล้ว Dardo จะจำไว้"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "“Not to Ana, Theo or Ada” ตัดทั้งสามคนออกจากรายการ"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "ถ้าอาจจ่ายเงินไปแล้ว Dardo จะรอ “yes, pay” จากคุณ"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "กลับมาที่แถบเดิม Claude ก็ไม่เห็นหมายเลขบัตร"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "ไม่ถามรหัสผ่านที่เบราว์เซอร์กรอกให้แล้ว"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "ซ่อนรหัสผ่านและบัตรบนหน้าเว็บเพิ่มอีก 29 ภาษา"
+# en: A question and its buttons are always in one language
+better.one_language = "คำถามกับปุ่มของคำถามเป็นภาษาเดียวกันเสมอ"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

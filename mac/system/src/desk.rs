@@ -1,7 +1,8 @@
 //! What is on the Mac's desk now: its screens, the pointer, the windows and
 //! the apps they belong to.
 
-use std::path::PathBuf;
+use std::ffi::OsStr;
+use std::path::{Path, PathBuf};
 use std::process;
 
 use dardo_lines::apps::asks_for_macos;
@@ -174,6 +175,8 @@ impl dyn Desk + '_ {
         by(&|app| is(app.bundle.as_deref()))
             .or_else(|| by(&|app| is(Some(&app.name))))
             .or_else(|| by(&|app| is(app.program.as_deref())))
+            // iTerm2 lies in "iTerm.app", and who looks for an app on the disk knows it by that.
+            .or_else(|| by(&|app| is(app.path.as_deref().and_then(Path::file_stem).and_then(OsStr::to_str))))
     }
 
     /// The one with that process id.
@@ -220,12 +223,14 @@ mod tests {
         let desk = FakeDesk::new();
         desk.open_app(10, "Notes", "com.apple.Notes");
         desk.open_app(11, "com.apple.notes", "org.example.impostor");
-        desk.open_app(12, "Visual Studio Code", "com.microsoft.VSCode");
+        desk.open_app(12, "Code", "com.microsoft.VSCode");
+        desk.lies_at(12, Path::new("/Applications/Visual Studio Code.app"));
         let desk: &dyn Desk = &desk;
         let pid = |name| desk.app(name).map(|app| app.pid);
         assert_eq!(pid("notes"), Some(10));
         assert_eq!(pid("com.apple.Notes"), Some(10), "a bundle id comes before a name");
-        assert_eq!(pid("VISUAL STUDIO CODE"), Some(12));
+        assert_eq!(pid("VISUAL STUDIO CODE"), Some(12), "its file is called so");
+        assert_eq!(pid("Code"), Some(12));
         assert_eq!(pid("Safari"), None);
         assert_eq!(desk.running(11).map(|app| app.name).as_deref(), Some("com.apple.notes"));
         assert_eq!(desk.running(13), None);

@@ -19,15 +19,9 @@
   <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="{root}assets/list-dark.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="{root}assets/list-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="{root}assets/list-dark.webp">
-    <img src="{root}assets/list-light.webp" alt="{{top.film}}" width="830">
-  </picture>
-  <br><sub>{{top.drawing}}</sub>
-</p>
+https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
+
+<p align="center"><sub>{{top.film}}</sub></p>
 
 {{what.text}}
 
@@ -49,6 +43,8 @@
 <tr><td>{{say.find.2}}</td><td>{{say.find.2.does}}</td></tr>
 <tr><td rowspan="2">📋 <b>{{say.long}}</b></td><td>{{say.long.1}}</td><td>{{say.long.1.does}}</td></tr>
 <tr><td>{{say.long.2}}</td><td>{{say.long.2.does}}</td></tr>
+<tr><td rowspan="2">🔁 <b>{{say.again}}</b></td><td>{{say.again.1}}</td><td>{{say.again.1.does}}</td></tr>
+<tr><td>{{say.again.2}}</td><td>{{say.again.2.does}}</td></tr>
 <tr><td rowspan="2">📌 <b>{{say.keep}}</b></td><td>{{say.keep.1}}</td><td>{{say.keep.1.does}}</td></tr>
 <tr><td>{{say.keep.2}}</td><td>{{say.keep.2.does}}</td></tr>
 <tr><td>💳 <b>{{say.pay}}</b></td><td>{{say.pay.1}}</td><td>{{say.pay.1.does}}</td></tr>
@@ -62,7 +58,7 @@
 
 <div align="center">
 
-{{picture list 830}}
+{{moving list 830}}
 
 {{list.text}}
 

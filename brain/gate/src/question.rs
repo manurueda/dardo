@@ -273,7 +273,10 @@ impl Line<'_> {
     fn does_by_name(&self, on: &Element) -> Option<String> {
         let grave = |does: Effect| GRAVE.iter().position(|it| *it == does);
         let by_dialog = effects(&on.dialog);
-        let by_dialog = GRAVE.into_iter().find(|does| by_dialog.contains(does));
+        // What it is not taken for, the words around it do not make of it.
+        let may_be_so = |does: &Effect| self.does.is_none_or(|it| it.is_empty() || it.contains(does));
+        let is_so = |does: &Effect| by_dialog.contains(does) && may_be_so(does);
+        let by_dialog = GRAVE.into_iter().find(is_so);
 
         let payment = paid_by(on, self.listed);
         if Money::of(on.name()).who().is_some() {

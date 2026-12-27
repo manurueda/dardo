@@ -32,17 +32,19 @@ pub enum Part {
     News,
     /// What the user has to do, as they told it.
     ToDo,
+    /// What Dardo is doing, step by step.
+    Steps,
 }
 
 impl Part {
     /// It is no window: it lies over all of them, and no picture has it.
     pub fn is_no_window(self) -> bool {
-        matches!(self, Part::News | Part::ToDo)
+        matches!(self, Part::News | Part::ToDo | Part::Steps)
     }
 }
 
 /// The word for each in English and in Spanish, in small letters without accents.
-const PARTS: [(&[&str], Part); 7] = [
+const PARTS: [(&[&str], Part); 8] = [
     (&SETTINGS, Part::Settings),
     (&["history", "historial"], Part::History),
     // "My" says whose they are.
@@ -51,6 +53,7 @@ const PARTS: [(&[&str], Part); 7] = [
     (&["menu"], Part::Menu),
     (&["news", "novedades"], Part::News),
     (&["list", "lista"], Part::ToDo),
+    (&["steps", "pasos"], Part::Steps),
 ];
 
 /// The words of its windows. In what is none, nothing can be changed.
@@ -169,6 +172,7 @@ mod tests {
                 ],
                 Part::ToDo,
             ),
+            (&["Dardo steps", "Dardo's steps", "los pasos de Dardo"], Part::Steps),
         ] {
             for name in names {
                 assert_eq!(part_of(name), Some(part), "{name}");
@@ -245,6 +249,7 @@ mod tests {
             "news",
             // It may be on the page that they look at.
             "my list",
+            "steps",
             "Dardo Pro",
             "Dardo Pro settings",
             "Réglages Dardo Pro",

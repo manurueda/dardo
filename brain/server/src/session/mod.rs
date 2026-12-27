@@ -19,11 +19,13 @@ mod paying;
 mod planning;
 mod refusal;
 mod remembered;
+mod repeating;
 mod reported;
 mod screen;
 mod sent;
 mod shortcuts;
 mod spoken;
+mod steps;
 mod talk;
 mod terms;
 #[cfg(test)]
@@ -40,6 +42,7 @@ mod wire;
 mod working;
 mod workplace;
 
+use std::cell::Cell;
 use std::convert::Infallible;
 use std::future::pending;
 use std::rc::Rc;
@@ -56,7 +59,7 @@ use dardo_protocol::brain::{
 use dardo_protocol::media::{self, MediaKind};
 use dardo_protocol::{Mode, NackScope, Origin, SessionCreated, ev};
 use dardo_speech::{clean_transcript, early_enabled, is_cancel, is_stop};
-use futures_util::future::{join3, join4};
+use futures_util::future::{join3, join5};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
 use self::board::Ending;
@@ -66,6 +69,7 @@ use self::live::LiveMode;
 use self::planning::{Planning, Wanted};
 use self::refusal::Refusal;
 use self::shortcuts::Lesson;
+use self::steps::StepsOrder;
 use self::talk::{About, Talk};
 use self::terms::Terms;
 use self::trace::{Came, Trace, WORDS};
@@ -93,6 +97,8 @@ pub struct Session {
     planning: Rc<Planning>,
     live: Rc<LiveMode>,
     talk: Talk,
+    /// What the last stop ended was for a request of theirs, and nobody wants anything else yet.
+    stopped_theirs: Cell<bool>,
     wishes: UnboundedSender<Wish>,
     /// Of other programs.
     jobs: Jobs,
@@ -106,6 +112,8 @@ pub enum Wish {
     Said(String),
     /// In that way.
     Stop(End),
+    /// They stopped it only for a look at its steps.
+    GoOn,
     Rerun(TaskId),
     Close(TaskId, Ending),
     StartLive(LiveStart),
@@ -159,6 +167,7 @@ impl Session {
             talk,
             place,
             planning,
+            stopped_theirs: Cell::default(),
             wishes,
             jobs: Jobs::default(),
         };
@@ -183,7 +192,8 @@ impl Session {
         let ready = self.planning.get_ready();
         let limits = limits::tell(place, || self.is_at_work());
         let tells = join3(count, limits, place.tells_what_was_read());
-        join4(fulfil, place.board.follow(), ready, tells).await;
+        let repeats = repeating::follow(place, &self.planning, || self.is_at_work());
+        join5(fulfil, place.board.follow(), ready, tells, repeats).await;
         pending().await
     }
 
@@ -249,6 +259,10 @@ impl Session {
             ClientEvent::MemorySet(memory) => self.planning.memory.set(&memory.text)?,
             ClientEvent::RecordSet(record) if place.terms.ours => place.services.record().keep(record.on),
             ClientEvent::RecordSet(_) => return Err("only the app of this program turns the record on".into()),
+            ClientEvent::RepeatChange(change) if repeating::changes(place, &change)? => {
+                self.wish(Wish::Stop(End::ByHand));
+            }
+            ClientEvent::RepeatChange(_) => {}
             ClientEvent::ClientState(state) => self.learn(state)?,
             // A client bound to one app sends that app's elements and no
             // others.
@@ -263,6 +277,7 @@ impl Session {
                 NackScope::UserInput => End::ByHand,
                 NackScope::Permission => End::Stopped,
             })),
+            ClientEvent::InputGoOn => self.wish(Wish::GoOn),
             ClientEvent::TaskActivate(task) => self.wish(Wish::Rerun(task.task_id)),
             ClientEvent::TaskDismiss(task) => self.wish(Wish::Close(task.task_id, Ending::Stopped)),
             ClientEvent::TaskFinish(task) => self.wish(Wish::Close(task.task_id, Ending::Done)),
@@ -298,7 +313,10 @@ impl Session {
     }
 
     async fn fulfil(&self, wish: Wish) -> Result<(), Refusal> {
+        let stopped_theirs = self.stopped_theirs.take();
         match wish {
+            Wish::GoOn if stopped_theirs => return self.goes_on().await,
+            Wish::GoOn => {}
             Wish::Text(text) => return self.answer(text).await,
             Wish::Said(words) => return self.answer_speech(&words).await,
             Wish::Stop(how) => self.stop(how).await,
@@ -329,10 +347,30 @@ impl Session {
 
     /// Everything that works for the user ends. Live goes on listening.
     async fn stop(&self, how: End) {
+        // Before Live hears of it, and is at work no longer.
+        let was_at_work = self.is_at_work();
+        self.stopped_theirs
+            .set(self.live.is_at_work() || self.planning.is_for_them());
         self.place.traces.stopped(how, &Trace::default());
         self.talk.cancel();
         self.live.halt();
-        self.place.halt("the user stopped it").await;
+        self.place.halt("the user stopped it", was_at_work).await;
+    }
+
+    /// Whoever was at the list goes on with it, as if they had said so. Nothing else can go on by itself.
+    async fn goes_on(&self) -> Result<(), Refusal> {
+        let place = &self.place;
+        let words = place.texts().list.goes_on;
+        let waits = self.is_at_work() || place.client.question().is_some();
+        if waits || !self.planning.memory.past.goes_on_with(words) || self.live.go_on(words) {
+            return Ok(());
+        }
+        let wanted = Wanted {
+            goes_on: true,
+            ..Wanted::new(words, Origin::User)
+        };
+        self.begin(wanted, place.orders(words, By::Again, Came::now(place.clock)))
+            .await
     }
 
     async fn answer(&self, input: InputTextAppend) -> Result<(), Refusal> {
@@ -346,6 +384,10 @@ impl Session {
             Some(true) => (Origin::Model, By::Again),
             _ => (Origin::User, By::Typed),
         };
+        if let (By::Typed, Some(order)) = (by, StepsOrder::read(&input.text, &self.place)) {
+            order.begin(&input.text, &self.place, &self.place.orders(&input.text, by, came));
+            return Ok(());
+        }
         let wants = match by {
             By::Typed => shortcuts::wants(&input.text, &self.place),
             _ => input.text.clone(),
@@ -408,6 +450,7 @@ impl Session {
         let is_for_an_app = is_cancel(words) && seen.is_none();
         let cancel = is_for_an_app.then(|| Instant::cancels(words, about.was_busy, &self.place));
         let is_spoken = by == By::Voice;
+        repeating::hears_a_stop(&self.place, words, about.was_busy);
         self.stop(if is_spoken { End::ByVoice } else { End::ByHand }).await;
         if let Some(cancel) = cancel.flatten() {
             self.planning.cancel(cancel, self.place.orders(words, by, came.clone()));
@@ -423,9 +466,16 @@ impl Session {
         came.marks(WORDS, clock.now());
         let words = clean_transcript(words);
         let wants = shortcuts::wants(&words, &self.place);
-        let is_answer = !words.is_empty() && self.goes_to_the_work(&wants, &about, By::Voice, &came).await;
+        let steps = StepsOrder::read(&words, &self.place);
+        let may_be_an_answer = !words.is_empty() && steps.is_none();
+        let is_answer = may_be_an_answer && self.goes_to_the_work(&wants, &about, By::Voice, &came).await;
         // What waited has heard it, so the app may count down again.
         self.place.client.wire.talks(Speaker::User, false);
+        self.place.client.is_through();
+        if let Some(order) = steps {
+            order.begin(&words, &self.place, &self.place.orders(&words, By::Voice, came));
+            return Ok(());
+        }
         if words.is_empty() {
             self.place.orders("", By::Voice, came).fails(ENGLISH.hearing.nothing);
             self.place.error(unheard::CODE, self.place.texts().hearing.nothing);

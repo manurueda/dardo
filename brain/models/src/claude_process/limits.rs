@@ -43,10 +43,18 @@ impl Told {
 }
 
 fn in_the_stream(info: &Value, now: f64) -> Vec<Limit> {
+    let mut all: Vec<Limit> = shares(info, now).map(|(_, limit)| limit).collect();
+    all.dedup();
+    all
+}
+
+/// Each of them with how much of it is used, as a part of one. What people are shown is rounded up: 99.1 % is 100 there.
+fn shares(info: &Value, now: f64) -> impl Iterator<Item = (f64, Limit)> {
+    let share = |hours, used: Option<f64>, until| used.zip(limit(hours, used, until, now));
     let every = &info["unifiedWindows"];
     let of_all = OF_ALL.map(|(name, hours)| {
         let one = &every[name];
-        limit(hours, one["utilization"].as_f64(), one["resetsAt"].as_f64(), now)
+        share(hours, one["utilization"].as_f64(), one["resetsAt"].as_f64())
     });
     // Older versions name only the one that counts now, and how much of it is used once
     // that is a lot.
@@ -59,17 +67,15 @@ fn in_the_stream(info: &Value, now: f64) -> Vec<Limit> {
     let named = known
         .into_iter()
         .find(|(known, _)| *known == name)
-        .and_then(|(_, hours)| limit(hours, used, info["resetsAt"].as_f64(), now));
-    let mut all: Vec<Limit> = of_all.into_iter().chain([named]).flatten().collect();
-    all.dedup();
-    all
+        .and_then(|(_, hours)| share(hours, used, info["resetsAt"].as_f64()));
+    of_all.into_iter().chain([named]).flatten()
 }
 
 /// Until when nothing is left: until the last of those that are used up begins anew.
 /// `None`: something is, as far as this says it. `info`: as it stands in the stream.
 pub fn full_until(info: &Value, now: f64) -> Option<f64> {
-    let full = in_the_stream(info, now).into_iter().filter(|one| one.percent == 100);
-    full.map(|one| one.until).reduce(f64::max)
+    let full = shares(info, now).filter(|(used, _)| *used >= 1.0);
+    full.map(|(_, one)| one.until).reduce(f64::max)
 }
 
 /// What it answers when it is asked, where all of them have a name. `models`: those that
@@ -140,9 +146,9 @@ fn limit(hours: u32, used: Option<f64>, until: Option<f64>, now: f64) -> Option<
     })
 }
 
-/// 100 only where nothing is left. 0.29 is a little less than that in a computer.
+/// As `/usage` of Claude Code says it: 97.3 is 98 there. 0.07 times 100 is a little more than 7 in a computer.
 fn percent(used: f64) -> u32 {
-    ((used * 100.0 + 1e-6) as u32).min(100)
+    ((used * 100.0 - 1e-6).ceil() as u32).min(100)
 }
 
 /// In seconds since 1970.
@@ -192,7 +198,9 @@ mod tests {
             (0.05, 5),
             (0.29, 29),
             (0.94, 94),
-            (0.999, 99),
+            (0.07, 7),
+            (0.973, 98),
+            (0.999, 100),
             (1.0, 100),
             (1.04, 100),
         ] {
@@ -242,6 +250,7 @@ mod tests {
         for (info, until) in [
             (both(1.0, 0.3), Some(SOON)),
             (both(1.0, 1.0), Some(MONDAY)),
+            // It is shown as 100, and there is a little left.
             (both(0.999, 0.3), None),
             // As older versions say it.
             (

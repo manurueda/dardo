@@ -224,7 +224,18 @@ pub fn only_goes_on(said: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use dardo_language::Written;
+
     use super::*;
+
+    /// Dardo says it for them.
+    #[test]
+    fn the_words_to_go_on_with_a_list_say_only_that_in_every_language() {
+        for language in Written::all() {
+            let words = language.texts().list.goes_on;
+            assert!(only_goes_on(words), "{}: {words}", language.code());
+        }
+    }
 
     #[test]
     fn to_go_on_is_neither_a_yes_nor_anything_more() {

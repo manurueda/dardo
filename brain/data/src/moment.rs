@@ -35,6 +35,29 @@ impl Moment {
         self.ms as f64 / 1000.0
     }
 
+    /// The next time that the clock here shows that, in seconds since 1970.
+    pub fn next(hour: u8, minute: u8) -> f64 {
+        Moment::now().before(hour, minute) as f64
+    }
+
+    /// The first second after this one that is that time here.
+    fn before(&self, hour: u8, minute: u8) -> i64 {
+        let now = self.ms.div_euclid(1000);
+        let wanted = i64::from(hour) * 60 + i64::from(minute);
+        // In minutes, as the clock here shows it.
+        let shown = |at: i64| {
+            let [.., hour, minute, _] = clock_here(at.unsigned_abs());
+            hour * 60 + minute
+        };
+        let begun = now - now.rem_euclid(60);
+        let mut at = begun + (wanted - shown(begun)).rem_euclid(DAY) * 60;
+        if at <= now {
+            at += DAY * 60;
+        }
+        // On some nights it is put forward or back.
+        at + ((wanted - shown(at) + DAY / 2).rem_euclid(DAY) - DAY / 2) * 60
+    }
+
     /// Milliseconds from `earlier` to this one.
     pub fn since(&self, earlier: &Moment) -> i64 {
         self.ms - earlier.ms

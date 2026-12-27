@@ -31,7 +31,7 @@ pub fn has_its_own_talker(file: &Path) -> bool {
 
 /// A setting that a program writes.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Written<'a> {
+pub struct Setting<'a> {
     pub name: &'a str,
     /// Of whom, in a setting that has a value for each: `base_urls`.
     pub of: Option<&'a str>,
@@ -39,7 +39,7 @@ pub struct Written<'a> {
 }
 
 /// Puts these into a file of settings, which may not be there yet.
-pub fn write_settings(file: &Path, settings: &[Written]) -> Result<(), ConfigError> {
+pub fn write_settings(file: &Path, settings: &[Setting]) -> Result<(), ConfigError> {
     let cannot = |what, why: String| ConfigError(format!("cannot {what} {}: {why}", file.display()));
     // Some keep the real one elsewhere, and have a link to it here.
     let place = fs::canonicalize(file).unwrap_or(file.into());
@@ -57,7 +57,7 @@ pub fn write_settings(file: &Path, settings: &[Written]) -> Result<(), ConfigErr
     private::replace(&place, text.as_bytes()).map_err(|e| cannot("write", private::reason(&e)))
 }
 
-impl Written<'_> {
+impl Setting<'_> {
     fn path(&self) -> String {
         match self.of {
             Some(of) => format!("{}.{of}", self.name),
@@ -98,11 +98,11 @@ fn name_in(settings: &Table, name: &str) -> String {
 
 /// The text with this setting. `None`: it is written there in a way that only a
 /// person can change.
-fn with(text: &str, setting: &Written) -> Option<String> {
+fn with(text: &str, setting: &Setting) -> Option<String> {
     let text = without_mark(text);
     let mut wanted = parsed(text)?;
     let name = &name_in(&wanted, setting.name);
-    let setting = &Written { name, ..*setting };
+    let setting = &Setting { name, ..*setting };
     setting.put(&mut wanted)?;
     let (at, new) = change(text, setting)?;
     let mut changed = text.to_owned();
@@ -113,7 +113,7 @@ fn with(text: &str, setting: &Written) -> Option<String> {
 }
 
 /// What takes the place of what.
-fn change(text: &str, setting: &Written) -> Option<(Range<usize>, String)> {
+fn change(text: &str, setting: &Setting) -> Option<(Range<usize>, String)> {
     let settings = DeTable::parse(text).ok()?;
     let value = Value::from(setting.value);
     let end = if text.contains("\r\n") { "\r\n" } else { "\n" };
@@ -148,16 +148,16 @@ fn change(text: &str, setting: &Written) -> Option<(Range<usize>, String)> {
 mod tests {
     use super::*;
 
-    fn provider(value: &str) -> Written<'_> {
-        Written {
+    fn provider(value: &str) -> Setting<'_> {
+        Setting {
             name: "provider",
             of: None,
             value,
         }
     }
 
-    fn address(value: &str) -> Written<'_> {
-        Written {
+    fn address(value: &str) -> Setting<'_> {
+        Setting {
             name: "base_urls",
             of: Some("vllm"),
             value,
@@ -188,7 +188,7 @@ mod tests {
     /// Or it would stand there twice, and nobody could say which of them counts.
     #[test]
     fn a_name_with_a_hyphen_is_the_same_one() {
-        let talks = Written {
+        let talks = Setting {
             name: "live_provider",
             ..provider("openai:gpt")
         };

@@ -3,6 +3,7 @@
 //! on the engine's thread; [`Overlay`] paints it, on the main one.
 #![cfg(target_os = "macos")]
 
+mod again;
 mod announcer;
 mod answer;
 mod blur;
@@ -13,9 +14,11 @@ mod bubble;
 mod choices;
 mod colour;
 mod copied;
+mod crossing;
 mod curve;
 pub mod dart;
 mod drawing;
+mod far;
 mod fitting;
 mod flight;
 mod flow;
@@ -51,6 +54,7 @@ mod stage;
 mod standing;
 mod stay;
 mod stress;
+mod strip;
 mod taken;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;
@@ -59,6 +63,7 @@ mod theme;
 mod to_try;
 mod touch;
 mod underline;
+mod unfolding;
 mod wait;
 
 pub use answer::plain;

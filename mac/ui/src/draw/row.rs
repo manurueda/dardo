@@ -14,11 +14,12 @@ use super::control::{ControlView, hug, resist, stretches};
 use super::drawn::Drawn;
 use super::faces::{Face, GAP, HEIGHT, On};
 use super::ground::Place;
+use super::lines::Lines;
 use super::look::INK;
 use super::photo::photo;
 use super::target::{Act, Target};
 use super::words::{Label, Setting};
-use super::{keys, marks, signs};
+use super::{keys, marks, round, signs};
 use crate::page::{Control, Do, Gap, Ground, Kind, Look, Mark, Row, Sign, Style};
 
 /// Over and under a sentence, so that one of a single line is as high as any
@@ -46,7 +47,10 @@ pub struct RowView {
     then: Option<Retained<Label>>,
     note: Retained<Label>,
     mark: Option<Retained<Drawn>>,
+    round: Option<Retained<Drawn>>,
     controls: Vec<ControlView>,
+    /// Of one with several controls.
+    lines: Option<Lines>,
 }
 
 enum Said {
@@ -79,6 +83,11 @@ impl RowView {
             let sign = signed(sign, mtm);
             line.addArrangedSubview(&sign);
             line.setCustomSpacing_afterView(IN - SIGN, &sign);
+        }
+        let round = (row.round.as_ref()).map(|_| Drawn::upright(NSSize::new(round::SIDE, round::SIDE), mtm));
+        if let Some(round) = &round {
+            line.addArrangedSubview(round);
+            line.setCustomSpacing_afterView(IN - round::SIDE, round);
         }
         let marked = |here: MarkPlace| {
             if let Some(mark) = mark.as_ref().filter(|_| place == here) {
@@ -141,15 +150,28 @@ impl RowView {
             rest();
         }
         marked(MarkPlace::Ends);
+        let lines = has_lines(&row).then(|| {
+            let of_the_same = row.clone();
+            let as_wide = move |line: Retained<NSStackView>| {
+                let width = line.widthAnchor().constraintEqualToConstant(room.width);
+                width.setActive(true);
+                line
+            };
+            let more = move || as_wide(self::line(&of_the_same, room, mtm));
+            Lines::new(as_wide(line.clone()), controls.len(), more, mtm)
+        });
+        let view = lines.as_ref().map_or(line, |lines| lines.all.clone());
         let made = RowView {
             row,
             inside,
-            view: line.into_super(),
+            view: view.into_super(),
             words,
             then,
             note,
             mark,
+            round,
             controls,
+            lines,
         };
         made.set(&made.row);
         made
@@ -193,6 +215,9 @@ impl RowView {
         };
         self.note.say(note);
         self.note.setHidden(note.is_empty());
+        if let (Some(lines), Said::Words(words)) = (&self.lines, &self.words) {
+            lines.lay(self.inside, words.width(), &self.controls);
+        }
         if let (Said::Words(words), false) = (&self.words, row.is_cut) {
             let [wide, note] = shared(self.room(row), [words.width(), self.note.width()]);
             words.fit(wide);
@@ -201,6 +226,9 @@ impl RowView {
         if let (Some(view), Some(mark)) = (&self.mark, row.mark) {
             marks::show(view, mark, row.heard);
         }
+        if let (Some(view), Some(round)) = (&self.round, row.round.clone()) {
+            view.show(Box::new(move |area| round::draw(&round, area)));
+        }
     }
 
     /// What the mark and the controls leave of the line, in whole points: with a hair less
@@ -208,7 +236,9 @@ impl RowView {
     fn room(&self, row: &Row) -> f64 {
         let mark = self.mark.as_ref();
         let mark = mark.map(|mark| mark.intrinsicContentSize().width + beside_the_mark(row));
-        let controls = self.controls.iter().map(|control| control.width() + GAP);
+        let are_beside = !self.lines.as_ref().is_some_and(Lines::are_below);
+        let controls = self.controls.iter().filter(|_| are_beside);
+        let controls = controls.map(|control| control.width() + GAP);
         (self.inside - controls.chain(mark).sum::<f64>()).floor()
     }
 
@@ -247,7 +277,7 @@ impl RowView {
             (
                 (row.ground, row.style, row.gap == Gap::None),
                 (row.wraps, row.is_cut, row.leads),
-                (row.sign, row.is_under),
+                (row.sign, row.round.is_some(), row.is_under),
                 // Which one it is changes nothing, but for the room of a dart.
                 row.mark.filter(|_| !is_whole).map(|mark| matches!(mark, Mark::Dart(_))),
                 row.words.is_empty(),
@@ -311,6 +341,12 @@ fn place_of(row: &Row) -> MarkPlace {
         (Ground::Plate, Gap::None) => MarkPlace::BeforeTheNote,
         (Ground::Plate, _) => MarkPlace::Ends,
     }
+}
+
+/// Its controls go below its words when there is no room for them beside these.
+fn has_lines(row: &Row) -> bool {
+    let is_plain = row.press.is_none() && row.mark.is_none() && !row.leads && row.ground == Ground::Plate;
+    is_plain && !row.words.is_empty() && row.controls.len() > 1 && !row.controls.iter().any(stretches)
 }
 
 /// The one thing to do on a page: it stands in the corner of the window.
@@ -421,6 +457,7 @@ fn setting(row: &Row) -> Setting {
     let setting = Setting::of(row.style).wrapped(!row.is_cut);
     match row.mark {
         Some(Mark::Dart(_)) => setting.weighing(Weight::Medium),
+        None if row.round.is_some() => setting.weighing(Weight::Medium),
         _ => setting,
     }
 }

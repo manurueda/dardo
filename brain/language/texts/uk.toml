@@ -363,6 +363,8 @@ record_stopped = "macOS припинила запис екрана: {says}"
 needs_accessibility = "Увімкніть Доступність, щоб Dardo бачив екран"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "Щось запитує пароль, тому Dardo не дивиться на екран. Щоб продовжити, закрийте цей запит або скажіть «escape»."
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "Програма на передньому плані зайнята, тому Dardo чекає: у ній є поле, якого ніхто не має бачити."
 # en: Screen paused: a password field is focused
 in_a_password_field = "Екран на паузі: курсор стоїть у полі пароля"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -1003,6 +1005,27 @@ close = "Закрити список"
 # en: Show my list in the corner
 in_corner = "Показувати мій список у кутку екрана"
 
+# en: {count} done
+several.one = "Готово: {count}"
+# en: {count} done
+several.few = "Готово: {count}"
+# en: {count} done
+several.other = "Готово: {count}"
+# en: Finished: {done} of {all} done
+over = "Кінець: готово {done} з {all}"
+# en: Waits for your yes
+waits = "Чекає на ваше «так»"
+# en: Waits for your answer
+asks = "Чекає на відповідь"
+# en: Stopped: say “go on”
+stopped = "Зупинено: скажіть «go on»"
+# en: There are no steps to see now
+no_steps = "Зараз немає кроків для показу"
+# en: Write to {who}
+write_to = "Повідомлення в чат {who}"
+# en: go on
+goes_on = "go on"
+
 [clock]
 # en: Today
 today = "Сьогодні"
@@ -1032,6 +1055,51 @@ friday.other = "до {time} пʼятниці"
 saturday.other = "до {time} суботи"
 # en: until Sunday {time}
 sunday.other = "до {time} неділі"
+
+[repeats]
+# en: Looking
+looks = "Подивлюся"
+# en: Doing it
+does = "Зроблю"
+# en: Telling you
+tells = "Повідомлю"
+# en: Looking now
+looking = "Дивлюся"
+# en: Doing it now
+doing = "Роблю"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "через {time}"
+# en: soon
+soon = "скоро"
+# en: Every {time}: {what}
+each = "Кожні {time}: {what}"
+
+# en: Every
+every = "Кожні"
+# en: Until
+until = "До"
+# en: it happens
+it_is_so = "події"
+# en: I stop it
+they_stop_it = "зупинки"
+# en: Now
+at_once = "Зараз"
+# en: Stop
+stop = "Зупинити"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Зупинено, бо щоразу не вдається: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Час вийшов, а цього не сталося: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "На екрані цього не видно: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Чекало на вашу згоду: {what}"
+# en: Stopped: {what}
+stopped = "Зупинено: {what}"
+# en: See it
+see = "Показати"
 
 [asks]
 # en: Close this tab
@@ -1630,6 +1698,15 @@ marked_goes_on = "Виконується"
 # en: Not done
 marked_not_done = "Не зроблено"
 
+# en: {count} step
+steps.one = "{count} крок"
+# en: {count} steps
+steps.few = "{count} кроки"
+# en: {count} steps
+steps.other = "{count} кроків"
+# en: waits for you
+waits_for_you = "чекає на вас"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Dardo слухає, поки ви не вимкнете мікрофон. Ваш голос лишається на цьому Mac."
@@ -1674,6 +1751,66 @@ today = "{number}, сьогодні"
 yesterday = "{number}, учора"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Show me the list"
+# en: Shows every step, and goes on working
+new.show_list.does = "Покаже всі кроки й працюватиме далі"
+# en: During a long task
+new.show_list.first = "Під час довгого завдання"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "Вказівник на смугу: відкриється список, Dardo зачекає"
+# en: The bar says who it writes to, not what
+better.to_whom = "Смуга каже, кому він пише, а не що"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "Скаже, коли напише"
+# en: With her chat open
+new.every_so_often.first = "З відкритим чатом"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "До слова «stop»"
+# en: With anything you like
+new.remind_me.first = "З чим завгодно"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "Кільце на смузі меню показує, коли: натисніть на нього"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Використання Claude тепер збігається з числом у /usage"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Смуга вгорі показує, на якому кроці довге завдання"
+# en: Press that bar to see the whole list
+better.opens = "Натисніть на неї, і з’явиться весь список"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Збереження картки більше не вважається оплатою"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Якщо він не певен щодо «yes, pay», перепитає"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Сторінка входу більше не зупиняє Dardo"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Скажіть «save my birthday», і він запам’ятає"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "«Not to Ana, Theo or Ada» прибирає зі списку всіх трьох"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "Якщо, можливо, вже сплачено, чекає на ваше «yes, pay»"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "Після повернення на вкладку Claude не бачить картки"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "Не питає пароль, який уже підставив браузер"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "Приховує паролі й картки на сторінках ще 29 мовами"
+# en: A question and its buttons are always in one language
+better.one_language = "Запитання та його кнопки завжди однією мовою"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

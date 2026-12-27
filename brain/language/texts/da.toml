@@ -358,6 +358,8 @@ record_stopped = "macOS stoppede skærmoptagelsen: {says}"
 needs_accessibility = "Tillad Tilgængelighed for at dele skærmen"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "Noget beder om en adgangskode, så Dardo ser ikke på skærmen. Luk det for at fortsætte, eller sig “escape”."
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "Appen forrest er optaget, og Dardo venter: Den har et felt, som ingen må se."
 # en: Screen paused: a password field is focused
 in_a_password_field = "Dardo kigger væk: Du er i et adgangskodefelt"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -990,6 +992,25 @@ close = "Luk listen"
 # en: Show my list in the corner
 in_corner = "Vis min liste i hjørnet"
 
+# en: {count} done
+several.one = "{count} klaret"
+# en: {count} done
+several.other = "{count} klaret"
+# en: Finished: {done} of {all} done
+over = "Færdig: {done} af {all} klaret"
+# en: Waits for your yes
+waits = "Venter på dit ja"
+# en: Waits for your answer
+asks = "Venter på dit svar"
+# en: Stopped: say “go on”
+stopped = "Stoppet: sig “go on”"
+# en: There are no steps to see now
+no_steps = "Der er ingen trin at se nu"
+# en: Write to {who}
+write_to = "Skriv til {who}"
+# en: go on
+goes_on = "go on"
+
 [clock]
 # en: Today
 today = "I dag"
@@ -1019,6 +1040,51 @@ friday.other = "indtil fredag kl. {time}"
 saturday.other = "indtil lørdag kl. {time}"
 # en: until Sunday {time}
 sunday.other = "indtil søndag kl. {time}"
+
+[repeats]
+# en: Looking
+looks = "Kigger"
+# en: Doing it
+does = "Gør det"
+# en: Telling you
+tells = "Siger til"
+# en: Looking now
+looking = "Kigger nu"
+# en: Doing it now
+doing = "Gør det nu"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "om {time}"
+# en: soon
+soon = "snart"
+# en: Every {time}: {what}
+each = "Med {time} mellemrum: {what}"
+
+# en: Every
+every = "Mellemrum"
+# en: Until
+until = "Slutter"
+# en: it happens
+it_is_so = "når det sker"
+# en: I stop it
+they_stop_it = "når jeg stopper"
+# en: Now
+at_once = "Nu"
+# en: Stop
+stop = "Stop"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Stoppet, fordi det mislykkes hver gang: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Tiden er gået, og det er ikke sket: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "Kan ikke ses på skærmen: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Ventede på dit ja: {what}"
+# en: Stopped: {what}
+stopped = "Stoppet: {what}"
+# en: See it
+see = "Vis"
 
 [asks]
 # en: Close this tab
@@ -1595,6 +1661,13 @@ marked_goes_on = "I gang"
 # en: Not done
 marked_not_done = "Ikke udført"
 
+# en: {count} step
+steps.one = "{count} trin"
+# en: {count} steps
+steps.other = "{count} trin"
+# en: waits for you
+waits_for_you = "venter på dig"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Den lytter, indtil du slår dens mikrofon fra. Din stemme bliver på denne Mac."
@@ -1639,6 +1712,66 @@ today = "{number}, i dag"
 yesterday = "{number}, i går"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Show me the list"
+# en: Shows every step, and goes on working
+new.show_list.does = "Viser alle trin og arbejder videre"
+# en: During a long task
+new.show_list.first = "Under en lang opgave"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "Hold markøren på bjælken: listen vises, og Dardo venter"
+# en: The bar says who it writes to, not what
+better.to_whom = "Bjælken siger, hvem den skriver til, ikke hvad"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "Siger til, når hun har"
+# en: With her chat open
+new.every_so_often.first = "Med hendes chat åben"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "Indtil du siger “stop”"
+# en: With anything you like
+new.remind_me.first = "Med hvad du vil"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "En ring i menulinjen viser hvornår: klik på den"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Dit Claude-forbrug er nu det tal, som /usage viser"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "En bjælke øverst viser, hvor langt en lang opgave er"
+# en: Press that bar to see the whole list
+better.opens = "Tryk på bjælken for at se hele listen"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "At gemme et kort eller slette en bruger er ingen betaling"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Er den ikke sikker på dit “yes, pay”, spørger den igen"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "En login-side stopper ikke længere Dardo"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Sig “save my birthday”, så husker den det"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "“Not to Ana, Theo or Ada” tager alle tre af listen"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "Er der måske allerede betalt, venter den på dit “yes, pay”"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "Går du tilbage til en fane, ser Claude ikke kortnummeret"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "Spørger ikke om en adgangskode, som browseren har udfyldt"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "Skjuler adgangskoder og kort på sider på yderligere 29 sprog"
+# en: A question and its buttons are always in one language
+better.one_language = "Et spørgsmål og dets knapper er altid på samme sprog"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

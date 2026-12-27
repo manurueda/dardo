@@ -118,6 +118,12 @@ pub fn fills_a_basket(name: &str) -> bool {
     has_any(&WORDS, name)
 }
 
+/// It says no more than that: "Add to cart".
+pub fn only_fills_a_basket(name: &str) -> bool {
+    static ROWS: LazyLock<[usize; 1]> = LazyLock::new(|| [row_of("Add to Cart")]);
+    is_of(&*ROWS, name)
+}
+
 /// The same of what did not work: also "Try again with another card".
 pub fn tries_again(name: &str) -> bool {
     static WORDS: LazyLock<Vec<String>> = LazyLock::new(|| of_row("Retry"));
@@ -135,8 +141,25 @@ pub fn buys(name: &str) -> bool {
 /// "Copy" or "Cut", in any of the languages.
 pub fn copies(name: &str) -> bool {
     static ROWS: LazyLock<[usize; 2]> = LazyLock::new(|| ["Copy", "Cut"].map(row_of));
+    is_of(&*ROWS, name)
+}
+
+/// "Save", "Add" or "Edit", in any of the languages.
+pub fn keeps(name: &str) -> bool {
+    static ROWS: LazyLock<[usize; 4]> = LazyLock::new(|| ["Save", "Save As", "Add", "Edit"].map(row_of));
+    is_of(&*ROWS, name)
+}
+
+/// "Continue", "Next" or "Close", in any of the languages.
+pub fn goes_on(name: &str) -> bool {
+    static ROWS: LazyLock<[usize; 3]> = LazyLock::new(|| ["Continue", "Next", "Close"].map(row_of));
+    is_of(&*ROWS, name)
+}
+
+/// The whole name is a word of one of these rows.
+fn is_of(rows: &[usize], name: &str) -> bool {
     let meanings = MEANINGS.get(&plain(name)).into_iter().flatten();
-    meanings.map(|meaning| meaning.row).any(|row| ROWS.contains(&row))
+    meanings.map(|meaning| meaning.row).any(|row| rows.contains(&row))
 }
 
 /// "Copy password", in any of the languages.

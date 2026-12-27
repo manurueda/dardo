@@ -6,10 +6,10 @@ Tutti i testi del README e delle sue immagini. Per modificarli: [docs/readme/REA
 Dardo
 
 ## top.headline
-Come comandare il Mac<br>con tutte e due le mani attorno al cappuccino
+Alternativa gratuita a Skydive,<br>completamente open source, scritta in Rust
 
 ## top.subtitle
-Di’ al Mac che cosa deve fare. Lui guarda lo schermo, clicca, scrive e controlla se ha funzionato.
+Dardo è un agente per il tuo computer, e lo comandi parlando.
 
 ## badge.tests
 Oltre 4.400 test, tutti superati
@@ -33,13 +33,10 @@ Scritto in Rust
 Licenza MIT
 
 ## top.film
-Dardo fa quattro cose chieste tutte d’un fiato. Stanno in una lista in alto a destra sullo schermo, e quelle già fatte sono barrate
-
-## top.drawing
-Questo è un disegno. Il filmato, in un’unica ripresa e con un orologio, verrà dopo.
+Ecco com’è Dardo su un Mac. Le altre app sono inventate. Una registrazione in un’unica ripresa, con un orologio, verrà dopo.
 
 ## what.text
-Dardo è un agente open source per il tuo computer, e lo comandi parlando. Ti sente con un modello di riconoscimento vocale, sul tuo Mac, e pensa con l’abbonamento a Claude o a ChatGPT che hai già, o con un modello tuo.
+Dardo ti sente con un modello di riconoscimento vocale, sul tuo Mac, e pensa con l’abbonamento a Claude o a ChatGPT che hai già, o con un modello tuo.
 
 Dardo è nato da [Freefall, di Walid Boulanouar](https://github.com/walidboulanouar/freefall), e ne è una riscrittura indipendente in Rust: un solo programma da 44 MB al posto di un’app in Swift con accanto un programma in Python. [Che cosa cambia]({root}DIFFERENCES.md) (in inglese).
 
@@ -148,6 +145,21 @@ Fa le cose una dopo l’altra, e le spunta da una lista
 ## say.long.2.does
 Legge prima tutti i passi, e spunta ognuno quando ha visto che ha funzionato
 
+## say.again
+Ripetere
+
+## say.again.1
+«Ogni 10 minuti guarda se Ana ha scritto»
+
+## say.again.1.does
+Guarda da solo, e ti avvisa appena ha scritto
+
+## say.again.2
+«Ogni ora dimmi di alzarmi»
+
+## say.again.2.does
+Te lo dice in alto sullo schermo, finché non gli dici di smettere
+
 ## say.keep
 Ricordare
 
@@ -214,6 +226,9 @@ Copiare il totale nel budget
 ## list.three
 Mandarlo ad Ana
 
+## list.step
+2 di 3
+
 ## sheet.name
 Budget 2027
 
@@ -236,7 +251,7 @@ Viaggi
 Foto
 
 ## list.text
-Compaiono in una lista e vengono spuntate una a una. Chiedigliene un’altra mentre lavora, e si aggiunge alle altre. Se lo fermi, di’ «continua», e riprende da dove era rimasto.
+Una barra in alto sullo schermo dice a quale è arrivato, e con un clic si vede tutta la lista. Chiedigliene un’altra mentre lavora, e si aggiunge alle altre. Se lo fermi, di’ «continua», e riprende da dove era rimasto.
 
 ## write.title
 Tu parli.<br>Lui scrive.

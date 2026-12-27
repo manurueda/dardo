@@ -56,6 +56,13 @@ async fn an_english_mac_shows_english_and_answers_in_the_language_that_it_hears(
     assert_eq!(world.scene().pill, "Parado");
 
     let world = speaks_spanish().await;
+    world.say("repeats.now", json!({"all": []})).await;
+    let drink = json!({"id": "r_1", "what": "Bebe", "kind": "tells", "every": 600, "next": 600.0, "state": "waits"});
+    world.say("repeats.now", json!({"all": [drink]})).await;
+    let (begins, _) = world.scene().begins.unwrap();
+    assert_eq!(begins, "Cada 10 min: Bebe");
+
+    let world = speaks_spanish().await;
     world.wish(Wish::Live(false)).await;
     let says = world.scene().bubble;
     assert_eq!(says.as_deref(), Some("Muted. Press Control twice to unmute."));
@@ -103,7 +110,7 @@ async fn what_stands_beside_a_question_is_in_the_language_of_that() {
         (english, None, None, ["No", "Yes"]),
         (spanish, Some("en"), Some("theirs"), ["Leave it", "Done"]),
         (spanish, Some("en"), Some("pays"), ["cancel", "yes, pay"]),
-        (english, Some("es"), Some("pays"), ["cancela", "sí, paga"]),
+        (english, Some("es"), Some("pays"), ["cancela", "sí, confirma el pago"]),
     ] {
         let scene = asks(said, language, kind).await;
         assert_eq!(scene.answers, Some(buttons), "{said}: {language:?}, {kind:?}");

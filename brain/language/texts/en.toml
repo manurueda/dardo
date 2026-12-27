@@ -703,6 +703,19 @@ step = "{at} of {all}"
 # They ask for it, and nothing is on it.
 empty = "Nothing is on your list"
 
+# What the strip at the top of the screen says while Dardo is at a long request. So many of its steps were done, one
+# right after the other. They are never fewer than two.
+several.one = "{count} done"
+several.other = "{count} done"
+# All of it is over, and so many of the steps were done.
+over = "Finished: {done} of {all} done"
+# Dardo goes on once they say yes.
+waits = "Waits for your yes"
+# Dardo has asked them something, and goes on once they answer.
+asks = "Waits for your answer"
+# They have stopped it, and that is how it goes on.
+stopped = "Stopped: say “go on”"
+
 # What the buttons of the small one do, and the one on the card.
 open = "Show the list"
 hide = "Hide it until something changes"
@@ -710,6 +723,16 @@ close = "Close the list"
 
 # A switch in the settings.
 in_corner = "Show my list in the corner"
+
+# They wanted to see what Dardo is doing, step by step, and it is doing nothing with several steps.
+no_steps = "There are no steps to see now"
+
+# In place of the words of a step that is a message, which others could read there.
+write_to = "Write to {who}"
+# Once they have looked at the list, what was stopped for that goes on as if they had said these words, and there
+# they stand among what they asked for. Take some that Dardo understands so in this language, or leave the English
+# ones. In Spanish “sigue” would be to scroll on, right after a page was scrolled.
+goes_on = "go on"
 
 # Days, and how long something was.
 [clock]
@@ -732,6 +755,51 @@ thursday.other = "until Thursday {time}"
 friday.other = "until Friday {time}"
 saturday.other = "until Saturday {time}"
 sunday.other = "until Sunday {time}"
+
+# What Dardo does again and again by itself, because they asked for it: "every 30 seconds look at my screen, and tell me when it
+# is at 99 %". While that goes on it stands beside the dart in the menu bar, and in the glass that opens from there.
+[repeats]
+# In a word or two, what it does each time: it looks at the screen, does something, or says something to them.
+looks = "Looking"
+does = "Doing it"
+tells = "Telling you"
+# While it is at that.
+looking = "Looking now"
+doing = "Doing it now"
+# "what" is one of the first three, or a few words of theirs, and "when" is the next text or the one after it:
+# "Looking in 12 s".
+says = "{what} {when}"
+in_time = "in {time}"
+# Its time has come, and something else is in the way for a moment.
+soon = "soon"
+# All of it in one line, for whoever holds the pointer over it or cannot see it: "Every 30 s: the weekly limit".
+each = "Every {time}: {what}"
+
+# Before the choice of how often: "Every" and then "30 s", with one button for less and one for more.
+every = "Every"
+# Before the choice of when it ends, whose buttons go on with these words: "Until", and then "it happens", a time such as
+# "22:00", or "I stop it".
+until = "Until"
+it_is_so = "it happens"
+they_stop_it = "I stop it"
+# Two buttons: once more at once, and never again.
+at_once = "Now"
+stop = "Stop"
+# It has found something, such as "Ada has written", and stands at the top of the screen with that. This button beside it opens
+# the app where they can see it.
+see = "See it"
+
+# It goes on no more, and they still count on it. "what" is what it did each time ("See whether Ada has written"), and in the
+# second one what they waited for ("Ada has written").
+in_vain = "Stopped, because it fails each time: {what}"
+not_so = "Time is up, and it has not happened: {what}"
+# It goes on, and they should hear: the page or the app is not there where they would see what it waits for. "what" is what it
+# does each time.
+not_there = "Not to be seen on the screen: {what}"
+# Nobody was there to say yes to something that it had to ask, so it was not done this time. "what" is what it was to do.
+no_yes = "It waited for your yes: {what}"
+# They said "stop", and that is what goes on no more: one or more of them, with a comma between.
+stopped = "Stopped: {what}"
 
 # What Dardo says before it does something, in one plain sentence, as somebody says it who is about to do it. Often it
 # only counts down to it, and this is all that they read. Where it has to wait for their yes, "asked" makes a question
@@ -1227,11 +1295,16 @@ note = "Dardo note: {says}"
 # What is new on a list: a line under the other.
 to_do = "To do: {what}"
 done = "Done: {what}"
+# How long a list is that Dardo begins with, behind what it is about: "Closing the shop. 17 steps".
+steps.one = "{count} step"
+steps.other = "{count} steps"
 # How far a line of it is: "Lock the door, done".
 line = "{what}, {how_far}"
 is_done = "done"
 goes_on = "in progress"
 waits = "waiting"
+# It goes on once they say yes.
+waits_for_you = "waits for you"
 is_skipped = "skipped"
 did_not_work = "did not work"
 is_new = "new"
@@ -1513,6 +1586,16 @@ in_the_background.says = "Tidy Downloads in the background"
 in_the_background.does = "You keep the mouse"
 in_the_background.first = "With anything you ask for"
 
+# It looks by itself, and tells them once. Ana is anybody who writes to them, and Dardo sees there whether she did.
+every_so_often.says = "Every 10 minutes, see if Ana wrote"
+every_so_often.does = "Tells you once she has"
+every_so_often.first = "With her chat open"
+
+# Nothing is done here: it only says so, each time. What is in quotes is what they say to end it.
+remind_me.says = "Every 50 minutes, tell me to get up"
+remind_me.does = "Until you say “stop”"
+remind_me.first = "With anything you like"
+
 behind_my_windows.says = "Work behind my windows"
 behind_my_windows.does = "From now on, the mouse is yours"
 behind_my_windows.first = "When you need your mouse"
@@ -1599,6 +1682,65 @@ is_better = "Better"
 today = "{number}, today"
 yesterday = "{number}, yesterday"
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+date = 2026-12-27
+# The list of the steps of a long request, under the bar at the top right. The work goes on meanwhile.
+new.show_list.says = "Show me the list"
+new.show_list.does = "Shows every step, and goes on working"
+new.show_list.first = "During a long task"
+# It stops while they look, and goes on by itself once they take the pointer away.
+new.rest_on_it.does = "Rest the pointer on the bar: the list opens, and it waits"
+# “Write to Ada”: the message itself is only on the list, in case somebody else looks at the screen.
+better.to_whom = "The bar says who it writes to, not what"
+
+[news."0.5.4"]
+date = 2026-12-27
+# It looks by itself, and tells them once. Ana is anybody who writes to them, and Dardo sees there whether she did.
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+new.every_so_often.does = "Tells you once she has"
+new.every_so_often.first = "With her chat open"
+# Nothing is done here: it only says so, each time. What is in quotes is what they say to end it.
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+new.remind_me.does = "Until you say “stop”"
+new.remind_me.first = "With anything you like"
+# It fills until the next time. The box that opens from it changes how often and until when, and stops it.
+new.its_ring.does = "A ring in the menu bar shows when it is due: click it"
+# Of their Claude plan, in the menu bar. It was rounded down before, and could be one less. “/usage” is what somebody types
+# in Claude Code.
+better.same_usage = "Your Claude usage is now the number that /usage shows"
+
+[news."0.5.3"]
+date = 2026-12-27
+# At the top right of the screen, in place of a card with the list: the dart in a ring, the step, and "2 of 5".
+better.bar = "A bar at the top shows the step a long task is at"
+# The list comes out under it, and one more press puts it away.
+better.opens = "Press that bar to see the whole list"
+
+[news."0.5.2"]
+date = 2026-12-26
+# Of a card that a page keeps for later, and of a person that an administrator deletes. It asked “yes, pay” there.
+better.no_payment = "Saving a card or deleting a user is no longer a payment"
+# Money waits for those words. What is in quotes is as in `may_be_paid_waits` of 0.5.1.
+better.misheard_yes = "If it isn’t sure you said “yes, pay”, it asks again"
+# Dardo saw nothing at such a page, and ran nothing, for as long as it was in front.
+better.signs_in = "A page to sign in no longer holds Dardo up"
+# What they say, in quotes, is in a language that Dardo hears. It keeps that for good.
+better.saves_it = "Say “save my birthday” and it remembers it"
+
+[news."0.5.1"]
+date = 2026-12-26
+# In quotes, what they say to a list of messages that waits for their yes. The three names are only an example.
+better.takes_off_three = "“Not to Ana, Theo or Ada” takes all three off the list"
+# Dardo pressed "Pay", and the page never said what came of it. What is in quotes is as in `next_try_waits` of 0.4.88.
+better.may_be_paid_waits = "If it may be paid already, the next try waits for “yes, pay”"
+# As `sees_no_secrets` of 0.4.88, and now also in a tab of the browser that somebody goes back to.
+better.card_in_a_tab = "Claude sees no card number in a tab that comes back, either"
+# At a page to sign in, where the browser has put it in by itself. Dardo presses the button there.
+better.browser_filled_it = "It doesn’t ask for a password that your browser filled in"
+# As `card_in_a_tab`: Claude does not see them. It is the pages that are in those languages.
+better.secrets_elsewhere = "It hides passwords and cards on pages in 29 more languages"
+better.one_language = "A question and its buttons are always in one language"
 
 [news."0.5.0"]
 date = 2026-12-26

@@ -23,6 +23,8 @@ pub(crate) struct Shown {
     fields: Mutex<Vec<Field>>,
     /// Those of an app each, the last one that was looked through at the end.
     names: Mutex<Vec<Names>>,
+    /// The fields for a password of a page each, with dots in them.
+    dots: Mutex<Vec<(Handle, Vec<Handle>)>>,
 }
 
 #[derive(Clone)]
@@ -116,7 +118,36 @@ impl Shown {
         Shown {
             fields: Mutex::new(Vec::new()),
             names: Mutex::new(Vec::new()),
+            dots: Mutex::new(Vec::new()),
         }
+    }
+
+    /// Of a page where any of them can have the keys.
+    pub fn has_dots(&self, page: &Handle, passwords: Vec<Handle>) {
+        let mut all = self.dots.lock().unwrap_or_else(PoisonError::into_inner);
+        all.retain(|(known, _)| !known.is(&**page));
+        all.push((page.clone(), passwords));
+        let too_many = all.len().saturating_sub(APPS);
+        all.drain(..too_many);
+    }
+
+    /// Where those are at this moment: the dots say how long a password is, and a page scrolls.
+    pub fn dots(&self, page: &Handle) -> Result<Vec<Rect>, Unanswered> {
+        let known = || {
+            let all = self.dots.lock().unwrap_or_else(PoisonError::into_inner);
+            all.iter()
+                .find(|(known, _)| known.is(&**page))
+                .map(|(_, passwords)| passwords.clone())
+        };
+        let mut places = vec![];
+        for field in known().unwrap_or_default() {
+            match place_of(&field) {
+                // The page has taken it away since, and the next check says so.
+                Err(Unanswered::Failed) => {}
+                place => places.extend(place?),
+            }
+        }
+        Ok(places)
     }
 
     /// For a look at that app. Whoever takes them brings them back with [`Shown::saw`].

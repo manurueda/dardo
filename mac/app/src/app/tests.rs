@@ -8,11 +8,13 @@ mod internet;
 mod language;
 mod lights;
 mod limits;
+mod looking;
 mod muting;
 mod orders;
 mod programs;
 mod record;
 mod recording;
+mod repeats;
 mod reporting;
 mod to_do;
 mod unseen;
@@ -1594,6 +1596,52 @@ async fn they_see_how_far_it_is_with_what_they_asked_for() {
     }
 }
 
+/// With their words, or because a model shows them.
+#[tokio::test(flavor = "local")]
+async fn all_the_steps_stay_when_they_ask_for_them() {
+    let world = World::ready().await;
+    world.label("Working").await;
+    let steps = ["Find the invoice", "Copy the total", "Write it to Ana"];
+    world.say("plan.updated", json!({"steps": steps, "done": 1})).await;
+    let stay = || world.scene().keeps_the_list;
+    assert!(!stay(), "they go back by themselves");
+    for open in [true, false] {
+        world.say("plan.show", json!({"open": open})).await;
+        assert_eq!(stay(), open);
+    }
+    assert!(world.line("open \"Dardo steps\"").await);
+    assert!(stay());
+    assert_eq!(world.scene().bubble, None);
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn who_asks_for_steps_that_are_not_there_is_told_so_and_who_listens_hears_it() {
+    let world = World::ready().await;
+    world.change(|settings| settings.speaks = true).await;
+    let heard = || world.sound.read.borrow().last().cloned();
+    for (asks, told) in [
+        ("Show me the list", "There are no steps to see now"),
+        ("Enséñame los pasos", "Ahora no hay pasos que ver"),
+    ] {
+        world.wish(Wish::Ask(asks.into())).await;
+        assert!(world.line("open \"Dardo steps\"").await);
+        assert_eq!((world.scene().bubble, heard()), (Some(told.into()), Some(told.into())));
+    }
+}
+
+/// Nobody else can go on with it.
+#[tokio::test(flavor = "local")]
+async fn the_list_goes_with_the_brain() {
+    let world = World::ready().await;
+    world.label("Working").await;
+    let steps = ["Find the invoice", "Write it to Ana"];
+    world.say("plan.updated", json!({"steps": steps, "done": 1})).await;
+    assert!(world.scene().plan.is_some());
+    world.brain().refuse("It ran out of memory.");
+    world.until(|view| view.problem.is_some()).await;
+    assert_eq!(world.scene().plan, None);
+}
+
 #[tokio::test(flavor = "local")]
 async fn they_see_what_waits_until_it_is_through_with_the_rest() {
     let world = World::ready().await;
@@ -2819,7 +2867,7 @@ async fn money_always_counts_down() {
 #[tokio::test(flavor = "local")]
 async fn a_yes_that_says_too_little_pays_nothing() {
     let world = World::ready().await;
-    let first = "¿Pago 41,20 €? Di «sí, paga»";
+    let first = "¿Pago 41,20 €? Di «sí, confirma el pago»";
     let ask = async |about: &str| {
         let question = json!({"confirm_id": "q1", "summary": about, "countdown_s": 60.0, "pays": true});
         world.say("confirm.request", question).await;
@@ -2828,7 +2876,7 @@ async fn a_yes_that_says_too_little_pays_nothing() {
     };
     ask(first).await;
     after(90.0).await;
-    ask("Para pagar, di «sí, paga». ¿Pago 41,20 €?").await;
+    ask("Para pagar, di «sí, confirma el pago». ¿Pago 41,20 €?").await;
     after(90.0).await;
     assert_eq!(answers(&world), [], "they have all the time that they need");
     world.label("Working").await;

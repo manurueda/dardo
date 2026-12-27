@@ -358,6 +358,8 @@ record_stopped = "macOS heeft de schermopname gestopt: {says}"
 needs_accessibility = "Sta Toegankelijkheid toe om het scherm te delen"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "Iets vraagt om een wachtwoord, dus kijkt Dardo niet naar het scherm. Sluit het om verder te gaan, of zeg ‘escape’."
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "De app vooraan is bezig en Dardo wacht: er zit een veld in dat niemand mag zien."
 # en: Screen paused: a password field is focused
 in_a_password_field = "Dardo kijkt weg: je zit in een wachtwoordveld"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -990,6 +992,25 @@ close = "Sluit de lijst"
 # en: Show my list in the corner
 in_corner = "Toon mijn lijst in de hoek"
 
+# en: {count} done
+several.one = "{count} klaar"
+# en: {count} done
+several.other = "{count} klaar"
+# en: Finished: {done} of {all} done
+over = "Klaar: {done} van {all} gedaan"
+# en: Waits for your yes
+waits = "Wacht op je ja"
+# en: Waits for your answer
+asks = "Wacht op je antwoord"
+# en: Stopped: say “go on”
+stopped = "Gestopt: zeg ‘ga door’"
+# en: There are no steps to see now
+no_steps = "Er zijn nu geen stappen te zien"
+# en: Write to {who}
+write_to = "Schrijf naar {who}"
+# en: go on
+goes_on = "ga door"
+
 [clock]
 # en: Today
 today = "Vandaag"
@@ -1019,6 +1040,51 @@ friday.other = "tot vrijdag {time}"
 saturday.other = "tot zaterdag {time}"
 # en: until Sunday {time}
 sunday.other = "tot zondag {time}"
+
+[repeats]
+# en: Looking
+looks = "Ik kijk"
+# en: Doing it
+does = "Ik doe het"
+# en: Telling you
+tells = "Ik meld het"
+# en: Looking now
+looking = "Ik kijk nu"
+# en: Doing it now
+doing = "Ben bezig"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "over {time}"
+# en: soon
+soon = "zo"
+# en: Every {time}: {what}
+each = "Elke {time}: {what}"
+
+# en: Every
+every = "Elke"
+# en: Until
+until = "Tot"
+# en: it happens
+it_is_so = "het gebeurt"
+# en: I stop it
+they_stop_it = "ik stop"
+# en: Now
+at_once = "Nu"
+# en: Stop
+stop = "Stop"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Gestopt, want het mislukt elke keer: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "De tijd is om en het is niet gebeurd: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "Niet te zien op het scherm: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Het wachtte op je ja: {what}"
+# en: Stopped: {what}
+stopped = "Gestopt: {what}"
+# en: See it
+see = "Bekijk"
 
 [asks]
 # en: Close this tab
@@ -1595,6 +1661,13 @@ marked_goes_on = "Bezig"
 # en: Not done
 marked_not_done = "Niet gedaan"
 
+# en: {count} step
+steps.one = "{count} stap"
+# en: {count} steps
+steps.other = "{count} stappen"
+# en: waits for you
+waits_for_you = "wacht op jou"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Hij luistert tot je zijn microfoon uitzet. Je stem blijft op deze Mac."
@@ -1639,6 +1712,66 @@ today = "{number}, vandaag"
 yesterday = "{number}, gisteren"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Laat me de lijst zien"
+# en: Shows every step, and goes on working
+new.show_list.does = "Toont alle stappen en werkt door"
+# en: During a long task
+new.show_list.first = "Tijdens een lange taak"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "Zet de aanwijzer op de balk: de lijst opent en Dardo wacht"
+# en: The bar says who it writes to, not what
+better.to_whom = "De balk zegt aan wie hij schrijft, niet wat"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Kijk elke 10 minuten of Ana iets schreef"
+# en: Tells you once she has
+new.every_so_often.does = "En zegt het je dan"
+# en: With her chat open
+new.every_so_often.first = "Met haar chat open"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Zeg elke 50 minuten dat ik moet opstaan"
+# en: Until you say “stop”
+new.remind_me.does = "Tot je ‘stop’ zegt"
+# en: With anything you like
+new.remind_me.first = "Met wat je wilt"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "Een ring in de menubalk toont wanneer: klik erop"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Je Claude-gebruik is nu het getal dat /usage toont"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Een balk bovenaan toont bij welke stap een lange taak is"
+# en: Press that bar to see the whole list
+better.opens = "Klik op de balk en je ziet de hele lijst"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Een kaart bewaren of gebruiker wissen is geen betaling meer"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Niet zeker van ‘ja, betaal maar’? Dan vraagt hij het weer"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Een inlogpagina houdt Dardo niet meer op"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Zeg ‘bewaar mijn verjaardag’ en hij onthoudt het"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "‘Niet aan Ana, Theo of Ada’ haalt alle drie van de lijst"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "Misschien al betaald? Dan wacht hij op ‘ja, betaal maar’"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "Ook terug op een tabblad ziet Claude geen kaartnummer"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "Vraagt niet om een wachtwoord dat je browser al invulde"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "Verbergt wachtwoord en bankpas op pagina’s in nog 29 talen"
+# en: A question and its buttons are always in one language
+better.one_language = "Een vraag en de knoppen erbij zijn altijd in dezelfde taal"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

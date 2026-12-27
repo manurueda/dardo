@@ -352,6 +352,8 @@ record_stopped = "macOS menghentikannya: {says}"
 needs_accessibility = "Izinkan Aksesibilitas untuk membagikan layar"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "Ada yang meminta kata sandi, jadi Dardo tidak melihat layar. Tutup permintaan itu untuk melanjutkan, atau katakan “escape”."
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "App di depan sedang sibuk, jadi Dardo menunggu: di dalamnya ada kolom yang tidak boleh dilihat siapa pun."
 # en: Screen paused: a password field is focused
 in_a_password_field = "Untuk sementara Dardo tidak melihat layar: kolom kata sandi sedang aktif"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -976,6 +978,23 @@ close = "Tutup daftar"
 # en: Show my list in the corner
 in_corner = "Tampilkan daftar saya di sudut layar"
 
+# en: {count} done
+several.other = "{count} selesai"
+# en: Finished: {done} of {all} done
+over = "Tuntas: {done} dari {all} selesai"
+# en: Waits for your yes
+waits = "Menunggu persetujuan Anda"
+# en: Waits for your answer
+asks = "Menunggu jawaban Anda"
+# en: Stopped: say “go on”
+stopped = "Berhenti: ucapkan “go on”"
+# en: There are no steps to see now
+no_steps = "Belum ada langkah untuk dilihat saat ini"
+# en: Write to {who}
+write_to = "Tulis ke {who}"
+# en: go on
+goes_on = "go on"
+
 [clock]
 # en: Today
 today = "Hari ini"
@@ -1005,6 +1024,51 @@ friday.other = "akan direset Jumat {time}"
 saturday.other = "akan direset Sabtu {time}"
 # en: until Sunday {time}
 sunday.other = "akan direset Minggu {time}"
+
+[repeats]
+# en: Looking
+looks = "Melihat"
+# en: Doing it
+does = "Mengerjakan"
+# en: Telling you
+tells = "Memberi tahu"
+# en: Looking now
+looking = "Sedang melihat"
+# en: Doing it now
+doing = "Sedang dikerjakan"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "dalam {time}"
+# en: soon
+soon = "sebentar lagi"
+# en: Every {time}: {what}
+each = "Setiap {time}: {what}"
+
+# en: Every
+every = "Setiap"
+# en: Until
+until = "Sampai"
+# en: it happens
+it_is_so = "terjadi"
+# en: I stop it
+they_stop_it = "saya hentikan"
+# en: Now
+at_once = "Sekarang"
+# en: Stop
+stop = "Hentikan"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Dihentikan, karena selalu gagal: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Waktu habis dan itu tidak terjadi: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "Tidak terlihat di layar: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Menunggu persetujuan Anda: {what}"
+# en: Stopped: {what}
+stopped = "Dihentikan: {what}"
+# en: See it
+see = "Lihat"
 
 [asks]
 # en: Close this tab
@@ -1559,6 +1623,11 @@ marked_goes_on = "Sedang dikerjakan"
 # en: Not done
 marked_not_done = "Tidak selesai"
 
+# en: {count} steps
+steps.other = "{count} langkah"
+# en: waits for you
+waits_for_you = "menunggu Anda"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Dardo mendengarkan sampai Anda mematikan mikrofonnya. Suara Anda tetap di Mac ini."
@@ -1603,6 +1672,66 @@ today = "{number}, hari ini"
 yesterday = "{number}, kemarin"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Show me the list"
+# en: Shows every step, and goes on working
+new.show_list.does = "Menampilkan langkah sambil bekerja"
+# en: During a long task
+new.show_list.first = "Saat tugas panjang"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "Arahkan penunjuk ke bilah: daftar terbuka, Dardo menunggu"
+# en: The bar says who it writes to, not what
+better.to_whom = "Bilah menyebut kepada siapa ia menulis, bukan isinya"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "Memberi tahu Anda"
+# en: With her chat open
+new.every_so_often.first = "Obrolannya terbuka"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "Hingga ada “stop”"
+# en: With anything you like
+new.remind_me.first = "Dengan apa pun"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "Cincin di bar menu menunjukkan kapan: klik cincin itu"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Pemakaian Claude kini angka yang sama dengan /usage"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Bilah di atas menunjukkan langkah tugas yang panjang"
+# en: Press that bar to see the whole list
+better.opens = "Tekan bilah itu untuk melihat seluruh daftar"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Simpan kartu atau hapus pengguna bukan lagi pembayaran"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Kalau tidak yakin Anda bilang “yes, pay”, Dardo bertanya lagi"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Halaman masuk tidak lagi menghentikan Dardo"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Ucapkan “save my birthday” dan Dardo mengingatnya"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "“Not to Ana, Theo or Ada” mencoret ketiganya dari daftar"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "Jika mungkin sudah dibayar, Dardo menunggu “yes, pay”"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "Saat kembali ke sebuah tab, Claude tak melihat nomor kartu"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "Tidak meminta sandi yang sudah diisi browser"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "Menutupi sandi dan kartu di halaman dalam 29 bahasa lagi"
+# en: A question and its buttons are always in one language
+better.one_language = "Pertanyaan dan tombolnya selalu dalam bahasa yang sama"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

@@ -990,6 +990,19 @@ step = "{at} de {all}"
 # en: Nothing is on your list
 empty = "No tienes nada en tu lista"
 
+# en: {count} done
+several.one = "{count} hecho"
+# en: {count} done
+several.other = "{count} hechos"
+# en: Finished: {done} of {all} done
+over = "Listo: {done} de {all} hechos"
+# en: Waits for your yes
+waits = "Espera tu sí"
+# en: Waits for your answer
+asks = "Espera tu respuesta"
+# en: Stopped: say “go on”
+stopped = "Parado: di «sigue»"
+
 # en: Show the list
 open = "Ver la lista"
 # en: Hide it until something changes
@@ -999,6 +1012,12 @@ close = "Cerrar la lista"
 
 # en: Show my list in the corner
 in_corner = "Mostrar mi lista en la esquina"
+# en: There are no steps to see now
+no_steps = "Ahora no hay pasos que ver"
+# en: Write to {who}
+write_to = "Escribe a {who}"
+# en: go on
+goes_on = "continúa"
 
 [clock]
 # en: Today
@@ -1045,6 +1064,51 @@ saturday.other = "hasta el sábado a las {time}"
 sunday.one = "hasta el domingo a la {time}"
 # en: until Sunday {time}
 sunday.other = "hasta el domingo a las {time}"
+
+[repeats]
+# en: Looking
+looks = "Miro"
+# en: Doing it
+does = "Lo hago"
+# en: Telling you
+tells = "Te aviso"
+# en: Looking now
+looking = "Mirando"
+# en: Doing it now
+doing = "En ello"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "en {time}"
+# en: soon
+soon = "enseguida"
+# en: Every {time}: {what}
+each = "Cada {time}: {what}"
+
+# en: Every
+every = "Cada"
+# en: Until
+until = "Hasta"
+# en: it happens
+it_is_so = "que pase"
+# en: I stop it
+they_stop_it = "que lo pare"
+# en: Now
+at_once = "Ahora"
+# en: Stop
+stop = "Parar"
+# en: See it
+see = "Verlo"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Lo dejo, porque falla cada vez: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Se acabó el tiempo y no ha pasado: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "No se ve en la pantalla: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Esperaba tu sí: {what}"
+# en: Stopped: {what}
+stopped = "Lo dejo: {what}"
 
 [asks]
 # en: Close this tab
@@ -1725,6 +1789,10 @@ note = "Nota de Dardo: {says}"
 to_do = "Por hacer: {what}"
 # en: Done: {what}
 done = "Hecho: {what}"
+# en: {count} step
+steps.one = "{count} paso"
+# en: {count} steps
+steps.other = "{count} pasos"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1733,6 +1801,8 @@ is_done = "hecho"
 goes_on = "en marcha"
 # en: waiting
 waits = "en espera"
+# en: waits for you
+waits_for_you = "espera tu sí"
 # en: skipped
 is_skipped = "saltado"
 # en: did not work
@@ -2165,6 +2235,20 @@ in_the_background.does = "Te deja el ratón"
 # en: With anything you ask for
 in_the_background.first = "Con lo que pidas"
 
+# en: Every 10 minutes, see if Ana wrote
+every_so_often.says = "Cada 10 minutos mira si ha escrito Ana"
+# en: Tells you once she has
+every_so_often.does = "Te avisa cuando pase"
+# en: With her chat open
+every_so_often.first = "Con su chat abierto"
+
+# en: Every 50 minutes, tell me to get up
+remind_me.says = "Cada hora dime que me levante"
+# en: Until you say “stop”
+remind_me.does = "Hasta que digas «para»"
+# en: With anything you like
+remind_me.first = "Con lo que tú quieras"
+
 # en: Work behind my windows
 behind_my_windows.says = "Trabaja detrás de mis ventanas"
 # en: From now on, the mouse is yours
@@ -2214,7 +2298,7 @@ yes_to_all.does = "No pregunta más en ese encargo"
 yes_to_all.first = "Cuando pregunte demasiado"
 
 # en: Yes, pay
-yes_pay.says = "Sí, paga"
+yes_pay.says = "Sí, confirma el pago"
 # en: For money, a yes alone is not enough
 yes_pay.does = "Para pagar, un sí a secas no basta"
 # en: When it asks whether to pay
@@ -2290,6 +2374,66 @@ today = "{number}, hoy"
 yesterday = "{number}, ayer"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Enséñame la lista"
+# en: Shows every step, and goes on working
+new.show_list.does = "Sale con todos los pasos y sigue"
+# en: During a long task
+new.show_list.first = "En una tarea larga"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "Pon el puntero en la barra: sale la lista y Dardo espera"
+# en: The bar says who it writes to, not what
+better.to_whom = "La barra dice a quién escribe, no qué"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Cada 10 minutos mira si ha escrito Ana"
+# en: Tells you once she has
+new.every_so_often.does = "Y te avisa"
+# en: With her chat open
+new.every_so_often.first = "Desde su chat"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Cada hora dime que me levante"
+# en: Until you say “stop”
+new.remind_me.does = "Hasta que digas «para»"
+# en: With anything you like
+new.remind_me.first = "Con lo que tú quieras"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "Un anillo en la barra de menús dice cuándo toca: púlsalo"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "El uso de Claude ya es el mismo número que da /usage"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Una barra arriba dice por qué paso va una tarea larga"
+# en: Press that bar to see the whole list
+better.opens = "Pulsa la barra y ves la lista entera"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Guardar una tarjeta o borrar un usuario ya no es un pago"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Si oye «sí, para», no paga ni cancela: pregunta otra vez"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Una página para iniciar sesión ya no deja a Dardo parado"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Di «guarda mi cumpleaños» y lo recuerda"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "«A Ana, a Theo y a Ada no» quita a los tres de la lista"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "Si quizá ya se ha pagado, espera a tu «sí, paga»"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "Al volver a una pestaña, Claude no ve el número de la tarjeta"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "No te pide la contraseña que el navegador ya ha puesto"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "Tapa contraseñas y tarjetas en páginas de 29 idiomas más"
+# en: A question and its buttons are always in one language
+better.one_language = "Una pregunta y sus botones van siempre en el mismo idioma"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

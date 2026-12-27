@@ -51,7 +51,9 @@ pub(crate) fn run(errand: Errand, desk: &dyn Desk) -> Vec<Found> {
             front.into_iter().chain(behind).collect()
         }
         Errand::Check(page) => {
-            let found = page::check(&page, budget(page::ELEMENTS));
+            let mut passwords = vec![];
+            let found = page::check(&page, budget(page::ELEMENTS), &mut passwords);
+            SHOWN.has_dots(&page, passwords);
             vec![Found::InPage(page, found)]
         }
     }

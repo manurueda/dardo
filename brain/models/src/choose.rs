@@ -5,7 +5,7 @@ use std::path::Path;
 
 use dardo_http::Http;
 use dardo_kernel::Config;
-use dardo_kernel::config::{ConfigError, Written, base_of, has_its_own_talker, split_spec, write_settings};
+use dardo_kernel::config::{ConfigError, Setting, base_of, has_its_own_talker, split_spec, write_settings};
 use dardo_kernel::egress::gets_words;
 use dardo_kernel::redact::looks_like_a_key;
 use dardo_providers::{Provider, Trouble, find};
@@ -25,13 +25,13 @@ impl Chosen {
     /// Into a file of settings, with every other line as it was. They are Dardo from then
     /// on, so they run Live as well, if they can and the user chose nobody for that alone.
     pub fn write(&self, file: &Path) -> Result<(), ConfigError> {
-        let does = |job| Written {
+        let does = |job| Setting {
             name: job,
             of: None,
             value: &self.spec,
         };
         let talks = gets_words(&self.spec) && !has_its_own_talker(file);
-        let address = self.address.as_ref().map(|(place, value)| Written {
+        let address = self.address.as_ref().map(|(place, value)| Setting {
             name: "base_urls",
             of: Some(place),
             value,

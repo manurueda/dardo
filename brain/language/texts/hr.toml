@@ -363,6 +363,8 @@ record_stopped = "macOS je to zaustavio: {says}"
 needs_accessibility = "Za dijeljenje zaslona dozvolite Pristupačnost"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "Nešto traži lozinku, pa Dardo ne gleda zaslon. Za nastavak to zatvorite ili recite „escape”."
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "Aplikacija u prvom planu je zauzeta, pa Dardo čeka: u njoj je polje koje nitko ne smije vidjeti."
 # en: Screen paused: a password field is focused
 in_a_password_field = "Zaslon je pauziran: odabrano je polje za lozinku"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -1003,6 +1005,27 @@ close = "Zatvori popis"
 # en: Show my list in the corner
 in_corner = "Prikaži moj popis u kutu"
 
+# en: {count} done
+several.one = "Gotovo: {count}"
+# en: {count} done
+several.few = "Gotovo: {count}"
+# en: {count} done
+several.other = "Gotovo: {count}"
+# en: Finished: {done} of {all} done
+over = "Kraj: gotovo {done} od {all}"
+# en: Waits for your yes
+waits = "Čeka vaš pristanak"
+# en: Waits for your answer
+asks = "Čeka vaš odgovor"
+# en: Stopped: say “go on”
+stopped = "Zaustavljeno: recite „go on”"
+# en: There are no steps to see now
+no_steps = "Trenutačno nema koraka za prikaz"
+# en: Write to {who}
+write_to = "Poruka za: {who}"
+# en: go on
+goes_on = "go on"
+
 [clock]
 # en: Today
 today = "Danas"
@@ -1032,6 +1055,51 @@ friday.other = "do petka u {time}"
 saturday.other = "do subote u {time}"
 # en: until Sunday {time}
 sunday.other = "do nedjelje u {time}"
+
+[repeats]
+# en: Looking
+looks = "Pogledat ću"
+# en: Doing it
+does = "Napravit ću"
+# en: Telling you
+tells = "Javit ću"
+# en: Looking now
+looking = "Gledam"
+# en: Doing it now
+doing = "Radim"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "za {time}"
+# en: soon
+soon = "uskoro"
+# en: Every {time}: {what}
+each = "Svakih {time}: {what}"
+
+# en: Every
+every = "Svakih"
+# en: Until
+until = "Do"
+# en: it happens
+it_is_so = "ispunjenja"
+# en: I stop it
+they_stop_it = "zaustavljanja"
+# en: Now
+at_once = "Sada"
+# en: Stop
+stop = "Zaustavi"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Zaustavljeno jer svaki put ne uspije: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Vrijeme je isteklo, a to se nije dogodilo: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "Ne vidi se na zaslonu: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Čekalo je vaš pristanak: {what}"
+# en: Stopped: {what}
+stopped = "Zaustavljeno: {what}"
+# en: See it
+see = "Prikaži"
 
 [asks]
 # en: Close this tab
@@ -1630,6 +1698,15 @@ marked_goes_on = "U tijeku"
 # en: Not done
 marked_not_done = "Nije gotovo"
 
+# en: {count} step
+steps.one = "{count} korak"
+# en: {count} steps
+steps.few = "{count} koraka"
+# en: {count} steps
+steps.other = "{count} koraka"
+# en: waits for you
+waits_for_you = "čeka vas"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Sluša dok ga ne utišate. Vaš glas ostaje na ovom Macu."
@@ -1674,6 +1751,66 @@ today = "{number}, danas"
 yesterday = "{number}, jučer"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Show me the list"
+# en: Shows every step, and goes on working
+new.show_list.does = "Pokazuje sve korake i radi dalje"
+# en: During a long task
+new.show_list.first = "Tijekom dugog zadatka"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "Pokazivač na traku: otvara se popis, a Dardo čeka"
+# en: The bar says who it writes to, not what
+better.to_whom = "Traka kaže kome piše, a ne što"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "Javi vam kad napiše"
+# en: With her chat open
+new.every_so_often.first = "S otvorenim chatom"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "Dok ne kažete „stop”"
+# en: With anything you like
+new.remind_me.first = "S čime god želite"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "Prsten u traci s izbornicima pokazuje kada: kliknite ga"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Korištenje Claudea sada je broj koji prikazuje /usage"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Traka na vrhu pokazuje na kojem je koraku dug zadatak"
+# en: Press that bar to see the whole list
+better.opens = "Pritisnite traku da vidite cijeli popis"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Spremanje kartice ili brisanje korisnika više nije plaćanje"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Ako nije siguran u vaš „yes, pay”, pita ponovno"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Stranica za prijavu više ne zaustavlja Dardo"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Recite „save my birthday” i zapamtit će"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "„Not to Ana, Theo or Ada” skida sve troje s popisa"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "Ako je možda već plaćeno, čeka vaš „yes, pay”"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "Pri povratku na karticu Claude ne vidi broj bankovne kartice"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "Ne traži lozinku koju je preglednik već upisao"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "Na stranicama na još 29 jezika skriva lozinke i kartice"
+# en: A question and its buttons are always in one language
+better.one_language = "Pitanje i njegovi gumbi uvijek su na istom jeziku"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

@@ -281,7 +281,7 @@ async fn what_another_program_wants_is_all_in_the_language_of_its_words() {
         (
             "compra el billete",
             "es",
-            "¿Lo compro? Di «sí, paga»",
+            "¿Lo compro? Di «sí, confirma el pago»",
             "El pago ya no está en la pantalla.",
         ),
     ] {
@@ -304,8 +304,12 @@ async fn what_another_program_wants_is_all_in_the_language_of_its_words() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn no_switch_is_for_another_program() {
     for (request, button, asks) in [
-        ("compra el billete", "Comprar", "¿Lo compro? Di «sí, paga»"),
-        ("compra el billete", "Aceptar", "¿Pulso «Aceptar»? Di «sí, paga»"),
+        ("compra el billete", "Comprar", "¿Lo compro? Di «sí, confirma el pago»"),
+        (
+            "compra el billete",
+            "Aceptar",
+            "¿Pulso «Aceptar»? Di «sí, confirma el pago»",
+        ),
         ("envía la nota a Ana", "Enviar", "¿Lo envío?"),
     ] {
         let all = json!({"confirmations": false, "ultra_fast": true, "sends": true, "pays": true, "signs_in": true});

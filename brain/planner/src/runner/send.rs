@@ -120,6 +120,12 @@ impl Runner {
             Ok(checked) => checked,
             Err(refusal) => return Err(undone(Miss::Refused(refusal))),
         };
+        // They can be saying just now that this one gets none: "a Theo no".
+        if let Some(is_known) = hands.they_talk()
+            && gate.sends_by_a_list(cmd, &checked)
+        {
+            is_known.await;
+        }
         let keys = self.keys_at_stake(cmd, &checked).await;
         let mut verdict = gate.finalize(cmd, checked).await;
         if verdict.let_go && !self.are_back(keys).await {
@@ -392,7 +398,7 @@ impl Runner {
             clock,
             ..
         } = &self.parts;
-        let needs_it = !settings.blind && cmd.is_about_the_screen();
+        let needs_it = !settings.blind && cmd.is_about_the_screen(settings.platform == Platform::Macos);
         let looks_different = sight::changed_under(cmd, frame, ring, clock.now()).await;
         // Next to a video it would look different each time. The model has seen the
         // new picture and means that place, and nobody had to be asked about it.

@@ -4,7 +4,7 @@ use dardo_kernel::Frame;
 use dardo_language::Texts;
 use dardo_lines::buttons::Name;
 use dardo_lines::itself::{Part, part_of};
-use dardo_lines::keys::{combo, copies_the_screen, is_media, is_screenshot};
+use dardo_lines::keys::{combo, copies_the_screen, gets_out, is_media, is_screenshot};
 use dardo_lines::links::link_error;
 use dardo_lines::{MAX_OPENED, Point, Reach, Tab, Verb, quote};
 use dardo_text::text::len;
@@ -63,10 +63,14 @@ impl Intent {
 
     /// It is about what the screen shows, so nobody does it while it cannot be
     /// seen. A text goes where the caret is, and Escape gets the user out of what
-    /// hides it.
+    /// hides it, as closing its tab does.
     pub fn needs_the_screen(&self) -> bool {
         let goes_unseen = match self {
-            Intent::Press(keys) => keys == "escape",
+            // Whatever computer it is: the others have none of these with Cmd, and a Mac none with Control.
+            Intent::Press(keys) => {
+                let does = |on_mac: bool| combo(keys, !on_mac).is_some_and(|keys| gets_out(&keys, on_mac));
+                does(true) || does(false)
+            }
             Intent::Type(_) | Intent::Send { .. } | Intent::Open(_) | Intent::Tab(_) => true,
             _ => false,
         };

@@ -311,7 +311,8 @@ pub async fn run(
             // It was their screen until now.
             to_recheck = limits.shown;
         }
-        stuck |= !outcome.went_well;
+        let is_needed = command.as_ref().map_or(true, Command::is_needed);
+        stuck |= !outcome.went_well && is_needed;
         reply.borrow_mut().commands[n].1 = Some(outcome);
         n += 1;
     }

@@ -8,6 +8,7 @@ use std::time::{Duration, Instant};
 use dardo_language::texts;
 use dardo_system::{Display, Point, Rect};
 
+use crate::again::Again;
 use crate::board::Mark;
 use crate::bubble::{Bubble, Voice};
 use crate::choices::Choices;
@@ -17,9 +18,10 @@ use crate::list::List;
 use crate::mood::{Mood, Moods};
 use crate::notice::Notice;
 use crate::payment::Paying;
-use crate::plan::{Plan, ToDo, ends};
+use crate::plan::{Plan, ToDo, Wants, ends};
 use crate::question::Question;
 use crate::small::{Sight, Small};
+use crate::strip::Large;
 use crate::their_list::TheirList;
 use crate::to_try::ToTry;
 use crate::touch::Waits;
@@ -58,6 +60,8 @@ pub struct Scene {
     pub(crate) whats_new: Option<ToTry>,
     /// The same.
     pub(crate) copied: Option<Copied>,
+    /// What goes on by itself and has begun, or has found something that they have not put away. The newest is the last.
+    pub(crate) again: Vec<Again>,
     pub(crate) trip: Option<Trip>,
     /// How loud the user speaks, from 0 to 1.
     pub(crate) voice: f64,
@@ -132,10 +136,30 @@ impl Scene {
         self.marks.iter().find(is_there)
     }
 
-    /// The parts of what the agent does, while there is a list of them. What
-    /// somebody does first has time.
+    /// A long request: what the agent is at in it, on the strip at the top of the display,
+    /// and the list of all its steps. `None`: there is none to see.
+    pub(crate) fn large(&self, now: Instant) -> Option<Large<'_>> {
+        let plan = self.plan.as_ref()?;
+        let unfolding = plan.unfolding();
+        Some(Large {
+            strip: plan.strip(&texts(self.choices.shown_in).list, now)?,
+            list: plan.list(now)?,
+            title: plan.title(),
+            is_asked_about: unfolding.is_asked_about(),
+            unfolded: unfolding.share(now),
+            is_kept: unfolding.is_kept(),
+            changes: unfolding.changes(now),
+        })
+    }
+
+    /// What is on the card in the corner: what they add to something short, or else what
+    /// somebody does first. That has time, and waits while there is a strip.
     pub(crate) fn list(&self, now: Instant) -> Option<List<'_>> {
-        let plan = self.plan.as_ref().and_then(|plan| plan.list(now));
+        let plan = self.plan.as_ref();
+        if plan.is_some_and(|plan| plan.has_strip(now)) {
+            return None;
+        }
+        let plan = plan.and_then(|plan| plan.list(now));
         plan.or_else(|| self.first_steps.as_ref()?.list(now))
     }
 
@@ -143,13 +167,38 @@ impl Scene {
         self.whats_new.as_ref()?.list(now)
     }
 
+    /// Where the agent acts, or is about to. What it did there last does not count once it
+    /// rests, or has ended.
+    pub(crate) fn acts_at(&self, now: Instant) -> Option<Point> {
+        let mood = self.moods.does(now).mood;
+        let is_at_it = matches!(mood, Mood::Thinking | Mood::Working | Mood::Asking);
+        self.trip.as_ref().filter(|_| is_at_it)?.to
+    }
+
     /// All that the user has to do, while they see the card of it.
     pub(crate) fn to_do(&self, now: Instant) -> Option<List<'_>> {
         self.to_do.as_ref()?.list(now)
     }
 
-    /// What is small in the corner: the step that the agent is at when they do not
-    /// see all of them, or else the first thing that they have to do.
+    /// What goes on by itself, while there is something to see of it: the newest that they have not put away, and then
+    /// the one before it.
+    pub(crate) fn again(&self, now: Instant) -> Option<Again> {
+        let at = self.again.iter().rposition(|again| !again.is_gone(now))?;
+        let covered = self.again[at + 1..].iter().filter_map(Again::gone).max();
+        Some(self.again[at].uncovered(covered))
+    }
+
+    /// This is what they see of that now.
+    pub(crate) fn tell_again(&mut self, new: Again, now: Instant) {
+        // The same words once more take the place of the first: they close them once. And that it does not see the app
+        // is over when it has seen it.
+        self.again
+            .retain(|there| !there.is_gone(now) && there.words != new.words && there.of != new.of);
+        self.again.push(new);
+    }
+
+    /// What is small in the corner: the step that the agent is at when they have closed the
+    /// card of what is short, or else the first thing that they have to do.
     pub(crate) fn small(&self, sight: Sight, now: Instant) -> Option<Small<'_>> {
         if !self.choices.list_in_corner || self.is_small_hidden || !sight.has_room() {
             return None;
@@ -180,18 +229,20 @@ impl Scene {
             bubble.point(words == Some(bubble.up), now);
         }
         self.moods.point(words, now);
-        let is_on_list = on == Some(Waits::List);
         if let Some(plan) = &mut self.plan {
-            plan.point(is_on_list, now);
+            plan.point(matches!(on, Some(Waits::Steps | Waits::List)), now);
         }
         if let Some(first) = &mut self.first_steps {
-            first.point(is_on_list, now);
+            first.point(on == Some(Waits::List), now);
         }
         if let Some(new) = &mut self.whats_new {
             new.point(on == Some(Waits::News), now);
         }
         if let Some(to_do) = &mut self.to_do {
             to_do.point(on == Some(Waits::ToDo), now);
+        }
+        for again in &mut self.again {
+            again.point(on == Some(Waits::Found(again.since)), now);
         }
     }
 
@@ -202,6 +253,15 @@ impl Scene {
         self.moods.forget();
         if let Some(plan) = &mut self.plan {
             plan.user_begins();
+        }
+    }
+
+    /// Whether they want to see all the steps of the agent.
+    pub(crate) fn unfold_plan(&mut self, is_open: bool, now: Instant) {
+        match &mut self.plan {
+            Some(plan) if is_open => plan.open(now),
+            Some(plan) => plan.close(now),
+            None => {}
         }
     }
 
@@ -221,9 +281,10 @@ impl Scene {
         was_closed && goes_on
     }
 
-    pub(crate) fn close_plan(&mut self) {
+    /// They want to see less of it.
+    pub(crate) fn clear_plan(&mut self, now: Instant) {
         if let Some(plan) = &mut self.plan {
-            plan.close();
+            plan.clear(now);
         }
     }
 
@@ -231,12 +292,6 @@ impl Scene {
     pub(crate) fn give_up_plan(&mut self) {
         if let Some(plan) = &mut self.plan {
             plan.give_up();
-        }
-    }
-
-    pub(crate) fn open_plan(&mut self, now: Instant) {
-        if let Some(plan) = &mut self.plan {
-            plan.open(now);
         }
     }
 
@@ -255,6 +310,24 @@ impl Scene {
     pub(crate) fn close_whats_new(&mut self) {
         if let Some(new) = &mut self.whats_new {
             new.close();
+        }
+    }
+
+    pub(crate) fn close_again(&mut self, now: Instant) {
+        if let Some(again) = self.again.iter_mut().rfind(|again| !again.is_gone(now)) {
+            again.put_away(now);
+        }
+    }
+
+    /// The list says that it waits for them only while there is a question.
+    pub(crate) fn tell_plan(&mut self, now: Instant) {
+        let asks = |question: &Question| match question.asks.is_theirs {
+            true => Wants::Theirs,
+            false => Wants::Yes,
+        };
+        let wants = self.question.as_ref().map(asks);
+        if let Some(plan) = &mut self.plan {
+            plan.asks(wants, now);
         }
     }
 
@@ -341,5 +414,110 @@ impl Trip {
             Does::Ink { points, since, lasts } if now < *since + *lasts + self.stays => points.last().copied(),
             _ => None,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use dardo_protocol::Label;
+    use tokio::sync::watch;
+
+    use super::*;
+    use crate::list::Kind;
+    use crate::stage::Stage;
+    use crate::testing::to_do;
+    use crate::to_try::FirstSteps;
+    use crate::touch::Touch;
+
+    struct World {
+        stage: Stage,
+        scene: watch::Receiver<Scene>,
+        start: Instant,
+    }
+
+    impl World {
+        fn new() -> World {
+            let start = Instant::now();
+            let (mut stage, scene) = Stage::new(Choices::default(), start);
+            stage.label(Label::Working, start);
+            World { stage, scene, start }
+        }
+
+        fn at(&self, ms: u64) -> Instant {
+            self.start + Duration::from_millis(ms)
+        }
+
+        fn plan(&mut self, steps: &[&str], ms: u64) {
+            self.stage.plan(&to_do(steps, 0), self.at(ms));
+        }
+
+        /// Whether there is a bar, what is on the card in the corner, and what is small in
+        /// the other one.
+        fn seen(&self, ms: u64) -> (bool, Option<bool>, bool) {
+            let (scene, now) = (self.scene.borrow(), self.at(ms));
+            let is_short = scene.list(now).map(|list| list.kind == Kind::Short);
+            let small = scene.small(Sight::default(), now);
+            (scene.large(now).is_some(), is_short, small.is_some())
+        }
+    }
+
+    const LONG: [&str; 3] = ["Find the train", "Buy the ticket", "Write to Ana"];
+    const SHORT: [&str; 2] = ["Write to Ana", "+Book the court"];
+
+    #[test]
+    fn a_long_request_has_a_bar_and_a_short_one_a_card_or_a_line() {
+        let mut world = World::new();
+        world.plan(&LONG, 0);
+        assert_eq!(world.seen(1000), (true, None, false));
+        world.stage.touched(&Touch::DismissPlan, world.at(1000));
+        assert_eq!(world.seen(2000), (true, None, false), "its list is folded");
+
+        let mut world = World::new();
+        world.plan(&SHORT, 0);
+        assert_eq!(world.seen(1000), (false, Some(true), false));
+        world.stage.touched(&Touch::DismissPlan, world.at(1000));
+        assert_eq!(world.seen(2000), (false, None, true), "one line of it is left");
+        world.stage.touched(&Touch::OpenPlan, world.at(2000));
+        assert_eq!(world.seen(3000), (false, Some(true), false));
+    }
+
+    #[test]
+    fn what_somebody_does_first_waits_while_there_is_a_bar() {
+        let mut world = World::new();
+        let first = FirstSteps {
+            waits: None,
+            tries: vec![("Say “open Notes”".into(), false)],
+        };
+        world.stage.first_steps(Some(&first), world.start);
+        assert_eq!(world.seen(500), (false, Some(false), false));
+        world.plan(&LONG, 1000);
+        assert_eq!(world.seen(9000), (true, None, false), "also while its list is folded");
+        world.plan(&[], 9000);
+        assert_eq!(world.seen(9000), (false, Some(false), false));
+        world.plan(&SHORT, 10_000);
+        assert_eq!(world.seen(11_000), (false, Some(true), false));
+    }
+
+    #[test]
+    fn it_acts_somewhere_only_while_it_is_at_work() {
+        let mut world = World::new();
+        let (there, now) = (Point::new(1200.0, 50.0), world.at(9000));
+        let acts = |world: &World| world.scene.borrow().acts_at(now);
+        assert_eq!(acts(&world), None);
+        world.stage.fly(there, world.at(100));
+        assert_eq!(acts(&world), Some(there), "as long as it is there");
+        for (label, thinks, place) in [
+            (Label::Asking, false, Some(there)),
+            (Label::Listening, true, Some(there)),
+            (Label::Listening, false, None),
+            (Label::Paused, false, None),
+            (Label::Working, false, Some(there)),
+        ] {
+            world.stage.label(label, world.at(200));
+            world.stage.thinks(thinks, world.at(200));
+            assert_eq!(acts(&world), place, "{label:?}, {thinks}");
+        }
+        world.stage.done(world.at(8000));
+        assert_eq!(acts(&world), None, "that was all");
     }
 }

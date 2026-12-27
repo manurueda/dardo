@@ -7,7 +7,7 @@ use std::time::Duration;
 use dardo_data::Lack;
 use dardo_language::Written;
 use dardo_protocol::Label;
-use dardo_protocol::brain::{Order, OrderBegan, Tokens};
+use dardo_protocol::brain::{Order, OrderBegan, Repeat, Tokens};
 use dardo_providers::{Offer, Trouble};
 use dardo_text::tongue::Tongue;
 use dardo_update::Update;
@@ -90,6 +90,8 @@ pub struct View {
     pub tokens: Option<(Tokens, f64)>,
     /// How much of their plan with Claude is used, while they want to see it.
     pub used: Used,
+    /// What goes on by itself for them, the one that is due next first.
+    pub repeats: Arc<Vec<Repeat>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

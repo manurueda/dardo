@@ -146,7 +146,8 @@ impl Rules {
             Verb::Cancel { .. } => false,
             Verb::Point(..) | Verb::Draw(_) | Verb::Erase(_) | Verb::Clear | Verb::Report => false,
             Verb::Wait(_) | Verb::Inspect(_) => false,
-            Verb::Say(_) | Verb::Done(_) | Verb::Note(_) | Verb::Task(_) => false,
+            // Each of its turns is judged by itself.
+            Verb::Say(_) | Verb::Done(_) | Verb::Note(_) | Verb::Task(_) | Verb::Repeat(_) => false,
         }
     }
 }

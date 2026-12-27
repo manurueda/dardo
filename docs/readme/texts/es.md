@@ -6,10 +6,10 @@ Todos los textos del README y de sus imágenes. Cómo cambiarlos: [docs/readme/R
 Dardo
 
 ## top.headline
-Cómo usar tu Mac<br>con las dos manos en una taza de café
+Alternativa gratis a Skydive,<br>totalmente de código abierto y hecha en Rust
 
 ## top.subtitle
-Dile a tu Mac lo que tiene que hacer. Mira la pantalla, hace clic, escribe y comprueba que ha funcionado.
+Dardo es un agente para tu ordenador que controlas hablando.
 
 ## badge.tests
 Más de 4.400 pruebas, todas en verde
@@ -33,13 +33,10 @@ Escrito en Rust
 Licencia MIT
 
 ## top.film
-Dardo hace cuatro cosas que le han pedido de una vez. Salen en una lista arriba a la derecha de la pantalla, y lo que ya está hecho queda tachado
-
-## top.drawing
-Esto es un dibujo. El vídeo, en una sola toma y con reloj, viene después.
+Así se ve Dardo en un Mac. Las otras aplicaciones son inventadas. Después vendrá una grabación en una sola toma, con reloj.
 
 ## what.text
-Dardo es un agente de código abierto para tu ordenador al que le hablas. Te oye con un modelo de voz en tu propio Mac, y piensa con el plan de Claude o de ChatGPT que ya tienes, o con un modelo tuyo.
+Dardo te oye con un modelo de voz en tu propio Mac, y piensa con el plan de Claude o de ChatGPT que ya tienes, o con un modelo tuyo.
 
 Dardo empezó siendo [Freefall, de Walid Boulanouar](https://github.com/walidboulanouar/freefall), y es una reescritura independiente en Rust: un solo programa de 44 MB en lugar de una app en Swift con un programa en Python al lado. [En qué se diferencia]({root}DIFFERENCES.md).
 
@@ -148,6 +145,21 @@ Hace una cosa detrás de otra y las va tachando de una lista
 ## say.long.2.does
 Lee antes todos los pasos, y tacha cada uno cuando ha visto que ha salido bien
 
+## say.again
+Repetir
+
+## say.again.1
+«Cada 10 minutos, mira si ha escrito Ana»
+
+## say.again.1.does
+Mira él solo, y te avisa cuando ha escrito
+
+## say.again.2
+«Cada hora, dime que me levante»
+
+## say.again.2.does
+Te lo dice arriba en la pantalla, hasta que le digas que pare
+
 ## say.keep
 Guardar
 
@@ -170,7 +182,7 @@ Pagar
 «Paga la factura del agua»
 
 ## say.pay.1.does
-Va allí, te dice lo que cuesta y espera a que digas «sí, paga»
+Va allí, te dice lo que cuesta y espera a que digas «sí, confirma el pago»
 
 ## say.stop
 Parar
@@ -214,6 +226,9 @@ Copia el total al presupuesto
 ## list.three
 Envíaselo a Ana
 
+## list.step
+2 de 3
+
 ## sheet.name
 Presupuesto 2027
 
@@ -236,7 +251,7 @@ Viajes
 Fotos
 
 ## list.text
-Salen en una lista y se van tachando. Dile otra mientras trabaja y se añade a las demás. Si lo paras, con «sigue» lo retoma donde estaba.
+Una barra arriba en la pantalla dice por cuál va, y con un clic ves la lista entera. Dile otra mientras trabaja y se añade a las demás. Si lo paras, con «sigue» lo retoma donde estaba.
 
 ## write.title
 Tú hablas.<br>Él escribe.
@@ -329,7 +344,7 @@ Total
 Pagar
 
 ## pay.text
-Te dice lo que cuesta y a quién va, y espera. Solo paga si dices «sí, paga», porque un «sí» a secas podría ser para otra persona de la habitación. ¿Te sobra la pregunta? Activa **Pagar** en los ajustes, y lo que le hayas pedido comprar sale a los tres segundos. Si no sabe si un pago ha salido bien, pregunta antes de volver a pagar.
+Te dice lo que cuesta y a quién va, y espera. Solo paga si dices «sí, confirma el pago», porque un «sí» a secas podría ser para otra persona de la habitación. ¿Te sobra la pregunta? Activa **Pagar** en los ajustes, y lo que le hayas pedido comprar sale a los tres segundos. Si no sabe si un pago ha salido bien, pregunta antes de volver a pagar.
 
 ## word.title
 Basta una palabra.
@@ -804,7 +819,7 @@ Un texto en la pantalla puede engañar al agente que lo lee. No dejes a Dardo so
 
 - Hace lo que le pides sin volver a preguntar.
 - Lo que no has mencionado lo anuncia, y espera tres segundos. Di «cancela», haz clic en esa palabra o pulsa Esc.
-- **El dinero** espera a tu «sí, paga», todo lo que tardes en encontrar la tarjeta.
+- **El dinero** espera a tu «sí, confirma el pago», todo lo que tardes en encontrar la tarjeta.
 - **Los mensajes a tres personas o más** esperan un solo sí para todos, salvo que las hayas nombrado tú a todas. «A Teo no» cuenta en cualquier momento.
 - **«No soy un robot»** lo marcas tú. Dardo te enseña la casilla, te espera y sigue.
 - Tres interruptores dicen qué puede hacer sin preguntarte: **Enviar mensajes** está activado, y **Pagar** y **Escribir contraseñas**, no.

@@ -43,8 +43,9 @@ pub fn warm() {
         takes_off(said, "Ana");
     }
     AskedFor::in_words("write, to Ana: hello").sends_to(&["Ana".to_owned()]);
-    // What costs is looked at more closely.
+    // What costs is looked at more closely, and also whom a button lets in when nothing else is against it.
     judge("pay Ana 20 and order me some cookies", "hello", ["Message", "Order"]);
+    judge("ask me first\nlook for the tickets", "hello", ["Search", "Next"]);
     is_another_try("Order");
     asks_for_a_person(&Element {
         role: "AXCheckBox".to_owned(),

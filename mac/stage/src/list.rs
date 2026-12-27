@@ -18,6 +18,8 @@ pub(crate) enum Part {
     Done,
     /// It is the turn of this one.
     Now,
+    /// The same, and the agent goes on with it once they say yes.
+    Waits,
     /// The same, and its words say how far it is. Nobody has to hear of each
     /// step of that.
     Loads,
@@ -52,6 +54,12 @@ pub(crate) enum Sign {
     Check,
     Dart,
     Ring,
+    /// Nobody does it.
+    Dash,
+    /// It did not work.
+    Cross,
+    /// They have stopped it. No line of a list has this one.
+    Pause,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -60,6 +68,10 @@ pub(crate) enum Tone {
     Pale,
     /// Of what they asked for just now.
     New,
+    /// Of what waits for them.
+    Asks,
+    /// Of what did not work.
+    Wrong,
 }
 
 /// What of its words is stressed.
@@ -80,14 +92,16 @@ impl Part {
     /// All of them, a line for each: whatever is new looks as it says here.
     pub fn looks(self) -> Looks {
         use Bold::{All, Nothing, Said};
-        use Sign::{Check, Dart, Ring};
-        use Tone::{New, Pale, Plain};
+        use Sign::{Check, Cross, Dart, Dash, Ring};
+        use Tone::{Asks, New, Pale, Plain, Wrong};
         let (sign, sign_tone, tone, bold, is_crossed_off) = match self {
             Part::Done => (Check, Pale, Pale, Nothing, true),
             Part::Now | Part::Loads => (Dart, Plain, Plain, All, false),
+            Part::Waits => (Dart, Asks, Plain, All, false),
             Part::ToCome => (Ring, Pale, Plain, Nothing, false),
             Part::Added | Part::New => (Ring, New, New, Nothing, false),
-            Part::Skipped | Part::Failed => (Ring, Pale, Pale, Nothing, false),
+            Part::Skipped => (Dash, Pale, Pale, Nothing, false),
+            Part::Failed => (Cross, Wrong, Wrong, Nothing, false),
             Part::ToTry => (Ring, Pale, Plain, Said, false),
         };
         Looks {
@@ -105,6 +119,7 @@ impl Part {
         match self {
             Part::Done => Some(says.is_done),
             Part::Now | Part::Loads => Some(says.goes_on),
+            Part::Waits => Some(says.waits_for_you),
             Part::Added => Some(says.waits),
             Part::Skipped => Some(says.is_skipped),
             Part::Failed => Some(says.did_not_work),
@@ -120,6 +135,8 @@ pub(crate) struct Step<'a> {
     /// In the whole list, from 0. Not all of that is seen.
     pub place: usize,
     pub says: &'a str,
+    /// Why nobody did it. Empty: nobody has said it, or there is nothing to say.
+    pub why: &'a str,
     pub part: Part,
     /// How far it was before, and until when.
     pub was: Option<(Part, Instant)>,
@@ -170,14 +187,49 @@ pub(crate) struct List<'a> {
     pub closes: Touch,
 }
 
-impl List<'_> {
+impl<'a> List<'a> {
     pub fn says(&self) -> impl Iterator<Item = &str> {
         self.steps.iter().map(|step| step.says)
+    }
+
+    /// See [`is_from_right`].
+    pub fn is_from_right(&self) -> bool {
+        is_from_right(self.says())
+    }
+
+    /// No more lines than that, for the steps around the one that it is at: the last
+    /// line says then how many there are besides.
+    pub fn within(mut self, lines: usize) -> List<'a> {
+        let (all, says_more) = (self.steps.len(), usize::from(self.more > 0));
+        if all + says_more <= lines {
+            return self;
+        }
+        let at = self.steps.iter().position(|step| !step.part.is_over()).unwrap_or(all);
+        let most = lines.saturating_sub(1 + says_more);
+        let (places, left) = fold(all, most, |place| place.abs_diff(at));
+        self.steps = places.into_iter().map(|place| self.steps[place]).collect();
+        self.more += left;
+        self
     }
 
     pub fn is_short(&self) -> bool {
         self.kind == Kind::Short
     }
+}
+
+/// Whether most of them begin with a letter that is read from the right, as those of Arabic and
+/// Hebrew are. All that they are on is then the other way round.
+pub(crate) fn is_from_right<'a>(lines: impl Iterator<Item = &'a str>) -> bool {
+    let first = |line: &str| line.chars().find(|letter| letter.is_alphabetic());
+    let (mut right, mut all) = (0, 0);
+    for line in lines {
+        let first = first(line);
+        let is_so =
+            |letter| matches!(letter, '\u{590}'..='\u{8FF}' | '\u{FB1D}'..='\u{FDFF}' | '\u{FE70}'..='\u{FEFC}');
+        right += usize::from(first.is_some_and(is_so));
+        all += 1;
+    }
+    2 * right > all
 }
 
 /// Which lines of a list one sees, in their order, and how many there are besides.
@@ -219,5 +271,40 @@ mod tests {
             fold(12, 6, |place| usize::from(place != 11)),
             (vec![0, 1, 2, 3, 4, 11], 6)
         );
+    }
+
+    #[test]
+    fn no_more_of_it_is_seen_than_has_room() {
+        let list = |all: usize, done: usize, more: usize| List {
+            since: Instant::now(),
+            kind: Kind::Steps,
+            steps: (0..all)
+                .map(|place| Step {
+                    place,
+                    says: "Lock up",
+                    why: "",
+                    part: if place < done { Part::Done } else { Part::ToCome },
+                    was: None,
+                })
+                .collect(),
+            more,
+            changes: None,
+            is_going_on: true,
+            life: Life::open(Instant::now()),
+            closes: Touch::DismissPlan,
+        };
+        for (all, done, more, lines, seen) in [
+            (17, 8, 0, 17, (0..17, 0)),
+            (18, 8, 0, 17, (0..16, 2)),
+            (24, 23, 0, 11, (14..24, 14)),
+            // Of 30 it has 24, and a line for the others.
+            (24, 12, 6, 25, (0..24, 6)),
+            (24, 12, 6, 24, (1..23, 8)),
+        ] {
+            let list = list(all, done, more).within(lines);
+            let places: Vec<usize> = list.steps.iter().map(|step| step.place).collect();
+            assert_eq!((places, list.more), (seen.0.collect(), seen.1), "{all} in {lines}");
+            assert!(list.steps.len() + usize::from(list.more > 0) <= lines);
+        }
     }
 }

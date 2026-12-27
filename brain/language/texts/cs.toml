@@ -363,6 +363,8 @@ record_stopped = "macOS to zastavil: {says}"
 needs_accessibility = "Pro sdílení obrazovky povolte Zpřístupnění"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "Něco se ptá na heslo, a tak se Dardo na obrazovku nedívá. Chcete-li pokračovat, zavřete to, nebo řekněte „escape“."
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "Aplikace v popředí je zaneprázdněná a Dardo čeká: je v ní pole, které nemá nikdo vidět."
 # en: Screen paused: a password field is focused
 in_a_password_field = "Obrazovka pozastavena: kurzor je v poli pro heslo"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -1003,6 +1005,27 @@ close = "Zavřít seznam"
 # en: Show my list in the corner
 in_corner = "Zobrazit můj seznam v rohu"
 
+# en: {count} done
+several.one = "Hotovo: {count}"
+# en: {count} done
+several.few = "Hotovo: {count}"
+# en: {count} done
+several.other = "Hotovo: {count}"
+# en: Finished: {done} of {all} done
+over = "Konec: hotovo {done} z {all}"
+# en: Waits for your yes
+waits = "Čeká na vaše ano"
+# en: Waits for your answer
+asks = "Čeká na vaši odpověď"
+# en: Stopped: say “go on”
+stopped = "Zastaveno: řekněte „go on“"
+# en: There are no steps to see now
+no_steps = "Teď tu nejsou žádné kroky"
+# en: Write to {who}
+write_to = "Zpráva pro: {who}"
+# en: go on
+goes_on = "go on"
+
 [clock]
 # en: Today
 today = "Dnes"
@@ -1032,6 +1055,51 @@ friday.other = "do pátku {time}"
 saturday.other = "do soboty {time}"
 # en: until Sunday {time}
 sunday.other = "do neděle {time}"
+
+[repeats]
+# en: Looking
+looks = "Podívám se"
+# en: Doing it
+does = "Udělám to"
+# en: Telling you
+tells = "Dám vědět"
+# en: Looking now
+looking = "Dívám se"
+# en: Doing it now
+doing = "Dělám to"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "za {time}"
+# en: soon
+soon = "hned"
+# en: Every {time}: {what}
+each = "Každých {time}: {what}"
+
+# en: Every
+every = "Každých"
+# en: Until
+until = "Do"
+# en: it happens
+it_is_so = "splnění"
+# en: I stop it
+they_stop_it = "zastavení"
+# en: Now
+at_once = "Teď"
+# en: Stop
+stop = "Zastavit"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Zastaveno, protože se to pokaždé nepodaří: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Čas vypršel a nestalo se to: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "Na obrazovce to není vidět: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Čekalo to na váš souhlas: {what}"
+# en: Stopped: {what}
+stopped = "Zastaveno: {what}"
+# en: See it
+see = "Zobrazit"
 
 [asks]
 # en: Close this tab
@@ -1630,6 +1698,15 @@ marked_goes_on = "Probíhá"
 # en: Not done
 marked_not_done = "Nehotovo"
 
+# en: {count} step
+steps.one = "{count} krok"
+# en: {count} steps
+steps.few = "{count} kroky"
+# en: {count} steps
+steps.other = "{count} kroků"
+# en: waits for you
+waits_for_you = "čeká na vás"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Poslouchá, dokud ho neztlumíte. Váš hlas zůstává na tomto Macu."
@@ -1674,6 +1751,66 @@ today = "{number}, dnes"
 yesterday = "{number}, včera"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Show me the list"
+# en: Shows every step, and goes on working
+new.show_list.does = "Ukáže všechny kroky a pracuje dál"
+# en: During a long task
+new.show_list.first = "Během dlouhého úkolu"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "Najeďte na lištu: ukáže se seznam a Dardo počká"
+# en: The bar says who it writes to, not what
+better.to_whom = "Lišta říká, komu píše, ne co"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "Řekne vám, až napíše"
+# en: With her chat open
+new.every_so_often.first = "S otevřeným chatem"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "Než řeknete „stop“"
+# en: With anything you like
+new.remind_me.first = "S čímkoli chcete"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "Kroužek v řádku nabídek ukazuje, kdy to bude: klikněte na něj"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Využití Claude je teď stejné číslo, jaké ukazuje /usage"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Lišta nahoře ukazuje, u kterého kroku dlouhý úkol je"
+# en: Press that bar to see the whole list
+better.opens = "Klepnutím na lištu zobrazíte celý seznam"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Uložení karty nebo smazání uživatele už není platba"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Když si není jistý vaším „yes, pay“, zeptá se znovu"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Přihlašovací stránka už Dardo nezastaví"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Řekněte „save my birthday“ a zapamatuje si to"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "„Not to Ana, Theo or Ada“ vyškrtne ze seznamu všechny tři"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "Když už je možná zaplaceno, čeká na vaše „yes, pay“"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "Ani po návratu na panel nevidí Claude číslo platební karty"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "Neptá se na heslo, které už vyplnil prohlížeč"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "Skrývá hesla a karty na stránkách v dalších 29 jazycích"
+# en: A question and its buttons are always in one language
+better.one_language = "Otázka a její tlačítka jsou vždy ve stejném jazyce"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

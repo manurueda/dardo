@@ -117,7 +117,15 @@ mod pictures {
             }
         }
 
-        /// They have closed the card of the agent's steps.
+        fn begins(&mut self, what: &str, app: Option<&str>) {
+            self.stage.begins("r_1", what, app, self.start);
+        }
+
+        fn found(&mut self, what: &str, app: Option<&str>) {
+            self.stage.found("r_1", what, app, false, self.start);
+        }
+
+        /// They have closed the card of the agent's steps, or folded the list of a long request.
         fn closed(&mut self, parts: &[&str], done: usize) {
             self.stage.label(Label::Working, self.start);
             self.plan_at(parts, done, 0);
@@ -497,8 +505,9 @@ mod pictures {
     ];
 
     /// What the agent goes through.
-    const LISTS: [Story; 21] = [
+    const LISTS: [Story; 22] = [
         ("list", 1000, &|world| world.plan(&PARTS, 1, TextSize::Standard)),
+        ("list-folded", 1000, &|world| world.closed(&PARTS, 1)),
         ("list-begins", 1000, &|world| world.plan(&PARTS, 0, TextSize::Standard)),
         ("list-done", 1000, &|world| world.plan(&PARTS, 3, TextSize::Standard)),
         ("list-one", 1000, &|world| {
@@ -646,9 +655,9 @@ mod pictures {
         }),
         ("small-steps", 1000, &|world| {
             world.theirs(&TO_DO, &TO_DO, TextSize::Standard);
-            world.closed(&LONG_PARTS, 1);
+            world.closed(&COURT, 1);
         }),
-        ("small-steps-alone", 1000, &|world| world.closed(&LONG_PARTS, 4)),
+        ("small-steps-alone", 1000, &|world| world.closed(&COURT, 0)),
     ];
     const TO_DO: [&str; 4] = [
         "Comprar leche",
@@ -670,6 +679,36 @@ mod pictures {
         "Comprar los billetes de tren",
         "Pedir cita para el DNI",
     ];
+    /// What goes on by itself, as it begins and once it has found something.
+    const AGAIN: [Story; 9] = [
+        ("again", 1000, &|world| world.begins(WHETHER, Some("Messages"))),
+        ("again-no-app", 1000, &|world| {
+            world.begins("Every 30 min: get up", None)
+        }),
+        ("again-goes", 2790, &|world| {
+            world.stage.goes_on_at(Some(Point::new(430.0, 12.0)));
+            world.begins(WHETHER, Some("Messages"));
+        }),
+        ("again-found", 1000, &|world| {
+            world.found("Ada has written", Some("Messages"))
+        }),
+        ("again-found-no-app", 1000, &|world| world.found("Get up", None)),
+        ("again-found-long", 1000, &|world| {
+            world.found("Ada has written, and asks whether Thursday is fine", Some("Messages"))
+        }),
+        ("again-found-largest", 1000, &|world| {
+            world.read_in(TextSize::ExtraLarge);
+            world.found("Ada has written", Some("Messages"));
+        }),
+        ("again-found-from-right", 1000, &|world| {
+            world.found("كتبت Ada", Some("Messages"))
+        }),
+        ("again-found-under-the-bar", 1000, &|world| {
+            world.plan(&LONG_PARTS, 4, TextSize::Standard);
+            world.found("Ada has written", Some("Messages"));
+        }),
+    ];
+    const WHETHER: &str = "Every 10 min: see whether Ada has written";
     const COPIED: [Story; 2] = [
         ("copied", 1000, &|world| world.copied()),
         ("copied-list", 1000, &|world| {
@@ -978,7 +1017,8 @@ mod pictures {
         ];
         let list = [asks.empty_trash, asks.send_mail, asks.delete_selected, asks.buy_it];
         let theirs = |world: &mut World| world.stage.to_do(&list.map(String::from), world.start);
-        let cards: [Story; 7] = [
+        let cards: [Story; 8] = [
+            ("found", 1000, &|world| world.found(asks.send_mail, Some("Mail"))),
             ("new", 1000, &|world| {
                 let new = &texts.whats_new;
                 let tries = [
@@ -1019,9 +1059,10 @@ mod pictures {
                 world.plan_at(&[&list[..], &["+Ana"]].concat(), 1, 0);
             }),
             ("small", 1000, &theirs),
+            // Only what is short is ever small.
             ("small-steps", 1000, &|world| {
                 theirs(world);
-                world.closed(&list, 1);
+                world.closed(&[list[0], list[1], "+Ana"], 1);
             }),
         ];
         let ending = format!("-{}", language.code());
@@ -1090,6 +1131,8 @@ mod pictures {
         }
         let tall = Rect::new(0.0, 0.0, AREA.w, TALL);
         let large = LARGE_AREA;
+        // The bar takes some of the room.
+        let lists = Rect::new(0.0, 0.0, large.w, large.h + 48.0);
         let read = |stories, area| Scenes {
             pointer: READ,
             ..drawn(stories, area)
@@ -1137,8 +1180,12 @@ mod pictures {
             pointed(&LARGE, large),
             read(&FAILED, tall),
             pointed(&FAILED, tall),
-            read(&LISTS, large),
-            pointed(&LISTS, large),
+            read(&LISTS, lists),
+            Scenes {
+                // On what hangs from the bar.
+                pointer: Point::new(300.0, 108.0),
+                ..pointed(&LISTS, lists)
+            },
             read(&WAITS, tall),
             pointed(&WAITS, tall),
             read(&THEIRS, large),
@@ -1148,7 +1195,8 @@ mod pictures {
                 pointer: Point::new(600.0, 528.0),
                 ..pointed(&SMALL, large)
             },
-            read(&crossed, Rect::new(0.0, 0.0, 440.0, 170.0)),
+            read(&AGAIN, large),
+            read(&crossed, Rect::new(0.0, 0.0, 440.0, 220.0)),
             Scenes {
                 scrolled: 90.0,
                 ..pointed(&SCROLLED[..1], tall)

@@ -358,6 +358,8 @@ record_stopped = "macOS এটি থামিয়ে দিয়েছে: {
 needs_accessibility = "স্ক্রিন শেয়ার করতে Accessibility-র অনুমতি দিন"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "কিছু একটা পাসওয়ার্ড চাইছে, তাই Dardo স্ক্রিন দেখছে না। এগিয়ে যেতে সেটি বন্ধ করুন, অথবা “escape” বলুন।"
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "সামনের অ্যাপটি ব্যস্ত, তাই Dardo অপেক্ষা করছে: এতে এমন একটি ফিল্ড আছে যা কারও দেখার কথা নয়।"
 # en: Screen paused: a password field is focused
 in_a_password_field = "স্ক্রিন দেখা থেমে আছে: আপনি একটি পাসওয়ার্ড ফিল্ডে আছেন"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -990,6 +992,25 @@ close = "লিস্ট বন্ধ করুন"
 # en: Show my list in the corner
 in_corner = "আমার লিস্ট এক কোণে দেখান"
 
+# en: {count} done
+several.one = "{count}টি হয়েছে"
+# en: {count} done
+several.other = "{count}টি হয়েছে"
+# en: Finished: {done} of {all} done
+over = "শেষ: {all}টির মধ্যে {done}টি হয়েছে"
+# en: Waits for your yes
+waits = "আপনার হ্যাঁ-এর অপেক্ষায়"
+# en: Waits for your answer
+asks = "আপনার উত্তরের অপেক্ষায়"
+# en: Stopped: say “go on”
+stopped = "থেমে আছে: “go on” বলুন"
+# en: There are no steps to see now
+no_steps = "এখন দেখার মতো কোনো ধাপ নেই"
+# en: Write to {who}
+write_to = "{who}-এর জন্য মেসেজ"
+# en: go on
+goes_on = "go on"
+
 [clock]
 # en: Today
 today = "আজ"
@@ -1019,6 +1040,51 @@ friday.other = "শুক্রবার {time} পর্যন্ত"
 saturday.other = "শনিবার {time} পর্যন্ত"
 # en: until Sunday {time}
 sunday.other = "রবিবার {time} পর্যন্ত"
+
+[repeats]
+# en: Looking
+looks = "দেখব"
+# en: Doing it
+does = "করব"
+# en: Telling you
+tells = "জানাব"
+# en: Looking now
+looking = "দেখছি"
+# en: Doing it now
+doing = "করছি"
+# en: {what} {when}
+says = "{when} {what}"
+# en: in {time}
+in_time = "{time} পরে"
+# en: soon
+soon = "একটু পরেই"
+# en: Every {time}: {what}
+each = "প্রতি {time}: {what}"
+
+# en: Every
+every = "প্রতি"
+# en: Until
+until = "শেষ"
+# en: it happens
+it_is_so = "ঘটলে"
+# en: I stop it
+they_stop_it = "আমি থামালে"
+# en: Now
+at_once = "এখনই"
+# en: Stop
+stop = "থামান"
+# en: Stopped, because it fails each time: {what}
+in_vain = "থামানো হয়েছে, কারণ প্রতিবারই ব্যর্থ হচ্ছে: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "সময় শেষ, কিন্তু তা ঘটেনি: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "এটা স্ক্রিনে দেখা যাচ্ছে না: {what}"
+# en: It waited for your yes: {what}
+no_yes = "এটা আপনার সম্মতির অপেক্ষায় ছিল: {what}"
+# en: Stopped: {what}
+stopped = "থামানো হয়েছে: {what}"
+# en: See it
+see = "দেখুন"
 
 [asks]
 # en: Close this tab
@@ -1595,6 +1661,13 @@ marked_goes_on = "চলছে"
 # en: Not done
 marked_not_done = "হয়নি"
 
+# en: {count} step
+steps.one = "{count}টি ধাপ"
+# en: {count} steps
+steps.other = "{count}টি ধাপ"
+# en: waits for you
+waits_for_you = "আপনার অপেক্ষায়"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "আপনি মিউট না করা পর্যন্ত এটি শোনে। আপনার ভয়েস এই Mac-এই থাকে।"
@@ -1639,6 +1712,66 @@ today = "{number}, আজ"
 yesterday = "{number}, গতকাল"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Show me the list"
+# en: Shows every step, and goes on working
+new.show_list.does = "সব ধাপ দেখায়, কাজ চলতেই থাকে"
+# en: During a long task
+new.show_list.first = "দীর্ঘ কাজের সময়"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "বারে পয়েন্টার রাখুন: লিস্ট খোলে, Dardo অপেক্ষা করে"
+# en: The bar says who it writes to, not what
+better.to_whom = "বার বলে কাকে লিখছে, কী লিখছে তা নয়"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "তিনি লিখলেই জানায়"
+# en: With her chat open
+new.every_so_often.first = "তাঁর চ্যাট খোলা থাকলে"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "“stop” না বলা পর্যন্ত"
+# en: With anything you like
+new.remind_me.first = "যা চান তা দিয়ে"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "মেনু বারে একটি রিং দেখায় কখন হবে: তাতে ক্লিক করুন"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Claude ব্যবহারের সংখ্যা এখন /usage-এর সংখ্যার সমান"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "দীর্ঘ কাজ কোন ধাপে আছে তা উপরের বারে দেখা যায়"
+# en: Press that bar to see the whole list
+better.opens = "পুরো লিস্ট দেখতে বারে চাপ দিন"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "কার্ড সেভ করা বা ইউজার মোছা আর পেমেন্ট ধরা হয় না"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "“yes, pay” বলেছেন কি না নিশ্চিত না হলে আবার জিজ্ঞেস করে"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "সাইন-ইনের পেজে Dardo আর আটকে থাকে না"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "“Save my birthday” বলুন, আর সে মনে রাখে"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "“Not to Ana, Theo or Ada” বললে তিনজনই লিস্ট থেকে বাদ যায়"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "পেমেন্ট হয়তো হয়ে গেছে, তখন “yes, pay” বলার অপেক্ষায় থাকে"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "কোনো ট্যাবে ফিরে এলেও Claude কার্ডের নম্বর দেখতে পায় না"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "ব্রাউজার যে পাসওয়ার্ড বসিয়ে দিয়েছে, তা আর চায় না"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "আরও 29টি ভাষার পেজে পাসওয়ার্ড ও কার্ড ঢেকে রাখে"
+# en: A question and its buttons are always in one language
+better.one_language = "প্রশ্ন ও তার বাটন সবসময় একই ভাষায় থাকে"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

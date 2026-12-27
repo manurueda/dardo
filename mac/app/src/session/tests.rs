@@ -17,6 +17,7 @@ use dardo_protocol::{NackScope, NotDone, Payment, Say};
 use dardo_system::testing::{FakeDesk, FakeElement};
 use dardo_system::{Attribute, Display, Element as _, Handle, OwnWindows, Point, Process};
 use serde_json::{Value, json};
+use tokio::sync::oneshot;
 use tokio::task::yield_now;
 use tokio::time::timeout;
 
@@ -40,6 +41,8 @@ struct World {
     workspace: FakeWorkspace,
     busy: Rc<Cell<bool>>,
     stops: Rc<Cell<Stops>>,
+    /// Somebody else looks at the app, and has this picture of it once it is there.
+    alone: Rc<RefCell<Option<oneshot::Receiver<Vec<u8>>>>>,
     work: Job<()>,
 }
 
@@ -78,6 +81,7 @@ impl World {
         };
         let (app, brain) = Connection::pair();
         let (busy, stops) = (Rc::new(Cell::new(false)), Rc::<Cell<Stops>>::default());
+        let alone = Rc::<RefCell<Option<oneshot::Receiver<Vec<u8>>>>>::default();
         let devices = Devices {
             desk: desk.clone(),
             hands: hands.clone(),
@@ -86,6 +90,14 @@ impl World {
                 move |now| {
                     busy.set(now != Stops::Nothing);
                     stops.set(now);
+                }
+            }),
+            looks: Box::new({
+                let alone = alone.clone();
+                move |app| {
+                    assert_eq!(app, "Chat");
+                    let picture = alone.take();
+                    Box::pin(async move { picture?.await.ok() })
                 }
             }),
         };
@@ -107,6 +119,7 @@ impl World {
             workspace,
             busy,
             stops,
+            alone,
             work,
         }
     }
@@ -1212,6 +1225,46 @@ async fn the_brain_learns_which_app_a_name_would_open() {
         }
         assert!(world.workspace.opened().is_empty() && !world.hands.work().is_acting());
     }
+}
+
+/// That one may be behind others, and it takes a second.
+#[tokio::test(flavor = "local")]
+async fn the_brain_sees_an_app_by_itself_unless_it_works_in_another_alone() {
+    for only_app in [None, Some("Editor".to_string())] {
+        let sees = only_app.is_none();
+        let mut world = World::new(|settings| settings.only_app = only_app);
+        world
+            .workspace
+            .knows("chat", Place::App("/Applications/Chat.app".into()));
+        let (shows, picture) = oneshot::channel();
+        world.alone.replace(Some(picture));
+        world.says(ev::AX_QUERY, json!({"query_id": "ax_1", "looks": "chat"}));
+        if sees {
+            // What else it asks does not wait for that.
+            world.says(ev::AX_QUERY, json!({"query_id": "ax_2", "opens": "chat"}));
+            let found = world.found().await;
+            assert_eq!((&*found.query_id, found.elements.len()), ("ax_2", 1));
+            shows.send(b"a picture".to_vec()).unwrap();
+        }
+        let found = world.found().await;
+        let picture = sees.then(|| BASE64_STANDARD.encode("a picture"));
+        assert_eq!((&*found.query_id, found.picture), ("ax_1", picture));
+        // It shows no window, or there is no app of that name.
+        for name in ["chat", "Roma"] {
+            world.says(ev::AX_QUERY, json!({"query_id": name, "looks": name}));
+            let found = world.found().await;
+            assert_eq!((&*found.query_id, found.picture), (name, None));
+        }
+    }
+}
+
+#[tokio::test(flavor = "local")]
+async fn the_brain_learns_that_they_type_or_click_just_now() {
+    let mut world = World::new(|_| {});
+    assert_eq!(world.state(|_| true).await.acts, None);
+    world.desk.touch();
+    assert_eq!(world.state(|state| state.acts.is_some()).await.acts, Some(true));
+    world.state(|state| state.acts.is_none()).await;
 }
 
 #[tokio::test(flavor = "local")]

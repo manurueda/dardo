@@ -1,5 +1,6 @@
 //! What the user wants, from the windows of the app.
 
+use dardo_protocol::brain::RepeatChange;
 use dardo_providers::{Pick, Provider};
 use dardo_system::Point;
 
@@ -50,6 +51,10 @@ pub enum Wish {
     DeleteRecordings,
     /// What they talk with on this Mac, or why it does not work.
     TalkKeys(Result<TalkKey, String>),
+    /// Something that goes on by itself is to go on in another way, or no longer.
+    Repeat(RepeatChange),
+    /// Where the ring of what goes on by itself is in the menu bar: its middle. `None`: nobody can see one.
+    Ring(Option<Point>),
     /// Where its icon is, to [`View::seeks_icon`](crate::View::seeks_icon).
     /// `None`: the menu bar has no room for it.
     Icon(Option<Point>),

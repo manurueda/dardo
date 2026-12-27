@@ -17,6 +17,7 @@ use dardo_text::tongue::Tongue;
 use tokio::task::spawn_local;
 
 use super::board::Ending;
+use super::client::Silence;
 use super::trace::Trace;
 use super::workplace::Workplace;
 
@@ -64,7 +65,7 @@ impl Lesson {
             let question = (change_it(&before, texts), tongue);
             let reply = place
                 .client
-                .asks(None, question, false, None, Effects::new(), pending());
+                .asks(None, question, Silence::No, None, Effects::new(), pending());
             if !unless(turn.stopped(), reply).await.is_ok_and(|reply| reply.is_a_yes()) {
                 return Ordered::Nothing;
             }

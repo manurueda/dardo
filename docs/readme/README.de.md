@@ -4,9 +4,9 @@
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/de/logo-dark.webp"><img src="../../assets/readme/de/logo-light.webp" alt="Dardo" width="256"></picture></p>
 
-<h1 align="center">So bedienst du deinen Mac<br>mit beiden Händen an der Kaffeetasse</h1>
+<h1 align="center">Kostenlose Alternative zu Skydive,<br>komplett Open Source, in Rust geschrieben</h1>
 
-<p align="center">Sag deinem Mac, was er tun soll. Er schaut auf den Bildschirm, klickt, tippt und prüft, ob es geklappt hat.</p>
+<p align="center">Dardo ist ein Agent für deinen Computer, den du per Sprache steuerst.</p>
 
 <p align="center">
   <a href="../../docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-4%2C400%2B%20passing-2ea44f" alt="Mehr als 4.400 Tests, alle bestanden"></a>
@@ -19,17 +19,11 @@
   <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/list-dark.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="../../assets/list-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/list-dark.webp">
-    <img src="../../assets/list-light.webp" alt="Dardo erledigt vier Dinge, um die er in einem Atemzug gebeten wurde. Sie stehen als Liste oben rechts auf dem Bildschirm, und was erledigt ist, wird durchgestrichen" width="830">
-  </picture>
-  <br><sub>Das ist eine Zeichnung. Der Film, ohne Schnitt und mit laufender Uhr, kommt als Nächstes.</sub>
-</p>
+https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
-Dardo ist ein Open-Source-Agent für deinen Computer, mit dem du redest. Er hört dich über eine Spracherkennung, die auf deinem eigenen Mac läuft, und er denkt mit dem Claude- oder ChatGPT-Abo, das du schon hast, oder mit deinem eigenen Modell.
+<p align="center"><sub>So sieht Dardo auf einem Mac aus. Die anderen Apps sind erfunden. Eine Aufnahme ohne Schnitt, mit laufender Uhr, kommt als Nächstes.</sub></p>
+
+Dardo hört dich über eine Spracherkennung, die auf deinem eigenen Mac läuft, und er denkt mit dem Claude- oder ChatGPT-Abo, das du schon hast, oder mit deinem eigenen Modell.
 
 Angefangen hat Dardo als [Freefall von Walid Boulanouar](https://github.com/walidboulanouar/freefall), und er ist eine unabhängige Neufassung davon in Rust: ein einziges Programm mit 44 MB statt einer Swift-App mit einem Python-Programm daneben. [Was anders ist](../../DIFFERENCES.md) (auf Englisch).
 
@@ -51,6 +45,8 @@ Angefangen hat Dardo als [Freefall von Walid Boulanouar](https://github.com/wali
 <tr><td>„Zeig mir, wo die Uhr ist“</td><td>Zeigt darauf und klickt nichts an</td></tr>
 <tr><td rowspan="2">📋 <b>Lange Aufgaben</b></td><td>„Such einen Zug, trag ihn in meinen Kalender ein und sag Marta Bescheid“</td><td>Macht eins nach dem anderen und hakt es auf einer Liste ab</td></tr>
 <tr><td>„Mach, was auf dieser Seite steht“</td><td>Liest zuerst alle Schritte und hakt jeden ab, sobald er sieht, dass es geklappt hat</td></tr>
+<tr><td rowspan="2">🔁 <b>Wiederholen</b></td><td>„Schau alle 10 Minuten, ob Ana geschrieben hat“</td><td>Schaut von allein nach und sagt dir Bescheid, sobald sie geschrieben hat</td></tr>
+<tr><td>„Sag mir jede Stunde, dass ich aufstehen soll“</td><td>Sagt es dir oben auf dem Bildschirm, bis du „Stopp“ sagst</td></tr>
 <tr><td rowspan="2">📌 <b>Merken</b></td><td>„Setz Milch auf meine Liste“</td><td>Schreibt es auf. Deine Liste bleibt klein in einer Ecke des Bildschirms</td></tr>
 <tr><td>„Merk dir, dass ich Safari benutze“</td><td>Richtet sich von da an danach</td></tr>
 <tr><td>💳 <b>Bezahlen</b></td><td>„Bezahl die Wasserrechnung“</td><td>Geht hin, sagt dir, was es kostet, und wartet auf dein „ja, bezahlen“</td></tr>
@@ -70,9 +66,9 @@ Das hier bekommst du.
 
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/de/list-dark.webp"><img src="../../assets/readme/de/list-light.webp" alt="Drei Wünsche auf einmal. Dardo erfüllt alle drei." width="830"></picture>
+<picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/readme/de/list-dark.webp"><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/de/list-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/de/list-dark-moves.webp"><img src="../../assets/readme/de/list-light-moves.webp" alt="Drei Wünsche auf einmal. Dardo erfüllt alle drei." width="830"></picture>
 
-Sie erscheinen als Liste und werden abgehakt. Sag noch etwas, während Dardo arbeitet, und es kommt dazu. Stoppst du ihn, genügt „weiter“, und er macht da weiter, wo er war.
+Eine Leiste oben am Bildschirm zeigt, was gerade dran ist, und ein Klick darauf die ganze Liste. Sag noch etwas, während Dardo arbeitet, und es kommt dazu. Stoppst du ihn, genügt „weiter“, und er macht da weiter, wo er war.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/de/write-dark.webp"><img src="../../assets/readme/de/write-light.webp" alt="Du redest. Dardo tippt." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/de/mouse-dark.webp"><img src="../../assets/readme/de/mouse-light.webp" alt="Dardo arbeitet. Du behältst die Maus." width="410"></picture>
 

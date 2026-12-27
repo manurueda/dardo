@@ -285,7 +285,7 @@ mod tests {
             ),
         ] {
             let why = format!("The model gave no answer: OpenAI: {word}");
-            assert_eq!(error(events(&[event.clone()])).await, why);
+            assert_eq!(error(events(std::slice::from_ref(&event))).await, why);
             assert_eq!(comes_of("openai:m", KEY, event).await, (Ending::Refused, 1), "{word}");
         }
     }

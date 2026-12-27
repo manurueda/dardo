@@ -331,7 +331,7 @@ impl Talk {
         self.hush();
         // First its own calls: the desk waits until nothing acts.
         self.calls.stop();
-        self.desk.stop().await;
+        self.desk.stop(false).await;
     }
 }
 

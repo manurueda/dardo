@@ -6,10 +6,10 @@ Tous les textes du README et de ses images. Pour les modifier : [docs/readme/R
 Dardo
 
 ## top.headline
-Comment piloter votre Mac<br>les deux mains autour d’une tasse de café
+Alternative gratuite à Skydive,<br>entièrement open source, écrite en Rust
 
 ## top.subtitle
-Dites à votre Mac ce qu’il doit faire. Il regarde l’écran, clique, écrit et vérifie que ça a marché.
+Dardo est un agent pour votre ordinateur, que vous dirigez à la voix.
 
 ## badge.tests
 Plus de 4 400 tests, tous au vert
@@ -33,13 +33,10 @@ Authentifié par Apple
 Licence MIT
 
 ## top.film
-Dardo fait quatre choses qu’on lui a demandées d’une traite. Elles forment une liste en haut à droite de l’écran, et ce qui est fait est rayé
-
-## top.drawing
-Ceci est un dessin. Le film, en une seule prise et avec une horloge, viendra ensuite.
+Voilà à quoi ressemble Dardo sur un Mac. Les autres applications sont inventées. Un enregistrement en une seule prise, avec une horloge, viendra ensuite.
 
 ## what.text
-Dardo est un agent open source pour votre ordinateur, que vous dirigez à la voix. Il vous entend avec un modèle de reconnaissance vocale, sur votre propre Mac, et il réfléchit avec l’abonnement Claude ou ChatGPT que vous avez déjà, ou avec un modèle à vous.
+Dardo vous entend avec un modèle de reconnaissance vocale, sur votre propre Mac, et il réfléchit avec l’abonnement Claude ou ChatGPT que vous avez déjà, ou avec un modèle à vous.
 
 Dardo est né de [Freefall, de Walid Boulanouar](https://github.com/walidboulanouar/freefall). C’en est une réécriture indépendante en Rust : un seul programme de 44 Mo, à la place d’une app Swift accompagnée d’un programme Python. [Ce qui change]({root}DIFFERENCES.md) (en anglais).
 
@@ -148,6 +145,21 @@ Fait les choses l’une après l’autre, et les raye d’une liste
 ## say.long.2.does
 Lit d’abord toutes les étapes, et raye chacune dès qu’il a vu que ça a marché
 
+## say.again
+Répéter
+
+## say.again.1
+« Toutes les 10 minutes, regarde si Ana a écrit »
+
+## say.again.1.does
+Regarde tout seul, et vous prévient dès qu’elle a écrit
+
+## say.again.2
+« Toutes les heures, dis-moi de me lever »
+
+## say.again.2.does
+Vous le dit en haut de l’écran, jusqu’à ce que vous disiez d’arrêter
+
 ## say.keep
 Retenir
 
@@ -214,6 +226,9 @@ Copier le total dans le budget
 ## list.three
 L’envoyer à Ana
 
+## list.step
+2 sur 3
+
 ## sheet.name
 Budget 2027
 
@@ -236,7 +251,7 @@ Déplacements
 Photos
 
 ## list.text
-Elles apparaissent dans une liste, où elles sont rayées une à une. Demandez-en une autre pendant qu’il travaille, et elle s’ajoute aux autres. Si vous l’arrêtez, dites « continue », et il reprend là où il en était.
+En haut de l’écran, une barre dit laquelle est en cours, et un clic dessus montre toute la liste. Demandez-en une autre pendant qu’il travaille, et elle s’ajoute aux autres. Si vous l’arrêtez, dites « continue », et il reprend là où il en était.
 
 ## write.title
 Vous parlez.<br>Il écrit.

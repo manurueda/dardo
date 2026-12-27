@@ -358,6 +358,8 @@ record_stopped = "macOS lopetti näytön tallennuksen: {says}"
 needs_accessibility = "Salli Käyttöapu, jotta Dardo näkee näytön"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "Jokin kysyy salasanaa, joten Dardo ei katso näyttöä. Jatka sulkemalla se tai sanomalla ”escape”."
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "Etualalla oleva appi ei juuri nyt vastaa, ja Dardo odottaa: siinä on kenttä, jota kukaan ei saa nähdä."
 # en: Screen paused: a password field is focused
 in_a_password_field = "Näyttö on tauolla: kohdistin on salasanakentässä"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -990,6 +992,25 @@ close = "Sulje lista"
 # en: Show my list in the corner
 in_corner = "Näytä listani näytön kulmassa"
 
+# en: {count} done
+several.one = "{count} valmis"
+# en: {count} done
+several.other = "{count} valmis"
+# en: Finished: {done} of {all} done
+over = "Loppu: {done}/{all} valmiina"
+# en: Waits for your yes
+waits = "Odottaa lupaasi"
+# en: Waits for your answer
+asks = "Odottaa vastaustasi"
+# en: Stopped: say “go on”
+stopped = "Pysäytetty: sano ”go on”"
+# en: There are no steps to see now
+no_steps = "Nyt ei ole vaiheita näytettäväksi"
+# en: Write to {who}
+write_to = "Viesti: {who}"
+# en: go on
+goes_on = "go on"
+
 [clock]
 # en: Today
 today = "Tänään"
@@ -1019,6 +1040,51 @@ friday.other = "perjantaihin klo {time} asti"
 saturday.other = "lauantaihin klo {time} asti"
 # en: until Sunday {time}
 sunday.other = "sunnuntaihin klo {time} asti"
+
+[repeats]
+# en: Looking
+looks = "Katson"
+# en: Doing it
+does = "Teen sen"
+# en: Telling you
+tells = "Kerron"
+# en: Looking now
+looking = "Katson nyt"
+# en: Doing it now
+doing = "Teen sitä nyt"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "{time} päästä"
+# en: soon
+soon = "kohta"
+# en: Every {time}: {what}
+each = "{time} välein: {what}"
+
+# en: Every
+every = "Väli"
+# en: Until
+until = "Loppuu"
+# en: it happens
+it_is_so = "kun se tapahtuu"
+# en: I stop it
+they_stop_it = "kun pysäytän"
+# en: Now
+at_once = "Nyt"
+# en: Stop
+stop = "Pysäytä"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Pysäytetty, koska se epäonnistuu joka kerta: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Aika loppui, eikä sitä tapahtunut: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "Ei näy näytöllä: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Odotti lupaasi: {what}"
+# en: Stopped: {what}
+stopped = "Pysäytetty: {what}"
+# en: See it
+see = "Näytä"
 
 [asks]
 # en: Close this tab
@@ -1595,6 +1661,13 @@ marked_goes_on = "Meneillään"
 # en: Not done
 marked_not_done = "Tekemättä"
 
+# en: {count} step
+steps.one = "{count} vaihe"
+# en: {count} steps
+steps.other = "{count} vaihetta"
+# en: waits for you
+waits_for_you = "odottaa sinua"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Dardo kuuntelee, kunnes mykistät sen. Äänesi pysyy tässä Macissa."
@@ -1639,6 +1712,66 @@ today = "{number}, tänään"
 yesterday = "{number}, eilen"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Show me the list"
+# en: Shows every step, and goes on working
+new.show_list.does = "Näyttää kaikki vaiheet ja jatkaa työtä"
+# en: During a long task
+new.show_list.first = "Pitkän tehtävän aikana"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "Vie osoitin palkin päälle: lista aukeaa ja Dardo odottaa"
+# en: The bar says who it writes to, not what
+better.to_whom = "Palkki kertoo, kenelle se kirjoittaa, ei mitä"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "Kertoo, kun on"
+# en: With her chat open
+new.every_so_often.first = "Kun keskustelu on auki"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "Kunnes sanot ”stop”"
+# en: With anything you like
+new.remind_me.first = "Millä asialla tahansa"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "Rengas valikkorivillä näyttää, milloin: klikkaa sitä"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Claude-käyttösi on nyt sama luku kuin /usage näyttää"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Yläreunan palkki näyttää, missä pitkä tehtävä on menossa"
+# en: Press that bar to see the whole list
+better.opens = "Paina palkkia, niin näet koko listan"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Kortin tallennus tai käyttäjän poisto ei enää ole maksu"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Jos se ei ole varma sanoistasi ”yes, pay”, se kysyy taas"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Kirjautumissivu ei enää pysäytä Dardoa"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Sano ”save my birthday”, niin se muistaa sen"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "”Not to Ana, Theo or Ada” poistaa kaikki kolme listalta"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "Jos maksu on ehkä jo mennyt, se odottaa sanojasi ”yes, pay”"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "Kun palaat välilehdelle, Claude ei näe kortin numeroa"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "Ei kysy salasanaa, jonka selain on jo täyttänyt"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "Peittää salasanat ja kortit 29 uuden kielen sivuilla"
+# en: A question and its buttons are always in one language
+better.one_language = "Kysymys ja sen painikkeet ovat aina samalla kielellä"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

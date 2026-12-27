@@ -59,18 +59,25 @@ name `theirs`. It goes with the card.
 For a request with several parts the brain sends a list of them (`plan.updated`),
 and sends it again each time one more is done or something was added. Show it
 while the agent works, and for a while when it leaves off with a part undone: that
-may wait for the user's word. An empty list takes it away. An app that has no place
-for it leaves it out.
+may wait for the user's word. An empty list takes it away. When the user stops the
+agent the list stays, and the brain says nothing of it: "go on" is about that one. When
+they stopped it with their mouse only to look at the list, `input.go_on` says so for them
+once they have looked. The
+`title` says in a few words what all of it is about. An app that has no place for
+the list leaves it out. When the user says that they want to see all of it, or no longer,
+`plan.show` comes: the agent goes on meanwhile, and wants no answer.
 What the user asked for while the agent was at something else is `added`: show that it
 waits. A shorter request has no list until then, so those parts are all there is to
 show of it.
 No part leaves the list while the work goes on, up to 40 of them, so each keeps its
 number: the one before its words in a written procedure, else its place among those that
 are not `added`. Those that nobody does are `skipped` and those that did not work are
-`failed`, each with why: show them as neither done nor open. With `waits` the next one
-needs a word of the user. While none is done, that can be a yes to all of them, as to a
-list of messages, and the question says only how many there are: every app shows that
-list, also one that leaves out the others. It has twelve parts at most.
+`failed`, each with why: show them as neither done nor open. One that is a message for
+somebody is in `to`, with the name of who gets it: where there is no room for the
+message, say only that. With `waits` the next one needs a word of the user. While none
+is done, that can be a yes to all of them, as to a list of messages, and the question
+says only how many there are: every app shows that list, also one that leaves out the
+others. It has twelve parts at most.
 
 When something that the user asked for did not work, the `error` that ends it has
 a list, `tried`: what the agent did for it, each with what came of it. Show its
@@ -171,6 +178,19 @@ a place on the screen once they are over: what was said to somebody else
 with an empty `did`), because the next one has the words of both. What another
 program asked for comes in the same way, with the name of that program in `who`.
 Show the name with the words: they are not the user's.
+
+An app that shows what is done again and again says `repeats` in its `capabilities`.
+It hears of all of them in `repeats.now`, each with the time of its next turn: count
+down to that by yourself. While a turn goes on it is `busy`. Once what one looks for
+is so, or one has something to say, `repeat.found` comes: show it until the user has
+seen it, and with `again` only for a while, since it says so anew the next time. What
+they change with the mouse goes back in `repeat.change`.
+
+An app that can show another app by itself, also behind the windows of others, says
+`ax.looks`. A look at that app then takes nothing away from what the user is at: the
+brain asks for its picture with `looks`, and nothing comes to the front. While they
+type or click, the app says so with `acts` in `client.state`, and whatever would act by
+itself waits until they rest their hands.
 
 A line that `sends` is a Return or a click that sends what is written. An app that
 can read the field looks whether the text has left it, for 0.7 s at most, or for 5 s

@@ -12,6 +12,7 @@ use dardo_protocol::brain::{DrawEvent, PlanUpdated, StepState};
 use dardo_system::Point;
 use tokio::sync::watch;
 
+use crate::again::{Again, Moment};
 use crate::answer::plain;
 use crate::board::Board;
 use crate::bubble::{Bubble, Named, Voice};
@@ -43,6 +44,8 @@ pub struct Stage {
     thinks: bool,
     microphone: bool,
     rings: u64,
+    /// Where the ring of what goes on by itself is in the menu bar. `None`: nobody knows.
+    goes_on_at: Option<Point>,
 }
 
 impl Stage {
@@ -62,6 +65,7 @@ impl Stage {
             first_steps: None,
             whats_new: None,
             copied: None,
+            again: vec![],
             trip: None,
             voice: 0.0,
             rings: Arc::default(),
@@ -74,6 +78,7 @@ impl Stage {
             thinks: false,
             microphone: false,
             rings: 0,
+            goes_on_at: None,
         };
         (stage, seen)
     }
@@ -116,26 +121,56 @@ impl Stage {
                 StepState::Failed(_) => Some(Part::Failed),
                 _ => None,
             },
+            why: match plan.state(place) {
+                StepState::Skipped(why) | StepState::Failed(why) => signs(&plain(why)),
+                _ => String::new(),
+            },
+            to: plan
+                .to
+                .iter()
+                .find(|to| to.step == place)
+                .map(|to| signs(&plain(&to.name))),
         });
         let steps: Arc<[ToDo]> = steps.collect();
-        let (done, is_asked_about) = (plan.done.min(steps.len()), plan.is_asked_about());
-        let (label, thinks) = (self.label, self.thinks);
+        let (done, label, thinks) = (plan.done.min(steps.len()), self.label, self.thinks);
+        let title = signs(&plain(&plan.title));
         self.change(|scene| {
             let is_back = scene.makes_room_for(&steps, done);
-            match &mut scene.plan {
-                plan if steps.is_empty() => *plan = None,
-                Some(plan) if plan.is_same(done) => plan.go_on(steps, done, now),
-                plan => {
-                    *plan = Some(Plan::new(steps, done, label, thinks, now));
-                    scene.is_small_hidden = false;
+            if steps.is_empty() {
+                scene.plan = None;
+                return;
+            }
+            let there = match scene.plan.take() {
+                Some(mut there) if there.is_same(done) => {
+                    there.go_on(steps, done, now);
+                    there
                 }
+                _ => {
+                    scene.is_small_hidden = false;
+                    Plan::new(steps, done, label, thinks, now)
+                }
+            };
+            let there = scene.plan.insert(there);
+            there.name(&title);
+            if is_back && !plan.is_asked_about() {
+                there.close(now);
             }
-            match &mut scene.plan {
-                Some(plan) if is_asked_about => plan.asks(now),
-                Some(plan) if is_back => plan.close(),
-                _ => {}
-            }
+            there.wait(plan.waits, plan.is_asked_about(), now);
+            scene.tell_plan(now);
         });
+    }
+
+    /// Whether they want to see all the steps of the agent: of a long request under the
+    /// strip, and of what is short on its card. Returns whether there are any.
+    pub fn unfold(&mut self, is_open: bool, now: Instant) -> bool {
+        let mut has_steps = false;
+        self.change(|scene| {
+            has_steps = scene.plan.is_some();
+            scene.unfold_plan(is_open, now);
+            // What they said for it is done.
+            scene.bubble.take_if(|bubble| bubble.voice == Voice::Heard);
+        });
+        has_steps
     }
 
     /// What the user has to do, all of it each time. They see it for a moment when
@@ -191,6 +226,44 @@ impl Stage {
     pub fn copied(&mut self, picture: &[u8], now: Instant) {
         let copied = Copied::new(picture, now);
         self.change(|scene| scene.copied = Some(copied));
+    }
+
+    /// This goes on by itself from now on. They see that for a moment, and then it goes to its ring in the menu bar.
+    /// `id`: which one it is. `app`: what it is about, by its name.
+    pub fn begins(&mut self, id: &str, what: &str, app: Option<&str>, now: Instant) {
+        self.again(id, what, app, Moment::Begins, now);
+    }
+
+    /// What goes on by itself has found this. It waits until they put it away, or until the same one says something
+    /// else, with a button for the `app` where they can see it. `goes_on`: it says so anew the next time, and waits for
+    /// a while.
+    pub fn found(&mut self, id: &str, what: &str, app: Option<&str>, goes_on: bool, now: Instant) {
+        let moment = if goes_on { Moment::FoundAndGoesOn } else { Moment::Found };
+        self.again(id, what, app, moment, now);
+    }
+
+    fn again(&mut self, id: &str, what: &str, app: Option<&str>, moment: Moment, now: Instant) {
+        let words = signs(&plain(what)).split_whitespace().collect::<Vec<_>>().join(" ");
+        if words.is_empty() {
+            return;
+        }
+        let ring = self.goes_on_at;
+        self.change(|scene| {
+            let mut again = Again::new(words, app, moment, scene.again(now).as_ref(), now);
+            again.of = id.into();
+            again.ring = ring;
+            scene.tell_again(again, now);
+        });
+    }
+
+    /// The middle of its ring in the menu bar. `None`: nobody can see one.
+    pub fn goes_on_at(&mut self, ring: Option<Point>) {
+        self.goes_on_at = ring;
+        self.change(|scene| {
+            for again in &mut scene.again {
+                again.ring = ring;
+            }
+        });
     }
 
     /// Whether somebody hears the user. In Live it can open while they read.
@@ -310,11 +383,13 @@ impl Stage {
         scene.speech(now).is_some_and(|bubble| bubble.text == text)
     }
 
-    /// Whether the user still has something to read: an answer, or what went
-    /// wrong.
+    /// Whether the user still has something to read: an answer, what went
+    /// wrong, or what it has found by itself.
     pub fn is_read(&self, now: Instant) -> bool {
         let scene = self.scene.borrow();
-        scene.card(now).is_some() || scene.speech(now).is_some_and(Bubble::is_to_read)
+        scene.card(now).is_some()
+            || scene.speech(now).is_some_and(Bubble::is_to_read)
+            || (scene.again.iter()).any(|again| again.is_found && !again.is_gone(now))
     }
 
     fn speak(&mut self, text: &str, named: Option<Named>, voice: Voice, now: Instant) {
@@ -333,6 +408,7 @@ impl Stage {
             scene.leave_payment(now);
             scene.question = Some(question);
             scene.notice = None;
+            scene.tell_plan(now);
         });
     }
 
@@ -348,6 +424,7 @@ impl Stage {
             scene.leave_payment(now);
             scene.notice = Some(notice);
             scene.question = None;
+            scene.tell_plan(now);
         });
     }
 
@@ -443,6 +520,7 @@ impl Stage {
             scene.question = None;
             scene.notice = None;
             scene.moods.label(label, microphone, now);
+            scene.tell_plan(now);
         });
     }
 
@@ -487,7 +565,7 @@ impl Stage {
             Touch::DismissWindow(number) => self.board.dismiss_window_of(*number),
             Touch::Clear => return self.clear(now),
             Touch::DismissPlan => {
-                self.change(Scene::close_plan);
+                self.change(|scene| scene.unfold_plan(false, now));
                 None
             }
             Touch::DismissWhatsNew => {
@@ -502,8 +580,12 @@ impl Stage {
                 self.change(Scene::close_to_do);
                 None
             }
+            Touch::DismissFound | Touch::See(_) => {
+                self.change(|scene| scene.close_again(now));
+                None
+            }
             Touch::OpenPlan => {
-                self.change(|scene| scene.open_plan(now));
+                self.change(|scene| scene.unfold_plan(true, now));
                 None
             }
             Touch::OpenToDo => {
@@ -577,6 +659,136 @@ mod tests {
         assert_eq!(seen(&world, 11_100), Some(b"two".into()));
         world.stage.clear(world.at(11_200));
         assert_eq!(seen(&world, 11_300), None, "they pressed Esc");
+    }
+
+    #[test]
+    fn what_begins_by_itself_is_seen_for_a_moment_and_what_it_finds_waits_for_them() {
+        let mut world = World::new();
+        let seen = |world: &World, ms: u64| {
+            let read = world.scene().read(world.at(ms));
+            (read.begins, read.found)
+        };
+        world.stage.begins(
+            "r_1",
+            "Every 10 min: See\nwhether Ada has said \"yes\"",
+            None,
+            world.start,
+        );
+        let begins = Some(("Every 10 min: See whether Ada has said “yes”".to_owned(), None));
+        assert_eq!(seen(&world, 2999), (begins, None), "on one line");
+        assert!(!world.stage.is_read(world.at(1000)), "nobody has to wait for that");
+        assert_eq!(seen(&world, 3000), (None, None));
+        world.stage.found("r_1", " \n", Some("Messages"), true, world.at(8000));
+        assert_eq!(seen(&world, 8000), (None, None), "it says nothing");
+
+        world
+            .stage
+            .found("r_1", "**Ada** has written", Some("Messages"), true, world.at(9000));
+        let found = Some(("Ada has written".to_owned(), Some("Messages".to_owned())));
+        assert_eq!(seen(&world, 29_000), (None, found));
+        assert!(world.stage.is_read(world.at(29_000)));
+        let over = Touch::Over(Some(Waits::Found(world.at(9000))));
+        world.stage.touched(&over, world.at(29_000));
+        assert!(world.stage.is_read(world.at(90_000)), "the pointer is on it");
+        world.stage.touched(&Touch::Over(None), world.at(90_000));
+        assert_eq!(seen(&world, 93_400), (None, None));
+    }
+
+    #[test]
+    fn what_it_has_found_goes_when_they_close_it_or_want_to_see_it() {
+        let ways: [fn(&mut World); 3] = [
+            |world| drop(world.stage.touched(&Touch::DismissFound, world.at(1000))),
+            |world| drop(world.stage.touched(&Touch::See("Messages".into()), world.at(1000))),
+            |world| drop(world.stage.clear(world.at(1000))),
+        ];
+        for close in ways {
+            let mut world = World::new();
+            world
+                .stage
+                .found("r_1", "Ada has written", Some("Messages"), false, world.start);
+            close(&mut world);
+            let found = |ms: u64| world.scene().read(world.at(ms)).found.is_some();
+            assert_eq!([1399, 1400].map(found), [true, false]);
+        }
+    }
+
+    #[test]
+    fn nothing_that_it_has_found_is_lost_to_what_comes_after_it() {
+        let mut world = World::new();
+        let hour = 60 * 60 * 1000;
+        let found = |world: &World, ms: u64| world.scene().read(world.at(ms)).found.map(|(words, _)| words);
+        let of = |who: &str| Some(format!("{who} has written"));
+        world.stage.found("r_1", "Ada has written", None, false, world.start);
+        assert_eq!(found(&world, hour), of("Ada"));
+        world
+            .stage
+            .found("r_2", "Grace has written", None, false, world.at(hour));
+        world
+            .stage
+            .begins("r_3", "Every 10 min: Get up", None, world.at(hour + 1000));
+        assert_eq!(found(&world, hour + 3999), None, "one sees that begin");
+        assert!(world.stage.is_read(world.at(hour + 3999)), "and they wait below it");
+        assert_eq!(found(&world, hour + 4000), of("Grace"));
+        // What comes again leaves by itself, and they put away the others one by one.
+        world.stage.found("r_3", "Get up", None, true, world.at(hour + 5000));
+        assert_eq!(found(&world, hour + 25_399), Some("Get up".into()));
+        assert_eq!(found(&world, hour + 25_400), of("Grace"));
+        // Those are the same words, and they close them once.
+        world
+            .stage
+            .found("r_4", "Ada has written", None, false, world.at(hour + 26_000));
+        for (closed, then) in [(27_000, of("Grace")), (28_000, None)] {
+            world.stage.touched(&Touch::DismissFound, world.at(hour + closed));
+            assert_eq!(found(&world, hour + closed + 400), then, "after {closed} ms");
+        }
+        assert!(!world.stage.is_read(world.at(hour + 28_400)));
+    }
+
+    /// They are back after hours, close what is true, and nothing older comes down below it.
+    #[test]
+    fn what_the_same_one_says_last_takes_the_place_of_what_it_said_before() {
+        let mut world = World::new();
+        let found = |world: &World, ms: u64| world.scene().read(world.at(ms)).found.map(|(words, _)| words);
+        let not_there = "Not to be seen on the screen: whether Ada has written";
+        for (ms, id, says) in [
+            (0, "r_1", not_there),
+            (300, "r_2", "Grace has written"),
+            (600, "r_1", "Ada has written"),
+        ] {
+            world.stage.found(id, says, None, false, world.at(ms));
+            assert_eq!(found(&world, ms).as_deref(), Some(says));
+        }
+        for (closed, then) in [(1000, Some("Grace has written")), (2000, None)] {
+            world.stage.touched(&Touch::DismissFound, world.at(closed));
+            assert_eq!(found(&world, closed + 400).as_deref(), then);
+        }
+    }
+
+    #[test]
+    fn what_it_found_stays_when_they_press_esc_and_goes_when_they_say_so() {
+        let mut world = World::new();
+        world
+            .stage
+            .found("r_1", "Ada has written", Some("Messages"), false, world.start);
+        world.stage.escaped(world.at(1000));
+        assert!(world.scene().read(world.at(60_000)).found.is_some());
+        world.draw_at("clear", 60_000).unwrap();
+        assert!(world.scene().read(world.at(60_400)).found.is_none());
+    }
+
+    /// The app hears where that is once it goes on.
+    #[test]
+    fn what_begins_goes_to_the_ring_that_comes_after_it() {
+        let mut world = World::new();
+        let ring = |world: &World| world.scene().again.last().and_then(|again| again.ring);
+        world.stage.begins("r_1", "Get up", None, world.start);
+        assert_eq!(ring(&world), None);
+        world.stage.goes_on_at(Some(HERE));
+        assert_eq!(ring(&world), Some(HERE));
+        world.stage.begins("r_2", "Drink", None, world.at(9000));
+        assert_eq!(ring(&world), Some(HERE), "it is there still");
+        world.stage.goes_on_at(None);
+        assert_eq!(ring(&world), None);
     }
 
     const WINDOW: Rect = Rect::new(100.0, 50.0, 500.0, 250.0);
@@ -1107,10 +1319,11 @@ mod tests {
         assert_eq!(world.scene().stops(), None);
     }
 
-    /// The parts of what the agent does, as one sees them then.
+    /// The parts of what the agent does, under the bar or on the card in the corner.
     fn list(world: &World, ms: u64) -> Option<(Vec<String>, usize)> {
-        let scene = world.scene();
-        let list = scene.list(world.at(ms))?;
+        let (scene, now) = (world.scene(), world.at(ms));
+        let large = scene.large(now).map(|large| large.list);
+        let list = large.or_else(|| scene.list(now))?;
         let done = list.steps.iter().filter(|step| step.part == Part::Done).count();
         Some((list.says().map(String::from).collect(), done))
     }
@@ -1135,6 +1348,52 @@ mod tests {
     }
 
     #[test]
+    fn the_bar_says_that_it_waits_for_them_only_while_a_question_is_there() {
+        const STEP: &str = "Find “the invoice”";
+        let mut world = World::new();
+        world.stage.label(Label::Working, world.start);
+        plan(&mut world, 0, 0);
+        let says = |world: &World, ms: u64| {
+            let scene = world.scene();
+            let large = scene.large(world.at(ms)).expect("one sees it");
+            large.strip.says.into_owned()
+        };
+        world.stage.label(Label::Asking, world.at(1000));
+        assert_eq!(says(&world, 1000), STEP, "nobody has asked them yet");
+        world.notice(1010);
+        assert_eq!(says(&world, 1500), STEP, "it does that by itself");
+        world.stage.ask("Press Send?", None, world.at(2000));
+        assert_eq!(says(&world, 2500), "Waits for your yes");
+        plan(&mut world, 0, 2600);
+        assert_eq!(says(&world, 2700), "Waits for your yes", "the list came once more");
+        let theirs = Asks {
+            is_theirs: true,
+            ..Asks::from("Tick “I am not a robot”")
+        };
+        world.stage.ask(theirs, None, world.at(3000));
+        assert_eq!(says(&world, 3500), "Waits for your answer");
+        world.stage.answered(true, world.at(4000));
+        assert_eq!(says(&world, 4005), STEP, "the brain has not said so yet");
+        world.stage.label(Label::Working, world.at(4010));
+        world.stage.label(Label::Asking, world.at(5000));
+        assert_eq!(says(&world, 5000), STEP, "that was the question before");
+    }
+
+    #[test]
+    fn what_they_said_to_see_the_list_goes_when_it_opens() {
+        let mut world = World::new();
+        world.stage.label(Label::Working, world.start);
+        plan(&mut world, 0, 0);
+        world.stage.transcript("Show me the list", world.at(100));
+        assert!(world.scene().bubble.is_some());
+        world.stage.unfold(true, world.at(200));
+        assert!(world.scene().bubble.is_none());
+        world.stage.say("It is the second one", world.at(300));
+        world.stage.unfold(false, world.at(400));
+        assert!(world.scene().bubble.is_some(), "that is no order of theirs");
+    }
+
+    #[test]
     fn what_is_left_of_the_list_waits_for_the_user_until_they_clear_it() {
         let says: [fn(&mut World); 2] = [
             |world| world.stage.transcript("the blue one", world.at(500)),
@@ -1150,9 +1409,12 @@ mod tests {
             world.stage.label(Label::Working, world.at(50_000));
             assert!(list(&world, 90_000).is_some(), "the agent goes on with it");
             world.stage.clear(world.at(90_000));
-            assert_eq!(list(&world, 90_000), None);
-            plan(&mut world, 0, 90_100);
-            assert!(list(&world, 90_100).is_some(), "that is another list");
+            assert!(list(&world, 90_100).is_some(), "it is at work");
+            world.stage.label(Label::Listening, world.at(90_200));
+            world.stage.clear(world.at(90_300));
+            assert_eq!(list(&world, 90_300), None);
+            plan(&mut world, 0, 90_400);
+            assert!(list(&world, 90_400).is_some(), "that is another list");
         }
     }
 
@@ -1161,39 +1423,125 @@ mod tests {
         let mut world = World::new();
         world.stage.label(Label::Working, world.start);
         plan(&mut world, 0, 0);
-        world.stage.touched(&Touch::Over(Some(Waits::List)), world.at(100));
+        world.stage.touched(&Touch::Over(Some(Waits::Steps)), world.at(100));
         plan(&mut world, 2, 200);
         assert!(list(&world, 90_000).is_some(), "the pointer is on it");
         world.stage.touched(&Touch::Over(None), world.at(90_000));
         assert!(list(&world, 93_800).is_none());
 
-        for close in ["clear", "the X"] {
-            plan(&mut world, 0, 100_000);
+        let short = |world: &mut World, done: usize, ms: u64| {
+            let steps = ["Write to Ana", "+Book the court"];
+            world.stage.plan(&to_do(&steps, done), world.at(ms));
+        };
+        for close in CLOSES {
+            short(&mut world, 0, 100_000);
             assert!(list(&world, 100_000).is_some());
-            match close {
-                "clear" => world.draw_at("clear", 100_100).unwrap(),
-                _ => drop(world.stage.touched(&Touch::DismissPlan, world.at(100_100))),
-            }
-            plan(&mut world, 1, 100_200);
+            closed(&mut world, close, 100_100);
+            short(&mut world, 1, 100_200);
             assert_eq!(list(&world, 100_300), None, "{close}");
         }
+    }
+
+    const CLOSES: [&str; 3] = ["clear", "the X", "aloud"];
+
+    fn closed(world: &mut World, close: &str, ms: u64) {
+        match close {
+            "clear" => world.draw_at("clear", ms).unwrap(),
+            "the X" => drop(world.stage.touched(&Touch::DismissPlan, world.at(ms))),
+            _ => assert!(world.stage.unfold(false, world.at(ms))),
+        }
+    }
+
+    #[test]
+    fn without_steps_there_is_nothing_to_unfold() {
+        let mut world = World::new();
+        assert!(!world.stage.unfold(true, world.at(0)));
+        assert_eq!(unfolded(&world, 1000), None);
+    }
+
+    /// How much of the list is out from under the bar then, and whether it stays.
+    fn unfolded(world: &World, ms: u64) -> Option<(f64, bool)> {
+        let scene = world.scene();
+        let large = scene.large(world.at(ms))?;
+        Some((large.unfolded, large.is_kept))
+    }
+
+    #[test]
+    fn of_a_long_request_they_fold_the_list_and_open_it_again() {
+        for close in CLOSES {
+            let mut world = World::new();
+            world.stage.label(Label::Working, world.start);
+            plan(&mut world, 0, 0);
+            assert_eq!(unfolded(&world, 1000), Some((1.0, false)), "it begins open");
+            closed(&mut world, close, 1000);
+            plan(&mut world, 1, 1100);
+            assert_eq!(unfolded(&world, 90_000), Some((0.0, false)), "{close}");
+            world.stage.touched(&Touch::OpenPlan, world.at(90_000));
+            assert_eq!(unfolded(&world, 900_000), Some((1.0, true)), "{close}");
+            assert!(world.stage.unfold(false, world.at(900_000)));
+            assert_eq!(unfolded(&world, 900_220), Some((0.0, false)), "{close}");
+        }
+    }
+
+    #[test]
+    fn the_list_does_not_fold_under_the_pointer() {
+        let mut world = World::new();
+        world.stage.label(Label::Working, world.start);
+        plan(&mut world, 0, 0);
+        world.stage.touched(&Touch::Over(Some(Waits::Steps)), world.at(1000));
+        assert_eq!(unfolded(&world, 90_000), Some((1.0, false)));
+        world.stage.touched(&Touch::Over(None), world.at(90_000));
+        assert_eq!(unfolded(&world, 90_400), Some((1.0, false)));
+        assert_eq!(unfolded(&world, 90_620), Some((0.0, false)));
+    }
+
+    /// In a conversation the label rests all the while.
+    #[test]
+    fn a_list_knows_whether_the_model_thinks() {
+        let mut world = World::new();
+        world.stage.thinks(true, world.start);
+        plan(&mut world, 0, 0);
+        let goes_on = |world: &World, ms: u64| {
+            let scene = world.scene();
+            scene.large(world.at(ms)).is_some_and(|large| large.list.is_going_on)
+        };
+        assert!(goes_on(&world, 90_000), "also one that comes meanwhile");
+        world.stage.thinks(false, world.at(90_000));
+        assert!(!goes_on(&world, 90_000));
+        world.stage.thinks(true, world.at(91_000));
+        assert!(goes_on(&world, 900_000));
     }
 
     /// They say yes to all that is on it.
     #[test]
     fn a_list_that_they_are_asked_about_is_there_whatever_they_closed() {
+        let messages = PlanUpdated {
+            waits: true,
+            ..to_do(&["1. Nora: her talk", "2. Theo: his photo"], 0)
+        };
         let mut world = World::new();
         world.stage.label(Label::Working, world.start);
         plan(&mut world, 0, 0);
         world.stage.touched(&Touch::DismissPlan, world.at(100));
         plan(&mut world, 0, 200);
-        assert_eq!(list(&world, 300), None);
-        let messages = PlanUpdated {
-            waits: true,
-            ..to_do(&["1. Nora: her talk", "2. Theo: his photo"], 0)
-        };
+        assert_eq!(unfolded(&world, 400), Some((0.0, false)));
         world.stage.plan(&messages, world.at(400));
+        assert_eq!(unfolded(&world, 90_000), Some((1.0, false)));
         assert_eq!(list(&world, 90_000).unwrap().0, messages.steps);
+        assert!(world.scene().large(world.at(90_000)).unwrap().is_asked_about);
+
+        // Only what they have added to something short.
+        let court = PlanUpdated {
+            waits: true,
+            ..to_do(&["+Book the court", "Write to Ana"], 0)
+        };
+        let mut world = World::new();
+        world.stage.label(Label::Working, world.start);
+        world.stage.plan(&court, world.start);
+        world.stage.touched(&Touch::DismissPlan, world.at(100));
+        assert_eq!(list(&world, 300), None);
+        world.stage.plan(&court, world.at(400));
+        assert_eq!(list(&world, 90_000).unwrap().0, ["Book the court"]);
     }
 
     const SHOP: [&str; 4] = [
@@ -1240,16 +1588,12 @@ mod tests {
             },
         ];
         for (n, way) in ways.iter().enumerate() {
-            for (before, after, small) in [
-                (1, 1, "Write to all three 2 of 4"),
-                (1, 2, "Lights off 3 of 4"),
-                (0, 0, "Lock the back door 1 of 4"),
-            ] {
+            for (before, after) in [(1, 1), (1, 2), (0, 0)] {
                 let mut world = closed_before_messages(before);
                 way(&mut world);
                 world.stage.plan(&to_do(&SHOP, after), world.at(500));
-                let seen = world.scene().read(world.at(600));
-                assert_eq!((seen.plan, seen.small.as_deref()), (None, Some(small)), "{n}: {after}");
+                assert_eq!(unfolded(&world, 90_000), Some((0.0, false)), "{n}: {after}");
+                assert_eq!(list(&world, 90_000).unwrap().1, after, "{n}: its bar goes on");
             }
         }
     }
@@ -1327,23 +1671,6 @@ mod tests {
                 assert!(list(&world, 90_000).is_some(), "{n}: {done}");
             }
         }
-    }
-
-    /// Between two replies of the model nothing acts, and the arrow has its light all the while.
-    #[test]
-    fn the_light_of_the_list_goes_on_while_the_model_thinks() {
-        let goes_on = |world: &World| world.scene().list(world.at(90_000)).map(|list| list.is_going_on);
-        let mut world = World::new();
-        world.stage.label(Label::Working, world.start);
-        plan(&mut world, 1, 0);
-        world.stage.label(Label::Listening, world.at(1000));
-        world.stage.thinks(true, world.at(1000));
-        assert_eq!(goes_on(&world), Some(true));
-        world.stage.plan(&to_do(&[], 0), world.at(2000));
-        plan(&mut world, 0, 3000);
-        assert_eq!(goes_on(&world), Some(true), "a new one learns that it thinks");
-        world.stage.thinks(false, world.at(4000));
-        assert_eq!(goes_on(&world), None, "it left off more than a minute ago");
     }
 
     fn first_steps(waits: Option<&str>, tried: bool) -> FirstSteps {

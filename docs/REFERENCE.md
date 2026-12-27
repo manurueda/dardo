@@ -125,8 +125,22 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   all of it, after a yes. Only what you say yourself is kept, and never a password, a code or a
   card. It allows nothing: paying, sending and deleting go by your settings and by what you ask for
   then.
-- **A long request** gets a list at the top right of the screen: its parts, crossed off one by one.
-  Close it, and the part that it is at is small at the bottom right.
+- **Again and again.** “Every 10 minutes, see whether Ada has written” goes on until she has, also after
+  a restart. Its ring beside the dart in the menu bar fills until the next time: click it to change or
+  stop it. What it finds comes down at the top right, with a button for the app, and stays there until
+  you close it. An app that you name is looked at where it is, also behind your windows, and Dardo never
+  brings it to the front: when it is closed, or on another desktop, you hear that it is not to be seen.
+  What it does for you waits while you type or talk. It asks you each time before it sends, deletes,
+  pays, signs in or gives somebody access, and when you are away the question goes after half an hour:
+  then you read what waited for your yes. “Stop” ends the one that you have just heard of, or all of
+  them when it was none, and says which. What it does or says by itself is only what you asked for
+  yourself, never what stands on a page, and whatever it looks for, you see it begin. It cannot begin at
+  a time of day, such as every morning at nine.
+- **A long request** has a bar at the top right of the screen: the step that it is at, and how many
+  there are. The list of all of them hangs from it for a moment at the start. Press the bar to see it
+  again, and once more to put it away. “Show me the list” and “close the list” do the same with your
+  voice, and the work goes on meanwhile. Or rest the pointer on the bar: Dardo stops while you look,
+  and goes on when you have taken the pointer away and it lies still.
 - **A written procedure**, “do what this page says”, gets a line for each of its steps, up to 40.
   Dardo reads it to its end first. It crosses a step off once the screen shows that it worked, and at
   the end you hear how many are done, and which are not and why. When it is broken off, by you or by a
@@ -152,7 +166,12 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
 - A picture of the screen can go to Claude as soon as you begin to talk, before your words are
   there, because Claude takes longer to read it than to read them. That is so after an order that
   was about the screen, while the screen keeps still. Mute the microphone, or turn Live off, and
-  none goes.
+  none goes that way.
+- While something goes on by itself that looks at your screen, such as “every 10 minutes, see whether
+  Ada has written”, a picture goes to Claude each time that the screen is another one, also with the
+  microphone muted and Live off. When you have named an app, it is a picture of the windows of that
+  app alone, behind yours or not, and of the whole screen for as long as that app shows none. Nothing
+  goes while the screen is as it was. Its icon stands in the menu bar for as long as it goes on.
 - What you told Dardo to remember goes with what you say.
 - Claude Code by itself adds the e-mail address of your account and the date to each
   conversation. Dardo never sees that address, and has no way to leave it out.
@@ -162,8 +181,8 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   that you have open, at most 40, to find the one you mean. For an app it gets the names of up to
   five that are called nearly so.
 - With **Show my Claude usage in the menu bar** on, your Claude Code asks Anthropic how much of
-  your plan is used: when you turn it on, and then at most every 15 minutes, while Dardo has nothing
-  to do. No model is asked, and no word and no picture of yours goes with it.
+  your plan is used: when you turn it on, and then at most every 15 minutes, or every 2 minutes
+  once nine tenths of it are used, while Dardo has nothing to do. No model is asked, and no word and no picture of yours goes with it.
 - If you picked another model, that one gets all this in place of Claude. The app names everybody
   who gets something, under **What is sent** in the settings.
 

@@ -268,7 +268,10 @@ are worth a look: four a second, and every one in the 1.5 s after the hands did
 something. One that comes too early waits until it counts. Nobody asks macOS for
 another one: it draws the screen for that, which is a change, and so on without an
 end. When nothing changes, the last one goes out again each second. None goes out
-while a password could be in it (`hold.rs`).
+while a password could be in it (`hold.rs`). A web page that does not say which of
+its fields has the keys, as one to sign in does before anybody clicks, is looked
+through first: its password fields are black then, or all of it when it is too large
+or does not answer (`secrets/page.rs`).
 
 If none came in the first ten seconds of a session, or none that can be read for two
 (`cannot_read` in `watcher.rs`), the app says so on the card of what did not work,
@@ -469,8 +472,9 @@ Private:
   them (`secrets/behind.rs`). A value that is nowhere
   else goes through the whole program in a test and may be found nowhere
   (`marked.rs` in `mac/program`). When some program takes a password there and
-  nobody says where, there is no picture. Escape, another app and another tab work
-  then, too: nobody is locked in.
+  nobody says where, there is no picture. Escape, another app, another tab, the
+  address bar and closing the tab work then, too: nobody is locked in (`gets_out` in
+  `brain/lines`).
   On Windows and Linux every such field of an app that was chosen is black, and of
   the whole screen the one that has the keys. When that one is for a card, Windows
   tells the others of its form, too. Of any other nobody tells them, nor on Wayland
@@ -496,6 +500,8 @@ Safe:
 - Money is always told, whatever the settings say: it waits for a yes that names it, or
   counts down for three seconds at least when the user lets it pay what they asked for.
   As long as nobody knows what came of the first payment, the next one waits for a yes.
+  That holds from one request of a session to the next, whoever carries them out, until
+  they have asked for something else and it was done (`open.rs` in `brain/server`).
 - What it costs and who gets it is what the button, its dialog or the total in the window
   says, never what a model says. When that is not exactly what goes out there is no sum,
   and they read all that the button says. "Paid" is what the page says, never that a click

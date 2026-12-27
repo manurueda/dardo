@@ -4,9 +4,9 @@
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/logo-dark.webp"><img src="../../assets/readme/ko/logo-light.webp" alt="Dardo" width="256"></picture></p>
 
-<h1 align="center">커피잔을 두 손으로 감싼 채<br>Mac을 쓰는 방법</h1>
+<h1 align="center">Skydive를 대신할 무료 앱,<br>전부 오픈 소스, Rust로 만들었어요</h1>
 
-<p align="center">Mac에게 할 일을 말해 보세요. 화면을 보고, 클릭하고, 글자를 입력하고, 제대로 됐는지까지 확인해요.</p>
+<p align="center">Dardo는 말로 시키는 컴퓨터 에이전트예요.</p>
 
 <p align="center">
   <a href="../../docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-4%2C400%2B%20passing-2ea44f" alt="4,400개가 넘는 테스트, 모두 통과"></a>
@@ -19,17 +19,11 @@
   <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/list-dark.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="../../assets/list-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/list-dark.webp">
-    <img src="../../assets/list-light.webp" alt="한꺼번에 부탁한 네 가지 일을 Dardo가 해내요. 할 일은 화면 오른쪽 위에 목록으로 뜨고, 끝난 일에는 줄이 그어져요" width="830">
-  </picture>
-  <br><sub>이건 그림이에요. 시계를 켜 놓고 한 번에 찍은 영상은 이어서 올릴게요.</sub>
-</p>
+https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
-Dardo는 말로 시키는 오픈 소스 컴퓨터 에이전트예요. 말은 Mac 안에서 돌아가는 음성 모델이 알아듣고, 생각은 이미 쓰고 있는 Claude나 ChatGPT 요금제로 해요. 직접 마련한 모델을 써도 돼요.
+<p align="center"><sub>Mac에서 Dardo는 이렇게 보여요. 다른 앱은 지어낸 거예요. 시계를 켜 놓고 한 번에 찍은 녹화는 이어서 올릴게요.</sub></p>
+
+말은 Mac 안에서 돌아가는 음성 모델이 알아듣고, 생각은 이미 쓰고 있는 Claude나 ChatGPT 요금제로 해요. 직접 마련한 모델을 써도 돼요.
 
 Dardo는 [Walid Boulanouar의 Freefall](https://github.com/walidboulanouar/freefall)에서 출발했고, 그걸 Rust로 따로 다시 쓴 프로그램이에요. Swift 앱 옆에서 Python 프로그램이 돌아가던 것이 44MB짜리 프로그램 하나가 됐어요. [무엇이 다른지 보기](../../DIFFERENCES.md)(영어).
 
@@ -51,6 +45,8 @@ Dardo는 [Walid Boulanouar의 Freefall](https://github.com/walidboulanouar/freef
 <tr><td>“시계가 어디 있는지 보여 줘”</td><td>그곳을 가리켜요. 클릭은 하지 않아요</td></tr>
 <tr><td rowspan="2">📋 <b>긴 작업</b></td><td>“기차편 찾아서 캘린더에 넣고<br>Marta한테 알려 줘”</td><td>하나씩 차례대로 하고, 끝난 건 목록에서 줄을 그어요</td></tr>
 <tr><td>“이 페이지에 적힌 대로 해 줘”</td><td>먼저 단계를 모두 읽고,<br>제대로 된 걸 확인할 때마다 목록에서 줄을 그어요</td></tr>
+<tr><td rowspan="2">🔁 <b>반복</b></td><td>“10분마다 Ana한테서 연락 왔는지 봐 줘”</td><td>알아서 보고, 오면 바로 알려 줘요</td></tr>
+<tr><td>“한 시간마다 일어나라고 말해 줘”</td><td>그만하라고 할 때까지 화면 위쪽에서 알려 줘요</td></tr>
 <tr><td rowspan="2">📌 <b>기억</b></td><td>“목록에 우유 적어 줘”</td><td>적어 둬요. 목록은 화면 구석에 작게 떠 있어요</td></tr>
 <tr><td>“내가 Safari를 쓴다는 걸 기억해 줘”</td><td>그때부터는 거기에 맞춰요</td></tr>
 <tr><td>💳 <b>결제</b></td><td>“수도 요금 내 줘”</td><td>납부 페이지로 가서 얼마인지 알려 주고,<br>“네, 결제해 주세요”를 기다려요</td></tr>
@@ -70,9 +66,9 @@ Dardo에는 크레딧이 없어요. 그리고 마우스를 맡기기 전에, 코
 
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/list-dark.webp"><img src="../../assets/readme/ko/list-light.webp" alt="세 가지를 부탁하면 세 가지를 다 해요." width="830"></picture>
+<picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/readme/ko/list-dark.webp"><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/ko/list-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/list-dark-moves.webp"><img src="../../assets/readme/ko/list-light-moves.webp" alt="세 가지를 부탁하면 세 가지를 다 해요." width="830"></picture>
 
-부탁한 일은 목록으로 뜨고, 끝나면 줄이 그어져요. 일하는 동안 하나 더 말하면 그것도 목록에 들어가요. 멈췄다가 “계속해 줘”라고 하면 하던 데서부터 이어서 해요.
+화면 위쪽 막대에 지금 하는 일이 뜨고, 누르면 전체 목록이 보여요. 일하는 동안 하나 더 말하면 그것도 목록에 들어가요. 멈췄다가 “계속해 줘”라고 하면 하던 데서부터 이어서 해요.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/write-dark.webp"><img src="../../assets/readme/ko/write-light.webp" alt="말은 내가 하고 글은 Dardo가 써요." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/mouse-dark.webp"><img src="../../assets/readme/ko/mouse-light.webp" alt="일은 Dardo가 하고 마우스는 내가 써요." width="410"></picture>
 

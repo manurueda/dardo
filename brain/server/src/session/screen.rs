@@ -39,18 +39,11 @@ impl Screen {
         if last.as_ref().is_some_and(|last| u64::from(seq) <= last.seq) {
             return Err("a frame from before the last one".into());
         }
-        let now = self.clock.now();
         // The app says that nothing changed by sending the same bytes.
         let same = last.filter(|last| *last.jpeg == *jpeg);
         let mut frame = match &same {
-            Some(last) => Frame::new(last.jpeg.clone(), last.width, last.height, now),
-            None => {
-                let (width, height) = jpeg_size(jpeg).map_err(|e| e.to_string())?;
-                if width * height > MAX_PIXELS {
-                    return Err("frame too large".into());
-                }
-                Frame::new(jpeg, width as u32, height as u32, now)
-            }
+            Some(last) => Frame::new(last.jpeg.clone(), last.width, last.height, self.clock.now()),
+            None => self.read(jpeg)?,
         };
         frame.changed = same.is_none();
         frame.seq = seq.into();
@@ -58,6 +51,15 @@ impl Screen {
         frame.hold_generation = self.hold.mark();
         self.ring.push(frame);
         Ok(())
+    }
+
+    /// A picture that is no frame of the screen, such as that of one app alone.
+    pub fn read(&self, jpeg: &[u8]) -> Result<Frame, String> {
+        let (width, height) = jpeg_size(jpeg).map_err(|e| e.to_string())?;
+        if width * height > MAX_PIXELS {
+            return Err("frame too large".into());
+        }
+        Ok(Frame::new(jpeg, width as u32, height as u32, self.clock.now()))
     }
 
     /// What the app says about a frame, after its pixels.

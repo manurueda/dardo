@@ -48,7 +48,7 @@ pub use load::Sources;
 pub use remembered::Remembered;
 pub use shortcuts::{SpokenShortcut, SpokenShortcuts};
 pub use to_do::ToDo;
-pub use user_file::{Written, has_its_own_talker, user_file, write_settings};
+pub use user_file::{Setting, has_its_own_talker, user_file, write_settings};
 pub use words::Words;
 
 /// Who thinks and talks when the user names nobody: Claude Code, with the plan

@@ -23,7 +23,7 @@
   },
   "x-modes": ["dry-run", "background", "drive", "guide"],
   "x-default-mode": "dry-run",
-  "x-capabilities": ["ax.query", "ax.elements", "ax.at", "ax.focus", "ax.app", "ax.kept", "ax.menus", "cancel", "countdown", "draw", "draw.visible", "orders", "payments", "tokens"],
+  "x-capabilities": ["ax.query", "ax.elements", "ax.at", "ax.focus", "ax.app", "ax.kept", "ax.looks", "ax.menus", "cancel", "countdown", "draw", "draw.visible", "orders", "payments", "repeats", "tokens"],
   "x-draw": {
     "description": "Drawing on the user's screen: shapes, ink and the written answer card, sent as ordinary computer.commands lines that never post input, in every mode, Guide included. The brain sends the lines below only to clients whose session.create capabilities include draw; without it only point and the four simple lines (circle X Y R, arrow X1 Y1 X2 Y2, highlight X Y W H, clear) go out. draw.visible: the client lets its drawing layer into the frames it sends, so the model sees its own marks. Coordinates are frame pixels; #N is an element of the named table (WireCommand.element) and the drawing follows that element. The Mac app implements all of it. The programs for Windows and Linux do not draw: they do not announce draw, and only acknowledge point and the four simple lines.",
     "lines": [
@@ -65,13 +65,15 @@
       "additionalProperties": false,
       "properties": {
         "type": {"enum": [
-          "session.create", "session.update", "input.text.append", "input.audio.end", "computer.command.results", "computer.input.nack",
+          "session.create", "session.update", "input.text.append", "input.audio.end", "input.go_on",
+          "computer.command.results", "computer.input.nack",
           "task.activate", "task.dismiss", "task.finish", "confirm.reply", "client.state", "media.frame.meta",
-          "live.start", "live.stop", "ax.result", "ax.elements", "memory.set", "record.set", "draw.event",
+          "live.start", "live.stop", "ax.result", "ax.elements", "memory.set", "record.set", "repeat.change", "draw.event",
           "session.created", "computer.label.updated", "computer.commands", "computer.safety.started",
-          "computer.safety.finished", "confirm.request", "ink.draw", "say", "task.updated", "plan.updated", "clock.report",
+          "computer.safety.finished", "confirm.request", "ink.draw", "say", "task.updated", "plan.updated", "plan.show", "clock.report",
           "error", "live.state", "live.transcript", "live.activity", "ax.query", "tokens.today", "limits.now",
-          "order.began", "order.ended", "payment.began", "payment.seen", "payment.ended"
+          "order.began", "order.ended", "payment.began", "payment.seen", "payment.ended",
+          "repeats.now", "repeat.found"
         ]},
         "id": {"type": "string", "minLength": 1, "maxLength": 128},
         "session": {"type": ["string", "null"], "maxLength": 128},
@@ -90,11 +92,12 @@
         {"if": {"properties": {"type": {"const": "client.state"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/ClientState"}}}},
         {"if": {"properties": {"type": {"const": "media.frame.meta"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/FrameMeta"}}}},
         {"if": {"properties": {"type": {"const": "live.start"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/LiveStart"}}}},
-        {"if": {"properties": {"type": {"const": "live.stop"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/Empty"}}}},
+        {"if": {"properties": {"type": {"enum": ["live.stop", "input.go_on"]}}}, "then": {"properties": {"data": {"$ref": "#/$defs/Empty"}}}},
         {"if": {"properties": {"type": {"const": "ax.result"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/AXResult"}}}},
         {"if": {"properties": {"type": {"const": "ax.elements"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/AXElements"}}}},
         {"if": {"properties": {"type": {"const": "memory.set"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/MemorySet"}}}},
         {"if": {"properties": {"type": {"const": "record.set"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/RecordSet"}}}},
+        {"if": {"properties": {"type": {"const": "repeat.change"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/RepeatChange"}}}},
         {"if": {"properties": {"type": {"const": "draw.event"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/DrawEvent"}}}},
         {"if": {"properties": {"type": {"const": "session.created"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/SessionCreated"}}}},
         {"if": {"properties": {"type": {"const": "computer.label.updated"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/LabelUpdated"}}}},
@@ -105,6 +108,7 @@
         {"if": {"properties": {"type": {"const": "say"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/Say"}}}},
         {"if": {"properties": {"type": {"const": "task.updated"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/TaskUpdated"}}}},
         {"if": {"properties": {"type": {"const": "plan.updated"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/PlanUpdated"}}}},
+        {"if": {"properties": {"type": {"const": "plan.show"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/PlanShow"}}}},
         {"if": {"properties": {"type": {"const": "clock.report"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/ClockReport"}}}},
         {"if": {"properties": {"type": {"const": "error"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/Error"}}}},
         {"if": {"properties": {"type": {"const": "live.state"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/LiveState"}}}},
@@ -117,7 +121,9 @@
         {"if": {"properties": {"type": {"const": "order.ended"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/Order"}}}},
         {"if": {"properties": {"type": {"const": "payment.began"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/PaymentBegan"}}}},
         {"if": {"properties": {"type": {"const": "payment.seen"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/PaymentSeen"}}}},
-        {"if": {"properties": {"type": {"const": "payment.ended"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/PaymentEnded"}}}}
+        {"if": {"properties": {"type": {"const": "payment.ended"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/PaymentEnded"}}}},
+        {"if": {"properties": {"type": {"const": "repeats.now"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/RepeatsNow"}}}},
+        {"if": {"properties": {"type": {"const": "repeat.found"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/RepeatFound"}}}}
       ]
     },
     "BrainEnvelope": {
@@ -125,7 +131,7 @@
       "required": ["type", "id", "session", "ts", "data"]
     },
     "Empty": {
-      "x-events": ["live.stop"], "x-direction": "client-to-brain",
+      "x-events": ["live.stop", "input.go_on"], "x-direction": "client-to-brain",
       "type": "object", "additionalProperties": false, "properties": {},
       "examples": [{}]
     },
@@ -275,7 +281,8 @@
                                     "after_cmd": {"type": "string", "description": "cmd_id of the last command the client had run when it read this focus; the brain ignores a focus read that a later focus-moving command may have made stale."},
                                     "hidden": {"enum": ["filled", "empty"], "description": "As in an AXElement."}}},
         "frames_held": {"type": "string", "maxLength": 200, "description": "Present while the client has held every frame for about 2 s because it cannot hide a password field or has no Accessibility access: the reason. The brain starts no turn and Live acts on nothing until it is gone and a newer frame arrives."},
-        "app_asks": {"type": "string", "maxLength": 200, "description": "What an app asks the user now and did not ask before the agent began, in a sheet, an alert or a dialog of a web page: its title and its first words, on one line, and never a value. A question often comes up a moment after the command that brought it, so the client looks for about 2 s after the last one, and no longer once the user pressed something. Never told while frames are held. Absent: there is none, or the client cannot tell."}
+        "app_asks": {"type": "string", "maxLength": 200, "description": "What an app asks the user now and did not ask before the agent began, in a sheet, an alert or a dialog of a web page: its title and its first words, on one line, and never a value. A question often comes up a moment after the command that brought it, so the client looks for about 2 s after the last one, and no longer once the user pressed something. Never told while frames are held. Absent: there is none, or the client cannot tell."},
+        "acts": {"type": "boolean", "description": "True: the user typed, clicked or scrolled in the last 3 s. What Dardo does again and again by itself waits until they rest their hands. Absent: they did not, or the client cannot tell."}
       },
       "examples": [{"held": [], "frontmost_app": null, "pointer": {"x": 600, "y": 400}},
                    {"held": [], "frontmost_app": "Notes", "pointer": {"x": 600, "y": 400},
@@ -338,9 +345,10 @@
         "elements": {"type": "array", "items": {"$ref": "#/$defs/AXElement"}},
         "truncated": {"type": "boolean", "description": "True: there is more than this list holds, as when there are too many or the time was up. One in it may not be the only one of its name then, so the brain presses nothing that the user only named."},
         "unread": {"enum": ["sending", "queued", "compacting", "asking"], "description": "What was sent has not been read. sending: the key is on its way, so ask again in a moment. queued: it waits until the program is through with what it is at. compacting: the same, while the program compacts its conversation, which no key hurries. asking: the key answered a question of the program, and that still stands, so ask again in a moment. Absent: it was read, or nobody can say."},
-        "read": {"type": "boolean", "description": "With unread absent, and true: the app sees that it was read. Absent: nobody can say, as when its tab is not on the screen."}
+        "read": {"type": "boolean", "description": "With unread absent, and true: the app sees that it was read. Absent: nobody can say, as when its tab is not on the screen."},
+        "picture": {"type": "string", "description": "What looks asked for: a JPEG, in base64."}
       },
-      "examples": [{"query_id": "ax_1", "elements": [{"role": "button", "title": "Search", "x": 700, "y": 130, "w": 68, "h": 28}]}, {"query_id": "ax_6", "elements": [{"role": "AXMenuItem", "title": "Save", "ancestor": "File", "keys": "cmd+s", "x": 0, "y": 0, "w": 0, "h": 0}]}, {"query_id": "ax_4", "elements": [], "unread": "queued"}, {"query_id": "ax_5", "elements": [], "read": true}, {"query_id": "ax_8", "elements": [], "truncated": true}]
+      "examples": [{"query_id": "ax_1", "elements": [{"role": "button", "title": "Search", "x": 700, "y": 130, "w": 68, "h": 28}]}, {"query_id": "ax_6", "elements": [{"role": "AXMenuItem", "title": "Save", "ancestor": "File", "keys": "cmd+s", "x": 0, "y": 0, "w": 0, "h": 0}]}, {"query_id": "ax_4", "elements": [], "unread": "queued"}, {"query_id": "ax_5", "elements": [], "read": true}, {"query_id": "ax_8", "elements": [], "truncated": true}, {"query_id": "ax_11", "elements": [], "picture": "/9j/4AAQSkZJRg=="}]
     },
     "AXElements": {
       "x-events": ["ax.elements"], "x-direction": "client-to-brain",
@@ -506,6 +514,8 @@
       "description": "What the agent is going to do for a longer request, part by part, and how many of them are over, from the first one. Each one takes the place of the one before, and no part leaves it while the work goes on, so `steps` says how many there are in all. A part is skipped or failed when it is in the list of that name, else done when its place is before `done`, now (or waiting for the user, with `waits`) when that is its place, and to come after it. A client that does not know the two lists shows such parts as done. It shows all of it as a list while the agent works, and for a few seconds after that.",
       "type": "object", "required": ["steps", "done"], "additionalProperties": false,
       "properties": {
+        "title": {"type": "string", "minLength": 1,
+                  "description": "What all of it is about, in a few words for the user: `Closing the shop`. Left out when nobody has said it."},
         "steps": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 80}, "maxItems": 40,
                   "description": "A step of a written procedure has its own number before its words: `7. Count the till`, or `11.3 Lock it` for a part of the eleventh. The number of another part is its place among those that are not `added`, from 1."},
         "done": {"type": "integer", "minimum": 0},
@@ -515,12 +525,25 @@
                     "description": "The parts that nobody does, and why. It can be one whose turn has not come. Left out when there are none."},
         "failed": {"type": "array", "items": {"$ref": "#/$defs/StepWhy"}, "minItems": 1, "maxItems": 40,
                    "description": "The parts that did not work, and what was tried. The agent went on with the others. Left out when there are none."},
+        "to": {"type": "array", "items": {"$ref": "#/$defs/StepTo"}, "minItems": 1, "maxItems": 40,
+               "description": "The parts that are a message for somebody, and who gets it, once the user has said yes to them, and also when they are over. Where there is no room for the message, a client says only who gets it. Left out when there are none."},
         "waits": {"type": "boolean", "description": "true: the next part waits for a word of the user, who was asked something in words. While a line waits for their yes, confirm.request says so, and not this. Absent or false: it does not."}
       },
       "examples": [{"steps": ["Find the invoice", "Copy the total", "Write it to Ana"], "done": 1},
                    {"steps": ["Write to Ana", "Book the court"], "done": 0, "added": [1]},
                    {"steps": ["1. Lock the back door", "2. Count the till", "3. Write the total down", "4. Turn the lights off"], "done": 2,
-                    "skipped": [{"step": 3, "why": "you said no"}], "failed": [{"step": 1, "why": "the drawer does not open"}], "waits": true}]
+                    "skipped": [{"step": 3, "why": "you said no"}], "failed": [{"step": 1, "why": "the drawer does not open"}], "waits": true},
+                   {"steps": ["1. Nora: See you on Friday", "2. Theo: I have your book", "3. Ada: My train is late", "Book the court"], "done": 1, "added": [3],
+                    "to": [{"step": 0, "name": "Nora"}, {"step": 1, "name": "Theo"}, {"step": 2, "name": "Ada"}]}]
+    },
+    "PlanShow": {
+      "x-events": ["plan.show"], "x-direction": "brain-to-client",
+      "description": "The user has said that they want to see all parts of the list of plan.updated, or no longer: `show me the list`, `close the list`. The agent goes on with its work meanwhile, and nothing answers it. An app that shows all of the list anyway, or none, does nothing.",
+      "type": "object", "required": ["open"], "additionalProperties": false,
+      "properties": {
+        "open": {"type": "boolean", "description": "true: they want to see all of it, until they say otherwise. false: no longer."}
+      },
+      "examples": [{"open": true}]
     },
     "StepWhy": {
       "description": "A part of a list by its place in `steps`, from 0, and a few words for the user. Without why nobody has said it.",
@@ -528,6 +551,14 @@
       "properties": {
         "step": {"type": "integer", "minimum": 0, "maximum": 39},
         "why": {"type": "string", "minLength": 1, "maxLength": 80}
+      }
+    },
+    "StepTo": {
+      "description": "A part of a list by its place in `steps`, from 0, and the name of who gets its message.",
+      "type": "object", "required": ["step", "name"], "additionalProperties": false,
+      "properties": {
+        "step": {"type": "integer", "minimum": 0, "maximum": 39},
+        "name": {"type": "string", "minLength": 1, "maxLength": 80}
       }
     },
     "ClockReport": {
@@ -595,9 +626,10 @@
         "chooses": {"type": "string", "description": "Only for clients that announce ax.menus: the way to a command as in a `choose` line. Answer just that command, with enabled false when it cannot be used now, or none. No menu opens."},
         "front": {"type": "boolean", "description": "True: only what is in the window in front and what is open over it, without the windows behind and the icons of the menu bar, so that the answer is there sooner. The brain waits 300 ms. It looks for the only one of a name, so list all of them, or say truncated. A client that does not know this answers with everything, as without it."},
         "keeps": {"type": "boolean", "description": "Only for clients that announce ax.kept, and true, with at or focus: answer as always, and keep hold of that very element until the next one that says so."},
-        "kept": {"type": "boolean", "description": "Only for clients that announce ax.kept, and true: whether that element still exists, wherever it is by now and whatever covers it. Answer it with its role, or none when it is gone: its page or window has closed or shows something else, or its app has ended. Do not answer while its app is busy and does not say."}
+        "kept": {"type": "boolean", "description": "Only for clients that announce ax.kept, and true: whether that element still exists, wherever it is by now and whatever covers it. Answer it with its role, or none when it is gone: its page or window has closed or shows something else, or its app has ended. Do not answer while its app is busy and does not say."},
+        "looks": {"type": "string", "description": "Only for clients that announce ax.looks: a name as in an `open` line. Answer just a picture of the windows of that app as they are, also behind those of others, with everything black that would be black in a frame. Nothing opens and nothing comes to the front. Without a picture when it shows no window, when something in it cannot be hidden, and in a session with a target app. The brain waits 7 s, and may ask something else meanwhile: that comes first."}
       },
-      "examples": [{"query_id": "ax_1"}, {"query_id": "ax_2", "at": {"x": 640, "y": 360, "frame_seq": 17}}, {"query_id": "ax_3", "focus": true}, {"query_id": "ax_4", "unread": true}, {"query_id": "ax_5", "opens": "Safari"}, {"query_id": "ax_6", "menus": true}, {"query_id": "ax_7", "chooses": "File > Export as PDF…"}, {"query_id": "ax_8", "front": true}, {"query_id": "ax_9", "at": {"x": 640, "y": 360, "frame_seq": 17}, "keeps": true}, {"query_id": "ax_10", "kept": true}]
+      "examples": [{"query_id": "ax_1"}, {"query_id": "ax_2", "at": {"x": 640, "y": 360, "frame_seq": 17}}, {"query_id": "ax_3", "focus": true}, {"query_id": "ax_4", "unread": true}, {"query_id": "ax_5", "opens": "Safari"}, {"query_id": "ax_6", "menus": true}, {"query_id": "ax_7", "chooses": "File > Export as PDF…"}, {"query_id": "ax_8", "front": true}, {"query_id": "ax_9", "at": {"x": 640, "y": 360, "frame_seq": 17}, "keeps": true}, {"query_id": "ax_10", "kept": true}, {"query_id": "ax_11", "looks": "Messages"}]
     },
     "Tokens": {
       "x-events": ["tokens.today"], "x-direction": "brain-to-client",
@@ -705,6 +737,57 @@
         {"confirm_id": "0009", "ended": "unknown"},
         {"confirm_id": "0010", "ended": "unknown", "why": "I can't tell whether it was paid."}
       ]
+    },
+    "RepeatsNow": {
+      "x-events": ["repeats.now"], "x-direction": "brain-to-client",
+      "description": "Only sent to clients whose session.create capabilities include repeats: all that is done again and again for the user, the next one first. It comes whole, at the start and each time that something of it changes, but not while only the time goes on.",
+      "type": "object", "required": ["all"], "additionalProperties": false,
+      "properties": {"all": {"type": "array", "maxItems": 10, "items": {"$ref": "#/$defs/Repeat"}}},
+      "examples": [{"all": []}, {"all": [{"id": "r_1", "what": "See whether Ada has written", "short": "Looking", "kind": "looks", "every": 600, "next": 1798300600.5, "state": "waits", "until": {"is": "Ada has written"}, "app": "Messages"}]}]
+    },
+    "Repeat": {
+      "type": "object", "required": ["id", "what", "kind", "every", "next", "state"], "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string"},
+        "what": {"type": "string", "description": "In a few words, in the language of the user."},
+        "short": {"type": "string", "description": "The same in a word or two, for where there is little room. Without it, say it by its kind."},
+        "kind": {"enum": ["looks", "does", "tells"], "description": "looks: whether something is so. does: something. tells: the user something."},
+        "every": {"type": "integer", "minimum": 10, "maximum": 86400, "description": "In seconds."},
+        "next": {"type": "number", "minimum": 0, "description": "When it is due, in seconds since 1970."},
+        "state": {"enum": ["waits", "busy", "held"], "description": "busy: it looks, or does it, just now. held: its time has come, and something is in the way."},
+        "until": {"$ref": "#/$defs/RepeatUntil"},
+        "app": {"type": "string", "description": "The name of the app that it is about."},
+        "seen": {"type": "string", "description": "What it saw there last, when that is a number or a word or two."}
+      }
+    },
+    "RepeatUntil": {
+      "description": "When it ends by itself: once that is so; at that time, in seconds since 1970; after so many times more.",
+      "oneOf": [
+        {"type": "object", "required": ["is"], "additionalProperties": false, "properties": {"is": {"type": "string"}}},
+        {"type": "object", "required": ["at"], "additionalProperties": false, "properties": {"at": {"type": "number", "minimum": 0}}},
+        {"type": "object", "required": ["times"], "additionalProperties": false, "properties": {"times": {"type": "integer", "minimum": 1}}}
+      ]
+    },
+    "RepeatFound": {
+      "x-events": ["repeat.found"], "x-direction": "brain-to-client",
+      "description": "Only sent to clients whose session.create capabilities include repeats: what it looked for is so, what it was to tell the user, or why it goes on no more. Show it until they have seen it. app: where they can see it. again: it goes on and says so anew the next time, so that it need not wait for them.",
+      "type": "object", "required": ["id", "what"], "additionalProperties": false,
+      "properties": {"id": {"type": "string"}, "what": {"type": "string"}, "app": {"type": "string"}, "again": {"type": "boolean"}},
+      "examples": [{"id": "r_1", "what": "Ada has written", "app": "Messages"}, {"id": "r_2", "what": "Get up and walk a little", "again": true}]
+    },
+    "RepeatChange": {
+      "x-events": ["repeat.change"], "x-direction": "client-to-brain",
+      "description": "The user changed one of them with the mouse. now: do it now, and count from here. until null: until they stop it.",
+      "type": "object", "required": ["id", "to"], "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string"},
+        "to": {"oneOf": [
+          {"enum": ["now", "stop"]},
+          {"type": "object", "required": ["every"], "additionalProperties": false, "properties": {"every": {"type": "integer", "minimum": 10, "maximum": 86400}}},
+          {"type": "object", "required": ["until"], "additionalProperties": false, "properties": {"until": {"oneOf": [{"$ref": "#/$defs/RepeatUntil"}, {"type": "null"}]}}}
+        ]}
+      },
+      "examples": [{"id": "r_1", "to": "now"}, {"id": "r_1", "to": {"every": 300}}, {"id": "r_1", "to": {"until": {"at": 1798311600.0}}}, {"id": "r_1", "to": {"until": null}}]
     }
   }
 }

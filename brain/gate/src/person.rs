@@ -82,7 +82,7 @@ pub(crate) fn judge(cmd: &Command, elements: &[Arc<Element>]) -> Option<Verdict>
 }
 
 /// What is typed there can have a space in it, and that ticks a box.
-fn presses(cmd: &Command) -> bool {
+pub(crate) fn presses(cmd: &Command) -> bool {
     let is_mouse = matches!(
         cmd.verb,
         Verb::Click { .. }

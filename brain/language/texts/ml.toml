@@ -358,6 +358,8 @@ record_stopped = "macOS അത് നിർത്തി: {says}"
 needs_accessibility = "സ്ക്രീൻ അയയ്ക്കാൻ Accessibility ഓണാക്കൂ"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "എന്തോ ഒന്ന് പാസ്‌വേഡ് ചോദിക്കുന്നു, അതിനാൽ Dardo സ്ക്രീൻ നോക്കുന്നില്ല. തുടരാൻ അത് അടയ്ക്കൂ, അല്ലെങ്കിൽ “escape” എന്ന് പറയൂ."
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "മുന്നിലുള്ള ആപ്പ് തിരക്കിലാണ്, അതിനാൽ Dardo കാത്തിരിക്കുന്നു: ആരും കാണരുതാത്ത ഒരു ബോക്സ് അതിലുണ്ട്."
 # en: Screen paused: a password field is focused
 in_a_password_field = "പാസ്‌വേഡ് ബോക്സ്: സ്ക്രീൻ നോക്കുന്നില്ല"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -990,6 +992,25 @@ close = "ലിസ്റ്റ് അടയ്ക്കുക"
 # en: Show my list in the corner
 in_corner = "എന്റെ ലിസ്റ്റ് സ്ക്രീനിന്റെ മൂലയിൽ കാണിക്കുക"
 
+# en: {count} done
+several.one = "{count} എണ്ണം കഴിഞ്ഞു"
+# en: {count} done
+several.other = "{count} എണ്ണം കഴിഞ്ഞു"
+# en: Finished: {done} of {all} done
+over = "തീർന്നു: {all}-ൽ {done} കഴിഞ്ഞു"
+# en: Waits for your yes
+waits = "നിങ്ങളുടെ സമ്മതം കാക്കുന്നു"
+# en: Waits for your answer
+asks = "നിങ്ങളുടെ മറുപടി കാക്കുന്നു"
+# en: Stopped: say “go on”
+stopped = "നിർത്തി: “go on” എന്നു പറയൂ"
+# en: There are no steps to see now
+no_steps = "ഇപ്പോൾ കാണാൻ ഘട്ടങ്ങളൊന്നുമില്ല"
+# en: Write to {who}
+write_to = "{who} എന്ന ചാറ്റിലേക്ക് മെസേജ്"
+# en: go on
+goes_on = "go on"
+
 [clock]
 # en: Today
 today = "ഇന്ന്"
@@ -1019,6 +1040,51 @@ friday.other = "വെള്ളി {time}-ന് റീസെറ്റ്"
 saturday.other = "ശനി {time}-ന് റീസെറ്റ്"
 # en: until Sunday {time}
 sunday.other = "ഞായർ {time}-ന് റീസെറ്റ്"
+
+[repeats]
+# en: Looking
+looks = "നോക്കാം"
+# en: Doing it
+does = "ചെയ്യാം"
+# en: Telling you
+tells = "അറിയിക്കാം"
+# en: Looking now
+looking = "നോക്കുന്നു"
+# en: Doing it now
+doing = "ചെയ്യുന്നു"
+# en: {what} {when}
+says = "{when} {what}"
+# en: in {time}
+in_time = "{time} കഴിഞ്ഞ്"
+# en: soon
+soon = "ഉടൻ"
+# en: Every {time}: {what}
+each = "ഓരോ {time}: {what}"
+
+# en: Every
+every = "ഓരോ"
+# en: Until
+until = "അവസാനം"
+# en: it happens
+it_is_so = "അത് സംഭവിക്കുമ്പോൾ"
+# en: I stop it
+they_stop_it = "ഞാൻ നിർത്തുമ്പോൾ"
+# en: Now
+at_once = "ഇപ്പോൾ"
+# en: Stop
+stop = "നിർത്തുക"
+# en: Stopped, because it fails each time: {what}
+in_vain = "നിർത്തി, കാരണം ഓരോ തവണയും പരാജയപ്പെടുന്നു: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "സമയം കഴിഞ്ഞു, അത് സംഭവിച്ചില്ല: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "ഇത് സ്ക്രീനിൽ കാണുന്നില്ല: {what}"
+# en: It waited for your yes: {what}
+no_yes = "ഇത് നിങ്ങളുടെ സമ്മതത്തിനായി കാത്തിരുന്നു: {what}"
+# en: Stopped: {what}
+stopped = "നിർത്തി: {what}"
+# en: See it
+see = "കാണുക"
 
 [asks]
 # en: Close this tab
@@ -1595,6 +1661,13 @@ marked_goes_on = "നടക്കുന്നു"
 # en: Not done
 marked_not_done = "ചെയ്തിട്ടില്ല"
 
+# en: {count} step
+steps.one = "{count} ഘട്ടം"
+# en: {count} steps
+steps.other = "{count} ഘട്ടം"
+# en: waits for you
+waits_for_you = "നിങ്ങളെ കാക്കുന്നു"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "നിങ്ങൾ മ്യൂട്ട് ചെയ്യുന്നതുവരെ ഇത് കേട്ടുകൊണ്ടിരിക്കും. നിങ്ങളുടെ ശബ്ദം ഈ Mac-ൽ തന്നെ തുടരും."
@@ -1639,6 +1712,66 @@ today = "{number}, ഇന്ന്"
 yesterday = "{number}, ഇന്നലെ"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Show me the list"
+# en: Shows every step, and goes on working
+new.show_list.does = "എല്ലാ ഘട്ടവും കാണിച്ച് ജോലി തുടരും"
+# en: During a long task
+new.show_list.first = "നീണ്ട ജോലിക്കിടെ"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "ബാറിൽ പോയിന്റർ വെക്കൂ: ലിസ്റ്റ് തുറക്കും, Dardo കാത്തിരിക്കും"
+# en: The bar says who it writes to, not what
+better.to_whom = "ആർക്ക് എഴുതുന്നു എന്ന് ബാർ പറയും, എന്തെന്നല്ല"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "എഴുതിയാൽ അറിയിക്കും"
+# en: With her chat open
+new.every_so_often.first = "ചാറ്റ് തുറന്നിരിക്കെ"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "“stop” പറയുന്നതുവരെ"
+# en: With anything you like
+new.remind_me.first = "ഇഷ്ടമുള്ള എന്തും"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "മെനു ബാറിലെ വളയം എപ്പോഴെന്ന് കാണിക്കും: ക്ലിക്ക് ചെയ്യൂ"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Claude ഉപയോഗം ഇപ്പോൾ /usage കാണിക്കുന്ന അതേ സംഖ്യ"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "നീണ്ട ജോലി ഏത് ഘട്ടത്തിലെന്ന് മുകളിലെ ബാർ കാണിക്കും"
+# en: Press that bar to see the whole list
+better.opens = "മുഴുവൻ ലിസ്റ്റും കാണാൻ ബാറിൽ അമർത്തുക"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "കാർഡ് സേവ് ചെയ്യുന്നതോ യൂസറെ നീക്കുന്നതോ പേയ്‌മെന്റല്ല"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "“yes, pay” ഉറപ്പില്ലെങ്കിൽ വീണ്ടും ചോദിക്കും"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "സൈൻ ഇൻ പേജിൽ Dardo ഇനി നിന്നുപോകില്ല"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "“Save my birthday” എന്നു പറഞ്ഞാൽ അത് ഓർക്കും"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "“Not to Ana, Theo or Ada” മൂവരെയും ലിസ്റ്റിൽനിന്ന് മാറ്റും"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "പണം അടച്ചിരിക്കാമെങ്കിൽ “yes, pay” പറയുന്നതുവരെ കാക്കും"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "ടാബിലേക്ക് മടങ്ങുമ്പോഴും കാർഡ് നമ്പർ Claude കാണില്ല"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "ബ്രൗസർ പൂരിപ്പിച്ച പാസ്‌വേഡ് ഇനി ചോദിക്കില്ല"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "29 ഭാഷകളിലെ പേജുകളിൽക്കൂടി പാസ്‌വേഡും കാർഡും മറയ്ക്കും"
+# en: A question and its buttons are always in one language
+better.one_language = "ചോദ്യവും അതിന്റെ ബട്ടണുകളും എപ്പോഴും ഒരേ ഭാഷയിൽ"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

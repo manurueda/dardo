@@ -6,7 +6,7 @@ use std::sync::LazyLock;
 
 use dardo_instant::{in_words, who_said_no};
 use dardo_language::orders::{Did, Texts};
-use dardo_language::{Written, texts};
+use dardo_language::{Written, clock, texts};
 use dardo_lines::{drawing, verb_of};
 use dardo_protocol::NotDone;
 use dardo_protocol::brain::{End, Order, OrderBegan, OrderLine};
@@ -242,6 +242,19 @@ fn why_not(how: &str, reads: Option<Written>) -> Cow<'_, str> {
 /// `(7 letters)` is "7 hidden letters".
 pub(crate) fn plain(text: &str, texts: &Texts) -> String {
     COUNT.replace(text, |count| texts.hidden(group(count, 1).parse().unwrap_or_default()))
+}
+
+/// "30 s", "10 min", "2 h": how often something goes on by itself, as somebody said it. Never "1 min" or "1 h": what
+/// some languages put before it goes only with more than one of them ("Alle 60 min", "Toutes les 60 s").
+pub fn how_often(seconds: u32, clock: &clock::Texts) -> String {
+    let whole = |unit: u32| (seconds > unit && seconds.is_multiple_of(unit)).then(|| (seconds / unit).to_string());
+    if let Some(hours) = whole(3600) {
+        clock.hours(&hours)
+    } else if let Some(minutes) = whole(60) {
+        clock.minutes(&minutes)
+    } else {
+        clock.seconds(&seconds.to_string())
+    }
 }
 
 #[cfg(test)]

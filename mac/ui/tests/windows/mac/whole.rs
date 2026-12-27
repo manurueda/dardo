@@ -188,6 +188,35 @@ pub fn nothing_of_ours_is_cut_off_in_the_box(mtm: MainThreadMarker) {
     }
 }
 
+/// In every language there is room for what one can change of what goes on by itself, and the name of a line is whole.
+pub fn nothing_of_ours_is_cut_off_where_something_repeats(mtm: MainThreadMarker) {
+    let windows = Windows::new(Rc::new(|_| {}), Rc::new(|| {}), mtm);
+    let own = samples::own();
+    let mut wrong = vec![];
+    for language in Written::all() {
+        let view = View {
+            shown_in: Some(language),
+            ..samples::repeating(1)
+        };
+        windows.show(Shown::Repeats.content(&view, &own), true);
+        let glass = windows.under_the_menu_bar(Shown::Repeats);
+        let window = glass.open(None, Mac::default().display);
+        let mut is_wrong = |what: String| wrong.push(format!("{}: {what}", language.code()));
+        each_seen(window, &mut |part| {
+            if is_cut(window, part) {
+                is_wrong(format!("{:?} is cut", part.accessibilityLabel()));
+            }
+        });
+        let page = window.contentView().expect("a window has one");
+        let texts = &language.texts().repeats;
+        let high = |words: &str| look::saying(&page, words).frame().size.height;
+        if high(texts.until) != high(texts.every) {
+            is_wrong(format!("{:?} goes on in a second line", texts.until));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
 /// What VoiceOver does not say of it, if it stops there.
 fn unsaid(view: &NSView) -> Option<&'static str> {
     // What one writes in lies over the field, and only the field is found.

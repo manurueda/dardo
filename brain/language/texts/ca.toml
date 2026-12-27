@@ -358,6 +358,8 @@ record_stopped = "El macOS ha aturat la gravació de la pantalla: {says}"
 needs_accessibility = "Activa Accessibilitat per compartir la pantalla"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "Alguna cosa demana una contrasenya, així que el Dardo no mira la pantalla. Tanca aquesta petició per continuar, o digues «escape»."
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "L’app en primer pla està ocupada i el Dardo espera: té un camp que ningú no ha de veure."
 # en: Screen paused: a password field is focused
 in_a_password_field = "Pantalla en pausa: ets en un camp de contrasenya"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -990,6 +992,25 @@ close = "Tanca la llista"
 # en: Show my list in the corner
 in_corner = "Mostra la meva llista a la cantonada"
 
+# en: {count} done
+several.one = "{count} fet"
+# en: {count} done
+several.other = "{count} fets"
+# en: Finished: {done} of {all} done
+over = "Fet: {done} de {all}"
+# en: Waits for your yes
+waits = "Espera el teu sí"
+# en: Waits for your answer
+asks = "Espera la teva resposta"
+# en: Stopped: say “go on”
+stopped = "Aturat: digues «sigue»"
+# en: There are no steps to see now
+no_steps = "Ara no hi ha passos per veure"
+# en: Write to {who}
+write_to = "Escriu a {who}"
+# en: go on
+goes_on = "continúa"
+
 [clock]
 # en: Today
 today = "Avui"
@@ -1035,6 +1056,51 @@ saturday.other = "fins dissabte a les {time}"
 sunday.one = "fins diumenge a la {time}"
 # en: until Sunday {time}
 sunday.other = "fins diumenge a les {time}"
+
+[repeats]
+# en: Looking
+looks = "Miro"
+# en: Doing it
+does = "Ho faig"
+# en: Telling you
+tells = "T’aviso"
+# en: Looking now
+looking = "Mirant"
+# en: Doing it now
+doing = "Ho estic fent"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "d’aquí a {time}"
+# en: soon
+soon = "de seguida"
+# en: Every {time}: {what}
+each = "Cada {time}: {what}"
+
+# en: Every
+every = "Cada"
+# en: Until
+until = "Fins"
+# en: it happens
+it_is_so = "que passi"
+# en: I stop it
+they_stop_it = "que ho aturi"
+# en: Now
+at_once = "Ara"
+# en: Stop
+stop = "Atura"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Ho deixo, perquè falla cada vegada: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "S’ha acabat el temps i no ha passat: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "No es veu a la pantalla: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Esperava el teu sí: {what}"
+# en: Stopped: {what}
+stopped = "Ho deixo: {what}"
+# en: See it
+see = "Veure-ho"
 
 [asks]
 # en: Close this tab
@@ -1611,6 +1677,13 @@ marked_goes_on = "En curs"
 # en: Not done
 marked_not_done = "Sense fer"
 
+# en: {count} step
+steps.one = "{count} pas"
+# en: {count} steps
+steps.other = "{count} passos"
+# en: waits for you
+waits_for_you = "espera el teu sí"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "T’escolta fins que li silenciïs el micròfon. La teva veu es queda en aquest Mac."
@@ -1655,6 +1728,66 @@ today = "{number}, avui"
 yesterday = "{number}, ahir"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Enséñame la lista"
+# en: Shows every step, and goes on working
+new.show_list.does = "Surt amb tots els passos i continua"
+# en: During a long task
+new.show_list.first = "En una tasca llarga"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "Posa el punter a la barra: surt la llista i Dardo espera"
+# en: The bar says who it writes to, not what
+better.to_whom = "La barra diu a qui escriu, no què"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Cada 10 minutos mira si ha escrito Ana"
+# en: Tells you once she has
+new.every_so_often.does = "I t’avisa"
+# en: With her chat open
+new.every_so_often.first = "Des del seu xat"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Cada hora dime que me levante"
+# en: Until you say “stop”
+new.remind_me.does = "Fins que diguis «para»"
+# en: With anything you like
+new.remind_me.first = "Amb el que vulguis"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "Un anell a la barra de menús diu quan toca: prem-lo"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "L’ús del Claude ja és el mateix número que dona /usage"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Una barra a dalt mostra per quin pas va una tasca llarga"
+# en: Press that bar to see the whole list
+better.opens = "Prem la barra per veure tota la llista"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Desar una targeta o eliminar un usuari ja no és un pagament"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Si sent «sí, para», ni paga ni cancel·la: torna a preguntar"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Una pàgina per iniciar sessió ja no atura Dardo"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Digues «guarda mi cumpleaños» i ho recorda"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "«A Ana, a Theo y a Ada no» treu els tres de la llista"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "Si potser ja s’ha pagat, espera el teu «sí, paga»"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "En tornar a una pestanya, el Claude tampoc no veu la targeta"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "No demana la contrasenya que el navegador ja ha posat"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "Tapa contrasenyes i targetes en pàgines de 29 idiomes més"
+# en: A question and its buttons are always in one language
+better.one_language = "Una pregunta i els seus botons són sempre en el mateix idioma"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General
