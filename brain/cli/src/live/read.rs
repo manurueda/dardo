@@ -405,7 +405,8 @@ async fn their_hand_on_the_mouse_while_they_talk_loses_nothing() {
     let mut wrong = vec![];
     for talk in [300, 900, 1500, 2100, 2700, 3300] {
         let all = "And delete the mail. And open the notes.";
-        let told = when_it_is_due(&["Open Photoshop.", "And delete the mail.", all], async |app| {
+        let said = ["Open Photoshop.", "And delete the mail.", all];
+        let told = when_it_is_due(&said, async |app| {
             app.talks(1200, 400).await;
             app.talks(talk, 0).await;
             let nack = json!({"scope": "user-input", "cmd_ids": [], "released": []});
