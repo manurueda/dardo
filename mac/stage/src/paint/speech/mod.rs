@@ -3,7 +3,7 @@
 
 mod line;
 
-use std::iter::repeat_n;
+use std::iter::{once, repeat_n};
 use std::ops::Range;
 use std::time::{Duration, Instant};
 
@@ -116,9 +116,12 @@ impl Speech {
         };
         let is_open = bubble.voice == Voice::Typed;
         let is_lit = bubble.voice != Voice::Heard;
-        let to_say = match bubble.voice {
-            Voice::Hints => in_quotes(&shown),
-            _ => Vec::new(),
+        // Not by whoever says the rest: what they can say themselves, and why nothing comes of
+        // what they said.
+        let (others, their_ink) = match (bubble.voice, bubble.why) {
+            (Voice::Hints, _) => (in_quotes(&shown), canvas.look.ink()),
+            (_, Some(why)) => (once(at(why)..shown.chars().count()).collect(), canvas.look.answer()),
+            _ => (Vec::new(), canvas.look.ink()),
         };
         // What is heard or written flows: its last lines are the news.
         let (gone, all) = text.split_at(text.len().saturating_sub(RUN));
@@ -136,9 +139,9 @@ impl Speech {
                 line.trim_end()
             };
             let words = looks.words(line, start, style).read(sides[gone.len() + n]);
-            for said in &to_say {
-                let [from, to] = [said.start, said.end].map(|at| at.saturating_sub(start));
-                words.tint(from..to, canvas.look.ink());
+            for part in &others {
+                let [from, to] = [part.start, part.end].map(|at| at.saturating_sub(start));
+                words.tint(from..to, their_ink);
             }
             let under = looks.under(line, start, &words).into_iter();
             let under: Vec<_> = under.map(|(part, line)| (line, there[part])).collect();
@@ -483,16 +486,19 @@ mod tests {
 
     /// As it is when all of it has come.
     fn come(text: &str, voice: Voice) -> Speech {
+        all_of(&Bubble::new(text, voice, None, Instant::now()))
+    }
+
+    /// When nothing of it moves any more.
+    fn all_of(bubble: &Bubble) -> Speech {
         let canvas = Canvas {
             look: Look::default(),
             scale: 2.0,
             still_at: Some(Duration::ZERO),
         };
-        let start = Instant::now();
-        let bubble = Bubble::new(text, voice, None, start);
-        let speech = Speech::new(canvas, &bubble, None);
+        let speech = Speech::new(canvas, bubble, None);
         speech.fit(speech.size(1.0), LINE / 2.0);
-        speech.show(&bubble, 1.0, start + Duration::from_secs(9));
+        speech.show(bubble, 1.0, bubble.since + Duration::from_secs(9));
         speech
     }
 
@@ -536,6 +542,23 @@ mod tests {
         let [[say, words], said, heard] = [Voice::Hints, Voice::Said, Voice::Heard].map(parts);
         assert!(say == said[0] && say != heard[0], "the agent tells them to");
         assert!(words == heard[1] && words != said[1], "and this is for them");
+    }
+
+    /// Else it would read as if they had said that, too.
+    #[test]
+    fn why_nothing_comes_of_their_words_has_the_ink_of_the_agent() {
+        const TWICE: &str = "abre la fractura\nabre la fractura";
+        let lines = |voice: Voice, why: Option<usize>| {
+            let mut bubble = Bubble::new(TWICE, voice, None, Instant::now());
+            bubble.why = why;
+            let speech = all_of(&bubble);
+            let (pixels, _) = coloured(&speech.layer, speech.size(1.0), 2.0);
+            let (first, second) = pixels.split_at(pixels.len() / 2);
+            [first.to_vec(), second.to_vec()]
+        };
+        let left = lines(Voice::Heard, Some(TWICE.len() / 2));
+        let [[heard, _], [_, said]] = [Voice::Heard, Voice::Said].map(|voice| lines(voice, None));
+        assert!(left == [heard, said]);
     }
 
     /// Where its letters have that ink: from the left to the right, and from

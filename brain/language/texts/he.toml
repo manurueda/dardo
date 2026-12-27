@@ -1542,6 +1542,9 @@ no_reaction = "עניתי, אבל עדיין אין תגובה מ-Claude Code."
 # en: Claude Code has your message now.
 gone = "ההודעה שלך הגיעה ל-Claude Code."
 
+# en: I did nothing with that.
+did_nothing = "לא עשיתי עם זה כלום."
+
 # en: It is open.
 is_open = "היישום פתוח."
 # en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.

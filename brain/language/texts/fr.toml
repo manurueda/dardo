@@ -1502,6 +1502,9 @@ no_reaction = "J’ai répondu, mais Claude Code n’a pas encore réagi."
 # en: Claude Code has your message now.
 gone = "Claude Code a maintenant votre message."
 
+# en: I did nothing with that.
+did_nothing = "Je n’en ai rien fait."
+
 # en: It is open.
 is_open = "C’est ouvert."
 # en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.

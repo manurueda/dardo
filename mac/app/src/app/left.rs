@@ -1,0 +1,64 @@
+//! That it heard them and does nothing: the model took what they said for talk with somebody
+//! else, or it broke off too soon. When it was for Dardo they see why at once, which is mostly
+//! a word that was heard wrong.
+
+use dardo_protocol::brain::{By, End, Order};
+use dardo_text::text::split;
+
+use super::App;
+use crate::show::now;
+use crate::words;
+
+/// With an open microphone most of what is shorter is noise.
+const WORDS: usize = 4;
+/// So many letters are about one word where nobody writes spaces.
+const LETTERS: usize = 2;
+
+impl App {
+    /// It stands under their own words, in the voice of those: it goes with them, and nobody
+    /// hears it.
+    pub(super) fn leaves(&mut self, order: &Order) {
+        let is_theirs = order.by == By::Voice && order.who.is_none();
+        if order.ended != End::Silent || !is_theirs || !is_a_sentence(&order.said) {
+            return;
+        }
+        // What they say by now has that place, or what they still read or have to answer.
+        let stage = &self.show.stage;
+        if self.is_unheard || stage.waits() || stage.is_read(now()) {
+            return;
+        }
+        let said = words::asked(order, self.view.shown_in);
+        self.show.stage.leaves(&said, self.shown().meanwhile.did_nothing, now());
+    }
+}
+
+fn is_a_sentence(said: &str) -> bool {
+    let is_unspaced = |letter: &char| matches!(letter, '\u{3041}'..='\u{30ff}' | '\u{4e00}'..='\u{9fff}');
+    let words = split(said)
+        .into_iter()
+        .filter(|word| word.contains(char::is_alphanumeric));
+    words.count() >= WORDS || said.chars().filter(is_unspaced).count() >= WORDS * LETTERS
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_sentence_has_four_words_also_where_nobody_writes_spaces() {
+        for (said, is_one) in [
+            ("open the invoice now", true),
+            ("open the invoice", false),
+            ("Well - yes , no …", false),
+            ("", false),
+            // It was a secret, and nobody sees even that.
+            ("(53 letters)", false),
+            ("明日の請求書を開いて", true),
+            ("はい、そう", false),
+            ("打开明天的发票文件", true),
+            ("好的", false),
+        ] {
+            assert_eq!(is_a_sentence(said), is_one, "{said}");
+        }
+    }
+}

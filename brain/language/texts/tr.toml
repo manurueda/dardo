@@ -1502,6 +1502,9 @@ no_reaction = "Yanıt verdim ama Claude Code henüz tepki vermedi."
 # en: Claude Code has your message now.
 gone = "Mesajınız artık Claude Code’da."
 
+# en: I did nothing with that.
+did_nothing = "Bununla ilgili bir şey yapmadım."
+
 # en: It is open.
 is_open = "Uygulama açık."
 # en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.

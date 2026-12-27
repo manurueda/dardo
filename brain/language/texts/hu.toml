@@ -1502,6 +1502,9 @@ no_reaction = "Válaszoltam, de a Claude Code még nem reagált."
 # en: Claude Code has your message now.
 gone = "A Claude Code megkapta az üzenetét."
 
+# en: I did nothing with that.
+did_nothing = "Ezzel nem csináltam semmit."
+
 # en: It is open.
 is_open = "Megnyitva."
 # en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.

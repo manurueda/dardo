@@ -1503,6 +1503,9 @@ no_reaction = "ମୁଁ ଉତ୍ତର ଦେଇଛି, କିନ୍ତୁ Cla
 # en: Claude Code has your message now.
 gone = "Claude Code କୁ ଆପଣଙ୍କ ମେସେଜ୍ ମିଳିଗଲା।"
 
+# en: I did nothing with that.
+did_nothing = "ସେ ବିଷୟରେ ମୁଁ କିଛି କଲି ନାହିଁ।"
+
 # en: It is open.
 is_open = "ଏହା ଖୋଲିଗଲା।"
 # en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.

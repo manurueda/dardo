@@ -1518,6 +1518,9 @@ no_reaction = "Απάντησα, αλλά το Claude Code δεν έχει αν�
 # en: Claude Code has your message now.
 gone = "Το Claude Code έχει τώρα το μήνυμά σας."
 
+# en: I did nothing with that.
+did_nothing = "Δεν έκανα τίποτα με αυτό."
+
 # en: It is open.
 is_open = "Η εφαρμογή είναι ανοιχτή."
 # en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
