@@ -1,0 +1,266 @@
+use super::*;
+
+const TOLD: &str = include_str!("../../../live/src/operator/told.rs");
+const IN_HAND: &str = include_str!("../../../live/src/in_hand.rs");
+const MIND: &str = include_str!("../../../live/src/mind.rs");
+const HISTORY: &str = include_str!("../../../live/src/history.rs");
+const ERRAND: &str = include_str!("../../../live/src/errand.rs");
+
+fn order() -> Order {
+    let line = r#"{"id": "a", "say": ["Open the mail", "and show me the bill.", "Then find a free day.", "Which is it?"],
+                   "pauses": [200, 900, 900],
+                   "does": [["open \"Mail\""], ["click @\"Bill\"", "(looks)", "click @\"More\""],
+                            ["open \"Calendar\"", "click @\"Friday|Viernes\""], ["DONE It is on **Friday**."]],
+                   "steps": {"open the mail": ["open \"Mail\""], "find a free day": ["open \"Calendar\"", "press tab"],
+                             "show the bill": ["click @\"Bill\"", "(looks)", "click @\"More\"", "DONE There it is."],
+                             "all of it": ["press cmd+a"], "Which is it?": ["DONE On **Friday**."]}}"#;
+    crate::order::read("a file", &line.replace('\n', "")).unwrap().remove(0)
+}
+
+/// All that it answers to this, when somebody reads it to its end.
+fn answers(hand: &mut Hand, question: &str) -> Vec<String> {
+    let lines = hand.answers(1, &order(), question).unwrap();
+    lines.iter().for_each(|_| hand.wrote());
+    lines
+}
+
+fn told(note: &str) -> String {
+    format!("{NOTE}{note}")
+}
+
+#[test]
+fn asked_with_their_words_it_writes_the_lines_of_those_pieces() {
+    let mut hand = Hand::default();
+    for (question, lines) in [
+        (
+            "[the user said] Open the mail\n[they speak English]",
+            &["open \"Mail\""][..],
+        ),
+        // They had not finished, so that one was never there.
+        (
+            "[the user said] Open the mail and show me the bill.",
+            &["open \"Mail\"", "click @\"Bill\""],
+        ),
+        (
+            "[what came of your commands]\nopen \"Mail\" (ok)\nclick 9 9 on \"Bill\" (ok)",
+            &["click @\"More\""],
+        ),
+        ("[what came of your commands]\nclick 9 9 on \"More\" (ok)", &["DONE"]),
+        ("[the user asks] Which is it?", &["DONE On **Friday**."]),
+    ] {
+        assert_eq!(answers(&mut hand, question), lines, "{question}");
+    }
+    let another = Order {
+        say: vec!["Go on.".into()],
+        does: vec![vec!["press tab".into()]],
+        ..Order::default()
+    };
+    assert_eq!(
+        hand.answers(2, &another, "[what came of your commands]\npress tab (ok)"),
+        Ok(vec!["DONE".into()]),
+        "nothing is left of the order before"
+    );
+}
+
+#[test]
+fn what_dardo_did_itself_it_does_not_write_again() {
+    let mut hand = Hand::default();
+    let before = told("That is done: open \"Calendar\" (ok).");
+    let runs =
+        told("The first line of your reply is written and runs already: open \"Mail\". Write what comes after it.");
+    assert_eq!(
+        answers(
+            &mut hand,
+            &format!("{before}\n\n[the user said] Open the mail\n\n{runs}")
+        ),
+        ["DONE"]
+    );
+    let question = format!(
+        "[what came of your commands]\nopen \"Mail\" (ok)\n\n[the user said] Then find a free day.\n\n{before}"
+    );
+    assert_eq!(answers(&mut hand, &question), ["click @\"Friday|Viernes\""]);
+    let done: Vec<&str> = hand.done.iter().map(|line| &*line.text).collect();
+    assert_eq!(done, ["open \"Mail\"", "open \"Calendar\""]);
+}
+
+#[test]
+fn a_look_at_the_screen_takes_nothing_from_what_is_left() {
+    let mut hand = Hand::default();
+    let first = answers(&mut hand, "[the user said] and show me the bill.");
+    let looks = answers(&mut hand, &told(&format!("The user begins to talk. {ONLY_LOOKS}")));
+    let then = answers(&mut hand, "[Dardo note] Go on.");
+    assert_eq!(
+        [first, looks, then],
+        [["click @\"Bill\""], ["DONE"], ["click @\"More\""]]
+    );
+}
+
+#[test]
+fn it_does_the_part_that_a_note_names_and_goes_on_behind_what_is_done() {
+    let mut hand = Hand::default();
+    let heard = "[the user said] Open the mail and show me the bill.\n\n";
+    let first = told(&format!(
+        "{TALK}, and what they want comes to you part by part. Do only this part now, to its end: \"show the bill\". \
+         What sends, pays, deletes or closes something waits until they have finished: stop right before it."
+    ));
+    assert_eq!(answers(&mut hand, &format!("{heard}{first}")), ["click @\"Bill\""]);
+    // It stopped there, and it is to go on with it.
+    let next = told(&format!("{FINISHED}. Your next part: \"show the bill\""));
+    let came = "[what came of your commands]\nclick 9 9 on \"Bill\" (ok)\n\n";
+    assert_eq!(
+        answers(&mut hand, &format!("{came}{next}")),
+        ["click @\"More\"", "DONE There it is."]
+    );
+    // They want it once more.
+    let came = "[what came of your commands]\nclick 9 9 on \"More\" (ok)\n\n";
+    assert_eq!(answers(&mut hand, &format!("{came}{next}")), ["click @\"Bill\""]);
+}
+
+#[test]
+fn while_they_talk_it_says_nothing_but_what_they_ask() {
+    for (step, says) in [
+        ("show the bill", "DONE"),
+        ("answer them: Which is it?", "DONE On **Friday**."),
+        ("find out: Which is it?", "DONE On **Friday**."),
+    ] {
+        let mut hand = Hand::default();
+        let note = told(&format!("{TALK}. Your next part: \"{step}\""));
+        let mut last = answers(&mut hand, &note);
+        if step == "show the bill" {
+            last = answers(&mut hand, "[what came of your commands]\nclick 9 9 on \"Bill\" (ok)");
+        }
+        assert_eq!(last.last().unwrap(), says, "{step}");
+    }
+}
+
+#[test]
+fn several_parts_come_in_one_reply_each_with_its_number() {
+    let mut hand = Hand::default();
+    let both = "1. \"open the mail\" 4. \"find a free day\"";
+    let tick = "After the last command of a part cross it off by its number: tick 1.";
+    let note = told(&format!(
+        "{TALK}. Your next parts, in this order, all in one reply: {both}. {tick}"
+    ));
+    assert_eq!(
+        answers(&mut hand, &note),
+        [
+            "open \"Mail\"",
+            "tick 1",
+            "open \"Calendar\"",
+            "press tab",
+            "tick 4",
+            "DONE"
+        ]
+    );
+    // It is told of its commands, and not of the numbers.
+    let came =
+        "[what came of your commands]\nopen \"Mail\" (ok)\nopen \"Calendar\" (ok)\npress tab (not run: they talk)";
+    let open = told(&format!(
+        "Still on the list: {both}. Cross off by its number what is done, do what is not, and end once more."
+    ));
+    assert_eq!(
+        answers(&mut hand, &format!("{came}\n\n{open}")),
+        ["tick 1", "press tab", "tick 4", "DONE"]
+    );
+}
+
+#[test]
+fn a_part_can_grow_or_become_another_one() {
+    for note in [
+        "and add to \"open the mail\": \"all of it\"",
+        "Instead of \"open it\" they want: \"all of it\"",
+    ] {
+        let between = if note.starts_with("and") { "," } else { "." };
+        let note = told(&format!("{TALK}{between} {note}"));
+        assert_eq!(answers(&mut Hand::default(), &note), ["press cmd+a", "DONE"], "{note}");
+    }
+}
+
+#[test]
+fn all_of_it_is_what_nobody_has_done_yet() {
+    let mut hand = Hand::default();
+    let part = told(&format!("{TALK}. Your next part: \"open the mail\""));
+    answers(&mut hand, &format!("[the user said] Open the mail\n\n{part}"));
+    let rest = "[the user said] and show me the bill. Which is it?";
+    let all = told(&format!("{FINISHED}. {ALL_OF_IT}"));
+    let question = format!("[what came of your commands]\nopen \"Mail\" (ok)\n\n{rest}\n\n{all}");
+    assert_eq!(answers(&mut hand, &question), ["click @\"Bill\""]);
+    let came = "[what came of your commands]\nclick 9 9 on \"Bill\" (ok)";
+    assert_eq!(
+        answers(&mut hand, came),
+        ["click @\"More\"", "DONE It is on **Friday**."]
+    );
+}
+
+#[test]
+fn what_was_put_back_is_not_done_any_more() {
+    let mut hand = Hand::default();
+    let part = |step: &str| told(&format!("{TALK}. Your next part: \"{step}\""));
+    answers(
+        &mut hand,
+        &format!("[the user said] Open the mail\n\n{}", part("open the mail")),
+    );
+    let came = "[what came of your commands]\nopen \"Mail\" (ok)";
+    let back = told("\"open the mail\" is not wanted any more, and Dardo has put it back as it was.");
+    let question = format!("{came}\n\n{back}\n\n{}", part("open the mail"));
+    assert_eq!(answers(&mut hand, &question), ["open \"Mail\"", "DONE"]);
+}
+
+/// Their own words were the first question, and then they said more.
+#[test]
+fn a_part_that_was_all_they_had_said_goes_on_where_it_stopped() {
+    let mut hand = Hand::default();
+    answers(&mut hand, "[the user said] Then find a free day.");
+    let came = "[what came of your commands]\nopen \"Calendar\" (ok)\nclick 9 9 on \"Friday\" (not run: they talk)";
+    let next = told(&format!("{TALK}. Your next part: \"Then find a free day.\""));
+    assert_eq!(
+        answers(&mut hand, &format!("{came}\n\n{next}")),
+        ["click @\"Friday|Viernes\"", "DONE"]
+    );
+}
+
+#[test]
+fn a_step_without_lines_says_what_to_write() {
+    let next = told(&format!("{TALK}. Your next part: \"water the plants\""));
+    let why = Hand::default().answers(1, &order(), &next).unwrap_err();
+    assert!(
+        why.starts_with("a: ") && why.ends_with("Write into \"steps\" the lines for \"water the plants\""),
+        "{why}"
+    );
+    let why = Note::read(&format!("{TALK}. Do whatever you like.")).unwrap_err();
+    assert!(
+        why.starts_with("the stand-in for Claude cannot read this note"),
+        "{why}"
+    );
+}
+
+/// The brain offers these words to nobody, so they are copies. When a note is worded anew there, the stand-in would not
+/// know its parts any more.
+#[test]
+fn the_marks_are_the_words_of_the_brain() {
+    let source = |text: &str| {
+        let lines = text.split("\\\n").enumerate();
+        let whole: String = lines
+            .map(|(n, line)| if n == 0 { line } else { line.trim_start() })
+            .collect();
+        whole.replace("\\\"", "\"")
+    };
+    let of_told: Vec<&str> = [FIRST, NEXT, SEVERAL].concat();
+    let of_told = [&of_told[..], &ADDS, &INSTEAD, &[ALL_OF_IT, IS_BACK, TALK, FINISHED]].concat();
+    let of_mind = [&RUNS[..], &[IS_DONE, CAME, ONLY_LOOKS]].concat();
+    for (file, text, marks) in [
+        ("operator/told.rs", TOLD, of_told),
+        ("in_hand.rs", IN_HAND, [&OPEN[..], &QUESTIONS].concat()),
+        ("mind.rs", MIND, of_mind),
+        ("history.rs", HISTORY, vec![NOTE, SAID]),
+        ("errand.rs", ERRAND, vec![ASKS]),
+    ] {
+        let text = source(text);
+        for mark in marks {
+            assert!(
+                text.contains(mark),
+                "brain/live/src/{file} no longer says {mark:?}: write it here as it is there now"
+            );
+        }
+    }
+}

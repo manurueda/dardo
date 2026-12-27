@@ -19,6 +19,7 @@ use tokio::time::{Instant, sleep, sleep_until};
 use crate::app::App;
 use crate::claude::Claude;
 use crate::diary::Diary;
+use crate::director::Wrong;
 use crate::happened::Happened;
 use crate::mac::Mac;
 use crate::order::Order;
@@ -100,6 +101,11 @@ impl Player {
         self.home.path()
     }
 
+    /// From the next order on the Director goes wrong in this way. `None`: it does what the order says.
+    pub fn directs(&self, wrong: Option<Wrong>) {
+        self.claude.directs(wrong);
+    }
+
     /// The user wants a record of their orders.
     pub fn keeps_a_record(&self) {
         self.app.keeps_a_record();
@@ -163,7 +169,7 @@ impl Player {
             // What they fell over is printed above.
             let is_gone = self.work.iter().any(Job::is_finished);
             let is_late = start.elapsed() > LONGEST;
-            let why = self.app.failed();
+            let why = self.app.failed().or(self.claude.failed());
             let why = why.or(is_gone.then(|| "the brain or its app is gone".into()));
             if let Some(why) = why.or(is_late.then(|| "it never ends".into())) {
                 return Err(format!("{why}\n{}", self.diary.tells(what)));

@@ -926,6 +926,7 @@ name = "dardo-score"
 version = "0.0.0"
 dependencies = [
  "dardo",
+ "dardo-director",
  "dardo-http",
  "dardo-kernel",
  "dardo-lines",

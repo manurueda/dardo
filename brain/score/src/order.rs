@@ -1,12 +1,17 @@
 //! What is said, and what Claude makes of it. One order is one line of JSON, so whoever adds one writes no Rust, and what
 //! it does not say is as it was measured. A field that nobody here knows is for another test.
 
+use std::collections::BTreeMap;
 use std::time::Duration;
 
 use serde::Deserialize;
 
 /// Among the lines of Claude: there it ends its answer, to see what came of it.
 pub const LOOKS: &str = "(looks)";
+/// A piece that has a sound and no words.
+pub const COUGHS: &str = "(coughs)";
+/// Whoever is asked has nothing more to do.
+pub const DONE: &str = "DONE";
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(default)]
@@ -25,8 +30,18 @@ pub struct Order {
     pub ms: Option<Vec<u64>>,
     /// For each piece the lines that Claude writes because of it.
     pub does: Vec<Vec<String>>,
-    /// Until the first letters of an answer: one for each question of the order.
+    /// For each piece the lines that the Director writes because of it, in its own words: `NOW 1 open the mail`. Entries
+    /// count from 1 in this order, and `s2` is the sentence in which the second piece ends. An empty list is DONE. `None`:
+    /// nobody has thought of a Director.
+    pub directs: Option<Vec<Vec<String>>>,
+    /// What it writes when it is asked once more at the end.
+    pub finished: Vec<String>,
+    /// For each step on the list, by its words, the lines that Claude writes for it, as in `does`.
+    pub steps: BTreeMap<String, Vec<String>>,
+    /// Until the first letters of an answer: one for each question of the order that is not for the Director.
     pub thinks: Times,
+    /// The same of the Director, for each question to it.
+    pub listens: Times,
     /// From one line of an answer to the next.
     pub writes: Times,
     /// The milliseconds that a line takes on the Mac, and then the screen to show it.
@@ -75,7 +90,11 @@ impl Default for Order {
             pace: 340,
             ms: None,
             does: vec![],
+            directs: None,
+            finished: vec![DONE.into()],
+            steps: BTreeMap::new(),
             thinks: Times::Always(1400),
+            listens: Times::Always(800),
             writes: Times::Always(100),
             takes: 100,
             draws: 250,
@@ -99,7 +118,10 @@ impl Order {
         let (pauses, does) = (self.pauses.len(), self.does.len());
         let sounds = self.ms.as_ref().map_or(pieces, Vec::len);
         let between = pieces.saturating_sub(1);
-        let all: [(bool, String); 7] = [
+        let directs = self.directs.as_ref().map_or(pieces, Vec::len);
+        let its_lines = || self.directs.iter().flatten().flatten().chain(&self.finished);
+        let unread = its_lines().find(|line| dardo_director::read(line).is_empty());
+        let all: [(bool, String); 9] = [
             (self.id.is_empty(), "it has no id".into()),
             (pieces == 0, "say has no piece".into()),
             (
@@ -119,7 +141,20 @@ impl Order {
                 format!("ms has {sounds}, and say has {pieces} pieces"),
             ),
             (
-                self.thinks.is_empty() || self.writes.is_empty(),
+                directs != pieces,
+                format!("directs has {directs} lists, and say has {pieces} pieces"),
+            ),
+            (
+                unread.is_some(),
+                format!(
+                    "no Director writes such a line: {}",
+                    unread.cloned().unwrap_or_default()
+                ),
+            ),
+            (
+                [&self.thinks, &self.listens, &self.writes]
+                    .iter()
+                    .any(|times| times.is_empty()),
                 "a list of times is empty".into(),
             ),
         ];
@@ -167,10 +202,24 @@ mod tests {
         };
         assert_eq!(order, expected, "what nobody here knows is skipped");
         assert_eq!((&*order.front, order.takes, order.draws), ("Notes", 100, 250));
-        assert_eq!(
-            ms([order.lasts(0), order.thinks.nth(7), order.writes.nth(0)]),
-            [1020, 1400, 100]
-        );
+        let times = [
+            order.lasts(0),
+            order.thinks.nth(7),
+            order.writes.nth(0),
+            order.listens.nth(7),
+        ];
+        assert_eq!(ms(times), [1020, 1400, 100, 800]);
+        assert_eq!((order.directs, order.finished), (None, vec!["DONE".into()]));
+    }
+
+    #[test]
+    fn an_order_says_what_the_director_writes_and_what_comes_of_each_step() {
+        let line = r#"{"id": "a", "say": ["Go on.", "Send it."], "pauses": [900], "does": [[], []], "listens": [600],
+                       "directs": [["NOW 1 go on"], ["READY 2 send it"]], "steps": {"go on": ["press tab"]}}"#;
+        let order = read("a file", &line.replace('\n', "")).unwrap().remove(0);
+        assert_eq!(order.directs.unwrap()[1], ["READY 2 send it"]);
+        assert_eq!(order.steps["go on"], ["press tab"]);
+        assert_eq!(ms([order.listens.nth(3)]), [600]);
     }
 
     #[test]
@@ -224,6 +273,14 @@ mod tests {
             (
                 r#"{"id": "b", "say": ["Go"], "does": [[]], "writes": []}"#,
                 "a list of times is empty",
+            ),
+            (
+                r#"{"id": "b", "say": ["Go"], "does": [[]], "directs": []}"#,
+                "directs has 0 lists, and say has 1 pieces",
+            ),
+            (
+                r#"{"id": "b", "say": ["Go"], "does": [[]], "directs": [["LATER 1 go"]]}"#,
+                "no Director writes such a line: LATER 1 go",
             ),
         ] {
             let told = read("orders/mine.jsonl", &format!("{good}\n\n{line}\n")).unwrap_err();

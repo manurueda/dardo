@@ -36,6 +36,8 @@ pub enum What {
     Writes(usize),
     /// All of that answer was read.
     Answered(usize),
+    /// No more of that answer comes, for whoever writes it cannot go on.
+    Fails(usize),
     /// Nobody wants the rest of that answer, of which there were so many lines.
     Dropped {
         question: usize,
@@ -111,6 +113,7 @@ impl Happened {
             What::Asks(question) => question.to_string(),
             What::Writes(question) => format!("{} writes", self.who(*question)),
             What::Answered(question) => format!("{} has written all", self.who(*question)),
+            What::Fails(question) => format!("{} fails", self.who(*question)),
             What::Dropped { question, lines } => {
                 format!("{} is dropped after {}", self.who(*question), count(*lines, "line"))
             }
@@ -245,6 +248,7 @@ mod tests {
             (2100, is_asked(true)),
             (2200, What::Dropped { question: 1, lines: 3 }),
             (2200, What::Answered(1)),
+            (2250, What::Fails(1)),
             (2300, What::IsTold("It is \"sent\".".into())),
             (2300, What::Types("Go on".into())),
             (2300, is_over(End::WentOn, None)),
@@ -273,6 +277,7 @@ mod tests {
   2100 they hear what comes "Send it?"
   2200 Live is dropped after 3 lines
   2200 Live has written all
+  2250 Live fails
   2300 they are told "It is \"sent\"."
   2300 they type "Go on"
   2300 over, went on: "Send it, please"

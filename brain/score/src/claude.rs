@@ -1,10 +1,12 @@
-//! Whoever is asked. One stand-in for all of them: Claude in Live, the one that does what they typed, and any model that
-//! plans or judges. It writes what the order says that it writes because of their words. Of each question it notes when
-//! it came, what it said word for word, and what became of the answer.
+//! Whoever is asked. One stand-in for all of them: Claude in Live, the one that does what they typed, any model that plans
+//! or judges, and the Director, which keeps the list while they talk. What each of them writes is in `hand.rs` and in
+//! `director.rs`. Of each question this notes when it came, what it said word for word, and what became of the answer.
 
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
+use std::future::pending;
 use std::rc::Rc;
+use std::time::Duration;
 
 use dardo_kernel::{Conversation, Frame, Message, Model, ModelError, Role, StreamTiming, Turn};
 use futures_util::StreamExt;
@@ -13,27 +15,25 @@ use futures_util::stream::{LocalBoxStream, unfold};
 use tokio::time::sleep;
 
 use crate::diary::Diary;
+use crate::director::{self, Comes, Director, NEXT_LINE, Wrong};
+use crate::hand::{Hand, SAID};
 use crate::happened::{Question, What};
-use crate::order::{LOOKS, Order};
-
-/// Their words stand behind these in a question. They are `SAID` in `history.rs` and `ASKS` in `errand.rs` of
-/// `brain/live`, which offers them to nobody.
-const SAID: &str = "[the user said]";
-const ASKS: &str = "[the user asks]";
-/// It has nothing more to do.
-const DONE: &str = "DONE";
-
-type Lines = VecDeque<String>;
+use crate::order::{DONE, Order, Times};
 
 pub struct Claude {
     diary: Rc<Diary>,
     order: RefCell<Rc<Order>>,
-    /// What it writes next, once it has seen what came of its last answer.
-    rest: RefCell<VecDeque<Lines>>,
-    /// So many questions of this order came until now.
+    /// So many orders came until now.
+    played: Cell<usize>,
+    /// So many questions of this order did, and so many of them were for the Director.
     asked: Cell<usize>,
+    directed: Cell<usize>,
     /// So many of all are not over.
     open: Cell<usize>,
+    /// The only one, however often its conversation begins anew.
+    director: Rc<RefCell<Director>>,
+    /// The first question that the order has no answer for.
+    failed: RefCell<Option<String>>,
 }
 
 impl Claude {
@@ -41,16 +41,32 @@ impl Claude {
         Rc::new(Claude {
             diary,
             order: RefCell::default(),
-            rest: RefCell::default(),
+            played: Cell::default(),
             asked: Cell::default(),
+            directed: Cell::default(),
             open: Cell::default(),
+            director: Rc::default(),
+            failed: RefCell::default(),
         })
     }
 
     pub fn begins(&self, order: Rc<Order>) {
         self.order.replace(order);
-        self.rest.take();
+        self.played.set(self.played.get() + 1);
         self.asked.set(0);
+        self.directed.set(0);
+        self.director.borrow_mut().begins();
+        self.failed.take();
+    }
+
+    /// From now on the Director goes wrong in this way.
+    pub fn directs(&self, wrong: Option<Wrong>) {
+        self.director.borrow_mut().wrong = wrong;
+    }
+
+    /// Why this order cannot be played.
+    pub fn failed(&self) -> Option<String> {
+        self.failed.borrow().clone()
     }
 
     /// Somebody still reads an answer.
@@ -66,6 +82,7 @@ impl Claude {
             system,
             told: String::new(),
             remembers: false,
+            hand: Rc::default(),
         })
     }
 
@@ -77,82 +94,123 @@ impl Claude {
         })
     }
 
-    fn answers(self: &Rc<Self>, question: Question) -> LocalBoxStream<'static, Result<String, ModelError>> {
+    /// `hand`: what this conversation knows of the order.
+    fn answers<'a>(
+        self: &Rc<Self>,
+        hand: &Rc<RefCell<Hand>>,
+        question: Question,
+        timing: &'a StreamTiming,
+    ) -> LocalBoxStream<'a, Result<String, ModelError>> {
+        let order = self.order.borrow().clone();
+        let nth = self.asked.replace(self.asked.get() + 1);
+        let (writer, thinks, writes, comes): (Rc<RefCell<dyn Writer>>, _, _, _) = if question.who == DIRECTOR {
+            let nth = self.directed.replace(self.directed.get() + 1);
+            let mut director = self.director.borrow_mut();
+            let comes = director.answers(&order, &question.text);
+            let next = Times::Always(NEXT_LINE.as_millis() as u64);
+            (self.director.clone(), director.listens(&order, nth), next, comes)
+        } else {
+            let lines = hand.borrow_mut().answers(self.played.get(), &order, &question.text);
+            let comes = lines.map(|lines| lines.into_iter().map(Comes::Line).collect());
+            let thinks = order.thinks.nth(nth - self.directed.get());
+            (hand.clone(), thinks, order.writes.clone(), comes)
+        };
+        let left = comes.unwrap_or_else(|why| {
+            self.failed.borrow_mut().get_or_insert(why);
+            [Comes::Line(DONE.into())].into()
+        });
         let answer = Answer {
             claude: self.clone(),
-            order: self.order.borrow().clone(),
-            question: self.asked.replace(self.asked.get() + 1),
-            left: self.lines(&question.text),
+            writer,
+            question: nth,
+            thinks,
+            writes,
+            left,
             written: 0,
+            has_failed: false,
+            timing,
         };
         self.open.set(self.open.get() + 1);
         self.diary.notes(What::Asks(question));
         unfold(answer, Answer::goes_on).boxed_local()
     }
+}
 
-    /// Of the answer to this question.
-    fn lines(&self, text: &str) -> Lines {
-        let (order, mut rest) = (self.order.borrow(), self.rest.borrow_mut());
-        let pieces = those_in(&new_words(text), &order.say);
-        if !pieces.is_empty() {
-            let because: Vec<String> = pieces.into_iter().flat_map(|n| order.does[n].clone()).collect();
-            let answers = because.split(|line| line == LOOKS).filter(|lines| !lines.is_empty());
-            *rest = answers.map(|lines| lines.to_vec().into()).collect();
-        }
-        rest.pop_front().unwrap_or_else(|| [DONE.to_owned()].into())
+const DIRECTOR: &str = "Director";
+
+/// Whoever thinks of the lines has to know which of them somebody has read.
+trait Writer {
+    fn wrote(&mut self);
+}
+
+impl Writer for Hand {
+    fn wrote(&mut self) {
+        Hand::wrote(self);
     }
 }
 
-/// What they said or typed since the last question.
-fn new_words(text: &str) -> String {
-    let behind = |line| [SAID, ASKS].iter().find_map(|mark| str::strip_prefix(line, *mark));
-    text.lines().filter_map(behind).collect()
-}
-
-/// Which of the pieces stand in these words, in their order.
-fn those_in(mut words: &str, pieces: &[String]) -> Vec<usize> {
-    let mut found = vec![];
-    for (n, piece) in pieces.iter().enumerate() {
-        if let Some((_, after)) = words.split_once(piece) {
-            found.push(n);
-            words = after;
-        }
+impl Writer for Director {
+    fn wrote(&mut self) {
+        Director::wrote(self);
     }
-    found
 }
 
 /// While somebody reads it.
-struct Answer {
+struct Answer<'a> {
     claude: Rc<Claude>,
-    order: Rc<Order>,
+    writer: Rc<RefCell<dyn Writer>>,
     /// Its number in the order.
     question: usize,
-    left: Lines,
+    /// Until its first letters, and from one line to the next.
+    thinks: Duration,
+    writes: Times,
+    left: VecDeque<Comes>,
     written: usize,
+    has_failed: bool,
+    timing: &'a StreamTiming,
 }
 
-impl Answer {
-    async fn goes_on(mut self) -> Option<(Result<String, ModelError>, Answer)> {
+impl<'a> Answer<'a> {
+    async fn goes_on(mut self) -> Option<(Result<String, ModelError>, Answer<'a>)> {
         if self.left.is_empty() {
             return None;
         }
-        match self.written {
-            0 => {
-                sleep(self.order.thinks.nth(self.question)).await;
-                self.claude.diary.notes(What::Writes(self.question));
+        sleep(match self.written {
+            0 => self.thinks,
+            lines => self.writes.nth(lines - 1),
+        })
+        .await;
+        let piece = match self.left.front()?.clone() {
+            Comes::Line(line) => {
+                self.writer.borrow_mut().wrote();
+                format!("{line}\n")
             }
-            lines => sleep(self.order.writes.nth(lines - 1)).await,
+            // No model stops there by itself: it had no more tokens.
+            Comes::Half(line) => {
+                self.timing.truncated.set(true);
+                line
+            }
+            Comes::Fails => {
+                self.left.clear();
+                self.has_failed = true;
+                return Some((Err(ModelError::other("it is played that this model fails")), self));
+            }
+            Comes::Never => return pending().await,
+        };
+        if self.written == 0 {
+            self.claude.diary.notes(What::Writes(self.question));
         }
-        let line = self.left.pop_front()?;
+        self.left.pop_front();
         self.written += 1;
-        Some((Ok(format!("{line}\n")), self))
+        Some((Ok(piece), self))
     }
 }
 
-impl Drop for Answer {
+impl Drop for Answer<'_> {
     fn drop(&mut self) {
         self.claude.open.set(self.claude.open.get() - 1);
         self.claude.diary.notes(match self.left.is_empty() {
+            true if self.has_failed => What::Fails(self.question),
             true => What::Answered(self.question),
             false => What::Dropped {
                 question: self.question,
@@ -170,6 +228,7 @@ struct Talk {
     /// The instructions that it began with.
     told: String,
     remembers: bool,
+    hand: Rc<RefCell<Hand>>,
 }
 
 impl Conversation for Talk {
@@ -189,20 +248,24 @@ impl Conversation for Talk {
         &'a mut self,
         text: &'a str,
         images: &'a [Rc<Frame>],
-        _: &'a StreamTiming,
+        timing: &'a StreamTiming,
     ) -> LocalBoxStream<'a, Result<String, ModelError>> {
         self.remembers = true;
-        // Only Live is told that it hears them.
-        let who = match self.told.contains(SAID) {
-            true => "Live",
-            false => self.name.as_str(),
+        let who = if director::is_it(&self.told) {
+            DIRECTOR
+        } else if self.told.contains(SAID) {
+            // Only Live is told that it hears them.
+            "Live"
+        } else {
+            &self.name
         };
-        self.claude.answers(Question {
+        let question = Question {
             who: who.into(),
             instructions: self.told.clone(),
             text: text.into(),
             pictures: images.len(),
-        })
+        };
+        self.claude.answers(&self.hand, question, timing)
     }
 }
 
@@ -220,21 +283,22 @@ impl Model for Thinker {
     fn stream<'a>(&'a self, turn: Turn<'a>) -> LocalBoxStream<'a, Result<String, ModelError>> {
         let words = |message: Option<&Message>| message.map(|message| message.content.clone()).unwrap_or_default();
         let is_told = |message: &&Message| message.role == Role::System;
-        self.claude.answers(Question {
+        let question = Question {
             who: self.name.clone(),
             instructions: words(turn.messages.iter().find(is_told)),
             text: words(turn.messages.last()),
             pictures: turn.images.len(),
-        })
+        };
+        self.claude.answers(&Rc::default(), question, turn.timing)
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use std::time::Duration;
+    use dardo_director::INSTRUCTIONS;
 
     use super::*;
-    use crate::order::Times;
+    use crate::order::LOOKS;
 
     const LIVE: &str = "You receive \"[the user said] ...\" lines.";
 
@@ -326,6 +390,80 @@ mod tests {
         ];
         let told = diary.tells("").all.into_iter().map(|moment| (moment.at, moment.what));
         assert_eq!(told.collect::<Vec<_>>(), expected);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn the_director_has_its_own_times_and_says_what_it_owes() {
+        let lines = |lines: &[&str]| Some(lines.iter().map(|&line| vec![line.into()]).collect());
+        let (diary, claude) = asked_about(Order {
+            directs: lines(&["NOW 1 open the mail", "NOW 2 read it", "DONE"]),
+            thinks: Times::Each(vec![300, 200]),
+            listens: Times::Each(vec![70, 90]),
+            ..order()
+        });
+        let mut director = claude.talks("m", Box::new(|| format!("{INSTRUCTIONS} They speak English.")));
+        let mut live = claude.talks("m", Box::new(|| LIVE.into()));
+        assert_eq!(director.ready().await, Ok(true));
+        assert_eq!(live.ready().await, Ok(true));
+        let timing = StreamTiming::start();
+        let mut dropped = director.ask("s1: Open the mail\ns2: and read it.", &[], &timing);
+        assert_eq!(dropped.next().await, Some(Ok("NOW 1 open the mail\n".into())));
+        drop(dropped);
+        assert_eq!(
+            all(live.ask("[the user said] Open the mail", &[], &timing)).await,
+            "open \"Mail\"\n"
+        );
+        let rest = director.ask("[list] 1 open the mail: done\ns3: No, wait", &[], &timing);
+        assert_eq!(all(rest).await, "NOW 2 read it\n");
+        let writes = |(at, what)| matches!(what, What::Writes(_)).then_some(at);
+        let told = diary.tells("").all.into_iter().map(|moment| (moment.at, moment.what));
+        assert_eq!(told.filter_map(writes).collect::<Vec<_>>(), [70, 370, 460]);
+        assert!(diary.tells("").to_string().contains("asks Director ("));
+        assert_eq!(claude.failed(), None);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_model_can_fail_or_stop_in_the_middle_of_a_line() {
+        let (diary, claude) = asked_about(Order {
+            directs: Some(vec![vec!["NOW 1 open the mail".into()], vec![], vec![]]),
+            ..order()
+        });
+        let mut director = claude.talks("m", Box::new(|| INSTRUCTIONS.into()));
+        assert_eq!(director.ready().await, Ok(true));
+        for (wrong, ended, truncated) in [
+            (Wrong::FailsAtOnce, "Director fails\n", false),
+            (Wrong::StopsInALine, "Director has written all\n", true),
+            (Wrong::NeverAnswers, "Director is dropped after no line\n", false),
+        ] {
+            claude.directs(Some(wrong));
+            let timing = StreamTiming::start();
+            let mut answer = director.ask("s1: Open the mail", &[], &timing);
+            let first = tokio::time::timeout(Duration::from_secs(9), answer.next()).await;
+            match wrong {
+                Wrong::FailsAtOnce => assert!(matches!(first, Ok(Some(Err(_))))),
+                Wrong::StopsInALine => assert_eq!(first, Ok(Some(Ok("NOW 1 ope".into())))),
+                _ => assert!(first.is_err()),
+            }
+            if first.is_ok() {
+                assert_eq!(answer.next().await, None);
+            }
+            drop(answer);
+            assert_eq!(timing.truncated.get(), truncated, "{wrong:?}");
+            let told = diary.tells("").to_string();
+            assert!(told.ends_with(ended), "{told}");
+        }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_question_without_an_answer_in_the_order_ends_the_play() {
+        let (_, claude) = asked_about(order());
+        let mut director = claude.talks("m", Box::new(|| INSTRUCTIONS.into()));
+        assert_eq!(director.ready().await, Ok(true));
+        let timing = StreamTiming::start();
+        assert_eq!(all(director.ask("s1: Open the mail", &[], &timing)).await, "DONE\n");
+        assert!(claude.failed().unwrap().contains("\"directs\""));
+        claude.begins(Rc::default());
+        assert_eq!(claude.failed(), None);
     }
 
     #[tokio::test(start_paused = true)]

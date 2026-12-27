@@ -7,7 +7,9 @@ mod claude;
 mod compare;
 mod count;
 mod diary;
+mod director;
 mod greeting;
+mod hand;
 mod happened;
 mod mac;
 mod order;
@@ -18,6 +20,7 @@ mod yes;
 
 pub use compare::difference;
 pub use count::Count;
+pub use director::Wrong;
 pub use happened::{Happened, Moment, Question, Ran, What};
 pub use mac::{App, Effect, Mac, Thing, Window};
 pub use order::{Order, Times, read};
