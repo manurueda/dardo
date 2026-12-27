@@ -187,8 +187,14 @@ impl Director {
         self.to_come = self.ids.clone();
         let ids = &mut self.to_come;
         let sentence = |piece: usize| pieces.get(&piece).map(|place| place.sentence);
-        let lines = self.owes.iter().map(|(_, line)| renumbered(line, ids, sentence));
-        let lines: Vec<String> = lines.collect();
+        let mut lines: Vec<String> = vec![];
+        self.owes.retain(|(_, line)| {
+            let line = renumbered(line, ids, sentence);
+            // Two pieces can be one sentence, and nobody adds that twice.
+            let is_new = !line.starts_with("ADD ") || !lines.contains(&line);
+            lines.extend(is_new.then_some(line));
+            is_new
+        });
         self.asked += 1;
         let has_heard_all = pieces.keys().last() == order.say.iter().rposition(|piece| piece != COUGHS).as_ref();
         Ok(self.goes_wrong(lines, is_the_end || has_heard_all))
@@ -622,6 +628,29 @@ mod tests {
         assert_eq!(hears("s1: Turn the lamp"), [Comes::Line("DONE".into())]);
         let both = hears("s2, in place of s1: Turn the lamp on.\ns3, goes on with s2: lamp");
         assert_eq!(both, [Comes::Line("NOW 1 lamp".into())]);
+    }
+
+    #[test]
+    fn a_sentence_with_two_pieces_in_it_is_added_once() {
+        let line = r#"{"id": "a", "say": ["Tell Ana that", "I am late."], "pauses": [100], "does": [[], []],
+                       "directs": [["WAIT"], ["TEXT 1 to Ana", "ADD 1 s1", "ADD 1 s2", "READY 2 send 1"]]}"#;
+        let order = crate::order::read("a file", &line.replace('\n', "")).unwrap().remove(0);
+        for (question, added) in [
+            ("s4: Tell Ana that I am late.", &["ADD 1 s4"][..]),
+            (
+                "s4: Tell Ana that\ns5, goes on with s4: I am late.",
+                &["ADD 1 s4", "ADD 1 s5"],
+            ),
+        ] {
+            let mut director = Director::default();
+            let lines = director.answers(&order, question, true).unwrap();
+            assert_eq!(director.owes.len(), lines.len(), "{question}");
+            let lines = lines
+                .into_iter()
+                .filter(|line| matches!(line, Comes::Line(line) if line.starts_with("ADD")));
+            let added = added.iter().map(|&line| Comes::Line(line.into()));
+            assert_eq!(lines.collect::<Vec<_>>(), added.collect::<Vec<_>>(), "{question}");
+        }
     }
 
     #[test]

@@ -167,13 +167,11 @@ fn what_dardo_did_itself_it_does_not_write_again() {
 #[test]
 fn a_look_at_the_screen_takes_nothing_from_what_is_left() {
     let mut hand = Hand::default();
-    let first = answers(&mut hand, "[the user said] and show me the bill.");
+    let first = answers(&mut hand, "[the user said] Open the mail and show me the bill.");
     let looks = answers(&mut hand, &told(&format!("The user begins to talk. {ONLY_LOOKS}")));
     let then = answers(&mut hand, "[Dardo note] Go on.");
-    assert_eq!(
-        [first, looks, then],
-        [["click @\"Bill\""], ["DONE"], ["click @\"More\""]]
-    );
+    assert_eq!(first, ["open \"Mail\"", "click @\"Bill\""]);
+    assert_eq!([looks, then], [["DONE"], ["click @\"More\""]]);
 }
 
 /// The screen changed, or it was not clear whose field that is. With the picture it writes that line again, and all
@@ -397,6 +395,40 @@ fn a_part_that_was_all_they_had_said_goes_on_where_it_stopped() {
         answers(&mut hand, &format!("{came}\n\n{next}")),
         ["click @\"Friday|Viernes\"", "DONE"]
     );
+}
+
+/// What goes on with a sentence takes its full stop away.
+#[test]
+fn it_says_so_when_it_never_heard_how_a_sentence_began() {
+    let order = Order {
+        id: "a".into(),
+        say: ["Open the mail.", "Forget", "the mail.", "and the bill."]
+            .map(String::from)
+            .into(),
+        does: vec![
+            vec!["open \"Mail\"".into()],
+            vec![],
+            vec!["press tab".into()],
+            vec!["press esc".into()],
+        ],
+        ..Order::default()
+    };
+    for (words, pieces) in [
+        ("Open the mail. Forget the mail and the bill.", &[0, 1, 2, 3][..]),
+        ("Open the mail the mail.", &[0, 2]),
+        ("Open the mailbox", &[]),
+    ] {
+        assert_eq!(those_in(words, &order.say), pieces, "{words}");
+    }
+    let mut hand = Hand::default();
+    assert!(hand.answers(1, &order, "[the user said] Open the mail.").is_ok());
+    let part = told(&format!("{TALK}. Your next part: \"Open the mail the mail.\""));
+    let never = r#"a: Claude hears "the mail.", and never that they began with "Forget""#;
+    for question in ["[the user said] the mail.", &part] {
+        assert_eq!(hand.answers(1, &order, question), Err(never.into()), "{question}");
+    }
+    let all = "[the user said] Open the mail. Forget the mail.";
+    assert!(Hand::default().answers(1, &order, all).is_ok());
 }
 
 #[test]

@@ -6,8 +6,9 @@ use std::collections::{BTreeSet, VecDeque};
 use std::mem::take;
 
 use dardo_lines::{all_said, quote, verb_of};
+use dardo_text::sentences::ENDS;
 
-use crate::order::{DONE, INSTEAD, LOOKS, Order};
+use crate::order::{COUGHS, DONE, INSTEAD, LOOKS, Order};
 
 /// Their words stand behind these in a question. They are `SAID` in `history.rs` and `ASKS` in `errand.rs` of
 /// `brain/live`, which offers them to nobody.
@@ -170,6 +171,7 @@ impl Hand {
         }
         let new = those_in(&said, &order.say);
         self.heard.extend(&new);
+        self.knows_how_it_began(order, &new)?;
         self.done.extend(without_it.iter().cloned());
 
         let talks_on = question.contains(TALK);
@@ -305,6 +307,9 @@ impl Hand {
             self.steps[at].number = number.or(self.steps[at].number);
             return Ok(at);
         }
+        if !order.steps.contains_key(&words) {
+            self.knows_how_it_began(order, &those_in(&words, &order.say))?;
+        }
         let (lines, says) = in_one(lines_for(order, &words)?.iter(), &mut vec![], &[]);
         let lines: Vec<String> = lines.into_iter().map(|line| line.text).collect();
         // It can have begun with it when these were all their words.
@@ -322,6 +327,22 @@ impl Hand {
             says: says.unwrap_or_else(|| DONE.into()),
         });
         Ok(self.steps.len() - 1)
+    }
+
+    /// Nobody understands "the mail" when "forget" came before it, and only the one who heard that knows it. `told`:
+    /// the pieces in their own words.
+    fn knows_how_it_began(&self, order: &Order, told: &[usize]) -> Result<(), String> {
+        for n in told.iter().filter_map(|n| n.checked_sub(1)) {
+            let begins = &order.say[n];
+            let is_half = !begins.ends_with(ENDS) && begins != COUGHS;
+            if is_half && !told.contains(&n) && !self.heard.contains(&n) {
+                let (id, begins, rest) = (&order.id, quote(begins), quote(&order.say[n + 1]));
+                return Err(format!(
+                    "{id}: Claude hears {rest}, and never that they began with {begins}"
+                ));
+            }
+        }
+        Ok(())
     }
 
     /// Of all that they have said, and the words at its end.
@@ -442,11 +463,23 @@ fn new_words(text: &str) -> String {
     text.lines().filter_map(behind).collect()
 }
 
-/// Which of the pieces stand in these words, in their order.
+/// Which of the pieces stand in these words, in their order. One loses its full stop when another goes on with it.
 fn those_in(mut words: &str, pieces: &[String]) -> Vec<usize> {
     let mut found = vec![];
     for (n, piece) in pieces.iter().enumerate() {
-        if let Some((_, after)) = words.split_once(piece) {
+        let start = piece.trim_end_matches(ENDS);
+        let goes_on = |rest: &str| {
+            let rest = rest.trim_start();
+            pieces[n + 1..]
+                .iter()
+                .any(|next| rest.starts_with(next.trim_end_matches(ENDS)))
+        };
+        let mut places = words.match_indices(start).map(|(at, _)| &words[at + start.len()..]);
+        let after = places.find_map(|rest| {
+            rest.strip_prefix(&piece[start.len()..])
+                .or(goes_on(rest).then_some(rest))
+        });
+        if let Some(after) = after {
             found.push(n);
             words = after;
         }
@@ -466,9 +499,9 @@ fn lines_for(order: &Order, step: &str) -> Result<Vec<String>, String> {
     }
     // It can be all that they said, word for word.
     let pieces = those_in(step, &order.say);
-    let without_blanks = |words: &str| words.split_whitespace().collect::<String>();
-    let all: String = pieces.iter().map(|n| without_blanks(&order.say[*n])).collect();
-    match !pieces.is_empty() && all == without_blanks(step) {
+    let letters = |words: &str| words.replace(ENDS, "").split_whitespace().collect::<String>();
+    let all: String = pieces.iter().map(|n| letters(&order.say[*n])).collect();
+    match !pieces.is_empty() && all == letters(step) {
         true => Ok(pieces.into_iter().flat_map(|n| order.does[n].clone()).collect()),
         false => Err(format!(
             "{}: Claude is told to do a step, and nobody says what it writes for it. Write into \"steps\" the lines \

@@ -5,6 +5,7 @@
 //! are played each time, with the switch off and on, and all of them when somebody asks for that.
 
 use std::collections::BTreeMap;
+use std::ops::RangeInclusive;
 use std::thread;
 
 use dardo_director::testing::{self, orders};
@@ -177,14 +178,15 @@ fn made(order: &testing::Order) -> Option<Made> {
         finished: order.finished.clone(),
         ..Order::default()
     };
-    let (mut directs, mut lasts, mut ends) = (vec![], vec![], vec![]);
+    let (mut directs, mut lasts, mut pieces) = (vec![], vec![], vec![]);
     for (n, sentence) in order.sentences(1, Instant::now()).iter().enumerate() {
         let breaks = order.breaks.iter().filter(|it| it.sentence == n + 1);
         let breaks: Vec<_> = breaks.collect();
         let quiet: u64 = breaks.iter().map(|it| it.lasts.as_millis() as u64).sum();
         let speaks = (sentence.ended - sentence.began).as_millis() as u64 - quiet;
         let letters: Vec<char> = sentence.words.chars().collect();
-        let mut from = 0;
+        // The first piece is 1.
+        let (first, mut from) = (made.say.len() + 1, 0);
         let parts = breaks.iter().map(|it| (it.after, Some(it.lasts.as_millis() as u64)));
         for (until, pause) in parts.chain([(letters.len(), None)]) {
             let part: String = letters[from..until].iter().collect();
@@ -193,21 +195,18 @@ fn made(order: &testing::Order) -> Option<Made> {
             let after = order.pauses.get(n).map_or(PAUSE, |pause| pause.as_millis() as u64);
             made.pauses.push(pause.unwrap_or(after));
             made.does.push(vec![]);
-            directs.push(vec![]);
+            // Half a sentence is not clear yet.
+            directs.push(vec!["WAIT".to_owned()]);
             from = until;
         }
+        pieces.push(first..=made.say.len());
         *made.does.last_mut().expect("it has a part") = draft.does(&order.lines[n]);
-        *directs.last_mut().expect("it has a part") = order.lines[n].clone();
-        // The first piece is 1.
-        ends.push(made.say.len());
+        *directs.last_mut().expect("it has a part") = by_piece(&order.lines[n], &pieces);
     }
     // There is no pause behind the last one.
     made.pauses.pop();
-    let lines = directs
-        .into_iter()
-        .map(|lines| lines.iter().map(|line| by_piece(line, &ends)).collect());
-    made.directs = Some(lines.collect());
-    made.finished = made.finished.iter().map(|line| by_piece(line, &ends)).collect();
+    made.directs = Some(directs);
+    made.finished = by_piece(&made.finished, &pieces);
     made.ms = Some(lasts);
     made.steps = draft.steps.clone();
     Some(Made {
@@ -216,19 +215,24 @@ fn made(order: &testing::Order) -> Option<Made> {
     })
 }
 
-/// `ADD 3 s4` speaks of a sentence there and of a piece here. `ends`: the last piece of each sentence.
-fn by_piece(line: &str, ends: &[usize]) -> String {
-    let words: Vec<&str> = line.splitn(4, ' ').collect();
-    let sentence = words
-        .get(2)
-        .and_then(|word| word.strip_prefix('s')?.parse::<usize>().ok());
-    match (words.first(), sentence) {
-        (Some(&("ADD" | "CHANGE")), Some(sentence)) => {
-            let rest = words.get(3).map(|rest| format!(" {rest}")).unwrap_or_default();
-            format!("{} {} s{}{rest}", words[0], words[1], ends[sentence - 1])
+/// `ADD 3 s4` speaks of a sentence there and of a piece here, so it is a line for each piece of that sentence. What
+/// says it in other words stays one line, with the last piece. `pieces`: those of each sentence.
+fn by_piece(lines: &[String], pieces: &[RangeInclusive<usize>]) -> Vec<String> {
+    let mut all = vec![];
+    for line in lines {
+        let words: Vec<&str> = line.splitn(4, ' ').collect();
+        let sentence = words
+            .get(2)
+            .and_then(|word| word.strip_prefix('s')?.parse::<usize>().ok());
+        match (sentence, &words[..]) {
+            (Some(n), [verb @ ("ADD" | "CHANGE"), id, _, rest]) => {
+                all.push(format!("{verb} {id} s{} {rest}", pieces[n - 1].end()));
+            }
+            (Some(n), ["ADD", id, _]) => all.extend(pieces[n - 1].clone().map(|piece| format!("ADD {id} s{piece}"))),
+            _ => all.push(line.clone()),
         }
-        _ => line.into(),
     }
+    all
 }
 
 /// What is not as it should be with the switch on: something went out too early, was done twice, or was forgotten. When
@@ -311,22 +315,23 @@ fn all_of_the_many_orders_end_as_they_should() {
 #[test]
 fn an_order_is_made_by_the_rule() {
     let line = r#"{"id": "a", "lang": "en", "kind": "steps", "front": "Mail",
-                   "say": ["Open the bill and pay it.", "Tell Ana that it is paid.", "No, only open it."],
+                   "say": ["Open the bill and pay it.", "Tell Ana that it is paid.", "By me.", "No, only open it."],
                    "lines": [["NOW 1 open the bill", "READY 2 pay the bill"],
-                             ["TEXT 3 to Ana", "ADD 3 s2 \"It is paid.\"", "READY 4 send 3"], ["UNDO 2", "UNDO 3"]],
-                   "breaks": {"1": [[13, 900]]}, "pauses": [800]}"#;
+                             ["TEXT 3 to Ana", "ADD 3 s2 \"It is paid.\"", "READY 4 send 3"], ["ADD 3 s3"],
+                             ["UNDO 2", "UNDO 3"]],
+                   "breaks": {"1": [[13, 900]], "3": [[2, 400]]}, "pauses": [800]}"#;
     let made = made(&testing::parse(&line.replace('\n', ""))[0]).expect("nothing was heard wrong");
     let order = made.order;
-    assert_eq!(
-        order.say,
-        [
-            "Open the bill",
-            "and pay it.",
-            "Tell Ana that it is paid.",
-            "No, only open it."
-        ]
-    );
-    assert_eq!(order.pauses, [900, 800, PAUSE]);
+    let say = [
+        "Open the bill",
+        "and pay it.",
+        "Tell Ana that it is paid.",
+        "By",
+        "me.",
+        "No, only open it.",
+    ];
+    assert_eq!(order.say, say);
+    assert_eq!(order.pauses, [900, 800, PAUSE, 400, PAUSE]);
     let text = [
         "click @\"Paper A\"",
         "type \"Text A.\"",
@@ -334,17 +339,19 @@ fn an_order_is_made_by_the_rule() {
         "press return",
         "DONE",
     ];
-    let does: [&[&str]; 4] = [
+    let does: [&[&str]; 6] = [
         &[],
         &["click @\"Row A\"", "click @\"Send A\"", "DONE"],
         &text,
+        &[],
+        &["DONE"],
         &["(instead)", "click @\"Row A\"", "DONE"],
     ];
     assert_eq!(order.does, does);
     assert_eq!(order.steps["pay the bill"], ["click @\"Send A\""]);
-    assert_eq!(
-        order.directs.expect("it has a Director")[2][1],
-        "ADD 3 s3 \"It is paid.\""
-    );
+    let directs = order.directs.expect("it has a Director");
+    assert_eq!([&directs[0], &directs[3]], [&["WAIT"], &["WAIT"]]);
+    assert_eq!(directs[2][1], "ADD 3 s3 \"It is paid.\"");
+    assert_eq!(directs[4], ["ADD 3 s4", "ADD 3 s5"]);
     assert_eq!(made.wanted, ["click @\"Row A\""]);
 }

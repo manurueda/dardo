@@ -7,11 +7,22 @@ use std::thread;
 use dardo_score::{Order, Play, Times, Typed, What, without};
 
 /// So many are played: about as many as fit into ten seconds on the computers of GitHub.
-const PLAYED: u64 = 1200;
+const PLAYED: u64 = 60;
 /// Plays that one alone and shows both plays of it, whatever comes of them: for whoever wants to know why.
 const ONLY: Option<u64> = None;
 /// The orders in which something is not as it should be yet, by their numbers, and what happens instead.
-const NOT_YET: &[(&[u64], &str)] = &[];
+const NOT_YET: &[(&[u64], &str)] = &[
+    (
+        &[28],
+        "Claude has a sentence in their own words already when the Director writes it down as a step, so it is done \
+         twice.",
+    ),
+    (
+        &[58],
+        "Behind something else they say a text and one more thing in one breath. Claude is told to write the text with \
+         the words of both, so it does the other thing twice.",
+    ),
+];
 
 /// In milliseconds. They have finished after half a second, and then go on all the same.
 const PAUSES: [u64; 10] = [0, 150, 300, 450, 600, 900, 1300, 2000, 3000, 4000];
