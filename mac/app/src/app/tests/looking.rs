@@ -138,3 +138,30 @@ async fn whoever_does_not_go_to_the_bar_has_the_mac() {
     pass(&world, 1200).await;
     assert_eq!((world.was_told(), world.heeds()), (vec![STOP], Stops::Nothing));
 }
+
+/// A press on the bar is no stop, and Esc is one, however soon it comes after that or before it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn esc_stops_it_also_within_a_second_of_a_press_on_the_bar() {
+    let world = World::ready().await.at_a_list().await;
+    world.over(true, 2000).await;
+    world.mac.touch(Takeover::Interrupt);
+    settle().await;
+    world.label("Paused").await;
+    world.touch(Touch::OpenPlan).await;
+    assert_eq!(world.was_told(), [STOP, GO_ON]);
+    world.label("Working").await;
+    pass(&world, 500).await;
+    world.escape(Some(Takeover::Interrupt)).await;
+    world.label("Paused").await;
+    pass(&world, 5000).await;
+    assert_eq!(world.was_told(), [STOP], "half a second after the press");
+
+    let world = World::ready().await.at_a_list().await;
+    world.over(true, 2000).await;
+    world.escape(Some(Takeover::Interrupt)).await;
+    world.label("Paused").await;
+    pass(&world, 500).await;
+    world.touch(Touch::OpenPlan).await;
+    pass(&world, 5000).await;
+    assert_eq!(world.was_told(), [STOP], "half a second before it");
+}

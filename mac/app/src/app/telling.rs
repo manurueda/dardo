@@ -208,7 +208,7 @@ impl App {
             Takeover::Escape => {
                 // The first of two ends what goes on, before the second comes.
                 self.escaped = [self.escaped[1], self.is_at_work()];
-                self.glance.is_over();
+                self.glance.escapes(Instant::now());
                 self.ports.sound.hush();
                 self.show.clear();
                 // It may have been for something else.

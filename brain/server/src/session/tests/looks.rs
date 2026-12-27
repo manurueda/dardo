@@ -161,3 +161,27 @@ async fn whoever_was_at_it_takes_it_up() {
         );
     }
 }
+
+/// The conversation was at something, too, when their hand stopped what somebody else had asked for.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_somebody_else_asked_for_does_not_go_on_as_theirs_while_they_talk_to_it() {
+    let mut went_on = vec![];
+    for asked in [AskedFor::by_a_program("Claude Code"), AskedFor::by_itself()] {
+        let (world, model) = World::with_lists([BEGINS, ENDS]);
+        world.say("live.start", json!({})).await;
+        let wanted = Wanted {
+            asked: Some(asked),
+            ..Wanted::new(ASKS, Origin::Model)
+        };
+        world.session.planning.begin(wanted).await.unwrap();
+        sleep(Duration::from_secs(2)).await;
+        assert_eq!(world.done(), [0, 1]);
+        let call = &world.services.call;
+        call.at_work.set(true);
+        world.stops().await;
+        call.at_work.set(false);
+        world.have_looked().await;
+        went_on.push((call.goes_on.borrow().concat(), model.turns()));
+    }
+    assert_eq!(went_on, [(String::new(), 1), (String::new(), 1)]);
+}
