@@ -11,6 +11,39 @@ Alternative gratuite à Skydive,<br>entièrement open source, écrite en Rust
 ## top.subtitle
 Dardo est un agent pour votre ordinateur, que vous dirigez à la voix.
 
+## mac.title
+Télécharger pour Mac
+
+## mac.needs
+macOS 14 ou plus récent, puce Apple
+
+## windows.title
+Windows
+
+## windows.shows
+Télécharger pour Windows, une première version d’essai
+
+## linux.title
+Linux
+
+## linux.shows
+Télécharger pour Linux, une première version d’essai
+
+## top.first
+Version d’essai
+
+## claude.title
+Laissez Claude l’installer
+
+## claude.under
+Collez cette ligne dans Claude Code
+
+## claude.shows
+{{claude.title}}. {{claude.under}}
+
+## top.preview
+Sous Windows et Linux, c’est une première version d’essai : vous écrivez, il n’a pas encore de voix. <a href="{root}docs/preview.md">Comment le lancer</a> (en anglais)
+
 ## badge.tests
 Plus de 4 400 tests, tous au vert
 
@@ -20,28 +53,8 @@ La dernière version
 ## badge.stars
 Étoiles
 
-## badge.mac
-Pour macOS 14 ou plus récent, avec une puce Apple
-
-## badge.apple
-Authentifié par Apple
-
-## badge.rust
-Écrit en Rust
-
 ## badge.licence
 Licence MIT
-
-## what.text
-Dardo vous entend avec un modèle de reconnaissance vocale, sur votre propre Mac, et il réfléchit avec l’abonnement Claude ou ChatGPT que vous avez déjà, ou avec un modèle à vous.
-
-Dardo est né de [Freefall, de Walid Boulanouar](https://github.com/walidboulanouar/freefall). C’en est une réécriture indépendante en Rust : un seul programme de 44 Mo, à la place d’une app Swift accompagnée d’un programme Python. [Ce qui change]({root}DIFFERENCES.md) (en anglais).
-
-## top.download
-Télécharger pour Mac
-
-## top.claude
-, ou <a href="#let-claude-install-it">laissez Claude l’installer pour vous</a>.
 
 ## how.shows
 Vous le dites, il regarde, il le fait
@@ -50,22 +63,31 @@ Vous le dites, il regarde, il le fait
 Vous le dites
 
 ## how.say.text
-Un modèle vocal l’écrit, sur votre Mac. Aucune touche à maintenir.
+Votre Mac en fait du texte. Votre voix n’en sort pas.
 
 ## how.look
 Il regarde
 
 ## how.look.text
-Une image de votre écran montre à Claude où se trouve chaque chose.
+Une image de l’écran lui dit où est chaque chose.
 
 ## how.do
 Il le fait
 
 ## how.do.text
-Il clique et il écrit. Puis il regarde à nouveau, pour voir si ça a marché.
+Il clique et il écrit. Puis il regarde si ça a marché.
+
+## what.text
+Il réfléchit avec l’abonnement Claude ou ChatGPT que vous avez déjà, ou avec un modèle à vous.
 
 ## say.title
 Ce que vous pouvez lui dire
+
+## sayone.shows
+{{say.now.1}} {{say.now.1.does}}. {{say.find.1}} {{say.find.1.does}}. {{say.write.2}} {{say.write.2.does}}. {{say.long.1}} {{say.long.1.does}}.
+
+## saytwo.shows
+{{say.keep.2}} {{say.keep.2.does}}. {{say.pay.1}} {{say.pay.1.does}}. {{say.again.1}} {{say.again.1.does}}. {{say.stop.1}} {{say.stop.1.does}}.
 
 ## say.you
 Vous dites
@@ -77,7 +99,7 @@ Tout de suite
 « Ouvre Notes »
 
 ## say.now.1.does
-Ouvre Notes
+L’ouvre tout de suite
 
 ## say.now.2
 « Descends »
@@ -188,7 +210,7 @@ Arrêter
 « Annuler »
 
 ## say.stop.1.does
-S’arrête
+S’arrête. Deux fois Esc, et c’est pareil
 
 ## say.stop.2
 Esc, deux fois
@@ -196,20 +218,17 @@ Esc, deux fois
 ## say.stop.2.does
 Arrête tout, en moins de 50 millisecondes
 
+## say.more
+D’autres choses à lui dire, et ce que fait Dardo
+
 ## say.languages
 Il comprend 14 langues. « Ouvre Notes », « descends » et « appuie sur Enregistrer » se font tout de suite dans chacune d’elles.
 
 ## say.all
 [Tout ce qu’il comprend]({root}docs/REFERENCE.md#what-you-can-say) (en anglais).
 
-## letter
-À vous qui avez un Mac,
-
-Deux jours. C’est le temps qu’ont duré mes crédits quand j’ai utilisé Skydive.
-
-Dardo n’a pas de crédits. Et vous pouvez en lire chaque ligne avant de le laisser approcher de votre souris.
-
-Voici ce qui vous attend.
+## gets.title
+Ce qui vous attend
 
 ## list.title
 Demandez trois choses.<br>Il fait les trois.
@@ -248,7 +267,7 @@ Déplacements
 Photos
 
 ## list.text
-En haut de l’écran, une barre dit laquelle est en cours, et un clic dessus montre toute la liste. Demandez-en une autre pendant qu’il travaille, et elle s’ajoute aux autres. Si vous l’arrêtez, dites « continue », et il reprend là où il en était.
+Demandez-en une autre pendant qu’il travaille, et elle s’ajoute à la liste. Si vous l’arrêtez, « continue » reprend là où il en était.
 
 ## write.title
 Vous parlez.<br>Il écrit.
@@ -287,7 +306,7 @@ Idées pour le catalogue
 De grandes photos, une par page. Les prix à la fin
 
 ## write.text
-Dans n’importe quelle app, là où se trouve votre curseur. Dites ensuite « envoie-le ».
+Dans n’importe quelle app, là où est votre curseur.<br>Dites ensuite « envoie-le ».
 
 ## mouse.text
 Activez **Travailler derrière mes fenêtres**, et continuez ce que vous faisiez.
@@ -317,19 +336,13 @@ Envoyer
 Je l’envoie à Ana
 
 ## cancel.text
-Avant d’envoyer, de supprimer ou de fermer quelque chose que vous n’aviez pas demandé, il vous prévient. « Annuler » suffit. Dans les réglages, vous choisissez : d’une à dix secondes, une question à chaque fois, ou aucune attente.
+Avant de faire ce que vous n’aviez pas demandé,<br>il prévient. « Annuler » suffit.
 
 ## pay.title
 Pas un centime ne part<br>sans que vous en ayez parlé.
 
 ## shop.name
 Votre panier
-
-## shop.ink
-Encre noire
-
-## shop.again
-La même que la dernière fois
 
 ## shop.total
 Total
@@ -341,7 +354,7 @@ Total
 Payer
 
 ## pay.text
-Il vous dit combien ça coûte et à qui va l’argent, puis il attend. Il ne paie que si vous dites « oui, effectue le paiement », parce qu’un « oui » tout court pourrait s’adresser à quelqu’un d’autre dans la pièce. Une question de trop ? Activez **Payer** dans les réglages, et l’achat que vous avez demandé se fait au bout de trois secondes. S’il ne sait pas si un paiement est passé, il vous demande avant de payer une deuxième fois.
+Il vous dit le prix, et il attend. Il ne paie<br>qu’avec « oui, effectue le paiement ».
 
 ## word.title
 Un mot suffit.
@@ -379,9 +392,6 @@ Couleurs chaudes la nuit
 ## settings.bright
 Luminosité automatique
 
-## settings.colour
-Couleurs fidèles à la réalité
-
 ## where.says
 C’est *ici*
 
@@ -389,10 +399,13 @@ C’est *ici*
 Dites « quand je dis mail, ouvre mes mails ». Ensuite, « mail » suffit. Un seul mot peut aussi valoir pour cinq choses à la suite.
 
 ## where.text
-Demandez où se trouve quelque chose. Il l’entoure d’un cercle, et ne clique sur rien.
+Demandez où se trouve quelque chose.<br>Il l’entoure d’un cercle, et ne clique sur rien.
 
 ## home.title
 Votre voix reste<br>sur votre Mac.
+
+## home.text
+Votre IA ne reçoit que vos mots, et une image de l’écran quand il lui en faut une.
 
 ## home.voice
 Votre voix
@@ -403,17 +416,14 @@ reste ici
 ## home.words
 Ouvre Notes
 
-## home.text
+## home.written
 Vos mots
 
 ## home.goes
-vont à Claude
+vont à votre IA
 
-## home.text.below
-Un modèle sur votre Mac la transforme en texte. Claude reçoit les mots, et une image de l’écran quand il en a besoin. Sur cette image, les champs pour les mots de passe, les cartes et les codes sont noirs dans l’app au premier plan.
-
-## panel.title
-Le reste tient dans un petit panneau
+## more.title
+Et aussi : comment annuler, comment il montre, son panneau et vos propres raccourcis
 
 ## panel.shows
 Son panneau : son état, avec les touches et l’interrupteur qui coupent son micro, vos dernières demandes, l’interrupteur pour travailler derrière les fenêtres, les tokens du jour, Settings (réglages) et Quit (quitter)
@@ -433,6 +443,9 @@ Cette fenêtre s’ouvre avec **Réglages**, dans le panneau. Vous y trouvez ce 
 ## compare.title
 Dardo, Skydive et les autres
 
+## compare.text
+Deux jours. C’est le temps qu’ont duré mes crédits quand j’ai utilisé Skydive. Dardo n’a pas de crédits.
+
 ## hours.shows
 Combien d’heures par semaine chacun peut vous écouter. Dardo : les 168. Skydive : 25 avec l’abonnement à 500 $ par mois, 10 à 200 $ et 5 à 100 $
 
@@ -443,37 +456,37 @@ Heures par semaine où il peut vous écouter
 Dardo, gratuit
 
 ## compare.hours.skydive
-Skydive, avec ChatGPT Pro à {price} $ par mois
+Skydive, {price} $ par mois
+
+## compare.price
+Prix
 
 ## compare.free
 Gratuit
 
+## compare.from
+dès 100&nbsp;$/mois
+
 ## compare.plan
-Réfléchit avec un abonnement que vous avez peut-être
+Réfléchit avec
 
 ## compare.voice
-Votre voix reste sur votre ordinateur
+Votre voix reste chez vous
 
 ## compare.hands
-Aucune touche à maintenir
+Aucune touche à tenir
 
 ## compare.mouse
-La souris reste à vous pendant qu’il travaille
-
-## compare.picture
-Envoie des images, pas une vidéo en direct
-
-## compare.apple
-Vérifié par Apple
+La souris reste à vous
 
 ## compare.open
-Son code est ouvert
+Open source
 
 ## compare.europe
-Fonctionne en Europe
+Marche en Europe
 
 ## compare.type
-Vous pouvez aussi lui écrire
+On peut lui écrire
 
 ## compare.windows
 Windows
@@ -481,8 +494,20 @@ Windows
 ## compare.games
 Jeux et vidéos
 
+## compare.part
+en partie
+
 ## compare.legend
-✅ oui &nbsp; 🟡 en partie, ou si vous le configurez &nbsp; ❌ non
+En partie : une partie seulement, ou seulement si vous le configurez.
+
+## sign.ours
+oui
+
+## sign.yes
+oui
+
+## sign.no
+non
 
 ## compare.take
 **Prenez Skydive** si vous voulez quelque chose pour les jeux et les vidéos.
@@ -490,7 +515,7 @@ Jeux et vidéos
 **Prenez Dardo** si vous voulez parler à votre Mac toute la journée sans surveiller un compteur, ou si votre voix doit rester à la maison.
 
 ## compare.sources
-Ce que vous demandez à Dardo compte dans les limites de votre abonnement Claude. L’écoute, non. Les informations viennent des pages de chaque projet, telles qu’elles étaient le 24 décembre 2026 : <a href="https://openai.com/index/meet-skydive/">Skydive</a> et <a href="https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac">son aide</a>, <a href="https://github.com/walidboulanouar/freefall">Freefall</a> 0.3.1, <a href="https://github.com/saadkamal/opensky">Opensky</a> 0.9.12 et <a href="https://github.com/lymvista/DeskDive">DeskDive</a> 0.4.2.
+Ce que vous demandez à Dardo compte dans les limites de votre abonnement Claude. L’écoute, non. Les informations viennent des pages de chaque projet, telles qu’elles étaient le 27 décembre 2026 : <a href="https://openai.com/index/meet-skydive/">Skydive</a> et <a href="https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac">son aide</a>, <a href="https://github.com/walidboulanouar/freefall">Freefall</a> 0.3.2, <a href="https://github.com/saadkamal/opensky">Opensky</a> 0.9.18 et <a href="https://github.com/lymvista/DeskDive">DeskDive</a> 0.5.2.
 
 ## inside.title
 Ce qu’il a dans le ventre
@@ -537,49 +562,8 @@ Un seul programme en Rust, 44 Mo. Pas de serveur, pas de compte, pas de port ou
 ## speed.title
 Est-il rapide ?
 
-## speed.shows
-Dardo à côté du code Python dont il est né. Première action d’une demande écrite : 0,97 s, contre 1,32 s. Première action d’une demande orale : 1,9 s, contre 1,8 s, et là Dardo est donc plus lent. Demandes orales réussies : 27 sur 30, contre 25 sur 30. Questions posées dans les 24 demandes écrites : 8, contre 28. Se met à écouter : 22 ms, contre 119 ms. Mémoire avec le modèle vocal : 597 Mo, contre 648 Mo
-
-## speed.dardo
-Dardo
-
-## speed.before
-Le code Python dont il est né
-
-## speed.written
-Première action, demande écrite
-
-## speed.spoken
-Première action, demande orale
-
-## speed.listens
-Se met à écouter
-
-## speed.right
-Demandes orales réussies
-
-## speed.of
-{right} sur 30
-
-## speed.questions
-Questions posées en 24 demandes
-
-## speed.memory
-Mémoire avec le modèle vocal
-
-## speed.megabytes
-{much} Mo
-
-## speed.text
-« Ouvre Notes », « descends » et d’autres petites choses se passent de Claude. Elles se font moins d’une demi-seconde après votre dernier mot. Pour tout le reste, Claude doit réfléchir, et c’est ce que montre le graphique.
-
-Les barres grises, c’est le code Python de Freefall dont Dardo est né, avec le même Claude et les mêmes demandes. [BENCHMARKS.md]({root}BENCHMARKS.md) (en anglais) dit comment c’est mesuré, et ce qui ne l’est pas.
-
-## jobs.title
-Et pour un travail entier ?
-
 ## jobs.shows
-Combien de temps prennent des travaux entiers, de votre dernier mot jusqu’à ce que Dardo dise que c’est fait. Descends : 0,4 seconde. Dis à Ana que j’ai dix minutes de retard : 1,5. Où est-ce que je change mon adresse ici : 1,5. Mets dans mon panier le moins cher qui arrive demain : 1,7. Résous ce sudoku : 9,3. Mets dans mon calendrier la réunion dont parle Laura : 11,5. Achète le déca le moins cher, un paquet, et paie : 12,1. Écris aux quatre créateurs de cette page qui parlent d’IA : 14,6
+Combien de temps prennent des travaux, de votre dernier mot jusqu’à ce que Dardo dise que c’est fait. Descends : 0,4 seconde. Dis à Ana que j’ai dix minutes de retard : 1,5. Résous ce sudoku : 9,3. Achète le déca le moins cher, un paquet, et paie : 12,1. Écris aux quatre créateurs de cette page qui parlent d’IA : 14,6
 
 ## jobs.scroll
 « Descends »
@@ -587,17 +571,8 @@ Combien de temps prennent des travaux entiers, de votre dernier mot jusqu’à c
 ## jobs.message
 « Dis à Ana que j’ai dix minutes de retard »
 
-## jobs.where
-« Où est-ce que je change mon adresse ici ? »
-
-## jobs.cart
-« Mets dans mon panier le moins cher qui arrive demain »
-
 ## jobs.sudoku
 « Résous ce sudoku »
-
-## jobs.meeting
-« Mets dans mon calendrier la réunion dont parle Laura »
 
 ## jobs.buy
 « Achète le déca le moins cher, un paquet, et paie »
@@ -606,105 +581,53 @@ Combien de temps prennent des travaux entiers, de votre dernier mot jusqu’à c
 « Écris aux quatre créateurs de cette page qui parlent d’IA… »
 
 ## jobs.text
-De votre dernier mot jusqu’au moment où il dit que c’est fait. Il a payé comme il le fait quand **Payer** est activé : les trois secondes pendant lesquelles vous pouvez encore dire « annuler » sont comprises. Quatre messages le sont aussi, chacun sur ce que la personne avait publié. C’est une voix d’ordinateur qui a parlé, en anglais et sur des pages à nous : personne n’a donc reçu de message, et rien n’a été payé.
-
-## race.title
-Et à côté d’un autre ?
+De votre dernier mot jusqu’au moment où il dit que c’est fait. Sur des pages à nous : personne n’a reçu de message, et rien n’a été payé.
 
 ## race.shows
-Dardo et Glide avec les mêmes 14 petits ordres sur le même Mac, trois fois chacun. Réussis : Dardo 42 sur 42, Glide 20 sur 42. Dans une fenêtre du Mac, Glide est plus rapide pour ce qu’il sait faire, 0,03 seconde pour un clic là où Dardo en met 0,3. Sur une page web, seuls le défilement et la saisie de Glide ont réussi à chaque fois
-
-## race.web
-Sur une page web, dans Chrome
-
-## race.mac
-Dans une fenêtre du Mac
-
-## race.scroll
-« Descends »
-
-## race.type
-« Écris on se voit jeudi à deux heures »
-
-## race.click
-« Clique sur Livraisons »
-
-## race.save
-« Clique sur Enregistrer »
-
-## race.switch
-« Active les notifications par mail »
-
-## race.next
-« Mets la bouilloire verte au panier »
-
-## race.search
-« Cherche escalade »
-
-## race.open
-« Ouvre le profil de Theo »
-
-## race.choose
-« Choisis végétarien »
+Sur 42 petits ordres, Dardo en a réussi 42, et Glide 20
 
 ## race.right
-Réussis
+Petits ordres réussis
 
 ## race.of
 {right} sur 42
 
 ## race.text
-[Glide](https://github.com/wrong-nebula/glide) est un autre agent open source pour le Mac. Les deux ont reçu les mêmes 14 petits ordres sur le même Mac, trois fois chacun. Un point plein est un essai réussi, et le nombre dit combien de temps il a pris.
-
-Là où Glide n’a pas besoin de modèle, il est plus rapide que Dardo : 0,03 seconde pour un clic, et Dardo en met 0,3. Quand un modèle est nécessaire, il s’en remet au petit modèle du Mac, qui s’est le plus souvent perdu. Dans Chrome, deux de ses trois clics sur un bouton ne sont jamais arrivés, et il a dit qu’il avait appuyé dessus. Dardo, lui, regarde la page pour voir si ça a marché.
-
-Les deux ont reçu les ordres par écrit, en anglais : le temps de les entendre n’est donc pas compté. Glide a tourné tel qu’il est livré. On peut aussi lui donner un modèle plus grand, et ça, nous ne l’avons pas encore mesuré. Nous avons fait ces mesures nous-mêmes le 24 décembre 2026, et [BENCHMARKS.md]({root}BENCHMARKS.md) (en anglais) dit comment.
+[Glide](https://github.com/wrong-nebula/glide) est un autre agent open source pour le Mac. Les deux ont reçu les mêmes 14 petits ordres, trois fois chacun. Là où Glide n’a pas besoin de modèle, il est plus rapide : 0,03 seconde pour un clic, et Dardo en met 0,3. Nous avons fait ces mesures nous-mêmes, et [BENCHMARKS.md]({root}BENCHMARKS.md) (en anglais) dit comment.
 
 ## bad.title
-Et maintenant, les mauvaises nouvelles
+Ses limites
 
 ## bad.text
-**Il fait des erreurs, et il les fait avec votre souris.** Dans notre propre test, il a réussi 27 demandes orales sur 30. Les trois autres, non.
+**Il fait des erreurs, et il les fait avec votre souris.** Dans notre propre test, il a réussi 27 demandes orales sur 30.
 
 **Il lui faut un abonnement Claude payant.** Ce que vous demandez compte dans les limites de cet abonnement. [D’autres modèles](#models) marchent aussi, avec moins de ce que vous avez vu plus haut.
 
-**Vous pouvez seulement lui parler.** Il n’y a pas d’endroit où écrire.
-
-## get.title
-Ce qu’il vous reste à faire
-
-## get.text
-1. [Téléchargez Dardo](https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip) et glissez-le dans Applications.
-2. Ouvrez-le et cliquez sur **Autoriser**. macOS vous demande si Dardo peut vous entendre, cliquer et taper à votre place, et voir votre écran.
-3. Attendez que ses oreilles arrivent, un modèle vocal de 481 Mo. Puis dites « ouvre Notes ».
-
-S’il ne vous plaît pas, cliquez sur **Quitter** dans le panneau et glissez Dardo dans la corbeille. [Une ligne dans le Terminal](#remove-it) supprime le reste.
-
-Manu
-
-P.-S. : Avant toute autre chose, apprenez où est le frein. Posez la tasse et appuyez deux fois sur Esc. Quoi que Dardo soit en train de faire, il s’arrête en moins de 50 millisecondes. Personne ne devrait prêter sa souris sans savoir ça.
+**Vous pouvez seulement lui parler.** Il n’y a pas d’endroit où écrire. Sous Windows et Linux, c’est l’inverse.
 
 ## install.title
 Installation
 
 ## install.text
-Il vous faut un Mac avec une puce Apple, macOS 14 ou plus récent, et un abonnement Claude payant : Pro ou supérieur.
+Il vous faut un Mac avec une puce Apple, macOS 14 ou plus récent, et un abonnement Claude payant : Pro ou supérieur.
 
-- **La première fois que vous l’ouvrez,** macOS dit qu’il vient d’Internet et qu’Apple n’y a rien trouvé de mauvais. Cliquez sur **Ouvrir**.
-- **Quand macOS propose « Quitter et rouvrir »,** acceptez. Dardo revient tout seul.
-- **Vous n’avez pas encore Claude Code ?** La première page va le chercher chez Anthropic, et vous vous connectez à votre abonnement dans le navigateur.
+1. [Téléchargez Dardo](https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip) et glissez-le dans Applications.
+2. Ouvrez-le et cliquez sur **Autoriser**. macOS vous demande si Dardo peut vous entendre, cliquer et taper à votre place, et voir votre écran.
+3. Attendez que ses oreilles arrivent, un modèle vocal de 481 Mo. Puis dites « ouvre Notes ».
+4. Apprenez où est le frein : appuyez deux fois sur Esc. Quoi que Dardo soit en train de faire, il s’arrête en moins de 50 millisecondes.
+
+Sous Windows ou Linux, [ces cinq étapes]({root}docs/preview.md) (en anglais) le lancent dans un terminal.
+
+## install.first
+La première fois que vous l’ouvrez
+
+## install.first.text
+- macOS dit qu’il vient d’Internet et qu’Apple n’y a rien trouvé de mauvais. Cliquez sur **Ouvrir**.
+- **Quand macOS propose « Quitter et rouvrir »,** acceptez. Dardo revient tout seul.
+- **Vous n’avez pas encore Claude Code ?** La première page va le chercher chez Anthropic, et vous vous connectez à votre abonnement dans le navigateur.
 - **Sur macOS 27.3 ou plus récent,** quand il demande le droit de cliquer et de taper, choisissez l’option qui s’appelle en anglais **Override System Protections**. Avec **Choose Apps**, ce que Dardo écrit peut se perdre.
 
-À partir de là, il se met à jour tout seul. Si quelque chose ne marche pas, ceci dit ce qui manque :
-
-## install.claude
-Laissez Claude l’installer
-
-## install.claude.text
-Collez ceci dans Claude Code, ou dans n’importe quel agent qui a un terminal sur votre Mac :
-
-## install.claude.reads
-Ce que lit l’agent (en anglais)
+À partir de là, il se met à jour tout seul. Si quelque chose ne marche pas, ceci dit ce qui manque :
 
 ## remove.title
 Désinstallation
@@ -818,12 +741,18 @@ Un texte à l’écran peut tromper l’agent qui le lit. Ne laissez pas Dardo s
 - Ce que vous n’avez pas mentionné, il l’annonce, et il attend trois secondes. Dites « annuler », cliquez sur ce mot ou appuyez sur Esc.
 - **L’argent** attend votre « oui, effectue le paiement », tout le temps qu’il vous faut pour trouver votre carte.
 - **Les messages à trois personnes ou plus** attendent votre oui, un seul pour tous, sauf si vous avez nommé chaque personne vous-même. « Pas à Theo » compte, à tout moment.
+- Il s’arrête quand vous touchez la souris ou le clavier, sauf s’il travaille derrière vos fenêtres.
+
+## safety.fold
+Ce qu’il vous laisse faire, et ce qu’il ne fait jamais
+
+## safety.more
 - **« Je ne suis pas un robot »**, c’est à vous de le cocher. Dardo vous montre la case, vous attend, puis continue.
 - Trois interrupteurs disent ce qu’il peut faire sans demander : **Envoyer des messages** est activé, **Payer** et **Taper des mots de passe** sont désactivés.
-- Il s’arrête quand vous touchez la souris ou le clavier, sauf s’il travaille derrière vos fenêtres.
 - À la fin, il regarde à nouveau l’écran. S’il ne voit pas que ça a marché, il le dit.
 - Il ne verrouille jamais le Mac, ne ferme jamais votre session et ne force jamais une app à quitter.
 
+## safety.links
 [Ce qui attend votre oui]({root}docs/REFERENCE.md#what-waits-for-your-yes) est dans la référence, et [SECURITY.md]({root}SECURITY.md) dit comment signaler un moyen de contourner ces contrôles (les deux en anglais).
 
 ## write-to-me.title
@@ -847,22 +776,19 @@ Crédits
 [MIT]({root}LICENSE), comme l’original.
 
 ## stars.title
-P.-P.-S. pour qui lit jusqu’au bout
+Ses étoiles
 
 ## stars.text
 Le 22 décembre, personne n’avait entendu parler de Dardo. Cette courbe, c’est ce qui est venu après. La grande marche, c’est le jour où il était sur Hacker News.
 
 ## stars.shows
-Les étoiles de Dardo sur GitHub, heure par heure. La courbe est à zéro pendant presque tout le 23 décembre, puis elle grimpe en flèche, et elle est à 165 le 25 décembre
+Les étoiles de Dardo sur GitHub, heure par heure : aucune le 2026-12-22, et {stars} le {day}
 
 ## word.cancel
-Say *“annuler”* to cancel
+Dites *« annuler »* pour annuler
 
 ## chat.name
 Messages
-
-## chat.table
-On a une table, près de la fenêtre
 
 ## chat.close
 Tu es encore loin ?

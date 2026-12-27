@@ -11,6 +11,39 @@ Skydiveに代わる無料アプリ<br>完全オープンソース、Rust製
 ## top.subtitle
 Dardoは、声で話しかけて使うパソコン用エージェントです。
 
+## mac.title
+Mac版をダウンロード
+
+## mac.needs
+macOS 14以降、Appleシリコン搭載
+
+## windows.title
+Windows
+
+## windows.shows
+Windows版をダウンロード、最初のプレビュー版
+
+## linux.title
+Linux
+
+## linux.shows
+Linux版をダウンロード、最初のプレビュー版
+
+## top.first
+プレビュー版
+
+## claude.title
+Claudeにインストールを頼む
+
+## claude.under
+この1行をClaude Codeに貼り付けます
+
+## claude.shows
+{{claude.title}}。{{claude.under}}
+
+## top.preview
+WindowsとLinuxは最初のプレビュー版です。文字を打って頼みます。声はまだありません。<a href="{root}docs/preview.md">起動のしかた</a>（英語）
+
 ## badge.tests
 4,400件を超えるテスト、すべて合格
 
@@ -20,28 +53,8 @@ Dardoは、声で話しかけて使うパソコン用エージェントです。
 ## badge.stars
 スター
 
-## badge.mac
-macOS 14以降、Appleシリコン搭載のMac用
-
-## badge.apple
-Appleの公証済み
-
-## badge.rust
-Rustで書かれています
-
 ## badge.licence
 MITライセンス
-
-## what.text
-声は、お使いのMacの中で動く音声モデルが聞き取ります。考えるときは、すでにお持ちのClaudeかChatGPTのプラン、または自前のモデルを使います。
-
-Dardoは[Walid BoulanouarさんのFreefall](https://github.com/walidboulanouar/freefall)から始まりました。それをRustで独自に書き直したものです。Swiftのアプリの横でPythonのプログラムが動く形だったのが、44MBのプログラム1つになりました。[違いはこちら]({root}DIFFERENCES.md)（英語）。
-
-## top.download
-Mac版をダウンロード
-
-## top.claude
-、または<a href="#let-claude-install-it">Claudeにインストールを頼む</a>。
 
 ## how.shows
 話しかけると、Dardoが画面を見て、やってくれます
@@ -50,22 +63,31 @@ Mac版をダウンロード
 話しかけると
 
 ## how.say.text
-Macの中の音声モデルが<br>文字にします。<br>キーを押し続ける必要は<br>ありません。
+Mac内で文字にします。声は外に出ません。
 
 ## how.look
 画面を見て
 
 ## how.look.text
-画面の画像から、<br>どこに何があるかを<br>Claudeがつかみます。
+何がどこにあるかを、画面の画像で見ます。
 
 ## how.do
 やってくれます
 
 ## how.do.text
-クリックして、<br>文字を打ちます。<br>そのあともう一度見て、<br>結果を確かめます。
+クリックして入力し、結果を確かめます。
+
+## what.text
+考えるときは、すでにお持ちのClaudeかChatGPTのプラン、または自前のモデルを使います。
 
 ## say.title
 こんなことを頼めます
+
+## sayone.shows
+{{say.now.1}} {{say.now.1.does}}。{{say.find.1}} {{say.find.1.does}}。{{say.write.2}} {{say.write.2.does}}。{{say.long.1}} {{say.long.1.does}}。
+
+## saytwo.shows
+{{say.keep.2}} {{say.keep.2.does}}。{{say.pay.1}} {{say.pay.1.does}}。{{say.again.1}} {{say.again.1.does}}。{{say.stop.1}} {{say.stop.1.does}}。
 
 ## say.you
 こう言うと
@@ -77,7 +99,7 @@ Macの中の音声モデルが<br>文字にします。<br>キーを押し続け
 「メモを開いて」
 
 ## say.now.1.does
-メモを開きます
+すぐに開きます
 
 ## say.now.2
 「下にスクロールして」
@@ -188,7 +210,7 @@ Anaさんのメールを探して、返信します
 「キャンセル」
 
 ## say.stop.1.does
-止まります
+止まります。Escを2回押しても同じです
 
 ## say.stop.2
 Escを2回
@@ -196,20 +218,17 @@ Escを2回
 ## say.stop.2.does
 何もかも止めます。50ミリ秒もかかりません
 
+## say.more
+ほかに頼めることと、Dardoがすること
+
 ## say.languages
 14の言語がわかります。「メモを開いて」「下にスクロールして」「保存を押して」は、どの言語で言ってもすぐに動きます。
 
 ## say.all
 [Dardoに通じる言葉のすべて]({root}docs/REFERENCE.md#what-you-can-say)（英語）。
 
-## letter
-Macをお使いのあなたへ
-
-2日。Skydiveを使ったとき、私のクレジットがもった日数です。
-
-Dardoにクレジットはありません。それに、マウスに近づける前に、コードを1行残らず読むことができます。
-
-手に入るのは、こういうものです。
+## gets.title
+Dardoにできること
 
 ## list.title
 3つ頼めば、<br>3つともやります。
@@ -248,7 +267,7 @@ Anaさんに送る
 写真
 
 ## list.text
-画面の上のバーに、今どれをしているかが出ます。クリックすると、リスト全体が見えます。作業の途中でもう1つ言えば、それもリストに加わります。止めても、「続けて」と言えば、その続きから始めます。
+作業の途中でもう1つ言えば、リストに加わります。止めても、「続けて」と言えば、その続きから始めます。
 
 ## write.title
 話すのはあなた。<br>打つのはDardo。
@@ -287,7 +306,7 @@ Dardoは作業中。<br>マウスはあなたの手に。
 写真は大きく、1ページに1枚。<br>値段は最後に
 
 ## write.text
-どのアプリでも、カーソルのある場所に打ちます。終わったら「送って」と言ってください。
+どのアプリでも、カーソルの場所に打ちます。<br>そのあと「送って」と言ってください。
 
 ## mouse.text
 **ウインドウの裏で作業する**をオンにして、そのまま自分の作業を続けてください。
@@ -317,19 +336,13 @@ Anaさん、<br>予算表を送ります。
 Anaさんに送ります
 
 ## cancel.text
-頼まれていないものを送ったり、消したり、閉じたりする前には、ひと言知らせます。「キャンセル」と言えば止まります。待ち方は設定で選べます。1秒から10秒まで待つか、毎回たずねるか、まったく待たないか。
+頼まれていないことをする前に、知らせます。<br>「キャンセル」と言えば止まります。
 
 ## pay.title
 頼まれていないことには、<br>1円も使いません。
 
 ## shop.name
 カート
-
-## shop.ink
-インク（黒）
-
-## shop.again
-前回と同じもの
 
 ## shop.total
 合計
@@ -341,7 +354,7 @@ Anaさんに送ります
 今すぐ支払う
 
 ## pay.text
-いくらかかるか、誰に払うかを伝えて、待ちます。払うのは「はい、払って」と言われたときだけです。「はい」だけでは、部屋にいるほかの人への返事かもしれないからです。いちいち聞かれたくなければ、設定で**支払う**をオンにしてください。買うように頼んだものは、3秒後に支払いへ進みます。支払いができたかどうかわからないときは、もう一度払う前にたずねます。
+値段を伝えて、待ちます。<br>「はい、払って」と言われたときだけ払います。
 
 ## word.title
 ひと言で足ります。
@@ -359,7 +372,7 @@ Anaさんに送ります
 新しいカタログ
 
 ## word.short
-メール
+「メール」
 
 ## word.says
 *メール*を開きます
@@ -379,20 +392,20 @@ Anaさんに送ります
 ## settings.bright
 輝度を自動調節
 
-## settings.colour
-自然な色で表示
-
 ## where.says
 *ここ*です
 
 ## word.text
-「『メール』と言ったら、メールを開いて」と伝えておけば、それからは「メール」だけで開きます。ひと言で、5つのことを続けてさせることもできます。
+「『メール』と言ったら、メールを開いて」と伝えれば、次からは「メール」だけ。ひと言で5つのことも続けて頼めます。
 
 ## where.text
-どこにあるのか聞いてください。丸で囲んで教えます。クリックはしません。
+どこにあるのか聞いてください。<br>丸で囲んで教えます。クリックはしません。
 
 ## home.title
 あなたの声は、<br>Macから出ません。
+
+## home.text
+AIに届くのは、あなたの言葉だけです。<br>必要なときは、画面の画像も届きます。
 
 ## home.voice
 あなたの声
@@ -403,17 +416,14 @@ Anaさんに送ります
 ## home.words
 メモを開いて
 
-## home.text
+## home.written
 あなたの言葉
 
 ## home.goes
-Claudeに届きます
+AIに届きます
 
-## home.text.below
-声は、Macの中のモデルが文字にします。Claudeに届くのは、その言葉と、必要なときの画面の画像です。いちばん手前のアプリでは、パスワード、カード情報、確認コードの欄は画像の中で黒く塗ってあります。
-
-## panel.title
-残りは小さなパネル1つに収まります
+## more.title
+ほかにも：止め方、場所の示し方、パネル、自分で決める合言葉
 
 ## panel.shows
 Dardoのパネル。今の状態と、ミュートするキーとスイッチ、最後に頼まれたこと、ウインドウの裏で作業するスイッチ、今日使ったトークン、設定、終了
@@ -433,6 +443,9 @@ Dardoのウインドウ。頼めることのページを開いたところ。左
 ## compare.title
 Dardo、Skydive、そのほか
 
+## compare.text
+2日。Skydiveを使ったとき、私のクレジットがもった日数です。Dardoにクレジットはありません。
+
 ## hours.shows
 1週間に何時間、あなたの声を聞けるか。Dardoは168時間すべて。Skydiveは、月500ドルのプランで25時間、200ドルで10時間、100ドルで5時間
 
@@ -443,46 +456,58 @@ Dardo、Skydive、そのほか
 Dardo、無料
 
 ## compare.hours.skydive
-Skydive、月{price}ドルのChatGPT Pro
+Skydive、月{price}ドル
+
+## compare.price
+料金
 
 ## compare.free
 無料
 
+## compare.from
+月100ドル〜
+
 ## compare.plan
-手持ちのプランで動く
+使うAI
 
 ## compare.voice
-声がパソコンの外に出ない
+声が手元に残る
 
 ## compare.hands
 キーを押し続けなくていい
 
 ## compare.mouse
-作業中もマウスを自分で使える
-
-## compare.picture
-ライブ映像ではなく画像を送る
-
-## compare.apple
-Appleが確認済み
+マウスを自分で使える
 
 ## compare.open
-コードが公開されている
+オープンソース
 
 ## compare.europe
 ヨーロッパで使える
 
 ## compare.type
-文字を打っても頼める
+文字でも頼める
 
 ## compare.windows
 Windowsで使える
 
 ## compare.games
-ゲームや動画に使える
+ゲームや動画
+
+## compare.part
+一部
 
 ## compare.legend
-✅ はい &nbsp; 🟡 一部だけ、または自分で設定すれば &nbsp; ❌ いいえ
+一部：できるのは一部だけか、自分で設定した場合だけです。
+
+## sign.ours
+はい
+
+## sign.yes
+はい
+
+## sign.no
+いいえ
 
 ## compare.take
 ゲームや動画に使いたいなら、**Skydiveをどうぞ**。
@@ -490,7 +515,7 @@ Windowsで使える
 メーターを気にせず一日中Macに話しかけたいなら、または自分の声を家から出したくないなら、**Dardoをどうぞ**。
 
 ## compare.sources
-Dardoに頼んだことは、Claudeのプランの利用上限に数えられます。声を聞いているだけなら、数えられません。ここに書いた事実は、2026年12月24日の時点で、それぞれのプロジェクトのページにあったものです：<a href="https://openai.com/index/meet-skydive/">Skydive</a>とその<a href="https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac">ヘルプ</a>、<a href="https://github.com/walidboulanouar/freefall">Freefall</a> 0.3.1、<a href="https://github.com/saadkamal/opensky">Opensky</a> 0.9.12、<a href="https://github.com/lymvista/DeskDive">DeskDive</a> 0.4.2。
+Dardoに頼んだことは、Claudeのプランの利用上限に数えられます。声を聞いているだけなら、数えられません。ここに書いた事実は、2026年12月27日の時点で、それぞれのプロジェクトのページにあったものです：<a href="https://openai.com/index/meet-skydive/">Skydive</a>とその<a href="https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac">ヘルプ</a>、<a href="https://github.com/walidboulanouar/freefall">Freefall</a> 0.3.2、<a href="https://github.com/saadkamal/opensky">Opensky</a> 0.9.18、<a href="https://github.com/lymvista/DeskDive">DeskDive</a> 0.5.2。
 
 ## inside.title
 Dardoの中身
@@ -537,49 +562,8 @@ Rustで書いた44MBのプログラム1つ。サーバーなし、アカウン�
 ## speed.title
 どのくらい速い？
 
-## speed.shows
-Dardoと、もとになったPythonのコード。文字で頼んで最初の操作まで：0.97秒、もとは1.32秒。声で頼んで最初の操作まで：1.9秒、もとは1.8秒で、ここはDardoのほうが遅い。声で頼んでうまくいった数：30件中27件、もとは30件中25件。文字で頼んだ24件で質問してきた回数：8回、もとは28回。聞き始めるまで：22ミリ秒、もとは119ミリ秒。音声モデルを含むメモリ：597MB、もとは648MB
-
-## speed.dardo
-Dardo
-
-## speed.before
-もとになったPythonのコード
-
-## speed.written
-文字で頼んで、最初の操作まで
-
-## speed.spoken
-声で頼んで、最初の操作まで
-
-## speed.listens
-聞き始めるまで
-
-## speed.right
-声で頼んで、うまくいった数
-
-## speed.of
-30件中{right}件
-
-## speed.questions
-24件で質問してきた回数
-
-## speed.memory
-音声モデルを含むメモリ
-
-## speed.megabytes
-{much} MB
-
-## speed.text
-「メモを開いて」や「下にスクロールして」のような小さなことに、Claudeは要りません。言い終えてから0.5秒以内に動きます。それ以外はClaudeが考える必要があり、図に出ているのはその時間です。
-
-灰色の棒は、DardoのもとになったFreefallのPythonコードです。同じClaudeに、同じ仕事をさせました。どう測ったか、何を測っていないかは[BENCHMARKS.md]({root}BENCHMARKS.md)（英語）にあります。
-
-## jobs.title
-では、仕事をまるごと頼んだら？
-
 ## jobs.shows
-仕事をまるごと頼んだときにかかる時間。言い終えてから、終わったとDardoが言うまで。下にスクロールして：0.4秒。10分遅れるとAnaさんに伝えて：1.5秒。このページのどこで住所を変えられる：1.5秒。明日届く中でいちばん安いのをカートに入れて：1.7秒。この数独を解いて：9.3秒。Lauraさんが言っている打ち合わせをカレンダーに入れて：11.5秒。いちばん安いデカフェを1袋買って、支払って：12.1秒。ここでAIの話をしているクリエイター4人にメッセージを書いて：14.6秒
+頼んだことにかかる時間。言い終えてから、終わったとDardoが言うまで。下にスクロールして：0.4秒。10分遅れるとAnaさんに伝えて：1.5秒。この数独を解いて：9.3秒。いちばん安いデカフェを1袋買って、支払って：12.1秒。ここでAIの話をしているクリエイター4人にメッセージを書いて：14.6秒
 
 ## jobs.scroll
 「下にスクロールして」
@@ -587,17 +571,8 @@ Dardo
 ## jobs.message
 「10分遅れるとAnaさんに伝えて」
 
-## jobs.where
-「このページのどこで住所を変えられる？」
-
-## jobs.cart
-「明日届く中でいちばん安いのをカートに入れて」
-
 ## jobs.sudoku
 「この数独を解いて」
-
-## jobs.meeting
-「Lauraさんが言っている打ち合わせをカレンダーに入れて」
 
 ## jobs.buy
 「いちばん安いデカフェを1袋買って、支払って」
@@ -606,83 +581,29 @@ Dardo
 「ここでAIの話をしているクリエイター4人にメッセージを書いて…」
 
 ## jobs.text
-言い終えてから、終わったとDardoが言うまでの時間です。支払いは**支払う**をオンにしたときのやり方で、まだ「キャンセル」と言える3秒もこの中に入っています。4通のメッセージも入っていて、どれも相手の投稿に触れた内容です。頼んだのはコンピュータの声で、言葉は英語、ページは自作です。だから誰にも何も届いていませんし、お金も動いていません。
-
-## race.title
-では、ほかのエージェントと並べたら？
+言い終えてから、終わったとDardoが言うまでの時間です。使ったのは自作のページなので、誰にも何も届いていませんし、お金も動いていません。
 
 ## race.shows
-DardoとGlideに、同じMacで、同じ14の小さな指示を3回ずつ。うまくいった回数は、Dardoが42回中42回、Glideが42回中20回。Macのウインドウでは、できることならGlideのほうが速く、クリックに0.03秒、Dardoは0.3秒。Webページで毎回うまくいったのは、スクロールと文字の入力だけ
-
-## race.web
-Webページ（Chrome）
-
-## race.mac
-Macのウインドウ
-
-## race.scroll
-「下にスクロールして」
-
-## race.type
-「木曜の2時に会いましょうと打って」
-
-## race.click
-「配送をクリックして」
-
-## race.save
-「保存をクリックして」
-
-## race.switch
-「メール通知をオンにして」
-
-## race.next
-「緑のやかんをカートに入れて」
-
-## race.search
-「クライミングを検索して」
-
-## race.open
-「Theoさんのプロフィールを開いて」
-
-## race.choose
-「ベジタリアンを選んで」
+42回の小さな指示のうち、うまくいったのはDardoが42回、Glideが20回
 
 ## race.right
-うまくいった回数
+うまくいった小さな指示
 
 ## race.of
 42回中{right}回
 
 ## race.text
-[Glide](https://github.com/wrong-nebula/glide)も、Mac用のオープンなエージェントです。同じMacで、同じ14の小さな指示を、どちらにも3回ずつ出しました。塗りつぶした丸はうまくいった回、数字はかかった時間です。
-
-モデルが要らないところでは、GlideはDardoより速いです。クリックにGlideは0.03秒、Dardoは0.3秒かかります。モデルが要ることはMacに入っている小さなモデルに回され、そちらはたいてい道に迷いました。Chromeでは、ボタンへの3回のクリックのうち2回が届かなかったのに、Glideは押したと言いました。Dardoはページを見て、うまくいったかどうかを確かめます。
-
-指示はどちらにも英語の文字で渡したので、聞き取りの時間は入っていません。Glideは手を加えずに動かしました。もっと大きなモデルを使わせることもできますが、それはまだ測っていません。これは2026年12月24日に私たち自身が測ったもので、測り方は[BENCHMARKS.md]({root}BENCHMARKS.md)（英語）にあります。
+[Glide](https://github.com/wrong-nebula/glide)も、Mac用のオープンなエージェントです。同じ14の小さな指示を、どちらにも3回ずつ出しました。モデルが要らないところでは、Glideのほうが速いです。クリックにGlideは0.03秒、Dardoは0.3秒かかります。これは私たち自身が測ったもので、測り方は[BENCHMARKS.md]({root}BENCHMARKS.md)（英語）にあります。
 
 ## bad.title
-さて、悪い知らせです
+Dardoの弱いところ
 
 ## bad.text
-**間違えます。しかも、あなたのマウスで。** 私たちのテストでは、声で頼んだ30件のうち27件がうまくいきました。残りの3件はだめでした。
+**間違えます。しかも、あなたのマウスで。** 私たちのテストでは、声で頼んだ30件のうち27件がうまくいきました。
 
 **Claudeの有料プランが必要です。** 頼んだことは、そのプランの利用上限に数えられます。[ほかのモデル](#models)でも動きますが、ここまでに見たことの一部ができなくなります。
 
-**声でしか頼めません。** 文字を打つ場所はありません。
-
-## get.title
-次にすること
-
-## get.text
-1. [Dardoをダウンロード](https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip)して、「アプリケーション」フォルダにドラッグします。
-2. 開いて、**許可**をクリックします。声を聞いてよいか、代わりにクリックや文字入力をしてよいか、画面を見てよいかを、macOSがたずねます。
-3. 耳が届くのを待ちます。481MBの音声モデルです。届いたら「メモを開いて」と言ってください。
-
-気に入らなければ、パネルの**終了**をクリックして、Dardoをゴミ箱に入れてください。残りは[ターミナルで1行](#remove-it)打てば消えます。
-
-Manu
-
-追伸：何よりも先に、ブレーキを覚えてください。カップを置いて、Escを2回押します。Dardoが何をしていても、50ミリ秒もかからずに止まります。それを知らずに、マウスを人に預けるものではありません。
+**声でしか頼めません。** 文字を打つ場所はありません。WindowsとLinuxでは、その逆です。
 
 ## install.title
 インストール
@@ -690,21 +611,23 @@ Manu
 ## install.text
 必要なのは、Appleシリコンを搭載したMac、macOS 14以降、そしてClaudeの有料プラン（Pro以上）です。
 
-- **初めて開くとき**、インターネットから来たものであることと、Appleが調べて悪いものは見つからなかったことを、macOSが知らせます。**開く**をクリックしてください。
+1. [Dardoをダウンロード](https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip)して、「アプリケーション」フォルダにドラッグします。
+2. 開いて、**許可**をクリックします。声を聞いてよいか、代わりにクリックや文字入力をしてよいか、画面を見てよいかを、macOSがたずねます。
+3. 耳が届くのを待ちます。481MBの音声モデルです。届いたら「メモを開いて」と言ってください。
+4. ブレーキを覚えてください。Escを2回押します。Dardoが何をしていても、50ミリ秒もかからずに止まります。
+
+WindowsとLinuxでは、[この5つの手順]({root}docs/preview.md)（英語）で、ターミナルの中で動きます。
+
+## install.first
+初めて開くとき
+
+## install.first.text
+- インターネットから来たものであることと、Appleが調べて悪いものは見つからなかったことを、macOSが知らせます。**開く**をクリックしてください。
 - **macOSに「終了して再度開く」と出たら**、それを選んでください。Dardoはひとりでに戻ってきます。
 - **Claude Codeをまだお持ちでなければ**、最初のページがAnthropicから取ってきます。プランへのサインインは、ブラウザでしてください。
 - **macOS 27.3以降では**、クリックと文字入力の許可を求められたら、英語で**Override System Protections**という名前の項目を選んでください。英語で**Choose Apps**という名前のほうにすると、Dardoの打った文字が届かないことがあります。
 
 そのあとは、Dardoが自分で最新の状態を保ちます。うまく動かないときは、次の1行で、何が足りないかがわかります。
-
-## install.claude
-Claudeにインストールを頼む
-
-## install.claude.text
-次の文を、Claude Codeか、お使いのMacでターミナルを使えるエージェントに貼り付けてください。
-
-## install.claude.reads
-エージェントが読むもの（英語）
 
 ## remove.title
 削除する
@@ -818,12 +741,18 @@ Dardoがやり取りする相手は、次の3つだけです。
 - 頼まれていないことは、先に知らせて3秒待ちます。止めたいときは、「キャンセル」と言うか、その言葉をクリックするか、Escを押してください。
 - **お金**は、「はい、払って」と言われるまで待ちます。カードを探している間、いつまででも。
 - **3人以上へのメッセージ**は、全員分まとめて1回の「はい」を待ちます。全員の名前を自分で言ったときは、待ちません。「Theoさんには送らないで」は、いつ言っても効きます。
+- マウスやキーボードに触れると、止まります。ウインドウの裏で作業しているときは別です。
+
+## safety.fold
+あなたに任せることと、絶対にしないこと
+
+## safety.more
 - 「**私はロボットではありません**」のチェックは、あなたが入れます。Dardoはその場所を示して待ち、終わったら続けます。
 - 聞かずにやってよいことは、3つのスイッチで決まります。最初は、**メッセージを送る**がオン、**支払う**と**パスワードを入力する**がオフです。
-- マウスやキーボードに触れると、止まります。ウインドウの裏で作業しているときは別です。
 - 終わりにもう一度、画面を見ます。うまくいったことが確かめられなければ、そう言います。
 - Macをロックすること、ログアウトさせること、アプリを強制終了することは、決してありません。
 
+## safety.links
 [「はい」を待つもの]({root}docs/REFERENCE.md#what-waits-for-your-yes)は詳しい説明に、こうした確認をすり抜ける方法を見つけたときの知らせ方は[SECURITY.md]({root}SECURITY.md)にあります（どちらも英語）。
 
 ## write-to-me.title
@@ -847,22 +776,19 @@ Dardoは何か役に立ちましたか。それとも、ばかなことをしま
 元のFreefallと同じ[MIT]({root}LICENSE)ライセンスです。
 
 ## stars.title
-最後まで読んでくださった方へ、追伸をもう1つ
+スター
 
 ## stars.text
 12月22日には、Dardoのことは誰も知りませんでした。この線は、そのあとに起きたことです。大きな段は、Hacker Newsに載った日です。
 
 ## stars.shows
-GitHubでのDardoのスターの数、1時間ごと。12月23日はほとんどの間0で、そのあと急に上がり、12月25日には165になっています
+GitHubでのDardoのスターの数、1時間ごと。2026-12-22には0、{day}には{stars}
 
 ## word.cancel
-Say *“キャンセル”* to cancel
+*「キャンセル」*と言えばやめます
 
 ## chat.name
 メッセージ
-
-## chat.table
-席とれたよ、窓際
 
 ## chat.close
 もうすぐ着く？

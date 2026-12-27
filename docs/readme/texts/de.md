@@ -11,6 +11,39 @@ Kostenlose Alternative zu Skydive,<br>komplett Open Source, in Rust geschrieben
 ## top.subtitle
 Dardo ist ein Agent für deinen Computer, den du per Sprache steuerst.
 
+## mac.title
+Für Mac herunterladen
+
+## mac.needs
+Ab macOS 14, mit Apple-Chip
+
+## windows.title
+Windows
+
+## windows.shows
+Für Windows herunterladen, eine erste Vorschau
+
+## linux.title
+Linux
+
+## linux.shows
+Für Linux herunterladen, eine erste Vorschau
+
+## top.first
+Erste Vorschau
+
+## claude.title
+Überlass Claude die Installation
+
+## claude.under
+Füg diese Zeile in Claude Code ein
+
+## claude.shows
+{{claude.title}}. {{claude.under}}
+
+## top.preview
+Unter Windows und Linux ist er eine erste Vorschau: Du tippst, denn hören und sprechen kann er dort noch nicht. <a href="{root}docs/preview.md">So startest du ihn</a> (auf Englisch)
+
 ## badge.tests
 Mehr als 4.400 Tests, alle bestanden
 
@@ -20,28 +53,8 @@ Die neueste Version
 ## badge.stars
 Sterne
 
-## badge.mac
-Für macOS 14 oder neuer, mit Apple-Chip
-
-## badge.apple
-Von Apple beglaubigt
-
-## badge.rust
-In Rust geschrieben
-
 ## badge.licence
 MIT-Lizenz
-
-## what.text
-Dardo hört dich über eine Spracherkennung, die auf deinem eigenen Mac läuft, und er denkt mit dem Claude- oder ChatGPT-Abo, das du schon hast, oder mit deinem eigenen Modell.
-
-Angefangen hat Dardo als [Freefall von Walid Boulanouar](https://github.com/walidboulanouar/freefall), und er ist eine unabhängige Neufassung davon in Rust: ein einziges Programm mit 44 MB statt einer Swift-App mit einem Python-Programm daneben. [Was anders ist]({root}DIFFERENCES.md) (auf Englisch).
-
-## top.download
-Für den Mac herunterladen
-
-## top.claude
-, oder <a href="#let-claude-install-it">überlass Claude die Installation</a>.
 
 ## how.shows
 Du sagst es, Dardo schaut hin und macht es
@@ -50,22 +63,31 @@ Du sagst es, Dardo schaut hin und macht es
 Du sagst es
 
 ## how.say.text
-Eine Spracherkennung auf deinem Mac schreibt mit. Du musst keine Taste halten.
+Dein Mac schreibt mit. Deine Stimme bleibt dort.
 
 ## how.look
 Er schaut hin
 
 ## how.look.text
-Ein Bild von deinem Bildschirm zeigt Claude, wo alles ist.
+Ein Bild vom Bildschirm zeigt ihm, wo alles ist.
 
 ## how.do
 Er macht es
 
 ## how.do.text
-Er klickt und tippt. Dann schaut er noch einmal hin, ob es geklappt hat.
+Er klickt, tippt und schaut dann, ob es geklappt hat.
+
+## what.text
+Er denkt mit dem Claude- oder ChatGPT-Abo, das du schon hast, oder mit deinem eigenen Modell.
 
 ## say.title
 Was du sagen kannst
+
+## sayone.shows
+{{say.now.1}} {{say.now.1.does}}. {{say.find.1}} {{say.find.1.does}}. {{say.write.2}} {{say.write.2.does}}. {{say.long.1}} {{say.long.1.does}}.
+
+## saytwo.shows
+{{say.keep.2}} {{say.keep.2.does}}. {{say.pay.1}} {{say.pay.1.does}}. {{say.again.1}} {{say.again.1.does}}. {{say.stop.1}} {{say.stop.1.does}}.
 
 ## say.you
 Du sagst
@@ -77,7 +99,7 @@ Sofort
 „Öffne Notizen“
 
 ## say.now.1.does
-Öffnet Notizen
+Öffnet sie sofort
 
 ## say.now.2
 „Scroll runter“
@@ -188,7 +210,7 @@ Stoppen
 „Stopp“
 
 ## say.stop.1.does
-Hört auf
+Hört auf. Zweimal Esc geht auch
 
 ## say.stop.2
 Esc, zweimal
@@ -196,20 +218,17 @@ Esc, zweimal
 ## say.stop.2.does
 Hält alles an, in weniger als 50 Millisekunden
 
+## say.more
+Was du noch sagen kannst, und was Dardo dann tut
+
 ## say.languages
 Dardo versteht 14 Sprachen. „Öffne Notizen“, „scroll runter“ und „drück auf Sichern“ klappen in jeder davon sofort.
 
 ## say.all
 [Alles, was er versteht]({root}docs/REFERENCE.md#what-you-can-say) (auf Englisch).
 
-## letter
-Lieber Mensch mit Mac,
-
-zwei Tage. So lange haben meine Credits gereicht, als ich Skydive benutzt habe.
-
-Dardo hat keine Credits. Und du kannst jede Zeile von ihm lesen, bevor du ihn an deine Maus lässt.
-
-Das hier bekommst du.
+## gets.title
+Das bekommst du
 
 ## list.title
 Drei Wünsche auf einmal.<br>Dardo erfüllt alle drei.
@@ -248,7 +267,7 @@ Reisen
 Fotos
 
 ## list.text
-Eine Leiste oben am Bildschirm zeigt, was gerade dran ist, und ein Klick darauf die ganze Liste. Sag noch etwas, während Dardo arbeitet, und es kommt dazu. Stoppst du ihn, genügt „weiter“, und er macht da weiter, wo er war.
+Sag noch etwas, während er arbeitet, und es kommt auf die Liste. Stoppst du ihn, macht er bei „weiter“ da weiter, wo er war.
 
 ## write.title
 Du redest.<br>Dardo tippt.
@@ -287,7 +306,7 @@ Ideen für den Katalog
 Große Fotos, eins auf jeder Seite. Die Preise am Ende
 
 ## write.text
-Egal in welcher App, immer da, wo dein Cursor steht. Dann sag „schick es ab“.
+In jeder App, da, wo dein Cursor steht.<br>Dann sag „schick es ab“.
 
 ## mouse.text
 Schalte **Hinter meinen Fenstern arbeiten** ein und mach weiter mit dem, was du gerade tust.
@@ -317,19 +336,13 @@ Senden
 Ich schicke es Ana
 
 ## cancel.text
-Bevor Dardo etwas sendet, löscht oder schließt, worum du nicht gebeten hast, sagt er Bescheid. „Stopp“ genügt. In den Einstellungen wählst du: eine bis zehn Sekunden, jedes Mal eine Frage oder gar keine Wartezeit.
+Bevor er etwas tut, worum du nicht gebeten hast,<br>sagt er Bescheid. „Stopp“ genügt.
 
 ## pay.title
 Dardo gibt keinen Cent aus,<br>den du nicht erwähnt hast.
 
 ## shop.name
 Dein Warenkorb
-
-## shop.ink
-Schwarze Tinte
-
-## shop.again
-Die vom letzten Mal
 
 ## shop.total
 Summe
@@ -341,7 +354,7 @@ Summe
 Jetzt bezahlen
 
 ## pay.text
-Dardo sagt dir, was es kostet und wer das Geld bekommt, und wartet. Nur bei „ja, bezahlen“ wird bezahlt, denn ein „ja“ allein könnte jemand anderem im Raum gelten. Eine Frage zu viel? Schalte in den Einstellungen **Bezahlen** ein, und was er für dich kaufen soll, kauft er nach drei Sekunden. Weiß er nicht, ob eine Zahlung durchgegangen ist, fragt er, bevor er noch einmal bezahlt.
+Er sagt dir den Preis, und er wartet.<br>Nur bei „ja, bezahlen“ bezahlt er.
 
 ## word.title
 Ein Wort genügt.
@@ -379,9 +392,6 @@ Nachts wärmere Farben
 ## settings.bright
 Helligkeit automatisch anpassen
 
-## settings.colour
-Farben naturgetreu zeigen
-
 ## where.says
 *Hier* ist es
 
@@ -389,10 +399,13 @@ Farben naturgetreu zeigen
 Sag „wenn ich Mail sage, öffne meine Mails“. Von da an genügt „Mail“. Ein Wort kann auch für fünf Dinge hintereinander stehen.
 
 ## where.text
-Frag, wo etwas ist. Dardo zieht einen Kreis darum und klickt nichts an.
+Frag, wo etwas ist.<br>Er zieht einen Kreis darum und klickt nichts an.
 
 ## home.title
 Deine Stimme bleibt<br>auf deinem Mac.
+
+## home.text
+An deine KI gehen nur deine Worte und, wenn sie es braucht, ein Bild vom Bildschirm.
 
 ## home.voice
 Deine Stimme
@@ -403,17 +416,14 @@ bleibt hier
 ## home.words
 Öffne Notizen
 
-## home.text
+## home.written
 Deine Worte
 
 ## home.goes
-gehen an Claude
+gehen an deine KI
 
-## home.text.below
-Ein Modell auf deinem Mac macht Text daraus. Claude bekommt die Worte und, wenn nötig, ein Bild vom Bildschirm. In der App im Vordergrund sind die Felder für Passwörter, Kartendaten und Codes auf diesem Bild schwarz.
-
-## panel.title
-Der Rest passt in ein kleines Menü
+## more.title
+Mehr: wie du ihn stoppst, wie er dir etwas zeigt, sein Menü und deine eigenen Kurzbefehle
 
 ## panel.shows
 Das Menü von Dardo: wie es ihm geht, mit den Tasten und dem Schalter für sein Mikrofon, worum er zuletzt gebeten wurde, der Schalter für das Arbeiten hinter den Fenstern, die Tokens von heute, Settings und Quit
@@ -433,47 +443,50 @@ Das Fenster öffnest du im Menü mit **Einstellungen**. Darin steht, was du sage
 ## compare.title
 Dardo, Skydive und die anderen
 
+## compare.text
+Zwei Tage. So lange haben meine Credits gereicht, als ich Skydive benutzt habe. Dardo hat keine Credits.
+
 ## hours.shows
 Wie viele Stunden pro Woche die beiden dir zuhören können. Dardo: alle 168. Skydive: 25 mit dem Abo für 500 Dollar im Monat, 10 mit dem für 200 und 5 mit dem für 100
 
 ## compare.hours
-So viele Stunden pro Woche können sie dir zuhören
+Stunden, die er dir pro Woche zuhören kann
 
 ## compare.hours.dardo
 Dardo, kostenlos
 
 ## compare.hours.skydive
-Skydive, mit ChatGPT Pro für {price} $ im Monat
+Skydive, {price} $ im Monat
+
+## compare.price
+Preis
 
 ## compare.free
 Kostenlos
 
+## compare.from
+ab 100&nbsp;$/Monat
+
 ## compare.plan
-Denkt mit einem Abo, das du vielleicht schon hast
+Denkt mit
 
 ## compare.voice
-Deine Stimme bleibt auf deinem Computer
+Stimme bleibt bei dir
 
 ## compare.hands
-Du musst keine Taste halten
+Keine Taste zu halten
 
 ## compare.mouse
-Du behältst die Maus, während er arbeitet
-
-## compare.picture
-Schickt Bilder, kein Live-Video
-
-## compare.apple
-Von Apple geprüft
+Du behältst die Maus
 
 ## compare.open
-Der Code ist offen
+Open Source
 
 ## compare.europe
-Funktioniert in Europa
+Läuft in Europa
 
 ## compare.type
-Du kannst ihm auch schreiben
+Du kannst ihm schreiben
 
 ## compare.windows
 Windows
@@ -481,8 +494,20 @@ Windows
 ## compare.games
 Spiele und Videos
 
+## compare.part
+teilweise
+
 ## compare.legend
-✅ ja &nbsp; 🟡 teilweise, oder wenn du es einrichtest &nbsp; ❌ nein
+Teilweise: nur etwas davon, oder erst, wenn du es einrichtest.
+
+## sign.ours
+ja
+
+## sign.yes
+ja
+
+## sign.no
+nein
 
 ## compare.take
 **Nimm Skydive**, wenn du etwas für Spiele und Videos suchst.
@@ -490,7 +515,7 @@ Spiele und Videos
 **Nimm Dardo**, wenn du den ganzen Tag mit deinem Mac reden willst, ohne auf einen Zähler zu schauen, oder wenn deine Stimme zu Hause bleiben soll.
 
 ## compare.sources
-Worum du Dardo bittest, wird auf die Limits deines Claude-Abos angerechnet. Das Zuhören nicht. Die Angaben stammen von den Seiten der einzelnen Projekte, Stand 24. Dezember 2026: <a href="https://openai.com/index/meet-skydive/">Skydive</a> und <a href="https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac">seine Hilfe</a>, <a href="https://github.com/walidboulanouar/freefall">Freefall</a> 0.3.1, <a href="https://github.com/saadkamal/opensky">Opensky</a> 0.9.12 und <a href="https://github.com/lymvista/DeskDive">DeskDive</a> 0.4.2.
+Worum du Dardo bittest, wird auf die Limits deines Claude-Abos angerechnet. Das Zuhören nicht. Die Angaben stammen von den Seiten der einzelnen Projekte, Stand 27. Dezember 2026: <a href="https://openai.com/index/meet-skydive/">Skydive</a> und <a href="https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac">seine Hilfe</a>, <a href="https://github.com/walidboulanouar/freefall">Freefall</a> 0.3.2, <a href="https://github.com/saadkamal/opensky">Opensky</a> 0.9.18 und <a href="https://github.com/lymvista/DeskDive">DeskDive</a> 0.5.2.
 
 ## inside.title
 Was drinsteckt
@@ -537,49 +562,8 @@ Ein einziges Programm in Rust, 44 MB. Kein Server, kein Konto, kein offener Port
 ## speed.title
 Wie schnell ist Dardo?
 
-## speed.shows
-Dardo neben dem Python-Code, mit dem er angefangen hat. Erste Aktion bei einer getippten Aufgabe: 0,97 s, vorher 1,32 s. Erste Aktion bei einer gesprochenen Aufgabe: 1,9 s, vorher 1,8 s, da ist Dardo also langsamer. Gesprochene Aufgaben geschafft: 27 von 30, vorher 25 von 30. Rückfragen bei den 24 getippten Aufgaben: 8, vorher 28. Fängt an zuzuhören: nach 22 ms, vorher nach 119 ms. RAM mit Spracherkennung: 597 MB, vorher 648 MB
-
-## speed.dardo
-Dardo
-
-## speed.before
-Der Python-Code, mit dem er angefangen hat
-
-## speed.written
-Getippt: erste Aktion
-
-## speed.spoken
-Gesprochen: erste Aktion
-
-## speed.listens
-Fängt an zuzuhören
-
-## speed.right
-Gesprochene Aufgaben geschafft
-
-## speed.of
-{right} von 30
-
-## speed.questions
-Rückfragen bei 24 Aufgaben
-
-## speed.memory
-RAM mit Spracherkennung
-
-## speed.megabytes
-{much} MB
-
-## speed.text
-„Öffne Notizen“, „scroll runter“ und andere Kleinigkeiten brauchen Claude nicht. Sie passieren keine halbe Sekunde nach deinem letzten Wort. Bei allem anderen muss Claude nachdenken, und das zeigt das Bild.
-
-Die grauen Balken sind der Python-Code von Freefall, mit dem Dardo angefangen hat, gemessen mit demselben Claude und denselben Aufgaben. [BENCHMARKS.md]({root}BENCHMARKS.md) (auf Englisch) sagt, wie gemessen wurde, und was nicht.
-
-## jobs.title
-Und bei einer ganzen Aufgabe?
-
 ## jobs.shows
-Wie lange ganze Aufgaben dauern, vom letzten Wort bis zu dem Moment, in dem Dardo sagt, dass es erledigt ist. Scroll runter: 0,4 Sekunden. Sag Ana, dass ich zehn Minuten später komme: 1,5. Wo ändere ich hier meine Adresse: 1,5. Leg das Günstigste, das morgen ankommt, in den Warenkorb: 1,7. Lös dieses Sudoku: 9,3. Trag das Meeting, das Laura erwähnt, in meinen Kalender ein: 11,5. Kauf den günstigsten entkoffeinierten Kaffee, eine Packung, und bezahl: 12,1. Schreib den vier Creators hier, die über KI reden: 14,6
+Wie lange Aufgaben dauern, vom letzten Wort bis zu dem Moment, in dem Dardo sagt, dass es erledigt ist. Scroll runter: 0,4 Sekunden. Sag Ana, dass ich zehn Minuten später komme: 1,5. Lös dieses Sudoku: 9,3. Kauf den günstigsten entkoffeinierten Kaffee, eine Packung, und bezahl: 12,1. Schreib den vier Creators hier, die über KI reden: 14,6
 
 ## jobs.scroll
 „Scroll runter“
@@ -587,17 +571,8 @@ Wie lange ganze Aufgaben dauern, vom letzten Wort bis zu dem Moment, in dem Dard
 ## jobs.message
 „Sag Ana, dass ich zehn Minuten später komme“
 
-## jobs.where
-„Wo ändere ich hier meine Adresse?“
-
-## jobs.cart
-„Leg das Günstigste, das morgen ankommt, in den Warenkorb“
-
 ## jobs.sudoku
 „Lös dieses Sudoku“
-
-## jobs.meeting
-„Trag das Meeting, das Laura erwähnt, in meinen Kalender ein“
 
 ## jobs.buy
 „Kauf den günstigsten entkoffeinierten Kaffee, eine Packung, und bezahl“
@@ -606,83 +581,29 @@ Wie lange ganze Aufgaben dauern, vom letzten Wort bis zu dem Moment, in dem Dard
 „Schreib den vier Creators hier, die über KI reden …“
 
 ## jobs.text
-Gemessen ab deinem letzten Wort, bis Dardo sagt, dass es erledigt ist. Bezahlt hat er so, wie er es tut, wenn **Bezahlen** eingeschaltet ist: Die drei Sekunden, in denen du noch „stopp“ sagen kannst, sind mitgezählt. Die vier Nachrichten auch, und jede geht auf das ein, was die Person gepostet hatte. Gesprochen hat eine Computerstimme, auf Englisch, und die Webseiten waren unsere eigenen. Es hat also niemand eine Nachricht bekommen, und bezahlt wurde auch nichts.
-
-## race.title
-Und neben einem anderen Agenten?
+Von deinem letzten Wort, bis er sagt, dass es erledigt ist. Auf unseren eigenen Seiten: Niemand hat eine Nachricht bekommen, und bezahlt wurde nichts.
 
 ## race.shows
-Dardo und Glide mit denselben 14 kleinen Aufträgen auf demselben Mac, jeder dreimal. Richtig erledigt: Dardo 42 von 42, Glide 20 von 42. In einem Fenster des Mac ist Glide schneller bei dem, was es kann, 0,03 Sekunden für einen Klick, wo Dardo 0,3 braucht. Auf einer Webseite hat bei Glide nur das Scrollen und das Tippen jedes Mal geklappt
-
-## race.web
-Auf einer Webseite, in Chrome
-
-## race.mac
-In einem Fenster des Mac
-
-## race.scroll
-„Scroll runter“
-
-## race.type
-„Schreib: Bis Donnerstag um zwei“
-
-## race.click
-„Klick auf Lieferungen“
-
-## race.save
-„Klick auf Sichern“
-
-## race.switch
-„Schalte Mail-Benachrichtigungen ein“
-
-## race.next
-„Leg den Wasserkocher in den Korb“
-
-## race.search
-„Such nach Klettern“
-
-## race.open
-„Öffne das Profil von Theo“
-
-## race.choose
-„Wähl vegetarisch“
+Von 42 kleinen Aufträgen hat Dardo 42 geschafft und Glide 20
 
 ## race.right
-Richtig erledigt
+Kleine Aufträge, die geklappt haben
 
 ## race.of
 {right} von 42
 
 ## race.text
-[Glide](https://github.com/wrong-nebula/glide) ist ein anderer offener Agent für den Mac. Beide bekamen dieselben 14 kleinen Aufträge auf demselben Mac, jeden dreimal. Ein voller Punkt ist ein Versuch, der geklappt hat, und die Zahl sagt, wie lange er gedauert hat.
-
-Wo Glide kein Modell braucht, ist es schneller als Dardo: 0,03 Sekunden für einen Klick, und Dardo braucht 0,3. Was ein Modell braucht, geht an das kleine Modell des Mac, und das hat sich meistens verlaufen. In Chrome kamen zwei von drei Klicks auf einen Knopf nie an, und Glide sagte, es habe ihn gedrückt. Dardo schaut auf der Seite nach, ob es geklappt hat.
-
-Beide bekamen die Aufträge als Text, auf Englisch, das Hören steckt also nicht in diesen Zeiten. Glide lief so, wie man es bekommt. Man kann ihm auch ein größeres Modell geben, und das haben wir noch nicht gemessen. Gemessen haben wir selbst, am 24. Dezember 2026, und [BENCHMARKS.md]({root}BENCHMARKS.md) (auf Englisch) sagt, wie.
+[Glide](https://github.com/wrong-nebula/glide) ist ein anderer offener Agent für den Mac. Beide bekamen dieselben 14 kleinen Aufträge, jeden dreimal. Wo Glide kein Modell braucht, ist es schneller: 0,03 Sekunden für einen Klick, und Dardo braucht 0,3. Gemessen haben wir selbst, und [BENCHMARKS.md]({root}BENCHMARKS.md) (auf Englisch) sagt, wie.
 
 ## bad.title
-Und jetzt die schlechten Nachrichten
+Seine Grenzen
 
 ## bad.text
-**Dardo macht Fehler, und er macht sie mit deiner Maus.** In unserem eigenen Test hat er 27 von 30 gesprochenen Aufgaben richtig erledigt. Die anderen drei nicht.
+**Dardo macht Fehler, und er macht sie mit deiner Maus.** In unserem eigenen Test hat er 27 von 30 gesprochenen Aufgaben richtig erledigt.
 
-**Dardo braucht ein bezahltes Claude-Abo.** Worum du ihn bittest, wird auf die Limits dieses Abos angerechnet. [Andere Modelle](#models) gehen auch, mit weniger von dem, was du oben gesehen hast.
+**Er braucht ein bezahltes Claude-Abo.** Worum du ihn bittest, wird auf die Limits dieses Abos angerechnet. [Andere Modelle](#models) gehen auch, mit weniger von dem, was du oben gesehen hast.
 
-**Du kannst nur mit ihm reden.** Ein Feld zum Tippen gibt es nicht.
-
-## get.title
-Was jetzt zu tun ist
-
-## get.text
-1. [Lade Dardo herunter](https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip) und zieh ihn in den Ordner „Programme“.
-2. Öffne ihn und klick auf **Erlauben**. macOS fragt, ob er dich hören, für dich klicken und tippen und deinen Bildschirm sehen darf.
-3. Warte auf seine Ohren, eine Spracherkennung mit 481 MB. Dann sag „öffne Notizen“.
-
-Wenn er dir nicht gefällt, klick im Menü auf **Beenden** und zieh Dardo in den Papierkorb. [Eine Zeile im Terminal](#remove-it) löscht den Rest.
-
-Manu
-
-PS: Lern die Bremse kennen, bevor du irgendetwas anderes lernst. Stell die Tasse ab und drück zweimal Esc. Was auch immer Dardo gerade tut, nach weniger als 50 Millisekunden ist Schluss. Niemand sollte seine Maus aus der Hand geben, ohne das zu wissen.
+**Du kannst nur mit ihm reden.** Ein Feld zum Tippen gibt es nicht. Unter Windows und Linux ist es umgekehrt.
 
 ## install.title
 Installieren
@@ -690,21 +611,23 @@ Installieren
 ## install.text
 Du brauchst einen Mac mit Apple-Chip, macOS 14 oder neuer und ein bezahltes Claude-Abo: Pro oder höher.
 
-- **Beim ersten Öffnen** sagt macOS, dass Dardo aus dem Internet kommt und dass Apple nichts Schlimmes darin gefunden hat. Klick auf **Öffnen**.
+1. [Lade Dardo herunter](https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip) und zieh ihn in den Ordner „Programme“.
+2. Öffne ihn und klick auf **Erlauben**. macOS fragt, ob er dich hören, für dich klicken und tippen und deinen Bildschirm sehen darf.
+3. Warte auf seine Ohren, eine Spracherkennung mit 481 MB. Dann sag „öffne Notizen“.
+4. Lern die Bremse kennen: Drück zweimal Esc. Was auch immer Dardo gerade tut, nach weniger als 50 Millisekunden ist Schluss.
+
+Unter Windows oder Linux startest du ihn mit [diesen fünf Schritten]({root}docs/preview.md) (auf Englisch) in einem Terminal.
+
+## install.first
+Wenn du ihn zum ersten Mal öffnest
+
+## install.first.text
+- macOS sagt, dass Dardo aus dem Internet kommt und dass Apple nichts Schlimmes darin gefunden hat. Klick auf **Öffnen**.
 - **Wenn macOS „Beenden & erneut öffnen“ anbietet,** nimm es an. Dardo kommt von selbst zurück.
 - **Du hast noch kein Claude Code?** Die erste Seite holt es von Anthropic, und du meldest dich im Browser mit deinem Abo an.
 - **Ab macOS 27.3** wähle dort, wo es um das Klicken und Tippen geht, die Option, die auf Englisch **Override System Protections** heißt. Mit **Choose Apps** kann verloren gehen, was Dardo tippt.
 
 Von da an hält er sich selbst auf dem neuesten Stand. Wenn etwas nicht klappt, sagt dir das hier, was fehlt:
-
-## install.claude
-Überlass Claude die Installation
-
-## install.claude.text
-Füg das in Claude Code ein, oder in einen anderen Agenten, der auf deinem Mac ein Terminal hat:
-
-## install.claude.reads
-Was der Agent liest (auf Englisch)
 
 ## remove.title
 Dardo entfernen
@@ -818,12 +741,18 @@ Text auf einem Bildschirm kann einen Agenten täuschen, der ihn liest. Lass Dard
 - Was du nicht erwähnt hast, kündigt er an und wartet drei Sekunden. Sag „stopp“, klick auf dieses Wort oder drück Esc.
 - **Geld** wartet auf dein „ja, bezahlen“, so lange, wie du brauchst, um deine Karte zu finden.
 - **Nachrichten an drei oder mehr Leute** warten auf ein einziges Ja für alle, außer du hast jeden selbst beim Namen genannt. „Nicht an Theo“ gilt, wann immer du es sagst.
+- Er hält an, wenn du Maus oder Tastatur anfasst, außer er arbeitet hinter deinen Fenstern.
+
+## safety.fold
+Was er dir überlässt, und was er nie tut
+
+## safety.more
 - **„Ich bin kein Roboter“** hakst du selbst an. Dardo zeigt dir das Kästchen, wartet auf dich und macht dann weiter.
 - Drei Schalter sagen, was er ungefragt darf: **Nachrichten senden** ist an, **Bezahlen** und **Passwörter tippen** sind aus.
-- Er hält an, wenn du Maus oder Tastatur anfasst, außer er arbeitet hinter deinen Fenstern.
 - Am Ende schaut er noch einmal auf den Bildschirm. Wenn er nicht sehen kann, dass es geklappt hat, sagt er das auch.
 - Er sperrt nie den Mac, meldet dich nie ab und beendet nie eine App mit Gewalt.
 
+## safety.links
 [Was auf dein Ja wartet]({root}docs/REFERENCE.md#what-waits-for-your-yes), steht in der Referenz, und [SECURITY.md]({root}SECURITY.md) sagt, wie du einen Weg an diesen Prüfungen vorbei meldest (beides auf Englisch).
 
 ## write-to-me.title
@@ -847,22 +776,19 @@ Danke
 [MIT]({root}LICENSE), wie das Original.
 
 ## stars.title
-PPS für alle, die bis zum Ende lesen
+Seine Sterne
 
 ## stars.text
 Am 22. Dezember hatte noch niemand von Dardo gehört. Diese Linie ist das, was danach kam. Die große Stufe ist der Tag auf Hacker News.
 
 ## stars.shows
-Die Sterne von Dardo auf GitHub, Stunde für Stunde. Die Linie liegt fast den ganzen 23. Dezember bei null, dann steigt sie steil an und steht am 25. Dezember bei 165
+Die Sterne von Dardo auf GitHub, Stunde für Stunde: am 2026-12-22 noch keiner, und {stars} am {day}
 
 ## word.cancel
-Say *“stopp”* to cancel
+Sag *„stopp“* zum Abbrechen
 
 ## chat.name
 Nachrichten
-
-## chat.table
-Wir haben einen Tisch, am Fenster
 
 ## chat.close
 Bist du gleich da?
