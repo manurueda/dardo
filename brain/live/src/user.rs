@@ -45,6 +45,8 @@ pub struct User {
     pub asked: Option<Question>,
     /// What they said, or only a noise, is for that line and not for the model.
     answer: Option<String>,
+    /// What they said is only about the steps that they see: neither that line nor the model hears of it.
+    about_the_steps: Option<String>,
 }
 
 impl User {
@@ -61,6 +63,7 @@ impl User {
             stops: false,
             asked: None,
             answer: None,
+            about_the_steps: None,
         }
     }
 
@@ -70,7 +73,7 @@ impl User {
             self.waits = true;
             let asked = self.desk.question().or_else(|| self.desk.just_done());
             (self.said, self.means, self.asked) = (Ok(String::new()), None, asked);
-            self.stops = false;
+            (self.stops, self.about_the_steps) = (false, None);
             if !goes_on {
                 self.desk.begins();
             }
@@ -89,7 +92,7 @@ impl User {
     /// no stop.
     pub fn pauses(&mut self, said: Result<String, SpeechError>, goes_on: bool, may_say_for_whom: bool) {
         let means = said.as_ref().ok().and_then(|words| self.desk.means(words));
-        (self.said, self.means, self.answer) = (said, means, None);
+        (self.said, self.means, self.answer, self.about_the_steps) = (said, means, None, None);
         self.goes_on = goes_on;
         let words = self.words();
         self.stops = is_stop(words) && !(may_say_for_whom && may_be_for_dardo(words));
@@ -116,7 +119,11 @@ impl User {
             }
             return;
         }
-        self.show_words(true);
+        let about_the_steps = self.about_the_steps.take();
+        match &about_the_steps {
+            Some(words) => self.desk.tell(News::AboutTheSteps(words.clone())),
+            None => self.show_words(true),
+        }
         if let Err(problem) = &self.said {
             self.desk.note(Note::NotHeard(&problem.to_string()));
             let texts = self.desk.tongue().texts();
@@ -127,7 +134,7 @@ impl User {
         let goes = self.desk.question().is_some_and(|line| line.by_itself);
         if goes && !self.stops {
             let words = self.said.as_ref().map_or(NOT_UNDERSTOOD, |_| self.words());
-            self.desk.answer(words, None);
+            self.desk.answer(about_the_steps.as_deref().unwrap_or(words), None);
         }
     }
 
@@ -142,7 +149,7 @@ impl User {
     /// What they said so far is for nobody.
     pub fn takes_back(&mut self) {
         (self.said, self.means, self.answer) = (Ok(String::new()), None, None);
-        self.stops = false;
+        (self.stops, self.about_the_steps) = (false, None);
         if self.talking {
             self.finishes();
         }
@@ -228,6 +235,20 @@ impl User {
             line.stays_or_goes(words) || still_waits && line.leaves_it(words) && !stops
         };
         self.answers(said, is_answer)
+    }
+
+    /// Whether all that they say while the model is at work is about the steps of that, which they see. The work goes on,
+    /// and a line that waits for them waits on.
+    pub fn is_about_the_steps(&mut self, said: &Result<String, SpeechError>) -> bool {
+        let is_it = |words: &&String| {
+            let means = self.desk.means(words);
+            self.desk.are_about_the_steps(means.as_ref().unwrap_or(words))
+        };
+        self.about_the_steps = said.as_ref().ok().filter(is_it).cloned();
+        let is_it = self.about_the_steps.is_some();
+        // "Yes … show me the list": nobody can tell any more what the yes was to.
+        self.answer.take_if(|_| is_it);
+        is_it
     }
 }
 

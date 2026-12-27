@@ -80,6 +80,10 @@ impl Operator {
         waits_no_longer(mind);
         self.settles(mind);
         mind.break_off(why, self.was_asked.take() && mind.was_acting());
+        if why == NOT_WANTED {
+            // The model wrote its parts for all of these, and nobody can tell which was for what.
+            self.in_hand.ids().into_iter().for_each(|id| mind.tools.takes_off(id));
+        }
         self.in_hand.gives_back();
         self.in_hand.keeps(next);
     }

@@ -319,7 +319,8 @@ impl InHand {
         self.changed.notified()
     }
 
-    fn ids(&self) -> Vec<Id> {
+    /// All that is under way.
+    pub fn ids(&self) -> Vec<Id> {
         self.given.borrow().iter().map(|given| given.id).collect()
     }
 

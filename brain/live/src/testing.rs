@@ -171,6 +171,9 @@ impl Default for World {
     }
 }
 
+/// While they see steps, this is only about those.
+pub const SHOW_THE_STEPS: &str = "show me the list";
+
 /// Every line runs, unless a test says otherwise.
 #[derive(Default)]
 pub struct FakeDesk {
@@ -178,6 +181,8 @@ pub struct FakeDesk {
     elements: RefCell<Option<Vec<Element>>>,
     /// How many times somebody asked for those.
     pub asked: Cell<usize>,
+    /// They see the steps of what is under way.
+    pub shows_steps: Cell<bool>,
     /// What the user saw and heard.
     pub news: RefCell<Vec<News>>,
     /// What it was told for a record.
@@ -393,6 +398,10 @@ impl Desk for FakeDesk {
 
     fn tab_alone(&self, words: &str) -> Option<u8> {
         words.parse().ok()
+    }
+
+    fn are_about_the_steps(&self, words: &str) -> bool {
+        self.shows_steps.get() && words == SHOW_THE_STEPS
     }
 
     fn cancel(&self, words: &str, was_busy: bool) -> Option<Order> {

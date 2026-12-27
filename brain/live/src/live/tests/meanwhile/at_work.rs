@@ -112,6 +112,100 @@ async fn a_noise_and_words_for_somebody_else_change_nothing() {
     }
 }
 
+/// The steps come out, and that is all. Without any to see the words are for the list, like others.
+#[tokio::test(start_paused = true)]
+async fn what_is_only_about_the_steps_is_no_news_for_the_work() {
+    for shows_steps in [true, false] {
+        plays(async {
+            let replies = [BOTH, "open \"Dardo steps\"\nDONE"];
+            let answers = [writes([now(10, SHOW_THE_STEPS)])];
+            let call = at_the_mail(&[SHOW_THE_STEPS], replies, answers).await;
+            call.world.desk.shows_steps.set(shows_steps);
+            call.news();
+            call.talks(600, 1_000).await;
+            assert!(call.world.desk.is_acting(), "the line goes on");
+            let news = call.news();
+            let about = News::AboutTheSteps(SHOW_THE_STEPS.into());
+            assert_eq!(news.contains(&about), shows_steps, "{news:?}");
+            let is_heard = |news: &News| matches!(news, News::Heard { .. });
+            assert_eq!(news.iter().any(is_heard), !shows_steps, "{news:?}");
+            call.hear(quiet(A_WHILE)).await;
+            assert_eq!(call.director.asked.borrow().is_empty(), shows_steps);
+            assert_eq!(call.model.turns(), if shows_steps { 1 } else { 2 });
+            assert_eq!(call.ran()[0], "press cmd+2");
+            assert!(call.is_through(), "{:?}", call.states());
+        })
+        .await;
+    }
+}
+
+/// "Yes" before it is to nothing any more, for nobody can tell to what.
+#[tokio::test(start_paused = true)]
+async fn a_line_that_waits_waits_on_when_they_want_to_see_the_steps() {
+    plays(async {
+        let said = ["yes", SHOW_THE_STEPS, SHOW_THE_STEPS, "yes"];
+        let call = WithAList::start(
+            &[&["write to Ana"][..], &said].concat(),
+            ["press cmd+1\nDONE Sent."],
+            [],
+        )
+        .await;
+        let desk = &call.world.desk;
+        desk.shows_steps.set(true);
+        desk.ask("may I?");
+        call.talks(600, 1_000).await;
+        call.talks(400, 200).await;
+        call.talks(600, 1_000).await;
+        call.talks(600, 1_000).await;
+        assert!(desk.is_acting() && desk.question().is_some(), "it waits");
+        assert_eq!(desk.answers.take(), []);
+        call.talks(400, A_WHILE).await;
+        assert_eq!(desk.answers.take(), [Says::Yes]);
+        assert_eq!((call.ran(), call.model.turns()), (vec!["press cmd+1".into()], 1));
+        assert!(call.is_through(), "{:?}", call.states());
+    })
+    .await;
+}
+
+/// A word that begins like it is for the list, and nothing of it is lost.
+#[tokio::test(start_paused = true)]
+async fn more_words_behind_that_make_it_something_that_they_want() {
+    plays(async {
+        let trains = "show me the list of trains";
+        let replies = [BOTH, "press cmd+3\nDONE There."];
+        let call = at_the_mail(&[SHOW_THE_STEPS, trains], replies, [writes([now(10, trains)])]).await;
+        call.world.desk.shows_steps.set(true);
+        call.talks(600, 200).await;
+        assert!(call.director.asked.borrow().is_empty(), "they may go on");
+        call.talks(600, A_WHILE).await;
+        assert_eq!(call.director.asked.borrow()[0].0, trains);
+        assert_eq!(call.ran(), ["press cmd+2", "press cmd+3"]);
+        let is_about = |news: &News| matches!(news, News::AboutTheSteps(_));
+        assert!(!call.news().iter().any(is_about));
+        assert!(call.is_through(), "{:?}", call.states());
+    })
+    .await;
+}
+
+/// They read on a card that a line goes by itself, unless they say something. It came up when they had said this and
+/// might have gone on.
+#[tokio::test(start_paused = true)]
+async fn whatever_they_say_holds_back_a_line_that_goes_by_itself() {
+    plays(async {
+        let call = at_the_mail(&[SHOW_THE_STEPS], [BOTH], []).await;
+        let desk = &call.world.desk;
+        desk.shows_steps.set(true);
+        call.talks(600, 200).await;
+        desk.announce("It goes to Ana.");
+        call.hear(quiet(800)).await;
+        assert_eq!(desk.answers.borrow().len(), 1, "it was told what they said");
+        desk.asks.take();
+        call.hear(quiet(A_WHILE)).await;
+        assert!(call.is_through(), "{:?}", call.states());
+    })
+    .await;
+}
+
 /// A line waits for their yes, and more stands behind it on the list.
 #[tokio::test(start_paused = true)]
 async fn a_line_that_waits_gets_their_answer_and_the_list_goes_on_after_it() {

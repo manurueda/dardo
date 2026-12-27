@@ -44,6 +44,8 @@ pub enum News {
     GoesOn(String),
     /// What they said was only for a line of a job that waits for them.
     Answered(String),
+    /// What they said is only about the steps that they see, which come out or go back: see [`Desk::are_about_the_steps`].
+    AboutTheSteps(String),
     /// They did not say yes to a line that waited for it, but something else:
     /// it was broken off, and is not to go by itself the next time.
     HeldBack,
@@ -169,6 +171,12 @@ pub trait Desk {
     /// The tab of the terminal that these words alone go to: "dos". Said in the
     /// middle of something they may mean something else.
     fn tab_alone(&self, words: &str) -> Option<u8>;
+
+    /// These words are only about the steps of what is under way, which they see: "show me the list". Whoever works goes
+    /// on, and hears nothing of them.
+    fn are_about_the_steps(&self, _: &str) -> bool {
+        false
+    }
 
     /// They said "cancel", and everything is about to stop. After that, this takes
     /// away what an app asks in front of them. `was_busy`: the word may be for what

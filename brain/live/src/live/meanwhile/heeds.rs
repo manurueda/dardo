@@ -101,6 +101,8 @@ impl Heeds {
             Heard::Sentence(sentence) => {
                 self.said.retain(|it| !sentence.replaces.contains(&it.number));
                 self.said.push(sentence.clone());
+                // The list never hears "show me the list", unless more comes behind it.
+                let waits = waits || self.desk.are_about_the_steps(&sentence.words);
                 self.meant.hears(sentence, waits)
             }
             Heard::Stands(number) => self.meant.stands(number),

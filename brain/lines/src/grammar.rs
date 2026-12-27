@@ -594,7 +594,7 @@ mod tests {
             "done \"at nine\"",
             "note \"at nine\"",
             "task add \"at nine\"",
-            "every 600 say \"at nine\"",
+            "every 600 tell \"at nine\"",
             "repeat r_1 stop",
             "point 5 5",
             "box 0 0 50 50",

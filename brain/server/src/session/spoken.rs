@@ -60,6 +60,11 @@ impl Spoken {
         self.trace()
     }
 
+    /// They said this while the order under way goes on, and that hears nothing of it.
+    pub fn beside(&self, words: &str) -> Trace {
+        self.orders(words)
+    }
+
     pub fn hears(&self, news: &News) {
         match news {
             News::Talking(true) => {

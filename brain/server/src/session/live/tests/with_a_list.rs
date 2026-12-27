@@ -60,8 +60,12 @@ async fn without_a_list_nothing_is_another_one_than_ever() {
         live.stop();
         assert_eq!((call.ended.get(), live.is_at_work()), (1, false));
         moment().await;
-        let told = [json!({"on": true, "provider": provider}), json!({"on": false})];
-        assert_eq!(world.app.events(), told.map(|state| ("live.state".to_owned(), state)));
+        let told = [
+            ("live.state", json!({"on": true, "provider": provider})),
+            ("computer.label.updated", json!({"label": "Paused"})),
+            ("live.state", json!({"on": false})),
+        ];
+        assert_eq!(world.app.events(), told.map(|(event, says)| (event.to_owned(), says)));
     }
 }
 

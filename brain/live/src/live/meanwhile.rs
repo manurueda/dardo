@@ -459,7 +459,7 @@ impl Alongside {
                     Event::Heard(Heard::Paused(said)) => {
                         let was_noise = holds && said.as_ref().is_ok_and(|words| is_noise(words));
                         holds &= user.is_at_theirs();
-                        let is_nothing = user.answers_at_work(&said) || was_noise;
+                        let is_nothing = user.is_about_the_steps(&said) || user.answers_at_work(&said) || was_noise;
                         // Before anything has come of the question, the line that waits is one of a job.
                         if !is_nothing && heeds.is_theirs && heeds.trial.is_none() {
                             let asked = desk.question().is_some();

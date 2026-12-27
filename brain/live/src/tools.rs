@@ -124,6 +124,10 @@ pub struct Tools {
     planned: Cell<Instant>,
     /// That is for what the model does now, and not for something before that.
     is_planned: Cell<bool>,
+    /// What the hand had of the list of all that they want when somebody was at that one last.
+    planned_for: Cell<Option<Id>>,
+    /// They see it, and something of it is left.
+    is_shown: Cell<bool>,
     /// The parts that were left when a request ended with a question the last time.
     asked: RefCell<Vec<String>>,
     /// They were asked about a list of messages, and have not said yes. The next one can
@@ -170,6 +174,8 @@ impl Tools {
             over: RefCell::default(),
             planned: Cell::new(Instant::now()),
             is_planned: Cell::default(),
+            planned_for: Cell::default(),
+            is_shown: Cell::default(),
             asked: RefCell::default(),
             want_another: Cell::default(),
             knows_who_has: RefCell::default(),
@@ -574,6 +580,7 @@ impl Tools {
         // With their next yes nobody remembers what they said to the last one.
         self.tells_the_lists(&self.desk.since_their_yes());
         let shows = Shows(self);
+        self.is_shown.set(true);
         self.desk.agrees(messages, before).await?;
         Ok(shows)
     }
@@ -599,7 +606,13 @@ impl Tools {
         self.plan.replace(plan);
         self.tells_the_lists(&self.desk.since_their_yes());
         self.goes_on_with_the_list();
+        self.is_at_the_list();
+    }
+
+    /// The list at hand is of what the model does now.
+    fn is_at_the_list(&self) {
         self.is_planned.set(true);
+        self.planned_for.set(self.in_hand().and_then(|in_hand| in_hand.now()));
     }
 
     /// To go on with the list that was broken off, they may have to say yes to its messages.
@@ -787,7 +800,7 @@ impl Tools {
         let is_left = self.tells_the_lists(&self.desk.since_their_yes()) || is_left;
         self.has_acted.set(false);
         self.goes_on_with_the_list();
-        self.is_planned.set(true);
+        self.is_at_the_list();
         if is_left {
             self.show_plan();
         }
@@ -962,6 +975,37 @@ impl Tools {
         }
     }
 
+    /// They no longer want that one, or what was done of it goes back. So nobody goes on with the parts that the model wrote
+    /// for it, now or later, and none of them stands there as done. A list for something else stays.
+    pub fn takes_off(&self, id: Id) {
+        if self.planned_for.get() != Some(id) {
+            return;
+        }
+        let (mut plan, since) = (self.plan.take(), self.desk.since_their_yes());
+        let is_open = !plan.is_over();
+        // That one made room for a part of the same.
+        self.before.take();
+        self.list_waits.set(false);
+        self.asked.take();
+        self.planned_for.set(None);
+        if plan.is_agreed {
+            // Whoever has a message gets no second one, if they want to write to all of them after all.
+            plan.gives_way(&since.went_to);
+            let list = BrokenOff {
+                asked: self.wanted.borrow().clone(),
+                plan,
+                since: since.said,
+                went_to: since.went_to,
+                before: None,
+                over: self.over.take(),
+            };
+            self.past.leave_list(list, false);
+        }
+        if is_open {
+            self.show_plan();
+        }
+    }
+
     /// They stopped the work. What is left of the list is at hand no longer, but stays where
     /// they see it: with "go on" it goes on. One that nobody can go on with ends as always.
     pub fn stops_the_list(&self) {
@@ -973,6 +1017,7 @@ impl Tools {
         self.list_waits.set(false);
         self.asked.take();
         self.plan.take();
+        self.is_shown.set(false);
         self.desk.tell(News::Stopped);
     }
 
@@ -1033,10 +1078,13 @@ impl Tools {
         self.shows_the_list();
     }
 
-    /// Unless they still talk.
+    /// One that is new to them waits until they have finished, as words do. One that they see is always as it stands: also
+    /// while they talk something of it is done, or taken back.
     fn shows_the_list(&self) {
-        if self.they_have_finished() {
-            self.desk.tell(News::Plan(self.plan.borrow().clone()));
+        if self.is_shown.get() || self.they_have_finished() {
+            let plan = self.plan.borrow().clone();
+            self.is_shown.set(!plan.is_over());
+            self.desk.tell(News::Plan(plan));
         }
     }
 
@@ -2136,6 +2184,44 @@ mod tests {
         assert_eq!(tools.count(ENGLISH).unwrap(), "45 of 45 steps done.");
         tools.begin("what time is it?");
         assert_eq!(tools.count(ENGLISH), None);
+    }
+
+    /// Neither at the next DONE nor with "go on" does the model hear of a part that is left. Only who has a message counts.
+    #[tokio::test(start_paused = true)]
+    async fn what_they_take_back_has_no_steps_any_more() {
+        for is_theirs in [false, true] {
+            let stage = Stage::new(["DONE"]);
+            let in_hand = Rc::new(InHand::new(HAND, stage.keeper.clone(), stage.session.clone()));
+            let (world, tools) = (&stage.world, &stage.mind.tools);
+            tools.works_from(Some(in_hand.clone()));
+            let whole = |list: &mut list::List| list.goes_whole("Do that".into(), Instant::now()).0;
+            in_hand.takes(vec![stage.keeper.changes(whole)]);
+            if is_theirs {
+                asked_about(world, tools, &TO_THREE, "yes").await.unwrap();
+            } else {
+                write(tools, &SHOP).unwrap();
+            }
+            tools.end(None, End::Done).unwrap();
+            let left = tools.left();
+            tools.takes_off(2);
+            assert_eq!(tools.left(), left, "that is another one");
+            world.desk.news.take();
+            tools.takes_off(1);
+            assert_eq!(world.desk.news.take(), [News::Plan(Plan::default())]);
+            assert!(tools.left().is_empty() && !tools.is_to_go_on("go on"));
+            if !is_theirs {
+                assert_eq!(tools.broken_off(), None);
+                continue;
+            }
+            let told = asked_about(world, tools, &TO_THREE, "yes").await.unwrap_err();
+            let hers = "these had theirs already for what they asked: Nora. ";
+            assert!(told.starts_with(hers), "{told}");
+            let note = tools.broken_off().unwrap();
+            assert!(
+                note.contains("now nobody is left on it:\n1. Nora: her talk (done)\nThey"),
+                "{note}"
+            );
+        }
     }
 
     /// They want others now, and nobody comes back to these.

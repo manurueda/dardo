@@ -222,9 +222,32 @@ async fn that_the_model_takes_long_waits_until_they_have_finished() {
     }
 }
 
+/// It was there before they went on. Else the bar would stop where it was, and stay when all of it is done.
+#[tokio::test(start_paused = true)]
+async fn a_list_that_they_see_goes_on_while_they_talk() {
+    let steps = ["Open the mail", "Find the bill", "Copy it"];
+    let mut stage = Stage::new([
+        "plan \"Open the mail\" \"Find the bill\" \"Copy it\"\npress cmd+1\ntick\npress cmd+2\ntick\npress \
+         cmd+3\ntick\nDONE",
+    ]);
+    stage.world.desk.takes.set(ms(1_000));
+    let (keeper, world) = (stage.keeper.clone(), stage.world.clone());
+    let play = async {
+        keeper.says("Copy the bill from the mail.", [now(1, "copy the bill from the mail")]);
+        keeper.finishes();
+        sleep(ms(500)).await;
+        assert_eq!(world.desk.news.take(), [News::Plan(plan(&steps, 0))]);
+        keeper.hears("And then");
+        a_while().await;
+    };
+    stage.works(play).await;
+    let told: Vec<News> = (1..=3).map(|over| News::Plan(plan(&steps, over))).collect();
+    assert_eq!((stage.told(), stage.keeper.ended()), (told, vec![done(1, "")]));
+}
+
 /// They see one list, and not that of the model beside it.
 #[tokio::test(start_paused = true)]
-async fn no_list_of_the_model_is_shown_while_they_talk() {
+async fn no_new_list_of_the_model_is_shown_while_they_talk() {
     let steps = ["1. Lock the door", "2. Count the till"];
     let mut stage = Stage::new([
         "plan \"1. Lock the door\" \"2. Count the till\"\nclick 1 1",

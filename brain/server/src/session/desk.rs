@@ -193,6 +193,18 @@ impl Desk for LiveDesk {
             // They read nowhere what they have not said.
             News::GoesOn(words) => self.hears(&words, true, false),
             News::Answered(words) => wire.tell(ev::LIVE_TRANSCRIPT, &said(Speaker::User, &words, true)),
+            News::AboutTheSteps(words) => {
+                wire.tell(ev::LIVE_TRANSCRIPT, &said(Speaker::User, &words, true));
+                let means = self.means(&words);
+                // The last of them can be over by now.
+                if let Some(steps) = StepsOrder::read(means.as_ref().unwrap_or(&words), &self.place) {
+                    let trace = self.spoken.beside(&words);
+                    steps.run(&self.place, &trace);
+                    trace.ends(End::Done);
+                }
+                // Whatever waits to know what they say goes on now.
+                self.place.client.is_understood();
+            }
             News::HeldBack => self.asked.answered(&Reply::No, self.place.terms.asks()),
             News::Answers { words, complete } => {
                 self.asked.told(&words);
@@ -327,6 +339,10 @@ impl Desk for LiveDesk {
 
     fn tab_alone(&self, words: &str) -> Option<u8> {
         tab_alone(words, &self.place)
+    }
+
+    fn are_about_the_steps(&self, words: &str) -> bool {
+        StepsOrder::read(words, &self.place).is_some()
     }
 
     fn cancel(&self, words: &str, was_busy: bool) -> Option<Order> {

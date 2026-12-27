@@ -25,7 +25,7 @@ use futures_util::stream::{self, LocalBoxStream};
 use tokio::time::Instant;
 
 use super::*;
-use crate::testing::FakeDesk;
+use crate::testing::{FakeDesk, SHOW_THE_STEPS};
 
 /// What the Director does when it is asked.
 #[derive(Clone)]

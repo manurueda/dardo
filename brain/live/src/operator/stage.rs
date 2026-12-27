@@ -167,6 +167,9 @@ impl Desk for Session {
     fn tab_alone(&self, words: &str) -> Option<u8> {
         self.desk.tab_alone(words)
     }
+    fn are_about_the_steps(&self, words: &str) -> bool {
+        self.desk.are_about_the_steps(words)
+    }
     fn cancel(&self, words: &str, was_busy: bool) -> Option<Order> {
         self.desk.cancel(words, was_busy)
     }

@@ -1,6 +1,7 @@
 //! What they want in another way or no longer, what goes back, and what is broken off in the middle.
 
 use super::*;
+use crate::plan::{Plan, plan};
 
 const PHOTOS: &str = "open the photos";
 
@@ -75,6 +76,36 @@ async fn what_they_do_not_want_any_more_stops_and_goes_back() {
         )
     );
     assert_eq!(stage.keeper.states(), ["undone", "done"]);
+}
+
+/// Else they would see it as half done, and at the next DONE the model would hear that the rest of it is still to do.
+#[tokio::test(start_paused = true)]
+async fn the_steps_of_what_they_take_back_go_with_it() {
+    let steps = ["Open the photos", "Pick the best", "Send it"];
+    let first = "plan \"Open the photos\" \"Pick the best\" \"Send it\"\npress cmd+1\ntick\npress cmd+2\ntick";
+    let mut stage = Stage::new([first, "press cmd+3\nDONE"]);
+    stage.world.desk.takes.set(ms(1_000));
+    let (keeper, world) = (stage.keeper.clone(), stage.world.clone());
+    let play = async {
+        keeper.says("Send Ana the best photo.", [now(1, "send Ana the best photo")]);
+        keeper.finishes();
+        sleep(ms(1_500)).await;
+        let told = [0, 1].map(|over| News::Plan(plan(&steps, over)));
+        assert_eq!(world.desk.news.take(), told);
+        keeper.says("No, leave that. Open the map.", [Line::Undo(1), now(2, "open the map")]);
+        sleep(ms(10)).await;
+        assert_eq!(world.desk.news.take(), [News::Plan(Plan::default())], "they still talk");
+        a_while().await;
+        keeper.finishes();
+        a_while().await;
+    };
+    stage.works(play).await;
+    assert_eq!(
+        stage.session.ran(),
+        ["1: press cmd+1", "1: press cmd+2", "2: press cmd+3"]
+    );
+    assert_eq!(stage.keeper.states(), ["undone", "done"]);
+    assert_eq!((stage.told(), stage.model.turns()), (vec![], 2));
 }
 
 /// The model has read it and written nothing yet, so no line says that it is off. Else it would still do it.
