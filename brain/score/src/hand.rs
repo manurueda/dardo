@@ -18,16 +18,21 @@ const FROM_THEM: &str = "[user]\n";
 /// What Dardo says itself, and what the last lines have come to: `history.rs` and `mind.rs` there.
 const NOTE: &str = "[Dardo note] ";
 const CAME: &str = "[what came of your commands]";
-/// Nobody has tried that line: the screen was another one by then, or it was not clear that it is the right one, and
-/// now Claude sees it. So it writes it again, with all that stood behind it. They are in `reply.rs` and `tools.rs`
-/// there, and in `refusal.rs` of `brain/planner`.
-const SEES_IT_NOW: [&str; 2] = ["(not run: the screen changed after that screenshot", "(refused: "];
-const BEHIND_IT: &str = "(not run: the one before it did not finish";
-/// Dardo cannot say whether that is done. Claude can, with the picture: here a line that has begun is always done
-/// whole.
-const BROKEN_OFF: &str = "(broken off";
-/// Nobody ran that line. And there were no words in the sound that stopped it, so it goes on where it was.
+/// Of a line that nobody did, or that something cut off: the screen was another one by then, it was not clear that it
+/// is the right one, or Dardo did something else that they typed. Now Claude sees how it is, so it writes again what is
+/// not done, with all that stood behind it. They are in `reply.rs` there, in `refusal.rs` of `brain/planner` and in
+/// `workplace.rs` of `brain/server`.
+const SEES_IT_NOW: [&str; 3] = [
+    "(not run: the screen changed after that screenshot",
+    "(refused: ",
+    "(interrupted",
+];
 const NOT_RUN: &str = "(not run: ";
+/// That is in `tools.rs`. When the one before it failed, the order says what follows.
+const BEHIND_IT: &str = "(not run: the one before it did not finish";
+/// Dardo cannot say whether these are done. Claude can, with the picture.
+const NOBODY_KNOWS: [&str; 2] = ["(broken off", "(interrupted"];
+/// There were no words in the sound that stopped it, so it goes on where it was.
 const NOISE: &str = "A noise interrupted you; no words were heard";
 /// So often in one order, and then it gives up.
 const TRIES: usize = 5;
@@ -98,9 +103,11 @@ pub struct Hand {
     wrote: Vec<Line>,
     /// All that is done and has not gone back.
     done: Vec<Line>,
+    /// All that the Mac has done for this order, whether Claude has heard of it or not.
+    seen: Vec<String>,
     /// What it has to write once more: nobody tried it, or read it.
     again: Vec<Line>,
-    /// What was left of its last answer when they made a sound. They may say what they want instead.
+    /// What is left of its last answer, for the case that only a noise cut it off. They may say what they want instead.
     stopped: Vec<Line>,
     /// The words at the end of its last answer.
     end: Option<Line>,
@@ -127,11 +134,17 @@ struct Line {
 }
 
 impl Hand {
+    /// What the picture shows that comes with the next question.
+    pub fn sees(&mut self, done: Vec<String>) {
+        self.seen = done;
+    }
+
     /// `nth`: which order this is of all that were played. The error is for whoever wrote it.
     pub fn answers(&mut self, nth: usize, order: &Order, question: &str) -> Result<Vec<String>, String> {
         if self.order != nth {
             *self = Hand {
                 order: nth,
+                seen: take(&mut self.seen),
                 ..Hand::default()
             };
         }
@@ -243,36 +256,41 @@ impl Hand {
     /// `came`: a line for each of the commands that it `wrote`, in their order: `press tab (ok)`. Of a part that it
     /// crossed off it hears only when nobody took that. `unread`: the lines behind them.
     fn hears_what_came(&mut self, wrote: Vec<Line>, came: &str, unread: &VecDeque<Line>) {
-        let (mut again, mut stopped) = (vec![], vec![]);
+        let is_one_of = |came: &str, marks: &[&str]| marks.iter().any(|mark| came.contains(mark));
+        let (mut left, mut goes_on) = (vec![], false);
         let mut wrote = wrote.into_iter();
         for came in came.lines().filter(|line| !line.is_empty()) {
             let Some(line) = wrote.find(|line| is_command(&line.text) == is_command(came)) else {
                 break;
             };
-            if came.ends_with("(ok)") || came.contains("(ok) ") || came.contains(BROKEN_OFF) {
+            goes_on |= is_one_of(came, &SEES_IT_NOW);
+            let is_known = came.ends_with("(ok)") || came.contains("(ok) ");
+            if is_known || is_one_of(came, &NOBODY_KNOWS) && self.sees_it_done(&line) {
                 if let Some((step, place)) = line.of {
                     self.steps[step].done = place + 1;
                 }
                 self.done.push(line);
-            } else if SEES_IT_NOW.iter().any(|why| came.contains(why)) || !again.is_empty() && came.contains(BEHIND_IT)
-            {
-                again.push(line);
-            } else if came.contains(NOT_RUN) {
-                stopped.push(line);
+            } else if goes_on || came.contains(NOT_RUN) && !came.contains(BEHIND_IT) || is_one_of(came, &NOBODY_KNOWS) {
+                left.push(line);
             }
         }
-        let ends = |lines: &mut Vec<Line>| match unread.is_empty() {
-            true => lines.extend(self.end.clone()),
-            false => lines.extend(unread.iter().cloned()),
-        };
-        if !again.is_empty() && self.tries < TRIES {
-            self.tries += 1;
-            ends(&mut again);
-            self.again = again;
-        } else if again.is_empty() {
-            ends(&mut stopped);
-            self.stopped = stopped;
+        match unread.is_empty() {
+            true => left.extend(self.end.clone()),
+            false => left.extend(unread.iter().cloned()),
         }
+        if !goes_on {
+            self.stopped = left;
+        } else if self.tries < TRIES {
+            self.tries += 1;
+            self.again = left;
+        }
+    }
+
+    /// The Mac has done it once more than Claude has heard.
+    fn sees_it_done(&self, line: &Line) -> bool {
+        let heard = self.done.iter().filter(|done| is_same(&done.text, &line.text));
+        let seen = self.seen.iter().filter(|seen| is_same(seen, &line.text));
+        seen.count() > heard.count()
     }
 
     /// The place of the step that they mean. One that is done to its end is another one when it comes again, but not

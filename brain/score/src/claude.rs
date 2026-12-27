@@ -111,7 +111,9 @@ impl Claude {
             let next = Times::Always(NEXT_LINE.as_millis() as u64);
             (self.director.clone(), director.listens(&order, nth), next, comes)
         } else {
-            let lines = hand.borrow_mut().answers(self.played.get(), &order, &question.text);
+            let mut knows = hand.borrow_mut();
+            knows.sees(self.diary.ran());
+            let lines = knows.answers(self.played.get(), &order, &question.text);
             let comes = lines.map(|lines| lines.into_iter().map(Comes::Line).collect());
             let thinks = order.thinks.nth(nth - self.directed.get());
             (hand.clone(), thinks, order.writes.clone(), comes)

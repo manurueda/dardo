@@ -66,6 +66,17 @@ impl Diary {
         self.all.borrow().iter().any(is_done)
     }
 
+    /// The lines that did something for this order, as an order writes them. One that was broken off has done it, too:
+    /// here a line does all of it when it begins.
+    pub fn ran(&self) -> Vec<String> {
+        let all = self.all.borrow();
+        let ran = all.iter().filter_map(|moment| match &moment.what {
+            What::Runs(ran) if matches!(ran.came, None | Some((_, Ok(())))) => Some(ran.as_written()),
+            _ => None,
+        });
+        ran.collect()
+    }
+
     /// So many things have happened until now.
     pub fn so_far(&self) -> usize {
         self.all.borrow().len()
@@ -118,6 +129,7 @@ mod tests {
         ];
         let all = all.map(|(at, what)| Moment { at, what });
         assert!(diary.has_run());
+        assert_eq!(diary.ran(), ["press tab"]);
         assert_eq!(diary.so_far(), 3);
         assert_eq!(
             diary.tells("a"),

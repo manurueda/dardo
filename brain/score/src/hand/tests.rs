@@ -9,6 +9,7 @@ const REPLY: &str = include_str!("../../../live/src/reply.rs");
 const TOOLS: &str = include_str!("../../../live/src/tools.rs");
 const LIVE: &str = include_str!("../../../live/src/live.rs");
 const REFUSAL: &str = include_str!("../../../planner/src/refusal.rs");
+const WORKPLACE: &str = include_str!("../../../server/src/session/workplace.rs");
 
 fn order() -> Order {
     let line = r#"{"id": "a", "pauses": [200, 900, 900],
@@ -197,27 +198,39 @@ fn what_nobody_tried_it_writes_again_with_all_that_stood_behind_it() {
         ],
         ..Order::default()
     };
-    for (read, came, more, expected) in [
-        (2, changed, "", &["press tab", "press esc", "DONE Both."][..]),
-        (4, refused, "", &["press tab", "press esc", "DONE Both."]),
+    let (one, two) = (&["click @\"Bill\""][..], &["click @\"Bill\"", "press tab"][..]);
+    for (read, seen, came, more, expected) in [
+        (2, one, changed, "", &["press tab", "press esc", "DONE Both."][..]),
+        (4, one, refused, "", &["press tab", "press esc", "DONE Both."]),
         (
             2,
+            one,
+            "press tab (interrupted)",
+            "",
+            &["press tab", "press esc", "DONE Both."],
+        ),
+        (2, two, "press tab (interrupted)", "", &["press esc", "DONE Both."]),
+        (
+            2,
+            one,
             changed,
             "\n\n[the user said] And on.",
             &["press tab", "press esc", "press cmd+a", "DONE"],
         ),
-        (2, changed, "\n\n[the user said] No, not that.", &["DONE"]),
+        (2, one, changed, "\n\n[the user said] No, not that.", &["DONE"]),
         // It was only a sound, so it goes on where it was, and it sees that the one that was broken off is done.
-        (4, talked_over, noise, &["press esc", "DONE Both."]),
-        (2, "press tab (ok)", noise, &["press esc", "DONE Both."]),
-        (4, "press tab (ok)\npress esc (ok)", noise, &["DONE Both."]),
-        (2, changed, noise, &["press tab", "press esc", "DONE Both."]),
+        (4, two, talked_over, noise, &["press esc", "DONE Both."]),
+        (4, one, talked_over, noise, &["press tab", "press esc", "DONE Both."]),
+        (2, two, "press tab (ok)", noise, &["press esc", "DONE Both."]),
+        (4, two, "press tab (ok)\npress esc (ok)", noise, &["DONE Both."]),
+        (2, one, changed, noise, &["press tab", "press esc", "DONE Both."]),
         // That one did not work, and the order says itself what follows then.
-        (2, "press tab (failed: it is gone)", "", &["DONE"]),
+        (2, one, "press tab (failed: it is gone)", "", &["DONE"]),
     ] {
         let mut hand = Hand::default();
         hand.answers(1, &order, "[the user said] Go through them.").unwrap();
         (0..read).for_each(|_| hand.wrote());
+        hand.sees(does(seen));
         let question = format!("{CAME}\nclick 9 9 on \"Bill\" (ok)\n{came}{more}");
         let mut looked = Hand::default();
         assert_eq!(hand.answers(1, &order, &question), Ok(does(expected)), "{question}");
@@ -225,6 +238,7 @@ fn what_nobody_tried_it_writes_again_with_all_that_stood_behind_it() {
             // It hears it while they begin to talk, and then they said nothing.
             looked.answers(1, &order, "[the user said] Go through them.").unwrap();
             (0..read).for_each(|_| looked.wrote());
+            looked.sees(does(seen));
             let looks = format!("{question}\n\n{NOTE}{ONLY_LOOKS}");
             assert_eq!(looked.answers(1, &order, &looks), Ok(does(&["DONE"])));
             looked.wrote();
@@ -414,7 +428,7 @@ fn the_marks_are_the_words_of_the_brain() {
     let of_told: Vec<&str> = [FIRST, NEXT, SEVERAL].concat();
     let of_told = [&of_told[..], &ADDS, &THEY_WANT, &[ALL_OF_IT, IS_BACK, TALK, FINISHED]].concat();
     let of_mind = [&RUNS[..], &[IS_DONE, CAME, ONLY_LOOKS, INTERRUPTED]].concat();
-    let of_reply = vec![&SEES_IT_NOW[0][1..], &NOT_RUN[1..]];
+    let of_reply = vec![&SEES_IT_NOW[0][1..], &NOT_RUN[1..], &NOBODY_KNOWS[0][1..]];
     for (file, text, marks) in [
         ("operator/told.rs", TOLD, of_told),
         ("in_hand.rs", IN_HAND, [&OPEN[..], &QUESTIONS].concat()),
@@ -423,6 +437,11 @@ fn the_marks_are_the_words_of_the_brain() {
         ("errand.rs", ERRAND, vec![ASKS]),
         ("reply.rs", REPLY, of_reply),
         ("live.rs", LIVE, vec![NOISE]),
+        (
+            "../../server/src/session/workplace.rs",
+            WORKPLACE,
+            vec![&NOBODY_KNOWS[1][1..]],
+        ),
         ("../../planner/src/refusal.rs", REFUSAL, vec![&SEES_IT_NOW[1][1..]]),
         ("tools.rs", TOOLS, vec![&BEHIND_IT[1..]]),
     ] {

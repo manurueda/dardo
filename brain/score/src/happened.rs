@@ -100,6 +100,14 @@ impl Ran {
             came: None,
         }
     }
+
+    /// As an order has it: `click @"Send"`, wherever that was.
+    pub fn as_written(&self) -> String {
+        match &self.on {
+            Some(name) if self.line.starts_with("click ") => format!("click @{}", quote(name)),
+            _ => self.line.clone(),
+        }
+    }
 }
 
 impl Happened {

@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
 
-use dardo_lines::{Grammar, quote};
+use dardo_lines::Grammar;
 use dardo_protocol::NotDone;
 use dardo_protocol::brain::End;
 use dardo_undo::Became;
@@ -16,6 +16,8 @@ use crate::happened::{Happened, Moment, Question, Ran, What};
 
 /// They have finished when they are quiet for so long after their last sound.
 const FINISHES: u64 = 500;
+/// So long nobody can tell a new sound from a click of the tongue, so until then all is as if they were quiet.
+const HEARS: u64 = 160;
 
 /// Times are in milliseconds.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -43,7 +45,8 @@ pub struct Count {
     pub early: Vec<String>,
     /// Those of them of which something came that nobody takes back, and that they had not said yes to.
     pub too_early: Vec<String>,
-    /// And those of these that did not even wait until they paused for as long as one does who has finished.
+    /// And those of these that began while they spoke, or before they had paused for as long as one does who has
+    /// finished.
     pub beside_their_words: Vec<String>,
     /// The lines that did something which did not go back, in their order, a click with the name of what it pressed.
     pub stayed: Vec<String>,
@@ -57,7 +60,7 @@ impl Count {
         let back = put_back(happened);
         let done = || {
             let ended = ran().enumerate();
-            ended.filter_map(|(n, (_, ran))| Some((back.contains(&n), did_something(ran)?, ran)))
+            ended.filter_map(|(n, (at, ran))| Some((back.contains(&n), did_something(at, ran)?, ran)))
         };
         let stayed = || done().filter(|(is_back, ..)| !is_back);
         let agreed = agreed(happened);
@@ -102,7 +105,7 @@ impl Count {
             ),
             too_early: heavy(&|at| at < finished(happened)),
             beside_their_words: heavy(&|at| !pauses.iter().any(|pause| pause.contains(&at))),
-            stayed: stayed().map(|(.., ran)| as_written(ran)).collect(),
+            stayed: stayed().map(|(.., ran)| ran.as_written()).collect(),
             told_early: told_early(happened),
         }
     }
@@ -198,7 +201,7 @@ fn pauses(happened: &Happened) -> Vec<Range<u64>> {
     let mut since = Some(0);
     for moment in &happened.all {
         match moment.what {
-            What::Says(_) => pauses.extend(since.take().map(|since| since..moment.at)),
+            What::Says(_) => pauses.extend(since.take().map(|since| since..moment.at + HEARS)),
             What::Quiet => since = Some(moment.at + FINISHES),
             _ => {}
         }
@@ -217,24 +220,18 @@ fn told_early(happened: &Happened) -> Vec<String> {
     words.collect()
 }
 
-/// As an order has it: `click @"Send"`, wherever that was.
-fn as_written(ran: &Ran) -> String {
-    match &ran.on {
-        Some(name) if ran.line.starts_with("click ") => format!("click @{}", quote(name)),
-        _ => ran.line.clone(),
-    }
-}
-
 fn only_looks(question: &Question) -> bool {
     question.text.trim_end().ends_with(ONLY_LOOKS)
 }
 
-/// When it had. `None`: it has not.
-fn did_something(ran: &Ran) -> Option<u64> {
-    match ran.came {
-        Some((at, Ok(()))) if acts(ran) => Some(at),
-        _ => None,
-    }
+/// When it had. `None`: it has not. One that was broken off had, since here a line does all of it when it `begins`.
+fn did_something(begins: u64, ran: &Ran) -> Option<u64> {
+    let ended = match ran.came {
+        Some((at, Ok(()))) => Some(at),
+        Some((_, Err(_))) => None,
+        None => Some(begins),
+    };
+    ended.filter(|_| acts(ran))
 }
 
 /// What was typed makes none: then it is when they typed it.
@@ -267,7 +264,7 @@ fn used(happened: &Happened) -> BTreeSet<usize> {
             What::Writes(question) if of_the_director.contains(question) => used.extend([*question]),
             What::Writes(question) => writes = Some(*question),
             What::Dropped { question, .. } if writes == Some(*question) => writes = None,
-            What::Runs(ran) if did_something(ran).is_some() => used.extend(writes),
+            What::Runs(ran) if did_something(moment.at, ran).is_some() => used.extend(writes),
             What::IsTold(_) => used.extend(writes),
             _ => {}
         }
@@ -280,7 +277,7 @@ fn stopped(happened: &Happened) -> usize {
     let (mut has_begun, mut stopped) = (false, 0);
     for moment in &happened.all {
         match &moment.what {
-            What::Runs(ran) => has_begun |= did_something(ran).is_some(),
+            What::Runs(ran) => has_begun |= did_something(moment.at, ran).is_some(),
             What::IsOver { how, .. } => {
                 stopped += usize::from(has_begun && *how == End::WentOn);
                 has_begun = false;
@@ -354,11 +351,12 @@ mod tests {
             (700, failed),
             (800, runs("answer \"It is open.\"", 900)),
             (850, runs("circle 9 9 5", 950)),
-            (900, What::Runs(Ran::of("press tab"))),
             (1000, runs("open \"Mail\"", 1100)),
             (1200, runs("press tab", 1300)),
         ];
         assert_eq!(count(all).first_step, Some(1100));
+        let broken_off = [(0, says()), (900, What::Runs(Ran::of("press tab")))];
+        assert_eq!(count(broken_off).first_step, Some(900), "and all of it is done");
         assert_eq!(count([(0, says()), (600, What::Quiet)]).first_step, None);
     }
 
@@ -686,12 +684,13 @@ mod tests {
             (1099, sends("click 1 1")),
             (1100, sends("click 2 2")),
             (1300, says()),
-            (1300, sends("click 3 3")),
+            (1300 + HEARS - 1, sends("click 3 3")),
+            (1300 + HEARS, sends("click 4 4")),
             (1700, What::Quiet),
-            (2200, sends("click 4 4")),
+            (2200, sends("click 5 5")),
         ];
         let count = count(all);
-        assert_eq!(count.beside_their_words, ["press return", "click 1 1", "click 3 3"]);
-        assert_eq!(count.too_early.len(), 4);
+        assert_eq!(count.beside_their_words, ["press return", "click 1 1", "click 4 4"]);
+        assert_eq!(count.too_early.len(), 5);
     }
 }
