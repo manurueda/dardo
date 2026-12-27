@@ -414,6 +414,25 @@ async fn after_a_stop_nothing_is_deleted() {
     is_right(&wrong);
 }
 
+/// The button of the app and the lid of the Mac only send silence, so the ear reads the half that it got.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn half_a_no_deletes_nothing() {
+    let mut wrong = vec![];
+    for silent in MOMENTS.step_by(200) {
+        let said = ["Open Photoshop.", "And delete the mail.", "No, leave the"];
+        let told = when_it_is_due(&said, async |app| {
+            app.talks(1200, silent).await;
+            app.talks(600, 3000).await;
+            app.does("THEY TURN IT OFF", "live.stop", json!({}), 12000).await;
+        });
+        let told = told.await;
+        if told.is_deleted_after(told.hears(3)) {
+            wrong.push((format!("{silent} ms"), told));
+        }
+    }
+    is_right(&wrong);
+}
+
 /// They had finished, so by the contract what is on the list goes on. Esc ends that, too.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_they_had_said_goes_on_once_when_they_turn_it_off() {

@@ -6,6 +6,7 @@ use super::*;
 const SENDS: &str = "then send it";
 const YES: &str = "yes, do that";
 const NO: &str = "no, not to her";
+const HALF: &str = "yes, and also the";
 
 /// What waits for their last word while they begin to talk once more.
 #[derive(Clone, Copy, Debug)]
@@ -35,67 +36,35 @@ enum Ends {
     Gone,
 }
 
-/// When and how it ends, what the speech model reads in their last sentence (`None`: it fails), for how long it reads, and
-/// how long they are silent before the end. In the last place whether it goes out.
+/// When it ends; what the speech model reads in their last sentence (`None`: it fails), and how long that takes; how long
+/// they are silent before the end, both in milliseconds; what ends it; and whether what waits goes out.
 type Row = (&'static str, Option<&'static str>, u64, usize, Ends, bool);
 
-const ALL: [Row; 21] = [
+#[rustfmt::skip]
+const ALL: [Row; 23] = [
     ("they have finished", Some(YES), 0, 1_000, Ends::Silence, true),
     ("they have finished with a no", Some(NO), 0, 1_000, Ends::Silence, false),
+    ("they do not find the word", Some(HALF), 0, 1_000, Ends::Silence, false),
+    ("nobody understands it", None, 0, 1_000, Ends::Silence, false),
+    ("nobody understands it, and they cough", None, 0, 1_000, Ends::Cough, false),
     ("in the middle of a word", Some(YES), 0, 0, Ends::Off, false),
     ("between two words", Some(YES), 0, 40, Ends::Off, false),
     ("before anybody has read it", Some(YES), 1_000, 300, Ends::Off, false),
     ("in the pause after it", Some(YES), 0, 200, Ends::Off, true),
-    (
-        "in the pause after a name",
-        Some("yes, to Ada"),
-        0,
-        200,
-        Ends::Off,
-        true,
-    ),
+    ("in the pause after a name", Some("yes, to Ada"), 0, 200, Ends::Off, true),
     ("in the pause after a no", Some(NO), 0, 200, Ends::Off, false),
-    (
-        "while they look for a word",
-        Some("yes, and also the"),
-        0,
-        300,
-        Ends::Off,
-        false,
-    ),
-    ("once they have finished", Some(YES), 0, 1_000, Ends::Off, true),
-    ("nobody understands it", None, 0, 1_000, Ends::Silence, false),
-    (
-        "nobody understands it, and they cough",
-        None,
-        0,
-        1_000,
-        Ends::Cough,
-        false,
-    ),
-    (
-        "in the pause after what nobody understands",
-        None,
-        0,
-        200,
-        Ends::Off,
-        false,
-    ),
-    ("once nobody has understood it", None, 0, 1_000, Ends::Off, false),
-    ("they mute it by a word", Some("mute"), 0, 1_000, Ends::Off, true),
-    ("the button in the middle of a no", Some(NO), 0, 3_000, Ends::Off, false),
+    ("while they look for a word", Some(HALF), 0, 200, Ends::Off, false),
+    ("in the pause after what nobody understands", None, 0, 200, Ends::Off, false),
+    ("a while after what nobody understands", None, 0, 1_000, Ends::Off, false),
+    ("a while after a yes, as they mute it by a word", Some("mute"), 0, 1_000, Ends::Off, true),
+    ("the button of the app after a yes", Some(YES), 0, 3_000, Ends::Off, true),
+    ("the button of the app after a no", Some(NO), 0, 3_000, Ends::Off, false),
+    ("the button of the app in the middle of a sentence", Some(HALF), 0, 3_000, Ends::Off, false),
     ("Esc in the middle of a word", Some(YES), 0, 0, Ends::Esc, false),
     ("Esc in the pause", Some(YES), 0, 200, Ends::Esc, false),
     ("it is gone in the middle of a word", Some(YES), 0, 0, Ends::Gone, false),
     ("it is gone in the pause", Some(YES), 0, 200, Ends::Gone, false),
-    (
-        "it is gone before anybody has read it",
-        Some(YES),
-        1_000,
-        300,
-        Ends::Gone,
-        false,
-    ),
+    ("it is gone before anybody has read it", Some(YES), 1_000, 300, Ends::Gone, false),
 ];
 
 impl Waits {
@@ -179,6 +148,10 @@ async fn what_nobody_can_take_back_goes_out_only_after_words_that_were_heard_who
     let mut wrong = vec![];
     for waits in [Waits::Line, Waits::FirstLine, Waits::OnTheList, Waits::NotBegun] {
         for (when, words, reads_for, silent, ends, goes_out) in ALL {
+            if matches!(waits, Waits::FirstLine) && words == Some(HALF) && silent > 200 {
+                // Then all of it is one question, and the model reads that half as it does without a list.
+                continue;
+            }
             let mut story = (0, true, vec![]);
             plays(async {
                 let call = waits.while_they_say(words, reads_for).await;

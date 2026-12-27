@@ -111,8 +111,11 @@ impl Life {
             self.list.runs(id, self.last_line);
             self.under_way.push((id, self.last_line));
             if let Some(trial) = &mut self.on_trial {
-                // They had stopped it, and its hand did not know yet.
                 trial.is_changed = true;
+            }
+            if self.list.get(id).is_some_and(|entry| entry.state == State::Dropped) {
+                // They had stopped its hand, which does not know yet. What that does stays.
+                self.taken_back.remove(&id);
             }
             // An app can be slow, and its hand lets go before that.
             if self.dice.roll(3) > 0 {

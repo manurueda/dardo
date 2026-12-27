@@ -190,9 +190,11 @@ impl Heeds {
     }
 
     /// They have finished, and what they said is on the list. What only waited for that goes out now, unless nobody knows
-    /// what they said last.
+    /// what they said last. Half a sentence is no better: who presses the button of the app in the middle of one, or closes
+    /// the lid, is only silent for the ears.
     pub fn counts(&mut self, user: &mut User) {
-        self.is_all(user, !user.was_not_understood());
+        let is_heard = !user.was_not_understood() && !self.desk.is_unfinished(user.words());
+        self.is_all(user, is_heard);
     }
 
     /// `is_heard`: to their last word.
