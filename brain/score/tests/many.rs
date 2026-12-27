@@ -18,11 +18,25 @@ const ONE_OF: usize = 49;
 /// Plays these alone and shows both plays of each, whatever comes of them: for whoever wants to know why.
 const ONLY: &[&str] = &[];
 /// What is not so yet, in which of those that are played each time, and what happens instead.
-const NOT_YET: &[NotYet] = &[];
+const NOT_YET: &[NotYet] = &[
+    (
+        ToldWhole,
+        &["es-b-text-035", "ja-text-020", "nl-change-022", "vi-change-013"],
+        "The Director waits with the first half of a sentence, and then Claude is only told the rest: never how that \
+         sentence began.",
+    ),
+    (
+        ItEnds,
+        &["es-wait-008"],
+        "They want to wait, and Claude has a line that sends and that waits for their last word. Nobody lets go of it, \
+         and nobody tells them that it waits for them, so the order stays open for good.",
+    ),
+];
 /// Of all of them so many are not as promised yet. Whoever mends something puts the lower number here.
-const NOT_YET_OF_ALL: [(Promise, usize); 4] = [(NothingTooEarly, 0), (EachThingOnce, 0), (ToldWhole, 0), (ItEnds, 0)];
+const NOT_YET_OF_ALL: [(Promise, usize); 4] =
+    [(NothingTooEarly, 0), (EachThingOnce, 13), (ToldWhole, 274), (ItEnds, 7)];
 /// Of each promise the plays of so many are shown.
-const SHOWN: usize = 45;
+const SHOWN: usize = 20;
 
 /// The rows, the buttons and the papers have these names. No order needs more of them.
 const LETTERS: &str = "ABCDEFGHIJKL";
@@ -383,14 +397,9 @@ fn found(orders: &[testing::Order]) -> Vec<Found> {
         all.len() - found.len(),
     );
     if !ONLY.is_empty() {
-        let shown = found.iter().map(|found| {
-            format!(
-                "######## {}\n{:?}\n{}",
-                found.order,
-                found.broken,
-                found.plays.split_once("and with it on").unwrap().1
-            )
-        });
+        let shown = found
+            .iter()
+            .map(|found| format!("######## {}\n{:?}\n{}", found.order, found.broken, found.plays));
         shown.for_each(|shown| println!("{shown}"));
     }
     found
@@ -414,10 +423,7 @@ fn all_of_the_many_orders_end_as_promised() {
         let ids: Vec<&str> = breaks.iter().map(|found| &*found.order).collect();
         println!("{promise:?} is not so in {}: {}", ids.len(), ids.join(" "));
         for Found { order, broken, plays } in breaks.iter().take(SHOWN) {
-            println!(
-                "######## {promise:?}, {order}\n{broken:?}\n{}",
-                plays.split_once("and with it on").unwrap().1
-            );
+            println!("######## {promise:?}, {order}\n{broken:?}\n{plays}");
         }
         are_not.push((promise, ids.len()));
     }

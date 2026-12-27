@@ -170,10 +170,27 @@ const NOT_YET_WHEN_WRONG: &[(&[Wrong], NotYet)] = &[
         (EachThingOnce, &["two-terminals-behind-what-waits"], "The same."),
     ),
     (
+        &[Wrong::SaysNow, Wrong::WaitsAtTheEnd],
+        (
+            ToldWhole,
+            &["changes-it-in-two-breaths"],
+            "As with a right one: Claude never hears how that sentence began.",
+        ),
+    ),
+    (
+        &[Wrong::SaysNow],
+        (
+            ItEnds,
+            &["waits-with-a-text-in-hand"],
+            "As with a right one: the order stays open for good.",
+        ),
+    ),
+    (
         &[Wrong::WaitsAtTheEnd],
         (
             ItEnds,
             &[
+                "waits-with-a-text-in-hand",
                 "louder-first",
                 "two-terminals-behind-what-waits",
                 "presses-in-an-app",

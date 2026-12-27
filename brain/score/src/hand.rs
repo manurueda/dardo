@@ -100,6 +100,8 @@ pub struct Hand {
     order: usize,
     /// The pieces that it has heard.
     heard: BTreeSet<usize>,
+    /// Those of them that it had not heard before it was asked this.
+    news: Vec<usize>,
     missed: Vec<String>,
     /// The steps that it was told to do.
     steps: Vec<Step>,
@@ -186,6 +188,7 @@ impl Hand {
             }
         }
         let new = those_in(&said, &order.say);
+        self.news = new.iter().copied().filter(|n| !self.heard.contains(n)).collect();
         self.heard.extend(&new);
         self.misses_halves(order, &new);
         self.done.extend(without_it.iter().cloned());
@@ -225,7 +228,7 @@ impl Hand {
                 Some(lines) => in_one(lines.iter(), &mut without_it, &self.done),
                 None if question.contains(INTERRUPTED) => self.what_is_left(order),
                 None => {
-                    let lines = new.iter().flat_map(|n| self.lines_of(order, *n));
+                    let lines = new.iter().flat_map(|n| lines_of(order, *n, &self.heard));
                     in_one(lines, &mut without_it, &self.done)
                 }
             };
@@ -322,7 +325,7 @@ impl Hand {
     }
 
     /// The place of the step that they mean. One that is done to its end is another one when it comes again, but not
-    /// when it `is_open`: then only its number is missing.
+    /// when it `is_open`: then only its number is missing. Nor when they have only added something to it.
     fn step(&mut self, order: &Order, number: Option<u32>, words: String, is_open: bool) -> Result<usize, String> {
         let goes_on = |step: &Step| {
             let is_same = number.is_some() && step.number == number;
@@ -335,66 +338,35 @@ impl Hand {
             step.is_untold = false;
             return Ok(at);
         }
+        let mut has_grown = false;
         if !order.steps.contains_key(&words) {
             let pieces = those_in(&words, &order.say);
+            let is_new = |n: &usize| self.news.contains(n);
+            has_grown = pieces.iter().any(is_new) && !pieces.iter().all(is_new);
             self.misses_halves(order, &pieces);
             self.heard.extend(pieces);
         }
-        let (lines, says) = in_one(self.lines_for(order, &words)?.iter(), &mut vec![], &[]);
+        let (lines, says) = in_one(lines_for(order, &words)?.iter(), &mut vec![], &[]);
         let lines: Vec<String> = lines.into_iter().map(|line| line.text).collect();
         // It can have begun with it when these were all their words.
         let of_their_words = self.done.iter().filter(|line| line.of.is_none());
         let mut of_their_words: Vec<Line> = of_their_words.cloned().collect();
         let done = lines
             .iter()
-            .take_while(|line| takes_out(&mut of_their_words, line))
+            .take_while(|line| *line == LOOKS || takes_out(&mut of_their_words, line))
             .count();
         self.steps.push(Step {
             words: Some(words),
             number,
-            done: if done < lines.len() || is_open { done } else { 0 },
+            done: match done < lines.len() || is_open || has_grown {
+                true => done,
+                false => 0,
+            },
             lines,
             says: says.unwrap_or_else(|| DONE.into()),
             is_untold: false,
         });
         Ok(self.steps.len() - 1)
-    }
-
-    /// What the order says for this piece. When that takes something back it is all that they want by then, also what
-    /// came of pieces that nobody has told this Claude. Those it leaves out: it knows nothing of them.
-    fn lines_of<'a>(&self, order: &'a Order, piece: usize) -> Vec<&'a String> {
-        let before = |has_heard: bool| {
-            let pieces = (0..piece).filter(move |n| self.heard.contains(n) == has_heard);
-            pieces.flat_map(|n| &order.does[n]).filter(|line| is_command(line))
-        };
-        let is_known =
-            |line: &&String| !before(false).any(|other| other == *line) || before(true).any(|other| other == *line);
-        order.does[piece].iter().filter(is_known).collect()
-    }
-
-    /// What the order says that Claude writes for this step.
-    fn lines_for(&self, order: &Order, step: &str) -> Result<Vec<String>, String> {
-        let asks = QUESTIONS.iter().find_map(|mark| step.strip_prefix(mark));
-        let mut known = [Some(step), asks].into_iter().flatten();
-        if let Some(lines) = known.find_map(|step| order.steps.get(step)) {
-            return Ok(lines.clone());
-        }
-        // It can be all that they said, word for word.
-        let pieces = those_in(step, &order.say);
-        let letters = |words: &str| words.replace(ENDS, "").split_whitespace().collect::<String>();
-        let all: String = pieces.iter().map(|n| letters(&order.say[*n])).collect();
-        match !pieces.is_empty() && all == letters(step) {
-            true => {
-                let lines = pieces.into_iter().flat_map(|n| self.lines_of(order, n));
-                Ok(lines.cloned().collect())
-            }
-            false => Err(format!(
-                "{}: Claude is told to do a step, and nobody says what it writes for it. Write into \"steps\" the \
-                 lines for {}",
-                order.id,
-                quote(step)
-            )),
-        }
     }
 
     /// Their words ask for these `lines`. What is left of a step that it was told before can be among them.
@@ -434,7 +406,7 @@ impl Hand {
 
     /// Of all that they have said, and the words at its end.
     fn what_is_left(&self, order: &Order) -> (Vec<Line>, Option<String>) {
-        let all = self.heard.iter().flat_map(|n| self.lines_of(order, *n));
+        let all = self.heard.iter().flat_map(|n| lines_of(order, *n, &self.heard));
         in_one(all, &mut self.done.clone(), &self.done)
     }
 
@@ -447,7 +419,7 @@ impl Hand {
                 step.lines[..step.done].to_vec()
             }
             // Dardo had done it alone, or it was all that they had said.
-            None => self.lines_for(order, words).unwrap_or_default(),
+            None => lines_for(order, words).unwrap_or_default(),
         };
         for line in lines {
             takes_out(&mut self.done, &line);
@@ -582,6 +554,51 @@ fn those_in(mut words: &str, pieces: &[String]) -> Vec<usize> {
         }
     }
     found
+}
+
+/// What the order says that Claude writes for this step.
+fn lines_for(order: &Order, step: &str) -> Result<Vec<String>, String> {
+    let asks = QUESTIONS.iter().find_map(|mark| step.strip_prefix(mark));
+    let mut known = [Some(step), asks].into_iter().flatten();
+    if let Some(lines) = known.find_map(|step| order.steps.get(step)) {
+        return Ok(lines.clone());
+    }
+    // It can be all that they said, word for word.
+    let pieces = those_in(step, &order.say);
+    let letters = |words: &str| words.replace(ENDS, "").split_whitespace().collect::<String>();
+    let all: String = pieces.iter().map(|n| letters(&order.say[*n])).collect();
+    match !pieces.is_empty() && all == letters(step) {
+        true => {
+            let told = pieces.iter().copied().collect();
+            let lines = pieces.into_iter().flat_map(|n| lines_of(order, n, &told));
+            Ok(lines.cloned().collect())
+        }
+        false => Err(format!(
+            "{}: Claude is told to do a step, and nobody says what it writes for it. Write into \"steps\" the lines \
+             for {}",
+            order.id,
+            quote(step)
+        )),
+    }
+}
+
+/// What the order says for this `piece`, when it was `told` these pieces with it. A piece that takes something back
+/// names all that they want by then. What came of others it leaves out: it knows nothing of them, or somebody has them.
+fn lines_of<'a>(order: &'a Order, piece: usize, told: &BTreeSet<usize>) -> Vec<&'a String> {
+    let is_before = |line: &String, was_told: bool| {
+        let mut pieces = (0..piece).filter(|n| told.contains(n) == was_told);
+        pieces.any(|n| order.does[n].iter().any(|other| is_command(other) && other == line))
+    };
+    // "press return" is for what stands before it: nobody can say of whose it is by its name.
+    let mut with_a_name = None;
+    let is_its = |line: &&String| {
+        let is_known = !is_before(line, false) || is_before(line, true);
+        match all_said(line).is_empty() {
+            true => with_a_name.unwrap_or(is_known),
+            false => *with_a_name.insert(is_known),
+        }
+    };
+    order.does[piece].iter().filter(is_its).collect()
 }
 
 /// What a right Claude writes when it hears all of this at once, and the last words at its end, if there are any. What

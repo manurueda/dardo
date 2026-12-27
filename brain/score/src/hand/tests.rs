@@ -384,26 +384,50 @@ fn of_what_nobody_has_told_it_it_writes_nothing() {
             .map(String::from)
             .into(),
         does: vec![
-            does(&["click @\"Event\"", "DONE"]),
-            does(&["click @\"Letter\"", "DONE"]),
-            does(&[INSTEAD, "click @\"Nine\"", "click @\"Letter\"", "DONE"]),
+            does(&["click @\"Event\"", "press return", "DONE"]),
+            does(&["click @\"Letter\"", "press return", "DONE"]),
+            does(&[INSTEAD, "click @\"Nine\"", "click @\"Letter\"", "press return", "DONE"]),
         ],
         ..Order::default()
     };
+    let event = "Make the event. It is at nine.";
+    let step = |said: &str| told(&format!("{TALK}. Your next part: \"{said}\""));
     for (said, lines) in [
-        ("Make the event. It is at nine.", &["click @\"Nine\"", "DONE"][..]),
+        (event, &["click @\"Nine\"", "DONE"][..]),
         (
             "Make the event. Write the letter. It is at nine.",
-            &["click @\"Nine\"", "click @\"Letter\"", "DONE"],
+            &["click @\"Nine\"", "click @\"Letter\"", "press return", "DONE"],
         ),
     ] {
-        for question in [
-            format!("[the user said] {said}"),
-            told(&format!("{TALK}. Your next part: \"{said}\"")),
-        ] {
+        for question in [format!("[the user said] {said}"), step(said)] {
             assert_eq!(Hand::default().answers(1, &order, &question).unwrap(), lines);
         }
     }
+    // It knows of the letter, and that is another step.
+    let mut hand = Hand::default();
+    hand.answers(1, &order, "[the user said] Write the letter.").unwrap();
+    assert_eq!(
+        hand.answers(1, &order, &step(event)).unwrap(),
+        ["click @\"Nine\"", "DONE"]
+    );
+}
+
+#[test]
+fn a_step_that_has_only_grown_is_not_done_again() {
+    let mut hand = Hand::default();
+    let said = "Open the mail and show me the bill.";
+    answers(&mut hand, &format!("[the user said] {said}"));
+    let came = "[what came of your commands]\nopen \"Mail\" (ok)\nclick 9 9 on \"Bill\" (ok)";
+    assert_eq!(answers(&mut hand, came), ["click @\"More\""]);
+    let came = "[what came of your commands]\nclick 9 9 on \"More\" (ok)\n\n[the user said] Which is it?";
+    let step = told(&format!("They have finished. Your next part: \"{said} Which is it?\""));
+    let question = format!("{came}\n\n{step}");
+    assert_eq!(answers(&mut hand, &question), ["DONE It is on **Friday**."]);
+    assert_eq!(
+        answers(&mut hand, &step),
+        ["open \"Mail\"", "click @\"Bill\""],
+        "now it is told twice"
+    );
 }
 
 /// They go on while Dardo waits for their yes. Nobody can say of each order that this is no "no".
