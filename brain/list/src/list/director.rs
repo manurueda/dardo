@@ -3,6 +3,7 @@
 use std::collections::BTreeSet;
 
 use dardo_gate::early::{Early, Way};
+use dardo_kernel::Sentence;
 use dardo_writer::{Said, Text, Unsaid};
 
 use super::whole::is_whole;
@@ -319,7 +320,9 @@ impl List {
     fn adds_to(&mut self, number: Id, part: Part) -> Result<Vec<Event>, String> {
         match part {
             Part::Said(said) => {
-                let sentence = self.heard.iter().find(|sentence| sentence.number == said).cloned();
+                let until = self.asking.as_ref().map_or(0, |asking| asking.until);
+                let is_told = |it: &&Sentence| it.number == said && said <= until;
+                let sentence = self.heard.iter().find(is_told).cloned();
                 let sentence = sentence.ok_or_else(|| format!("ADD {number}: there is no s{said}"))?;
                 self.writes_into(number, Some(said), |text, _, _| {
                     text.add(&sentence);

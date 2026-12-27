@@ -478,7 +478,10 @@ impl List {
                 return events;
             }
             // Whoever is on trial has read all that they said.
-            let is_lost = |number: &u64| self.trial.is_none() && self.refused_about.contains(number);
+            let is_lost = |number: &u64| {
+                let is_nobodys = self.has_all(&[*number]).is_none();
+                self.trial.is_none() && self.refused_about.contains(number) && is_nobodys
+            };
             let lost = self.nobodys.iter().copied().filter(is_lost).collect();
             events.extend(self.reads_these_too(None, lost));
             (self.is_told, self.was_told) = (true, true);

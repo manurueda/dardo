@@ -34,6 +34,9 @@ impl List {
             self.nobodys.clear();
         }
         let (id, mut events) = self.is_one_entry(words.clone(), new);
+        // The Director can have written some of it down before it was lost.
+        let from = self.get(id).map_or(vec![], |entry| entry.from.clone());
+        events.extend(self.takes_in(id, &from));
         events.extend(self.takes(id, Hand::Operator(0), now));
         self.is_tried(id, round, before);
         let entry = self.get(id);

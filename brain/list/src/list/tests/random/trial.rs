@@ -111,8 +111,9 @@ impl Life {
         let is_known = self.list.standing().ended == Some(id) || self.list.entries().iter().any(knows_it);
         self.holds(was_there || !is_known, "somebody still knows what was on trial")?;
         let theirs = |entries: &[Entry]| -> Vec<Entry> {
-            let theirs = entries.iter().filter(|entry| entry.by == By::Voice);
-            theirs.cloned().collect()
+            let theirs = entries.iter().filter(|entry| entry.by == By::Voice).cloned();
+            // A number that the Director has heard meanwhile stays.
+            theirs.map(|entry| Entry { also: vec![], ..entry }).collect()
         };
         let is_as_before = theirs(self.list.entries()) == theirs(&trial.before);
         self.holds(trial.is_changed || is_as_before, "something is left of the trial")

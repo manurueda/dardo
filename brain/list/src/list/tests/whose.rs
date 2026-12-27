@@ -102,6 +102,26 @@ fn what_went_along_with_all_that_they_said_is_a_part_of_it() {
     assert_eq!(list.turn(3), Some(Turn::Changes(What::Whole(all.into()))));
 }
 
+/// The Director was lost in the middle of an answer, while a hand waits for theirs. So one hand gets what they said, and
+/// what is written down of it goes along.
+#[test]
+fn what_was_written_down_before_the_director_was_lost_goes_along() {
+    let mut list = List::default();
+    says(&mut list, "Send it to Ana.");
+    list.finishes();
+    next(&mut list, FIRST);
+    says(&mut list, "Open the mail.");
+    list.asks().unwrap();
+    list.tells(Line::Now(2, step("open the mail")), allows);
+    list.lost();
+    list.ends(1, Ended::Asks("Which one?".into()));
+    let given = goes_whole(&mut list);
+    assert_eq!((given.id, states(&list)), (3, vec!["asks", "taken"]));
+    list.talks();
+    list.not_yet(given.id);
+    assert_eq!(states(&list), ["asks", "now"], "they go on, so it is as it was");
+}
+
 /// Without the writer a hand reads what they said, and not what the Director made of it.
 #[test]
 fn whoever_writes_a_text_does_all_that_they_said_with_it() {
