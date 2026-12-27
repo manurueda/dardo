@@ -232,7 +232,7 @@ impl Plan {
             let stops = label == Label::Paused && plan.label != label;
             if stops && plan.is_short {
                 // It has no place to say so, and comes again when somebody goes on with it.
-                plan.life = None;
+                (plan.life, plan.is_given_up) = (None, true);
             } else if stops && plan.stopped == Stopped::No && !plan.is_through() {
                 // Nothing thinks any more either, and that is told right after this.
                 (plan.stopped, plan.thinks) = (Stopped::Yes, false);
@@ -1450,6 +1450,9 @@ mod tests {
         world.label(Label::Paused, 1.0);
         world.label(Label::Working, 2.0);
         assert_eq!(world.seen(2.5), 0.0);
+        let words = &dardo_language::texts(None).list;
+        let small = |world: &World, seconds: f64| world.plan.small(words, world.at(seconds)).is_some();
+        assert!(!small(&world, 2.5), "what is at work now is something else");
         world.go_on(&steps, 1, 3.0);
         assert_eq!(world.seen(4.0), 1.0);
     }

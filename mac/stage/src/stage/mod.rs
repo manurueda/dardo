@@ -509,6 +509,7 @@ impl Stage {
             scene.question = None;
             scene.notice = None;
             scene.moods.label(label, microphone, now);
+            scene.tell_plan(now);
         });
     }
 
@@ -1292,8 +1293,10 @@ mod tests {
         world.stage.ask(theirs, None, world.at(3000));
         assert_eq!(says(&world, 3500), "Waits for your answer");
         world.stage.answered(true, world.at(4000));
+        assert_eq!(says(&world, 4005), STEP, "the brain has not said so yet");
         world.stage.label(Label::Working, world.at(4010));
-        assert_eq!(says(&world, 4500), STEP);
+        world.stage.label(Label::Asking, world.at(5000));
+        assert_eq!(says(&world, 5000), STEP, "that was the question before");
     }
 
     #[test]
