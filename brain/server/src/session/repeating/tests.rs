@@ -933,7 +933,9 @@ async fn a_job_begins_nothing_early_and_lets_nothing_go_that_waits_for_their_las
     for is_cut_off in [false, true] {
         let can = json!({"mode": "drive", "capabilities": ["ax.at", "repeats", "undo"]});
         let world = World::with(can, ScriptedModel::new([""; 0]), while_they_talk());
-        world.services.kept.replace(Some(ScriptedModel::new([CLICKS; 9])));
+        // It is asked once more after each click, since nothing on the screen has changed.
+        let twice = [CLICKS, "DONE Done.", CLICKS, "DONE Done."];
+        world.services.kept.replace(Some(ScriptedModel::new(twice)));
         world.app.there.replace(Some(named("AXButton", "Reload")));
         desk(&world, &world.session.live).await;
         let list = list(&world);
