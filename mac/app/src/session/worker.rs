@@ -160,13 +160,21 @@ impl Worker {
         let told = told.filter(|(line, _)| line.typed().is_none());
         let told = told.map(|(line, mode)| (line.clone(), mode));
         let is_in_front = wanted.as_ref().is_ok_and(|wanted| wanted.mode == Mode::Drive);
+        let acts = wanted.as_ref().is_ok_and(Wanted::acts_in_front) && self.only_app.is_none();
+        let uses_it = wanted.as_ref().is_ok_and(Wanted::uses_the_front);
+        if acts {
+            self.screen.remembers_front().await;
+        }
         let done = match wanted {
             Ok(wanted) => self.carry_out(wanted).await,
             Err(refusal) => Err(refusal),
         };
-        if is_in_front && done.is_ok() {
-            // Before the brain hears of the line: a picture of the display before would say that nothing came of it.
-            self.goes_along().await;
+        if is_in_front {
+            // Before the brain hears of the line: a picture of the display before would say that nothing came of it. An app can
+            // take longer to come up than the line that opens it waits, so every line looks, and one that only waits, too.
+            self.goes_along(uses_it && done.is_ok()).await;
+        }
+        if acts {
             self.acted.notify_one();
         }
         self.answer(line, &done);
@@ -182,12 +190,12 @@ impl Worker {
         }
     }
 
-    /// The pictures go to the display with what a line has brought to the front.
-    async fn goes_along(&self) {
+    /// The pictures go to the display with what a line has brought to the front. `uses_it`: or has used there.
+    async fn goes_along(&self, uses_it: bool) {
         if self.only_app.is_some() {
             return;
         }
-        if let Some(display) = self.screen.elsewhere().await {
+        if let Some(display) = self.screen.elsewhere(uses_it).await {
             self.screen.display.set(Some(display));
             self.tell(Told::LooksAt(display));
         }
@@ -199,7 +207,7 @@ impl Worker {
             self.acted.notified().await;
             for _ in 0..LOOKS {
                 sleep(LOOKS_EVERY).await;
-                self.goes_along().await;
+                self.goes_along(false).await;
             }
         }
     }

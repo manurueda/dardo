@@ -35,6 +35,8 @@ pub struct Screen {
     pub shared: Cell<Option<Process>>,
     /// The display that the pictures are to be of. `None`: whatever comes.
     pub display: Cell<Option<u32>>,
+    /// The window that was in front at the last look, or 0. `None`: no line has done anything since they asked.
+    front: Cell<Option<u32>>,
     /// Why no picture leaves.
     pub hides: Cell<Option<Hold>>,
     /// The last picture, as a JPEG.
@@ -58,6 +60,7 @@ impl Screen {
             tables: RefCell::new(Tables::new('e', TABLES, |row| &row.info)),
             shared: Cell::default(),
             display: Cell::default(),
+            front: Cell::default(),
             hides: Cell::default(),
             last: RefCell::default(),
             newest: watch::Sender::new(None),
@@ -76,17 +79,46 @@ impl Screen {
             .is_some_and(|display| display != shot.mapping.display)
     }
 
-    /// The display that whatever has the keys is on, when the pictures are of another one.
-    pub async fn elsewhere(&self) -> Option<u32> {
-        let last = || self.frames.borrow().mapping(None).map(|picture| picture.display);
-        let shown = self.display.get().or_else(last)?;
+    /// They ask for something. The pictures stay with what they look at until a line brings something else up.
+    pub fn they_ask(&self) {
+        self.front.set(None);
+    }
+
+    /// A line is about to do something. Only what comes up from now on was brought up by it.
+    pub async fn remembers_front(&self) {
+        if self.front.get().is_some() {
+            return;
+        }
         let desk = self.desk.clone();
-        let there = off_thread(move || {
+        let front = off_thread(move || {
             // With one display nobody has to look.
             let has_others = desk.displays().len() > 1;
-            has_others.then(|| desk.display_in_front()).flatten()
+            has_others.then(|| desk.window_in_front().map_or(0, |window| window.id))
         });
-        there.await.map(|display| display.id).filter(|there| *there != shown)
+        self.front.set(front.await);
+    }
+
+    /// The display where something has come up since the last look, when the pictures are of another one. `uses_it`: a
+    /// line has used what was in front before, so they have to be of that.
+    pub async fn elsewhere(&self, uses_it: bool) -> Option<u32> {
+        let last = || self.frames.borrow().mapping(None).map(|picture| picture.display);
+        let shown = self.display.get().or_else(last)?;
+        let (desk, before) = (self.desk.clone(), self.front.get());
+        let found = off_thread(move || {
+            let displays = desk.displays();
+            // None come any more of a display that is gone.
+            let is_gone = displays.iter().all(|display| display.id != shown);
+            let looks = is_gone || displays.len() > 1 && before.is_some();
+            let window = looks.then(|| desk.window_in_front()).flatten()?;
+            let goes = is_gone || uses_it || before != Some(window.id);
+            let there = goes.then(|| desk.display_at(window.area.center())).flatten();
+            Some((window.id, there.map(|display| display.id)))
+        });
+        let (window, there) = found.await?;
+        if self.front.get().is_some() {
+            self.front.set(Some(window));
+        }
+        there.filter(|there| *there != shown)
     }
 
     pub fn show(&self, shot: Shot) {

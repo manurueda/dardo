@@ -7,6 +7,7 @@ use base64::prelude::BASE64_STANDARD;
 use dardo_eyes::Row;
 use dardo_hands::{Action, Order, Refusal, Use};
 use dardo_lines::itself::{Part, part_of};
+use dardo_lines::keys::is_media;
 use dardo_lines::{Command, Tables, Verb, received};
 use dardo_protocol::{Mode, NotDone, WireCommand};
 use dardo_system::Point;
@@ -43,6 +44,21 @@ pub enum What {
 }
 
 impl Wanted {
+    /// It does something in front of the user.
+    pub fn acts_in_front(&self) -> bool {
+        self.mode == Mode::Drive && matches!(self.what, What::Do { .. })
+    }
+
+    /// The same, and in what is in front already: the keys go there, and so do the menus.
+    pub fn uses_the_front(&self) -> bool {
+        let is_for_it = match &self.line.verb {
+            Verb::Press(keys) => !keys.iter().all(|key| is_media(key)),
+            Verb::Type(_) | Verb::Open { .. } | Verb::Tab(_) | Verb::Choose(_) | Verb::Cancel { .. } => true,
+            _ => false,
+        };
+        is_for_it && self.acts_in_front()
+    }
+
     /// `mode`: the one the user chose.
     pub fn read(line: &WireCommand, mode: Mode, frames: &Frames, tables: &Tables<Row>) -> Result<Wanted, Refusal> {
         let mode = match (line.mode, mode) {

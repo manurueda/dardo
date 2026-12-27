@@ -153,12 +153,11 @@ impl dyn Desk + '_ {
         self.displays().into_iter().find(|display| display.area.contains(point))
     }
 
-    /// The one with the middle of the first window of the app in front. `None`: nobody sees one of it.
-    pub fn display_in_front(&self) -> Option<Display> {
+    /// The first window of the app in front. `None`: nobody sees one of it.
+    pub fn window_in_front(&self) -> Option<Window> {
         let front = self.front()?;
         let mut windows = self.windows().into_iter();
-        let first = windows.find(|window| window.pid == front.pid && window.is_ordinary())?;
-        self.display_at(first.area.center())
+        windows.find(|window| window.pid == front.pid && window.is_ordinary())
     }
 
     /// An app has the whole display to itself, as a film has. Not even the menu
@@ -245,7 +244,7 @@ mod tests {
     }
 
     #[test]
-    fn the_display_in_front_has_the_first_window_of_the_app_in_front() {
+    fn the_window_in_front_is_the_first_one_of_the_app_in_front() {
         const NOTES: i32 = 10;
         const PLAYER: i32 = 11;
         let desk = FakeDesk::new();
@@ -257,18 +256,29 @@ mod tests {
         desk.have_displays(&[display(1, 0.0), display(2, 500.0)]);
         desk.open_app(PLAYER, "Player", "org.example.player");
         desk.open_app(NOTES, "Notes", "org.example.notes");
-        let there = || (&desk as &dyn Desk).display_in_front().map(|display| display.id);
+        let there = || {
+            let desk = &desk as &dyn Desk;
+            let window = desk.window_in_front()?;
+            Some((
+                window.id,
+                desk.display_at(window.area.center()).map(|display| display.id),
+            ))
+        };
         assert_eq!(there(), None, "it has no window yet");
         desk.open_window(1, NOTES, Rect::new(100.0, 0.0, 300.0, 200.0));
-        assert_eq!(there(), Some(1));
+        assert_eq!(there(), Some((1, Some(1))));
         desk.open_window(2, NOTES, Rect::new(400.0, 0.0, 300.0, 200.0));
-        assert_eq!(there(), Some(2), "it hangs over the edge, and its middle is there");
+        assert_eq!(
+            there(),
+            Some((2, Some(2))),
+            "it hangs over the edge, and its middle is there"
+        );
         desk.open_window(3, PLAYER, Rect::new(0.0, 0.0, 300.0, 200.0));
-        assert_eq!(there(), Some(2), "that is no window of the app in front");
+        assert_eq!(there(), Some((2, Some(2))), "that is no window of the app in front");
         desk.bring_forward(PLAYER);
-        assert_eq!(there(), Some(1));
+        assert_eq!(there(), Some((3, Some(1))));
         desk.open_window(4, PLAYER, Rect::new(900.0, 0.0, 300.0, 200.0));
-        assert_eq!(there(), None, "nobody sees the middle of it");
+        assert_eq!(there(), Some((4, None)), "nobody sees the middle of it");
     }
 
     #[test]

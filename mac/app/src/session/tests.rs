@@ -721,7 +721,7 @@ async fn with_two_displays(mode: Mode) -> World {
 #[tokio::test(flavor = "local")]
 async fn the_pictures_go_to_the_display_where_it_brings_something_up() {
     let mut world = with_two_displays(Mode::Drive).await;
-    world.line("c_1", "wait 10");
+    world.line("c_1", "press tab");
     assert!(world.result().await.ok);
     world.desk.bring_forward(CHAT);
     world.line("c_2", "wait 10");
@@ -747,7 +747,7 @@ async fn the_pictures_go_to_the_display_where_it_brings_something_up() {
 #[tokio::test(flavor = "local")]
 async fn what_comes_up_a_moment_after_its_line_is_followed_too() {
     let mut world = with_two_displays(Mode::Drive).await;
-    world.line("c_1", "wait 10");
+    world.line("c_1", "press tab");
     assert!(world.result().await.ok);
     sleep(Duration::from_millis(500)).await;
     world.desk.bring_forward(CHAT);
@@ -763,6 +763,79 @@ async fn while_it_works_behind_them_the_pictures_stay_where_they_are() {
     sleep(Duration::from_millis(500)).await;
     let mut told = std::iter::from_fn(|| world.told.try_recv().ok());
     assert!(!told.any(|told| matches!(told, Told::LooksAt(_))));
+}
+
+/// They read the chat on the second display, with the pointer there, and the editor on the first one has the keys.
+async fn beside_the_keys() -> World {
+    let mut world = with_two_displays(Mode::Drive).await;
+    world.shows_of(2, BESIDE, b"the chat");
+    let shown = |message| match event(message) {
+        Some(ClientEvent::FrameMeta(picture)) => picture.display.filter(|display| *display == 2),
+        _ => None,
+    };
+    world.until(shown).await;
+    world
+}
+
+/// A click brings the app under it to the front a moment later, and until then the keys are still in the other one.
+#[tokio::test(flavor = "local")]
+async fn what_brings_nothing_up_leaves_the_pictures_where_they_are() {
+    for line in [
+        "scroll 10 10 0 70",
+        "click 10 10",
+        "press volumeup",
+        "done \"It is a chat.\"",
+        "wait 10",
+    ] {
+        let mut world = beside_the_keys().await;
+        world.lines(json!([{"cmd_id": "c_1", "line": line, "frame_seq": 2}]));
+        assert!(world.result().await.ok, "{line}");
+        sleep(Duration::from_millis(500)).await;
+        let mut told = std::iter::from_fn(|| world.told.try_recv().ok());
+        assert!(!told.any(|told| matches!(told, Told::LooksAt(_))), "{line}");
+    }
+}
+
+#[tokio::test(flavor = "local")]
+async fn the_pictures_are_of_the_display_where_the_keys_go() {
+    let mut world = beside_the_keys().await;
+    world.line("c_1", "press tab");
+    assert_eq!(told!(world, Told::LooksAt(display) => display), 1);
+}
+
+#[tokio::test(flavor = "local")]
+async fn what_they_bring_up_themselves_takes_the_pictures_nowhere() {
+    let mut world = with_two_displays(Mode::Drive).await;
+    world.line("c_1", "press tab");
+    assert!(world.result().await.ok);
+    world.session.they_ask();
+    world.desk.bring_forward(CHAT);
+    world.line("c_2", "wait 10");
+    assert!(world.result().await.ok);
+    sleep(Duration::from_millis(500)).await;
+    let mut told = std::iter::from_fn(|| world.told.try_recv().ok());
+    assert!(!told.any(|told| matches!(told, Told::LooksAt(_))));
+}
+
+/// The second display is gone, with the pictures that went there: the first one is all there is.
+#[tokio::test(flavor = "local")]
+async fn the_pictures_come_back_when_their_display_is_gone() {
+    let mut world = with_two_displays(Mode::Drive).await;
+    world.line("c_1", "press tab");
+    assert!(world.result().await.ok);
+    world.desk.bring_forward(CHAT);
+    world.line("c_2", "wait 10");
+    assert_eq!(told!(world, Told::LooksAt(display) => display), 2);
+    assert!(world.result().await.ok);
+    let first = Display {
+        id: 1,
+        area: SCREEN,
+        scale: 2.0,
+    };
+    world.desk.have_displays(&[first]);
+    world.desk.bring_forward(EDITOR);
+    world.line("c_3", "wait 10");
+    assert_eq!(told!(world, Told::LooksAt(display) => display), 1);
 }
 
 /// They do it with their own mouse, for as long as they need.

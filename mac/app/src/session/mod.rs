@@ -636,7 +636,13 @@ impl Session {
     /// Nothing goes on from the lines until now.
     fn is_through(&self) {
         self.devices.hands.forget();
+        self.they_ask();
         self.moves();
+    }
+
+    /// What comes to the front from now on was brought there by them, until a line does something.
+    pub fn they_ask(&self) {
+        self.screen.they_ask();
     }
 
     /// The eyes go there now. `None`: to the windows of an app, wherever they are.

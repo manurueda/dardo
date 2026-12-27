@@ -125,6 +125,7 @@ impl Open {
     /// The user wants something, and means the display they are at: that of their pointer, or
     /// the one where Dardo went, as long as they have left the pointer alone since.
     pub fn look(&mut self) {
+        self.session.they_ask();
         let desk = self.mac.desk();
         let is_there = |display: u32| desk.displays().iter().any(|one| one.id == display);
         let stays = |(display, pointer): &(u32, Point)| *pointer == desk.pointer() && is_there(*display);
