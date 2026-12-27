@@ -96,6 +96,8 @@ pub struct List {
     lost_after: Option<u64>,
     /// They have wanted these all the same since.
     sure: BTreeSet<Id>,
+    /// What they took back with that sentence can be about these as well, and their hands have not heard it.
+    unsure: BTreeMap<Id, u64>,
     /// The last sentence before this round: from their first sound until they are taken
     /// to have finished.
     round: u64,
@@ -277,7 +279,9 @@ impl List {
     /// that is clearly about it: a yes, the same once more, or how they want it instead. Then
     /// nothing of it that nobody can take back goes out without a yes.
     pub fn is_in_doubt(&self, id: Id) -> bool {
-        let Some(lost) = self.lost_after else { return false };
+        let Some(lost) = self.lost_after.max(self.unsure.get(&id).copied()) else {
+            return false;
+        };
         let is_before = |number: u64| number <= lost;
         let entry = self
             .get(id)
@@ -392,6 +396,7 @@ impl List {
         self.is_open = true;
         (self.is_told, self.was_told, self.lost_after) = (false, false, None);
         self.sure.clear();
+        self.unsure.clear();
         (self.waited, self.is_held, self.knows_the_end) = (None, false, false);
         (self.is_corrected, self.is_lost, self.gave_up) = (false, false, false);
         self.trial = None;

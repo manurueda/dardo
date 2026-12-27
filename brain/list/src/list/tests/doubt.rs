@@ -110,3 +110,22 @@ fn a_whole_stays_in_doubt_whatever_they_add() {
     says(&mut list, "Yes.");
     assert!(in_doubt(&list).is_empty());
 }
+
+/// "Leave the name", and the Director finds the name only in what is done and over. The hand that gives it another one
+/// does not hear of that.
+#[test]
+fn what_they_take_back_of_the_order_before_can_be_about_this_one_too() {
+    let mut list = List::default();
+    says(&mut list, "Call the folder Lisbon.");
+    let first = goes_whole(&mut list).id;
+    list.did(first, 7);
+    list.ends(first, done());
+    says(&mut list, "Call it Porto, and open it.");
+    let id = goes_whole(&mut list).id;
+    list.did(id, 8);
+    says(&mut list, "Leave the name.");
+    answers(&mut list, [Line::Undo(first)]);
+    assert_eq!((in_doubt(&list), list.turn(id)), (vec![id], None));
+    says(&mut list, "Yes.");
+    assert!(in_doubt(&list).is_empty());
+}

@@ -95,9 +95,12 @@ impl List {
             // By the last one the Director still knows it.
             if !entry.also.contains(part) || entry.also == [*part] {
                 let is_of_this_order = self.of_this_order().any(|entry| entry.id == id);
-                let new = if is_of_this_order { self.new_ones() } else { vec![] };
+                let new = self.new_ones();
                 let mut events = self.undo(id);
-                events.extend(self.reads_these_too(Some(id), new));
+                match is_of_this_order {
+                    true => events.extend(self.reads_these_too(Some(id), new)),
+                    false => self.is_unsure(id, &new),
+                }
                 return Ok(events);
             }
             entry.also.retain(|number| number != part);

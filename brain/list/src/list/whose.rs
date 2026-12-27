@@ -109,10 +109,8 @@ impl List {
         self.words_from(&self.with_their_beginning(self.nobodys.clone()))
     }
 
-    /// Whoever does something as they said it reads these as well: it may be the "no" to a part of that, and the Director
-    /// has found no such part, or found it in what is done, `but`.
-    pub(super) fn reads_these_too(&mut self, but: Option<Id>, new: Vec<u64>) -> Vec<Event> {
-        // Not one that they asked for after that.
+    /// What is done as they said it, not `but` that one, and they asked for it before they said the `new` ones.
+    fn whole_before(&self, but: Option<Id>, new: &[u64]) -> Option<&Entry> {
         let was_there = |entry: &Entry| entry.from.iter().any(|before| new.iter().any(|number| before < number));
         let is_at_it = |entry: &&Entry| {
             is_whole(entry)
@@ -121,7 +119,23 @@ impl List {
                 && entry.state != State::Left
                 && was_there(entry)
         };
-        let Some(whole) = self.of_this_order().filter(is_at_it).last() else {
+        self.of_this_order().filter(is_at_it).last()
+    }
+
+    /// They took back what they had before this order, `but`. That can be about the same thing as what somebody does now,
+    /// who does not hear of it. So from there on [that is in doubt](Self::is_in_doubt).
+    pub(super) fn is_unsure(&mut self, but: Id, new: &[u64]) {
+        let whole = self.whole_before(Some(but), new).map(|entry| entry.id);
+        if let (Some(id), Some(last)) = (whole, new.last()) {
+            self.unsure.insert(id, *last);
+            self.sure.remove(&id);
+        }
+    }
+
+    /// Whoever does something as they said it reads these as well: it may be the "no" to a part of that, and the Director
+    /// has found no such part, or found it in what is done, `but`.
+    pub(super) fn reads_these_too(&mut self, but: Option<Id>, new: Vec<u64>) -> Vec<Event> {
+        let Some(whole) = self.whole_before(but, &new) else {
             return vec![];
         };
         // A yes and thanks change nothing of it.
