@@ -27,7 +27,7 @@ impl List {
     /// Something that needs no Director: they typed it, it was done at once, or
     /// another program asks for it.
     pub fn adds(&mut self, by: By, what: What) -> (Id, Vec<Event>) {
-        self.begins();
+        self.begins(vec![]);
         let id = self.push(by, what, State::Now, vec![]);
         (id, vec![Event::Added(id)])
     }
@@ -164,7 +164,7 @@ impl List {
         if !self.entries.iter().any(|entry| entry.state == State::Left) {
             return vec![];
         }
-        self.begins();
+        self.begins(vec![]);
         let mut events = vec![];
         for entry in &mut self.entries {
             if entry.state == State::Left {

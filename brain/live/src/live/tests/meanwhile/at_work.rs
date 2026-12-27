@@ -38,15 +38,15 @@ async fn what_they_add_is_done_when_all_of_the_first_is() {
     .await;
 }
 
-/// The Director waits for the rest, and when that comes the hand is free.
+/// The Director waits for the rest. Before that comes the line has run, so all of it is over.
 #[tokio::test(start_paused = true)]
 async fn the_rest_of_a_sentence_goes_out_with_its_beginning() {
     plays(async {
         let replies = ["press cmd+1\nDONE", "press cmd+2\nDONE Told."];
         let answers = [writes([Line::Wait]), writes([Line::Wait]), writes([Line::Done])];
         let call = at_the_mail(&["and tell", "ana about it"], replies, answers).await;
-        call.talks(600, A_WHILE).await;
-        assert_eq!((call.ran(), call.model.turns()), (vec![], 1));
+        call.talks(600, 4_000).await;
+        assert!(call.is_through() && call.model.turns() == 1, "{:?}", call.states());
         call.talks(600, A_WHILE).await;
         assert_eq!(
             (call.ran(), call.told()),

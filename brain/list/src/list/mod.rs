@@ -23,6 +23,7 @@ mod whose;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::mem::take;
+use std::time::Duration;
 
 use dardo_gate::agrees;
 use dardo_gate::early::Why;
@@ -39,6 +40,9 @@ use crate::quest::{Finding, Quest};
 pub use self::asking::Asked;
 pub use self::back::Which;
 pub use self::untold::Told;
+
+/// They may stop in the middle of a sentence, and look up how it goes on.
+const SOON: Duration = Duration::from_secs(10);
 
 /// Who there is beside the Operators. What nobody else does, one of those does.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -229,7 +233,7 @@ impl List {
     }
 
     pub fn hears(&mut self, sentence: Sentence) -> Vec<Event> {
-        self.begins();
+        self.begins(self.nobodys_before(&sentence));
         let mut events = self.talks();
         (self.knows_the_end, self.is_corrected, self.is_held) = (false, false, false);
         if !sentence.replaces.is_empty() {
@@ -387,8 +391,8 @@ impl List {
         self.asking.take_if(|asking| asking.whole.is_some());
     }
 
-    /// A new order, unless they are in one.
-    fn begins(&mut self) {
+    /// A new order, unless they are in one. `nobodys`: what goes on in it.
+    fn begins(&mut self, nobodys: Vec<u64>) {
         if self.is_open {
             return;
         }
@@ -404,14 +408,15 @@ impl List {
         self.refused.clear();
         self.refused_about.clear();
         self.spoken_of.clear();
-        self.nobodys.clear();
+        self.nobodys = nobodys;
         self.beginnings.clear();
         self.taken_back_in.clear();
         self.found.clear();
         self.before.append(&mut self.heard);
-        let entries = &self.entries;
-        self.before
-            .retain(|sentence| entries.iter().any(|entry| entry.from.contains(&sentence.number)));
+        let (entries, nobodys) = (&self.entries, &self.nobodys);
+        let is_from =
+            |number: &u64| nobodys.contains(number) || entries.iter().any(|entry| entry.from.contains(number));
+        self.before.retain(|sentence| is_from(&sentence.number));
     }
 
     pub(crate) fn is_of_this_order(&self, entry: &Entry) -> bool {

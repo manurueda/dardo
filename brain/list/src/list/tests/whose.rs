@@ -32,6 +32,25 @@ fn half_a_sentence_is_read_with_the_rest_of_it() {
     }
 }
 
+/// Nothing was left to do when they stopped in the middle, so that order was over before they went on.
+#[test]
+fn the_rest_finds_its_beginning_when_all_else_is_done() {
+    for (later, before, whole) in [(3, "And tell", vec![2, 3]), (60, "", vec![3])] {
+        let mut list = at_work();
+        says(&mut list, "And tell");
+        answers(&mut list, [Line::Done]);
+        list.ends(1, done());
+        assert_eq!(list.finishes().last(), Some(&Event::Over(1)));
+        let mut rest = sentence(3, "Ana about it.");
+        rest.began += Duration::from_secs(later);
+        list.hears(rest);
+        assert_eq!(list.nobodys_words(), before);
+        let words = format!("{before} Ana about it.").trim_start().to_owned();
+        let given = list.goes_whole(words.clone(), Instant::now()).0;
+        assert_eq!((given.what, given.from), (What::Whole(words), whole));
+    }
+}
+
 #[test]
 fn behind_other_lines_only_their_last_sentence_is_not_clear_yet() {
     let mut list = at_work();

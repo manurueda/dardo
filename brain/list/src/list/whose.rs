@@ -10,7 +10,7 @@ use dardo_kernel::Sentence;
 
 use super::director::add_new;
 use super::whole::is_whole;
-use super::{List, one};
+use super::{List, SOON, one};
 use crate::entry::{By, Entry, Id, State, What};
 use crate::event::Event;
 
@@ -107,6 +107,15 @@ impl List {
     /// say next has to read this first.
     pub fn nobodys_words(&self) -> String {
         self.words_from(&self.with_their_beginning(self.nobodys.clone()))
+    }
+
+    /// It can be the beginning of what they say soon after it, also when nothing was left to do in between.
+    pub(super) fn nobodys_before(&self, next: &Sentence) -> Vec<u64> {
+        let last = self.heard.iter().rfind(|it| self.nobodys.contains(&it.number));
+        match last.is_some_and(|last| next.began.saturating_duration_since(last.ended) < SOON) {
+            true => self.with_their_beginning(self.nobodys.clone()),
+            false => vec![],
+        }
     }
 
     /// What is done as they said it, not `but` that one, and they asked for it before they said the `new` ones.

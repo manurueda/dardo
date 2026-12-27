@@ -18,7 +18,7 @@ impl List {
     /// now. It is also the answer to what a hand had asked them. Until something comes of
     /// it they may go on, and then it can still be [`not_yet`](List::not_yet).
     pub fn goes_whole(&mut self, words: String, now: Instant) -> (Given, Vec<Event>) {
-        self.begins();
+        self.begins(vec![]);
         self.stands_by_itself();
         let (before, round) = (self.as_it_is(), self.round);
         self.round_ends();
