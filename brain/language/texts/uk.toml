@@ -1537,6 +1537,9 @@ no_reaction = "Я відповів, але Claude Code ще не відреаг�
 # en: Claude Code has your message now.
 gone = "Claude Code отримав ваше повідомлення."
 
+# en: I did nothing with that.
+did_nothing = "Я нічого з цим не зробив."
+
 # en: It is open.
 is_open = "Відкрито."
 # en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.

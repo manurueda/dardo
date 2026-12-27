@@ -1099,6 +1099,10 @@ not_gone = "It has not gone yet: Claude Code still has it in the box."
 no_reaction = "I have answered, but Claude Code has not reacted yet."
 gone = "Claude Code has your message now."
 
+# Under what they said, when nothing comes of it: it sounded as if they said it to somebody else, or it broke off before
+# it was clear what they want.
+did_nothing = "I did nothing with that."
+
 # An app opened, and it is behind their windows. "switch" is the name of the one in the menu ("works_behind"), in the
 # language of their windows, which can be another one than this.
 is_open = "It is open."

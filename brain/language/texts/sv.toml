@@ -1500,6 +1500,9 @@ no_reaction = "Jag har svarat, men Claude Code har inte reagerat än."
 # en: Claude Code has your message now.
 gone = "Claude Code har ditt meddelande nu."
 
+# en: I did nothing with that.
+did_nothing = "Jag gjorde ingenting med det."
+
 # en: It is open.
 is_open = "Appen är öppen."
 # en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.

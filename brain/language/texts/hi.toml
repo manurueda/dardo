@@ -1500,6 +1500,9 @@ no_reaction = "मैंने जवाब दे दिया है, पर C
 # en: Claude Code has your message now.
 gone = "Claude Code को आपका मैसेज मिल गया है।"
 
+# en: I did nothing with that.
+did_nothing = "मैंने इस पर कुछ नहीं किया।"
+
 # en: It is open.
 is_open = "यह खुल गया है।"
 # en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.

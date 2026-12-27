@@ -1463,6 +1463,9 @@ no_reaction = "我已经回答了，但 Claude Code 还没有反应。"
 # en: Claude Code has your message now.
 gone = "Claude Code 已经收到你的消息了。"
 
+# en: I did nothing with that.
+did_nothing = "这句话我没有处理。"
+
 # en: It is open.
 is_open = "已经打开了。"
 # en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.

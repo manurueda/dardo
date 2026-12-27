@@ -71,6 +71,8 @@ pub(crate) struct Bubble {
     pub stressed: Vec<Stressed>,
     pub named: Option<Named>,
     pub voice: Voice,
+    /// From this letter on the agent says why nothing comes of the user's words before it.
+    pub why: Option<usize>,
     /// When it came up. Its words can be others since.
     pub up: Instant,
     /// Since when it has these words.
@@ -134,6 +136,7 @@ impl Bubble {
             stressed,
             named: None,
             voice,
+            why: None,
             up: before.map_or(now, |before| before.up),
             since: now,
             known,

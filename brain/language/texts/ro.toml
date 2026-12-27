@@ -1537,6 +1537,9 @@ no_reaction = "Am răspuns, dar Claude Code nu a reacționat încă."
 # en: Claude Code has your message now.
 gone = "Mesajul dvs. a ajuns la Claude Code."
 
+# en: I did nothing with that.
+did_nothing = "Nu am făcut nimic cu asta."
+
 # en: It is open.
 is_open = "Este deschis."
 # en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.

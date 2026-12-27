@@ -1461,6 +1461,9 @@ no_reaction = "ตอบไปแล้ว แต่ Claude Code ยังไม
 # en: Claude Code has your message now.
 gone = "Claude Code ได้รับข้อความของคุณแล้ว"
 
+# en: I did nothing with that.
+did_nothing = "ไม่ได้ทำอะไรกับคำพูดนี้"
+
 # en: It is open.
 is_open = "เปิดแล้ว"
 # en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.

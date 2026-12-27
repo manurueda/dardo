@@ -1,5 +1,6 @@
 //! That it heard them and does nothing: the model took what they said for talk with somebody
-//! else. When it was not, they see why at once, which is mostly a word that was heard wrong.
+//! else, or it broke off too soon. When it was for Dardo they see why at once, which is mostly
+//! a word that was heard wrong.
 
 use dardo_protocol::brain::{By, End, Order};
 use dardo_text::text::split;
@@ -26,9 +27,8 @@ impl App {
         if self.is_unheard || stage.waits() || stage.is_read(now()) {
             return;
         }
-        let reads = self.view.shown_in;
-        let (said, ended) = (words::asked(order, reads), words::ended(order, reads));
-        self.show.stage.leaves(&said, ended, now());
+        let said = words::asked(order, self.view.shown_in);
+        self.show.stage.leaves(&said, self.shown().meanwhile.did_nothing, now());
     }
 }
 

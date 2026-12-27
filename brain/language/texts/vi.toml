@@ -1461,6 +1461,9 @@ no_reaction = "Tôi đã trả lời, nhưng Claude Code chưa phản hồi."
 # en: Claude Code has your message now.
 gone = "Claude Code đã nhận được tin nhắn của bạn."
 
+# en: I did nothing with that.
+did_nothing = "Tôi không làm gì với câu này."
+
 # en: It is open.
 is_open = "Đã mở rồi."
 # en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.

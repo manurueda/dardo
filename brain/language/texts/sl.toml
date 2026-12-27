@@ -1574,6 +1574,9 @@ no_reaction = "Odgovoril sem, a Claude Code se še ni odzval."
 # en: Claude Code has your message now.
 gone = "Claude Code zdaj ima vaše sporočilo."
 
+# en: I did nothing with that.
+did_nothing = "S tem nisem naredil ničesar."
+
 # en: It is open.
 is_open = "Odprto je."
 # en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.

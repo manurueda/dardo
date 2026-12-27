@@ -357,7 +357,12 @@ impl Stage {
     /// Nothing comes of what the user `said`, and `why` stands under it. It goes as their words do.
     /// VoiceOver does not say it, or whoever talks with somebody in the room would hear it, too.
     pub fn leaves(&mut self, said: &str, why: &str, now: Instant) {
-        self.speak(&format!("{said}\n{why}"), None, Voice::Heard, now);
+        let said = said.trim();
+        self.change(|scene| {
+            let mut left = Bubble::new(&format!("{said}\n{why}"), Voice::Heard, scene.bubble.as_ref(), now);
+            left.why = Some(said.chars().count());
+            scene.bubble = Some(left);
+        });
     }
 
     /// To talk, or to write what they want: nothing that there was to read
@@ -1059,16 +1064,11 @@ mod tests {
     fn what_is_left_is_seen_under_their_words_and_goes_with_them() {
         let mut world = World::new();
         world.stage.transcript("open the in voice", world.start);
-        world
-            .stage
-            .leaves("open the in voice", "It was for somebody else", world.at(2000));
+        world.stage.leaves("open the in voice", "I did nothing", world.at(2000));
         let bubble = world.scene().bubble.unwrap();
-        assert_eq!(
-            (bubble.known, bubble.up),
-            (17, world.start),
-            "their words stay as they are"
-        );
-        let all = ["Heard: open the in voice\nIt was for somebody else"];
+        let there = (bubble.known, bubble.why, bubble.up);
+        assert_eq!(there, (17, Some(17), world.start), "their words stay as they are");
+        let all = ["Heard: open the in voice\nI did nothing"];
         assert_eq!(read(&world, 8100), all);
         assert!(read(&world, 8200).is_empty(), "6 seconds after it came");
         assert!(!world.stage.is_read(world.at(2100)), "nothing waits for that");

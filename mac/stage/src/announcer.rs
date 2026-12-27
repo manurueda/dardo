@@ -599,9 +599,7 @@ mod tests {
     #[test]
     fn it_does_not_say_what_was_left() {
         let mut world = World::new();
-        world
-            .stage
-            .leaves("and then she said no", "It was for somebody else", world.at(0));
+        world.stage.leaves("and then she said no", "I did nothing", world.at(0));
         assert_eq!((world.said(3000), world.next(3000)), (None, None));
     }
 

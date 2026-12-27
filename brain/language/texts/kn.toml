@@ -1501,6 +1501,9 @@ no_reaction = "ನಾನು ಉತ್ತರ ಕೊಟ್ಟಿದ್ದೇನೆ
 # en: Claude Code has your message now.
 gone = "ನಿಮ್ಮ ಮೆಸೇಜ್ ಈಗ Claude Code ಗೆ ತಲುಪಿದೆ."
 
+# en: I did nothing with that.
+did_nothing = "ಅದರ ಬಗ್ಗೆ ನಾನು ಏನೂ ಮಾಡಲಿಲ್ಲ."
+
 # en: It is open.
 is_open = "ಅದು ತೆರೆದಿದೆ."
 # en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.

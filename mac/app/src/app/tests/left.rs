@@ -4,7 +4,7 @@ use super::orders::over;
 use super::*;
 
 const SAID: &str = "open the in voice for Ana";
-const LEFT: &str = "open the in voice for Ana\nIt was for somebody else";
+const LEFT: &str = "open the in voice for Ana\nI did nothing with that.";
 
 /// They say it, and it ends so.
 async fn is_over(world: &World, said: &str, ended: &str) {
