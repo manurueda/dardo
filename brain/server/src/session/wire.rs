@@ -1,6 +1,7 @@
 //! What goes to the app, in the order it was said.
 
 use std::cell::Cell;
+use std::time::Duration;
 
 use dardo_kernel::SessionClock;
 use dardo_kernel::connection::Message;
@@ -9,6 +10,7 @@ use dardo_protocol::media::{MediaKind, encode};
 use dardo_protocol::{ErrorEvent, Label, LabelUpdated, Say, ev};
 use serde::Serialize;
 use tokio::sync::mpsc::UnboundedSender;
+use tokio::time::Instant;
 
 pub struct Wire {
     session: String,
@@ -17,6 +19,10 @@ pub struct Wire {
     sent: Cell<u64>,
     played: Cell<u32>,
     label: Cell<Label>,
+    /// The model of the conversation does, whether or not something acts.
+    thinks: Cell<bool>,
+    /// When the app heard the last of these.
+    since: Cell<Instant>,
 }
 
 impl Wire {
@@ -28,6 +34,8 @@ impl Wire {
             sent: Cell::new(0),
             played: Cell::new(0),
             label: Cell::new(Label::Listening),
+            thinks: Cell::default(),
+            since: Cell::new(Instant::now()),
         }
     }
 
@@ -83,14 +91,43 @@ impl Wire {
 
     /// The app hears it only when it is another one.
     pub fn show(&self, label: Label) {
-        if self.label.replace(label) != label {
+        let shown = self.shown();
+        self.label.set(label);
+        self.tell_another(shown);
+    }
+
+    /// Whether the model thinks about what they said in the conversation. The app hears that
+    /// only while nothing acts, and in one with the label: between two lines it does not seem
+    /// to rest.
+    pub fn thinks(&self, thinks: bool) {
+        let shown = self.shown();
+        self.thinks.set(thinks);
+        self.tell_another(shown);
+    }
+
+    fn shown(&self) -> (Label, bool) {
+        let label = self.label.get();
+        (label, label.is_rest() && self.thinks.get())
+    }
+
+    fn tell_another(&self, before: (Label, bool)) {
+        if self.shown() != before {
+            self.since.set(Instant::now());
             self.tell_label();
         }
     }
 
+    /// For how long nothing has been at work, as the app shows it. `None`: something is.
+    pub fn rests_for(&self) -> Option<Duration> {
+        let (label, thinks) = self.shown();
+        (label.is_rest() && !thinks).then(|| self.since.get().elapsed())
+    }
+
     pub fn tell_label(&self) {
+        let (label, thinks) = self.shown();
         let label = LabelUpdated {
-            label: self.label.get().as_str().into(),
+            label: label.as_str().into(),
+            thinks: thinks.then_some(true),
             detail: None,
         };
         self.tell(ev::LABEL_UPDATED, &label);
@@ -103,6 +140,56 @@ mod tests {
     use tokio::sync::mpsc::unbounded_channel;
 
     use super::*;
+
+    #[tokio::test]
+    async fn that_it_thinks_goes_out_with_a_label_at_rest() {
+        let (out, mut app) = unbounded_channel();
+        let wire = Wire::new("s_1".into(), SessionClock::start(), out);
+        let mut hears = |labels: &[Value]| {
+            let mut heard = vec![];
+            while let Ok(Message::Text(text)) = app.try_recv() {
+                let mut event: Value = serde_json::from_str(&text).unwrap();
+                heard.push(event["data"].take());
+            }
+            assert_eq!(heard, labels);
+        };
+        wire.thinks(false);
+        hears(&[]);
+        wire.thinks(true);
+        wire.thinks(true);
+        let thinks = json!({"label": "Listening", "thinks": true});
+        hears(std::slice::from_ref(&thinks));
+        wire.show(Label::Working);
+        wire.thinks(false);
+        wire.thinks(true);
+        wire.show(Label::Listening);
+        hears(&[json!({"label": "Working"}), thinks]);
+        wire.show(Label::Asking);
+        wire.thinks(false);
+        wire.show(Label::Paused);
+        hears(&[json!({"label": "Waiting for you"}), json!({"label": "Paused"})]);
+        wire.thinks(true);
+        wire.thinks(false);
+        hears(&[json!({"label": "Paused", "thinks": true}), json!({"label": "Paused"})]);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn it_knows_for_how_long_nothing_has_been_at_work() {
+        let wire = Wire::new("s_1".into(), SessionClock::start(), unbounded_channel().0);
+        let minute = Duration::from_secs(60);
+        for (label, thinks, rests) in [
+            (Label::Listening, false, true),
+            (Label::Listening, true, false),
+            (Label::Working, false, false),
+            (Label::Asking, false, false),
+            (Label::Paused, false, true),
+        ] {
+            wire.show(label);
+            wire.thinks(thinks);
+            tokio::time::sleep(minute).await;
+            assert_eq!(wire.rests_for(), rests.then_some(minute), "{label:?} {thinks}");
+        }
+    }
 
     #[tokio::test]
     async fn events_go_out_in_order_and_a_label_only_when_it_changes() {

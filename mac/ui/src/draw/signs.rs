@@ -1,5 +1,6 @@
 //! The signs, drawn with a line that is as thick in all of them.
 
+use dardo_stage::upright;
 use objc2::rc::Retained;
 use objc2_app_kit::{NSAffineTransformNSAppKitAdditions, NSBezierPath, NSLineCapStyle, NSLineJoinStyle};
 use objc2_foundation::{NSAffineTransform, NSPoint, NSRect};
@@ -14,6 +15,15 @@ const LINE: f64 = 1.4;
 
 /// In the middle of an area, so large.
 pub fn draw(sign: Sign, whole: NSRect, side: f64, ink: Shade) {
+    let draw = || draw_lines(sign, whole, side, ink);
+    match sign {
+        // Its lines begin where one begins to read.
+        Sign::List => draw(),
+        _ => upright(whole, draw),
+    }
+}
+
+fn draw_lines(sign: Sign, whole: NSRect, side: f64, ink: Shade) {
     let middle = whole.mid();
     let place = NSAffineTransform::transform();
     place.translateXBy_yBy(middle.x - side / 2.0, middle.y - side / 2.0);
@@ -120,6 +130,10 @@ fn lines(sign: Sign) -> &'static str {
             "M2.6 6L2.6 4.6C2.6 3.5 3.5 2.6 4.6 2.6L6 2.6M12 2.6L13.4 2.6C14.5 2.6 15.4 3.5 15.4 4.6\
              L15.4 6M15.4 12L15.4 13.4C15.4 14.5 14.5 15.4 13.4 15.4L12 15.4M6 15.4L4.6 15.4\
              C3.5 15.4 2.6 14.5 2.6 13.4L2.6 12O9 9 2.6"
+        }
+        Sign::Gauge => {
+            "M3.46 13.2C1.9 10.51 2.51 7.09 4.89 5.1C7.27 3.1 10.73 3.1 13.11 5.1\
+             C15.49 7.09 16.1 10.51 14.54 13.2M9 10L11.28 7.47"
         }
         Sign::Globe => {
             "O9 9 6.4M2.6 9L15.4 9M9 2.6C10.9 4.4 11.8 6.6 11.8 9C11.8 11.4 10.9 13.6 9 15.4\

@@ -35,28 +35,49 @@ same lines, and only shows them.
 
 When it asks something (`confirm.request`), show its `summary` as it is: it says
 what will happen, or is a whole question, in the language the user talks in. It
-begins with the name of the program that wants it, when that is not the user. Then
+begins with the name of the program that wants it, when that is not the user.
+`language` says which one it is written in, such as `es` or `pt-BR`: all that you show
+beside it, above all the words on your buttons, is in the same one. With `theirs` a model
+wrote the `summary`, and the brain does not know for sure which one it took. Then
 answer `confirm.reply`: a no when they said nothing for `countdown_s` seconds,
 which stand still while they talk.
+What the line does that cannot be taken back is in `does`, when anybody knows it: it
+`sends`, `deletes`, `pays`, `signs in`, `leaves` a list or a plan, `closes`, or changes
+Dardo `itself`. An app that reads their answer in words goes by that: one that asks for
+something else ("delete them", to messages that are to be sent) is no yes.
 The user can also answer out loud: then the label is no longer `Waiting for
 you`, and the question is over. When the user takes over, send
 `computer.input.nack`: the task stops.
 
+With `theirs` it asks nothing: the `summary` says what only the user can do, such as to
+tick the box that asks whether they are a person. Show it as it is, with a way to say that it
+is done (`approved`) and one to leave it. Count nothing for it, and leave their mouse and
+keys alone: they do it themselves. The brain sees by itself that they did, and then the label
+is another. Where the app can draw, it puts a ring around that place first, a drawing with the
+name `theirs`. It goes with the card.
+
 For a request with several parts the brain sends a list of them (`plan.updated`),
 and sends it again each time one more is done or something was added. Show it
 while the agent works, and for a while when it leaves off with a part undone: that
-may wait for the user's word. An empty list takes it away. An app that has no place
-for it leaves it out.
+may wait for the user's word. An empty list takes it away. When the user stops the
+agent the list stays, and the brain says nothing of it: "go on" is about that one. When
+they stopped it with their mouse only to look at the list, `input.go_on` says so for them
+once they have looked. The
+`title` says in a few words what all of it is about. An app that has no place for
+the list leaves it out. When the user says that they want to see all of it, or no longer,
+`plan.show` comes: the agent goes on meanwhile, and wants no answer.
 What the user asked for while the agent was at something else is `added`: show that it
 waits. A shorter request has no list until then, so those parts are all there is to
 show of it.
 No part leaves the list while the work goes on, up to 40 of them, so each keeps its
 number: the one before its words in a written procedure, else its place among those that
 are not `added`. Those that nobody does are `skipped` and those that did not work are
-`failed`, each with why: show them as neither done nor open. With `waits` the next one
-needs a word of the user. While none is done, that can be a yes to all of them, as to a
-list of messages, and the question says only how many there are: every app shows that
-list, also one that leaves out the others. It has twelve parts at most.
+`failed`, each with why: show them as neither done nor open. One that is a message for
+somebody is in `to`, with the name of who gets it: where there is no room for the
+message, say only that. With `waits` the next one needs a word of the user. While none
+is done, that can be a yes to all of them, as to a list of messages, and the question
+says only how many there are: every app shows that list, also one that leaves out the
+others. It has twelve parts at most.
 
 When something that the user asked for did not work, the `error` that ends it has
 a list, `tried`: what the agent did for it, each with what came of it. Show its
@@ -83,6 +104,9 @@ before every message, and `signs_in` types a password that they gave.
 With `pays` comes `payment`: how much, who gets it and what else there is to say, as
 which program wants it. What is not in it is not known, so show nothing for it. Without
 an `amount` show the `summary`: it says all that is known.
+Who gets it may stand only in the address field of the browser, and a page can call a
+field of its own as the browser calls that one. An app that can tell says `in_page` of
+each field to write in that is inside of a web page, and the brain takes no name from it.
 An app that shows what becomes of the money says `payments` in its `capabilities`. For
 each question with `pays` it hears one `payment.ended` with the same `confirm_id`.
 `paid` means that the page says that it has the order. `not paid` comes when they said
@@ -136,6 +160,13 @@ each time it grows, and what that would cost at the prices of the API. While
 `unpriced` is more than zero it would cost more: the brain does not know the
 prices of every model.
 
+An app whose user wants to see how much of their plan is used says `limits` in
+`session.create`, or later in `session.update`. It hears of the limits that hold for
+the model in `limits.now`, each time that Claude Code says something of them. Show the
+one nearest to its end, since that one stops the user first, and none whose `until` is
+over. The user can use the same plan elsewhere, so an old number (`at`) says little.
+Nothing comes while nobody knows anything, as with a key or with another model.
+
 An app that shows what its user asked for says `orders` in its `capabilities`.
 It hears of each thing they ask for in its session when it begins, in
 `order.began`: their words, and since when. It hears of the same `at` again when
@@ -147,6 +178,19 @@ a place on the screen once they are over: what was said to somebody else
 with an empty `did`), because the next one has the words of both. What another
 program asked for comes in the same way, with the name of that program in `who`.
 Show the name with the words: they are not the user's.
+
+An app that shows what is done again and again says `repeats` in its `capabilities`.
+It hears of all of them in `repeats.now`, each with the time of its next turn: count
+down to that by yourself. While a turn goes on it is `busy`. Once what one looks for
+is so, or one has something to say, `repeat.found` comes: show it until the user has
+seen it, and with `again` only for a while, since it says so anew the next time. What
+they change with the mouse goes back in `repeat.change`.
+
+An app that can show another app by itself, also behind the windows of others, says
+`ax.looks`. A look at that app then takes nothing away from what the user is at: the
+brain asks for its picture with `looks`, and nothing comes to the front. While they
+type or click, the app says so with `acts` in `client.state`, and whatever would act by
+itself waits until they rest their hands.
 
 A line that `sends` is a Return or a click that sends what is written. An app that
 can read the field looks whether the text has left it, for 0.7 s at most, or for 5 s
@@ -180,6 +224,13 @@ again and the user hears why they do not see it.
 In `drive`, `open` goes to the tab or the window that has the page of a link open,
 or a name that no app has. Then the app says `was_open` in `observed`, so that no
 model waits for something to load, or opens it once more.
+
+A page may write what is chosen in a list so that no picture shows it, black on
+black. When a line has picked something in the menu of a list, an app that can read
+the list says in `chosen` of `observed` what it says then. A browser takes the choice
+over some moments after the menu has closed. The app waits for that, 300 ms, and one
+second more while the list still says what was chosen before. The model hears it as
+words of the page.
 
 An `open` that is `to_read` has a page that the model looks something up in, and
 that nobody asked to see. In `drive`, an app that knows which tab it opened puts all

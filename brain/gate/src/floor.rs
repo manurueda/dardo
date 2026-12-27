@@ -7,22 +7,25 @@
 use std::slice;
 use std::sync::Arc;
 
-use dardo_lines::{Command, Element, quote};
+use dardo_lines::buttons::tries_again;
+use dardo_lines::{Command, Element, Verb, quote};
 use dardo_text::text::prefix;
 
 use crate::asked_for::AskedFor;
 use crate::effect::{Effect, Effects};
-use crate::fields::{is_item, is_password, return_may_send, signs_in};
+use crate::fields::{by_words, is_item, is_password, only_helps_to_write, return_may_send, signs_in, takes_text};
 use crate::keys::is_delete_key;
-use crate::words::{
-    agrees, backs_out, button_does, confirms, effects, effects_on_files, has_an_amount, is_of_a_page, orders,
-};
+use crate::misread::Meant;
+use crate::person;
+use crate::words::{agrees, backs_out, button_does, confirms, effects, grants, has_an_amount, is_of_a_page, orders};
 
 /// Why a line asks, and what it would act on.
 #[derive(Debug, PartialEq)]
 pub(crate) struct Asks<'a> {
     pub why: String,
     pub does: Effects,
+    /// It never goes by itself, whatever they chose.
+    pub needs_yes: bool,
     pub on: &'a Arc<Element>,
 }
 
@@ -33,15 +36,17 @@ pub(crate) fn elements<'a>(cmd: &'a Command, targets: &'a [Arc<Element>]) -> &'a
 
 /// `None`: the line follows its score. So does one that lands where nobody
 /// knows: that is every line right after a click or a shortcut, and who is
-/// asked about each of them learns to say yes. `plain`: see `return_may_send`.
+/// asked about each of them learns to say yes. `plain`: see `return_may_send`. `only_words`: see `risk::Case`.
 pub(crate) fn asks<'a>(
     cmd: &'a Command,
     targets: &'a [Arc<Element>],
     plain: bool,
+    only_words: bool,
     asked: &AskedFor,
 ) -> Option<Asks<'a>> {
     let elements = elements(cmd, targets);
-    let risky = elements.iter().filter_map(|element| risky_target(element, asked));
+    let risky = |element| risky_target(cmd, element, only_words, asked);
+    let risky = elements.iter().filter_map(risky);
     // A known text field is no reason to trust the score: Return in a chat box
     // sends, and a low score let it run.
     let sends = |field: &&Arc<Element>| cmd.presses_return() && return_may_send(field, plain);
@@ -54,57 +59,92 @@ pub(crate) fn asks<'a>(
             Effect::Sends
         }]
         .into(),
+        needs_yes: false,
         on: field,
     });
     let deletes = |item: &&Arc<Element>| is_delete_key(cmd) && is_item(item);
     let deletes = elements.iter().filter(deletes).map(|item| Asks {
         why: format!("the focused element is {}, which Delete throws away", item.describe()),
         does: [Effect::Deletes].into(),
+        needs_yes: false,
         on: item,
     });
     let has_password = |field: &&Arc<Element>| cmd.typed().is_some() && is_password(field);
     let has_password = elements.iter().filter(has_password).map(|field| Asks {
         why: format!("types into {}", field.describe()),
         does: [Effect::SignsIn].into(),
+        needs_yes: false,
         on: field,
     });
+    // Whoever wants to be asked first is asked about this, too, and no score says so of "Allow".
+    let lets_in = |on: &&Arc<Element>| asked.asks_first() && presses(cmd) && on.names().into_iter().any(grants);
+    let lets_in = elements.iter().filter(lets_in).map(|on| Asks {
+        why: format!("{} lets somebody do more than before", on.describe()),
+        does: Effects::new(),
+        needs_yes: false,
+        on,
+    });
     // The first says why. What it does is all that any of them does.
-    let all = risky.chain(sends).chain(deletes).chain(has_password);
+    let all = risky.chain(sends).chain(deletes).chain(has_password).chain(lets_in);
     all.reduce(|first, next| Asks {
         does: &first.does | &next.does,
+        needs_yes: first.needs_yes || next.needs_yes,
         ..first
     })
 }
 
+/// With the mouse, the keys or in a menu. To write there is another matter.
+fn presses(cmd: &Command) -> bool {
+    let is_chosen = matches!(cmd.verb, Verb::Choose(_));
+    cmd.typed().is_none() && (is_chosen || person::presses(cmd))
+}
+
 /// A target one of whose names is a risky word (button "Delete selected", an
 /// icon button with help "Move to Trash"), or a button in a dialog whose text
-/// is risky (OK under "Delete Report 12?") unless it backs out (Cancel).
+/// is risky (OK under "Delete Report 12?") unless it backs out (Cancel). In a
+/// window for writing only the button that says so sends (`only_helps_to_write`).
 /// What a button does that is called just "Kaufen" or "Quit" is known in more
 /// languages than the words of a sentence.
-fn risky_target<'a>(element: &'a Arc<Element>, asked: &AskedFor) -> Option<Asks<'a>> {
+fn risky_target<'a>(cmd: &Command, element: &'a Arc<Element>, only_words: bool, asked: &AskedFor) -> Option<Asks<'a>> {
     let names = element.names();
     let is_beside_it = has_an_amount(&element.dialog) || names.iter().any(|name| has_an_amount(name));
-    // "Transfer the file to Ana", and the button says "Transfer". A bank has an amount there.
-    let is_a_file = !is_beside_it && asked.moves_a_file();
-    let read = |text: &str| match is_a_file {
-        true => effects_on_files(text),
-        false => effects(text),
-    };
-    let does = |name| read(name).into_iter().chain(button_does(name));
-    let mut by_name: Effects = names.into_iter().flat_map(does).collect();
+    let Meant {
+        on,
+        pays_nothing,
+        ends_a_payment,
+    } = Meant::of(element, cmd, asked);
+    // The page says that it did not work, or nothing yet, and there it pays once more. They have to say so: the first
+    // one may be paid. "Repetir contraseña" is a field.
+    let says_again = || !takes_text(element) && names.iter().any(|name| tries_again(name));
+    let is_the_next_try = asked.is_after_a_payment() && says_again();
+    let does = |name| effects(name).into_iter().chain(button_does(name));
+    let mut by_name: Effects = on.names().into_iter().flat_map(does).collect();
     let mut by_dialog = Effects::new();
-    if !element.dialog.is_empty() && !backs_out(element.name()) {
-        by_dialog = read(&element.dialog);
+    if !backs_out(element.name()) {
+        by_dialog = effects(&on.dialog);
         // "Rent this film for $3.99?"
-        if has_an_amount(&element.dialog) && orders(&element.dialog).is_some() {
+        if has_an_amount(&on.dialog) && orders(&on.dialog).is_some() {
             by_dialog.insert(Effect::Pays);
         }
+    }
+    if pays_nothing {
+        by_name.remove(&Effect::Pays);
+        by_dialog.remove(&Effect::Pays);
+    }
+    if ends_a_payment && !by_name.contains(&Effect::Deletes) {
+        by_name.insert(Effect::Leaves);
+    }
+    if only_helps_to_write(element) {
+        by_dialog.remove(&Effect::Sends);
+        // "Everyone can reply" has the word itself.
+        by_name.remove(&Effect::Sends);
     }
     // "Delete the invoice of €20?" says what a "Confirm" does, and that costs nothing.
     let has_said_it = [Effect::Deletes, Effect::Leaves]
         .iter()
         .any(|does| by_dialog.contains(does));
-    if !has_said_it && (is_beside_it || asked.speaks_of_paying()) && may_pay(element, asked) {
+    let may_pay = || !pays_nothing && (is_beside_it || asked.speaks_of_paying()) && may_pay(element, asked);
+    if is_the_next_try || !has_said_it && may_pay() {
         by_name.insert(Effect::Pays);
     }
     let mut why = format!("target is {}", element.describe());
@@ -112,7 +152,13 @@ fn risky_target<'a>(element: &'a Arc<Element>, asked: &AskedFor) -> Option<Asks<
         why += &format!(" in dialog {}", quote(prefix(&element.dialog, 80)));
     }
     let does = &by_name | &by_dialog;
-    (!does.is_empty()).then_some(Asks { why, does, on: element })
+    let does = if only_words { by_words(element, does) } else { does };
+    (!does.is_empty()).then_some(Asks {
+        why,
+        does,
+        needs_yes: is_the_next_try,
+        on: element,
+    })
 }
 
 /// Whether money may go out by a button although no word on it says so: "Order €3.50",
@@ -157,6 +203,7 @@ fn is_about_cookies(element: &Element, asked: &AskedFor) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::fields::are_words;
     use crate::testing::{element, line, line_on, typed};
 
     /// They asked for something that costs, or said nothing.
@@ -168,7 +215,7 @@ mod tests {
 
     fn why(cmd: &Command, targets: &[Element]) -> Option<String> {
         let targets: Vec<Arc<Element>> = targets.iter().cloned().map(Arc::new).collect();
-        Some(asks(cmd, &targets, true, &asked(false))?.why)
+        Some(asks(cmd, &targets, true, false, &asked(false))?.why)
     }
 
     fn button(title: &str) -> Element {
@@ -205,6 +252,7 @@ mod tests {
             let expected = Asks {
                 why: reason,
                 does: [Effect::Deletes].into(),
+                needs_yes: false,
                 on: &targets[1],
             };
             // "→" sends.
@@ -215,7 +263,10 @@ mod tests {
                     ..expected
                 },
             };
-            assert_eq!(asks(&line("click 5 5"), &targets, true, &asked(false)), Some(expected));
+            assert_eq!(
+                asks(&line("click 5 5"), &targets, true, false, &asked(false)),
+                Some(expected)
+            );
         }
     }
 
@@ -235,9 +286,15 @@ mod tests {
             ("Beenden", Closes),
             ("Quit", Closes),
         ] {
-            let asks = asks(&line("click 5 5"), &[Arc::new(button(name))], true, &asked(false))
-                .unwrap()
-                .does;
+            let asks = asks(
+                &line("click 5 5"),
+                &[Arc::new(button(name))],
+                true,
+                false,
+                &asked(false),
+            )
+            .unwrap()
+            .does;
             assert!(asks.contains(&does), "{name} {asks:?}");
         }
         for name in ["Speichern", "Zapisz", "Quit smoking in ten days"] {
@@ -285,7 +342,8 @@ mod tests {
             ),
         ] {
             let targets: Vec<Arc<Element>> = targets.into_iter().map(Arc::new).collect();
-            let asks = asks(&cmd, &targets, true, &asked(false)).unwrap();
+            let only_words = cmd.typed().is_some_and(are_words);
+            let asks = asks(&cmd, &targets, true, only_words, &asked(false)).unwrap();
             assert_eq!(asks.does.into_iter().collect::<Vec<_>>(), does, "{cmd} on {targets:?}");
         }
     }
@@ -306,7 +364,9 @@ mod tests {
         ] {
             let does_there = |pays| {
                 let field = [Arc::new(element("AXTextField", field))];
-                asks(&line("press return"), &field, true, &asked(pays)).unwrap().does
+                asks(&line("press return"), &field, true, false, &asked(pays))
+                    .unwrap()
+                    .does
             };
             assert_eq!(does_there(false), [does].into(), "{field}");
             assert_eq!(does_there(true), [Sends].into(), "{field}: it may be the money");
@@ -316,7 +376,7 @@ mod tests {
     /// What a press on it does when they said that.
     fn does(words: &str, on: &Element) -> Effects {
         let asked = AskedFor::in_words(words);
-        asks(&line_on("press #1", on), &[], true, &asked).map_or_else(Effects::new, |asks| asks.does)
+        asks(&line_on("press #1", on), &[], true, false, &asked).map_or_else(Effects::new, |asks| asks.does)
     }
 
     /// Whoever wants a coffee is not asked for "yes, pay" to a page's cookies.
@@ -476,6 +536,90 @@ mod tests {
             ),
         ] {
             assert_eq!(does(words, &in_dialog("Confirm", dialog)), [does_it].into(), "{dialog}");
+        }
+    }
+
+    /// It costs nothing, and somebody may wait for the money.
+    #[test]
+    fn whoever_stops_a_payment_is_asked_as_for_a_plan() {
+        use Effect::{Deletes, Leaves, Pays};
+        for name in [
+            "Stop payment",
+            "Cancel payment",
+            "Cancel transfer",
+            "Pause payments",
+            "Cancel payment and close",
+            "Anular pago",
+            "Cancelar compra",
+        ] {
+            assert_eq!(does("go on", &button(name)), [Leaves].into(), "{name}");
+        }
+        assert_eq!(does("go on", &button("Delete payment")), [Deletes].into());
+        let on = in_dialog("Stop payment", "Stop payment on check 102? A fee of $35 applies.");
+        assert!(does("go on", &on).contains(&Pays));
+    }
+
+    /// "Compose new post" has a word that sends in it, and so every button there was one that does.
+    #[test]
+    fn in_a_window_for_writing_only_the_button_that_says_so_sends() {
+        use Effect::{Deletes, Pays, Sends};
+        const POST: &str = "Compose new post What’s happening?";
+        const IN_SPANISH: &str = "Redactar un nuevo post ¿Qué está pasando?";
+        let other = |role: &str, name: &str, dialog: &str| Element {
+            role: role.into(),
+            ..in_dialog(name, dialog)
+        };
+        for (on, does_it) in [
+            (in_dialog("Add photos or video", POST), &[][..]),
+            (in_dialog("Emoji", POST), &[]),
+            (in_dialog("Everyone can reply", POST), &[]),
+            (other("AXPopUpButton", "Everyone can reply", POST), &[]),
+            (in_dialog("Save draft", POST), &[]),
+            (in_dialog("Añadir fotos o vídeo", IN_SPANISH), &[]),
+            (in_dialog("Cualquiera puede responder", IN_SPANISH), &[]),
+            (in_dialog("Emoji", "REDACTAR UN POST"), &[]),
+            (in_dialog("Foto hinzufügen", "Neuen Post verfassen"), &[]),
+            (in_dialog("Dodaj zdjęcie", "Utworz nowy post"), &[]),
+            (in_dialog("写真を追加", "新規投稿を作成"), &[]),
+            (in_dialog("사진 추가", "새 게시물 만들기"), &[]),
+            // These say so.
+            (in_dialog("Post", POST), &[Sends]),
+            (in_dialog("Publicar", IN_SPANISH), &[Sends]),
+            (in_dialog("Send", POST), &[Sends]),
+            (in_dialog("Schedule", POST), &[Sends]),
+            (in_dialog("Save changes", "Edit post"), &[Sends]),
+            (in_dialog("Reply", "Reply to Ana"), &[Sends]),
+            (in_dialog("Leave a reply", "Reply to Ana"), &[Sends]),
+            (in_dialog("Add reply", "Write a reply"), &[Sends]),
+            (in_dialog("Añadir respuesta", IN_SPANISH), &[Sends]),
+            (in_dialog("Share now", POST), &[Sends]),
+            (in_dialog("Compartir ahora", IN_SPANISH), &[Sends]),
+            (in_dialog("Postear", IN_SPANISH), &[Sends]),
+            (in_dialog("Jetzt teilen", "Neuer Post"), &[Sends]),
+            (in_dialog("Rispondi ad Ana", "Nuovo post"), &[Sends]),
+            (in_dialog("シェア", "新規投稿"), &[Sends]),
+            (in_dialog("공유하기", "새 게시물"), &[Sends]),
+            // And these nothing at all, or only that it is done.
+            (in_dialog("", POST), &[Sends]),
+            (in_dialog("OK", POST), &[Sends]),
+            (in_dialog("Continue", POST), &[Sends]),
+            (in_dialog("Yes", POST), &[Sends]),
+            (in_dialog("Done", POST), &[Sends]),
+            (in_dialog("Weiter", "Neuer Post"), &[Sends]),
+            (in_dialog("Save", "Edit post"), &[Sends]),
+            // A click on somebody can send at once.
+            (other("AXRow", "Ana", POST), &[Sends]),
+            (other("AXRow", "Ana", "Share this post"), &[Sends]),
+            // Any other dialog asks something.
+            (in_dialog("OK", "Send this message to Ana?"), &[Sends]),
+            (in_dialog("Do it", "Send this message to Ana?"), &[Sends]),
+            (in_dialog("Add photos", "Send this message to Ana?"), &[Sends]),
+            (in_dialog("Add photos", "Delete this post?"), &[Sends, Deletes]),
+            // Nothing but the sending goes.
+            (in_dialog("Add photos", "New post Delete the draft?"), &[Deletes]),
+            (in_dialog("Boost", "New post Buy more readers"), &[Pays]),
+        ] {
+            assert_eq!(does("", &on), does_it.iter().copied().collect(), "{on:?}");
         }
     }
 

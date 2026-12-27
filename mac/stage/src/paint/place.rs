@@ -17,6 +17,15 @@ pub(crate) fn grown(by: f64) -> CGAffineTransform {
 }
 
 /// Clockwise.
+/// What was at the left end of something so wide is at its right.
+pub(crate) fn mirrored(wide: f64) -> CGAffineTransform {
+    CGAffineTransform {
+        a: -1.0,
+        tx: wide,
+        ..grown(1.0)
+    }
+}
+
 pub(crate) fn turned(degrees: f64) -> CGAffineTransform {
     posed(degrees, 1.0)
 }

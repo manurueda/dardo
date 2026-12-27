@@ -4,12 +4,14 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use dardo_app::{
-    Claude, Download, Fix, Missing, Notice, Problem, Release, Settings, Sharing, Talk, Update, Version, View, Way,
+    Claude, Download, Fix, Missing, Notice, Problem, Release, Settings, Sharing, Talk, Update, Used, Version, View, Way,
 };
 use dardo_data::Lack;
 use dardo_kernel::Config;
 use dardo_kernel::config::SpokenShortcut;
-use dardo_protocol::brain::{By, End, Order, OrderBegan, OrderLine, Tokens};
+use dardo_protocol::brain::{
+    By, End, Limit, Order, OrderBegan, OrderLine, Repeat, RepeatKind, RepeatState, RepeatUntil, Tokens,
+};
 use dardo_protocol::{Label, Mode};
 use dardo_voice::Input;
 
@@ -305,6 +307,61 @@ pub fn recorded() -> View {
             NOW,
         )),
         ..with(ready(), |settings| settings.records_voice = true)
+    }
+}
+
+/// So many percent of the week that their plan has, and they want to see it. It begins
+/// anew on Monday at seven.
+pub fn used_up(percent: u32) -> View {
+    let limit = Limit {
+        hours: 168,
+        percent,
+        until: NOW + 5.0 * 86_400.0 + 57_360.0,
+    };
+    View {
+        used: Used::So(limit),
+        ..with(ready(), |settings| settings.shows_limits = true)
+    }
+}
+
+/// So many things go on by themselves, three at most.
+pub fn repeating(count: usize) -> View {
+    let one = |id: &str, kind, what: &str, app: Option<&str>, [left, every]: [u32; 2]| Repeat {
+        id: id.into(),
+        what: what.into(),
+        short: None,
+        kind,
+        every: 60 * every,
+        next: NOW + 60.0 * f64::from(left),
+        state: RepeatState::Waits,
+        until: None,
+        app: app.map(String::from),
+        seen: None,
+    };
+    let look = Repeat {
+        until: Some(RepeatUntil::Is("Ada has written".into())),
+        ..one(
+            "r_1",
+            RepeatKind::Looks,
+            "See whether Ada has written",
+            Some("Messages"),
+            [4, 10],
+        )
+    };
+    let all = [
+        look,
+        one("r_2", RepeatKind::Tells, "Get up and walk a little", None, [12, 60]),
+        one(
+            "r_3",
+            RepeatKind::Does,
+            "Reload the page with the tickets",
+            Some("Safari"),
+            [48, 60],
+        ),
+    ];
+    View {
+        repeats: Arc::new(all.into_iter().take(count).collect()),
+        ..ready()
     }
 }
 

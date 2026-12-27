@@ -4,7 +4,7 @@ use std::process;
 
 use dardo_protocol::brain::{
     ConfirmReply, DrawEvent, Empty, InputAudioEnd, InputNack, InputTextAppend, LiveStart, MemorySet, Point, RecordSet,
-    SessionUpdate,
+    RepeatChange, SessionUpdate,
 };
 use dardo_protocol::{Mode, NackScope, ev};
 use dardo_system::Process;
@@ -76,6 +76,11 @@ impl Session {
         self.wire.tell(ev::RECORD_SET, &RecordSet { on });
     }
 
+    /// They changed something that goes on by itself.
+    pub fn change_repeat(&self, change: &RepeatChange) {
+        self.wire.tell(ev::REPEAT_CHANGE, change);
+    }
+
     /// Something happened to the drawings that are on the screen.
     pub fn drawings_changed(&self, event: &DrawEvent) {
         self.wire.tell(ev::DRAW_EVENT, event);
@@ -83,7 +88,7 @@ impl Session {
 
     /// What the user says to the question there is.
     pub fn answer(&self, approved: bool) {
-        let Some(confirm_id) = self.question.take() else { return };
+        let Some(confirm_id) = self.question_ends() else { return };
         self.wire
             .tell(ev::CONFIRM_REPLY, &ConfirmReply { confirm_id, approved });
     }
@@ -96,6 +101,7 @@ impl Session {
             sends: Some(plan.sends),
             pays: Some(plan.pays),
             signs_in: Some(plan.signs_in),
+            limits: Some(plan.limits),
             ..SessionUpdate::default()
         });
         self.works_in(plan.mode);
@@ -141,6 +147,26 @@ impl Session {
     fn is_behind(&self) -> bool {
         let is_theirs = |app: Process| app.pid != process::id() as i32;
         self.task.borrow().is_some() || self.devices.hands.work().app().is_some_and(is_theirs)
+    }
+
+    /// Their hand is on the mouse or on the keyboard.
+    pub fn takes_over(&self) {
+        // While they look it has stopped already, and to stop once more would say that nothing was at work.
+        if !self.they_look.get() || self.is_busy() {
+            self.stop(NackScope::UserInput);
+        }
+    }
+
+    /// Whether they stopped it for a look at its steps, and have done nothing else yet.
+    pub fn they_look(&self, yes: bool) {
+        if self.they_look.replace(yes) != yes {
+            self.heed();
+        }
+    }
+
+    /// They have looked: what they stopped for that goes on.
+    pub fn go_on(&self) {
+        self.wire.tell(ev::INPUT_GO_ON, &Empty {});
     }
 
     /// The user takes over from the agent, or, with Esc, stops everything.

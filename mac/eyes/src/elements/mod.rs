@@ -13,18 +13,20 @@ mod walk;
 use std::time::Duration;
 use std::{process, thread};
 
+use dardo_lines::closed::is_closed_app;
 use dardo_lines::itself;
-use dardo_protocol::brain::{AxElement, AxFocus};
+use dardo_protocol::brain::{AxElement, AxFocus, Hidden};
 use dardo_system::{Desk, Facts, Handle, Mapping, Rect};
 
-use self::context::{NAME, cut, dialog_text, is_dialog, name, own_name};
+use self::context::{NAME, cut, dialog_text, first_words, is_dialog, name, own_name};
 use self::icons::icons;
 use self::on_top::on_top;
 use self::takes_text::takes_text;
 pub use self::under::{clicked, under};
-use self::walk::{is_usable, reported_role, walk, walk_through};
+use self::walk::{is_only_named, is_usable, reported_role, state, walk, walk_through};
 use crate::budget::{Budget, after};
-use crate::secrets::{Scope, fields_of};
+use crate::closed::is_closed;
+use crate::secrets::{Scope, as_it_was, fields_of, is_on_a_closed_page};
 
 /// The brain takes no longer one.
 const LONGEST_BUNDLE: usize = 255;
@@ -74,15 +76,21 @@ fn is_ours(app: i32) -> bool {
     app == process::id() as i32
 }
 
-/// At most 150 elements of an app, numbered from 1.
+/// At most 150 elements of an app, numbered from 1. None of one that Dardo does not look into.
 pub fn table(desk: &dyn Desk, app: i32, picture: Mapping) -> Table {
+    let bundle = bundle_of(desk, app);
+    if bundle.as_deref().is_some_and(is_closed_app) {
+        return Table {
+            rows: vec![],
+            cut: false,
+        };
+    }
     let is_late = after(TIME);
     let budget = Budget::new(ELEMENTS, &is_late);
     let root = desk.elements(app);
     // Three times as many, so that the best of them can go first.
     let (mut rows, cut) = walk(&root, root.windows(), picture, 3 * ROWS, budget);
     // What Return does in a field depends on the app.
-    let bundle = bundle_of(desk, app);
     for row in rows.iter_mut().filter(|row| is_ours(app) || row.facts.takes_text()) {
         row.info.app = bundle.clone();
     }
@@ -108,6 +116,9 @@ pub fn search(desk: &dyn Desk, scope: Scope, picture: Mapping, only_front: bool)
     let budget = || Budget::new(ELEMENTS, &is_late);
     let infos = |(rows, cut): (Vec<Row>, bool)| (rows.into_iter().map(|row| row.info).collect::<Vec<_>>(), cut);
     let of_app = |app| {
+        if is_closed(desk, app) {
+            return (vec![], false);
+        }
         let app = desk.elements(app);
         let windows = if only_front { app.front_windows() } else { app.windows() };
         infos(walk(&app, windows, picture, most, budget()))
@@ -134,10 +145,26 @@ pub fn search(desk: &dyn Desk, scope: Scope, picture: Mapping, only_front: bool)
 }
 
 /// What Return or Space would press, the dialog around it, and whether a text
-/// goes into it. Never what is written in it.
-pub fn focus(app: &Handle) -> Option<AxFocus> {
-    let mut outwards = app.focused()?.outwards();
+/// goes into it. Never what is written in it, and what it is called only where
+/// Dardo looks. `bundle`: that of the app.
+pub fn focus(app: &Handle, bundle: Option<&str>) -> Option<AxFocus> {
+    let focused = app.focused()?;
+    let focus = focus_on(&focused)?;
+    match bundle.is_some_and(is_closed_app) || is_on_a_closed_page(&focused) {
+        true => Some(AxFocus {
+            title: String::new(),
+            context: None,
+            hidden: Some(Hidden::Filled),
+            ..focus
+        }),
+        false => Some(focus),
+    }
+}
+
+fn focus_on(focused: &Handle) -> Option<AxFocus> {
+    let mut outwards = focused.clone().outwards();
     let (focused, facts) = outwards.next()?;
+    let facts = as_it_was(&focused, facts);
     let around = outwards.take(PARENTS);
     let around: Vec<_> = around.take_while(|(_, facts)| facts.role != "AXApplication").collect();
     let mut title = name(&facts).to_string();
@@ -156,17 +183,18 @@ pub fn focus(app: &Handle) -> Option<AxFocus> {
         context: (!context.is_empty()).then_some(context),
         takes_text: takes_text(&focused, &facts, &around),
         after_cmd: None,
+        hidden: is_only_named(&facts).then(|| state(focused.value().as_deref())),
     })
 }
 
 /// The title of a dialog and the first words in it, and never what somebody wrote
 /// there. `None`: it has no words, or not yet, or it is gone.
 pub fn words_of(dialog: &Handle) -> Option<String> {
-    let words = dialog_text(dialog, &dialog.facts()?);
+    let words = first_words(dialog, &dialog.facts()?);
     (!words.is_empty()).then_some(words)
 }
 
-/// Where the password fields of an app are: nothing is drawn over them.
+/// Where the fields of an app are that hide something: nothing is drawn over them.
 pub fn secure_fields(app: &Handle) -> Vec<Rect> {
     fields_of(app, &after(TIME))
 }
@@ -191,6 +219,7 @@ mod tests {
     use std::slice;
     use std::sync::Arc;
 
+    use dardo_protocol::brain::Hidden;
     use dardo_system::testing::{FakeDesk, FakeElement};
     use dardo_system::{Attribute, Display, OVERLAY, Unanswered, Window};
 
@@ -393,6 +422,58 @@ mod tests {
     }
 
     #[test]
+    fn a_password_that_its_page_shows_is_not_listed_either() {
+        let letters = text("hunter2", 10.0);
+        let password = at(FakeElement::new("AXTextField").holding("hunter2"), 0.0, 0.0);
+        let password = with(password, "AXPlaceholderValue", "New password").around(slice::from_ref(&letters));
+        let hint = at(FakeElement::new("AXTextField").holding("my cat"), 0.0, 20.0).titled("Password hint");
+        let table = read(&app(&[window(&[password.clone(), hint])]));
+        assert_eq!(names(&table), ["Password hint"]);
+        assert!(!password.was_asked("AXValue"));
+        assert_eq!(letters.reads(), 0);
+    }
+
+    /// What is typed there is Dardo's own to check.
+    #[test]
+    fn of_a_card_and_of_a_code_only_the_name_is_told_and_whether_something_is_there() {
+        use Hidden::{Empty, Filled};
+        let field = |name: &str, holds: &str, y| {
+            let field = FakeElement::new("AXTextField").titled(name).holding(holds);
+            at(field, 0.0, y).around(&[text(holds, y)])
+        };
+        let list = |name: &str, holds: &str, y| {
+            let list = FakeElement::new("AXPopUpButton").titled(name).holding(holds);
+            at(list, 0.0, y).around(&[text(holds, y)])
+        };
+        let form = [
+            list("Month", "03", 0.0),
+            list("Year", "Year", 16.0),
+            field("Card number", "4242 4242 4242 4242", 32.0),
+            field("Security code", "", 48.0),
+            field("Name on card", "Ana Ruiz", 64.0),
+            field("Enter the 6-digit code", "482913", 80.0),
+        ];
+        let told = |windows: &[Arc<FakeElement>]| {
+            let rows = read(&app(windows)).rows;
+            let told = |row: Row| (row.info.title.unwrap_or_default(), row.info.value, row.info.hidden);
+            rows.into_iter().map(told).collect::<Vec<_>>()
+        };
+        let of = |name: &str, value: Option<&str>, hidden| (name.to_owned(), value.map(str::to_owned), hidden);
+        let expected = [
+            of("Month", None, Some(Filled)),
+            of("Year", None, Some(Empty)),
+            of("Card number", None, Some(Filled)),
+            of("Security code", None, Some(Empty)),
+            of("Name on card", Some("Ana Ruiz"), None),
+            of("Enter the 6-digit code", None, Some(Filled)),
+        ];
+        assert_eq!(told(&[window(&form)]), expected);
+        // Without a card it is that of anything.
+        let alone = told(&[window(&[list("Month", "03", 0.0)]), window(&form[2..3])]);
+        assert_eq!(alone[0], of("Month", Some("03"), None));
+    }
+
+    #[test]
     fn a_search_field_is_told_by_its_subrole_and_never_by_its_label() {
         for (role, subrole, told) in [
             ("AXTextField", "AXSearchField", "AXSearchField"),
@@ -561,6 +642,30 @@ mod tests {
         assert_eq!(question("OK"), Some(asked.clone()));
         assert_eq!(question("Sure"), Some(asked), "also what opened over it");
         assert_eq!(question("Send"), None);
+    }
+
+    /// A page can call its field as the browser calls the one with the address, where the brain reads who gets the
+    /// money. Its dialog is found from what has the keys, and not by a way through the page.
+    #[test]
+    fn a_field_says_that_it_is_in_a_page_also_in_a_dialog_of_that_page() {
+        let field = |y| at(FakeElement::new("AXTextField").titled("Address and search bar"), 0.0, y);
+        let told = |app: &Arc<FakeElement>| {
+            let rows = read(app).rows.into_iter();
+            rows.map(|row| (row.info.y, row.info.in_page)).collect::<Vec<_>>()
+        };
+        // And the same in a part of the browser itself, which is no page.
+        for (around, in_page) in [("AXWebArea", Some(true)), ("AXGroup", None)] {
+            let in_the_dialog = field(80.0);
+            let dialog = opened("AXGroup", &[in_the_dialog.clone(), button("Pay", 0.0, 96.0)]);
+            let dialog = with(dialog, "AXSubrole", "AXApplicationDialog");
+            let form = FakeElement::new("AXGroup").around(&[field(40.0), text("Total", 56.0), dialog]);
+            let page = FakeElement::new(around).around(&[form]);
+            let app = app(&[window(&[field(0.0), page])]);
+            let expected = [(80, in_page), (96, None), (0, None), (40, in_page), (56, None)];
+            assert_eq!(told(&app), expected, "{around}");
+            let app = app.with("AXFocusedUIElement", Attribute::Element(in_the_dialog));
+            assert_eq!(told(&app), expected, "{around}, with the keys in its dialog");
+        }
     }
 
     #[test]
@@ -846,7 +951,7 @@ mod tests {
             let app: Handle = app.with("AXFocusedUIElement", Attribute::Element(focused.clone()));
             let AxFocus {
                 role, title, context, ..
-            } = focus(&app).unwrap();
+            } = focus(&app, None).unwrap();
             (role, title, context)
         };
         let nameless = FakeElement::new("AXButton").holding("never told");
@@ -872,8 +977,13 @@ mod tests {
             "AXSecureTextField",
         );
         assert_eq!(told(&password).0, "AXSecureTextField");
+        let card = FakeElement::new("AXTextField").titled("Card number").holding("4242");
+        let app: Handle = FakeElement::new("AXApplication").with("AXFocusedUIElement", Attribute::Element(card));
+        let card = focus(&app, None).unwrap();
+        assert_eq!((&*card.role, card.hidden), ("AXTextField", Some(Hidden::Filled)));
+        assert!(!format!("{card:?}").contains("4242"));
         let nothing: Handle = FakeElement::new("AXApplication");
-        assert_eq!(focus(&nothing), None);
+        assert_eq!(focus(&nothing, None), None);
     }
 
     #[test]
@@ -881,7 +991,7 @@ mod tests {
         let told = |focused: &Arc<FakeElement>| {
             let app = FakeElement::new("AXApplication");
             let app: Handle = app.with("AXFocusedUIElement", Attribute::Element(focused.clone()));
-            focus(&app).unwrap().takes_text
+            focus(&app, None).unwrap().takes_text
         };
         let page = || with(FakeElement::new("AXWebArea"), "ChromeAXNodeId", "1");
         let page = || page().around(&[text("News", 0.0)]);
@@ -890,6 +1000,55 @@ mod tests {
         let ad = page();
         let _around = page().around(&[FakeElement::new("AXGroup").around(slice::from_ref(&ad))]);
         assert_eq!(told(&ad), None, "it lies in another page");
+    }
+
+    #[test]
+    fn of_an_app_for_passwords_only_its_name_is_told() {
+        const KEEPER: i32 = 30;
+        let entry = at(
+            FakeElement::new("AXTextField")
+                .titled("mail.example.com")
+                .holding("Ada"),
+            0.0,
+            0.0,
+        );
+        let desk = desk();
+        desk.open_app(KEEPER, "Keeper", "com.bitwarden.desktop");
+        let window = window(&[entry.clone(), text("hunter2", 40.0)]).placed(PANEL);
+        let keeper = app(&[window]).of(KEEPER);
+        desk.describe(
+            KEEPER,
+            keeper.with("AXFocusedUIElement", Attribute::Element(entry.clone())),
+        );
+        assert!(table(&desk, KEEPER, picture()).rows.is_empty());
+        for scope in [Scope::App(KEEPER), Scope::Screen { front: Some(KEEPER) }] {
+            assert!(search(&desk, scope, picture(), false).0.is_empty());
+            assert!(search(&desk, scope, picture(), true).0.is_empty());
+        }
+        // A panel of it over another app.
+        desk.float_window(3, KEEPER, PANEL);
+        assert_eq!(told(&on_screen(&desk)), [("Save", "")]);
+        assert_eq!(entry.reads(), 0);
+        let focus = focus(&desk.elements(KEEPER), Some("com.bitwarden.desktop")).unwrap();
+        let expected = ("AXTextField", "", Some(Hidden::Filled));
+        assert_eq!((&*focus.role, &*focus.title, focus.hidden), expected);
+        let here = under(&desk, Scope::App(KEEPER), PANEL.center(), picture()).unwrap();
+        assert_eq!(
+            (here.title.as_deref(), here.hidden),
+            (Some("Keeper"), Some(Hidden::Filled))
+        );
+        assert_eq!(here.app.as_deref(), Some("com.bitwarden.desktop"));
+    }
+
+    #[test]
+    fn nothing_is_listed_on_a_page_for_passwords() {
+        let listed = |address: &str| {
+            let page = at(FakeElement::new("AXWebArea"), 0.0, 40.0).around(&[text("mail.example.com", 60.0)]);
+            let page = with(page, "AXURL", address);
+            names(&read(&app(&[window(&[button("Reload", 0.0, 0.0), page])])))
+        };
+        assert_eq!(listed("chrome://password-manager/passwords"), ["Reload"]);
+        assert_eq!(listed("https://example.com/"), ["Reload", "mail.example.com"]);
     }
 
     #[test]

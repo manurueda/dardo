@@ -6,10 +6,10 @@ Alle Texte des README und seiner Bilder. So ändert man sie: [docs/readme/README
 Dardo
 
 ## top.headline
-So bedienst du deinen Mac<br>mit beiden Händen an der Kaffeetasse
+Kostenlose Alternative zu Skydive,<br>komplett Open Source, in Rust geschrieben
 
 ## top.subtitle
-Sag deinem Mac, was er tun soll. Er schaut auf den Bildschirm, klickt, tippt und prüft, ob es geklappt hat.
+Dardo ist ein Agent für deinen Computer, den du per Sprache steuerst.
 
 ## badge.tests
 Mehr als 4.400 Tests, alle bestanden
@@ -32,17 +32,8 @@ In Rust geschrieben
 ## badge.licence
 MIT-Lizenz
 
-## message.shows
-Eine echte Aufnahme, auf Englisch. Eine Computerstimme sagt „Sag Ana, dass ich zehn Minuten später komme“, und 1,5 Sekunden nach dem letzten Wort steht die Nachricht im Chat. Dardo sagt: An Ana geschickt, zehn Minuten später
-
-## cart.shows
-Eine echte Aufnahme, auf Englisch. Eine Computerstimme sagt „Leg das Günstigste, das morgen ankommt, in den Warenkorb“, und 1,7 Sekunden nach dem letzten Wort liegt der richtige von sechs Wasserkochern im Warenkorb. Dardo sagt: Liegt im Warenkorb, der günstigste, der morgen ankommt
-
-## top.clock
-Echtes Tempo, jeweils ohne Schnitt, auf einem MacBook mit M3 Max. Vom letzten Wort bis zum Ende: 1,5 und 1,7 Sekunden.<br>Es spricht eine Computerstimme, auf Englisch, und Chat und Laden sind erfunden. <a href="#speed">Größere Aufgaben</a> dauern 9 bis 15 Sekunden.
-
 ## what.text
-Dardo ist ein Open-Source-Agent für deinen Computer, mit dem du redest. Er hört dich über eine Spracherkennung, die auf deinem eigenen Mac läuft, und er denkt mit dem Claude- oder ChatGPT-Abo, das du schon hast, oder mit deinem eigenen Modell.
+Dardo hört dich über eine Spracherkennung, die auf deinem eigenen Mac läuft, und er denkt mit dem Claude- oder ChatGPT-Abo, das du schon hast, oder mit deinem eigenen Modell.
 
 Angefangen hat Dardo als [Freefall von Walid Boulanouar](https://github.com/walidboulanouar/freefall), und er ist eine unabhängige Neufassung davon in Rust: ein einziges Programm mit 44 MB statt einer Swift-App mit einem Python-Programm daneben. [Was anders ist]({root}DIFFERENCES.md) (auf Englisch).
 
@@ -151,6 +142,21 @@ Macht eins nach dem anderen und hakt es auf einer Liste ab
 ## say.long.2.does
 Liest zuerst alle Schritte und hakt jeden ab, sobald er sieht, dass es geklappt hat
 
+## say.again
+Wiederholen
+
+## say.again.1
+„Schau alle 10 Minuten, ob Ana geschrieben hat“
+
+## say.again.1.does
+Schaut von allein nach und sagt dir Bescheid, sobald sie geschrieben hat
+
+## say.again.2
+„Sag mir jede Stunde, dass ich aufstehen soll“
+
+## say.again.2.does
+Sagt es dir oben auf dem Bildschirm, bis du „Stopp“ sagst
+
 ## say.keep
 Merken
 
@@ -217,6 +223,9 @@ Kopier die Summe ins Budget
 ## list.three
 Schick es Ana
 
+## list.step
+2 von 3
+
 ## sheet.name
 Budget 2027
 
@@ -239,7 +248,7 @@ Reisen
 Fotos
 
 ## list.text
-Sie erscheinen als Liste und werden abgehakt. Sag noch etwas, während Dardo arbeitet, und es kommt dazu. Stoppst du ihn, genügt „weiter“, und er macht da weiter, wo er war.
+Eine Leiste oben am Bildschirm zeigt, was gerade dran ist, und ein Klick darauf die ganze Liste. Sag noch etwas, während Dardo arbeitet, und es kommt dazu. Stoppst du ihn, genügt „weiter“, und er macht da weiter, wo er war.
 
 ## write.title
 Du redest.<br>Dardo tippt.
@@ -281,7 +290,7 @@ Große Fotos, eins auf jeder Seite. Die Preise am Ende
 Egal in welcher App, immer da, wo dein Cursor steht. Dann sag „schick es ab“.
 
 ## mouse.text
-Schalte **Work behind my windows** (hinter meinen Fenstern arbeiten) ein und mach weiter mit dem, was du gerade tust.
+Schalte **Hinter meinen Fenstern arbeiten** ein und mach weiter mit dem, was du gerade tust.
 
 ## cancel.title
 Drei Sekunden<br>Bedenkzeit.
@@ -331,11 +340,8 @@ Summe
 ## shop.pay
 Jetzt bezahlen
 
-## pay.asks
-Pay 24,90 €? Say “ja, bezahlen”
-
 ## pay.text
-Dardo sagt dir, was es kostet und wer das Geld bekommt, und wartet. Nur bei „ja, bezahlen“ wird bezahlt, denn ein „ja“ allein könnte jemand anderem im Raum gelten. Eine Frage zu viel? Schalte in den Einstellungen **Pay** (bezahlen) ein, und was er für dich kaufen soll, kauft er nach drei Sekunden. Weiß er nicht, ob eine Zahlung durchgegangen ist, fragt er, bevor er noch einmal bezahlt.
+Dardo sagt dir, was es kostet und wer das Geld bekommt, und wartet. Nur bei „ja, bezahlen“ wird bezahlt, denn ein „ja“ allein könnte jemand anderem im Raum gelten. Eine Frage zu viel? Schalte in den Einstellungen **Bezahlen** ein, und was er für dich kaufen soll, kauft er nach drei Sekunden. Weiß er nicht, ob eine Zahlung durchgegangen ist, fragt er, bevor er noch einmal bezahlt.
 
 ## word.title
 Ein Wort genügt.
@@ -404,7 +410,7 @@ Deine Worte
 gehen an Claude
 
 ## home.text.below
-Ein Modell auf deinem Mac macht Text daraus. Claude bekommt die Worte und, wenn nötig, ein Bild vom Bildschirm. Passwortfelder sind darin schwarz.
+Ein Modell auf deinem Mac macht Text daraus. Claude bekommt die Worte und, wenn nötig, ein Bild vom Bildschirm. In der App im Vordergrund sind die Felder für Passwörter, Kartendaten und Codes auf diesem Bild schwarz.
 
 ## panel.title
 Der Rest passt in ein kleines Menü
@@ -422,7 +428,7 @@ Alles, was Dardo kann,<br>zum Ausprobieren.
 Das Fenster von Dardo, geöffnet bei dem, was du sagen kannst: links eine Liste der Seiten, rechts die Sätze, jeweils mit dem, was sie bewirken, und einem Knopf zum Ausprobieren
 
 ## window.text
-Das Fenster öffnest du im Menü mit **Settings** (Einstellungen). Darin steht, was du sagen kannst, vieles davon mit einem Knopf zum Ausprobieren. Auch deine Wörter findest du da, deine Kürzel, was jede neue Version gebracht hat und alles, worum du gebeten hast, Schritt für Schritt.
+Das Fenster öffnest du im Menü mit **Einstellungen**. Darin steht, was du sagen kannst, vieles davon mit einem Knopf zum Ausprobieren. Auch deine Wörter findest du da, deine Kürzel, was jede neue Version gebracht hat und alles, worum du gebeten hast, Schritt für Schritt.
 
 ## compare.title
 Dardo, Skydive und die anderen
@@ -531,6 +537,15 @@ Ein einziges Programm in Rust, 44 MB. Kein Server, kein Konto, kein offener Port
 ## speed.title
 Wie schnell ist Dardo?
 
+## message.shows
+Eine echte Aufnahme, auf Englisch. Eine Computerstimme sagt „Sag Ana, dass ich zehn Minuten später komme“, und 1,5 Sekunden nach dem letzten Wort steht die Nachricht im Chat. Dardo sagt: An Ana geschickt, zehn Minuten später
+
+## cart.shows
+Eine echte Aufnahme, auf Englisch. Eine Computerstimme sagt „Leg das Günstigste, das morgen ankommt, in den Warenkorb“, und 1,7 Sekunden nach dem letzten Wort liegt der richtige von sechs Wasserkochern im Warenkorb. Dardo sagt: Liegt im Warenkorb, der günstigste, der morgen ankommt
+
+## speed.clock
+Echtes Tempo, jeweils ohne Schnitt, auf einem MacBook mit M3 Max. Vom letzten Wort bis zum Ende: 1,5 und 1,7 Sekunden.<br>Es spricht eine Computerstimme, auf Englisch, und Chat und Laden sind erfunden. <a href="#jobs">Größere Aufgaben</a> dauern 9 bis 15 Sekunden.
+
 ## speed.shows
 Dardo neben dem Python-Code, mit dem er angefangen hat. Erste Aktion bei einer getippten Aufgabe: 0,97 s, vorher 1,32 s. Erste Aktion bei einer gesprochenen Aufgabe: 1,9 s, vorher 1,8 s, da ist Dardo also langsamer. Gesprochene Aufgaben geschafft: 27 von 30, vorher 25 von 30. Rückfragen bei den 24 getippten Aufgaben: 8, vorher 28. Fängt an zuzuhören: nach 22 ms, vorher nach 119 ms. RAM mit Spracherkennung: 597 MB, vorher 648 MB
 
@@ -600,7 +615,7 @@ Wie lange ganze Aufgaben dauern, vom letzten Wort bis zu dem Moment, in dem Dard
 „Schreib den vier Creators hier, die über KI reden …“
 
 ## jobs.text
-Gemessen ab deinem letzten Wort, bis Dardo sagt, dass es erledigt ist. Bezahlt hat er so, wie er es tut, wenn **Pay** eingeschaltet ist: Die drei Sekunden, in denen du noch „stopp“ sagen kannst, sind mitgezählt. Die vier Nachrichten auch, und jede geht auf das ein, was die Person gepostet hatte. Gesprochen hat eine Computerstimme, auf Englisch, und die Webseiten waren unsere eigenen. Es hat also niemand eine Nachricht bekommen, und bezahlt wurde auch nichts.
+Gemessen ab deinem letzten Wort, bis Dardo sagt, dass es erledigt ist. Bezahlt hat er so, wie er es tut, wenn **Bezahlen** eingeschaltet ist: Die drei Sekunden, in denen du noch „stopp“ sagen kannst, sind mitgezählt. Die vier Nachrichten auch, und jede geht auf das ein, was die Person gepostet hatte. Gesprochen hat eine Computerstimme, auf Englisch, und die Webseiten waren unsere eigenen. Es hat also niemand eine Nachricht bekommen, und bezahlt wurde auch nichts.
 
 ## race.title
 Und neben einem anderen Agenten?
@@ -669,10 +684,10 @@ Was jetzt zu tun ist
 
 ## get.text
 1. [Lade Dardo herunter](https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip) und zieh ihn in den Ordner „Programme“.
-2. Öffne ihn und klick auf **Allow** (erlauben). macOS fragt, ob er dich hören, für dich klicken und tippen und deinen Bildschirm sehen darf.
+2. Öffne ihn und klick auf **Erlauben**. macOS fragt, ob er dich hören, für dich klicken und tippen und deinen Bildschirm sehen darf.
 3. Warte auf seine Ohren, eine Spracherkennung mit 481 MB. Dann sag „öffne Notizen“.
 
-Wenn er dir nicht gefällt, klick im Menü auf **Quit** (beenden) und zieh Dardo in den Papierkorb. [Eine Zeile im Terminal](#remove-it) löscht den Rest.
+Wenn er dir nicht gefällt, klick im Menü auf **Beenden** und zieh Dardo in den Papierkorb. [Eine Zeile im Terminal](#remove-it) löscht den Rest.
 
 Manu
 
@@ -704,8 +719,8 @@ Was der Agent liest (auf Englisch)
 Dardo entfernen
 
 ## remove.text
-1. Wenn du in seinen Einstellungen **Open at login** (bei der Anmeldung öffnen) eingeschaltet hast, schalte es aus.
-2. Klick im Menü auf **Quit** und zieh Dardo aus dem Ordner „Programme“ in den Papierkorb.
+1. Wenn du in seinen Einstellungen **Bei der Anmeldung öffnen** eingeschaltet hast, schalte es aus.
+2. Klick im Menü auf **Beenden** und zieh Dardo aus dem Ordner „Programme“ in den Papierkorb.
 3. macOS kennt seinen Namen noch, unter Systemeinstellungen > Datenschutz & Sicherheit, in den Listen für das Mikrofon, für das Klicken und Tippen und für den Bildschirm. Nimm ihn dort heraus oder schalte ihn aus.
 4. Lösch mit der Zeile unten, was er aufgehoben hat. Im ersten Ordner liegen seine Einstellungen, sein Gedächtnis und die Spracherkennung, im zweiten das Protokoll, falls du eins geführt hast, und im dritten das, was du in `config.toml` geschrieben hast.
 
@@ -776,17 +791,17 @@ Fragen
 
 **Ist er besser als die Computersteuerung in Claude Code?** Er ist zum Reden gemacht, und er klickt und tippt auch in Browsern und Terminals. Für Dateien und Code ist Claude Code besser. Mit der Stoppuhr verglichen hat die beiden noch niemand.
 
-**Kann ich ihm schreiben?** In der App nicht. In Claude Code schon: Schalte in den Einstellungen **Let other programs use Dardo** (andere Programme dürfen Dardo benutzen) ein und schreib dann „bitte Dardo, das Budget zu öffnen und mir die Summe zu sagen“.
+**Kann ich ihm schreiben?** In der App nicht. In Claude Code schon: Schalte in den Einstellungen **Andere Programme dürfen Dardo benutzen** ein und schreib dann „bitte Dardo, das Budget zu öffnen und mir die Summe zu sagen“.
 
 **Muss ich beim Reden eine Taste halten?** Mit Claude nicht: Dardo hört zu, bis du sein Mikrofon ausmachst.
 
 **Hört er allen im Raum zu?** Ja. Er kann deine Stimme nicht von einer anderen unterscheiden. Mach sein Mikrofon aus, wenn andere reden: Drück zweimal Control. Was er gerade tut, macht er fertig, und wenn du innerhalb einer halben Stunde zurückkommst, weiß er noch, worum es ging.
 
-**Welche Sprachen versteht er?** Vierzehn: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Portugiesisch, Niederländisch, Polnisch, Griechisch, Arabisch, Vietnamesisch, Chinesisch, Japanisch und Koreanisch. Kurze Aufträge, „ja“, „nein“ und „stopp“ brauchen in keiner davon Claude. Ich rede den ganzen Tag Englisch und Spanisch mit ihm. In den anderen zwölf hat er bisher nur [Computerstimmen]({root}BENCHMARKS.md#short-orders-in-other-languages) gehört (die Seite dazu ist auf Englisch), also erzähl mir, wie er mit deiner zurechtkommt. Seine Fenster gibt es auf Englisch und Spanisch. Auf einem deutschen Mac sind sie auf Englisch, und in den Einstellungen kannst du das ändern.
+**Welche Sprachen versteht er?** Vierzehn: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Portugiesisch, Niederländisch, Polnisch, Griechisch, Arabisch, Vietnamesisch, Chinesisch, Japanisch und Koreanisch. Kurze Aufträge, „ja“, „nein“ und „stopp“ brauchen in keiner davon Claude. Ich rede den ganzen Tag Englisch und Spanisch mit ihm. In den anderen zwölf hat er bisher nur [Computerstimmen]({root}BENCHMARKS.md#short-orders-in-other-languages) gehört (die Seite dazu ist auf Englisch), also erzähl mir, wie er mit deiner zurechtkommt. Seine Fenster gibt es in {windows} Sprachen: in der von deinem Mac oder in der, die du in den Einstellungen wählst.
 
 **Merkt er sich etwas über mich?** Was du ihm aufträgst: „Merk dir, dass mein Terminal Ghostty ist“. Auf „Was hast du dir über mich gemerkt?“ sagt er dir alles, und „vergiss alles“ löscht es wieder. Es steht in einer Datei auf deinem Mac, und Claude liest sie zusammen mit dem, was du sagst. Erlaubt ist damit nichts: Mit dem Bezahlen wartet er weiter auf dich.
 
-**Warum läuft meinem Mauszeiger ein zweiter Pfeil hinterher?** Das ist Dardo. Sein Licht zeigt, ob er dich hört. Wenn er sich verstecken soll, bis er etwas zu sagen hat, schalte in den Einstellungen **Show the arrow beside my mouse** (den Pfeil neben meiner Maus zeigen) aus.
+**Warum läuft meinem Mauszeiger ein zweiter Pfeil hinterher?** Das ist Dardo. Sein Licht zeigt, ob er dich hört. Wenn er sich verstecken soll, bis er etwas zu sagen hat, schalte in den Einstellungen **Den Pfeil neben meiner Maus zeigen** aus.
 
 **Gibt es ihn auch für Windows oder Linux?** Für beide gibt es eine erste Vorschau, in einem Terminal: Du tippst, denn hören und sprechen kann sie noch nicht. Bisher hat uns niemand erzählt, wie sie sich auf dem eigenen Rechner macht. [Den Anfang könntest du machen]({root}docs/preview.md) (auf Englisch).
 
@@ -800,7 +815,7 @@ Dardo redet mit diesen dreien und mit niemandem sonst:
 - **GitHub**, einmal pro Stunde und wenn du das Menü von Dardo öffnest: ob es eine neuere Version gibt.
 - **Hugging Face**, einmal: für die Spracherkennung.
 
-Deine Stimme bleibt auf deinem Mac. Statistiken gibt es keine. Passwortfelder sind in den Bildern schwarz und werden nie gelesen. [In der Referenz]({root}docs/REFERENCE.md#privacy-in-detail) (auf Englisch) steht alles.
+Deine Stimme bleibt auf deinem Mac. Statistiken gibt es keine. In der App im Vordergrund sind die Felder für Passwörter, Kartendaten und Codes in den Bildern schwarz und werden nie gelesen. [In der Referenz]({root}docs/REFERENCE.md#privacy-in-detail) (auf Englisch) steht alles.
 
 ## safety.title
 Sicherheit
@@ -811,8 +826,9 @@ Text auf einem Bildschirm kann einen Agenten täuschen, der ihn liest. Lass Dard
 - Worum du ihn bittest, das tut er, ohne nachzufragen.
 - Was du nicht erwähnt hast, kündigt er an und wartet drei Sekunden. Sag „stopp“, klick auf dieses Wort oder drück Esc.
 - **Geld** wartet auf dein „ja, bezahlen“, so lange, wie du brauchst, um deine Karte zu finden.
-- **Nachrichten an drei oder mehr Leute** warten auf ein einziges Ja für alle.
-- Drei Schalter sagen, was er ungefragt darf: **Send messages** (Nachrichten senden) ist an, **Pay** und **Type passwords** (Passwörter tippen) sind aus.
+- **Nachrichten an drei oder mehr Leute** warten auf ein einziges Ja für alle, außer du hast jeden selbst beim Namen genannt. „Nicht an Theo“ gilt, wann immer du es sagst.
+- **„Ich bin kein Roboter“** hakst du selbst an. Dardo zeigt dir das Kästchen, wartet auf dich und macht dann weiter.
+- Drei Schalter sagen, was er ungefragt darf: **Nachrichten senden** ist an, **Bezahlen** und **Passwörter tippen** sind aus.
 - Er hält an, wenn du Maus oder Tastatur anfasst, außer er arbeitet hinter deinen Fenstern.
 - Am Ende schaut er noch einmal auf den Bildschirm. Wenn er nicht sehen kann, dass es geklappt hat, sagt er das auch.
 - Er sperrt nie den Mac, meldet dich nie ab und beendet nie eine App mit Gewalt.
@@ -847,12 +863,6 @@ Am 22. Dezember hatte noch niemand von Dardo gehört. Diese Linie ist das, was d
 
 ## stars.shows
 Die Sterne von Dardo auf GitHub, Stunde für Stunde. Die Linie liegt fast den ganzen 23. Dezember bei null, dann steigt sie steil an und steht am 25. Dezember bei 165
-
-## word.yes
-Ja
-
-## word.no
-Nein
 
 ## word.cancel
 Say *“stopp”* to cancel

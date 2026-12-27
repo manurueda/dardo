@@ -2,18 +2,23 @@
 
 use std::time::Duration;
 
-use dardo_eyes::Hold;
+use dardo_eyes::{Hold, Lost};
 use dardo_hands::Refusal;
 use dardo_lines::Command;
 use dardo_protocol::brain::{
-    InkShape, LiveActivity, LiveState, LiveTranscript, Order, OrderBegan, Paid, PlanUpdated, Tokens,
+    InkShape, Limits, LiveActivity, LiveState, LiveTranscript, Order, OrderBegan, Paid, PlanUpdated, Repeat,
+    RepeatFound, Tokens,
 };
 use dardo_protocol::{ErrorEvent, Label, Payment, TaskUpdated};
 use dardo_system::{Facts, Handle, Mapping, Point, Rect};
 use tokio::sync::oneshot;
 
 pub enum Told {
-    Label(Label),
+    /// `thinks`: nothing acts, and the model thinks about what they said in the conversation.
+    Label {
+        label: Label,
+        thinks: bool,
+    },
     Task(TaskUpdated),
     /// The parts of what the user asked for, and how many are done.
     ToDo(PlanUpdated),
@@ -31,11 +36,14 @@ pub enum Told {
     /// May the agent do this? The session waits for its answer, and the brain
     /// for so long. `by_itself`: it does, unless the user says no. `pays`: money goes
     /// out by it, and the page says this of that. Without `by_itself` it waits until they
-    /// answer, `within` no time.
+    /// answer, `within` no time. So does what `is_theirs`: only they can do that, and the brain
+    /// sees when they have. `language`: the one that `about` is written in, if the brain says it.
     Asks {
         about: String,
+        language: Option<String>,
         by_itself: bool,
         pays: Option<Payment>,
+        is_theirs: bool,
         within: Option<Duration>,
     },
     /// They said something that is no yes to money, and the question waits still.
@@ -67,6 +75,8 @@ pub enum Told {
     ShowsWhatIsNew,
     /// And what they have to do.
     ShowsToDo,
+    /// And all the steps of what it is doing, or those no longer.
+    ShowsSteps(bool),
     /// Where the brain looked, and for how long to show it.
     Looked(InkShape, Rect, Duration),
     /// What the brain sees, each time that changes.
@@ -78,6 +88,12 @@ pub enum Told {
     Voice(Vec<i16>),
     /// What the models have read and written today.
     Tokens(Tokens),
+    /// How much of their plan with Claude is used.
+    Limits(Limits),
+    /// What goes on by itself for them, each time something of it changes.
+    Repeats(Vec<Repeat>),
+    /// What one of those looked for is so, or it is time for what they want to hear.
+    Found(RepeatFound),
     /// The brain is gone.
     Ended,
 }
@@ -89,7 +105,7 @@ pub enum Sees {
     Hidden(Hold),
     /// `again`: trying once more may work.
     Lost {
-        why: String,
+        why: Lost,
         again: bool,
     },
 }

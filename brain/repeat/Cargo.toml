@@ -1,0 +1,13 @@
+[package]
+name = "dardo-repeat"
+description = "What Dardo does again and again for its user: when each of them is due, when it is over, and what is kept of it"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+dardo-lines.workspace = true
+dardo-protocol.workspace = true
+serde.workspace = true
+serde_json.workspace = true

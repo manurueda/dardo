@@ -7,16 +7,16 @@ use std::pin::pin;
 use std::rc::Rc;
 use std::time::Duration;
 
+use dardo_gate::says_escape;
 use dardo_kernel::job::unless;
 use dardo_kernel::online::Online;
 use dardo_kernel::phrases::Phrases;
 use dardo_kernel::speech::Samples;
 use dardo_kernel::{Conversation, Job, ModelError, Recognizer, SpeechError};
 use dardo_speech::{ends_with_para_dardo, is_cancel, is_murmur, is_mute, is_stop, may_be_for_dardo};
-use dardo_text::tongue::Tongue;
 use tokio::sync::SetOnce;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
-use tokio::time::sleep;
+use tokio::time::{Instant, sleep};
 
 use crate::app_asks::{after_the_end, is_meant};
 use crate::desk::{Desk, News, Note, Order};
@@ -26,6 +26,7 @@ use crate::history::{Past, SAID};
 use crate::mind::{HELD_BACK, INTERRUPTED, Mind};
 use crate::request::needs_screen;
 use crate::targets::Targets;
+use crate::thinking::{BLINK, Thinking};
 use crate::tools::Tools;
 use crate::user::{Request, User};
 
@@ -55,22 +56,45 @@ pub struct Parts {
     /// The user has finished after this much of it.
     pub silence: Duration,
     pub finder: Finder,
-    /// What the user is told things in until they say something.
-    pub tongue: Tongue,
     /// Of the conversation before this one, and for the one after it.
     pub past: Past,
+}
+
+/// Whoever is there has answered a question of the model by then, or wants something else.
+const ANSWERS_WITHIN: Duration = Duration::from_mins(1);
+
+/// What a conversation does for the user.
+#[derive(Debug, Clone, Copy, Default)]
+enum Work {
+    #[default]
+    None,
+    IsUnderWay,
+    /// The model asked them something then, and nothing else goes on.
+    WasAsked(Instant),
+}
+
+impl Work {
+    /// Whoever has not answered for a while need not be there any more, and nothing waits for them.
+    fn goes_on(self) -> bool {
+        match self {
+            Work::None => false,
+            Work::IsUnderWay => true,
+            Work::WasAsked(since) => since.elapsed() < ANSWERS_WITHIN,
+        }
+    }
 }
 
 /// A live conversation. It ends when this is dropped.
 pub struct Live {
     input: UnboundedSender<Input>,
-    is_at_work: Rc<Cell<bool>>,
+    work: Rc<Cell<Work>>,
     _talk: Job<()>,
 }
 
 enum Input {
     Sound(Samples),
     Stop,
+    GoOn(String),
 }
 
 impl Live {
@@ -83,10 +107,10 @@ impl Live {
         let asked = desk.clone();
         let is_dictation = move |words: &str| asked.is_dictation(words);
         let tools = Tools::new(desk.clone(), Targets::new(parts.finder), news).goes_on_from(parts.past.clone());
-        let is_at_work = Rc::<Cell<bool>>::default();
+        let work = Rc::<Cell<Work>>::default();
         // As many replies as it takes: the user hears and sees what goes on.
-        let mut mind = Mind::new(parts.model, tools, eyes, parts.online, usize::MAX);
-        mind.tongue = parts.tongue;
+        let thinking = Thinking::new(desk.clone());
+        let mut mind = Mind::new(parts.model, tools, eyes, parts.online, thinking, usize::MAX);
         mind.history = parts.past.take();
         let talk = Talk {
             sounds: Sounds {
@@ -96,13 +120,13 @@ impl Live {
             notes,
             user: User::new(desk.clone()),
             mind,
-            is_at_work: is_at_work.clone(),
+            work: work.clone(),
             desk,
             past: parts.past,
         };
         Ok(Live {
             input,
-            is_at_work,
+            work,
             _talk: Job::spawn(talk.go_on()),
         })
     }
@@ -117,9 +141,14 @@ impl Live {
         self.send(Input::Stop);
     }
 
-    /// Something is under way, waits or was asked.
+    /// They stopped it only for a look at the list that it was at, which goes on as if they had said these `words`.
+    pub fn go_on(&self, words: String) {
+        self.send(Input::GoOn(words));
+    }
+
+    /// Something is under way, waits, or was asked just now.
     pub fn is_at_work(&self) -> bool {
-        self.is_at_work.get()
+        self.work.get().goes_on()
     }
 
     fn send(&self, input: Input) {
@@ -131,6 +160,8 @@ impl Live {
 enum Event {
     Heard(Heard),
     Stop,
+    /// See [`Live::go_on`].
+    GoOn(String),
     Note(String),
     /// An app, because of what was done last.
     AppAsks(String),
@@ -148,6 +179,7 @@ impl Sounds {
             match unless(self.inbox.recv(), self.ears.next()).await {
                 Err(Some(Input::Sound(samples))) => self.ears.feed(&samples),
                 Err(Some(Input::Stop)) => return Event::Stop,
+                Err(Some(Input::GoOn(words))) => return Event::GoOn(words),
                 Err(None) => pending().await,
                 Ok(heard) => return Event::Heard(heard),
             }
@@ -195,7 +227,7 @@ struct Talk {
     user: User,
     mind: Mind,
     /// For whoever types something beside the conversation.
-    is_at_work: Rc<Cell<bool>>,
+    work: Rc<Cell<Work>>,
     desk: Rc<dyn Desk>,
     past: Past,
 }
@@ -209,6 +241,7 @@ impl Drop for Talk {
         }
         let was_waiting = self.desk.question().is_some() && self.mind.was_acting();
         self.mind.break_off("not run: the conversation ended", was_waiting);
+        self.mind.thinking.ends();
         self.mind.history.settle();
         self.gives_up();
         self.reads_notes();
@@ -225,10 +258,10 @@ impl Talk {
                 None => self.rest().await,
             };
             if let Some(task) = self.react(event).await {
-                self.is_at_work.set(true);
+                self.work.set(Work::IsUnderWay);
                 next = self.answer(task).await;
             }
-            self.is_at_work.set(self.goes_on());
+            self.work.set(self.work());
         }
     }
 
@@ -258,6 +291,8 @@ impl Talk {
 
     /// Nothing is under way. The answer is what to do now.
     async fn react(&mut self, event: Event) -> Option<Task> {
+        // They may have chosen another one in the settings meanwhile.
+        self.mind.tongue = self.desk.tongue();
         match event {
             Event::Heard(Heard::Talking) => {
                 self.user.talks(self.goes_on());
@@ -267,9 +302,17 @@ impl Talk {
             Event::Heard(Heard::Done) => self.they_finish().await,
             Event::Stop => {
                 self.sounds.ears.forget();
-                self.user.takes_back(self.mind.tongue);
+                self.user.takes_back();
                 self.stop("");
                 None
+            }
+            // What they say themselves comes first.
+            Event::GoOn(_) if self.user.talking => None,
+            Event::GoOn(words) => {
+                self.user.would_say(words);
+                let task = self.words()?;
+                let _ = task.sure.set(());
+                Some(task)
             }
             Event::Note(note) => {
                 self.mind.tools.serves_the_user(false);
@@ -282,7 +325,7 @@ impl Talk {
 
     /// They may go on, but the model can already begin with what they said.
     fn they_pause(&mut self, said: Result<String, SpeechError>) -> Option<Task> {
-        let is_asked = self.user.asked.is_some() || self.mind.history.asks;
+        let is_asked = self.user.asked.is_some() || self.mind.history.asks.is_some();
         let said = said.map(|words| match is_noise(&words) && !is_asked {
             true => String::new(),
             false => words,
@@ -299,7 +342,10 @@ impl Talk {
             seen.stays_or_goes(words) || is_for_it && !is_stop(words) && !is_mute(words)
         };
         let goes_on = self.goes_on();
-        if !goes_on && self.user.answers(&said, is_answer) {
+        // Whatever the model has asked them, "escape" is for the card that they see.
+        let is_escape = |words: &String| says_escape(self.desk.means(words).as_ref().unwrap_or(words));
+        let may_answer_a_line = !goes_on || said.as_ref().is_ok_and(is_escape);
+        if may_answer_a_line && self.user.answers(&said, is_answer) {
             return None;
         }
         self.desk.note(Note::Silent(self.sounds.ears.quiet_since));
@@ -313,7 +359,7 @@ impl Talk {
     /// is worse than a request that is lost.
     fn may_say_for_whom(&self) -> bool {
         let (user, mind) = (&self.user, &self.mind);
-        let is_open = user.unanswered.is_some() || mind.history.asks;
+        let is_open = user.unanswered.is_some() || mind.history.asks.is_some();
         let is_at_work = user.interrupted.is_some() || mind.waits() || mind.tools.has_a_job();
         // It may have gone on by itself while they talked.
         let was_asked = user.asked.is_some() || self.desk.question().is_some();
@@ -323,14 +369,16 @@ impl Talk {
     /// Nothing that they said was for the model, or it would be at work.
     async fn they_finish(&mut self) -> Option<Task> {
         let (was_asked, was_busy) = (self.user.asked.is_some(), self.goes_on());
-        self.user.finishes(self.mind.tongue);
+        let work = self.work();
+        self.user.finishes();
         let words = self.user.words().to_owned();
         if self.user.stops {
             // To a line that waited for them it was a no, and that is all.
             let is_for_an_app = is_cancel(&words) && !was_asked;
             let order = is_for_an_app.then(|| self.desk.cancel(&words, was_busy));
+            self.desk.hears_a_stop(&words, work.goes_on());
             self.stop(&format!("{SAID} {words}\n"));
-            self.desk.stop().await;
+            self.desk.stop(was_busy).await;
             let order = order.flatten()?;
             self.mind.tools.serves_the_user(true);
             return Some(Task::at_once(Some(order)));
@@ -381,8 +429,16 @@ impl Talk {
 
     /// "The next one" can be about what is under way, waits or was asked.
     fn goes_on(&self) -> bool {
+        !matches!(self.work(), Work::None)
+    }
+
+    fn work(&self) -> Work {
         let was_begun = self.user.unanswered.is_some() || self.user.interrupted.is_some();
-        was_begun || self.mind.waits() || self.mind.history.asks
+        match self.mind.history.asks {
+            _ if was_begun || self.mind.waits() => Work::IsUnderWay,
+            Some(since) => Work::WasAsked(since),
+            None => Work::None,
+        }
     }
 
     /// What the words so far ask for.
@@ -450,6 +506,7 @@ impl Talk {
     /// Until it is done, or something breaks it off: then that comes next.
     async fn answer(&mut self, mut task: Task) -> Option<Event> {
         let broken = self.work_on(&mut task).await;
+        self.mind.thinking.ends();
         self.sounds.ears.is_patient = false;
         let sure = task.sure.initialized();
         let talks = matches!(
@@ -487,11 +544,16 @@ impl Talk {
             desk,
             ..
         } = self;
-        let (gives_time, tongue) = (mind.gives_time.clone(), mind.tongue);
-        // It may be set when the last answer was broken off.
+        let (gives_time, thinking) = (mind.gives_time.clone(), mind.thinking.clone());
+        // They may be set when the last answer was broken off.
         gives_time.set(false);
-        // They began to talk while they had time to look. Nothing goes on until
-        // it is known whether that was only a noise.
+        thinking.waits(false);
+        if task.sure.initialized() {
+            // Something has ended, or an app asks: nobody talks, and the model is asked at once.
+            thinking.begins(Duration::ZERO);
+        }
+        // They began to talk while they had time to look, or about what only they can do.
+        // Nothing goes on until it is known whether that was only a noise, or what they say.
         let mut holds = false;
         let order = task.order.take();
         let is_harmless = order.as_ref().is_some_and(|order| order.is_harmless);
@@ -525,24 +587,39 @@ impl Talk {
             };
             let goes_on = match &next {
                 Event::Heard(Heard::Done) => {
-                    user.finishes(tongue);
+                    user.finishes();
+                    holds = false;
                     // It is already when they only answered a question.
                     let _ = task.sure.set(());
+                    thinking.begins(BLINK);
                     true
                 }
                 Event::Heard(Heard::Talking) => {
                     user.talks(true);
-                    holds = gives_time.get();
-                    sounds.ears.is_patient = holds;
+                    thinking.ends();
+                    sounds.ears.is_patient = gives_time.get();
+                    holds = gives_time.get() || user.is_at_theirs();
                     holds || user.asked.is_some()
                 }
                 Event::Heard(Heard::Paused(said)) => {
-                    let was_noise = take(&mut holds) && said.as_ref().is_ok_and(|words| is_noise(words));
-                    // A no is for the model, too: it may be about the rest of it.
-                    let line = user.asked.clone();
-                    let lets_it_go = |words: &str| line.as_ref().is_some_and(|line| line.stays_or_goes(words));
-                    user.answers(said, lets_it_go) || was_noise
+                    let was_noise = holds && said.as_ref().is_ok_and(|words| is_noise(words));
+                    holds &= user.is_at_theirs();
+                    let (line, now) = (user.asked.clone(), desk.question());
+                    let is_answer = |words: &str| {
+                        let Some(line) = &line else {
+                            return false;
+                        };
+                        // The work goes on without what they do not want to do themselves, and
+                        // without the line after an "escape". Any other no is for the model,
+                        // too: it may be about the rest of it.
+                        let still_waits = now.as_ref().is_some_and(|now| now.is_same(line));
+                        let stops = is_stop(words) || is_cancel(words) || is_mute(words);
+                        line.stays_or_goes(words) || still_waits && line.leaves_it(words) && !stops
+                    };
+                    user.answers(said, is_answer) || was_noise
                 }
+                // It does already.
+                Event::GoOn(_) => true,
                 Event::Stop | Event::Note(_) | Event::AppAsks(_) => false,
             };
             if !goes_on {

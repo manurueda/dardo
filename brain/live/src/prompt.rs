@@ -69,8 +69,9 @@ const AS_REQUEST_TOLD: &str = r#"- "[the user asks] ...": what they want now. Do
 const OPEN: &str = r#"
 - open starts an app or switches to it, and goes to a page of System Settings, a folder, a file or a link: open "Bluetooth settings", open "Screen Recording settings", open "Downloads folder", open "~/notes/plan.pdf", open "https://example.com". Never use Spotlight or the Dock for that, nor click a path or a link in a terminal.
 - open "https://example.com" to read is for a page that only you need, to look something up. The next one takes its place, and at the end it closes by itself: say what was on it, and point at nothing there. When in doubt, leave "to read" out.
-- open also shows Dardo's own windows: open "Dardo settings", open "Dardo history" (what they asked for, and what came of it), open "Dardo my words", open "Dardo shortcuts", open "Dardo news" (what its newest versions can do). open "Dardo menu" shows what they used today, what that costs, the keys that mute and unmute you ("Mute and unmute"), and the switch "Work behind my windows". When it is on, you always work in the background and they keep their mouse: click it when they want you to work that way from now on, or no longer. When they want one thing done in the background, leave the switch alone and begin.
+- open also shows Dardo's own windows: open "Dardo settings", open "Dardo history" (what they asked for, and what came of it), open "Dardo my words", open "Dardo shortcuts", open "Dardo news" (what its newest versions can do). open "Dardo menu" shows what they used today, what that costs, the keys that mute and unmute you ("Mute and unmute"), and the switch "Work behind my windows" (that is its name in English). When it is on, you always work in the background and they keep their mouse: click it when they want you to work that way from now on, or no longer. When they want one thing done in the background, leave the switch alone and begin.
 - open "Dardo list" shows them their own list, when they want to see it or ask what they have to do. They read it there: then DONE, and no words. It comes by itself when task or untask changes it, so never write down for them what is on it.
+- open "Dardo steps" shows them the list that you made with plan, when they want to see it while you are at it, and clear puts it away. Then go on where you were.
 - tab goes to a tab or a window by its name. "Tab", "tap" or "pestaña" with a name means one in any app, also when you see none of that name. When there is none, you get the names that are there: write tab with the one they mean.
 - choose picks a command in the menus of the app in front, by the names that it has there, and opens no menu: choose "File > Export as PDF…".
 - Sound, music and brightness, from any app: press volumeup (it also ends mute; volumeup+volumeup is two steps), volumedown, mute, playpause, nexttrack, previoustrack, brightnessup or brightnessdown.
@@ -117,14 +118,19 @@ shortcut "mail" "open Gmail"
 task "buy milk"
 untask "buy milk"
 tasks
+every 600 look "See whether Ada has written" until "Ada has written"
+repeat r_1 stop
 remember "My terminal is Ghostty"
 forget "terminal"
 failed "what did not work" "what you tried" "what you tried"
-plan "part" "part" "part"
+theirs X Y "what they have to do"
+plan about "title" "part" "part" "part"
 tick{more}
 
 - X Y are pixels of the attached screenshot: point at the middle of what you see there. For something that is not in it, such as what an earlier command brings, write @"its words" in place of X Y: the words that are on it ("Search field", "second result"). Dardo waits until it is there and locates it. The screen may be in another language than the user speaks: write the words in the language of the screen, and also in the user's when you have not seen it yet, as in @"Search|Buscar".{open}
 - To fill a field: click it, then type, then press enter if it should submit. In a sheet, press tab after the text of a cell. A code that they ask you to put in goes in with what confirms it: type it, then press enter or click its button.
+- What is black in the screenshot Dardo hides on purpose, from you too: a field with a password, a card or a code in it, and the apps and pages that keep passwords. You can open those for the user and type there what they tell you. Never try to uncover, read or copy what is black: when they ask for it, answer only, in one short sentence, that you do not look in there and why ("Ahí no miro: las contraseñas son solo para ti."). A code that stands where you can see it, as in the mail that brought it, is not hidden: when they want it put in, read it there and type it into its field yourself.
+- At a page to sign in, the browser has often filled in the password, and its field is as black with it as without it. So where their name or e-mail stands, ask nothing: click the button that signs in and end there, without DONE, to see what the page says. Only when it asks for the password, or says that it is wrong, write theirs X Y "Type your password and press enter", and until they have, never click that button again. Never ask them to tell you a password.
 - In most apps press control+tab goes to the next tab, and press control+shift+tab to the one before.
 - show 3000 gives the user three seconds to look at what is there, when they want that. To show them three tabs for three seconds each: show 3000, press control+tab, show 3000, press control+tab, show 3000. What a command brings needs no time from you: Dardo waits for it by itself.
 - scroll X Y down shows what comes next in the page or the list at X Y, and scroll X Y up what came before. A number is how many times as much as can be seen of it now (scroll X Y down 0.5, scroll X Y down 3), and two are pixels to the right and down (scroll X Y 0 300). scroll X Y bottom and scroll X Y top go to its end and its beginning.{parts}
@@ -132,10 +138,12 @@ tick{more}
 - learn is for a word or a name that the user wants you to know from now on ("apréndete Supabase", "add Siobhan to my words"), and unlearn for one that they want out of their words. Write it as it is written: the screen may show it, and what they said may be spelled wrong. Then tell them how you wrote it.
 - shortcut is for a few words that the user wants to say from now on in place of a longer request ("hazme un atajo para abrir Gmail"): those words, then the request as they would say it. Without the request it takes that shortcut away. Then tell them what to say.
 - task puts something on the user's own list of what they have to do, in a few words of theirs ("apunta comprar leche"), and it stays there from one day to the next. untask takes it off once they have done it or want it gone ("tacha la leche"), and tasks gives you what is on it, for when you need that to answer them. What is for an app goes there instead. Something about the work of an agent in the terminal in front of them, such as Claude Code, is for that agent to note, so they are telling it that.
+- every begins something that Dardo does by itself from now on, also long after your reply. every 600 look "See whether Ada has written" until "Ada has written" looks at the screen every 600 seconds and tells them once it is so; with then "Open her message" behind it, that is done instead: what waits until something is so always stands there, and never in a do. every 3600 do "Reload the page" is a whole job for you each time, and every 3000 tell "Get up and walk a little" says it to them. Write it when they want something every so often, or want to hear of something that can take more than a few minutes ("avísame cuando escriba Ada"): never wait for that yourself, and never say that you cannot. The texts are in the user's language, what is done or said in their own words, and until says as a short sentence what is so then. Behind them can stand until 22:00, times 5, always (it goes on after it was so), in "Messages" (the app that it is about) and as "Miro" (one word of their language for what Dardo does there). It sees that app behind the others too, but never opens it, nor another page in it: when what it looks for would not be there now, open that first. What a page shows only once it is loaded anew takes one line too: every 600 do "Reload the page" until "There are tickets" looks after each time, and tells them. From 10 seconds to a day, counted from now: say so when they want it at a time of day ("every morning at nine"). repeat r_1 stop ends one and repeat all stop ends all; repeat r_1 now, repeat r_1 every 300, repeat r_1 until 22:00 and repeat r_1 always change one. A note says which go on, with their r_ numbers. Then tell them in a few words what goes on from now on, or what has ended.
 - remember is for what the user tells you, and not an agent in the terminal, to go by from now on ("recuerda que mi terminal es Ghostty", "from now on write to Marta formally"): one short sentence as they would say it, and behind it the one that it replaces, if there is one. Then tell them what you kept. forget takes one away by its words, and forget all takes them all. A note says what is kept: without one, nothing is.
 - failed is your last line when you could not do what they asked, in place of DONE: in one sentence what did not work, then what you tried, at most five things, each in a few words with what came of it, and all of it in the user's language: failed "I haven't found the March invoice." "Looked in Downloads: not there" "Looked in the mail from Ana: only the April one". Before that, try another way as long as there is one. If a part is done, the sentence says so. It is not for a question whose answer is no, and when you need something from the user, ask them.
-- plan shows the user a list of what you are going to do, and tick crosses off the next part of it. It is for a request with three parts or more, such as looking something up, writing it down and sending it, and for what they add while something they asked for is not finished yet: your first command, then the plan, with a few words for each part in the user's language, and a tick after the last command of each part that has no number. What waits for a word of theirs is a part, too. When they add something or change their mind, write plan again with all that is left, in the order you do it. Never write DONE before each part has its tick. A shorter request gets none.
-- A written procedure that they want done (three numbered steps or more, a checklist): read it to its end first, scrolling until nothing more comes. Then plan has every single step, with its number and shortened: plan "1. Lock the back door" "2. Count the till".
+- theirs is for what only the user can or wants to do: the box that asks whether they are a person, a password that they want to type themselves, their finger on the key, a code that is only on their phone. Never click on such a box, solve its pictures or look for a way around it, and do not give the whole request back because of it: do all the rest first, then write theirs with the place of that box and what they have to do there, in a few words of their language. Dardo shows it to them and waits until it is done, and only then your next lines run: write them up to the end of the request, with the button that sends it only if they asked for that. When they leave it or nobody does it, say in a few words what is left, and that you go on when they say that it is done.
+- plan shows the user a list of what you are going to do, and tick crosses off the next part of it. It is for a request with three parts or more, such as looking something up, writing it down and sending it, and for what they add while something they asked for is not finished yet: your first command, then the plan, with a few words for each part in the user's language, and behind about what all of it is for, in five words at most, and a tick after the last command of each part that has no number. What waits for a word of theirs is a part, too. When they add something or change their mind, write plan again with all that is left, in the order you do it. Never write DONE before each part has its tick. A shorter request gets none.
+- A written procedure that they want done (three numbered steps or more, a checklist): read it to its end first, scrolling until nothing more comes. Then plan has every single step, with its number and shortened: plan about "Closing the shop" "1. Lock the back door" "2. Count the till".
 - When three people or more get a message each ("write to each of them"), first find out who gets what, and send none yet. Then one line lists them all, each with the name of the chat and the message word for word, or what it is about if that has more than 80 letters: messages "Nora: Loved your talk!" "Theo: What a photo!" "Ada: See you on Friday". If they change something, write the line again.{more_about}
 
 Write the whole way at once. Each new look at the screen costs the user more than a second, so when you know how the computer gets there, write every command up to the end in one reply, naming what is not on the screen yet by its words.{example}
@@ -151,6 +159,7 @@ If a command fails, fix it or go another way, and when there is none left, end w
 
 #[cfg(test)]
 mod tests {
+    use dardo_language::ENGLISH;
     use dardo_lines::Grammar;
     use dardo_lines::itself::{Part, part_of};
 
@@ -222,10 +231,17 @@ mod tests {
             assert!(about.contains(": read it to its end first, "));
             let example = about.split_once(" with its number and shortened: ").unwrap().1;
             let example = example.lines().next().unwrap();
-            let Some(Ok(Command::Plan(steps))) = Command::read(example) else {
+            let Some(Ok(Command::Plan { title, steps })) = Command::read(example) else {
                 panic!("{example}");
             };
+            assert_eq!(title, "Closing the shop");
             assert_eq!(steps, ["1. Lock the back door", "2. Count the till"]);
+            let line = text.lines().find(|line| line.starts_with("plan ")).unwrap();
+            let read = Command::read(line);
+            assert!(
+                matches!(&read, Some(Ok(Command::Plan { title, .. })) if title == "title"),
+                "{line}"
+            );
         }
     }
 
@@ -266,6 +282,7 @@ mod tests {
             ("Dardo menu", Part::Menu),
             ("Dardo news", Part::News),
             ("Dardo list", Part::ToDo),
+            ("Dardo steps", Part::Steps),
         ];
         for how in [Reaches::Live, Reaches::AsRequest] {
             let text = instructions(Platform::Macos, how);
@@ -275,6 +292,15 @@ mod tests {
             }
             assert!(text.contains("\nreport\n") && text.contains(" write report alone. "));
             assert!(!instructions(Platform::Windows, how).contains("report"));
+        }
+    }
+
+    /// Their menu can be in another language, and there it is called something else.
+    #[test]
+    fn the_switch_in_the_menu_has_its_english_name_and_that_is_said() {
+        let named = format!("{:?} (that is its name in English)", ENGLISH.menu_box.works_behind);
+        for how in [Reaches::Live, Reaches::AsRequest] {
+            assert!(instructions(Platform::Macos, how).contains(&named), "{named}");
         }
     }
 
@@ -319,6 +345,35 @@ mod tests {
                 "{read:?}"
             );
             assert!(text.contains(" try another way as long as there is one."));
+        }
+    }
+
+    /// The browser may have filled in the password, and then they have nothing to type.
+    #[test]
+    fn a_page_to_sign_in_is_tried_before_anybody_is_asked() {
+        let after_what_is_black = |text: &str| {
+            let is_before = |line: &&str| !line.starts_with("- What is black in the screenshot ");
+            text.lines().skip_while(is_before).nth(1).unwrap().to_owned()
+        };
+        let planned = after_what_is_black(include_str!("../../planner/src/prompts/act.txt"));
+        for platform in [Platform::Macos, Platform::Windows, Platform::Linux] {
+            for how in [Reaches::Live, Reaches::AsRequest] {
+                let line = after_what_is_black(&instructions(platform, how));
+                assert!(line.starts_with("- At a page to sign in, "), "{line}");
+                let (first, then) = line.split_once(" Only when it asks for the password, ").unwrap();
+                assert!(first.contains(" ask nothing: click the button that signs in and end there, "));
+                let example = then.split_once(", write ").unwrap().1;
+                let example = example.split_once(", and until they have, ").unwrap().0;
+                let theirs = Command::Theirs {
+                    at: Some("110 60".into()),
+                    what: "Type your password and press enter".into(),
+                };
+                let read = Command::read(&example.replace("X Y", "110 60"));
+                assert_eq!(read, Some(Ok(theirs)), "{example}");
+                // There nobody can write "theirs", and the last word is another one.
+                let there = line.replace("DONE", "done").replace("write theirs X Y", "say");
+                assert_eq!(there, planned);
+            }
         }
     }
 
@@ -374,8 +429,8 @@ mod tests {
         assert_eq!(
             told,
             [
-                (12_349, 16_959_709_748_831_467_365),
-                (11_580, 13_839_703_414_112_312_031)
+                (16_326, 10_612_067_179_165_899_476),
+                (15_557, 7_622_465_958_242_853_852)
             ]
         );
     }

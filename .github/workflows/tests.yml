@@ -118,12 +118,12 @@ jobs:
             part: gate
             crates: >-
               -p dardo-gate -p dardo-text -p dardo-lines -p dardo-kernel -p dardo-protocol -p dardo-picture
-              -p dardo-http -p dardo-language -p dardo-readme
+              -p dardo-http -p dardo-language -p dardo-readme -p dardo-translate
           # They need almost the same crates of ours, and here each is built once.
           - system: Linux
             part: brain
             crates: >-
-              -p dardo-live -p dardo-realtime -p dardo-speech -p dardo-planner -p dardo-decide -p dardo-instant
+              -p dardo-live -p dardo-realtime -p dardo-repeat -p dardo-speech -p dardo-planner -p dardo-decide -p dardo-instant
               -p dardo-models -p dardo-data -p dardo-server -p dardo
           # What people get there has no engine for speech models in it, so its
           # brain is tried without one too.

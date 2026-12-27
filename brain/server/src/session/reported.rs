@@ -46,6 +46,11 @@ impl Reported {
         self.read(|state| state.frontmost_app.clone())
     }
 
+    /// They typed or clicked just now, as far as the app says.
+    pub fn acts(&self) -> bool {
+        self.read(|state| state.acts) == Some(true)
+    }
+
     /// The keys and buttons that are down, as the app names them.
     pub fn held(&self) -> Vec<String> {
         self.read(|state| Some(state.held.clone())).unwrap_or_default()
@@ -72,12 +77,13 @@ impl Reported {
     }
 
     /// For the prompt. The focus is app text for the safety gate only, and
-    /// the consent is none of the model's business.
+    /// the consent is none of the model's business, nor what their hands do.
     pub fn hint(&self) -> Option<String> {
         let state = self.read(|state| {
             Some(ClientState {
                 ax_focus: None,
                 drive_consent: None,
+                acts: None,
                 ..state.clone()
             })
         })?;
@@ -97,6 +103,7 @@ fn element(focus: AxFocus, app: Option<String>) -> Option<Arc<Element>> {
         title: Some(focus.title),
         dialog: focus.context,
         takes_text: focus.takes_text,
+        hidden: focus.hidden,
         app,
         ..AxElement::default()
     };

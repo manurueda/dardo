@@ -93,8 +93,8 @@ moment when Dardo says that it is done, the median.
   for that click, and the two orders have not been measured again.
 - The same orders in Spanish, once each, all came out right in 0.4 to 17.6 s, without
   those two.
-- The two films at the top of the README are tries of the second and the fourth line:
-  1.5 and 1.7 s, and 1.4 and 2.1 s on the Spanish page.
+- The two recordings with a clock in the README are tries of the second and the fourth
+  line: 1.5 and 1.7 s, and 1.4 and 2.1 s on the Spanish page.
 
 ## Small orders, beside Glide
 
@@ -227,8 +227,9 @@ recordings through both, one after the other, on a Mac with other work to do:
 | Parakeet v3 | 44 ms (96) | 69 ms (171) | 1,115 MB | 1,323 MB |
 
 **Two languages.** Cohere's model has to be told which language it hears. Dardo
-lets it write in each language of your Mac and keeps the text it is surest of. Wrong
-words when it is told one, when it finds out by itself, and with both:
+lets it write in each language of your Mac, and in that of its windows if you chose
+another, and keeps the text it is surest of. Wrong words when it is told one, when it
+finds out by itself, and with both:
 
 | | Spanish | English | By itself | Both |
 |---|---:|---:|---:|---:|

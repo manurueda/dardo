@@ -16,12 +16,10 @@
   <a href="#install"><img src="https://img.shields.io/badge/notarized-by%20Apple-555" alt="{{badge.apple}}"></a>
   <a href="{root}ARCHITECTURE.md"><img src="https://img.shields.io/badge/written%20in-Rust-555" alt="{{badge.rust}}"></a>
   <a href="{root}LICENSE"><img src="https://img.shields.io/github/license/manurueda/dardo?label=licence&color=555" alt="{{badge.licence}}"></a>
+  <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
 
-<p align="center">
-  {{film message 410}} {{film cart 410}}
-  <br><sub>{{top.clock}}</sub>
-</p>
+https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 {{what.text}}
 
@@ -43,6 +41,8 @@
 <tr><td>{{say.find.2}}</td><td>{{say.find.2.does}}</td></tr>
 <tr><td rowspan="2">📋 <b>{{say.long}}</b></td><td>{{say.long.1}}</td><td>{{say.long.1.does}}</td></tr>
 <tr><td>{{say.long.2}}</td><td>{{say.long.2.does}}</td></tr>
+<tr><td rowspan="2">🔁 <b>{{say.again}}</b></td><td>{{say.again.1}}</td><td>{{say.again.1.does}}</td></tr>
+<tr><td>{{say.again.2}}</td><td>{{say.again.2.does}}</td></tr>
 <tr><td rowspan="2">📌 <b>{{say.keep}}</b></td><td>{{say.keep.1}}</td><td>{{say.keep.1.does}}</td></tr>
 <tr><td>{{say.keep.2}}</td><td>{{say.keep.2.does}}</td></tr>
 <tr><td>💳 <b>{{say.pay}}</b></td><td>{{say.pay.1}}</td><td>{{say.pay.1.does}}</td></tr>
@@ -56,7 +56,7 @@
 
 <div align="center">
 
-{{picture list 830}}
+{{moving list 830}}
 
 {{list.text}}
 
@@ -133,13 +133,18 @@
 
 {{inside.more}}
 
-<a id="speed"></a>
-
 ## {{speed.title}}
+
+<p align="center">
+  {{film message 410}} {{film cart 410}}
+  <br><sub>{{speed.clock}}</sub>
+</p>
 
 <p align="center">{{picture speed 830}}</p>
 
 {{speed.text}}
+
+<a id="jobs"></a>
 
 ### {{jobs.title}}
 

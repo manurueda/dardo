@@ -68,6 +68,8 @@ pub struct Ran {
     pub stayed_behind: bool,
     /// What an `open` was to open was open already, and is in front now.
     pub was_open: bool,
+    /// What a list says since the line picked something in its menu.
+    pub chosen: Option<String>,
 }
 
 pub trait Hands {
@@ -109,7 +111,8 @@ pub trait Hands {
 
     /// Whether this was pressed to pay already, and nobody knows what came of it. The model
     /// looks before it presses it again, and is told so once. Without this, it was not.
-    fn may_be_paid_by<'a>(&'a self, _button: &'a Element) -> LocalBoxFuture<'a, bool> {
+    /// `pays`: money may go out by it now.
+    fn may_be_paid_by<'a>(&'a self, _button: &'a Element, _pays: bool) -> LocalBoxFuture<'a, bool> {
         Box::pin(ready(false))
     }
 
@@ -117,6 +120,12 @@ pub trait Hands {
     /// can have brought another chat. What does not say itself who reads it can be of
     /// somebody else. Without this, the model has looked.
     fn unseen_chat_of(&self) -> Option<String> {
+        None
+    }
+
+    /// The user is saying something. It ends when it is known what, or that it was nothing, and
+    /// after a while in any case. `None`: they are not. Without this, nobody hears them.
+    fn they_talk(&self) -> Option<LocalBoxFuture<'_, ()>> {
         None
     }
 

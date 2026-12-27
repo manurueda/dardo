@@ -1,9 +1,12 @@
 //! Fills the page in. `{{name}}` is a text of the language. `{{picture NAME
 //! WIDTH}}` is a picture in both looks, and the text `NAME.shows`, or else its
-//! title, is what it says to who cannot see it. `{{film NAME WIDTH}}` is a picture
-//! that moves, with the one that it ends with for who wants no motion.
-//! `{{languages}}` are the links to the other languages. In a text, `{root}` is the
-//! way to the root.
+//! title, is what it says to who cannot see it. `{{moving NAME WIDTH}}` is one that
+//! moves, and stands still for who wants no motion. `{{film NAME WIDTH}}` is a recording,
+//! the same in both looks, and stands still on its last picture for them. `{{languages}}`
+//! are the links to the other languages. In a text, `{root}` is the way to the root, and
+//! `{windows}` in how many languages the windows of Dardo are.
+
+use dardo_language::Written;
 
 use crate::place;
 use crate::texts::Texts;
@@ -20,14 +23,16 @@ pub fn fill(page: &str, language: &str, texts: &Texts, all: &[(&str, Texts)]) ->
         filled += before;
         filled += &match what.split(' ').collect::<Vec<_>>()[..] {
             ["languages"] => links(language, all, root),
-            ["picture", name, width] => picture(name, width, language, texts)?,
+            ["picture", name, width] => picture(name, width, language, texts, false)?,
+            ["moving", name, width] => picture(name, width, language, texts, true)?,
             ["film", name, width] => film(name, width, language, texts)?,
             [key] => texts.get(key)?.to_owned(),
             _ => return Err(format!("what is {what}?")),
         };
         rest = after;
     }
-    Ok((filled + rest).replace("{root}", root))
+    let windows = Written::all().count().to_string();
+    Ok((filled + rest).replace("{root}", root).replace("{windows}", &windows))
 }
 
 fn links(language: &str, all: &[(&str, Texts)], root: &str) -> String {
@@ -38,14 +43,24 @@ fn links(language: &str, all: &[(&str, Texts)], root: &str) -> String {
     all.iter().map(link).collect::<Vec<_>>().join(" &nbsp; ")
 }
 
-fn picture(name: &str, width: &str, language: &str, texts: &Texts) -> Result<String, String> {
+fn picture(name: &str, width: &str, language: &str, texts: &Texts, moves: bool) -> Result<String, String> {
     let (shows, file) = (
         in_words(name, texts)?,
         format!("{{root}}assets/readme/{language}/{name}"),
     );
+    let dark = "prefers-color-scheme: dark";
+    // The first one that is right counts.
+    let still = match moves {
+        true => format!(
+            "<source media=\"(prefers-reduced-motion: reduce) and ({dark})\" srcset=\"{file}-dark.webp\">\
+             <source media=\"(prefers-reduced-motion: reduce)\" srcset=\"{file}-light.webp\">"
+        ),
+        false => String::new(),
+    };
+    let which = if moves { "-moves" } else { "" };
     Ok(format!(
-        "<picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"{file}-dark.webp\">\
-         <img src=\"{file}-light.webp\" alt=\"{shows}\" width=\"{width}\"></picture>"
+        "<picture>{still}<source media=\"({dark})\" srcset=\"{file}-dark{which}.webp\">\
+         <img src=\"{file}-light{which}.webp\" alt=\"{shows}\" width=\"{width}\"></picture>"
     ))
 }
 
@@ -97,11 +112,39 @@ mod tests {
     }
 
     #[test]
+    fn the_languages_of_the_windows_are_counted() {
+        let english = Texts::read("# English\n\n## windows\nIn {windows} languages").unwrap();
+        let all = [("en", english)];
+        let page = fill("{{windows}}.", "en", &all[0].1, &all).unwrap();
+        assert_eq!(page, format!("In {} languages.", Written::all().count()));
+    }
+
+    #[test]
     fn a_picture_has_both_looks_and_its_title_in_words() {
         assert_eq!(
             filled("{{picture pay 830}}", 1).unwrap(),
             "<picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"../../assets/readme/es/pay-dark.webp\">\
              <img src=\"../../assets/readme/es/pay-light.webp\" alt=\"No paga\" width=\"830\"></picture>"
+        );
+    }
+
+    #[test]
+    fn one_that_moves_stands_still_for_who_wants_no_motion() {
+        let one =
+            |media: &str, file: &str| format!("<source media=\"{media}\" srcset=\"assets/readme/en/{file}.webp\">");
+        let still = "(prefers-reduced-motion: reduce)";
+        let dark = "(prefers-color-scheme: dark)";
+        let all = [
+            one(&format!("{still} and {dark}"), "pay-dark"),
+            one(still, "pay-light"),
+            one(dark, "pay-dark-moves"),
+        ];
+        assert_eq!(
+            filled("{{moving pay 830}}", 0).unwrap(),
+            format!(
+                "<picture>{}<img src=\"assets/readme/en/pay-light-moves.webp\" alt=\"It never pays\" width=\"830\"></picture>",
+                all.concat()
+            )
         );
     }
 

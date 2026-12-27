@@ -90,6 +90,9 @@ pub struct SessionCreate {
     /// they said that they want to sign in.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub signs_in: Option<bool>,
+    /// They want to see how much of their plan is used. Absent: nobody looks.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub limits: Option<bool>,
 }
 
 /// What the user has changed since. What is under way goes on, and what is not
@@ -108,6 +111,8 @@ pub struct SessionUpdate {
     pub pays: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub signs_in: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub limits: Option<bool>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
@@ -197,6 +202,18 @@ pub struct AxFocus {
     pub takes_text: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub after_cmd: Option<String>,
+    /// As in `AxElement`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hidden: Option<Hidden>,
+}
+
+/// Whether something is in a field of which nobody is told what: the number of a
+/// card, its date or its code, or a code that was sent to the user.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum Hidden {
+    Filled,
+    Empty,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
@@ -221,6 +238,9 @@ pub struct ClientState {
     /// its first words. `None`: nothing, or the client cannot tell.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub app_asks: Option<String>,
+    /// The user typed, clicked or scrolled a moment ago.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub acts: Option<bool>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]
@@ -297,6 +317,13 @@ pub struct AxElement {
     /// people call it by this one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub first_text: Option<String>,
+    /// With it there is no `value`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hidden: Option<Hidden>,
+    /// Of a field that takes a text: a web page has it, and can call it what it
+    /// likes. `None`: none has it, or the client cannot tell.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub in_page: Option<bool>,
     pub x: i64,
     pub y: i64,
     pub w: i64,
@@ -328,6 +355,9 @@ pub struct AxResult {
     /// The app sees that it was read.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub read: Option<bool>,
+    /// What `looks` asked for: a JPEG, in base64.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub picture: Option<String>,
 }
 
 /// Why a program in a terminal has not read what was sent to it.
@@ -385,6 +415,7 @@ pub enum ClientEvent {
     SessionUpdate(SessionUpdate),
     InputTextAppend(InputTextAppend),
     InputAudioEnd(InputAudioEnd),
+    InputGoOn,
     CommandResults(CommandResults),
     InputNack(InputNack),
     TaskActivate(TaskAction),
@@ -399,6 +430,7 @@ pub enum ClientEvent {
     AxElements(AxElements),
     MemorySet(MemorySet),
     RecordSet(RecordSet),
+    RepeatChange(RepeatChange),
     DrawEvent(DrawEvent),
 }
 
@@ -423,6 +455,7 @@ impl ClientEvent {
             ev::SESSION_UPDATE => ClientEvent::SessionUpdate(d(kind, data)?),
             ev::INPUT_TEXT_APPEND => ClientEvent::InputTextAppend(d(kind, data)?),
             ev::INPUT_AUDIO_END => ClientEvent::InputAudioEnd(d(kind, data)?),
+            ev::INPUT_GO_ON => d::<Empty>(kind, data).map(|_| ClientEvent::InputGoOn)?,
             ev::COMMAND_RESULTS => ClientEvent::CommandResults(d(kind, data)?),
             ev::INPUT_NACK => ClientEvent::InputNack(d(kind, data)?),
             ev::TASK_ACTIVATE => ClientEvent::TaskActivate(d(kind, data)?),
@@ -437,6 +470,7 @@ impl ClientEvent {
             ev::AX_ELEMENTS => ClientEvent::AxElements(d(kind, data)?),
             ev::MEMORY_SET => ClientEvent::MemorySet(d(kind, data)?),
             ev::RECORD_SET => ClientEvent::RecordSet(d(kind, data)?),
+            ev::REPEAT_CHANGE => ClientEvent::RepeatChange(d(kind, data)?),
             ev::DRAW_EVENT => ClientEvent::DrawEvent(d(kind, data)?),
             other if BRAIN_TO_CLIENT.contains(&other) => return Err(format!("{other} goes brain to client")),
             other => return Err(format!("unknown event {other}")),
@@ -450,6 +484,7 @@ impl ClientEvent {
             ClientEvent::SessionUpdate(_) => ev::SESSION_UPDATE,
             ClientEvent::InputTextAppend(_) => ev::INPUT_TEXT_APPEND,
             ClientEvent::InputAudioEnd(_) => ev::INPUT_AUDIO_END,
+            ClientEvent::InputGoOn => ev::INPUT_GO_ON,
             ClientEvent::CommandResults(_) => ev::COMMAND_RESULTS,
             ClientEvent::InputNack(_) => ev::INPUT_NACK,
             ClientEvent::TaskActivate(_) => ev::TASK_ACTIVATE,
@@ -464,6 +499,7 @@ impl ClientEvent {
             ClientEvent::AxElements(_) => ev::AX_ELEMENTS,
             ClientEvent::MemorySet(_) => ev::MEMORY_SET,
             ClientEvent::RecordSet(_) => ev::RECORD_SET,
+            ClientEvent::RepeatChange(_) => ev::REPEAT_CHANGE,
             ClientEvent::DrawEvent(_) => ev::DRAW_EVENT,
         }
     }
@@ -564,6 +600,9 @@ pub const SEEN_AT_ONCE: usize = 12;
 /// part leaves it while the work goes on.
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq, Eq)]
 pub struct PlanUpdated {
+    /// What all of it is about, in a few words for the user: "Closing the shop". Empty: nobody has said it.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub title: String,
     /// A step of a written procedure has its number before its words, which [`numbered`] tells apart. Another one has the
     /// number of its place among those that are not `added`.
     pub steps: Vec<String>,
@@ -580,9 +619,18 @@ pub struct PlanUpdated {
     /// Those that did not work, and what was tried.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub failed: Vec<StepWhy>,
+    /// Those that are a message, and who gets it. The user has said yes to them, and one that is over is still here.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub to: Vec<StepTo>,
     /// The next one waits for a word of the user.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub waits: bool,
+}
+
+/// The user has said that they want to see all of it, or no longer. Whoever works goes on meanwhile.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PlanShow {
+    pub open: bool,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq, Eq)]
@@ -592,6 +640,14 @@ pub struct StepWhy {
     /// In a few words for the user. Empty: nobody has said it.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub why: String,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+pub struct StepTo {
+    /// Its place, from 0.
+    pub step: usize,
+    /// Who gets it, as the list calls them.
+    pub name: String,
 }
 
 /// How far a step is.
@@ -703,6 +759,26 @@ pub struct Tokens {
     /// here knows the prices of those models.
     #[serde(default)]
     pub unpriced: u64,
+}
+
+/// How much is used of the plan that the model runs on.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Default)]
+pub struct Limits {
+    /// When that was so, in seconds since 1970.
+    pub at: f64,
+    /// Those that hold for this model. None: there is no such plan.
+    pub all: Vec<Limit>,
+}
+
+/// So much can be used until it begins anew.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq)]
+pub struct Limit {
+    /// How long it lasts: 5, or the 168 of a week.
+    pub hours: u32,
+    /// How much of it is used. At 100 the model answers no more.
+    pub percent: u32,
+    /// When it begins anew, in seconds since 1970.
+    pub until: f64,
 }
 
 /// Something that the user asked for goes on. It comes again when its words
@@ -851,6 +927,106 @@ pub enum Paid {
     /// It was pressed, and nobody can tell what came of that.
     #[serde(rename = "unknown")]
     Unknown,
+}
+
+/// All that Dardo does again and again for the user, the next one first. It comes as a whole, at the start and
+/// each time that something of it changes, but not while only the time goes on.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Default)]
+pub struct RepeatsNow {
+    pub all: Vec<Repeat>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub struct Repeat {
+    pub id: String,
+    /// In a few words, in the language of the user: "See whether Ada has written".
+    pub what: String,
+    /// The same in a word or two, for where there is little room: "Looking". `None`: say it by its `kind`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub short: Option<String>,
+    pub kind: RepeatKind,
+    /// In seconds.
+    pub every: u32,
+    /// When it is due, in seconds since 1970.
+    pub next: f64,
+    pub state: RepeatState,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub until: Option<RepeatUntil>,
+    /// The app that it is about, by its name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub app: Option<String>,
+    /// What it saw there last, when that is a number or a word or two: "97 %".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seen: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum RepeatKind {
+    /// It looks whether something is so.
+    Looks,
+    /// It does something.
+    Does,
+    /// It tells them something.
+    Tells,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum RepeatState {
+    Waits,
+    /// It looks, or does it, just now.
+    Busy,
+    /// Its time has come, and something is in the way: they type or speak, the screen is locked, there is no internet.
+    Held,
+}
+
+/// When it ends by itself. Without one it goes on until they stop it.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum RepeatUntil {
+    /// Once that is so: "Ada has written".
+    Is(String),
+    /// In seconds since 1970.
+    At(f64),
+    /// So many times more.
+    Times(u32),
+}
+
+/// What it looked for is so, or what it was to say, or why it goes on no more. The app shows it until they have seen it.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+pub struct RepeatFound {
+    pub id: String,
+    /// "Ada has written".
+    pub what: String,
+    /// Where they can see it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub app: Option<String>,
+    /// It goes on, and says so anew the next time.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub again: bool,
+    /// This is why they do not get what they wait for. What it has found before is still theirs to read.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub trouble: bool,
+}
+
+/// The user changed one of them with the mouse.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub struct RepeatChange {
+    pub id: String,
+    pub to: RepeatTo,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum RepeatTo {
+    /// Do it now, and count from here.
+    Now,
+    Stop,
+    /// In seconds.
+    Every(u32),
+    /// `None`: until they stop it.
+    Until(Option<RepeatUntil>),
 }
 
 /// One brain envelope as JSON text: brain frames always carry id, session and ts.

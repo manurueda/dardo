@@ -67,8 +67,8 @@ async fn a_line_says_that_what_it_opened_stays_behind() {
     assert!(log.iter().all(Ended::ran));
     let told = log[0].to_string();
     assert!(told.starts_with("open \"Notes\" (ok, but it stays behind"), "{told}");
-    let menu = "turns \"Work behind my windows\" off in the menu";
-    assert!(told.contains(menu) && told.contains("tell them that once"), "{told}");
+    let menu = "turns off, in the menu of Dardo, that it works behind their windows: tell them that once";
+    assert!(told.contains(menu), "{told}");
     assert_eq!(log[1].to_string(), "press return (ok)");
 }
 
@@ -83,6 +83,21 @@ async fn a_line_says_that_what_it_opens_was_open_already() {
         [
             "open \"https://example.com/plan\" (ok, it was open already and is in front)",
             "open \"Notes\" (ok)"
+        ]
+    );
+}
+
+/// The box looked empty, and it picked again.
+#[tokio::test(start_paused = true)]
+async fn a_line_says_what_the_list_says_after_it() {
+    let world = World::new(settings());
+    world.hands.chosen.set(Some("Send \"news\""));
+    let log = on(&world, &["click 40 60", "click 40 60"]).await;
+    assert_eq!(
+        log,
+        [
+            "click 40 60 (ok, and the list says \"Send \\\"news\\\"\" now, whatever the picture shows)",
+            "click 40 60 (ok)"
         ]
     );
 }
@@ -157,6 +172,28 @@ async fn a_no_from_the_user_stops_everything_after_it() {
     assert!(log[0].starts_with("click 10 55 (denied: "), "{log:?}");
     assert_eq!(*world.user.asked.borrow(), ["Send it?"]);
     assert_eq!(*world.hands.calls.borrow(), ["withdraw click 10 55"]);
+}
+
+/// Right after their own "No" they read that a step had not worked.
+#[tokio::test(start_paused = true)]
+async fn a_run_that_they_said_no_to_stops_for_that_reason() {
+    for (asks, line, why) in [
+        (Asks::First, "press cmd+q", " (not confirmed)"),
+        (Asks::Announces, "press cmd+q", " (stopped by the user)"),
+        // The gate says it by itself, and asks nobody.
+        (Asks::First, "type \"sudo ls\"", "command failed or denied"),
+    ] {
+        let world = World {
+            asks,
+            ..World::new(settings())
+        };
+        world.user.says_no.set(true);
+        let (runner, lines) = (world.runner(), [line.to_owned()]);
+        let log = LocalSet::new().run_until(runner.act(&lines)).await.unwrap();
+        assert!(log[0].denied(), "{log:?}");
+        let stopped = runner.halt.stopped().unwrap();
+        assert!(stopped.ends_with(why), "{line}: {stopped}");
+    }
 }
 
 #[tokio::test(start_paused = true)]
@@ -374,8 +411,39 @@ async fn what_does_not_say_who_gets_it_waits_until_the_model_has_looked() {
         assert_eq!(world.hands.ran().len(), if waits { 0 } else { 2 }, "{line} in {name}");
         let news = runner.story.take_news().concat();
         assert_eq!(news.contains("this is for \"Ana\""), waits, "{news}");
+        let or_none = "If \"Ana\" is to get none, write skip with its number and why first.";
+        assert_eq!(news.contains(or_none), waits, "{news}");
         assert_eq!(runner.halt.stopped(), None, "it may go on from there");
         assert!(world.user.asked.borrow().is_empty(), "nobody is asked about it");
+    }
+}
+
+/// They can be saying that this one gets none. Whatever sends none of those messages goes on.
+#[tokio::test(start_paused = true)]
+async fn a_message_of_their_list_waits_while_they_talk() {
+    const TALK: Duration = Duration::from_secs(3);
+    let message = "Type a message to Ana";
+    for (line, name, is_on_it, talk, waits) in [
+        ("press return", message, true, Some(TALK), true),
+        ("press return", message, true, None, false),
+        ("press return", message, false, Some(TALK), false),
+        ("type \"At seven.\"", message, true, Some(TALK), false),
+        ("press return", "Type to search", true, Some(TALK), false),
+    ] {
+        let world = World::new(settings());
+        let asked_for = AskedFor::in_words("tell each of them").with_a_list(is_on_it);
+        world.user.asked_for.replace(asked_for);
+        world.hands.they_talk.set(talk);
+        world.hands.keys.replace(Some(element("AXTextArea", name).into()));
+        let start = Instant::now();
+        let log = on(&world, &[line]).await;
+        assert!(log[0].contains("(ok"), "{log:?}");
+        let waited = if waits { TALK } else { Duration::ZERO };
+        assert_eq!(
+            start.elapsed(),
+            waited + LINE_TAKES,
+            "{line} in {name}, {is_on_it}, {talk:?}"
+        );
     }
 }
 
@@ -1019,6 +1087,7 @@ async fn nothing_acts_on_a_screen_from_before_a_hold() {
         "press escape",
         "open \"Terminal\"",
         "tab \"notes\"",
+        "press cmd+l",
         "answer \"Close it\"",
     ];
     let log = on(&world, &ways_out).await;
@@ -1054,6 +1123,10 @@ async fn what_is_about_nothing_on_the_screen_needs_no_frame_at_all() {
         let refused = LocalSet::new().run_until(unseen(blind).runner().act(&lines)).await;
         assert_eq!(refused.unwrap_err(), why);
     }
+    // Dardo was started at a page that the app does not show.
+    let world = unseen(false);
+    world.hold.report(Some("a password field".into()));
+    assert_eq!(on(&world, &["open \"Notes\""]).await, ["open \"Notes\" (ok)"]);
 }
 
 #[tokio::test(start_paused = true)]

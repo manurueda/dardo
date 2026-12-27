@@ -88,6 +88,8 @@ pub struct FakeHands {
     pub stays_behind: Cell<bool>,
     /// What the next line is to open is open already.
     pub is_open: Cell<bool>,
+    /// What the list says in whose menu the next line picks something.
+    pub chosen: Cell<Option<&'static str>>,
     /// What a click anywhere would press.
     pub there: RefCell<Option<Arc<Element>>>,
     /// The one command in its menus.
@@ -106,6 +108,8 @@ pub struct FakeHands {
     pub may_be_paid: Cell<bool>,
     /// Whose message is next, when nobody has seen that their chat is there.
     pub unseen: Cell<Option<&'static str>>,
+    /// How long the user goes on saying something.
+    pub they_talk: Cell<Option<Duration>>,
     /// What it was asked, in order: `run click 1 1`, `withdraw click 1 1`.
     pub calls: RefCell<Vec<String>>,
     /// The lines that had to empty their field.
@@ -175,12 +179,16 @@ impl Hands for FakeHands {
         self.has_theirs.take().map(str::to_owned)
     }
 
-    fn may_be_paid_by<'a>(&'a self, _: &'a Element) -> LocalBoxFuture<'a, bool> {
+    fn may_be_paid_by<'a>(&'a self, _: &'a Element, _: bool) -> LocalBoxFuture<'a, bool> {
         Box::pin(ready(self.may_be_paid.take()))
     }
 
     fn unseen_chat_of(&self) -> Option<String> {
         self.unseen.get().map(str::to_owned)
+    }
+
+    fn they_talk(&self) -> Option<LocalBoxFuture<'_, ()>> {
+        Some(Box::pin(sleep(self.they_talk.get()?)))
     }
 
     fn run<'a>(&'a self, line: Line<'a>) -> LocalBoxFuture<'a, Result<Ran, String>> {
@@ -206,6 +214,7 @@ impl Hands for FakeHands {
                 opened: None,
                 stayed_behind: self.stays_behind.take(),
                 was_open: self.is_open.take(),
+                chosen: self.chosen.take().map(str::to_owned),
             })
         })
     }
@@ -283,6 +292,7 @@ impl World {
                 reacts: Cell::new(true),
                 stays_behind: Cell::default(),
                 is_open: Cell::default(),
+                chosen: Cell::default(),
                 there: RefCell::default(),
                 command: RefCell::default(),
                 keys: RefCell::default(),
@@ -292,6 +302,7 @@ impl World {
                 has_theirs: Cell::default(),
                 may_be_paid: Cell::default(),
                 unseen: Cell::default(),
+                they_talk: Cell::default(),
                 calls: RefCell::default(),
                 sent: RefCell::default(),
                 paid: RefCell::default(),

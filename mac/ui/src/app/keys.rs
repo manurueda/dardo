@@ -9,6 +9,7 @@ use super::App;
 use crate::host::Told;
 use crate::own::ESC;
 use crate::shortcuts::{self, Key};
+use crate::shown::Shown;
 
 /// The places of the keys that move through a menu, as macOS numbers them.
 const RETURN: u16 = 36;
@@ -45,7 +46,7 @@ impl App {
                     app.talks.set(is_down);
                     app.wish(Wish::Talk(is_down));
                 }
-                Key::Open if is_down => app.toggle(),
+                Key::Open if is_down => app.toggle(Shown::Box),
                 Key::Stop if is_down => app.wish(Wish::Stop),
                 Key::Open | Key::Stop => {}
             }
@@ -70,15 +71,15 @@ impl App {
         if is_modifier || !keys.modifiers.is_empty() {
             return false;
         }
-        let menu_box = &self.windows.menu_box;
-        match event.keyCode() {
+        let Some(open) = self.windows.open_box() else {
             // It keeps what a window asks about. Return is no yes to it.
-            ESC if !menu_box.is_open() => return self.cancel(),
-            _ if !menu_box.is_open() => return false,
-            ESC => menu_box.close(),
-            DOWN => menu_box.step(1),
-            UP => menu_box.step(-1),
-            RETURN => return menu_box.press(),
+            return event.keyCode() == ESC && self.cancel();
+        };
+        match event.keyCode() {
+            ESC => open.close(),
+            DOWN => open.step(1),
+            UP => open.step(-1),
+            RETURN => return open.press(),
             _ => return false,
         }
         true

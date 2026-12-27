@@ -17,8 +17,8 @@ use crate::hold::Hold;
 use crate::jpeg;
 use crate::pace::Pace;
 use crate::pixels::{Area, Cover, Painted};
-use crate::secrets::{Found, Looker, Scope, Secrets};
-use crate::seen::{Seen, Shot};
+use crate::secrets::{Found, Learned, Looker, Scope, Secrets};
+use crate::seen::{Lost, Seen, Shot};
 
 /// A picture leaves at least this often: that nothing changed is news too.
 const HEARTBEAT: Duration = Duration::from_secs(1);
@@ -146,7 +146,7 @@ impl<C: Camera, L: Looker> Watcher<C, L> {
     }
 
     /// Nothing came until then.
-    fn wake(&mut self, now: Instant) -> Result<(), End> {
+    pub fn wake(&mut self, now: Instant) -> Result<(), End> {
         match now < self.next {
             // For the windows alone, which takes no picture.
             true => self.follow(now).map(drop),
@@ -157,7 +157,8 @@ impl<C: Camera, L: Looker> Watcher<C, L> {
     fn look(&mut self, now: Instant) -> Result<(), End> {
         self.next = now + HEARTBEAT;
         if !self.aim.is_set() {
-            return self.begin(now);
+            self.begin(now)?;
+            return self.look_ahead(now);
         }
         if let Some((pixels, at)) = self.waits.take()
             && self.consider(&pixels, at, now)?
@@ -179,17 +180,26 @@ impl<C: Camera, L: Looker> Watcher<C, L> {
         Ok(())
     }
 
+    /// The first picture takes a moment, and the apps in it can be looked through meanwhile.
+    fn look_ahead(&mut self, now: Instant) -> Result<(), End> {
+        if let Some(target) = self.follow(now)? {
+            let front = self.scope_of(&target).app();
+            self.secrets.look_through(front, &target.others, now, &mut self.looker);
+        }
+        Ok(())
+    }
+
     fn begin(&mut self, now: Instant) -> Result<(), End> {
         self.next = now + SOON;
         match self.aim.find(now)? {
             Start::App(app, process) => self.audience.tell(Seen::Bound(app, process)),
             Start::Screen => Ok(()),
             Start::Nothing if now < self.gives_up => Ok(()),
-            Start::Nothing => Err(End::lost("Show the shared app's window", true)),
+            Start::Nothing => Err(End::lost(Lost::NoWindow, true)),
         }
     }
 
-    fn take(&mut self, event: Event<C::Pixels>, now: Instant) -> Result<(), End> {
+    pub fn take(&mut self, event: Event<C::Pixels>, now: Instant) -> Result<(), End> {
         match event {
             Event::Picture { pixels, at, is_new } => {
                 let waited = self.waits.is_some();
@@ -216,8 +226,12 @@ impl<C: Camera, L: Looker> Watcher<C, L> {
             }
             Event::Snapshot { .. } => {}
             Event::Found(found, at) => {
-                let is_good_news = self.secrets.learn(found, at);
-                if is_good_news && self.hold.is_some() && self.asked.is_none() {
+                let is_wanted = match self.secrets.learn(found, at) {
+                    Learned::Nothing => false,
+                    Learned::CanLeave => self.hold.is_some(),
+                    Learned::HidesMore => true,
+                };
+                if is_wanted && self.asked.is_none() {
                     self.next = now;
                 }
             }
@@ -253,7 +267,7 @@ impl<C: Camera, L: Looker> Watcher<C, L> {
         match self.aim.follow(now)? {
             Aimed::At(target) => {
                 self.unread = unread;
-                return Ok(Some(target));
+                return Ok(Some(*target));
             }
             Aimed::Later => return Ok(None),
             Aimed::Soon => self.next = now + SOON,
@@ -263,17 +277,24 @@ impl<C: Camera, L: Looker> Watcher<C, L> {
         Ok(None)
     }
 
-    /// The password fields to hide in a picture that was `taken` then. `None`:
-    /// it cannot leave.
-    fn secrets_in(&mut self, target: &Target, taken: Instant, now: Instant) -> Result<Option<Vec<Rect>>, End> {
-        let scope = match target.app {
+    fn scope_of(&self, target: &Target) -> Scope {
+        match target.app {
             Some(app) => Scope::App(app.pid),
             None => Scope::Screen {
                 front: self.desk.active().map(|active| active.pid),
             },
-        };
-        match self.secrets.verdict(scope, taken, now, &mut self.looker) {
-            Ok(secrets) => Ok(Some(secrets)),
+        }
+    }
+
+    /// What to hide in a picture that was `taken` then: password fields and their
+    /// like, and apps as a whole. `None`: it cannot leave.
+    fn secrets_in(&mut self, target: &Target, taken: Instant, now: Instant) -> Result<Option<Vec<Rect>>, End> {
+        let scope = self.scope_of(target);
+        match self
+            .secrets
+            .verdict(scope, &target.others, taken, now, &mut self.looker)
+        {
+            Ok(secrets) => Ok(Some(secrets.into_iter().chain(target.closed.iter().copied()).collect())),
             Err(why) => self.hold_back(why, now).map(|()| None),
         }
     }
@@ -313,6 +334,9 @@ impl<C: Camera, L: Looker> Watcher<C, L> {
             return self.cannot_read(now).map(|()| false);
         };
         (self.hold, self.unread) = (None, None);
+        if let Some(changed) = changed {
+            self.secrets.changed(changed.on_screen(view.mapping));
+        }
         let Some(jpeg) = jpeg else {
             return Ok(true);
         };

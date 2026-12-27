@@ -23,6 +23,7 @@ impl App {
 
     fn want(&mut self, request: Request) {
         self.try_again();
+        self.glance.is_over();
         self.wants.request = Some(request);
         if self.asks(false) {
             self.mention(&Notice::line(self.shown().notices.first_see));

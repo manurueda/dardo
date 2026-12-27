@@ -10,7 +10,7 @@ use std::thread;
 use std::time::Duration;
 
 use dardo_console::plan::Mapping;
-use dardo_console::privacy::AxNode;
+use dardo_console::privacy::{AxNode, DIALOG_NODES};
 use windows::Win32::Foundation::POINT;
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
 use windows::Win32::UI::Accessibility::{
@@ -30,8 +30,8 @@ const CALL_WITHIN: u32 = 150;
 /// How far out from an element the desktop is looked for: a page has many groups
 /// in each other. What is further out may be a dialog that nobody saw.
 const DEPTH: usize = 100;
-/// Elements of a dialog that are read for what it asks.
-const PARTS: usize = 80;
+/// Elements of a dialog that are read for what it asks. With the last one its text says that there is more.
+const PARTS: usize = DIALOG_NODES + 1;
 
 #[derive(Clone, Copy)]
 pub(super) enum Question {

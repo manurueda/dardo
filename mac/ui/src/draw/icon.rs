@@ -5,12 +5,12 @@ use block2::RcBlock;
 use dardo_stage::dart;
 use objc2::rc::Retained;
 use objc2_app_kit::{
-    NSAffineTransformNSAppKitAdditions, NSBezierPath, NSColor, NSGraphicsContext, NSImage, NSLineCapStyle,
-    NSLineJoinStyle,
+    NSAffineTransformNSAppKitAdditions, NSBezierPath, NSGraphicsContext, NSImage, NSLineCapStyle, NSLineJoinStyle,
 };
 use objc2_foundation::{NSAffineTransform, NSPoint, NSRect, NSSize};
 
-use super::symbols::symbol;
+use super::look::INK;
+use super::symbols::{put, symbol};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Sign {
@@ -29,7 +29,7 @@ pub enum Sign {
 }
 
 /// As large as the others there.
-const SIDE: f64 = 18.0;
+pub const SIDE: f64 = 18.0;
 /// The square of the dart, and where it has less room.
 const LARGE: NSRect = area(1.0, 1.0, 16.0);
 const SMALL: NSRect = area(-0.1, 5.2, 12.0);
@@ -44,24 +44,7 @@ const FAINT: f64 = 0.4;
 
 pub fn icon(sign: Sign) -> Retained<NSImage> {
     let draw = RcBlock::new(move |_: NSRect| {
-        let share = if sign == Sign::Off { FAINT } else { 1.0 };
-        NSColor::blackColor().colorWithAlphaComponent(share).set();
-        match sign {
-            Sign::Ready | Sign::Off => outline(&body(LARGE)),
-            Sign::Hears => body(LARGE).fill(),
-            Sign::Works => {
-                body(LARGE).fill();
-                way().stroke();
-            }
-            Sign::Waits => {
-                body(LARGE).fill();
-                dot().fill();
-            }
-            Sign::Offline => {
-                body(SMALL).fill();
-                no_internet();
-            }
-        }
+        draw(sign, NSPoint::ZERO);
         true.into()
     });
     let image = NSImage::imageWithSize_flipped_drawingHandler(NSSize::new(SIDE, SIDE), true, &draw);
@@ -69,11 +52,38 @@ pub fn icon(sign: Sign) -> Retained<NSImage> {
     image
 }
 
+/// `at`: its upper left corner.
+pub fn draw(sign: Sign, at: NSPoint) {
+    NSGraphicsContext::saveGraphicsState_class();
+    let there = NSAffineTransform::transform();
+    there.translateXBy_yBy(at.x, at.y);
+    there.concat();
+    let share = if sign == Sign::Off { FAINT } else { 1.0 };
+    INK.faded(share).color().set();
+    match sign {
+        Sign::Ready | Sign::Off => outline(&body(LARGE)),
+        Sign::Hears => body(LARGE).fill(),
+        Sign::Works => {
+            body(LARGE).fill();
+            way().stroke();
+        }
+        Sign::Waits => {
+            body(LARGE).fill();
+            dot().fill();
+        }
+        Sign::Offline => {
+            body(SMALL).fill();
+            no_internet();
+        }
+    }
+    NSGraphicsContext::restoreGraphicsState_class();
+}
+
 const fn area(x: f64, y: f64, side: f64) -> NSRect {
     NSRect::new(NSPoint::new(x, y), NSSize::new(side, side))
 }
 
-fn body(square: NSRect) -> Retained<NSBezierPath> {
+pub fn body(square: NSRect) -> Retained<NSBezierPath> {
     let place = NSAffineTransform::transform();
     place.translateXBy_yBy(square.origin.x, square.origin.y);
     place.scaleBy(square.size.width / dart::SIDE);
@@ -111,7 +121,7 @@ fn no_internet() {
     let (name, points) = NO_INTERNET;
     if let Some(sign) = symbol(name, points) {
         let size = sign.size();
-        sign.drawInRect(NSRect::new(NSPoint::new(SIDE - size.width, 0.0), size));
+        put(&sign, INK, NSRect::new(NSPoint::new(SIDE - size.width, 0.0), size));
     }
 }
 
