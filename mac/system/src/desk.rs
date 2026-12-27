@@ -249,10 +249,12 @@ mod tests {
         const NOTES: i32 = 10;
         const PLAYER: i32 = 11;
         let desk = FakeDesk::new();
-        let beside = Rect::new(500.0, 0.0, 500.0, 400.0);
-        for (id, area) in [(1, Rect::new(0.0, 0.0, 500.0, 400.0)), (2, beside)] {
-            desk.add_display(Display { id, area, scale: 1.0 });
-        }
+        let display = |id, x| Display {
+            id,
+            area: Rect::new(x, 0.0, 500.0, 400.0),
+            scale: 1.0,
+        };
+        desk.have_displays(&[display(1, 0.0), display(2, 500.0)]);
         desk.open_app(PLAYER, "Player", "org.example.player");
         desk.open_app(NOTES, "Notes", "org.example.notes");
         let there = || (&desk as &dyn Desk).display_in_front().map(|display| display.id);

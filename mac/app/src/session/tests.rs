@@ -709,11 +709,8 @@ async fn a_question_about_money_has_no_end() {
 /// Two displays, with the chat on the second one and the editor in front on the first.
 async fn with_two_displays(mode: Mode) -> World {
     let mut world = World::new(|settings| settings.mode = mode);
-    world.desk.add_display(Display {
-        id: 2,
-        area: BESIDE,
-        scale: 1.0,
-    });
+    let display = |id, area| Display { id, area, scale: 2.0 };
+    world.desk.have_displays(&[display(1, SCREEN), display(2, BESIDE)]);
     world.desk.open_window(2, CHAT, BESIDE);
     world.desk.open_window(3, EDITOR, SCREEN);
     world.seen().await;
