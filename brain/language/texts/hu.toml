@@ -1717,9 +1717,9 @@ new.every_so_often.first = "Nyitott csevegéssel"
 # en: Every 50 minutes, tell me to get up
 new.remind_me.says = "Every 50 minutes, tell me to get up"
 # en: Until you say “stop”
-new.remind_me.does = "Amíg nem mondja: „stop”"
+new.remind_me.does = "A „stop” szóig"
 # en: With anything you like
-new.remind_me.first = "Bármivel, amit szeretne"
+new.remind_me.first = "Bármivel, amit akar"
 # en: A ring in the menu bar shows when it is due: click it
 new.its_ring.does = "Egy gyűrű a menüsoron mutatja, mikor: kattintson rá"
 # en: Your Claude usage is now the number that /usage shows

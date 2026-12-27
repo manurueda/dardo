@@ -1714,7 +1714,7 @@ new.every_so_often.says = "Schau alle 10 Minuten, ob Ana schreibt"
 # en: Tells you once she has
 new.every_so_often.does = "Sagt dir Bescheid"
 # en: With her chat open
-new.every_so_often.first = "Mit ihrem Chat offen"
+new.every_so_often.first = "In ihrem Chat"
 # en: Every 50 minutes, tell me to get up
 new.remind_me.says = "Sag mir alle 50 Minuten: Steh auf"
 # en: Until you say “stop”

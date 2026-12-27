@@ -1750,13 +1750,13 @@ dated = "{number}, {date}"
 # en: Every 10 minutes, see if Ana wrote
 new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
 # en: Tells you once she has
-new.every_so_often.does = "Скажет, когда напишет"
+new.every_so_often.does = "И сообщит вам"
 # en: With her chat open
 new.every_so_often.first = "С открытым чатом"
 # en: Every 50 minutes, tell me to get up
 new.remind_me.says = "Every 50 minutes, tell me to get up"
 # en: Until you say “stop”
-new.remind_me.does = "Пока не скажете «stop»"
+new.remind_me.does = "До слова «stop»"
 # en: With anything you like
 new.remind_me.first = "С чем угодно"
 # en: A ring in the menu bar shows when it is due: click it

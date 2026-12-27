@@ -1729,11 +1729,11 @@ new.every_so_often.says = "Κάθε 10 λεπτά δες αν έγραψε η Ά
 # en: Tells you once she has
 new.every_so_often.does = "Σας το λέει τότε"
 # en: With her chat open
-new.every_so_often.first = "Με ανοιχτή συνομιλία"
+new.every_so_often.first = "Από τη συνομιλία"
 # en: Every 50 minutes, tell me to get up
 new.remind_me.says = "Κάθε 50 λεπτά πες μου να σηκωθώ"
 # en: Until you say “stop”
-new.remind_me.does = "Μέχρι να πείτε «σταμάτα»"
+new.remind_me.does = "Μέχρι το «σταμάτα»"
 # en: With anything you like
 new.remind_me.first = "Με ό,τι θέλετε"
 # en: A ring in the menu bar shows when it is due: click it

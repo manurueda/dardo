@@ -1756,7 +1756,7 @@ new.every_so_often.first = "З відкритим чатом"
 # en: Every 50 minutes, tell me to get up
 new.remind_me.says = "Every 50 minutes, tell me to get up"
 # en: Until you say “stop”
-new.remind_me.does = "Доки не скажете «stop»"
+new.remind_me.does = "До слова «stop»"
 # en: With anything you like
 new.remind_me.first = "З чим завгодно"
 # en: A ring in the menu bar shows when it is due: click it

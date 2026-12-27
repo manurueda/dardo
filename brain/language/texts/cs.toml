@@ -1756,7 +1756,7 @@ new.every_so_often.first = "S otevřeným chatem"
 # en: Every 50 minutes, tell me to get up
 new.remind_me.says = "Every 50 minutes, tell me to get up"
 # en: Until you say “stop”
-new.remind_me.does = "Dokud neřeknete „stop“"
+new.remind_me.does = "Než řeknete „stop“"
 # en: With anything you like
 new.remind_me.first = "S čímkoli chcete"
 # en: A ring in the menu bar shows when it is due: click it

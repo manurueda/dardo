@@ -1730,13 +1730,13 @@ new.every_so_often.says = "A cada 10 minutos vê se a Ana escreveu"
 # en: Tells you once she has
 new.every_so_often.does = "E avisa logo"
 # en: With her chat open
-new.every_so_often.first = "Com o chat aberto"
+new.every_so_often.first = "No chat dela"
 # en: Every 50 minutes, tell me to get up
 new.remind_me.says = "De 50 em 50 minutos manda-me levantar"
 # en: Until you say “stop”
 new.remind_me.does = "Até dizer “para”"
 # en: With anything you like
-new.remind_me.first = "Com o que quiser"
+new.remind_me.first = "Ou outra coisa"
 # en: A ring in the menu bar shows when it is due: click it
 new.its_ring.does = "Um anel na barra de menus mostra quando: clique nele"
 # en: Your Claude usage is now the number that /usage shows

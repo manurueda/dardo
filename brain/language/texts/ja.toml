@@ -1672,7 +1672,7 @@ new.every_so_often.says = "10分ごとにアナから返事が来たか見て"
 # en: Tells you once she has
 new.every_so_often.does = "来たら知らせます"
 # en: With her chat open
-new.every_so_often.first = "そのチャットを開いて"
+new.every_so_often.first = "チャットを開いて"
 # en: Every 50 minutes, tell me to get up
 new.remind_me.says = "50分ごとに立つように言って"
 # en: Until you say “stop”

@@ -1719,7 +1719,7 @@ new.remind_me.says = "Dis-moi toutes les 50 min de me lever"
 # en: Until you say “stop”
 new.remind_me.does = "Jusqu’à « stop »"
 # en: With anything you like
-new.remind_me.first = "Et ce que vous voulez"
+new.remind_me.first = "Ou autre chose"
 # en: A ring in the menu bar shows when it is due: click it
 new.its_ring.does = "Un anneau dans la barre des menus dit quand : cliquez dessus"
 # en: Your Claude usage is now the number that /usage shows
