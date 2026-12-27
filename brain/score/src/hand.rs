@@ -18,6 +18,13 @@ const FROM_THEM: &str = "[user]\n";
 /// What Dardo says itself, and what the last lines have come to: `history.rs` and `mind.rs` there.
 const NOTE: &str = "[Dardo note] ";
 const CAME: &str = "[what came of your commands]";
+/// Nobody has tried that line: the screen was another one by then, or it was not clear that it is the right one, and
+/// now Claude sees it. So it writes it again, with all that stood behind it. They are in `reply.rs` and `tools.rs`
+/// there, and in `refusal.rs` of `brain/planner`.
+const SEES_IT_NOW: [&str; 2] = ["(not run: the screen changed after that screenshot", "(refused: "];
+const BEHIND_IT: &str = "(not run: the one before it did not finish";
+/// So often in one order, and then it gives up.
+const TRIES: usize = 5;
 /// They only begin to talk, and it is to look at the screen.
 pub const ONLY_LOOKS: &str = "What they say comes next. Reply with exactly: .";
 
@@ -85,6 +92,12 @@ pub struct Hand {
     wrote: Vec<Line>,
     /// All that is done and has not gone back.
     done: Vec<Line>,
+    /// What it has to write once more: nobody tried it, or read it.
+    again: Vec<Line>,
+    /// The words at the end of its last answer.
+    end: Option<Line>,
+    /// So often it has written something again.
+    tries: usize,
 }
 
 struct Step {
@@ -116,11 +129,12 @@ impl Hand {
         }
         // An answer that was taken back has no results, and nobody will ever ask for them.
         let mut wrote = take(&mut self.wrote);
+        let unread = take(&mut self.now);
         let (mut said, mut notes, mut without_it) = (String::new(), vec![], vec![]);
         for message in question.split("\n\n") {
             let message = message.strip_prefix(FROM_THEM).unwrap_or(message);
             if let Some(came) = message.strip_prefix(CAME) {
-                self.hears_what_came(take(&mut wrote), came);
+                self.hears_what_came(take(&mut wrote), came, &unread);
             } else if let Some(note) = message.strip_prefix(NOTE) {
                 let is_of_this = !self.heard.is_empty() || !those_in(&said, &order.say).is_empty();
                 match Note::read(note)? {
@@ -176,8 +190,14 @@ impl Hand {
             (lines, says) = (left, Some(words.unwrap_or_default()));
         }
 
+        let takes_back = |n: &usize| order.does[*n].iter().any(|line| line == INSTEAD);
+        let is_wanted = |line: &Line| line.of.is_none_or(|(step, _)| self.steps[step].words.is_some());
+        let mut again = take(&mut self.again);
+        again.retain(|line| is_wanted(line) && !lines.contains(line) && !new.iter().any(takes_back));
         match says {
             Some(says) => {
+                again.retain(|line| !line.text.starts_with(DONE));
+                lines.splice(..0, again);
                 lines.extend(Some(says).filter(|says| !says.is_empty()).map(Line::plain));
                 let answers = lines.split(|line| line.text == LOOKS);
                 let answers = answers.filter(|lines| !lines.is_empty());
@@ -185,7 +205,8 @@ impl Hand {
                 self.now = self.rest.pop_front().unwrap_or_default();
             }
             // Nobody reads what it says then, and what is left comes after that.
-            None if question.trim_end().ends_with(ONLY_LOOKS) => self.now.clear(),
+            None if question.trim_end().ends_with(ONLY_LOOKS) => self.again = again,
+            None if !again.is_empty() => self.now = again.into(),
             None => self.now = self.rest.pop_front().unwrap_or_default(),
         }
         if let Some(first) = first {
@@ -197,6 +218,7 @@ impl Hand {
         if self.now.is_empty() {
             self.now.push_back(Line::plain(DONE.into()));
         }
+        self.end = self.now.back().filter(|line| line.text.starts_with(DONE)).cloned();
         Ok(self.now.iter().map(|line| line.text.clone()).collect())
     }
 
@@ -206,8 +228,10 @@ impl Hand {
         self.wrote.extend(line.filter(|line| is_command(&line.text)));
     }
 
-    /// `came`: a line for each of the commands that it `wrote`, in their order: `press tab (ok)`.
-    fn hears_what_came(&mut self, wrote: Vec<Line>, came: &str) {
+    /// `came`: a line for each of the commands that it `wrote`, in their order: `press tab (ok)`. `unread`: the lines
+    /// behind them.
+    fn hears_what_came(&mut self, wrote: Vec<Line>, came: &str, unread: &VecDeque<Line>) {
+        let mut again = vec![];
         let came = came.lines().filter(|line| !line.is_empty());
         for (line, came) in wrote.into_iter().zip(came) {
             if came.ends_with("(ok)") || came.contains("(ok) ") {
@@ -215,7 +239,18 @@ impl Hand {
                     self.steps[step].done = place + 1;
                 }
                 self.done.push(line);
+            } else if SEES_IT_NOW.iter().any(|why| came.contains(why)) || !again.is_empty() && came.contains(BEHIND_IT)
+            {
+                again.push(line);
             }
+        }
+        if !again.is_empty() && self.tries < TRIES {
+            self.tries += 1;
+            again.extend(unread.iter().cloned());
+            if unread.is_empty() {
+                again.extend(self.end.take());
+            }
+            self.again = again;
         }
     }
 

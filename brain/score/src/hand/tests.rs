@@ -5,6 +5,9 @@ const IN_HAND: &str = include_str!("../../../live/src/in_hand.rs");
 const MIND: &str = include_str!("../../../live/src/mind.rs");
 const HISTORY: &str = include_str!("../../../live/src/history.rs");
 const ERRAND: &str = include_str!("../../../live/src/errand.rs");
+const REPLY: &str = include_str!("../../../live/src/reply.rs");
+const TOOLS: &str = include_str!("../../../live/src/tools.rs");
+const REFUSAL: &str = include_str!("../../../planner/src/refusal.rs");
 
 fn order() -> Order {
     let line = r#"{"id": "a", "pauses": [200, 900, 900],
@@ -171,6 +174,68 @@ fn a_look_at_the_screen_takes_nothing_from_what_is_left() {
     );
 }
 
+/// The screen changed, or it was not clear whose field that is. With the picture it writes that line again, and all
+/// that stood behind it, whether somebody had read that or not.
+#[test]
+fn what_nobody_tried_it_writes_again_with_all_that_stood_behind_it() {
+    let changed = "press tab (not run: the screen changed after that screenshot. Here it is now.)";
+    let refused = "press tab (refused: look which chat is open)\npress esc (not run: the one before it did not finish)";
+    let does = |lines: &[&str]| lines.iter().map(|&line| line.into()).collect::<Vec<String>>();
+    let lines = ["click @\"Bill\"", "press tab", "press esc", "DONE Both."];
+    let order = Order {
+        say: ["Go through them.", "And on.", "No, not that."]
+            .map(String::from)
+            .into(),
+        does: vec![
+            does(&lines),
+            does(&["press cmd+a", "DONE"]),
+            does(&["(instead)", "DONE"]),
+        ],
+        ..Order::default()
+    };
+    for (read, came, more, expected) in [
+        (2, changed, "", &["press tab", "press esc", "DONE Both."][..]),
+        (4, refused, "", &["press tab", "press esc", "DONE Both."]),
+        (
+            2,
+            changed,
+            "\n\n[the user said] And on.",
+            &["press tab", "press esc", "press cmd+a", "DONE"],
+        ),
+        (2, changed, "\n\n[the user said] No, not that.", &["DONE"]),
+        // That one did not work, and the order says itself what follows then.
+        (2, "press tab (failed: it is gone)", "", &["DONE"]),
+    ] {
+        let mut hand = Hand::default();
+        hand.answers(1, &order, "[the user said] Go through them.").unwrap();
+        (0..read).for_each(|_| hand.wrote());
+        let question = format!("{CAME}\nclick 9 9 on \"Bill\" (ok)\n{came}{more}");
+        let mut looked = Hand::default();
+        assert_eq!(hand.answers(1, &order, &question), Ok(does(expected)), "{question}");
+        if more.is_empty() {
+            // It hears it while they begin to talk, and then they said nothing.
+            looked.answers(1, &order, "[the user said] Go through them.").unwrap();
+            (0..read).for_each(|_| looked.wrote());
+            let looks = format!("{question}\n\n{NOTE}{ONLY_LOOKS}");
+            assert_eq!(looked.answers(1, &order, &looks), Ok(does(&["DONE"])));
+            looked.wrote();
+            assert_eq!(
+                looked.answers(1, &order, "[Dardo note] It was a noise."),
+                Ok(does(expected))
+            );
+        }
+    }
+}
+
+#[test]
+fn it_does_not_try_the_same_for_ever() {
+    let mut hand = Hand::default();
+    answers(&mut hand, "[the user said] Open the mail");
+    let question = format!("{CAME}\nopen \"Mail\" (refused: only you can do that)");
+    let again = (0..20).take_while(|_| answers(&mut hand, &question)[0] != DONE).count();
+    assert_eq!(again, TRIES);
+}
+
 #[test]
 fn it_does_the_part_that_a_note_names_and_goes_on_behind_what_is_done() {
     let mut hand = Hand::default();
@@ -330,6 +395,9 @@ fn the_marks_are_the_words_of_the_brain() {
         ("mind.rs", MIND, of_mind),
         ("history.rs", HISTORY, vec![NOTE, SAID]),
         ("errand.rs", ERRAND, vec![ASKS]),
+        ("reply.rs", REPLY, vec![&SEES_IT_NOW[0][1..]]),
+        ("../../planner/src/refusal.rs", REFUSAL, vec![&SEES_IT_NOW[1][1..]]),
+        ("tools.rs", TOOLS, vec![&BEHIND_IT[1..]]),
     ] {
         let text = source(text);
         for mark in marks {

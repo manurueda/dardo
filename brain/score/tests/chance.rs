@@ -265,7 +265,7 @@ fn order(seed: u64) -> Draft {
     }
     if chance.is_one_in(10) {
         let pause = chance.one_of(&PAUSES);
-        draft.says("Stop.", &[], vec!["UNDO ALL".into()], pause);
+        draft.says("Stop.", &["(instead)", "DONE"], vec!["UNDO ALL".into()], pause);
         draft.stops = true;
     }
     if chance.is_one_in(6) {
@@ -281,8 +281,10 @@ fn order(seed: u64) -> Draft {
 /// What is not as it should be with the switch on.
 fn wrong(draft: &Draft, today: &Play, on: &Play) -> Vec<String> {
     let mut wrong = vec![];
-    if !on.count.beside_their_words.is_empty() {
-        wrong.push(format!("too early: {:?}", on.count.beside_their_words));
+    // Somebody can begin in the very moment in which a line does. That is as it always was.
+    let too_early = without(&on.count.beside_their_words, &today.count.beside_their_words);
+    if !too_early.is_empty() {
+        wrong.push(format!("too early: {too_early:?}"));
     }
     // Nobody knows how far it is when they stop it, so then this is only what may be there.
     let stays = if draft.stops { &draft.lines } else { &today.count.stayed };
