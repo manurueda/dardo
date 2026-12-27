@@ -13,7 +13,7 @@ use dardo_text::text::prefix;
 
 use crate::asked_for::AskedFor;
 use crate::effect::{Effect, Effects};
-use crate::fields::{is_item, is_password, only_helps_to_write, return_may_send, signs_in, takes_text};
+use crate::fields::{by_letters, is_item, is_password, only_helps_to_write, return_may_send, signs_in, takes_text};
 use crate::keys::is_delete_key;
 use crate::misread::Meant;
 use crate::person;
@@ -149,7 +149,7 @@ fn risky_target<'a>(cmd: &Command, element: &'a Arc<Element>, asked: &AskedFor) 
     if by_name.is_empty() {
         why += &format!(" in dialog {}", quote(prefix(&element.dialog, 80)));
     }
-    let does = &by_name | &by_dialog;
+    let does = by_letters(cmd, element, &by_name | &by_dialog);
     (!does.is_empty()).then_some(Asks {
         why,
         does,
