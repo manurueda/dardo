@@ -1096,8 +1096,8 @@ not_so = "Timpul a expirat și nu s-a întâmplat: {what}"
 not_there = "Nu se vede pe ecran: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Aștepta acordul dumneavoastră: {what}"
-# en: Your Claude plan is used up, so what repeats waits until there is more
-used_up = "Planul dumneavoastră Claude s-a epuizat, iar ce se repetă așteaptă reînnoirea"
+# en: Waiting: your Claude plan is used up
+used_up = "În așteptare: planul Claude s-a epuizat"
 # en: Stopped: {what}
 stopped = "M-am oprit: {what}"
 # en: See it

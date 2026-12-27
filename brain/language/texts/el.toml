@@ -1097,8 +1097,8 @@ not_so = "Ο χρόνος τελείωσε και δεν συνέβη: {what}"
 not_there = "Δεν φαίνεται στην οθόνη: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Περίμενε το ναι σας: {what}"
-# en: Your Claude plan is used up, so what repeats waits until there is more
-used_up = "Το όριο του Claude εξαντλήθηκε: ό,τι επαναλαμβάνεται περιμένει να ανανεωθεί"
+# en: Waiting: your Claude plan is used up
+used_up = "Αναμονή: εξαντλήθηκε το όριο Claude"
 # en: Stopped: {what}
 stopped = "Διακόπηκε: {what}"
 # en: See it

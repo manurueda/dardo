@@ -1082,8 +1082,8 @@ not_so = "Tiden er ute, og det har ikke skjedd: {what}"
 not_there = "Vises ikke på skjermen: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Ventet på ditt ja: {what}"
-# en: Your Claude plan is used up, so what repeats waits until there is more
-used_up = "Claude-kvoten din er brukt opp, så det som gjentas, venter til den fornyes"
+# en: Waiting: your Claude plan is used up
+used_up = "Venter: Claude-kvoten din er brukt opp"
 # en: Stopped: {what}
 stopped = "Stoppet: {what}"
 # en: See it

@@ -1064,8 +1064,8 @@ not_so = "Đã hết giờ mà vẫn chưa xảy ra: {what}"
 not_there = "Không thấy trên màn hình: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Đã chờ bạn đồng ý: {what}"
-# en: Your Claude plan is used up, so what repeats waits until there is more
-used_up = "Gói Claude của bạn đã dùng hết, nên việc lặp lại sẽ chờ đến khi có thêm"
+# en: Waiting: your Claude plan is used up
+used_up = "Đang chờ: gói Claude của bạn đã hết"
 # en: Stopped: {what}
 stopped = "Đã dừng: {what}"
 # en: See it

@@ -1105,8 +1105,8 @@ not_so = "Se acabó el tiempo y no ha pasado: {what}"
 not_there = "No se ve en la pantalla: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Esperaba tu sí: {what}"
-# en: Your Claude plan is used up, so what repeats waits until there is more
-used_up = "Tu plan de Claude está agotado: lo que se repite espera a que haya más"
+# en: Waiting: your Claude plan is used up
+used_up = "En espera: tu plan de Claude se agotó"
 # en: Stopped: {what}
 stopped = "Lo dejo: {what}"
 

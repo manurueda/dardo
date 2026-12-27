@@ -1064,8 +1064,8 @@ not_so = "시간이 다 됐지만 그렇게 되지 않았어요: {what}"
 not_there = "화면에 보이지 않아요: {what}"
 # en: It waited for your yes: {what}
 no_yes = "확인을 기다리다 끝났어요: {what}"
-# en: Your Claude plan is used up, so what repeats waits until there is more
-used_up = "Claude 요금제를 다 썼어요. 반복하는 일은 다시 쓸 수 있을 때까지 기다려요"
+# en: Waiting: your Claude plan is used up
+used_up = "기다리는 중: Claude 요금제를 다 썼어요"
 # en: Stopped: {what}
 stopped = "중단했어요: {what}"
 # en: See it

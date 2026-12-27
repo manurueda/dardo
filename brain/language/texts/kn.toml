@@ -1082,8 +1082,8 @@ not_so = "ಸಮಯ ಮುಗಿದಿದೆ, ಅದು ಆಗಲಿಲ್ಲ: {
 not_there = "ಇದು ಸ್ಕ್ರೀನ್ ಮೇಲೆ ಕಾಣುತ್ತಿಲ್ಲ: {what}"
 # en: It waited for your yes: {what}
 no_yes = "ಇದು ನಿಮ್ಮ ಒಪ್ಪಿಗೆಗಾಗಿ ಕಾಯುತ್ತಿತ್ತು: {what}"
-# en: Your Claude plan is used up, so what repeats waits until there is more
-used_up = "ನಿಮ್ಮ Claude ಪ್ಲಾನ್ ಮುಗಿದಿದೆ, ಆದ್ದರಿಂದ ಪದೇ ಪದೇ ನಡೆಯುವುದು ಕಾಯುತ್ತಿದೆ"
+# en: Waiting: your Claude plan is used up
+used_up = "ಕಾಯುತ್ತಿದೆ: ನಿಮ್ಮ Claude ಪ್ಲಾನ್ ಮುಗಿದಿದೆ"
 # en: Stopped: {what}
 stopped = "ನಿಲ್ಲಿಸಲಾಗಿದೆ: {what}"
 # en: See it

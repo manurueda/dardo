@@ -124,7 +124,7 @@ fn no_more() -> DecideError {
     DecideError::Malformed("You've hit your limit".into())
 }
 
-const USED_UP: &str = "Your Claude plan is used up, so what repeats waits until there is more";
+const USED_UP: &str = "Waiting: your Claude plan is used up";
 
 /// "At 99 %, change the account": it is most wanted when there is nearly no more.
 #[tokio::test(flavor = "local", start_paused = true)]
@@ -143,11 +143,11 @@ async fn a_look_waits_for_the_plan_and_does_not_end() {
     wish(&world, "repeat r_1 now").unwrap();
     pass(5).await;
     assert_eq!(found(&world), [USED_UP, USED_UP]);
-    // They have taken another account.
+    // They have taken another account, and it looks as often as ever.
     world.place.config.limits.forget();
     world.services.decider.error.take();
     answers(&world, SHOWN);
-    pass(5).await;
+    pass(60).await;
     assert_eq!(found(&world).pop().unwrap(), "Ada has written");
 }
 
@@ -193,30 +193,28 @@ async fn a_job_waits_until_the_plan_begins_anew() {
     assert_eq!(told(&world).as_array().unwrap().len(), 1, "it goes on");
 }
 
-/// They have taken another account, anywhere on this computer.
+/// They have taken another account, anywhere on this computer. Somebody says so, or a model has answered them.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_job_goes_on_once_somebody_knows_that_there_is_more() {
-    let no_more = || Reply::from(ModelError::new(Cause::Other, "You've hit your limit"));
-    let model = ScriptedModel::new([no_more(), no_more(), "done \"It is new\"".into()]);
-    let world = World::new(json!({"capabilities": ["repeats"]}), model.clone());
-    on_the_plan(&world, &model);
-    world.services.record.keep(true);
-    let _shown = world.place.config.limits.follow();
-    used(&world, 100, 7200.0);
-    wish(&world, "every 60 do \"Reload the page\"").unwrap();
-    pass(600).await;
-    assert_eq!(world.orders().len(), 1);
-    used(&world, 20, 7200.0);
-    pass(5).await;
-    assert_eq!(world.orders().len(), 2);
-    // There was none, and now a model has answered whoever asked it.
-    used(&world, 100, 7200.0);
-    pass(600).await;
-    assert_eq!(world.orders().len(), 2);
-    world.place.config.limits.answers(true);
-    pass(5).await;
-    assert_eq!(world.orders().len(), 3);
-    assert_eq!(found(&world), [USED_UP]);
+    for is_told in [true, false] {
+        let no_more = Reply::from(ModelError::new(Cause::Other, "You've hit your limit"));
+        let model = ScriptedModel::new([no_more, "done \"It is new\"".into()]);
+        let world = World::new(json!({"capabilities": ["repeats"]}), model.clone());
+        on_the_plan(&world, &model);
+        world.services.record.keep(true);
+        let _shown = world.place.config.limits.follow();
+        used(&world, 100, 7200.0);
+        wish(&world, "every 60 do \"Reload the page\"").unwrap();
+        pass(1200).await;
+        assert_eq!(world.orders().len(), 1);
+        match is_told {
+            true => used(&world, 20, 7200.0),
+            false => world.place.config.limits.answers(true),
+        }
+        pass(5).await;
+        assert_eq!(world.orders().len(), 2, "{is_told}");
+        assert_eq!(found(&world), [USED_UP]);
+    }
 }
 
 /// 99.1 % is 100 for people, and whoever pays for more than the plan goes on after it. A turn that comes to nothing for a

@@ -1081,8 +1081,8 @@ not_so = "Letelt az idő, és nem történt meg: {what}"
 not_there = "Nem látszik a képernyőn: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Az Ön igenjére várt: {what}"
-# en: Your Claude plan is used up, so what repeats waits until there is more
-used_up = "Elfogyott a Claude-kerete, ezért ami ismétlődik, vár, amíg megújul"
+# en: Waiting: your Claude plan is used up
+used_up = "Várakozik: elfogyott a Claude-kerete"
 # en: Stopped: {what}
 stopped = "Leállítva: {what}"
 # en: See it

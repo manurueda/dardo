@@ -1064,8 +1064,8 @@ not_so = "Masa tamat dan ia tidak berlaku: {what}"
 not_there = "Tidak kelihatan pada skrin: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Menunggu persetujuan anda: {what}"
-# en: Your Claude plan is used up, so what repeats waits until there is more
-used_up = "Pelan Claude anda habis, jadi yang berulang menunggu sehingga ada lagi"
+# en: Waiting: your Claude plan is used up
+used_up = "Menunggu: pelan Claude anda habis"
 # en: Stopped: {what}
 stopped = "Dihentikan: {what}"
 # en: See it

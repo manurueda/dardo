@@ -1096,8 +1096,8 @@ not_so = "Час вийшов, а цього не сталося: {what}"
 not_there = "На екрані цього не видно: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Чекало на вашу згоду: {what}"
-# en: Your Claude plan is used up, so what repeats waits until there is more
-used_up = "Ваш ліміт Claude вичерпано, і повтори чекають на його оновлення"
+# en: Waiting: your Claude plan is used up
+used_up = "Очікування: ліміт Claude вичерпано"
 # en: Stopped: {what}
 stopped = "Зупинено: {what}"
 # en: See it
