@@ -7,17 +7,19 @@
 //! DARDO_WORDS to words of your own, DARDO_SHORTCUTS to what you say for
 //! something else and DARDO_APPS to the names of apps, with a comma between
 //! them, and DARDO_OPEN to those of tabs and windows, one a line.
-//! DARDO_ASKED=1: a line waits for a yes.
+//! DARDO_ASKED=1: a line waits for a yes. DARDO_LIVE=1: the microphone is always open, and a
+//! word that may have been nobody comes as "(? Yeah.)".
 
 use std::error::Error;
+use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::time::Instant;
 
 use dardo_http::Http;
-use dardo_kernel::Config;
 use dardo_kernel::config::{Env, SpokenShortcut, SpokenShortcuts, Words};
-use dardo_speech::make;
+use dardo_kernel::{Config, Recognizer};
+use dardo_speech::{OnDevice, find, make};
 use tokio::runtime;
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -45,7 +47,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         env,
         ..Config::default()
     };
-    let speech = make(&spec, &config, &Http::new())?;
+    let speech: Rc<dyn Recognizer> = match config.env.get("DARDO_LIVE") {
+        Some(_) => Rc::new(OnDevice::new(find(&spec)?, &config)),
+        None => make(&spec, &config, &Http::new())?,
+    };
     let thread = runtime::Builder::new_current_thread().enable_all().build()?;
     let start = Instant::now();
     thread.block_on(speech.warm())?;

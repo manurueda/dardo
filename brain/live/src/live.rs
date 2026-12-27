@@ -13,7 +13,7 @@ use dardo_kernel::online::Online;
 use dardo_kernel::phrases::Phrases;
 use dardo_kernel::speech::Samples;
 use dardo_kernel::{Conversation, Job, ModelError, Recognizer, SpeechError};
-use dardo_speech::{ends_with_para_dardo, is_cancel, is_murmur, is_mute, is_stop, may_be_for_dardo};
+use dardo_speech::{doubted, ends_with_para_dardo, is_cancel, is_murmur, is_mute, is_stop, may_be_for_dardo};
 use tokio::sync::SetOnce;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 use tokio::time::{Instant, sleep};
@@ -325,11 +325,8 @@ impl Talk {
 
     /// They may go on, but the model can already begin with what they said.
     fn they_pause(&mut self, said: Result<String, SpeechError>) -> Option<Task> {
-        let is_asked = self.user.asked.is_some() || self.mind.history.asks.is_some();
-        let said = said.map(|words| match is_noise(&words) && !is_asked {
-            true => String::new(),
-            false => words,
-        });
+        let (line, model) = (self.user.asked.is_some(), self.mind.history.asks.is_some());
+        let said = said.map(|words| counted(&words, line, model).to_owned());
         // A job asks. What the model asked itself comes first.
         let seen = self.user.asked.clone();
         let asks = self.desk.question();
@@ -602,7 +599,9 @@ impl Talk {
                     holds || user.asked.is_some()
                 }
                 Event::Heard(Heard::Paused(said)) => {
-                    let was_noise = holds && said.as_ref().is_ok_and(|words| is_noise(words));
+                    let was_noise = holds && said.as_ref().is_ok_and(|words| counted(words, false, false).is_empty());
+                    let said = said.clone();
+                    let said = said.map(|words| counted(&words, user.asked.is_some(), false).to_owned());
                     holds &= user.is_at_theirs();
                     let (line, now) = (user.asked.clone(), desk.question());
                     let is_answer = |words: &str| {
@@ -616,7 +615,7 @@ impl Talk {
                         let stops = is_stop(words) || is_cancel(words) || is_mute(words);
                         line.stays_or_goes(words) || still_waits && line.leaves_it(words) && !stops
                     };
-                    user.answers(said, is_answer) || was_noise
+                    user.answers(&said, is_answer) || was_noise
                 }
                 // It does already.
                 Event::GoOn(_) => true,
@@ -654,9 +653,15 @@ impl Talk {
     }
 }
 
-/// When nobody asked them anything, "mm-hmm" says no more than a cough.
-fn is_noise(words: &str) -> bool {
-    words.is_empty() || is_murmur(words)
+/// What counts of the words, when a `line` waits for them, or the `model` has asked them
+/// something. To nobody, "mm-hmm" says no more than a cough, and neither does a "yeah" that
+/// is in doubt. Nor does that one to a line, which waits for a yes that is sure.
+fn counted(words: &str, line: bool, model: bool) -> &str {
+    match doubted(words) {
+        Some(words) if model && !line => words,
+        None if model || line || !is_murmur(words) => words,
+        _ => "",
+    }
 }
 
 #[cfg(test)]
