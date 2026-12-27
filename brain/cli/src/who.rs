@@ -104,6 +104,8 @@ mod tests {
         let mut config = config(&[
             ("XAI_API_KEY", "xai-never-shown"),
             ("AZURE_OPENAI_API_KEY", "k-never-shown"),
+            // The one of their company, for a gateway of its own.
+            ("LLM_GATEWAY_API_KEY", "k-never-shown"),
             ("DARDO_CLAUDE_BIN", "/nowhere/claude"),
             ("DARDO_CODEX_BIN", "/nowhere/codex"),
         ]);
@@ -126,6 +128,7 @@ mod tests {
             ("chatgpt", "chatgpt ChatGPT not found"),
             ("xai", "* xai Grok key in $XAI_API_KEY"),
             ("openai", "openai OpenAI no key"),
+            ("llmgateway", "llmgateway LLM Gateway no key"),
             (
                 "azure",
                 "azure Microsoft Foundry key in $AZURE_OPENAI_API_KEY, no address",

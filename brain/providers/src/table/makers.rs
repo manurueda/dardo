@@ -1,8 +1,8 @@
 //! Those who make the models that they offer.
 
 use super::{
-    BY_ITSELF, CHAT, CLAUDE_KEEPS, KEEPS_BY_NAME, LOW, NONE, NONE_IF_HEEDED, NOT_ENABLED, PERHAPS, ROW, TEMPLATE, key,
-    key_in, low, off,
+    BY_ITSELF, CHAT, CLAUDE_KEEPS, KEEPS_BY_NAME, LOW, NONE, NONE_IF_HEEDED, NOT_ENABLED, PERHAPS, ROW, SAYS_NOBODY,
+    TEMPLATE, key, key_in, low, off,
 };
 use crate::provider::{At, Chat, Key, Picture, Provider, Speaks, Thinking};
 
@@ -250,7 +250,7 @@ pub const MAKERS: &[Provider] = &[
         name: "Meta",
         company: "Meta",
         at: At::Web("https://api.meta.ai/v1"),
-        key: key("meta", "Meta", &["MODEL_API_KEY"], "https://dev.meta.ai/"),
+        key: key("meta", "Meta", SAYS_NOBODY, "https://dev.meta.ai/"),
         thinking: META,
         speaks: Speaks::Chat(Chat {
             usage: false,

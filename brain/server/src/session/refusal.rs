@@ -79,7 +79,7 @@ pub fn is_scripted(spec: &str) -> bool {
 pub fn check_key(spec: &str, config: &Config) -> Result<(), Refusal> {
     match config.missing_key(spec) {
         // Of whoever nobody knows that is said when the model is made.
-        Some(missing) if missing.variable.is_some() => Err(Refusal::MissingKey(missing.trouble(config.choose_in))),
+        Some(missing) if missing.is_known => Err(Refusal::MissingKey(missing.trouble(config.choose_in))),
         _ => Ok(()),
     }
 }
@@ -121,6 +121,9 @@ mod tests {
             };
             assert_eq!(refused(&config), format!("OpenRouter needs a key. {to_do}"));
         }
+        // For this one the table names no variable.
+        let refusal = check_key("llmgateway:a/b", &config(&[])).unwrap_err();
+        assert_eq!(refusal.code(), "missing_key");
         let vault = MemoryVault::with(&[("openrouter", "k")]).locked("It is locked.");
         let config = Config {
             env: Env::default().with_vault(Arc::new(vault)),

@@ -163,6 +163,9 @@ mod tests {
             ]
         );
         assert_eq!(file, both("openai:gpt-6-luna"));
+        // There is no variable that says whose key it has.
+        let (said, _) = used("llmgateway", None, &[]).await;
+        assert_eq!(said.unwrap()[2], "It needs a key. Type dardo key llmgateway.");
         let (said, file) = used("Grok:grok-x", None, &[("XAI_API_KEY", "k")]).await;
         assert_eq!(said.unwrap()[2], "It is ready: key found in $XAI_API_KEY.");
         assert_eq!(file, both("xai:grok-x"));

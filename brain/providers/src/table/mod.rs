@@ -82,6 +82,10 @@ const OLLAMA_KEY: Option<Key> = key(
     "https://ollama.com/settings/keys",
 );
 
+/// For a key whose own pages call it by nobody's name, such as `LLM_GATEWAY_API_KEY`. Many a
+/// company calls the key of its own gateway so, and that one is not to go to a stranger.
+const SAYS_NOBODY: &[&str] = &[];
+
 const fn off(fields: &'static str) -> Thinking {
     Thinking { fields, thinks: false }
 }
@@ -129,7 +133,7 @@ const fn key_in(
 
 #[cfg(test)]
 mod tests {
-    use std::collections::{HashMap, HashSet};
+    use std::collections::{BTreeSet, HashMap, HashSet};
 
     use super::*;
     use crate::{BARRED, Program};
@@ -223,16 +227,62 @@ mod tests {
                 name.chars()
                     .all(|c| c.is_ascii_uppercase() || "0123456789_".contains(c))
             };
-            assert!(
-                !key.variables.is_empty() && key.variables.iter().all(is_variable),
-                "{}",
-                key.id
-            );
+            assert!(key.variables.iter().all(is_variable), "{}", key.id);
             match key.page {
                 Some(page) => assert!(page.starts_with("https://"), "{}", key.id),
                 None => assert!(provider.is_their_own(), "{}", key.id),
             }
         }
+    }
+
+    /// Otherwise it may be the key of somebody else, who has it there for a program of theirs.
+    /// Dardo would say that it has one, and send it to a stranger.
+    #[test]
+    fn a_variable_says_whose_key_it_has() {
+        // Nobody is known by these.
+        let of_many = [
+            "ai",
+            "api",
+            "cloud",
+            "gateway",
+            "inference",
+            "inferencenet",
+            "llm",
+            "llmgateway",
+            "ml",
+            "net",
+        ];
+        let known = [
+            ("AI_GATEWAY_API_KEY", "The tools of Vercel read it by this name."),
+            ("ARK_API_KEY", "Ark is what ByteDance calls its service, here ModelArk."),
+            (
+                "DASHSCOPE_API_KEY",
+                "DashScope is what Alibaba calls the service of Qwen.",
+            ),
+            ("HAI_API_KEY", "It is the H of H Company and its AI."),
+            ("SCW_SECRET_KEY", "The tools of Scaleway write their name so."),
+        ];
+        let words = |name: &str| {
+            let words = name.to_lowercase();
+            let words = words.split(|c: char| !c.is_ascii_alphanumeric());
+            let words = words.filter(|word| word.len() > 1 && !of_many.contains(word));
+            words.map(str::to_owned).collect::<Vec<_>>()
+        };
+        let says_nobody = |key: &Key| {
+            let rows = all().filter(|provider| provider.key.is_some_and(|other| other.id == key.id));
+            let names = rows.flat_map(|row| [&[row.id, row.name, row.company], row.also].concat());
+            let words: HashSet<String> = names.flat_map(words).collect();
+            let is_silent = |variable: &&&str| {
+                let plain = variable.to_lowercase().replace('_', "");
+                !words.iter().any(|word| plain.contains(&**word))
+            };
+            key.variables.iter().filter(is_silent).copied().collect::<Vec<_>>()
+        };
+        let silent: BTreeSet<&str> = all()
+            .filter_map(|provider| provider.key)
+            .flat_map(|key| says_nobody(&key))
+            .collect();
+        assert_eq!(silent, BTreeSet::from(known.map(|(variable, _why)| variable)));
     }
 
     #[test]

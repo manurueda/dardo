@@ -45,9 +45,10 @@ pub struct MissingKey {
     pub name: String,
     /// Whose it is, as people write it.
     pub of: String,
-    /// The variable that is read first. `None`: the settings name none for it, so
-    /// nobody knows them.
+    /// The variable that is read first, if there is one for it.
     pub variable: Option<String>,
+    /// The settings know whose it is. Nobody can save one of anybody else.
+    pub is_known: bool,
     /// It is saved, and this is why the system does not hand it out.
     pub kept: Option<NotOpen>,
 }
@@ -64,6 +65,7 @@ impl fmt::Display for MissingKey {
         write!(f, "no {of} API key")?;
         match &self.variable {
             Some(variable) => write!(f, " (dardo key {name}, or set {variable})"),
+            None if self.is_known => write!(f, " (dardo key {name})"),
             None => Ok(()),
         }
     }
@@ -110,10 +112,12 @@ impl Config {
             Some(Err(why)) => Some(why.clone()),
             None => None,
         };
+        let variables = self.key_envs.get(vendor);
         Err(MissingKey {
             name: vendor.into(),
             of: whose_key(vendor).into(),
-            variable: self.key_envs.get(vendor).and_then(|names| names.first()).cloned(),
+            variable: variables.and_then(|names| names.first()).cloned(),
+            is_known: variables.is_some(),
             kept,
         })
     }
@@ -235,7 +239,9 @@ mod tests {
                 "moonshot",
                 "no Kimi API key (dardo key moonshot, or set MOONSHOT_API_KEY)",
             ),
-            // The settings name no variable for it, so there is none to set.
+            // Its own pages call the variable by nobody's name.
+            ("llmgateway", "no LLM Gateway API key (dardo key llmgateway)"),
+            // The settings do not know whose that is.
             ("someco", "no someco API key"),
         ] {
             assert_eq!(config.key_of(vendor).unwrap_err().to_string(), usual);

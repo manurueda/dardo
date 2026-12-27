@@ -1,8 +1,8 @@
 //! Those who run or pass on the models of others.
 
 use super::{
-    BY_ITSELF, CHAT, CLAUDE_KEEPS, KEEPS_BY_NAME, LOW, NONE, NOT_ENABLED, PERHAPS, ROW, TEMPLATE, asked, key, key_in,
-    low, off,
+    BY_ITSELF, CHAT, CLAUDE_KEEPS, KEEPS_BY_NAME, LOW, NONE, NOT_ENABLED, PERHAPS, ROW, SAYS_NOBODY, TEMPLATE, asked,
+    key, key_in, low, off,
 };
 use crate::provider::{At, Chat, Keeps, Provider, Speaks, Thinking};
 
@@ -559,7 +559,7 @@ pub const HOSTS: &[Provider] = &[
         key: key(
             "digitalocean",
             "DigitalOcean",
-            &["MODEL_ACCESS_KEY"],
+            SAYS_NOBODY,
             "https://cloud.digitalocean.com/model-studio/manage-keys",
         ),
         thinking: NONE,
@@ -595,7 +595,7 @@ pub const HOSTS: &[Provider] = &[
         key: key(
             "coreweave",
             "CoreWeave",
-            &["FORGE_API_KEY"],
+            SAYS_NOBODY,
             "https://forge.coreweave.com/settings",
         ),
         thinking: TEMPLATE,
@@ -617,7 +617,7 @@ pub const HOSTS: &[Provider] = &[
         key: key(
             "inference-net",
             "Inference.net",
-            &["INFERENCE_API_KEY"],
+            SAYS_NOBODY,
             "https://inference.net/dashboard/api-keys",
         ),
         thinking: NONE,
@@ -909,7 +909,7 @@ pub const HOSTS: &[Provider] = &[
         key: key(
             "llmgateway",
             "LLM Gateway",
-            &["LLM_GATEWAY_API_KEY"],
+            SAYS_NOBODY,
             "https://llmgateway.io/dashboard",
         ),
         thinking: NONE,

@@ -351,11 +351,14 @@ mod tests {
                 ..Config::default()
             };
             // The second one as `[keys]` in the settings names it.
-            for variable in [key.variables[0], "MY_KEY"] {
-                config.key_envs.get_mut(key.id).unwrap().insert(0, variable.into());
+            for variable in [key.variables.first().copied(), Some("MY_KEY")] {
+                if let Some(name) = variable {
+                    config.key_envs.get_mut(key.id).unwrap().insert(0, name.into());
+                }
                 let model = make(&format!("{}:m", provider.id), &config, &Http::new()).unwrap();
                 let error = reply_to(&*model, "go", &[], &StreamTiming::start()).await.unwrap_err();
-                let why = format!("no {} API key (dardo key {}, or set {variable})", key.of, key.id);
+                let or_set = variable.map(|name| format!(", or set {name}")).unwrap_or_default();
+                let why = format!("no {} API key (dardo key {}{or_set})", key.of, key.id);
                 assert_eq!(error.to_string(), why);
             }
         }

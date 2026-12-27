@@ -6,7 +6,7 @@ use std::io;
 
 use dardo_http::Http;
 use dardo_kernel::Config;
-use dardo_kernel::config::{Env, KeyPlace, split_spec, whose_key};
+use dardo_kernel::config::{Env, KeyPlace, split_spec, user_file, whose_key};
 use dardo_kernel::redact;
 use dardo_kernel::vault::Vault;
 use dardo_models::offers::look_with;
@@ -47,14 +47,22 @@ fn done(args: Key, env: Env, types: impl FnOnce(&str) -> io::Result<Option<Strin
 
 /// Why no key can be saved here, and where it can go where that will not change soon.
 fn not_kept(whose: &Whose, why: &NotOpen, config: &Config) -> Failure {
-    let instead = match why {
-        NotOpen::NoKeyring | NotOpen::NoDesktop => whose.variable(config),
-        NotOpen::NoAnswer | NotOpen::Says(_) => None,
+    let name = &whose.name;
+    let instead = match (why, whose.variable(config)) {
+        // It opens again, and there the key is safer.
+        (NotOpen::NoAnswer | NotOpen::Says(_), _) => String::new(),
+        (NotOpen::NoKeyring | NotOpen::NoDesktop, Some(variable)) => {
+            format!(" Set {variable} in your environment instead.")
+        }
+        (NotOpen::NoKeyring | NotOpen::NoDesktop, None) => {
+            let file = user_file(&config.env);
+            format!(
+                " Name a variable that has it instead: {name} = \"NAME\" under [keys] in {}.",
+                file.display()
+            )
+        }
     };
-    Failure::Other(match instead {
-        Some(variable) => format!("{why} Set {variable} in your environment instead."),
-        None => why.to_string(),
-    })
+    Failure::Other(format!("{why}{instead}"))
 }
 
 fn typed_key(typed: &str) -> Result<&str, String> {
@@ -272,6 +280,7 @@ mod tests {
         let instead = "Set GROQ_API_KEY in your environment instead.";
         let no_desktop = "Nobody is signed in to a desktop here, and only that has a keyring.";
         let locked = NotOpen::Says("It is locked.".into());
+        let file = user_file(&Env::default());
         for (name, variables, why, said) in [
             (
                 "groq",
@@ -285,8 +294,15 @@ mod tests {
                 NotOpen::NoDesktop,
                 format!("{no_desktop} Set OPENAI_COMPATIBLE_API_KEY in your environment instead."),
             ),
-            ("groq", &[], NotOpen::NoDesktop, no_desktop.into()),
-            // It opens again, and then the key is safer there.
+            (
+                "llmgateway",
+                &[],
+                NotOpen::NoDesktop,
+                format!(
+                    "{no_desktop} Name a variable that has it instead: llmgateway = \"NAME\" under [keys] in {}.",
+                    file.display()
+                ),
+            ),
             ("groq", &["GROQ_API_KEY"], locked, "It is locked.".into()),
         ] {
             let mut config = Config::default();

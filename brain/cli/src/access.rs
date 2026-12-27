@@ -245,13 +245,19 @@ impl Computer<'_> {
                 format!("needs the {vendor} key, and Dardo knows nobody of that name."),
             );
         };
-        // The first is the usual one.
-        let or_set = names.first().map(|name| format!(", or set {name}")).unwrap_or_default();
-        let mut problem = format!("needs a key. Type dardo key {vendor}{or_set} in your environment.");
+        // The first is the usual one, and some have none.
+        let (or_set, called) = match names.first() {
+            Some(name) => (
+                format!(", or set {name} in your environment"),
+                format!(" ({})", names.join(" | ")),
+            ),
+            None => (String::new(), String::new()),
+        };
+        let mut problem = format!("needs a key. Type dardo key {vendor}{or_set}.");
         if let Some(why) = self.config.no_saved_keys() {
             problem += &format!(" Nobody can see whether you saved one: {why}");
         }
-        Access::stopped(format!("key missing ({})", names.join(" | ")), problem)
+        Access::stopped(format!("key missing{called}"), problem)
     }
 
     async fn whisper_server(&self, model: &str) -> Access {
@@ -505,6 +511,22 @@ mod tests {
         let access = found(config, (false, false), async |computer| computer.model("groq:m").await).await;
         let problem = "needs a key. Type dardo key groq, or set GROQ_API_KEY in your environment.";
         assert_eq!(access, Access::stopped("key missing (GROQ_API_KEY)", problem));
+    }
+
+    #[tokio::test]
+    async fn a_key_without_a_variable_is_told_without_one() {
+        let look = async |computer: Computer<'_>| computer.model("llmgateway:m").await;
+        // The one of their company, for a gateway of its own.
+        let of_somebody_else = config(&[("LLM_GATEWAY_API_KEY", "k-never-shown")]);
+        let access = found(of_somebody_else, (false, false), look).await;
+        let problem = "needs a key. Type dardo key llmgateway.";
+        assert_eq!(access, Access::stopped("key missing", problem));
+        let mut named = config(&[("LLM_GATEWAY_API_KEY", "k-never-shown")]);
+        // As `[keys] llmgateway = "LLM_GATEWAY_API_KEY"` does.
+        let names = named.key_envs.get_mut("llmgateway").unwrap();
+        names.push("LLM_GATEWAY_API_KEY".into());
+        let access = found(named, (false, false), look).await;
+        assert_eq!(access, Access::ready("key found in $LLM_GATEWAY_API_KEY"));
     }
 
     #[tokio::test]

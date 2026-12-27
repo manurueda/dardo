@@ -78,7 +78,8 @@ pub struct Key {
     /// Whose it is, as people write it. That is not always the company: Google
     /// calls its own a Gemini key.
     pub of: &'static str,
-    /// The variables that may hold it. The first one that is set counts.
+    /// The variables that may hold it. The first one that is set counts. Some have none, and
+    /// then the settings can name one.
     pub variables: &'static [&'static str],
     /// The header that it goes in, alone. `None`: `authorization: Bearer`.
     pub header: Option<&'static str>,
