@@ -1039,6 +1039,10 @@ async fn without_the_internet_whoever_is_on_this_computer_goes_on() {
         world.services.record.keep(true);
         answers(&world, NOT_SHOWN);
         world.place.config.online.set(false);
+        if line == both {
+            // Whoever writes that is asked first whether it is meant.
+            wish(&world, line).unwrap_err();
+        }
         wish(&world, line).unwrap();
         pass(30).await;
         let turns = || asked(&world) + world.orders().len();
