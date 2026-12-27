@@ -3,6 +3,10 @@
 
 #[cfg(test)]
 mod as_ever;
+#[cfg(test)]
+mod played;
+#[cfg(test)]
+mod while_they_talk;
 
 use std::io::{Write, stderr};
 use std::rc::Rc;
