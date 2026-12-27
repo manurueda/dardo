@@ -5,6 +5,7 @@ use std::rc::{Rc, Weak};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use dardo_language::texts;
 use dardo_system::{Desk, Display, OwnWindows, Rect, spawn_on_main};
 use objc2::MainThreadMarker;
 use objc2::rc::autoreleasepool;
@@ -190,7 +191,7 @@ impl Live {
             earliest([next, windows.hover(&scene, of_user, now)])
         });
         self.follows_pointer.set(windows.follows_pointer(&scene, now));
-        self.watch_pointer(self.follows_pointer.get() || windows.has_small());
+        self.watch_pointer(self.follows_pointer.get() || windows.minds_pointer());
         earliest([next, self.settles.get()])
     }
 
@@ -232,9 +233,14 @@ impl Live {
         if self.is_stale.get() {
             // There was no display. Who moves the pointer has woken it up.
             self.turn();
-        } else if self.follows_pointer.get() || self.windows.borrow().feels(self.ground.desk.pointer()) {
+        } else if self.feels_pointer() {
             self.run();
         }
+    }
+
+    /// Whether something looks different now that the pointer is where it is.
+    pub fn feels_pointer(&self) -> bool {
+        self.follows_pointer.get() || self.windows.borrow().feels_pointer(self.ground.desk.pointer())
     }
 
     fn click(&self, click: Click, event: &NSEvent, view: &NSView) {
@@ -260,7 +266,8 @@ impl Live {
                     return;
                 };
                 self.is_in_menu.set(true);
-                open_menu(self.marker, menu(mark), &self.touch, event, view);
+                let says = &texts(scene.choices.shown_in).on_screen;
+                open_menu(self.marker, menu(mark, says), &self.touch, event, view);
                 self.is_in_menu.set(false);
                 self.run();
             }

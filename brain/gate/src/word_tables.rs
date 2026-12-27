@@ -1,10 +1,14 @@
 //! The words behind the offline risk check and the fast path, by language.
 //! Data only: `words.rs` says what a match means. More words only ever ask for
-//! more confirmations, except in `BACKS_OUT`.
+//! more confirmations, except in `BACKS_OUT`, `NEW_TEXT` and `CAN_ANSWER`.
 //!
 //! Each entry is a piece of a pattern: alternatives with `|` between them.
 
 use crate::effect::Effect;
+
+pub(crate) mod form;
+pub(crate) mod misread;
+pub(crate) mod title;
 
 /// Words for one effect.
 pub(crate) struct Risky {
@@ -230,6 +234,52 @@ pub(crate) const AGREES: &[&str] = &[
     "تأكيد|تاكيد|موافق|पुष्टि करें|确认|確認|確定|同意|確定する|확인|동의",
 ];
 
+/// A button that lets somebody or something do more than before: "Allow", "Authorize Acme", "Grant access". Whole words.
+pub(crate) const GRANTS: &[&str] = &[
+    // English, Spanish, Catalan
+    "allow|authori[sz]e|approve|grant|give (?:access|permission)|permitir|autorizar|aprobar|conceder|dar (?:acceso|permiso)",
+    "permet|permetre|autoritza|autoritzar|aprova|aprovar|concedeix|concedir",
+    // French, German, Italian
+    "autoriser|permettre|approuver|accorder|donner accès|erlauben|zulassen|autorisieren|genehmigen|gewähren|freigeben",
+    "consenti|permetti|autorizza|approva|concedi",
+    // Portuguese, Romanian
+    "conceder|dar acesso|permite|permiteți|autorizează|aprobă|acordă",
+    // Dutch, Danish, Norwegian, Swedish
+    "toestaan|sta toe|autoriseren|goedkeuren|verlenen|toegang geven|tillad|godkend|autoriser|giv adgang",
+    "tillat|godkjenn|gi tilgang|tillåt|godkänn|auktorisera|ge åtkomst",
+    // Finnish, Hungarian, Turkish
+    "salli|hyväksy|valtuuta|myönnä|engedélyez|engedélyezés|engedélyezem|jóváhagy|jóváhagyás|jóváhagyom",
+    "izin ver|yetkilendir|onayla|erişim ver",
+    // Polish, Czech, Slovak, Croatian, Slovenian
+    "zezwól|zezwalaj|pozwól|pozwalaj|autoryzuj|zatwierdź|udziel|przyznaj|povolit|autorizovat|schválit|udělit",
+    "povoliť|autorizovať|schváliť|udeliť|dozvoli|dopusti|odobri|autoriziraj|dovoli|pooblasti",
+    // Russian, Ukrainian, Greek
+    "разрешить|разрешаю|авторизовать|одобрить|предоставить|дозволити|дозволяю|авторизувати|схвалити|надати",
+    "επίτρεψη|επιτρέπεται|επιτρέπω|εξουσιοδότηση|έγκριση|παραχώρηση",
+    // Indonesian, Malay, Vietnamese
+    "izinkan|otorisasi|setujui|beri(?:kan)? (?:akses|izin)|benarkan|luluskan|cho phép|cấp quyền|ủy quyền|phê duyệt",
+];
+
+/// The same, anywhere in the text.
+pub(crate) const GRANTS_ANYWHERE: &[&str] = &[
+    // Arabic, Urdu, Hebrew
+    "السماح|اسمح|تفويض|منح|اجازت د|منظور کر|הרשה|אפשר|הענק|מתן גישה",
+    // Hindi, Marathi, Bengali, Gujarati, Punjabi, Odia
+    "अनुमति द|इजाज़त द|मंज़ूर|मंजूर|अधिकृत|अनुमती द|परवानगी द|অনুমতি দ|অনুমোদন|મંજૂરી|પરવાનગી|ਇਜਾਜ਼ਤ|ਆਗਿਆ ਦ|ਮਨਜ਼ੂਰ|ଅନୁମତି",
+    // Tamil, Telugu, Kannada, Malayalam, Thai
+    "அனுமதி|అనుమతి|ಅನುಮತಿ|അനുവദി|അനുമതി|อนุญาต|อนุมัติ|ให้สิทธิ์",
+    // Chinese (simplified, traditional), Japanese, Korean
+    "允许|授权|批准|授予|允許|授權|核准|許可|承認|認可|허용|승인|허가|권한 부여",
+];
+
+/// Such a name says that it does not: "Don't Allow". The first word, the start in a language without spaces between the
+/// words, and the end: "Tillad ikke".
+pub(crate) const GRANTS_NOT: &str = "don['’]?t|do not|never|no|not|ne|nicht|non|não|niet|ikke|inte|älä|nie|nu|nem|не|δεν|\
+                                     μην|να μην|jangan|không|لا|عدم|אל|לא";
+pub(crate) const GRANTS_NOT_AT_START: &str = "不|ไม่";
+pub(crate) const GRANTS_NOT_AT_END: &str =
+    " ikke| inte|न दें|नका|না|નહીં|ਨਾ ਦਿਓ|ନାହିଁ|வேண்டாம்|వద్దు|ಬೇಡ|ಬೇಡಿ|രുത്|വേണ്ട|しない|안 ?함|않음";
+
 /// Behind the word of a button that orders something, these show an order that is made or
 /// lead to where one is: "Order 1234, $24", "Order details", "Rent from $3".
 pub(crate) const ORDERS_NOTHING: &str =
@@ -285,6 +335,92 @@ pub(crate) const SENDS_ANYWHERE: &[&str] = &[
     // Chinese (simplified, traditional), Japanese, Korean
     "发送|發送|发布|提交|送信|投稿|보내|전송|게시",
 ];
+
+/// How the title of a window begins in which a mail is written.
+pub(crate) const NEW_MAIL: &str =
+    "new (?:message|mail|email)|compose|nuevo (?:mensaje|correo)|(?:mensaje|correo) nuevo|redactar";
+
+/// The same of all that is written for others. There only the button that says so sends, and
+/// the word for a post in the title is no reason to ask about the one for photos.
+pub(crate) const NEW_TEXT: &[&str] = &[
+    NEW_MAIL,
+    // English
+    "new (?:post|reply|comment|story)|create (?:a )?(?:new )?(?:post|story)|edit (?:post|comment|message)|reply to|quote",
+    "write (?:a )?(?:new )?(?:post|message|mail|email|reply|comment|review)",
+    // Spanish. In Portuguese "responder a" is the same.
+    "componer|nuev[oa] (?:post|publicación|respuesta|comentario|historia)|post nuevo|responder a|citar",
+    "crear (?:una? )?(?:nuev[oa] )?(?:post|publicación|historia)|editar (?:post|publicación|comentario|mensaje)",
+    "escrib(?:ir|e) (?:una? )?(?:nuev[oa] )?(?:post|mensaje|correo|respuesta|comentario|reseña)",
+    // French
+    "rédiger|composer|nouveau (?:post|message|mail|commentaire)|nouvelle (?:publication|réponse)|répondre à",
+    "créer (?:une? )?(?:nouveau |nouvelle )?(?:post|publication|story)|écrire une?",
+    // German
+    "neue[rns]? (?:post|beitrag|nachricht|e-?mail|antwort|kommentar)|antwort an",
+    "(?:post|beitrag|nachricht) (?:erstellen|verfassen|schreiben|bearbeiten)",
+    // Italian
+    "componi|scrivi|nuov[oa] (?:post|messaggio|e-?mail|risposta|commento)|rispondi a",
+    "crea (?:una? )?(?:nuov[oa] )?(?:post|storia)",
+    // Portuguese
+    "escrever|redigir|nov[oa] (?:post|mensagem|e-?mail|publicação|resposta|comentário)",
+    "criar (?:uma? )?(?:nov[oa] )?(?:post|publicação|story)",
+    // Dutch
+    "nieuwe? (?:post|bericht|e-?mail|reactie|antwoord)|antwoord aan",
+    "(?:post|bericht) (?:maken|opstellen|schrijven|bewerken)",
+    // Polish, Greek
+    "nowy (?:post|wpis|e-?mail|komentarz)|nowa (?:wiadomość|odpowiedź)|utwórz (?:nowy )?(?:post|wpis)|napisz",
+    "σύνταξη|νέ[αο] (?:ανάρτηση|μήνυμα|δημοσίευση)|δημιουργία (?:νέας )?(?:ανάρτησης|δημοσίευσης)",
+    // Arabic, Vietnamese
+    "إنشاء منشور|منشور جديد|رسالة جديدة",
+    "soạn|(?:tin nhắn|bài viết|bài đăng|thư) mới|tạo bài (?:viết|đăng)",
+];
+
+/// The same, where the title can go on without a space: Japanese, Korean, Chinese.
+pub(crate) const NEW_TEXT_RUNS_ON: &[&str] = &[
+    "新しい(?:ポスト|投稿|メッセージ)|新規(?:投稿|メッセージ|メール)|(?:ポスト|投稿|メッセージ)を作成",
+    "새 (?:게시물|메시지|메일)|게시물 (?:작성|만들기)|메시지 작성",
+    "撰写|撰寫|新(?:帖子|貼文|消息|訊息|邮件|郵件)|创建帖子|建立貼文",
+];
+
+/// In such a window a button with one of these words sends what is written, too: "Postear" and "Jetzt posten", as the
+/// sites for short texts call it, and "Añadir respuesta".
+pub(crate) const POSTS: &[&str] = &[
+    "(?:post|tweet|tuit|twitt)\\w*",
+    // Spanish, French, German, Italian, Portuguese, Dutch, Polish
+    "respuesta|comentario|réponse|commentaire|antwort|kommentar|risposta|commento|resposta|comentário|reactie|komentarz",
+    // What is out there already becomes this one, for everybody.
+    "save (?:changes|edits)|guardar (?:los )?cambios|enregistrer les modifications|änderungen speichern",
+    "salva (?:le )?modifiche|(?:salvar|guardar) (?:as )?alterações|wijzigingen opslaan|zapisz zmiany",
+    "αποθήκευση αλλαγών|حفظ التغييرات|lưu thay đổi",
+    // Words of some sites and languages that no table of buttons has.
+    "toot|mettre en ligne|online stellen|submeter|indienen|publikuj|zamieść|xuất bản",
+];
+/// The same, anywhere in the text.
+pub(crate) const POSTS_ANYWHERE: &[&str] = &[
+    "ポスト|ツイート|シェア|公開する|書き込む|変更を保存",
+    "트윗|등록|올리기|발행|변경 ?사항 저장",
+    "发帖|發文|发表|發表|张贴|張貼|保存更改|儲存變更",
+];
+/// And it goes out later, by itself. The whole name: what opens the calendar for that is called "Schedule post", and says
+/// that it sends in any case.
+pub(crate) const SENDS_LATER: &[&str] = &[
+    "schedule|queue|add to queue|programar|programmer|planifier|planen|einplanen|programma|pianifica|agendar",
+    "plannen|inplannen|zaplanuj|προγραμματισμός|جدولة|lên lịch|予約|予約投稿|예약|예약하기|定时|定時|定时发布|定時發布",
+];
+/// There it sends as well when one of these is its name or a word of it, in any language that the table of buttons has
+/// them in: "Reply to Ana", "Jetzt teilen".
+pub(crate) const SENDS_THERE: &[&str] = &["Share", "Reply", "Reply All", "Forward", "Comment"];
+/// But this only says who can answer it later: "Everyone can reply". In the languages in which the word is the name of
+/// a button that answers.
+pub(crate) const CAN_ANSWER: &[&str] = &[
+    "can (?:reply|comment)|pueden? (?:responder|comentar)|(?:peut|peuvent) (?:répondre|commenter)",
+    "(?:kann|können) (?:antworten|kommentieren)|podem? (?:responder|comentar)|(?:kan|kunnen) (?:antwoorden|reageren)",
+];
+/// The same, anywhere in the text.
+pub(crate) const CAN_ANSWER_ANYWHERE: &[&str] =
+    &["(?:返信|コメント)でき|(?:可以|可|能)(?:回复|回覆|评论|評論)|댓글을 달 수 있"];
+/// These are about all that the window is for, and say as little of it as OK does. In "Edit
+/// post" it is "Save" that everybody sees. The whole name.
+pub(crate) const ENDS_IT: &[&str] = &["Continue", "Save", "Update", "Create"];
 
 /// Pages of the settings whose names have a word that asks. The whole name.
 pub(crate) const PAGES: &[&str] = &[
@@ -504,8 +640,10 @@ pub(crate) const REQUESTS: &[(Effect, &[&str])] = &[
         Effect::Leaves,
         &[
             r"unsubscribe|cancel (?:\w+ ){0,2}(?:subscription|membership|plan|account|order|trial)",
+            r"(?:cancel|stop|pause) (?:\w+ ){0,2}(?:payments?|purchases?|transfers?)",
             "(?:da|dar|des){me} de baja|desuscrib(?:e|ir|as?){me}",
             r"(?:cancel|anul)(?:a|ar|es?) (?:\w+ ){0,2}(?:suscripcion|cuenta|plan|pedido|reserva)",
+            r"(?:cancel|anul|paus)(?:a|ar|es?) (?:\w+ ){0,2}(?:pagos?|compras?|transferencias?)",
         ],
     ),
     (
@@ -629,6 +767,13 @@ pub(crate) const WITH_THE_NEXT: &[&str] = &["{who}(?:,? {and}(?: {to})* \\w+(?: 
 /// gets hers.
 pub(crate) const BEGINS_WITH_THEM: &str = "(?:^|[.,;:!?¡¿()]|\\b(?:pero|but|sino)) ?\
      (?:(?:y|and|no|ok|okay|vale|bueno|venga|oye|pues|entonces|mejor|al final|well|so|que) )*(?:{to} )*$";
+/// Names of a list, one behind the other up to an "and": "theo, a ada y a nora". A comma alone makes no
+/// row: "a Theo, Ada no" can be said to Ada.
+pub(crate) const A_ROW: &str = "\\b{who}(?:(?:(?:,{from} ?{who})+,?)? {and}{from} {who})+\\b";
+/// Right behind a row a "no" is about all of it only when nothing was asked for before it: see
+/// [`BEGINS_WITH_THEM`].
+pub(crate) const A_NO_BEHIND: &str = "^,?(?: (?:ya|aun|todavia|al final))? \
+     (?:no|not|neither|tampoco|nada|nunca|jamas|never|don't|dont|do not)\\b";
 /// "That's not Theo": it is another chat, and nobody is off the list by that.
 pub(crate) const IS_NOT_THEM: &str = "(?:'s|\\b(?:is|was|are|were)) not {who}\\b";
 /// What these say is in the message: "diles que vamos sin Theo". It ends where the next thing is asked for:
@@ -724,7 +869,7 @@ pub(crate) const NOT_ELSEWHERE: [&str; 2] = [
     "pas|sauf|sans|aucune?|rien|jamais|nicht|kein(?:e[mnrs]?)?|außer|ohne|non|tranne|eccetto|senza|n[ãa]o|exceto|sem|\
      niet|geen|behalve|zonder|nie|oprócz|poza|bez|δεν|μην?|όχι|εκτός|χωρίς|[وف]?(?:لا|ليس|إلا|الا|سوى|عدا|بدون|دون)|\
      không|đừng|trừ|chưa|안",
-    "ない|ません|以外|いや|なし|やめ|除|말고|말아|마세요|않|빼고|제외|아니|不|别|別|没|沒|勿",
+    "ない|ません|以外|いや|なし|やめ|除|外し|抜き|飛ばし|말고|말아|마세요|지 ?마|않|빼|제외|아니|不|别|別|没|沒|勿|跳过|跳過",
 ];
 
 /// Unless it is an order in Spanish, in a form that no "no" goes with. People say
@@ -817,6 +962,18 @@ pub(crate) const NOTHING_OF_IT: &[&str] = &[
      mails|e-?mails|messages|notes|tasks|reminders|rows|columns|lines|names|numbers|dates|results|pages|slides|layers|\
      bookmarks|list|playlist|entries|records|paragraphs|sections|chapters|steps)",
     "pay(?:ing)? (?:[^ ]+ )?(?:attention|heed|a visit)|para alquilar|se alquilan?",
+    // Who pays, how much and how: "a list of what each customer pays", "my notes about paying customers".
+    "paying (?:customers?|users?|clients?|subscribers?|members?|guests?|accounts?|companies|teams?|ones)",
+    "(?:who|what|which|that|how (?:much|many|often)) (?:(?:each|every|all|most|some|many|the|our|my|your|their|these|those|\
+     new|old|do|does|did) )*(?:(?:customers?|users?|clients?|people|companies|members?|subscribers?|teams?|somebody|\
+     someone|everybody|everyone|nobody|they|we|you|i|he|she) )?(?:pay|buy)",
+    "(?:que|quien(?:es)?|cuant[oa]s?|cada (?:cliente|usuario|persona|empresa|uno)) (?:(?:cada|todos|los|las|el|la|mis|tus|sus|\
+     nuestros|algunos|muchos|mas|menos|nos|me|te|se|les?|no|ya) )*(?:(?:clientes?|usuarios?|personas?|gente|empresas?|\
+     miembros|suscriptores|equipos?|uno) )?(?:pagan?|pagamos|compran?|compramos)",
+    "how to (?:pay|buy)|como (?:pagar|comprar)",
+    // Why they want something else done, and that is not to pay.
+    "(?:to|so (?:that )?(?:i|we)(?: can)?) (?:pay (?:less|nothing)|not pay|stop paying)(?: (?:for|so much))?",
+    "(?:para|asi) (?:(?:no|dejar de|no seguir) pag(?:ar|ando|o|amos|uemos)|pag(?:ar|o|amos|uemos) (?:menos|nada))",
     "transfer (?:page|form|screen|tab|history|list|section|limits?|fees?|speed)",
     r"\w+ to rent(?: (?:in|near|around|for|by|with)\b|$)",
     "(?:meeting|conference|class|study|board|training|team|chat|waiting) ?rooms?",
@@ -880,10 +1037,47 @@ pub(crate) const SAYING: &str = "que|si|that|saying|if|whether|(?:asking|telling
 pub(crate) const NOBODY: &[&str] = &[
     r"las? (?:\d+|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)|\w+[aei]r(?:me|te|se|nos|l[oae]s?)?",
     "ver|partir|veces|lo|mi (?:me|no|si|tambien)|ti (?:te|no|si)|nosotr[oa]s|el le|ella le|todos nos|pesar|punto|\
-     cambio|tiempo|diario|mano|continuacion|que|cuanto|donde|quien|por|fin|primera|ultima|mediodia|medianoche|casa|\
-     final|menos|principio|parecer|dia|hoy|manana|(?:el )?(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)",
+     cambio|tiempo|diario|mano|maquina|ordenador|lapiz|boligrafo|color|trozos|tope|traves|continuacion|que|cuanto|\
+     donde|quien|por|fin|primera|ultima|mediodia|medianoche|casa|final|menos|principio|parecer|dia|hoy|\
+     manana|(?:el )?(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)",
     "be|do|have|see|get|move|say|ask|thank|me|us|today|tomorrow|now|(?:mon|tues|wednes|thurs|fri|satur|sun)day",
 ];
+/// Nor by these behind the place where to write: "escribe en la tabla, a la derecha: 5", "escribe en el
+/// documento a medida que hablo", "… a sabiendas de que".
+pub(crate) const NOBODY_THERE: &str =
+    "medida|mismo|no ser|\\w+ de|la (?:derecha|izquierda|vez|hora)|lado|the (?:right|left)";
+/// Nor by what is to be done, there and right behind "write": "write in the note to remind Ana that the rent is due",
+/// "write buy a card".
+pub(crate) const TO_DO: &str = "remind|remember|tell|call|phone|text|e-?mail|message|write|warn|show|give|get|send|buy|\
+     pay|bring|take|make|find|open|check|confirm|explain|mention|add|read|print|sign|finish|leave|test|verify|ensure|\
+     inform|notify|invite|say|ask|suggest|propose|request|note|see|hope|state|report|recommend|decide|agree|prove|point|\
+     clarify|highlight|repeat|promise|let|be|double|advise|alert|assure";
+/// "Write Ana that I'm late" says no "to", and any word may be who gets it but these.
+pub(crate) const NO_READER: &[&str] = &[
+    "an?|the|this|that|these|those|it|something|anything|everything|nothing|me|myself|you|yourself|my|our|your|his|\
+     their|some|any|all|both|either|one|half|more|new|short|quick|such|quite|rather|almost|nearly|not",
+    // "Write down that…", "write below that line", "write politely that…"
+    "down|here|there|in|on|out|up|about|under|below|above|over|after|before|into|inside|behind|beside|next|at|by|with|\
+     from|for|to|as|like|only|just|again|once|twice|now|today|tomorrow|tonight|later|also|then|first|instead|maybe|\
+     exactly|simply|clearly|politely|briefly|quickly|kindly|nicely|honestly|formally|directly|basically|perhaps|\
+     somewhere|everywhere|elsewhere|please|what|how|why|who|when|where|if|so",
+    // What the text itself begins with: "write sorry that I'm late", "write does that work for you?"
+    "is|are|was|does|do|did|can|could|will|would|should|has|have|yes|no|ok|okay|hello|hi|hey|sorry|thanks|hope|glad|\
+     happy|sad|great|good|nice|sure|know|think|said|got|done|delighted|pleased|excited|proud|grateful|thankful|\
+     relieved|surprised|worried|afraid|congrats|congratulations|welcome|agreed|noted|confirmed|understood|decided|\
+     heard|believe|guess|wish|love|perfect|cool|fine|seems|apparently|fyi",
+    // What it is: "write instructions that my mother can follow"
+    "code|sql|python|javascript|java|css|html|tests|functions|queries|scripts|instructions|directions|rules|steps|\
+     examples|ideas|names|words|lines|sentences|paragraphs|questions|articles|stories|poems|poetry|songs|lyrics|jokes|\
+     titles|captions|things|stuff|essays?|content|documentation|prompts|feedback|reviews|speech|report|thesis|diary|list",
+];
+/// What somebody is told begins with one of these behind "that": "write Ana that I'm late", "… that dinner is ready".
+/// In "write SQL that joins two tables" comes what the text does.
+pub(crate) const SUBJECTS: &str = "i|we|you|he|she|it|they|the|my|our|your|his|her|their|nobody|every(?:body|one|thing)|\
+     \\w+(?:'s| (?:is|are|was|were|has|will|\\w+n't))";
+/// And with one of these behind a name. Behind a verb they stand, too: "write in the comment to fix that today".
+pub(crate) const SUBJECTS_AFTER_A_NAME: &str = "there|this|these|those|all|no|if|when|today|tomorrow|tonight|\
+     (?:mon|tues|wednes|thurs|fri|satur|sun)day";
 /// Whoever reads it is there, or is no more than "him": "escribe en el grupo que…", "write him that…".
 pub(crate) const READERS: &[&str] = &[
     "^(?:back|him|her|them|us)",
@@ -923,7 +1117,8 @@ pub(crate) const REFERS_BACK: &str =
 /// Something of what they asked for before is still to be done.
 pub(crate) const THE_REST: &str = "(?:el|la|lo|los|las) (?:resto|demas|otr[oa]s?|que (?:falta|queda)n?)|\
      the (?:rest|remaining|others?|other ones?|last one|missing one|one (?:that's|that is) (?:left|missing))|\
-     what(?:'s| is) left|(?:vuelv[ea]|volver) a \\w+[aei]r(?:l[oa]s?)?|reintent\\w*|una vez mas|retry|once more";
+     what(?:'s| is) left|(?:vuelv[ea]|volver) a \\w+[aei]r(?:l[oa]s?)?|reintent\\w*|intental[oa]s?|una vez mas|\
+     retry|try it|once more";
 
 /// Words of a yes.
 pub(crate) const YES: &[&str] = &[
@@ -976,6 +1171,13 @@ pub(crate) const WITH_A_NO: &str = "yet|better|thanks|thank you|for now|way|real
      todavia|aun|mejor|gracias|de momento|por ahora|quiero|hace falta|me|te|se l[oa]s?|les?|los|las|hagas|clic|pulses|\
      des|al?|enter|intro";
 
+/// The key that takes a question off the screen. To a line that waits its name is a no, and to nothing else.
+pub(crate) const ESCAPE: &str = "escape|esc";
+/// The same in Japanese and in Korean, with its marks: `plain` would take one off, and only the rows read it so.
+pub(crate) const ESCAPE_ELSEWHERE: &str = "エスケープ|이스케이프";
+/// Words that change nothing of it. Not all of [`THANKS`]: "The Great Escape" is a film.
+pub(crate) const WITH_ESCAPE: &str = "ok|okay|vale|venga|thanks|thank you|gracias";
+
 /// Words that change nothing of an answer.
 pub(crate) const FILLERS: &str = "now|right now|then|it|them|(?:this|that)(?: one)?|like (?:this|that)|as it is|\
      i do|you (?:can|may)|ya|ahora|ahora mismo|lo|es[aeo]s?(?: mism[ao]s?)?|asi|tal cual|\
@@ -986,15 +1188,24 @@ pub(crate) const BEFORE_AN_ANSWER: &str = "and|just|actually|the|y|que|pues|ento
 /// A yes to money says that it is to be paid or bought, whatever yes comes with it: "sí,
 /// paga", "go ahead and buy it". A "sí" alone is none: it can be for somebody else in the
 /// room. Nor is one that names who or what: "paga Ana" is said to Ana, and "paga la otra" is
-/// about another payment. "Sipaga" is how "sí, paga" may be heard. A line for each language.
+/// about another payment. "Sipaga" and "tipaga" are how "sí, paga" may be heard, and "paga, de pagar" says that it was
+/// no "para". A line for each language.
 pub(crate) const PAYS: &[&str] = &[
     "pay|buy|(?:pay(?: for)?|buy|purchase|order|transfer) (?:it|them|(?:this|that)(?: one)?)|pay (?:him|her)|\
      (?:make|confirm) the (?:payment|purchase|transfer)|(?:place|confirm) the order|(?:send|transfer) the money|\
      go ahead with the (?:payment|purchase|order)",
-    "(?:puedes )?(?:si)?(?:pag(?:a|ar)(?:les?)?|compr(?:a|ar))(?: est?[aeo]s?)?|\
-     (?:puedes )?(?:si)?(?:pag(?:a|ar|ue)|compr(?:a|ar|e)) ?(?:me|te|se|nos)?l[oa]s?|\
-     (?:haz|realiza|confirma|adelante con) (?:el pago|la compra|el pedido|la transferencia|el bizum)|\
+    "(?:puedes )?(?:[st]i)?(?:pag(?:a|ar)(?:les?)?|compr(?:a|ar))(?: est?[aeo]s?)?|(?:[st]i)?paga de pagar|\
+     (?:puedes )?(?:[st]i)?(?:pag(?:a|ar|ue)|compr(?:a|ar|e)) ?(?:me|te|se|nos)?l[oa]s?|\
+     (?:haz|hacer|realiza|realizar|confirm(?:a|o|ar)|autori(?:za|zo|zar)|adelante con) \
+     (?:(?:el|este|ese) (?:pago|pedido|bizum)|(?:la|esta|esa) (?:compra|transferencia))|\
      (?:envia|manda|transfiere)(?:le)? el dinero|transfierel[oa]",
+];
+/// What "paga" and "el pago" are written down as, more often than not: "sí, para", "¿quién para?", "haz el paro". The
+/// first are none without a yes before them, since "para" alone is a stop.
+pub(crate) const TAKEN_FOR_PAYS: &str = "para+|par|pa|va|vara|vaga|baga|bada|bah?";
+pub(crate) const TAKEN_FOR_ALL_OF_IT: &[&str] = &[
+    "(?:que|quien|chi|hija) (?:para|pa)",
+    "(?:haz|confirm(?:a|o)|adelante con) el (?:paro|pavo|palo|paso|lago|vago)",
 ];
 /// A yes to all the messages of a list says that they are to be sent: "sí, envíalos", "send
 /// them all". Without that it can be to whatever was said since they were asked. Not so

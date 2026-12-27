@@ -20,7 +20,7 @@ pub(super) fn shows(world: &World, button: &str) {
 }
 
 fn asks(amount: &str) -> Option<(String, bool)> {
-    Some((format!("¿Pago {amount}? Di «sí, paga»"), false))
+    Some((format!("¿Pago {amount}? Di «sí, confirma el pago»"), false))
 }
 
 /// They click on it, or the app has counted down.
@@ -148,7 +148,10 @@ async fn another_amount_is_another_question() {
         assert_eq!(world.app.lines(), [""; 0], "{pays}");
         let asked = world.app.values("confirm.request", "summary");
         let (first, second) = match pays {
-            false => ("¿Pago 41,20 €? Di «sí, paga»", "¿Pago 43,20 €? Di «sí, paga»"),
+            false => (
+                "¿Pago 41,20 €? Di «sí, confirma el pago»",
+                "¿Pago 43,20 €? Di «sí, confirma el pago»",
+            ),
             true => ("Pago 41,20 €", "Pago 43,20 €"),
         };
         assert_eq!(asked, [first, second]);
@@ -171,7 +174,7 @@ async fn nobody_pays_twice_because_a_page_is_slow() {
         clicks_yes(&world).await;
         sleep(HOUR).await;
         assert_eq!(world.app.lines(), ["click 10 10"], "{pays}");
-        let asks = "Ya he pulsado «Pagar 41,20 €» y no sé si se ha pagado. ¿Pago 41,20 €? Di «sí, paga»";
+        let asks = "Ya he pulsado «Pagar 41,20 €» y no sé si se ha pagado. ¿Pago 41,20 €? Di «sí, confirma el pago»";
         assert_eq!(world.waits(), Some((asks.into(), false)), "{pays}");
         // It was paid, and the page says so now.
         world.app.gone.set(true);
@@ -191,7 +194,7 @@ pub(super) fn at(title: &str, y: i64) -> Value {
 async fn the_next_step_of_a_purchase_goes_as_the_first_one_did() {
     let pressed = "Ya he pulsado «Comprar ya» y no sé si se ha pagado.";
     let [orders, tries] =
-        ["¿Hago el pedido?", "¿Pulso «Reintentar»?"].map(|it| format!("{pressed} {it} Di «sí, paga»"));
+        ["¿Hago el pedido?", "¿Pulso «Reintentar»?"].map(|it| format!("{pressed} {it} Di «sí, confirma el pago»"));
     for (page, question) in [
         (vec![at("Realizar pedido", 0)], ("Hago el pedido", true)),
         (vec![at("Comprar ya", 40), at("Realizar pedido", 0)], (&*orders, false)),
@@ -231,13 +234,13 @@ async fn what_was_pressed_to_pay_is_known_after_any_other_click() {
             "Pagar 18,40 €",
             "Cerrar",
             vec![at("Reintentar", 0)],
-            "Ya he pulsado «Pagar 18,40 €» y no sé si se ha pagado. ¿Pulso «Reintentar»? Di «sí, paga»",
+            "Ya he pulsado «Pagar 18,40 €» y no sé si se ha pagado. ¿Pulso «Reintentar»? Di «sí, confirma el pago»",
         ),
         (
             "Pagar con PayPal",
             "Volver a la tienda",
             vec![at("Pagar con PayPal", 40), at("Pagar con tarjeta", 0)],
-            "Ya he pulsado «Pagar con PayPal» y no sé si se ha pagado. ¿Pulso «Pagar con tarjeta»? Di «sí, paga»",
+            "Ya he pulsado «Pagar con PayPal» y no sé si se ha pagado. ¿Pulso «Pagar con tarjeta»? Di «sí, confirma el pago»",
         ),
     ] {
         let replies = [press.into(), slowly(press), slowly(PAYS)];
@@ -281,7 +284,7 @@ async fn what_lies_between_does_not_make_it_forget_a_payment() {
     // By now there are two bags in the basket.
     world.app.shows.replace(shows("Pagar 36,80 €"));
     sleep(HOUR).await;
-    let asks = "Ya he pulsado «Pagar 18,40 €» y no sé si se ha pagado. ¿Pago 36,80 €? Di «sí, paga»";
+    let asks = "Ya he pulsado «Pagar 18,40 €» y no sé si se ha pagado. ¿Pago 36,80 €? Di «sí, confirma el pago»";
     assert_eq!(world.waits(), Some((asks.into(), false)));
     assert_eq!(world.app.lines(), ["click 10 10"; 2]);
 }

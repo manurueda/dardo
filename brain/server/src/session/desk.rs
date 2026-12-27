@@ -9,14 +9,18 @@ use dardo_kernel::Model;
 use dardo_kernel::job::unless;
 use dardo_kernel::redact::redact;
 use dardo_lines::apps::{asks_for_macos, is_terminal_by_name};
+use dardo_lines::repeating::Repeating;
 use dardo_lines::{Element, Point};
 use dardo_live::{
     ActingTurn, Adds, Answer, Before, Delegated, Desk, Eyes, Finder, News, Note, Order, Ordered, Plan, Since, Step,
 };
 use dardo_planner::Ended;
-use dardo_protocol::brain::{InkDraw, InkShape, LiveActivity, LiveTranscript, PlanUpdated, Speaker, StepWhy, Unread};
+use dardo_protocol::brain::{
+    InkDraw, InkShape, LiveActivity, LiveTranscript, PlanUpdated, Speaker, StepTo, StepWhy, Unread,
+};
 use dardo_protocol::{Mode, Origin, TaskUpdated, WireCommand, ev};
 use dardo_text::text::squash;
+use dardo_text::tongue::Tongue;
 use futures_util::future::LocalBoxFuture;
 
 use super::agreed;
@@ -30,9 +34,11 @@ use super::paying::NOTHING_TO_PAY;
 use super::planning::{Planning, Wanted};
 use super::refusal::BUSY;
 use super::remembered;
+use super::repeating;
 use super::reported::name;
 use super::shortcuts::{self, Lesson};
 use super::spoken::Spoken;
+use super::steps::StepsOrder;
 use super::to_do;
 use super::working::Working;
 use super::workplace::{Workplace, needs_an_app};
@@ -112,6 +118,23 @@ impl LiveDesk {
         }
     }
 
+    /// See [`News::Heard`].
+    fn hears(&self, wants: &str, complete: bool, goes_on: bool) {
+        let hears = || self.asked.hear(wants, complete, goes_on);
+        match complete && !goes_on {
+            true => self.place.payments.begin(&self.asked, hears),
+            false => hears(),
+        }
+        if complete {
+            // The conversation may keep it to itself.
+            self.planning.overhears(wants);
+            self.planning.hands_on(wants, || self.spoken.trace());
+            self.place.client.overhears(wants);
+            // Whatever waits to know it goes on now, and it can be a message to somebody.
+            self.place.client.is_understood();
+        }
+    }
+
     /// Their words, their shortcuts, their list and what they want remembered change
     /// without a question, so no other program may do that, nor read what they have to
     /// do.
@@ -128,13 +151,18 @@ impl Desk for LiveDesk {
         self.place.terms.is_ultra_fast()
     }
 
+    fn tongue(&self) -> Tongue {
+        self.place.tongue()
+    }
+
     fn tell(&self, news: News) {
         self.spoken.hears(&news);
         let wire = &self.place.client.wire;
         match news {
             News::Talking(active) => {
-                if active {
-                    self.place.client.begins();
+                match active {
+                    true => drop(self.place.client.begins()),
+                    false => self.place.client.falls_silent(),
                 }
                 wire.talks(Speaker::User, active);
             }
@@ -145,17 +173,11 @@ impl Desk for LiveDesk {
                 goes_on,
                 ..
             } => {
-                let wants = means.as_deref().unwrap_or(&words);
-                self.asked.hear(wants, complete, goes_on);
-                if complete {
-                    // The conversation may keep it to itself.
-                    if self.planning.overhears(wants) {
-                        self.planning.hands_on(wants, || self.spoken.trace());
-                    }
-                    self.place.client.overhears(wants);
-                }
+                self.hears(means.as_deref().unwrap_or(&words), complete, goes_on);
                 wire.tell(ev::LIVE_TRANSCRIPT, &said(Speaker::User, &words, complete));
             }
+            // They read nowhere what they have not said.
+            News::GoesOn(words) => self.hears(&words, true, false),
             News::Answered(words) => wire.tell(ev::LIVE_TRANSCRIPT, &said(Speaker::User, &words, true)),
             News::HeldBack => self.asked.answered(&Reply::No, self.place.terms.asks()),
             News::Answers { words, complete } => {
@@ -166,6 +188,7 @@ impl Desk for LiveDesk {
             News::Thinks(thinks) => wire.thinks(thinks),
             News::Through => {
                 self.asked.is_over();
+                self.place.client.is_through();
                 wire.tell(ev::LIVE_TRANSCRIPT, &said(Speaker::Agent, "", true));
             }
             News::Voice(sound) => wire.play(&sound),
@@ -195,9 +218,13 @@ impl Desk for LiveDesk {
             }
             News::Found(at) => wire.tell(ev::INK_DRAW, &circle(at)),
             News::Plan(plan) => {
-                self.asked.list(plan.agreed());
-                wire.tell(ev::PLAN_UPDATED, &listed(plan));
+                self.asked.list(plan.agreed(), &plan.got_none());
+                let list = listed(plan);
+                self.place.steps.tell(&list);
+                wire.tell(ev::PLAN_UPDATED, &list);
             }
+            // The app goes on showing it. Nobody gets a message by the yes from before.
+            News::Stopped => self.asked.list(vec![], &[]),
             News::Muted => {
                 if let Some(live) = self.live.upgrade() {
                     live.mute();
@@ -245,7 +272,15 @@ impl Desk for LiveDesk {
     }
 
     fn order(&self, words: &str) -> Option<Order> {
-        if let Some(lesson) = Lesson::read(words) {
+        if let Some(steps) = StepsOrder::read(words, &self.place) {
+            let (place, spoken) = (self.place.clone(), self.spoken.clone());
+            return Some(Order {
+                is_harmless: false,
+                acts: false,
+                run: Box::pin(async move { steps.run(&place, &spoken.trace()) }),
+            });
+        }
+        if let Some(lesson) = Lesson::read(words, &self.place) {
             let (place, spoken) = (self.place.clone(), self.spoken.clone());
             return Some(Order {
                 is_harmless: false,
@@ -293,7 +328,7 @@ impl Desk for LiveDesk {
     }
 
     fn is_unfinished(&self, words: &str) -> bool {
-        is_unfinished(words)
+        is_unfinished(words, self.place.tongue().other())
     }
 
     fn take_turn(&self) -> Option<Box<dyn ActingTurn>> {
@@ -305,6 +340,7 @@ impl Desk for LiveDesk {
     fn delegate(&self, job: &str) -> Result<Delegated, String> {
         let wanted = Wanted {
             asked: Some(self.asked.cause().asked),
+            open: Some(self.asked.leaves_open()),
             trace: self.spoken.trace(),
             ..Wanted::new(job, Origin::Model)
         };
@@ -312,7 +348,7 @@ impl Desk for LiveDesk {
         let started = started.map_err(|refusal| refusal.to_string())?;
         let (planning, asked, spoken) = (self.planning.clone(), self.asked.clone(), self.spoken.clone());
         let adds: Adds = Box::new(move |more| planning.adds(started.task, more, asked.cause().asked, spoken.trace()));
-        let place = self.place.clone();
+        let (place, planning, asked) = (self.place.clone(), self.planning.clone(), self.asked.clone());
         let working = Working::on(started.task, place.clone(), "Live ended");
         Ok(Delegated {
             task: started.task,
@@ -324,6 +360,9 @@ impl Desk for LiveDesk {
                     // Nobody can take it up again before that.
                     place.floor.is_free().await;
                 }
+                // The model hears now how it ended, whatever they have said since, and can go on with what is left of it.
+                place.payments.known_to(&asked);
+                planning.leaves_to(&asked, |it| it == started.task);
                 how_it_ended(&place.board, started.task)
             }),
         })
@@ -338,6 +377,17 @@ impl Desk for LiveDesk {
     fn tasks(&self) -> Result<String, String> {
         self.is_for_them()?;
         Ok(to_do::told(&self.place.config.to_do.list()))
+    }
+
+    fn repeat(&self, line: Repeating) -> Result<String, String> {
+        self.is_for_them()?;
+        let said = self.asked.in_their_words().unwrap_or_default();
+        repeating::wants(&self.place, line, &said)
+    }
+
+    fn goes_on(&self) -> Option<String> {
+        self.is_for_them().ok()?;
+        repeating::told(&self.place)
     }
 
     fn learn(&self, word: &str, on: bool) -> Result<(), String> {
@@ -417,6 +467,7 @@ impl Desk for LiveDesk {
         let paying = self.asked.paying().ok_or(NOTHING_TO_PAY)?;
         paying.is_paid(why_not)?;
         self.asked.is_answered(why_not.is_none());
+        self.place.payments.left_by(&self.asked);
         if why_not.is_none() {
             return Ok("ok".into());
         }
@@ -433,9 +484,13 @@ impl Desk for LiveDesk {
         }
     }
 
-    fn stop(&self) -> LocalBoxFuture<'_, ()> {
+    fn hears_a_stop(&self, words: &str, was_at_work: bool) {
+        repeating::hears_a_stop(&self.place, words, was_at_work || self.place.floor.is_busy());
+    }
+
+    fn stop(&self, was_at_work: bool) -> LocalBoxFuture<'_, ()> {
         self.place.traces.stopped(End::ByVoice, &self.spoken.trace());
-        Box::pin(self.place.halt("the user said stop"))
+        Box::pin(self.place.halt("the user said stop", was_at_work))
     }
 
     fn make_room(&self) -> LocalBoxFuture<'_, Option<String>> {
@@ -479,6 +534,17 @@ impl Desk for LiveDesk {
 
     fn answer(&self, words: &str, seen: Option<&Question>) {
         self.place.client.hears(words, seen);
+        // That was all of it, also when it was only a cough.
+        self.place.client.is_understood();
+    }
+}
+
+/// A conversation can end in the middle of a sentence, and nobody will know the rest of that.
+impl Drop for LiveDesk {
+    fn drop(&mut self) {
+        if self.turn.is_none() {
+            self.place.client.is_understood();
+        }
     }
 }
 
@@ -504,9 +570,15 @@ fn said(role: Speaker, words: &str, complete: bool) -> LiveTranscript {
 
 /// As the app gets it.
 fn listed(plan: Plan) -> PlanUpdated {
+    let to = plan.to().map(|(step, who)| StepTo {
+        step,
+        name: who.to_owned(),
+    });
     let mut to_do = PlanUpdated {
+        to: to.collect(),
         done: plan.over(),
         waits: plan.waits,
+        title: plan.title,
         ..PlanUpdated::default()
     };
     for (step, Step { says, is_added, end }) in plan.steps.into_iter().enumerate() {

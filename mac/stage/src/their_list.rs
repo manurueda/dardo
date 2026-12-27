@@ -234,6 +234,7 @@ impl Thing {
         Step {
             place,
             says: &self.says,
+            why: "",
             part,
             was,
         }

@@ -1,5 +1,6 @@
 //! The windows over the screen, on the main thread.
 
+mod again;
 mod answer;
 mod button;
 mod buttons;
@@ -20,6 +21,7 @@ mod pictured;
 mod plate;
 mod single;
 mod small;
+mod strip;
 mod voice_over;
 mod watching;
 mod windows;
@@ -119,7 +121,7 @@ async fn follow(live: Weak<Live>, mut scenes: watch::Receiver<Scene>) {
 /// For tests: a frame comes only when they ask for it.
 #[cfg(feature = "testing")]
 impl Overlay {
-    /// Its windows are never shown.
+    /// Its windows are never shown. `is_still`: the user wants no motion.
     pub fn unseen(
         main: MainThreadMarker,
         desk: Arc<dyn dardo_system::Desk>,
@@ -127,10 +129,16 @@ impl Overlay {
         own: OwnWindows,
         touches: UnboundedSender<Touch>,
         is_posting: Arc<dyn Fn() -> bool + Send + Sync>,
+        is_still: bool,
     ) -> Overlay {
+        let moves: fn(MainThreadMarker) -> Look = |_| Look::default();
+        let still: fn(MainThreadMarker) -> Look = |_| Look {
+            is_still: true,
+            ..Look::default()
+        };
         let ground = Ground {
             desk,
-            look: |_| Look::default(),
+            look: if is_still { still } else { moves },
             free: |_, display| display.area,
             is_locked: || false,
             is_unseen: true,
@@ -146,6 +154,11 @@ impl Overlay {
     /// The pointer moved, or Dardo itself moved it.
     pub fn moved(&self, is_posted: bool) {
         self.live.is_posted.set(is_posted);
+    }
+
+    /// Whether there would be a frame now that the pointer is where it is.
+    pub fn feels_pointer(&self) -> bool {
+        self.live.feels_pointer()
     }
 
     /// The displays are others, or the user wants another look.

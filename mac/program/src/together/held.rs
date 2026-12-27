@@ -61,7 +61,7 @@ async fn its_light_runs_from_the_moment_that_they_let_go_until_it_is_done() {
         assert_eq!(world.did(), does);
         assert_eq!(world.model.turns(), turns, "{words}");
         world.pass(5.0).await;
-        assert_eq!(pill(), "Ready");
+        assert_eq!(pill(), "Hold to talk");
     }
 }
 

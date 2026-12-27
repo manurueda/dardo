@@ -7,6 +7,7 @@ mod many_pages;
 pub mod menu;
 mod menu_box;
 mod one_page;
+mod room;
 
 use std::rc::Rc;
 

@@ -7,6 +7,7 @@ use dardo_language::Texts;
 use dardo_lines::Verb;
 use dardo_stage::FirstSteps;
 use dardo_system::Point;
+use dardo_text::text::without_stop;
 
 use super::did::Did;
 use super::live::Live;
@@ -55,15 +56,12 @@ impl First {
         Some(match self {
             First::Hold if !holds => return None,
             First::Mute if holds => return None,
-            First::Hold => {
-                let [before, after] = texts.keys.to_hold;
-                [before, &keys?.shown(&texts.keys), after].concat()
-            }
+            First::Hold => without_stop(&keys?.how_to_hold(&texts.keys)).into(),
             First::Open => welcome.open.into(),
             First::Write => welcome.write.into(),
             First::Mute => match keys? {
                 TalkKey::ControlTwice => welcome.mute_with_control.into(),
-                TalkKey::Keys(keys) => (welcome.mute)(&keys.shown(&texts.keys.names)),
+                TalkKey::Keys(keys) => welcome.mute(&keys.shown(&texts.keys.names)),
             },
             First::Report => welcome.report.into(),
         })
@@ -172,7 +170,7 @@ impl App {
         match keys {
             Some(keys) => {
                 let text = [before, &keys.shown(&shown.keys), after];
-                self.show.stage.say_keys(text, keys.keys(&shown.keys.names), now());
+                self.show.stage.say_keys(text, keys.keys(shown), now());
             }
             None => self.show.stage.say(home, now()),
         }
@@ -186,7 +184,7 @@ impl App {
 /// How far its speech model is, or why that does not come.
 fn loads(download: &Download, texts: &Texts) -> String {
     match &download.share {
-        Ok(share) => (texts.welcome.loads)(100.0 * share),
+        Ok(share) => texts.welcome.loads(&format!("{:.0}", 100.0 * share)),
         Err(why) => why.clone(),
     }
 }

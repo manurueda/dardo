@@ -4,17 +4,18 @@
 mod asked;
 mod finding;
 mod keys;
+mod time;
 
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 
 use dardo_app::{Shortcut, View, Wish};
 use dardo_language::texts;
-use dardo_system::spawn_on_main;
+use dardo_system::{Point, spawn_on_main};
 use objc2::MainThreadMarker;
 use objc2::rc::Retained;
 use objc2_app_kit::{NSMenu, NSWindow};
-use objc2_foundation::NSTimer;
+use objc2_foundation::{NSRect, NSTimer};
 use tokio::sync::mpsc::UnboundedSender;
 
 use crate::clock::Clock;
@@ -24,7 +25,8 @@ use crate::own::{Own, Todo};
 use crate::pages::first_steps;
 use crate::pages::how::how;
 use crate::pages::limits::beside_the_icon;
-use crate::place::{Display, below};
+use crate::pages::repeats::beside_the_dart;
+use crate::place::{Display, below, middle};
 use crate::shell::{Icon, menu};
 use crate::shortcuts::Key;
 use crate::shown::{Shown, Window};
@@ -49,6 +51,10 @@ pub struct App {
     seen: RefCell<Vec<Shown>>,
     /// There while the user sees what macOS allows.
     each_second: RefCell<Option<Retained<NSTimer>>>,
+    /// There while something goes on by itself, and how many seconds are between two looks at the clock.
+    time: RefCell<Option<(f64, Retained<NSTimer>)>>,
+    /// The middle of its ring, where the app thinks that it is.
+    ring: Cell<Option<Point>>,
     act: Act,
     icon: Option<Icon>,
     windows: Windows,
@@ -81,6 +87,8 @@ impl App {
                 talks: Cell::new(false),
                 seen: RefCell::default(),
                 each_second: RefCell::default(),
+                time: RefCell::default(),
+                ring: Cell::default(),
                 icon: host.status_item().and_then(|item| Icon::new(item, &act, mtm)),
                 windows: Windows::new(act.clone(), moved, mtm),
                 act,
@@ -99,7 +107,12 @@ impl App {
     /// The app says how things are now.
     pub fn hear(&self, view: View) {
         self.own.borrow_mut().hear(&view);
+        let nothing_goes_on = view.repeats.is_empty();
         self.view.replace(view);
+        if nothing_goes_on && self.shown().contains(&Shown::Repeats) {
+            self.windows.under_the_menu_bar(Shown::Repeats).close();
+        }
+        self.keep_time();
         self.follow(true);
     }
 
@@ -186,33 +199,47 @@ impl App {
         self.follow(true);
     }
 
-    fn toggle(&self) {
-        if self.windows.menu_box.is_open() {
-            self.windows.menu_box.close();
+    /// What opens from the menu bar.
+    fn toggle(&self, shown: Shown) {
+        let its = self.windows.under_the_menu_bar(shown);
+        if its.is_open() {
+            its.close();
         } else {
-            self.open_box();
+            self.open_under_the_menu_bar(shown);
         }
     }
 
-    /// On the icon.
+    /// On the icon, or on what stands beside it.
     pub fn clicked(&self) {
-        if !self.windows.menu_box.has_just_closed() {
-            self.toggle();
+        let beside = self.icon.as_ref().and_then(|icon| icon.beside(&self.host.displays()));
+        let shown = match beside {
+            Some((beside, _)) if is_over(self.host.pointer().x, beside) => Shown::Repeats,
+            _ => Shown::Box,
+        };
+        if !self.windows.under_the_menu_bar(shown).has_just_closed() {
+            self.toggle(shown);
         }
+    }
+
+    fn open_box(&self) -> Option<&NSWindow> {
+        self.open_under_the_menu_bar(Shown::Box)
     }
 
     /// `None`: there is no display.
-    fn open_box(&self) -> Option<&NSWindow> {
+    fn open_under_the_menu_bar(&self, shown: Shown) -> Option<&NSWindow> {
         let displays = self.host.displays();
         let under_the_pointer = Display::at(self.host.pointer(), &displays)?;
-        let icon = self.icon.as_ref().and_then(|icon| icon.place(&displays));
+        let icon = self.icon.as_ref().and_then(|icon| match shown {
+            Shown::Repeats => icon.ring(&displays),
+            Shown::Box | Shown::Window(_) => icon.place(&displays),
+        });
         let (under, display) = match icon {
             Some((icon, display)) => (Some(icon), display),
             None => (None, *under_the_pointer),
         };
         // It has all it shows, and its size, before anybody sees it.
-        self.draw(Shown::Box, true);
-        let window = self.windows.menu_box.open(under, display);
+        self.draw(shown, true);
+        let window = self.windows.under_the_menu_bar(shown).open(under, display);
         self.host.front(window);
         self.follow(true);
         Some(window)
@@ -220,8 +247,8 @@ impl App {
 
     fn open(&self, window: Window, in_front: bool) -> &NSWindow {
         let frame = self.windows.turn_to(window);
-        if in_front {
-            self.windows.menu_box.close();
+        if let Some(open) = self.windows.open_box().filter(|_| in_front) {
+            open.close();
         }
         frame.opens();
         self.show(true);
@@ -242,10 +269,30 @@ impl App {
         for shown in self.shown() {
             self.draw(shown, is_news);
         }
+        self.show_icon();
+    }
+
+    fn show_icon(&self) {
         if let Some(icon) = &self.icon {
             let view = self.view.borrow();
             let used = beside_the_icon(&view, || self.clock());
-            icon.show(view.status(), &how(&view), used.as_ref());
+            let beside = beside_the_dart(&view, || self.clock());
+            icon.show(view.status(), &how(&view), used.as_ref(), beside);
+            self.find_ring(icon, !view.repeats.is_empty());
+        }
+    }
+
+    /// What begins goes there. macOS may have no place for it until a moment after it has come, and can move it, so the
+    /// app hears of each other place that it has.
+    fn find_ring(&self, icon: &Icon, is_there: bool) {
+        let place = || {
+            let displays = self.host.displays();
+            let (ring, _) = icon.ring(&displays)?;
+            middle(ring, &displays)
+        };
+        let ring = is_there.then(place).flatten();
+        if self.ring.replace(ring) != ring {
+            self.wish(Wish::Ring(ring));
         }
     }
 
@@ -261,4 +308,8 @@ impl App {
         let content = shown.content(&self.view.borrow(), &self.own.borrow());
         self.windows.show(content, is_news);
     }
+}
+
+fn is_over(x: f64, area: NSRect) -> bool {
+    (area.min().x..area.max().x).contains(&x)
 }

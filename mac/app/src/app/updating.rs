@@ -19,6 +19,7 @@ use crate::notice::Notice;
 use crate::open;
 use crate::session::Told;
 use crate::show::{self, now};
+use crate::wish::Wish;
 
 /// So long nobody did anything, and it did nothing for them. It is short: who
 /// talks to it all day never leaves a long one.
@@ -33,11 +34,12 @@ const GOES_WELL_AFTER: Duration = Duration::from_secs(60);
 /// Where they have to take it. An app that was left among the downloads runs
 /// where nobody may write, and a company may keep /Applications closed.
 pub(super) fn elsewhere(newer: Version, app: &Path, texts: &Texts) -> Notice {
+    let newer = newer.to_string();
     let how = match app.starts_with("/Applications") {
-        true => texts.move_it_home,
-        false => texts.move_it,
+        true => texts.move_it_home(&newer),
+        false => texts.move_it(&newer),
     };
-    Notice::new(texts.cannot_update, how(&newer.to_string()))
+    Notice::new(texts.cannot_update, how)
 }
 
 impl Event {
@@ -45,6 +47,8 @@ impl Event {
     /// in the room is none: only what comes of it tells for whom it was.
     pub(super) fn is_life(&self) -> bool {
         match self {
+            // The menu bar has moved, and nobody did it for this.
+            Event::Wish(Some(Wish::Ring(_))) => false,
             Event::Wish(_) | Event::Session(open::News::Takeover(_)) | Event::Show(show::News::Touch(_)) => true,
             Event::Session(open::News::Told(news)) => match news {
                 Told::Sees(_) | Told::Live(_) | Told::Talks(_) | Told::Ended => false,
@@ -67,14 +71,14 @@ impl App {
         let (settings, shown) = (&self.view.settings, self.shown());
         let version = version.to_string();
         if !settings.is_muted() {
-            let updated = (shown.notices.updated)(&version);
+            let updated = shown.notices.updated(&version);
             return self.show.stage.say(&updated, now());
         }
         // It comes back as they left it, and they may have forgotten how.
         let keys = settings.talk_key();
-        let before = (shown.notices.updated_and_muted)(&version);
-        let text = [&*before, &keys.shown(&shown.keys), shown.notices.to_unmute];
-        self.show.stage.say_keys(text, keys.keys(&shown.keys.names), now());
+        let [before, after] = shown.notices.updated_and_muted(&version);
+        let text = [&*before, &keys.shown(&shown.keys), &after];
+        self.show.stage.say_keys(text, keys.keys(shown), now());
     }
 
     pub(super) fn settles(&mut self) {

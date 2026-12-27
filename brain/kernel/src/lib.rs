@@ -42,7 +42,7 @@ pub use dardo_protocol::brain::{Limit, Limits, Platform, Tokens};
 pub use decider::{Answer, Decider, Observation, Question};
 pub use frame::Frame;
 pub use job::Job;
-pub use limits::LimitsNow;
+pub use limits::{LastQuestion, LimitsNow};
 pub use look::Look;
 pub use model::{Conversation, Message, Model, ModelError, Role, StreamTiming, Turn};
 pub use ring::FrameRing;

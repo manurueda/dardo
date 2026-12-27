@@ -150,7 +150,7 @@ pub(crate) fn painted(size: Size, scale: f64, paint: impl FnOnce()) -> Vec<Vec<u
 }
 
 /// Core Graphics scales all but the shadows. The screen scales them too.
-fn scale_shadows(layer: &CALayer, scale: f64) {
+pub(crate) fn scale_shadows(layer: &CALayer, scale: f64) {
     let CGSize { width, height } = layer.shadowOffset();
     layer.setShadowOffset(CGSize::new(width * scale, height * scale));
     layer.setShadowRadius(layer.shadowRadius() * scale);

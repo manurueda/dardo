@@ -16,6 +16,60 @@ const JOINS: [&str; 36] = [
     "it", "lo", "m", "me", "of", "on", "para", "por", "que", "re", "s", "se", "soy", "to", "un", "una", "with", "y",
 ];
 
+/// More of them, in the languages that Dardo hears. They are in every request and on every page, and do not say what
+/// that is about. Without marks.
+const POINTS: &str = "this that these those what which who when where how do does you he she they him her them his \
+                      we us \
+                      este esta esto ese esa eso quien cual cuando donde yo ella le les \
+                      des du au ce cet cette ca qui quoi quel quelle quand ou je il elle on nous vous est et \
+                      der die das den dem ein eine einen diese dieser dieses was wer wie wo wann ich er sie wir mir \
+                      mich und ist gli questo questa quello quella che chi cosa dove come io lui lei di \
+                      o os as um uma isto esse isso quem qual quando onde eu ele ela voce \
+                      het een dit dat deze wat waar wanneer hoe ik jij je hij zij ze wij mij en is \
+                      to ten ta co kto gdy kiedy gdzie jak ja ty ona my wy sie jest \
+                      το τα η οι αυτο αυτη τι που ποτε πως εγω εσυ και να \
+                      هذا هذه ذلك ما من متى اين كيف في على الى \
+                      cai nay gi ai khi nao dau la co";
+
+/// Each says only what kind of thing the rest is, and a model writes that for them: "su fecha de nacimiento es el 3 de
+/// marzo", of whoever said "nací el 3 de marzo". Without marks. What it is has to be theirs all the same.
+const KINDS: [&str; 34] = [
+    "date of birth",
+    "birth date",
+    "birthdate",
+    "birthday",
+    "full name",
+    "first name",
+    "last name",
+    "surname",
+    "name",
+    "age",
+    "address",
+    "phone number",
+    "phone",
+    "mobile",
+    "number",
+    "email",
+    "e mail",
+    "city",
+    "fecha de nacimiento",
+    "cumpleanos",
+    "nombre completo",
+    "nombre",
+    "apellido",
+    "apellidos",
+    "edad",
+    "direccion",
+    "domicilio",
+    "numero de telefono",
+    "telefono",
+    "movil",
+    "numero",
+    "correo electronico",
+    "correo",
+    "ciudad",
+];
+
 /// Letters from here on have no space between their words, or not everybody writes the same
 /// ones: Chinese, Japanese and Korean.
 const RUN_ON: char = '\u{2E80}';
@@ -99,10 +153,29 @@ pub fn not_theirs<'t>(what: &'t str, said: &str, apps: &[String]) -> Vec<&'t str
         .filter(|app| has(&sentence, app))
         .collect();
     let is_of_an_app = |word: &Word| apps.iter().any(|app| word.keys.iter().all(|key| app.contains(key)));
-    let is_from_elsewhere = |word: &&Word| !(word.is_small() || is_said(word) || is_of_an_app(word));
+    let kinds = kinds(what, &told);
+    let is_of_a_kind = |word: &Word| kinds.iter().any(|kind| word.keys.iter().all(|key| kind.contains(key)));
+    let is_known = |word: &Word| word.is_small() || is_said(word) || is_of_an_app(word) || is_of_a_kind(word);
+    let is_from_elsewhere = |word: &&Word| !is_known(word);
     let says_nothing = !told.iter().any(|word| !word.is_small() && is_said(word));
     let strange = told.iter().filter(|word| says_nothing || is_from_elsewhere(word));
     strange.map(|word| word.written).collect()
+}
+
+/// Those of [`KINDS`] that stand before what it is: "su fecha de nacimiento es", "teléfono:". Anywhere else such a word
+/// says something: "send it by mail".
+fn kinds(what: &str, told: &[Word]) -> Vec<Vec<String>> {
+    let is = |word: &Word| word.keys.iter().all(|key| IS.contains(&key.as_str()));
+    let before_a_colon = || Some(read(what.split_once(": ")?.0).len());
+    let Some(end) = told.iter().position(is).or_else(before_a_colon) else {
+        return vec![];
+    };
+    let head = keys(&told[..end]);
+    KINDS
+        .iter()
+        .map(|kind| words(kind))
+        .filter(|kind| has(&head, kind))
+        .collect()
 }
 
 /// Whether all of it stands there, one word behind the other.
@@ -136,6 +209,36 @@ pub fn share_a_word(a: &str, b: &str) -> bool {
     let (a, b) = (read(a), read(b));
     let is_there = |word: &Word| b.iter().any(|other| word.is(other) || word.is_a_form_of(other));
     a.iter().any(|word| !word.is_small() && is_there(word))
+}
+
+/// Whether at least half of the words in `a` that say something are in `b`, each in another form perhaps: one alone can
+/// be on any page. Where words have no space between them, two letters in a row are as good as a word.
+pub fn speak_of_the_same(a: &str, b: &str) -> bool {
+    /// "Levántate" and "que me levante".
+    const TELLS: usize = 4;
+    let (theirs, run) = (read(b), lower_without_marks(b));
+    let is_there = |letters: &[char]| run.contains(&letters.iter().collect::<String>());
+    let mut said = vec![];
+    for word in read(a) {
+        if word.is_small() || POINTS.split_whitespace().any(|small| word.keys[..] == [small]) {
+            continue;
+        }
+        let letters: Vec<char> = word.keys.concat().chars().collect();
+        if letters.len() > 1 && has_no_spaces(&word.low) {
+            said.extend(letters.windows(2).map(is_there));
+        } else {
+            let is_said = |other: &Word| word.is(other) || word.is_a_form_of(other);
+            said.push(theirs.iter().any(is_said) || letters.windows(TELLS).any(is_there));
+        }
+    }
+    let theirs = said.iter().filter(|is_said| **is_said).count();
+    is_word_for_word(a, b) || theirs > 0 && 2 * theirs >= said.len()
+}
+
+/// Chinese, Japanese and Korean, and Thai, Lao, Burmese and Khmer.
+fn has_no_spaces(word: &str) -> bool {
+    let is_one = |c| matches!(c, '\u{e00}'..='\u{eff}' | '\u{1000}'..='\u{109f}' | '\u{1780}'..='\u{17ff}');
+    runs_on(word) || word.chars().any(is_one)
 }
 
 /// Without case, accents and signs.
@@ -249,6 +352,44 @@ mod tests {
         }
     }
 
+    /// They say "nací el 3 de marzo", and a model writes what that is.
+    #[test]
+    fn what_kind_of_thing_it_is_needs_no_word_of_theirs() {
+        for (said, what, not_theirs) in [
+            (
+                "nací el 3 de marzo de 1990, eso te lo guardas en tu memoria",
+                "Su fecha de nacimiento es el 3 de marzo de 1990",
+                &[""; 0][..],
+            ),
+            (
+                "I was born on 3 March 1990, save that in your memory",
+                "Date of birth: 3 March 1990",
+                &[],
+            ),
+            ("y el de Ana es el 600111", "El teléfono de Ana es 600111", &[]),
+            // What it is comes from elsewhere.
+            (
+                "guarda mi fecha de nacimiento",
+                "Su fecha de nacimiento es el 3 de marzo de 1990",
+                &["3", "marzo", "1990"],
+            ),
+            (
+                "mi correo es ana@example.com",
+                "Su correo es ana2@example.com",
+                &["ana2@example.com"],
+            ),
+            // There it says something.
+            (
+                "manda la factura a Ana",
+                "Manda la factura a Ana por correo",
+                &["correo"],
+            ),
+            ("mi jefa es Ana", "Mi jefa es Ana, y su correo", &["correo"]),
+        ] {
+            assert_eq!(strange(what, said), not_theirs, "{what}");
+        }
+    }
+
     /// Whoever wrote the page is no user.
     #[test]
     fn nothing_comes_into_it_from_a_page() {
@@ -328,5 +469,33 @@ mod tests {
     fn two_that_speak_of_the_same_have_a_word_in_common() {
         assert!(share_a_word("Uso Helix", "uso zed") && share_a_word("I live in Vigo", "I live in Ourense"));
         assert!(!share_a_word("My home is blue", "Never write to my boss"));
+        for (what, said, is_the_same) in [
+            ("Get up", "every fifty minutes tell me to get up", true),
+            ("Get up and walk a little", "tell me to get up every hour", true),
+            ("Bebe agua", "recuérdame cada hora beber", true),
+            ("¡Levántate!", "cada 50 minutos dime que me levante", true),
+            (
+                "Contéstale a Ada que llego tarde",
+                "cuando Ada escriba, dile que llego tarde",
+                true,
+            ),
+            ("提醒我喝水", "每小时叫我喝水", true),
+            ("ลุกขึ้นยืน", "บอกให้ฉันลุกขึ้นทุกชั่วโมง", true),
+            // Then it is written once more, in their words.
+            ("Answer Ada that I am late", "cuando Ada escriba, contéstale", false),
+            ("Send the report to Theo", "what does this page say?", false),
+            ("Send the list to Theo", "what does the page say? send it to Ada", false),
+            (
+                "Call this number",
+                "what is this number? and what does this page say?",
+                true,
+            ),
+            ("Call this number", "what does this page say?", false),
+            ("Do it", "do you see that it is late?", false),
+            ("把报告发给他", "这一页说什么", false),
+            ("", "every hour", false),
+        ] {
+            assert_eq!(speak_of_the_same(what, said), is_the_same, "{what}: {said}");
+        }
     }
 }

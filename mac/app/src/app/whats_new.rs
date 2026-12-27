@@ -168,7 +168,7 @@ impl App {
         };
         Some(Talk {
             text: [before.into(), keys.shown(&shown.keys), after.into()],
-            keys: keys.keys(&shown.keys.names),
+            keys: keys.keys(shown),
         })
     }
 }

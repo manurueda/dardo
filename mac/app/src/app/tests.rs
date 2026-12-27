@@ -8,11 +8,13 @@ mod internet;
 mod language;
 mod lights;
 mod limits;
+mod looking;
 mod muting;
 mod orders;
 mod programs;
 mod record;
 mod recording;
+mod repeats;
 mod reporting;
 mod to_do;
 mod unseen;
@@ -31,8 +33,7 @@ use dardo_eyes::{Hold, Seen, Shot, Sight};
 use dardo_hands::{Takeover, Tolerance, Twice};
 use dardo_kernel::config::{Env, Sources, SpokenShortcut};
 use dardo_kernel::{Config, Job};
-use dardo_language::keys::Names;
-use dardo_language::{ENGLISH, Language, texts};
+use dardo_language::{ENGLISH, Written, texts};
 use dardo_protocol::Mode;
 use dardo_protocol::brain::{ClientEvent, DrawKind};
 use dardo_stage::keys::{Cap, Keys};
@@ -40,8 +41,9 @@ use dardo_stage::testing::Read;
 use dardo_stage::{Scene, Speed, TextSize};
 use dardo_system::testing::FakeElement;
 use dardo_system::{Attribute, Mapping, Point, Rect};
+use dardo_text::Language;
 use dardo_update::testing::FakeUpdates;
-use dardo_voice::{Access, Heard, NO_MICROPHONE, Permission};
+use dardo_voice::{Access, Heard, Lost, Permission};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
@@ -373,11 +375,6 @@ impl World {
         }
         settle().await;
     }
-}
-
-/// Of the keys, on a Mac that says nothing of its language.
-fn names() -> &'static Names {
-    &ENGLISH.keys.names
 }
 
 fn asked(text: &str) -> impl Fn(&ClientEvent) -> bool {
@@ -1105,7 +1102,7 @@ async fn a_rehearsal_says_why_it_failed() {
     let world = World::ready().await;
     world.wish(Wish::Rehearse("open Notes".into())).await;
     world.wish(Wish::Stop).await;
-    let failed = Some(Rehearsal::Failed("You stopped it.".into()));
+    let failed = Some(Rehearsal::Failed(ENGLISH.orders.ended.by_hand.into()));
     world.until(|view| view.rehearsal == failed).await;
 }
 
@@ -1434,7 +1431,7 @@ async fn a_mac_without_a_microphone_needs_one() {
         world.mac.languages.replace(vec![language.into()]);
         let world = world.hears().await;
         let finds_none = async || {
-            world.sound.tell(Heard::Lost(NO_MICROPHONE.into()));
+            world.sound.tell(Heard::Lost(Lost::NoMicrophone));
             settle().await;
         };
         for says in ["", short] {
@@ -1466,15 +1463,12 @@ async fn they_hear_of_a_microphone_that_gives_no_sound() {
     settle().await;
     assert_eq!(world.scene().pill, "Listening");
     world.brain().heard();
-    world.sound.tell(Heard::Lost("it was unplugged".into()));
+    world.sound.tell(Heard::Lost(Lost::Gone));
     settle().await;
     assert_eq!((world.view().talk, world.sound.is_open()), (Talk::Off, false));
     let seen = world.scene();
     assert_eq!(seen.pill, "Microphone stopped");
-    assert_eq!(
-        seen.bubble.as_deref(),
-        Some("The microphone stopped: it was unplugged.")
-    );
+    assert_eq!(seen.bubble.as_deref(), Some("The microphone stopped: it is gone."));
     assert!(matches!(world.brain().heard()[..], [ClientEvent::InputAudioEnd(_)]));
 
     world.label("Working").await;
@@ -1590,6 +1584,52 @@ async fn they_see_how_far_it_is_with_what_they_asked_for() {
         world.say("plan.updated", json!({"steps": steps, "done": done})).await;
         assert_eq!(world.scene().plan, Some((steps.map(String::from).to_vec(), done)));
     }
+}
+
+/// With their words, or because a model shows them.
+#[tokio::test(flavor = "local")]
+async fn all_the_steps_stay_when_they_ask_for_them() {
+    let world = World::ready().await;
+    world.label("Working").await;
+    let steps = ["Find the invoice", "Copy the total", "Write it to Ana"];
+    world.say("plan.updated", json!({"steps": steps, "done": 1})).await;
+    let stay = || world.scene().keeps_the_list;
+    assert!(!stay(), "they go back by themselves");
+    for open in [true, false] {
+        world.say("plan.show", json!({"open": open})).await;
+        assert_eq!(stay(), open);
+    }
+    assert!(world.line("open \"Dardo steps\"").await);
+    assert!(stay());
+    assert_eq!(world.scene().bubble, None);
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn who_asks_for_steps_that_are_not_there_is_told_so_and_who_listens_hears_it() {
+    let world = World::ready().await;
+    world.change(|settings| settings.speaks = true).await;
+    let heard = || world.sound.read.borrow().last().cloned();
+    for (asks, told) in [
+        ("Show me the list", "There are no steps to see now"),
+        ("Enséñame los pasos", "Ahora no hay pasos que ver"),
+    ] {
+        world.wish(Wish::Ask(asks.into())).await;
+        assert!(world.line("open \"Dardo steps\"").await);
+        assert_eq!((world.scene().bubble, heard()), (Some(told.into()), Some(told.into())));
+    }
+}
+
+/// Nobody else can go on with it.
+#[tokio::test(flavor = "local")]
+async fn the_list_goes_with_the_brain() {
+    let world = World::ready().await;
+    world.label("Working").await;
+    let steps = ["Find the invoice", "Write it to Ana"];
+    world.say("plan.updated", json!({"steps": steps, "done": 1})).await;
+    assert!(world.scene().plan.is_some());
+    world.brain().refuse("It ran out of memory.");
+    world.until(|view| view.problem.is_some()).await;
+    assert_eq!(world.scene().plan, None);
 }
 
 #[tokio::test(flavor = "local")]
@@ -1709,7 +1749,7 @@ async fn the_microphone_stays_closed_before_they_agree() {
 async fn live_goes_on_when_the_microphone_is_back() {
     let world = World::hearing().await;
     let unplug = async || {
-        world.sound.tell(Heard::Lost("it was unplugged".into()));
+        world.sound.tell(Heard::Lost(Lost::Gone));
         settle().await;
     };
     unplug().await;
@@ -1737,7 +1777,7 @@ async fn live_goes_on_when_the_microphone_is_back() {
     sleep(Duration::from_secs(5)).await;
     assert_eq!((&*world.scene().pill, begins(&world)), ("", 0));
     let waits = world.view().live_waits.unwrap();
-    assert!(waits.full.contains("it was unplugged"), "{waits:?}");
+    assert!(waits.full.contains("it is gone"), "{waits:?}");
     world.wish(Wish::Live(true)).await;
     assert_eq!(
         (&*world.scene().pill, world.view().live_waits),
@@ -1913,7 +1953,7 @@ async fn a_tap_of_the_talk_keys_turns_live_off_and_on() {
     world.tap().await;
     assert_eq!((world.view().talk, world.sound.is_open()), (Talk::Off, false));
     assert_eq!(world.scene().bubble.as_deref(), Some("Muted. Press ⌥⌘K to unmute."));
-    assert_eq!(world.scene().keys, Some(keys.keys(names())), "one sees them");
+    assert_eq!(world.scene().keys, Some(keys.keys(ENGLISH)), "one sees them");
     assert!(matches!(world.brain().heard()[..], [ClientEvent::LiveStop]));
     sleep(Duration::from_secs(600)).await;
     let saved = || Settings::load(&settings_file(&world.places())).live;
@@ -1965,7 +2005,7 @@ async fn control_twice_mutes_and_unmutes() {
     assert!(!twice(&world, 0.1, Twice::Up).await.1);
     let says = world.scene();
     assert_eq!(says.bubble.as_deref(), Some("Muted. Press Control twice to unmute."));
-    assert_eq!(says.keys, Some(TalkKey::ControlTwice.keys(names())));
+    assert_eq!(says.keys, Some(TalkKey::ControlTwice.keys(ENGLISH)));
     assert_eq!(
         twice(&world, 2.0, Twice::Up).await,
         (Talk::Held, false),
@@ -1997,7 +2037,7 @@ async fn modifiers_alone_mute_and_unmute_when_they_are_the_keys_to_talk() {
     assert!(!world.view().settings.live);
     let says = world.scene();
     assert_eq!(says.bubble.as_deref(), Some("Muted. Press ⌥⇧⌘ to unmute."));
-    assert_eq!(says.keys, Some(keys.keys(names())));
+    assert_eq!(says.keys, Some(keys.keys(ENGLISH)));
 
     world.mac.touch(Takeover::Modifiers(Twice::Down));
     settle().await;
@@ -2332,7 +2372,7 @@ async fn what_is_about_to_happen_happens_unless_they_stop_it() {
     world.mac.touch(Takeover::Escape);
     settle().await;
     assert_eq!((answers(&world), shown()), (vec![("q2".into(), false)], None));
-    assert_eq!(says().as_deref(), Some("Canceled"));
+    assert_eq!(says().as_deref(), Some("Stopped"));
 
     // They said something, and the brain goes on with it.
     after(9.0).await;
@@ -2355,7 +2395,7 @@ async fn what_is_about_to_happen_happens_unless_they_stop_it() {
     announce(&world, "q5").await;
     world.label("Listening").await;
     assert_eq!((answers(&world), shown()), (vec![], None));
-    assert_eq!(says().as_deref(), Some("Cancelado"));
+    assert_eq!(says().as_deref(), Some("Parado"));
 }
 
 #[tokio::test(flavor = "local")]
@@ -2484,21 +2524,46 @@ async fn they_know_when_it_cannot_see() {
         world.wish(Wish::SeePermissions).await;
         world.until(|view| view.doing.is_some()).await;
     };
-    let lost = |why: &str| Seen::Lost {
-        why: why.into(),
-        again: false,
-    };
+    let lost = |why| Seen::Lost { why, again: false };
     allow_all().await;
     world.mac.access.borrow_mut().insert(Permission::Screen, Access::Denied);
-    world.mac.see(lost("the stream has stopped"));
+    world.mac.see(lost(dardo_eyes::Lost::NotAllowed));
     let view = world.until(|view| view.problem.is_some()).await;
     assert_eq!(view.problem.unwrap().fix, Fix::Allow(Lack::Screen));
     let says = world.scene().bubble;
-    assert_ne!(says.as_deref(), Some("the stream has stopped"), "they know what to do");
+    let what_to_do = Some(ENGLISH.notices.screen.full);
+    assert_ne!(says.as_deref(), what_to_do, "the window says it");
     allow_all().await;
-    world.mac.see(lost("no display"));
+    world.mac.see(lost(dardo_eyes::Lost::AppEnded));
     settle().await;
-    assert_eq!(world.scene().bubble.as_deref(), Some("no display"));
+    assert_eq!(world.scene().bubble.as_deref(), Some(ENGLISH.unseen.app_ended));
+}
+
+/// The bubble has said it once, and that can be a while ago.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn who_hears_that_nothing_was_done_hears_what_helps_too() {
+    let world = World::ready().await;
+    let fails = async |why: &str| {
+        world.say("error", json!({"code": "instant", "message": why})).await;
+        world.scene().bubble.unwrap()
+    };
+    let both = |texts: &Texts| format!("{} {}", texts.not_done.held, texts.unseen.page_unknown);
+    world.mac.see(Seen::Held(Hold::PageUnknown));
+    settle().await;
+    assert_eq!(fails(ENGLISH.not_done.held).await, both(ENGLISH));
+    let another = "“Open Trains” did not run: no app, folder or file by that name";
+    assert_eq!(fails(another).await, another);
+    // In Live the brain says the same, and it is no error there.
+    world.say("say", json!({"text": ENGLISH.not_done.held})).await;
+    assert_eq!(world.scene().bubble, Some(both(ENGLISH)));
+
+    // They speak another language than the one of the windows.
+    let spanish = Written::of("es").unwrap().texts();
+    world.wish(Wish::Ask("Baja un poco.".into())).await;
+    assert_eq!(fails(spanish.not_done.held).await, both(spanish));
+
+    world.see().await;
+    assert_eq!(fails(spanish.not_done.held).await, spanish.not_done.held);
 }
 
 #[tokio::test(flavor = "local")]
@@ -2766,7 +2831,7 @@ async fn money_always_counts_down() {
 #[tokio::test(flavor = "local")]
 async fn a_yes_that_says_too_little_pays_nothing() {
     let world = World::ready().await;
-    let first = "¿Pago 41,20 €? Di «sí, paga»";
+    let first = "¿Pago 41,20 €? Di «sí, confirma el pago»";
     let ask = async |about: &str| {
         let question = json!({"confirm_id": "q1", "summary": about, "countdown_s": 60.0, "pays": true});
         world.say("confirm.request", question).await;
@@ -2775,7 +2840,7 @@ async fn a_yes_that_says_too_little_pays_nothing() {
     };
     ask(first).await;
     after(90.0).await;
-    ask("Para pagar, di «sí, paga». ¿Pago 41,20 €?").await;
+    ask("Para pagar, di «sí, confirma el pago». ¿Pago 41,20 €?").await;
     after(90.0).await;
     assert_eq!(answers(&world), [], "they have all the time that they need");
     world.label("Working").await;
@@ -2901,7 +2966,7 @@ async fn who_loses_the_brain_while_it_pays_hears_that_nobody_knows() {
     assert!(says.contains("It ran out of memory."), "{says}");
 }
 
-/// Nobody can see it there and stop it.
+/// Nobody can see it there and stop it, so it is a question.
 #[tokio::test(flavor = "local")]
 async fn nothing_goes_by_itself_behind_a_locked_screen() {
     let world = World::ready().await;
@@ -2911,7 +2976,7 @@ async fn nothing_goes_by_itself_behind_a_locked_screen() {
     after(5.0).await;
     assert_eq!(
         (answers(&world), world.scene().asks.as_deref()),
-        (vec![], Some("Press Send"))
+        (vec![], Some("Press Send?"))
     );
     after(56.0).await;
     assert_eq!(answers(&world), [("q1".into(), false)]);
@@ -3019,7 +3084,7 @@ async fn what_nobody_understands_is_no_yes() {
     let world = World::ready().await;
     announce(&world, "q1").await;
     world.wish(Wish::Talk(true)).await;
-    world.sound.tell(Heard::Lost("it was unplugged".into()));
+    world.sound.tell(Heard::Lost(Lost::Gone));
     settle().await;
     assert_eq!(answers(&world), [("q1".into(), false)]);
 }

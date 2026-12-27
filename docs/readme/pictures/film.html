@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The moving picture of the README</title>
+<link rel="stylesheet" href="kit.css">
+<style>.card { margin: 0; }</style>
+<body>
+<script src="texts.js"></script>
+<script src="kit.js"></script>
+<script src="cards.js"></script>
+<script src="film.js"></script>
+<script>
+  /** Draws it as it is after so many milliseconds. `film.mjs` calls this; to look at one, add `&at=3500` to the address. */
+  const show = (now) => {
+    document.body.innerHTML = moment(now);
+    settle();
+    fly();
+  };
+  const ready = document.fonts.ready.then(() => show(Number(asked.get('at'))));
+</script>

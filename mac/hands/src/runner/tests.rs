@@ -1517,6 +1517,35 @@ fn a_terminal_that_draws_by_itself_gets_the_keys() {
     assert_eq!(world.sent.sent(), keys, "also when the line names it");
 }
 
+/// Of a known one nobody asks first whether it takes a text that is set in it.
+#[test]
+fn a_text_behind_the_windows_goes_into_a_terminal_by_its_keys() {
+    const TERMINAL: i32 = 700;
+    let mut world = world();
+    world.desk.open_app(TERMINAL, "Terminal", "com.apple.Terminal");
+    let field = FakeElement::new("AXTextArea").of(TERMINAL).holding("❯ ");
+    let field = field.placed(Rect::new(140.0, 140.0, 100.0, 20.0));
+    let field = field.taking(&["AXValue", "AXFocused"]);
+    let root = FakeElement::new("AXApplication").of(TERMINAL);
+    let root = root.with("AXFocusedUIElement", Attribute::Element(field.clone()));
+    world.desk.describe(TERMINAL, root);
+    let app = Some(Target {
+        name: "Terminal".into(),
+        shared: None,
+    });
+    let behind = Scope {
+        app,
+        ..everywhere(Mode::Background)
+    };
+    let keys = [(Input::Text("hi".into()), To::Process(TERMINAL))];
+    world.act(text("hi"), &behind).unwrap();
+    assert_eq!(world.sent.sent(), keys);
+    let order = using(use_of(&field, Deed::Type("hi".into())));
+    world.run(order, &behind).unwrap();
+    assert_eq!(world.sent.sent(), keys, "also when the line names it");
+    assert!(!field.was_asked("AXValue"), "nobody looked at what it shows");
+}
+
 /// The box of a message in a web page, and that page.
 fn message(holds: &str) -> [Arc<FakeElement>; 2] {
     let area = Rect::new(140.0, 140.0, 100.0, 20.0);
@@ -2495,11 +2524,38 @@ fn a_copy_of_the_screen_is_there_before_the_next_line() {
         let began = Instant::now();
         assert!(world.act(copy(), &everywhere(mode)).is_ok());
         assert!(began.elapsed() >= TAKES, "{mode:?}");
-        // One that is saved shows itself, and leaves the clipboard alone.
-        let saved = Action::Press(vec!["cmd", "shift", "3"]);
-        assert!(world.act(saved, &everywhere(mode)).is_ok());
     }
     assert!(world().act(copy(), &everywhere(Mode::DryRun)).is_ok());
+}
+
+/// It brought the terminal to the front a tenth of a second after the keys, and the picture was of that.
+#[test]
+fn a_picture_of_the_screen_is_taken_before_the_next_line() {
+    const TAKES: Duration = Duration::from_millis(80);
+    let save = || Action::Press(vec!["cmd", "shift", "3"]);
+    for mode in [Mode::Drive, Mode::Background] {
+        let mut world = world();
+        let mac = world.mac.clone();
+        world.later(6, TAKES, move |_| {
+            mac.takes(true);
+            thread::sleep(TAKES);
+            mac.takes(false);
+        });
+        let began = Instant::now();
+        assert!(world.act(save(), &everywhere(mode)).is_ok());
+        assert!(began.elapsed() >= 2 * TAKES, "{mode:?}");
+    }
+    // With these keys turned off nothing comes of them, and the next line does not wait for long.
+    let began = Instant::now();
+    assert!(world().act(save(), &everywhere(Mode::Drive)).is_ok());
+    assert!(began.elapsed() < Duration::from_secs(1));
+    // Somebody else takes one after the other.
+    let mut world = world();
+    world.mac.takes(true);
+    assert!(world.act(save(), &everywhere(Mode::Drive)).is_ok());
+    let began = Instant::now();
+    assert!(world.act(save(), &everywhere(Mode::DryRun)).is_ok());
+    assert!(began.elapsed() < Duration::from_millis(300), "nothing was pressed");
 }
 
 /// The keys mean something else there, or nothing.

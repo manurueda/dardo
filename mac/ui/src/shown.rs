@@ -7,13 +7,15 @@ use dardo_language::window::Texts;
 use crate::own::Own;
 use crate::page::{Control, Do, Entry, Group, Page, Sign, head, search};
 use crate::pages::{
-    before_it_acts, first_steps, general, history, menu_box, my_words, news, privacy, say, shortcuts, version,
+    before_it_acts, first_steps, general, history, menu_box, my_words, news, privacy, repeats, say, shortcuts, version,
 };
 
 /// A page that the user looks at.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Shown {
     Box,
+    /// What goes on by itself.
+    Repeats,
     Window(Window),
 }
 
@@ -113,8 +115,15 @@ pub enum Need {
 }
 
 /// What is in it, as values.
-pub enum Content {
+pub struct Content {
+    pub pages: Pages,
+    /// One reads all of it from there.
+    pub is_from_right: bool,
+}
+
+pub enum Pages {
     Box(Page),
+    Repeats(Page),
     FirstSteps(Page),
     Looked(Looked),
 }
@@ -188,18 +197,28 @@ fn groups(texts: &Texts, at: Window) -> Vec<Group> {
 
 impl Shown {
     pub fn content(self, view: &View, own: &Own) -> Content {
-        let Shown::Window(window) = self else {
-            return Content::Box(menu_box::page(view, own));
+        Content {
+            pages: self.pages(view, own),
+            is_from_right: texts(view.shown_in).writing.is_from_right,
+        }
+    }
+
+    fn pages(self, view: &View, own: &Own) -> Pages {
+        let window = match self {
+            Shown::Box => return Pages::Box(menu_box::page(view, own)),
+            Shown::Repeats => return Pages::Repeats(repeats::page(view, own)),
+            Shown::Window(window) => window,
         };
         match window.listed() {
-            Some(listed) => Content::Looked(Looked::of(window, listed, view, own)),
-            None => Content::FirstSteps(first_steps::page(view)),
+            Some(listed) => Pages::Looked(Looked::of(window, listed, view, own)),
+            None => Pages::FirstSteps(first_steps::page(view)),
         }
     }
 
     pub fn needs(self) -> &'static [Need] {
         match self {
             Shown::Box => &[Need::Keyboard],
+            Shown::Repeats => &[],
             Shown::Window(Window::FirstSteps) => &[Need::Permissions],
             Shown::Window(Window::General) => &[Need::Version, Need::Login, Need::Microphones],
             // The version is under the list, whatever they look at.
@@ -210,7 +229,7 @@ impl Shown {
 
 #[cfg(test)]
 mod tests {
-    use dardo_language::WRITTEN;
+    use dardo_language::Written;
 
     use super::*;
     use crate::own::Todo;
@@ -221,8 +240,8 @@ mod tests {
     }
 
     fn looked(window: Window, view: &View, own: &Own) -> Looked {
-        match Shown::Window(window).content(view, own) {
-            Content::Looked(looked) => looked,
+        match Shown::Window(window).pages(view, own) {
+            Pages::Looked(looked) => looked,
             _ => panic!("{window:?} is in the list"),
         }
     }
@@ -239,7 +258,7 @@ mod tests {
 
     #[test]
     fn a_click_in_the_list_opens_the_page_and_one_sees_which_it_is() {
-        for (language, texts) in WRITTEN {
+        for language in Written::all() {
             let view = View {
                 shown_in: Some(language),
                 ..ready()
@@ -262,7 +281,7 @@ mod tests {
             }
             let looked = looked(Window::Say, &view, &Own::default());
             let names: Vec<&str> = looked.list.1.iter().map(|group| group.name).collect();
-            let texts = &texts.window;
+            let texts = &language.texts().window;
             assert_eq!(names, [texts.learn, texts.yours, texts.settings]);
         }
     }

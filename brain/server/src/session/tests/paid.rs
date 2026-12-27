@@ -201,7 +201,10 @@ async fn the_sum_and_the_shop_can_stand_elsewhere_in_the_window() {
         assert_eq!(world.app.lines(), [""; 0]);
         let asked = world.app.heard("confirm.request").pop().unwrap();
         assert_eq!(asked["payment"], payment);
-        assert_eq!(asked["summary"], format!("¿Pago {sum} a «Tostado»? Di «sí, paga»"));
+        assert_eq!(
+            asked["summary"],
+            format!("¿Pago {sum} a «Tostado»? Di «sí, confirma el pago»")
+        );
         pays::clicks_yes(&world).await;
     }
     sleep(Duration::from_secs(20)).await;
@@ -217,7 +220,7 @@ async fn the_next_question_says_what_is_known_of_the_payment_before() {
     shows(&world, "Confirmar pago");
     sleep(Duration::from_secs(5)).await;
     let asked = world.app.heard("confirm.request").pop().unwrap();
-    let says = "Ya he pulsado «Pagar 41,20 €» y no sé si se ha pagado. ¿Hago el pago? Di «sí, paga»";
+    let says = "Ya he pulsado «Pagar 41,20 €» y no sé si se ha pagado. ¿Hago el pago? Di «sí, confirma el pago»";
     assert_eq!((&asked["summary"], &asked["payment"]), (&json!(says), &json!({})));
     world.types("sí, paga", false).await;
     sleep(Duration::from_secs(20)).await;
@@ -308,9 +311,9 @@ async fn what_was_tried_again_waits_for_them_where_it_began() {
     world.types("compra el café", false).await;
     for (asks, goes_by_itself, next) in [
         ("Pago 18,40 €", true, "Reintentar"),
-        ("¿Pulso «Reintentar»? Di «sí, paga»", false, "Pagar 18,40 €"),
+        ("¿Pulso «Reintentar»? Di «sí, confirma el pago»", false, "Pagar 18,40 €"),
         (
-            "Ya he pulsado «Reintentar» y no sé si se ha pagado. ¿Pago 18,40 €? Di «sí, paga»",
+            "Ya he pulsado «Reintentar» y no sé si se ha pagado. ¿Pago 18,40 €? Di «sí, confirma el pago»",
             false,
             "",
         ),

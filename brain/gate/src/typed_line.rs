@@ -14,6 +14,7 @@ use dardo_text::text::{len, suffix};
 use crate::keys::{Held, typed_key};
 use crate::rules::Rules;
 use crate::verdict::Verdict;
+use crate::yes_or_no::says_to_pay;
 
 /// A longer line keeps its tail, and its Return asks.
 const CAP: usize = 4000;
@@ -94,7 +95,7 @@ fn after_last_return(text: &str) -> Option<&str> {
 
 /// Whether that is a sentence, for what runs in a terminal to read, as Claude Code does: "Look at the page with the
 /// prices again". A command begins with the name of a program or has options, and no program is called "Look".
-pub(crate) fn is_a_sentence(line: &str) -> bool {
+fn is_a_sentence(line: &str) -> bool {
     // What was typed into another field before can stand in front of it.
     let line = line.trim_start_matches(|c: char| c.is_whitespace() || c.is_numeric() || "¿¡«“\"'(".contains(c));
     let mut words = line.split_whitespace();
@@ -107,6 +108,12 @@ pub(crate) fn is_a_sentence(line: &str) -> bool {
     // Some languages put nothing between their words.
     let is_long_enough = || words.clone().count() > 1 || line.chars().filter(|c| !c.is_ascii()).count() > 7;
     begins_one && is_long_enough() && !words.clone().any(is_option)
+}
+
+/// It tells the program that runs in a terminal something, and pays nothing, whatever it speaks of. A command may, and
+/// so may the yes to a program that asks for one.
+pub(crate) fn only_tells(line: &str) -> bool {
+    is_a_sentence(line) && !says_to_pay(line)
 }
 
 /// The byte where typed text can first move focus out of the field: Tab,

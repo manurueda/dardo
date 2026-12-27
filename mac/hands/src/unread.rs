@@ -123,12 +123,12 @@ pub fn chooses(event: &Event) -> bool {
 }
 
 /// Without white space: a program breaks its lines where its window ends.
-fn shown(field: &Handle) -> Option<String> {
+pub fn shown(field: &Handle) -> Option<String> {
     Some(field.value()?.split_whitespace().collect())
 }
 
 /// What is written in its box. `None`: there is no box.
-fn boxed(shown: &str) -> Option<&str> {
+pub fn boxed(shown: &str) -> Option<&str> {
     let (above, _) = shown.rsplit_once(LINE)?;
     let (_, written) = above.trim_end_matches(LINE).rsplit_once(LINE)?;
     let text = written.strip_prefix(PROMPT)?;

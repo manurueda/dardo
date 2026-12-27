@@ -12,6 +12,7 @@ use tokio::time::Instant;
 
 use crate::decider::{Answer, DecideError, Decider, Judgment, Kind, Observation, Question};
 use crate::frame::Frame;
+use crate::limits::LimitsNow;
 use crate::model::{Conversation, Message, Model, ModelError, Role, Space, StreamTiming, Turn};
 use crate::speech::{Recognizer, Samples, SpeechError};
 
@@ -66,6 +67,8 @@ pub struct ScriptedModel {
     pub readied: Cell<usize>,
     /// It still starts, and is not ready before.
     pub starts: Cell<Option<Instant>>,
+    /// The plan that it runs on, which has no more when it does not answer.
+    pub plan: RefCell<Option<LimitsNow>>,
 }
 
 impl ScriptedModel {
@@ -99,6 +102,9 @@ impl ScriptedModel {
         let images = images.len();
         self.sent.borrow_mut().push(Sent { messages, images });
         let reply = self.replies.borrow_mut().pop_front().unwrap_or_default();
+        if let Some(plan) = &*self.plan.borrow() {
+            plan.answers(reply.error.is_none());
+        }
         let (first, between, tokens) = (reply.before_first, reply.between, reply.tokens);
         let items = reply.deltas.into_iter().map(Ok).chain(reply.error.map(Err)).enumerate();
         stream::iter(items)
@@ -170,6 +176,8 @@ pub struct ScriptedDecider {
     pub delay: Cell<Duration>,
     /// The names of the questions of each call.
     pub asked: RefCell<Vec<Vec<String>>>,
+    /// As in [`ScriptedModel`].
+    pub plan: RefCell<Option<LimitsNow>>,
 }
 
 impl Default for ScriptedDecider {
@@ -181,6 +189,7 @@ impl Default for ScriptedDecider {
             error: RefCell::new(None),
             delay: Cell::new(Duration::ZERO),
             asked: RefCell::new(vec![]),
+            plan: RefCell::new(None),
         }
     }
 }
@@ -202,7 +211,11 @@ impl Decider for ScriptedDecider {
             if !self.delay.get().is_zero() {
                 tokio::time::sleep(self.delay.get()).await;
             }
-            if let Some(error) = self.error.borrow().clone() {
+            let error = self.error.borrow().clone();
+            if let Some(plan) = &*self.plan.borrow() {
+                plan.answers(error.is_none());
+            }
+            if let Some(error) = error {
                 return Err(error);
             }
             let judgment = |kind: &Kind| match kind {

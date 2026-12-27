@@ -4,9 +4,11 @@ use std::rc::Rc;
 
 use dardo_gate::{Question, Reply};
 use dardo_kernel::{Frame, Look};
+use dardo_lines::repeating::Repeating;
 use dardo_lines::{Element, Point};
 use dardo_planner::Ended;
 use dardo_protocol::brain::Unread;
+use dardo_text::tongue::Tongue;
 use futures_util::future::LocalBoxFuture;
 use tokio::time::Instant;
 
@@ -34,6 +36,8 @@ pub enum News {
         goes_on: bool,
         stops: bool,
     },
+    /// They have said nothing. They stopped a list only for a look at it, and it goes on as if they had said this.
+    GoesOn(String),
     /// What they said was only for a line of a job that waits for them.
     Answered(String),
     /// They did not say yes to a line that waited for it, but something else:
@@ -51,6 +55,9 @@ pub enum News {
     /// What it is going to do for a longer request, and what of that is done.
     /// It takes the place of the one before.
     Plan(Plan),
+    /// They stopped the work in the middle of that. They still see the list as it was, but a
+    /// yes that they said to its messages is over.
+    Stopped,
     /// What the model answers, from the start of its reply. It goes on while
     /// it is not complete.
     Answers { words: String, complete: bool },
@@ -117,6 +124,9 @@ pub struct Since {
     pub said: String,
     /// Who has theirs, and the list does not say so yet.
     pub went_to: Vec<String>,
+    /// Those of them whose chat did not say who they are. They were next on the list, and the
+    /// message can have been for another one on it.
+    pub unnamed: Vec<String>,
 }
 
 /// The user's computer and tasks, as far as Live may touch them.
@@ -165,6 +175,10 @@ pub trait Desk {
     /// model asks them nothing.
     fn is_ultra_fast(&self) -> bool;
 
+    /// What they are told things in now: their words change it, and so does what they
+    /// choose.
+    fn tongue(&self) -> Tongue;
+
     /// Whether a text to write begins with these words. It may be long.
     fn is_dictation(&self, words: &str) -> bool;
 
@@ -186,6 +200,12 @@ pub trait Desk {
 
     /// What is on that list, for the model.
     fn tasks(&self) -> Result<String, String>;
+
+    /// Something goes on by itself from now on, or changes, or stops. The answer is for the model, and so is the error.
+    fn repeat(&self, line: Repeating) -> Result<String, String>;
+
+    /// What goes on by itself, as the model is told it. `None`: nothing.
+    fn goes_on(&self) -> Option<String>;
 
     /// The user wants this to be one of their own words, or none any more. The
     /// error says why it cannot.
@@ -221,8 +241,13 @@ pub trait Desk {
     /// more. The error says why they cannot, for the model.
     fn shortcut(&self, says: &str, means: Option<&str>) -> Result<(), String>;
 
-    /// Stop everything that works for the user.
-    fn stop(&self) -> LocalBoxFuture<'_, ()>;
+    /// They say "stop" or "cancel", in these words, and everything stops in a moment. What goes on again and again by
+    /// itself may be what they mean. `was_at_work`: the conversation was.
+    fn hears_a_stop(&self, words: &str, was_at_work: bool);
+
+    /// Stop everything that works for the user. `was_at_work`: the conversation was, also when
+    /// it had no line under way just then. So they see that it was stopped.
+    fn stop(&self, was_at_work: bool) -> LocalBoxFuture<'_, ()>;
 
     /// The user wants something now: whoever acts stops for that, and has let go
     /// when this ends. A note for the model: of what they had asked for elsewhere.

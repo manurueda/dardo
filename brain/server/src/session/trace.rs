@@ -21,7 +21,7 @@ use serde_json::Value;
 use tokio::sync::watch;
 use tokio::task::spawn_local;
 
-use self::came::changed;
+pub(super) use self::came::changed;
 pub use self::came::{Came, LETTERS, Part, REQUEST, Talk, WORDS};
 use self::draft::Draft;
 use self::picture::Out;

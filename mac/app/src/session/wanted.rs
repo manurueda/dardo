@@ -34,6 +34,7 @@ pub enum What {
     Report,
     ShowWhatIsNew,
     ShowToDo,
+    ShowSteps,
     /// `at`: where the user sees it happen.
     Do {
         order: Order,
@@ -63,7 +64,8 @@ impl Wanted {
         let command = received(line, size, row.map(|row| &row.info), false).map_err(Refusal::told)?;
         let element = row.map(|row| (row.element.clone(), row.facts.clone()));
         let what = match (&command.verb, element) {
-            (Verb::Say(_) | Verb::Done(_) | Verb::Note(_) | Verb::Task(_) | Verb::Inspect(_), _) => What::Nothing,
+            (Verb::Say(_) | Verb::Done(_) | Verb::Note(_) | Verb::Task(_) | Verb::Repeat(_), _) => What::Nothing,
+            (Verb::Inspect(_), _) => What::Nothing,
             (Verb::Wait(ms), _) => What::Rest(Duration::from_millis(*ms)),
             (Verb::Report, _) => What::Report,
             (Verb::Point(..) | Verb::Draw(_) | Verb::Erase(_) | Verb::Clear, element) => {
@@ -71,6 +73,7 @@ impl Wanted {
             }
             (Verb::Open { name, .. }, _) if part_of(name) == Some(Part::News) => What::ShowWhatIsNew,
             (Verb::Open { name, .. }, _) if part_of(name) == Some(Part::ToDo) => What::ShowToDo,
+            (Verb::Open { name, .. }, _) if part_of(name) == Some(Part::Steps) => What::ShowSteps,
             (Verb::Open { name, to_read }, _) => What::Do {
                 order: match to_read {
                     true => Order::Read(name.clone()),
@@ -332,6 +335,7 @@ mod tests {
         assert!(matches!(what(&line("report")), What::Report));
         assert!(matches!(what(&line("open \"Dardo news\"")), What::ShowWhatIsNew));
         assert!(matches!(what(&line("open \"Dardo list\"")), What::ShowToDo));
+        assert!(matches!(what(&line("open \"Dardo steps\"")), What::ShowSteps));
     }
 
     #[test]

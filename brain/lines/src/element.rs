@@ -13,6 +13,8 @@ use crate::quotes::quote;
 use crate::way::way;
 
 const MAX_WORDS: usize = 200;
+/// Of a dialog, for whoever has to know all of it.
+const MAX_DIALOG: usize = 600;
 const MAX_ROLE: usize = 64;
 /// Of a name in a sentence.
 const MAX_NAME: usize = 80;
@@ -44,8 +46,10 @@ pub struct Element {
     pub hidden: Option<Hidden>,
     /// The nearest thing around it that has a name.
     pub ancestor: String,
-    /// Title and text of the dialog, sheet or alert it is in.
+    /// Title and text of the dialog, sheet or alert it is in: how that begins.
     pub dialog: String,
+    /// And how it goes on: see `all_of_its_dialog`.
+    pub rest_of_dialog: String,
     /// The open menu, popover, sheet or dialog it is in.
     pub layer: String,
     pub is_disabled: bool,
@@ -57,6 +61,8 @@ pub struct Element {
     pub keys: String,
     /// Of a control with texts in it the first one: "Deliveries" of a row that says "12 Elm Street" below that.
     pub first_text: String,
+    /// Of a field that takes a text: a web page has it, and can call it what it likes. Not every app says so.
+    pub is_in_a_page: bool,
     /// In pixels of the picture.
     pub area: Area,
 }
@@ -66,6 +72,12 @@ impl Element {
     pub fn read(told: AxElement) -> Option<Element> {
         let role = clean(&told.role);
         let words = |words: Option<String>| words.map(|words| clean(&words)).unwrap_or_default();
+        let dialog = told.dialog.map(|words| seen_of(&words)).unwrap_or_default();
+        let (dialog, rest) = dialog.split_at(prefix(&dialog, MAX_WORDS).len());
+        let rest = match prefix(rest, MAX_DIALOG) {
+            all if all.len() == rest.len() => all.to_owned(),
+            some => format!("{some}…"),
+        };
         (!role.is_empty()).then(|| Element {
             role: prefix(&role, MAX_ROLE).to_owned(),
             title: words(told.title),
@@ -76,7 +88,8 @@ impl Element {
             value: words(told.value.filter(|_| told.hidden.is_none())),
             hidden: told.hidden,
             ancestor: words(told.ancestor),
-            dialog: words(told.dialog),
+            dialog: dialog.to_owned(),
+            rest_of_dialog: rest,
             layer: told
                 .layer
                 .filter(|layer| LAYERS.contains(&layer.as_str()))
@@ -86,6 +99,7 @@ impl Element {
             takes_text: told.takes_text,
             keys: words(told.keys),
             first_text: words(told.first_text),
+            is_in_a_page: told.in_page == Some(true),
             area: Area {
                 x: told.x,
                 y: told.y,
@@ -136,6 +150,23 @@ impl Element {
     /// It is in a window of Dardo itself.
     pub fn is_own(&self) -> bool {
         self.app == itself::BUNDLE
+    }
+
+    /// What its dialog says. `None`: that goes on, and nobody has read more of it.
+    pub fn all_of_its_dialog(&self) -> Option<String> {
+        let all = format!("{}{}", self.dialog, self.rest_of_dialog);
+        (!all.ends_with('…')).then_some(all)
+    }
+
+    /// Nothing about it has changed. Whether it is in a page only the list of a window says, and nobody who is asked
+    /// what lies at one place.
+    pub fn is_as_it_was(&self, then: &Element) -> bool {
+        let then = Element {
+            is_in_a_page: self.is_in_a_page,
+            rest_of_dialog: self.rest_of_dialog.clone(),
+            ..then.clone()
+        };
+        *self == then
     }
 
     /// Of a switch, when its app says it.
@@ -192,13 +223,17 @@ impl Element {
 
 /// One line of what can be seen: "Se\u{200b}nd" is Send. Without the numbers of cards, wherever an app shows one.
 pub fn clean(words: &str) -> String {
+    prefix(&seen_of(words), MAX_WORDS).to_owned()
+}
+
+/// The same, however long it is.
+fn seen_of(words: &str) -> String {
     let seen = words.chars().filter_map(|c| match c {
         _ if is_printable_char(c) => Some(c),
         _ if is_format_char(c) => None,
         _ => Some(' '),
     });
-    let line = squash(&seen.collect::<String>());
-    prefix(&without_cards(&line, A_CARD), MAX_WORDS).to_owned()
+    without_cards(&squash(&seen.collect::<String>()), A_CARD).into_owned()
 }
 
 /// The elements that the model was shown, by number.
@@ -360,5 +395,81 @@ mod tests {
             assert_eq!(element.is_on(), is_on, "{role} {value:?}");
         }
         assert_eq!(Element::read(AxElement::default()), None, "it has no role");
+    }
+
+    /// Its first words say what it asks. What it costs may stand behind them.
+    #[test]
+    fn a_dialog_is_known_when_it_was_read_to_its_end() {
+        let of = |dialog: &str| {
+            let told = AxElement {
+                role: "AXButton".into(),
+                dialog: Some(dialog.into()),
+                ..AxElement::default()
+            };
+            Element::read(told).unwrap()
+        };
+        let [first, more] = ["x".repeat(200), "y".repeat(400)];
+        for (told, dialog, rest, all) in [
+            ("", "", "", Some("")),
+            (
+                "Save\n the changes?",
+                "Save the changes?",
+                "",
+                Some("Save the changes?"),
+            ),
+            ("Save the ch…", "Save the ch…", "", None),
+            (&*first, &*first, "", Some(&*first)),
+            (
+                &format!("{first}{more}"),
+                &first,
+                &more,
+                Some(&*format!("{first}{more}")),
+            ),
+            (&format!("{first}{more}…"), &first, &format!("{more}…"), None),
+        ] {
+            let element = of(told);
+            assert_eq!((&*element.dialog, &*element.rest_of_dialog), (dialog, rest));
+            assert_eq!(element.all_of_its_dialog().as_deref(), all);
+        }
+        // No app says that much. Whoever does has more to say.
+        let element = of(&"x".repeat(5000));
+        assert_eq!(element.rest_of_dialog.chars().count(), MAX_DIALOG + 1);
+        assert_eq!(element.all_of_its_dialog(), None);
+        // A clock may run in what nobody is told.
+        let [then, now] = ["4:59", "4:58"].map(|left| of(&format!("{first}{left}")));
+        assert!(now.is_as_it_was(&then) && now != then);
+        assert!(!of("4:58").is_as_it_was(&of("4:59")));
+    }
+
+    #[test]
+    fn a_field_is_in_a_page_only_when_its_app_says_so() {
+        for (in_page, is_in_a_page) in [(Some(true), true), (Some(false), false), (None, false)] {
+            let told = AxElement {
+                role: "AXTextField".into(),
+                in_page,
+                ..AxElement::default()
+            };
+            assert_eq!(Element::read(told).unwrap().is_in_a_page, is_in_a_page, "{in_page:?}");
+        }
+    }
+
+    /// They said yes to a field of a page, and nothing was done there.
+    #[test]
+    fn it_is_as_it_was_whoever_was_asked() {
+        let at_its_place = Element {
+            role: "AXTextField".into(),
+            label: "Search".into(),
+            ..Element::default()
+        };
+        let in_the_list = Element {
+            is_in_a_page: true,
+            ..at_its_place.clone()
+        };
+        let another = Element {
+            label: "Number".into(),
+            ..at_its_place.clone()
+        };
+        assert!(at_its_place.is_as_it_was(&in_the_list) && in_the_list.is_as_it_was(&at_its_place));
+        assert!(!another.is_as_it_was(&in_the_list) && !another.is_as_it_was(&at_its_place));
     }
 }

@@ -77,7 +77,7 @@ async fn the_microphone_is_closed_until_they_hold_the_keys() {
     assert!(world.sound.opened.borrow().is_empty());
     assert_eq!(
         (says(&world), &*world.scene().pill),
-        (None, "Ready"),
+        (None, "Hold to talk"),
         "nothing is wrong"
     );
     assert_eq!(chosen(&world), (false, true));
@@ -105,7 +105,7 @@ async fn what_they_say_meanwhile_is_heard_from_the_first_sound_and_ends_as_they_
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn it_thinks_from_the_moment_that_they_let_go_until_it_is_done() {
     let world = at_rest().await;
-    shows(&world, Status::Ready, "Ready");
+    shows(&world, Status::Ready, "Hold to talk");
     // They can say more before that is known.
     for _ in 0..2 {
         holds(&world).await;
@@ -128,9 +128,9 @@ async fn it_thinks_from_the_moment_that_they_let_go_until_it_is_done() {
     world.label("Working").await;
     shows(&world, Status::Working, "Working");
     world.label("Listening").await;
-    shows(&world, Status::Ready, "Ready");
+    shows(&world, Status::Ready, "Hold to talk");
     world.say("order.ended", over(10.0, "next tab", "done")).await;
-    shows(&world, Status::Ready, "Ready");
+    shows(&world, Status::Ready, "Hold to talk");
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
@@ -144,7 +144,7 @@ async fn it_is_ready_again_when_there_is_nothing_to_do() {
     };
     speaks().await;
     updating::talks(&world, false).await;
-    shows(&world, Status::Ready, "Ready");
+    shows(&world, Status::Ready, "Hold to talk");
 
     speaks().await;
     begins_with(&world, "next tab").await;
@@ -152,12 +152,12 @@ async fn it_is_ready_again_when_there_is_nothing_to_do() {
     world.say("order.ended", over(9.0, "find a train", "done")).await;
     shows(&world, Status::Thinking, "Thinking");
     world.say("order.ended", over(10.0, "next tab", "done")).await;
-    shows(&world, Status::Ready, "Ready");
+    shows(&world, Status::Ready, "Hold to talk");
 
     speaks().await;
     world.escape(None).await;
     world.escape(Some(Takeover::StopAll)).await;
-    shows(&world, Status::Ready, "Ready");
+    shows(&world, Status::Ready, "Hold to talk");
 }
 
 /// On a call it stops to listen by itself, and this is their own hand.
@@ -177,7 +177,7 @@ async fn a_tap_changes_nothing_and_says_how_to_talk() {
     let world = at_rest().await;
     control_twice(&world).await;
     assert_eq!(says(&world).as_deref(), Some(HOW));
-    assert_eq!(world.scene().keys, Some(TalkKey::ControlTwice.keys(names())));
+    assert_eq!(world.scene().keys, Some(TalkKey::ControlTwice.keys(ENGLISH)));
     let heard = world.brain().heard();
     assert!(
         matches!(heard[..], [ClientEvent::LiveStop]),
@@ -189,7 +189,7 @@ async fn a_tap_changes_nothing_and_says_how_to_talk() {
     world.wish(Wish::TalkKeys(Ok(theirs.clone()))).await;
     world.tap().await;
     assert_eq!(says(&world).as_deref(), Some("Press ⌥⌘K and hold to talk"));
-    assert_eq!(world.scene().keys, Some(theirs.keys(names())));
+    assert_eq!(world.scene().keys, Some(theirs.keys(ENGLISH)));
 }
 
 /// Control, and then Control and C, is no word for it.

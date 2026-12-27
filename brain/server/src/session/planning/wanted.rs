@@ -4,6 +4,7 @@ use dardo_gate::AskedFor;
 use dardo_protocol::Origin;
 use dardo_protocol::brain::Point;
 
+use crate::session::asked::Open;
 use crate::session::trace::Trace;
 
 /// What somebody wants done.
@@ -19,6 +20,10 @@ pub struct Wanted {
     pub tried: Option<String>,
     /// It was done, and since then an app asks this: a model goes on with that.
     pub asks: Option<String>,
+    /// It goes on with a request of theirs, and this may be paid already. `None`: it is a new one.
+    pub open: Option<Open>,
+    /// Its words only say to go on with a list, and are for no button of that name.
+    pub goes_on: bool,
 }
 
 pub enum What {
@@ -48,6 +53,8 @@ impl Wanted {
             trace: Trace::default(),
             tried: None,
             asks: None,
+            open: None,
+            goes_on: false,
         }
     }
 }

@@ -32,6 +32,8 @@ pub struct Own {
     pub order: Option<f64>,
     /// It asks them there whether to delete it all.
     pub forgets: bool,
+    /// Which of what goes on by itself they look at, by its id. `None`: they see all of it.
+    pub repeat: Option<String>,
 
     /// What they write to have it among their words.
     pub new_word: String,
@@ -72,8 +74,14 @@ pub struct Draft {
 /// Whether the app opens when the user logs in.
 pub struct Login {
     pub state: login_item::State,
-    /// Why it is not as they wanted.
-    pub trouble: Option<String>,
+    pub trouble: Option<Trouble>,
+}
+
+/// It is not as they wanted.
+pub struct Trouble {
+    pub wanted: bool,
+    /// What macOS says of it.
+    pub why: String,
 }
 
 pub enum Todo {
@@ -113,6 +121,7 @@ impl Default for Own {
             older: false,
             order: None,
             forgets: false,
+            repeat: None,
             new_word: String::new(),
             shortcut: Draft::default(),
             is_recording: false,

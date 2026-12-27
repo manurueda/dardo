@@ -76,7 +76,7 @@ impl Runner {
         // After a click the caret can still be in another field. The keys come
         // after the click.
         let has_caret = || is_done || root.focused().is_some_and(|field| field.is(&*it.element));
-        if may_ask && !is_selected && has_caret() && field::insert(&it.element, now, text, ticket) {
+        if may_ask && !is_selected && has_caret() && self.insert(process, &it.element, now, text, ticket) {
             return Ok(());
         }
         if scope.mode == Mode::Drive && !self.is_front(process) {

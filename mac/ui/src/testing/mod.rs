@@ -12,13 +12,14 @@ use objc2_foundation::NSSize;
 
 use crate::page::{Control, Kind, Page, Seconds, ToPress};
 use crate::pages::limits::beside_the_icon;
+use crate::pages::repeats::beside_the_dart;
 use crate::shell::icon::dress;
 
 pub use crate::app::App;
-pub use crate::draw::{Act, Floor, List, Sheet};
+pub use crate::draw::{Act, Floor, List, Sheet, turn};
 pub use crate::own::{Draft, Own, Todo};
 pub use crate::run::run_on;
-pub use crate::shown::{Body, Content, Looked, Shown, Window};
+pub use crate::shown::{Body, Content, Looked, Pages, Shown, Window};
 pub use crate::windows::Windows;
 pub use picture::OffScreen;
 
@@ -30,7 +31,8 @@ pub fn in_the_menu_bar(view: &View, own: &Own, mtm: MainThreadMarker) -> (Retain
     button.setBordered(false);
     let used = beside_the_icon(view, || own.clock);
     let number = used.as_ref().map_or("", |(number, _)| number);
-    dress(&button, view.status(), number);
+    let beside = beside_the_dart(view, || own.clock);
+    dress(&button, view.status(), beside.as_ref(), number);
     let size = NSSize::new(button.fittingSize().width, 24.0);
     (button, size)
 }
@@ -127,7 +129,7 @@ impl Page {
         }
     }
 
-    pub fn set(&self, name: &str, seconds: u8, own: &mut Own) {
+    pub fn set(&self, name: &str, seconds: u32, own: &mut Own) {
         match self.control(name) {
             Kind::Seconds { set, .. } => set.run(seconds, own),
             _ => panic!("{name:?} has no seconds"),

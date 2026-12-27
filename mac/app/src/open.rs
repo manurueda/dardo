@@ -11,7 +11,7 @@ use dardo_kernel::job::unless;
 use dardo_protocol::Mode;
 use dardo_system::{Desk, Display, Window};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
-use tokio::time::sleep;
+use tokio::time::{Instant, sleep, timeout};
 
 use crate::ports::{Brain, Guard, Mac};
 use crate::session::{Devices, Plan, Session, Told};
@@ -21,6 +21,11 @@ use crate::wait::next_of;
 
 /// Before it looks once more at what it could not see.
 const AGAIN: Duration = Duration::from_secs(1);
+/// So long the first picture of an app may take. The brain waits a little longer.
+const LOOKS_WITHIN: Duration = Duration::from_secs(5);
+/// So long after its first picture an app has been looked through for what has to be black: the first one leaves before
+/// anybody has.
+const LOOKED_THROUGH: Duration = Duration::from_millis(700);
 
 pub struct Open {
     pub plan: Plan,
@@ -59,6 +64,10 @@ impl Open {
                 Some(guard) => Box::new(move |stops| guard.heed(stops)),
                 None => Box::new(|_| {}),
             },
+            looks: Box::new({
+                let mac = mac.clone();
+                move |app| Box::pin(look_at(mac.clone(), app))
+            }),
         };
         let (session, told) = Session::open(plan.clone(), app.told, devices);
         let session = Rc::new(session);
@@ -132,13 +141,10 @@ impl Open {
     /// Whether there is anything that a picture could show: of an app it is one of
     /// its windows.
     pub fn has_a_view(&self) -> bool {
-        let Sight::App(name) = &self.sight else {
-            return self.display().is_some();
-        };
-        let desk = self.mac.desk();
-        let app = desk.app(name).map(|app| app.pid);
-        let is_its = |window: &Window| window.is_ordinary() && Some(window.pid) == app;
-        !desk.displays().is_empty() && desk.windows().iter().any(is_its)
+        match &self.sight {
+            Sight::App(name) => shows_a_window(&*self.mac.desk(), name),
+            Sight::Screen(_) => self.display().is_some(),
+        }
     }
 
     pub async fn next(&mut self) -> News {
@@ -165,6 +171,36 @@ fn sight(plan: &Plan, desk: &dyn Desk) -> Sight {
     }
 }
 
+fn shows_a_window(desk: &dyn Desk, app: &str) -> bool {
+    let app = desk.app(app).map(|app| app.pid);
+    let is_its = |window: &Window| window.is_ordinary() && Some(window.pid) == app;
+    !desk.displays().is_empty() && desk.windows().iter().any(is_its)
+}
+
+/// One picture of that app alone, also behind the windows of others. `None`: it shows no window, or something in it
+/// cannot be hidden.
+async fn look_at(mac: Rc<dyn Mac>, app: String) -> Option<Vec<u8>> {
+    shows_a_window(&*mac.desk(), &app).then_some(())?;
+    let (_running, mut sees) = mac.watch(Sight::App(app));
+    let looked_through = async {
+        let mut first = None;
+        loop {
+            match sees.recv().await? {
+                Seen::Bound(..) => {}
+                // While nothing changes there is one each second.
+                Seen::Shot(shot) => {
+                    let first: &mut Instant = first.get_or_insert_with(Instant::now);
+                    if first.elapsed() >= LOOKED_THROUGH {
+                        return Some(shot.jpeg);
+                    }
+                }
+                Seen::Held(_) | Seen::Lost { .. } => return None,
+            }
+        }
+    };
+    timeout(LOOKS_WITHIN, looked_through).await.ok()?
+}
+
 /// Looks for as long as it is of any use.
 async fn watch(mac: Rc<dyn Mac>, sight: Sight, seen: UnboundedSender<Seen>) {
     loop {
@@ -185,11 +221,14 @@ async fn watch(mac: Rc<dyn Mac>, sight: Sight, seen: UnboundedSender<Seen>) {
 
 #[cfg(test)]
 mod tests {
+    use dardo_eyes::{Hold, Lost, Shot};
     use dardo_protocol::NackScope;
     use dardo_protocol::brain::ClientEvent;
-    use dardo_system::Point;
+    use dardo_system::{Mapping, Point, Rect};
+    use futures_util::future::join;
 
     use super::*;
+    use crate::show::now;
     use crate::testing::{FakeBrain, FakeMac, LEFT, RIGHT, settle, soon};
 
     fn plan(mode: Mode) -> Plan {
@@ -208,9 +247,62 @@ mod tests {
         )
     }
 
+    /// One of the windows of that app, wherever they are.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn an_app_shows_itself_behind_others_unless_something_is_hidden() {
+        let mac = Rc::new(FakeMac::with_two_displays());
+        let area = Rect::new(0.0, 0.0, 400.0, 200.0);
+        let looks = |mac: &Rc<FakeMac>| look_at(mac.clone(), "Chat".into());
+        assert_eq!(looks(&mac).await, None);
+        mac.desk.open_app(11, "Chat", "org.example.chat");
+        assert_eq!(looks(&mac).await, None, "it has no window");
+        mac.desk.open_window(1, 11, area);
+        assert_eq!(mac.looked(), 0);
+        let mapping = Mapping {
+            width: 200,
+            height: 100,
+            display: LEFT,
+            area,
+        };
+        let shot = |jpeg: &[u8]| {
+            Seen::Shot(Shot {
+                jpeg: jpeg.into(),
+                mapping,
+                windows: None,
+                changed: None,
+                captured: now(),
+            })
+        };
+        // A card or a password is black once somebody has looked through the app.
+        for (all, picture) in [
+            (
+                vec![shot(b"bare"), shot(b"bare"), shot(b"black")],
+                Some(b"black".to_vec()),
+            ),
+            (vec![shot(b"bare"), Seen::Held(Hold::NoBounds)], None),
+            (vec![Seen::Held(Hold::NoBounds)], None),
+            (vec![lost(false)], None),
+        ] {
+            let sees = async {
+                settle().await;
+                assert_eq!(mac.looks_at(), Some(Sight::App("Chat".into())));
+                for seen in all {
+                    mac.see(seen);
+                    sleep(LOOKED_THROUGH / 2).await;
+                }
+            };
+            let (told, ()) = join(looks(&mac), sees).await;
+            assert_eq!(told, picture);
+            assert_eq!(mac.looks_at(), None, "nobody looks any longer");
+        }
+        let before = Instant::now();
+        assert_eq!(looks(&mac).await, None);
+        assert_eq!(before.elapsed(), LOOKS_WITHIN);
+    }
+
     fn lost(again: bool) -> Seen {
         Seen::Lost {
-            why: "it is asleep".into(),
+            why: Lost::Failed,
             again,
         }
     }
