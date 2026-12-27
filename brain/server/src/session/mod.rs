@@ -349,8 +349,11 @@ impl Session {
     async fn stop(&self, how: End) {
         // Before Live hears of it, and is at work no longer.
         let was_at_work = self.is_at_work();
-        self.stopped_theirs
-            .set(self.live.is_at_work() || self.planning.is_for_them());
+        // Beside what somebody else has asked for the conversation can be at something, too.
+        self.stopped_theirs.set(match self.place.board.current() {
+            Some(_) => self.planning.is_for_them(),
+            None => self.live.is_at_work(),
+        });
         self.place.traces.stopped(how, &Trace::default());
         self.talk.cancel();
         self.live.halt();
