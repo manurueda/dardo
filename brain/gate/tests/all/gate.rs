@@ -3453,23 +3453,30 @@ async fn what_the_gate_asks_about_or_refuses_waits_like_the_rest() {
     assert!(in_its_turn(&desk, "press #1", Some(&robot)).await.unasked);
 }
 
-/// They said not to do that, and the model has to look twice at it. That it wrote the line while
-/// they talked is no first look.
+/// They said not to do that, or a word of theirs holds a message of their list back, and the model
+/// has to look twice at it. That it wrote the line while they talked is no first look.
 #[tokio::test]
 async fn a_line_that_waited_is_not_looked_at_yet() {
-    let mut desk = talking_desk();
-    desk.settings.asks = Asks::AtOnce;
-    let words = AskedFor::in_words("write to Ana, but don't send it yet");
-    desk.user.asked_for.replace(words);
-    let send = button("Send");
-    for _ in 0..2 {
-        let waits = in_its_turn(&desk, "click 5 5", Some(&send)).await;
-        assert!(why_it_waits(&waits).is_some());
+    let on_their_list = AskedFor::in_words("write to each of them").with_a_list(false);
+    for asked_for in [
+        AskedFor::in_words("write to Ana, but don't send it yet"),
+        on_their_list.held_back(true),
+    ] {
+        let mut desk = talking_desk();
+        desk.settings.asks = Asks::AtOnce;
+        desk.user.asked_for.replace(asked_for);
+        let send = button("Send");
+        for _ in 0..2 {
+            let waits = in_its_turn(&desk, "click 5 5", Some(&send)).await;
+            assert!(why_it_waits(&waits).is_some());
+        }
+        desk.user.still_talks.set(false);
+        let looks_twice = in_its_turn(&desk, "click 5 5", Some(&send)).await;
+        assert!(looks_twice.unasked, "{looks_twice:?}");
+        assert!(looks_twice.reason.ends_with("write the line again, and it runs"));
+        let reason = in_its_turn(&desk, "click 5 5", Some(&send)).await.reason;
+        assert!(!reason.contains("second look"), "{reason}");
     }
-    desk.user.still_talks.set(false);
-    let looks_twice = in_its_turn(&desk, "click 5 5", Some(&send)).await;
-    assert!(looks_twice.unasked, "{looks_twice:?}");
-    assert!(looks_twice.reason.ends_with("write the line again, and it runs"));
 }
 
 #[tokio::test]

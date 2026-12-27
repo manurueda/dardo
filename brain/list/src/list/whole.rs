@@ -152,10 +152,15 @@ impl List {
 
     /// Nothing of it is done twice: what waits is dropped, and whoever is at something
     /// leaves it as it is. It is the answer, too, to what a hand asked about something
-    /// that they had typed.
+    /// that they had typed. What only goes on from before, as after a look at the steps,
+    /// is not in the words of this order, and nobody else would do it.
     pub(super) fn gives_way(&mut self) -> Vec<Event> {
+        let is_in_them = |entry: &Entry| self.heard.iter().any(|it| entry.from.contains(&it.number));
         let goes = |entry: &&Entry| match entry.by {
-            By::Voice => entry.state.is_open() && self.is_of_this_order(entry),
+            By::Voice => {
+                let is_one = has_asked(entry) || entry.state.is_open() && is_in_them(entry);
+                is_one && self.is_of_this_order(entry)
+            }
             By::Typed => has_asked(entry),
             By::Program(_) => false,
         };

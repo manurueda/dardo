@@ -97,7 +97,10 @@ impl List {
     /// was at then it goes on with, and behind that stands again what nobody had begun with.
     pub fn resumes(&mut self) -> Vec<Event> {
         let (stopped, ids) = take(&mut self.put_off);
-        if !self.is_open || ids.is_empty() || self.order != stopped + 1 {
+        // Any other words of theirs can be a "no" to one of these.
+        let given = self.trial.as_ref().and_then(|trial| self.get(trial.id));
+        let is_all = given.is_some_and(|given| self.heard.iter().all(|it| given.from.contains(&it.number)));
+        if !is_all || ids.is_empty() || self.order != stopped + 1 {
             return vec![];
         }
         // More of theirs stands behind that question now, so it is one that counts.
@@ -108,6 +111,10 @@ impl List {
             let Some(at) = self.entries.iter().position(is_it) else {
                 continue;
             };
+            let is_there = |text: Id| self.get(text).is_some_and(|text| text.state.is_open());
+            if matches!(self.entries[at].what, What::Send(text) if !is_there(text)) {
+                continue;
+            }
             let mut entry = self.entries.remove(at);
             entry.after = self.of_this_order().map(|entry| entry.id).collect();
             entry.order = self.order;
@@ -167,6 +174,7 @@ impl List {
         self.came_of(id);
         self.comes_off(id);
         self.again.remove(&id);
+        self.put_off.1.retain(|it| *it != id);
         let Some(entry) = self.get(id) else {
             return vec![];
         };

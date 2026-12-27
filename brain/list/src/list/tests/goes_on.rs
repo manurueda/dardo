@@ -94,9 +94,29 @@ fn only_what_they_want_and_nobody_knows_of_comes_back() {
     assert_eq!(goes_on(&mut list), []);
 }
 
+/// They say so while all of it is stopped.
+#[test]
+fn what_they_take_back_after_the_stop_stays_away() {
+    for (which, comes_back) in [(Which::This(2), vec![Event::Is(3)]), (Which::All, vec![])] {
+        let mut list = at_the_first();
+        list.finishes();
+        list.stops();
+        list.ends(1, Ended::GivesBack);
+        list.takes_back(which);
+        assert_eq!(goes_on(&mut list), comes_back, "{which:?}");
+    }
+}
+
 #[test]
 fn a_text_and_its_sending_come_back_together() {
-    for has_begun in [false, true] {
+    let nothing: fn(&mut List) = |_| {};
+    let has_begun: fn(&mut List) = |list| drop(next(list, Hand::Writer));
+    let no_text: fn(&mut List) = |list| drop(list.takes_back(Which::This(1)));
+    for (before, after, comes_back) in [
+        (nothing, nothing, vec![Event::Is(1), Event::Is(2)]),
+        (has_begun, nothing, vec![]),
+        (nothing, no_text, vec![]),
+    ] {
         let writer = Helpers {
             writer: true,
             scouts: false,
@@ -108,27 +128,46 @@ fn a_text_and_its_sending_come_back_together() {
             Line::Ready(2, Step::Send(1)),
         ];
         answers(&mut list, lines);
-        if has_begun {
-            next(&mut list, Hand::Writer);
-        }
+        before(&mut list);
         list.finishes();
         list.stops();
-        let both = if has_begun {
-            vec![]
-        } else {
-            vec![Event::Is(1), Event::Is(2)]
-        };
-        assert_eq!(goes_on(&mut list), both);
+        after(&mut list);
+        assert_eq!(goes_on(&mut list), comes_back);
     }
 }
 
+/// These can be about what was stopped: "no, not to Ana".
 #[test]
 fn after_other_words_nothing_comes_back() {
+    for they_talk_on in [false, true] {
+        let mut list = at_the_first();
+        list.finishes();
+        list.stops();
+        says(&mut list, "How late is it?");
+        let given = goes_whole(&mut list);
+        if they_talk_on {
+            list.talks();
+        }
+        list.ends(given.id, done());
+        assert_eq!(goes_on(&mut list), [], "{they_talk_on}");
+    }
+}
+
+/// Whoever gets all that they have said since the stop reads nothing there of what was under way before it.
+#[test]
+fn what_goes_on_is_not_given_up_when_the_director_is_lost() {
     let mut list = at_the_first();
     list.finishes();
     list.stops();
-    says(&mut list, "How late is it?");
-    let given = goes_whole(&mut list);
-    list.ends(given.id, done());
-    assert_eq!(goes_on(&mut list), []);
+    goes_on(&mut list);
+    says(&mut list, "And look for a train.");
+    list.asks().unwrap();
+    list.lost();
+    let events = [Event::Is(2), Event::Is(3), Event::Added(5), Event::Finished];
+    assert_eq!(list.finishes(), events);
+    assert_eq!(states(&list), ["dropped", "taken", "dropped", "dropped", "now"]);
+    assert_eq!((list.turn(4), next(&mut list, FIRST)), (Some(Turn::Finished), vec![]));
+    list.ends(4, done());
+    let all = "Open the notes. Delete the last one. And look for a train.";
+    assert_eq!(next(&mut list, FIRST)[0].what, What::Whole(all.into()));
 }
