@@ -375,6 +375,33 @@ fn what_it_did_of_a_step_along_with_something_else_it_does_not_do_again() {
     assert_eq!(answers(&mut hand, &step), ["open \"Mail\"", "DONE"]);
 }
 
+/// The list tells it only of the event, and somebody else has the letter. With one Claude for all of it both are its.
+#[test]
+fn of_what_nobody_has_told_it_it_writes_nothing() {
+    let does = |lines: &[&str]| lines.iter().map(|&line| line.into()).collect::<Vec<String>>();
+    let order = Order {
+        say: ["Make the event.", "Write the letter.", "It is at nine."]
+            .map(String::from)
+            .into(),
+        does: vec![
+            does(&["click @\"Event\"", "DONE"]),
+            does(&["click @\"Letter\"", "DONE"]),
+            does(&[INSTEAD, "click @\"Nine\"", "click @\"Letter\"", "DONE"]),
+        ],
+        ..Order::default()
+    };
+    for (said, lines) in [
+        ("Make the event. It is at nine.", &["click @\"Nine\"", "DONE"][..]),
+        (
+            "Make the event. Write the letter. It is at nine.",
+            &["click @\"Nine\"", "click @\"Letter\"", "DONE"],
+        ),
+    ] {
+        let question = format!("[the user said] {said}");
+        assert_eq!(Hand::default().answers(1, &order, &question).unwrap(), lines);
+    }
+}
+
 /// They go on while Dardo waits for their yes. Nobody can say of each order that this is no "no".
 #[test]
 fn it_carries_on_after_other_words_than_a_yes_when_the_order_says_so() {

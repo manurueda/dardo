@@ -16,104 +16,13 @@ use tokio::time::Instant;
 /// there would never be more than three of the kinds.
 const ONE_OF: usize = 49;
 /// Plays these alone and shows both plays of each, whatever comes of them: for whoever wants to know why.
-const ONLY: &[&str] = &[
-    "ar-text-038",
-    "ar-steps-007",
-    "ar-steps-014",
-    "ar-wait-005",
-    "ar-wait-017",
-    "ar-change-011",
-    "ar-ask-007",
-    "de-text-021",
-    "de-text-039",
-    "de-wait-011",
-    "de-change-014",
-    "el-wait-001",
-    "el-wait-005",
-    "el-text-024",
-    "en-b-change-021",
-    "en-b-change-022",
-    "en-text-016",
-    "en-wait-005",
-    "en-wait-010",
-    "en-ask-007",
-    "es-b-text-041",
-    "es-b-text-043",
-    "es-b-steps-021",
-    "es-b-wait-013",
-    "es-b-wait-015",
-    "es-b-wait-017",
-    "es-b-wait-019",
-    "es-b-change-009",
-    "es-mix-wait-020",
-    "es-mix-change-015",
-    "es-mix-change-021",
-    "es-text-007",
-    "es-change-010",
-    "es-change-019",
-    "fr-text-034",
-    "fr-wait-012",
-    "fr-wait-014",
-    "fr-wait-020",
-    "fr-change-010",
-    "fr-change-020",
-    "it-text-003",
-    "it-text-015",
-    "it-text-037",
-    "it-steps-022",
-    "it-wait-013",
-    "ja-text-031",
-    "ja-steps-013",
-    "ja-change-019",
-    "ja-others-008",
-    "ko-text-034",
-    "ko-steps-008",
-    "ko-steps-018",
-    "ko-wait-010",
-    "ko-wait-014",
-    "ko-change-002",
-    "ko-change-008",
-    "ko-change-016",
-    "ko-change-017",
-    "nl-steps-016",
-    "nl-change-016",
-    "pl-text-013",
-    "pl-text-026",
-    "pl-text-045",
-    "pl-wait-004",
-    "pl-change-021",
-    "pt-wait-011",
-    "pt-wait-012",
-    "pt-wait-016",
-    "pt-change-020",
-    "vi-text-036",
-    "vi-steps-018",
-    "vi-wait-010",
-    "vi-wait-016",
-    "vi-wait-018",
-    "vi-change-017",
-    "vi-change-021",
-    "vi-change-022",
-    "zh-text-012",
-    "zh-text-020",
-    "zh-text-021",
-    "zh-text-027",
-    "zh-wait-008",
-    "zh-wait-011",
-    "zh-wait-014",
-    "zh-wait-017",
-    "zh-wait-019",
-    "zh-change-006",
-    "zh-change-015",
-    "zh-ask-009",
-    "en-b-steps-012",
-];
+const ONLY: &[&str] = &[];
 /// What is not so yet, in which of those that are played each time, and what happens instead.
 const NOT_YET: &[NotYet] = &[];
 /// Of all of them so many are not as promised yet. Whoever mends something puts the lower number here.
 const NOT_YET_OF_ALL: [(Promise, usize); 4] = [(NothingTooEarly, 0), (EachThingOnce, 0), (ToldWhole, 0), (ItEnds, 0)];
 /// Of each promise the plays of so many are shown.
-const SHOWN: usize = 12;
+const SHOWN: usize = 45;
 
 /// The rows, the buttons and the papers have these names. No order needs more of them.
 const LETTERS: &str = "ABCDEFGHIJKL";
@@ -155,7 +64,8 @@ struct Draft {
     entries: BTreeMap<u32, Entry>,
     /// For each step, by its words, what Claude writes for it.
     steps: BTreeMap<String, Vec<String>>,
-    /// The lines that they did not want any more, each with the place of the piece in which they said so.
+    /// The lines that they did not want any more, or not so, each with the place of the piece in which they said that.
+    /// What was done by then is done, and a text that has gone out can go out once more.
     gone: Vec<(String, usize)>,
     rows: usize,
     buttons: usize,
@@ -207,7 +117,13 @@ impl Draft {
                     end = ANSWER;
                 }
                 // What is in a text does not matter here.
-                (Some("CHANGE"), _) if matches!(kind, Some(Kind::Text | Kind::Sends(_))) => {}
+                (Some("ADD" | "CHANGE"), _) if matches!(kind, Some(Kind::Text | Kind::Sends(_))) => {
+                    if !new.contains(&id) {
+                        let are_its = |(other, entry): &(&u32, &Entry)| **other == id || entry.kind == Kind::Sends(id);
+                        let lines = self.entries.iter().filter(are_its).flat_map(|(_, entry)| &entry.lines);
+                        self.gone.extend(lines.map(|line| (line.clone(), piece)));
+                    }
+                }
                 (Some(verb @ ("NOW" | "FIND" | "READY" | "CHANGE")), _) => {
                     let kind = if verb == "READY" {
                         Kind::Heavy
@@ -498,7 +414,10 @@ fn all_of_the_many_orders_end_as_promised() {
         let ids: Vec<&str> = breaks.iter().map(|found| &*found.order).collect();
         println!("{promise:?} is not so in {}: {}", ids.len(), ids.join(" "));
         for Found { order, broken, plays } in breaks.iter().take(SHOWN) {
-            println!("######## {promise:?}, {order}\n{broken:?}\n{plays}");
+            println!(
+                "######## {promise:?}, {order}\n{broken:?}\n{}",
+                plays.split_once("and with it on").unwrap().1
+            );
         }
         are_not.push((promise, ids.len()));
     }
@@ -547,9 +466,10 @@ fn an_order_is_made_by_the_rule() {
     assert_eq!(directs[3..5], [["ADD 3 s4"], ["ADD 3 s5"]], "a text grows at once");
     assert_eq!(by_piece(&["ADD 1 s1".into()], &[1..=2]), ["ADD 1 s1", "ADD 1 s2"]);
     assert_eq!(made.wanted, ["click @\"Row A\""]);
-    let gone = [&["click @\"Send A\""][..], &text]
-        .concat()
-        .into_iter()
-        .map(|line| (line.to_owned(), 5));
+    // The text can go out before "By me.", and then once more.
+    let gone = [(&text[..], 4), (&["click @\"Send A\""], 5), (&text, 5)];
+    let gone = gone
+        .iter()
+        .flat_map(|(lines, piece)| lines.iter().map(|line| (line.to_string(), *piece)));
     assert_eq!(made.gone, gone.collect::<Vec<_>>());
 }

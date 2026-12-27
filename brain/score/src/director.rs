@@ -4,7 +4,6 @@
 //! and nowhere else.
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
-use std::ops::Range;
 use std::time::Duration;
 
 use dardo_director::INSTRUCTIONS;
@@ -157,22 +156,33 @@ impl Director {
             ));
         };
         let is_the_end = self.reads(question);
-        let pieces = self.pieces(order);
+        let pieces = pieces_in(&self.heard, order);
         let entries = question.lines().filter_map(|line| line.strip_prefix("[list] "));
         entries.clone().for_each(|entry| self.finds(entry, directs));
         let entries: Vec<Own> = entries.filter_map(own_words).collect();
         let (all, mut until) = (self.all(), usize::MAX);
-        // They can say the same again. The later entry has the later words, and one that was over before anything was
+        // They can say the same again. The later entry has the later words, and one that was done before anything was
         // done for this order is of another one.
         for own in entries.into_iter().rev() {
-            if own.is_over && !has_begun {
+            if own.is_done && !has_begun {
                 self.before = self.before.max(own.id);
             }
-            let at = all[..until.min(all.len())].rfind(&own.words);
-            if let Some(at) = at.filter(|_| own.id > self.before) {
-                self.has_it(&own, at..at + own.words.len(), &pieces, directs);
-                until = at;
+            if own.id <= self.before {
+                continue;
             }
+            let its: Vec<usize> = match all[..until.min(all.len())].rfind(&own.words) {
+                Some(at) => {
+                    until = at;
+                    // Of many words the question has only the first ones, so the last piece in them can be cut.
+                    let words = at..at + own.words.len();
+                    let are_in_it = pieces.iter().filter(|(_, place)| words.contains(&place.from));
+                    are_in_it.map(|(n, _)| *n).collect()
+                }
+                // Nobody has told it these sentences.
+                None if !all.contains(&own.words) => pieces_in(&[(0, own.words.clone())], order).into_keys().collect(),
+                None => continue,
+            };
+            self.has_it(&own, &its, directs);
         }
 
         let waited = self.owes.iter().any(|(_, line)| line == WAIT);
@@ -267,14 +277,12 @@ impl Director {
         self.heard.insert(at, (this, without_blanks(words)));
     }
 
-    /// Somebody does these `words` as they were said, as one entry with this number. So a right one writes nothing for
-    /// the pieces in them, and what comes later about the entries of those is about this one.
-    fn has_it(&mut self, own: &Own, words: Range<usize>, pieces: &BTreeMap<usize, Place>, directs: &[Vec<String>]) {
-        // Of many words the question has only the first ones, so the last piece in them can be cut.
-        let are_in_it = |place: &Place| words.contains(&place.from);
+    /// Somebody does these `pieces` as they were said, as one entry. So a right one writes nothing for them, and what
+    /// comes later about the entries of those is about this one.
+    fn has_it(&mut self, own: &Own, pieces: &[usize], directs: &[Vec<String>]) {
         let whole = self.wholes.entry(own.id).or_default();
         whole.number = own.number;
-        for n in pieces.iter().filter(|(_, place)| are_in_it(place)).map(|(n, _)| *n) {
+        for &n in pieces {
             whole.pieces.insert(n);
             self.knows.insert(n);
             self.owes.retain(|(piece, _)| *piece != Some(n));
@@ -310,40 +318,6 @@ impl Director {
     /// All that it has heard, without blanks.
     fn all(&self) -> String {
         self.heard.iter().map(|(_, words)| &**words).collect()
-    }
-
-    /// The pieces that it has heard to their end. The first ones it may never have heard: what was over before anybody
-    /// asked it. As they can say the same again later, it takes them for heard only when it finds the most like that.
-    fn pieces(&self, order: &Order) -> BTreeMap<usize, Place> {
-        let found = (0..order.say.len()).rev().map(|first| self.pieces_from(first, order));
-        found.max_by_key(BTreeMap::len).unwrap_or_default()
-    }
-
-    /// `first`: the first one that it can have heard. A sentence can be over in the middle of a piece, and one can have
-    /// several of them.
-    fn pieces_from(&self, first: usize, order: &Order) -> BTreeMap<usize, Place> {
-        let all = self.all();
-        let ends = self.heard.iter().scan(0, |end, (number, words)| {
-            *end += words.len();
-            Some((*end, *number))
-        });
-        let ends: Vec<(usize, u64)> = ends.collect();
-        let (mut found, mut from) = (BTreeMap::new(), 0);
-        let pieces = order.say.iter().enumerate().skip(first);
-        for (n, piece) in pieces.filter(|(_, piece)| *piece != COUGHS) {
-            let piece = without_blanks(piece);
-            // It follows on the one before it, or begins a sentence: "lamp" in the middle of one is no piece "lamp".
-            let begins = |at: &usize| *at == from || ends.iter().any(|(end, _)| end == at);
-            let mut places = all[from..].match_indices(&piece).map(|(at, _)| from + at);
-            let Some(at) = places.find(begins) else { continue };
-            from = at + piece.len();
-            let sentence = ends.iter().find(|(end, _)| *end >= from);
-            found.extend(sentence.map(|(_, sentence)| {
-                let sentence = *sentence;
-                (n, Place { from: at, sentence })
-            }));
-        }
-        found
     }
 
     /// The one place where it does. `is_the_last`: they say nothing more after this question.
@@ -401,6 +375,41 @@ impl Ids {
         self.highest = self.highest.max(here);
         here
     }
+}
+
+/// The pieces that stand to their end in these sentences, of which each has a number. The first ones can be missing:
+/// what was over before anybody asked the Director it may never hear. As they can say the same again later, a piece
+/// counts only where the most of them are found like that.
+fn pieces_in(heard: &[(u64, String)], order: &Order) -> BTreeMap<usize, Place> {
+    let found = (0..order.say.len()).rev().map(|first| pieces_from(first, heard, order));
+    found.max_by_key(BTreeMap::len).unwrap_or_default()
+}
+
+/// `first`: the first one that can be there. A sentence can be over in the middle of a piece, and one can have several
+/// of them.
+fn pieces_from(first: usize, heard: &[(u64, String)], order: &Order) -> BTreeMap<usize, Place> {
+    let all: String = heard.iter().map(|(_, words)| &**words).collect();
+    let ends = heard.iter().scan(0, |end, (number, words)| {
+        *end += words.len();
+        Some((*end, *number))
+    });
+    let ends: Vec<(usize, u64)> = ends.collect();
+    let (mut found, mut from) = (BTreeMap::new(), 0);
+    let pieces = order.say.iter().enumerate().skip(first);
+    for (n, piece) in pieces.filter(|(_, piece)| *piece != COUGHS) {
+        let piece = without_blanks(piece);
+        // It follows on the one before it, or begins a sentence: "lamp" in the middle of one is no piece "lamp".
+        let begins = |at: &usize| *at == from || ends.iter().any(|(end, _)| end == at);
+        let mut places = all[from..].match_indices(&piece).map(|(at, _)| from + at);
+        let Some(at) = places.find(begins) else { continue };
+        from = at + piece.len();
+        let sentence = ends.iter().find(|(end, _)| *end >= from);
+        found.extend(sentence.map(|(_, sentence)| {
+            let sentence = *sentence;
+            (n, Place { from: at, sentence })
+        }));
+    }
+    found
 }
 
 /// It adds nothing to the list.
@@ -473,8 +482,7 @@ struct Own {
     number: u32,
     /// Without blanks.
     words: String,
-    /// Nobody does it any more.
-    is_over: bool,
+    is_done: bool,
 }
 
 /// `None`: it is another one, or was typed.
@@ -498,7 +506,7 @@ fn own_words(entry: &str) -> Option<Own> {
         id,
         number: parts.unwrap_or(id),
         words: without_blanks(&words),
-        is_over: !became.is_empty() && !became.starts_with(": asks"),
+        is_done: became.starts_with(": done"),
     })
 }
 
@@ -653,15 +661,16 @@ mod tests {
             ),
             ("4, with 5 and 6 in it: \"Go on.\": done", Some(("Goon.", true))),
             ("4 \"Go on.\"", Some(("Goon.", false))),
+            ("4 \"Go on.\": taken back", Some(("Goon.", false))),
             ("4 web \"trains\"", None),
             ("4 to Ana", None),
             ("4 \"Go on.\", typed: done", None),
         ] {
-            let own = words.map(|(words, is_over)| Own {
+            let own = words.map(|(words, is_done)| Own {
                 id: 4,
                 number: if entry.contains("with 5") { 5 } else { 4 },
                 words: words.into(),
-                is_over,
+                is_done,
             });
             assert_eq!(own_words(entry), own, "{entry}");
         }

@@ -224,7 +224,10 @@ impl Hand {
             let (left, words) = match known {
                 Some(lines) => in_one(lines.iter(), &mut without_it, &self.done),
                 None if question.contains(INTERRUPTED) => self.what_is_left(order),
-                None => in_one(new.iter().flat_map(|n| &order.does[*n]), &mut without_it, &self.done),
+                None => {
+                    let lines = new.iter().flat_map(|n| self.lines_of(order, *n));
+                    in_one(lines, &mut without_it, &self.done)
+                }
             };
             (lines, says) = (left, Some(words.unwrap_or_default()));
             self.does_steps_with(&mut lines);
@@ -353,6 +356,18 @@ impl Hand {
             is_untold: false,
         });
         Ok(self.steps.len() - 1)
+    }
+
+    /// What the order says for this piece. When that takes something back it is all that they want by then, also what
+    /// came of pieces that nobody has told this Claude. Those it leaves out: it knows nothing of them.
+    fn lines_of<'a>(&self, order: &'a Order, piece: usize) -> Vec<&'a String> {
+        let before = |has_heard: bool| {
+            let pieces = (0..piece).filter(move |n| self.heard.contains(n) == has_heard);
+            pieces.flat_map(|n| &order.does[n]).filter(|line| is_command(line))
+        };
+        let is_known =
+            |line: &&String| !before(false).any(|other| other == *line) || before(true).any(|other| other == *line);
+        order.does[piece].iter().filter(is_known).collect()
     }
 
     /// Their words ask for these `lines`. What is left of a step that it was told before can be among them.
