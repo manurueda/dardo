@@ -417,46 +417,63 @@ async fn another_question_about_the_same_picture_is_asked() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_look_takes_the_place_of_the_same_written_as_a_job_a_moment_before() {
     let job = "every 30 do \"Mirar si ya hay entradas del concierto y, si las hay, abrir la página de compra\"";
-    let look = "look \"Mira si ya hay entradas del concierto\" until \"Ya hay entradas del concierto\"";
-    let then = "then \"Abre la página de compra\"";
-    for (first, waits, second, stay) in [
-        (job, 2, format!("every 30 {look} {then}"), vec!["r_2"]),
-        (job, 2, format!("every 30 {look}"), vec!["r_2"]),
-        // Whoever asks for it later, or in other steps, wants both.
-        (job, 31, format!("every 30 {look} {then}"), vec!["r_1", "r_2"]),
-        (job, 2, format!("every 60 {look} {then}"), vec!["r_1", "r_2"]),
-        (
-            "every 30 do \"Recarga la página\"",
-            2,
-            format!("every 30 {look} {then}"),
-            vec!["r_1", "r_2"],
-        ),
-        (
-            "every 30 do \"Abre el correo de Ada\"",
-            2,
-            "every 30 look \"Mira si Ada ha escrito\" until \"Ada ha escrito\"".into(),
-            vec!["r_1", "r_2"],
-        ),
-    ] {
+    let look = "every 30 look \"Mira si ya hay entradas del concierto\" until \"Ya hay entradas del concierto\" \
+                then \"Abre la página de compra\"";
+    let begins = async |waits: u64| {
         let (world, _) = World::planning(json!({"capabilities": ["repeats"]}), ["done \"Hecho.\""; 12]);
         answers(&world, NOT_SHOWN);
-        wish(&world, first).unwrap();
+        for n in 0..8 {
+            wish(&world, &format!("every 3600 tell \"Recordatorio número {n}\"")).unwrap();
+        }
+        wish(&world, job).unwrap();
         pass(waits).await;
-        let answer = wish(&world, &second).unwrap();
-        assert_eq!(
-            answer.ends_with("in place of r_1"),
-            stay.len() == 1,
-            "{second}: {answer}"
-        );
+        let answer = wish(&world, look);
         pass(1).await;
         let all = told(&world);
-        let ids: Vec<&str> = all
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|one| one["id"].as_str().unwrap())
-            .collect();
-        assert_eq!(ids, stay, "{first} {second}");
+        let kinds = |kind: &str| all.as_array().unwrap().iter().filter(|one| one["kind"] == kind).count();
+        (answer.unwrap(), kinds("does"), kinds("looks"))
+    };
+    let (answer, jobs, looks) = begins(2).await;
+    assert!(answer.ends_with("in place of the job that said the same"), "{answer}");
+    assert_eq!((jobs, looks), (0, 1));
+    // Whoever asks for it later wants both.
+    let (_, jobs, looks) = begins(31).await;
+    assert_eq!((jobs, looks), (1, 1));
+}
+
+/// "Every 10 minutes write in Notes how much of my plan is used, and tell me once it is at 99 %": one time for both.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_look_leaves_the_job_that_they_wanted_beside_it() {
+    let used = "until \"99 % of my plan is used\"";
+    let tickets = "look \"See whether there are tickets\" until \"There are tickets\"";
+    for (job, look) in [
+        (
+            "every 600 do \"Write in Notes how much of my plan is used\"",
+            format!("every 600 look \"See how much of my plan is used\" {used}"),
+        ),
+        (
+            "every 600 do \"Write in Notes how much of my plan is used\"",
+            format!("every 600 look \"See how much of my plan is used\" {used} then \"Open the terminal\""),
+        ),
+        (
+            "every 60 do \"Reload the page of the tickets\"",
+            format!("every 60 {tickets} then \"Buy two of them\""),
+        ),
+        (
+            "every 60 do \"Reload the page of the tickets\"",
+            format!("every 60 {tickets}"),
+        ),
+        (
+            "every 60 do \"See whether there are tickets and, if so, buy two of them\"",
+            format!("every 300 {tickets} then \"Buy two of them\""),
+        ),
+    ] {
+        let (world, _) = World::planning(json!({"capabilities": ["repeats"]}), ["done \"Done.\""; 12]);
+        answers(&world, NOT_SHOWN);
+        wish(&world, job).unwrap();
+        let answer = wish(&world, &look).unwrap();
+        pass(1).await;
+        assert_eq!(told(&world).as_array().unwrap().len(), 2, "{job} {look}: {answer}");
     }
 }
 

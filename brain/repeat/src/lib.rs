@@ -257,9 +257,19 @@ impl Repeats {
     /// The same thing twice is one, as they want it now. A look or a deed begins at once, so that they see that it
     /// works. What is only said comes when its first time is over.
     pub fn begin(&mut self, wish: Wish, now: f64) -> Result<&Repeat, Refused> {
+        let known = self.all.iter().position(|one| is_the_same(&one.wish, &wish));
+        self.put(known, wish, now)
+    }
+
+    /// In the place of that one, which goes on when this is refused.
+    pub fn begin_instead(&mut self, of: &str, wish: Wish, now: f64) -> Result<&Repeat, Refused> {
+        let at = self.position(of).ok_or(Refused::Gone)?;
+        self.put(Some(at), wish, now)
+    }
+
+    fn put(&mut self, known: Option<usize>, wish: Wish, now: f64) -> Result<&Repeat, Refused> {
         in_range(wish.every)?;
         has_time(wish.until.as_ref(), now)?;
-        let known = self.all.iter().position(|one| is_the_same(&one.wish, &wish));
         if known.is_none() && self.all.len() >= MOST {
             return Err(Refused::TooMany);
         }
@@ -643,6 +653,27 @@ mod tests {
         assert_eq!(said(&mut repeats, NOW + 60.0), both, "that was all they wanted of one");
         assert_eq!(repeats.all().len(), 2);
         assert_eq!(repeats.speaks(NOW + 60.0), Some(NOW + 120.0));
+    }
+
+    /// The model writes the same once more, and better.
+    #[test]
+    fn a_better_one_takes_the_place_of_another_also_when_there_is_room_for_no_more() {
+        let mut repeats = Repeats::default();
+        for n in 1..=MOST {
+            repeats
+                .begin(wish(RepeatKind::Tells, &n.to_string(), 600), NOW)
+                .unwrap();
+        }
+        assert!(repeats.begin(looks(60), NOW).is_err());
+        assert_eq!(repeats.begin_instead("r_3", looks(60), NOW).unwrap().id, "r_3");
+        // Refused, it leaves that one as it is.
+        assert!(repeats.begin_instead("r_4", looks(1), NOW).is_err());
+        assert!(repeats.begin_instead("r_99", looks(60), NOW).is_err());
+        let all: Vec<&Wish> = repeats.all().iter().map(|one| &one.wish).collect();
+        assert_eq!(
+            (all.len(), all[2].kind, all[3].what.as_str()),
+            (MOST, RepeatKind::Looks, "4")
+        );
     }
 
     /// Nobody wants to hear all at once in the morning that they have sat for too long. The pizza is another matter.
