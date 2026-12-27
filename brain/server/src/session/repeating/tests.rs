@@ -382,11 +382,12 @@ async fn with_always_nobody_is_asked_about_a_screen_that_stays_as_it_is() {
     answers(&world, NOTHING_TO_SEE);
     another_screen(&world);
     pass(3600).await;
-    assert_eq!((found(&world).len(), asked(&world)), (1, 2));
+    let hears = || found(&world).iter().filter(|what| *what == "Ada has written").count();
+    assert_eq!((hears(), asked(&world)), (1, 2), "{:?}", found(&world));
     answers(&world, SHOWN);
     screen.show(1.0, 1000, &chat.jpeg).unwrap();
     pass(600).await;
-    assert_eq!((found(&world).len(), asked(&world)), (1, 2), "they know that one");
+    assert_eq!((hears(), asked(&world)), (1, 2), "they know that one");
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
@@ -410,6 +411,53 @@ async fn another_question_about_the_same_picture_is_asked() {
     wish(&world, "repeat r_1 until \"Theo has written\"").unwrap();
     pass(60).await;
     assert_eq!(found(&world), ["Theo has written"], "asked {} times", asked(&world));
+}
+
+/// A model writes a job, sees in the next line that a look is better, and leaves both there.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_look_takes_the_place_of_the_same_written_as_a_job_a_moment_before() {
+    let job = "every 30 do \"Mirar si ya hay entradas del concierto y, si las hay, abrir la página de compra\"";
+    let look = "look \"Mira si ya hay entradas del concierto\" until \"Ya hay entradas del concierto\"";
+    let then = "then \"Abre la página de compra\"";
+    for (first, waits, second, stay) in [
+        (job, 2, format!("every 30 {look} {then}"), vec!["r_2"]),
+        (job, 2, format!("every 30 {look}"), vec!["r_2"]),
+        // Whoever asks for it later, or in other steps, wants both.
+        (job, 31, format!("every 30 {look} {then}"), vec!["r_1", "r_2"]),
+        (job, 2, format!("every 60 {look} {then}"), vec!["r_1", "r_2"]),
+        (
+            "every 30 do \"Recarga la página\"",
+            2,
+            format!("every 30 {look} {then}"),
+            vec!["r_1", "r_2"],
+        ),
+        (
+            "every 30 do \"Abre el correo de Ada\"",
+            2,
+            "every 30 look \"Mira si Ada ha escrito\" until \"Ada ha escrito\"".into(),
+            vec!["r_1", "r_2"],
+        ),
+    ] {
+        let (world, _) = World::planning(json!({"capabilities": ["repeats"]}), ["done \"Hecho.\""; 12]);
+        answers(&world, NOT_SHOWN);
+        wish(&world, first).unwrap();
+        pass(waits).await;
+        let answer = wish(&world, &second).unwrap();
+        assert_eq!(
+            answer.ends_with("in place of r_1"),
+            stay.len() == 1,
+            "{second}: {answer}"
+        );
+        pass(1).await;
+        let all = told(&world);
+        let ids: Vec<&str> = all
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|one| one["id"].as_str().unwrap())
+            .collect();
+        assert_eq!(ids, stay, "{first} {second}");
+    }
 }
 
 /// A page can hold any words, and a model reads them.

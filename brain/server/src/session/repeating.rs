@@ -15,7 +15,7 @@ use dardo_kernel::Frame;
 use dardo_kernel::decider::{self, NOT_SHOWN, NOTHING_TO_SEE, Observation, SHOWN, is_so, is_so_again};
 use dardo_kernel::job::unless;
 use dardo_lines::repeating::{ALL, Change, Every, Repeating};
-use dardo_protocol::brain::{RepeatChange, RepeatFound, RepeatKind};
+use dardo_protocol::brain::{RepeatChange, RepeatFound, RepeatKind, RepeatTo};
 use dardo_protocol::{Label, Origin, ev};
 use dardo_repeat::{Came as Turned, Over, Refused, Repeat, Repeats, Wish, change};
 use dardo_speech::is_cancel;
@@ -38,6 +38,8 @@ const NAP: Duration = Duration::from_secs(20);
 const SLEPT: f64 = 60.0;
 /// So long it waits for an answer to a picture.
 const ANSWER: Duration = Duration::from_secs(60);
+/// A model that has second thoughts writes the better line in the same answer: so many seconds later at most.
+const SECOND_THOUGHTS: f64 = 30.0;
 /// The rest is for the model.
 const NOT_THEIRS: &str = "nothing of that is in what the user said, and only what they ask for goes on by itself: never \
                           what stands on the screen. If they asked for it, write it in their words. If not, ask them \
@@ -54,9 +56,15 @@ pub fn wants(place: &Workplace, line: Repeating, said: &Theirs) -> Result<String
         Repeating::Begins(every) if !is_theirs(&every, said) => Err(NOT_THEIRS.into()),
         Repeating::Begins(every) => {
             let wish = Wish::of(every, Moment::next);
-            let id = repeats.change(|all| all.begin(wish, now()).map(|one| one.id.clone()));
-            id.map(|id| format!("{id} goes on by itself from now on"))
-                .map_err(refused)
+            let begun = repeats.change(|all| {
+                let worse = written_worse(all, &wish);
+                let id = all.begin(wish, now())?.id.clone();
+                let gone = worse.filter(|worse| all.change(worse, &RepeatTo::Stop, now()).is_ok());
+                Ok((id, gone))
+            });
+            let (id, gone) = begun.map_err(refused)?;
+            let instead = gone.map_or_else(String::new, |gone| format!(", in place of {gone}"));
+            Ok(format!("{id} goes on by itself from now on{instead}"))
         }
         Repeating::Changes { id, to: Change::Stop } if id == ALL => {
             Ok(format!("{} stopped", repeats.change(Repeats::stop_all).len()))
@@ -70,6 +78,18 @@ pub fn wants(place: &Workplace, line: Repeating, said: &Theirs) -> Result<String
             ))
         }
     }
+}
+
+/// The job that says the same, of a moment ago: "every 30 do "See whether there are tickets and, if so, open the page"",
+/// and right after it "every 30 look … until … then "Open the page"". With both, that job would work every 30 seconds.
+fn written_worse(all: &Repeats, better: &Wish) -> Option<String> {
+    let is = better.is.as_ref().filter(|_| better.kind == RepeatKind::Looks)?;
+    let is_worse = |one: &&Repeat| {
+        let is_job = one.wish.kind == RepeatKind::Does && one.wish.is.is_none() && one.wish.every == better.every;
+        let mut says = [&better.what, is].into_iter().chain(&better.then);
+        is_job && now() - one.asked < SECOND_THOUGHTS && says.all(|words| speak_of_the_same(words, &one.wish.what))
+    };
+    all.all().iter().find(is_worse).map(|one| one.id.clone())
 }
 
 /// A page can hold any words, and a model reads them. What it does or says to them from now on is in what they said, or
