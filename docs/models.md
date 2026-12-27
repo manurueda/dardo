@@ -104,6 +104,9 @@ than one app only five did. In eight it went to and fro between two apps until D
 of those the same answer to a mail had gone out twice. So with another model than Claude, ask for one thing
 in one app.
 
+Nor does anything go on by itself with another one: “every 10 minutes, see whether Ana has written” needs
+Claude Code.
+
 ### The last look
 
 When a job has changed something, Dardo asks a model whether the screen shows it. Opus 5.5 and Opus 5.6 both
@@ -164,7 +167,7 @@ Look for this on its page before you download it:
 | **Read pictures** | With each step it gets a picture of the screen. One that only reads text does not work here at all | “image” as an input, “vision”, “VL” |
 | **Say where something is** | It answers with a place on that picture, or with the number of a button in a list that comes with it | “GUI”, “computer use”, “grounding”, “UI understanding” |
 | **Answer in short lines, at once** | An answer has room for 600 tokens. What the model thinks before it answers counts, too | “Instruct”, or that thinking can be turned off |
-| **Take in 16,000 tokens** | About 1,900 are what Dardo tells it. Then come up to 150 buttons and fields with their names and places, what it did so far, and the picture. This is counted, not tried | “Context length”. Your server may give less than the model can: see below |
+| **Take in 16,000 tokens** | About 2,000 are what Dardo tells it. Then come up to 150 buttons and fields with their names and places, what it did so far, and the picture. This is counted, not tried | “Context length”. Your server may give less than the model can: see below |
 | **Be quick** | Each step is an answer of its own. A job of several steps took Sonnet about eight in the older way | Its size. It has to fit into the memory of your computer with room to spare |
 
 It needs no tools and no function calls. It writes lines like these, up to six at a time:
