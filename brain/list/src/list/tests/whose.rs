@@ -117,7 +117,7 @@ fn a_number_belongs_to_what_the_director_gave_it_to_last() {
     let What::Text { text, .. } = &list.entries()[1].what else {
         panic!("{:?}", list.entries());
     };
-    assert_eq!(text.words(), "I come.");
+    assert_eq!(text.whole(), "I come.");
     says(&mut list, "No, not to Ana.");
     answers(&mut list, [Line::Undo(id)]);
     assert_eq!(states(&list), ["taken", "dropped"]);
