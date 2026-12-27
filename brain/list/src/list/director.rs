@@ -118,7 +118,10 @@ impl List {
         new: Vec<u64>,
         allows: &impl Fn(&str, &str) -> Early,
     ) -> Result<Vec<Event>, String> {
-        let mut events = self.takes_in(id, &new);
+        // Something can come from what it had before and from these.
+        let mut all = self.get(id).map_or(vec![], |entry| entry.from.clone());
+        add_new(&mut all, new.clone());
+        let mut events = self.takes_in(id, &all);
         let words = self.words_with(id, &new);
         events.extend(self.becomes(id, What::Whole(words), true, allows)?);
         if let Some(entry) = one(&mut self.entries, id) {
