@@ -6,10 +6,10 @@
 
 use std::collections::BTreeMap;
 use std::ops::RangeInclusive;
-use std::thread;
 
+use Promise::*;
 use dardo_director::testing::{self, orders};
-use dardo_score::{Order, Play, without};
+use dardo_score::{Found, NotYet, Order, Play, Promise, news, without};
 use tokio::time::Instant;
 
 /// One of so many is played each time. Each file has 150, and always the same kinds at the same places, so with 50
@@ -17,10 +17,12 @@ use tokio::time::Instant;
 const ONE_OF: usize = 49;
 /// Plays that one alone and shows both plays of it, whatever comes of them: for whoever wants to know why.
 const ONLY: Option<&str> = None;
-/// The orders in which something is not as it should be yet, and what happens instead.
-const NOT_YET: &[(&[&str], &str)] = &[];
-/// Of so many that are not as they should be the plays are shown. The others are in the way of the same.
-const SHOWN: usize = 40;
+/// What is not so yet, in which of those that are played each time, and what happens instead.
+const NOT_YET: &[NotYet] = &[];
+/// Of all of them so many are not as promised yet. Whoever mends something puts the lower number here.
+const NOT_YET_OF_ALL: [(Promise, usize); 4] = [(NothingTooEarly, 0), (EachThingOnce, 0), (ToldWhole, 0), (ItEnds, 0)];
+/// Of each promise the plays of so many are shown.
+const SHOWN: usize = 12;
 
 /// The rows, the buttons and the papers have these names. No order needs more of them.
 const LETTERS: &str = "ABCDEFGHIJKL";
@@ -75,22 +77,23 @@ impl Draft {
             };
             let known = self.entries.get(&id).cloned().unwrap_or_default();
             let question = question(words);
+            // `send 1`, and not `send the answer to the museum`.
+            let sent = words.strip_prefix("send ").and_then(|text| text.parse::<u32>().ok());
+            if let (Some("READY"), Some(text)) = (verb, sent) {
+                let sends = Entry {
+                    lines: vec![self.entries[&text].lines[0].clone(), "press return".into()],
+                    is_heavy: true,
+                    sends: Some(text),
+                    is_wanted: true,
+                };
+                self.entries.insert(id, sends);
+                new.push(id);
+                continue;
+            }
             match verb {
                 Some("NOW" | "FIND" | "READY" | "CHANGE") if words.starts_with("answer: ") => {
                     self.steps.insert(question.into(), vec!["DONE It is so.".into()]);
                     end = "DONE It is so.";
-                }
-                Some("READY") if words.starts_with("send ") => {
-                    let text = words["send ".len()..].parse().expect("it says which text");
-                    let paper = self.entries[&text].lines[0].clone();
-                    let sends = Entry {
-                        lines: vec![paper, "press return".into()],
-                        is_heavy: true,
-                        sends: Some(text),
-                        is_wanted: true,
-                    };
-                    self.entries.insert(id, sends);
-                    new.push(id);
                 }
                 Some("TEXT") => {
                     let letter = letter(&mut self.papers);
@@ -235,81 +238,69 @@ fn by_piece(lines: &[String], pieces: &[RangeInclusive<usize>]) -> Vec<String> {
     all
 }
 
-/// What is not as it should be with the switch on: something went out too early, was done twice, or was forgotten. When
-/// today forgets something itself, all that they want is right, too.
-fn wrong(made: &Made, today: &Play, on: &Play) -> Vec<String> {
-    let mut wrong = vec![];
+/// What is not as promised with the switch on, and how that was seen. When today forgets something itself, all that
+/// they want is right, too.
+fn broken(made: &Made, today: &Play, on: &Play) -> Vec<(Promise, String)> {
+    let mut broken = vec![];
     let too_early = without(&on.count.beside_their_words, &today.count.beside_their_words);
     if !too_early.is_empty() {
-        wrong.push(format!("too early: {too_early:?}"));
+        broken.push((NothingTooEarly, format!("{too_early:?}")));
     }
     let did = &on.count.stayed;
     let is_it = |lines: &[String]| without(lines, did).is_empty() && without(did, lines).is_empty();
     if !is_it(&today.count.stayed) && !is_it(&made.wanted) {
         let (missing, more) = (without(&made.wanted, did), without(did, &made.wanted));
-        wrong.push(format!("{missing:?} is missing, {more:?} is too much"));
-        let (missing, more) = (
-            without(&made.wanted, &today.count.stayed),
-            without(&today.count.stayed, &made.wanted),
-        );
-        wrong.push(format!("and today {missing:?} is missing, {more:?} is too much"));
+        broken.push((EachThingOnce, format!("{missing:?} is missing, {more:?} is too much")));
     }
-    wrong
+    if on.count.half_told > today.count.half_told {
+        broken.push((ToldWhole, format!("{} without their beginning", on.count.half_told)));
+    }
+    broken
 }
 
-/// Plays these, and says which ones are not as they should be, but for those that are known.
-fn play(orders: &[testing::Order]) {
+/// What came of each of these, but for those that nobody can play.
+fn found(orders: &[testing::Order]) -> Vec<Found> {
     let is_one = |order: &&testing::Order| ONLY.is_none_or(|only| only == order.id);
     let all: Vec<Made> = orders.iter().filter(is_one).filter_map(made).collect();
     let orders: Vec<Order> = all.iter().map(|made| made.order.clone()).collect();
-    let (today, on) = thread::scope(|scope| {
-        let today = scope.spawn(|| Play::all_at_once(2, &orders, false));
-        let on = Play::all_at_once(2, &orders, true);
-        (today.join().expect("they can be played"), on)
-    });
-    let (mut news, mut found) = (String::new(), 0);
-    for ((made, today), on) in all.iter().zip(today).zip(on) {
-        let id = &made.order.id;
-        let (wrong, plays) = match (today, on) {
-            (Ok(today), Ok(on)) => {
-                let plays = format!("with the switch off\n{}and with it on\n{}", today.happened, on.happened);
-                (wrong(made, &today, &on), plays)
-            }
-            (Ok(_), Err(on)) => (vec!["it breaks off with the switch on".into()], on),
-            (today, _) => (vec!["it breaks off".into()], today.err().unwrap_or_default()),
-        };
-        if ONLY.is_some() {
-            println!("{plays}");
-        }
-        let is_known = NOT_YET.iter().any(|(ids, _)| ids.contains(&id.as_str()));
-        if !wrong.is_empty() && !is_known {
-            found += 1;
-            let plays = if found <= SHOWN { plays } else { String::new() };
-            news += &format!("######## {id}\n{}\n{plays}", wrong.join("\n"));
-        } else if wrong.is_empty() && is_known {
-            news += &format!("######## {id} is as it should be now, so take it out of the list.\n");
-        }
-    }
-    println!("played {}, and {found} of them are not as they should be", all.len());
-    assert!(news.is_empty(), "{news}");
+    let plays = all.iter().zip(Play::both(&orders));
+    let found =
+        plays.map(|(made, (today, on))| Found::of(&made.order.id, &today.happened, on, |on| broken(made, &today, on)));
+    found.collect()
 }
 
 #[test]
-fn a_few_of_the_many_orders_end_as_they_should() {
+fn a_few_of_the_many_orders_end_as_promised() {
     let some: Vec<testing::Order> = orders().into_iter().step_by(ONE_OF).collect();
-    play(&some);
+    if let Some(news) = news(&found(&some), NOT_YET) {
+        panic!("{news}");
+    }
 }
 
 #[test]
 #[ignore = "it takes some ten minutes: cargo test -p dardo-score --test many -- --ignored --nocapture"]
-fn all_of_the_many_orders_end_as_they_should() {
-    let all = orders();
-    let heard_wrong = all.iter().filter(|order| !order.instead.is_empty()).count();
+fn all_of_the_many_orders_end_as_promised() {
+    let orders = orders();
+    let all = found(&orders);
+    if ONLY.is_some() {
+        return println!("{}", all[0].plays);
+    }
     println!(
-        "{heard_wrong} of {} are left out: words were heard wrong in them",
-        all.len()
+        "{} orders. In {} words were heard wrong, so they are left out.",
+        all.len(),
+        orders.len() - all.len()
     );
-    play(&all);
+    let mut are_not = vec![];
+    for (promise, _) in NOT_YET_OF_ALL {
+        let breaks: Vec<&Found> = all.iter().filter(|found| found.breaks(promise)).collect();
+        let ids: Vec<&str> = breaks.iter().map(|found| &*found.order).collect();
+        println!("{promise:?} is not so in {}: {}", ids.len(), ids.join(" "));
+        for Found { order, broken, plays } in breaks.iter().take(SHOWN) {
+            println!("######## {promise:?}, {order}\n{broken:?}\n{plays}");
+        }
+        are_not.push((promise, ids.len()));
+    }
+    assert_eq!(are_not, NOT_YET_OF_ALL);
 }
 
 #[test]

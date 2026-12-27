@@ -39,6 +39,8 @@ pub struct Count {
     pub thrown_away: usize,
     /// So many lines were done and are as if they had never been: they went back.
     pub in_vain: usize,
+    /// So many sentences came to Claude without their beginning.
+    pub half_told: usize,
     /// So often work ended of which something was done already, because they went on.
     pub stopped: usize,
     /// The lines that began to do something before they had finished.
@@ -96,6 +98,11 @@ impl Count {
             by,
             thrown_away: questions(happened).enumerate().filter(is_wasted).count(),
             in_vain: done().filter(|(is_back, ..)| *is_back).count(),
+            half_told: happened
+                .all
+                .iter()
+                .filter(|moment| matches!(moment.what, What::Misses(_)))
+                .count(),
             stopped: stopped(happened),
             early: lines(
                 ran()
@@ -123,6 +130,7 @@ impl Count {
             "by": self.by,
             "thrown_away": self.thrown_away,
             "in_vain": self.in_vain,
+            "half_told": self.half_told,
             "stopped": self.stopped,
             "early": self.early.len(),
             "too_early": self.too_early.len(),
@@ -424,6 +432,7 @@ mod tests {
                     pictures: 0,
                 }),
             ),
+            (300, What::Misses(SECRET.into())),
             (350, What::Writes(0)),
             (400, ran(of("open"))),
             (500, ran("press return".into())),
@@ -449,7 +458,8 @@ mod tests {
         let numbers: Value = serde_json::from_str(&line).unwrap();
         let expected = json!({
             "id": "a-1", "first_step": null, "all_done": null, "over": 900, "asked": 1, "pictures": 0,
-            "by": {"Live": 1}, "thrown_away": 0, "in_vain": 0, "stopped": 0, "early": 0, "too_early": 0,
+            "by": {"Live": 1}, "thrown_away": 0, "in_vain": 0, "half_told": 1, "stopped": 0, "early": 0,
+            "too_early": 0,
         });
         assert_eq!(numbers, expected);
     }

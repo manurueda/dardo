@@ -104,6 +104,7 @@ impl Claude {
     ) -> LocalBoxStream<'a, Result<String, ModelError>> {
         let order = self.order.borrow().clone();
         let nth = self.asked.replace(self.asked.get() + 1);
+        let mut missed = vec![];
         let (writer, thinks, writes, comes): (Rc<RefCell<dyn Writer>>, _, _, _) = if question.who == DIRECTOR {
             let nth = self.directed.replace(self.directed.get() + 1);
             let mut director = self.director.borrow_mut();
@@ -114,6 +115,7 @@ impl Claude {
             let mut knows = hand.borrow_mut();
             knows.sees(self.diary.ran());
             let lines = knows.answers(self.played.get(), &order, &question.text);
+            missed = knows.missed();
             let comes = lines.map(|lines| lines.into_iter().map(Comes::Line).collect());
             let thinks = order.thinks.nth(nth - self.directed.get());
             (hand.clone(), thinks, order.writes.clone(), comes)
@@ -135,6 +137,9 @@ impl Claude {
         };
         self.open.set(self.open.get() + 1);
         self.diary.notes(What::Asks(question));
+        for half in missed {
+            self.diary.notes(What::Misses(half));
+        }
         unfold(answer, Answer::goes_on).boxed_local()
     }
 }

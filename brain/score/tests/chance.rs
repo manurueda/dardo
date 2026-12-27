@@ -2,28 +2,29 @@
 //! everybody thinks, and now and then a cough, a change of mind, "stop", or something typed beside it. Each is played
 //! with the switch off and on.
 
-use std::thread;
-
-use dardo_score::{Order, Play, Times, Typed, What, without};
+use Promise::*;
+use dardo_score::{Found, NotYet, Order, Play, Promise, Times, Typed, What, news, without};
 
 /// So many are played: about as many as fit into ten seconds on the computers of GitHub.
 const PLAYED: u64 = 60;
 /// Plays that one alone and shows both plays of it, whatever comes of them: for whoever wants to know why.
 const ONLY: Option<u64> = None;
-/// The orders in which something is not as it should be yet, by their numbers, and what happens instead.
-const NOT_YET: &[(&[u64], &str)] = &[
+/// What is not so yet, in which of them, and what happens instead.
+const NOT_YET: &[NotYet] = &[
     (
-        &[28],
+        EachThingOnce,
+        &["number-28"],
         "Claude has a sentence in their own words already when the Director writes it down as a step, so it is done \
          twice.",
     ),
+    (TheSameAtTheEnd, &["number-28", "number-58"], "Something is done twice."),
     (
-        &[58],
+        EachThingOnce,
+        &["number-58"],
         "Behind something else they say a text and one more thing in one breath. Claude is told to write the text with \
          the words of both, so it does the other thing twice.",
     ),
 ];
-
 /// In milliseconds. They have finished after half a second, and then go on all the same.
 const PAUSES: [u64; 10] = [0, 150, 300, 450, 600, 900, 1300, 2000, 3000, 4000];
 
@@ -304,13 +305,20 @@ fn is_as_wanted(draft: &Draft, play: &Play) -> bool {
     did_heavy == heavy && did_easy == easy
 }
 
-/// What is not as it should be with the switch on.
-fn wrong(draft: &Draft, today: &Play, on: &Play) -> Vec<String> {
-    let mut wrong = vec![];
+/// What is not as promised with the switch on, and how that was seen.
+fn broken(draft: &Draft, today: &Play, on: &Play) -> Vec<(Promise, String)> {
+    let mut broken = vec![];
     // Somebody can begin in the very moment in which a line does. That is as it always was.
     let too_early = without(&on.count.beside_their_words, &today.count.beside_their_words);
     if !too_early.is_empty() {
-        wrong.push(format!("too early: {too_early:?}"));
+        broken.push((NothingTooEarly, format!("{too_early:?}")));
+    }
+    if on.count.half_told > today.count.half_told {
+        broken.push((ToldWhole, format!("{} without their beginning", on.count.half_told)));
+    }
+    // Who goes on while Dardo asks for a yes loses today what they had wanted until then.
+    if !draft.stops && is_as_wanted(draft, on) && !is_as_wanted(draft, today) {
+        return broken;
     }
     // Nobody knows how far it is when they stop it, so then this is only what may be there.
     let stays = if draft.stops { &draft.lines } else { &today.count.stayed };
@@ -325,52 +333,35 @@ fn wrong(draft: &Draft, today: &Play, on: &Play) -> Vec<String> {
             if let What::Runs(ran) = &moment.what
                 && ran.line != LOUDER
             {
-                wrong.push(format!("goes on after they stopped it: {}", ran.line));
+                broken.push((ItEnds, format!("it goes on after they stopped it: {}", ran.line)));
             }
         }
-    } else if is_as_wanted(draft, on) && !is_as_wanted(draft, today) {
-        // Who goes on while Dardo asks for a yes loses today what they had wanted until then.
-        return wrong;
-    } else {
-        wrong.extend(on.ends_otherwise(today));
+    } else if let Some(how) = on.ends_otherwise(today) {
+        broken.push((TheSameAtTheEnd, how));
     }
     if !missing.is_empty() || !more.is_empty() {
-        wrong.push(format!("{missing:?} is missing, {more:?} is too much"));
+        let how = format!("{missing:?} is missing, {more:?} is too much");
+        broken.push((EachThingOnce, how));
     }
-    wrong
+    broken
 }
 
 #[test]
 fn whatever_they_say_it_ends_as_with_the_switch_off() {
-    let seeds: Vec<u64> = ONLY.map_or((0..PLAYED).collect(), |only| vec![only]);
-    let drafts: Vec<Draft> = seeds.iter().map(|seed| order(*seed)).collect();
+    let drafts: Vec<Draft> = match ONLY {
+        Some(seed) => vec![order(seed)],
+        None => (0..PLAYED).map(order).collect(),
+    };
     let orders: Vec<Order> = drafts.iter().map(|draft| draft.order.clone()).collect();
-    let (today, on) = thread::scope(|scope| {
-        let today = scope.spawn(|| Play::all_at_once(2, &orders, false));
-        let on = Play::all_at_once(2, &orders, true);
-        (today.join().expect("they can be played"), on)
-    });
-    let mut news = String::new();
-    for (((seed, draft), today), on) in seeds.iter().zip(&drafts).zip(today).zip(on) {
-        let (wrong, plays) = match (today, on) {
-            (Ok(today), Ok(on)) => {
-                let plays = format!("with the switch off\n{}and with it on\n{}", today.happened, on.happened);
-                (wrong(draft, &today, &on), plays)
-            }
-            (today, on) => (
-                vec!["it breaks off".into()],
-                [today.err(), on.err()].into_iter().flatten().collect(),
-            ),
-        };
-        if ONLY.is_some() {
-            println!("{plays}");
-        }
-        let is_known = NOT_YET.iter().any(|(seeds, _)| seeds.contains(seed));
-        if !wrong.is_empty() && !is_known {
-            news += &format!("######## {seed}\n{}\n{plays}", wrong.join("\n"));
-        } else if wrong.is_empty() && is_known {
-            news += &format!("######## {seed} is as it should be now, so take it out of the list.\n");
-        }
+    let mut all = vec![];
+    for (draft, (today, on)) in drafts.iter().zip(Play::both(&orders)) {
+        all.push(Found::of(&draft.order.id, &today.happened, on, |on| {
+            broken(draft, &today, on)
+        }));
     }
-    assert!(news.is_empty(), "{news}");
+    if ONLY.is_some() {
+        println!("{}", all[0].plays);
+    } else if let Some(news) = news(&all, NOT_YET) {
+        panic!("{news}");
+    }
 }

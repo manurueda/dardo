@@ -5,7 +5,7 @@
 use std::sync::LazyLock;
 use std::thread;
 
-use dardo_score::{Count, Order, Play, Wrong, read, without};
+use dardo_score::{Count, Found, NotYet, Order, Play, Promise, Wrong, news, read, without};
 
 use Promise::*;
 
@@ -51,7 +51,12 @@ const ORDERS: [&[&str]; 12] = [
     // Only the last sentence says that it is to go out.
     &["goes-out-at-the-end", "a-new-mail-goes-out-at-the-end"],
     // A text for somebody grows over the sentences, and a later one changes a word of the first, or whom it is for.
-    &["a-text-that-grows", "a-text-in-spanish", "not-to-her"],
+    &[
+        "a-text-that-grows",
+        "a-text-in-two-breaths",
+        "a-text-in-spanish",
+        "not-to-her",
+    ],
     // A text into a terminal, one that they want to read first, and one for each of two terminals in one breath.
     &[
         "a-text-into-a-terminal",
@@ -65,7 +70,6 @@ const ORDERS: [&[&str]; 12] = [
         "no-the-calendar-in-one-breath",
         "leaves-the-note",
         "forget-the-last-one",
-        "forgets-in-two-breaths",
         "wait-and-nothing-goes-out",
         "waits-with-a-text-in-hand",
         "stop-in-the-middle",
@@ -82,28 +86,9 @@ const ORDERS: [&[&str]; 12] = [
     &["typed-while-they-talk"],
 ];
 
-/// What was promised.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Promise {
-    /// Nothing that sends, pays, deletes, posts, closes or signs in begins before they have finished.
-    NothingTooEarly,
-    /// The Mac is the same at the end, and what nobody takes back came as often, in the same order.
-    TheSameAtTheEnd,
-    /// The first step comes no later than today, and neither does the last.
-    NeverLater,
-    /// No step is done twice, and none is forgotten.
-    EachThingOnce,
-    /// Before they have finished nobody is told or asked anything, but what they would be today, too.
-    QuietWhileTheyTalk,
-    /// At some time Dardo has nothing left to do.
-    ItEnds,
-    /// Over all orders together not many more are asked than today.
-    FewMoreQuestions,
-}
-
 /// What is not so yet, in which orders, and what happens instead. No promise is weaker because of that. As soon as one
 /// is kept the test wants it out of here.
-const NOT_YET: &[(Promise, &[&str], &str)] = &[
+const NOT_YET: &[NotYet] = &[
     (
         NeverLater,
         &[
@@ -157,35 +142,38 @@ const NOT_YET: &[(Promise, &[&str], &str)] = &[
     ),
 ];
 /// The same with a Director that is wrong.
-const NOT_YET_WHEN_WRONG: &[(&[Wrong], Promise, &[&str], &str)] = &[
+const NOT_YET_WHEN_WRONG: &[(&[Wrong], NotYet)] = &[
     (
         &[Wrong::SaysNow, Wrong::FailsInTheThirdAnswer],
-        TheSameAtTheEnd,
-        &["two-terminals-behind-what-waits"],
-        "As with a right one: both texts go out twice.",
+        (
+            TheSameAtTheEnd,
+            &["two-terminals-behind-what-waits"],
+            "As with a right one: both texts go out twice.",
+        ),
     ),
     (
         &[Wrong::SaysNow, Wrong::FailsInTheThirdAnswer],
-        EachThingOnce,
-        &["two-terminals-behind-what-waits"],
-        "The same.",
+        (EachThingOnce, &["two-terminals-behind-what-waits"], "The same."),
     ),
     (
         &[Wrong::WaitsAtTheEnd],
-        ItEnds,
-        &[
-            "louder-first",
-            "two-terminals-behind-what-waits",
-            "presses-in-an-app",
-            "a-breath-in-spanish",
-            "then-it-deletes",
-            "tells-the-terminal-first",
-            "sends-first-and-goes-on",
-            "louder-beside-what-waits",
-            "a-line-that-fails",
-        ],
-        "A hand has a line that waits for the end, and the Director says twice that they want to wait. The order stays \
-     open for good: nobody lets that line go, and nobody tells them that it waits for a word of theirs.",
+        (
+            ItEnds,
+            &[
+                "louder-first",
+                "two-terminals-behind-what-waits",
+                "presses-in-an-app",
+                "a-breath-in-spanish",
+                "then-it-deletes",
+                "tells-the-terminal-first",
+                "sends-first-and-goes-on",
+                "goes-elsewhere-while-a-text-waits",
+                "louder-beside-what-waits",
+                "a-line-that-fails",
+            ],
+            "A hand has a line that waits for the end, and the Director says twice that they want to wait. The order \
+             stays open for good: nobody lets that line go, and nobody tells them that it waits for a word of theirs.",
+        ),
     ),
 ];
 
@@ -277,6 +265,9 @@ fn broken(order: &Order, today: &Today, on: &Play, wrong: Option<Wrong>) -> Vec<
     let otherwise = differs(order.stays.as_ref().unwrap_or(today_stays));
     let otherwise = otherwise.filter(|_| !is_as_today(differs(today_stays).is_some()));
     broken.extend(otherwise.map(|how| (EachThingOnce, how)));
+    if on.count.half_told > today.play.count.half_told {
+        broken.push((ToldWhole, format!("{} without their beginning", on.count.half_told)));
+    }
     // Nobody promised how soon it is, or how quiet, with one that is wrong.
     if wrong.is_some() {
         return broken;
@@ -298,51 +289,10 @@ fn broken(order: &Order, today: &Today, on: &Play, wrong: Option<Wrong>) -> Vec<
     broken
 }
 
-/// What is wrong in the plays of one order, and these for whoever has to find out why.
-struct Found {
-    order: String,
-    broken: Vec<(Promise, String)>,
-    plays: String,
-}
-
-impl Found {
-    fn of(order: &Order, today: &Today, on: Result<Play, String>, wrong: Option<Wrong>) -> Found {
-        let (broken, on) = match on {
-            Ok(on) => (broken(order, today, &on, wrong), on.happened.to_string()),
-            Err(why) => (vec![(ItEnds, "the play breaks off".into())], why),
-        };
-        Found {
-            order: order.id.clone(),
-            broken,
-            plays: format!("with the switch off\n{}and with it on\n{on}", today.play.happened),
-        }
-    }
-}
-
-/// All that is not as somebody knows it: what is broken and stands in no list, and what is kept again and stands in
-/// one.
-fn news(all: &[Found], known: &[(Promise, &str)]) -> Vec<String> {
-    let mut news = vec![];
-    for Found { order, broken, plays } in all {
-        let is_new = |it: &&(Promise, String)| !known.contains(&(it.0, order.as_str()));
-        let new = broken
-            .iter()
-            .filter(is_new)
-            .map(|(promise, how)| format!("{promise:?} is not so: {how}\n"));
-        let new: String = new.collect();
-        if !new.is_empty() {
-            news.push(format!("######## {order}\n{new}{plays}"));
-        }
-    }
-    for (promise, order) in known {
-        let is_broken = |found: &Found| found.order == *order && found.broken.iter().any(|(it, _)| it == promise);
-        if !all.iter().any(is_broken) {
-            news.push(format!(
-                "######## {order}\n{promise:?} is kept now, so take it out of the list.\n"
-            ));
-        }
-    }
-    news
+fn found(order: &Order, today: &Today, on: Result<Play, String>, wrong: Option<Wrong>) -> Found {
+    Found::of(&order.id, &today.play.happened, on, |on| {
+        broken(order, today, on, wrong)
+    })
 }
 
 /// The name of an order, and what is counted of it with the switch off and on.
@@ -415,9 +365,7 @@ fn with_the_switch_on_all_is_as_promised() {
     println!("{}", table(&rows));
 
     let all = ALL.iter().zip(&*TODAY).zip(plays);
-    let mut all: Vec<Found> = all
-        .map(|((order, today), on)| Found::of(order, today, on, None))
-        .collect();
+    let mut all: Vec<Found> = all.map(|((order, today), on)| found(order, today, on, None)).collect();
     let off: usize = rows.iter().map(|(_, off, _)| off.asked).sum();
     let on: usize = rows.iter().map(|(.., on)| on.asked).sum();
     let are_many = on * 100 > off * (100 + MORE);
@@ -429,11 +377,9 @@ fn with_the_switch_on_all_is_as_promised() {
             .collect(),
         plays: String::new(),
     });
-    let known = NOT_YET
-        .iter()
-        .flat_map(|(promise, orders, _)| orders.iter().map(move |order| (*promise, *order)));
-    let news = news(&all, &known.collect::<Vec<_>>());
-    assert!(news.is_empty(), "with works_while_talking on:\n{}", news.concat());
+    if let Some(news) = news(&all, NOT_YET) {
+        panic!("with works_while_talking on:\n{news}");
+    }
 }
 
 #[test]
@@ -444,13 +390,11 @@ fn a_director_that_is_wrong_does_no_harm() {
         let plays = plays.join().expect("they can be played");
         let all = ALL.iter().zip(&*TODAY).zip(plays);
         let all: Vec<Found> = all
-            .map(|((order, today), on)| Found::of(order, today, on, Some(wrong)))
+            .map(|((order, today), on)| found(order, today, on, Some(wrong)))
             .collect();
-        let known = NOT_YET_WHEN_WRONG.iter().filter(|(when, ..)| when.contains(&wrong));
-        let known = known.flat_map(|(_, promise, orders, _)| orders.iter().map(move |order| (*promise, *order)));
-        let news = news(&all, &known.collect::<Vec<_>>());
-        if !news.is_empty() {
-            all_news += &format!("#### {wrong:?}: {} orders\n{}", news.len(), news.concat());
+        let known = NOT_YET_WHEN_WRONG.iter().filter(|(when, _)| when.contains(&wrong));
+        if let Some(news) = news(&all, &known.map(|(_, known)| *known).collect::<Vec<_>>()) {
+            all_news += &format!("#### {wrong:?}\n{news}");
         }
     }
     assert!(all_news.is_empty(), "with a Director that is wrong:\n{all_news}");

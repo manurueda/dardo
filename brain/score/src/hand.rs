@@ -94,6 +94,7 @@ pub struct Hand {
     order: usize,
     /// The pieces that it has heard.
     heard: BTreeSet<usize>,
+    missed: Vec<String>,
     /// The steps that it was told to do.
     steps: Vec<Step>,
     /// The answer that is being read.
@@ -171,7 +172,7 @@ impl Hand {
         }
         let new = those_in(&said, &order.say);
         self.heard.extend(&new);
-        self.knows_how_it_began(order, &new)?;
+        self.misses_halves(order, &new);
         self.done.extend(without_it.iter().cloned());
 
         let talks_on = question.contains(TALK);
@@ -308,7 +309,7 @@ impl Hand {
             return Ok(at);
         }
         if !order.steps.contains_key(&words) {
-            self.knows_how_it_began(order, &those_in(&words, &order.say))?;
+            self.misses_halves(order, &those_in(&words, &order.say));
         }
         let (lines, says) = in_one(lines_for(order, &words)?.iter(), &mut vec![], &[]);
         let lines: Vec<String> = lines.into_iter().map(|line| line.text).collect();
@@ -329,20 +330,21 @@ impl Hand {
         Ok(self.steps.len() - 1)
     }
 
-    /// Nobody understands "the mail" when "forget" came before it, and only the one who heard that knows it. `told`:
-    /// the pieces in their own words.
-    fn knows_how_it_began(&self, order: &Order, told: &[usize]) -> Result<(), String> {
+    /// `told`: pieces in their own words. Nobody understands "the mail" when "forget" came before it, and only who
+    /// heard that knows it. This one goes on as if it had, and says what it has missed.
+    fn misses_halves(&mut self, order: &Order, told: &[usize]) {
         for n in told.iter().filter_map(|n| n.checked_sub(1)) {
-            let begins = &order.say[n];
-            let is_half = !begins.ends_with(ENDS) && begins != COUGHS;
-            if is_half && !told.contains(&n) && !self.heard.contains(&n) {
-                let (id, begins, rest) = (&order.id, quote(begins), quote(&order.say[n + 1]));
-                return Err(format!(
-                    "{id}: Claude hears {rest}, and never that they began with {begins}"
-                ));
+            let half = &order.say[n];
+            let is_half = !half.ends_with(ENDS) && half != COUGHS;
+            if is_half && !told.contains(&n) && self.heard.insert(n) {
+                self.missed.push(half.clone());
             }
         }
-        Ok(())
+    }
+
+    /// How sentences began of which it only got the rest, since somebody asked this last.
+    pub fn missed(&mut self) -> Vec<String> {
+        take(&mut self.missed)
     }
 
     /// Of all that they have said, and the words at its end.

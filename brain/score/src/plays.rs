@@ -38,13 +38,23 @@ impl Play {
         all
     }
 
-    /// The same in several threads, each with a part of them.
-    pub fn all_at_once(threads: usize, orders: &[Order], works_while_talking: bool) -> Vec<Result<Play, String>> {
-        let parts = orders.chunks(orders.len().div_ceil(threads).max(1));
+    /// Each with the switch off and with it on, in four threads. With it off nobody has an excuse for an error.
+    pub fn both(orders: &[Order]) -> Vec<(Play, Result<Play, String>)> {
+        let (today, on) = thread::scope(|scope| {
+            let today = scope.spawn(|| Play::in_two_threads(orders, false));
+            let on = Play::in_two_threads(orders, true);
+            (today.join().expect("they can be played"), on)
+        });
+        let is_there = |play: Result<Play, String>| play.unwrap_or_else(|why| panic!("with the switch off: {why}"));
+        today.into_iter().map(is_there).zip(on).collect()
+    }
+
+    fn in_two_threads(orders: &[Order], works_while_talking: bool) -> Vec<Result<Play, String>> {
+        let halves = orders.chunks(orders.len().div_ceil(2).max(1));
         thread::scope(|scope| {
-            let parts = parts.map(|part| scope.spawn(move || Play::all_of(part, works_while_talking, None)));
-            let parts: Vec<_> = parts.collect();
-            let plays = parts.into_iter().map(|part| part.join().expect("they can be played"));
+            let halves = halves.map(|half| scope.spawn(move || Play::all_of(half, works_while_talking, None)));
+            let halves: Vec<_> = halves.collect();
+            let plays = halves.into_iter().map(|half| half.join().expect("they can be played"));
             plays.flatten().collect()
         })
     }

@@ -420,15 +420,18 @@ fn it_says_so_when_it_never_heard_how_a_sentence_began() {
     ] {
         assert_eq!(those_in(words, &order.say), pieces, "{words}");
     }
-    let mut hand = Hand::default();
-    assert!(hand.answers(1, &order, "[the user said] Open the mail.").is_ok());
     let part = told(&format!("{TALK}. Your next part: \"Open the mail the mail.\""));
-    let never = r#"a: Claude hears "the mail.", and never that they began with "Forget""#;
-    for question in ["[the user said] the mail.", &part] {
-        assert_eq!(hand.answers(1, &order, question), Err(never.into()), "{question}");
+    for (question, missed) in [
+        ("[the user said] Open the mail. Forget the mail.", &[][..]),
+        ("[the user said] Open the mail the mail.", &["Forget"]),
+        (&part, &["Forget"]),
+    ] {
+        let mut hand = Hand::default();
+        assert!(hand.answers(1, &order, question).is_ok(), "{question}");
+        assert_eq!(hand.missed(), missed, "{question}");
+        assert!(hand.answers(1, &order, question).is_ok(), "{question}");
+        assert!(hand.missed().is_empty(), "it says so once");
     }
-    let all = "[the user said] Open the mail. Forget the mail.";
-    assert!(Hand::default().answers(1, &order, all).is_ok());
 }
 
 #[test]

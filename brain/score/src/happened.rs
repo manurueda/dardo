@@ -33,6 +33,8 @@ pub enum What {
     Quiet,
     Types(String),
     Asks(Question),
+    /// Whoever was asked last got the rest of a sentence, and nobody has told it this beginning.
+    Misses(String),
     /// The first letters of an answer are there. It is the one to the question with this number: the first one of the
     /// order has 0.
     Writes(usize),
@@ -145,6 +147,7 @@ impl Happened {
             What::Quiet => "quiet".into(),
             What::Types(words) => format!("they type {}", quote(words)),
             What::Asks(question) => question.to_string(),
+            What::Misses(half) => format!("and nobody has told it how that began: {}", quote(half)),
             What::Writes(question) => format!("{} writes", self.who(*question)),
             What::Answered(question) => format!("{} has written all", self.who(*question)),
             What::Fails(question) => format!("{} fails", self.who(*question)),
@@ -299,6 +302,7 @@ mod tests {
             (1170, asks("[the user said] Send it", 0)),
             (1200, What::Dropped { question: 0, lines: 0 }),
             (1300, asks("[a note]\n\n[the user said] Send it, please", 1)),
+            (1300, What::Misses("Send".into())),
             (1700, What::Writes(1)),
             (1750, is_asked(false)),
             (1800, What::LetsItGo),
@@ -336,6 +340,7 @@ mod tests {
        | [a note]
        |
        | [the user said] Send it, please
+  1300 and nobody has told it how that began: "Send"
   1700 Live writes
   1750 they are asked "Send it?"
   1800 they let it go
