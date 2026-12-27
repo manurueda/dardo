@@ -48,6 +48,10 @@ impl StepsOrder {
         if place.terms.platform != Platform::Macos || !place.steps.has_a_bar.get() || !is_there() {
             return None;
         }
+        // Whatever they say holds that back, and "dismiss it" is to that.
+        if place.client.question().is_some_and(|line| line.by_itself) {
+            return None;
+        }
         let just_opened = place.steps.opened.get().is_some_and(|at| at.elapsed() < JUST);
         steps(words, just_opened).map(StepsOrder)
     }

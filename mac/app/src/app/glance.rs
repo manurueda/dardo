@@ -1,7 +1,7 @@
 //! They look at the steps of a long request while Dardo works in front of them. On the way to the bar their hand stops
 //! the work, as each move of theirs does. Once they have looked, it goes on by itself.
 
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 
 use dardo_protocol::Label;
 use dardo_system::Point;
@@ -30,8 +30,10 @@ pub(super) struct Glance {
     came: Option<Instant>,
     /// When it left them the last time, and whether they had looked by then.
     left: Option<(Instant, bool)>,
-    /// When they pressed the bar, or closed its list. Their hand is still there.
+    /// When they pressed the bar, or closed its list, and nobody has told of the click yet.
     pressed: Option<Instant>,
+    /// When they pressed Esc the last time.
+    escaped: Option<Instant>,
     /// The last time that their hand stopped the work, until something comes of that.
     stop: Option<Stop>,
 }
@@ -39,6 +41,8 @@ pub(super) struct Glance {
 #[derive(Debug)]
 struct Stop {
     at: Instant,
+    /// The same on the clock on the wall, which goes on while the computer sleeps.
+    clock: SystemTime,
     /// They did nothing but move the pointer.
     is_a_move: bool,
     /// It was on its way to the bar, or from there.
@@ -54,7 +58,7 @@ impl Glance {
     /// The pointer moved, and that stopped the work.
     pub fn moves(&mut self, now: Instant) {
         let has_looked = self.left.is_some_and(|(left, looked)| looked && is_just(left, now));
-        self.stop = Some(Stop {
+        self.stop = (!self.has_escaped(now)).then(|| Stop {
             is_a_move: true,
             looks: self.came.is_some() || has_looked,
             has_looked,
@@ -65,10 +69,22 @@ impl Glance {
     /// Another touch did: a key, the wheel or a click. While they look it is for something else, which they do now,
     /// unless it was their press on the bar.
     pub fn touches(&mut self, now: Instant) {
-        self.stop = Some(Stop {
-            pressed: self.pressed.filter(|pressed| is_just(*pressed, now)).map(|_| now),
+        // One click goes with each press. The next touch is for something else.
+        let pressed = self.pressed.take().filter(|pressed| is_just(*pressed, now));
+        self.stop = (!self.has_escaped(now)).then(|| Stop {
+            pressed: pressed.map(|_| now),
             ..Stop::new(now)
         });
+    }
+
+    /// Whoever presses Esc wants it stopped, whatever their hand does just before that or after it. The key is told as a
+    /// touch, too, and until the brain has said that it stopped, so is all else.
+    pub fn escapes(&mut self, now: Instant) {
+        (self.stop, self.pressed, self.escaped) = (None, None, Some(now));
+    }
+
+    fn has_escaped(&self, now: Instant) -> bool {
+        self.escaped.is_some_and(|escaped| is_just(escaped, now))
     }
 
     /// Whether the pointer is on the bar or on its list now.
@@ -100,6 +116,8 @@ impl Glance {
         self.pressed = Some(now);
         if let Some(stop) = self.stop.as_mut().filter(|stop| stop.looks || is_just(stop.at, now)) {
             stop.pressed.get_or_insert(now);
+            // Its click has been told already.
+            self.pressed.take_if(|_| !stop.is_a_move);
         }
     }
 
@@ -142,6 +160,7 @@ impl Stop {
     fn new(at: Instant) -> Stop {
         Stop {
             at,
+            clock: SystemTime::now(),
             is_a_move: false,
             looks: false,
             has_looked: false,
@@ -150,8 +169,10 @@ impl Stop {
         }
     }
 
+    /// Whoever comes back the next day and takes the pointer away does not want to go on with what they looked at.
     fn is_forgotten(&self, now: Instant) -> bool {
-        now.duration_since(self.at) >= FORGOTTEN
+        let has_slept = self.clock.elapsed().is_ok_and(|gone| gone >= FORGOTTEN);
+        has_slept || now.duration_since(self.at) >= FORGOTTEN
     }
 }
 
@@ -369,6 +390,73 @@ mod tests {
         world.glance.touches(world.at(0));
         world.glance.presses(world.at(1000));
         assert_eq!((world.goes_on([1000]), world.is_open([1000])), ([false], [false]));
+    }
+
+    /// They see what it is about to do, and want it stopped.
+    #[test]
+    fn a_press_on_the_bar_goes_with_one_touch_and_no_other() {
+        for click_first in [true, false] {
+            let mut world = World::new();
+            if click_first {
+                world.glance.touches(world.at(0));
+                world.glance.presses(world.at(80));
+            } else {
+                world.glance.presses(world.at(0));
+                world.glance.touches(world.at(80));
+            }
+            assert_eq!(world.goes_on([80]), [true]);
+            world.glance.is_over();
+            world.glance.touches(world.at(600));
+            assert_eq!(world.goes_on([600, 9000]), [false; 2], "a key, or a click elsewhere");
+        }
+    }
+
+    /// Esc is told as itself first, and then as a touch.
+    #[test]
+    fn a_press_on_the_bar_lets_nothing_go_on_that_they_stop_with_esc() {
+        for presses in [200, 1400] {
+            let mut world = World::new();
+            if presses < 900 {
+                world.glance.presses(world.at(presses));
+            }
+            world.glance.escapes(world.at(900));
+            world.glance.touches(world.at(900));
+            if presses > 900 {
+                world.glance.presses(world.at(presses));
+            }
+            assert_eq!(world.goes_on([900, 1400, 9000]), [false; 3], "at {presses}");
+        }
+    }
+
+    /// The pointer was on its way when they pressed Esc, and the brain has not said yet that it stopped.
+    #[test]
+    fn nor_does_a_look_at_what_it_did_right_after_esc() {
+        let mut world = World::new();
+        world.glance.escapes(world.at(0));
+        world.glance.touches(world.at(0));
+        world.glance.moves(world.at(40));
+        world.comes(700);
+        world.leaves(2700);
+        assert_eq!(
+            (world.goes_on([3400, 9000]), world.is_open([2700])),
+            ([false; 2], [false])
+        );
+        // They have told it to go on, and look once more.
+        world.glance.moves(world.at(20_000));
+        world.comes(20_500);
+        world.leaves(22_000);
+        assert_eq!(world.goes_on([22_500, 22_700]), [false, true]);
+    }
+
+    /// They shut the lid with the pointer on the list. The other clocks stand still then.
+    #[test]
+    fn what_they_looked_at_yesterday_stays_stopped() {
+        let mut world = World::stopped_on_the_way(300);
+        world.leaves(2000);
+        assert_eq!(world.goes_on([2700]), [true]);
+        let stop = world.glance.stop.as_mut().unwrap();
+        stop.clock -= Duration::from_secs(12 * 60 * 60);
+        assert_eq!((world.goes_on([2700]), world.is_open([2700])), ([false], [false]));
     }
 
     #[test]

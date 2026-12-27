@@ -136,3 +136,42 @@ async fn what_waits_for_their_yes_waits_on() {
     says(&world, "Yes.", false).await;
     assert!(asks.await.unwrap().is_a_yes());
 }
+
+/// Whether a line that goes by itself still counts down after these words of theirs. They have opened the list a moment
+/// before.
+async fn still_goes(words: &str, spoken: bool) -> bool {
+    let (world, desk) = world().await;
+    lists(&desk, 3, 0);
+    world.place.show(Label::Working);
+    says(&world, "Show me the list.", spoken).await;
+    let place = world.place.clone();
+    let asks = async move { place.client.confirm(Some(7), "Send it to Ada?".into(), true).await };
+    let asks = tokio::task::spawn_local(asks);
+    sleep(Duration::from_millis(500)).await;
+    assert!(world.place.client.question().is_some_and(|line| line.by_itself));
+    says(&world, words, spoken).await;
+    let goes = world.place.client.question().is_some();
+    asks.abort();
+    goes
+}
+
+/// As the card says: whatever they say holds it back.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_line_that_goes_by_itself_does_not_go_after_a_word_of_theirs() {
+    for spoken in [false, true] {
+        assert!(!still_goes("Wait, not that one.", spoken).await, "{spoken}");
+    }
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn nor_after_a_word_that_is_for_the_list_too() {
+    let mut goes = vec![];
+    for spoken in [false, true] {
+        for words in ["Dismiss it.", "Quítala.", "Show me the list."] {
+            if still_goes(words, spoken).await {
+                goes.push((words, spoken));
+            }
+        }
+    }
+    assert!(goes.is_empty(), "it is sent all the same after {goes:?}");
+}
