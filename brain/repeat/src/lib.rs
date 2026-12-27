@@ -1175,7 +1175,12 @@ mod tests {
         kept.push(json!({"id": "r_9", "what": "of another version"}));
         kept.push(json!("nothing"));
         let again = Repeats::read(kept.clone());
-        assert_eq!(again.all(), repeats.all());
+        // Nobody has just asked for one that was there before.
+        let before = repeats.all().iter().map(|one| Repeat {
+            at_once: false,
+            ..one.clone()
+        });
+        assert_eq!(again.all(), before.collect::<Vec<_>>());
 
         // A night later: one look, and a reminder that begins anew.
         let morning = NOW + 9.0 * 60.0 * MINUTE;

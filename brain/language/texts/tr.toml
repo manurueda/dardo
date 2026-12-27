@@ -1081,8 +1081,8 @@ not_so = "Süre doldu ve bu olmadı: {what}"
 not_there = "Ekranda görünmüyor: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Onayınızı bekledi: {what}"
-# en: Your Claude plan is used up, so what repeats waits until there is more
-used_up = "Claude kotanız bitti, tekrarlanan işler yenilenmesini bekliyor"
+# en: Waiting: your Claude plan is used up
+used_up = "Bekliyor: Claude kotanız bitti"
 # en: Stopped: {what}
 stopped = "Durduruldu: {what}"
 # en: See it

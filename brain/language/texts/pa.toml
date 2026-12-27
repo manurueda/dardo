@@ -1081,8 +1081,8 @@ not_so = "ਸਮਾਂ ਪੂਰਾ ਹੋ ਗਿਆ ਅਤੇ ਅਜਿਹਾ �
 not_there = "ਇਹ ਸਕ੍ਰੀਨ ’ਤੇ ਨਹੀਂ ਦਿਸਦਾ: {what}"
 # en: It waited for your yes: {what}
 no_yes = "ਇਹ ਤੁਹਾਡੀ ਹਾਂ ਦੀ ਉਡੀਕ ਵਿੱਚ ਸੀ: {what}"
-# en: Your Claude plan is used up, so what repeats waits until there is more
-used_up = "ਤੁਹਾਡਾ Claude ਪਲਾਨ ਮੁੱਕ ਗਿਆ ਹੈ, ਇਸ ਲਈ ਵਾਰ-ਵਾਰ ਵਾਲਾ ਕੰਮ ਉਡੀਕ ਕਰ ਰਿਹਾ ਹੈ"
+# en: Waiting: your Claude plan is used up
+used_up = "ਉਡੀਕ ਵਿੱਚ: ਤੁਹਾਡਾ Claude ਪਲਾਨ ਮੁੱਕ ਗਿਆ"
 # en: Stopped: {what}
 stopped = "ਰੋਕ ਦਿੱਤਾ: {what}"
 # en: See it

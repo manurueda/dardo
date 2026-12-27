@@ -1066,8 +1066,8 @@ not_so = "时间到了，还没有发生：{what}"
 not_there = "屏幕上看不到：{what}"
 # en: It waited for your yes: {what}
 no_yes = "一直在等你同意：{what}"
-# en: Your Claude plan is used up, so what repeats waits until there is more
-used_up = "你的 Claude 用量已用完，重复的事会等到恢复后继续"
+# en: Waiting: your Claude plan is used up
+used_up = "等待中：你的 Claude 用量已用完"
 # en: Stopped: {what}
 stopped = "已停止：{what}"
 # en: See it

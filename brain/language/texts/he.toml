@@ -1099,8 +1099,8 @@ not_so = "הזמן נגמר וזה לא קרה: {what}"
 not_there = "לא רואים את זה על המסך: {what}"
 # en: It waited for your yes: {what}
 no_yes = "זה חיכה לאישור שלך: {what}"
-# en: Your Claude plan is used up, so what repeats waits until there is more
-used_up = "מכסת Claude שלך נגמרה, ומה שחוזר על עצמו ממתין עד שתתחדש"
+# en: Waiting: your Claude plan is used up
+used_up = "בהמתנה: מכסת Claude שלך נגמרה"
 # en: Stopped: {what}
 stopped = "הופסק: {what}"
 # en: See it

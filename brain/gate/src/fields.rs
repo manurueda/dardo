@@ -9,6 +9,7 @@ use dardo_lines::{Command, Deed, Element, TEXT_FIELDS, Verb};
 use dardo_text::text::{is_format_char, lower};
 use regex::Regex;
 
+use crate::effect::{Effect, Effects};
 use crate::linear::{AFTER, BEFORE, IGNORE_CASE, any_word, begins_with, compile};
 use crate::spoken::plain;
 use crate::word_tables as tables;
@@ -184,6 +185,26 @@ static TO: LazyLock<Regex> = LazyLock::new(|| {
     compile(&format!(r"\A(?:{names})\s*:?\Z"), IGNORE_CASE)
 });
 const MAIL_APP: &str = "com.apple.mail";
+/// Where a document of Google Docs is written, as its own files call that in each of its languages. Return starts a new
+/// line there and never sends, whatever the title of the document around it says: "Questions", "Terminal". A page that
+/// calls its chat so gets what is typed there all the same.
+#[rustfmt::skip]
+const TEXTS_OF_DOCUMENTS: &[&str] = &[
+    "document content", "contenido del documento", "contenu du document", "inhalt des dokuments",
+    "contenuti del documento", "conteúdo do documento", "documentinhoud", "treść dokumentu", "περιεχόμενο εγγράφου",
+    "محتوى المستند", "ドキュメントのコンテンツ", "문서 내용", "文档内容", "文件內容", "nội dung tài liệu",
+    "contingut del document", "dokumentinhoud", "የሰነድ ይዘት", "съдържание на документа", "দস্তাবেজের সামগ্রী",
+    "obsah dokumentu", "dokumentindhold", "dokumendi sisu", "محتوای سند", "asiakirjan sisältö",
+    "nilalaman ng dokumento", "દસ્તાવેજ સામગ્રી", "תוכן מסמך", "दस्तावेज़ सामग्री", "sadržaj dokumenta",
+    "dokumentum tartalma", "konten dokumen", "innihald skjals", "ಡಾಕ್ಯುಮೆಂಟ್ ಕಂಟೆಂಟ್", "dokumento turinys",
+    "dokumenta saturs", "പ്രമാണ ഉള്ളടക്കം", "दस्तऐवज आशय", "kandungan dokumen", "dokumentinnhold",
+    "conținutul documentului", "содержание документа", "vsebina dokumenta", "садржај документа", "dokumentinnehåll",
+    "maudhui ya hati", "ஆவண உள்ளடக்கம்", "డాక్యుమెంట్ కంటెంట్", "เนื้อหาเอกสาร", "dokümanın içeriği", "вміст документа",
+    "دستاویز کا مواد", "sənəd kontenti", "змест дакументу", "cynnwys y ddogfen", "dokumentuaren edukia",
+    "contido do documento", "փաստաթղթի բովանդակությունը", "დოკუმენტის ქონთენთი", "құжат контенті", "មាតិកាឯកសារ",
+    "ເນື້ອໃນເອກະສານ", "документын контент", "မှတ်တမ်း အကြောင်းအရာ", "कागजात सामग्री", "ਦਸਤਾਵੇਜ਼ ਸਮੱਗਰੀ", "ලේඛන අන්තර්ගතය",
+    "okuqukethwe kwedokhumenti",
+];
 /// The title of what opens on a page to write a mail in.
 static NEW_MAIL: LazyLock<Regex> = LazyLock::new(|| begins_with(tables::NEW_MAIL));
 /// The same of whatever is written for others, as [`plain`] words.
@@ -332,6 +353,9 @@ pub(crate) fn return_may_send(element: &Element, plain: bool) -> bool {
     if plain && takes_recipients(element) {
         return false;
     }
+    if plain && is_the_text_of_a_document(element) {
+        return false;
+    }
     let role = element.role.as_str();
     let app = element.app().filter(|_| plain).map(lower);
     let app = app.as_deref();
@@ -366,6 +390,12 @@ pub(crate) fn is_mail_body(element: &Element) -> bool {
     keeps_return(element) && MAIL_BODY.is_match(element.name())
 }
 
+/// See [`TEXTS_OF_DOCUMENTS`].
+pub(crate) fn is_the_text_of_a_document(element: &Element) -> bool {
+    let takes_lines = is_text_input(element) || keeps_return(element);
+    takes_lines && TEXTS_OF_DOCUMENTS.contains(&lower(element.name().trim()).as_str())
+}
+
 /// Of a mail. A page has to say that it is one.
 pub(crate) fn takes_recipients(element: &Element) -> bool {
     let name = element.name();
@@ -397,7 +427,26 @@ pub(crate) fn is_terminal(element: &Element) -> bool {
     static NAMES: LazyLock<Regex> = LazyLock::new(|| any_word(TERMINALS));
     let around = [element.name(), &element.ancestor, &element.dialog];
     let is_app = element.app().is_some_and(apps::is_terminal);
-    is_app || around.into_iter().any(|name| NAMES.is_match(&name.replace('_', " ")))
+    let is_called_so = || around.into_iter().any(|name| NAMES.is_match(&name.replace('_', " ")));
+    is_app || is_called_so() && !is_the_text_of_a_document(element)
+}
+
+/// What is typed there is done, and not only written: a terminal runs it, Siri does it, and in a list or a menu it picks
+/// what is called so. Anywhere else a text is a text, whatever it speaks of: "we do not want to pay $500 for a server"
+/// pays nothing.
+pub(crate) fn does_what_is_typed(element: &Element) -> bool {
+    let is_written = takes_text(element) || is_place(element);
+    is_terminal(element) || takes_requests(element) || !is_written
+}
+
+/// What it can do by writing letters there, and nothing else: they are a password at most. Whatever the field and its page
+/// are about, money and messages go out by a Return, or by a press.
+pub(crate) fn by_letters(cmd: &Command, on: &Element, does: Effects) -> Effects {
+    let only_writes = cmd.typed().is_some_and(is_plain_line) && !does_what_is_typed(on);
+    match only_writes {
+        true => &does & &[Effect::SignsIn].into(),
+        false => does,
+    }
 }
 
 /// What a Return does there depends on what was typed.
@@ -432,11 +481,11 @@ fn is_quiet(element: &Element, app: &str) -> bool {
     QUIET_APPS.contains(&app) && !reads_like_a_chat(element)
 }
 
-/// All of these are of an app that sends nothing, and there is one.
-pub(crate) fn in_a_quiet_app(elements: &[Arc<Element>]) -> bool {
+/// All of these are of an app that sends nothing, or the text of a document on a page, and there is one.
+pub(crate) fn are_quiet(elements: &[Arc<Element>]) -> bool {
     let is_quiet = |element: &Arc<Element>| {
         let app = element.app().map(lower);
-        app.is_some_and(|app| QUIET_APPS.contains(&app.as_str()))
+        app.is_some_and(|app| QUIET_APPS.contains(&app.as_str())) || is_the_text_of_a_document(element)
     };
     !elements.is_empty() && elements.iter().all(is_quiet)
 }
@@ -592,10 +641,50 @@ mod tests {
     }
 
     #[test]
-    fn the_names_of_address_bars_are_as_they_are_compared() {
-        for name in ADDRESS_BAR_NAMES {
+    fn the_names_that_pages_and_browsers_give_are_as_they_are_compared() {
+        for name in ADDRESS_BAR_NAMES.iter().chain(TEXTS_OF_DOCUMENTS) {
             assert_eq!(lower(&clean(name)), *name);
         }
+    }
+
+    /// Its title stands around it, and can be anything.
+    #[test]
+    fn return_starts_a_new_line_in_a_document_on_a_page() {
+        for (role, name, starts_a_line) in [
+            ("AXTextArea", "Document content", true),
+            ("AXTextArea", "Contenido del documento", true),
+            ("AXTextArea", "ドキュメントのコンテンツ", true),
+            // A letter that nobody sees is in the Telugu one, as Google has it.
+            ("AXTextArea", &clean("డాక్యుమెంట్\u{200c} కంటెంట్"), true),
+            // Of a PC.
+            ("document", "Inhalt des Dokuments", true),
+            ("field", "Contenu du document", true),
+            ("AXTextArea", "Reply to the document content", false),
+            ("AXTextArea", "Comment", false),
+            ("AXTextArea", "", false),
+        ] {
+            for title in [
+                "",
+                "Questions for Ada - Google Docs",
+                "Terminal: ask Theo - Google Docs",
+            ] {
+                let el = Element {
+                    ancestor: title.into(),
+                    ..of("com.google.Chrome", element(role, name))
+                };
+                assert_eq!(return_may_send(&el, true), !starts_a_line, "{el:?}");
+                // Cmd+Return does something else.
+                assert!(return_may_send(&el, false), "{el:?}");
+                if starts_a_line {
+                    assert!(
+                        !sends_with_return(&el) && !is_for_anybody(&el) && !is_terminal(&el),
+                        "{el:?}"
+                    );
+                }
+            }
+        }
+        let button = element("AXButton", "Document content");
+        assert!(!is_the_text_of_a_document(&button));
     }
 
     #[test]

@@ -798,7 +798,7 @@ not_there = "Not to be seen on the screen: {what}"
 no_yes = "It waited for your yes: {what}"
 # The model that does it, or that looks, does not answer: they have used up what their Claude plan gives them until it begins
 # anew. Whatever repeats goes on by itself once there is more.
-used_up = "Your Claude plan is used up, so what repeats waits until there is more"
+used_up = "Waiting: your Claude plan is used up"
 # They said "stop", and that is what goes on no more: one or more of them, with a comma between.
 stopped = "Stopped: {what}"
 
