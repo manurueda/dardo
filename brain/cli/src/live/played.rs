@@ -54,7 +54,7 @@ impl Who {
 }
 
 /// All that Claude is asked and the app is told while they do what `plays` says, in its order. `said`: what the ear
-/// writes down, one recording after the other.
+/// writes down, one recording after the other: "FAILS" is one that it could not read.
 pub async fn a_session(
     config: Config,
     said: impl IntoIterator<Item = &'static str>,
@@ -73,9 +73,13 @@ pub async fn a_session(
         ..config
     });
     config.remembered.set(Some(vec![]));
+    let read = |words: &str| match words {
+        "FAILS" => Err(SpeechError::TimedOut),
+        _ => Ok(words.to_owned()),
+    };
     let played = Played {
         record: record.clone(),
-        ear: ScriptedRecognizer::saying(said),
+        ear: ScriptedRecognizer::new(said.into_iter().map(read).collect::<Vec<_>>()),
         answers,
     };
     let adapters = Adapters::new(config.clone(), Rc::new(played));

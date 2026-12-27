@@ -171,6 +171,8 @@ thread_local! {
     static TOLD: RefCell<[[bool; 2]; 4]> = const { RefCell::new([[false; 2]; 4]) };
     /// Whoever keeps the list never answers.
     static NOBODY_KEEPS_IT: Cell<bool> = const { Cell::new(false) };
+    /// So many milliseconds it takes to take something off the list.
+    static A_NO_TAKES: Cell<u64> = const { Cell::new(2000) };
 }
 
 /// A Claude that does each thing that it is told once, and only what is its turn. The one of the list writes it as its
@@ -198,8 +200,10 @@ fn keeps(asked: &str) -> Reply {
     let lines = lines.iter().filter(|(said, _)| new.contains(said)).map(|(_, line)| *line);
     match lines.collect::<Vec<_>>() {
         lines if lines.is_empty() => "DONE".into(),
-        // It takes its time with a "no".
-        lines => after(if lines.contains(&"UNDO 2") { 2000 } else { 500 }, &lines.join("\n")),
+        lines => {
+            let takes = if lines.contains(&"UNDO 2") { A_NO_TAKES.get() } else { 500 };
+            after(takes, &lines.join("\n"))
+        }
     }
 }
 
@@ -211,9 +215,11 @@ fn does(asked: &str) -> Reply {
     let number = |said: &str| (1..=9).find(|n| has(format!("{n}. \"{said}")));
     let mut lines = vec![];
     TOLD.with_borrow_mut(|told| {
-        for ((said, _, shown), told) in THINGS.iter().zip(told.iter_mut()) {
+        for ((said, line, shown), told) in THINGS.iter().zip(told.iter_mut()) {
             told[0] |= has((*said).into());
-            told[1] |= has(format!("{shown} (ok")) || has(format!("{shown} (broken off"));
+            told[1] |= ["ok", "broken off"].iter().any(|how| has(format!("{shown} ({how}")));
+            // The real one would see on the picture that it is done.
+            told[1] |= !said.contains("photoshop") && has(format!("{} (interrupted", line.to_lowercase()));
         }
         if has("no, leave the mail".into()) {
             told[1][0] = false;
@@ -314,6 +320,35 @@ async fn what_they_take_back_before_it_is_due_is_not_deleted() {
     is_right(&wrong);
 }
 
+/// Nobody reads their "no": the speech model fails, or whoever keeps the list never answers that, or nothing at all.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn after_a_no_that_nobody_reads_nothing_is_deleted() {
+    let mut wrong = vec![];
+    let no = "No, leave the mail.";
+    for (how, no, nobody_keeps_it) in [
+        ("the speech model fails", "FAILS", false),
+        ("no answer to that", no, false),
+        ("no answer at all", no, true),
+    ] {
+        NOBODY_KEEPS_IT.set(nobody_keeps_it);
+        A_NO_TAKES.set(3_600_000);
+        for silent in MOMENTS.step_by(200) {
+            let said = ["Open Photoshop.", "And delete the mail.", no];
+            let told = when_it_is_due(&said, async |app| {
+                app.talks(1200, silent).await;
+                app.talks(1200, 40000).await;
+            });
+            let told = told.await;
+            if told.is_deleted_after(told.hears(3)) {
+                wrong.push((format!("{how}, {silent} ms"), told));
+            }
+        }
+    }
+    NOBODY_KEEPS_IT.set(false);
+    A_NO_TAKES.set(2000);
+    is_right(&wrong);
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_they_add_about_when_it_is_due_is_done_once() {
     let mut wrong = vec![];
@@ -345,8 +380,9 @@ async fn what_they_type_about_when_it_is_due_is_done_once() {
             app.does("THEY TYPE", "input.text.append", typed, 12000).await;
         });
         let told = told.await;
+        // What they typed may be broken off, and is handed over then.
         let times = [DELETES, NOTES].map(|line| told.lines(line).len());
-        if times != [1, 1] {
+        if times[0] != 1 || times[1] == 0 {
             wrong.push((format!("{silent} ms: deleted {}, notes {}", times[0], times[1]), told));
         }
     }
