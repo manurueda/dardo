@@ -2420,7 +2420,7 @@ mod tests {
         assert!(world.desk.news.borrow().is_empty());
         since(&world, &plan::not_to("Theo"), &[]);
         let told = is_denied("only_after_the_end: sends").await;
-        assert!(told.ends_with("only_after_the_end: sends)"), "it only waits: {told}");
+        assert!(told.ends_with("(not run: it waits until they have finished)"), "{told}");
         let told = is_denied("not confirmed").await;
         let next = format!("{OFF_ALREADY}: 2 of 3 are over. Next: \"3. Ada: her post\"");
         assert!(told.contains(&next), "{told}");
