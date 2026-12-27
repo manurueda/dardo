@@ -12,9 +12,13 @@ pub struct Room {
     unseen: u8,
     /// Nobody sees the dart without the rest either: all of the menu bar is hidden.
     is_hidden: bool,
+    /// The last one that somebody could see.
+    seen: Option<Less>,
+    /// That one is tried once more.
+    is_tried: bool,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Default)]
 enum Less {
     #[default]
     Nothing,
@@ -29,6 +33,13 @@ impl Room {
     pub fn look(&mut self, is_seen: bool) {
         if is_seen {
             (self.unseen, self.is_hidden) = (0, false);
+            // There was room for more before it was gone: then the menu bar was, as behind an app that fills the screen.
+            let before = self.seen.filter(|before| *before < self.less && !self.is_tried);
+            self.is_tried = before.is_some();
+            match before {
+                Some(before) => self.less = before,
+                None => self.seen = Some(self.less),
+            }
             return;
         }
         if self.is_hidden {
@@ -90,8 +101,7 @@ mod tests {
     fn the_words_go_first_and_then_the_rings_but_one() {
         let mut room = Room::default();
         room.look(false);
-        room.look(true);
-        assert_eq!(room.fits(two()), Some(two()), "it was on its way");
+        assert_eq!(room.fits(two()), Some(two()), "it can be on its way");
         unseen(&mut room);
         let fits = room.fits(two()).unwrap();
         assert_eq!((fits.rounds.len(), &*fits.says), (2, ""));
@@ -102,6 +112,32 @@ mod tests {
         assert_eq!(room.fits(two()), None);
         room.look(true);
         assert_eq!(room.fits(two()), None, "the dart alone has room");
+    }
+
+    /// However long they were in an app that fills the screen.
+    #[test]
+    fn what_had_room_comes_back_with_the_menu_bar() {
+        for seconds in 1..20 {
+            let mut room = Room::default();
+            room.look(true);
+            (0..seconds).for_each(|_| room.look(false));
+            (0..2).for_each(|_| room.look(true));
+            assert_eq!(room.fits(two()), Some(two()), "after {seconds} s");
+        }
+    }
+
+    #[test]
+    fn it_gives_way_to_what_another_app_puts_there() {
+        let mut room = Room::default();
+        room.look(true);
+        // It is tried once more, as if the menu bar had been away.
+        for says in ["4 min", ""] {
+            unseen(&mut room);
+            room.look(true);
+            assert_eq!(room.fits(two()).unwrap().says, says);
+        }
+        room.look(true);
+        assert_eq!(room.fits(two()).unwrap().says, "", "and then no more");
     }
 
     #[test]

@@ -359,7 +359,10 @@ impl Repeats {
                 one.wish.until = None;
             }
             RepeatTo::Until(Some(RepeatUntil::Is(is))) => {
-                one.wish.is = Some(is.clone());
+                // The app has a button for it, which does not know the words.
+                if !is.is_empty() {
+                    one.wish.is = Some(is.clone());
+                }
                 one.wish.always = false;
                 one.wish.until = None;
             }

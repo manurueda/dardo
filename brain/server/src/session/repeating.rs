@@ -188,16 +188,22 @@ impl Turns<'_> {
         let is_in_the_way = match one.wish.kind {
             RepeatKind::Tells => false,
             RepeatKind::Looks => !can_see(),
-            RepeatKind::Does => !can_see() || place.client.reported.acts(),
+            RepeatKind::Does => !can_see() || self.are_at_something(),
         };
         is_in_the_way || (self.is_at_work)()
+    }
+
+    /// They type, click or talk.
+    fn are_at_something(&self) -> bool {
+        let client = &self.place.client;
+        client.reported.acts() || client.they_talk().is_some()
     }
 
     /// Whether they still want it once they rest their hands and nothing goes on for them: what they type meanwhile
     /// would go to where Dardo works.
     async fn may_act(&self, id: &str) -> bool {
         let is_wanted = || self.repeats.read(|all| all.has(id));
-        while is_wanted() && ((self.is_at_work)() || self.place.client.reported.acts()) {
+        while is_wanted() && ((self.is_at_work)() || self.are_at_something()) {
             sleep(IN_THE_WAY).await;
         }
         is_wanted()
@@ -340,15 +346,14 @@ impl Turns<'_> {
         };
         opens(app).await.ok()?;
         sleep(SHOWS_WITHIN).await;
-        let look = match self.picture().await {
-            Some(picture) => self.asks(is, &picture).await,
-            None => None,
-        };
+        let picture = self.picture().await;
+        // Nobody has answered yet: what they type meanwhile would go to that app, and what they ask for would wait.
         if let Some(had) = had.filter(|had| had != app) {
             // It is where they were, and nothing is lost when that does not work.
             let _ = opens(&had).await;
         }
-        look
+        drop(turn);
+        self.asks(is, &picture?).await
     }
 
     /// The windows of that app and nothing else, also behind theirs: nothing comes to the front for it, and what changes

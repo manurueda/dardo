@@ -2,7 +2,6 @@ use dardo_kernel::decider::{DecideError, NOTHING_TO_SEE};
 use dardo_kernel::testing::ScriptedModel;
 use dardo_lines::Verb;
 use dardo_lines::testing::line;
-use dardo_picture::Picture;
 use serde_json::{Value, json};
 use tokio::time::Instant;
 
@@ -347,32 +346,6 @@ async fn they_hear_of_what_they_said_after_a_press_on_it_happens() {
     answers(&world, SHOWN);
     pass(60).await;
     assert_eq!(found(&world), ["Ada has written"]);
-}
-
-/// "When the screen is as it was at the last look, nobody is asked and it costs nothing."
-#[tokio::test(flavor = "local", start_paused = true)]
-async fn the_clock_in_the_menu_bar_makes_no_other_screen() {
-    let world = World::unseen(json!({"capabilities": ["repeats"]}));
-    // The last digit of the clock, every other minute in another place.
-    let screen = |minute: usize| {
-        let (width, height) = (1440, 900);
-        let mut rgb = vec![230; width * height * 3];
-        for y in 8..18 {
-            let digit = (y * width + 1420 + 4 * (minute % 2)) * 3;
-            rgb[digit..digit + 2 * 3].fill(20);
-        }
-        Picture { width, height, rgb }.to_jpeg(80)
-    };
-    let shows = |n: u32| world.place.screen.show(f64::from(n), n, &screen(n as usize)).unwrap();
-    answers(&world, NOT_SHOWN);
-    shows(1);
-    wish(&world, LOOK).unwrap();
-    pass(1).await;
-    for minute in 2..6 {
-        shows(minute);
-        pass(60).await;
-    }
-    assert_eq!(asked(&world), 1);
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]

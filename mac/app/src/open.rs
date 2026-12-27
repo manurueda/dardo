@@ -11,7 +11,7 @@ use dardo_kernel::job::unless;
 use dardo_protocol::Mode;
 use dardo_system::{Desk, Display, Window};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
-use tokio::time::{sleep, timeout};
+use tokio::time::{Instant, sleep, timeout};
 
 use crate::ports::{Brain, Guard, Mac};
 use crate::session::{Devices, Plan, Session, Told};
@@ -23,6 +23,9 @@ use crate::wait::next_of;
 const AGAIN: Duration = Duration::from_secs(1);
 /// So long the first picture of an app may take. The brain waits a little longer.
 const LOOKS_WITHIN: Duration = Duration::from_secs(5);
+/// So long after its first picture an app has been looked through for what has to be black: the first one leaves before
+/// anybody has.
+const LOOKED_THROUGH: Duration = Duration::from_millis(700);
 
 pub struct Open {
     pub plan: Plan,
@@ -179,16 +182,23 @@ fn shows_a_window(desk: &dyn Desk, app: &str) -> bool {
 async fn look_at(mac: Rc<dyn Mac>, app: String) -> Option<Vec<u8>> {
     shows_a_window(&*mac.desk(), &app).then_some(())?;
     let (_running, mut sees) = mac.watch(Sight::App(app));
-    let first = async {
+    let looked_through = async {
+        let mut first = None;
         loop {
             match sees.recv().await? {
                 Seen::Bound(..) => {}
-                Seen::Shot(shot) => return Some(shot.jpeg),
+                // While nothing changes there is one each second.
+                Seen::Shot(shot) => {
+                    let first: &mut Instant = first.get_or_insert_with(Instant::now);
+                    if first.elapsed() >= LOOKED_THROUGH {
+                        return Some(shot.jpeg);
+                    }
+                }
                 Seen::Held(_) | Seen::Lost { .. } => return None,
             }
         }
     };
-    timeout(LOOKS_WITHIN, first).await.ok()?
+    timeout(LOOKS_WITHIN, looked_through).await.ok()?
 }
 
 /// Looks for as long as it is of any use.
@@ -216,7 +226,6 @@ mod tests {
     use dardo_protocol::brain::ClientEvent;
     use dardo_system::{Mapping, Point, Rect};
     use futures_util::future::join;
-    use tokio::time::Instant;
 
     use super::*;
     use crate::show::now;
@@ -255,26 +264,36 @@ mod tests {
             display: LEFT,
             area,
         };
-        let shot = Shot {
-            jpeg: b"a picture".into(),
-            mapping,
-            windows: None,
-            changed: None,
-            captured: now(),
+        let shot = |jpeg: &[u8]| {
+            Seen::Shot(Shot {
+                jpeg: jpeg.into(),
+                mapping,
+                windows: None,
+                changed: None,
+                captured: now(),
+            })
         };
-        for (seen, picture) in [
-            (Seen::Shot(shot), Some(b"a picture".to_vec())),
-            (Seen::Held(Hold::NoBounds), None),
-            (lost(false), None),
+        // A card or a password is black once somebody has looked through the app.
+        for (all, picture) in [
+            (
+                vec![shot(b"bare"), shot(b"bare"), shot(b"black")],
+                Some(b"black".to_vec()),
+            ),
+            (vec![shot(b"bare"), Seen::Held(Hold::NoBounds)], None),
+            (vec![Seen::Held(Hold::NoBounds)], None),
+            (vec![lost(false)], None),
         ] {
             let sees = async {
                 settle().await;
                 assert_eq!(mac.looks_at(), Some(Sight::App("Chat".into())));
-                mac.see(seen);
+                for seen in all {
+                    mac.see(seen);
+                    sleep(LOOKED_THROUGH / 2).await;
+                }
             };
             let (told, ()) = join(looks(&mac), sees).await;
             assert_eq!(told, picture);
-            assert_eq!(mac.looks_at(), None, "one picture is enough");
+            assert_eq!(mac.looks_at(), None, "nobody looks any longer");
         }
         let before = Instant::now();
         assert_eq!(looks(&mac).await, None);
