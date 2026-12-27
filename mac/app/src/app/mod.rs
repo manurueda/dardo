@@ -20,6 +20,7 @@ mod reporting;
 mod seen;
 mod session;
 mod setup;
+mod steps;
 mod talking;
 mod telling;
 #[cfg(test)]

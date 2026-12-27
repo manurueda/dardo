@@ -1010,6 +1010,8 @@ close = "Cerrar la lista"
 
 # en: Show my list in the corner
 in_corner = "Mostrar mi lista en la esquina"
+# en: There are no steps to see now
+no_steps = "Ahora no hay pasos que ver"
 
 [clock]
 # en: Today

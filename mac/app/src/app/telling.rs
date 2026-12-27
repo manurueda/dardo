@@ -163,6 +163,7 @@ impl App {
             Told::Reports => self.report(),
             Told::ShowsWhatIsNew => self.show_whats_new(),
             Told::ShowsToDo => self.show_to_do(),
+            Told::ShowsSteps(open) => self.show_steps(open),
             Told::Looked(shape, area, lasts) => self.show.look(shape, area, lasts, only),
             Told::Sees(sees) => self.sees(sees),
             Told::Live(state) => self.follow_live(state),

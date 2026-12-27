@@ -1004,6 +1004,8 @@ waits = "Venter på dit ja"
 asks = "Venter på dit svar"
 # en: Stopped: say “go on”
 stopped = "Stoppet: sig “go on”"
+# en: There are no steps to see now
+no_steps = "Der er ingen trin at se nu"
 
 [clock]
 # en: Today

@@ -69,7 +69,7 @@
           "task.activate", "task.dismiss", "task.finish", "confirm.reply", "client.state", "media.frame.meta",
           "live.start", "live.stop", "ax.result", "ax.elements", "memory.set", "record.set", "repeat.change", "draw.event",
           "session.created", "computer.label.updated", "computer.commands", "computer.safety.started",
-          "computer.safety.finished", "confirm.request", "ink.draw", "say", "task.updated", "plan.updated", "clock.report",
+          "computer.safety.finished", "confirm.request", "ink.draw", "say", "task.updated", "plan.updated", "plan.show", "clock.report",
           "error", "live.state", "live.transcript", "live.activity", "ax.query", "tokens.today", "limits.now",
           "order.began", "order.ended", "payment.began", "payment.seen", "payment.ended",
           "repeats.now", "repeat.found"
@@ -107,6 +107,7 @@
         {"if": {"properties": {"type": {"const": "say"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/Say"}}}},
         {"if": {"properties": {"type": {"const": "task.updated"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/TaskUpdated"}}}},
         {"if": {"properties": {"type": {"const": "plan.updated"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/PlanUpdated"}}}},
+        {"if": {"properties": {"type": {"const": "plan.show"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/PlanShow"}}}},
         {"if": {"properties": {"type": {"const": "clock.report"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/ClockReport"}}}},
         {"if": {"properties": {"type": {"const": "error"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/Error"}}}},
         {"if": {"properties": {"type": {"const": "live.state"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/LiveState"}}}},
@@ -533,6 +534,15 @@
                     "skipped": [{"step": 3, "why": "you said no"}], "failed": [{"step": 1, "why": "the drawer does not open"}], "waits": true},
                    {"steps": ["1. Nora: See you on Friday", "2. Theo: I have your book", "3. Ada: My train is late", "Book the court"], "done": 1, "added": [3],
                     "to": [{"step": 0, "name": "Nora"}, {"step": 1, "name": "Theo"}, {"step": 2, "name": "Ada"}]}]
+    },
+    "PlanShow": {
+      "x-events": ["plan.show"], "x-direction": "brain-to-client",
+      "description": "The user has said that they want to see all parts of the list of plan.updated, or no longer: `show me the list`, `close the list`. The agent goes on with its work meanwhile, and nothing answers it. An app that shows all of the list anyway, or none, does nothing.",
+      "type": "object", "required": ["open"], "additionalProperties": false,
+      "properties": {
+        "open": {"type": "boolean", "description": "true: they want to see all of it, until they say otherwise. false: no longer."}
+      },
+      "examples": [{"open": true}]
     },
     "StepWhy": {
       "description": "A part of a list by its place in `steps`, from 0, and a few words for the user. Without why nobody has said it.",

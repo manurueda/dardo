@@ -1004,6 +1004,8 @@ waits = "Wacht op je ja"
 asks = "Wacht op je antwoord"
 # en: Stopped: say “go on”
 stopped = "Gestopt: zeg ‘ga door’"
+# en: There are no steps to see now
+no_steps = "Er zijn nu geen stappen te zien"
 
 [clock]
 # en: Today

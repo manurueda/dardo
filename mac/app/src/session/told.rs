@@ -75,6 +75,8 @@ pub enum Told {
     ShowsWhatIsNew,
     /// And what they have to do.
     ShowsToDo,
+    /// And all the steps of what it is doing, or those no longer.
+    ShowsSteps(bool),
     /// Where the brain looked, and for how long to show it.
     Looked(InkShape, Rect, Duration),
     /// What the brain sees, each time that changes.

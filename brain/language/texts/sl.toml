@@ -1034,6 +1034,8 @@ waits = "Čaka na vaš da"
 asks = "Čaka na vaš odgovor"
 # en: Stopped: say “go on”
 stopped = "Ustavljeno: recite »go on«"
+# en: There are no steps to see now
+no_steps = "Trenutno ni korakov za prikaz"
 
 [clock]
 # en: Today

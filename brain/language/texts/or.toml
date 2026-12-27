@@ -1005,6 +1005,8 @@ waits = "ଆପଣଙ୍କ ହଁ ପାଇଁ ଅପେକ୍ଷା"
 asks = "ଆପଣଙ୍କ ଉତ୍ତର ପାଇଁ ଅପେକ୍ଷା"
 # en: Stopped: say “go on”
 stopped = "ଅଟକିଛି: “go on” କହନ୍ତୁ"
+# en: There are no steps to see now
+no_steps = "ଏବେ ଦେଖିବାକୁ କୌଣସି ପଦକ୍ଷେପ ନାହିଁ"
 
 [clock]
 # en: Today

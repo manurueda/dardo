@@ -987,6 +987,8 @@ waits = "승인을 기다려요"
 asks = "답을 기다려요"
 # en: Stopped: say “go on”
 stopped = "멈춤: “계속”이라고 말하세요"
+# en: There are no steps to see now
+no_steps = "지금은 볼 단계가 없어요"
 
 [clock]
 # en: Today

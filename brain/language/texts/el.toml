@@ -1004,6 +1004,8 @@ waits = "Περιμένει το ναι σας"
 asks = "Περιμένει απάντηση"
 # en: Stopped: say “go on”
 stopped = "Σταμάτησε: πείτε «συνέχισε»"
+# en: There are no steps to see now
+no_steps = "Δεν υπάρχουν βήματα αυτή τη στιγμή"
 
 [clock]
 # en: Today

@@ -1004,6 +1004,8 @@ waits = "Attend votre oui"
 asks = "Attend votre réponse"
 # en: Stopped: say “go on”
 stopped = "Arrêté : dites « continue »"
+# en: There are no steps to see now
+no_steps = "Il n’y a pas d’étapes à voir pour l’instant"
 
 [clock]
 # en: Today

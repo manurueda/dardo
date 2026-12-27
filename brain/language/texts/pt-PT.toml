@@ -1005,6 +1005,8 @@ waits = "Espera o seu sim"
 asks = "Espera a sua resposta"
 # en: Stopped: say “go on”
 stopped = "Parado: diga “continua”"
+# en: There are no steps to see now
+no_steps = "Agora não há passos para ver"
 
 [clock]
 # en: Today

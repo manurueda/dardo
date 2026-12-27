@@ -1004,6 +1004,8 @@ waits = "તમારી હા ની રાહ જુએ છે"
 asks = "તમારા જવાબની રાહ જુએ છે"
 # en: Stopped: say “go on”
 stopped = "અટકેલું: “go on” કહો"
+# en: There are no steps to see now
+no_steps = "અત્યારે જોવા માટે કોઈ પગલાં નથી"
 
 [clock]
 # en: Today

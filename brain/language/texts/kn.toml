@@ -1005,6 +1005,8 @@ waits = "ನಿಮ್ಮ ಒಪ್ಪಿಗೆಗೆ ಕಾಯುತ್ತಿದ
 asks = "ನಿಮ್ಮ ಉತ್ತರಕ್ಕೆ ಕಾಯುತ್ತಿದೆ"
 # en: Stopped: say “go on”
 stopped = "ನಿಂತಿದೆ: “go on” ಎನ್ನಿ"
+# en: There are no steps to see now
+no_steps = "ಈಗ ನೋಡಲು ಯಾವುದೇ ಹಂತಗಳಿಲ್ಲ"
 
 [clock]
 # en: Today

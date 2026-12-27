@@ -1007,6 +1007,8 @@ waits = "آپ کی ہاں کا انتظار ہے"
 asks = "آپ کے جواب کا انتظار ہے"
 # en: Stopped: say “go on”
 stopped = "رکا ہوا ہے: ”go on“ کہیں"
+# en: There are no steps to see now
+no_steps = "ابھی دیکھنے کے لیے کوئی مراحل نہیں ہیں"
 
 [clock]
 # en: Today

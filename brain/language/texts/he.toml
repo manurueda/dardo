@@ -1022,6 +1022,8 @@ waits = "מחכה לאישור שלך"
 asks = "מחכה לתשובה שלך"
 # en: Stopped: say “go on”
 stopped = "נעצר: אפשר לומר ״go on״"
+# en: There are no steps to see now
+no_steps = "אין כרגע שלבים להצגה"
 
 [clock]
 # en: Today

@@ -1004,6 +1004,8 @@ waits = "Väntar på ditt ja"
 asks = "Väntar på ditt svar"
 # en: Stopped: say “go on”
 stopped = "Stoppad: säg ”go on”"
+# en: There are no steps to see now
+no_steps = "Det finns inga steg att visa nu"
 
 [clock]
 # en: Today

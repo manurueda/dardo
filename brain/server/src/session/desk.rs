@@ -38,6 +38,7 @@ use super::repeating;
 use super::reported::name;
 use super::shortcuts::{self, Lesson};
 use super::spoken::Spoken;
+use super::steps::StepsOrder;
 use super::to_do;
 use super::working::Working;
 use super::workplace::{Workplace, needs_an_app};
@@ -212,7 +213,9 @@ impl Desk for LiveDesk {
             News::Found(at) => wire.tell(ev::INK_DRAW, &circle(at)),
             News::Plan(plan) => {
                 self.asked.list(plan.agreed(), &plan.got_none());
-                wire.tell(ev::PLAN_UPDATED, &listed(plan));
+                let list = listed(plan);
+                self.place.steps.tell(&list);
+                wire.tell(ev::PLAN_UPDATED, &list);
             }
             // The app goes on showing it. Nobody gets a message by the yes from before.
             News::Stopped => self.asked.list(vec![], &[]),
@@ -263,6 +266,14 @@ impl Desk for LiveDesk {
     }
 
     fn order(&self, words: &str) -> Option<Order> {
+        if let Some(steps) = StepsOrder::read(words, &self.place) {
+            let (place, spoken) = (self.place.clone(), self.spoken.clone());
+            return Some(Order {
+                is_harmless: false,
+                acts: false,
+                run: Box::pin(async move { steps.run(&place, &spoken.trace()) }),
+            });
+        }
         if let Some(lesson) = Lesson::read(words, &self.place) {
             let (place, spoken) = (self.place.clone(), self.spoken.clone());
             return Some(Order {

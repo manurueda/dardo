@@ -234,6 +234,7 @@ fn brain_payloads_round_trip_with_every_field() {
     check::<LiveActivity>(&s, "LiveActivity");
     check::<AxQuery>(&s, "AXQuery");
     check::<PlanUpdated>(&s, "PlanUpdated");
+    check::<PlanShow>(&s, "PlanShow");
     check::<StepWhy>(&s, "StepWhy");
     check::<StepTo>(&s, "StepTo");
     check::<Tokens>(&s, "Tokens");

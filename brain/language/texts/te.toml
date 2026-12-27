@@ -1004,6 +1004,8 @@ waits = "మీ అంగీకారం కోసం ఆగింది"
 asks = "మీ జవాబు కోసం ఆగింది"
 # en: Stopped: say “go on”
 stopped = "ఆగింది: “go on” అనండి"
+# en: There are no steps to see now
+no_steps = "ఇప్పుడు చూడటానికి దశలు ఏమీ లేవు"
 
 [clock]
 # en: Today

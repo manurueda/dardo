@@ -33,6 +33,7 @@ use super::hands::RunHands;
 use super::refusal::Refusal;
 use super::reported::name;
 use super::screen::Screen;
+use super::steps::Shown;
 use super::terms::Terms;
 use super::trace::{Came, Trace, Traced, Traces};
 use super::wire::Wire;
@@ -57,6 +58,7 @@ pub struct Workplace {
     pub traces: Rc<Traces>,
     /// What was pressed to pay here and may be paid already, whoever pressed it.
     pub payments: Rc<Payments>,
+    pub steps: Shown,
     /// The user was told why nothing comes to the front in Background.
     pub knows_behind: Cell<bool>,
     forecast: Rc<RefCell<Forecast>>,
@@ -89,6 +91,7 @@ impl Workplace {
                 reacts_within,
             ),
             payments: Rc::default(),
+            steps: Shown::default(),
             screen,
             board: Board::new(shared.ids.clone(), wire),
             floor: Rc::new(Floor::new(move || resting.rest(Label::Listening))),

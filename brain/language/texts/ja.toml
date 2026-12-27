@@ -987,6 +987,8 @@ waits = "承認を待っています"
 asks = "返事を待っています"
 # en: Stopped: say “go on”
 stopped = "停止中：「続けて」でどうぞ"
+# en: There are no steps to see now
+no_steps = "今は表示できるステップがありません"
 
 [clock]
 # en: Today

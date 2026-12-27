@@ -62,7 +62,8 @@ while the agent works, and for a while when it leaves off with a part undone: th
 may wait for the user's word. An empty list takes it away. When the user stops the
 agent the list stays, and the brain says nothing of it: "go on" is about that one. The
 `title` says in a few words what all of it is about. An app that has no place for
-the list leaves it out.
+the list leaves it out. When the user says that they want to see all of it, or no longer,
+`plan.show` comes: the agent goes on meanwhile, and wants no answer.
 What the user asked for while the agent was at something else is `added`: show that it
 waits. A shorter request has no list until then, so those parts are all there is to
 show of it.

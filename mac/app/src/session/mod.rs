@@ -31,8 +31,8 @@ use dardo_kernel::job::{off_thread, unless, wait_until};
 use dardo_kernel::wire::Wire;
 use dardo_lines::way::way;
 use dardo_protocol::brain::{
-    AxElement, AxFocus, AxResult, InkDraw, LiveActivity, PaymentBegan, PaymentEnded, PaymentSeen, SafetyEvent,
-    SafetyOutcome, Speaker, Unread,
+    AxElement, AxFocus, AxResult, InkDraw, LiveActivity, PaymentBegan, PaymentEnded, PaymentSeen, PlanShow,
+    SafetyEvent, SafetyOutcome, Speaker, Unread,
 };
 use dardo_protocol::media::{self, MediaKind};
 use dardo_protocol::{AxPlace, AxQuery, BrainEvent, Label, Mode, TaskUpdated, ev};
@@ -573,6 +573,7 @@ impl Session {
             BrainEvent::Say(said) => Told::Says(said.text),
             BrainEvent::Error(error) => Told::Error(error),
             BrainEvent::PlanUpdated(plan) => Told::ToDo(plan),
+            BrainEvent::PlanShow(PlanShow { open }) => Told::ShowsSteps(open),
             BrainEvent::TaskUpdated(task) => {
                 self.follow_task(&task);
                 Told::Task(task)

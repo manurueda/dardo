@@ -1019,6 +1019,8 @@ waits = "Чекає на ваше «так»"
 asks = "Чекає на відповідь"
 # en: Stopped: say “go on”
 stopped = "Зупинено: скажіть «go on»"
+# en: There are no steps to see now
+no_steps = "Зараз немає кроків для показу"
 
 [clock]
 # en: Today

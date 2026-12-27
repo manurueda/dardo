@@ -1004,6 +1004,8 @@ waits = "আপনার হ্যাঁ-এর অপেক্ষায়"
 asks = "আপনার উত্তরের অপেক্ষায়"
 # en: Stopped: say “go on”
 stopped = "থেমে আছে: “go on” বলুন"
+# en: There are no steps to see now
+no_steps = "এখন দেখার মতো কোনো ধাপ নেই"
 
 [clock]
 # en: Today

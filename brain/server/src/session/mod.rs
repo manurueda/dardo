@@ -25,6 +25,7 @@ mod screen;
 mod sent;
 mod shortcuts;
 mod spoken;
+mod steps;
 mod talk;
 mod terms;
 #[cfg(test)]
@@ -67,6 +68,7 @@ use self::live::LiveMode;
 use self::planning::{Planning, Wanted};
 use self::refusal::Refusal;
 use self::shortcuts::Lesson;
+use self::steps::StepsOrder;
 use self::talk::{About, Talk};
 use self::terms::Terms;
 use self::trace::{Came, Trace, WORDS};
@@ -351,6 +353,10 @@ impl Session {
             Some(true) => (Origin::Model, By::Again),
             _ => (Origin::User, By::Typed),
         };
+        if let (By::Typed, Some(order)) = (by, StepsOrder::read(&input.text, &self.place)) {
+            order.begin(&input.text, &self.place, &self.place.orders(&input.text, by, came));
+            return Ok(());
+        }
         let wants = match by {
             By::Typed => shortcuts::wants(&input.text, &self.place),
             _ => input.text.clone(),
@@ -429,10 +435,16 @@ impl Session {
         came.marks(WORDS, clock.now());
         let words = clean_transcript(words);
         let wants = shortcuts::wants(&words, &self.place);
-        let is_answer = !words.is_empty() && self.goes_to_the_work(&wants, &about, By::Voice, &came).await;
+        let steps = StepsOrder::read(&words, &self.place);
+        let may_be_an_answer = !words.is_empty() && steps.is_none();
+        let is_answer = may_be_an_answer && self.goes_to_the_work(&wants, &about, By::Voice, &came).await;
         // What waited has heard it, so the app may count down again.
         self.place.client.wire.talks(Speaker::User, false);
         self.place.client.is_through();
+        if let Some(order) = steps {
+            order.begin(&words, &self.place, &self.place.orders(&words, By::Voice, came));
+            return Ok(());
+        }
         if words.is_empty() {
             self.place.orders("", By::Voice, came).fails(ENGLISH.hearing.nothing);
             self.place.error(unheard::CODE, self.place.texts().hearing.nothing);

@@ -1004,6 +1004,8 @@ waits = "Odottaa lupaasi"
 asks = "Odottaa vastaustasi"
 # en: Stopped: say “go on”
 stopped = "Pysäytetty: sano ”go on”"
+# en: There are no steps to see now
+no_steps = "Nyt ei ole vaiheita näytettäväksi"
 
 [clock]
 # en: Today

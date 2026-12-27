@@ -989,6 +989,8 @@ waits = "等你同意"
 asks = "等你回答"
 # en: Stopped: say “go on”
 stopped = "已停下：說「繼續」"
+# en: There are no steps to see now
+no_steps = "現在沒有步驟可看"
 
 [clock]
 # en: Today

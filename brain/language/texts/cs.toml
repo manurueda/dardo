@@ -1019,6 +1019,8 @@ waits = "Čeká na vaše ano"
 asks = "Čeká na vaši odpověď"
 # en: Stopped: say “go on”
 stopped = "Zastaveno: řekněte „go on“"
+# en: There are no steps to see now
+no_steps = "Teď tu nejsou žádné kroky"
 
 [clock]
 # en: Today

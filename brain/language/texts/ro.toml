@@ -1019,6 +1019,8 @@ waits = "Așteaptă acordul dvs."
 asks = "Așteaptă răspunsul dvs."
 # en: Stopped: say “go on”
 stopped = "Oprit: spuneți „go on”"
+# en: There are no steps to see now
+no_steps = "Acum nu sunt pași de văzut"
 
 [clock]
 # en: Today

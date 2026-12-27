@@ -34,6 +34,7 @@ pub enum What {
     Report,
     ShowWhatIsNew,
     ShowToDo,
+    ShowSteps,
     /// `at`: where the user sees it happen.
     Do {
         order: Order,
@@ -72,6 +73,7 @@ impl Wanted {
             }
             (Verb::Open { name, .. }, _) if part_of(name) == Some(Part::News) => What::ShowWhatIsNew,
             (Verb::Open { name, .. }, _) if part_of(name) == Some(Part::ToDo) => What::ShowToDo,
+            (Verb::Open { name, .. }, _) if part_of(name) == Some(Part::Steps) => What::ShowSteps,
             (Verb::Open { name, to_read }, _) => What::Do {
                 order: match to_read {
                     true => Order::Read(name.clone()),
@@ -333,6 +335,7 @@ mod tests {
         assert!(matches!(what(&line("report")), What::Report));
         assert!(matches!(what(&line("open \"Dardo news\"")), What::ShowWhatIsNew));
         assert!(matches!(what(&line("open \"Dardo list\"")), What::ShowToDo));
+        assert!(matches!(what(&line("open \"Dardo steps\"")), What::ShowSteps));
     }
 
     #[test]

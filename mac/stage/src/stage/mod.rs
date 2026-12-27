@@ -156,13 +156,16 @@ impl Stage {
     }
 
     /// Whether they want to see all the steps of the agent: of a long request under the
-    /// strip, and of what is short on its card.
-    pub fn unfold(&mut self, is_open: bool, now: Instant) {
+    /// strip, and of what is short on its card. Returns whether there are any.
+    pub fn unfold(&mut self, is_open: bool, now: Instant) -> bool {
+        let mut has_steps = false;
         self.change(|scene| {
+            has_steps = scene.plan.is_some();
             scene.unfold_plan(is_open, now);
             // What they said for it is done.
             scene.bubble.take_if(|bubble| bubble.voice == Voice::Heard);
         });
+        has_steps
     }
 
     /// What the user has to do, all of it each time. They see it for a moment when

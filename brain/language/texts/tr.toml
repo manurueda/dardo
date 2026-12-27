@@ -1004,6 +1004,8 @@ waits = "Onayınızı bekliyor"
 asks = "Yanıtınızı bekliyor"
 # en: Stopped: say “go on”
 stopped = "Durdu: “go on” deyin"
+# en: There are no steps to see now
+no_steps = "Şu anda görülecek adım yok"
 
 [clock]
 # en: Today

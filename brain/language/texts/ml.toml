@@ -1004,6 +1004,8 @@ waits = "നിങ്ങളുടെ സമ്മതം കാക്കുന്
 asks = "നിങ്ങളുടെ മറുപടി കാക്കുന്നു"
 # en: Stopped: say “go on”
 stopped = "നിർത്തി: “go on” എന്നു പറയൂ"
+# en: There are no steps to see now
+no_steps = "ഇപ്പോൾ കാണാൻ ഘട്ടങ്ങളൊന്നുമില്ല"
 
 [clock]
 # en: Today

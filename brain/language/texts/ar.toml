@@ -1064,6 +1064,8 @@ waits = "بانتظار موافقتك"
 asks = "بانتظار ردّك"
 # en: Stopped: say “go on”
 stopped = "متوقف: قل «استمر»"
+# en: There are no steps to see now
+no_steps = "لا توجد خطوات لعرضها الآن"
 
 [clock]
 # en: Today

@@ -624,6 +624,12 @@ pub struct PlanUpdated {
     pub waits: bool,
 }
 
+/// The user has said that they want to see all of it, or no longer. Whoever works goes on meanwhile.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PlanShow {
+    pub open: bool,
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq, Eq)]
 pub struct StepWhy {
     /// Its place, from 0.

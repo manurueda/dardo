@@ -1004,6 +1004,8 @@ waits = "Az igenjére vár"
 asks = "A válaszára vár"
 # en: Stopped: say “go on”
 stopped = "Leállt: mondja: „go on”"
+# en: There are no steps to see now
+no_steps = "Most nincsenek megjeleníthető lépések"
 
 [clock]
 # en: Today

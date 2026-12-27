@@ -987,6 +987,8 @@ waits = "รอคุณตอบตกลง"
 asks = "รอคำตอบจากคุณ"
 # en: Stopped: say “go on”
 stopped = "หยุดอยู่: พูดว่า “go on”"
+# en: There are no steps to see now
+no_steps = "ตอนนี้ไม่มีขั้นตอนให้ดู"
 
 [clock]
 # en: Today

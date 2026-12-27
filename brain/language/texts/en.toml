@@ -722,6 +722,9 @@ close = "Close the list"
 # A switch in the settings.
 in_corner = "Show my list in the corner"
 
+# They wanted to see what Dardo is doing, step by step, and it is doing nothing with several steps.
+no_steps = "There are no steps to see now"
+
 # Days, and how long something was.
 [clock]
 today = "Today"

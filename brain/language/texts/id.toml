@@ -988,6 +988,8 @@ waits = "Menunggu persetujuan Anda"
 asks = "Menunggu jawaban Anda"
 # en: Stopped: say “go on”
 stopped = "Berhenti: ucapkan “go on”"
+# en: There are no steps to see now
+no_steps = "Belum ada langkah untuk dilihat saat ini"
 
 [clock]
 # en: Today

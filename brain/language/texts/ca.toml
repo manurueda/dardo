@@ -1004,6 +1004,8 @@ waits = "Espera el teu sí"
 asks = "Espera la teva resposta"
 # en: Stopped: say “go on”
 stopped = "Aturat: digues «sigue»"
+# en: There are no steps to see now
+no_steps = "Ara no hi ha passos per veure"
 
 [clock]
 # en: Today

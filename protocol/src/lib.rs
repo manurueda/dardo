@@ -48,6 +48,7 @@ pub mod ev {
     pub const SAY: &str = "say";
     pub const TASK_UPDATED: &str = "task.updated";
     pub const PLAN_UPDATED: &str = "plan.updated";
+    pub const PLAN_SHOW: &str = "plan.show";
     pub const CLOCK_REPORT: &str = "clock.report";
     pub const ERROR: &str = "error";
     pub const LIVE_STATE: &str = "live.state";
@@ -92,7 +93,7 @@ pub const CLIENT_TO_BRAIN: [&str; 20] = [
     ev::REPEAT_CHANGE,
     ev::DRAW_EVENT,
 ];
-pub const BRAIN_TO_CLIENT: [&str; 25] = [
+pub const BRAIN_TO_CLIENT: [&str; 26] = [
     ev::SESSION_CREATED,
     ev::LABEL_UPDATED,
     ev::COMMANDS,
@@ -103,6 +104,7 @@ pub const BRAIN_TO_CLIENT: [&str; 25] = [
     ev::SAY,
     ev::TASK_UPDATED,
     ev::PLAN_UPDATED,
+    ev::PLAN_SHOW,
     ev::CLOCK_REPORT,
     ev::ERROR,
     ev::LIVE_STATE,
@@ -458,6 +460,7 @@ pub enum BrainEvent {
     AxQuery(AxQuery),
     TaskUpdated(TaskUpdated),
     PlanUpdated(brain::PlanUpdated),
+    PlanShow(brain::PlanShow),
     ClockReport(brain::ClockReport),
     LiveState(brain::LiveState),
     LiveTranscript(brain::LiveTranscript),
@@ -492,6 +495,7 @@ impl BrainEvent {
             ev::AX_QUERY => BrainEvent::AxQuery(data(&env)?),
             ev::TASK_UPDATED => BrainEvent::TaskUpdated(data(&env)?),
             ev::PLAN_UPDATED => BrainEvent::PlanUpdated(data(&env)?),
+            ev::PLAN_SHOW => BrainEvent::PlanShow(data(&env)?),
             ev::CLOCK_REPORT => BrainEvent::ClockReport(data(&env)?),
             ev::LIVE_STATE => BrainEvent::LiveState(data(&env)?),
             ev::LIVE_TRANSCRIPT => BrainEvent::LiveTranscript(data(&env)?),

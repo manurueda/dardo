@@ -1019,6 +1019,8 @@ waits = "Czeka na Twoje „tak”"
 asks = "Czeka na odpowiedź"
 # en: Stopped: say “go on”
 stopped = "Zatrzymane: powiedz „dalej”"
+# en: There are no steps to see now
+no_steps = "Teraz nie ma kroków do pokazania"
 
 [clock]
 # en: Today
