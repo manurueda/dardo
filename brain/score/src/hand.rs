@@ -381,9 +381,9 @@ impl Hand {
             .enumerate()
             .filter(|(_, step)| step.words.is_some())
         {
-            let mut left: VecDeque<Line> = step.left(at).into();
+            let mut left = step.left(at).into_iter().peekable();
             for line in lines.iter_mut().filter(|line| line.of.is_none()) {
-                if let Some(next) = left.pop_front_if(|next| is_same(&next.text, &line.text)) {
+                if let Some(next) = left.next_if(|next| is_same(&next.text, &line.text)) {
                     *line = next;
                     step.is_untold = true;
                 }
