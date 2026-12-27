@@ -59,14 +59,14 @@ impl Planning {
             _ => self.place.failed(outcome.as_str(), failure),
         }
         self.place.board.note(task, &note);
-        Ending::Stopped
+        Ending::Failed
     }
 
     /// The model could not do it, and has told the user so.
     pub(super) fn did_not_work(&self, task: u64, title: &str, failure: &Failure) -> Ending {
         self.remember(task, title, &Outcome::Stopped(failure.to_string()), "");
         self.place.board.note(task, &failure.what);
-        Ending::Stopped
+        Ending::Failed
     }
 
     /// It was to pay, and that is no longer there. They hear just that.
@@ -89,8 +89,8 @@ impl Planning {
                 self.unbegun.borrow_mut().extend(trace.did_nothing().then_some(task));
                 trace.ends(End::WentOn);
             }
-            (Ending::Stopped, Some(_)) => trace.ends(End::Stopped),
-            (Ending::Stopped, None) => trace.fails(&words()),
+            (Ending::Stopped | Ending::Failed, Some(_)) => trace.ends(End::Stopped),
+            (Ending::Stopped | Ending::Failed, None) => trace.fails(&words()),
         }
     }
 
@@ -98,7 +98,7 @@ impl Planning {
     pub(super) fn gave_up(&self, task: u64, code: &str, message: String) -> Ending {
         self.place.error(code, &message);
         self.place.board.note(task, &message);
-        Ending::Stopped
+        Ending::Failed
     }
 
     /// What helps when a model on this computer takes too long. A screenshot

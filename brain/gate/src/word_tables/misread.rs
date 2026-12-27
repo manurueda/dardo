@@ -52,6 +52,13 @@ pub(crate) const USES: &[&str] = &[
     "^(?:(?:us|utiliz|atualiz|alter|mud|troc)(?:e|ar)|substitu(?:a|ir)|defin(?:a|ir)) ",
     "^(?:(?:us|utilizz|aggiorn|modific|cambi|impost)(?:a|are)|sostitui(?:sci|re)) ",
 ];
+/// It opens a form with "Set up payment method". With "Set up as default payment method" that one pays from then on.
+pub(crate) const SETS_UP: &[&str] = &[
+    "^set up ",
+    "^configura(?:r|re)? ",
+    "^configur(?:e|er|ez) ",
+    " (?:einrichten|einstellen)$",
+];
 /// The same with the one that they point at: "Choose this card". "Choose a card" shows them all.
 pub(crate) const CHOOSES: &[&str] = &[
     "^(?:choose|select|pick) ",

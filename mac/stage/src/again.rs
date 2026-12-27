@@ -30,13 +30,15 @@ pub(crate) enum Moment {
     Found,
     /// The same, and it goes on: it says so anew the next time.
     FoundAndGoesOn,
+    /// Why they do not get what they wait for.
+    Trouble,
 }
 
 impl Moment {
     fn stay(self, now: Instant) -> Stay {
         match self {
             Moment::Begins => Stay::of(BEGINS, now),
-            Moment::Found => Stay::for_good(),
+            Moment::Found | Moment::Trouble => Stay::for_good(),
             Moment::FoundAndGoesOn => Stay::of(FOUND, now),
         }
     }
@@ -44,14 +46,15 @@ impl Moment {
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Again {
-    /// Which of all that goes on by itself says it. What it says next takes the place of this.
+    /// Which of all that goes on by itself says it.
     pub of: String,
     /// "Every 10 min: See whether Ada has written", or "Ada has written". One line.
     pub words: String,
     /// The app that it is about, by its name.
     pub app: Option<String>,
-    /// It has found what it looked for, or says what it was to say. Else it begins.
+    /// It has found what it looked for, or says what it was to say, or why it cannot. Else it begins.
     pub is_found: bool,
+    is_trouble: bool,
     /// Since when it says that. No two of them say it since the same moment.
     pub since: Instant,
     /// Since when the capsule is there. The next one takes its place, and nothing comes down again.
@@ -72,12 +75,20 @@ impl Again {
             words,
             app: app.map(Into::into),
             is_found: moment != Moment::Begins,
+            is_trouble: moment == Moment::Trouble,
             since: now,
             came: there.map_or(now, |there| there.came),
             stay: moment.stay(now),
             put_away: None,
             ring: None,
         }
+    }
+
+    /// They read `next` instead of this from now on. They close the same words once. What the same one says next takes
+    /// the place of what it said before, but for this: whatever has gone wrong since, it has found something.
+    pub fn is_replaced_by(&self, next: &Again) -> bool {
+        let is_news = self.is_found && !self.is_trouble;
+        self.words == next.words || self.of == next.of && !(is_news && next.is_trouble)
     }
 
     /// Whether the user has the pointer on it. What begins does not wait for that.

@@ -22,6 +22,10 @@ pub fn lines(output: ChildStdout, limits: LimitsNow) -> UnboundedReceiver<Value>
                 } else if let Some(known) = told.hears(&said, now()) {
                     limits.say(known);
                 }
+                // Whoever waits for the answer has the line only after that.
+                if let Some(yes) = told.has_answered(&said) {
+                    limits.answers(yes);
+                }
                 if lines.send(said).is_err() {
                     return;
                 }

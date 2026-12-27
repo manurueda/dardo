@@ -1081,6 +1081,8 @@ not_so = "समय पूरा हो गया और ऐसा नहीं 
 not_there = "यह स्क्रीन पर नहीं दिख रहा: {what}"
 # en: It waited for your yes: {what}
 no_yes = "यह आपकी हाँ का इंतज़ार कर रहा था: {what}"
+# en: Waiting: your Claude plan is used up
+used_up = "इंतज़ार में: आपका Claude प्लान खत्म हो गया"
 # en: Stopped: {what}
 stopped = "रोक दिया: {what}"
 # en: See it
@@ -1712,6 +1714,16 @@ today = "{number}, आज"
 yesterday = "{number}, कल"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.6"]
+# en: Writing about payments in Google Docs is no longer a payment
+better.only_writes = "Google Docs में पेमेंट के बारे में लिखना अब पेमेंट नहीं माना जाता"
+# en: What repeats waits when your Claude plan is used up
+better.waits_for_plan = "Claude प्लान खत्म हो तो बार-बार का काम इंतज़ार करता है"
+# en: What keeps failing stops after half an hour and tells you
+better.gives_up = "हर बार नाकाम होने वाला काम आधे घंटे में रुककर बताता है"
+# en: What it has found stays until you have read it
+better.stays_unread = "जो मिलता है वह आपके पढ़ने तक रहता है"
 
 [news."0.5.5"]
 # en: Show me the list

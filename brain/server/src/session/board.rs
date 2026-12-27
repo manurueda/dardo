@@ -15,7 +15,10 @@ pub enum Ending {
     Done,
     /// The model needs an answer from the user, who gives it with a new task.
     Asked,
+    /// Somebody stopped it.
     Stopped,
+    /// It could not be done, or not without a yes that did not come.
+    Failed,
     /// Stopped for what the user asked for next. It may go on after that.
     MadeRoom,
 }
@@ -101,7 +104,8 @@ impl Board {
 
     pub fn describe(&self, id: u64) -> Option<TaskUpdated> {
         let task = self.tasks.get(id)?;
-        let stopped = matches!(self.ending(id), Some(Ending::Stopped | Ending::MadeRoom));
+        let undone = [Ending::Stopped, Ending::Failed, Ending::MadeRoom];
+        let stopped = self.ending(id).is_some_and(|how| undone.contains(&how));
         Some(TaskUpdated {
             task_id: id.into(),
             state: if stopped { "stopped" } else { task.status.as_str() }.into(),
@@ -237,6 +241,7 @@ mod tests {
             (Ending::Done, "done"),
             (Ending::Asked, "done"),
             (Ending::Stopped, "stopped"),
+            (Ending::Failed, "stopped"),
             (Ending::MadeRoom, "stopped"),
         ] {
             board.resume(model);

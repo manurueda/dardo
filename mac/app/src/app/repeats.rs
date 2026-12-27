@@ -30,9 +30,11 @@ impl App {
 
     /// Nobody asked for it just now, so they hear it in Live too: the model of that knows nothing of it.
     pub(super) fn found(&mut self, found: &RepeatFound) {
-        self.show
-            .stage
-            .found(&found.id, &found.what, found.app.as_deref(), found.again, now());
+        let (stage, app) = (&mut self.show.stage, found.app.as_deref());
+        match found.trouble {
+            true => stage.in_trouble(&found.id, &found.what, app, now()),
+            false => stage.found(&found.id, &found.what, app, found.again, now()),
+        }
         if self.view.settings.speaks {
             self.read_aloud(&plain(&found.what));
         }

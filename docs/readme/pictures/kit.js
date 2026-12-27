@@ -14,6 +14,17 @@ const t = (key) => {
 const number = (value, digits = 0) => value.toLocaleString(language, { minimumFractionDigits: digits });
 /** What stands between two stars matters. */
 const marked = (text) => text.replace(/\*(.+?)\*/g, '<em>$1</em>');
+/** A word like “mets-le” stays on one line. */
+const whole = (text) => text.replace(/(\p{L})-(?=\p{L})/gu, '$1-\u2060');
+/** A text that finds its own lines. In Japanese and Chinese, which have no spaces, they end where a clause does, and else where
+ * a word does: that is in kit.css. What is said within a sentence stays together. */
+const flows = (text) => {
+  if (!['ja', 'zh'].includes(language)) return whole(text);
+  const clause = /^[「“][^」”]*[」”]$/.test(text) ? /[^、，。：？]+[、，。：？]*[」”]?/g : /(?:「[^」]*」|“[^”]*”|[^、，。：？「“])+[、，。：？]*/g;
+  return text.replace(/<br>/g, '').replace(clause, '<span style="display:inline-block">$&</span>');
+};
+/** As the page has it: two stars. */
+const strong = (text) => whole(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 
 const svg = (wide, high, box, inner) => `<svg width="${wide}" height="${high}" viewBox="${box}" fill="none">${inner}</svg>`;
 const BODY = 'M3 3C3.26 2.74 3.62 2.63 3.98 2.7C12.16 4.24 19.86 7.65 26.5 12.67C27.16 13.17 27.4 14.06 27.07 14.82C26.73 15.58 25.92 16.02 25.1 15.87C22.21 15.37 19.29 15.04 16.36 14.9C15.97 14.88 15.58 15.02 15.3 15.3C15.02 15.58 14.88 15.97 14.9 16.36C15.04 19.29 15.37 22.21 15.87 25.1C16.02 25.92 15.58 26.73 14.82 27.07C14.06 27.4 13.17 27.16 12.67 26.5C7.65 19.86 4.24 12.16 2.7 3.98C2.63 3.62 2.74 3.26 3 3Z';
@@ -38,9 +49,10 @@ const glass = (kind, inner) => ({ kind, inner });
 const says = (text) => glass('pill answer', `<span>${marked(text)}</span>`);
 const hears = (text, heard) => glass('pill', `<span>${text.slice(0, heard)}<span class="faint">${text.slice(heard)}</span></span>`);
 const stops = (what) => glass('stops', `<p>${what}</p><p>${t('word.cancel').replace(/\*(.+?)\*/, '<u>$1</u>')}</p>`);
-/** The arrow beside the pointer, and what it shows. All of it moves to the left when the words are too long for the card. */
+/** The arrow beside the pointer, and what it shows. All of it moves to the left when the words are too long for the card.
+ * `x` can be the name of something: it goes to its middle, or, with two numbers for `y`, so far from its right side. */
 const dardo = (x, y, shown, { alone } = {}) => {
-  const at = typeof x === 'string' ? `data-to="${x}"` : `style="left:${x}px;top:${y}px"`;
+  const at = typeof x === 'string' ? `data-to="${x}"${y ? ` data-off="${y}"` : ''}` : `style="left:${x}px;top:${y}px"`;
   return `<div class="at" data-fits ${at}>${shown ? `<div class="glass ${shown.kind}" style="left:70px;top:56px">${shown.inner}</div>` : ''}${arrow(49, 46)}${alone ? '' : pointer(0, 0)}</div>`;
 };
 const ring = (id, wide, high) => `<div class="at" data-to="${id}"><div class="at" style="left:${-wide / 2}px;top:${-high / 2}px;width:${wide}px;height:${high}px;border-radius:${high / 2}px;border:5px solid #58d3ff;box-shadow:0 0 0 7px rgb(124 84 255 / .45), 0 0 44px rgb(88 211 255 / .6)"></div></div>`;
@@ -51,15 +63,19 @@ const settle = () => {
   for (const one of document.querySelectorAll('[data-to]')) {
     const [card, all] = inCard(one), on = card.querySelector(`[data-id="${one.dataset.to}"]`);
     if (!on) throw new Error('nothing is called ' + one.dataset.to);
-    const its = on.getBoundingClientRect();
-    one.style.left = `${its.left - all.left + its.width / 2}px`;
-    one.style.top = `${its.top - all.top + its.height / 2}px`;
+    const its = on.getBoundingClientRect(), [right, down] = one.dataset.off ? one.dataset.off.split(',').map(Number) : [-its.width / 2, 0];
+    one.style.left = `${its.right - all.left + right}px`;
+    one.style.top = `${its.top - all.top + its.height / 2 + down}px`;
   }
-  // What Dardo shows stays in the card, with some air beside it.
+  // What Dardo shows stays in the card, with some air beside it. The window that it points at goes along, as far as it can:
+  // what is still too long then has smaller letters.
   for (const one of document.querySelectorAll('[data-fits]')) {
-    const [, all] = inCard(one), shown = one.querySelector('.glass') || one;
-    const over = shown.getBoundingClientRect().right - (all.right - 26);
-    if (over > 0) one.style.left = `${one.offsetLeft - over}px`;
+    const [card, all] = inCard(one), shown = one.querySelector('.glass') || one;
+    const over = () => shown.getBoundingClientRect().right - (all.right - 26);
+    const under = one.dataset.off && card.querySelector(`[data-id="${one.dataset.to}"]`).closest('.window');
+    const by = under ? Math.min(over(), under.offsetLeft - 26) : over();
+    if (by > 0) for (const moves of under ? [one, under] : [one]) moves.style.left = `${moves.offsetLeft - by}px`;
+    for (let size = 27; under && over() > .5 && size > 20; size -= .5) shown.style.fontSize = `${size}px`;
   }
   // A line of a title stays one line.
   for (const title of document.querySelectorAll('.card h2 span')) {

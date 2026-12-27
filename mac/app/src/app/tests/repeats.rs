@@ -71,6 +71,16 @@ async fn they_see_what_they_ask_for_begin_and_not_what_goes_on_from_before() {
     assert_eq!(world.scene().begins, ada, "they stopped it, and ask for it once more");
 }
 
+/// They have signed out, or taken back what they agreed to.
+#[tokio::test(flavor = "local")]
+async fn while_there_can_be_no_session_nothing_says_that_it_comes_in_a_minute() {
+    let world = World::ready().await;
+    world.say("repeats.now", all(2)).await;
+    world.change(|settings| settings.agreed = None).await;
+    settle().await;
+    assert!(world.goes_on().is_empty(), "{:?}", world.goes_on());
+}
+
 #[tokio::test(flavor = "local")]
 async fn what_begins_goes_to_its_ring_in_the_menu_bar() {
     let world = World::ready().await;

@@ -1064,6 +1064,8 @@ not_so = "Đã hết giờ mà vẫn chưa xảy ra: {what}"
 not_there = "Không thấy trên màn hình: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Đã chờ bạn đồng ý: {what}"
+# en: Waiting: your Claude plan is used up
+used_up = "Đang chờ: gói Claude của bạn đã hết"
 # en: Stopped: {what}
 stopped = "Đã dừng: {what}"
 # en: See it
@@ -1671,6 +1673,16 @@ today = "{number}, hôm nay"
 yesterday = "{number}, hôm qua"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.6"]
+# en: Writing about payments in Google Docs is no longer a payment
+better.only_writes = "Viết trong Google Docs không còn bị coi là thanh toán"
+# en: What repeats waits when your Claude plan is used up
+better.waits_for_plan = "Việc lặp lại sẽ chờ khi gói Claude đã dùng hết"
+# en: What keeps failing stops after half an hour and tells you
+better.gives_up = "Việc lần nào cũng hỏng sẽ dừng sau nửa giờ và báo bạn"
+# en: What it has found stays until you have read it
+better.stays_unread = "Điều tìm thấy sẽ ở lại đến khi bạn đọc"
 
 [news."0.5.5"]
 # en: Show me the list

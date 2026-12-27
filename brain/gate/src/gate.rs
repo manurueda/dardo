@@ -17,7 +17,7 @@ use futures_util::future::{LocalBoxFuture, ready};
 use crate::asked_for::{AskedFor, Objection};
 use crate::draft::may_send;
 use crate::effect::{Effect, Effects};
-use crate::fields::{in_a_quiet_app, is_password, is_search, is_terminal};
+use crate::fields::{are_quiet, is_password, is_search, is_terminal};
 use crate::harmless::is_harmless;
 use crate::keyboard::Keyboard;
 use crate::keys::{Held, MODIFIER_KEYS, reported_name};
@@ -658,7 +658,7 @@ impl Gate {
     /// Return alone or with Shift, where it is known what that does: see
     /// `return_may_send`.
     fn is_plain(&self, cmd: &Command, held: &Held, elements: &[Arc<Element>]) -> bool {
-        let is_known = self.settings.platform == Platform::Macos || in_a_quiet_app(elements);
+        let is_known = self.settings.platform == Platform::Macos || are_quiet(elements);
         is_known && held.with_line(cmd).iter().all(|key| key == "return" || key == "shift")
     }
 

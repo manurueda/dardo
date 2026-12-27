@@ -23,6 +23,11 @@ const REST: f64 = 10.0;
 /// After so many turns in a row that came to nothing it ends by itself. After so many looks that did not show the place
 /// where it would be seen, they hear of that.
 const IN_VAIN: u32 = 5;
+/// So long whoever was told what a line does is taken to know it. A model on this computer can take minutes to answer.
+const THINKS_TWICE: f64 = 600.0;
+/// After a turn that came to nothing the next one waits so long, and twice as long after each one more. So five of them take
+/// half an hour, and whoever was away for some minutes ends nothing that they count on.
+const AWAY: f64 = 120.0;
 /// So late something can still be said that comes again.
 const LATE: f64 = 60.0;
 /// Whoever says "stop" within so many seconds means what has just come.
@@ -75,6 +80,9 @@ pub struct Repeat {
     /// So many looks in a row did not show the place where it would be seen.
     #[serde(default)]
     unseen: u32,
+    /// They have just asked for it, or for a turn of it now, and want to see whether it goes.
+    #[serde(skip)]
+    pub at_once: bool,
 }
 
 /// What came of a turn.
@@ -118,6 +126,8 @@ pub enum Refused {
     NoTimeLeft,
     /// There is none of that name any more.
     Gone,
+    /// It does that now, and again until something is so. They may want it only once it is so.
+    AtOnce,
 }
 
 #[derive(Debug, Default)]
@@ -131,6 +141,8 @@ pub struct Repeats {
     acting: Option<String>,
     /// What they saw or heard of last, and when: one began, was done, has found something or ended, or said something.
     last: Option<(String, f64)>,
+    /// Those that were [`Refused::AtOnce`], and when.
+    doubted: Vec<(Wish, f64)>,
 }
 
 impl Wish {
@@ -191,6 +203,11 @@ impl Display for Refused {
             Refused::TooMany => "ten go on already: one of them has to stop first",
             Refused::NoTimeLeft => "that time is over already",
             Refused::Gone => "nothing of that id goes on",
+            Refused::AtOnce => {
+                "nothing goes on yet: that line does its job now and every time, and looks only afterwards whether it is \
+                 so. If they want it done once it is so, write every … look … until … then … instead. If they want it \
+                 done every time until then, like loading a page anew, write the same line again"
+            }
         })
     }
 }
@@ -200,9 +217,17 @@ impl Repeat {
         f64::from(self.wish.every)
     }
 
+    /// So long it waits at least after a turn that came to nothing.
+    fn away(&self) -> f64 {
+        match self.in_vain.min(IN_VAIN) {
+            0 => 0.0,
+            times => AWAY * f64::from(1 << (times - 1)),
+        }
+    }
+
     /// When it is due. The clock on the wall may have been put back since that was written down.
     fn due_at(&self, now: f64) -> f64 {
-        self.next.min(now + self.every())
+        self.next.min(now + self.every().max(self.away()))
     }
 
     /// The time until which they want it.
@@ -267,6 +292,10 @@ impl Repeats {
         if known.is_none() && self.all.len() >= MOST {
             return Err(Refused::TooMany);
         }
+        let is_doubtful = known.is_none() && wish.kind == RepeatKind::Does && wish.is.is_some();
+        if is_doubtful && !self.is_meant(&wish, now) {
+            return Err(Refused::AtOnce);
+        }
         let next = match wish.kind {
             RepeatKind::Tells => now + f64::from(wish.every),
             RepeatKind::Looks | RepeatKind::Does => now,
@@ -291,9 +320,23 @@ impl Repeats {
             seen: None,
             in_vain: 0,
             unseen,
+            at_once: true,
         };
         self.all.splice(at..(at + 1).min(self.all.len()), [one]);
         Ok(&self.all[at])
+    }
+
+    /// Whether whoever writes such a line was told a moment ago what it does, and writes it once more. In another line there
+    /// is another job, and another end.
+    fn is_meant(&mut self, wish: &Wish, now: f64) -> bool {
+        self.doubted.retain(|(_, at)| (*at..*at + THINKS_TWICE).contains(&now));
+        let is_it = |(one, _): &(Wish, f64)| is_the_same(one, wish) || one.is == wish.is;
+        let told = self.doubted.iter().position(is_it);
+        match told {
+            Some(at) => drop(self.doubted.swap_remove(at)),
+            None => self.doubted.push((wish.clone(), now)),
+        }
+        told.is_some()
     }
 
     /// And that one goes, or goes on when this is refused. This has a name of its own: a turn of that one may still go on,
@@ -365,7 +408,7 @@ impl Repeats {
     /// Its turn begins. `None`: they have stopped it.
     pub fn start(&mut self, id: &str, now: f64) -> Option<&Repeat> {
         let at = self.position(id)?;
-        self.all[at].since = now;
+        (self.all[at].since, self.all[at].at_once) = (now, false);
         self.turn = Some(id.into());
         Some(&self.all[at])
     }
@@ -376,12 +419,16 @@ impl Repeats {
         // They may have stopped it meanwhile.
         let at = self.position(id)?;
         let one = &mut self.all[at];
-        one.next = (one.since + one.every()).max(now + REST.min(one.every() / 2.0));
         one.in_vain = match came {
             Came::Nothing | Came::Never(_) => one.in_vain + 1,
             Came::Stopped => one.in_vain,
             Came::NotYet(_) | Came::Unseen | Came::IsSo | Came::Done => 0,
         };
+        let rests = match came {
+            Came::Nothing => one.away(),
+            _ => REST.min(one.every() / 2.0),
+        };
+        one.next = (one.since + one.every()).max(now + rests);
         one.unseen = match came {
             Came::Unseen => one.unseen.saturating_add(1),
             Came::NotYet(_) | Came::IsSo => 0,
@@ -440,7 +487,7 @@ impl Repeats {
         let one = &mut self.all[at];
         match to {
             RepeatTo::Stop => return Ok(Some(self.all.remove(at))),
-            RepeatTo::Now => one.next = now,
+            RepeatTo::Now => (one.next, one.at_once) = (now, true),
             RepeatTo::Every(every) => {
                 in_range(*every)?;
                 one.wish.every = *every;
@@ -577,16 +624,14 @@ fn has_time(until: Option<&RepeatUntil>, now: f64) -> Result<(), Refused> {
     has.then_some(()).ok_or(Refused::NoTimeLeft)
 }
 
-/// "See whether Ada has written" and "see whether Ada has written." are one.
 fn is_the_same(one: &Wish, other: &Wish) -> bool {
-    let words = |wish: &Wish| -> String {
-        wish.what
-            .to_lowercase()
-            .chars()
-            .filter(|c| c.is_alphanumeric())
-            .collect()
-    };
-    one.kind == other.kind && words(one) == words(other)
+    one.kind == other.kind && says_the_same(&one.what, &other.what)
+}
+
+/// "See whether Ada has written" and "see whether Ada has written." are one.
+pub fn says_the_same(one: &str, other: &str) -> bool {
+    let bare = |words: &str| -> String { words.to_lowercase().chars().filter(|c| c.is_alphanumeric()).collect() };
+    bare(one) == bare(other)
 }
 
 #[cfg(test)]
@@ -760,11 +805,11 @@ mod tests {
     #[test]
     fn they_hear_once_that_the_place_is_not_to_be_seen() {
         let mut repeats = Repeats::default();
-        repeats.begin(looks(60), NOW).unwrap();
-        let mut minute = 0.0;
+        repeats.begin(looks(600), NOW).unwrap();
+        let mut at = NOW;
         let mut hears = |came: Came| {
-            assert_eq!(turn(&mut repeats, NOW + minute * MINUTE, 1.0, came), None, "it goes on");
-            minute += 1.0;
+            assert_eq!(turn(&mut repeats, at, 1.0, came), None, "it goes on");
+            at += 600.0;
             repeats.is_out_of_sight("r_1")
         };
         // They have just asked for it, and can open that app.
@@ -920,8 +965,9 @@ mod tests {
         assert_eq!(turn(&mut repeats, NOW, 1.0, Came::Done), None);
         // What came to nothing, or was stopped, is none of them.
         assert_eq!(turn(&mut repeats, NOW + 60.0, 1.0, Came::Nothing), None);
-        assert_eq!(turn(&mut repeats, NOW + 120.0, 1.0, Came::Stopped), None);
-        assert_eq!(turn(&mut repeats, NOW + 180.0, 1.0, Came::Done), Some(Over::Enough));
+        assert_eq!(next(&repeats, NOW + 61.0), AWAY);
+        assert_eq!(turn(&mut repeats, NOW + 181.0, 1.0, Came::Stopped), None);
+        assert_eq!(turn(&mut repeats, NOW + 241.0, 1.0, Came::Done), Some(Over::Enough));
 
         let until_then = Wish {
             until: Some(RepeatUntil::At(NOW + 90.0)),
@@ -956,19 +1002,34 @@ mod tests {
     fn it_gives_up_after_five_in_a_row() {
         let mut repeats = Repeats::default();
         repeats.begin(looks(60), NOW).unwrap();
-        let at = |minute: u32| NOW + f64::from(minute) * MINUTE;
-        for minute in 0..4 {
-            assert_eq!(turn(&mut repeats, at(minute), 1.0, Came::Nothing), None);
+        let mut now = NOW;
+        // When it comes the next time, in minutes after a turn that ended then.
+        let mut next = |repeats: &mut Repeats, came: Came| {
+            let over = turn(repeats, now, 0.0, came);
+            let comes = repeats.all().first().map(|one| (one.next - now) / MINUTE);
+            now += comes.unwrap_or_default() * MINUTE;
+            (over, comes)
+        };
+        for _ in 0..2 {
+            for minutes in [2.0, 4.0, 8.0, 16.0] {
+                assert_eq!(next(&mut repeats, Came::Nothing), (None, Some(minutes)));
+            }
+            let is_well = next(&mut repeats, Came::NotYet(None));
+            assert_eq!(is_well, (None, Some(1.0)), "it counts anew");
         }
-        assert_eq!(
-            turn(&mut repeats, at(4), 1.0, Came::NotYet(None)),
-            None,
-            "it is well again"
-        );
-        for minute in 5..9 {
-            assert_eq!(turn(&mut repeats, at(minute), 1.0, Came::Nothing), None);
+        for _ in 0..4 {
+            assert_eq!(next(&mut repeats, Came::Nothing).0, None);
         }
-        assert_eq!(turn(&mut repeats, at(9), 1.0, Came::Nothing), Some(Over::InVain));
+        assert_eq!(next(&mut repeats, Came::Nothing), (Some(Over::InVain), None));
+    }
+
+    /// Every hour is soon enough for whoever was away.
+    #[test]
+    fn what_comes_seldom_does_not_wait_any_longer_after_a_turn_in_vain() {
+        let mut repeats = Repeats::default();
+        repeats.begin(looks(3600), NOW).unwrap();
+        turn(&mut repeats, NOW, 1.0, Came::Nothing);
+        assert_eq!(repeats.all()[0].next, NOW + 3600.0);
     }
 
     /// Its model takes no pictures, for one: the next look would come to the same.
@@ -993,6 +1054,53 @@ mod tests {
         assert_eq!(repeats.begin(again, NOW + 1.0).unwrap().id, "r_1");
         assert_eq!(repeats.all().len(), 1);
         assert_eq!(repeats.all()[0].wish.every, 300);
+    }
+
+    /// "When 99 % is used, open the terminal", written as a job, opens it now.
+    #[test]
+    fn a_job_until_something_is_so_is_written_twice() {
+        let reload = |every| Wish {
+            is: Some("There are tickets".into()),
+            ..wish(RepeatKind::Does, "reload the page", every)
+        };
+        let mut repeats = Repeats::default();
+        for at in [NOW, NOW + 700.0] {
+            assert_eq!(repeats.begin(reload(60), at), Err(Refused::AtOnce));
+            assert!(repeats.all().is_empty());
+        }
+        repeats.begin(reload(60), NOW + 705.0).unwrap();
+        assert_eq!(repeats.due(NOW + 705.0).unwrap().id, "r_1");
+        repeats.begin(reload(90), NOW + 900.0).unwrap();
+        assert_eq!(repeats.all().len(), 1, "it goes on already");
+        let another = Wish {
+            what: "write to Ada".into(),
+            ..reload(60)
+        };
+        assert_eq!(repeats.begin(another, NOW + 901.0), Err(Refused::AtOnce));
+        // Two in one answer are refused both, and written again both begin, in whatever words.
+        let mut repeats = Repeats::default();
+        let ring = |what: &str| Wish {
+            what: what.into(),
+            is: Some("Ada has written".into()),
+            ..reload(60)
+        };
+        for (what, is_refused) in [
+            ("reload the page", true),
+            ("ring", true),
+            ("reload the page", false),
+            ("ring now", false),
+        ] {
+            let wish = if what.starts_with("ring") {
+                ring(what)
+            } else {
+                reload(60)
+            };
+            assert_eq!(repeats.begin(wish, NOW).is_err(), is_refused, "{what}");
+        }
+        assert_eq!(repeats.all().len(), 2);
+        // Nobody asks about a job without such an end, nor about a look.
+        repeats.begin(wish(RepeatKind::Does, "drink", 60), NOW).unwrap();
+        repeats.begin(looks(60), NOW).unwrap();
     }
 
     #[test]
@@ -1084,7 +1192,12 @@ mod tests {
         kept.push(json!({"id": "r_9", "what": "of another version"}));
         kept.push(json!("nothing"));
         let again = Repeats::read(kept.clone());
-        assert_eq!(again.all(), repeats.all());
+        // Nobody has just asked for one that was there before.
+        let before = repeats.all().iter().map(|one| Repeat {
+            at_once: false,
+            ..one.clone()
+        });
+        assert_eq!(again.all(), before.collect::<Vec<_>>());
 
         // A night later: one look, and a reminder that begins anew.
         let morning = NOW + 9.0 * 60.0 * MINUTE;
