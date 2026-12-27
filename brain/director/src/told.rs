@@ -1027,6 +1027,19 @@ mod tests {
         assert_eq!(here.next(true), None);
     }
 
+    /// It read them, and somebody else does by now what they say, or all of that is over.
+    #[test]
+    fn what_it_never_answered_and_nobody_waits_for_it_hears_once() {
+        let mut here = Here::after_the_first();
+        here.sentences.push(sentence(2, "And tell"));
+        here.asks(false);
+        here.taken = vec![1, 2];
+        assert_eq!(here.says(false), ["[answered] s1, s2"]);
+        assert_eq!(here.says(false), [""; 0]);
+        here.begins_another_order();
+        assert_eq!(here.asks(false), "[answered] s3, s4\ns5: One more thing.");
+    }
+
     #[test]
     fn a_line_that_was_not_taken_and_the_end_are_reasons_to_ask() {
         let mut here = Here::after_the_first();

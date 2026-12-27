@@ -463,7 +463,8 @@ impl List {
                 self.order -= 1;
                 return events;
             }
-            let is_lost = |number: &u64| self.refused_about.contains(number);
+            // Whoever is on trial has read all that they said.
+            let is_lost = |number: &u64| self.trial.is_none() && self.refused_about.contains(number);
             let lost = self.nobodys.iter().copied().filter(is_lost).collect();
             events.extend(self.reads_these_too(None, lost));
             (self.is_told, self.was_told) = (true, true);

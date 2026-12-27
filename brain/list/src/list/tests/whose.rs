@@ -86,6 +86,41 @@ fn whoever_writes_a_text_does_all_that_they_said_with_it() {
     assert_eq!(list.get(given[0].id).unwrap().also, [3, 4, 5]);
 }
 
+/// It can be the "no" to a part of what that hand does.
+#[test]
+fn what_the_director_cannot_place_is_read_in_the_end_by_whoever_does_all_of_it() {
+    for (line, hears) in [(Line::Undo(9), true), (Line::Done, false)] {
+        let mut list = at_work();
+        says(&mut list, "No, not that one.");
+        answers(&mut list, [line]);
+        assert_eq!(list.turn(1), None, "they may say more");
+        list.finishes();
+        if hears {
+            answers(&mut list, [Line::Done]);
+        }
+        let all = "Open the mail. No, not that one.";
+        let told = match hears {
+            true => Turn::Changes(What::Whole(all.into())),
+            false => Turn::Finished,
+        };
+        assert_eq!(list.turn(1), Some(told));
+    }
+}
+
+/// The Director takes back what is done, and it can as well be about what somebody is at now.
+#[test]
+fn a_no_to_what_is_done_reaches_whoever_is_at_the_next() {
+    let mut list = at_work();
+    says(&mut list, "Tell Ana that I come.");
+    list.ends(1, done());
+    let id = goes_whole(&mut list).id;
+    list.did(id, 8);
+    says(&mut list, "No, not like that.");
+    answers(&mut list, [Line::Undo(1)]);
+    let both = "Tell Ana that I come. No, not like that.";
+    assert_eq!(list.turn(id), Some(Turn::Changes(What::Whole(both.into()))));
+}
+
 /// They pressed the cross beside it in the app, so no sentence says so.
 #[test]
 fn whoever_reads_the_words_for_what_they_took_back_is_told() {

@@ -119,26 +119,34 @@ pub async fn a_session(
     record.take()
 }
 
-/// What happened, in the order in which it came. Only what Claude is asked with a picture, once it has seen another one,
-/// stands behind all else of its moment: somebody compares the two on another thread until then, and nobody knows who is
-/// quicker.
+/// What happened, in the order in which it came. Only a question with a picture stands behind what the app is told at the
+/// same moment of who talks and what: when there was another picture, somebody compares the two on another thread until
+/// then, and nobody knows who is quicker.
 #[derive(Clone, Default)]
 struct Record(Rc<RefCell<Vec<Happened>>>);
 
 struct Happened {
     at: Instant,
-    is_behind: bool,
+    is_compared: bool,
     what: String,
 }
+
+/// Who talks, and what they have said so far.
+const TALK: [&str; 4] = [
+    r#"tells the app live.activity: {"active":false,"who":"agent"}"#,
+    r#"tells the app live.activity: {"active":true,"who":"user"}"#,
+    r#"tells the app live.transcript: {"final":false"#,
+    r#"tells the app computer.label.updated: {"label":"Listening"}"#,
+];
 
 impl Record {
     fn writes(&self, what: String) {
         self.happens(what, false);
     }
 
-    fn happens(&self, what: String, is_behind: bool) {
+    fn happens(&self, what: String, is_compared: bool) {
         let at = Instant::now();
-        self.0.borrow_mut().push(Happened { at, is_behind, what });
+        self.0.borrow_mut().push(Happened { at, is_compared, what });
     }
 
     fn len(&self) -> usize {
@@ -147,7 +155,14 @@ impl Record {
 
     fn take(&self) -> Vec<String> {
         let mut all = self.0.take();
-        all.sort_by_key(|it| (it.at, it.is_behind));
+        for asked in (0..all.len()).rev() {
+            let Happened { at, is_compared, .. } = all[asked];
+            let is_talk = |it: &&Happened| it.at == at && TALK.iter().any(|talk| it.what.starts_with(talk));
+            let many = all[asked + 1..].iter().take_while(is_talk).count();
+            if is_compared {
+                all[asked..=asked + many].rotate_left(1);
+            }
+        }
         all.into_iter().map(|it| it.what).collect()
     }
 }
