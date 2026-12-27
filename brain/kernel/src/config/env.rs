@@ -114,6 +114,40 @@ mod tests {
     }
 
     #[test]
+    fn a_variable_may_say_yes_or_no_and_nothing_else() {
+        let env: Env = [
+            ("A", "1"),
+            ("B", "TRUE"),
+            ("C", " yes "),
+            ("D", "On"),
+            ("E", "0"),
+            ("F", "false"),
+            ("G", "NO"),
+            ("H", "off"),
+            ("I", ""),
+            ("J", "perhaps"),
+            ("K", "2"),
+        ]
+        .into_iter()
+        .map(|(name, value)| (name.to_owned(), value.to_owned()))
+        .collect();
+        for name in ["A", "B", "C", "D"] {
+            assert_eq!(env.yes_or_no(name), Ok(Some(true)), "{name}");
+        }
+        for name in ["E", "F", "G", "H"] {
+            assert_eq!(env.yes_or_no(name), Ok(Some(false)), "{name}");
+        }
+        for name in ["I", "ABSENT"] {
+            assert_eq!(env.yes_or_no(name), Ok(None), "{name}");
+        }
+        for name in ["J", "K"] {
+            let raw = env.get(name).unwrap();
+            let why = format!("{name} must be yes or no, got {raw:?}");
+            assert_eq!(env.yes_or_no(name), Err(ConfigError::new(why)), "{name}");
+        }
+    }
+
+    #[test]
     fn a_variable_may_say_how_long_something_takes() {
         let env: Env = [("A", " 250 "), ("B", "0.5"), ("C", ""), ("D", "soon"), ("E", "-5")]
             .into_iter()
