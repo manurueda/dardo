@@ -4,7 +4,7 @@
 use dardo_protocol::brain::{LiveActivity, LiveTranscript, Speaker};
 use dardo_protocol::{BrainEvent, Label};
 
-#[derive(Default)]
+#[derive(Debug, Clone, Default)]
 pub struct Busy {
     /// It thinks, or it acts.
     is_at_work: bool,

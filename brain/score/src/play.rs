@@ -180,7 +180,12 @@ impl Player {
             let why = self.app.failed().or(self.claude.failed());
             let why = why.or(is_gone.then(|| "the brain or its app is gone".into()));
             if let Some(why) = why.or(is_late.then(|| "it never ends".into())) {
-                return Err(format!("{why}\n{}", self.diary.tells(what)));
+                let still = if is_late {
+                    format!("still {:?}\n", self.app.busy())
+                } else {
+                    String::new()
+                };
+                return Err(format!("{why}\n{}{still}", self.diary.tells(what)));
             }
         }
         Ok(())

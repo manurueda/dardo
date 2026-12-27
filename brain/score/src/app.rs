@@ -159,6 +159,11 @@ impl App {
         self.busy.borrow().is() || !self.lines.borrow().is_empty() || self.yes.is_asked()
     }
 
+    /// What it still waits for, for whoever wants to know why an order never ends.
+    pub fn busy(&self) -> Busy {
+        self.busy.borrow().clone()
+    }
+
     /// Why nobody can go on with this play.
     pub fn failed(&self) -> Option<String> {
         self.failed.borrow().clone()

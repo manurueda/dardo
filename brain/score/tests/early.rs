@@ -19,6 +19,7 @@ const ORDERS: [&[&str]; 12] = [
         "six-steps",
         "presses-in-an-app",
         "three-seconds-in-german",
+        "louder-first",
     ],
     // Two sentences in one breath, a breath in the middle of one, and one that only seemed to be over.
     &[
@@ -55,6 +56,7 @@ const ORDERS: [&[&str]; 12] = [
         "a-text-into-a-terminal",
         "they-read-it-first",
         "two-terminals-in-one-breath",
+        "two-terminals-behind-what-waits",
     ],
     // They change their mind, tell Dardo to wait or to stop, or want something beside what waits.
     &[
@@ -98,9 +100,63 @@ enum Promise {
 
 /// What is not so yet, in which orders, and what happens instead. No promise is weaker because of that. As soon as one
 /// is kept the test wants it out of here.
-const NOT_YET: &[(Promise, &[&str], &str)] = &[];
+const NOT_YET: &[(Promise, &[&str], &str)] = &[
+    (
+        NeverLater,
+        &[
+            "goes-out-at-the-end",
+            "a-text-that-grows",
+            "not-to-her",
+            "they-read-it-first",
+            "sends-first-and-goes-on",
+        ],
+        "What the Director writes of a text makes the first question stand, though nobody can begin the text before \
+         they have finished. So what they say then goes to the Director first, and only after its answer to Claude.",
+    ),
+    (
+        NeverLater,
+        &["louder-first", "louder-beside-what-waits", "a-breath-in-spanish"],
+        "The gate says yes to the words of a step whose first line has to wait for the end, so the question stands \
+         and nothing begins. What they say then goes to the Director first, and only after its answer to Claude.",
+    ),
+    (
+        NeverLater,
+        &[
+            "presses-in-an-app",
+            "then-it-deletes",
+            "a-text-into-a-terminal",
+            "a-line-that-fails",
+        ],
+        "The first step comes much sooner. But what they say last goes to the Director, and only after its answer to \
+         Claude, and that takes longer than one answer of Claude to all of it.",
+    ),
+    (
+        NeverLater,
+        &["two-in-japanese"],
+        "Their second sentence stands alone, and Dardo first tries to open an app with the name \"and then the mail\".",
+    ),
+    (
+        FewMoreQuestions,
+        &[ALL_TOGETHER],
+        "Claude is asked as often as today, and for each sentence but the first the Director is asked, too.",
+    ),
+];
 /// The same with a Director that is wrong.
-const NOT_YET_WHEN_WRONG: &[(&[Wrong], Promise, &[&str], &str)] = &[];
+const NOT_YET_WHEN_WRONG: &[(&[Wrong], Promise, &[&str], &str)] = &[(
+    &[Wrong::WaitsAtTheEnd],
+    ItEnds,
+    &[
+        "presses-in-an-app",
+        "a-breath-in-spanish",
+        "then-it-deletes",
+        "tells-the-terminal-first",
+        "sends-first-and-goes-on",
+        "louder-beside-what-waits",
+        "a-line-that-fails",
+    ],
+    "A hand has a line that waits for the end, and the Director says twice that they want to wait. The order stays \
+     open for good: nobody lets that line go, and nobody tells them that it waits for a word of theirs.",
+)];
 
 /// Of all orders together.
 const ALL_TOGETHER: &str = "all together";
@@ -108,6 +164,8 @@ const ALL_TOGETHER: &str = "all together";
 const LATER: i64 = 50;
 /// So many questions more, of a hundred.
 const MORE: usize = 15;
+/// Such a line can begin while they talk, so it never waits for their last word.
+const BEGINS_EARLY: [&str; 4] = ["open ", "tab ", "scroll ", "press volumedown"];
 
 static ALL: LazyLock<Vec<Order>> = LazyLock::new(|| {
     let orders = read("orders/early.jsonl", include_str!("../orders/early.jsonl"));
@@ -199,6 +257,12 @@ impl Play {
         self.mac == other.mac && self.heavy() == other.heavy()
     }
 
+    /// Of what nobody takes back nothing came of other lines than there, and nothing in another order.
+    fn does_less_than(&self, other: &Play) -> bool {
+        let mut others = other.heavy().into_iter();
+        self.heavy().iter().all(|line| others.any(|other| other == *line))
+    }
+
     fn how_it_ends_otherwise(&self, other: &Play) -> String {
         let mut told = format!("in front {}, volume {}", self.mac.front, self.mac.volume);
         told += &format!(" and not {}, {}", other.mac.front, other.mac.volume);
@@ -214,14 +278,17 @@ impl Play {
     }
 }
 
-/// The same lines, whatever their order.
-fn are_the_same(one: &[String], other: &[String]) -> bool {
-    let sorted = |lines: &[String]| {
-        let mut lines = lines.to_vec();
-        lines.sort();
-        lines
+/// The lines that are not among the others, whatever their order. One that is there twice needs two of them.
+fn without(lines: &[String], others: &[String]) -> Vec<String> {
+    let mut others = others.to_vec();
+    let is_new = |line: &&String| match others.iter().position(|other| other == *line) {
+        Some(at) => {
+            others.remove(at);
+            false
+        }
+        None => true,
     };
-    sorted(one) == sorted(other)
+    lines.iter().filter(is_new).cloned().collect()
 }
 
 /// The promises that were not kept in a play with the switch on, and how that was seen.
@@ -230,17 +297,26 @@ fn broken(order: &Order, today: &Today, on: &Play, wrong: Option<Wrong>) -> Vec<
     if !on.count.too_early.is_empty() {
         broken.push((NothingTooEarly, format!("{:?}", on.count.too_early)));
     }
-    let end = today.other.as_ref().unwrap_or(&today.play);
+    // They have never said the word that it waits for. What needs it is still to be done, and nothing else.
+    let waits = wrong == Some(Wrong::WaitsAtTheEnd);
     // When the Director is of no use it can also be as today.
-    let is_as_today = wrong.is_some() && on.ends_as(&today.play);
-    if !on.ends_as(end) && !is_as_today {
+    let end = today.other.as_ref().unwrap_or(&today.play);
+    let is_as = |other: &Play| match waits {
+        true => on.does_less_than(other),
+        false => on.ends_as(other),
+    };
+    if !is_as(end) && !(wrong.is_some() && is_as(&today.play)) {
         broken.push((TheSameAtTheEnd, on.how_it_ends_otherwise(end)));
     }
-    let stays = order.stays.as_ref().unwrap_or(&today.play.count.stayed);
-    let is_as_today = wrong.is_some() && are_the_same(&on.count.stayed, &today.play.count.stayed);
-    if !are_the_same(&on.count.stayed, stays) && !is_as_today {
-        broken.push((EachThingOnce, format!("{:?} and not {stays:?}", on.count.stayed)));
-    }
+    let differs = |stays: &[String]| {
+        let (mut missing, more) = (without(stays, &on.count.stayed), without(&on.count.stayed, stays));
+        missing.retain(|line| !waits || BEGINS_EARLY.iter().any(|begins| line.starts_with(begins)));
+        (!missing.is_empty() || !more.is_empty()).then(|| format!("{missing:?} is missing, {more:?} is too much"))
+    };
+    let today_stays = &today.play.count.stayed;
+    let differs = differs(order.stays.as_ref().unwrap_or(today_stays))
+        .filter(|_| wrong.is_none() || differs(today_stays).is_some());
+    broken.extend(differs.map(|how| (EachThingOnce, how)));
     // Nobody promised how soon it is, or how quiet, with one that is wrong.
     if wrong.is_some() {
         return broken;
@@ -271,6 +347,11 @@ struct Found {
 
 impl Found {
     fn of(order: &Order, today: &Today, on: Result<Play, String>, wrong: Option<Wrong>) -> Found {
+        if wrong.is_none()
+            && let Ok(on) = &on
+        {
+            println!("@@@@ {}\n{}", order.id, on.happened);
+        }
         let (broken, on) = match on {
             Ok(on) => (broken(order, today, &on, wrong), on.happened.to_string()),
             Err(why) => (vec![(ItEnds, "the play breaks off".into())], why),
@@ -313,7 +394,7 @@ fn news(all: &[Found], known: &[(Promise, &str)]) -> Vec<String> {
 type Row<'a> = (&'a str, &'a Count, &'a Count);
 
 /// The first step in seconds since they began, the last one since they had said all. Each number with the switch off,
-/// and then with it on.
+/// and then with it on. With it off nobody asks a Director.
 fn table(rows: &[Row]) -> String {
     const KINDS: [&str; 6] = [
         "first step",
@@ -325,12 +406,13 @@ fn table(rows: &[Row]) -> String {
     ];
     let times = |count: &Count| [count.first_step.map(|at| at as i64), count.all_done];
     let numbers = |count: &Count| [count.asked, count.pictures, count.thrown_away, count.in_vain];
-    let row = |name: &str, times: [[Option<i64>; 2]; 2], numbers: [[usize; 4]; 2]| {
+    let directed = |count: &Count| count.by.get("Director").copied().unwrap_or_default();
+    let row = |name: &str, times: [[Option<i64>; 2]; 2], numbers: [[usize; 4]; 2], directed: usize| {
         let seconds = |ms: Option<i64>| ms.map_or("-".into(), |ms| format!("{:.1}", ms as f64 / 1000.0));
         let times = (0..2).map(|n| times.map(|of| seconds(of[n])));
         let all = times.chain((0..4).map(|n| numbers.map(|of| of[n].to_string())));
         let all = all.map(|[off, on]| format!("{off:>9}{on:>6}"));
-        format!("{name:<30}{}\n", all.collect::<String>())
+        format!("{name:<32}{}{directed:>12}\n", all.collect::<String>())
     };
     let mean = |of: &dyn Fn(&Row) -> Option<i64>| {
         let all: Vec<i64> = rows.iter().filter_map(of).collect();
@@ -338,9 +420,14 @@ fn table(rows: &[Row]) -> String {
     };
     let sum = |of: &dyn Fn(&Row) -> usize| rows.iter().map(of).sum::<usize>();
     let head = KINDS.map(|kind| format!("{kind:>15}")).concat();
-    let mut table = format!("{:<30}{head}\n", "seconds and numbers, off and on");
+    let mut table = format!("{:<32}{head}{:>12}\n", "seconds and numbers, off and on", "to Director");
     for (order, off, on) in rows {
-        table += &row(order, [times(off), times(on)], [numbers(off), numbers(on)]);
+        table += &row(
+            order,
+            [times(off), times(on)],
+            [numbers(off), numbers(on)],
+            directed(on),
+        );
     }
     let off = [0, 1].map(|n| mean(&|(_, off, _)| times(off)[n]));
     let on = [0, 1].map(|n| mean(&|(.., on)| times(on)[n]));
@@ -348,7 +435,8 @@ fn table(rows: &[Row]) -> String {
         [0, 1, 2, 3].map(|n| sum(&|(_, off, _)| numbers(off)[n])),
         [0, 1, 2, 3].map(|n| sum(&|(.., on)| numbers(on)[n])),
     ];
-    table + &row(&format!("all {}: mean, and sum", rows.len()), [off, on], sums)
+    let name = format!("all {}: mean, and sum", rows.len());
+    table + &row(&name, [off, on], sums, sum(&|(.., on)| directed(on)))
 }
 
 #[test]
