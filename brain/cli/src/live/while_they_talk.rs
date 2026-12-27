@@ -4,33 +4,43 @@ use dardo_kernel::Config;
 
 use super::played::{App, Who, a_session};
 
-/// Whoever goes on after a pause is written down anew, with all that they have said.
 const SAID: &[&str] = &[
-    "Open the calendar.",
-    "Open the calendar. Go to Friday.",
-    "Open the calendar. Go to Friday. And send Ada the mail.",
+    "Answer Ada, Theo and Ana.",
+    "And open the calendar.",
+    "Send Ada the mail.",
+    "And tell me what time it is.",
     "Yes.",
+    "Open the shop.",
+    "No, not the shop.",
 ];
 
 fn answer(who: Who, asked: &str) -> &'static str {
     let has = |words: &str| asked.contains(words);
     match who {
-        Who::List if has("send Ada the mail.") => "READY 3 send Ada the mail",
-        Who::List if has("Go to Friday.") => "NOW 2 go to Friday",
-        Who::List if has("Open the calendar.") => "NOW 1 open the calendar",
+        Who::List if has("not the shop.") => "UNDO 5",
+        Who::List if has("And tell me what time it is.") => "READY 4 answer: what time it is",
+        Who::List if has("And open the calendar.") => "NOW 2 open the calendar",
         Who::List => "DONE",
-        _ if has("end Ada the mail") => "click 100 60\nDONE It is sent.",
-        _ if has("o to Friday") => "press cmd+t\nDONE",
+        _ if has("pen the shop") => "open \"https://shop.example\"\npress cmd+1\npress cmd+2\npress cmd+3\nDONE",
+        _ if has("what time it is") => "DONE It is five.",
+        _ if has("Send Ada the mail") => "press cmd+1\nclick 100 60\nDONE It is sent.",
         _ if has("pen the calendar") => "open \"Calendar\"\nDONE",
+        _ if has("Answer Ada, Theo and Ana.") => {
+            "plan about \"Answers\" \"Ada\" \"Theo\" \"Ana\"\npress cmd+1\ntype \"See you at 5\"\ntick\npress cmd+2\n\
+             type \"Thank you\"\ntick\npress cmd+3\ntype \"On my way\"\ntick\nDONE All three are written."
+        }
         _ => "SILENT",
     }
 }
 
 async fn plays(app: &App) {
-    app.talks(900, 300).await;
-    app.talks(700, 300).await;
-    app.talks(900, 3000).await;
+    app.talks(900, 900).await;
+    app.talks(900, 4000).await;
+    app.talks(700, 900).await;
+    app.talks(1200, 3000).await;
     app.talks(400, 3000).await;
+    app.talks(700, 900).await;
+    app.talks(700, 3000).await;
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
