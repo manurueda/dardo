@@ -1,15 +1,20 @@
 //! What the brain should know about the Mac besides the picture.
 
+use std::cell::Cell;
 use std::process;
 use std::sync::Arc;
+use std::time::Duration;
 
 use dardo_eyes::{Scope, bundle_of, focus, typing};
 use dardo_protocol::Mode;
 use dardo_protocol::brain::{self, AxElement, AxFocus, ClientState};
 use dardo_system::{Desk, Process};
+use tokio::time::Instant;
 
 /// Its programs tell of every field they have.
 const OF_THE_SYSTEM: &str = "com.apple.";
+/// After the last key or click the user has so long until their hands rest.
+const RESTS_AFTER: Duration = Duration::from_secs(3);
 
 /// What the session knows by itself.
 #[derive(Default)]
@@ -21,6 +26,26 @@ pub struct Known {
     pub drive: bool,
     /// What an app asks since the last lines.
     pub asks: Option<String>,
+    /// The user is at something.
+    pub acts: bool,
+}
+
+/// Whether the user is at something, by how often they have touched the keys, the mouse or its wheel.
+#[derive(Default)]
+pub struct Touches {
+    seen: Cell<Option<u32>>,
+    last: Cell<Option<Instant>>,
+}
+
+impl Touches {
+    /// `touches`: so often until now.
+    pub fn go_on(&self, touches: u32) -> bool {
+        let before = self.seen.replace(Some(touches));
+        if before.is_some_and(|before| before != touches) {
+            self.last.set(Some(Instant::now()));
+        }
+        self.last.get().is_some_and(|last| last.elapsed() < RESTS_AFTER)
+    }
 }
 
 /// What gets the keys.
@@ -39,7 +64,8 @@ impl Typing {
         let app = typing(desk, scope).or(is_ours_in_front.then_some(us))?;
         // Its last window has closed, and macOS leaves the app in front.
         let nothing = || (is_ours_in_front && app == us).then(no_window);
-        let (mut focus, bundle) = (focus(&desk.elements(app)).or_else(nothing)?, bundle_of(&**desk, app));
+        let bundle = bundle_of(&**desk, app);
+        let mut focus = focus(&desk.elements(app), bundle.as_deref()).or_else(nothing)?;
         let is_over_another = matches!(scope, Scope::Screen { front: Some(front) } if front != app);
         let is_of_the_system = bundle.as_deref().is_some_and(|id| id.starts_with(OF_THE_SYSTEM));
         // An open menu of the menu bar, such as Sound, keeps every key to
@@ -58,6 +84,7 @@ impl Typing {
             title,
             context,
             takes_text,
+            hidden,
             ..
         } = self.focus;
         AxElement {
@@ -66,6 +93,7 @@ impl Typing {
             dialog: context,
             app: self.bundle,
             takes_text,
+            hidden,
             ..AxElement::default()
         }
     }
@@ -78,6 +106,7 @@ fn no_window() -> AxFocus {
         context: None,
         takes_text: None,
         after_cmd: None,
+        hidden: None,
     }
 }
 
@@ -150,6 +179,7 @@ impl Work<'_> {
             ax_focus: focus,
             frames_held: known.hides,
             app_asks: known.asks,
+            acts: known.acts.then_some(true),
         }
     }
 }
@@ -217,12 +247,14 @@ mod tests {
             context: None,
             takes_text: Some(true),
             after_cmd: Some("c_1".into()),
+            hidden: None,
         };
         let known = Known {
             down: vec!["shift".into()],
             hides: Some("a password field".into()),
             drive: true,
             asks: Some("Save it?".into()),
+            acts: true,
         };
         let typing = Typing {
             bundle: Some("org.example.search".into()),
@@ -235,7 +267,23 @@ mod tests {
         assert_eq!((report.held, report.ax_focus), (vec!["shift".to_string()], Some(focus)));
         assert_eq!(report.frames_held.as_deref(), Some("a password field"));
         assert_eq!(report.drive_consent, Some(true));
-        assert_eq!(report.app_asks.as_deref(), Some("Save it?"));
+        assert_eq!(
+            (report.app_asks.as_deref(), report.acts),
+            (Some("Save it?"), Some(true))
+        );
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn they_are_at_something_until_their_hands_rest() {
+        let touches = Touches::default();
+        assert!(!touches.go_on(7), "that was before anybody looked");
+        assert!(touches.go_on(8));
+        tokio::time::sleep(RESTS_AFTER / 2).await;
+        assert!(touches.go_on(9));
+        tokio::time::sleep(RESTS_AFTER / 2).await;
+        assert!(touches.go_on(9));
+        tokio::time::sleep(RESTS_AFTER / 2).await;
+        assert!(!touches.go_on(9));
     }
 
     #[test]
@@ -415,6 +463,7 @@ mod tests {
                 context: Some("New note".into()),
                 takes_text: Some(true),
                 after_cmd: None,
+                hidden: None,
             },
         };
         let field = typing("Note").element();

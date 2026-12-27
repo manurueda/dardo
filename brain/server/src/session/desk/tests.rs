@@ -3,13 +3,16 @@
 
 mod messages;
 
+use std::future::pending;
 use std::mem::take;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
+use dardo_gate::Reply as Says;
 use dardo_instant::did_not_run;
 use dardo_kernel::Config;
 use dardo_kernel::testing::{Reply, ScriptedModel};
+use dardo_language::ENGLISH;
 use dardo_live::{Delegated, Failure, LOOK_AT_IT, News, Note, Ordered, Plan, Step};
 use dardo_protocol::Origin;
 use dardo_text::text::len;
@@ -107,6 +110,43 @@ async fn the_app_shows_the_conversation() {
     assert_eq!(app.heard("plan.updated"), plans);
 }
 
+/// The names only once they said yes to the messages, and not of what came on the list later.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_app_hears_what_a_list_is_about_and_who_gets_its_messages() {
+    let (world, live) = world(json!({}), config());
+    let desk = desk(&world, &live).await;
+    let to = ["Nora: her talk", "Theo Lind: a photo: the bridge"].map(String::from);
+    let asked_about = Plan::of_messages(&to).unwrap().unsent();
+    let mut agreed = Plan {
+        title: "The evening".into(),
+        waits: false,
+        is_agreed: true,
+        ..asked_about.clone()
+    };
+    agreed.end(None, dardo_live::End::Done).unwrap();
+    agreed.steps.push(Step {
+        says: "3. Ada: her post".into(),
+        is_added: true,
+        end: None,
+    });
+    for plan in [asked_about, agreed] {
+        desk.tell(News::Plan(plan));
+    }
+    sleep(Duration::from_millis(1)).await;
+    let (nora, theo) = ("1. Nora: her talk", "2. Theo Lind: a photo: the bridge");
+    let plans = [
+        json!({"steps": [nora, theo], "done": 0, "waits": true}),
+        json!({
+            "title": "The evening",
+            "steps": [nora, theo, "3. Ada: her post"],
+            "done": 1,
+            "added": [2],
+            "to": [{"step": 0, "name": "Nora"}, {"step": 1, "name": "Theo Lind"}],
+        }),
+    ];
+    assert_eq!(world.app.heard("plan.updated"), plans);
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn the_app_plays_the_models_voice() {
     let (world, live) = world(json!({}), config());
@@ -191,7 +231,7 @@ async fn an_order_that_says_it_all_runs_by_itself() {
     let tab = desk.order("Tap de Audio.").unwrap();
     assert!(tab.is_harmless);
     let unknown = Ordered::Unknown {
-        why: did_not_run("Tap de Audio.", why, Tongue::English),
+        why: did_not_run("Tap de Audio.", why, ENGLISH),
         tried: Some(format!("tab \"Audio\" (error: {why})")),
     };
     assert_eq!(tab.run.await, unknown);
@@ -201,6 +241,21 @@ async fn an_order_that_says_it_all_runs_by_itself() {
     let _turn = desk.take_turn().unwrap();
     let busy = desk.order("next song").unwrap().run.await;
     assert_eq!(busy, Ordered::Failed(BUSY.into()));
+}
+
+/// In German "an" ends a whole order, and in English a name comes after it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_goes_on_is_told_by_the_language_that_they_speak() {
+    for (tongue, whole, half) in [
+        (Tongue::chosen("de", &[]), "Mach das Licht an.", "Schreib Ana und"),
+        (Tongue::ENGLISH, "Schreib Ana und", "Mach das Licht an."),
+    ] {
+        let config = config();
+        *config.tongue.lock() = tongue;
+        let (world, live) = world(json!({}), config);
+        let desk = desk(&world, &live).await;
+        assert!(desk.is_unfinished(half) && !desk.is_unfinished(whole), "{tongue:?}");
+    }
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
@@ -337,11 +392,7 @@ async fn what_it_said_goes_when_they_say_so() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_somebody_dictates_is_typed_only_where_a_text_has_the_keys() {
     let nowhere = || Ordered::Unknown {
-        why: did_not_run(
-            "Escribe hola.",
-            "click where the text goes, and say it again",
-            Tongue::English,
-        ),
+        why: did_not_run("Escribe hola.", "click where the text goes, and say it again", ENGLISH),
         tried: None,
     };
     for (focused, ended) in [
@@ -456,7 +507,7 @@ async fn what_an_app_asks_is_for_whoever_ran_the_last_line() {
     world.place.board.end(task, Ending::Done);
     desk.begins();
     act("press cmd+w").await;
-    desk.stop().await;
+    desk.stop(false).await;
     assert_eq!(the_app_asks(Some("Save it?")).await, None, "they said stop");
     world.app.show_screen();
     desk.begins();
@@ -589,6 +640,24 @@ async fn it_is_in_a_terminal_where_another_app_can_come_in_front() {
             world.say("client.state", state).await;
             assert_eq!(desk.is_in_a_terminal(), is_one && others_come, "{app}");
         }
+    }
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_app_in_front_is_one_that_they_come_back_to() {
+    for (mode, app, front) in [
+        ("drive", "Safari", Some("Safari")),
+        ("drive", "SecurityAgent", None),
+        ("background", "Safari", None),
+    ] {
+        let (world, live) = world(json!({"mode": mode}), config());
+        let desk = desk(&world, &live).await;
+        assert_eq!(desk.front_app(), None, "nobody has said");
+        let state = json!({
+            "held": [], "pointer": {"x": 0, "y": 0}, "drive_consent": true, "frontmost_app": app,
+        });
+        world.say("client.state", state).await;
+        assert_eq!(desk.front_app().as_deref(), front, "{mode}, {app}");
     }
 }
 
@@ -782,8 +851,8 @@ async fn they_are_asked_in_their_language_and_about_the_app_in_front() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn who_reads_only_one_language_is_asked_in_that_one() {
     for (tongue, asks) in [
-        (Tongue::OnlyEnglish, "Close this tab?"),
-        (Tongue::OnlySpanish, "¿Cierro esta pestaña?"),
+        (Tongue::ONLY_ENGLISH, "Close this tab?"),
+        (Tongue::ONLY_SPANISH, "¿Cierro esta pestaña?"),
     ] {
         let config = judged_by_words();
         *config.tongue.lock() = tongue;
@@ -802,6 +871,41 @@ async fn who_reads_only_one_language_is_asked_in_that_one() {
             assert_eq!(asked.last().unwrap(), asks, "{says}");
         }
     }
+}
+
+/// In the settings, while the session goes on. The app writes what it knows again and again, and
+/// that takes nothing back of what they say since.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn they_are_asked_in_the_language_that_they_choose_meanwhile() {
+    let config = judged_by_words();
+    let app_says = config.tongue.clone();
+    let (world, live) = world(json!({"mode": "drive"}), config);
+    world.app.says_yes.set(true);
+    let browser = json!({"held": [], "pointer": {"x": 0, "y": 0}, "frontmost_app": "Safari"});
+    world.say("client.state", browser).await;
+    let desk = desk(&world, &live).await;
+    let chosen = |code: &str| Tongue::reading(Some(code), &["en-US".into()]);
+    let (german, spanish) = (chosen("de"), chosen("es"));
+    let texts = &german.texts().asks;
+    for (says, chosen, asks) in [
+        ("What is the weather in Rome?", Tongue::ENGLISH, "Close this tab?"),
+        ("", german, &*texts.asked(texts.close_tab)),
+        // They asked for it in English, but before they chose this.
+        ("", spanish, "¿Cierro esta pestaña?"),
+        ("Look for a flight to Rome.", spanish, "Close this tab?"),
+        ("", spanish, "Close this tab?"),
+        ("Busca un hotel en Roma.", spanish, "¿Cierro esta pestaña?"),
+    ] {
+        if !says.is_empty() {
+            desk.tell(heard(says, false));
+        }
+        *app_says.lock() = chosen;
+        let asked = desk.take_turn().unwrap().act("press cmd+w").await.unwrap();
+        assert!(asked.ran(), "{says}: {asked}");
+        let asked = world.app.values("confirm.request", "summary");
+        assert_eq!(asked.last().unwrap(), asks, "{chosen:?}: {says}");
+    }
+    assert_eq!(world.services.call.ended.get(), 0, "the conversation is the same");
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
@@ -853,6 +957,44 @@ async fn a_question_can_be_answered_by_voice() {
     assert!(!deletes.await.unwrap().ran());
 }
 
+/// They see where it is, and Dardo does nothing until they have done it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_only_they_can_do_has_a_ring_until_it_is_over() {
+    const RING: &str = "circle 214 498 24 @theirs keep";
+    for (can, lines) in [(json!(["draw"]), &[RING, "erase @theirs"][..]), (json!([]), &[])] {
+        let (world, live) = world(json!({"mode": "drive", "capabilities": can}), judged_by_words());
+        let desk = desk(&world, &live).await;
+        desk.tell(heard("fill in the form and send it", false));
+        let turn = desk.take_turn().unwrap();
+        let ticks = Box::pin(sleep(Duration::from_secs(8)));
+        let mut waits = turn.leaves_to_them("Tick the box", Some((214, 498)), ticks);
+        assert!(timeout(Duration::from_secs(7), &mut waits).await.is_err(), "it waits");
+        assert_eq!(world.app.lines(), lines[..lines.len().min(1)]);
+        let asked = &world.app.heard("confirm.request")[0];
+        assert_eq!(
+            (&asked["summary"], &asked["theirs"]),
+            (&json!("Tick the box"), &json!(true))
+        );
+        assert_eq!(world.app.labels().last().unwrap(), "Waiting for you");
+        assert_eq!(waits.await, Says::Yes);
+        sleep(Duration::from_millis(100)).await;
+        assert_eq!(world.app.lines(), lines);
+        assert_eq!(world.app.labels().last().unwrap(), "Working", "and the card goes");
+        // They stop it, and nothing stays on their screen.
+        let mut waits = turn.leaves_to_them("Tick the box", Some((214, 498)), Box::pin(pending()));
+        assert!(timeout(Duration::from_secs(7), &mut waits).await.is_err());
+        drop(waits);
+        sleep(Duration::from_millis(100)).await;
+        assert_eq!(world.app.lines(), [lines, lines].concat());
+        // Such as a yes on their phone.
+        let mut waits = turn.leaves_to_them("Say yes on your phone", None, Box::pin(pending()));
+        assert!(timeout(Duration::from_secs(7), &mut waits).await.is_err());
+        desk.answer("ya está", desk.question().as_ref());
+        assert_eq!(waits.await, Says::Yes);
+        assert_eq!(world.app.lines().len(), 2 * lines.len(), "it is nowhere on the screen");
+    }
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_they_say_instead_of_a_yes_holds_the_line_back() {
     let terms = json!({"mode": "drive", "confirmations": false, "pays": true, "capabilities": ["countdown"]});
@@ -869,7 +1011,11 @@ async fn what_they_say_instead_of_a_yes_holds_the_line_back() {
             "Press something that may pay? Say “yes, pay”",
         ),
         ("pay it", true, "Press something that may pay"),
-        ("¿cuánto es?", true, "¿Pulso algo que quizá pague? Di «sí, paga»"),
+        (
+            "¿cuánto es?",
+            true,
+            "¿Pulso algo que quizá pague? Di «sí, confirma el pago»",
+        ),
         // It is of any language.
         ("ok", true, "Pulso algo que quizá pague"),
     ] {
@@ -1260,7 +1406,7 @@ async fn what_it_handed_over_ends_with_a_stop_or_with_the_conversation() {
         sleep(Duration::from_secs(1)).await;
         match says_stop {
             true => {
-                desk.stop().await;
+                desk.stop(false).await;
                 assert!(job.ended.await.starts_with("stopped"));
             }
             false => drop(job),

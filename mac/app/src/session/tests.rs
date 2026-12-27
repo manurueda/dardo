@@ -17,6 +17,7 @@ use dardo_protocol::{NackScope, NotDone, Payment, Say};
 use dardo_system::testing::{FakeDesk, FakeElement};
 use dardo_system::{Attribute, Display, Element as _, Handle, OwnWindows, Point, Process};
 use serde_json::{Value, json};
+use tokio::sync::oneshot;
 use tokio::task::yield_now;
 use tokio::time::timeout;
 
@@ -39,6 +40,9 @@ struct World {
     sent: FakePoster,
     workspace: FakeWorkspace,
     busy: Rc<Cell<bool>>,
+    stops: Rc<Cell<Stops>>,
+    /// Somebody else looks at the app, and has this picture of it once it is there.
+    alone: Rc<RefCell<Option<oneshot::Receiver<Vec<u8>>>>>,
     work: Job<()>,
 }
 
@@ -76,13 +80,25 @@ impl World {
             Rc::new(Hands::start(make).unwrap())
         };
         let (app, brain) = Connection::pair();
-        let busy = Rc::new(Cell::new(false));
+        let (busy, stops) = (Rc::new(Cell::new(false)), Rc::<Cell<Stops>>::default());
+        let alone = Rc::<RefCell<Option<oneshot::Receiver<Vec<u8>>>>>::default();
         let devices = Devices {
             desk: desk.clone(),
             hands: hands.clone(),
             heed: Box::new({
-                let busy = busy.clone();
-                move |is_busy| busy.set(is_busy)
+                let (busy, stops) = (busy.clone(), stops.clone());
+                move |now| {
+                    busy.set(now != Stops::Nothing);
+                    stops.set(now);
+                }
+            }),
+            looks: Box::new({
+                let alone = alone.clone();
+                move |app| {
+                    assert_eq!(app, "Chat");
+                    let picture = alone.take();
+                    Box::pin(async move { picture?.await.ok() })
+                }
             }),
         };
         let (session, told) = Session::open(Plan::of(&settings), app.told, devices);
@@ -102,6 +118,8 @@ impl World {
             sent,
             workspace,
             busy,
+            stops,
+            alone,
             work,
         }
     }
@@ -682,6 +700,53 @@ async fn a_question_about_money_has_no_end() {
     }
 }
 
+/// They do it with their own mouse, for as long as they need.
+#[tokio::test(flavor = "local")]
+async fn what_only_they_can_do_waits_and_stops_at_nothing_that_they_do() {
+    let mut world = World::new(|settings| settings.mode = Mode::Drive);
+    world.seen().await;
+    world.label(Label::Working);
+    world.line("c_1", "circle 10 20 24 @theirs keep");
+    let ring = told!(world, Told::Shows(showing) => showing);
+    assert!(ring.done.send(Ok(())).is_ok() && world.result().await.ok);
+    world.label(Label::Asking);
+    let theirs = json!({"confirm_id": "ask_1", "summary": "Tick the box", "countdown_s": 180.0, "theirs": true});
+    world.says(ev::CONFIRM_REQUEST, theirs);
+    let asked = told!(world, Told::Asks { about, is_theirs, within, .. } => (about, is_theirs, within));
+    assert_eq!(asked, ("Tick the box".into(), true, None));
+    assert!(!world.busy.get(), "it is their mouse now");
+    // The brain has seen it.
+    world.label(Label::Working);
+    told!(world, Told::Answered => ());
+}
+
+/// Their hand is on its way from the box when it goes on, or from the button of the card.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn for_two_seconds_after_what_only_they_could_do_the_pointer_alone_stops_nothing() {
+    for (is_theirs, then) in [(true, Stops::AllButMotion), (false, Stops::All)] {
+        for they_press in [false, true] {
+            let what = format!("theirs: {is_theirs}, with a button: {they_press}");
+            let mut world = World::new(|_| {});
+            world.label(Label::Asking);
+            let question =
+                json!({"confirm_id": "ask_1", "summary": "Tick the box", "countdown_s": 180.0, "theirs": is_theirs});
+            world.says(ev::CONFIRM_REQUEST, question);
+            told!(world, Told::Asks { .. } => ());
+            assert_eq!(world.stops.get(), Stops::Nothing, "{what}");
+            if they_press {
+                world.session.answer(true);
+            }
+            world.label(Label::Working);
+            told!(world, Told::Label { label: Label::Working, .. } => ());
+            assert_eq!(world.stops.get(), then, "{what}");
+            sleep(Duration::from_millis(1900)).await;
+            assert_eq!(world.stops.get(), then, "{what}");
+            sleep(Duration::from_millis(700)).await;
+            assert_eq!(world.stops.get(), Stops::All, "{what}");
+        }
+    }
+}
+
 /// Each payment has one end, and only the one whose card is there can have it.
 #[tokio::test(flavor = "local")]
 async fn what_comes_of_a_payment_is_told_once() {
@@ -1160,6 +1225,46 @@ async fn the_brain_learns_which_app_a_name_would_open() {
         }
         assert!(world.workspace.opened().is_empty() && !world.hands.work().is_acting());
     }
+}
+
+/// That one may be behind others, and it takes a second.
+#[tokio::test(flavor = "local")]
+async fn the_brain_sees_an_app_by_itself_unless_it_works_in_another_alone() {
+    for only_app in [None, Some("Editor".to_string())] {
+        let sees = only_app.is_none();
+        let mut world = World::new(|settings| settings.only_app = only_app);
+        world
+            .workspace
+            .knows("chat", Place::App("/Applications/Chat.app".into()));
+        let (shows, picture) = oneshot::channel();
+        world.alone.replace(Some(picture));
+        world.says(ev::AX_QUERY, json!({"query_id": "ax_1", "looks": "chat"}));
+        if sees {
+            // What else it asks does not wait for that.
+            world.says(ev::AX_QUERY, json!({"query_id": "ax_2", "opens": "chat"}));
+            let found = world.found().await;
+            assert_eq!((&*found.query_id, found.elements.len()), ("ax_2", 1));
+            shows.send(b"a picture".to_vec()).unwrap();
+        }
+        let found = world.found().await;
+        let picture = sees.then(|| BASE64_STANDARD.encode("a picture"));
+        assert_eq!((&*found.query_id, found.picture), ("ax_1", picture));
+        // It shows no window, or there is no app of that name.
+        for name in ["chat", "Roma"] {
+            world.says(ev::AX_QUERY, json!({"query_id": name, "looks": name}));
+            let found = world.found().await;
+            assert_eq!((&*found.query_id, found.picture), (name, None));
+        }
+    }
+}
+
+#[tokio::test(flavor = "local")]
+async fn the_brain_learns_that_they_type_or_click_just_now() {
+    let mut world = World::new(|_| {});
+    assert_eq!(world.state(|_| true).await.acts, None);
+    world.desk.touch();
+    assert_eq!(world.state(|state| state.acts.is_some()).await.acts, Some(true));
+    world.state(|state| state.acts.is_none()).await;
 }
 
 #[tokio::test(flavor = "local")]

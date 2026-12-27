@@ -5,6 +5,7 @@ use dardo_language::{ENGLISH, Texts, shown_in, texts};
 
 use super::App;
 use super::live::Live;
+use super::yielding::called;
 use crate::view::Talk;
 
 impl App {
@@ -44,9 +45,10 @@ impl App {
 
     pub(super) fn talks(&self) -> Talk {
         let hears = self.microphone.as_ref().filter(|microphone| microphone.is_open());
+        let notices = &self.shown().notices;
         match (hears, self.yields(), &self.live) {
             (Some(microphone), ..) if !microphone.is_live() || !self.view.settings.live => Talk::Held,
-            (_, Some(who), _) => Talk::Waits((self.shown().notices.on_a_call)(who)),
+            (_, Some(who), _) => Talk::Waits(notices.on_a_call(called(who, notices))),
             _ if !self.view.settings.live => Talk::Off,
             (_, _, Live::On { with, fps, .. }) => Talk::Live {
                 with: with.clone(),
@@ -82,7 +84,7 @@ impl App {
     /// The doctor speaks English. It sees by itself that a speech model is on its way.
     fn why_not(&self) -> Option<String> {
         if let Some(problem) = self.fails(ENGLISH) {
-            return Some(problem.notice.whole());
+            return Some(problem.notice.whole(&ENGLISH.notices));
         }
         match self.view.download {
             Some(_) => self.why_it_did_not_come().and(self.not_fetched.clone()),

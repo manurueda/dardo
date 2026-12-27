@@ -4,7 +4,7 @@
 use std::cell::{OnceCell, RefCell};
 use std::ffi::c_void;
 use std::ptr::NonNull;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, mpsc};
 use std::thread::{self, JoinHandle};
 use std::time::Instant;
@@ -22,7 +22,7 @@ use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
 use crate::brake::Brake;
 use crate::layout::Stroke;
-use crate::takeover::{Arbiter, Tolerance, Touch, Verdict};
+use crate::takeover::{Arbiter, Stops, Tolerance, Touch, Verdict};
 use crate::twice::{ControlTwice, Together, Twice};
 
 const ESCAPE: i64 = 53;
@@ -61,6 +61,8 @@ pub enum Takeover {
     /// The Esc key, each time: whatever is said or shown goes.
     Escape,
     Interrupt,
+    /// The same, and they did nothing but move the pointer.
+    Moves,
     StopAll,
     /// Control, for the second time in a row. This alone stops nothing.
     Control(Twice),
@@ -77,7 +79,7 @@ pub struct Tap {
 
 #[derive(Default)]
 struct Heeded {
-    busy: AtomicBool,
+    stops: Mutex<Stops>,
     tolerance: Mutex<Tolerance>,
     /// The modifiers alone that they talk with. 0: they talk with other keys.
     talk: AtomicU64,
@@ -129,9 +131,9 @@ impl Tap {
         Ok((tap, takeovers))
     }
 
-    /// Whether there is something now that the user can interrupt.
-    pub fn heed(&self, busy: bool) {
-        self.heeded.busy.store(busy, Ordering::Relaxed);
+    /// Whether there is something now that the user can interrupt, and with what.
+    pub fn heed(&self, stops: Stops) {
+        *self.heeded.stops.lock().unwrap_or_else(PoisonError::into_inner) = stops;
     }
 
     pub fn tolerate(&self, tolerance: Tolerance) {
@@ -257,15 +259,19 @@ impl Ears {
             Some(touch) => touch,
         };
         let at = self.since.elapsed().as_secs_f64();
-        let busy = self.heeded.busy.load(Ordering::Relaxed);
+        let stops = *self.heeded.stops.lock().unwrap_or_else(PoisonError::into_inner);
         let tolerance = *self.heeded.tolerance.lock().unwrap_or_else(PoisonError::into_inner);
-        let verdict = self.arbiter.borrow_mut().observe(touch, at, busy, tolerance);
+        let verdict = self
+            .arbiter
+            .borrow_mut()
+            .observe(touch, at, stops.counts(touch), tolerance);
         if verdict != Verdict::Nothing {
             self.brake.pull();
         }
         let escape = (touch == Touch::Escape).then_some(Takeover::Escape);
         let takeover = match verdict {
             Verdict::Nothing => None,
+            Verdict::Interrupt if matches!(touch, Touch::Motion(_)) => Some(Takeover::Moves),
             Verdict::Interrupt => Some(Takeover::Interrupt),
             Verdict::StopAll => Some(Takeover::StopAll),
         };
@@ -400,7 +406,7 @@ mod tests {
         ears.hear(CGEventType::KeyDown, &key(53));
         assert_eq!(takeovers.try_recv(), Ok(Takeover::Escape));
         assert!(ticket.holds());
-        ears.heeded.busy.store(true, Ordering::Relaxed);
+        *ears.heeded.stops.lock().unwrap() = Stops::All;
         ears.hear(CGEventType::KeyDown, &key(0));
         assert_eq!(takeovers.try_recv(), Ok(Takeover::Interrupt));
         assert!(!ticket.holds());
@@ -412,7 +418,15 @@ mod tests {
         );
         assert!(!ticket.holds());
 
-        ears.heeded.busy.store(false, Ordering::Relaxed);
+        // Whoever only moves the pointer can be on the way to look at something.
+        let ticket = brake.ticket();
+        for _ in 0..3 {
+            ears.hear(CGEventType::MouseMoved, &mouse(CGEventType::MouseMoved));
+        }
+        assert_eq!(takeovers.try_recv(), Ok(Takeover::Moves));
+        assert!(!ticket.holds() && takeovers.try_recv().is_err());
+
+        *ears.heeded.stops.lock().unwrap() = Stops::Nothing;
         let ticket = brake.ticket();
         let control = key(59);
         for flags in [CGEventFlags::MaskControl, CGEventFlags(0), CGEventFlags::MaskControl] {
@@ -430,7 +444,7 @@ mod tests {
         let (told, mut takeovers) = unbounded_channel();
         let brake = Brake::default();
         let ears = Ears::new(Arc::default(), brake.clone(), told);
-        ears.heeded.busy.store(true, Ordering::Relaxed);
+        *ears.heeded.stops.lock().unwrap() = Stops::All;
         let option = CGEventFlags::MaskAlternate;
         let press = |code: u16, flags: u64| {
             let pressed = key(code);

@@ -1,7 +1,7 @@
 //! Times in words, for whoever looks at them now.
 
-use dardo_language::clock::Texts;
-use dardo_language::{Language, texts};
+use dardo_app::words::how_often;
+use dardo_language::{Texts, Written, texts};
 
 const DAY: f64 = 86_400.0;
 
@@ -15,7 +15,7 @@ pub struct Clock {
     /// The user reads 3 in the afternoon as "3:00 PM".
     pub is_twelve_hours: bool,
     /// And the words around it in this one.
-    pub language: Option<Language>,
+    pub language: Option<Written>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -41,8 +41,8 @@ impl Clock {
 
     pub fn day_name(&self, then: f64) -> String {
         match self.day(then) {
-            Day::Today => self.texts().today.into(),
-            Day::Yesterday => self.texts().yesterday.into(),
+            Day::Today => self.texts().clock.today.into(),
+            Day::Yesterday => self.texts().clock.yesterday.into(),
             Day::Earlier => self.date_name(then),
         }
     }
@@ -50,43 +50,75 @@ impl Clock {
     /// For whoever reads it on another day.
     pub fn date_name(&self, then: f64) -> String {
         let (day, month) = day_and_month(self.date(then));
-        (self.texts().date)(day, month)
+        self.texts().writing.short_date(day, month)
     }
 
     pub fn time(&self, then: f64) -> String {
-        let minutes = (self.here(then).rem_euclid(DAY) / 60.0) as u32;
-        let (hour, minute) = (minutes / 60, minutes % 60);
-        match self.is_twelve_hours {
-            true => (self.texts().twelve_hours)(hour, minute),
-            false => format!("{hour}:{minute:02}"),
-        }
+        let [hour, minute] = self.hour_and_minute(then);
+        self.texts().writing.time(hour, minute, self.is_twelve_hours)
     }
 
-    /// "until Monday 7:00". Of today it is only the hour.
+    /// "until Monday 07:00". Of today it is only the hour.
     pub fn until(&self, then: f64) -> String {
         let date = self.date(then);
         // The first day of 1970 was a Thursday.
         let day = (date != self.today()).then(|| (date + 3).rem_euclid(7) as usize);
-        (self.texts().until)(day, &self.time(then))
+        self.texts()
+            .until(day, self.hour_and_minute(then), self.is_twelve_hours)
     }
 
     /// How long something was.
     pub fn took(&self, seconds: f64) -> String {
-        let texts = self.texts();
+        let Texts { writing, clock, .. } = self.texts();
         // What rounds up to the next unit is said in it.
         if seconds < 9.95 {
-            (texts.tenths)(seconds)
+            clock.seconds(&writing.number(seconds, 1))
         } else if seconds < 59.5 {
-            (texts.seconds)(seconds)
+            clock.seconds(&writing.number(seconds, 0))
         } else if seconds < 3570.0 {
-            (texts.minutes)(seconds / 60.0)
+            clock.minutes(&writing.number(seconds / 60.0, 0))
         } else {
-            (texts.hours)(seconds / 3600.0)
+            clock.hours(&writing.number(seconds / 3600.0, 0))
         }
     }
 
+    /// "10 min": how often something is done, as somebody said it.
+    pub fn every(&self, seconds: u32) -> String {
+        how_often(seconds, &self.texts().clock)
+    }
+
+    /// "4 min": how long until something comes. `every`: how often it does.
+    pub fn left(&self, then: f64, every: u32) -> String {
+        let clock = &self.texts().clock;
+        let left = (then - self.now).max(1.0);
+        // Nobody wants to see each second go by. What comes soon again goes by ten of them, but for a while after a turn
+        // that came to nothing: then it waits for longer than `every`.
+        let every = f64::from(every);
+        if every < 120.0 && left < every + 10.0 {
+            return clock.seconds(&((left / 10.0).ceil() * 10.0).min(every).to_string());
+        }
+        match (left / 60.0).ceil() {
+            minutes if minutes <= 90.0 => clock.minutes(&minutes.to_string()),
+            minutes => clock.hours(&(minutes / 60.0).round().to_string()),
+        }
+    }
+
+    /// When a clock on the wall says that hour next, and not in a few minutes.
+    pub fn next(&self, hour: u32) -> f64 {
+        const SOON: f64 = 1800.0;
+        let here = self.here(self.now);
+        let today = here.div_euclid(DAY) * DAY + f64::from(hour) * 3600.0;
+        let next = if today - here < SOON { today + DAY } else { today };
+        next - (self.offset)(self.now)
+    }
+
     fn texts(&self) -> &'static Texts {
-        &texts(self.language).clock
+        texts(self.language)
+    }
+
+    fn hour_and_minute(&self, then: f64) -> [u32; 2] {
+        let minutes = (self.here(then).rem_euclid(DAY) / 60.0) as u32;
+        [minutes / 60, minutes % 60]
     }
 
     fn here(&self, then: f64) -> f64 {
@@ -130,9 +162,46 @@ mod tests {
 
     fn in_spanish(clock: Clock) -> Clock {
         Clock {
-            language: Some(Language::Spanish),
+            language: Written::of("es"),
             ..clock
         }
+    }
+
+    #[test]
+    fn what_comes_says_how_long_that_is_and_not_each_second() {
+        let left = |seconds: f64, every: u32| madrid().left(NOW + seconds, every);
+        assert_eq!(
+            [600.0, 599.0, 61.0, 59.0, 0.0].map(|left_| left(left_, 600)),
+            ["10 min", "10 min", "2 min", "1 min", "1 min"]
+        );
+        assert_eq!(
+            [30.0, 21.0, 9.0, -4.0].map(|left_| left(left_, 30)),
+            ["30 s", "30 s", "10 s", "10 s"]
+        );
+        // After a turn that came to nothing.
+        assert_eq!(
+            [960.0, 480.0, 70.0, 60.4].map(|left_| left(left_, 60)),
+            ["16 min", "8 min", "2 min", "60 s"]
+        );
+        assert_eq!(
+            [5400.0, 5401.0, 40_000.0].map(|left_| left(left_, 86_400)),
+            ["90 min", "2 h", "11 h"]
+        );
+        assert_eq!(
+            [45, 90, 5400, 7200].map(|every| madrid().every(every)),
+            ["45 s", "90 s", "90 min", "2 h"]
+        );
+    }
+
+    #[test]
+    fn the_next_evening_is_where_the_user_is() {
+        // It is four minutes after four there.
+        let next = |hour: u32| madrid().next(hour);
+        assert_eq!(madrid().time(next(22)), "22:00");
+        assert_eq!(
+            (next(22) - NOW, next(16) - NOW),
+            (5.0 * HOUR + 56.0 * 60.0, 23.0 * HOUR + 56.0 * 60.0)
+        );
     }
 
     #[test]
@@ -144,7 +213,7 @@ mod tests {
         assert_eq!(clock.day(midnight - 1.0), Day::Yesterday);
         assert_eq!(clock.day(midnight - DAY - 1.0), Day::Earlier);
         assert_eq!(clock.day_name(midnight - 1.0), "Yesterday");
-        assert_eq!(clock.day_name(midnight - DAY - 1.0), "20 Dec");
+        assert_eq!(clock.day_name(midnight - DAY - 1.0), "Dec 20");
         let clock = in_spanish(clock);
         assert_eq!(clock.day_name(NOW), "Hoy");
         assert_eq!(clock.day_name(midnight - 1.0), "Ayer");
@@ -170,7 +239,7 @@ mod tests {
         assert_eq!(new_york.time(NOW), "10:04 AM");
         assert_eq!(in_spanish(new_york).time(NOW), "10:04 a. m.");
         assert_eq!(new_york.time(1_782_057_600.0), "12:00 PM");
-        assert_eq!(new_york.day_name(1_782_057_600.0), "21 Jun");
+        assert_eq!(new_york.day_name(1_782_057_600.0), "Jun 21");
     }
 
     #[test]
@@ -180,9 +249,9 @@ mod tests {
         // It is Tuesday, and midnight is in 7 hours and 56 minutes.
         let midnight = NOW + 8.0 * HOUR - 4.0 * 60.0;
         assert_eq!(clock.until(midnight - 60.0), "until 23:59");
-        assert_eq!(clock.until(midnight), "until Wednesday 0:00");
+        assert_eq!(clock.until(midnight), "until Wednesday 00:00");
         let monday = midnight + 5.0 * DAY + 7.0 * HOUR;
-        assert_eq!(clock.until(monday), "until Monday 7:00");
+        assert_eq!(clock.until(monday), "until Monday 07:00");
         assert_eq!(in_spanish(clock).until(monday), "hasta el lunes a las 7:00");
         let new_york = Clock {
             offset: |_| -5.0 * HOUR,
@@ -219,7 +288,7 @@ mod tests {
             (20_088, 31, "Dec"),
         ] {
             let name = madrid().date_name(date as f64 * DAY);
-            assert_eq!(name, format!("{day} {month}"));
+            assert_eq!(name, format!("{month} {day}"));
         }
     }
 }

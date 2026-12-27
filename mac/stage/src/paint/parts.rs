@@ -3,7 +3,7 @@
 
 use dardo_system::{Point, Rect};
 use objc2::rc::Retained;
-use objc2_quartz_core::CALayer;
+use objc2_quartz_core::{CALayer, CAShapeLayer};
 
 use super::beam::beam;
 use super::canvas::{Canvas, shade};
@@ -14,7 +14,7 @@ use super::place::{laid, rect};
 use super::words::{Style, Words};
 use crate::colour::Colour;
 use crate::dart::{SIDE, mark};
-use crate::geometry::{Size, moved};
+use crate::geometry::{Size, moved, side};
 use crate::layout::{BADGE, Row};
 use crate::signs::signs;
 use crate::theme::{BLACK, Glow, WHITE};
@@ -103,19 +103,23 @@ fn signed(canvas: Canvas, words: &Lines, icon: Option<&str>, colour: Option<Colo
     let mut row = Row::new(around.w, words.pitch);
     let at_sign = moved(row.put(Size::new(lying.sign, lying.sign)), 0.0, around.h);
     row.skip(6.0);
-    let picture = icon.and_then(|icon| {
+    let icon = icon.map(|icon| {
         let area = moved(row.put(Size::new(lying.icon, lying.icon)), 0.0, around.h);
         row.skip(5.0);
-        canvas.symbol(icon, canvas.look.pen(colour)[1], 12.0, area)
+        (icon, area)
     });
     let text = Point::new(row.size().w, around.h);
     let all = Size::new(text.x + words.size.w + around.w + 3.0, words.size.h + 2.0 * around.h);
+    // The sign is where one begins to read.
+    let place = |area: Rect| side(area, all.w, words.are_from_right());
     let part = Part::on_glass(canvas, all, round);
-    part.add(&sign(canvas, at_sign, canvas.look.pen(colour)));
+    let pen = canvas.look.pen(colour);
+    part.add(&sign(canvas, place(at_sign), pen));
+    let picture = icon.and_then(|(icon, area)| canvas.symbol(icon, pen[1], 12.0, place(area)));
     if let Some(picture) = picture {
         part.add(&picture);
     }
-    part.add(&words.paint(canvas, words.size.at(text.x, text.y)));
+    part.add(&words.paint(canvas, place(words.size.at(text.x, text.y))));
     part
 }
 
@@ -142,12 +146,17 @@ pub(crate) fn badge(canvas: Canvas, number: u8, colour: Option<Colour>) -> Part 
 /// What takes a drawing away.
 pub(crate) fn close(canvas: Canvas, area: Rect) -> Retained<CALayer> {
     let part = Part::on_glass(canvas, Size::new(area.w, area.h), area.h / 2.0);
-    let at = |x: f64, y: f64| Point::new(area.w / 2.0 + x, area.h / 2.0 + y);
-    let cross = Outline::new().start(at(-3.0, -3.0)).line(at(3.0, 3.0));
-    let cross = cross.start(at(3.0, -3.0)).line(at(-3.0, 3.0));
-    part.add(&canvas.stroke(cross.path(), canvas.look.ink(), 1.5));
+    part.add(&cross(canvas, part.size.at(0.0, 0.0).center(), 3.0, 1.5));
     part.layer.setFrame(rect(area));
     part.layer
+}
+
+/// From its middle it goes so far to each side.
+pub(super) fn cross(canvas: Canvas, middle: Point, far: f64, thick: f64) -> Retained<CAShapeLayer> {
+    let at = |x: f64, y: f64| middle.moved(x, y);
+    let cross = Outline::new().start(at(-far, -far)).line(at(far, far));
+    let cross = cross.start(at(far, -far)).line(at(-far, far));
+    canvas.stroke(cross.path(), canvas.look.ink(), thick)
 }
 
 /// From a card to what it is about.

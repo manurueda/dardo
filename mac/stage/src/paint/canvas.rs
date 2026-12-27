@@ -9,7 +9,7 @@ use objc2::runtime::AnyObject;
 use objc2_app_kit::{NSFontWeightSemibold, NSImage, NSImageSymbolConfiguration};
 use objc2_core_foundation::{CFRetained, CGPoint, CGSize};
 use objc2_core_graphics::{CGColor, CGPath};
-use objc2_foundation::{NSArray, NSNumber, NSPoint, NSRect, NSSize, NSString};
+use objc2_foundation::{NSArray, NSCopying, NSNumber, NSPoint, NSRect, NSSize, NSString};
 use objc2_quartz_core::{
     CAGradientLayer, CALayer, CAShapeLayer, CATransaction, kCAGradientLayerRadial, kCALineCapRound, kCALineJoinRound,
 };
@@ -194,6 +194,14 @@ impl Canvas {
             true.into()
         });
         self.image(&NSImage::imageWithSize_flipped_drawingHandler(size, true, &draw), area)
+    }
+
+    /// Of an app, as large as that area.
+    pub fn icon(self, icon: &NSImage, area: Rect) -> Retained<CALayer> {
+        // Others show it, too, and as large as it was.
+        let icon = icon.copy();
+        icon.setSize(NSSize::new(area.w, area.h));
+        self.image(&icon, area)
     }
 
     /// In the middle of that area.

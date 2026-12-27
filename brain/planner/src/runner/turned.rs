@@ -31,7 +31,7 @@ impl Turned {
     pub(super) fn wrote(&mut self, cmd: &Command) {
         match cmd.verb {
             Verb::Say(_) => self.told = true,
-            Verb::Note(_) | Verb::Task(_) => {}
+            Verb::Note(_) | Verb::Task(_) | Verb::Repeat(_) => {}
             _ => self.worked = true,
         }
     }

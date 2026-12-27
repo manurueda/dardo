@@ -15,6 +15,7 @@ use dardo_system::{Desk, Handle};
 use crate::brake::Ticket;
 use crate::order::Refusal;
 use crate::plan::{Event, Input, To};
+use crate::unread::{boxed, shown};
 
 /// How long the keys rest before each part of a text. Of those that come faster some are lost on their way, with what
 /// is in them. Measured with Claude Code in iTerm2 on an M2: 1 ms loses most of a long text, 2 ms some of it, 5 ms
@@ -22,8 +23,14 @@ use crate::plan::{Event, Input, To};
 const PACE: Duration = Duration::from_millis(10);
 /// It takes them as fast as they come.
 const APPLES: &str = "com.apple.Terminal";
+/// It tells late: it keeps what it told of its screen for 500 ms (`cachedScreenContents` in its source), and tells the
+/// same again to whoever asks meanwhile. The question that fetched it starts that time, and no later one moves it.
+const GHOSTTY: &str = "com.mitchellh.ghostty";
 
 const LOOK: Duration = Duration::from_millis(10);
+/// Sooner a program has often not shown the last letters yet. Where a terminal tells late, a look that comes too early
+/// costs those 500 ms.
+const SHOWN_AFTER: Duration = Duration::from_millis(60);
 /// A Return that comes sooner than anybody types is still a part of the text.
 const AFTER: Duration = Duration::from_millis(130);
 /// The same where nobody can see whether the text is there.
@@ -50,6 +57,8 @@ pub struct Terminal {
     pub app: i32,
     /// It loses what comes too fast.
     is_slow: bool,
+    /// What it tells of its screen can be half a second old.
+    tells_late: bool,
 }
 
 /// The app that gets these keys.
@@ -70,6 +79,7 @@ pub fn terminal(desk: &dyn Desk, keys: To) -> Option<Terminal> {
     Some(Terminal {
         app: app.pid,
         is_slow: bundle != APPLES,
+        tells_late: bundle.eq_ignore_ascii_case(GHOSTTY),
     })
 }
 
@@ -121,71 +131,174 @@ pub struct Echo {
     end: String,
     letters: usize,
     at: Option<Instant>,
-    /// What it showed before a text that would count as pasted. The same text can stand there from an earlier time.
-    before: String,
+    before: Before,
+    late: Late,
+}
+
+/// What tells a text that would count as pasted from the same one of an earlier time, which can stand there too.
+enum Before {
+    /// This was shown before it. Once it is there, there is one copy more.
+    Counted(String),
+    /// Nobody looked before it. Once it is there, the box of the program ends with it.
+    InTheBox,
+}
+
+impl Default for Before {
+    /// Any copy of a short text will do.
+    fn default() -> Before {
+        Before::Counted(String::new())
+    }
+}
+
+/// What is known of a terminal that tells late. No key wipes it away.
+#[derive(Default)]
+struct Late {
+    /// It gets what is typed now.
+    has_keys: bool,
+    /// It shows the box of a program, and a text was seen in one. Before that nobody knows whether this box is the one
+    /// that gets the keys: two programs can share a window.
+    has_box: bool,
+    /// How the last text ended. It may still stand in that box, because it was not sent.
+    end: String,
 }
 
 impl Echo {
     /// Before these go to a terminal.
-    pub fn begins(&mut self, events: &[Event], desk: &dyn Desk, terminal: i32) {
+    pub fn begins(&mut self, events: &[Event], desk: &dyn Desk, terminal: Terminal) {
+        self.late.has_keys = terminal.tells_late;
+        if !terminal.tells_late && matches!(self.before, Before::InTheBox) {
+            // That box is in another terminal.
+            self.before = Before::default();
+        }
         let texts = events.iter().filter_map(|event| match &event.input {
-            Input::Text(text) => Some(text.chars().count()),
+            Input::Text(text) => Some(text.as_str()),
             _ => None,
         });
-        if texts.sum::<usize>() >= AS_PASTED {
-            let field = desk.elements(terminal).focused();
-            self.before = field.and_then(|field| shown(&field)).unwrap_or_default();
+        let text: String = texts.collect();
+        if text.chars().count() < AS_PASTED {
+            return;
         }
+        if terminal.tells_late && self.box_will_tell(&text) {
+            self.before = Before::InTheBox;
+            return;
+        }
+        let field = desk.elements(terminal.app).focused();
+        let shown = field.and_then(|field| look(&field, terminal));
+        self.before = Before::Counted(shown.as_deref().map(bare).unwrap_or_default());
+    }
+
+    /// Whether the end of the box will tell that this text is there. Then nobody looks before it: that picture would
+    /// hide the text for as long as the terminal tells it again.
+    fn box_will_tell(&self, text: &str) -> bool {
+        let Late { has_box, end: last, .. } = &self.late;
+        let end = end_of(self.end.chars().chain(letters(text)));
+        let may_stand_there = last.ends_with(&end) || end.ends_with(last);
+        // So much can be shown as "[Pasted text #1]", and only a count tells that from an older one.
+        let is_long = self.letters + letters(text).count() >= LONG;
+        *has_box && !may_stand_there && !is_long
     }
 
     /// It went out, to a terminal or elsewhere.
     pub fn note(&mut self, input: &Input, is_terminal: bool) {
         match input {
             Input::Text(text) if is_terminal => {
-                self.end.extend(letters(text));
+                self.end = end_of(self.end.chars().chain(letters(text)));
                 self.letters += letters(text).count();
-                let more = self.end.chars().count().saturating_sub(END);
-                self.end = self.end.chars().skip(more).collect();
                 self.at = Some(Instant::now());
+                if self.late.has_keys {
+                    self.late.end.clone_from(&self.end);
+                }
             }
             Input::KeyUp(_) | Input::Rest(_) | Input::Taken => {}
-            _ => *self = Echo::default(),
+            _ => self.forget(),
         }
     }
 
+    /// What was typed may be another text by now.
+    fn forget(&mut self) {
+        let late = std::mem::take(&mut self.late);
+        *self = Echo {
+            late,
+            ..Echo::default()
+        };
+    }
+
     /// Before the next event goes there. A stop ends it, too.
-    pub fn wait(&mut self, next: &Input, desk: &dyn Desk, terminal: i32, ticket: &Ticket) -> Result<(), Refusal> {
+    pub fn wait(&mut self, next: &Input, desk: &dyn Desk, terminal: Terminal, ticket: &Ticket) -> Result<(), Refusal> {
         let is_recent = self.at.is_some_and(|at| at.elapsed() < RECENT);
         if !is_recent || !matches!(next, Input::KeyDown("return" | "enter")) {
             return Ok(());
         }
-        let field = desk.elements(terminal).focused();
+        if let (Before::InTheBox, Some(at)) = (&self.before, self.at)
+            && !ticket.rest(SHOWN_AFTER.saturating_sub(at.elapsed()))
+        {
+            return Ok(());
+        }
+        let field = desk.elements(terminal.app).focused();
         let until = Instant::now() + PATIENCE;
         let is_there = loop {
-            let is_there = field.as_ref().and_then(|field| self.is_in(field));
+            let is_there = field.as_ref().and_then(|field| self.is_in(field, terminal));
             if is_there != Some(false) || Instant::now() >= until || !ticket.rest(LOOK) {
                 break is_there;
             }
         };
         if is_there == Some(false) && ticket.holds() {
             // Only once: who asks again knows better.
-            *self = Echo::default();
+            self.forget();
+            self.late.has_box = false;
             return Err(Refusal::saying(NotDone::NoEcho, NOT_THERE));
         }
         ticket.rest(if is_there.is_some() { AFTER } else { BLIND });
         Ok(())
     }
 
-    /// `None`: it does not say what it shows.
-    fn is_in(&self, field: &Handle) -> Option<bool> {
-        let shown = shown(field)?;
-        let is_new = |text: &str| shown.matches(text).count() > self.before.matches(text).count();
-        Some(self.letters >= LONG && is_new(PASTED) || is_new(&self.end))
+    /// `None`: it does not say what it shows, or nobody can tell whether that is this text.
+    fn is_in(&mut self, field: &Handle, terminal: Terminal) -> Option<bool> {
+        let shown = look(field, terminal);
+        let written = shown
+            .as_deref()
+            .filter(|_| terminal.tells_late)
+            .and_then(boxed)
+            .map(bare);
+        let ends_there = written.as_ref().is_some_and(|written| written.ends_with(&self.end));
+        if terminal.tells_late {
+            self.late.has_box = ends_there || self.late.has_box && written.is_some();
+        }
+        let shown = shown?;
+        match &self.before {
+            Before::Counted(before) => {
+                let shown = bare(&shown);
+                let is_new = |text: &str| shown.matches(text).count() > before.matches(text).count();
+                Some(self.letters >= LONG && is_new(PASTED) || is_new(&self.end))
+            }
+            Before::InTheBox => match written {
+                // Read as one piece with the text before it, it shows as pasted, and an older one can look the same.
+                Some(written) if self.letters >= LONG && written.contains(PASTED) => None,
+                Some(_) => Some(ends_there),
+                // They are in another tab now. What stands there can be from an earlier time.
+                None => (!bare(&shown).contains(&self.end)).then_some(false),
+            },
+        }
     }
 }
 
-fn shown(field: &Handle) -> Option<String> {
-    Some(letters(&field.value()?).collect())
+/// What it shows now, of one that tells late without white space, as `boxed` takes it. `None`: it does not say.
+fn look(field: &Handle, terminal: Terminal) -> Option<String> {
+    if terminal.tells_late {
+        shown(field)
+    } else {
+        field.value()
+    }
+}
+
+/// So much of it tells a text.
+fn end_of(letters: impl Iterator<Item = char>) -> String {
+    let letters: Vec<char> = letters.collect();
+    letters[letters.len().saturating_sub(END)..].iter().collect()
+}
+
+fn bare(text: &str) -> String {
+    letters(text).collect()
 }
 
 /// Without what a program puts between them so that they fit into its window,
@@ -214,12 +327,24 @@ mod tests {
     const APPLES_OWN: Terminal = Terminal {
         app: TERMINAL,
         is_slow: false,
+        tells_late: false,
     };
     const ANOTHER: Terminal = Terminal {
         app: ITERM,
         is_slow: true,
+        tells_late: false,
     };
+    const LATE: Terminal = Terminal {
+        app: TERMINAL,
+        is_slow: true,
+        tells_late: true,
+    };
+    /// For so long it tells again what it told once.
+    const AGAIN: Duration = Duration::from_millis(500);
     const RETURN: Input = Input::KeyDown("return");
+    // In one piece with their Return both would count as pasted.
+    const TRAIN: &str = "Write a note that the night train to Lisbon leaves from platform nine at ten";
+    const MAIL: &str = "Then answer the mail from Nora and ask her whether the tickets for two are paid";
 
     /// A terminal in front. It shows this once it was asked so many times.
     fn desk(shows: &str, late: usize) -> (FakeDesk, Arc<FakeElement>) {
@@ -241,6 +366,46 @@ mod tests {
         (desk, field)
     }
 
+    /// The same, and it tells late.
+    fn late_desk(before: &str, shows: &str, late: usize) -> (FakeDesk, Arc<FakeElement>) {
+        let (desk, field) = desk_after(before, shows, late);
+        (desk, field.tells_again_for(AGAIN))
+    }
+
+    /// Claude Code, with this over its box and in it.
+    fn claude(over: &str, boxed: &str) -> String {
+        let line = "─".repeat(40);
+        format!("{over}\n{line}\n❯\u{a0}{boxed}\n{line}\n  ⏸ manual mode on")
+    }
+
+    /// All of the text goes out there, part by part.
+    fn types(echo: &mut Echo, text: &str, desk: &FakeDesk, terminal: Terminal) {
+        let event = |part: &[char]| Event {
+            input: Input::Text(part.iter().collect()),
+            flags: 0,
+        };
+        let all: Vec<char> = text.chars().collect();
+        let events: Vec<_> = all.chunks(20).map(event).collect();
+        echo.begins(&events, desk, terminal);
+        for event in &events {
+            echo.note(&event.input, true);
+        }
+    }
+
+    /// And its Return is next.
+    fn sends(echo: &mut Echo, desk: &FakeDesk, terminal: Terminal) -> Result<(), Refusal> {
+        echo.wait(&RETURN, desk, terminal, &Brake::default().ticket())
+    }
+
+    /// The last text went to a terminal that tells late, and was seen in the box of a program there.
+    fn after_a_box() -> Echo {
+        let (mut echo, (desk, _)) = (Echo::default(), desk_after(&claude("", ""), &claude("", MAIL), 1));
+        types(&mut echo, MAIL, &desk, LATE);
+        sends(&mut echo, &desk, LATE).unwrap();
+        echo.note(&RETURN, true);
+        echo
+    }
+
     fn typed(texts: &[&str]) -> Echo {
         let mut echo = Echo::default();
         for text in texts {
@@ -252,7 +417,7 @@ mod tests {
     /// Whether the Return may go, how often it looked, and whether it took its time.
     fn returns(echo: &mut Echo, shows: &str, late: usize) -> (bool, usize, bool) {
         let ((desk, field), since) = (desk(shows, late), Instant::now());
-        let goes = echo.wait(&RETURN, &desk, TERMINAL, &Brake::default().ticket());
+        let goes = echo.wait(&RETURN, &desk, APPLES_OWN, &Brake::default().ticket());
         (goes.is_ok(), field.reads(), since.elapsed() >= AFTER)
     }
 
@@ -281,9 +446,9 @@ mod tests {
                 input: Input::Text(text.into()),
                 flags: 0,
             };
-            echo.begins(std::slice::from_ref(&event), &desk, TERMINAL);
+            echo.begins(std::slice::from_ref(&event), &desk, APPLES_OWN);
             echo.note(&event.input, true);
-            let goes = echo.wait(&RETURN, &desk, TERMINAL, &Brake::default().ticket());
+            let goes = echo.wait(&RETURN, &desk, APPLES_OWN, &Brake::default().ticket());
             (goes.is_ok(), field.reads())
         };
         let text = "Look at the tests that failed tonight and tell me which of them are new";
@@ -310,7 +475,7 @@ mod tests {
     fn only_a_return_after_a_text_waits() {
         let waits = |echo: &mut Echo, next: Input| {
             let (desk, field) = desk("$ ls", 0);
-            echo.wait(&next, &desk, TERMINAL, &Brake::default().ticket()).unwrap();
+            echo.wait(&next, &desk, APPLES_OWN, &Brake::default().ticket()).unwrap();
             field.reads() > 0
         };
         assert!(waits(&mut typed(&["ls"]), Input::KeyDown("enter")));
@@ -332,8 +497,225 @@ mod tests {
         let ticket = brake.ticket();
         brake.pull();
         let since = Instant::now();
-        assert_eq!(typed(&["ls"]).wait(&RETURN, &desk, TERMINAL, &ticket), Ok(()));
+        assert_eq!(typed(&["ls"]).wait(&RETURN, &desk, APPLES_OWN, &ticket), Ok(()));
         assert!(since.elapsed() < PATIENCE);
+    }
+
+    #[test]
+    fn only_ghostty_tells_late() {
+        let (desk, _) = desk("$ ", 0);
+        for (app, bundle, tells_late) in [
+            (703, "com.mitchellh.ghostty", true),
+            (704, "com.mitchellh.Ghostty", true),
+            (705, "dev.warp.Warp-Stable", false),
+        ] {
+            desk.open_app(app, "A terminal", bundle);
+            let terminal = terminal(&desk, To::Process(app)).unwrap();
+            assert_eq!((terminal.app, terminal.tells_late), (app, tells_late), "{bundle}");
+        }
+    }
+
+    /// What it told before the text it would tell for half a second more. It is asked then only when the end of the
+    /// box would not say enough.
+    #[test]
+    fn a_terminal_that_tells_late_is_not_asked_before_a_text() {
+        let over = format!("❯ {TRAIN}\n⏺ It is written.");
+        let wrapped = TRAIN.replace(" leaves", "\n  leaves");
+        // The look for a short text finds the box, too.
+        let (mut short, (screen, _)) = (Echo::default(), desk(&claude("", "go on"), 0));
+        types(&mut short, "go on", &screen, LATE);
+        sends(&mut short, &screen, LATE).unwrap();
+        short.note(&RETURN, true);
+        for (mut echo, asked) in [(after_a_box(), 0), (short, 0), (Echo::default(), 1)] {
+            // The text is there for whoever asks after that.
+            let (desk, field) = late_desk(&claude(&over, ""), &claude(&over, &wrapped), asked);
+            let since = Instant::now();
+            types(&mut echo, TRAIN, &desk, LATE);
+            assert_eq!(field.reads(), asked);
+            assert_eq!(sends(&mut echo, &desk, LATE), Ok(()));
+            let took = since.elapsed();
+            match asked {
+                0 => assert!(
+                    took >= SHOWN_AFTER + AFTER && took < Duration::from_millis(300),
+                    "{took:?}"
+                ),
+                _ => assert!(took >= AGAIN + AFTER, "{took:?}: that one is from before"),
+            }
+        }
+    }
+
+    #[test]
+    fn a_return_waits_until_the_text_is_in_the_box() {
+        // The first look came too early.
+        let (mut echo, (desk, _)) = (after_a_box(), late_desk(&claude("", ""), &claude("", TRAIN), 1));
+        let since = Instant::now();
+        types(&mut echo, TRAIN, &desk, LATE);
+        assert_eq!(sends(&mut echo, &desk, LATE), Ok(()));
+        assert!(since.elapsed() >= SHOWN_AFTER + AGAIN + AFTER);
+        // The program is too busy to read any of it. The same words over the box are an older text.
+        let still = claude(&format!("❯ {TRAIN}"), "");
+        let (mut echo, (desk, _)) = (after_a_box(), late_desk(&still, &still, 0));
+        let since = Instant::now();
+        types(&mut echo, TRAIN, &desk, LATE);
+        let refused = Err(Refusal::saying(NotDone::NoEcho, NOT_THERE));
+        assert_eq!(sends(&mut echo, &desk, LATE), refused);
+        assert!(since.elapsed() >= PATIENCE);
+    }
+
+    /// It was not sent, and the box ends with it before it is typed once more.
+    #[test]
+    fn a_text_that_may_still_stand_in_the_box_is_counted() {
+        let again = |between: fn(&mut Echo), shows: &str| {
+            let (mut echo, (empty, _)) = (after_a_box(), desk(&claude("", ""), 0));
+            types(&mut echo, TRAIN, &empty, LATE);
+            between(&mut echo);
+            let (desk, field) = desk_after(&claude("", TRAIN), &claude("", shows), 5);
+            types(&mut echo, TRAIN, &desk, LATE);
+            assert_eq!(field.reads(), 1);
+            (sends(&mut echo, &desk, LATE).is_ok(), field.reads())
+        };
+        let twice = format!("{TRAIN} {TRAIN}");
+        let ways: [fn(&mut Echo); 2] = [|_| {}, |echo| echo.note(&Input::KeyDown("left"), true)];
+        for between in ways {
+            assert_eq!(again(between, &twice), (true, 6));
+            assert!(!again(between, TRAIN).0, "it never came");
+        }
+        // What goes to another terminal meanwhile takes nothing out of that box.
+        let elsewhere = again(|echo| types(echo, MAIL, &desk("$ ", 0).0, APPLES_OWN), &twice);
+        assert_eq!(elsewhere, (true, 6));
+    }
+
+    /// They are in another tab now. Nobody can say there whether it is this text or an older one.
+    #[test]
+    fn without_the_box_a_text_that_stands_there_may_be_an_older_one() {
+        let refused = Err(Refusal::saying(NotDone::NoEcho, NOT_THERE));
+        for (shows, goes) in [(&*format!("$ {TRAIN}"), Ok(())), ("$ ", refused)] {
+            let (mut echo, (desk, field)) = (after_a_box(), late_desk(shows, shows, 0));
+            let since = Instant::now();
+            types(&mut echo, TRAIN, &desk, LATE);
+            assert_eq!(field.reads(), 0);
+            assert_eq!(sends(&mut echo, &desk, LATE), goes);
+            assert!(since.elapsed() >= SHOWN_AFTER + BLIND);
+            let looks = field.reads();
+            echo.note(&RETURN, true);
+            types(&mut echo, MAIL, &desk, LATE);
+            assert_eq!(field.reads(), looks + 1, "there was no box the last time");
+        }
+    }
+
+    /// Two programs share a window. The last box in it is not the one that gets the keys.
+    #[test]
+    fn a_box_that_no_text_was_seen_in_tells_nothing() {
+        let both = |written: &str| format!("{}\n{}", claude("", written), claude("", ""));
+        let mut echo = Echo::default();
+        for text in [MAIL, TRAIN] {
+            let (desk, field) = desk_after(&both(""), &both(text), 1);
+            types(&mut echo, text, &desk, LATE);
+            assert_eq!(field.reads(), 1, "it is counted");
+            assert_eq!(sends(&mut echo, &desk, LATE), Ok(()));
+            echo.note(&RETURN, true);
+        }
+        // They came there from another window. It costs one text, not every one.
+        let (mut echo, (desk, field)) = (after_a_box(), desk(&both(TRAIN), 0));
+        types(&mut echo, TRAIN, &desk, LATE);
+        assert_eq!(field.reads(), 0);
+        assert!(sends(&mut echo, &desk, LATE).is_err());
+        let looks = field.reads();
+        types(&mut echo, MAIL, &desk, LATE);
+        assert_eq!(field.reads(), looks + 1);
+    }
+
+    #[test]
+    fn a_text_that_may_show_as_pasted_is_counted_there_too() {
+        let over = "❯ [Pasted text #1]";
+        let shows = [claude(over, ""), claude(over, "[Pasted text #2]")];
+        for (words, asked) in [(LONG / 4 - 1, 0), (LONG / 4, 1)] {
+            let (mut echo, (desk, field)) = (after_a_box(), desk_after(&shows[0], &shows[1], 5));
+            types(&mut echo, &"word ".repeat(words), &desk, LATE);
+            assert_eq!(field.reads(), asked, "{words}");
+            if asked > 0 {
+                assert_eq!(sends(&mut echo, &desk, LATE), Ok(()));
+                assert_eq!(field.reads(), 6);
+            }
+        }
+        // Two of 400 letters that are read as one piece show as one.
+        let (mut echo, (desk, field)) = (after_a_box(), desk(&shows[0], 0));
+        for (word, asked) in [("mail ", 0), ("note ", 1)] {
+            types(&mut echo, &word.repeat(100), &desk, LATE);
+            assert_eq!(field.reads(), asked, "{word}");
+        }
+    }
+
+    /// Read as one piece they show as one that is pasted. Nobody counted before them, so nobody can tell.
+    #[test]
+    fn a_short_text_behind_a_long_one_may_show_as_pasted() {
+        let (mut echo, (desk, field)) = (after_a_box(), desk(&claude("", "[Pasted text #1]"), 0));
+        types(&mut echo, &"mail ".repeat(120), &desk, LATE);
+        types(&mut echo, "and tell her about the two tickets", &desk, LATE);
+        let since = Instant::now();
+        assert_eq!(sends(&mut echo, &desk, LATE), Ok(()));
+        assert!(since.elapsed() >= BLIND);
+        assert_eq!(field.reads(), 1);
+    }
+
+    #[test]
+    fn every_other_terminal_is_asked_before_a_long_text() {
+        let over = format!("❯ {TRAIN}");
+        for terminal in [
+            APPLES_OWN,
+            Terminal {
+                app: TERMINAL,
+                ..ANOTHER
+            },
+        ] {
+            let (before, after) = (claude(&over, ""), claude(&over, TRAIN));
+            let (mut echo, (desk, field)) = (after_a_box(), desk_after(&before, &after, 5));
+            types(&mut echo, TRAIN, &desk, terminal);
+            assert_eq!(field.reads(), 1);
+            assert_eq!(sends(&mut echo, &desk, terminal), Ok(()));
+            assert_eq!(field.reads(), 6, "one copy is from before");
+        }
+    }
+
+    #[test]
+    fn a_short_text_is_looked_for_everywhere_as_ever() {
+        for (shows, late, looks) in [(claude("", "go on"), 4, 5), (claude("❯ go on", ""), 0, 1)] {
+            for terminal in [APPLES_OWN, LATE] {
+                let (mut echo, (desk, field)) = (after_a_box(), desk_after("❯ ", &shows, late));
+                types(&mut echo, "go on", &desk, terminal);
+                assert_eq!(field.reads(), 0);
+                assert_eq!(sends(&mut echo, &desk, terminal), Ok(()));
+                assert_eq!(field.reads(), looks, "{terminal:?} {shows}");
+            }
+        }
+    }
+
+    /// Another app came to the front after a long text, and no key was pressed since.
+    #[test]
+    fn a_short_text_waits_for_no_box_of_another_terminal() {
+        let text = "git log --oneline --graph --all";
+        let (mut echo, (other, _)) = (after_a_box(), desk(&claude("", ""), 0));
+        types(&mut echo, TRAIN, &other, LATE);
+        let (desk, field) = desk(&format!("$ {text}"), 0);
+        types(&mut echo, text, &desk, APPLES_OWN);
+        let since = Instant::now();
+        assert_eq!(sends(&mut echo, &desk, APPLES_OWN), Ok(()));
+        assert!(since.elapsed() < BLIND);
+        assert_eq!(field.reads(), 1);
+    }
+
+    /// Nobody looks any more then. For a short text there is no such rest, so there is one look.
+    #[test]
+    fn a_stop_ends_the_rest_before_the_first_look() {
+        for (text, looks) in [(TRAIN, 0), ("go on", 1)] {
+            let (mut echo, (desk, field)) = (after_a_box(), desk(&claude("", text), 0));
+            let brake = Brake::default();
+            let ticket = brake.ticket();
+            types(&mut echo, text, &desk, LATE);
+            brake.pull();
+            assert_eq!(echo.wait(&RETURN, &desk, LATE, &ticket), Ok(()));
+            assert_eq!(field.reads(), looks, "{text}");
+        }
     }
 
     #[test]

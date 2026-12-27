@@ -13,7 +13,7 @@ for language; do
   to=../../assets/readme/$language
   mkdir -p "$to"
   for look in dark light; do
-    "$chrome" --headless --hide-scrollbars --allow-file-access-from-files --default-background-color=00000000 \
+    "$chrome" --headless --disable-gpu --hide-scrollbars --allow-file-access-from-files --default-background-color=00000000 \
       --force-device-scale-factor=1.75 --window-size=960,12000 --virtual-time-budget=2500 \
       --user-data-dir="$work/chrome" --enable-logging=stderr --screenshot="$work/all.png" \
       "file://$PWD/pictures/page.html?look=$look&language=$language" > "$work/said" 2>&1

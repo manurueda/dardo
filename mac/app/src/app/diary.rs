@@ -158,6 +158,7 @@ impl Noted {
                 self.has_written = true;
                 "The model shows something".into()
             }
+            Told::Asks { is_theirs: true, .. } => "Waits until they do that themselves".into(),
             Told::Asks { by_itself: false, .. } => "Asks before it goes on".into(),
             Told::Asks { by_itself: true, .. } => "Says what comes, and waits a moment".into(),
             Told::SaysTooLittle => "That was no yes to money".into(),
@@ -219,6 +220,7 @@ impl Event {
             Event::Wish(Some(Wish::Talk(_))) | Event::Session(open::News::Takeover(Takeover::Modifiers(_))) => {
                 "the talk keys"
             }
+            Event::Wish(Some(Wish::Ring(_))) => "itself",
             Event::Wish(_) => "the menu",
             Event::Session(open::News::Takeover(Takeover::Control(_))) => "Control twice",
             Event::Session(open::News::Takeover(_)) => "Esc twice",

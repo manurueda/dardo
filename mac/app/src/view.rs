@@ -5,9 +5,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use dardo_data::Lack;
-use dardo_language::Language;
+use dardo_language::Written;
 use dardo_protocol::Label;
-use dardo_protocol::brain::{Order, OrderBegan, Tokens};
+use dardo_protocol::brain::{Order, OrderBegan, Repeat, Tokens};
 use dardo_text::tongue::Tongue;
 use dardo_update::Update;
 
@@ -25,7 +25,7 @@ pub struct View {
     pub settings: Arc<Settings>,
     /// What the windows and the cards are written in, whatever they speak.
     /// `None`: nobody has asked their Mac yet.
-    pub shown_in: Option<Language>,
+    pub shown_in: Option<Written>,
     /// What they speak. An order in it cannot be a shortcut of theirs.
     pub tongue: Tongue,
     /// What the user has to put right before anything can be done.
@@ -81,6 +81,8 @@ pub struct View {
     pub tokens: Option<(Tokens, f64)>,
     /// How much of their plan with Claude is used, while they want to see it.
     pub used: Used,
+    /// What goes on by itself for them, the one that is due next first.
+    pub repeats: Arc<Vec<Repeat>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

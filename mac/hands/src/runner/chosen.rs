@@ -3,6 +3,7 @@
 
 use std::time::Duration;
 
+use dardo_lines::secrets::Secret;
 use dardo_system::{Facts, Handle};
 use dardo_text::text::squash;
 
@@ -12,8 +13,12 @@ use super::send::is_so_within;
 use crate::brake::Ticket;
 use crate::order::{Action, Order};
 
+/// Those of a page that are looked at for one of a card.
+const FIELDS: usize = 60;
 /// A browser says for a moment what was chosen before.
 const TAKES: Duration = Duration::from_millis(300);
+/// So much more for a page that writes the choice there itself.
+const LONGER: Duration = Duration::from_secs(1);
 
 impl Pick {
     /// Whether a list that says this has got it.
@@ -22,6 +27,12 @@ impl Pick {
             (Some(name), _) => squash(name) == squash(says),
             (None, before) => before.as_ref().is_some_and(|before| before != says),
         }
+    }
+
+    /// Whether it may still come to a list that says this: what it said before. One
+    /// that says nothing may be a button with commands in its menu, and none comes.
+    fn may_come(&self, says: &str) -> bool {
+        !says.trim().is_empty() && self.before.as_deref() == Some(says)
     }
 }
 
@@ -40,12 +51,19 @@ impl Runner {
     }
 
     /// What the list says once the menu has closed, as soon as it has got what was
-    /// picked. `None`: that was the menu of something else, or nobody can tell.
+    /// picked. `None`: that was the menu of something else, or nobody can tell, or
+    /// nobody may know.
     pub(super) fn chosen(&self, pick: &Pick, ticket: &Ticket) -> Option<String> {
         // While another menu is open beside it, nothing is chosen yet.
         let list = self.is_away(&pick.menu).then(|| self.list_of(pick.menu.pid))??;
+        if is_of_a_card(&list) {
+            return None;
+        }
         let says = || list.value().unwrap_or_default();
-        is_so_within(TAKES, ticket, || pick.is_in(&says()));
+        if !is_so_within(TAKES, ticket, || pick.is_in(&says())) {
+            // While it says what it said before, nobody knows yet.
+            is_so_within(LONGER, ticket, || !pick.may_come(&says()));
+        }
         Some(says()).filter(|says| ticket.holds() && !says.trim().is_empty())
     }
 
@@ -67,8 +85,26 @@ impl Runner {
     }
 }
 
-/// What a click there is for, when that is a list.
+/// Beside the number of a card "Month" is that of the card: in a page, and there in doubt it is.
+fn is_of_a_card(list: &Handle) -> bool {
+    let Some(facts) = list.facts() else { return true };
+    let is_beside_one = || {
+        let around = list.clone().outwards();
+        let page = around.filter(|(_, facts)| facts.role == "AXWebArea").last();
+        let Some((page, _)) = page else { return false };
+        let Ok(Some(fields)) = page.text_fields(FIELDS) else {
+            return true;
+        };
+        let mut hidden = fields.iter().filter_map(|field| field.facts()?.hides());
+        hidden.any(|what| what == Secret::Card)
+    };
+    facts.hides().is_some() || facts.may_be_of_a_card() && is_beside_one()
+}
+
+/// What a click there is for, when that is a list. One for a password is none here: what
+/// it says is never read, not even to know it before a pick.
 fn list(there: Handle) -> Option<(Handle, Facts)> {
-    let is_list = |(_, facts): &(Handle, Facts)| matches!(&*facts.role, "AXPopUpButton" | "AXComboBox");
+    let is_list =
+        |(_, facts): &(Handle, Facts)| matches!(&*facts.role, "AXPopUpButton" | "AXComboBox") && !facts.is_secret();
     there.clicked().filter(is_list)
 }

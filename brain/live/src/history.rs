@@ -13,6 +13,7 @@ use std::time::Duration;
 
 use dardo_gate::is_yes_or_no;
 use dardo_kernel::model::{Message, Role};
+use dardo_language::Texts;
 use dardo_text::text::{len, on_one_line, prefix};
 use dardo_text::tongue::Tongue;
 use tokio::time::Instant;
@@ -99,8 +100,8 @@ pub struct History {
     /// forgotten until it is.
     pub waits: bool,
     /// The last words of the model were a question, so what the user says next is
-    /// for it.
-    pub asks: bool,
+    /// for it. Since then.
+    pub asks: Option<Instant>,
 }
 
 /// Where a conversation leaves what was said and done in it, for the one after
@@ -113,6 +114,9 @@ struct Before {
     talk: RefCell<Option<(Instant, History)>>,
     /// The last procedure that was not done to its end.
     list: RefCell<Option<Left>>,
+    /// The last list of the model's own that they stopped. Only their very next words can be
+    /// about it.
+    own: RefCell<Option<Left>>,
 }
 
 /// A list that nobody is at.
@@ -123,10 +127,25 @@ struct Left {
     is_last: bool,
 }
 
+impl Left {
+    /// They say this now, to whomever.
+    fn hears(&mut self, words: &str) {
+        self.is_last &= is_yes_or_no(words);
+        self.list.since += &format!("\n{words}");
+        // These may only be the rest of what they said before.
+        let since = Since {
+            said: self.list.since.clone(),
+            ..Since::default()
+        };
+        self.list.hears(&since);
+    }
+}
+
 impl Past {
     pub fn forget(&self) {
         self.0.talk.take();
         self.0.list.take();
+        self.0.own.take();
     }
 
     pub(crate) fn leave(&self, history: History) {
@@ -151,11 +170,27 @@ impl Past {
         left.as_ref().is_some_and(|left| left.since.elapsed() <= PAST_LASTS)
     }
 
+    /// The same list. What they ask for now can be a change of its messages.
+    pub(crate) fn fresh_list(&self) -> Option<BrokenOff> {
+        self.list().filter(|_| self.is_fresh())
+    }
+
+    /// Another list begins, with a message for each of these. See [`BrokenOff::gives_way_to`]: who
+    /// of the others had none yet, when somebody is on both.
+    pub(crate) fn gives_way_to(&self, readers: &[String]) -> Vec<String> {
+        let readers: Vec<&str> = readers.iter().map(String::as_str).collect();
+        let mut left = self.0.list.borrow_mut();
+        let have_none = left.as_mut().and_then(|left| left.list.gives_way_to(&readers));
+        // Nothing is left that anybody could go on with.
+        left.take_if(|left| have_none.is_some() && left.list.plan.is_over());
+        have_none.unwrap_or_default()
+    }
+
     /// What they are told of a list that was broken off since `then`. `None`: none was.
-    pub fn left_since(&self, then: Instant, tongue: Tongue) -> Option<String> {
+    pub fn left_since(&self, then: Instant, texts: &Texts) -> Option<String> {
         let is_new = self.0.list.borrow().as_ref().is_some_and(|left| left.since >= then);
         let list = self.list().filter(|_| is_new)?;
-        Some(list.told(tongue))
+        Some(list.told(texts))
     }
 
     /// Somebody is at it again.
@@ -163,25 +198,55 @@ impl Past {
         self.0.list.take();
     }
 
-    /// They say this now, to whomever.
-    pub fn hears(&self, words: &str) {
-        let mut left = self.0.list.borrow_mut();
-        if let Some(left) = left.as_mut().filter(|_| !words.trim().is_empty()) {
-            left.is_last &= is_yes_or_no(words);
-            left.list.since += &format!("\n{words}");
-            // These may only be the rest of what they said before.
-            let since = Since {
-                said: left.list.since.clone(),
-                went_to: vec![],
-            };
-            left.list.hears(&since);
-        }
+    /// They stopped this one, which is the model's own. A procedure that was left stays where
+    /// it is.
+    pub(crate) fn leave_its_own(&self, list: BrokenOff) {
+        self.0.own.replace(Some(Left {
+            list,
+            since: Instant::now(),
+            is_last: true,
+        }));
     }
 
-    /// These words can only be about that list: "sigue", and there was nothing else since.
-    pub(crate) fn goes_on_with(&self, words: &str) -> bool {
+    /// The one that they stopped so, while they have said nothing else.
+    pub(crate) fn its_own(&self) -> Option<BrokenOff> {
+        let left = self.0.own.borrow();
+        let left = left.as_ref().filter(|left| left.since.elapsed() <= PAST_LASTS)?;
+        Some(left.list.clone())
+    }
+
+    /// Another list is at hand, or that one again: "go on" is about nothing before it.
+    pub(crate) fn drop_its_own(&self) {
+        self.0.own.take();
+    }
+
+    /// Somebody is at this one again. What it came in the middle of goes on after it, and is
+    /// left no longer either.
+    pub(crate) fn takes_up(&self, list: &BrokenOff) {
+        if list.plan.has_numbers() {
+            return self.take_list();
+        }
+        let goes_on_after = |left: &mut Left| list.before.as_ref().is_some_and(|before| before.is(&left.list));
+        self.0.list.borrow_mut().take_if(goes_on_after);
+    }
+
+    /// They say this now, to whomever.
+    pub fn hears(&self, words: &str) {
+        if words.trim().is_empty() {
+            return;
+        }
+        for place in [&self.0.list, &self.0.own] {
+            place.borrow_mut().iter_mut().for_each(|left| left.hears(words));
+        }
+        self.0.own.borrow_mut().take_if(|own| !own.is_last);
+    }
+
+    /// These words can only be about one of those lists: "sigue", and there was nothing else
+    /// since. The model's own comes first.
+    pub fn goes_on_with(&self, words: &str) -> bool {
         let is_last = self.0.list.borrow().as_ref().is_some_and(|left| left.is_last);
-        is_last && self.list().is_some_and(|list| !list.plan.is_over()) && only_goes_on(words)
+        let is_left = is_last && self.list().is_some_and(|list| !list.plan.is_over());
+        (is_left || self.its_own().is_some()) && only_goes_on(words)
     }
 
     /// What there is to go on from.
@@ -357,13 +422,13 @@ mod tests {
     fn after_their_first_words_it_says_what_they_speak_and_once() {
         let mut history = History::default();
         history.note("A file is open.");
-        history.hears("Slack.", Tongue::Spanish);
+        history.hears("Slack.", Tongue::SPANISH);
         assert_eq!(
             history.next_message(false),
             "[Dardo note] A file is open.\n\n[the user said] Slack.\n[they speak Spanish]"
         );
         history.wrote("DONE");
-        history.hears("Safari.", Tongue::Spanish);
+        history.hears("Safari.", Tongue::SPANISH);
         assert_eq!(history.next_message(false), "[the user said] Safari.");
     }
 
@@ -540,7 +605,7 @@ mod tests {
     /// They ask for page after page, and each fills some of what is kept.
     fn turn_pages(history: &mut History, pages: usize) {
         for n in 0..pages {
-            history.hears(&format!("Page {n}."), Tongue::English);
+            history.hears(&format!("Page {n}."), Tongue::ENGLISH);
             history.next_message(false);
             history.wrote(&message(n));
             history.told_them(&format!("Page {n} is open."));
@@ -551,14 +616,14 @@ mod tests {
     #[test]
     fn what_was_said_stays_longer_than_what_was_done() {
         let mut history = History::default();
-        history.hears("Write to the station about my umbrella.", Tongue::English);
+        history.hears("Write to the station about my umbrella.", Tongue::ENGLISH);
         history.next_message(false);
         history.wrote("press cmd+n\ntype \"Dear station\"\nDONE It is in your drafts.\nShall I send it?");
         history.told_them("It is in your drafts.\nShall I send it?");
         history.tell("[what came of your commands]\npress cmd+n (ok)");
         history.note("The screen changed.");
         turn_pages(&mut history, 40);
-        history.hears("Send it now.", Tongue::English);
+        history.hears("Send it now.", Tongue::ENGLISH);
         let told = history.next_message(true);
         let start = format!(
             "{BEFORE}\nThey said: Write to the station about my umbrella.\nYou said: It is in your drafts. Shall I send \
@@ -580,7 +645,7 @@ mod tests {
         let mut history = History::default();
         let words = "and so on ".repeat(LINE);
         for n in 0..100 {
-            history.hears(&format!("{n}: {words}"), Tongue::English);
+            history.hears(&format!("{n}: {words}"), Tongue::ENGLISH);
             history.next_message(false);
             history.wrote(&message(n));
         }

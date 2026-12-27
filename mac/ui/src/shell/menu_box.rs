@@ -1,5 +1,6 @@
 //! The box: a panel of glass that opens under the dart in the menu bar, or
-//! under the middle of the menu bar when nobody can see the dart.
+//! under the middle of the menu bar when nobody can see the dart. What goes on
+//! by itself has one too, under its ring.
 
 use std::cell::Cell;
 use std::time::Duration;
@@ -18,7 +19,7 @@ use dardo_system::MENU_BOX;
 
 use super::frame::{Watcher, asks_nothing};
 use super::{Moved, one_page, press};
-use crate::draw::{Act, Floor, Glass, Sheet, pane};
+use crate::draw::{Act, Floor, Glass, Sheet, is_from_right, pane};
 use crate::page::Page;
 use crate::place::Display;
 
@@ -30,9 +31,6 @@ const FLOOR: Floor = Floor {
 };
 /// Its corners go around those of the plates in it.
 const ROUND: f64 = 26.0;
-/// To the middle of the dart that its first row begins with: it opens under
-/// the one in the menu bar.
-const DART: f64 = 45.0;
 /// As long as a click takes.
 const CLICK: Duration = Duration::from_millis(500);
 
@@ -55,12 +53,14 @@ pub struct MenuBox {
     sheet: Sheet,
     panel: Retained<Panel>,
     watcher: Retained<Watcher>,
+    /// From its left edge to the middle of what its first row begins with: it opens under the same in the menu bar.
+    from_left: f64,
     /// Where it opened last.
     display: Cell<Option<Display>>,
 }
 
 impl MenuBox {
-    pub fn new(act: &Act, moved: Moved, mtm: MainThreadMarker) -> MenuBox {
+    pub fn new(from_left: f64, act: &Act, moved: Moved, mtm: MainThreadMarker) -> MenuBox {
         let sheet = Sheet::new(FLOOR, act, mtm);
         let panel = panel(mtm);
         panel.setContentView(Some(&pane(Glass::Panel(ROUND), sheet.view(), mtm)));
@@ -71,6 +71,7 @@ impl MenuBox {
             sheet,
             panel,
             watcher,
+            from_left,
             display: Cell::new(None),
         }
     }
@@ -99,7 +100,11 @@ impl MenuBox {
     /// Where it opens. Nobody sees it yet, and none of its rows is lit.
     pub fn place(&self, under: Option<NSRect>, display: Display) {
         self.display.set(Some(display));
-        self.be_at(display.under_the_menu_bar(under, self.size(display), DART));
+        let from_left = match is_from_right(self.sheet.view()) {
+            true => FLOOR.width - self.from_left,
+            false => self.from_left,
+        };
+        self.be_at(display.under_the_menu_bar(under, self.size(display), from_left));
         self.panel.makeFirstResponder(None);
     }
 

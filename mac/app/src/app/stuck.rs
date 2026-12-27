@@ -4,6 +4,8 @@
 
 use std::time::Duration;
 
+use dardo_text::text::without_stop;
+
 use super::{App, Errand};
 use crate::notice::Notice;
 
@@ -33,10 +35,10 @@ impl App {
         let why = self.what_stops_it().filter(|_| !self.ports.mac.asks());
         let Some(why) = why else { return };
         let texts = &self.shown().notices;
-        let what = format!("{}. {}", why.whole().trim_end_matches('.'), texts.open_it_again);
+        let what = texts.open_it_again(without_stop(&why.whole(texts)));
         // A brain that does not start is tried again only while Live is on.
         let is_tried = self.broken.is_some();
-        let tried = is_tried.then(|| (texts.tried_for)(TOO_LONG.as_secs()));
+        let tried = is_tried.then(|| texts.tried_for(TOO_LONG.as_secs()));
         self.stuck = Some(what.clone());
         self.show_failure(what, tried.into_iter().collect());
     }

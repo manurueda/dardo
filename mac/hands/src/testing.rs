@@ -131,6 +131,7 @@ struct Inside {
     copied: Vec<Vec<u8>>,
     /// How many times something went into the clipboard.
     clipboard: isize,
+    takes_a_picture: bool,
 }
 
 impl FakeWorkspace {
@@ -190,6 +191,11 @@ impl FakeWorkspace {
 
     pub fn copied(&self) -> Vec<Vec<u8>> {
         std::mem::take(&mut self.inside().copied)
+    }
+
+    /// macOS begins to take a picture of the screen, or has it.
+    pub fn takes(&self, is_one: bool) {
+        self.inside().takes_a_picture = is_one;
     }
 
     /// Something else is in the clipboard now.
@@ -262,5 +268,9 @@ impl Workspace for FakeWorkspace {
 
     fn clipboard(&self) -> isize {
         self.inside().clipboard
+    }
+
+    fn takes_a_picture(&self) -> bool {
+        self.inside().takes_a_picture
     }
 }

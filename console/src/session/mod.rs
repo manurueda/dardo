@@ -28,7 +28,7 @@ use self::opening::Opening;
 use self::shown::Shown;
 use crate::backend::Backends;
 use crate::link::{Link, Over};
-use crate::privacy::CaptureScope;
+use crate::privacy::{CaptureScope, TargetBinding};
 use crate::safety::{Decision, InputArbiter, UserEvent, UserEventKind};
 
 /// What the user agreed to.
@@ -58,12 +58,6 @@ pub type UserMonitor = Box<dyn FnMut() -> Result<Vec<UserEvent>, String>>;
 /// Return of that.
 const SEEN_LATE: Duration = Duration::from_millis(500);
 
-/// Many only meant to look at another window meanwhile.
-const TOOK_OVER: [&str; 2] = [
-    "It stopped because you used the mouse or the keyboard.",
-    "Se ha parado porque has usado el ratón o el teclado.",
-];
-
 /// Why the session ends then.
 pub const UNSEEN: &str = "Dardo would not notice any more if you stopped it, so it ends here. Start it again.";
 
@@ -82,6 +76,9 @@ pub struct Client {
     seen: Option<Picture>,
     /// The app had no window to show.
     hidden: bool,
+    /// The app with a form that can be read and that nobody may see, when the
+    /// whole screen is shown.
+    form: Option<TargetBinding>,
     /// Lines that wait for their turn.
     queue: VecDeque<WireCommand>,
     /// When the `wait` that is the first of them is over.
@@ -122,6 +119,7 @@ impl Client {
             expects: None,
             seen: None,
             hidden: false,
+            form: None,
             queue: VecDeque::new(),
             wake: None,
             label: Label::Listening,
@@ -273,9 +271,9 @@ impl Client {
             match decision {
                 Decision::Ignore => {}
                 Decision::Interrupt => {
-                    // Whoever presses Esc knows.
+                    // Whoever presses Esc knows. Many only meant to look at another window.
                     if event.kind != (UserEventKind::KeyDown { escape: true }) {
-                        self.words.push(self.tongue.pick(TOOK_OVER).into());
+                        self.words.push(self.tongue.texts().terminal.took_over.into());
                     }
                     self.stop(NackScope::UserInput);
                 }

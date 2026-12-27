@@ -4,7 +4,7 @@ use std::time::Duration;
 use dardo_kernel::testing::{Reply, ScriptedModel};
 use dardo_kernel::{Config, SpeechError};
 use dardo_protocol::brain::Unread;
-use dardo_protocol::media;
+use dardo_protocol::{Label, media};
 use futures_util::FutureExt;
 use futures_util::future::join;
 use serde_json::{Value, json};
@@ -16,6 +16,9 @@ use super::*;
 
 mod by_name;
 mod calls;
+mod known;
+mod language;
+mod looks;
 mod paid;
 mod pays;
 mod record;
@@ -147,6 +150,30 @@ async fn live_goes_on_after_a_stop() {
     assert_eq!((states(), world.services.call.ended.get()), (2, 1));
 }
 
+/// Nothing acts between two lines of a conversation, and still there was something to stop. By Esc or
+/// by voice.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn they_see_that_a_conversation_was_stopped_when_it_was_at_work() {
+    for (is_at_work, by_voice) in [(true, false), (true, true), (false, false), (false, true)] {
+        let config = Config {
+            live_provider: "claude-code:m".into(),
+            ..Config::default()
+        };
+        let world = World::with(json!({}), ScriptedModel::new([""; 0]), config);
+        world.say("live.start", json!({})).await;
+        world.services.call.at_work.set(is_at_work);
+        if by_voice {
+            let desk = world.services.finder.borrow().as_ref().unwrap().desk.clone();
+            desk.stop(is_at_work).await;
+        } else {
+            let nack = json!({"scope": "escape", "cmd_ids": [], "released": []});
+            world.say("computer.input.nack", nack).await;
+        }
+        let rests = if is_at_work { Label::Paused } else { Label::Listening };
+        assert_eq!(world.place.client.wire.label(), rests, "{is_at_work}, {by_voice}");
+    }
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn the_microphone_is_lives_while_it_is_on() {
     let world = World::with(
@@ -205,9 +232,9 @@ async fn a_text_that_is_dictated_and_cannot_be_typed_is_not_lost() {
         (
             json!({"capabilities": ["draw"]}),
             &["answer \"llego tarde\""][..],
-            "Speech recognized. Task did not start.",
+            "Te he oído, pero no he podido empezar.",
         ),
-        (json!({}), &[], "Speech recognized. Task did not start. “llego tarde”"),
+        (json!({}), &[], "Te he oído, pero no he podido empezar. «llego tarde»"),
     ] {
         let config = Config {
             decider: "acme".into(),
@@ -279,6 +306,33 @@ async fn a_no_that_is_said_with_the_keys_held_is_heard_at_once() {
         "and not that it is busy"
     );
     assert!(world.app.lines().is_empty());
+}
+
+/// The card said that a step had not worked.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn who_ends_a_job_with_a_no_reads_that_they_said_it() {
+    for (words, answer, told) in [
+        ("tidy up", Some("no"), "You said no."),
+        ("ordena el correo", Some("no"), "Dijiste que no."),
+        ("tidy up", None, "You were asked, and did not answer."),
+    ] {
+        let lines = ScriptedModel::new(["press cmd+q\n"]);
+        let world = World::with(json!({"mode": "background"}), lines, judged_by_words());
+        world.types(words, false).await;
+        assert!(world.waits().is_some(), "{words}");
+        match answer {
+            Some(no) => world.types(no, false).await,
+            // It waits for two minutes.
+            None => sleep(Duration::from_secs(150)).await,
+        }
+        assert_eq!(world.states(), [ACTIVE, STOPPED], "{words}");
+        assert_eq!(world.app.values("error", "message"), [told]);
+        assert!(world.app.lines().is_empty());
+    }
+    let (world, _) = announcing("background", ["press cmd+q\n"]);
+    world.types("tidy up", false).await;
+    world.types("no", false).await;
+    assert_eq!(world.app.values("error", "message"), ["You stopped it."]);
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
@@ -567,7 +621,7 @@ async fn what_an_order_stopped_goes_on_after_it() {
         if stays {
             world.types("stop", false).await;
         } else {
-            assert!(world.place.halt("the user said stop").now_or_never().is_none());
+            assert!(world.place.halt("the user said stop", false).now_or_never().is_none());
         }
         sleep(Duration::from_secs(9)).await;
         assert_eq!(world.states(), [ACTIVE, STOPPED, ACTIVE, STOPPED], "{stays}");
@@ -615,6 +669,21 @@ async fn what_they_say_while_it_counts_down_stops_it_and_is_heard() {
             assert_eq!((world.waits(), world.app.lines()), (None, vec![]), "{text}");
             assert!(!world.place.floor.is_busy(), "{text}");
         }
+    }
+}
+
+/// It takes the card away, and no key goes to what is behind it. Where nothing waits it is the key.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn escape_is_a_no_to_a_line_and_a_key_where_none_waits() {
+    for spoken in [false, true] {
+        let model = ScriptedModel::new(["press cmd+q\n", "done \"all right\"\n"]);
+        let world = World::with(json!({"mode": "background"}), model, judged_by_words());
+        world.types("tidy up", false).await;
+        assert!(world.waits().is_some_and(|(_, by_itself)| !by_itself));
+        world.types("escape", spoken).await;
+        assert_eq!((world.waits(), world.app.lines()), (None, vec![]), "{spoken}");
+        world.types("escape", spoken).await;
+        assert_eq!(world.app.lines(), ["press escape"], "{spoken}");
     }
 }
 
@@ -884,12 +953,12 @@ async fn vale_pays_nothing() {
     ] {
         let world = at_the_till(terms, "Pagar 41,20 €", &["click 10 10\ndone \"pagado\"\n"]);
         let asked = || world.app.values("confirm.request", "summary");
-        let first = "¿Pago 41,20 €? Di «sí, paga»";
+        let first = "¿Pago 41,20 €? Di «sí, confirma el pago»";
         world.types("paga la factura", spoken).await;
         assert_eq!(asked(), [first]);
         for words in ["vale", "Sí.", "ok"] {
             world.types(words, spoken).await;
-            let again = "Para pagar, di «sí, paga». ¿Pago 41,20 €?";
+            let again = "Para pagar, di «sí, confirma el pago». ¿Pago 41,20 €?";
             assert_eq!(asked(), [first, again], "{words}");
             assert_eq!(world.app.lines(), [""; 0], "{words}");
         }

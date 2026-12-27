@@ -31,7 +31,7 @@ mod eyes {
     use std::time::{Duration, Instant};
 
     use dardo_eyes::{
-        Eyes, Hold, Options, Scope, Seen, Shot, Sight, Table, focus, search, secure_fields, table, watch,
+        Eyes, Hold, Lost, Options, Scope, Seen, Shot, Sight, Table, focus, search, secure_fields, table, watch,
     };
     use dardo_picture::Picture;
     use dardo_protocol::brain::AxElement;
@@ -236,7 +236,7 @@ mod eyes {
             assert!(hidden[0].center().distance(self.window.password.center()) < 3.0);
             let rows: Vec<_> = listed.rows.iter().map(|row| &row.info).collect();
             let (found, _) = search(&*self.desk, Scope::App(self.window.pid()), shot.mapping, false);
-            let told = format!("{rows:?} {found:?} {:?}", focus(&self.app));
+            let told = format!("{rows:?} {found:?} {:?}", focus(&self.app, None));
             assert!(told.contains("Ada Lovelace") && !told.contains(SECRET));
 
             let time = median(|| drop(self.table(shot.mapping)));
@@ -294,8 +294,8 @@ mod eyes {
             println!(
                 "from a change to its picture: {usual:.0?}, at worst {worst:.0?}; on the screen after {shown:.0?}"
             );
-            // A debug build alone takes 60 ms to pack one.
-            assert!(usual < Duration::from_millis(150));
+            // How soon the screen shows it is up to the Mac, and a debug build alone takes 60 ms to pack one.
+            assert!(usual.saturating_sub(shown) < Duration::from_millis(150));
         }
 
         fn a_window_that_never_rests_comes_four_times_a_second(&mut self) {
@@ -380,7 +380,7 @@ mod eyes {
                 let (when, seen) = self.seen.recv_timeout(LONG).expect("it is told");
                 if let Seen::Lost { why, again } = seen {
                     println!("an app that ended is lost after {:.0?}", when - start);
-                    assert_eq!((&*why, again), ("capture stopped: the target app exited", false));
+                    assert_eq!((why, again), (Lost::AppEnded, false));
                     return;
                 }
                 assert!(start.elapsed() < LONG);

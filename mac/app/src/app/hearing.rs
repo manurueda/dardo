@@ -11,7 +11,7 @@ use futures_util::stream::{once, poll_fn};
 use tokio::sync::mpsc::unbounded_channel;
 
 use super::{App, Errand, then};
-use crate::ports::SpeechModel;
+use crate::ports::{SpeechModel, Why};
 use crate::view::Download;
 
 /// Before one that did not come is fetched again. It goes on where it was.
@@ -83,13 +83,15 @@ impl App {
     }
 
     /// The brain looks for it each time that it needs one.
-    fn downloaded(&mut self, spec: String, done: Result<(), String>) {
+    fn downloaded(&mut self, spec: String, done: Result<(), Why>) {
         self.errands.cancel(&Errand::Download);
         self.view.speech = self.ports.brains.speech_models();
         let failed = done.err();
-        self.not_fetched = failed.as_deref().map(ENGLISH.notices.speech_model_failed);
+        self.not_fetched = failed
+            .as_ref()
+            .map(|why| ENGLISH.notices.speech_model_failed(&why(ENGLISH)));
         let why = failed.map(|why| match self.mind.online.is() {
-            true => (self.shown().notices.speech_model_failed)(&why),
+            true => self.shown().notices.speech_model_failed(&why(self.shown())),
             false => self.offline().into(),
         });
         // It is tried again and again, and the same reason is no news.

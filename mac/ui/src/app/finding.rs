@@ -1,10 +1,7 @@
 //! What a page shows that somebody has to find out first.
 
-use block2::RcBlock;
 use dardo_app::Wish;
 use dardo_system::spawn_on_main;
-use objc2::rc::Retained;
-use objc2_foundation::NSTimer;
 
 use super::App;
 use crate::host::Soon;
@@ -25,7 +22,9 @@ impl App {
         let new = now.iter().filter(|shown| !before.contains(shown));
         new.flat_map(|shown| shown.needs())
             .for_each(|need| self.find_out(*need));
-        let asks = self.sees_permissions().then(|| self.ask_each_second());
+        // macOS tells nobody when the user allows something.
+        let asks = |app: &App| app.wish(Wish::SeePermissions);
+        let asks = self.sees_permissions().then(|| self.each(1.0, asks));
         if let Some(over) = self.each_second.replace(asks) {
             over.invalidate();
         }
@@ -55,18 +54,6 @@ impl App {
         self.shown()
             .iter()
             .any(|shown| shown.needs().contains(&Need::Permissions))
-    }
-
-    /// macOS tells nobody when the user allows something.
-    fn ask_each_second(&self) -> Retained<NSTimer> {
-        let me = self.me.clone();
-        let ask = RcBlock::new(move |_| {
-            if let Some(app) = me.upgrade() {
-                app.wish(Wish::SeePermissions);
-            }
-        });
-        // SAFETY: the timer runs on this thread, the main one.
-        unsafe { NSTimer::scheduledTimerWithTimeInterval_repeats_block(1.0, true, &ask) }
     }
 
     /// The user may come from the settings of macOS.

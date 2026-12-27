@@ -103,6 +103,20 @@ pub fn is_media(key: &str) -> bool {
     MEDIA.contains(&key)
 }
 
+/// They get the user out of what is in front, whatever that is: its tab or its window closes, a new one or another one
+/// comes, another app does, or the keys go to the address bar. `on_mac`: elsewhere Control does what Cmd does there.
+pub fn gets_out(keys: &[Key], on_mac: bool) -> bool {
+    let (main, of_apps) = if on_mac { ("cmd", "cmd") } else { ("control", "option") };
+    let mut keys: Vec<&str> = keys.iter().map(|key| unside(key)).collect();
+    keys.sort_unstable();
+    match keys[..] {
+        ["escape"] | ["control", "tab"] | ["control", "shift", "tab"] => true,
+        [with, "w" | "t" | "l"] => with == main,
+        [with, "tab"] => with == of_apps,
+        _ => false,
+    }
+}
+
 /// A Mac takes a picture of its whole screen with them, whatever app is in front, and needs no more of the user. The
 /// other keys for a screenshot wait for their hand.
 pub fn is_screenshot(keys: &[Key]) -> bool {
@@ -138,6 +152,24 @@ pub fn closes(keys: &[Key]) -> Option<Closes> {
     }
 }
 
+/// What is selected leaves its field with them, all of them down together: into the clipboard, or into a search, a note or
+/// a window that shows it. `on_mac`: elsewhere Control does what Cmd does there.
+pub fn take_out<'a>(keys: impl IntoIterator<Item = &'a str>, on_mac: bool) -> bool {
+    let down: Vec<&str> = keys.into_iter().map(unside).collect();
+    let is_down = |key| down.contains(&key);
+    let copies = is_down("c") || is_down("x");
+    match on_mac {
+        true => {
+            // What to search for is the same in every app, and a Mac offers a search in the web and a note.
+            let takes = copies || is_down("e") || is_down("shift") && (is_down("l") || is_down("y"));
+            // It explains a word in a window. And what Control+K deletes is there for Control+Y.
+            let shows = is_down("control") && is_down("d");
+            is_down("cmd") && (takes || shows) || is_down("control") && is_down("k")
+        }
+        false => is_down("control") && copies || is_down("shift") && is_down("forwarddelete"),
+    }
+}
+
 /// `cmd` for `rightcmd`: the one on the left does the same.
 pub fn unside(key: &str) -> &str {
     key.strip_prefix("right").filter(|left| !left.is_empty()).unwrap_or(key)
@@ -168,6 +200,43 @@ pub fn has_line_break(text: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn some_keys_take_out_what_is_selected() {
+        let take_out = |keys: &str, on_mac: bool| super::take_out(combo(keys, !on_mac).unwrap(), on_mac);
+        for keys in [
+            "cmd+c",
+            "rightcmd+x",
+            "cmd+option+c",
+            "cmd+e",
+            "cmd+shift+l",
+            "cmd+shift+y",
+            "cmd+control+d",
+            "control+k",
+        ] {
+            assert!(take_out(keys, true), "{keys}");
+        }
+        for keys in ["ctrl+c", "rightctrl+x", "ctrl+shift+c", "shift+forwarddelete"] {
+            assert!(take_out(keys, false), "{keys}");
+        }
+        for keys in [
+            "cmd+a",
+            "cmd+v",
+            "cmd+z",
+            "cmd+l",
+            "cmd+shift+z",
+            "control+a",
+            "c",
+            "shift+x",
+            "delete",
+            "return",
+        ] {
+            assert!(!take_out(keys, true), "{keys}");
+        }
+        for keys in ["ctrl+a", "ctrl+v", "cmd+c", "ctrl+k", "forwarddelete"] {
+            assert!(!take_out(keys, false), "{keys}");
+        }
+    }
 
     #[test]
     fn a_key_has_many_names() {

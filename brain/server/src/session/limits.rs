@@ -17,6 +17,9 @@ use super::workplace::Workplace;
 
 /// So long nobody asks for something newer, in seconds.
 const FRESH: f64 = 15.0 * 60.0;
+/// And so long once so little of the plan is left: whoever uses it elsewhere wants to know when it ends.
+const FRESH_AT_THE_END: f64 = 2.0 * 60.0;
+const THE_END: u32 = 90;
 /// Each question that nobody answers makes the next one wait so many times as long, and
 /// after so many that is all.
 const LONGER: f64 = 4.0;
@@ -65,7 +68,8 @@ async fn keep_fresh(place: &Workplace, is_at_work: impl Fn() -> bool) -> Infalli
             asked = None;
         }
         let at = since_1970();
-        if is_due(said(&known), asked, at) && place.config.online.is() && !is_at_work() {
+        let (said_at, fresh) = (said(&known), fresh(&known));
+        if is_due(said_at, asked, fresh, at) && place.config.online.is() && !is_at_work() {
             place.services.ask_limits().await;
             let in_vain = match said(&known) {
                 Some(said) if said >= at => 0,
@@ -84,6 +88,15 @@ fn said(known: &Receiver<Option<Limits>>) -> Option<f64> {
     limits.map(|limits| limits.at)
 }
 
+/// How long what is known now counts as new.
+fn fresh(known: &Receiver<Option<Limits>>) -> f64 {
+    let ends = |limits: &Limits| limits.all.iter().any(|one| one.percent >= THE_END);
+    match known.borrow().as_ref().is_some_and(ends) {
+        true => FRESH_AT_THE_END,
+        false => FRESH,
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 struct Asked {
     at: f64,
@@ -93,10 +106,10 @@ struct Asked {
 
 /// `said`: when somebody said it last. All of it by the clock on the wall, which goes on
 /// while the computer sleeps, and which somebody may put right.
-fn is_due(said: Option<f64>, asked: Option<Asked>, now: f64) -> bool {
+fn is_due(said: Option<f64>, asked: Option<Asked>, fresh: f64, now: f64) -> bool {
     let is_over = |since: f64, holds: f64| (now - since).abs() >= holds;
-    let waits = |asked: Asked| FRESH * LONGER.powi(asked.in_vain.min(AT_MOST));
-    said.is_none_or(|at| is_over(at, FRESH)) && asked.is_none_or(|asked| is_over(asked.at, waits(asked)))
+    let waits = |asked: Asked| fresh * LONGER.powi(asked.in_vain.min(AT_MOST));
+    said.is_none_or(|at| is_over(at, fresh)) && asked.is_none_or(|asked| is_over(asked.at, waits(asked)))
 }
 
 fn since_1970() -> f64 {
@@ -195,6 +208,16 @@ mod tests {
     }
 
     #[test]
+    fn it_is_asked_more_often_once_little_is_left() {
+        for (percent, waits) in [(5, FRESH), (89, FRESH), (90, FRESH_AT_THE_END), (100, FRESH_AT_THE_END)] {
+            let (_sender, known) = tokio::sync::watch::channel(Some(week(percent)));
+            assert_eq!(fresh(&known), waits, "{percent}");
+        }
+        let (_sender, nothing) = tokio::sync::watch::channel(None);
+        assert_eq!(fresh(&nothing), FRESH);
+    }
+
+    #[test]
     fn it_is_asked_when_nobody_has_said_it_for_a_while() {
         const NOW: f64 = 1_790_000_000.0;
         const HOUR: f64 = 3600.0;
@@ -207,7 +230,14 @@ mod tests {
             // The clock was wrong when somebody said it.
             (ago(-HOUR), true),
         ] {
-            assert_eq!(is_due(said, None, NOW), is_due_then, "{said:?}");
+            assert_eq!(is_due(said, None, FRESH, NOW), is_due_then, "{said:?}");
+        }
+        for (said, is_due_then) in [(ago(119.0), false), (ago(120.0), true)] {
+            assert_eq!(
+                is_due(said, None, FRESH_AT_THE_END, NOW),
+                is_due_then,
+                "{said:?}, at the end"
+            );
         }
         for (in_vain, waits) in [
             (0, HOUR / 4.0),
@@ -222,9 +252,12 @@ mod tests {
                     in_vain,
                 })
             };
-            assert!(!is_due(None, asked(waits - 1.0), NOW), "{in_vain}");
-            assert!(is_due(None, asked(waits), NOW), "{in_vain}");
-            assert!(!is_due(ago(60.0), asked(waits), NOW), "somebody has said it meanwhile");
+            assert!(!is_due(None, asked(waits - 1.0), FRESH, NOW), "{in_vain}");
+            assert!(is_due(None, asked(waits), FRESH, NOW), "{in_vain}");
+            assert!(
+                !is_due(ago(60.0), asked(waits), FRESH, NOW),
+                "somebody has said it meanwhile"
+            );
         }
     }
 }

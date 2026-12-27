@@ -13,6 +13,7 @@ dardo-language.workspace = true
 dardo-lines.workspace = true
 dardo-planner.workspace = true
 dardo-protocol.workspace = true
+dardo-repeat.workspace = true
 dardo-text.workspace = true
 libc.workspace = true
 serde.workspace = true

@@ -7,6 +7,8 @@ mod list;
 mod messages;
 mod procedure;
 mod screen;
+mod signs_in;
+mod theirs;
 
 use super::*;
 use crate::desk::News;
@@ -16,7 +18,8 @@ use crate::plan::{Plan, plan};
 use crate::reply::MAX_COMMANDS;
 use crate::testing::{World, button, marked, view};
 use dardo_kernel::testing::{Reply as Script, ScriptedModel};
-use dardo_lines::{Area, Element, quote};
+use dardo_language::ENGLISH;
+use dardo_lines::{Area, Element, Point, quote};
 use dardo_planner::{How, Posted};
 use dardo_protocol::brain::Unread;
 use futures_util::future::join;

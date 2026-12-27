@@ -77,6 +77,10 @@ impl Spoken {
             }
             News::Heard { complete: false, .. } => self.marks(WORDS),
             News::Heard { words, stops, .. } => self.wants(words, *stops),
+            News::GoesOn(words) => {
+                let trace = self.place.orders(words, By::Again, Came::now(self.place.clock));
+                self.trace.replace(trace);
+            }
             News::Through => {
                 self.came.take();
                 self.talk.take();
@@ -113,7 +117,7 @@ impl Spoken {
                 // With the reason, which they do not read on the card.
                 Answer::Failed(problem) => self.fails(&problem.to_string()),
                 _ => {
-                    let problem = answer.problem(self.place.tongue());
+                    let problem = answer.problem(self.place.texts());
                     self.fails(&problem.map_or("".into(), |problem| problem.to_string()));
                 }
             },
@@ -348,7 +352,7 @@ mod tests {
         desk.tell(News::Talking(false));
         desk.tell(heard("Cancela", true));
         let cancel = desk.cancel("Cancela", false).unwrap();
-        desk.stop().await;
+        desk.stop(false).await;
         world.app.fails.borrow_mut().push_back("nothing_to_cancel");
         let ordered = cancel.run.await;
         desk.note(Note::Ordered(&ordered));
@@ -563,7 +567,7 @@ mod tests {
         desk.note(Note::Answered(&given("On it.")));
         desk.tell(heard("What time is it?", true));
         desk.tell(heard("Stop.", true));
-        desk.stop().await;
+        desk.stop(false).await;
         after(1).await;
         let mut ended = ended(&world);
         ended.sort_by_key(|(said, _)| said.clone());
@@ -611,6 +615,33 @@ mod tests {
             ended,
             over([("And in the calendar", End::Asked), ("Look in the mail", End::Asked)])
         );
+    }
+
+    /// The app shows nothing of what it cannot check. Whoever cannot leave that either is locked in: nothing that they
+    /// said for three minutes was done, and another app would have ended it.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn what_gets_them_out_of_there_waits_for_no_picture() {
+        let (world, desk) = live().await;
+        world.place.screen.held(Some("a password".into())).unwrap();
+        desk.tell(heard("Open Mail", true));
+        let ways_out = [
+            "open \"Mail\"",
+            "tab \"Inbox\"",
+            "press cmd+l",
+            "press cmd+tab",
+            "press escape",
+        ];
+        for line in ways_out {
+            assert!(desk.take_turn().unwrap().act(line).await.unwrap().ran(), "{line}");
+        }
+        assert_eq!(world.app.lines(), ways_out);
+        for line in ["click 10 10", "press return", "scroll 10 10 down"] {
+            let refusal = desk.take_turn().unwrap().act(line).await.unwrap_err();
+            assert!(
+                refusal.contains("a password") && refusal.contains("open, tab"),
+                "{line}: {refusal}"
+            );
+        }
     }
 
     /// The runner notes only what it had.

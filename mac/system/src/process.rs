@@ -1,9 +1,9 @@
 //! One run of a program.
 
 use std::ffi::OsStr;
-use std::mem;
 use std::os::unix::ffi::OsStrExt;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::{mem, ptr};
 
 /// A process id alone can come back as another program once the first one
 /// has ended; together with the moment it started it cannot.
@@ -40,6 +40,21 @@ impl Process {
         Some(OsStr::from_bytes(path).into())
     }
 
+    /// Whether that program file runs now, whoever runs it.
+    pub fn runs(program: impl AsRef<Path>) -> bool {
+        // SAFETY: with no room for them it only says how many there are.
+        let many = unsafe { libc::proc_listallpids(ptr::null_mut(), 0) };
+        // Some more may have begun by then.
+        let mut pids = vec![0i32; usize::try_from(many).unwrap_or(0) + 64];
+        let size = mem::size_of_val(&pids[..]) as i32;
+        // SAFETY: `pids` is as long as `size` says.
+        let many = unsafe { libc::proc_listallpids(pids.as_mut_ptr().cast(), size) };
+        pids.truncate(usize::try_from(many).unwrap_or(0));
+        let is_it = |pid| Process::program(pid).is_some_and(|file| file == program.as_ref());
+        // The last that began come first.
+        pids.into_iter().any(is_it)
+    }
+
     pub fn is_running(self) -> bool {
         Process::of(self.pid) == Some(self)
     }
@@ -65,6 +80,8 @@ mod tests {
         let process = Process::of(child.id() as i32).unwrap();
         assert!(process.started >= me.started);
         assert_eq!(Process::program(process.pid), Some("/bin/sleep".into()));
+        assert!(Process::runs("/bin/sleep"));
+        assert!(!Process::runs("/usr/bin/no such program"));
         child.kill().unwrap();
         child.wait().unwrap();
         assert!(!process.is_running());

@@ -35,6 +35,9 @@ struct State {
     /// How many reads it takes to show what was set, and what waits for it.
     late: usize,
     coming: Option<(usize, String, Attribute)>,
+    /// For how long it tells again what it told, and what that was since when.
+    again: Option<Duration>,
+    told: Option<(Instant, HashMap<String, Attribute>)>,
     is_field: bool,
     form: Option<fn(&str) -> String>,
     is_busy_after: bool,
@@ -195,6 +198,12 @@ impl FakeElement {
         self.change(|state| state.late = reads)
     }
 
+    /// Tells for so long again what it told once, whatever it shows by then. That time begins with the reading that
+    /// fetched it.
+    pub fn tells_again_for(self: Arc<Self>, time: Duration) -> Arc<Self> {
+        self.change(|state| state.again = Some(time))
+    }
+
     pub fn doing(self: Arc<Self>, actions: &[&str]) -> Arc<Self> {
         self.change(|state| state.actions.extend(actions.iter().map(|name| name.to_string())))
     }
@@ -269,9 +278,15 @@ impl Element for FakeElement {
             Some((reads, name, value)) => state.coming = Some((reads - 1, name, value)),
             None => {}
         }
+        if let Some(again) = state.again
+            && state.told.as_ref().is_none_or(|(at, _)| at.elapsed() >= again)
+        {
+            state.told = Some((Instant::now(), state.attributes.clone()));
+        }
+        let attributes = state.told.as_ref().map_or(&state.attributes, |(_, told)| told);
         let answer = |name: &&str| match state.silent.get(*name) {
             Some(why) => Err(*why),
-            None => Ok(state.attributes.get(*name).cloned()),
+            None => Ok(attributes.get(*name).cloned()),
         };
         names.iter().map(answer).collect()
     }

@@ -20,6 +20,7 @@ pub mod ev {
     pub const SESSION_UPDATE: &str = "session.update";
     pub const INPUT_TEXT_APPEND: &str = "input.text.append";
     pub const INPUT_AUDIO_END: &str = "input.audio.end";
+    pub const INPUT_GO_ON: &str = "input.go_on";
     pub const COMMAND_RESULTS: &str = "computer.command.results";
     pub const INPUT_NACK: &str = "computer.input.nack";
     pub const TASK_ACTIVATE: &str = "task.activate";
@@ -34,6 +35,7 @@ pub mod ev {
     pub const AX_ELEMENTS: &str = "ax.elements";
     pub const MEMORY_SET: &str = "memory.set";
     pub const RECORD_SET: &str = "record.set";
+    pub const REPEAT_CHANGE: &str = "repeat.change";
     /// Only from an app with the `draw` capability.
     pub const DRAW_EVENT: &str = "draw.event";
     // brain -> client
@@ -47,6 +49,7 @@ pub mod ev {
     pub const SAY: &str = "say";
     pub const TASK_UPDATED: &str = "task.updated";
     pub const PLAN_UPDATED: &str = "plan.updated";
+    pub const PLAN_SHOW: &str = "plan.show";
     pub const CLOCK_REPORT: &str = "clock.report";
     pub const ERROR: &str = "error";
     pub const LIVE_STATE: &str = "live.state";
@@ -64,13 +67,17 @@ pub mod ev {
     pub const PAYMENT_BEGAN: &str = "payment.began";
     pub const PAYMENT_SEEN: &str = "payment.seen";
     pub const PAYMENT_ENDED: &str = "payment.ended";
+
+    pub const REPEATS_NOW: &str = "repeats.now";
+    pub const REPEAT_FOUND: &str = "repeat.found";
 }
 
-pub const CLIENT_TO_BRAIN: [&str; 19] = [
+pub const CLIENT_TO_BRAIN: [&str; 21] = [
     ev::SESSION_CREATE,
     ev::SESSION_UPDATE,
     ev::INPUT_TEXT_APPEND,
     ev::INPUT_AUDIO_END,
+    ev::INPUT_GO_ON,
     ev::COMMAND_RESULTS,
     ev::INPUT_NACK,
     ev::TASK_ACTIVATE,
@@ -85,9 +92,10 @@ pub const CLIENT_TO_BRAIN: [&str; 19] = [
     ev::AX_ELEMENTS,
     ev::MEMORY_SET,
     ev::RECORD_SET,
+    ev::REPEAT_CHANGE,
     ev::DRAW_EVENT,
 ];
-pub const BRAIN_TO_CLIENT: [&str; 23] = [
+pub const BRAIN_TO_CLIENT: [&str; 26] = [
     ev::SESSION_CREATED,
     ev::LABEL_UPDATED,
     ev::COMMANDS,
@@ -98,6 +106,7 @@ pub const BRAIN_TO_CLIENT: [&str; 23] = [
     ev::SAY,
     ev::TASK_UPDATED,
     ev::PLAN_UPDATED,
+    ev::PLAN_SHOW,
     ev::CLOCK_REPORT,
     ev::ERROR,
     ev::LIVE_STATE,
@@ -111,6 +120,8 @@ pub const BRAIN_TO_CLIENT: [&str; 23] = [
     ev::PAYMENT_BEGAN,
     ev::PAYMENT_SEEN,
     ev::PAYMENT_ENDED,
+    ev::REPEATS_NOW,
+    ev::REPEAT_FOUND,
 ];
 
 /// What the apps of this repository can do: answer what accessibility lists,
@@ -307,6 +318,10 @@ pub struct ConfirmRequest {
     #[serde(default)]
     pub cmd_id: Option<String>,
     pub summary: String,
+    /// The language that `summary` is written in, such as "es" or "pt-BR". What a client shows
+    /// beside it, above all the words on its buttons, is in the same one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
     pub countdown_s: f64,
     /// Nobody has to say yes: the client does, once the user had the time to
     /// stop it. Only for one that can `countdown`.
@@ -319,6 +334,14 @@ pub struct ConfirmRequest {
     /// What the page says of that money. It is there whenever `pays` is.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub payment: Option<Payment>,
+    /// It is no question: `summary` says what only the user can do, and a yes says that
+    /// they have. The client counts nothing, since the brain says when it is over.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub theirs: Option<bool>,
+    /// What it does that cannot be taken back, when anybody knows: a client that reads their
+    /// answer itself takes none for a yes that asks for something else.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub does: Option<Vec<String>>,
 }
 
 /// What is known of a payment that they are asked about, as the page says it.
@@ -389,6 +412,10 @@ pub struct AxQuery {
     /// Only whether that is still there.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kept: Option<bool>,
+    /// Only a picture of the windows of the app that `open` finds by this name, for a
+    /// client that can `ax.looks`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub looks: Option<String>,
 }
 
 /// In pixels of a frame.
@@ -435,6 +462,7 @@ pub enum BrainEvent {
     AxQuery(AxQuery),
     TaskUpdated(TaskUpdated),
     PlanUpdated(brain::PlanUpdated),
+    PlanShow(brain::PlanShow),
     ClockReport(brain::ClockReport),
     LiveState(brain::LiveState),
     LiveTranscript(brain::LiveTranscript),
@@ -446,6 +474,8 @@ pub enum BrainEvent {
     PaymentBegan(brain::PaymentBegan),
     PaymentSeen(brain::PaymentSeen),
     PaymentEnded(brain::PaymentEnded),
+    RepeatsNow(brain::RepeatsNow),
+    RepeatFound(brain::RepeatFound),
 }
 
 impl BrainEvent {
@@ -467,6 +497,7 @@ impl BrainEvent {
             ev::AX_QUERY => BrainEvent::AxQuery(data(&env)?),
             ev::TASK_UPDATED => BrainEvent::TaskUpdated(data(&env)?),
             ev::PLAN_UPDATED => BrainEvent::PlanUpdated(data(&env)?),
+            ev::PLAN_SHOW => BrainEvent::PlanShow(data(&env)?),
             ev::CLOCK_REPORT => BrainEvent::ClockReport(data(&env)?),
             ev::LIVE_STATE => BrainEvent::LiveState(data(&env)?),
             ev::LIVE_TRANSCRIPT => BrainEvent::LiveTranscript(data(&env)?),
@@ -478,6 +509,8 @@ impl BrainEvent {
             ev::PAYMENT_BEGAN => BrainEvent::PaymentBegan(data(&env)?),
             ev::PAYMENT_SEEN => BrainEvent::PaymentSeen(data(&env)?),
             ev::PAYMENT_ENDED => BrainEvent::PaymentEnded(data(&env)?),
+            ev::REPEATS_NOW => BrainEvent::RepeatsNow(data(&env)?),
+            ev::REPEAT_FOUND => BrainEvent::RepeatFound(data(&env)?),
             other => return Err(format!("unknown event {other}")),
         })
     }

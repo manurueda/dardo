@@ -150,9 +150,16 @@ impl Runner {
     /// what ran and how it ended, one entry per line.
     pub async fn act(&self, lines: &[String]) -> Result<Vec<Ended>, String> {
         let Parts {
-            settings, ring, clock, ..
+            settings,
+            ring,
+            hold,
+            clock,
+            ..
         } = &self.parts;
-        let unseen = || settings.blind.then(|| Rc::new(Frame::unseen(clock.now())));
+        // An app that has held them all back since it was started shows none, and the user gets out of there all the
+        // same.
+        let is_blind = || settings.blind || hold.is_on() && !need_a_look(lines, settings.platform);
+        let unseen = || is_blind().then(|| Rc::new(Frame::unseen(clock.now())));
         let frame = ring.newest().or_else(unseen).ok_or("need a frame")?;
         self.start_turn();
         let commands = self.read_all(lines, &frame).await?;
@@ -212,6 +219,7 @@ impl Runner {
         let ask = |place| match place {
             Where::Under(at) => hands.under(at, frame),
             Where::Command(way) => hands.command(way),
+            Where::Robbed => hands.keys(),
             Where::Keys if self.needs_the_keys(&cmd) => hands.keys(),
             Where::Keys => Box::pin(ready(None)),
         };
@@ -308,6 +316,18 @@ impl Runner {
             None => Err(format!("not a command: {line:?}")),
         }
     }
+}
+
+/// Any of these lines was written for what the screen shows. With the others nobody waits for a picture: they get the
+/// user out of what the app does not show.
+pub fn need_a_look(lines: &[String], platform: Platform) -> bool {
+    let grammar = Grammar {
+        windows: platform == Platform::Windows,
+        ..Grammar::default()
+    };
+    let on_mac = platform == Platform::Macos;
+    let needs_none = |line: &String| matches!(grammar.read(line), Some(Ok(cmd)) if !cmd.is_about_the_screen(on_mac));
+    !lines.iter().all(needs_none)
 }
 
 /// It lands on what is at a place, or under the pointer.

@@ -267,12 +267,49 @@ async fn what_another_program_wants_waits_for_a_yes() {
     }
 }
 
+/// They speak Spanish, and the program need not. What comes of a payment stands on the card of that question.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_another_program_wants_is_all_in_the_language_of_its_words() {
+    let can = json!({"capabilities": ["payments", "ax.at", "ax.kept"]});
+    for (request, language, asks, why) in [
+        (
+            "buy the ticket",
+            "en",
+            "Buy it? Say “yes, pay”",
+            "The payment is no longer on the screen.",
+        ),
+        (
+            "compra el billete",
+            "es",
+            "¿Lo compro? Di «sí, confirma el pago»",
+            "El pago ya no está en la pantalla.",
+        ),
+    ] {
+        let world = pays::till(can.clone(), "Buy", [pays::PAYS]);
+        world.place.client.tongue.hears("Abre el correo.");
+        let user = async {
+            after(3).await;
+            assert_eq!(world.asked(), Some(format!("Claude Code: {asks}")));
+            assert_eq!(world.app.values("confirm.request", "language"), [language]);
+            world.app.gone.set(true);
+            world.app.there.take();
+            after(10).await;
+            assert_eq!(world.app.values("payment.ended", "why"), [why]);
+        };
+        join(world.call(wants(request)), user).await;
+    }
+}
+
 /// What the user lets Dardo do without asking is for their own words.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn no_switch_is_for_another_program() {
     for (request, button, asks) in [
-        ("compra el billete", "Comprar", "¿Lo compro? Di «sí, paga»"),
-        ("compra el billete", "Aceptar", "¿Pulso «Aceptar»? Di «sí, paga»"),
+        ("compra el billete", "Comprar", "¿Lo compro? Di «sí, confirma el pago»"),
+        (
+            "compra el billete",
+            "Aceptar",
+            "¿Pulso «Aceptar»? Di «sí, confirma el pago»",
+        ),
         ("envía la nota a Ana", "Enviar", "¿Lo envío?"),
     ] {
         let all = json!({"confirmations": false, "ultra_fast": true, "sends": true, "pays": true, "signs_in": true});

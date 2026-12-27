@@ -120,6 +120,12 @@ impl Runner {
             Ok(checked) => checked,
             Err(refusal) => return Err(undone(Miss::Refused(refusal))),
         };
+        // They can be saying just now that this one gets none: "a Theo no".
+        if let Some(is_known) = hands.they_talk()
+            && gate.sends_by_a_list(cmd, &checked)
+        {
+            is_known.await;
+        }
         let keys = self.keys_at_stake(cmd, &checked).await;
         let mut verdict = gate.finalize(cmd, checked).await;
         if verdict.let_go && !self.are_back(keys).await {
@@ -220,7 +226,8 @@ impl Runner {
         planned: &Planned,
         frame: &Rc<Frame>,
     ) -> Result<Verdict, Refusal> {
-        let targets = if self.needs_the_keys(cmd) && planned.waits_for_the_keys().await {
+        let needs_the_keys = self.needs_the_keys(cmd) || planned.takes_out;
+        let targets = if needs_the_keys && planned.waits_for_the_keys().await {
             // In a dry run no click gave them to a field.
             let is_text = types_a_text(cmd) && !self.parts.settings.dry_run();
             let Some(focused) = self.focused(is_text).await else {
@@ -288,6 +295,7 @@ impl Runner {
         };
         Ok(Some(Verdict {
             sum: verdict.sum.clone(),
+            moved: verdict.moved + 1,
             ..gate.assess(&cmd, Some(frame), &self.context(), &landing, false).await
         }))
     }
@@ -331,8 +339,9 @@ impl Runner {
 
     /// A page that takes its time looks as if nobody had pressed its button.
     async fn pays_once(&self, cmd: &Command, checked: Verdict) -> Result<Verdict, Refusal> {
+        let hands = &self.parts.hands;
         match checked.target.as_deref() {
-            Some(on) if self.parts.hands.may_be_paid_by(on).await => Err(refusal::may_be_paid(&cmd.written)),
+            Some(on) if hands.may_be_paid_by(on, checked.may_pay()).await => Err(refusal::may_be_paid(&cmd.written)),
             _ => Ok(checked),
         }
     }
@@ -389,7 +398,7 @@ impl Runner {
             clock,
             ..
         } = &self.parts;
-        let needs_it = !settings.blind && cmd.is_about_the_screen();
+        let needs_it = !settings.blind && cmd.is_about_the_screen(settings.platform == Platform::Macos);
         let looks_different = sight::changed_under(cmd, frame, ring, clock.now()).await;
         // Next to a video it would look different each time. The model has seen the
         // new picture and means that place, and nobody had to be asked about it.
@@ -495,7 +504,7 @@ impl Runner {
         };
         let there = self.parts.hands.under(at, frame).await;
         there.zip(verdict.target.as_ref()).is_some_and(|(now, then)| {
-            now == *then || verdict.pays && is_still(then, &now) && costs_the_same(then, &now)
+            now.is_as_it_was(then) || verdict.pays && is_still(then, &now) && costs_the_same(then, &now)
         })
     }
 

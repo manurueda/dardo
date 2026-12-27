@@ -142,11 +142,15 @@ pub(crate) const NAMES: &[Row] = &[
         "Rozumiem", "Κατάλαβα", "", "了解|わかりました", "알겠습니다", "知道了|我知道了|瞭解", "Đã hiểu",
     ]),
     row(Nothing, [
-        "Try Again|Retry", "Reintentar|Volver a intentar|Inténtalo de nuevo", "Réessayer|Réessayez",
-        "Erneut versuchen|Wiederholen", "Riprova", "Tentar novamente|Repetir|Voltar a tentar",
+        "Try Again|Retry",
+        "Reintentar|Volver a intentar|Inténtalo de nuevo|Inténtalo otra vez|Intentar de nuevo|Intentar otra vez|\
+         Probar de nuevo|Probar otra vez",
+        "Réessayer|Réessayez|Essayer à nouveau", "Erneut versuchen|Wiederholen|Nochmal versuchen|Noch einmal versuchen",
+        "Riprova|Prova di nuovo", "Tentar novamente|Repetir|Voltar a tentar|Tentar de novo|Tente novamente",
         "Opnieuw|Probeer opnieuw|Opnieuw proberen",
-        "Ponów|Spróbuj ponownie", "Νέα δοκιμή|Δοκιμάστε ξανά", "إعادة المحاولة|حاول مرة أخرى|المحاولة مرة أخرى",
-        "再試行|やり直す", "다시 시도|재시도", "重试|重試|再試一次", "Thử lại",
+        "Ponów|Spróbuj ponownie", "Νέα δοκιμή|Δοκιμάστε ξανά|Προσπαθήστε ξανά",
+        "إعادة المحاولة|حاول مرة أخرى|المحاولة مرة أخرى|أعد المحاولة",
+        "再試行|やり直す|もう一度試す", "다시 시도|재시도", "重试|重試|再試一次|再试一次", "Thử lại",
     ]),
 
     // Files and windows. "Enregistrer" also records, and that is what it does less often.
@@ -307,7 +311,7 @@ pub(crate) const NAMES: &[Row] = &[
     row(Sends, [
         "Post|Publish", "Publicar", "Publier", "Posten|Veröffentlichen", "Pubblica", "Publicar|Postar",
         "Post|Plaatsen|Publiceren",
-        "Opublikuj", "Ανάρτηση|Δημοσίευση", "نشر", "投稿|投稿する|公開", "게시|게시하기", "发布|發佈|發布|張貴", "Đăng",
+        "Opublikuj", "Ανάρτηση|Δημοσίευση", "نشر", "投稿|投稿する|公開", "게시|게시하기", "发布|發佈|發布|張貼", "Đăng",
     ]),
     row(Nothing, [
         "Reply", "Responder|Contestar", "Répondre", "Antworten", "Rispondi", "Responder",

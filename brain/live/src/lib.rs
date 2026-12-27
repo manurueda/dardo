@@ -28,6 +28,7 @@ mod still;
 mod targets;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;
+mod theirs;
 mod thinking;
 mod tools;
 mod user;
@@ -45,8 +46,9 @@ pub use live::{Live, Parts};
 pub use matching::{names_it, speaks_of, who_is};
 pub use mind::Answer;
 pub use named::{is_named, is_still, one_command, one_named, one_switch};
-pub use plan::{End, Plan, Step};
+pub use plan::{End, Plan, Step, not_to};
 pub use prompt::{Reaches, for_computer, instructions};
 pub use reply::asks;
 pub use targets::Targets;
+pub use theirs::THEIRS_LASTS;
 pub use tools::{AFTER_A_FAILURE, BUSY, Tools};

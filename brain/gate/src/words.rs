@@ -6,10 +6,12 @@
 
 use std::borrow::Cow;
 use std::cmp::Reverse;
+use std::ops::Range;
 use std::sync::LazyLock;
 
-use dardo_lines::buttons::{Does, does, words_for};
+use dardo_lines::buttons::{Does, Language, Name, does, plain, words_for};
 use dardo_text::pattern::Flags;
+use dardo_text::text::len;
 use dardo_text::unicode::without_marks;
 use regex::{Captures, Regex};
 
@@ -60,6 +62,15 @@ static PASSWORDS: LazyLock<Regex> = LazyLock::new(|| compile(dardo_kernel::redac
 static SENDS: LazyLock<Regex> = LazyLock::new(|| any_of(tables::SENDS, tables::SENDS_ANYWHERE, IGNORE_CASE));
 static PAGES: LazyLock<Regex> =
     LazyLock::new(|| compile(&format!(r"\A(?:{})\Z", tables::PAGES.join("|")), IGNORE_CASE));
+static SENDS_LATER: LazyLock<Regex> =
+    LazyLock::new(|| compile(&format!(r"\A(?:{})\Z", tables::SENDS_LATER.join("|")), IGNORE_CASE));
+
+/// Before a sum. The wide one is that of Japanese pages, here and below.
+pub(crate) const PLUS: [char; 2] = ['+', '＋'];
+/// Between two numbers each of them is a dash.
+const MINUS: [char; 4] = ['-', '−', '–', '－'];
+/// Before a sum they are a minus on Japanese pages, and never a dash.
+const TRIANGLES: [char; 2] = ['▲', '△'];
 
 /// Any of the words in `whole` on their own, or any in `anywhere`.
 fn any_of(whole: &[&str], anywhere: &[&str], flags: Flags) -> Regex {
@@ -69,7 +80,7 @@ fn any_of(whole: &[&str], anywhere: &[&str], flags: Flags) -> Regex {
 
 /// A name to look for words in. An underscore is a space: `send_button` may be
 /// the only name an icon button has, and `national_id` the one of a field.
-fn as_read(name: &str) -> String {
+pub(crate) fn as_read(name: &str) -> String {
     normalize(name).replace('_', " ")
 }
 
@@ -91,6 +102,36 @@ pub(crate) fn effects(text: &str) -> Effects {
         found.insert(Effect::Pays);
     }
     found
+}
+
+/// Where the words stand that say so. `text`: as it is [read](as_read).
+pub(crate) fn risky_words(text: &str) -> impl Iterator<Item = Range<usize>> {
+    let words = RISKY.iter().map(|(_, words)| words).chain([&*MOVES_MONEY]);
+    words.flat_map(|words| words.find_iter(text)).map(|found| found.range())
+}
+
+/// Without all of its words for money: "save card for future" of "save card for future payments". `text`: as it is
+/// [read](as_read).
+pub(crate) fn without_money(text: &str) -> String {
+    without_words_for(Effect::Pays, text)
+}
+
+/// Without all of its words that say this: "Delete this event? an e-mail to them?". `text`: as it is [read](as_read).
+pub(crate) fn without_words_for(effect: Effect, text: &str) -> String {
+    let of_it = RISKY.iter().filter(|(does, _)| *does == effect);
+    let of_money = [&*MOVES_MONEY, &*MONEY].into_iter().filter(|_| effect == Effect::Pays);
+    let words: Vec<&Regex> = of_it.map(|(_, words)| words).chain(of_money).collect();
+    let mut left = text.to_owned();
+    // Two of them behind one another have one space between them, which goes with the first.
+    while let Some(words) = words.iter().find(|words| words.is_match(&left)) {
+        left = words.replace_all(&left, " ").into_owned();
+    }
+    left
+}
+
+/// It has a word for money, or an amount: "Send money".
+pub(crate) fn speaks_of_money(text: &str) -> bool {
+    has(&MONEY, &as_read(text))
 }
 
 /// What a button does that has just this name, in any language that Dardo hears.
@@ -139,18 +180,6 @@ pub(crate) fn orders(name: &str) -> Option<String> {
     (!NOTHING.is_match(what)).then(|| what.to_owned())
 }
 
-/// The [`effects`] of a text where files are moved: "Transfer" sends them. With a word for
-/// money beside it, it is what it always is.
-pub(crate) fn effects_on_files(text: &str) -> Effects {
-    static TRANSFER: LazyLock<Regex> = LazyLock::new(|| any_word(tables::TRANSFER));
-    let text = as_read(text);
-    let rest = TRANSFER.replace_all(&text, " ");
-    match rest == text || has(&MONEY, &rest) {
-        true => effects(&text),
-        false => effects(&rest).into_iter().chain([Effect::Sends]).collect(),
-    }
-}
-
 /// What a request wants that says in another language than English and Spanish that it is for
 /// something that costs. Of the rest only a message is told, which costs nothing.
 pub(crate) fn pays_elsewhere(request: &str) -> Effects {
@@ -168,6 +197,27 @@ pub(crate) fn pays_elsewhere(request: &str) -> Effects {
 /// The question of a page about the cookies that it keeps: "Accept all cookies".
 pub(crate) fn is_of_a_page(cookies: &str) -> bool {
     OF_A_PAGE.is_match(&without_marks(&normalize(cookies)))
+}
+
+/// A button of this name lets somebody or something do more than before: "Allow", "Authorize Acme". "Don't Allow" does
+/// not, and what a page asks about its cookies is another matter.
+pub(crate) fn grants(name: &str) -> bool {
+    /// In characters. What is longer is a text, and no button.
+    const LONGEST: usize = 60;
+    static GRANTS: LazyLock<Regex> = LazyLock::new(|| any_of(tables::GRANTS, tables::GRANTS_ANYWHERE, IGNORE_CASE));
+    static NOT: LazyLock<Regex> = LazyLock::new(|| {
+        let (first, start, end) = (
+            tables::GRANTS_NOT,
+            tables::GRANTS_NOT_AT_START,
+            tables::GRANTS_NOT_AT_END,
+        );
+        compile(
+            &format!(r"\A(?:(?:{first}){AFTER}|(?:{start}))|(?:{end})\Z"),
+            IGNORE_CASE,
+        )
+    });
+    let name = as_read(name.trim());
+    len(&name) <= LONGEST && !is_of_a_page(&name) && has(&GRANTS, &name) && !has(&NOT, &name)
 }
 
 /// It names cookies that somebody eats, too. `request`: in small letters without accents.
@@ -196,6 +246,27 @@ pub(crate) fn sends(name: &str) -> bool {
     has(&SENDS, &text) || answers(&text)
 }
 
+/// In the window in which something is written, a button of this name sends it, or may: Post,
+/// "Share now", "Add reply", and what only says yes or that it is done. "Everyone can reply"
+/// says who can answer it later.
+pub(crate) fn may_send_it(name: &str) -> bool {
+    static CAN_ANSWER: LazyLock<Regex> =
+        LazyLock::new(|| any_of(tables::CAN_ANSWER, tables::CAN_ANSWER_ANYWHERE, IGNORE_CASE));
+    static POSTS: LazyLock<Regex> = LazyLock::new(|| any_of(tables::POSTS, tables::POSTS_ANYWHERE, IGNORE_CASE));
+    let text = as_read(name);
+    let text = CAN_ANSWER.replace_all(&text, " ");
+    let is_called = |names: &[&str], part: &str| {
+        let part = plain(part);
+        let mut names = names.iter().filter_map(|name| Name::new(name, Language::English, None));
+        names.any(|name| name.means(&part))
+    };
+    let is_sent_by = |word: &str| does(word) == Does::Sends || is_called(tables::SENDS_THERE, word);
+    let has_a_word = text.split_whitespace().any(is_sent_by) || has(&ANSWERS, &text) || has(&POSTS, &text);
+    // To agree is to confirm, too.
+    let says_little = agrees(name) || is_called(tables::ENDS_IT, &text) || SENDS_LATER.is_match(&text);
+    says_little || is_sent_by(&text) || has_a_word || effects(&text).contains(&Effect::Sends)
+}
+
 /// The name of a page of the settings that has a word that asks: "Login Items".
 pub(crate) fn is_page(name: &str) -> bool {
     PAGES.is_match(&normalize(name))
@@ -208,6 +279,53 @@ pub(crate) fn amounts(text: &str) -> impl Iterator<Item = &str> {
 
 pub(crate) fn has_an_amount(text: &str) -> bool {
     AMOUNT.is_match(text)
+}
+
+/// What stands before the first amount in a text. All of it, when there is none.
+pub(crate) fn before_an_amount(text: &str) -> &str {
+    AMOUNT.find(text).map_or(text, |sum| &text[..sum.start()])
+}
+
+/// A number with one of these signs between it and its currency: "€ -20,00".
+fn behind_its_currency(signs: &[char]) -> Regex {
+    let (currencies, signs) = (tables::CURRENCY_SIGNS, String::from_iter(signs));
+    build(&format!(r"(?:^|[^\d\s])\s*[{currencies}]\s?[{signs}]\s?\d"))
+}
+
+/// It has a sum with a minus, as "Gift card −20,00 €" and "€ -20,00", or it is one in brackets, as bookkeepers write it:
+/// "(20,00 €)". "18 - 25 €" has none, and "Express - 9,90 €" has none either: what stands apart from the number is a dash,
+/// unless nothing is before it. So it is behind a sum, as in "4,95 € - 3 a 5 días".
+pub(crate) fn takes_off(text: &str) -> bool {
+    static BEHIND_ITS_CURRENCY: LazyLock<Regex> =
+        LazyLock::new(|| behind_its_currency(&[&MINUS[..], &TRIANGLES].concat()));
+    let is_less = |before: &str| {
+        let sign = before.trim_end();
+        let is_apart = sign.len() < before.len();
+        let first = sign.strip_suffix(MINUS);
+        let is_a_minus = first.is_some_and(|first| match is_apart {
+            true => first.trim().is_empty(),
+            false => !first.ends_with(char::is_numeric),
+        });
+        is_a_minus || sign.ends_with(TRIANGLES)
+    };
+    let in_brackets = text
+        .strip_prefix(['(', '（'])
+        .and_then(|text| text.strip_suffix([')', '）']));
+    in_brackets.map(str::trim).is_some_and(|sum| amount(sum) == Some(sum))
+        || BEHIND_ITS_CURRENCY.is_match(text)
+        || AMOUNT.find_iter(text).any(|sum| is_less(&text[..sum.start()]))
+}
+
+/// It is a minus and nothing else.
+pub(crate) fn is_a_minus(text: &str) -> bool {
+    text.strip_suffix(MINUS).or(text.strip_suffix(TRIANGLES)) == Some("")
+}
+
+/// It has a sum with a plus right before it, as "Delivery +4,95 €" and "€ +4,95".
+pub(crate) fn adds(text: &str) -> bool {
+    static BEHIND_ITS_CURRENCY: LazyLock<Regex> = LazyLock::new(|| behind_its_currency(&PLUS));
+    let is_more = |before: &str| before.trim_end().ends_with(PLUS);
+    BEHIND_ITS_CURRENCY.is_match(text) || AMOUNT.find_iter(text).any(|sum| is_more(&text[..sum.start()]))
 }
 
 /// Nobody pays "0,00 €", and what they say yes to there comes later.
@@ -330,6 +448,13 @@ pub(crate) fn names_a_password(text: &str) -> bool {
 /// Cancel, No, Keep Editing. The whole name, on one line.
 pub(crate) fn backs_out(name: &str) -> bool {
     !name.contains('\n') && BACKS_OUT.is_match(name)
+}
+
+/// It says so, and nothing more: "Cancel" and "No". Who presses "Don't send" may do all the rest that a dialog says.
+pub(crate) fn only_backs_out(name: &str) -> bool {
+    static WHOLE: LazyLock<Regex> =
+        LazyLock::new(|| compile(&format!(r"\A(?:{})\Z", tables::BACKS_OUT.join("|")), IGNORE_CASE));
+    !name.contains('\n') && WHOLE.is_match(name)
 }
 
 #[cfg(test)]
@@ -551,23 +676,6 @@ mod tests {
     }
 
     #[test]
-    fn a_transfer_of_files_sends_them() {
-        use Effect::{Deletes, Pays, Sends};
-        for (name, does) in [
-            ("Transfer", vec![Sends]),
-            ("Transférer", vec![Sends]),
-            ("Transfer and delete", vec![Sends, Deletes]),
-            ("Transfer money", vec![Pays]),
-            ("Transfer €20", vec![Pays]),
-            ("Buy", vec![Pays]),
-            ("Open", vec![]),
-        ] {
-            assert_eq!(effects_on_files(name).into_iter().collect::<Vec<_>>(), does, "{name}");
-        }
-        assert_eq!(effects("Transfer"), [Pays].into());
-    }
-
-    #[test]
     fn cookies_are_of_a_page_or_to_eat() {
         for (text, of_a_page, to_eat) in [
             ("accept all cookies", true, false),
@@ -607,6 +715,49 @@ mod tests {
             ("Notes", false, false),
         ] {
             assert_eq!((answers(name), sends(name)), (answer, send), "{name}");
+        }
+    }
+
+    /// A post that goes out without a question is worse than a question too many.
+    #[test]
+    fn a_button_that_may_send_what_is_written_says_so_in_every_language() {
+        for name in [
+            "Post | Post all | Share | Share now | Send | Save and send | Submit | Reply | Reply to Ana | Comment as Ana",
+            "Publicar | Publicar ahora | Postear | Compartir ahora | Responder | Comentar | Tuitear | Publier | Poster",
+            "Partager maintenant | Posten | Jetzt posten | Jetzt teilen | Antworten | Pubblica ora | Posta | Condividi",
+            "Rispondi | Postar | Compartilhar | Plaatsen | Nu plaatsen | Delen | Beantwoorden | Opublikuj wpis",
+            "Udostępnij | Δημοσίευση | Κοινή χρήση | نشر | مشاركة | 投稿する | ポストする | シェア | 返信 | 게시 | 공유하기",
+            "发布 | 发帖 | 分享 | Đăng | Chia sẻ | Trả lời | post_button",
+            // The word stands behind another one, or it is somebody's name that looks like "can".
+            "Add reply | Leave a reply | Save reply | Add a comment | Reply to Can | Añadir respuesta | Dejar un comentario",
+            "Ajouter une réponse | Kommentar hinzufügen | Aggiungi risposta | Adicionar comentário | Reactie toevoegen",
+            "Antwoord toevoegen | Dodaj odpowiedź | Dodaj komentarz | コメントを追加 | 댓글 추가 | 답글 추가 | 添加评论",
+            // These say yes, or that all of it is done.
+            "OK | Yes | Done | Confirm | Aceptar | Listo | Fertig | Continue | Weiter | 続ける | Save | Guardar | Update",
+            // The post that everybody reads is another one then.
+            "Save changes | Save edits | Guardar cambios | Änderungen speichern | Wijzigingen opslaan | Zapisz zmiany",
+            // It goes out later, by itself.
+            "Schedule | Programar | Planen | Zaplanuj | 予約投稿 | 예약 | 定时发布 | Schedule post",
+            "Publikuj | Zamieść | Mettre en ligne | 公開する | 書き込む | 등록 | 올리기 | 발행 | 发表 | 張貼",
+        ] {
+            for name in name.split(" | ") {
+                assert!(may_send_it(name), "{name}");
+            }
+        }
+        for name in [
+            "Add photos or video | Emoji | Everyone can reply | Next | Save draft | Discard changes | Turn off comments",
+            "Añadir fotos o vídeo | Cualquiera puede responder | Siguiente | Ajouter une photo | Entwurf speichern | 임시저장",
+            "Foto hinzufügen | Aggiungi foto | Adicionar fotos | Foto toevoegen | Dodaj zdjęcie | Προσθήκη φωτογραφίας",
+            "إضافة صورة | 写真を追加 | 사진 추가 | 添加照片 | Thêm ảnh | Bold | Attach",
+            // They say who can answer it later.
+            "Who can reply? | People you follow can reply | Todos pueden responder | Tout le monde peut répondre",
+            "Jeder kann antworten | Alle können antworten | Tutti possono rispondere | Qualquer pessoa pode responder",
+            "Iedereen kan antwoorden | Każdy może odpowiedzieć | يمكن للجميع الرد | 全員が返信できます",
+            "모든 사람이 댓글을 달 수 있습니다 | 所有人都可以回复 | Mọi người đều có thể trả lời",
+        ] {
+            for name in name.split(" | ") {
+                assert!(!may_send_it(name), "{name}");
+            }
         }
     }
 
