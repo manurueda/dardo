@@ -71,7 +71,9 @@ impl Life {
                 self.holds(is_answered, "a question is not answered")?;
             } else if was.state.is_open() {
                 let is_there = is.is_some_and(|is| (&is.state, &is.what, &is.ran) == (&was.state, &was.what, &was.ran));
-                self.holds(is_there, "what was open before is not there any more")?;
+                // What the Director wrote down of these words goes along.
+                let goes_along = !was.from.is_empty() && was.from.iter().all(|number| given.from.contains(number));
+                self.holds(is_there || goes_along, "what was open before is not there any more")?;
             }
         }
         Ok(())

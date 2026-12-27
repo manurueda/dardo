@@ -284,7 +284,8 @@ impl Life {
     fn settles(&mut self, events: &[Event]) {
         self.is_missed &= self.list.is_open;
         let last = self.list.heard().last().map(|sentence| sentence.number);
-        let is_answer = |entry: &Entry| entry.state == State::Now && entry.from.last().copied() == last;
+        let is_new = |entry: &Entry| entry.state == State::Now && entry.from.last().copied() == last;
+        let is_answer = |entry: &Entry| is_new(entry) && matches!(entry.what, What::Whole(_));
         let has_all = events.iter().find(|event| match event {
             Event::Added(_) => true,
             // What had asked them goes on with the answer.
