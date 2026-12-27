@@ -503,6 +503,8 @@ fn double(at: Point) -> Order {
 #[test]
 fn where_all_has_to_go_back_nothing_is_done_that_nobody_knows() {
     for (what, mut world, element, order, scope) in unsure() {
+        // Their hands are quiet.
+        let _listening = world.runner.touched.listening();
         let line = "1".into();
         world.runner.keeps(Keeping { line, all: true });
         let refused = world.run(order, &scope).unwrap_err();

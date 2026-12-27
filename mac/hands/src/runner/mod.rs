@@ -12,6 +12,7 @@ mod chosen;
 mod closes;
 mod copies;
 mod draft;
+mod early;
 mod element;
 mod files;
 mod menu;
@@ -46,6 +47,7 @@ use crate::order::{Action, Done, Order, Refusal, Scope};
 use crate::pace::Pace;
 use crate::plan::{Held, Route, To};
 use crate::poster::Poster;
+use crate::touched::Touched;
 use crate::unread::Sent;
 use crate::workspace::Workspace;
 
@@ -61,7 +63,7 @@ const LARGEST_PICTURE: usize = 12 * 1024 * 1024;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Keeping {
     pub line: String,
-    /// What may not go back is not done.
+    /// They still talk: what may not go back is not done.
     pub all: bool,
 }
 
@@ -70,6 +72,8 @@ pub struct Runner {
     own: OwnWindows,
     poster: Box<dyn Poster>,
     workspace: Box<dyn Workspace>,
+    /// Of the user's own hands. Nobody writes this one until `Hands` puts that of the tap in its place.
+    pub(crate) touched: Touched,
     held: Held,
     /// For as long as a button is down.
     pace: Option<Pace>,
@@ -103,6 +107,8 @@ pub struct Runner {
     keeper: Option<Keeper>,
     /// How many lines changed something, and are not kept.
     unkept: u32,
+    /// They still talk while the line under way runs.
+    is_early: bool,
 }
 
 impl Runner {
@@ -112,6 +118,7 @@ impl Runner {
             own,
             poster,
             workspace,
+            touched: Touched::default(),
             held: Held::default(),
             pace: None,
             app: None,
@@ -129,6 +136,7 @@ impl Runner {
             keeping: None,
             keeper: Some(Keeper::default()),
             unkept: 0,
+            is_early: false,
         }
     }
 
@@ -140,6 +148,7 @@ impl Runner {
     fn begin(&mut self, order: &Order, scope: &Scope, sends: bool, ticket: &Ticket) -> Result<Done, Refusal> {
         let acts = acts(scope.mode) && ticket.holds();
         match self.keeping.take() {
+            Some(keeping) if acts && keeping.all => self.run_early(keeping, order, scope, sends, ticket),
             Some(keeping) if acts => self.run_kept(keeping, order, scope, sends, ticket),
             _ => {
                 // What puts something back is no line. If it counted as one, it would look as

@@ -281,7 +281,7 @@ fn where_nobody_can_say_how_far_down_it_is_there_is_silence() {
 }
 
 /// A list with a bar in the window of Notes, and that bar.
-fn list(world: &World, bar: Arc<FakeElement>) -> (One, Arc<FakeElement>) {
+pub(super) fn list(world: &World, bar: Arc<FakeElement>) -> (One, Arc<FakeElement>) {
     let bar = bar.of(NOTES).with("AXValue", Attribute::Number(0.25));
     let list = FakeElement::new("AXScrollArea").of(NOTES).placed(SEEN);
     let list = list.with("AXVerticalScrollBar", Attribute::Element(bar.clone()));
@@ -289,7 +289,7 @@ fn list(world: &World, bar: Arc<FakeElement>) -> (One, Arc<FakeElement>) {
     (place_in(world, &list), bar)
 }
 
-fn bar() -> Arc<FakeElement> {
+pub(super) fn bar() -> Arc<FakeElement> {
     FakeElement::new("AXScrollBar")
 }
 

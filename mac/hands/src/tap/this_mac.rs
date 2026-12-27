@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex, PoisonError, mpsc};
 use std::thread::{self, JoinHandle};
 use std::time::Instant;
 
+use dardo_lines::Button;
 use dardo_system::{EVENT_TAG, Point};
 use objc2_core_foundation::{
     CFAbsoluteTimeGetCurrent, CFMachPort, CFRetained, CFRunLoop, CFRunLoopTimer, CFRunLoopTimerContext,
@@ -23,6 +24,7 @@ use super::Takeover;
 use crate::brake::Brake;
 use crate::layout::Stroke;
 use crate::takeover::{Arbiter, Stops, Tolerance, Touch, Verdict};
+use crate::touched::{Did, Touched};
 use crate::twice::{ControlTwice, Together, Twice};
 
 const ESCAPE: i64 = 53;
@@ -44,6 +46,13 @@ const HEARD: [CGEventType; 10] = [
     CGEventType::OtherMouseDragged,
     CGEventType::ScrollWheel,
     CGEventType::MouseMoved,
+];
+
+/// It hears these, too. They stop nothing, and only [`Touched`] is told of them.
+const LET_GO: [CGEventType; 3] = [
+    CGEventType::LeftMouseUp,
+    CGEventType::RightMouseUp,
+    CGEventType::OtherMouseUp,
 ];
 
 /// The modifiers of a shortcut, and nothing about which side of the keyboard.
@@ -88,19 +97,20 @@ struct RunLoop(CFRetained<CFRunLoop>);
 unsafe impl Send for RunLoop {}
 
 impl Tap {
-    /// `brake`: of the hands. It is pulled before anybody hears of it.
-    pub fn start(brake: Brake) -> Result<(Tap, UnboundedReceiver<Takeover>), &'static str> {
+    /// `brake`, `touched`: of the hands. The one is pulled and the other written before anybody hears of it.
+    pub fn start(brake: Brake, touched: Touched) -> Result<(Tap, UnboundedReceiver<Takeover>), &'static str> {
         const REFUSED: &str = "cannot hear the mouse and the keyboard (allow Accessibility or Input Monitoring)";
         let heeded = Arc::new(Heeded::default());
         let (told, takeovers) = unbounded_channel();
         let (started, start) = mpsc::channel();
         let ear = heeded.clone();
         let listen = move || {
-            let ears = Ears::new(ear, brake, told);
+            let ears = Ears::new(ear, brake, touched.clone(), told);
             let run_loop = ears.open();
-            let is_open = run_loop.is_some();
+            // However this thread ends, nobody listens any more then.
+            let listening = run_loop.is_some().then(|| touched.listening());
             let _ = started.send(run_loop);
-            if is_open {
+            if listening.is_some() {
                 CFRunLoop::run();
                 ears.close();
             }
@@ -150,6 +160,7 @@ impl Drop for Tap {
 struct Ears {
     heeded: Arc<Heeded>,
     brake: Brake,
+    touched: Touched,
     told: UnboundedSender<Takeover>,
     since: Instant,
     arbiter: RefCell<Arbiter>,
@@ -161,10 +172,11 @@ struct Ears {
 }
 
 impl Ears {
-    fn new(heeded: Arc<Heeded>, brake: Brake, told: UnboundedSender<Takeover>) -> Ears {
+    fn new(heeded: Arc<Heeded>, brake: Brake, touched: Touched, told: UnboundedSender<Takeover>) -> Ears {
         Ears {
             heeded,
             brake,
+            touched,
             told,
             since: Instant::now(),
             arbiter: RefCell::default(),
@@ -176,7 +188,8 @@ impl Ears {
     }
 
     fn open(&self) -> Option<RunLoop> {
-        let mask = HEARD.iter().fold(0, |mask, kind| mask | 1 << kind.0);
+        let all = HEARD.iter().chain(&LET_GO);
+        let mask = all.fold(0, |mask, kind| mask | 1 << kind.0);
         // SAFETY: `self` stays where it is until the run loop of this thread
         // ends, and with it the calls.
         let port = unsafe {
@@ -238,9 +251,14 @@ impl Ears {
             }
             return;
         }
-        let touch = match touch(kind, event) {
+        let touch = touch(kind, event);
+        let is_ours = touch == Some(Touch::Key) && self.heeded.is_ours(event);
+        if !is_ours && let Some(did) = did(kind, event) {
+            self.touched.note(did, Instant::now());
+        }
+        let touch = match touch {
             None => return,
-            Some(Touch::Key) if self.heeded.is_ours(event) => Touch::Ours,
+            Some(_) if is_ours => Touch::Ours,
             Some(touch) => touch,
         };
         let at = self.since.elapsed().as_secs_f64();
@@ -287,13 +305,41 @@ impl Ears {
     }
 }
 
-/// `None`: ours, or nothing that counts.
-fn touch(kind: CGEventType, event: &CGEvent) -> Option<Touch> {
-    let event = Some(event);
-    let field = |field| CGEvent::integer_value_field(event, field);
-    if field(CGEventField::EventSourceUserData) == EVENT_TAG {
+/// Dardo has sent it itself.
+fn is_sent(event: &CGEvent) -> bool {
+    CGEvent::integer_value_field(Some(event), CGEventField::EventSourceUserData) == EVENT_TAG
+}
+
+/// What their own hands did by it. `None`: ours, or it says nothing of whether they are at work.
+fn did(kind: CGEventType, event: &CGEvent) -> Option<Did> {
+    if is_sent(event) {
         return None;
     }
+    let comes_again = || CGEvent::integer_value_field(Some(event), CGEventField::KeyboardEventAutorepeat) != 0;
+    match kind {
+        CGEventType::KeyDown if comes_again() => Some(Did::HeldKey),
+        CGEventType::KeyDown => Some(Did::Key),
+        CGEventType::LeftMouseDown => Some(Did::Press(Button::Left)),
+        CGEventType::RightMouseDown => Some(Did::Press(Button::Right)),
+        CGEventType::OtherMouseDown => Some(Did::Press(Button::Middle)),
+        CGEventType::LeftMouseDragged => Some(Did::Drag(Button::Left)),
+        CGEventType::RightMouseDragged => Some(Did::Drag(Button::Right)),
+        CGEventType::OtherMouseDragged => Some(Did::Drag(Button::Middle)),
+        CGEventType::LeftMouseUp => Some(Did::LetGo(Button::Left)),
+        CGEventType::RightMouseUp => Some(Did::LetGo(Button::Right)),
+        CGEventType::OtherMouseUp => Some(Did::LetGo(Button::Middle)),
+        CGEventType::MouseMoved => Some(Did::Move),
+        _ => None,
+    }
+}
+
+/// `None`: ours, or nothing that counts.
+fn touch(kind: CGEventType, event: &CGEvent) -> Option<Touch> {
+    if is_sent(event) {
+        return None;
+    }
+    let event = Some(event);
+    let field = |field| CGEvent::integer_value_field(event, field);
     match kind {
         CGEventType::KeyDown => match field(CGEventField::KeyboardEventKeycode) {
             // For as long as it is held, it is pressed once.
@@ -377,13 +423,98 @@ mod tests {
         let ours = key(53);
         CGEvent::set_integer_value_field(Some(&ours), CGEventField::EventSourceUserData, EVENT_TAG);
         assert_eq!(touch(CGEventType::KeyDown, &ours), None);
+        assert_eq!(did(CGEventType::KeyDown, &ours), None);
+    }
+
+    #[test]
+    fn an_event_says_what_their_hands_did() {
+        for code in [0, 53] {
+            let pressed = key(code);
+            assert_eq!(did(CGEventType::KeyDown, &pressed), Some(Did::Key));
+            CGEvent::set_integer_value_field(Some(&pressed), CGEventField::KeyboardEventAutorepeat, 1);
+            assert_eq!(did(CGEventType::KeyDown, &pressed), Some(Did::HeldKey));
+        }
+        let press = [
+            CGEventType::LeftMouseDown,
+            CGEventType::RightMouseDown,
+            CGEventType::OtherMouseDown,
+        ];
+        let drag = [
+            CGEventType::LeftMouseDragged,
+            CGEventType::RightMouseDragged,
+            CGEventType::OtherMouseDragged,
+        ];
+        let says = |kind| did(kind, &mouse(kind));
+        let buttons = [Button::Left, Button::Right, Button::Middle];
+        assert_eq!(press.map(says), buttons.map(Did::Press).map(Some));
+        assert_eq!(drag.map(says), buttons.map(Did::Drag).map(Some));
+        assert_eq!(LET_GO.map(says), buttons.map(Did::LetGo).map(Some));
+        assert_eq!(says(CGEventType::MouseMoved), Some(Did::Move));
+        for kind in [CGEventType::ScrollWheel, CGEventType::FlagsChanged, CGEventType::KeyUp] {
+            assert_eq!(did(kind, &key(56)), None, "{kind:?}");
+        }
+    }
+
+    #[test]
+    fn a_button_that_goes_up_stops_nothing_and_the_session_hears_nothing_of_it() {
+        let (told, mut takeovers) = unbounded_channel();
+        let (brake, touched) = (Brake::default(), Touched::default());
+        let ears = Ears::new(Arc::default(), brake.clone(), touched.clone(), told);
+        *ears.heeded.stops.lock().unwrap() = Stops::All;
+        let down = CGEventType::LeftMouseDown;
+        ears.hear(down, &mouse(down));
+        assert_eq!(takeovers.try_recv(), Ok(Takeover::Interrupt));
+        assert!(touched.holds_a_button());
+        let ticket = brake.ticket();
+        let control = key(59);
+        for flags in [CGEventFlags::MaskControl, CGEventFlags(0), CGEventFlags::MaskControl] {
+            for up in LET_GO {
+                assert_eq!(touch(up, &mouse(up)), None);
+                ears.hear(up, &mouse(up));
+            }
+            CGEvent::set_flags(Some(&control), flags);
+            ears.hear(CGEventType::FlagsChanged, &control);
+        }
+        assert_eq!(
+            takeovers.try_recv(),
+            Ok(Takeover::Control(Twice::Down)),
+            "as without them"
+        );
+        assert!(ticket.holds() && takeovers.try_recv().is_err());
+        assert_eq!((touched.presses(), touched.holds_a_button()), (1, false));
+    }
+
+    /// They hold it for as long as they talk.
+    #[test]
+    fn the_key_that_they_talk_with_keeps_no_hand_busy() {
+        const SPACE: u16 = 49;
+        let (touched, option) = (Touched::default(), CGEventFlags::MaskAlternate);
+        let ears = Ears::new(Arc::default(), Brake::default(), touched.clone(), unbounded_channel().0);
+        *ears.heeded.ours.lock().unwrap() = vec![Stroke {
+            code: SPACE,
+            flags: option.0,
+        }];
+        let press = |flags, again| {
+            let pressed = key(SPACE);
+            CGEvent::set_flags(Some(&pressed), flags);
+            CGEvent::set_integer_value_field(Some(&pressed), CGEventField::KeyboardEventAutorepeat, again);
+            ears.hear(CGEventType::KeyDown, &pressed);
+        };
+        press(option, 0);
+        press(option, 1);
+        assert_eq!((touched.presses(), touched.last()), (0, None));
+        press(CGEventFlags(0), 0);
+        assert!(
+            touched.presses() == 1 && touched.last().is_some(),
+            "without Option it is a space"
+        );
     }
 
     #[test]
     fn the_hands_have_stopped_when_the_session_hears_of_it() {
         let (told, mut takeovers) = unbounded_channel();
         let brake = Brake::default();
-        let ears = Ears::new(Arc::default(), brake.clone(), told);
+        let ears = Ears::new(Arc::default(), brake.clone(), Touched::default(), told);
         let ticket = brake.ticket();
         ears.hear(CGEventType::KeyDown, &key(0));
         assert!(ticket.holds() && takeovers.try_recv().is_err(), "nothing to interrupt");
@@ -419,7 +550,7 @@ mod tests {
         const M: u16 = 46;
         let (told, mut takeovers) = unbounded_channel();
         let brake = Brake::default();
-        let ears = Ears::new(Arc::default(), brake.clone(), told);
+        let ears = Ears::new(Arc::default(), brake.clone(), Touched::default(), told);
         *ears.heeded.stops.lock().unwrap() = Stops::All;
         let option = CGEventFlags::MaskAlternate;
         let press = |code: u16, flags: u64| {
@@ -451,7 +582,7 @@ mod tests {
     #[test]
     fn modifiers_alone_are_told_of_once_they_have_been_down_for_a_moment() {
         let (told, mut takeovers) = unbounded_channel();
-        let ears = Ears::new(Arc::default(), Brake::default(), told);
+        let ears = Ears::new(Arc::default(), Brake::default(), Touched::default(), told);
         ears.add_timer(&CFRunLoop::current().unwrap()).unwrap();
         let both = CGEventFlags(CGEventFlags::MaskAlternate.0 | CGEventFlags::MaskCommand.0);
         ears.heeded.talk.store(both.0, Ordering::Relaxed);
