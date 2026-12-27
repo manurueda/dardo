@@ -35,6 +35,8 @@ pub struct Heeds {
     pub on_the_list: bool,
     /// They stopped everything then, and have not said "go on" since.
     stopped: Option<Instant>,
+    /// The microphone went off in the middle of their last sound.
+    broke_off: bool,
 }
 
 /// All their words went out as one question, as if they had finished. If they go on before anything comes of it, it is as
@@ -57,6 +59,7 @@ impl Heeds {
             asked: vec![],
             on_the_list: false,
             stopped: None,
+            broke_off: false,
         }
     }
 
@@ -142,8 +145,8 @@ impl Heeds {
         are(user).unwrap_or(Are::Nothing)
     }
 
-    pub fn they_pause(&mut self, are: Are, is_for_the_hand: bool, user: &User, quiet_since: Instant) -> Then {
-        self.asks_at = None;
+    pub fn they_pause(&mut self, are: Are, is_for_the_hand: bool, user: &User, ears: &Ears) -> Then {
+        (self.asks_at, self.broke_off) = (None, ears.broke_off);
         let may_go_whole = self.may_go_whole(user);
         // The list is open from their first sentence on, so that does not say whether anything is at work.
         let at = match self.trial {
@@ -157,7 +160,7 @@ impl Heeds {
             is_for_the_hand,
             may_go_whole,
             has_heard: self.keeper.has_heard(),
-            quiet_since,
+            quiet_since: ears.quiet_since,
         });
         self.on_the_list |= are == Are::Words && !may_go_whole && then.hand == Goes::On;
         then
@@ -202,7 +205,9 @@ impl Heeds {
     /// Somebody knows what they said last. Half a sentence is no better than a noise: whoever presses the button of the
     /// app in the middle of one, or closes the lid, is only silent for the ears.
     fn hears_the_end(&self, user: &User) -> bool {
-        !user.was_not_understood() && !self.desk.is_unfinished(user.words())
+        // In the first moment of a word the speech model hears as much as in a cough.
+        let is_a_beginning = self.broke_off && user.words().is_empty();
+        !is_a_beginning && !user.was_not_understood() && !self.desk.is_unfinished(user.words())
     }
 
     /// They have finished, and what they said is on the list. What only waited for that goes out now. When nobody knows

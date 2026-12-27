@@ -24,9 +24,11 @@ enum Waits {
 /// What ends the talk.
 #[derive(Clone, Copy, Debug)]
 enum Ends {
-    /// They say nothing more. For the brain it is the same when they press the button of the app or close the lid: it
-    /// sends silence until it is told that they have finished.
+    /// They say nothing more.
     Silence,
+    /// They press the button of the app or close the lid: it sends nothing but zeros until it is told that they have
+    /// finished.
+    Button,
     /// They only cough after it.
     Cough,
     /// Nobody hears them any more: a call, another microphone or none, the settings, or they have said "mute".
@@ -49,12 +51,14 @@ enum Then {
 type Row = (&'static str, Option<&'static str>, u64, usize, Ends, Then);
 
 #[rustfmt::skip]
-const ALL: [Row; 23] = [
+const ALL: [Row; 25] = [
     ("they have finished", Some(YES), 0, 1_000, Ends::Silence, Then::Goes),
     ("they have finished with a no", Some(NO), 0, 1_000, Ends::Silence, Then::Stays),
     ("they do not find the word", Some(HALF), 0, 1_000, Ends::Silence, Then::Asks),
     ("nobody understands it", None, 0, 1_000, Ends::Silence, Then::Asks),
     ("nobody understands it, and they cough", None, 0, 1_000, Ends::Cough, Then::Asks),
+    ("they only cough", Some(""), 0, 1_000, Ends::Silence, Then::Goes),
+    ("the button in the first moment of a word", Some(""), 0, 0, Ends::Button, Then::Asks),
     ("in the middle of a word", Some(YES), 0, 0, Ends::Off, Then::Asks),
     ("between two words", Some(YES), 0, 40, Ends::Off, Then::Asks),
     ("before anybody has read it", Some(YES), 1_000, 300, Ends::Off, Then::Asks),
@@ -165,6 +169,7 @@ async fn what_nobody_can_take_back_goes_out_unasked_only_after_words_that_were_h
                 let mut is_over = true;
                 match ends {
                     Ends::Silence => call.hear(quiet(A_WHILE)).await,
+                    Ends::Button => call.hear(turned_off(A_WHILE)).await,
                     Ends::Cough => call.talks(300, A_WHILE).await,
                     Ends::Off => {
                         let over = tokio::time::timeout(Duration::from_mins(1), call.live.finishes());

@@ -409,7 +409,8 @@ impl App {
         self.writes(format!("THEY TALK FOR {ms} MS, AND ARE SILENT FOR {silent}"));
         let tone = |i: usize| (6_000.0 * (std::f64::consts::TAU * 200.0 * i as f64 / 24_000.0).sin()) as i16;
         self.hears((0..24 * ms).map(tone).collect()).await;
-        self.hears(vec![0; 24 * silent]).await;
+        // A room is never without any sound.
+        self.hears(vec![1; 24 * silent]).await;
     }
 
     pub async fn does(&self, what: &str, kind: &str, data: Value, silent: usize) {

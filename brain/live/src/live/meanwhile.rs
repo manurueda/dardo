@@ -238,7 +238,7 @@ impl Alongside {
             None if is_nothing => Are::Nothing,
             are => are.unwrap_or(Are::Words),
         };
-        let then = heeds.they_pause(are, is_for_the_hand, &talk.user, talk.sounds.ears.quiet_since);
+        let then = heeds.they_pause(are, is_for_the_hand, &talk.user, &talk.sounds.ears);
         self.follows(then)
     }
 
@@ -508,7 +508,7 @@ impl Alongside {
                             let may_say_for_whom = heeds.trial.is_some() && !is_elsewhere && user.asked.is_none();
                             heeds.takes(user, said, quiet_since, may_say_for_whom)
                         });
-                        let then = heeds.they_pause(are, false, user, quiet_since);
+                        let then = heeds.they_pause(are, false, user, &sounds.ears);
                         heeds.follows(then, is_out)
                     }
                     Event::Heard(Heard::Done) => {

@@ -57,6 +57,8 @@ const WHOLE: Duration = PAUSES;
 /// was measured for this one yet.
 const MAY_GO_ON: Duration = Duration::from_millis(300);
 
+/// No sound of anybody is over sooner.
+const FADES: usize = RATE as usize / 100;
 /// So long people look for the next word, in the middle of a sentence.
 const THINKS: Duration = Duration::from_secs(2);
 
@@ -82,6 +84,8 @@ pub struct Ears {
     pub is_patient: bool,
     /// When the last sound was of what they said until the last pause.
     pub quiet_since: Instant,
+    /// Until the last pause: somebody turned the microphone off in the middle of a sound.
+    pub broke_off: bool,
     speech: Rc<dyn Recognizer>,
     phrases: Phrases,
     /// `speech`, for what they say in one go.
@@ -132,6 +136,7 @@ impl Ears {
         Ears {
             is_patient: false,
             quiet_since: Instant::now(),
+            broke_off: false,
             phrase: speech.clone(),
             speech,
             phrases,
@@ -359,6 +364,7 @@ impl Ears {
 
     fn transcribe(&mut self, samples: Samples) {
         self.waking = None;
+        self.broke_off = breaks_off(&samples);
         let words = self.words(samples);
         self.coming.push_back(Coming::Words(words, self.talked()));
     }
@@ -468,6 +474,16 @@ fn is_a_word(heard: &Heard) -> bool {
     matches!(heard, Heard::Paused(Ok(words)) if !words.is_empty() && !words.contains(' '))
 }
 
+/// A sound fades, also where nothing at all comes after it. Here its last moment is about as loud as all of it.
+fn breaks_off(samples: &[i16]) -> bool {
+    let loudest = |part: &[i16]| part.iter().map(|it| u32::from(it.unsigned_abs())).max();
+    let Some(last) = samples.iter().rposition(|it| *it != 0) else {
+        return false;
+    };
+    let end = &samples[last.saturating_sub(FADES)..=last];
+    last + 1 < samples.len() && loudest(end).map(|it| it * 8) > loudest(samples)
+}
+
 async fn words_in(speech: &dyn Recognizer, samples: Samples) -> Words {
     Ok(clean_transcript(&speech.transcribe(samples, RATE).await?))
 }
@@ -477,7 +493,7 @@ mod tests {
     mod by_sentence;
 
     use super::*;
-    use crate::testing::{quiet, speech};
+    use crate::testing::{quiet, speech, turned_off};
     use dardo_kernel::phrases::Phrase;
     use dardo_kernel::testing::ScriptedRecognizer;
     use futures_util::FutureExt;
@@ -547,6 +563,22 @@ mod tests {
         let mut ears = ears(&ScriptedRecognizer::saying(["open the mail"]));
         heard(&mut ears, &[speech(600), quiet(800)]).await;
         assert_eq!((ears.quiet_since - start).as_millis(), 580, "its last sound came then");
+    }
+
+    /// Some microphones give nothing at all where nobody talks.
+    #[tokio::test(start_paused = true)]
+    async fn a_sound_that_fades_does_not_break_off() {
+        let halves = |(at, it): (usize, i16)| it / (1 << (at / 240).min(14));
+        let fades: Vec<i16> = [speech(300), speech(200).into_iter().enumerate().map(halves).collect()].concat();
+        for (sound, nothing, broke_off) in [
+            (speech(300), turned_off(800), true),
+            (speech(300), quiet(800), false),
+            (fades, turned_off(800), false),
+        ] {
+            let mut ears = ears(&ScriptedRecognizer::saying([""]));
+            heard(&mut ears, &[sound, nothing]).await;
+            assert_eq!(ears.broke_off, broke_off);
+        }
     }
 
     #[tokio::test(start_paused = true)]

@@ -734,6 +734,12 @@ pub fn speech(ms: usize) -> Vec<i16> {
     (0..24 * ms).map(tone).collect()
 }
 
+/// Nobody does, and a room is never without any sound.
 pub fn quiet(ms: usize) -> Vec<i16> {
+    vec![1; 24 * ms]
+}
+
+/// The microphone is off.
+pub fn turned_off(ms: usize) -> Vec<i16> {
     vec![0; 24 * ms]
 }

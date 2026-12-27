@@ -24,7 +24,7 @@ use crate::failure::Failure;
 use crate::history::LATE;
 use crate::mind::{ASKED, MORE, WAITED};
 use crate::plan::{Plan, plan};
-use crate::testing::{World, quiet, speech};
+use crate::testing::{World, quiet, speech, turned_off};
 
 const PRESS: &str = "press tab\nDONE All set.";
 

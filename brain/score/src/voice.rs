@@ -22,6 +22,8 @@ pub const MOMENT: Duration = Duration::from_millis(20);
 const SAMPLES: usize = RATE as usize / 50;
 
 const LOUD: i16 = 4000;
+/// The sound of a room.
+const QUIET: i16 = 1;
 /// The speech model on a Mac hears all that they said so far in so much (measured).
 const HEARS_WITHIN: Duration = Duration::from_millis(90);
 
@@ -80,7 +82,7 @@ impl Voice {
             self.diary.notes_at(Instant::now() - MOMENT, what);
         }
         let loud = match number {
-            0 => 0,
+            0 => QUIET,
             _ => LOUD + number as i16,
         };
         vec![loud; SAMPLES]
