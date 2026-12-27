@@ -32,9 +32,6 @@ Authentifié par Apple
 ## badge.licence
 Licence MIT
 
-## top.film
-Voilà à quoi ressemble Dardo sur un Mac. Les autres applications sont inventées. Un enregistrement en une seule prise, avec une horloge, viendra ensuite.
-
 ## what.text
 Dardo vous entend avec un modèle de reconnaissance vocale, sur votre propre Mac, et il réfléchit avec l’abonnement Claude ou ChatGPT que vous avez déjà, ou avec un modèle à vous.
 
