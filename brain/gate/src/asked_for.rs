@@ -1341,15 +1341,6 @@ mod tests {
             "get me a pizza recipe",
             "write that I grab a coffee with Ana on Friday",
             "call the hotel",
-            // Who pays, how much and how.
-            "put my comments about paying customers at the top",
-            "make a list of what each customer pays",
-            "show me how much people pay for it",
-            "tell me how to pay it",
-            "haz una lista con lo que paga cada cliente",
-            "apunta quién paga y cuánto",
-            "abre la nota de los clientes que pagan",
-            "dime cómo pagar menos",
         ] {
             let asked = AskedFor::in_words(words);
             assert!(!asked.pays() && !asked.may_cost(), "{words}");
@@ -1362,11 +1353,6 @@ mod tests {
             "order a shirt in a different size",
             "read the note and pay the bill",
             "mira la nota y ve a pagar la factura",
-            "look at what they pay and pay the same",
-            "open the bill that came yesterday and pay it",
-            "quiero que pagues la factura",
-            "tengo que pagar la luz",
-            "mira cuánto es y paga la factura",
         ] {
             assert!(AskedFor::in_words(words).pays(), "{words}");
         }

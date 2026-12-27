@@ -17,7 +17,7 @@ use futures_util::future::{LocalBoxFuture, ready};
 use crate::asked_for::{AskedFor, Objection};
 use crate::draft::may_send;
 use crate::effect::{Effect, Effects};
-use crate::fields::{are_quiet, are_words, does_what_is_typed, is_password, is_search, is_terminal};
+use crate::fields::{are_quiet, is_only_a_text, is_password, is_search, is_terminal};
 use crate::harmless::is_harmless;
 use crate::keyboard::Keyboard;
 use crate::keys::{Held, MODIFIER_KEYS, reported_name};
@@ -28,9 +28,10 @@ use crate::rules::Rules;
 use crate::said_no::{NOBODY_ANSWERED, NOT_CONFIRMED, STOPPED};
 use crate::shop::is_the_same_shop;
 use crate::still::is_still;
-use crate::typed_line::only_tells;
+use crate::typed_line::is_a_sentence;
 use crate::verdict::{Action, Verdict};
 use crate::words::names_a_password;
+use crate::yes_or_no::says_to_pay;
 use crate::{fast_path, floor, own, person, question, risk, stays};
 
 /// Why what they dictated is not sent, for the model.
@@ -242,8 +243,7 @@ impl Gate {
             elements,
             // A held key turns typing and presses into shortcuts.
             harmless: held.is_empty() && !hides && is_harmless(cmd, elements, plain),
-            does_its_text: self.does_its_text(cmd, elements),
-            only_words: held.is_empty() && cmd.typed().is_some_and(are_words),
+            is_only_a_text: is_only_a_text(cmd, elements, &held),
             plain,
             frame,
             context,
@@ -291,7 +291,7 @@ impl Gate {
         let threshold = self.settings.threshold;
         let asks = match case.harmless {
             true => None,
-            false => floor::asks(cmd, &landing.targets, case.plain, case.only_words, case.asked),
+            false => floor::asks(cmd, &landing.targets, case.plain, case.asked),
         };
         let target = asks.as_ref().map(|asks| asks.on.clone());
         let asks = asks.map(|asks| Verdict {
@@ -595,7 +595,7 @@ impl Gate {
         held: &Held,
     ) -> bool {
         let only_sends = does.is_some_and(|does| does.iter().eq([&Effect::Sends]));
-        let is_told = |line: String| only_tells(&line);
+        let is_told = |line: String| is_a_sentence(&line) && !says_to_pay(&line);
         let tells_a_program =
             || self.is_command(on) == Some(true) && self.keyboard.run_by(cmd, held).is_some_and(is_told);
         let is_free = || on.is_some_and(|on| Meant::of(on, cmd, asked).pays_nothing);
@@ -639,19 +639,6 @@ impl Gate {
     fn is_command(&self, on: Option<&Element>) -> Option<bool> {
         let in_front = || self.user.app().map(|app| is_terminal_by_name(&app));
         on.map(is_terminal).or_else(in_front)
-    }
-
-    /// See `does_what_is_typed`. Of a field that nobody knows the app in front says whether it is a terminal, and what is
-    /// only told to the program in one is no command. Where nobody knows the app either, it may be one.
-    fn does_its_text(&self, cmd: &Command, elements: &[Arc<Element>]) -> bool {
-        let Some(text) = cmd.typed() else {
-            return false;
-        };
-        match self.is_command(elements.first().map(Arc::as_ref)) {
-            Some(true) => !only_tells(text),
-            Some(false) => elements.iter().any(|on| does_what_is_typed(on)),
-            None => true,
-        }
     }
 
     /// Everything down now: by the lines planned before this one, by the lines

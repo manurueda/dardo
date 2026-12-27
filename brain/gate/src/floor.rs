@@ -13,7 +13,7 @@ use dardo_text::text::prefix;
 
 use crate::asked_for::AskedFor;
 use crate::effect::{Effect, Effects};
-use crate::fields::{by_words, is_item, is_password, only_helps_to_write, return_may_send, signs_in, takes_text};
+use crate::fields::{is_item, is_password, only_helps_to_write, return_may_send, signs_in, takes_text};
 use crate::keys::is_delete_key;
 use crate::misread::Meant;
 use crate::person;
@@ -36,17 +36,15 @@ pub(crate) fn elements<'a>(cmd: &'a Command, targets: &'a [Arc<Element>]) -> &'a
 
 /// `None`: the line follows its score. So does one that lands where nobody
 /// knows: that is every line right after a click or a shortcut, and who is
-/// asked about each of them learns to say yes. `plain`: see `return_may_send`. `only_words`: see `risk::Case`.
+/// asked about each of them learns to say yes. `plain`: see `return_may_send`.
 pub(crate) fn asks<'a>(
     cmd: &'a Command,
     targets: &'a [Arc<Element>],
     plain: bool,
-    only_words: bool,
     asked: &AskedFor,
 ) -> Option<Asks<'a>> {
     let elements = elements(cmd, targets);
-    let risky = |element| risky_target(cmd, element, only_words, asked);
-    let risky = elements.iter().filter_map(risky);
+    let risky = elements.iter().filter_map(|element| risky_target(cmd, element, asked));
     // A known text field is no reason to trust the score: Return in a chat box
     // sends, and a low score let it run.
     let sends = |field: &&Arc<Element>| cmd.presses_return() && return_may_send(field, plain);
@@ -105,7 +103,7 @@ fn presses(cmd: &Command) -> bool {
 /// window for writing only the button that says so sends (`only_helps_to_write`).
 /// What a button does that is called just "Kaufen" or "Quit" is known in more
 /// languages than the words of a sentence.
-fn risky_target<'a>(cmd: &Command, element: &'a Arc<Element>, only_words: bool, asked: &AskedFor) -> Option<Asks<'a>> {
+fn risky_target<'a>(cmd: &Command, element: &'a Arc<Element>, asked: &AskedFor) -> Option<Asks<'a>> {
     let names = element.names();
     let is_beside_it = has_an_amount(&element.dialog) || names.iter().any(|name| has_an_amount(name));
     let Meant {
@@ -152,7 +150,6 @@ fn risky_target<'a>(cmd: &Command, element: &'a Arc<Element>, only_words: bool, 
         why += &format!(" in dialog {}", quote(prefix(&element.dialog, 80)));
     }
     let does = &by_name | &by_dialog;
-    let does = if only_words { by_words(element, does) } else { does };
     (!does.is_empty()).then_some(Asks {
         why,
         does,
@@ -203,7 +200,6 @@ fn is_about_cookies(element: &Element, asked: &AskedFor) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::fields::are_words;
     use crate::testing::{element, line, line_on, typed};
 
     /// They asked for something that costs, or said nothing.
@@ -215,7 +211,7 @@ mod tests {
 
     fn why(cmd: &Command, targets: &[Element]) -> Option<String> {
         let targets: Vec<Arc<Element>> = targets.iter().cloned().map(Arc::new).collect();
-        Some(asks(cmd, &targets, true, false, &asked(false))?.why)
+        Some(asks(cmd, &targets, true, &asked(false))?.why)
     }
 
     fn button(title: &str) -> Element {
@@ -263,10 +259,7 @@ mod tests {
                     ..expected
                 },
             };
-            assert_eq!(
-                asks(&line("click 5 5"), &targets, true, false, &asked(false)),
-                Some(expected)
-            );
+            assert_eq!(asks(&line("click 5 5"), &targets, true, &asked(false)), Some(expected));
         }
     }
 
@@ -286,15 +279,9 @@ mod tests {
             ("Beenden", Closes),
             ("Quit", Closes),
         ] {
-            let asks = asks(
-                &line("click 5 5"),
-                &[Arc::new(button(name))],
-                true,
-                false,
-                &asked(false),
-            )
-            .unwrap()
-            .does;
+            let asks = asks(&line("click 5 5"), &[Arc::new(button(name))], true, &asked(false))
+                .unwrap()
+                .does;
             assert!(asks.contains(&does), "{name} {asks:?}");
         }
         for name in ["Speichern", "Zapisz", "Quit smoking in ten days"] {
@@ -342,8 +329,7 @@ mod tests {
             ),
         ] {
             let targets: Vec<Arc<Element>> = targets.into_iter().map(Arc::new).collect();
-            let only_words = cmd.typed().is_some_and(are_words);
-            let asks = asks(&cmd, &targets, true, only_words, &asked(false)).unwrap();
+            let asks = asks(&cmd, &targets, true, &asked(false)).unwrap();
             assert_eq!(asks.does.into_iter().collect::<Vec<_>>(), does, "{cmd} on {targets:?}");
         }
     }
@@ -364,9 +350,7 @@ mod tests {
         ] {
             let does_there = |pays| {
                 let field = [Arc::new(element("AXTextField", field))];
-                asks(&line("press return"), &field, true, false, &asked(pays))
-                    .unwrap()
-                    .does
+                asks(&line("press return"), &field, true, &asked(pays)).unwrap().does
             };
             assert_eq!(does_there(false), [does].into(), "{field}");
             assert_eq!(does_there(true), [Sends].into(), "{field}: it may be the money");
@@ -376,7 +360,7 @@ mod tests {
     /// What a press on it does when they said that.
     fn does(words: &str, on: &Element) -> Effects {
         let asked = AskedFor::in_words(words);
-        asks(&line_on("press #1", on), &[], true, false, &asked).map_or_else(Effects::new, |asks| asks.does)
+        asks(&line_on("press #1", on), &[], true, &asked).map_or_else(Effects::new, |asks| asks.does)
     }
 
     /// Whoever wants a coffee is not asked for "yes, pay" to a page's cookies.
