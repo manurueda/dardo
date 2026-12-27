@@ -397,8 +397,12 @@ fn of_what_nobody_has_told_it_it_writes_nothing() {
             &["click @\"Nine\"", "click @\"Letter\"", "DONE"],
         ),
     ] {
-        let question = format!("[the user said] {said}");
-        assert_eq!(Hand::default().answers(1, &order, &question).unwrap(), lines);
+        for question in [
+            format!("[the user said] {said}"),
+            told(&format!("{TALK}. Your next part: \"{said}\"")),
+        ] {
+            assert_eq!(Hand::default().answers(1, &order, &question).unwrap(), lines);
+        }
     }
 }
 

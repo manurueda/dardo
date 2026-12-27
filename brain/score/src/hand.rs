@@ -336,9 +336,11 @@ impl Hand {
             return Ok(at);
         }
         if !order.steps.contains_key(&words) {
-            self.misses_halves(order, &those_in(&words, &order.say));
+            let pieces = those_in(&words, &order.say);
+            self.misses_halves(order, &pieces);
+            self.heard.extend(pieces);
         }
-        let (lines, says) = in_one(lines_for(order, &words)?.iter(), &mut vec![], &[]);
+        let (lines, says) = in_one(self.lines_for(order, &words)?.iter(), &mut vec![], &[]);
         let lines: Vec<String> = lines.into_iter().map(|line| line.text).collect();
         // It can have begun with it when these were all their words.
         let of_their_words = self.done.iter().filter(|line| line.of.is_none());
@@ -368,6 +370,31 @@ impl Hand {
         let is_known =
             |line: &&String| !before(false).any(|other| other == *line) || before(true).any(|other| other == *line);
         order.does[piece].iter().filter(is_known).collect()
+    }
+
+    /// What the order says that Claude writes for this step.
+    fn lines_for(&self, order: &Order, step: &str) -> Result<Vec<String>, String> {
+        let asks = QUESTIONS.iter().find_map(|mark| step.strip_prefix(mark));
+        let mut known = [Some(step), asks].into_iter().flatten();
+        if let Some(lines) = known.find_map(|step| order.steps.get(step)) {
+            return Ok(lines.clone());
+        }
+        // It can be all that they said, word for word.
+        let pieces = those_in(step, &order.say);
+        let letters = |words: &str| words.replace(ENDS, "").split_whitespace().collect::<String>();
+        let all: String = pieces.iter().map(|n| letters(&order.say[*n])).collect();
+        match !pieces.is_empty() && all == letters(step) {
+            true => {
+                let lines = pieces.into_iter().flat_map(|n| self.lines_of(order, n));
+                Ok(lines.cloned().collect())
+            }
+            false => Err(format!(
+                "{}: Claude is told to do a step, and nobody says what it writes for it. Write into \"steps\" the \
+                 lines for {}",
+                order.id,
+                quote(step)
+            )),
+        }
     }
 
     /// Their words ask for these `lines`. What is left of a step that it was told before can be among them.
@@ -407,7 +434,7 @@ impl Hand {
 
     /// Of all that they have said, and the words at its end.
     fn what_is_left(&self, order: &Order) -> (Vec<Line>, Option<String>) {
-        let all = self.heard.iter().flat_map(|n| &order.does[*n]);
+        let all = self.heard.iter().flat_map(|n| self.lines_of(order, *n));
         in_one(all, &mut self.done.clone(), &self.done)
     }
 
@@ -420,7 +447,7 @@ impl Hand {
                 step.lines[..step.done].to_vec()
             }
             // Dardo had done it alone, or it was all that they had said.
-            None => lines_for(order, words).unwrap_or_default(),
+            None => self.lines_for(order, words).unwrap_or_default(),
         };
         for line in lines {
             takes_out(&mut self.done, &line);
@@ -555,31 +582,6 @@ fn those_in(mut words: &str, pieces: &[String]) -> Vec<usize> {
         }
     }
     found
-}
-
-/// What the order says that Claude writes for this step.
-fn lines_for(order: &Order, step: &str) -> Result<Vec<String>, String> {
-    let asks = QUESTIONS.iter().find_map(|mark| step.strip_prefix(mark));
-    let known = [Some(step), asks]
-        .into_iter()
-        .flatten()
-        .find_map(|step| order.steps.get(step));
-    if let Some(lines) = known {
-        return Ok(lines.clone());
-    }
-    // It can be all that they said, word for word.
-    let pieces = those_in(step, &order.say);
-    let letters = |words: &str| words.replace(ENDS, "").split_whitespace().collect::<String>();
-    let all: String = pieces.iter().map(|n| letters(&order.say[*n])).collect();
-    match !pieces.is_empty() && all == letters(step) {
-        true => Ok(pieces.into_iter().flat_map(|n| order.does[n].clone()).collect()),
-        false => Err(format!(
-            "{}: Claude is told to do a step, and nobody says what it writes for it. Write into \"steps\" the lines \
-             for {}",
-            order.id,
-            quote(step)
-        )),
-    }
 }
 
 /// What a right Claude writes when it hears all of this at once, and the last words at its end, if there are any. What
