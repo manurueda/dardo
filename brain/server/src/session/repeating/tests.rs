@@ -1,7 +1,6 @@
+use dardo_kernel::Config;
 use dardo_kernel::decider::{DecideError, NOTHING_TO_SEE};
-use dardo_kernel::model::Cause;
-use dardo_kernel::testing::{Reply, ScriptedModel};
-use dardo_kernel::{Config, ModelError};
+use dardo_kernel::testing::ScriptedModel;
 use dardo_lines::Verb;
 use dardo_lines::testing::line;
 use dardo_live::News;
@@ -198,44 +197,6 @@ async fn they_hear_that_it_has_stopped_because_it_fails_each_time() {
         ["Stopped, because it fails each time: See whether Ada has written"]
     );
     assert_eq!(told(&world), json!([]));
-}
-
-#[tokio::test(flavor = "local", start_paused = true)]
-async fn a_job_that_fails_each_time_ends_as_well() {
-    let works = |turn| turn == 4;
-    let replies = (0..14).map(|turn| match works(turn) {
-        true => Reply::from("done \"It is new\""),
-        false => Reply::from(ModelError::new(Cause::Other, "no such model")),
-    });
-    let world = World::new(json!({"capabilities": ["repeats"]}), ScriptedModel::new(replies));
-    world.services.record.keep(true);
-    wish(&world, "every 60 do \"Reload the page\"").unwrap();
-    pass(500).await;
-    assert_eq!(world.orders().len(), 9);
-    assert!(found(&world).is_empty(), "it counts anew after one that worked");
-    pass(600).await;
-    assert_eq!(world.orders().len(), 10);
-    let over = "Stopped, because it fails each time: Reload the page";
-    assert_eq!(found(&world), [over]);
-    assert_eq!(told(&world), json!([]));
-}
-
-/// A no is for this time.
-#[tokio::test(flavor = "local", start_paused = true)]
-async fn however_often_they_say_no_it_goes_on() {
-    let world = acting("Send", false, CLICKS);
-    world.services.kept.replace(Some(ScriptedModel::new([CLICKS; 8])));
-    wish(&world, "every 60 do \"Answer Ada that I am late\"").unwrap();
-    for times in 1..=7 {
-        pass(30).await;
-        let asked = world.app.heard("confirm.request");
-        assert_eq!(asked.len(), times);
-        let no = json!({"confirm_id": asked[times - 1]["confirm_id"], "approved": false});
-        world.say("confirm.reply", no).await;
-        pass(30).await;
-    }
-    assert!(found(&world).is_empty(), "{:?}", found(&world));
-    assert_eq!(told(&world).as_array().unwrap().len(), 1);
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]

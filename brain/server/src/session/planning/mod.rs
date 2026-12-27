@@ -373,10 +373,6 @@ impl Planning {
         let broke = self.place.texts().gave_up.broke;
         let mut ending = ending.unwrap_or_else(|_| self.gave_up(task, "task", broke.into()));
         let stop = at_work.turn.stop();
-        // Whatever did not work in the end, somebody had stopped it by then.
-        if ending == Ending::Failed && stop.is_some() {
-            ending = Ending::Stopped;
-        }
         if ending == Ending::Stopped && stop == Some(Stop::MadeRoom) {
             self.place.board.note(task, Stop::MadeRoom.as_str());
             self.aside.borrow_mut().insert(task, at_work.asked.leaves_open());

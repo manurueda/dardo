@@ -1,7 +1,6 @@
 //! How a task ended: for the user, for the task list and for the tasks after it.
 
 use dardo_data::End;
-use dardo_gate::who_said_no;
 use dardo_kernel::redact::redact;
 use dardo_kernel::{Platform, egress};
 use dardo_language::Texts;
@@ -60,17 +59,14 @@ impl Planning {
             _ => self.place.failed(outcome.as_str(), failure),
         }
         self.place.board.note(task, &note);
-        match outcome {
-            Outcome::Stopped(why) if who_said_no(why, &texts.orders.why).is_some() => Ending::Stopped,
-            _ => Ending::Failed,
-        }
+        Ending::Stopped
     }
 
     /// The model could not do it, and has told the user so.
     pub(super) fn did_not_work(&self, task: u64, title: &str, failure: &Failure) -> Ending {
         self.remember(task, title, &Outcome::Stopped(failure.to_string()), "");
         self.place.board.note(task, &failure.what);
-        Ending::Failed
+        Ending::Stopped
     }
 
     /// It was to pay, and that is no longer there. They hear just that.
@@ -93,8 +89,8 @@ impl Planning {
                 self.unbegun.borrow_mut().extend(trace.did_nothing().then_some(task));
                 trace.ends(End::WentOn);
             }
-            (Ending::Stopped | Ending::Failed, Some(_)) => trace.ends(End::Stopped),
-            (Ending::Stopped | Ending::Failed, None) => trace.fails(&words()),
+            (Ending::Stopped, Some(_)) => trace.ends(End::Stopped),
+            (Ending::Stopped, None) => trace.fails(&words()),
         }
     }
 
@@ -102,7 +98,7 @@ impl Planning {
     pub(super) fn gave_up(&self, task: u64, code: &str, message: String) -> Ending {
         self.place.error(code, &message);
         self.place.board.note(task, &message);
-        Ending::Failed
+        Ending::Stopped
     }
 
     /// What helps when a model on this computer takes too long. A screenshot
