@@ -1,12 +1,13 @@
 //! What is counted of an order: how soon something was done for it, how much was done in vain, and what came before they
 //! had finished. Values in, values out.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use dardo_lines::Grammar;
 use dardo_protocol::brain::End;
+use serde_json::json;
 
-use crate::happened::{Happened, Moment, Ran, What};
+use crate::happened::{Happened, Moment, Question, Ran, What};
 
 /// They have finished when they are quiet for so long after their last sound.
 const FINISHES: u64 = 500;
@@ -18,8 +19,14 @@ pub struct Count {
     pub first_step: Option<u64>,
     /// From the last sound until the last line had. Below 0 all of it was done while they still talked.
     pub all_done: Option<i64>,
+    /// From the last sound until the last thing that they wanted was over, whatever came of it.
+    pub over: Option<i64>,
     /// Questions.
     pub asked: usize,
+    /// Those of them with a picture.
+    pub pictures: usize,
+    /// How many of them each one was asked, by its name.
+    pub by: BTreeMap<String, usize>,
     /// Those of which no line was done and no word told.
     pub thrown_away: usize,
     /// So often work ended of which something was done already, because they went on.
@@ -36,12 +43,24 @@ impl Count {
         let done = || ran().filter_map(|(_, ran)| did_something(ran));
         let is_early = |(at, _): &(u64, &Ran)| *at < finished(happened);
         let lines = |lines: Vec<(u64, &Ran)>| lines.into_iter().map(|(_, ran)| ran.line.clone()).collect();
-        let asks = |moment: &&Moment| matches!(moment.what, What::Asks(_));
-        let asked = happened.all.iter().filter(asks).count();
+        let since_the_last_sound = |at: u64| at as i64 - last_sound(happened) as i64;
+        let is_over = |moment: &&Moment| matches!(moment.what, What::IsOver { .. });
+        let mut by = BTreeMap::new();
+        for question in questions(happened) {
+            *by.entry(question.who.clone()).or_default() += 1;
+        }
+        let asked = questions(happened).count();
         Count {
             first_step: done().min(),
-            all_done: done().max().map(|at| at as i64 - last_sound(happened) as i64),
+            all_done: done().max().map(since_the_last_sound),
+            over: happened
+                .all
+                .iter()
+                .rfind(is_over)
+                .map(|moment| since_the_last_sound(moment.at)),
             asked,
+            pictures: questions(happened).filter(|question| question.pictures > 0).count(),
+            by,
             thrown_away: asked - used(happened).len(),
             stopped: stopped(happened),
             early: lines(ran().filter(is_early).filter(|(_, ran)| acts(ran)).collect()),
@@ -53,6 +72,32 @@ impl Count {
             ),
         }
     }
+
+    /// One line of JSON for whoever plays orders of their own and compares them. It has numbers only, so no word that
+    /// anybody has said or written can be in it. `id`: of the order.
+    pub fn numbers(&self, id: &str) -> String {
+        let numbers = json!({
+            "id": id,
+            "first_step": self.first_step,
+            "all_done": self.all_done,
+            "over": self.over,
+            "asked": self.asked,
+            "pictures": self.pictures,
+            "by": self.by,
+            "thrown_away": self.thrown_away,
+            "stopped": self.stopped,
+            "early": self.early.len(),
+            "too_early": self.too_early.len(),
+        });
+        numbers.to_string()
+    }
+}
+
+fn questions(happened: &Happened) -> impl Iterator<Item = &Question> {
+    happened.all.iter().filter_map(|moment| match &moment.what {
+        What::Asks(question) => Some(question),
+        _ => None,
+    })
 }
 
 fn line(moment: &Moment) -> Option<(u64, &Ran)> {
@@ -122,8 +167,9 @@ fn stopped(happened: &Happened) -> usize {
 
 #[cfg(test)]
 mod tests {
+    use serde_json::Value;
+
     use super::*;
-    use crate::happened::Question;
     use crate::mac::Effect;
 
     fn count(all: impl IntoIterator<Item = (u64, What)>) -> Count {
@@ -136,11 +182,15 @@ mod tests {
     }
 
     fn asks() -> What {
+        question("Live", 0)
+    }
+
+    fn question(who: &str, pictures: usize) -> What {
         What::Asks(Question {
-            who: "Live".into(),
+            who: who.into(),
             instructions: String::new(),
             text: "go on".into(),
-            pictures: 0,
+            pictures,
         })
     }
 
@@ -192,6 +242,86 @@ mod tests {
         assert_eq!(count(talk(1500).into_iter().chain([line.clone()])).all_done, Some(600));
         assert_eq!(count([line].into_iter().chain(talk(2500))).all_done, Some(-400));
         assert_eq!(count(talk(1500)).all_done, None);
+    }
+
+    #[test]
+    fn it_is_over_when_the_last_thing_that_they_wanted_is() {
+        let talk = [(0, says()), (600, What::Quiet)];
+        assert_eq!(count(talk.clone()).over, None);
+        let ends = [(500, over(End::WentOn)), (1700, over(End::Failed)), (1800, told())];
+        assert_eq!(count(talk.into_iter().chain(ends)).over, Some(1100));
+    }
+
+    #[test]
+    fn it_says_who_was_asked_and_how_often_with_a_picture() {
+        let all = [
+            (0, question("Live", 1)),
+            (100, question("Director", 0)),
+            (200, question("Live", 2)),
+        ];
+        let Count {
+            asked, pictures, by, ..
+        } = count(all);
+        assert_eq!((asked, pictures), (3, 2));
+        assert_eq!(
+            by.into_iter().collect::<Vec<_>>(),
+            [("Director".into(), 1), ("Live".into(), 2)]
+        );
+    }
+
+    /// The orders can be the user's own.
+    #[test]
+    fn no_word_of_an_order_is_among_its_numbers() {
+        const SECRET: &str = "marzipan";
+        let of = |what: &str| format!("{what} {SECRET}");
+        let ran = |line: String| {
+            What::Runs(Ran {
+                on: Some(SECRET.into()),
+                effects: vec![Effect::Sends],
+                came: Some((700, Err(SECRET.into()))),
+                ..Ran::of(&line)
+            })
+        };
+        let all = [
+            (0, What::Says(SECRET.into())),
+            (0, What::Types(SECRET.into())),
+            (
+                300,
+                What::Asks(Question {
+                    who: "Live".into(),
+                    instructions: SECRET.into(),
+                    text: of("[the user said]"),
+                    pictures: 0,
+                }),
+            ),
+            (350, What::Writes(0)),
+            (400, ran(of("open"))),
+            (500, ran("press return".into())),
+            (600, What::IsTold(SECRET.into())),
+            (
+                700,
+                What::IsAsked {
+                    about: SECRET.into(),
+                    by_itself: false,
+                },
+            ),
+            (
+                900,
+                What::IsOver {
+                    said: SECRET.into(),
+                    how: End::Failed,
+                    why: Some(SECRET.into()),
+                },
+            ),
+        ];
+        let line = count(all).numbers("a-1");
+        assert!(!line.contains(SECRET) && !line.contains('\n'), "{line}");
+        let numbers: Value = serde_json::from_str(&line).unwrap();
+        let expected = json!({
+            "id": "a-1", "first_step": null, "all_done": null, "over": 900, "asked": 1, "pictures": 0,
+            "by": {"Live": 1}, "thrown_away": 0, "stopped": 0, "early": 0, "too_early": 0,
+        });
+        assert_eq!(numbers, expected);
     }
 
     #[test]

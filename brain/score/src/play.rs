@@ -9,9 +9,11 @@ use dardo::Outside;
 use dardo_http::Http;
 use dardo_kernel::config::{ConfigError, Sources};
 use dardo_kernel::connection::Connection;
+use dardo_kernel::phrases::{Phrase, Phrases};
 use dardo_kernel::{Config, Conversation, Job, Model, Recognizer};
 use futures_util::future::{LocalBoxFuture, ready};
 use tempfile::TempDir;
+use tokio::sync::mpsc::UnboundedReceiver;
 use tokio::time::{Instant, sleep, sleep_until};
 
 use crate::app::App;
@@ -22,9 +24,10 @@ use crate::mac::Mac;
 use crate::order::Order;
 use crate::voice::{MOMENT, Voice};
 
-/// How the setting is called, and the variable that turns it on.
-const SWITCH: &str = "works_while_talking";
-const TURNS_IT_ON: (&str, &str) = ("DARDO_WORKS_WHILE_TALKING", "1");
+/// The variable that lets Dardo work while they still talk.
+const SWITCH: (&str, &str) = ("DARDO_WORKS_WHILE_TALKING", "1");
+/// Nobody holds the talk keys, so nothing has to hear those. And what it writes goes nowhere but into its home.
+const ALWAYS: [(&str, &str); 2] = [("DARDO_STT", "off"), ("DARDO_RUNS_DIR", "~/runs")];
 
 /// Nobody talks so soon that the brain has not seen the screen.
 const SEES_IT_WITHIN: Duration = Duration::from_secs(1);
@@ -38,17 +41,26 @@ pub struct Player {
     voice: Rc<Voice>,
     claude: Rc<Claude>,
     app: Rc<App>,
+    phrases: Phrases,
     began: Instant,
     /// The brain, its app and the microphone. They go on until this is dropped, and then the folder goes.
     work: [Job<()>; 3],
-    _home: TempDir,
+    home: TempDir,
 }
 
 impl Player {
     /// Only inside of a test with the flavor `local` and a paused clock. It fails when the brain does not begin.
     pub async fn new(works_while_talking: bool) -> Player {
+        let on = works_while_talking.then_some(SWITCH);
+        Player::with(on.as_slice()).await
+    }
+
+    /// The same of a brain with these settings, each as the variable for it: `("DARDO_LOG_SESSIONS", "1")`. It fails with
+    /// the name of one that this brain does not know.
+    pub async fn with(settings: &[(&str, &str)]) -> Player {
         let home = tempfile::tempdir().expect("there is room for a folder");
-        let config = settings(home.path(), works_while_talking).unwrap_or_else(|why| panic!("{why}"));
+        let config = config(home.path(), settings).unwrap_or_else(|why| panic!("{why}"));
+        let phrases = config.phrases.clone();
         let mac = Mac::read("orders/mac.json", include_str!("../orders/mac.json"));
         let mac = mac.unwrap_or_else(|why| panic!("{why}"));
 
@@ -73,23 +85,48 @@ impl Player {
             voice,
             claude,
             app,
+            phrases,
             began: Instant::now(),
             work,
-            _home: home,
+            home,
         };
-        player.comes("it hears them", || player.app.is_live()).await;
+        let hears_them = player.comes("it hears them", || player.app.is_live()).await;
+        hears_them.unwrap_or_else(|why| panic!("{why}"));
         player
+    }
+
+    /// The home that this brain knows of. What it keeps is in `.dardo` there, and the logs of its sessions in `runs`.
+    pub fn home(&self) -> &Path {
+        self.home.path()
+    }
+
+    /// The user wants a record of their orders.
+    pub fn keeps_a_record(&self) {
+        self.app.keeps_a_record();
+    }
+
+    /// What a recording of them would hold, from now on. The sound of thousands of orders fills the memory, so nobody
+    /// follows them otherwise.
+    pub fn phrases(&self) -> UnboundedReceiver<Phrase> {
+        self.phrases.follow()
     }
 
     /// Says it, or types it, and goes on until Dardo has nothing left to do. The test fails with all that happened until
     /// then when that never comes, or when a line comes that nobody has drawn.
     pub async fn play(&self, order: &Order) -> Happened {
+        self.tries(order).await.unwrap_or_else(|why| panic!("{why}"))
+    }
+
+    /// The same for whoever goes on when an order cannot be played. The error is the reason, which is its first line, and
+    /// all that happened until then. After that nobody knows what this brain still does: the next order needs another
+    /// player.
+    pub async fn tries(&self, order: &Order) -> Result<Happened, String> {
         // Each order begins at the same place between two reports of the app, however long the ones before it took.
         let seconds = self.began.elapsed().as_secs() + 1;
         sleep_until(self.began + Duration::from_secs(seconds)).await;
         let order = Rc::new(order.clone());
         self.claude.begins(order.clone());
-        self.app.begins(order.clone()).unwrap_or_else(|why| panic!("{why}"));
+        self.app.begins(order.clone())?;
         sleep(SEES_IT_WITHIN).await;
 
         self.diary.begins();
@@ -105,8 +142,8 @@ impl Player {
             }
             last.elapsed() >= QUIET
         };
-        self.comes(&order.id, is_over).await;
-        self.diary.tells(&order.id)
+        self.comes(&order.id, is_over).await?;
+        Ok(self.diary.tells(&order.id))
     }
 
     /// As the last order left it.
@@ -118,8 +155,8 @@ impl Player {
         !self.voice.is_silent() || self.claude.is_asked() || self.app.is_busy()
     }
 
-    /// Waits for that, which is the end of `what`.
-    async fn comes(&self, what: &str, mut is_so: impl FnMut() -> bool) {
+    /// Waits for that, which is the end of `what`. The error: it never comes.
+    async fn comes(&self, what: &str, mut is_so: impl FnMut() -> bool) -> Result<(), String> {
         let start = Instant::now();
         while !is_so() {
             sleep(MOMENT).await;
@@ -129,26 +166,31 @@ impl Player {
             let why = self.app.failed();
             let why = why.or(is_gone.then(|| "the brain or its app is gone".into()));
             if let Some(why) = why.or(is_late.then(|| "it never ends".into())) {
-                panic!("{why}\n{}", self.diary.tells(what));
+                return Err(format!("{why}\n{}", self.diary.tells(what)));
             }
         }
+        Ok(())
     }
 }
 
-/// The same on every computer: nothing of its environment and none of its files is in them.
-fn settings(home: &Path, works_while_talking: bool) -> Result<Config, ConfigError> {
+/// The same on every computer: nothing of its environment and none of its files is in it. `chosen`: what a test wants
+/// otherwise.
+fn config(home: &Path, chosen: &[(&str, &str)]) -> Result<Config, ConfigError> {
     let home = home.to_string_lossy();
-    // Nobody holds the talk keys, so nothing has to hear those.
-    let vars = [("HOME", &*home), ("DARDO_STT", "off")];
-    let vars = vars.into_iter().chain(works_while_talking.then_some(TURNS_IT_ON));
+    let vars = [("HOME", &*home)]
+        .into_iter()
+        .chain(ALWAYS)
+        .chain(chosen.iter().copied());
     let config = Config::load(Sources {
         env: vars.map(|(name, value)| (name.to_owned(), value.to_owned())).collect(),
         ..Sources::default()
     })?;
-    // A variable for a setting that does not exist is skipped, and then all would be as with the switch off.
-    match works_while_talking && !config.named.contains(SWITCH) {
-        true => Err(ConfigError::new(format!("this brain is from before {SWITCH}"))),
-        false => Ok(config),
+    // A variable for a setting that does not exist is skipped, and then a test would play something else than it says.
+    let setting = |name: &str| name.strip_prefix("DARDO_").map(str::to_lowercase);
+    let is_unknown = |name: &&str| setting(name).is_none_or(|setting| !config.named.contains(&setting));
+    match chosen.iter().map(|(name, _)| *name).find(is_unknown) {
+        Some(name) => Err(ConfigError::new(format!("this brain has no setting {name}"))),
+        None => Ok(config),
     }
 }
 
@@ -186,6 +228,8 @@ impl Outside for Played {
 
 #[cfg(test)]
 mod tests {
+    use std::fs;
+
     use super::*;
     use crate::happened::What;
 
@@ -245,23 +289,72 @@ mod tests {
         Player::new(false).await.play(&order).await;
     }
 
+    /// Whoever plays thousands of orders goes on with the next one.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn the_first_line_of_an_error_is_the_reason() {
+        let player = Player::new(false).await;
+        assert!(player.tries(&order(&["DONE"])).await.is_ok());
+        let why = player.tries(&order(&["drag 9 9 60 60", "DONE"])).await.unwrap_err();
+        let (reason, happened) = why.split_once('\n').unwrap();
+        assert_eq!(reason, "nobody has drawn what comes of this line: drag 9 9 60 60");
+        assert!(happened.starts_with("== shows-friday\n     0 they say"), "{happened}");
+    }
+
     #[test]
     fn the_settings_are_the_same_on_every_computer() {
         let home = tempfile::tempdir().unwrap();
-        let config = settings(home.path(), false).unwrap();
-        assert_eq!(config.named.iter().collect::<Vec<_>>(), ["stt"]);
+        let config = config(home.path(), &[]).unwrap();
+        assert_eq!(config.named.iter().collect::<Vec<_>>(), ["runs_dir", "stt"]);
         assert!(config.live_provider.starts_with("claude-code:") && config.notes.is_empty());
-        assert!(config.data_dir.starts_with(home.path()));
-        assert_eq!(config.env.iter().count(), 2);
+        for folder in [&config.data_dir, &config.runs_dir] {
+            assert!(folder.starts_with(home.path()), "{}", folder.display());
+        }
+        assert_eq!(config.env.iter().count(), 3);
     }
 
-    /// Whichever brain it is, nobody plays with the switch off and thinks that it is on.
+    /// Whichever brain it is, nobody plays with a switch off and thinks that it is on.
     #[test]
-    fn the_switch_is_on_or_it_is_not_there() {
+    fn a_setting_counts_or_it_is_not_there() {
         let home = tempfile::tempdir().unwrap();
-        match settings(home.path(), true) {
-            Ok(config) => assert!(config.named.contains(SWITCH)),
-            Err(why) => assert_eq!(why.to_string(), "this brain is from before works_while_talking"),
+        assert!(config(home.path(), &[SWITCH]).unwrap().works_while_talking);
+        for name in ["DARDO_FLIES_WHILE_TALKING", "WORKS_WHILE_TALKING"] {
+            let why = config(home.path(), &[SWITCH, (name, "1")]).unwrap_err();
+            assert_eq!(why.to_string(), format!("this brain has no setting {name}"));
         }
+    }
+
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn a_session_has_a_log_when_the_settings_say_so() {
+        for (settings, logs) in [(&[][..], 0), (&[("DARDO_LOG_SESSIONS", "1")], 1)] {
+            let player = Player::with(settings).await;
+            player.play(&order(&["DONE"])).await;
+            let written = fs::read_dir(player.home().join("runs")).map_or(0, Iterator::count);
+            assert_eq!(written, logs, "{settings:?}");
+        }
+    }
+
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn an_order_is_in_the_record_of_a_user_who_wants_one() {
+        for wants_one in [false, true] {
+            let player = Player::new(false).await;
+            if wants_one {
+                player.keeps_a_record();
+            }
+            player.play(&order(&["DONE"])).await;
+            let kept = fs::read_to_string(player.home().join(".dardo/record.jsonl")).unwrap_or_default();
+            assert_eq!(kept.contains("What is there on Friday?"), wants_one, "{kept}");
+        }
+    }
+
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn whoever_follows_what_they_say_gets_it_with_its_words() {
+        let player = Player::new(false).await;
+        player.play(&order(&["DONE"])).await;
+        let mut phrases = player.phrases();
+        assert!(phrases.try_recv().is_err(), "nobody had asked for that one");
+        player.play(&order(&["DONE"])).await;
+        let phrase = phrases.try_recv().unwrap();
+        assert_eq!(phrase.words.unwrap(), "What is there on Friday?");
+        assert!(!phrase.sound.is_empty());
     }
 }

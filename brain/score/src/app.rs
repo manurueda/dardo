@@ -15,7 +15,7 @@ use dardo_lines::drawing::Shape;
 use dardo_lines::{Point, Verb, received};
 use dardo_protocol::brain::{
     self, AxElement, AxFocus, AxResult, ClientState, CommandResult, CommandResults, InputTextAppend, LiveStart,
-    Order as Asked, PlanUpdated, Speaker, StepState,
+    Order as Asked, PlanUpdated, RecordSet, Speaker, StepState,
 };
 use dardo_protocol::{AxQuery, BrainEvent, Label, WireCommand, ev};
 use futures_util::future::join3;
@@ -108,6 +108,10 @@ impl App {
             speak: Some(false),
         };
         self.wire.tell(ev::LIVE_START, &start);
+    }
+
+    pub fn keeps_a_record(&self) {
+        self.wire.tell(ev::RECORD_SET, &RecordSet { on: true });
     }
 
     /// The brain hears them.
