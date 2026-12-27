@@ -4,6 +4,7 @@
 mod as_ever;
 mod at_work;
 mod goes_on;
+mod last_words;
 mod lost;
 mod on_trial;
 mod read;

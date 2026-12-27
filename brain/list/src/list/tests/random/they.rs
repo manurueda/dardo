@@ -44,6 +44,7 @@ impl Life {
         ));
         let instead = (!sentence.words.is_empty()).then_some(self.said);
         sentence.replaces.iter().for_each(|gone| self.is_gone(*gone, instead));
+        self.is_missed &= sentence.words.is_empty();
         self.list.hears(sentence);
         (self.talks, self.is_held) = (true, false);
         if let Some(question) = &mut self.asked {
@@ -75,7 +76,14 @@ impl Life {
         }
         self.notes("they have finished".into());
         self.have_finished();
-        let events = self.list.finishes();
+        let events = match self.dice.roll(6) {
+            0 => {
+                self.notes("and nobody could tell what they said last".into());
+                self.is_missed = true;
+                self.list.misses_the_end()
+            }
+            _ => self.list.finishes(),
+        };
         self.settles(&events);
         Ok(())
     }
@@ -147,7 +155,8 @@ impl Life {
     fn all_is_over(&mut self) {
         self.have_finished();
         self.on_trial = None;
-        (self.answered, self.is_held) = (self.said, false);
+        (self.answered, self.is_held, self.is_missed) = (self.said, false, false);
+        self.taken_back.clear();
         if let Some(question) = &mut self.asked {
             question.is_moot = true;
         }
@@ -163,6 +172,7 @@ impl Life {
         let events = self.list.takes_back(which);
         self.are_other_ones(&events);
         self.nobody_wants(&events);
+        self.taken_back.extend(events.iter().filter_map(speaks_of));
         self.settles(&events);
     }
 
@@ -234,11 +244,13 @@ impl Life {
             return Ok(());
         }
         self.are_other_ones(&events);
+        let spoken_of: Vec<Id> = events.iter().filter_map(speaks_of).collect();
         if is_undo {
             self.nobody_wants(&events);
+            self.taken_back.extend(spoken_of);
         } else {
-            let wanted: Vec<Id> = events.iter().filter_map(speaks_of).collect();
-            self.unwanted.retain(|id| !wanted.contains(id));
+            self.unwanted.retain(|id| !spoken_of.contains(id));
+            self.taken_back.retain(|id| !spoken_of.contains(id));
         }
         Ok(())
     }

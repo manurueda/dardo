@@ -56,9 +56,14 @@ pub fn list(world: &World) -> Rc<Keeper> {
 
 /// The first thing that they say. They may go on.
 pub fn they_say(words: &str, list: &Keeper) {
+    they_add(1, words, list);
+}
+
+/// Their sentence of that number.
+pub fn they_add(number: u64, words: &str, list: &Keeper) {
     let now = Instant::now();
     list.hears(Sentence {
-        number: 1,
+        number,
         words: words.into(),
         goes_on: None,
         replaces: vec![],

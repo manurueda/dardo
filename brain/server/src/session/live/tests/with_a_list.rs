@@ -4,7 +4,7 @@ use dardo_kernel::testing::{Reply, ScriptedModel};
 use dardo_list::{Ended, Id, Work};
 use tokio::sync::oneshot;
 
-use super::super::testing::{list, they_say, while_they_talk};
+use super::super::testing::{list, they_add, they_say, while_they_talk};
 use super::*;
 
 const MAIL: &str = "Open the mail.";
@@ -254,6 +254,22 @@ async fn who_points_while_they_talk_stops_nothing() {
     list.goes_whole(MAIL.into());
     breaks_off(&world, THEIR_HANDS).await;
     assert_eq!(hears(), (1, 2), "they have finished");
+}
+
+/// From their last word on a touch is a stop, as ever, also when nobody has said yet what follows from it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn who_takes_the_mouse_once_they_have_finished_stops_it() {
+    for ends in [Keeper::finishes, Keeper::misses_the_end] {
+        let (world, live) = world(json!({"mode": "drive"}), while_they_talk());
+        desk(&world, &live).await;
+        let (list, call) = (list(&world), &world.services.call);
+        list.came_of(is_at_the_mail(&list));
+        they_add(2, "And find the train.", &list);
+        ends(&list);
+        assert!(list.goes_on(), "the Director has not answered");
+        breaks_off(&world, THEIR_HANDS).await;
+        assert_eq!((call.hands.get(), call.stops.get()), (0, 1));
+    }
 }
 
 /// It has no list to go back to, and the app runs nothing more before it has let go.

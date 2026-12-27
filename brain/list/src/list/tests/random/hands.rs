@@ -67,6 +67,8 @@ impl Life {
             self.notes(format!("{hand:?} has {id}: {what:?} {undoes:?}"));
             let mut has = self.hands.iter().flat_map(|(_, has)| has);
             self.holds(!has.any(|has| has.id == id), "two hands have it")?;
+            let still_runs = |line: &LineId| self.under_way.iter().any(|(_, it)| it == line);
+            self.holds(!undoes.iter().any(still_runs), "it puts back what still runs")?;
             if undoes.is_empty() {
                 let is_early = !waited.contains(&id);
                 self.holds(is_early || self.may_go_out(), "it goes out before its time")?;
@@ -102,9 +104,25 @@ impl Life {
             let id = *id;
             self.last_line += 1;
             self.ran_for.insert(self.last_line, what.clone());
-            self.list.did(id, self.last_line);
             self.notes(format!("line {} for {id}", self.last_line));
+            // Whoever talks with them says so before the list hears anything else.
+            self.list.came_of(id);
             self.comes_of(id);
+            self.list.runs(id, self.last_line);
+            self.under_way.push((id, self.last_line));
+            // An app can be slow, and its hand lets go before that.
+            if self.dice.roll(3) > 0 {
+                self.lines_end(Some(id));
+            }
+        }
+    }
+
+    /// The app has done them all, or those of that one.
+    pub fn lines_end(&mut self, of: Option<Id>) {
+        let is_it = |(id, _): &mut (Id, LineId)| of.is_none_or(|of| of == *id);
+        for (id, line) in self.under_way.extract_if(.., is_it).collect::<Vec<_>>() {
+            self.notes(format!("line {line} has ended"));
+            self.list.did(id, line);
         }
     }
 
@@ -144,6 +162,10 @@ impl Life {
 
     fn ends(&mut self, at: usize, nth: usize, how: Ended) {
         let has = self.hands[at].1.remove(nth);
+        if !matches!(how, Ended::GivesBack) {
+            // It says what came of it only once the app is through.
+            self.lines_end(Some(has.id));
+        }
         self.notes(format!("{}: {how:?}", has.id));
         if let (Ended::Asks(_), Some(entry)) = (&how, self.list.get(has.id)) {
             self.ran_for.extend(entry.ran.iter().map(|line| (*line, None)));

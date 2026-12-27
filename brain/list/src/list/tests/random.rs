@@ -52,11 +52,17 @@ struct Life {
     has_answered: BTreeSet<u64>,
     /// They asked to wait, and said no more.
     is_held: bool,
+    /// Nobody could tell what they said last, and they said no more.
+    is_missed: bool,
     hands: [(Hand, Vec<Has>); 2],
     last_line: LineId,
     /// What each line was for. Those of `None` hold for other words, too: after them
     /// their hand asked something.
     ran_for: BTreeMap<LineId, Option<What>>,
+    /// The app is still at these.
+    under_way: Vec<(Id, LineId)>,
+    /// They took these back, and nobody stopped anything since. So nothing that they did stays.
+    taken_back: BTreeSet<Id>,
     unwanted: BTreeSet<Id>,
     /// When they stopped an order: whether somebody knew what followed from all that they had said, and what they did not
     /// want any more by then.
@@ -91,9 +97,12 @@ impl Life {
             answered: 0,
             has_answered: BTreeSet::new(),
             is_held: false,
+            is_missed: false,
             hands: [(FIRST, vec![]), (second, vec![])],
             last_line: 0,
             ran_for: BTreeMap::new(),
+            under_way: vec![],
+            taken_back: BTreeSet::new(),
             unwanted: BTreeSet::new(),
             at_the_stop: <(bool, BTreeSet<Id>)>::default(),
             story: vec![format!("{helpers:?}")],
@@ -112,7 +121,8 @@ impl Life {
                     let at = self.dice.roll(2);
                     self.works(at)?;
                 }
-                86..88 => self.begins_a_line(),
+                86 => self.begins_a_line(),
+                87 => self.lines_end(None),
                 88..90 => {
                     // Mostly that is not on trial, or they are silent and it counts.
                     let id = self.any();
@@ -135,8 +145,9 @@ impl Life {
     /// They say only what they have to, and everybody does what there is to do.
     fn comes_to_its_end(mut self) -> Holds {
         for _ in 0..100 {
+            self.lines_end(None);
             if !self.list.has_open() && !self.list.entries().iter().any(|entry| entry.state.is_open()) {
-                return Ok(());
+                return self.nothing_stays();
             }
             let before = self.story.len();
             self.finish()?;
@@ -153,11 +164,22 @@ impl Life {
 
     /// Nobody has anything to do, so it has to be their turn.
     fn waits_for_them(&mut self) -> Holds {
-        let is_their_turn = self.is_held || self.list.entries().iter().any(has_asked);
+        let is_their_turn = self.is_held || self.is_missed || self.list.entries().iter().any(has_asked);
         self.holds(is_their_turn, "it hangs")?;
         self.holds(!self.list.has_open(), "it says that something goes on")?;
         self.say();
         Ok(())
+    }
+
+    /// Of what they took back.
+    fn nothing_stays(&self) -> Holds {
+        let is_theirs = |line: &LineId| self.ran_for[line].is_some();
+        let did_something = |entry: &&Entry| entry.state == State::Dropped && entry.ran.iter().any(is_theirs);
+        let mut stay = self.list.entries().iter().filter(did_something);
+        self.holds(
+            !stay.any(|entry| self.taken_back.contains(&entry.id)),
+            "they took it back, and it stays",
+        )
     }
 
     fn notes(&mut self, what: String) {
@@ -212,7 +234,7 @@ impl Life {
         let mut heard = self.list.heard().iter().map(|sentence| sentence.number);
         let is_answered = heard.all(|number| number <= self.answered || has_it(&number));
         let is_asked = self.asked.as_ref().is_some_and(|question| !question.is_moot);
-        !self.talks && is_answered && !is_asked && !self.is_held
+        !self.talks && is_answered && !is_asked && !self.is_held && !self.is_missed
     }
 
     fn any(&mut self) -> Id {
@@ -240,6 +262,7 @@ impl Life {
     /// what goes on from before and comes from no word of it.
     /// Then, and when they hear how it ended, nothing is on trial any more.
     fn settles(&mut self, events: &[Event]) {
+        self.is_missed &= self.list.is_open;
         let added = events.iter().find(|event| matches!(event, Event::Added(_)));
         if let Some(whole) = added.and_then(speaks_of) {
             self.on_trial = None;
