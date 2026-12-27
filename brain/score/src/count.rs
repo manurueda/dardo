@@ -171,10 +171,14 @@ fn last_sound(happened: &Happened) -> u64 {
     happened.all.iter().rfind(sounds).map_or(0, |moment| moment.at)
 }
 
-/// Whoever types something has finished with that.
+/// Whoever types something has finished with that, but not with what they say beside it.
 fn finished(happened: &Happened) -> u64 {
-    let is_typed = happened.all.iter().any(|moment| matches!(moment.what, What::Types(_)));
-    last_sound(happened) + if is_typed { 0 } else { FINISHES }
+    let ends = happened.all.iter().filter_map(|moment| match moment.what {
+        What::Quiet => Some(moment.at + FINISHES),
+        What::Types(_) => Some(moment.at),
+        _ => None,
+    });
+    ends.max().unwrap_or_default()
 }
 
 /// The questions to whose answers a line was done or a word told. Until another one writes, all is of the last one.
@@ -487,7 +491,11 @@ mod tests {
         ];
         assert_eq!(count(all).early, ["open \"Mail\"", "press tab"]);
         let typed = [(0, What::Types("Go on".into())), (0, runs("press tab", 100))];
-        assert!(count(typed).early.is_empty());
+        assert!(count(typed.clone()).early.is_empty());
+        let beside_it = [(0, says()), (600, What::Quiet)]
+            .into_iter()
+            .chain(typed.map(|(at, what)| (at + 700, what)));
+        assert_eq!(count(beside_it).early, ["press tab"]);
     }
 
     #[test]

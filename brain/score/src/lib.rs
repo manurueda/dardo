@@ -24,5 +24,5 @@ pub use count::Count;
 pub use director::Wrong;
 pub use happened::{Happened, Moment, Question, Ran, What};
 pub use mac::{App, Effect, Mac, Thing, Window};
-pub use order::{Order, Times, read};
+pub use order::{Order, Times, Typed, read};
 pub use play::Player;

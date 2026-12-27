@@ -136,6 +136,13 @@ impl Player {
         sleep(SEES_IT_WITHIN).await;
 
         self.diary.begins();
+        let types = order.types.clone().map(|typed| {
+            let app = self.app.clone();
+            Job::spawn(async move {
+                sleep(Duration::from_millis(typed.after)).await;
+                app.types(typed.words);
+            })
+        });
         match order.typed {
             true => self.app.types(order.say.join(" ")),
             false => self.voice.says(&order),
@@ -143,7 +150,8 @@ impl Player {
         let (mut last, mut so_far) = (Instant::now(), 0);
         let is_over = || {
             let now = self.diary.so_far();
-            if self.is_busy() || now != so_far {
+            let types = types.as_ref().is_some_and(|types| !types.is_finished());
+            if self.is_busy() || types || now != so_far {
                 (last, so_far) = (Instant::now(), now);
             }
             last.elapsed() >= QUIET

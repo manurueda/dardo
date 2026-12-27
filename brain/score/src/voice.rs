@@ -15,7 +15,7 @@ use tokio::time::{Instant, sleep};
 
 use crate::diary::Diary;
 use crate::happened::What;
-use crate::order::Order;
+use crate::order::{COUGHS, Order};
 
 /// A microphone gives so much at once.
 pub const MOMENT: Duration = Duration::from_millis(20);
@@ -92,7 +92,7 @@ impl Voice {
         numbers.dedup();
         let said = self.said.borrow();
         let words = numbers.iter().map(|number| &*said[number - 1]);
-        words.collect::<Vec<_>>().join(" ")
+        words.filter(|words| *words != COUGHS).collect::<Vec<_>>().join(" ")
     }
 }
 
@@ -142,6 +142,21 @@ mod tests {
             (heard(8, 13).await, heard(5, 8).await),
             ("and read it.".into(), String::new())
         );
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_cough_is_a_sound_without_words() {
+        let voice = Voice::new(Rc::default());
+        voice.says(&Order {
+            say: ["Go", COUGHS, "on."].map(String::from).into(),
+            pauses: vec![20, 20],
+            ms: Some(vec![20, 20, 20]),
+            ..Order::default()
+        });
+        let sound: Vec<Vec<i16>> = (0..5).map(|_| voice.next()).collect();
+        let heard = |moments: &[Vec<i16>]| voice.words_in(&moments.concat());
+        assert_eq!((heard(&sound), heard(&sound[2..3])), ("Go on.".into(), String::new()));
+        assert!(sound[2][0] > LOUD);
     }
 
     #[tokio::test(start_paused = true)]

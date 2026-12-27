@@ -36,8 +36,8 @@ const ORDERS: [&str; 13] = [
     "looks-in-between",
 ];
 
-const CHANGED: &str = "With works_while_talking off Dardo does something else than before. If that is not on purpose, it is \
-                       a mistake. If it is (new instructions, for example), put the text below into \
+const CHANGED: &str = "With works_while_talking off Dardo does something else than before. If that is not on purpose, \
+                       it is a mistake. If it is (new instructions, for example), put the text below into \
                        brain/score/today.txt and say so in the commit.";
 
 async fn all_played() -> Vec<Happened> {

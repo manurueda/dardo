@@ -62,6 +62,43 @@ fn asked_with_their_words_it_writes_the_lines_of_those_pieces() {
     );
 }
 
+/// They go on while it works, and what they say comes on top of that, or it takes that back.
+#[test]
+fn after_words_that_broke_it_off_it_goes_on_with_what_is_left() {
+    for (instead, lines) in [
+        (false, &["click @\"Bread\"", "press tab", "DONE Both."][..]),
+        (true, &["press tab", "DONE Both."]),
+    ] {
+        let does = |lines: &[&str]| lines.iter().map(|&line| line.into()).collect::<Vec<String>>();
+        let order = Order {
+            say: ["Go through them.", "And on."].map(String::from).into(),
+            does: vec![
+                does(&["click @\"Soup\"", "click @\"Bread\"", "DONE Those are all."]),
+                does(&[INSTEAD, "press tab", "DONE Both."][usize::from(!instead)..]),
+            ],
+            ..Order::default()
+        };
+        let mut hand = Hand::default();
+        assert_eq!(
+            hand.answers(1, &order, "[the user said] Go through them.")
+                .unwrap()
+                .len(),
+            3
+        );
+        hand.wrote();
+        let came = "[what came of your commands]\nclick 9 9 on \"Soup\" (ok)";
+        let question = format!("{came}\n\n[the user said] And on.\n\n{}", told(INTERRUPTED));
+        assert_eq!(hand.answers(1, &order, &question).unwrap(), lines);
+        let both = hand.answers(2, &order, "[the user said] Go through them. And on.");
+        let all = [
+            &["click @\"Soup\"", "click @\"Bread\""][..],
+            &["press tab", "DONE Both."],
+        ]
+        .concat();
+        assert_eq!(both.unwrap(), if instead { &all[2..] } else { &all[..] });
+    }
+}
+
 #[test]
 fn what_dardo_did_itself_it_does_not_write_again() {
     let mut hand = Hand::default();
@@ -247,7 +284,7 @@ fn the_marks_are_the_words_of_the_brain() {
     };
     let of_told: Vec<&str> = [FIRST, NEXT, SEVERAL].concat();
     let of_told = [&of_told[..], &ADDS, &INSTEAD, &[ALL_OF_IT, IS_BACK, TALK, FINISHED]].concat();
-    let of_mind = [&RUNS[..], &[IS_DONE, CAME, ONLY_LOOKS]].concat();
+    let of_mind = [&RUNS[..], &[IS_DONE, CAME, ONLY_LOOKS, INTERRUPTED]].concat();
     for (file, text, marks) in [
         ("operator/told.rs", TOLD, of_told),
         ("in_hand.rs", IN_HAND, [&OPEN[..], &QUESTIONS].concat()),

@@ -8,6 +8,8 @@ use serde::Deserialize;
 
 /// Among the lines of Claude: there it ends its answer, to see what came of it.
 pub const LOOKS: &str = "(looks)";
+/// The first line of a piece that takes back what they said before it: Claude writes no more of that.
+pub const INSTEAD: &str = "(instead)";
 /// A piece that has a sound and no words.
 pub const COUGHS: &str = "(coughs)";
 /// Whoever is asked has nothing more to do.
@@ -28,7 +30,8 @@ pub struct Order {
     pub pace: u64,
     /// The same for each piece as a whole.
     pub ms: Option<Vec<u64>>,
-    /// For each piece the lines that Claude writes because of it.
+    /// For each piece the lines that Claude writes because of it. When one question holds several of them, it writes
+    /// all, and the last words at its end: a right Claude says only once that it is done.
     pub does: Vec<Vec<String>>,
     /// For each piece the lines that the Director writes because of it, in its own words: `NOW 1 open the mail`.
     /// Entries count from 1 in this order, and `s2` is the sentence in which the second piece ends. An empty list is
@@ -36,7 +39,8 @@ pub struct Order {
     pub directs: Option<Vec<Vec<String>>>,
     /// What it writes when it is asked once more at the end.
     pub finished: Vec<String>,
-    /// For each step on the list, by its words, the lines that Claude writes for it, as in `does`.
+    /// For each step on the list, by its words, the lines that Claude writes for it, as in `does`. Also for a question
+    /// that has just these words, when its pieces do not say it one by one.
     pub steps: BTreeMap<String, Vec<String>>,
     /// Until the first letters of an answer: one for each question of the order that is not for the Director.
     pub thinks: Times,
@@ -53,6 +57,21 @@ pub struct Order {
     pub fails: Option<usize>,
     /// It is typed, not said.
     pub typed: bool,
+    /// What they type while they say all this. Its lines stand in `steps`.
+    pub types: Option<Typed>,
+    /// With the switch on this order cannot end as today, for this reason. Whoever compares the two has to know how.
+    pub ends: Option<String>,
+    /// The lines that stay with the switch on, when they are not those of today: what they take back at once was never
+    /// done then, or it went back.
+    pub stays: Option<Vec<String>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Typed {
+    /// So many milliseconds after the first sound.
+    pub after: u64,
+    pub words: String,
 }
 
 /// In milliseconds.
@@ -101,6 +120,9 @@ impl Default for Order {
             yes: None,
             fails: None,
             typed: false,
+            types: None,
+            ends: None,
+            stays: None,
         }
     }
 }

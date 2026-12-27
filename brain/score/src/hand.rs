@@ -7,7 +7,7 @@ use std::mem::take;
 
 use dardo_lines::{all_said, quote, verb_of};
 
-use crate::order::{DONE, LOOKS, Order};
+use crate::order::{DONE, INSTEAD, LOOKS, Order};
 
 /// Their words stand behind these in a question. They are `SAID` in `history.rs` and `ASKS` in `errand.rs` of
 /// `brain/live`, which offers them to nobody.
@@ -40,6 +40,8 @@ const RUNS: [&str; 2] = [
     ". Write what comes after it.",
 ];
 const IS_DONE: &str = "That is done: ";
+/// It is to do both then: what is left, and what they say now.
+const INTERRUPTED: &str = "Those words interrupted what you were doing.";
 const TALK: &str = "They are still talking";
 const FINISHED: &str = "They have finished";
 /// Before a step that is a question to it.
@@ -152,7 +154,7 @@ impl Hand {
                 Note::AllOfIt => {
                     let (left, words) = self.what_is_left(order);
                     lines.extend(left);
-                    says = Some(words);
+                    says = Some(words.unwrap_or_else(|| DONE.into()));
                 }
                 Note::IsBack(step) => self.forgets(order, &step),
                 Note::Runs(line) => first = Some(line),
@@ -162,10 +164,12 @@ impl Hand {
         let known = order.steps.get(said.trim());
         if says.is_none() && (known.is_some() || !new.is_empty()) {
             // Only their own words, as it always was.
-            let because = known.cloned();
-            let mut because = because.unwrap_or_else(|| new.iter().flat_map(|n| order.does[*n].clone()).collect());
-            because.retain(|line| !takes_out(&mut without_it, line));
-            (lines, says) = (because.into_iter().map(Line::plain).collect(), Some(String::new()));
+            let (left, words) = match known {
+                Some(lines) => in_one(lines.iter(), &mut without_it),
+                None if question.contains(INTERRUPTED) => self.what_is_left(order),
+                None => in_one(new.iter().flat_map(|n| &order.does[*n]), &mut without_it),
+            };
+            (lines, says) = (left, Some(words.unwrap_or_default()));
         }
 
         match says {
@@ -223,8 +227,8 @@ impl Hand {
             self.steps[at].number = number.or(self.steps[at].number);
             return Ok(at);
         }
-        let (says, lines): (Vec<String>, Vec<String>) =
-            lines_for(order, &words)?.into_iter().partition(|line| is_the_end(line));
+        let (lines, says) = in_one(lines_for(order, &words)?.iter(), &mut vec![]);
+        let lines: Vec<String> = lines.into_iter().map(|line| line.text).collect();
         // It can have begun with it when these were all their words.
         let of_their_words = self.done.iter().filter(|line| line.of.is_none());
         let mut of_their_words: Vec<Line> = of_their_words.cloned().collect();
@@ -237,19 +241,14 @@ impl Hand {
             number,
             done: if done < lines.len() || is_open { done } else { 0 },
             lines,
-            says: says.last().cloned().unwrap_or_else(|| DONE.into()),
+            says: says.unwrap_or_else(|| DONE.into()),
         });
         Ok(self.steps.len() - 1)
     }
 
     /// Of all that they have said, and the words at its end.
-    fn what_is_left(&self, order: &Order) -> (Vec<Line>, String) {
-        let mut done = self.done.clone();
-        let all = self.heard.iter().flat_map(|n| &order.does[*n]);
-        let (says, lines): (Vec<&String>, Vec<&String>) = all.partition(|line| is_the_end(line));
-        let left = lines.into_iter().filter(|line| !takes_out(&mut done, line));
-        let left = left.map(|line| Line::plain(line.clone())).collect();
-        (left, says.last().map_or(DONE.into(), |says| (*says).clone()))
+    fn what_is_left(&self, order: &Order) -> (Vec<Line>, Option<String>) {
+        in_one(self.heard.iter().flat_map(|n| &order.does[*n]), &mut self.done.clone())
     }
 
     fn forgets(&mut self, order: &Order, words: &str) {
@@ -401,8 +400,20 @@ fn lines_for(order: &Order, step: &str) -> Result<Vec<String>, String> {
     }
 }
 
-fn is_the_end(line: &str) -> bool {
-    line.starts_with(DONE)
+/// What a right Claude writes when it hears all of this at once, and the last words at its end, if there are any. What
+/// is `done` already it leaves out.
+fn in_one<'a>(lines: impl Iterator<Item = &'a String>, done: &mut Vec<Line>) -> (Vec<Line>, Option<String>) {
+    let (mut left, mut says) = (vec![], None);
+    for line in lines {
+        if line == INSTEAD {
+            left.clear();
+        } else if line.starts_with(DONE) {
+            says = Some(line.clone());
+        } else if !takes_out(done, line) {
+            left.push(Line::plain(line.clone()));
+        }
+    }
+    (left, says)
 }
 
 /// Somebody does it, and Claude hears what came of it. Of a step that it crosses off it hears nothing.
