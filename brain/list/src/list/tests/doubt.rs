@@ -46,7 +46,7 @@ fn what_they_wanted_before_words_were_lost_is_in_doubt() {
     (1..=3).for_each(|id| drop(list.ends(id, done())));
     says(&mut list, "Close the notes.");
     list.finishes();
-    assert_eq!(in_doubt(&list), [], "it is another order");
+    assert!(in_doubt(&list).is_empty(), "it is another order");
 }
 
 #[test]
@@ -105,5 +105,5 @@ fn a_whole_stays_in_doubt_whatever_they_add() {
     list.finishes();
     assert_eq!((list.get(id).unwrap().from.len(), in_doubt(&list)), (2, vec![id]));
     says(&mut list, "Yes.");
-    assert_eq!(in_doubt(&list), []);
+    assert!(in_doubt(&list).is_empty());
 }
