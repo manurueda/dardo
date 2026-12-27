@@ -80,9 +80,9 @@ impl List {
         }
     }
 
-    fn said_of(&self, entry: &Entry) -> impl Iterator<Item = u64> {
+    fn said_of(&self, entry: &Entry) -> Vec<u64> {
         let taken_back = self.taken_back_in.get(&entry.id).into_iter().flatten();
-        entry.from.iter().chain(taken_back).copied()
+        entry.from.iter().chain(taken_back).copied().collect()
     }
 
     /// They took that back with these words.
