@@ -136,8 +136,8 @@ pub(super) const OFTEN_A_NOISE: [&str; 24] = [
     "oui", "ja", "sim", "tak", "ναι", "نعم", "はい", "ええ", "네", "예", "是", "好", "对", "vang", "co",
 ];
 
-/// What a model writes for a silence or a short sound besides those, without the space. It
-/// answers nothing, so to a line that waits it stays what it was.
+/// What a model writes for a silence or a short sound besides those, without the space. None
+/// of them is a yes.
 pub(super) const OFTEN_A_SILENCE: [&str; 3] = ["thankyou", "thanks", "thanksforwatching"];
 
 /// They say one of these to nobody, and then what they want: "vale, abre WhatsApp".

@@ -74,17 +74,20 @@ async fn a_word_in_doubt_counts_only_when_something_was_asked() {
         .await;
 }
 
-/// The ears did not know yet that a line waits.
+/// Whether the ears knew that a line waits or not.
 #[tokio::test(start_paused = true)]
-async fn a_yes_in_doubt_answers_a_line_as_any_other() {
+async fn a_yes_in_doubt_is_none_to_a_line() {
     LocalSet::new()
         .run_until(async {
-            let yes = in_doubt("Yes.");
-            let call = Call::start(ok(&["write to Ana", &yes]), ["press tab\nDONE"]).await;
+            let (yes, thanks) = (in_doubt("Yes."), in_doubt("Thank you."));
+            let said = ok(&["write to Ana", &yes, &thanks, "Yes."]);
+            let call = Call::start(said, ["press tab\nDONE"]).await;
             let desk = &call.world.desk;
             desk.ask("may I press tab?");
-            call.say().await;
-            assert_eq!(desk.answers.take(), []);
+            for _ in ["write to Ana", &yes, &thanks] {
+                call.say().await;
+                assert_eq!(desk.answers.take(), [], "it goes on waiting");
+            }
             call.say().await;
             assert_eq!(desk.answers.take(), [Says::Yes]);
             assert_eq!(call.model.turns(), 1);

@@ -124,13 +124,13 @@ pub(super) fn an_order_instead_of<D: Decode>(
 }
 
 /// All that an open microphone heard is a word that the model often writes for a noise, and
-/// it is not sure of it. To a line that waits that is nothing, as above. But whether a model
-/// has asked them something nobody knows here, so whoever knows decides.
+/// it is not sure of it. Whether a model has asked them something nobody knows here, so
+/// whoever knows decides.
 pub(super) fn may_be_nobody(text: &[usize], sure: f32, known: &Known) -> bool {
     let is_often = |written: &str| OFTEN_A_NOISE.contains(&written) || OFTEN_A_SILENCE.contains(&written);
     // It stands for something that they want done.
     let is_theirs = || known.has_order(text, |kind, is_all| kind == Kind::Theirs && is_all);
-    known.is_open && !known.asked && sure < LOST && is_often(&known.words.written(text)) && !is_theirs()
+    known.is_open && sure < LOST && is_often(&known.words.written(text)) && !is_theirs()
 }
 
 /// Which of those goes on that can still be worth more than `most`.
@@ -613,11 +613,16 @@ mod tests {
             (&[THANK, YOU, SUPER], 2.0, false),
             (&[SUPER], 2.0, false),
         ] {
-            let heard = with_it_open(nothing, next(text, sure));
+            let heard = with_it_open(false, nothing, next(text, sure));
             assert_eq!(heard, (text.to_vec(), in_doubt), "{text:?} at {sure}");
         }
-        let theirs = with_it_open([&[], &["okay="]], next(&[OKAY], 2.0));
+        let theirs = with_it_open(false, [&[], &["okay="]], next(&[OKAY], 2.0));
         assert_eq!(theirs, (vec![OKAY], false), "it stands for something");
+        // To a line that waits "okay" would be a yes, so nothing is left of it.
+        let to_a_line = |text, sure| with_it_open(true, nothing, next(text, sure));
+        assert_eq!(to_a_line(&[OKAY], 2.0), (vec![], false));
+        assert_eq!(to_a_line(&[THANK, YOU], 2.0), (vec![THANK, YOU], true));
+        assert_eq!(to_a_line(&[THANK, YOU], 6.0), (vec![THANK, YOU], false));
     }
 
     /// "Encierra eso" has "cierra" in it.

@@ -120,9 +120,10 @@ pub(super) fn in_a_breath(orders: [&[&str]; 2], next: impl Fn(&[usize]) -> Next)
     heard(orders, &[], (false, false), false, 99, next).0.tokens
 }
 
-/// The same with a microphone that is always open, and whether that is in doubt.
-pub(super) fn with_it_open(orders: [&[&str]; 2], next: impl Fn(&[usize]) -> Next) -> (Vec<usize>, bool) {
-    let best = heard(orders, &[], (false, true), true, 99, next).0;
+/// The same with a microphone that is always open, and whether that is in doubt. `asked`: a
+/// line waits for their yes.
+pub(super) fn with_it_open(asked: bool, orders: [&[&str]; 2], next: impl Fn(&[usize]) -> Next) -> (Vec<usize>, bool) {
+    let best = heard(orders, &[], (asked, true), true, 99, next).0;
     (best.tokens, best.in_doubt)
 }
 

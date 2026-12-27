@@ -302,7 +302,9 @@ impl Ears {
 }
 
 fn is_a_word(heard: &Heard) -> bool {
-    matches!(heard, Heard::Paused(Ok(words)) if !words.is_empty() && !words.contains(' '))
+    let Heard::Paused(Ok(words)) = heard else { return false };
+    let words = doubted(words).unwrap_or(words);
+    !words.is_empty() && !words.contains(' ')
 }
 
 async fn words_in(speech: &dyn Recognizer, samples: Samples) -> Words {
@@ -651,6 +653,7 @@ mod tests {
         let two_bursts = [speech(300), quiet(300), speech(300), quiet(800)];
         for (words, told) in [
             (["What?", "(cough)"], vec![""]),
+            ([&*in_doubt("Yeah."), "yeah, go back"], vec!["yeah, go back"]),
             (["Wait", "wait, go back"], vec!["wait, go back"]),
             (["go back", "go back, please"], vec!["go back", "go back, please"]),
         ] {

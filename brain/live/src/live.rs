@@ -325,8 +325,8 @@ impl Talk {
 
     /// They may go on, but the model can already begin with what they said.
     fn they_pause(&mut self, said: Result<String, SpeechError>) -> Option<Task> {
-        let is_asked = self.user.asked.is_some() || self.mind.history.asks.is_some();
-        let said = said.map(|words| counted(&words, is_asked).to_owned());
+        let (line, model) = (self.user.asked.is_some(), self.mind.history.asks.is_some());
+        let said = said.map(|words| counted(&words, line, model).to_owned());
         // A job asks. What the model asked itself comes first.
         let seen = self.user.asked.clone();
         let asks = self.desk.question();
@@ -599,10 +599,9 @@ impl Talk {
                     holds || user.asked.is_some()
                 }
                 Event::Heard(Heard::Paused(said)) => {
-                    let was_noise = holds && said.as_ref().is_ok_and(|words| counted(words, false).is_empty());
-                    let said = said
-                        .clone()
-                        .map(|words| counted(&words, user.asked.is_some()).to_owned());
+                    let was_noise = holds && said.as_ref().is_ok_and(|words| counted(words, false, false).is_empty());
+                    let said = said.clone();
+                    let said = said.map(|words| counted(&words, user.asked.is_some(), false).to_owned());
                     holds &= user.is_at_theirs();
                     let (line, now) = (user.asked.clone(), desk.question());
                     let is_answer = |words: &str| {
@@ -654,12 +653,13 @@ impl Talk {
     }
 }
 
-/// What counts of the words. When nobody asked them anything, "mm-hmm" says no more than a
-/// cough, and neither does a "yeah" that is in doubt.
-fn counted(words: &str, is_asked: bool) -> &str {
+/// What counts of the words, when a `line` waits for them, or the `model` has asked them
+/// something. To nobody, "mm-hmm" says no more than a cough, and neither does a "yeah" that
+/// is in doubt. Nor does that one to a line, which waits for a yes that is sure.
+fn counted(words: &str, line: bool, model: bool) -> &str {
     match doubted(words) {
-        Some(words) if is_asked => words,
-        None if is_asked || !is_murmur(words) => words,
+        Some(words) if model && !line => words,
+        None if model || line || !is_murmur(words) => words,
         _ => "",
     }
 }
