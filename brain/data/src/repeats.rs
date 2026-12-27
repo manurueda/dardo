@@ -91,10 +91,10 @@ mod tests {
         kept.change(|all| all.begin(wish("every 3000 tell \"Get up\""), NOW).map(|_| ()).unwrap());
         assert!(news.has_changed().unwrap());
         let again = KeptRepeats::in_folder(data.path());
-        assert_eq!(
-            again.read(|all| all.all().to_vec()),
-            kept.read(|all| all.all().to_vec())
-        );
+        let mut before = kept.read(|all| all.all().to_vec());
+        // Nobody has just asked for one that was there before.
+        before[0].at_once = false;
+        assert_eq!(again.read(|all| all.all().to_vec()), before);
         again.change(|all| all.stop_all());
         assert!(KeptRepeats::in_folder(data.path()).read(|all| all.all().is_empty()));
     }
