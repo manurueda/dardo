@@ -10,8 +10,11 @@ use tokio::time::{Instant, sleep};
 
 use super::{App, Errand, then};
 
-/// So close to each other the stop and the pointer on the bar, or a press there, are one thing that they do.
+/// So close to each other the stop and the pointer on the bar are one thing that they do.
 const TOGETHER: Duration = Duration::from_secs(1);
+/// The bar tells of a press, and the hands tell of its click: so close to each other it is one finger. Whoever clicks
+/// elsewhere, and then on the bar, takes longer than this to get there.
+const ONE_CLICK: Duration = Duration::from_millis(400);
 /// Whoever only passes over the bar with the pointer has not looked. The list takes as long to open.
 const LOOKS: Duration = Duration::from_millis(250);
 /// So long the pointer lies still before the work goes on: a hand on its way would stop it at once.
@@ -70,7 +73,8 @@ impl Glance {
     /// unless it was their press on the bar.
     pub fn touches(&mut self, now: Instant) {
         // One click goes with each press. The next touch is for something else.
-        let pressed = self.pressed.take().filter(|pressed| is_just(*pressed, now));
+        let pressed = self.pressed.take();
+        let pressed = pressed.filter(|pressed| now.duration_since(*pressed) < ONE_CLICK);
         self.stop = (!self.has_escaped(now)).then(|| Stop {
             pressed: pressed.map(|_| now),
             ..Stop::new(now)
@@ -114,7 +118,11 @@ impl Glance {
     /// They press the bar, or the X of its list: that is no stop.
     pub fn presses(&mut self, now: Instant) {
         self.pressed = Some(now);
-        if let Some(stop) = self.stop.as_mut().filter(|stop| stop.looks || is_just(stop.at, now)) {
+        let is_its_own = |stop: &Stop| {
+            let together = if stop.is_a_move { TOGETHER } else { ONE_CLICK };
+            stop.looks || now.duration_since(stop.at) < together
+        };
+        if let Some(stop) = self.stop.as_mut().filter(|stop| is_its_own(stop)) {
             stop.pressed.get_or_insert(now);
             // Its click has been told already.
             self.pressed.take_if(|_| !stop.is_a_move);
@@ -387,9 +395,33 @@ mod tests {
         }
         // It was stopped long ago, and they want to see how far it is.
         let mut world = World::new();
-        world.glance.touches(world.at(0));
+        world.glance.moves(world.at(0));
         world.glance.presses(world.at(1000));
         assert_eq!((world.goes_on([1000]), world.is_open([1000])), ([false], [false]));
+    }
+
+    /// They stop it with a click, or a key, and then want to see how far it is.
+    #[test]
+    fn a_press_on_the_bar_after_a_click_elsewhere_lets_nothing_go_on() {
+        for (after, goes_on) in [(399, true), (400, false), (700, false)] {
+            let mut world = World::new();
+            world.glance.touches(world.at(0));
+            world.glance.presses(world.at(after));
+            assert_eq!(
+                world.goes_on([after, 9000]),
+                [goes_on; 2],
+                "a press {after} ms after a touch"
+            );
+            // The click of that press comes last, and is told by the other one.
+            let mut world = World::new();
+            world.glance.presses(world.at(0));
+            world.glance.touches(world.at(after));
+            assert_eq!(
+                world.goes_on([after, 9000]),
+                [goes_on; 2],
+                "a touch {after} ms after a press"
+            );
+        }
     }
 
     /// They see what it is about to do, and want it stopped.
