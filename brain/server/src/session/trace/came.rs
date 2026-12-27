@@ -87,6 +87,33 @@ impl Came {
     pub(super) fn until(&self, now: f64) -> i64 {
         whole(now - self.at)
     }
+
+    /// The milliseconds from it until then. Below 0: that was before it.
+    pub(super) fn after(&self, then: f64) -> i64 {
+        ((then - self.at) * 1000.0).round() as i64
+    }
+
+    /// It was only `at` this time, if that is later, and what is known counts from
+    /// there. The answer is how many milliseconds later that is.
+    pub(super) fn moves(&mut self, at: f64) -> i64 {
+        let later = self.until(at);
+        // By whole ones, so that nothing is rounded a second time.
+        self.at += later as f64 / 1000.0;
+        // How long they were asked is the same from wherever one counts.
+        let Times {
+            words,
+            request,
+            letters,
+            action,
+            waited: _,
+            end,
+        } = &mut self.ms;
+        for part in [words, request, letters, action].into_iter().flatten() {
+            *part -= later;
+        }
+        *end -= later;
+        later
+    }
 }
 
 impl Talk {
