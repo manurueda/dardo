@@ -113,8 +113,8 @@ pub struct List {
     /// Those that were new to it last. What it writes when none is comes from these.
     last_new: Vec<u64>,
     /// Those of which it said only that it is not clear yet, and nobody has them.
-    open: Vec<u64>,
-    /// What was open when that sentence came.
+    nobodys: Vec<u64>,
+    /// What was nobody's when that sentence came.
     beginnings: BTreeMap<u64, Vec<u64>>,
     /// In which answer it had a line about an entry last.
     spoken_of: BTreeMap<Id, u32>,
@@ -362,7 +362,7 @@ impl List {
         self.parts = Parts::default();
         self.refused.clear();
         self.spoken_of.clear();
-        self.open.clear();
+        self.nobodys.clear();
         self.beginnings.clear();
         self.taken_back_in.clear();
         self.found.clear();

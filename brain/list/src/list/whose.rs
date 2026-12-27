@@ -99,23 +99,30 @@ impl List {
         self.parts_of(id).any(is_apart)
     }
 
-    /// With these sentences nothing is certain that was open: they go on from there.
+    /// What the Director could make nothing of yet, in their words. Whoever gets what they
+    /// say next has to read this first.
+    pub fn is_nobodys(&self) -> String {
+        self.words_from(&self.with_their_beginning(self.nobodys.clone()))
+    }
+
+    /// These sentences go on from there.
     pub(super) fn goes_on_from_there(&mut self, new: &[u64]) {
         if let Some(first) = new.first() {
-            self.beginnings.insert(*first, self.open.clone());
+            self.beginnings.insert(*first, self.nobodys.clone());
         }
     }
 
-    /// The Director has answered. What it only waits for is with nobody, until it makes
+    /// The Director has answered. What it only waits for is nobody's, until it makes
     /// something of it together with what they say next. `is_new`: it was asked about
     /// sentences that it had not heard before.
-    pub(super) fn leaves_open(&mut self, is_new: bool, waits: bool) {
+    pub(super) fn leaves_to_nobody(&mut self, is_new: bool, waits: bool) {
         let has_written = self.spoken_of.values().any(|asked| *asked == self.asked);
         match (waits, has_written) {
-            (true, false) if is_new => add_new(&mut self.open, self.last_new.clone()),
+            (true, false) if is_new => add_new(&mut self.nobodys, self.last_new.clone()),
             (true, false) => {}
-            (true, true) if is_new => self.open = self.last_new.last().copied().into_iter().collect(),
-            _ => self.open.clear(),
+            // What it wrote is of those before.
+            (true, true) if is_new => self.nobodys = self.last_new.last().copied().into_iter().collect(),
+            _ => self.nobodys.clear(),
         }
     }
 
@@ -127,8 +134,8 @@ impl List {
             let place = self.heard.iter().position(|sentence| sentence.number == number);
             let goes_on = place.filter(|at| *at > 0 && self.heard[*at].goes_on.is_some());
             let before = goes_on.map(|at| self.heard[at - 1].number);
-            let open = self.beginnings.get(&number).into_iter().flatten().copied();
-            add_new(&mut numbers, before.into_iter().chain(open).collect());
+            let others = self.beginnings.get(&number).into_iter().flatten().copied();
+            add_new(&mut numbers, before.into_iter().chain(others).collect());
             at += 1;
         }
         let place = |number: &u64| self.heard.iter().position(|sentence| sentence.number == *number);

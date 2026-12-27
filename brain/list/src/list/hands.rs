@@ -362,7 +362,7 @@ impl List {
             id: entry.id,
             what: entry.what.clone(),
             said: self.heard.clone(),
-            from: entry.from.clone(),
+            from: self.with_their_beginning(entry.from.clone()),
             is_named: is_named(&entry.what),
             found: found.collect(),
             undoes: vec![],

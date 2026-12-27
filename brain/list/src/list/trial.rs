@@ -34,7 +34,7 @@ pub(super) struct Before {
     entries: Vec<Entry>,
     by_gate: BTreeMap<Id, Why>,
     last_ended: Option<Id>,
-    open: Vec<u64>,
+    nobodys: Vec<u64>,
     /// They had finished, at some time in this order.
     had_finished: bool,
 }
@@ -82,7 +82,7 @@ impl List {
             entries: self.entries.clone(),
             by_gate: self.by_gate.clone(),
             last_ended: self.last_ended,
-            open: self.open.clone(),
+            nobodys: self.nobodys.clone(),
             had_finished: self.was_told,
         }
     }
@@ -203,11 +203,11 @@ impl List {
         let asked = self.asking.take_if(|asking| asking.whole == Some(id));
         let until = asked.map_or(self.answered, |asking| asking.until.max(self.answered));
         self.was_tried = self.was_tried.max(until);
-        self.is_nobodys(id);
+        self.is_let_go(id);
         self.entries = self.without(&trial);
         self.by_gate.extend(trial.before.by_gate);
         self.last_ended = self.last_ended.or(trial.before.last_ended);
-        self.open = trial.before.open;
+        self.nobodys = trial.before.nobodys;
         // They had not finished after all.
         (self.is_told, self.was_told) = (false, trial.before.had_finished);
         self.round = trial.round;
@@ -243,12 +243,12 @@ impl List {
         for entry in &mut self.entries {
             entry.after.retain(|before| *before != id);
         }
-        self.is_nobodys(id);
+        self.is_let_go(id);
         Event::Changed(id)
     }
 
     /// Nobody has it or hears what came of it.
-    fn is_nobodys(&mut self, id: Id) {
+    fn is_let_go(&mut self, id: Id) {
         self.untold.retain(|(told, _)| *told != id);
         self.last_ended.take_if(|ended| *ended == id);
         self.news.remove(&id);

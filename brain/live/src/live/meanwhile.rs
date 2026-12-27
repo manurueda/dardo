@@ -259,7 +259,10 @@ impl Alongside {
     fn asks(&mut self, counts: bool) -> Next {
         self.takes_back();
         self.heeds.asks_at = None;
-        match self.talk.words() {
+        self.talk.user.before = self.heeds.what_they_said_before(&self.talk.user);
+        let task = self.talk.words();
+        self.talk.user.before.clear();
+        match task {
             Some(task) => Next::Whole { task, counts },
             None => Next::Works,
         }

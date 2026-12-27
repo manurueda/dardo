@@ -75,6 +75,8 @@ pub struct Director {
     pub wrong: Option<Wrong>,
     /// The sentences of this order as they are now, without blanks, each with its number.
     heard: Vec<(u64, String)>,
+    /// Those that a hand had before anybody asked it about them.
+    taken: BTreeSet<u64>,
     /// The pieces of which it knows what follows.
     knows: BTreeSet<usize>,
     /// What it has not written yet, as the order says it, each with the piece that it follows from, if it does from
@@ -182,7 +184,14 @@ impl Director {
                 None if !all.contains(&own.words) => pieces_in(&[(0, own.words.clone())], order).into_keys().collect(),
                 None => continue,
             };
-            self.has_it(&own, &its, directs);
+            self.has_it(own.id, own.number, &its, directs);
+        }
+        // Of many words the list shows only the first ones, and what they said last is with the last one of these.
+        let is_taken = |(n, place): &(&usize, &Place)| self.taken.contains(&place.sentence) && !self.knows.contains(n);
+        let taken: Vec<usize> = pieces.iter().filter(is_taken).map(|(n, _)| *n).collect();
+        match self.wholes.iter().next_back().map(|(id, whole)| (*id, whole.number)) {
+            Some((id, number)) => self.has_it(id, number, &taken, directs),
+            None => self.knows.extend(taken),
         }
 
         let waited = self.owes.iter().any(|(_, line)| line == WAIT);
@@ -253,8 +262,12 @@ impl Director {
                 self.ids.highest = numbers(entry).into_iter().fold(self.ids.highest, u32::max);
             } else if line == "[finished]" {
                 is_the_end = true;
+            } else if let Some(line) = line.strip_prefix("[answered] ") {
+                let name = line.split([',', ':']).next().and_then(|name| name.strip_prefix('s'));
+                self.taken.extend(name.and_then(|name| name.parse::<u64>().ok()));
+                self.hears(line);
             } else {
-                self.hears(line.strip_prefix("[answered] ").unwrap_or(line));
+                self.hears(line);
             }
         }
         is_the_end
@@ -279,15 +292,15 @@ impl Director {
 
     /// Somebody does these `pieces` as they were said, as one entry. So a right one writes nothing for them, and what
     /// comes later about the entries of those is about this one.
-    fn has_it(&mut self, own: &Own, pieces: &[usize], directs: &[Vec<String>]) {
-        let whole = self.wholes.entry(own.id).or_default();
-        whole.number = own.number;
+    fn has_it(&mut self, id: u32, number: u32, pieces: &[usize], directs: &[Vec<String>]) {
+        let whole = self.wholes.entry(id).or_default();
+        whole.number = number;
         for &n in pieces {
             whole.pieces.insert(n);
             self.knows.insert(n);
             self.owes.retain(|(piece, _)| *piece != Some(n));
             for entry in directs[n].iter().filter_map(|line| begun(line)) {
-                self.ids.here.entry(entry).or_insert(own.number);
+                self.ids.here.entry(entry).or_insert(number);
             }
         }
     }

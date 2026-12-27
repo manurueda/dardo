@@ -27,8 +27,13 @@ impl List {
         self.gave_up |= take(&mut self.is_lost);
         self.refused.clear();
         let new = self.heard.iter().map(|sentence| sentence.number);
-        let from = new.filter(|number| *number > round).collect();
-        let (id, mut events) = self.is_one_entry(words.clone(), from);
+        let new: Vec<u64> = new.filter(|number| *number > round).collect();
+        let nobodys = self.is_nobodys();
+        if !nobodys.is_empty() && words.starts_with(&nobodys) {
+            self.goes_on_from_there(&new);
+            self.nobodys.clear();
+        }
+        let (id, mut events) = self.is_one_entry(words.clone(), new);
         events.extend(self.takes(id, Hand::Operator(0), now));
         self.is_tried(id, round, before);
         let entry = self.get(id);
@@ -36,7 +41,7 @@ impl List {
             id,
             what: entry.map_or(What::Whole(words), |entry| entry.what.clone()),
             said: self.heard.clone(),
-            from: entry.map_or(vec![], |entry| entry.from.clone()),
+            from: entry.map_or(vec![], |entry| self.with_their_beginning(entry.from.clone())),
             is_named: true,
             found: vec![],
             undoes: vec![],

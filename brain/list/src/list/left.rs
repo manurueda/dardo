@@ -32,7 +32,7 @@ impl List {
     pub fn leaves(&mut self) -> Vec<Event> {
         let left = self.left_of(|entry| entry.by == By::Voice && entry.state.is_open());
         let has_it = |number: &u64| self.entries.iter().any(|entry| entry.from.contains(number));
-        let nobodys: Vec<u64> = self.unheard().filter(|number| !has_it(number)).collect();
+        let new: Vec<u64> = self.unheard().filter(|number| !has_it(number)).collect();
         self.stopped.append(&mut self.goes_back);
         let mut events = vec![];
         for entry in &mut self.entries {
@@ -60,9 +60,10 @@ impl List {
             self.by_gate.remove(&id);
             self.plays.remove(&id);
         }
-        if !nobodys.is_empty() {
-            let words = What::Whole(self.words_from(&self.with_their_beginning(nobodys.clone())));
-            events.push(Event::Added(self.push(By::Voice, words, State::Left, nobodys)));
+        if !new.is_empty() {
+            self.goes_on_from_there(&new);
+            let words = What::Whole(self.words_from(&self.with_their_beginning(new.clone())));
+            events.push(Event::Added(self.push(By::Voice, words, State::Left, new)));
         }
         self.parts = Parts::default();
         self.trial = None;

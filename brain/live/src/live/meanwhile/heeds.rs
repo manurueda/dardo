@@ -14,6 +14,7 @@ use crate::ears::{Ears, Heard};
 use crate::history::PAST_LASTS;
 use crate::live::{Work, is_noise};
 use crate::meant::{Are, Asks, At, End, Goes, Meant, Pause, Tell, Then};
+use crate::request::only_goes_on;
 use crate::user::{Request, User};
 
 pub struct Heeds {
@@ -79,6 +80,16 @@ impl Heeds {
         let is_unseen = |id, question: &str| !question.is_empty() && !self.asked.contains(&id);
         let goes_on = self.trial.is_some() || user.unanswered.is_some();
         self.keeper.may_go_whole() && (goes_on || !self.asks(is_unseen))
+    }
+
+    /// The beginning of what they say now, when nobody could make anything of that yet. What Dardo does by itself does not
+    /// need it.
+    pub fn what_they_said_before(&self, user: &User) -> String {
+        let needs_none = only_goes_on(user.words()) || self.desk.order(user.words()).is_some();
+        match needs_none {
+            true => String::new(),
+            false => self.keeper.is_nobodys(),
+        }
     }
 
     /// Whether a question like that waits for them. One without words they have seen when it came.

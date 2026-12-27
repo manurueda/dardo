@@ -187,6 +187,14 @@ impl Keeper {
         self.list.borrow().may_go_whole()
     }
 
+    pub fn is_nobodys(&self) -> String {
+        self.list.borrow().is_nobodys()
+    }
+
+    pub fn is_held_back(&self) -> bool {
+        self.list.borrow().is_held_back()
+    }
+
     pub fn has_heard(&self) -> bool {
         self.list.borrow().has_heard()
     }

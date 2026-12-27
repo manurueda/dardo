@@ -5,7 +5,7 @@ use std::mem::{replace, take};
 use std::rc::Rc;
 
 use dardo_gate::{Matter, Question, asks_first, is_an_answer, to_pay};
-use dardo_kernel::SpeechError;
+use dardo_kernel::{SpeechError, one_text};
 use dardo_speech::{is_cancel, is_mute, is_stop, may_be_for_dardo};
 use dardo_text::answers::ToSay;
 use dardo_text::text::lower;
@@ -35,6 +35,8 @@ pub struct User {
     means: Option<String>,
     /// They had finished, and began to talk again before anything came of it.
     pub unanswered: Option<Request>,
+    /// They said this before, and nobody could make anything of it yet.
+    pub before: String,
     /// They began to talk while the model was at work: what it is told then.
     pub interrupted: Option<&'static str>,
     /// What they said is about what was under way, or was asked.
@@ -58,6 +60,7 @@ impl User {
             said: Ok(String::new()),
             means: None,
             unanswered: None,
+            before: String::new(),
             interrupted: None,
             goes_on: false,
             stops: false,
@@ -196,7 +199,7 @@ impl User {
     pub fn request(&self) -> Request {
         match &self.unanswered {
             None => Request {
-                words: self.words().into(),
+                words: one_text(&self.before, self.words()),
                 goes_on: self.goes_on,
                 interrupted: self.interrupted,
             },

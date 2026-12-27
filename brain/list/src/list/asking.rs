@@ -140,7 +140,7 @@ impl List {
     /// Nobody has to answer these any more, or `instead` stands for them. When the
     /// question was about nothing else, it is as if nobody had asked it.
     pub(super) fn asks_no_more(&mut self, gone: &[u64], instead: Option<u64>) {
-        self.open.retain(|number| !gone.contains(number));
+        self.nobodys.retain(|number| !gone.contains(number));
         if !self.last_new.iter().any(|number| gone.contains(number)) {
             return;
         }
@@ -166,7 +166,7 @@ impl List {
         self.answered = self.answered.max(asking.until);
         if asking.whole.is_none() {
             let waits = self.waited == Some(self.asked);
-            self.leaves_open(asking.is_new, waits);
+            self.leaves_to_nobody(asking.is_new, waits);
             self.is_held = self.knows_the_end && waits;
             if asking.is_last && self.knows_the_end && !waits {
                 self.waited = None;
@@ -193,7 +193,7 @@ impl List {
     pub(super) fn is_answered(&mut self) {
         self.asking = None;
         self.answered = self.last_heard();
-        self.open.clear();
+        self.nobodys.clear();
         (self.waited, self.is_held) = (None, false);
         self.refused.clear();
     }
