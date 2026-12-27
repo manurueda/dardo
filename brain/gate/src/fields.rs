@@ -9,7 +9,6 @@ use dardo_lines::{Command, Deed, Element, TEXT_FIELDS, Verb};
 use dardo_text::text::{is_format_char, lower};
 use regex::Regex;
 
-use crate::keys::Held;
 use crate::linear::{AFTER, BEFORE, IGNORE_CASE, any_word, begins_with, compile};
 use crate::spoken::plain;
 use crate::word_tables as tables;
@@ -335,7 +334,8 @@ pub(crate) fn only_writes(cmd: &Command, elements: &[Arc<Element>], plain: bool)
         _ => false,
     };
     let personal = |element: &Element| element.names().into_iter().any(sensitive);
-    writes && elements.iter().all(|el| is_text_input(el) && !personal(el))
+    let is_a_field = |element: &Element| is_text_input(element) || is_the_text_of_a_document(element);
+    writes && elements.iter().all(|el| is_a_field(el) && !personal(el))
 }
 
 /// Each line of it is plain. In a document on a page a Tab moves the text, and the keys stay there.
@@ -436,22 +436,6 @@ pub(crate) fn is_terminal(element: &Element) -> bool {
     let is_app = element.app().is_some_and(apps::is_terminal);
     let is_called_so = || around.into_iter().any(|name| NAMES.is_match(&name.replace('_', " ")));
     is_app || is_called_so() && !is_the_text_of_a_document(element)
-}
-
-/// A text of many lines is written there, and nobody does what it speaks of. Who reads a chat or runs a terminal does, and
-/// what is looked for can be opened by its name.
-fn is_to_write_in(element: &Element) -> bool {
-    let is_done = || takes_requests(element) || reads_like_a_chat(element) || is_search(element);
-    let is_a_field = || is_text_input(element) && keeps_return(element) && !is_done();
-    !is_terminal(element) && (is_the_text_of_a_document(element) || is_a_field())
-}
-
-/// What it types is a text to read and no more, whatever that speaks of: "we do not want to pay $500 for a server". A Return
-/// in it may send it, and they are asked about that. `held`: with a key down its letters are shortcuts.
-pub(crate) fn is_only_a_text(cmd: &Command, elements: &[Arc<Element>], held: &Held) -> bool {
-    let is_one = |text: &str| are_plain_lines(text, elements);
-    let is_written = !elements.is_empty() && elements.iter().all(|on| is_to_write_in(on));
-    held.is_empty() && is_written && cmd.typed().is_some_and(is_one)
 }
 
 /// What a Return does there depends on what was typed.

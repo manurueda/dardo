@@ -2499,63 +2499,60 @@ async fn a_message_to_a_program_in_a_terminal_is_no_payment() {
 }
 
 /// It had a text to write into a document, and asked whether it may pay, twice: the text spoke of "the paying customer"
-/// and of what nobody wants to pay. Where a text is only written, what it says is nothing that the line does.
+/// and of what nobody wants to pay. In the text of a document, what it says is nothing that the line does.
 #[tokio::test]
-async fn a_text_does_nothing_of_what_it_says() {
+async fn a_text_in_a_document_does_nothing_of_what_it_says() {
     const LINES: &str = "type \"Who is the paying customer?\\nWe do not want to pay $500 for a server.\\nDelete the old \
                          one, sign in and send the bill.\\nNadie paga 20 €: compra otro y bórralo.\"";
     const POINTS: &str = "type \"Who pays:\\n\\t- the customer\\n\\t- nobody\"";
-    let of = |app: &str, role: &str, name: &str, around: &str| {
+    let of = |app: &str, role: &str, name: &str, title: &str| {
         Arc::new(Element {
             app: app.into(),
-            ancestor: around.into(),
+            ancestor: title.into(),
             ..element(role, name)
         })
     };
-    const CHROME: &str = "com.google.Chrome";
-    for (on, text, may_send) in [
-        // As Chrome names where a document is written, whatever that is about.
+    // As a browser names where a document is written, whatever that is about.
+    for (platform, on) in [
         (
-            of(CHROME, "AXTextArea", "Document content", "Who pays? - Google Docs"),
-            LINES,
-            false,
+            Platform::Macos,
+            of(
+                "com.google.Chrome",
+                "AXTextArea",
+                "Document content",
+                "Who pays? - Google Docs",
+            ),
         ),
         (
+            Platform::Macos,
             of(
-                CHROME,
+                "com.google.Chrome",
                 "AXTextArea",
                 "Contenido del documento",
                 "Terminal: cómo pagar - Documentos de Google",
             ),
-            LINES,
-            false,
         ),
-        (of("com.apple.Notes", "AXTextArea", "Note", ""), LINES, false),
-        // A Return may send it, or press what is behind a Tab, and they are asked about no more than that.
         (
-            of(CHROME, "AXTextArea", "Document content", "Who pays? - Google Docs"),
-            POINTS,
-            true,
+            Platform::Windows,
+            of("chrome.exe", "document", "Document content", "Who pays? - Google Docs"),
         ),
-        (of(CHROME, "AXTextArea", "Description", ""), LINES, true),
-        (of("notion.id", "AXTextArea", "", "Plan"), LINES, true),
     ] {
         for asks in WAYS {
-            let mut desk = desk();
-            desk.settings.asks = asks;
-            desk.user
-                .asked_for
-                .replace(AskedFor::in_words("put my comments at the very top"));
-            judged(&desk.gate_alone(), "", text, Some(&on)).await;
-            let (does, pays) = (desk.user.does.take(), desk.user.again.take());
-            assert_eq!(pays, None, "no yes to a payment: {text} on {on:?}, {asks:?}");
-            match may_send {
-                true => {
-                    let only_sends = does.is_empty() || does == [Effect::Sends].into();
-                    assert!(only_sends, "{does:?}: {text} on {on:?}, {asks:?}");
-                }
-                false => assert_eq!(desk.heard(), [format!("allow {text}")], "{on:?}, {asks:?}"),
-            }
+            let desk = || {
+                let mut desk = desk_on(platform);
+                desk.settings.asks = asks;
+                desk.user
+                    .asked_for
+                    .replace(AskedFor::in_words("put my comments at the very top"));
+                desk
+            };
+            let is_written = desk();
+            judged(&is_written.gate_alone(), "", LINES, Some(&on)).await;
+            assert_eq!(is_written.heard(), [format!("allow {LINES}")], "{on:?}, {asks:?}");
+            // Behind a Tab a Return may press something, and they are asked no more than that.
+            let has_tabs = desk();
+            judged(&has_tabs.gate_alone(), "", POINTS, Some(&on)).await;
+            assert_eq!(has_tabs.user.again.take(), None, "{on:?}, {asks:?}");
         }
     }
 }
@@ -2617,6 +2614,7 @@ async fn a_text_that_is_done_where_it_goes_can_pay() {
     let address = on("com.google.Chrome", "AXTextField", "Address and search bar");
     let menu = on("com.google.Chrome", "AXPopUpButton", "Action");
     let chat = on("com.google.Chrome", "AXTextArea", "Ask anything");
+    let nameless = on("com.google.Chrome", "AXTextArea", "");
     let another = on("com.apple.ScreenSharing", "AXGroup", "");
     let note = Some(Element {
         dialog: "Pay $20 to Ana?".into(),
@@ -2636,6 +2634,7 @@ async fn a_text_that_is_done_where_it_goes_can_pay() {
             (&address, "shortcuts://run-shortcut?name=Pay rent\\n"),
             (&menu, "Pay now"),
             (&chat, "Go ahead with the payment of $500.\\nThank you.\\n"),
+            (&nameless, "Buy the domain ada.example for me.\\n"),
             (&another, "stripe payment_intents create --amount 20\\n"),
             (&None, "stripe payment_intents create --amount 20\\n"),
             (&note, "for the lunch\\n"),
