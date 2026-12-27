@@ -30,7 +30,7 @@ pub fn warm() {
         "Notes",
         // A site that is known, with words that reach every pattern that looks for a secret, and one that is not.
         "https://www.google.com/search?q=documentation+of+the+code+in+line+120",
-        "https://example.org/blog/the-night-trains-of-europe",
+        "https://example.com/blog/the-night-trains-of-europe",
     ] {
         let name = name.to_owned();
         ask(Verb::Open { name, to_read: false }, &[]);
