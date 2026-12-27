@@ -1,6 +1,7 @@
 //! The whole program once they have switched on that Dardo works while they talk. It begins what can be taken back, keeps
 //! what cannot, and puts back what they do not want after all.
 
+use std::cell::Cell;
 use std::time::Duration;
 
 use dardo_kernel::Config;
@@ -210,20 +211,75 @@ async fn a_yes_that_they_take_back_at_once_sends_nothing() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_they_say_as_they_turn_it_off_is_no_yes() {
     let answer = |who: Who, asked: &str| match who {
-        Who::List if asked.contains("And open the calculator.") => after(500, "NOW 2 open the calculator"),
-        Who::Live if asked.contains("Send Ada the mail.") => {
-            after(500, "open \"Mail\"\nclick 100 60\nDONE It is sent.")
-        }
+        Who::Live if asked.contains("click 100 60 (not run") => after(500, "click 100 60\nDONE It is sent."),
+        Who::Live if asked.contains("Send Ada the mail.") => after(1000, "click 100 60\nDONE It is sent."),
         _ => "DONE".into(),
     };
     let told = Told::once(&["Send Ada the mail."], answer, async |app| {
         app.talks(900, 700).await;
         app.talks(2500, 0).await;
-        app.does("THEY TURN IT OFF", "live.stop", json!({}), 9000).await;
+        app.does("THEY TURN IT OFF", "live.stop", json!({}), 15000).await;
     });
     let told = told.await;
-    let off = told.at("THEY TURN IT OFF");
-    let after_it = told.0[off..].join("\n");
-    let goes_out = after_it.contains("click 100 60") || after_it.contains("confirm.request");
-    assert!(!goes_out, "{}", told.0.join("\n"));
+    assert_eq!(told.lines("click 100 60"), [], "{}", told.0.join("\n"));
+    panic!("LOOK\n{}", told.0.join("\n"));
+}
+
+/// What cannot be taken back waits on the list. They begin to say "No, leave it", and turn Live off in the middle of it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn nothing_is_deleted_when_they_turn_it_off_in_the_middle_of_a_no() {
+    let answer = |who: Who, asked: &str| match who {
+        Who::List if asked.contains("And delete the mail.") => after(500, "READY 2 delete the mail"),
+        Who::Live if asked.contains("delete the mail") => after(500, "click 100 320\nDONE It is deleted."),
+        Who::Live if asked.contains("Open Photoshop.") => after(500, "open \"Photoshop\"\nDONE"),
+        _ => "DONE".into(),
+    };
+    let said = ["Open Photoshop.", "And delete the mail."];
+    let told = Told::once(&said, answer, async |app| {
+        app.talks(1200, 900).await;
+        app.talks(1200, 400).await;
+        app.talks(2000, 0).await;
+        app.does("THEY TURN IT OFF", "live.stop", json!({}), 15000).await;
+    });
+    let told = told.await;
+    assert_eq!(told.lines("click 100 320"), [], "{}", told.0.join("\n"));
+}
+
+/// They ask for a moment while a line waits. When they say go, the model has to hear what it has done already: a new
+/// letter is open.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn after_a_moment_it_goes_on_where_it_was() {
+    thread_local!(static GOES: Cell<bool> = const { Cell::new(false) });
+    let answer = |who: Who, asked: &str| {
+        let has = |words: &str| asked.contains(words);
+        GOES.set(GOES.get() || has("Yes, write it now."));
+        match who {
+            Who::List if has("One moment.") => after(300, "WAIT"),
+            Who::List if has("And write to Ana") => after(500, "NOW 2 write to Ana that I come at nine"),
+            Who::List if GOES.get() => "DONE".into(),
+            Who::List => "WAIT".into(),
+            Who::Live if has("type \"I come at nine.\" (ok)") => "DONE It is written.".into(),
+            Who::Live if has("press cmd+n (ok)") => after(500, "type \"I come at nine.\"\nDONE It is written."),
+            Who::Live if has("write to Ana") => {
+                after(500, "press cmd+n\ntype \"I come at nine.\"\nDONE It is written.")
+            }
+            Who::Live if has("Open Photoshop.") => after(500, "open \"Photoshop\"\nDONE"),
+            _ => "DONE".into(),
+        }
+    };
+    let said = [
+        "Open Photoshop.",
+        "And write to Ana that I come at nine.",
+        "And write to Ana that I come at nine. One moment.",
+        "Yes, write it now.",
+    ];
+    let told = Told::once(&said, answer, async |app| {
+        app.talks(1200, 900).await;
+        app.talks(1500, 400).await;
+        app.talks(4000, 3000).await;
+        app.talks(700, 12000).await;
+    });
+    let told = told.await;
+    assert_eq!(told.lines("press cmd+n").len(), 1, "{}", told.0.join("\n"));
+    assert_eq!(told.lines("type \"I come at nine.\"").len(), 1, "{}", told.0.join("\n"));
 }

@@ -366,6 +366,7 @@ fn what_is_there(query: &Value) -> Value {
         () if query["focus"] == true => one(mail, "AXTextArea", "Message", 300),
         () => match (query["opens"].as_str(), query["at"]["y"].as_i64()) {
             (Some(name), _) => one("", "AXApplication", name, 0),
+            (_, Some(300..)) => one(mail, "AXButton", "Delete", 300),
             (_, Some(200..)) => one(shop, "AXSecureTextField", "Password", 240),
             (_, Some(100..)) => one(shop, "AXButton", "Pay €24.00", 140),
             _ => one(mail, "AXButton", "Send", 40),

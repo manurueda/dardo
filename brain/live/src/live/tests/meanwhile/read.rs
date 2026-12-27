@@ -88,13 +88,14 @@ async fn holds_a_line(
     call
 }
 
-/// It ran once, and that is what the model hears with their next words.
+/// It ran once, and the model hears that, and what it had done while they talked: each once, and of the line that it was.
 async fn is_pressed_once(call: &WithAList) {
     assert_eq!(call.ran(), ["press enter"], "{}", all_of_it(call));
     call.talks(600, A_WHILE).await;
-    let last = call.model.prompt(call.model.turns() - 1);
-    let is_told = last.contains("press enter (ok)") && !last.contains("press enter (not run");
-    assert!(is_told, "{}", all_of_it(call));
+    let told: String = (0..call.model.turns()).map(|n| call.model.prompt(n)).collect();
+    let is_told = |line: &str| told.matches(line).count() == 1;
+    let is_right = is_told("press cmd+2 (ok)") && is_told("press enter (ok)") && !told.contains(" ()");
+    assert!(is_right, "{}", all_of_it(call));
     assert!(call.is_through(), "{}", all_of_it(call));
 }
 
@@ -131,18 +132,36 @@ async fn a_held_line_goes_out_once_when_they_say_go_after_a_wait() {
     .await;
 }
 
+/// They turn it off, and the conversation ends once all is done. It has to come to that.
+async fn ends(call: &WithAList) {
+    let is_over = tokio::time::timeout(Duration::from_mins(10), call.live.finishes());
+    assert!(
+        is_over.await.is_ok(),
+        "ten minutes later it is not over: {}",
+        all_of_it(call)
+    );
+}
+
 /// After such a rest the hand is at it again, and they want it quieter meanwhile.
+async fn adds_after_a_rest() -> WithAList {
+    let replies = [
+        "press cmd+3\npress enter\nDONE There now.",
+        "press cmd+4\nDONE Quieter.",
+    ];
+    let rest = ["yes, do that", "and make it quieter"];
+    let answers = vec![writes([Line::Done]), writes([now(11, "make it quieter")])];
+    let third = Err(SpeechError::Status(500));
+    let call = holds_a_line(third, &rest, &replies, answers).await;
+    call.world.desk.takes.set(Duration::from_secs(3));
+    call.talks(600, 1_500).await;
+    call.talks(600, A_WHILE).await;
+    call
+}
+
 #[tokio::test(start_paused = true)]
 async fn what_they_add_after_a_rest_loses_nothing() {
     plays(async {
-        let replies = ["press cmd+3\npress enter\nDONE There now.", "press cmd+4\nDONE Quieter."];
-        let rest = ["yes, do that", "and make it quieter"];
-        let answers = vec![writes([Line::Done]), writes([now(11, "make it quieter")])];
-        let third = Err(SpeechError::Status(500));
-        let call = holds_a_line(third, &rest, &replies, answers).await;
-        call.world.desk.takes.set(Duration::from_secs(3));
-        call.talks(600, 1_500).await;
-        call.talks(600, A_WHILE).await;
+        let call = adds_after_a_rest().await;
         let ran = ["press cmd+3", "press enter", "press cmd+4"];
         assert_eq!(call.ran(), ran, "{}", all_of_it(&call));
         assert!(call.is_through(), "{}", all_of_it(&call));
@@ -150,33 +169,56 @@ async fn what_they_add_after_a_rest_loses_nothing() {
     .await;
 }
 
+#[tokio::test(start_paused = true)]
+async fn it_ends_when_they_turn_it_off_after_such_a_rest() {
+    plays(async {
+        let call = adds_after_a_rest().await;
+        ends(&call).await;
+    })
+    .await;
+}
+
 /// What goes back is of the order before, and they make a sound while it does.
+async fn makes_a_sound_while_something_goes_back(sound: &str) -> WithAList {
+    let said = ["open the mail", "open the map", "and close the mail again", sound];
+    let replies = [
+        "press cmd+1\nDONE Here.",
+        "press cmd+2\nDONE The map.",
+        "DONE Ten past nine.",
+    ];
+    let answers = vec![writes([Line::Undo(1)])];
+    let call = made(ok(&said), &replies, answers).await;
+    call.talks(600, 3_000).await;
+    assert_eq!(call.ran(), ["press cmd+1"], "{}", all_of_it(&call));
+    call.keeper.did(1, Did { line: 1, on: None });
+    call.world.desk.takes.set(Duration::from_secs(3));
+    call.talks(600, 1_000).await;
+    call.talks(600, 2_300).await;
+    assert_eq!(call.ran(), ["press cmd+2"], "{}", all_of_it(&call));
+    let undoes = call.states().contains(&"1: GoesBack".to_owned());
+    assert!(undoes && call.world.desk.is_acting(), "{}", all_of_it(&call));
+    call.talks(400, A_WHILE).await;
+    call
+}
+
 #[tokio::test(start_paused = true)]
 async fn a_sound_while_something_goes_back_leaves_nothing_half_done() {
     for sound in ["(cough)", "and what time is it"] {
         plays(async {
-            let said = ["open the mail", "open the map", "and close the mail again", sound];
-            let replies = [
-                "press cmd+1\nDONE Here.",
-                "press cmd+2\nDONE The map.",
-                "DONE Ten past nine.",
-            ];
-            let answers = vec![writes([Line::Undo(1)])];
-            let call = made(ok(&said), &replies, answers).await;
-            call.talks(600, 3_000).await;
-            assert_eq!(call.ran(), ["press cmd+1"], "{}", all_of_it(&call));
-            call.keeper.did(1, Did { line: 1, on: None });
-            call.world.desk.takes.set(Duration::from_secs(3));
-            call.talks(600, 1_000).await;
-            call.talks(600, 2_300).await;
-            assert_eq!(call.ran(), ["press cmd+2"], "{}", all_of_it(&call));
-            let undoes = call.states().contains(&"1: GoesBack".to_owned());
-            assert!(undoes && call.world.desk.is_acting(), "{}", all_of_it(&call));
-            call.talks(400, A_WHILE).await;
+            let call = makes_a_sound_while_something_goes_back(sound).await;
             assert!(call.is_through(), "{sound}: {}", all_of_it(&call));
         })
         .await;
     }
+}
+
+#[tokio::test(start_paused = true)]
+async fn it_ends_when_they_turn_it_off_after_such_a_sound() {
+    plays(async {
+        let call = makes_a_sound_while_something_goes_back("(cough)").await;
+        ends(&call).await;
+    })
+    .await;
 }
 
 /// "No, not to A—", and they press the button in the middle of it.
