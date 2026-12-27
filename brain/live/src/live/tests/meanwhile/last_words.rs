@@ -161,8 +161,9 @@ async fn what_nobody_can_take_back_goes_out_unasked_only_after_words_that_were_h
     let mut wrong = vec![];
     for waits in [Waits::Line, Waits::FirstLine, Waits::OnTheList, Waits::NotBegun] {
         for (when, words, reads_for, silent, ends, then) in ALL {
-            // Half a sentence behind the first line is one question with it.
-            let is_one = matches!(waits, Waits::FirstLine) && words == Some(HALF) && silent > 200;
+            // What somebody reads behind the first line is one question with it.
+            let is_read = words == Some(HALF) && silent > 200 || words == Some(YES) && matches!(ends, Ends::Button);
+            let is_one = matches!(waits, Waits::FirstLine) && is_read;
             let is_asked = is_one || then == Then::Goes;
             let mut story = ((0, 0), true, vec![]);
             plays(async {
