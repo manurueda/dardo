@@ -95,9 +95,9 @@ impl dardo_app::Mac for Mac {
         (Box::new(watching), seen)
     }
 
-    fn guard(&self) -> Result<(Rc<dyn Guard>, UnboundedReceiver<Takeover>), String> {
+    fn guard(&self) -> Option<(Rc<dyn Guard>, UnboundedReceiver<Takeover>)> {
         let (tap, takeovers) = Tap::start(self.hands.brake())?;
-        Ok((Rc::new(Listening(tap)), takeovers))
+        Some((Rc::new(Listening(tap)), takeovers))
     }
 
     fn access(&self, permission: Permission) -> Access {

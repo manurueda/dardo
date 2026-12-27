@@ -81,7 +81,10 @@ impl App {
         let some_apps = check.some_apps_only.then(|| SOME_APPS_ONLY.to_owned());
         let no_picture = check.no_picture.then(|| NO_PICTURE.to_owned());
         let shortcut = check.shortcut_problem.iter().map(|problem| {
-            format!("Dardo.app's talk shortcut does not work: {problem} Pick another in the menu of Dardo.")
+            format!(
+                "Dardo.app's talk shortcut does not work. Pick another in the menu of Dardo, or put this right: \
+                 {problem}"
+            )
         });
         let key = check.missing_key.iter().map(|key| {
             let model = &check.model;
@@ -186,8 +189,8 @@ mod tests {
             [
                 Lack::Screen.fix(),
                 Lack::Microphone.fix(),
-                "Dardo.app's talk shortcut does not work: ⌥Space is already used by another app. Pick another in \
-                 the menu of Dardo.",
+                "Dardo.app's talk shortcut does not work. Pick another in the menu of Dardo, or put this right: \
+                 ⌥Space is already used by another app.",
                 "Dardo.app uses openai:gpt-6-luna, which needs OPENAI_API_KEY, and has none. Name another model in \
                  ~/.config/dardo/config.toml.",
             ]

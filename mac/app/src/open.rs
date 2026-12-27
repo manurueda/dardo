@@ -33,8 +33,6 @@ pub struct Open {
     told: UnboundedReceiver<Told>,
     takeovers: UnboundedReceiver<Takeover>,
     guard: Option<Rc<dyn Guard>>,
-    /// Why nobody hears the user take over, if nobody does.
-    pub unguarded: Option<String>,
     mac: Rc<dyn Mac>,
     sight: Sight,
     seen: UnboundedSender<Seen>,
@@ -50,13 +48,13 @@ pub enum News {
 }
 
 impl Open {
-    /// An error is why nobody would hear the user take over, while the agent
-    /// uses their mouse.
-    pub fn new(plan: Plan, brain: &dyn Brain, mac: Rc<dyn Mac>, settings: &Settings) -> Result<Open, String> {
-        let (guard, takeovers, unguarded) = match mac.guard() {
-            Ok((guard, takeovers)) => (Some(guard), takeovers, None),
-            Err(why) if plan.mode == Mode::Drive => return Err(why),
-            Err(why) => (None, unbounded_channel().1, Some(why)),
+    /// `None`: nobody would hear the user take over, while the agent uses their
+    /// mouse.
+    pub fn new(plan: Plan, brain: &dyn Brain, mac: Rc<dyn Mac>, settings: &Settings) -> Option<Open> {
+        let (guard, takeovers) = match mac.guard() {
+            Some((guard, takeovers)) => (Some(guard), takeovers),
+            None if plan.mode == Mode::Drive => return None,
+            None => (None, unbounded_channel().1),
         };
         let (app, other) = Connection::pair();
         let devices = Devices {
@@ -79,7 +77,6 @@ impl Open {
             told,
             takeovers,
             guard,
-            unguarded,
             eyes: Job::spawn(watch(mac.clone(), sight.clone(), seen.clone())),
             brain: Job::spawn(brain.attend(other)),
             _work: Job::spawn({
@@ -93,7 +90,12 @@ impl Open {
             seen,
         };
         open.heed(settings);
-        Ok(open)
+        Some(open)
+    }
+
+    /// Whether anybody hears the user take over.
+    pub fn is_guarded(&self) -> bool {
+        self.guard.is_some()
     }
 
     /// Goes on as the user wants it now, with all that is under way. Whether it can.
@@ -102,7 +104,7 @@ impl Open {
             return true;
         }
         // Else nobody would hear the user take over.
-        let is_heard = self.guard.is_some() || plan.mode != Mode::Drive;
+        let is_heard = self.is_guarded() || plan.mode != Mode::Drive;
         let can = self.plan.can_become(plan) && is_heard;
         if can {
             self.session.change(plan);
@@ -354,8 +356,8 @@ mod tests {
         mac.deaf.set(true);
         let brain = FakeBrain::default();
         let drive = Open::new(plan(Mode::Drive), &brain, mac.clone(), &Settings::default());
-        assert!(drive.is_err());
-        assert!(Open::new(plan(Mode::Background), &brain, mac, &Settings::default()).is_ok());
+        assert!(drive.is_none());
+        assert!(Open::new(plan(Mode::Background), &brain, mac, &Settings::default()).is_some());
     }
 
     #[tokio::test(flavor = "local", start_paused = true)]

@@ -112,9 +112,8 @@ pub trait Mac {
 
     fn watch(&self, sight: Sight) -> (Running, UnboundedReceiver<Seen>);
 
-    /// Whether the user touches the mouse or the keyboard. An error is why
-    /// nobody can tell.
-    fn guard(&self) -> Result<(Rc<dyn Guard>, UnboundedReceiver<Takeover>), String>;
+    /// Whether the user touches the mouse or the keyboard. `None`: nobody can tell.
+    fn guard(&self) -> Option<(Rc<dyn Guard>, UnboundedReceiver<Takeover>)>;
 
     /// Without asking the user.
     fn access(&self, permission: Permission) -> Access;

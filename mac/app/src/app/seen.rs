@@ -1,7 +1,7 @@
 //! What the user sees of it all.
 
 use dardo_data::AppCheck;
-use dardo_language::{Texts, shown_in, texts};
+use dardo_language::{ENGLISH, Texts, shown_in, texts};
 
 use super::App;
 use super::live::Live;
@@ -60,7 +60,8 @@ impl App {
 
     fn why_no_talk_keys(&self) -> Option<String> {
         match &self.talk_keys {
-            Ok(keys) => self.unguarded.clone().filter(|_| keys.need_the_guard()),
+            Ok(keys) if keys.need_the_guard() && !self.is_guarded => Some(ENGLISH.notices.input_monitoring.into()),
+            Ok(_) => None,
             Err(why) => Some(why.clone()),
         }
     }

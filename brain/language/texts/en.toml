@@ -157,6 +157,8 @@ microphone.short = "Turn on Microphone for Dardo"
 microphone.full = "Dardo cannot hear you. In System Settings > Privacy & Security > Microphone, turn on Dardo."
 some_apps_only.short = "Dardo may use only the apps you chose"
 some_apps_only.full = "macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps."
+# It stands under "cannot_be_stopped", and alone beside the companion.
+input_monitoring = "Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo."
 # One line each. A reason stands under them.
 cannot_be_stopped = "Dardo could not stop for you"
 settings_file = "Your settings file has a mistake"
