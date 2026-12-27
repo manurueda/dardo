@@ -1443,7 +1443,7 @@ mod tests {
         match close {
             "clear" => world.draw_at("clear", ms).unwrap(),
             "the X" => drop(world.stage.touched(&Touch::DismissPlan, world.at(ms))),
-            _ => world.stage.unfold(false, world.at(ms)),
+            _ => assert!(world.stage.unfold(false, world.at(ms))),
         }
     }
 

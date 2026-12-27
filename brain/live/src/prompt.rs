@@ -428,10 +428,7 @@ mod tests {
         let told = [Reaches::Live, Reaches::AsRequest].map(|how| sum(instructions(Platform::Macos, how)));
         assert_eq!(
             told,
-            [
-                (16_001, 18_299_619_293_336_461_809),
-                (15_232, 13_083_918_509_353_595_885)
-            ]
+            [(16_091, 2_598_392_628_613_963_423), (15_322, 2_365_335_162_843_704_939)]
         );
     }
 

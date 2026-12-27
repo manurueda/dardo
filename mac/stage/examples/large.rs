@@ -347,8 +347,8 @@ mod story {
                     self.plan.done = number(0) as usize;
                     stage.plan(&self.plan, now);
                 }
-                "open" => stage.unfold(true, now),
-                "fold" => stage.unfold(false, now),
+                "open" => assert!(stage.unfold(true, now), "it has steps"),
+                "fold" => assert!(stage.unfold(false, now), "it has steps"),
                 "answer" => {
                     let desk = FakeDesk::new();
                     let display = desk.displays()[0];

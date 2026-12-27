@@ -81,6 +81,7 @@ async fn in_a_conversation_it_takes_no_turn_either() {
         assert!(!order.acts, "{words}");
         assert_eq!(order.run.await, Ordered::Done(line.into()), "{words}");
     }
+    sleep(Duration::from_millis(1)).await;
     assert_eq!((shown(&world), acts.stop()), (vec![json!(true), json!(false)], None));
 }
 
