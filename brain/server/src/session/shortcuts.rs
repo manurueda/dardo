@@ -89,7 +89,7 @@ impl Lesson {
                 Ordered::Failed(why) => {
                     trace.fails(&why);
                     place.says(why);
-                    Ending::Stopped
+                    Ending::Failed
                 }
                 _ => {
                     trace.ends(End::Done);
