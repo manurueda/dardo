@@ -118,8 +118,16 @@ impl Glance {
     /// They press the bar, or the X of its list: that is no stop.
     pub fn presses(&mut self, now: Instant) {
         self.pressed = Some(now);
+        let came = self.came;
         let is_its_own = |stop: &Stop| {
-            let together = if stop.is_a_move { TOGETHER } else { ONE_CLICK };
+            // The hands tell of a click as the button goes down, the bar as it comes up. When the pointer was there already it was
+            // no click elsewhere, however long they hold it.
+            let was_there = came.is_some_and(|came| came <= stop.at);
+            let together = if stop.is_a_move || was_there {
+                TOGETHER
+            } else {
+                ONE_CLICK
+            };
             stop.looks || now.duration_since(stop.at) < together
         };
         if let Some(stop) = self.stop.as_mut().filter(|stop| is_its_own(stop)) {
@@ -287,6 +295,23 @@ mod tests {
 
         fn is_open<const N: usize>(&self, ms: [u64; N]) -> [bool; N] {
             ms.map(|ms| self.glance.is_open(self.at(ms)))
+        }
+    }
+
+    /// The hands tell of the button as it goes down, the bar of its press as it comes up.
+    #[test]
+    fn whoever_holds_the_button_on_the_bar_for_longer_has_pressed_it_too() {
+        for (comes, goes_on) in [(0, true), (1100, false)] {
+            let mut world = World::new();
+            if comes < 1000 {
+                world.comes(comes);
+            }
+            world.glance.touches(world.at(1000));
+            if comes > 1000 {
+                world.comes(comes);
+            }
+            world.glance.presses(world.at(1500));
+            assert_eq!(world.goes_on([1500]), [goes_on], "the pointer came at {comes}");
         }
     }
 
