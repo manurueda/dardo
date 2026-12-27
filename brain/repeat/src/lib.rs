@@ -30,6 +30,8 @@ const THINKS_TWICE: f64 = 600.0;
 const AWAY: f64 = 120.0;
 /// So late something can still be said that comes again.
 const LATE: f64 = 60.0;
+/// What was seen so long ago says nothing any more, also of what is looked at every few seconds.
+const LONG_AGO: f64 = 600.0;
 /// Whoever says "stop" within so many seconds means what has just come.
 const JUST: f64 = 60.0;
 
@@ -237,6 +239,12 @@ impl Repeat {
         self.wish.kind == RepeatKind::Tells
     }
 
+    /// Whether more than one of its turns had to be left out before this moment: they were at work with Dardo, the screen was
+    /// locked, or the computer slept. Whatever its last look saw is old.
+    pub fn is_long_ago(&self, now: f64) -> bool {
+        now - self.since > (2.0 * self.every()).max(LONG_AGO)
+    }
+
     /// Something is to be said now.
     fn has_to_speak(&self, now: f64) -> bool {
         self.speaks() && self.due_at(now) <= now
@@ -291,6 +299,8 @@ impl Repeats {
         if is_doubtful && !self.is_meant(&wish, now) {
             return Err(Refused::AtOnce);
         }
+        // Whoever takes a look for that has understood. With the next one it may be wrong anew.
+        self.doubted.retain(|(one, _)| one.is != wish.is);
         let next = match wish.kind {
             RepeatKind::Tells => now + f64::from(wish.every),
             RepeatKind::Looks | RepeatKind::Does => now,

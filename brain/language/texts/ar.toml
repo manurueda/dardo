@@ -1137,6 +1137,8 @@ stop = "إيقاف"
 in_vain = "توقّف ذلك لأنه يفشل في كل مرة: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "انتهى الوقت ولم يحدث ذلك: {what}"
+# en: Time is up, and I could not check it: {what}
+could_not_check = "انتهى الوقت ولم أتمكن من التحقق: {what}"
 # en: Not to be seen on the screen: {what}
 not_there = "لا يظهر ذلك على الشاشة: {what}"
 # en: It waited for your yes: {what}

@@ -1077,6 +1077,8 @@ stop = "ਰੋਕੋ"
 in_vain = "ਰੋਕ ਦਿੱਤਾ, ਕਿਉਂਕਿ ਇਹ ਹਰ ਵਾਰ ਨਾਕਾਮ ਹੋ ਰਿਹਾ ਹੈ: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "ਸਮਾਂ ਪੂਰਾ ਹੋ ਗਿਆ ਅਤੇ ਅਜਿਹਾ ਨਹੀਂ ਹੋਇਆ: {what}"
+# en: Time is up, and I could not check it: {what}
+could_not_check = "ਸਮਾਂ ਪੂਰਾ ਹੋ ਗਿਆ ਅਤੇ ਇਸ ਦੀ ਜਾਂਚ ਨਹੀਂ ਹੋ ਸਕੀ: {what}"
 # en: Not to be seen on the screen: {what}
 not_there = "ਇਹ ਸਕ੍ਰੀਨ ’ਤੇ ਨਹੀਂ ਦਿਸਦਾ: {what}"
 # en: It waited for your yes: {what}

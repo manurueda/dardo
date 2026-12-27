@@ -358,6 +358,8 @@ you_stopped_it = "lo detuviste tú"
 doing = "En eso"
 # en: Time is up, and it has not happened: {what}
 not_so = "Se acabó el tiempo y no pasó: {what}"
+# en: Time is up, and I could not check it: {what}
+could_not_check = "Se acabó el tiempo y no pude comprobarlo: {what}"
 
 [asks]
 # en: Empty the trash

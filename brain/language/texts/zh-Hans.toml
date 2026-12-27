@@ -1062,6 +1062,8 @@ stop = "停止"
 in_vain = "每次都失败，已停止：{what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "时间到了，还没有发生：{what}"
+# en: Time is up, and I could not check it: {what}
+could_not_check = "时间到了，但我无法确认：{what}"
 # en: Not to be seen on the screen: {what}
 not_there = "屏幕上看不到：{what}"
 # en: It waited for your yes: {what}

@@ -1101,6 +1101,8 @@ see = "Verlo"
 in_vain = "Lo dejo, porque falla cada vez: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "Se acabó el tiempo y no ha pasado: {what}"
+# en: Time is up, and I could not check it: {what}
+could_not_check = "Se acabó el tiempo y no he podido comprobarlo: {what}"
 # en: Not to be seen on the screen: {what}
 not_there = "No se ve en la pantalla: {what}"
 # en: It waited for your yes: {what}

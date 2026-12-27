@@ -1077,6 +1077,8 @@ stop = "থামান"
 in_vain = "থামানো হয়েছে, কারণ প্রতিবারই ব্যর্থ হচ্ছে: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "সময় শেষ, কিন্তু তা ঘটেনি: {what}"
+# en: Time is up, and I could not check it: {what}
+could_not_check = "সময় শেষ, কিন্তু আমি যাচাই করতে পারিনি: {what}"
 # en: Not to be seen on the screen: {what}
 not_there = "এটা স্ক্রিনে দেখা যাচ্ছে না: {what}"
 # en: It waited for your yes: {what}

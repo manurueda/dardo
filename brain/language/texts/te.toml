@@ -1077,6 +1077,8 @@ stop = "ఆపండి"
 in_vain = "ఆపేశాను, ఎందుకంటే ప్రతిసారీ విఫలమవుతోంది: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "సమయం అయిపోయింది, అది జరగలేదు: {what}"
+# en: Time is up, and I could not check it: {what}
+could_not_check = "సమయం అయిపోయింది, దాన్ని తనిఖీ చేయలేకపోయాను: {what}"
 # en: Not to be seen on the screen: {what}
 not_there = "ఇది స్క్రీన్‌పై కనిపించడం లేదు: {what}"
 # en: It waited for your yes: {what}

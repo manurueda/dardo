@@ -1077,6 +1077,8 @@ stop = "Pysäytä"
 in_vain = "Pysäytetty, koska se epäonnistuu joka kerta: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "Aika loppui, eikä sitä tapahtunut: {what}"
+# en: Time is up, and I could not check it: {what}
+could_not_check = "Aika loppui, enkä voinut tarkistaa sitä: {what}"
 # en: Not to be seen on the screen: {what}
 not_there = "Ei näy näytöllä: {what}"
 # en: It waited for your yes: {what}

@@ -1092,6 +1092,8 @@ stop = "Zaustavi"
 in_vain = "Zaustavljeno jer svaki put ne uspije: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "Vrijeme je isteklo, a to se nije dogodilo: {what}"
+# en: Time is up, and I could not check it: {what}
+could_not_check = "Vrijeme je isteklo, a to se nije moglo provjeriti: {what}"
 # en: Not to be seen on the screen: {what}
 not_there = "Ne vidi se na zaslonu: {what}"
 # en: It waited for your yes: {what}

@@ -791,6 +791,8 @@ see = "See it"
 # second one what they waited for ("Ada has written").
 in_vain = "Stopped, because it fails each time: {what}"
 not_so = "Time is up, and it has not happened: {what}"
+# The same, when nobody could look any more, since the plan was used up or the computer slept.
+could_not_check = "Time is up, and I could not check it: {what}"
 # It goes on, and they should hear: the page or the app is not there where they would see what it waits for. "what" is what it
 # does each time.
 not_there = "Not to be seen on the screen: {what}"

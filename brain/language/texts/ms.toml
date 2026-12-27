@@ -1060,6 +1060,8 @@ stop = "Henti"
 in_vain = "Dihentikan, kerana gagal setiap kali: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "Masa tamat dan ia tidak berlaku: {what}"
+# en: Time is up, and I could not check it: {what}
+could_not_check = "Masa tamat dan saya tidak dapat menyemaknya: {what}"
 # en: Not to be seen on the screen: {what}
 not_there = "Tidak kelihatan pada skrin: {what}"
 # en: It waited for your yes: {what}

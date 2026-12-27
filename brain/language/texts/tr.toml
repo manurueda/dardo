@@ -1077,6 +1077,8 @@ stop = "Durdur"
 in_vain = "Durduruldu, çünkü her seferinde başarısız oluyor: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "Süre doldu ve bu olmadı: {what}"
+# en: Time is up, and I could not check it: {what}
+could_not_check = "Süre doldu ve kontrol edemedim: {what}"
 # en: Not to be seen on the screen: {what}
 not_there = "Ekranda görünmüyor: {what}"
 # en: It waited for your yes: {what}
