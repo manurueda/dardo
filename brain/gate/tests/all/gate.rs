@@ -3205,3 +3205,52 @@ async fn only_a_plain_editor_of_a_pc_gets_many_lines_without_a_question() {
         assert_eq!(asked, [asks], "{text} in {app:?}");
     }
 }
+
+/// Most messages go out with a key, and nobody clicks on "Send".
+#[tokio::test]
+async fn what_comes_again_by_itself_sends_and_runs_nothing_with_a_key() {
+    let message = Arc::new(element("AXTextArea", "Message"));
+    let shell = Arc::new(Element {
+        app: "com.apple.Terminal".into(),
+        ..element("AXTextArea", "shell")
+    });
+    for asks in WAYS {
+        let mut desk = desk();
+        desk.settings.asks = asks;
+        desk.user.yes.set(true);
+        for (line, field, becomes_of) in [
+            ("type \"I am late.\"", &message, "runs"),
+            ("press return", &message, "asked"),
+            ("press cmd+return", &message, "asked"),
+            ("press cmd+shift+d", &message, "asked"),
+            ("type \"I am late.\\n\"", &message, "asked"),
+            ("type \"rm -r old\\n\"", &shell, "asked"),
+        ] {
+            let became = becomes(&desk, AskedFor::by_itself(), &[(line, Some(field))]).await;
+            assert_eq!(became, [becomes_of], "{line}: {asks:?}");
+        }
+    }
+}
+
+/// They let Dardo pay, sign in and send by itself for what they ask for just then. Nobody is there now.
+#[tokio::test]
+async fn what_comes_again_waits_for_a_yes_whatever_they_let_it_do_by_itself() {
+    let targets = ["Send", "Delete", "Sign in", "Buy for $4", "Allow"];
+    let targets = targets.map(|name| Arc::new(element("AXButton", name)));
+    for asks in WAYS {
+        let mut desk = desk();
+        desk.settings.asks = asks;
+        desk.settings.may = May {
+            sends: true,
+            pays: true,
+            signs_in: true,
+        };
+        desk.user.yes.set(true);
+        for target in &targets {
+            for line in ["click 5 5", "press return"] {
+                let became = becomes(&desk, AskedFor::by_itself(), &[(line, Some(target))]).await;
+                assert_eq!(became, ["asked"], "{line} on {target:?}: {asks:?}");
+            }
+        }
+    }
+}

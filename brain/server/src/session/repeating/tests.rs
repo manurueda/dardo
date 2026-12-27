@@ -1,11 +1,14 @@
+use dardo_kernel::Config;
 use dardo_kernel::decider::{DecideError, NOTHING_TO_SEE};
 use dardo_kernel::testing::ScriptedModel;
 use dardo_lines::Verb;
 use dardo_lines::testing::line;
+use dardo_live::News;
 use serde_json::{Value, json};
 use tokio::time::Instant;
 
 use super::*;
+use crate::session::live::testing::{config, desk};
 use crate::session::testing::{World, judged, judged_by_words, named};
 
 const LOOK: &str = "every 60 look \"See whether Ada has written\" until \"Ada has written\"";
@@ -367,6 +370,25 @@ async fn with_always_they_hear_of_each_one_once() {
     assert_eq!(told(&world).as_array().unwrap().len(), 1, "it goes on");
 }
 
+/// They have heard of her message and go to another app, for an hour. Then they are back in the chat.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn with_always_nobody_is_asked_about_a_screen_that_stays_as_it_is() {
+    let world = world();
+    answers(&world, SHOWN);
+    wish(&world, &format!("{LOOK} always")).unwrap();
+    pass(5).await;
+    let screen = &world.place.screen;
+    let chat = screen.ring.newest().unwrap();
+    answers(&world, NOTHING_TO_SEE);
+    another_screen(&world);
+    pass(3600).await;
+    assert_eq!((found(&world).len(), asked(&world)), (1, 2));
+    answers(&world, SHOWN);
+    screen.show(1.0, 1000, &chat.jpeg).unwrap();
+    pass(600).await;
+    assert_eq!((found(&world).len(), asked(&world)), (1, 2), "they know that one");
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn with_always_it_answers_each_one_once() {
     let (world, _) = World::planning(json!({"capabilities": ["repeats"]}), ["done \"It is sent\""; 12]);
@@ -644,6 +666,56 @@ async fn another_app_begins_none() {
     world.say("repeat.change", json!({"id": "r_1", "to": "stop"})).await;
     assert_eq!(world.app.values("error", "code"), ["bad_event"]);
     assert!(world.app.heard("repeats.now").is_empty());
+}
+
+/// Somebody dictates a long text, or holds the talk keys.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_is_only_said_waits_until_they_have_finished_talking() {
+    let world = World::unseen(json!({"capabilities": ["repeats"]}));
+    wish(&world, "every 3000 tell \"Get up\"").unwrap();
+    pass(2970).await;
+    world.place.client.begins();
+    pass(300).await;
+    assert!(found(&world).is_empty(), "they are still talking");
+    world.place.client.is_understood();
+    pass(5).await;
+    assert_eq!(found(&world), ["Get up"]);
+}
+
+/// Live hears everybody in the room, and the question is there for half an hour.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_yes_to_somebody_else_in_the_room_lets_nothing_go() {
+    for (button, job, says) in [
+        ("Send", "Answer Ada that I am late", "yes"),
+        ("Delete", "Tidy the mail", "ok"),
+        ("Allow", "Get the report of the day", "sure"),
+    ] {
+        let can = json!({"mode": "drive", "confirmations": false, "capabilities": ["ax.at", "countdown", "repeats"]});
+        let judged = Config {
+            decider: "local".into(),
+            risk_threshold: Config::default().risk_threshold,
+            ..config()
+        };
+        let world = World::with(can, ScriptedModel::new([""; 0]), judged);
+        world.services.kept.replace(Some(ScriptedModel::new([CLICKS; 2])));
+        world.app.there.replace(Some(named("AXButton", button)));
+        let desk = desk(&world, &world.session.live).await;
+        wish(&world, &format!("every 3600 do \"{job}\"")).unwrap();
+        pass(1200).await;
+        assert!(waits_for_a_yes(&world), "{button}");
+        desk.tell(News::Heard {
+            words: "did you see the game last night".into(),
+            means: None,
+            complete: true,
+            goes_on: false,
+            stops: false,
+        });
+        pass(5).await;
+        desk.answer(says, desk.question().as_ref());
+        pass(5).await;
+        assert!(world.app.lines().is_empty(), "{button}: {:?}", world.app.lines());
+        assert!(desk.question().is_some(), "{button}: it still waits");
+    }
 }
 
 /// The question waits for half an hour, and they may not have seen it. The reminder comes in the middle of that.

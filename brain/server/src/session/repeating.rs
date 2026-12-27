@@ -5,6 +5,7 @@
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::convert::Infallible;
+use std::mem::take;
 use std::rc::Rc;
 use std::time::{Duration, UNIX_EPOCH};
 
@@ -143,15 +144,16 @@ struct Turns<'a> {
     seen: RefCell<HashMap<String, Seen>>,
 }
 
-/// What a look saw.
+/// What the looks of one saw.
 #[derive(Clone)]
 struct Seen {
     /// What was looked for.
     is: String,
+    /// The last picture, and what it said.
     picture: Rc<Frame>,
     look: Look,
-    /// It was so by then, and they have heard of that.
-    was_so: bool,
+    /// The last picture that can show what they have heard of by now.
+    heard: Option<Rc<Frame>>,
 }
 
 /// What a picture says of what is looked for.
@@ -187,6 +189,8 @@ impl Turns<'_> {
     /// the internet, and only lets them finish what they are saying.
     async fn say(&self) -> Infallible {
         let mut news = self.repeats.follow();
+        // So long they have talked since it was due. The timers stand still while the computer sleeps.
+        let mut held = 0.0;
         loop {
             news.borrow_and_update();
             let at = now();
@@ -196,9 +200,12 @@ impl Turns<'_> {
                 Some(waits) if waits > 0.0 => {
                     let _ = timeout(NAP.min(Duration::from_secs_f64(waits)), news.changed()).await;
                 }
-                Some(_) if self.place.client.they_talk().is_some() => sleep(IN_THE_WAY).await,
+                Some(_) if self.place.client.they_talk().is_some() => {
+                    sleep(IN_THE_WAY).await;
+                    held += IN_THE_WAY.as_secs_f64();
+                }
                 Some(_) => {
-                    let said = self.repeats.change(|all| all.says(at));
+                    let said = self.repeats.change(|all| all.says(at, take(&mut held)));
                     said.iter()
                         .for_each(|(one, again)| self.tells(one, &one.wish.what, *again));
                 }
@@ -400,24 +407,28 @@ impl Turns<'_> {
                 Look::IsSo | Look::IsNot => Turned::NotYet(None),
             };
         }
-        // Her message stays in sight after they have heard of it.
-        let heard = before.as_ref().filter(|before| before.was_so);
-        let Some(look) = self.asks(one, is, heard.map(|before| &before.picture), &picture).await else {
+        // Her message stays in sight after they have heard of it, and is there again when they come back to it.
+        let heard = before.and_then(|before| before.heard);
+        if let Some(heard) = &heard
+            && changed(heard, &picture).await == Some(0)
+        {
+            return Turned::NotYet(None);
+        }
+        let Some(look) = self.asks(one, is, heard.as_ref(), &picture).await else {
             return Turned::Nothing;
         };
-        // Until it is there again, what they have heard of is in the last picture that showed it.
-        let is_kept = look != Look::Elsewhere || heard.is_none();
-        if is_kept {
-            let was_so = look == Look::IsSo || heard.is_some();
-            let is = is.clone();
-            let seen = Seen {
-                is,
-                picture,
-                look,
-                was_so,
-            };
-            self.seen.borrow_mut().insert(one.id.clone(), seen);
-        }
+        let heard = match look {
+            Look::IsSo => Some(picture.clone()),
+            Look::IsNot => heard.map(|_| picture.clone()),
+            Look::Elsewhere => heard,
+        };
+        let seen = Seen {
+            is: is.clone(),
+            picture,
+            look,
+            heard,
+        };
+        self.seen.borrow_mut().insert(one.id.clone(), seen);
         match look {
             Look::IsSo => Turned::IsSo,
             Look::IsNot => Turned::NotYet(None),

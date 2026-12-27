@@ -324,11 +324,12 @@ impl Repeats {
 
     /// What is to be said now. Nothing has to be done for that, so it waits for no other. True: it comes again. What comes
     /// again is not made up for once its time has gone by, as in a night: nobody wants to hear all at once in the morning
-    /// that they have sat for too long. What comes once is.
-    pub fn says(&mut self, now: f64) -> Vec<(Repeat, bool)> {
+    /// that they have sat for too long. What comes once is, and so is what waited until they had finished talking: for
+    /// `held` seconds.
+    pub fn says(&mut self, now: f64, held: f64) -> Vec<(Repeat, bool)> {
         let (mut said, mut over) = (vec![], vec![]);
         for one in self.all.iter_mut().filter(|one| one.has_to_speak(now)) {
-            let is_late = one.next + LATE < now;
+            let is_late = one.next + LATE + held < now;
             (one.since, one.next) = (now, now + one.every());
             if is_late && !matches!(one.wish.until, Some(RepeatUntil::Times(1))) {
                 continue;
@@ -620,7 +621,7 @@ mod tests {
 
     /// What was said, and whether it comes again.
     fn said(repeats: &mut Repeats, at: f64) -> Vec<(String, bool)> {
-        let said = repeats.says(at).into_iter();
+        let said = repeats.says(at, 0.0).into_iter();
         said.map(|(one, again)| (one.wish.what, again)).collect()
     }
 
@@ -661,10 +662,17 @@ mod tests {
             let as_before = (morning + 1200.0, until.map(RepeatUntil::Times));
             assert_eq!(goes_on, (!comes).then_some(as_before));
         }
-        // A moment late is not late: they talked, for example.
-        let mut repeats = Repeats::default();
-        repeats.begin(wish(RepeatKind::Tells, "get up", 1200), NOW).unwrap();
-        assert_eq!(said(&mut repeats, NOW + 1200.0 + LATE).len(), 1);
+        // A moment late is not late, and neither is what waited while they talked.
+        for (at, held, comes) in [
+            (LATE, 0.0, 1),
+            (LATE + 1.0, 0.0, 0),
+            (LATE + 300.0, 300.0, 1),
+            (LATE + 301.0, 300.0, 0),
+        ] {
+            let mut repeats = Repeats::default();
+            repeats.begin(wish(RepeatKind::Tells, "get up", 1200), NOW).unwrap();
+            assert_eq!(repeats.says(NOW + 1200.0 + at, held).len(), comes, "{at} {held}");
+        }
     }
 
     #[test]
@@ -713,13 +721,13 @@ mod tests {
         // What was said just now, and not what only looked after that.
         let mut repeats = began();
         assert_eq!(turn(&mut repeats, NOW + 300.0, 1.0, Came::Done), None);
-        assert_eq!(repeats.says(NOW + 602.0).len(), 1);
+        assert_eq!(repeats.says(NOW + 602.0, 0.0).len(), 1);
         assert_eq!(turn(&mut repeats, NOW + 610.0, 1.0, Came::NotYet(None)), None);
         assert_eq!(stops(&mut repeats, NOW + 620.0), ["r_2"]);
         // What does something at that moment, also because what it looked for is so.
         for id in ["r_1", "r_3"] {
             let mut repeats = began();
-            assert_eq!(repeats.says(NOW + 602.0).len(), 1);
+            assert_eq!(repeats.says(NOW + 602.0, 0.0).len(), 1);
             repeats.acts(Some(id));
             assert!(repeats.is_acting());
             assert_eq!(stops(&mut repeats, NOW + 605.0), [id]);
