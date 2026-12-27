@@ -177,9 +177,13 @@ impl Hand {
                     Some(Note::IsDone(_)) if !is_of_this => {}
                     Some(Note::IsDone(line)) => without_it.push(Line::plain(line)),
                     Some(Note::Adds(step, more)) => {
-                        let whole = format!("{step} {more}");
-                        let words = if order.steps.contains_key(&whole) { whole } else { more };
-                        notes.push(Note::Now(vec![(None, words)]));
+                        // Nobody tells it what stood between the two: "some music, not too loud".
+                        let is_whole = |words: &&String| {
+                            let between = words.strip_prefix(&*step).and_then(|rest| rest.strip_suffix(&*more));
+                            between.is_some_and(|between| !between.contains(char::is_alphanumeric))
+                        };
+                        let whole = order.steps.keys().find(is_whole).cloned();
+                        notes.push(Note::Now(vec![(None, whole.unwrap_or(more))]));
                     }
                     note => notes.extend(note),
                 }

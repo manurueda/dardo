@@ -17,6 +17,7 @@ fn order() -> Order {
                    "does": [["open \"Mail\""], ["click @\"Bill\"", "(looks)", "click @\"More\""],
                             ["open \"Calendar\"", "click @\"Friday|Viernes\""], ["DONE It is on **Friday**."]],
                    "steps": {"open the mail": ["open \"Mail\""], "find a free day": ["open \"Calendar\"", "press tab"],
+                             "find a free day, no Monday": ["open \"Calendar\"", "press tab", "press down"],
                              "show the bill": ["click @\"Bill\"", "(looks)", "click @\"More\"", "DONE There it is."],
                              "all of it": ["press cmd+a"], "Which is it?": ["DONE On **Friday**."]}}"#;
     crate::order::read("a file", &line.replace('\n', "")).unwrap().remove(0)
@@ -352,13 +353,18 @@ fn a_part_can_grow_or_become_another_one() {
         let note = told(&format!("{TALK}{between} {note}"));
         assert_eq!(answers(&mut Hand::default(), &note), ["press cmd+a", "DONE"], "{note}");
     }
-    let note = told(&format!("{TALK}, and add to \"find\": \"a free day\""));
-    let lines = answers(&mut Hand::default(), &note);
-    assert_eq!(
-        lines,
-        ["open \"Calendar\"", "press tab", "DONE"],
-        "the order knows the whole"
-    );
+    for (step, more, lines) in [
+        ("find", "a free day", &["open \"Calendar\"", "press tab", "DONE"][..]),
+        // The brain cuts the comma off.
+        (
+            "find a free day",
+            "no Monday",
+            &["open \"Calendar\"", "press tab", "press down", "DONE"],
+        ),
+    ] {
+        let note = told(&format!("{TALK}, and add to \"{step}\": \"{more}\""));
+        assert_eq!(answers(&mut Hand::default(), &note), lines, "the order knows the whole");
+    }
 }
 
 /// Dardo cannot know that, and says the step once more. When it says it a second time they want it again.

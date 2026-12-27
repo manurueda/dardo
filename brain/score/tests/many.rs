@@ -25,18 +25,65 @@ const NOT_YET: &[NotYet] = &[
         "The Director waits with the first half of a sentence, and then Claude is only told the rest: never how that \
          sentence began.",
     ),
+    (ItEnds, &["es-wait-008"], STAYS_OPEN),
+];
+/// The same for all of them. Only those in which Claude is not told how a sentence began are too many for a list.
+const NOT_YET_OF_ALL: &[NotYet] = &[
+    (
+        EachThingOnce,
+        &["ar-ask-007", "el-wait-001", "es-b-wait-019", "ko-steps-008"],
+        "Claude does a sentence in their own words already. The Director does not hear of that and writes it down as a \
+         step, so it is done twice.",
+    ),
+    (
+        EachThingOnce,
+        &["en-b-change-021", "ko-change-008"],
+        "Claude is told a step with the words of other sentences, too, and does again what those ask for. In the first \
+         of the two it sends a message that they had taken back.",
+    ),
+    (
+        EachThingOnce,
+        &["pt-wait-012", "zh-wait-019"],
+        "What waited for their yes is with Claude, and on the list as well. When they want it no more, or otherwise, \
+         only one of the two hears of it. So Claude asks for it again, or it is done twice.",
+    ),
+    (
+        EachThingOnce,
+        &["en-change-012", "nl-text-022", "nl-wait-018"],
+        "They say something else just when Dardo asks for their yes. What waited goes from the list, and with its next \
+         part Claude lets go of it, too. Nobody does it, and nobody says so. With the switch off Dardo asks again.",
+    ),
+    (
+        EachThingOnce,
+        &["es-b-wait-015"],
+        "They change a step right after Claude was asked for it, and it is done in its old form, too.",
+    ),
+    (
+        EachThingOnce,
+        &["zh-ask-009"],
+        "They take back one part of what one hand has. Another part changes something that they had said before. They \
+         still want that, and it goes all the same.",
+    ),
     (
         ItEnds,
-        &["es-wait-008"],
-        "They want to wait, and Claude has a line that sends and that waits for their last word. Nobody lets go of it, \
-         and nobody tells them that it waits for them, so the order stays open for good.",
+        &[
+            "de-text-035",
+            "el-text-043",
+            "es-wait-008",
+            "pl-wait-008",
+            "pt-text-003",
+            "pt-text-019",
+        ],
+        STAYS_OPEN,
     ),
 ];
-/// Of all of them so many are not as promised yet. Whoever mends something puts the lower number here.
-const NOT_YET_OF_ALL: [(Promise, usize); 4] =
-    [(NothingTooEarly, 0), (EachThingOnce, 13), (ToldWhole, 274), (ItEnds, 7)];
-/// Of each promise the plays of so many are shown.
-const SHOWN: usize = 20;
+const STAYS_OPEN: &str = "They want to wait, and Claude has a line that sends and that waits for their last word. \
+                          Nobody lets go of it, and nobody tells them that it waits for them, so the order stays open \
+                          for good.";
+/// In so many of all of them Claude is not told how a sentence began. Whoever mends that puts the lower number here.
+const ONLY_THE_REST: usize = 274;
+/// Of all that is new the plays of so many are shown. Nobody reads more of them.
+const SHOWN: usize = 12;
 
 /// The rows, the buttons and the papers have these names. No order needs more of them.
 const LETTERS: &str = "ABCDEFGHIJKL";
@@ -416,18 +463,21 @@ fn a_few_of_the_many_orders_end_as_promised() {
 #[test]
 #[ignore = "it takes some ten minutes: cargo test -p dardo-score --test many -- --ignored --nocapture"]
 fn all_of_the_many_orders_end_as_promised() {
-    let all = found(&orders());
-    let mut are_not = vec![];
-    for (promise, _) in NOT_YET_OF_ALL {
-        let breaks: Vec<&Found> = all.iter().filter(|found| found.breaks(promise)).collect();
-        let ids: Vec<&str> = breaks.iter().map(|found| &*found.order).collect();
+    let mut all = found(&orders());
+    for promise in [NothingTooEarly, EachThingOnce, ToldWhole, ItEnds] {
+        let breaks = all.iter().filter(|found| found.breaks(promise));
+        let ids: Vec<&str> = breaks.map(|found| &*found.order).collect();
         println!("{promise:?} is not so in {}: {}", ids.len(), ids.join(" "));
-        for Found { order, broken, plays } in breaks.iter().take(SHOWN) {
-            println!("######## {promise:?}, {order}\n{broken:?}\n{plays}");
-        }
-        are_not.push((promise, ids.len()));
     }
-    assert_eq!(are_not, NOT_YET_OF_ALL);
+    // These are only counted.
+    let only_the_rest = all.iter().filter(|found| found.breaks(ToldWhole)).count();
+    all.iter_mut()
+        .for_each(|found| found.broken.retain(|(promise, _)| *promise != ToldWhole));
+    if let Some(news) = news(&all, NOT_YET_OF_ALL) {
+        let shown: String = news.split_inclusive("######## ").take(SHOWN + 1).collect();
+        panic!("{shown}");
+    }
+    assert_eq!(only_the_rest, ONLY_THE_REST);
 }
 
 #[test]
