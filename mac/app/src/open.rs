@@ -122,8 +122,8 @@ impl Open {
         }
     }
 
-    /// The user wants something, and means the display they are at: where their pointer is, or where Dardo went while they
-    /// left it alone.
+    /// The user wants something, and means the display they are at: that of their pointer, or
+    /// the one where Dardo went, as long as they have left the pointer alone since.
     pub fn look(&mut self) {
         let desk = self.mac.desk();
         let is_there = |display: u32| desk.displays().iter().any(|one| one.id == display);
