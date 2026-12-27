@@ -177,7 +177,7 @@ struct Draft {
     next: usize,
     /// What they still want, each with the number of its entry, and whether it waits until they have finished.
     wanted: Vec<(Wish, usize, bool)>,
-    /// All that they ever wanted, as the app gets it.
+    /// All that they ever wanted.
     lines: Vec<String>,
     stops: bool,
 }
@@ -214,9 +214,7 @@ impl Draft {
         }
         self.says(wish.says, &[wish.does, &["DONE"]].concat(), directs, pause);
         self.wanted.push((wish, id, waits));
-        // It gets the place where that is, in pixels.
-        self.lines
-            .extend(wish.does.iter().map(|line| line.replace(" down", " 0 140")));
+        self.lines.extend(wish.does.iter().map(|&line| line.to_owned()));
     }
 
     /// Not what they said last. Nothing of that has begun, if it waits.
@@ -278,6 +276,23 @@ fn order(seed: u64) -> Draft {
     draft
 }
 
+/// It did each thing that they want just once, and what nobody takes back in the order in which they said it.
+fn is_as_wanted(draft: &Draft, play: &Play) -> bool {
+    let of = |is_heavy: bool| {
+        let wishes = draft.wanted.iter().map(|(wish, ..)| wish);
+        let wishes = wishes.filter(move |wish| matches!(wish.step, Ready(_) | Text(_)) == is_heavy);
+        wishes.flat_map(|wish| wish.does).map(|&line| line.to_owned())
+    };
+    let heavy: Vec<String> = of(true).collect();
+    let mut easy: Vec<String> = of(false).collect();
+    easy.extend(draft.order.types.iter().map(|_| LOUDER.to_owned()));
+    let did = play.count.stayed.iter().cloned();
+    let (did_heavy, mut did_easy): (Vec<String>, Vec<String>) = did.partition(|line| heavy.contains(line));
+    easy.sort();
+    did_easy.sort();
+    did_heavy == heavy && did_easy == easy
+}
+
 /// What is not as it should be with the switch on.
 fn wrong(draft: &Draft, today: &Play, on: &Play) -> Vec<String> {
     let mut wrong = vec![];
@@ -302,6 +317,9 @@ fn wrong(draft: &Draft, today: &Play, on: &Play) -> Vec<String> {
                 wrong.push(format!("goes on after they stopped it: {}", ran.line));
             }
         }
+    } else if is_as_wanted(draft, on) && !is_as_wanted(draft, today) {
+        // Who goes on while Dardo asks for a yes loses today what they had wanted until then.
+        return wrong;
     } else {
         wrong.extend(on.ends_otherwise(today));
     }

@@ -219,8 +219,3 @@ opt-level = 3
 
 [profile.dev.package.regex-syntax]
 opt-level = 3
-
-# The referee of the whole brain (brain/score) draws and compares some thousand
-# pictures.
-[profile.dev.package.dardo-picture]
-opt-level = 3
