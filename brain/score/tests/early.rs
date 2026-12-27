@@ -91,16 +91,9 @@ const ORDERS: [&[&str]; 12] = [
 const NOT_YET: &[NotYet] = &[
     (
         NeverLater,
-        &[
-            "goes-out-at-the-end",
-            "a-text-that-grows",
-            "changes-it-in-two-breaths",
-            "not-to-her",
-            "they-read-it-first",
-            "sends-first-and-goes-on",
-        ],
-        "What the Director writes of a text makes the first question stand, though nobody can begin the text before \
-         they have finished. So what they say then goes to the Director first, and only after its answer to Claude.",
+        &["a-text-that-grows", "not-to-her"],
+        "After their first sentence a question goes out once they were silent for 300 ms, and not for 150: they may \
+         only have paused in the middle of the next one.",
     ),
     (
         NeverLater,
@@ -113,41 +106,18 @@ const NOT_YET: &[NotYet] = &[
         &[
             "presses-in-an-app",
             "then-it-deletes",
-            "a-text-into-a-terminal",
             "goes-elsewhere-while-a-text-waits",
             "a-line-that-fails",
+            "changes-it-in-two-breaths",
+            "two-terminals-behind-what-waits",
         ],
-        "The first step comes much sooner. But what they say last goes to the Director, and only after its answer to \
-         Claude, and that takes longer than one answer of Claude to all of it.",
-    ),
-    (
-        TheSameAtTheEnd,
-        &["two-terminals-behind-what-waits"],
-        "One sentence with a text for each of two windows, behind one that waits: Claude is asked for each text with \
-         the whole sentence, so it writes and sends both of them twice.",
-    ),
-    (EachThingOnce, &["two-terminals-behind-what-waits"], "The same."),
-    (
-        NeverLater,
-        &["two-terminals-behind-what-waits"],
-        "The same, and the second time takes as long as the first.",
+        "Claude is at something. So what they say last goes to the Director, and only after its answer to Claude, and \
+         that takes longer than one answer of Claude to all of it.",
     ),
     (
         NeverLater,
         &["two-in-japanese"],
         "Their second sentence stands alone, and Dardo first tries to open an app with the name \"and then the mail\".",
-    ),
-    (
-        ToldWhole,
-        &["changes-it-in-two-breaths"],
-        "The Director says WAIT to half a sentence. With its rest it changes what Claude has already, and Claude is \
-         told only that rest: \"at nine\", and never the \"No, I mean\" before it.",
-    ),
-    (
-        ItEnds,
-        &["waits-with-a-text-in-hand"],
-        "They ask to wait when Claude has written the text already. It holds its line, the order stays open for good, \
-         and nobody tells them that it waits for a word of theirs.",
     ),
     (
         FewMoreQuestions,
@@ -156,57 +126,22 @@ const NOT_YET: &[NotYet] = &[
     ),
 ];
 /// The same with a Director that is wrong.
-const NOT_YET_WHEN_WRONG: &[(&[Wrong], NotYet)] = &[
+const NOT_YET_WHEN_WRONG: &[(&[Wrong], NotYet)] = &[(
+    &[Wrong::WaitsAtTheEnd],
     (
-        &[Wrong::SaysNow, Wrong::FailsInTheThirdAnswer],
-        (
-            TheSameAtTheEnd,
-            &["two-terminals-behind-what-waits"],
-            "As with a right one: both texts go out twice.",
-        ),
+        EachThingOnce,
+        &[
+            "louder-first",
+            "a-breath-in-spanish",
+            "goes-elsewhere-while-a-text-waits",
+            "two-terminals-behind-what-waits",
+            "louder-beside-what-waits",
+            "a-line-that-fails",
+        ],
+        "It says twice that they want to wait. So what is left stands on the list until they say go, also what could \
+         begin while they talked.",
     ),
-    (
-        &[Wrong::SaysNow, Wrong::FailsInTheThirdAnswer],
-        (EachThingOnce, &["two-terminals-behind-what-waits"], "The same."),
-    ),
-    (
-        &[Wrong::SaysNow, Wrong::WaitsAtTheEnd],
-        (
-            ToldWhole,
-            &["changes-it-in-two-breaths"],
-            "As with a right one: Claude never hears how that sentence began.",
-        ),
-    ),
-    (
-        &[Wrong::SaysNow],
-        (
-            ItEnds,
-            &["waits-with-a-text-in-hand"],
-            "As with a right one: the order stays open for good.",
-        ),
-    ),
-    (
-        &[Wrong::WaitsAtTheEnd],
-        (
-            ItEnds,
-            &[
-                "waits-with-a-text-in-hand",
-                "louder-first",
-                "two-terminals-behind-what-waits",
-                "presses-in-an-app",
-                "a-breath-in-spanish",
-                "then-it-deletes",
-                "tells-the-terminal-first",
-                "sends-first-and-goes-on",
-                "goes-elsewhere-while-a-text-waits",
-                "louder-beside-what-waits",
-                "a-line-that-fails",
-            ],
-            "A hand has a line that waits for the end, and the Director says twice that they want to wait. The order \
-             stays open for good: nobody lets that line go, and nobody tells them that it waits for a word of theirs.",
-        ),
-    ),
-];
+)];
 
 /// Of all orders together.
 const ALL_TOGETHER: &str = "all together";

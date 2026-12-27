@@ -10,21 +10,7 @@ const PLAYED: u64 = 60;
 /// Plays that one alone and shows both plays of it, whatever comes of them: for whoever wants to know why.
 const ONLY: Option<u64> = None;
 /// What is not so yet, in which of them, and what happens instead.
-const NOT_YET: &[NotYet] = &[
-    (
-        EachThingOnce,
-        &["number-28"],
-        "Claude has a sentence in their own words already when the Director writes it down as a step, so it is done \
-         twice.",
-    ),
-    (TheSameAtTheEnd, &["number-28", "number-58"], "Something is done twice."),
-    (
-        EachThingOnce,
-        &["number-58"],
-        "Behind something else they say a text and one more thing in one breath. Claude is told to write the text with \
-         the words of both, so it does the other thing twice.",
-    ),
-];
+const NOT_YET: &[NotYet] = &[];
 /// So many are as out of a record. The first 1,500 of them were played to their end on 27 December 2026.
 const RECORDED: u64 = 40;
 /// In milliseconds. They have finished after half a second, and then go on all the same.
