@@ -80,7 +80,6 @@ mod still;
 mod sum;
 #[cfg(test)]
 mod testing;
-mod title;
 mod total;
 mod typed_line;
 mod verdict;

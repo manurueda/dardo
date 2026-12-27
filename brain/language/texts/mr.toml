@@ -1716,8 +1716,8 @@ yesterday = "{number}, काल"
 dated = "{number}, {date}"
 
 [news."0.5.6"]
-# en: Writing about payments is no longer a payment
-better.only_writes = "पेमेंटबद्दल लिहिणे आता पेमेंट नाही"
+# en: Writing about payments in Google Docs is no longer a payment
+better.only_writes = "Google Docs मध्ये पेमेंटबद्दल लिहिणे आता पेमेंट नाही"
 # en: What repeats waits when your Claude plan is used up
 better.waits_for_plan = "Claude प्लॅन संपल्यास वारंवारचे काम वाट पाहते"
 # en: What keeps failing stops after half an hour and tells you

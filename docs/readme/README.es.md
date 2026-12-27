@@ -1,6 +1,7 @@
 <!-- Made by `cargo run -p dardo-readme`. The words are in docs/readme/texts, one file for each language, and what stands where is in docs/readme/page.md. -->
+<!-- Steps for an agent that installs Dardo: https://raw.githubusercontent.com/manurueda/dardo/main/docs/install.md -->
 
-<p align="center"><a href="../../README.md">English</a> &nbsp; <b>Español</b> &nbsp; <a href="../../docs/readme/README.fr.md">Français</a> &nbsp; <a href="../../docs/readme/README.de.md">Deutsch</a> &nbsp; <a href="../../docs/readme/README.it.md">Italiano</a> &nbsp; <a href="../../docs/readme/README.pt.md">Português</a> &nbsp; <a href="../../docs/readme/README.ja.md">日本語</a> &nbsp; <a href="../../docs/readme/README.ko.md">한국어</a> &nbsp; <a href="../../docs/readme/README.zh.md">简体中文</a></p>
+<p align="center"><a href="../../README.md">English</a> &nbsp; <b>Español</b> &nbsp; <a href="../../docs/readme/README.fr.md">Français</a> &nbsp; <a href="../../docs/readme/README.de.md">Deutsch</a> &nbsp; <a href="../../docs/readme/README.it.md">Italiano</a> &nbsp; <a href="../../docs/readme/README.pt.md">Português</a> &nbsp; <a href="../../docs/readme/README.ja.md">日⁠本⁠語</a> &nbsp; <a href="../../docs/readme/README.ko.md">한⁠국⁠어</a> &nbsp; <a href="../../docs/readme/README.zh.md">简⁠体⁠中⁠文</a></p>
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/logo-dark.webp"><img src="../../assets/readme/es/logo-light.webp" alt="Dardo" width="256"></picture></p>
 
@@ -9,31 +10,45 @@
 <p align="center">Dardo es un agente para tu ordenador que controlas hablando.</p>
 
 <p align="center">
-  <a href="../../docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-4%2C400%2B%20passing-2ea44f" alt="Más de 4.400 pruebas, todas en verde"></a>
+  <a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/mac-dark.webp"><img src="../../assets/readme/es/mac-light.webp" alt="Descargar para Mac" width="310"></picture></a>
+  <a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Windows.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/windows-dark.webp"><img src="../../assets/readme/es/windows-light.webp" alt="Descargar para Windows, una primera versión de prueba" width="155"></picture></a>
+  <a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Linux.tar.gz"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/linux-dark.webp"><img src="../../assets/readme/es/linux-light.webp" alt="Descargar para Linux, una primera versión de prueba" width="155"></picture></a>
+</p>
+
+<a id="let-claude-install-it"></a>
+
+<p align="center"><a href="../../docs/install.md"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/es/claudephone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/es/claudephone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/claude-dark.webp"><img src="../../assets/readme/es/claude-light.webp" alt="Deja que lo instale Claude. Pega esta línea en Claude Code" width="629"></picture></a></p>
+
+```text
+Install Dardo. Follow https://raw.githubusercontent.com/manurueda/dardo/main/docs/install.md
+```
+
+<p align="center"><sub>En Windows y Linux es una primera versión de prueba: le escribes, y todavía no tiene voz. <a href="../../docs/preview.md">Cómo se abre</a> (en inglés)</sub></p>
+
+https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
+
+<p align="center">
   <a href="https://github.com/manurueda/dardo/releases/latest"><img src="https://img.shields.io/github/v/release/manurueda/dardo?label=version&color=3f6bff" alt="La última versión"></a>
-  <a href="https://github.com/manurueda/dardo/stargazers"><img src="https://img.shields.io/github/stars/manurueda/dardo?style=flat&color=3f6bff" alt="Estrellas"></a>
-  <a href="#install"><img src="https://img.shields.io/badge/macOS-14%2B%2C%20Apple%20silicon-555" alt="Para macOS 14 o posterior, con Apple silicon"></a>
-  <a href="#install"><img src="https://img.shields.io/badge/notarized-by%20Apple-555" alt="Notarizado por Apple"></a>
-  <a href="../../ARCHITECTURE.md"><img src="https://img.shields.io/badge/written%20in-Rust-555" alt="Escrito en Rust"></a>
+  <a href="#stars"><img src="https://img.shields.io/github/stars/manurueda/dardo?style=flat&color=3f6bff" alt="Estrellas"></a>
+  <a href="../../docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-4%2C400%2B%20passing-2ea44f" alt="Más de 4.400 pruebas, todas en verde"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/manurueda/dardo?label=licence&color=555" alt="Licencia MIT"></a>
   <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
 
-https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
+<p align="center"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/es/howphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/es/howphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/how-dark.webp"><img src="../../assets/readme/es/how-light.webp" alt="Lo dices, mira y lo hace" width="720"></picture></p>
 
-Dardo te oye con un modelo de voz en tu propio Mac, y piensa con el plan de Claude o de ChatGPT que ya tienes, o con un modelo tuyo.
-
-Dardo empezó siendo [Freefall, de Walid Boulanouar](https://github.com/walidboulanouar/freefall), y es una reescritura independiente en Rust: un solo programa de 44 MB en lugar de una app en Swift con un programa en Python al lado. [En qué se diferencia](../../DIFFERENCES.md).
-
-<p align="center"><b><a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip">Descargar para Mac</a></b>, o <a href="#let-claude-install-it">deja que lo instale Claude</a>.</p>
-
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/how-dark.webp"><img src="../../assets/readme/es/how-light.webp" alt="Lo dices, mira y lo hace" width="830"></picture></p>
+<p align="center">Piensa con el plan de Claude o de ChatGPT que ya tienes, o con un modelo tuyo.</p>
 
 ## Qué le puedes decir
 
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/sayone-dark.webp"><img src="../../assets/readme/es/sayone-light.webp" alt="«Abre Notas» La abre al instante. «¿Cuándo como con Marta?» Mira en tu calendario y te lo dice. «Dile a Ana que el jueves a las dos me viene bien» Busca su correo y le contesta. «Busca un tren, ponlo en mi calendario y avisa a Marta» Hace una cosa detrás de otra y las va tachando de una lista." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/saytwo-dark.webp"><img src="../../assets/readme/es/saytwo-light.webp" alt="«Recuerda que uso Safari» Desde entonces lo tiene en cuenta. «Paga la factura del agua» Va allí, te dice lo que cuesta y espera a que digas «sí, confirma el pago». «Cada 10 minutos, mira si ha escrito Ana» Mira él solo, y te avisa cuando ha escrito. «Cancela» Para. Con Esc dos veces, también." width="410"></picture></p>
+
+<details>
+<summary>Más cosas que decirle, y lo que hace Dardo</summary>
+
 <table>
 <tr><th></th><th align="left">Tú dices</th><th align="left">Dardo</th></tr>
-<tr><td rowspan="4">⚡ <b>Al instante</b></td><td>«Abre Notas»</td><td>Abre Notas</td></tr>
+<tr><td rowspan="4">⚡ <b>Al instante</b></td><td>«Abre Notas»</td><td>La abre al instante</td></tr>
 <tr><td>«Baja»</td><td>Mueve la página</td></tr>
 <tr><td>«Dos»</td><td>Va a la segunda pestaña de tu terminal</td></tr>
 <tr><td>«Pulsa Guardar»</td><td>Pulsa el botón que se llama así</td></tr>
@@ -48,146 +63,90 @@ Dardo empezó siendo [Freefall, de Walid Boulanouar](https://github.com/walidbou
 <tr><td rowspan="2">📌 <b>Guardar</b></td><td>«Apunta comprar leche»</td><td>Lo apunta. Tu lista se queda en pequeño en una esquina de la pantalla</td></tr>
 <tr><td>«Recuerda que uso Safari»</td><td>Desde entonces lo tiene en cuenta</td></tr>
 <tr><td>💳 <b>Pagar</b></td><td>«Paga la factura del agua»</td><td>Va allí, te dice lo que cuesta y espera a que digas «sí, confirma el pago»</td></tr>
-<tr><td rowspan="2">✋ <b>Parar</b></td><td>«Cancela»</td><td>Para</td></tr>
+<tr><td rowspan="2">✋ <b>Parar</b></td><td>«Cancela»</td><td>Para. Con Esc dos veces, también</td></tr>
 <tr><td>Esc, dos veces</td><td>Lo para todo, en menos de 50 milisegundos</td></tr>
 </table>
 
+</details>
+
 Entiende 14 idiomas. «Abre Notas», «baja» y «pulsa Guardar» van al instante en todos ellos. [Todo lo que entiende](../../docs/REFERENCE.md#what-you-can-say) (en inglés).
 
-Hola:
+## Lo que te llevas
 
-Dos días. Eso es lo que me duraron los créditos cuando usé Skydive.
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/readme/es/list-dark.webp"><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/es/list-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/list-dark-moves.webp"><img src="../../assets/readme/es/list-light-moves.webp" alt="Pídele tres cosas. Hace las tres." width="830"></picture></p>
 
-Dardo no tiene créditos. Y puedes leer cada línea de su código antes de dejar que se acerque a tu ratón.
+<p align="center">Dile otra mientras trabaja y se añade a la lista. Si lo paras, con «sigue» lo retoma donde estaba.</p>
 
-Esto es lo que te llevas.
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/write-dark.webp"><img src="../../assets/readme/es/write-light.webp" alt="Tú hablas. Él escribe." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/mouse-dark.webp"><img src="../../assets/readme/es/mouse-light.webp" alt="Trabaja. El ratón es tuyo." width="410"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/pay-dark.webp"><img src="../../assets/readme/es/pay-light.webp" alt="No gasta ni un céntimo que no hayas mencionado." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/home-dark.webp"><img src="../../assets/readme/es/home-light.webp" alt="Tu voz se queda en tu Mac." width="410"></picture>
+</p>
 
+<details>
+<summary>Más: cómo cancelas, cómo señala, su panel y tus propios atajos</summary>
+<br>
 <div align="center">
 
-<picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/readme/es/list-dark.webp"><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/es/list-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/list-dark-moves.webp"><img src="../../assets/readme/es/list-light-moves.webp" alt="Pídele tres cosas. Hace las tres." width="830"></picture>
-
-Una barra arriba en la pantalla dice por cuál va, y con un clic ves la lista entera. Dile otra mientras trabaja y se añade a las demás. Si lo paras, con «sigue» lo retoma donde estaba.
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/write-dark.webp"><img src="../../assets/readme/es/write-light.webp" alt="Tú hablas. Él escribe." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/mouse-dark.webp"><img src="../../assets/readme/es/mouse-light.webp" alt="Trabaja. El ratón es tuyo." width="410"></picture>
-
-En cualquier app, donde tengas el cursor. Después di «envíalo».<br>Activa **Trabajar detrás de mis ventanas** y sigue con lo que estabas haciendo.
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/cancel-dark.webp"><img src="../../assets/readme/es/cancel-light.webp" alt="Tres segundos para cambiar de idea." width="830"></picture>
-
-Antes de enviar, borrar o cerrar algo que no has pedido, te avisa. Basta con decir «cancela». En los ajustes eliges: de uno a diez segundos, que te pregunte cada vez, o que no espere nada.
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/pay-dark.webp"><img src="../../assets/readme/es/pay-light.webp" alt="No gasta ni un céntimo que no hayas mencionado." width="830"></picture>
-
-Te dice lo que cuesta y a quién va, y espera. Solo paga si dices «sí, confirma el pago», porque un «sí» a secas podría ser para otra persona de la habitación. ¿Te sobra la pregunta? Activa **Pagar** en los ajustes, y lo que le hayas pedido comprar sale a los tres segundos. Si no sabe si un pago ha salido bien, pregunta antes de volver a pagar.
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/word-dark.webp"><img src="../../assets/readme/es/word-light.webp" alt="Basta una palabra." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/where-dark.webp"><img src="../../assets/readme/es/where-light.webp" alt="¿No lo encuentras? Te lo señala." width="410"></picture>
-
-Dile «cuando diga correo, abre mi correo». Desde entonces basta con «correo». Una palabra también puede valer por cinco cosas seguidas.<br>Pregúntale dónde está algo. Lo rodea con un círculo y no hace clic en nada.
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/home-dark.webp"><img src="../../assets/readme/es/home-light.webp" alt="Tu voz se queda en tu Mac." width="830"></picture>
-
-Un modelo en tu Mac la convierte en texto. A Claude le llegan las palabras, y una imagen de la pantalla cuando la necesita. En la app que tienes delante, los campos de contraseñas, tarjetas y códigos van tapados en negro.
-
-### El resto cabe en un panel pequeño
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Su panel: cómo está, con las teclas y el interruptor que lo silencian, lo último que le han pedido, el interruptor para trabajar detrás de las ventanas, los tokens de hoy, los ajustes y salir" width="460"></picture>
-
-Haz clic en la flecha de la barra de menús. Ves lo último que le has pedido, qué ha salido mal y cuánto ha gastado hoy. El interruptor de arriba lo silencia, y Control dos veces también. Lo que está haciendo sigue.
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/cancel-dark.webp"><img src="../../assets/readme/es/cancel-light.webp" alt="Tres segundos para cambiar de idea." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/where-dark.webp"><img src="../../assets/readme/es/where-light.webp" alt="¿No lo encuentras? Te lo señala." width="410"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/window-dark.webp"><img src="../../assets/readme/es/window-light.webp" alt="Su ventana, abierta en lo que le puedes decir: a la izquierda una lista de páginas, y a la derecha las frases, con lo que hace cada una y un botón para probarla" width="830"></picture>
 
 Se abre con **Ajustes**, en el panel. Ahí está lo que puedes decirle, y muchas frases tienen un botón para probarlas. También están tus palabras, tus atajos, lo que trajo cada versión y todo lo que le has pedido, paso a paso.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Su panel: cómo está, con las teclas y el interruptor que lo silencian, lo último que le han pedido, el interruptor para trabajar detrás de las ventanas, los tokens de hoy, los ajustes y salir" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/word-dark.webp"><img src="../../assets/readme/es/word-light.webp" alt="Basta una palabra." width="410"></picture>
+
+Haz clic en la flecha de la barra de menús. Ves lo último que le has pedido, qué ha salido mal y cuánto ha gastado hoy. El interruptor de arriba lo silencia, y Control dos veces también. Lo que está haciendo sigue.
+
 </div>
+</details>
 
 <a id="compare"></a>
 
 ## Dardo, Skydive y los demás
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/hours-dark.webp"><img src="../../assets/readme/es/hours-light.webp" alt="Cuántas horas a la semana te puede escuchar cada uno. Dardo: las 168. Skydive: 25 con el plan de 500 dólares al mes, 10 con el de 200 y 5 con el de 100" width="830"></picture></p>
+Dos días. Eso es lo que me duraron los créditos cuando usé Skydive. Dardo no tiene créditos.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/hours-dark.webp"><img src="../../assets/readme/es/hours-light.webp" alt="Cuántas horas a la semana te puede escuchar cada uno. Dardo: las 168. Skydive: 25 con el plan de 500 dólares al mes, 10 con el de 200 y 5 con el de 100" width="640"></picture></p>
 
 <table>
-<tr><th></th><th>Dardo</th><th>Skydive</th><th>Freefall</th><th>Opensky</th><th>DeskDive</th></tr>
-<tr><td>💸 Gratis</td><td align="center">✅</td><td align="center">❌<br>$100+</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
-<tr><td>🧠 Piensa con un plan que quizá ya tengas</td><td align="center">✅<br>Claude</td><td align="center">✅<br>ChatGPT Pro</td><td align="center">✅<br>ChatGPT</td><td align="center">✅<br>ChatGPT</td><td align="center">✅<br>Claude, ChatGPT</td></tr>
-<tr><td>🎙️ Tu voz no sale de tu ordenador</td><td align="center">✅</td><td align="center">❌</td><td align="center">🟡</td><td align="center">✅</td><td align="center">🟡</td></tr>
-<tr><td>👐 Sin mantener ninguna tecla</td><td align="center">✅</td><td align="center">✅</td><td align="center">🟡</td><td align="center">🟡</td><td align="center">🟡</td></tr>
-<tr><td>🖱️ Sigues usando el ratón mientras trabaja</td><td align="center">✅</td><td align="center">🟡</td><td align="center">✅</td><td align="center">✅</td><td align="center">❌</td></tr>
-<tr><td>🖼️ Envía imágenes, no un vídeo en directo</td><td align="center">✅</td><td align="center">❌</td><td align="center">🟡</td><td align="center">✅</td><td align="center">✅</td></tr>
-<tr><td>🍎 Revisado por Apple</td><td align="center">✅</td><td align="center">✅</td><td align="center">❌</td><td align="center">✅</td><td align="center">❌</td></tr>
-<tr><td>🔓 Código abierto</td><td align="center">✅</td><td align="center">❌</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
-<tr><td>🇪🇺 Disponible en Europa</td><td align="center">✅</td><td align="center">🟡</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
-<tr><td>⌨️ También puedes escribirle</td><td align="center">❌</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
-<tr><td>🪟 Windows</td><td align="center">🟡</td><td align="center">✅</td><td align="center">🟡</td><td align="center">✅</td><td align="center">✅</td></tr>
-<tr><td>🎮 Sirve para juegos y vídeos</td><td align="center">❌</td><td align="center">✅</td><td align="center">🟡</td><td align="center">🟡</td><td align="center">🟡</td></tr>
+<tr><th width="226"></th><th><img src="../../assets/readme/dardo.svg" alt="" width="18"> Dardo</th><th>Skydive</th><th>Freefall</th><th>Opensky</th><th>DeskDive</th></tr>
+<tr><td>Precio</td><td align="center"><b>Gratis</b></td><td align="center">desde 100&nbsp;$/mes</td><td align="center">Gratis</td><td align="center">Gratis</td><td align="center">Gratis</td></tr>
+<tr><td>Piensa con</td><td align="center"><b>Claude, ChatGPT</b></td><td align="center">ChatGPT Pro</td><td align="center">ChatGPT</td><td align="center">ChatGPT</td><td align="center">Claude, ChatGPT</td></tr>
+<tr><td>Tu voz queda contigo</td><td align="center"><img src="../../assets/readme/ours.svg" alt="sí" width="20"></td><td align="center"><img src="../../assets/readme/no.svg" alt="no" width="20"></td><td align="center">en parte</td><td align="center"><img src="../../assets/readme/yes.svg" alt="sí" width="20"></td><td align="center">en parte</td></tr>
+<tr><td>Sin mantener una tecla</td><td align="center"><img src="../../assets/readme/ours.svg" alt="sí" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="sí" width="20"></td><td align="center">en parte</td><td align="center"><img src="../../assets/readme/yes.svg" alt="sí" width="20"></td><td align="center">en parte</td></tr>
+<tr><td>Sigues con tu ratón</td><td align="center"><img src="../../assets/readme/ours.svg" alt="sí" width="20"></td><td align="center">en parte</td><td align="center"><img src="../../assets/readme/yes.svg" alt="sí" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="sí" width="20"></td><td align="center"><img src="../../assets/readme/no.svg" alt="no" width="20"></td></tr>
+<tr><td>Código abierto</td><td align="center"><img src="../../assets/readme/ours.svg" alt="sí" width="20"></td><td align="center"><img src="../../assets/readme/no.svg" alt="no" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="sí" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="sí" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="sí" width="20"></td></tr>
+<tr><td>Funciona en Europa</td><td align="center"><img src="../../assets/readme/ours.svg" alt="sí" width="20"></td><td align="center">en parte</td><td align="center"><img src="../../assets/readme/yes.svg" alt="sí" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="sí" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="sí" width="20"></td></tr>
+<tr><td>Le puedes escribir</td><td align="center"><img src="../../assets/readme/no.svg" alt="no" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="sí" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="sí" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="sí" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="sí" width="20"></td></tr>
+<tr><td>Windows</td><td align="center">en parte</td><td align="center"><img src="../../assets/readme/yes.svg" alt="sí" width="20"></td><td align="center">en parte</td><td align="center"><img src="../../assets/readme/yes.svg" alt="sí" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="sí" width="20"></td></tr>
+<tr><td>Juegos y vídeos</td><td align="center"><img src="../../assets/readme/no.svg" alt="no" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="sí" width="20"></td><td align="center">en parte</td><td align="center">en parte</td><td align="center">en parte</td></tr>
 </table>
 
-✅ sí &nbsp; 🟡 en parte, o si lo configuras tú &nbsp; ❌ no
+<sub>En parte: solo algo de ello, o solo si lo configuras tú.</sub>
 
 **Elige Skydive** si lo quieres para juegos y vídeos.
 
 **Elige Dardo** si quieres hablar con tu Mac todo el día sin mirar un contador, o si tu voz tiene que quedarse en casa.
 
-<sub>Lo que le pides a Dardo cuenta para los límites de tu plan de Claude. Escuchar no cuenta. Los datos salen de las páginas de cada proyecto, tal como estaban el 24 de diciembre de 2026: <a href="https://openai.com/index/meet-skydive/">Skydive</a> y <a href="https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac">su ayuda</a>, <a href="https://github.com/walidboulanouar/freefall">Freefall</a> 0.3.1, <a href="https://github.com/saadkamal/opensky">Opensky</a> 0.9.12 y <a href="https://github.com/lymvista/DeskDive">DeskDive</a> 0.4.2.</sub>
-
-## Qué lleva dentro
-
-| | |
-|---|---|
-| 🎙️ **Oye** | Cohere Transcribe Nano, en tu Mac. Una frase le lleva 58 ms |
-| 🧠 **Piensa** | Claude Sonnet 5.6, a través de tu propio Claude Code. Escribe el camino entero de una vez, una línea por paso |
-| 👀 **Ve** | Una imagen de la pantalla, y lo que macOS dice que hay en ella |
-| 🖱️ **Actúa** | Clics y teclas de verdad. Un clic tarda 2 ms |
-| 🔁 **Comprueba** | Un paso cuenta como hecho cuando la app lo muestra: el texto está en su campo, la pestaña se ha cerrado |
-| 🦀 **Es** | Un programa en Rust, de 44 MB. Sin servidor, sin cuenta y sin puertos abiertos |
-
-[ARCHITECTURE.md](../../ARCHITECTURE.md) (en inglés) sigue una petición por todo ese camino, milisegundo a milisegundo.
+<sub>Lo que le pides a Dardo cuenta para los límites de tu plan de Claude. Escuchar no cuenta. Los datos salen de las páginas de cada proyecto, tal como estaban el 27 de diciembre de 2026: <a href="https://openai.com/index/meet-skydive/">Skydive</a> y <a href="https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac">su ayuda</a>, <a href="https://github.com/walidboulanouar/freefall">Freefall</a> 0.3.2, <a href="https://github.com/saadkamal/opensky">Opensky</a> 0.9.18 y <a href="https://github.com/lymvista/DeskDive">DeskDive</a> 0.5.2.</sub>
 
 ## ¿Es rápido?
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/speed-dark.webp"><img src="../../assets/readme/es/speed-light.webp" alt="Dardo al lado del código en Python del que salió. Primera acción de una tarea escrita: 0,97 segundos frente a 1,32. Primera acción de una tarea hablada: 1,9 frente a 1,8. Empieza a escuchar: 22 milisegundos frente a 119. Tareas habladas bien hechas: 27 de 30 frente a 25. Preguntas en 24 tareas: 8 frente a 28. Memoria con el modelo de voz: 597 megabytes frente a 648" width="830"></picture></p>
+Desde tu última palabra hasta que dice que está hecho. En páginas nuestras: nadie recibió nada, y no se pagó nada.
 
-«Abre Notas», «baja» y otras cosas pequeñas no necesitan a Claude: pasan en menos de medio segundo desde tu última palabra. Para lo demás Claude tiene que pensar, y eso es lo que enseña la gráfica.
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/jobs-dark.webp"><img src="../../assets/readme/es/jobs-light.webp" alt="Cuánto tardan los encargos, desde la última palabra hasta que Dardo dice que está hecho. Baja: 0,4 segundos. Dile a Ana que llego diez minutos tarde: 1,5. Resuélveme este sudoku: 9,3. Compra el descafeinado más barato, una bolsa, y págalo: 12,1. Escribe a los cuatro creadores de aquí que hablan de IA: 14,6" width="640"></picture></p>
 
-Las barras grises son el código en Python de Freefall del que salió Dardo, con el mismo Claude y las mismas tareas. [BENCHMARKS.md](../../BENCHMARKS.md) (en inglés) cuenta cómo se midió, y qué no se ha medido.
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/race-dark.webp"><img src="../../assets/readme/es/race-light.webp" alt="De 42 órdenes pequeñas, a Dardo le salieron bien 42, y a Glide 20" width="640"></picture></p>
 
-### ¿Y un encargo entero?
+[Glide](https://github.com/wrong-nebula/glide) es otro agente abierto para el Mac. Los dos recibieron las mismas 14 órdenes pequeñas, tres veces cada una. Donde Glide no necesita un modelo es más rápido: 0,03 segundos por un clic, y Dardo tarda 0,3. Lo hemos medido nosotros, y [BENCHMARKS.md](../../BENCHMARKS.md) (en inglés) cuenta cómo.
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/jobs-dark.webp"><img src="../../assets/readme/es/jobs-light.webp" alt="Cuánto tardan encargos enteros, desde la última palabra hasta que Dardo dice que está hecho. Baja: 0,4 segundos. Dile a Ana que llego diez minutos tarde: 1,5. ¿Dónde cambio aquí la dirección?: 1,5. Mete en el carrito el más barato que llegue mañana: 1,7. Resuélveme este sudoku: 9,3. Pon en el calendario la reunión que dice Laura: 11,5. Compra el descafeinado más barato, una bolsa, y págalo: 12,1. Escribe a los cuatro creadores de aquí que hablan de IA: 14,6" width="830"></picture></p>
+## Sus límites
 
-Desde tu última palabra hasta que dice que está hecho. Pagó como lo hace con **Pagar** activado: ahí dentro están los tres segundos en los que aún puedes decir «cancela». También hay cuatro mensajes, cada uno sobre lo que esa persona había publicado. Las dijo una voz de ordenador, en inglés y en páginas nuestras, así que nadie recibió nada y no se pagó nada.
-
-### ¿Y al lado de otro?
-
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/race-dark.webp"><img src="../../assets/readme/es/race-light.webp" alt="Dardo y Glide con las mismas 14 órdenes pequeñas en el mismo Mac, tres veces cada una. Bien hechas: Dardo 42 de 42, Glide 20 de 42. En una ventana del Mac, Glide es más rápido en lo que sabe hacer, 0,03 segundos por un clic frente a 0,3 de Dardo. En una página web solo le salieron siempre el desplazamiento y el texto" width="830"></picture></p>
-
-[Glide](https://github.com/wrong-nebula/glide) es otro agente abierto para el Mac. Los dos recibieron las mismas 14 órdenes pequeñas en el mismo Mac, tres veces cada una. Un punto lleno es un intento que salió bien, y el número es lo que tardó.
-
-Donde Glide no necesita un modelo es más rápido que Dardo: 0,03 segundos por un clic, y Dardo tarda 0,3. Lo que sí necesita uno se lo deja al modelo pequeño del Mac, y ese casi siempre se perdió. En Chrome, dos de sus tres clics en un botón no llegaron, y dijo que lo había pulsado. Dardo mira la página para ver si ha funcionado.
-
-Las órdenes llegaron escritas, en inglés, así que el tiempo de oírlas no cuenta aquí. Glide corría tal como viene. También se le puede dar un modelo más grande, y eso aún no lo hemos medido. Lo medimos nosotros el 24 de diciembre de 2026, y [BENCHMARKS.md](../../BENCHMARKS.md) (en inglés) cuenta cómo.
-
-## Y ahora, lo malo
-
-**Se equivoca, y se equivoca con tu ratón.** En nuestra propia prueba hizo bien 27 de 30 tareas habladas. Las otras tres, no.
+**Se equivoca, y se equivoca con tu ratón.** En nuestra propia prueba hizo bien 27 de 30 tareas habladas.
 
 **Necesita un plan de pago de Claude.** Lo que le pides cuenta para los límites de ese plan. [Otros modelos](#models) también funcionan, con menos de lo que has visto arriba.
 
-**Solo le puedes hablar.** No hay dónde escribirle.
-
-## Qué hacer ahora
-
-1. [Descarga Dardo](https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip) y arrástralo a Aplicaciones.
-2. Ábrelo y haz clic en **Permitir**. macOS te pregunta si puede oírte, hacer clic y escribir por ti, y ver tu pantalla.
-3. Espera a que lleguen sus oídos, un modelo de voz de 481 MB. Después di «abre Notas».
-
-Si no te gusta, haz clic en **Salir** en su panel y arrastra Dardo a la papelera. [Una línea en la Terminal](#remove-it) borra el resto.
-
-Manu
-
-P. D.: Aprende a frenar antes que nada. Deja la taza y pulsa Esc dos veces. Lo que Dardo esté haciendo se para en menos de 50 milisegundos. Nadie debería prestar su ratón sin saber eso.
-
----
+**Solo le puedes hablar.** No hay dónde escribirle. En Windows y Linux es al revés.
 
 <a id="install"></a>
 
@@ -195,7 +154,17 @@ P. D.: Aprende a frenar antes que nada. Deja la taza y pulsa Esc dos veces. Lo q
 
 Necesitas un Mac con Apple silicon, macOS 14 o posterior y un plan de pago de Claude: Pro o superior.
 
-- **La primera vez que lo abres,** macOS dice que viene de internet y que Apple no ha encontrado nada malo en él. Haz clic en **Abrir**.
+1. [Descarga Dardo](https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip) y arrástralo a Aplicaciones.
+2. Ábrelo y haz clic en **Permitir**. macOS te pregunta si puede oírte, hacer clic y escribir por ti, y ver tu pantalla.
+3. Espera a que lleguen sus oídos, un modelo de voz de 481 MB. Después di «abre Notas».
+4. Aprende a frenar: pulsa Esc dos veces. Lo que Dardo esté haciendo se para en menos de 50 milisegundos.
+
+En Windows o Linux, [estos cinco pasos](../../docs/preview.md) (en inglés) lo abren en una terminal.
+
+<details>
+<summary>La primera vez que lo abres</summary>
+
+- macOS dice que viene de internet y que Apple no ha encontrado nada malo en él. Haz clic en **Abrir**.
 - **Cuando macOS te ofrezca «Salir y volver a abrir»,** acéptalo. Dardo vuelve solo.
 - **¿Aún no tienes Claude Code?** La primera página lo trae de Anthropic, y tú inicias sesión en tu plan desde el navegador.
 - **En macOS 27.3 o posterior,** cuando pida permiso para hacer clic y escribir, elige la opción que en inglés se llama **Override System Protections**. Con **Choose Apps**, lo que Dardo escribe puede perderse.
@@ -206,60 +175,19 @@ A partir de ahí se actualiza solo. Si algo no funciona, esto dice qué falta:
 /Applications/Dardo.app/Contents/MacOS/Dardo doctor
 ```
 
-<a id="let-claude-install-it"></a>
-
-### Deja que lo instale Claude
-
-Pega esto en Claude Code, o en cualquier agente que tenga una terminal en tu Mac:
-
-```text
-Install Dardo on this Mac. Follow the "Steps for an agent" in
-https://raw.githubusercontent.com/manurueda/dardo/main/README.md
-and tell me what only I can do.
-```
+</details>
 
 <details>
-<summary>Lo que lee el agente (en inglés)</summary>
+<summary>Steps for an agent</summary>
 
-#### Steps for an agent
-
-Go through them in order, and stop where one fails.
-
-1. **See that the Mac fits.** `uname -m` says `arm64`, and
-   `sw_vers -productVersion` says 14 or later. If `/Applications/Dardo.app` is
-   there already, go on with step 4: it keeps itself up to date.
-2. **Get it, and check who signed it.** Go on only if the last line is
-   `signed by its author, checked by Apple`.
-
-   ```sh
-   dir=$(mktemp -d)
-   curl -fsSL -o "$dir/Dardo.zip" https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip
-   ditto -x -k "$dir/Dardo.zip" "$dir"
-   codesign --verify --strict -R='identifier "io.github.manurueda.dardo" and anchor apple generic and certificate leaf[subject.OU] = E7DSAREY76 and notarized' "$dir/Dardo.app" && echo "signed by its author, checked by Apple"
-   ```
-
-3. **Put it in its place.** `mv "$dir/Dardo.app" /Applications/`
-4. **See that Claude Code is there.** `claude auth status` says whether somebody
-   is signed in. Without Claude Code, install it with
-   `curl -fsSL https://claude.ai/install.sh | bash`. If nobody is signed in, ask the
-   user to run `claude auth login`: only they can sign in, in their browser.
-5. **Open it.** `open /Applications/Dardo.app`
-6. **Tell the user what is theirs to do.** On the first page they click **Allow**,
-   and say yes each time macOS asks: Microphone, Accessibility, and Screen &
-   System Audio Recording. Since macOS 27.3 Accessibility is called System & App
-   Protection Override, and there they choose **Override System Protections**. When
-   macOS offers **Quit & Reopen**, they take it. Never try to give these permissions
-   for them.
-7. **Check it.** `/Applications/Dardo.app/Contents/MacOS/Dardo doctor` says
-   what is ready and what is missing.
-
-When it is ready, the user says "open Notes", and Notes opens.
+They are in [docs/install.md](https://raw.githubusercontent.com/manurueda/dardo/main/docs/install.md).
 
 </details>
 
 <a id="remove-it"></a>
 
-### Quitarlo
+<details>
+<summary>Quitarlo</summary>
 
 1. Si activaste **Abrir al iniciar sesión** en sus ajustes, desactívalo.
 2. Haz clic en **Salir** en su panel y arrastra Dardo de Aplicaciones a la papelera.
@@ -271,6 +199,8 @@ rm -rf ~/Library/Application\ Support/Dardo ~/.dardo ~/.config/dardo
 ```
 
 Si añadiste Dardo a Claude Code, `claude mcp remove dardo --scope user` lo quita. Claude Code se queda, también si lo instaló Dardo. Anthropic explica [cómo quitarlo](https://code.claude.com/docs/en/setup#uninstall-claude-code).
+
+</details>
 
 <a id="models"></a>
 
@@ -306,31 +236,92 @@ De los modelos abiertos de Ollama, Dardo prefiere `qwen3-vl:4b-instruct`. Nadie 
 
 </details>
 
+<details>
+<summary>Qué lleva dentro</summary>
+
+| | |
+|---|---|
+| 🎙️ **Oye** | Cohere Transcribe Nano, en tu Mac. Una frase le lleva 58 ms |
+| 🧠 **Piensa** | Claude Sonnet 5.6, a través de tu propio Claude Code. Escribe el camino entero de una vez, una línea por paso |
+| 👀 **Ve** | Una imagen de la pantalla, y lo que macOS dice que hay en ella |
+| 🖱️ **Actúa** | Clics y teclas de verdad. Un clic tarda 2 ms |
+| 🔁 **Comprueba** | Un paso cuenta como hecho cuando la app lo muestra: el texto está en su campo, la pestaña se ha cerrado |
+| 🦀 **Es** | Un programa en Rust, de 44 MB. Sin servidor, sin cuenta y sin puertos abiertos |
+
+[ARCHITECTURE.md](../../ARCHITECTURE.md) (en inglés) sigue una petición por todo ese camino, milisegundo a milisegundo.
+
+</details>
+
 <a id="questions"></a>
 
 ## Preguntas
 
-**¿Es una copia de Skydive o de Freefall?** De Skydive no: es [una alternativa](#compare). De Freefall tiene lo que hace, cómo dibuja y la mayoría de sus reglas de seguridad. El programa está escrito de nuevo, en Rust. [DIFFERENCES.md](../../DIFFERENCES.md) (en inglés) cuenta qué hay de nuevo.
+<details>
+<summary><b>¿Es una copia de Skydive o de Freefall?</b></summary>
 
-**¿Me cuesta algo aparte de mi plan de Claude?** No. Tampoco hay que crear ninguna cuenta.
+De Skydive no: es [una alternativa](#compare). De Freefall tiene lo que hace, cómo dibuja y la mayoría de sus reglas de seguridad. El programa está escrito de nuevo, en Rust. [DIFFERENCES.md](../../DIFFERENCES.md) (en inglés) cuenta qué hay de nuevo.
 
-**¿Puedo usar mi plan de Claude así?** Dardo arranca en tu Mac el programa `claude`, tal como lo hizo Anthropic, y nunca ve tu sesión. Dónde se puede usar un plan lo dice Anthropic, y [esta es su página](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use).
+</details>
+<details>
+<summary><b>¿Me cuesta algo aparte de mi plan de Claude?</b></summary>
 
-**¿Es mejor que el control del ordenador de Claude Code?** Está hecho para hablarle, y hace clic y escribe también en navegadores y terminales. Para archivos y código, Claude Code es mejor. Nadie ha cronometrado el uno contra el otro.
+No. Tampoco hay que crear ninguna cuenta.
 
-**¿Puedo escribirle?** En la app no. Desde Claude Code sí: activa **Dejar que otros programas usen Dardo** en los ajustes y escribe «pídele a Dardo que abra el presupuesto y me diga el total».
+</details>
+<details>
+<summary><b>¿Puedo usar mi plan de Claude así?</b></summary>
 
-**¿Tengo que mantener una tecla mientras hablo?** Con Claude no: escucha hasta que lo silencias.
+Dardo arranca en tu Mac el programa `claude`, tal como lo hizo Anthropic, y nunca ve tu sesión. Dónde se puede usar un plan lo dice Anthropic, y [esta es su página](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use).
 
-**¿Escucha a todos los que están en la habitación?** Sí. No distingue tu voz de otra. Siléncialo cuando hablen otros: pulsa Control dos veces. Acaba lo que está haciendo, y si vuelves antes de media hora todavía sabe de qué hablabais.
+</details>
+<details>
+<summary><b>¿Es mejor que el control del ordenador de Claude Code?</b></summary>
 
-**¿Qué idiomas entiende?** Catorce: español, inglés, francés, alemán, italiano, portugués, neerlandés, polaco, griego, árabe, vietnamita, chino, japonés y coreano. Las órdenes cortas, «sí», «no» y «para» no necesitan a Claude en ninguno de ellos. Yo le hablo en español y en inglés todo el día. Los otros doce solo han oído [las voces de un ordenador](../../BENCHMARKS.md#short-orders-in-other-languages) (la página está en inglés), así que cuéntame qué tal va con la tuya. Sus ventanas están en 50 idiomas: como tu Mac, o como elijas en los ajustes.
+Está hecho para hablarle, y hace clic y escribe también en navegadores y terminales. Para archivos y código, Claude Code es mejor. Nadie ha cronometrado el uno contra el otro.
 
-**¿Se acuerda de mí?** De lo que le pidas: «recuerda que mi terminal es Ghostty». «¿Qué recuerdas de mí?» te lo dice todo, y «olvídalo todo» lo borra. Está en un archivo de tu Mac, y Claude lo lee junto con lo que dices. No da permiso para nada: para pagar te sigue esperando.
+</details>
+<details>
+<summary><b>¿Puedo escribirle?</b></summary>
 
-**¿Por qué me sigue una segunda flecha junto al puntero?** Es Dardo. Su luz dice si te está oyendo. Para esconderla hasta que tenga algo que decir, desactiva **Mostrar la flecha junto al ratón** en los ajustes.
+En la app no. Desde Claude Code sí: activa **Dejar que otros programas usen Dardo** en los ajustes y escribe «pídele a Dardo que abra el presupuesto y me diga el total».
 
-**¿Hay uno para Windows o Linux?** Hay una primera versión de prueba para los dos, en un terminal: le escribes, y todavía no tiene voz. Nadie nos ha contado todavía qué tal va en su propio ordenador. [Puedes estrenarla tú](../../docs/preview.md) (en inglés).
+</details>
+<details>
+<summary><b>¿Tengo que mantener una tecla mientras hablo?</b></summary>
+
+Con Claude no: escucha hasta que lo silencias.
+
+</details>
+<details>
+<summary><b>¿Escucha a todos los que están en la habitación?</b></summary>
+
+Sí. No distingue tu voz de otra. Siléncialo cuando hablen otros: pulsa Control dos veces. Acaba lo que está haciendo, y si vuelves antes de media hora todavía sabe de qué hablabais.
+
+</details>
+<details>
+<summary><b>¿Qué idiomas entiende?</b></summary>
+
+Catorce: español, inglés, francés, alemán, italiano, portugués, neerlandés, polaco, griego, árabe, vietnamita, chino, japonés y coreano. Las órdenes cortas, «sí», «no» y «para» no necesitan a Claude en ninguno de ellos. Yo le hablo en español y en inglés todo el día. Los otros doce solo han oído [las voces de un ordenador](../../BENCHMARKS.md#short-orders-in-other-languages) (la página está en inglés), así que cuéntame qué tal va con la tuya. Sus ventanas están en 50 idiomas: como tu Mac, o como elijas en los ajustes.
+
+</details>
+<details>
+<summary><b>¿Se acuerda de mí?</b></summary>
+
+De lo que le pidas: «recuerda que mi terminal es Ghostty». «¿Qué recuerdas de mí?» te lo dice todo, y «olvídalo todo» lo borra. Está en un archivo de tu Mac, y Claude lo lee junto con lo que dices. No da permiso para nada: para pagar te sigue esperando.
+
+</details>
+<details>
+<summary><b>¿Por qué me sigue una segunda flecha junto al puntero?</b></summary>
+
+Es Dardo. Su luz dice si te está oyendo. Para esconderla hasta que tenga algo que decir, desactiva **Mostrar la flecha junto al ratón** en los ajustes.
+
+</details>
+<details>
+<summary><b>¿Hay uno para Windows o Linux?</b></summary>
+
+Hay una primera versión de prueba para los dos, en un terminal: le escribes, y todavía no tiene voz. Nadie nos ha contado todavía qué tal va en su propio ordenador. [Puedes estrenarla tú](../../docs/preview.md) (en inglés).
+
+</details>
 
 <a id="privacy"></a>
 
@@ -354,11 +345,17 @@ Un texto en la pantalla puede engañar al agente que lo lee. No dejes a Dardo so
 - Lo que no has mencionado lo anuncia, y espera tres segundos. Di «cancela», haz clic en esa palabra o pulsa Esc.
 - **El dinero** espera a tu «sí, confirma el pago», todo lo que tardes en encontrar la tarjeta.
 - **Los mensajes a tres personas o más** esperan un solo sí para todos, salvo que las hayas nombrado tú a todas. «A Teo no» cuenta en cualquier momento.
+- Se para si tocas el ratón o el teclado, salvo que trabaje detrás de tus ventanas.
+
+<details>
+<summary>Lo que te deja a ti, y lo que nunca hace</summary>
+
 - **«No soy un robot»** lo marcas tú. Dardo te enseña la casilla, te espera y sigue.
 - Tres interruptores dicen qué puede hacer sin preguntarte: **Enviar mensajes** está activado, y **Pagar** y **Escribir contraseñas**, no.
-- Se para si tocas el ratón o el teclado, salvo que trabaje detrás de tus ventanas.
 - Al final vuelve a mirar la pantalla. Si no ve que haya funcionado, lo dice.
 - Nunca bloquea el Mac, ni cierra tu sesión, ni fuerza a una app a cerrarse.
+
+</details>
 
 [Qué espera a que digas que sí](../../docs/REFERENCE.md#what-waits-for-your-yes) está en la referencia, y [SECURITY.md](../../SECURITY.md) dice cómo avisar si encuentras la forma de saltarse estas comprobaciones (los dos en inglés).
 
@@ -382,13 +379,15 @@ Si algo no funciona, mejor una [incidencia](https://github.com/manurueda/dardo/i
 
 [MIT](../../LICENSE), como el original.
 
-## Para quien lee hasta el final
+<a id="stars"></a>
+
+## Sus estrellas
 
 El 22 de diciembre nadie conocía Dardo. Esta línea es lo que vino después. El escalón grande es el día en Hacker News.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/stars-dark.png">
-    <img src="../../assets/stars-light.png" alt="Las estrellas de Dardo en GitHub, hora a hora. La línea está a cero casi todo el 23 de diciembre, después sube deprisa y llega a 165 el 25 de diciembre" width="830">
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/stars-dark.svg">
+    <img src="../../assets/stars-light.svg" alt="Las estrellas de Dardo en GitHub, hora a hora: ninguna el 2026-12-22, y 192 el 2026-12-27" width="830">
   </picture>
 </p>

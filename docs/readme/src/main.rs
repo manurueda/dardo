@@ -1,15 +1,17 @@
 //! Puts the README together: one page, and a file of texts for each language.
 //!
-//! `cargo run -p dardo-readme` writes `README.md`, and `README.LANGUAGE.md`
-//! beside the texts. `cargo run -p dardo-readme -- words es` says the words of
-//! one language as the pictures read them.
+//! `cargo run -p dardo-readme` writes `README.md`, `README.LANGUAGE.md` beside
+//! the texts, and the chart of the stars. `cargo run -p dardo-readme -- words es`
+//! says the words of one language as the pictures read them.
 
 mod page;
+mod stars;
 mod texts;
 
 use std::path::{Path, PathBuf};
 use std::{env, fs, io};
 
+use stars::Stars;
 use texts::Texts;
 
 /// The languages, in the order of the links at the top.
@@ -34,8 +36,9 @@ fn read(language: &str) -> Result<Texts, String> {
 }
 
 /// Every page as it has to be, with its place.
-fn pages() -> Result<Vec<(String, String)>, String> {
+fn pages(stars: &Stars) -> Result<Vec<(String, String)>, String> {
     let template = include_str!("../page.md");
+    let (many, day) = (stars.all().to_string(), stars.until());
     let languages: Vec<(&str, Texts)> = LANGUAGES
         .iter()
         .map(|language| Ok((*language, read(language)?)))
@@ -44,13 +47,29 @@ fn pages() -> Result<Vec<(String, String)>, String> {
         .iter()
         .map(|(language, texts)| {
             let page = page::fill(template, language, texts, &languages);
-            Ok((place(language), page.map_err(|why| format!("{language}: {why}"))?))
+            let page = page.map_err(|why| format!("{language}: {why}"))?;
+            Ok((place(language), page.replace("{stars}", &many).replace("{day}", &day)))
         })
         .collect()
 }
 
+fn stars() -> Result<Stars, String> {
+    let file = root().join("docs/readme/stars.txt");
+    let written = fs::read_to_string(&file).map_err(|why| format!("{}: {why}", file.display()))?;
+    Stars::read(&written)
+}
+
+/// Every file as it has to be, with its place: the pages, and the chart in both looks.
+fn files() -> Result<Vec<(String, String)>, String> {
+    let stars = stars()?;
+    let mut files = pages(&stars)?;
+    files.push(("assets/stars-light.svg".into(), stars.draw(false)));
+    files.push(("assets/stars-dark.svg".into(), stars.draw(true)));
+    Ok(files)
+}
+
 fn write() -> Result<(), String> {
-    for (place, page) in pages()? {
+    for (place, page) in files()? {
         fs::write(root().join(&place), page).map_err(|why: io::Error| format!("{place}: {why}"))?;
     }
     Ok(())
@@ -73,8 +92,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_pages_are_as_the_texts_say() {
-        for (place, page) in pages().unwrap() {
+    fn the_files_are_as_the_texts_and_the_stars_say() {
+        for (place, page) in files().unwrap() {
             let written = fs::read_to_string(root().join(&place)).unwrap_or_default();
             assert!(written == page, "{place} is old: cargo run -p dardo-readme");
         }
@@ -82,7 +101,7 @@ mod tests {
 
     #[test]
     fn every_picture_is_there() {
-        for (place, page) in pages().unwrap() {
+        for (place, page) in pages(&stars().unwrap()).unwrap() {
             let beside = root().join(&place);
             // GitHub keeps the film at the top: its address is no file of ours.
             let named = page.split(['"', '\n']).filter(|part| part.contains("assets/"));

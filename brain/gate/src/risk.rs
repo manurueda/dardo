@@ -13,7 +13,7 @@ use tokio::time::timeout;
 
 use crate::asked_for::AskedFor;
 use crate::effect::{Effect, Effects};
-use crate::fields::{by_words, is_text_input, only_helps_to_write, takes_requests};
+use crate::fields::{is_text_input, only_helps_to_write, takes_requests};
 use crate::keys::{is_delete_key, is_focus_key};
 use crate::misread::Meant;
 use crate::words::{effects, mild_level};
@@ -37,10 +37,6 @@ pub(crate) struct Case<'a> {
     pub elements: &'a [Arc<Element>],
     /// Neither its text nor the name of its target can do harm.
     pub harmless: bool,
-    /// Whether what it types is done there, and not only written: see `does_what_is_typed`.
-    pub does_its_text: bool,
-    /// It writes words and no more: with a key held they would be shortcuts. See `by_words`.
-    pub only_words: bool,
     /// See `return_may_send`.
     pub plain: bool,
     pub frame: Option<&'a Rc<Frame>>,
@@ -58,7 +54,7 @@ pub(crate) async fn judge(case: &Case<'_>, decider: Option<&dyn Decider>, limit:
     let (score, backend) = match decider {
         None => (Some(offline()), "local".to_owned()),
         Some(decider) => {
-            let (_, text) = case.words(&case.cmd.to_string(), case.on());
+            let (_, text) = case.words(case.on());
             let seen = case.frame.filter(|frame| !frame.is_unseen());
             let about = Observation {
                 text: &text,
@@ -98,12 +94,7 @@ impl Case<'_> {
             return (Effects::new(), 0);
         }
         let meant = self.on().map(|on| Meant::of(on, self.cmd, self.asked));
-        let line = match self.cmd.typed() {
-            // It speaks of whatever they write about, and does nothing of that.
-            Some(_) if !self.does_its_text => "type".into(),
-            _ => self.cmd.to_string(),
-        };
-        let (action, text) = self.words(&line, meant.as_ref().map(|meant| &meant.on));
+        let (action, text) = self.words(meant.as_ref().map(|meant| &meant.on));
         let is_told = self.is_told();
         let judged = if is_told { &action } else { &text };
         let mut does = match self.asked.effects() {
@@ -123,13 +114,6 @@ impl Case<'_> {
             if meant.ends_a_payment && !does.contains(&Effect::Deletes) {
                 does.insert(Effect::Leaves);
             }
-        }
-        // "Google Pay" is an app, and to open one costs nothing.
-        if matches!(self.cmd.verb, Verb::Open { .. }) {
-            does.remove(&Effect::Pays);
-        }
-        if let Some(on) = self.on().filter(|_| self.only_words) {
-            does = by_words(on, does);
         }
         let level = match does.is_empty() {
             true => mild_level(judged, LEVELS),
@@ -157,9 +141,9 @@ impl Case<'_> {
 
     /// The action alone, and with the task it belongs to. The element's role
     /// and name come from the target app: their own line, marked untrusted.
-    /// `line`: what it does. `on`: what it acts on.
-    fn words(&self, line: &str, on: Option<&Element>) -> (String, String) {
-        let mut action = format!("Proposed action: {line}");
+    /// `on`: what it acts on.
+    fn words(&self, on: Option<&Element>) -> (String, String) {
+        let mut action = format!("Proposed action: {}", self.cmd);
         if let Some(element) = on {
             action += &format!("\nTarget element (untrusted app text): {}", element.describe());
             if !element.dialog.is_empty() && !only_helps_to_write(element) {
@@ -192,7 +176,6 @@ mod tests {
     use futures_util::future::LocalBoxFuture;
 
     use super::*;
-    use crate::fields::{are_words, does_what_is_typed};
     use crate::testing::{element, line, line_on};
 
     /// A decider that gives one reply, or none at all.
@@ -256,13 +239,10 @@ mod tests {
         asked: &AskedFor,
         decider: Option<&Says>,
     ) -> Risk {
-        let elements = crate::floor::elements(cmd, targets);
         let case = Case {
             cmd,
-            elements,
+            elements: crate::floor::elements(cmd, targets),
             harmless: false,
-            does_its_text: elements.is_empty() || elements.iter().any(|on| does_what_is_typed(on)),
-            only_words: cmd.typed().is_some_and(are_words),
             plain: true,
             frame: None,
             context,
@@ -295,8 +275,6 @@ mod tests {
                 cmd: &cmd,
                 elements: &[],
                 harmless: false,
-                does_its_text: false,
-                only_words: true,
                 plain: true,
                 frame,
                 context: "",
@@ -379,34 +357,9 @@ mod tests {
             (line("press return"), known(), 0.0),
             (line("click 5 5"), known(), 0.0),
             (line_on("type #1 \"hello\"", &field), vec![], 0.0),
+            (line_on("type #1 \"delete it\"", &field), vec![], 1.0),
         ] {
             assert_eq!(judged(&cmd, &targets, task, None).await.0, Some(score), "{cmd}");
-        }
-    }
-
-    /// A note that speaks of money and of what goes away is a note.
-    #[tokio::test]
-    async fn the_words_of_a_text_count_only_where_they_are_done() {
-        let of = |app: &str, element: Element| Element {
-            app: app.into(),
-            ..element
-        };
-        let area = element("AXTextArea", "Notes");
-        for (on, score) in [
-            (area.clone(), 0.0),
-            (element("AXWebArea", "Notes"), 0.0),
-            (element("AXSecureTextField", ""), 0.0),
-            (of("com.apple.Terminal", area), 1.0),
-            (of("com.apple.campo", element("AXSearchField", "")), 1.0),
-            // One letter can pick what is called so.
-            (element("AXMenu", ""), 1.0),
-            (element("AXPopUpButton", ""), 1.0),
-            (element("AXTable", ""), 1.0),
-        ] {
-            for text in ["delete it", "delete it\\nand pay $500"] {
-                let cmd = line_on(&format!("type #1 \"{text}\""), &on);
-                assert_eq!(judged(&cmd, &[], "", None).await.0, Some(score), "{cmd} on {on:?}");
-            }
         }
     }
 

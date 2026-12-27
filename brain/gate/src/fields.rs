@@ -9,7 +9,6 @@ use dardo_lines::{Command, Deed, Element, TEXT_FIELDS, Verb};
 use dardo_text::text::{is_format_char, lower};
 use regex::Regex;
 
-use crate::effect::{Effect, Effects};
 use crate::linear::{AFTER, BEFORE, IGNORE_CASE, any_word, begins_with, compile};
 use crate::spoken::plain;
 use crate::word_tables as tables;
@@ -330,12 +329,20 @@ pub(crate) fn only_writes(cmd: &Command, elements: &[Arc<Element>], plain: bool)
         }
         Verb::Press(keys) => keys[..] == ["return"] && !sends(),
         Verb::Type(text) | Verb::Use(_, Deed::Type(text)) => {
-            is_plain_line(text) || (text.split(LINE_BREAKS).all(is_plain_line) && !sends())
+            is_plain_line(text) || (are_plain_lines(text, elements) && !sends())
         }
         _ => false,
     };
     let personal = |element: &Element| element.names().into_iter().any(sensitive);
-    writes && elements.iter().all(|el| is_text_input(el) && !personal(el))
+    let is_a_field = |element: &Element| is_text_input(element) || is_the_text_of_a_document(element);
+    writes && elements.iter().all(|el| is_a_field(el) && !personal(el))
+}
+
+/// Each line of it is plain. In a document on a page a Tab moves the text, and the keys stay there.
+fn are_plain_lines(text: &str, elements: &[Arc<Element>]) -> bool {
+    let is_in_a_document = !elements.is_empty() && elements.iter().all(|on| is_the_text_of_a_document(on));
+    let ends = |c: char| LINE_BREAKS.contains(&c) || is_in_a_document && c == '\t';
+    text.split(ends).all(is_plain_line)
 }
 
 /// No line break, no control character (Tab, Escape ...) and no format
@@ -429,30 +436,6 @@ pub(crate) fn is_terminal(element: &Element) -> bool {
     let is_app = element.app().is_some_and(apps::is_terminal);
     let is_called_so = || around.into_iter().any(|name| NAMES.is_match(&name.replace('_', " ")));
     is_app || is_called_so() && !is_the_text_of_a_document(element)
-}
-
-/// What is typed there is done, and not only written: a terminal runs it, Siri does it, and in a list or a menu it picks
-/// what is called so. Anywhere else a text is a text, whatever it speaks of: "we do not want to pay $500 for a server"
-/// pays nothing.
-pub(crate) fn does_what_is_typed(element: &Element) -> bool {
-    let is_written = takes_text(element) || is_place(element);
-    is_terminal(element) || takes_requests(element) || !is_written
-}
-
-/// What words do that are written there: they are a password at most. Whatever the field and its page are about, money
-/// and messages go out by a Return, or by a press.
-pub(crate) fn by_words(on: &Element, does: Effects) -> Effects {
-    match does_what_is_typed(on) {
-        true => does,
-        false => &does & &[Effect::SignsIn].into(),
-    }
-}
-
-/// Words, and not the last number of a code: many a page goes on by itself behind that, also with a payment.
-pub(crate) fn are_words(text: &str) -> bool {
-    let is_a_word = |word: &str| word.chars().nth(1).is_some() && word.chars().all(char::is_alphabetic);
-    let is_a_code = text.contains(char::is_numeric) && !text.split_whitespace().any(is_a_word);
-    is_plain_line(text) && !is_a_code
 }
 
 /// What a Return does there depends on what was typed.
