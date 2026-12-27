@@ -1,9 +1,12 @@
-//! Fills the page in. `{{name}}` is a text of the language. `{{picture NAME
-//! WIDTH}}` is a picture in both looks, and the text `NAME.shows`, or else its
-//! title, is what it says to who cannot see it. `{{moving NAME WIDTH}}` is one that
-//! moves, and stands still for who wants no motion. `{{languages}}` are the links to
-//! the other languages. In a text, `{root}` is the way to the root, and `{windows}` in how
-//! many languages the windows of Dardo are.
+//! Fills the page in. `{{name}}` is a text of the language, and a text may name
+//! others in the same way. `{{picture NAME WIDTH}}` is a picture in both looks, and
+//! the text `NAME.shows`, or else its title, is what it says to who cannot see it.
+//! `{{picture NAME WIDTH OTHER}}` shows the picture OTHER on a phone. `{{moving NAME
+//! WIDTH}}` is one that moves, and stands still for who wants no motion. `{{sign
+//! NAME}}` is a small one that looks the same everywhere. `{{folded NAME}}` is a text
+//! of questions and answers, where each question unfolds its answer. `{{languages}}`
+//! are the links to the other languages. In a text, `{root}` is the way to the root,
+//! and `{windows}` in how many languages the windows of Dardo are.
 
 use dardo_language::Written;
 
@@ -12,6 +15,16 @@ use crate::texts::Texts;
 
 pub fn fill(page: &str, language: &str, texts: &Texts, all: &[(&str, Texts)]) -> Result<String, String> {
     let root = if language == "en" { "" } else { "../../" };
+    let mut filled = page.to_owned();
+    // A text may name others, and those name none.
+    for _ in 0..2 {
+        filled = fill_once(&filled, language, texts, all, root)?;
+    }
+    let windows = Written::all().count().to_string();
+    Ok(filled.replace("{root}", root).replace("{windows}", &windows))
+}
+
+fn fill_once(page: &str, language: &str, texts: &Texts, all: &[(&str, Texts)], root: &str) -> Result<String, String> {
     let mut filled = String::new();
     let mut rest = page;
     while let Some((before, after)) = rest.split_once("{{") {
@@ -19,46 +32,101 @@ pub fn fill(page: &str, language: &str, texts: &Texts, all: &[(&str, Texts)]) ->
         filled += before;
         filled += &match what.split(' ').collect::<Vec<_>>()[..] {
             ["languages"] => links(language, all, root),
-            ["picture", name, width] => picture(name, width, language, texts, false)?,
-            ["moving", name, width] => picture(name, width, language, texts, true)?,
+            ["picture", name, width] => picture(name, width, language, texts, &Shown::Always)?,
+            ["picture", name, width, other] => picture(name, width, language, texts, &Shown::OnPhones(other))?,
+            ["moving", name, width] => picture(name, width, language, texts, &Shown::Moving)?,
+            ["sign", name] => sign(name, texts)?,
+            ["folded", key] => folded(texts.get(key)?)?,
             [key] => texts.get(key)?.to_owned(),
             _ => return Err(format!("what is {what}?")),
         };
         rest = after;
     }
-    let windows = Written::all().count().to_string();
-    Ok((filled + rest).replace("{root}", root).replace("{windows}", &windows))
+    Ok(filled + rest)
 }
 
 fn links(language: &str, all: &[(&str, Texts)], root: &str) -> String {
+    // Between the letters of East Asia a line may end anywhere. A word joiner holds a name together.
+    let whole = |name: &str| match name.contains(|letter| letter > '\u{2fff}') {
+        true => name.chars().map(String::from).collect::<Vec<_>>().join("\u{2060}"),
+        false => name.to_owned(),
+    };
     let link = |(other, texts): &(&str, Texts)| match *other == language {
-        true => format!("<b>{}</b>", texts.name),
-        false => format!("<a href=\"{root}{}\">{}</a>", place(other), texts.name),
+        true => format!("<b>{}</b>", whole(&texts.name)),
+        false => format!("<a href=\"{root}{}\">{}</a>", place(other), whole(&texts.name)),
     };
     all.iter().map(link).collect::<Vec<_>>().join(" &nbsp; ")
 }
 
-fn picture(name: &str, width: &str, language: &str, texts: &Texts, moves: bool) -> Result<String, String> {
+/// When which picture is there.
+enum Shown<'a> {
+    Always,
+    /// A phone gets the other one.
+    OnPhones(&'a str),
+    /// Who wants no motion gets one that stands still.
+    Moving,
+}
+
+fn picture(name: &str, width: &str, language: &str, texts: &Texts, shown: &Shown) -> Result<String, String> {
     let shows = texts.get(&format!("{name}.shows"));
     let shows = shows.or_else(|_| texts.get(&format!("{name}.title")))?;
-    let (shows, file) = (
-        shows.replace("<br>", " "),
-        format!("{{root}}assets/readme/{language}/{name}"),
-    );
+    let shows = shows.replace("<br>", " ");
+    let file = |name: &str| format!("{{root}}assets/readme/{language}/{name}");
     let dark = "prefers-color-scheme: dark";
     // The first one that is right counts.
-    let still = match moves {
-        true => format!(
-            "<source media=\"(prefers-reduced-motion: reduce) and ({dark})\" srcset=\"{file}-dark.webp\">\
-             <source media=\"(prefers-reduced-motion: reduce)\" srcset=\"{file}-light.webp\">"
-        ),
-        false => String::new(),
+    let both = |when: &str, light: String, in_the_dark: String| {
+        format!(
+            "<source media=\"({when}) and ({dark})\" srcset=\"{in_the_dark}\">\
+             <source media=\"({when})\" srcset=\"{light}\">"
+        )
     };
-    let which = if moves { "-moves" } else { "" };
+    let (first, which) = match shown {
+        Shown::Always => (String::new(), ""),
+        Shown::OnPhones(other) => (
+            both(
+                "max-width: 600px",
+                file(&format!("{other}-light.webp")),
+                file(&format!("{other}-dark.webp")),
+            ),
+            "",
+        ),
+        Shown::Moving => (
+            both(
+                "prefers-reduced-motion: reduce",
+                file(&format!("{name}-light.webp")),
+                file(&format!("{name}-dark.webp")),
+            ),
+            "-moves",
+        ),
+    };
+    let file = file(name);
     Ok(format!(
-        "<picture>{still}<source media=\"({dark})\" srcset=\"{file}-dark{which}.webp\">\
+        "<picture>{first}<source media=\"({dark})\" srcset=\"{file}-dark{which}.webp\">\
          <img src=\"{file}-light{which}.webp\" alt=\"{shows}\" width=\"{width}\"></picture>"
     ))
+}
+
+/// The word of a sign is `sign.NAME`.
+fn sign(name: &str, texts: &Texts) -> Result<String, String> {
+    let word = texts.get(&format!("sign.{name}"))?;
+    Ok(format!(
+        "<img src=\"{{root}}assets/readme/{name}.svg\" alt=\"{word}\" width=\"20\">"
+    ))
+}
+
+/// Each part of the text begins with its question, between two stars.
+fn folded(text: &str) -> Result<String, String> {
+    let part = |part: &str| -> Result<String, String> {
+        let (question, answer) = part
+            .strip_prefix("**")
+            .and_then(|part| part.split_once("**"))
+            .ok_or(format!("this begins with no question: {part}"))?;
+        Ok(format!(
+            "<details>\n<summary><b>{question}</b></summary>\n\n{}\n\n</details>",
+            answer.trim()
+        ))
+    };
+    Ok(text.split("\n\n").map(part).collect::<Result<Vec<_>, _>>()?.join("\n"))
 }
 
 #[cfg(test)]
@@ -70,7 +138,10 @@ mod tests {
         vec![
             (
                 "en",
-                read("# English\n\n## pay.title\nIt never<br>pays\n\n## more\n[More]({root}docs/more.md)"),
+                read(
+                    "# English\n\n## pay.title\nIt never<br>pays\n\n## more\n[More]({root}docs/more.md)\n\n\
+                     ## asked\n**Why?** So.\n\n**Is it?** It is.\n\n## both.shows\n{{asked}}\n\n## sign.yes\nyes",
+                ),
             ),
             (
                 "es",
@@ -93,6 +164,14 @@ mod tests {
     }
 
     #[test]
+    fn a_text_names_others() {
+        assert_eq!(
+            filled("{{both.shows}}", 0).unwrap(),
+            "**Why?** So.\n\n**Is it?** It is."
+        );
+    }
+
+    #[test]
     fn the_languages_of_the_windows_are_counted() {
         let english = Texts::read("# English\n\n## windows\nIn {windows} languages").unwrap();
         let all = [("en", english)];
@@ -110,22 +189,41 @@ mod tests {
     }
 
     #[test]
-    fn one_that_moves_stands_still_for_who_wants_no_motion() {
+    fn a_phone_and_who_wants_no_motion_get_another_picture() {
         let one =
             |media: &str, file: &str| format!("<source media=\"{media}\" srcset=\"assets/readme/en/{file}.webp\">");
-        let still = "(prefers-reduced-motion: reduce)";
+        let (still, phone) = ("(prefers-reduced-motion: reduce)", "(max-width: 600px)");
         let dark = "(prefers-color-scheme: dark)";
-        let all = [
-            one(&format!("{still} and {dark}"), "pay-dark"),
-            one(still, "pay-light"),
-            one(dark, "pay-dark-moves"),
-        ];
+        for (asked, when, other, which) in [
+            ("{{moving pay 830}}", still, "pay", "-moves"),
+            ("{{picture pay 830 small}}", phone, "small", ""),
+        ] {
+            let all = [
+                one(&format!("{when} and {dark}"), &format!("{other}-dark")),
+                one(when, &format!("{other}-light")),
+                one(dark, &format!("pay-dark{which}")),
+            ];
+            assert_eq!(
+                filled(asked, 0).unwrap(),
+                format!(
+                    "<picture>{}<img src=\"assets/readme/en/pay-light{which}.webp\" alt=\"It never pays\" width=\"830\"></picture>",
+                    all.concat()
+                )
+            );
+        }
+    }
+
+    #[test]
+    fn a_question_unfolds_its_answer_and_a_sign_has_a_word() {
         assert_eq!(
-            filled("{{moving pay 830}}", 0).unwrap(),
-            format!(
-                "<picture>{}<img src=\"assets/readme/en/pay-light-moves.webp\" alt=\"It never pays\" width=\"830\"></picture>",
-                all.concat()
-            )
+            filled("{{folded asked}}", 0).unwrap(),
+            "<details>\n<summary><b>Why?</b></summary>\n\nSo.\n\n</details>\n\
+             <details>\n<summary><b>Is it?</b></summary>\n\nIt is.\n\n</details>"
+        );
+        assert!(filled("{{folded more}}", 0).is_err());
+        assert_eq!(
+            filled("{{sign yes}}", 0).unwrap(),
+            "<img src=\"assets/readme/yes.svg\" alt=\"yes\" width=\"20\">"
         );
     }
 
@@ -135,5 +233,8 @@ mod tests {
             filled("{{languages}}", 1).unwrap(),
             "<a href=\"../../README.md\">English</a> &nbsp; <b>Español</b>"
         );
+        let all = [("ja", Texts::read("# 日本語\n\n## more\nもっと").unwrap())];
+        let page = fill("{{languages}}", "ja", &all[0].1, &all).unwrap();
+        assert_eq!(page, "<b>日\u{2060}本\u{2060}語</b>");
     }
 }
