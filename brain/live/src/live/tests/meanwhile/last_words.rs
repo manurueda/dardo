@@ -56,7 +56,7 @@ const ALL: [Row; 23] = [
     ("while they look for a word", Some(HALF), 0, 200, Ends::Off, false),
     ("in the pause after what nobody understands", None, 0, 200, Ends::Off, false),
     ("a while after what nobody understands", None, 0, 1_000, Ends::Off, false),
-    ("a while after a yes, as they mute it by a word", Some("mute"), 0, 1_000, Ends::Off, true),
+    ("they mute it by a word", Some("mute"), 0, 1_000, Ends::Off, true),
     ("the button of the app after a yes", Some(YES), 0, 3_000, Ends::Off, true),
     ("the button of the app after a no", Some(NO), 0, 3_000, Ends::Off, false),
     ("the button of the app in the middle of a sentence", Some(HALF), 0, 3_000, Ends::Off, false),
