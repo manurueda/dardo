@@ -1,4 +1,5 @@
-//! A window over a whole display. Clicks fall through all of it.
+//! A window over a whole display, or over a part of it. Clicks fall through all of it, as long as nobody says
+//! otherwise.
 
 use dardo_language::texts;
 use dardo_system::{Display, Rect};
@@ -9,6 +10,7 @@ use objc2_app_kit::{NSView, NSViewLayerContentsRedrawPolicy};
 use objc2_quartz_core::CALayer;
 
 use super::glass::Panes;
+use super::list::ROOM;
 use super::panel::{Level, Setting, Window};
 use super::voice_over::{tell_of, words};
 use crate::paint::{Pane, rect};
@@ -16,7 +18,7 @@ use crate::paint::{Pane, rect};
 pub(super) struct Cover {
     pub display: Display,
     pub window: Window,
-    view: Retained<NSView>,
+    pub view: Retained<NSView>,
     /// None where the user wants no glass.
     panes: Option<Panes>,
     /// The notes that VoiceOver knows, by their numbers, and where.
@@ -25,13 +27,18 @@ pub(super) struct Cover {
 
 impl Cover {
     pub fn new(setting: &Setting, level: Level, display: Display, painted: &CALayer) -> Cover {
-        let view = empty(setting.marker, display.area);
-        let on = empty(setting.marker, display.area);
+        Cover::part(setting, level, display, display.area, painted)
+    }
+
+    /// Over no more than that. `painted`: it has room for this part, and says its places as on the display.
+    pub fn part(setting: &Setting, level: Level, display: Display, area: Rect, painted: &CALayer) -> Cover {
+        let view = empty(setting.marker, area);
+        let on = empty(setting.marker, area);
         on.layer().expect("it has got one").addSublayer(painted);
         view.addSubview(&on);
         Cover {
             display,
-            window: Window::new(setting, level, &view, display.area, None),
+            window: Window::new(setting, level, &view, area, None),
             panes: setting.look.is_glass().then(|| Panes::new(setting.marker, &view, &on)),
             view,
             notes: Vec::new(),
@@ -41,7 +48,7 @@ impl Cover {
     /// The screen is blurred there, under what is painted.
     pub fn lay(&mut self, panes: impl IntoIterator<Item = Pane>) {
         if let Some(under) = &mut self.panes {
-            under.lay(panes, self.display.area);
+            under.lay(panes, self.window.area());
         }
     }
 
@@ -64,10 +71,20 @@ impl Cover {
     }
 }
 
-/// As large as the display. It paints nothing itself, and needs no picture of
-/// that size.
-fn empty(marker: MainThreadMarker, display: Rect) -> Retained<NSView> {
-    let room = rect(Rect::new(0.0, 0.0, display.w, display.h));
+/// The room for something that comes down to that place from above: neither its shadow nor its way is cut off.
+pub(super) fn from_above(place: Rect) -> Rect {
+    let around = place.grown(ROOM);
+    Rect {
+        y: around.y - place.h,
+        h: around.h + place.h,
+        ..around
+    }
+}
+
+/// As large as the display, or as a part of it. It paints nothing itself, and needs no
+/// picture of that size.
+fn empty(marker: MainThreadMarker, area: Rect) -> Retained<NSView> {
+    let room = rect(Rect::new(0.0, 0.0, area.w, area.h));
     let view = NSView::initWithFrame(NSView::alloc(marker), room);
     view.setWantsLayer(true);
     view.setLayerContentsRedrawPolicy(NSViewLayerContentsRedrawPolicy::Never);

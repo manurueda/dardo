@@ -142,6 +142,8 @@ pub fn of_line(cmd: &Command, seen: &Seen) -> Early {
         Verb::Use(_, Deed::Focus | Deed::Press) => presses::puts_the_caret(seen.on).then_some(Way::GoesTo),
         Verb::Click { .. } | Verb::Double(_) | Verb::Drag { .. } | Verb::Hold(_) | Verb::Release(_) => None,
         Verb::Choose(_) | Verb::Cancel { .. } | Verb::Copy(_) | Verb::Report => None,
+        // It goes on without them, and "every five minutes" may still become "every hour".
+        Verb::Repeat(_) => None,
     };
     match way {
         // It makes a shortcut of a letter, and another click of a click.

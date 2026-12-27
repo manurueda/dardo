@@ -17,7 +17,7 @@ fn main() {
     use dardo_app::{Before, Missing, Settings, Update, View};
     use dardo_language::Written;
     use dardo_protocol::Label;
-    use dardo_protocol::brain::Tokens;
+    use dardo_protocol::brain::{RepeatState, Tokens};
     use dardo_ui::testing::host::Display;
     use dardo_ui::testing::{Act, Draft, OffScreen, Own, Shown, Window, Windows, in_the_menu_bar, samples};
     use objc2::MainThreadMarker;
@@ -50,7 +50,7 @@ fn main() {
         codes.is_none_or(|codes| codes.split(',').any(|code| code == language.code()))
     };
     // `lit`: so many rows down is the one under the pointer.
-    let shoot_box = |name: &str, view: &View, own: &mut Own, lit: usize| {
+    let shoot_under_the_menu_bar = |name: &str, shown: Shown, view: &View, own: &mut Own, lit: usize| {
         for language in Written::all().filter(is_asked) {
             let view = View {
                 shown_in: Some(language),
@@ -58,11 +58,15 @@ fn main() {
             };
             own.clock.language = view.shown_in;
             let windows = Windows::new(act.clone(), Rc::new(|| {}), mtm);
-            windows.show(Shown::Box.content(&view, own), true);
-            let panel = OffScreen::instead_of(windows.menu_box.open(None, display), mtm);
-            (0..lit).for_each(|_| windows.menu_box.step(1));
-            save(format!("box-{name}-{}", language.code()), panel);
+            windows.show(shown.content(&view, own), true);
+            let glass = windows.under_the_menu_bar(shown);
+            let panel = OffScreen::instead_of(glass.open(None, display), mtm);
+            (0..lit).for_each(|_| glass.step(1));
+            save(format!("{name}-{}", language.code()), panel);
         }
+    };
+    let shoot_box = |name: &str, view: &View, own: &mut Own, lit: usize| {
+        shoot_under_the_menu_bar(&format!("box-{name}"), Shown::Box, view, own, lit);
     };
     let mut own = samples::own();
     let mut taken = samples::own();
@@ -135,12 +139,31 @@ fn main() {
         shoot_box(name, &samples::ready(), own, 0);
     }
 
+    // What goes on by itself: one thing, three of them, and what there is to change of the second.
+    let mut looks = samples::own();
+    looks.repeat = Some("r_2".into());
+    for (name, count, own) in [
+        ("one", 1, &mut own),
+        ("three", 3, &mut samples::own()),
+        ("three-open", 3, &mut looks),
+    ] {
+        let view = samples::repeating(count);
+        shoot_under_the_menu_bar(&format!("repeats-{name}"), Shown::Repeats, &view, own, 0);
+    }
+
     // The piece of the menu bar.
+    let is_at_it = |mut view: View| {
+        Arc::make_mut(&mut view.repeats)[0].state = RepeatState::Busy;
+        view
+    };
     for (name, view) in [
         ("alone", samples::ready()),
         ("5", samples::used_up(5)),
         ("94", samples::used_up(94)),
         ("100", samples::used_up(100)),
+        ("repeats-1", samples::repeating(1)),
+        ("repeats-3", samples::repeating(3)),
+        ("repeats-now", is_at_it(samples::repeating(1))),
     ] {
         let (button, size) = in_the_menu_bar(&view, &own, mtm);
         save(format!("icon-{name}"), OffScreen::new(&button, size, mtm));

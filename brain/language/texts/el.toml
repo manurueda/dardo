@@ -358,6 +358,8 @@ record_stopped = "Το macOS το σταμάτησε: {says}"
 needs_accessibility = "Επιτρέψτε την Προσβασιμότητα για να μοιραστείτε την οθόνη"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "Κάτι ζητά συνθηματικό, οπότε το Dardo δεν κοιτάζει την οθόνη. Κλείστε το για να συνεχίσετε, ή πείτε «πάτα Escape»."
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "Η εφαρμογή που βρίσκεται μπροστά είναι απασχολημένη και το Dardo περιμένει: έχει ένα πεδίο που δεν πρέπει να δει κανείς."
 # en: Screen paused: a password field is focused
 in_a_password_field = "Η οθόνη είναι σε παύση: βρίσκεστε σε πεδίο συνθηματικού"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -990,6 +992,25 @@ close = "Κλείσιμο της λίστας"
 # en: Show my list in the corner
 in_corner = "Εμφάνιση της λίστας μου στη γωνία"
 
+# en: {count} done
+several.one = "{count} έγινε"
+# en: {count} done
+several.other = "{count} έγιναν"
+# en: Finished: {done} of {all} done
+over = "Τέλος: έγιναν {done} από {all}"
+# en: Waits for your yes
+waits = "Περιμένει το ναι σας"
+# en: Waits for your answer
+asks = "Περιμένει απάντηση"
+# en: Stopped: say “go on”
+stopped = "Σταμάτησε: πείτε «συνέχισε»"
+# en: There are no steps to see now
+no_steps = "Δεν υπάρχουν βήματα αυτή τη στιγμή"
+# en: Write to {who}
+write_to = "Μήνυμα προς {who}"
+# en: go on
+goes_on = "συνέχισε"
+
 [clock]
 # en: Today
 today = "Σήμερα"
@@ -1035,6 +1056,51 @@ saturday.other = "έως το Σάββατο στις {time}"
 sunday.one = "έως την Κυριακή στη {time}"
 # en: until Sunday {time}
 sunday.other = "έως την Κυριακή στις {time}"
+
+[repeats]
+# en: Looking
+looks = "Κοιτάζω"
+# en: Doing it
+does = "Το κάνω"
+# en: Telling you
+tells = "Σας ειδοποιώ"
+# en: Looking now
+looking = "Κοιτάζω τώρα"
+# en: Doing it now
+doing = "Το κάνω τώρα"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "σε {time}"
+# en: soon
+soon = "σε λίγο"
+# en: Every {time}: {what}
+each = "Κάθε {time}: {what}"
+
+# en: Every
+every = "Κάθε"
+# en: Until
+until = "Μέχρι"
+# en: it happens
+it_is_so = "να συμβεί"
+# en: I stop it
+they_stop_it = "να το σταματήσω"
+# en: Now
+at_once = "Τώρα"
+# en: Stop
+stop = "Διακοπή"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Σταμάτησε, γιατί αποτυγχάνει κάθε φορά: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Ο χρόνος τελείωσε και δεν συνέβη: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "Δεν φαίνεται στην οθόνη: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Περίμενε το ναι σας: {what}"
+# en: Stopped: {what}
+stopped = "Διακόπηκε: {what}"
+# en: See it
+see = "Προβολή"
 
 [asks]
 # en: Close this tab
@@ -1450,8 +1516,8 @@ gone = "Το Claude Code έχει τώρα το μήνυμά σας."
 
 # en: It is open.
 is_open = "Η εφαρμογή είναι ανοιχτή."
-# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
-is_open_behind = "Η εφαρμογή είναι ανοιχτή, αλλά πίσω από τα παράθυρά σας. Για να τη δείτε, απενεργοποιήστε το «Δουλεύει πίσω από τα παράθυρά μου» στο μενού του Dardo."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
+is_open_behind = "Η εφαρμογή είναι ανοιχτή, αλλά πίσω από τα παράθυρά σας. Για να τη δείτε, απενεργοποιήστε το «{switch}» στο μενού του Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Αντέγραψα μια εικόνα στο πρόχειρό σας. Πήρε τη θέση αυτού που είχατε αντιγράψει πριν."
@@ -1611,6 +1677,13 @@ marked_goes_on = "Σε εξέλιξη"
 # en: Not done
 marked_not_done = "Δεν έγινε"
 
+# en: {count} step
+steps.one = "{count} βήμα"
+# en: {count} steps
+steps.other = "{count} βήματα"
+# en: waits for you
+waits_for_you = "σας περιμένει"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Ακούει μέχρι να σταματήσετε την ακρόαση. Η φωνή σας μένει σε αυτό το Mac."
@@ -1655,6 +1728,66 @@ today = "{number}, σήμερα"
 yesterday = "{number}, χθες"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Δείξε μου τη λίστα"
+# en: Shows every step, and goes on working
+new.show_list.does = "Δείχνει όλα τα βήματα και συνεχίζει"
+# en: During a long task
+new.show_list.first = "Σε μια μεγάλη εργασία"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "Δείκτης στη μπάρα: βγαίνει η λίστα, ο Dardo περιμένει"
+# en: The bar says who it writes to, not what
+better.to_whom = "Η μπάρα λέει σε ποιον γράφει, όχι τι"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Κάθε 10 λεπτά δες αν έγραψε η Άννα"
+# en: Tells you once she has
+new.every_so_often.does = "Σας το λέει τότε"
+# en: With her chat open
+new.every_so_often.first = "Από τη συνομιλία"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Κάθε 50 λεπτά πες μου να σηκωθώ"
+# en: Until you say “stop”
+new.remind_me.does = "Μέχρι το «σταμάτα»"
+# en: With anything you like
+new.remind_me.first = "Με ό,τι θέλετε"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "Ένας δακτύλιος στη γραμμή μενού δείχνει πότε: πατήστε τον"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Η χρήση του Claude είναι πλέον ο αριθμός του /usage"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Μια μπάρα επάνω δείχνει σε ποιο βήμα είναι μια εργασία"
+# en: Press that bar to see the whole list
+better.opens = "Πατήστε τη μπάρα για να δείτε όλη τη λίστα"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Αποθήκευση κάρτας ή διαγραφή χρήστη δεν είναι πληρωμή"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Αν δεν είναι σίγουρο το «ναι, πλήρωσέ το», ξαναρωτά"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Οι σελίδες σύνδεσης δεν σταματούν πια το Dardo"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Πείτε «αποθήκευσε τα γενέθλιά μου» και τα θυμάται"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "«Όχι σε Άννα, Θέο και Άντα» τους βγάζει όλους από τη λίστα"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "Αν ίσως πληρώθηκε ήδη, περιμένει το «ναι, πλήρωσέ το»"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "Αν γυρίσετε σε καρτέλα, το Claude δεν βλέπει αριθμό κάρτας"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "Δεν ζητά κωδικό που συμπλήρωσε το πρόγραμμα περιήγησης"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "Κρύβει κωδικούς και κάρτες σε σελίδες 29 ακόμη γλωσσών"
+# en: A question and its buttons are always in one language
+better.one_language = "Ερώτηση και κουμπιά είναι πάντα στην ίδια γλώσσα"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

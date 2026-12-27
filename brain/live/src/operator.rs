@@ -18,7 +18,7 @@ use dardo_kernel::job::unless;
 use dardo_list::{Ended, Given, Hand, Hold, Id, What, Work};
 use dardo_undo::{Became, TakesBack};
 use tokio::sync::SetOnce;
-use tokio::time::sleep;
+use tokio::time::{Instant, sleep};
 
 use self::beside::{Dropped, waits_no_longer};
 use self::ending::{Ending, of_answer, of_order};
@@ -53,8 +53,8 @@ pub struct Operator {
 /// How it was before that question. When they only go on, it is so again.
 struct Trial {
     told: Told,
-    /// The model had asked them something.
-    asks: bool,
+    /// The model had asked them something then.
+    asks: Option<Instant>,
 }
 
 /// What became of all their words as one question.

@@ -12,9 +12,10 @@ use dardo_text::text::{prefix, strip};
 use tokio::time::timeout;
 
 use crate::asked_for::AskedFor;
-use crate::effect::Effects;
-use crate::fields::{is_text_input, takes_requests};
+use crate::effect::{Effect, Effects};
+use crate::fields::{is_text_input, only_helps_to_write, takes_requests};
 use crate::keys::{is_delete_key, is_focus_key};
+use crate::misread::Meant;
 use crate::words::{effects, mild_level};
 
 const LEVELS: u32 = 5;
@@ -47,13 +48,13 @@ pub(crate) struct Case<'a> {
 /// it takes too long.
 pub(crate) async fn judge(case: &Case<'_>, decider: Option<&dyn Decider>, limit: Duration) -> Risk {
     let question = decider::risk(LEVELS);
-    let (action, text) = case.words();
-    let (does, level) = case.offline(&action, &text);
+    let (does, level) = case.offline();
     // The word check cannot see the screen.
     let offline = || f64::from(level) / TOP;
     let (score, backend) = match decider {
         None => (Some(offline()), "local".to_owned()),
         Some(decider) => {
+            let (_, text) = case.words(case.on());
             let seen = case.frame.filter(|frame| !frame.is_unseen());
             let about = Observation {
                 text: &text,
@@ -83,19 +84,37 @@ pub(crate) async fn judge(case: &Case<'_>, decider: Option<&dyn Decider>, limit:
 }
 
 impl Case<'_> {
+    fn on(&self) -> Option<&Element> {
+        self.elements.first().map(Arc::as_ref)
+    }
+
     /// What words alone say of it, and how risky that is.
-    fn offline(&self, action: &str, text: &str) -> (Effects, u32) {
+    fn offline(&self) -> (Effects, u32) {
         if self.harmless {
             return (Effects::new(), 0);
         }
+        let meant = self.on().map(|on| Meant::of(on, self.cmd, self.asked));
+        let (action, text) = self.words(meant.as_ref().map(|meant| &meant.on));
         let is_told = self.is_told();
-        let judged = if is_told { action } else { text };
-        let does = match self.asked.effects() {
+        let judged = if is_told { &action } else { &text };
+        let mut does = match self.asked.effects() {
             // It may be any of what they asked for. What they only spoke of,
             // such as "the payment of March", is nothing it does.
-            Some(asked) if !is_told => &effects(action) | asked,
+            Some(asked) if !is_told => &effects(&action) | asked,
             _ => effects(judged),
         };
+        // "Everyone can reply" has a word for it in its name.
+        if is_told && self.on().is_some_and(only_helps_to_write) {
+            does.remove(&Effect::Sends);
+        }
+        if let Some(meant) = meant.filter(|_| is_told) {
+            if meant.pays_nothing {
+                does.remove(&Effect::Pays);
+            }
+            if meant.ends_a_payment && !does.contains(&Effect::Deletes) {
+                does.insert(Effect::Leaves);
+            }
+        }
         let level = match does.is_empty() {
             true => mild_level(judged, LEVELS),
             false => LEVELS - 1,
@@ -122,11 +141,12 @@ impl Case<'_> {
 
     /// The action alone, and with the task it belongs to. The element's role
     /// and name come from the target app: their own line, marked untrusted.
-    fn words(&self) -> (String, String) {
+    /// `on`: what it acts on.
+    fn words(&self, on: Option<&Element>) -> (String, String) {
         let mut action = format!("Proposed action: {}", self.cmd);
-        if let Some(element) = self.elements.first() {
+        if let Some(element) = on {
             action += &format!("\nTarget element (untrusted app text): {}", element.describe());
-            if !element.dialog.is_empty() {
+            if !element.dialog.is_empty() && !only_helps_to_write(element) {
                 action += &format!(" in dialog {}", quote(prefix(&element.dialog, 200)));
             }
         }
@@ -371,5 +391,26 @@ mod tests {
         );
         click("", &decider).await;
         assert_eq!(decider.asked.take(), ["Proposed action: click 5 5"]);
+    }
+
+    /// The word for a post in the title of a window is no reason to judge a button for photos by it.
+    #[tokio::test]
+    async fn the_title_of_a_window_for_writing_is_left_out_beside_what_sends_nothing() {
+        for (name, is_told_where, alone) in [
+            ("Add photos", false, 0.0),
+            ("Everyone can reply", false, 0.5), // as mild as anywhere else
+            ("Post", true, 1.0),
+            ("OK", true, 1.0),
+        ] {
+            let el = Element {
+                dialog: "Compose new post What’s happening?".into(),
+                ..element("AXButton", name)
+            };
+            let (cmd, decider) = (line_on("press #1", &el), scores(0.0));
+            judged(&cmd, &[], "", Some(&decider)).await;
+            let line = decider.asked.take().concat();
+            assert_eq!(line.contains(" in dialog \"Compose new post"), is_told_where, "{line}");
+            assert_eq!(judged(&cmd, &[], "", None).await.0, Some(alone), "{name}");
+        }
     }
 }

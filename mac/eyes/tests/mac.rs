@@ -294,8 +294,8 @@ mod eyes {
             println!(
                 "from a change to its picture: {usual:.0?}, at worst {worst:.0?}; on the screen after {shown:.0?}"
             );
-            // A debug build alone takes 60 ms to pack one.
-            assert!(usual < Duration::from_millis(150));
+            // How soon the screen shows it is up to the Mac, and a debug build alone takes 60 ms to pack one.
+            assert!(usual.saturating_sub(shown) < Duration::from_millis(150));
         }
 
         fn a_window_that_never_rests_comes_four_times_a_second(&mut self) {

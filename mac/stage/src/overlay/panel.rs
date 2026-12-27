@@ -267,9 +267,21 @@ impl Window {
         }
     }
 
+    /// What the pointer rests on says more of itself, also while another app is in front.
+    pub fn tell_more(&self) {
+        self.panel.setAllowsToolTipsWhenApplicationIsInactive(true);
+    }
+
     pub fn fade(&self, opacity: f64) {
         if self.panel.alphaValue() != opacity {
             self.panel.setAlphaValue(opacity);
+        }
+    }
+
+    /// Over those of its level that came later, too.
+    pub fn raise(&self) {
+        if self.is_shown && !self.setting.is_unseen {
+            self.panel.orderFrontRegardless();
         }
     }
 

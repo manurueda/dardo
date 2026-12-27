@@ -19,6 +19,7 @@ use crate::notice::Notice;
 use crate::open;
 use crate::session::Told;
 use crate::show::{self, now};
+use crate::wish::Wish;
 
 /// So long nobody did anything, and it did nothing for them. It is short: who
 /// talks to it all day never leaves a long one.
@@ -46,6 +47,8 @@ impl Event {
     /// in the room is none: only what comes of it tells for whom it was.
     pub(super) fn is_life(&self) -> bool {
         match self {
+            // The menu bar has moved, and nobody did it for this.
+            Event::Wish(Some(Wish::Ring(_))) => false,
             Event::Wish(_) | Event::Session(open::News::Takeover(_)) | Event::Show(show::News::Touch(_)) => true,
             Event::Session(open::News::Told(news)) => match news {
                 Told::Sees(_) | Told::Live(_) | Told::Talks(_) | Told::Ended => false,

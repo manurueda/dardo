@@ -57,21 +57,20 @@ impl Runner {
             Some(terminal) => terminal.takes(events),
             None => events.into(),
         };
-        let terminal = terminal.map(|terminal| terminal.app);
         let at = Instant::now();
-        if let Some(app) = terminal {
-            self.echo.begins(&events, &*self.desk, app);
+        if let Some(terminal) = terminal {
+            self.echo.begins(&events, &*self.desk, terminal);
         }
         let since = |refused: Refusal| refused.since(at);
         let mut unread = false;
         // A shortcut goes out as a whole, or not at all.
         let first_key = events.iter().position(|event| matches!(event.input, Input::KeyDown(_)));
         for (n, event) in events.iter().enumerate() {
-            if let Some(app) = terminal {
-                let heard = self.echo.wait(&event.input, &*self.desk, app, ticket);
+            if let Some(terminal) = terminal {
+                let heard = self.echo.wait(&event.input, &*self.desk, terminal, ticket);
                 heard.map_err(since)?;
                 if (first_key == Some(n) || chooses(event))
-                    && let Some(sent) = Sent::by(&events[n..], &*self.desk, app, self.sent.as_ref())?
+                    && let Some(sent) = Sent::by(&events[n..], &*self.desk, terminal.app, self.sent.as_ref())?
                 {
                     self.sent = Some(sent);
                     unread = true;

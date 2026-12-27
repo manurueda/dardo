@@ -32,6 +32,7 @@ members = [
   "brain/planner",
   "brain/live",
   "brain/realtime",
+  "brain/repeat",
   "brain/server",
   "brain/cli",
   "brain/score",
@@ -50,7 +51,7 @@ members = [
 [workspace.package]
 # Of the programs alone: with a version of its own each crate below them would
 # be built again for every new one.
-version = "0.4.89"
+version = "0.5.4"
 edition = "2024"
 rust-version = "1.92"
 license = "MIT"
@@ -83,6 +84,7 @@ dardo-server = { path = "brain/server" }
 dardo-data = { path = "brain/data" }
 dardo-instant = { path = "brain/instant" }
 dardo-realtime = { path = "brain/realtime" }
+dardo-repeat = { path = "brain/repeat" }
 dardo-app = { path = "mac/app" }
 dardo-eyes = { path = "mac/eyes" }
 dardo-hands = { path = "mac/hands" }

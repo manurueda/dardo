@@ -34,6 +34,7 @@ impl App {
         // Not another word of Dardo while they speak.
         self.ports.sound.hush();
         self.show.stage.user_begins();
+        self.glance.is_over();
         if self.works_unheard() {
             // The keys can open the microphone only for something new, and that
             // would end what it does.

@@ -380,6 +380,8 @@ record_stopped = "أوقف macOS ذلك: {says}"
 needs_accessibility = "اسمح بتسهيلات الاستخدام لمشاركة الشاشة"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "هناك ما يطلب كلمة سر، لذلك لا ينظر Dardo إلى الشاشة. أغلقه للمتابعة، أو قل «اضغط على Escape»."
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "التطبيق الذي في المقدمة مشغول، لذلك ينتظر Dardo: فيه حقل يجب ألا يراه أحد."
 # en: Screen paused: a password field is focused
 in_a_password_field = "الشاشة متوقفة مؤقتًا: المؤشر في حقل كلمة سر"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -1042,6 +1044,33 @@ close = "إغلاق القائمة"
 # en: Show my list in the corner
 in_corner = "إظهار قائمتي في زاوية الشاشة"
 
+# en: {count} done
+several.zero = "{count} تم"
+# en: {count} done
+several.one = "{count} تم"
+# en: {count} done
+several.two = "{count} تم"
+# en: {count} done
+several.few = "{count} تم"
+# en: {count} done
+several.many = "{count} تم"
+# en: {count} done
+several.other = "{count} تم"
+# en: Finished: {done} of {all} done
+over = "انتهى: تم {done} من {all}"
+# en: Waits for your yes
+waits = "بانتظار موافقتك"
+# en: Waits for your answer
+asks = "بانتظار ردّك"
+# en: Stopped: say “go on”
+stopped = "متوقف: قل «استمر»"
+# en: There are no steps to see now
+no_steps = "لا توجد خطوات لعرضها الآن"
+# en: Write to {who}
+write_to = "رسالة إلى {who}"
+# en: go on
+goes_on = "استمر"
+
 [clock]
 # en: Today
 today = "اليوم"
@@ -1071,6 +1100,51 @@ friday.other = "حتى الجمعة الساعة {time}"
 saturday.other = "حتى السبت الساعة {time}"
 # en: until Sunday {time}
 sunday.other = "حتى الأحد الساعة {time}"
+
+[repeats]
+# en: Looking
+looks = "أنظر"
+# en: Doing it
+does = "أنفّذ"
+# en: Telling you
+tells = "أخبرك"
+# en: Looking now
+looking = "أنظر الآن"
+# en: Doing it now
+doing = "أنفّذ الآن"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "بعد {time}"
+# en: soon
+soon = "قريبًا"
+# en: Every {time}: {what}
+each = "كل {time}: {what}"
+
+# en: Every
+every = "كل"
+# en: Until
+until = "حتى"
+# en: it happens
+it_is_so = "يحدث ذلك"
+# en: I stop it
+they_stop_it = "أوقفه"
+# en: Now
+at_once = "الآن"
+# en: Stop
+stop = "إيقاف"
+# en: Stopped, because it fails each time: {what}
+in_vain = "توقّف ذلك لأنه يفشل في كل مرة: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "انتهى الوقت ولم يحدث ذلك: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "لا يظهر ذلك على الشاشة: {what}"
+# en: It waited for your yes: {what}
+no_yes = "كان ينتظر موافقتك: {what}"
+# en: Stopped: {what}
+stopped = "توقّف ذلك: {what}"
+# en: See it
+see = "عرض"
 
 [asks]
 # en: Close this tab
@@ -1574,8 +1648,8 @@ gone = "وصلت رسالتك إلى Claude Code."
 
 # en: It is open.
 is_open = "التطبيق مفتوح."
-# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
-is_open_behind = "التطبيق مفتوح، لكنه خلف نوافذك. لرؤيته، أوقف «العمل خلف نوافذي» في قائمة Dardo في شريط القوائم."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
+is_open_behind = "التطبيق مفتوح، لكنه خلف نوافذك. لرؤيته، أوقف «{switch}» في قائمة Dardo في شريط القوائم."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "نسختُ صورة إلى الحافظة. وقد حلّت محل ما نسخته من قبل."
@@ -1735,6 +1809,21 @@ marked_goes_on = "قيد التنفيذ"
 # en: Not done
 marked_not_done = "لم يتم"
 
+# en: {count} steps
+steps.zero = "{count} خطوة"
+# en: {count} step
+steps.one = "خطوة واحدة ({count})"
+# en: {count} steps
+steps.two = "خطوتان ({count})"
+# en: {count} steps
+steps.few = "{count} خطوات"
+# en: {count} steps
+steps.many = "{count} خطوة"
+# en: {count} steps
+steps.other = "{count} خطوة"
+# en: waits for you
+waits_for_you = "بانتظار موافقتك"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "يستمر في الاستماع حتى توقفه. ويبقى صوتك على هذا الـ Mac."
@@ -1779,6 +1868,66 @@ today = "{number}، اليوم"
 yesterday = "{number}، أمس"
 # en: {number}, {date}
 dated = "{number}، {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "أرني القائمة"
+# en: Shows every step, and goes on working
+new.show_list.does = "تظهر كل الخطوات ويستمر العمل"
+# en: During a long task
+new.show_list.first = "أثناء مهمة طويلة"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "ضع المؤشر على الشريط: تظهر القائمة وينتظر Dardo"
+# en: The bar says who it writes to, not what
+better.to_whom = "الشريط يقول لمن يكتب، لا ماذا يكتب"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "انظر كل 10 دقائق هل كتبت آنا"
+# en: Tells you once she has
+new.every_so_often.does = "يخبرك حين تكتب"
+# en: With her chat open
+new.every_so_often.first = "ومحادثتها مفتوحة"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "قل لي كل 50 دقيقة أن أنهض"
+# en: Until you say “stop”
+new.remind_me.does = "إلى أن تقول «توقف»"
+# en: With anything you like
+new.remind_me.first = "مع أي شيء تريده"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "حلقة في شريط القوائم تُظهر الموعد القادم: انقر عليها"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "استخدام Claude هو الآن الرقم نفسه الذي يُظهره /usage"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "شريط في الأعلى يبيّن خطوة المهمة الطويلة"
+# en: Press that bar to see the whole list
+better.opens = "اضغط الشريط لترى القائمة كلها"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "حفظ بطاقة أو حذف مستخدم لم يعد يُحسب دفعًا"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "إذا لم يتأكد أنك قلت «نعم، ادفع»، يسألك من جديد"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "صفحات تسجيل الدخول لم تعد توقف Dardo"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "قل «احفظ تاريخ ميلادي» وسيتذكره"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "«ليس إلى آنا وثيو وآدا» تحذف الثلاثة من القائمة"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "إذا كان الدفع ربما قد تم، ينتظر أن تقول «نعم، ادفع»"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "عند العودة إلى تبويب لا يرى Claude رقم البطاقة أيضًا"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "لا يطلب منك كلمة سر ملأها المتصفح بالفعل"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "يخفي كلمات السر والبطاقات في صفحات بـ 29 لغة أخرى"
+# en: A question and its buttons are always in one language
+better.one_language = "السؤال وأزراره دائمًا بلغة واحدة"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

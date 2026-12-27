@@ -25,6 +25,7 @@ impl Stage {
             scene.paying = Some(paying);
             scene.question = Some(Question::on_its_way(asks, STANDS, now));
             scene.notice = None;
+            scene.tell_plan(now);
         });
     }
 
@@ -48,6 +49,7 @@ impl Stage {
             scene.paying = Some(paying);
             scene.notice = Some(notice);
             scene.question = None;
+            scene.tell_plan(now);
         });
     }
 

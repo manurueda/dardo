@@ -17,6 +17,7 @@ pub mod my_words;
 pub mod news;
 mod order;
 pub mod privacy;
+pub mod repeats;
 pub mod say;
 pub mod shortcuts;
 mod tokens;

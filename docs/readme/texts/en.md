@@ -6,10 +6,10 @@ Every word of the README and of its pictures. How to change them: [docs/readme/R
 Dardo
 
 ## top.headline
-How to run your Mac<br>with both hands around a cup of coffee
+Free Skydive alternative,<br>fully open source, built in Rust
 
 ## top.subtitle
-Tell your Mac what to do. It looks at the screen, clicks, types, and checks that it worked.
+Dardo is an agent for your computer that you control by talking.
 
 ## badge.tests
 More than 4,400 tests, all passing
@@ -33,13 +33,10 @@ Written in Rust
 MIT licence
 
 ## top.film
-Dardo does four things that were asked for in one breath. They are a list at the top right of the screen, and what is done is crossed off
-
-## top.drawing
-This is a drawing. The film, in one take and with a clock, comes next.
+This is how Dardo looks on a Mac. The other apps are made up. A recording in one take, with a clock, comes next.
 
 ## what.text
-Dardo is an open-source agent for your computer that you talk to. It hears you with a speech model on your own Mac, and it thinks with the Claude or ChatGPT plan you already have, or with a model of your own.
+Dardo hears you with a speech model on your own Mac, and it thinks with the Claude or ChatGPT plan you already have, or with a model of your own.
 
 Dardo began as [Freefall by Walid Boulanouar](https://github.com/walidboulanouar/freefall), and is an independent rewrite of it in Rust: one program of 44 MB in place of a Swift app with a Python program beside it. [What is different]({root}DIFFERENCES.md).
 
@@ -148,6 +145,21 @@ Does one after the other, and crosses them off a list
 ## say.long.2.does
 Reads all of its steps first, and crosses each off once it has seen that it worked
 
+## say.again
+Repeat
+
+## say.again.1
+“Every 10 minutes, see whether Ana has written”
+
+## say.again.1.does
+Looks by itself, and tells you once she has
+
+## say.again.2
+“Every hour, tell me to get up”
+
+## say.again.2.does
+Tells you at the top of the screen, until you say stop
+
 ## say.keep
 Keep
 
@@ -214,6 +226,9 @@ Copy the total to the budget
 ## list.three
 Send it to Ana
 
+## list.step
+2 of 3
+
 ## sheet.name
 Budget 2027
 
@@ -236,7 +251,7 @@ Travel
 Photos
 
 ## list.text
-They come up as a list and get crossed off. Say another one while it works, and it joins them. Stop it, and “go on” takes up where it was.
+A bar at the top of the screen shows the one it is at, and one click on it shows the whole list. Say another one while it works, and it joins them. Stop it, and “go on” takes up where it was.
 
 ## write.title
 You talk.<br>It types.

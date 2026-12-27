@@ -363,6 +363,8 @@ record_stopped = "macOS прекратила запись экрана: {says}"
 needs_accessibility = "Разрешите Универсальный доступ, чтобы Dardo видел экран"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "Что-то запрашивает пароль, поэтому Dardo не смотрит на экран. Чтобы продолжить, закройте запрос или скажите «escape»."
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "Приложение на переднем плане занято, и Dardo ждет: в нем есть поле, которое никто не должен видеть."
 # en: Screen paused: a password field is focused
 in_a_password_field = "Экран на паузе: курсор стоит в поле пароля"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -1003,6 +1005,27 @@ close = "Закрыть список"
 # en: Show my list in the corner
 in_corner = "Показывать мой список в углу экрана"
 
+# en: {count} done
+several.one = "Готово: {count}"
+# en: {count} done
+several.few = "Готово: {count}"
+# en: {count} done
+several.other = "Готово: {count}"
+# en: Finished: {done} of {all} done
+over = "Конец: готово {done} из {all}"
+# en: Waits for your yes
+waits = "Ждет вашего «да»"
+# en: Waits for your answer
+asks = "Ждет вашего ответа"
+# en: Stopped: say “go on”
+stopped = "Остановлено: скажите «go on»"
+# en: There are no steps to see now
+no_steps = "Сейчас нет шагов, которые можно показать"
+# en: Write to {who}
+write_to = "Сообщение в чат {who}"
+# en: go on
+goes_on = "go on"
+
 [clock]
 # en: Today
 today = "Сегодня"
@@ -1032,6 +1055,51 @@ friday.other = "до {time} пятницы"
 saturday.other = "до {time} субботы"
 # en: until Sunday {time}
 sunday.other = "до {time} воскресенья"
+
+[repeats]
+# en: Looking
+looks = "Посмотрю"
+# en: Doing it
+does = "Сделаю"
+# en: Telling you
+tells = "Сообщу"
+# en: Looking now
+looking = "Смотрю"
+# en: Doing it now
+doing = "Делаю"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "через {time}"
+# en: soon
+soon = "скоро"
+# en: Every {time}: {what}
+each = "Каждые {time}: {what}"
+
+# en: Every
+every = "Каждые"
+# en: Until
+until = "До"
+# en: it happens
+it_is_so = "события"
+# en: I stop it
+they_stop_it = "остановки"
+# en: Now
+at_once = "Сейчас"
+# en: Stop
+stop = "Остановить"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Остановлено, потому что каждый раз не получается: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Время вышло, а этого не произошло: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "На экране этого не видно: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Ждало вашего согласия: {what}"
+# en: Stopped: {what}
+stopped = "Остановлено: {what}"
+# en: See it
+see = "Показать"
 
 [asks]
 # en: Close this tab
@@ -1469,8 +1537,8 @@ gone = "Claude Code получил ваше сообщение."
 
 # en: It is open.
 is_open = "Открыто."
-# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
-is_open_behind = "Открыто, но позади ваших окон. Чтобы увидеть, выключите «Работать позади моих окон» в меню Dardo."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
+is_open_behind = "Открыто, но позади ваших окон. Чтобы увидеть, выключите «{switch}» в меню Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Я скопировал изображение в ваш буфер обмена. Оно заменило то, что вы скопировали раньше."
@@ -1630,6 +1698,15 @@ marked_goes_on = "Выполняется"
 # en: Not done
 marked_not_done = "Не сделано"
 
+# en: {count} step
+steps.one = "{count} шаг"
+# en: {count} steps
+steps.few = "{count} шага"
+# en: {count} steps
+steps.other = "{count} шагов"
+# en: waits for you
+waits_for_you = "ждет вас"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Dardo слушает, пока вы не выключите микрофон. Ваш голос остается на этом Mac."
@@ -1674,6 +1751,66 @@ today = "{number}, сегодня"
 yesterday = "{number}, вчера"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Show me the list"
+# en: Shows every step, and goes on working
+new.show_list.does = "Покажет все шаги и продолжит работу"
+# en: During a long task
+new.show_list.first = "Во время долгой задачи"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "Указатель на полосу: откроется список, Dardo подождёт"
+# en: The bar says who it writes to, not what
+better.to_whom = "Полоса говорит, кому он пишет, а не что"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "И сообщит вам"
+# en: With her chat open
+new.every_so_often.first = "С открытым чатом"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "До слова «stop»"
+# en: With anything you like
+new.remind_me.first = "С чем угодно"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "Кольцо в строке меню показывает, когда: нажмите на него"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Использование Claude теперь совпадает с числом в /usage"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Полоса сверху показывает, на каком шаге долгая задача"
+# en: Press that bar to see the whole list
+better.opens = "Нажмите на неё, и появится весь список"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Сохранение карты больше не считается платежом"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Если он не уверен в вашем «yes, pay», спросит еще раз"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Страница входа больше не останавливает Dardo"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Скажите «save my birthday», и он запомнит"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "«Not to Ana, Theo or Ada» убирает из списка всех троих"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "Если, возможно, уже оплачено, ждет «yes, pay»"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "И после возврата на вкладку Claude не видит номера карты"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "Не спрашивает пароль, который уже подставил браузер"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "Скрывает пароли и карты на страницах еще на 29 языках"
+# en: A question and its buttons are always in one language
+better.one_language = "Вопрос и его кнопки всегда на одном языке"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

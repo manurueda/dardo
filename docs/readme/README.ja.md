@@ -4,9 +4,9 @@
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/logo-dark.webp"><img src="../../assets/readme/ja/logo-light.webp" alt="Dardo" width="256"></picture></p>
 
-<h1 align="center">両手でコーヒーカップを包んだまま<br>Macを使う方法</h1>
+<h1 align="center">Skydiveに代わる無料アプリ<br>完全オープンソース、Rust製</h1>
 
-<p align="center">してほしいことをMacに言ってください。Macが画面を見て、クリックして、文字を打って、うまくいったかどうかを確かめます。</p>
+<p align="center">Dardoは、声で話しかけて使うパソコン用エージェントです。</p>
 
 <p align="center">
   <a href="../../docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-4%2C400%2B%20passing-2ea44f" alt="4,400件を超えるテスト、すべて合格"></a>
@@ -16,19 +16,14 @@
   <a href="#install"><img src="https://img.shields.io/badge/notarized-by%20Apple-555" alt="Appleの公証済み"></a>
   <a href="../../ARCHITECTURE.md"><img src="https://img.shields.io/badge/written%20in-Rust-555" alt="Rustで書かれています"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/manurueda/dardo?label=licence&color=555" alt="MITライセンス"></a>
+  <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/list-dark.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="../../assets/list-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/list-dark.webp">
-    <img src="../../assets/list-light.webp" alt="ひと息で頼まれた4つのことを、Dardoがこなしていきます。頼みごとは画面の右上にリストで並び、済んだものには線が引かれます" width="830">
-  </picture>
-  <br><sub>これは絵です。時計を映しながら一発で撮った動画は、次に載せます。</sub>
-</p>
+https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
-Dardoは、声で話しかけて使う、オープンソースのパソコン用エージェントです。声は、お使いのMacの中で動く音声モデルが聞き取ります。考えるときは、すでにお持ちのClaudeかChatGPTのプラン、または自前のモデルを使います。
+<p align="center"><sub>MacでのDardoは、このとおりの見た目です。ほかのアプリは架空のものです。時計を映しながら一発で撮った録画は、次に載せます。</sub></p>
+
+声は、お使いのMacの中で動く音声モデルが聞き取ります。考えるときは、すでにお持ちのClaudeかChatGPTのプラン、または自前のモデルを使います。
 
 Dardoは[Walid BoulanouarさんのFreefall](https://github.com/walidboulanouar/freefall)から始まりました。それをRustで独自に書き直したものです。Swiftのアプリの横でPythonのプログラムが動く形だったのが、44MBのプログラム1つになりました。[違いはこちら](../../DIFFERENCES.md)（英語）。
 
@@ -50,6 +45,8 @@ Dardoは[Walid BoulanouarさんのFreefall](https://github.com/walidboulanouar/f
 <tr><td>「時計がどこにあるか教えて」</td><td>その場所を指します。クリックはしません</td></tr>
 <tr><td rowspan="2">📋 <b>長い用事</b></td><td>「電車を探して、カレンダーに入れて、<br>Martaさんに知らせて」</td><td>1つずつ順番に片付けて、<br>リストの済んだものに線を引きます</td></tr>
 <tr><td>「このページに書いてあるとおりにやって」</td><td>先に手順を全部読み、できたのを見届けて、<br>リストに1つずつ線を引きます</td></tr>
+<tr><td rowspan="2">🔁 <b>繰り返す</b></td><td>「10分ごとに、Anaさんから<br>連絡が来たか見て」</td><td>自分で見に行き、来たらすぐ知らせます</td></tr>
+<tr><td>「1時間ごとに、立つように言って」</td><td>画面の上で知らせます。<br>やめてと言うまで続けます</td></tr>
 <tr><td rowspan="2">📌 <b>覚える</b></td><td>「リストに牛乳を入れて」</td><td>書き留めます。<br>リストは画面の隅に小さく残ります</td></tr>
 <tr><td>「Safariを使っていると覚えておいて」</td><td>それからは、そのつもりで動きます</td></tr>
 <tr><td>💳 <b>払う</b></td><td>「水道代を払って」</td><td>支払いのページへ行き、金額を伝えて、<br>「はい、払って」を待ちます</td></tr>
@@ -69,9 +66,9 @@ Dardoにクレジットはありません。それに、マウスに近づける
 
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/list-dark.webp"><img src="../../assets/readme/ja/list-light.webp" alt="3つ頼めば、 3つともやります。" width="830"></picture>
+<picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/readme/ja/list-dark.webp"><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/ja/list-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/list-dark-moves.webp"><img src="../../assets/readme/ja/list-light-moves.webp" alt="3つ頼めば、 3つともやります。" width="830"></picture>
 
-頼んだことはリストに並び、済むと線が引かれます。作業の途中でもう1つ言えば、それもリストに加わります。止めても、「続けて」と言えば、その続きから始めます。
+画面の上のバーに、今どれをしているかが出ます。クリックすると、リスト全体が見えます。作業の途中でもう1つ言えば、それもリストに加わります。止めても、「続けて」と言えば、その続きから始めます。
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/write-dark.webp"><img src="../../assets/readme/ja/write-light.webp" alt="話すのはあなた。 打つのはDardo。" width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/mouse-dark.webp"><img src="../../assets/readme/ja/mouse-light.webp" alt="Dardoは作業中。 マウスはあなたの手に。" width="410"></picture>
 

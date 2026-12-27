@@ -6,6 +6,7 @@ mod asking;
 mod bringing;
 mod diary;
 mod did;
+mod glance;
 mod hearing;
 mod internet;
 mod lights;
@@ -15,10 +16,12 @@ mod patience;
 mod pause;
 mod programs;
 mod recording;
+mod repeats;
 mod reporting;
 mod seen;
 mod session;
 mod setup;
+mod steps;
 mod talking;
 mod telling;
 #[cfg(test)]
@@ -35,6 +38,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use dardo_data::{AppCheck, Lack, Recordings};
+use dardo_eyes::Hold;
 use dardo_language::{Failed, Texts};
 use dardo_protocol::NackScope;
 use dardo_protocol::brain::Limits;
@@ -67,6 +71,7 @@ use crate::wait::{first_of, there};
 use crate::wish::Wish;
 use allowing::Asked;
 use diary::Noted;
+use glance::Glance;
 use live::{Live, Setback};
 use patience::Patience;
 use session::Broken;
@@ -117,6 +122,9 @@ struct App {
     /// Of what they said or wrote last: it answers them in it. What it shows by
     /// itself is in the language of the windows, see [`App::shown`].
     tongue: Tongue,
+    /// Of the last card about money: what comes of that stands on it, whatever they talk in by
+    /// then.
+    payment_tongue: Tongue,
     wants: Wants,
     /// Why nothing goes on until the user wants something again.
     broken: Option<Broken>,
@@ -131,6 +139,8 @@ struct App {
     awaited: Option<Awaited>,
     /// They were told in these words that none comes, and none has come since.
     unseen: Option<String>,
+    /// Why no picture leaves now.
+    hides: Option<Hold>,
     asked: Option<Asked>,
     live: Live,
     /// They turned it on, and do not know yet whether it hears them.
@@ -154,6 +164,8 @@ struct App {
     talk_keys: Result<TalkKey, String>,
     /// Whether anything went on at the last two Esc.
     escaped: [bool; 2],
+    /// Their look at the steps of what it is doing.
+    glance: Glance,
     /// `None`: they know how it goes.
     welcome: Option<Welcome>,
     /// `None`: they know all of it.
@@ -163,6 +175,8 @@ struct App {
     noted: Noted,
     /// What was said last of their plan with Claude, while they want to see it.
     limits: Option<Limits>,
+    /// The brain of this session has said what goes on by itself. What is new after that begins now.
+    knows_repeats: bool,
     /// When somebody last did something, or it did something for them.
     stirred: Instant,
     /// A newer version waits until nobody would notice.
@@ -238,6 +252,10 @@ enum Errand {
     DeleteRecordings,
     /// Until what is known of their plan with Claude does not hold any more.
     Limits,
+    /// The app opens where they can see what was found.
+    Sees,
+    /// Where the pointer is, after they have looked at the steps.
+    Glance,
 }
 
 /// What comes of an errand.
@@ -287,6 +305,7 @@ impl App {
             welcome: (!welcomed).then(Welcome::default),
             news: welcomed.then(|| News::after(known)).flatten(),
             tongue,
+            payment_tongue: tongue,
             ports,
             wishes,
             seen,
@@ -302,6 +321,7 @@ impl App {
             some_apps_only,
             awaited: None,
             unseen: None,
+            hides: None,
             asked: None,
             live: Live::default(),
             greets: false,
@@ -314,9 +334,11 @@ impl App {
             is_unheard: false,
             talk_keys: Ok(TalkKey::ControlTwice),
             escaped: [false; 2],
+            glance: Glance::default(),
             check: None,
             noted: Noted::default(),
             limits: None,
+            knows_repeats: false,
             stirred: Instant::now(),
             is_due: false,
             is_replaced: false,
@@ -404,6 +426,8 @@ impl App {
             Wish::Forget => self.forget(),
             Wish::DeleteRecordings => self.delete_recordings(),
             Wish::TalkKeys(keys) => self.talk_keys = keys,
+            Wish::Repeat(change) => self.change_repeat(&change),
+            Wish::Ring(ring) => self.show.stage.goes_on_at(ring),
             Wish::Icon(icon) => self.found_home(icon),
         }
     }
@@ -421,14 +445,17 @@ impl App {
             self.keep(remembered);
         }
         *self.mind.tongue.lock() = self.tongue;
+        *self.mind.shown.lock() = self.view.shown_in;
         let remembered = self.view.settings.memory.then(|| self.memory.kept());
         self.mind.choose(&self.view.settings, remembered);
         let plan = self.plan();
         let goes_on = self.open.as_mut().zip(plan.as_ref());
         if !goes_on.is_some_and(|(open, plan)| open.follow(plan)) {
             self.leave().await;
-            if let Some(plan) = plan {
-                self.enter(plan);
+            match plan {
+                Some(plan) => self.enter(plan),
+                // Nobody is there to do any of it. Whoever comes next says what still goes on.
+                None => self.view.repeats = Arc::default(),
             }
         }
         if self.wants_anything()
@@ -451,6 +478,7 @@ impl App {
         self.look_for_a_gap();
         self.hint();
         self.look_at_light();
+        self.follow_glance();
         self.follow_welcome();
         self.follow_news();
         self.show.stage.to_do(&self.view.settings.to_do, now());
@@ -476,6 +504,7 @@ impl App {
         // Nothing that they said until now is for what comes next, which Live
         // goes on to hear.
         self.wants = Wants::default();
+        self.glance.is_over();
         self.microphone.take_if(|microphone| !microphone.is_live());
         self.said.clear();
         self.is_unheard = false;

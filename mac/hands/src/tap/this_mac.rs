@@ -274,6 +274,7 @@ impl Ears {
         let escape = (touch == Touch::Escape).then_some(Takeover::Escape);
         let takeover = match verdict {
             Verdict::Nothing => None,
+            Verdict::Interrupt if matches!(touch, Touch::Motion(_)) => Some(Takeover::Moves),
             Verdict::Interrupt => Some(Takeover::Interrupt),
             Verdict::StopAll => Some(Takeover::StopAll),
         };
@@ -532,6 +533,14 @@ mod tests {
             [Ok(Takeover::Escape), Ok(Takeover::StopAll)]
         );
         assert!(!ticket.holds());
+
+        // Whoever only moves the pointer can be on the way to look at something.
+        let ticket = brake.ticket();
+        for _ in 0..3 {
+            ears.hear(CGEventType::MouseMoved, &mouse(CGEventType::MouseMoved));
+        }
+        assert_eq!(takeovers.try_recv(), Ok(Takeover::Moves));
+        assert!(!ticket.holds() && takeovers.try_recv().is_err());
 
         *ears.heeded.stops.lock().unwrap() = Stops::Nothing;
         let ticket = brake.ticket();

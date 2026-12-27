@@ -6,10 +6,10 @@ use dardo_system::Rect;
 use objc2::rc::Retained;
 use objc2_quartz_core::CALayer;
 
+use super::button::{self, HIGH, ground};
 use super::canvas::Canvas;
 use super::fuse::Fuse;
 use super::lines::Lines;
-use super::outline::Outline;
 use super::place::rect;
 use super::spot::{Button, Spot};
 use super::words::{Style, Words};
@@ -21,8 +21,6 @@ use crate::signs::signs;
 
 /// The answers take some of the room.
 const WIDEST: f64 = 340.0;
-/// Of a button, which is as far from the end of the glass as from its sides.
-const HIGH: f64 = 30.0;
 /// More lines than that end in dots.
 const MOST_LINES: usize = 3;
 
@@ -43,13 +41,12 @@ impl Asking {
         let no = Words::new(no, Style::Strong, look.ink());
         let yes = Words::new(yes, Style::Strong, look.surface());
         let about = Lines::new(&signs(about), Style::Large, look.ink(), WIDEST, MOST_LINES);
-        let button = |words: &Words| Size::new((words.line(WIDEST).w + 30.0).max(52.0), HIGH);
         let mut row = Row::new(SIDE, about.size.h + LINE - about.pitch);
         let text = row.put(about.size);
         row.skip(SIDE);
-        let on_no = row.put(button(&no));
+        let on_no = row.put(button::size(&no));
         row.skip(6.0);
-        let on_yes = row.put(button(&yes));
+        let on_yes = row.put(button::size(&yes));
         row.skip((LINE - HIGH) / 2.0);
 
         let size = row.size();
@@ -61,9 +58,8 @@ impl Asking {
         let inside = canvas.group();
         inside.setMasksToBounds(true);
         inside.addSublayer(&about.paint(canvas, text));
-        let face = |area: Rect| Outline::new().rounded(area, HIGH / 2.0);
-        inside.addSublayer(&canvas.fill(face(on_no).path(), look.ink().faded(0.12)));
-        inside.addSublayer(&canvas.fill(face(on_yes).path(), look.ink()));
+        inside.addSublayer(&ground(canvas, on_no, look.ink().faded(0.12)));
+        inside.addSublayer(&ground(canvas, on_yes, look.ink()));
         let buttons = [
             Spot::new(canvas, Button::No, on_no, HIGH / 2.0, look.ink()),
             Spot::new(canvas, Button::Yes, on_yes, HIGH / 2.0, look.surface()),

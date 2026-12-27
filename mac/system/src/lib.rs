@@ -22,6 +22,8 @@ mod ax;
 #[cfg(target_os = "macos")]
 mod event;
 #[cfg(target_os = "macos")]
+mod icon;
+#[cfg(target_os = "macos")]
 mod internet;
 #[cfg(target_os = "macos")]
 mod mac;
@@ -42,6 +44,8 @@ pub use tidy::tidy_after;
 
 #[cfg(target_os = "macos")]
 pub use event::{EVENT_TAG, address};
+#[cfg(target_os = "macos")]
+pub use icon::icon_of;
 #[cfg(target_os = "macos")]
 pub use internet::Internet;
 #[cfg(target_os = "macos")]

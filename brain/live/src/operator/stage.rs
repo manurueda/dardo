@@ -10,6 +10,7 @@ use std::time::Duration;
 use dardo_gate::{Question, Reply};
 use dardo_kernel::job::unless;
 use dardo_kernel::testing::{Reply as Script, ScriptedModel};
+use dardo_lines::repeating::Repeating;
 use dardo_lines::{Element, LineId, Point};
 use dardo_list::{Hand, Id, Work};
 use dardo_planner::{Ended, How};
@@ -193,6 +194,12 @@ impl Desk for Session {
     fn tasks(&self) -> Result<String, String> {
         self.desk.tasks()
     }
+    fn repeat(&self, line: Repeating) -> Result<String, String> {
+        self.desk.repeat(line)
+    }
+    fn goes_on(&self) -> Option<String> {
+        self.desk.goes_on()
+    }
     fn learn(&self, word: &str, on: bool) -> Result<(), String> {
         self.desk.learn(word, on)
     }
@@ -220,8 +227,11 @@ impl Desk for Session {
     fn shortcut(&self, says: &str, means: Option<&str>) -> Result<(), String> {
         self.desk.shortcut(says, means)
     }
-    fn stop(&self) -> LocalBoxFuture<'_, ()> {
-        self.desk.stop()
+    fn hears_a_stop(&self, words: &str, was_at_work: bool) {
+        self.desk.hears_a_stop(words, was_at_work);
+    }
+    fn stop(&self, was_at_work: bool) -> LocalBoxFuture<'_, ()> {
+        self.desk.stop(was_at_work)
     }
     fn make_room(&self) -> LocalBoxFuture<'_, Option<String>> {
         self.desk.make_room()

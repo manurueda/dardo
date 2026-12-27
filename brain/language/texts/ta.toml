@@ -358,6 +358,8 @@ record_stopped = "macOS அதை நிறுத்திவிட்டது:
 needs_accessibility = "திரையைப் பகிர Accessibility அனுமதி தேவை"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "ஏதோ ஒன்று பாஸ்வேர்ட் கேட்பதால் Dardo திரையைப் பார்க்கவில்லை. தொடர அதை மூடுங்கள், அல்லது “escape” என்று சொல்லுங்கள்."
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "முன்னால் உள்ள ஆப் பிஸியாக உள்ளது, அதனால் Dardo காத்திருக்கிறது: யாரும் பார்க்கக் கூடாத ஒரு பெட்டி அதில் உள்ளது."
 # en: Screen paused: a password field is focused
 in_a_password_field = "பாஸ்வேர்ட் பெட்டி: திரையைப் பார்க்காது"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -990,6 +992,25 @@ close = "பட்டியலை மூடு"
 # en: Show my list in the corner
 in_corner = "என் பட்டியலை மூலையில் காட்டு"
 
+# en: {count} done
+several.one = "{count} முடிந்தன"
+# en: {count} done
+several.other = "{count} முடிந்தன"
+# en: Finished: {done} of {all} done
+over = "முடிந்தது: {all}-இல் {done} முடிந்தன"
+# en: Waits for your yes
+waits = "உங்கள் சம்மதத்துக்குக் காத்திருக்கிறது"
+# en: Waits for your answer
+asks = "உங்கள் பதிலுக்குக் காத்திருக்கிறது"
+# en: Stopped: say “go on”
+stopped = "நின்றுள்ளது: “go on” எனுங்கள்"
+# en: There are no steps to see now
+no_steps = "இப்போது காண படிகள் எதுவும் இல்லை"
+# en: Write to {who}
+write_to = "{who}-க்கு மெசேஜ்"
+# en: go on
+goes_on = "go on"
+
 [clock]
 # en: Today
 today = "இன்று"
@@ -1019,6 +1040,51 @@ friday.other = "வெள்ளி {time}-க்கு ரீசெட்"
 saturday.other = "சனி {time}-க்கு ரீசெட்"
 # en: until Sunday {time}
 sunday.other = "ஞாயிறு {time}-க்கு ரீசெட்"
+
+[repeats]
+# en: Looking
+looks = "பார்க்கிறேன்"
+# en: Doing it
+does = "செய்கிறேன்"
+# en: Telling you
+tells = "சொல்கிறேன்"
+# en: Looking now
+looking = "பார்க்கிறேன்"
+# en: Doing it now
+doing = "செய்கிறேன்"
+# en: {what} {when}
+says = "{when} {what}"
+# en: in {time}
+in_time = "{time} இல்"
+# en: soon
+soon = "விரைவில்"
+# en: Every {time}: {what}
+each = "ஒவ்வொரு {time}: {what}"
+
+# en: Every
+every = "ஒவ்வொரு"
+# en: Until
+until = "முடிவு"
+# en: it happens
+it_is_so = "அது நடந்ததும்"
+# en: I stop it
+they_stop_it = "நான் நிறுத்தினால்"
+# en: Now
+at_once = "இப்போது"
+# en: Stop
+stop = "நிறுத்து"
+# en: Stopped, because it fails each time: {what}
+in_vain = "நிறுத்தப்பட்டது, ஒவ்வொரு முறையும் தோல்வியடைகிறது: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "நேரம் முடிந்தது, அது நடக்கவில்லை: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "இது திரையில் தெரியவில்லை: {what}"
+# en: It waited for your yes: {what}
+no_yes = "இது உங்கள் சம்மதத்திற்குக் காத்திருந்தது: {what}"
+# en: Stopped: {what}
+stopped = "நிறுத்தப்பட்டது: {what}"
+# en: See it
+see = "பார்"
 
 [asks]
 # en: Close this tab
@@ -1434,8 +1500,8 @@ gone = "உங்கள் மெசேஜ் இப்போது Claude Code-
 
 # en: It is open.
 is_open = "அது திறந்துள்ளது."
-# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
-is_open_behind = "அது திறந்துள்ளது, ஆனால் உங்கள் விண்டோக்களின் பின்னால். அதைப் பார்க்க, Dardo மெனுவில் “விண்டோக்களின் பின்னால் வேலை செய்” என்பதை அணையுங்கள்."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
+is_open_behind = "அது திறந்துள்ளது, ஆனால் உங்கள் விண்டோக்களின் பின்னால். அதைப் பார்க்க, Dardo மெனுவில் “{switch}” என்பதை அணையுங்கள்."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "ஒரு படத்தை உங்கள் கிளிப்போர்டுக்கு நகலெடுத்தேன். நீங்கள் முன்பு நகலெடுத்தது இப்போது அதில் இல்லை."
@@ -1595,6 +1661,13 @@ marked_goes_on = "நடக்கிறது"
 # en: Not done
 marked_not_done = "செய்யப்படவில்லை"
 
+# en: {count} step
+steps.one = "{count} படிகள்"
+# en: {count} steps
+steps.other = "{count} படிகள்"
+# en: waits for you
+waits_for_you = "உங்களுக்காகக் காத்திருக்கிறது"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "நீங்கள் மியூட் செய்யும் வரை கேட்கும். உங்கள் குரல் இந்த Mac-இலேயே இருக்கும்."
@@ -1639,6 +1712,66 @@ today = "{number}, இன்று"
 yesterday = "{number}, நேற்று"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Show me the list"
+# en: Shows every step, and goes on working
+new.show_list.does = "படிகளைக் காட்டி வேலையைத் தொடரும்"
+# en: During a long task
+new.show_list.first = "நீண்ட வேலையின் போது"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "பட்டையில் சுட்டியை வைத்தால் பட்டியல் வரும், Dardo நிற்கும்"
+# en: The bar says who it writes to, not what
+better.to_whom = "யாருக்கு எழுதுகிறது என்று பட்டை சொல்லும், என்ன என்று அல்ல"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "எழுதியதும் சொல்லும்"
+# en: With her chat open
+new.every_so_often.first = "அரட்டை திறந்திருக்க"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "“stop” சொல்லும் வரை"
+# en: With anything you like
+new.remind_me.first = "விரும்பிய எதனுடனும்"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "மெனு பாரின் வளையம் எப்போது எனக் காட்டும்: கிளிக் செய்யுங்கள்"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Claude பயன்பாடு இப்போது /usage காட்டும் அதே எண்"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "நீண்ட வேலை எந்தப் படியில் உள்ளது என மேல் பட்டை காட்டும்"
+# en: Press that bar to see the whole list
+better.opens = "முழுப் பட்டியலைக் காண பட்டையை அழுத்துங்கள்"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "கார்டைச் சேமிப்பதும் பயனரை நீக்குவதும் கட்டணம் அல்ல"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "“yes, pay” என்றீர்களா என உறுதியில்லை எனில் மீண்டும் கேட்கும்"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "உள்நுழைவுப் பக்கத்தில் Dardo இனி நிற்காது"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "“Save my birthday” என்றால், நினைவில் வைக்கும்"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "“Not to Ana, Theo or Ada” மூவரையும் பட்டியலில் நீக்கும்"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "செலுத்தியிருக்கலாம் எனில் “yes, pay”-க்குக் காத்திருக்கும்"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "டேபுக்குத் திரும்பினாலும் கார்டு எண்ணை Claude பார்க்காது"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "பிரவுசர் நிரப்பிய பாஸ்வேர்டை மீண்டும் கேட்காது"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "மேலும் 29 மொழிப் பக்கங்களில் பாஸ்வேர்ட், கார்டை மறைக்கும்"
+# en: A question and its buttons are always in one language
+better.one_language = "கேள்வியும் அதன் பட்டன்களும் எப்போதும் ஒரே மொழியில்"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

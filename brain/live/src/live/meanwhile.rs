@@ -19,10 +19,10 @@ use dardo_kernel::{Job, SpeechError};
 use dardo_list::{Given, Hand, Id, Told};
 use futures_util::FutureExt;
 use tokio::sync::{SetOnce, oneshot};
-use tokio::time::{sleep, sleep_until};
+use tokio::time::{Instant, sleep, sleep_until};
 
 use self::heeds::{Heeds, Trial};
-use super::{Event, Meanwhile, SOON, Talk, Task, is_noise};
+use super::{Event, Meanwhile, SOON, Talk, Task, Work, is_noise};
 use crate::desk::News;
 use crate::directed::directs;
 use crate::ears::Heard;
@@ -143,16 +143,18 @@ impl Alongside {
         }
         self.heeds.rests();
         let talk = &mut self.talk;
-        // The hand was at something else since, and they were told the question only now.
-        talk.mind.history.asks |= self.heeds.is_asked();
-        talk.is_at_work.set(talk.goes_on() || self.heeds.keeper.is_open());
+        if self.heeds.is_asked() {
+            // The hand was at something else since, and they were told the question only now.
+            talk.mind.history.asks.get_or_insert_with(Instant::now);
+        }
+        talk.work.set(self.heeds.at_work(talk.work()));
         let event = talk.rest().await;
         self.reacts(event).await
     }
 
     /// As without a list: their first sound breaks it off.
     async fn does_at_once(&mut self, task: Task) -> Next {
-        self.talk.is_at_work.set(true);
+        self.talk.work.set(Work::IsUnderWay);
         let event = self.talk.answer(task).await;
         // It hears them itself while a line waits for them, and the list has to know what they said.
         let missed = take(&mut self.talk.missed);
@@ -200,6 +202,12 @@ impl Alongside {
                     None | Some(End::Counts) => Next::Works,
                     Some(end) => self.ends(end).await,
                 }
+            }
+            // What they say themselves comes first.
+            Event::GoOn(_) if talk.user.talking => Next::Works,
+            Event::GoOn(words) => {
+                talk.user.would_say(words);
+                self.asks(true)
             }
             // Nothing is under way that could make room.
             Event::TheirHands if talk.user.talking => Next::Works,
@@ -274,14 +282,15 @@ impl Alongside {
         let talk = &mut self.talk;
         // "… and then open the mail. No, stop."
         talk.user.stops |= end == End::Stops;
-        let (was_asked, was_busy) = (talk.user.asked.is_some(), was_busy || talk.goes_on());
+        let work = if was_busy { Work::IsUnderWay } else { talk.work() };
+        let was_asked = talk.user.asked.is_some();
         talk.user.finishes();
         match end {
             End::Asks => return self.asks(true),
             End::Stops => self.heeds.keeper.stops(),
             End::Counts => self.heeds.counts(&self.talk.user),
         }
-        match self.talk.nothing_for_the_model(was_asked, was_busy).await {
+        match self.talk.nothing_for_the_model(was_asked, work).await {
             Some(task) => Next::AtOnce(task),
             None => Next::Works,
         }
@@ -305,7 +314,7 @@ impl Alongside {
         let words = request.as_ref().map_or(String::new(), |request| request.words.clone());
         let given = SetOnce::<Given>::new();
         let left = {
-            let was_open = self.talk.goes_on();
+            let before = self.talk.work();
             let is_elsewhere = self.talk.is_elsewhere();
             let Alongside {
                 talk,
@@ -319,7 +328,7 @@ impl Alongside {
                 user,
                 mind,
                 desk,
-                is_at_work,
+                work,
                 ..
             } = talk;
             let (thinking, gives_time) = (mind.thinking.clone(), mind.gives_time.clone());
@@ -360,7 +369,10 @@ impl Alongside {
             // known whether that was only a noise, or what they say.
             let mut holds = false;
             loop {
-                is_at_work.set(is_whole || was_open || heeds.keeper.is_open());
+                work.set(match is_whole {
+                    true => Work::IsUnderWay,
+                    false => heeds.at_work(before),
+                });
                 let is_out = is_whole && !given.initialized();
                 let came = {
                     let event = async { Came::Event(sounds.next().await) };
@@ -502,8 +514,8 @@ impl Alongside {
                     Event::TheirHands if is_out => None,
                     Event::TheirHands => Some(Left::TheirHands),
                     Event::Stop => Some(Left::Free(Event::Stop)),
-                    // Nobody looks for these while something is under way.
-                    Event::Note(_) | Event::AppAsks(_) => None,
+                    // Nobody looks for these while something is under way, and what was stopped goes on already.
+                    Event::Note(_) | Event::AppAsks(_) | Event::GoOn(_) => None,
                 };
                 if let Some(left) = left {
                     break left;

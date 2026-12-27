@@ -366,6 +366,8 @@ record_stopped = "מערכת macOS עצרה את זה: {says}"
 needs_accessibility = "כדי לשתף את המסך יש לאשר ״נגישות״"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "משהו מבקש סיסמה, ולכן Dardo לא מסתכל על המסך. כדי להמשיך יש לסגור אותו, או לומר ״escape״."
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "היישום שבחזית עסוק, ולכן Dardo ממתין: יש בו שדה שאסור לאיש לראות."
 # en: Screen paused: a password field is focused
 in_a_password_field = "המסך בהשהיה: הסמן נמצא בשדה סיסמה"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -1006,6 +1008,27 @@ close = "סגירת הרשימה"
 # en: Show my list in the corner
 in_corner = "הצגת הרשימה שלי בפינה"
 
+# en: {count} done
+several.one = "{count} בוצעו"
+# en: {count} done
+several.two = "{count} בוצעו"
+# en: {count} done
+several.other = "{count} בוצעו"
+# en: Finished: {done} of {all} done
+over = "הסתיים: {done} מתוך {all} בוצעו"
+# en: Waits for your yes
+waits = "מחכה לאישור שלך"
+# en: Waits for your answer
+asks = "מחכה לתשובה שלך"
+# en: Stopped: say “go on”
+stopped = "נעצר: אפשר לומר ״go on״"
+# en: There are no steps to see now
+no_steps = "אין כרגע שלבים להצגה"
+# en: Write to {who}
+write_to = "הודעה אל {who}"
+# en: go on
+goes_on = "go on"
+
 [clock]
 # en: Today
 today = "היום"
@@ -1035,6 +1058,51 @@ friday.other = "עד יום שישי ב-{time}"
 saturday.other = "עד יום שבת ב-{time}"
 # en: until Sunday {time}
 sunday.other = "עד יום ראשון ב-{time}"
+
+[repeats]
+# en: Looking
+looks = "בדיקה"
+# en: Doing it
+does = "ביצוע"
+# en: Telling you
+tells = "הודעה"
+# en: Looking now
+looking = "בבדיקה"
+# en: Doing it now
+doing = "בביצוע"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "בעוד {time}"
+# en: soon
+soon = "מיד"
+# en: Every {time}: {what}
+each = "כל {time}: {what}"
+
+# en: Every
+every = "כל"
+# en: Until
+until = "עד"
+# en: it happens
+it_is_so = "שזה יקרה"
+# en: I stop it
+they_stop_it = "שאעצור"
+# en: Now
+at_once = "עכשיו"
+# en: Stop
+stop = "עצירה"
+# en: Stopped, because it fails each time: {what}
+in_vain = "הופסק, כי זה נכשל בכל פעם: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "הזמן נגמר וזה לא קרה: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "לא רואים את זה על המסך: {what}"
+# en: It waited for your yes: {what}
+no_yes = "זה חיכה לאישור שלך: {what}"
+# en: Stopped: {what}
+stopped = "הופסק: {what}"
+# en: See it
+see = "הצגה"
 
 [asks]
 # en: Close this tab
@@ -1472,8 +1540,8 @@ gone = "ההודעה שלך הגיעה ל-Claude Code."
 
 # en: It is open.
 is_open = "היישום פתוח."
-# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
-is_open_behind = "היישום פתוח, אבל מאחורי החלונות שלך. כדי לראות אותו יש לכבות את ״עבודה מאחורי החלונות שלי״ בתפריט של Dardo."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
+is_open_behind = "היישום פתוח, אבל מאחורי החלונות שלך. כדי לראות אותו יש לכבות את ״{switch}״ בתפריט של Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "העתקתי תמונה ללוח העריכה שלך. היא החליפה את מה שהעתקת קודם."
@@ -1633,6 +1701,15 @@ marked_goes_on = "בתהליך"
 # en: Not done
 marked_not_done = "לא בוצע"
 
+# en: {count} step
+steps.one = "שלב אחד ({count})"
+# en: {count} steps
+steps.two = "{count} שלבים"
+# en: {count} steps
+steps.other = "{count} שלבים"
+# en: waits for you
+waits_for_you = "מחכה לך"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "הוא מאזין עד שמכבים את ההאזנה. הקול שלך נשאר ב-Mac הזה."
@@ -1677,6 +1754,66 @@ today = "{number}, היום"
 yesterday = "{number}, אתמול"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Show me the list"
+# en: Shows every step, and goes on working
+new.show_list.does = "מציג את כל השלבים וממשיך לעבוד"
+# en: During a long task
+new.show_list.first = "באמצע משימה ארוכה"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "הניחו את הסמן על הפס: הרשימה נפתחת ו-Dardo מחכה"
+# en: The bar says who it writes to, not what
+better.to_whom = "הפס אומר למי כותבים, לא מה"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "מודיע ברגע שכתבה"
+# en: With her chat open
+new.every_so_often.first = "כשהצ׳אט שלה פתוח"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "עד שאומרים ״stop״"
+# en: With anything you like
+new.remind_me.first = "עם כל מה שרוצים"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "טבעת בשורת התפריטים מראה מתי: לוחצים עליה"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "השימוש ב-Claude הוא עכשיו המספר שמציג /usage"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "פס למעלה מראה באיזה שלב נמצאת משימה ארוכה"
+# en: Press that bar to see the whole list
+better.opens = "לחיצה על הפס מציגה את כל הרשימה"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "שמירת כרטיס או מחיקת משתמש כבר לא נחשבות לתשלום"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "אם הוא לא בטוח שנאמר ״yes, pay״, הוא שואל שוב"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "דף התחברות כבר לא עוצר את Dardo"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "אומרים ״save my birthday״ והוא זוכר"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "״Not to Ana, Theo or Ada״ מוריד את שלושתם מהרשימה"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "אם אולי כבר שולם, הוא מחכה ל״yes, pay״ (כן, לשלם) שלך"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "גם בחזרה לכרטיסיה, Claude לא רואה מספר כרטיס אשראי"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "לא מבקש סיסמה שהדפדפן כבר מילא"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "מסתיר סיסמאות וכרטיסי אשראי בעמודים בעוד 29 שפות"
+# en: A question and its buttons are always in one language
+better.one_language = "שאלה והכפתורים שלה תמיד באותה שפה"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

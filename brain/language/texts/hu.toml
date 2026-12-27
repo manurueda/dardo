@@ -358,6 +358,8 @@ record_stopped = "A macOS leállította a képernyő rögzítését: {says}"
 needs_accessibility = "Hogy lássam a képernyőt, engedélyezze ezt: Kisegítő lehetőségek"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "Valami jelszót kér, ezért a Dardo nem nézi a képernyőt. A folytatáshoz zárja be, vagy mondja: „escape”."
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "Az előtérben lévő app elfoglalt, ezért a Dardo vár: van benne egy mező, amelyet senkinek sem szabad látnia."
 # en: Screen paused: a password field is focused
 in_a_password_field = "A képernyő szünetel: a kurzor egy jelszómezőben áll"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -990,6 +992,25 @@ close = "A lista bezárása"
 # en: Show my list in the corner
 in_corner = "A saját listám megjelenítése a sarokban"
 
+# en: {count} done
+several.one = "{count} kész"
+# en: {count} done
+several.other = "{count} kész"
+# en: Finished: {done} of {all} done
+over = "Vége: {done}/{all} kész"
+# en: Waits for your yes
+waits = "Az igenjére vár"
+# en: Waits for your answer
+asks = "A válaszára vár"
+# en: Stopped: say “go on”
+stopped = "Leállt: mondja: „go on”"
+# en: There are no steps to see now
+no_steps = "Most nincsenek megjeleníthető lépések"
+# en: Write to {who}
+write_to = "Üzenet ide: {who}"
+# en: go on
+goes_on = "go on"
+
 [clock]
 # en: Today
 today = "Ma"
@@ -1019,6 +1040,51 @@ friday.other = "péntek {time}-ig"
 saturday.other = "szombat {time}-ig"
 # en: until Sunday {time}
 sunday.other = "vasárnap {time}-ig"
+
+[repeats]
+# en: Looking
+looks = "megnézem"
+# en: Doing it
+does = "megcsinálom"
+# en: Telling you
+tells = "szólok"
+# en: Looking now
+looking = "Nézem"
+# en: Doing it now
+doing = "Csinálom"
+# en: {what} {when}
+says = "{when} {what}"
+# en: in {time}
+in_time = "{time} múlva"
+# en: soon
+soon = "Hamarosan"
+# en: Every {time}: {what}
+each = "{time} időközönként: {what}"
+
+# en: Every
+every = "Időköz"
+# en: Until
+until = "Vége"
+# en: it happens
+it_is_so = "ha megtörténik"
+# en: I stop it
+they_stop_it = "ha leállítom"
+# en: Now
+at_once = "Most"
+# en: Stop
+stop = "Leállítás"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Leállítva, mert minden alkalommal sikertelen: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Letelt az idő, és nem történt meg: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "Nem látszik a képernyőn: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Az Ön igenjére várt: {what}"
+# en: Stopped: {what}
+stopped = "Leállítva: {what}"
+# en: See it
+see = "Megnézem"
 
 [asks]
 # en: Close this tab
@@ -1434,8 +1500,8 @@ gone = "A Claude Code megkapta az üzenetét."
 
 # en: It is open.
 is_open = "Megnyitva."
-# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
-is_open_behind = "Megnyitva, de az ablakai mögött. Ha látni szeretné, kapcsolja ki a Dardo menüjében: „Munka az ablakaim mögött”."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
+is_open_behind = "Megnyitva, de az ablakai mögött. Ha látni szeretné, kapcsolja ki a Dardo menüjében: „{switch}”."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Egy képet másoltam a vágólapjára. Ez került annak a helyére, amit korábban másolt."
@@ -1595,6 +1661,13 @@ marked_goes_on = "Folyamatban"
 # en: Not done
 marked_not_done = "Nincs kész"
 
+# en: {count} step
+steps.one = "{count} lépés"
+# en: {count} steps
+steps.other = "{count} lépés"
+# en: waits for you
+waits_for_you = "Önre vár"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "A Dardo addig figyel, amíg Ön el nem némítja. Az Ön hangja ezen a Macen marad."
@@ -1639,6 +1712,66 @@ today = "{number}, ma"
 yesterday = "{number}, tegnap"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Show me the list"
+# en: Shows every step, and goes on working
+new.show_list.does = "Minden lépést mutat, és dolgozik tovább"
+# en: During a long task
+new.show_list.first = "Hosszú feladat közben"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "Vigye a mutatót a sávra: megnyílik a lista, és Dardo vár"
+# en: The bar says who it writes to, not what
+better.to_whom = "A sáv azt mondja, kinek ír, nem azt, hogy mit"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "Szól, ha már írt"
+# en: With her chat open
+new.every_so_often.first = "Nyitott csevegéssel"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "A „stop” szóig"
+# en: With anything you like
+new.remind_me.first = "Bármivel, amit akar"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "Egy gyűrű a menüsoron mutatja, mikor: kattintson rá"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "A Claude-használat most az a szám, amit a /usage mutat"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Egy sáv felül mutatja, hol tart egy hosszú feladat"
+# en: Press that bar to see the whole list
+better.opens = "Kattintson a sávra, és látja az egész listát"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Kártya mentése vagy felhasználó törlése már nem fizetés"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Ha nem biztos a „yes, pay”-ben, újra megkérdezi"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Egy bejelentkező oldal már nem állítja meg a Dardót"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Mondja: „save my birthday”, és megjegyzi"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "A „Not to Ana, Theo or Ada” mindhármukat leveszi a listáról"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "Ha a fizetés talán már megtörtént, a „yes, pay”-re vár"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "Ha visszatér egy lapra, a Claude ott sem lát kártyaszámot"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "Nem kéri a jelszót, ha a böngésző már beírta"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "Még 29 nyelven takarja el az oldalakon a jelszót és a kártyát"
+# en: A question and its buttons are always in one language
+better.one_language = "A kérdés és a gombjai mindig ugyanazon a nyelven vannak"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

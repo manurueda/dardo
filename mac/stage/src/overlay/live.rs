@@ -191,7 +191,7 @@ impl Live {
             earliest([next, windows.hover(&scene, of_user, now)])
         });
         self.follows_pointer.set(windows.follows_pointer(&scene, now));
-        self.watch_pointer(self.follows_pointer.get() || windows.has_small());
+        self.watch_pointer(self.follows_pointer.get() || windows.minds_pointer());
         earliest([next, self.settles.get()])
     }
 
@@ -233,9 +233,14 @@ impl Live {
         if self.is_stale.get() {
             // There was no display. Who moves the pointer has woken it up.
             self.turn();
-        } else if self.follows_pointer.get() || self.windows.borrow().feels(self.ground.desk.pointer()) {
+        } else if self.feels_pointer() {
             self.run();
         }
+    }
+
+    /// Whether something looks different now that the pointer is where it is.
+    pub fn feels_pointer(&self) -> bool {
+        self.follows_pointer.get() || self.windows.borrow().feels_pointer(self.ground.desk.pointer())
     }
 
     fn click(&self, click: Click, event: &NSEvent, view: &NSView) {

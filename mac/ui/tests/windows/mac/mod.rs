@@ -64,6 +64,7 @@ const TESTS: &[Test] = tests! {
     whole:
         nothing_is_cut_off
         nothing_of_ours_is_cut_off_in_the_box
+        nothing_of_ours_is_cut_off_where_something_repeats
         voice_over_has_something_to_say_wherever_it_stops
         none_of_them_calls_itself_a_question
         a_window_is_as_high_as_its_page;

@@ -1,6 +1,7 @@
 //! What goes to the app, in the order it was said.
 
 use std::cell::Cell;
+use std::time::Duration;
 
 use dardo_kernel::SessionClock;
 use dardo_kernel::connection::Message;
@@ -9,6 +10,7 @@ use dardo_protocol::media::{MediaKind, encode};
 use dardo_protocol::{ErrorEvent, Label, LabelUpdated, Say, ev};
 use serde::Serialize;
 use tokio::sync::mpsc::UnboundedSender;
+use tokio::time::Instant;
 
 pub struct Wire {
     session: String,
@@ -19,6 +21,8 @@ pub struct Wire {
     label: Cell<Label>,
     /// The model of the conversation does, whether or not something acts.
     thinks: Cell<bool>,
+    /// When the app heard the last of these.
+    since: Cell<Instant>,
 }
 
 impl Wire {
@@ -31,6 +35,7 @@ impl Wire {
             played: Cell::new(0),
             label: Cell::new(Label::Listening),
             thinks: Cell::default(),
+            since: Cell::new(Instant::now()),
         }
     }
 
@@ -107,8 +112,15 @@ impl Wire {
 
     fn tell_another(&self, before: (Label, bool)) {
         if self.shown() != before {
+            self.since.set(Instant::now());
             self.tell_label();
         }
+    }
+
+    /// For how long nothing has been at work, as the app shows it. `None`: something is.
+    pub fn rests_for(&self) -> Option<Duration> {
+        let (label, thinks) = self.shown();
+        (label.is_rest() && !thinks).then(|| self.since.get().elapsed())
     }
 
     pub fn tell_label(&self) {
@@ -159,6 +171,24 @@ mod tests {
         wire.thinks(true);
         wire.thinks(false);
         hears(&[json!({"label": "Paused", "thinks": true}), json!({"label": "Paused"})]);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn it_knows_for_how_long_nothing_has_been_at_work() {
+        let wire = Wire::new("s_1".into(), SessionClock::start(), unbounded_channel().0);
+        let minute = Duration::from_secs(60);
+        for (label, thinks, rests) in [
+            (Label::Listening, false, true),
+            (Label::Listening, true, false),
+            (Label::Working, false, false),
+            (Label::Asking, false, false),
+            (Label::Paused, false, true),
+        ] {
+            wire.show(label);
+            wire.thinks(thinks);
+            tokio::time::sleep(minute).await;
+            assert_eq!(wire.rests_for(), rests.then_some(minute), "{label:?} {thinks}");
+        }
     }
 
     #[tokio::test]

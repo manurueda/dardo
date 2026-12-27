@@ -12,7 +12,7 @@ use tokio::time::Instant;
 use super::Left;
 use crate::desk::{Desk, News, Note};
 use crate::ears::Heard;
-use crate::live::is_noise;
+use crate::live::{Work, is_noise};
 use crate::meant::{Are, Asks, At, End, Goes, Meant, Pause, Tell, Then};
 use crate::user::{Request, User};
 
@@ -53,6 +53,14 @@ impl Heeds {
             said: vec![],
             asked: vec![],
             on_the_list: false,
+        }
+    }
+
+    /// What the conversation does for them. `talk`: beside the list.
+    pub fn at_work(&self, talk: Work) -> Work {
+        match self.keeper.is_open() {
+            true => Work::IsUnderWay,
+            false => talk,
         }
     }
 

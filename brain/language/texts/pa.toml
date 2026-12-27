@@ -358,6 +358,8 @@ record_stopped = "macOS ਨੇ ਇਸਨੂੰ ਰੋਕ ਦਿੱਤਾ: {says}
 needs_accessibility = "ਸਕ੍ਰੀਨ ਸਾਂਝੀ ਕਰਨ ਲਈ Accessibility ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "ਕੋਈ ਚੀਜ਼ ਪਾਸਵਰਡ ਮੰਗ ਰਹੀ ਹੈ, ਇਸ ਲਈ Dardo ਸਕ੍ਰੀਨ ਨਹੀਂ ਦੇਖ ਰਿਹਾ। ਅੱਗੇ ਵਧਣ ਲਈ ਉਸਨੂੰ ਬੰਦ ਕਰੋ, ਜਾਂ “escape” ਬੋਲੋ।"
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "ਸਾਹਮਣੇ ਵਾਲੀ ਐਪ ਰੁੱਝੀ ਹੋਈ ਹੈ, ਇਸ ਲਈ Dardo ਉਡੀਕ ਕਰ ਰਿਹਾ ਹੈ: ਉਸ ਵਿੱਚ ਇੱਕ ਅਜਿਹੀ ਫ਼ੀਲਡ ਹੈ ਜੋ ਕਿਸੇ ਨੂੰ ਨਹੀਂ ਦਿਸਣੀ ਚਾਹੀਦੀ।"
 # en: Screen paused: a password field is focused
 in_a_password_field = "ਸਕ੍ਰੀਨ ਦੇਖਣਾ ਰੁਕਿਆ ਹੋਇਆ ਹੈ: ਤੁਸੀਂ ਪਾਸਵਰਡ ਫ਼ੀਲਡ ਵਿੱਚ ਹੋ"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -990,6 +992,25 @@ close = "ਲਿਸਟ ਬੰਦ ਕਰੋ"
 # en: Show my list in the corner
 in_corner = "ਮੇਰੀ ਲਿਸਟ ਕੋਨੇ ਵਿੱਚ ਦਿਖਾਓ"
 
+# en: {count} done
+several.one = "{count} ਹੋ ਗਏ"
+# en: {count} done
+several.other = "{count} ਹੋ ਗਏ"
+# en: Finished: {done} of {all} done
+over = "ਪੂਰਾ: {all} ਵਿੱਚੋਂ {done} ਹੋਏ"
+# en: Waits for your yes
+waits = "ਤੁਹਾਡੀ ਹਾਂ ਦੀ ਉਡੀਕ ਹੈ"
+# en: Waits for your answer
+asks = "ਤੁਹਾਡੇ ਜਵਾਬ ਦੀ ਉਡੀਕ ਹੈ"
+# en: Stopped: say “go on”
+stopped = "ਰੁਕਿਆ ਹੈ: “go on” ਕਹੋ"
+# en: There are no steps to see now
+no_steps = "ਹੁਣ ਦੇਖਣ ਲਈ ਕੋਈ ਕਦਮ ਨਹੀਂ ਹਨ"
+# en: Write to {who}
+write_to = "{who} ਨੂੰ ਮੈਸੇਜ"
+# en: go on
+goes_on = "go on"
+
 [clock]
 # en: Today
 today = "ਅੱਜ"
@@ -1019,6 +1040,51 @@ friday.other = "ਸ਼ੁੱਕਰਵਾਰ {time} ਤੱਕ"
 saturday.other = "ਸ਼ਨੀਵਾਰ {time} ਤੱਕ"
 # en: until Sunday {time}
 sunday.other = "ਐਤਵਾਰ {time} ਤੱਕ"
+
+[repeats]
+# en: Looking
+looks = "ਜਾਂਚ"
+# en: Doing it
+does = "ਕੰਮ"
+# en: Telling you
+tells = "ਸੂਚਨਾ"
+# en: Looking now
+looking = "ਜਾਂਚ ਜਾਰੀ"
+# en: Doing it now
+doing = "ਕੰਮ ਜਾਰੀ"
+# en: {what} {when}
+says = "{when} {what}"
+# en: in {time}
+in_time = "{time} ਵਿੱਚ"
+# en: soon
+soon = "ਜਲਦੀ ਹੀ"
+# en: Every {time}: {what}
+each = "ਹਰ {time}: {what}"
+
+# en: Every
+every = "ਹਰ"
+# en: Until
+until = "ਅੰਤ"
+# en: it happens
+it_is_so = "ਅਜਿਹਾ ਹੋਣ ’ਤੇ"
+# en: I stop it
+they_stop_it = "ਮੇਰੇ ਰੋਕਣ ’ਤੇ"
+# en: Now
+at_once = "ਹੁਣੇ"
+# en: Stop
+stop = "ਰੋਕੋ"
+# en: Stopped, because it fails each time: {what}
+in_vain = "ਰੋਕ ਦਿੱਤਾ, ਕਿਉਂਕਿ ਇਹ ਹਰ ਵਾਰ ਨਾਕਾਮ ਹੋ ਰਿਹਾ ਹੈ: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "ਸਮਾਂ ਪੂਰਾ ਹੋ ਗਿਆ ਅਤੇ ਅਜਿਹਾ ਨਹੀਂ ਹੋਇਆ: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "ਇਹ ਸਕ੍ਰੀਨ ’ਤੇ ਨਹੀਂ ਦਿਸਦਾ: {what}"
+# en: It waited for your yes: {what}
+no_yes = "ਇਹ ਤੁਹਾਡੀ ਹਾਂ ਦੀ ਉਡੀਕ ਵਿੱਚ ਸੀ: {what}"
+# en: Stopped: {what}
+stopped = "ਰੋਕ ਦਿੱਤਾ: {what}"
+# en: See it
+see = "ਵੇਖੋ"
 
 [asks]
 # en: Close this tab
@@ -1434,8 +1500,8 @@ gone = "Claude Code ਨੂੰ ਤੁਹਾਡਾ ਮੈਸੇਜ ਮਿਲ ਗ�
 
 # en: It is open.
 is_open = "ਇਹ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ।"
-# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
-is_open_behind = "ਇਹ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ, ਪਰ ਤੁਹਾਡੀਆਂ ਵਿੰਡੋਆਂ ਦੇ ਪਿੱਛੇ ਹੈ। ਇਸਨੂੰ ਦੇਖਣ ਲਈ Dardo ਦੇ ਮੀਨੂ ਵਿੱਚ “ਮੇਰੀਆਂ ਵਿੰਡੋਆਂ ਦੇ ਪਿੱਛੇ ਕੰਮ ਕਰੋ” ਬੰਦ ਕਰੋ।"
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
+is_open_behind = "ਇਹ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ, ਪਰ ਤੁਹਾਡੀਆਂ ਵਿੰਡੋਆਂ ਦੇ ਪਿੱਛੇ ਹੈ। ਇਸਨੂੰ ਦੇਖਣ ਲਈ Dardo ਦੇ ਮੀਨੂ ਵਿੱਚ “{switch}” ਬੰਦ ਕਰੋ।"
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "ਮੈਂ ਤੁਹਾਡੇ ਕਲਿੱਪਬੋਰਡ ਵਿੱਚ ਇੱਕ ਤਸਵੀਰ ਕਾਪੀ ਕੀਤੀ ਹੈ। ਤੁਸੀਂ ਪਹਿਲਾਂ ਜੋ ਕਾਪੀ ਕੀਤਾ ਸੀ, ਉਸਦੀ ਥਾਂ ਹੁਣ ਇਹ ਤਸਵੀਰ ਹੈ।"
@@ -1595,6 +1661,13 @@ marked_goes_on = "ਚੱਲ ਰਿਹਾ ਹੈ"
 # en: Not done
 marked_not_done = "ਨਹੀਂ ਹੋਇਆ"
 
+# en: {count} step
+steps.one = "{count} ਕਦਮ"
+# en: {count} steps
+steps.other = "{count} ਕਦਮ"
+# en: waits for you
+waits_for_you = "ਤੁਹਾਡੀ ਉਡੀਕ ਹੈ"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "ਇਹ ਉਦੋਂ ਤੱਕ ਸੁਣਦਾ ਹੈ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇਸਨੂੰ ਮਿਊਟ ਨਹੀਂ ਕਰਦੇ। ਤੁਹਾਡੀ ਆਵਾਜ਼ ਇਸੇ Mac ’ਤੇ ਰਹਿੰਦੀ ਹੈ।"
@@ -1639,6 +1712,66 @@ today = "{number}, ਅੱਜ"
 yesterday = "{number}, ਕੱਲ੍ਹ"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Show me the list"
+# en: Shows every step, and goes on working
+new.show_list.does = "ਸਾਰੇ ਪੜਾਅ ਦਿਖਾਉਂਦਾ ਹੈ ਤੇ ਕੰਮ ਜਾਰੀ ਰੱਖਦਾ ਹੈ"
+# en: During a long task
+new.show_list.first = "ਲੰਮੇ ਕੰਮ ਦੌਰਾਨ"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "ਪੱਟੀ ’ਤੇ ਪੁਆਇੰਟਰ ਰੱਖੋ: ਲਿਸਟ ਖੁੱਲ੍ਹਦੀ ਹੈ, Dardo ਉਡੀਕਦਾ ਹੈ"
+# en: The bar says who it writes to, not what
+better.to_whom = "ਪੱਟੀ ਦੱਸਦੀ ਹੈ ਕਿਸ ਨੂੰ ਲਿਖਦਾ ਹੈ, ਕੀ ਨਹੀਂ"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "ਲਿਖਦੇ ਹੀ ਦੱਸਦਾ ਹੈ"
+# en: With her chat open
+new.every_so_often.first = "ਉਸਦੀ ਚੈਟ ਖੁੱਲ੍ਹੀ ਹੋਵੇ"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "ਜਦੋਂ ਤੱਕ “stop” ਨਾ ਕਹੋ"
+# en: With anything you like
+new.remind_me.first = "ਜੋ ਵੀ ਤੁਸੀਂ ਚਾਹੋ"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "ਮੀਨੂ ਬਾਰ ਵਿੱਚ ਇੱਕ ਛੱਲਾ ਦੱਸਦਾ ਹੈ ਕਿ ਕਦੋਂ: ਉਸ ’ਤੇ ਕਲਿੱਕ ਕਰੋ"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Claude ਦੀ ਵਰਤੋਂ ਹੁਣ ਉਹੀ ਨੰਬਰ ਹੈ ਜੋ /usage ਦਿਖਾਉਂਦਾ ਹੈ"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "ਉੱਪਰਲੀ ਪੱਟੀ ਦੱਸਦੀ ਹੈ ਕਿ ਲੰਮਾ ਕੰਮ ਕਿਸ ਪੜਾਅ ’ਤੇ ਹੈ"
+# en: Press that bar to see the whole list
+better.opens = "ਪੂਰੀ ਲਿਸਟ ਦੇਖਣ ਲਈ ਪੱਟੀ ਦਬਾਓ"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "ਕਾਰਡ ਸੇਵ ਕਰਨਾ ਜਾਂ ਯੂਜ਼ਰ ਹਟਾਉਣਾ ਹੁਣ ਪੇਮੈਂਟ ਨਹੀਂ ਹੈ"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "“yes, pay” ਕਿਹਾ ਜਾਂ ਨਹੀਂ, ਪੱਕਾ ਨਾ ਹੋਵੇ ਤਾਂ ਦੁਬਾਰਾ ਪੁੱਛਦਾ ਹੈ"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "ਸਾਈਨ-ਇਨ ਪੇਜ ’ਤੇ Dardo ਹੁਣ ਨਹੀਂ ਰੁਕਦਾ"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "“Save my birthday” ਕਹੋ, ਅਤੇ ਇਹ ਯਾਦ ਰੱਖਦਾ ਹੈ"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "“Not to Ana, Theo or Ada” ਕਹਿਣ ’ਤੇ ਤਿੰਨੇ ਲਿਸਟ ਵਿੱਚੋਂ ਨਿਕਲ ਜਾਂਦੇ ਹਨ"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "ਪੇਮੈਂਟ ਸ਼ਾਇਦ ਹੋ ਚੁੱਕੀ ਹੋਵੇ, ਤਾਂ ਤੁਹਾਡੇ “yes, pay” ਦੀ ਉਡੀਕ ਕਰਦਾ ਹੈ"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "ਟੈਬ ’ਤੇ ਮੁੜਨ ’ਤੇ ਵੀ Claude ਨੂੰ ਕਾਰਡ ਨੰਬਰ ਨਹੀਂ ਦਿਸਦਾ"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "ਬ੍ਰਾਊਜ਼ਰ ਦਾ ਭਰਿਆ ਪਾਸਵਰਡ ਹੁਣ ਨਹੀਂ ਮੰਗਦਾ"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "29 ਹੋਰ ਭਾਸ਼ਾਵਾਂ ਦੇ ਪੇਜਾਂ ’ਤੇ ਪਾਸਵਰਡ ਅਤੇ ਕਾਰਡ ਲੁਕਾਉਂਦਾ ਹੈ"
+# en: A question and its buttons are always in one language
+better.one_language = "ਸਵਾਲ ਅਤੇ ਉਸਦੇ ਬਟਨ ਹਮੇਸ਼ਾ ਇੱਕੋ ਭਾਸ਼ਾ ਵਿੱਚ ਹੁੰਦੇ ਹਨ"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

@@ -90,6 +90,13 @@ mod tests {
             self.stage.plan(&to_do(&steps, done), self.at(seconds));
         }
 
+        /// The same of something short, to which they have added one thing.
+        fn short(&mut self, done: usize, seconds: f64) {
+            self.stage.label(Label::Working, self.at(seconds));
+            let steps = ["Write to Ana", "+Book the court"];
+            self.stage.plan(&to_do(&steps, done), self.at(seconds));
+        }
+
         fn touch(&mut self, touch: Touch, seconds: f64) {
             self.stage.touched(&touch, self.at(seconds));
         }
@@ -97,7 +104,8 @@ mod tests {
         /// What is large, and what is small then.
         fn seen(&self, seconds: f64) -> (Vec<&'static str>, Option<String>) {
             let (scene, now) = (self.scene.borrow(), self.at(seconds));
-            let large = [(scene.list(now), "steps"), (scene.to_do(now), "theirs")];
+            let large = scene.large(now).map(|large| large.list);
+            let large = [(large, "bar"), (scene.list(now), "steps"), (scene.to_do(now), "theirs")];
             let large = large.into_iter().filter_map(|(list, name)| list.map(|_| name));
             let small = scene.small(self.sight, now);
             let small = small.map(|small| [small.says, small.count.as_deref().unwrap_or_default()].join(" "));
@@ -114,7 +122,7 @@ mod tests {
         type Happens = fn(&mut World);
         // What is on their list, what happens, and what is large and what small then.
         type Case<'a> = (&'a str, &'a [&'a str], Happens, &'a [&'a str], Option<&'a str>);
-        let cases: [Case; 17] = [
+        let cases: [Case; 21] = [
             ("nothing is on it", &[], |_| {}, &[], None),
             ("one thing is", &["Buy milk"], |_| {}, &[], Some("Buy milk")),
             ("four are", &LIST, |_| {}, &[], Some(MILK)),
@@ -163,21 +171,21 @@ mod tests {
                 None,
             ),
             (
-                "the agent is at work",
+                "the agent is at a long request",
                 &LIST,
                 |world| world.plan(1, 5.0),
-                &["steps"],
+                &["bar"],
                 Some(MILK),
             ),
             (
-                "and they have closed that",
+                "and they have folded its list",
                 &LIST,
                 |world| {
                     world.plan(1, 4.0);
                     world.touch(Touch::DismissPlan, 5.0);
                 },
-                &[],
-                Some("Find the page 2 of 5"),
+                &["bar"],
+                Some(MILK),
             ),
             (
                 "and nothing is on their own",
@@ -186,14 +194,41 @@ mod tests {
                     world.plan(1, 4.0);
                     world.touch(Touch::DismissPlan, 5.0);
                 },
+                &["bar"],
+                None,
+            ),
+            (
+                "the agent is at something short",
+                &LIST,
+                |world| world.short(1, 5.0),
+                &["steps"],
+                Some(MILK),
+            ),
+            (
+                "and they have closed that",
+                &LIST,
+                |world| {
+                    world.short(1, 4.0);
+                    world.touch(Touch::DismissPlan, 5.0);
+                },
                 &[],
-                Some("Find the page 2 of 5"),
+                Some("Book the court"),
+            ),
+            (
+                "and nothing is on their own, too",
+                &[],
+                |world| {
+                    world.short(0, 4.0);
+                    world.touch(Touch::DismissPlan, 5.0);
+                },
+                &[],
+                Some("Write to Ana 1 of 1"),
             ),
             (
                 "and they want to see it again",
                 &LIST,
                 |world| {
-                    world.plan(1, 3.0);
+                    world.short(1, 3.0);
                     world.touch(Touch::DismissPlan, 4.0);
                     world.touch(Touch::OpenPlan, 5.0);
                 },
@@ -204,10 +239,10 @@ mod tests {
                 "and they hide that too",
                 &LIST,
                 |world| {
-                    world.plan(1, 3.0);
+                    world.short(0, 3.0);
                     world.touch(Touch::DismissPlan, 4.0);
                     world.touch(Touch::HideSmall, 4.5);
-                    world.plan(2, 5.0);
+                    world.short(1, 5.0);
                 },
                 &[],
                 None,
@@ -216,9 +251,9 @@ mod tests {
                 "and it is over",
                 &LIST,
                 |world| {
-                    world.plan(1, 3.0);
+                    world.short(1, 3.0);
                     world.touch(Touch::DismissPlan, 4.0);
-                    world.plan(5, 5.0);
+                    world.short(2, 5.0);
                 },
                 &[],
                 Some(MILK),
@@ -227,11 +262,23 @@ mod tests {
                 "and it leaves off before the end",
                 &LIST,
                 |world| {
-                    world.plan(1, 3.0);
+                    world.short(1, 3.0);
                     world.touch(Touch::DismissPlan, 4.0);
                     world.stage.label(Label::Listening, world.at(5.0));
                 },
                 &[],
+                Some(MILK),
+            ),
+            (
+                "and the model thinks between two of its steps",
+                &LIST,
+                |world| {
+                    world.plan(1, 3.0);
+                    world.touch(Touch::DismissPlan, 4.0);
+                    world.stage.label(Label::Listening, world.at(5.0));
+                    world.stage.thinks(true, world.at(5.0));
+                },
+                &["bar"],
                 Some(MILK),
             ),
             (
@@ -282,11 +329,11 @@ mod tests {
         assert_eq!(world.seen(3700.0).1.as_deref(), Some("Call the dentist +2"));
 
         world.touch(Touch::HideSmall, 3700.0);
-        world.plan(0, 3701.0);
+        world.short(0, 3701.0);
         world.touch(Touch::DismissPlan, 3702.0);
         assert_eq!(
             world.seen(3703.0).1.as_deref(),
-            Some("Open it 1 of 5"),
+            Some("Write to Ana 1 of 1"),
             "that is new too"
         );
     }
@@ -300,10 +347,14 @@ mod tests {
             (small.part, small.is_going_on)
         };
         assert_eq!(turns(&world), (Part::ToCome, false));
-        world.plan(2, 1.0);
+        world.short(1, 1.0);
         world.touch(Touch::DismissPlan, 2.0);
         assert_eq!(turns(&world), (Part::Now, true));
-        world.stage.label(Label::Asking, world.at(3.0));
+        world.stage.label(Label::Listening, world.at(3.0));
+        world.stage.thinks(true, world.at(3.0));
+        assert_eq!(turns(&world), (Part::Now, true), "between two lines, too");
+        world.stage.label(Label::Asking, world.at(4.0));
+        world.stage.ask("Press Send?", None, world.at(4.0));
         assert_eq!(turns(&world), (Part::Now, false), "it waits for the user");
     }
 
@@ -312,17 +363,25 @@ mod tests {
         use dardo_system::testing::FakeDesk;
 
         use crate::landing::Landing;
-        let mut world = World::with(&LIST);
-        world.plan(2, 1.0);
-        let failed = Landing::of_failure(&FakeDesk::new(), "I cannot find it.", &[]);
-        world.stage.draw(failed, world.at(2.0)).unwrap();
-        assert_eq!(world.seen(2.1), (vec![], Some(MILK.into())));
-        world.plan(3, 3.0);
-        assert_eq!(
-            world.seen(3.1).1.as_deref(),
-            Some("Write it down 4 of 5"),
-            "now somebody does"
-        );
+        type GoesOn = fn(&mut World, usize, f64);
+        let cases: [(GoesOn, &[&str], &str); 2] = [
+            (World::short, &[], "Book the court"),
+            // Its bar says it.
+            (World::plan, &["bar"], MILK),
+        ];
+        for (goes_on, large, small) in cases {
+            let mut world = World::with(&LIST);
+            goes_on(&mut world, 0, 1.0);
+            let failed = Landing::of_failure(&FakeDesk::new(), "I cannot find it.", &[]);
+            world.stage.draw(failed, world.at(2.0)).unwrap();
+            assert_eq!(world.seen(2.1), (vec![], Some(MILK.into())));
+            goes_on(&mut world, 1, 3.0);
+            assert_eq!(
+                world.seen(3.1),
+                (large.to_vec(), Some(small.into())),
+                "now somebody does"
+            );
+        }
     }
 
     #[test]
@@ -332,8 +391,8 @@ mod tests {
             shown_in: Written::of("es"),
             ..Choices::default()
         });
-        world.plan(1, 1.0);
+        world.short(0, 1.0);
         world.touch(Touch::DismissPlan, 2.0);
-        assert_eq!(world.seen(3.0).1.as_deref(), Some("Find the page 2 de 5"));
+        assert_eq!(world.seen(3.0).1.as_deref(), Some("Write to Ana 1 de 1"));
     }
 }

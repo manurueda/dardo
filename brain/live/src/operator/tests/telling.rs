@@ -71,7 +71,10 @@ async fn words_a_question_and_a_failure_come_back_unseen_while_they_talk() {
                 .iter()
                 .any(|line| line.starts_with("answer"))
         );
-        assert!(!stage.mind.history.asks, "nobody answers what they have not seen");
+        assert!(
+            stage.mind.history.asks.is_none(),
+            "nobody answers what they have not seen"
+        );
         // Nor does the model think that they know it when only what was said is left of all this.
         for _ in 0..4 {
             stage.mind.history.next_message(false);

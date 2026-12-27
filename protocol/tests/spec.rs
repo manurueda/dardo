@@ -213,6 +213,7 @@ fn client_payloads_round_trip_with_every_field() {
     check::<AxResult>(&s, "AXResult");
     check::<MemorySet>(&s, "MemorySet");
     check::<RecordSet>(&s, "RecordSet");
+    check::<RepeatChange>(&s, "RepeatChange");
     check::<DrawEvent>(&s, "DrawEvent");
 }
 
@@ -236,7 +237,9 @@ fn brain_payloads_round_trip_with_every_field() {
     check::<LiveActivity>(&s, "LiveActivity");
     check::<AxQuery>(&s, "AXQuery");
     check::<PlanUpdated>(&s, "PlanUpdated");
+    check::<PlanShow>(&s, "PlanShow");
     check::<StepWhy>(&s, "StepWhy");
+    check::<StepTo>(&s, "StepTo");
     check::<Tokens>(&s, "Tokens");
     check::<Limits>(&s, "Limits");
     check::<Limit>(&s, "Limit");
@@ -246,6 +249,8 @@ fn brain_payloads_round_trip_with_every_field() {
     check::<PaymentBegan>(&s, "PaymentBegan");
     check::<PaymentSeen>(&s, "PaymentSeen");
     check::<PaymentEnded>(&s, "PaymentEnded");
+    check::<RepeatsNow>(&s, "RepeatsNow");
+    check::<RepeatFound>(&s, "RepeatFound");
 }
 
 #[test]
@@ -336,6 +341,10 @@ fn a_newer_client_is_understood_and_wrong_directions_are_refused() {
         Ok(ClientEvent::ConfirmReply(ConfirmReply { approved: true, .. }))
     ));
     assert!(ClientEvent::decode("live.stop", json!({"x": 1})).is_ok());
+    assert_eq!(
+        ClientEvent::decode("input.go_on", json!({})),
+        Ok(ClientEvent::InputGoOn)
+    );
     assert!(ClientEvent::decode("confirm.reply", json!({"confirm_id": "1"})).is_err());
     assert!(ClientEvent::decode("say", json!({"text": "hi"})).is_err());
     assert!(ClientEvent::decode("no.such.event", json!({})).is_err());

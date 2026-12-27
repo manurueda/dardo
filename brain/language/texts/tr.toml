@@ -358,6 +358,8 @@ record_stopped = "macOS bunu durdurdu: {says}"
 needs_accessibility = "Ekranı paylaşmak için Erişilebilirlik’e izin verin"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "Bir şey parola istiyor, bu yüzden Dardo ekrana bakmıyor. Devam etmek için onu kapatın ya da “escape” deyin."
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "Öndeki uygulama meşgul, bu yüzden Dardo bekliyor: İçinde kimsenin görmemesi gereken bir alan var."
 # en: Screen paused: a password field is focused
 in_a_password_field = "Ekran duraklatıldı: bir parola alanındasınız"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -990,6 +992,25 @@ close = "Listeyi kapat"
 # en: Show my list in the corner
 in_corner = "Listemi köşede göster"
 
+# en: {count} done
+several.one = "{count} tamam"
+# en: {count} done
+several.other = "{count} tamam"
+# en: Finished: {done} of {all} done
+over = "Bitti: {all} adımdan {done} tamam"
+# en: Waits for your yes
+waits = "Onayınızı bekliyor"
+# en: Waits for your answer
+asks = "Yanıtınızı bekliyor"
+# en: Stopped: say “go on”
+stopped = "Durdu: “go on” deyin"
+# en: There are no steps to see now
+no_steps = "Şu anda görülecek adım yok"
+# en: Write to {who}
+write_to = "Mesaj (alıcı: {who})"
+# en: go on
+goes_on = "go on"
+
 [clock]
 # en: Today
 today = "Bugün"
@@ -1019,6 +1040,51 @@ friday.other = "yenilenme: cuma {time}"
 saturday.other = "yenilenme: cumartesi {time}"
 # en: until Sunday {time}
 sunday.other = "yenilenme: pazar {time}"
+
+[repeats]
+# en: Looking
+looks = "bakıyorum"
+# en: Doing it
+does = "yapıyorum"
+# en: Telling you
+tells = "söylüyorum"
+# en: Looking now
+looking = "Bakıyorum"
+# en: Doing it now
+doing = "Yapıyorum"
+# en: {what} {when}
+says = "{when} {what}"
+# en: in {time}
+in_time = "{time} sonra"
+# en: soon
+soon = "Birazdan"
+# en: Every {time}: {what}
+each = "Her {time}: {what}"
+
+# en: Every
+every = "Her"
+# en: Until
+until = "Bitiş"
+# en: it happens
+it_is_so = "olunca"
+# en: I stop it
+they_stop_it = "ben durdurunca"
+# en: Now
+at_once = "Şimdi"
+# en: Stop
+stop = "Durdur"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Durduruldu, çünkü her seferinde başarısız oluyor: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Süre doldu ve bu olmadı: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "Ekranda görünmüyor: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Onayınızı bekledi: {what}"
+# en: Stopped: {what}
+stopped = "Durduruldu: {what}"
+# en: See it
+see = "Gör"
 
 [asks]
 # en: Close this tab
@@ -1434,8 +1500,8 @@ gone = "Mesajınız artık Claude Code’da."
 
 # en: It is open.
 is_open = "Uygulama açık."
-# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
-is_open_behind = "Uygulama açık ama pencerelerinizin arkasında. Görmek için Dardo’nun menüsünde “Pencerelerimin arkasında çalış” seçeneğini kapatın."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
+is_open_behind = "Uygulama açık ama pencerelerinizin arkasında. Görmek için Dardo’nun menüsünde “{switch}” seçeneğini kapatın."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Panonuza bir görüntü kopyaladım. Daha önce kopyaladığınız şeyin yerini aldı."
@@ -1595,6 +1661,13 @@ marked_goes_on = "Sürüyor"
 # en: Not done
 marked_not_done = "Yapılmadı"
 
+# en: {count} step
+steps.one = "{count} adım"
+# en: {count} steps
+steps.other = "{count} adım"
+# en: waits for you
+waits_for_you = "sizi bekliyor"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Siz dinlemeyi kapatana kadar dinler. Sesiniz bu Mac’te kalır."
@@ -1639,6 +1712,66 @@ today = "{number}, bugün"
 yesterday = "{number}, dün"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Show me the list"
+# en: Shows every step, and goes on working
+new.show_list.does = "Adımları gösterir, çalışmaya devam eder"
+# en: During a long task
+new.show_list.first = "Uzun bir iş sırasında"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "İmleci çubuğa getirin: liste açılır, Dardo bekler"
+# en: The bar says who it writes to, not what
+better.to_whom = "Çubuk kime yazdığını söyler, ne yazdığını değil"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "Yazınca haber verir"
+# en: With her chat open
+new.every_so_often.first = "Sohbeti açıkken"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "Siz “stop” deyene dek"
+# en: With anything you like
+new.remind_me.first = "İstediğiniz her şeyle"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "Menü çubuğundaki halka ne zaman olacağını gösterir: tıklayın"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Claude kullanımı artık /usage ile aynı sayı"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Üstteki çubuk uzun bir işin hangi adımda olduğunu gösterir"
+# en: Press that bar to see the whole list
+better.opens = "Tüm listeyi görmek için çubuğa basın"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Kart kaydetmek veya kullanıcı silmek artık ödeme sayılmıyor"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "“yes, pay” dediğinizden emin değilse yeniden sorar"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Oturum açma sayfası artık Dardo’yu durdurmuyor"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "“Save my birthday” deyin, aklında tutar"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "“Not to Ana, Theo or Ada” üçünü de listeden çıkarır"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "Ödeme belki zaten yapıldıysa “yes, pay” demenizi bekler"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "Bir sekmeye dönünce de Claude kart numarasını görmez"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "Tarayıcının doldurduğu parolayı artık sormaz"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "29 dilde daha sayfalardaki parola ve kartları gizler"
+# en: A question and its buttons are always in one language
+better.one_language = "Bir soru ve düğmeleri her zaman aynı dilde"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

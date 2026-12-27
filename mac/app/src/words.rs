@@ -4,9 +4,9 @@
 use std::borrow::Cow;
 use std::sync::LazyLock;
 
-use dardo_instant::in_words;
-use dardo_language::orders::{Did, Texts, Why};
-use dardo_language::{Written, texts};
+use dardo_instant::{in_words, who_said_no};
+use dardo_language::orders::{Did, Texts};
+use dardo_language::{Written, clock, texts};
 use dardo_lines::{drawing, verb_of};
 use dardo_protocol::NotDone;
 use dardo_protocol::brain::{End, Order, OrderBegan, OrderLine};
@@ -22,15 +22,6 @@ static REST: LazyLock<Pattern> = LazyLock::new(|| Pattern::plain(r"[^A-Za-z_]*[A
 static LOOKS_FOR: LazyLock<Pattern> = LazyLock::new(|| Pattern::plain(r#"[^@]*@("(?:[^"\\]|\\.)*"|\(\d+ letters?\))"#));
 /// It stands in place of a text that can be a secret.
 static COUNT: LazyLock<Pattern> = LazyLock::new(|| Pattern::plain(r"\((\d+) letters?\)"));
-
-type Says = fn(&Why) -> &'static str;
-
-/// How the reason ends when a line was denied, and who said no then.
-const DENIED: [(&str, Says); 3] = [
-    ("(not confirmed)", |why| why.you_said_no),
-    ("(stopped by the user)", |why| why.you_stopped_it),
-    ("(nobody answered)", |why| why.you_did_not_answer),
-];
 
 /// What a line did with keys, for who sees them as they are on the keyboard.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -238,8 +229,8 @@ fn why_not(how: &str, reads: Option<Written>) -> Cow<'_, str> {
         return in_words(why, texts(reads));
     }
     match kind {
-        "denied" => match DENIED.iter().find(|(end, _)| why.ends_with(end)) {
-            Some((_, who)) => who(says).into(),
+        "denied" => match who_said_no(why, says) {
+            Some(who) => who.into(),
             None => says.may_not(why).into(),
         },
         "not run" if why.starts_with("the user was asked") => says.you_said_something_else.into(),
@@ -251,6 +242,19 @@ fn why_not(how: &str, reads: Option<Written>) -> Cow<'_, str> {
 /// `(7 letters)` is "7 hidden letters".
 pub(crate) fn plain(text: &str, texts: &Texts) -> String {
     COUNT.replace(text, |count| texts.hidden(group(count, 1).parse().unwrap_or_default()))
+}
+
+/// "30 s", "10 min", "2 h": how often something goes on by itself, as somebody said it. Never "1 min" or "1 h": what
+/// some languages put before it goes only with more than one of them ("Alle 60 min", "Toutes les 60 s").
+pub fn how_often(seconds: u32, clock: &clock::Texts) -> String {
+    let whole = |unit: u32| (seconds > unit && seconds.is_multiple_of(unit)).then(|| (seconds / unit).to_string());
+    if let Some(hours) = whole(3600) {
+        clock.hours(&hours)
+    } else if let Some(minutes) = whole(60) {
+        clock.minutes(&minutes)
+    } else {
+        clock.seconds(&seconds.to_string())
+    }
 }
 
 #[cfg(test)]

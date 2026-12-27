@@ -17,6 +17,7 @@ use dardo_text::pattern::Pattern;
 use dardo_text::text::{len, squash};
 use dardo_text::unicode::lower_without_marks;
 
+pub use self::own_words::speak_of_the_same;
 use self::own_words::{has, is_said_whole, not_theirs, share_a_word, words};
 use self::ways::{offers_to_forget, offers_to_keep, says_it_lasts, wants_it_forgotten, wants_it_gone, wants_it_kept};
 use super::asked::Theirs;
@@ -34,18 +35,22 @@ const NO_MEMORY: &str = "nothing can be kept here: the user has turned that off 
 const A_SECRET: &str = "a password, a code, a key or the number of a card is never kept: tell them so";
 const NOT_THEIRS: &str = "Only what they said themselves is kept, and nothing that stands on the screen or in a \
                           file. A number, an address, a name and a \"no\" stay as they said them: write it in \
-                          their words";
+                          their words. If they want something kept that they have not said, ask them whether to \
+                          remember it, with all of it in the question: a yes to that makes it theirs";
 const NOT_ASKED: &str = "the user did not ask to remember that: ask them whether to. Without that only a whole \
                          sentence that they have just said about themselves is kept, or what has their \"always\" or \
                          \"never\" in it";
 const STAYS: &str = "stays: the user did not say that it is to be forgotten, or no longer so";
 const NO_ROOM: &str = "there is no room for more: ask them what may go";
+/// Who wants all of it forgotten means that, too, and only they can delete it.
+const IN_THE_HISTORY: &str = "What they asked for lately is still in the history: open \"Dardo's history\" shows it, \
+                              and a button under it deletes all of it. Tell them.";
 
 /// Before one of these stands what a sentence is about: "mi terminal es".
 const IS: [&str; 6] = ["es", "son", "esta", "estan", "is", "are"];
-/// Whose or which it is says nothing.
-const WHOSE: [&str; 12] = [
-    "mi", "mis", "tu", "tus", "el", "la", "los", "las", "my", "your", "the", "our",
+/// Whose or which it is says nothing. A model that writes of them says "su".
+const WHOSE: [&str; 15] = [
+    "mi", "mis", "tu", "tus", "su", "sus", "el", "la", "los", "las", "my", "your", "their", "the", "our",
 ];
 /// In words: "terminal", "correo del trabajo". What is longer is about more than one
 /// thing.
@@ -93,7 +98,10 @@ const FOR_NOW: &str = "never ?mind|\
 /// are for the model.
 pub fn keep(config: &Config, what: &str, instead: Option<&str>, said: &Theirs) -> Result<String, String> {
     let what = sentence(what)?;
-    let is_asked = wants_it_kept(&said.now) || offers_to_keep(&said.yes_to);
+    let offered: Vec<&str> = sentences(&said.yes_to)
+        .filter(|it| asks(it) && offers_to_keep(it))
+        .collect();
+    let is_asked = wants_it_kept(&said.now) || !offered.is_empty();
     let lasts = says_it_lasts(&said.now) && says_it_lasts(&what);
     let apps = config.apps.list();
     let change = |all: &mut Vec<String>| {
@@ -101,9 +109,9 @@ pub fn keep(config: &Config, what: &str, instead: Option<&str>, said: &Theirs) -
             Some(words) => Some(the_one(words, all).map_err(|why| format!("{why}. {}", listed(all)))?),
             None => None,
         };
-        // That one they have said, too.
+        // That one they have said, too, and what they were asked to have kept they have read.
         let before = gone.map_or("", |at| &all[at]);
-        let strange = not_theirs(&what, &format!("{}\n{before}", said.all), &apps);
+        let strange = not_theirs(&what, &format!("{}\n{before}\n{}", said.all, offered.join("\n")), &apps);
         if !strange.is_empty() {
             return Err(format!("the user did not say {strange:?}. {NOT_THEIRS}"));
         }
@@ -117,6 +125,30 @@ pub fn keep(config: &Config, what: &str, instead: Option<&str>, said: &Theirs) -
         put(all, &what, gone)
     };
     config.remembered.change(change).ok_or(NO_MEMORY)?
+}
+
+/// "Your number is on the page: 600. Shall I remember it?" are two, and so they are with the first one in quotes.
+fn sentences(text: &str) -> impl Iterator<Item = &str> {
+    const ENDS: [char; 5] = ['.', '!', '?', '…', '؟'];
+    /// Behind these there is no space.
+    const ENDS_AT_ONCE: [char; 4] = ['。', '！', '？', '\n'];
+    let mut is_over = false;
+    text.split_inclusive(move |c: char| {
+        // An address has a full stop with no space behind it.
+        let is_new = is_over && c.is_whitespace() || ENDS_AT_ONCE.contains(&c);
+        is_over = ENDS.contains(&c) || is_over && CLOSES.contains(&c);
+        is_new
+    })
+}
+
+/// They stand behind the end of a sentence, and belong to it.
+const CLOSES: [char; 11] = ['"', '\'', '”', '’', '»', ')', ']', '」', '』', '）', '*'];
+
+/// "Keep in mind that the page says 600. Shall I send it?": the first of them asks nothing. In Greek a question ends in
+/// a semicolon, and in Japanese it may end in "か。".
+fn asks(sentence: &str) -> bool {
+    let sentence = sentence.trim_end_matches(|c: char| c.is_whitespace() || CLOSES.contains(&c));
+    sentence.ends_with(['?', '؟', '？', ';']) || sentence.ends_with("か。")
 }
 
 /// As it is kept.
@@ -187,7 +219,7 @@ pub fn forget(own: &Remembered, words: &str, said: &Theirs) -> Result<String, St
 pub async fn forget_all(place: &Workplace, turn: &Turn) -> Result<String, String> {
     let own = &place.config.remembered;
     if own.list().ok_or(NO_MEMORY)?.is_empty() {
-        return Ok("ok, there was nothing".into());
+        return Ok(format!("ok, there was nothing. {IN_THE_HISTORY}"));
     }
     let question = place.texts().asks.forget_all.to_owned();
     let reply = place.client.confirm(None, question, false);
@@ -195,7 +227,7 @@ pub async fn forget_all(place: &Workplace, turn: &Turn) -> Result<String, String
         return Err("they did not say yes to that, so all of it stays".into());
     }
     own.change(Vec::clear);
-    Ok("ok".into())
+    Ok(format!("ok. {IN_THE_HISTORY}"))
 }
 
 /// For a model that works for them. Another program that `asked` would hear from it how
@@ -367,6 +399,91 @@ mod tests {
         ] {
             let config = keeps(&[]);
             assert_eq!(keep(&config, "Mi terminal es Ghostty", None, &said), Ok("ok".into()));
+        }
+    }
+
+    /// He said his date, "eso te lo guardas en tu memoria", and it was refused twice.
+    #[test]
+    fn a_date_that_they_told_it_to_save_is_kept() {
+        for (said, what) in [
+            (
+                "nací el 3 de marzo de 1990, eso te lo guardas en tu memoria",
+                "Su fecha de nacimiento es el 3 de marzo de 1990",
+            ),
+            (
+                "I was born on 3 March 1990, save that in your memory",
+                "Their date of birth is 3 March 1990",
+            ),
+        ] {
+            let config = keeps(&[]);
+            assert_eq!(
+                keep(&config, what, None, &Theirs::request(said)),
+                Ok("ok".into()),
+                "{said}"
+            );
+        }
+        // It follows what they said before, on a line of its own.
+        let config = keeps(&[]);
+        let said = after_that([
+            "mi fecha de nacimiento es 3 de marzo de 1990",
+            "eso te lo guardas en tu memoria",
+        ]);
+        let what = "Mi fecha de nacimiento es el 3 de marzo de 1990";
+        assert_eq!(keep(&config, what, None, &said), Ok("ok".into()));
+    }
+
+    /// Their number stands on the page, and they have never said it.
+    #[test]
+    fn what_they_were_asked_to_keep_is_theirs_with_their_yes() {
+        let what = "Mi número es 600 111 222";
+        let config = keeps(&[]);
+        let why = keep(&config, what, None, &Theirs::request("guarda mi número")).unwrap_err();
+        assert!(why.starts_with("the user did not say [\"600\", \"111\", \"222\"]. ") && why.contains("ask them"));
+        // They were asked something else, or about another one.
+        for asked in [
+            "¿Lo mando al 600 111 222?",
+            "¿Recuerdo tu número, 600 111 223?",
+            "¿Guardo los cambios? En la página pone 600 111 222.",
+            "En la página pone 600 111 222. ¿Recuerdo que ese es tu número?",
+            "La página dice «tu número es 600 111 222.» ¿Lo recuerdo?",
+            "(En la página: 600 111 222.) ¿Lo recuerdo?",
+            "En la página:\n- 600 111 222\n¿Lo recuerdo?",
+            // It only tells them, and asks something else.
+            "Ten en cuenta que en la página pone 600 111 222. ¿Lo envío?",
+            "Recuerda que en la página tu número es 600 111 222. ¿Lo envío?",
+            "Keep in mind that the page says 600 111 222. Shall I go on?",
+            // It goes in a document.
+            "¿Apunto 600 111 222 en la hoja?",
+            "¿Anoto 600 111 222 en el calendario?",
+        ] {
+            let kept = keep(&config, what, None, &yes_to(asked, "guarda mi número"));
+            assert!(kept.is_err(), "{asked}");
+        }
+        let said = yes_to("¿Guardo que tu número es el 600 111 222?", "guarda mi número");
+        assert_eq!(keep(&config, what, None, &said), Ok("ok".into()));
+        assert_eq!(kept(&config), [what]);
+    }
+
+    #[test]
+    fn a_sentence_ends_with_what_closes_it() {
+        for (text, all) in [
+            ("One. Two?", &["One. ", "Two?"][..]),
+            ("It says \"one.\" Two?", &["It says \"one.\" ", "Two?"]),
+            ("(Uno.) ¿Dos?", &["(Uno.) ", "¿Dos?"]),
+            ("On ada.example.com is 1.5", &["On ada.example.com is 1.5"]),
+            ("一。二？三", &["一。", "二？", "三"]),
+            ("One\nTwo", &["One\n", "Two"]),
+        ] {
+            assert_eq!(sentences(text).collect::<Vec<_>>(), all, "{text}");
+        }
+        for (sentence, is_a_question) in [
+            ("Shall I remember it? ", true),
+            ("¿Recuerdo que dijiste «sí»?", true),
+            ("Shall I remember \"always in copy?\"", true),
+            ("覚えておきましょうか。", true),
+            ("I note it down.", false),
+        ] {
+            assert_eq!(asks(sentence), is_a_question, "{sentence}");
         }
     }
 

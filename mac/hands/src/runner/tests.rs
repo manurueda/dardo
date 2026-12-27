@@ -1524,6 +1524,35 @@ fn a_terminal_that_draws_by_itself_gets_the_keys() {
     assert_eq!(world.sent.sent(), keys, "also when the line names it");
 }
 
+/// Of a known one nobody asks first whether it takes a text that is set in it.
+#[test]
+fn a_text_behind_the_windows_goes_into_a_terminal_by_its_keys() {
+    const TERMINAL: i32 = 700;
+    let mut world = world();
+    world.desk.open_app(TERMINAL, "Terminal", "com.apple.Terminal");
+    let field = FakeElement::new("AXTextArea").of(TERMINAL).holding("❯ ");
+    let field = field.placed(Rect::new(140.0, 140.0, 100.0, 20.0));
+    let field = field.taking(&["AXValue", "AXFocused"]);
+    let root = FakeElement::new("AXApplication").of(TERMINAL);
+    let root = root.with("AXFocusedUIElement", Attribute::Element(field.clone()));
+    world.desk.describe(TERMINAL, root);
+    let app = Some(Target {
+        name: "Terminal".into(),
+        shared: None,
+    });
+    let behind = Scope {
+        app,
+        ..everywhere(Mode::Background)
+    };
+    let keys = [(Input::Text("hi".into()), To::Process(TERMINAL))];
+    world.act(text("hi"), &behind).unwrap();
+    assert_eq!(world.sent.sent(), keys);
+    let order = using(use_of(&field, Deed::Type("hi".into())));
+    world.run(order, &behind).unwrap();
+    assert_eq!(world.sent.sent(), keys, "also when the line names it");
+    assert!(!field.was_asked("AXValue"), "nobody looked at what it shows");
+}
+
 /// The box of a message in a web page, and that page.
 fn message(holds: &str) -> [Arc<FakeElement>; 2] {
     let area = Rect::new(140.0, 140.0, 100.0, 20.0);

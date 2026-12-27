@@ -358,6 +358,8 @@ record_stopped = "macOS దాన్ని ఆపింది: {says}"
 needs_accessibility = "స్క్రీన్ పంపడానికి Accessibility కావాలి"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "ఏదో పాస్‌వర్డ్ అడుగుతోంది, కాబట్టి Dardo స్క్రీన్‌ను చూడటం లేదు. కొనసాగడానికి దాన్ని మూసివేయండి, లేదా “escape” అని చెప్పండి."
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "ముందున్న యాప్ బిజీగా ఉంది, కాబట్టి Dardo వేచి ఉంది: ఎవరూ చూడకూడని బాక్స్ ఒకటి అందులో ఉంది."
 # en: Screen paused: a password field is focused
 in_a_password_field = "పాస్‌వర్డ్ బాక్స్: స్క్రీన్ చూడటం లేదు"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -990,6 +992,25 @@ close = "లిస్ట్‌ను మూసివేయండి"
 # en: Show my list in the corner
 in_corner = "నా లిస్ట్‌ను మూలలో చూపించాలి"
 
+# en: {count} done
+several.one = "{count} అయ్యాయి"
+# en: {count} done
+several.other = "{count} అయ్యాయి"
+# en: Finished: {done} of {all} done
+over = "పూర్తి: {all}లో {done} అయ్యాయి"
+# en: Waits for your yes
+waits = "మీ అంగీకారం కోసం ఆగింది"
+# en: Waits for your answer
+asks = "మీ జవాబు కోసం ఆగింది"
+# en: Stopped: say “go on”
+stopped = "ఆగింది: “go on” అనండి"
+# en: There are no steps to see now
+no_steps = "ఇప్పుడు చూడటానికి దశలు ఏమీ లేవు"
+# en: Write to {who}
+write_to = "{who}కు మెసేజ్"
+# en: go on
+goes_on = "go on"
+
 [clock]
 # en: Today
 today = "ఈ రోజు"
@@ -1019,6 +1040,51 @@ friday.other = "శుక్రవారం {time}కు రీసెట్"
 saturday.other = "శనివారం {time}కు రీసెట్"
 # en: until Sunday {time}
 sunday.other = "ఆదివారం {time}కు రీసెట్"
+
+[repeats]
+# en: Looking
+looks = "చూస్తాను"
+# en: Doing it
+does = "చేస్తాను"
+# en: Telling you
+tells = "చెబుతాను"
+# en: Looking now
+looking = "చూస్తున్నాను"
+# en: Doing it now
+doing = "చేస్తున్నాను"
+# en: {what} {when}
+says = "{when} {what}"
+# en: in {time}
+in_time = "{time}లో"
+# en: soon
+soon = "త్వరలో"
+# en: Every {time}: {what}
+each = "ప్రతి {time}: {what}"
+
+# en: Every
+every = "ప్రతి"
+# en: Until
+until = "ముగింపు"
+# en: it happens
+it_is_so = "అది జరిగినప్పుడు"
+# en: I stop it
+they_stop_it = "నేను ఆపినప్పుడు"
+# en: Now
+at_once = "ఇప్పుడు"
+# en: Stop
+stop = "ఆపండి"
+# en: Stopped, because it fails each time: {what}
+in_vain = "ఆపేశాను, ఎందుకంటే ప్రతిసారీ విఫలమవుతోంది: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "సమయం అయిపోయింది, అది జరగలేదు: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "ఇది స్క్రీన్‌పై కనిపించడం లేదు: {what}"
+# en: It waited for your yes: {what}
+no_yes = "ఇది మీ అనుమతి కోసం వేచి ఉంది: {what}"
+# en: Stopped: {what}
+stopped = "ఆపేశాను: {what}"
+# en: See it
+see = "చూడండి"
 
 [asks]
 # en: Close this tab
@@ -1434,8 +1500,8 @@ gone = "మీ మెసేజ్ ఇప్పుడు Claude Codeకు చే
 
 # en: It is open.
 is_open = "అది తెరిచి ఉంది."
-# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
-is_open_behind = "అది తెరిచి ఉంది, కానీ మీ విండోల వెనుక. దాన్ని చూడటానికి, Dardo మెనూలో “నా విండోల వెనుక పని చేయాలి”ని ఆఫ్ చేయండి."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
+is_open_behind = "అది తెరిచి ఉంది, కానీ మీ విండోల వెనుక. దాన్ని చూడటానికి, Dardo మెనూలో “{switch}”ని ఆఫ్ చేయండి."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "ఒక ఇమేజ్‌ను మీ క్లిప్‌బోర్డ్‌కు కాపీ చేశాను. మీరు ఇంతకు ముందు కాపీ చేసినది ఇప్పుడు అందులో లేదు."
@@ -1595,6 +1661,13 @@ marked_goes_on = "జరుగుతోంది"
 # en: Not done
 marked_not_done = "చేయలేదు"
 
+# en: {count} step
+steps.one = "{count} దశలు"
+# en: {count} steps
+steps.other = "{count} దశలు"
+# en: waits for you
+waits_for_you = "మీ కోసం ఆగింది"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "మీరు మ్యూట్ చేసే వరకు వింటుంది. మీ వాయిస్ ఈ Macలోనే ఉంటుంది."
@@ -1639,6 +1712,66 @@ today = "{number}, ఈ రోజు"
 yesterday = "{number}, నిన్న"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Show me the list"
+# en: Shows every step, and goes on working
+new.show_list.does = "అన్ని దశలు చూపిస్తూ పని కొనసాగిస్తుంది"
+# en: During a long task
+new.show_list.first = "పెద్ద పని మధ్యలో"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "బార్‌పై పాయింటర్ ఉంచండి: లిస్ట్ తెరుచుకుంటుంది, Dardo ఆగుతుంది"
+# en: The bar says who it writes to, not what
+better.to_whom = "ఎవరికి రాస్తుందో బార్ చెబుతుంది, ఏమిటో కాదు"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "రాయగానే చెబుతుంది"
+# en: With her chat open
+new.every_so_often.first = "ఆమె చాట్ తెరిచి ఉండగా"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "“stop” అనే వరకు"
+# en: With anything you like
+new.remind_me.first = "మీకు నచ్చిన దేనితోనైనా"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "మెనూ బార్‌లోని రింగ్ ఎప్పుడో చూపిస్తుంది: దానిపై క్లిక్ చేయండి"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Claude వాడకం ఇప్పుడు /usage చూపే అదే సంఖ్య"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "పెద్ద పని ఏ దశలో ఉందో పైన ఉన్న బార్ చూపిస్తుంది"
+# en: Press that bar to see the whole list
+better.opens = "మొత్తం లిస్ట్ చూడటానికి బార్ నొక్కండి"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "కార్డ్ సేవ్ చేయడం, యూజర్‌ను తొలగించడం పేమెంట్ కాదు"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "“yes, pay” అన్నారో లేదో ఖచ్చితం కాకపోతే మళ్లీ అడుగుతుంది"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "సైన్-ఇన్ పేజీలో Dardo ఇక ఆగిపోదు"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "“Save my birthday” అనండి, గుర్తుంచుకుంటుంది"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "“Not to Ana, Theo or Ada” అంటే ముగ్గురూ లిస్ట్ నుంచి పోతారు"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "ఇప్పటికే చెల్లించి ఉండవచ్చంటే, “yes, pay” కోసం ఆగుతుంది"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "ట్యాబ్‌కు తిరిగి వచ్చినా కార్డ్ నంబర్ Claudeకు కనిపించదు"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "బ్రౌజర్ ఇప్పటికే నింపిన పాస్‌వర్డ్‌ను అడగదు"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "మరో 29 భాషల పేజీల్లో పాస్‌వర్డ్, కార్డ్‌లను దాచిపెడుతుంది"
+# en: A question and its buttons are always in one language
+better.one_language = "ప్రశ్న, దాని బటన్లు ఎప్పుడూ ఒకే భాషలో ఉంటాయి"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

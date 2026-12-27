@@ -14,6 +14,8 @@ pub enum Takeover {
     /// The Esc key, each time: whatever is said or shown goes.
     Escape,
     Interrupt,
+    /// The same, and they did nothing but move the pointer.
+    Moves,
     StopAll,
     /// Control, for the second time in a row. This alone stops nothing.
     Control(Twice),

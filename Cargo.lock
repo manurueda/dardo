@@ -485,7 +485,7 @@ dependencies = [
 
 [[package]]
 name = "dardo"
-version = "0.4.89"
+version = "0.5.4"
 dependencies = [
  "dardo-data",
  "dardo-decide",
@@ -566,6 +566,7 @@ dependencies = [
  "dardo-lines",
  "dardo-planner",
  "dardo-protocol",
+ "dardo-repeat",
  "dardo-text",
  "libc",
  "rustix",
@@ -743,7 +744,7 @@ dependencies = [
 
 [[package]]
 name = "dardo-linux"
-version = "0.4.89"
+version = "0.5.4"
 dependencies = [
  "dardo",
  "dardo-console",
@@ -797,7 +798,7 @@ dependencies = [
 
 [[package]]
 name = "dardo-mac"
-version = "0.4.89"
+version = "0.5.4"
 dependencies = [
  "dardo",
  "dardo-app",
@@ -911,6 +912,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "dardo-repeat"
+version = "0.0.0"
+dependencies = [
+ "dardo-lines",
+ "dardo-protocol",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dardo-score"
 version = "0.0.0"
 dependencies = [
@@ -959,6 +970,7 @@ dependencies = [
  "dardo-picture",
  "dardo-planner",
  "dardo-protocol",
+ "dardo-repeat",
  "dardo-speech",
  "dardo-text",
  "dardo-undo",
@@ -1140,7 +1152,7 @@ dependencies = [
 
 [[package]]
 name = "dardo-windows"
-version = "0.4.89"
+version = "0.5.4"
 dependencies = [
  "dardo-console",
  "dardo-lines",

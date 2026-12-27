@@ -23,8 +23,8 @@ use super::target::Target;
 use super::words::Setting;
 use crate::page::{Seconds, Style};
 
-/// It is as wide whatever it says: its signs stay where they are.
-const SIZE: NSSize = NSSize::new(104.0, HEIGHT);
+/// It is as wide whatever it says: its signs stay where they are. How often something is done has more to say.
+const WIDE: [f64; 2] = [104.0, 140.0];
 /// So much of each end is a sign to press.
 const END: f64 = 34.0;
 /// From the middle of a sign to where its lines end, and how wide they are.
@@ -70,14 +70,15 @@ define_class!(
                 self.sign(by, end).stroke();
             }
             let words = Setting::of(Style::Body).weighing(Weight::Medium);
-            let words = words.text(&seconds.short(), SIZE.width, theme);
+            let wide = self.bounds().size.width;
+            let words = words.text(&seconds.short(), wide, theme);
             let width = words.size().width;
-            words.paint_in(area((SIZE.width - width) / 2.0, 0.0, width, HEIGHT));
+            words.paint_in(area((wide - width) / 2.0, 0.0, width, HEIGHT));
         }
 
         #[unsafe(method(intrinsicContentSize))]
         fn size(&self) -> NSSize {
-            SIZE
+            NSSize::new(self.wide(), HEIGHT)
         }
 
         #[unsafe(method(focusRingMaskBounds))]
@@ -179,8 +180,12 @@ impl Stepper {
         NSView::setNeedsDisplay(self, true);
     }
 
-    pub fn seconds(&self) -> u8 {
+    pub fn seconds(&self) -> u32 {
         self.ivars().seconds.get().now
+    }
+
+    fn wide(&self) -> f64 {
+        WIDE[usize::from(!self.ivars().seconds.get().steps.is_empty())]
     }
 
     /// `false`: it goes no further.
@@ -196,7 +201,7 @@ impl Stepper {
     /// How many each sign adds, and where it is.
     fn signs(&self) -> [(i8, NSRect); 2] {
         let at = |left: f64| area(left, 0.0, END, HEIGHT);
-        [(-right(self), at(0.0)), (right(self), at(SIZE.width - END))]
+        [(-right(self), at(0.0)), (right(self), at(self.wide() - END))]
     }
 
     /// Its lines go through the middle of a pixel: between two they are not

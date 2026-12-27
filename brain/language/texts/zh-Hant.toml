@@ -353,6 +353,8 @@ record_stopped = "macOS 停止了螢幕錄影：{says}"
 needs_accessibility = "要分享螢幕，請先允許「輔助使用」"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "有程式在要求輸入密碼，所以 Dardo 不看螢幕。把它關掉就能繼續，也可以說「按 Esc」。"
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "最前面的 App 正在忙，所以 Dardo 在等：裡面有一個誰都不該看到的欄位。"
 # en: Screen paused: a password field is focused
 in_a_password_field = "已暫停看螢幕：游標在密碼欄位裡"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -977,6 +979,23 @@ close = "關閉清單"
 # en: Show my list in the corner
 in_corner = "在螢幕角落顯示我的清單"
 
+# en: {count} done
+several.other = "完成 {count} 項"
+# en: Finished: {done} of {all} done
+over = "結束：{all} 項中完成 {done} 項"
+# en: Waits for your yes
+waits = "等你同意"
+# en: Waits for your answer
+asks = "等你回答"
+# en: Stopped: say “go on”
+stopped = "已停下：說「繼續」"
+# en: There are no steps to see now
+no_steps = "現在沒有步驟可看"
+# en: Write to {who}
+write_to = "給{who}的訊息"
+# en: go on
+goes_on = "繼續"
+
 [clock]
 # en: Today
 today = "今天"
@@ -1006,6 +1025,51 @@ friday.other = "週五 {time} 重新計算"
 saturday.other = "週六 {time} 重新計算"
 # en: until Sunday {time}
 sunday.other = "週日 {time} 重新計算"
+
+[repeats]
+# en: Looking
+looks = "查看"
+# en: Doing it
+does = "執行"
+# en: Telling you
+tells = "提醒你"
+# en: Looking now
+looking = "正在查看"
+# en: Doing it now
+doing = "正在執行"
+# en: {what} {when}
+says = "{when}{what}"
+# en: in {time}
+in_time = "{time}後"
+# en: soon
+soon = "馬上"
+# en: Every {time}: {what}
+each = "每{time}：{what}"
+
+# en: Every
+every = "每"
+# en: Until
+until = "直到"
+# en: it happens
+it_is_so = "發生"
+# en: I stop it
+they_stop_it = "我停止"
+# en: Now
+at_once = "現在"
+# en: Stop
+stop = "停止"
+# en: Stopped, because it fails each time: {what}
+in_vain = "每次都失敗，已停止：{what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "時間到了，還沒有發生：{what}"
+# en: Not to be seen on the screen: {what}
+not_there = "螢幕上看不到：{what}"
+# en: It waited for your yes: {what}
+no_yes = "一直在等你同意：{what}"
+# en: Stopped: {what}
+stopped = "已停止：{what}"
+# en: See it
+see = "檢視"
 
 [asks]
 # en: Close this tab
@@ -1399,8 +1463,8 @@ gone = "Claude Code 已經收到你的訊息了。"
 
 # en: It is open.
 is_open = "已經打開了。"
-# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
-is_open_behind = "已經打開了，不過在你的視窗後面。想看到它，就在 Dardo 的選單裡關掉「在我的視窗後面工作」。"
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
+is_open_behind = "已經打開了，不過在你的視窗後面。想看到它，就在 Dardo 的選單裡關掉「{switch}」。"
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "我拷貝了一張圖片到剪貼板，它取代了你之前拷貝的內容。"
@@ -1560,6 +1624,11 @@ marked_goes_on = "進行中"
 # en: Not done
 marked_not_done = "未完成"
 
+# en: {count} steps
+steps.other = "{count} 個步驟"
+# en: waits for you
+waits_for_you = "等你同意"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "它會一直聽，直到你關掉麥克風。你的聲音留在這台 Mac 上。"
@@ -1604,6 +1673,66 @@ today = "{number}，今天"
 yesterday = "{number}，昨天"
 # en: {number}, {date}
 dated = "{number}，{date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "給我看清單"
+# en: Shows every step, and goes on working
+new.show_list.does = "顯示所有步驟，同時繼續工作"
+# en: During a long task
+new.show_list.first = "長任務進行時"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "把指標停在橫條上：清單打開，Dardo 會等你"
+# en: The bar says who it writes to, not what
+better.to_whom = "橫條只顯示寫給誰，不顯示內容"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "每10分鐘看看安娜有沒有傳訊息"
+# en: Tells you once she has
+new.every_so_often.does = "她一傳就告訴你"
+# en: With her chat open
+new.every_so_often.first = "先打開和她的聊天"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "每50分鐘叫我起來走走"
+# en: Until you say “stop”
+new.remind_me.does = "直到你說「停」"
+# en: With anything you like
+new.remind_me.first = "什麼事都可以"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "選單列裡的圓環顯示還有多久，點一下就能改"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Claude 用量現在和 /usage 顯示的數字一樣"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "螢幕上方的橫條顯示長任務進行到哪一步"
+# en: Press that bar to see the whole list
+better.opens = "按一下橫條，就能看到整個清單"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "儲存信用卡或刪除使用者，不再算作付款"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "不確定你說了「好的，確認付款」時，它會再問一次"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "登入頁面不會再讓 Dardo 停住"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "說「保存我的生日」，它就會記住"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "說「別傳給安娜、西奧和艾達」，三個人都會從清單裡去掉"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "如果可能已經付過款，它會等你說「好的，確認付款」"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "回到某個標籤頁時，Claude 也看不到信用卡號"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "瀏覽器已經填好的密碼，不再向你要"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "又能在 29 種語言的網頁上遮住密碼和信用卡"
+# en: A question and its buttons are always in one language
+better.one_language = "問題和它的按鈕一律是同一種語言"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

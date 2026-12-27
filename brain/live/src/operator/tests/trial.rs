@@ -248,9 +248,9 @@ async fn what_the_model_had_asked_them_before_is_open_again() {
     asked(&mut stage, None, &["Write to Ana."], false, a_while()).await;
     assert_eq!(stage.told(), [says("Which Ana?")]);
     asked(&mut stage, None, &["The one from work."], true, a_moment()).await;
-    assert!(!stage.mind.history.asks);
+    assert!(stage.mind.history.asks.is_none());
     stage.hand.takes_back(&mut stage.mind);
-    assert!(stage.mind.history.asks && stage.mind.done.is_none());
+    assert!(stage.mind.history.asks.is_some() && stage.mind.done.is_none());
     assert!(stage.mind.history.next_message(true).contains("Which Ana?"));
 }
 

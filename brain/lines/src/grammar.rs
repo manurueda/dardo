@@ -15,6 +15,7 @@ use crate::paths::is_path;
 use crate::place::{Area, Place, Point, Scale};
 use crate::quotes::{is_quoted, said, unquote};
 use crate::reach::{self, Reach};
+use crate::repeating;
 use crate::way::is_way;
 
 pub const MAX_TYPED: usize = 2_000;
@@ -50,9 +51,9 @@ const ALIASES: [(&str, &str); 21] = [
 ];
 
 /// All verbs but the ones that draw.
-const VERBS: [&str; 23] = [
-    "cancel", "choose", "click", "copy", "done", "double", "drag", "focus", "hold", "inspect", "move", "note", "open",
-    "point", "press", "release", "report", "say", "scroll", "tab", "task", "type", "wait",
+const VERBS: [&str; 25] = [
+    "cancel", "choose", "click", "copy", "done", "double", "drag", "every", "focus", "hold", "inspect", "move", "note",
+    "open", "point", "press", "release", "repeat", "report", "say", "scroll", "tab", "task", "type", "wait",
 ];
 
 /// Bullets, a number or backticks before a line.
@@ -258,6 +259,11 @@ impl Grammar<'_> {
             "report" if rest.is_empty() => Ok(Verb::Report),
             "wait" => wait(rest),
             "task" => task(rest),
+            // "Every time you click there", "repeat after me".
+            "every" if is_capital || !begins_with_number(rest) => Err(No::Prose),
+            "repeat" if is_capital || !repeating::is_of_one(rest) => Err(No::Prose),
+            "every" => Ok(Verb::Repeat(repeating::every(rest)?)),
+            "repeat" => Ok(Verb::Repeat(repeating::changes(rest)?)),
             _ => self.drawn(verb, rest, is_capital),
         }
     }

@@ -4,9 +4,9 @@
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/logo-dark.webp"><img src="../../assets/readme/it/logo-light.webp" alt="Dardo" width="256"></picture></p>
 
-<h1 align="center">Come comandare il Mac<br>con tutte e due le mani attorno al cappuccino</h1>
+<h1 align="center">Alternativa gratuita a Skydive,<br>completamente open source, scritta in Rust</h1>
 
-<p align="center">Di’ al Mac che cosa deve fare. Lui guarda lo schermo, clicca, scrive e controlla se ha funzionato.</p>
+<p align="center">Dardo è un agente per il tuo computer, e lo comandi parlando.</p>
 
 <p align="center">
   <a href="../../docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-4%2C400%2B%20passing-2ea44f" alt="Oltre 4.400 test, tutti superati"></a>
@@ -16,19 +16,14 @@
   <a href="#install"><img src="https://img.shields.io/badge/notarized-by%20Apple-555" alt="Autenticato da Apple"></a>
   <a href="../../ARCHITECTURE.md"><img src="https://img.shields.io/badge/written%20in-Rust-555" alt="Scritto in Rust"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/manurueda/dardo?label=licence&color=555" alt="Licenza MIT"></a>
+  <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/list-dark.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="../../assets/list-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/list-dark.webp">
-    <img src="../../assets/list-light.webp" alt="Dardo fa quattro cose chieste tutte d’un fiato. Stanno in una lista in alto a destra sullo schermo, e quelle già fatte sono barrate" width="830">
-  </picture>
-  <br><sub>Questo è un disegno. Il filmato, in un’unica ripresa e con un orologio, verrà dopo.</sub>
-</p>
+https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
-Dardo è un agente open source per il tuo computer, e lo comandi parlando. Ti sente con un modello di riconoscimento vocale, sul tuo Mac, e pensa con l’abbonamento a Claude o a ChatGPT che hai già, o con un modello tuo.
+<p align="center"><sub>Ecco com’è Dardo su un Mac. Le altre app sono inventate. Una registrazione in un’unica ripresa, con un orologio, verrà dopo.</sub></p>
+
+Dardo ti sente con un modello di riconoscimento vocale, sul tuo Mac, e pensa con l’abbonamento a Claude o a ChatGPT che hai già, o con un modello tuo.
 
 Dardo è nato da [Freefall, di Walid Boulanouar](https://github.com/walidboulanouar/freefall), e ne è una riscrittura indipendente in Rust: un solo programma da 44 MB al posto di un’app in Swift con accanto un programma in Python. [Che cosa cambia](../../DIFFERENCES.md) (in inglese).
 
@@ -50,6 +45,8 @@ Dardo è nato da [Freefall, di Walid Boulanouar](https://github.com/walidboulano
 <tr><td>«Mostrami dov’è l’orologio»</td><td>Te lo indica, senza cliccare su nulla</td></tr>
 <tr><td rowspan="2">📋 <b>Lavori lunghi</b></td><td>«Trova un treno, mettilo nel mio calendario e avvisa Marta»</td><td>Fa le cose una dopo l’altra, e le spunta da una lista</td></tr>
 <tr><td>«Fai quello che dice questa pagina»</td><td>Legge prima tutti i passi, e spunta ognuno quando ha visto che ha funzionato</td></tr>
+<tr><td rowspan="2">🔁 <b>Ripetere</b></td><td>«Ogni 10 minuti guarda se Ana ha scritto»</td><td>Guarda da solo, e ti avvisa appena ha scritto</td></tr>
+<tr><td>«Ogni ora dimmi di alzarmi»</td><td>Te lo dice in alto sullo schermo, finché non gli dici di smettere</td></tr>
 <tr><td rowspan="2">📌 <b>Ricordare</b></td><td>«Metti il latte nella mia lista»</td><td>Lo annota. La tua lista resta in piccolo in un angolo dello schermo</td></tr>
 <tr><td>«Ricordati che uso Safari»</td><td>Da lì in poi ne tiene conto</td></tr>
 <tr><td>💳 <b>Pagare</b></td><td>«Paga la bolletta dell’acqua»</td><td>Ci va, ti dice quanto costa e aspetta il tuo «sì, paga»</td></tr>
@@ -69,9 +66,9 @@ Ecco che cosa ti porti a casa.
 
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/list-dark.webp"><img src="../../assets/readme/it/list-light.webp" alt="Chiedigli tre cose. Le fa tutte e tre." width="830"></picture>
+<picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/readme/it/list-dark.webp"><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/it/list-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/list-dark-moves.webp"><img src="../../assets/readme/it/list-light-moves.webp" alt="Chiedigli tre cose. Le fa tutte e tre." width="830"></picture>
 
-Compaiono in una lista e vengono spuntate una a una. Chiedigliene un’altra mentre lavora, e si aggiunge alle altre. Se lo fermi, di’ «continua», e riprende da dove era rimasto.
+Una barra in alto sullo schermo dice a quale è arrivato, e con un clic si vede tutta la lista. Chiedigliene un’altra mentre lavora, e si aggiunge alle altre. Se lo fermi, di’ «continua», e riprende da dove era rimasto.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/write-dark.webp"><img src="../../assets/readme/it/write-light.webp" alt="Tu parli. Lui scrive." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/mouse-dark.webp"><img src="../../assets/readme/it/mouse-light.webp" alt="Lui lavora. Il mouse resta tuo." width="410"></picture>
 

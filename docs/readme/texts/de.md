@@ -6,10 +6,10 @@ Alle Texte des README und seiner Bilder. So ändert man sie: [docs/readme/README
 Dardo
 
 ## top.headline
-So bedienst du deinen Mac<br>mit beiden Händen an der Kaffeetasse
+Kostenlose Alternative zu Skydive,<br>komplett Open Source, in Rust geschrieben
 
 ## top.subtitle
-Sag deinem Mac, was er tun soll. Er schaut auf den Bildschirm, klickt, tippt und prüft, ob es geklappt hat.
+Dardo ist ein Agent für deinen Computer, den du per Sprache steuerst.
 
 ## badge.tests
 Mehr als 4.400 Tests, alle bestanden
@@ -33,13 +33,10 @@ In Rust geschrieben
 MIT-Lizenz
 
 ## top.film
-Dardo erledigt vier Dinge, um die er in einem Atemzug gebeten wurde. Sie stehen als Liste oben rechts auf dem Bildschirm, und was erledigt ist, wird durchgestrichen
-
-## top.drawing
-Das ist eine Zeichnung. Der Film, ohne Schnitt und mit laufender Uhr, kommt als Nächstes.
+So sieht Dardo auf einem Mac aus. Die anderen Apps sind erfunden. Eine Aufnahme ohne Schnitt, mit laufender Uhr, kommt als Nächstes.
 
 ## what.text
-Dardo ist ein Open-Source-Agent für deinen Computer, mit dem du redest. Er hört dich über eine Spracherkennung, die auf deinem eigenen Mac läuft, und er denkt mit dem Claude- oder ChatGPT-Abo, das du schon hast, oder mit deinem eigenen Modell.
+Dardo hört dich über eine Spracherkennung, die auf deinem eigenen Mac läuft, und er denkt mit dem Claude- oder ChatGPT-Abo, das du schon hast, oder mit deinem eigenen Modell.
 
 Angefangen hat Dardo als [Freefall von Walid Boulanouar](https://github.com/walidboulanouar/freefall), und er ist eine unabhängige Neufassung davon in Rust: ein einziges Programm mit 44 MB statt einer Swift-App mit einem Python-Programm daneben. [Was anders ist]({root}DIFFERENCES.md) (auf Englisch).
 
@@ -148,6 +145,21 @@ Macht eins nach dem anderen und hakt es auf einer Liste ab
 ## say.long.2.does
 Liest zuerst alle Schritte und hakt jeden ab, sobald er sieht, dass es geklappt hat
 
+## say.again
+Wiederholen
+
+## say.again.1
+„Schau alle 10 Minuten, ob Ana geschrieben hat“
+
+## say.again.1.does
+Schaut von allein nach und sagt dir Bescheid, sobald sie geschrieben hat
+
+## say.again.2
+„Sag mir jede Stunde, dass ich aufstehen soll“
+
+## say.again.2.does
+Sagt es dir oben auf dem Bildschirm, bis du „Stopp“ sagst
+
 ## say.keep
 Merken
 
@@ -214,6 +226,9 @@ Kopier die Summe ins Budget
 ## list.three
 Schick es Ana
 
+## list.step
+2 von 3
+
 ## sheet.name
 Budget 2027
 
@@ -236,7 +251,7 @@ Reisen
 Fotos
 
 ## list.text
-Sie erscheinen als Liste und werden abgehakt. Sag noch etwas, während Dardo arbeitet, und es kommt dazu. Stoppst du ihn, genügt „weiter“, und er macht da weiter, wo er war.
+Eine Leiste oben am Bildschirm zeigt, was gerade dran ist, und ein Klick darauf die ganze Liste. Sag noch etwas, während Dardo arbeitet, und es kommt dazu. Stoppst du ihn, genügt „weiter“, und er macht da weiter, wo er war.
 
 ## write.title
 Du redest.<br>Dardo tippt.

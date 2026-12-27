@@ -6,10 +6,10 @@ Todos os textos do README e das imagens dele. Como mudá-los: [docs/readme/READM
 Dardo
 
 ## top.headline
-Como usar o seu Mac<br>com as duas mãos na caneca de café
+Alternativa gratuita ao Skydive,<br>totalmente de código aberto, feita em Rust
 
 ## top.subtitle
-Diga ao seu Mac o que fazer. Ele olha a tela, clica, digita e confere se deu certo.
+O Dardo é um agente para o seu computador, e você o controla falando.
 
 ## badge.tests
 Mais de 4.400 testes, todos passando
@@ -33,13 +33,10 @@ Escrito em Rust
 Licença MIT
 
 ## top.film
-O Dardo faz quatro coisas pedidas de um fôlego só. Elas ficam em uma lista no canto superior direito da tela, e o que já está feito aparece riscado
-
-## top.drawing
-Isto é um desenho. O vídeo, sem cortes e com relógio, vem em seguida.
+É assim que o Dardo aparece em um Mac. Os outros aplicativos são inventados. Uma gravação sem cortes, com relógio, vem em seguida.
 
 ## what.text
-O Dardo é um agente de código aberto para o seu computador, e você fala com ele. Ele ouve você com um modelo de voz no seu próprio Mac e pensa com o plano do Claude ou do ChatGPT que você já tem, ou com um modelo seu.
+O Dardo ouve você com um modelo de voz no seu próprio Mac e pensa com o plano do Claude ou do ChatGPT que você já tem, ou com um modelo seu.
 
 O Dardo começou como o [Freefall, de Walid Boulanouar](https://github.com/walidboulanouar/freefall), e é uma reescrita independente dele em Rust: um programa só, de 44 MB, no lugar de um app em Swift com um programa em Python ao lado. [O que é diferente]({root}DIFFERENCES.md) (em inglês).
 
@@ -148,6 +145,21 @@ Faz uma coisa depois da outra e vai riscando da lista
 ## say.long.2.does
 Lê todos os passos primeiro e risca cada um depois de ver que deu certo
 
+## say.again
+Repetir
+
+## say.again.1
+“A cada 10 minutos, vê se a Ana escreveu”
+
+## say.again.1.does
+Olha sozinho e avisa você assim que ela escrever
+
+## say.again.2
+“A cada hora, me diz para levantar”
+
+## say.again.2.does
+Avisa no alto da tela, até você dizer para parar
+
 ## say.keep
 Guardar
 
@@ -214,6 +226,9 @@ Copia o total para o orçamento
 ## list.three
 Manda para a Ana
 
+## list.step
+2 de 3
+
 ## sheet.name
 Orçamento 2027
 
@@ -236,7 +251,7 @@ Viagens
 Fotos
 
 ## list.text
-Elas aparecem em uma lista e vão sendo riscadas. Diga mais uma enquanto ele trabalha, e ela se junta às outras. Se você parar o Dardo, é só dizer “continua” que ele retoma de onde estava.
+Uma barra no alto da tela mostra em qual ele está, e com um clique você vê a lista toda. Diga mais uma enquanto ele trabalha, e ela se junta às outras. Se você parar o Dardo, é só dizer “continua” que ele retoma de onde estava.
 
 ## write.title
 Você fala.<br>Ele digita.

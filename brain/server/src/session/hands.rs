@@ -18,7 +18,7 @@ use dardo_text::text::prefix;
 use futures_util::future::{LocalBoxFuture, ready};
 
 use super::asked::Asked;
-use super::client::{Client, Money, TELLS_WITHIN, is_observed, observed};
+use super::client::{Client, Money, Silence, TELLS_WITHIN, is_observed, observed};
 use super::paying::Paying;
 use super::reported::name;
 use super::terms::{Terms, is_app_name};
@@ -46,6 +46,8 @@ pub struct RunHands {
     previewed: Cell<bool>,
     /// That place.
     at: Cell<Option<AxPlace>>,
+    /// That line sends a message to somebody, for all that anybody knows.
+    is_a_message: Cell<bool>,
     /// The user knows that the clipboard is no longer theirs.
     told_clipboard: Cell<bool>,
 }
@@ -64,6 +66,7 @@ impl RunHands {
             written: RefCell::default(),
             previewed: Cell::default(),
             at: Cell::default(),
+            is_a_message: Cell::default(),
             told_clipboard: Cell::default(),
         }
     }
@@ -81,8 +84,7 @@ impl RunHands {
         let is_next = self.asked.may_be_paid().is_some();
         let may_be_paid = is_next || self.asked.was_refused();
         let is_shown = self.terms.can("payments");
-        let Client { wire, tongue, .. } = &*self.client;
-        let paying = is_shown.then(|| Rc::new(Paying::new(wire.clone(), tongue.now(), may_be_paid)));
+        let paying = is_shown.then(|| Rc::new(Paying::new(self.client.wire.clone(), may_be_paid)));
         self.asked.pays(paying.clone(), payment.amount.clone());
         // With the sum its card would look like the one before. Without it the question stands
         // there, which says that this can be the second time.
@@ -221,11 +223,14 @@ impl Hands for RunHands {
 
     fn may_be_paid_by<'a>(&'a self, button: &'a Element, pays: bool) -> LocalBoxFuture<'a, bool> {
         Box::pin(async move {
-            if !self.asked.was_pressed() {
+            if !self.asked.can_be_tried_again() {
                 return false;
             }
             self.asked.comes_back_to(button);
-            if pays && let Some(listed) = self.in_front().await {
+            if pays
+                && self.asked.was_pressed()
+                && let Some(listed) = self.in_front().await
+            {
                 self.asked.goes_on_to(button, &listed);
             }
             self.asked.may_be_paid_by(button)
@@ -234,6 +239,10 @@ impl Hands for RunHands {
 
     fn unseen_chat_of(&self) -> Option<String> {
         self.asked.unseen_chat_of()
+    }
+
+    fn they_talk(&self) -> Option<LocalBoxFuture<'_, ()>> {
+        Some(Box::pin(self.client.they_talk()?))
     }
 
     fn begin(&self, cmd: &Command, frame: &Frame) -> LineId {
@@ -266,6 +275,10 @@ impl Hands for RunHands {
         self.client.wire.show(Label::Working);
         if acts_on_an_app(cmd) {
             self.trace.goes_out();
+            // Who scrolls only reads on.
+            if !matches!(cmd.verb, Verb::Scroll { .. }) {
+                self.asked.acts();
+            }
         }
         if may_bring_another_page(cmd, line.on, self.terms.platform) {
             self.asked.moves_on();
@@ -349,7 +362,10 @@ impl Confirm for RunHands {
             .with_another_try(self.asked.was_refused())
             .after_a_payment(self.asked.can_be_tried_again());
         match self.asked.is_on_their_list() {
-            Some(is_on_it) => asked.with_a_list(is_on_it).with_a_next(self.asked.has_a_next()),
+            Some(is_on_it) => asked
+                .with_a_list(is_on_it)
+                .with_a_next(self.asked.has_a_next())
+                .held_back(self.asked.is_held_back()),
             None => asked,
         }
     }
@@ -360,6 +376,8 @@ impl Confirm for RunHands {
 
     fn decided(&self, cmd: &Command, verdict: &Verdict) {
         self.hides_what_it_types(cmd, verdict);
+        let sends = cmd.presses_return() || verdict.is_a_message();
+        self.is_a_message.set(sends && verdict.sends_to_somebody());
         let finished = SafetyEvent {
             cmd_id: name(self.line.get()),
             risk: verdict.risk,
@@ -377,24 +395,37 @@ impl Confirm for RunHands {
     fn ask(&self, ask: Ask) -> LocalBoxFuture<'_, Reply> {
         Box::pin(async move {
             let line = format!("{}: {}", self.written.borrow(), ask.summary);
+            let pays = ask.pays.is_some();
+            let is_a_message = self.is_a_message.get() && !pays;
             // Of money they are told each time.
-            let goes_twice = ask.by_itself && ask.pays.is_none();
+            let goes_twice = ask.by_itself && !pays;
             let reply = match self.asked.has_let_go(&line) && goes_twice {
                 true => Reply::Yes,
                 false => {
                     let (since, id) = (self.clock.now(), self.line.get());
                     self.trace.asks(&ask.summary);
                     let gone = self.leaves(ask.on);
-                    let (says, does) = (ask.summary, ask.does);
+                    let (says, does) = ((ask.summary, ask.told_in), ask.does);
+                    let may_be_away = !ask.by_itself && self.asked.cause().asked.is_by_itself();
+                    let silence = match may_be_away {
+                        true => Silence::NoLater,
+                        false => Silence::of(ask.by_itself),
+                    };
                     let money = ask.pays.zip(ask.payment);
                     let money = money.map(|(again, payment)| self.money(again, payment));
-                    let reply = self.client.asks(Some(id), says, ask.by_itself, money, does, gone);
+                    self.asked.asks_of_the_next(is_a_message);
+                    let reply = self.client.asks(Some(id), says, silence, money, does, gone);
                     let reply = reply.await;
+                    self.asked.asks_of_the_next(false);
                     self.trace.waited(self.clock.now() - since);
                     reply
                 }
             };
-            self.asked.answered(&reply, self.terms.asks());
+            // "Send the message to “Theo”?" "No." is "not to Theo".
+            let no = self.client.said_no().filter(|_| is_a_message && reply == Reply::No);
+            if !no.is_some_and(|no| self.asked.refuses_the_next(&no)) {
+                self.asked.answered(&reply, self.terms.asks());
+            }
             if goes_twice && reply.is_a_yes() {
                 self.asked.lets_go(line);
             }

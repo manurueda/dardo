@@ -11,6 +11,7 @@ use dardo_kernel::config::{Remembered, SpokenShortcut, SpokenShortcuts, ToDo, Wo
 use dardo_kernel::job::{unless, wait_until};
 use dardo_kernel::online::Online;
 use dardo_kernel::{Frame, FrameRing, SessionClock};
+use dardo_lines::repeating::Repeating;
 use dardo_lines::{Area, Element, Point};
 use dardo_picture::Picture;
 use dardo_planner::{Ended, FrameHold, How, Posted};
@@ -227,6 +228,10 @@ pub struct FakeDesk {
     /// Turns taken so far.
     pub turns: Cell<usize>,
     pub stops: Cell<usize>,
+    /// The conversation was, at the last of those.
+    pub was_at_work: Cell<bool>,
+    /// The words of each, and whether something of the conversation was under way.
+    pub said_stop: RefCell<Vec<(String, bool)>>,
     /// How many times somebody had to stop for the user.
     pub rooms: Cell<usize>,
     /// What they had asked for elsewhere, and stops the next time.
@@ -262,6 +267,8 @@ pub struct FakeDesk {
     pub words: Words,
     pub shortcuts: SpokenShortcuts,
     pub to_do: ToDo,
+    /// What goes on by itself: the lines that asked for it.
+    pub repeats: RefCell<Vec<String>>,
     /// `None`: they want no memory.
     pub remembered: Remembered,
 }
@@ -449,6 +456,16 @@ impl Desk for FakeDesk {
         Ok(self.to_do.list().join("\n"))
     }
 
+    fn repeat(&self, line: Repeating) -> Result<String, String> {
+        self.repeats.borrow_mut().push(line.to_string());
+        Ok("ok".into())
+    }
+
+    fn goes_on(&self) -> Option<String> {
+        let repeats = self.repeats.borrow();
+        (!repeats.is_empty()).then(|| repeats.join("; "))
+    }
+
     fn learn(&self, word: &str, on: bool) -> Result<(), String> {
         self.words.learn(word, on)
     }
@@ -523,9 +540,14 @@ impl Desk for FakeDesk {
         Ok(())
     }
 
+    fn hears_a_stop(&self, words: &str, was_at_work: bool) {
+        self.said_stop.borrow_mut().push((words.into(), was_at_work));
+    }
+
     /// Like a session, it waits until whoever acts has let go.
-    fn stop(&self) -> LocalBoxFuture<'_, ()> {
+    fn stop(&self, was_at_work: bool) -> LocalBoxFuture<'_, ()> {
         self.stops.set(self.stops.get() + 1);
+        self.was_at_work.set(was_at_work);
         self.let_go()
     }
 

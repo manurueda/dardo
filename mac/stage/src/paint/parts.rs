@@ -3,7 +3,7 @@
 
 use dardo_system::{Point, Rect};
 use objc2::rc::Retained;
-use objc2_quartz_core::CALayer;
+use objc2_quartz_core::{CALayer, CAShapeLayer};
 
 use super::beam::beam;
 use super::canvas::{Canvas, shade};
@@ -146,12 +146,17 @@ pub(crate) fn badge(canvas: Canvas, number: u8, colour: Option<Colour>) -> Part 
 /// What takes a drawing away.
 pub(crate) fn close(canvas: Canvas, area: Rect) -> Retained<CALayer> {
     let part = Part::on_glass(canvas, Size::new(area.w, area.h), area.h / 2.0);
-    let at = |x: f64, y: f64| Point::new(area.w / 2.0 + x, area.h / 2.0 + y);
-    let cross = Outline::new().start(at(-3.0, -3.0)).line(at(3.0, 3.0));
-    let cross = cross.start(at(3.0, -3.0)).line(at(-3.0, 3.0));
-    part.add(&canvas.stroke(cross.path(), canvas.look.ink(), 1.5));
+    part.add(&cross(canvas, part.size.at(0.0, 0.0).center(), 3.0, 1.5));
     part.layer.setFrame(rect(area));
     part.layer
+}
+
+/// From its middle it goes so far to each side.
+pub(super) fn cross(canvas: Canvas, middle: Point, far: f64, thick: f64) -> Retained<CAShapeLayer> {
+    let at = |x: f64, y: f64| middle.moved(x, y);
+    let cross = Outline::new().start(at(-far, -far)).line(at(far, far));
+    let cross = cross.start(at(far, -far)).line(at(-far, far));
+    canvas.stroke(cross.path(), canvas.look.ink(), thick)
 }
 
 /// From a card to what it is about.

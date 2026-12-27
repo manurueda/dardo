@@ -128,6 +128,12 @@ impl Runner {
             Ok(checked) => checked,
             Err(refusal) => return Err(undone(Miss::Refused(refusal))),
         };
+        // They can be saying just now that this one gets none: "a Theo no".
+        if let Some(is_known) = hands.they_talk()
+            && gate.sends_by_a_list(cmd, &checked)
+        {
+            is_known.await;
+        }
         let keys = self.keys_at_stake(cmd, &checked).await;
         let mut assessed = checked;
         let mut verdict = self.in_its_turn(cmd, &assessed, &step.planned, frame).await;
@@ -459,7 +465,7 @@ impl Runner {
             clock,
             ..
         } = &self.parts;
-        let needs_it = !settings.blind && cmd.is_about_the_screen();
+        let needs_it = !settings.blind && cmd.is_about_the_screen(settings.platform == Platform::Macos);
         let looks_different = sight::changed_under(cmd, frame, ring, clock.now()).await;
         // Next to a video it would look different each time. The model has seen the
         // new picture and means that place, and nobody had to be asked about it.
@@ -565,7 +571,7 @@ impl Runner {
         };
         let there = self.parts.hands.under(at, frame).await;
         there.zip(verdict.target.as_ref()).is_some_and(|(now, then)| {
-            now == *then || verdict.pays && is_still(then, &now) && costs_the_same(then, &now)
+            now.is_as_it_was(then) || verdict.pays && is_still(then, &now) && costs_the_same(then, &now)
         })
     }
 

@@ -359,6 +359,8 @@ record_stopped = "macOS ಅದನ್ನು ನಿಲ್ಲಿಸಿತು: {says
 needs_accessibility = "ಸ್ಕ್ರೀನ್ ಕಳುಹಿಸಲು Accessibility ಬೇಕು"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "ಪಾಸ್‌ವರ್ಡ್ ಕೇಳುವ ಏನೋ ತೆರೆದಿದೆ, ಹಾಗಾಗಿ Dardo ಸ್ಕ್ರೀನ್ ನೋಡುತ್ತಿಲ್ಲ. ಮುಂದುವರಿಯಲು ಅದನ್ನು ಮುಚ್ಚಿ, ಅಥವಾ “escape” ಎಂದು ಹೇಳಿ."
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "ಮುಂದಿರುವ ಆ್ಯಪ್ ಬ್ಯುಸಿಯಾಗಿದೆ, ಹಾಗಾಗಿ Dardo ಕಾಯುತ್ತಿದೆ: ಯಾರೂ ನೋಡಬಾರದ ಒಂದು ಬಾಕ್ಸ್ ಅದರಲ್ಲಿದೆ."
 # en: Screen paused: a password field is focused
 in_a_password_field = "ಪಾಸ್‌ವರ್ಡ್ ಬಾಕ್ಸ್: ಸ್ಕ್ರೀನ್ ನೋಡುತ್ತಿಲ್ಲ"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -991,6 +993,25 @@ close = "ಪಟ್ಟಿಯನ್ನು ಮುಚ್ಚಿ"
 # en: Show my list in the corner
 in_corner = "ನನ್ನ ಪಟ್ಟಿಯನ್ನು ಮೂಲೆಯಲ್ಲಿ ತೋರಿಸಿ"
 
+# en: {count} done
+several.one = "{count} ಆಯಿತು"
+# en: {count} done
+several.other = "{count} ಆಯಿತು"
+# en: Finished: {done} of {all} done
+over = "ಮುಗಿದಿದೆ: {all} ರಲ್ಲಿ {done} ಆಯಿತು"
+# en: Waits for your yes
+waits = "ನಿಮ್ಮ ಒಪ್ಪಿಗೆಗೆ ಕಾಯುತ್ತಿದೆ"
+# en: Waits for your answer
+asks = "ನಿಮ್ಮ ಉತ್ತರಕ್ಕೆ ಕಾಯುತ್ತಿದೆ"
+# en: Stopped: say “go on”
+stopped = "ನಿಂತಿದೆ: “go on” ಎನ್ನಿ"
+# en: There are no steps to see now
+no_steps = "ಈಗ ನೋಡಲು ಯಾವುದೇ ಹಂತಗಳಿಲ್ಲ"
+# en: Write to {who}
+write_to = "{who} ಗೆ ಮೆಸೇಜ್"
+# en: go on
+goes_on = "go on"
+
 [clock]
 # en: Today
 today = "ಇಂದು"
@@ -1020,6 +1041,51 @@ friday.other = "ಶುಕ್ರವಾರ {time} ಕ್ಕೆ ರೀಸೆಟ್"
 saturday.other = "ಶನಿವಾರ {time} ಕ್ಕೆ ರೀಸೆಟ್"
 # en: until Sunday {time}
 sunday.other = "ಭಾನುವಾರ {time} ಕ್ಕೆ ರೀಸೆಟ್"
+
+[repeats]
+# en: Looking
+looks = "ನೋಡುತ್ತೇನೆ"
+# en: Doing it
+does = "ಮಾಡುತ್ತೇನೆ"
+# en: Telling you
+tells = "ತಿಳಿಸುತ್ತೇನೆ"
+# en: Looking now
+looking = "ನೋಡುತ್ತಿದ್ದೇನೆ"
+# en: Doing it now
+doing = "ಮಾಡುತ್ತಿದ್ದೇನೆ"
+# en: {what} {when}
+says = "{when} {what}"
+# en: in {time}
+in_time = "{time}ನಲ್ಲಿ"
+# en: soon
+soon = "ಶೀಘ್ರದಲ್ಲೇ"
+# en: Every {time}: {what}
+each = "ಪ್ರತಿ {time}: {what}"
+
+# en: Every
+every = "ಪ್ರತಿ"
+# en: Until
+until = "ಅಂತ್ಯ"
+# en: it happens
+it_is_so = "ಅದು ಆದಾಗ"
+# en: I stop it
+they_stop_it = "ನಾನು ನಿಲ್ಲಿಸಿದಾಗ"
+# en: Now
+at_once = "ಈಗ"
+# en: Stop
+stop = "ನಿಲ್ಲಿಸಿ"
+# en: Stopped, because it fails each time: {what}
+in_vain = "ನಿಲ್ಲಿಸಲಾಗಿದೆ, ಏಕೆಂದರೆ ಪ್ರತಿ ಬಾರಿಯೂ ವಿಫಲವಾಗುತ್ತಿದೆ: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "ಸಮಯ ಮುಗಿದಿದೆ, ಅದು ಆಗಲಿಲ್ಲ: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "ಇದು ಸ್ಕ್ರೀನ್ ಮೇಲೆ ಕಾಣುತ್ತಿಲ್ಲ: {what}"
+# en: It waited for your yes: {what}
+no_yes = "ಇದು ನಿಮ್ಮ ಒಪ್ಪಿಗೆಗಾಗಿ ಕಾಯುತ್ತಿತ್ತು: {what}"
+# en: Stopped: {what}
+stopped = "ನಿಲ್ಲಿಸಲಾಗಿದೆ: {what}"
+# en: See it
+see = "ನೋಡಿ"
 
 [asks]
 # en: Close this tab
@@ -1435,8 +1501,8 @@ gone = "ನಿಮ್ಮ ಮೆಸೇಜ್ ಈಗ Claude Code ಗೆ ತಲು�
 
 # en: It is open.
 is_open = "ಅದು ತೆರೆದಿದೆ."
-# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
-is_open_behind = "ಅದು ತೆರೆದಿದೆ, ಆದರೆ ನಿಮ್ಮ ವಿಂಡೋಗಳ ಹಿಂದೆ. ಅದನ್ನು ನೋಡಲು, Dardo ಮೆನುವಿನಲ್ಲಿ “ನನ್ನ ವಿಂಡೋಗಳ ಹಿಂದೆ ಕೆಲಸ ಮಾಡಿ” ಎಂಬುದನ್ನು ಆಫ್ ಮಾಡಿ."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
+is_open_behind = "ಅದು ತೆರೆದಿದೆ, ಆದರೆ ನಿಮ್ಮ ವಿಂಡೋಗಳ ಹಿಂದೆ. ಅದನ್ನು ನೋಡಲು, Dardo ಮೆನುವಿನಲ್ಲಿ “{switch}” ಎಂಬುದನ್ನು ಆಫ್ ಮಾಡಿ."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "ಒಂದು ಚಿತ್ರವನ್ನು ನಿಮ್ಮ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ಕಾಪಿ ಮಾಡಿದ್ದೇನೆ. ನೀವು ಮೊದಲು ಕಾಪಿ ಮಾಡಿದ್ದು ಈಗ ಅದರಲ್ಲಿ ಇಲ್ಲ."
@@ -1596,6 +1662,13 @@ marked_goes_on = "ನಡೆಯುತ್ತಿದೆ"
 # en: Not done
 marked_not_done = "ಮಾಡಿಲ್ಲ"
 
+# en: {count} step
+steps.one = "{count} ಹಂತಗಳು"
+# en: {count} steps
+steps.other = "{count} ಹಂತಗಳು"
+# en: waits for you
+waits_for_you = "ನಿಮಗಾಗಿ ಕಾಯುತ್ತಿದೆ"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "ನೀವು ಮ್ಯೂಟ್ ಮಾಡುವವರೆಗೆ ಕೇಳಿಸಿಕೊಳ್ಳುತ್ತದೆ. ನಿಮ್ಮ ಧ್ವನಿ ಈ Mac ನಲ್ಲೇ ಇರುತ್ತದೆ."
@@ -1640,6 +1713,66 @@ today = "{number}, ಇಂದು"
 yesterday = "{number}, ನಿನ್ನೆ"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Show me the list"
+# en: Shows every step, and goes on working
+new.show_list.does = "ಎಲ್ಲ ಹಂತ ತೋರಿಸಿ ಕೆಲಸ ಮುಂದುವರಿಸುತ್ತದೆ"
+# en: During a long task
+new.show_list.first = "ದೀರ್ಘ ಕೆಲಸದ ನಡುವೆ"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "ಬಾರ್ ಮೇಲೆ ಪಾಯಿಂಟರ್ ಇಡಿ: ಪಟ್ಟಿ ತೆರೆಯುತ್ತದೆ, Dardo ಕಾಯುತ್ತದೆ"
+# en: The bar says who it writes to, not what
+better.to_whom = "ಬಾರ್ ಯಾರಿಗೆ ಎಂದು ಹೇಳುತ್ತದೆ, ಏನು ಎಂದಲ್ಲ"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "ಬರೆದ ಕೂಡಲೇ ಹೇಳುತ್ತದೆ"
+# en: With her chat open
+new.every_so_often.first = "ಅವರ ಚಾಟ್ ತೆರೆದಿರುವಾಗ"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "“stop” ಹೇಳುವವರೆಗೆ"
+# en: With anything you like
+new.remind_me.first = "ಯಾವುದಕ್ಕಾದರೂ"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "ಮೆನು ಬಾರ್‌ನ ಉಂಗುರ ಯಾವಾಗ ಎಂದು ತೋರಿಸುತ್ತದೆ: ಕ್ಲಿಕ್ ಮಾಡಿ"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Claude ಬಳಕೆ ಈಗ /usage ತೋರಿಸುವ ಅದೇ ಸಂಖ್ಯೆ"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "ದೀರ್ಘ ಕೆಲಸ ಯಾವ ಹಂತದಲ್ಲಿದೆ ಎಂದು ಮೇಲಿನ ಬಾರ್ ತೋರಿಸುತ್ತದೆ"
+# en: Press that bar to see the whole list
+better.opens = "ಪೂರ್ಣ ಪಟ್ಟಿ ನೋಡಲು ಬಾರ್ ಒತ್ತಿ"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "ಕಾರ್ಡ್ ಉಳಿಸುವುದು, ಬಳಕೆದಾರರನ್ನು ಅಳಿಸುವುದು ಪಾವತಿಯಲ್ಲ"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "“yes, pay” ಖಚಿತವಾಗದಿದ್ದರೆ, ಮತ್ತೆ ಕೇಳುತ್ತದೆ"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "ಸೈನ್-ಇನ್ ಪುಟದಲ್ಲಿ Dardo ಇನ್ನು ನಿಲ್ಲುವುದಿಲ್ಲ"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "“Save my birthday” ಎನ್ನಿ, ಅದು ನೆನಪಿಡುತ್ತದೆ"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "“Not to Ana, Theo or Ada” ಎಂದರೆ ಮೂವರೂ ಪಟ್ಟಿಯಿಂದ ಹೊರಗೆ"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "ಈಗಾಗಲೇ ಪಾವತಿಯಾಗಿರಬಹುದಾದರೆ, “yes, pay” ಗಾಗಿ ಕಾಯುತ್ತದೆ"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "ಟ್ಯಾಬ್‌ಗೆ ಮರಳಿದಾಗಲೂ Claude ಗೆ ಕಾರ್ಡ್ ನಂಬರ್ ಕಾಣುವುದಿಲ್ಲ"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "ಬ್ರೌಸರ್ ಈಗಾಗಲೇ ತುಂಬಿದ ಪಾಸ್‌ವರ್ಡ್ ಅನ್ನು ಕೇಳುವುದಿಲ್ಲ"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "ಇನ್ನೂ 29 ಭಾಷೆಗಳ ಪುಟಗಳಲ್ಲಿ ಪಾಸ್‌ವರ್ಡ್, ಕಾರ್ಡ್ ಮರೆಮಾಡುತ್ತದೆ"
+# en: A question and its buttons are always in one language
+better.one_language = "ಪ್ರಶ್ನೆ ಮತ್ತು ಅದರ ಬಟನ್‌ಗಳು ಯಾವಾಗಲೂ ಒಂದೇ ಭಾಷೆಯಲ್ಲಿ"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

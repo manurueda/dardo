@@ -3,7 +3,7 @@
 #[cfg(test)]
 pub mod testing;
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use dardo_kernel::config::split_spec;
@@ -34,6 +34,8 @@ pub struct LiveMode {
     /// Of the session: it is there before a conversation begins, and after it has ended.
     list: Option<Listed>,
     state: RefCell<State>,
+    /// The last stop ended something of it.
+    was_stopped: Cell<bool>,
 }
 
 #[derive(Default)]
@@ -88,6 +90,7 @@ impl LiveMode {
             planning,
             list,
             state: RefCell::default(),
+            was_stopped: Cell::default(),
         }
     }
 
@@ -279,6 +282,7 @@ impl LiveMode {
     /// The user stopped everything. The conversation goes on after that, with
     /// nothing of what they said before.
     pub fn halt(&self) {
+        self.was_stopped.set(self.is_at_work());
         match &mut *self.state.borrow_mut() {
             State::Off => {}
             State::Starting { heard, .. } => heard.clear(),
@@ -302,6 +306,13 @@ impl LiveMode {
             _ => return false,
         }
         true
+    }
+
+    /// They only had a look at the list that it was at, and it goes on as if they had said these `words`. False: it was
+    /// at none, or is over, and somebody else has to.
+    pub fn go_on(&self, words: &str) -> bool {
+        let was_stopped = self.was_stopped.take();
+        matches!(&*self.state.borrow(), State::On { call, .. } if was_stopped && call.go_on(words))
     }
 
     /// Whether somebody who types "cancel" may mean what it does or asks.

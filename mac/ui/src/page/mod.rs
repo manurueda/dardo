@@ -4,6 +4,7 @@
 mod control;
 mod list;
 mod phrase;
+mod round;
 mod sign;
 
 use dardo_language::Texts;
@@ -13,6 +14,7 @@ use crate::own::Own;
 pub use control::*;
 pub use list::{Entry, Group};
 pub use phrase::*;
+pub use round::{Beside, Round};
 pub use sign::Sign;
 
 /// From top to bottom.
@@ -34,6 +36,8 @@ pub struct Row {
     pub ground: Ground,
     /// Before the words, for what they are about.
     pub sign: Option<Sign>,
+    /// In place of a sign: the app that it is about, and how long until its time comes.
+    pub round: Option<Round>,
     /// It is about the row above it, and its words stand under those of that one,
     /// which has a sign.
     pub is_under: bool,
@@ -240,6 +244,11 @@ impl Row {
             sign: Some(sign),
             ..self
         }
+    }
+
+    pub fn in_a_ring(self, round: Round) -> Row {
+        let round = Some(round);
+        Row { round, ..self }
     }
 
     pub fn under(self) -> Row {

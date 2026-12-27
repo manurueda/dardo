@@ -13,7 +13,7 @@ async fn others_are(world: &World, names: &[&str]) {
 }
 
 /// So many milliseconds go by. What is open hears the room.
-async fn pass(world: &World, ms: u64) {
+pub(super) async fn pass(world: &World, ms: u64) {
     let start = Instant::now();
     loop {
         let left = Duration::from_millis(ms).saturating_sub(start.elapsed());

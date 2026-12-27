@@ -50,8 +50,8 @@ pub struct Tongue {
     spanish: Option<Written>,
     /// They like another language best, and are told all in it, whatever they say.
     own: Option<Written>,
-    /// They chose to read this one of ours, and speak what comes first on their computer: only
-    /// what they can say is in that.
+    /// They chose to read this English, and speak what comes first on their computer: only what
+    /// they can say is in that.
     read: Option<Written>,
 }
 
@@ -139,10 +139,10 @@ impl Tongue {
         let Some(read) = read else {
             return theirs;
         };
-        let is_ours = matches!(Language::of(read), Some(Language::English | Language::Spanish));
         match theirs.speaks {
-            // Many read English windows, and that does not say that they speak it.
-            Speaks::Other(_) | Speaks::Neither if is_ours => Tongue {
+            // Many read English windows, and that does not say that they speak it. Of any other
+            // one it does: who chooses Spanish on a German computer says "sí".
+            Speaks::Other(_) | Speaks::Neither if Language::of(read) == Some(Language::English) => Tongue {
                 read: Written::of(read),
                 ..theirs
             },
@@ -190,6 +190,16 @@ impl Tongue {
             speaks => speaks,
         };
         Tongue { speaks, ..self }
+    }
+
+    /// For what stands beside a text that somebody else has written, in this language: all in
+    /// that one. `None`: nobody says.
+    pub fn beside(self, language: Option<&str>) -> Tongue {
+        match language {
+            Some(code) if code != self.texts().writing.code => Tongue::first_of(&[code.to_owned()]),
+            // They read that one, and may speak another: what they can say stays in theirs.
+            _ => self,
+        }
     }
 
     /// They said or wrote this. It stays the same where that does not tell.
@@ -242,15 +252,25 @@ impl Tongue {
         texts(self.read.or(self.own).or_else(written))
     }
 
+    /// What they are told to say is in this one. `None`: nobody knows theirs, or Dardo hears none
+    /// of them.
+    pub fn speaks(self) -> Option<Language> {
+        match self.speaks {
+            Speaks::Other(language) => Some(language),
+            Speaks::Spanish | Speaks::OnlySpanish => Some(Language::Spanish),
+            Speaks::English | Speaks::OnlyEnglish => Some(Language::English),
+            Speaks::Neither | Speaks::Unknown => None,
+        }
+    }
+
     /// What they can say to it, in words of theirs.
     pub fn to_say(self) -> &'static ToSay {
         let is_traditional = self.own.is_some_and(|own| own.code() == TRADITIONAL_CHINESE);
-        to_say(match self.speaks {
-            Speaks::Other(Language::Chinese) if is_traditional => return &IN_TRADITIONAL_CHINESE,
-            Speaks::Other(language) => language,
-            Speaks::Spanish | Speaks::OnlySpanish => Language::Spanish,
-            _ => Language::English,
-        })
+        match self.speaks() {
+            Some(Language::Chinese) if is_traditional => &IN_TRADITIONAL_CHINESE,
+            // Who speaks none of those has to say words of another one than theirs.
+            language => to_say(language.unwrap_or(Language::English)),
+        }
     }
 }
 
@@ -395,7 +415,7 @@ mod tests {
             (&["sv-SE", "fr-FR", "en-US", "es-ES"], "oui, effectue le paiement"),
             (&["fr-FR", "es-ES", "en-US"], "oui, effectue le paiement"),
             (&["fr-FR", "es-ES"], "oui, effectue le paiement"),
-            (&["sv-SE", "es-ES"], "sí, paga"),
+            (&["sv-SE", "es-ES"], "sí, confirma el pago"),
             (&[], "yes, pay"),
         ] {
             let mut tongue = of_a_computer_in(languages);
@@ -481,13 +501,13 @@ mod tests {
 
     /// English windows on the computer of somebody who speaks German.
     #[test]
-    fn who_reads_ours_and_speaks_another_is_told_what_to_say_in_that_one() {
+    fn who_reads_english_and_speaks_another_is_told_what_to_say_in_that_one() {
         for (languages, read, other, pays) in [
             (&["de-DE", "en-DE"][..], "en", Some("de"), "ja, bezahlen"),
             (&["de-DE", "en-DE"], "en-GB", Some("de"), "ja, bezahlen"),
             (
                 &["fr-FR", "en-US", "es-ES"],
-                "es",
+                "en",
                 Some("fr"),
                 "oui, effectue le paiement",
             ),
@@ -505,26 +525,36 @@ mod tests {
             let speaks = tongue.other().map(Language::code);
             assert_eq!((speaks, tongue.to_say().pays), (other, pays), "{languages:?}");
             assert_eq!([tongue.typed(), tongue.unheard()].map(told), [read; 2], "{languages:?}");
+            assert_eq!(tongue.unheard().to_say().pays, "yes, pay", "{languages:?}");
             assert_eq!(Tongue::reading(None, &codes(languages)), of_a_computer_in(languages));
         }
     }
 
-    /// Nobody knows then that they speak another one than they read.
+    /// Also what they can say: nobody knows then that they speak another one than they read.
     #[test]
     fn who_chose_any_other_to_read_is_told_all_in_it_as_if_it_came_first() {
         let reading = |read: &str, languages: &[&str]| Tongue::reading(Some(read), &codes(languages));
         for (theirs, read, told_in) in [
-            ("en-US", "es", [SPANISH, ENGLISH, SPANISH, ENGLISH]),
-            ("es-ES", "en", [ENGLISH, ENGLISH, SPANISH, ENGLISH]),
-            ("en-US", "fr", ["fr"; 4]),
+            (&["en-US"][..], "es", [SPANISH, ENGLISH, SPANISH, ENGLISH]),
+            (&["es-ES"], "en", [ENGLISH, ENGLISH, SPANISH, ENGLISH]),
+            (&["en-US"], "fr", ["fr"; 4]),
+            // Spanish on a computer in another one, which Dardo hears or does not.
+            (&["de-DE"], "es", [SPANISH; 4]),
+            (&["fr-FR", "en-US"], "es", [SPANISH, ENGLISH, SPANISH, ENGLISH]),
+            (&["sv-SE"], "es", [SPANISH; 4]),
         ] {
-            let mut tongue = reading(read, &[theirs]);
+            let mut tongue = reading(read, theirs);
             let said = ["", "Open the mail.", "Abre el correo.", "Send it."];
             for (words, code) in said.into_iter().zip(told_in) {
                 tongue.hears(words);
-                assert_eq!(told(tongue), code, "{read}: {words}");
+                let says = of_a_computer_in(&[code]).to_say().pays;
+                assert_eq!(
+                    (told(tongue), tongue.to_say().pays),
+                    (code, says),
+                    "{theirs:?}, {read}: {words}"
+                );
             }
-            assert_eq!(Tongue::reading(None, &codes(&[theirs])), of_a_computer_in(&[theirs]));
+            assert_eq!(Tongue::reading(None, &codes(theirs)), of_a_computer_in(theirs));
         }
         assert_eq!(reading("fr", &["en-US"]).other(), Some(Language::French));
         assert_eq!(reading("es", &[]), of_a_computer_in(&["es"]));
@@ -545,6 +575,36 @@ mod tests {
                 assert_eq!(told(tongue), code, "{chosen:?} after {before:?}");
                 assert_eq!(tongue.to_say().pays, chosen.to_say().pays);
             }
+        }
+    }
+
+    /// The question of another program, or one from before their last words.
+    #[test]
+    fn what_stands_beside_a_text_is_all_in_the_language_of_that() {
+        let german = Tongue::reading(Some("en"), &codes(&["de-DE", "en-DE"]));
+        let unheard = of_a_computer_in(&["fr-FR"]).unheard();
+        for (theirs, code, told_in, pays) in [
+            (Tongue::SPANISH, Some("es"), "es", "sí, confirma el pago"),
+            (Tongue::SPANISH, Some("en"), "en", "yes, pay"),
+            (Tongue::ENGLISH, Some("es"), "es", "sí, confirma el pago"),
+            // They read English, and say it in German.
+            (german, Some("en"), "en", "ja, bezahlen"),
+            (german, Some("es"), "es", "sí, confirma el pago"),
+            // Nobody could write down what they say in French.
+            (unheard, Some("fr"), "fr", "yes, pay"),
+            (Tongue::SPANISH, Some("es-MX"), "es-419", "sí, confirma el pago"),
+            (Tongue::ENGLISH, Some("zh-Hant"), "zh-Hant", "好的，確認付款"),
+            (german, None, "en", "ja, bezahlen"),
+            (Tongue::SPANISH, None, "es", "sí, confirma el pago"),
+            // Nobody has written it.
+            (Tongue::SPANISH, Some("tlh"), "en", "yes, pay"),
+        ] {
+            let beside = theirs.beside(code);
+            assert_eq!(
+                (told(beside), beside.to_say().pays),
+                (told_in, pays),
+                "{theirs:?}, {code:?}"
+            );
         }
     }
 

@@ -358,6 +358,8 @@ record_stopped = "macOS a arrêté l’enregistrement de l’écran : {says}"
 needs_accessibility = "Activez Accessibilité pour partager l’écran"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "Un mot de passe est demandé : Dardo ne regarde donc pas l’écran. Fermez cette demande pour continuer, ou dites « appuie sur Échap »."
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "L’app au premier plan est occupée, et Dardo attend : elle contient un champ que personne ne doit voir."
 # en: Screen paused: a password field is focused
 in_a_password_field = "Écran en pause : vous êtes dans un champ de mot de passe"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -990,6 +992,25 @@ close = "Fermer la liste"
 # en: Show my list in the corner
 in_corner = "Afficher ma liste dans le coin"
 
+# en: {count} done
+several.one = "{count} terminée"
+# en: {count} done
+several.other = "{count} terminées"
+# en: Finished: {done} of {all} done
+over = "Fini : {done} sur {all} faites"
+# en: Waits for your yes
+waits = "Attend votre oui"
+# en: Waits for your answer
+asks = "Attend votre réponse"
+# en: Stopped: say “go on”
+stopped = "Arrêté : dites « continue »"
+# en: There are no steps to see now
+no_steps = "Il n’y a pas d’étapes à voir pour l’instant"
+# en: Write to {who}
+write_to = "Écrire à {who}"
+# en: go on
+goes_on = "continue"
+
 [clock]
 # en: Today
 today = "Aujourd’hui"
@@ -1019,6 +1040,51 @@ friday.other = "jusqu’à vendredi à {time}"
 saturday.other = "jusqu’à samedi à {time}"
 # en: until Sunday {time}
 sunday.other = "jusqu’à dimanche à {time}"
+
+[repeats]
+# en: Looking
+looks = "Je regarde"
+# en: Doing it
+does = "Je m’en occupe"
+# en: Telling you
+tells = "Je vous préviens"
+# en: Looking now
+looking = "Je regarde"
+# en: Doing it now
+doing = "En cours"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "dans {time}"
+# en: soon
+soon = "bientôt"
+# en: Every {time}: {what}
+each = "Toutes les {time} : {what}"
+
+# en: Every
+every = "Toutes les"
+# en: Until
+until = "Jusqu’à"
+# en: it happens
+it_is_so = "ce que ça arrive"
+# en: I stop it
+they_stop_it = "ce que j’arrête"
+# en: Now
+at_once = "Maintenant"
+# en: Stop
+stop = "Arrêter"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Arrêté, car ça échoue à chaque fois : {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Le temps est écoulé et ce n’est pas arrivé : {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "Ça ne se voit pas à l’écran : {what}"
+# en: It waited for your yes: {what}
+no_yes = "Attendait votre oui : {what}"
+# en: Stopped: {what}
+stopped = "Arrêté : {what}"
+# en: See it
+see = "Voir"
 
 [asks]
 # en: Close this tab
@@ -1434,8 +1500,8 @@ gone = "Claude Code a maintenant votre message."
 
 # en: It is open.
 is_open = "C’est ouvert."
-# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
-is_open_behind = "C’est ouvert, mais derrière vos fenêtres. Pour le voir, désactivez « Travailler derrière mes fenêtres » dans le menu de Dardo."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
+is_open_behind = "C’est ouvert, mais derrière vos fenêtres. Pour le voir, désactivez « {switch} » dans le menu de Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "J’ai copié une image dans votre presse-papiers. Elle remplace ce que vous aviez copié avant."
@@ -1595,6 +1661,13 @@ marked_goes_on = "En cours"
 # en: Not done
 marked_not_done = "Pas fait"
 
+# en: {count} step
+steps.one = "{count} étape"
+# en: {count} steps
+steps.other = "{count} étapes"
+# en: waits for you
+waits_for_you = "vous attend"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Il écoute jusqu’à ce que vous coupiez son micro. Votre voix reste sur ce Mac."
@@ -1639,6 +1712,66 @@ today = "{number}, aujourd’hui"
 yesterday = "{number}, hier"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Montre-moi la liste"
+# en: Shows every step, and goes on working
+new.show_list.does = "Montre les étapes et continue"
+# en: During a long task
+new.show_list.first = "Pendant une longue tâche"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "Pointeur sur la barre : la liste s’ouvre, Dardo attend"
+# en: The bar says who it writes to, not what
+better.to_whom = "La barre dit à qui il écrit, pas ce qu’il écrit"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Regarde toutes les 10 min si Ana a écrit"
+# en: Tells you once she has
+new.every_so_often.does = "Et vous prévient"
+# en: With her chat open
+new.every_so_often.first = "Message ouvert"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Dis-moi toutes les 50 min de me lever"
+# en: Until you say “stop”
+new.remind_me.does = "Jusqu’à « stop »"
+# en: With anything you like
+new.remind_me.first = "Ou autre chose"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "Un anneau dans la barre des menus dit quand : cliquez dessus"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "L’usage de Claude est maintenant le chiffre que donne /usage"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Une barre en haut montre où en est une longue tâche"
+# en: Press that bar to see the whole list
+better.opens = "Appuyez dessus pour voir toute la liste"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Enregistrer une carte ne compte plus comme un paiement"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Pas sûr de « oui, effectue le paiement » ? Il redemande"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Une page de connexion n’arrête plus Dardo"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Dites « enregistre mon anniversaire » et il s’en souvient"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "« Pas à Ana, Theo ni Ada » retire les trois de la liste"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "Peut-être déjà payé ? Il attend « oui, effectue le paiement »"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "Un onglet revient : Claude n’y voit pas le numéro de carte"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "Il ne demande plus un mot de passe rempli par le navigateur"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "Il masque mots de passe et cartes en 29 langues de plus"
+# en: A question and its buttons are always in one language
+better.one_language = "Question et boutons sont toujours dans la même langue"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

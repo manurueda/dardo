@@ -133,9 +133,9 @@ fn limit(hours: u32, used: Option<f64>, until: Option<f64>, now: f64) -> Option<
     })
 }
 
-/// 100 only where nothing is left. 0.29 is a little less than that in a computer.
+/// As `/usage` of Claude Code says it: 97.3 is 98 there. 0.07 times 100 is a little more than 7 in a computer.
 fn percent(used: f64) -> u32 {
-    ((used * 100.0 + 1e-6) as u32).min(100)
+    ((used * 100.0 - 1e-6).ceil() as u32).min(100)
 }
 
 /// In seconds since 1970.
@@ -185,7 +185,9 @@ mod tests {
             (0.05, 5),
             (0.29, 29),
             (0.94, 94),
-            (0.999, 99),
+            (0.07, 7),
+            (0.973, 98),
+            (0.999, 100),
             (1.0, 100),
             (1.04, 100),
         ] {

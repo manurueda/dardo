@@ -351,6 +351,8 @@ record_stopped = "macOS đã dừng việc ghi màn hình: {says}"
 needs_accessibility = "Hãy cho phép Trợ năng để chia sẻ màn hình"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "Có gì đó đang hỏi mật khẩu nên Dardo không xem màn hình. Hãy đóng nó để tiếp tục, hoặc nói “nhấn Esc”."
+# en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
+app_is_busy = "Ứng dụng phía trước đang bận nên Dardo chờ: trong đó có một ô không ai được xem."
 # en: Screen paused: a password field is focused
 in_a_password_field = "Đã tạm ngừng xem màn hình: bạn đang ở ô mật khẩu"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -975,6 +977,23 @@ close = "Đóng danh sách"
 # en: Show my list in the corner
 in_corner = "Hiện danh sách của tôi ở góc màn hình"
 
+# en: {count} done
+several.other = "Xong {count}"
+# en: Finished: {done} of {all} done
+over = "Kết thúc: xong {done} trên {all}"
+# en: Waits for your yes
+waits = "Chờ bạn đồng ý"
+# en: Waits for your answer
+asks = "Chờ bạn trả lời"
+# en: Stopped: say “go on”
+stopped = "Đã dừng: nói “tiếp tục”"
+# en: There are no steps to see now
+no_steps = "Hiện không có bước nào để xem"
+# en: Write to {who}
+write_to = "Nhắn cho {who}"
+# en: go on
+goes_on = "tiếp tục"
+
 [clock]
 # en: Today
 today = "Hôm nay"
@@ -1004,6 +1023,51 @@ friday.other = "sẽ đặt lại lúc {time} thứ Sáu"
 saturday.other = "sẽ đặt lại lúc {time} thứ Bảy"
 # en: until Sunday {time}
 sunday.other = "sẽ đặt lại lúc {time} Chủ nhật"
+
+[repeats]
+# en: Looking
+looks = "Xem"
+# en: Doing it
+does = "Làm"
+# en: Telling you
+tells = "Báo"
+# en: Looking now
+looking = "Đang xem"
+# en: Doing it now
+doing = "Đang làm"
+# en: {what} {when}
+says = "{what} {when}"
+# en: in {time}
+in_time = "sau {time}"
+# en: soon
+soon = "ngay"
+# en: Every {time}: {what}
+each = "Mỗi {time}: {what}"
+
+# en: Every
+every = "Mỗi"
+# en: Until
+until = "Đến"
+# en: it happens
+it_is_so = "khi xảy ra"
+# en: I stop it
+they_stop_it = "khi tôi dừng"
+# en: Now
+at_once = "Ngay"
+# en: Stop
+stop = "Dừng"
+# en: Stopped, because it fails each time: {what}
+in_vain = "Đã dừng vì lần nào cũng không được: {what}"
+# en: Time is up, and it has not happened: {what}
+not_so = "Đã hết giờ mà vẫn chưa xảy ra: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "Không thấy trên màn hình: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Đã chờ bạn đồng ý: {what}"
+# en: Stopped: {what}
+stopped = "Đã dừng: {what}"
+# en: See it
+see = "Xem"
 
 [asks]
 # en: Close this tab
@@ -1397,8 +1461,8 @@ gone = "Claude Code đã nhận được tin nhắn của bạn."
 
 # en: It is open.
 is_open = "Đã mở rồi."
-# en: It is open, but behind your windows. To see it, turn “Work behind my windows” off in the menu of Dardo.
-is_open_behind = "Đã mở rồi, nhưng nằm phía sau các cửa sổ của bạn. Muốn nhìn thấy, hãy tắt “Làm việc phía sau các cửa sổ của tôi” trong menu của Dardo."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
+is_open_behind = "Đã mở rồi, nhưng nằm phía sau các cửa sổ của bạn. Muốn nhìn thấy, hãy tắt “{switch}” trong menu của Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Tôi đã sao chép một ảnh vào bảng nhớ tạm. Ảnh này thay cho những gì bạn đã sao chép trước đó."
@@ -1558,6 +1622,11 @@ marked_goes_on = "Đang làm"
 # en: Not done
 marked_not_done = "Chưa làm"
 
+# en: {count} steps
+steps.other = "{count} bước"
+# en: waits for you
+waits_for_you = "chờ bạn"
+
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
 microphone = "Dardo nghe cho đến khi bạn tắt micrô. Giọng nói của bạn ở lại trên máy Mac này."
@@ -1602,6 +1671,66 @@ today = "{number}, hôm nay"
 yesterday = "{number}, hôm qua"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Cho tôi xem danh sách"
+# en: Shows every step, and goes on working
+new.show_list.does = "Hiện mọi bước và vẫn làm tiếp"
+# en: During a long task
+new.show_list.first = "Khi đang làm việc dài"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "Đặt con trỏ lên thanh: danh sách mở ra và Dardo chờ"
+# en: The bar says who it writes to, not what
+better.to_whom = "Thanh cho biết nhắn cho ai, không cho biết nội dung"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Cứ 10 phút xem Ana đã nhắn chưa"
+# en: Tells you once she has
+new.every_so_often.does = "Báo ngay khi có tin"
+# en: With her chat open
+new.every_so_often.first = "Khi đang mở đoạn chat"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Cứ 50 phút nhắc tôi đứng dậy"
+# en: Until you say “stop”
+new.remind_me.does = "Đến khi bạn nói “dừng”"
+# en: With anything you like
+new.remind_me.first = "Với bất cứ điều gì"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "Vòng tròn trên thanh menu cho biết khi nào: hãy nhấn vào"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Mức dùng Claude nay là con số mà /usage hiển thị"
+
+[news."0.5.3"]
+# en: A bar at the top shows the step a long task is at
+better.bar = "Thanh ở trên cho biết một việc dài đang ở bước nào"
+# en: Press that bar to see the whole list
+better.opens = "Nhấn vào thanh đó để xem cả danh sách"
+
+[news."0.5.2"]
+# en: Saving a card or deleting a user is no longer a payment
+better.no_payment = "Lưu thẻ hay xóa người dùng không còn bị coi là thanh toán"
+# en: If it isn’t sure you said “yes, pay”, it asks again
+better.misheard_yes = "Nếu không chắc bạn nói “có, thanh toán đi”, Dardo hỏi lại"
+# en: A page to sign in no longer holds Dardo up
+better.signs_in = "Trang đăng nhập không còn làm Dardo dừng lại"
+# en: Say “save my birthday” and it remembers it
+better.saves_it = "Nói “lưu sinh nhật của tôi”, Dardo sẽ nhớ"
+
+[news."0.5.1"]
+# en: “Not to Ana, Theo or Ada” takes all three off the list
+better.takes_off_three = "“Đừng gửi cho Ana, Theo hay Ada” bỏ cả ba khỏi danh sách"
+# en: If it may be paid already, the next try waits for “yes, pay”
+better.may_be_paid_waits = "Nếu có thể đã trả tiền rồi, Dardo chờ “có, thanh toán đi”"
+# en: Claude sees no card number in a tab that comes back, either
+better.card_in_a_tab = "Khi quay lại một tab, Claude cũng không thấy số thẻ"
+# en: It doesn’t ask for a password that your browser filled in
+better.browser_filled_it = "Không hỏi mật khẩu mà trình duyệt đã điền sẵn"
+# en: It hides passwords and cards on pages in 29 more languages
+better.secrets_elsewhere = "Che mật khẩu và thẻ trên trang bằng thêm 29 ngôn ngữ"
+# en: A question and its buttons are always in one language
+better.one_language = "Câu hỏi và các nút của nó luôn cùng một ngôn ngữ"
 
 [news."0.5.0"]
 # en: Dardo’s windows in 50 languages: choose yours in General

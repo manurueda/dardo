@@ -1,0 +1,359 @@
+//! What a line says of the things that Dardo does again and again: `every 600 look "…" until "…"`,
+//! `repeat r_1 stop`.
+
+use std::fmt::{self, Display, Formatter};
+
+use dardo_protocol::brain::RepeatKind;
+use dardo_text::text::{len, squash, strip};
+
+use crate::quotes::{CUT_OFF, quote, quoted_end, unquote};
+
+/// Of what is to be done, in characters, and of anything else that a line says of it.
+const MAX_JOB: usize = 500;
+const MAX_WORDS: usize = 160;
+/// All of them, in place of the id of one.
+pub const ALL: &str = "all";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Repeating {
+    Begins(Every),
+    /// One that goes on, by the id that the model was told, or [`ALL`].
+    Changes {
+        id: String,
+        to: Change,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Every {
+    pub seconds: u32,
+    pub kind: RepeatKind,
+    /// What is looked at, done or said each time, in the language of the user: "See whether Ada has written".
+    pub what: String,
+    /// The same in a word or two, for the menu bar: "Looking".
+    pub short: Option<String>,
+    /// What is looked for: "Ada has written". Once that is so it ends, unless they want it `always`.
+    pub is: Option<String>,
+    pub always: bool,
+    /// What is to be done once it is so. Without it the user is told.
+    pub then: Option<String>,
+    pub until: Option<Until>,
+    /// The app that it is about.
+    pub app: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Until {
+    /// The next time that the clock on the wall says so.
+    Clock {
+        hour: u8,
+        minute: u8,
+    },
+    Times(u32),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Change {
+    /// Once at once, and then as before.
+    Now,
+    Stop,
+    /// In seconds.
+    Every(u32),
+    Until(Until),
+    /// Until that is so.
+    UntilSo(String),
+    /// Until they stop it.
+    Always,
+}
+
+/// What is left of a line, from which one thing after another is taken.
+struct Rest<'a>(&'a str);
+
+impl<'a> Rest<'a> {
+    fn word(&mut self) -> &'a str {
+        let (word, rest) = self.0.split_once(char::is_whitespace).unwrap_or((self.0, ""));
+        self.0 = strip(rest);
+        word
+    }
+
+    fn is_text(&self) -> bool {
+        self.0.starts_with(['"', '\''])
+    }
+
+    /// The text in quotes that comes after `what`.
+    fn text(&mut self, what: &str, most: usize) -> Result<String, String> {
+        if !self.is_text() {
+            return Err(format!("{what} needs quoted text"));
+        }
+        let (text, rest) = self.0.split_at(quoted_end(self.0).ok_or(CUT_OFF)?);
+        self.0 = strip(rest);
+        let text = squash(&unquote(text));
+        match len(&text) {
+            0 => Err(format!("{what} needs quoted text")),
+            long if long > most => Err(format!("{what} takes at most {most} characters")),
+            _ => Ok(text),
+        }
+    }
+
+    /// `600`, `10m`, `10 min` or `2h`, in seconds.
+    fn span(&mut self) -> Result<u32, String> {
+        let word = self.word();
+        let digits = word.trim_end_matches(char::is_alphabetic);
+        let mut unit = in_seconds(&word[digits.len()..]);
+        if digits.len() == word.len() {
+            let next = self.0.split(char::is_whitespace).next().and_then(in_seconds);
+            unit = Some(next.unwrap_or(1));
+            if next.is_some() {
+                self.word();
+            }
+        }
+        let seconds = digits
+            .parse()
+            .ok()
+            .zip(unit)
+            .and_then(|(number, unit): (u32, u32)| number.checked_mul(unit));
+        seconds.ok_or_else(|| "every needs a number of seconds: every 600".into())
+    }
+
+    fn until(&mut self) -> Result<Until, String> {
+        let clock = self.word().split_once(':').and_then(|(hour, minute)| {
+            let (hour, minute) = (hour.parse().ok()?, minute.parse().ok()?);
+            (hour < 24 && minute < 60).then_some(Until::Clock { hour, minute })
+        });
+        clock.ok_or_else(|| "until needs quoted text or a time: until 22:00".into())
+    }
+
+    fn times(&mut self) -> Result<Until, String> {
+        let times = self.word().parse().ok().filter(|times| *times > 0);
+        times.map(Until::Times).ok_or_else(|| "times needs a number".into())
+    }
+}
+
+fn in_seconds(unit: &str) -> Option<u32> {
+    match &*unit.to_ascii_lowercase() {
+        "s" | "sec" | "secs" | "second" | "seconds" => Some(1),
+        "m" | "min" | "mins" | "minute" | "minutes" => Some(60),
+        "h" | "hr" | "hrs" | "hour" | "hours" => Some(60 * 60),
+        "d" | "day" | "days" => Some(24 * 60 * 60),
+        _ => None,
+    }
+}
+
+/// `r_1 stop` and `all stop` are about one or all of them, and "after me" is about nothing.
+pub(crate) fn is_of_one(rest: &str) -> bool {
+    let id = strip(rest).split(char::is_whitespace).next().unwrap_or_default();
+    id == ALL || id.starts_with("r_")
+}
+
+/// `every` and what comes after it.
+pub(crate) fn every(rest: &str) -> Result<Repeating, String> {
+    let mut rest = Rest(strip(rest));
+    let seconds = rest.span()?;
+    let kind = match rest.word() {
+        "look" => RepeatKind::Looks,
+        "do" => RepeatKind::Does,
+        "tell" => RepeatKind::Tells,
+        _ => return Err("every SECONDS needs look|do|tell \"what\"".into()),
+    };
+    let mut every = Every {
+        seconds,
+        kind,
+        what: rest.text(name(kind), MAX_JOB)?,
+        short: None,
+        is: None,
+        always: false,
+        then: None,
+        until: None,
+        app: None,
+    };
+    while !rest.0.is_empty() {
+        match rest.word() {
+            "until" if rest.is_text() => every.is = Some(rest.text("until", MAX_WORDS)?),
+            "until" => every.until = Some(rest.until()?),
+            "times" => every.until = Some(rest.times()?),
+            "then" => every.then = Some(rest.text("then", MAX_JOB)?),
+            "always" => every.always = true,
+            "as" => every.short = Some(rest.text("as", MAX_WORDS)?),
+            "in" => every.app = Some(rest.text("in", MAX_WORDS)?),
+            other => return Err(format!("every takes until|times|then|always|as|in, not {other}")),
+        }
+    }
+    match (kind, &every.is, &every.then) {
+        (RepeatKind::Looks, None, _) => Err("look needs what is so then: until \"she has written\"".into()),
+        (RepeatKind::Tells, Some(_), _) => Err("tell looks at nothing: until 22:00 or times 5".into()),
+        (_, None, Some(_)) => Err("then needs what has to be so: until \"she has written\"".into()),
+        _ => Ok(Repeating::Begins(every)),
+    }
+}
+
+/// `repeat` and what comes after it.
+pub(crate) fn changes(rest: &str) -> Result<Repeating, String> {
+    let mut rest = Rest(strip(rest));
+    let id = rest.word().to_owned();
+    let to = match rest.word() {
+        "now" => Change::Now,
+        "stop" => Change::Stop,
+        "always" => Change::Always,
+        "every" => Change::Every(rest.span()?),
+        "until" if rest.is_text() => Change::UntilSo(rest.text("until", MAX_WORDS)?),
+        "until" => Change::Until(rest.until()?),
+        "times" => Change::Until(rest.times()?),
+        _ => return Err("repeat ID needs now|stop|every SECONDS|until 22:00|times N|always".into()),
+    };
+    match rest.0.is_empty() {
+        true => Ok(Repeating::Changes { id, to }),
+        false => Err(format!("repeat ID takes one change, not also {}", rest.0)),
+    }
+}
+
+fn name(kind: RepeatKind) -> &'static str {
+    match kind {
+        RepeatKind::Looks => "look",
+        RepeatKind::Does => "do",
+        RepeatKind::Tells => "tell",
+    }
+}
+
+impl Display for Repeating {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        match self {
+            Repeating::Begins(every) => every.fmt(f),
+            Repeating::Changes { id, to } => write!(f, "repeat {id} {to}"),
+        }
+    }
+}
+
+impl Display for Every {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        write!(f, "every {} {} {}", self.seconds, name(self.kind), quote(&self.what))?;
+        let words = [
+            ("until", &self.is),
+            ("then", &self.then),
+            ("as", &self.short),
+            ("in", &self.app),
+        ];
+        for (before, words) in words {
+            if let Some(words) = words {
+                write!(f, " {before} {}", quote(words))?;
+            }
+        }
+        if let Some(until) = self.until {
+            write!(f, " {until}")?;
+        }
+        if self.always { write!(f, " always") } else { Ok(()) }
+    }
+}
+
+impl Display for Until {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        match self {
+            Until::Clock { hour, minute } => write!(f, "until {hour}:{minute:02}"),
+            Until::Times(times) => write!(f, "times {times}"),
+        }
+    }
+}
+
+impl Display for Change {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        match self {
+            Change::Now => write!(f, "now"),
+            Change::Stop => write!(f, "stop"),
+            Change::Every(seconds) => write!(f, "every {seconds}"),
+            Change::Until(until) => until.fmt(f),
+            Change::UntilSo(is) => write!(f, "until {}", quote(is)),
+            Change::Always => write!(f, "always"),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::testing::line;
+    use crate::{Command, Grammar, Rejected, Verb};
+
+    fn reads(text: &str) -> Option<Result<Command, Rejected>> {
+        Grammar::default().read(text)
+    }
+
+    fn begins(text: &str) -> Every {
+        match line(text).verb {
+            Verb::Repeat(Repeating::Begins(every)) => every,
+            other => panic!("{text}: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn a_line_says_all_of_it_and_comes_back_as_it_was() {
+        for text in [
+            r#"every 600 look "See whether Ada has written" until "Ada has written""#,
+            r#"every 30 look "See how much is used" until "It is 99 % or more" then "Change the account" as "Looking" in "Terminal""#,
+            r#"every 600 look "See whether Ada has written" until "Ada has written" always"#,
+            r#"every 60 look "See whether it is there" until "It is there" until 22:05"#,
+            r#"every 3600 do "Reload the page""#,
+            r#"every 60 do "Reload the page" until "There are tickets" times 20"#,
+            r#"every 3000 tell "Get up and walk a little" until 9:00"#,
+            "repeat r_1 now",
+            "repeat r_1 stop",
+            "repeat all stop",
+            "repeat r_2 every 300",
+            "repeat r_2 until 22:00",
+            r#"repeat r_2 until "Ada has written""#,
+            "repeat r_2 times 3",
+            "repeat r_2 always",
+        ] {
+            assert_eq!(line(text).verb.to_string(), text);
+        }
+    }
+
+    #[test]
+    fn a_time_can_have_its_unit() {
+        for (said, seconds) in [
+            ("45", 45),
+            ("45s", 45),
+            ("10m", 600),
+            ("10 min", 600),
+            ("90 minutes", 5400),
+            ("2h", 7200),
+            ("1 hour", 3600),
+            ("1 day", 86_400),
+        ] {
+            assert_eq!(begins(&format!("every {said} do \"it\"")).seconds, seconds, "{said}");
+        }
+    }
+
+    #[test]
+    fn what_cannot_be_read_says_what_is_missing() {
+        for (text, why) in [
+            ("every 600", "look|do|tell"),
+            ("every 600 watch \"it\"", "look|do|tell"),
+            ("every 600 look", "quoted text"),
+            ("every 600 look \"it", "unterminated"),
+            ("every 600 look \"it\"", "until"),
+            ("every 600 tell \"it\" until \"it is so\"", "looks at nothing"),
+            ("every 600 do \"it\" then \"that\"", "has to be so"),
+            ("every 600 do \"it\" until 24:00", "until 22:00"),
+            ("every 600 do \"it\" times 0", "number"),
+            ("every 600 do \"it\" quickly", "quickly"),
+            ("every 99999999999 do \"it\"", "number of seconds"),
+            ("every 9999999h do \"it\"", "number of seconds"),
+            ("repeat r_1", "now|stop"),
+            ("repeat r_1 now stop", "one change"),
+        ] {
+            let said = reads(text).expect("a line").expect_err(text).reason;
+            assert!(said.contains(why), "{text}: {said}");
+        }
+    }
+
+    #[test]
+    fn words_that_only_begin_so_are_no_line() {
+        for text in [
+            "every time you click there",
+            "Every 10 minutes it is loaded again",
+            "repeat after me",
+            "Repeat r_1 now",
+        ] {
+            assert!(reads(text).is_none(), "{text}");
+        }
+    }
+}

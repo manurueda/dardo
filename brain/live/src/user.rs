@@ -131,6 +131,14 @@ impl User {
         }
     }
 
+    /// They have stopped a list for a look at it, and would say this now.
+    pub fn would_say(&mut self, words: String) {
+        self.waits = true;
+        self.desk.begins();
+        (self.said, self.means, self.goes_on, self.stops) = (Ok(words.clone()), None, true, false);
+        self.desk.tell(News::GoesOn(words));
+    }
+
     /// What they said so far is for nobody.
     pub fn takes_back(&mut self) {
         (self.said, self.means, self.answer) = (Ok(String::new()), None, None);
@@ -242,8 +250,9 @@ fn may_be_to(line: &Question, words: &str) -> bool {
 /// What the `line` asks still waits after that. `None`: whoever said yes and not to what
 /// reads in the question itself what to say, and what goes by itself needs nothing.
 fn not_that(line: &Question, words: &str, tongue: Tongue) -> Option<String> {
-    let is_money = line.matter == Matter::Money;
-    if line.says_too_little(words) || is_money && line.by_itself {
+    // After other talk a yes makes it ask them once more, and that is all they need.
+    let is_a_yes = || line.reply(words, Some(line)).is_some_and(|reply| reply.is_a_yes());
+    if line.by_itself || line.says_too_little(words) || is_a_yes() {
         return None;
     }
     let texts = tongue.texts();
@@ -258,4 +267,25 @@ fn not_that(line: &Question, words: &str, tongue: Tongue) -> Option<String> {
         Matter::Line | Matter::Messages { .. } => or(yes, no),
     };
     Some(texts.asks.heard(&heard, &which))
+}
+
+#[cfg(test)]
+mod tests {
+    use dardo_gate::Effects;
+
+    use super::*;
+
+    #[test]
+    fn a_yes_that_it_still_waits_after_is_not_asked_back() {
+        let line = Question {
+            name: "c_1".into(),
+            by_itself: false,
+            matter: Matter::Line,
+            does: Effects::new(),
+            tongue: Tongue::ENGLISH,
+        };
+        let told = |words: &str| not_that(&line, words, Tongue::ENGLISH);
+        assert_eq!([told("yes"), told("ok")], [None, None]);
+        assert!(told("step").is_some_and(|told| told.contains("step")));
+    }
 }

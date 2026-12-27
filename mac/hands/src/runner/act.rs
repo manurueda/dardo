@@ -13,6 +13,7 @@ use super::send::only_keys;
 use super::{Runner, no_app};
 use crate::aim::Look;
 use crate::brake::Ticket;
+use crate::echo::terminal;
 use crate::field::{self, Selection};
 use crate::order::{Action, Done, Refusal, Scope};
 use crate::plan::{Route, To};
@@ -140,7 +141,7 @@ impl Runner {
         let field = self.held.is_empty().then(|| self.field_of(&root)).flatten();
         let secret = self.is_secret(field.as_ref().map(|(_, facts)| facts), process);
         let done = match field {
-            Some((field, facts)) if field::insert(&field, &facts, text, ticket) => Done::since(at),
+            Some((field, facts)) if self.insert(process, &field, &facts, text, ticket) => Done::since(at),
             field => {
                 if let Some((field, _)) = field {
                     self.is_in_reach(&field, &root, ticket)?;
@@ -149,6 +150,14 @@ impl Runner {
             }
         };
         Ok(Done { secret, ..done })
+    }
+
+    /// Into a field of this app, without a key. The screen of a terminal says yes to a text that is set in it, and does
+    /// nothing. One that tells late would even show itself without the text for the next half second, for being asked
+    /// right before it.
+    pub(super) fn insert(&self, app: Process, field: &Handle, facts: &Facts, text: &str, ticket: &Ticket) -> bool {
+        let is_screen = facts.role == "AXTextArea" && terminal(&*self.desk, To::Process(app.pid)).is_some();
+        !is_screen && field::insert(field, facts, text, ticket)
     }
 
     /// Whether what is typed there may be a password, or is for nobody else to see.

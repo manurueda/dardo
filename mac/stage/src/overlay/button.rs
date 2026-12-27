@@ -8,6 +8,7 @@ use objc2_foundation::NSString;
 use objc2_quartz_core::CALayer;
 
 use super::watching::track;
+use crate::colour::Colour;
 use crate::geometry::Size;
 use crate::layout::WIDEST;
 use crate::paint::{Canvas, Style, Words, colour};
@@ -19,11 +20,14 @@ const SIGN: f64 = 11.0 / HEIGHT;
 const SIDE: f64 = 13.0;
 /// So much ink is on it, and so much while the pointer is.
 const SHADES: [f64; 2] = [0.09, 0.18];
+/// While the pointer is on one that is painted there already, as on those of a question.
+const VEIL: f64 = 0.12;
 
 pub(super) struct State {
     canvas: Canvas,
     size: Size,
-    shades: [f64; 2],
+    /// What is on it, and what is while the pointer is.
+    shades: [Colour; 2],
     press: Box<dyn Fn(&Button)>,
 }
 
@@ -74,7 +78,7 @@ impl Button {
         says: &str,
         press: impl Fn(&Button) + 'static,
     ) -> Retained<Button> {
-        Button::of(main, canvas, Size::new(wide, wide), SHADES, says, press)
+        Button::of(main, canvas, Size::new(wide, wide), shades(canvas), says, press)
     }
 
     /// Over all of something that one can press.
@@ -85,7 +89,19 @@ impl Button {
         does: &str,
         press: impl Fn(&Button) + 'static,
     ) -> Retained<Button> {
-        Button::of(main, canvas, size, [0.0; 2], does, press)
+        Button::of(main, canvas, size, [canvas.look.ink().faded(0.0); 2], does, press)
+    }
+
+    /// Over one that is painted there, in the colour of what that says.
+    pub fn over(
+        main: MainThreadMarker,
+        canvas: Canvas,
+        size: Size,
+        ink: Colour,
+        says: &str,
+        press: impl Fn(&Button) + 'static,
+    ) -> Retained<Button> {
+        Button::of(main, canvas, size, [ink.faded(0.0), ink.faded(VEIL)], says, press)
     }
 
     /// `does`: to who wonders what comes of it.
@@ -99,7 +115,7 @@ impl Button {
         let words = Words::new(word, Style::Strong, canvas.look.ink());
         let line = words.line(WIDEST);
         let size = Size::new(canvas.whole(line.w) + 2.0 * SIDE, HEIGHT);
-        let button = Button::of(main, canvas, size, SHADES, does, press);
+        let button = Button::of(main, canvas, size, shades(canvas), does, press);
         button.setAccessibilityLabel(Some(&NSString::from_str(word)));
         button.put(&canvas.line(&words, line.around(size.at(0.0, 0.0).center())));
         button
@@ -109,7 +125,7 @@ impl Button {
         main: MainThreadMarker,
         canvas: Canvas,
         size: Size,
-        shades: [f64; 2],
+        shades: [Colour; 2],
         says: &str,
         press: impl Fn(&Button) + 'static,
     ) -> Retained<Button> {
@@ -168,9 +184,14 @@ impl Button {
         }
     }
 
-    fn shade(&self, ink: f64) {
+    fn shade(&self, shade: Colour) {
         if let Some(layer) = self.layer() {
-            layer.setBackgroundColor(Some(&colour(self.ivars().canvas.look.ink().faded(ink))));
+            layer.setBackgroundColor(Some(&colour(shade)));
         }
     }
+}
+
+/// Of one that is painted nowhere else.
+fn shades(canvas: Canvas) -> [Colour; 2] {
+    SHADES.map(|share| canvas.look.ink().faded(share))
 }

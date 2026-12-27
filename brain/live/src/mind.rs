@@ -233,6 +233,7 @@ impl Mind {
         let news = self.kept.before(
             news,
             self.tools.remembered(),
+            self.tools.goes_on(),
             self.tools.wants_no_questions(),
             remembers_nothing,
         );
@@ -386,7 +387,8 @@ impl Mind {
             }
         };
         // Nobody answers a question that they have not seen.
-        self.history.asks = self.is_seen && matches!(answer, Answer::Asked(_));
+        let is_asked = self.is_seen && matches!(answer, Answer::Asked(_));
+        self.history.asks = is_asked.then(Instant::now);
         if let Answer::Given(words) = &answer {
             self.done = Some(format!("{asked} {words}"));
         }
@@ -724,7 +726,13 @@ impl Mind {
             let procedure = procedure.map(|whole| format!("[Dardo note] You are at a list of theirs. {whole}"));
             let waited = history.waits.then(|| WAITED.into());
             let news = history.next_message(remembers_nothing);
-            let news = kept.before(news, tools.remembered(), tools.wants_no_questions(), remembers_nothing);
+            let news = kept.before(
+                news,
+                tools.remembered(),
+                tools.goes_on(),
+                tools.wants_no_questions(),
+                remembers_nothing,
+            );
             let is_known = limits.is_known && !remembers_nothing;
             let picture = limits.shown.filter(|_| !is_known);
             if picture.is_some() || remembers_nothing {
@@ -822,9 +830,9 @@ impl Mind {
     /// an answer, and nothing for the internet.
     pub fn let_go(&mut self) {
         self.tools.let_go();
-        self.tools.end_plan();
+        self.tools.stops_the_list();
         self.done = None;
-        (self.history.asks, self.history.waits) = (false, false);
+        (self.history.asks, self.history.waits) = (None, false);
     }
 
     /// Whether a line was under way when the work was dropped.

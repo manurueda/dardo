@@ -220,6 +220,7 @@ impl Event {
             Event::Wish(Some(Wish::Talk(_))) | Event::Session(open::News::Takeover(Takeover::Modifiers(_))) => {
                 "the talk keys"
             }
+            Event::Wish(Some(Wish::Ring(_))) => "itself",
             Event::Wish(_) => "the menu",
             Event::Session(open::News::Takeover(Takeover::Control(_))) => "Control twice",
             Event::Session(open::News::Takeover(_)) => "Esc twice",

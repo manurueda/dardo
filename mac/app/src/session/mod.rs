@@ -22,6 +22,8 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use base64::Engine;
+use base64::prelude::BASE64_STANDARD;
 use dardo_eyes::{Scope, Seen, clicked, typing};
 use dardo_hands::{Hands, MenuCommand, Stops, command, commands};
 use dardo_kernel::connection::Message;
@@ -29,13 +31,13 @@ use dardo_kernel::job::{off_thread, unless, wait_until};
 use dardo_kernel::wire::Wire;
 use dardo_lines::way::way;
 use dardo_protocol::brain::{
-    AxElement, AxFocus, AxResult, InkDraw, LiveActivity, PaymentBegan, PaymentEnded, PaymentSeen, SafetyEvent,
-    SafetyOutcome, Speaker, Unread,
+    AxElement, AxFocus, AxResult, InkDraw, LiveActivity, PaymentBegan, PaymentEnded, PaymentSeen, PlanShow,
+    SafetyEvent, SafetyOutcome, Speaker, Unread,
 };
 use dardo_protocol::media::{self, MediaKind};
 use dardo_protocol::{AxPlace, AxQuery, BrainEvent, Label, Mode, TaskUpdated, ev};
 use dardo_system::{Attribute, Desk, Handle, Mapping, Rect, Unanswered};
-use futures_util::future::{join, join5};
+use futures_util::future::{LocalBoxFuture, join3, join5};
 use serde_json::Value;
 use tokio::sync::Notify;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
@@ -43,7 +45,7 @@ use tokio::time::{sleep, timeout};
 
 use self::app_asks::AppQuestions;
 pub use self::plan::Plan;
-use self::report::{Known, Typing, Work};
+use self::report::{Known, Touches, Typing, Work};
 use self::screen::Screen;
 #[cfg(test)]
 pub use self::told::On;
@@ -69,6 +71,9 @@ pub struct Devices {
     pub hands: Rc<Hands>,
     /// Told whether the user has something to interrupt now, and with what.
     pub heed: Box<dyn Fn(Stops)>,
+    /// A picture of the windows of the app of that name, also of those behind others.
+    /// `None`: it shows none, or something in it cannot be hidden.
+    pub looks: Box<dyn Fn(String) -> LocalBoxFuture<'static, Option<Vec<u8>>>>,
 }
 
 pub struct Session {
@@ -83,6 +88,8 @@ pub struct Session {
     label: Cell<Label>,
     /// It was told to stop, and has not said yet that it did.
     stopping: Cell<bool>,
+    /// They stopped it for a look at its steps, and it may go on by itself.
+    they_look: Cell<bool>,
     /// The task at work.
     task: RefCell<Option<Value>>,
     /// What the user has to say yes or no to.
@@ -99,6 +106,10 @@ pub struct Session {
     /// What it asks of accessibility, the first question first.
     queries: RefCell<VecDeque<AxQuery>>,
     asks: Notify,
+    /// The one app that it wants to see by itself.
+    look: RefCell<Option<AxQuery>>,
+    wants_look: Notify,
+    touches: Touches,
     /// What the user is asked to pay with, to tell when it is gone.
     kept: RefCell<Option<Handle>>,
 }
@@ -123,6 +134,7 @@ impl Session {
             screen,
             label: Cell::new(Label::Listening),
             stopping: Cell::default(),
+            they_look: Cell::default(),
             task: RefCell::default(),
             question: RefCell::default(),
             is_theirs: Cell::default(),
@@ -132,6 +144,9 @@ impl Session {
             sees: Cell::default(),
             queries: RefCell::default(),
             asks: Notify::new(),
+            look: RefCell::default(),
+            wants_look: Notify::new(),
+            touches: Touches::default(),
             kept: RefCell::default(),
         };
         (session, news)
@@ -146,7 +161,7 @@ impl Session {
             self.report(),
             self.worker.work(),
         );
-        let beside = join(beside, self.follow_app_questions());
+        let beside = join3(beside, self.follow_looks(), self.follow_app_questions());
         let mut all = pin!(unless(self.follow_brain(heard), beside));
         // Whatever happened, the user can interrupt it from now on.
         poll_fn(|cx| {
@@ -197,6 +212,8 @@ impl Session {
                 .is_some_and(|ended| ended.elapsed() < THEIR_HAND)
         };
         (self.devices.heed)(match self.is_busy() {
+            // Whatever they do but look says that it does not go on.
+            false if self.they_look.get() => Stops::AllButMotion,
             false => Stops::Nothing,
             true if is_their_hand() => Stops::AllButMotion,
             true => Stops::All,
@@ -288,6 +305,32 @@ impl Session {
             }
             self.wire.tell(ev::AX_RESULT, &found);
         }
+    }
+
+    /// One takes a second, and what it asks of accessibility meanwhile does not wait for that.
+    async fn follow_looks(&self) -> Infallible {
+        loop {
+            let query = wait_until(&self.wants_look, || self.look.take()).await;
+            let picture = match query.looks {
+                Some(app) => self.picture_of(app).await,
+                None => None,
+            };
+            let found = AxResult {
+                query_id: query.query_id,
+                picture: picture.map(|jpeg| BASE64_STANDARD.encode(jpeg)),
+                ..AxResult::default()
+            };
+            self.wire.tell(ev::AX_RESULT, &found);
+        }
+    }
+
+    /// Of an app that `open` would bring by that name. Who works in one app sees no other.
+    async fn picture_of(&self, name: String) -> Option<Vec<u8>> {
+        if self.worker.only_app.is_some() {
+            return None;
+        }
+        let name = self.worker.finds(name).await?;
+        (self.devices.looks)(name).await
     }
 
     /// Keeps hold of what takes a click there, or of what has the keys.
@@ -398,6 +441,7 @@ impl Session {
             hides: hides.map(|why| why.reason().into()),
             drive: self.worker.drive,
             asks: self.app_questions.now().filter(|_| hides.is_none()),
+            acts: self.touches.go_on(self.devices.desk.touches()),
         };
         let typing = self.typing.borrow().clone();
         let state = self.place().report(&*self.devices.desk, typing, known);
@@ -482,6 +526,7 @@ impl Session {
                     let has_no_end = is_theirs || pays.is_some() && !by_itself;
                     Told::Asks {
                         about: request.summary,
+                        language: request.language,
                         by_itself,
                         within: (!has_no_end).then_some(within),
                         is_theirs,
@@ -525,6 +570,11 @@ impl Session {
                 let Some(picture) = self.last_picture() else { return };
                 Told::Looked(ink.shape, area(&ink, picture), Duration::from_millis(ink.ttl_ms))
             }
+            BrainEvent::AxQuery(query) if query.looks.is_some() => {
+                self.look.replace(Some(query));
+                self.wants_look.notify_one();
+                return;
+            }
             BrainEvent::AxQuery(query) => {
                 self.queries.borrow_mut().push_back(query);
                 self.asks.notify_one();
@@ -533,6 +583,7 @@ impl Session {
             BrainEvent::Say(said) => Told::Says(said.text),
             BrainEvent::Error(error) => Told::Error(error),
             BrainEvent::PlanUpdated(plan) => Told::ToDo(plan),
+            BrainEvent::PlanShow(PlanShow { open }) => Told::ShowsSteps(open),
             BrainEvent::TaskUpdated(task) => {
                 self.follow_task(&task);
                 Told::Task(task)
@@ -547,6 +598,8 @@ impl Session {
             }
             BrainEvent::TokensToday(tokens) => Told::Tokens(tokens),
             BrainEvent::LimitsNow(limits) => Told::Limits(limits),
+            BrainEvent::RepeatsNow(now) => Told::Repeats(now.all),
+            BrainEvent::RepeatFound(found) => Told::Found(found),
         });
     }
 
