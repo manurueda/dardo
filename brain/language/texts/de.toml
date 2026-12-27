@@ -1082,6 +1082,8 @@ not_so = "Die Zeit ist um, und es ist nicht passiert: {what}"
 not_there = "Auf dem Bildschirm nicht zu sehen: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Es hat auf dein Ja gewartet: {what}"
+# en: Waiting: your Claude plan is used up
+used_up = "Wartet: dein Claude-Limit ist erreicht"
 # en: Stopped: {what}
 stopped = "Gestoppt: {what}"
 # en: See it
@@ -1713,6 +1715,16 @@ today = "{number}, heute"
 yesterday = "{number}, gestern"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.6"]
+# en: Writing about payments is no longer a payment
+better.only_writes = "Über Zahlungen schreiben gilt nicht mehr als Zahlung"
+# en: What repeats waits when your Claude plan is used up
+better.waits_for_plan = "Was sich wiederholt, wartet auf dein neues Claude-Limit"
+# en: What keeps failing stops after half an hour and tells you
+better.gives_up = "Was immer scheitert, endet nach 30 Minuten und sagt es"
+# en: What it has found stays until you have read it
+better.stays_unread = "Was Dardo findet, bleibt, bis du es gelesen hast"
 
 [news."0.5.5"]
 # en: Show me the list

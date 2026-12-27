@@ -190,6 +190,10 @@ impl Workspace for WithIds {
     fn clipboard(&self) -> isize {
         self.0.clipboard()
     }
+
+    fn takes_a_picture(&self) -> bool {
+        self.0.takes_a_picture()
+    }
 }
 
 /// With nothing on it yet.

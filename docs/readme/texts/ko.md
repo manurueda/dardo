@@ -11,6 +11,39 @@ Skydive를 대신할 무료 앱,<br>전부 오픈 소스, Rust로 만들었어�
 ## top.subtitle
 Dardo는 말로 시키는 컴퓨터 에이전트예요.
 
+## mac.title
+Mac용 다운로드
+
+## mac.needs
+macOS 14 이상, Apple Silicon
+
+## windows.title
+Windows
+
+## windows.shows
+Windows용 다운로드, 첫 시험판
+
+## linux.title
+Linux
+
+## linux.shows
+Linux용 다운로드, 첫 시험판
+
+## top.first
+첫 시험판
+
+## claude.title
+Claude에게 설치 맡기기
+
+## claude.under
+이 한 줄을 Claude Code에 붙여넣으세요
+
+## claude.shows
+{{claude.title}}. {{claude.under}}
+
+## top.preview
+Windows와 Linux는 첫 시험판이에요. 글로 시키고, 목소리는 아직 없어요. <a href="{root}docs/preview.md">시작하는 방법</a>(영어)
+
 ## badge.tests
 4,400개가 넘는 테스트, 모두 통과
 
@@ -20,31 +53,8 @@ Dardo는 말로 시키는 컴퓨터 에이전트예요.
 ## badge.stars
 스타
 
-## badge.mac
-macOS 14 이상, Apple Silicon Mac용
-
-## badge.apple
-Apple의 공증을 받았어요
-
-## badge.rust
-Rust로 만들었어요
-
 ## badge.licence
 MIT 라이선스
-
-## top.film
-Mac에서 Dardo는 이렇게 보여요. 다른 앱은 지어낸 거예요. 시계를 켜 놓고 한 번에 찍은 녹화는 이어서 올릴게요.
-
-## what.text
-말은 Mac 안에서 돌아가는 음성 모델이 알아듣고, 생각은 이미 쓰고 있는 Claude나 ChatGPT 요금제로 해요. 직접 마련한 모델을 써도 돼요.
-
-Dardo는 [Walid Boulanouar의 Freefall](https://github.com/walidboulanouar/freefall)에서 출발했고, 그걸 Rust로 따로 다시 쓴 프로그램이에요. Swift 앱 옆에서 Python 프로그램이 돌아가던 것이 44MB짜리 프로그램 하나가 됐어요. [무엇이 다른지 보기]({root}DIFFERENCES.md)(영어).
-
-## top.download
-Mac용 다운로드
-
-## top.claude
-, 또는 <a href="#let-claude-install-it">Claude에게 설치 맡기기</a>
 
 ## how.shows
 말하면, 화면을 보고, 해 줘요
@@ -53,22 +63,31 @@ Mac용 다운로드
 말하면
 
 ## how.say.text
-Mac에 있는 음성 모델이<br>받아 적어요.<br>키를 누르고 있을<br>필요는 없어요.
+Mac이 받아 적어요. 목소리는 거기 남아요.
 
 ## how.look
 화면을 보고
 
 ## how.look.text
-화면 이미지로<br>무엇이 어디 있는지<br>Claude가 알아내요.
+화면 이미지를 보고 무엇이 어디 있는지 알아요.
 
 ## how.do
 해 줘요
 
 ## how.do.text
-클릭하고 입력해요.<br>그다음 다시 보고,<br>제대로 됐는지 확인해요.
+클릭하고 입력한 다음, 제대로 됐는지 확인해요.
+
+## what.text
+생각은 이미 쓰고 있는 Claude나 ChatGPT 요금제로 해요. 직접 마련한 모델을 써도 돼요.
 
 ## say.title
 이런 걸 부탁할 수 있어요
+
+## sayone.shows
+{{say.now.1}} {{say.now.1.does}}. {{say.find.1}} {{say.find.1.does}}. {{say.write.2}} {{say.write.2.does}}. {{say.long.1}} {{say.long.1.does}}.
+
+## saytwo.shows
+{{say.keep.2}} {{say.keep.2.does}}. {{say.pay.1}} {{say.pay.1.does}}. {{say.again.1}} {{say.again.1.does}}. {{say.stop.1}} {{say.stop.1.does}}.
 
 ## say.you
 이렇게 말하면
@@ -80,7 +99,7 @@ Mac에 있는 음성 모델이<br>받아 적어요.<br>키를 누르고 있을<b
 “메모 열어 줘”
 
 ## say.now.1.does
-메모를 열어요
+바로 열어요
 
 ## say.now.2
 “아래로 스크롤해 줘”
@@ -110,7 +129,7 @@ Mac에 있는 음성 모델이<br>받아 적어요.<br>키를 누르고 있을<b
 커서가 있는 곳에 써서 보내요
 
 ## say.write.2
-“Ana한테 목요일 두 시 괜찮다고 해 줘”
+“Ana한테 목요일 2시 괜찮다고 해 줘”
 
 ## say.write.2.does
 Ana의 메일을 찾아 답장해요
@@ -191,7 +210,7 @@ Ana의 메일을 찾아 답장해요
 “취소해 주세요”
 
 ## say.stop.1.does
-멈춰요
+멈춰요. Esc를 두 번 눌러도 돼요
 
 ## say.stop.2
 Esc 두 번
@@ -199,20 +218,17 @@ Esc 두 번
 ## say.stop.2.does
 전부 멈춰요. 50밀리초도 안 걸려요
 
+## say.more
+더 시킬 수 있는 일과 Dardo가 하는 일
+
 ## say.languages
 14개 언어를 알아들어요. “메모 열어 줘”, “아래로 스크롤해 줘”, “저장 눌러 줘”는 어떤 언어로 말해도 바로 돼요.
 
 ## say.all
 [Dardo가 알아듣는 말 전부]({root}docs/REFERENCE.md#what-you-can-say)(영어).
 
-## letter
-Mac을 쓰시는 분께
-
-이틀. Skydive를 썼을 때 제 크레딧은 딱 그만큼 갔어요.
-
-Dardo에는 크레딧이 없어요. 그리고 마우스를 맡기기 전에, 코드를 한 줄도 빠짐없이 읽어 볼 수 있어요.
-
-여러분이 받는 건 이런 거예요.
+## gets.title
+Dardo가 해 주는 일
 
 ## list.title
 세 가지를 부탁하면<br>세 가지를 다 해요.
@@ -251,7 +267,7 @@ Ana에게 보내기
 사진
 
 ## list.text
-화면 위쪽 막대에 지금 하는 일이 뜨고, 누르면 전체 목록이 보여요. 일하는 동안 하나 더 말하면 그것도 목록에 들어가요. 멈췄다가 “계속해 줘”라고 하면 하던 데서부터 이어서 해요.
+일하는 동안 하나 더 말하면 그것도 목록에 들어가요. 멈췄다가 “계속해 줘”라고 하면 하던 데서부터 이어서 해요.
 
 ## write.title
 말은 내가 하고<br>글은 Dardo가 써요.
@@ -290,7 +306,7 @@ Ana에게 보내기
 사진은 크게, 한 페이지에 한 장씩.<br>가격은 맨 끝에
 
 ## write.text
-어떤 앱에서든 커서가 있는 곳에 써요. 다 쓰면 “보내 줘”라고 하세요.
+어떤 앱에서든 커서가 있는 곳에 써요.<br>다 쓰면 “보내 줘”라고 하세요.
 
 ## mouse.text
 **내 창 뒤에서 일하기**를 켜고, 하던 일을 계속하세요.
@@ -320,19 +336,13 @@ Ana 님, 안녕하세요.<br>예산표 보내 드려요.
 Ana에게 보낼게요
 
 ## cancel.text
-부탁하지 않은 것을 보내거나, 지우거나, 닫기 전에는 먼저 말해 줘요. “취소해 주세요” 한마디면 멈춰요. 얼마나 기다릴지는 설정에서 골라요. 1초에서 10초까지 기다리거나, 매번 물어보거나, 아예 기다리지 않거나요.
+부탁하지 않은 일을 하기 전에 먼저 말해 줘요.<br>“취소해 주세요” 한마디면 멈춰요.
 
 ## pay.title
 말하지 않은 돈은<br>한 푼도 안 써요.
 
 ## shop.name
 장바구니
-
-## shop.ink
-검은색 잉크
-
-## shop.again
-지난번과 같은 것
 
 ## shop.total
 합계
@@ -344,7 +354,7 @@ Ana에게 보낼게요
 지금 결제하기
 
 ## pay.text
-얼마인지, 누구에게 가는지 알려 주고 기다려요. “네, 결제해 주세요”라고 해야만 결제해요. “네”만으로는 방에 있는 다른 사람한테 한 대답일 수도 있으니까요. 매번 묻는 게 번거롭다면 설정에서 **결제하기**를 켜세요. 그러면 사 달라고 한 것은 3초 뒤에 결제돼요. 결제가 됐는지 알 수 없으면 다시 결제하기 전에 물어봐요.
+얼마인지 알려 주고 기다려요.<br>“네, 결제해 주세요”라고 해야만 결제해요.
 
 ## word.title
 한마디면 돼요.
@@ -382,9 +392,6 @@ Mail
 ## settings.bright
 자동으로 밝기 조절
 
-## settings.colour
-자연스러운 색으로 표시
-
 ## where.says
 *여기*예요
 
@@ -392,10 +399,13 @@ Mail
 “메일이라고 하면, 메일을 열어 줘”라고 말해 두세요. 그때부터는 “메일”이라고만 해도 열려요. 말 한마디로 다섯 가지 일을 줄줄이 시킬 수도 있어요.
 
 ## where.text
-어디 있는지 물어보세요. 동그라미를 그려서 알려 주고, 클릭은 하지 않아요.
+어디 있는지 물어보세요. 동그라미를 그려서<br>알려 주고, 클릭은 하지 않아요.
 
 ## home.title
 내 목소리는<br>Mac에 남아요.
+
+## home.text
+AI에게는 내가 한 말만 가요.<br>필요할 때는 화면 이미지도 가요.
 
 ## home.voice
 내 목소리
@@ -406,17 +416,14 @@ Mail
 ## home.words
 메모 열어 줘
 
-## home.text
+## home.written
 내가 한 말
 
 ## home.goes
-Claude에게 가요
+AI에게 가요
 
-## home.text.below
-Mac에 있는 모델이 목소리를 글로 바꿔요. Claude에게는 그 글이 가고, 필요할 때는 화면 이미지도 가요. 맨 앞에 있는 앱의 비밀번호, 카드 정보, 인증 코드 칸은 이미지에서 검게 가려져 있어요.
-
-## panel.title
-나머지는 작은 패널 하나에 다 들어가요
+## more.title
+더 보기: 취소하는 법, 가리키는 법, 패널, 나만의 단축어
 
 ## panel.shows
 Dardo의 패널. 지금 상태, 음소거하는 키와 스위치, 마지막으로 부탁받은 일, 창 뒤에서 일하게 하는 스위치, 오늘 쓴 토큰, 설정, 종료
@@ -436,6 +443,9 @@ Dardo의 창. 할 수 있는 말을 모은 페이지가 열려 있어요. 왼쪽
 ## compare.title
 Dardo, Skydive, 그리고 나머지
 
+## compare.text
+이틀. Skydive를 썼을 때 제 크레딧은 딱 그만큼 갔어요. Dardo에는 크레딧이 없어요.
+
 ## hours.shows
 일주일에 몇 시간 동안 내 말을 들을 수 있는지. Dardo는 168시간 전부. Skydive는 월 500달러 요금제로 25시간, 200달러로 10시간, 100달러로 5시간
 
@@ -446,31 +456,31 @@ Dardo, Skydive, 그리고 나머지
 Dardo, 무료
 
 ## compare.hours.skydive
-Skydive, 월 {price}달러 ChatGPT Pro
+Skydive, 월 {price}달러
+
+## compare.price
+가격
 
 ## compare.free
 무료
 
+## compare.from
+월&nbsp;100달러~
+
 ## compare.plan
-이미 쓰는 요금제로 작동해요
+쓰는 AI
 
 ## compare.voice
-목소리가 컴퓨터 밖으로 나가지 않아요
+목소리가 내게 남아요
 
 ## compare.hands
-키를 누르고 있지 않아도 돼요
+키를 안 눌러도 돼요
 
 ## compare.mouse
-작업 중에도 마우스를 쓸 수 있어요
-
-## compare.picture
-실시간 영상이 아니라 이미지를 보내요
-
-## compare.apple
-Apple이 확인했어요
+마우스는 계속 내 거예요
 
 ## compare.open
-코드가 공개되어 있어요
+오픈 소스
 
 ## compare.europe
 유럽에서 쓸 수 있어요
@@ -482,10 +492,22 @@ Apple이 확인했어요
 Windows에서 쓸 수 있어요
 
 ## compare.games
-게임과 영상에 쓸 수 있어요
+게임과 영상
+
+## compare.part
+일부
 
 ## compare.legend
-✅ 네 &nbsp; 🟡 일부만, 또는 직접 설정하면 &nbsp; ❌ 아니요
+일부: 그중 일부만 되거나, 직접 설정해야만 돼요.
+
+## sign.ours
+네
+
+## sign.yes
+네
+
+## sign.no
+아니요
 
 ## compare.take
 게임이나 영상에 쓸 거라면 **Skydive를 고르세요**.
@@ -493,7 +515,7 @@ Windows에서 쓸 수 있어요
 미터기를 보지 않고 하루 종일 Mac에게 말을 걸고 싶거나, 목소리가 집 밖으로 나가면 안 된다면 **Dardo를 고르세요**.
 
 ## compare.sources
-Dardo에게 부탁한 일은 Claude 요금제의 사용 한도에 들어가요. 듣고만 있는 건 들어가지 않아요. 여기 적은 사실은 2026년 12월 24일에 각 프로젝트의 페이지에 있던 내용이에요: <a href="https://openai.com/index/meet-skydive/">Skydive</a>와 <a href="https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac">그 도움말</a>, <a href="https://github.com/walidboulanouar/freefall">Freefall</a> 0.3.1, <a href="https://github.com/saadkamal/opensky">Opensky</a> 0.9.12, <a href="https://github.com/lymvista/DeskDive">DeskDive</a> 0.4.2.
+Dardo에게 부탁한 일은 Claude 요금제의 사용 한도에 들어가요. 듣고만 있는 건 들어가지 않아요. 여기 적은 사실은 2026년 12월 27일에 각 프로젝트의 페이지에 있던 내용이에요: <a href="https://openai.com/index/meet-skydive/">Skydive</a>와 <a href="https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac">그 도움말</a>, <a href="https://github.com/walidboulanouar/freefall">Freefall</a> 0.3.2, <a href="https://github.com/saadkamal/opensky">Opensky</a> 0.9.18, <a href="https://github.com/lymvista/DeskDive">DeskDive</a> 0.5.2.
 
 ## inside.title
 Dardo 속에 든 것
@@ -540,49 +562,8 @@ Rust로 쓴 44MB짜리 프로그램 하나. 서버도, 계정도, 열린 포트�
 ## speed.title
 얼마나 빠른가요?
 
-## speed.shows
-Dardo와 그 출발점이 된 Python 코드. 글로 시켰을 때 첫 동작까지: 0.97초, 전에는 1.32초. 말로 시켰을 때 첫 동작까지: 1.9초, 전에는 1.8초라서 여기서는 Dardo가 더 느려요. 말로 시켜서 제대로 된 일: 30개 중 27개, 전에는 30개 중 25개. 글로 시킨 일 24개를 하면서 질문한 횟수: 8번, 전에는 28번. 듣기 시작할 때까지: 22밀리초, 전에는 119밀리초. 음성 모델을 포함한 메모리: 597MB, 전에는 648MB
-
-## speed.dardo
-Dardo
-
-## speed.before
-출발점이 된 Python 코드
-
-## speed.written
-글로 시켰을 때 첫 동작까지
-
-## speed.spoken
-말로 시켰을 때 첫 동작까지
-
-## speed.listens
-듣기 시작할 때까지
-
-## speed.right
-말로 시켜서 제대로 된 일
-
-## speed.of
-30개 중 {right}개
-
-## speed.questions
-일 24개를 하면서 질문한 횟수
-
-## speed.memory
-음성 모델을 포함한 메모리
-
-## speed.megabytes
-{much} MB
-
-## speed.text
-“메모 열어 줘”, “아래로 스크롤해 줘” 같은 작은 일에는 Claude가 필요 없어요. 말이 끝나고 0.5초 안에 돼요. 나머지는 Claude가 생각해야 하고, 그림에 나온 게 그 시간이에요.
-
-회색 막대는 Dardo의 출발점이 된 Freefall의 Python 코드예요. 같은 Claude에게 같은 일을 시켰어요. 어떻게 쟀는지, 무엇을 재지 않았는지는 [BENCHMARKS.md]({root}BENCHMARKS.md)(영어)에 있어요.
-
-## jobs.title
-그럼 일을 통째로 맡기면요?
-
 ## jobs.shows
-일을 통째로 맡겼을 때 걸리는 시간. 말이 끝난 순간부터 Dardo가 다 됐다고 할 때까지. 아래로 스크롤해 줘: 0.4초. Ana한테 10분 늦는다고 전해 줘: 1.5초. 이 페이지에서 주소는 어디서 바꿔: 1.5초. 내일 도착하는 것 중에 제일 싼 걸 장바구니에 담아 줘: 1.7초. 이 스도쿠 풀어 줘: 9.3초. Laura가 말한 회의를 캘린더에 넣어 줘: 11.5초. 제일 싼 디카페인 원두 한 봉지 사고 결제까지 해 줘: 12.1초. 여기서 AI 이야기를 하는 크리에이터 네 명한테 메시지 써 줘: 14.6초
+부탁한 일에 걸리는 시간. 말이 끝난 순간부터 Dardo가 다 됐다고 할 때까지. 아래로 스크롤해 줘: 0.4초. Ana한테 10분 늦는다고 전해 줘: 1.5초. 이 스도쿠 풀어 줘: 9.3초. 제일 싼 디카페인 원두 한 봉지 사고 결제까지 해 줘: 12.1초. 여기서 AI 이야기를 하는 크리에이터 네 명한테 메시지 써 줘: 14.6초
 
 ## jobs.scroll
 “아래로 스크롤해 줘”
@@ -590,17 +571,8 @@ Dardo
 ## jobs.message
 “Ana한테 10분 늦는다고 전해 줘”
 
-## jobs.where
-“이 페이지에서 주소는 어디서 바꿔?”
-
-## jobs.cart
-“내일 도착하는 것 중에 제일 싼 걸 장바구니에 담아 줘”
-
 ## jobs.sudoku
 “이 스도쿠 풀어 줘”
-
-## jobs.meeting
-“Laura가 말한 회의를 캘린더에 넣어 줘”
 
 ## jobs.buy
 “제일 싼 디카페인 원두 한 봉지 사고 결제까지 해 줘”
@@ -609,83 +581,29 @@ Dardo
 “여기서 AI 이야기를 하는 크리에이터 네 명한테 메시지 써 줘…”
 
 ## jobs.text
-말이 끝난 순간부터 Dardo가 다 됐다고 할 때까지 걸린 시간이에요. 결제는 **결제하기**를 켰을 때처럼 했으니, 아직 “취소해 주세요”라고 할 수 있는 3초도 여기에 들어 있어요. 메시지 네 통도 들어 있는데, 하나하나 그 사람이 올린 글을 두고 쓴 거예요. 시킨 건 컴퓨터 목소리였고, 말은 영어였고, 페이지는 저희가 만든 거였어요. 그래서 메시지를 받은 사람도 없고, 나간 돈도 없어요.
-
-## race.title
-다른 에이전트와 나란히 놓으면요?
+말이 끝난 순간부터 다 됐다고 할 때까지 걸린 시간이에요. 저희가 만든 페이지에서 쟀으니, 메시지를 받은 사람도 없고 나간 돈도 없어요.
 
 ## race.shows
-Dardo와 Glide에게 같은 Mac에서 같은 작은 명령 14개를 세 번씩 시켰어요. 제대로 된 횟수는 Dardo가 42번 중 42번, Glide가 42번 중 20번. Mac의 창에서는 할 수 있는 일이라면 Glide가 더 빨라서, 클릭 한 번에 0.03초, Dardo는 0.3초. 웹페이지에서 매번 제대로 된 건 스크롤과 글자 입력뿐
-
-## race.web
-웹페이지(Chrome)
-
-## race.mac
-Mac 창
-
-## race.scroll
-“아래로 스크롤해 줘”
-
-## race.type
-“목요일 두 시에 보자고 써 줘”
-
-## race.click
-“배송 클릭해 줘”
-
-## race.save
-“저장 클릭해 줘”
-
-## race.switch
-“이메일 알림 켜 줘”
-
-## race.next
-“초록색 주전자를 장바구니에 담아 줘”
-
-## race.search
-“클라이밍 검색해 줘”
-
-## race.open
-“Theo 프로필 열어 줘”
-
-## race.choose
-“채식 선택해 줘”
+작은 명령 42번 중 제대로 된 횟수는 Dardo가 42번, Glide가 20번
 
 ## race.right
-제대로 된 횟수
+제대로 된 작은 명령
 
 ## race.of
 42번 중 {right}번
 
 ## race.text
-[Glide](https://github.com/wrong-nebula/glide)도 Mac용 오픈 소스 에이전트예요. 둘 다 같은 Mac에서 같은 작은 명령 14개를 세 번씩 받았어요. 꽉 찬 점은 제대로 된 시도이고, 숫자는 걸린 시간이에요.
-
-모델이 필요 없는 일에서는 Glide가 Dardo보다 빨라요. 클릭 한 번에 Glide는 0.03초, Dardo는 0.3초가 걸려요. 모델이 필요한 일은 Mac에 들어 있는 작은 모델에게 넘어가는데, 그 모델은 대개 길을 잃었어요. Chrome에서는 버튼을 클릭한 세 번 중 두 번이 닿지 않았는데도, Glide는 눌렀다고 했어요. Dardo는 페이지를 보고 제대로 됐는지 확인해요.
-
-명령은 둘 다 영어로 된 글로 받았으니, 듣는 시간은 들어 있지 않아요. Glide는 받은 그대로 돌렸어요. 더 큰 모델을 붙일 수도 있는데, 그건 아직 재 보지 않았어요. 2026년 12월 24일에 저희가 직접 잰 거고, 방법은 [BENCHMARKS.md]({root}BENCHMARKS.md)(영어)에 있어요.
+[Glide](https://github.com/wrong-nebula/glide)도 Mac용 오픈 소스 에이전트예요. 둘 다 같은 작은 명령 14개를 세 번씩 받았어요. 모델이 필요 없는 일에서는 Glide가 더 빨라요. 클릭 한 번에 Glide는 0.03초, Dardo는 0.3초가 걸려요. 저희가 직접 잰 거고, 방법은 [BENCHMARKS.md]({root}BENCHMARKS.md)(영어)에 있어요.
 
 ## bad.title
-이제 나쁜 소식이에요
+아직 부족한 점
 
 ## bad.text
-**실수를 해요. 그것도 여러분의 마우스로요.** 저희 테스트에서는 말로 시킨 일 30개 중 27개를 제대로 했어요. 나머지 세 개는 못 했어요.
+**실수를 해요. 그것도 여러분의 마우스로요.** 저희 테스트에서는 말로 시킨 일 30개 중 27개를 제대로 했어요.
 
 **Claude 유료 요금제가 필요해요.** 부탁한 일은 그 요금제의 사용 한도에 들어가요. [다른 모델](#models)로도 돌아가지만, 위에서 본 것 중에 안 되는 게 생겨요.
 
-**말로만 시킬 수 있어요.** 글을 쓸 자리는 없어요.
-
-## get.title
-이제 할 일
-
-## get.text
-1. [Dardo를 다운로드](https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip)해서 응용 프로그램 폴더로 드래그하세요.
-2. 열고 **허용**을 클릭하세요. 말을 들어도 되는지, 대신 클릭하고 입력해도 되는지, 화면을 봐도 되는지 macOS가 물어봐요.
-3. 귀가 도착할 때까지 기다리세요. 481MB짜리 음성 모델이에요. 그다음 “메모 열어 줘”라고 말하세요.
-
-마음에 들지 않으면 패널에서 **종료**를 클릭하고 Dardo를 휴지통으로 드래그하세요. 나머지는 [터미널에서 한 줄](#remove-it)이면 지워져요.
-
-Manu
-
-추신. 다른 것보다 브레이크부터 익혀 두세요. 잔을 내려놓고 Esc를 두 번 누르세요. Dardo가 뭘 하고 있든 50밀리초도 안 돼서 멈춰요. 그것도 모르고 마우스를 남에게 맡기면 안 되죠.
+**말로만 시킬 수 있어요.** 글을 쓸 자리는 없어요. Windows와 Linux에서는 그 반대예요.
 
 ## install.title
 설치
@@ -693,21 +611,23 @@ Manu
 ## install.text
 Apple Silicon이 들어 있는 Mac, macOS 14 이상, 그리고 Claude 유료 요금제(Pro 이상)가 필요해요.
 
-- **처음 열 때** macOS가 인터넷에서 온 앱이라는 것과, Apple이 살펴봤지만 나쁜 것은 찾지 못했다는 것을 알려 줘요. **열기**를 클릭하세요.
+1. [Dardo를 다운로드](https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip)해서 응용 프로그램 폴더로 드래그하세요.
+2. 열고 **허용**을 클릭하세요. 말을 들어도 되는지, 대신 클릭하고 입력해도 되는지, 화면을 봐도 되는지 macOS가 물어봐요.
+3. 귀가 도착할 때까지 기다리세요. 481MB짜리 음성 모델이에요. 그다음 “메모 열어 줘”라고 말하세요.
+4. 브레이크를 익혀 두세요. Esc를 두 번 누르면, Dardo가 뭘 하고 있든 50밀리초도 안 돼서 멈춰요.
+
+Windows나 Linux에서는 [이 다섯 단계]({root}docs/preview.md)(영어)를 따라 하면 터미널에서 열려요.
+
+## install.first
+처음 열 때
+
+## install.first.text
+- macOS가 인터넷에서 온 앱이라는 것과, Apple이 살펴봤지만 나쁜 것은 찾지 못했다는 것을 알려 줘요. **열기**를 클릭하세요.
 - **macOS가 “종료 및 다시 열기”를 권하면** 그걸 고르세요. Dardo는 알아서 돌아와요.
 - **Claude Code가 아직 없다면** 첫 페이지가 Anthropic에서 받아 와요. 요금제 로그인은 브라우저에서 하세요.
 - **macOS 27.3 이상에서는** 클릭과 입력을 허용할지 물을 때, 영어로 **Override System Protections**라고 하는 항목을 고르세요. 영어로 **Choose Apps**라고 하는 쪽을 고르면 Dardo가 입력한 글자가 사라질 수 있어요.
 
 그다음부터는 Dardo가 스스로 최신 상태를 유지해요. 안 되는 게 있으면, 무엇이 빠졌는지 이 한 줄이 알려 줘요.
-
-## install.claude
-Claude에게 설치 맡기기
-
-## install.claude.text
-이걸 Claude Code나, Mac에서 터미널을 쓸 수 있는 에이전트에 붙여넣으세요.
-
-## install.claude.reads
-에이전트가 읽는 내용(영어)
 
 ## remove.title
 제거하기
@@ -821,12 +741,18 @@ Dardo가 연락하는 곳은 이 셋뿐이에요.
 - 부탁하지 않은 일은 먼저 알리고 3초를 기다려요. 멈추려면 “취소해 주세요”라고 하거나, 그 말을 클릭하거나, Esc를 누르세요.
 - **돈**은 “네, 결제해 주세요”를 기다려요. 카드를 찾는 동안 얼마든지요.
 - **세 명 이상에게 보내는 메시지**는 “네”를 기다려요. 모두 합쳐 한 번이면 돼요. 받는 사람 이름을 모두 직접 말했다면 기다리지 않아요. “Theo에게는 보내지 마세요”는 언제 말해도 통해요.
+- 마우스나 키보드를 건드리면 멈춰요. 창 뒤에서 일할 때는 아니에요.
+
+## safety.fold
+직접 하시도록 맡기는 일과 절대 하지 않는 일
+
+## safety.more
 - **“로봇이 아닙니다”** 칸은 직접 체크해 주세요. Dardo가 칸을 보여 주고, 기다렸다가 이어서 해요.
 - 묻지 않고 해도 되는 일은 스위치 세 개로 정해요. 처음에는 **메시지 보내기**가 켜져 있고, **결제하기**와 **비밀번호 입력하기**는 꺼져 있어요.
-- 마우스나 키보드를 건드리면 멈춰요. 창 뒤에서 일할 때는 아니에요.
 - 끝나면 화면을 다시 봐요. 제대로 됐는지 확인할 수 없으면 그렇다고 말해요.
 - Mac을 잠그거나, 로그아웃하거나, 앱을 강제로 종료하는 일은 절대 없어요.
 
+## safety.links
 [무엇이 여러분의 “네”를 기다리는지]({root}docs/REFERENCE.md#what-waits-for-your-yes)는 자세한 설명에, 이런 확인을 피해 가는 길을 찾았을 때 알리는 방법은 [SECURITY.md]({root}SECURITY.md)에 있어요(둘 다 영어).
 
 ## write-to-me.title
@@ -850,22 +776,19 @@ Dardo가 좋은 일을 했나요, 아니면 바보 같은 짓을 했나요? 둘 
 원본인 Freefall과 같은 [MIT]({root}LICENSE) 라이선스예요.
 
 ## stars.title
-끝까지 읽어 주신 분께, 추신 하나 더
+받은 스타
 
 ## stars.text
 12월 22일에는 Dardo를 아는 사람이 아무도 없었어요. 이 선은 그 뒤에 일어난 일이에요. 크게 뛰어오른 곳이 Hacker News에 오른 날이에요.
 
 ## stars.shows
-GitHub에서 Dardo가 받은 스타 수를 한 시간 단위로 나타낸 선. 12월 23일에는 거의 내내 0이다가 그 뒤로 가파르게 올라, 12월 25일에는 165개예요
+GitHub에서 Dardo가 받은 스타 수, 한 시간 단위: 2026-12-22에는 0개, {day}에는 {stars}개
 
 ## word.cancel
-Say *“취소해 주세요”* to cancel
+*“취소해 주세요”* 하고 말하면 취소돼요
 
 ## chat.name
 메시지
-
-## chat.table
-자리 잡았어, 창가야
 
 ## chat.close
 거의 다 왔어?

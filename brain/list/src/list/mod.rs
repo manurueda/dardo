@@ -142,6 +142,8 @@ pub struct List {
     /// They were stopped, and this hand has not let go yet: a line of it may still be
     /// under way.
     stopped: BTreeMap<Id, Hand>,
+    /// In this order they stopped everything last, and nobody had begun with these.
+    put_off: (u32, Vec<Id>),
     found: Vec<(Quest, Finding)>,
     last_ended: Option<Id>,
     /// What they have not seen yet.

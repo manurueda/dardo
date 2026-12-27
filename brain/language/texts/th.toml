@@ -1064,6 +1064,8 @@ not_so = "หมดเวลาแล้ว แต่ยังไม่เกิ
 not_there = "มองไม่เห็นบนหน้าจอ: {what}"
 # en: It waited for your yes: {what}
 no_yes = "รอให้คุณตอบตกลงอยู่: {what}"
+# en: Waiting: your Claude plan is used up
+used_up = "กำลังรอ: โควตา Claude ของคุณหมดแล้ว"
 # en: Stopped: {what}
 stopped = "หยุดแล้ว: {what}"
 # en: See it
@@ -1671,6 +1673,16 @@ today = "{number}, วันนี้"
 yesterday = "{number}, เมื่อวานนี้"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.6"]
+# en: Writing about payments is no longer a payment
+better.only_writes = "เขียนเรื่องการจ่ายเงิน ไม่นับเป็นการจ่ายเงินแล้ว"
+# en: What repeats waits when your Claude plan is used up
+better.waits_for_plan = "งานที่ทำซ้ำจะรอเมื่อโควตา Claude หมด"
+# en: What keeps failing stops after half an hour and tells you
+better.gives_up = "สิ่งที่ไม่สำเร็จทุกครั้งจะหยุดในครึ่งชั่วโมงและบอกคุณ"
+# en: What it has found stays until you have read it
+better.stays_unread = "สิ่งที่พบจะอยู่จนกว่าคุณจะอ่าน"
 
 [news."0.5.5"]
 # en: Show me the list

@@ -7,9 +7,13 @@
 <script src="kit.js"></script>
 <script src="cards.js"></script>
 <script src="charts.js"></script>
+<script src="top.js"></script>
 <script>
   document.body.innerHTML = CARDS.map((draw) => draw()).join('');
   document.fonts.ready.then(() => {
+    roomy();
+    snug();
+    level();
     settle();
     // What lies below the window is not in the screenshot of pictures.sh.
     const high = document.documentElement.scrollHeight;

@@ -341,7 +341,7 @@ fn came(ended: &Ended) -> Option<Result<(), Obstacle>> {
 }
 
 /// See [`Outcome::waits`]. The words are those of the gate, and one that nobody knows is a reason, too.
-fn after_the_end(how: &How) -> Option<Why> {
+pub(crate) fn after_the_end(how: &How) -> Option<Why> {
     use Why::*;
     let (How::Denied(why) | How::Failed(why)) = how else {
         return None;

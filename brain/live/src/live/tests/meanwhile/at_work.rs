@@ -178,7 +178,8 @@ async fn more_words_behind_that_make_it_something_that_they_want() {
         call.talks(600, 200).await;
         assert!(call.director.asked.borrow().is_empty(), "they may go on");
         call.talks(600, A_WHILE).await;
-        assert_eq!(call.director.asked.borrow()[0].0, trains);
+        let asked = call.director.asked.take();
+        assert_eq!(asked.last().unwrap().0, format!("open the mail {trains}"));
         assert_eq!(call.ran(), ["press cmd+2", "press cmd+3"]);
         let is_about = |news: &News| matches!(news, News::AboutTheSteps(_));
         assert!(!call.news().iter().any(is_about));

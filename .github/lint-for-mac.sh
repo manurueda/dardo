@@ -11,5 +11,5 @@ if [ "$(uname)" != Darwin ]; then
   export CC_aarch64_apple_darwin=true CXX_aarch64_apple_darwin=true AR_aarch64_apple_darwin=true
 fi
 rustup target add aarch64-apple-darwin
-cargo clippy --keep-going --locked --target aarch64-apple-darwin "$@" -- -D warnings
+cargo clippy --locked --target aarch64-apple-darwin "$@" -- -D warnings
 echo "- lints for the Mac: nothing to say about $*"

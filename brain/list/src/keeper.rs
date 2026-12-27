@@ -222,6 +222,10 @@ impl Keeper {
         self.change(List::stops);
     }
 
+    pub fn resumes(&self) {
+        self.change(List::resumes);
+    }
+
     pub fn takes_back(&self, which: Which) {
         self.change(|list| list.takes_back(which));
     }

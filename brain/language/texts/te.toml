@@ -1081,6 +1081,8 @@ not_so = "సమయం అయిపోయింది, అది జరగలే
 not_there = "ఇది స్క్రీన్‌పై కనిపించడం లేదు: {what}"
 # en: It waited for your yes: {what}
 no_yes = "ఇది మీ అనుమతి కోసం వేచి ఉంది: {what}"
+# en: Waiting: your Claude plan is used up
+used_up = "వేచి ఉంది: మీ Claude ప్లాన్ అయిపోయింది"
 # en: Stopped: {what}
 stopped = "ఆపేశాను: {what}"
 # en: See it
@@ -1712,6 +1714,16 @@ today = "{number}, ఈ రోజు"
 yesterday = "{number}, నిన్న"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.6"]
+# en: Writing about payments is no longer a payment
+better.only_writes = "పేమెంట్ గురించి రాయడం ఇకపై పేమెంట్ కాదు"
+# en: What repeats waits when your Claude plan is used up
+better.waits_for_plan = "Claude ప్లాన్ అయిపోతే పదేపదే జరిగే పని ఆగి ఉంటుంది"
+# en: What keeps failing stops after half an hour and tells you
+better.gives_up = "ప్రతిసారీ విఫలమైతే అరగంటకు ఆగి చెబుతుంది"
+# en: What it has found stays until you have read it
+better.stays_unread = "కనుగొన్నది మీరు చదివే వరకు ఉంటుంది"
 
 [news."0.5.5"]
 # en: Show me the list

@@ -32,7 +32,7 @@ impl Life {
         self.comes_of(id);
     }
 
-    /// All that is new. Nothing has come of the answer before, so that goes away first.
+    /// All that is new, or else that it goes on. Nothing has come of the answer before, so that goes away first.
     pub fn goes_whole(&mut self) -> Holds {
         if let Some(id) = self.on_trial.as_ref().map(|trial| trial.id) {
             self.not_yet(id)?;
@@ -40,7 +40,7 @@ impl Life {
         let (before, round) = (self.list.entries().to_vec(), self.finished);
         let new = self.list.heard().iter().filter(|sentence| sentence.number > round);
         let from: Vec<u64> = new.clone().map(|sentence| sentence.number).collect();
-        let words = joined(new);
+        let words = if from.is_empty() { "Go on.".into() } else { joined(new) };
         self.notes(format!("goes whole: {words}"));
         // One that they were not told yet they do not answer.
         let unseen: Vec<Id> = self.list.untold.iter().map(|(id, _)| *id).collect();

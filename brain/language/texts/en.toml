@@ -796,6 +796,9 @@ not_so = "Time is up, and it has not happened: {what}"
 not_there = "Not to be seen on the screen: {what}"
 # Nobody was there to say yes to something that it had to ask, so it was not done this time. "what" is what it was to do.
 no_yes = "It waited for your yes: {what}"
+# The model that does it, or that looks, does not answer: they have used up what their Claude plan gives them until it begins
+# anew. Whatever repeats goes on by itself once there is more.
+used_up = "Waiting: your Claude plan is used up"
 # They said "stop", and that is what goes on no more: one or more of them, with a comma between.
 stopped = "Stopped: {what}"
 
@@ -1592,6 +1595,17 @@ is_better = "Better"
 today = "{number}, today"
 yesterday = "{number}, yesterday"
 dated = "{number}, {date}"
+
+[news."0.5.6"]
+date = 2026-12-27
+# A text for a document spoke of “paying customers” and of what nobody wants to pay, and Dardo asked for a “yes, pay”.
+better.only_writes = "Writing about payments is no longer a payment"
+# What Dardo does again and again. It goes on once there is more, or once they sign in with another account.
+better.waits_for_plan = "What repeats waits when your Claude plan is used up"
+# After five times in a row that came to nothing.
+better.gives_up = "What keeps failing stops after half an hour and tells you"
+# “Ada has written”, under a later notice that her app is not to be seen any more.
+better.stays_unread = "What it has found stays until you have read it"
 
 [news."0.5.5"]
 date = 2026-12-27

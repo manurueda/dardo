@@ -58,6 +58,9 @@ struct Life {
     /// their hand asked something.
     ran_for: BTreeMap<LineId, Option<What>>,
     unwanted: BTreeSet<Id>,
+    /// When they stopped an order: whether somebody knew what followed from all that they had said, and what they did not
+    /// want any more by then.
+    at_the_stop: (bool, BTreeSet<Id>),
     story: Vec<String>,
 }
 
@@ -92,6 +95,7 @@ impl Life {
             last_line: 0,
             ran_for: BTreeMap::new(),
             unwanted: BTreeSet::new(),
+            at_the_stop: <(bool, BTreeSet<Id>)>::default(),
             story: vec![format!("{helpers:?}")],
         }
     }
@@ -116,7 +120,7 @@ impl Life {
                         self.not_yet(id)?;
                     }
                 }
-                90..92 => self.stop(),
+                90..92 => self.stop()?,
                 92 => self.leave(),
                 93..96 => self.take_back(),
                 _ => self.others(),
@@ -232,7 +236,8 @@ impl Life {
         self.list.entries().iter().filter(is_whole)
     }
 
-    /// When all that they said goes to one hand, nobody wants the rest of the order.
+    /// When all that they said goes to one hand, nobody wants the rest of the order, but for
+    /// what goes on from before and comes from no word of it.
     /// Then, and when they hear how it ended, nothing is on trial any more.
     fn settles(&mut self, events: &[Event]) {
         let added = events.iter().find(|event| matches!(event, Event::Added(_)));
@@ -240,9 +245,10 @@ impl Life {
             self.on_trial = None;
             let from = self.list.get(whole).map_or(vec![], |entry| entry.from.clone());
             if self.list.heard().iter().all(|it| from.contains(&it.number)) {
+                let is_of_it = |entry: &&Entry| from.iter().any(|number| entry.from.contains(number));
                 let is_other = |entry: &&Entry| entry.id != whole && self.list.is_of_this_order(entry);
-                let all = self.list.entries().iter().filter(is_other).map(|entry| entry.id);
-                self.unwanted.extend(all);
+                let all = self.list.entries().iter().filter(is_other).filter(is_of_it);
+                self.unwanted.extend(all.map(|entry| entry.id));
             }
         }
         let has_ended = |trial: &mut OnTrial| {

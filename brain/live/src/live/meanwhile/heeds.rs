@@ -12,6 +12,7 @@ use tokio::time::Instant;
 use super::Left;
 use crate::desk::{Desk, News, Note};
 use crate::ears::Heard;
+use crate::history::PAST_LASTS;
 use crate::live::{Work, is_noise};
 use crate::meant::{Are, Asks, At, End, Goes, Meant, Pause, Tell, Then};
 use crate::user::{Request, User};
@@ -32,6 +33,8 @@ pub struct Heeds {
     asked: Vec<Id>,
     /// Something that they said is an entry of its own, and no question to the model.
     pub on_the_list: bool,
+    /// They stopped everything then, and have not said "go on" since.
+    stopped: Option<Instant>,
 }
 
 /// All their words went out as one question, as if they had finished. If they go on before anything comes of it, it is as
@@ -53,6 +56,7 @@ impl Heeds {
             said: vec![],
             asked: vec![],
             on_the_list: false,
+            stopped: None,
         }
     }
 
@@ -101,7 +105,7 @@ impl Heeds {
             Heard::Sentence(sentence) => {
                 self.said.retain(|it| !sentence.replaces.contains(&it.number));
                 self.said.push(sentence.clone());
-                // The list never hears "show me the list", unless more comes behind it.
+                // The list hears "show me the list" only when more comes behind it.
                 let waits = waits || self.desk.are_about_the_steps(&sentence.words);
                 self.meant.hears(sentence, waits)
             }
@@ -204,6 +208,22 @@ impl Heeds {
     pub fn came_of(&mut self) {
         if let Some(Trial { id, .. }) = self.trial.take() {
             self.keeper.came_of(id);
+        }
+    }
+
+    pub fn stops(&mut self) {
+        self.stopped = Some(Instant::now());
+        self.keeper.stops();
+    }
+
+    /// They want that it goes on, after a stop or a look at its steps. Whatever the model was at it goes on with itself.
+    /// The list knows what else there was, and whether they have said more since. Much later "go on" is about something
+    /// else.
+    pub fn resumes(&mut self) {
+        let stopped = self.stopped.take();
+        if stopped.is_some_and(|at| at.elapsed() <= PAST_LASTS) {
+            self.keeper.resumes();
+            self.asks_the_list();
         }
     }
 

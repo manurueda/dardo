@@ -1,8 +1,13 @@
 //! What they want back, and what comes from elsewhere.
 
+use std::collections::BTreeSet;
+use std::mem::take;
+
+use dardo_kernel::Sentence;
 use dardo_undo::{Became, Stays};
 use tokio::time::Instant;
 
+use super::hands::begins_again;
 use super::{List, News, Then, one};
 use crate::entry::{By, Entry, Hold, Id, State, What};
 use crate::event::Event;
@@ -41,6 +46,9 @@ impl List {
     /// They stopped everything. Nothing is put back by itself.
     pub fn stops(&mut self) -> Vec<Event> {
         let mut events = vec![];
+        if self.is_open {
+            self.put_off = (self.order, self.not_begun());
+        }
         self.stopped.append(&mut self.goes_back);
         for entry in &mut self.entries {
             if let State::Taken(hand) = &entry.state {
@@ -62,6 +70,64 @@ impl List {
         self.is_answered();
         self.round_ends();
         self.settles(events)
+    }
+
+    /// What no hand has had yet, for whoever had something knows of it. There is nothing like that as long as somebody has
+    /// to say what follows from their last words, which may be "no, not to Ana", or when they asked to wait.
+    fn not_begun(&self) -> Vec<Id> {
+        let is_clear = self.asking.is_none() && !self.has_unheard() && self.refused.is_empty();
+        if !is_clear || self.missed_the_end || self.waited.is_some() {
+            return vec![];
+        }
+        let waits = |entry: &&Entry| {
+            let is_new = matches!(entry.state, State::Now | State::Ready(_)) && entry.began.is_none();
+            is_new && entry.by == By::Voice
+        };
+        let mut ids: Vec<Id> = vec![];
+        for entry in self.of_this_order().filter(waits) {
+            // Whoever had the text knows that it is to go out.
+            if !matches!(&entry.what, What::Send(text) if !ids.contains(text)) {
+                ids.push(entry.id);
+            }
+        }
+        ids
+    }
+
+    /// All goes to one hand again with "go on", and that is all they have said since they stopped everything. Whatever it
+    /// was at then it goes on with, and behind that stands again what nobody had begun with.
+    pub fn resumes(&mut self) -> Vec<Event> {
+        let (stopped, ids) = take(&mut self.put_off);
+        // Any other words of theirs can be a "no" to one of these.
+        let given = self.trial.as_ref().and_then(|trial| self.get(trial.id));
+        let is_all = given.is_some_and(|given| self.heard.iter().all(|it| given.from.contains(&it.number)));
+        if !is_all || ids.is_empty() || self.order != stopped + 1 {
+            return vec![];
+        }
+        // More of theirs stands behind that question now, so it is one that counts.
+        self.stands_by_itself();
+        let (mut events, mut said) = (vec![], BTreeSet::new());
+        for id in ids {
+            let is_it = |entry: &Entry| entry.id == id && entry.state == State::Dropped;
+            let Some(at) = self.entries.iter().position(is_it) else {
+                continue;
+            };
+            let is_there = |text: Id| self.get(text).is_some_and(|text| text.state.is_open());
+            if matches!(self.entries[at].what, What::Send(text) if !is_there(text)) {
+                continue;
+            }
+            let mut entry = self.entries.remove(at);
+            entry.after = self.of_this_order().map(|entry| entry.id).collect();
+            entry.order = self.order;
+            entry.state = begins_again(&entry, self.by_gate.get(&id));
+            said.extend(entry.from.iter().copied());
+            self.entries.push(entry);
+            events.push(Event::Is(id));
+        }
+        // Whoever does them hears what they said, and the gate looks for its words there.
+        let is_theirs = |sentence: &mut Sentence| said.contains(&sentence.number);
+        let sentences: Vec<Sentence> = self.before.extract_if(.., is_theirs).collect();
+        self.heard.splice(0..0, sentences);
+        events
     }
 
     /// Nobody can take back any more what was done until that order.
@@ -108,6 +174,7 @@ impl List {
         self.came_of(id);
         self.comes_off(id);
         self.again.remove(&id);
+        self.put_off.1.retain(|it| *it != id);
         let Some(entry) = self.get(id) else {
             return vec![];
         };

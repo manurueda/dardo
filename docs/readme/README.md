@@ -7,6 +7,7 @@
 | Every word, also those inside the pictures | `texts/en.md`, `texts/es.md` and so on: one file for each language |
 | What stands where on the page | `page.md`, for all languages |
 | How the pictures look | `pictures/`, for all languages |
+| How many stars there are, and since when | `stars.txt`, which `stars.sh` brings up to date |
 
 ## Change a text
 
@@ -27,6 +28,25 @@ then `cwebp -q 92 FOLDER/say-en-dark.png -o docs/readme/pictures/window/en-dark.
 
 It has the card that asks before a payment, too, in every language: `cargo run -p dardo-stage --features testing --example payments -- FOLDER
 readme`, then `cwebp -q 90 FOLDER/pay-en-dark.png -o docs/readme/pictures/window/pay-en-dark.webp`, and so on.
+
+## Bring the stars up to date
+
+`docs/readme/stars.sh`. It asks GitHub, through `gh`, when each star came, and writes `stars.txt`: an hour and how many, nothing of who gave them.
+Then it draws `assets/stars-dark.svg` and `assets/stars-light.svg`, and writes the pages. When GitHub does not answer within half a minute, all stays as it is.
+
+## What stands where
+
+`page.md` is Markdown, with these in double braces:
+
+| What `page.md` says | What the page has there |
+|---|---|
+| `{{list.text}}` | The text of that name. A text may name others. |
+| `{{picture NAME WIDTH}}` | The picture, dark or light, as wide as that. A third word names another picture for a phone: `{{picture how 720 howphone}}`. |
+| `{{moving NAME WIDTH}}` | A picture that moves, and the one that stands still for whoever wants nothing to move. |
+| `{{sign yes}}` | One of the signs of the table: `ours`, `yes` or `no`, from `assets/readme`. Who does not see it reads the text `sign.yes`. |
+| `{{folded questions.text}}` | Each question of the text, folded: what is bold is the question, and what follows is the answer. |
+
+The page is long enough. Whatever comes in new, something else goes, or it stands in a fold.
 
 ## Add a language
 

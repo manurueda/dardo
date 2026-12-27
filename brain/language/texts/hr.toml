@@ -1096,6 +1096,8 @@ not_so = "Vrijeme je isteklo, a to se nije dogodilo: {what}"
 not_there = "Ne vidi se na zaslonu: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Čekalo je vaš pristanak: {what}"
+# en: Waiting: your Claude plan is used up
+used_up = "Čeka: potrošili ste Claude plan"
 # en: Stopped: {what}
 stopped = "Zaustavljeno: {what}"
 # en: See it
@@ -1751,6 +1753,16 @@ today = "{number}, danas"
 yesterday = "{number}, jučer"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.6"]
+# en: Writing about payments is no longer a payment
+better.only_writes = "Pisanje o plaćanjima više nije plaćanje"
+# en: What repeats waits when your Claude plan is used up
+better.waits_for_plan = "Ono što se ponavlja čeka kad potrošite Claude plan"
+# en: What keeps failing stops after half an hour and tells you
+better.gives_up = "Što svaki put ne uspije, staje nakon pola sata i javi"
+# en: What it has found stays until you have read it
+better.stays_unread = "Što pronađe, ostaje dok ne pročitate"
 
 [news."0.5.5"]
 # en: Show me the list

@@ -34,6 +34,9 @@ pub enum Are {
     Stop,
     /// They want that nobody hears them any more. What is under way goes on.
     Mute,
+    /// They want to see its steps, and it goes on. With more behind that it is something else: "show me the list of
+    /// trains".
+    Steps,
     Words,
 }
 
@@ -116,7 +119,7 @@ pub struct Meant {
 }
 
 impl Meant {
-    /// They begin, or go on after a pause. Then a stop was none: "stop the music".
+    /// They begin, or go on after a pause. Then a stop was none: "stop the music". All that was held is for the list.
     pub fn talks(&mut self) -> Then {
         (self.ends, self.paused) = (false, None);
         self.tells(self.said.len())
@@ -180,7 +183,7 @@ impl Meant {
         }
         let (hand, asks) = match pause.are {
             Are::Stop if pause.at != At::Rest => (Goes::Stops, Asks::Not),
-            Are::Nothing | Are::Mute | Are::Stop => (Goes::On, Asks::Not),
+            Are::Nothing | Are::Mute | Are::Steps | Are::Stop => (Goes::On, Asks::Not),
             Are::Words if pause.is_for_the_hand => (Goes::Listens, Asks::Now),
             // The list has them.
             Are::Words if !pause.may_go_whole => (Goes::On, Asks::Not),
@@ -191,6 +194,15 @@ impl Meant {
             Are::Nothing | Are::Mute => {
                 let listed = self.said.drain(..).take(take(&mut self.listed));
                 listed.map(|it| Tell::LeavesOut(it.number)).collect()
+            }
+            Are::Steps => {
+                let listed = self.said.iter_mut().take(take(&mut self.listed));
+                let leaves_out = |it: &mut Sentence| {
+                    // When it hears them again, those whose place they took are long gone.
+                    it.replaces.clear();
+                    Tell::LeavesOut(it.number)
+                };
+                listed.map(leaves_out).collect()
             }
             Are::Stop => vec![],
             Are::Words => self.tells(self.said.len()).list,

@@ -88,8 +88,13 @@ impl Life {
         }
     }
 
-    pub fn stop(&mut self) {
+    pub fn stop(&mut self) -> Holds {
         self.notes("stop".into());
+        self.talks = false;
+        // Whoever says it once more means the same.
+        if self.list.is_open {
+            self.at_the_stop = (self.may_go_out(), self.unwanted.clone());
+        }
         let events = self.list.stops();
         self.nobody_wants(&events);
         self.all_is_over();
@@ -98,6 +103,31 @@ impl Life {
             self.notes("the hands begin anew".into());
             self.hands.iter_mut().for_each(|(_, has)| has.clear());
         }
+        match self.hands[0].1.is_empty() && self.dice.roll(2) == 0 {
+            true => self.go_on(),
+            false => Ok(()),
+        }
+    }
+
+    /// They want that it goes on, and have said nothing else since the stop.
+    fn go_on(&mut self) -> Holds {
+        let (is_clear, unwanted) = self.at_the_stop.clone();
+        self.goes_whole()?;
+        let before = self.list.entries().to_vec();
+        self.notes("go on".into());
+        let events = self.list.resumes();
+        for id in events.iter().filter_map(speaks_of) {
+            let was = before.iter().find(|entry| entry.id == id);
+            let is_new = was.is_some_and(|was| was.began.is_none() && was.ran.is_empty());
+            self.holds(is_new, "it comes back, and a hand had it")?;
+            self.holds(
+                is_clear && !unwanted.contains(&id),
+                "it comes back, and nobody wants it",
+            )?;
+            self.unwanted.remove(&id);
+            self.on_trial = None;
+        }
+        Ok(())
     }
 
     /// Whoever talked with them is gone. Now and then they want the rest of it at once.

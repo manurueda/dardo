@@ -28,6 +28,7 @@ use crate::directed::directs;
 use crate::ears::Heard;
 use crate::meant::{Are, Asks, End, Goes, Then};
 use crate::operator::{Operator, Whole};
+use crate::request::only_goes_on;
 use crate::thinking::BLINK;
 
 /// What the model hears of the lines that did not run any more.
@@ -214,7 +215,7 @@ impl Alongside {
             Event::TheirHands => Next::Rests,
             Event::Stop => {
                 heeds.forgets();
-                heeds.keeper.stops();
+                heeds.stops();
                 self.was_busy = false;
                 self.talk.react(Event::Stop).await;
                 Next::Rests
@@ -287,7 +288,7 @@ impl Alongside {
         talk.user.finishes();
         match end {
             End::Asks => return self.asks(true),
-            End::Stops => self.heeds.keeper.stops(),
+            End::Stops => self.heeds.stops(),
             End::Counts => self.heeds.counts(&self.talk.user),
         }
         match self.talk.nothing_for_the_model(was_asked, work).await {
@@ -351,6 +352,9 @@ impl Alongside {
                     request: None,
                 });
                 let _ = given.set(entry);
+                if only_goes_on(&words) {
+                    heeds.resumes();
+                }
                 thinking.begins(BLINK);
             };
             if counts {
@@ -459,20 +463,21 @@ impl Alongside {
                     Event::Heard(Heard::Paused(said)) => {
                         let was_noise = holds && said.as_ref().is_ok_and(|words| is_noise(words));
                         holds &= user.is_at_theirs();
-                        let is_nothing = user.is_about_the_steps(&said) || user.answers_at_work(&said) || was_noise;
+                        let is_for_the_hand = if user.is_about_the_steps(&said) {
+                            Some(Are::Steps)
+                        } else {
+                            (user.answers_at_work(&said) || was_noise).then_some(Are::Nothing)
+                        };
                         // Before anything has come of the question, the line that waits is one of a job.
-                        if !is_nothing && heeds.is_theirs && heeds.trial.is_none() {
+                        if is_for_the_hand.is_none() && heeds.is_theirs && heeds.trial.is_none() {
                             let asked = desk.question().is_some();
                             break Left::Listens { said, asked };
                         }
                         let quiet_since = sounds.ears.quiet_since;
-                        let are = match is_nothing {
-                            true => Are::Nothing,
-                            false => {
-                                let may_say_for_whom = heeds.trial.is_some() && !is_elsewhere && user.asked.is_none();
-                                heeds.takes(user, said, quiet_since, may_say_for_whom)
-                            }
-                        };
+                        let are = is_for_the_hand.unwrap_or_else(|| {
+                            let may_say_for_whom = heeds.trial.is_some() && !is_elsewhere && user.asked.is_none();
+                            heeds.takes(user, said, quiet_since, may_say_for_whom)
+                        });
                         let then = heeds.they_pause(are, false, user, quiet_since);
                         heeds.follows(then, is_out)
                     }

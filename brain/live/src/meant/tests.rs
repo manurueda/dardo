@@ -142,6 +142,7 @@ fn each_kind_of_words_goes_its_way_whatever_is_at_work() {
         for (are, list, (hand, asks), end) in [
             (Are::Nothing, vec![Tell::LeavesOut(1)], NOTHING, End::Counts),
             (Are::Mute, vec![Tell::LeavesOut(1)], NOTHING, End::Counts),
+            (Are::Steps, vec![Tell::LeavesOut(1)], NOTHING, End::Counts),
             (Are::Stop, vec![], stops(at), End::Stops),
             (Are::Words, hears(), ASKS, End::Counts),
         ] {
@@ -332,6 +333,30 @@ fn a_noise_and_a_mute_in_an_order_are_for_nobody() {
     assert_eq!(meant.pauses(pause(Are::Nothing, At::Work)), Then::default());
 }
 
+/// They see its steps then, and nobody has anything else to do. The list may have a part of these words by then.
+#[test]
+fn a_look_at_the_steps_is_for_nobody_unless_they_say_more() {
+    for said in [&["Show me the list."][..], &["Show me.", "The list."]] {
+        for (waits, is_late) in [(true, false), (true, true), (false, false), (false, true)] {
+            let mut talk = Talk::default();
+            talk.list.hears(goes(9, "Open the mail."));
+            for more in ["", "of trains."] {
+                let follows = talk.says(said, waits, pause(Are::Steps, At::Work), is_late);
+                assert_eq!(follows, [NOTHING, NOTHING], "{said:?}");
+                assert_eq!(talk.list.said(), "Open the mail.");
+                if !more.is_empty() {
+                    talk.after(Meant::talks);
+                    talk.after(|it| it.hears(piece(3, " ", more), false));
+                    let all = said.join(" ");
+                    let all = format!("Open the mail. {} {more}", all.trim_end_matches('.'));
+                    assert_eq!(talk.list.said(), all);
+                }
+                assert_eq!(talk.meant.finishes(), End::Counts);
+            }
+        }
+    }
+}
+
 /// Else it would go on from what the list had before: "Write to Ana to that album."
 #[test]
 fn the_rest_of_a_sentence_that_was_for_nobody_stands_alone() {
@@ -502,7 +527,8 @@ impl Chance {
         self.talk.after(|it| it.hears(sentence, waits))
     }
 
-    /// One go. What they had said until a noise, an answer or a mute counts as never said.
+    /// One go. What they had said until a noise, an answer or a mute counts as never said. So does a look at the steps, when
+    /// they say nothing more.
     fn go(&mut self) {
         self.before = self.said.len();
         let (asked, is_for_the_model, is_a_stop) = loop {
@@ -522,7 +548,8 @@ impl Chance {
             if is_over {
                 assert_eq!(self.hears(true, true), NOTHING);
             }
-            let are = [Are::Nothing, Are::Mute, Are::Stop, Are::Words, Are::Words][self.roll(5)];
+            let all = [Are::Nothing, Are::Mute, Are::Steps, Are::Stop, Are::Words, Are::Words];
+            let are = all[self.roll(6)];
             let (at, may_go_whole) = (AT[self.roll(3)], self.roll(4) > 0);
             let mut pause = pause(are, at);
             (pause.is_for_the_hand, pause.may_go_whole) = (self.roll(4) == 0, may_go_whole);
@@ -559,11 +586,19 @@ impl Chance {
             if !is_a_stop {
                 let shown = |it: &Sentence| (it.number, it.words.clone(), it.goes_on.clone(), it.may_change);
                 let has: Vec<_> = self.talk.list.heard().iter().map(shown).collect();
-                assert_eq!(has, self.said.iter().map(shown).collect::<Vec<_>>());
+                let said = if are == Are::Steps {
+                    &self.said[..self.before]
+                } else {
+                    &self.said
+                };
+                assert_eq!(has, said.iter().map(shown).collect::<Vec<_>>());
             }
             if self.roll(3) == 0 {
                 // Nothing comes after that one any more, so it is what they end with.
                 let is_a_stop = is_a_stop || are == Are::Words && ends_in_one;
+                if are == Are::Steps {
+                    self.said.truncate(self.before);
+                }
                 break (asked, is_for_the_model, is_a_stop);
             }
         };

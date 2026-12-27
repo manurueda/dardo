@@ -11,6 +11,39 @@ Dardo
 ## top.subtitle
 Dardo 是一个电脑智能体，你跟它说话就行。
 
+## mac.title
+下载 Mac 版
+
+## mac.needs
+macOS 14 或更高版本，Apple 芯片
+
+## windows.title
+Windows
+
+## windows.shows
+下载 Windows 版，第一个预览版
+
+## linux.title
+Linux
+
+## linux.shows
+下载 Linux 版，第一个预览版
+
+## top.first
+预览版
+
+## claude.title
+让 Claude 来装
+
+## claude.under
+把这一行贴进 Claude Code
+
+## claude.shows
+{{claude.title}}。{{claude.under}}
+
+## top.preview
+Windows 和 Linux 上是第一个预览版：你打字，语音还没有。<a href="{root}docs/preview.md">怎么启动</a>（英文）
+
 ## badge.tests
 4,400 多项测试，全部通过
 
@@ -20,31 +53,8 @@ Dardo 是一个电脑智能体，你跟它说话就行。
 ## badge.stars
 星标数
 
-## badge.mac
-需要 macOS 14 或更高版本，以及 Apple 芯片
-
-## badge.apple
-已通过 Apple 公证
-
-## badge.rust
-用 Rust 编写
-
 ## badge.licence
 MIT 许可证
-
-## top.film
-Dardo 在 Mac 上就是这个样子，其他应用都是虚构的。一镜到底、带着时钟的录屏随后就来。
-
-## what.text
-Dardo 听你说话，靠的是你自己 Mac 上的语音模型；动脑子，靠的是你已有的 Claude 或 ChatGPT 订阅，或者你自己的模型。
-
-Dardo 是从 [Walid Boulanouar 的 Freefall](https://github.com/walidboulanouar/freefall) 起步的，用 Rust 独立重写：原来是一个 Swift 应用，旁边还跑着一个 Python 程序，现在只有一个 44 MB 的程序。[有什么不同]({root}DIFFERENCES.md)（英文）。
-
-## top.download
-下载 Mac 版
-
-## top.claude
-，或者<a href="#let-claude-install-it">让 Claude 帮你装</a>。
 
 ## how.shows
 你说，它看，它做
@@ -53,22 +63,31 @@ Dardo 是从 [Walid Boulanouar 的 Freefall](https://github.com/walidboulanouar/
 你说
 
 ## how.say.text
-你 Mac 上的语音模型<br>把话写成文字。<br>不用按住任何键。
+Mac 把话写成文字，声音不出你的 Mac。
 
 ## how.look
 它看
 
 ## how.look.text
-屏幕截图告诉 Claude，<br>什么东西在哪儿。
+看一眼屏幕截图，就知道东西在哪儿。
 
 ## how.do
 它做
 
 ## how.do.text
-点鼠标，打字。<br>做完再看一眼成没成。
+点鼠标，打字，再看看成没成。
+
+## what.text
+它用你已有的 Claude 或 ChatGPT 订阅来思考，也可以用你自己的模型。
 
 ## say.title
 你可以说什么
+
+## sayone.shows
+{{say.now.1}} {{say.now.1.does}}。{{say.find.1}} {{say.find.1.does}}。{{say.write.2}} {{say.write.2.does}}。{{say.long.1}} {{say.long.1.does}}。
+
+## saytwo.shows
+{{say.keep.2}} {{say.keep.2.does}}。{{say.pay.1}} {{say.pay.1.does}}。{{say.again.1}} {{say.again.1.does}}。{{say.stop.1}} {{say.stop.1.does}}。
 
 ## say.you
 你说
@@ -80,7 +99,7 @@ Dardo 是从 [Walid Boulanouar 的 Freefall](https://github.com/walidboulanouar/
 “打开备忘录”
 
 ## say.now.1.does
-备忘录就打开了
+马上打开
 
 ## say.now.2
 “往下翻”
@@ -191,7 +210,7 @@ Dardo 是从 [Walid Boulanouar 的 Freefall](https://github.com/walidboulanouar/
 “取消”
 
 ## say.stop.1.does
-停下
+停下。按两下 Esc 也行
 
 ## say.stop.2
 按两下 Esc
@@ -199,20 +218,17 @@ Dardo 是从 [Walid Boulanouar 的 Freefall](https://github.com/walidboulanouar/
 ## say.stop.2.does
 全部停下，不到 50 毫秒
 
+## say.more
+还能说什么，Dardo 会做什么
+
 ## say.languages
 它听得懂 14 种语言。“打开备忘录”“往下翻”“点一下保存”，用哪一种说，都是说完就做。
 
 ## say.all
 [它听得懂的全部说法]({root}docs/REFERENCE.md#what-you-can-say)（英文）。
 
-## letter
-亲爱的 Mac 用户：
-
-两天。我用 Skydive 的时候，额度就撑了这么久。
-
-Dardo 没有额度这回事。而且它的每一行代码，你都可以先读过，再让它靠近你的鼠标。
-
-你能得到的，就是下面这些。
+## gets.title
+你能得到什么
 
 ## list.title
 你说三件事<br>它三件都办
@@ -251,7 +267,7 @@ Dardo 没有额度这回事。而且它的每一行代码，你都可以先读�
 摄影
 
 ## list.text
-屏幕上方有一条横条，写着正在做哪一件，点一下就能看到整张清单。它正忙着，你又想起一件？说一声，就加进去了。中途叫停了，说“继续”，它就从停下的地方接着做。
+它正忙着，你又说一件，也会加进清单。叫停之后说“继续”，它就从停下的地方接着做。
 
 ## write.title
 你动嘴<br>它打字
@@ -290,7 +306,7 @@ Dardo 没有额度这回事。而且它的每一行代码，你都可以先读�
 照片要大，一页一张。价格放在最后
 
 ## write.text
-哪个应用都行，光标在哪儿就打在哪儿。然后说一声“发出去”。
+哪个应用都行，光标在哪儿就打在哪儿。<br>然后说一声“发出去”。
 
 ## mouse.text
 打开**在我的窗口后面干活**，接着忙你的就好。
@@ -320,19 +336,13 @@ Ana，你好：<br>这是预算表。
 这就发给 Ana
 
 ## cancel.text
-你没开口要它发送、删除或关掉的东西，它动手之前会先说一声。一句“取消”就够了。在设置里可以选：等一到十秒，每次都问你，或者干脆不等。
+你没让它做的事，它动手前会先说一声。<br>一句“取消”就够了。
 
 ## pay.title
 你没说要花的<br>它一分都不花
 
 ## shop.name
 购物车
-
-## shop.ink
-黑色墨水
-
-## shop.again
-上次买的那款
 
 ## shop.total
 合计
@@ -344,7 +354,7 @@ Ana，你好：<br>这是预算表。
 立即付款
 
 ## pay.text
-它告诉你多少钱、付给谁，然后等着。只有“好的，确认付款”才会付钱，因为光一句“好的”，可能是说给屋里别人听的。嫌它多问这一句？在设置里打开**付款**，你让它买的东西，三秒后就直接付了。要是看不出上一笔付没付成，它会先问你，再重新付。
+它告诉你多少钱，然后等着。<br>只有“好的，确认付款”才会付钱。
 
 ## word.title
 一个词就够了
@@ -382,9 +392,6 @@ Ana，你好：<br>这是预算表。
 ## settings.bright
 自动调节亮度
 
-## settings.colour
-还原真实色彩
-
 ## where.says
 就在*这儿*
 
@@ -392,10 +399,13 @@ Ana，你好：<br>这是预算表。
 跟它说“我一说‘邮件’，就打开我的邮件”。从此说声“邮件”就行。一个词也可以代表一连串五件事。
 
 ## where.text
-问它某样东西在哪儿，它就在那儿画个圈，什么也不点。
+问它某样东西在哪儿。<br>它在那儿画个圈，什么也不点。
 
 ## home.title
 你的声音<br>不出你的 Mac
+
+## home.text
+交给 AI 的只有你说的话，<br>需要时再加一张屏幕截图。
 
 ## home.voice
 你的声音
@@ -406,17 +416,14 @@ Ana，你好：<br>这是预算表。
 ## home.words
 打开备忘录
 
-## home.text
-转成的文字
+## home.written
+你说的话
 
 ## home.goes
-发给 Claude
+发给你的 AI
 
-## home.text.below
-你 Mac 上的模型把声音转成文字。Claude 拿到的是文字，需要的时候再加一张屏幕截图。截图里，最前面那个应用的密码、银行卡和验证码输入框都是黑的。
-
-## panel.title
-剩下的，一块小面板就装得下
+## more.title
+还有：怎么取消、怎么指给你看、它的面板，还有你自己定的口令
 
 ## panel.shows
 它的面板：现在的状态，旁边是关掉麦克风的按键和开关；上次让它做的事；在窗口后面干活的开关；今天用掉的 token；设置和退出
@@ -436,6 +443,9 @@ Ana，你好：<br>这是预算表。
 ## compare.title
 Dardo、Skydive 和其他几家
 
+## compare.text
+两天。我用 Skydive 的时候，额度就撑了这么久。Dardo 没有额度这回事。
+
 ## hours.shows
 每一家一周能听你说多少小时。Dardo：168 小时，一刻不少。Skydive：每月 500 美元的订阅是 25 小时，200 美元的是 10 小时，100 美元的是 5 小时
 
@@ -446,37 +456,37 @@ Dardo、Skydive 和其他几家
 Dardo，免费
 
 ## compare.hours.skydive
-Skydive，每月 {price} 美元的 ChatGPT Pro
+Skydive，每月 {price} 美元
+
+## compare.price
+价格
 
 ## compare.free
 免费
 
+## compare.from
+$100+/月
+
 ## compare.plan
-用你可能已有的订阅来思考
+用什么思考
 
 ## compare.voice
-声音留在你的电脑上
+声音留在你这里
 
 ## compare.hands
 不用按住任何键
 
 ## compare.mouse
-它干活时，鼠标还是你的
-
-## compare.picture
-发的是图片，不是实时视频
-
-## compare.apple
-经过 Apple 检查
+鼠标还是你的
 
 ## compare.open
-代码开源
+开源
 
 ## compare.europe
 在欧洲能用
 
 ## compare.type
-也可以打字给它
+也能打字
 
 ## compare.windows
 Windows
@@ -484,8 +494,20 @@ Windows
 ## compare.games
 游戏和视频
 
+## compare.part
+部分
+
 ## compare.legend
-✅ 是 &nbsp; 🟡 部分可以，或者要你自己配置 &nbsp; ❌ 否
+部分：只能做到一部分，或者要你自己先配置。
+
+## sign.ours
+是
+
+## sign.yes
+是
+
+## sign.no
+否
 
 ## compare.take
 想要一个能用在游戏和视频上的，**选 Skydive**。
@@ -493,7 +515,7 @@ Windows
 想整天跟 Mac 说话，不用盯着计价器跳字，或者觉得自己的声音就该留在家里，**选 Dardo**。
 
 ## compare.sources
-你让 Dardo 做的事，会计入你 Claude 订阅的用量。光是听，不算。以上信息来自各个项目自己的页面，以 2026 年 12 月 24 日当天为准：<a href="https://openai.com/index/meet-skydive/">Skydive</a> 和<a href="https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac">它的帮助页面</a>、<a href="https://github.com/walidboulanouar/freefall">Freefall</a> 0.3.1、<a href="https://github.com/saadkamal/opensky">Opensky</a> 0.9.12 和 <a href="https://github.com/lymvista/DeskDive">DeskDive</a> 0.4.2。
+你让 Dardo 做的事，会计入你 Claude 订阅的用量。光是听，不算。以上信息来自各个项目自己的页面，以 2026 年 12 月 27 日当天为准：<a href="https://openai.com/index/meet-skydive/">Skydive</a> 和<a href="https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac">它的帮助页面</a>、<a href="https://github.com/walidboulanouar/freefall">Freefall</a> 0.3.2、<a href="https://github.com/saadkamal/opensky">Opensky</a> 0.9.18 和 <a href="https://github.com/lymvista/DeskDive">DeskDive</a> 0.5.2。
 
 ## inside.title
 里面有什么
@@ -540,49 +562,8 @@ Claude Sonnet 5.6，通过你自己的 Claude Code。整条路线一次写完，
 ## speed.title
 它有多快？
 
-## speed.shows
-Dardo 和它最初的 Python 代码放在一起比。文字任务的第一个动作：0.97 秒，原来是 1.32 秒。语音任务的第一个动作：1.9 秒，原来是 1.8 秒，这一项 Dardo 慢一些。做对的语音任务：30 个里 27 个，原来是 30 个里 25 个。24 个文字任务里提问的次数：8 次，原来是 28 次。开始听你说话：22 毫秒，原来是 119 毫秒。内存占用，含语音模型：597 MB，原来是 648 MB
-
-## speed.dardo
-Dardo
-
-## speed.before
-它最初的 Python 代码
-
-## speed.written
-文字任务的第一个动作
-
-## speed.spoken
-语音任务的第一个动作
-
-## speed.listens
-开始听你说话
-
-## speed.right
-做对的语音任务
-
-## speed.of
-{right} / 30
-
-## speed.questions
-24 个任务里提问的次数
-
-## speed.memory
-内存占用，含语音模型
-
-## speed.megabytes
-{much} MB
-
-## speed.text
-“打开备忘录”“往下翻”这类小事用不着 Claude，你话音落下不到半秒就做好了。别的事都要 Claude 想一想，图里比的就是这些。
-
-灰条是 Freefall 的 Python 代码，也就是 Dardo 最初的样子，用的是同一个 Claude、同样的任务。[BENCHMARKS.md]({root}BENCHMARKS.md)（英文）写了是怎么测的，还有哪些没测。
-
-## jobs.title
-要是一整件事呢？
-
 ## jobs.shows
-做完一整件事要多久：从你说完最后一个字，到 Dardo 说做好了。往下翻：0.4 秒。告诉 Ana 我晚十分钟到：1.5 秒。这里哪儿能改地址：1.5 秒。明天能到的里面，挑最便宜的放进购物车：1.7 秒。把这道数独解了：9.3 秒。把 Laura 说的那个会加到我的日历里：11.5 秒。买最便宜的低因咖啡，一袋，把钱付了：12.1 秒。给这里聊 AI 的四位博主发私信：14.6 秒
+做一件事要多久：从你说完最后一个字，到 Dardo 说做好了。往下翻：0.4 秒。告诉 Ana 我晚十分钟到：1.5 秒。把这道数独解了：9.3 秒。买最便宜的低因咖啡，一袋，把钱付了：12.1 秒。给这里聊 AI 的四位博主发私信：14.6 秒
 
 ## jobs.scroll
 “往下翻”
@@ -590,17 +571,8 @@ Dardo
 ## jobs.message
 “告诉 Ana 我晚十分钟到”
 
-## jobs.where
-“这里哪儿能改地址？”
-
-## jobs.cart
-“明天能到的里面，挑最便宜的放进购物车”
-
 ## jobs.sudoku
 “把这道数独解了”
-
-## jobs.meeting
-“把 Laura 说的那个会加到我的日历里”
 
 ## jobs.buy
 “买最便宜的低因咖啡，一袋，把钱付了”
@@ -609,83 +581,29 @@ Dardo
 “给这里聊 AI 的四位博主发私信……”
 
 ## jobs.text
-从你说完最后一个字，到它说做好了为止。付款那次，**付款**是打开的：你还能说“取消”的那三秒，也算在里面。四条私信也算在里面，每一条都聊到了那个人发过的东西。这些话是电脑合成的声音用英语说的，页面是我们自己做的，所以没有人收到私信，也没有花出去一分钱。
-
-## race.title
-跟别家的比呢？
+从你说完最后一个字，到它说做好了为止。用的是我们自己做的页面：没有人收到私信，也没有花出去一分钱。
 
 ## race.shows
-Dardo 和 Glide 在同一台 Mac 上执行同样的 14 个小指令，每个三遍。做对的：Dardo 42 次里 42 次，Glide 42 次里 20 次。在 Mac 的窗口里，Glide 会做的事做得更快，点一下 0.03 秒，Dardo 要 0.3 秒。在网页里，Glide 只有滚动和打字每次都成
-
-## race.web
-在 Chrome 的网页里
-
-## race.mac
-在 Mac 的窗口里
-
-## race.scroll
-“往下翻”
-
-## race.type
-“输入周四两点见”
-
-## race.click
-“点一下配送”
-
-## race.save
-“点一下保存”
-
-## race.switch
-“开启邮件通知”
-
-## race.next
-“点水壶旁边的加入购物车”
-
-## race.search
-“搜索攀岩”
-
-## race.open
-“打开 Theo 的主页”
-
-## race.choose
-“选素食”
+42 次小指令，Dardo 做对 42 次，Glide 做对 20 次
 
 ## race.right
-做对的次数
+做对的小指令
 
 ## race.of
 {right} / 42
 
 ## race.text
-[Glide](https://github.com/wrong-nebula/glide) 是另一个开源的 Mac 智能体。两边在同一台 Mac 上拿到同样的 14 个小指令，每个三遍。实心圆点是做对的一次，数字是花了多久。
-
-用不着模型的事，Glide 比 Dardo 快：点一下 0.03 秒，Dardo 要 0.3 秒。用得着模型的，Glide 交给 Mac 自带的小模型，而那个小模型多半会迷路。在 Chrome 里，它点了三次按钮，两次根本没点到，它却说已经按了。Dardo 会看一眼页面，确认到底成没成。
-
-两边拿到的都是写好的英文指令，所以听的时间不算在里面。Glide 装好是什么样，就用什么样。它也可以换上更大的模型，这个我们还没测。这些都是我们自己在 2026 年 12 月 24 日测的，[BENCHMARKS.md]({root}BENCHMARKS.md)（英文）写了测法。
+[Glide](https://github.com/wrong-nebula/glide) 是另一个开源的 Mac 智能体。两边拿到同样的 14 个小指令，每个三遍。用不着模型的事，Glide 更快：点一下 0.03 秒，Dardo 要 0.3 秒。这些是我们自己测的，[BENCHMARKS.md]({root}BENCHMARKS.md)（英文）写了测法。
 
 ## bad.title
-现在说坏消息
+它的局限
 
 ## bad.text
-**它会犯错，而且是用你的鼠标犯错**。我们自己测的时候，30 个语音任务它做对了 27 个。剩下那三个，没做对。
+**它会犯错，而且是用你的鼠标犯错**。我们自己测的时候，30 个语音任务它做对了 27 个。
 
 **你得有付费的 Claude 订阅**。你让它做的事，都算进这份订阅的用量。[别的模型](#models)也能用，只是你在上面看到的，会少掉一些。
 
-**你只能跟它说话**。没有打字的地方。
-
-## get.title
-接下来怎么做
-
-## get.text
-1. [下载 Dardo](https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip)，把它拖进“应用程序”。
-2. 打开它，点**允许**。macOS 会问你，它能不能听你说话、替你点击和打字、看你的屏幕。
-3. 等它的耳朵到货：一个 481 MB 的语音模型。然后说“打开备忘录”。
-
-不喜欢的话，在面板里点**退出**，再把 Dardo 拖进废纸篓。[终端里的一行命令](#remove-it)会把剩下的也删掉。
-
-Manu
-
-P.S. 学别的之前，先学刹车。放下杯子，按两下 Esc。不管 Dardo 正在做什么，不到 50 毫秒就会停下。连刹车在哪儿都不知道，就别把鼠标交出去。
+**你只能跟它说话**。没有打字的地方。在 Windows 和 Linux 上正好反过来。
 
 ## install.title
 安装
@@ -693,21 +611,23 @@ P.S. 学别的之前，先学刹车。放下杯子，按两下 Esc。不管 Dard
 ## install.text
 你需要一台 Apple 芯片的 Mac，macOS 14 或更高版本，还有付费的 Claude 订阅：Pro 或更高。
 
-- **第一次打开时**，macOS 会说它来自互联网，Apple 没在里面发现什么坏东西。点**打开**。
+1. [下载 Dardo](https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip)，把它拖进“应用程序”。
+2. 打开它，点**允许**。macOS 会问你，它能不能听你说话、替你点击和打字、看你的屏幕。
+3. 等它的耳朵到货：一个 481 MB 的语音模型。然后说“打开备忘录”。
+4. 先学会刹车：按两下 Esc。不管 Dardo 正在做什么，不到 50 毫秒就会停下。
+
+在 Windows 或 Linux 上，照[这五步]({root}docs/preview.md)（英文）在终端里启动它。
+
+## install.first
+第一次打开时
+
+## install.first.text
+- macOS 会说它来自互联网，Apple 没在里面发现什么坏东西。点**打开**。
 - **macOS 提议“退出并重新打开”时**，答应它。Dardo 会自己回来。
 - **还没有 Claude Code？** 第一页会从 Anthropic 那里把它取来，你在浏览器里登录有订阅的账号就行。
 - **在 macOS 27.3 或更高版本上**，系统问能不能让它点击和打字时，选英文叫 **Override System Protections** 的那一项。选了 **Choose Apps**，Dardo 打的字可能会丢。
 
 从此它会自己更新。要是哪里不对劲，这一行会告诉你缺了什么：
-
-## install.claude
-让 Claude 来装
-
-## install.claude.text
-把这段贴给 Claude Code，或者你 Mac 上任何一个能用终端的智能体：
-
-## install.claude.reads
-智能体读到的内容（英文）
 
 ## remove.title
 卸载
@@ -821,12 +741,18 @@ Dardo 只跟这几家联系，再没有别人：
 - 你没提过的，它先说一声，等三秒。说“取消”，点一下那个词，或者按 Esc。
 - **钱**要等你说“好的，确认付款”。你找银行卡要多久，它就等多久。
 - **发给三个人或更多人的消息**要等你一句“好的”，一句管全部；收信人全是你自己点名的，就不用等。“不要发给 Theo”什么时候说都算数。
+- 你一碰鼠标或键盘，它就停下，除非它正在你的窗口后面干活。
+
+## safety.fold
+它留给你做的事，和它绝不会做的事
+
+## safety.more
 - “**我不是机器人**”由你来勾选。Dardo 会把那个框指给你看，等你勾好再接着做。
 - 有三个开关，管的是它可以不问你就做什么：**发消息**开着，**付款**和**输入密码**关着。
-- 你一碰鼠标或键盘，它就停下，除非它正在你的窗口后面干活。
 - 最后它会再看一遍屏幕。看不出成没成，它就直说。
 - 它从不锁定 Mac，不替你退出登录，也不强制退出应用。
 
+## safety.links
 [哪些事要等你点头]({root}docs/REFERENCE.md#what-waits-for-your-yes)，参考文档里有；要是你找到了绕过这些检查的办法，[SECURITY.md]({root}SECURITY.md) 写了怎么告诉我们（两个都是英文）。
 
 ## write-to-me.title
@@ -850,22 +776,19 @@ Dardo 只跟这几家联系，再没有别人：
 [MIT]({root}LICENSE) 许可证，跟原来的项目一样。
 
 ## stars.title
-P.P.S. 写给读到最后的你
+它的星标
 
 ## stars.text
 12 月 22 日，还没有人听说过 Dardo。后来的事，都在这条线里。那个大台阶，是上 Hacker News 的那天。
 
 ## stars.shows
-Dardo 在 GitHub 上的星标，逐小时画出。12 月 23 日的大部分时间里，线都贴着零，然后陡然往上，12 月 25 日到了 165
+Dardo 在 GitHub 上的星标，逐小时画出：2026-12-22 是零，{day} 是 {stars}
 
 ## word.cancel
-Say *“取消”* to cancel
+说*“取消”*可以取消
 
 ## chat.name
 信息
-
-## chat.table
-有位子了，靠窗
 
 ## chat.close
 你快到了吗？

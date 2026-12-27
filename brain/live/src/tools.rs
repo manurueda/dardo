@@ -20,6 +20,7 @@ use futures_util::FutureExt;
 use tokio::sync::mpsc::UnboundedSender;
 use tokio::time::Instant;
 
+use crate::command::after_the_end;
 use crate::desk::{ActingTurn, Adds, Before, Delegated, Desk, News, Note, Order, Since};
 use crate::eyes::Eyes;
 use crate::failure::Failure;
@@ -1257,7 +1258,10 @@ impl Turn<'_> {
         let placed = placed.inspect_err(|why| self.tools.note(Note::Refused { line, why }))?;
         self.tools.has_acted.set(true);
         let mut ended = self.turn.act(&placed).await?;
+        // One that waits until they have finished comes again after that, and nobody has said no to it yet.
+        let waits = after_the_end(&ended.how).is_some();
         if let How::Denied(why) = &mut ended.how
+            && !waits
             && let Some(told) = self.tools.takes_off_by_a_no()
         {
             *why += &format!(". {told}");
@@ -2405,17 +2409,19 @@ mod tests {
         asked_about(&world, &tools, &TO_THREE, "yes").await.unwrap();
         tools.end(None, End::Done).unwrap();
         world.desk.news.take();
-        let is_denied = async || {
-            let no = How::Denied("not confirmed".into());
+        let is_denied = async |why: &str| {
+            let no = How::Denied(why.into());
             world.desk.ends.borrow_mut().push_back(Ok(no));
             let ended = tools.take_turn().unwrap().act("press return").await;
             ended.unwrap().to_string()
         };
-        let told = is_denied().await;
+        let told = is_denied("not confirmed").await;
         assert!(!told.contains(OFF_ALREADY), "it was about something else: {told}");
         assert!(world.desk.news.borrow().is_empty());
         since(&world, &plan::not_to("Theo"), &[]);
-        let told = is_denied().await;
+        let told = is_denied("only_after_the_end: sends").await;
+        assert!(told.ends_with("(not run: it waits until they have finished)"), "{told}");
+        let told = is_denied("not confirmed").await;
         let next = format!("{OFF_ALREADY}: 2 of 3 are over. Next: \"3. Ada: her post\"");
         assert!(told.contains(&next), "{told}");
         assert_eq!(shown(&world).unwrap().1, 2, "they see it");

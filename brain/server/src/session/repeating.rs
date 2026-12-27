@@ -13,11 +13,11 @@ use dardo_data::{By, KeptRepeats, Moment};
 use dardo_gate::AskedFor;
 use dardo_kernel::decider::{self, NOT_SHOWN, NOTHING_TO_SEE, Observation, SHOWN, is_so, is_so_again};
 use dardo_kernel::job::unless;
-use dardo_kernel::{Frame, Limit, Limits};
+use dardo_kernel::{Frame, LastQuestion, Limit, Limits};
 use dardo_lines::repeating::{ALL, Change, Every, Repeating};
 use dardo_protocol::brain::{RepeatChange, RepeatFound, RepeatKind};
 use dardo_protocol::{Label, Origin, ev};
-use dardo_repeat::{Came as Turned, Over, Refused, Repeat, Repeats, Wish, change};
+use dardo_repeat::{Came as Turned, Over, Refused, Repeat, Repeats, Wish, change, says_the_same};
 use dardo_speech::is_cancel;
 use futures_util::future::{join3, pending};
 use serde_json::{Map, json};
@@ -39,7 +39,7 @@ const NAP: Duration = Duration::from_secs(20);
 const SLEPT: f64 = 60.0;
 /// So long it waits for an answer to a picture.
 const ANSWER: Duration = Duration::from_secs(60);
-/// Once the plan has no more, the next look comes so many seconds after the last one.
+/// Once the plan has no more, each look comes so many seconds after its last one.
 const TRIES_AGAIN: f64 = 300.0;
 /// A model that has second thoughts writes the better line in the same answer: so many seconds later at most.
 const SECOND_THOUGHTS: f64 = 30.0;
@@ -90,18 +90,21 @@ pub fn wants(place: &Workplace, line: Repeating, said: &Theirs) -> Result<String
 }
 
 /// The job that says the same, of a moment ago: "every 30 do "See whether there are tickets and, if so, open the page"",
-/// and right after it "every 30 look … until … then "Open the page"". With both, that job would work every 30 seconds.
+/// and right after it "every 30 look … until … then "Open the page"". Or "every 30 do "Open the page"", which does at
+/// once what is to wait. With both, that job would work every 30 seconds.
 /// What only looks takes the place of none: "every hour write down how much is used, and tell me at 99 %" are two.
 fn written_worse(all: &Repeats, better: &Wish) -> Option<String> {
     let (is, then) = better.is.as_ref().zip(better.then.as_ref())?;
     let is_worse = |one: &&Repeat| {
-        let is_job = one.wish.kind == RepeatKind::Does && one.wish.is.is_none() && one.wish.every == better.every;
+        let job = &one.wish;
+        let is_job = job.kind == RepeatKind::Does && job.every == better.every;
         let says_all = || {
-            [&better.what, is, then]
-                .iter()
-                .all(|words| speak_of_the_same(words, &one.wish.what))
+            let all = [&better.what, is, then];
+            job.is.is_none() && all.iter().all(|words| speak_of_the_same(words, &job.what))
         };
-        is_job && now() - one.asked < SECOND_THOUGHTS && says_all()
+        // "Send Ada the numbers" and "Send Ada the final numbers" are two.
+        let does_not_wait = || says_the_same(then, &job.what);
+        is_job && now() - one.asked < SECOND_THOUGHTS && (says_all() || does_not_wait())
     };
     let is_look = better.kind == RepeatKind::Looks;
     all.all()
@@ -184,17 +187,32 @@ struct Turns<'a> {
     is_held: Cell<bool>,
     /// The last look of each.
     seen: RefCell<HashMap<String, Seen>>,
-    /// The plan had no more when one was tried last.
     no_more: RefCell<Option<NoMore>>,
 }
 
-/// Of the plan that the models run on.
+/// The plan that the models run on has no more.
 struct NoMore {
-    tried: f64,
+    /// When each of them was tried last, by its id. What needs no model is never in here.
+    tried: HashMap<String, f64>,
     /// When somebody was asked last how much of it is used.
     asked: f64,
     /// What is known of its limits. It is known only while somebody follows them.
     limits: Receiver<Option<Limits>>,
+}
+
+impl NoMore {
+    /// Whether this one would come to nothing once more. They see each job that fails, so none is tried before the plan
+    /// begins anew. A look costs them nothing, and there may be a little left, so it is tried now and then: "at 99 %,
+    /// change the account" is wanted just then.
+    fn holds(&self, one: &Repeat) -> bool {
+        let Some(&tried) = self.tried.get(&one.id) else {
+            return false;
+        };
+        let is_full = is_full(&self.limits);
+        let is_known = self.limits.borrow().as_ref().is_some_and(|known| known.at > tried);
+        let has_more = is_known && !is_full;
+        !has_more && (is_just(tried) || is_full && one.wish.kind == RepeatKind::Does)
+    }
 }
 
 /// What the looks of one saw.
@@ -320,25 +338,52 @@ impl Turns<'_> {
         let place = self.place;
         let can_see = place.config.online.is() && place.screen.is_seen();
         let does = one.wish.kind == RepeatKind::Does;
-        !can_see || does && self.are_at_something() || (self.is_at_work)() || self.waits_for_the_plan(does)
+        !can_see || does && self.are_at_something() || (self.is_at_work)() || self.waits_for_the_plan(one)
     }
 
-    /// Whether it would come to nothing, since the plan has no more until it begins anew, or they take another account.
-    /// They see each job that fails, so none is tried before that. A look costs them nothing, and there may be a little
-    /// left, so it is tried now and then: "at 99 %, change the account" is wanted just then.
-    fn waits_for_the_plan(&self, does: bool) -> bool {
+    /// Whether it would come to nothing, since the plan has no more. Whoever has just asked for it wants to see that. Once
+    /// a model answers there is more, whoever asked it: they may have taken another account, or pay for it.
+    fn waits_for_the_plan(&self, one: &Repeat) -> bool {
         let mut no_more = self.no_more.borrow_mut();
-        no_more.take_if(|known| !has_no_more(&known.limits));
-        let is_early = |known: &NoMore| does || now() < known.tried + TRIES_AGAIN;
-        no_more.as_ref().is_some_and(is_early)
+        no_more.take_if(|_| !self.place.config.limits.last_question().is_refused);
+        !one.at_once && no_more.as_ref().is_some_and(|known| known.holds(one))
     }
 
     /// Whether to ask now how much of the plan is used. They can take another account anywhere on this computer, and
     /// nobody else would tell a job that waits. The question costs nothing.
     fn asks_the_plan(&self, at: f64) -> bool {
         let mut no_more = self.no_more.borrow_mut();
-        let due = no_more.as_mut().filter(|known| at >= known.asked + TRIES_AGAIN);
+        let due = no_more.as_mut().filter(|known| !is_just(known.asked));
         due.map(|known| known.asked = at).is_some()
+    }
+
+    /// Whether this turn came to nothing since the plan has no more. `before`: the last question before it. Whoever says
+    /// "there is no such note" has answered, however much is used. And with no limit that begins anew, it would wait for
+    /// ever.
+    async fn is_refused(&self, before: LastQuestion, limits: &Receiver<Option<Limits>>) -> bool {
+        let last = self.place.config.limits.last_question();
+        if last == before || !last.is_refused {
+            return false;
+        }
+        if !is_full(limits) {
+            self.place.services.ask_limits().await;
+        }
+        is_full(limits)
+    }
+
+    /// It goes on once the plan has more. They hear that once, and whenever they have asked for it.
+    fn waits_for_more(&self, one: &Repeat, limits: Receiver<Option<Limits>>) {
+        let mut no_more = self.no_more.borrow_mut();
+        let is_news = no_more.is_none() || one.at_once;
+        let known = no_more.get_or_insert_with(|| NoMore {
+            tried: HashMap::new(),
+            asked: now(),
+            limits,
+        });
+        known.tried.insert(one.id.clone(), now());
+        if is_news {
+            self.explains(one, self.place.texts().repeats.used_up);
+        }
     }
 
     /// They type, click or talk.
@@ -362,7 +407,8 @@ impl Turns<'_> {
             return;
         }
         let wish = &one.wish;
-        let limits = self.place.config.limits.follow();
+        let plan = &self.place.config.limits;
+        let (limits, before) = (plan.follow(), plan.last_question());
         let mut came = match wish.kind {
             RepeatKind::Does => self.does(&wish.what, one).await,
             RepeatKind::Looks | RepeatKind::Tells => self.looks(one).await,
@@ -372,9 +418,8 @@ impl Turns<'_> {
             came = self.looks(one).await;
         }
         // They count on it: it goes on once there is more, and does not end for that.
-        if came == Turned::Nothing && has_no_more(&limits) {
-            let (tried, asked) = (now(), now());
-            self.no_more.replace(Some(NoMore { tried, asked, limits }));
+        if came == Turned::Nothing && self.is_refused(before, &limits).await {
+            self.waits_for_more(one, limits);
             came = Turned::Stopped;
         }
         let is_so = came == Turned::IsSo;
@@ -405,8 +450,14 @@ impl Turns<'_> {
     /// They still count on it. So they hear when it goes on no more and has not come to what they wanted.
     fn ends(&self, one: &Repeat, why: Over) {
         let texts = &self.place.texts().repeats;
+        let no_more = self.no_more.borrow();
+        // Then nobody knows whether it has happened.
+        let could_not_look = || no_more.as_ref().is_some_and(|known| known.tried.contains_key(&one.id));
         match (why, &one.wish.is) {
             (Over::InVain, _) => self.explains(one, &texts.in_vain(&one.wish.what)),
+            (Over::Enough, Some(_)) if !one.wish.always && could_not_look() => {
+                self.explains(one, &texts.in_vain(&one.wish.what));
+            }
             (Over::Enough, Some(is)) if !one.wish.always => self.explains(one, &texts.not_so(is)),
             _ => {}
         }
@@ -576,13 +627,18 @@ impl Turns<'_> {
     }
 }
 
-/// All of one limit is used, and it has not begun anew.
-fn has_no_more(limits: &Receiver<Option<Limits>>) -> bool {
+/// All of one limit is used, or nearly, and it has not begun anew.
+fn is_full(limits: &Receiver<Option<Limits>>) -> bool {
     let is_full = |one: &Limit| one.percent >= 100 && one.until > now();
     limits
         .borrow()
         .as_ref()
         .is_some_and(|known| known.all.iter().any(is_full))
+}
+
+/// Somebody may have put the clock back since then.
+fn is_just(then: f64) -> bool {
+    (now() - then).abs() < TRIES_AGAIN
 }
 
 /// `at`, in seconds since 1970, as the clock here shows it: "2026-12-27 14:05".

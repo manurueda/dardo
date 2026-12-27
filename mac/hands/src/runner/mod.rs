@@ -186,7 +186,7 @@ impl Runner {
             self.note_click(order);
         }
         let (closing, moving) = (self.closing_of(order, scope), self.moving_of(order, scope));
-        let copying = self.copying_of(order, scope);
+        let picture = self.picture_of(order, scope);
         let done = match order {
             _ if scope.mode == Mode::Guide => Err(Refusal::saying(NotDone::GuideMode, GUIDE)),
             _ if !ticket.holds() => Err(Refusal::new(NotDone::Interrupted)),
@@ -215,7 +215,7 @@ impl Runner {
         if done.opened.is_some() {
             self.brought = Some(Instant::now());
         }
-        match (pick, closing, moving, copying) {
+        match (pick, closing, moving, picture) {
             (Some(pick), ..) if self.has_closed(&pick.menu, ticket) => {
                 // A picture may show the choice before the list says it.
                 let at = Instant::now();
@@ -224,7 +224,7 @@ impl Runner {
             }
             (_, Some(closing), ..) => self.sees_it_close(&closing, done, ticket),
             (_, _, Some(moving), _) => self.sees_it_move(&moving, done, ticket),
-            (.., Some(copying)) => self.sees_it_copied(copying, done, ticket),
+            (.., Some(picture)) => self.sees_it_taken(picture, done, ticket),
             _ => Ok(done),
         }
     }

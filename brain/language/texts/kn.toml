@@ -1082,6 +1082,8 @@ not_so = "ಸಮಯ ಮುಗಿದಿದೆ, ಅದು ಆಗಲಿಲ್ಲ: {
 not_there = "ಇದು ಸ್ಕ್ರೀನ್ ಮೇಲೆ ಕಾಣುತ್ತಿಲ್ಲ: {what}"
 # en: It waited for your yes: {what}
 no_yes = "ಇದು ನಿಮ್ಮ ಒಪ್ಪಿಗೆಗಾಗಿ ಕಾಯುತ್ತಿತ್ತು: {what}"
+# en: Waiting: your Claude plan is used up
+used_up = "ಕಾಯುತ್ತಿದೆ: ನಿಮ್ಮ Claude ಪ್ಲಾನ್ ಮುಗಿದಿದೆ"
 # en: Stopped: {what}
 stopped = "ನಿಲ್ಲಿಸಲಾಗಿದೆ: {what}"
 # en: See it
@@ -1713,6 +1715,16 @@ today = "{number}, ಇಂದು"
 yesterday = "{number}, ನಿನ್ನೆ"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.6"]
+# en: Writing about payments is no longer a payment
+better.only_writes = "ಪಾವತಿಯ ಬಗ್ಗೆ ಬರೆಯುವುದು ಇನ್ನು ಪಾವತಿಯಲ್ಲ"
+# en: What repeats waits when your Claude plan is used up
+better.waits_for_plan = "Claude ಪ್ಲಾನ್ ಮುಗಿದರೆ ಪದೇ ಪದೇ ನಡೆಯುವುದು ಕಾಯುತ್ತದೆ"
+# en: What keeps failing stops after half an hour and tells you
+better.gives_up = "ಪ್ರತಿ ಬಾರಿ ವಿಫಲವಾದರೆ ಅರ್ಧ ಗಂಟೆಗೆ ನಿಂತು ತಿಳಿಸುತ್ತದೆ"
+# en: What it has found stays until you have read it
+better.stays_unread = "ಕಂಡುಕೊಂಡದ್ದು ನೀವು ಓದುವವರೆಗೆ ಇರುತ್ತದೆ"
 
 [news."0.5.5"]
 # en: Show me the list

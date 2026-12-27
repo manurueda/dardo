@@ -18,7 +18,7 @@ use crate::asked_for::{AskedFor, Objection};
 use crate::draft::may_send;
 use crate::early::{self, Early, Ran, Seen, Way, Why};
 use crate::effect::{Effect, Effects};
-use crate::fields::{in_a_quiet_app, is_password, is_search, is_terminal};
+use crate::fields::{are_quiet, is_only_a_text, is_password, is_search, is_terminal};
 use crate::harmless::is_harmless;
 use crate::keyboard::Keyboard;
 use crate::keys::{Held, MODIFIER_KEYS, reported_name};
@@ -274,6 +274,7 @@ impl Gate {
             elements,
             // A held key turns typing and presses into shortcuts.
             harmless: held.is_empty() && !hides && is_harmless(cmd, elements, plain),
+            is_only_a_text: is_only_a_text(cmd, elements, &held),
             plain,
             frame,
             context,
@@ -579,11 +580,7 @@ impl Gate {
                     || self.costs(cmd, &asked, does, on, &held)
                     || self.asks_to_send(cmd, &asked, does, on, &held);
                 if !waits && self.is_for_the_model(objection, &asked) {
-                    // One that waits for their end is written again after it, and that is no second look.
-                    if self.has_finished() {
-                        self.settles(does);
-                    }
-                    return (verdict.unasked(SAID_NO), false);
+                    return (self.for_a_second_look(verdict), false);
                 }
                 let reason = format!("{} ({})", verdict.reason, objection.why());
                 return (Verdict { reason, ..verdict }, false);
@@ -594,8 +591,7 @@ impl Gate {
             }
             // In the other ways that one asks by itself.
             if can_send && !self.is_theirs_alone(on) && self.looks_twice(&asked, does) {
-                self.settles(does);
-                return (verdict.unasked(SAID_NO), false);
+                return (self.for_a_second_look(verdict), false);
             }
             let is_asked_for = |does: &Effects| match does.contains(&Effect::Itself) {
                 true => on.is_some_and(|on| asked.changes(on)),
@@ -631,6 +627,15 @@ impl Gate {
             Objection::Waits => way.only_tells(),
         };
         is_told && asked.program().is_none()
+    }
+
+    /// The model reads why it did not run. When it writes the line again after that, it does.
+    fn for_a_second_look(&self, verdict: Verdict) -> Verdict {
+        // One that waits for their end comes again after it, and by then the model has read nothing yet.
+        if self.has_finished() {
+            self.settles(verdict.does.as_ref());
+        }
+        verdict.unasked(SAID_NO)
     }
 
     /// A word of theirs holds this message of their list back, and nobody asks them about it: so
@@ -742,7 +747,7 @@ impl Gate {
     /// Return alone or with Shift, where it is known what that does: see
     /// `return_may_send`.
     fn is_plain(&self, cmd: &Command, held: &Held, elements: &[Arc<Element>]) -> bool {
-        let is_known = self.settings.platform == Platform::Macos || in_a_quiet_app(elements);
+        let is_known = self.settings.platform == Platform::Macos || are_quiet(elements);
         is_known && held.with_line(cmd).iter().all(|key| key == "return" || key == "shift")
     }
 
