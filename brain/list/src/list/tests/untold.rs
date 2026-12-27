@@ -161,7 +161,13 @@ fn what_waits_goes_on_waiting_when_nobody_understood_the_last_of_it() {
     list.ends(1, with_words("Three are new."));
     assert_eq!((list.untold().len(), next(&mut list, FIRST)), (1, vec![]));
     assert!(!list.has_finished(2) && !list.has_open(), "{list:?}");
+    // A cough says no more about it.
     list.talks();
+    list.finishes();
+    assert_eq!(next(&mut list, FIRST), vec![]);
+    assert!(!list.has_finished(2) && !list.has_open(), "{list:?}");
+    list.hears(sentence(3, "Yes, call them."));
+    answers(&mut list, [Line::Done]);
     list.finishes();
     assert_eq!(ids(&next(&mut list, FIRST)), [2]);
 }

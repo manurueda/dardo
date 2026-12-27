@@ -34,9 +34,7 @@ async fn what_they_do_not_want_while_it_still_opens_is_put_back() {
 async fn a_yes_that_they_take_back_at_once_sends_nothing() {
     let answer = |who: Who, asked: &str| match who {
         Who::List if asked.contains("not to her") => after(500, "UNDO 1"),
-        Who::Live if asked.contains("Send Ada the mail.") => {
-            after(500, "click 100 60\nDONE It is sent.")
-        }
+        Who::Live if asked.contains("Send Ada the mail.") => after(500, "click 100 60\nDONE It is sent."),
         _ => "DONE".into(),
     };
     let said = ["Send Ada the mail.", "Yes.", "Yes. No, wait, not to her."];
@@ -157,7 +155,6 @@ async fn after_a_moment_it_goes_on_where_it_was() {
     assert_eq!(told.lines("type \"I come at nine.\"").len(), 1, "{}", told.0.join("\n"));
 }
 
-
 /// What they can ask for: as they say it, the line that does it, and what the model hears of that line.
 const THINGS: [(&str, &str, &str); 4] = [
     ("open photoshop", "open \"Photoshop\"", "open \"photoshop\""),
@@ -197,11 +194,18 @@ fn keeps(asked: &str) -> Reply {
         ("And open the notes.", "NOW 3 open the notes"),
         ("No, leave the mail.", "UNDO 2"),
     ];
-    let lines = lines.iter().filter(|(said, _)| new.contains(said)).map(|(_, line)| *line);
+    let lines = lines
+        .iter()
+        .filter(|(said, _)| new.contains(said))
+        .map(|(_, line)| *line);
     match lines.collect::<Vec<_>>() {
         lines if lines.is_empty() => "DONE".into(),
         lines => {
-            let takes = if lines.contains(&"UNDO 2") { A_NO_TAKES.get() } else { 500 };
+            let takes = if lines.contains(&"UNDO 2") {
+                A_NO_TAKES.get()
+            } else {
+                500
+            };
             after(takes, &lines.join("\n"))
         }
     }
@@ -263,7 +267,8 @@ impl Told {
         let is_heard = |it: &str| it.contains(r#"{"active":true,"who":"user"}"#);
         let mut heard = self.0.iter().enumerate().filter(|(_, it)| is_heard(it));
         let nth = heard.nth(nth - 1);
-        nth.unwrap_or_else(|| panic!("nobody heard them\n{}", self.0.join("\n"))).0
+        nth.unwrap_or_else(|| panic!("nobody heard them\n{}", self.0.join("\n")))
+            .0
     }
 
     fn is_deleted_after(&self, at: usize) -> bool {
@@ -464,7 +469,12 @@ async fn their_hand_on_the_mouse_while_they_talk_loses_nothing() {
 async fn a_yes_with_more_behind_it_sends_once() {
     let mut wrong = vec![];
     for silent in [3500, 4500] {
-        let said = ["Open Photoshop.", "And send Ada the mail.", "Yes.", "And open the notes."];
+        let said = [
+            "Open Photoshop.",
+            "And send Ada the mail.",
+            "Yes.",
+            "And open the notes.",
+        ];
         let told = when_it_is_due(&said, async |app| {
             app.talks(1200, silent).await;
             app.talks(300, 1500).await;
@@ -499,7 +509,11 @@ async fn a_yes_in_one_breath_with_more_is_as_ever() {
             app.talks(300, 12000).await;
         });
         let told = Told(told.await);
-        let asks = told.0.iter().filter(|it| it.starts_with("tells the app confirm.request")).count();
+        let asks = told
+            .0
+            .iter()
+            .filter(|it| it.starts_with("tells the app confirm.request"))
+            .count();
         all.push(([SENDS, NOTES].map(|line| told.lines(line).len()), asks, told));
     }
     let is = |(times, asks, _): &([usize; 2], usize, Told)| (*times, *asks);

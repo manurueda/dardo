@@ -21,7 +21,11 @@ pub(super) fn after(ms: u64, answer: &str) -> Reply {
 pub(super) struct Told(pub(super) Vec<String>);
 
 impl Told {
-    pub(super) async fn once(said: &[&'static str], answers: fn(Who, &str) -> Reply, plays: impl AsyncFnOnce(&App)) -> Told {
+    pub(super) async fn once(
+        said: &[&'static str],
+        answers: fn(Who, &str) -> Reply,
+        plays: impl AsyncFnOnce(&App),
+    ) -> Told {
         let config = Config {
             works_while_talking: true,
             ..Config::default()

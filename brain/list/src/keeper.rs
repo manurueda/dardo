@@ -192,6 +192,10 @@ impl Keeper {
         self.list.borrow().goes_on()
     }
 
+    pub fn is_talking(&self) -> bool {
+        self.list.borrow().is_talking()
+    }
+
     /// Nothing has come of that question yet, so it can still be [`Keeper::not_yet`].
     pub fn is_on_trial(&self, id: Id) -> bool {
         self.list.borrow().is_on_trial(id)
@@ -363,6 +367,11 @@ impl Work for Keeper {
 
     fn news(&self, id: Id) -> LocalBoxFuture<'_, Turn> {
         Box::pin(wait_until(&self.news, move || self.list.borrow_mut().turn(id)))
+    }
+
+    fn runs(&self, id: Id, line: LineId) {
+        // Nobody waits for that: what follows from it comes with its end.
+        self.list.borrow_mut().runs(id, line);
     }
 
     fn did(&self, id: Id, did: Did) {

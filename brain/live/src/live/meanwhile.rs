@@ -78,6 +78,8 @@ enum Left {
     Asks,
     /// They have finished, and that is what it means.
     Ends(End),
+    /// All their words had gone out, and in the middle of the next one nobody heard them any more.
+    CutOff,
     /// It had asked them something or given them time, and this is no answer to that. `asked`: a line waited for their yes
     /// or no.
     Listens {
@@ -196,13 +198,9 @@ impl Alongside {
             }
             Event::Finishes(leaves) => {
                 self.leaves = Some(leaves);
-                talk.sounds.ears.forget();
                 let goes_on = talk.goes_on();
-                let is_talking = talk.user.talking;
-                match is_talking.then(|| heeds.nobody_hears_them(&mut talk.user, goes_on)) {
-                    None | Some(End::Counts) => Next::Works,
-                    Some(end) => self.ends(end).await,
-                }
+                heeds.nobody_hears_them(&mut talk.sounds.ears, &mut talk.user, goes_on);
+                Next::Works
             }
             // What they say themselves comes first.
             Event::GoOn(_) if talk.user.talking => Next::Works,
@@ -234,9 +232,10 @@ impl Alongside {
         let request = talk.user.request();
         // A noise can be a reason to go on with what was broken off.
         let is_nothing = request.words.is_empty() && request.interrupted.is_none() && !talk.mind.waits();
-        let are = match is_for_the_model && !is_nothing {
-            true => heeds::are(&talk.user).unwrap_or(Are::Words),
-            false => Are::Nothing,
+        let are = match heeds::are(&talk.user) {
+            _ if !is_for_the_model => Are::Nothing,
+            None if is_nothing => Are::Nothing,
+            are => are.unwrap_or(Are::Words),
         };
         let then = heeds.they_pause(are, is_for_the_hand, &talk.user, talk.sounds.ears.quiet_since);
         self.follows(then)
@@ -289,7 +288,7 @@ impl Alongside {
         match end {
             End::Asks => return self.asks(true),
             End::Stops => self.heeds.stops(),
-            End::Counts => self.heeds.counts(&self.talk.user),
+            End::Counts => self.heeds.counts(&mut self.talk.user),
         }
         match self.talk.nothing_for_the_model(was_asked, work).await {
             Some(task) => Next::AtOnce(task),
@@ -297,12 +296,37 @@ impl Alongside {
         }
     }
 
-    /// The hand lets go of all that it has. The list hears of it when they have finished: they may still go on.
-    fn stops(&mut self) {
-        if !self.takes_back() {
-            self.operator.breaks_off(&mut self.talk.mind, THEY_STOPPED);
+    /// It was dropped with whatever it had. Here it is told so, whatever came: else it would take for done what never ran,
+    /// or do it twice. `is_for_it`: what they say is about its work.
+    fn tells_the_hand(&mut self, left: &Left, is_out: bool, is_for_it: bool) {
+        let is_stop = matches!(left, Left::Stops | Left::Ends(End::Stops));
+        // The list hears of a stop when they have finished: they may still go on.
+        self.was_busy |= is_stop;
+        let mind = &mut self.talk.mind;
+        let why = match left {
+            // It has ended by itself.
+            Left::Came(_) => return,
+            // Nothing had come of their question.
+            _ if is_out => return mind.take_back(),
+            Left::Listens { asked, .. } if is_for_it => {
+                self.talk.user.interrupted = self.operator.listens(mind, *asked);
+                return;
+            }
+            Left::TheirHands => {
+                // What they had asked for stays on the list, also when nothing had come of it yet.
+                self.heeds.came_of();
+                return self.operator.their_hands(mind);
+            }
+            Left::Free(Event::Stop) => THEY_PRESSED,
+            Left::Stops | Left::Ends(End::Stops) => THEY_STOPPED,
+            Left::Rests | Left::Free(_) | Left::TheyGoOn | Left::Asks => IT_WAITED,
+            Left::Ends(_) | Left::CutOff | Left::Listens { .. } => IT_WAITED,
+        };
+        let is_all_theirs = is_stop || matches!(left, Left::Asks | Left::Ends(_));
+        if !is_all_theirs || !self.takes_back() {
+            // With nothing in hand this does nothing.
+            self.operator.breaks_off(&mut self.talk.mind, why);
         }
-        self.was_busy = true;
     }
 
     /// The hand works, and hears nothing of what they say but what is for it.
@@ -396,7 +420,9 @@ impl Alongside {
                     };
                     let untold = async { Came::Untold(heeds.keeper.untold().await) };
                     let is_through = async {
-                        match is_whole || stands || user.talking {
+                        // With Live on, a line of their question goes on waiting for what they say next.
+                        let waits_for_them = is_out || is_whole && leaves.is_none();
+                        match waits_for_them || stands || user.talking {
                             true => pending().await,
                             // Somebody else can be the last one who does something for them.
                             false => heeds.keeper.over().await,
@@ -468,8 +494,10 @@ impl Alongside {
                         } else {
                             (user.answers_at_work(&said) || was_noise).then_some(Are::Nothing)
                         };
-                        // Before anything has come of the question, the line that waits is one of a job.
-                        if is_for_the_hand.is_none() && heeds.is_theirs && heeds.trial.is_none() {
+                        // Before anything has come of the question, the line that waits is one of a job. Words that
+                        // nobody understood are no answer, and it goes on waiting.
+                        let is_theirs = heeds.is_theirs && heeds.trial.is_none() && said.is_ok();
+                        if is_for_the_hand.is_none() && is_theirs {
                             let asked = desk.question().is_some();
                             break Left::Listens { said, asked };
                         }
@@ -501,19 +529,12 @@ impl Alongside {
                     }
                     Event::Finishes(over) => {
                         *leaves = Some(over);
-                        sounds.ears.forget();
-                        if is_out && !desk.is_unfinished(&words) {
-                            // Whether they would have gone on nobody will know.
-                            heeds.they_finish();
-                            user.finishes();
-                            gives(heeds);
-                            None
-                        } else {
-                            // What has gone out ends in the middle of a sentence, and that is for nobody.
-                            let goes_on = !is_out || request.as_ref().is_some_and(|request| request.goes_on);
-                            let end = user.talking.then(|| heeds.nobody_hears_them(user, goes_on));
-                            end.filter(|end| is_out || *end != End::Counts).map(Left::Ends)
-                        }
+                        let goes_on = !is_out || request.as_ref().is_some_and(|request| request.goes_on);
+                        let is_cut_off = heeds.nobody_hears_them(&mut sounds.ears, user, goes_on);
+                        // Nobody will know what they wanted to say of what it holds for them.
+                        holds &= !is_cut_off;
+                        // What has gone out ends in the middle of a sentence, and that is for nobody.
+                        (is_cut_off && is_out).then_some(Left::CutOff)
                     }
                     // Their words have gone out, and nobody has done anything for them yet.
                     Event::TheirHands if is_out => None,
@@ -542,75 +563,38 @@ impl Alongside {
 
     /// The mind is free again. `is_out`: all their words were a question, and nobody knew yet whether they had finished.
     async fn has_let_go(&mut self, left: Left, is_out: bool) -> Next {
-        let (talk, operator, heeds) = (&mut self.talk, &mut self.operator, &mut self.heeds);
-        talk.mind.thinking.ends();
-        talk.sounds.ears.is_patient = false;
+        self.talk.mind.thinking.ends();
+        self.talk.sounds.ears.is_patient = false;
         // They may have chosen another one in the settings meanwhile.
-        talk.mind.tongue = talk.desk.tongue();
+        self.talk.mind.tongue = self.talk.desk.tongue();
+        // If it only waited for the model itself they do not speak of that. Asked now, the model would do these words
+        // before what stands on the list already.
+        let is_for_the_hand = !(self.talk.mind.waits() && self.heeds.on_the_list);
+        self.tells_the_hand(&left, is_out, is_for_the_hand);
         match left {
             Left::Rests => Next::Rests,
-            Left::Free(event) => {
-                if matches!(event, Event::Stop) {
-                    match is_out {
-                        true => talk.mind.take_back(),
-                        // With nothing in hand this does nothing.
-                        false => operator.breaks_off(&mut talk.mind, THEY_PRESSED),
-                    }
-                }
-                self.reacts(event).await
-            }
+            Left::Free(event) => self.reacts(event).await,
             Left::Came(whole) => {
-                talk.user.unanswered = None;
+                self.talk.user.unanswered = None;
                 match whole {
                     // Something else could begin, or it waits on the list itself: then they may still go on with it.
-                    Whole::Overtaken => heeds.asks_the_list(),
+                    Whole::Overtaken => self.heeds.asks_the_list(),
                     Whole::Ended(news) => {
-                        if !talk.user.talking {
+                        if !self.talk.user.talking {
                             // They have seen how it ended, and what they say next is something new.
-                            heeds.came_of();
+                            self.heeds.came_of();
                         }
-                        news.into_iter().for_each(|news| talk.desk.tell(news));
+                        news.into_iter().for_each(|news| self.talk.desk.tell(news));
                     }
                 }
                 Next::Works
             }
-            Left::TheyGoOn => {
-                talk.mind.take_back();
-                self.reacts(Event::Heard(Heard::Talking)).await
-            }
+            Left::TheyGoOn => self.reacts(Event::Heard(Heard::Talking)).await,
             Left::Asks => self.asks(false),
-            Left::Ends(end) => {
-                match end {
-                    End::Stops => self.stops(),
-                    _ if is_out => talk.mind.take_back(),
-                    _ => {}
-                }
-                match is_out && end == End::Counts {
-                    // Nothing that they said counts, and the list knows that already.
-                    true => Next::Works,
-                    false => self.ends(end).await,
-                }
-            }
-            // It only waited for the model itself, so they do not speak of that. Asked now, the model would do these words
-            // before what stands on the list already.
-            Left::Listens { said, .. } if talk.mind.waits() && heeds.on_the_list => {
-                operator.breaks_off(&mut talk.mind, IT_WAITED);
-                self.they_pause(said, false)
-            }
-            Left::Listens { said, asked } => {
-                talk.user.interrupted = operator.listens(&mut talk.mind, asked);
-                self.they_pause(said, true)
-            }
-            Left::Stops => {
-                self.stops();
-                Next::Stands
-            }
-            Left::TheirHands => {
-                // What they had asked for stays on the list, also when nothing had come of it yet.
-                heeds.came_of();
-                operator.their_hands(&mut talk.mind);
-                Next::Works
-            }
+            Left::Ends(end) => self.ends(end).await,
+            Left::Listens { said, .. } => self.they_pause(said, is_for_the_hand),
+            Left::Stops => Next::Stands,
+            Left::CutOff | Left::TheirHands => Next::Works,
         }
     }
 }

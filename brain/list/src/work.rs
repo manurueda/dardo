@@ -17,6 +17,9 @@ pub trait Work {
     /// `Waits`.
     fn news(&self, id: Id) -> LocalBoxFuture<'_, Turn>;
 
+    /// A line of it goes to the app. It is under way until the list hears that it `did`.
+    fn runs(&self, _: Id, _: LineId) {}
+
     /// A line of it has ended, whatever came of that.
     fn did(&self, id: Id, did: Did);
 
@@ -29,7 +32,7 @@ pub trait Work {
     /// The number of the order that it belongs to. 0: nobody knows that entry.
     fn order(&self, id: Id) -> u32;
 
-    /// The lines that ran for it until now, in the order in which they ended.
+    /// The lines that ran for it until now, in their order. The last one may still be under way.
     fn ran(&self, _: Id) -> Vec<LineId> {
         vec![]
     }

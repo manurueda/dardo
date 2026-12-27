@@ -302,7 +302,7 @@ impl LiveMode {
                 call,
                 keeper: Some(keeper),
                 ..
-            }) if keeper.goes_on() => call.their_hands(),
+            }) if keeper.goes_on() && keeper.is_talking() => call.their_hands(),
             _ => return false,
         }
         true

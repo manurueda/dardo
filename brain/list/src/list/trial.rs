@@ -26,7 +26,8 @@ pub(super) struct Trial {
 
 impl List {
     /// Whether all that they say now can be one question to the first Operator, as
-    /// without a list: nothing else of theirs is under way or waits for its turn.
+    /// without a list: nothing else of theirs is under way or waits for its turn, and
+    /// nothing goes back, also of the order before. Nobody would do that to its end.
     pub fn may_go_whole(&self) -> bool {
         let is_in_the_way = |entry: &Entry| {
             // Nobody takes what a scout finds: it is there, or not yet.
@@ -41,7 +42,8 @@ impl List {
         // They went on before the Director was even asked about the round before.
         let is_late = self.talks && self.unheard().any(|number| number <= self.round);
         let theirs = |entry: &&Entry| entry.by == By::Voice && !self.is_on_trial(entry.id);
-        !is_owed && !is_late && !self.of_this_order().filter(theirs).any(is_in_the_way)
+        let goes_back = self.entries.iter().any(|entry| entry.state == State::Undoing);
+        !is_owed && !is_late && !goes_back && !self.of_this_order().filter(theirs).any(is_in_the_way)
     }
 
     /// Nothing has come of it yet, and they may have more to say to it.

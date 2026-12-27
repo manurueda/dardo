@@ -25,6 +25,7 @@ use std::mem::take;
 
 use dardo_gate::early::Why;
 use dardo_kernel::Sentence;
+use dardo_lines::LineId;
 use dardo_text::tongue::Tongue;
 
 use self::asking::Asking;
@@ -89,7 +90,7 @@ pub struct List {
     is_told: bool,
     /// They had, at some time in this order.
     was_told: bool,
-    /// They have finished, and nobody could tell what they said last.
+    /// Nobody could tell what they said last, and nobody has heard more of them since.
     missed_the_end: bool,
     /// The last sentence before this round: from their first sound until they are taken
     /// to have finished.
@@ -142,6 +143,8 @@ pub struct List {
     /// They were stopped, and this hand has not let go yet: a line of it may still be
     /// under way.
     stopped: BTreeMap<Id, Hand>,
+    /// The app has these lines, and nobody knows yet what came of them.
+    under_way: BTreeSet<LineId>,
     /// In this order they stopped everything last, and nobody had begun with these.
     put_off: (u32, Vec<Id>),
     found: Vec<(Quest, Finding)>,
@@ -193,7 +196,7 @@ impl List {
 
     /// They make a sound. It may be a noise.
     pub fn talks(&mut self) -> Vec<Event> {
-        (self.talks, self.missed_the_end) = (true, false);
+        self.talks = true;
         if !take(&mut self.is_told) {
             return vec![];
         }
@@ -205,6 +208,8 @@ impl List {
         self.begins();
         let mut events = self.talks();
         (self.knows_the_end, self.is_corrected, self.is_held) = (false, false, false);
+        // Only words can say that what waits may go out: a cough after a "no" that nobody understood does not.
+        self.missed_the_end &= sentence.words.is_empty();
         if !sentence.replaces.is_empty() {
             events.extend(self.was_heard_wrong(&sentence));
         } else if !sentence.words.is_empty() {
@@ -240,11 +245,13 @@ impl List {
         self.settles(vec![])
     }
 
-    /// The same, and nobody could tell what they said last. It may have been "no, not to
-    /// Ana", so what waits for their last word goes on waiting, as when they ask for that.
+    /// The same, and nobody could tell what they said last, or it was cut off. It may have been "no, not to Ana", so what
+    /// waits for their last word goes on waiting, as when they ask for that.
     pub fn misses_the_end(&mut self) -> Vec<Event> {
+        let mut events = self.talks();
         self.missed_the_end = true;
-        self.finishes()
+        events.extend(self.finishes());
+        events
     }
 
     /// They have finished, and what waited for that still does.
@@ -360,11 +367,16 @@ impl List {
             .any(|entry| entry.by == By::Voice && entry.state.is_open())
     }
 
-    /// The Director has nothing more to say to it. They can hold back only what is left
-    /// to do.
+    /// The Director has nothing more to say to it. They can ask to wait only with what is
+    /// left to do.
     fn is_all_answered(&self) -> bool {
-        let is_held = self.is_held_back() && self.is_left_to_do();
-        !is_held && self.asking.is_none() && self.question().is_none()
+        let is_held = self.is_held && self.is_left_to_do();
+        !is_held && !self.is_owed_an_answer()
+    }
+
+    /// The Director has still to say what follows from it.
+    fn is_owed_an_answer(&self) -> bool {
+        self.asking.is_some() || self.question().is_some()
     }
 
     fn settles(&mut self, mut events: Vec<Event>) -> Vec<Event> {
@@ -392,6 +404,10 @@ impl List {
                 // It was a noise, or for somebody else.
                 self.is_open = false;
                 self.order -= 1;
+                return events;
+            }
+            if self.missed_the_end && self.is_left_to_do() {
+                // What was made of their words only now waits like the rest.
                 return events;
             }
             (self.is_told, self.was_told) = (true, true);

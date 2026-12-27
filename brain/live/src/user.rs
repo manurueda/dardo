@@ -129,13 +129,27 @@ impl User {
             let texts = self.desk.tongue().texts();
             self.desk.tell(News::Says(problem.told(&texts.hearing)));
         }
-        // What the model hears is no yes to the line of a job, so it does not go
-        // by itself any more. A stop ends all.
+        let words = self.said.as_ref().map_or(NOT_UNDERSTOOD, |_| self.words());
+        self.is_no_yes(about_the_steps.as_deref().unwrap_or(words));
+    }
+
+    /// What the model hears is no yes to the line of a job, so it does not go by itself any more. A stop ends all.
+    fn is_no_yes(&self, words: &str) {
         let goes = self.desk.question().is_some_and(|line| line.by_itself);
         if goes && !self.stops {
-            let words = self.said.as_ref().map_or(NOT_UNDERSTOOD, |_| self.words());
-            self.desk.answer(about_the_steps.as_deref().unwrap_or(words), None);
+            self.desk.answer(words, None);
         }
+    }
+
+    /// Nobody hears them any more, in the middle of a sentence. These `words` before it stand. The rest may have been a
+    /// "no", so no line gets an answer, and the one that goes by itself does so no more.
+    pub fn is_cut_off(&mut self, words: String) {
+        (self.talking, self.interrupted) = (false, None);
+        (self.said, self.means, self.stops) = (Ok(words), None, false);
+        (self.asked, self.answer, self.about_the_steps) = (None, None, None);
+        self.desk.tell(News::Talking(false));
+        self.show_words(true);
+        self.is_no_yes(NOT_UNDERSTOOD);
     }
 
     /// They have stopped a list for a look at it, and would say this now.

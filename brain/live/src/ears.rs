@@ -291,6 +291,23 @@ impl Ears {
         }
     }
 
+    /// Nobody hears them any more. If they are silent and were told all their words, they have finished, and that is told
+    /// next. False: they were in the middle of something, or nobody knows yet what they said.
+    pub fn closes(&mut self) -> bool {
+        let is_told = |coming: &Coming| matches!(coming, Coming::Ready(Heard::Done));
+        let quiet = self.watch.as_ref().map(PauseWatch::quiet);
+        let is_silent = quiet.is_none_or(|quiet| self.paused && quiet >= PAUSES);
+        if !is_silent || !self.coming.iter().all(is_told) {
+            return false;
+        }
+        if quiet.is_some() {
+            self.paused = false;
+            self.ends();
+            self.coming.push_back(Coming::Ready(Heard::Done));
+        }
+        true
+    }
+
     /// They have finished, whether it is quiet now or not.
     fn ends(&mut self) {
         self.vad.end();

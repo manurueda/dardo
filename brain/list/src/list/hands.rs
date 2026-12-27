@@ -54,13 +54,25 @@ impl List {
         })
     }
 
+    /// A line of it goes to the app. From then on something may have come of it, also
+    /// when its hand lets go before the line has ended: then it goes back once it has.
+    pub fn runs(&mut self, id: Id, line: LineId) {
+        if let Some(entry) = one(&mut self.entries, id) {
+            entry.ran.push(line);
+            self.under_way.insert(line);
+        }
+    }
+
     /// A line of it has ended. One that was under way when they stopped it can come
     /// after that.
     pub fn did(&mut self, id: Id, line: LineId) -> Vec<Event> {
+        self.under_way.remove(&line);
         let Some(entry) = one(&mut self.entries, id) else {
             return vec![];
         };
-        entry.ran.push(line);
+        if !entry.ran.contains(&line) {
+            entry.ran.push(line);
+        }
         self.came_of(id);
         let mut events = vec![Event::Ran(id, line)];
         let Some(entry) = one(&mut self.entries, id) else {
@@ -226,13 +238,15 @@ impl List {
         is_free && matches!(&entry.what, What::Find(quest) if may_go_out(quest))
     }
 
-    /// The last thing that goes back and nobody puts back yet. Whoever writes a text
-    /// holds its field, and puts that back.
+    /// The last thing that goes back and nobody puts back yet. A line of it that is still
+    /// under way has to end first. Whoever writes a text holds its field, and puts that
+    /// back.
     fn puts_back(&mut self, hand: Hand) -> Option<Given> {
         let is_next = |entry: &&Entry| {
             let has_it = self.goes_back.contains_key(&entry.id) || self.stopped.contains_key(&entry.id);
             entry.state == State::Undoing
                 && !has_it
+                && !entry.ran.iter().any(|line| self.under_way.contains(line))
                 && match hand {
                     Hand::Writer => self.is_the_writers(entry),
                     Hand::Operator(_) => !self.is_the_writers(entry),

@@ -9,9 +9,10 @@ use crate::entry::{By, Entry, Id, State, What};
 use crate::event::Event;
 
 impl List {
-    /// Something of what they said or typed goes on by itself, or they talk. What waits
-    /// for an answer of theirs does not, and neither does what they asked to wait with,
-    /// nor what stands behind one of these.
+    /// Something of what they said or typed goes on by itself, or they talk, or the
+    /// Director has still to say what follows. What waits for an answer of theirs does
+    /// not, and neither does what they asked to wait with, nor what stands behind one of
+    /// these.
     pub fn has_open(&self) -> bool {
         let is_held = self.is_held_back();
         let waits = |entry: &Entry| {
@@ -19,7 +20,7 @@ impl List {
             self.waits_for_an_answer(entry) || is_with_them
         };
         let goes_on = |entry: &Entry| is_theirs(entry) && entry.state.is_open() && !waits(entry);
-        let is_owed = self.goes_on() && !is_held && !self.heard.is_empty();
+        let is_owed = self.goes_on() && (!is_held || self.is_owed_an_answer()) && !self.heard.is_empty();
         is_owed || self.entries.iter().any(goes_on)
     }
 

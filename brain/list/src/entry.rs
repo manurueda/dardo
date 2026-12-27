@@ -28,8 +28,8 @@ pub struct Entry {
     /// Whoever wrote it down says that it can be taken back. The gate looks at
     /// each line of it all the same.
     pub is_early: bool,
-    /// The lines that ran for it, in the order in which they ended. They stay
-    /// when it is done: it may be taken back.
+    /// The lines that ran for it, in their order. The last one may still be under way.
+    /// They stay when it is done: it may be taken back.
     pub ran: Vec<LineId>,
     /// When a hand took it up first.
     pub began: Option<Instant>,

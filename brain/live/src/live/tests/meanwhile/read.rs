@@ -28,22 +28,17 @@ impl TakesBack for Slow {
 
 /// Sound leads nowhere, so it may overtake what waits.
 fn knows_sound(_: &str, step: &str) -> Early {
-    Early::Yes(if step.contains("quieter") { Way::Plays } else { Way::Opens })
+    Early::Yes(if step.contains("quieter") {
+        Way::Plays
+    } else {
+        Way::Opens
+    })
 }
 
-async fn made(
-    said: Vec<Result<String, SpeechError>>,
-    replies: &[&str],
-    answers: Vec<Answer>,
-) -> WithAList {
+async fn made(said: Vec<Result<String, SpeechError>>, replies: &[&str], answers: Vec<Answer>) -> WithAList {
     let director = Rc::new(Script::default());
     director.answers.borrow_mut().extend(answers);
-    let keeper = Keeper::new(
-        Helpers::default(),
-        Rc::new(NoScouts),
-        Rc::new(NoNotes),
-        knows_sound,
-    );
+    let keeper = Keeper::new(Helpers::default(), Rc::new(NoScouts), Rc::new(NoNotes), knows_sound);
     let meanwhile = Meanwhile {
         list: Listed {
             keeper: keeper.clone(),
@@ -56,11 +51,7 @@ async fn made(
     let speech = ScriptedRecognizer::new(said);
     let replies = replies.to_vec();
     let call = Call::made(past, tongue, speech, replies, Some(meanwhile)).await;
-    WithAList {
-        call,
-        keeper,
-        director,
-    }
+    WithAList { call, keeper, director }
 }
 
 /// The hand is at the train, and holds a line of it while they say the `third`.
@@ -120,11 +111,7 @@ async fn a_held_line_goes_out_once_when_they_say_go_after_a_wait() {
         let replies = ["press enter\nDONE There now.", "DONE Ten past nine."];
         let rest = ["now do it", "and what time is it"];
         let third = Ok("I still have to think about that".to_owned());
-        let answers = vec![
-            writes([Line::Wait]),
-            writes([Line::Wait]),
-            writes([now(10, TRAIN)]),
-        ];
+        let answers = vec![writes([Line::Wait]), writes([Line::Wait]), writes([now(10, TRAIN)])];
         let call = holds_a_line(third, &rest, &replies, answers).await;
         call.talks(600, A_WHILE).await;
         is_pressed_once(&call).await;
@@ -268,7 +255,9 @@ async fn a_sentence_is_not_lost_when_the_speech_model_fails_once_after_it() {
         call.talks(600, A_WHILE).await;
         let asked = call.director.asked.borrow().last().cloned();
         let has_all = asked.is_some_and(|(said, _)| {
-            ["find the train", "book a seat", "open the map"].iter().all(|part| said.contains(part))
+            ["find the train", "book a seat", "open the map"]
+                .iter()
+                .all(|part| said.contains(part))
         });
         assert!(has_all, "{:?}\n{}", call.ran(), all_of_it(&call));
         assert!(call.is_through(), "{}", all_of_it(&call));

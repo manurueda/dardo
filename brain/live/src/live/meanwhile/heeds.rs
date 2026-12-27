@@ -11,7 +11,7 @@ use tokio::time::Instant;
 
 use super::Left;
 use crate::desk::{Desk, News, Note};
-use crate::ears::Heard;
+use crate::ears::{Ears, Heard};
 use crate::history::PAST_LASTS;
 use crate::live::{Work, is_noise};
 use crate::meant::{Are, Asks, At, End, Goes, Meant, Pause, Tell, Then};
@@ -191,12 +191,19 @@ impl Heeds {
 
     /// They have finished, and what they said is on the list. What only waited for that goes out now, unless nobody knows
     /// what they said last.
-    pub fn counts(&mut self, user: &User) {
-        match user.was_not_understood() {
-            true => self.keeper.misses_the_end(),
-            false => self.keeper.finishes(),
+    pub fn counts(&mut self, user: &mut User) {
+        self.is_all(user, !user.was_not_understood());
+    }
+
+    /// `is_heard`: to their last word.
+    fn is_all(&mut self, user: &mut User, is_heard: bool) {
+        match is_heard {
+            true => self.keeper.finishes(),
+            false => self.keeper.misses_the_end(),
         }
         self.asks_the_list();
+        // It has the words of a question that was taken back, too, and nobody is to do them twice.
+        user.unanswered.take_if(|_| self.keeper.is_open());
     }
 
     /// Only the list knows whether the last question is still on trial once its hand has let go of it.
@@ -227,24 +234,23 @@ impl Heeds {
         }
     }
 
-    /// Nobody hears them any more. The middle of a sentence is for nobody, and those that are over stand. `Counts`: the
-    /// list has them, and knows that nothing more comes.
-    pub fn nobody_hears_them(&mut self, user: &mut User, goes_on: bool) -> End {
-        let said = take(&mut self.said);
-        if self.they_finish() == End::Stops {
-            return End::Stops;
+    /// Nobody hears them any more. In a pause they have finished, and the ears say so next. True: they were cut off in the
+    /// middle of a sentence. That one is for nobody, and those before it stand, on the list. Nobody takes it for a yes: it
+    /// may have been "no, not that", so what waits for their last word goes on waiting.
+    pub fn nobody_hears_them(&mut self, ears: &mut Ears, user: &mut User, goes_on: bool) -> bool {
+        let is_unfinished = user.talking && self.desk.is_unfinished(user.words());
+        if !is_unfinished && ears.closes() {
+            return false;
         }
-        let words = said.iter().fold(String::new(), |before, it| it.after(&before));
-        if words.is_empty() {
-            user.takes_back();
-        } else if self.may_go_whole(user) {
-            user.pauses(Ok(words), goes_on, false);
-            return End::Asks;
-        } else {
-            user.finishes();
-        }
-        self.counts(user);
-        End::Counts
+        ears.forget();
+        // They may have begun just now, and nobody has heard of it.
+        user.talks(goes_on);
+        self.they_talk();
+        let words = self.said.iter().fold(String::new(), |before, it| it.after(&before));
+        self.they_finish();
+        user.is_cut_off(words);
+        self.is_all(user, false);
+        true
     }
 
     /// They have finished, and what they say next is another go.
@@ -284,6 +290,7 @@ impl Heeds {
 /// What all their words of this go are. `None`: there are none.
 pub fn are(user: &User) -> Option<Are> {
     match user.words() {
+        _ if user.was_not_understood() => Some(Are::NotUnderstood),
         _ if user.stops => Some(Are::Stop),
         "" => None,
         words if is_mute(words) => Some(Are::Mute),

@@ -919,6 +919,9 @@ impl Asked {
 
     /// A line goes to the app now. `verb`: its name.
     pub fn runs(&self, line: LineId, verb: &'static str) -> UnderWay {
+        if let Some((list, id)) = self.works.entry() {
+            list.runs(id, line);
+        }
         UnderWay {
             works: self.works.clone(),
             line,
@@ -930,8 +933,8 @@ impl Asked {
     }
 }
 
-/// A line that the app has. The list and whoever counts hear of it once: when it `ends`, or when nobody waits for that any
-/// more. Then it may have run all the same.
+/// A line that the app has, as the list knows. It and whoever counts hear of its end once: when it `ends`, or when nobody
+/// waits for that any more. Then it may have run all the same.
 #[must_use = "the line has ended when this is dropped"]
 pub struct UnderWay {
     /// With the entry that it began for.

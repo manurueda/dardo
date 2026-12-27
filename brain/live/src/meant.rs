@@ -34,6 +34,8 @@ pub enum Are {
     Stop,
     /// They want that nobody hears them any more. What is under way goes on.
     Mute,
+    /// They said something, and nobody could tell what. All that stood before it stays as it is.
+    NotUnderstood,
     /// They want to see its steps, and it goes on. With more behind that it is something else: "show me the list of
     /// trains".
     Steps,
@@ -183,7 +185,7 @@ impl Meant {
         }
         let (hand, asks) = match pause.are {
             Are::Stop if pause.at != At::Rest => (Goes::Stops, Asks::Not),
-            Are::Nothing | Are::Mute | Are::Steps | Are::Stop => (Goes::On, Asks::Not),
+            Are::Nothing | Are::Mute | Are::NotUnderstood | Are::Steps | Are::Stop => (Goes::On, Asks::Not),
             Are::Words if pause.is_for_the_hand => (Goes::Listens, Asks::Now),
             // The list has them.
             Are::Words if !pause.may_go_whole => (Goes::On, Asks::Not),
@@ -204,7 +206,7 @@ impl Meant {
                 };
                 listed.map(leaves_out).collect()
             }
-            Are::Stop => vec![],
+            Are::Stop | Are::NotUnderstood => vec![],
             Are::Words => self.tells(self.said.len()).list,
         };
         (pause.is_for_the_hand, pause.may_go_whole) = (false, matches!(asks, Asks::At(_)));
