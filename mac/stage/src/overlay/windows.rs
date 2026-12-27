@@ -198,7 +198,7 @@ impl Windows {
         let to_do = self.to_do.show(scene.to_do(now), &Site { taken: &below, ..site }, now);
         above.push(self.to_do.area());
         let below = |display| under(&above, Taken::default(), display);
-        let again = self.again.show(scene.again(now), &site, below, now);
+        let again = self.again.show(scene.again(now).as_ref(), &site, below, now);
         above.push(self.again.area());
         let below = |display| under(&above, taken(display), display);
         let answer = self.answer.show(scene, setting, touch, below, now);

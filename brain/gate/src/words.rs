@@ -11,6 +11,7 @@ use std::sync::LazyLock;
 
 use dardo_lines::buttons::{Does, Language, Name, does, plain, words_for};
 use dardo_text::pattern::Flags;
+use dardo_text::text::len;
 use dardo_text::unicode::without_marks;
 use regex::{Captures, Regex};
 
@@ -196,6 +197,27 @@ pub(crate) fn pays_elsewhere(request: &str) -> Effects {
 /// The question of a page about the cookies that it keeps: "Accept all cookies".
 pub(crate) fn is_of_a_page(cookies: &str) -> bool {
     OF_A_PAGE.is_match(&without_marks(&normalize(cookies)))
+}
+
+/// A button of this name lets somebody or something do more than before: "Allow", "Authorize Acme". "Don't Allow" does
+/// not, and what a page asks about its cookies is another matter.
+pub(crate) fn grants(name: &str) -> bool {
+    /// In characters. What is longer is a text, and no button.
+    const LONGEST: usize = 60;
+    static GRANTS: LazyLock<Regex> = LazyLock::new(|| any_of(tables::GRANTS, tables::GRANTS_ANYWHERE, IGNORE_CASE));
+    static NOT: LazyLock<Regex> = LazyLock::new(|| {
+        let (first, start, end) = (
+            tables::GRANTS_NOT,
+            tables::GRANTS_NOT_AT_START,
+            tables::GRANTS_NOT_AT_END,
+        );
+        compile(
+            &format!(r"\A(?:(?:{first}){AFTER}|(?:{start}))|(?:{end})\Z"),
+            IGNORE_CASE,
+        )
+    });
+    let name = as_read(name.trim());
+    len(&name) <= LONGEST && !is_of_a_page(&name) && has(&GRANTS, &name) && !has(&NOT, &name)
 }
 
 /// It names cookies that somebody eats, too. `request`: in small letters without accents.

@@ -100,8 +100,8 @@ pub struct History {
     /// forgotten until it is.
     pub waits: bool,
     /// The last words of the model were a question, so what the user says next is
-    /// for it.
-    pub asks: bool,
+    /// for it. Since then.
+    pub asks: Option<Instant>,
 }
 
 /// Where a conversation leaves what was said and done in it, for the one after

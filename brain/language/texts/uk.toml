@@ -1086,6 +1086,12 @@ stop = "Зупинити"
 in_vain = "Зупинено, бо щоразу не вдається: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "Час вийшов, а цього не сталося: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "На екрані цього не видно: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Чекало на вашу згоду: {what}"
+# en: Stopped: {what}
+stopped = "Зупинено: {what}"
 # en: See it
 see = "Показати"
 

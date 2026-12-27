@@ -30,7 +30,9 @@ impl App {
 
     /// Nobody asked for it just now, so they hear it in Live too: the model of that knows nothing of it.
     pub(super) fn found(&mut self, found: &RepeatFound) {
-        self.show.stage.found(&found.what, found.app.as_deref(), now());
+        self.show
+            .stage
+            .found(&found.what, found.app.as_deref(), found.again, now());
         if self.view.settings.speaks {
             self.read_aloud(&plain(&found.what));
         }

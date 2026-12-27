@@ -1071,6 +1071,12 @@ stop = "நிறுத்து"
 in_vain = "நிறுத்தப்பட்டது, ஒவ்வொரு முறையும் தோல்வியடைகிறது: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "நேரம் முடிந்தது, அது நடக்கவில்லை: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "இது திரையில் தெரியவில்லை: {what}"
+# en: It waited for your yes: {what}
+no_yes = "இது உங்கள் சம்மதத்திற்குக் காத்திருந்தது: {what}"
+# en: Stopped: {what}
+stopped = "நிறுத்தப்பட்டது: {what}"
 # en: See it
 see = "பார்"
 

@@ -1072,6 +1072,12 @@ stop = "ଅଟକାନ୍ତୁ"
 in_vain = "ଅଟକାଗଲା, କାରଣ ପ୍ରତିଥର ବିଫଳ ହେଉଛି: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "ସମୟ ସରିଗଲା, କିନ୍ତୁ ଏହା ହେଲା ନାହିଁ: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "ଏହା ସ୍କ୍ରିନ୍‌ରେ ଦେଖାଯାଉନାହିଁ: {what}"
+# en: It waited for your yes: {what}
+no_yes = "ଏହା ଆପଣଙ୍କ ସମ୍ମତିକୁ ଅପେକ୍ଷା କରୁଥିଲା: {what}"
+# en: Stopped: {what}
+stopped = "ଅଟକାଗଲା: {what}"
 # en: See it
 see = "ଦେଖନ୍ତୁ"
 

@@ -83,6 +83,8 @@ pub struct Client {
     no: RefCell<Option<String>>,
     /// What only they could do, and when it was seen that they had.
     done: RefCell<Option<(Question, Instant)>>,
+    /// They were away, and nobody answered: [`Silence::IsANoLater`].
+    unanswered: Notify,
     /// For their ears: whether one waited when they began to talk.
     asked: Arc<AtomicBool>,
     talk: Cell<Talks>,
@@ -104,6 +106,25 @@ enum Talks {
     Silent(Instant),
 }
 
+/// What it is to a question when they say nothing.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Silence {
+    /// The app says yes for them, unless they say something while it counts down.
+    IsAYes,
+    /// They are there. Money waits until they answer, and all else for a minute.
+    IsANo,
+    /// They may be away. It waits as long as a conversation does, money too: whoever comes back later is not to
+    /// find that nothing went on meanwhile.
+    IsANoLater,
+}
+
+impl Silence {
+    /// Of a question that they are there for.
+    pub fn of(by_itself: bool) -> Silence {
+        if by_itself { Silence::IsAYes } else { Silence::IsANo }
+    }
+}
+
 /// Money that goes out by what they are asked.
 #[derive(Default)]
 pub struct Money {
@@ -120,13 +141,12 @@ struct Asks {
     summary: String,
     /// The language of `summary` and `again`.
     told_in: Tongue,
-    /// The app says yes for them, unless they say something while it counts down.
-    by_itself: bool,
+    silence: Silence,
     matter: Matter,
     does: Effects,
     /// What they are asked once they said yes, and not to what.
     again: Option<String>,
-    /// The time that they have, unless it is about money.
+    /// The time that they have, unless it is about money and they are there.
     within: Duration,
     payment: Option<Payment>,
     paying: Option<Rc<Paying>>,
@@ -160,6 +180,7 @@ impl Client {
             until: Cell::default(),
             no: RefCell::default(),
             done: RefCell::default(),
+            unanswered: Notify::new(),
             asked,
             talk: Cell::default(),
             understood: Notify::new(),
@@ -385,18 +406,17 @@ impl Client {
     /// counts down.
     pub async fn confirm(&self, line: Option<LineId>, summary: String, by_itself: bool) -> Reply {
         let summary = (summary, self.tongue.now());
-        self.asks(line, summary, by_itself, None, Effects::new(), pending())
+        self.asks(line, summary, Silence::of(by_itself), None, Effects::new(), pending())
             .await
     }
 
-    /// The same. A question about `money` waits until they answer, or until what it is
-    /// about is `gone`. `does`: what the line does, if anybody knows. `told_in`: the language
-    /// of `summary`, which need not be the one that they talk in by now.
+    /// The same. A question about `money` also ends when what it is about is `gone`. `does`: what the line does, if
+    /// anybody knows. `told_in`: the language of `summary`, which need not be the one that they talk in by now.
     pub async fn asks(
         &self,
         line: Option<LineId>,
         (summary, told_in): (String, Tongue),
-        by_itself: bool,
+        silence: Silence,
         money: Option<Money>,
         does: Effects,
         gone: impl Future<Output = ()>,
@@ -406,15 +426,19 @@ impl Client {
             Some(Money { again, payment, paying }) => (Some(again), Some(payment), paying),
             None => (None, None, None),
         };
+        let within = match silence {
+            Silence::IsAYes | Silence::IsANo => CONFIRMS_WITHIN,
+            Silence::IsANoLater => PAST_LASTS,
+        };
         let asks = Asks {
             line,
             summary,
             told_in,
-            by_itself,
+            silence,
             matter,
             does,
-            again: again.filter(|_| !by_itself),
-            within: CONFIRMS_WITHIN,
+            again: again.filter(|_| silence != Silence::IsAYes),
+            within,
             payment,
             paying,
         };
@@ -429,7 +453,7 @@ impl Client {
             line: None,
             summary,
             told_in: self.tongue.now(),
-            by_itself: false,
+            silence: Silence::IsANo,
             matter: Matter::Messages { talked_since: false },
             does: [Effect::Sends].into(),
             again: Some(again),
@@ -452,7 +476,7 @@ impl Client {
             line: None,
             summary: what,
             told_in: self.tongue.now(),
-            by_itself: false,
+            silence: Silence::IsANo,
             matter: Matter::Theirs,
             does: Effects::new(),
             again: None,
@@ -473,7 +497,7 @@ impl Client {
             line,
             summary,
             told_in,
-            by_itself,
+            silence,
             matter,
             does,
             again,
@@ -481,6 +505,7 @@ impl Client {
             payment,
             paying,
         } = asks;
+        let by_itself = silence == Silence::IsAYes;
         let id = self.next_question("ask");
         let answer = self.confirms.listen(&id);
         self.announced.set(by_itself);
@@ -510,20 +535,32 @@ impl Client {
             request: ConfirmRequest { summary, ..request },
             until: Instant::now() + within,
         }));
-        let reply = match matter {
-            Matter::Money if !by_itself => unless(gone, answer.comes()).await.unwrap_or(Some(Reply::Gone)),
-            // The app counts nothing of this.
-            Matter::Theirs => unless(gone, answer.within(within)).await.unwrap_or(Some(Reply::Gone)),
+        let reply = match (matter, silence) {
+            (Matter::Money, Silence::IsANo) => unless(gone, answer.comes()).await.unwrap_or(Some(Reply::Gone)),
+            // The app counts nothing of these.
+            (Matter::Theirs, _) | (Matter::Money, Silence::IsANoLater) => {
+                unless(gone, answer.within(within)).await.unwrap_or(Some(Reply::Gone))
+            }
             _ => answer.within(within + ANSWERS_LATER).await,
         };
         self.again.take();
         let reply = reply.unwrap_or(Reply::Nothing);
+        // The app says no for them when it has counted down, and they said nothing.
+        let is_unanswered = reply == Reply::Nothing || reply == Reply::No && self.no.borrow().is_none();
+        if silence == Silence::IsANoLater && is_unanswered {
+            self.unanswered.notify_one();
+        }
         // Before the label, which says of any other question only that it is answered.
         if let Some(paying) = paying {
             paying.hears(&reply);
         }
         self.wire.show(Label::Working);
         reply
+    }
+
+    /// Ends when a question of [that kind](Silence::IsANoLater) had no answer.
+    pub async fn nobody_answers(&self) {
+        self.unanswered.notified().await;
     }
 
     /// What accessibility lists now, in frame pixels. `None`: no answer in that
@@ -910,7 +947,7 @@ mod tests {
         ] {
             let does = does.iter().copied().collect();
             let says = ("press return".into(), Tongue::ENGLISH);
-            let asks = client.asks(Some(7), says, false, None, does, pending());
+            let asks = client.asks(Some(7), says, Silence::IsANo, None, does, pending());
             assert_eq!(asks.await, Reply::Nothing);
             assert_eq!(event_of(&mut app, "confirm.request").get("does"), told.as_ref());
         }
@@ -1011,7 +1048,7 @@ mod tests {
             let (first, again) = ("Pay $5? Say “yes, pay”", "To pay, say “yes, pay”. Pay $5?");
             let does = Effects::new();
             let first = (first.into(), Tongue::ENGLISH);
-            client.asks(Some(7), first, by_itself, money(again), does, pending())
+            client.asks(Some(7), first, Silence::of(by_itself), money(again), does, pending())
         };
         let (answer, ()) = join(pay(false), async {
             let first = event_of(&mut app, "confirm.request");
@@ -1075,7 +1112,7 @@ mod tests {
         for (by_itself, pays) in [(false, false), (true, false), (false, true), (true, true)] {
             let pays = pays.then(|| money("To pay, say “yes, pay”. Pay $5?")).flatten();
             let says = ("Pay $5?".into(), Tongue::ENGLISH);
-            let asks = client.asks(Some(7), says, by_itself, pays, Effects::new(), pending());
+            let asks = client.asks(Some(7), says, Silence::of(by_itself), pays, Effects::new(), pending());
             assert_eq!(language(asks.boxed_local()), "en");
         }
     }
@@ -1086,7 +1123,7 @@ mod tests {
         let (client, mut app) = told_in(&Tongue::SPANISH.into());
         let again = "Para pagar, di «sí, confirma el pago». ¿Pago 5 €?";
         let says = ("¿Pago 5 €? Di «sí, confirma el pago»".into(), Tongue::SPANISH);
-        let pays = client.asks(Some(7), says, false, money(again), Effects::new(), pending());
+        let pays = client.asks(Some(7), says, Silence::IsANo, money(again), Effects::new(), pending());
         let agrees = client.agrees("4 mensajes. ¿Los envío?".into(), "Siguen ahí. ¿Los envío?".into());
         for asks in [agrees.boxed_local(), pays.boxed_local()] {
             let hears = |words: &str| client.hears(words, client.question().as_ref());
@@ -1252,7 +1289,7 @@ mod tests {
             let pays = pays.then(|| money("To pay, say “yes, pay”. Pay $5?")).flatten();
             let start = Instant::now();
             let (does, says) = (Effects::new(), ("Pay $5?".into(), Tongue::ENGLISH));
-            let asks = client.asks(Some(7), says, by_itself, pays, does, sleep(hour));
+            let asks = client.asks(Some(7), says, Silence::of(by_itself), pays, does, sleep(hour));
             assert_eq!(asks.await, reply);
             let waited = if reply == Reply::Gone { hour } else { ANSWERS_WITHIN };
             assert_eq!(start.elapsed(), waited);
@@ -1260,6 +1297,42 @@ mod tests {
             assert_eq!(event_of(&mut app, ev::CONFIRM_REQUEST)["summary"], "Pay $5?");
             assert_eq!(event_of(&mut app, ev::LABEL_UPDATED)["label"], "Working");
         }
+    }
+
+    /// Whoever comes back within that time finds the question, and nothing waits for them the whole night.
+    #[tokio::test(start_paused = true)]
+    async fn who_may_be_away_has_half_an_hour_also_for_money() {
+        let (client, mut app) = client();
+        let asks = |pays: bool| {
+            let pays = pays.then(|| money("To pay, say “yes, pay”. Pay $5?")).flatten();
+            let says = ("Pay $5?".into(), Tongue::ENGLISH);
+            client.asks(Some(7), says, Silence::IsANoLater, pays, Effects::new(), pending())
+        };
+        for (pays, lasts) in [(true, PAST_LASTS), (false, PAST_LASTS + ANSWERS_LATER)] {
+            let start = Instant::now();
+            assert_eq!(asks(pays).await, Reply::Nothing);
+            assert_eq!(start.elapsed(), lasts);
+            assert!(client.nobody_answers().now_or_never().is_some());
+            let asked = event_of(&mut app, ev::CONFIRM_REQUEST);
+            assert_eq!((&asked["countdown_s"], asked.get("by_itself")), (&json!(1800.0), None));
+        }
+        // The app has counted down, and says no for them.
+        let says_no = |after: Duration| {
+            let client = &client;
+            async move {
+                sleep(after).await;
+                let confirm_id = client.question().unwrap().name;
+                let approved = false;
+                client.confirmed(ConfirmReply { confirm_id, approved });
+            }
+        };
+        assert_eq!(join(asks(false), says_no(PAST_LASTS)).await.0, Reply::No);
+        assert!(client.nobody_answers().now_or_never().is_some());
+        // They have clicked on it.
+        assert_eq!(join(asks(false), says_no(Duration::from_secs(9))).await.0, Reply::No);
+        assert!(client.nobody_answers().now_or_never().is_none());
+        assert_eq!(client.confirm(Some(7), "Send it?".into(), false).await, Reply::Nothing);
+        assert!(client.nobody_answers().now_or_never().is_none(), "they were there");
     }
 
     #[tokio::test(start_paused = true)]

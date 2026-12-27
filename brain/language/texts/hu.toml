@@ -1071,6 +1071,12 @@ stop = "Leállítás"
 in_vain = "Leállítva, mert minden alkalommal sikertelen: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "Letelt az idő, és nem történt meg: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "Nem látszik a képernyőn: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Az Ön igenjére várt: {what}"
+# en: Stopped: {what}
+stopped = "Leállítva: {what}"
 # en: See it
 see = "Megnézem"
 

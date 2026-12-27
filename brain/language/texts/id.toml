@@ -1055,6 +1055,12 @@ stop = "Hentikan"
 in_vain = "Dihentikan, karena selalu gagal: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "Waktu habis dan itu tidak terjadi: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "Tidak terlihat di layar: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Menunggu persetujuan Anda: {what}"
+# en: Stopped: {what}
+stopped = "Dihentikan: {what}"
 # en: See it
 see = "Lihat"
 

@@ -1087,6 +1087,12 @@ stop = "Atura"
 in_vain = "Ho deixo, perquè falla cada vegada: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "S’ha acabat el temps i no ha passat: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "No es veu a la pantalla: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Esperava el teu sí: {what}"
+# en: Stopped: {what}
+stopped = "Ho deixo: {what}"
 # en: See it
 see = "Veure-ho"
 

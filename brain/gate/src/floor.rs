@@ -8,7 +8,7 @@ use std::slice;
 use std::sync::Arc;
 
 use dardo_lines::buttons::tries_again;
-use dardo_lines::{Command, Element, quote};
+use dardo_lines::{Command, Element, Verb, quote};
 use dardo_text::text::prefix;
 
 use crate::asked_for::AskedFor;
@@ -16,7 +16,8 @@ use crate::effect::{Effect, Effects};
 use crate::fields::{is_item, is_password, only_helps_to_write, return_may_send, signs_in, takes_text};
 use crate::keys::is_delete_key;
 use crate::misread::Meant;
-use crate::words::{agrees, backs_out, button_does, confirms, effects, has_an_amount, is_of_a_page, orders};
+use crate::person;
+use crate::words::{agrees, backs_out, button_does, confirms, effects, grants, has_an_amount, is_of_a_page, orders};
 
 /// Why a line asks, and what it would act on.
 #[derive(Debug, PartialEq)]
@@ -73,13 +74,27 @@ pub(crate) fn asks<'a>(
         needs_yes: false,
         on: field,
     });
+    // Whoever wants to be asked first is asked about this, too, and no score says so of "Allow".
+    let lets_in = |on: &&Arc<Element>| asked.asks_first() && presses(cmd) && on.names().into_iter().any(grants);
+    let lets_in = elements.iter().filter(lets_in).map(|on| Asks {
+        why: format!("{} lets somebody do more than before", on.describe()),
+        does: Effects::new(),
+        needs_yes: false,
+        on,
+    });
     // The first says why. What it does is all that any of them does.
-    let all = risky.chain(sends).chain(deletes).chain(has_password);
+    let all = risky.chain(sends).chain(deletes).chain(has_password).chain(lets_in);
     all.reduce(|first, next| Asks {
         does: &first.does | &next.does,
         needs_yes: first.needs_yes || next.needs_yes,
         ..first
     })
+}
+
+/// With the mouse, the keys or in a menu. To write there is another matter.
+fn presses(cmd: &Command) -> bool {
+    let is_chosen = matches!(cmd.verb, Verb::Choose(_));
+    cmd.typed().is_none() && (is_chosen || person::presses(cmd))
 }
 
 /// A target one of whose names is a risky word (button "Delete selected", an

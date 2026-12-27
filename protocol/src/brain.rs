@@ -984,7 +984,7 @@ pub enum RepeatUntil {
     Times(u32),
 }
 
-/// What it looked for is so, or what it was to say. The app shows it until they have seen it.
+/// What it looked for is so, or what it was to say, or why it goes on no more. The app shows it until they have seen it.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
 pub struct RepeatFound {
     pub id: String,
@@ -993,6 +993,9 @@ pub struct RepeatFound {
     /// Where they can see it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub app: Option<String>,
+    /// It goes on, and says so anew the next time.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub again: bool,
 }
 
 /// The user changed one of them with the mouse.

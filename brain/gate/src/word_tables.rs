@@ -233,6 +233,52 @@ pub(crate) const AGREES: &[&str] = &[
     "تأكيد|تاكيد|موافق|पुष्टि करें|确认|確認|確定|同意|確定する|확인|동의",
 ];
 
+/// A button that lets somebody or something do more than before: "Allow", "Authorize Acme", "Grant access". Whole words.
+pub(crate) const GRANTS: &[&str] = &[
+    // English, Spanish, Catalan
+    "allow|authori[sz]e|approve|grant|give (?:access|permission)|permitir|autorizar|aprobar|conceder|dar (?:acceso|permiso)",
+    "permet|permetre|autoritza|autoritzar|aprova|aprovar|concedeix|concedir",
+    // French, German, Italian
+    "autoriser|permettre|approuver|accorder|donner accès|erlauben|zulassen|autorisieren|genehmigen|gewähren|freigeben",
+    "consenti|permetti|autorizza|approva|concedi",
+    // Portuguese, Romanian
+    "conceder|dar acesso|permite|permiteți|autorizează|aprobă|acordă",
+    // Dutch, Danish, Norwegian, Swedish
+    "toestaan|sta toe|autoriseren|goedkeuren|verlenen|toegang geven|tillad|godkend|autoriser|giv adgang",
+    "tillat|godkjenn|gi tilgang|tillåt|godkänn|auktorisera|ge åtkomst",
+    // Finnish, Hungarian, Turkish
+    "salli|hyväksy|valtuuta|myönnä|engedélyez|engedélyezés|engedélyezem|jóváhagy|jóváhagyás|jóváhagyom",
+    "izin ver|yetkilendir|onayla|erişim ver",
+    // Polish, Czech, Slovak, Croatian, Slovenian
+    "zezwól|zezwalaj|pozwól|pozwalaj|autoryzuj|zatwierdź|udziel|przyznaj|povolit|autorizovat|schválit|udělit",
+    "povoliť|autorizovať|schváliť|udeliť|dozvoli|dopusti|odobri|autoriziraj|dovoli|pooblasti",
+    // Russian, Ukrainian, Greek
+    "разрешить|разрешаю|авторизовать|одобрить|предоставить|дозволити|дозволяю|авторизувати|схвалити|надати",
+    "επίτρεψη|επιτρέπεται|επιτρέπω|εξουσιοδότηση|έγκριση|παραχώρηση",
+    // Indonesian, Malay, Vietnamese
+    "izinkan|otorisasi|setujui|beri(?:kan)? (?:akses|izin)|benarkan|luluskan|cho phép|cấp quyền|ủy quyền|phê duyệt",
+];
+
+/// The same, anywhere in the text.
+pub(crate) const GRANTS_ANYWHERE: &[&str] = &[
+    // Arabic, Urdu, Hebrew
+    "السماح|اسمح|تفويض|منح|اجازت د|منظور کر|הרשה|אפשר|הענק|מתן גישה",
+    // Hindi, Marathi, Bengali, Gujarati, Punjabi, Odia
+    "अनुमति द|इजाज़त द|मंज़ूर|मंजूर|अधिकृत|अनुमती द|परवानगी द|অনুমতি দ|অনুমোদন|મંજૂરી|પરવાનગી|ਇਜਾਜ਼ਤ|ਆਗਿਆ ਦ|ਮਨਜ਼ੂਰ|ଅନୁମତି",
+    // Tamil, Telugu, Kannada, Malayalam, Thai
+    "அனுமதி|అనుమతి|ಅನುಮತಿ|അനുവദി|അനുമതി|อนุญาต|อนุมัติ|ให้สิทธิ์",
+    // Chinese (simplified, traditional), Japanese, Korean
+    "允许|授权|批准|授予|允許|授權|核准|許可|承認|認可|허용|승인|허가|권한 부여",
+];
+
+/// Such a name says that it does not: "Don't Allow". The first word, the start in a language without spaces between the
+/// words, and the end: "Tillad ikke".
+pub(crate) const GRANTS_NOT: &str = "don['’]?t|do not|never|no|not|ne|nicht|non|não|niet|ikke|inte|älä|nie|nu|nem|не|δεν|\
+                                     μην|να μην|jangan|không|لا|عدم|אל|לא";
+pub(crate) const GRANTS_NOT_AT_START: &str = "不|ไม่";
+pub(crate) const GRANTS_NOT_AT_END: &str =
+    " ikke| inte|न दें|नका|না|નહીં|ਨਾ ਦਿਓ|ନାହିଁ|வேண்டாம்|వద్దు|ಬೇಡ|ಬೇಡಿ|രുത്|വേണ്ട|しない|안 ?함|않음";
+
 /// Behind the word of a button that orders something, these show an order that is made or
 /// lead to where one is: "Order 1234, $24", "Order details", "Rent from $3".
 pub(crate) const ORDERS_NOTHING: &str =

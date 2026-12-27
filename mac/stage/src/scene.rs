@@ -60,8 +60,8 @@ pub struct Scene {
     pub(crate) whats_new: Option<ToTry>,
     /// The same.
     pub(crate) copied: Option<Copied>,
-    /// What goes on by itself, when it began last or found something. The same.
-    pub(crate) again: Option<Again>,
+    /// What goes on by itself and has begun, or has found something that they have not put away. The newest is the last.
+    pub(crate) again: Vec<Again>,
     pub(crate) trip: Option<Trip>,
     /// How loud the user speaks, from 0 to 1.
     pub(crate) voice: f64,
@@ -180,9 +180,20 @@ impl Scene {
         self.to_do.as_ref()?.list(now)
     }
 
-    /// What goes on by itself, while there is something to see of it.
-    pub(crate) fn again(&self, now: Instant) -> Option<&Again> {
-        self.again.as_ref().filter(|again| !again.is_gone(now))
+    /// What goes on by itself, while there is something to see of it: the newest that they have not put away, and then
+    /// the one before it.
+    pub(crate) fn again(&self, now: Instant) -> Option<Again> {
+        let at = self.again.iter().rposition(|again| !again.is_gone(now))?;
+        let covered = self.again[at + 1..].iter().filter_map(Again::gone).max();
+        Some(self.again[at].uncovered(covered))
+    }
+
+    /// This is what they see of that now.
+    pub(crate) fn tell_again(&mut self, new: Again, now: Instant) {
+        // The same words once more take the place of the first: they close them once.
+        self.again
+            .retain(|there| !there.is_gone(now) && there.words != new.words);
+        self.again.push(new);
     }
 
     /// What is small in the corner: the step that the agent is at when they have closed the
@@ -230,7 +241,7 @@ impl Scene {
         if let Some(to_do) = &mut self.to_do {
             to_do.point(on == Some(Waits::ToDo), now);
         }
-        if let Some(again) = &mut self.again {
+        for again in &mut self.again {
             again.point(on == Some(Waits::Found(again.since)), now);
         }
     }
@@ -303,7 +314,7 @@ impl Scene {
     }
 
     pub(crate) fn close_again(&mut self, now: Instant) {
-        if let Some(again) = &mut self.again {
+        if let Some(again) = self.again.iter_mut().rfind(|again| !again.is_gone(now)) {
             again.put_away(now);
         }
     }

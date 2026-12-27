@@ -372,7 +372,7 @@ mod tests {
         };
         assert_eq!(
             [600, 420, 2700].map(|now| from(now, 1).unwrap()),
-            ["15 min", "10 min", "1 h"]
+            ["15 min", "10 min", "60 min"]
         );
         assert_eq!(
             [600, 420, 60].map(|now| from(now, -1).unwrap()),

@@ -110,6 +110,8 @@ pub struct AskedFor {
     is_another_try: bool,
     /// Something was pressed to pay for it already, whatever came of that.
     is_after_a_payment: bool,
+    /// See [`AskedFor::by_itself`].
+    is_by_itself: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -223,6 +225,23 @@ impl AskedFor {
             program: Some(name.into()),
             ..AskedFor::default()
         }
+    }
+
+    /// They have asked for it once, and it comes again and again. They need not be there, or do something else by then: so
+    /// it goes as after "ask me first", and whatever asks waits for them.
+    pub fn by_itself() -> AskedFor {
+        AskedFor {
+            wants: Wants {
+                questions: Questions::First,
+                ..Wants::default()
+            },
+            is_by_itself: true,
+            ..AskedFor::default()
+        }
+    }
+
+    pub fn is_by_itself(&self) -> bool {
+        self.is_by_itself
     }
 
     /// `request`: all that the program wrote. When it wants something that costs, more waits

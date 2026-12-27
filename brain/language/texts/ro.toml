@@ -1086,6 +1086,12 @@ stop = "Opriți"
 in_vain = "M-am oprit, pentru că eșuează de fiecare dată: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "Timpul a expirat și nu s-a întâmplat: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "Nu se vede pe ecran: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Aștepta acordul dumneavoastră: {what}"
+# en: Stopped: {what}
+stopped = "M-am oprit: {what}"
 # en: See it
 see = "Vedeți"
 

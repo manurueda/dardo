@@ -1071,6 +1071,12 @@ stop = "Stop"
 in_vain = "Stoppet, fordi det mislykkes hver gang: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "Tiden er gået, og det er ikke sket: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "Kan ikke ses på skærmen: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Ventede på dit ja: {what}"
+# en: Stopped: {what}
+stopped = "Stoppet: {what}"
 # en: See it
 see = "Vis"
 

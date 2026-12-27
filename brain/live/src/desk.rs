@@ -239,6 +239,10 @@ pub trait Desk {
     /// more. The error says why they cannot, for the model.
     fn shortcut(&self, says: &str, means: Option<&str>) -> Result<(), String>;
 
+    /// They say "stop" or "cancel", in these words, and everything stops in a moment. What goes on again and again by
+    /// itself may be what they mean. `was_at_work`: the conversation was.
+    fn hears_a_stop(&self, words: &str, was_at_work: bool);
+
     /// Stop everything that works for the user. `was_at_work`: the conversation was, also when
     /// it had no line under way just then. So they see that it was stopped.
     fn stop(&self, was_at_work: bool) -> LocalBoxFuture<'_, ()>;

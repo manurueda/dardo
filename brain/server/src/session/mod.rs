@@ -413,6 +413,7 @@ impl Session {
         let is_for_an_app = is_cancel(words) && seen.is_none();
         let cancel = is_for_an_app.then(|| Instant::cancels(words, about.was_busy, &self.place));
         let is_spoken = by == By::Voice;
+        repeating::hears_a_stop(&self.place, words, about.was_busy);
         self.stop(if is_spoken { End::ByVoice } else { End::ByHand }).await;
         if let Some(cancel) = cancel.flatten() {
             self.planning.cancel(cancel, self.place.orders(words, by, came.clone()));

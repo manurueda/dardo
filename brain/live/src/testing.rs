@@ -230,6 +230,8 @@ pub struct FakeDesk {
     pub stops: Cell<usize>,
     /// The conversation was, at the last of those.
     pub was_at_work: Cell<bool>,
+    /// The words of each, and whether something of the conversation was under way.
+    pub said_stop: RefCell<Vec<(String, bool)>>,
     /// How many times somebody had to stop for the user.
     pub rooms: Cell<usize>,
     /// What they had asked for elsewhere, and stops the next time.
@@ -536,6 +538,10 @@ impl Desk for FakeDesk {
         };
         self.shortcuts.change(|own| own.push(new));
         Ok(())
+    }
+
+    fn hears_a_stop(&self, words: &str, was_at_work: bool) {
+        self.said_stop.borrow_mut().push((words.into(), was_at_work));
     }
 
     /// Like a session, it waits until whoever acts has let go.

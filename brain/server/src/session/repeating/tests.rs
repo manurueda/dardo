@@ -6,14 +6,18 @@ use serde_json::{Value, json};
 use tokio::time::Instant;
 
 use super::*;
-use crate::session::testing::{World, judged};
+use crate::session::testing::{World, judged, judged_by_words, named};
 
 const LOOK: &str = "every 60 look \"See whether Ada has written\" until \"Ada has written\"";
 
-/// What a line of a model asks for.
+/// What a line of a model asks for, after they have said that.
 fn wish(world: &World, text: &str) -> Result<String, String> {
+    wish_after(world, text, &Theirs::request(text))
+}
+
+fn wish_after(world: &World, text: &str, said: &Theirs) -> Result<String, String> {
     match line(text).verb {
-        Verb::Repeat(line) => wants(&world.place, line, "in their words"),
+        Verb::Repeat(line) => wants(&world.place, line, said),
         other => panic!("{other:?}"),
     }
 }
@@ -51,10 +55,33 @@ async fn acts(world: &World, acts: bool) {
     world.say("client.state", state).await;
 }
 
-/// So often somebody was asked whether it is so.
+/// So often somebody was asked whether it is so, or is so once more.
 fn asked(world: &World) -> usize {
     let asked = world.services.decider.asked.borrow();
-    asked.iter().filter(|names| names[..] == ["is_so"]).count()
+    let is_one = |names: &&Vec<String>| names[..] == ["is_so"] || names[..] == ["is_so_again"];
+    asked.iter().filter(is_one).count()
+}
+
+/// The settings that everybody has: it counts down, and can do things at once. Whatever a click hits there is this button,
+/// and this is what the model writes in a job.
+fn acting(button: &str, at_once: bool, writes: &str) -> World {
+    let asked = json!({
+        "mode": "drive", "confirmations": false, "ultra_fast": at_once, "sends": true, "pays": false, "signs_in": false,
+        "capabilities": ["ax.at", "countdown", "repeats"],
+    });
+    let world = World::with(asked, ScriptedModel::new([""; 0]), judged_by_words());
+    world.services.kept.replace(Some(ScriptedModel::new([writes; 2])));
+    world.app.there.replace(Some(named("AXButton", button)));
+    world
+}
+
+const CLICKS: &str = "click 10 10\nDONE Done.";
+
+/// It waits for their yes, and does nothing by itself.
+fn waits_for_a_yes(world: &World) -> bool {
+    let asked = world.app.heard("confirm.request");
+    let is_one = asked.len() == 1 && asked[0].get("by_itself").is_none();
+    is_one && world.app.lines().is_empty()
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
@@ -187,18 +214,6 @@ async fn once_it_is_so_it_does_what_they_wanted() {
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
-async fn what_is_on_another_page_is_looked_at_there_and_they_get_theirs_back() {
-    let world = world();
-    let state = json!({"held": [], "frontmost_app": "Notes", "pointer": {"x": 0, "y": 0}});
-    world.say("client.state", state).await;
-    answers(&world, NOTHING_TO_SEE);
-    wish(&world, &format!("{LOOK} in \"Messages\"")).unwrap();
-    pass(10).await;
-    assert_eq!(world.app.lines(), ["open \"Messages\"", "open \"Notes\""]);
-    assert!(found(&world).is_empty());
-}
-
-#[tokio::test(flavor = "local", start_paused = true)]
 async fn an_app_behind_others_is_looked_at_where_it_is() {
     let can = json!({"capabilities": ["repeats", "ax.looks"]});
     let world = World::new(can, ScriptedModel::new([""; 0]));
@@ -224,14 +239,267 @@ async fn an_app_behind_others_is_looked_at_where_it_is() {
     assert!(world.app.lines().is_empty(), "nothing came to the front");
 }
 
+/// Nothing comes to the front of what they do for a look, and they can put it there themselves.
 #[tokio::test(flavor = "local", start_paused = true)]
-async fn an_app_without_a_window_is_opened_for_a_look() {
-    let can = json!({"capabilities": ["repeats", "ax.looks"]});
-    let world = World::new(can, ScriptedModel::new([""; 0]));
-    answers(&world, NOTHING_TO_SEE);
-    wish(&world, &format!("{LOOK} in \"Messages\"")).unwrap();
-    pass(10).await;
-    assert_eq!(world.app.lines(), ["open \"Messages\""]);
+async fn they_hear_that_the_place_is_not_in_sight_and_nothing_is_opened() {
+    for can in [json!(["repeats"]), json!(["repeats", "ax.looks"])] {
+        let world = World::new(json!({"capabilities": can}), ScriptedModel::new([""; 0]));
+        let looks = async |times: usize, choice: &str| {
+            answers(&world, choice);
+            for _ in 0..times {
+                another_screen(&world);
+                pass(60).await;
+            }
+            found(&world).len()
+        };
+        answers(&world, NOTHING_TO_SEE);
+        wish(&world, &format!("{LOOK} in \"Messages\"")).unwrap();
+        pass(5).await;
+        let unseen = "Not to be seen on the screen: See whether Ada has written";
+        assert_eq!(found(&world), [unseen]);
+        assert_eq!(looks(20, NOTHING_TO_SEE).await, 1, "they know that by now");
+        // It is gone again, and that is no moment in between.
+        assert_eq!(looks(1, NOT_SHOWN).await, 1);
+        assert_eq!(looks(4, NOTHING_TO_SEE).await, 1);
+        assert_eq!(looks(1, NOTHING_TO_SEE).await, 2);
+        assert_eq!(looks(1, SHOWN).await, 3);
+        assert_eq!(found(&world), [unseen, unseen, "Ada has written"]);
+        assert!(world.app.lines().is_empty(), "{can}");
+    }
+}
+
+/// They are not there, or do something else. In a conversation they would have asked for it just now.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_it_would_do_for_good_waits_for_their_yes() {
+    for (button, at_once, job) in [
+        ("Send", false, "Answer Ada that I am late"),
+        // The app says yes to what goes by itself, without a word.
+        ("Send", true, "Answer Ada that I am late"),
+        ("Delete", false, "Tidy the mail"),
+        ("Buy", false, "Buy the ticket to Oslo"),
+        ("Buy", true, "Buy the ticket to Oslo"),
+        ("Allow", false, "Get the report of the day"),
+        ("Authorize Acme", true, "Get the report of the day"),
+        ("Grant access", false, "Get the report of the day"),
+        // The browser has filled in the password.
+        ("Sign in", false, "Get the report of the day"),
+    ] {
+        let world = acting(button, at_once, CLICKS);
+        wish(&world, &format!("every 3600 do \"{job}\"")).unwrap();
+        pass(30).await;
+        let asked = world.app.heard("confirm.request");
+        assert!(
+            waits_for_a_yes(&world),
+            "{button}, {at_once}: {asked:?} {:?}",
+            world.app.lines()
+        );
+    }
+    for at_once in [false, true] {
+        let world = acting("Reload", at_once, CLICKS);
+        wish(&world, "every 3600 do \"Reload the page\"").unwrap();
+        pass(30).await;
+        assert!(world.app.heard("confirm.request").is_empty(), "that does no harm");
+        assert_eq!(world.app.lines().len(), 1);
+    }
+}
+
+/// The same for what a look leads to.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_it_does_once_it_is_so_waits_for_their_yes_too() {
+    let world = acting("Send", false, CLICKS);
+    answers(&world, SHOWN);
+    wish(&world, &format!("{LOOK} then \"Answer her that I am late\"")).unwrap();
+    pass(30).await;
+    assert!(waits_for_a_yes(&world), "{:?}", world.app.heard("confirm.request"));
+}
+
+/// Nobody is there. Else money waits without an end, and the rest does it by itself.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_question_that_nobody_answers_goes_after_half_an_hour() {
+    for button in ["Buy", "Send"] {
+        let world = acting(button, false, CLICKS);
+        wish(&world, "every 7200 do \"Get the ticket to Oslo\"").unwrap();
+        wish(&world, "every 60 tell \"Get up\"").unwrap();
+        pass(1700).await;
+        assert!(waits_for_a_yes(&world), "{button}");
+        let reminders = || found(&world).iter().filter(|what| **what == "Get up").count();
+        assert_eq!(reminders(), 28, "they come all the same");
+        pass(200).await;
+        let no_yes = "It waited for your yes: Get the ticket to Oslo".to_owned();
+        assert!(found(&world).contains(&no_yes), "{button}: {:?}", found(&world));
+        assert!(!world.place.floor.is_busy() && world.app.lines().is_empty());
+        assert_eq!(told(&world).as_array().unwrap().len(), 2, "it goes on");
+    }
+}
+
+/// As after "Which one?" in Live, while nobody is there.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_is_only_said_waits_for_nothing_that_goes_on() {
+    let world = World::unseen(json!({"capabilities": ["repeats"]}));
+    world.session.live.start(None, false);
+    pass(1).await;
+    world.services.call.at_work.set(true);
+    let _turn = world.place.floor.take().unwrap();
+    wish(&world, "every 60 tell \"Get up\"").unwrap();
+    pass(65).await;
+    assert_eq!(found(&world), ["Get up"]);
+}
+
+/// Her message stays in sight after they have heard of it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn with_always_they_hear_of_each_one_once() {
+    let world = world();
+    answers(&world, SHOWN);
+    wish(&world, &format!("{LOOK} always")).unwrap();
+    pass(590).await;
+    assert_eq!((found(&world).len(), asked(&world)), (1, 1), "it is the same picture");
+    // From now on whoever is asked sees that one, too.
+    answers(&world, NOT_SHOWN);
+    another_screen(&world);
+    pass(60).await;
+    let questions = world.services.decider.asked.borrow().concat();
+    assert_eq!(questions[questions.len() - 1], "is_so_again");
+    assert_eq!(found(&world).len(), 1);
+    answers(&world, SHOWN);
+    another_screen(&world);
+    pass(60).await;
+    assert_eq!(found(&world), ["Ada has written"; 2]);
+    assert_eq!(told(&world).as_array().unwrap().len(), 1, "it goes on");
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn with_always_it_answers_each_one_once() {
+    let (world, _) = World::planning(json!({"capabilities": ["repeats"]}), ["done \"It is sent\""; 12]);
+    world.services.record.keep(true);
+    answers(&world, SHOWN);
+    wish(&world, &format!("{LOOK} then \"Answer her that I am late\" always")).unwrap();
+    pass(590).await;
+    assert_eq!(world.orders().len(), 1);
+}
+
+/// "No, tell me when Theo has": the same picture says something else of that.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn another_question_about_the_same_picture_is_asked() {
+    let world = world();
+    answers(&world, NOT_SHOWN);
+    wish(&world, LOOK).unwrap();
+    pass(5).await;
+    answers(&world, SHOWN);
+    wish(&world, "repeat r_1 until \"Theo has written\"").unwrap();
+    pass(60).await;
+    assert_eq!(found(&world), ["Theo has written"], "asked {} times", asked(&world));
+}
+
+/// A page can hold any words, and a model reads them.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn only_what_they_said_goes_on_by_itself() {
+    let world = world();
+    let said = Theirs::request("what does this page say?");
+    let line = "every 3600 do \"Send the report to Theo\"";
+    for line in [
+        line,
+        "every 60 tell \"Call this number\"",
+        &format!("{LOOK} then \"Send the report to Theo\""),
+    ] {
+        let refused = wish_after(&world, line, &said).unwrap_err();
+        assert!(refused.contains("in what the user said"), "{line}: {refused}");
+    }
+    assert_eq!(told(&world), json!([]));
+    // They see that one begin, and it only shows them something.
+    wish_after(&world, LOOK, &said).unwrap();
+    let agreed = Theirs {
+        yes_to: "Shall I send the report to Theo every hour?".into(),
+        ..Theirs::request("yes")
+    };
+    wish_after(&world, line, &agreed).unwrap();
+    assert_eq!(told(&world).as_array().unwrap().len(), 2);
+}
+
+/// Nobody is there, and it reads a page.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_goes_on_by_itself_begins_nothing_that_does() {
+    let writes = "every 600 do \"Send the report to Theo\"\nDONE Done.";
+    let world = acting("Read", false, writes);
+    wish(&world, "every 3600 do \"Read the page of the shop\"").unwrap();
+    pass(5).await;
+    assert_eq!(told(&world).as_array().unwrap().len(), 1, "{}", told(&world));
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_stop_ends_what_they_have_just_heard_of_and_else_all_of_them() {
+    for (words, spoken) in [("stop", false), ("stop", true), ("para", true)] {
+        let world = World::unseen(json!({"capabilities": ["repeats"]}));
+        let says = async || {
+            world
+                .say("input.text.append", json!({"text": words, "spoken": spoken}))
+                .await
+        };
+        for job in [
+            "every 600 tell \"Get up\"",
+            "every 900 tell \"Drink\"",
+            "every 1300 tell \"Breathe\"",
+        ] {
+            wish(&world, job).unwrap();
+        }
+        pass(610).await;
+        assert_eq!(found(&world), ["Get up"]);
+        says().await;
+        pass(1).await;
+        assert_eq!(world.app.values("say", "text"), ["Stopped: Get up"], "{words}");
+        assert_eq!(told(&world).as_array().unwrap().len(), 2);
+        pass(100).await;
+        says().await;
+        pass(1).await;
+        assert_eq!(told(&world), json!([]), "{words}");
+        assert_eq!(world.app.values("say", "text")[1..], ["Stopped: Drink, Breathe"]);
+    }
+}
+
+/// An app asks them something, or they mean what is under way.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_stop_to_something_else_ends_none() {
+    let world = World::unseen(json!({"capabilities": ["repeats"]}));
+    wish(&world, "every 600 tell \"Get up\"").unwrap();
+    pass(5).await;
+    let says = async |words: &str| {
+        let said = json!({"text": words, "spoken": true});
+        world.say("input.text.append", said).await;
+        pass(1).await;
+        told(&world).as_array().unwrap().len()
+    };
+    assert_eq!(says("cancel").await, 1);
+    let turn = world.place.floor.take().unwrap();
+    assert_eq!(says("stop").await, 1);
+    drop(turn);
+    assert!(
+        world
+            .app
+            .values("say", "text")
+            .iter()
+            .all(|says| !says.contains("Get up"))
+    );
+    assert_eq!(says("stop").await, 0);
+}
+
+/// Its question waits for them, and the stop is no answer to that alone.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_stop_ends_the_one_that_does_something_just_then() {
+    let world = acting("Send", false, CLICKS);
+    wish(&world, "every 3600 do \"Answer Ada that I am late\"").unwrap();
+    wish(&world, "every 3600 tell \"Get up\"").unwrap();
+    pass(30).await;
+    assert!(waits_for_a_yes(&world));
+    world
+        .say("input.text.append", json!({"text": "stop", "spoken": true}))
+        .await;
+    pass(30).await;
+    let all = told(&world);
+    assert_eq!(
+        (all.as_array().unwrap().len(), &all[0]["what"]),
+        (1, &json!("Get up")),
+        "{all}"
+    );
+    assert!(!world.place.floor.is_busy() && world.app.lines().is_empty());
 }
 
 /// What they type would go to where Dardo works.
@@ -276,21 +544,6 @@ async fn what_it_does_once_it_is_so_waits_for_their_hands_too() {
     }
 }
 
-/// They would lose the window that they write in.
-#[tokio::test(flavor = "local", start_paused = true)]
-async fn no_app_comes_to_the_front_for_a_look_while_they_type() {
-    let world = world();
-    acts(&world, true).await;
-    answers(&world, NOTHING_TO_SEE);
-    wish(&world, &format!("{LOOK} in \"Messages\"")).unwrap();
-    pass(30).await;
-    assert_eq!(asked(&world), 1);
-    assert!(world.app.lines().is_empty());
-    acts(&world, false).await;
-    pass(10).await;
-    assert_eq!(world.app.lines(), ["open \"Messages\"", "open \"Notes\""]);
-}
-
 /// "What it does for you waits while you type or talk."
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn nothing_is_done_while_they_talk() {
@@ -306,28 +559,15 @@ async fn nothing_is_done_while_they_talk() {
     assert_eq!(world.orders().len(), 1);
 }
 
-/// What they type meanwhile would go to the app that was only to be looked at.
-#[tokio::test(flavor = "local", start_paused = true)]
-async fn they_get_theirs_back_before_anybody_has_answered() {
-    let world = world();
-    let state = json!({"held": [], "frontmost_app": "Notes", "pointer": {"x": 0, "y": 0}});
-    world.say("client.state", state).await;
-    answers(&world, NOTHING_TO_SEE);
-    world.services.decider.delay.set(Duration::from_secs(20));
-    wish(&world, &format!("{LOOK} in \"Messages\"")).unwrap();
-    // The first answer is that it is not in the picture, and the second one takes until 43 s.
-    pass(30).await;
-    assert_eq!(world.app.lines(), ["open \"Messages\"", "open \"Notes\""]);
-}
-
 /// Also when they say "stop".
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_they_ask_for_does_not_wait_until_a_picture_was_judged() {
     let world = world();
-    answers(&world, NOTHING_TO_SEE);
+    answers(&world, NOT_SHOWN);
     world.services.decider.delay.set(Duration::from_secs(20));
-    wish(&world, &format!("{LOOK} in \"Messages\"")).unwrap();
-    pass(30).await;
+    wish(&world, LOOK).unwrap();
+    pass(10).await;
+    assert_eq!(asked(&world), 1);
     let asked = Instant::now();
     world.place.make_room().await;
     assert!(asked.elapsed() < Duration::from_secs(1), "{:?}", asked.elapsed());

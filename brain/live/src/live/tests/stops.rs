@@ -214,6 +214,49 @@ async fn a_cancel_may_be_for_the_work_alone() {
     }
 }
 
+/// What is done again and again waits for as long as something goes on, and a stop much later may be meant for that.
+#[tokio::test(start_paused = true)]
+async fn a_question_that_nobody_answers_is_no_work_after_a_while() {
+    for (waits, is_at_work) in [(50, true), (70, false), (3600, false)] {
+        LocalSet::new()
+            .run_until(async {
+                let said = ok(&["look for the invoice", "stop"]);
+                let call = Call::start(said, ["DONE Here it is. Shall I open it?"]).await;
+                call.say().await;
+                assert_eq!(call.model.turns(), 1);
+                sleep(Duration::from_secs(waits)).await;
+                assert_eq!(call.live.is_at_work(), is_at_work, "after {waits} s");
+                call.say().await;
+                let said_stop = call.world.desk.said_stop.take();
+                assert_eq!(said_stop, [("stop".into(), is_at_work)], "after {waits} s");
+            })
+            .await;
+    }
+}
+
+/// The desk hears it before anything is broken off, and hears of none that the model writes.
+#[tokio::test(start_paused = true)]
+async fn the_desk_hears_each_stop_that_they_say_and_whether_something_was_under_way() {
+    for (said, reply, heard) in [
+        (vec!["go on with it", "stop"], PRESS, vec![("stop", true)]),
+        (vec!["cancel"], PRESS, vec![("cancel", false)]),
+        (vec!["go on with it", "never mind that"], "stop", vec![]),
+    ] {
+        LocalSet::new()
+            .run_until(async {
+                let call = Call::start(ok(&said), [reply, reply]).await;
+                call.world.desk.takes.set(Duration::from_secs(9));
+                for _ in &said {
+                    call.say().await;
+                }
+                let words = call.world.desk.said_stop.take();
+                let words: Vec<(&str, bool)> = words.iter().map(|(words, was)| (&**words, *was)).collect();
+                assert_eq!(words, heard, "{said:?}");
+            })
+            .await;
+    }
+}
+
 /// It is an answer to that line, whoever wrote it.
 #[tokio::test(start_paused = true)]
 async fn a_line_that_waits_for_them_gets_a_cancel_alone() {

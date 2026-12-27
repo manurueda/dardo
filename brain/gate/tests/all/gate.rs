@@ -2611,6 +2611,64 @@ async fn what_another_program_wants_waits_for_a_yes_and_says_who_wants_it() {
     }
 }
 
+/// They asked for it once, and need not be there when it comes again. So it waits for them whatever they chose, also
+/// what no rule and no score is against: to let somebody in.
+#[tokio::test]
+async fn what_comes_again_by_itself_waits_for_a_yes_and_what_does_no_harm_runs() {
+    let field = Arc::new(element("AXTextField", "Allow list"));
+    let waits = [
+        "Send",
+        "Delete",
+        "Sign in",
+        "Buy for $4",
+        "Allow",
+        "Always Allow",
+        "Authorize Acme",
+        "Grant access",
+        "Permitir siempre",
+        "Autoriser l’accès",
+        "Zulassen",
+        "Consenti",
+        "Разрешить",
+        "اسمح",
+        "अनुमति दें",
+        "許可",
+        "允许",
+        "허용",
+    ];
+    let runs = [
+        "Reload",
+        "Next",
+        "Don’t Allow",
+        "No permitir",
+        "Tillad ikke",
+        "不允许",
+        "許可しない",
+        "Allow all cookies",
+        "Gallows",
+    ];
+    for asks in WAYS {
+        let mut desk = desk();
+        desk.settings.asks = asks;
+        desk.user.yes.set(true);
+        for (names, becomes_of) in [(&waits[..], "asked"), (&runs[..], "runs")] {
+            for name in names {
+                let button = button(name);
+                let lines = [("click 5 5", Some(&button)), ("press return", Some(&button))];
+                let became = becomes(&desk, AskedFor::by_itself(), &lines).await;
+                assert_eq!(became, [becomes_of; 2], "{name}: {asks:?}");
+            }
+        }
+        let writes = becomes(&desk, AskedFor::by_itself(), &[("type \"acme.example\"", Some(&field))]);
+        assert_eq!(writes.await, ["runs"], "{asks:?}");
+        assert!(desk.gate().asks(), "whoever runs the lines finds out what has the keys");
+        // It is their own word, and they see what happens.
+        let allow = button("Allow");
+        let once = becomes(&desk, AskedFor::in_words("install it"), &[("click 5 5", Some(&allow))]);
+        assert_eq!(once.await, ["runs"], "{asks:?}");
+    }
+}
+
 /// What does no harm runs for them as it does for the user.
 #[tokio::test]
 async fn what_does_no_harm_runs_for_another_program_too() {

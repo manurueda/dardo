@@ -1071,6 +1071,12 @@ stop = "Arrêter"
 in_vain = "Arrêté, car ça échoue à chaque fois : {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "Le temps est écoulé et ce n’est pas arrivé : {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "Ça ne se voit pas à l’écran : {what}"
+# en: It waited for your yes: {what}
+no_yes = "Attendait votre oui : {what}"
+# en: Stopped: {what}
+stopped = "Arrêté : {what}"
 # en: See it
 see = "Voir"
 

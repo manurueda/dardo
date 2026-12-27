@@ -180,7 +180,8 @@ An app that shows what is done again and again says `repeats` in its `capabiliti
 It hears of all of them in `repeats.now`, each with the time of its next turn: count
 down to that by yourself. While a turn goes on it is `busy`. Once what one looks for
 is so, or one has something to say, `repeat.found` comes: show it until the user has
-seen it. What they change with the mouse goes back in `repeat.change`.
+seen it, and with `again` only for a while, since it says so anew the next time. What
+they change with the mouse goes back in `repeat.change`.
 
 An app that can show another app by itself, also behind the windows of others, says
 `ax.looks`. A look at that app then takes nothing away from what the user is at: the

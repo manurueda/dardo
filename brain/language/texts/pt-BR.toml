@@ -1088,6 +1088,12 @@ stop = "Parar"
 in_vain = "Parei, porque falha toda vez: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "O tempo acabou e não aconteceu: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "Não aparece na tela: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Esperava o seu sim: {what}"
+# en: Stopped: {what}
+stopped = "Parei: {what}"
 # en: See it
 see = "Ver"
 

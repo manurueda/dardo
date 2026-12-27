@@ -1089,6 +1089,12 @@ stop = "עצירה"
 in_vain = "הופסק, כי זה נכשל בכל פעם: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "הזמן נגמר וזה לא קרה: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "לא רואים את זה על המסך: {what}"
+# en: It waited for your yes: {what}
+no_yes = "זה חיכה לאישור שלך: {what}"
+# en: Stopped: {what}
+stopped = "הופסק: {what}"
 # en: See it
 see = "הצגה"
 

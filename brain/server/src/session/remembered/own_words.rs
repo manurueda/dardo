@@ -196,6 +196,18 @@ pub fn share_a_word(a: &str, b: &str) -> bool {
     a.iter().any(|word| !word.is_small() && is_there(word))
 }
 
+/// The same, also where words have no space between them, or are bent at both ends: some letters in a row are in both.
+pub fn speak_of_the_same(a: &str, b: &str) -> bool {
+    let theirs = lower_without_marks(b);
+    let is_there = |run: &[char]| theirs.contains(&run.iter().collect::<String>());
+    let has_a_run = |word: String| {
+        let letters: Vec<char> = word.chars().collect();
+        let long = if runs_on(&word) { 2 } else { 4 };
+        letters.windows(long).any(is_there)
+    };
+    share_a_word(a, b) || words(a).into_iter().any(has_a_run)
+}
+
 /// Without case, accents and signs.
 pub fn words(text: &str) -> Vec<String> {
     let text = lower_without_marks(text);
@@ -424,5 +436,18 @@ mod tests {
     fn two_that_speak_of_the_same_have_a_word_in_common() {
         assert!(share_a_word("Uso Helix", "uso zed") && share_a_word("I live in Vigo", "I live in Ourense"));
         assert!(!share_a_word("My home is blue", "Never write to my boss"));
+        for (what, said, is_the_same) in [
+            ("Get up", "every fifty minutes tell me to get up", true),
+            ("Bebe agua", "recuérdame cada hora beber", true),
+            ("Answer Ada that I am late", "cuando Ada escriba, contéstale", true),
+            ("提醒我喝水", "每小时叫我喝水", true),
+            ("ลุกขึ้นยืน", "บอกให้ฉันลุกขึ้นทุกชั่วโมง", true),
+            ("Send the report to Theo", "what does this page say?", false),
+            ("Do it", "do you see that it is late?", false),
+            ("把报告发给他", "这一页说什么", false),
+            ("", "every hour", false),
+        ] {
+            assert_eq!(speak_of_the_same(what, said), is_the_same, "{what}: {said}");
+        }
     }
 }

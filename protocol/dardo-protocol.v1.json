@@ -759,10 +759,10 @@
     },
     "RepeatFound": {
       "x-events": ["repeat.found"], "x-direction": "brain-to-client",
-      "description": "Only sent to clients whose session.create capabilities include repeats: what it looked for is so, or what it was to tell the user. Show it until they have seen it. app: where they can see it.",
+      "description": "Only sent to clients whose session.create capabilities include repeats: what it looked for is so, what it was to tell the user, or why it goes on no more. Show it until they have seen it. app: where they can see it. again: it goes on and says so anew the next time, so that it need not wait for them.",
       "type": "object", "required": ["id", "what"], "additionalProperties": false,
-      "properties": {"id": {"type": "string"}, "what": {"type": "string"}, "app": {"type": "string"}},
-      "examples": [{"id": "r_1", "what": "Ada has written", "app": "Messages"}, {"id": "r_2", "what": "Get up and walk a little"}]
+      "properties": {"id": {"type": "string"}, "what": {"type": "string"}, "app": {"type": "string"}, "again": {"type": "boolean"}},
+      "examples": [{"id": "r_1", "what": "Ada has written", "app": "Messages"}, {"id": "r_2", "what": "Get up and walk a little", "again": true}]
     },
     "RepeatChange": {
       "x-events": ["repeat.change"], "x-direction": "client-to-brain",

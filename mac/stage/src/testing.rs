@@ -208,10 +208,8 @@ impl Scene {
             copied: (self.copied.as_ref())
                 .filter(|copied| !copied.life.is_gone(now))
                 .map(|copied| copied.picture.to_vec()),
-            begins: (self.again(now).filter(|again| !again.is_found))
-                .map(|begins| (begins.words.clone(), begins.app.clone())),
-            found: (self.again(now).filter(|again| again.is_found))
-                .map(|found| (found.words.clone(), found.app.clone())),
+            begins: (self.again(now).filter(|again| !again.is_found)).map(|begins| (begins.words, begins.app)),
+            found: (self.again(now).filter(|again| again.is_found)).map(|found| (found.words, found.app)),
             goes_on_at: self.again(now).and_then(|again| again.ring),
             drawings: self.marks.iter().filter(|mark| !mark.life.is_gone(now)).count(),
             failed: (self.card(now).filter(|mark| mark.drawing.shape == Shape::Failure))
@@ -414,7 +412,7 @@ impl Shot {
             let to_do = self.list(canvas, scene.to_do(now), words, whole, place, now);
             stands(&mut taken, to_do.as_ref().map(|(area, _)| *area));
             let again = scene.again(now);
-            let again = again.map(|again| self.again(canvas, again, words, &taken, now));
+            let again = again.map(|again| self.again(canvas, &again, words, &taken, now));
             let again_area = again.as_ref().map(|(area, _)| *area);
             stands(&mut taken, again_area);
             let card = self.card(canvas, scene, &taken, now);

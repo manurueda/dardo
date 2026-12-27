@@ -89,12 +89,9 @@ impl Announcer {
         let is_new = before.is_some() && before != self.mood;
         let is_soon = now < self.calm(now);
         // What was found the app reads aloud itself, and it is not said once more when they turn that off.
-        if let Some(found) = scene
-            .again
-            .as_ref()
-            .filter(|again| again.is_found && scene.choices.speaks)
-        {
-            self.again = Some(found.since);
+        let found = scene.again.iter().rfind(|again| again.is_found);
+        if let Some(found) = found.filter(|_| scene.choices.speaks) {
+            self.again = self.again.max(Some(found.since));
         }
         let words = match wants {
             Some((_, words)) if is_urgent => words,
@@ -172,10 +169,10 @@ impl Announcer {
         offline.filter(|state| self.offline != Some(state.since))
     }
 
-    /// What goes on by itself, when it has begun or found something and that has not been said. Also when it is gone by
-    /// now: it may have waited for an answer.
+    /// The first that goes on by itself, and has begun or found something that has not been said. Also when it is gone
+    /// by now: it may have waited for an answer.
     fn unheard<'a>(&self, scene: &'a Scene) -> Option<&'a Again> {
-        scene.again.as_ref().filter(|again| self.again != Some(again.since))
+        scene.again.iter().find(|again| self.again < Some(again.since))
     }
 
     /// The first list with something that has not been said, and where it is. Of a long
@@ -691,10 +688,14 @@ mod tests {
 
         world.stage.label(Label::Working, world.at(9000));
         assert_eq!(world.said(9000), calmly("Dardo: Working"));
-        world.stage.found("Ada has written", Some("Messages"), world.at(9100));
-        assert_eq!(world.said(9100), None, "too soon after the last one");
-        assert_eq!(world.next(9100), Some(world.at(10_500)), "it does not get lost");
+        world
+            .stage
+            .found("Ada has written", Some("Messages"), false, world.at(9100));
+        world.stage.found("Grace has written", None, true, world.at(9200));
+        assert_eq!(world.said(9200), None, "too soon after the last one");
+        assert_eq!(world.next(9200), Some(world.at(10_500)), "none of them gets lost");
         assert_eq!(world.said(10_500), calmly("Ada has written"));
+        assert_eq!(world.said(12_000), calmly("Grace has written"));
         assert_eq!((world.said(40_000), world.next(40_000)), (None, None), "once");
 
         for speaks in [true, false] {
@@ -703,7 +704,7 @@ mod tests {
                 ..Choices::default()
             });
             if speaks {
-                world.stage.found("Theo has written", None, world.at(50_000));
+                world.stage.found("Theo has written", None, true, world.at(50_000));
             }
             assert_eq!(
                 (world.said(50_000), world.next(50_000)),

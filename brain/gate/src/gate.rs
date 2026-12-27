@@ -409,7 +409,8 @@ impl Gate {
     pub fn asks(&self) -> bool {
         let asked = self.user.asked_for();
         let hears_of_messages = !self.settings.may.sends || asked.has_a_list();
-        let always_hears = hears_of_messages || asked.may_cost() || asked.program().is_some();
+        let hears_of_all = asked.asks_first() || asked.program().is_some();
+        let always_hears = hears_of_messages || hears_of_all || asked.may_cost();
         self.way(&asked) != Asks::Never || always_hears
     }
 

@@ -781,6 +781,13 @@ see = "See it"
 # second one what they waited for ("Ada has written").
 in_vain = "Stopped, because it fails each time: {what}"
 not_so = "Time is up, and it has not happened: {what}"
+# It goes on, and they should hear: the page or the app is not there where they would see what it waits for. "what" is what it
+# does each time.
+not_there = "Not to be seen on the screen: {what}"
+# Nobody was there to say yes to something that it had to ask, so it was not done this time. "what" is what it was to do.
+no_yes = "It waited for your yes: {what}"
+# They said "stop", and that is what goes on no more: one or more of them, with a comma between.
+stopped = "Stopped: {what}"
 
 # What Dardo says before it does something, in one plain sentence, as somebody says it who is about to do it. Often it
 # only counts down to it, and this is all that they read. Where it has to wait for their yes, "asked" makes a question

@@ -1071,6 +1071,12 @@ stop = "നിർത്തുക"
 in_vain = "നിർത്തി, കാരണം ഓരോ തവണയും പരാജയപ്പെടുന്നു: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "സമയം കഴിഞ്ഞു, അത് സംഭവിച്ചില്ല: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "ഇത് സ്ക്രീനിൽ കാണുന്നില്ല: {what}"
+# en: It waited for your yes: {what}
+no_yes = "ഇത് നിങ്ങളുടെ സമ്മതത്തിനായി കാത്തിരുന്നു: {what}"
+# en: Stopped: {what}
+stopped = "നിർത്തി: {what}"
 # en: See it
 see = "കാണുക"
 

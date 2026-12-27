@@ -71,7 +71,7 @@ mod tests {
     fn wish(line: &str) -> Wish {
         match Grammar::default().read(line) {
             Some(Ok(line)) => match line.verb {
-                Verb::Repeat(Repeating::Begins(every)) => Wish::of(every, "in their words", |_, _| NOW),
+                Verb::Repeat(Repeating::Begins(every)) => Wish::of(every, |_, _| NOW),
                 other => panic!("{other:?}"),
             },
             other => panic!("{other:?}"),

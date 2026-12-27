@@ -1072,6 +1072,12 @@ stop = "ನಿಲ್ಲಿಸಿ"
 in_vain = "ನಿಲ್ಲಿಸಲಾಗಿದೆ, ಏಕೆಂದರೆ ಪ್ರತಿ ಬಾರಿಯೂ ವಿಫಲವಾಗುತ್ತಿದೆ: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "ಸಮಯ ಮುಗಿದಿದೆ, ಅದು ಆಗಲಿಲ್ಲ: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "ಇದು ಸ್ಕ್ರೀನ್ ಮೇಲೆ ಕಾಣುತ್ತಿಲ್ಲ: {what}"
+# en: It waited for your yes: {what}
+no_yes = "ಇದು ನಿಮ್ಮ ಒಪ್ಪಿಗೆಗಾಗಿ ಕಾಯುತ್ತಿತ್ತು: {what}"
+# en: Stopped: {what}
+stopped = "ನಿಲ್ಲಿಸಲಾಗಿದೆ: {what}"
 # en: See it
 see = "ನೋಡಿ"
 

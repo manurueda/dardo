@@ -322,7 +322,7 @@ impl Mind {
                 Answer::Failed(problem)
             }
         };
-        self.history.asks = matches!(answer, Answer::Asked(_));
+        self.history.asks = matches!(answer, Answer::Asked(_)).then(Instant::now);
         if let Answer::Given(words) = &answer {
             self.done = Some(format!("{asked} {words}"));
         }
@@ -715,7 +715,7 @@ impl Mind {
         self.tools.let_go();
         self.tools.stops_the_list();
         self.done = None;
-        (self.history.asks, self.history.waits) = (false, false);
+        (self.history.asks, self.history.waits) = (None, false);
     }
 
     /// Whether a line was under way when the work was dropped.

@@ -4,7 +4,7 @@
 //! There is no clock and no file in here. The time comes in, in seconds since 1970, and so does what came of a turn.
 
 use std::fmt::{self, Display, Formatter};
-use std::mem;
+use std::{iter, mem};
 
 use dardo_lines::quote;
 use dardo_lines::repeating::{Change, Every, Until};
@@ -20,10 +20,13 @@ pub const MOST: usize = 10;
 /// Between the end of a turn and the next one of the same the user has so long for themselves, or half of the time
 /// between two of them when that is less.
 const REST: f64 = 10.0;
-/// After so many turns in a row that came to nothing it ends by itself.
+/// After so many turns in a row that came to nothing it ends by itself. After so many looks that did not show the place
+/// where it would be seen, they hear of that.
 const IN_VAIN: u32 = 5;
-/// So late something can still be said.
+/// So late something can still be said that comes again.
 const LATE: f64 = 60.0;
+/// Whoever says "stop" within so many seconds means what has just come.
+const JUST: f64 = 60.0;
 
 /// What the user asked for.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
@@ -33,8 +36,6 @@ pub struct Wish {
     /// The same in a word or two: "Looking".
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub short: Option<String>,
-    /// What they said when they asked for it: a turn may do what they have asked for, and nothing else.
-    pub said: String,
     pub kind: RepeatKind,
     /// In seconds.
     pub every: u32,
@@ -60,6 +61,8 @@ pub struct Repeat {
     pub id: String,
     #[serde(flatten)]
     pub wish: Wish,
+    /// When they asked for it.
+    pub asked: f64,
     /// When its last turn began, or when they asked for it.
     since: f64,
     next: f64,
@@ -69,6 +72,9 @@ pub struct Repeat {
     /// So many turns in a row came to nothing.
     #[serde(default)]
     in_vain: u32,
+    /// So many looks in a row did not show the place where it would be seen.
+    #[serde(default)]
+    unseen: u32,
 }
 
 /// What came of a turn.
@@ -76,9 +82,11 @@ pub struct Repeat {
 pub enum Came {
     /// It looked, and it is not so. What stands there now, when that is short and new.
     NotYet(Option<String>),
+    /// The place where it would be seen was not there.
+    Unseen,
     /// What it looks for is so.
     IsSo,
-    /// It was done, or said.
+    /// It was done.
     Done,
     /// The user stopped this one turn. The next one comes at its time.
     Stopped,
@@ -114,15 +122,18 @@ pub struct Repeats {
     turn: Option<String>,
     /// The number of the newest. It is given only once, or an app would take one for another.
     newest: u64,
+    /// One does something for them just now, in its turn or because what it looked for is so.
+    acting: Option<String>,
+    /// What they saw or heard of last, and when: one began, was done, has found something or ended, or said something.
+    last: Option<(String, f64)>,
 }
 
 impl Wish {
     /// What a line of a model asks for. `clock`: when it is that time next, in seconds since 1970.
-    pub fn of(line: Every, said: &str, clock: impl FnOnce(u8, u8) -> f64) -> Wish {
+    pub fn of(line: Every, clock: impl FnOnce(u8, u8) -> f64) -> Wish {
         Wish {
             what: line.what,
             short: line.short,
-            said: said.into(),
             kind: line.kind,
             every: line.seconds,
             is: line.is,
@@ -131,6 +142,13 @@ impl Wish {
             until: line.until.map(|until| ends(until, clock)),
             app: line.app,
         }
+    }
+
+    /// All that it says of itself, in their language.
+    pub fn words(&self) -> String {
+        let more = [&self.is, &self.then].into_iter().flatten();
+        let all: Vec<&str> = iter::once(&self.what).chain(more).map(String::as_str).collect();
+        all.join("\n")
     }
 
     /// When it ends by itself, for the user.
@@ -190,6 +208,15 @@ impl Repeat {
         }
     }
 
+    fn speaks(&self) -> bool {
+        self.wish.kind == RepeatKind::Tells
+    }
+
+    /// Something is to be said now.
+    fn has_to_speak(&self, now: f64) -> bool {
+        self.speaks() && self.due_at(now) <= now
+    }
+
     /// One turn more has been. Whether that was the last that they wanted.
     fn counts(&mut self) -> bool {
         let Some(RepeatUntil::Times(left)) = &mut self.wish.until else {
@@ -240,6 +267,8 @@ impl Repeats {
             RepeatKind::Tells => now + f64::from(wish.every),
             RepeatKind::Looks | RepeatKind::Does => now,
         };
+        // They have just asked for it: when the first look does not show the place, they are there to hear it.
+        let unseen = IN_VAIN - 1;
         let at = known.unwrap_or(self.all.len());
         let id = match self.all.get(at) {
             Some(known) => known.id.clone(),
@@ -248,19 +277,23 @@ impl Repeats {
                 format!("r_{}", self.newest)
             }
         };
+        self.last = Some((id.clone(), now));
         let one = Repeat {
             id,
             wish,
+            asked: now,
             since: now,
             next,
             seen: None,
             in_vain: 0,
+            unseen,
         };
         self.all.splice(at..(at + 1).min(self.all.len()), [one]);
         Ok(&self.all[at])
     }
 
-    /// Whose turn it is: of those that are due, the one that has waited longest. Nobody's while one goes on.
+    /// Whose turn it is: of those that are due, the one that has waited longest. Nobody's while one goes on. What is only
+    /// said takes no turn: see [`Repeats::says`].
     pub fn due(&self, now: f64) -> Option<&Repeat> {
         self.due_of(now, |_| true)
     }
@@ -270,7 +303,7 @@ impl Repeats {
         let due = self
             .all
             .iter()
-            .filter(|one| self.turn.is_none() && one.due_at(now) <= now && can(one));
+            .filter(|one| !one.speaks() && self.turn.is_none() && one.due_at(now) <= now && can(one));
         due.min_by(|a, b| a.next.total_cmp(&b.next))
     }
 
@@ -279,7 +312,7 @@ impl Repeats {
         let turns = self
             .all
             .iter()
-            .filter(|_| self.turn.is_none())
+            .filter(|one| !one.speaks() && self.turn.is_none())
             .map(|one| one.due_at(now));
         let ends = self
             .all
@@ -287,6 +320,32 @@ impl Repeats {
             .filter(|one| !self.is_at_it(one))
             .filter_map(Repeat::ends_at);
         turns.chain(ends).min_by(f64::total_cmp)
+    }
+
+    /// What is to be said now. Nothing has to be done for that, so it waits for no other. True: it comes again. What comes
+    /// again is not made up for once its time has gone by, as in a night: nobody wants to hear all at once in the morning
+    /// that they have sat for too long. What comes once is.
+    pub fn says(&mut self, now: f64) -> Vec<(Repeat, bool)> {
+        let (mut said, mut over) = (vec![], vec![]);
+        for one in self.all.iter_mut().filter(|one| one.has_to_speak(now)) {
+            let is_late = one.next + LATE < now;
+            (one.since, one.next) = (now, now + one.every());
+            if is_late && !matches!(one.wish.until, Some(RepeatUntil::Times(1))) {
+                continue;
+            }
+            let is_last = one.counts();
+            self.last = Some((one.id.clone(), now));
+            said.push((one.clone(), !is_last));
+            over.extend(is_last.then(|| one.id.clone()));
+        }
+        self.all.retain(|one| !over.contains(&one.id));
+        said
+    }
+
+    /// When there is something to be said the next time.
+    pub fn speaks(&self, now: f64) -> Option<f64> {
+        let speak = self.all.iter().filter(|one| one.speaks());
+        speak.map(|one| one.due_at(now)).min_by(f64::total_cmp)
     }
 
     /// Its turn begins. `None`: they have stopped it.
@@ -307,19 +366,34 @@ impl Repeats {
         one.in_vain = match came {
             Came::Nothing => one.in_vain + 1,
             Came::Stopped => one.in_vain,
-            Came::NotYet(_) | Came::IsSo | Came::Done => 0,
+            Came::NotYet(_) | Came::Unseen | Came::IsSo | Came::Done => 0,
+        };
+        one.unseen = match came {
+            Came::Unseen => one.unseen.saturating_add(1),
+            Came::NotYet(_) | Came::IsSo => 0,
+            Came::Done | Came::Stopped | Came::Nothing => one.unseen,
         };
         let over = match came {
             Came::Nothing => (one.in_vain >= IN_VAIN).then_some(Over::InVain),
             Came::Stopped => None,
             Came::IsSo if !one.wish.always => Some(Over::IsSo),
+            Came::Unseen => one.counts().then_some(Over::Enough),
             Came::NotYet(seen) => {
                 one.seen = seen.or(one.seen.take());
                 one.counts().then_some(Over::Enough)
             }
             Came::IsSo | Came::Done => one.counts().then_some(Over::Enough),
-        }?;
-        Some((self.all.remove(at), over))
+        };
+        if over.is_some() || matches!(came, Came::IsSo | Came::Done) {
+            self.last = Some((id.into(), now));
+        }
+        over.map(|over| (self.all.remove(at), over))
+    }
+
+    /// Its last look did not show the place where it would be seen, and they should hear of that: nobody else would tell
+    /// them. They hear it once, until it was there again.
+    pub fn is_out_of_sight(&self, id: &str) -> bool {
+        self.position(id).is_some_and(|at| self.all[at].unseen == IN_VAIN)
     }
 
     pub fn has(&self, id: &str) -> bool {
@@ -339,7 +413,9 @@ impl Repeats {
         let (over, goes_on): (Vec<_>, Vec<_>) =
             mem::take(&mut self.all).into_iter().zip(is_over).partition(|one| one.1);
         self.all = goes_on.into_iter().map(|(one, _)| one).collect();
-        over.into_iter().map(|(one, _)| one).collect()
+        let over: Vec<Repeat> = over.into_iter().map(|(one, _)| one).collect();
+        self.last = over.last().map(|one| (one.id.clone(), now)).or(self.last.take());
+        over
     }
 
     /// What the user changes, by voice or with the mouse. What this answers is one that they stopped.
@@ -360,7 +436,7 @@ impl Repeats {
             }
             RepeatTo::Until(Some(RepeatUntil::Is(is))) => {
                 // The app has a button for it, which does not know the words.
-                if !is.is_empty() {
+                if !is.trim().is_empty() {
                     one.wish.is = Some(is.clone());
                 }
                 one.wish.always = false;
@@ -379,15 +455,35 @@ impl Repeats {
         mem::take(&mut self.all)
     }
 
-    /// The computer slept, or Dardo was not there. What was to be done or looked at meanwhile comes once. What was to
-    /// be said does not: nobody wants to hear all at once in the morning that they have sat for too long.
+    /// They said "stop", and nothing else goes on for them. Then it is to the one that does something just now, or to what
+    /// they have just seen or heard of, and else to all of them. `or_all`: "cancel" is never to all.
+    pub fn stop_said(&mut self, now: f64, or_all: bool) -> Vec<Repeat> {
+        let just = self.last.take().filter(|(_, at)| (*at..=at + JUST).contains(&now));
+        match self.acting.clone().or(just.map(|(id, _)| id)) {
+            // It may have been over by then, and they mean none of the others.
+            Some(id) => Vec::from_iter(self.position(&id).map(|at| self.all.remove(at))),
+            None if or_all => self.stop_all(),
+            None => vec![],
+        }
+    }
+
+    /// This one does something for them from now on. `None`: that has ended.
+    pub fn acts(&mut self, id: Option<&str>) {
+        self.acting = id.map(String::from);
+    }
+
+    /// One does something just now, and does not only look.
+    pub fn is_acting(&self) -> bool {
+        self.acting.is_some()
+    }
+
+    /// The computer slept, Dardo was not there, or somebody has set the clock. What was to be done or looked at meanwhile
+    /// comes once.
     pub fn woke(&mut self, now: f64) {
         // A turn that nobody ended comes again.
-        self.turn = None;
-        let is_late = |one: &&mut Repeat| one.wish.kind == RepeatKind::Tells && one.next + LATE < now;
-        for one in self.all.iter_mut().filter(is_late) {
-            one.since = now;
-            one.next = now + one.every();
+        (self.turn, self.acting) = (None, None);
+        for one in &mut self.all {
+            one.next = one.next.min(now + one.every());
         }
     }
 
@@ -479,7 +575,6 @@ mod tests {
         Wish {
             what: what.into(),
             short: None,
-            said: what.into(),
             kind,
             every,
             is: None,
@@ -510,16 +605,134 @@ mod tests {
 
     #[test]
     fn a_look_begins_at_once_and_what_is_said_after_its_first_time() {
-        for (kind, waits) in [
-            (RepeatKind::Looks, 0.0),
-            (RepeatKind::Does, 0.0),
-            (RepeatKind::Tells, 600.0),
+        for (kind, turn, speaks) in [
+            (RepeatKind::Looks, Some(NOW), None),
+            (RepeatKind::Does, Some(NOW), None),
+            (RepeatKind::Tells, None, Some(NOW + 600.0)),
         ] {
             let mut repeats = Repeats::default();
             assert_eq!(repeats.begin(wish(kind, "it", 600), NOW).unwrap().id, "r_1");
-            assert_eq!(next(&repeats, NOW), waits, "{kind:?}");
-            assert_eq!(repeats.due(NOW).is_some(), waits == 0.0, "{kind:?}");
+            assert_eq!((repeats.wakes(NOW), repeats.speaks(NOW)), (turn, speaks), "{kind:?}");
+            assert_eq!(repeats.due(NOW).is_some(), turn.is_some(), "{kind:?}");
         }
+    }
+
+    /// What was said, and whether it comes again.
+    fn said(repeats: &mut Repeats, at: f64) -> Vec<(String, bool)> {
+        let said = repeats.says(at).into_iter();
+        said.map(|(one, again)| (one.wish.what, again)).collect()
+    }
+
+    #[test]
+    fn what_is_to_be_said_comes_at_its_times_whatever_else_goes_on() {
+        let mut repeats = Repeats::default();
+        repeats.begin(looks(600), NOW).unwrap();
+        repeats.start("r_1", NOW);
+        repeats.begin(wish(RepeatKind::Tells, "get up", 60), NOW).unwrap();
+        let twice = Wish {
+            until: Some(RepeatUntil::Times(2)),
+            ..wish(RepeatKind::Tells, "drink", 30)
+        };
+        repeats.begin(twice, NOW).unwrap();
+        assert_eq!(said(&mut repeats, NOW + 29.0), []);
+        assert_eq!(said(&mut repeats, NOW + 30.0), [("drink".into(), true)]);
+        assert_eq!(repeats.speaks(NOW + 30.0), Some(NOW + 60.0));
+        let both = [("get up".into(), true), ("drink".into(), false)];
+        assert_eq!(said(&mut repeats, NOW + 60.0), both, "that was all they wanted of one");
+        assert_eq!(repeats.all().len(), 2);
+        assert_eq!(repeats.speaks(NOW + 60.0), Some(NOW + 120.0));
+    }
+
+    /// Nobody wants to hear all at once in the morning that they have sat for too long. The pizza is another matter.
+    #[test]
+    fn what_comes_once_is_said_late_and_what_comes_again_is_not() {
+        let morning = NOW + 9.0 * 60.0 * MINUTE;
+        for (until, comes) in [(None, false), (Some(3), false), (Some(1), true)] {
+            let mut repeats = Repeats::default();
+            let one = Wish {
+                until: until.map(RepeatUntil::Times),
+                ..wish(RepeatKind::Tells, "take out the pizza", 1200)
+            };
+            repeats.begin(one, NOW).unwrap();
+            repeats.woke(morning);
+            assert_eq!(said(&mut repeats, morning).len(), usize::from(comes), "{until:?}");
+            let goes_on = repeats.shown(false, morning).all.pop().map(|one| (one.next, one.until));
+            let as_before = (morning + 1200.0, until.map(RepeatUntil::Times));
+            assert_eq!(goes_on, (!comes).then_some(as_before));
+        }
+        // A moment late is not late: they talked, for example.
+        let mut repeats = Repeats::default();
+        repeats.begin(wish(RepeatKind::Tells, "get up", 1200), NOW).unwrap();
+        assert_eq!(said(&mut repeats, NOW + 1200.0 + LATE).len(), 1);
+    }
+
+    #[test]
+    fn they_hear_once_that_the_place_is_not_to_be_seen() {
+        let mut repeats = Repeats::default();
+        repeats.begin(looks(60), NOW).unwrap();
+        let mut minute = 0.0;
+        let mut hears = |came: Came| {
+            assert_eq!(turn(&mut repeats, NOW + minute * MINUTE, 1.0, came), None, "it goes on");
+            minute += 1.0;
+            repeats.is_out_of_sight("r_1")
+        };
+        // They have just asked for it, and can open that app.
+        assert!(hears(Came::Unseen));
+        assert!((0..20).all(|_| !hears(Came::Unseen)));
+        // It was there again: another page stands there for a while now and then.
+        assert!(!hears(Came::NotYet(None)));
+        assert!((0..4).all(|_| !hears(Came::Unseen)));
+        assert!(!hears(Came::Nothing), "that says nothing of the place");
+        assert!(hears(Came::Unseen));
+        assert!(!hears(Came::Unseen));
+    }
+
+    #[test]
+    fn a_stop_is_to_what_has_just_come_and_else_to_all() {
+        let began = || {
+            let mut repeats = Repeats::default();
+            repeats.begin(looks(600), NOW).unwrap();
+            turn(&mut repeats, NOW, 1.0, Came::NotYet(None));
+            repeats
+                .begin(wish(RepeatKind::Tells, "get up", 600), NOW + 2.0)
+                .unwrap();
+            repeats
+                .begin(wish(RepeatKind::Does, "reload the page", 900), NOW + 4.0)
+                .unwrap();
+            repeats
+        };
+        let stops = |repeats: &mut Repeats, at: f64| -> Vec<String> {
+            repeats.stop_said(at, true).into_iter().map(|one| one.id).collect()
+        };
+        // The one that has just begun, and then all that are left.
+        let mut repeats = began();
+        assert_eq!(stops(&mut repeats, NOW + 10.0), ["r_3"]);
+        assert_eq!(stops(&mut repeats, NOW + 11.0), ["r_1", "r_2"]);
+        assert_eq!(stops(&mut repeats, NOW + 12.0), [""; 0]);
+        // What was said just now, and not what only looked after that.
+        let mut repeats = began();
+        assert_eq!(turn(&mut repeats, NOW + 300.0, 1.0, Came::Done), None);
+        assert_eq!(repeats.says(NOW + 602.0).len(), 1);
+        assert_eq!(turn(&mut repeats, NOW + 610.0, 1.0, Came::NotYet(None)), None);
+        assert_eq!(stops(&mut repeats, NOW + 620.0), ["r_2"]);
+        // What does something at that moment, also because what it looked for is so.
+        for id in ["r_1", "r_3"] {
+            let mut repeats = began();
+            assert_eq!(repeats.says(NOW + 602.0).len(), 1);
+            repeats.acts(Some(id));
+            assert!(repeats.is_acting());
+            assert_eq!(stops(&mut repeats, NOW + 605.0), [id]);
+        }
+        // What it found has just come, and that one is over. The others are not meant.
+        let mut repeats = began();
+        assert!(turn(&mut repeats, NOW + 600.0, 1.0, Came::IsSo).is_some());
+        assert_eq!(stops(&mut repeats, NOW + 605.0), [""; 0]);
+        assert_eq!(stops(&mut repeats, NOW + 606.0), ["r_2", "r_3"]);
+        // Nothing has come for a while. "Cancel" is to what an app asks then.
+        let later = NOW + 4.0 + JUST + 1.0;
+        assert_eq!(stops(&mut began(), later), ["r_1", "r_2", "r_3"]);
+        assert!(began().stop_said(later, false).is_empty());
+        assert_eq!(began().stop_said(NOW + 10.0, false).len(), 1);
     }
 
     /// The button "it happens" in the app has no words of its own: what they said counts.
@@ -560,8 +773,13 @@ mod tests {
     #[test]
     fn only_one_at_a_time_and_the_one_that_waited_longest_first() {
         let mut repeats = Repeats::default();
-        repeats.begin(wish(RepeatKind::Tells, "get up", 60), NOW).unwrap();
-        repeats.begin(wish(RepeatKind::Tells, "drink", 30), NOW).unwrap();
+        repeats.begin(looks(60), NOW).unwrap();
+        repeats
+            .begin(wish(RepeatKind::Does, "reload the page", 30), NOW)
+            .unwrap();
+        for _ in 0..2 {
+            turn(&mut repeats, NOW, 0.0, Came::NotYet(None));
+        }
         let later = NOW + 5.0 * MINUTE;
         assert_eq!(repeats.due(later).unwrap().id, "r_2");
         repeats.start("r_2", later);
@@ -574,12 +792,13 @@ mod tests {
     #[test]
     fn one_that_cannot_begin_holds_up_no_other() {
         let mut repeats = Repeats::default();
-        repeats.begin(looks(600), NOW).unwrap();
-        repeats.begin(wish(RepeatKind::Tells, "drink", 30), NOW).unwrap();
-        let is_said = |one: &Repeat| one.wish.kind == RepeatKind::Tells;
-        assert!(repeats.due_of(NOW + 1.0, is_said).is_none());
-        assert_eq!(repeats.due_of(NOW + 30.0, is_said).unwrap().id, "r_2");
-        assert_eq!(repeats.due(NOW + 30.0).unwrap().id, "r_1");
+        repeats
+            .begin(wish(RepeatKind::Does, "reload the page", 30), NOW)
+            .unwrap();
+        repeats.begin(looks(600), NOW + 1.0).unwrap();
+        let is_look = |one: &Repeat| one.wish.kind == RepeatKind::Looks;
+        assert_eq!(repeats.due_of(NOW + 1.0, is_look).unwrap().id, "r_2");
+        assert_eq!(repeats.due(NOW + 1.0).unwrap().id, "r_1");
     }
 
     #[test]
@@ -614,10 +833,11 @@ mod tests {
 
         let until_then = Wish {
             until: Some(RepeatUntil::At(NOW + 90.0)),
-            ..wish(RepeatKind::Tells, "drink", 60)
+            ..wish(RepeatKind::Does, "reload that page", 60)
         };
         repeats.begin(until_then, NOW).unwrap();
-        assert_eq!(next(&repeats, NOW), 60.0);
+        assert_eq!(turn(&mut repeats, NOW, 1.0, Came::Done), None);
+        assert_eq!(next(&repeats, NOW + 1.0), 59.0);
         assert_eq!(turn(&mut repeats, NOW + 60.0, 1.0, Came::Done), None);
         assert_eq!(next(&repeats, NOW + 61.0), 29.0, "it ends before the next turn");
         assert!(repeats.ended(NOW + 89.0).is_empty());
@@ -770,6 +990,8 @@ mod tests {
         assert_eq!(again.due(morning).unwrap().id, "r_1");
         turn(&mut again, morning, 1.0, Came::NotYet(None));
         assert!(again.due(morning + 1.0).is_none());
+        assert_eq!(said(&mut again, morning + 1.0), []);
+        assert_eq!(again.speaks(morning + 1.0), Some(morning + 3001.0));
         assert_eq!(again.all()[0].seen.as_deref(), Some("97 %"), "it stands there still");
         // The number of one that is over is not given again.
         assert_eq!(
@@ -791,9 +1013,13 @@ mod tests {
         let dardo_lines::Verb::Repeat(dardo_lines::repeating::Repeating::Begins(line)) = line.verb else {
             panic!("{line:?}")
         };
-        let wish = Wish::of(line, "every 30 seconds look at it", |hour, minute| {
+        let wish = Wish::of(line, |hour, minute| {
             NOW + f64::from(hour) * 60.0 * MINUTE + f64::from(minute)
         });
+        assert_eq!(
+            wish.words(),
+            "See how much is used\nIt is 99 % or more\nChange the account"
+        );
         assert_eq!(wish.until(), Some(RepeatUntil::At(NOW + 22.0 * 60.0 * MINUTE)));
         let mut repeats = Repeats::default();
         repeats.begin(wish, NOW).unwrap();
@@ -818,8 +1044,14 @@ mod tests {
     fn a_clock_that_is_put_back_holds_nothing_up() {
         let mut repeats = Repeats::default();
         repeats.begin(wish(RepeatKind::Tells, "drink", 60), NOW).unwrap();
+        repeats.begin(looks(60), NOW).unwrap();
+        turn(&mut repeats, NOW, 1.0, Came::NotYet(None));
         let earlier = NOW - 24.0 * 60.0 * MINUTE;
-        assert_eq!(next(&repeats, earlier), 60.0);
+        repeats.woke(earlier);
+        assert!(repeats.due(earlier + 59.0).is_none());
+        assert_eq!(said(&mut repeats, earlier + 59.0), []);
+        assert_eq!(repeats.due(earlier + 60.0).unwrap().id, "r_2");
+        assert_eq!(said(&mut repeats, earlier + 60.0), [("drink".into(), true)]);
     }
 
     #[test]

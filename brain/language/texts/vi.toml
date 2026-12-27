@@ -1054,6 +1054,12 @@ stop = "Dừng"
 in_vain = "Đã dừng vì lần nào cũng không được: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "Đã hết giờ mà vẫn chưa xảy ra: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "Không thấy trên màn hình: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Đã chờ bạn đồng ý: {what}"
+# en: Stopped: {what}
+stopped = "Đã dừng: {what}"
 # en: See it
 see = "Xem"
 

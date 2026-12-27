@@ -125,7 +125,8 @@ mod tests {
     }
 
     fn painted(words: &str, app: Option<&str>, is_found: bool, see: &str, text_size: TextSize) -> Again {
-        let says = Says::new(words.into(), app, is_found, None, Instant::now());
+        let moment = if is_found { Moment::Found } else { Moment::Begins };
+        let says = Says::new(words.into(), app, moment, None, Instant::now());
         Again::new(canvas(text_size), &says, see)
     }
 

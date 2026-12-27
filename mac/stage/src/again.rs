@@ -1,5 +1,5 @@
 //! What goes on by itself, at the two moments when there is something to see of it: it begins, and it has found what it
-//! looked for. Each is a capsule for a while, where the bar of a long request stands.
+//! looked for. Each is a capsule, where the bar of a long request stands.
 
 use std::time::{Duration, Instant};
 
@@ -13,7 +13,7 @@ use crate::theme::Look;
 
 /// They read what begins, and then it goes on in the menu bar.
 const BEGINS: Duration = Duration::from_millis(2600);
-/// What it has found waits for them, and for as long as the pointer is on it.
+/// What it finds again and again waits for them so long, and for as long as the pointer is on it.
 const FOUND: Duration = Duration::from_secs(20);
 /// On its way out.
 const GOES: Duration = Duration::from_millis(400);
@@ -21,6 +21,26 @@ const GOES: Duration = Duration::from_millis(400);
 const RING: f64 = 22.0;
 /// One sees all of it for so much of the way there.
 const SEEN: f64 = 0.35;
+
+/// Which of those moments it is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Moment {
+    Begins,
+    /// It has found what it looked for, or says what it was to say, and is over. They may be away for hours.
+    Found,
+    /// The same, and it goes on: it says so anew the next time.
+    FoundAndGoesOn,
+}
+
+impl Moment {
+    fn stay(self, now: Instant) -> Stay {
+        match self {
+            Moment::Begins => Stay::of(BEGINS, now),
+            Moment::Found => Stay::for_good(),
+            Moment::FoundAndGoesOn => Stay::of(FOUND, now),
+        }
+    }
+}
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Again {
@@ -30,7 +50,7 @@ pub(crate) struct Again {
     pub app: Option<String>,
     /// It has found what it looked for, or says what it was to say. Else it begins.
     pub is_found: bool,
-    /// Since when it says that: no other one does since then.
+    /// Since when it says that. No two of them say it since the same moment.
     pub since: Instant,
     /// Since when the capsule is there. The next one takes its place, and nothing comes down again.
     came: Instant,
@@ -43,15 +63,15 @@ pub(crate) struct Again {
 
 impl Again {
     /// `before`: the last one, which may be there still.
-    pub fn new(words: String, app: Option<&str>, is_found: bool, before: Option<&Again>, now: Instant) -> Again {
+    pub fn new(words: String, app: Option<&str>, moment: Moment, before: Option<&Again>, now: Instant) -> Again {
         let there = before.filter(|before| before.goes(now) == 0.0);
         Again {
             words,
             app: app.map(Into::into),
-            is_found,
+            is_found: moment != Moment::Begins,
             since: now,
             came: there.map_or(now, |there| there.came),
-            stay: Stay::of(if is_found { FOUND } else { BEGINS }, now),
+            stay: moment.stay(now),
             put_away: None,
             ring: None,
         }
@@ -72,6 +92,18 @@ impl Again {
 
     pub fn is_gone(&self, now: Instant) -> bool {
         self.goes(now) >= 1.0
+    }
+
+    /// Since when nobody sees it, if that is known by now.
+    pub fn gone(&self) -> Option<Instant> {
+        self.leaves().map(|since| since + GOES)
+    }
+
+    /// The same one, which another one had covered until then: it comes down once more.
+    #[must_use]
+    pub fn uncovered(&self, since: Option<Instant>) -> Again {
+        let came = since.map_or(self.came, |since| self.came.max(since));
+        Again { came, ..self.clone() }
     }
 
     /// Where one sees it, as large as it is on its way, and how much of it there is. `place`: where it stands on that
@@ -136,12 +168,13 @@ mod tests {
         let words = "Every 10 min: See whether Ada has written".into();
         Again {
             ring: Some(IN_THE_MENU_BAR),
-            ..Again::new(words, Some("Messages"), false, None, start)
+            ..Again::new(words, Some("Messages"), Moment::Begins, None, start)
         }
     }
 
     fn found(start: Instant) -> Again {
-        Again::new("Ada has written".into(), Some("Messages"), true, None, start)
+        let words = "Ada has written".into();
+        Again::new(words, Some("Messages"), Moment::FoundAndGoesOn, None, start)
     }
 
     fn seen(again: &Again, now: Instant) -> (Rect, f64) {
@@ -210,6 +243,35 @@ mod tests {
     }
 
     #[test]
+    fn what_is_over_waits_until_they_put_it_away() {
+        let start = Instant::now();
+        let mut found = Again::new("Ada has written".into(), None, Moment::Found, None, start);
+        let late = start + Duration::from_secs(12 * 60 * 60);
+        assert_eq!(seen(&found, late), (PLACE, 1.0));
+        assert_eq!(
+            found.changes(Look::default(), start + ms(300)),
+            None,
+            "it costs nothing"
+        );
+        found.point(true, late);
+        found.point(false, late + ms(1000));
+        assert_eq!((found.is_gone(late + ms(60_000)), found.gone()), (false, None));
+        found.put_away(late + ms(60_000));
+        assert_eq!(found.gone(), Some(late + ms(60_400)));
+    }
+
+    #[test]
+    fn what_another_one_had_covered_comes_down_once_more() {
+        let start = Instant::now();
+        let found = Again::new("Ada has written".into(), None, Moment::Found, None, start);
+        let back = start + ms(23_000);
+        let uncovered = found.uncovered(Some(back));
+        assert_eq!((uncovered.since, seen(&uncovered, back).1), (start, 0.0));
+        assert_eq!(seen(&uncovered, back + ARRIVES), (PLACE, 1.0));
+        assert_eq!(found.uncovered(None), found, "nothing was over it");
+    }
+
+    #[test]
     fn what_they_put_away_goes_at_once_and_does_not_come_back() {
         let start = Instant::now();
         let mut found = found(start);
@@ -230,7 +292,7 @@ mod tests {
     fn the_next_one_takes_its_place() {
         let start = Instant::now();
         let first = begins(start);
-        let next = |ms: Duration| Again::new("Ada has written".into(), None, true, Some(&first), start + ms);
+        let next = |ms: Duration| Again::new("Ada has written".into(), None, Moment::Found, Some(&first), start + ms);
         assert_eq!(seen(&next(ms(1000)), start + ms(1000)), (PLACE, 1.0), "it is there");
         for late in [2700, 3000, 60_000] {
             let (at, opacity) = seen(&next(ms(late)), start + ms(late));

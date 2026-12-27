@@ -1071,6 +1071,12 @@ stop = "थांबवा"
 in_vain = "थांबवले, कारण प्रत्येक वेळी अयशस्वी होत आहे: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "वेळ संपली आणि तसे झाले नाही: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "हे स्क्रीनवर दिसत नाही: {what}"
+# en: It waited for your yes: {what}
+no_yes = "हे तुमच्या होकाराची वाट पाहत होते: {what}"
+# en: Stopped: {what}
+stopped = "थांबवले: {what}"
 # en: See it
 see = "पहा"
 

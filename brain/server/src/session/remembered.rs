@@ -17,6 +17,7 @@ use dardo_text::pattern::Pattern;
 use dardo_text::text::{len, squash};
 use dardo_text::unicode::lower_without_marks;
 
+pub use self::own_words::speak_of_the_same;
 use self::own_words::{has, is_said_whole, not_theirs, share_a_word, words};
 use self::ways::{offers_to_forget, offers_to_keep, says_it_lasts, wants_it_forgotten, wants_it_gone, wants_it_kept};
 use super::asked::Theirs;

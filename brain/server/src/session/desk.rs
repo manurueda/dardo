@@ -365,7 +365,7 @@ impl Desk for LiveDesk {
     fn repeat(&self, line: Repeating) -> Result<String, String> {
         self.is_for_them()?;
         let said = self.asked.in_their_words().unwrap_or_default();
-        repeating::wants(&self.place, line, &said.all)
+        repeating::wants(&self.place, line, &said)
     }
 
     fn goes_on(&self) -> Option<String> {
@@ -465,6 +465,10 @@ impl Desk for LiveDesk {
             Some(means) => shortcuts::add(own, says, means, &self.asked.cause().asked, self.place.tongue()),
             None => shortcuts::remove(own, says),
         }
+    }
+
+    fn hears_a_stop(&self, words: &str, was_at_work: bool) {
+        repeating::hears_a_stop(&self.place, words, was_at_work || self.place.floor.is_busy());
     }
 
     fn stop(&self, was_at_work: bool) -> LocalBoxFuture<'_, ()> {

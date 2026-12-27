@@ -1101,6 +1101,12 @@ stop = "Ustavi"
 in_vain = "Ustavljeno, ker vsakič spodleti: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "Čas je potekel in to se ni zgodilo: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "Na zaslonu se ne vidi: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Čakalo je na vaš da: {what}"
+# en: Stopped: {what}
+stopped = "Ustavljeno: {what}"
 # en: See it
 see = "Pokaži"
 

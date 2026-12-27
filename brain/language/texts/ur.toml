@@ -1074,6 +1074,12 @@ stop = "روکیں"
 in_vain = "روک دیا، کیونکہ یہ ہر بار ناکام ہو رہا ہے: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "وقت ختم ہو گیا اور ایسا نہیں ہوا: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "یہ اسکرین پر نظر نہیں آ رہا: {what}"
+# en: It waited for your yes: {what}
+no_yes = "یہ آپ کی ہاں کا منتظر تھا: {what}"
+# en: Stopped: {what}
+stopped = "روک دیا: {what}"
 # en: See it
 see = "دیکھیں"
 

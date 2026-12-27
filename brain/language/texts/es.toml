@@ -1095,6 +1095,12 @@ see = "Verlo"
 in_vain = "Lo dejo, porque falla cada vez: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "Se acabó el tiempo y no ha pasado: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "No se ve en la pantalla: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Esperaba tu sí: {what}"
+# en: Stopped: {what}
+stopped = "Lo dejo: {what}"
 
 [asks]
 # en: Close this tab

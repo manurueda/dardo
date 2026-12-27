@@ -322,7 +322,7 @@ mod windows {
         /// What goes on by itself does.
         fn finds(&mut self, what: &str, ms: u64) {
             self.stage
-                .found(what, Some("Messages"), self.start + Duration::from_millis(ms));
+                .found(what, Some("Messages"), true, self.start + Duration::from_millis(ms));
         }
 
         /// It does there what the user did.
@@ -2794,6 +2794,30 @@ mod windows {
         assert_eq!(world.windows_at(DRAWINGS).len(), 0);
     }
 
+    fn what_is_over_waits_until_they_put_it_away(marker: MainThreadMarker) {
+        let mut world = World::new(marker);
+        let start = world.start;
+        let at = |ms: u64| start + Duration::from_millis(ms);
+        world.stage.found(FOUND, None, false, start);
+        world.frame(AWAY, 0);
+        assert_eq!(world.frame(AWAY, 1000), None, "it costs nothing at rest");
+        let first = world.found().unwrap();
+        // What comes again covers it for a while, and then it is back.
+        world.stage.found("Get up and walk a little", None, true, at(2000));
+        world.frame(AWAY, 2000);
+        assert_eq!(world.frame(AWAY, 3000), Some(at(22_000)));
+        assert!(world.found().unwrap().w > first.w);
+        for ms in [22_000, 22_399, 22_400, 23_400] {
+            world.frame(AWAY, ms);
+            assert_eq!(world.windows_at(DRAWINGS).len(), 1, "at {ms} ms");
+        }
+        assert_eq!(world.found(), Some(first));
+        world.touched(&Touch::DismissFound, 600_000);
+        world.frame(AWAY, 600_000);
+        assert_eq!(world.frame(AWAY, 600_400), None);
+        assert_eq!(world.windows_at(DRAWINGS).len(), 0);
+    }
+
     fn the_user_opens_what_it_has_found_or_closes_it(marker: MainThreadMarker) {
         let buttons = [
             ("Close", Touch::DismissFound),
@@ -2840,7 +2864,7 @@ mod windows {
         }
         // Nobody knows where they could see that.
         let mut world = World::new(marker);
-        world.stage.found("Get up", None, world.start);
+        world.stage.found("Get up", None, true, world.start);
         world.frame(AWAY, 0);
         let mut found = Vec::new();
         autoreleasepool(|_| presses_in(&world.small_window().unwrap().contentView().unwrap(), &mut found));

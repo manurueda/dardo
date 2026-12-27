@@ -18,7 +18,7 @@ use dardo_text::text::prefix;
 use futures_util::future::{LocalBoxFuture, ready};
 
 use super::asked::Asked;
-use super::client::{Client, Money, TELLS_WITHIN, is_observed, observed};
+use super::client::{Client, Money, Silence, TELLS_WITHIN, is_observed, observed};
 use super::paying::Paying;
 use super::reported::name;
 use super::terms::{Terms, is_app_name};
@@ -380,10 +380,15 @@ impl Confirm for RunHands {
                     self.trace.asks(&ask.summary);
                     let gone = self.leaves(ask.on);
                     let (says, does) = ((ask.summary, ask.told_in), ask.does);
+                    let may_be_away = !ask.by_itself && self.asked.cause().asked.is_by_itself();
+                    let silence = match may_be_away {
+                        true => Silence::IsANoLater,
+                        false => Silence::of(ask.by_itself),
+                    };
                     let money = ask.pays.zip(ask.payment);
                     let money = money.map(|(again, payment)| self.money(again, payment));
                     self.asked.asks_of_the_next(is_a_message);
-                    let reply = self.client.asks(Some(id), says, ask.by_itself, money, does, gone);
+                    let reply = self.client.asks(Some(id), says, silence, money, does, gone);
                     let reply = reply.await;
                     self.asked.asks_of_the_next(false);
                     self.trace.waited(self.clock.now() - since);

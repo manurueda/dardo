@@ -1071,6 +1071,12 @@ stop = "Stoppa"
 in_vain = "Stoppat, för det misslyckas varje gång: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "Tiden är ute och det har inte hänt: {what}"
+# en: Not to be seen on the screen: {what}
+not_there = "Syns inte på skärmen: {what}"
+# en: It waited for your yes: {what}
+no_yes = "Väntade på ditt ja: {what}"
+# en: Stopped: {what}
+stopped = "Stoppat: {what}"
 # en: See it
 see = "Visa"
 
