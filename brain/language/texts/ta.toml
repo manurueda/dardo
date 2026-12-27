@@ -1707,6 +1707,24 @@ yesterday = "{number}, நேற்று"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "எழுதியதும் சொல்லும்"
+# en: With her chat open
+new.every_so_often.first = "அரட்டை திறந்திருக்க"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "“stop” சொல்லும் வரை"
+# en: With anything you like
+new.remind_me.first = "விரும்பிய எதனுடனும்"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "மெனு பாரின் வளையம் எப்போது எனக் காட்டும்: கிளிக் செய்யுங்கள்"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Claude பயன்பாடு இப்போது /usage காட்டும் அதே எண்"
+
 [news."0.5.3"]
 # en: A bar at the top shows the step a long task is at
 better.bar = "நீண்ட வேலை எந்தப் படியில் உள்ளது என மேல் பட்டை காட்டும்"

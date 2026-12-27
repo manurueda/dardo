@@ -1666,6 +1666,24 @@ yesterday = "{number}, 어제"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "10분마다 아나가 썼는지 봐 줘"
+# en: Tells you once she has
+new.every_so_often.does = "쓰면 바로 알려 줘요"
+# en: With her chat open
+new.every_so_often.first = "대화를 열어 둔 채로"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "50분마다 일어나라고 말해 줘"
+# en: Until you say “stop”
+new.remind_me.does = "“멈춰”라고 할 때까지"
+# en: With anything you like
+new.remind_me.first = "원하는 무엇이든"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "메뉴 막대의 고리가 언제인지 보여 줘요. 클릭해 보세요"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Claude 사용량이 이제 /usage와 같은 숫자예요"
+
 [news."0.5.3"]
 # en: A bar at the top shows the step a long task is at
 better.bar = "긴 작업이 몇 단계인지 위쪽 막대에 표시돼요"

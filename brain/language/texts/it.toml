@@ -1725,6 +1725,24 @@ yesterday = "{number}, ieri"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Ogni 10 minuti guarda se Ana ha scritto"
+# en: Tells you once she has
+new.every_so_often.does = "E poi ti avvisa"
+# en: With her chat open
+new.every_so_often.first = "Con la chat aperta"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Ogni 50 minuti dimmi di alzarmi"
+# en: Until you say “stop”
+new.remind_me.does = "Finché non dici “stop”"
+# en: With anything you like
+new.remind_me.first = "Con quello che vuoi"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "Un anello nella barra dei menu dice quando: fai clic lì"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "L’uso di Claude ora è il numero che mostra /usage"
+
 [news."0.5.3"]
 # en: A bar at the top shows the step a long task is at
 better.bar = "Una barra in alto mostra a che passo è un compito lungo"

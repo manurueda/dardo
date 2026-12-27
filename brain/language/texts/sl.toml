@@ -1785,6 +1785,24 @@ yesterday = "{number}, včeraj"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "Pove vam, ko napiše"
+# en: With her chat open
+new.every_so_often.first = "Z odprtim klepetom"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "Dokler ne rečete »stop«"
+# en: With anything you like
+new.remind_me.first = "S čimer koli želite"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "Obroč v menijski vrstici kaže, kdaj: kliknite ga"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Poraba Claude je zdaj številka, ki jo kaže /usage"
+
 [news."0.5.3"]
 # en: A bar at the top shows the step a long task is at
 better.bar = "Vrstica zgoraj kaže, pri katerem koraku je dolga naloga"

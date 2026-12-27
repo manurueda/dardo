@@ -1707,6 +1707,24 @@ yesterday = "{number}, ഇന്നലെ"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "എഴുതിയാൽ അറിയിക്കും"
+# en: With her chat open
+new.every_so_often.first = "ചാറ്റ് തുറന്നിരിക്കെ"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "“stop” പറയുന്നതുവരെ"
+# en: With anything you like
+new.remind_me.first = "ഇഷ്ടമുള്ള എന്തും"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "മെനു ബാറിലെ വളയം എപ്പോഴെന്ന് കാണിക്കും: ക്ലിക്ക് ചെയ്യൂ"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Claude ഉപയോഗം ഇപ്പോൾ /usage കാണിക്കുന്ന അതേ സംഖ്യ"
+
 [news."0.5.3"]
 # en: A bar at the top shows the step a long task is at
 better.bar = "നീണ്ട ജോലി ഏത് ഘട്ടത്തിലെന്ന് മുകളിലെ ബാർ കാണിക്കും"

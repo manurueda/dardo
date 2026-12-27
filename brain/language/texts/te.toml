@@ -1707,6 +1707,24 @@ yesterday = "{number}, నిన్న"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "రాయగానే చెబుతుంది"
+# en: With her chat open
+new.every_so_often.first = "ఆమె చాట్ తెరిచి ఉండగా"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "“stop” అనే వరకు"
+# en: With anything you like
+new.remind_me.first = "మీకు నచ్చిన దేనితోనైనా"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "మెనూ బార్‌లోని రింగ్ ఎప్పుడో చూపిస్తుంది: దానిపై క్లిక్ చేయండి"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Claude వాడకం ఇప్పుడు /usage చూపే అదే సంఖ్య"
+
 [news."0.5.3"]
 # en: A bar at the top shows the step a long task is at
 better.bar = "పెద్ద పని ఏ దశలో ఉందో పైన ఉన్న బార్ చూపిస్తుంది"

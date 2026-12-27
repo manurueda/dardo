@@ -2102,6 +2102,20 @@ in_the_background.does = "Te deja el ratón"
 # en: With anything you ask for
 in_the_background.first = "Con lo que pidas"
 
+# en: Every 10 minutes, see if Ana wrote
+every_so_often.says = "Cada 10 minutos mira si ha escrito Ana"
+# en: Tells you once she has
+every_so_often.does = "Te avisa cuando pase"
+# en: With her chat open
+every_so_often.first = "Con su chat abierto"
+
+# en: Every 50 minutes, tell me to get up
+remind_me.says = "Cada 50 minutos dime que me levante"
+# en: Until you say “stop”
+remind_me.does = "Hasta que digas «para»"
+# en: With anything you like
+remind_me.first = "Con lo que tú quieras"
+
 # en: Work behind my windows
 behind_my_windows.says = "Trabaja detrás de mis ventanas"
 # en: From now on, the mouse is yours
@@ -2227,6 +2241,24 @@ today = "{number}, hoy"
 yesterday = "{number}, ayer"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Cada 10 minutos mira si ha escrito Ana"
+# en: Tells you once she has
+new.every_so_often.does = "Te avisa cuando pase"
+# en: With her chat open
+new.every_so_often.first = "Con su chat abierto"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Cada 50 minutos dime que me levante"
+# en: Until you say “stop”
+new.remind_me.does = "Hasta que digas «para»"
+# en: With anything you like
+new.remind_me.first = "Con lo que tú quieras"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "Un anillo en la barra de menús dice cuándo toca: púlsalo"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "El uso de Claude ya es el mismo número que da /usage"
 
 [news."0.5.3"]
 # en: A bar at the top shows the step a long task is at

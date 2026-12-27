@@ -1746,6 +1746,24 @@ yesterday = "{number}, ieri"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "Vă spune când a scris"
+# en: With her chat open
+new.every_so_often.first = "Cu chatul ei deschis"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "Până spuneți „stop”"
+# en: With anything you like
+new.remind_me.first = "Cu orice doriți"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "Un inel în bara de meniu arată când: dați clic pe el"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Utilizarea Claude e acum numărul pe care îl arată /usage"
+
 [news."0.5.3"]
 # en: A bar at the top shows the step a long task is at
 better.bar = "O bară de sus arată la ce pas a ajuns o sarcină lungă"

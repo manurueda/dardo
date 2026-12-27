@@ -1723,6 +1723,24 @@ yesterday = "{number}, ahir"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Cada 10 minutos mira si ha escrito Ana"
+# en: Tells you once she has
+new.every_so_often.does = "T’avisa quan ho faci"
+# en: With her chat open
+new.every_so_often.first = "Amb el seu xat obert"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Cada 50 minutos dime que me levante"
+# en: Until you say “stop”
+new.remind_me.does = "Fins que diguis «para»"
+# en: With anything you like
+new.remind_me.first = "Amb el que vulguis"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "Un anell a la barra de menús diu quan toca: prem-lo"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "L’ús del Claude ja és el mateix número que dona /usage"
+
 [news."0.5.3"]
 # en: A bar at the top shows the step a long task is at
 better.bar = "Una barra a dalt mostra per quin pas va una tasca llarga"

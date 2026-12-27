@@ -1668,6 +1668,24 @@ yesterday = "{number}，昨天"
 # en: {number}, {date}
 dated = "{number}，{date}"
 
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "每10分鐘看看安娜有沒有傳訊息"
+# en: Tells you once she has
+new.every_so_often.does = "她一傳就告訴你"
+# en: With her chat open
+new.every_so_often.first = "先打開和她的聊天"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "每50分鐘叫我起來走走"
+# en: Until you say “stop”
+new.remind_me.does = "直到你說「停」"
+# en: With anything you like
+new.remind_me.first = "什麼事都可以"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "選單列裡的圓環顯示還有多久，點一下就能改"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Claude 用量現在和 /usage 顯示的數字一樣"
+
 [news."0.5.3"]
 # en: A bar at the top shows the step a long task is at
 better.bar = "螢幕上方的橫條顯示長任務進行到哪一步"

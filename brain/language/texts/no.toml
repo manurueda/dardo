@@ -1708,6 +1708,24 @@ yesterday = "{number}, i går"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "Sier fra når hun har"
+# en: With her chat open
+new.every_so_often.first = "Med chatten hennes åpen"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "Til du sier «stop»"
+# en: With anything you like
+new.remind_me.first = "Med hva du vil"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "En ring i menylinjen viser når: klikk på den"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Claude-bruken din er nå tallet som /usage viser"
+
 [news."0.5.3"]
 # en: A bar at the top shows the step a long task is at
 better.bar = "En linje øverst viser hvor langt en lang oppgave er"

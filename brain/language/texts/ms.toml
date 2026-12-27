@@ -1666,6 +1666,24 @@ yesterday = "{number}, semalam"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "Memberitahu anda"
+# en: With her chat open
+new.every_so_often.first = "Sembangnya terbuka"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "Hingga sebut “stop”"
+# en: With anything you like
+new.remind_me.first = "Dengan apa sahaja"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "Gelang di bar menu menunjukkan bila: klik padanya"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Penggunaan Claude kini angka yang sama dengan /usage"
+
 [news."0.5.3"]
 # en: A bar at the top shows the step a long task is at
 better.bar = "Bar di atas menunjukkan langkah tugas yang panjang"

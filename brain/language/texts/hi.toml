@@ -1707,6 +1707,24 @@ yesterday = "{number}, कल"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+# en: Tells you once she has
+new.every_so_often.does = "लिखते ही बता देता है"
+# en: With her chat open
+new.every_so_often.first = "उसकी चैट खुली हो"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+# en: Until you say “stop”
+new.remind_me.does = "जब तक “stop” न कहें"
+# en: With anything you like
+new.remind_me.first = "जो भी आप चाहें"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "मेन्यू बार में एक छल्ला दिखाता है कि कब: उस पर क्लिक करें"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Claude का इस्तेमाल अब वही संख्या है जो /usage दिखाता है"
+
 [news."0.5.3"]
 # en: A bar at the top shows the step a long task is at
 better.bar = "ऊपर की पट्टी दिखाती है कि लंबा काम किस चरण पर है"

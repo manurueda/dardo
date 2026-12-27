@@ -1475,6 +1475,16 @@ in_the_background.says = "Tidy Downloads in the background"
 in_the_background.does = "You keep the mouse"
 in_the_background.first = "With anything you ask for"
 
+# It looks by itself, and tells them once. Ana is anybody who writes to them, and Dardo sees there whether she did.
+every_so_often.says = "Every 10 minutes, see if Ana wrote"
+every_so_often.does = "Tells you once she has"
+every_so_often.first = "With her chat open"
+
+# Nothing is done here: it only says so, each time. What is in quotes is what they say to end it.
+remind_me.says = "Every 50 minutes, tell me to get up"
+remind_me.does = "Until you say “stop”"
+remind_me.first = "With anything you like"
+
 behind_my_windows.says = "Work behind my windows"
 behind_my_windows.does = "From now on, the mouse is yours"
 behind_my_windows.first = "When you need your mouse"
@@ -1561,6 +1571,22 @@ is_better = "Better"
 today = "{number}, today"
 yesterday = "{number}, yesterday"
 dated = "{number}, {date}"
+
+[news."0.5.4"]
+date = 2026-12-27
+# It looks by itself, and tells them once. Ana is anybody who writes to them, and Dardo sees there whether she did.
+new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
+new.every_so_often.does = "Tells you once she has"
+new.every_so_often.first = "With her chat open"
+# Nothing is done here: it only says so, each time. What is in quotes is what they say to end it.
+new.remind_me.says = "Every 50 minutes, tell me to get up"
+new.remind_me.does = "Until you say “stop”"
+new.remind_me.first = "With anything you like"
+# It fills until the next time. The box that opens from it changes how often and until when, and stops it.
+new.its_ring.does = "A ring in the menu bar shows when it is due: click it"
+# Of their Claude plan, in the menu bar. It was rounded down before, and could be one less. “/usage” is what somebody types
+# in Claude Code.
+better.same_usage = "Your Claude usage is now the number that /usage shows"
 
 [news."0.5.3"]
 date = 2026-12-27

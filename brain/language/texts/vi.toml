@@ -1666,6 +1666,24 @@ yesterday = "{number}, hôm qua"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Cứ 10 phút xem Ana đã nhắn chưa"
+# en: Tells you once she has
+new.every_so_often.does = "Báo ngay khi có tin"
+# en: With her chat open
+new.every_so_often.first = "Khi đang mở đoạn chat"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Cứ 50 phút nhắc tôi đứng dậy"
+# en: Until you say “stop”
+new.remind_me.does = "Đến khi bạn nói “dừng”"
+# en: With anything you like
+new.remind_me.first = "Với bất cứ điều gì"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "Vòng tròn trên thanh menu cho biết khi nào: hãy nhấn vào"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Mức dùng Claude nay là con số mà /usage hiển thị"
+
 [news."0.5.3"]
 # en: A bar at the top shows the step a long task is at
 better.bar = "Thanh ở trên cho biết một việc dài đang ở bước nào"

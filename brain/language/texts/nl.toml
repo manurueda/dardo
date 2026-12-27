@@ -1707,6 +1707,24 @@ yesterday = "{number}, gisteren"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.4"]
+# en: Every 10 minutes, see if Ana wrote
+new.every_so_often.says = "Kijk elke 10 minuten of Ana iets schreef"
+# en: Tells you once she has
+new.every_so_often.does = "En zegt het je dan"
+# en: With her chat open
+new.every_so_often.first = "Met haar chat open"
+# en: Every 50 minutes, tell me to get up
+new.remind_me.says = "Zeg elke 50 minuten dat ik moet opstaan"
+# en: Until you say “stop”
+new.remind_me.does = "Tot je ‘stop’ zegt"
+# en: With anything you like
+new.remind_me.first = "Met wat je wilt"
+# en: A ring in the menu bar shows when it is due: click it
+new.its_ring.does = "Een ring in de menubalk toont wanneer: klik erop"
+# en: Your Claude usage is now the number that /usage shows
+better.same_usage = "Je Claude-gebruik is nu het getal dat /usage toont"
+
 [news."0.5.3"]
 # en: A bar at the top shows the step a long task is at
 better.bar = "Een balk bovenaan toont bij welke stap een lange taak is"
