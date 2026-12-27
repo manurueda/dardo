@@ -192,7 +192,7 @@ mod tests {
     use futures_util::future::LocalBoxFuture;
 
     use super::*;
-    use crate::fields::does_what_is_typed;
+    use crate::fields::{are_words, does_what_is_typed};
     use crate::testing::{element, line, line_on};
 
     /// A decider that gives one reply, or none at all.
@@ -262,6 +262,7 @@ mod tests {
             elements,
             harmless: false,
             does_its_text: elements.is_empty() || elements.iter().any(|on| does_what_is_typed(on)),
+            only_words: cmd.typed().is_some_and(are_words),
             plain: true,
             frame: None,
             context,
@@ -295,6 +296,7 @@ mod tests {
                 elements: &[],
                 harmless: false,
                 does_its_text: false,
+                only_words: true,
                 plain: true,
                 frame,
                 context: "",
