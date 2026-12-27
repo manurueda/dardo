@@ -27,8 +27,8 @@ fn answer(who: Who, asked: &str) -> &'static str {
 }
 
 async fn plays(app: &App) {
-    app.talks(900, 700).await;
-    app.talks(700, 700).await;
+    app.talks(900, 300).await;
+    app.talks(700, 300).await;
     app.talks(900, 3000).await;
     app.talks(400, 3000).await;
 }
