@@ -2,7 +2,7 @@
 
 use std::mem::take;
 
-use dardo_kernel::{Sentence, one_text};
+use dardo_kernel::one_text;
 use dardo_text::sentences::{ENDS, needs_no_space};
 use tokio::time::Instant;
 

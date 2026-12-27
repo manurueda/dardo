@@ -10,7 +10,7 @@ use tokio::time::Instant;
 use super::hands::begins_again;
 use super::trial::Parts;
 use super::{List, News, Then, one};
-use crate::entry::{By, Entry, Hold, Id, State, What};
+use crate::entry::{By, Entry, Id, State, What};
 use crate::event::Event;
 
 /// What they want back.
