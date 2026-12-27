@@ -373,6 +373,7 @@ impl Repeats {
             Came::NotYet(_) | Came::IsSo => 0,
             Came::Done | Came::Stopped | Came::Nothing => one.unseen,
         };
+        let is_heard = matches!(came, Came::IsSo | Came::Done);
         let over = match came {
             Came::Nothing => (one.in_vain >= IN_VAIN).then_some(Over::InVain),
             Came::Stopped => None,
@@ -384,7 +385,7 @@ impl Repeats {
             }
             Came::IsSo | Came::Done => one.counts().then_some(Over::Enough),
         };
-        if over.is_some() || matches!(came, Came::IsSo | Came::Done) {
+        if over.is_some() || is_heard {
             self.last = Some((id.into(), now));
         }
         over.map(|over| (self.all.remove(at), over))
