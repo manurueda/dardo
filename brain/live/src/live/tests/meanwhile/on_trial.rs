@@ -33,6 +33,28 @@ async fn what_has_begun_goes_on_and_what_sends_waits_for_the_end() {
     .await;
 }
 
+/// "No, not to Ana", and the speech model had failed. Nobody knows that, so the line waits until they say it again.
+#[tokio::test(start_paused = true)]
+async fn what_waits_for_the_end_does_so_too_when_nobody_understood_it() {
+    plays(async {
+        let said = [Ok(MAIL.into()), Err(SpeechError::Status(500)), Ok("send it".into())];
+        let replies = ["press cmd+1\npress enter\nDONE Sent."];
+        let call = WithAList::with(ScriptedRecognizer::new(said), replies, Rc::default()).await;
+        let desk = &call.world.desk;
+        desk.takes.set(Duration::from_millis(800));
+        sends_after(desk, 1);
+        call.talks(600, 1_000).await;
+        call.talks(600, A_WHILE).await;
+        assert_eq!(call.ran(), ["press cmd+1", "press enter"], "it is only tried");
+        assert!(!call.told().contains(&"Sent.".to_owned()));
+        call.talks(600, A_WHILE).await;
+        assert_eq!(call.ran(), ["press enter"]);
+        assert_eq!((call.told(), call.model.turns()), (vec!["Sent.".to_owned()], 1));
+        assert!(call.is_through(), "{:?}", call.states());
+    })
+    .await;
+}
+
 /// As without a list, only that this happens when they have said more, and not with the first sound of it.
 #[tokio::test(start_paused = true)]
 async fn when_nothing_has_come_of_it_all_their_words_are_one_question() {

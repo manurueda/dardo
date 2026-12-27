@@ -89,6 +89,8 @@ pub struct List {
     is_told: bool,
     /// They had, at some time in this order.
     was_told: bool,
+    /// They have finished, and nobody could tell what they said last.
+    missed_the_end: bool,
     /// The last sentence before this round: from their first sound until they are taken
     /// to have finished.
     round: u64,
@@ -189,7 +191,7 @@ impl List {
 
     /// They make a sound. It may be a noise.
     pub fn talks(&mut self) -> Vec<Event> {
-        self.talks = true;
+        (self.talks, self.missed_the_end) = (true, false);
         if !take(&mut self.is_told) {
             return vec![];
         }
@@ -234,6 +236,18 @@ impl List {
     pub fn finishes(&mut self) -> Vec<Event> {
         self.round_ends();
         self.settles(vec![])
+    }
+
+    /// The same, and nobody could tell what they said last. It may have been "no, not to
+    /// Ana", so what waits for their last word goes on waiting, as when they ask for that.
+    pub fn misses_the_end(&mut self) -> Vec<Event> {
+        self.missed_the_end = true;
+        self.finishes()
+    }
+
+    /// They have finished, and what waited for that still does.
+    fn is_held_back(&self) -> bool {
+        (self.is_held || self.missed_the_end) && !self.talks
     }
 
     /// They are in an order and have not finished. What they only typed is over with its
@@ -316,7 +330,7 @@ impl List {
         }
         self.order += 1;
         self.is_open = true;
-        (self.is_told, self.was_told) = (false, false);
+        (self.is_told, self.was_told, self.missed_the_end) = (false, false, false);
         (self.waited, self.is_held, self.knows_the_end) = (None, false, false);
         (self.is_corrected, self.is_lost, self.gave_up) = (false, false, false);
         self.trial = None;
@@ -347,7 +361,7 @@ impl List {
     /// The Director has nothing more to say to it. They can hold back only what is left
     /// to do.
     fn is_all_answered(&self) -> bool {
-        let is_held = self.is_held && self.is_left_to_do();
+        let is_held = self.is_held_back() && self.is_left_to_do();
         !is_held && self.asking.is_none() && self.question().is_none()
     }
 

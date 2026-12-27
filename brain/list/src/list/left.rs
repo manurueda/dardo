@@ -13,7 +13,7 @@ impl List {
     /// for an answer of theirs does not, and neither does what they asked to wait with,
     /// nor what stands behind one of these.
     pub fn has_open(&self) -> bool {
-        let is_held = self.is_held && !self.talks;
+        let is_held = self.is_held_back();
         let waits = |entry: &Entry| {
             let is_with_them = is_held && entry.by == By::Voice && self.has_to_wait(entry);
             self.waits_for_an_answer(entry) || is_with_them
