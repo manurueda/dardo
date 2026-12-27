@@ -1713,6 +1713,18 @@ yesterday = "{number}, ਕੱਲ੍ਹ"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Show me the list"
+# en: Shows every step, and goes on working
+new.show_list.does = "ਸਾਰੇ ਪੜਾਅ ਦਿਖਾਉਂਦਾ ਹੈ ਤੇ ਕੰਮ ਜਾਰੀ ਰੱਖਦਾ ਹੈ"
+# en: During a long task
+new.show_list.first = "ਲੰਮੇ ਕੰਮ ਦੌਰਾਨ"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "ਪੱਟੀ ’ਤੇ ਪੁਆਇੰਟਰ ਰੱਖੋ: ਲਿਸਟ ਖੁੱਲ੍ਹਦੀ ਹੈ, Dardo ਉਡੀਕਦਾ ਹੈ"
+# en: The bar says who it writes to, not what
+better.to_whom = "ਪੱਟੀ ਦੱਸਦੀ ਹੈ ਕਿਸ ਨੂੰ ਲਿਖਦਾ ਹੈ, ਕੀ ਨਹੀਂ"
+
 [news."0.5.4"]
 # en: Every 10 minutes, see if Ana wrote
 new.every_so_often.says = "Every 10 minutes, see if Ana wrote"

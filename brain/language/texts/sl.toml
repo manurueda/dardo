@@ -1791,6 +1791,18 @@ yesterday = "{number}, včeraj"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Show me the list"
+# en: Shows every step, and goes on working
+new.show_list.does = "Pokaže vse korake in dela naprej"
+# en: During a long task
+new.show_list.first = "Med dolgo nalogo"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "Kazalec na vrstico: odpre se seznam, Dardo pa počaka"
+# en: The bar says who it writes to, not what
+better.to_whom = "Vrstica pove, komu piše, ne kaj"
+
 [news."0.5.4"]
 # en: Every 10 minutes, see if Ana wrote
 new.every_so_often.says = "Every 10 minutes, see if Ana wrote"

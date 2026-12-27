@@ -1713,6 +1713,18 @@ yesterday = "{number}, gisteren"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Laat me de lijst zien"
+# en: Shows every step, and goes on working
+new.show_list.does = "Toont alle stappen en werkt door"
+# en: During a long task
+new.show_list.first = "Tijdens een lange taak"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "Zet de aanwijzer op de balk: de lijst opent en Dardo wacht"
+# en: The bar says who it writes to, not what
+better.to_whom = "De balk zegt aan wie hij schrijft, niet wat"
+
 [news."0.5.4"]
 # en: Every 10 minutes, see if Ana wrote
 new.every_so_often.says = "Kijk elke 10 minuten of Ana iets schreef"

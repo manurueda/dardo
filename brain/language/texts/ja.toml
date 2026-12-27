@@ -1672,6 +1672,18 @@ yesterday = "{number}、昨日"
 # en: {number}, {date}
 dated = "{number}、{date}"
 
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "リストを見せて"
+# en: Shows every step, and goes on working
+new.show_list.does = "作業を続けたまま全部の段階を出します"
+# en: During a long task
+new.show_list.first = "長い作業の途中で"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "バーにポインタを置くと、リストが出てDardoは待ちます"
+# en: The bar says who it writes to, not what
+better.to_whom = "バーには宛先だけが出て、内容は出ません"
+
 [news."0.5.4"]
 # en: Every 10 minutes, see if Ana wrote
 new.every_so_often.says = "10分ごとにアナから返事が来たか見て"

@@ -1869,6 +1869,18 @@ yesterday = "{number}، أمس"
 # en: {number}, {date}
 dated = "{number}، {date}"
 
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "أرني القائمة"
+# en: Shows every step, and goes on working
+new.show_list.does = "تظهر كل الخطوات ويستمر العمل"
+# en: During a long task
+new.show_list.first = "أثناء مهمة طويلة"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "ضع المؤشر على الشريط: تظهر القائمة وينتظر Dardo"
+# en: The bar says who it writes to, not what
+better.to_whom = "الشريط يقول لمن يكتب، لا ماذا يكتب"
+
 [news."0.5.4"]
 # en: Every 10 minutes, see if Ana wrote
 new.every_so_often.says = "انظر كل 10 دقائق هل كتبت آنا"

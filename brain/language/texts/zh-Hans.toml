@@ -1674,6 +1674,18 @@ yesterday = "{number}，昨天"
 # en: {number}, {date}
 dated = "{number}，{date}"
 
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "给我看清单"
+# en: Shows every step, and goes on working
+new.show_list.does = "显示所有步骤，同时继续工作"
+# en: During a long task
+new.show_list.first = "长任务进行时"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "把指针停在横条上：清单打开，Dardo 会等你"
+# en: The bar says who it writes to, not what
+better.to_whom = "横条只显示写给谁，不显示内容"
+
 [news."0.5.4"]
 # en: Every 10 minutes, see if Ana wrote
 new.every_so_often.says = "每10分钟看看安娜有没有发消息"

@@ -1672,6 +1672,18 @@ yesterday = "{number}, hôm qua"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Cho tôi xem danh sách"
+# en: Shows every step, and goes on working
+new.show_list.does = "Hiện mọi bước và vẫn làm tiếp"
+# en: During a long task
+new.show_list.first = "Khi đang làm việc dài"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "Đặt con trỏ lên thanh: danh sách mở ra và Dardo chờ"
+# en: The bar says who it writes to, not what
+better.to_whom = "Thanh cho biết nhắn cho ai, không cho biết nội dung"
+
 [news."0.5.4"]
 # en: Every 10 minutes, see if Ana wrote
 new.every_so_often.says = "Cứ 10 phút xem Ana đã nhắn chưa"

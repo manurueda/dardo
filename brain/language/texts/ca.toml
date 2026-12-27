@@ -1729,6 +1729,18 @@ yesterday = "{number}, ahir"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Enséñame la lista"
+# en: Shows every step, and goes on working
+new.show_list.does = "Surt amb tots els passos i continua"
+# en: During a long task
+new.show_list.first = "En una tasca llarga"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "Posa el punter a la barra: surt la llista i Dardo espera"
+# en: The bar says who it writes to, not what
+better.to_whom = "La barra diu a qui escriu, no què"
+
 [news."0.5.4"]
 # en: Every 10 minutes, see if Ana wrote
 new.every_so_often.says = "Cada 10 minutos mira si ha escrito Ana"

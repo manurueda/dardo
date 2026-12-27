@@ -1582,6 +1582,17 @@ today = "{number}, today"
 yesterday = "{number}, yesterday"
 dated = "{number}, {date}"
 
+[news."0.5.5"]
+date = 2026-12-27
+# The list of the steps of a long request, under the bar at the top right. The work goes on meanwhile.
+new.show_list.says = "Show me the list"
+new.show_list.does = "Shows every step, and goes on working"
+new.show_list.first = "During a long task"
+# It stops while they look, and goes on by itself once they take the pointer away.
+new.rest_on_it.does = "Rest the pointer on the bar: the list opens, and it waits"
+# “Write to Ada”: the message itself is only on the list, in case somebody else looks at the screen.
+better.to_whom = "The bar says who it writes to, not what"
+
 [news."0.5.4"]
 date = 2026-12-27
 # It looks by itself, and tells them once. Ana is anybody who writes to them, and Dardo sees there whether she did.

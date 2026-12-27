@@ -1672,6 +1672,18 @@ yesterday = "{number}, เมื่อวานนี้"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Show me the list"
+# en: Shows every step, and goes on working
+new.show_list.does = "แสดงทุกขั้นตอนและทำงานต่อไป"
+# en: During a long task
+new.show_list.first = "ระหว่างงานยาว"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "วางตัวชี้บนแถบ: รายการจะเปิดและ Dardo จะรอ"
+# en: The bar says who it writes to, not what
+better.to_whom = "แถบบอกว่าเขียนถึงใคร ไม่บอกว่าเขียนอะไร"
+
 [news."0.5.4"]
 # en: Every 10 minutes, see if Ana wrote
 new.every_so_often.says = "Every 10 minutes, see if Ana wrote"

@@ -2248,6 +2248,18 @@ yesterday = "{number}, ayer"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.5"]
+# en: Show me the list
+new.show_list.says = "Enséñame la lista"
+# en: Shows every step, and goes on working
+new.show_list.does = "Sale con todos los pasos y sigue"
+# en: During a long task
+new.show_list.first = "En una tarea larga"
+# en: Rest the pointer on the bar: the list opens, and it waits
+new.rest_on_it.does = "Pon el puntero en la barra: sale la lista y Dardo espera"
+# en: The bar says who it writes to, not what
+better.to_whom = "La barra dice a quién escribe, no qué"
+
 [news."0.5.4"]
 # en: Every 10 minutes, see if Ana wrote
 new.every_so_often.says = "Cada 10 minutos mira si ha escrito Ana"
