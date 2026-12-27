@@ -191,6 +191,7 @@ fn whoever_writes_a_text_as_a_part_of_it_sends_it() {
     list.asks().unwrap();
     list.tells(Line::Text(1, "Ana".into()), allows);
     list.answered();
+    list.came_of(1);
     says(&mut list, "Send it.");
     answers(&mut list, [Line::Ready(2, Step::Send(1))]);
     let whole = &list.entries()[0];

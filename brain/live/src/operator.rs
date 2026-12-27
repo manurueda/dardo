@@ -152,7 +152,8 @@ impl Operator {
                     self.is_theirs = false;
                     self.turns_to(given);
                     // They are in the history already.
-                    self.told.hears_whole(given, &words(&given.what));
+                    self.told.hears_whole(given);
+                    self.told.did(given.id, &words(&given.what));
                     self.in_hand.takes(vec![given.clone()]);
                     let _ = sure.set(());
                     Ok(self.beside(work).await)
@@ -319,19 +320,23 @@ impl Operator {
     async fn does_whole(&mut self, mind: &mut Mind, given: &Given, words: &str) -> Result<(), Dropped> {
         let new = match self.untouched.take() == Some(given.id) {
             true => self.told.hears(&given.said),
-            false => match self.told.hears_whole(given, words) {
-                Some((new, before)) => {
+            false => match self.told.hears_whole(given) {
+                Some(new) => {
                     self.tells(mind, &new);
                     let have_finished = self.in_hand.has_finished();
                     // Else it would do the others with it, and those have a question of their own.
                     let is_all = have_finished && self.in_hand.is_alone();
                     mind.history.note(match is_all {
                         true => ALL_OF_IT.to_owned(),
-                        false => self.told.note_whole(given.id, words, before.as_deref(), have_finished),
+                        false => self.told.note_whole(given.id, words, have_finished),
                     });
+                    self.told.did(given.id, words);
                     return self.is_asked(mind, words, None).await;
                 }
-                None => words.to_owned(),
+                None => {
+                    self.told.did(given.id, words);
+                    words.to_owned()
+                }
             },
         };
         let order = self.desk.order(words);
@@ -418,15 +423,26 @@ impl Operator {
             self.untouched = self.in_hand.now();
         }
         let first = of_order(&came, tells).unwrap_or(Ended::GivesBack);
+        self.is_over(&first);
         self.in_hand.is_over(first, Ended::GivesBack);
         came.told().filter(|_| tells).map(|told| News::Says(told.into()))
     }
 
+    /// The model knows that it is done, whatever they add to it.
+    fn is_over(&mut self, how: &Ended) {
+        if let (Ended::Done(_), Some(id)) = (how, self.in_hand.now()) {
+            self.told.is_done(id);
+        }
+    }
+
     /// The same, when the model did it. What it told them itself they have seen, unless they talked at that moment.
-    fn is_answered(&self, mind: &Mind, answer: Answer, tells: bool) -> Option<News> {
+    fn is_answered(&mut self, mind: &Mind, answer: Answer, tells: bool) -> Option<News> {
         let problem = mind.problem(&answer);
         match of_answer(answer, mind.is_seen, problem.as_ref().filter(|_| !tells)) {
-            Ending::Done(words) => self.in_hand.is_done(words),
+            Ending::Done(words) => {
+                self.is_over(&Ended::Done(String::new()));
+                self.in_hand.is_done(words);
+            }
             Ending::Not { first, others } => self.in_hand.is_over(first, others),
         }
         problem.filter(|_| tells).map(News::Failed)

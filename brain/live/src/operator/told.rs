@@ -41,6 +41,8 @@ struct Part {
     words: String,
     /// The order in which it was told to do it. `None`: it was not.
     asked_in: Option<u32>,
+    /// The words of it that are done.
+    done: Option<String>,
 }
 
 impl Told {
@@ -60,12 +62,9 @@ impl Told {
     }
 
     /// The same of one thing that it is to do as they said it: only of the sentences that
-    /// this comes from. With the words that it knew it by. `None`: it knows nothing of them, so
-    /// they are a question of their own. Else some of it may be done, or it was at this one
-    /// before.
-    pub fn hears_whole(&mut self, given: &Given, words: &str) -> Option<(String, Option<String>)> {
-        let before = self.words_of(given.id).map(str::to_owned);
-        self.did(given.id, words);
+    /// this comes from. `None`: it knows nothing of them, so they are a question of their own.
+    /// Else some of it may be done, or it was at this one before.
+    pub fn hears_whole(&mut self, given: &Given) -> Option<String> {
         let is_known = |number: &u64| self.heard.contains(number);
         let of_it = given
             .said
@@ -77,9 +76,9 @@ impl Told {
             .from
             .iter()
             .chain(of_it.iter().flat_map(|sentence| &sentence.replaces));
-        let is_new = before.is_none() && !numbers.any(is_known);
+        let is_new = self.words_of(given.id).is_none() && !numbers.any(is_known);
         let new = self.hears(&of_it);
-        (!is_new).then_some((new, before))
+        (!is_new).then_some(new)
     }
 
     /// What that part was when it was done last.
@@ -106,14 +105,23 @@ impl Told {
         note
     }
 
-    /// The same of one that it does as they said it, and what it knew of that `before`: so
-    /// much of it is done, or it has begun with that.
-    pub fn note_whole(&mut self, id: Id, now: &str, before: Option<&str>, have_finished: bool) -> String {
-        let more = before
-            .and_then(|before| rest_of(now, before))
-            .filter(|more| !more.is_empty());
+    /// All of that is done, as it knows it.
+    pub fn is_done(&mut self, id: Id) {
+        if let Some(part) = self.parts.iter_mut().find(|part| part.id == id) {
+            part.done = Some(part.words.clone());
+        }
+    }
+
+    /// The same of one that it does as they said it. What is done of that it is not told to do once more.
+    pub fn note_whole(&mut self, id: Id, now: &str, have_finished: bool) -> String {
+        let part = self.parts.iter().find(|part| part.id == id);
+        let done = part.and_then(|part| part.done.as_deref());
+        let before = part.map(|part| &*part.words).filter(|before| *before != now).or(done);
         let note = match self.is_first() && !have_finished {
-            true => one(more.unwrap_or(now), None, true, false),
+            true => {
+                let more = done.and_then(|done| rest_of(now, done)).filter(|more| !more.is_empty());
+                one(more.unwrap_or(now), None, true, false)
+            }
             false => one(now, before, false, have_finished),
         };
         self.knows_of(id, now, self.order);
@@ -128,11 +136,12 @@ impl Told {
 
     fn knows_of(&mut self, id: Id, words: &str, asked_in: Option<u32>) {
         let at = self.parts.iter().position(|part| part.id == id);
-        let before = at.and_then(|at| self.parts.remove(at).asked_in);
+        let before = at.map(|at| self.parts.remove(at));
         self.parts.push(Part {
             id,
             words: words.to_owned(),
-            asked_in: asked_in.or(before),
+            asked_in: asked_in.or(before.as_ref().and_then(|before| before.asked_in)),
+            done: before.and_then(|before| before.done),
         });
     }
 }
@@ -335,48 +344,50 @@ mod tests {
             let mut told = Told::default();
             told.hears(&said[..knows]);
             let given = whole(7, "Those words.", &said, from);
-            let heard = told.hears_whole(&given, "Those words.");
-            assert_eq!(heard.map(|(new, _)| new).as_deref(), new, "{knows}: {from:?}");
+            assert_eq!(told.hears_whole(&given).as_deref(), new, "{knows}: {from:?}");
             // It was broken off, and comes again as it was.
-            let again = told.hears_whole(&given, "Those words.");
-            assert_eq!(again, Some((String::new(), Some("Those words.".into()))));
+            assert_eq!(told.hears_whole(&given).as_deref(), Some(""));
             // The rest of them is another part.
             let rest: Vec<u64> = (1..=3)
                 .filter(|number| *number > knows as u64 && !from.contains(number))
                 .collect();
             let others = whole(8, "The rest.", &said, &rest);
-            assert_eq!(told.hears_whole(&others, "The rest."), None);
+            assert_eq!(told.hears_whole(&others), None);
         }
     }
 
-    /// It is not told to do once more what it has done.
+    /// It is not told to do once more what it has done, and what it had only begun with
+    /// it hears whole.
     #[test]
-    fn of_a_whole_that_grows_it_is_told_what_is_new() {
+    fn of_a_whole_that_grows_it_is_told_what_is_not_done() {
         const MAIL: &str = "Open the mail.";
         let both = format!("{MAIL} And the notes.");
-        let told = || {
+        let told = |is_done: bool| {
             let mut told = Told::default();
             told.turns_to(1, |_| true);
             told.did(1, MAIL);
+            if is_done {
+                told.is_done(1);
+            }
             told
         };
-        let mut first = told();
-        let note = first.note_whole(1, &both, Some(MAIL), false);
-        assert!(
-            note.contains("Do only this part now, to its end: \"And the notes.\"."),
-            "{note}"
-        );
+        for (is_done, part) in [(true, "And the notes."), (false, &*both)] {
+            let note = told(is_done).note_whole(1, &both, false);
+            assert!(note.contains(&format!("to its end: \"{part}\".")), "{note}");
+        }
         let add = "and add to \"Open the mail.\": \"And the notes.\"";
+        let mut first = told(false);
+        assert_eq!(first.note_whole(1, &both, true), format!("{FINISHED}, {add}"));
+        // It was broken off.
         assert_eq!(
-            told().note_whole(1, &both, Some(MAIL), true),
-            format!("{FINISHED}, {add}")
+            first.note_whole(1, &both, false),
+            format!("{TALK}. Your next part: \"{both}\"")
         );
-        first.did(2, MAIL);
-        assert_eq!(first.note_whole(2, &both, Some(MAIL), false), format!("{TALK}, {add}"));
-        // It was broken off, or some of it was heard wrong.
-        let again = first.note_whole(1, &both, Some(&both), false);
-        assert_eq!(again, format!("{TALK}. Your next part: \"{both}\""));
-        let other = first.note_whole(1, "Open the map.", Some(&both), true);
+        let mut first = told(true);
+        first.note_whole(1, &both, true);
+        assert_eq!(first.note_whole(1, &both, false), format!("{TALK}, {add}"));
+        // Some of it was heard wrong.
+        let other = first.note_whole(1, "Open the map.", true);
         assert_eq!(
             other,
             format!("{FINISHED}. Instead of \"{both}\" they want: \"Open the map.\"")
