@@ -45,8 +45,7 @@ impl Talk {
         Talk { world, desk, list }
     }
 
-    /// The same without a list.
-    fn as_ever(self) -> Talk {
+    fn without_a_list(self) -> Talk {
         let desk = LiveDesk {
             asked: Rc::default(),
             ..self.desk
@@ -220,7 +219,7 @@ async fn only_they_teach_it_a_shortcut() {
 /// With a list each sentence comes by itself. Without one the last four hundred letters count, as ever.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn the_first_sentence_of_a_long_order_counts_for_its_last_line() {
-    for (talk, asks) in [(Talk::with(&[]), 0), (Talk::with(&[]).as_ever(), 1)] {
+    for (talk, asks) in [(Talk::with(&[]), 0), (Talk::with(&[]).without_a_list(), 1)] {
         // Nobody knows what it deletes there.
         talk.world.app.focused.take();
         talk.desk.tell(heard("delete the old drafts", false));
@@ -238,7 +237,7 @@ async fn the_first_sentence_of_a_long_order_counts_for_its_last_line() {
 /// Also when it could put things back.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn without_a_list_the_app_hears_what_it_always_did() {
-    let talk = Talk::with(&["undo", "ax.at"]).as_ever();
+    let talk = Talk::with(&["undo", "ax.at"]).without_a_list();
     let Talk { world, desk, .. } = &talk;
     world.app.there.replace(Some(named("AXLink", "Trains")));
     desk.works_for(Some(SAID));

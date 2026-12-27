@@ -7,7 +7,6 @@ use std::rc::Rc;
 use dardo_data::{By, End};
 use dardo_live::{Answer, Eyes, News, Note, Ordered};
 
-use super::list;
 use super::trace::{Came, LETTERS, Part, Talk, Trace, WORDS};
 use super::workplace::Workplace;
 
@@ -146,10 +145,6 @@ impl Spoken {
             return self.trace.borrow().says(words);
         }
         let before = self.trace.borrow().undone();
-        if before.is_none() && list::is_there(&self.place) {
-            // The work goes on, and a password that it types for them now goes with what they say next.
-            self.trace.borrow().hides_a_secret();
-        }
         self.ends(End::WentOn);
         let trace = self.orders(words);
         if let Some(before) = before {
@@ -496,19 +491,19 @@ mod tests {
         assert!(why(3).is_some() && why(2).as_deref() == Some("Where?"));
     }
 
-    /// The page with the field may come up only now. The record keeps no words that name a password in any case. The app
-    /// that shows their orders gets them without a list, for then nothing more is typed for that one.
+    /// The page with the field may come up only now, when that order is over. So whatever names a password is only
+    /// counted from the start, in the record and for the app.
     #[tokio::test(flavor = "local", start_paused = true)]
     async fn who_talks_on_while_it_logs_them_in_leaves_no_password_behind() {
-        const SAID: &str = "Log me in, my password is hunter2.";
-        for (has_a_list, shows) in [(false, SAID), (true, "(34 letters)")] {
+        for has_a_list in [false, true] {
             let (world, desk) = conversation(has_a_list).await;
-            desk.tell(heard(SAID, true));
+            desk.tell(heard("Log me in, my password is hunter2.", true));
             desk.note(Note::Did("wait 5"));
             desk.tell(heard("And then open the mail.", true));
             after(1).await;
             assert_eq!(ended(&world)[0].0, "(34 letters)");
-            assert_eq!(world.app.values("order.ended", "said"), [shows]);
+            assert_eq!(world.app.values("order.began", "said")[0], "(34 letters)");
+            assert_eq!(world.app.values("order.ended", "said"), ["(34 letters)"]);
         }
     }
 
