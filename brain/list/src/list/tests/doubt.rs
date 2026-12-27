@@ -133,7 +133,8 @@ fn what_they_take_back_of_the_order_before_can_be_about_this_one_too() {
     list.did(id, 8);
     says(&mut list, "Leave the name.");
     answers(&mut list, [Line::Undo(first)]);
-    assert_eq!((in_doubt(&list), list.turn(id)), (vec![id], None));
+    // So is the first one by these words, and nothing comes of that: it is over.
+    assert_eq!((in_doubt(&list), list.turn(id)), (vec![first, id], None));
     says(&mut list, "Yes.");
     assert!(in_doubt(&list).is_empty());
 }
