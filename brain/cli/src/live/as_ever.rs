@@ -1,11 +1,10 @@
-//! A whole session of the program, with all that the brain asks Claude and tells the app. Nobody has switched on that Dardo
-//! works while they talk, so it is as before that came: `as_ever.txt` was written by the code of 0.5.6, which knows nothing
-//! of it, and this file passes there as it stands here.
+//! A whole session of the program, with all that the brain asks Claude and tells the app. Nobody has switched on that
+//! Dardo works while they talk, so it is as before that came: `as_ever.txt` was written by the code of 0.5.6, which
+//! knows nothing of it, and this file passes there as it stands here.
 //!
 //! Who changes what the brain asks or tells everybody changes that text with it. The test prints what it is now.
 
 use std::cell::{Cell, RefCell};
-use std::collections::VecDeque;
 use std::future::ready;
 use std::rc::Rc;
 use std::time::Duration;
@@ -30,40 +29,80 @@ use crate::outside::Outside;
 
 const AS_EVER: &str = include_str!("as_ever.txt");
 
-/// What the ear writes down, one recording after the other.
-const SAID: &[&str] = &[
-    "Write to Ada that I am late.",
-    "Open the calendar and",
-    "go to Friday.",
-    "Answer Ada, Theo and Ana.",
-    "And tell me what time it is.",
-    "Show me the list.",
-    "Send it.",
-    "Yes.",
-    "Move all of these to the archive.",
-    "Stop.",
-    "Go on.",
-    "Close the window.",
-    "Put the notes in order.",
+/// What the ear writes down, one recording after the other, and what Claude answers once it has read that.
+const SAID: &[(&str, &str)] = &[
+    (
+        "Write to Ada that I am late.",
+        "press cmd+n\ntype \"Ada\"\npress tab\ntype \"I am late.\"\nDONE It is written.",
+    ),
+    ("Open the calendar and", "SILENT"),
+    // The whole recording, once they go on.
+    (
+        "Open the calendar and go to Friday.",
+        "open \"Calendar\"\npress cmd+t\nDONE",
+    ),
+    // Nobody needs a model for that.
+    ("Scroll down.", "SILENT"),
+    (
+        "Answer Ada, Theo and Ana.",
+        "plan about \"Answers\" \"Ada\" \"Theo\" \"Ana\"\npress cmd+1\ntype \"See you at 5\"\ntick\npress cmd+2\n\
+         type \"Thank you\"\ntick\npress cmd+3\ntype \"On my way\"\ntick\nDONE All three are written.",
+    ),
+    (
+        "And tell me what time it is.",
+        "It is five.\npress cmd+2\ntype \"Thank you\"\ntick\npress cmd+3\ntype \"On my way\"\ntick\n\
+         DONE All three are written.",
+    ),
+    ("Show me the list.", "open \"Dardo steps\"\nDONE"),
+    ("Close it.", "press cmd+w\nDONE"),
+    ("Send it.", "click 100 60\nDONE It is sent."),
+    ("Yes.", "SILENT"),
+    (
+        "Move all of these to the archive.",
+        "press cmd+a\npress control+cmd+a\npress cmd+shift+a\nDONE They are in the archive.",
+    ),
+    ("Stop.", "SILENT"),
+    ("Go on.", "press control+cmd+a\nDONE They are in the archive."),
+    ("Close the window.", "press cmd+w\nDONE"),
+    ("Show me your steps.", "SILENT"),
+    ("Hide the steps.", "SILENT"),
+    ("Buy the ticket.", "click 100 160\nDONE The ticket is bought."),
+    ("Yes, pay it.", "SILENT"),
+    (
+        "My password is hunter2, log me in.",
+        "click 100 260\ntype \"hunter2\"\npress return\nDONE You are in.",
+    ),
+    (
+        "Remember that my train leaves at nine.",
+        "remember \"Their train leaves at nine\"\nDONE I know it now.",
+    ),
+    (
+        "Tell me every ten minutes to drink some water.",
+        "every 600 tell \"Drink some water\"\nDONE I tell you every ten minutes.",
+    ),
+    (
+        "Reload this page every ten minutes.",
+        "every 600 do \"Reload the page\"\nDONE I do that from now on.",
+    ),
+    (
+        "Put the notes in order.",
+        "plan about \"Notes\" \"Blue\" \"Green\" \"Red\"\npress cmd+1\ntick\npress cmd+2\ntick\npress cmd+3\ntick\n\
+         DONE They are in order.",
+    ),
 ];
 
-/// What Claude answers them in Live.
-const ANSWERS: &[&str] = &[
-    "press cmd+n\ntype \"Ada\"\npress tab\ntype \"I am late.\"\nDONE It is written.",
-    "open \"Calendar\"\npress cmd+t\nDONE",
-    "plan about \"Answers\" \"Ada\" \"Theo\" \"Ana\"\npress cmd+1\ntype \"See you at 5\"\ntick\npress cmd+2\ntype \"Thank you\"\n\
-     tick\npress cmd+3\ntype \"On my way\"\ntick\nDONE All three are written.",
-    "It is five.\npress cmd+2\ntype \"Thank you\"\ntick\npress cmd+3\ntype \"On my way\"\ntick\nDONE All three are written.",
-    "click 100 60\nDONE It is sent.",
-    "press cmd+a\npress control+cmd+a\npress cmd+shift+a\nDONE They are in the archive.",
-    "press control+cmd+a\nDONE They are in the archive.",
-    "press cmd+w\nDONE",
-    "press cmd+1\npress cmd+2\npress cmd+3\nDONE They are in order.",
-    "press cmd+3\nDONE They are in order.",
+/// And what Claude answers when nobody says a word.
+const UNSAID: &[(&str, &str)] = &[
+    ("[the user asks] Reload the page", "press cmd+r\nDONE"),
+    (
+        "[the user asks] make a folder for my papers",
+        "press cmd+shift+n\ntype \"Papers\"\npress return\nDONE The folder is there.",
+    ),
+    (
+        "[the user said] go on",
+        "press cmd+2\ntick\npress cmd+3\ntick\nDONE They are in order.",
+    ),
 ];
-
-/// And whoever does what they type.
-const TYPED: &[&str] = &["press cmd+shift+n\ntype \"Papers\"\npress return\nDONE The folder is there."];
 
 type Record = Rc<RefCell<Vec<String>>>;
 
@@ -82,14 +121,14 @@ impl Outside for Played {
 
     fn claude(&self, _: &Config, model: &str, system: Box<dyn Fn() -> String>) -> Box<dyn Conversation> {
         let is_live = system().contains("through an open microphone");
-        let (who, answers) = if is_live { ("Live", ANSWERS) } else { ("a task", TYPED) };
+        let who = if is_live { "Live" } else { "a task" };
         let first = system().lines().next().unwrap_or_default().to_owned();
-        self.record
-            .borrow_mut()
-            .push(format!("begins Claude {model} for {who}: {first}"));
+        let begins = format!("begins Claude {model} for {who}: {first}");
+        self.record.borrow_mut().push(begins);
         Box::new(Claude {
             who,
-            it: ScriptedModel::new(answers.iter().copied()),
+            now: Rc::default(),
+            is_new: true,
             record: self.record.clone(),
         })
     }
@@ -108,7 +147,10 @@ impl Outside for Played {
 
 struct Claude {
     who: &'static str,
-    it: Rc<ScriptedModel>,
+    /// It plays the answer that it gives now.
+    now: Rc<ScriptedModel>,
+    /// It remembers nothing.
+    is_new: bool,
     record: Record,
 }
 
@@ -118,9 +160,10 @@ impl Conversation for Claude {
     }
 
     fn ready(&mut self) -> LocalBoxFuture<'_, Result<bool, ModelError>> {
-        self.it.ready()
+        Box::pin(ready(Ok(self.is_new)))
     }
 
+    /// It answers to the newest of what they said that it reads.
     fn ask<'a>(
         &'a mut self,
         text: &'a str,
@@ -129,7 +172,13 @@ impl Conversation for Claude {
     ) -> LocalBoxStream<'a, Result<String, ModelError>> {
         let asked = format!("asks Claude for {}, with {} pictures:\n{text}", self.who, images.len());
         self.record.borrow_mut().push(asked);
-        self.it.ask(text, images, timing)
+        let newest = UNSAID
+            .iter()
+            .chain(SAID.iter().rev())
+            .find(|(said, _)| text.contains(said));
+        self.now = ScriptedModel::new([newest.map_or("SILENT", |(_, answer)| answer)]);
+        self.is_new = false;
+        self.now.ask(text, images, timing)
     }
 }
 
@@ -157,10 +206,10 @@ struct App {
     told: UnboundedSender<Message>,
     /// Numbers its pictures and its sound.
     sent: Cell<u32>,
+    /// What the screen looks like: a grey.
+    looks: Cell<u8>,
     /// The brain numbers its tasks from a number that is another one each time.
     tasks: RefCell<Vec<Value>>,
-    /// The questions that nobody has answered.
-    asked: RefCell<VecDeque<String>>,
 }
 
 impl App {
@@ -185,6 +234,8 @@ impl App {
                         sleep(Duration::from_millis(300)).await;
                         let result = json!({"cmd_id": line["cmd_id"], "ok": true, "at": 1.0});
                         self.says("computer.command.results", json!({"results": [result]}));
+                        // Each line changes something.
+                        self.looks.set((self.looks.get() + 70) % 210);
                         self.shows();
                     }
                 }
@@ -192,10 +243,6 @@ impl App {
                     "ax.result",
                     json!({"query_id": data["query_id"], "elements": what_is_there(&data)}),
                 ),
-                "confirm.request" => {
-                    let id = data["confirm_id"].as_str().unwrap().to_owned();
-                    self.asked.borrow_mut().push_back(id);
-                }
                 _ => {}
             }
         }
@@ -218,11 +265,7 @@ impl App {
             });
             *task = json!(format!("task {}", at + 1));
         }
-        for time in ["at", "began", "ended", "ts"] {
-            if data.get(time).is_some_and(Value::is_number) {
-                data[time] = json!("a time");
-            }
-        }
+        times(data);
     }
 
     fn says(&self, kind: &str, data: Value) {
@@ -235,14 +278,13 @@ impl App {
         self.sent.get()
     }
 
-    /// Another picture than the last one.
     fn shows(&self) {
         let n = self.next();
         let (width, height) = (640, 400);
         let picture = Picture {
             width,
             height,
-            rgb: vec![(n * 7 % 200) as u8; width * height * 3],
+            rgb: vec![self.looks.get(); width * height * 3],
         };
         let _ = self.told.send(Message::Media(encode(
             MediaKind::ScreenFrame,
@@ -252,9 +294,12 @@ impl App {
         )));
     }
 
-    /// Sound as it comes from a microphone, 20 ms at a time.
+    /// Sound as it comes from a microphone, 20 ms at a time, and a picture each second, also when nothing has changed.
     async fn hears(&self, sound: Vec<i16>) {
-        for chunk in sound.chunks(480) {
+        for (at, chunk) in sound.chunks(480).enumerate() {
+            if at % 50 == 49 {
+                self.shows();
+            }
             let bytes: Vec<u8> = chunk.iter().flat_map(|sample| sample.to_le_bytes()).collect();
             let n = self.next();
             let _ = self
@@ -279,19 +324,34 @@ impl App {
     }
 }
 
-/// What the app finds there: a mail that is written, with its button.
-fn what_is_there(query: &Value) -> Value {
-    let of_mail = |role: &str, title: &str, x: i64| json!({"role": role, "title": title, "app": "com.apple.mail", "x": x, "y": 40, "w": 120, "h": 40});
-    let (button, field) = (of_mail("AXButton", "Send", 40), of_mail("AXTextArea", "Message", 200));
-    match query {
-        _ if query["opens"].is_string() => {
-            json!([{"role": "AXApplication", "title": query["opens"], "x": 0, "y": 0, "w": 0, "h": 0}])
-        }
-        _ if query["focus"] == true => json!([field]),
-        _ if query["at"].is_object() || query["kept"] == true => json!([button]),
-        _ if query["menus"] == true || query["chooses"].is_string() || query["looks"].is_string() => json!([]),
-        _ => json!([button, field]),
+/// A moment of today is another number each time.
+fn times(data: &mut Value) {
+    match data {
+        Value::Number(number) if number.as_f64().is_some_and(|number| number > 1e9) => *data = json!("a time"),
+        Value::Array(all) => all.iter_mut().for_each(times),
+        Value::Object(all) => all.values_mut().for_each(times),
+        _ => {}
     }
+}
+
+/// What the app finds there: a mail that is written, with its button, one that pays, and a field for a password.
+fn what_is_there(query: &Value) -> Value {
+    let (mail, shop) = ("com.apple.mail", "com.apple.Safari");
+    match () {
+        () if query["menus"] == true || query["chooses"].is_string() || query["looks"].is_string() => json!([]),
+        () if query["focus"] == true => one(mail, "AXTextArea", "Message", 300),
+        () => match (query["opens"].as_str(), query["at"]["y"].as_i64()) {
+            (Some(name), _) => one("", "AXApplication", name, 0),
+            (_, Some(200..)) => one(shop, "AXSecureTextField", "Password", 240),
+            (_, Some(100..)) => one(shop, "AXButton", "Pay €24.00", 140),
+            _ => one(mail, "AXButton", "Send", 40),
+        },
+    }
+}
+
+/// So far from the top of the picture.
+fn one(app: &str, role: &str, title: &str, y: i64) -> Value {
+    json!([{"role": role, "title": title, "app": app, "x": 40, "y": y, "w": 120, "h": 40}])
 }
 
 /// All of it, as it is now.
@@ -302,13 +362,16 @@ async fn a_whole_session() -> Vec<String> {
         provider: "claude-code:m".into(),
         live_provider: "claude-code:m".into(),
         data_dir: home.path().join("data"),
-        env: [("HOME".to_owned(), home.path().to_str().unwrap().to_owned())].into(),
+        env: [("HOME".to_owned(), home.path().to_str().unwrap().to_owned())]
+            .into_iter()
+            .collect(),
         ..Config::default()
     });
     let played = Played {
         record: record.clone(),
-        ear: ScriptedRecognizer::saying(SAID.iter().copied()),
+        ear: ScriptedRecognizer::saying(SAID.iter().map(|(said, _)| *said)),
     };
+    config.remembered.set(Some(vec![]));
     let adapters = Adapters::new(config.clone(), Rc::new(played));
     let brain = Brain::new("1.2.3", config, Rc::new(adapters)).unwrap();
     let (ours, Connection { heard, told }) = Connection::pair();
@@ -317,8 +380,8 @@ async fn a_whole_session() -> Vec<String> {
         record: record.clone(),
         told,
         sent: Cell::default(),
+        looks: Cell::default(),
         tasks: RefCell::default(),
-        asked: RefCell::default(),
     });
     let _app = Job::spawn(app.clone().attends(heard));
 
@@ -328,8 +391,8 @@ async fn a_whole_session() -> Vec<String> {
         "drive_consent": true, "confirmations": false, "ultra_fast": false, "sends": false, "pays": false,
         "signs_in": false,
         "capabilities": [
-            "ax.at", "ax.focus", "ax.app", "ax.kept", "ax.looks", "ax.menus", "cancel", "countdown", "orders",
-            "payments", "tokens", "undo", "draw", "draw.visible",
+            "ax.at", "ax.focus", "ax.app", "ax.kept", "ax.looks", "ax.menus", "cancel", "countdown", "draw",
+            "draw.visible", "orders", "payments", "repeats", "tokens", "undo",
         ],
     });
     app.says("session.create", greeting);
@@ -344,10 +407,12 @@ async fn a_whole_session() -> Vec<String> {
     // A pause in the middle.
     app.talks(700, 900).await;
     app.talks(500, 4000).await;
-    // Three things, and something else while it is at the first.
+    app.talks(500, 2500).await;
+    // Three things, something else while it is at the first, and all of them before their eyes for a moment.
     app.talks(900, 1500).await;
-    app.talks(700, 4000).await;
-    app.talks(600, 1500).await;
+    app.talks(700, 1200).await;
+    app.talks(600, 700).await;
+    app.talks(400, 4000).await;
     // It is asked for them, and they say yes.
     app.talks(500, 2000).await;
     app.talks(400, 3000).await;
@@ -356,8 +421,18 @@ async fn a_whole_session() -> Vec<String> {
     app.talks(400, 2000).await;
     app.talks(400, 3000).await;
     app.talks(500, 2500).await;
+    // What is left of the list, while nobody is at it.
+    app.talks(600, 1500).await;
+    app.talks(500, 1500).await;
+    // Money, a password, what it is to remember, and what goes on by itself.
+    app.talks(500, 2000).await;
+    app.talks(500, 3000).await;
+    app.talks(1500, 3000).await;
+    app.talks(900, 2000).await;
+    app.talks(900, 2000).await;
+    app.talks(900, 2000).await;
     // Their hand is on the mouse, and they only wanted to look.
-    app.talks(700, 1100).await;
+    app.talks(700, 1000).await;
     let hand = json!({"scope": "user-input", "cmd_ids": [], "released": []});
     app.does("THEY TAKE THE MOUSE", "computer.input.nack", hand, 1000).await;
     app.does("THEY LET GO", "input.go_on", json!({}), 3000).await;
@@ -376,7 +451,7 @@ async fn a_whole_session() -> Vec<String> {
 /// It asks Claude the same, and tells the app the same, in the same order.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn with_the_switch_off_a_whole_session_is_word_for_word_as_before() {
-    let now = a_whole_session().await.join("\n----\n");
+    let now = a_whole_session().await.join("\n");
     let was: Vec<&str> = AS_EVER.lines().collect();
     let is: Vec<&str> = now.lines().collect();
     let other = (0..was.len().max(is.len())).find(|&at| was.get(at) != is.get(at));
