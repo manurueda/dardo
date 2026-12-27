@@ -32,9 +32,6 @@ Written in Rust
 ## badge.licence
 MIT licence
 
-## top.film
-This is how Dardo looks on a Mac. The other apps are made up. A recording in one take, with a clock, comes next.
-
 ## what.text
 Dardo hears you with a speech model on your own Mac, and it thinks with the Claude or ChatGPT plan you already have, or with a model of your own.
 
