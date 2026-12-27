@@ -13,7 +13,7 @@ use tokio::time::timeout;
 
 use crate::asked_for::AskedFor;
 use crate::effect::{Effect, Effects};
-use crate::fields::{by_letters, is_text_input, only_helps_to_write, takes_requests};
+use crate::fields::{by_words, is_text_input, only_helps_to_write, takes_requests};
 use crate::keys::{is_delete_key, is_focus_key};
 use crate::misread::Meant;
 use crate::words::{effects, mild_level};
@@ -39,6 +39,8 @@ pub(crate) struct Case<'a> {
     pub harmless: bool,
     /// Whether what it types is done there, and not only written: see `does_what_is_typed`.
     pub does_its_text: bool,
+    /// It writes words and no more: with a key held they would be shortcuts. See `by_words`.
+    pub only_words: bool,
     /// See `return_may_send`.
     pub plain: bool,
     pub frame: Option<&'a Rc<Frame>>,
@@ -122,8 +124,12 @@ impl Case<'_> {
                 does.insert(Effect::Leaves);
             }
         }
-        if let Some(on) = self.on() {
-            does = by_letters(self.cmd, on, does);
+        // "Google Pay" is an app, and to open one costs nothing.
+        if matches!(self.cmd.verb, Verb::Open { .. }) {
+            does.remove(&Effect::Pays);
+        }
+        if let Some(on) = self.on().filter(|_| self.only_words) {
+            does = by_words(on, does);
         }
         let level = match does.is_empty() {
             true => mild_level(judged, LEVELS),
