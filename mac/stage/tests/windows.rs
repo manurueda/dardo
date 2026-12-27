@@ -211,6 +211,7 @@ mod windows {
         (
             "what it has found is where the bar is",
             what_it_has_found_is_where_the_bar_is,
+            what_is_over_waits_until_they_put_it_away,
         ),
         (
             "the user opens what it has found or closes it",
