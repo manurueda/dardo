@@ -1284,7 +1284,7 @@ mod tests {
         ] {
             let lines = vec![ended("open \"Notes\"", waits(code))];
             assert_eq!(
-                opens.came(&world.place, Ok(lines)).await,
+                opens.came(&world.place, &Asked::default(), Ok(lines)).await,
                 Ordered::AfterTheEnd(why),
                 "{code}"
             );
@@ -1295,7 +1295,7 @@ mod tests {
             ended("type \"llego tarde\"", How::Ran),
             ended("press return", waits("only_after_the_end: sends")),
         ];
-        let came = sends.came(&world.place, Ok(lines)).await;
+        let came = sends.came(&world.place, &Asked::default(), Ok(lines)).await;
         let told = "type \"llego tarde\" (ok), press return (not run: it waits until they have finished)";
         assert!(
             matches!(&came, Ordered::Unknown { tried: Some(tried), .. } if tried == told),

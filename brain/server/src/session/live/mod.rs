@@ -312,7 +312,7 @@ impl LiveMode {
     /// at none, or is over, and somebody else has to.
     pub fn go_on(&self, words: &str) -> bool {
         let was_stopped = self.was_stopped.take();
-        matches!(&*self.state.borrow(), State::On { call, .. } if was_stopped && call.go_on(words))
+        matches!(&*self.state.borrow(), State::On(open) if was_stopped && open.call.go_on(words))
     }
 
     /// Whether somebody who types "cancel" may mean what it does or asks.

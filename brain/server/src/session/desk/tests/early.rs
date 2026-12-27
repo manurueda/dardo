@@ -46,11 +46,16 @@ impl Talk {
     }
 
     fn without_a_list(self) -> Talk {
+        let Talk { world, desk, list } = self;
         let desk = LiveDesk {
+            place: desk.place.clone(),
+            planning: desk.planning.clone(),
+            turn: None,
             asked: Rc::default(),
-            ..self.desk
+            spoken: desk.spoken.clone(),
+            live: desk.live.clone(),
         };
-        Talk { desk, ..self }
+        Talk { world, desk, list }
     }
 
     async fn in_front(&self, app: &str) {
