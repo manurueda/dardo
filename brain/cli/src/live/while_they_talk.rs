@@ -222,7 +222,6 @@ async fn what_they_say_as_they_turn_it_off_is_no_yes() {
     });
     let told = told.await;
     assert_eq!(told.lines("click 100 60"), [], "{}", told.0.join("\n"));
-    panic!("LOOK\n{}", told.0.join("\n"));
 }
 
 /// What cannot be taken back waits on the list. They begin to say "No, leave it", and turn Live off in the middle of it.
@@ -245,6 +244,37 @@ async fn nothing_is_deleted_when_they_turn_it_off_in_the_middle_of_a_no() {
     assert_eq!(told.lines("click 100 320"), [], "{}", told.0.join("\n"));
 }
 
+/// "Delete the mail. No, leave it": they turn Live off in the middle of that "no".
+async fn turns_it_off_in_the_middle_of_a_no(works_while_talking: bool) -> Told {
+    let answer = |who: Who, asked: &str| match who {
+        Who::Live if asked.contains("Delete the mail.") => after(500, "click 100 320\nDONE It is deleted."),
+        _ => "DONE".into(),
+    };
+    let config = Config {
+        works_while_talking,
+        ..Config::default()
+    };
+    let told = a_session(config, ["Delete the mail."], answer, async |app| {
+        app.talks(1200, 400).await;
+        app.talks(2000, 0).await;
+        app.does("THEY TURN IT OFF", "live.stop", json!({}), 15000).await;
+    });
+    Told(told.await)
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn one_sentence_alone_deletes_nothing_when_they_were_taking_it_back() {
+    let told = turns_it_off_in_the_middle_of_a_no(true).await;
+    assert_eq!(told.lines("click 100 320"), [], "{}", told.0.join("\n"));
+}
+
+/// As it is today, and it is no find: the button ends all of it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn with_the_switch_off_the_button_deletes_nothing() {
+    let told = turns_it_off_in_the_middle_of_a_no(false).await;
+    assert_eq!(told.lines("click 100 320"), [], "{}", told.0.join("\n"));
+}
+
 /// They ask for a moment while a line waits. When they say go, the model has to hear what it has done already: a new
 /// letter is open.
 #[tokio::test(flavor = "local", start_paused = true)]
@@ -258,7 +288,7 @@ async fn after_a_moment_it_goes_on_where_it_was() {
             Who::List if has("And write to Ana") => after(500, "NOW 2 write to Ana that I come at nine"),
             Who::List if GOES.get() => "DONE".into(),
             Who::List => "WAIT".into(),
-            Who::Live if has("type \"I come at nine.\" (ok)") => "DONE It is written.".into(),
+            Who::Live if has("type \"I come at nine.\" on \"Message\" (ok)") => "DONE It is written.".into(),
             Who::Live if has("press cmd+n (ok)") => after(500, "type \"I come at nine.\"\nDONE It is written."),
             Who::Live if has("write to Ana") => {
                 after(500, "press cmd+n\ntype \"I come at nine.\"\nDONE It is written.")
@@ -282,4 +312,64 @@ async fn after_a_moment_it_goes_on_where_it_was() {
     let told = told.await;
     assert_eq!(told.lines("press cmd+n").len(), 1, "{}", told.0.join("\n"));
     assert_eq!(told.lines("type \"I come at nine.\"").len(), 1, "{}", told.0.join("\n"));
+}
+
+/// "Open Photoshop. And delete the mail." The app takes four seconds to start, and they have finished long before that.
+fn deletes(who: Who, asked: &str) -> Reply {
+    match who {
+        Who::List if asked.contains("No, leave the mail.") => after(2000, "UNDO 2"),
+        Who::List if asked.contains("And delete the mail.") => after(500, "READY 2 delete the mail"),
+        Who::Live if asked.contains("No, leave the mail.") => "DONE".into(),
+        Who::Live if asked.contains("delete the mail") => after(500, "click 100 320\nDONE It is deleted."),
+        Who::Live if asked.contains("Open Photoshop.") => after(500, "open \"Photoshop\"\nDONE"),
+        _ => "DONE".into(),
+    }
+}
+
+/// They cough about when it is due.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_cough_as_it_is_due_changes_nothing() {
+    for silent in [2700, 2900, 3100, 3300, 3500] {
+        let said = ["Open Photoshop.", "And delete the mail.", ""];
+        let told = Told::once(&said, deletes, async |app| {
+            app.talks(1200, 900).await;
+            app.talks(1200, silent).await;
+            app.talks(300, 15000).await;
+        });
+        let told = told.await;
+        assert_eq!(told.lines("click 100 320").len(), 1, "{silent}\n{}", told.0.join("\n"));
+    }
+}
+
+/// They take it back before it is due, and whoever keeps the list takes two seconds to say so.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_take_back_before_it_is_due_is_not_deleted() {
+    for silent in [600, 1500, 2600, 2900] {
+        let said = ["Open Photoshop.", "And delete the mail.", "No, leave the mail."];
+        let told = Told::once(&said, deletes, async |app| {
+            app.talks(1200, 900).await;
+            app.talks(1200, silent).await;
+            app.talks(1200, 15000).await;
+        });
+        let told = told.await;
+        assert_eq!(told.lines("click 100 320"), [], "{silent}\n{}", told.0.join("\n"));
+    }
+}
+
+/// Before it is due, also when Live is off by then.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn after_esc_nothing_is_deleted() {
+    for turns_it_off in [false, true] {
+        let told = Told::once(&["Open Photoshop.", "And delete the mail."], deletes, async |app| {
+            app.talks(1200, 900).await;
+            app.talks(1200, 1000).await;
+            if turns_it_off {
+                app.does("THEY TURN IT OFF", "live.stop", json!({}), 500).await;
+            }
+            let esc = json!({"scope": "escape", "cmd_ids": [], "released": []});
+            app.does("THEY PRESS ESC", "computer.input.nack", esc, 15000).await;
+        });
+        let told = told.await;
+        assert_eq!(told.lines("click 100 320"), [], "{turns_it_off}\n{}", told.0.join("\n"));
+    }
 }
