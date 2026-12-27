@@ -116,7 +116,7 @@ impl Life {
                         self.not_yet(id)?;
                     }
                 }
-                90..92 => self.stop(),
+                90..92 => self.stop()?,
                 92 => self.leave(),
                 93..96 => self.take_back(),
                 _ => self.others(),
