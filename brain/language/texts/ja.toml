@@ -1064,6 +1064,8 @@ not_so = "時間になりましたが、起こりませんでした：{what}"
 not_there = "画面に見えません：{what}"
 # en: It waited for your yes: {what}
 no_yes = "あなたの「はい」を待っていました：{what}"
+# en: Your Claude plan is used up, so what repeats waits until there is more
+used_up = "Claudeのプランを使い切りました。繰り返しは、また使えるようになるまで待ちます"
 # en: Stopped: {what}
 stopped = "停止しました：{what}"
 # en: See it

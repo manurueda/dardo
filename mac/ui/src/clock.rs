@@ -91,9 +91,11 @@ impl Clock {
     pub fn left(&self, then: f64, every: u32) -> String {
         let clock = &self.texts().clock;
         let left = (then - self.now).max(1.0);
-        // Nobody wants to see each second go by. What comes soon again goes by ten of them.
-        if every < 120 {
-            return clock.seconds(&((left / 10.0).ceil() * 10.0).min(f64::from(every)).to_string());
+        // Nobody wants to see each second go by. What comes soon again goes by ten of them, but for a while after a turn
+        // that came to nothing: then it waits for longer than `every`.
+        let every = f64::from(every);
+        if every < 120.0 && left < every + 10.0 {
+            return clock.seconds(&((left / 10.0).ceil() * 10.0).min(every).to_string());
         }
         match (left / 60.0).ceil() {
             minutes if minutes <= 90.0 => clock.minutes(&minutes.to_string()),
@@ -175,6 +177,11 @@ mod tests {
         assert_eq!(
             [30.0, 21.0, 9.0, -4.0].map(|left_| left(left_, 30)),
             ["30 s", "30 s", "10 s", "10 s"]
+        );
+        // After a turn that came to nothing.
+        assert_eq!(
+            [960.0, 480.0, 70.0, 60.4].map(|left_| left(left_, 60)),
+            ["16 min", "8 min", "2 min", "60 s"]
         );
         assert_eq!(
             [5400.0, 5401.0, 40_000.0].map(|left_| left(left_, 86_400)),

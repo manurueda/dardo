@@ -1081,6 +1081,8 @@ not_so = "Le temps est écoulé et ce n’est pas arrivé : {what}"
 not_there = "Ça ne se voit pas à l’écran : {what}"
 # en: It waited for your yes: {what}
 no_yes = "Attendait votre oui : {what}"
+# en: Your Claude plan is used up, so what repeats waits until there is more
+used_up = "Votre quota Claude est épuisé : ce qui se répète attend son renouvellement"
 # en: Stopped: {what}
 stopped = "Arrêté : {what}"
 # en: See it

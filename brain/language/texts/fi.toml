@@ -1081,6 +1081,8 @@ not_so = "Aika loppui, eikä sitä tapahtunut: {what}"
 not_there = "Ei näy näytöllä: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Odotti lupaasi: {what}"
+# en: Your Claude plan is used up, so what repeats waits until there is more
+used_up = "Claude-kiintiösi on käytetty, joten toistuva odottaa sen uusiutumista"
 # en: Stopped: {what}
 stopped = "Pysäytetty: {what}"
 # en: See it

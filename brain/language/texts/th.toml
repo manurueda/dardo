@@ -1064,6 +1064,8 @@ not_so = "หมดเวลาแล้ว แต่ยังไม่เกิ
 not_there = "มองไม่เห็นบนหน้าจอ: {what}"
 # en: It waited for your yes: {what}
 no_yes = "รอให้คุณตอบตกลงอยู่: {what}"
+# en: Your Claude plan is used up, so what repeats waits until there is more
+used_up = "โควตา Claude ของคุณหมดแล้ว งานที่ทำซ้ำจะรอจนกว่าจะมีโควตาใหม่"
 # en: Stopped: {what}
 stopped = "หยุดแล้ว: {what}"
 # en: See it

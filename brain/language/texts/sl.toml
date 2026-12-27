@@ -1111,6 +1111,8 @@ not_so = "Čas je potekel in to se ni zgodilo: {what}"
 not_there = "Na zaslonu se ne vidi: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Čakalo je na vaš da: {what}"
+# en: Your Claude plan is used up, so what repeats waits until there is more
+used_up = "Paket Claude ste porabili, zato to, kar se ponavlja, čaka, da se obnovi"
 # en: Stopped: {what}
 stopped = "Ustavljeno: {what}"
 # en: See it

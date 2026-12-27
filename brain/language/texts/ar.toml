@@ -1141,6 +1141,8 @@ not_so = "انتهى الوقت ولم يحدث ذلك: {what}"
 not_there = "لا يظهر ذلك على الشاشة: {what}"
 # en: It waited for your yes: {what}
 no_yes = "كان ينتظر موافقتك: {what}"
+# en: Your Claude plan is used up, so what repeats waits until there is more
+used_up = "نفدت حصتك من Claude، وما يتكرر ينتظر حتى تتجدد"
 # en: Stopped: {what}
 stopped = "توقّف ذلك: {what}"
 # en: See it

@@ -1084,6 +1084,8 @@ not_so = "وقت ختم ہو گیا اور ایسا نہیں ہوا: {what}"
 not_there = "یہ اسکرین پر نظر نہیں آ رہا: {what}"
 # en: It waited for your yes: {what}
 no_yes = "یہ آپ کی ہاں کا منتظر تھا: {what}"
+# en: Your Claude plan is used up, so what repeats waits until there is more
+used_up = "آپ کا Claude پلان ختم ہو گیا ہے، اس لیے بار بار والا کام انتظار کر رہا ہے"
 # en: Stopped: {what}
 stopped = "روک دیا: {what}"
 # en: See it

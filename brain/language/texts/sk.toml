@@ -1096,6 +1096,8 @@ not_so = "Čas vypršal a nestalo sa to: {what}"
 not_there = "Na obrazovke to nie je vidieť: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Čakalo to na váš súhlas: {what}"
+# en: Your Claude plan is used up, so what repeats waits until there is more
+used_up = "Limit Claude sa vám minul. Čo sa opakuje, počká, kým sa obnoví"
 # en: Stopped: {what}
 stopped = "Zastavené: {what}"
 # en: See it

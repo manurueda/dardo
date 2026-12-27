@@ -1081,6 +1081,8 @@ not_so = "సమయం అయిపోయింది, అది జరగలే
 not_there = "ఇది స్క్రీన్‌పై కనిపించడం లేదు: {what}"
 # en: It waited for your yes: {what}
 no_yes = "ఇది మీ అనుమతి కోసం వేచి ఉంది: {what}"
+# en: Your Claude plan is used up, so what repeats waits until there is more
+used_up = "మీ Claude ప్లాన్ అయిపోయింది, కాబట్టి పదేపదే జరిగే పని ఆగి ఉంది"
 # en: Stopped: {what}
 stopped = "ఆపేశాను: {what}"
 # en: See it

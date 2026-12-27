@@ -1082,6 +1082,8 @@ not_so = "ସମୟ ସରିଗଲା, କିନ୍ତୁ ଏହା ହେଲ�
 not_there = "ଏହା ସ୍କ୍ରିନ୍‌ରେ ଦେଖାଯାଉନାହିଁ: {what}"
 # en: It waited for your yes: {what}
 no_yes = "ଏହା ଆପଣଙ୍କ ସମ୍ମତିକୁ ଅପେକ୍ଷା କରୁଥିଲା: {what}"
+# en: Your Claude plan is used up, so what repeats waits until there is more
+used_up = "ଆପଣଙ୍କ Claude ପ୍ଲାନ୍ ସରିଯାଇଛି, ତେଣୁ ବାରମ୍ବାର ହେଉଥିବା କାମ ଅପେକ୍ଷା କରୁଛି"
 # en: Stopped: {what}
 stopped = "ଅଟକାଗଲା: {what}"
 # en: See it
