@@ -838,6 +838,7 @@ dependencies = [
  "dardo-lines",
  "dardo-picture",
  "dardo-protocol",
+ "dardo-providers",
  "dardo-text",
  "futures-util",
  "serde_json",

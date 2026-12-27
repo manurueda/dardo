@@ -128,7 +128,7 @@ mod tests {
         };
         assert_eq!(
             refused(&config),
-            "The key of OpenRouter is saved, but your system does not hand it out: It is locked."
+            "The key of OpenRouter is saved, but your system does not hand it out. It is locked."
         );
     }
 

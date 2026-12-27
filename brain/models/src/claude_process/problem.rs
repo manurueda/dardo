@@ -78,10 +78,11 @@ pub fn turn_error(said: &str, known: &Known) -> ModelError {
 }
 
 /// Its output ended without an answer. `said`: what it wrote on its error output.
-pub fn exit_error(said: &str, known: &Known) -> ModelError {
+/// `has_begun`: some of an answer had come.
+pub fn exit_error(said: &str, known: &Known, has_begun: bool) -> ModelError {
     let what = "Claude Code ended without an answer";
     match said {
-        "" => ModelError::other(what).means(broke_off()),
+        "" => ModelError::other(what).means(row().ended(has_begun)),
         _ => problem(what, said, known),
     }
 }
@@ -148,7 +149,7 @@ fn trouble(words: &str, known: &Known, now: f64) -> Option<Trouble> {
         },
         Some(meant) => meant.trouble(row(), &known.model, known.choose_in),
         None if has(words, &BROKE_OFF) => broke_off(),
-        None if has(words, &UNREACHED) && !has(words, &STOPPED) => Trouble::Unreached { of },
+        None if has(words, &UNREACHED) && !has(words, &STOPPED) => row().away(""),
         None => return None,
     })
 }
@@ -163,16 +164,16 @@ fn meant(words: &str) -> Option<Meant> {
     if has(words, &BUSY) {
         return Some(Meant::Busy);
     }
-    // Before a limit of its own: a "monthly spend limit" is money, and they know it.
-    if let Some(meant) = Meant::of(None, words) {
-        return Some(meant);
-    }
     if has(words, &MONEY) {
         return Some(Meant::Money);
     }
-    // There is one for a session, for a week and for some models.
+    // There is one for a session, for a week and for some models, and one that somebody set for
+    // what may be spent in a month. That one is money for all services, and here nothing is empty.
     if both("hit your", "limit") {
         return Some(Meant::Limit);
+    }
+    if let Some(meant) = Meant::of(None, words) {
+        return Some(meant);
     }
     if words.contains(MODEL) || both("model", "not found") {
         return Some(Meant::Model);
@@ -203,7 +204,7 @@ mod tests {
     /// What the log has when a turn ends with these words, and when the program
     /// does, and what stands in the way of the user then.
     fn shown(said: &str) -> ([String; 2], [Option<Trouble>; 2]) {
-        let both = [turn_error, exit_error].map(|error| error(said, &asked()));
+        let both = [turn_error(said, &asked()), exit_error(said, &asked(), false)];
         (both.clone().map(|e| e.to_string()), both.map(|e| e.trouble))
     }
 
@@ -282,6 +283,8 @@ mod tests {
                     "You've hit your weekly limit · resets Mon 12:00am",
                     "You've hit your Opus limit · resets 3:45pm",
                     "You have hit your limit",
+                    "You've hit your monthly spend limit",
+                    "You've hit your org's monthly spend limit",
                     "Usage limit reached · wrapping up",
                     "Claude AI usage limit reached",
                 ][..],
@@ -291,8 +294,6 @@ mod tests {
                 &[
                     "Credit balance is too low",
                     "Credit balance too low · Add funds: https://platform.claude.com/settings/billing",
-                    "You've hit your monthly spend limit",
-                    "You've hit your org's monthly spend limit",
                     "Usage credits ran out before the response was finished.",
                     "Out of usage credits · waiting for auto-reload",
                 ],
@@ -309,7 +310,7 @@ mod tests {
                 ],
             ),
             (
-                Trouble::Unreached { of: OF },
+                Trouble::Offline { of: OF },
                 &[
                     "Unable to connect to API",
                     "Unable to connect to API (ECONNREFUSED)",
@@ -349,11 +350,18 @@ mod tests {
         }
     }
 
+    /// The system may stop it as it starts, and to ask it again would come to the same.
     #[test]
-    fn one_that_ends_without_a_word_has_broken_off() {
-        let e = exit_error("", &asked());
-        assert_eq!(e.to_string(), "Claude Code ended without an answer");
-        assert_eq!(e.trouble, Some(broke_off()));
+    fn one_that_ends_without_a_word_has_broken_off_only_when_it_had_begun() {
+        let ended = Trouble::Ended {
+            of: OF,
+            command: "claude",
+        };
+        for (has_begun, trouble) in [(true, broke_off()), (false, ended)] {
+            let e = exit_error("", &asked(), has_begun);
+            assert_eq!(e.to_string(), "Claude Code ended without an answer");
+            assert_eq!(e.trouble, Some(trouble));
+        }
     }
 
     #[test]

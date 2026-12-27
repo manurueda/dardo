@@ -40,9 +40,14 @@ pub struct Service(Connection);
 
 impl Service {
     pub fn connect() -> Result<Service, NotOpen> {
-        let connection = Builder::session().and_then(|bus| bus.method_timeout(PATIENCE).build());
-        // Nobody is signed in to a desktop here, and only that has a keyring.
-        connection.map(Service).map_err(|_| NotOpen::NoKeyring)
+        Service::at(Builder::session())
+    }
+
+    /// `bus`: whom it asks. Whoever signs in to a desktop gets one, and nobody else: with
+    /// `sudo`, in a container or as a service of the system there is none, or it lets nobody in.
+    fn at(bus: zbus::Result<Builder>) -> Result<Service, NotOpen> {
+        let connection = bus.and_then(|bus| bus.method_timeout(PATIENCE).build());
+        connection.map(Service).map_err(|_| NotOpen::NoDesktop)
     }
 
     /// The items with these marks: those that are open, and those that are locked.
@@ -174,7 +179,7 @@ fn answered(answer: Option<Message>) -> Result<OwnedValue, NotOpen> {
 fn said(why: zbus::Error) -> NotOpen {
     match why {
         zbus::Error::MethodError(name, ..) if name.ends_with(".ServiceUnknown") => NotOpen::NoKeyring,
-        why => NotOpen::Says(format!("Your keyring says: {why}.")),
+        why => NotOpen::Says(format!("{why}.")),
     }
 }
 
@@ -207,7 +212,16 @@ mod tests {
         let why = "The name org.freedesktop.secrets was not provided by any .service files";
         assert_eq!(error(unknown, why), NotOpen::NoKeyring);
         let locked = "org.freedesktop.Secret.Error.IsLocked";
-        let says = format!("Your keyring says: {locked}: it is locked.");
+        let says = format!("{locked}: it is locked.");
         assert_eq!(error(locked, "it is locked"), NotOpen::Says(says));
+    }
+
+    /// They may have one of those that Dardo would name.
+    #[test]
+    fn whoever_has_no_desktop_is_not_told_that_there_is_no_keyring() {
+        for address in ["unix:path=/nowhere/bus", "nonsense"] {
+            let service = Service::at(Builder::address(address));
+            assert_eq!(service.err(), Some(NotOpen::NoDesktop), "{address}");
+        }
     }
 }

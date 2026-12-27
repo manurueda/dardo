@@ -73,12 +73,18 @@ pub enum Trouble {
     },
     /// Nobody answers there, and that is mostly the connection of the user.
     Unreached { of: &'static str },
+    /// The program of a plan runs here and reaches nobody, for the same reason. `of`: as people
+    /// know that program.
+    Offline { of: &'static str },
     /// They have too much to do, or a problem of their own.
     Busy { of: &'static str },
     /// Not a word came in so many minutes.
     Slow { of: &'static str, minutes: u64 },
     /// The answer had begun, and does not go on.
     BrokeOff { of: &'static str },
+    /// The program of a plan ended without a word of an answer, and did not say why. `command`:
+    /// what starts it in a terminal, where it says more.
+    Ended { of: &'static str, command: &'static str },
     /// The answer was complete, and nothing stood in it.
     NoWords { of: &'static str },
     /// They answered, and with nothing that anybody could use: this.
@@ -108,7 +114,7 @@ pub enum NoAddress {
     Unknown,
     /// What they gave is none.
     IsNone,
-    /// It has a name or a password in it.
+    /// It has a name or a password in it, or something behind its path, where a key can be, too.
     HasPassword,
     /// Whoever is on the way there could read what goes to it.
     IsOpen,
@@ -119,6 +125,9 @@ pub enum NoAddress {
 pub enum NotOpen {
     /// No program keeps passwords here. Only a Linux can be without one.
     NoKeyring,
+    /// Nobody can ask for one: no desktop runs for whoever started Dardo, as with `sudo` or in
+    /// a container.
+    NoDesktop,
     /// The keyring asked the user something, and they closed it or said nothing.
     NoAnswer,
     /// This, in the words of the system, or of whoever could not write a file.
@@ -161,9 +170,11 @@ impl Trouble {
             Trouble::BadAddress { of, address } => says.bad_address(address, of),
             Trouble::Away { of, address, .. } => says.away(address, of),
             Trouble::Unreached { of } => says.unreached(of),
+            Trouble::Offline { of } => says.offline(of),
             Trouble::Busy { of } => says.busy(of),
             Trouble::Slow { of, minutes } => says.slow(*minutes, of),
             Trouble::BrokeOff { of } => says.broke_off(of),
+            Trouble::Ended { of, command } => says.ended(&quoted(command), of),
             Trouble::NoWords { of } => says.no_words(of),
             Trouble::Odd { of, said } => says.odd(of, said),
             Trouble::NotKept { of, why } => says.not_kept(of, &why.told(texts)),
@@ -188,6 +199,10 @@ impl Trouble {
                 Where::Settings if find(name).is_some() => Some(says.give_key(page)),
                 Where::Settings | Where::Terminal => Some(type_it(format!("dardo key {name}"))),
             },
+            // Dardo reads that place once, and goes by its answer for as long as it runs.
+            Trouble::KeyIsKept {
+                why: NotOpen::NoAnswer, ..
+            } => Some(says.asks_again.into()),
             Trouble::BadKey { page, .. } => page.map(|page| says.see_key(page)),
             Trouble::NoMore { wait, .. } => Some(match wait {
                 Some(seconds) => again_in(*seconds, says),
@@ -229,7 +244,8 @@ fn again_in(seconds: u64, says: &unready::Texts) -> String {
     match seconds {
         0..90 => says.in_seconds(seconds.max(1)),
         90..5400 => says.in_minutes(seconds.div_ceil(60)),
-        _ => says.in_hours(seconds.div_ceil(3600)),
+        5400..172_800 => says.in_hours(seconds.div_ceil(3600)),
+        _ => says.in_days(seconds.div_ceil(86_400)),
     }
 }
 
@@ -278,7 +294,19 @@ impl Provider {
                 address: address.into(),
                 start,
             },
+            At::Program(Program { name: of, .. }) => Trouble::Offline { of },
             _ => Trouble::Unreached { of: self.name },
+        }
+    }
+
+    /// It ended, and never said why. `has_begun`: some of its answer had come.
+    pub fn ended(&self, has_begun: bool) -> Trouble {
+        match self.at {
+            At::Program(Program { name: of, sign_in, .. }) if !has_begun => Trouble::Ended {
+                of,
+                command: sign_in.split(' ').next().unwrap_or(sign_in),
+            },
+            _ => Trouble::BrokeOff { of: self.name },
         }
     }
 }
@@ -289,7 +317,7 @@ impl fmt::Display for NoAddress {
         f.write_str(match self {
             NoAddress::Unknown => "no address",
             NoAddress::IsNone => "its address is none",
-            NoAddress::HasPassword => "a password is in its address",
+            NoAddress::HasPassword => "a password or a ? is in its address",
             NoAddress::IsOpen => "its address is not safe",
         })
     }
@@ -300,6 +328,7 @@ impl NotOpen {
     pub fn told(&self, texts: &Texts) -> String {
         match self {
             NotOpen::NoKeyring => texts.unready.no_keyring.into(),
+            NotOpen::NoDesktop => texts.unready.no_desktop.into(),
             NotOpen::NoAnswer => texts.unready.keyring_waits.into(),
             NotOpen::Says(words) => words.clone(),
         }
@@ -431,6 +460,18 @@ mod tests {
                 "Dardo cannot reach OpenAI. Check your connection or proxy, then try again.",
             ),
             (
+                of("claude-code").away(""),
+                "Claude Code cannot reach the internet. Check your connection or proxy, then try again.",
+            ),
+            (
+                of("chatgpt").ended(false),
+                "Codex CLI ended before it said anything. Type “codex” in a terminal: it says there what is wrong.",
+            ),
+            (
+                of("chatgpt").ended(true),
+                "ChatGPT broke off in the middle of its answer. Try again.",
+            ),
+            (
                 Trouble::BadAddress {
                     of: "LiteLLM",
                     address: "http://localhost:4000".into(),
@@ -439,7 +480,7 @@ mod tests {
             ),
             (
                 Trouble::Slow { of: "Jan", minutes: 3 },
-                "Jan has not said a word in 3 minutes.",
+                "Jan has not said a word in 3 minutes. Try again.",
             ),
             (
                 Trouble::BrokeOff { of: "Mistral" },
@@ -465,6 +506,7 @@ mod tests {
 
     #[test]
     fn a_wait_is_said_as_people_say_it() {
+        const HOUR: u64 = 3600;
         let of = "Groq";
         for (wait, says) in [
             (Some(0), "Try again in 1 second."),
@@ -472,7 +514,11 @@ mod tests {
             (Some(120), "Try again in 2 minutes."),
             (Some(121), "Try again in 3 minutes."),
             (Some(3600), "Try again in 60 minutes."),
-            (Some(18000), "Try again in 5 hours."),
+            (Some(5 * HOUR), "Try again in 5 hours, or take another model."),
+            (Some(47 * HOUR), "Try again in 47 hours, or take another model."),
+            (Some(48 * HOUR), "Try again in 2 days, or take another model."),
+            (Some(48 * HOUR + 1), "Try again in 3 days, or take another model."),
+            (Some(6 * 24 * HOUR), "Try again in 6 days, or take another model."),
             (None, "Try again later, or take another model."),
         ] {
             let told = Trouble::NoMore { of, wait }.to_string();
@@ -498,25 +544,32 @@ mod tests {
         for (trouble, english, in_spanish) in [
             (
                 kept(NotOpen::NoAnswer),
-                "The key of Groq is saved, but your system does not hand it out: Your keyring asked you something and \
-                 got no answer.",
-                "La clave de Groq está guardada, pero tu sistema no la entrega: Tu llavero te ha preguntado algo y no \
-                 ha recibido respuesta.",
+                "The key of Groq is saved, but your system does not hand it out. Your keyring asked you something and \
+                 got no answer. Start Dardo again, and it asks you again.",
+                "La clave de Groq está guardada, pero tu sistema no la entrega. Tu llavero te ha preguntado algo y no \
+                 ha recibido respuesta. Abre Dardo otra vez y te lo volverá a preguntar.",
             ),
             (
                 kept(NotOpen::Says("Llavero bloqueado.".into())),
-                "The key of Groq is saved, but your system does not hand it out: Llavero bloqueado.",
-                "La clave de Groq está guardada, pero tu sistema no la entrega: Llavero bloqueado.",
+                "The key of Groq is saved, but your system does not hand it out. Llavero bloqueado.",
+                "La clave de Groq está guardada, pero tu sistema no la entrega. Llavero bloqueado.",
             ),
             (
                 Trouble::NotKept {
                     of: "Groq",
                     why: NotOpen::NoKeyring,
                 },
-                "Groq answers, but Dardo could not write that down: There is no keyring here. GNOME Keyring, KWallet \
+                "Groq answers, but Dardo could not write that down. There is no keyring here. GNOME Keyring, KWallet \
                  and KeePassXC are one.",
-                "Groq contesta, pero Dardo no ha podido apuntarlo: Aquí no hay ningún llavero. Sirven GNOME Keyring, \
+                "Groq contesta, pero Dardo no ha podido apuntarlo. Aquí no hay ningún llavero. Sirven GNOME Keyring, \
                  KWallet y KeePassXC.",
+            ),
+            (
+                kept(NotOpen::NoDesktop),
+                "The key of Groq is saved, but your system does not hand it out. Nobody is signed in to a desktop \
+                 here, and only that has a keyring.",
+                "La clave de Groq está guardada, pero tu sistema no la entrega. Aquí nadie ha iniciado sesión en un \
+                 escritorio, y solo ahí hay un llavero.",
             ),
         ] {
             assert_eq!([trouble.to_string(), trouble.told(spanish)], [english, in_spanish]);

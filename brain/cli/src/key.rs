@@ -2,6 +2,8 @@
 //! away from there. It is asked for and never shown, and it is no argument: a
 //! terminal keeps a history of those.
 
+use std::io;
+
 use dardo_http::Http;
 use dardo_kernel::Config;
 use dardo_kernel::config::{Env, KeyPlace, split_spec, whose_key};
@@ -15,28 +17,44 @@ use crate::args::Key;
 use crate::{Failure, hidden, runtime, tell};
 
 pub fn run(args: Key, env: Env) -> Result<(), Failure> {
+    done(args, env, hidden::line)?.into_iter().for_each(tell);
+    Ok(())
+}
+
+/// What the user reads of it. `types`: what they type to a question; `None`: they gave up.
+fn done(args: Key, env: Env, types: impl FnOnce(&str) -> io::Result<Option<String>>) -> Result<Vec<String>, Failure> {
     let config = args.settings.load(env)?;
     let whose = whose(&args.name, &config).map_err(Failure::Usage)?;
     let vault = config.env.vault().expect("the program brings the one of the system");
     if args.forget {
-        tell(forget(&whose, &**vault)?);
-        return Ok(());
+        return Ok(vec![forget(&whose, &**vault)?]);
     }
-    let Some(typed) = hidden::line(&whose.asked())? else {
-        return Ok(());
+    // Nobody types a key for a place that keeps none.
+    vault.names().map_err(|why| not_kept(&whose, &why, &config))?;
+    let Some(typed) = types(&whose.asked())? else {
+        return Ok(vec![]);
     };
     let key = typed_key(&typed).map_err(Failure::Usage)?;
     // Before anything can say it in an error.
     redact::remember([key.to_owned()]);
     let Some(tried) = runtime::run(tried(&whose, key, &config))? else {
-        return Ok(());
+        return Ok(vec![]);
     };
     let untried = tried.map_err(Failure::Other)?;
     vault.save(&whose.name, key)?;
-    for line in saved(&whose, untried, &config, vault.name()) {
-        tell(line);
-    }
-    Ok(())
+    Ok(saved(&whose, untried, &config, vault.name()))
+}
+
+/// Why no key can be saved here, and where it can go where that will not change soon.
+fn not_kept(whose: &Whose, why: &NotOpen, config: &Config) -> Failure {
+    let instead = match why {
+        NotOpen::NoKeyring | NotOpen::NoDesktop => whose.variable(config),
+        NotOpen::NoAnswer | NotOpen::Says(_) => None,
+    };
+    Failure::Other(match instead {
+        Some(variable) => format!("{why} Set {variable} in your environment instead."),
+        None => why.to_string(),
+    })
 }
 
 fn typed_key(typed: &str) -> Result<&str, String> {
@@ -87,6 +105,14 @@ fn whose(name: &str, config: &Config) -> Result<Whose, String> {
 }
 
 impl Whose {
+    /// The first one that may hold it. For a server of the user's the one of all such servers
+    /// does it, too.
+    fn variable<'a>(&self, config: &'a Config) -> Option<&'a String> {
+        let of_all = self.provider.and_then(|provider| provider.key).map(|key| key.id);
+        let names = [Some(&*self.name), of_all].into_iter().flatten();
+        names.filter_map(|name| config.key_envs.get(name)).flatten().next()
+    }
+
     fn asked(&self) -> String {
         let page = self.provider.and_then(|provider| provider.key?.page);
         let made = page.map(|page| format!(" (made at {page})")).unwrap_or_default();
@@ -145,10 +171,13 @@ fn forget(whose: &Whose, vault: &dyn Vault) -> Result<String, NotOpen> {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
+
     use dardo_http::testing::{Answer, StubServer};
     use dardo_kernel::testing::MemoryVault;
 
     use super::*;
+    use crate::Settings;
     use crate::access::testing::config;
 
     fn found(name: &str) -> Whose {
@@ -197,6 +226,74 @@ mod tests {
             ),
         ] {
             assert_eq!(typed_key(typed), key.map_err(String::from));
+        }
+    }
+
+    /// The whole of `dardo key groq`, for whoever types this where these keys are saved.
+    fn typed(
+        types: impl FnOnce(&str) -> io::Result<Option<String>>,
+        vars: &[(&str, &str)],
+        vault: &Arc<MemoryVault>,
+    ) -> Result<Vec<String>, Failure> {
+        let args = Key {
+            settings: Settings::default(),
+            name: "groq".into(),
+            forget: false,
+        };
+        done(args, config(vars).env.with_vault(vault.clone()), types)
+    }
+
+    #[test]
+    fn a_key_is_kept_once_they_take_it_and_is_said_by_nobody() {
+        let key = "gsk-typed-1234";
+        let refuses = Answer::status(401, format!(r#"{{"error": "{key} is no key"}}"#));
+        for (answer, kept) in [(Answer::ok(r#"{"data": []}"#), Some(key)), (refuses, None)] {
+            let (server, vault) = (StubServer::start([answer]), Arc::new(MemoryVault::default()));
+            let address = server.url("/v1");
+            let said = typed(|_| Ok(Some(key.into())), &[("DARDO_GROQ_BASE_URL", &address)], &vault);
+            assert!(!format!("{said:?}").contains("gsk-typed"), "{said:?}");
+            assert_eq!(said.is_ok(), kept.is_some(), "{said:?}");
+            assert_eq!(vault.keys().get("groq").map(String::as_str), kept);
+        }
+        // They gave up.
+        assert_eq!(typed(|_| Ok(None), &[], &Arc::default()), Ok(vec![]));
+    }
+
+    #[test]
+    fn where_no_key_can_be_kept_nobody_is_asked_for_one() {
+        let refused = typed(|asked| panic!("{asked}"), &[], &Arc::new(MemoryVault::missing()));
+        let no_keyring = "There is no keyring here. GNOME Keyring, KWallet and KeePassXC are one.";
+        let instead = "Set GROQ_API_KEY in your environment instead.";
+        assert_eq!(refused, Err(Failure::Other(format!("{no_keyring} {instead}"))));
+    }
+
+    #[test]
+    fn whoever_has_no_place_for_a_key_reads_where_it_can_go() {
+        let instead = "Set GROQ_API_KEY in your environment instead.";
+        let no_desktop = "Nobody is signed in to a desktop here, and only that has a keyring.";
+        let locked = NotOpen::Says("It is locked.".into());
+        for (name, variables, why, said) in [
+            (
+                "groq",
+                &["GROQ_API_KEY"][..],
+                NotOpen::NoDesktop,
+                format!("{no_desktop} {instead}"),
+            ),
+            (
+                "vllm",
+                &["OPENAI_COMPATIBLE_API_KEY"],
+                NotOpen::NoDesktop,
+                format!("{no_desktop} Set OPENAI_COMPATIBLE_API_KEY in your environment instead."),
+            ),
+            ("groq", &[], NotOpen::NoDesktop, no_desktop.into()),
+            // It opens again, and then the key is safer there.
+            ("groq", &["GROQ_API_KEY"], locked, "It is locked.".into()),
+        ] {
+            let mut config = Config::default();
+            for names in config.key_envs.values_mut() {
+                names.retain(|name| variables.contains(&&**name));
+            }
+            assert_eq!(not_kept(&found(name), &why, &config), Failure::Other(said));
         }
     }
 

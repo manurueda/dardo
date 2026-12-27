@@ -129,7 +129,7 @@ impl ClaudeProcess {
     ) -> impl Stream<Item = Result<String, ModelError>> + 'a {
         try_stream! {
             if !self.usable() {
-                Err(not_available())?;
+                Err(self.takes_no_turn().await)?;
             }
             self.tell(message(text, images));
             let deadline = Instant::now() + TURN_LIMIT;
@@ -262,7 +262,7 @@ impl ClaudeProcess {
         let _ = self.input.write_all_buf(&mut self.unsent).await;
         loop {
             let Some(line) = self.output.recv().await else {
-                return Err(self.ended().await);
+                return Err(self.ended(timing.first_token().is_some()).await);
             };
             let event = read(&line, timing)?;
             if self.state == State::Asked {
@@ -285,12 +285,21 @@ impl ClaudeProcess {
         }
     }
 
-    /// Why its output ended.
-    async fn ended(&mut self) -> ModelError {
+    /// Why nobody can ask it anything.
+    async fn takes_no_turn(&mut self) -> ModelError {
+        match self.child.try_wait() {
+            // As when the system stops it, before anybody has asked it.
+            Ok(Some(_)) if self.state == State::Idle => self.ended(false).await,
+            _ => not_available(),
+        }
+    }
+
+    /// Why its output ended. `has_begun`: some of an answer had come.
+    async fn ended(&mut self, has_begun: bool) -> ModelError {
         let _ = timeout(EXIT_LIMIT, self.child.wait()).await;
         let mut errors = vec![];
         let _ = self.errors.rewind().and_then(|()| self.errors.read_to_end(&mut errors));
-        exit_error(strip(&String::from_utf8_lossy(&errors)), &self.known)
+        exit_error(strip(&String::from_utf8_lossy(&errors)), &self.known, has_begun)
     }
 }
 
@@ -481,7 +490,7 @@ mod tests {
         let (full, more) = (says("rejected"), says("allowed"));
         let limit = "fail '\"result\":\"You have hit your session limit · resets 3:45pm\"'";
         let no_more = "Claude Code gives you no more for now.";
-        let known = format!("{no_more} Try again in 2 hours.");
+        let known = format!("{no_more} Try again in 2 hours, or take another model.");
         let unknown = format!(
             "{no_more} Try again later, or take another model. The model failed: Claude Code error: You have hit your \
              session limit · resets 3:45pm"
@@ -494,6 +503,18 @@ mod tests {
         ] {
             assert_eq!(failure(&turn).await.told(ENGLISH), *told, "{turn}");
         }
+        // One model has no more this week, and another one of the same plan may.
+        let info = json!({"status": "rejected", "rateLimitType": "seven_day_opus", "resetsAt": until});
+        let week = json!({"type": "rate_limit_event", "rate_limit_info": info});
+        let limit_of_one = r#"fail '"result":"You'\''ve hit your Opus limit · resets Mon 12:00am"'"#;
+        let turn = format!("start; event '{week}'; {limit_of_one}");
+        assert_eq!(
+            failure(&turn).await.told(ENGLISH),
+            format!(
+                "{no_more} Try again later, or take another model. The model failed: Claude Code error: You've hit \
+                 your Opus limit · resets Mon 12:00am"
+            )
+        );
         // What follows an answer belongs to its turn.
         let stub = Stub::claude(&format!(
             "start; if [ \"$n\" = 1 ]; then say x; stop; {full}; result; else {limit}; fi"
@@ -549,6 +570,10 @@ mod tests {
                 r#"start; fail '"subtype":"error_during_execution"'"#,
                 "Claude Code error: error_during_execution",
             ),
+            (
+                r#"start; fail '"subtype":"error_during_execution","errors":["It broke.","Nothing was saved."]'"#,
+                "Claude Code error: It broke. Nothing was saved.",
+            ),
             ("start; exit 1", "Claude Code ended without an answer"),
             (
                 "echo ' no such model ' >&2; exit 1",
@@ -565,6 +590,44 @@ mod tests {
         ] {
             assert_eq!(error(turn).await, expected, "{turn}");
         }
+    }
+
+    /// Its words count where it has some, however far it had come.
+    #[tokio::test]
+    async fn whoever_ends_before_the_first_word_has_not_broken_off_in_the_middle() {
+        let ended = Trouble::Ended {
+            of: "Claude Code",
+            command: "claude",
+        };
+        let no_room = Trouble::Odd {
+            of: "Claude Code",
+            said: "no room on the disk".into(),
+        };
+        let says = "echo 'no room on the disk' >&2; exit 1";
+        for (turn, trouble) in [
+            ("exit 1", &ended),
+            ("start; exit 1", &ended),
+            ("start; say x; exit 1", &BROKE_OFF),
+            (&format!("start; {says}"), &no_room),
+            (&format!("start; say x; {says}"), &no_room),
+        ] {
+            assert_eq!(failure(turn).await.trouble.as_ref(), Some(trouble), "{turn}");
+        }
+    }
+
+    /// It starts ahead of the turn that needs it.
+    #[tokio::test]
+    async fn one_that_has_ended_before_anybody_asks_it_says_so() {
+        let stub = Stub::claude("");
+        let mut process = started(&stub);
+        process.child.kill().await.unwrap();
+        let ended = Trouble::Ended {
+            of: "Claude Code",
+            command: "claude",
+        };
+        let error = ask(&mut process, "x").await.unwrap_err();
+        assert_eq!(error.to_string(), "Claude Code ended without an answer");
+        assert_eq!(error.trouble, Some(ended));
     }
 
     /// The model does not go on with its reply.

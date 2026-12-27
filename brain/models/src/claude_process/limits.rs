@@ -74,6 +74,13 @@ fn shares(info: &Value, now: f64) -> impl Iterator<Item = (f64, Limit)> {
 /// Until when nothing is left: until the last of those that are used up begins anew.
 /// `None`: something is, as far as this says it. `info`: as it stands in the stream.
 pub fn full_until(info: &Value, now: f64) -> Option<f64> {
+    let is_of_one = info["rateLimitType"]
+        .as_str()
+        .is_some_and(|name| OF_THIS_ONE.contains(&name));
+    // Another model of the same plan may answer at once, whatever else is full.
+    if is_of_one && info["status"] == "rejected" {
+        return None;
+    }
     let full = shares(info, now).filter(|(used, _)| *used >= 1.0);
     full.map(|(_, one)| one.until).reduce(f64::max)
 }
@@ -261,6 +268,24 @@ mod tests {
             (Value::Null, None),
         ] {
             assert_eq!(full_until(&info, NOW), until, "{info}");
+        }
+    }
+
+    #[test]
+    fn the_week_of_one_model_is_not_the_end_of_everything() {
+        for name in OF_THIS_ONE {
+            let mut info = json!({"status": "rejected", "rateLimitType": name, "resetsAt": MONDAY});
+            assert_eq!(full_until(&info, NOW), None, "{info}");
+            // As newer versions say it, and beside a limit that is full, too.
+            info["unifiedWindows"] = json!({
+                "five_hour": {"utilization": 1.0, "resetsAt": SOON},
+                "seven_day": {"utilization": 0.4, "resetsAt": MONDAY},
+            });
+            assert_eq!(full_until(&info, NOW), None, "{info}");
+            // It is not that one that says no.
+            info["status"] = json!("allowed");
+            info["resetsAt"] = Value::Null;
+            assert_eq!(full_until(&info, NOW), Some(SOON), "{info}");
         }
     }
 

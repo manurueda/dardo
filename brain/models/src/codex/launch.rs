@@ -91,7 +91,7 @@ async fn features(codex: &Program) -> Result<HashSet<String>, ModelError> {
     let output = codex.run(&args, LIMIT).await.map_err(not_started)?;
     if !output.status.success() {
         let said = squash(&String::from_utf8_lossy(&output.stderr));
-        return Err(stopped("", &shown(&said)));
+        return Err(stopped("", &shown(&said), false));
     }
     let text = String::from_utf8_lossy(&output.stdout);
     let names = text.lines().filter_map(|l| l.split_whitespace().next());

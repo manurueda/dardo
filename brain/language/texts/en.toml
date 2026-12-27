@@ -1143,12 +1143,16 @@ no_key = "{name} needs a key."
 give_key = "Give it one in the settings, under {page}."
 # Behind it, or behind one about an address, where one gives it by typing: "dardo key openai".
 type_it = "Type {command} in a terminal, then start Dardo again."
-# "why" is what the system says of it, or one of the two below.
-key_is_kept = "The key of {name} is saved, but your system does not hand it out: {why}"
+# "why" is what the system says of it, or one of the three below.
+key_is_kept = "The key of {name} is saved, but your system does not hand it out. {why}"
 # Behind that, or behind "not_kept". A keyring is the program of a Linux that keeps passwords.
 no_keyring = "There is no keyring here. GNOME Keyring, KWallet and KeePassXC are one."
+# The same, where Dardo runs without the windows and icons of a desktop.
+no_desktop = "Nobody is signed in to a desktop here, and only that has a keyring."
 # Behind one of them, too. It asked in a window of its own, such as for the password that opens it.
 keyring_waits = "Your keyring asked you something and got no answer."
+# Behind that.
+asks_again = "Start Dardo again, and it asks you again."
 is_no_key = "That is no key: it has a space in it, or a sign that no key has."
 bad_key = "{name} does not accept this key."
 # Behind it. "page" is where one makes a key.
@@ -1161,8 +1165,10 @@ in_seconds.one = "Try again in {count} second."
 in_seconds.other = "Try again in {count} seconds."
 in_minutes.one = "Try again in {count} minute."
 in_minutes.other = "Try again in {count} minutes."
-in_hours.one = "Try again in {count} hour."
-in_hours.other = "Try again in {count} hours."
+in_hours.one = "Try again in {count} hour, or take another model."
+in_hours.other = "Try again in {count} hours, or take another model."
+in_days.one = "Try again in {count} day, or take another model."
+in_days.other = "Try again in {count} days, or take another model."
 later = "Try again later, or take another model."
 
 # "model" is the name of one, in quotes.
@@ -1185,7 +1191,7 @@ no_address = "{name} needs an address, which looks like {example}."
 # Behind it, where one gives an address in the settings.
 give_address = "Write it in the settings, under {page}."
 is_no_address = "That is no address. One looks like {example}."
-has_password = "That address has a name or a password in it. Take it out, and give Dardo the key by itself."
+has_password = "That address has a name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself."
 is_open = "That address begins with http://, so others on the way could read your key and your screen. It has to begin with https://."
 bad_address = "{name} answers at {address}, but not as a model does."
 # Behind it. "/v1" is what most such addresses end in.
@@ -1199,16 +1205,20 @@ start_it = "To start it, type {command} in a terminal."
 start_there = "Start its server in {name}."
 
 unreached = "Dardo cannot reach {name}. Check your connection or proxy, then try again."
+# "name" is a program on this computer: Claude Code.
+offline = "{name} cannot reach the internet. Check your connection or proxy, then try again."
 busy = "{name} is busy, or has a problem of its own. Try again in a minute."
-slow.one = "{name} has not said a word in {count} minute."
-slow.other = "{name} has not said a word in {count} minutes."
+slow.one = "{name} has not said a word in {count} minute. Try again."
+slow.other = "{name} has not said a word in {count} minutes. Try again."
 # It had begun to answer, and then nothing more came.
 broke_off = "{name} broke off in the middle of its answer. Try again."
+# It is a program on this computer. "command" is what starts it: "claude".
+ended = "{name} ended before it said anything. Type {command} in a terminal: it says there what is wrong."
 # It answered, and its answer was empty.
 no_words = "{name} answered without a word. Take another model."
 # "said" is what came instead, mostly in English.
 odd = "{name} did not answer as it should: {said}"
-not_kept = "{name} answers, but Dardo could not write that down: {why}"
+not_kept = "{name} answers, but Dardo could not write that down. {why}"
 
 # This one is no reason why not: whoever is about to take one of them reads it before. They pay for each word that is read.
 charges_again = "{name} charges for the whole conversation again at every step."

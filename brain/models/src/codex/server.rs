@@ -182,7 +182,7 @@ impl Server {
         let id = self.request_and_forget(method, params);
         self.inbox.answers.borrow_mut().insert(id, sender);
         if self.has_stopped() {
-            return Err(self.stopped(""));
+            return Err(self.stopped("", false));
         }
         let is_late = |_| {
             let why = format!("the Codex CLI did not answer {method} in {} s", limit.as_secs());
@@ -191,7 +191,7 @@ impl Server {
         let mut answer = timeout(limit, answer)
             .await
             .map_err(is_late)?
-            .map_err(|_| self.stopped(""))?;
+            .map_err(|_| self.stopped("", false))?;
         match answer.get("error") {
             Some(error) => Err(problem(&format!("Codex {method} failed"), error, Asked::Unknown)),
             None => Ok(answer["result"].take()),
@@ -237,9 +237,11 @@ impl Server {
         e.means(Trouble::NoMore { of, wait })
     }
 
-    /// The error of whoever waited for a Codex that is gone.
-    pub fn stopped(&self, when: &str) -> ModelError {
-        stopped(when, self.inbox.stopped.get().map_or("", String::as_str))
+    /// The error of whoever waited for a Codex that is gone. `has_begun`: some of what they
+    /// asked for had come.
+    pub fn stopped(&self, when: &str, has_begun: bool) -> ModelError {
+        let said = self.inbox.stopped.get().map_or("", String::as_str);
+        stopped(when, said, has_begun)
     }
 }
 

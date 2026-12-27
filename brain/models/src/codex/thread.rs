@@ -198,7 +198,8 @@ impl Thread {
     /// The next message of Codex. `None`: there is nothing in it for whoever asked.
     async fn read(&mut self, asked: Asked<'_>, timing: &StreamTiming) -> Result<Option<Said>, ModelError> {
         let message = self.messages.recv().await;
-        let message = message.ok_or_else(|| self.server.stopped(" mid-turn"))?;
+        let has_begun = timing.first_token().is_some();
+        let message = message.ok_or_else(|| self.server.stopped(" mid-turn", has_begun))?;
         if message.get("id").is_some() {
             let lines = self.answer(&message)?;
             return Ok((!lines.is_empty()).then_some(Said::Lines(lines)));

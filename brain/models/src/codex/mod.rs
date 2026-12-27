@@ -611,6 +611,36 @@ mod tests {
         }
     }
 
+    /// Its words count where it has some, however far it had come.
+    #[tokio::test(flavor = "local")]
+    async fn whoever_ends_before_the_first_word_has_not_broken_off_in_the_middle() {
+        let ended = Trouble::Ended {
+            of: "Codex CLI",
+            command: "codex",
+        };
+        let no_room = Trouble::Odd {
+            of: "ChatGPT",
+            said: "no room on the disk".into(),
+        };
+        let says = "echo 'no room on the disk' >&2; exit 1";
+        let line = r#"lines 7 c1 '["press cmd+t"]'"#;
+        for (turn, trouble) in [
+            ("exit 1", &ended),
+            (&format!("{line}; exit 1"), &Trouble::BrokeOff { of: "ChatGPT" }),
+            (says, &no_room),
+            (&format!("{line}; {says}"), &no_room),
+        ] {
+            let stub = Stub::codex(turn);
+            let reply = reply_to(&model(&stub, ""), "go", &[], &StreamTiming::start()).await;
+            assert_eq!(reply.unwrap_err().trouble.as_ref(), Some(trouble), "{turn}");
+        }
+        // The system stops it before it has said hello.
+        let stub = Stub::codex(DONE);
+        stub.set(r#"case "$*" in app-server*) exit 1 ;; esac"#);
+        let error = model(&stub, "").warm().await.unwrap_err();
+        assert_eq!(error.trouble, Some(ended));
+    }
+
     #[tokio::test(flavor = "local")]
     async fn a_codex_that_stopped_is_started_again() {
         let stub = Stub::codex(&format!("[ $threads = 2 ] && exit 1; {DONE}"));

@@ -242,8 +242,9 @@ mod tests {
             ),
             (
                 NoList::Address(NoAddress::HasPassword),
-                "That address has a name or a password in it. Take it out, and give Dardo the key by itself. Type \
-                 “dardo use groq:MODEL --at ADDRESS” in a terminal, then start Dardo again.",
+                "That address has a name, a password or something behind a question mark in it. Take it out, and \
+                 give Dardo the key by itself. Type “dardo use groq:MODEL --at ADDRESS” in a terminal, then start \
+                 Dardo again.",
             ),
             (NoList::Nobody, "nothing answers at https://api.example/v1"),
             (

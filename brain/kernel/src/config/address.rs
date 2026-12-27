@@ -118,7 +118,7 @@ fn wrong_with(url: &str, cleartext_ok: bool) -> Option<NoAddress> {
 fn must(why: NoAddress) -> &'static str {
     match why {
         NoAddress::Unknown | NoAddress::IsNone => "must be an http:// or https:// URL",
-        NoAddress::HasPassword => "must not contain credentials",
+        NoAddress::HasPassword => "must not contain credentials, nor anything behind a ? or a #",
         NoAddress::IsOpen => {
             "uses cleartext http://, which would send keys and screenshots unencrypted; use https://, an SSH tunnel to \
              a local port, or set DARDO_ALLOW_CLEARTEXT_BASE_URL=1"

@@ -469,7 +469,7 @@ mod tests {
             ),
             (
                 limit(Some(7200)),
-                "Claude Code gives you no more for now. Try again in 2 hours.",
+                "Claude Code gives you no more for now. Try again in 2 hours, or take another model.",
             ),
             (
                 ModelError::network("reset").means(Trouble::Unreached { of: "Groq" }),
@@ -481,7 +481,7 @@ mod tests {
             ),
             (
                 ModelError::new(Cause::TimedOut, "no answer in time").means(Trouble::Slow { of: "vLLM", minutes: 5 }),
-                "vLLM has not said a word in 5 minutes.",
+                "vLLM has not said a word in 5 minutes. Try again.",
             ),
         ] {
             assert_eq!(error.told(ENGLISH), told);

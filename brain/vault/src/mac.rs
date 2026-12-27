@@ -11,6 +11,9 @@ use security_framework::passwords::{PasswordOptions, delete_generic_password, ge
 
 /// `errSecItemNotFound`.
 const NOT_FOUND: i32 = -25300;
+/// `errSecUserCanceled` and `errSecAuthFailed`: macOS asked the user, and they pressed "Cancel" or
+/// "Deny", or gave a password that is not theirs.
+const NOT_ALLOWED: [i32; 2] = [-128, -25293];
 /// What the Keychain calls the name of an account.
 const ACCOUNT: &str = "acct";
 
@@ -64,12 +67,25 @@ impl Vault for Keychain {
 
 /// In the words of macOS, and in its language.
 fn said(why: Error) -> NotOpen {
-    NotOpen::Says(why.to_string())
+    match NOT_ALLOWED.contains(&why.code()) {
+        true => NotOpen::NoAnswer,
+        false => NotOpen::Says(why.to_string()),
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn whoever_says_no_to_the_question_of_macos_can_be_asked_again() {
+        for code in NOT_ALLOWED {
+            assert_eq!(said(Error::from_code(code)), NotOpen::NoAnswer, "{code}");
+        }
+        // `errSecInteractionNotAllowed`: the Mac is locked, and nobody was asked.
+        let locked = Error::from_code(-25308);
+        assert_eq!(said(locked), NotOpen::Says(locked.to_string()));
+    }
 
     #[test]
     #[ignore = "it puts a password into the Keychain of whoever runs it, and takes it out again"]

@@ -6,6 +6,7 @@ use dardo_kernel::{FrameRing, ModelError, SessionClock};
 use dardo_lines::Command;
 use dardo_picture::Area;
 use dardo_protocol::Mode;
+use dardo_providers::Trouble;
 use futures_util::future::join;
 use tokio::task::LocalSet;
 use tokio::time::sleep;
@@ -431,12 +432,13 @@ async fn run_offline(replies: impl IntoIterator<Item = Script>, asked: usize) ->
     Run { world, model, outcome }
 }
 
-/// A program may say it before anybody is sure.
+/// The program of a plan may say it before anybody is sure.
 fn no_way() -> Script {
+    let offline = Trouble::Offline { of: "Claude Code" };
     Script {
         before_first: Duration::from_secs(1),
         between: Duration::from_secs(1),
-        ..ModelError::other("no way to it").into()
+        ..ModelError::other("no way to it").means(offline).into()
     }
 }
 

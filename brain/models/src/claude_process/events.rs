@@ -74,9 +74,45 @@ fn is_on(value: &Value) -> bool {
     }
 }
 
+/// In its own words. Since newer versions they stand in a list, a sentence each.
 fn why(line: &Value) -> String {
-    let text = ["result", "subtype"]
-        .iter()
-        .find_map(|k| line[*k].as_str().filter(|t| !t.is_empty()));
-    text.unwrap_or("error").to_owned()
+    let words = |value: &Value| value.as_str().filter(|text| !text.is_empty()).map(str::to_owned);
+    let listed = |all: &Value| {
+        let sentences: Vec<String> = all.as_array()?.iter().filter_map(words).collect();
+        (!sentences.is_empty()).then(|| sentences.join(" "))
+    };
+    let why = words(&line["result"]).or_else(|| listed(&line["errors"]));
+    // Such as "error_during_execution", which helps nobody.
+    why.or_else(|| words(&line["subtype"]))
+        .unwrap_or_else(|| "error".into())
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    #[test]
+    fn a_turn_that_failed_says_why_in_the_words_of_every_version() {
+        let subtype = "error_during_execution";
+        for (line, said) in [
+            (
+                json!({"subtype": "success", "result": "You've hit your limit", "errors": ["x"]}),
+                "You've hit your limit",
+            ),
+            (
+                json!({"subtype": subtype, "errors": ["Prompt is too long", "", 5, "Nothing was saved."]}),
+                "Prompt is too long Nothing was saved.",
+            ),
+            (json!({"subtype": subtype, "result": "", "errors": []}), subtype),
+            (json!({"subtype": subtype, "errors": "?"}), subtype),
+            (json!({}), "error"),
+        ] {
+            let mut whole = line.clone();
+            (whole["type"], whole["is_error"]) = ("result".into(), true.into());
+            let over = Event::Over(Err(said.into()));
+            assert_eq!(read(&whole, &StreamTiming::start()), Ok(over), "{line}");
+        }
+    }
 }

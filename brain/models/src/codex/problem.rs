@@ -45,15 +45,18 @@ pub fn not_started(why: io::Error) -> ModelError {
     ModelError::other(format!("could not start the Codex CLI ({why})"))
 }
 
-/// It ended by itself. `when`: in the middle of what. Empty: of no turn, so there was no
-/// answer. `said`: what it wrote about that, if anything.
-pub fn stopped(when: &str, said: &str) -> ModelError {
+/// It ended by itself. `when`: in the middle of what, if of anything. `said`: what it wrote
+/// about that, if anything, and without a key. `has_begun`: some of an answer had come.
+pub fn stopped(when: &str, said: &str, has_begun: bool) -> ModelError {
     let colon = if said.is_empty() { "" } else { ": " };
     let e = ModelError::other(format!("the Codex CLI stopped{when}{colon}{said}"));
-    match when {
-        "" => e,
-        _ => e.means(Trouble::BrokeOff { of: CHATGPT.name }),
-    }
+    e.means(match said {
+        "" => CHATGPT.ended(has_begun),
+        _ => Trouble::Odd {
+            of: CHATGPT.name,
+            said: said.into(),
+        },
+    })
 }
 
 /// It did not say it within `limit`.
@@ -108,7 +111,7 @@ fn trouble(kind: &Value, said: &str, asked: Asked) -> Option<Trouble> {
         // Nobody can say which one that is.
         Some(meant) if meant.is_about_the_model() && model.is_empty() => None,
         Some(meant) => Some(meant.trouble(&CHATGPT, model, choose_in)),
-        // The connection broke, and nobody answered.
+        // The connection broke, and nobody answered it.
         None => kind.is_object().then(|| CHATGPT.away("")),
     }
 }
@@ -231,10 +234,24 @@ mod tests {
     }
 
     #[test]
-    fn only_in_a_turn_is_there_an_answer_that_can_break_off() {
-        let broke_off = Trouble::BrokeOff { of: "ChatGPT" };
-        for (when, trouble) in [("", None), (" mid-turn", Some(broke_off))] {
-            assert_eq!(stopped(when, "no room").trouble, trouble, "{when}");
+    fn only_an_answer_that_had_begun_can_break_off() {
+        let ended = Trouble::Ended {
+            of: "Codex CLI",
+            command: "codex",
+        };
+        let odd = Trouble::Odd {
+            of: "ChatGPT",
+            said: "no room".into(),
+        };
+        for (said, has_begun, trouble) in [
+            ("", true, Trouble::BrokeOff { of: "ChatGPT" }),
+            ("", false, ended),
+            // Its own words say more than how far it had come.
+            ("no room", true, odd.clone()),
+            ("no room", false, odd),
+        ] {
+            let e = stopped(" mid-turn", said, has_begun);
+            assert_eq!(e.trouble, Some(trouble), "{said}, {has_begun}");
         }
     }
 
@@ -274,7 +291,7 @@ mod tests {
             (
                 json!({"httpConnectionFailed": {"httpStatusCode": null}}),
                 "",
-                Some(Trouble::Unreached { of }),
+                Some(Trouble::Offline { of: "Codex CLI" }),
             ),
             (json!("other"), "it broke off", None),
         ] {

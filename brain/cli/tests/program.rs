@@ -140,6 +140,7 @@ fn whoever_was_chosen_in_the_terminal_thinks_for_every_brain_after_that() {
     assert_eq!(ended(&mut brain), Some(0));
 }
 
+/// Where there is no desktop, it asks for none: nothing there could keep it.
 #[test]
 fn a_key_that_nobody_takes_is_not_said_again() {
     let home = tempfile::tempdir().unwrap();
@@ -147,16 +148,19 @@ fn a_key_that_nobody_takes_is_not_said_again() {
     let mut command = dardo(&home, &["key", "groq"]);
     command
         .env("DARDO_GROQ_BASE_URL", refuses.url("/v1"))
+        .env("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nowhere/bus")
         .stdin(Stdio::piped());
     let mut program = command.spawn().unwrap();
-    writeln!(program.stdin.take().unwrap(), "gsk-typed-1234").unwrap();
+    // It may have ended by now.
+    let _ = writeln!(program.stdin.take().unwrap(), "gsk-typed-1234");
     let Output { status, stderr, .. } = program.wait_with_output().unwrap();
     let why = String::from_utf8(stderr).unwrap();
     assert_eq!(status.code(), Some(1));
-    assert!(
-        why.starts_with("error: Groq does not take this key, so it is not saved ("),
-        "{why}"
-    );
+    let says = match cfg!(target_os = "macos") {
+        true => "error: Groq does not take this key, so it is not saved (",
+        false => "error: Nobody is signed in to a desktop here, and only that has a keyring. Set GROQ_API_KEY in",
+    };
+    assert!(why.starts_with(says), "{why}");
     assert!(!why.contains("gsk-typed"), "{why}");
 }
 

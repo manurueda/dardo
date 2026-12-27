@@ -276,7 +276,7 @@ mod tests {
         for (address, why) in [
             (
                 "https://user:secret@gateway.example/v1",
-                "base URL for \"openai\" must not contain credentials",
+                "base URL for \"openai\" must not contain credentials, nor anything behind a ? or a #",
             ),
             (
                 "",
