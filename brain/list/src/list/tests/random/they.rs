@@ -9,8 +9,8 @@ pub struct Question {
     new: Vec<u64>,
     finished: bool,
     waits: bool,
-    /// It is about words that a hand has, and nothing has come of that yet.
-    pub is_of_the_trial: bool,
+    /// It is about words that a hand has as this one, and nothing has come of that yet.
+    pub trial: Option<Id>,
     /// Nobody needs the answer any more: they stopped everything, all of it went to
     /// one hand, or it is about nothing that they said.
     pub is_moot: bool,
@@ -92,7 +92,7 @@ impl Life {
     pub fn have_finished(&mut self) {
         (self.talks, self.finished, self.stands) = (false, self.said, self.said);
         if let Some(question) = &mut self.asked {
-            question.is_moot |= question.is_of_the_trial;
+            question.is_moot |= question.trial.is_some();
         }
     }
 
@@ -229,21 +229,15 @@ impl Life {
         };
         let before = self.list.entries().to_vec();
         let events = self.list.tells(line, allows);
-        if question.is_moot || question.is_of_the_trial {
-            let also = |entries: &[Entry]| -> Vec<Entry> {
-                let without = entries.iter().cloned().map(|entry| Entry { also: vec![], ..entry });
-                without.collect()
-            };
-            let is_same = events.is_empty() && also(self.list.entries()) == also(&before);
-            self.holds(is_same, "a line about words that a hand has changes something")?;
-            self.holds(
-                !question.is_moot || self.list.entries() == before,
-                "nobody needs that line",
-            )?;
-            if begins && !question.is_moot {
+        if question.is_moot {
+            let is_same = events.is_empty() && self.list.entries() == before;
+            return self.holds(is_same, "nobody needs that line");
+        }
+        if let Some(whole) = question.trial {
+            self.reaches_others(whole, is_undo, &before)?;
+            if begins {
                 self.on_trial = None;
             }
-            return Ok(());
         }
         self.are_other_ones(&events);
         let spoken_of: Vec<Id> = events.iter().filter_map(speaks_of).collect();
@@ -253,6 +247,21 @@ impl Life {
         } else {
             self.unwanted.retain(|id| !spoken_of.contains(id));
             self.taken_back.retain(|id| !spoken_of.contains(id));
+        }
+        Ok(())
+    }
+
+    /// The line was about words that a hand has. What they do not want of the others is
+    /// over, and what they change of them that hand has.
+    fn reaches_others(&self, whole: Id, is_undo: bool, before: &[Entry]) -> Holds {
+        let all = self.list.entries();
+        self.holds(all.len() <= before.len(), "two do what they said")?;
+        for was in before.iter().filter(|was| was.id != whole) {
+            let is_there = match self.list.get(was.id) {
+                Some(is) => (&is.what, &is.from) == (&was.what, &was.from) && (is_undo || is.state == was.state),
+                None => !is_undo && was.from.iter().all(|number| self.is_with_a_hand(number)),
+            };
+            self.holds(is_there, "a line about words that a hand has changes something else")?;
         }
         Ok(())
     }
@@ -301,7 +310,7 @@ impl Life {
             new,
             finished: asked.finished,
             waits: false,
-            is_of_the_trial: on_trial.is_some(),
+            trial: on_trial,
             is_moot: false,
         });
         Ok(())

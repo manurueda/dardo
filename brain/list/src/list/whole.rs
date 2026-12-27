@@ -179,18 +179,20 @@ impl List {
         (!numbers.is_empty()).then_some(has_it.id)
     }
 
+    /// Nobody has begun with it.
+    pub(super) fn is_untouched(&self, entry: &Entry) -> bool {
+        let has_begun = !entry.ran.is_empty() || self.held.contains(&entry.id);
+        matches!(entry.state, State::Now | State::Ready(_)) && !has_begun
+    }
+
     /// That hand has these sentences from now on. What the Director has made of them, and
     /// nobody is at, would be done twice: it is a part of that.
     pub(super) fn takes_in(&mut self, whole: Id, numbers: &[u64]) -> Vec<Event> {
         let is_of_them = |entry: &Entry| entry.from.iter().all(|number| numbers.contains(number));
-        let waits = |entry: &Entry| {
-            let has_begun = !entry.ran.is_empty() || self.held.contains(&entry.id);
-            matches!(entry.state, State::Now | State::Ready(_)) && !has_begun
-        };
         let is_a_part = |entry: &&Entry| entry.by == By::Voice && entry.id != whole && !entry.from.is_empty();
         let parts = self.of_this_order().filter(is_a_part);
         let parts: Vec<Id> = parts
-            .filter(|entry| waits(entry) && is_of_them(entry))
+            .filter(|entry| self.is_untouched(entry) && is_of_them(entry))
             .map(|entry| entry.id)
             .collect();
         let mut events = vec![];

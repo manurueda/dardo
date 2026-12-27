@@ -93,7 +93,7 @@ impl Life {
         self.answered = self.answered.min(trial.round);
         self.has_answered.retain(|number| *number <= trial.round);
         if let Some(question) = &mut self.asked {
-            question.is_moot |= question.is_of_the_trial;
+            question.is_moot |= question.trial.is_some();
         }
         let asks = self.list.entries().iter().filter(|entry| has_asked(entry));
         for entry in asks {

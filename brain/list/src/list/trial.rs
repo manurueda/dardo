@@ -325,23 +325,30 @@ impl List {
         vec![]
     }
 
-    /// Whatever else is still to be done, and that line is about it. The last one first.
+    /// What else is still to be done and that line is about: what they do not want, the last
+    /// one first, or what they change and nobody has begun with.
     fn is_about_others(&self, whole: Id, line: &Line) -> Vec<Id> {
-        let is_open = |entry: &&Entry| entry.id != whole && entry.state.is_open();
-        if *line == Line::UndoAll {
-            let theirs = self.of_this_order().filter(|entry| entry.by == By::Voice);
-            let mut all: Vec<Id> = theirs.filter(is_open).map(|entry| entry.id).collect();
-            all.reverse();
-            return all;
-        }
+        let is_theirs = |entry: &&Entry| !matches!(entry.by, By::Program(_)) && entry.state.is_open();
+        let is_other = |entry: &&Entry| entry.id != whole && is_theirs(entry);
+        let is_new = |entry: &&Entry| entry.by == By::Voice && !is_whole(entry) && self.is_untouched(entry);
         let numbers = line.about().into_iter().chain(line.sends());
         let known = numbers.filter_map(|number| self.get(self.known(number).ok()?));
-        known.filter(is_open).map(|entry| entry.id).collect()
+        let known = known.filter(is_other);
+        let others: Vec<&Entry> = match line {
+            Line::UndoAll => {
+                let all = self.entries.iter().rev();
+                all.filter(|entry| self.is_of_this_order(entry))
+                    .filter(is_other)
+                    .collect()
+            }
+            Line::Undo(_) => known.collect(),
+            _ => known.filter(is_new).collect(),
+        };
+        others.into_iter().map(|entry| entry.id).collect()
     }
 
-    /// They said it in words that this hand has. What they do not want nobody does then.
-    /// What they change, and nobody is at, that hand does as well: else two would do the
-    /// same sentence.
+    /// They said it in words that this hand has. What they do not want nobody does then, and
+    /// what they change that hand does as well: else two would do the same sentence.
     fn reaches(
         &mut self,
         whole: Id,
@@ -350,13 +357,12 @@ impl List {
         allows: &impl Fn(&str, &str) -> Early,
     ) -> Vec<Event> {
         let goes_back = matches!(line, Line::Undo(_) | Line::UndoAll);
-        let waits = |entry: &Entry| matches!(entry.state, State::Now | State::Ready(_)) && !is_whole(entry);
         let mut events = vec![];
         for id in others {
             self.spoken_of.insert(id, self.asked);
             if goes_back {
                 events.extend(self.takes_off(id));
-            } else if self.get(id).is_some_and(|entry| entry.by == By::Voice && waits(entry)) {
+            } else {
                 self.is_spoken_of(whole);
                 let new = self.said_with(id);
                 events.extend(self.does_these_too(whole, new, allows).unwrap_or_default());

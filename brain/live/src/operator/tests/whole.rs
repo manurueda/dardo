@@ -284,9 +284,10 @@ async fn a_line_of_it_waits_as_any_other() {
         stage.works(sleep(ms(20_000))).await;
         let told = stage.model.prompt(1);
         if is_changed {
-            // It has all their words, so it hears what they say, and not what the Director makes of that.
+            // It has all their words, so it hears what they say, and not what the Director makes of that. Nor does the
+            // Director keep to itself what it makes nothing of.
             let why = "press enter (not run: they want it another way)\n\n";
-            assert!(told.contains(&format!("{why}[the user said] {says}\n\n")), "{told}");
+            assert!(told.contains(&format!("{why}[the user said] Ah. {says}\n\n")), "{told}");
         } else {
             assert!(
                 told.contains("press enter (not run: it waits until they have finished)\n\n"),
