@@ -352,6 +352,60 @@ fn a_part_can_grow_or_become_another_one() {
         let note = told(&format!("{TALK}{between} {note}"));
         assert_eq!(answers(&mut Hand::default(), &note), ["press cmd+a", "DONE"], "{note}");
     }
+    let note = told(&format!("{TALK}, and add to \"find\": \"a free day\""));
+    let lines = answers(&mut Hand::default(), &note);
+    assert_eq!(
+        lines,
+        ["open \"Calendar\"", "press tab", "DONE"],
+        "the order knows the whole"
+    );
+}
+
+/// Dardo cannot know that, and says the step once more. When it says it a second time they want it again.
+#[test]
+fn what_it_did_of_a_step_along_with_something_else_it_does_not_do_again() {
+    let mut hand = Hand::default();
+    let step = told(&format!("{TALK}. Your next part: \"open the mail\""));
+    assert_eq!(answers(&mut hand, &step), ["open \"Mail\"", "DONE"]);
+    let question = "[what came of your commands]\nopen \"Mail\" (not run: it waits until they have finished)\n\n\
+                    [the user said] Open the mail and show me the bill.";
+    assert_eq!(answers(&mut hand, question), ["open \"Mail\"", "click @\"Bill\""]);
+    let came = "[what came of your commands]\nopen \"Mail\" (ok)\nclick 9 9 on \"Bill\" (ok)";
+    assert_eq!(answers(&mut hand, &format!("{came}\n\n{step}")), ["DONE"]);
+    assert_eq!(answers(&mut hand, &step), ["open \"Mail\"", "DONE"]);
+}
+
+/// They go on while Dardo waits for their yes. Nobody can say of each order that this is no "no".
+#[test]
+fn it_carries_on_after_other_words_than_a_yes_when_the_order_says_so() {
+    for (carries_on, again) in [(true, &["click @\"Bread\""][..]), (false, &[])] {
+        let does = |lines: &[&str]| lines.iter().map(|&line| line.into()).collect::<Vec<String>>();
+        let order = Order {
+            say: ["Buy them.", "And then", "go on."].map(String::from).into(),
+            does: vec![
+                does(&["click @\"Soup\"", "click @\"Bread\"", "DONE"]),
+                vec![],
+                does(&["press tab"]),
+            ],
+            carries_on,
+            ..Order::default()
+        };
+        let mut hand = Hand::default();
+        let mut hears = |question: &str, read: usize| {
+            let lines = hand.answers(1, &order, question).unwrap();
+            (0..read).for_each(|_| hand.wrote());
+            lines
+        };
+        hears("[the user said] Buy them.", 3);
+        let waited = told(WAITED);
+        let came = "[what came of your commands]\nclick 9 9 on \"Soup\" (ok)\nclick @\"Bread\" (not run: the user was \
+                    asked about it, and said something else)";
+        let half = hears(&format!("{came}\n\n[the user said] And then\n\n{waited}"), 0);
+        assert_eq!(half, [again, &["DONE"]].concat());
+        let start = told(ONLY_THE_START);
+        let whole = hears(&format!("{start}\n\n[the user said] And then go on.\n\n{waited}"), 0);
+        assert_eq!(whole, [again, &["press tab"]].concat());
+    }
 }
 
 #[test]
@@ -465,13 +519,13 @@ fn the_marks_are_the_words_of_the_brain() {
     };
     let of_told: Vec<&str> = [FIRST, NEXT, SEVERAL].concat();
     let of_told = [&of_told[..], &ADDS, &THEY_WANT, &[ALL_OF_IT, IS_BACK, TALK, FINISHED]].concat();
-    let of_mind = [&RUNS[..], &[IS_DONE, CAME, ONLY_LOOKS, INTERRUPTED]].concat();
+    let of_mind = [&RUNS[..], &[IS_DONE, CAME, ONLY_LOOKS, INTERRUPTED, WAITED]].concat();
     let of_reply = vec![&SEES_IT_NOW[0][1..], &NOT_RUN[1..], &NOBODY_KNOWS[0][1..]];
     for (file, text, marks) in [
         ("operator/told.rs", TOLD, of_told),
         ("in_hand.rs", IN_HAND, [&OPEN[..], &QUESTIONS].concat()),
         ("mind.rs", MIND, of_mind),
-        ("history.rs", HISTORY, vec![NOTE, SAID]),
+        ("history.rs", HISTORY, vec![NOTE, SAID, ONLY_THE_START]),
         ("errand.rs", ERRAND, vec![ASKS]),
         ("reply.rs", REPLY, of_reply),
         ("live.rs", LIVE, vec![NOISE]),

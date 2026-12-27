@@ -132,6 +132,7 @@ impl Claude {
             writes,
             left,
             written: 0,
+            directs: question.who == DIRECTOR,
             has_failed: false,
             timing,
         };
@@ -175,6 +176,8 @@ struct Answer<'a> {
     writes: Times,
     left: VecDeque<Comes>,
     written: usize,
+    /// It is of whoever keeps the list.
+    directs: bool,
     has_failed: bool,
     timing: &'a StreamTiming,
 }
@@ -208,6 +211,9 @@ impl<'a> Answer<'a> {
         };
         if self.written == 0 {
             self.claude.diary.notes(What::Writes(self.question));
+        }
+        if self.directs {
+            self.claude.diary.notes(What::Directs(piece.trim_end().into()));
         }
         self.left.pop_front();
         self.written += 1;

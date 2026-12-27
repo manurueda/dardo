@@ -33,6 +33,10 @@ const NOT_RUN: &str = "(not run: ";
 const BEHIND_IT: &str = "(not run: the one before it did not finish";
 /// Dardo cannot say whether these are done. Claude can, with the picture.
 const NOBODY_KNOWS: [&str; 2] = ["(broken off", "(interrupted"];
+/// It waited for their yes, and they said something else.
+const WAITED: &str = "Your last command was waiting for their yes";
+/// They went on before anything came of its last answer, and now it hears all of it.
+const ONLY_THE_START: &str = "nothing has run for it";
 /// There were no words in the sound that stopped it, so it goes on where it was.
 const NOISE: &str = "A noise interrupted you; no words were heard";
 /// So often in one order, and then it gives up.
@@ -77,6 +81,8 @@ enum Note {
     Now(Steps),
     /// Claude has ended without a word about these.
     AreOpen(Steps),
+    /// The step that it has, and what comes to that.
+    Adds(String, String),
     /// All that they have said, but for what is done already.
     AllOfIt,
     /// They do not want that step any more, and what was done for it is as before.
@@ -111,6 +117,8 @@ pub struct Hand {
     again: Vec<Line>,
     /// What is left of its last answer, for the case that only a noise cut it off. They may say what they want instead.
     stopped: Vec<Line>,
+    /// These two, when it was asked last: nothing may come of its answer.
+    had: (Vec<Line>, Vec<Line>),
     /// The words at the end of its last answer.
     end: Option<Line>,
     /// So often it has written something again.
@@ -126,6 +134,8 @@ struct Step {
     says: String,
     /// So many of its lines are done.
     done: usize,
+    /// Claude did that along with something else, and Dardo cannot know it.
+    is_untold: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -164,6 +174,11 @@ impl Hand {
                     // Before they said anything of this it was about something else.
                     Some(Note::IsDone(_)) if !is_of_this => {}
                     Some(Note::IsDone(line)) => without_it.push(Line::plain(line)),
+                    Some(Note::Adds(step, more)) => {
+                        let whole = format!("{step} {more}");
+                        let words = if order.steps.contains_key(&whole) { whole } else { more };
+                        notes.push(Note::Now(vec![(None, words)]));
+                    }
                     note => notes.extend(note),
                 }
             } else {
@@ -200,7 +215,7 @@ impl Hand {
                 }
                 Note::IsBack(step) => self.forgets(order, &step),
                 Note::Runs(line) => first = Some(line),
-                Note::IsDone(_) => {}
+                Note::IsDone(_) | Note::Adds(..) => {}
             }
         }
         let known = order.steps.get(said.trim());
@@ -212,12 +227,19 @@ impl Hand {
                 None => in_one(new.iter().flat_map(|n| &order.does[*n]), &mut without_it, &self.done),
             };
             (lines, says) = (left, Some(words.unwrap_or_default()));
+            self.does_steps_with(&mut lines);
         }
 
         let takes_back = |n: &usize| order.does[*n].iter().any(|line| line == INSTEAD);
         let is_wanted = |line: &Line| line.of.is_none_or(|(step, _)| self.steps[step].words.is_some());
-        let (mut again, stopped) = (take(&mut self.again), take(&mut self.stopped));
-        if again.is_empty() && question.contains(NOISE) {
+        let (mut again, mut stopped) = (take(&mut self.again), take(&mut self.stopped));
+        let before = take(&mut self.had);
+        if question.contains(ONLY_THE_START) && again.is_empty() && stopped.is_empty() {
+            (again, stopped) = before;
+        }
+        self.had = (again.clone(), stopped.clone());
+        let carries_on = order.carries_on && question.contains(WAITED);
+        if again.is_empty() && (carries_on || question.contains(NOISE)) {
             again = stopped.clone();
         }
         again.retain(|line| is_wanted(line) && !lines.contains(line) && !new.iter().any(takes_back));
@@ -301,11 +323,13 @@ impl Hand {
     fn step(&mut self, order: &Order, number: Option<u32>, words: String, is_open: bool) -> Result<usize, String> {
         let goes_on = |step: &Step| {
             let is_same = number.is_some() && step.number == number;
-            is_open || is_same || step.done < step.lines.len()
+            is_open || is_same || step.is_untold || step.done < step.lines.len()
         };
         let is_it = |step: &Step| step.words.as_ref() == Some(&words) && goes_on(step);
         if let Some(at) = self.steps.iter().rposition(is_it) {
-            self.steps[at].number = number.or(self.steps[at].number);
+            let step = &mut self.steps[at];
+            step.number = number.or(step.number);
+            step.is_untold = false;
             return Ok(at);
         }
         if !order.steps.contains_key(&words) {
@@ -326,8 +350,27 @@ impl Hand {
             done: if done < lines.len() || is_open { done } else { 0 },
             lines,
             says: says.unwrap_or_else(|| DONE.into()),
+            is_untold: false,
         });
         Ok(self.steps.len() - 1)
+    }
+
+    /// Their words ask for these `lines`. What is left of a step that it was told before can be among them.
+    fn does_steps_with(&mut self, lines: &mut [Line]) {
+        for (at, step) in self
+            .steps
+            .iter_mut()
+            .enumerate()
+            .filter(|(_, step)| step.words.is_some())
+        {
+            let mut left: VecDeque<Line> = step.left(at).into();
+            for line in lines.iter_mut().filter(|line| line.of.is_none()) {
+                if let Some(next) = left.pop_front_if(|next| is_same(&next.text, &line.text)) {
+                    *line = next;
+                    step.is_untold = true;
+                }
+            }
+        }
     }
 
     /// `told`: pieces in their own words. Nobody understands "the mail" when "forget" came before it, and only who
@@ -409,9 +452,11 @@ impl Note {
             Some(Note::IsDone(line.strip_suffix(" (ok)").unwrap_or(line).into()))
         } else {
             let step = between(note, FIRST).or_else(|| last(note, &NEXT));
-            step.or_else(|| last(note, &ADDS))
-                .or_else(|| last(note, &THEY_WANT))
-                .map(one)
+            let step = step.or_else(|| last(note, &THEY_WANT)).map(one);
+            step.or_else(|| {
+                let to = between(note, [ADDS[0], ADDS[1]])?;
+                Some(Note::Adds(to.into(), last(note, &ADDS)?.into()))
+            })
         };
         let names_steps = [TALK, FINISHED].iter().any(|they| note.starts_with(they));
         match read {

@@ -53,6 +53,9 @@ pub struct Order {
     pub draws: u64,
     /// After so many they say yes to a question. `None`: nobody answers.
     pub yes: Option<u64>,
+    /// They said something else in place of their yes. A right Claude writes again what waited for that, as long as
+    /// they do not take it back. `false`: it takes it for a no.
+    pub carries_on: bool,
     /// The line of this order that does not work, by its number.
     pub fails: Option<usize>,
     /// It is typed, not said.
@@ -118,6 +121,7 @@ impl Default for Order {
             takes: 100,
             draws: 250,
             yes: None,
+            carries_on: false,
             fails: None,
             typed: false,
             types: None,

@@ -8,6 +8,7 @@ use std::ops::Range;
 use std::time::Duration;
 
 use dardo_director::INSTRUCTIONS;
+use dardo_text::sentences::ENDS;
 
 use crate::order::{COUGHS, DONE, Order};
 
@@ -85,6 +86,10 @@ pub struct Director {
     before: u32,
     /// So many times it was asked in this order.
     asked: usize,
+    /// By their numbers on the list.
+    wholes: BTreeMap<u32, Whole>,
+    /// The entries of the order that they do not want any more.
+    gone: BTreeSet<u32>,
     /// The numbers that the entries of the order have in this session. The highest one goes on from order to order.
     ids: Ids,
     /// The same with those of the answer under way, of which nobody has read all.
@@ -95,6 +100,15 @@ pub struct Director {
 struct Ids {
     here: BTreeMap<u32, u32>,
     highest: u32,
+}
+
+/// An entry with all that they said there, for one hand that does all of it. So whatever becomes of a part of it, the
+/// whole is wanted otherwise.
+#[derive(Default)]
+struct Whole {
+    /// The list knows it by this number: that of its first part, if the Director has given one to a part.
+    number: u32,
+    pieces: BTreeSet<usize>,
 }
 
 /// Where it has heard a piece.
@@ -145,17 +159,18 @@ impl Director {
         let is_the_end = self.reads(question);
         let pieces = self.pieces(order);
         let entries = question.lines().filter_map(|line| line.strip_prefix("[list] "));
+        entries.clone().for_each(|entry| self.finds(entry, directs));
         let entries: Vec<Own> = entries.filter_map(own_words).collect();
         let (all, mut until) = (self.all(), usize::MAX);
         // They can say the same again. The later entry has the later words, and one that was over before anything was
         // done for this order is of another one.
-        for Own { id, words, is_over } in entries.into_iter().rev() {
-            if is_over && !has_begun {
-                self.before = self.before.max(id);
+        for own in entries.into_iter().rev() {
+            if own.is_over && !has_begun {
+                self.before = self.before.max(own.id);
             }
-            let at = all[..until.min(all.len())].rfind(&words);
-            if let Some(at) = at.filter(|_| id > self.before) {
-                self.has_it(id, at..at + words.len(), &pieces, directs);
+            let at = all[..until.min(all.len())].rfind(&own.words);
+            if let Some(at) = at.filter(|_| own.id > self.before) {
+                self.has_it(&own, at..at + own.words.len(), &pieces, directs);
                 until = at;
             }
         }
@@ -187,11 +202,14 @@ impl Director {
         self.to_come = self.ids.clone();
         let ids = &mut self.to_come;
         let sentence = |piece: usize| pieces.get(&piece).map(|place| place.sentence);
+        let going = self.owes.iter().filter_map(|(_, line)| undone(line));
+        let gone: BTreeSet<u32> = going.chain(self.gone.iter().copied()).collect();
         let mut lines: Vec<String> = vec![];
-        self.owes.retain(|(_, line)| {
-            let line = renumbered(line, ids, sentence);
-            // Two pieces can be one sentence, and nobody adds that twice.
-            let is_new = !line.starts_with("ADD ") || !lines.contains(&line);
+        self.owes.retain(|(piece, line)| {
+            let whole = piece.and_then(|piece| for_a_whole(line, (piece, &order.say), &self.wholes, ids, &gone));
+            let line = whole.unwrap_or_else(|| renumbered(line, ids, sentence));
+            // Two pieces can be one sentence, and two entries can be parts of one. Nobody writes that twice.
+            let is_new = !lines.contains(&line);
             lines.extend(is_new.then_some(line));
             is_new
         });
@@ -205,6 +223,7 @@ impl Director {
         let Some((_, line)) = self.owes.pop_front() else {
             return;
         };
+        self.gone.extend(undone(&line));
         for id in named(&line) {
             if let Some(here) = self.to_come.here.get(&id) {
                 self.ids.here.insert(id, *here);
@@ -247,15 +266,41 @@ impl Director {
 
     /// Somebody does these `words` as they were said, as one entry with this number. So a right one writes nothing for
     /// the pieces in them, and what comes later about the entries of those is about this one.
-    fn has_it(&mut self, id: u32, words: Range<usize>, pieces: &BTreeMap<usize, Place>, directs: &[Vec<String>]) {
+    fn has_it(&mut self, own: &Own, words: Range<usize>, pieces: &BTreeMap<usize, Place>, directs: &[Vec<String>]) {
         // Of many words the question has only the first ones, so the last piece in them can be cut.
         let are_in_it = |place: &Place| words.contains(&place.from);
+        let whole = self.wholes.entry(own.id).or_default();
+        whole.number = own.number;
         for n in pieces.iter().filter(|(_, place)| are_in_it(place)).map(|(n, _)| *n) {
+            whole.pieces.insert(n);
             self.knows.insert(n);
             self.owes.retain(|(piece, _)| *piece != Some(n));
             for entry in directs[n].iter().filter_map(|line| begun(line)) {
-                self.ids.here.entry(entry).or_insert(id);
+                self.ids.here.entry(entry).or_insert(own.number);
             }
+        }
+    }
+
+    /// An entry that it wrote itself has another number when somebody else was faster: `4 open the mail: done`.
+    fn finds(&mut self, entry: &str, directs: &[Vec<String>]) {
+        let Some((Ok(number), rest)) = entry.split_once(' ').map(|(first, rest)| (first.parse(), rest)) else {
+            return;
+        };
+        let here = &self.ids.here;
+        let is_it = |words: &str| {
+            let sends = sent(words).and_then(|text| Some(format!("send {}", here.get(&text)?)));
+            let after = rest.strip_prefix(&*sends.unwrap_or_else(|| words.into()));
+            after.is_some_and(|after| after.is_empty() || after.starts_with([':', ',']))
+        };
+        let lines = self
+            .knows
+            .iter()
+            .flat_map(|n| &directs[*n])
+            .filter_map(|line| cut(line));
+        let lines = lines.filter(|(kind, id, words)| *kind != "ADD" && here.contains_key(id) && is_it(words));
+        let ids: Vec<u32> = lines.map(|(_, id, _)| id).collect();
+        if let Some(id) = ids.last().filter(|_| !ids.iter().any(|id| here[id] == number)) {
+            self.ids.here.insert(*id, number);
         }
     }
 
@@ -377,10 +422,52 @@ fn begun(line: &str) -> Option<u32> {
     ["NOW", "READY", "FIND", "TEXT"].contains(&kind).then_some(id)
 }
 
+/// The entry of the order that goes with this line.
+fn undone(line: &str) -> Option<u32> {
+    cut(line).filter(|(kind, ..)| *kind == "UNDO").map(|(_, id, _)| id)
+}
+
+/// What a right one writes in place of this `line` of the order when that is about a part of what one hand has, or when
+/// that hand has the beginning of the same sentence. `None`: it is right as it stands. `gone`: the entries of the order
+/// that go with this answer, or went before.
+fn for_a_whole(
+    line: &str,
+    (piece, say): (usize, &[String]),
+    wholes: &BTreeMap<u32, Whole>,
+    ids: &mut Ids,
+    gone: &BTreeSet<u32>,
+) -> Option<String> {
+    let (kind, id, _) = cut(line)?;
+    let here = ids.here.get(&id).copied();
+    let is_shared = || {
+        let mut others = ids
+            .here
+            .iter()
+            .filter(|(other, _)| **other != id && !gone.contains(other));
+        others.any(|(_, number)| Some(*number) == here)
+    };
+    let number = if ["UNDO", "CHANGE"].contains(&kind) {
+        here.filter(|_| is_shared())?
+    } else {
+        let halves = say[..piece].iter().enumerate().rev();
+        let halves = halves.take_while(|(_, half)| !half.ends_with(ENDS)).map(|(n, _)| n);
+        let has_begun = |whole: &&Whole| halves.clone().any(|n| whole.pieces.contains(&n));
+        let number = wholes.values().rev().find(has_begun)?.number;
+        if here == Some(number) && kind == "ADD" {
+            return None;
+        }
+        ids.here.entry(id).or_insert(number);
+        number
+    };
+    Some(format!("CHANGE {number} {}", say[piece]))
+}
+
 /// An entry that has what they said as they said it: `2 "Go on.": done`.
 #[derive(Debug, PartialEq)]
 struct Own {
     id: u32,
+    /// The list knows it by this one.
+    number: u32,
     /// Without blanks.
     words: String,
     /// Nobody does it any more.
@@ -389,7 +476,9 @@ struct Own {
 
 /// `None`: it is another one, or was typed.
 fn own_words(entry: &str) -> Option<Own> {
-    let id = numbers(entry).first().copied()?;
+    let (id, parts) = numbers(entry)
+        .split_first()
+        .map(|(id, parts)| (*id, parts.first().copied()))?;
     let words = entry.split_once(" in it: ").or_else(|| entry.split_once(' '))?.1;
     let mut letters = words.strip_prefix('"')?.chars();
     let mut words = String::new();
@@ -404,6 +493,7 @@ fn own_words(entry: &str) -> Option<Own> {
     let is_theirs = !became.starts_with(", ");
     is_theirs.then(|| Own {
         id,
+        number: parts.unwrap_or(id),
         words: without_blanks(&words),
         is_over: !became.is_empty() && !became.starts_with(": asks"),
     })
@@ -566,6 +656,7 @@ mod tests {
         ] {
             let own = words.map(|(words, is_over)| Own {
                 id: 4,
+                number: if entry.contains("with 5") { 5 } else { 4 },
                 words: words.into(),
                 is_over,
             });
@@ -651,6 +742,51 @@ mod tests {
             let added = added.iter().map(|&line| Comes::Line(line.into()));
             assert_eq!(lines.collect::<Vec<_>>(), added.collect::<Vec<_>>(), "{question}");
         }
+    }
+
+    /// So nobody takes back what they still want, and nobody writes the rest of a sentence for another hand.
+    #[test]
+    fn what_one_hand_has_as_a_whole_is_wanted_otherwise_until_nothing_of_it_is_left() {
+        let line = r#"{"id": "a", "say": ["Write to Ana and Theo.", "Not to Theo.", "Nor to Ana.", "Open", "the mail."],
+                       "pauses": [900, 900, 900, 200], "does": [[], [], [], [], []],
+                       "directs": [["TEXT 1 to Ana", "READY 2 send 1", "TEXT 3 to Theo", "READY 4 send 3"],
+                                   ["UNDO 3", "UNDO 4"], ["UNDO 1", "UNDO 2"], ["WAIT"],
+                                   ["NOW 5 open the mail", "NOW 6 wait"]]}"#;
+        let order = crate::order::read("a file", &line.replace('\n', "")).unwrap().remove(0);
+        let both = &order.say[0];
+        for (whole, number) in [("5", 5), ("5, with 7 and 8 in it:", 7)] {
+            let mut director = Director::default();
+            for (question, lines) in [
+                (
+                    format!("[list] {whole} \"Write to Ana and Theo.\"\n[answered] s1: {both}\ns2: Not to Theo."),
+                    &[format!("CHANGE {number} Not to Theo.")][..],
+                ),
+                ("s3: Nor to Ana.".into(), &[format!("UNDO {number}")]),
+                (
+                    "[list] 9 \"Open\"\n[answered] s4: Open\ns5, goes on with s4: the mail.".into(),
+                    &["CHANGE 9 the mail.".to_owned()],
+                ),
+            ] {
+                let answer = director.answers(&order, &question, true).unwrap();
+                answer.iter().for_each(|_| director.wrote());
+                let lines: Vec<Comes> = lines.iter().map(|line| Comes::Line(line.clone())).collect();
+                assert_eq!(answer, lines, "{question}");
+            }
+        }
+    }
+
+    #[test]
+    fn an_entry_that_got_another_number_goes_on_with_that() {
+        let mut director = Director::default();
+        let question = "s1: Open the mail and the notes.\ns4: Tell Ana that I am late.";
+        let lines = answers(&mut director, question, 9);
+        assert_eq!(
+            lines[2..],
+            ["TEXT 3 to Ana", "ADD 3 s4 \"I am late.\"", "READY 4 send 3"]
+        );
+        let question = "[list] 5 to Ana\n[list] 6 send 5: done\ns6: Very late.";
+        assert_eq!(answers(&mut director, question, 9), ["CHANGE 5 s4 \"I am very late.\""]);
+        assert_eq!(director.ids.here[&4], 6);
     }
 
     #[test]

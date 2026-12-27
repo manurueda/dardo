@@ -94,6 +94,7 @@ const NOT_YET: &[NotYet] = &[
         &[
             "goes-out-at-the-end",
             "a-text-that-grows",
+            "changes-it-in-two-breaths",
             "not-to-her",
             "they-read-it-first",
             "sends-first-and-goes-on",
@@ -113,6 +114,7 @@ const NOT_YET: &[NotYet] = &[
             "presses-in-an-app",
             "then-it-deletes",
             "a-text-into-a-terminal",
+            "goes-elsewhere-while-a-text-waits",
             "a-line-that-fails",
         ],
         "The first step comes much sooner. But what they say last goes to the Director, and only after its answer to \
@@ -134,6 +136,18 @@ const NOT_YET: &[NotYet] = &[
         NeverLater,
         &["two-in-japanese"],
         "Their second sentence stands alone, and Dardo first tries to open an app with the name \"and then the mail\".",
+    ),
+    (
+        ToldWhole,
+        &["changes-it-in-two-breaths"],
+        "The Director says WAIT to half a sentence. With its rest it changes what Claude has already, and Claude is \
+         told only that rest: \"at nine\", and never the \"No, I mean\" before it.",
+    ),
+    (
+        ItEnds,
+        &["waits-with-a-text-in-hand"],
+        "They ask to wait when Claude has written the text already. It holds its line, the order stays open for good, \
+         and nobody tells them that it waits for a word of theirs.",
     ),
     (
         FewMoreQuestions,

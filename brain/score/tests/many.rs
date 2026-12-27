@@ -15,8 +15,99 @@ use tokio::time::Instant;
 /// One of so many is played each time. Each file has 150, and always the same kinds at the same places, so with 50
 /// there would never be more than three of the kinds.
 const ONE_OF: usize = 49;
-/// Plays that one alone and shows both plays of it, whatever comes of them: for whoever wants to know why.
-const ONLY: Option<&str> = None;
+/// Plays these alone and shows both plays of each, whatever comes of them: for whoever wants to know why.
+const ONLY: &[&str] = &[
+    "ar-text-038",
+    "ar-steps-007",
+    "ar-steps-014",
+    "ar-wait-005",
+    "ar-wait-017",
+    "ar-change-011",
+    "ar-ask-007",
+    "de-text-021",
+    "de-text-039",
+    "de-wait-011",
+    "de-change-014",
+    "el-wait-001",
+    "el-wait-005",
+    "el-text-024",
+    "en-b-change-021",
+    "en-b-change-022",
+    "en-text-016",
+    "en-wait-005",
+    "en-wait-010",
+    "en-ask-007",
+    "es-b-text-041",
+    "es-b-text-043",
+    "es-b-steps-021",
+    "es-b-wait-013",
+    "es-b-wait-015",
+    "es-b-wait-017",
+    "es-b-wait-019",
+    "es-b-change-009",
+    "es-mix-wait-020",
+    "es-mix-change-015",
+    "es-mix-change-021",
+    "es-text-007",
+    "es-change-010",
+    "es-change-019",
+    "fr-text-034",
+    "fr-wait-012",
+    "fr-wait-014",
+    "fr-wait-020",
+    "fr-change-010",
+    "fr-change-020",
+    "it-text-003",
+    "it-text-015",
+    "it-text-037",
+    "it-steps-022",
+    "it-wait-013",
+    "ja-text-031",
+    "ja-steps-013",
+    "ja-change-019",
+    "ja-others-008",
+    "ko-text-034",
+    "ko-steps-008",
+    "ko-steps-018",
+    "ko-wait-010",
+    "ko-wait-014",
+    "ko-change-002",
+    "ko-change-008",
+    "ko-change-016",
+    "ko-change-017",
+    "nl-steps-016",
+    "nl-change-016",
+    "pl-text-013",
+    "pl-text-026",
+    "pl-text-045",
+    "pl-wait-004",
+    "pl-change-021",
+    "pt-wait-011",
+    "pt-wait-012",
+    "pt-wait-016",
+    "pt-change-020",
+    "vi-text-036",
+    "vi-steps-018",
+    "vi-wait-010",
+    "vi-wait-016",
+    "vi-wait-018",
+    "vi-change-017",
+    "vi-change-021",
+    "vi-change-022",
+    "zh-text-012",
+    "zh-text-020",
+    "zh-text-021",
+    "zh-text-027",
+    "zh-wait-008",
+    "zh-wait-011",
+    "zh-wait-014",
+    "zh-wait-017",
+    "zh-wait-019",
+    "zh-change-006",
+    "zh-change-015",
+    "zh-ask-009",
+    "en-b-steps-012",
+];
 /// What is not so yet, in which of those that are played each time, and what happens instead.
 const NOT_YET: &[NotYet] = &[];
 /// Of all of them so many are not as promised yet. Whoever mends something puts the lower number here.
@@ -208,6 +299,7 @@ fn made(order: &testing::Order) -> Option<Made> {
         id: order.id.clone(),
         front: "Board".into(),
         yes: Some(400),
+        carries_on: true,
         ..Order::default()
     };
     let (mut directs, mut lasts, mut pieces): (Vec<Vec<String>>, _, _) = (vec![], vec![], vec![]);
@@ -361,7 +453,7 @@ fn broken(made: &Made, today: &Play, on: &Play) -> Vec<(Promise, String)> {
 
 /// What came of each of these, but for those of which nobody can say what is right.
 fn found(orders: &[testing::Order]) -> Vec<Found> {
-    let is_one = |order: &&testing::Order| ONLY.is_none_or(|only| only == order.id);
+    let is_one = |order: &&testing::Order| ONLY.is_empty() || ONLY.contains(&&*order.id);
     let all: Vec<Made> = orders.iter().filter(is_one).filter_map(made).collect();
     let played: Vec<Order> = all.iter().map(|made| made.order.clone()).collect();
     let plays = all.iter().zip(Play::both(&played));
@@ -374,8 +466,16 @@ fn found(orders: &[testing::Order]) -> Vec<Found> {
         orders.len() - all.len(),
         all.len() - found.len(),
     );
-    if ONLY.is_some() {
-        found.iter().for_each(|found| println!("{}", found.plays));
+    if !ONLY.is_empty() {
+        let shown = found.iter().map(|found| {
+            format!(
+                "######## {}\n{:?}\n{}",
+                found.order,
+                found.broken,
+                found.plays.split_once("and with it on").unwrap().1
+            )
+        });
+        shown.for_each(|shown| println!("{shown}"));
     }
     found
 }

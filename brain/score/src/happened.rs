@@ -38,6 +38,8 @@ pub enum What {
     /// The first letters of an answer are there. It is the one to the question with this number: the first one of the
     /// order has 0.
     Writes(usize),
+    /// Whoever keeps the list has written this line.
+    Directs(String),
     /// All of that answer was read.
     Answered(usize),
     /// No more of that answer comes, for whoever writes it cannot go on.
@@ -157,6 +159,7 @@ impl Happened {
             What::Asks(question) => question.to_string(),
             What::Misses(half) => format!("and nobody has told it how that began: {}", quote(half)),
             What::Writes(question) => format!("{} writes", self.who(*question)),
+            What::Directs(line) => format!("it writes {line}"),
             What::Answered(question) => format!("{} has written all", self.who(*question)),
             What::Fails(question) => format!("{} fails", self.who(*question)),
             What::Dropped { question, lines } => {

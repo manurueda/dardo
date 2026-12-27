@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use crate::count::Count;
 use crate::director::Wrong;
-use crate::happened::{Happened, What};
+use crate::happened::Happened;
 use crate::mac::{Effect, Mac};
 use crate::order::Order;
 use crate::play::Player;
@@ -72,11 +72,8 @@ impl Play {
 
     /// The lines that nobody takes back, each with what came of it.
     pub fn heavy(&self) -> Vec<(&str, &[Effect])> {
-        let all = self.happened.all.iter().filter_map(|moment| match &moment.what {
-            What::Runs(ran) if !ran.effects.is_empty() => Some((&*ran.line, &*ran.effects)),
-            _ => None,
-        });
-        all.collect()
+        let heavy = self.happened.lines().filter(|(_, ran)| !ran.effects.is_empty());
+        heavy.map(|(_, ran)| (&*ran.line, &*ran.effects)).collect()
     }
 
     /// `None`: the Mac is as after the other one, and what nobody takes back came of the same lines, in the same order.
