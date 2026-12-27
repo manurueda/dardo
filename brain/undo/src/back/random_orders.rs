@@ -74,7 +74,7 @@ fn takes_back(story: &mut Story, lines: &[u8], said: &mut BTreeSet<String>) -> b
             assert!(is_free, "it is lost: {}", tells(one));
             continue;
         }
-        let does_as_told = seed % 2 == 0 && !is_stopped && !story.vague.contains(one);
+        let does_as_told = seed.is_multiple_of(2) && !is_stopped && !story.vague.contains(one);
         let has_to_be = match is_ours {
             false if story.is_unsure(one) => continue,
             false => had,
@@ -104,7 +104,7 @@ fn whole_story(seed: u64, said: &mut BTreeSet<String>) {
     ];
     let mut story = Story::new(seed);
     // On some days nobody touches the computer, and it does all that it is told.
-    let is_calm = seed % 4 == 0;
+    let is_calm = seed.is_multiple_of(4);
     let acts = match is_calm {
         true => CALM.to_vec(),
         false => [&CALM[..], &OTHERS[..]].concat(),

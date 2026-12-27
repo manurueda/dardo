@@ -81,6 +81,9 @@ pub struct Verdict {
     /// Of one that is denied: they still talk, and it cannot be taken back in this way. It is
     /// no refusal: whoever wrote it tries it again when they have finished.
     pub waits: Option<Why>,
+    /// They still talk, and it runs all the same, since it can be taken back. Of every other one that
+    /// runs they had finished when it was judged.
+    pub is_early: bool,
 }
 
 impl Verdict {
@@ -147,6 +150,7 @@ impl Verdict {
             lands_on: vec![],
             lets_go: false,
             waits: None,
+            is_early: false,
         }
     }
 

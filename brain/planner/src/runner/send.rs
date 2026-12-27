@@ -105,6 +105,13 @@ impl Runner {
             sent: Cell::new(false),
         };
         let held = gate.held();
+        // The gate counted it as gone, and it is judged once more.
+        let stays = |verdict: &Verdict| {
+            gate.restore_held(held.clone());
+            if verdict.sends {
+                gate.is_still_there();
+            }
+        };
         // Nothing ran, and it may be written again for what is there now.
         let undone = |miss| {
             gate.restore_held(held.clone());
@@ -122,7 +129,8 @@ impl Runner {
             Err(refusal) => return Err(undone(Miss::Refused(refusal))),
         };
         let keys = self.keys_at_stake(cmd, &checked).await;
-        let mut verdict = self.in_its_turn(cmd, checked, &step.planned, frame).await;
+        let mut assessed = checked;
+        let mut verdict = self.in_its_turn(cmd, &assessed, &step.planned, frame).await;
         if verdict.let_go && !self.are_back(keys).await {
             return Err(undone(Miss::Outdated(NotDone::StaleTarget.saying(LOST_THE_KEYS))));
         }
@@ -140,11 +148,9 @@ impl Runner {
             match self.at_another_price(cmd, &step.planned, frame, &verdict).await {
                 Ok(None) => {}
                 Ok(Some(checked)) => {
-                    gate.restore_held(held.clone());
-                    if verdict.sends {
-                        gate.is_still_there();
-                    }
-                    verdict = self.in_its_turn(cmd, checked, &step.planned, frame).await;
+                    stays(&verdict);
+                    assessed = checked;
+                    verdict = self.in_its_turn(cmd, &assessed, &step.planned, frame).await;
                     continue;
                 }
                 Err(miss) => return Err(undone(miss)),
@@ -153,6 +159,20 @@ impl Runner {
                 Ok(picture) => picture,
                 Err(miss) => return Err(undone(miss)),
             };
+            // They had finished when it was judged, and now they go on: "no, to Bruno". Nothing is awaited between this
+            // and the post.
+            if !gate.has_finished() && !verdict.is_early {
+                match verdict.let_go {
+                    // They have said yes to it, and nobody is asked twice.
+                    true => self.they_have_finished().await,
+                    // The gate knows whether it has to wait.
+                    false => {
+                        stays(&verdict);
+                        verdict = self.in_its_turn(cmd, &assessed, &step.planned, frame).await;
+                    }
+                }
+                continue;
+            }
             let before = Before::now(ring);
             preview.sent.set(true);
             let line = Line {
@@ -190,8 +210,8 @@ impl Runner {
                     // focus, and nothing was typed: judge it the normal way.
                     Some(NotDone::AxFocusFailed) if verdict.fast => {
                         let landing = step.planned.landing().await;
-                        let again = gate.assess(cmd, Some(frame), &self.context(), &landing, false).await;
-                        verdict = self.in_its_turn(cmd, again, &step.planned, frame).await;
+                        assessed = gate.assess(cmd, Some(frame), &self.context(), &landing, false).await;
+                        verdict = self.in_its_turn(cmd, &assessed, &step.planned, frame).await;
                     }
                     Some(NotDone::StaleTarget) => return Err(undone(Miss::Outdated(why))),
                     // The app could not read what was there, so it could not put that back.
@@ -300,13 +320,22 @@ impl Runner {
     }
 
     /// What the gate says in the end. While they still talk it goes by what the line lands on now.
-    async fn in_its_turn(&self, cmd: &Command, checked: Verdict, planned: &Planned, frame: &Rc<Frame>) -> Verdict {
+    async fn in_its_turn(&self, cmd: &Command, checked: &Verdict, planned: &Planned, frame: &Rc<Frame>) -> Verdict {
         let gate = &self.parts.gate;
         let lands_on = match gate.has_finished() {
             true => vec![],
             false => self.lands_on(cmd, planned, frame).await,
         };
+        let checked = checked.clone();
         gate.finalize(cmd, Verdict { lands_on, ..checked }).await
+    }
+
+    /// A line that they said yes to stays here until then. When they change what they want, or stop, whoever wrote it drops
+    /// it where it is.
+    async fn they_have_finished(&self) {
+        while !self.parts.gate.has_finished() && !self.halt.is_set() {
+            sleep(LOOKS_EVERY).await;
+        }
     }
 
     /// All that the line lands on now: what was there when it was planned may be gone. Empty:

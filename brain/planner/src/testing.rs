@@ -238,6 +238,8 @@ pub struct FakeUser {
     pub thinks: Cell<Duration>,
     /// They have not said all that they want.
     pub still_talks: Cell<bool>,
+    /// They had, and begin again as soon as the gate has let a line go.
+    pub goes_on: Cell<bool>,
     pub order: Cell<u32>,
     pub takes_nothing_back: Cell<bool>,
 }
@@ -253,6 +255,9 @@ impl Confirm for FakeUser {
 
     fn decided(&self, _: &Command, verdict: &Verdict) {
         self.decided.borrow_mut().push(verdict.action);
+        if self.goes_on.take() {
+            self.still_talks.set(true);
+        }
     }
 
     fn ask(&self, ask: Ask) -> LocalBoxFuture<'_, Reply> {

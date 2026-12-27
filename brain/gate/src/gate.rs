@@ -366,6 +366,7 @@ impl Gate {
                 on: verdict.lands_on.clone(),
             };
             self.keyboard.ran_early(self.user.order(), ran);
+            verdict.is_early = true;
         }
         if !verdict.unasked {
             self.user.decided(cmd, &verdict);

@@ -1400,6 +1400,82 @@ async fn a_line_that_is_judged_again_waits_when_they_talk_again() {
     assert_eq!(runner.repeats.borrow().did(), None);
 }
 
+/// "Send it to Ana." Nobody has to ask, Dardo looks at the screen once more, and by then they say: "No, to Theo."
+#[tokio::test(start_paused = true)]
+async fn what_sends_waits_when_they_go_on_during_the_last_look() {
+    for line in ["press return", "click 40 40", "type \"milk\""] {
+        let world = World::new(settings());
+        world.user.goes_on.set(true);
+        let runner = world.runner();
+        let lines = [line, "say \"Done.\""].map(str::to_owned);
+        let log = LocalSet::new().run_until(runner.act(&lines)).await.unwrap();
+        let [waits] = &log[..] else { panic!("{log:?}") };
+        assert_eq!(
+            waits.to_string(),
+            format!("{line} (not run: it waits until they have finished)")
+        );
+        assert_eq!(*world.hands.calls.borrow(), [format!("withdraw {line}")]);
+        assert!(world.user.asked.borrow().is_empty() && runner.story.take_news().is_empty());
+        assert_eq!(runner.repeats.borrow().did(), None);
+        world.user.still_talks.set(false);
+        assert_eq!(on(&world, &[line]).await, [format!("{line} (ok)")]);
+    }
+}
+
+#[tokio::test(start_paused = true)]
+async fn what_can_be_taken_back_goes_out_when_they_go_on_during_the_last_look() {
+    let world = World::new(settings());
+    world.user.goes_on.set(true);
+    let log = on(&world, &["open \"Notes\"", "press return"]).await;
+    let waits = "press return (not run: it waits until they have finished)";
+    assert_eq!(log, ["open \"Notes\" (ok)", waits]);
+    assert_eq!(world.hands.ran(), ["open \"Notes\""], "once");
+}
+
+/// They say yes, and go on right then: "and write it down". Asked for once and paid once, when they are through.
+#[tokio::test(start_paused = true)]
+async fn what_they_said_yes_to_goes_out_when_they_have_finished_and_nobody_asks_again() {
+    let world = World::new(settings());
+    let button = element("AXButton", "Pagar 41,20 €");
+    world.hands.there.replace(Some(button.into()));
+    world.user.thinks.set(Duration::from_secs(60));
+    let start = Instant::now();
+    let they_go_on = async {
+        sleep(Duration::from_millis(59_900)).await;
+        world.user.still_talks.set(true);
+        sleep(Duration::from_millis(5_100)).await;
+        assert!(world.hands.calls.borrow().is_empty(), "they still talk");
+        world.user.still_talks.set(false);
+    };
+    let (log, ()) = join(on(&world, &["click 10 10"]), they_go_on).await;
+    assert_eq!(log, ["click 10 10 (ok)"]);
+    assert_eq!(*world.user.asked.borrow(), ["Pay 41,20 €? Say “yes, pay”"]);
+    assert_eq!(*world.hands.paid.borrow(), ["click 10 10"]);
+    let took = start.elapsed();
+    assert!(
+        took >= Duration::from_secs(65) && took < Duration::from_secs(66),
+        "{took:?}"
+    );
+}
+
+/// They change their mind while it waits for the rest of what they say.
+#[tokio::test(start_paused = true)]
+async fn a_stop_ends_what_they_said_yes_to_and_that_still_waits() {
+    let world = World::new(settings());
+    world.user.goes_on.set(true);
+    let runner = world.runner();
+    let lines = ["press cmd+w".to_owned()];
+    let they_stop = async {
+        sleep(Duration::from_secs(3)).await;
+        assert_eq!(world.user.asked.borrow().len(), 1);
+        runner.stop("you said stop");
+    };
+    let work = join(runner.act(&lines), they_stop);
+    let (log, ()) = LocalSet::new().run_until(work).await;
+    assert!(log.unwrap().is_empty());
+    assert_eq!(*world.hands.calls.borrow(), ["withdraw press cmd+w"]);
+}
+
 /// They said yes to the first price, and that one is gone.
 #[tokio::test(start_paused = true)]
 async fn nobody_is_asked_about_another_price_while_they_talk() {
