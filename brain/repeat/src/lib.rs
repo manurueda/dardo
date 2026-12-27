@@ -519,6 +519,18 @@ mod tests {
         }
     }
 
+    /// The button "it happens" in the app has no words of its own: what they said counts.
+    #[test]
+    fn the_button_of_the_app_keeps_what_is_looked_for() {
+        let mut repeats = Repeats::default();
+        repeats.begin(looks(600), NOW).unwrap();
+        for until in [RepeatUntil::At(NOW + 3600.0), RepeatUntil::Is(String::new())] {
+            repeats.change("r_1", &RepeatTo::Until(Some(until)), NOW).unwrap();
+        }
+        let ends = repeats.shown(false, NOW).all[0].until.clone();
+        assert_eq!(ends, Some(RepeatUntil::Is("Ada has written".into())));
+    }
+
     #[test]
     fn its_times_count_from_when_a_turn_began() {
         let mut repeats = Repeats::default();

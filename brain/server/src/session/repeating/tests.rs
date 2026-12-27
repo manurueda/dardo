@@ -2,7 +2,9 @@ use dardo_kernel::decider::{DecideError, NOTHING_TO_SEE};
 use dardo_kernel::testing::ScriptedModel;
 use dardo_lines::Verb;
 use dardo_lines::testing::line;
+use dardo_picture::Picture;
 use serde_json::{Value, json};
+use tokio::time::Instant;
 
 use super::*;
 use crate::session::testing::{World, judged};
@@ -288,6 +290,89 @@ async fn no_app_comes_to_the_front_for_a_look_while_they_type() {
     acts(&world, false).await;
     pass(10).await;
     assert_eq!(world.app.lines(), ["open \"Messages\"", "open \"Notes\""]);
+}
+
+/// "What it does for you waits while you type or talk."
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn nothing_is_done_while_they_talk() {
+    let (world, _) = World::planning(json!({"capabilities": ["repeats"]}), ["done \"It is new\""]);
+    world.services.record.keep(true);
+    // As with the talk keys, and in a conversation.
+    world.place.client.begins();
+    wish(&world, "every 600 do \"Reload the page\"").unwrap();
+    pass(15).await;
+    assert!(world.orders().is_empty(), "they are still talking");
+    world.place.client.is_understood();
+    pass(5).await;
+    assert_eq!(world.orders().len(), 1);
+}
+
+/// What they type meanwhile would go to the app that was only to be looked at.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn they_get_theirs_back_before_anybody_has_answered() {
+    let world = world();
+    let state = json!({"held": [], "frontmost_app": "Notes", "pointer": {"x": 0, "y": 0}});
+    world.say("client.state", state).await;
+    answers(&world, NOTHING_TO_SEE);
+    world.services.decider.delay.set(Duration::from_secs(20));
+    wish(&world, &format!("{LOOK} in \"Messages\"")).unwrap();
+    // The first answer is that it is not in the picture, and the second one takes until 43 s.
+    pass(30).await;
+    assert_eq!(world.app.lines(), ["open \"Messages\"", "open \"Notes\""]);
+}
+
+/// Also when they say "stop".
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_ask_for_does_not_wait_until_a_picture_was_judged() {
+    let world = world();
+    answers(&world, NOTHING_TO_SEE);
+    world.services.decider.delay.set(Duration::from_secs(20));
+    wish(&world, &format!("{LOOK} in \"Messages\"")).unwrap();
+    pass(30).await;
+    let asked = Instant::now();
+    world.place.make_room().await;
+    assert!(asked.elapsed() < Duration::from_secs(1), "{:?}", asked.elapsed());
+}
+
+/// The button "it happens" in the app has no words of its own.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn they_hear_of_what_they_said_after_a_press_on_it_happens() {
+    let world = world();
+    answers(&world, NOT_SHOWN);
+    wish(&world, LOOK).unwrap();
+    pass(1).await;
+    let press = json!({"id": "r_1", "to": {"until": {"is": ""}}});
+    world.say("repeat.change", press).await;
+    another_screen(&world);
+    answers(&world, SHOWN);
+    pass(60).await;
+    assert_eq!(found(&world), ["Ada has written"]);
+}
+
+/// "When the screen is as it was at the last look, nobody is asked and it costs nothing."
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_clock_in_the_menu_bar_makes_no_other_screen() {
+    let world = World::unseen(json!({"capabilities": ["repeats"]}));
+    // The last digit of the clock, every other minute in another place.
+    let screen = |minute: usize| {
+        let (width, height) = (1440, 900);
+        let mut rgb = vec![230; width * height * 3];
+        for y in 8..18 {
+            let digit = (y * width + 1420 + 4 * (minute % 2)) * 3;
+            rgb[digit..digit + 2 * 3].fill(20);
+        }
+        Picture { width, height, rgb }.to_jpeg(80)
+    };
+    let shows = |n: u32| world.place.screen.show(f64::from(n), n, &screen(n as usize)).unwrap();
+    answers(&world, NOT_SHOWN);
+    shows(1);
+    wish(&world, LOOK).unwrap();
+    pass(1).await;
+    for minute in 2..6 {
+        shows(minute);
+        pass(60).await;
+    }
+    assert_eq!(asked(&world), 1);
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
