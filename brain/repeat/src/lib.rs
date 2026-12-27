@@ -726,6 +726,7 @@ mod tests {
         }
         // What it found has just come, and that one is over. The others are not meant.
         let mut repeats = began();
+        assert_eq!(turn(&mut repeats, NOW + 5.0, 1.0, Came::Done), None);
         assert!(turn(&mut repeats, NOW + 600.0, 1.0, Came::IsSo).is_some());
         assert_eq!(stops(&mut repeats, NOW + 605.0), [""; 0]);
         assert_eq!(stops(&mut repeats, NOW + 606.0), ["r_2", "r_3"]);

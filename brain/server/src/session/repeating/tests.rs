@@ -299,7 +299,7 @@ async fn what_it_would_do_for_good_waits_for_their_yes() {
         wish(&world, "every 3600 do \"Reload the page\"").unwrap();
         pass(30).await;
         assert!(world.app.heard("confirm.request").is_empty(), "that does no harm");
-        assert_eq!(world.app.lines().len(), 1);
+        assert_eq!(world.app.lines(), ["click 10 10"]);
     }
 }
 
@@ -467,6 +467,7 @@ async fn a_stop_to_something_else_ends_none() {
         pass(1).await;
         told(&world).as_array().unwrap().len()
     };
+    pass(100).await;
     assert_eq!(says("cancel").await, 1);
     let turn = world.place.floor.take().unwrap();
     assert_eq!(says("stop").await, 1);

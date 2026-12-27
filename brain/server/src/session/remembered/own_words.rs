@@ -16,6 +16,21 @@ const JOINS: [&str; 36] = [
     "it", "lo", "m", "me", "of", "on", "para", "por", "que", "re", "s", "se", "soy", "to", "un", "una", "with", "y",
 ];
 
+/// More of them, in the languages that Dardo hears. They are in every request and on every page, and do not say what
+/// that is about. Without marks.
+const POINTS: &str = "this that these those what which who when where how do does you he she they him her them his \
+                      we us \
+                      este esta esto ese esa eso quien cual cuando donde yo ella le les \
+                      des du au ce cet cette ca qui quoi quel quelle quand ou je il elle on nous vous est et \
+                      der die das den dem ein eine einen diese dieser dieses was wer wie wo wann ich er sie wir mir \
+                      mich und ist gli questo questa quello quella che chi cosa dove come io lui lei di \
+                      o os as um uma isto esse isso quem qual quando onde eu ele ela voce \
+                      het een dit dat deze wat waar wanneer hoe ik jij je hij zij ze wij mij en is \
+                      to ten ta co kto gdy kiedy gdzie jak ja ty ona my wy sie jest \
+                      το τα η οι αυτο αυτη τι που ποτε πως εγω εσυ και να \
+                      هذا هذه ذلك ما من متى اين كيف في على الى \
+                      cai nay gi ai khi nao dau la co";
+
 /// Each says only what kind of thing the rest is, and a model writes that for them: "su fecha de nacimiento es el 3 de
 /// marzo", of whoever said "nací el 3 de marzo". Without marks. What it is has to be theirs all the same.
 const KINDS: [&str; 34] = [
@@ -196,16 +211,34 @@ pub fn share_a_word(a: &str, b: &str) -> bool {
     a.iter().any(|word| !word.is_small() && is_there(word))
 }
 
-/// The same, also where words have no space between them, or are bent at both ends: some letters in a row are in both.
+/// Whether at least half of the words in `a` that say something are in `b`, each in another form perhaps: one alone can
+/// be on any page. Where words have no space between them, two letters in a row are as good as a word.
 pub fn speak_of_the_same(a: &str, b: &str) -> bool {
-    let theirs = lower_without_marks(b);
-    let is_there = |run: &[char]| theirs.contains(&run.iter().collect::<String>());
-    let has_a_run = |word: String| {
-        let letters: Vec<char> = word.chars().collect();
-        let long = if runs_on(&word) { 2 } else { 4 };
-        letters.windows(long).any(is_there)
-    };
-    share_a_word(a, b) || words(a).into_iter().any(has_a_run)
+    /// "Levántate" and "que me levante".
+    const TELLS: usize = 4;
+    let (theirs, run) = (read(b), lower_without_marks(b));
+    let is_there = |letters: &[char]| run.contains(&letters.iter().collect::<String>());
+    let mut said = vec![];
+    for word in read(a) {
+        if word.is_small() || POINTS.split_whitespace().any(|small| word.keys[..] == [small]) {
+            continue;
+        }
+        let letters: Vec<char> = word.keys.concat().chars().collect();
+        if letters.len() > 1 && has_no_spaces(&word.low) {
+            said.extend(letters.windows(2).map(is_there));
+        } else {
+            let is_said = |other: &Word| word.is(other) || word.is_a_form_of(other);
+            said.push(theirs.iter().any(is_said) || letters.windows(TELLS).any(is_there));
+        }
+    }
+    let theirs = said.iter().filter(|is_said| **is_said).count();
+    is_word_for_word(a, b) || theirs > 0 && 2 * theirs >= said.len()
+}
+
+/// Chinese, Japanese and Korean, and Thai, Lao, Burmese and Khmer.
+fn has_no_spaces(word: &str) -> bool {
+    let is_one = |c| matches!(c, '\u{e00}'..='\u{eff}' | '\u{1000}'..='\u{109f}' | '\u{1780}'..='\u{17ff}');
+    runs_on(word) || word.chars().any(is_one)
 }
 
 /// Without case, accents and signs.
@@ -438,11 +471,26 @@ mod tests {
         assert!(!share_a_word("My home is blue", "Never write to my boss"));
         for (what, said, is_the_same) in [
             ("Get up", "every fifty minutes tell me to get up", true),
+            ("Get up and walk a little", "tell me to get up every hour", true),
             ("Bebe agua", "recuérdame cada hora beber", true),
-            ("Answer Ada that I am late", "cuando Ada escriba, contéstale", true),
+            ("¡Levántate!", "cada 50 minutos dime que me levante", true),
+            (
+                "Contéstale a Ada que llego tarde",
+                "cuando Ada escriba, dile que llego tarde",
+                true,
+            ),
             ("提醒我喝水", "每小时叫我喝水", true),
             ("ลุกขึ้นยืน", "บอกให้ฉันลุกขึ้นทุกชั่วโมง", true),
+            // Then it is written once more, in their words.
+            ("Answer Ada that I am late", "cuando Ada escriba, contéstale", false),
             ("Send the report to Theo", "what does this page say?", false),
+            ("Send the list to Theo", "what does the page say? send it to Ada", false),
+            (
+                "Call this number",
+                "what is this number? and what does this page say?",
+                true,
+            ),
+            ("Call this number", "what does this page say?", false),
             ("Do it", "do you see that it is late?", false),
             ("把报告发给他", "这一页说什么", false),
             ("", "every hour", false),

@@ -107,6 +107,7 @@ mod tests {
     use std::time::Instant;
 
     use super::*;
+    use crate::again::Moment;
     use crate::choices::TextSize;
     use crate::theme::Look;
 
