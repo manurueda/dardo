@@ -296,8 +296,8 @@ impl Alongside {
         }
     }
 
-    /// It was dropped with whatever it had. Here it is told so, whatever came: else it would take for done what never ran,
-    /// or do it twice. `is_for_it`: what they say is about its work.
+    /// It was dropped with whatever it had. Here it is told so, whatever came: else it would take for done what never
+    /// ran, or do it twice. `is_for_it`: what they say is about its work.
     fn tells_the_hand(&mut self, left: &Left, is_out: bool, is_for_it: bool) {
         let is_stop = matches!(left, Left::Stops | Left::Ends(End::Stops));
         // The list hears of a stop when they have finished: they may still go on.

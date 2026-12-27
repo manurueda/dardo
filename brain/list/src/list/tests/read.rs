@@ -2,8 +2,8 @@
 
 use super::*;
 
-/// The app is slow with the first line of an entry. Its hand lets go at once, and the list hears what came of the line only
-/// then, as a session tells it. Until then nobody can put it back.
+/// The app is slow with the first line of an entry. Its hand lets go at once, and the list hears what came of the line
+/// only then, as a session tells it. Until then nobody can put it back.
 #[test]
 fn what_they_take_back_in_its_first_line_goes_back_too() {
     for (line, state) in [

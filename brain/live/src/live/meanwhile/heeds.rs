@@ -189,9 +189,9 @@ impl Heeds {
         }
     }
 
-    /// They have finished, and what they said is on the list. What only waited for that goes out now, unless nobody knows
-    /// what they said last. Half a sentence is no better: who presses the button of the app in the middle of one, or closes
-    /// the lid, is only silent for the ears.
+    /// They have finished, and what they said is on the list. What only waited for that goes out now, unless nobody
+    /// knows what they said last. Half a sentence is no better: whoever presses the button of the app in the middle of
+    /// one, or closes the lid, is only silent for the ears.
     pub fn counts(&mut self, user: &mut User) {
         let is_heard = !user.was_not_understood() && !self.desk.is_unfinished(user.words());
         self.is_all(user, is_heard);
@@ -236,9 +236,9 @@ impl Heeds {
         }
     }
 
-    /// Nobody hears them any more. In a pause they have finished, and the ears say so next. True: they were cut off in the
-    /// middle of a sentence. That one is for nobody, and those before it stand, on the list. Nobody takes it for a yes: it
-    /// may have been "no, not that", so what waits for their last word goes on waiting.
+    /// Nobody hears them any more. In a pause they have finished, and the ears say so next. True: they were cut off in
+    /// the middle of a sentence. That one is for nobody, and those before it stand, on the list. Nobody takes it for a
+    /// yes: it may have been "no, not that", so what waits for their last word goes on waiting.
     pub fn nobody_hears_them(&mut self, ears: &mut Ears, user: &mut User, goes_on: bool) -> bool {
         let is_unfinished = user.talking && self.desk.is_unfinished(user.words());
         if !is_unfinished && ears.closes() {

@@ -933,8 +933,8 @@ impl Asked {
     }
 }
 
-/// A line that the app has, as the list knows. It and whoever counts hear of its end once: when it `ends`, or when nobody
-/// waits for that any more. Then it may have run all the same.
+/// A line that the app has, as the list knows. It and whoever counts hear of its end once: when it `ends`, or when
+/// nobody waits for that any more. Then it may have run all the same.
 #[must_use = "the line has ended when this is dropped"]
 pub struct UnderWay {
     /// With the entry that it began for.

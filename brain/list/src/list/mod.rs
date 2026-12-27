@@ -208,7 +208,8 @@ impl List {
         self.begins();
         let mut events = self.talks();
         (self.knows_the_end, self.is_corrected, self.is_held) = (false, false, false);
-        // Only words can say that what waits may go out: a cough after a "no" that nobody understood does not.
+        // Only words can say that what waits may go out. A cough after a "no" that nobody
+        // understood does not.
         self.missed_the_end &= sentence.words.is_empty();
         if !sentence.replaces.is_empty() {
             events.extend(self.was_heard_wrong(&sentence));
@@ -245,8 +246,9 @@ impl List {
         self.settles(vec![])
     }
 
-    /// The same, and nobody could tell what they said last, or it was cut off. It may have been "no, not to Ana", so what
-    /// waits for their last word goes on waiting, as when they ask for that.
+    /// The same, and nobody could tell what they said last, or it was cut off. It may have
+    /// been "no, not to Ana", so what waits for their last word goes on waiting, as when
+    /// they ask for that.
     pub fn misses_the_end(&mut self) -> Vec<Event> {
         let mut events = self.talks();
         self.missed_the_end = true;

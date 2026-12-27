@@ -36,8 +36,8 @@ enum Ends {
     Gone,
 }
 
-/// When it ends; what the speech model reads in their last sentence (`None`: it fails), and how long that takes; how long
-/// they are silent before the end, both in milliseconds; what ends it; and whether what waits goes out.
+/// When it ends; what the speech model reads in their last sentence (`None`: it fails), and how long that takes; how
+/// long they are silent before the end, both in milliseconds; what ends it; and whether what waits goes out.
 type Row = (&'static str, Option<&'static str>, u64, usize, Ends, bool);
 
 #[rustfmt::skip]
@@ -97,7 +97,8 @@ impl Waits {
         }
     }
 
-    /// They have talked for two seconds, and it waits. Whoever reads those `words` whole lets it go, unless they are a no.
+    /// They have talked for two seconds, and it waits. Whoever reads those `words` whole lets it go, unless they are a
+    /// no.
     async fn while_they_say(self, words: Option<&str>, reads_for: u64) -> WithAList {
         let (said, mut replies, line) = self.before();
         let is_no = words == Some(NO);
@@ -190,8 +191,8 @@ async fn what_nobody_can_take_back_goes_out_only_after_words_that_were_heard_who
     );
 }
 
-/// Live is on again while something else of theirs is still under way. A cough is no yes to what waits, and their next words
-/// are.
+/// Live is on again while something else of theirs is still under way. A cough is no yes to what waits, and their next
+/// words are.
 #[tokio::test(start_paused = true)]
 async fn what_was_cut_off_waits_until_they_say_more() {
     plays(async {
@@ -216,11 +217,12 @@ async fn what_was_cut_off_waits_until_they_say_more() {
     .await;
 }
 
-/// "Yes. But not to A–": the yes stands on its own only when nothing came after it. What goes by itself does not either.
+/// "Yes. But not to A–": the yes stands on its own only when nothing came after it. What goes by itself does not go
+/// either.
 #[tokio::test(start_paused = true)]
 async fn a_yes_with_more_behind_it_that_nobody_heard_is_none() {
     for goes_by_itself in [false, true] {
-        for (goes_on, answer) in [(0, Some(Says::Yes)), (200, None)] {
+        for (goes_on, is_all) in [(0, true), (200, false)] {
             plays(async {
                 let replies = ["press cmd+1\npress enter\nDONE Sent."];
                 let call = WithAList::start(&["open the mail and send it", "yes"], replies, []).await;
@@ -239,12 +241,61 @@ async fn a_yes_with_more_behind_it_that_nobody_heard_is_none() {
                 call.hear(quiet(A_WHILE)).await;
                 drop(is_over);
                 let answers = desk.answers.take();
-                let is_yes = answers.contains(&Says::Yes);
                 let what = format!("{goes_by_itself} {goes_on}: {answers:?}");
-                assert_eq!(is_yes, answer.is_some(), "{what}");
-                assert_eq!(desk.question().is_none(), is_yes || goes_by_itself, "{what}");
+                assert_eq!(answers.contains(&Says::Yes), is_all, "{what}");
+                assert_eq!(desk.question().is_none(), is_all || goes_by_itself, "{what}");
             })
             .await;
         }
     }
+}
+
+/// They had time to look, and were cut off as they began to say something. The hand stood still for those words, and
+/// nothing else would let it go on.
+#[tokio::test(start_paused = true)]
+async fn nothing_stands_still_for_words_that_nobody_will_hear() {
+    plays(async {
+        let replies = ["press cmd+1\nshow 3000\npress cmd+2\nDONE Here."];
+        let call = WithAList::start(&["go through my tabs"], replies, []).await;
+        call.talks(600, 2_000).await;
+        call.hear(speech(700)).await;
+        let is_over = tokio::time::timeout(Duration::from_mins(10), call.live.finishes());
+        assert!(is_over.await.is_ok(), "{:?}", call.states());
+        assert_eq!(call.ran(), ["press cmd+1", "press cmd+2"]);
+        assert!(call.is_through(), "{:?}", call.states());
+    })
+    .await;
+}
+
+/// Two questions were asked before they had finished, and nobody understands the rest. By then the list has the words
+/// of both, and no model reads them once more in front of what they say next.
+#[tokio::test(start_paused = true)]
+async fn words_that_stand_on_the_list_are_asked_once() {
+    plays(async {
+        let said = [
+            Ok("open the mail".to_owned()),
+            Ok("and the map".to_owned()),
+            Err(SpeechError::Status(500)),
+            Ok("and what time is it".to_owned()),
+        ];
+        let slow = || after(9_000, "DONE");
+        let replies = [
+            slow(),
+            slow(),
+            "press cmd+1\nDONE Here.".into(),
+            "DONE Ten past nine.".into(),
+        ];
+        let call = WithAList::with(ScriptedRecognizer::new(said), replies, Rc::default()).await;
+        for silent in [1_000, 450, A_WHILE, A_WHILE] {
+            call.talks(600, silent).await;
+        }
+        assert_eq!(call.ran(), ["press cmd+1"], "{:?}", call.states());
+        assert_eq!(call.model.turns(), 4);
+        let told = call.model.prompt(2) + &call.model.prompt(3);
+        for words in ["open the mail", "and the map", "and what time is it"] {
+            assert_eq!(told.matches(words).count(), 1, "{words}: {told}");
+        }
+        assert!(call.is_through(), "{:?}", call.states());
+    })
+    .await;
 }
