@@ -411,6 +411,7 @@ impl List {
         self.nobodys = nobodys;
         self.beginnings.clear();
         self.taken_back_in.clear();
+        self.wordless.clear();
         self.found.clear();
         self.before.append(&mut self.heard);
         let (entries, nobodys) = (&self.entries, &self.nobodys);
