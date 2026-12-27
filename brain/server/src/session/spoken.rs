@@ -506,6 +506,7 @@ mod tests {
             desk.tell(heard(SAID, true));
             desk.note(Note::Did("wait 5"));
             desk.tell(heard("And then open the mail.", true));
+            after(1).await;
             assert_eq!(ended(&world)[0].0, "(34 letters)");
             assert_eq!(world.app.values("order.ended", "said"), [shows]);
         }

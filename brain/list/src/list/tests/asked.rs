@@ -104,7 +104,9 @@ fn what_stands_behind_a_question_goes_on_after_the_answer() {
         // Given back, it comes again before the two.
         list.ends(id, Ended::GivesBack);
         assert_eq!(ids(&next(&mut list, FIRST)), [id, 2, 3]);
-        [id, 2, 3].map(|id| list.ends(id, done()));
+        for id in [id, 2, 3] {
+            list.ends(id, done());
+        }
         assert_eq!(states(&list), ["dropped", "done", "done", "done"]);
         assert_eq!(list.get(1).unwrap().ran, [7], "nothing went back");
     }

@@ -80,7 +80,9 @@ async fn whoever_writes_a_text_knows_what_ran_for_it_and_whether_it_goes_out() {
     assert!(work.ran(1).is_empty() && work.ran(9).is_empty());
 
     assert_eq!(ids(&work.next(Hand::Writer).await), [1]);
-    [7, 9].map(|line| work.did(1, Did { line, on: None }));
+    for line in [7, 9] {
+        work.did(1, Did { line, on: None });
+    }
     assert_eq!(work.ran(1), [7, 9]);
     work.ends(1, done());
     keeper.finishes();

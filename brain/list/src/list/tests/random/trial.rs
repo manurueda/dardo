@@ -90,7 +90,9 @@ impl Life {
             question.is_moot |= question.is_of_the_trial;
         }
         let asks = self.list.entries().iter().filter(|entry| has_asked(entry));
-        asks.for_each(|entry| drop(self.unwanted.remove(&entry.id)));
+        for entry in asks {
+            self.unwanted.remove(&entry.id);
+        }
 
         self.holds(
             events.first() == Some(&Event::Changed(id)),

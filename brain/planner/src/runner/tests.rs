@@ -1448,7 +1448,7 @@ async fn what_they_said_yes_to_goes_out_when_they_have_finished_and_nobody_asks_
         world.user.still_talks.set(false);
     };
     let (log, ()) = join(on(&world, &["click 10 10"]), they_go_on).await;
-    assert_eq!(log, ["click 10 10 (ok)"]);
+    assert_eq!(log, ["click 10 10 on \"Pagar 41,20 €\" (ok)"]);
     assert_eq!(*world.user.asked.borrow(), ["Pay 41,20 €? Say “yes, pay”"]);
     assert_eq!(*world.hands.paid.borrow(), ["click 10 10"]);
     let took = start.elapsed();
