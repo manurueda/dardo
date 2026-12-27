@@ -146,9 +146,20 @@ async fn a_job_waits_until_the_plan_begins_anew() {
     pass(7100).await;
     assert_eq!(world.orders().len(), 1, "once, and they have read why");
     assert_eq!(told(&world)[0]["state"], "held");
+    let asked = world.services.asks_limits.get();
+    assert!((20..=24).contains(&asked), "each 5 minutes: {asked}");
     pass(150).await;
     assert_eq!(world.orders().len(), 2, "there is more now");
     assert_eq!(told(&world).as_array().unwrap().len(), 1, "it goes on");
+    // They have taken another account, and somebody says so.
+    used(&world, 100, 7200.0);
+    pass(60).await;
+    assert_eq!(world.orders().len(), 3);
+    pass(600).await;
+    assert_eq!(world.orders().len(), 3, "nothing came of it");
+    used(&world, 20, 7200.0);
+    pass(5).await;
+    assert_eq!(world.orders().len(), 4);
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]

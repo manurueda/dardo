@@ -191,6 +191,8 @@ struct Turns<'a> {
 /// Of the plan that the models run on.
 struct NoMore {
     tried: f64,
+    /// When somebody was asked last how much of it is used.
+    asked: f64,
     /// What is known of its limits. It is known only while somebody follows them.
     limits: Receiver<Option<Limits>>,
 }
@@ -289,6 +291,9 @@ impl Turns<'_> {
             if self.is_held.replace(is_held) != is_held {
                 self.repeats.stir();
             }
+            if is_held && self.asks_the_plan(at) {
+                self.place.services.ask_limits().await;
+            }
             if let Some(one) = due {
                 self.turn(&one).await;
                 before = now();
@@ -320,12 +325,20 @@ impl Turns<'_> {
 
     /// Whether it would come to nothing, since the plan has no more until it begins anew, or they take another account.
     /// They see each job that fails, so none is tried before that. A look costs them nothing, and there may be a little
-    /// left: "at 99 %, change the account" is wanted just then.
+    /// left, so it is tried now and then: "at 99 %, change the account" is wanted just then.
     fn waits_for_the_plan(&self, does: bool) -> bool {
         let mut no_more = self.no_more.borrow_mut();
         no_more.take_if(|known| !has_no_more(&known.limits));
         let is_early = |known: &NoMore| does || now() < known.tried + TRIES_AGAIN;
         no_more.as_ref().is_some_and(is_early)
+    }
+
+    /// Whether to ask now how much of the plan is used. They can take another account anywhere on this computer, and
+    /// nobody else would tell a job that waits. The question costs nothing.
+    fn asks_the_plan(&self, at: f64) -> bool {
+        let mut no_more = self.no_more.borrow_mut();
+        let due = no_more.as_mut().filter(|known| at >= known.asked + TRIES_AGAIN);
+        due.map(|known| known.asked = at).is_some()
     }
 
     /// They type, click or talk.
@@ -360,7 +373,8 @@ impl Turns<'_> {
         }
         // They count on it: it goes on once there is more, and does not end for that.
         if came == Turned::Nothing && has_no_more(&limits) {
-            self.no_more.replace(Some(NoMore { tried: now(), limits }));
+            let (tried, asked) = (now(), now());
+            self.no_more.replace(Some(NoMore { tried, asked, limits }));
             came = Turned::Stopped;
         }
         let is_so = came == Turned::IsSo;
