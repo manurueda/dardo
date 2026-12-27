@@ -15,7 +15,7 @@ use crate::paths::is_path;
 use crate::place::{Area, Place, Point, Scale};
 use crate::quotes::{is_quoted, said, unquote};
 use crate::reach::{self, Reach};
-use crate::repeating;
+use crate::repeating::{self, Repeating};
 use crate::way::is_way;
 
 pub const MAX_TYPED: usize = 2_000;
@@ -150,6 +150,8 @@ impl Verb {
             Verb::Done(_) => "done",
             Verb::Note(_) => "note",
             Verb::Task(_) => "task",
+            Verb::Repeat(Repeating::Begins(_)) => "every",
+            Verb::Repeat(Repeating::Changes { .. }) => "repeat",
             Verb::Point(..) => "point",
             Verb::Draw(drawing) => match drawing.shape {
                 Shape::Box => "box",
@@ -592,6 +594,8 @@ mod tests {
             "done \"at nine\"",
             "note \"at nine\"",
             "task add \"at nine\"",
+            "every 600 say \"at nine\"",
+            "repeat r_1 stop",
             "point 5 5",
             "box 0 0 50 50",
             "highlight 0 0 50 50",
