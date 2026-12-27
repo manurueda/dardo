@@ -4,6 +4,9 @@ use dardo_hands::Opening;
 
 use super::*;
 
+/// It may come up while they still talk. A chat may not: what was written last in it counts as read then.
+const PLANS: i32 = 14;
+
 /// All that comes of a line.
 #[derive(Debug, PartialEq)]
 struct Came {
@@ -60,28 +63,32 @@ impl World {
     }
 
     /// It runs behind the editor, with a window beside it.
-    fn has_chat(&self) {
+    fn has(&self, pid: i32, name: &str) {
         let area = Rect::new(200.0, 0.0, 200.0, 200.0);
-        let window = FakeElement::new("AXWindow").of(CHAT).titled("Ana").placed(area);
-        let chat = FakeElement::new("AXApplication")
-            .of(CHAT)
+        let window = FakeElement::new("AXWindow").of(pid).titled("Ana").placed(area);
+        let app = FakeElement::new("AXApplication")
+            .of(pid)
             .around(std::slice::from_ref(&window));
         self.desk
-            .describe(CHAT, chat.with("AXMainWindow", Attribute::Element(window)));
-        self.desk.open_window(2, CHAT, area);
-        self.workspace
-            .knows("chat", Place::App("/Applications/Chat.app".into()));
-        self.workspace.opens_in(CHAT, "Chat");
-        self.brings(CHAT);
+            .describe(pid, app.with("AXMainWindow", Attribute::Element(window)));
+        self.desk.open_window(2, pid, area);
+        self.workspace.knows(
+            &name.to_lowercase(),
+            Place::App(format!("/Applications/{name}.app").into()),
+        );
+        self.workspace.opens_in(pid, name);
+        self.brings(pid);
     }
 
     /// The editor was in front before it.
-    async fn opens_chat(&mut self) {
-        self.has_chat();
-        self.lines(json!([{"cmd_id": "c_1", "line": "open \"Chat\"", "keeps": "everything"}]));
-        let done = json!({"cmd_id": "c_1", "ok": true, "observed": {"opened_app": "Chat"}});
+    async fn opens_plans(&mut self) {
+        self.desk.open_app(PLANS, "Plans", "org.example.plans");
+        self.desk.bring_forward(EDITOR);
+        self.has(PLANS, "Plans");
+        self.lines(json!([{"cmd_id": "c_1", "line": "open \"Plans\"", "keeps": "everything"}]));
+        let done = json!({"cmd_id": "c_1", "ok": true, "observed": {"opened_app": "Plans"}});
         assert_eq!(self.answer().await, done);
-        assert_eq!(self.front(), Some(CHAT));
+        assert_eq!(self.front(), Some(PLANS));
         self.heard();
     }
 
@@ -158,11 +165,11 @@ async fn lines_are_put_back_in_no_mode_that_they_did_not_choose() {
 #[tokio::test(flavor = "local")]
 async fn a_dry_run_leaves_what_lines_did() {
     let mut world = World::new(|_| {});
-    world.opens_chat().await;
+    world.opens_plans().await;
     world.brings(EDITOR);
     world.lines(json!([{"cmd_id": "c_2", "line": "", "mode": "dry-run", "undoes": ["c_1"]}]));
     assert_eq!(world.answer().await, put_back(json!({"taken": []})));
-    assert_eq!(world.front(), Some(CHAT));
+    assert_eq!(world.front(), Some(PLANS));
 }
 
 #[tokio::test(flavor = "local")]
@@ -192,7 +199,7 @@ async fn the_next_report_says_what_has_the_keys_after_lines_were_put_back() {
 #[tokio::test(flavor = "local")]
 async fn after_a_no_the_app_from_before_is_in_front_again() {
     let mut world = World::new(|_| {});
-    world.opens_chat().await;
+    world.opens_plans().await;
     world.brings(EDITOR);
     world.lines(json!([{"cmd_id": "c_2", "line": "", "undoes": ["c_1"]}]));
     let front = json!({"lines": ["c_1"], "what": "front", "became": "back"});
@@ -204,12 +211,12 @@ async fn after_a_no_the_app_from_before_is_in_front_again() {
 #[tokio::test(flavor = "local")]
 async fn once_they_have_pressed_something_it_all_stays_if_the_command_says_so() {
     let mut world = World::new(|_| {});
-    world.opens_chat().await;
+    world.opens_plans().await;
     world.brings(EDITOR);
     world.desk.touch();
     let front = json!({"lines": ["c_1"], "what": "front", "became": "back"});
     for (untouched, observed, in_front) in [
-        (true, json!({"touched": true}), CHAT),
+        (true, json!({"touched": true}), PLANS),
         (false, json!({"taken": [front]}), EDITOR),
     ] {
         world.lines(json!([{"cmd_id": "c_2", "line": "", "undoes": ["c_1"], "untouched": untouched}]));
@@ -222,7 +229,7 @@ async fn once_they_have_pressed_something_it_all_stays_if_the_command_says_so() 
 #[tokio::test(flavor = "local")]
 async fn a_new_session_knows_nothing_of_the_lines_before_it() {
     let mut before = World::new(|_| {});
-    before.opens_chat().await;
+    before.opens_plans().await;
     soon(before.session.close()).await;
     let drives = Settings {
         mode: Mode::Drive,
@@ -233,7 +240,7 @@ async fn a_new_session_knows_nothing_of_the_lines_before_it() {
     world.brings(EDITOR);
     world.lines(json!([{"cmd_id": "c_2", "line": "", "undoes": ["c_1"]}]));
     assert_eq!(world.answer().await, put_back(json!({"taken": []})));
-    assert_eq!(world.front(), Some(CHAT));
+    assert_eq!(world.front(), Some(PLANS));
 }
 
 #[tokio::test(flavor = "local")]
@@ -312,7 +319,7 @@ async fn a_line_that_neither_keeps_nor_undoes_anything_is_as_before() {
         ),
         (
             "open \"Chat\"",
-            World::has_chat,
+            |world| world.has(CHAT, "Chat"),
             Came {
                 opened: vec![(Opening::Place(Place::App("/Applications/Chat.app".into())), true)],
                 ..came(
