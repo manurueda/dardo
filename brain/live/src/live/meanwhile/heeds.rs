@@ -205,8 +205,13 @@ impl Heeds {
     /// Somebody knows what they said last. Half a sentence is no better than a noise: whoever presses the button of the
     /// app in the middle of one, or closes the lid, is only silent for the ears.
     fn hears_the_end(&self, user: &User) -> bool {
+        self.hears_all(user) && !self.desk.is_unfinished(user.words())
+    }
+
+    /// No word of theirs was lost, whether or not they had more to say.
+    fn hears_all(&self, user: &User) -> bool {
         // Of a word that has only begun the speech model hears as much as of a cough, whatever they said before it.
-        !self.broke_off && !user.was_not_understood() && !self.desk.is_unfinished(user.words())
+        !self.broke_off && !user.was_not_understood()
     }
 
     /// They have finished, and what they said is on the list. What only waited for that goes out now. When nobody knows
@@ -218,7 +223,8 @@ impl Heeds {
     /// They have finished, and all of it is one question to a hand, as these `words`.
     pub fn goes_whole(&mut self, user: &User, words: &str) -> Given {
         let given = self.keeper.goes_whole(words.to_owned());
-        if !self.hears_the_end(user) {
+        // Half a sentence is no reason to ask them: the hand reads how it ends, as without a list, and nothing else waits.
+        if !self.hears_all(user) {
             self.keeper.misses_the_end();
         }
         self.trial = Some(Trial {
