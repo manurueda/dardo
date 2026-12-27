@@ -69,17 +69,13 @@ impl List {
     /// The entry that the line is about, when one hand does all that they said there. A
     /// text that it writes it sends, too.
     fn is_of_a_whole(&self, line: &Line) -> Option<Id> {
-        let text = match line {
-            Line::Now(_, Step::Send(text)) | Line::Ready(_, Step::Send(text)) | Line::Change(_, Step::Send(text)) => {
-                Some(*text)
-            }
-            _ => None,
-        };
-        // Whatever these are about is there already, so its own number counts, too.
+        // Whatever these are about is there already, so its own number counts, too, unless
+        // the Director has given that to something else.
         let is_there = matches!(line, Line::Add(..) | Line::Change(..) | Line::Mend(..) | Line::Undo(_));
         let was_told = |number: &Id| self.asking.as_ref().is_some_and(|asking| asking.told.contains(number));
-        let its_own = line.about().filter(|number| is_there && was_told(number));
-        let numbers = line.about().into_iter().chain(text);
+        let is_free = |number: &Id| is_there && was_told(number) && self.known(*number).is_err();
+        let its_own = line.about().filter(is_free);
+        let numbers = line.about().into_iter().chain(line.sends());
         let mut all = numbers.filter_map(|number| self.known(number).ok()).chain(its_own);
         all.find(|id| self.get(*id).is_some_and(is_whole))
     }
@@ -109,6 +105,16 @@ impl List {
             self.is_called(id, number);
         }
         let new = self.with_their_beginning(self.last_new.clone());
+        self.does_these_too(id, new, allows)
+    }
+
+    /// Its hand has these sentences from now on, and all that was made of them.
+    pub(super) fn does_these_too(
+        &mut self,
+        id: Id,
+        new: Vec<u64>,
+        allows: &impl Fn(&str, &str) -> Early,
+    ) -> Result<Vec<Event>, String> {
         let mut events = self.takes_in(id, &new);
         let words = self.words_with(id, &new);
         events.extend(self.becomes(id, What::Whole(words), true, allows)?);
@@ -371,7 +377,7 @@ impl List {
     }
 
     /// Whoever does something else of the same words has to read these as well.
-    fn takes_off(&mut self, id: Id) -> Vec<Event> {
+    pub(super) fn takes_off(&mut self, id: Id) -> Vec<Event> {
         let said = self.new_ones();
         self.is_taken_back_in(id, &said);
         self.undo(id)

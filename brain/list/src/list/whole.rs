@@ -28,7 +28,7 @@ impl List {
         self.refused.clear();
         let new = self.heard.iter().map(|sentence| sentence.number);
         let new: Vec<u64> = new.filter(|number| *number > round).collect();
-        let nobodys = self.is_nobodys();
+        let nobodys = self.nobodys_words();
         if !nobodys.is_empty() && words.starts_with(&nobodys) {
             self.goes_on_from_there(&new);
             self.nobodys.clear();
@@ -162,9 +162,11 @@ impl List {
         let What::Whole(words) = &entry.what else {
             return String::new();
         };
-        let left = words.strip_suffix(&*self.words_from(&entry.from)).unwrap_or_default();
-        let is_of_it = |it: &&Sentence| entry.from.contains(&it.number) || new.contains(&it.number);
-        let all = self.before.iter().chain(&self.heard).filter(is_of_it);
+        let mut of_it = self.with_their_beginning(entry.from.clone());
+        let left = words.strip_suffix(&*self.words_from(&of_it)).unwrap_or_default();
+        add_new(&mut of_it, new.to_vec());
+        let all = self.before.iter().chain(&self.heard);
+        let all = all.filter(|sentence| of_it.contains(&sentence.number));
         all.fold(left.trim_end().to_owned(), |before, sentence| sentence.after(&before))
     }
 

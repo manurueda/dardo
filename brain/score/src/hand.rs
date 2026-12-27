@@ -183,7 +183,10 @@ impl Hand {
                             between.is_some_and(|between| !between.contains(char::is_alphanumeric))
                         };
                         let whole = order.steps.keys().find(is_whole).cloned();
-                        notes.push(Note::Now(vec![(None, whole.unwrap_or(more))]));
+                        // What is not done of the first is still to be done, with that.
+                        let is_open = |it: &Step| it.words.as_ref() == Some(&step) && it.done < it.lines.len();
+                        let both = || self.steps.iter().any(is_open).then(|| format!("{step} {more}"));
+                        notes.push(Note::Now(vec![(None, whole.or_else(both).unwrap_or(more))]));
                     }
                     note => notes.extend(note),
                 }
@@ -352,8 +355,17 @@ impl Hand {
         }
         let (lines, says) = in_one(lines_for(order, &words)?.iter(), &mut vec![], &[]);
         let lines: Vec<String> = lines.into_iter().map(|line| line.text).collect();
-        // It can have begun with it when these were all their words.
-        let of_their_words = self.done.iter().filter(|line| line.of.is_none());
+        // It can have begun with it when these were all their words, or when they had said less of it.
+        let is_less = |at: usize| {
+            self.steps[at]
+                .words
+                .as_ref()
+                .is_some_and(|before| words.starts_with(&**before))
+        };
+        let of_their_words = self
+            .done
+            .iter()
+            .filter(|line| line.of.is_none_or(|(at, _)| is_less(at)));
         let mut of_their_words: Vec<Line> = of_their_words.cloned().collect();
         let done = lines
             .iter()

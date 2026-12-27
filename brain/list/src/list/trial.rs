@@ -2,7 +2,7 @@
 //! their words went to the first Operator as one question, and now they go on. As long
 //! as nothing has come of that, one question with all of it is better than two, and it
 //! is as if nobody had asked. What the Director says about those words meanwhile is
-//! only whether they stand by themselves.
+//! only whether they stand by themselves, and what else on the list they are about.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::mem::take;
@@ -292,7 +292,11 @@ impl List {
     /// A line about words that one hand has already. It makes no entry of its own: its
     /// number is that entry from then on. What may begin at once can stand by itself.
     pub(super) fn is_a_part(&mut self, whole: Id, line: Line, allows: &impl Fn(&str, &str) -> Early) -> Vec<Event> {
-        let is_known = line.about().is_some_and(|number| self.parts.numbers.contains(&number));
+        let others = self.is_about_others(whole, &line);
+        if !others.is_empty() {
+            return self.reaches(whole, &line, others, allows);
+        }
+        let is_its_own = line.about().is_some_and(|number| self.known(number) == Ok(whole));
         let (number, what) = match line {
             Line::Now(number, step) => (number, Some(step.into())),
             Line::Find(number, quest) => (number, Some(What::Find(quest))),
@@ -302,12 +306,15 @@ impl List {
                 (number, self.helpers.writer.then_some(What::Text { to, text }))
             }
             Line::Ready(number, _) => (number, None),
-            Line::Undo(number) if is_known => {
+            Line::Undo(number) if is_its_own => {
                 self.parts.numbers.retain(|part| *part != number);
+                if let Some(entry) = one(&mut self.entries, whole) {
+                    entry.also.retain(|part| *part != number);
+                }
                 return vec![];
             }
             line => {
-                self.parts.has_more |= !is_known && line.about().is_some();
+                self.parts.has_more |= !is_its_own && line.about().is_some();
                 return vec![];
             }
         };
@@ -316,5 +323,48 @@ impl List {
             self.came_of(whole);
         }
         vec![]
+    }
+
+    /// Whatever else is still to be done, and that line is about it. The last one first.
+    fn is_about_others(&self, whole: Id, line: &Line) -> Vec<Id> {
+        let is_open = |entry: &&Entry| entry.id != whole && entry.state.is_open();
+        if *line == Line::UndoAll {
+            let theirs = self.of_this_order().filter(|entry| entry.by == By::Voice);
+            let mut all: Vec<Id> = theirs.filter(is_open).map(|entry| entry.id).collect();
+            all.reverse();
+            return all;
+        }
+        let numbers = line.about().into_iter().chain(line.sends());
+        let known = numbers.filter_map(|number| self.get(self.known(number).ok()?));
+        known.filter(is_open).map(|entry| entry.id).collect()
+    }
+
+    /// They said it in words that this hand has. What they do not want nobody does then.
+    /// What they change, and nobody is at, that hand does as well: else two would do the
+    /// same sentence.
+    fn reaches(
+        &mut self,
+        whole: Id,
+        line: &Line,
+        others: Vec<Id>,
+        allows: &impl Fn(&str, &str) -> Early,
+    ) -> Vec<Event> {
+        let goes_back = matches!(line, Line::Undo(_) | Line::UndoAll);
+        let waits = |entry: &Entry| matches!(entry.state, State::Now | State::Ready(_)) && !is_whole(entry);
+        let mut events = vec![];
+        for id in others {
+            self.spoken_of.insert(id, self.asked);
+            if goes_back {
+                events.extend(self.takes_off(id));
+            } else if self.get(id).is_some_and(|entry| entry.by == By::Voice && waits(entry)) {
+                self.is_spoken_of(whole);
+                let new = self.said_with(id);
+                events.extend(self.does_these_too(whole, new, allows).unwrap_or_default());
+            }
+        }
+        if let Some(number) = line.about().filter(|_| !goes_back) {
+            self.is_called(whole, number);
+        }
+        events
     }
 }

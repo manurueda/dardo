@@ -85,10 +85,10 @@ impl Heeds {
     /// The beginning of what they say now, when nobody could make anything of that yet. What Dardo does by itself does not
     /// need it.
     pub fn what_they_said_before(&self, user: &User) -> String {
-        let needs_none = only_goes_on(user.words()) || self.desk.order(user.words()).is_some();
-        match needs_none {
+        let (before, words) = (self.keeper.nobodys_words(), user.words());
+        match before.is_empty() || only_goes_on(words) || self.desk.order(words).is_some() {
             true => String::new(),
-            false => self.keeper.is_nobodys(),
+            false => before,
         }
     }
 

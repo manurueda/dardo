@@ -62,6 +62,16 @@ impl Line {
             Line::UndoAll | Line::Wait | Line::Done => None,
         }
     }
+
+    /// The text that goes out with it.
+    pub(crate) fn sends(&self) -> Option<Id> {
+        match self {
+            Line::Now(_, Step::Send(text)) | Line::Ready(_, Step::Send(text)) | Line::Change(_, Step::Send(text)) => {
+                Some(*text)
+            }
+            _ => None,
+        }
+    }
 }
 
 impl From<Step> for What {

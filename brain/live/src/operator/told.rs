@@ -105,6 +105,11 @@ impl Told {
         note
     }
 
+    /// None of that is done any more. What they want of it now is a part like any other.
+    pub fn forgets(&mut self, id: Id) {
+        self.parts.retain(|part| part.id != id);
+    }
+
     /// All of that is done, as it knows it.
     pub fn is_done(&mut self, id: Id) {
         if let Some(part) = self.parts.iter_mut().find(|part| part.id == id) {

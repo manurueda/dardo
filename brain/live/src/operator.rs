@@ -310,6 +310,9 @@ impl Operator {
         let part = self.told.words_of(given.id).map(str::to_owned);
         let part = part.unwrap_or_else(|| words(&given.what));
         mind.history.note(is_back(&part, is_all));
+        if matches!(given.what, What::Whole(_)) {
+            self.told.forgets(given.id);
+        }
         // It can have waited for a word of theirs, with parts that are left.
         mind.tools.takes_off(given.id);
         self.in_hand.ends(given.id, Ended::Undone(taken));

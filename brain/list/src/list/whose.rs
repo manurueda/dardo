@@ -101,7 +101,7 @@ impl List {
 
     /// What the Director could make nothing of yet, in their words. Whoever gets what they
     /// say next has to read this first.
-    pub fn is_nobodys(&self) -> String {
+    pub fn nobodys_words(&self) -> String {
         self.words_from(&self.with_their_beginning(self.nobodys.clone()))
     }
 
@@ -112,17 +112,17 @@ impl List {
         }
     }
 
-    /// The Director has answered. What it only waits for is nobody's, until it makes
-    /// something of it together with what they say next. `is_new`: it was asked about
-    /// sentences that it had not heard before.
+    /// The Director has answered. What it waits for, or makes nothing of, is nobody's until
+    /// something is made of what they say next. `is_new`: it was asked about sentences that
+    /// it had not heard before.
     pub(super) fn leaves_to_nobody(&mut self, is_new: bool, waits: bool) {
         let has_written = self.spoken_of.values().any(|asked| *asked == self.asked);
-        match (waits, has_written) {
-            (true, false) if is_new => add_new(&mut self.nobodys, self.last_new.clone()),
-            (true, false) => {}
+        match has_written {
+            false if is_new => add_new(&mut self.nobodys, self.last_new.clone()),
+            false => {}
             // What it wrote is of those before.
-            (true, true) if is_new => self.nobodys = self.last_new.last().copied().into_iter().collect(),
-            _ => self.nobodys.clear(),
+            true if waits && is_new => self.nobodys = self.last_new.last().copied().into_iter().collect(),
+            true => self.nobodys.clear(),
         }
     }
 
