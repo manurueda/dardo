@@ -1081,6 +1081,8 @@ not_so = "സമയം കഴിഞ്ഞു, അത് സംഭവിച്ച
 not_there = "ഇത് സ്ക്രീനിൽ കാണുന്നില്ല: {what}"
 # en: It waited for your yes: {what}
 no_yes = "ഇത് നിങ്ങളുടെ സമ്മതത്തിനായി കാത്തിരുന്നു: {what}"
+# en: Your Claude plan is used up, so what repeats waits until there is more
+used_up = "നിങ്ങളുടെ Claude പ്ലാൻ തീർന്നു, അതിനാൽ ആവർത്തിക്കുന്നവ കാത്തിരിക്കുന്നു"
 # en: Stopped: {what}
 stopped = "നിർത്തി: {what}"
 # en: See it
@@ -1712,6 +1714,14 @@ today = "{number}, ഇന്ന്"
 yesterday = "{number}, ഇന്നലെ"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.6"]
+# en: What repeats waits when your Claude plan is used up
+better.waits_for_plan = "Claude പ്ലാൻ തീർന്നാൽ ആവർത്തിക്കുന്നവ കാത്തിരിക്കും"
+# en: What keeps failing stops after half an hour and tells you
+better.gives_up = "എപ്പോഴും പരാജയപ്പെടുന്നത് അര മണിക്കൂറിൽ നിർത്തി പറയും"
+# en: What it has found stays until you have read it
+better.stays_unread = "കണ്ടെത്തിയത് നിങ്ങൾ വായിക്കുംവരെ ഉണ്ടാകും"
 
 [news."0.5.5"]
 # en: Show me the list

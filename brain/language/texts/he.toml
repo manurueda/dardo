@@ -1099,6 +1099,8 @@ not_so = "הזמן נגמר וזה לא קרה: {what}"
 not_there = "לא רואים את זה על המסך: {what}"
 # en: It waited for your yes: {what}
 no_yes = "זה חיכה לאישור שלך: {what}"
+# en: Your Claude plan is used up, so what repeats waits until there is more
+used_up = "מכסת Claude שלך נגמרה, ומה שחוזר על עצמו ממתין עד שתתחדש"
 # en: Stopped: {what}
 stopped = "הופסק: {what}"
 # en: See it
@@ -1754,6 +1756,14 @@ today = "{number}, היום"
 yesterday = "{number}, אתמול"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.6"]
+# en: What repeats waits when your Claude plan is used up
+better.waits_for_plan = "מה שחוזר על עצמו ממתין כשמכסת Claude נגמרת"
+# en: What keeps failing stops after half an hour and tells you
+better.gives_up = "מה שנכשל בכל פעם נעצר אחרי חצי שעה ומודיע"
+# en: What it has found stays until you have read it
+better.stays_unread = "מה שנמצא נשאר עד שקוראים אותו"
 
 [news."0.5.5"]
 # en: Show me the list

@@ -1141,6 +1141,8 @@ not_so = "انتهى الوقت ولم يحدث ذلك: {what}"
 not_there = "لا يظهر ذلك على الشاشة: {what}"
 # en: It waited for your yes: {what}
 no_yes = "كان ينتظر موافقتك: {what}"
+# en: Your Claude plan is used up, so what repeats waits until there is more
+used_up = "نفدت حصتك من Claude، وما يتكرر ينتظر حتى تتجدد"
 # en: Stopped: {what}
 stopped = "توقّف ذلك: {what}"
 # en: See it
@@ -1868,6 +1870,14 @@ today = "{number}، اليوم"
 yesterday = "{number}، أمس"
 # en: {number}, {date}
 dated = "{number}، {date}"
+
+[news."0.5.6"]
+# en: What repeats waits when your Claude plan is used up
+better.waits_for_plan = "ما يتكرر ينتظر إذا نفدت حصتك من Claude"
+# en: What keeps failing stops after half an hour and tells you
+better.gives_up = "ما يفشل كل مرة يتوقف بعد نصف ساعة ويخبرك"
+# en: What it has found stays until you have read it
+better.stays_unread = "ما يجده يبقى حتى تقرأه"
 
 [news."0.5.5"]
 # en: Show me the list

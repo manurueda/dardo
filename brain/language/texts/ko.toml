@@ -1064,6 +1064,8 @@ not_so = "시간이 다 됐지만 그렇게 되지 않았어요: {what}"
 not_there = "화면에 보이지 않아요: {what}"
 # en: It waited for your yes: {what}
 no_yes = "확인을 기다리다 끝났어요: {what}"
+# en: Your Claude plan is used up, so what repeats waits until there is more
+used_up = "Claude 요금제를 다 썼어요. 반복하는 일은 다시 쓸 수 있을 때까지 기다려요"
 # en: Stopped: {what}
 stopped = "중단했어요: {what}"
 # en: See it
@@ -1671,6 +1673,14 @@ today = "{number}, 오늘"
 yesterday = "{number}, 어제"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.6"]
+# en: What repeats waits when your Claude plan is used up
+better.waits_for_plan = "Claude 요금제를 다 쓰면 반복하는 일은 기다려요"
+# en: What keeps failing stops after half an hour and tells you
+better.gives_up = "매번 실패하는 일은 30분 뒤에 멈추고 알려 줘요"
+# en: What it has found stays until you have read it
+better.stays_unread = "찾은 내용은 읽을 때까지 남아 있어요"
 
 [news."0.5.5"]
 # en: Show me the list

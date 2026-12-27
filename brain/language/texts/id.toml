@@ -1065,6 +1065,8 @@ not_so = "Waktu habis dan itu tidak terjadi: {what}"
 not_there = "Tidak terlihat di layar: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Menunggu persetujuan Anda: {what}"
+# en: Your Claude plan is used up, so what repeats waits until there is more
+used_up = "Paket Claude Anda habis, jadi yang berulang menunggu sampai ada lagi"
 # en: Stopped: {what}
 stopped = "Dihentikan: {what}"
 # en: See it
@@ -1672,6 +1674,14 @@ today = "{number}, hari ini"
 yesterday = "{number}, kemarin"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.6"]
+# en: What repeats waits when your Claude plan is used up
+better.waits_for_plan = "Yang berulang menunggu jika paket Claude Anda habis"
+# en: What keeps failing stops after half an hour and tells you
+better.gives_up = "Yang terus gagal berhenti setelah 30 menit dan mengabari"
+# en: What it has found stays until you have read it
+better.stays_unread = "Yang ditemukan tetap ada sampai Anda membacanya"
 
 [news."0.5.5"]
 # en: Show me the list

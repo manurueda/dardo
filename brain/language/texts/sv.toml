@@ -1081,6 +1081,8 @@ not_so = "Tiden är ute och det har inte hänt: {what}"
 not_there = "Syns inte på skärmen: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Väntade på ditt ja: {what}"
+# en: Your Claude plan is used up, so what repeats waits until there is more
+used_up = "Din Claude-kvot är slut, så det som upprepas väntar tills den förnyas"
 # en: Stopped: {what}
 stopped = "Stoppat: {what}"
 # en: See it
@@ -1712,6 +1714,14 @@ today = "{number}, idag"
 yesterday = "{number}, igår"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.6"]
+# en: What repeats waits when your Claude plan is used up
+better.waits_for_plan = "Det som upprepas väntar när din Claude-kvot är slut"
+# en: What keeps failing stops after half an hour and tells you
+better.gives_up = "Det som alltid misslyckas slutar efter en halvtimme"
+# en: What it has found stays until you have read it
+better.stays_unread = "Det den hittar ligger kvar tills du har läst det"
 
 [news."0.5.5"]
 # en: Show me the list

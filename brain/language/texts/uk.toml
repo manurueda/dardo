@@ -1096,6 +1096,8 @@ not_so = "Час вийшов, а цього не сталося: {what}"
 not_there = "На екрані цього не видно: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Чекало на вашу згоду: {what}"
+# en: Your Claude plan is used up, so what repeats waits until there is more
+used_up = "Ваш ліміт Claude вичерпано, і повтори чекають на його оновлення"
 # en: Stopped: {what}
 stopped = "Зупинено: {what}"
 # en: See it
@@ -1751,6 +1753,14 @@ today = "{number}, сьогодні"
 yesterday = "{number}, учора"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.6"]
+# en: What repeats waits when your Claude plan is used up
+better.waits_for_plan = "Повтори зачекають, якщо ліміт Claude вичерпано"
+# en: What keeps failing stops after half an hour and tells you
+better.gives_up = "Що весь час не вдається, за пів години зупиниться"
+# en: What it has found stays until you have read it
+better.stays_unread = "Знайдене лишається, доки ви не прочитаєте"
 
 [news."0.5.5"]
 # en: Show me the list

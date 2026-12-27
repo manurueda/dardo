@@ -26,19 +26,50 @@ const SLACK: f64 = 3600.0;
 
 /// What one Claude Code has said of the plan last.
 #[derive(Default)]
-pub struct Told(Vec<Limit>);
+pub struct Told {
+    all: Vec<Limit>,
+    /// Its server does not take the question, and nobody pays for more than the plan.
+    is_rejected: bool,
+}
+
+/// As it says to whoever sits in front of it that the plan has no more, and that what they pay for beside it is over, too.
+/// Each of them in small letters, and all of its parts have to be there.
+const NO_MORE: [&[&str]; 4] = [
+    &["hit your", "limit"],
+    &["usage limit reached"],
+    &["credits ran out"],
+    &["out of", "usage"],
+];
 
 impl Told {
     /// What is known since this line. An answer that says nothing of the plan says that
     /// it is as before.
     pub fn hears(&mut self, line: &Value, now: f64) -> Option<Limits> {
         match line["type"].as_str()? {
-            "rate_limit_event" => self.0 = in_the_stream(&line["rate_limit_info"], now),
+            "rate_limit_event" => {
+                let info = &line["rate_limit_info"];
+                self.all = in_the_stream(info, now);
+                self.is_rejected = info["status"] == "rejected" && info["isUsingOverage"] != true;
+            }
             "result" if line["is_error"] == false => {}
             _ => return None,
         }
-        let all = self.0.clone();
+        let all = self.all.clone();
         (!all.is_empty()).then_some(Limits { at: now, all })
+    }
+
+    /// Whether the model has answered, once a turn is over. `Some(false)`: the plan has no more. `None`: the turn goes on,
+    /// or it failed for another reason, and that says nothing of the plan.
+    pub fn has_answered(&self, line: &Value) -> Option<bool> {
+        if line["type"] != "result" {
+            return None;
+        }
+        if line["is_error"] == false {
+            return Some(true);
+        }
+        let words = line["result"].as_str().unwrap_or_default().to_lowercase();
+        let says_so = |parts: &&[&str]| parts.iter().all(|part| words.contains(part));
+        (self.is_rejected || NO_MORE.iter().any(says_so)).then_some(false)
     }
 }
 
@@ -192,6 +223,47 @@ mod tests {
             (1.04, 100),
         ] {
             assert_eq!(read(week(used)), [(168, percent, MONDAY)], "{used}");
+        }
+    }
+
+    /// A turn that ends well or badly, and the event before it, if there is one.
+    #[test]
+    fn it_says_when_the_plan_has_no_more() {
+        let status = |status: &str, pays: bool| json!({"status": status, "isUsingOverage": pays});
+        let ends = |is_error: bool, words: &str| json!({"type": "result", "is_error": is_error, "result": words});
+        for (info, line, answered) in [
+            (None, ends(false, "DONE"), Some(true)),
+            (
+                None,
+                ends(true, "You've hit your limit · resets 3pm (Europe/Madrid)"),
+                Some(false),
+            ),
+            (
+                None,
+                ends(true, "You've hit your weekly limit · resets Thursday"),
+                Some(false),
+            ),
+            (
+                None,
+                ends(true, "Claude AI usage limit reached|1798354800"),
+                Some(false),
+            ),
+            (None, ends(true, "You're out of extra usage · resets 3pm"), Some(false)),
+            (None, ends(true, "Your credits ran out"), Some(false)),
+            (Some(status("rejected", false)), ends(true, "?"), Some(false)),
+            // They pay for more than the plan, and it goes on.
+            (Some(status("rejected", true)), ends(false, "DONE"), Some(true)),
+            (Some(status("rejected", true)), ends(true, "?"), None),
+            // That has nothing to do with the plan.
+            (Some(status("allowed", false)), ends(true, "API Error: 500"), None),
+            (None, ends(true, "The server is temporarily limiting requests"), None),
+            (None, json!({"type": "assistant", "is_error": false}), None),
+        ] {
+            let mut told = Told::default();
+            if let Some(info) = info {
+                told.hears(&json!({"type": "rate_limit_event", "rate_limit_info": info}), NOW);
+            }
+            assert_eq!(told.has_answered(&line), answered, "{line}");
         }
     }
 

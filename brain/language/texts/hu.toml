@@ -1081,6 +1081,8 @@ not_so = "Letelt az idő, és nem történt meg: {what}"
 not_there = "Nem látszik a képernyőn: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Az Ön igenjére várt: {what}"
+# en: Your Claude plan is used up, so what repeats waits until there is more
+used_up = "Elfogyott a Claude-kerete, ezért ami ismétlődik, vár, amíg megújul"
 # en: Stopped: {what}
 stopped = "Leállítva: {what}"
 # en: See it
@@ -1712,6 +1714,14 @@ today = "{number}, ma"
 yesterday = "{number}, tegnap"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.6"]
+# en: What repeats waits when your Claude plan is used up
+better.waits_for_plan = "Ami ismétlődik, vár, ha elfogyott a Claude-kerete"
+# en: What keeps failing stops after half an hour and tells you
+better.gives_up = "Ami mindig sikertelen, fél óra után leáll, és szól"
+# en: What it has found stays until you have read it
+better.stays_unread = "Amit talál, ott marad, amíg el nem olvassa"
 
 [news."0.5.5"]
 # en: Show me the list

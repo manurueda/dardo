@@ -1096,6 +1096,8 @@ not_so = "Czas minął, a to się nie stało: {what}"
 not_there = "Nie widać tego na ekranie: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Czekało na Twoją zgodę: {what}"
+# en: Your Claude plan is used up, so what repeats waits until there is more
+used_up = "Twój limit Claude się skończył. To, co się powtarza, czeka na odnowienie"
 # en: Stopped: {what}
 stopped = "Zatrzymane: {what}"
 # en: See it
@@ -1751,6 +1753,14 @@ today = "{number}, dziś"
 yesterday = "{number}, wczoraj"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.6"]
+# en: What repeats waits when your Claude plan is used up
+better.waits_for_plan = "To, co się powtarza, czeka, gdy skończy się limit Claude"
+# en: What keeps failing stops after half an hour and tells you
+better.gives_up = "Co ciągle się nie udaje, po pół godzinie staje i daje znać"
+# en: What it has found stays until you have read it
+better.stays_unread = "To, co znajdzie, zostaje, aż to przeczytasz"
 
 [news."0.5.5"]
 # en: Show me the list
