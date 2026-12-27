@@ -351,6 +351,29 @@ async fn what_they_type_about_when_it_is_due_is_done_once() {
     is_right(&wrong);
 }
 
+/// The same, side by side with how it is today.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn typed_in_the_middle_on_and_off() {
+    let mut both = vec![];
+    for works_while_talking in [false, true] {
+        TOLD.set([[false; 2]; 4]);
+        let config = Config {
+            works_while_talking,
+            ..Config::default()
+        };
+        let said = ["Open Photoshop.", "And delete the mail."];
+        let told = a_session(config, said, does_each_once, async |app| {
+            app.tells_the_time();
+            app.talks(1200, 900).await;
+            app.talks(1200, 1500).await;
+            let typed = json!({"text": "find the notes for me"});
+            app.does("THEY TYPE", "input.text.append", typed, 12000).await;
+        });
+        both.push(told.await.join("\n"));
+    }
+    panic!("BOTH\nSWITCHED OFF\n{}\nSWITCHED ON\n{}\nEND OF BOTH", both[0], both[1]);
+}
+
 /// Esc, or their hand on the mouse. They have finished, so both stop all of it.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn after_a_stop_nothing_is_deleted() {
