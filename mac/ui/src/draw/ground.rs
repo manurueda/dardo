@@ -36,7 +36,7 @@ impl Place {
         Place {
             ground: row.ground,
             gap: row.gap,
-            is_in: row.sign.is_some() || row.is_under,
+            is_in: row.sign.is_some() || row.round.is_some() || row.is_under,
         }
     }
 

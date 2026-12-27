@@ -26,7 +26,7 @@ mod hands {
     use std::time::Instant;
 
     use dardo_hands::testing::real_runner;
-    use dardo_hands::{Action, Brake, Done, Layout, Order, Refusal, Runner, Scope, Takeover, Tap, Target};
+    use dardo_hands::{Action, Brake, Done, Layout, Order, Refusal, Runner, Scope, Stops, Takeover, Tap, Target};
     use dardo_lines::Button;
     use dardo_protocol::Mode;
     use dardo_system::{Desk, Handle, Mac, Point, Rect};
@@ -265,7 +265,7 @@ mod hands {
     fn the_user_takes_over(desk: &dyn Desk) {
         let brake = Brake::default();
         let (tap, mut heard) = Tap::start(brake.clone()).unwrap();
-        tap.heed(true);
+        tap.heed(Stops::All);
         let ticket = brake.ticket();
         let start = Instant::now();
         for _ in 0..3 {
@@ -275,6 +275,6 @@ mod hands {
         }
         assert!(!ticket.rest(std::time::Duration::from_secs(2)), "nobody heard the user");
         println!("{:>8.2?}  the hands stop", start.elapsed());
-        assert_eq!(heard.blocking_recv(), Some(Takeover::Interrupt));
+        assert_eq!(heard.blocking_recv(), Some(Takeover::Moves));
     }
 }

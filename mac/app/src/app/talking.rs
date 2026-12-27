@@ -6,7 +6,7 @@ use dardo_data::Lack;
 use dardo_protocol::Label;
 use dardo_protocol::media::RATE;
 use dardo_stage::Touch;
-use dardo_voice::{Access, NO_MICROPHONE, Permission};
+use dardo_voice::{Access, Permission};
 use tokio::time::Instant;
 
 use super::live::Live;
@@ -34,6 +34,7 @@ impl App {
         // Not another word of Dardo while they speak.
         self.ports.sound.hush();
         self.show.stage.user_begins();
+        self.glance.is_over();
         if self.works_unheard() {
             // The keys can open the microphone only for something new, and that
             // would end what it does.
@@ -180,7 +181,7 @@ impl App {
                 self.microphone = None;
                 self.spoken(said);
             }
-            News::Lost { why, .. } if is_live => self.lost_live_microphone(&why),
+            News::Lost { why, .. } if is_live => self.lost_live_microphone(why),
             News::Lost { why, said } => {
                 self.wants.talks = false;
                 self.microphone = None;
@@ -191,10 +192,7 @@ impl App {
                     false => self.spoken(said),
                 }
                 let notices = &self.shown().notices;
-                self.notify(&match &*why {
-                    NO_MICROPHONE => Notice::told(notices.no_microphone),
-                    why => Notice::failed(notices.microphone_stopped, why),
-                });
+                self.notify(&Notice::unheard(&why, notices.microphone_stopped, notices));
             }
         }
     }

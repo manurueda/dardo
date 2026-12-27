@@ -84,7 +84,9 @@ mod tests {
     fn every_picture_is_there() {
         for (place, page) in pages().unwrap() {
             let beside = root().join(&place);
-            for name in page.split('"').filter(|part| part.contains("assets/")) {
+            // GitHub keeps the film at the top: its address is no file of ours.
+            let named = page.split(['"', '\n']).filter(|part| part.contains("assets/"));
+            for name in named.filter(|name| !name.starts_with("https://")) {
                 let file = beside.with_file_name(name);
                 assert!(file.is_file(), "{place}: {name}: docs/readme/pictures.sh");
             }

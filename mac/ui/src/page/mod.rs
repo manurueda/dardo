@@ -4,14 +4,17 @@
 mod control;
 mod list;
 mod phrase;
+mod round;
 mod sign;
 
+use dardo_language::Texts;
 use dardo_stage::keys::Keys;
 
 use crate::own::Own;
 pub use control::*;
 pub use list::{Entry, Group};
 pub use phrase::*;
+pub use round::{Beside, Round};
 pub use sign::Sign;
 
 /// From top to bottom.
@@ -33,19 +36,27 @@ pub struct Row {
     pub ground: Ground,
     /// Before the words, for what they are about.
     pub sign: Option<Sign>,
+    /// In place of a sign: the app that it is about, and how long until its time comes.
+    pub round: Option<Round>,
     /// It is about the row above it, and its words stand under those of that one,
     /// which has a sign.
     pub is_under: bool,
     pub mark: Option<Mark>,
+    /// What one hears of the mark, or of the picture.
+    pub heard: &'static str,
     pub words: String,
-    /// After the words, as they are on the keyboard, and what goes on after them.
-    pub keys: Option<Keys>,
+    /// After the words, as they are on the keyboard and as one hears them, and what goes
+    /// on after them.
+    pub keys: Option<(Keys, String)>,
     pub then: String,
     /// The path of a small one. The row is that, and has no words.
     pub picture: Option<String>,
     pub style: Style,
-    /// A sentence goes on in the next line. Anything else is cut.
+    /// They are a sentence: the row is as high as its lines.
     pub wraps: bool,
+    /// They are the user's, or have the one line of a title: what has no room there is
+    /// cut. All others go on in the next line, for another language has longer ones.
+    pub is_cut: bool,
     /// Small, at the right, before the controls. On the window itself it goes
     /// on after the words.
     pub note: String,
@@ -101,6 +112,19 @@ pub enum Mark {
     Dart(Light),
 }
 
+impl Mark {
+    /// The words beside a dart say what that says.
+    fn heard(self, texts: &Texts) -> &'static str {
+        let says = &texts.spoken;
+        match self {
+            Mark::Runs => says.marked_goes_on,
+            Mark::Done => says.marked_done,
+            Mark::Failed => says.marked_not_done,
+            Mark::Dart(_) => "",
+        }
+    }
+}
+
 pub fn title(words: impl Into<String>) -> Row {
     Row {
         style: Style::Title,
@@ -147,7 +171,7 @@ pub fn heading(words: impl Into<String>) -> Row {
 pub fn head(words: impl Into<String>) -> Row {
     Row {
         style: Style::Title,
-        ..line(words).loose()
+        ..line(words).loose().cut()
     }
 }
 
@@ -158,9 +182,10 @@ pub fn bare(control: Control) -> Row {
 
 /// Of what the row above it is about, by its path. When there is no such file any
 /// more, nobody sees that something is missing.
-pub fn picture(path: impl Into<String>) -> Row {
+pub fn picture(path: impl Into<String>, texts: &Texts) -> Row {
     Row {
         picture: Some(path.into()),
+        heard: texts.spoken.picture,
         ..line("").leading().close()
     }
 }
@@ -174,17 +199,24 @@ impl Row {
         self
     }
 
-    /// On a line that nobody can click.
-    pub fn keyed(self, keys: Keys, then: impl Into<String>) -> Row {
+    /// On one line, that nobody can click.
+    pub fn keyed(self, keys: Keys, then: impl Into<String>, texts: &Texts) -> Row {
+        let heard = keys.words(texts);
         Row {
-            keys: Some(keys),
+            keys: Some((keys, heard)),
             then: then.into(),
-            ..self
+            ..self.cut()
         }
     }
 
     pub fn wrapped(self) -> Row {
         Row { wraps: true, ..self }
+    }
+
+    /// Its words stay on one line.
+    pub fn cut(self) -> Row {
+        let is_cut = true;
+        Row { is_cut, ..self }
     }
 
     pub fn apart(self) -> Row {
@@ -214,14 +246,20 @@ impl Row {
         }
     }
 
+    pub fn in_a_ring(self, round: Round) -> Row {
+        let round = Some(round);
+        Row { round, ..self }
+    }
+
     pub fn under(self) -> Row {
         let is_under = true;
         Row { is_under, ..self }
     }
 
-    pub fn marked(self, mark: Mark) -> Row {
+    pub fn marked(self, mark: Mark, texts: &Texts) -> Row {
         Row {
             mark: Some(mark),
+            heard: mark.heard(texts),
             ..self
         }
     }

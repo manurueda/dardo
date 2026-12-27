@@ -4,9 +4,9 @@
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/logo-dark.webp"><img src="assets/readme/en/logo-light.webp" alt="Dardo" width="256"></picture></p>
 
-<h1 align="center">How to run your Mac<br>with both hands around a cup of coffee</h1>
+<h1 align="center">Free Skydive alternative,<br>fully open source, built in Rust</h1>
 
-<p align="center">Tell your Mac what to do. It looks at the screen, clicks, types, and checks that it worked.</p>
+<p align="center">Dardo is an agent for your computer that you control by talking.</p>
 
 <p align="center">
   <a href="docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-4%2C400%2B%20passing-2ea44f" alt="More than 4,400 tests, all passing"></a>
@@ -16,19 +16,12 @@
   <a href="#install"><img src="https://img.shields.io/badge/notarized-by%20Apple-555" alt="Notarized by Apple"></a>
   <a href="ARCHITECTURE.md"><img src="https://img.shields.io/badge/written%20in-Rust-555" alt="Written in Rust"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/manurueda/dardo?label=licence&color=555" alt="MIT licence"></a>
+  <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/list-dark.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/list-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="assets/list-dark.webp">
-    <img src="assets/list-light.webp" alt="Dardo does four things that were asked for in one breath. They are a list at the top right of the screen, and what is done is crossed off" width="830">
-  </picture>
-  <br><sub>This is a drawing. The film, in one take and with a clock, comes next.</sub>
-</p>
+https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
-Dardo is an open-source agent for your computer that you talk to. It hears you with a speech model on your own Mac, and it thinks with the Claude or ChatGPT plan you already have, or with a model of your own.
+Dardo hears you with a speech model on your own Mac, and it thinks with the Claude or ChatGPT plan you already have, or with a model of your own.
 
 Dardo began as [Freefall by Walid Boulanouar](https://github.com/walidboulanouar/freefall), and is an independent rewrite of it in Rust: one program of 44 MB in place of a Swift app with a Python program beside it. [What is different](DIFFERENCES.md).
 
@@ -50,6 +43,8 @@ Dardo began as [Freefall by Walid Boulanouar](https://github.com/walidboulanouar
 <tr><td>“Show me where the clock is”</td><td>Points at it, and clicks nothing</td></tr>
 <tr><td rowspan="2">📋 <b>Long jobs</b></td><td>“Find a train, put it in my calendar and tell Marta”</td><td>Does one after the other, and crosses them off a list</td></tr>
 <tr><td>“Do what this page says”</td><td>Reads all of its steps first, and crosses each off once it has seen that it worked</td></tr>
+<tr><td rowspan="2">🔁 <b>Repeat</b></td><td>“Every 10 minutes, see whether Ana has written”</td><td>Looks by itself, and tells you once she has</td></tr>
+<tr><td>“Every hour, tell me to get up”</td><td>Tells you at the top of the screen, until you say stop</td></tr>
 <tr><td rowspan="2">📌 <b>Keep</b></td><td>“Put milk on my list”</td><td>Writes it down. Your list stays small in a corner of the screen</td></tr>
 <tr><td>“Remember that I use Safari”</td><td>Goes by that from then on</td></tr>
 <tr><td>💳 <b>Pay</b></td><td>“Pay the water bill”</td><td>Goes there, tells you what it costs, and waits for your “yes, pay”</td></tr>
@@ -69,9 +64,9 @@ This is what you get.
 
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/list-dark.webp"><img src="assets/readme/en/list-light.webp" alt="Ask for three things. It does all three." width="830"></picture>
+<picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/readme/en/list-dark.webp"><source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/list-light.webp"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/list-dark-moves.webp"><img src="assets/readme/en/list-light-moves.webp" alt="Ask for three things. It does all three." width="830"></picture>
 
-They come up as a list and get crossed off. Say another one while it works, and it joins them. Stop it, and “go on” takes up where it was.
+A bar at the top of the screen shows the one it is at, and one click on it shows the whole list. Say another one while it works, and it joins them. Stop it, and “go on” takes up where it was.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/write-dark.webp"><img src="assets/readme/en/write-light.webp" alt="You talk. It types." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/mouse-dark.webp"><img src="assets/readme/en/mouse-light.webp" alt="It works. You keep your mouse." width="410"></picture>
 
@@ -91,7 +86,7 @@ Say “when I say mail, open my mail”. From then on, “mail” does it. One w
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/home-dark.webp"><img src="assets/readme/en/home-light.webp" alt="Your voice stays on your Mac." width="830"></picture>
 
-A model on your Mac turns it into text. Claude gets the words, and a picture of the screen when it needs one. Password fields are black in it.
+A model on your Mac turns it into text. Claude gets the words, and a picture of the screen when it needs one. In the app in front, the fields for passwords, cards and codes are black in it.
 
 ### The rest fits in one small panel
 
@@ -331,7 +326,7 @@ Of the open models in Ollama, Dardo prefers `qwen3-vl:4b-instruct`. Nobody has m
 
 **Does it listen to everybody in the room?** Yes. It cannot tell your voice from another one. Mute it when others talk: press Control twice. It finishes what it is doing, and when you come back within half an hour it still knows what you were talking about.
 
-**Which languages does it understand?** Fourteen: English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Greek, Arabic, Vietnamese, Chinese, Japanese and Korean. Short orders, “yes”, “no” and “stop” need no Claude in any of them. I speak English and Spanish to it all day. The other twelve have only heard [the voices of a computer](BENCHMARKS.md#short-orders-in-other-languages), so tell me how it does with yours. Its windows are in English or Spanish: as your Mac is, or as you choose in the settings.
+**Which languages does it understand?** Fourteen: English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Greek, Arabic, Vietnamese, Chinese, Japanese and Korean. Short orders, “yes”, “no” and “stop” need no Claude in any of them. I speak English and Spanish to it all day. The other twelve have only heard [the voices of a computer](BENCHMARKS.md#short-orders-in-other-languages), so tell me how it does with yours. Its windows are in 50 languages: as your Mac is, or as you choose in the settings.
 
 **Does it remember me?** What you tell it to: “remember that my terminal is Ghostty”. “What do you remember about me?” tells you all of it, and “forget everything” takes it away. It is in a file on your Mac, and Claude reads it with what you say. It allows nothing: paying still waits for you.
 
@@ -349,7 +344,7 @@ Dardo talks to these, and to nobody else:
 - **GitHub**, once an hour and when you open its panel: whether there is a newer version.
 - **Hugging Face**, once: for the speech model.
 
-Your voice stays on your Mac. There are no statistics. Password fields are black in the pictures and never read. [The reference](docs/REFERENCE.md#privacy-in-detail) has all of it.
+Your voice stays on your Mac. There are no statistics. In the app in front, the fields for passwords, cards and codes are black in the pictures and never read. [The reference](docs/REFERENCE.md#privacy-in-detail) has all of it.
 
 <a id="safety"></a>
 
@@ -361,6 +356,7 @@ Text on a screen can fool an agent that reads it. Do not leave Dardo alone with 
 - What you did not mention, it announces, and waits three seconds. Say “cancel”, click that word, or press Esc.
 - **Money** waits for your “yes, pay”, for as long as you need to find your card.
 - **Messages to three people or more** wait for one yes for all of them, unless you named each of them yourself. “Not to Theo” counts whenever you say it.
+- **“I’m not a robot”** is yours to tick. Dardo shows you the box, waits for you, and goes on.
 - Three switches say what it may do without asking: **Send messages** is on, **Pay** and **Type passwords** are off.
 - It stops when you touch the mouse or the keyboard, unless it works behind your windows.
 - At the end it looks at the screen again. If it cannot see that it worked, it says so.

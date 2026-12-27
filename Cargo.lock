@@ -485,7 +485,7 @@ dependencies = [
 
 [[package]]
 name = "dardo"
-version = "0.4.85"
+version = "0.5.5"
 dependencies = [
  "dardo-data",
  "dardo-decide",
@@ -565,6 +565,7 @@ dependencies = [
  "dardo-lines",
  "dardo-planner",
  "dardo-protocol",
+ "dardo-repeat",
  "dardo-text",
  "libc",
  "rustix",
@@ -621,6 +622,7 @@ name = "dardo-gate"
 version = "0.0.0"
 dependencies = [
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-protocol",
  "dardo-text",
@@ -689,6 +691,7 @@ dependencies = [
 name = "dardo-kernel"
 version = "0.0.0"
 dependencies = [
+ "dardo-language",
  "dardo-protocol",
  "dardo-text",
  "futures-util",
@@ -704,13 +707,14 @@ dependencies = [
 name = "dardo-language"
 version = "0.0.0"
 dependencies = [
- "dardo-text",
+ "dardo-translate",
 ]
 
 [[package]]
 name = "dardo-lines"
 version = "0.0.0"
 dependencies = [
+ "dardo-language",
  "dardo-lines",
  "dardo-protocol",
  "dardo-text",
@@ -718,7 +722,7 @@ dependencies = [
 
 [[package]]
 name = "dardo-linux"
-version = "0.4.85"
+version = "0.5.5"
 dependencies = [
  "dardo",
  "dardo-console",
@@ -740,6 +744,7 @@ version = "0.0.0"
 dependencies = [
  "dardo-gate",
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-picture",
  "dardo-planner",
@@ -754,7 +759,7 @@ dependencies = [
 
 [[package]]
 name = "dardo-mac"
-version = "0.4.85"
+version = "0.5.5"
 dependencies = [
  "dardo",
  "dardo-app",
@@ -762,6 +767,7 @@ dependencies = [
  "dardo-hands",
  "dardo-http",
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-models",
  "dardo-picture",
@@ -789,6 +795,7 @@ dependencies = [
  "async-stream",
  "dardo-http",
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-text",
  "futures-util",
@@ -817,6 +824,7 @@ version = "0.0.0"
 dependencies = [
  "dardo-gate",
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-picture",
  "dardo-protocol",
@@ -837,6 +845,9 @@ dependencies = [
 [[package]]
 name = "dardo-readme"
 version = "0.0.0"
+dependencies = [
+ "dardo-language",
+]
 
 [[package]]
 name = "dardo-realtime"
@@ -862,6 +873,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "dardo-repeat"
+version = "0.0.0"
+dependencies = [
+ "dardo-lines",
+ "dardo-protocol",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dardo-server"
 version = "0.0.0"
 dependencies = [
@@ -870,11 +891,13 @@ dependencies = [
  "dardo-gate",
  "dardo-instant",
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-live",
  "dardo-picture",
  "dardo-planner",
  "dardo-protocol",
+ "dardo-repeat",
  "dardo-speech",
  "dardo-text",
  "futures-util",
@@ -894,6 +917,7 @@ dependencies = [
  "base64",
  "dardo-http",
  "dardo-kernel",
+ "dardo-language",
  "dardo-text",
  "futures-util",
  "libc",
@@ -920,6 +944,7 @@ dependencies = [
  "dardo-protocol",
  "dardo-stage",
  "dardo-system",
+ "dardo-text",
  "libc",
  "objc2",
  "objc2-app-kit",
@@ -938,6 +963,7 @@ name = "dardo-system"
 version = "0.0.0"
 dependencies = [
  "block2",
+ "dardo-lines",
  "dardo-system",
  "dispatch2",
  "libc",
@@ -955,9 +981,17 @@ dependencies = [
 name = "dardo-text"
 version = "0.0.0"
 dependencies = [
+ "dardo-language",
  "fancy-regex",
  "icu_normalizer",
  "serde_json",
+]
+
+[[package]]
+name = "dardo-translate"
+version = "0.0.0"
+dependencies = [
+ "toml",
 ]
 
 [[package]]
@@ -1033,7 +1067,7 @@ dependencies = [
 
 [[package]]
 name = "dardo-windows"
-version = "0.4.85"
+version = "0.5.5"
 dependencies = [
  "dardo-console",
  "dardo-lines",

@@ -7,7 +7,9 @@ use std::convert::Infallible;
 use std::rc::Rc;
 use std::time::Duration;
 
-use dardo_data::{Entry, Record};
+use base64::Engine;
+use base64::prelude::BASE64_STANDARD;
+use dardo_data::{Entry, KeptRepeats, Record};
 use dardo_kernel::connection::Message;
 use dardo_kernel::speech::Samples;
 use dardo_kernel::testing::{ScriptedDecider, ScriptedModel, ScriptedRecognizer};
@@ -18,7 +20,7 @@ use dardo_planner::{AppNotes, Ids, Journal};
 use dardo_protocol::brain::Unread;
 use dardo_protocol::media::decode;
 use futures_util::FutureExt;
-use futures_util::future::LocalBoxFuture;
+use futures_util::future::{LocalBoxFuture, ready};
 use futures_util::stream::LocalBoxStream;
 use serde_json::{Value, json};
 use tempfile::TempDir;
@@ -58,8 +60,11 @@ pub struct FakeServices {
     /// The specs it was asked for.
     pub asked: RefCell<Vec<String>>,
     pub tokens: watch::Sender<Tokens>,
+    /// So often somebody wanted to know how much of the plan is used. Nobody answers.
+    pub asks_limits: Cell<usize>,
     /// It is off until a test wants one.
     pub record: Rc<Record>,
+    pub repeats: Rc<KeptRepeats>,
     _data: TempDir,
 }
 
@@ -76,7 +81,9 @@ impl FakeServices {
             finder: RefCell::default(),
             asked: RefCell::default(),
             tokens: watch::Sender::default(),
+            asks_limits: Cell::default(),
             record: Rc::new(Record::in_folder(data.path())),
+            repeats: Rc::new(KeptRepeats::in_folder(data.path())),
             _data: data,
         }
     }
@@ -136,8 +143,17 @@ impl Services for FakeServices {
         self.record.clone()
     }
 
+    fn repeats(&self) -> Rc<KeptRepeats> {
+        self.repeats.clone()
+    }
+
     fn tokens(&self) -> watch::Receiver<Tokens> {
         self.tokens.subscribe()
+    }
+
+    fn ask_limits(&self) -> LocalBoxFuture<'_, ()> {
+        self.asks_limits.set(self.asks_limits.get() + 1);
+        Box::pin(ready(()))
     }
 }
 
@@ -182,6 +198,8 @@ pub struct FakeCall {
     /// How much sound came in each piece.
     pub heard: RefCell<Vec<usize>>,
     pub stops: Cell<usize>,
+    /// The words with which its list went on.
+    pub goes_on: RefCell<Vec<String>>,
     pub at_work: Cell<bool>,
     pub ended: Cell<usize>,
     /// The other side hangs up: why.
@@ -197,6 +215,11 @@ impl Call for Caller {
 
     fn stop(&self) {
         self.0.stops.set(self.0.stops.get() + 1);
+    }
+
+    fn go_on(&self, words: &str) -> bool {
+        self.0.goes_on.borrow_mut().push(words.into());
+        true
     }
 
     fn is_at_work(&self) -> bool {
@@ -273,6 +296,8 @@ pub struct App {
     pub tells_in: Cell<Duration>,
     /// What a line opens does not come to the front.
     pub stays_behind: Cell<bool>,
+    /// The gray of an app that it is to show by itself. `None`: that has no window.
+    pub alone: Cell<Option<u8>>,
     /// The user says yes to every question, as soon as they see it.
     pub says_yes: Cell<bool>,
     frames: Cell<u32>,
@@ -315,6 +340,10 @@ impl App {
                 let unread = self.unread.get();
                 let read = unread.is_none().then_some(true);
                 let told = json!({"query_id": data["query_id"], "elements": [], "unread": unread, "read": read});
+                self.place.client.listed(serde_json::from_value(told).unwrap());
+            } else if kind == "ax.query" && data["looks"].is_string() {
+                let picture = self.alone.get().map(|level| BASE64_STANDARD.encode(jpeg(level)));
+                let told = json!({"query_id": data["query_id"], "elements": [], "picture": picture});
                 self.place.client.listed(serde_json::from_value(told).unwrap());
             } else if kind == "ax.query" {
                 sleep(self.tells_in.get()).await;
@@ -511,6 +540,7 @@ impl World {
             fails: RefCell::default(),
             stays_unsent: Cell::default(),
             stays_behind: Cell::default(),
+            alone: Cell::default(),
             unread: Cell::default(),
             takes: Cell::new(Duration::from_millis(5)),
             draws_in: Cell::default(),

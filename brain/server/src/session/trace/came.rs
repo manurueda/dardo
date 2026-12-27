@@ -108,7 +108,7 @@ fn whole(seconds: f64) -> i64 {
 }
 
 /// How much of the screen is another one, in millionths.
-pub(super) async fn changed(before: &Frame, after: &Frame) -> Option<i64> {
+pub(in crate::session) async fn changed(before: &Frame, after: &Frame) -> Option<i64> {
     if !before.same_size(after) {
         return None;
     }

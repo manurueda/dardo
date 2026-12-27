@@ -6,7 +6,12 @@ use std::collections::HashSet;
 
 use dardo_system::{Desk, Facts, Handle};
 
-const DIALOG: usize = 200;
+use crate::secrets::as_it_was;
+
+/// Of a dialog, for whoever has to know all that it says.
+const DIALOG: usize = 600;
+/// Of one that is only told.
+const FIRST_WORDS: usize = 200;
 /// Of a name, a help text and a value.
 pub(super) const NAME: usize = 120;
 /// Elements of a dialog that are looked at for its text.
@@ -64,17 +69,36 @@ pub(super) fn cut(text: &str, most: usize) -> &str {
     text.char_indices().nth(most).map_or(text, |(end, _)| &text[..end])
 }
 
-/// The title of a dialog and the texts in it.
+/// The title of a dialog and the texts in it. It ends in "…" when the dialog says more than that, or may do so: then
+/// nobody can tell from it that no money goes out there.
 pub(super) fn dialog_text(dialog: &Handle, facts: &Facts) -> String {
+    let (words, is_all) = words_in(dialog, facts);
+    let some = cut(&words, DIALOG);
+    match is_all && some.len() == words.len() {
+        true => words,
+        false => format!("{some}…"),
+    }
+}
+
+/// How that begins.
+pub(super) fn first_words(dialog: &Handle, facts: &Facts) -> String {
+    cut(&words_in(dialog, facts).0, FIRST_WORDS).to_string()
+}
+
+/// All that it says, or `false` and as much of that as there was time for.
+fn words_in(dialog: &Handle, facts: &Facts) -> (String, bool) {
     let mut texts = vec![own_name(facts).to_string()];
     let mut left = vec![dialog.clone()];
+    let mut all_have_answered = true;
     // One more for the dialog itself.
     for _ in 0..=PARTS {
         let Some(element) = left.pop() else { break };
         let Some((facts, children)) = element.facts_and_children() else {
+            all_have_answered = false;
             continue;
         };
-        if facts.is_secret() {
+        let facts = as_it_was(&element, facts);
+        if facts.hides().is_some() {
             continue;
         }
         if facts.role == "AXStaticText" {
@@ -82,7 +106,7 @@ pub(super) fn dialog_text(dialog: &Handle, facts: &Facts) -> String {
         }
         left.extend(children.into_iter().rev());
     }
-    one_line(&texts)
+    (one_line(&texts), all_have_answered && left.is_empty())
 }
 
 fn one_line(texts: &[String]) -> String {
@@ -93,7 +117,7 @@ fn one_line(texts: &[String]) -> String {
     let texts: Vec<_> = texts
         .filter(|text| !text.is_empty() && seen.insert(text.clone()))
         .collect();
-    cut(&texts.join(" "), DIALOG).to_string()
+    texts.join(" ")
 }
 
 /// The windows of that app are no questions, whatever they say of themselves.
@@ -122,8 +146,8 @@ mod tests {
     use std::slice;
     use std::sync::Arc;
 
-    use dardo_system::Attribute;
     use dardo_system::testing::{FakeDesk, FakeElement};
+    use dardo_system::{Attribute, Unanswered};
 
     use super::*;
 
@@ -194,7 +218,39 @@ mod tests {
             "Delete “Report 12”?",
         ];
         assert_eq!(line(&texts), "Delete “Report 12”? This cannot be undone.");
-        assert_eq!(line(&["Warning", &"x".repeat(500)]).chars().count(), DIALOG);
+    }
+
+    /// What it costs may stand behind all that has been read.
+    #[test]
+    fn a_dialog_that_says_more_ends_in_three_dots() {
+        let told = |sheet: &Arc<FakeElement>| {
+            let sheet: Handle = sheet.clone();
+            let facts = sheet.facts().unwrap();
+            (dialog_text(&sheet, &facts), first_words(&sheet, &facts))
+        };
+        let sheet = |texts: &[Arc<FakeElement>]| FakeElement::new("AXSheet").titled("Card").around(texts);
+        let all = "x".repeat(DIALOG - 5);
+        assert_eq!(
+            told(&sheet(&[text(&all)])),
+            (format!("Card {all}"), format!("Card {}", &all[..195]))
+        );
+        assert_eq!(told(&sheet(&[text(&all), text("$25")])).0, format!("Card {all}…"));
+        // One that did not answer, and more of them than are looked at.
+        let silent = text("$25").silent_on("AXRole", Unanswered::NoReply);
+        assert_eq!(
+            told(&sheet(&[text("number"), silent])),
+            ("Card number…".into(), "Card number".into())
+        );
+        let many: Vec<_> = (0..PARTS).map(|_| text("number")).collect();
+        assert_eq!(told(&sheet(&many)).0, "Card number");
+        assert_eq!(told(&sheet(&[many, vec![text("$25")]].concat())).0, "Card number…");
+        // Nothing is known of it, and nothing is told.
+        let nameless = FakeElement::new("AXSheet").around(&[text(" ")]);
+        assert_eq!(told(&nameless), (String::new(), String::new()));
+        // This one has something to say.
+        let silent = text("$25").silent_on("AXRole", Unanswered::NoReply);
+        let nameless = FakeElement::new("AXSheet").around(&[silent]);
+        assert_eq!(told(&nameless), ("…".into(), String::new()));
     }
 
     fn text(says: &str) -> Arc<FakeElement> {

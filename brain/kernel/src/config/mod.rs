@@ -22,10 +22,12 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
+use dardo_language::Written;
 use dardo_text::tongue::Tongue;
 use serde::{Deserialize, Serialize};
 
 use crate::clock::seconds;
+use crate::limits::LimitsNow;
 use crate::model::Space;
 use crate::online::Online;
 use crate::phrases::Phrases;
@@ -225,10 +227,19 @@ pub struct Config {
     /// Whether there is internet. The app that starts a brain says it.
     #[serde(skip)]
     pub online: Online,
-    /// What the user is told things in, for the next session. The app that starts a
-    /// brain says it: it knows what their computer is in and what they said before.
+    /// How much of their plan is used, as the program says that thinks on it.
+    #[serde(skip)]
+    pub limits: LimitsNow,
+    /// What the user is told things in. The app that starts a brain says it before a
+    /// session begins, and again whenever they choose another language: it knows what
+    /// their computer is in and what they said before. A session looks at it before it
+    /// tells them something, and ears on this computer before they write down what was said.
     #[serde(skip)]
     pub tongue: Shared<Tongue>,
+    /// What the windows of that app are in, said at the same times: what stands there is called as it
+    /// is there. `None`: it has none, or does not say it.
+    #[serde(skip)]
+    pub shown: Shared<Option<Written>>,
 
     #[serde(skip)]
     pub env: Env,
@@ -290,7 +301,9 @@ impl Default for Config {
             open: Words::default(),
             asked: Arc::default(),
             online: Online::default(),
+            limits: LimitsNow::default(),
             tongue: Shared::default(),
+            shown: Shared::default(),
             env: Env::default(),
             named: BTreeSet::new(),
             notes: vec![],

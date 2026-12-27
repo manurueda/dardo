@@ -4,6 +4,7 @@ use dardo_data::Lack;
 use dardo_kernel::Config;
 use dardo_kernel::config::split_spec;
 use dardo_language::{Texts, notices};
+use dardo_protocol::brain::PlanUpdated;
 use dardo_protocol::{Label, Mode};
 use dardo_text::tongue::Tongue;
 
@@ -16,7 +17,6 @@ use crate::ports::Provider;
 use crate::session::Plan;
 use crate::sharing::Sharing;
 use crate::show::now;
-use crate::tongue::texts_in;
 use crate::view::{Fix, Problem, Rehearsal};
 
 /// It says it in the language that the windows have by then.
@@ -33,7 +33,7 @@ impl Broken {
         match self {
             Broken::CannotBeStopped(why) => Notice::new(texts.cannot_be_stopped, why),
             Broken::SettingsFile(why) => Notice::new(texts.settings_file, why),
-            Broken::Stopped(why) => Notice::new(texts.stopped, (texts.stopped_because)(why.as_deref())),
+            Broken::Stopped(why) => Notice::new(texts.stopped, texts.stopped_because(why.as_deref())),
         }
     }
 }
@@ -85,12 +85,6 @@ impl App {
         }
     }
 
-    /// Of a payment that has begun: whoever could tell what comes of it is about to go. `None`: there is none.
-    pub(super) fn is_paid_or_not(&self) -> Option<&'static str> {
-        let is_paying = self.show.stage.is_paying();
-        is_paying.then(|| texts_in(self.tongue).notices.paid_or_not)
-    }
-
     /// Nothing of the session goes on, and nothing that it brought. Why, if it
     /// was the brain that ended it.
     pub(super) async fn leave(&mut self) -> Option<String> {
@@ -101,22 +95,28 @@ impl App {
         self.pictured = open.session.last_picture().or(self.pictured);
         self.live = Live::Off;
         self.is_unheard = false;
-        self.view.doing = None;
+        self.knows_repeats = false;
+        (self.view.doing, self.view.thinks) = (None, false);
         self.tasks.end();
         self.orders.end();
-        if let Some(unknown) = self.is_paid_or_not() {
-            self.is_not_paid(unknown);
+        // Whoever could tell what comes of a payment is about to go.
+        if self.show.stage.is_paying() {
+            self.is_not_paid(self.payment_tongue.texts().payment.paid_or_not);
         }
         let stage = &mut self.show.stage;
         stage.answered(false, now());
         stage.cancel_preview(now());
         stage.label(Label::Listening, now());
+        stage.thinks(false, now());
+        // Nobody else can go on with the list.
+        stage.plan(&PlanUpdated::default(), now());
         open.close().await
     }
 
     pub(super) async fn thinks(&mut self, news: Result<Thinker, String>) {
         self.leave().await;
         self.broken = None;
+        self.forget_limits();
         match news {
             Ok(thinker) => {
                 self.tongue = self.knows_tongue(&thinker.config).then(self.tongue);
@@ -134,17 +134,18 @@ impl App {
     }
 
     /// Before they say anything. Whoever chose the language that they speak is answered
-    /// in it, too.
-    fn knows_tongue(&self, config: &Config) -> Tongue {
+    /// in it, too, and who chose one for the windows in that one.
+    pub(super) fn knows_tongue(&self, config: &Config) -> Tongue {
+        let languages = self.ports.mac.languages();
         let tongue = match &*config.stt_language {
-            "" => Tongue::first_of(&self.ports.mac.languages()),
-            chosen => Tongue::first_of(&[chosen.to_owned()]),
+            "" => Tongue::reading(self.view.settings.shown_in.as_deref(), &languages),
+            spoken => Tongue::chosen(spoken, &languages),
         };
         let is_deaf_to = |theirs| self.named(config).any(|model| !model.hears.contains(&theirs));
-        match tongue {
+        match tongue.other().is_some_and(is_deaf_to) {
             // They would be told to say what nobody can write down.
-            Tongue::Other(theirs) if is_deaf_to(theirs) => Tongue::Neither,
-            tongue => tongue,
+            true => tongue.unheard(),
+            false => tongue,
         }
     }
 
@@ -175,7 +176,7 @@ impl App {
     /// What the user has to put right.
     pub(super) fn problem(&self, texts: &Texts) -> Option<Problem> {
         let provider = self.not_ready().and_then(|provider| {
-            let short = (texts.notices.not_ready)(&provider.name);
+            let short = texts.notices.not_ready(&provider.name);
             Some(Problem {
                 notice: Notice::new(&short, provider.problem.as_ref()?),
                 fix: Fix::Models,
@@ -195,10 +196,18 @@ impl App {
 
     /// Whoever has to think now, or to answer in Live, and cannot.
     pub(super) fn not_ready(&self) -> Option<&Provider> {
-        let config = &self.thinker.as_ref()?.config;
-        let live = self.view.settings.live.then_some(&config.live_provider);
-        let mut used = [&config.provider].into_iter().chain(live);
-        used.find_map(|model| self.is_not_ready(model))
+        let mut models = self.models().into_iter().flatten();
+        models.find_map(|model| self.is_not_ready(model))
+    }
+
+    /// Who thinks, and who answers in Live while that is on.
+    pub(super) fn models(&self) -> [Option<&str>; 2] {
+        let config = self.thinker.as_ref().map(|thinker| &thinker.config);
+        let live = config.filter(|_| self.view.settings.live);
+        [
+            config.map(|config| &*config.provider),
+            live.map(|config| &*config.live_provider),
+        ]
     }
 
     /// Whose model this is, when they cannot be used now.

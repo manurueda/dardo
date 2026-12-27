@@ -6,10 +6,10 @@ Every word of the README and of its pictures. How to change them: [docs/readme/R
 Dardo
 
 ## top.headline
-How to run your Mac<br>with both hands around a cup of coffee
+Free Skydive alternative,<br>fully open source, built in Rust
 
 ## top.subtitle
-Tell your Mac what to do. It looks at the screen, clicks, types, and checks that it worked.
+Dardo is an agent for your computer that you control by talking.
 
 ## badge.tests
 More than 4,400 tests, all passing
@@ -32,14 +32,8 @@ Written in Rust
 ## badge.licence
 MIT licence
 
-## top.film
-Dardo does four things that were asked for in one breath. They are a list at the top right of the screen, and what is done is crossed off
-
-## top.drawing
-This is a drawing. The film, in one take and with a clock, comes next.
-
 ## what.text
-Dardo is an open-source agent for your computer that you talk to. It hears you with a speech model on your own Mac, and it thinks with the Claude or ChatGPT plan you already have, or with a model of your own.
+Dardo hears you with a speech model on your own Mac, and it thinks with the Claude or ChatGPT plan you already have, or with a model of your own.
 
 Dardo began as [Freefall by Walid Boulanouar](https://github.com/walidboulanouar/freefall), and is an independent rewrite of it in Rust: one program of 44 MB in place of a Swift app with a Python program beside it. [What is different]({root}DIFFERENCES.md).
 
@@ -148,6 +142,21 @@ Does one after the other, and crosses them off a list
 ## say.long.2.does
 Reads all of its steps first, and crosses each off once it has seen that it worked
 
+## say.again
+Repeat
+
+## say.again.1
+“Every 10 minutes, see whether Ana has written”
+
+## say.again.1.does
+Looks by itself, and tells you once she has
+
+## say.again.2
+“Every hour, tell me to get up”
+
+## say.again.2.does
+Tells you at the top of the screen, until you say stop
+
 ## say.keep
 Keep
 
@@ -214,6 +223,9 @@ Copy the total to the budget
 ## list.three
 Send it to Ana
 
+## list.step
+2 of 3
+
 ## sheet.name
 Budget 2027
 
@@ -236,7 +248,7 @@ Travel
 Photos
 
 ## list.text
-They come up as a list and get crossed off. Say another one while it works, and it joins them. Stop it, and “go on” takes up where it was.
+A bar at the top of the screen shows the one it is at, and one click on it shows the whole list. Say another one while it works, and it joins them. Stop it, and “go on” takes up where it was.
 
 ## write.title
 You talk.<br>It types.
@@ -317,7 +329,7 @@ Your basket
 Ink, black
 
 ## shop.again
-The one of last time
+Same as last time
 
 ## shop.total
 Total
@@ -327,9 +339,6 @@ Total
 
 ## shop.pay
 Pay now
-
-## pay.asks
-Pay €24.90? Say “yes, pay”
 
 ## pay.text
 It tells you what it costs and who gets it, and waits. Only “yes, pay” pays, because a “yes” alone could be meant for somebody else in the room. One question too many? Turn on **Pay** in the settings, and what you asked it to buy goes ahead after three seconds. If it can’t tell whether a payment went through, it asks before it pays again.
@@ -401,7 +410,7 @@ Your words
 go to Claude
 
 ## home.text.below
-A model on your Mac turns it into text. Claude gets the words, and a picture of the screen when it needs one. Password fields are black in it.
+A model on your Mac turns it into text. Claude gets the words, and a picture of the screen when it needs one. In the app in front, the fields for passwords, cards and codes are black in it.
 
 ## panel.title
 The rest fits in one small panel
@@ -782,7 +791,7 @@ Questions
 
 **Does it listen to everybody in the room?** Yes. It cannot tell your voice from another one. Mute it when others talk: press Control twice. It finishes what it is doing, and when you come back within half an hour it still knows what you were talking about.
 
-**Which languages does it understand?** Fourteen: English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Greek, Arabic, Vietnamese, Chinese, Japanese and Korean. Short orders, “yes”, “no” and “stop” need no Claude in any of them. I speak English and Spanish to it all day. The other twelve have only heard [the voices of a computer]({root}BENCHMARKS.md#short-orders-in-other-languages), so tell me how it does with yours. Its windows are in English or Spanish: as your Mac is, or as you choose in the settings.
+**Which languages does it understand?** Fourteen: English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Greek, Arabic, Vietnamese, Chinese, Japanese and Korean. Short orders, “yes”, “no” and “stop” need no Claude in any of them. I speak English and Spanish to it all day. The other twelve have only heard [the voices of a computer]({root}BENCHMARKS.md#short-orders-in-other-languages), so tell me how it does with yours. Its windows are in {windows} languages: as your Mac is, or as you choose in the settings.
 
 **Does it remember me?** What you tell it to: “remember that my terminal is Ghostty”. “What do you remember about me?” tells you all of it, and “forget everything” takes it away. It is in a file on your Mac, and Claude reads it with what you say. It allows nothing: paying still waits for you.
 
@@ -800,7 +809,7 @@ Dardo talks to these, and to nobody else:
 - **GitHub**, once an hour and when you open its panel: whether there is a newer version.
 - **Hugging Face**, once: for the speech model.
 
-Your voice stays on your Mac. There are no statistics. Password fields are black in the pictures and never read. [The reference]({root}docs/REFERENCE.md#privacy-in-detail) has all of it.
+Your voice stays on your Mac. There are no statistics. In the app in front, the fields for passwords, cards and codes are black in the pictures and never read. [The reference]({root}docs/REFERENCE.md#privacy-in-detail) has all of it.
 
 ## safety.title
 Safety
@@ -812,6 +821,7 @@ Text on a screen can fool an agent that reads it. Do not leave Dardo alone with 
 - What you did not mention, it announces, and waits three seconds. Say “cancel”, click that word, or press Esc.
 - **Money** waits for your “yes, pay”, for as long as you need to find your card.
 - **Messages to three people or more** wait for one yes for all of them, unless you named each of them yourself. “Not to Theo” counts whenever you say it.
+- **“I’m not a robot”** is yours to tick. Dardo shows you the box, waits for you, and goes on.
 - Three switches say what it may do without asking: **Send messages** is on, **Pay** and **Type passwords** are off.
 - It stops when you touch the mouse or the keyboard, unless it works behind your windows.
 - At the end it looks at the screen again. If it cannot see that it worked, it says so.
@@ -847,12 +857,6 @@ On 22 December nobody had heard of Dardo. This line is what came after. The big 
 
 ## stars.shows
 The stars of Dardo on GitHub, hour by hour. The line is at zero for most of 23 December, then it climbs steeply, and it is at 165 on 25 December
-
-## word.yes
-Yes
-
-## word.no
-No
 
 ## word.cancel
 Say *“cancel”* to cancel

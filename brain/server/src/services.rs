@@ -3,12 +3,11 @@
 use std::future::pending;
 use std::rc::Rc;
 
-use dardo_data::Record;
+use dardo_data::{KeptRepeats, Record};
 use dardo_kernel::speech::Samples;
 use dardo_kernel::{Conversation, Decider, Model, Platform, Recognizer, Tokens};
 use dardo_live::{Finder, Live, Past};
 use dardo_planner::{AppNotes, Journal};
-use dardo_text::tongue::Tongue;
 use futures_util::future::LocalBoxFuture;
 use tokio::sync::watch;
 
@@ -43,8 +42,16 @@ pub trait Services {
     /// What the user asked for and what came of it, if they want that kept.
     fn record(&self) -> Rc<Record>;
 
+    /// What is done again and again for the user, whichever app they had when they asked for it.
+    fn repeats(&self) -> Rc<KeptRepeats>;
+
     /// What all of them have read and written today.
     fn tokens(&self) -> watch::Receiver<Tokens>;
+
+    /// Has somebody say how much of the user's plan is used, to whoever follows
+    /// [`Config::limits`](dardo_kernel::Config::limits). It asks no model, and can take
+    /// some seconds.
+    fn ask_limits(&self) -> LocalBoxFuture<'_, ()>;
 }
 
 /// What a live conversation works with.
@@ -52,8 +59,6 @@ pub struct LiveParts {
     pub finder: Finder,
     /// Of the computer the app is on.
     pub platform: Platform,
-    /// What the user is told things in until they say something.
-    pub tongue: Tongue,
     /// The app plays the voice of the model.
     pub speak: bool,
     /// The app of this program asks. Any other one talks only with the models
@@ -71,6 +76,12 @@ pub trait Call {
 
     /// The user stopped everything: what is under way ends here.
     fn stop(&self);
+
+    /// They stopped it only for a look at the list that it was at: that goes on as if they had said these `words`.
+    /// False: it has no lists.
+    fn go_on(&self, _words: &str) -> bool {
+        false
+    }
 
     /// Whether something is under way in it, or was asked. One that cannot tell
     /// says yes.
@@ -101,6 +112,11 @@ impl Call for Live {
 
     fn stop(&self) {
         Live::stop(self);
+    }
+
+    fn go_on(&self, words: &str) -> bool {
+        Live::go_on(self, words.into());
+        true
     }
 
     fn is_at_work(&self) -> bool {

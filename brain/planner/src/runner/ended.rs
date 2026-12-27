@@ -1,6 +1,7 @@
 //! How a line ended, and what that means for the lines after it.
 
-use dardo_gate::Verdict;
+use dardo_gate::{Verdict, who_said_no};
+use dardo_language::ENGLISH;
 use dardo_lines::itself::{Part, part_of};
 use dardo_lines::{Command, Hold, Verb};
 use dardo_protocol::NotDone;
@@ -113,6 +114,8 @@ impl Runner {
             How::StayedBehind
         } else if ran.was_open {
             How::WasOpen
+        } else if let Some(says) = &ran.chosen {
+            How::Chose(says.clone())
         } else if matches!(&cmd.verb, Verb::Open { name, .. } if part_of(name).is_some_and(Part::is_no_window)) {
             How::InNoPicture
         } else {
@@ -147,8 +150,12 @@ impl Runner {
                 self.turned.borrow_mut().refused |= ends_turn;
             }
             Miss::Denied(why) => {
-                self.ended(cmd, How::Denied(why));
-                self.give_up();
+                self.ended(cmd, How::Denied(why.clone()));
+                // Whoever said it reads that, and not that a step did not work.
+                match who_said_no(&why, &ENGLISH.orders.why) {
+                    Some(_) => self.stop(&why),
+                    None => self.give_up(),
+                }
             }
             Miss::Answered(words) => {
                 self.ended(cmd, How::Answered(words));

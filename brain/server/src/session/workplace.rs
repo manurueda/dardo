@@ -5,17 +5,18 @@ use std::cell::{Cell, RefCell};
 use std::pin::pin;
 use std::rc::Rc;
 
+use dardo_gate::Gate;
 use dardo_gate::acting::{self, Acting};
-use dardo_gate::{Gate, nothing_paid};
 use dardo_instant::Last;
 use dardo_kernel::clock::seconds;
 use dardo_kernel::job::unless;
 use dardo_kernel::model::Space;
 use dardo_kernel::{Config, Decider, SessionClock};
+use dardo_language::{Texts, Written};
 use dardo_lines::keys::{is_media, is_screenshot};
 use dardo_lines::{Command, Effect, Grammar, Verb, quote};
 use dardo_live::Failure;
-use dardo_planner::{ElementStore, Ended, Forecast, Journal, Parts, Runner, Settings, told_read};
+use dardo_planner::{ElementStore, Ended, Forecast, Journal, Parts, Runner, Settings, need_a_look};
 use dardo_protocol::brain::Speaker;
 use dardo_protocol::{ErrorEvent, Label, Mode, WireCommand, ev};
 use dardo_text::tongue::Tongue;
@@ -23,7 +24,7 @@ use tokio::sync::{oneshot, watch};
 use tokio::task::spawn_local;
 
 use super::Shared;
-use super::asked::{Asked, Cause};
+use super::asked::{Asked, Cause, Payments, Pressing};
 use super::asker::Heard;
 use super::board::Board;
 use super::client::Client;
@@ -32,6 +33,7 @@ use super::hands::RunHands;
 use super::refusal::Refusal;
 use super::reported::name;
 use super::screen::Screen;
+use super::steps::Shown;
 use super::terms::Terms;
 use super::trace::{Came, Trace, Traced, Traces};
 use super::wire::Wire;
@@ -54,20 +56,22 @@ pub struct Workplace {
     pub journal: Rc<dyn Journal>,
     /// What the user orders here, for the record and for an app that shows it.
     pub traces: Rc<Traces>,
+    /// What was pressed to pay here and may be paid already, whoever pressed it.
+    pub payments: Rc<Payments>,
+    pub steps: Shown,
     /// The user was told why nothing comes to the front in Background.
     pub knows_behind: Cell<bool>,
     forecast: Rc<RefCell<Forecast>>,
     /// The app knows where a line of Live worked. In Background the next one goes
     /// there when it says no place. A task goes on from nobody's.
     worked: Cell<bool>,
-    /// What the user talks in, as far as they have said something.
-    tongue: Cell<Tongue>,
 }
 
 impl Workplace {
     pub fn new(shared: &Shared, clock: SessionClock, terms: Terms, wire: Rc<Wire>) -> Workplace {
         let (config, services) = (shared.config.clone(), shared.services.clone());
-        let client = Rc::new(Client::new(wire.clone(), config.asked.clone()));
+        let client = Client::new(wire.clone(), config.asked.clone(), config.tongue.clone());
+        let client = Rc::new(client);
         let resting = client.clone();
         let elements = match terms.lists_elements() {
             true => ElementStore::expecting(),
@@ -76,8 +80,6 @@ impl Workplace {
         let screen = Screen::new(config.ring_size, elements, clock);
         let reacts_within = seconds(config.app_response_timeout_s);
         let shows_orders = terms.can("orders").then(|| wire.clone());
-        let tongue = *config.tongue.lock();
-        client.tongue.set(tongue);
         Workplace {
             journal: services.journal(wire.session()),
             traces: Traces::new(
@@ -88,13 +90,14 @@ impl Workplace {
                 screen.hold.clone(),
                 reacts_within,
             ),
+            payments: Rc::default(),
+            steps: Shown::default(),
             screen,
             board: Board::new(shared.ids.clone(), wire),
             floor: Rc::new(Floor::new(move || resting.rest(Label::Listening))),
             knows_behind: Cell::default(),
             forecast: Rc::new(RefCell::new(Forecast::new(terms.platform))),
             worked: Cell::default(),
-            tongue: Cell::new(tongue),
             terms: Rc::new(terms),
             config,
             services,
@@ -110,9 +113,7 @@ impl Workplace {
 
     /// The user orders this. `said`: in their words, when anybody knows them.
     pub fn orders(&self, said: &str, by: dardo_data::By, came: Came) -> Trace {
-        let mut tongue = self.tongue.get();
-        tongue.hears(said);
-        self.tongue.set(tongue);
+        self.client.tongue.hears(said);
         self.traces.begins(said, by, self.app(), came)
     }
 
@@ -121,9 +122,21 @@ impl Workplace {
         self.traces.asks(who, said, self.app())
     }
 
-    /// Of what they said last. One word often does not tell.
+    /// Of what they said last, or chose since. One word often does not tell.
     pub fn tongue(&self) -> Tongue {
-        self.tongue.get()
+        self.client.tongue.now()
+    }
+
+    /// What they are told in that.
+    pub fn texts(&self) -> &'static Texts {
+        self.tongue().texts()
+    }
+
+    /// For what stands in the windows of the app: they look for it by the name that it has there.
+    /// Where nobody says what those are in, it is called as they speak.
+    pub fn windows(&self) -> &'static Texts {
+        let shown = *self.config.shown.lock();
+        shown.map_or_else(|| self.texts(), Written::texts)
     }
 
     pub fn show(&self, label: Label) {
@@ -145,7 +158,7 @@ impl Workplace {
     pub async fn tells_what_was_read(&self) {
         loop {
             self.client.is_read_at_last().await;
-            self.says(told_read(self.tongue()).into());
+            self.says(self.texts().meanwhile.gone.into());
         }
     }
 
@@ -174,7 +187,7 @@ impl Workplace {
         match self.terms.can("payments") {
             // The payment has ended so.
             true => self.stays(),
-            false => self.failed(GONE, Failure::because(nothing_paid(self.tongue()))),
+            false => self.failed(GONE, Failure::because(self.texts().asks.nothing_paid)),
         }
     }
 
@@ -230,16 +243,10 @@ impl Workplace {
             false => Some(acting::lock(&self.config.env.home())?),
         };
         let Cause { task, blind, .. } = asked.cause();
+        let pressing = Pressing::begin(&self.payments, &asked);
         let trace = turn.trace().clone();
-        let hands = RunHands::new(
-            self.client.clone(),
-            self.terms.clone(),
-            self.clock,
-            asked,
-            trace.clone(),
-            self.tongue(),
-        );
-        let hands = Rc::new(hands);
+        let (client, terms) = (self.client.clone(), self.terms.clone());
+        let hands = Rc::new(RunHands::new(client, terms, self.clock, asked, trace.clone()));
         let gate = Gate::new(decider, hands.clone(), self.safety(mode), self.client.keyboard.clone());
         let parts = Parts {
             settings: Settings {
@@ -258,6 +265,7 @@ impl Workplace {
         };
         Ok(Run {
             runner: Rc::new(Runner::new(task, parts)),
+            _pressing: pressing,
             turn,
             _acting: acting,
         })
@@ -291,7 +299,7 @@ impl Workplace {
         let trace = turn.trace().clone();
         // The run notes only what it had.
         let never_began = |why: &str| lines.iter().for_each(|line| trace.refused(line, why));
-        let ready = self.get_ready(turn, asked).await;
+        let ready = self.get_ready(turn, asked, lines).await;
         let run = ready.inspect_err(|refusal| never_began(&refusal.to_string()))?;
         match run.finish(unwanted, run.runner.act(lines)).await {
             (_, Some(_)) => Err(INTERRUPTED.into()),
@@ -299,8 +307,9 @@ impl Workplace {
         }
     }
 
-    async fn get_ready(&self, turn: Rc<Turn>, asked: Rc<Asked>) -> Result<Run, Refusal> {
-        if !asked.cause().blind {
+    async fn get_ready(&self, turn: Rc<Turn>, asked: Rc<Asked>, lines: &[String]) -> Result<Run, Refusal> {
+        // The app shows nothing of a page that it cannot check, and only what gets the user out of there ends that.
+        if !asked.cause().blind && need_a_look(lines, self.terms.platform) {
             unless(turn.stopped(), self.screen.fresh())
                 .await
                 .map_err(|_| INTERRUPTED)??;
@@ -321,11 +330,12 @@ impl Workplace {
         self.client.did(Last::said(self.clock.now()));
     }
 
-    /// Stop whatever acts, and wait until it has let go of everything.
-    pub async fn halt(&self, why: &'static str) {
+    /// Stop whatever acts, and wait until it has let go of everything. `was_at_work`:
+    /// somebody was, also when nothing acts just now, as between two lines of a conversation.
+    pub async fn halt(&self, why: &'static str, was_at_work: bool) {
         self.screen.hold.stopped(self.clock.now());
         self.client.app_questions.end();
-        let stops = self.floor.is_busy();
+        let stops = self.floor.is_busy() || was_at_work;
         self.floor.clear(why).await;
         self.client.rest(if stops { Label::Paused } else { Label::Listening });
     }
@@ -391,6 +401,8 @@ pub fn acts_on_an_app(cmd: &Command) -> bool {
 /// session, and in a mode that acts not on this computer.
 pub struct Run {
     pub runner: Rc<Runner>,
+    /// It ends before the turn does: whoever has that next knows what was pressed.
+    _pressing: Pressing,
     turn: Rc<Turn>,
     _acting: Option<Acting>,
 }

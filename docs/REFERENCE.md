@@ -26,9 +26,10 @@ What the [README](../README.md) has no room for. How to install Dardo is there, 
 | be asked each time before it sends something | Turn off **Send messages** there |
 | let it pay what you ask it to pay | Turn on **Pay** there. You still have three seconds to say “cancel” |
 | let it type a password that you tell it | Turn on **Type passwords** there |
-| have its windows in English or in Spanish | **Language**, under **General**. Until you choose, they are as your Mac is |
+| have its windows in another language | **Language**, under **General**. Until you choose, they are as your Mac is. If it is one of the [fourteen](#in-fourteen-languages), Dardo expects you to speak it, too |
 | see its arrow only when it has something to say | Turn off **Show the arrow beside my mouse** there |
 | leave it out of your screenshots | Turn off **Show Dardo in screenshots and recordings** there |
+| see how much of your Claude plan is used | Turn on **Show my Claude usage in the menu bar** there. The number beside the icon is of the limit that ends first, of the week or of five hours. Rest the pointer on it, and it says which one that is and until when |
 | have no updates | Write `updates = false` in `~/.config/dardo/config.toml` |
 | delete what it knows about you | **Delete all**, at the bottom of the history. Your list, **My words** and your shortcuts stay: you wrote those, and you take them away where they are |
 
@@ -73,6 +74,7 @@ These need no Claude, and run a fifth of a second to half a second after your la
 |---|---|
 | “open Figma” | Opens the app, or goes to it, or to the tab that has it |
 | “go to the budget tab” | Finds that tab in your browser or terminal |
+| “go to the third tab”, “the last tab” | Goes to that one, with your browser or a terminal in front. In a terminal “go to the third” is enough |
 | “scroll down”, “a bit further up” | Scrolls the page in front of you |
 | “press Save” | Presses the button that is called so. What is in a menu works as well, and the menu stays closed: “press Export as PDF” |
 | “turn off Bluetooth” | Presses that switch when you see it on the screen, and leaves it alone when it is off already |
@@ -123,8 +125,22 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   all of it, after a yes. Only what you say yourself is kept, and never a password, a code or a
   card. It allows nothing: paying, sending and deleting go by your settings and by what you ask for
   then.
-- **A long request** gets a list at the top right of the screen: its parts, crossed off one by one.
-  Close it, and the part that it is at is small at the bottom right.
+- **Again and again.** “Every 10 minutes, see whether Ada has written” goes on until she has, also after
+  a restart. Its ring beside the dart in the menu bar fills until the next time: click it to change or
+  stop it. What it finds comes down at the top right, with a button for the app, and stays there until
+  you close it. An app that you name is looked at where it is, also behind your windows, and Dardo never
+  brings it to the front: when it is closed, or on another desktop, you hear that it is not to be seen.
+  What it does for you waits while you type or talk. It asks you each time before it sends, deletes,
+  pays, signs in or gives somebody access, and when you are away the question goes after half an hour:
+  then you read what waited for your yes. “Stop” ends the one that you have just heard of, or all of
+  them when it was none, and says which. What it does or says by itself is only what you asked for
+  yourself, never what stands on a page, and whatever it looks for, you see it begin. It cannot begin at
+  a time of day, such as every morning at nine.
+- **A long request** has a bar at the top right of the screen: the step that it is at, and how many
+  there are. The list of all of them hangs from it for a moment at the start. Press the bar to see it
+  again, and once more to put it away. “Show me the list” and “close the list” do the same with your
+  voice, and the work goes on meanwhile. Or rest the pointer on the bar: Dardo stops while you look,
+  and goes on when you have taken the pointer away and it lies still.
 - **A written procedure**, “do what this page says”, gets a line for each of its steps, up to 40.
   Dardo reads it to its end first. It crosses a step off once the screen shows that it worked, and at
   the end you hear how many are done, and which are not and why. When it is broken off, by you or by a
@@ -150,7 +166,12 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
 - A picture of the screen can go to Claude as soon as you begin to talk, before your words are
   there, because Claude takes longer to read it than to read them. That is so after an order that
   was about the screen, while the screen keeps still. Mute the microphone, or turn Live off, and
-  none goes.
+  none goes that way.
+- While something goes on by itself that looks at your screen, such as “every 10 minutes, see whether
+  Ada has written”, a picture goes to Claude each time that the screen is another one, also with the
+  microphone muted and Live off. When you have named an app, it is a picture of the windows of that
+  app alone, behind yours or not, and of the whole screen for as long as that app shows none. Nothing
+  goes while the screen is as it was. Its icon stands in the menu bar for as long as it goes on.
 - What you told Dardo to remember goes with what you say.
 - Claude Code by itself adds the e-mail address of your account and the date to each
   conversation. Dardo never sees that address, and has no way to leave it out.
@@ -159,6 +180,9 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
 - When you ask for a tab and none has that name, your model gets the names of the tabs and windows
   that you have open, at most 40, to find the one you mean. For an app it gets the names of up to
   five that are called nearly so.
+- With **Show my Claude usage in the menu bar** on, your Claude Code asks Anthropic how much of
+  your plan is used: when you turn it on, and then at most every 15 minutes, or every 2 minutes
+  once nine tenths of it are used, while Dardo has nothing to do. No model is asked, and no word and no picture of yours goes with it.
 - If you picked another model, that one gets all this in place of Claude. The app names everybody
   who gets something, under **What is sent** in the settings.
 
@@ -184,7 +208,8 @@ They are under **Privacy** in the settings. What they keep never leaves your Mac
   how long that took. `dardo tried` finds in it what did not work. The folder `pictures` beside it
   has small pictures of the screen, for the history: one for each app, page or tab that Dardo went
   to, and at most six for an order. When Dardo typed something, or you spoke of a password, a key or a
-  code, the line has only the number of letters, and there is no picture. A password that you say
+  code, the line has only the number of letters, and there is no picture. The number of a card and
+  what goes with it are never in the line: "•••" stands there. A password that you say
   without calling it one is in it, unless it was typed into a password field. Turn the switch off, and
   the record is deleted, with its pictures.
 - **Record my voice, for 7 days.** This is there to find out what the speech model misheard. Each
@@ -195,13 +220,29 @@ They are under **Privacy** in the settings. What they keep never leaves your Mac
 
 ### What cannot be known
 
-A field that its app does not call a password field looks like any other.
+The fields for a password are black in the pictures and read by nobody, also while a page shows what is in
+them. So are those for the number, the date and the code of a card, and those for a code that was sent to
+you. That is so in the app in front, and in the windows that you see behind it. In the app in front, a page
+that has just opened with something in such a field can be read for up to half a second.
+
+**Behind the one in front it takes a moment**, because no picture waits for those windows. One that has
+just come up there can be read for about a second, and a page that scrolls or changes there by itself for
+some seconds. An app that is built with Electron, such as Slack or VS Code, says nothing of its fields
+before it was in front once. Share one app only when that matters.
+
+Apps that keep passwords, such as Passwords, 1Password and Bitwarden, are black wherever they stand, from
+the first picture on. So is the page where a browser keeps passwords and cards, behind the app in front
+after the same moment. Dardo opens them for you, and does not look into them.
+
+It knows a field by what its app or its page calls it. One that is called nothing of the kind looks like
+any other, and so does a number that stands in the text of a page.
 
 ### “Report this”
 
 “Report this” opens a page of GitHub that everybody can read once you send it. It says what was
 tried and what came of it, the app, its version and that of your macOS. What you asked for and what
-was typed is not in it, and names and addresses are left out.
+was typed is not in it, and names in quotes and addresses are left out. Dardo says in its own words
+what went wrong, and a name can stand there: read it before you send it.
 
 ## What waits for your yes
 

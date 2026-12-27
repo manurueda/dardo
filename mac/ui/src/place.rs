@@ -38,8 +38,17 @@ fn has(area: NSRect, point: NSPoint) -> bool {
 /// The middle of its lower edge, as the rest of the Mac counts: from the top
 /// of the first display.
 pub fn below(icon: NSRect, all: &[Display]) -> Option<Point> {
+    from_the_top(NSPoint::new(icon.mid().x, icon.min().y), all)
+}
+
+/// The same of the middle of all of it.
+pub fn middle(icon: NSRect, all: &[Display]) -> Option<Point> {
+    from_the_top(icon.mid(), all)
+}
+
+fn from_the_top(point: NSPoint, all: &[Display]) -> Option<Point> {
     let first = all.first()?.frame;
-    Some(Point::new(icon.mid().x, first.max().y - icon.min().y))
+    Some(Point::new(point.x, first.max().y - point.y))
 }
 
 impl Display {
@@ -154,7 +163,9 @@ mod tests {
         let on = |y: f64| below(rect(1200.0, y, 24.0, 24.0), &all);
         assert_eq!(on(1056.0), Some(Point::new(1212.0, 24.0)));
         assert_eq!(on(2496.0), Some(Point::new(1212.0, -1416.0)), "above the first one");
-        assert_eq!(below(rect(1200.0, 1056.0, 24.0, 24.0), &[]), None);
+        let icon = rect(1200.0, 1056.0, 24.0, 24.0);
+        assert_eq!(middle(icon, &all), Some(Point::new(1212.0, 12.0)));
+        assert_eq!([below(icon, &[]), middle(icon, &[])], [None; 2]);
     }
 
     #[test]

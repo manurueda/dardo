@@ -2,18 +2,22 @@
 
 use std::cell::Cell;
 use std::fmt::Display;
+use std::sync::LazyLock;
 use std::time::Duration;
 
 use dardo_lines::drawing::only_draws;
+use dardo_lines::repeating::Repeating;
 use dardo_lines::{self as lines, Button, Grammar, Point, Verb, all_said, is_verb, said, verb_of};
 use dardo_planner::{Ended, How, Obstacle, line_on};
 use dardo_text::text::prefix;
+use regex::Regex;
 use tokio::time::{Instant, sleep};
 
 use crate::desk::Note;
 use crate::eyes::{Act, DID_NOTHING, Eyes};
 use crate::plan::{End, is_number};
-use crate::targets::{ends, has_to_look};
+use crate::targets::{ends, has_to_look, place};
+use crate::theirs::Became;
 use crate::tools::{Tools, Turn};
 
 /// Of a command, when the model is told what came of it, in characters. It
@@ -44,12 +48,17 @@ pub enum Command {
     Wait(Duration),
     /// Exactly so long, for the user to look at what is there.
     Show(Duration),
+    /// Only the user can do `what`, `at` that place: pixels, `@"its words"` or `@t1`. `None`: it
+    /// is nowhere on the screen.
+    Theirs { at: Option<String>, what: String },
     /// A job that goes on beside the conversation.
     Delegate(String),
     /// The user has to do this, or no longer: it is on a list of their own.
     Task { what: String, on: bool },
     /// What is on it.
     Tasks,
+    /// Something goes on by itself from now on, or changes, or stops.
+    Repeat(Repeating),
     /// A word is one of the user's own from now on, or not any more.
     Learn { word: String, on: bool },
     /// The user wants this kept for good. `instead`: in place of the one that has
@@ -60,8 +69,9 @@ pub enum Command {
     /// The user says that for something longer from now on, or not any more.
     Shortcut { says: String, means: Option<String> },
     /// The user sees these parts of what they asked for, as a list. Without any, a
-    /// procedure that was broken off goes on.
-    Plan(Vec<String>),
+    /// procedure that was broken off goes on. `title`: what all of it is about. Empty: it does
+    /// not say.
+    Plan { title: String, steps: Vec<String> },
     /// That part ended so: the next one, when none is named.
     Ends(Option<String>, End),
     /// To several people, each with who gets it first. The user sees all of them, and says
@@ -124,8 +134,9 @@ impl Command {
                 let means = all.next();
                 Ok(Command::Shortcut { says, means })
             }
-            "plan" if rest.is_empty() => Ok(Command::Plan(vec![])),
-            "plan" if rest.starts_with('"') => parts(rest).map(Command::Plan),
+            "plan" if rest.is_empty() => Ok(untitled(vec![])),
+            "plan" if rest.starts_with('"') => parts(rest).map(untitled),
+            "plan" => titled(rest)?,
             "messages" if rest.starts_with('"') => parts(rest).map(Command::Messages),
             "paid" if rest.is_empty() => Ok(Command::Paid { why_not: None }),
             "not" if rest.starts_with("paid \"") => {
@@ -143,8 +154,17 @@ impl Command {
             // Without a number, all of the request did.
             "failed" => ends_with_why(rest, End::Failed)?,
             "stop" if rest.is_empty() => Ok(Command::Stop),
+            "theirs" => theirs(rest)?,
             "wait" => Ok(wait(line)),
             "show" => Ok(Command::Show(Duration::from_millis(rest.parse().ok()?))),
+            "every" | "repeat" => match Grammar::default().read(line)? {
+                Ok(dardo_lines::Command {
+                    verb: Verb::Repeat(line),
+                    ..
+                }) => Ok(Command::Repeat(line)),
+                Ok(_) => return None,
+                Err(rejected) => Err(rejected.reason),
+            },
             // "cancel the order" and "report it to them" are for the user.
             "cancel" | "report" if read(line).is_none() => return None,
             // So is "choose the one that you like". What is wrong with a way is for the grammar to say.
@@ -154,18 +174,54 @@ impl Command {
         })
     }
 
-    /// It does something on the screen, and does not only draw over it.
+    /// Something is done on the screen with it, and it does not only draw over that.
     pub fn acts(&self) -> bool {
-        matches!(self, Command::Act(line) if !only_draws(line))
+        match self {
+            Command::Act(line) => !only_draws(line),
+            command => command.is_theirs(),
+        }
     }
 
-    /// Where it clicks, drags or scrolls, when it says so in pixels.
+    /// The lines behind it need it. What is only written down for the user or about them helps none of those.
+    pub fn is_needed(&self) -> bool {
+        !matches!(
+            self,
+            Command::Remember { .. }
+                | Command::Forget(_)
+                | Command::Learn { .. }
+                | Command::Shortcut { .. }
+                | Command::Task { .. }
+        )
+    }
+
+    /// Only the user can do it.
+    pub fn is_theirs(&self) -> bool {
+        matches!(self, Command::Theirs { .. })
+    }
+
+    /// Where it is about, when it says so in pixels: where it clicks, drags or scrolls.
     pub fn points(&self) -> Vec<Point> {
         match self {
             Command::Act(line) => ends(line),
+            Command::Theirs { at: Some(at), .. } => ends(&place(at)),
             _ => vec![],
         }
     }
+}
+
+/// `214 498 "Tick the box"`. `None`: this is no such line.
+fn theirs(rest: &str) -> Option<Result<Command, String>> {
+    static LINE: LazyLock<Regex> = LazyLock::new(|| {
+        let place = r#"\d+[\s,]+\d+|@"[^"]+"|@'[^']+'|@t\d+"#;
+        Regex::new(&format!(r#"^({place})?[\s,]*(["'].*)?$"#)).expect("the pattern is valid")
+    });
+    let line = LINE.captures(rest)?;
+    let at = line.get(1).map(|at| at.as_str().to_owned());
+    Some(match said(line.get(2).map_or("", |what| what.as_str())) {
+        Ok(what) if what.is_empty() => Err(NEEDS_TEXT.into()),
+        Ok(what) => Ok(Command::Theirs { at, what }),
+        Err(why) => Err(why.to_owned()),
+    })
 }
 
 /// `"part" "part"`
@@ -175,6 +231,29 @@ fn parts(rest: &str) -> Result<Vec<String>, String> {
         true => Err(NEEDS_TEXT.into()),
         false => Ok(parts),
     }
+}
+
+/// A list that does not say what it is about.
+fn untitled(steps: Vec<String>) -> Command {
+    Command::Plan {
+        title: String::new(),
+        steps,
+    }
+}
+
+/// `about "title" "part" "part"`. `None`: this is no such line.
+fn titled(rest: &str) -> Option<Result<Command, String>> {
+    let texts = rest.strip_prefix("about")?.trim_start();
+    if !texts.starts_with('"') {
+        return None;
+    }
+    let mut texts = all_said(texts).into_iter();
+    let title = texts.next().unwrap_or_default();
+    let steps: Vec<String> = texts.collect();
+    Some(match steps.iter().all(|step| step.trim().is_empty()) {
+        true => Err(NEEDS_TEXT.into()),
+        false => Ok(Command::Plan { title, steps }),
+    })
 }
 
 /// The part of the list that a line is about, and what the line says of it: `12
@@ -336,6 +415,7 @@ impl<'a> Doer<'a> {
                 self.gives_time.set(false);
                 Ok("ok".into())
             }
+            Command::Theirs { at, what } => return self.leaves_to_them(line, at.as_deref(), what).await,
             Command::Delegate(job) => {
                 // That takes it.
                 self.turn = None;
@@ -344,6 +424,7 @@ impl<'a> Doer<'a> {
             }
             Command::Task { what, on } => self.tools.task(what, *on),
             Command::Tasks => self.tools.tasks(),
+            Command::Repeat(line) => self.tools.repeat(line.clone()),
             Command::Learn { word, on } => self.tools.learn(word, *on).map(|()| "ok".into()),
             Command::Remember { what, instead } => self.tools.remember(what, instead.as_deref()),
             Command::Forget(what) => {
@@ -354,12 +435,12 @@ impl<'a> Doer<'a> {
                 self.tools.forget(what.as_deref()).await
             }
             Command::Shortcut { says, means } => self.tools.shortcut(says, means.as_deref()).map(|()| "ok".into()),
-            Command::Plan(steps) => {
+            Command::Plan { title, steps } => {
                 if self.tools.has_unsent() {
                     // As for messages.
                     self.turn = None;
                 }
-                match self.tools.plan(steps).await {
+                match self.tools.plan(title, steps).await {
                     Ok(told) => return self.did_to_the_list(line, "plan", told),
                     Err(why) => Err(why),
                 }
@@ -412,12 +493,39 @@ impl<'a> Doer<'a> {
         told.map_or_else(Outcome::quiet, |told| Outcome::new(short, true, told))
     }
 
-    async fn act(&mut self, line: &str) -> Outcome {
+    /// It has it already after the first command that needs it.
+    fn takes_the_turn(&mut self) -> Result<(), String> {
         if self.turn.is_none() {
-            self.turn = match self.tools.take_turn() {
-                Ok(turn) => Some(turn),
-                Err(why) => return self.refused(line, why),
-            };
+            self.turn = Some(self.tools.take_turn()?);
+        }
+        Ok(())
+    }
+
+    /// Nothing else acts until they have done `what`, or do not want to.
+    async fn leaves_to_them(&mut self, line: &str, at: Option<&str>, what: &str) -> Outcome {
+        if let Err(why) = self.takes_the_turn() {
+            return self.refused(line, why);
+        }
+        // What changes from now on is what they do.
+        self.looks().await;
+        let began = self.eyes.at(Instant::now());
+        let turn = self.turn.as_ref().expect("it was taken");
+        let became = turn.leaves_to_them(self.eyes, at, what).await;
+        self.acted = Some(began.into());
+        match became {
+            Ok(became @ (Became::Done | Became::Changed)) => {
+                self.tools.note(Note::Did(line));
+                // Nothing else of the reply runs before somebody has looked what it is.
+                Outcome::new(line, became == Became::Done, became)
+            }
+            Ok(became) => self.refused(line, became),
+            Err(why) => self.refused(line, why),
+        }
+    }
+
+    async fn act(&mut self, line: &str) -> Outcome {
+        if let Err(why) = self.takes_the_turn() {
+            return self.refused(line, why);
         }
         // It may be what the command before this one brings: something else
         // of that name could be there until then, and a menu still moves.
@@ -426,6 +534,7 @@ impl<'a> Doer<'a> {
         }
         let turn = self.turn.as_ref().expect("it was taken");
         let is_in_a_terminal = self.tools.is_in_a_terminal();
+        let was_paying = self.tools.is_paying();
         let ended = turn.act(line).await;
         // The app says when it did something.
         let done = ended.as_ref().ok().and_then(|ended| Some((ended, ended.posted?)));
@@ -454,7 +563,8 @@ impl<'a> Doer<'a> {
                 ..Outcome::new(line, false, why)
             },
         };
-        if self.tools.is_paying() {
+        // The lines behind it pay nothing.
+        if !was_paying && self.tools.is_paying() {
             outcome.told += &format!(" {SAY_IF_IT_IS_PAID}");
         }
         outcome
@@ -469,6 +579,8 @@ mod tests {
     use tokio::sync::mpsc::unbounded_channel;
     use tokio::task::LocalSet;
 
+    use dardo_lines::repeating::Change;
+
     use super::*;
     use crate::desk::Desk;
     use crate::testing::{World, button};
@@ -482,6 +594,14 @@ mod tests {
     fn a_command_is_in_small_letters_and_words_are_not() {
         let learn = |word: &str, on| Command::Learn { word: word.into(), on };
         let ends = |which: Option<&str>, end| Command::Ends(which.map(str::to_owned), end);
+        let theirs = |at: Option<&str>, what: &str| Command::Theirs {
+            at: at.map(str::to_owned),
+            what: what.into(),
+        };
+        let plan = |title: &str, steps: &[&str]| Command::Plan {
+            title: title.into(),
+            steps: steps.iter().map(|&step| step.into()).collect(),
+        };
         for (line, command) in [
             ("click 640 212", Command::Act("click 640 212".into())),
             ("- `click 640 212`", Command::Act("click 640 212`".into())),
@@ -493,6 +613,19 @@ mod tests {
             ("wait 800", Command::Wait(Duration::from_millis(800))),
             ("wait a bit", Command::Act("wait a bit".into())),
             ("show 3000", Command::Show(Duration::from_secs(3))),
+            (
+                "theirs 214 498 \"Tick the box «I'm not a robot»\"",
+                theirs(Some("214 498"), "Tick the box «I'm not a robot»"),
+            ),
+            (
+                "theirs @\"I'm not a robot\" \"Tick the box\"",
+                theirs(Some("@\"I'm not a robot\""), "Tick the box"),
+            ),
+            ("`theirs @t1, 'Tick it'`", theirs(Some("@t1"), "Tick it")),
+            (
+                "theirs \"Say yes on your phone\"",
+                theirs(None, "Say yes on your phone"),
+            ),
             ("delegate \"tidy \\\"up\\\"\"", Command::Delegate("tidy \"up\"".into())),
             (
                 "task \"buy milk\"",
@@ -509,6 +642,13 @@ mod tests {
                 },
             ),
             ("`tasks`", Command::Tasks),
+            (
+                "repeat r_1 stop",
+                Command::Repeat(Repeating::Changes {
+                    id: "r_1".into(),
+                    to: Change::Stop,
+                }),
+            ),
             ("learn \"Ada Byron\"", learn("Ada Byron", true)),
             ("unlearn \"STAGE\"", learn("STAGE", false)),
             (
@@ -541,11 +681,13 @@ mod tests {
                     means: None,
                 },
             ),
+            ("plan \"Find it\" \"Send it\"", plan("", &["Find it", "Send it"])),
+            ("plan", plan("", &[])),
             (
-                "plan \"Find it\" \"Send it\"",
-                Command::Plan(vec!["Find it".into(), "Send it".into()]),
+                "plan about \"Closing the shop\" \"1. Lock the back door\"",
+                plan("Closing the shop", &["1. Lock the back door"]),
             ),
-            ("plan", Command::Plan(vec![])),
+            ("plan \"about\" \"b\"", plan("", &["about", "b"])),
             (
                 "messages \"Nora: her post\" \"Theo: his photo\"",
                 Command::Messages(vec!["Nora: her post".into(), "Theo: his photo".into()]),
@@ -585,6 +727,8 @@ mod tests {
             "cancel the order first",
             "choose the one that you like",
             "plan the trip with her",
+            "plan about the trip",
+            "plan about",
             "messages are in the other tab",
             "shortcut keys are in the menu",
             "remember to water the plants",
@@ -595,6 +739,8 @@ mod tests {
             "skip the intro",
             "failed to open it",
             "show me the way",
+            "theirs is the blue one",
+            "theirs 7 boxes",
             "paid the invoice",
             "not paid yet",
             "not the one that they paid",
@@ -611,8 +757,13 @@ mod tests {
             ("forget \"\"", "it needs text in quotes"),
             ("skip 12", "it needs text in quotes"),
             ("plan \"Find it", "it needs text in quotes"),
+            ("plan about \"x\"", "it needs text in quotes"),
+            ("plan about \"x\" \"\"", "it needs text in quotes"),
+            ("plan about \"x\" \"Find it", "it needs text in quotes"),
             ("messages \"Nora: her post", "it needs text in quotes"),
             ("not paid \"\"", "it needs text in quotes"),
+            ("theirs 214 498", "it needs text in quotes"),
+            ("theirs 214 498 \"Tick the", "unterminated quoted string"),
             ("delegate \"tidy the", "unterminated quoted string"),
         ] {
             assert_eq!(Command::read(line), Some(Err(why.into())), "{line}");
@@ -628,6 +779,9 @@ mod tests {
             ("type \"12 34\"", &[]),
             ("click @\"Apply\"", &[]),
             ("circle 1 2 3", &[]),
+            ("theirs 214 498 \"Tick 1 2\"", &[(214, 498)]),
+            ("theirs @\"I'm not a robot\" \"Tick it\"", &[]),
+            ("theirs \"Say yes on your phone\"", &[]),
             ("tasks", &[]),
         ] {
             assert_eq!(read(line).points(), points, "{line}");
@@ -698,12 +852,14 @@ mod tests {
     async fn the_line_that_pays_asks_what_came_of_it() {
         let world = World::new();
         world.desk.pays.set(true);
-        let came = outcomes(&world, &["click 1 2", "paid", "not paid \"The card was declined\""]).await;
+        let lines = ["click 1 2", "click 3 4", "paid", "not paid \"The card was declined\""];
+        let came = outcomes(&world, &lines).await;
         let note = format!("click 1 2 (ok) {SAY_IF_IT_IS_PAID}");
         assert_eq!(
             told(&came),
             [
                 (true, &*note),
+                (true, "click 3 4 (ok)"),
                 (true, "paid (ok)"),
                 (true, "not paid \"The card was declined\" (ok)")
             ]

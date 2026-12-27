@@ -4,9 +4,9 @@
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/logo-dark.webp"><img src="../../assets/readme/it/logo-light.webp" alt="Dardo" width="256"></picture></p>
 
-<h1 align="center">Come comandare il Mac<br>con tutte e due le mani attorno al cappuccino</h1>
+<h1 align="center">Alternativa gratuita a Skydive,<br>completamente open source, scritta in Rust</h1>
 
-<p align="center">Di’ al Mac che cosa deve fare. Lui guarda lo schermo, clicca, scrive e controlla se ha funzionato.</p>
+<p align="center">Dardo è un agente per il tuo computer, e lo comandi parlando.</p>
 
 <p align="center">
   <a href="../../docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-4%2C400%2B%20passing-2ea44f" alt="Oltre 4.400 test, tutti superati"></a>
@@ -16,19 +16,12 @@
   <a href="#install"><img src="https://img.shields.io/badge/notarized-by%20Apple-555" alt="Autenticato da Apple"></a>
   <a href="../../ARCHITECTURE.md"><img src="https://img.shields.io/badge/written%20in-Rust-555" alt="Scritto in Rust"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/manurueda/dardo?label=licence&color=555" alt="Licenza MIT"></a>
+  <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/list-dark.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="../../assets/list-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/list-dark.webp">
-    <img src="../../assets/list-light.webp" alt="Dardo fa quattro cose chieste tutte d’un fiato. Stanno in una lista in alto a destra sullo schermo, e quelle già fatte sono barrate" width="830">
-  </picture>
-  <br><sub>Questo è un disegno. Il filmato, in un’unica ripresa e con un orologio, verrà dopo.</sub>
-</p>
+https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
-Dardo è un agente open source per il tuo computer, e lo comandi parlando. Ti sente con un modello di riconoscimento vocale, sul tuo Mac, e pensa con l’abbonamento a Claude o a ChatGPT che hai già, o con un modello tuo.
+Dardo ti sente con un modello di riconoscimento vocale, sul tuo Mac, e pensa con l’abbonamento a Claude o a ChatGPT che hai già, o con un modello tuo.
 
 Dardo è nato da [Freefall, di Walid Boulanouar](https://github.com/walidboulanouar/freefall), e ne è una riscrittura indipendente in Rust: un solo programma da 44 MB al posto di un’app in Swift con accanto un programma in Python. [Che cosa cambia](../../DIFFERENCES.md) (in inglese).
 
@@ -50,6 +43,8 @@ Dardo è nato da [Freefall, di Walid Boulanouar](https://github.com/walidboulano
 <tr><td>«Mostrami dov’è l’orologio»</td><td>Te lo indica, senza cliccare su nulla</td></tr>
 <tr><td rowspan="2">📋 <b>Lavori lunghi</b></td><td>«Trova un treno, mettilo nel mio calendario e avvisa Marta»</td><td>Fa le cose una dopo l’altra, e le spunta da una lista</td></tr>
 <tr><td>«Fai quello che dice questa pagina»</td><td>Legge prima tutti i passi, e spunta ognuno quando ha visto che ha funzionato</td></tr>
+<tr><td rowspan="2">🔁 <b>Ripetere</b></td><td>«Ogni 10 minuti guarda se Ana ha scritto»</td><td>Guarda da solo, e ti avvisa appena ha scritto</td></tr>
+<tr><td>«Ogni ora dimmi di alzarmi»</td><td>Te lo dice in alto sullo schermo, finché non gli dici di smettere</td></tr>
 <tr><td rowspan="2">📌 <b>Ricordare</b></td><td>«Metti il latte nella mia lista»</td><td>Lo annota. La tua lista resta in piccolo in un angolo dello schermo</td></tr>
 <tr><td>«Ricordati che uso Safari»</td><td>Da lì in poi ne tiene conto</td></tr>
 <tr><td>💳 <b>Pagare</b></td><td>«Paga la bolletta dell’acqua»</td><td>Ci va, ti dice quanto costa e aspetta il tuo «sì, paga»</td></tr>
@@ -69,13 +64,13 @@ Ecco che cosa ti porti a casa.
 
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/list-dark.webp"><img src="../../assets/readme/it/list-light.webp" alt="Chiedigli tre cose. Le fa tutte e tre." width="830"></picture>
+<picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../../assets/readme/it/list-dark.webp"><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/it/list-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/list-dark-moves.webp"><img src="../../assets/readme/it/list-light-moves.webp" alt="Chiedigli tre cose. Le fa tutte e tre." width="830"></picture>
 
-Compaiono in una lista e vengono spuntate una a una. Chiedigliene un’altra mentre lavora, e si aggiunge alle altre. Se lo fermi, di’ «continua», e riprende da dove era rimasto.
+Una barra in alto sullo schermo dice a quale è arrivato, e con un clic si vede tutta la lista. Chiedigliene un’altra mentre lavora, e si aggiunge alle altre. Se lo fermi, di’ «continua», e riprende da dove era rimasto.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/write-dark.webp"><img src="../../assets/readme/it/write-light.webp" alt="Tu parli. Lui scrive." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/mouse-dark.webp"><img src="../../assets/readme/it/mouse-light.webp" alt="Lui lavora. Il mouse resta tuo." width="410"></picture>
 
-In qualsiasi app, dove hai il cursore. Poi di’ «invialo».<br>Attiva **Work behind my windows** (lavora dietro le mie finestre) e vai avanti con quello che stavi facendo.
+In qualsiasi app, dove hai il cursore. Poi di’ «invialo».<br>Attiva **Lavora dietro le mie finestre** e vai avanti con quello che stavi facendo.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/cancel-dark.webp"><img src="../../assets/readme/it/cancel-light.webp" alt="Tre secondi per cambiare idea." width="830"></picture>
 
@@ -83,7 +78,7 @@ Prima di inviare, eliminare o chiudere qualcosa che non gli avevi chiesto, te lo
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/pay-dark.webp"><img src="../../assets/readme/it/pay-light.webp" alt="Non spende un centesimo di cui non hai parlato." width="830"></picture>
 
-Ti dice quanto costa e a chi vanno i soldi, e aspetta. Paga solo se dici «sì, paga», perché un «sì» da solo potrebbe essere per qualcun altro nella stanza. Una domanda di troppo? Attiva **Pay** (paga) nelle impostazioni, e l’acquisto che gli hai chiesto parte dopo tre secondi. Se non sa se un pagamento è andato a buon fine, chiede prima di pagare di nuovo.
+Ti dice quanto costa e a chi vanno i soldi, e aspetta. Paga solo se dici «sì, paga», perché un «sì» da solo potrebbe essere per qualcun altro nella stanza. Una domanda di troppo? Attiva **Paga** nelle impostazioni, e l’acquisto che gli hai chiesto parte dopo tre secondi. Se non sa se un pagamento è andato a buon fine, chiede prima di pagare di nuovo.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/word-dark.webp"><img src="../../assets/readme/it/word-light.webp" alt="Basta una parola." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/where-dark.webp"><img src="../../assets/readme/it/where-light.webp" alt="Non lo trovi? Te lo indica." width="410"></picture>
 
@@ -91,7 +86,7 @@ Di’ «quando dico posta, apri la mia posta». Da lì in poi basta «posta». U
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/home-dark.webp"><img src="../../assets/readme/it/home-light.webp" alt="La tua voce resta sul tuo Mac." width="830"></picture>
 
-Un modello sul tuo Mac la trasforma in testo. A Claude arrivano le parole, e un’immagine dello schermo quando gli serve. In quell’immagine i campi delle password sono neri.
+Un modello sul tuo Mac la trasforma in testo. A Claude arrivano le parole, e un’immagine dello schermo quando gli serve. In quell’immagine, i campi per password, carte e codici sono neri nell’app in primo piano.
 
 ### Il resto sta in un piccolo pannello
 
@@ -101,7 +96,7 @@ Clicca sulla freccia nella barra dei menu. Vedi le ultime cose che gli hai chies
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/window-dark.webp"><img src="../../assets/readme/it/window-light.webp" alt="La sua finestra, aperta su quello che puoi dirgli: a sinistra un elenco di pagine, a destra le frasi, con quello che fa ognuna e un pulsante per provarla" width="830"></picture>
 
-Questa finestra si apre con **Settings** (impostazioni), nel pannello. Ci trovi quello che puoi dirgli, spesso con un pulsante per provare. Ci sono anche le tue parole, le tue scorciatoie, le novità di ogni versione e tutto quello che hai chiesto, passo per passo.
+Questa finestra si apre con **Impostazioni**, nel pannello. Ci trovi quello che puoi dirgli, spesso con un pulsante per provare. Ci sono anche le tue parole, le tue scorciatoie, le novità di ogni versione e tutto quello che hai chiesto, passo per passo.
 
 </div>
 
@@ -160,7 +155,7 @@ Le barre grigie sono il codice Python di Freefall da cui è nato Dardo, con lo s
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/jobs-dark.webp"><img src="../../assets/readme/it/jobs-light.webp" alt="Quanto durano dei lavori interi, dall’ultima parola fino a quando Dardo dice che è fatto. Scorri giù: 0,4 secondi. Di’ ad Ana che tardo dieci minuti: 1,5. Dove cambio il mio indirizzo qui: 1,5. Metti nel carrello il più economico che arriva domani: 1,7. Risolvi questo sudoku: 9,3. Metti nel mio calendario la riunione di cui parla Laura: 11,5. Compra il decaffeinato più economico, un pacchetto, e paga: 12,1. Scrivi ai quattro creator di questa pagina che parlano di IA: 14,6" width="830"></picture></p>
 
-Dalla tua ultima parola fino a quando dice che è fatto. Ha pagato come fa quando **Pay** è attivo: i tre secondi in cui puoi ancora dire «annulla» sono compresi. Lo sono anche quattro messaggi, ognuno su quello che aveva pubblicato quella persona. A parlare è stata la voce di un computer, in inglese e su pagine nostre, quindi nessuno ha ricevuto messaggi e nulla è stato pagato.
+Dalla tua ultima parola fino a quando dice che è fatto. Ha pagato come fa quando **Paga** è attivo: i tre secondi in cui puoi ancora dire «annulla» sono compresi. Lo sono anche quattro messaggi, ognuno su quello che aveva pubblicato quella persona. A parlare è stata la voce di un computer, in inglese e su pagine nostre, quindi nessuno ha ricevuto messaggi e nulla è stato pagato.
 
 ### E accanto a un altro?
 
@@ -183,10 +178,10 @@ Tutti e due hanno ricevuto i comandi per iscritto, in inglese, quindi il tempo p
 ## Che cosa fare adesso
 
 1. [Scarica Dardo](https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip) e trascinalo in Applicazioni.
-2. Aprilo e clicca su **Allow** (consenti). macOS ti chiede se Dardo può sentirti, cliccare e scrivere al posto tuo, e vedere il tuo schermo.
+2. Aprilo e clicca su **Consenti**. macOS ti chiede se Dardo può sentirti, cliccare e scrivere al posto tuo, e vedere il tuo schermo.
 3. Aspetta che arrivino le sue orecchie, un modello vocale da 481 MB. Poi di’ «apri Note».
 
-Se non ti piace, clicca su **Quit** (esci) nel pannello e trascina Dardo nel Cestino. [Una riga nel Terminale](#remove-it) elimina il resto.
+Se non ti piace, clicca su **Esci** nel pannello e trascina Dardo nel Cestino. [Una riga nel Terminale](#remove-it) elimina il resto.
 
 Manu
 
@@ -266,8 +261,8 @@ When it is ready, the user says "open Notes", and Notes opens.
 
 ### Come si rimuove
 
-1. Se nelle sue impostazioni hai attivato **Open at login** (apri al login), disattivalo.
-2. Clicca su **Quit** nel pannello, e trascina Dardo da Applicazioni nel Cestino.
+1. Se nelle sue impostazioni hai attivato **Apri al login**, disattivalo.
+2. Clicca su **Esci** nel pannello, e trascina Dardo da Applicazioni nel Cestino.
 3. macOS ha ancora il suo nome in Impostazioni di Sistema > Privacy e sicurezza, nelle liste per il microfono, per cliccare e scrivere, e per lo schermo. Toglilo da lì, o disattivalo.
 4. Con la riga qui sotto, elimina quello che ha conservato. Nella prima cartella ci sono le sue impostazioni, la sua memoria e il modello vocale, nella seconda il registro, se ne tenevi uno, e nella terza quello che hai scritto in `config.toml`.
 
@@ -325,17 +320,17 @@ Tra i modelli aperti di Ollama, Dardo preferisce `qwen3-vl:4b-instruct`. Nessuno
 
 **È meglio di Claude Code quando usa lui il computer?** Dardo è fatto per parlarci, e clicca e scrive anche nei browser e nei terminali. Per i file e il codice è meglio Claude Code. Nessuno li ha cronometrati uno contro l’altro.
 
-**Posso scrivergli?** Nell’app no. In Claude Code sì: attiva **Let other programs use Dardo** (lascia che altri programmi usino Dardo) nelle impostazioni, e poi scrivi «chiedi a Dardo di aprire il budget e di dirmi il totale».
+**Posso scrivergli?** Nell’app no. In Claude Code sì: attiva **Permetti ad altri programmi di usare Dardo** nelle impostazioni, e poi scrivi «chiedi a Dardo di aprire il budget e di dirmi il totale».
 
 **Devo tenere premuto un tasto mentre parlo?** Con Claude no: ascolta finché non gli spegni il microfono.
 
 **Ascolta tutti quelli che sono nella stanza?** Sì. Non distingue la tua voce da un’altra. Spegnigli il microfono quando parlano altri: premi Ctrl due volte. Finisce quello che sta facendo, e se torni entro mezz’ora sa ancora di che cosa stavate parlando.
 
-**Quali lingue capisce?** Quattordici: italiano, inglese, spagnolo, francese, tedesco, portoghese, olandese, polacco, greco, arabo, vietnamita, cinese, giapponese e coreano. I comandi brevi, «sì», «no» e «stop» non hanno bisogno di Claude in nessuna. Io gli parlo in inglese e in spagnolo tutto il giorno. Nelle altre dodici, italiano compreso, ha sentito solo [le voci di un computer](../../BENCHMARKS.md#short-orders-in-other-languages) (pagina in inglese), quindi dimmi come se la cava con la tua. Le sue finestre sono in inglese o in spagnolo: in inglese su un Mac in italiano, a meno che tu non scelga l’altro nelle impostazioni.
+**Quali lingue capisce?** Quattordici: italiano, inglese, spagnolo, francese, tedesco, portoghese, olandese, polacco, greco, arabo, vietnamita, cinese, giapponese e coreano. I comandi brevi, «sì», «no» e «stop» non hanno bisogno di Claude in nessuna. Io gli parlo in inglese e in spagnolo tutto il giorno. Nelle altre dodici, italiano compreso, ha sentito solo [le voci di un computer](../../BENCHMARKS.md#short-orders-in-other-languages) (pagina in inglese), quindi dimmi come se la cava con la tua. Le sue finestre sono in 50 lingue: in quella del tuo Mac, o in quella che scegli nelle impostazioni.
 
 **Si ricorda di me?** Di quello che gli dici di ricordare: «ricordati che il mio terminale è Ghostty». «Che cosa ricordi di me?» ti dice tutto, e «dimentica tutto» lo cancella. Sta in un file sul tuo Mac, e Claude lo legge insieme a quello che dici. Non autorizza niente: per pagare aspetta sempre te.
 
-**Perché una seconda freccia segue il mio puntatore?** È Dardo. La sua luce mostra se ti sente. Per nasconderla finché non ha qualcosa da dire, disattiva **Show the arrow beside my mouse** (mostra la freccia accanto al mio mouse) nelle impostazioni.
+**Perché una seconda freccia segue il mio puntatore?** È Dardo. La sua luce mostra se ti sente. Per nasconderla finché non ha qualcosa da dire, disattiva **Mostra la freccia accanto al mio mouse** nelle impostazioni.
 
 **Ce n’è uno per Windows o Linux?** C’è una prima versione di prova per tutti e due, in un terminale: tu scrivi, e la voce non c’è ancora. Nessuno ci ha ancora raccontato come va sul proprio computer. [Potresti cominciare tu](../../docs/preview.md) (in inglese).
 
@@ -349,7 +344,7 @@ Dardo parla con questi tre, e con nessun altro:
 - **GitHub**, una volta all’ora e quando apri il pannello di Dardo: per sapere se c’è una versione più nuova.
 - **Hugging Face**, una volta: per il modello vocale.
 
-La tua voce resta sul tuo Mac. Non ci sono statistiche. I campi delle password sono neri nelle immagini, e non vengono mai letti. [La guida di riferimento](../../docs/REFERENCE.md#privacy-in-detail) (in inglese) dice tutto.
+La tua voce resta sul tuo Mac. Non ci sono statistiche. Nell’app in primo piano, i campi per password, carte e codici sono neri nelle immagini, e non vengono mai letti. [La guida di riferimento](../../docs/REFERENCE.md#privacy-in-detail) (in inglese) dice tutto.
 
 <a id="safety"></a>
 
@@ -360,8 +355,9 @@ Un testo sullo schermo può ingannare un agente che lo legge. Non lasciare Dardo
 - Quello che gli chiedi lo fa, senza chiederti conferma.
 - Quello che non hai nominato lo annuncia, e aspetta tre secondi. Di’ «annulla», clicca su quella parola o premi Esc.
 - **I soldi** aspettano il tuo «sì, paga», tutto il tempo che ti serve per trovare la carta.
-- **I messaggi a tre persone o più** aspettano il tuo sì, uno solo per tutti.
-- Tre interruttori dicono che cosa può fare senza chiedere: **Send messages** (invia messaggi) è attivo, **Pay** e **Type passwords** (scrivi password) no.
+- **I messaggi a tre persone o più** aspettano il tuo sì, uno solo per tutti, a meno che tu non abbia fatto il nome di ognuna. «A Theo no» vale in qualsiasi momento.
+- **«Non sono un robot»** lo spunti tu. Dardo ti mostra la casella, ti aspetta e poi va avanti.
+- Tre interruttori dicono che cosa può fare senza chiedere: **Invia messaggi** è attivo, **Paga** e **Scrive le password** no.
 - Si ferma quando tocchi il mouse o la tastiera, a meno che non lavori dietro le tue finestre.
 - Alla fine guarda di nuovo lo schermo. Se non vede che ha funzionato, lo dice.
 - Non blocca mai il Mac, non chiude mai la tua sessione e non forza mai un’app a chiudersi.
