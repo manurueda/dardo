@@ -11,9 +11,11 @@ use std::time::{Duration, UNIX_EPOCH};
 
 use dardo_data::{By, KeptRepeats, Moment};
 use dardo_gate::AskedFor;
-use dardo_kernel::Frame;
-use dardo_kernel::decider::{self, NOT_SHOWN, NOTHING_TO_SEE, Observation, SHOWN, is_so, is_so_again};
+use dardo_kernel::decider::{
+    self, Answer, DecideError, NOT_SHOWN, NOTHING_TO_SEE, Observation, SHOWN, is_so, is_so_again,
+};
 use dardo_kernel::job::unless;
+use dardo_kernel::{Frame, egress};
 use dardo_lines::repeating::{ALL, Change, Every, Repeating};
 use dardo_protocol::brain::{RepeatChange, RepeatFound, RepeatKind};
 use dardo_protocol::{Label, Origin, ev};
@@ -38,6 +40,8 @@ const NAP: Duration = Duration::from_secs(20);
 const SLEPT: f64 = 60.0;
 /// So long it waits for an answer to a picture.
 const ANSWER: Duration = Duration::from_secs(60);
+/// A model on this computer may have to come back into its memory for that.
+const ANSWER_HERE: Duration = Duration::from_secs(300);
 /// A model that has second thoughts writes the better line in the same answer: so many seconds later at most.
 const SECOND_THOUGHTS: f64 = 30.0;
 /// The rest is for the model.
@@ -299,10 +303,24 @@ impl Turns<'_> {
 
     /// What goes on for them comes first. A look takes nothing out of their hands.
     fn is_in_the_way(&self, one: &Repeat) -> bool {
-        let place = self.place;
-        let can_see = place.config.online.is() && place.screen.is_seen();
+        let can_see = self.is_reached(one) && self.place.screen.is_seen();
         let does = one.wish.kind == RepeatKind::Does;
         !can_see || does && self.are_at_something() || (self.is_at_work)()
+    }
+
+    /// Whoever has a part in its turn. For a model on this computer that takes no internet.
+    fn is_reached(&self, one: &Repeat) -> bool {
+        let config = &self.place.config;
+        let does_here = || egress::is_local(egress::Job::Planner, &config.provider, config);
+        let looks_here = || {
+            self.planning
+                .looker()
+                .ok()
+                .flatten()
+                .is_some_and(|looker| looker.is_here)
+        };
+        let (does, looks) = (one.wish.kind == RepeatKind::Does, one.wish.is.is_some());
+        config.online.is() || (!does || does_here()) && (!looks || looks_here())
     }
 
     /// They type, click or talk.
@@ -364,6 +382,11 @@ impl Turns<'_> {
         let texts = &self.place.texts().repeats;
         match (why, &one.wish.is) {
             (Over::InVain, _) => self.tells(one, &texts.in_vain(&one.wish.what), false),
+            // The card has room for a line, and why is more than that.
+            (Over::Never(why), _) => {
+                self.tells(one, &texts.in_vain(&one.wish.what), false);
+                self.place.client.says(&why);
+            }
             (Over::Enough, Some(is)) if !one.wish.always => self.tells(one, &texts.not_so(is), false),
             _ => {}
         }
@@ -455,8 +478,9 @@ impl Turns<'_> {
         {
             return Turned::NotYet(None);
         }
-        let Some(look) = self.asks(one, is, heard.as_ref(), &picture).await else {
-            return Turned::Nothing;
+        let look = match self.asks(one, is, heard.as_ref(), &picture).await {
+            Ok(look) => look,
+            Err(came) => return came,
         };
         let heard = match look {
             Look::IsSo => Some(picture.clone()),
@@ -495,10 +519,16 @@ impl Turns<'_> {
         screen.ring.newest().filter(|frame| screen.hold.trusts(frame))
     }
 
-    /// `before`: the picture of the look before, when they have heard by then that it was so. `None`: nobody answered, or
-    /// nobody can see.
-    async fn asks(&self, one: &Repeat, is: &str, before: Option<&Rc<Frame>>, picture: &Rc<Frame>) -> Option<Look> {
-        let judge = self.planning.looker().ok()??;
+    /// `before`: the picture of the look before, when they have heard by then that it was so. An error is what comes of
+    /// the turn: nobody answered, or nobody can see.
+    async fn asks(
+        &self,
+        one: &Repeat,
+        is: &str,
+        before: Option<&Rc<Frame>>,
+        picture: &Rc<Frame>,
+    ) -> Result<Look, Turned> {
+        let looker = self.planning.looker().ok().flatten().ok_or(Turned::Nothing)?;
         let question = if before.is_some() { is_so_again() } else { is_so() };
         let images: Vec<Rc<Frame>> = before.into_iter().chain([picture]).cloned().collect();
         let state = Map::from_iter([
@@ -510,12 +540,18 @@ impl Turns<'_> {
             images: &images,
             state: Some(&state),
         };
-        let answers = timeout(ANSWER, judge.decide(&[question], about)).await.ok()?.ok()?;
-        match answers.first()?.choice()? {
-            SHOWN => Some(Look::IsSo),
-            NOT_SHOWN => Some(Look::IsNot),
-            NOTHING_TO_SEE => Some(Look::Elsewhere),
-            _ => None,
+        let limit = if looker.is_here { ANSWER_HERE } else { ANSWER };
+        let answers = match timeout(limit, looker.judge.decide(&[question], about)).await {
+            Ok(Ok(answers)) => answers,
+            // Only they can take another model.
+            Ok(Err(DecideError::Blind(trouble))) => return Err(Turned::Never(trouble.told(self.place.texts()))),
+            Ok(Err(_)) | Err(_) => return Err(Turned::Nothing),
+        };
+        match answers.first().and_then(Answer::choice) {
+            Some(SHOWN) => Ok(Look::IsSo),
+            Some(NOT_SHOWN) => Ok(Look::IsNot),
+            Some(NOTHING_TO_SEE) => Ok(Look::Elsewhere),
+            _ => Err(Turned::Nothing),
         }
     }
 }

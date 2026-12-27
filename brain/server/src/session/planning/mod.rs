@@ -54,6 +54,13 @@ pub struct Started {
     pub work: JoinHandle<()>,
 }
 
+/// Whoever can say what a picture shows.
+pub struct Looker {
+    pub judge: Rc<dyn Decider>,
+    /// On this computer, so it needs no internet, and maybe more time.
+    pub is_here: bool,
+}
+
 /// What everybody needs who does a task: which it is, what it is for, and the
 /// turn that is taken for it.
 struct AtWork {
@@ -330,13 +337,16 @@ impl Planning {
         Ok(Way::Planned(spec, minds))
     }
 
-    /// Whoever can say what a picture shows. `None`: nobody here sees one.
-    pub fn looker(&self) -> Judge {
-        let place = &self.place;
-        match place.decider()?.filter(|decider| !decider.text_only()) {
-            Some(decider) => Ok(Some(decider)),
-            None => place.services.decider(&format!("structured:{}", place.config.provider)),
-        }
+    /// The decider, or whoever thinks where that sees no picture. `None`: nobody here sees one.
+    pub fn looker(&self) -> Result<Option<Looker>, String> {
+        let (place, config) = (&self.place, &self.place.config);
+        let thinks = format!("structured:{}", config.provider);
+        let (spec, judge) = match place.decider()?.filter(|decider| !decider.text_only()) {
+            Some(decider) => (&config.decider, Some(decider)),
+            None => (&thinks, place.services.decider(&thinks)?),
+        };
+        let is_here = egress::is_local(egress::Job::Decider, spec, config);
+        Ok(judge.map(|judge| Looker { judge, is_here }))
     }
 
     /// Where no decider can tell whether a task is done, its own model looks

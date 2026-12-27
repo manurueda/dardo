@@ -5,6 +5,7 @@ use std::rc::Rc;
 use dardo_kernel::decider::{Answer, DecideError, Decider, Judgment, Kind, Observation, Question};
 use dardo_kernel::model::Cause;
 use dardo_kernel::{Message, Model, ModelError, Role, StreamTiming, Turn};
+use dardo_providers::Trouble;
 use futures_util::TryStreamExt;
 use futures_util::future::LocalBoxFuture;
 use serde::Serialize;
@@ -58,6 +59,9 @@ impl Structured {
     }
 
     fn failed(&self, error: &ModelError) -> DecideError {
+        if let Some(blind @ Trouble::Blind { .. }) = &error.trouble {
+            return DecideError::Blind(blind.clone());
+        }
         match error.cause {
             Cause::Status { code, .. } => refused(&self.name, code),
             Cause::Network | Cause::TimedOut | Cause::Refused | Cause::Other => {
@@ -131,6 +135,7 @@ impl<'a> From<&'a Question> for Asked<'a> {
 #[cfg(test)]
 mod tests {
     use dardo_kernel::testing::{Reply, ScriptedModel};
+    use dardo_providers::Where;
     use serde_json::json;
 
     use super::*;
@@ -237,6 +242,23 @@ mod tests {
         ] {
             assert_eq!(says(error).await, Err(expected));
         }
+    }
+
+    /// The same number comes with a request that nobody understands, and that one says nothing of the next picture.
+    #[tokio::test]
+    async fn a_model_that_takes_no_pictures_says_so() {
+        let blind = Trouble::Blind {
+            id: "groq",
+            model: "reads".into(),
+            choose_in: Where::Here,
+        };
+        let error = ModelError::status(400, None, "this model does not support images").means(blind.clone());
+        let why = says(error).await.unwrap_err();
+        assert_eq!(why.to_string(), blind.to_string());
+        assert_eq!(why, DecideError::Blind(blind));
+        let busy = Trouble::Busy { of: "Groq" };
+        let refused = says(ModelError::status(400, None, "no").means(busy)).await;
+        assert!(matches!(refused, Err(DecideError::Malformed(_))), "{refused:?}");
     }
 
     #[tokio::test]
