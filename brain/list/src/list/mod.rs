@@ -159,6 +159,8 @@ pub struct List {
     goes_back: BTreeMap<Id, Hand>,
     /// They begin again after that.
     again: BTreeSet<Id>,
+    /// Whoever got all that they said does these as well, and the Director knows that one by their numbers.
+    went_along: BTreeSet<Id>,
     /// Those were all that they said, and are a text by now.
     were_whole: BTreeSet<Id>,
     /// The sentences of this order in which they took these back.
@@ -454,10 +456,11 @@ impl List {
             let is_missed = self.gave_up && self.needs_it().is_some();
             if take(&mut self.is_lost) || is_missed && take(&mut self.gave_up) {
                 self.stands_by_itself();
-                events.extend(self.gives_way());
+                let (parts, gone) = self.gives_way();
+                events.extend(gone);
                 let words = self.said();
                 if !words.is_empty() {
-                    events.push(Event::Added(self.adds_whole(words)));
+                    events.push(Event::Added(self.adds_whole(words, parts)));
                 }
                 self.is_answered();
             } else if self.has_unheard() {

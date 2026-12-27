@@ -149,6 +149,9 @@ impl List {
     /// The numbers that the Director has for it. When there are several, its own does not
     /// count: that can be the next one that the Director gives, unless it is one of these.
     pub(super) fn numbers_of(&self, entry: &Entry) -> Vec<Id> {
+        if self.went_along.contains(&entry.id) {
+            return vec![];
+        }
         let mut numbers = entry.also.clone();
         if self.is_on_trial(entry.id) && !self.parts.numbers.is_empty() {
             let was_there = self.trial.as_ref().is_some_and(|trial| trial.was_there(entry.id));

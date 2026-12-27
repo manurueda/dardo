@@ -213,7 +213,7 @@ impl List {
     /// leaves it as it is. It is the answer, too, to what a hand asked about something
     /// that they had typed. What only goes on from before, as after a look at the steps,
     /// is not in the words of this order, and nobody else would do it.
-    pub(super) fn gives_way(&mut self) -> Vec<Event> {
+    pub(super) fn gives_way(&mut self) -> (Vec<Id>, Vec<Event>) {
         let is_in_them = |entry: &Entry| self.heard.iter().any(|it| entry.from.contains(&it.number));
         let goes = |entry: &&Entry| match entry.by {
             By::Voice => {
@@ -228,7 +228,7 @@ impl List {
         let ids = self.entries.iter().filter(goes).map(|entry| entry.id);
         let ids: Vec<Id> = ids.filter(|id| !goes_back(id)).collect();
         let mut events = vec![];
-        for id in ids {
+        for id in ids.iter().copied() {
             let is_unread = self.news.get(&id) == Some(&News::Changes);
             let is_another = is_unread || self.then.get(&id) == Some(&Then::Changed);
             self.tell(id, News::TakenBack);
@@ -249,12 +249,21 @@ impl List {
                 }
             }
         }
-        events
+        (ids, events)
     }
 
-    pub(super) fn adds_whole(&mut self, words: String) -> Id {
+    /// All that they said. `parts`: what [gave way](Self::gives_way) to it. What the Director says of those is about
+    /// this one from now on, or it would be done beside it.
+    pub(super) fn adds_whole(&mut self, words: String, parts: Vec<Id>) -> Id {
         let from = self.heard.iter().map(|sentence| sentence.number).collect();
-        self.push(By::Voice, What::Whole(words), State::Now, from)
+        let id = self.push(By::Voice, What::Whole(words), State::Now, from);
+        for part in parts {
+            let numbers = self.numbers_for(part);
+            self.went_along.insert(part);
+            numbers.into_iter().for_each(|number| self.is_called(id, number));
+            self.has_more.insert(id);
+        }
+        id
     }
 }
 

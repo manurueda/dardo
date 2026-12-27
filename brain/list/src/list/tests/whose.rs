@@ -77,6 +77,31 @@ fn a_hand_that_gets_the_rest_gets_the_beginning_too() {
     assert_eq!(list.nobodys_words(), "And tell");
 }
 
+/// No answer came, so one hand got all of it. What the Director says later of a part of that reaches the same hand, and
+/// nobody else begins with the part.
+#[test]
+fn what_went_along_with_all_that_they_said_is_a_part_of_it() {
+    let mut list = heard(Helpers::default(), &["Open the mail.", "And the map."]);
+    let parts = [Line::Now(1, step("open the mail")), Line::Now(2, step("open the map"))];
+    answers(&mut list, parts);
+    says(&mut list, "And the notes.");
+    list.asks().unwrap();
+    list.lost();
+    list.finishes();
+    assert_eq!(states(&list), ["dropped", "dropped", "now"]);
+    assert_eq!(ids(&next(&mut list, FIRST)), [3]);
+    // They go on before that is done.
+    says(&mut list, "No, not the map.");
+    list.asks().unwrap();
+    let told: Vec<(Id, Vec<Id>)> = list.told().0.into_iter().map(|entry| (entry.id, entry.also)).collect();
+    assert_eq!(told, [(3, vec![1, 2, 4])], "it gets a number for the notes, too");
+    list.tells(Line::Change(2, step("open the photos")), allows);
+    list.answered();
+    assert_eq!(states(&list), ["dropped", "dropped", "taken"]);
+    let all = "Open the mail. And the map. And the notes. No, not the map.";
+    assert_eq!(list.turn(3), Some(Turn::Changes(What::Whole(all.into()))));
+}
+
 /// Without the writer a hand reads what they said, and not what the Director made of it.
 #[test]
 fn whoever_writes_a_text_does_all_that_they_said_with_it() {

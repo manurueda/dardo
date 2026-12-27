@@ -146,7 +146,8 @@ impl List {
             numbers if whole != Some(entry.id) && numbers != [entry.id] => Entry { also: numbers, ..entry },
             _ => entry,
         };
-        entries.into_iter().map(numbered).collect()
+        let is_there = |entry: &Entry| !self.went_along.contains(&entry.id);
+        entries.into_iter().filter(is_there).map(numbered).collect()
     }
 
     /// Nobody has to answer these any more, or `instead` stands for them. When the
