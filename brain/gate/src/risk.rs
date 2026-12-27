@@ -368,7 +368,12 @@ mod tests {
             (line("press return"), known(), 0.0),
             (line("click 5 5"), known(), 0.0),
             (line_on("type #1 \"hello\"", &field), vec![], 0.0),
-            (line_on("type #1 \"delete it\"", &field), vec![], 1.0),
+            (line_on("type #1 \"delete it\"", &field), vec![], 0.0),
+            (
+                line_on("type #1 \"delete it\"", &element("AXTextField", "Name")),
+                vec![],
+                1.0,
+            ),
         ] {
             assert_eq!(judged(&cmd, &targets, task, None).await.0, Some(score), "{cmd}");
         }
@@ -408,7 +413,7 @@ mod tests {
             let cmd = line_on("type #1 \"delete it\\nand pay $500\"", &on);
             assert_eq!(judged(&cmd, &[], "", None).await.0, Some(score), "{cmd} on {on:?}");
             // Behind a Tab it can be anywhere.
-            let cmd = line_on("type #1 \"the bill\\tpay it\"", &on);
+            let cmd = line_on("type #1 \"the bill:\\tnow pay it\"", &on);
             let is_a_document = on.name() == "Document content";
             let score = if is_a_document { 0.0 } else { 1.0 };
             assert_eq!(judged(&cmd, &[], "", None).await.0, Some(score), "{cmd} on {on:?}");

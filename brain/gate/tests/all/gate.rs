@@ -2521,11 +2521,6 @@ async fn a_text_does_nothing_of_what_it_says() {
             false,
         ),
         (
-            of(CHROME, "AXTextArea", "Document content", "Who pays? - Google Docs"),
-            POINTS,
-            false,
-        ),
-        (
             of(
                 CHROME,
                 "AXTextArea",
@@ -2536,7 +2531,12 @@ async fn a_text_does_nothing_of_what_it_says() {
             false,
         ),
         (of("com.apple.Notes", "AXTextArea", "Note", ""), LINES, false),
-        // A Return may send it, and that is all it can do.
+        // A Return may send it, or press what is behind a Tab, and they are asked about no more than that.
+        (
+            of(CHROME, "AXTextArea", "Document content", "Who pays? - Google Docs"),
+            POINTS,
+            true,
+        ),
         (of(CHROME, "AXTextArea", "Description", ""), LINES, true),
         (of("notion.id", "AXTextArea", "", "Plan"), LINES, true),
     ] {
