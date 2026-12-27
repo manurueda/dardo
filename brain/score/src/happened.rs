@@ -88,6 +88,8 @@ pub struct Ran {
     pub effects: Vec<Effect>,
     /// When it was over, and why it did not work, if it did not. `None`: it was broken off.
     pub came: Option<(u64, Result<(), String>)>,
+    /// So many milliseconds it lasts when nobody breaks it off.
+    pub takes: u64,
 }
 
 impl Ran {
@@ -98,13 +100,19 @@ impl Ran {
             on: None,
             effects: vec![],
             came: None,
+            takes: 0,
         }
     }
 
-    /// As an order has it: `click @"Send"`, wherever that was.
+    /// As an order has it: `click @"Send"`, wherever that was, and `scroll 160 100 down`, however far.
     pub fn as_written(&self) -> String {
-        match &self.on {
-            Some(name) if self.line.starts_with("click ") => format!("click @{}", quote(name)),
+        let words: Vec<&str> = self.line.split(' ').collect();
+        match (words[..], &self.on) {
+            (["click", ..], Some(name)) => format!("click @{}", quote(name)),
+            (["scroll", x, y, "0", by], _) => {
+                let to = if by.starts_with('-') { "up" } else { "down" };
+                format!("scroll {x} {y} {to}")
+            }
             _ => self.line.clone(),
         }
     }

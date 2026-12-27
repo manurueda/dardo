@@ -258,9 +258,16 @@ impl Director {
         self.heard.iter().map(|(_, words)| &**words).collect()
     }
 
-    /// The pieces that it has heard to their end. A sentence can be over in the middle of a piece, and one can have
-    /// several of them.
+    /// The pieces that it has heard to their end. The first ones it may never have heard: what was over before anybody
+    /// asked it. As they can say the same again later, it takes them for heard only when it finds the most like that.
     fn pieces(&self, order: &Order) -> BTreeMap<usize, Place> {
+        let found = (0..order.say.len()).rev().map(|first| self.pieces_from(first, order));
+        found.max_by_key(BTreeMap::len).unwrap_or_default()
+    }
+
+    /// `first`: the first one that it can have heard. A sentence can be over in the middle of a piece, and one can have
+    /// several of them.
+    fn pieces_from(&self, first: usize, order: &Order) -> BTreeMap<usize, Place> {
         let all = self.all();
         let ends = self.heard.iter().scan(0, |end, (number, words)| {
             *end += words.len();
@@ -268,7 +275,8 @@ impl Director {
         });
         let ends: Vec<(usize, u64)> = ends.collect();
         let (mut found, mut from) = (BTreeMap::new(), 0);
-        for (n, piece) in order.say.iter().enumerate().filter(|(_, piece)| *piece != COUGHS) {
+        let pieces = order.say.iter().enumerate().skip(first);
+        for (n, piece) in pieces.filter(|(_, piece)| *piece != COUGHS) {
             let piece = without_blanks(piece);
             // It follows on the one before it, or begins a sentence: "lamp" in the middle of one is no piece "lamp".
             let begins = |at: &usize| *at == from || ends.iter().any(|(end, _)| end == at);
@@ -477,6 +485,27 @@ mod tests {
             ("s12: Something that nobody knows.", &["DONE"]),
         ] {
             assert_eq!(answers(&mut director, question, 9), lines, "{question}");
+        }
+    }
+
+    /// The first ones were over before anybody asked it, and then they say one of them once more.
+    #[test]
+    fn a_piece_that_they_say_twice_is_the_one_that_it_has_heard() {
+        let line = r#"{"id": "a", "say": ["Louder.", "Not that.", "Open the mail.", "Not that."],
+                       "pauses": [900, 900, 900], "does": [[], [], [], []],
+                       "directs": [["NOW 1 louder"], ["UNDO 1"], ["NOW 2 open the mail"], ["UNDO 2"]]}"#;
+        let order = crate::order::read("a file", &line.replace('\n', "")).unwrap().remove(0);
+        let mut director = Director::default();
+        for (question, line) in [
+            (
+                "[list] 1 \"Louder. Not that.\": done\ns3: Open the mail.",
+                "NOW 2 open the mail",
+            ),
+            ("s4: Not that.", "UNDO 2"),
+        ] {
+            let answer = director.answers(&order, question, false).unwrap();
+            assert_eq!(answer, [Comes::Line(line.into())], "{question}");
+            director.wrote();
         }
     }
 

@@ -314,6 +314,7 @@ impl App {
             on: did.on,
             effects: did.effects,
             came: None,
+            takes: order.takes,
         }));
         // Whoever refuses it does so at once.
         if error.as_deref().and_then(NotDone::of) != Some(NotDone::OnlyAfterTheEnd) {

@@ -224,12 +224,13 @@ fn only_looks(question: &Question) -> bool {
     question.text.trim_end().ends_with(ONLY_LOOKS)
 }
 
-/// When it had. `None`: it has not. One that was broken off had, since here a line does all of it when it `begins`.
+/// When it had. `None`: it has not. One that was broken off had, since here a line does all of it when it `begins`. It
+/// counts as if nobody had broken it off, so that two plays can be compared.
 fn did_something(begins: u64, ran: &Ran) -> Option<u64> {
     let ended = match ran.came {
         Some((at, Ok(()))) => Some(at),
         Some((_, Err(_))) => None,
-        None => Some(begins),
+        None => Some(begins + ran.takes),
     };
     ended.filter(|_| acts(ran))
 }
@@ -355,8 +356,12 @@ mod tests {
             (1200, runs("press tab", 1300)),
         ];
         assert_eq!(count(all).first_step, Some(1100));
-        let broken_off = [(0, says()), (900, What::Runs(Ran::of("press tab")))];
-        assert_eq!(count(broken_off).first_step, Some(900), "and all of it is done");
+        let broken_off = What::Runs(Ran {
+            takes: 100,
+            ..Ran::of("press tab")
+        });
+        let count = count([(0, says()), (900, broken_off)]);
+        assert_eq!(count.first_step, Some(1000), "all of it is done");
         assert_eq!(count([(0, says()), (600, What::Quiet)]).first_step, None);
     }
 
@@ -619,14 +624,22 @@ mod tests {
         });
         let all = [
             (0, runs("open \"Mail\"", 100)),
-            (100, click(None)),
+            (100, click(Some((200, Err("it did not work".into()))))),
             (200, click(Some((300, Ok(()))))),
             (400, types),
             (600, runs("answer \"It is open.\"", 700)),
+            (700, runs("scroll 160 100 0 140", 800)),
+            (800, runs("scroll 160 100 0 -140", 900)),
         ];
         assert_eq!(
             count(all).stayed,
-            ["open \"Mail\"", "click @\"Send\"", "type \"Bread\""]
+            [
+                "open \"Mail\"",
+                "click @\"Send\"",
+                "type \"Bread\"",
+                "scroll 160 100 down",
+                "scroll 160 100 up"
+            ]
         );
     }
 
