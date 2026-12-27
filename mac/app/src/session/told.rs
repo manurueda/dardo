@@ -25,6 +25,8 @@ pub enum Told {
     /// This line has run. One that types is not told: it can have a password in
     /// it.
     Ran(Box<Command>),
+    /// What a line brought up lies on this display, and the pictures are of another one.
+    LooksAt(u32),
     /// Something they asked for goes on, or has other words now.
     Began(OrderBegan),
     /// It is over, and this came of it.
