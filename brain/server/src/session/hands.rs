@@ -382,7 +382,7 @@ impl Confirm for RunHands {
                     let (says, does) = ((ask.summary, ask.told_in), ask.does);
                     let may_be_away = !ask.by_itself && self.asked.cause().asked.is_by_itself();
                     let silence = match may_be_away {
-                        true => Silence::IsANoLater,
+                        true => Silence::NoLater,
                         false => Silence::of(ask.by_itself),
                     };
                     let money = ask.pays.zip(ask.payment);

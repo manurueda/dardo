@@ -83,7 +83,7 @@ pub struct Client {
     no: RefCell<Option<String>>,
     /// What only they could do, and when it was seen that they had.
     done: RefCell<Option<(Question, Instant)>>,
-    /// They were away, and nobody answered: [`Silence::IsANoLater`].
+    /// They were away, and nobody answered: [`Silence::NoLater`].
     unanswered: Notify,
     /// For their ears: whether one waited when they began to talk.
     asked: Arc<AtomicBool>,
@@ -110,18 +110,18 @@ enum Talks {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Silence {
     /// The app says yes for them, unless they say something while it counts down.
-    IsAYes,
+    Yes,
     /// They are there. Money waits until they answer, and all else for a minute.
-    IsANo,
+    No,
     /// They may be away. It waits as long as a conversation does, money too: whoever comes back later is not to
     /// find that nothing went on meanwhile.
-    IsANoLater,
+    NoLater,
 }
 
 impl Silence {
     /// Of a question that they are there for.
     pub fn of(by_itself: bool) -> Silence {
-        if by_itself { Silence::IsAYes } else { Silence::IsANo }
+        if by_itself { Silence::Yes } else { Silence::No }
     }
 }
 
@@ -427,8 +427,8 @@ impl Client {
             None => (None, None, None),
         };
         let within = match silence {
-            Silence::IsAYes | Silence::IsANo => CONFIRMS_WITHIN,
-            Silence::IsANoLater => PAST_LASTS,
+            Silence::Yes | Silence::No => CONFIRMS_WITHIN,
+            Silence::NoLater => PAST_LASTS,
         };
         let asks = Asks {
             line,
@@ -437,7 +437,7 @@ impl Client {
             silence,
             matter,
             does,
-            again: again.filter(|_| silence != Silence::IsAYes),
+            again: again.filter(|_| silence != Silence::Yes),
             within,
             payment,
             paying,
@@ -453,7 +453,7 @@ impl Client {
             line: None,
             summary,
             told_in: self.tongue.now(),
-            silence: Silence::IsANo,
+            silence: Silence::No,
             matter: Matter::Messages { talked_since: false },
             does: [Effect::Sends].into(),
             again: Some(again),
@@ -476,7 +476,7 @@ impl Client {
             line: None,
             summary: what,
             told_in: self.tongue.now(),
-            silence: Silence::IsANo,
+            silence: Silence::No,
             matter: Matter::Theirs,
             does: Effects::new(),
             again: None,
@@ -505,7 +505,7 @@ impl Client {
             payment,
             paying,
         } = asks;
-        let by_itself = silence == Silence::IsAYes;
+        let by_itself = silence == Silence::Yes;
         let id = self.next_question("ask");
         let answer = self.confirms.listen(&id);
         self.announced.set(by_itself);
@@ -536,9 +536,9 @@ impl Client {
             until: Instant::now() + within,
         }));
         let reply = match (matter, silence) {
-            (Matter::Money, Silence::IsANo) => unless(gone, answer.comes()).await.unwrap_or(Some(Reply::Gone)),
+            (Matter::Money, Silence::No) => unless(gone, answer.comes()).await.unwrap_or(Some(Reply::Gone)),
             // The app counts nothing of these.
-            (Matter::Theirs, _) | (Matter::Money, Silence::IsANoLater) => {
+            (Matter::Theirs, _) | (Matter::Money, Silence::NoLater) => {
                 unless(gone, answer.within(within)).await.unwrap_or(Some(Reply::Gone))
             }
             _ => answer.within(within + ANSWERS_LATER).await,
@@ -547,7 +547,7 @@ impl Client {
         let reply = reply.unwrap_or(Reply::Nothing);
         // The app says no for them when it has counted down, and they said nothing.
         let is_unanswered = reply == Reply::Nothing || reply == Reply::No && self.no.borrow().is_none();
-        if silence == Silence::IsANoLater && is_unanswered {
+        if silence == Silence::NoLater && is_unanswered {
             self.unanswered.notify_one();
         }
         // Before the label, which says of any other question only that it is answered.
@@ -558,7 +558,7 @@ impl Client {
         reply
     }
 
-    /// Ends when a question of [that kind](Silence::IsANoLater) had no answer.
+    /// Ends when a question of [that kind](Silence::NoLater) had no answer.
     pub async fn nobody_answers(&self) {
         self.unanswered.notified().await;
     }
@@ -947,7 +947,7 @@ mod tests {
         ] {
             let does = does.iter().copied().collect();
             let says = ("press return".into(), Tongue::ENGLISH);
-            let asks = client.asks(Some(7), says, Silence::IsANo, None, does, pending());
+            let asks = client.asks(Some(7), says, Silence::No, None, does, pending());
             assert_eq!(asks.await, Reply::Nothing);
             assert_eq!(event_of(&mut app, "confirm.request").get("does"), told.as_ref());
         }
@@ -1123,7 +1123,7 @@ mod tests {
         let (client, mut app) = told_in(&Tongue::SPANISH.into());
         let again = "Para pagar, di «sí, confirma el pago». ¿Pago 5 €?";
         let says = ("¿Pago 5 €? Di «sí, confirma el pago»".into(), Tongue::SPANISH);
-        let pays = client.asks(Some(7), says, Silence::IsANo, money(again), Effects::new(), pending());
+        let pays = client.asks(Some(7), says, Silence::No, money(again), Effects::new(), pending());
         let agrees = client.agrees("4 mensajes. ¿Los envío?".into(), "Siguen ahí. ¿Los envío?".into());
         for asks in [agrees.boxed_local(), pays.boxed_local()] {
             let hears = |words: &str| client.hears(words, client.question().as_ref());
@@ -1306,7 +1306,7 @@ mod tests {
         let asks = |pays: bool| {
             let pays = pays.then(|| money("To pay, say “yes, pay”. Pay $5?")).flatten();
             let says = ("Pay $5?".into(), Tongue::ENGLISH);
-            client.asks(Some(7), says, Silence::IsANoLater, pays, Effects::new(), pending())
+            client.asks(Some(7), says, Silence::NoLater, pays, Effects::new(), pending())
         };
         for (pays, lasts) in [(true, PAST_LASTS), (false, PAST_LASTS + ANSWERS_LATER)] {
             let start = Instant::now();

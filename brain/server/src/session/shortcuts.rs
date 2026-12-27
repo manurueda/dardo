@@ -65,7 +65,7 @@ impl Lesson {
             let question = (change_it(&before, texts), tongue);
             let reply = place
                 .client
-                .asks(None, question, Silence::IsANo, None, Effects::new(), pending());
+                .asks(None, question, Silence::No, None, Effects::new(), pending());
             if !unless(turn.stopped(), reply).await.is_ok_and(|reply| reply.is_a_yes()) {
                 return Ordered::Nothing;
             }
