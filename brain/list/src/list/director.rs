@@ -247,7 +247,7 @@ impl List {
     }
 
     /// The entry is this now. What it did for other words goes back first.
-    fn becomes(
+    pub(super) fn becomes(
         &mut self,
         id: Id,
         mut what: What,
@@ -391,8 +391,14 @@ impl List {
     /// Whoever does something else of the same words has to read these as well.
     pub(super) fn takes_off(&mut self, id: Id) -> Vec<Event> {
         let said = self.new_ones();
+        let is_before = self.get(id).is_some_and(|entry| !self.is_of_this_order(entry));
         self.is_taken_back_in(id, &said);
-        self.undo(id)
+        let events = self.undo(id);
+        if is_before {
+            // "Leave the name": the same can be what somebody does now, who does not hear of it.
+            self.is_unsure(id, &said);
+        }
+        events
     }
 }
 

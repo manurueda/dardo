@@ -1538,6 +1538,37 @@ async fn what_they_said_yes_to_is_asked_again_when_words_were_lost_since() {
     assert_eq!(world.user.asked.borrow().len(), 2);
 }
 
+/// The same when it was in doubt before, too: with their yes it was not, and with what they said behind that it is again.
+#[tokio::test(start_paused = true)]
+async fn what_was_in_doubt_is_asked_again_when_it_is_so_after_their_yes() {
+    let world = World::new(settings());
+    let button = element("AXButton", "Pagar 41,20 €");
+    world.hands.there.replace(Some(button.into()));
+    world.user.thinks.set(Duration::from_secs(60));
+    let is_in_doubt = |is_so: bool| {
+        let asked_for = world.user.asked_for.take().in_doubt(is_so);
+        world.user.asked_for.replace(asked_for);
+    };
+    is_in_doubt(true);
+    let they_go_on = async {
+        sleep(Duration::from_millis(59_900)).await;
+        world.user.still_talks.set(true);
+        // As the list does it with their yes.
+        is_in_doubt(false);
+        sleep(Duration::from_secs(1)).await;
+        is_in_doubt(true);
+        world.user.still_talks.set(false);
+        sleep(Duration::from_secs(59)).await;
+        assert!(
+            world.hands.calls.borrow().is_empty(),
+            "they took it back after that yes"
+        );
+    };
+    let (log, ()) = join(on(&world, &["click 10 10"]), they_go_on).await;
+    assert_eq!(log, ["click 10 10 on \"Pagar 41,20 €\" (ok)"]);
+    assert_eq!(world.user.asked.borrow().len(), 2);
+}
+
 /// They change their mind while it waits for the rest of what they say.
 #[tokio::test(start_paused = true)]
 async fn a_stop_ends_what_they_said_yes_to_and_that_still_waits() {

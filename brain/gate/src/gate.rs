@@ -421,6 +421,10 @@ impl Gate {
                 }
             };
             verdict.let_go = action == Action::Allow;
+            if verdict.let_go {
+                // Their yes settles it. What they say behind that can put it in doubt once more.
+                verdict.was_in_doubt = self.is_in_doubt();
+            }
             if verdict.let_go && was_refused {
                 self.settles(verdict.does.as_ref());
             }

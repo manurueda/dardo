@@ -26,13 +26,14 @@ use std::mem::take;
 use std::time::Duration;
 
 use dardo_gate::agrees;
-use dardo_gate::early::Why;
+use dardo_gate::early::{Early, Why};
 use dardo_kernel::Sentence;
 use dardo_lines::LineId;
 use dardo_text::tongue::Tongue;
 
 use self::asking::Asking;
 use self::trial::{Parts, Trial};
+use self::whole::is_whole;
 use crate::entry::{By, Entry, Hand, Hold, Id, State, What};
 use crate::event::Event;
 use crate::quest::{Finding, Quest};
@@ -345,6 +346,15 @@ impl List {
     /// wanted.
     fn was_heard_wrong(&mut self, sentence: &Sentence) -> Vec<Event> {
         let is_wrong = |number: &u64| sentence.replaces.contains(number);
+        // Whoever does all of it as they said it has the old words among its own.
+        let wholes = self
+            .entries
+            .iter()
+            .filter(|entry| is_whole(entry) && entry.from.iter().any(is_wrong));
+        let wholes = wholes.filter(|entry| self.is_wanted(entry));
+        let wholes: Vec<(Id, String)> = wholes
+            .map(|entry| (entry.id, self.words_of_no_sentence(entry)))
+            .collect();
         let at = self.heard.iter().position(|it| is_wrong(&it.number));
         self.heard.retain(|it| !is_wrong(&it.number));
         let instead = (!sentence.words.is_empty()).then_some(sentence.number);
@@ -376,10 +386,29 @@ impl List {
             self.tell(id, News::Changes);
             events.push(Event::Changed(id));
         }
+        for (id, left) in wholes {
+            if never_wanted.contains(&id) {
+                continue;
+            }
+            let from = self.get(id).map_or(vec![], |entry| entry.from.clone());
+            let of_it = self.with_their_beginning(from);
+            let what = What::Whole(self.words_behind(&left, &of_it));
+            let news = self.becomes(id, what, true, &|_, _| Early::Waits(Why::Unknown));
+            events.extend(news.unwrap_or_default());
+        }
         for id in never_wanted {
             events.extend(self.undo(id));
         }
         events
+    }
+
+    /// Nobody has taken it back.
+    fn is_wanted(&self, entry: &Entry) -> bool {
+        let is_gone = matches!(
+            entry.state,
+            State::Dropped | State::Undoing | State::Undone(_) | State::Left
+        );
+        !is_gone && self.then.get(&entry.id) != Some(&Then::GoesBack)
     }
 }
 

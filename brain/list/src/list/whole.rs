@@ -84,6 +84,12 @@ impl List {
         let id = match goes_on {
             Some(id) => {
                 events.extend(self.hears_the_answer(id, &words, from));
+                // Only the hand that asked hears it, and it can be about these as well: "Nora. But I tell them myself."
+                let last = self.last_heard();
+                for waits in &waits {
+                    self.unsure.insert(*waits, last);
+                    self.sure.remove(waits);
+                }
                 id
             }
             None => {
@@ -157,21 +163,30 @@ impl List {
         }
     }
 
-    /// Its words with these sentences behind them. What was left from before a restart
-    /// begins with words that no sentence has.
+    /// Its words with these sentences behind them.
     pub(super) fn words_with(&self, id: Id, new: &[u64]) -> String {
         let Some(entry) = self.get(id) else {
             return String::new();
         };
+        let mut of_it = self.with_their_beginning(entry.from.clone());
+        add_new(&mut of_it, new.to_vec());
+        self.words_behind(&self.words_of_no_sentence(entry), &of_it)
+    }
+
+    /// What was left from before a restart begins with words that no sentence has.
+    pub(super) fn words_of_no_sentence(&self, entry: &Entry) -> String {
         let What::Whole(words) = &entry.what else {
             return String::new();
         };
-        let mut of_it = self.with_their_beginning(entry.from.clone());
-        let left = words.strip_suffix(&*self.words_from(&of_it)).unwrap_or_default();
-        add_new(&mut of_it, new.to_vec());
+        let of_it = self.words_from(&self.with_their_beginning(entry.from.clone()));
+        words.strip_suffix(&*of_it).unwrap_or_default().trim_end().to_owned()
+    }
+
+    /// The words of these sentences, behind the ones that were `left`.
+    pub(super) fn words_behind(&self, left: &str, of_it: &[u64]) -> String {
         let all = self.before.iter().chain(&self.heard);
         let all = all.filter(|sentence| of_it.contains(&sentence.number));
-        all.fold(left.trim_end().to_owned(), |before, sentence| sentence.after(&before))
+        all.fold(left.to_owned(), |before, sentence| sentence.after(&before))
     }
 
     /// Whoever has all of these sentences as they said them, and still wants that.

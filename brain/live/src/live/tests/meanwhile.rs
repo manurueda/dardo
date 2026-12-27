@@ -8,6 +8,7 @@ mod last_words;
 mod lost;
 mod on_trial;
 mod read;
+mod read_2;
 mod unheard;
 
 use std::cell::RefCell;
