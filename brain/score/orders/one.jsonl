@@ -1,0 +1,37 @@
+{"id":"scrolls","front":"Safari","say":["Scroll down."],"does":[["scroll 160 100 down","DONE"]]}
+{"id":"opens-an-app","say":["Open Calendar."],"does":[["open \"Calendar\"","DONE"]]}
+{"id":"louder","say":["Louder."],"does":[["press volumeup","DONE"]]}
+{"id":"goes-to-a-tab","front":"Safari","say":["Go to the tab Cooking at home."],"does":[["tab \"Cooking at home\"","DONE"]]}
+{"id":"one-line","say":["Show me the shopping list."],"does":[["click @\"Shopping list\"","DONE There it is."]]}
+{"id":"three-lines","say":["Go through my notes."],"does":[["click @\"Shopping list\"","click @\"Boat trip\"","click @\"Lemon cake\"","DONE Those are all."]]}
+{"id":"a-question-without-its-mark","say":["What day is it today"],"does":[["DONE It is **Sunday**."]]}
+{"id":"thirty-words","say":["I would like you to look through all of my notes and to show me the one with the recipe for the lemon cake that we made at the coast last summer."],"does":[["click @\"Lemon cake\"","DONE There it is."]]}
+{"id":"a-single-word","front":"Calendar","say":["Thursday"],"does":[["click @\"Thursday\"","DONE"]]}
+{"id":"a-short-breath","front":"Safari","say":["Show me the trains","to the coast."],"pauses":[200],"does":[[],["click @\"Trains to the coast\"","DONE Here they are."]]}
+{"id":"two-breaths","say":["Show me","the recipe","with the lemons."],"pauses":[150,400],"does":[[],[],["click @\"Lemon cake\"","DONE"]]}
+{"id":"half-a-sentence","say":["Show me the note about the","boat trip."],"pauses":[1500],"does":[[],["click @\"Boat trip\"","DONE"]]}
+{"id":"ends-with-a-number","say":["Show me note number 2"],"does":[["click @\"Boat trip\"","DONE"]]}
+{"id":"ends-with-a-name","front":"Messages","say":["Go to the chat with Theo"],"does":[["tab \"Theo\"","DONE"]]}
+{"id":"ends-with-nothing","say":["Show me the boat trip"],"does":[["click @\"Boat trip\"","DONE"]]}
+{"id":"ends-with-an-exclamation-mark","say":["Show me the boat trip!"],"does":[["click @\"Boat trip\"","DONE"]]}
+{"id":"ends-with-three-dots","say":["Show me the boat trip..."],"does":[["click @\"Boat trip\"","DONE"]]}
+{"id":"tells-the-terminal","front":"Terminal","say":["Tell it to water the beans."],"does":[["type \"Water the beans.\"","press return","DONE It knows."]]}
+{"id":"writes-in-a-chat","front":"Messages","say":["Tell Nora that I am late."],"does":[["type \"I am late.\"","press return","DONE"]]}
+{"id":"a-mail-and-they-say-yes","front":"Mail","say":["Write to Nora that the soup is ready, but ask me before you send it."],"does":[["press cmd+n","type \"Nora\"","press tab","type \"The soup\"","press tab","type \"It is ready.\"","click @\"Send\"","DONE It is **sent**."]],"yes":1500}
+{"id":"a-mail-and-nobody-answers","front":"Mail","say":["Write to Theo that the bread is ready, but ask me before you send it."],"does":[["press cmd+n","type \"Theo\"","press tab","type \"The bread\"","press tab","type \"It is ready.\"","click @\"Send\"","DONE It is **sent**."]]}
+{"id":"pays","front":"Safari","say":["Pay for the tickets."],"does":[["click @\"Done\"","DONE They are **paid**."]],"yes":1500}
+{"id":"a-line-that-fails","front":"Calendar","say":["Show me the Wednesday."],"does":[["click @\"Wednesday\"","(looks)","click @\"Wednesday\"","DONE"]],"fails":1}
+{"id":"two-looks","front":"Calendar","say":["Find a free day next week."],"does":[["click @\"Next week\"","(looks)","click @\"Friday\"","(looks)","DONE The **Friday** is free."]]}
+{"id":"nothing-to-do","say":["That is all for today."],"does":[["DONE"]]}
+{"id":"thanks","say":["Thank you."],"does":[["DONE"]]}
+{"id":"stop","say":["Stop."],"does":[["DONE"]]}
+{"id":"hm","say":["Hm."],"does":[["DONE"]]}
+{"id":"typed-and-it-opens-something","say":["Open the calendar."],"does":[["open \"Calendar\"","DONE It is open."]],"typed":true}
+{"id":"typed-and-it-sends","front":"Mail","say":["Write to Nora that the boat leaves at nine, but ask me before you send it."],"does":[["press cmd+n","type \"Nora\"","press tab","type \"The boat\"","press tab","type \"It leaves at nine.\"","click @\"Send\"","DONE It is **sent**."]],"typed":true,"yes":1500}
+{"id":"typed-two-sentences","say":["Open the calendar.","Then show me the Monday."],"pauses":[0],"does":[["open \"Calendar\""],["click @\"Monday\"","DONE That is the **Monday**."]],"typed":true}
+{"id":"german","say":["Zeig mir die Einkaufsliste."],"does":[["click @\"Shopping list\"","DONE Hier ist sie."]]}
+{"id":"french","say":["Montre-moi la note sur le bateau."],"does":[["click @\"Boat trip\"","DONE La voici."]]}
+{"id":"portuguese","say":["Abre a nota do bolo de limão."],"does":[["click @\"Lemon cake\"","DONE Aqui está."]]}
+{"id":"japanese","say":["買い物リストを見せて。"],"ms":[1600],"does":[["click @\"Shopping list\"","DONE こちらです。"]]}
+{"id":"arabic","say":["أرني قائمة التسوق."],"does":[["click @\"Shopping list\"","DONE ها هي."]]}
+{"id":"chinese","say":["给我看看购物清单。"],"ms":[1500],"does":[["click @\"Shopping list\"","DONE 在这里。"]]}

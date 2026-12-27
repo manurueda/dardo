@@ -927,11 +927,14 @@ name = "dardo-score"
 version = "0.0.0"
 dependencies = [
  "dardo",
+ "dardo-director",
  "dardo-http",
  "dardo-kernel",
  "dardo-lines",
+ "dardo-picture",
  "dardo-protocol",
- "dardo-server",
+ "dardo-text",
+ "dardo-undo",
  "futures-util",
  "serde",
  "serde_json",

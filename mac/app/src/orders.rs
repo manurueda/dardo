@@ -262,6 +262,7 @@ mod tests {
             ms: Times::default(),
             talk_ms: None,
             changed: None,
+            early: None,
         };
         let last = entry("2099-12-23T10:00:07.123+01:00", "next tab", End::Done);
         for entry in [

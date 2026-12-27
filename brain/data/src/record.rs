@@ -122,6 +122,7 @@ mod tests {
             ms: Times::default(),
             talk_ms: None,
             changed: None,
+            early: None,
         }
     }
 

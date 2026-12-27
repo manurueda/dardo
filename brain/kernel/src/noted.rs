@@ -5,6 +5,9 @@
 //! of the user, the name of an app or what stands on the screen, and none is to
 //! be made.
 
+use std::fmt;
+
+use serde::{Deserialize, Serialize};
 use tokio::time::Instant;
 
 use crate::Tokens;
@@ -39,12 +42,28 @@ pub enum Who {
     Reader,
 }
 
-/// What came of an answer.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+/// `operator 1`, as the record of the user has it.
+impl fmt::Display for Who {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Who::Operator(n) => write!(f, "operator {n}"),
+            Who::Director => f.write_str("director"),
+            Who::Writer => f.write_str("writer"),
+            Who::Scout(n) => write!(f, "scout {n}"),
+            Who::Quick => f.write_str("quick"),
+            Who::Reader => f.write_str("reader"),
+        }
+    }
+}
+
+/// What came of an answer. The record of the user has it by these names.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Answer {
     /// A line or a word of it was used.
     Used,
     /// Nothing of it was, whether it came to its end or not.
+    #[serde(rename = "thrown away")]
     ThrownAway,
     Failed,
 }

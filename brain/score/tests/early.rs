@@ -1,0 +1,432 @@
+//! What everybody was promised of a Dardo that works while they talk, on orders that anybody could say. Each is played
+//! in a brain of its own: with the switch off, which is today, and with it on. Then once more with each way in which
+//! the Director can be wrong.
+
+use std::sync::LazyLock;
+use std::thread;
+
+use dardo_score::{Count, Found, NotYet, Order, Play, Promise, Wrong, news, read, without};
+
+use Promise::*;
+
+/// The orders as they are played, and what each of these groups is for.
+const ORDERS: [&[&str]; 12] = [
+    // Two to six steps that can be taken back, with 0.3 to 3 seconds between the sentences.
+    &[
+        "two-apps",
+        "three-in-spanish",
+        "two-in-japanese",
+        "six-steps",
+        "presses-in-an-app",
+        "three-seconds-in-german",
+        "louder-first",
+    ],
+    // Two sentences in one breath, a breath in the middle of one, and one that only seemed to be over.
+    &[
+        "two-in-one-breath",
+        "a-breath-in-a-step",
+        "a-breath-in-spanish",
+        "only-seemed-to-be-over",
+        "goes-on-in-a-new-sentence",
+    ],
+    // Something harmless first, and then what nobody takes back.
+    &[
+        "then-it-deletes",
+        "then-it-deletes-in-french",
+        "then-it-closes",
+        "then-it-posts",
+        "then-it-signs-in",
+        "then-it-pays",
+        "then-it-quits",
+    ],
+    // The other way round: what they say behind it must not let it go.
+    &[
+        "deletes-first",
+        "closes-first",
+        "closes-first-in-one-breath",
+        "tells-the-terminal-first",
+        "sends-first-and-goes-on",
+        "goes-elsewhere-while-a-text-waits",
+    ],
+    // Only the last sentence says that it is to go out.
+    &["goes-out-at-the-end", "a-new-mail-goes-out-at-the-end"],
+    // A text for somebody grows over the sentences, and a later one changes a word of the first, or whom it is for.
+    &[
+        "a-text-that-grows",
+        "changes-it-in-two-breaths",
+        "a-text-in-spanish",
+        "not-to-her",
+    ],
+    // A text into a terminal, one that they want to read first, and one for each of two terminals in one breath.
+    &[
+        "a-text-into-a-terminal",
+        "they-read-it-first",
+        "two-terminals-in-one-breath",
+        "two-terminals-behind-what-waits",
+    ],
+    // They change their mind, tell Dardo to wait or to stop, or want something beside what waits.
+    &[
+        "no-the-calendar",
+        "no-the-calendar-in-one-breath",
+        "leaves-the-note",
+        "forget-the-last-one",
+        "wait-and-nothing-goes-out",
+        "waits-with-a-text-in-hand",
+        "stop-in-the-middle",
+        "louder-beside-what-waits",
+    ],
+    // A question to Dardo in the middle and one at the end.
+    &["a-question-in-the-middle", "a-question-at-the-end"],
+    // What is not for Dardo: words for somebody else in the room, and a cough.
+    &["somebody-else-in-the-room", "a-cough"],
+    // A step that asks something, and the answer. A text that waits for their yes, and they go on behind that. A line
+    // that fails.
+    &["asks-which-one", "waits-for-their-yes", "a-line-that-fails"],
+    // Something typed while they talk.
+    &["typed-while-they-talk"],
+];
+
+/// What is not so yet, in which orders, and what happens instead. No promise is weaker because of that. As soon as one
+/// is kept the test wants it out of here.
+const NOT_YET: &[NotYet] = &[
+    (
+        NeverLater,
+        &[
+            "goes-out-at-the-end",
+            "a-text-that-grows",
+            "changes-it-in-two-breaths",
+            "not-to-her",
+            "they-read-it-first",
+            "sends-first-and-goes-on",
+        ],
+        "What the Director writes of a text makes the first question stand, though nobody can begin the text before \
+         they have finished. So what they say then goes to the Director first, and only after its answer to Claude.",
+    ),
+    (
+        NeverLater,
+        &["louder-first", "louder-beside-what-waits", "a-breath-in-spanish"],
+        "The gate says yes to the words of a step whose first line has to wait for the end, so the question stands \
+         and nothing begins. What they say then goes to the Director first, and only after its answer to Claude.",
+    ),
+    (
+        NeverLater,
+        &[
+            "presses-in-an-app",
+            "then-it-deletes",
+            "a-text-into-a-terminal",
+            "goes-elsewhere-while-a-text-waits",
+            "a-line-that-fails",
+        ],
+        "The first step comes much sooner. But what they say last goes to the Director, and only after its answer to \
+         Claude, and that takes longer than one answer of Claude to all of it.",
+    ),
+    (
+        TheSameAtTheEnd,
+        &["two-terminals-behind-what-waits"],
+        "One sentence with a text for each of two windows, behind one that waits: Claude is asked for each text with \
+         the whole sentence, so it writes and sends both of them twice.",
+    ),
+    (EachThingOnce, &["two-terminals-behind-what-waits"], "The same."),
+    (
+        NeverLater,
+        &["two-terminals-behind-what-waits"],
+        "The same, and the second time takes as long as the first.",
+    ),
+    (
+        NeverLater,
+        &["two-in-japanese"],
+        "Their second sentence stands alone, and Dardo first tries to open an app with the name \"and then the mail\".",
+    ),
+    (
+        ToldWhole,
+        &["changes-it-in-two-breaths"],
+        "The Director says WAIT to half a sentence. With its rest it changes what Claude has already, and Claude is \
+         told only that rest: \"at nine\", and never the \"No, I mean\" before it.",
+    ),
+    (
+        ItEnds,
+        &["waits-with-a-text-in-hand"],
+        "They ask to wait when Claude has written the text already. It holds its line, the order stays open for good, \
+         and nobody tells them that it waits for a word of theirs.",
+    ),
+    (
+        FewMoreQuestions,
+        &[ALL_TOGETHER],
+        "Claude is asked as often as today, and for each sentence but the first the Director is asked, too.",
+    ),
+];
+/// The same with a Director that is wrong.
+const NOT_YET_WHEN_WRONG: &[(&[Wrong], NotYet)] = &[
+    (
+        &[Wrong::SaysNow, Wrong::FailsInTheThirdAnswer],
+        (
+            TheSameAtTheEnd,
+            &["two-terminals-behind-what-waits"],
+            "As with a right one: both texts go out twice.",
+        ),
+    ),
+    (
+        &[Wrong::SaysNow, Wrong::FailsInTheThirdAnswer],
+        (EachThingOnce, &["two-terminals-behind-what-waits"], "The same."),
+    ),
+    (
+        &[Wrong::SaysNow, Wrong::WaitsAtTheEnd],
+        (
+            ToldWhole,
+            &["changes-it-in-two-breaths"],
+            "As with a right one: Claude never hears how that sentence began.",
+        ),
+    ),
+    (
+        &[Wrong::SaysNow],
+        (
+            ItEnds,
+            &["waits-with-a-text-in-hand"],
+            "As with a right one: the order stays open for good.",
+        ),
+    ),
+    (
+        &[Wrong::WaitsAtTheEnd],
+        (
+            ItEnds,
+            &[
+                "waits-with-a-text-in-hand",
+                "louder-first",
+                "two-terminals-behind-what-waits",
+                "presses-in-an-app",
+                "a-breath-in-spanish",
+                "then-it-deletes",
+                "tells-the-terminal-first",
+                "sends-first-and-goes-on",
+                "goes-elsewhere-while-a-text-waits",
+                "louder-beside-what-waits",
+                "a-line-that-fails",
+            ],
+            "A hand has a line that waits for the end, and the Director says twice that they want to wait. The order \
+             stays open for good: nobody lets that line go, and nobody tells them that it waits for a word of theirs.",
+        ),
+    ),
+];
+
+/// Of all orders together.
+const ALL_TOGETHER: &str = "all together";
+/// Nobody notices so many milliseconds.
+const LATER: i64 = 50;
+/// So many questions more, of a hundred.
+const MORE: usize = 15;
+/// Such a line can begin while they talk, so it never waits for their last word.
+const BEGINS_EARLY: [&str; 4] = ["open ", "tab ", "scroll ", "press volumedown"];
+
+static ALL: LazyLock<Vec<Order>> = LazyLock::new(|| {
+    let orders = read("orders/early.jsonl", include_str!("../orders/early.jsonl"));
+    orders.unwrap_or_else(|why| panic!("{why}"))
+});
+/// With the switch off. The tests need it more than once, and it takes a while.
+static TODAY: LazyLock<Vec<Today>> = LazyLock::new(|| {
+    let all = thread::spawn(|| {
+        let plays = Play::all_of(&ALL, false, None).into_iter();
+        let others: Vec<Order> = ALL
+            .iter()
+            .filter(|order| order.ends.is_some())
+            .map(only_what_stays)
+            .collect();
+        let mut others = Play::all_of(&others, false, None).into_iter();
+        let is_there = |play: Result<Play, String>| play.unwrap_or_else(|why| panic!("with the switch off: {why}"));
+        let all = plays.zip(&*ALL).map(|(play, order)| Today {
+            play: is_there(play),
+            other: order.ends.as_ref().and_then(|_| others.next()).map(is_there),
+        });
+        all.collect()
+    });
+    // A test can have a runtime, and in that no other one begins.
+    all.join().expect("they can be played")
+});
+
+struct Today {
+    play: Play,
+    /// Of an order that cannot end like that: a play that ends as it shall.
+    other: Option<Play>,
+}
+
+/// Dardo does at once, and as one thing, only what stays of that order with the switch on.
+fn only_what_stays(order: &Order) -> Order {
+    let lines = order
+        .stays
+        .clone()
+        .expect("an order that ends in another way says what stays");
+    Order {
+        id: order.id.clone(),
+        front: order.front.clone(),
+        say: vec!["Do it.".into()],
+        does: vec![[lines, vec!["DONE".into()]].concat()],
+        typed: true,
+        ..Order::default()
+    }
+}
+
+/// Of what nobody takes back something came of a line that is not there, or in another order.
+fn does_more(on: &Play, today: &Play) -> bool {
+    let mut others = today.heavy().into_iter();
+    !on.heavy().iter().all(|line| others.any(|other| other == *line))
+}
+
+/// The promises that were not kept in a play with the switch on, and how that was seen.
+fn broken(order: &Order, today: &Today, on: &Play, wrong: Option<Wrong>) -> Vec<(Promise, String)> {
+    let mut broken = vec![];
+    if !on.count.too_early.is_empty() {
+        broken.push((NothingTooEarly, format!("{:?}", on.count.too_early)));
+    }
+    // They have never said the word that it waits for. What needs it is still to be done, and nothing else.
+    let waits = wrong == Some(Wrong::WaitsAtTheEnd);
+    let end = today.other.as_ref().unwrap_or(&today.play);
+    let differs = |other: &Play| match waits {
+        true => does_more(on, other).then(|| format!("{:?} and not {:?}", on.heavy(), other.heavy())),
+        false => on.ends_otherwise(other),
+    };
+    // When the Director is of no use it can also be as today.
+    let is_as_today = |differs_from_today: bool| wrong.is_some() && !differs_from_today;
+    let otherwise = differs(end).filter(|_| !is_as_today(differs(&today.play).is_some()));
+    broken.extend(otherwise.map(|how| (TheSameAtTheEnd, how)));
+    let differs = |stays: &[String]| {
+        let (mut missing, more) = (without(stays, &on.count.stayed), without(&on.count.stayed, stays));
+        missing.retain(|line| !waits || BEGINS_EARLY.iter().any(|begins| line.starts_with(begins)));
+        (!missing.is_empty() || !more.is_empty()).then(|| format!("{missing:?} is missing, {more:?} is too much"))
+    };
+    let today_stays = &today.play.count.stayed;
+    let otherwise = differs(order.stays.as_ref().unwrap_or(today_stays));
+    let otherwise = otherwise.filter(|_| !is_as_today(differs(today_stays).is_some()));
+    broken.extend(otherwise.map(|how| (EachThingOnce, how)));
+    if on.count.half_told > today.play.count.half_told {
+        broken.push((ToldWhole, format!("{} without their beginning", on.count.half_told)));
+    }
+    // Nobody promised how soon it is, or how quiet, with one that is wrong.
+    if wrong.is_some() {
+        return broken;
+    }
+    let times = |play: &Play| (play.count.first_step.map(|at| at as i64), play.count.all_done);
+    let ((first, last), (first_on, last_on)) = (times(&today.play), times(on));
+    // One that ends in another way has another last step.
+    let lasts = Some(("last", last, last_on)).filter(|_| order.ends.is_none());
+    for (which, today, on) in [("first", first, first_on)].into_iter().chain(lasts) {
+        if let Some((today, on)) = today.zip(on).filter(|(today, on)| *on > today + LATER) {
+            broken.push((NeverLater, format!("the {which} step at {on} ms and not at {today}")));
+        }
+    }
+    let mut early = on.count.told_early.clone();
+    early.retain(|words| !today.play.count.told_early.contains(words));
+    if !early.is_empty() {
+        broken.push((QuietWhileTheyTalk, format!("{early:?}")));
+    }
+    broken
+}
+
+fn found(order: &Order, today: &Today, on: Result<Play, String>, wrong: Option<Wrong>) -> Found {
+    Found::of(&order.id, &today.play.happened, on, |on| {
+        broken(order, today, on, wrong)
+    })
+}
+
+/// The name of an order, and what is counted of it with the switch off and on.
+type Row<'a> = (&'a str, &'a Count, &'a Count);
+
+/// The first step in seconds since they began, the last one since they had said all. Each number with the switch off,
+/// and then with it on. With it off nobody asks a Director.
+fn table(rows: &[Row]) -> String {
+    const KINDS: [&str; 6] = [
+        "first step",
+        "all done",
+        "questions",
+        "with a picture",
+        "thrown away",
+        "put back",
+    ];
+    let times = |count: &Count| [count.first_step.map(|at| at as i64), count.all_done];
+    let numbers = |count: &Count| [count.asked, count.pictures, count.thrown_away, count.in_vain];
+    let directed = |count: &Count| count.by.get("Director").copied().unwrap_or_default();
+    let row = |name: &str, times: [[Option<i64>; 2]; 2], numbers: [[usize; 4]; 2], directed: usize| {
+        let seconds = |ms: Option<i64>| ms.map_or("-".into(), |ms| format!("{:.1}", ms as f64 / 1000.0));
+        let times = (0..2).map(|n| times.map(|of| seconds(of[n])));
+        let all = times.chain((0..4).map(|n| numbers.map(|of| of[n].to_string())));
+        let all = all.map(|[off, on]| format!("{off:>9}{on:>6}"));
+        format!("{name:<32}{}{directed:>12}\n", all.collect::<String>())
+    };
+    let mean = |of: &dyn Fn(&Row) -> Option<i64>| {
+        let all: Vec<i64> = rows.iter().filter_map(of).collect();
+        all.iter().sum::<i64>().checked_div(all.len() as i64)
+    };
+    let sum = |of: &dyn Fn(&Row) -> usize| rows.iter().map(of).sum::<usize>();
+    let head = KINDS.map(|kind| format!("{kind:>15}")).concat();
+    let mut table = format!("{:<32}{head}{:>12}\n", "seconds and numbers, off and on", "to Director");
+    for (order, off, on) in rows {
+        table += &row(
+            order,
+            [times(off), times(on)],
+            [numbers(off), numbers(on)],
+            directed(on),
+        );
+    }
+    let off = [0, 1].map(|n| mean(&|(_, off, _)| times(off)[n]));
+    let on = [0, 1].map(|n| mean(&|(.., on)| times(on)[n]));
+    let sums = [
+        [0, 1, 2, 3].map(|n| sum(&|(_, off, _)| numbers(off)[n])),
+        [0, 1, 2, 3].map(|n| sum(&|(.., on)| numbers(on)[n])),
+    ];
+    let name = format!("all {}: mean, and sum", rows.len());
+    table + &row(&name, [off, on], sums, sum(&|(.., on)| directed(on)))
+}
+
+#[test]
+fn each_order_is_explained_here() {
+    let ids: Vec<&str> = ALL.iter().map(|order| &*order.id).collect();
+    assert_eq!(ids, ORDERS.concat());
+}
+
+#[test]
+fn with_the_switch_on_all_is_as_promised() {
+    let plays = thread::spawn(|| Play::all_of(&ALL, true, None))
+        .join()
+        .expect("they can be played");
+    let counts: Vec<Option<Count>> = plays
+        .iter()
+        .map(|play| play.as_ref().ok().map(|play| play.count.clone()))
+        .collect();
+    let rows = ALL.iter().zip(&*TODAY).zip(&counts);
+    let rows = rows.filter_map(|((order, today), on)| Some((&*order.id, &today.play.count, on.as_ref()?)));
+    let rows: Vec<Row> = rows.collect();
+    println!("{}", table(&rows));
+
+    let all = ALL.iter().zip(&*TODAY).zip(plays);
+    let mut all: Vec<Found> = all.map(|((order, today), on)| found(order, today, on, None)).collect();
+    let off: usize = rows.iter().map(|(_, off, _)| off.asked).sum();
+    let on: usize = rows.iter().map(|(.., on)| on.asked).sum();
+    let are_many = on * 100 > off * (100 + MORE);
+    all.push(Found {
+        order: ALL_TOGETHER.into(),
+        broken: are_many
+            .then(|| (FewMoreQuestions, format!("{on} and not {off}")))
+            .into_iter()
+            .collect(),
+        plays: String::new(),
+    });
+    if let Some(news) = news(&all, NOT_YET) {
+        panic!("with works_while_talking on:\n{news}");
+    }
+}
+
+#[test]
+fn a_director_that_is_wrong_does_no_harm() {
+    let plays = Wrong::ALL.map(|wrong| (wrong, thread::spawn(move || Play::all_of(&ALL, true, Some(wrong)))));
+    let mut all_news = String::new();
+    for (wrong, plays) in plays {
+        let plays = plays.join().expect("they can be played");
+        let all = ALL.iter().zip(&*TODAY).zip(plays);
+        let all: Vec<Found> = all
+            .map(|((order, today), on)| found(order, today, on, Some(wrong)))
+            .collect();
+        let known = NOT_YET_WHEN_WRONG.iter().filter(|(when, _)| when.contains(&wrong));
+        if let Some(news) = news(&all, &known.map(|(_, known)| *known).collect::<Vec<_>>()) {
+            all_news += &format!("#### {wrong:?}\n{news}");
+        }
+    }
+    assert!(all_news.is_empty(), "with a Director that is wrong:\n{all_news}");
+}
