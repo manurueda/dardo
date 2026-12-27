@@ -110,6 +110,8 @@ pub struct Did {
 pub enum No {
     /// As an app says it to the brain.
     Fails(NotDone),
+    /// They still talk, and nobody could put back all that it does.
+    Waits,
     /// Nobody has drawn yet what comes of such a line.
     Unknown,
 }

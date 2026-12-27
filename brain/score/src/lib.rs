@@ -2,6 +2,7 @@
 //! the models and the computer, and what of each came when. For tests only.
 
 mod app;
+mod back;
 mod busy;
 mod claude;
 mod compare;

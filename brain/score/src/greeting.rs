@@ -1,12 +1,12 @@
-//! How the app introduces itself: as the app for the Mac does, with the settings that everybody begins with. By that the
-//! brain knows what it can ask of it, and what needs their yes. It is `greeting()` in `plan.rs` of `mac/app`.
+//! How the app introduces itself: as the app for the Mac does, with the settings that everybody begins with. By that
+//! the brain knows what it can ask of it, and what needs their yes. It is `greeting()` in `plan.rs` of `mac/app`.
 
 use dardo_protocol::brain::{Capture, Platform, SessionCreate};
 use dardo_protocol::{CAPABILITIES, Mode};
 
 /// What the app for the Mac can do, too, and this one as well. Not here is `ax.kept`: nothing on this Mac goes away
-/// while they are asked to pay for it.
-const CAN: [&str; 11] = [
+/// while they are asked to pay for it. Nor `ax.looks` and `repeats`, which are for what Dardo does later by itself.
+const CAN: [&str; 12] = [
     "ax.at",
     "ax.focus",
     "ax.app",
@@ -16,6 +16,7 @@ const CAN: [&str; 11] = [
     "orders",
     "payments",
     "tokens",
+    "undo",
     "draw",
     "draw.visible",
 ];

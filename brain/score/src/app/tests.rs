@@ -1,5 +1,5 @@
-//! The app without a brain. The tests say what one would say to it, and hear what it answers and when: that is all that a
-//! brain ever knows of the Mac.
+//! The app without a brain. The tests say what one would say to it, and hear what it answers and when: that is all that
+//! a brain ever knows of the Mac.
 
 use dardo_kernel::Job;
 use dardo_kernel::connection::Connection;
@@ -105,7 +105,9 @@ async fn it_opens_a_session_tells_its_state_and_shows_its_screen() {
     let asked = world.hears(asked).await.1;
     assert_eq!((asked.mode, asked.platform), (Mode::Drive, Some(Platform::Macos)));
     let can = asked.capabilities.unwrap();
-    assert!(can.iter().any(|it| it == "ax.query") && can.iter().any(|it| it == "countdown"));
+    for what in ["ax.query", "countdown", "undo"] {
+        assert!(can.iter().any(|it| it == what), "{what}");
+    }
     let picture = |event| match event {
         ClientEvent::FrameMeta(details) => Some(details.seq),
         _ => None,
@@ -118,6 +120,42 @@ async fn it_opens_a_session_tells_its_state_and_shows_its_screen() {
     let notes = (Some("Notes".to_owned()), Some("Note".to_owned()));
     assert_eq!(world.hears(state).await, (0, notes.clone()));
     assert_eq!(world.hears(state).await, (500, notes));
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn lines_that_nobody_wants_any_more_go_back() {
+    let mut world = World::new(Order::default());
+    let line = |id: &str, line: &str| json!({"cmds": [{"cmd_id": id, "line": line, "keeps": "everything"}]});
+    world.tells(ev::COMMANDS, line("c_1", "open \"Mail\""));
+    world.tells(ev::COMMANDS, line("c_2", "press cmd+w"));
+    world.tells(ev::COMMANDS, line("c_3", "press volumeup"));
+    let undoes = json!({"cmds": [{"cmd_id": "c_4", "line": "", "undoes": ["c_1", "c_3"], "untouched": true}]});
+    world.tells(ev::COMMANDS, undoes);
+    let only_after = Some("only_after_the_end: unknown".to_owned());
+    assert_eq!(world.ends().await, (100, ("c_1".into(), None)));
+    assert_eq!(
+        world.ends().await,
+        (100, ("c_2".into(), only_after)),
+        "it refuses at once"
+    );
+    assert_eq!(world.ends().await, (200, ("c_3".into(), None)));
+    let taken = |event| match event {
+        ClientEvent::CommandResults(ran) => ran.results[0].observed.clone(),
+        _ => None,
+    };
+    let (at, observed) = world.hears(taken).await;
+    let went_back = |line: &str, what: &str| json!({"lines": [line], "what": what, "became": "back"});
+    let expected = json!([went_back("c_3", "level"), went_back("c_1", "front")]);
+    assert_eq!((at, &observed["taken"]), (300, &expected));
+    assert_eq!((&*world.app.mac().front, world.app.mac().volume), ("Notes", 8));
+    assert_eq!(
+        world.told()[1..],
+        [
+            "100 runs press cmd+w: only_after_the_end: unknown",
+            "100 runs press volumeup: ok",
+            "200 puts back open \"Mail\" and press volumeup: level back, front back"
+        ]
+    );
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]

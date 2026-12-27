@@ -1,6 +1,6 @@
-//! What Claude writes when it works. Asked with their own words it writes what the order says for the pieces in them. With
-//! a list it is told in notes of Dardo which steps are its next ones, and then it writes the lines of those. As the real
-//! one it knows what came of its lines, so it writes none again that is done.
+//! What Claude writes when it works. Asked with their own words it writes what the order says for the pieces in them.
+//! With a list it is told in notes of Dardo which steps are its next ones, and then it writes the lines of those. As
+//! the real one it knows what came of its lines, so it writes none again that is done.
 
 use std::collections::{BTreeSet, VecDeque};
 use std::mem::take;
@@ -211,8 +211,8 @@ impl Hand {
         }
     }
 
-    /// The place of the step that they mean. One that is done to its end is another one when it comes again, but not when
-    /// it `is_open`: then only its number is missing.
+    /// The place of the step that they mean. One that is done to its end is another one when it comes again, but not
+    /// when it `is_open`: then only its number is missing.
     fn step(&mut self, order: &Order, number: Option<u32>, words: String, is_open: bool) -> Result<usize, String> {
         let goes_on = |step: &Step| {
             let is_same = number.is_some() && step.number == number;
@@ -393,8 +393,8 @@ fn lines_for(order: &Order, step: &str) -> Result<Vec<String>, String> {
     match !pieces.is_empty() && all == without_blanks(step) {
         true => Ok(pieces.into_iter().flat_map(|n| order.does[n].clone()).collect()),
         false => Err(format!(
-            "{}: Claude is told to do a step, and nobody says what it writes for it. Write into \"steps\" the lines for \
-             {}",
+            "{}: Claude is told to do a step, and nobody says what it writes for it. Write into \"steps\" the lines \
+             for {}",
             order.id,
             quote(step)
         )),

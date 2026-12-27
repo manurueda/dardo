@@ -1,5 +1,5 @@
-//! The user's voice, and an ear that knows it. The sound of a piece is as loud as its number, so the ear hears what came
-//! through the app and the brain, and nothing else. Each sound has a length of its own.
+//! The user's voice, and an ear that knows it. The sound of a piece is as loud as its number, so the ear hears what
+//! came through the app and the brain, and nothing else. Each sound has a length of its own.
 
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;

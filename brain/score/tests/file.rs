@@ -1,6 +1,6 @@
-//! Orders from any file, as many as somebody has, and of each only its numbers: how soon something was done, how often who
-//! was asked, what came too early. So two brains, or one with a switch off and on, can be compared on orders that are
-//! nobody else's business.
+//! Orders from any file, as many as somebody has, and of each only its numbers: how soon something was done, how often
+//! who was asked, what came too early. So two brains, or one with a switch off and on, can be compared on orders that
+//! are nobody else's business.
 
 use std::fs::{self, File};
 use std::io::Write;

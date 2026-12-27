@@ -1,6 +1,7 @@
-//! Whoever is asked. One stand-in for all of them: Claude in Live, the one that does what they typed, any model that plans
-//! or judges, and the Director, which keeps the list while they talk. What each of them writes is in `hand.rs` and in
-//! `director.rs`. Of each question this notes when it came, what it said word for word, and what became of the answer.
+//! Whoever is asked. One stand-in for all of them: Claude in Live, the one that does what they typed, any model that
+//! plans or judges, and the Director, which keeps the list while they talk. What each of them writes is in `hand.rs`
+//! and in `director.rs`. Of each question this notes when it came, what it said word for word, and what became of the
+//! answer.
 
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
@@ -136,7 +137,8 @@ impl Claude {
     }
 }
 
-const DIRECTOR: &str = "Director";
+/// The name of whoever keeps the list, in what is noted.
+pub const DIRECTOR: &str = "Director";
 
 /// Whoever thinks of the lines has to know which of them somebody has read.
 trait Writer {

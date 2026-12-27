@@ -9,7 +9,8 @@ use crate::happened::{Happened, Moment, Ran, What};
 
 #[derive(Default)]
 pub struct Diary {
-    /// `None`: nothing has happened yet. The first thing that does is the first sound of the order, or that it is typed.
+    /// `None`: nothing has happened yet. The first thing that does is the first sound of the order, or that it is
+    /// typed.
     began: Cell<Option<Instant>>,
     all: RefCell<Vec<Moment>>,
 }

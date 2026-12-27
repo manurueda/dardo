@@ -1,6 +1,6 @@
 //! The app at the other end of the brain. It opens a session as the app for the Mac does, runs the lines on the drawn
-//! Mac one after another, answers what is asked about its screen, and says yes when the order says that they do. What it
-//! hears and does it writes down.
+//! Mac one after another and puts back those that are not wanted any more. It answers what is asked about its screen,
+//! and says yes when the order says that they do. What it hears and does it writes down.
 
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
@@ -17,13 +17,15 @@ use dardo_protocol::brain::{
     self, AxElement, AxFocus, AxResult, ClientState, CommandResult, CommandResults, InputTextAppend, LiveStart,
     Order as Asked, PlanUpdated, RecordSet, Speaker, StepState,
 };
-use dardo_protocol::{AxQuery, BrainEvent, Label, WireCommand, ev};
+use dardo_protocol::{AxQuery, BrainEvent, Label, NotDone, WireCommand, ev};
+use dardo_undo::Taken;
 use futures_util::future::join3;
 use serde_json::{Map, json};
 use tokio::sync::Notify;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender};
 use tokio::time::sleep;
 
+use crate::back::Back;
 use crate::busy::Busy;
 use crate::diary::Diary;
 use crate::greeting::greeting;
@@ -45,13 +47,14 @@ pub struct App {
     /// As it is when an order begins.
     at_first: Mac,
     mac: RefCell<Mac>,
+    back: RefCell<Back>,
     order: RefCell<Rc<Order>>,
     /// The first one runs.
     lines: RefCell<VecDeque<WireCommand>>,
     news: Notify,
     stopped: Notify,
-    /// So many lines of the order have begun.
-    begun: Cell<usize>,
+    /// The names of the lines of the order that have begun.
+    begun: RefCell<Vec<String>>,
     /// The last line that was done.
     last: RefCell<Option<String>>,
     pointer: Cell<Point>,
@@ -73,12 +76,13 @@ impl App {
             wire,
             diary,
             mac: RefCell::new(mac.clone()),
+            back: RefCell::default(),
             at_first: mac,
             order: RefCell::default(),
             lines: RefCell::default(),
             news: Notify::new(),
             stopped: Notify::new(),
-            begun: Cell::default(),
+            begun: RefCell::default(),
             last: RefCell::default(),
             pointer: Cell::default(),
             busy: RefCell::default(),
@@ -145,7 +149,8 @@ impl App {
         if self.mac.replace(mac) != *self.mac.borrow() {
             self.screen.changes(Duration::ZERO);
         }
-        self.begun.set(0);
+        self.back.take();
+        self.begun.take();
         self.order.replace(order);
         Ok(())
     }
@@ -285,19 +290,15 @@ impl App {
     }
 
     async fn runs(&self, line: &WireCommand) {
+        if let Some(lines) = &line.undoes {
+            return self.puts_back(&line.cmd_id, lines).await;
+        }
         let order = self.order.borrow().clone();
-        self.begun.set(self.begun.get() + 1);
+        self.begun.borrow_mut().push(line.cmd_id.clone());
         let (at, takes) = (self.wire.clock.now(), Duration::from_millis(order.takes));
-        let did = match order.fails == Some(self.begun.get()) {
+        let did = match order.fails == Some(self.begun.borrow().len()) {
             true => Err("it did not work".to_owned()),
-            false => {
-                let before = self.mac();
-                let did = self.does(line);
-                if self.mac() != before {
-                    self.screen.changes(takes + Duration::from_millis(order.draws));
-                }
-                did
-            }
+            false => self.is_seen(|| self.does(line)),
         };
         let (did, error) = match did {
             Ok(did) => (did, None),
@@ -309,7 +310,10 @@ impl App {
             effects: did.effects,
             came: None,
         }));
-        sleep(takes).await;
+        // Whoever refuses it does so at once.
+        if error.as_deref().and_then(NotDone::of) != Some(NotDone::OnlyAfterTheEnd) {
+            sleep(takes).await;
+        }
         self.diary.is_done(place, error.clone().map_or(Ok(()), Err));
         let result = CommandResult {
             cmd_id: line.cmd_id.clone(),
@@ -323,6 +327,48 @@ impl App {
         self.wire
             .tell(ev::COMMAND_RESULTS, &CommandResults { results: vec![result] });
         self.last.replace(Some(line.cmd_id.clone()));
+    }
+
+    /// What these did. It takes as long as a line. Whether the user has `untouched` the Mac since then nobody has to
+    /// ask: here they only talk.
+    async fn puts_back(&self, id: &str, lines: &[String]) {
+        let (at, takes) = (self.wire.clock.now(), Duration::from_millis(self.order.borrow().takes));
+        let taken = self.is_seen(|| self.back.borrow_mut().takes_back(lines, &mut self.mac.borrow_mut()));
+        let numbers = |names: &[String]| {
+            let begun = self.begun.borrow();
+            let number = |name: &String| begun.iter().position(|line| line == name);
+            names.iter().filter_map(number).collect::<Vec<usize>>()
+        };
+        let numbered = |thing: &Taken<String>| Taken {
+            lines: numbers(&thing.lines),
+            what: thing.what,
+            became: thing.became,
+        };
+        self.diary.notes(What::PutsBack {
+            lines: numbers(lines),
+            became: taken.iter().map(numbered).collect(),
+        });
+        sleep(takes).await;
+        let result = CommandResult {
+            cmd_id: id.into(),
+            ok: true,
+            at,
+            error: None,
+            observed: Some(Map::from_iter([("taken".into(), json!(taken))])),
+        };
+        self.wire
+            .tell(ev::COMMAND_RESULTS, &CommandResults { results: vec![result] });
+    }
+
+    /// The screen shows what this changed once the line is over and it has drawn it.
+    fn is_seen<T>(&self, does: impl FnOnce() -> T) -> T {
+        let before = self.mac();
+        let did = does();
+        if self.mac() != before {
+            let order = self.order.borrow();
+            self.screen.changes(Duration::from_millis(order.takes + order.draws));
+        }
+        did
     }
 
     /// The error is the one for the brain.
@@ -344,8 +390,11 @@ impl App {
         if let Some(at) = command.end_point() {
             self.pointer.set(at);
         }
-        self.mac.borrow_mut().does(&command).map_err(|no| match no {
+        let mut back = self.back.borrow_mut();
+        let did = back.does(&line.cmd_id, line.keeps, &command, &mut self.mac.borrow_mut());
+        did.map_err(|no| match no {
             No::Fails(why) => why.as_str().into(),
+            No::Waits => NotDone::OnlyAfterTheEnd.saying("unknown"),
             No::Unknown => {
                 unknown();
                 "nobody has drawn it".into()

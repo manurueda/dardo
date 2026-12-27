@@ -1,7 +1,7 @@
 //! The stand-in for the Director, which keeps the list of what they want while they still talk. The order says what a
-//! right one writes because of each piece. It finds out from its questions which pieces it has heard to their end, so it
-//! writes the right lines however the brain cuts what they say. How a Director can be wrong is in this file, too, and
-//! nowhere else.
+//! right one writes because of each piece. It finds out from its questions which pieces it has heard to their end, so
+//! it writes the right lines however the brain cuts what they say. How a Director can be wrong is in this file, too,
+//! and nowhere else.
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::time::Duration;

@@ -7,8 +7,8 @@ const HISTORY: &str = include_str!("../../../live/src/history.rs");
 const ERRAND: &str = include_str!("../../../live/src/errand.rs");
 
 fn order() -> Order {
-    let line = r#"{"id": "a", "say": ["Open the mail", "and show me the bill.", "Then find a free day.", "Which is it?"],
-                   "pauses": [200, 900, 900],
+    let line = r#"{"id": "a", "pauses": [200, 900, 900],
+                   "say": ["Open the mail", "and show me the bill.", "Then find a free day.", "Which is it?"],
                    "does": [["open \"Mail\""], ["click @\"Bill\"", "(looks)", "click @\"More\""],
                             ["open \"Calendar\"", "click @\"Friday|Viernes\""], ["DONE It is on **Friday**."]],
                    "steps": {"open the mail": ["open \"Mail\""], "find a free day": ["open \"Calendar\"", "press tab"],

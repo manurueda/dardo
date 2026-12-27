@@ -1,5 +1,5 @@
-//! Where two texts of plays differ first: the order, and what stands there in each of them. It is for whoever reads why a
-//! test failed, and has to know whether that was on purpose.
+//! Where two texts of plays differ first: the order, and what stands there in each of them. It is for whoever reads why
+//! a test failed, and has to know whether that was on purpose.
 
 /// So many lines of each are shown. More is in the text itself.
 const SHOWN: usize = 6;

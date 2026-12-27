@@ -1,5 +1,5 @@
-//! What is said, and what Claude makes of it. One order is one line of JSON, so whoever adds one writes no Rust, and what
-//! it does not say is as it was measured. A field that nobody here knows is for another test.
+//! What is said, and what Claude makes of it. One order is one line of JSON, so whoever adds one writes no Rust, and
+//! what it does not say is as it was measured. A field that nobody here knows is for another test.
 
 use std::collections::BTreeMap;
 use std::time::Duration;
@@ -30,9 +30,9 @@ pub struct Order {
     pub ms: Option<Vec<u64>>,
     /// For each piece the lines that Claude writes because of it.
     pub does: Vec<Vec<String>>,
-    /// For each piece the lines that the Director writes because of it, in its own words: `NOW 1 open the mail`. Entries
-    /// count from 1 in this order, and `s2` is the sentence in which the second piece ends. An empty list is DONE. `None`:
-    /// nobody has thought of a Director.
+    /// For each piece the lines that the Director writes because of it, in its own words: `NOW 1 open the mail`.
+    /// Entries count from 1 in this order, and `s2` is the sentence in which the second piece ends. An empty list is
+    /// DONE. `None`: nobody has thought of a Director.
     pub directs: Option<Vec<Vec<String>>>,
     /// What it writes when it is asked once more at the end.
     pub finished: Vec<String>,

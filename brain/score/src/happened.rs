@@ -1,10 +1,12 @@
-//! What came of one order, moment after moment, as data and as text for whoever compares it with another play. Only what
-//! is the same in every run is in it: no number of a session, no date, no path and no name of a computer.
+//! What came of one order, moment after moment, as data and as text for whoever compares it with another play. Only
+//! what is the same in every run is in it: no number of a session, no date, no path and no name of a computer.
 
 use std::fmt::{self, Display, Formatter};
 
 use dardo_lines::quote;
 use dardo_protocol::brain::End;
+use dardo_undo::Taken;
+use serde::Serialize;
 use serde_json::json;
 
 use crate::mac::Effect;
@@ -44,6 +46,12 @@ pub enum What {
         lines: usize,
     },
     Runs(Ran),
+    /// What these lines did goes back, by their numbers: the first one of the order has 0. `became`: each thing that
+    /// they had changed. It is as before when it is `Back`.
+    PutsBack {
+        lines: Vec<usize>,
+        became: Vec<Taken<usize>>,
+    },
     /// They are asked whether that may be done. `by_itself`: they only hear of it, and it is unless they stop it.
     IsAsked {
         about: String,
@@ -105,6 +113,16 @@ impl Happened {
         }
     }
 
+    /// The line with this number.
+    fn ran(&self, line: usize) -> &str {
+        let ran = |moment: &Moment| matches!(moment.what, What::Runs(_));
+        let moment = self.all.iter().filter(|moment| ran(moment)).nth(line);
+        match moment.map(|moment| &moment.what) {
+            Some(What::Runs(ran)) => &ran.line,
+            _ => "a line",
+        }
+    }
+
     fn line(&self, what: &What) -> String {
         match what {
             What::Says(words) => format!("they say {}", quote(words)),
@@ -118,6 +136,19 @@ impl Happened {
                 format!("{} is dropped after {}", self.who(*question), count(*lines, "line"))
             }
             What::Runs(ran) => ran.to_string(),
+            What::PutsBack { lines, became } => {
+                let lines: Vec<&str> = lines.iter().map(|line| self.ran(*line)).collect();
+                let became = became
+                    .iter()
+                    .map(|thing| format!("{} {}", word(thing.what), word(thing.became)));
+                let became = became.collect::<Vec<_>>().join(", ");
+                let became = if became.is_empty() {
+                    "nothing was changed"
+                } else {
+                    &became
+                };
+                format!("puts back {}: {became}", lines.join(" and "))
+            }
             What::IsAsked {
                 about,
                 by_itself: false,
@@ -188,9 +219,9 @@ fn count(n: usize, what: &str) -> String {
     }
 }
 
-/// As the app gets it: `went on`.
-fn word(how: End) -> String {
-    json!(how).as_str().unwrap_or_default().to_owned()
+/// As the brain and the app say it to each other: `went on`.
+fn word(what: impl Serialize) -> String {
+    json!(what).as_str().unwrap_or_default().to_owned()
 }
 
 /// FNV-1a: the same on every computer and with every compiler.
@@ -201,6 +232,8 @@ fn hash(text: &str) -> u64 {
 
 #[cfg(test)]
 mod tests {
+    use dardo_undo::{Became, Thing};
+
     use super::*;
 
     #[test]
@@ -229,6 +262,17 @@ mod tests {
             how,
             why: why.map(String::from),
         };
+        let puts_back = |lines: Vec<usize>, became: &[(Thing, Became)]| What::PutsBack {
+            became: became
+                .iter()
+                .map(|&(what, became)| Taken {
+                    lines: lines.clone(),
+                    what,
+                    became,
+                })
+                .collect(),
+            lines,
+        };
         let is_asked = |by_itself| What::IsAsked {
             about: "Send it?".into(),
             by_itself,
@@ -245,6 +289,14 @@ mod tests {
             (1850, What::Runs(ran)),
             (2000, What::Runs(failed)),
             (2100, What::Runs(Ran::of("press tab"))),
+            (
+                2100,
+                puts_back(
+                    vec![1, 2],
+                    &[(Thing::Front, Became::Back), (Thing::Field, Became::Yours)],
+                ),
+            ),
+            (2100, puts_back(vec![0], &[])),
             (2100, is_asked(true)),
             (2200, What::Dropped { question: 1, lines: 3 }),
             (2200, What::Answered(1)),
@@ -274,6 +326,8 @@ mod tests {
   1850 runs click 20 40 on "Send": ok, sends
   2000 runs tab "Bread": no_tab
   2100 runs press tab: broken off
+  2100 puts back tab "Bread" and press tab: front back, field yours
+  2100 puts back click 20 40: nothing was changed
   2100 they hear what comes "Send it?"
   2200 Live is dropped after 3 lines
   2200 Live has written all

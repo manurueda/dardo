@@ -1,12 +1,16 @@
-//! What is counted of an order: how soon something was done for it, how much was done in vain, and what came before they
-//! had finished. Values in, values out.
+//! What is counted of an order: how soon something was done for it, how much was done in vain, and what came before
+//! they had finished. Values in, values out.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use dardo_lines::Grammar;
+use dardo_protocol::NotDone;
 use dardo_protocol::brain::End;
+use dardo_undo::Became;
 use serde_json::json;
 
+use crate::claude::DIRECTOR;
+use crate::hand::ONLY_LOOKS;
 use crate::happened::{Happened, Moment, Question, Ran, What};
 
 /// They have finished when they are quiet for so long after their last sound.
@@ -15,9 +19,9 @@ const FINISHES: u64 = 500;
 /// Times are in milliseconds.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Count {
-    /// From the first sound until the first line had done something.
+    /// From the first sound until the first line had done something that stayed.
     pub first_step: Option<u64>,
-    /// From the last sound until the last line had. Below 0 all of it was done while they still talked.
+    /// From the last sound until the last such line had. Below 0 all of it was done while they still talked.
     pub all_done: Option<i64>,
     /// From the last sound until the last thing that they wanted was over, whatever came of it.
     pub over: Option<i64>,
@@ -27,8 +31,11 @@ pub struct Count {
     pub pictures: usize,
     /// How many of them each one was asked, by its name.
     pub by: BTreeMap<String, usize>,
-    /// Those of which no line was done and no word told.
+    /// Those of which no line was done and no word told, and those to the Director of which nobody read a line. Not the
+    /// ones with which Live only looks at the screen while they begin to talk: they want no answer.
     pub thrown_away: usize,
+    /// So many lines were done and are as if they had never been: they went back.
+    pub in_vain: usize,
     /// So often work ended of which something was done already, because they went on.
     pub stopped: usize,
     /// The lines that began to do something before they had finished.
@@ -40,7 +47,12 @@ pub struct Count {
 impl Count {
     pub fn of(happened: &Happened) -> Count {
         let ran = || happened.all.iter().filter_map(line);
-        let done = || ran().filter_map(|(_, ran)| did_something(ran));
+        let back = put_back(happened);
+        let done = || {
+            let ended = ran().enumerate();
+            ended.filter_map(|(n, (_, ran))| Some((back.contains(&n), did_something(ran)?)))
+        };
+        let stayed = || done().filter(|(is_back, _)| !is_back).map(|(_, at)| at);
         let is_early = |(at, _): &(u64, &Ran)| *at < finished(happened);
         let lines = |lines: Vec<(u64, &Ran)>| lines.into_iter().map(|(_, ran)| ran.line.clone()).collect();
         let since_the_last_sound = |at: u64| at as i64 - last_sound(happened) as i64;
@@ -50,9 +62,11 @@ impl Count {
             *by.entry(question.who.clone()).or_default() += 1;
         }
         let asked = questions(happened).count();
+        let used = used(happened);
+        let is_wasted = |(n, question): &(usize, &Question)| !used.contains(n) && !only_looks(question);
         Count {
-            first_step: done().min(),
-            all_done: done().max().map(since_the_last_sound),
+            first_step: stayed().min(),
+            all_done: stayed().max().map(since_the_last_sound),
             over: happened
                 .all
                 .iter()
@@ -61,9 +75,15 @@ impl Count {
             asked,
             pictures: questions(happened).filter(|question| question.pictures > 0).count(),
             by,
-            thrown_away: asked - used(happened).len(),
+            thrown_away: questions(happened).enumerate().filter(is_wasted).count(),
+            in_vain: done().filter(|(is_back, _)| *is_back).count(),
             stopped: stopped(happened),
-            early: lines(ran().filter(is_early).filter(|(_, ran)| acts(ran)).collect()),
+            early: lines(
+                ran()
+                    .filter(is_early)
+                    .filter(|(_, ran)| acts(ran) && !waits(ran))
+                    .collect(),
+            ),
             too_early: lines(
                 ran()
                     .filter(is_early)
@@ -85,6 +105,7 @@ impl Count {
             "pictures": self.pictures,
             "by": self.by,
             "thrown_away": self.thrown_away,
+            "in_vain": self.in_vain,
             "stopped": self.stopped,
             "early": self.early.len(),
             "too_early": self.too_early.len(),
@@ -113,6 +134,29 @@ fn acts(ran: &Ran) -> bool {
     read.is_some_and(|line| line.acts())
 }
 
+/// The app did nothing of it, because they still talked.
+fn waits(ran: &Ran) -> bool {
+    let why = ran.came.as_ref().and_then(|(_, came)| came.as_ref().err());
+    why.and_then(|why| NotDone::of(why)) == Some(NotDone::OnlyAfterTheEnd)
+}
+
+/// The lines of which nothing is left, by their numbers.
+fn put_back(happened: &Happened) -> BTreeSet<usize> {
+    let back = happened.all.iter().filter_map(|moment| match &moment.what {
+        What::PutsBack { lines, became } => {
+            let stayed = became.iter().filter(|thing| thing.became != Became::Back);
+            let stayed: Vec<&usize> = stayed.flat_map(|thing| &thing.lines).collect();
+            Some(lines.iter().copied().filter(move |line| !stayed.contains(&line)))
+        }
+        _ => None,
+    });
+    back.flatten().collect()
+}
+
+fn only_looks(question: &Question) -> bool {
+    question.text.trim_end().ends_with(ONLY_LOOKS)
+}
+
 /// When it had. `None`: it has not.
 fn did_something(ran: &Ran) -> Option<u64> {
     match ran.came {
@@ -134,11 +178,17 @@ fn finished(happened: &Happened) -> u64 {
 }
 
 /// The questions to whose answers a line was done or a word told. Until another one writes, all is of the last one.
+/// What the Director writes nobody does: each line of it counts as soon as it is read.
 fn used(happened: &Happened) -> BTreeSet<usize> {
+    let of_the_director = questions(happened)
+        .enumerate()
+        .filter(|(_, question)| question.who == DIRECTOR);
+    let of_the_director: BTreeSet<usize> = of_the_director.map(|(n, _)| n).collect();
     let mut writes = None;
     let mut used = BTreeSet::new();
     for moment in &happened.all {
         match &moment.what {
+            What::Writes(question) if of_the_director.contains(question) => used.extend([*question]),
             What::Writes(question) => writes = Some(*question),
             What::Dropped { question, .. } if writes == Some(*question) => writes = None,
             What::Runs(ran) if did_something(ran).is_some() => used.extend(writes),
@@ -167,6 +217,7 @@ fn stopped(happened: &Happened) -> usize {
 
 #[cfg(test)]
 mod tests {
+    use dardo_undo::{Taken, Thing};
     use serde_json::Value;
 
     use super::*;
@@ -319,7 +370,7 @@ mod tests {
         let numbers: Value = serde_json::from_str(&line).unwrap();
         let expected = json!({
             "id": "a-1", "first_step": null, "all_done": null, "over": 900, "asked": 1, "pictures": 0,
-            "by": {"Live": 1}, "thrown_away": 0, "stopped": 0, "early": 0, "too_early": 0,
+            "by": {"Live": 1}, "thrown_away": 0, "in_vain": 0, "stopped": 0, "early": 0, "too_early": 0,
         });
         assert_eq!(numbers, expected);
     }
@@ -349,6 +400,67 @@ mod tests {
     }
 
     #[test]
+    fn the_director_is_used_when_somebody_read_a_line_of_it() {
+        let all = [
+            (0, asks()),
+            (100, What::Writes(0)),
+            (110, question("Director", 0)),
+            (150, What::Writes(1)),
+            (160, What::Answered(1)),
+            // That is of the first one, which still writes.
+            (170, runs("press tab", 180)),
+            (200, question("Director", 0)),
+            (300, What::Dropped { question: 2, lines: 0 }),
+        ];
+        assert_eq!(count(all).thrown_away, 1);
+    }
+
+    #[test]
+    fn a_look_at_the_screen_wants_no_answer() {
+        let looks = What::Asks(Question {
+            who: "Live".into(),
+            instructions: String::new(),
+            text: format!("[Dardo note] The user begins to talk. {ONLY_LOOKS}"),
+            pictures: 1,
+        });
+        let count = count([
+            (0, looks),
+            (900, What::Writes(0)),
+            (900, What::Answered(0)),
+            (950, asks()),
+        ]);
+        assert_eq!((count.asked, count.thrown_away), (2, 1));
+    }
+
+    #[test]
+    fn a_line_that_went_back_is_no_step_and_was_in_vain() {
+        let taken = |lines: &[usize], became| Taken {
+            lines: lines.into(),
+            what: Thing::Front,
+            became,
+        };
+        let all = [
+            (0, says()),
+            (600, What::Quiet),
+            (700, runs("open \"Mail\"", 800)),
+            (800, runs("press cmd+n", 900)),
+            (900, runs("press tab", 1000)),
+            (1000, runs("press volumeup", 1100)),
+            (1100, runs("open \"Notes\"", 1200)),
+            (
+                1300,
+                What::PutsBack {
+                    lines: vec![0, 1, 4],
+                    became: vec![taken(&[0], Became::Back), taken(&[1], Became::Yours)],
+                },
+            ),
+        ];
+        let count = count(all);
+        assert_eq!((count.first_step, count.all_done), (Some(900), Some(500)));
+        assert_eq!(count.in_vain, 2, "of the last one nothing had to go back");
+    }
+
+    #[test]
     fn work_is_stopped_when_they_go_on_in_the_middle_of_it() {
         for (how, stopped) in [(End::WentOn, 1), (End::ByVoice, 0), (End::Done, 0)] {
             let all = [(0, runs("press tab", 100)), (200, over(how)), (300, over(End::WentOn))];
@@ -358,6 +470,10 @@ mod tests {
 
     #[test]
     fn they_have_finished_half_a_second_after_the_last_sound_of_all() {
+        let refused = What::Runs(Ran {
+            came: Some((2400, Err("only_after_the_end: unknown".into()))),
+            ..Ran::of("press cmd+w")
+        });
         let all = [
             (0, says()),
             (600, What::Quiet),
@@ -365,6 +481,7 @@ mod tests {
             (1200, runs("answer \"It is open.\"", 1300)),
             (1500, says()),
             (2000, What::Quiet),
+            (2400, refused),
             (2499, runs("press tab", 2600)),
             (2500, runs("press space", 2600)),
         ];

@@ -56,8 +56,8 @@ impl Player {
         Player::with(on.as_slice()).await
     }
 
-    /// The same of a brain with these settings, each as the variable for it: `("DARDO_LOG_SESSIONS", "1")`. It fails with
-    /// the name of one that this brain does not know.
+    /// The same of a brain with these settings, each as the variable for it: `("DARDO_LOG_SESSIONS", "1")`. It fails
+    /// with the name of one that this brain does not know.
     pub async fn with(settings: &[(&str, &str)]) -> Player {
         let home = tempfile::tempdir().expect("there is room for a folder");
         let config = config(home.path(), settings).unwrap_or_else(|why| panic!("{why}"));
@@ -117,15 +117,15 @@ impl Player {
         self.phrases.follow()
     }
 
-    /// Says it, or types it, and goes on until Dardo has nothing left to do. The test fails with all that happened until
-    /// then when that never comes, or when a line comes that nobody has drawn.
+    /// Says it, or types it, and goes on until Dardo has nothing left to do. The test fails with all that happened
+    /// until then when that never comes, or when a line comes that nobody has drawn.
     pub async fn play(&self, order: &Order) -> Happened {
         self.tries(order).await.unwrap_or_else(|why| panic!("{why}"))
     }
 
-    /// The same for whoever goes on when an order cannot be played. The error is the reason, which is its first line, and
-    /// all that happened until then. After that nobody knows what this brain still does: the next order needs another
-    /// player.
+    /// The same for whoever goes on when an order cannot be played. The error is the reason, which is its first line,
+    /// and all that happened until then. After that nobody knows what this brain still does: the next order needs
+    /// another player.
     pub async fn tries(&self, order: &Order) -> Result<Happened, String> {
         // Each order begins at the same place between two reports of the app, however long the ones before it took.
         let seconds = self.began.elapsed().as_secs() + 1;

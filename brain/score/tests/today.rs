@@ -1,6 +1,6 @@
 //! With `works_while_talking` off, Dardo does what it did before: the same questions word for word, the same lines, at
-//! the same moments. These tests play `orders/today.jsonl` through the whole brain, one order after another, and compare
-//! all that came of it with `today.txt`. Nothing writes that file by itself.
+//! the same moments. These tests play `orders/today.jsonl` through the whole brain, one order after another, and
+//! compare all that came of it with `today.txt`. Nothing writes that file by itself.
 
 use std::fs;
 
