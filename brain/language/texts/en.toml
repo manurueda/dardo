@@ -1587,6 +1587,8 @@ dated = "{number}, {date}"
 
 [news."0.5.6"]
 date = 2026-12-27
+# A text for a document spoke of “paying customers” and of what nobody wants to pay, and Dardo asked for a “yes, pay”.
+better.only_writes = "Writing about payments is no longer a payment"
 # What Dardo does again and again. It goes on once there is more, or once they sign in with another account.
 better.waits_for_plan = "What repeats waits when your Claude plan is used up"
 # After five times in a row that came to nothing.

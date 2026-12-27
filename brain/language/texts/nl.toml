@@ -1716,6 +1716,8 @@ yesterday = "{number}, gisteren"
 dated = "{number}, {date}"
 
 [news."0.5.6"]
+# en: Writing about payments is no longer a payment
+better.only_writes = "Over betalingen schrijven is geen betaling meer"
 # en: What repeats waits when your Claude plan is used up
 better.waits_for_plan = "Wat zich herhaalt, wacht als je Claude-tegoed op is"
 # en: What keeps failing stops after half an hour and tells you
