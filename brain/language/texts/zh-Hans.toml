@@ -1066,6 +1066,8 @@ not_so = "时间到了，还没有发生：{what}"
 not_there = "屏幕上看不到：{what}"
 # en: It waited for your yes: {what}
 no_yes = "一直在等你同意：{what}"
+# en: Waiting: your Claude plan is used up
+used_up = "等待中：你的 Claude 用量已用完"
 # en: Stopped: {what}
 stopped = "已停止：{what}"
 # en: See it
@@ -1675,6 +1677,8 @@ yesterday = "{number}，昨天"
 dated = "{number}，{date}"
 
 [news."0.5.6"]
+# en: Writing about payments is no longer a payment
+better.only_writes = "书写与付款有关的内容，不再算作付款"
 # en: What repeats waits when your Claude plan is used up
 better.waits_for_plan = "Claude 用量用完时，重复的事会等着"
 # en: What keeps failing stops after half an hour and tells you

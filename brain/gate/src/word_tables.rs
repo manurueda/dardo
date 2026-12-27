@@ -8,6 +8,7 @@ use crate::effect::Effect;
 
 pub(crate) mod form;
 pub(crate) mod misread;
+pub(crate) mod title;
 
 /// Words for one effect.
 pub(crate) struct Risky {
@@ -961,6 +962,15 @@ pub(crate) const NOTHING_OF_IT: &[&str] = &[
      mails|e-?mails|messages|notes|tasks|reminders|rows|columns|lines|names|numbers|dates|results|pages|slides|layers|\
      bookmarks|list|playlist|entries|records|paragraphs|sections|chapters|steps)",
     "pay(?:ing)? (?:[^ ]+ )?(?:attention|heed|a visit)|para alquilar|se alquilan?",
+    // Who pays, how much and how: "a list of what each customer pays", "my notes about paying customers".
+    "paying (?:customers?|users?|clients?|subscribers?|members?|guests?|accounts?|companies|teams?|ones)",
+    "(?:who|what|which|that|how (?:much|many|often)) (?:(?:each|every|all|most|some|many|the|our|my|your|their|these|those|\
+     new|old|do|does|did) )*(?:(?:customers?|users?|clients?|people|companies|members?|subscribers?|teams?|somebody|\
+     someone|everybody|everyone|nobody|they|we|you|i|he|she) )?(?:pay|buy)",
+    "(?:que|quien(?:es)?|cuant[oa]s?|cada (?:cliente|usuario|persona|empresa|uno)) (?:(?:cada|todos|los|las|el|la|mis|tus|sus|\
+     nuestros|algunos|muchos|mas|menos|nos|me|te|se|les?|no|ya) )*(?:(?:clientes?|usuarios?|personas?|gente|empresas?|\
+     miembros|suscriptores|equipos?|uno) )?(?:pagan?|pagamos|compran?|compramos)",
+    "how to (?:pay|buy)|como (?:pagar|comprar)",
     // Why they want something else done, and that is not to pay.
     "(?:to|so (?:that )?(?:i|we)(?: can)?) (?:pay (?:less|nothing)|not pay|stop paying)(?: (?:for|so much))?",
     "(?:para|asi) (?:(?:no|dejar de|no seguir) pag(?:ar|ando|o|amos|uemos)|pag(?:ar|o|amos|uemos) (?:menos|nada))",

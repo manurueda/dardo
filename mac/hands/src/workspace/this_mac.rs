@@ -8,7 +8,7 @@ use block2::RcBlock;
 use dardo_lines::apps::is_terminal;
 use dardo_lines::itself::Part;
 use dardo_protocol::NotDone;
-use dardo_system::Desk;
+use dardo_system::{Desk, Process};
 use objc2::AnyThread;
 use objc2::rc::Retained;
 use objc2_app_kit::{
@@ -161,6 +161,10 @@ impl Workspace for MacWorkspace {
 
     fn clipboard(&self) -> isize {
         NSPasteboard::generalPasteboard().changeCount()
+    }
+
+    fn takes_a_picture(&self) -> bool {
+        Process::runs("/usr/sbin/screencapture")
     }
 }
 

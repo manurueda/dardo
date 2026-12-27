@@ -21,8 +21,6 @@
 
 https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
-<p align="center"><sub>Dardo 在 Mac 上就是这个样子，其他应用都是虚构的。一镜到底、带着时钟的录屏随后就来。</sub></p>
-
 Dardo 听你说话，靠的是你自己 Mac 上的语音模型；动脑子，靠的是你已有的 Claude 或 ChatGPT 订阅，或者你自己的模型。
 
 Dardo 是从 [Walid Boulanouar 的 Freefall](https://github.com/walidboulanouar/freefall) 起步的，用 Rust 独立重写：原来是一个 Swift 应用，旁边还跑着一个 Python 程序，现在只有一个 44 MB 的程序。[有什么不同](../../DIFFERENCES.md)（英文）。

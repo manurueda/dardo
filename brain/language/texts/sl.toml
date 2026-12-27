@@ -1111,6 +1111,8 @@ not_so = "Čas je potekel in to se ni zgodilo: {what}"
 not_there = "Na zaslonu se ne vidi: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Čakalo je na vaš da: {what}"
+# en: Waiting: your Claude plan is used up
+used_up = "Čaka: paket Claude ste porabili"
 # en: Stopped: {what}
 stopped = "Ustavljeno: {what}"
 # en: See it
@@ -1792,6 +1794,8 @@ yesterday = "{number}, včeraj"
 dated = "{number}, {date}"
 
 [news."0.5.6"]
+# en: Writing about payments is no longer a payment
+better.only_writes = "Pisanje o plačilih ni več plačilo"
 # en: What repeats waits when your Claude plan is used up
 better.waits_for_plan = "Kar se ponavlja, počaka, če porabite paket Claude"
 # en: What keeps failing stops after half an hour and tells you

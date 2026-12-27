@@ -32,9 +32,6 @@ Dardo 是一个电脑智能体，你跟它说话就行。
 ## badge.licence
 MIT 许可证
 
-## top.film
-Dardo 在 Mac 上就是这个样子，其他应用都是虚构的。一镜到底、带着时钟的录屏随后就来。
-
 ## what.text
 Dardo 听你说话，靠的是你自己 Mac 上的语音模型；动脑子，靠的是你已有的 Claude 或 ChatGPT 订阅，或者你自己的模型。
 

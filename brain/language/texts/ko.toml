@@ -1064,6 +1064,8 @@ not_so = "시간이 다 됐지만 그렇게 되지 않았어요: {what}"
 not_there = "화면에 보이지 않아요: {what}"
 # en: It waited for your yes: {what}
 no_yes = "확인을 기다리다 끝났어요: {what}"
+# en: Waiting: your Claude plan is used up
+used_up = "기다리는 중: Claude 요금제를 다 썼어요"
 # en: Stopped: {what}
 stopped = "중단했어요: {what}"
 # en: See it
@@ -1673,6 +1675,8 @@ yesterday = "{number}, 어제"
 dated = "{number}, {date}"
 
 [news."0.5.6"]
+# en: Writing about payments is no longer a payment
+better.only_writes = "결제에 대해 쓰는 것은 이제 결제로 보지 않아요"
 # en: What repeats waits when your Claude plan is used up
 better.waits_for_plan = "Claude 요금제를 다 쓰면 반복하는 일은 기다려요"
 # en: What keeps failing stops after half an hour and tells you

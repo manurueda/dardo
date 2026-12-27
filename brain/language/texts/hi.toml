@@ -1081,6 +1081,8 @@ not_so = "समय पूरा हो गया और ऐसा नहीं 
 not_there = "यह स्क्रीन पर नहीं दिख रहा: {what}"
 # en: It waited for your yes: {what}
 no_yes = "यह आपकी हाँ का इंतज़ार कर रहा था: {what}"
+# en: Waiting: your Claude plan is used up
+used_up = "इंतज़ार में: आपका Claude प्लान खत्म हो गया"
 # en: Stopped: {what}
 stopped = "रोक दिया: {what}"
 # en: See it
@@ -1714,6 +1716,8 @@ yesterday = "{number}, कल"
 dated = "{number}, {date}"
 
 [news."0.5.6"]
+# en: Writing about payments is no longer a payment
+better.only_writes = "पेमेंट के बारे में लिखना अब पेमेंट नहीं माना जाता"
 # en: What repeats waits when your Claude plan is used up
 better.waits_for_plan = "Claude प्लान खत्म हो तो बार-बार का काम इंतज़ार करता है"
 # en: What keeps failing stops after half an hour and tells you

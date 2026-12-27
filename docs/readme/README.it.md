@@ -21,8 +21,6 @@
 
 https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
-<p align="center"><sub>Ecco com’è Dardo su un Mac. Le altre app sono inventate. Una registrazione in un’unica ripresa, con un orologio, verrà dopo.</sub></p>
-
 Dardo ti sente con un modello di riconoscimento vocale, sul tuo Mac, e pensa con l’abbonamento a Claude o a ChatGPT che hai già, o con un modello tuo.
 
 Dardo è nato da [Freefall, di Walid Boulanouar](https://github.com/walidboulanouar/freefall), e ne è una riscrittura indipendente in Rust: un solo programma da 44 MB al posto di un’app in Swift con accanto un programma in Python. [Che cosa cambia](../../DIFFERENCES.md) (in inglese).

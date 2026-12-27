@@ -21,8 +21,6 @@
 
 https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
-<p align="center"><sub>This is how Dardo looks on a Mac. The other apps are made up. A recording in one take, with a clock, comes next.</sub></p>
-
 Dardo hears you with a speech model on your own Mac, and it thinks with the Claude or ChatGPT plan you already have, or with a model of your own.
 
 Dardo began as [Freefall by Walid Boulanouar](https://github.com/walidboulanouar/freefall), and is an independent rewrite of it in Rust: one program of 44 MB in place of a Swift app with a Python program beside it. [What is different](DIFFERENCES.md).

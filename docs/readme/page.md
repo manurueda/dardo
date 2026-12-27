@@ -21,8 +21,6 @@
 
 https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
-<p align="center"><sub>{{top.film}}</sub></p>
-
 {{what.text}}
 
 <p align="center"><b><a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip">{{top.download}}</a></b>{{top.claude}}</p>

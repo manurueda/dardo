@@ -1096,6 +1096,8 @@ not_so = "Время вышло, а этого не произошло: {what}"
 not_there = "На экране этого не видно: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Ждало вашего согласия: {what}"
+# en: Waiting: your Claude plan is used up
+used_up = "Ожидание: лимит Claude исчерпан"
 # en: Stopped: {what}
 stopped = "Остановлено: {what}"
 # en: See it
@@ -1753,6 +1755,8 @@ yesterday = "{number}, вчера"
 dated = "{number}, {date}"
 
 [news."0.5.6"]
+# en: Writing about payments is no longer a payment
+better.only_writes = "Текст о платежах больше не считается платежом"
 # en: What repeats waits when your Claude plan is used up
 better.waits_for_plan = "Повторы подождут, если лимит Claude исчерпан"
 # en: What keeps failing stops after half an hour and tells you

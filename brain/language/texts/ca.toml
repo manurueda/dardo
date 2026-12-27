@@ -1097,6 +1097,8 @@ not_so = "S’ha acabat el temps i no ha passat: {what}"
 not_there = "No es veu a la pantalla: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Esperava el teu sí: {what}"
+# en: Waiting: your Claude plan is used up
+used_up = "En espera: quota del Claude esgotada"
 # en: Stopped: {what}
 stopped = "Ho deixo: {what}"
 # en: See it
@@ -1730,6 +1732,8 @@ yesterday = "{number}, ahir"
 dated = "{number}, {date}"
 
 [news."0.5.6"]
+# en: Writing about payments is no longer a payment
+better.only_writes = "Escriure sobre pagaments ja no és un pagament"
 # en: What repeats waits when your Claude plan is used up
 better.waits_for_plan = "El que es repeteix espera si s’esgota la quota del Claude"
 # en: What keeps failing stops after half an hour and tells you

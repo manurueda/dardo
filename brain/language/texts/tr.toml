@@ -1081,6 +1081,8 @@ not_so = "Süre doldu ve bu olmadı: {what}"
 not_there = "Ekranda görünmüyor: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Onayınızı bekledi: {what}"
+# en: Waiting: your Claude plan is used up
+used_up = "Bekliyor: Claude kotanız bitti"
 # en: Stopped: {what}
 stopped = "Durduruldu: {what}"
 # en: See it
@@ -1714,6 +1716,8 @@ yesterday = "{number}, dün"
 dated = "{number}, {date}"
 
 [news."0.5.6"]
+# en: Writing about payments is no longer a payment
+better.only_writes = "Ödemeler hakkında yazmak artık ödeme sayılmıyor"
 # en: What repeats waits when your Claude plan is used up
 better.waits_for_plan = "Claude kotanız bitince tekrarlanan işler bekler"
 # en: What keeps failing stops after half an hour and tells you

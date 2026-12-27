@@ -1096,6 +1096,8 @@ not_so = "Čas vypršel a nestalo se to: {what}"
 not_there = "Na obrazovce to není vidět: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Čekalo to na váš souhlas: {what}"
+# en: Waiting: your Claude plan is used up
+used_up = "Čeká se: limit Claude vám došel"
 # en: Stopped: {what}
 stopped = "Zastaveno: {what}"
 # en: See it
@@ -1753,6 +1755,8 @@ yesterday = "{number}, včera"
 dated = "{number}, {date}"
 
 [news."0.5.6"]
+# en: Writing about payments is no longer a payment
+better.only_writes = "Psaní o platbách už není platba"
 # en: What repeats waits when your Claude plan is used up
 better.waits_for_plan = "Když dojde limit Claude, to, co se opakuje, počká"
 # en: What keeps failing stops after half an hour and tells you

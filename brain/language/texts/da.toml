@@ -1081,6 +1081,8 @@ not_so = "Tiden er gået, og det er ikke sket: {what}"
 not_there = "Kan ikke ses på skærmen: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Ventede på dit ja: {what}"
+# en: Waiting: your Claude plan is used up
+used_up = "Venter: din Claude-kvote er brugt op"
 # en: Stopped: {what}
 stopped = "Stoppet: {what}"
 # en: See it
@@ -1714,6 +1716,8 @@ yesterday = "{number}, i går"
 dated = "{number}, {date}"
 
 [news."0.5.6"]
+# en: Writing about payments is no longer a payment
+better.only_writes = "At skrive om betalinger er ingen betaling"
 # en: What repeats waits when your Claude plan is used up
 better.waits_for_plan = "Er din Claude-kvote brugt, venter det, der gentages"
 # en: What keeps failing stops after half an hour and tells you
