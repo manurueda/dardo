@@ -32,7 +32,7 @@ impl World {
     }
 
     /// What the brain heard since the last time.
-    fn hears(&self) -> Vec<&'static str> {
+    fn was_told(&self) -> Vec<&'static str> {
         self.brain().heard().iter().map(ClientEvent::kind).collect()
     }
 
@@ -52,16 +52,16 @@ async fn it_goes_on_by_itself_once_they_have_looked_at_its_steps() {
     for world in [World::ready().await, World::hearing().await] {
         let world = world.at_a_list().await;
         world.moves().await;
-        assert_eq!((world.hears(), world.heeds()), (vec![STOP], Stops::AllButMotion));
+        assert_eq!((world.was_told(), world.heeds()), (vec![STOP], Stops::AllButMotion));
         after(300).await;
         world.over(true, 3000).await;
         world.over(false, 500).await;
-        assert_eq!(world.hears(), [""; 0], "their hand is still on its way");
+        assert_eq!(world.was_told(), [""; 0], "their hand is still on its way");
         after(300).await;
-        assert_eq!((world.hears(), world.heeds()), (vec![GO_ON], Stops::Nothing));
+        assert_eq!((world.was_told(), world.heeds()), (vec![GO_ON], Stops::Nothing));
         world.label("Thinking").await;
         after(5000).await;
-        assert_eq!(world.hears(), [""; 0], "once for each stop");
+        assert_eq!(world.was_told(), [""; 0], "once for each stop");
     }
 }
 
@@ -76,9 +76,9 @@ async fn it_waits_until_the_pointer_lies_still() {
         world.mac.desk.point(Point::new(f64::from(x), 90.0));
         after(300).await;
     }
-    assert_eq!(world.hears(), [""; 0]);
+    assert_eq!(world.was_told(), [""; 0]);
     after(800).await;
-    assert_eq!(world.hears(), [GO_ON]);
+    assert_eq!(world.was_told(), [GO_ON]);
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
@@ -102,7 +102,7 @@ async fn it_stays_stopped_when_they_do_anything_else() {
             "clicks" => {
                 world.mac.touch(Takeover::Interrupt);
                 settle().await;
-                assert_eq!(world.hears(), [""; 0], "it has stopped already");
+                assert_eq!(world.was_told(), [""; 0], "it has stopped already");
             }
             "presses Esc" => world.escape(None).await,
             "types something" => world.wish(Wish::Ask("What time is it?".into())).await,
@@ -114,9 +114,9 @@ async fn it_stays_stopped_when_they_do_anything_else() {
             _ => {}
         }
         world.over(false, 9000).await;
-        let went_on = world.hears().contains(&GO_ON);
+        let went_on = world.was_told().contains(&GO_ON);
         assert_eq!(went_on, what == "nothing", "who {what}");
-        assert_eq!(world.heeds() == Stops::AllButMotion, false, "who {what}");
+        assert_ne!(world.heeds(), Stops::AllButMotion, "who {what}");
     }
 }
 
@@ -130,7 +130,7 @@ async fn a_press_on_the_bar_lets_it_go_on_at_once() {
         settle().await;
         world.label("Paused").await;
         world.touch(touch).await;
-        assert_eq!(world.hears(), [STOP, GO_ON]);
+        assert_eq!(world.was_told(), [STOP, GO_ON]);
     }
 }
 
@@ -140,5 +140,5 @@ async fn whoever_does_not_go_to_the_bar_has_the_mac() {
     let world = World::ready().await.at_a_list().await;
     world.moves().await;
     after(1200).await;
-    assert_eq!((world.hears(), world.heeds()), (vec![STOP], Stops::Nothing));
+    assert_eq!((world.was_told(), world.heeds()), (vec![STOP], Stops::Nothing));
 }

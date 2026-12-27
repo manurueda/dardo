@@ -138,7 +138,8 @@ async fn a_list_that_they_only_looked_at_goes_on_by_itself() {
                     assert!(told.contains(part), "{part}: {told}");
                 }
                 let news = call.news();
-                assert_eq!(news[..2], [News::GoesOn("go on".into()), News::Plan(before)]);
+                let begins = [News::Stopped, News::GoesOn("go on".into()), News::Plan(before)];
+                assert_eq!(news[..3], begins);
                 assert!(matches!(news.last(), Some(News::Says(words)) if words.ends_with("All set.")));
                 assert!(
                     !news
