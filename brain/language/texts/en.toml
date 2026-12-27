@@ -1582,6 +1582,15 @@ today = "{number}, today"
 yesterday = "{number}, yesterday"
 dated = "{number}, {date}"
 
+[news."0.5.6"]
+date = 2026-12-27
+# What Dardo does again and again. It goes on once there is more, or once they sign in with another account.
+better.waits_for_plan = "What repeats waits when your Claude plan is used up"
+# After five times in a row that came to nothing.
+better.gives_up = "What keeps failing stops after half an hour and tells you"
+# “Ada has written”, under a later notice that her app is not to be seen any more.
+better.stays_unread = "What it has found stays until you have read it"
+
 [news."0.5.5"]
 date = 2026-12-27
 # The list of the steps of a long request, under the bar at the top right. The work goes on meanwhile.

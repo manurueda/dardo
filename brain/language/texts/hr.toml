@@ -1752,6 +1752,14 @@ yesterday = "{number}, jučer"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.6"]
+# en: What repeats waits when your Claude plan is used up
+better.waits_for_plan = "Ono što se ponavlja čeka kad potrošite Claude plan"
+# en: What keeps failing stops after half an hour and tells you
+better.gives_up = "Što svaki put ne uspije, staje nakon pola sata i javi"
+# en: What it has found stays until you have read it
+better.stays_unread = "Što pronađe, ostaje dok ne pročitate"
+
 [news."0.5.5"]
 # en: Show me the list
 new.show_list.says = "Show me the list"

@@ -1730,6 +1730,14 @@ yesterday = "{number}, ontem"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.6"]
+# en: What repeats waits when your Claude plan is used up
+better.waits_for_plan = "O que se repete espera se o plano do Claude se esgotar"
+# en: What keeps failing stops after half an hour and tells you
+better.gives_up = "O que falha sempre para ao fim de meia hora e avisa"
+# en: What it has found stays until you have read it
+better.stays_unread = "O que encontra fica até o ler"
+
 [news."0.5.5"]
 # en: Show me the list
 new.show_list.says = "Mostra-me a lista"

@@ -1729,6 +1729,14 @@ yesterday = "{number}, χθες"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.6"]
+# en: What repeats waits when your Claude plan is used up
+better.waits_for_plan = "Ό,τι επαναλαμβάνεται περιμένει αν εξαντληθεί το Claude"
+# en: What keeps failing stops after half an hour and tells you
+better.gives_up = "Ό,τι αποτυγχάνει πάντα σταματά σε μισή ώρα και το λέει"
+# en: What it has found stays until you have read it
+better.stays_unread = "Ό,τι βρίσκει μένει μέχρι να το διαβάσετε"
+
 [news."0.5.5"]
 # en: Show me the list
 new.show_list.says = "Δείξε μου τη λίστα"

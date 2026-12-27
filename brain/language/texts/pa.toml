@@ -1713,6 +1713,14 @@ yesterday = "{number}, ਕੱਲ੍ਹ"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.6"]
+# en: What repeats waits when your Claude plan is used up
+better.waits_for_plan = "Claude ਪਲਾਨ ਮੁੱਕੇ ਤਾਂ ਵਾਰ-ਵਾਰ ਵਾਲਾ ਕੰਮ ਉਡੀਕਦਾ ਹੈ"
+# en: What keeps failing stops after half an hour and tells you
+better.gives_up = "ਹਰ ਵਾਰ ਨਾਕਾਮ ਹੋਵੇ ਤਾਂ ਅੱਧੇ ਘੰਟੇ ਬਾਅਦ ਰੁਕ ਕੇ ਦੱਸਦਾ ਹੈ"
+# en: What it has found stays until you have read it
+better.stays_unread = "ਜੋ ਲੱਭਦਾ ਹੈ ਉਹ ਤੁਹਾਡੇ ਪੜ੍ਹਨ ਤੱਕ ਰਹਿੰਦਾ ਹੈ"
+
 [news."0.5.5"]
 # en: Show me the list
 new.show_list.says = "Show me the list"

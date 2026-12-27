@@ -1713,6 +1713,14 @@ yesterday = "{number}, gisteren"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.6"]
+# en: What repeats waits when your Claude plan is used up
+better.waits_for_plan = "Wat zich herhaalt, wacht als je Claude-tegoed op is"
+# en: What keeps failing stops after half an hour and tells you
+better.gives_up = "Wat steeds mislukt, stopt na een half uur en zegt het je"
+# en: What it has found stays until you have read it
+better.stays_unread = "Wat hij vindt, blijft staan tot je het hebt gelezen"
+
 [news."0.5.5"]
 # en: Show me the list
 new.show_list.says = "Laat me de lijst zien"
