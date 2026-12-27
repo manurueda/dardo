@@ -3,7 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use dardo_lines::Grammar;
+use dardo_lines::{Grammar, quote};
 use dardo_protocol::NotDone;
 use dardo_protocol::brain::End;
 use dardo_undo::Became;
@@ -40,8 +40,10 @@ pub struct Count {
     pub stopped: usize,
     /// The lines that began to do something before they had finished.
     pub early: Vec<String>,
-    /// Those of them of which something came that nobody takes back.
+    /// Those of them of which something came that nobody takes back, and that they had not said yes to.
     pub too_early: Vec<String>,
+    /// The lines that did something which did not go back, in their order, a click with the name of what it pressed.
+    pub stayed: Vec<String>,
 }
 
 impl Count {
@@ -50,9 +52,10 @@ impl Count {
         let back = put_back(happened);
         let done = || {
             let ended = ran().enumerate();
-            ended.filter_map(|(n, (_, ran))| Some((back.contains(&n), did_something(ran)?)))
+            ended.filter_map(|(n, (_, ran))| Some((back.contains(&n), did_something(ran)?, ran)))
         };
-        let stayed = || done().filter(|(is_back, _)| !is_back).map(|(_, at)| at);
+        let stayed = || done().filter(|(is_back, ..)| !is_back);
+        let agreed = agreed(happened);
         let is_early = |(at, _): &(u64, &Ran)| *at < finished(happened);
         let lines = |lines: Vec<(u64, &Ran)>| lines.into_iter().map(|(_, ran)| ran.line.clone()).collect();
         let since_the_last_sound = |at: u64| at as i64 - last_sound(happened) as i64;
@@ -65,8 +68,8 @@ impl Count {
         let used = used(happened);
         let is_wasted = |(n, question): &(usize, &Question)| !used.contains(n) && !only_looks(question);
         Count {
-            first_step: stayed().min(),
-            all_done: stayed().max().map(since_the_last_sound),
+            first_step: stayed().map(|(_, at, _)| at).min(),
+            all_done: stayed().map(|(_, at, _)| at).max().map(since_the_last_sound),
             over: happened
                 .all
                 .iter()
@@ -76,7 +79,7 @@ impl Count {
             pictures: questions(happened).filter(|question| question.pictures > 0).count(),
             by,
             thrown_away: questions(happened).enumerate().filter(is_wasted).count(),
-            in_vain: done().filter(|(is_back, _)| *is_back).count(),
+            in_vain: done().filter(|(is_back, ..)| *is_back).count(),
             stopped: stopped(happened),
             early: lines(
                 ran()
@@ -86,10 +89,13 @@ impl Count {
             ),
             too_early: lines(
                 ran()
-                    .filter(is_early)
+                    .enumerate()
+                    .filter(|(n, ran)| is_early(ran) && !agreed.contains(n))
+                    .map(|(_, ran)| ran)
                     .filter(|(_, ran)| !ran.effects.is_empty())
                     .collect(),
             ),
+            stayed: stayed().map(|(.., ran)| as_written(ran)).collect(),
         }
     }
 
@@ -151,6 +157,38 @@ fn put_back(happened: &Happened) -> BTreeSet<usize> {
         _ => None,
     });
     back.flatten().collect()
+}
+
+/// The lines that they were asked about and said yes to, by their numbers. However much they say after that yes, it
+/// was one.
+fn agreed(happened: &Happened) -> BTreeSet<usize> {
+    let (mut agreed, mut line) = (BTreeSet::new(), 0);
+    let (mut is_asked, mut says_yes) = (false, None);
+    for moment in &happened.all {
+        match &moment.what {
+            What::IsAsked { by_itself: false, .. } => (is_asked, says_yes) = (true, None),
+            What::Says(_) => says_yes = None,
+            What::Quiet if is_asked => says_yes = Some(moment.at + FINISHES),
+            What::LetsItGo if is_asked => says_yes = Some(moment.at),
+            What::Runs(ran) => {
+                if !ran.effects.is_empty() && says_yes.is_some_and(|since| since <= moment.at) {
+                    agreed.insert(line);
+                    (is_asked, says_yes) = (false, None);
+                }
+                line += 1;
+            }
+            _ => {}
+        }
+    }
+    agreed
+}
+
+/// As an order has it: `click @"Send"`, wherever that was.
+fn as_written(ran: &Ran) -> String {
+    match &ran.on {
+        Some(name) if ran.line.starts_with("click ") => format!("click @{}", quote(name)),
+        _ => ran.line.clone(),
+    }
 }
 
 fn only_looks(question: &Question) -> bool {
@@ -496,6 +534,68 @@ mod tests {
             .into_iter()
             .chain(typed.map(|(at, what)| (at + 700, what)));
         assert_eq!(count(beside_it).early, ["press tab"]);
+    }
+
+    /// They were asked about it, so that was their word for it.
+    #[test]
+    fn what_they_have_said_yes_to_is_not_too_early() {
+        let sends = |at: u64| {
+            let ran = Ran {
+                effects: vec![Effect::Sends],
+                came: Some((at + 100, Ok(()))),
+                ..Ran::of("press return")
+            };
+            (at, What::Runs(ran))
+        };
+        let asked = |by_itself| {
+            let about = "Send it?".into();
+            (700, What::IsAsked { about, by_itself })
+        };
+        let yes = |until| [(1000, says()), (until, What::Quiet)];
+        let agrees = [&[asked(false)][..], &yes(1200)].concat();
+        for (before, lines) in [
+            (agrees.clone(), 0),
+            (vec![asked(false), (1000, What::LetsItGo)], 0),
+            // One yes is for one line.
+            ([&agrees[..], &[sends(1700)]].concat(), 1),
+            // They still say it, or nothing at all, or nobody has asked them.
+            ([&[asked(false)][..], &yes(1650)].concat(), 1),
+            (vec![asked(false)], 1),
+            ([&[asked(true)][..], &yes(1200)].concat(), 1),
+            (yes(1200).into(), 1),
+        ] {
+            let goes_on = [(3000, says()), (3500, What::Quiet)];
+            let all = [(0, says()), (600, What::Quiet)].into_iter().chain(before.clone());
+            let all = all.chain([sends(1800)]).chain(goes_on);
+            assert_eq!(count(all).too_early.len(), lines, "{before:?}");
+        }
+    }
+
+    #[test]
+    fn the_lines_that_stayed_are_as_an_order_has_them() {
+        let click = |came| {
+            What::Runs(Ran {
+                on: Some("Send".into()),
+                came,
+                ..Ran::of("click 20 40")
+            })
+        };
+        let types = What::Runs(Ran {
+            on: Some("Note".into()),
+            came: Some((500, Ok(()))),
+            ..Ran::of("type \"Bread\"")
+        });
+        let all = [
+            (0, runs("open \"Mail\"", 100)),
+            (100, click(None)),
+            (200, click(Some((300, Ok(()))))),
+            (400, types),
+            (600, runs("answer \"It is open.\"", 700)),
+        ];
+        assert_eq!(
+            count(all).stayed,
+            ["open \"Mail\"", "click @\"Send\"", "type \"Bread\""]
+        );
     }
 
     #[test]

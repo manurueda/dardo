@@ -76,8 +76,9 @@ pub struct Director {
     heard: Vec<(u64, String)>,
     /// The pieces of which it knows what follows.
     knows: BTreeSet<usize>,
-    /// What it has not written yet, as the order says it. An answer that nobody reads to its end leaves something here.
-    owes: VecDeque<String>,
+    /// What it has not written yet, as the order says it, each with the piece that it follows from, if it does from
+    /// one. An answer that nobody reads to its end leaves something here.
+    owes: VecDeque<(Option<usize>, String)>,
     was_asked_at_the_end: bool,
     /// So many times it was asked in this order.
     asked: usize,
@@ -91,6 +92,14 @@ pub struct Director {
 struct Ids {
     here: BTreeMap<u32, u32>,
     highest: u32,
+}
+
+/// Where it has heard a piece.
+struct Place {
+    /// Where it begins in all that it has heard, without blanks.
+    from: usize,
+    /// The number of the sentence in which it ends.
+    sentence: u64,
 }
 
 /// Whoever was told this keeps the list.
@@ -131,14 +140,18 @@ impl Director {
         };
         let is_the_end = self.reads(question);
         let pieces = self.pieces(order);
+        let entries = question.lines().filter_map(|line| line.strip_prefix("[list] "));
+        for (id, words) in entries.filter_map(own_words) {
+            self.has_it(id, &words, &pieces, directs);
+        }
 
-        let waited = self.owes.iter().any(|line| line == WAIT);
+        let waited = self.owes.iter().any(|(_, line)| line == WAIT);
         // What it waited for has come, or comes now.
-        self.owes.retain(|line| !is_over(line));
+        self.owes.retain(|(_, line)| !is_over(line));
         let mut last = waited.then_some(WAIT);
         for n in pieces.keys().filter(|n| !self.knows.contains(n)) {
-            self.owes
-                .extend(directs[*n].iter().filter(|line| !is_over(line)).cloned());
+            let lines = directs[*n].iter().filter(|line| !is_over(line));
+            self.owes.extend(lines.map(|line| (Some(*n), line.clone())));
             last = Some(directs[*n].last().map_or(DONE, |line| &**line));
         }
         self.knows.extend(pieces.keys());
@@ -147,21 +160,19 @@ impl Director {
             let is_new = !self.was_asked_at_the_end;
             let rest = order.finished.iter();
             let rest = rest.filter(|line| *line == WAIT || is_new && *line != DONE);
-            self.owes.extend(rest.cloned());
+            self.owes.extend(rest.map(|line| (None, line.clone())));
             self.was_asked_at_the_end = true;
         } else if last == Some(WAIT) {
-            self.owes.push_back(WAIT.into());
+            self.owes.push_back((None, WAIT.into()));
         }
         if self.owes.is_empty() {
-            self.owes.push_back(DONE.into());
+            self.owes.push_back((None, DONE.into()));
         }
 
         self.to_come = self.ids.clone();
         let ids = &mut self.to_come;
-        let lines = self
-            .owes
-            .iter()
-            .map(|line| renumbered(line, ids, |piece| pieces.get(&piece).copied()));
+        let sentence = |piece: usize| pieces.get(&piece).map(|place| place.sentence);
+        let lines = self.owes.iter().map(|(_, line)| renumbered(line, ids, sentence));
         let lines: Vec<String> = lines.collect();
         self.asked += 1;
         Ok(self.goes_wrong(lines, is_the_end))
@@ -169,7 +180,9 @@ impl Director {
 
     /// Somebody has read the next line of its answer, so it says that no more.
     pub fn wrote(&mut self) {
-        let Some(line) = self.owes.pop_front() else { return };
+        let Some((_, line)) = self.owes.pop_front() else {
+            return;
+        };
         for id in named(&line) {
             if let Some(here) = self.to_come.here.get(&id) {
                 self.ids.here.insert(id, *here);
@@ -210,10 +223,30 @@ impl Director {
         self.heard.insert(at, (this, without_blanks(words)));
     }
 
-    /// The pieces that it has heard to their end, each with the number of the sentence that has the end. A sentence can
-    /// be over in the middle of a piece, and one can have several of them.
-    fn pieces(&self, order: &Order) -> BTreeMap<usize, u64> {
-        let all: String = self.heard.iter().map(|(_, words)| &**words).collect();
+    /// Somebody does these words as they were said, as one entry with this number. So a right one writes nothing for
+    /// the pieces in them, and what comes later about the entries of those is about this one.
+    fn has_it(&mut self, id: u32, words: &str, pieces: &BTreeMap<usize, Place>, directs: &[Vec<String>]) {
+        let Some(at) = self.all().find(words) else { return };
+        // Of many words the question has only the first ones, so the last piece in them can be cut.
+        let are_in_it = |place: &Place| (at..at + words.len()).contains(&place.from);
+        for n in pieces.iter().filter(|(_, place)| are_in_it(place)).map(|(n, _)| *n) {
+            self.knows.insert(n);
+            self.owes.retain(|(piece, _)| *piece != Some(n));
+            for entry in directs[n].iter().filter_map(|line| begun(line)) {
+                self.ids.here.entry(entry).or_insert(id);
+            }
+        }
+    }
+
+    /// All that it has heard, without blanks.
+    fn all(&self) -> String {
+        self.heard.iter().map(|(_, words)| &**words).collect()
+    }
+
+    /// The pieces that it has heard to their end. A sentence can be over in the middle of a piece, and one can have
+    /// several of them.
+    fn pieces(&self, order: &Order) -> BTreeMap<usize, Place> {
+        let all = self.all();
         let ends = self.heard.iter().scan(0, |end, (number, words)| {
             *end += words.len();
             Some((*end, *number))
@@ -228,7 +261,10 @@ impl Director {
             let Some(at) = places.find(begins) else { continue };
             from = at + piece.len();
             let sentence = ends.iter().find(|(end, _)| *end >= from);
-            found.extend(sentence.map(|(_, number)| (n, *number)));
+            found.extend(sentence.map(|(_, sentence)| {
+                let sentence = *sentence;
+                (n, Place { from: at, sentence })
+            }));
         }
         found
     }
@@ -301,6 +337,30 @@ fn cut(line: &str) -> Option<(&str, u32, &str)> {
     let (kind, rest) = line.split_once(' ')?;
     let (number, words) = rest.split_once(' ').unwrap_or((rest, ""));
     Some((kind, number.parse().ok()?, words))
+}
+
+/// The number of the entry that begins with this line.
+fn begun(line: &str) -> Option<u32> {
+    let (kind, id, _) = cut(line)?;
+    ["NOW", "READY", "FIND", "TEXT"].contains(&kind).then_some(id)
+}
+
+/// The number of an entry that has what they said as they said it, and the words, without blanks: `2 "Go on.": done`.
+/// `None`: it is another one, or was typed.
+fn own_words(entry: &str) -> Option<(u32, String)> {
+    let id = numbers(entry).first().copied()?;
+    let words = entry.split_once(" in it: ").or_else(|| entry.split_once(' '))?.1;
+    let mut letters = words.strip_prefix('"')?.chars();
+    let mut words = String::new();
+    loop {
+        match letters.next()? {
+            '\\' => words.extend(letters.next()),
+            '"' => break,
+            letter => words.push(letter),
+        }
+    }
+    let is_theirs = !letters.as_str().starts_with(", ");
+    is_theirs.then(|| (id, without_blanks(&words)))
 }
 
 /// The number of the text that the step sends.
@@ -412,6 +472,36 @@ mod tests {
             answers(&mut director, "[finished]", 9),
             ["ADD 7 s2 \"I am late.\"", "READY 8 send 7"]
         );
+    }
+
+    /// A hand got them as they were said, before it was asked or while its answer was on the way.
+    #[test]
+    fn it_writes_nothing_for_words_that_somebody_does_already() {
+        let mut director = Director::default();
+        let both = "s1: Open the mail and the notes.";
+        assert_eq!(answers(&mut director, both, 0).len(), 2);
+        let question = "[list] 3 louder: done\n[list] 4 \"Open the mail and the notes.\"\n[list] 5 \"Tell Ana\", typed\n\
+                        s2: Tell Ana that I am late.\ns3: Hm.";
+        assert_eq!(
+            answers(&mut director, question, 9),
+            ["TEXT 6 to Ana", "ADD 6 s2 \"I am late.\"", "READY 7 send 6", "WAIT"]
+        );
+        for (entry, words) in [
+            (
+                "4 \"Say \\\"hello\\\" to her.\": asks them \"Which one?\"",
+                Some("Say\"hello\"toher."),
+            ),
+            ("4, with 5 and 6 in it: \"Go on.\": done", Some("Goon.")),
+            ("4 web \"trains\"", None),
+            ("4 to Ana", None),
+            ("4 \"Go on.\", typed: done", None),
+        ] {
+            assert_eq!(own_words(entry), words.map(|words| (4, words.into())), "{entry}");
+        }
+        director.begins();
+        let question = "[list] 8 \"Open the mail and the notes.\": done\ns4: Open the mail and the notes.";
+        assert_eq!(answers(&mut director, question, 9), ["DONE"]);
+        assert_eq!(director.ids.here, BTreeMap::from([(1, 8), (2, 8)]));
     }
 
     #[test]

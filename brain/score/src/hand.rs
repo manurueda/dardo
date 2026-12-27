@@ -13,6 +13,8 @@ use crate::order::{DONE, INSTEAD, LOOKS, Order};
 /// `brain/live`, which offers them to nobody.
 pub const SAID: &str = "[the user said]";
 const ASKS: &str = "[the user asks]";
+/// Before each message of the user's, when a model that has just begun hears all of the conversation.
+const FROM_THEM: &str = "[user]\n";
 /// What Dardo says itself, and what the last lines have come to: `history.rs` and `mind.rs` there.
 const NOTE: &str = "[Dardo note] ";
 const CAME: &str = "[what came of your commands]";
@@ -116,12 +118,14 @@ impl Hand {
         let mut wrote = take(&mut self.wrote);
         let (mut said, mut notes, mut without_it) = (String::new(), vec![], vec![]);
         for message in question.split("\n\n") {
+            let message = message.strip_prefix(FROM_THEM).unwrap_or(message);
             if let Some(came) = message.strip_prefix(CAME) {
                 self.hears_what_came(take(&mut wrote), came);
             } else if let Some(note) = message.strip_prefix(NOTE) {
+                let is_of_this = !self.heard.is_empty() || !those_in(&said, &order.say).is_empty();
                 match Note::read(note)? {
-                    // Before they said anything it was about something else.
-                    Some(Note::IsDone(_)) if said.is_empty() && self.heard.is_empty() => {}
+                    // Before they said anything of this it was about something else.
+                    Some(Note::IsDone(_)) if !is_of_this => {}
                     Some(Note::IsDone(line)) => without_it.push(Line::plain(line)),
                     note => notes.extend(note),
                 }

@@ -99,6 +99,23 @@ fn after_words_that_broke_it_off_it_goes_on_with_what_is_left() {
     }
 }
 
+/// A model that has just begun hears the whole conversation at once, also what is of another order.
+#[test]
+fn it_knows_what_was_done_before_it_was_asked_the_first_time() {
+    let done = |line: &str| format!("{FROM_THEM}{NOTE}That is done: {line} (ok).");
+    let said = |words: &str| format!("{FROM_THEM}{SAID} {words}");
+    let all = [
+        "Earlier in this conversation:".into(),
+        said("Go to the bill."),
+        done("click 9 9 on \"Bill\""),
+        said("Open the mail"),
+        done("open \"Mail\""),
+        said("and show me the bill."),
+    ];
+    let lines = answers(&mut Hand::default(), &all.join("\n\n"));
+    assert_eq!(lines, ["click @\"Bill\""]);
+}
+
 #[test]
 fn what_dardo_did_itself_it_does_not_write_again() {
     let mut hand = Hand::default();
