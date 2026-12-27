@@ -150,6 +150,8 @@ microphone.full = "El Dardo no et pot sentir. A Configuració del Sistema > Priv
 some_apps_only.short = "El Dardo només pot usar les apps triades"
 # en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
 some_apps_only.full = "El macOS només deixa que el Dardo faci servir les apps que has triat, i el que escriu es pot perdre. Dona-li accés a tot el Mac a Configuració del Sistema > Privacitat i seguretat > System & App Protection Override, o activa «Treballa darrere les meves finestres» al menú perquè treballi en una d’aquestes apps."
+# en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
+input_monitoring = "El Dardo no pot saber quan fas servir el ratolí o el teclat. A Configuració del Sistema > Privacitat i seguretat > Monitoratge dels dispositius d’entrada, activa el Dardo (no el teu terminal). Ja està activat? Treu-lo de la llista amb -, surt del Dardo i torna’l a obrir."
 # en: Dardo could not stop for you
 cannot_be_stopped = "No podries aturar el Dardo"
 # en: Your settings file has a mistake

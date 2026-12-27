@@ -890,11 +890,56 @@ async fn it_does_not_use_the_mouse_when_nobody_could_stop_it() {
     assert_eq!(view.problem.unwrap().fix, Fix::Again);
     world.wish(Wish::Ask("open Notes".into())).await;
     assert_eq!(world.brain().sessions(), 0);
-    assert!(world.scene().bubble.unwrap().contains("cannot hear the mouse"));
+    let why = ENGLISH.notices.input_monitoring;
+    assert_eq!(world.scene().bubble.as_deref(), Some(why));
+    let (check, _) = AppCheck::load(&world.env.home()).unwrap();
+    assert_eq!(check.shortcut_problem.as_deref(), Some(why), "the doctor knows it too");
     world.mac.deaf.set(false);
     world.wish(Wish::Ask("open Mail".into())).await;
     let heard = world.brain().heard();
     assert!(heard.iter().any(asked("open Mail")) && !heard.iter().any(asked("open Notes")));
+}
+
+#[tokio::test(flavor = "local")]
+async fn who_keeps_the_mouse_hears_why_the_keys_do_nothing() {
+    let mut world = World::new();
+    world.mac.languages.replace(vec!["es-ES".into()]);
+    world.settings.mode = Mode::Background;
+    world.mac.deaf.set(true);
+    world.start();
+    let view = world.until(|view| view.doing.is_some()).await;
+    assert_eq!(view.problem, None, "it can still work");
+    let why = texts(Written::of("es")).notices.input_monitoring;
+    assert_eq!(world.scene().bubble.as_deref(), Some(why));
+    let problem = || AppCheck::load(&world.env.home()).unwrap().0.shortcut_problem;
+    let why = ENGLISH.notices.input_monitoring;
+    assert_eq!(problem().as_deref(), Some(why), "the doctor knows it too");
+
+    let keys = |text: &str| Ok(TalkKey::Keys(text.parse().unwrap()));
+    world.wish(Wish::TalkKeys(keys("option+space"))).await;
+    assert_eq!(problem(), None, "macOS tells the app of these");
+    world.wish(Wish::TalkKeys(keys("option+cmd"))).await;
+    assert!(problem().is_some());
+}
+
+/// An app that they share, and one more, are a session each.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn that_nobody_could_stop_it_is_not_said_with_every_session() {
+    let mut world = World::new();
+    world.settings.mode = Mode::Background;
+    world.mac.deaf.set(true);
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    assert!(world.scene().bubble.is_some());
+    sleep(Duration::from_secs(60)).await;
+    world.another_session().await;
+    assert_eq!(world.scene().bubble, None);
+    world.mac.deaf.set(false);
+    world.another_session().await;
+    assert_eq!(world.scene().bubble, None);
+    world.mac.deaf.set(true);
+    world.another_session().await;
+    assert!(world.scene().bubble.is_some(), "it was right in between");
 }
 
 #[tokio::test(flavor = "local")]

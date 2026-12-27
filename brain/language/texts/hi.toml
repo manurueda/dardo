@@ -150,6 +150,8 @@ microphone.full = "Dardo आपको नहीं सुन पा रहा �
 some_apps_only.short = "Dardo सिर्फ़ आपके चुने ऐप्स चला सकता है"
 # en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
 some_apps_only.full = "macOS, Dardo को सिर्फ़ आपके चुने हुए ऐप्स इस्तेमाल करने देता है, और यह जो टाइप करता है, वह खो सकता है। सिस्टम सेटिंग > गोपनीयता और सुरक्षा > System & App Protection Override में इसे पूरे Mac की अनुमति दें, या उन ऐप्स में से किसी एक में काम करने के लिए मेन्यू में “मेरी विंडो के पीछे काम करें” चालू करें।"
+# en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
+input_monitoring = "Dardo यह नहीं जान पा रहा है कि आप माउस या कीबोर्ड कब इस्तेमाल करते हैं। सिस्टम सेटिंग > गोपनीयता और सुरक्षा > इनपुट मॉनिटरिंग में Dardo को चालू करें (अपने टर्मिनल को नहीं)। पहले से चालू है? वहाँ - दबाकर उसे हटाएँ, फिर Dardo को बंद करके दोबारा खोलें।"
 # en: Dardo could not stop for you
 cannot_be_stopped = "Dardo आपके कहने पर रुक नहीं पाएगा"
 # en: Your settings file has a mistake

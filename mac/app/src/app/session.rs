@@ -1,5 +1,7 @@
 //! Which session there is now, or why there can be none.
 
+use std::mem::replace;
+
 use dardo_data::Lack;
 use dardo_kernel::Config;
 use dardo_kernel::config::split_spec;
@@ -22,7 +24,7 @@ use crate::view::{Fix, Problem, Rehearsal};
 /// It says it in the language that the windows have by then.
 pub(super) enum Broken {
     /// Nobody could stop it for them.
-    CannotBeStopped(String),
+    CannotBeStopped,
     SettingsFile(String),
     /// The brain ended, and may have said why.
     Stopped(Option<String>),
@@ -31,7 +33,7 @@ pub(super) enum Broken {
 impl Broken {
     pub fn notice(&self, texts: &notices::Texts) -> Notice {
         match self {
-            Broken::CannotBeStopped(why) => Notice::new(texts.cannot_be_stopped, why),
+            Broken::CannotBeStopped => Notice::new(texts.cannot_be_stopped, texts.input_monitoring),
             Broken::SettingsFile(why) => Notice::new(texts.settings_file, why),
             Broken::Stopped(why) => Notice::new(texts.stopped, texts.stopped_because(why.as_deref())),
         }
@@ -56,15 +58,20 @@ impl App {
         };
         self.mind.apps.set(self.ports.mac.apps());
         match Open::new(plan, &**brain, self.ports.mac.clone(), &self.view.settings) {
-            Ok(open) => {
+            Some(open) => {
+                let was_guarded = replace(&mut self.is_guarded, open.is_guarded());
                 self.open = Some(open);
+                if was_guarded && !self.is_guarded {
+                    self.notify(&Broken::CannotBeStopped.notice(&self.shown().notices));
+                }
                 self.await_a_picture();
                 self.view.doing = Some(Label::Listening);
                 self.tell_memory();
                 self.tell_record();
             }
-            Err(why) => {
-                self.broken = Some(Broken::CannotBeStopped(why));
+            None => {
+                self.is_guarded = false;
+                self.broken = Some(Broken::CannotBeStopped);
                 self.brain_failed();
             }
         }

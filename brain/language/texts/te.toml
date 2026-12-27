@@ -150,6 +150,8 @@ microphone.full = "మీరు చెప్పేది Dardoకు విన�
 some_apps_only.short = "Dardoకు మీరు ఎంచుకున్న యాప్‌లలోనే అనుమతి"
 # en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
 some_apps_only.full = "మీరు ఎంచుకున్న యాప్‌లను మాత్రమే ఉపయోగించడానికి macOS Dardoను అనుమతిస్తోంది. అది టైప్ చేసేది పోవచ్చు. System Settings > Privacy & Security > System & App Protection Overrideలో మొత్తం Macను ఉపయోగించడానికి దానికి అనుమతి ఇవ్వండి. లేదా ఆ యాప్‌లలో ఒకదానిలో పని చేయడానికి, మెనూలో “నా విండోల వెనుక పని చేయాలి”ని ఆన్ చేయండి."
+# en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
+input_monitoring = "మీరు మౌస్ లేదా కీబోర్డ్ ఎప్పుడు ఉపయోగిస్తున్నారో Dardoకు తెలియడం లేదు. System Settings > Privacy & Security > Input Monitoringలో Dardoను (మీ టెర్మినల్‌ను కాదు) ఆన్ చేయండి. ఇప్పటికే ఆన్‌లో ఉందా? అక్కడ - బటన్‌తో దాన్ని తీసేయండి. తర్వాత Dardoను క్విట్ చేసి, మళ్లీ తెరవండి."
 # en: Dardo could not stop for you
 cannot_be_stopped = "మీరు ఆపమన్నా Dardo ఆగలేకపోతుంది"
 # en: Your settings file has a mistake
