@@ -172,6 +172,14 @@ stopped = "Dardo se ha parado"
 stopped_because.none = "Dardo se ha parado. Vuelve a arrancar solo."
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardo se ha parado. {why} Vuelve a arrancar solo."
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}. Si esto no cambia, cierra Dardo y ábrelo de nuevo."
+# en: I tried it again for {count} second, and I go on
+tried_for.one = "Lo he vuelto a intentar durante {count} segundo, y sigo"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "Lo he vuelto a intentar durante {count} segundos, y sigo"
 
 # en: I can't hear you: the lid is closed
 lid.short = "No te oigo: la tapa está cerrada"

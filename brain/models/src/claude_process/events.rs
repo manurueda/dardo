@@ -17,6 +17,8 @@ const SIGNED_OUT: [&str; 5] = [
     "failed to authenticate: ",
     "failed to authenticate. api error: 401",
 ];
+/// What it says when it is older than what this program asks of it.
+const UNKNOWN: &str = "unknown option";
 const MAX_ERROR: usize = 300;
 
 #[derive(Debug, PartialEq)]
@@ -88,6 +90,12 @@ fn result_error(line: &Value) -> ModelError {
 /// Why its output ended without an answer, by what it wrote on its error
 /// output.
 pub fn exit_error(why: &str) -> ModelError {
+    if let Some(option) = why.find(UNKNOWN).and_then(|at| why[at..].lines().next()) {
+        let option = prefix(option, MAX_ERROR);
+        return ModelError::other(format!(
+            "This Claude Code does not know what Dardo asks of it: {option}. Run `claude update` in Terminal."
+        ));
+    }
     not_signed_in(why).unwrap_or_else(|| {
         let mut message = "Claude Code ended without an answer".to_owned();
         if !why.is_empty() {
@@ -138,6 +146,15 @@ mod tests {
             let what_to_do = format!("Claude Code is not signed in. {SIGN_IN_HINT}");
             assert_eq!(shown(said), [what_to_do.clone(), what_to_do], "{said}");
         }
+    }
+
+    /// As Claude Code 2.1.358 says it. Nobody would think of an update.
+    #[test]
+    fn whoever_has_an_old_one_hears_how_to_get_a_new_one() {
+        let error = exit_error("error: unknown option '--effort'\n(Did you mean --model?)").to_string();
+        let what_to_do = "This Claude Code does not know what Dardo asks of it: unknown option '--effort'. Run `claude \
+                          update` in Terminal.";
+        assert_eq!(error, what_to_do);
     }
 
     /// To sign in again would not help, and would hide what is wrong.

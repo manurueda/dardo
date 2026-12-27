@@ -339,7 +339,9 @@ for, and goes by none of it.
   told (`report.rs` in `mac/app`), with the size of the screen and of its last
   picture, and without names in quotes, addresses or anything that was written. It
   opens in their browser, and they send it themselves. When nothing failed, there
-  is none.
+  is none. The card of what did not work has a button for it. Why Dardo cannot begin
+  at all, though everything is there and allowed, is on that card after ten seconds
+  (`app/stuck.rs`).
 
 ## Crates
 

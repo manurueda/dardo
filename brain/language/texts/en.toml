@@ -168,6 +168,13 @@ stopped = "Dardo stopped"
 # The reason is a sentence of its own.
 stopped_because.none = "Dardo stopped. It starts again by itself."
 stopped_because.other = "Dardo stopped. {why} It starts again by itself."
+# One of these lines, and the reason that stands under it.
+because = "{what}: {why}"
+# On a card, when one of these lasts. "what" is all of it, without a full stop at its end.
+open_it_again = "{what}. If this does not change, quit Dardo and open it again."
+# Under that, where Dardo tries by itself.
+tried_for.one = "I tried it again for {count} second, and I go on"
+tried_for.other = "I tried it again for {count} seconds, and I go on"
 
 # Dardo does not hear them.
 lid.short = "I can't hear you: the lid is closed"
