@@ -555,6 +555,7 @@ async fn a_look_takes_the_place_of_the_same_written_as_a_job_a_moment_before() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_job_until_something_is_so_begins_when_the_model_says_it_twice() {
     let (world, _) = World::planning(json!({"capabilities": ["repeats"]}), ["done \"Done.\""; 12]);
+    world.services.record.keep(true);
     answers(&world, NOT_SHOWN);
     let job = "every 60 do \"Reload the page\" until \"There are tickets\"";
     let refused = wish(&world, job).unwrap_err();
