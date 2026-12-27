@@ -118,6 +118,23 @@ impl LiveDesk {
         }
     }
 
+    /// See [`News::Heard`].
+    fn hears(&self, wants: &str, complete: bool, goes_on: bool) {
+        let hears = || self.asked.hear(wants, complete, goes_on);
+        match complete && !goes_on {
+            true => self.place.payments.begin(&self.asked, hears),
+            false => hears(),
+        }
+        if complete {
+            // The conversation may keep it to itself.
+            self.planning.overhears(wants);
+            self.planning.hands_on(wants, || self.spoken.trace());
+            self.place.client.overhears(wants);
+            // Whatever waits to know it goes on now, and it can be a message to somebody.
+            self.place.client.is_understood();
+        }
+    }
+
     /// Their words, their shortcuts, their list and what they want remembered change
     /// without a question, so no other program may do that, nor read what they have to
     /// do.
@@ -156,22 +173,11 @@ impl Desk for LiveDesk {
                 goes_on,
                 ..
             } => {
-                let wants = means.as_deref().unwrap_or(&words);
-                let hears = || self.asked.hear(wants, complete, goes_on);
-                match complete && !goes_on {
-                    true => self.place.payments.begin(&self.asked, hears),
-                    false => hears(),
-                }
-                if complete {
-                    // The conversation may keep it to itself.
-                    self.planning.overhears(wants);
-                    self.planning.hands_on(wants, || self.spoken.trace());
-                    self.place.client.overhears(wants);
-                    // Whatever waits to know it goes on now, and it can be a message to somebody.
-                    self.place.client.is_understood();
-                }
+                self.hears(means.as_deref().unwrap_or(&words), complete, goes_on);
                 wire.tell(ev::LIVE_TRANSCRIPT, &said(Speaker::User, &words, complete));
             }
+            // They read nowhere what they have not said.
+            News::GoesOn(words) => self.hears(&words, true, false),
             News::Answered(words) => wire.tell(ev::LIVE_TRANSCRIPT, &said(Speaker::User, &words, true)),
             News::HeldBack => self.asked.answered(&Reply::No, self.place.terms.asks()),
             News::Answers { words, complete } => {

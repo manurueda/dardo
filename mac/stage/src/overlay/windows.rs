@@ -369,7 +369,8 @@ impl Windows {
         self.tell_seen(scene);
         let look = self.setting.look;
         let answer = self.answer.hover(matches!(over, Some(Waits::Answer(_))), look, now);
-        let steps = self.steps.hover(over == Some(Waits::List), look, now);
+        let is_on_steps = pointer.is_some_and(|place| self.steps.is_held(place));
+        let steps = self.steps.hover(is_on_steps, look, now);
         let list = self.list.hover(over == Some(Waits::List), look, now);
         let to_do = self.to_do.hover(over == Some(Waits::ToDo), look, now);
         let news = self.news.hover(over == Some(Waits::News), look, now);
@@ -388,7 +389,10 @@ impl Windows {
         if let Some((number, _)) = answer {
             return Some(Waits::Answer(number));
         }
-        if self.steps.is_held(place) || self.list.is_held(place) {
+        if self.strip.is_held(place) || self.steps.is_held(place) {
+            return Some(Waits::Steps);
+        }
+        if self.list.is_held(place) {
             return Some(Waits::List);
         }
         if self.to_do.is_held(place) {

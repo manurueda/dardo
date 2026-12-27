@@ -198,6 +198,8 @@ pub struct FakeCall {
     /// How much sound came in each piece.
     pub heard: RefCell<Vec<usize>>,
     pub stops: Cell<usize>,
+    /// The words with which its list went on.
+    pub goes_on: RefCell<Vec<String>>,
     pub at_work: Cell<bool>,
     pub ended: Cell<usize>,
     /// The other side hangs up: why.
@@ -213,6 +215,11 @@ impl Call for Caller {
 
     fn stop(&self) {
         self.0.stops.set(self.0.stops.get() + 1);
+    }
+
+    fn go_on(&self, words: &str) -> bool {
+        self.0.goes_on.borrow_mut().push(words.into());
+        true
     }
 
     fn is_at_work(&self) -> bool {

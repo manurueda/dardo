@@ -1006,6 +1006,10 @@ asks = "Yanıtınızı bekliyor"
 stopped = "Durdu: “go on” deyin"
 # en: There are no steps to see now
 no_steps = "Şu anda görülecek adım yok"
+# en: Write to {who}
+write_to = "Mesaj (alıcı: {who})"
+# en: go on
+goes_on = "go on"
 
 [clock]
 # en: Today

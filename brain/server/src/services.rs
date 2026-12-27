@@ -77,6 +77,12 @@ pub trait Call {
     /// The user stopped everything: what is under way ends here.
     fn stop(&self);
 
+    /// They stopped it only for a look at the list that it was at: that goes on as if they had said these `words`.
+    /// False: it has no lists.
+    fn go_on(&self, _words: &str) -> bool {
+        false
+    }
+
     /// Whether something is under way in it, or was asked. One that cannot tell
     /// says yes.
     fn is_at_work(&self) -> bool {
@@ -106,6 +112,11 @@ impl Call for Live {
 
     fn stop(&self) {
         Live::stop(self);
+    }
+
+    fn go_on(&self, words: &str) -> bool {
+        Live::go_on(self, words.into());
+        true
     }
 
     fn is_at_work(&self) -> bool {

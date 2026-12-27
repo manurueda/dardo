@@ -6,6 +6,7 @@ mod asking;
 mod bringing;
 mod diary;
 mod did;
+mod glance;
 mod hearing;
 mod internet;
 mod lights;
@@ -70,6 +71,7 @@ use crate::wait::{first_of, there};
 use crate::wish::Wish;
 use allowing::Asked;
 use diary::Noted;
+use glance::Glance;
 use live::{Live, Setback};
 use patience::Patience;
 use session::Broken;
@@ -162,6 +164,8 @@ struct App {
     talk_keys: Result<TalkKey, String>,
     /// Whether anything went on at the last two Esc.
     escaped: [bool; 2],
+    /// Their look at the steps of what it is doing.
+    glance: Glance,
     /// `None`: they know how it goes.
     welcome: Option<Welcome>,
     /// `None`: they know all of it.
@@ -250,6 +254,8 @@ enum Errand {
     Limits,
     /// The app opens where they can see what was found.
     Sees,
+    /// Where the pointer is, after they have looked at the steps.
+    Glance,
 }
 
 /// What comes of an errand.
@@ -328,6 +334,7 @@ impl App {
             is_unheard: false,
             talk_keys: Ok(TalkKey::ControlTwice),
             escaped: [false; 2],
+            glance: Glance::default(),
             check: None,
             noted: Noted::default(),
             limits: None,
@@ -469,6 +476,7 @@ impl App {
         self.look_for_a_gap();
         self.hint();
         self.look_at_light();
+        self.follow_glance();
         self.follow_welcome();
         self.follow_news();
         self.show.stage.to_do(&self.view.settings.to_do, now());
@@ -494,6 +502,7 @@ impl App {
         // Nothing that they said until now is for what comes next, which Live
         // goes on to hear.
         self.wants = Wants::default();
+        self.glance.is_over();
         self.microphone.take_if(|microphone| !microphone.is_live());
         self.said.clear();
         self.is_unheard = false;

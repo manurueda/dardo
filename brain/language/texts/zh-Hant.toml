@@ -991,6 +991,10 @@ asks = "等你回答"
 stopped = "已停下：說「繼續」"
 # en: There are no steps to see now
 no_steps = "現在沒有步驟可看"
+# en: Write to {who}
+write_to = "給{who}的訊息"
+# en: go on
+goes_on = "繼續"
 
 [clock]
 # en: Today

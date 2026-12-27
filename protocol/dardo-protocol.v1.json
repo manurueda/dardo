@@ -65,7 +65,8 @@
       "additionalProperties": false,
       "properties": {
         "type": {"enum": [
-          "session.create", "session.update", "input.text.append", "input.audio.end", "computer.command.results", "computer.input.nack",
+          "session.create", "session.update", "input.text.append", "input.audio.end", "input.go_on",
+          "computer.command.results", "computer.input.nack",
           "task.activate", "task.dismiss", "task.finish", "confirm.reply", "client.state", "media.frame.meta",
           "live.start", "live.stop", "ax.result", "ax.elements", "memory.set", "record.set", "repeat.change", "draw.event",
           "session.created", "computer.label.updated", "computer.commands", "computer.safety.started",
@@ -91,7 +92,7 @@
         {"if": {"properties": {"type": {"const": "client.state"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/ClientState"}}}},
         {"if": {"properties": {"type": {"const": "media.frame.meta"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/FrameMeta"}}}},
         {"if": {"properties": {"type": {"const": "live.start"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/LiveStart"}}}},
-        {"if": {"properties": {"type": {"const": "live.stop"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/Empty"}}}},
+        {"if": {"properties": {"type": {"enum": ["live.stop", "input.go_on"]}}}, "then": {"properties": {"data": {"$ref": "#/$defs/Empty"}}}},
         {"if": {"properties": {"type": {"const": "ax.result"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/AXResult"}}}},
         {"if": {"properties": {"type": {"const": "ax.elements"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/AXElements"}}}},
         {"if": {"properties": {"type": {"const": "memory.set"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/MemorySet"}}}},
@@ -130,7 +131,7 @@
       "required": ["type", "id", "session", "ts", "data"]
     },
     "Empty": {
-      "x-events": ["live.stop"], "x-direction": "client-to-brain",
+      "x-events": ["live.stop", "input.go_on"], "x-direction": "client-to-brain",
       "type": "object", "additionalProperties": false, "properties": {},
       "examples": [{}]
     },

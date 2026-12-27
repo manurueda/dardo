@@ -243,7 +243,7 @@ impl Past {
 
     /// These words can only be about one of those lists: "sigue", and there was nothing else
     /// since. The model's own comes first.
-    pub(crate) fn goes_on_with(&self, words: &str) -> bool {
+    pub fn goes_on_with(&self, words: &str) -> bool {
         let is_last = self.0.list.borrow().as_ref().is_some_and(|left| left.is_last);
         let is_left = is_last && self.list().is_some_and(|list| !list.plan.is_over());
         (is_left || self.its_own().is_some()) && only_goes_on(words)

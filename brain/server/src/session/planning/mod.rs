@@ -190,7 +190,7 @@ impl Planning {
             return Err("empty task".into());
         }
         let instant = match &wanted.what {
-            What::New { title, .. } if wanted.tried.is_none() => {
+            What::New { title, .. } if wanted.tried.is_none() && !wanted.goes_on => {
                 let order = Instant::read(title, wanted.pointer, false, place);
                 order.or_else(|| Instant::named(title, false, place))
             }
@@ -264,6 +264,14 @@ impl Planning {
             cause.adds(more, asked);
         }
         is_told
+    }
+
+    /// Whether what is at work is for the user, who has just asked for it. Another program says by itself what is left
+    /// to do, and a job that repeats comes again.
+    pub fn is_for_them(&self) -> bool {
+        let asked = self.asked.borrow().upgrade().map(|asked| asked.cause().asked);
+        let is_theirs = asked.is_some_and(|asked| asked.program().is_none() && !asked.is_by_itself());
+        is_theirs && self.place.board.current().is_some()
     }
 
     /// Whoever does this task reads these words.

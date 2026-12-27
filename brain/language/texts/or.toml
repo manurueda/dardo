@@ -1007,6 +1007,10 @@ asks = "ଆପଣଙ୍କ ଉତ୍ତର ପାଇଁ ଅପେକ୍ଷା"
 stopped = "ଅଟକିଛି: “go on” କହନ୍ତୁ"
 # en: There are no steps to see now
 no_steps = "ଏବେ ଦେଖିବାକୁ କୌଣସି ପଦକ୍ଷେପ ନାହିଁ"
+# en: Write to {who}
+write_to = "{who} କୁ ମେସେଜ୍"
+# en: go on
+goes_on = "go on"
 
 [clock]
 # en: Today

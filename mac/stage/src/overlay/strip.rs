@@ -27,9 +27,16 @@ use crate::touch::Touch;
 #[derive(Default)]
 pub(super) struct OnStrip {
     shown: Option<Shown>,
-    /// When it came, and on which display. It stays there, also when its window is made
-    /// again.
-    came: Option<(Instant, Display)>,
+    /// It stays there, also when its window is made again.
+    came: Option<Came>,
+}
+
+#[derive(Clone, Copy)]
+struct Came {
+    since: Instant,
+    home: Display,
+    /// Where the pointer was then. It lies there, and nobody looks at the bar with it.
+    rests: Point,
 }
 
 struct Shown {
@@ -62,12 +69,10 @@ impl OnStrip {
             *self = OnStrip::default();
             return None;
         };
-        let (since, near) = match self.came {
-            Some((since, home)) => (since, home.area.center()),
-            None => (now, site.near),
-        };
+        let near = self.came.map_or(site.near, |came| came.home.area.center());
         let home = display_of(near, &setting.displays)?;
-        self.came = Some((since, home));
+        let (since, rests) = self.came.map_or((now, site.pointer), |came| (came.since, came.rests));
+        self.came = Some(Came { since, home, rests });
         let shown = self.shown.get_or_insert_with(|| Shown::new(site, home, now));
 
         let life = large.strip.life.seen_with(setting.look);
@@ -102,10 +107,10 @@ impl OnStrip {
 
     /// For its list, of which such a share is out. `None`: nothing hangs from it.
     pub fn holds(&self, share: f64) -> Option<Hangs> {
-        let (shown, (_, home)) = self.shown.as_ref().zip(self.came)?;
+        let (shown, came) = self.shown.as_ref().zip(self.came)?;
         (share > 0.0).then_some(Hangs {
             bar: shown.area,
-            home,
+            home: came.home,
             is_there: shown.is_there,
             share,
         })
@@ -125,6 +130,11 @@ impl OnStrip {
 
     pub fn is_at(&self, place: Point) -> bool {
         self.shown.as_ref().is_some_and(|shown| shown.is_at(place))
+    }
+
+    /// Whether the user has the pointer on it, and did not leave it there before.
+    pub fn is_held(&self, pointer: Point) -> bool {
+        self.is_at(pointer) && self.came.is_some_and(|came| came.rests != pointer)
     }
 
     /// Whether the pointer has come to it now, or left it.

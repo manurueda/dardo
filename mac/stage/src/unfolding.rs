@@ -12,7 +12,9 @@ const STEP: Duration = Duration::from_millis(120);
 const LONGEST: Duration = Duration::from_secs(5);
 /// What is another on it is seen for so long.
 const NEWS: Duration = Duration::from_millis(2200);
-/// Once the pointer has left it, which may come back.
+/// Whoever only passes over the bar with the pointer opens nothing.
+const RESTS: Duration = Duration::from_millis(250);
+/// Once the pointer has left it, which may come back, or is on its way from the bar to the list.
 const AFTER: Duration = Duration::from_millis(400);
 /// How long it takes to come out, and to go back.
 const OPENS: Duration = Duration::from_millis(240);
@@ -28,8 +30,10 @@ pub(crate) struct Unfolding {
     theirs: Option<bool>,
     /// They have to agree to all that is on it.
     is_asked_about: bool,
-    /// The pointer is on it.
+    /// The pointer is on the bar, or on the list.
     is_pointed: bool,
+    /// Since when, for as long as that may open it: who folds it there wants to see no more of it.
+    opens_for: Option<Instant>,
     /// All is over: it goes together with the bar.
     is_over: bool,
 }
@@ -55,6 +59,7 @@ impl Unfolding {
             theirs: None,
             is_asked_about: false,
             is_pointed: false,
+            opens_for: None,
             is_over: false,
         }
     }
@@ -89,19 +94,20 @@ impl Unfolding {
         self.is_asked_about
     }
 
-    /// When it folds by itself. While it moves: now.
+    /// When it opens or folds by itself. While it moves: now.
     pub fn changes(&self, now: Instant) -> Option<Instant> {
         let turn = self.turned(now);
         if now < turn.rests() {
             return Some(now);
         }
-        self.folds().filter(|_| turn.opens)
+        self.turns(turn)
     }
 
     /// By them: it stays so, but for one that they have to agree to.
     pub fn unfold(&mut self, opens: bool, now: Instant) {
         self.turn(opens, now);
         self.theirs = Some(opens);
+        self.opens_for.take_if(|_| !opens);
     }
 
     /// Other steps are on it than before.
@@ -124,15 +130,16 @@ impl Unfolding {
         }
     }
 
-    /// Whether the pointer is on it now.
+    /// Whether the pointer is on the bar or on the list now. Once it rests there the list is out, also one that they
+    /// have folded, and goes back when the pointer has left both.
     pub fn point(&mut self, is_on: bool, now: Instant) {
         if self.is_pointed == is_on {
             return;
         }
-        self.hold(now, |it| it.is_pointed = is_on);
+        self.hold(now, |it| (it.is_pointed, it.opens_for) = (is_on, is_on.then_some(now)));
         if !is_on {
             self.until = self.until.max(now + AFTER);
-        } else if !self.is_over && !self.is_put_away() {
+        } else if !self.is_over && !self.is_put_away() && self.turn.share(now) > 0.0 {
             // It was about to go by itself.
             self.turn(true, now);
         }
@@ -168,15 +175,23 @@ impl Unfolding {
         };
     }
 
-    /// The last one until now, also when it folded by itself.
+    /// The last one until now, also when it opened or folded by itself.
     fn turned(&self, now: Instant) -> Turn {
-        match self.folds().filter(|folds| self.turn.opens && *folds <= now) {
-            Some(folds) => Turn {
-                opens: false,
-                since: folds,
-                from: self.turn.share(folds),
+        match self.turns(self.turn).filter(|since| *since <= now) {
+            Some(since) => Turn {
+                opens: !self.turn.opens,
+                since,
+                from: self.turn.share(since),
             },
             None => self.turn,
+        }
+    }
+
+    /// When the next one comes by itself, after this one.
+    fn turns(&self, turn: Turn) -> Option<Instant> {
+        match turn.opens {
+            true => self.folds(),
+            false => self.opens_for.map(|since| since + RESTS),
         }
     }
 
@@ -389,6 +404,75 @@ mod tests {
             [0.125, 1.0, 1.0],
             "it was about to go"
         );
+    }
+
+    /// From then on it opens, and not before.
+    fn opens_at(world: &World, ms: u64, why: &str) {
+        assert_eq!(world.shares([ms - 1, ms, ms + 240]), [0.0, 0.0, 1.0], "{why}");
+        assert!(world.shares([ms + 1])[0] > 0.0, "{why}");
+        for (at, next) in [
+            (ms - 1, Some(ms)),
+            (ms, Some(ms)),
+            (ms + 239, Some(ms + 239)),
+            (ms + 240, None),
+        ] {
+            let next = next.map(|next| world.at(next));
+            assert_eq!(world.list.changes(world.at(at)), next, "{why}, after {at} ms");
+        }
+    }
+
+    /// It has folded by itself, or they have folded it.
+    fn folded(by_them: bool) -> World {
+        let mut world = World::of(3);
+        if by_them {
+            world.list.unfold(false, world.at(1000));
+        }
+        assert_eq!(world.shares([9000]), [0.0]);
+        world
+    }
+
+    #[test]
+    fn it_opens_once_the_pointer_rests_on_the_bar() {
+        for by_them in [false, true] {
+            let mut world = folded(by_them);
+            world.list.point(true, world.at(10_000));
+            opens_at(&world, 10_250, "they look");
+            // On the way to the list there is a gap.
+            world.list.point(false, world.at(11_000));
+            world.list.point(true, world.at(11_300));
+            assert_eq!(world.shares([11_300, 11_500, HOUR]), [1.0; 3]);
+            world.list.point(false, world.at(15_000));
+            world.folds_at(15_400, "it has left both");
+            assert!(!world.list.is_kept());
+            assert_eq!(world.list.is_put_away(), by_them, "they have changed nothing");
+        }
+    }
+
+    #[test]
+    fn who_only_passes_over_the_bar_opens_nothing() {
+        let mut world = folded(false);
+        world.list.point(true, world.at(10_000));
+        world.list.point(false, world.at(10_240));
+        assert_eq!(world.shares([10_240, 10_250, 10_500, HOUR]), [0.0; 4]);
+        assert_eq!(world.list.changes(world.at(10_240)), None);
+        // Each time counts for itself.
+        world.list.point(true, world.at(10_300));
+        opens_at(&world, 10_550, "they are back");
+    }
+
+    #[test]
+    fn who_folds_it_under_the_pointer_has_to_come_back_to_open_it_with_that() {
+        let mut world = World::of(3);
+        world.list.point(true, world.at(0));
+        world.list.unfold(false, world.at(2000));
+        assert_eq!(world.shares([2220, 10_000]), [0.0; 2]);
+        assert_eq!(world.list.changes(world.at(10_000)), None);
+        world.list.point(false, world.at(10_000));
+        world.list.point(true, world.at(11_000));
+        opens_at(&world, 11_250, "they have come back");
+        world.list.unfold(true, world.at(12_000));
+        world.list.point(false, world.at(13_000));
+        assert_eq!(world.shares([HOUR]), [1.0], "a press keeps it");
     }
 
     #[test]

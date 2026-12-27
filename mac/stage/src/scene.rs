@@ -229,12 +229,11 @@ impl Scene {
             bubble.point(words == Some(bubble.up), now);
         }
         self.moods.point(words, now);
-        let is_on_list = on == Some(Waits::List);
         if let Some(plan) = &mut self.plan {
-            plan.point(is_on_list, now);
+            plan.point(matches!(on, Some(Waits::Steps | Waits::List)), now);
         }
         if let Some(first) = &mut self.first_steps {
-            first.point(is_on_list, now);
+            first.point(on == Some(Waits::List), now);
         }
         if let Some(new) = &mut self.whats_new {
             new.point(on == Some(Waits::News), now);

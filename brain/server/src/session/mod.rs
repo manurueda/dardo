@@ -42,6 +42,7 @@ mod wire;
 mod working;
 mod workplace;
 
+use std::cell::Cell;
 use std::convert::Infallible;
 use std::future::pending;
 use std::rc::Rc;
@@ -96,6 +97,8 @@ pub struct Session {
     planning: Rc<Planning>,
     live: Rc<LiveMode>,
     talk: Talk,
+    /// What the last stop ended was for a request of theirs, and nobody wants anything else yet.
+    stopped_theirs: Cell<bool>,
     wishes: UnboundedSender<Wish>,
     /// Of other programs.
     jobs: Jobs,
@@ -109,6 +112,8 @@ pub enum Wish {
     Said(String),
     /// In that way.
     Stop(End),
+    /// They stopped it only for a look at its steps.
+    GoOn,
     Rerun(TaskId),
     Close(TaskId, Ending),
     StartLive(LiveStart),
@@ -162,6 +167,7 @@ impl Session {
             talk,
             place,
             planning,
+            stopped_theirs: Cell::default(),
             wishes,
             jobs: Jobs::default(),
         };
@@ -268,6 +274,7 @@ impl Session {
                 NackScope::UserInput => End::ByHand,
                 NackScope::Permission => End::Stopped,
             })),
+            ClientEvent::InputGoOn => self.wish(Wish::GoOn),
             ClientEvent::TaskActivate(task) => self.wish(Wish::Rerun(task.task_id)),
             ClientEvent::TaskDismiss(task) => self.wish(Wish::Close(task.task_id, Ending::Stopped)),
             ClientEvent::TaskFinish(task) => self.wish(Wish::Close(task.task_id, Ending::Done)),
@@ -303,7 +310,10 @@ impl Session {
     }
 
     async fn fulfil(&self, wish: Wish) -> Result<(), Refusal> {
+        let stopped_theirs = self.stopped_theirs.take();
         match wish {
+            Wish::GoOn if stopped_theirs => return self.goes_on().await,
+            Wish::GoOn => {}
             Wish::Text(text) => return self.answer(text).await,
             Wish::Said(words) => return self.answer_speech(&words).await,
             Wish::Stop(how) => self.stop(how).await,
@@ -336,10 +346,28 @@ impl Session {
     async fn stop(&self, how: End) {
         // Before Live hears of it, and is at work no longer.
         let was_at_work = self.is_at_work();
+        self.stopped_theirs
+            .set(self.live.is_at_work() || self.planning.is_for_them());
         self.place.traces.stopped(how, &Trace::default());
         self.talk.cancel();
         self.live.halt();
         self.place.halt("the user stopped it", was_at_work).await;
+    }
+
+    /// Whoever was at the list goes on with it, as if they had said so. Nothing else can go on by itself.
+    async fn goes_on(&self) -> Result<(), Refusal> {
+        let place = &self.place;
+        let words = place.texts().list.goes_on;
+        let waits = self.is_at_work() || place.client.question().is_some();
+        if waits || !self.planning.memory.past.goes_on_with(words) || self.live.go_on(words) {
+            return Ok(());
+        }
+        let wanted = Wanted {
+            goes_on: true,
+            ..Wanted::new(words, Origin::User)
+        };
+        self.begin(wanted, place.orders(words, By::Again, Came::now(place.clock)))
+            .await
     }
 
     async fn answer(&self, input: InputTextAppend) -> Result<(), Refusal> {

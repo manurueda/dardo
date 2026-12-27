@@ -989,6 +989,10 @@ asks = "Chờ bạn trả lời"
 stopped = "Đã dừng: nói “tiếp tục”"
 # en: There are no steps to see now
 no_steps = "Hiện không có bước nào để xem"
+# en: Write to {who}
+write_to = "Nhắn cho {who}"
+# en: go on
+goes_on = "tiếp tục"
 
 [clock]
 # en: Today

@@ -89,7 +89,7 @@ mod windows {
 
     type Test = fn(MainThreadMarker);
 
-    const TESTS: [(&str, Test); 67] = [
+    const TESTS: [(&str, Test); 68] = [
         ("each display has its own window", each_display_has_its_own_window),
         (
             "a full-screen window has no picture",
@@ -148,6 +148,10 @@ mod windows {
             a_list_comes_out_from_under_the_bar,
         ),
         ("a press on the bar opens its list", a_press_on_the_bar_opens_its_list),
+        (
+            "a pointer that rests on the bar opens its list",
+            a_pointer_that_rests_on_the_bar_opens_its_list,
+        ),
         (
             "the bar minds a pointer that comes or leaves",
             the_bar_minds_a_pointer_that_comes_or_leaves,
@@ -1803,7 +1807,7 @@ mod windows {
             world.frame(list, ms);
             assert_eq!(seen(&world), [share; 2]);
         }
-        assert_eq!(world.touch(), Some(Touch::Over(Some(Waits::List))));
+        assert_eq!(world.touch(), Some(Touch::Over(Some(Waits::Steps))));
     }
 
     fn a_list_comes_out_from_under_the_bar(marker: MainThreadMarker) {
@@ -1840,6 +1844,7 @@ mod windows {
         assert!(through(&world), "Dardo has brought the pointer there");
         world.moved(BAR.center(), false, 720);
         assert!(!through(&world), "the user has");
+        assert_eq!(world.touch(), Some(Touch::Over(Some(Waits::Steps))));
         autoreleasepool(|_| {
             let window = world.bar_window().unwrap();
             assert!(!window.canBecomeKeyWindow() && !window.canBecomeMainWindow());
@@ -1848,6 +1853,8 @@ mod windows {
             }
         });
         assert_eq!(world.touch(), None, "a click of the agent is for what lies under it");
+        world.frame(AWAY, 730);
+        assert_eq!(world.touch(), Some(Touch::Over(None)));
 
         // What it does, and whether the list is out a while after that.
         let does = |world: &World| {
@@ -1868,6 +1875,39 @@ mod windows {
             world.touched(&touch, ms);
             world.frame(AWAY, ms);
             world.frame(AWAY, ms + 30_000);
+            assert_eq!(world.windows_at(LIST).len(), usize::from(is_out), "after {ms} ms");
+        }
+    }
+
+    /// So does the list keep it, on the way there and for as long as they read.
+    fn a_pointer_that_rests_on_the_bar_opens_its_list(marker: MainThreadMarker) {
+        let mut world = World::new(marker);
+        world.label(Label::Working, 0);
+        world.plan(&STEPS, 0, 0);
+        world.frame(AWAY, 0);
+        let on = BAR.center();
+        let gap = Point::new(on.x, BAR.bottom() + 6.0);
+        for (ms, pointer, is_out) in [
+            (9000, AWAY, false),
+            // It only passes over the bar.
+            (9100, on, false),
+            (9300, AWAY, false),
+            (9800, AWAY, false),
+            // It rests there.
+            (10_000, on, false),
+            (10_249, on, false),
+            (10_490, on, true),
+            (12_000, gap, true),
+            (12_300, hangs(104.0).center(), true),
+            (60_000, hangs(104.0).center(), true),
+            (61_000, AWAY, true),
+            (61_619, AWAY, true),
+            (61_620, AWAY, false),
+        ] {
+            world.frame(pointer, ms);
+            while let Some(over) = world.touch() {
+                world.touched(&over, ms);
+            }
             assert_eq!(world.windows_at(LIST).len(), usize::from(is_out), "after {ms} ms");
         }
     }
@@ -1903,6 +1943,9 @@ mod windows {
         assert!(minds(&world, beside), "it leaves");
         assert_eq!(world.frame(beside, 5000), ends);
         assert!(!minds(&world, AWAY));
+        for over in [Some(Waits::Steps), None] {
+            assert_eq!(world.touch(), Some(Touch::Over(over)));
+        }
         assert_eq!(world.touch(), None);
     }
 
@@ -1981,7 +2024,7 @@ mod windows {
         world.moved(on, false, 720);
         assert!(!through(&world), "the user means the list");
         let over = world.touch().unwrap();
-        assert_eq!(over, Touch::Over(Some(Waits::List)));
+        assert_eq!(over, Touch::Over(Some(Waits::Steps)));
         world.touched(&over, 720);
         world.plan(&STEPS, 3, 800);
         world.frame(on, 60_000);

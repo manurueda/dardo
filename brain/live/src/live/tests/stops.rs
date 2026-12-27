@@ -100,6 +100,58 @@ async fn go_on_takes_up_a_list_of_its_own_that_they_stopped() {
     }
 }
 
+/// They stopped it with their mouse, only to look at the list. Nobody can read that they said anything.
+#[tokio::test(start_paused = true)]
+async fn a_list_that_they_only_looked_at_goes_on_by_itself() {
+    let begins = "plan about \"The trip\" \"Find a train\" \"Write to Ana\"\npress tab\ntick\npress down";
+    for talks in [false, true] {
+        LocalSet::new()
+            .run_until(async {
+                let said = ok(&["find a train and tell Ana", "what time is it"]);
+                let call = Call::start(said, [begins, "press up\ntick\nDONE All set."]).await;
+                call.world.desk.takes.set(Duration::from_secs(1));
+                call.say().await;
+                call.hear(quiet(1200)).await;
+                let before = lists(&call).pop().unwrap();
+                call.live.stop();
+                call.hear(quiet(500)).await;
+                let through = call.world.desk.through.get();
+                if talks {
+                    call.hear(speech(300)).await;
+                }
+                call.live.go_on("go on".into());
+                call.hear(quiet(9000)).await;
+                let told = call.model.prompt(1);
+                assert_eq!(call.model.turns(), 2);
+                if talks {
+                    assert!(
+                        told.contains("[the user said] what time is it") && !told.contains("[the user said] go on"),
+                        "what they say themselves comes first: {told}"
+                    );
+                    return;
+                }
+                for part in [
+                    "[the user said] go on\n",
+                    "[Dardo note] They stopped this in the middle, and want you to go on with it. They had asked: \
+                     \"find a train and tell Ana\". 1 of 2 are over. Next: \"Write to Ana\".",
+                ] {
+                    assert!(told.contains(part), "{part}: {told}");
+                }
+                let news = call.news();
+                assert_eq!(news[..2], [News::GoesOn("go on".into()), News::Plan(before)]);
+                assert!(matches!(news.last(), Some(News::Says(words)) if words.ends_with("All set.")));
+                assert!(
+                    !news
+                        .iter()
+                        .any(|news| matches!(news, News::Heard { .. } | News::Talking(_)))
+                );
+                assert_eq!(call.world.desk.through.get(), through + 1);
+                assert!(!call.live.is_at_work());
+            })
+            .await;
+    }
+}
+
 #[tokio::test(start_paused = true)]
 async fn a_cancel_is_for_what_an_app_asks_too() {
     LocalSet::new()

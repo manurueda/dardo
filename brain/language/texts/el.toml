@@ -1006,6 +1006,10 @@ asks = "Περιμένει απάντηση"
 stopped = "Σταμάτησε: πείτε «συνέχισε»"
 # en: There are no steps to see now
 no_steps = "Δεν υπάρχουν βήματα αυτή τη στιγμή"
+# en: Write to {who}
+write_to = "Μήνυμα προς {who}"
+# en: go on
+goes_on = "συνέχισε"
 
 [clock]
 # en: Today

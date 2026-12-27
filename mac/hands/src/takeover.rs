@@ -70,6 +70,12 @@ impl Tolerance {
             Tolerance::Assistive => (3, 0.5, 48.0),
         }
     }
+
+    /// So far it may go by itself, in points, and lies still all the same.
+    pub fn drift(self) -> f64 {
+        let (_, _, distance) = self.rule();
+        distance
+    }
 }
 
 /// Esc twice in this many seconds stops everything.

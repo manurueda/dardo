@@ -1006,6 +1006,10 @@ asks = "നിങ്ങളുടെ മറുപടി കാക്കുന്�
 stopped = "നിർത്തി: “go on” എന്നു പറയൂ"
 # en: There are no steps to see now
 no_steps = "ഇപ്പോൾ കാണാൻ ഘട്ടങ്ങളൊന്നുമില്ല"
+# en: Write to {who}
+write_to = "{who} എന്ന ചാറ്റിലേക്ക് മെസേജ്"
+# en: go on
+goes_on = "go on"
 
 [clock]
 # en: Today

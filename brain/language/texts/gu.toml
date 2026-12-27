@@ -1006,6 +1006,10 @@ asks = "તમારા જવાબની રાહ જુએ છે"
 stopped = "અટકેલું: “go on” કહો"
 # en: There are no steps to see now
 no_steps = "અત્યારે જોવા માટે કોઈ પગલાં નથી"
+# en: Write to {who}
+write_to = "{who} ને મેસેજ"
+# en: go on
+goes_on = "go on"
 
 [clock]
 # en: Today

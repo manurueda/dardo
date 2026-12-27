@@ -1021,6 +1021,10 @@ asks = "Čeka vaš odgovor"
 stopped = "Zaustavljeno: recite „go on”"
 # en: There are no steps to see now
 no_steps = "Trenutačno nema koraka za prikaz"
+# en: Write to {who}
+write_to = "Poruka za: {who}"
+# en: go on
+goes_on = "go on"
 
 [clock]
 # en: Today

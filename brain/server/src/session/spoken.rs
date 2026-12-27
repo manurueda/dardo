@@ -77,6 +77,10 @@ impl Spoken {
             }
             News::Heard { complete: false, .. } => self.marks(WORDS),
             News::Heard { words, stops, .. } => self.wants(words, *stops),
+            News::GoesOn(words) => {
+                let trace = self.place.orders(words, By::Again, Came::now(self.place.clock));
+                self.trace.replace(trace);
+            }
             News::Through => {
                 self.came.take();
                 self.talk.take();

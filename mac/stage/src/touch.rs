@@ -55,7 +55,9 @@ pub enum Waits {
     Words(Instant),
     /// By its number.
     Answer(u64),
-    /// The steps of the agent, or what somebody does first.
+    /// The bar of a long request, or the list under it.
+    Steps,
+    /// What they add to something shorter, or what somebody does first: the card in the corner.
     List,
     /// The one in the middle.
     News,

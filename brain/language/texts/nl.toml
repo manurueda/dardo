@@ -1006,6 +1006,10 @@ asks = "Wacht op je antwoord"
 stopped = "Gestopt: zeg ‘ga door’"
 # en: There are no steps to see now
 no_steps = "Er zijn nu geen stappen te zien"
+# en: Write to {who}
+write_to = "Schrijf naar {who}"
+# en: go on
+goes_on = "ga door"
 
 [clock]
 # en: Today

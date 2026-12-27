@@ -275,6 +275,6 @@ mod hands {
         }
         assert!(!ticket.rest(std::time::Duration::from_secs(2)), "nobody heard the user");
         println!("{:>8.2?}  the hands stop", start.elapsed());
-        assert_eq!(heard.blocking_recv(), Some(Takeover::Interrupt));
+        assert_eq!(heard.blocking_recv(), Some(Takeover::Moves));
     }
 }

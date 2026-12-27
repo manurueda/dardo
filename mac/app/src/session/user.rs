@@ -149,6 +149,26 @@ impl Session {
         self.task.borrow().is_some() || self.devices.hands.work().app().is_some_and(is_theirs)
     }
 
+    /// Their hand is on the mouse or on the keyboard.
+    pub fn takes_over(&self) {
+        // While they look it has stopped already, and to stop once more would say that nothing was at work.
+        if !self.they_look.get() || self.is_busy() {
+            self.stop(NackScope::UserInput);
+        }
+    }
+
+    /// Whether they stopped it for a look at its steps, and have done nothing else yet.
+    pub fn they_look(&self, yes: bool) {
+        if self.they_look.replace(yes) != yes {
+            self.heed();
+        }
+    }
+
+    /// They have looked: what they stopped for that goes on.
+    pub fn go_on(&self) {
+        self.wire.tell(ev::INPUT_GO_ON, &Empty {});
+    }
+
     /// The user takes over from the agent, or, with Esc, stops everything.
     pub fn stop(&self, scope: NackScope) {
         let stopped = InputNack {

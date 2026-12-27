@@ -22,6 +22,8 @@ pub struct Wanted {
     pub asks: Option<String>,
     /// It goes on with a request of theirs, and this may be paid already. `None`: it is a new one.
     pub open: Option<Open>,
+    /// Its words only say to go on with a list, and are for no button of that name.
+    pub goes_on: bool,
 }
 
 pub enum What {
@@ -52,6 +54,7 @@ impl Wanted {
             tried: None,
             asks: None,
             open: None,
+            goes_on: false,
         }
     }
 }

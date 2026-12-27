@@ -991,6 +991,10 @@ asks = "等你回答"
 stopped = "已停下：说“继续”"
 # en: There are no steps to see now
 no_steps = "现在没有步骤可看"
+# en: Write to {who}
+write_to = "给{who}的消息"
+# en: go on
+goes_on = "继续"
 
 [clock]
 # en: Today

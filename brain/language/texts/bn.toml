@@ -1006,6 +1006,10 @@ asks = "আপনার উত্তরের অপেক্ষায়"
 stopped = "থেমে আছে: “go on” বলুন"
 # en: There are no steps to see now
 no_steps = "এখন দেখার মতো কোনো ধাপ নেই"
+# en: Write to {who}
+write_to = "{who}-এর জন্য মেসেজ"
+# en: go on
+goes_on = "go on"
 
 [clock]
 # en: Today

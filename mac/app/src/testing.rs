@@ -175,7 +175,7 @@ impl FakeMac {
     /// They move the pointer, and that stops it whenever it counts.
     pub fn moves_the_pointer(&self) {
         if self.guard.stops.get() == Stops::All {
-            self.touch(Takeover::Interrupt);
+            self.touch(Takeover::Moves);
         }
     }
 

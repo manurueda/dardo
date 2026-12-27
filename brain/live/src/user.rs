@@ -131,6 +131,14 @@ impl User {
         }
     }
 
+    /// They have stopped a list for a look at it, and would say this now.
+    pub fn would_say(&mut self, words: String) {
+        self.waits = true;
+        self.desk.begins();
+        (self.said, self.means, self.goes_on, self.stops) = (Ok(words.clone()), None, true, false);
+        self.desk.tell(News::GoesOn(words));
+    }
+
     /// What they said so far is for nobody.
     pub fn takes_back(&mut self) {
         (self.said, self.means, self.answer) = (Ok(String::new()), None, None);

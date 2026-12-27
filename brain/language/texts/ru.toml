@@ -1021,6 +1021,10 @@ asks = "Ждет вашего ответа"
 stopped = "Остановлено: скажите «go on»"
 # en: There are no steps to see now
 no_steps = "Сейчас нет шагов, которые можно показать"
+# en: Write to {who}
+write_to = "Сообщение в чат {who}"
+# en: go on
+goes_on = "go on"
 
 [clock]
 # en: Today

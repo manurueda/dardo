@@ -88,6 +88,8 @@ pub struct Session {
     label: Cell<Label>,
     /// It was told to stop, and has not said yet that it did.
     stopping: Cell<bool>,
+    /// They stopped it for a look at its steps, and it may go on by itself.
+    they_look: Cell<bool>,
     /// The task at work.
     task: RefCell<Option<Value>>,
     /// What the user has to say yes or no to.
@@ -130,6 +132,7 @@ impl Session {
             screen,
             label: Cell::new(Label::Listening),
             stopping: Cell::default(),
+            they_look: Cell::default(),
             task: RefCell::default(),
             question: RefCell::default(),
             is_theirs: Cell::default(),
@@ -207,6 +210,8 @@ impl Session {
                 .is_some_and(|ended| ended.elapsed() < THEIR_HAND)
         };
         (self.devices.heed)(match self.is_busy() {
+            // Whatever they do but look says that it does not go on.
+            false if self.they_look.get() => Stops::AllButMotion,
             false => Stops::Nothing,
             true if is_their_hand() => Stops::AllButMotion,
             true => Stops::All,

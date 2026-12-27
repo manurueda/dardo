@@ -8,9 +8,10 @@ use dardo_hands::{Takeover, Twice};
 use dardo_language::Written;
 use dardo_lines::Verb;
 use dardo_protocol::brain::{LiveTranscript, Paid, Speaker, numbered};
-use dardo_protocol::{ErrorEvent, NackScope, TaskUpdated};
-use dardo_stage::{Touch, plain};
+use dardo_protocol::{ErrorEvent, TaskUpdated};
+use dardo_stage::{Touch, Waits, plain};
 use futures_util::stream::once;
+use tokio::time::Instant;
 
 use super::did::{Did, press};
 use super::live::Live;
@@ -53,6 +54,7 @@ impl App {
             }
             Told::Ran(line) => self.did(Did::Ran(&line.verb)),
             Told::Began(order) => {
+                self.glance.is_over();
                 // What they say themselves they see as they say it.
                 match order.who {
                     Some(_) => stage.transcript(&words::asks(&order, self.view.shown_in), now()),
@@ -171,6 +173,7 @@ impl App {
                 Speaker::User => {
                     stage.transcript(&text, now());
                     self.tongue.hears(&text);
+                    self.glance.is_over();
                 }
                 Speaker::Agent if text.is_empty() => self.live.answers(),
                 Speaker::Agent => stage.say(&text, now()),
@@ -205,6 +208,7 @@ impl App {
             Takeover::Escape => {
                 // The first of two ends what goes on, before the second comes.
                 self.escaped = [self.escaped[1], self.is_at_work()];
+                self.glance.is_over();
                 self.ports.sound.hush();
                 self.show.clear();
                 // It may have been for something else.
@@ -214,10 +218,14 @@ impl App {
                     self.answers(false);
                 }
             }
-            Takeover::Interrupt => {
+            Takeover::Interrupt | Takeover::Moves => {
+                match takeover {
+                    Takeover::Moves => self.glance.moves(Instant::now()),
+                    _ => self.glance.touches(Instant::now()),
+                }
                 self.show.stage.cancel_preview(now());
                 if let Some(open) = &self.open {
-                    open.session.stop(NackScope::UserInput);
+                    open.session.takes_over();
                 }
             }
             Takeover::StopAll => {
@@ -266,11 +274,12 @@ impl App {
             }
             Touch::See(app) => self.see(app),
             Touch::DismissWhatsNew => self.knows_whats_new(),
+            Touch::Over(waits) => self.looks_at_the_steps(waits == Some(Waits::Steps)),
+            Touch::OpenPlan | Touch::DismissPlan => self.glance.presses(Instant::now()),
             // The next look at the list sees it.
             Touch::DismissFirstSteps => {}
-            Touch::Over(_) | Touch::Dismiss(_) | Touch::DismissWindow(_) | Touch::Clear => {}
-            Touch::DismissPlan | Touch::DismissToDo | Touch::DismissFound => {}
-            Touch::OpenPlan | Touch::OpenToDo | Touch::HideSmall => {}
+            Touch::Dismiss(_) | Touch::DismissWindow(_) | Touch::Clear => {}
+            Touch::DismissToDo | Touch::DismissFound | Touch::OpenToDo | Touch::HideSmall => {}
         }
     }
 

@@ -1012,6 +1012,10 @@ close = "Cerrar la lista"
 in_corner = "Mostrar mi lista en la esquina"
 # en: There are no steps to see now
 no_steps = "Ahora no hay pasos que ver"
+# en: Write to {who}
+write_to = "Escribe a {who}"
+# en: go on
+goes_on = "continúa"
 
 [clock]
 # en: Today

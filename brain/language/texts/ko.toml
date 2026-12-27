@@ -989,6 +989,10 @@ asks = "답을 기다려요"
 stopped = "멈춤: “계속”이라고 말하세요"
 # en: There are no steps to see now
 no_steps = "지금은 볼 단계가 없어요"
+# en: Write to {who}
+write_to = "{who}에게 보낼 메시지"
+# en: go on
+goes_on = "계속"
 
 [clock]
 # en: Today

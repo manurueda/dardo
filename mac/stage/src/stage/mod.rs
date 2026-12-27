@@ -125,6 +125,11 @@ impl Stage {
                 StepState::Skipped(why) | StepState::Failed(why) => signs(&plain(why)),
                 _ => String::new(),
             },
+            to: plan
+                .to
+                .iter()
+                .find(|to| to.step == place)
+                .map(|to| signs(&plain(&to.name))),
         });
         let steps: Arc<[ToDo]> = steps.collect();
         let (done, label, thinks) = (plan.done.min(steps.len()), self.label, self.thinks);
@@ -1418,7 +1423,7 @@ mod tests {
         let mut world = World::new();
         world.stage.label(Label::Working, world.start);
         plan(&mut world, 0, 0);
-        world.stage.touched(&Touch::Over(Some(Waits::List)), world.at(100));
+        world.stage.touched(&Touch::Over(Some(Waits::Steps)), world.at(100));
         plan(&mut world, 2, 200);
         assert!(list(&world, 90_000).is_some(), "the pointer is on it");
         world.stage.touched(&Touch::Over(None), world.at(90_000));
@@ -1483,7 +1488,7 @@ mod tests {
         let mut world = World::new();
         world.stage.label(Label::Working, world.start);
         plan(&mut world, 0, 0);
-        world.stage.touched(&Touch::Over(Some(Waits::List)), world.at(1000));
+        world.stage.touched(&Touch::Over(Some(Waits::Steps)), world.at(1000));
         assert_eq!(unfolded(&world, 90_000), Some((1.0, false)));
         world.stage.touched(&Touch::Over(None), world.at(90_000));
         assert_eq!(unfolded(&world, 90_400), Some((1.0, false)));

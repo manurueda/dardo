@@ -1006,6 +1006,10 @@ asks = "A válaszára vár"
 stopped = "Leállt: mondja: „go on”"
 # en: There are no steps to see now
 no_steps = "Most nincsenek megjeleníthető lépések"
+# en: Write to {who}
+write_to = "Üzenet ide: {who}"
+# en: go on
+goes_on = "go on"
 
 [clock]
 # en: Today

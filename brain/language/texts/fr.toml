@@ -1006,6 +1006,10 @@ asks = "Attend votre réponse"
 stopped = "Arrêté : dites « continue »"
 # en: There are no steps to see now
 no_steps = "Il n’y a pas d’étapes à voir pour l’instant"
+# en: Write to {who}
+write_to = "Écrire à {who}"
+# en: go on
+goes_on = "continue"
 
 [clock]
 # en: Today

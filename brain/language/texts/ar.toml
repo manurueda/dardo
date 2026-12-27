@@ -1066,6 +1066,10 @@ asks = "بانتظار ردّك"
 stopped = "متوقف: قل «استمر»"
 # en: There are no steps to see now
 no_steps = "لا توجد خطوات لعرضها الآن"
+# en: Write to {who}
+write_to = "رسالة إلى {who}"
+# en: go on
+goes_on = "استمر"
 
 [clock]
 # en: Today

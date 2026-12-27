@@ -1021,6 +1021,10 @@ asks = "Čeká na vaši odpověď"
 stopped = "Zastaveno: řekněte „go on“"
 # en: There are no steps to see now
 no_steps = "Teď tu nejsou žádné kroky"
+# en: Write to {who}
+write_to = "Zpráva pro: {who}"
+# en: go on
+goes_on = "go on"
 
 [clock]
 # en: Today

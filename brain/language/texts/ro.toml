@@ -1021,6 +1021,10 @@ asks = "Așteaptă răspunsul dvs."
 stopped = "Oprit: spuneți „go on”"
 # en: There are no steps to see now
 no_steps = "Acum nu sunt pași de văzut"
+# en: Write to {who}
+write_to = "Mesaj către {who}"
+# en: go on
+goes_on = "go on"
 
 [clock]
 # en: Today

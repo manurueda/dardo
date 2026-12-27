@@ -111,6 +111,8 @@ pub(crate) struct ToDo {
     pub undone: Option<Part>,
     /// Why nobody did it. Empty: nobody has said it.
     pub why: String,
+    /// It is a message, and this is who gets it. Others can read the bar, and the message is on the list alone.
+    pub to: Option<String>,
 }
 
 impl Plan {
@@ -439,12 +441,12 @@ impl Plan {
             };
             let step = self.steps.get(only)?;
             let why = if step.why.is_empty() {
-                Cow::Borrowed(plain(step))
+                on_the_bar(step, words)
             } else {
                 capital(&step.why).into()
             };
             let (says, sign, state) = match step.undone {
-                None => (Cow::Borrowed(plain(step)), Sign::Check, State::Done),
+                None => (on_the_bar(step, words), Sign::Check, State::Done),
                 Some(Part::Failed) => (why, Sign::Cross, State::Failed),
                 Some(_) => (why, Sign::Dash, State::Works),
             };
@@ -466,7 +468,7 @@ impl Plan {
                 strip(says.into(), Sign::Dart, state, count(self.done))
             }
             (State::Stopped, _) => strip(words.stopped.into(), Sign::Pause, state, count(self.done)),
-            (_, Some(step)) => strip(plain(step).into(), Sign::Dart, state, count(self.done)),
+            (_, Some(step)) => strip(on_the_bar(step, words), Sign::Dart, state, count(self.done)),
         })
     }
 
@@ -582,6 +584,14 @@ impl ToDo {
     }
 }
 
+/// What the bar says of it.
+fn on_the_bar<'a>(step: &'a ToDo, words: &Texts) -> Cow<'a, str> {
+    match &step.to {
+        Some(who) => words.write_to(who).into(),
+        None => plain(step).into(),
+    }
+}
+
 /// Its words. The count says its number.
 fn plain(step: &ToDo) -> &str {
     numbered(&step.says).map_or(&step.says, |(_, words)| words)
@@ -689,6 +699,7 @@ mod tests {
                     _ => None,
                 },
                 why: why.into(),
+                to: None,
             }
         };
         steps.iter().map(step).collect()
@@ -739,6 +750,39 @@ mod tests {
             Failed.heard(&ENGLISH.spoken),
             "who cannot see it hears which"
         );
+    }
+
+    /// The bar is there for whoever looks at the screen with them.
+    #[test]
+    fn it_says_to_whom_a_message_goes_and_only_the_list_says_the_message() {
+        let words = &dardo_language::texts(None).list;
+        let to_ada = |undone: Option<Part>, why: &str| -> Arc<[ToDo]> {
+            let mut all = steps(&["Find it", "I am late, start without me", "Close it"]).to_vec();
+            all[1] = ToDo {
+                to: Some("Ada".into()),
+                undone,
+                why: why.into(),
+                ..all[1].clone()
+            };
+            all.into()
+        };
+        for (undone, why, over) in [
+            (None, "", "Write to Ada"),
+            (Some(Part::Skipped), "", "Write to Ada"),
+            (Some(Part::Failed), "she is not there", "She is not there"),
+        ] {
+            let mut world = World::of(&["Find it"]);
+            world.plan = Plan::new(to_ada(None, ""), 1, Label::Working, false, world.start);
+            let says = |world: &World, seconds: f64| {
+                let strip = world.plan.strip(words, world.at(seconds));
+                strip.map(|strip| strip.says.into_owned())
+            };
+            assert_eq!(says(&world, 3.0).as_deref(), Some("Write to Ada"), "at its turn");
+            world.plan.go_on(to_ada(undone, why), 2, world.at(4.0));
+            assert_eq!(says(&world, 4.1).as_deref(), Some(over), "{undone:?}");
+            assert_eq!(says(&world, 7.0).as_deref(), Some("Close it"));
+            assert_eq!(world.list().steps[1].says, "I am late, start without me");
+        }
     }
 
     /// On the strip it says "7 of 17", whatever they add or leave out.

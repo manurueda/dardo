@@ -989,6 +989,10 @@ asks = "Menunggu jawapan anda"
 stopped = "Berhenti: sebut “go on”"
 # en: There are no steps to see now
 no_steps = "Tiada langkah untuk dilihat sekarang"
+# en: Write to {who}
+write_to = "Tulis kepada {who}"
+# en: go on
+goes_on = "go on"
 
 [clock]
 # en: Today

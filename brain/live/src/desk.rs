@@ -36,6 +36,8 @@ pub enum News {
         goes_on: bool,
         stops: bool,
     },
+    /// They have said nothing. They stopped a list only for a look at it, and it goes on as if they had said this.
+    GoesOn(String),
     /// What they said was only for a line of a job that waits for them.
     Answered(String),
     /// They did not say yes to a line that waited for it, but something else:

@@ -1006,6 +1006,10 @@ asks = "Odottaa vastaustasi"
 stopped = "Pysäytetty: sano ”go on”"
 # en: There are no steps to see now
 no_steps = "Nyt ei ole vaiheita näytettäväksi"
+# en: Write to {who}
+write_to = "Viesti: {who}"
+# en: go on
+goes_on = "go on"
 
 [clock]
 # en: Today

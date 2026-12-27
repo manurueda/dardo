@@ -1006,6 +1006,10 @@ asks = "Espera la teva resposta"
 stopped = "Aturat: digues «sigue»"
 # en: There are no steps to see now
 no_steps = "Ara no hi ha passos per veure"
+# en: Write to {who}
+write_to = "Escriu a {who}"
+# en: go on
+goes_on = "continúa"
 
 [clock]
 # en: Today

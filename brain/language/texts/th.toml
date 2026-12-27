@@ -989,6 +989,10 @@ asks = "รอคำตอบจากคุณ"
 stopped = "หยุดอยู่: พูดว่า “go on”"
 # en: There are no steps to see now
 no_steps = "ตอนนี้ไม่มีขั้นตอนให้ดู"
+# en: Write to {who}
+write_to = "ข้อความถึง {who}"
+# en: go on
+goes_on = "go on"
 
 [clock]
 # en: Today

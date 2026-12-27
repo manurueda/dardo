@@ -1007,6 +1007,10 @@ asks = "Venter på svaret ditt"
 stopped = "Stoppet: si «go on»"
 # en: There are no steps to see now
 no_steps = "Det er ingen trinn å se nå"
+# en: Write to {who}
+write_to = "Skriv til {who}"
+# en: go on
+goes_on = "go on"
 
 [clock]
 # en: Today

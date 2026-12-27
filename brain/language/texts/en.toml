@@ -725,6 +725,13 @@ in_corner = "Show my list in the corner"
 # They wanted to see what Dardo is doing, step by step, and it is doing nothing with several steps.
 no_steps = "There are no steps to see now"
 
+# In place of the words of a step that is a message, which others could read there.
+write_to = "Write to {who}"
+# Once they have looked at the list, what was stopped for that goes on as if they had said these words, and there
+# they stand among what they asked for. Take some that Dardo understands so in this language, or leave the English
+# ones. In Spanish “sigue” would be to scroll on, right after a page was scrolled.
+goes_on = "go on"
+
 # Days, and how long something was.
 [clock]
 today = "Today"

@@ -1007,6 +1007,10 @@ asks = "ನಿಮ್ಮ ಉತ್ತರಕ್ಕೆ ಕಾಯುತ್ತಿದ�
 stopped = "ನಿಂತಿದೆ: “go on” ಎನ್ನಿ"
 # en: There are no steps to see now
 no_steps = "ಈಗ ನೋಡಲು ಯಾವುದೇ ಹಂತಗಳಿಲ್ಲ"
+# en: Write to {who}
+write_to = "{who} ಗೆ ಮೆಸೇಜ್"
+# en: go on
+goes_on = "go on"
 
 [clock]
 # en: Today

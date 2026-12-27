@@ -1024,6 +1024,10 @@ asks = "מחכה לתשובה שלך"
 stopped = "נעצר: אפשר לומר ״go on״"
 # en: There are no steps to see now
 no_steps = "אין כרגע שלבים להצגה"
+# en: Write to {who}
+write_to = "הודעה אל {who}"
+# en: go on
+goes_on = "go on"
 
 [clock]
 # en: Today

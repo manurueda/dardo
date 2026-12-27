@@ -989,6 +989,10 @@ asks = "返事を待っています"
 stopped = "停止中：「続けて」でどうぞ"
 # en: There are no steps to see now
 no_steps = "今は表示できるステップがありません"
+# en: Write to {who}
+write_to = "{who}へのメッセージ"
+# en: go on
+goes_on = "続けて"
 
 [clock]
 # en: Today

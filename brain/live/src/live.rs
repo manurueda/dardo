@@ -94,6 +94,7 @@ pub struct Live {
 enum Input {
     Sound(Samples),
     Stop,
+    GoOn(String),
 }
 
 impl Live {
@@ -140,6 +141,11 @@ impl Live {
         self.send(Input::Stop);
     }
 
+    /// They stopped it only for a look at the list that it was at, which goes on as if they had said these `words`.
+    pub fn go_on(&self, words: String) {
+        self.send(Input::GoOn(words));
+    }
+
     /// Something is under way, waits, or was asked just now.
     pub fn is_at_work(&self) -> bool {
         self.work.get().goes_on()
@@ -154,6 +160,8 @@ impl Live {
 enum Event {
     Heard(Heard),
     Stop,
+    /// See [`Live::go_on`].
+    GoOn(String),
     Note(String),
     /// An app, because of what was done last.
     AppAsks(String),
@@ -171,6 +179,7 @@ impl Sounds {
             match unless(self.inbox.recv(), self.ears.next()).await {
                 Err(Some(Input::Sound(samples))) => self.ears.feed(&samples),
                 Err(Some(Input::Stop)) => return Event::Stop,
+                Err(Some(Input::GoOn(words))) => return Event::GoOn(words),
                 Err(None) => pending().await,
                 Ok(heard) => return Event::Heard(heard),
             }
@@ -296,6 +305,14 @@ impl Talk {
                 self.user.takes_back();
                 self.stop("");
                 None
+            }
+            // What they say themselves comes first.
+            Event::GoOn(_) if self.user.talking => None,
+            Event::GoOn(words) => {
+                self.user.would_say(words);
+                let task = self.words()?;
+                let _ = task.sure.set(());
+                Some(task)
             }
             Event::Note(note) => {
                 self.mind.tools.serves_the_user(false);
@@ -601,6 +618,8 @@ impl Talk {
                     };
                     user.answers(said, is_answer) || was_noise
                 }
+                // It does already.
+                Event::GoOn(_) => true,
                 Event::Stop | Event::Note(_) | Event::AppAsks(_) => false,
             };
             if !goes_on {
