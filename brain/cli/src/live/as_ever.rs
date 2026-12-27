@@ -5,6 +5,7 @@
 //! Who changes what the brain asks or tells everybody changes that text with it. The test prints what it is now.
 
 use dardo_kernel::Config;
+use dardo_kernel::testing::Reply;
 use serde_json::json;
 
 use super::played::{App, Who, a_session};
@@ -87,10 +88,10 @@ const UNSAID: &[(&str, &str)] = &[
 ];
 
 /// To the newest of what they said that it reads.
-fn answer(_: Who, asked: &str) -> &'static str {
+fn answer(_: Who, asked: &str) -> Reply {
     let mut all = UNSAID.iter().chain(SAID.iter().rev());
-    all.find(|(said, _)| asked.contains(said))
-        .map_or("SILENT", |(_, answer)| answer)
+    let newest = all.find(|(said, _)| asked.contains(said));
+    newest.map_or("SILENT", |(_, answer)| answer).into()
 }
 
 async fn plays(app: &App) {

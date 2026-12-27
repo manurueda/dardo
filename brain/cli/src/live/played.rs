@@ -9,7 +9,7 @@ use dardo_http::Http;
 use dardo_kernel::config::ConfigError;
 use dardo_kernel::connection::{Connection, Message};
 use dardo_kernel::speech::{Samples, SpeechError};
-use dardo_kernel::testing::{ScriptedModel, ScriptedRecognizer};
+use dardo_kernel::testing::{Reply, ScriptedModel, ScriptedRecognizer};
 use dardo_kernel::{Config, Conversation, Frame, Job, Model, ModelError, Recognizer, StreamTiming};
 use dardo_picture::Picture;
 use dardo_protocol::media::{MediaKind, decode, encode};
@@ -24,7 +24,7 @@ use crate::adapters::Adapters;
 use crate::outside::Outside;
 
 /// What Claude answers when it is asked that.
-pub type Answers = fn(who: Who, asked: &str) -> &'static str;
+pub type Answers = fn(who: Who, asked: &str) -> Reply;
 
 /// Which Claude it is, as its instructions say.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -239,7 +239,12 @@ impl App {
                 "computer.commands" => {
                     for line in data["cmds"].as_array().unwrap() {
                         sleep(Duration::from_millis(300)).await;
-                        let result = json!({"cmd_id": line["cmd_id"], "ok": true, "at": 1.0});
+                        let mut result = json!({"cmd_id": line["cmd_id"], "ok": true, "at": 1.0});
+                        // What it did it can always put back.
+                        if line["undoes"].is_array() {
+                            let back = json!({"lines": line["undoes"], "what": "front", "became": "back"});
+                            result["observed"] = json!({"taken": [back]});
+                        }
                         self.says("computer.command.results", json!({"results": [result]}));
                         // Each line changes something.
                         self.looks.set((self.looks.get() + 70) % 210);
