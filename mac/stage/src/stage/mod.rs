@@ -151,6 +151,7 @@ impl Stage {
                 there.close(now);
             }
             there.wait(plan.waits, plan.is_asked_about(), now);
+            scene.tell_plan(now);
         });
     }
 
@@ -396,6 +397,7 @@ impl Stage {
             scene.leave_payment(now);
             scene.question = Some(question);
             scene.notice = None;
+            scene.tell_plan(now);
         });
     }
 
@@ -411,6 +413,7 @@ impl Stage {
             scene.leave_payment(now);
             scene.notice = Some(notice);
             scene.question = None;
+            scene.tell_plan(now);
         });
     }
 
@@ -1261,6 +1264,36 @@ mod tests {
         assert_eq!(list(&world, 94_800), None, "all of it is done");
         world.stage.plan(&to_do(&[], 0), world.at(95_000));
         assert_eq!(world.scene().plan, None, "there is nothing to do");
+    }
+
+    #[test]
+    fn the_bar_says_that_it_waits_for_them_only_while_a_question_is_there() {
+        const STEP: &str = "Find “the invoice”";
+        let mut world = World::new();
+        world.stage.label(Label::Working, world.start);
+        plan(&mut world, 0, 0);
+        let says = |world: &World, ms: u64| {
+            let scene = world.scene();
+            let large = scene.large(world.at(ms)).expect("one sees it");
+            large.strip.says.into_owned()
+        };
+        world.stage.label(Label::Asking, world.at(1000));
+        assert_eq!(says(&world, 1000), STEP, "nobody has asked them yet");
+        world.notice(1010);
+        assert_eq!(says(&world, 1500), STEP, "it does that by itself");
+        world.stage.ask("Press Send?", None, world.at(2000));
+        assert_eq!(says(&world, 2500), "Waits for your yes");
+        plan(&mut world, 0, 2600);
+        assert_eq!(says(&world, 2700), "Waits for your yes", "the list came once more");
+        let theirs = Asks {
+            is_theirs: true,
+            ..Asks::from("Tick “I am not a robot”")
+        };
+        world.stage.ask(theirs, None, world.at(3000));
+        assert_eq!(says(&world, 3500), "Waits for your answer");
+        world.stage.answered(true, world.at(4000));
+        world.stage.label(Label::Working, world.at(4010));
+        assert_eq!(says(&world, 4500), STEP);
     }
 
     #[test]

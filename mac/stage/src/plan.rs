@@ -52,6 +52,8 @@ pub(crate) struct Plan {
     thinks: bool,
     /// The next step waits for a word of the user.
     waits: bool,
+    /// What the question that is there wants of them.
+    wants: Option<Wants>,
     stopped: Stopped,
     /// Since when the strip says what it does, but for what one sees end.
     says_since: Instant,
@@ -65,6 +67,14 @@ pub(crate) struct Plan {
     is_given_up: bool,
     /// They were asked about it: messages, in the middle of something else.
     was_asked_about: bool,
+}
+
+/// What a question wants of the user.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Wants {
+    Yes,
+    /// What only they can do, such as to tick a box that asks whether they are a person.
+    Theirs,
 }
 
 /// Whether they have stopped it. That holds until it comes again, whatever the agent
@@ -82,7 +92,7 @@ enum Stopped {
 enum Does {
     /// Something acts or thinks.
     Works,
-    /// A line waits for their yes.
+    /// A line waits for them. One that goes ahead by itself after a while waits for nobody.
     Asks,
     /// Nothing acts, for its next step waits for an answer.
     Waits,
@@ -117,6 +127,7 @@ impl Plan {
             label,
             thinks,
             waits: false,
+            wants: None,
             stopped: Stopped::No,
             says_since: now,
             has_asked: false,
@@ -161,12 +172,17 @@ impl Plan {
 
     /// The agent goes on with it, and it is there again.
     pub fn go_on(&mut self, steps: Arc<[ToDo]>, done: usize, now: Instant) {
-        if done != self.done {
+        // The one from before comes back when the messages are out. What one saw end was of those,
+        // and nothing of this one ends now.
+        let is_another = ends(&steps) != self.ends();
+        if is_another {
+            (self.before, self.ending) = (None, None);
+        } else if done != self.done {
             self.before = Some((self.done, now));
         }
         let ended = |place: &usize| self.steps.get(*place).is_none_or(|step| step.undone.is_none());
         let ended: Vec<usize> = (self.done..done).filter(ended).collect();
-        if !ended.is_empty() {
+        if !ended.is_empty() && !is_another {
             let is_done = |place: usize| steps.get(place).is_some_and(|step| step.undone.is_none());
             self.ending = Some(Ending::go_on(self.ending.take(), ended, is_done, now));
         }
@@ -178,7 +194,7 @@ impl Plan {
         // What one has seen of a list stays.
         self.is_short &= is_short(&steps);
         // Another one can take its place before anything of it is done.
-        self.was_asked_about &= ends(&steps) == self.ends();
+        self.was_asked_about &= !is_another;
         (self.steps, self.done) = (steps, done);
         (self.has_asked, self.is_given_up, self.stopped) = (false, false, Stopped::No);
         let begins = was_short && !self.is_short;
@@ -214,12 +230,20 @@ impl Plan {
         self.change(now, |plan| {
             // The same can be said once more after it came again.
             let stops = label == Label::Paused && plan.label != label;
-            if stops && plan.stopped == Stopped::No && !plan.is_short && !plan.is_through() {
+            if stops && plan.is_short {
+                // It has no place to say so, and comes again when somebody goes on with it.
+                plan.life = None;
+            } else if stops && plan.stopped == Stopped::No && !plan.is_through() {
                 // Nothing thinks any more either, and that is told right after this.
                 (plan.stopped, plan.thinks) = (Stopped::Yes, false);
             }
             plan.label = label;
         });
+    }
+
+    /// What the question that is there wants of them. `None`: there is none.
+    pub fn asks(&mut self, wants: Option<Wants>, now: Instant) {
+        self.change(now, |plan| plan.wants = wants);
     }
 
     /// Whether the model thinks about what they said in the conversation, while nothing acts:
@@ -413,7 +437,7 @@ impl Plan {
                     ..several
                 });
             };
-            let step = &self.steps[only];
+            let step = self.steps.get(only)?;
             let why = if step.why.is_empty() {
                 Cow::Borrowed(plain(step))
             } else {
@@ -437,7 +461,8 @@ impl Plan {
                 strip(says.into(), Sign::Check, State::Done, None)
             }
             (State::Waits, _) => {
-                let says = if does == Does::Asks { words.waits } else { words.asks };
+                let is_for_a_yes = does == Does::Asks && self.wants == Some(Wants::Yes);
+                let says = if is_for_a_yes { words.waits } else { words.asks };
                 strip(says.into(), Sign::Dart, state, count(self.done))
             }
             (State::Stopped, _) => strip(words.stopped.into(), Sign::Pause, state, count(self.done)),
@@ -510,7 +535,7 @@ impl Plan {
     fn does(&self) -> Does {
         match self.label {
             _ if self.stopped != Stopped::No => Does::Stopped,
-            Label::Asking => Does::Asks,
+            Label::Asking if self.wants.is_some() => Does::Asks,
             _ if self.is_anything_at_work() => Does::Works,
             _ if self.waits && !self.is_short => Does::Waits,
             _ => Does::Rests,
@@ -615,8 +640,11 @@ mod tests {
             self.plan.go_on(self.plan.steps.clone(), done, self.at(seconds));
         }
 
+        /// Where it asks there is a question, too.
         fn label(&mut self, label: Label, seconds: f64) {
             self.plan.label(label, self.at(seconds));
+            let wants = (label == Label::Asking).then_some(Wants::Yes);
+            self.plan.asks(wants, self.at(seconds));
         }
 
         fn thinks(&mut self, thinks: bool, seconds: f64) {
@@ -1385,6 +1413,45 @@ mod tests {
             assert!(!world.list().is_going_on);
             assert_eq!([66.0, 66.8].map(|at| world.seen(at)), [1.0, 0.0], "{parts:?}");
         }
+    }
+
+    /// The messages of one step are a list of their own. The one from before is there again in the
+    /// moment in which the last of them is out.
+    #[test]
+    fn nothing_of_the_list_from_before_ends_when_that_comes_back() {
+        const MESSAGES: [&str; 5] = ["Nora: a", "Theo: b", "Ada: c", "Grace: d", "Ana: e"];
+        let shop = [
+            "Lock up",
+            "Write to all",
+            "Call Zoe",
+            "Water",
+            "Pay the rent",
+            "Go home",
+        ];
+        for before in [&shop[..4], &shop[..]] {
+            let mut world = World::of(&MESSAGES);
+            world.done(4, 1.0);
+            world.done(5, 10.0);
+            world.go_on(before, 1, 10.0);
+            assert_eq!(
+                strip(&world, 10.1),
+                ("Write to all".into(), Sign::Dart, State::Works),
+                "{before:?}"
+            );
+            world.done(2, 20.0);
+            assert_eq!(strip(&world, 20.1), ("Write to all".into(), Sign::Check, State::Done));
+        }
+    }
+
+    #[test]
+    fn what_is_short_goes_when_they_stop_it_until_somebody_goes_on_with_it() {
+        let steps = ["+Book the court", "Write to Ana"];
+        let mut world = World::of(&steps);
+        world.label(Label::Paused, 1.0);
+        world.label(Label::Working, 2.0);
+        assert_eq!(world.seen(2.5), 0.0);
+        world.go_on(&steps, 1, 3.0);
+        assert_eq!(world.seen(4.0), 1.0);
     }
 
     #[test]

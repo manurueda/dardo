@@ -1584,6 +1584,19 @@ async fn they_see_how_far_it_is_with_what_they_asked_for() {
     }
 }
 
+/// Nobody else can go on with it.
+#[tokio::test(flavor = "local")]
+async fn the_list_goes_with_the_brain() {
+    let world = World::ready().await;
+    world.label("Working").await;
+    let steps = ["Find the invoice", "Write it to Ana"];
+    world.say("plan.updated", json!({"steps": steps, "done": 1})).await;
+    assert!(world.scene().plan.is_some());
+    world.brain().refuse("It ran out of memory.");
+    world.until(|view| view.problem.is_some()).await;
+    assert_eq!(world.scene().plan, None);
+}
+
 #[tokio::test(flavor = "local")]
 async fn they_see_what_waits_until_it_is_through_with_the_rest() {
     let world = World::ready().await;

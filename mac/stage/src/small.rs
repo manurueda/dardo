@@ -354,6 +354,7 @@ mod tests {
         world.stage.thinks(true, world.at(3.0));
         assert_eq!(turns(&world), (Part::Now, true), "between two lines, too");
         world.stage.label(Label::Asking, world.at(4.0));
+        world.stage.ask("Press Send?", None, world.at(4.0));
         assert_eq!(turns(&world), (Part::Now, false), "it waits for the user");
     }
 
