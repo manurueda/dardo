@@ -28,7 +28,8 @@ fn after(seconds: u64, pieces: &[&str]) -> Script {
 #[tokio::test(start_paused = true)]
 async fn at_each_moment_it_says_what_shows_once_the_work_is_dropped() {
     let lines = || after(1, &["press tab\npress enter\n", "DONE"]);
-    let cases: [&dyn Fn(&World) -> (Option<Order>, Script); 6] = [
+    type Prepares = dyn Fn(&World) -> (Option<Order>, Script);
+    let cases: [&Prepares; 6] = [
         &|_| (None, lines()),
         &|_| (comes_to(Ordered::Done("press tab (ok)".into())), lines()),
         &|_| {

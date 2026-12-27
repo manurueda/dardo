@@ -24,7 +24,6 @@ use tokio::time::timeout;
 
 use super::stage::*;
 use super::*;
-use crate::testing::button;
 
 const LOOK: &str = "[A screenshot of the screen as it is now is attached; it is 320x240 pixels.]";
 const KNOWN: &str =

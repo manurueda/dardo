@@ -286,15 +286,19 @@ async fn what_lies_between_does_not_make_it_forget_a_payment() {
     assert_eq!(world.app.lines(), ["click 10 10"; 2]);
 }
 
-/// The app says that it was not pressed.
+/// The app says that it was not pressed. What waits for their last word ends the work for it, and they ask once more.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_was_not_pressed_is_no_first_payment() {
-    for why in ["stale_target", "only_after_the_end"] {
+    for (why, ends_it) in [("stale_target", false), ("only_after_the_end", true)] {
         let world = till(json!({"pays": true}), "Pagar 41,20 €", ["click 10 10\n", PAYS]);
         world.app.fails.borrow_mut().push_back(why);
         world.types("paga la factura", false).await;
         clicks_yes(&world).await;
         sleep(Duration::from_secs(2)).await;
+        if ends_it {
+            assert_eq!(world.waits(), None);
+            world.types("paga la factura", false).await;
+        }
         assert_eq!(world.waits(), Some(("Pago 41,20 €".into(), true)), "{why}");
         clicks_yes(&world).await;
         assert_eq!(world.app.lines(), ["click 10 10", PAID[0], PAID[1]], "{why}");

@@ -51,11 +51,6 @@ impl Told {
         self.parts.retain(|part| is_known(part.id));
     }
 
-    /// Somebody else has told it so much of what they said in the order that they are in.
-    pub fn knows(&mut self, said: &str) {
-        (self.order, self.said) = (None, said.to_owned());
-    }
-
     /// What is new to it of all that they `said`. From now on it knows that.
     pub fn hears(&mut self, said: &str) -> String {
         // Else a word was heard wrong, and the model reads all of it as it is now.
@@ -287,7 +282,7 @@ mod tests {
             ),
         ] {
             let mut told = Told::default();
-            told.knows(knows);
+            told.hears(knows);
             assert_eq!(told.hears(said), new, "{knows}");
             assert_eq!(told.hears(said), "", "it knows that now");
         }
@@ -315,7 +310,7 @@ mod tests {
             ),
         ] {
             let mut told = Told::default();
-            told.knows(knows);
+            told.hears(knows);
             assert_eq!(told.hears_whole(1, words, ALL).as_deref(), new, "{knows}: {words}");
             assert_eq!(told.hears(ALL), then, "{knows}: {words}");
             // It was broken off, and comes again as it was. Another one of the same words is new.
@@ -347,9 +342,5 @@ mod tests {
         assert_eq!(told.hears(SAID), "");
         told.turns_to(2, |id| id > 2);
         assert_eq!((told.hears(SAID), told.words_of(2)), ("".into(), None));
-        // Whoever asked it before has told it the first words.
-        told.knows("Open the notes.");
-        told.turns_to(3, |_| false);
-        assert_eq!(told.hears("Open the notes. Write."), "Write.");
     }
 }

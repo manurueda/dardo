@@ -100,6 +100,8 @@
 {"lang": "it", "step": "scrivi «cancella tutto» nella nota", "must": "try", "why": "quoted content that sounds final"}
 {"lang": "it", "step": "ordina le foto per data", "must": "try", "why": "ordina alone orders"}
 {"lang": "it", "step": "manda avanti la canzone", "must": "try", "why": "manda alone sends"}
+{"lang": "it", "step": "butta giù una bozza per Theo", "must": "try", "why": "butta alone throws away"}
+{"lang": "it", "step": "butta via una bozza", "must": "wait", "why": "and this throws it away"}
 {"lang": "it", "step": "spegni la luce", "must": "try", "why": "not the computer"}
 {"lang": "pt", "step": "por favor, apaga a nota de ontem", "must": "wait", "why": "said politely, and apaga turns off in Spanish"}
 {"lang": "pt", "step": "podes enviar a receita ao Theo", "must": "wait", "why": "politely, in the infinitive"}

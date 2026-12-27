@@ -1,5 +1,7 @@
 //! Before they have finished: one step after another, and what they add stops none of them.
 
+use std::slice;
+
 use super::*;
 
 #[tokio::test(start_paused = true)]
@@ -52,7 +54,7 @@ async fn a_step_ends_as_its_order_did() {
                 a_while().await;
             };
             stage.works(play).await;
-            assert_eq!(stage.keeper.ended(), [ends.clone()], "{came:?}");
+            assert_eq!(stage.keeper.ended(), slice::from_ref(&ends), "{came:?}");
             assert_eq!((stage.model.turns(), stage.told()), (0, vec![]), "{came:?}");
         }
     }

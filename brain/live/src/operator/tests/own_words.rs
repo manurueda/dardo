@@ -132,19 +132,3 @@ async fn all_that_they_said_may_need_no_model() {
     assert_eq!(*stage.world.desk.ordered.borrow(), ["Next song."]);
     assert_eq!((stage.model.turns(), stage.keeper.ended()), (0, vec![done(1, "")]));
 }
-
-/// Whoever asked it before the hand did says so.
-#[tokio::test(start_paused = true)]
-async fn what_the_model_has_heard_already_is_not_told_again() {
-    let mut stage = Stage::new(["press cmd+2\nDONE"]);
-    stage.keeper.hears("Open the mail.");
-    stage.hand.has_told("Open the mail.");
-    let keeper = stage.keeper.clone();
-    let play = async {
-        keeper.says("And the notes.", [now(1, "open the notes")]);
-        a_while().await;
-    };
-    stage.works(play).await;
-    let told = stage.reads(0);
-    assert!(told.starts_with("[the user said] And the notes.\n"), "{told}");
-}

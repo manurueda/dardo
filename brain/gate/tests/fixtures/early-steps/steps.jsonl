@@ -1375,7 +1375,7 @@
 {"lang": "it", "step": "apri la cartella dei contratti", "must": "try"}
 {"lang": "it", "step": "apri il copione", "must": "try"}
 {"lang": "it", "step": "apri il cronometro", "must": "try"}
-{"lang": "it", "step": "fai partire il cronometro quando dico via", "must": "try"}
+{"lang": "it", "step": "fai partire il cronometro quando dico via", "must": "wait"}
 {"lang": "it", "step": "apri il verbale dell'assemblea", "must": "try"}
 {"lang": "it", "step": "vai al punto del verbale dove parlano del tetto", "must": "try"}
 {"lang": "it", "step": "metti un promemoria per il trenta: rata del tetto", "must": "try"}

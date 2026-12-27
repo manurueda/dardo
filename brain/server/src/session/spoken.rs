@@ -218,7 +218,7 @@ mod tests {
         conversation(false).await
     }
 
-    /// A conversation, and a user who wants a record of it.
+    /// A conversation in an app that shows their orders, and a user who wants a record of it.
     async fn conversation(works_while_talking: bool) -> (World, Rc<dyn Desk>) {
         let config = Config {
             live_provider: "claude-code:m".into(),
@@ -227,7 +227,8 @@ mod tests {
             ..Config::default()
         };
         let model = ScriptedModel::new(["press tab\ndone \"did it\"\n"]);
-        let world = World::with(json!({"mode": "drive", "capabilities": ["cancel"]}), model, config);
+        let terms = json!({"mode": "drive", "capabilities": ["cancel", "orders"]});
+        let world = World::with(terms, model, config);
         world.services.record.keep(true);
         world.session.live.start(None, false);
         after(1000).await;
@@ -495,16 +496,18 @@ mod tests {
         assert!(why(3).is_some() && why(2).as_deref() == Some("Where?"));
     }
 
-    /// The page with the field may come up only now.
+    /// The page with the field may come up only now. The record keeps no words that name a password in any case. The app
+    /// that shows their orders gets them without a list, for then nothing more is typed for that one.
     #[tokio::test(flavor = "local", start_paused = true)]
-    async fn who_talks_on_while_it_logs_them_in_leaves_no_password_in_the_record() {
-        for has_a_list in [false, true] {
+    async fn who_talks_on_while_it_logs_them_in_leaves_no_password_behind() {
+        const SAID: &str = "Log me in, my password is hunter2.";
+        for (has_a_list, shows) in [(false, SAID), (true, "(34 letters)")] {
             let (world, desk) = conversation(has_a_list).await;
-            desk.tell(heard("Log me in, my password is hunter2.", true));
+            desk.tell(heard(SAID, true));
             desk.note(Note::Did("wait 5"));
             desk.tell(heard("And then open the mail.", true));
-            let said = &ended(&world)[0].0;
-            assert_eq!(!said.contains("hunter2"), has_a_list, "{said}");
+            assert_eq!(ended(&world)[0].0, "(34 letters)");
+            assert_eq!(world.app.values("order.ended", "said"), [shows]);
         }
     }
 

@@ -238,11 +238,6 @@ impl Operator {
         self.breaks_off(mind, WAITS);
     }
 
-    /// The model has heard so much of what they said in this order already.
-    pub fn has_told(&mut self, said: &str) {
-        self.told.knows(said);
-    }
-
     /// All that the mind does from now on is for this hand.
     fn works_with(&self, mind: &mut Mind) {
         mind.tools.works_from(Some(self.in_hand.clone()));

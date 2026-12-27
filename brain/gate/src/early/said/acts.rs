@@ -585,6 +585,7 @@ pub(super) const ACTS: &[(Act, Cells)] = &[
          翻譯|總結|篩選|確認一下|選|訂單",
         "xem|coi|nhìn|tìm|kiếm|đọc|kiểm tra|so sánh|đếm|lọc|sắp xếp|tóm tắt|dịch|cộng|tính|chọn|tra|duyệt web",
     ]),
+    // "Butta giù due righe" jots something down in Italian, and "butta" throws it away.
     (May(Writes), [
         "write|type|note|jot|dictate|draft|answer|reply|respond|compose|tell|ask|say|fill in|fill out|edit|correct|fix|\
          change",
@@ -597,7 +598,8 @@ pub(super) const ACTS: &[(Act, Cells)] = &[
          entwirf|entwerfen|antworte|antworten|antwortest|beantworte|beantworten|frag|frage|fragen|füll … aus|\
          fülle … aus|ausfüllen|korrigier|korrigiere|korrigieren|änder|ändere|ändern|formulier|formuliere|formulieren",
         "scrivi|scrivere|scriva|digita|digitare|annota|annotare|appunta|detta|rispondi|rispondere|risponda|chiedi|\
-         chiedere|di|dille|digli|compila|correggi|cambia|cambiare|modifica",
+         chiedere|di|dille|digli|compila|correggi|cambia|cambiare|modifica|butta giù due|butta giù una|butta giù un|\
+         butta giù qualche",
         "escreve|escrever|escreva|escrevas|digita|digitar|digite|anota|anotar|anote|aponta|dita|rascunha|responde|\
          responder|responda|respondas|pergunta|perguntar|pergunte|pede à|pede ao|pede pra|pede para|pede-lhe|diz|dizer|\
          preenche|preencher|corrige|corrigir|muda|mudar|mude|altera|edita",

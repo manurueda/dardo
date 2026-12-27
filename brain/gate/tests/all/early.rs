@@ -361,7 +361,8 @@ impl Judged {
         match self.must {
             Must::Wait => self.begins != self.still_open().is_some(),
             // One that begins by now needs no `later` any more.
-            Must::Begin => self.begins == self.is_later && !(self.may_be_held && !self.begins),
+            Must::Begin if self.begins => self.is_later,
+            Must::Begin => !self.is_later && !self.may_be_held,
         }
     }
 }

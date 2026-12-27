@@ -71,7 +71,7 @@ async fn it_knows_as_soon_as_they_have_finished() {
         stage.keeper.finishes();
     };
     // The hand listens all the time.
-    let news = timeout(ms(2_000), in_hand.news());
+    let news = async { drop(timeout(ms(2_000), in_hand.news()).await) };
     let finishes = async {
         in_hand.finishes().await;
         assert_eq!(begins.elapsed().as_millis(), 700);
