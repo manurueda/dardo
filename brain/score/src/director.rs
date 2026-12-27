@@ -207,10 +207,13 @@ impl Director {
         let mut lines: Vec<String> = vec![];
         self.owes.retain(|(piece, line)| {
             let whole = piece.and_then(|piece| for_a_whole(line, (piece, &order.say), &self.wholes, ids, &gone));
-            let line = whole.unwrap_or_else(|| renumbered(line, ids, sentence));
+            let new = whole.unwrap_or_else(|| renumbered(line, ids, sentence));
             // Two pieces can be one sentence, and two entries can be parts of one. Nobody writes that twice.
-            let is_new = !lines.contains(&line);
-            lines.extend(is_new.then_some(line));
+            let is_new = !lines.contains(&new);
+            if !is_new {
+                self.gone.extend(undone(line));
+            }
+            lines.extend(is_new.then_some(new));
             is_new
         });
         self.asked += 1;

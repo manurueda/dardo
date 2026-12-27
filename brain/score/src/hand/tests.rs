@@ -378,7 +378,10 @@ fn what_it_did_of_a_step_along_with_something_else_it_does_not_do_again() {
 /// They go on while Dardo waits for their yes. Nobody can say of each order that this is no "no".
 #[test]
 fn it_carries_on_after_other_words_than_a_yes_when_the_order_says_so() {
-    for (carries_on, again) in [(true, &["click @\"Bread\""][..]), (false, &[])] {
+    for (carries_on, half, whole) in [
+        (true, &["click @\"Bread\""][..], &["click @\"Bread\"", "press tab"][..]),
+        (false, &["DONE"], &["press tab"]),
+    ] {
         let does = |lines: &[&str]| lines.iter().map(|&line| line.into()).collect::<Vec<String>>();
         let order = Order {
             say: ["Buy them.", "And then", "go on."].map(String::from).into(),
@@ -400,11 +403,11 @@ fn it_carries_on_after_other_words_than_a_yes_when_the_order_says_so() {
         let waited = told(WAITED);
         let came = "[what came of your commands]\nclick 9 9 on \"Soup\" (ok)\nclick @\"Bread\" (not run: the user was \
                     asked about it, and said something else)";
-        let half = hears(&format!("{came}\n\n[the user said] And then\n\n{waited}"), 0);
-        assert_eq!(half, [again, &["DONE"]].concat());
+        let lines = hears(&format!("{came}\n\n[the user said] And then\n\n{waited}"), 0);
+        assert_eq!(lines, half);
         let start = told(ONLY_THE_START);
-        let whole = hears(&format!("{start}\n\n[the user said] And then go on.\n\n{waited}"), 0);
-        assert_eq!(whole, [again, &["press tab"]].concat());
+        let lines = hears(&format!("{start}\n\n[the user said] And then go on.\n\n{waited}"), 0);
+        assert_eq!(lines, whole);
     }
 }
 
