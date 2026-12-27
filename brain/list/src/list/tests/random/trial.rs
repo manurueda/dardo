@@ -104,7 +104,8 @@ impl Life {
             events.first() == Some(&Event::Changed(id)),
             "nobody hears that it is gone",
         )?;
-        self.holds(self.list.turn(id).is_none(), "a hand still hears of it")?;
+        let hears = self.list.turn(id).is_some();
+        self.holds(!hears, "a hand still hears of it")?;
         let was_there = trial.before.iter().any(|was| was.id == id);
         let knows_it = |entry: &Entry| entry.id == id || entry.after.contains(&id);
         let is_known = self.list.standing().ended == Some(id) || self.list.entries().iter().any(knows_it);
