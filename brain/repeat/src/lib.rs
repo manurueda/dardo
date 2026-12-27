@@ -198,9 +198,17 @@ impl Repeat {
         f64::from(self.wish.every)
     }
 
+    /// So long it waits at least after a turn that came to nothing.
+    fn away(&self) -> f64 {
+        match self.in_vain.min(IN_VAIN) {
+            0 => 0.0,
+            times => AWAY * f64::from(1 << (times - 1)),
+        }
+    }
+
     /// When it is due. The clock on the wall may have been put back since that was written down.
     fn due_at(&self, now: f64) -> f64 {
-        self.next.min(now + self.every())
+        self.next.min(now + self.every().max(self.away()))
     }
 
     /// The time until which they want it.
@@ -380,7 +388,7 @@ impl Repeats {
             Came::NotYet(_) | Came::Unseen | Came::IsSo | Came::Done => 0,
         };
         let rests = match came {
-            Came::Nothing => AWAY * 2_f64.powi(one.in_vain.min(IN_VAIN) as i32 - 1),
+            Came::Nothing => one.away(),
             _ => REST.min(one.every() / 2.0),
         };
         one.next = (one.since + one.every()).max(now + rests);
