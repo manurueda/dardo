@@ -19,10 +19,18 @@ impl List {
         if let Some(given) = self.puts_back(hand) {
             return (vec![given], vec![]);
         }
-        let ids = self.free_for(hand);
-        let given = ids.iter().filter_map(|id| self.give(*id, &ids)).collect();
-        let taken = ids.iter().flat_map(|id| self.takes(*id, hand, now)).collect();
-        (given, taken)
+        let (ids, mut events) = (self.free_for(hand), vec![]);
+        for id in &ids {
+            if self.get(*id).is_some_and(|entry| self.is_as_said(entry)) {
+                events.extend(self.is_written_as_said(*id));
+            }
+        }
+        // What is a part of another one by now is not there any more.
+        let given: Vec<Given> = ids.iter().filter_map(|id| Some(self.given(self.get(*id)?))).collect();
+        for Given { id, .. } in &given {
+            events.extend(self.takes(*id, hand, now));
+        }
+        (given, events)
     }
 
     /// Whoever asks for the next one is at nothing: it has let go of what was
@@ -48,7 +56,7 @@ impl List {
     /// What its hand has to know, once.
     pub fn turn(&mut self, id: Id) -> Option<Turn> {
         Some(match self.news.remove(&id)? {
-            News::Changes => Turn::Changes(self.as_told(self.get(id)?)),
+            News::Changes => Turn::Changes(self.get(id)?.what.clone()),
             News::TakenBack => Turn::TakenBack,
             News::Finished => Turn::Finished,
         })
@@ -151,7 +159,6 @@ impl List {
         if matches!(entry.state, State::Done(_) | State::Failed(_) | State::Undone(_)) {
             self.last_ended = Some(id);
         }
-        let is_over = !entry.state.is_open();
         // While they talk they see no answer, and it can still be thrown away. Of what only
         // waits for their last word nothing has gone out.
         let may_go_away = matches!(
@@ -162,20 +169,7 @@ impl List {
             self.came_of(id);
         }
         self.is_to_be_told(id);
-        let mut events = vec![Event::Is(id)];
-        if !is_the_writers {
-            // Whoever wrote it sent it, too. As long as it is not written, for whatever
-            // reason, its sending only waits for it.
-            let is_sent = matches!(how, Ended::Done(_)) || is_over;
-            let how = if is_sent { how } else { Ended::GivesBack };
-            let went_along = |entry: &&Entry| entry.what == What::Send(id) && matches!(entry.state, State::Taken(_));
-            let sends: Vec<Id> = self.entries.iter().filter(went_along).map(|entry| entry.id).collect();
-            // Its words are told once.
-            let untold = self.untold.clone();
-            events.extend(sends.into_iter().flat_map(|send| self.ends(send, how.clone())));
-            self.untold = untold;
-        }
-        self.settles(events)
+        self.settles(vec![Event::Is(id)])
     }
 
     /// All that somebody wants to know now, for the scouts.
@@ -272,20 +266,12 @@ impl List {
                     ids.push(entry.id);
                 }
             }
-            let too_early = ids.iter().copied().find(|id| self.is_sent_later(*id, &ids));
+            let too_early = ids.iter().copied().find(|id| self.waits_for_a_part(*id, &ids));
             match too_early {
-                Some(text) => later.push(text),
+                Some(id) => later.push(id),
                 None => return ids,
             }
         }
-    }
-
-    /// Without the writer whoever writes a text hears that it is to be sent, and sends
-    /// it. So it waits until both may be done, or it would go out twice.
-    fn is_sent_later(&self, text: Id, with: &[Id]) -> bool {
-        let sends = |entry: &Entry| entry.what == What::Send(text) && entry.state.is_open();
-        let is_apart = |entry: &Entry| sends(entry) && !self.is_the_writers(entry) && !with.contains(&entry.id);
-        self.entries.iter().any(is_apart)
     }
 
     fn may_take(&self, entry: &Entry, hand: Hand, with: &[Id]) -> bool {
@@ -366,14 +352,6 @@ impl List {
         matches!(text, Some(What::Text { to, .. }) if to == "here")
     }
 
-    /// `with`: what the hand gets together with it. `None`: it is done with one of
-    /// those.
-    fn give(&self, id: Id, with: &[Id]) -> Option<Given> {
-        let entry = self.get(id)?;
-        let goes_along = matches!(entry.what, What::Send(text) if with.contains(&text)) && !self.is_the_writers(entry);
-        (!goes_along).then(|| self.given(entry))
-    }
-
     fn given(&self, entry: &Entry) -> Given {
         let found = entry.after.iter().filter_map(|id| match &self.get(*id)?.what {
             What::Find(quest) => self.found.iter().find(|(asked, _)| asked == quest).cloned(),
@@ -381,30 +359,13 @@ impl List {
         });
         Given {
             id: entry.id,
-            what: self.as_told(entry),
-            said: self.said(),
+            what: entry.what.clone(),
+            said: self.heard.clone(),
+            from: entry.from.clone(),
             is_named: is_named(&entry.what),
             found: found.collect(),
             undoes: vec![],
         }
-    }
-
-    /// As its hand gets it. An Operator hears of a text in the user's own words:
-    /// they say best what is to be written, and where.
-    fn as_told(&self, entry: &Entry) -> What {
-        let is_written = matches!(entry.what, What::Text { .. } | What::Send(_));
-        match is_written && !self.is_the_writers(entry) {
-            true => What::Whole(self.words_of(entry)),
-            false => entry.what.clone(),
-        }
-    }
-
-    /// The sentences that it comes from, and for a text those that send it.
-    fn words_of(&self, entry: &Entry) -> String {
-        let is_wanted = |it: &&Entry| it.what == What::Send(entry.id) && it.state != State::Dropped;
-        let sends = self.entries.iter().filter(is_wanted).flat_map(|it| &it.from);
-        let from: Vec<u64> = sends.chain(&entry.from).copied().collect();
-        self.words_from(&from)
     }
 
     /// The sentences with these numbers, as one text.

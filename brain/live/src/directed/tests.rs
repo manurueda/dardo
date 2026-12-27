@@ -59,6 +59,7 @@ impl Director for Played {
         let question = Question {
             entries: now.entries.to_vec(),
             sentences: now.sentences.to_vec(),
+            taken: now.taken.to_vec(),
             refused: now.refused.to_vec(),
             finished: now.finished,
         };

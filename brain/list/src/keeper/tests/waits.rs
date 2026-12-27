@@ -15,7 +15,7 @@ async fn an_answer_on_trial_goes_away_and_all_their_words_are_one_question() {
     assert_eq!(keeper.order(first.id), 0, "nobody knows it any more");
     let both = "Open the mail. And the notes.";
     let given = keeper.goes_whole(both.into());
-    assert_eq!((given.what, given.said), (What::Whole(both.into()), both.to_owned()));
+    assert_eq!((given.what, given.said.len()), (What::Whole(both.into()), 2));
 }
 
 /// So whoever asks the Director can drop the rest of its answer at once.

@@ -8,6 +8,7 @@ use dardo_undo::{Became, Stays};
 use tokio::time::Instant;
 
 use super::hands::begins_again;
+use super::trial::Parts;
 use super::{List, News, Then, one};
 use crate::entry::{By, Entry, Hold, Id, State, What};
 use crate::event::Event;
@@ -64,7 +65,7 @@ impl List {
         self.held.clear();
         self.again.clear();
         self.untold.clear();
-        self.parts.clear();
+        self.parts = Parts::default();
         self.trial = None;
         (self.is_lost, self.gave_up) = (false, false);
         self.is_answered();
@@ -171,8 +172,7 @@ impl List {
     /// They do not want it: it never begins, or what it did goes back. Without a text
     /// nothing is sent.
     pub(super) fn undo(&mut self, id: Id) -> Vec<Event> {
-        self.came_of(id);
-        self.comes_off(id);
+        self.is_spoken_of(id);
         self.again.remove(&id);
         self.put_off.1.retain(|it| *it != id);
         let Some(entry) = self.get(id) else {
@@ -219,24 +219,6 @@ impl List {
         let all = self.entries.iter().rev().filter(theirs).filter(of_it);
         let ids: Vec<Id> = all.map(|entry| entry.id).collect();
         ids.into_iter().flat_map(|id| self.undo(id)).collect()
-    }
-
-    /// Without the writer a text and its sending are done in one go, and their hand
-    /// knows only of the text. So what becomes of the sending it hears of that one.
-    pub(super) fn comes_off(&mut self, id: Id) {
-        let is_taken = |entry: &Entry| matches!(entry.state, State::Taken(_));
-        let Some(entry) = self.get(id).filter(|entry| is_taken(entry)) else {
-            return;
-        };
-        let What::Send(text) = entry.what else {
-            return;
-        };
-        if !self.is_the_writers(entry) && self.get(text).is_some_and(is_taken) {
-            self.tell(text, News::Changes);
-            if let Some(entry) = one(&mut self.entries, id) {
-                entry.state = State::Ready(Hold::SaidSo);
-            }
-        }
     }
 
     fn last_begun(&self, then: Instant) -> Option<Id> {

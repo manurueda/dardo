@@ -56,6 +56,9 @@ pub struct Question {
     pub entries: Vec<Entry>,
     /// Those of this order.
     pub sentences: Vec<Sentence>,
+    /// The numbers of those that it has not to answer: a hand has them, or they are on the
+    /// list.
+    pub taken: Vec<u64>,
     /// Its lines that were not taken, and why.
     pub refused: Vec<String>,
     /// They say no more.
@@ -246,10 +249,11 @@ impl Keeper {
     fn asks(&self) -> Option<Question> {
         let mut list = self.list.borrow_mut();
         let asked = list.asks()?;
-        let (entries, sentences) = list.told();
+        let (entries, sentences, taken) = list.told();
         Some(Question {
             entries,
             sentences,
+            taken,
             refused: asked.refused,
             finished: asked.finished,
         })

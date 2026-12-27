@@ -19,6 +19,7 @@ mod tests;
 mod trial;
 mod untold;
 mod whole;
+mod whose;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::mem::take;
@@ -29,7 +30,7 @@ use dardo_lines::LineId;
 use dardo_text::tongue::Tongue;
 
 use self::asking::Asking;
-use self::trial::Trial;
+use self::trial::{Parts, Trial};
 use crate::entry::{By, Entry, Hand, Hold, Id, State, What};
 use crate::event::Event;
 use crate::quest::{Finding, Quest};
@@ -96,16 +97,25 @@ pub struct List {
     /// to have finished.
     round: u64,
     trial: Option<Trial>,
-    /// The numbers that the Director gave to parts of what is on trial, or was before.
-    parts: Vec<Id>,
+    /// What the Director wrote down of what is on trial, or was before.
+    parts: Parts,
+    /// One hand does these, and the Director has no number for something of it.
+    has_more: BTreeSet<Id>,
 
     asking: Option<Asking>,
     /// The number of the last question to the Director, and so of its answer.
     asked: u32,
     /// The Director has answered to all sentences up to this one.
     answered: u64,
+    /// It was asked about all up to this one while they were on trial, and they went away.
+    /// So one hand gets them, whatever comes.
+    was_tried: u64,
     /// Those that were new to it last. What it writes when none is comes from these.
     last_new: Vec<u64>,
+    /// Those of which it said only that it is not clear yet, and nobody has them.
+    open: Vec<u64>,
+    /// What was open when that sentence came.
+    beginnings: BTreeMap<u64, Vec<u64>>,
     /// In which answer it had a line about an entry last.
     spoken_of: BTreeMap<Id, u32>,
     /// In which answer it waited last, maybe beside other lines. `None`: in none of
@@ -138,6 +148,8 @@ pub struct List {
     goes_back: BTreeMap<Id, Hand>,
     /// They begin again after that.
     again: BTreeSet<Id>,
+    /// The sentences of this order in which they took these back.
+    taken_back_in: BTreeMap<Id, Vec<u64>>,
     /// These only play something, which leads nowhere.
     plays: BTreeSet<Id>,
     /// They were stopped, and this hand has not let go yet: a line of it may still be
@@ -345,9 +357,12 @@ impl List {
         (self.waited, self.is_held, self.knows_the_end) = (None, false, false);
         (self.is_corrected, self.is_lost, self.gave_up) = (false, false, false);
         self.trial = None;
-        self.parts.clear();
+        self.parts = Parts::default();
         self.refused.clear();
         self.spoken_of.clear();
+        self.open.clear();
+        self.beginnings.clear();
+        self.taken_back_in.clear();
         self.found.clear();
         self.before.append(&mut self.heard);
         let entries = &self.entries;
@@ -399,8 +414,9 @@ impl List {
                 // Nobody asked a model about it, so the first hand is asked now.
                 self.stands_by_itself();
                 let new: Vec<u64> = self.unheard().collect();
-                let words = self.words_from(&new);
-                events.extend(self.is_one_entry(words, new).2);
+                self.goes_on_from_there(&new);
+                let words = self.words_from(&self.with_their_beginning(new.clone()));
+                events.extend(self.is_one_entry(words, new).1);
             }
             if self.of_this_order().next().is_none() {
                 // It was a noise, or for somebody else.

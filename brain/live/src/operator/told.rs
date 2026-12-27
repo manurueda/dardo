@@ -3,7 +3,10 @@
 //! It gets one part after another while the user still talks, so each note says again whether they do. All of these words
 //! were tried with a real model on invented orders. Whoever changes one tries them again.
 
-use dardo_list::Id;
+use std::collections::BTreeSet;
+
+use dardo_kernel::Sentence;
+use dardo_list::{Given, Id};
 use dardo_text::sentences::{ENDS, needs_no_space};
 
 use crate::in_hand::numbered;
@@ -25,8 +28,8 @@ const BETWEEN: [char; 9] = [',', ';', ':', '，', '、', '；', '：', '،', '؛
 pub struct Told {
     /// The order that they are in. `None`: nobody has said which.
     order: Option<u32>,
-    /// All that they said in it until the model heard of it last.
-    said: String,
+    /// The sentences that it has heard. None comes twice.
+    heard: BTreeSet<u64>,
     parts: Vec<Part>,
 }
 
@@ -41,44 +44,42 @@ struct Part {
 }
 
 impl Told {
-    /// What comes now is of that `order`. One of an order before can come back in this one, for they want it in another
-    /// way. `is_known`: that part can still come back.
+    /// What comes now is of that `order`. One of an order before can come back in this one,
+    /// for they want it in another way. `is_known`: that part can still come back.
     pub fn turns_to(&mut self, order: u32, is_known: impl Fn(Id) -> bool) {
-        if self.order.is_some_and(|last| last < order) {
-            self.said.clear();
-        }
         self.order = self.order.max(Some(order));
         self.parts.retain(|part| is_known(part.id));
     }
 
     /// What is new to it of all that they `said`. From now on it knows that.
-    pub fn hears(&mut self, said: &str) -> String {
-        // Else a word was heard wrong, and the model reads all of it as it is now.
-        let new = rest_of(said, &self.said).unwrap_or(said).to_owned();
-        self.said = said.to_owned();
-        new
+    pub fn hears(&mut self, said: &[Sentence]) -> String {
+        let is_new = |sentence: &&Sentence| self.heard.insert(sentence.number);
+        said.iter()
+            .filter(is_new)
+            .fold(String::new(), |before, sentence| sentence.after(&before))
     }
 
-    /// The same of `words` that it is to do as a whole. They are all that they `said`, or only the sentences that one
-    /// thing comes from. `None`: it knows nothing of them, so they are a question of their own. Else some of it may be
-    /// done, or it was at this one before.
-    pub fn hears_whole(&mut self, id: Id, words: &str, said: &str) -> Option<String> {
-        let comes_again = self.words_of(id) == Some(words);
-        self.did(id, words);
-        if comes_again {
-            return Some(self.hears(said));
-        }
-        let is_all = words == said || rest_of(words, &self.said).is_some();
-        if !self.said.is_empty() && is_all {
-            return Some(self.hears(words));
-        }
-        if let Some(rest) = rest_of(said, &self.said)
-            && rest.starts_with(words)
-        {
-            // They come right after what it knows.
-            self.said = said[..said.len() - rest.len() + words.len()].to_owned();
-        }
-        None
+    /// The same of one thing that it is to do as they said it: only of the sentences that
+    /// this comes from. With the words that it knew it by. `None`: it knows nothing of them, so
+    /// they are a question of their own. Else some of it may be done, or it was at this one
+    /// before.
+    pub fn hears_whole(&mut self, given: &Given, words: &str) -> Option<(String, Option<String>)> {
+        let before = self.words_of(given.id).map(str::to_owned);
+        self.did(given.id, words);
+        let is_known = |number: &u64| self.heard.contains(number);
+        let of_it = given
+            .said
+            .iter()
+            .filter(|sentence| given.from.contains(&sentence.number));
+        let of_it: Vec<Sentence> = of_it.cloned().collect();
+        // One of these can stand for another that it has heard wrong.
+        let mut numbers = given
+            .from
+            .iter()
+            .chain(of_it.iter().flat_map(|sentence| &sentence.replaces));
+        let is_new = before.is_none() && !numbers.any(is_known);
+        let new = self.hears(&of_it);
+        (!is_new).then_some((new, before))
     }
 
     /// What that part was when it was done last.
@@ -93,10 +94,7 @@ impl Told {
 
     /// What it hears of these parts, which are all that it is to do now. From now on it knows them.
     pub fn note(&mut self, parts: &[(Id, String)], have_finished: bool) -> String {
-        let is_first = !self
-            .parts
-            .iter()
-            .any(|part| part.asked_in.is_some() && part.asked_in == self.order);
+        let is_first = self.is_first();
         let asked = |id: Id| self.parts.iter().find(|part| part.id == id && part.asked_in.is_some());
         let note = match parts {
             [(id, now)] => one(now, asked(*id).map(|part| &*part.words), is_first, have_finished),
@@ -106,6 +104,26 @@ impl Told {
             self.knows_of(*id, words, self.order);
         }
         note
+    }
+
+    /// The same of one that it does as they said it, and what it knew of that `before`: so
+    /// much of it is done, or it has begun with that.
+    pub fn note_whole(&mut self, id: Id, now: &str, before: Option<&str>, have_finished: bool) -> String {
+        let more = before
+            .and_then(|before| rest_of(now, before))
+            .filter(|more| !more.is_empty());
+        let note = match self.is_first() && !have_finished {
+            true => one(more.unwrap_or(now), None, true, false),
+            false => one(now, before, false, have_finished),
+        };
+        self.knows_of(id, now, self.order);
+        note
+    }
+
+    /// It was told no part in this order yet.
+    fn is_first(&self) -> bool {
+        let is_told = |part: &Part| part.asked_in.is_some() && part.asked_in == self.order;
+        !self.parts.iter().any(is_told)
     }
 
     fn knows_of(&mut self, id: Id, words: &str, asked_in: Option<u32>) {
@@ -171,6 +189,9 @@ fn rest_of<'a>(now: &'a str, before: &str) -> Option<&'a str> {
 
 #[cfg(test)]
 mod tests {
+    use dardo_list::What;
+    use tokio::time::Instant;
+
     use super::*;
 
     fn part(id: Id, words: &str) -> (Id, String) {
@@ -255,74 +276,116 @@ mod tests {
         );
     }
 
-    #[test]
-    fn of_what_they_said_it_hears_only_what_is_new() {
-        for (knows, said, new) in [
-            ("", "Open the mail.", "Open the mail."),
-            ("", "… and open the mail.", "… and open the mail."),
-            ("Open the mail.", "Open the mail. Find the bill.", "Find the bill."),
-            (
-                "Open the mail.",
-                "Open the mail and find the bill.",
-                "and find the bill.",
-            ),
-            ("Open the mail", "Open the mail. ¿Y la factura?", "¿Y la factura?"),
-            ("Open the mail.", "Open the mail.", ""),
-            ("メールを開いて", "メールを開いて請求書を探して。", "請求書を探して。"),
-            // Some of it was heard wrong.
-            (
-                "Open the male.",
-                "Open the mail. Find the bill.",
-                "Open the mail. Find the bill.",
-            ),
-            (
-                "Open the mail",
-                "Open the mailbox. Find it.",
-                "Open the mailbox. Find it.",
-            ),
-        ] {
-            let mut told = Told::default();
-            told.hears(knows);
-            assert_eq!(told.hears(said), new, "{knows}");
-            assert_eq!(told.hears(said), "", "it knows that now");
+    /// They said these, one after the other.
+    fn said(all: &[&str]) -> Vec<Sentence> {
+        let sentence = |(at, words): (usize, &&str)| Sentence {
+            number: at as u64 + 1,
+            words: (*words).into(),
+            goes_on: None,
+            replaces: vec![],
+            began: Instant::now(),
+            ended: Instant::now(),
+            may_change: false,
+        };
+        all.iter().enumerate().map(sentence).collect()
+    }
+
+    fn whole(id: Id, words: &str, said: &[Sentence], from: &[u64]) -> Given {
+        Given {
+            id,
+            what: What::Whole(words.into()),
+            said: said.to_vec(),
+            from: from.to_vec(),
+            is_named: true,
+            found: vec![],
+            undoes: vec![],
         }
+    }
+
+    #[test]
+    fn it_hears_each_sentence_once() {
+        let mut said = said(&["Open the male.", "Find the bill", "of May."]);
+        let mut told = Told::default();
+        assert_eq!(told.hears(&said[..1]), "Open the male.");
+        said[2].goes_on = Some(" ".into());
+        assert_eq!(told.hears(&said), "Find the bill of May.");
+        assert_eq!(told.hears(&said), "", "it knows that now");
+        // It was heard wrong, and the same words once more are another sentence.
+        (said[0].number, said[0].replaces, said[0].words) = (4, vec![1], "Open the mail.".into());
+        said.push(Sentence {
+            number: 5,
+            replaces: vec![],
+            ..said[0].clone()
+        });
+        assert_eq!(told.hears(&said), "Open the mail. Open the mail.");
     }
 
     /// Without it whatever is done would be done again, and with it all the others would.
     #[test]
     fn what_goes_to_it_as_a_whole_is_all_of_it_or_a_question_of_its_own() {
-        const ALL: &str = "Open the mail. Write to Ana. Close it.";
-        for (knows, words, new, then) in [
-            ("", ALL, None, ""),
-            ("Open the mail.", ALL, Some("Write to Ana. Close it."), ""),
-            ("Open the male.", ALL, Some(ALL), ""),
-            (ALL, ALL, Some(""), ""),
+        let said = said(&["Open the mail.", "Write to Ana.", "Close it."]);
+        for (knows, from, new) in [
+            (0, &[1, 2, 3][..], None),
+            (1, &[1, 2, 3], Some("Write to Ana. Close it.")),
+            (3, &[1, 2, 3], Some("")),
             // Only the sentences of a text are.
-            ("Open the mail.", "Write to Ana.", None, "Close it."),
-            (ALL, "Write to Ana.", None, ""),
-            ("Open the mail. Write", "Write to Ana.", None, "to Ana. Close it."),
-            // The rest of them is another part.
-            (
-                "Open the mail.",
-                "Open the mail. Write to Ana.",
-                Some("Write to Ana."),
-                "Close it.",
-            ),
+            (1, &[2], None),
+            (2, &[2, 3], Some("Close it.")),
         ] {
             let mut told = Told::default();
-            told.hears(knows);
-            assert_eq!(told.hears_whole(1, words, ALL).as_deref(), new, "{knows}: {words}");
-            assert_eq!(told.hears(ALL), then, "{knows}: {words}");
-            // It was broken off, and comes again as it was. Another one of the same words is new.
-            let more = format!("{ALL} Now.");
-            assert_eq!(told.hears_whole(1, words, &more).as_deref(), Some("Now."));
-            assert_eq!(told.hears_whole(2, "Write to Ana.", &more), None);
+            told.hears(&said[..knows]);
+            let given = whole(7, "Those words.", &said, from);
+            let heard = told.hears_whole(&given, "Those words.");
+            assert_eq!(heard.map(|(new, _)| new).as_deref(), new, "{knows}: {from:?}");
+            // It was broken off, and comes again as it was.
+            let again = told.hears_whole(&given, "Those words.");
+            assert_eq!(again, Some((String::new(), Some("Those words.".into()))));
+            // The rest of them is another part.
+            let rest: Vec<u64> = (1..=3)
+                .filter(|number| *number > knows as u64 && !from.contains(number))
+                .collect();
+            let others = whole(8, "The rest.", &said, &rest);
+            assert_eq!(told.hears_whole(&others, "The rest."), None);
         }
+    }
+
+    /// It is not told to do once more what it has done.
+    #[test]
+    fn of_a_whole_that_grows_it_is_told_what_is_new() {
+        const MAIL: &str = "Open the mail.";
+        let both = format!("{MAIL} And the notes.");
+        let told = || {
+            let mut told = Told::default();
+            told.turns_to(1, |_| true);
+            told.did(1, MAIL);
+            told
+        };
+        let mut first = told();
+        let note = first.note_whole(1, &both, Some(MAIL), false);
+        assert!(
+            note.contains("Do only this part now, to its end: \"And the notes.\"."),
+            "{note}"
+        );
+        let add = "and add to \"Open the mail.\": \"And the notes.\"";
+        assert_eq!(
+            told().note_whole(1, &both, Some(MAIL), true),
+            format!("{FINISHED}, {add}")
+        );
+        first.did(2, MAIL);
+        assert_eq!(first.note_whole(2, &both, Some(MAIL), false), format!("{TALK}, {add}"));
+        // It was broken off, or some of it was heard wrong.
+        let again = first.note_whole(1, &both, Some(&both), false);
+        assert_eq!(again, format!("{TALK}. Your next part: \"{both}\""));
+        let other = first.note_whole(1, "Open the map.", Some(&both), true);
+        assert_eq!(
+            other,
+            format!("{FINISHED}. Instead of \"{both}\" they want: \"Open the map.\"")
+        );
     }
 
     #[test]
     fn another_order_is_new_to_it() {
-        const SAID: &str = "Open the mail.";
+        let said = said(&["Open the mail.", "Open the mail."]);
         let mut told = Told::default();
         told.turns_to(1, |_| true);
         told.did(1, "open the notes");
@@ -331,16 +394,19 @@ mod tests {
             first.contains("part by part"),
             "nobody had told it to do the one before: {first}"
         );
-        assert_eq!((told.hears(SAID), told.hears(SAID)), (SAID.into(), "".into()));
+        assert_eq!(
+            (told.hears(&said[..1]), told.hears(&said[..1])),
+            ("Open the mail.".into(), "".into())
+        );
         // That one can still go back.
         told.turns_to(2, |_| true);
         assert_eq!(told.words_of(2), Some("open the mail"));
-        assert_eq!(told.hears(SAID), SAID, "they say it once more");
+        assert_eq!(told.hears(&said[1..]), "Open the mail.", "they say it once more");
         assert!(told.note(&[part(3, "open the mail")], false).contains("part by part"));
         // And come again in this order, in another way.
         told.turns_to(1, |_| true);
-        assert_eq!(told.hears(SAID), "");
+        assert_eq!(told.hears(&said[1..]), "");
         told.turns_to(2, |id| id > 2);
-        assert_eq!((told.hears(SAID), told.words_of(2)), ("".into(), None));
+        assert_eq!((told.hears(&said[1..]), told.words_of(2)), ("".into(), None));
     }
 }

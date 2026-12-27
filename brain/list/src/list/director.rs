@@ -60,7 +60,7 @@ impl List {
             Line::Mend(number, piece, words) => {
                 self.writes_into(number, None, |text, from, said| text.change(piece, &words, from, said))
             }
-            Line::Undo(number) => self.known(number).map(|id| self.undo(id)),
+            Line::Undo(number) => self.known(number).map(|id| self.takes_off(id)),
             Line::UndoAll => Ok(self.undo_all()),
             Line::Wait | Line::Done => Ok(vec![]),
         }
@@ -98,6 +98,7 @@ impl List {
     /// Its hand knows best what it did for their words. So it hears what they say, and
     /// not what the Director makes of that. It goes back when they want no part of it.
     fn says_more(&mut self, id: Id, line: &Line, allows: &impl Fn(&str, &str) -> Early) -> Result<Vec<Event>, String> {
+        self.is_spoken_of(id);
         if let (Line::Undo(part), Some(entry)) = (line, one(&mut self.entries, id)) {
             let is_a_part = entry.also.contains(part);
             entry.also.retain(|number| number != part);
@@ -107,7 +108,7 @@ impl List {
         } else if let Some(number) = line.about().filter(|number| *number != id) {
             self.is_called(id, number);
         }
-        let new = self.last_new.clone();
+        let new = self.with_their_beginning(self.last_new.clone());
         let mut events = self.takes_in(id, &new);
         let words = self.words_with(id, &new);
         events.extend(self.becomes(id, What::Whole(words), true, allows)?);
@@ -122,12 +123,7 @@ impl List {
         let asking = self.asking.as_ref();
         let called = asking.and_then(|asking| asking.called.get(&number).copied());
         let is_told = |entry: &&Entry| asking.is_some_and(|asking| asking.told.contains(&entry.id));
-        // One that has parts has their numbers. Its own can be the next one that the
-        // Director gives, unless it is one of these.
-        let has_it = |entry: &&Entry| match entry.also.is_empty() {
-            true => entry.id == number,
-            false => entry.also.contains(&number),
-        };
+        let has_it = |entry: &&Entry| self.numbers_of(entry).contains(&number);
         let told = self.entries.iter().filter(is_told).find(has_it);
         let id = called.or(told.map(|entry| entry.id));
         id.filter(|id| self.get(*id).is_some())
@@ -278,7 +274,6 @@ impl List {
         if self.is_on_trial(id) {
             self.stands_by_itself();
         }
-        self.comes_off(id);
         self.tell(id, News::Changes);
         self.heeds(id, &state, plays);
         let Some(entry) = one(&mut self.entries, id) else {
@@ -373,6 +368,13 @@ impl List {
         let knows = asking.flat_map(|asking| asking.told.iter().chain(asking.called.values()));
         let knows: BTreeSet<Id> = knows.copied().collect();
         self.undo_the_last_of(|entry| knows.contains(&entry.id))
+    }
+
+    /// Whoever does something else of the same words has to read these as well.
+    fn takes_off(&mut self, id: Id) -> Vec<Event> {
+        let said = self.new_ones();
+        self.is_taken_back_in(id, &said);
+        self.undo(id)
     }
 }
 

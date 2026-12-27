@@ -473,6 +473,7 @@ mod tests {
             front,
             entries: &[],
             sentences: &[],
+            taken: &[],
             refused: &[],
             finished: false,
         }

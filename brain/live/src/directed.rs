@@ -31,6 +31,7 @@ pub async fn directs(mut director: Box<dyn Director>, keeper: Rc<Keeper>, desk: 
                     front: &front,
                     entries: &question.entries,
                     sentences: &question.sentences,
+                    taken: &question.taken,
                     refused: &question.refused,
                     finished: question.finished,
                 });

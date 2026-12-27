@@ -14,6 +14,7 @@ use std::pin::pin;
 use std::rc::Rc;
 use std::time::Duration;
 
+use dardo_kernel::Sentence;
 use dardo_kernel::job::unless;
 use dardo_list::{Ended, Given, Hand, Hold, Id, What, Work};
 use dardo_undo::{Became, TakesBack};
@@ -151,8 +152,7 @@ impl Operator {
                     self.is_theirs = false;
                     self.turns_to(given);
                     // They are in the history already.
-                    self.told.hears(&given.said);
-                    self.told.did(given.id, &words(&given.what));
+                    self.told.hears_whole(given, &words(&given.what));
                     self.in_hand.takes(vec![given.clone()]);
                     let _ = sure.set(());
                     Ok(self.beside(work).await)
@@ -319,15 +319,15 @@ impl Operator {
     async fn does_whole(&mut self, mind: &mut Mind, given: &Given, words: &str) -> Result<(), Dropped> {
         let new = match self.untouched.take() == Some(given.id) {
             true => self.told.hears(&given.said),
-            false => match self.told.hears_whole(given.id, words, &given.said) {
-                Some(new) => {
+            false => match self.told.hears_whole(given, words) {
+                Some((new, before)) => {
                     self.tells(mind, &new);
                     let have_finished = self.in_hand.has_finished();
                     // Else it would do the others with it, and those have a question of their own.
                     let is_all = have_finished && self.in_hand.is_alone();
                     mind.history.note(match is_all {
                         true => ALL_OF_IT.to_owned(),
-                        false => self.told.note(&self.in_hand.left(), have_finished),
+                        false => self.told.note_whole(given.id, words, before.as_deref(), have_finished),
                     });
                     return self.is_asked(mind, words, None).await;
                 }
@@ -374,7 +374,7 @@ impl Operator {
     }
 
     /// All parts that are left are one question.
-    async fn asks(&mut self, mind: &mut Mind, said: &str) -> Result<(), Dropped> {
+    async fn asks(&mut self, mind: &mut Mind, said: &[Sentence]) -> Result<(), Dropped> {
         let new = self.told.hears(said);
         self.tells(mind, &new);
         let parts = self.in_hand.left();

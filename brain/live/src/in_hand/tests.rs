@@ -166,7 +166,8 @@ async fn three(have_finished: bool) -> (Stage, InHand) {
     let given = Given {
         id: 3,
         what: What::Do("open the map".into()),
-        said: String::new(),
+        said: vec![],
+        from: vec![],
         is_named: true,
         found: vec![],
         undoes: vec![],
@@ -228,7 +229,8 @@ fn what_goes_back_and_all_their_words_are_done_alone() {
     let given = |what: What, undoes: &[u64]| Given {
         id: 1,
         what,
-        said: String::new(),
+        said: vec![],
+        from: vec![],
         is_named: true,
         found: vec![],
         undoes: undoes.into(),

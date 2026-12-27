@@ -22,12 +22,16 @@ fn the_answer_to_a_question_goes_to_the_hand_that_asked() {
     assert_eq!((list.asks(), list.may_go_whole()), (None, true), "it is for that hand");
 
     let (given, events) = list.goes_whole("My cousin.".into(), Instant::now());
-    assert_eq!(given.said, "Write to Ana. My cousin.");
-    let expected = [Event::Is(1), Event::Added(2), Event::Is(2), Event::Finished];
+    assert_eq!(said(&given), "Write to Ana. My cousin.");
+    assert_eq!(
+        (given.id, given.what),
+        (1, What::Whole("Write to Ana. My cousin.".into()))
+    );
+    let expected = [Event::Changed(1), Event::Is(1), Event::Is(1), Event::Finished];
     assert_eq!(events, expected);
-    assert_eq!(states(&list), ["dropped", "taken"]);
+    assert_eq!(states(&list), ["taken"], "all of it is still to do");
     assert_eq!(list.entries()[0].ran, [3], "what it did stays");
-    assert_eq!(list.ends(2, done()).last(), Some(&Event::Over(1)));
+    assert_eq!(list.ends(1, done()).last(), Some(&Event::Over(1)));
 }
 
 /// Nothing goes on before they have answered, so the hand that asked gets all of it.
@@ -39,7 +43,7 @@ fn whoever_says_more_than_an_answer_says_it_to_the_same_hand() {
     list.hears(sentence(3, "And open the calendar."));
     assert!(list.asks().is_none() && list.may_go_whole());
     list.goes_whole("My cousin. And open the calendar.".into(), Instant::now());
-    assert_eq!(list.entries()[1].from, [2, 3]);
+    assert_eq!(list.entries()[0].from, [1, 2, 3]);
 }
 
 /// The answer is for the list then: other hands work from it, too.

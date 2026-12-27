@@ -105,7 +105,7 @@ fn what_has_to_wait_anyway_is_one_question_with_all_their_words() {
 
         let given = goes_whole(&mut list);
         let both = format!("{CALENDAR} {JAZZ}");
-        assert_eq!((given.what, given.said), (What::Whole(both.clone()), both));
+        assert_eq!((said(&given), given.what), (both.clone(), What::Whole(both)));
         let whole = &list.entries()[0];
         assert_eq!((&whole.from[..], whole.is_added), (&[1, 2][..], false));
         list.talks();
@@ -209,9 +209,9 @@ fn an_answer_that_they_have_heard_stays() {
         says(&mut list, "The next one.");
         assert_eq!((list.not_yet(1), list.may_go_whole()), (vec![], true));
         let given = goes_whole(&mut list);
-        assert_eq!(given.what, What::Whole("The next one.".into()));
-        assert_eq!(given.said, format!("{CALENDAR} The next one."));
-        assert_eq!(states(&list), ["dropped", "taken"]);
+        let both = format!("{CALENDAR} The next one.");
+        assert_eq!((said(&given), given.what), (both.clone(), What::Whole(both)));
+        assert_eq!(states(&list), ["taken"]);
     }
 }
 

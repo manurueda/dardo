@@ -2,10 +2,11 @@
 
 use std::mem::take;
 
-use dardo_kernel::Sentence;
+use dardo_kernel::{Sentence, one_text};
+use dardo_text::sentences::{ENDS, needs_no_space};
 use tokio::time::Instant;
 
-use super::trial::Trial;
+use super::director::add_new;
 use super::{List, News, Then, has_asked, one};
 use crate::entry::{By, Entry, Hand, Id, State, What};
 use crate::event::Event;
@@ -19,7 +20,7 @@ impl List {
     pub fn goes_whole(&mut self, words: String, now: Instant) -> (Given, Vec<Event>) {
         self.begins();
         self.stands_by_itself();
-        let round = self.round;
+        let (before, round) = (self.as_it_is(), self.round);
         self.round_ends();
         // Whatever the Director could not write down of them, that hand has it now. It is
         // not asked again in this order all the same.
@@ -27,13 +28,15 @@ impl List {
         self.refused.clear();
         let new = self.heard.iter().map(|sentence| sentence.number);
         let from = new.filter(|number| *number > round).collect();
-        let (id, asked, mut events) = self.is_one_entry(words.clone(), from);
+        let (id, mut events) = self.is_one_entry(words.clone(), from);
         events.extend(self.takes(id, Hand::Operator(0), now));
-        self.trial = Some(Trial { id, round, asked });
+        self.is_tried(id, round, before);
+        let entry = self.get(id);
         let given = Given {
             id,
-            what: What::Whole(words),
-            said: self.said(),
+            what: entry.map_or(What::Whole(words), |entry| entry.what.clone()),
+            said: self.heard.clone(),
+            from: entry.map_or(vec![], |entry| entry.from.clone()),
             is_named: true,
             found: vec![],
             undoes: vec![],
@@ -41,10 +44,11 @@ impl List {
         (given, self.settles(events))
     }
 
-    /// One entry for these words. It is the answer to what hands had asked them, with the
-    /// questions: what waited for that waits for this one now. Nothing goes back. While
-    /// they talked they saw no question, so it answers none that they were not told yet.
-    pub(super) fn is_one_entry(&mut self, words: String, from: Vec<u64>) -> (Id, Vec<(Id, String)>, Vec<Event>) {
+    /// One entry for these words. They are the answer to what hands had asked them, with the
+    /// questions: one of those entries goes on with it, and what waited for the others waits
+    /// for that one now. Nothing goes back. While they talked they saw no question, so it
+    /// answers none that they were not told yet.
+    pub(super) fn is_one_entry(&mut self, words: String, from: Vec<u64>) -> (Id, Vec<Event>) {
         // Before anything is answered.
         let is_theirs = |entry: &&Entry| match entry.by {
             By::Voice => self.is_of_this_order(entry),
@@ -57,47 +61,91 @@ impl List {
             .filter(|entry| !has_asked(entry) && self.waits_for_an_answer(entry))
             .map(|entry| entry.id)
             .collect();
-        let asked: Vec<(Id, String)> = self
-            .entries
-            .iter()
+        let asked = self.entries.iter().filter(|entry| has_asked(entry));
+        let (mut said, typed): (Vec<&Entry>, Vec<&Entry>) = asked
             .filter(is_theirs)
             .filter(is_seen)
-            .filter_map(|entry| match &entry.state {
-                State::Asks(question) => Some((entry.id, question.clone())),
-                _ => None,
-            })
-            .collect();
+            .partition(|entry| entry.by == By::Voice);
+        let goes_on = said.pop().map(|entry| entry.id);
+        let others: Vec<Id> = said.into_iter().chain(typed).map(|entry| entry.id).collect();
         let mut events = vec![];
-        for (id, _) in &asked {
+        for id in &others {
             if let Some(entry) = one(&mut self.entries, *id) {
                 entry.state = State::Dropped;
                 events.push(Event::Is(*id));
             }
         }
-        let id = self.push(By::Voice, What::Whole(words), State::Now, from);
-        events.push(Event::Added(id));
-        if !asked.is_empty() {
+        let id = match goes_on {
+            Some(id) => {
+                events.extend(self.hears_the_answer(id, &words, from));
+                id
+            }
+            None => {
+                let id = self.push(By::Voice, What::Whole(words), State::Now, from);
+                events.push(Event::Added(id));
+                id
+            }
+        };
+        if !others.is_empty() {
             self.comes_before(id, &waits);
         }
-        (id, asked, events)
+        (id, events)
     }
 
-    /// The last entry stands in front of these, which wait for it.
+    /// Its hand had asked them, and goes on with these words behind those that it has.
+    /// Whatever they answer, nobody else would do what is left of it.
+    fn hears_the_answer(&mut self, id: Id, words: &str, new: Vec<u64>) -> Vec<Event> {
+        let mut events = self.is_done_as_said(id);
+        if let Some(entry) = one(&mut self.entries, id)
+            && let What::Whole(before) = &entry.what
+        {
+            entry.what = What::Whole(one_text(before, words));
+            (entry.state, entry.is_early) = (State::Now, true);
+            add_new(&mut entry.from, new);
+        }
+        self.by_gate.remove(&id);
+        self.plays.remove(&id);
+        events.extend([Event::Changed(id), Event::Is(id)]);
+        events
+    }
+
+    /// From now on one hand has all of it in their own words. Of a step only the Director's
+    /// words are its own: the same sentence can have asked for others.
+    pub(super) fn is_done_as_said(&mut self, id: Id) -> Vec<Event> {
+        let step = match self.get(id).map(|entry| &entry.what) {
+            Some(What::Text { .. } | What::Send(_)) => return self.is_written_as_said(id),
+            Some(What::Do(step) | What::Answer(step)) => step.trim_end(),
+            Some(What::Find(quest)) => quest.asks.trim_end(),
+            Some(What::Whole(_)) | None => return vec![],
+        };
+        let end = match step.ends_with(ENDS) {
+            true => "",
+            false if step.ends_with(needs_no_space) => "。",
+            false => ".",
+        };
+        let words = format!("{step}{end}");
+        if let Some(entry) = one(&mut self.entries, id) {
+            entry.what = What::Whole(words);
+            entry.from.clear();
+        }
+        vec![]
+    }
+
+    /// This entry stands in front of the others, which wait for it.
     fn comes_before(&mut self, id: Id, others: &[Id]) {
-        let at = self.entries.iter().position(|entry| others.contains(&entry.id));
-        let Some(at) = at else {
+        let first = self.entries.iter().position(|entry| others.contains(&entry.id));
+        let is_at = self.entries.iter().position(|entry| entry.id == id);
+        let (Some(first), Some(is_at)) = (first, is_at) else {
             return;
         };
-        let Some(mut entry) = self.entries.pop() else {
-            return;
-        };
+        let mut entry = self.entries.remove(is_at);
         entry.after.retain(|before| !others.contains(before));
+        self.entries.insert(first.min(is_at), entry);
         for other in &mut self.entries {
             if others.contains(&other.id) {
-                other.after.push(id);
+                add_new(&mut other.after, vec![id]);
             }
         }
-        self.entries.insert(at, entry);
     }
 
     /// Its words with these sentences behind them. What was left from before a restart

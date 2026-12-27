@@ -72,6 +72,11 @@ fn next(list: &mut List, hand: Hand) -> Vec<Given> {
     list.next(hand, Instant::now()).0
 }
 
+/// All that they said, for whoever has got that.
+fn said(given: &Given) -> String {
+    joined(given.said.iter())
+}
+
 fn ids(given: &[Given]) -> Vec<Id> {
     given.iter().map(|given| given.id).collect()
 }
@@ -93,8 +98,8 @@ fn one_sentence_alone_asks_nobody_and_goes_whole_to_the_first_hand() {
     let (given, events) = list.goes_whole("Open the mail.".into(), Instant::now());
     let id = given.id;
     assert_eq!(
-        (given.what, given.said.as_str()),
-        (What::Whole("Open the mail.".into()), "Open the mail.")
+        (&given.what, &*said(&given)),
+        (&What::Whole("Open the mail.".into()), "Open the mail.")
     );
     assert_eq!(events, [Event::Added(1), Event::Is(1), Event::Finished]);
     assert!(list.has_finished(id));
@@ -125,7 +130,7 @@ fn what_can_be_taken_back_begins_while_they_talk_and_the_rest_waits_for_the_end(
 
     let given = next(&mut list, FIRST);
     assert_eq!(ids(&given), [1]);
-    assert_eq!(given[0].said, "Open the mail. Send the letter to Ana.");
+    assert_eq!(said(&given[0]), "Open the mail. Send the letter to Ana.");
     assert!(given[0].is_named && !list.has_finished(1));
     list.ends(1, done());
     assert_eq!(next(&mut list, FIRST), []);

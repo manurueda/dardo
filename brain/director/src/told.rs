@@ -64,7 +64,8 @@ impl Told {
         if forgot {
             self.forgets(now.entries);
         }
-        let is_answered = |(number, _): &(u64, String)| self.answered.contains(number);
+        // Whoever has it does it, or it has answered that before.
+        let is_answered = |(number, _): &(u64, String)| now.taken.contains(number) || self.answered.contains(number);
         let (answered, new): (Vec<_>, Vec<_>) = self.unread(now.sentences).into_iter().partition(is_answered);
         if new.is_empty() && now.refused.is_empty() && !now.finished {
             return None;
@@ -173,6 +174,11 @@ impl Told {
     fn known(&self, entry: &Entry) -> Vec<(Vec<Id>, Known)> {
         if entry.also.is_empty() {
             return vec![(vec![entry.id], self.as_it_is(entry))];
+        }
+        // It gave numbers to parts of that, and the rest has got one meanwhile. What the
+        // hand has says best what is in it.
+        if entry.also.iter().any(|id| !self.entries.contains_key(id)) {
+            return vec![(entry.also.clone(), Known::new(entry))];
         }
         let mut all: Vec<(Vec<Id>, Known)> = vec![];
         for id in &entry.also {
@@ -426,6 +432,7 @@ mod tests {
         front: Front,
         entries: Vec<Entry>,
         sentences: Vec<Sentence>,
+        taken: Vec<u64>,
         refused: Vec<String>,
         finished: bool,
         remembered: Option<&'static str>,
@@ -439,6 +446,7 @@ mod tests {
                 front: front("Mail", false),
                 entries: vec![],
                 sentences: vec![sentence(1, "Open the mail.")],
+                taken: vec![],
                 refused: vec![],
                 finished: false,
                 remembered: None,
@@ -452,6 +460,7 @@ mod tests {
                 front: &self.front,
                 entries: &self.entries,
                 sentences: &self.sentences,
+                taken: &self.taken,
                 refused: &self.refused,
                 finished: self.finished,
             };

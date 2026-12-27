@@ -148,6 +148,7 @@ async fn asks(list: &mut List, director: &mut Played, order: &Order) -> Option<V
         front: &order.front,
         entries: list.entries(),
         sentences: list.heard(),
+        taken: &[],
         refused: &asked.refused,
         finished: asked.finished,
     };

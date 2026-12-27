@@ -53,6 +53,9 @@ pub struct Now<'a> {
     pub entries: &'a [Entry],
     /// Of this order.
     pub sentences: &'a [Sentence],
+    /// The numbers of those that a hand has already, as they said them. So nothing is to be
+    /// written for these.
+    pub taken: &'a [u64],
     /// Its lines that were not taken, and why.
     pub refused: &'a [String],
     /// They have finished.

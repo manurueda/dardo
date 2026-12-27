@@ -49,5 +49,5 @@ pub use limits::{LastQuestion, LimitsNow};
 pub use look::Look;
 pub use model::{Conversation, Message, Model, ModelError, Role, StreamTiming, Turn};
 pub use ring::FrameRing;
-pub use sentence::Sentence;
+pub use sentence::{Sentence, one_text};
 pub use speech::{Recognizer, SpeechError};

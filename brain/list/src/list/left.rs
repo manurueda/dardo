@@ -4,6 +4,7 @@
 use std::collections::BTreeSet;
 use std::mem::take;
 
+use super::trial::Parts;
 use super::{List, Then};
 use crate::entry::{By, Entry, Id, State, What};
 use crate::event::Event;
@@ -60,10 +61,10 @@ impl List {
             self.plays.remove(&id);
         }
         if !nobodys.is_empty() {
-            let words = What::Whole(self.words_from(&nobodys));
+            let words = What::Whole(self.words_from(&self.with_their_beginning(nobodys.clone())));
             events.push(Event::Added(self.push(By::Voice, words, State::Left, nobodys)));
         }
-        self.parts.clear();
+        self.parts = Parts::default();
         self.trial = None;
         (self.is_lost, self.gave_up) = (false, false);
         self.is_answered();
@@ -89,13 +90,13 @@ impl List {
         let mut left = vec![];
         for entry in self.entries.iter().filter(|entry| self.is_left(entry) && among(entry)) {
             // Several can come from the same sentences.
-            let from: BTreeSet<u64> = entry.from.iter().copied().collect();
-            if !from.is_empty() && !said.insert(from) {
+            let from = self.said_with(entry.id);
+            if !from.is_empty() && !said.insert(from.clone()) {
                 continue;
             }
             let words = match &entry.what {
                 What::Whole(words) => words.clone(),
-                _ => self.words_from(&entry.from),
+                _ => self.words_from(&from),
             };
             left.push((entry.id, words));
         }

@@ -56,7 +56,7 @@ impl Life {
 
         let is_from = self.list.get(given.id).map(|entry| entry.from.clone());
         self.holds(is_from == Some(from), "it is not what they have just said")?;
-        self.holds(given.said == self.list.said(), "it does not know all that they said")?;
+        self.holds(given.said == self.list.heard(), "it does not know all that they said")?;
         for was in before {
             let is = self.list.get(was.id);
             if has_asked(&was) && !unseen.contains(&was.id) && was.by != By::Program("Notes".into()) {

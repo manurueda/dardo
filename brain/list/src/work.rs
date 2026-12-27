@@ -1,5 +1,6 @@
 //! What a hand and the list have to say to each other.
 
+use dardo_kernel::Sentence;
 use dardo_lines::LineId;
 use dardo_undo::Taken;
 use futures_util::future::LocalBoxFuture;
@@ -50,7 +51,10 @@ pub struct Given {
     pub what: What,
     /// All that they said in this order, word for word. Only this counts as what
     /// they asked for: the words of the step are not theirs.
-    pub said: String,
+    pub said: Vec<Sentence>,
+    /// The numbers of those that it comes from. One of an order before can be among them: then
+    /// that stands in front of the others.
+    pub from: Vec<u64>,
     /// They named it, so it comes to the front. What they did not name happens
     /// behind their windows.
     pub is_named: bool,

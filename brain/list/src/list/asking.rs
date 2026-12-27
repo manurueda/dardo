@@ -25,7 +25,7 @@ pub struct Asked {
 #[derive(Debug, Default)]
 pub(super) struct Asking {
     /// The last sentence of it.
-    until: u64,
+    pub(super) until: u64,
     /// Some are new in it. Else it is asked once more about the same.
     pub(super) is_new: bool,
     /// They have finished and nothing else is in it: it only has to say whether what
@@ -72,6 +72,9 @@ impl List {
             Some(id) => self.new_in(id).collect(),
             None => self.unheard().collect(),
         };
+        if whole.is_none() {
+            self.goes_on_from_there(&new);
+        }
         let until = match whole {
             Some(_) => new.iter().copied().max().unwrap_or(self.answered),
             None => self.last_heard(),
@@ -83,13 +86,14 @@ impl List {
             // What was new to it last they had never said.
             self.last_new = self.heard.iter().map(|sentence| sentence.number).collect();
         }
-        let told = self.entries.iter().map(|entry| entry.id);
+        self.numbers_the_rest(whole);
+        let told = self.seen(whole).into_iter().map(|entry| entry.id);
         self.asking = Some(Asking {
             until,
             is_new,
             is_last: asked.finished && asked.refused.is_empty() && !is_new,
             whole,
-            told: told.filter(|id| Some(*id) != whole).collect(),
+            told: told.collect(),
             called: BTreeMap::new(),
             before,
         });
@@ -101,20 +105,42 @@ impl List {
         self.asking.as_ref().map(|_| self.asked)
     }
 
-    /// What it hears with the question that it answers now. What is on trial it does not
-    /// see: for it those words are still to be written down.
-    pub(crate) fn told(&self) -> (Vec<Entry>, Vec<Sentence>) {
+    /// What it hears with the question that it answers now, and which of the sentences it
+    /// has not to answer: a hand has them, or they are on the list.
+    pub(crate) fn told(&self) -> (Vec<Entry>, Vec<Sentence>, Vec<u64>) {
         let Some(asking) = &self.asking else {
-            return (vec![], vec![]);
+            return (vec![], vec![], vec![]);
         };
-        let entries = self.entries.iter().filter(|entry| asking.told.contains(&entry.id));
+        let entries = self
+            .seen(asking.whole)
+            .into_iter()
+            .filter(|entry| asking.told.contains(&entry.id));
         let sentences = self.heard.iter().filter(|sentence| sentence.number <= asking.until);
-        (entries.cloned().collect(), sentences.cloned().collect())
+        let numbers = sentences.clone().map(|sentence| sentence.number);
+        let is_taken = |number: &u64| !(asking.is_new && self.last_new.contains(number));
+        (
+            entries.collect(),
+            sentences.cloned().collect(),
+            numbers.filter(is_taken).collect(),
+        )
+    }
+
+    /// The entries with the numbers that it has for them. What is on trial it does not see:
+    /// for it those words are still to be written down, and what they changed is as it was.
+    fn seen(&self, whole: Option<Id>) -> Vec<Entry> {
+        let trial = self.trial.as_ref().filter(|trial| whole == Some(trial.id));
+        let entries = trial.map_or_else(|| self.entries.clone(), |trial| self.without(trial));
+        let numbered = |entry: Entry| match self.numbers_of(&entry) {
+            numbers if whole != Some(entry.id) && numbers != [entry.id] => Entry { also: numbers, ..entry },
+            _ => entry,
+        };
+        entries.into_iter().map(numbered).collect()
     }
 
     /// Nobody has to answer these any more, or `instead` stands for them. When the
     /// question was about nothing else, it is as if nobody had asked it.
     pub(super) fn asks_no_more(&mut self, gone: &[u64], instead: Option<u64>) {
+        self.open.retain(|number| !gone.contains(number));
         if !self.last_new.iter().any(|number| gone.contains(number)) {
             return;
         }
@@ -140,6 +166,7 @@ impl List {
         self.answered = self.answered.max(asking.until);
         if asking.whole.is_none() {
             let waits = self.waited == Some(self.asked);
+            self.leaves_open(asking.is_new, waits);
             self.is_held = self.knows_the_end && waits;
             if asking.is_last && self.knows_the_end && !waits {
                 self.waited = None;
@@ -166,6 +193,7 @@ impl List {
     pub(super) fn is_answered(&mut self) {
         self.asking = None;
         self.answered = self.last_heard();
+        self.open.clear();
         (self.waited, self.is_held) = (None, false);
         self.refused.clear();
     }
@@ -187,6 +215,10 @@ impl List {
         }
         let finished = !self.talks;
         // As long as nothing has begun one hand gets all that they say.
+        // What was on trial and went away it does not read twice: one hand has that in the end.
+        if self.unheard().any(|number| number <= self.was_tried) {
+            return None;
+        }
         let is_new = self.has_unheard() && !self.may_go_whole();
         let is_unclear = !self.is_held && self.of_this_order().any(|entry| self.is_unclear(entry));
         let is_wrong = !self.refused.is_empty() && !self.is_corrected;
@@ -207,10 +239,12 @@ impl List {
         self.unheard().next().is_some()
     }
 
-    /// What that entry comes from and the Director has not answered.
+    /// What they said for that entry in this round and the Director has not answered.
     fn new_in(&self, id: Id) -> impl Iterator<Item = u64> {
         let from = self.get(id).map(|entry| entry.from.clone()).unwrap_or_default();
-        from.into_iter().filter(|number| *number > self.answered)
+        let round = self.trial.as_ref().map_or(0, |trial| trial.round);
+        from.into_iter()
+            .filter(move |number| *number > self.answered.max(round))
     }
 
     /// It waits for the end, and they asked to wait after the last line about it, or

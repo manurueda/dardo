@@ -1,0 +1,139 @@
+//! Whose a sentence is. Each is with one of these at a time: with nobody yet, with the
+//! entries that the Director made of it, or with one hand that does all of it as they said
+//! it. Whoever has it is told when it changes hands: else it is done twice, or by nobody.
+
+use std::collections::BTreeSet;
+
+use super::director::add_new;
+use super::whole::is_whole;
+use super::{List, one};
+use crate::entry::{By, Entry, Id, State, What};
+use crate::event::Event;
+
+impl List {
+    /// Without the writer a text is written in one go, by a hand that reads what they said
+    /// and not what the Director made of it.
+    pub(super) fn is_as_said(&self, entry: &Entry) -> bool {
+        matches!(entry.what, What::Text { .. } | What::Send(_)) && !self.is_the_writers(entry)
+    }
+
+    /// The same sentences can have asked for more than that text, or have taken some of it
+    /// back. So its hand has all that they said with it, and what is still to be done of
+    /// that is a part of it: it reads that, and nobody else does it as well.
+    pub(super) fn is_written_as_said(&mut self, id: Id) -> Vec<Event> {
+        let from = self.said_with(id);
+        let words = self.words_from(&from);
+        let parts: Vec<Id> = self.parts_of(id).map(|entry| entry.id).collect();
+        let mut events = vec![];
+        let (mut also, mut ran) = (vec![id], vec![]);
+        for part in parts {
+            ran.extend(self.get(part).into_iter().flat_map(|entry| entry.ran.clone()));
+            also.push(part);
+            events.push(self.goes_away(part));
+        }
+        let Some(entry) = one(&mut self.entries, id) else {
+            return events;
+        };
+        (entry.what, entry.from) = (What::Whole(words), from);
+        add_new(&mut entry.also, also);
+        add_new(&mut entry.ran, ran);
+        entry.ran.sort();
+        events.push(Event::Changed(id));
+        events
+    }
+
+    /// All that is to be done with it, for one hand does it as they said it. What still goes
+    /// back, or waits for an answer of theirs, comes before all of that.
+    pub(super) fn parts_of(&self, id: Id) -> impl Iterator<Item = &Entry> {
+        let is_said = self.get(id).is_some_and(|entry| self.is_as_said(entry));
+        let from = if is_said { self.said_with(id) } else { vec![] };
+        let is_with_it =
+            move |entry: &&Entry| entry.what == What::Send(id) || entry.from.iter().any(|number| from.contains(number));
+        self.of_this_order().filter(move |entry| {
+            let is_part = entry.by == By::Voice && entry.id != id && !is_whole(entry);
+            is_said && is_part && entry.state.is_open() && is_with_it(entry)
+        })
+    }
+
+    /// The sentences of that entry, with all of whatever shares one with it. Of what they
+    /// took back these are also the ones that said so.
+    pub(super) fn said_with(&self, id: Id) -> Vec<u64> {
+        let Some(entry) = self.get(id) else {
+            return vec![];
+        };
+        let order = entry.order;
+        let is_of_it = |other: &&Entry| other.id == id || other.what == What::Send(id);
+        let all = || self.entries.iter().filter(|other| other.order == order);
+        let mut from: BTreeSet<u64> = all().filter(is_of_it).flat_map(|other| self.said_of(other)).collect();
+        loop {
+            let before = from.len();
+            let is_other = |other: &&Entry| other.by == By::Voice && !is_whole(other);
+            for other in all().filter(is_other) {
+                if other.from.iter().any(|number| from.contains(number)) {
+                    from.extend(self.said_of(other));
+                }
+            }
+            from.extend(self.with_their_beginning(from.iter().copied().collect()));
+            if from.len() == before {
+                return from.into_iter().collect();
+            }
+        }
+    }
+
+    fn said_of(&self, entry: &Entry) -> impl Iterator<Item = u64> {
+        let taken_back = self.taken_back_in.get(&entry.id).into_iter().flatten();
+        entry.from.iter().chain(taken_back).copied()
+    }
+
+    /// They took that back with these words.
+    pub(super) fn is_taken_back_in(&mut self, id: Id, said: &[u64]) {
+        add_new(self.taken_back_in.entry(id).or_default(), said.to_vec());
+    }
+
+    /// Whether one of what is done with it cannot go along: then it waits for that.
+    pub(super) fn waits_for_a_part(&self, id: Id, with: &[Id]) -> bool {
+        let is_apart = |part: &Entry| {
+            let may_come = matches!(part.state, State::Now | State::Ready(_));
+            !(may_come && with.contains(&part.id))
+        };
+        self.parts_of(id).any(is_apart)
+    }
+
+    /// With these sentences nothing is certain that was open: they go on from there.
+    pub(super) fn goes_on_from_there(&mut self, new: &[u64]) {
+        if let Some(first) = new.first() {
+            self.beginnings.insert(*first, self.open.clone());
+        }
+    }
+
+    /// The Director has answered. What it only waits for is with nobody, until it makes
+    /// something of it together with what they say next. `is_new`: it was asked about
+    /// sentences that it had not heard before.
+    pub(super) fn leaves_open(&mut self, is_new: bool, waits: bool) {
+        let has_written = self.spoken_of.values().any(|asked| *asked == self.asked);
+        match (waits, has_written) {
+            (true, false) if is_new => add_new(&mut self.open, self.last_new.clone()),
+            (true, false) => {}
+            (true, true) if is_new => self.open = self.last_new.last().copied().into_iter().collect(),
+            _ => self.open.clear(),
+        }
+    }
+
+    /// These sentences in their order, each with all that it goes on from: with the end of
+    /// one alone nobody can do anything.
+    pub(super) fn with_their_beginning(&self, mut numbers: Vec<u64>) -> Vec<u64> {
+        let mut at = 0;
+        while let Some(number) = numbers.get(at).copied() {
+            let place = self.heard.iter().position(|sentence| sentence.number == number);
+            let goes_on = place.filter(|at| *at > 0 && self.heard[*at].goes_on.is_some());
+            let before = goes_on.map(|at| self.heard[at - 1].number);
+            let open = self.beginnings.get(&number).into_iter().flatten().copied();
+            add_new(&mut numbers, before.into_iter().chain(open).collect());
+            at += 1;
+        }
+        let place = |number: &u64| self.heard.iter().position(|sentence| sentence.number == *number);
+        // Those of an order before stand in front.
+        numbers.sort_by_key(|number| (place(number), *number));
+        numbers
+    }
+}

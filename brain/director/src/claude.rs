@@ -239,6 +239,7 @@ mod tests {
                 front: &self.front,
                 entries: &self.entries,
                 sentences: &self.sentences,
+                taken: &[],
                 refused: &[],
                 finished: false,
             })
@@ -623,6 +624,7 @@ mod tests {
             front: &front,
             entries: &[],
             sentences: &sentences,
+            taken: &[],
             refused: &[],
             finished: false,
         };

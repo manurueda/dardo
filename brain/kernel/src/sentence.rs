@@ -36,9 +36,15 @@ impl Sentence {
         if let Some(between) = &self.goes_on {
             return format!("{}{between}{}", before.trim_end_matches(ENDS), self.words);
         }
-        let is_wide = before.ends_with(needs_no_space) && self.words.starts_with(needs_no_space);
-        format!("{before}{}{}", if is_wide { "" } else { " " }, self.words)
+        one_text(before, &self.words)
     }
+}
+
+/// These `words` and those before them.
+pub fn one_text(before: &str, words: &str) -> String {
+    let is_wide = before.ends_with(needs_no_space) && words.starts_with(needs_no_space);
+    let is_alone = before.is_empty() || words.is_empty();
+    format!("{before}{}{words}", if is_wide || is_alone { "" } else { " " })
 }
 
 #[cfg(test)]
