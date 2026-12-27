@@ -537,6 +537,15 @@ Um programa só, em Rust, de 44 MB. Sem servidor, sem conta, sem porta aberta
 ## speed.title
 Ele é rápido?
 
+## message.shows
+Uma gravação real, em inglês. Uma voz de computador diz “Avisa a Ana que vou atrasar dez minutos”, e 1,5 segundo depois da última palavra a mensagem está na conversa. O Dardo diz: Enviado para a Ana, dez minutos de atraso
+
+## cart.shows
+Uma gravação real, em inglês. Uma voz de computador diz “Põe no carrinho o mais barato que chega amanhã”, e 1,7 segundo depois da última palavra a chaleira certa, entre seis, está no carrinho. O Dardo diz: Está no carrinho, é a mais barata que chega amanhã
+
+## speed.clock
+Em velocidade real, sem cortes, em um MacBook com M3 Max. Da última palavra até o fim: 1,5 e 1,7 segundo.<br>Quem fala é uma voz de computador, em inglês, e a conversa e a loja são inventadas. Os <a href="#jobs">trabalhos maiores</a> levam de 9 a 15 segundos.
+
 ## speed.shows
 O Dardo ao lado do código em Python com que ele começou. Primeira ação de uma tarefa escrita: 0,97 s, antes 1,32 s. Primeira ação de uma tarefa falada: 1,9 s, antes 1,8 s, então aí o Dardo é mais lento. Tarefas faladas que deram certo: 27 de 30, antes 25 de 30. Perguntas feitas nas 24 tarefas escritas: 8, antes 28. Começa a ouvir: 22 ms, antes 119 ms. Memória com o modelo de voz: 597 MB, antes 648 MB
 
@@ -573,7 +582,7 @@ Memória com o modelo de voz
 ## speed.text
 “Abre o Notas”, “rola para baixo” e outras coisas pequenas não precisam do Claude. Acontecem menos de meio segundo depois da sua última palavra. Para todo o resto o Claude tem que pensar, e é isso que a imagem mostra.
 
-As barras cinza são o código em Python do Freefall com que o Dardo começou, com o mesmo Claude e as mesmas tarefas. [BENCHMARKS.md]({root}BENCHMARKS.md) (em inglês) conta como foi medido, e o que não foi.
+Rápido comparado com o quê? Com o código em Python do Freefall com que o Dardo começou: são as barras cinza, com o mesmo Claude e as mesmas tarefas. Uma tarefa escrita começa depois de 0,97 segundo em vez de 1,32, e uma falada, um pouco mais tarde do que antes. Ao lado do Skydive, ninguém mediu ainda. [BENCHMARKS.md]({root}BENCHMARKS.md) (em inglês) conta como foi medido, e o que não foi.
 
 ## jobs.title
 E em um trabalho inteiro?

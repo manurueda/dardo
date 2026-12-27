@@ -145,11 +145,18 @@ Das Fenster öffnest du im Menü mit **Einstellungen**. Darin steht, was du sage
 
 ## Wie schnell ist Dardo?
 
+<p align="center">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/message-still.webp"><img src="../../assets/readme/en/message.webp" alt="Eine echte Aufnahme, auf Englisch. Eine Computerstimme sagt „Sag Ana, dass ich zehn Minuten später komme“, und 1,5 Sekunden nach dem letzten Wort steht die Nachricht im Chat. Dardo sagt: An Ana geschickt, zehn Minuten später" width="410"></picture> <picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/cart-still.webp"><img src="../../assets/readme/en/cart.webp" alt="Eine echte Aufnahme, auf Englisch. Eine Computerstimme sagt „Leg das Günstigste, das morgen ankommt, in den Warenkorb“, und 1,7 Sekunden nach dem letzten Wort liegt der richtige von sechs Wasserkochern im Warenkorb. Dardo sagt: Liegt im Warenkorb, der günstigste, der morgen ankommt" width="410"></picture>
+  <br><sub>Echtes Tempo, jeweils ohne Schnitt, auf einem MacBook mit M3 Max. Vom letzten Wort bis zum Ende: 1,5 und 1,7 Sekunden.<br>Es spricht eine Computerstimme, auf Englisch, und Chat und Laden sind erfunden. <a href="#jobs">Größere Aufgaben</a> dauern 9 bis 15 Sekunden.</sub>
+</p>
+
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/de/speed-dark.webp"><img src="../../assets/readme/de/speed-light.webp" alt="Dardo neben dem Python-Code, mit dem er angefangen hat. Erste Aktion bei einer getippten Aufgabe: 0,97 s, vorher 1,32 s. Erste Aktion bei einer gesprochenen Aufgabe: 1,9 s, vorher 1,8 s, da ist Dardo also langsamer. Gesprochene Aufgaben geschafft: 27 von 30, vorher 25 von 30. Rückfragen bei den 24 getippten Aufgaben: 8, vorher 28. Fängt an zuzuhören: nach 22 ms, vorher nach 119 ms. RAM mit Spracherkennung: 597 MB, vorher 648 MB" width="830"></picture></p>
 
 „Öffne Notizen“, „scroll runter“ und andere Kleinigkeiten brauchen Claude nicht. Sie passieren keine halbe Sekunde nach deinem letzten Wort. Bei allem anderen muss Claude nachdenken, und das zeigt das Bild.
 
-Die grauen Balken sind der Python-Code von Freefall, mit dem Dardo angefangen hat, gemessen mit demselben Claude und denselben Aufgaben. [BENCHMARKS.md](../../BENCHMARKS.md) (auf Englisch) sagt, wie gemessen wurde, und was nicht.
+Schnell im Vergleich wozu? Zum Python-Code von Freefall, mit dem Dardo angefangen hat: Das sind die grauen Balken, gemessen mit demselben Claude und denselben Aufgaben. Eine getippte Aufgabe beginnt nach 0,97 Sekunden statt nach 1,32, eine gesprochene etwas später als vorher. Den Vergleich mit Skydive hat noch niemand gemessen. [BENCHMARKS.md](../../BENCHMARKS.md) (auf Englisch) sagt, wie gemessen wurde, und was nicht.
+
+<a id="jobs"></a>
 
 ### Und bei einer ganzen Aufgabe?
 

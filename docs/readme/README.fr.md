@@ -145,11 +145,18 @@ Cette fenêtre s’ouvre avec **Réglages**, dans le panneau. Vous y trouvez ce 
 
 ## Est-il rapide ?
 
+<p align="center">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/message-still.webp"><img src="../../assets/readme/en/message.webp" alt="Un vrai enregistrement, en anglais. Une voix d’ordinateur dit « Dis à Ana que j’ai dix minutes de retard », et 1,5 seconde après le dernier mot, le message est dans la conversation. Dardo répond : envoyé à Ana, dix minutes de retard" width="410"></picture> <picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/cart-still.webp"><img src="../../assets/readme/en/cart.webp" alt="Un vrai enregistrement, en anglais. Une voix d’ordinateur dit « Mets dans mon panier le moins cher qui arrive demain », et 1,7 seconde après le dernier mot, la bonne bouilloire parmi six est dans le panier. Dardo répond : ajoutée au panier, c’est la moins chère qui arrive demain" width="410"></picture>
+  <br><sub>À vitesse réelle, en une seule prise chacun, sur un MacBook avec M3 Max. Du dernier mot à la fin : 1,5 et 1,7 seconde.<br>Une voix d’ordinateur parle anglais, et la messagerie et la boutique sont inventées. Les <a href="#jobs">travaux plus longs</a> prennent de 9 à 15 secondes.</sub>
+</p>
+
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/fr/speed-dark.webp"><img src="../../assets/readme/fr/speed-light.webp" alt="Dardo à côté du code Python dont il est né. Première action d’une demande écrite : 0,97 s, contre 1,32 s. Première action d’une demande orale : 1,9 s, contre 1,8 s, et là Dardo est donc plus lent. Demandes orales réussies : 27 sur 30, contre 25 sur 30. Questions posées dans les 24 demandes écrites : 8, contre 28. Se met à écouter : 22 ms, contre 119 ms. Mémoire avec le modèle vocal : 597 Mo, contre 648 Mo" width="830"></picture></p>
 
 « Ouvre Notes », « descends » et d’autres petites choses se passent de Claude. Elles se font moins d’une demi-seconde après votre dernier mot. Pour tout le reste, Claude doit réfléchir, et c’est ce que montre le graphique.
 
-Les barres grises, c’est le code Python de Freefall dont Dardo est né, avec le même Claude et les mêmes demandes. [BENCHMARKS.md](../../BENCHMARKS.md) (en anglais) dit comment c’est mesuré, et ce qui ne l’est pas.
+Rapide par rapport à quoi ? Au code Python de Freefall dont Dardo est né : ce sont les barres grises, avec le même Claude et les mêmes demandes. Une demande écrite démarre au bout de 0,97 seconde au lieu de 1,32, une demande orale un peu plus tard qu’avant. Personne ne l’a encore chronométré à côté de Skydive. [BENCHMARKS.md](../../BENCHMARKS.md) (en anglais) dit comment c’est mesuré, et ce qui ne l’est pas.
+
+<a id="jobs"></a>
 
 ### Et pour un travail entier ?
 

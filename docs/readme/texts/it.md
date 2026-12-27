@@ -537,6 +537,15 @@ Un solo programma in Rust, 44 MB. Nessun server, nessun account, nessuna porta a
 ## speed.title
 Quanto è veloce?
 
+## message.shows
+Una registrazione vera, in inglese. La voce di un computer dice «Di’ ad Ana che tardo dieci minuti», e 1,5 secondi dopo l’ultima parola il messaggio è nella chat. Dardo dice: Inviato ad Ana, dieci minuti di ritardo
+
+## cart.shows
+Una registrazione vera, in inglese. La voce di un computer dice «Metti nel carrello il più economico che arriva domani», e 1,7 secondi dopo l’ultima parola il bollitore giusto, fra sei, è nel carrello. Dardo dice: Aggiunto al carrello, è il più economico che arriva domani
+
+## speed.clock
+A velocità reale, in un’unica ripresa ciascuno, su un MacBook con M3 Max. Dall’ultima parola alla fine: 1,5 e 1,7 secondi.<br>A parlare è la voce di un computer, in inglese, e la chat e il negozio sono inventati. I <a href="#jobs">lavori più lunghi</a> richiedono da 9 a 15 secondi.
+
 ## speed.shows
 Dardo accanto al codice Python da cui è nato. Prima azione di una richiesta scritta: 0,97 s, contro 1,32 s. Prima azione di una richiesta a voce: 1,9 s, contro 1,8 s, quindi lì Dardo è più lento. Richieste a voce riuscite: 27 su 30, contro 25 su 30. Domande fatte nelle 24 richieste scritte: 8, contro 28. Comincia ad ascoltare: 22 ms, contro 119 ms. Memoria con il modello vocale: 597 MB, contro 648 MB
 
@@ -573,7 +582,7 @@ Memoria con il modello vocale
 ## speed.text
 «Apri Note», «scorri giù» e altre piccole cose non hanno bisogno di Claude. Succedono entro mezzo secondo dalla tua ultima parola. Per tutto il resto Claude deve pensare, ed è questo che mostra il grafico.
 
-Le barre grigie sono il codice Python di Freefall da cui è nato Dardo, con lo stesso Claude e le stesse richieste. [BENCHMARKS.md]({root}BENCHMARKS.md) (in inglese) dice come abbiamo misurato, e che cosa no.
+Veloce rispetto a che cosa? Al codice Python di Freefall da cui è nato Dardo: sono le barre grigie, con lo stesso Claude e le stesse richieste. Una richiesta scritta parte dopo 0,97 secondi invece di 1,32, una a voce un po’ più tardi di prima. Accanto a Skydive non l’ha ancora cronometrato nessuno. [BENCHMARKS.md]({root}BENCHMARKS.md) (in inglese) dice come abbiamo misurato, e che cosa no.
 
 ## jobs.title
 E un lavoro intero?
