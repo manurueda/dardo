@@ -456,7 +456,7 @@ impl Turns<'_> {
         if came == Turned::Nothing && self.is_refused(before, &limits).await {
             self.waits_for_more(one, limits);
             came = Turned::Stopped;
-        } else if came != Turned::Nothing || plan.last_question() != before {
+        } else if matches!(came, Turned::Done | Turned::IsSo) || plan.last_question() != before {
             self.waits_no_more(&one.id);
         }
         let is_so = came == Turned::IsSo;

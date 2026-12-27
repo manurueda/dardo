@@ -210,6 +210,98 @@ async fn whoever_has_not_looked_for_long_does_not_say_it_either() {
     assert_eq!(found(&world), [over]);
 }
 
+/// The plan has no more. Somebody types there for a moment, and then the chat is as it was: that picture is known, and no
+/// model is asked about it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_picture_that_is_known_says_nothing_of_the_plan() {
+    let can = json!({"capabilities": ["repeats", "ax.looks"]});
+    let world = World::new(can, ScriptedModel::new([""; 0]));
+    on_the_plan(&world, &ScriptedModel::default());
+    let _shown = world.place.config.limits.follow();
+    used(&world, 100, 4.0 * 3600.0);
+    world.app.alone.set(Some(100));
+    answers(&world, NOT_SHOWN);
+    wish(&world, &format!("{LOOK} in \"Messages\"")).unwrap();
+    pass(5).await;
+    world.services.decider.error.replace(Some(no_more()));
+    for _ in 0..5 {
+        world.app.alone.set(Some(200));
+        pass(301).await;
+        world.app.alone.set(Some(100));
+        pass(301).await;
+    }
+    assert_eq!(found(&world), [USED_UP], "they hear it once");
+}
+
+/// The service answers nobody since the first look, and Ada may have written.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn whoever_got_no_answer_does_not_say_that_it_has_not_happened() {
+    let world = world();
+    answers(&world, NOT_SHOWN);
+    wish(&world, LOOK).unwrap();
+    pass(5).await;
+    let nobody = DecideError::Unreachable("nobody is there".into());
+    world.services.decider.error.replace(Some(nobody));
+    another_screen(&world);
+    let until = RepeatTo::Until(Some(RepeatUntil::At(now() + 800.0)));
+    let changed = world.services.repeats.change(|all| all.change("r_1", &until, now()));
+    changed.unwrap();
+    pass(900).await;
+    let over = "Time is up, and I could not check it: Ada has written";
+    assert_eq!(found(&world), [over]);
+}
+
+/// It was refused, then it saw that it has not happened, and the time is up before its next turn.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_last_look_counts_and_not_a_refusal_before_it() {
+    let world = world();
+    on_the_plan(&world, &ScriptedModel::default());
+    let _shown = world.place.config.limits.follow();
+    used(&world, 100, 7200.0);
+    world.services.decider.error.replace(Some(no_more()));
+    wish(&world, LOOK).unwrap();
+    pass(290).await;
+    assert_eq!((found(&world), asked(&world)), (vec![USED_UP.to_owned()], 1));
+    world.services.decider.error.take();
+    answers(&world, NOT_SHOWN);
+    let until = RepeatTo::Until(Some(RepeatUntil::At(now() + 40.0)));
+    let changed = world.services.repeats.change(|all| all.change("r_1", &until, now()));
+    changed.unwrap();
+    pass(60).await;
+    let over = "Time is up, and it has not happened: Ada has written";
+    assert_eq!(found(&world), [USED_UP, over]);
+}
+
+/// The job, refused, and the look beside it in one answer. In the next one the same line again, as it was told.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_same_line_again_is_enough_beside_a_look() {
+    let (world, _) = World::planning(json!({"capabilities": ["repeats"]}), ["done \"Done.\""; 12]);
+    answers(&world, NOT_SHOWN);
+    let look = "every 600 look \"See how much of my plan is used\" until \"99 % of my plan is used\"";
+    let job = "every 600 do \"Write in Notes how much of my plan is used\" until \"99 % of my plan is used\"";
+    assert!(wish(&world, job).is_err());
+    wish(&world, look).unwrap();
+    pass(5).await;
+    let again = wish(&world, job);
+    assert!(again.is_ok(), "{again:?}");
+}
+
+/// "Write the same line again", and it writes both of its lines again.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn whoever_writes_the_look_and_the_job_again_gets_both() {
+    let (world, _) = World::planning(json!({"capabilities": ["repeats"]}), ["done \"Done.\""; 12]);
+    answers(&world, NOT_SHOWN);
+    let look = "every 60 look \"See whether there are tickets\" until \"There are tickets\"";
+    let job = "every 60 do \"Reload the page\" until \"There are tickets\"";
+    let mut last = Ok(String::new());
+    for _ in 0..3 {
+        wish(&world, look).unwrap();
+        last = wish(&world, job);
+        pass(5).await;
+    }
+    assert!(last.is_ok(), "{last:?}");
+}
+
 /// They see each job that fails.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_job_waits_until_the_plan_begins_anew() {

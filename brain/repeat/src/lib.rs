@@ -242,7 +242,7 @@ impl Repeat {
     /// Whether more than one of its turns had to be left out before this moment: they were at work with Dardo, the screen was
     /// locked, or the computer slept. Whatever its last look saw is old.
     pub fn is_long_ago(&self, now: f64) -> bool {
-        now - self.since > (2.0 * self.every()).max(LONG_AGO)
+        self.in_vain > 0 || now - self.since > (2.0 * self.every()).max(LONG_AGO)
     }
 
     /// Something is to be said now.
@@ -300,7 +300,9 @@ impl Repeats {
             return Err(Refused::AtOnce);
         }
         // Whoever takes a look for that has understood. With the next one it may be wrong anew.
-        self.doubted.retain(|(one, _)| one.is != wish.is);
+        if wish.then.is_some() {
+            self.doubted.retain(|(one, _)| one.is != wish.is);
+        }
         let next = match wish.kind {
             RepeatKind::Tells => now + f64::from(wish.every),
             RepeatKind::Looks | RepeatKind::Does => now,
