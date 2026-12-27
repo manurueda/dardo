@@ -103,7 +103,8 @@ async fn what_sends_or_pays_waits_for_their_last_word_and_for_their_yes() {
         ("Send Ada the mail.", "click 100 60", "sends", "Yes."),
         ("Buy the ticket.", "click 100 160", "pays", "Yes, pay it."),
     ] {
-        let told = Told::once(&[wants, "And open the calculator.", yes], answer, async |app| {
+        let said = [wants, "And open the calculator.", yes];
+        let told = Told::once(&said, answer, async |app| {
             app.talks(900, 700).await;
             app.talks(1500, 4000).await;
             app.talks(400, 3000).await;
