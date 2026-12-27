@@ -1147,6 +1147,38 @@ async fn it_looks_where_they_are_when_they_ask() {
     assert_eq!(world.mac.looks_at(), looks_at(RIGHT), "that went with its session");
 }
 
+/// They ask about what lies under the pointer, on the right, and leave it there. The app with the keys is on the left.
+#[tokio::test(flavor = "local")]
+async fn an_answer_takes_the_pictures_to_no_other_display() {
+    let world = World::ready().await;
+    let looks_at = |display| Some(Sight::Screen(Some(display)));
+    let desk = &world.mac.desk;
+    desk.open_app(EDITOR, "Editor", "org.example.editor");
+    desk.open_window(1, EDITOR, Rect::new(0.0, 0.0, 400.0, 200.0));
+    desk.point(Point::new(500.0, 100.0));
+    world.wish(Wish::Ask("what is this?".into())).await;
+    assert_eq!(world.mac.looks_at(), looks_at(RIGHT));
+    let mapping = Mapping {
+        width: 200,
+        height: 100,
+        display: RIGHT,
+        area: Rect::new(400.0, 0.0, 400.0, 200.0),
+    };
+    let shot = Shot {
+        jpeg: b"a chart".into(),
+        mapping,
+        windows: None,
+        changed: None,
+        captured: now(),
+    };
+    world.mac.see(Seen::Shot(shot));
+    settle().await;
+    assert!(world.line("done \"It is a chart.\"").await);
+    settle().await;
+    world.wish(Wish::Ask("and what is this?".into())).await;
+    assert_eq!(world.mac.looks_at(), looks_at(RIGHT), "the pointer lies there still");
+}
+
 #[tokio::test(flavor = "local")]
 async fn it_looks_where_they_are_each_time_they_talk_in_live() {
     let world = World::hearing().await;

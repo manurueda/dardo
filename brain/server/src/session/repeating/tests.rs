@@ -168,8 +168,141 @@ async fn whoever_could_not_look_does_not_say_that_it_has_not_happened() {
     let changed = world.services.repeats.change(|all| all.change("r_1", &until, now()));
     changed.unwrap();
     pass(120).await;
-    let stopped = "Stopped, because it fails each time: See whether Ada has written";
-    assert_eq!(found(&world), [USED_UP, stopped]);
+    let over = "Time is up, and I could not check it: Ada has written";
+    assert_eq!(found(&world), [USED_UP, over]);
+}
+
+/// Nobody could look for a while. Then somebody did, and saw that it has not happened.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn whoever_has_looked_again_says_that_it_has_not_happened() {
+    let world = world();
+    on_the_plan(&world, &ScriptedModel::default());
+    let _shown = world.place.config.limits.follow();
+    used(&world, 100, 600.0);
+    world.services.decider.error.replace(Some(no_more()));
+    wish(&world, LOOK).unwrap();
+    pass(500).await;
+    assert_eq!(found(&world), [USED_UP]);
+    world.services.decider.error.take();
+    answers(&world, NOT_SHOWN);
+    pass(400).await;
+    let until = RepeatTo::Until(Some(RepeatUntil::At(now() + 30.0)));
+    let changed = world.services.repeats.change(|all| all.change("r_1", &until, now()));
+    changed.unwrap();
+    pass(60).await;
+    let over = "Time is up, and it has not happened: Ada has written";
+    assert_eq!(found(&world), [USED_UP, over]);
+}
+
+/// Ada may have written while the computer slept, or while the screen was locked.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn whoever_has_not_looked_for_long_does_not_say_it_either() {
+    let world = world();
+    answers(&world, NOT_SHOWN);
+    let until = RepeatUntil::At(now() + 3600.0);
+    wish(&world, LOOK).unwrap();
+    let changed = world
+        .services
+        .repeats
+        .change(|all| all.change("r_1", &RepeatTo::Until(Some(until)), now()));
+    changed.unwrap();
+    pass(100).await;
+    world.place.config.online.set(false);
+    pass(3600).await;
+    let over = "Time is up, and I could not check it: Ada has written";
+    assert_eq!(found(&world), [over]);
+}
+
+/// The plan has no more. Somebody types there for a moment, and then the chat is as it was: that picture is known, and no
+/// model is asked about it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_picture_that_is_known_says_nothing_of_the_plan() {
+    let can = json!({"capabilities": ["repeats", "ax.looks"]});
+    let world = World::new(can, ScriptedModel::new([""; 0]));
+    on_the_plan(&world, &ScriptedModel::default());
+    let _shown = world.place.config.limits.follow();
+    used(&world, 100, 4.0 * 3600.0);
+    world.app.alone.set(Some(100));
+    answers(&world, NOT_SHOWN);
+    wish(&world, &format!("{LOOK} in \"Messages\"")).unwrap();
+    pass(5).await;
+    world.services.decider.error.replace(Some(no_more()));
+    for _ in 0..5 {
+        world.app.alone.set(Some(200));
+        pass(301).await;
+        world.app.alone.set(Some(100));
+        pass(301).await;
+    }
+    assert_eq!(found(&world), [USED_UP], "they hear it once");
+}
+
+/// The service answers nobody since the first look, and Ada may have written.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn whoever_got_no_answer_does_not_say_that_it_has_not_happened() {
+    let world = world();
+    answers(&world, NOT_SHOWN);
+    wish(&world, LOOK).unwrap();
+    pass(5).await;
+    let nobody = DecideError::Unreachable("nobody is there".into());
+    world.services.decider.error.replace(Some(nobody));
+    another_screen(&world);
+    let until = RepeatTo::Until(Some(RepeatUntil::At(now() + 800.0)));
+    let changed = world.services.repeats.change(|all| all.change("r_1", &until, now()));
+    changed.unwrap();
+    pass(900).await;
+    let over = "Time is up, and I could not check it: Ada has written";
+    assert_eq!(found(&world), [over]);
+}
+
+/// It was refused, then it saw that it has not happened, and the time is up before its next turn.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_last_look_counts_and_not_a_refusal_before_it() {
+    let world = world();
+    on_the_plan(&world, &ScriptedModel::default());
+    let _shown = world.place.config.limits.follow();
+    used(&world, 100, 7200.0);
+    world.services.decider.error.replace(Some(no_more()));
+    wish(&world, LOOK).unwrap();
+    pass(290).await;
+    assert_eq!((found(&world), asked(&world)), (vec![USED_UP.to_owned()], 1));
+    world.services.decider.error.take();
+    answers(&world, NOT_SHOWN);
+    let until = RepeatTo::Until(Some(RepeatUntil::At(now() + 40.0)));
+    let changed = world.services.repeats.change(|all| all.change("r_1", &until, now()));
+    changed.unwrap();
+    pass(60).await;
+    let over = "Time is up, and it has not happened: Ada has written";
+    assert_eq!(found(&world), [USED_UP, over]);
+}
+
+/// The job, refused, and the look beside it in one answer. In the next one the same line again, as it was told.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_same_line_again_is_enough_beside_a_look() {
+    let (world, _) = World::planning(json!({"capabilities": ["repeats"]}), ["done \"Done.\""; 12]);
+    answers(&world, NOT_SHOWN);
+    let look = "every 600 look \"See how much of my plan is used\" until \"99 % of my plan is used\"";
+    let job = "every 600 do \"Write in Notes how much of my plan is used\" until \"99 % of my plan is used\"";
+    assert!(wish(&world, job).is_err());
+    wish(&world, look).unwrap();
+    pass(5).await;
+    let again = wish(&world, job);
+    assert!(again.is_ok(), "{again:?}");
+}
+
+/// "Write the same line again", and it writes both of its lines again.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn whoever_writes_the_look_and_the_job_again_gets_both() {
+    let (world, _) = World::planning(json!({"capabilities": ["repeats"]}), ["done \"Done.\""; 12]);
+    answers(&world, NOT_SHOWN);
+    let look = "every 60 look \"See whether there are tickets\" until \"There are tickets\"";
+    let job = "every 60 do \"Reload the page\" until \"There are tickets\"";
+    let mut last = Ok(String::new());
+    for _ in 0..3 {
+        wish(&world, look).unwrap();
+        last = wish(&world, job);
+        pass(5).await;
+    }
+    assert!(last.is_ok(), "{last:?}");
 }
 
 /// They see each job that fails.
@@ -194,6 +327,54 @@ async fn a_job_waits_until_the_plan_begins_anew() {
     pass(150).await;
     assert_eq!(world.orders().len(), 2, "there is more now");
     assert_eq!(told(&world).as_array().unwrap().len(), 1, "it goes on");
+}
+
+/// The model that does the job has a week of its own, and that is used up. The one that looks answers each minute.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn one_that_is_refused_does_not_try_each_time_that_another_model_answers() {
+    let no_more = |_| Reply::from(ModelError::new(Cause::Other, "You've hit your limit"));
+    let model = ScriptedModel::new((0..60).map(no_more));
+    let world = World::new(json!({"capabilities": ["repeats"]}), model.clone());
+    on_the_plan(&world, &model);
+    world.services.record.keep(true);
+    let _shown = world.place.config.limits.follow();
+    used(&world, 100, 6.0 * 86_400.0);
+    answers(&world, NOT_SHOWN);
+    wish(&world, "every 60 do \"Write in Notes how far the work is\"").unwrap();
+    wish(&world, LOOK).unwrap();
+    for _ in 0..60 {
+        pass(60).await;
+        another_screen(&world);
+    }
+    assert!(asked(&world) > 50, "{} looks", asked(&world));
+    assert_eq!(world.orders().len(), 5, "after 5, 10, 15 and 20 minutes more");
+    assert_eq!(found(&world), [USED_UP]);
+}
+
+/// The five hours are over, and 99.2 percent of the week are used, which is 100 for people: the model answers.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_job_waits_for_the_first_limit_and_not_for_the_last_one() {
+    let no_more = Reply::from(ModelError::new(Cause::Other, "You've hit your limit"));
+    let works = (0..20).map(|_| Reply::from("done \"It is new\""));
+    let model = ScriptedModel::new([no_more].into_iter().chain(works));
+    let world = World::new(json!({"capabilities": ["repeats"]}), model.clone());
+    on_the_plan(&world, &model);
+    world.services.record.keep(true);
+    let _shown = world.place.config.limits.follow();
+    let (evening, monday) = (now() + 3600.0, now() + 6.0 * 86_400.0);
+    let limit = |hours, until| Limit {
+        hours,
+        percent: 100,
+        until,
+    };
+    let all = vec![limit(5, evening), limit(168, monday)];
+    world.place.config.limits.say(Limits { at: now(), all });
+    wish(&world, "every 600 do \"Write in Notes how far the work is\"").unwrap();
+    pass(3500).await;
+    assert_eq!(world.orders().len(), 1);
+    pass(1900).await;
+    assert_eq!(world.orders().len(), 4);
+    assert_eq!(found(&world), [USED_UP]);
 }
 
 /// They have taken another account, anywhere on this computer. Somebody says so, or a model has answered them.
@@ -432,6 +613,20 @@ async fn once_it_is_so_it_does_what_they_wanted() {
     let said: Vec<String> = world.orders().into_iter().map(|one| one.said).collect();
     assert_eq!(said, ["Change the account"]);
     assert!(found(&world).is_empty());
+    assert_eq!(told(&world), json!([]));
+}
+
+/// They count on it, and may not be there to see how that ended.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn when_that_comes_to_nothing_they_hear_what_was_so() {
+    let model = ScriptedModel::new([Reply::from(ModelError::new(Cause::Other, "You've hit your limit"))]);
+    let world = World::new(json!({"capabilities": ["repeats"]}), model);
+    world.services.record.keep(true);
+    answers(&world, SHOWN);
+    wish(&world, &format!("{LOOK} then \"Answer her that I come at six\"")).unwrap();
+    pass(5).await;
+    assert_eq!(world.orders().len(), 1);
+    assert_eq!(found(&world), ["Ada has written"]);
     assert_eq!(told(&world), json!([]));
 }
 
@@ -688,6 +883,23 @@ async fn a_job_until_something_is_so_begins_when_the_model_says_it_twice() {
 }
 
 /// "Every 10 minutes write in Notes how much of my plan is used, and tell me once it is at 99 %": one time for both.
+/// The first line was wrong, and a look has taken its place. Minutes later the same mistake with something else.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_doubt_is_over_once_a_look_has_taken_its_place() {
+    let (world, _) = World::planning(json!({"capabilities": ["repeats"]}), ["done \"Done.\""; 12]);
+    answers(&world, NOT_SHOWN);
+    let first = wish(&world, "every 60 do \"Open the shop\" until \"There are tickets\"");
+    let look = "every 60 look \"See whether there are tickets\" until \"There are tickets\" then \"Open the shop\"";
+    let look = wish(&world, look);
+    pass(300).await;
+    let again = wish(
+        &world,
+        "every 60 do \"Write to Ada that there are tickets\" until \"There are tickets\"",
+    );
+    assert!(first.is_err() && look.is_ok());
+    assert!(again.is_err(), "it would do so at once: {again:?}");
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_look_leaves_the_job_that_they_wanted_beside_it() {
     let used = "until \"99 % of my plan is used\"";

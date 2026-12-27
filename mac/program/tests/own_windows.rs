@@ -187,7 +187,7 @@ mod own_windows {
         assert_eq!(
             world.owner(&switch).as_deref(),
             Some(BUNDLE),
-            "the brain asks before it changes"
+            "the brain asks before it changes. With another name, or none, a window of somebody else covers it"
         );
         let was = world.view.borrow().settings.record;
         assert_eq!(world.click(&switch, false).await, Err("stale_target".into()));

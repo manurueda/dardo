@@ -1093,6 +1093,8 @@ stop = "Διακοπή"
 in_vain = "Σταμάτησε, γιατί αποτυγχάνει κάθε φορά: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "Ο χρόνος τελείωσε και δεν συνέβη: {what}"
+# en: Time is up, and I could not check it: {what}
+could_not_check = "Ο χρόνος τελείωσε και δεν μπόρεσα να το ελέγξω: {what}"
 # en: Not to be seen on the screen: {what}
 not_there = "Δεν φαίνεται στην οθόνη: {what}"
 # en: It waited for your yes: {what}

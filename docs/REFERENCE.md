@@ -163,6 +163,9 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
 
 ### What Claude gets
 
+- With several displays, the pictures are of the one that your pointer is on. When Dardo brings up an app
+  or a window that lies on another one, or types in one there, they go there, and stay until you move the
+  pointer.
 - A picture of the screen can go to Claude as soon as you begin to talk, before your words are
   there, because Claude takes longer to read it than to read them. That is so after an order that
   was about the screen, while the screen keeps still. Mute the microphone, or turn Live off, and

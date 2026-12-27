@@ -1060,6 +1060,8 @@ stop = "중단"
 in_vain = "매번 실패해서 중단했어요: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "시간이 다 됐지만 그렇게 되지 않았어요: {what}"
+# en: Time is up, and I could not check it: {what}
+could_not_check = "시간이 다 됐지만 확인하지 못했어요: {what}"
 # en: Not to be seen on the screen: {what}
 not_there = "화면에 보이지 않아요: {what}"
 # en: It waited for your yes: {what}

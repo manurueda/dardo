@@ -4,7 +4,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
 use std::convert::Infallible;
 use std::rc::Rc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use dardo_hands::{Action, Done, Hands, Order, Refusal, Scope, Target, TookBack, unchanged};
 use dardo_kernel::job::{off_thread, unless};
@@ -23,6 +23,10 @@ use super::screen::Screen;
 use super::told::{Showing, Told};
 use super::wanted::{Wanted, What, copied, mode_of};
 use crate::show::now;
+
+/// So often it looks after a line whether something came up on another display, and so long before each look.
+const LOOKS: usize = 5;
+const LOOKS_EVERY: Duration = Duration::from_millis(400);
 
 pub struct Worker {
     /// Where it works now.
@@ -47,6 +51,8 @@ pub struct Worker {
     stopped: Notify,
     /// A line has run, and none waits.
     pub through: Notify,
+    /// A line has run in front of the user.
+    acted: Notify,
     /// The last line that has run.
     last: RefCell<Option<String>>,
 }
@@ -77,6 +83,7 @@ impl Worker {
             news: Notify::new(),
             stopped: Notify::new(),
             through: Notify::new(),
+            acted: Notify::new(),
             last: RefCell::default(),
         }
     }
@@ -160,10 +167,24 @@ impl Worker {
         let told = wanted.as_ref().ok().map(|wanted| (&wanted.line, wanted.mode));
         let told = told.filter(|(line, _)| line.typed().is_none());
         let told = told.map(|(line, mode)| (line.clone(), mode));
+        let is_in_front = wanted.as_ref().is_ok_and(|wanted| wanted.mode == Mode::Drive);
+        let acts = wanted.as_ref().is_ok_and(Wanted::acts_in_front) && self.only_app.is_none();
+        let uses_it = wanted.as_ref().is_ok_and(Wanted::uses_the_front);
+        if acts {
+            self.screen.remembers_front().await;
+        }
         let done = match wanted {
             Ok(wanted) => self.carry_out(wanted).await,
             Err(refusal) => Err(refusal),
         };
+        if is_in_front {
+            // Before the brain hears of the line: a picture of the display before would say that nothing came of it. An app can
+            // take longer to come up than the line that opens it waits, so every line looks, and one that only waits, too.
+            self.goes_along(uses_it && done.is_ok()).await;
+        }
+        if acts {
+            self.acted.notify_one();
+        }
         self.ends(line, done.as_ref().map(seen));
         if let Some((command, mode)) = told.filter(|_| done.is_ok()) {
             if let Some(picture) = self.copied(&command, line).filter(|_| mode != Mode::DryRun) {
@@ -182,6 +203,28 @@ impl Worker {
         }
         let untouched = line.untouched == Some(true);
         self.hands.take_back(lines.to_vec(), untouched, mode).await
+    }
+
+    /// The pictures go to the display with what a line has brought to the front. `uses_it`: or has used there.
+    async fn goes_along(&self, uses_it: bool) {
+        if self.only_app.is_some() {
+            return;
+        }
+        if let Some(display) = self.screen.elsewhere(uses_it).await {
+            self.screen.display.set(Some(display));
+            self.tell(Told::LooksAt(display));
+        }
+    }
+
+    /// A window can come up a moment after the line that opens it.
+    pub async fn follow_front(&self) -> Infallible {
+        loop {
+            self.acted.notified().await;
+            for _ in 0..LOOKS {
+                sleep(LOOKS_EVERY).await;
+                self.goes_along(false).await;
+            }
+        }
     }
 
     /// The picture of the screen that the line has put into the clipboard.

@@ -1060,6 +1060,8 @@ stop = "หยุด"
 in_vain = "หยุดแล้ว เพราะไม่สำเร็จทุกครั้ง: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "หมดเวลาแล้ว แต่ยังไม่เกิดขึ้น: {what}"
+# en: Time is up, and I could not check it: {what}
+could_not_check = "หมดเวลาแล้ว และตรวจสอบไม่ได้: {what}"
 # en: Not to be seen on the screen: {what}
 not_there = "มองไม่เห็นบนหน้าจอ: {what}"
 # en: It waited for your yes: {what}

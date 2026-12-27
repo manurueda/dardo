@@ -25,13 +25,11 @@ impl App {
         let picture = self.open.as_ref().and_then(|open| open.session.last_picture());
         let picture = picture.or(self.pictured);
         let desk = self.ports.mac.desk();
+        let screens = desk.displays();
         let screen = match picture {
-            Some(picture) => desk
-                .displays()
-                .into_iter()
-                .find(|display| display.id == picture.display),
+            Some(picture) => screens.iter().copied().find(|display| display.id == picture.display),
             None => desk.display_at(desk.pointer()),
         };
-        sizes(screen, picture)
+        sizes(screen, screens.len(), picture)
     }
 }

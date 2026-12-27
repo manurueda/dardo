@@ -1095,6 +1095,8 @@ stop = "Ferma"
 in_vain = "Fermato, perché ogni volta non riesce: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "Il tempo è scaduto e non è successo: {what}"
+# en: Time is up, and I could not check it: {what}
+could_not_check = "Il tempo è scaduto e non ho potuto controllare: {what}"
 # en: Not to be seen on the screen: {what}
 not_there = "Sullo schermo non si vede: {what}"
 # en: It waited for your yes: {what}

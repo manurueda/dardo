@@ -1060,6 +1060,8 @@ stop = "停止"
 in_vain = "毎回失敗するので停止しました：{what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "時間になりましたが、起こりませんでした：{what}"
+# en: Time is up, and I could not check it: {what}
+could_not_check = "時間になりましたが、確認できませんでした：{what}"
 # en: Not to be seen on the screen: {what}
 not_there = "画面に見えません：{what}"
 # en: It waited for your yes: {what}

@@ -1095,6 +1095,8 @@ stop = "עצירה"
 in_vain = "הופסק, כי זה נכשל בכל פעם: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "הזמן נגמר וזה לא קרה: {what}"
+# en: Time is up, and I could not check it: {what}
+could_not_check = "הזמן נגמר ולא הצלחתי לבדוק: {what}"
 # en: Not to be seen on the screen: {what}
 not_there = "לא רואים את זה על המסך: {what}"
 # en: It waited for your yes: {what}

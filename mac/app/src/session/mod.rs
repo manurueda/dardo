@@ -37,7 +37,7 @@ use dardo_protocol::brain::{
 use dardo_protocol::media::{self, MediaKind};
 use dardo_protocol::{AxPlace, AxQuery, BrainEvent, Label, Mode, TaskUpdated, ev};
 use dardo_system::{Attribute, Desk, Handle, Mapping, Rect, Unanswered};
-use futures_util::future::{LocalBoxFuture, join3, join5};
+use futures_util::future::{LocalBoxFuture, join4, join5};
 use serde_json::Value;
 use tokio::sync::Notify;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
@@ -161,7 +161,12 @@ impl Session {
             self.report(),
             self.worker.work(),
         );
-        let beside = join3(beside, self.follow_looks(), self.follow_app_questions());
+        let beside = join4(
+            beside,
+            self.follow_looks(),
+            self.follow_app_questions(),
+            self.worker.follow_front(),
+        );
         let mut all = pin!(unless(self.follow_brain(heard), beside));
         // Whatever happened, the user can interrupt it from now on.
         poll_fn(|cx| {
@@ -236,6 +241,7 @@ impl Session {
                     self.screen.shared.set(Some(process));
                     continue;
                 }
+                Seen::Shot(shot) if self.screen.is_from_before(&shot) => continue,
                 Seen::Shot(shot) => {
                     if self.screen.hides.take().is_some() {
                         // The brain believes no picture that comes before.
@@ -611,6 +617,7 @@ impl Session {
             *at_work = is_active.then(|| task.task_id.clone());
             self.is_through();
             if is_active {
+                self.they_ask();
                 self.begin_afresh();
             }
         }
@@ -636,6 +643,16 @@ impl Session {
     fn is_through(&self) {
         self.devices.hands.forget();
         self.moves();
+    }
+
+    /// What comes to the front from now on was brought there by them, until a line does something.
+    pub fn they_ask(&self) {
+        self.screen.they_ask();
+    }
+
+    /// The eyes go there now. `None`: to the windows of an app, wherever they are.
+    pub fn is_shown(&self, display: Option<u32>) {
+        self.screen.display.set(display);
     }
 
     /// `None`: the brain has got none yet.

@@ -1077,6 +1077,8 @@ stop = "અટકાવો"
 in_vain = "અટકાવ્યું, કારણ કે દર વખતે નિષ્ફળ જાય છે: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "સમય પૂરો થયો અને એવું થયું નહીં: {what}"
+# en: Time is up, and I could not check it: {what}
+could_not_check = "સમય પૂરો થયો, પણ તે ચકાસી શકાયું નહીં: {what}"
 # en: Not to be seen on the screen: {what}
 not_there = "આ સ્ક્રીન પર દેખાતું નથી: {what}"
 # en: It waited for your yes: {what}

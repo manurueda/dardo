@@ -1092,6 +1092,8 @@ stop = "Zastaviť"
 in_vain = "Zastavené, lebo sa to zakaždým nepodarí: {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "Čas vypršal a nestalo sa to: {what}"
+# en: Time is up, and I could not check it: {what}
+could_not_check = "Čas vypršal a nedalo sa to overiť: {what}"
 # en: Not to be seen on the screen: {what}
 not_there = "Na obrazovke to nie je vidieť: {what}"
 # en: It waited for your yes: {what}
