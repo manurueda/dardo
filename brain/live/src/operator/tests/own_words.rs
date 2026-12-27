@@ -1,6 +1,6 @@
 //! What comes from the list in the user's own words: all of an order, or all that they said about one thing.
 
-use dardo_list::{Part, Step};
+use dardo_list::{Part, Step, Which};
 
 use super::*;
 
@@ -115,6 +115,34 @@ async fn what_they_said_of_one_thing_is_a_question_of_its_own() {
         let prompt = stage.model.prompt(question);
         assert!(prompt.ends_with(&format!(" (ok)\n\n{told}\n\n{KNOWN}")), "{prompt}");
     }
+}
+
+/// They pressed the cross beside the map, and the same sentence asks for the text.
+#[tokio::test(start_paused = true)]
+async fn of_what_they_took_back_without_a_word_it_hears_behind_the_words() {
+    const WORDS: &str = "Open the map and tell Ana that I come.";
+    let mut stage = Stage::new(["press cmd+1\nDONE", "press cmd+n\nDONE"]);
+    let keeper = stage.keeper.clone();
+    let play = async {
+        keeper.says("Open the mail.", [now(1, "open the mail")]);
+        a_while().await;
+        let lines = [
+            at_the_end(2, "open the map"),
+            Line::Text(3, "Ana".into()),
+            Line::Add(3, Part::Words("I come.".into())),
+            Line::Ready(4, Step::Send(3)),
+        ];
+        keeper.says(WORDS, lines);
+        keeper.changes(|list| list.takes_back(Which::This(2)));
+        keeper.finishes();
+        a_while().await;
+    };
+    stage.works(play).await;
+    let all = "They have finished. All that they said is yours now: do what of it is not done yet.";
+    let gone = "\"open the map\" is not wanted any more.";
+    let told = format!(" (ok)\n\n[the user said] {WORDS}\n\n[Dardo note] {all}\n\n[Dardo note] {gone}\n\n{KNOWN}");
+    let prompt = stage.model.prompt(1);
+    assert!(prompt.ends_with(&told), "{prompt}");
 }
 
 /// Without a list it would not wait for one either.

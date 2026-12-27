@@ -86,6 +86,35 @@ fn whoever_writes_a_text_does_all_that_they_said_with_it() {
     assert_eq!(list.get(given[0].id).unwrap().also, [3, 4, 5]);
 }
 
+/// They pressed the cross beside it in the app, so no sentence says so.
+#[test]
+fn whoever_reads_the_words_for_what_they_took_back_is_told() {
+    let mut list = at_work();
+    says(&mut list, "Tell Ana and Theo that I come, and play some jazz.");
+    let lines = [
+        Line::Text(2, "Ana".into()),
+        Line::Add(2, Part::Words("I come.".into())),
+        Line::Ready(3, Step::Send(2)),
+        Line::Text(4, "Theo".into()),
+        Line::Add(4, Part::Words("I come.".into())),
+        Line::Ready(5, Step::Send(4)),
+        Line::Ready(6, step("play some jazz")),
+    ];
+    answers(&mut list, lines);
+    let ana = list.get(2).unwrap().what.clone();
+    list.takes_back(Which::This(2));
+    list.takes_back(Which::This(6));
+    list.ends(1, done());
+    list.finishes();
+    let given = next(&mut list, FIRST);
+    assert!(
+        matches!(&given[0].what, What::Whole(words) if words.starts_with("Tell Ana and Theo")),
+        "{given:?}"
+    );
+    // Nobody would know which text "send it" is about.
+    assert_eq!(given[0].not_wanted, [ana, What::Do("play some jazz".into())]);
+}
+
 #[test]
 fn what_a_hand_has_the_director_hears_and_has_not_to_answer() {
     let mut list = at_work();

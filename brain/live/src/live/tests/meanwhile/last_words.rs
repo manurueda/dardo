@@ -106,13 +106,12 @@ impl Waits {
     }
 
     /// They have talked for two seconds, and it waits. Whoever reads those `words` whole lets it go, unless they are a
-    /// no. Nobody answers when they are asked `then`.
-    async fn while_they_say(self, words: Option<&str>, reads_for: u64, then: Then) -> WithAList {
+    /// no. `is_asked`: then the model hears of them.
+    async fn while_they_say(self, words: Option<&str>, reads_for: u64, is_asked: bool) -> WithAList {
         let (said, mut replies, line) = self.before();
         let is_no = words == Some(NO);
         let undoes = is_no.then(|| Line::Undo(if line.is_some() { 10 } else { 1 }));
-        let is_asked_anew = matches!(self, Waits::FirstLine) || then == Then::Goes;
-        replies.extend((is_asked_anew && !is_no).then(|| "press enter\nDONE Sent.".into()));
+        replies.extend(is_asked.then(|| "press enter\nDONE Sent.".into()));
         replies.push("DONE".into());
         let ear = ScriptedRecognizer::new(ok(&said));
         let last = words.map(str::to_owned).ok_or(SpeechError::Status(500));
@@ -156,9 +155,12 @@ async fn what_nobody_can_take_back_goes_out_unasked_only_after_words_that_were_h
     let mut wrong = vec![];
     for waits in [Waits::Line, Waits::FirstLine, Waits::OnTheList, Waits::NotBegun] {
         for (when, words, reads_for, silent, ends, then) in ALL {
+            // Half a sentence behind the first line is one question with it.
+            let is_one = matches!(waits, Waits::FirstLine) && words == Some(HALF) && silent > 200;
+            let is_asked = is_one || then == Then::Goes;
             let mut story = ((0, 0), true, vec![]);
             plays(async {
-                let call = waits.while_they_say(words, reads_for, then).await;
+                let call = waits.while_they_say(words, reads_for, is_asked).await;
                 call.hear(quiet(silent)).await;
                 let mut is_over = true;
                 match ends {

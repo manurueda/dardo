@@ -119,14 +119,15 @@ pub async fn a_session(
     record.take()
 }
 
-/// What happened, in the order in which it came. Only what Claude is asked with a picture stands behind all else of its
-/// moment: somebody compares the picture on another thread until then, and nobody knows who is quicker.
+/// What happened, in the order in which it came. Only what Claude is asked with a picture, once it has seen another one,
+/// stands behind all else of its moment: somebody compares the two on another thread until then, and nobody knows who is
+/// quicker.
 #[derive(Clone, Default)]
 struct Record(Rc<RefCell<Vec<Happened>>>);
 
 struct Happened {
     at: Instant,
-    has_a_picture: bool,
+    is_behind: bool,
     what: String,
 }
 
@@ -135,13 +136,9 @@ impl Record {
         self.happens(what, false);
     }
 
-    fn happens(&self, what: String, has_a_picture: bool) {
+    fn happens(&self, what: String, is_behind: bool) {
         let at = Instant::now();
-        self.0.borrow_mut().push(Happened {
-            at,
-            has_a_picture,
-            what,
-        });
+        self.0.borrow_mut().push(Happened { at, is_behind, what });
     }
 
     fn len(&self) -> usize {
@@ -150,7 +147,7 @@ impl Record {
 
     fn take(&self) -> Vec<String> {
         let mut all = self.0.take();
-        all.sort_by_key(|it| (it.at, it.has_a_picture));
+        all.sort_by_key(|it| (it.at, it.is_behind));
         all.into_iter().map(|it| it.what).collect()
     }
 }
@@ -222,7 +219,7 @@ impl Conversation for Claude {
     ) -> LocalBoxStream<'a, Result<String, ModelError>> {
         let (who, many) = (self.who.name(), images.len());
         let asked = format!("asks Claude for {who}, with {many} pictures:\n{text}");
-        self.record.happens(asked, many > 0);
+        self.record.happens(asked, many > 0 && !self.is_new);
         self.now = ScriptedModel::new([(self.answers)(self.who, text)]);
         self.is_new = false;
         self.now.ask(text, images, timing)

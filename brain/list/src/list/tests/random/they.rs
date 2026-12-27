@@ -240,14 +240,20 @@ impl Life {
             }
         }
         self.are_other_ones(&events);
-        let spoken_of: Vec<Id> = events.iter().filter_map(speaks_of).collect();
-        if is_undo {
-            self.nobody_wants(&events);
-            self.taken_back.extend(spoken_of);
-        } else {
-            self.unwanted.retain(|id| !spoken_of.contains(id));
-            self.taken_back.retain(|id| !spoken_of.contains(id));
-        }
+        // A "no" is also for whoever does something as they said it, and that one goes on with it.
+        let from = |entries: &[Entry], id: Id| {
+            entries
+                .iter()
+                .find(|entry| entry.id == id)
+                .map(|entry| entry.from.clone())
+        };
+        let hears_more = |id: &Id| from(&before, *id) != from(self.list.entries(), *id);
+        let spoken_of = events.iter().filter_map(speaks_of);
+        let (gone, wanted): (Vec<Id>, Vec<Id>) = spoken_of.partition(|id| is_undo && !hears_more(id));
+        self.unwanted.retain(|id| !wanted.contains(id));
+        self.taken_back.retain(|id| !wanted.contains(id));
+        self.unwanted.extend(&gone);
+        self.taken_back.extend(gone);
         Ok(())
     }
 
