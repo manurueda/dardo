@@ -1,5 +1,7 @@
 //! A line says how much of what it changes is kept, and a command puts back what lines did.
 
+use std::path::Path;
+
 use dardo_hands::Opening;
 
 use super::*;
@@ -62,8 +64,8 @@ impl World {
         self.workspace.then(move || desk.bring_forward(app));
     }
 
-    /// It runs behind the editor, with a window beside it.
-    fn has(&self, pid: i32, name: &str) {
+    /// It runs behind the editor, with a window beside it. `path`: where it lies.
+    fn has(&self, pid: i32, name: &str, path: &Path) {
         let area = Rect::new(200.0, 0.0, 200.0, 200.0);
         let window = FakeElement::new("AXWindow").of(pid).titled("Ana").placed(area);
         let app = FakeElement::new("AXApplication")
@@ -72,19 +74,20 @@ impl World {
         self.desk
             .describe(pid, app.with("AXMainWindow", Attribute::Element(window)));
         self.desk.open_window(2, pid, area);
-        self.workspace.knows(
-            &name.to_lowercase(),
-            Place::App(format!("/Applications/{name}.app").into()),
-        );
+        self.workspace.knows(&name.to_lowercase(), Place::App(path.into()));
         self.workspace.opens_in(pid, name);
         self.brings(pid);
     }
 
-    /// The editor was in front before it.
+    /// The editor was in front before it. Whatever nobody can look into may be a script, so it lies on the disk.
     async fn opens_plans(&mut self) {
+        let disk = tempfile::tempdir().unwrap();
+        let plans = disk.path().join("Plans.app");
+        std::fs::create_dir_all(plans.join("Contents")).unwrap();
         self.desk.open_app(PLANS, "Plans", "org.example.plans");
+        self.desk.lies_at(PLANS, &plans);
         self.desk.bring_forward(EDITOR);
-        self.has(PLANS, "Plans");
+        self.has(PLANS, "Plans", &plans);
         self.lines(json!([{"cmd_id": "c_1", "line": "open \"Plans\"", "keeps": "everything"}]));
         let done = json!({"cmd_id": "c_1", "ok": true, "observed": {"opened_app": "Plans"}});
         assert_eq!(self.answer().await, done);
@@ -319,7 +322,7 @@ async fn a_line_that_neither_keeps_nor_undoes_anything_is_as_before() {
         ),
         (
             "open \"Chat\"",
-            |world| world.has(CHAT, "Chat"),
+            |world| world.has(CHAT, "Chat", Path::new("/Applications/Chat.app")),
             Came {
                 opened: vec![(Opening::Place(Place::App("/Applications/Chat.app".into())), true)],
                 ..came(
