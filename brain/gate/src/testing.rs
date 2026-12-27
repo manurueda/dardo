@@ -32,5 +32,6 @@ pub fn seen<'a>(on: &'a [Arc<Element>], held: &'a Held) -> Seen<'a> {
         app: None,
         held,
         before: &[],
+        said: "",
     }
 }

@@ -10,7 +10,7 @@ use dardo_text::text::{is_format_char, lower};
 use regex::Regex;
 
 use crate::linear::{AFTER, BEFORE, IGNORE_CASE, any_word, begins_with, compile};
-use crate::words::{is_for_a_message, sensitive, who_reads};
+use crate::words::{as_read, has, is_for_a_message, sensitive, who_reads};
 
 /// Of a password field: the name of the Mac, on every system.
 pub const PASSWORD_ROLE: &str = "AXSecureTextField";
@@ -192,14 +192,14 @@ static EDITOR_AREA: LazyLock<Regex> = LazyLock::new(|| begins_with("source edito
 /// A chat or prompt box, where Return sends, or a terminal, where it runs the
 /// line.
 static CHAT_OR_TERMINAL: LazyLock<Regex> = LazyLock::new(|| {
-    let chat =
-        "chat|i?message|reply|comment|ask|prompt|agent|composer|copilot|assistant|send|question|post|write|input";
-    let others = "mensaje|mensagem|nachricht|escrib|respond|respuesta|pregunta";
     compile(
-        &format!("{BEFORE}(?:{chat}|{others}|(?:{TERMINALS}){AFTER})"),
+        &format!("{BEFORE}(?:{CHAT}|{CHAT_ELSEWHERE}|(?:{TERMINALS}){AFTER})"),
         IGNORE_CASE,
     )
 });
+const CHAT: &str =
+    "chat|i?message|reply|comment|ask|prompt|agent|composer|copilot|assistant|send|question|post|write|input";
+const CHAT_ELSEWHERE: &str = r"mensaje|mensagem|nachricht|escrib\w*|respond\w*|respuesta|pregunta";
 const TERMINALS: &str = "terminal|console|shell|bash|zsh|fish|powershell|pwsh|cmd|ssh|tty";
 /// Where a page asks for the code that it has sent: "Verification code", "Digit
 /// 1 of 6". Not a "Security code", which is a card's, nor a zip or promo code.
@@ -428,6 +428,23 @@ pub(crate) fn reads_like_a_chat(element: &Element) -> bool {
     // "terminal_output" is a terminal.
     let sends = |text: &str| CHAT_OR_TERMINAL.is_match(&text.replace('_', " "));
     element.names().into_iter().chain(around).any(sends)
+}
+
+/// One of its own names has the whole word for a chat or a prompt in it: "Search posts" and "Postcode" do not. What is
+/// around it does not count, since the subject of a mail stands in a window called "New Message".
+pub(crate) fn is_called_a_chat(element: &Element) -> bool {
+    static NAMES: LazyLock<Regex> = LazyLock::new(|| {
+        // A message in the other languages that Dardo hears, without accents. The last ones have no spaces.
+        let (whole, anywhere) = (
+            "messaggio|bericht|wiadomosc|μηνυμα|رسالة|tin nhan",
+            "メッセージ|메시지|消息|訊息",
+        );
+        compile(
+            &format!("{BEFORE}(?:{CHAT}|{CHAT_ELSEWHERE}|{whole}){AFTER}|{anywhere}"),
+            IGNORE_CASE,
+        )
+    });
+    element.names().into_iter().any(|name| has(&NAMES, &as_read(name)))
 }
 
 #[cfg(test)]

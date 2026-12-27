@@ -4,16 +4,17 @@
 use std::sync::Arc;
 
 use dardo_lines::Element;
-use dardo_lines::apps::{is_browser, is_terminal, is_terminal_by_name};
-use dardo_lines::keys::{Key, is_media, unside};
+use dardo_lines::apps::{is_terminal, is_terminal_by_name};
+use dardo_lines::keys::{Key, unside};
 use dardo_text::text::{lower, strip};
 
 use super::{Seen, Way};
+use crate::fields::is_text_input;
 
 /// By their whole ids, in small letters. That of a page which somebody has installed begins like that of its browser
 /// ("com.google.chrome.app.…"), and such a page has keys of its own.
 #[rustfmt::skip]
-const BROWSERS: &[&str] = &[
+pub(super) const BROWSERS: &[&str] = &[
     "com.apple.safari", "com.apple.safaritechnologypreview", "com.google.chrome", "com.google.chrome.beta",
     "com.google.chrome.canary", "org.chromium.chromium", "org.mozilla.firefox", "org.mozilla.firefoxdeveloperedition",
     "com.microsoft.edgemac", "com.brave.browser", "company.thebrowser.browser", "company.thebrowser.dia",
@@ -27,16 +28,24 @@ const WITHOUT_TABS: [&str; 4] = ["org.alacritty", "alacritty", "co.zeit.hyper", 
 
 const FINDER: &str = "com.apple.finder";
 
-/// Where Cmd+N opens a window, a note, a mail or a message with nothing in it. In a calendar and in an address book it
-/// makes an entry, and others see that at once.
+/// Where Cmd+N opens a window, a note, a table, a mail or a message with nothing in it. In a calendar and in an address
+/// book it makes an entry, and others see that at once.
 #[rustfmt::skip]
 const OPENS_AN_EMPTY_ONE: &[&str] = &[
     FINDER, "com.apple.mail", "com.apple.notes", "com.apple.textedit", "com.apple.iwork.pages", "com.microsoft.word",
-    "com.apple.mobilesms", "com.microsoft.outlook", "com.tinyspeck.slackmacgap",
+    "com.apple.iwork.numbers", "com.microsoft.excel", "com.apple.mobilesms", "com.microsoft.outlook",
+    "com.tinyspeck.slackmacgap",
 ];
 
-/// Where Page Down shows the next slide, to everybody who watches.
-const SHOWS_SLIDES: &[&str] = &["com.apple.iwork.keynote", "com.microsoft.powerpoint"];
+/// Of the keys for the computer those after which nobody hears more than before. They still talk, so the microphone would
+/// hear a song as well: its words get into what they ask for, and as long as it sings nobody hears that they have finished.
+/// Nobody tells this rule whether something plays or whether the sound is off already, so Play and Mute can do the opposite
+/// of what they are pressed for.
+const MAKES_NO_SOUND: [&str; 3] = ["volumedown", "brightnessup", "brightnessdown"];
+
+/// So many steps of one of these for one order. Sixteen are all the way, and then they hear nothing any more, or see
+/// nothing.
+const STEPS: usize = 3;
 
 /// Who gets the keys.
 #[derive(PartialEq)]
@@ -64,13 +73,10 @@ impl App {
         })
     }
 
-    /// Of the one in front, when nobody knows what in it has the keys. These two hear theirs before anything in them does.
+    /// Of the one in front, when nobody knows what in it has the keys. A terminal hears its own before anything in it does.
+    /// In a browser it can be a text of a page.
     fn by_name(name: &str) -> Option<App> {
-        match () {
-            () if is_browser(name) => Some(App::Browser),
-            () if is_terminal_by_name(name) => Some(App::terminal(&lower(strip(name)))),
-            () => None,
-        }
+        is_terminal_by_name(name).then(|| App::terminal(&lower(strip(name))))
     }
 
     /// `called`: its id or its name, in small letters.
@@ -90,15 +96,18 @@ impl App {
 }
 
 /// `None`: it waits. Many keys are not here for a reason: Return sends, Space presses what has the keys, Escape throws a
-/// draft away, an arrow turns up a number, Cmd+K clears a terminal, and Cmd+L does so in Apple's and makes a copy among
-/// files.
+/// draft away, an arrow turns up a number, Cmd+K clears a terminal. Cmd+L, the keys for the next tab and those for a page up
+/// or down go to the page or the program in a terminal first, and some do something else with them. `open`, `tab` and
+/// `scroll` do the same.
 pub(super) fn way(pressed: &[Key], seen: &Seen) -> Option<Way> {
-    // It goes to the computer, whatever has the keys. "volumeup+volumeup" is two steps.
+    // It goes to the computer, whatever has the keys. "volumedown+volumedown" is two steps.
     if let [key, more @ ..] = pressed
-        && is_media(key)
+        && MAKES_NO_SOUND.contains(key)
         && more.iter().all(|other| other == key)
     {
-        return Some(Way::Plays);
+        let steps = |keys: &[Key]| keys.iter().filter(|other| *other == key).count();
+        let before: usize = seen.before.iter().map(|ran| steps(ran.cmd.keys())).sum();
+        return (before + pressed.len() <= STEPS).then_some(Way::Plays);
     }
     // A question and a menu take the keys for themselves.
     let takes_them = |on: &Arc<Element>| {
@@ -108,21 +117,17 @@ pub(super) fn way(pressed: &[Key], seen: &Seen) -> Option<Way> {
         return None;
     }
     let app = App::of(seen)?;
-    let is_a_page = |on: &Arc<Element>| matches!(on.role.as_str(), "AXWebArea" | "AXScrollArea");
-    let moves_a_page = || {
-        let is_there = !seen.on.is_empty() && seen.on.iter().all(is_a_page);
-        is_there && !matches!(app, App::Terminal { .. }) && !app.is_one_of(SHOWS_SLIDES)
-    };
+    // A field of a page can keep what is in it as soon as it is left, half a word as well.
+    let is_a_text = |on: &Arc<Element>| is_text_input(on) || on.takes_text == Some(true);
+    if app == App::Browser && seen.on.iter().any(is_a_text) {
+        return None;
+    }
     let mut down: Vec<&str> = pressed.iter().map(|key| unside(key)).collect();
     down.sort_unstable();
     match down[..] {
         ["1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9", "cmd"] if app.has_tabs() => Some(Way::GoesTo),
-        ["control", "tab"] | ["control", "shift", "tab"] if app.has_tabs() => Some(Way::GoesTo),
-        ["[" | "]", "cmd", "shift"] if app.has_tabs() => Some(Way::GoesTo),
-        ["cmd", "l"] if app == App::Browser => Some(Way::GoesTo),
         ["cmd", "t"] if app.has_tabs() || app.is_one_of(&[FINDER]) => Some(Way::Opens),
         ["cmd", "n"] if app.is_one_of(OPENS_AN_EMPTY_ONE) || !matches!(app, App::Other(_)) => Some(Way::Opens),
-        ["pagedown"] | ["pageup"] if moves_a_page() => Some(Way::Scrolls),
         _ => None,
     }
 }
@@ -132,25 +137,16 @@ mod tests {
     use dardo_lines::keys::combo;
 
     use super::*;
+    use crate::early::Ran;
     use crate::keys::Held;
-    use crate::testing::{element, seen};
+    use crate::testing::{element, line, seen};
 
     const CHROME: &str = "com.google.Chrome";
     const TERMINAL: &str = "com.apple.Terminal";
     /// Of a page that was installed as an app.
     const INSTALLED: &str = "com.google.Chrome.app.board";
-    /// Every row of the table but the one for sound and music, in a browser.
-    const KNOWN: [&str; 9] = [
-        "cmd+1",
-        "control+tab",
-        "control+shift+tab",
-        "cmd+shift+[",
-        "cmd+shift+]",
-        "cmd+l",
-        "cmd+t",
-        "cmd+n",
-        "pagedown",
-    ];
+    /// Every row of the table but the one for the computer itself, in a browser.
+    const KNOWN: [&str; 3] = ["cmd+1", "cmd+t", "cmd+n"];
 
     fn page(app: &str) -> Element {
         Element {
@@ -178,46 +174,58 @@ mod tests {
     }
 
     #[test]
-    fn a_key_for_the_sound_or_the_music_works_everywhere() {
+    fn a_key_for_the_computer_works_everywhere_when_nobody_hears_more_after_it() {
         let question = Element {
             dialog: "Delete the note?".into(),
             ..page("com.apple.Notes")
         };
-        for keys in [
-            "volumeup",
-            "volumedown",
-            "mute",
-            "brightnessup",
-            "brightnessdown",
-            "playpause",
-            "nexttrack",
-            "previoustrack",
-            "volumeup+volumeup",
-        ] {
+        for keys in ["volumedown", "brightnessup", "brightnessdown", "volumedown+volumedown"] {
             assert_eq!(on(keys, std::slice::from_ref(&question)), Some(Way::Plays), "{keys}");
             assert_eq!(in_front(keys, None), Some(Way::Plays), "{keys}");
         }
         for keys in [
-            "cmd+volumeup",
-            "shift+option+volumeup",
-            "playpause+nexttrack",
-            "volumeup+a",
+            "volumeup",
+            "mute",
+            "playpause",
+            "nexttrack",
+            "previoustrack",
+            "volumeup+volumeup",
+            "volumedown+volumeup",
+            "cmd+volumedown",
+            "shift+option+volumedown",
+            "brightnessup+brightnessdown",
+            "volumedown+a",
         ] {
             assert_eq!(on(keys, &[page(CHROME)]), None, "{keys}");
+            assert_eq!(in_front(keys, None), None, "{keys}");
         }
     }
 
     #[test]
+    fn it_goes_three_steps_for_one_order_and_no_more() {
+        let held = Held::default();
+        let after = |before: &[&str], keys: &str| {
+            let ran = |text: &&str| Ran {
+                cmd: line(text),
+                on: vec![],
+            };
+            let before: Vec<Ran> = before.iter().map(ran).collect();
+            let seen = Seen {
+                before: &before,
+                ..seen(&[], &held)
+            };
+            way(&combo(keys, false).unwrap(), &seen).is_some()
+        };
+        let (one, two) = ("press volumedown", "press volumedown+volumedown");
+        assert!(after(&[one, one], "volumedown") && after(&[two], "volumedown"));
+        assert!(!after(&[one, one, one], "volumedown") && !after(&[one, one], "volumedown+volumedown"));
+        assert!(!after(&[], "volumedown+volumedown+volumedown+volumedown"));
+        // Each key has its own.
+        assert!(after(&[one, "open \"Notes\"", two], "brightnessdown"));
+    }
+
+    #[test]
     fn a_key_is_known_in_the_apps_of_its_row_and_in_no_other() {
-        let tabs = [
-            "cmd+1",
-            "9+cmd",
-            "rightcmd+5",
-            "control+tab",
-            "rightcontrol+shift+tab",
-            "cmd+shift+[",
-            "shift+rightcmd+]",
-        ];
         let empty = [
             CHROME,
             TERMINAL,
@@ -228,24 +236,20 @@ mod tests {
             "com.apple.Notes",
             "com.apple.TextEdit",
             "com.apple.iWork.Pages",
+            "com.apple.iWork.Numbers",
             "com.microsoft.Word",
+            "com.microsoft.Excel",
             "com.apple.MobileSMS",
             "com.microsoft.Outlook",
             "com.tinyspeck.slackmacgap",
         ];
         type Row<'a> = (&'a [&'a str], Way, &'a [&'a str], &'a [&'a str]);
-        let rows: [Row; 4] = [
+        let rows: [Row; 3] = [
             (
-                &tabs,
+                &["cmd+1", "9+cmd", "rightcmd+5"],
                 Way::GoesTo,
                 &[CHROME, "com.apple.Safari", TERMINAL, "com.mitchellh.ghostty"],
                 &["org.alacritty", "co.zeit.hyper", "com.apple.finder", INSTALLED, ""],
-            ),
-            (
-                &["cmd+l", "l+rightcmd"],
-                Way::GoesTo,
-                &[CHROME, "org.mozilla.firefox"],
-                &[TERMINAL, "com.apple.finder", "com.apple.Music", INSTALLED, ""],
             ),
             (
                 &["cmd+t"],
@@ -277,7 +281,7 @@ mod tests {
             }
         }
         for browser in BROWSERS {
-            assert_eq!(on("cmd+l", &[page(browser)]), Some(Way::GoesTo), "{browser}");
+            assert_eq!(on("cmd+2", &[page(browser)]), Some(Way::GoesTo), "{browser}");
         }
     }
 
@@ -285,10 +289,10 @@ mod tests {
     fn any_other_key_waits() {
         #[rustfmt::skip]
         const OTHERS: &[&str] = &[
-            "return", "space", "escape", "tab", "up", "down", "home", "end", "delete", "a", "1", "cmd", "cmd+0",
-            "cmd+shift+1", "cmd+option+1", "control+1", "cmd+tab", "cmd+[", "cmd+shift+t", "cmd+shift+n",
-            "cmd+option+l", "cmd+k", "cmd+r", "cmd+a", "cmd+z", "cmd+w", "cmd+pagedown", "shift+pagedown",
-            "cmd+rightcmd+1",
+            "return", "space", "escape", "tab", "up", "down", "home", "end", "pageup", "pagedown", "delete", "a", "1",
+            "cmd", "cmd+0", "cmd+shift+1", "cmd+option+1", "control+1", "cmd+tab", "control+tab", "control+shift+tab",
+            "cmd+[", "cmd+shift+[", "cmd+shift+]", "cmd+shift+t", "cmd+shift+n", "cmd+l", "cmd+option+l", "cmd+k",
+            "cmd+r", "cmd+a", "cmd+z", "cmd+w", "cmd+pagedown", "shift+pagedown", "cmd+rightcmd+1",
         ];
         for keys in OTHERS {
             for app in [CHROME, TERMINAL, "com.apple.finder", "com.apple.Notes"] {
@@ -299,30 +303,25 @@ mod tests {
     }
 
     #[test]
-    fn a_page_moves_where_it_is_one() {
-        let of = |role: &str, app: &str| Element {
+    fn nobody_goes_from_a_text_of_a_page() {
+        let of = |app: &str, role: &str, takes_text: Option<bool>| Element {
             role: role.into(),
+            takes_text,
             ..page(app)
         };
-        for keys in ["pagedown", "pageup"] {
-            for on_it in [of("AXWebArea", CHROME), of("AXScrollArea", "com.apple.Preview")] {
-                assert_eq!(on(keys, std::slice::from_ref(&on_it)), Some(Way::Scrolls), "{on_it:?}");
-            }
-            for on_it in [
-                // The caret moves with it, or a list goes on to another row.
-                of("AXTextArea", CHROME),
-                of("AXTable", "com.apple.mail"),
-                of("AXScrollArea", TERMINAL),
-                of("AXScrollArea", "com.apple.iWork.Keynote"),
-                of("AXScrollArea", "com.microsoft.Powerpoint"),
-                // It may be one of these.
-                of("AXScrollArea", ""),
+        for keys in KNOWN {
+            for text in [
+                of(CHROME, "AXTextArea", None),
+                of(CHROME, "AXTextField", Some(true)),
+                of(CHROME, "AXWebArea", Some(true)),
+                of(CHROME, "AXGroup", Some(true)),
             ] {
-                assert_eq!(on(keys, std::slice::from_ref(&on_it)), None, "{on_it:?}");
+                assert_eq!(on(keys, std::slice::from_ref(&text)), None, "{keys} on {text:?}");
+                assert_eq!(on(keys, &[page(CHROME), text]), None, "{keys}");
             }
-            let both = [of("AXWebArea", CHROME), of("AXTextField", CHROME)];
-            assert_eq!(on(keys, &both), None);
-            assert_eq!(in_front(keys, Some("Safari")), None, "nobody knows what moves");
+            assert!(on(keys, &[of(CHROME, "AXWebArea", Some(false))]).is_some(), "{keys}");
+            // What stands in a terminal stays there.
+            assert!(on(keys, &[of(TERMINAL, "AXTextArea", Some(true))]).is_some(), "{keys}");
         }
     }
 
@@ -356,17 +355,17 @@ mod tests {
     }
 
     #[test]
-    fn by_its_name_only_a_browser_or_a_terminal_counts() {
+    fn by_its_name_only_a_terminal_counts() {
         for (app, keys, way) in [
-            ("Safari", "cmd+2", Some(Way::GoesTo)),
-            ("Google Chrome", "cmd+l", Some(Way::GoesTo)),
-            ("Firefox Developer Edition", "cmd+t", Some(Way::Opens)),
-            ("Terminal", "control+tab", Some(Way::GoesTo)),
+            ("Terminal", "cmd+2", Some(Way::GoesTo)),
+            ("Terminal", "cmd+t", Some(Way::Opens)),
             (" iTerm2 ", "cmd+n", Some(Way::Opens)),
             ("Alacritty", "cmd+n", Some(Way::Opens)),
-            ("Terminal", "cmd+l", None),
             ("Alacritty", "cmd+2", None),
             ("Hyper", "cmd+t", None),
+            // A text of its page may have the keys.
+            ("Safari", "cmd+2", None),
+            ("Google Chrome", "cmd+t", None),
             ("Finder", "cmd+t", None),
             ("Mail", "cmd+n", None),
             ("Figma", "cmd+2", None),

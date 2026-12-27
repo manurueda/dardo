@@ -77,3 +77,6 @@
 {"address": "view-source:https://example.org/", "public": false, "why": "no page"}
 {"address": "blob:https://example.org/1", "public": false, "why": "no page"}
 {"address": "x-apple.systempreferences:com.apple.preference", "public": false, "why": "their settings"}
+{"address": "https://10-0-0-7.0a1b2c.plex.direct/", "public": false, "why": "a public name with a certificate of its own that leads into their network: plex.direct, ui.direct, quickconnect.to, myfritz.net, synology.me, duckdns.org, nabu.casa"}
+{"address": "https://quiet-fox.lhr.life/", "public": false, "why": "a way into somebody's computer: lhr.life, localhost.run, bore.pub, pagekite.me, ngrok.dev"}
+{"address": "https://routerlogin.com/", "public": false, "why": "their router, by a name of its maker"}
