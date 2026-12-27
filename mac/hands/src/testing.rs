@@ -17,9 +17,15 @@ use crate::order::Refusal;
 use crate::places::Place;
 use crate::plan::{Event, Input, To};
 use crate::poster::Poster;
+use crate::touched::Touched;
 use crate::workspace::{Itself, Opened, Opening, Tell, Workspace};
 #[cfg(target_os = "macos")]
 pub use this_mac::real_runner;
+
+/// Somebody hears the keys and the buttons of the user for as long as the answer is there, as the tap of the app does.
+pub fn hears(touched: &Touched) -> impl Drop + use<> {
+    touched.listening()
+}
 
 /// What went out. All its clones are the same one.
 #[derive(Clone, Default)]

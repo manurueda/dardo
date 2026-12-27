@@ -3,6 +3,7 @@
 use std::path::Path;
 
 use dardo_hands::Opening;
+use dardo_hands::testing::hears;
 
 use super::*;
 
@@ -88,6 +89,8 @@ impl World {
         self.desk.lies_at(PLANS, &plans);
         self.desk.bring_forward(EDITOR);
         self.has(PLANS, "Plans", &plans);
+        // With nobody to hear what they press, nothing comes up over it.
+        let _heard = hears(&self.hands.touched());
         self.lines(json!([{"cmd_id": "c_1", "line": "open \"Plans\"", "keeps": "everything"}]));
         let done = json!({"cmd_id": "c_1", "ok": true, "observed": {"opened_app": "Plans"}});
         assert_eq!(self.answer().await, done);
