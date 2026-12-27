@@ -43,7 +43,8 @@ fn what_they_wanted_before_words_were_lost_is_in_doubt() {
     list.talks();
     list.misses_the_end();
     assert_eq!(in_doubt(&list), [1, 2, 3]);
-    [1, 2].map(|id| list.ends(id, done()));
+    list.ends(1, done());
+    list.ends(2, done());
     assert_eq!(ids(&next(&mut list, FIRST)), [3]);
     list.ends(3, done());
     says(&mut list, "Close the notes.");
