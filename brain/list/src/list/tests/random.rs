@@ -167,7 +167,7 @@ impl Life {
 
     /// Nobody has anything to do, so it has to be their turn.
     fn waits_for_them(&mut self) -> Holds {
-        let is_their_turn = self.is_held || self.is_missed || self.list.entries().iter().any(has_asked);
+        let is_their_turn = self.is_held || self.list.entries().iter().any(has_asked);
         self.holds(is_their_turn, "it hangs")?;
         self.holds(!self.list.has_open(), "it says that something goes on")?;
         self.say();
@@ -204,6 +204,9 @@ impl Life {
         for entry in self.list.entries() {
             let is_let_out = entry.by == By::Voice && self.list.has_finished(entry.id);
             self.holds(!is_let_out || self.may_go_out(), "it may go out before its time")?;
+            let is_of_before = self.is_missed && entry.by == By::Voice && self.list.is_of_this_order(entry);
+            let is_doubted = !is_of_before || entry.from.is_empty() || self.list.is_in_doubt(entry.id);
+            self.holds(is_doubted, "nobody knows what they said last, and it goes out")?;
             if let State::Taken(hand) = entry.state {
                 let mut has = self.hands.iter().filter(|(it, _)| *it == hand).flat_map(|(_, has)| has);
                 let is_there = has.any(|has| has.id == entry.id || entry.what == What::Send(has.id));
@@ -236,7 +239,7 @@ impl Life {
         let mut heard = self.list.heard().iter().map(|sentence| sentence.number);
         let is_answered = heard.all(|number| number <= self.answered || self.is_with_a_hand(&number));
         let is_asked = self.asked.as_ref().is_some_and(|question| !question.is_moot);
-        !self.talks && is_answered && !is_asked && !self.is_held && !self.is_missed
+        !self.talks && is_answered && !is_asked && !self.is_held
     }
 
     fn any(&mut self) -> Id {

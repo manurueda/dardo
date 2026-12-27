@@ -6,7 +6,7 @@ use std::rc::Rc;
 use dardo_gate::early::Why;
 use dardo_instant::Last;
 use dardo_list::Did;
-use dardo_live::Desk;
+use dardo_live::{Before, Desk};
 use futures_util::future::join;
 
 use super::*;
@@ -99,6 +99,31 @@ async fn an_order_that_sends_runs_whole_once_they_have_finished_and_nothing_of_i
         let told: Vec<_> = list.0.borrow().iter().map(|(entry, did)| (*entry, did.line)).collect();
         let each: Vec<_> = (1..).take(lines.len()).map(|line| (TYPED, line)).collect();
         assert_eq!(told, each, "{words}");
+    }
+}
+
+/// What they say after that may have been a no. Their yes is one to all of the entry.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn once_words_were_lost_they_are_asked_about_what_they_said_themselves() {
+    let talk = Talk::with(&["undo"]);
+    let Talk { world, desk, list } = &talk;
+    world.place.client.did(Last::wrote(world.place.clock.now()));
+    desk.tell(heard(WRITES_AND_SENDS, false));
+    sleep(Duration::from_millis(1)).await;
+    desk.works_for(Some(TYPED));
+    list.1.set(true);
+    let sent = desk.order(WRITES_AND_SENDS).unwrap().run.await;
+    assert!(matches!(sent, Ordered::Done(_)), "{sent:?}");
+    assert_eq!(world.app.lines(), ["type \"llego tarde\"", "press return"]);
+    assert_eq!((talk.asks(), list.1.get()), (1, false));
+
+    // The same of a list of messages, with everybody on it named.
+    desk.tell(heard("tell Nora that I moved", false));
+    for (is_lost, asked) in [(false, 1), (true, 2)] {
+        list.1.set(is_lost);
+        let messages = Plan::of_messages(&["Nora: the new house".into()]).unwrap();
+        assert_eq!(desk.agrees(messages, Before::Unasked).await, Ok(()));
+        assert_eq!((talk.asks(), list.1.get()), (asked, false), "{is_lost}");
     }
 }
 

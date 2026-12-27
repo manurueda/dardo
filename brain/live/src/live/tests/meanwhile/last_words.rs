@@ -36,35 +36,43 @@ enum Ends {
     Gone,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Then {
+    Goes,
+    /// They are asked first.
+    Asks,
+    Stays,
+}
+
 /// When it ends; what the speech model reads in their last sentence (`None`: it fails), and how long that takes; how
-/// long they are silent before the end, both in milliseconds; what ends it; and whether what waits goes out.
-type Row = (&'static str, Option<&'static str>, u64, usize, Ends, bool);
+/// long they are silent before the end, both in milliseconds; what ends it; and what becomes of what waits.
+type Row = (&'static str, Option<&'static str>, u64, usize, Ends, Then);
 
 #[rustfmt::skip]
 const ALL: [Row; 23] = [
-    ("they have finished", Some(YES), 0, 1_000, Ends::Silence, true),
-    ("they have finished with a no", Some(NO), 0, 1_000, Ends::Silence, false),
-    ("they do not find the word", Some(HALF), 0, 1_000, Ends::Silence, false),
-    ("nobody understands it", None, 0, 1_000, Ends::Silence, false),
-    ("nobody understands it, and they cough", None, 0, 1_000, Ends::Cough, false),
-    ("in the middle of a word", Some(YES), 0, 0, Ends::Off, false),
-    ("between two words", Some(YES), 0, 40, Ends::Off, false),
-    ("before anybody has read it", Some(YES), 1_000, 300, Ends::Off, false),
-    ("in the pause after it", Some(YES), 0, 200, Ends::Off, true),
-    ("in the pause after a name", Some("yes, to Ada"), 0, 200, Ends::Off, true),
-    ("in the pause after a no", Some(NO), 0, 200, Ends::Off, false),
-    ("while they look for a word", Some(HALF), 0, 200, Ends::Off, false),
-    ("in the pause after what nobody understands", None, 0, 200, Ends::Off, false),
-    ("a while after what nobody understands", None, 0, 1_000, Ends::Off, false),
-    ("they mute it by a word", Some("mute"), 0, 1_000, Ends::Off, true),
-    ("the button of the app after a yes", Some(YES), 0, 3_000, Ends::Off, true),
-    ("the button of the app after a no", Some(NO), 0, 3_000, Ends::Off, false),
-    ("the button of the app in the middle of a sentence", Some(HALF), 0, 3_000, Ends::Off, false),
-    ("Esc in the middle of a word", Some(YES), 0, 0, Ends::Esc, false),
-    ("Esc in the pause", Some(YES), 0, 200, Ends::Esc, false),
-    ("it is gone in the middle of a word", Some(YES), 0, 0, Ends::Gone, false),
-    ("it is gone in the pause", Some(YES), 0, 200, Ends::Gone, false),
-    ("it is gone before anybody has read it", Some(YES), 1_000, 300, Ends::Gone, false),
+    ("they have finished", Some(YES), 0, 1_000, Ends::Silence, Then::Goes),
+    ("they have finished with a no", Some(NO), 0, 1_000, Ends::Silence, Then::Stays),
+    ("they do not find the word", Some(HALF), 0, 1_000, Ends::Silence, Then::Asks),
+    ("nobody understands it", None, 0, 1_000, Ends::Silence, Then::Asks),
+    ("nobody understands it, and they cough", None, 0, 1_000, Ends::Cough, Then::Asks),
+    ("in the middle of a word", Some(YES), 0, 0, Ends::Off, Then::Asks),
+    ("between two words", Some(YES), 0, 40, Ends::Off, Then::Asks),
+    ("before anybody has read it", Some(YES), 1_000, 300, Ends::Off, Then::Asks),
+    ("in the pause after it", Some(YES), 0, 200, Ends::Off, Then::Goes),
+    ("in the pause after a name", Some("yes, to Ada"), 0, 200, Ends::Off, Then::Goes),
+    ("in the pause after a no", Some(NO), 0, 200, Ends::Off, Then::Stays),
+    ("while they look for a word", Some(HALF), 0, 200, Ends::Off, Then::Asks),
+    ("in the pause after what nobody understands", None, 0, 200, Ends::Off, Then::Asks),
+    ("a while after what nobody understands", None, 0, 1_000, Ends::Off, Then::Asks),
+    ("they mute it by a word", Some("mute"), 0, 1_000, Ends::Off, Then::Goes),
+    ("the button of the app after a yes", Some(YES), 0, 3_000, Ends::Off, Then::Goes),
+    ("the button of the app after a no", Some(NO), 0, 3_000, Ends::Off, Then::Stays),
+    ("the button of the app in the middle of a sentence", Some(HALF), 0, 3_000, Ends::Off, Then::Asks),
+    ("Esc in the middle of a word", Some(YES), 0, 0, Ends::Esc, Then::Stays),
+    ("Esc in the pause", Some(YES), 0, 200, Ends::Esc, Then::Stays),
+    ("it is gone in the middle of a word", Some(YES), 0, 0, Ends::Gone, Then::Stays),
+    ("it is gone in the pause", Some(YES), 0, 200, Ends::Gone, Then::Stays),
+    ("it is gone before anybody has read it", Some(YES), 1_000, 300, Ends::Gone, Then::Stays),
 ];
 
 impl Waits {
@@ -139,21 +147,18 @@ impl Waits {
     }
 }
 
-/// How many times it went out since somebody asked last.
-fn went_out(ran: &[String]) -> usize {
-    ran.iter().filter(|line| *line == "press enter").count()
+/// How many times it went out, and how many times they were asked first.
+fn went_out(ran: &[String]) -> (usize, usize) {
+    let count = |of: &str| ran.iter().filter(|line| *line == of).count();
+    (count("press enter"), count("asks: press enter"))
 }
 
 #[tokio::test(start_paused = true)]
-async fn what_nobody_can_take_back_goes_out_only_after_words_that_were_heard_whole() {
+async fn what_nobody_can_take_back_goes_out_unasked_only_after_words_that_were_heard_whole() {
     let mut wrong = vec![];
     for waits in [Waits::Line, Waits::FirstLine, Waits::OnTheList, Waits::NotBegun] {
-        for (when, words, reads_for, silent, ends, goes_out) in ALL {
-            if matches!(waits, Waits::FirstLine) && words == Some(HALF) && silent > 200 {
-                // Then all of it is one question, and the model reads that half as it does without a list.
-                continue;
-            }
-            let mut story = (0, true, vec![]);
+        for (when, words, reads_for, silent, ends, then) in ALL {
+            let mut story = ((0, 0), true, vec![]);
             plays(async {
                 let call = waits.while_they_say(words, reads_for).await;
                 call.hear(quiet(silent)).await;
@@ -179,22 +184,22 @@ async fn what_nobody_can_take_back_goes_out_only_after_words_that_were_heard_who
                 story = (went_out(&desk.lines.take()), is_over && !desk.is_acting(), shown);
             })
             .await;
-            if (story.0, story.1) != (usize::from(goes_out), true) {
+            let times = (usize::from(then == Then::Goes), usize::from(then == Then::Asks));
+            if (story.0, story.1) != (times, true) {
                 wrong.push(format!("{waits:?}, {when}: {story:?}"));
             }
         }
     }
     assert!(
         wrong.is_empty(),
-        "(times that it went out, whether it is over, the list)\n{}",
+        "((times that it went out, that they were asked), whether it is over, the list)\n{}",
         wrong.join("\n")
     );
 }
 
-/// Live is on again while something else of theirs is still under way. A cough is no yes to what waits, and their next
-/// words are.
+/// Live is on again while something else of theirs is still under way. A cough is no yes to what waits.
 #[tokio::test(start_paused = true)]
-async fn what_was_cut_off_waits_until_they_say_more() {
+async fn after_words_that_were_cut_off_they_are_asked() {
     plays(async {
         let said = ["open the mail", SENDS, "(cough)", YES];
         let replies = ["press cmd+1\nDONE Here.", "press enter\nDONE Sent."];
@@ -209,7 +214,8 @@ async fn what_was_cut_off_waits_until_they_say_more() {
         call.hear(quiet(1_000)).await;
         drop(is_over);
         call.talks(300, A_WHILE).await;
-        assert_eq!(call.ran(), ["press cmd+1"], "{:?}", call.states());
+        let asked = ["press cmd+1", "asks: press enter"];
+        assert_eq!(call.ran(), asked, "{:?}", call.states());
         call.talks(600, A_WHILE).await;
         assert_eq!(call.ran(), ["press enter"], "{:?}", call.states());
         assert!(call.is_through(), "{:?}", call.states());

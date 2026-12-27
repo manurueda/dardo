@@ -165,10 +165,11 @@ impl Runner {
                 Ok(picture) => picture,
                 Err(miss) => return Err(undone(miss)),
             };
-            // They had finished when it was judged, and now they go on: "no, to Bruno". Nothing is awaited between this
-            // and the post.
-            if !gate.has_finished() && !verdict.is_early {
-                match verdict.let_go {
+            // They had finished when it was judged, and now they go on: "no, to Bruno". Or nobody could tell what that
+            // was. Nothing is awaited between this and the post.
+            let is_in_doubt_now = gate.is_in_doubt() && !verdict.was_in_doubt;
+            if is_in_doubt_now || !gate.has_finished() && !verdict.is_early {
+                match verdict.let_go && !is_in_doubt_now {
                     // They have said yes to it, and nobody is asked twice.
                     true => self.they_have_finished().await,
                     // The gate knows whether it has to wait.
@@ -328,7 +329,7 @@ impl Runner {
     /// What the gate says in the end. While they still talk it goes by what the line lands on now.
     async fn in_its_turn(&self, cmd: &Command, checked: &Verdict, planned: &Planned, frame: &Rc<Frame>) -> Verdict {
         let gate = &self.parts.gate;
-        let lands_on = match gate.has_finished() {
+        let lands_on = match gate.has_finished() && !gate.is_in_doubt() {
             true => vec![],
             false => self.lands_on(cmd, planned, frame).await,
         };

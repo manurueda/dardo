@@ -24,6 +24,7 @@ mod whose;
 use std::collections::{BTreeMap, BTreeSet};
 use std::mem::take;
 
+use dardo_gate::agrees;
 use dardo_gate::early::Why;
 use dardo_kernel::Sentence;
 use dardo_lines::LineId;
@@ -91,8 +92,10 @@ pub struct List {
     is_told: bool,
     /// They had, at some time in this order.
     was_told: bool,
-    /// Nobody could tell what they said last, and nobody has heard more of them since.
-    missed_the_end: bool,
+    /// The last sentence before words of theirs that nobody could tell, or that were cut off.
+    lost_after: Option<u64>,
+    /// They have wanted these all the same since.
+    sure: BTreeSet<Id>,
     /// The last sentence before this round: from their first sound until they are taken
     /// to have finished.
     round: u64,
@@ -222,9 +225,6 @@ impl List {
         self.begins();
         let mut events = self.talks();
         (self.knows_the_end, self.is_corrected, self.is_held) = (false, false, false);
-        // Only words can say that what waits may go out. A cough after a "no" that nobody
-        // understood does not.
-        self.missed_the_end &= sentence.words.is_empty();
         if !sentence.replaces.is_empty() {
             events.extend(self.was_heard_wrong(&sentence));
         } else if !sentence.words.is_empty() {
@@ -261,18 +261,45 @@ impl List {
     }
 
     /// The same, and nobody could tell what they said last, or it was cut off. It may have
-    /// been "no, not to Ana", so what waits for their last word goes on waiting, as when
-    /// they ask for that.
+    /// been "no, not to Ana", so all that they wanted until then [is in doubt](Self::is_in_doubt).
     pub fn misses_the_end(&mut self) -> Vec<Event> {
-        let mut events = self.talks();
-        self.missed_the_end = true;
-        events.extend(self.finishes());
-        events
+        self.lost_after = Some(self.last_heard());
+        self.sure.clear();
+        self.finishes()
+    }
+
+    /// Words of theirs were lost since they asked for this, and nothing that they said after
+    /// that is clearly about it: a yes, the same once more, or how they want it instead. Then
+    /// nothing of it that nobody can take back goes out without a yes.
+    pub fn is_in_doubt(&self, id: Id) -> bool {
+        let Some(lost) = self.lost_after else { return false };
+        let is_before = |number: u64| number <= lost;
+        let entry = self
+            .get(id)
+            .filter(|entry| entry.by == By::Voice && !self.sure.contains(&id));
+        let Some(entry) = entry.filter(|entry| entry.from.iter().any(|number| is_before(*number))) else {
+            return false;
+        };
+        let (before, since): (Vec<_>, Vec<_>) = self.heard.iter().partition(|it| is_before(it.number));
+        let of_it = |said: &&&Sentence| entry.from.contains(&said.number);
+        let says_so = |it: &&Sentence| {
+            agrees(&it.words)
+                || before
+                    .iter()
+                    .filter(of_it)
+                    .any(|said| letters(&said.words) == letters(&it.words))
+        };
+        !since.iter().any(says_so)
+    }
+
+    /// They said yes to a line of it.
+    pub fn is_sure(&mut self, id: Id) {
+        self.sure.insert(id);
     }
 
     /// They have finished, and what waited for that still does.
     pub fn is_held_back(&self) -> bool {
-        (self.is_held || self.missed_the_end) && !self.talks
+        self.is_held && !self.talks
     }
 
     /// They are in an order and have not finished. What they only typed is over with its
@@ -355,7 +382,8 @@ impl List {
         }
         self.order += 1;
         self.is_open = true;
-        (self.is_told, self.was_told, self.missed_the_end) = (false, false, false);
+        (self.is_told, self.was_told, self.lost_after) = (false, false, None);
+        self.sure.clear();
         (self.waited, self.is_held, self.knows_the_end) = (None, false, false);
         (self.is_corrected, self.is_lost, self.gave_up) = (false, false, false);
         self.trial = None;
@@ -426,10 +454,11 @@ impl List {
                 self.order -= 1;
                 return events;
             }
-            if self.missed_the_end && self.is_left_to_do() {
-                // What was made of their words only now waits like the rest.
-                return events;
+            let reads = self.reads_these_too(None, self.nobodys.clone());
+            if !reads.is_empty() {
+                self.nobodys.clear();
             }
+            events.extend(reads);
             (self.is_told, self.was_told) = (true, true);
             self.its_end_counts();
             events.push(Event::Finished);
@@ -486,6 +515,12 @@ fn has_asked(entry: &Entry) -> bool {
 /// of an order, or writes a text, knows what still does.
 fn goes_back_first(entry: &Entry) -> bool {
     !entry.ran.is_empty() && !matches!(entry.what, What::Whole(_) | What::Text { .. })
+}
+
+/// Without what the speech model hears one way today and another tomorrow.
+fn letters(words: &str) -> String {
+    let letters = words.chars().filter(|c| c.is_alphanumeric());
+    letters.flat_map(char::to_lowercase).collect()
 }
 
 fn joined<'a>(sentences: impl Iterator<Item = &'a Sentence>) -> String {

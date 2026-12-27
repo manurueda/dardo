@@ -360,7 +360,8 @@ impl Confirm for RunHands {
         let asked = asked
             .with_a_payment(self.asked.may_be_paid())
             .with_another_try(self.asked.was_refused())
-            .after_a_payment(self.asked.can_be_tried_again());
+            .after_a_payment(self.asked.can_be_tried_again())
+            .in_doubt(self.asked.is_in_doubt());
         match self.asked.is_on_their_list() {
             Some(is_on_it) => asked
                 .with_a_list(is_on_it)
@@ -398,7 +399,7 @@ impl Confirm for RunHands {
             let pays = ask.pays.is_some();
             let is_a_message = self.is_a_message.get() && !pays;
             // Of money they are told each time.
-            let goes_twice = ask.by_itself && !pays;
+            let (by_itself, goes_twice) = (ask.by_itself, ask.by_itself && !pays);
             let reply = match self.asked.has_let_go(&line) && goes_twice {
                 true => Reply::Yes,
                 false => {
@@ -425,6 +426,9 @@ impl Confirm for RunHands {
             let no = self.client.said_no().filter(|_| is_a_message && reply == Reply::No);
             if !no.is_some_and(|no| self.asked.refuses_the_next(&no)) {
                 self.asked.answered(&reply, self.terms.asks());
+            }
+            if reply.is_a_yes() && !by_itself {
+                self.asked.is_sure();
             }
             if goes_twice && reply.is_a_yes() {
                 self.asked.lets_go(line);

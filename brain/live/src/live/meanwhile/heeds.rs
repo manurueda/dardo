@@ -4,7 +4,7 @@
 use std::rc::Rc;
 
 use dardo_kernel::{Sentence, SpeechError};
-use dardo_list::{How, Id, Keeper, Told};
+use dardo_list::{Given, How, Id, Keeper, Told};
 use dardo_speech::is_mute;
 use tokio::time::Instant;
 
@@ -199,12 +199,29 @@ impl Heeds {
         }
     }
 
-    /// They have finished, and what they said is on the list. What only waited for that goes out now, unless nobody
-    /// knows what they said last. Half a sentence is no better: whoever presses the button of the app in the middle of
-    /// one, or closes the lid, is only silent for the ears.
+    /// Somebody knows what they said last. Half a sentence is no better than a noise: whoever presses the button of the
+    /// app in the middle of one, or closes the lid, is only silent for the ears.
+    fn hears_the_end(&self, user: &User) -> bool {
+        !user.was_not_understood() && !self.desk.is_unfinished(user.words())
+    }
+
+    /// They have finished, and what they said is on the list. What only waited for that goes out now. When nobody knows
+    /// what they said last, they are asked first.
     pub fn counts(&mut self, user: &mut User) {
-        let is_heard = !user.was_not_understood() && !self.desk.is_unfinished(user.words());
-        self.is_all(user, is_heard);
+        self.is_all(user, self.hears_the_end(user));
+    }
+
+    /// They have finished, and all of it is one question to a hand, as these `words`.
+    pub fn goes_whole(&mut self, user: &User, words: &str) -> Given {
+        let given = self.keeper.goes_whole(words.to_owned());
+        if !self.hears_the_end(user) {
+            self.keeper.misses_the_end();
+        }
+        self.trial = Some(Trial {
+            id: given.id,
+            request: None,
+        });
+        given
     }
 
     /// `is_heard`: to their last word.
@@ -248,7 +265,7 @@ impl Heeds {
 
     /// Nobody hears them any more. In a pause they have finished, and the ears say so next. True: they were cut off in
     /// the middle of a sentence. That one is for nobody, and those before it stand, on the list. Nobody takes it for a
-    /// yes: it may have been "no, not that", so what waits for their last word goes on waiting.
+    /// yes: it may have been "no, not that", so what waits for their last word asks them first.
     pub fn nobody_hears_them(&mut self, ears: &mut Ears, user: &mut User, goes_on: bool) -> bool {
         let is_unfinished = user.talking && self.desk.is_unfinished(user.words());
         if !is_unfinished && ears.closes() {

@@ -4,6 +4,10 @@
 
 use std::collections::BTreeSet;
 
+use dardo_gate::early::{Early, Why};
+use dardo_gate::{is_neither, lets_go};
+use dardo_kernel::Sentence;
+
 use super::director::add_new;
 use super::whole::is_whole;
 use super::{List, one};
@@ -103,6 +107,29 @@ impl List {
     /// say next has to read this first.
     pub fn nobodys_words(&self) -> String {
         self.words_from(&self.with_their_beginning(self.nobodys.clone()))
+    }
+
+    /// Whoever does something as they said it reads these as well: it may be the "no" to a part of that, and the Director
+    /// has not found that part, or found it in what is done. `but`: not that one.
+    pub(super) fn reads_these_too(&mut self, but: Option<Id>, new: Vec<u64>) -> Vec<Event> {
+        let is_at_it = |entry: &&Entry| {
+            is_whole(entry) && Some(entry.id) != but && self.is_left(entry) && entry.state != State::Left
+        };
+        let Some(whole) = self.of_this_order().filter(is_at_it).last() else {
+            return vec![];
+        };
+        // A yes and thanks change nothing of it.
+        let says_nothing = |words: &str| lets_go(words) || is_neither(words);
+        let is_news = |it: &&Sentence| new.contains(&it.number) && !whole.from.contains(&it.number);
+        let news = self.heard.iter().filter(is_news).filter(|it| !says_nothing(&it.words));
+        let (id, news): (Id, Vec<u64>) = (whole.id, news.map(|it| it.number).collect());
+        match news.is_empty() {
+            true => vec![],
+            // It begins like all that they said.
+            false => self
+                .does_these_too(id, self.with_their_beginning(news), &|_, _| Early::Waits(Why::Unknown))
+                .unwrap_or_default(),
+        }
     }
 
     /// These sentences go on from there.

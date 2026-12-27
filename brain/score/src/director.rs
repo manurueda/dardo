@@ -77,6 +77,8 @@ pub struct Director {
     heard: Vec<(u64, String)>,
     /// Those that a hand had before anybody asked it about them.
     taken: BTreeSet<u64>,
+    /// It has heard these, and nobody waits any more for what it says to them.
+    over: BTreeSet<u64>,
     /// The pieces of which it knows what follows.
     knows: BTreeSet<usize>,
     /// What it has not written yet, as the order says it, each with the piece that it follows from, if it does from
@@ -186,6 +188,11 @@ impl Director {
             };
             self.has_it(own.id, own.number, &its, directs);
         }
+        let let_go = pieces.iter().filter(|(_, place)| self.over.contains(&place.sentence));
+        let let_go: BTreeSet<usize> = let_go.map(|(n, _)| *n).collect();
+        self.owes
+            .retain(|(piece, _)| piece.is_none_or(|n| !let_go.contains(&n)));
+        self.knows.extend(let_go);
         // Of many words the list shows only the first ones, and what they said last is with the last one of these.
         let is_taken = |(n, place): &(&usize, &Place)| self.taken.contains(&place.sentence) && !self.knows.contains(n);
         let taken: Vec<usize> = pieces.iter().filter(is_taken).map(|(n, _)| *n).collect();
@@ -263,9 +270,17 @@ impl Director {
             } else if line == "[finished]" {
                 is_the_end = true;
             } else if let Some(line) = line.strip_prefix("[answered] ") {
-                let name = line.split([',', ':']).next().and_then(|name| name.strip_prefix('s'));
-                self.taken.extend(name.and_then(|name| name.parse::<u64>().ok()));
-                self.hears(line);
+                let mut names = line
+                    .split([',', ':'])
+                    .map_while(|name| name.trim().strip_prefix('s')?.parse::<u64>().ok());
+                match line.contains(": ") {
+                    true => {
+                        self.taken.extend(names.next());
+                        self.hears(line);
+                    }
+                    // It has heard them before.
+                    false => self.over.extend(names),
+                }
             } else {
                 self.hears(line);
             }

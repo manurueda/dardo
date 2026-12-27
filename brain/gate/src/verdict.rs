@@ -84,6 +84,8 @@ pub struct Verdict {
     /// They still talk, and it runs all the same, since it can be taken back. Of every other one that
     /// runs they had finished when it was judged.
     pub is_early: bool,
+    /// It was [in doubt](crate::AskedFor::in_doubt) when this was said.
+    pub was_in_doubt: bool,
 }
 
 impl Verdict {
@@ -151,6 +153,7 @@ impl Verdict {
             lets_go: false,
             waits: None,
             is_early: false,
+            was_in_doubt: false,
         }
     }
 

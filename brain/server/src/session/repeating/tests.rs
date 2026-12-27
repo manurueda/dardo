@@ -955,19 +955,16 @@ async fn a_job_begins_nothing_early_and_lets_nothing_go_that_waits_for_their_las
             false => list.finishes(),
         }
         let given = list.next(Hand::Operator(0)).now_or_never();
-        assert_eq!((given.is_none(), waits()), (is_cut_off, is_cut_off));
-        if !is_cut_off {
-            pass(200).await;
-            assert!(world.app.lines().is_empty(), "somebody is at theirs");
-            list.ends(id, Ended::Done(String::new()));
-        }
+        assert!(given.is_some() && list.is_in_doubt(id) == is_cut_off);
+        pass(200).await;
+        assert!(world.app.lines().is_empty(), "somebody is at theirs");
+        list.ends(id, Ended::Done(String::new()));
         pass(5).await;
         assert_eq!(world.app.lines().len(), 1, "{is_cut_off}");
         let line = world.app.heard("computer.commands")[0]["cmds"][0].take();
         assert!(line.get("keeps").is_none(), "nobody puts that back: {line}");
         pass(60).await;
         assert_eq!(world.app.lines().len(), 2, "{is_cut_off}");
-        assert_eq!(waits(), is_cut_off);
         assert!(list.next(Hand::Operator(0)).now_or_never().is_none());
     }
 }

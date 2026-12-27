@@ -146,10 +146,9 @@ fn a_text_and_its_sending_say_one_thing() {
     assert_eq!(list.untold(), [(1, Told::Done("She has it.".into()))]);
 }
 
-/// It may have been "no, not the hut". So nothing calls them before they say more, and
-/// what is done they hear.
+/// It may have been "no, not the hut", so whoever calls them asks first. What is done they hear.
 #[test]
-fn what_waits_goes_on_waiting_when_nobody_understood_the_last_of_it() {
+fn what_is_done_is_told_also_when_nobody_understood_the_last_of_it() {
     let mut list = heard(Helpers::default(), &["Look at the mail.", "Then call the hut."]);
     let lines = [
         Line::Now(1, step("look at the mail")),
@@ -160,33 +159,8 @@ fn what_waits_goes_on_waiting_when_nobody_understood_the_last_of_it() {
     list.talks();
     list.misses_the_end();
     list.ends(1, with_words("Three are new."));
-    assert_eq!((list.untold().len(), next(&mut list, FIRST)), (1, vec![]));
-    assert!(!list.has_finished(2) && !list.has_open(), "{list:?}");
-    // A cough says no more about it.
-    list.talks();
-    list.finishes();
-    assert_eq!(next(&mut list, FIRST), vec![]);
-    assert!(!list.has_finished(2) && !list.has_open(), "{list:?}");
-    list.hears(sentence(3, "Yes, call them."));
-    answers(&mut list, [Line::Done]);
-    list.finishes();
-    assert_eq!(ids(&next(&mut list, FIRST)), [2]);
-}
-
-/// The Director still reads what they said before that. Whoever waits for the list waits for
-/// what it writes, too.
-#[test]
-fn what_follows_from_the_words_before_is_waited_for() {
-    let mut list = heard(Helpers::default(), &["Look at the mail.", "Then call the hut."]);
-    asks(&mut list).expect("there is something to ask it");
-    list.misses_the_end();
-    assert!(list.has_open(), "{list:?}");
-    list.tells(Line::Now(1, step("look at the mail")), allows);
-    list.tells(Line::Ready(2, step("call the hut")), allows);
-    list.answered();
-    assert_eq!(ids(&next(&mut list, FIRST)), [1]);
-    list.ends(1, done());
-    assert!(!list.has_open() && !list.has_finished(2), "{list:?}");
+    assert_eq!((list.untold().len(), ids(&next(&mut list, FIRST))), (1, vec![2]));
+    assert!(list.is_in_doubt(2) && list.has_open(), "{list:?}");
 }
 
 #[test]

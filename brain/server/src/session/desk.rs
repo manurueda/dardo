@@ -483,7 +483,8 @@ impl Desk for LiveDesk {
             // who had theirs by that can be on it by mistake. And some want no questions at all.
             let asks_nothing = self.place.terms.asks() == Asks::AtOnce || theirs.asks_nothing();
             let is_named = || theirs.sends_to(&to) && !self.asked.had_one(&to);
-            let is_said = self.place.terms.may().sends && (asks_nothing || is_named());
+            let is_sure = !self.asked.is_in_doubt();
+            let is_said = is_sure && self.place.terms.may().sends && (asks_nothing || is_named());
             let turn = match is_said {
                 true => None,
                 false => Some(self.turn().ok_or(BUSY)?),
@@ -492,6 +493,7 @@ impl Desk for LiveDesk {
             if let Some(turn) = turn {
                 self.tell(News::Plan(messages));
                 agreed::asks(&self.place, &turn, &to, is_left).await?;
+                self.asked.is_sure();
             }
             self.asked.agrees(to, is_left);
             Ok(())

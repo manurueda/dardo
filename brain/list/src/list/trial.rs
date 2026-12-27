@@ -185,7 +185,7 @@ impl List {
             let has_parts = !entry.also.is_empty() || is_tried && !self.parts.numbers.is_empty();
             let is_unheard = entry.from.iter().any(|number| *number > self.answered);
             let has_more = is_unheard || self.has_more.contains(&id) || is_tried && self.parts.has_more;
-            let is_wanted = self.is_left(entry) || matches!(entry.state, State::Done(_));
+            let is_wanted = self.is_left(entry) || matches!(entry.state, State::Done(_) | State::Asks(_));
             if is_whole(entry) && is_wanted && has_parts && has_more && whole != Some(id) {
                 self.highest += 1;
                 self.has_more.remove(&id);

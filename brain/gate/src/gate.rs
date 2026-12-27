@@ -14,7 +14,7 @@ use dardo_protocol::Payment;
 use dardo_text::tongue::Tongue;
 use futures_util::future::{LocalBoxFuture, ready};
 
-use crate::asked_for::{AskedFor, Objection};
+use crate::asked_for::{AskedFor, Objection, WORDS_WERE_LOST};
 use crate::draft::may_send;
 use crate::early::{self, Early, Ran, Seen, Way, Why};
 use crate::effect::{Effect, Effects};
@@ -360,6 +360,7 @@ impl Gate {
             can_look: true,
         };
         let (mut verdict, asked_for) = self.in_order(cmd, verdict);
+        verdict.was_in_doubt = self.is_in_doubt();
         // What a line holds down comes up whatever happens: that gets the same answer at any time.
         if !self.has_finished() && !verdict.lets_go {
             if let Some(why) = self.waits(cmd, &verdict) {
@@ -372,6 +373,10 @@ impl Gate {
             };
             self.keyboard.ran_early(self.user.order(), ran);
             verdict.is_early = true;
+        } else if verdict.was_in_doubt && verdict.action == Action::Allow && !verdict.lets_go {
+            // Until then it would have waited, so it is what nobody can take back.
+            let is_final = self.waits(cmd, &verdict).is_some();
+            verdict = verdict.or_stricter(is_final.then(|| Verdict::confirm(WORDS_WERE_LOST)));
         }
         if !verdict.unasked {
             self.user.decided(cmd, &verdict);
@@ -442,6 +447,11 @@ impl Gate {
     /// [lands on](Verdict::lands_on) now.
     pub fn has_finished(&self) -> bool {
         self.user.has_finished()
+    }
+
+    /// See [`AskedFor::in_doubt`]. Each line needs that look then as well.
+    pub fn is_in_doubt(&self) -> bool {
+        self.user.asked_for().is_in_doubt()
     }
 
     /// This line would send a message by their yes to a list of them, or it is one of those and a
@@ -621,7 +631,7 @@ impl Gate {
     fn is_for_the_model(&self, objection: Objection, asked: &AskedFor) -> bool {
         let way = self.way(asked);
         let is_told = match objection {
-            Objection::NoMoney | Objection::AsksFirst => false,
+            Objection::NoMoney | Objection::AsksFirst | Objection::InDoubt => false,
             Objection::SaidNot => way == Asks::AtOnce,
             Objection::Waits => way.only_tells(),
         };

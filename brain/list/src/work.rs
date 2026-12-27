@@ -30,6 +30,15 @@ pub trait Work {
     /// Whether what cannot be taken back may go out for it.
     fn has_finished(&self, id: Id) -> bool;
 
+    /// Words of theirs were lost since they asked for it, so what cannot be taken back goes
+    /// out only with a yes.
+    fn is_in_doubt(&self, _: Id) -> bool {
+        false
+    }
+
+    /// They said yes to a line of it.
+    fn is_sure(&self, _: Id) {}
+
     /// The number of the order that it belongs to. 0: nobody knows that entry.
     fn order(&self, id: Id) -> u32;
 

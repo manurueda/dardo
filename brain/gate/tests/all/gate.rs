@@ -97,17 +97,17 @@ impl Confirm for User {
     }
 
     fn order(&self) -> u32 {
-        assert!(self.still_talks.get(), "they have finished");
+        self.needs_care();
         self.order.get()
     }
 
     fn takes_back(&self) -> bool {
-        assert!(self.still_talks.get(), "they have finished");
+        self.needs_care();
         !self.takes_nothing_back.get()
     }
 
     fn grows(&self) -> bool {
-        assert!(self.still_talks.get(), "they have finished");
+        self.needs_care();
         self.grows.get()
     }
 
@@ -115,6 +115,14 @@ impl Confirm for User {
         assert!(self.still_talks.get(), "they have finished");
         let on = verdict.target.as_ref().map(|on| on.role.clone());
         self.held_back.borrow_mut().push((cmd.written.clone(), on));
+    }
+}
+
+impl User {
+    /// Once they have finished, and no words were lost, nobody asks for any of this.
+    fn needs_care(&self) {
+        let is_in_doubt = self.asked_for.borrow().is_in_doubt();
+        assert!(self.still_talks.get() || is_in_doubt, "they have finished");
     }
 }
 
@@ -3630,6 +3638,38 @@ async fn while_they_talk_only_what_can_be_taken_back_goes_out() {
     }
     let sends = in_its_turn(&talking_desk(), "press return", None).await;
     assert_eq!(sends.reason, "only_after_the_end: sends");
+}
+
+/// "Send it to Ana." "No, n–", and nobody understood that. Whatever they chose for the rest, only a yes lets it go.
+#[tokio::test]
+async fn once_words_were_lost_what_nobody_can_take_back_waits_for_a_yes() {
+    let note = note();
+    for (words, text, on, asks) in [
+        ("open the notes", "open \"Notes\"", None, false),
+        ("go to the note", "press #1", Some(&note), false),
+        ("close the window", "press cmd+w", None, true),
+        ("send it to Ana", "press return", None, true),
+        ("delete the note", "press cmd+delete", Some(&note), true),
+    ] {
+        for way in [Asks::First, Asks::Announces, Asks::AtOnce, Asks::Never] {
+            for says_yes in [true, false] {
+                let mut desk = desk();
+                desk.settings.asks = way;
+                desk.user.yes.set(says_yes);
+                desk.user.asked_for.replace(AskedFor::in_words(words).in_doubt(true));
+                let verdict = in_its_turn(&desk, text, on).await;
+                let heard = desk.heard();
+                let count = |how: &str| heard.iter().filter(|it| it.starts_with(how)).count();
+                let what = format!("{words}, {way:?}: {heard:?}");
+                assert_eq!(
+                    (count("asked: "), count("announced: ")),
+                    (usize::from(asks), 0),
+                    "{what}"
+                );
+                assert_eq!(verdict.action == Action::Allow, says_yes || !asks, "{what}");
+            }
+        }
+    }
 }
 
 /// What they still say can change the answer. So a question comes after their end, and what never

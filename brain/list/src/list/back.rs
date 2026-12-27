@@ -74,15 +74,16 @@ impl List {
     }
 
     /// What no hand has had yet, for whoever had something knows of it. There is nothing like that as long as somebody has
-    /// to say what follows from their last words, which may be "no, not to Ana", or when they asked to wait.
+    /// to say what follows from their last words, which may be "no, not to Ana", or when they asked to wait. And nothing
+    /// that is in doubt is wanted for sure.
     fn not_begun(&self) -> Vec<Id> {
         let is_clear = self.asking.is_none() && !self.has_unheard() && self.refused.is_empty();
-        if !is_clear || self.missed_the_end || self.waited.is_some() {
+        if !is_clear || self.waited.is_some() {
             return vec![];
         }
         let waits = |entry: &&Entry| {
             let is_new = matches!(entry.state, State::Now | State::Ready(_)) && entry.began.is_none();
-            is_new && entry.by == By::Voice
+            is_new && entry.by == By::Voice && !self.is_in_doubt(entry.id)
         };
         let mut ids: Vec<Id> = vec![];
         for entry in self.of_this_order().filter(waits) {

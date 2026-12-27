@@ -372,20 +372,15 @@ impl Alongside {
             let soon = if desk.is_ultra_fast() { Duration::ZERO } else { SOON };
             let mut soon = pin!(sleep(soon));
             // They have finished: from now on it counts, and stands on the list as one entry.
-            let gives = |heeds: &mut Heeds| {
-                let entry = heeds.keeper.goes_whole(words.clone());
-                heeds.trial = Some(Trial {
-                    id: entry.id,
-                    request: None,
-                });
-                let _ = given.set(entry);
+            let gives = |heeds: &mut Heeds, user: &User| {
+                let _ = given.set(heeds.goes_whole(user, &words));
                 if only_goes_on(&words) {
                     heeds.resumes();
                 }
                 thinking.begins(BLINK);
             };
             if counts {
-                gives(heeds);
+                gives(heeds, user);
             }
             let mut hand = pin!(async {
                 if is_whole {
@@ -423,13 +418,16 @@ impl Alongside {
                     };
                     let untold = async { Came::Untold(heeds.keeper.untold().await) };
                     let is_through = async {
-                        // With Live on, a line of their question goes on waiting for what they say next.
-                        let waits_for_them = is_out || is_whole && leaves.is_none();
-                        match waits_for_them || stands || user.talking {
-                            true => pending().await,
-                            // Somebody else can be the last one who does something for them.
-                            false => heeds.keeper.over().await,
+                        if is_out || stands || user.talking {
+                            pending::<()>().await;
                         }
+                        // With Live on, a line of their question goes on waiting for what they say next, unless that
+                        // was to wait: then it stands on the list, and begins again from there.
+                        if is_whole && leaves.is_none() {
+                            heeds.keeper.is_put_off().await;
+                        }
+                        // Somebody else can be the last one who does something for them.
+                        heeds.keeper.over().await;
                         Came::IsThrough
                     };
                     let worked = async {
@@ -518,7 +516,7 @@ impl Alongside {
                             End::Counts => {
                                 user.finishes();
                                 match is_out {
-                                    true => gives(heeds),
+                                    true => gives(heeds, user),
                                     false => heeds.counts(user),
                                 }
                                 thinking.begins(BLINK);

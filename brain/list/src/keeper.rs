@@ -191,8 +191,9 @@ impl Keeper {
         self.list.borrow().nobodys_words()
     }
 
-    pub fn is_held_back(&self) -> bool {
-        self.list.borrow().is_held_back()
+    /// Waits until they have finished, and what is left waits for their go.
+    pub async fn is_put_off(&self) {
+        wait_until(&self.news, || self.list.borrow().is_held_back().then_some(())).await;
     }
 
     pub fn has_heard(&self) -> bool {
@@ -396,6 +397,14 @@ impl Work for Keeper {
 
     fn has_finished(&self, id: Id) -> bool {
         self.list.borrow().has_finished(id)
+    }
+
+    fn is_in_doubt(&self, id: Id) -> bool {
+        self.list.borrow().is_in_doubt(id)
+    }
+
+    fn is_sure(&self, id: Id) {
+        self.list.borrow_mut().is_sure(id);
     }
 
     fn order(&self, id: Id) -> u32 {

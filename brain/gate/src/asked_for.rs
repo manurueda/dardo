@@ -115,6 +115,8 @@ pub struct AskedFor {
     is_after_a_payment: bool,
     /// See [`AskedFor::by_itself`].
     is_by_itself: bool,
+    /// Words of theirs were lost since they asked for this, and it may have been "no".
+    is_in_doubt: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -353,6 +355,17 @@ impl AskedFor {
         self
     }
 
+    /// Words of theirs were lost since they asked for this, and nothing that they said after that is about it. So what
+    /// nobody can take back waits for their yes, whatever they had asked for.
+    pub fn in_doubt(mut self, is_in_doubt: bool) -> AskedFor {
+        self.is_in_doubt = is_in_doubt;
+        self
+    }
+
+    pub fn is_in_doubt(&self) -> bool {
+        self.is_in_doubt
+    }
+
     /// `is_one`: something was pressed to pay for this, and the model has read that it was refused. It can be wrong
     /// about that, so the next one waits for a yes, too.
     pub fn with_another_try(mut self, is_one: bool) -> AskedFor {
@@ -526,7 +539,7 @@ impl AskedFor {
     /// others on its list, and does nothing else. Money always asks by itself, and so
     /// does what another program wants.
     pub(crate) fn has_their_yes(&self, does: Option<&Effects>) -> bool {
-        self.is_on_their_list == Some(true) && self.is_for_a_list(does)
+        self.is_on_their_list == Some(true) && self.is_for_a_list(does) && !self.is_in_doubt
     }
 
     /// Whether a click that nobody can name, with nothing written, is the way to the next chat
@@ -627,13 +640,16 @@ impl AskedFor {
         if is_in(&wants.refused) {
             return Some(Objection::SaidNot);
         }
-        is_in(&wants.stopped).then_some(Objection::Waits)
+        if is_in(&wants.stopped) {
+            return Some(Objection::Waits);
+        }
+        self.is_in_doubt.then_some(Objection::InDoubt)
     }
 
     /// They said not to do that, or to wait.
     pub(crate) fn refuses(&self, does: Option<&Effects>) -> bool {
         self.objects(does)
-            .is_some_and(|objection| objection != Objection::AsksFirst)
+            .is_some_and(|objection| !matches!(objection, Objection::AsksFirst | Objection::InDoubt))
     }
 
     /// They said yes to something that does this, or whoever wrote it looks at it a second
@@ -645,6 +661,9 @@ impl AskedFor {
     }
 }
 
+/// Why what is in doubt waits.
+pub(crate) const WORDS_WERE_LOST: &str = "words of the user were lost since, and it may have been a no";
+
 /// Why something waits that they may want.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Objection {
@@ -655,6 +674,8 @@ pub(crate) enum Objection {
     /// "No, wait": that was to whatever went on then.
     Waits,
     AsksFirst,
+    /// "No, n–", or so it may have been.
+    InDoubt,
 }
 
 impl Objection {
@@ -662,6 +683,7 @@ impl Objection {
         match self {
             Objection::NoMoney | Objection::SaidNot | Objection::Waits => "the user said not to",
             Objection::AsksFirst => "the user wants to be asked first",
+            Objection::InDoubt => WORDS_WERE_LOST,
         }
     }
 }

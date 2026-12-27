@@ -907,6 +907,18 @@ impl Asked {
         self.works.entry().is_none_or(|(list, id)| list.has_finished(id))
     }
 
+    /// Whether words of theirs were lost since they asked for that.
+    pub fn is_in_doubt(&self) -> bool {
+        self.works.entry().is_some_and(|(list, id)| list.is_in_doubt(id))
+    }
+
+    /// They said yes to a line of it.
+    pub fn is_sure(&self) {
+        if let Some((list, id)) = self.works.entry() {
+            list.is_sure(id);
+        }
+    }
+
     /// Whether there is a list: then the app keeps what was there before a line.
     pub fn has_a_list(&self) -> bool {
         self.works.list.is_some()
@@ -1646,9 +1658,9 @@ pub(crate) mod tests {
     /// One that they still talk of.
     pub const SAID: Id = 4;
 
-    /// A list with those two, and what it was told of their lines.
+    /// A list with those two, and what it was told of their lines. And whether words of theirs were lost.
     #[derive(Default)]
-    pub struct FakeWork(pub RefCell<Vec<(Id, Did)>>);
+    pub struct FakeWork(pub RefCell<Vec<(Id, Did)>>, pub Cell<bool>);
 
     impl Work for FakeWork {
         fn next(&self, _: Hand) -> LocalBoxFuture<'_, Vec<Given>> {
@@ -1669,6 +1681,14 @@ pub(crate) mod tests {
 
         fn has_finished(&self, id: Id) -> bool {
             id == TYPED
+        }
+
+        fn is_in_doubt(&self, _: Id) -> bool {
+            self.1.get()
+        }
+
+        fn is_sure(&self, _: Id) {
+            self.1.set(false);
         }
 
         fn order(&self, id: Id) -> u32 {

@@ -13,6 +13,7 @@ use dardo_kernel::online::Online;
 use dardo_kernel::{Frame, FrameRing, SessionClock};
 use dardo_lines::repeating::Repeating;
 use dardo_lines::{Area, Element, Point};
+use dardo_list::{Id, Work};
 use dardo_picture::Picture;
 use dardo_planner::{Ended, FrameHold, How, Posted};
 use dardo_protocol::brain::Unread;
@@ -253,6 +254,9 @@ pub struct FakeDesk {
     pub since: RefCell<Since>,
     pub answers: RefCell<Vec<Reply>>,
     acting: Rc<Cell<bool>>,
+    /// Once there is one: `press enter` waits for their yes when the list is in doubt about it, as in a session.
+    pub list: RefCell<Option<Rc<dyn Work>>>,
+    works_for: Cell<Option<Id>>,
     /// What was sent waits, for this reason.
     pub unread: Cell<Option<Unread>>,
     /// Until something else comes in front of it.
@@ -285,6 +289,31 @@ impl FakeDesk {
 
     pub fn is_acting(&self) -> bool {
         self.acting.get()
+    }
+
+    /// `None`: the line runs. One that is in doubt waits for half a minute for their yes.
+    async fn is_let_go(&self, line: &str) -> Option<How> {
+        let (list, id) = self.list.borrow().clone().zip(self.works_for.get())?;
+        if line != "press enter" || !list.has_finished(id) || !list.is_in_doubt(id) {
+            return None;
+        }
+        self.lines.borrow_mut().push(format!("asks: {line}"));
+        self.ask("Shall I?");
+        let _asks = Asks(self);
+        let is_answered = async {
+            while self.question().is_some() {
+                sleep(Duration::from_millis(1)).await;
+            }
+        };
+        let is_answered = timeout(Duration::from_secs(30), is_answered).await.is_ok();
+        match self.answers.borrow().last().filter(|_| is_answered) {
+            Some(reply) if reply.is_a_yes() => {
+                list.is_sure(id);
+                None
+            }
+            Some(_) => Some(How::Denied("sends (not confirmed)".into())),
+            None => Some(How::Denied("sends (nobody answered)".into())),
+        }
     }
 
     fn comes_to(&self, words: &str, came: Ordered) -> Order {
@@ -335,6 +364,10 @@ impl FakeDesk {
 }
 
 impl Desk for FakeDesk {
+    fn works_for(&self, id: Option<Id>) {
+        self.works_for.set(id);
+    }
+
     fn tell(&self, news: News) {
         if let News::Heard {
             words, complete: true, ..
@@ -624,6 +657,15 @@ struct FakeTurn {
 impl ActingTurn for FakeTurn {
     fn act<'a>(&'a self, line: &'a str) -> LocalBoxFuture<'a, Result<Ended, String>> {
         Box::pin(async move {
+            if let Some(how) = self.desk.is_let_go(line).await {
+                let line = line.into();
+                return Ok(Ended {
+                    line,
+                    on: None,
+                    how,
+                    posted: None,
+                });
+            }
             self.desk.lines.borrow_mut().push(line.into());
             sleep(self.desk.takes.get()).await;
             let asks = Asks(&self.desk);

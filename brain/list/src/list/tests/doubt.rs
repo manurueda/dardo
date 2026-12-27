@@ -1,0 +1,109 @@
+//! Words of theirs were lost: cut off, or nobody understood them. They may have been "no".
+
+use super::trial::{goes_whole, says};
+use super::*;
+
+/// The mail is open, and the last one is to be deleted. Then nobody understood them.
+fn lost() -> List {
+    let mut list = heard(Helpers::default(), &["Open the mail.", "Delete the last one."]);
+    let lines = [
+        Line::Now(1, step("open the mail")),
+        Line::Ready(2, step("delete the last one")),
+    ];
+    answers(&mut list, lines);
+    list.talks();
+    list.misses_the_end();
+    list
+}
+
+fn in_doubt(list: &List) -> Vec<Id> {
+    let ids = list.entries().iter().map(|entry| entry.id);
+    ids.filter(|id| list.is_in_doubt(*id)).collect()
+}
+
+#[test]
+fn what_they_wanted_before_words_were_lost_is_in_doubt() {
+    let mut list = lost();
+    assert_eq!(
+        ids(&next(&mut list, FIRST)),
+        [1, 2],
+        "their hand asks them, and nobody waits for more"
+    );
+    assert!(list.has_finished(2) && in_doubt(&list) == [1, 2]);
+    // A cough says nothing about it, and neither does something else.
+    list.talks();
+    list.finishes();
+    says(&mut list, "What time is it?");
+    answers(&mut list, [Line::Now(3, step("say what time it is"))]);
+    list.finishes();
+    assert_eq!(in_doubt(&list), [1, 2], "and not what they said since");
+    list.is_sure(2);
+    assert_eq!(in_doubt(&list), [1], "they said yes to that one");
+    // The next time it may have been "no" once more.
+    list.talks();
+    list.misses_the_end();
+    assert_eq!(in_doubt(&list), [1, 2, 3]);
+    (1..=3).for_each(|id| drop(list.ends(id, done())));
+    says(&mut list, "Close the notes.");
+    list.finishes();
+    assert_eq!(in_doubt(&list), [], "it is another order");
+}
+
+#[test]
+fn what_they_say_about_it_ends_the_doubt() {
+    for (words, line, left) in [
+        ("Yes.", Line::Done, &[][..]),
+        ("Go on.", Line::Done, &[]),
+        ("Delete the last one!", Line::Done, &[1]),
+        (
+            "The first one, I mean.",
+            Line::Change(2, step("delete the first one")),
+            &[1],
+        ),
+        // A yes to one of them would be one to all.
+        ("Yes, and what time is it?", Line::Done, &[1, 2]),
+        ("Thanks.", Line::Done, &[1, 2]),
+        ("Never mind the mail.", Line::Undo(1), &[1, 2]),
+    ] {
+        let mut list = lost();
+        says(&mut list, words);
+        answers(&mut list, [line]);
+        list.finishes();
+        assert_eq!(in_doubt(&list), left, "{words}");
+    }
+}
+
+/// The Director is slower than they are, and what it writes then is about the words before.
+#[test]
+fn what_is_written_down_only_after_that_is_in_doubt_as_well() {
+    let mut list = heard(Helpers::default(), &["Open the mail.", "Delete the last one."]);
+    asks(&mut list).expect("there is something to ask it");
+    list.misses_the_end();
+    assert!(list.has_open(), "{list:?}");
+    for line in [
+        Line::Now(1, step("open the mail")),
+        Line::Ready(2, step("delete the last one")),
+        Line::Change(2, step("delete the first one")),
+    ] {
+        list.tells(line, allows);
+    }
+    list.answered();
+    assert!(list.has_finished(2) && in_doubt(&list) == [1, 2], "{list:?}");
+}
+
+/// Whoever does all of it may have been told more, and nobody knows which part they mean.
+#[test]
+fn a_whole_stays_in_doubt_whatever_they_add() {
+    let mut list = List::default();
+    says(&mut list, "Write to Ana and send it.");
+    let id = goes_whole(&mut list).id;
+    list.did(id, 7);
+    list.talks();
+    list.misses_the_end();
+    says(&mut list, "And that I am late.");
+    answers(&mut list, [Line::Change(id, step("write to Ana that I am late"))]);
+    list.finishes();
+    assert_eq!((list.get(id).unwrap().from.len(), in_doubt(&list)), (2, vec![id]));
+    says(&mut list, "Yes.");
+    assert_eq!(in_doubt(&list), []);
+}

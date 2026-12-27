@@ -1516,6 +1516,28 @@ async fn what_they_said_yes_to_goes_out_when_they_have_finished_and_nobody_asks_
     );
 }
 
+/// They say yes and go on, and nobody understands it. It may have been "no, wait".
+#[tokio::test(start_paused = true)]
+async fn what_they_said_yes_to_is_asked_again_when_words_were_lost_since() {
+    let world = World::new(settings());
+    let button = element("AXButton", "Pagar 41,20 €");
+    world.hands.there.replace(Some(button.into()));
+    world.user.thinks.set(Duration::from_secs(60));
+    let they_go_on = async {
+        sleep(Duration::from_millis(59_900)).await;
+        world.user.still_talks.set(true);
+        sleep(Duration::from_secs(1)).await;
+        let asked_for = world.user.asked_for.take().in_doubt(true);
+        world.user.asked_for.replace(asked_for);
+        world.user.still_talks.set(false);
+        sleep(Duration::from_secs(59)).await;
+        assert!(world.hands.calls.borrow().is_empty(), "they have not answered yet");
+    };
+    let (log, ()) = join(on(&world, &["click 10 10"]), they_go_on).await;
+    assert_eq!(log, ["click 10 10 on \"Pagar 41,20 €\" (ok)"]);
+    assert_eq!(world.user.asked.borrow().len(), 2);
+}
+
 /// They change their mind while it waits for the rest of what they say.
 #[tokio::test(start_paused = true)]
 async fn a_stop_ends_what_they_said_yes_to_and_that_still_waits() {

@@ -92,7 +92,10 @@ impl List {
         if let (Line::Undo(part), Some(entry)) = (line, one(&mut self.entries, id)) {
             // By the last one the Director still knows it.
             if !entry.also.contains(part) || entry.also == [*part] {
-                return Ok(self.undo(id));
+                let new = self.new_ones();
+                let mut events = self.undo(id);
+                events.extend(self.reads_these_too(Some(id), new));
+                return Ok(events);
             }
             entry.also.retain(|number| number != part);
         } else if let Some(number) = line.about().filter(|number| *number != id) {
@@ -274,6 +277,11 @@ impl List {
         }
         self.tell(id, News::Changes);
         self.heeds(id, &state, plays);
+        // They have said since how they want it. Of a text and a whole that says nothing about the rest.
+        let is_since = |lost: u64| new.iter().any(|number| *number > lost);
+        if !matches!(what, What::Whole(_) | What::Text { .. }) && self.lost_after.is_some_and(is_since) {
+            self.sure.insert(id);
+        }
         let Some(entry) = one(&mut self.entries, id) else {
             return Ok(vec![]);
         };

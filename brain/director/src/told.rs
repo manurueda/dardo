@@ -71,6 +71,8 @@ impl Told {
             return None;
         }
         self.new = new.len() as u32;
+        let over = self.over(now);
+        self.answered.extend(&over);
         self.read.extend(answered.iter().chain(&new).map(|(number, _)| *number));
 
         let mut lines: Vec<String> = vec![];
@@ -78,6 +80,7 @@ impl Told {
         lines.extend(self.sees(now.front));
         lines.extend(self.lists(now.entries, forgot));
         lines.extend(now.refused.iter().map(|line| not_taken(line)));
+        lines.extend((!over.is_empty()).then(|| format!("[answered] {}", sentences(&over))));
         lines.extend(answered.into_iter().map(|(_, said)| format!("[answered] {said}")));
         lines.extend(new.into_iter().map(|(_, said)| said));
         lines.extend(now.finished.then(|| "[finished]".to_owned()));
@@ -255,6 +258,16 @@ impl Told {
                 .all(|it| is_new(&it.number) && it.replaces.iter().all(is_new))
     }
 
+    /// It has read these, and nobody waits any more for what it says to them: somebody else does them, or all of that
+    /// order is over.
+    fn over(&self, now: &Now) -> Vec<u64> {
+        let is_it = |it: &Sentence, number: &u64| it.number == *number || it.replaces.contains(number);
+        let is_there = |number: &u64| now.sentences.iter().any(|it| is_it(it, number));
+        let open = self.read.difference(&self.answered);
+        let over = open.filter(|number| now.taken.contains(number) || !is_there(number));
+        over.copied().collect()
+    }
+
     /// The sentences that it has not read, each with its number.
     fn unread(&self, all: &[Sentence]) -> Vec<(u64, String)> {
         let is_heard_wrong = |it: &Sentence| all.iter().any(|other| other.replaces.contains(&it.number));
@@ -358,6 +371,12 @@ fn named(numbers: &[Id]) -> String {
         true => first,
         false => format!("{first}, with {} in it:", others.join(" and ")),
     }
+}
+
+/// `s1, s2`.
+fn sentences(numbers: &[u64]) -> String {
+    let names: Vec<String> = numbers.iter().map(|number| format!("s{number}")).collect();
+    names.join(", ")
 }
 
 /// A line of Claude's that was not taken, and why.

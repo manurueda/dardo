@@ -142,6 +142,7 @@ impl WithAList {
             director: Box::new(Scripted(director.clone())),
         };
         let call = Call::made(Past::default(), Tongue::default(), speech, replies, Some(meanwhile)).await;
+        call.world.desk.list.replace(Some(keeper.clone()));
         WithAList { call, keeper, director }
     }
 
