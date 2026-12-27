@@ -262,6 +262,8 @@ impl App {
             }),
             frames_held: None,
             app_asks: None,
+            // They only talk here.
+            acts: None,
         }
     }
 
