@@ -494,6 +494,7 @@ dependencies = [
  "dardo-kernel",
  "dardo-live",
  "dardo-models",
+ "dardo-picture",
  "dardo-planner",
  "dardo-protocol",
  "dardo-realtime",

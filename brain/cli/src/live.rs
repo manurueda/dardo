@@ -1,6 +1,9 @@
 //! Live: a conversation with Claude Code, or with a service that hears, sees
 //! and speaks by itself.
 
+#[cfg(test)]
+mod as_ever;
+
 use std::io::{Write, stderr};
 use std::rc::Rc;
 use std::time::Duration;
