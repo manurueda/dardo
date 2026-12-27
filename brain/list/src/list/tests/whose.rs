@@ -1,0 +1,124 @@
+//! Each sentence belongs to exactly one: to an entry of the Director, to a hand that does
+//! all of it, or to nobody yet. Whoever gets what they say next reads that first.
+
+use super::trial::{goes_whole, says};
+use super::*;
+
+/// Somebody is at something, so what they say now is for the Director.
+fn at_work() -> List {
+    let mut list = List::default();
+    says(&mut list, "Open the mail.");
+    goes_whole(&mut list);
+    list.did(1, 7);
+    list
+}
+
+#[test]
+fn half_a_sentence_is_read_with_the_rest_of_it() {
+    // Whether the Director says so or not.
+    for line in [Line::Wait, Line::Done] {
+        let mut list = at_work();
+        says(&mut list, "And tell");
+        answers(&mut list, [line]);
+        assert_eq!(list.nobodys_words(), "And tell");
+        says(&mut list, "Ana about it.");
+        answers(&mut list, [Line::Now(2, step("tell Ana about the mail"))]);
+        assert_eq!(
+            (list.nobodys_words(), &list.entries()[1].from[..]),
+            (String::new(), &[3][..])
+        );
+        list.ends(1, done());
+        assert_eq!(next(&mut list, FIRST)[0].from, [2, 3]);
+    }
+}
+
+#[test]
+fn behind_other_lines_only_their_last_sentence_is_not_clear_yet() {
+    let mut list = at_work();
+    says(&mut list, "Play some jazz.");
+    says(&mut list, "And tell");
+    answers(&mut list, [Line::Now(2, step("play some jazz")), Line::Wait]);
+    assert_eq!(list.nobodys_words(), "And tell");
+}
+
+#[test]
+fn a_hand_that_gets_the_rest_gets_the_beginning_too() {
+    let mut list = at_work();
+    says(&mut list, "And tell");
+    answers(&mut list, [Line::Wait]);
+    list.ends(1, done());
+    says(&mut list, "Ana about it.");
+    let both = format!("{} Ana about it.", list.nobodys_words());
+    let given = list.goes_whole(both.clone(), Instant::now()).0;
+    assert_eq!((given.what, &given.from[..]), (What::Whole(both), &[2, 3][..]));
+    assert_eq!(list.nobodys_words(), "");
+    // They go on, so all of it is one question again.
+    list.talks();
+    list.not_yet(given.id);
+    assert_eq!(list.nobodys_words(), "And tell");
+}
+
+/// Without the writer a hand reads what they said, and not what the Director made of it.
+#[test]
+fn whoever_writes_a_text_does_all_that_they_said_with_it() {
+    let mut list = at_work();
+    let text = Line::Text(3, "Ana".into());
+    says(&mut list, "Play some jazz, open the map and tell Ana that I come.");
+    answers(
+        &mut list,
+        [
+            Line::Ready(2, step("play some jazz")),
+            text,
+            Line::Add(3, Part::Words("I come.".into())),
+            Line::Ready(4, Step::Send(3)),
+            Line::Ready(5, step("open the map")),
+        ],
+    );
+    says(&mut list, "No, no jazz.");
+    answers(&mut list, [Line::Undo(2)]);
+    list.ends(1, done());
+    list.finishes();
+    let given = next(&mut list, FIRST);
+    let words = "Play some jazz, open the map and tell Ana that I come. No, no jazz.";
+    assert_eq!((given.len(), &given[0].what), (1, &What::Whole(words.into())));
+    assert_eq!(given[0].from, [2, 3]);
+    assert_eq!(states(&list), ["done", "dropped", "taken"], "nothing is left beside it");
+    assert_eq!(list.get(given[0].id).unwrap().also, [3, 4, 5]);
+}
+
+#[test]
+fn what_a_hand_has_the_director_hears_and_has_not_to_answer() {
+    let mut list = at_work();
+    says(&mut list, "And the calendar.");
+    list.asks().unwrap();
+    let (_, sentences, taken) = list.told();
+    assert_eq!((sentences.len(), taken), (2, vec![1]));
+}
+
+/// It gave the number that the list has for the whole, too.
+#[test]
+fn a_number_belongs_to_what_the_director_gave_it_to_last() {
+    let mut list = List::default();
+    says(&mut list, "Open the calendar.");
+    goes_whole(&mut list);
+    says(&mut list, "And look at Thursday.");
+    list.not_yet(1);
+    let id = goes_whole(&mut list).id;
+    list.talks();
+    list.asks().unwrap();
+    list.tells(Line::Now(1, step("look at Thursday in the calendar")), allows);
+    list.answered();
+    says(&mut list, "And tell Ana that I come.");
+    let lines = [
+        Line::Text(id, "Ana".into()),
+        Line::Add(id, Part::Words("I come.".into())),
+    ];
+    answers(&mut list, lines);
+    let What::Text { text, .. } = &list.entries()[1].what else {
+        panic!("{:?}", list.entries());
+    };
+    assert_eq!(text.words(), "I come.");
+    says(&mut list, "No, not to Ana.");
+    answers(&mut list, [Line::Undo(id)]);
+    assert_eq!(states(&list), ["taken", "dropped"]);
+}

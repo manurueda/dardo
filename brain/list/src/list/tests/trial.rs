@@ -427,3 +427,131 @@ fn what_nobody_has_when_they_have_finished_goes_to_the_first_hand() {
     list.ends(1, done());
     assert_eq!(next(&mut list, FIRST)[0].what, What::Whole(JAZZ.into()));
 }
+
+/// A hand has asked them something. A step and a text wait behind that, and now they
+/// answer: `words`.
+fn answered_with(words: &str) -> List {
+    let mut list = heard(
+        Helpers::default(),
+        &["Open the mail.", "Play some jazz.", "Tell Ana that I come."],
+    );
+    let lines = [
+        Line::Now(1, step("open the mail")),
+        Line::Ready(2, step("play some jazz")),
+        Line::Text(3, "Ana".into()),
+        Line::Add(3, Part::Words("I come.".into())),
+        Line::Ready(4, Step::Send(3)),
+    ];
+    answers(&mut list, lines);
+    next(&mut list, FIRST);
+    list.finishes();
+    list.ends(1, Ended::Asks("Which mail?".into()));
+    list.untold();
+    says(&mut list, words);
+    goes_whole(&mut list);
+    list.talks();
+    list.asks().unwrap();
+    list
+}
+
+#[test]
+fn what_they_do_not_want_any_more_nobody_does_whoever_has_the_sentence() {
+    for (line, others) in [
+        (Line::Undo(2), ["dropped", "now", "ready"]),
+        (Line::Undo(3), ["ready", "dropped", "dropped"]),
+        (Line::UndoAll, ["dropped", "dropped", "dropped"]),
+    ] {
+        let mut list = answered_with("The first one. And leave the other.");
+        list.tells(line.clone(), allows);
+        list.answered();
+        assert_eq!(states(&list), [&["taken"][..], &others].concat(), "{line:?}");
+        assert!(list.is_on_trial(1), "the answer is still on its way");
+        // They go on. What they do not want they do not want then either.
+        assert_eq!(list.not_yet(1), [Event::Changed(1)]);
+        assert_eq!(states(&list), [&["asks"][..], &others].concat(), "{line:?}");
+    }
+}
+
+#[test]
+fn what_they_change_is_for_the_hand_that_has_the_sentence() {
+    let words = "The first one. And tell her that I bring the tent.";
+    for (line, left) in [
+        (Line::Add(3, Part::Words("I bring the tent.".into())), &[1, 2][..]),
+        (Line::Change(2, step("play some rock")), &[1, 3, 4]),
+        (Line::Ready(5, Step::Send(3)), &[1, 2]),
+    ] {
+        let mut list = answered_with(words);
+        list.tells(line.clone(), allows);
+        list.answered();
+        let ids: Vec<Id> = list.entries().iter().map(|entry| entry.id).collect();
+        assert_eq!((&ids[..], list.is_on_trial(1)), (left, false), "{line:?}");
+        let Some(Turn::Changes(What::Whole(now))) = list.turn(1) else {
+            panic!("{line:?}: its hand does not hear of it");
+        };
+        let said = if left == [1, 2] {
+            "Tell Ana that I come."
+        } else {
+            "Play some jazz."
+        };
+        assert!(now.contains(said) && now.ends_with(words), "{line:?}: {now}");
+    }
+}
+
+/// "Leave the music", to a question about something else that the same hand does.
+#[test]
+fn a_part_that_an_answer_takes_back_is_there_again_when_the_answer_goes_away() {
+    let mut list = List::default();
+    says(&mut list, "Open the calendar and play some jazz.");
+    goes_whole(&mut list);
+    list.talks();
+    list.asks().unwrap();
+    list.tells(Line::Now(1, step("open the calendar")), allows);
+    list.tells(Line::Now(2, step("play some jazz")), allows);
+    list.answered();
+    list.finishes();
+    list.ends(1, Ended::Asks("Which calendar?".into()));
+    list.untold();
+    says(&mut list, "Mine. And leave the music.");
+    goes_whole(&mut list);
+    list.talks();
+    list.asks().unwrap();
+    assert_eq!(list.tells(Line::Undo(2), allows), []);
+    list.answered();
+    assert_eq!(list.entries()[0].also, [1]);
+    list.not_yet(1);
+    assert_eq!(
+        (states(&list), &list.entries()[0].also[..]),
+        (vec!["asks"], &[1, 2][..])
+    );
+}
+
+#[test]
+fn what_had_asked_them_is_as_it_was_when_the_answer_goes_away() {
+    let writer = Helpers {
+        writer: true,
+        ..Helpers::default()
+    };
+    let mut list = heard(writer, &["Tell Ana that I come.", "Send it."]);
+    let lines = [
+        Line::Text(1, "Ana".into()),
+        Line::Add(1, Part::Said(1)),
+        Line::Ready(2, Step::Send(1)),
+    ];
+    answers(&mut list, lines);
+    next(&mut list, Hand::Writer);
+    list.ends(1, done());
+    list.finishes();
+    assert_eq!(ids(&next(&mut list, FIRST)), [2]);
+    list.ends(2, Ended::Asks("Which Ana?".into()));
+    list.untold();
+    let before = list.entries().to_vec();
+    says(&mut list, "The one from work.");
+    let given = goes_whole(&mut list);
+    assert_eq!(
+        (given.id, said(&given)),
+        (2, "Tell Ana that I come. Send it. The one from work.".into())
+    );
+    list.talks();
+    list.not_yet(2);
+    assert_eq!(list.entries(), before);
+}

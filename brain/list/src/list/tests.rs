@@ -9,6 +9,7 @@ mod trial;
 mod untold;
 mod waits;
 mod whole;
+mod whose;
 
 use std::time::Duration;
 
