@@ -456,8 +456,9 @@ fn without_a_writer_a_text_is_written_at_the_end_in_their_own_words() {
         panic!("{given:?}");
     };
     assert!(words.contains("Write to Ana") && words.ends_with("Send it."), "{words}");
-    assert_eq!(states(&list), ["done", "taken", "taken"]);
-    assert_eq!(list.ends(2, done()), [Event::Is(2), Event::Is(3), Event::Over(1)]);
+    assert_eq!(states(&list), ["done", "taken"], "both are one thing now");
+    assert_eq!(list.get(2).unwrap().also, [2, 3]);
+    assert_eq!(list.ends(2, done()), [Event::Is(2), Event::Over(1)]);
 }
 
 #[test]
@@ -729,7 +730,7 @@ fn a_text_that_the_writer_cannot_write_goes_to_the_first_operator() {
     assert_eq!(next(&mut list, Hand::Operator(1)), []);
     let given = next(&mut list, FIRST);
     assert_eq!(given[0].what, What::Whole("Write to Ana that I come. Send it.".into()));
-    assert_eq!((given.len(), states(&list)), (1, vec!["taken", "taken"]));
+    assert_eq!((given.len(), states(&list)), (1, vec!["taken"]));
 }
 
 #[test]
@@ -741,8 +742,9 @@ fn whoever_writes_a_text_hears_that_it_is_not_to_be_sent() {
     list.turn(1);
     list.hears(sentence(3, "No, do not send it."));
     answers(&mut list, [Line::Undo(2)]);
-    assert!(matches!(list.turn(1), Some(Turn::Changes(What::Whole(_)))));
-    assert_eq!(states(&list), ["taken", "dropped"]);
+    let words = "Write to Ana that I come. Send it. No, do not send it.";
+    assert_eq!(list.turn(1), Some(Turn::Changes(What::Whole(words.into()))));
+    assert_eq!((states(&list), &list.entries()[0].also[..]), (vec!["taken"], &[1][..]));
     list.ends(1, Ended::GivesBack);
     list.finishes();
     assert_eq!(ids(&next(&mut list, FIRST)), [1]);

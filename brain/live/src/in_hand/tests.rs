@@ -130,16 +130,10 @@ async fn a_command_goes_on_only_with_all_that_its_reply_is_for() {
 async fn what_it_has_not_begun_with_goes_back_alone() {
     let stage = Stage::new(["DONE"]);
     let writes = |words: &str| Line::Add(3, Part::Words(words.into()));
-    let lines = [
-        now(1, "open the mail"),
-        now(2, "find the bill"),
-        Line::Text(3, "Ana".into()),
-        writes("I come later."),
-    ];
-    stage.keeper.says(
-        "Open the mail, find the bill and write to Ana that I come later.",
-        lines,
-    );
+    let lines = [now(1, "open the mail"), now(2, "find the bill")];
+    stage.keeper.says("Open the mail and find the bill.", lines);
+    let lines = [Line::Text(3, "Ana".into()), writes("I come later.")];
+    stage.keeper.says("Write to Ana that I come later.", lines);
     stage.keeper.finishes();
     let in_hand = InHand::new(HAND, stage.keeper.clone(), stage.session.clone());
     in_hand.keeps(gets(&in_hand).await);

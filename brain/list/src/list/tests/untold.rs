@@ -116,9 +116,10 @@ fn what_they_said_before_they_saw_a_question_does_not_answer_it() {
     assert_eq!((next(&mut list, FIRST), list.has_open()), (vec![], false));
 
     says(&mut list, "My cousin.");
-    assert_eq!(goes_whole(&mut list).what, What::Whole("My cousin.".into()));
-    assert_eq!(states(&list), ["dropped", "taken", "now"]);
-    list.ends(3, done());
+    let both = "open the chat of Ana. My cousin.";
+    assert_eq!(goes_whole(&mut list).what, What::Whole(both.into()));
+    assert_eq!(states(&list), ["taken", "now"]);
+    list.ends(1, done());
     assert_eq!(ids(&next(&mut list, FIRST)), [2]);
 }
 
@@ -141,7 +142,7 @@ fn a_text_and_its_sending_say_one_thing() {
     list.finishes();
     next(&mut list, FIRST);
     list.ends(1, with_words("She has it."));
-    assert_eq!(states(&list), ["done", "done"]);
+    assert_eq!(states(&list), ["done"]);
     assert_eq!(list.untold(), [(1, Told::Done("She has it.".into()))]);
 }
 

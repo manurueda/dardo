@@ -97,7 +97,7 @@ async fn the_model_hears_what_was_not_done_and_why() {
         );
         assert_eq!(
             (stage.told(), stage.keeper.ended()),
-            (vec![says("All right.")], vec![done(2, "")])
+            (vec![says("All right.")], vec![done(1, "")])
         );
     }
 }
@@ -126,7 +126,7 @@ async fn what_only_waited_itself_was_not_under_way() {
         let told = stage.reads(question);
         let all = format!("{before}\n\n{both}");
         assert!(told.starts_with(all.trim_start()), "{told}");
-        assert_eq!(stage.session.ran(), ["2: press cmd+1"]);
+        assert_eq!(stage.session.ran(), ["1: press cmd+1"]);
     }
 }
 

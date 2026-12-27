@@ -138,6 +138,7 @@ impl List {
             (Ended::Wrote(words), None) => {
                 // Without the writer whoever does it hears of it once more, as it was.
                 if self.helpers.writer {
+                    self.were_whole.insert(id);
                     entry.what = What::Text {
                         to: "here".into(),
                         text: Text::composed(words, self.tongue),

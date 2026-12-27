@@ -88,11 +88,7 @@ fn what_stands_behind_a_question_goes_on_after_the_answer() {
         says(&mut list, "My cousin.");
         assert!(list.asks().is_none() && list.may_go_whole());
         let mut id = goes_whole(&mut list).id;
-        assert_eq!(
-            states(&list),
-            ["dropped", "taken", "now", "ready"],
-            "it stands before the two"
-        );
+        assert_eq!(states(&list), ["taken", "now", "ready"], "it stands before the two");
         assert_eq!(next(&mut list, FIRST), []);
         if goes_on {
             says(&mut list, "The one in Rome.");
@@ -111,7 +107,7 @@ fn what_stands_behind_a_question_goes_on_after_the_answer() {
         for id in [id, 2, 3] {
             list.ends(id, done());
         }
-        assert_eq!(states(&list), ["dropped", "done", "done", "done"]);
+        assert_eq!(states(&list), ["done", "done", "done"]);
         assert_eq!(list.get(1).unwrap().ran, [7], "nothing went back");
     }
 }

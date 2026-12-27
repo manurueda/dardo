@@ -169,6 +169,11 @@ impl Life {
 
     fn ends(&mut self, at: usize, nth: usize, how: Ended) {
         let has = self.hands[at].1.remove(nth);
+        if let (Ended::Wrote(_), Some(entry)) = (&how, self.list.get(has.id))
+            && self.hands[1].0 == Hand::Writer
+        {
+            self.written.extend(&entry.from);
+        }
         if !matches!(how, Ended::GivesBack) {
             // It says what came of it only once the app is through.
             self.lines_end(Some(has.id));

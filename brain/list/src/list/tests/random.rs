@@ -48,6 +48,8 @@ struct Life {
     asked: Option<Question>,
     /// The Director has answered to all of them up to this one.
     answered: u64,
+    /// A hand had all of these, and wrote a text.
+    written: BTreeSet<u64>,
     /// It was asked about these, and nobody has taken its answer away.
     has_answered: BTreeSet<u64>,
     /// They asked to wait, and said no more.
@@ -95,6 +97,7 @@ impl Life {
             on_trial: None,
             asked: None,
             answered: 0,
+            written: BTreeSet::new(),
             has_answered: BTreeSet::new(),
             is_held: false,
             is_missed: false,
@@ -230,9 +233,8 @@ impl Life {
     /// They have finished, all of it is answered or one hand has it, and they did not
     /// ask to wait.
     fn may_go_out(&self) -> bool {
-        let has_it = |number: &u64| self.wholes().any(|whole| whole.from.contains(number));
         let mut heard = self.list.heard().iter().map(|sentence| sentence.number);
-        let is_answered = heard.all(|number| number <= self.answered || has_it(&number));
+        let is_answered = heard.all(|number| number <= self.answered || self.is_with_a_hand(&number));
         let is_asked = self.asked.as_ref().is_some_and(|question| !question.is_moot);
         !self.talks && is_answered && !is_asked && !self.is_held && !self.is_missed
     }
@@ -252,6 +254,11 @@ impl Life {
         self.unwanted.extend(gone.filter_map(speaks_of));
     }
 
+    /// Nobody asks the Director about that one.
+    fn is_with_a_hand(&self, number: &u64) -> bool {
+        self.written.contains(number) || self.wholes().any(|whole| whole.from.contains(number))
+    }
+
     /// What one hand does as they said it.
     fn wholes(&self) -> impl Iterator<Item = &Entry> {
         let is_whole = |entry: &&Entry| entry.by == By::Voice && matches!(entry.what, What::Whole(_));
@@ -263,8 +270,15 @@ impl Life {
     /// Then, and when they hear how it ended, nothing is on trial any more.
     fn settles(&mut self, events: &[Event]) {
         self.is_missed &= self.list.is_open;
-        let added = events.iter().find(|event| matches!(event, Event::Added(_)));
-        if let Some(whole) = added.and_then(speaks_of) {
+        let last = self.list.heard().last().map(|sentence| sentence.number);
+        let is_answer = |entry: &Entry| entry.state == State::Now && entry.from.last().copied() == last;
+        let has_all = events.iter().find(|event| match event {
+            Event::Added(_) => true,
+            // What had asked them goes on with the answer.
+            Event::Changed(id) => self.list.get(*id).is_some_and(is_answer),
+            _ => false,
+        });
+        if let Some(whole) = has_all.and_then(speaks_of) {
             self.on_trial = None;
             let from = self.list.get(whole).map_or(vec![], |entry| entry.from.clone());
             if self.list.heard().iter().all(|it| from.contains(&it.number)) {

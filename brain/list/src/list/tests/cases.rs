@@ -159,8 +159,9 @@ fn a_wait_holds_up_no_order_of_which_nothing_waits() {
     assert_eq!(list.ends(1, done()), [Event::Is(1), Event::Finished, Event::Over(1)]);
 }
 
+/// Whoever writes a text sends it, too, so nothing of it is over before that.
 #[test]
-fn as_long_as_a_text_is_not_written_its_sending_waits() {
+fn as_long_as_a_text_is_not_written_it_is_not_sent() {
     for how in [
         Ended::Asks("Which Ana?".into()),
         Ended::Wrote("I am late.".into()),
@@ -171,14 +172,10 @@ fn as_long_as_a_text_is_not_written_its_sending_waits() {
         answers(&mut list, a_text_and_its_sending());
         list.finishes();
         next(&mut list, FIRST);
-        assert_eq!(states(&list), ["taken", "taken"]);
         list.ends(1, how.clone());
-        let send = &list.entries()[1];
-        assert_eq!(
-            (&send.what, &send.state),
-            (&What::Send(1), &State::Ready(Hold::SaidSo)),
-            "{how:?}"
-        );
+        let text = &list.entries()[0];
+        assert_eq!(text.what, What::Whole("Write to Ana. And send it.".into()));
+        assert!(text.state.is_open() && text.also == [1, 2], "{how:?}");
     }
 }
 
@@ -238,8 +235,15 @@ fn a_text_waits_with_its_sending_so_it_goes_out_once() {
     list.finishes();
     assert_eq!(next(&mut list, FIRST), []);
     list.finds(&quest, Finding::Nothing("no page has it".into()));
-    assert_eq!(ids(&next(&mut list, FIRST)), [1, 2], "whoever writes it sends it");
-    assert_eq!(states(&list), ["taken", "taken", "taken"]);
+    assert_eq!(
+        ids(&next(&mut list, FIRST)),
+        [1],
+        "whoever writes it looks and sends it, too"
+    );
+    assert_eq!(
+        (states(&list), &list.entries()[0].also[..]),
+        (vec!["taken"], &[1, 2, 3][..])
+    );
 }
 
 /// The text is of an order that is over, and grows once more.

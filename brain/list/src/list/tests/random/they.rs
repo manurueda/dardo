@@ -216,7 +216,9 @@ impl Life {
     fn tells(&mut self, line: Line, question: &Question) -> Holds {
         let begins = match &line {
             Line::Now(_, Step::Do(step)) => matches!(allows("", step), Early::Yes(_)),
-            Line::Find(..) | Line::Text(..) => true,
+            Line::Find(..) => true,
+            // Without a writer it waits until all of it is said.
+            Line::Text(..) => self.hands[1].0 == Hand::Writer,
             _ => false,
         };
         // Of what one hand does they may want only the rest.
@@ -267,12 +269,17 @@ impl Life {
         let from = match on_trial.and_then(|id| self.list.get(id)) {
             Some(entry) => entry.from.clone(),
             None => {
-                let has_it = |number: &u64| self.wholes().any(|whole| whole.from.contains(number));
                 let numbers = self.list.heard().iter().map(|sentence| sentence.number);
-                numbers.filter(|number| !has_it(number)).collect()
+                numbers.filter(|number| !self.is_with_a_hand(number)).collect()
             }
         };
-        let new: Vec<u64> = from.into_iter().filter(|number| *number > self.answered).collect();
+        let round = self
+            .on_trial
+            .as_ref()
+            .filter(|_| on_trial.is_some())
+            .map_or(0, |trial| trial.round);
+        let since = self.answered.max(round);
+        let new: Vec<u64> = from.into_iter().filter(|number| *number > since).collect();
         self.notes(format!("{asked:?} about {new:?}"));
         self.holds(asked.finished != self.talks, "it hears that they have finished")?;
         let is_needed = asked.finished || on_trial.is_some() && !new.is_empty() || !may_go_whole;
@@ -280,7 +287,14 @@ impl Life {
         let is_again = new.iter().any(|number| self.has_answered.contains(number));
         self.holds(!is_again, "it is asked twice")?;
         let last = sentences.last().map_or(0, |last| last.number);
-        let is_told = |id: Id| entries.iter().any(|entry| entry.id == id) || new.iter().any(|new| *new > last);
+        // It can be one that had asked them, and that it sees as it was before their answer.
+        let before = self.on_trial.as_ref().map_or(&[][..], |trial| &trial.before);
+        let is_as_before = |entry: &Entry| before.iter().any(|was| (was.id, &was.what) == (entry.id, &entry.what));
+        let is_new = |entry: &Entry| !is_as_before(entry);
+        let is_told = |id: Id| {
+            let has_it = entries.iter().any(|entry| entry.id == id && is_new(entry));
+            has_it || new.iter().any(|new| *new > last)
+        };
         self.holds(!on_trial.is_some_and(is_told), "it sees what is on trial")?;
         self.asked = Some(Question {
             until: if on_trial.is_some() { last } else { self.said },

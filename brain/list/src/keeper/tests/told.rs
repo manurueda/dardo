@@ -67,25 +67,24 @@ async fn those_who_count_hear_of_a_whole_order_from_its_first_sentence_on() {
     let is = |id, state| Noted::Entry {
         id,
         state,
-        from: Some(2),
+        from: Some(if id == 1 { 1 } else { 2 }),
     };
     let held = |id, why| Noted::Held { id, why };
 
     keeper.talks();
     keeper.hears(sentence(1, "Open the mail."));
     keeper.stands(1);
+    answers(&keeper, [Line::Now(1, step("open the mail"))]);
     keeper.hears(sentence(2, "Write to Ana, and send it."));
-    assert_eq!(told(), [said(1, 14), Noted::Stands(1), said(2, 26)]);
+    assert_eq!(told(), [said(1, 14), Noted::Stands(1), is(1, "now"), said(2, 26)]);
 
     let lines = [
-        Line::Now(1, step("open the mail")),
         Line::Text(2, "Ana".into()),
         Line::Ready(3, Step::Send(2)),
         Line::Now(4, step("delete the last one")),
     ];
     answers(&keeper, lines);
     let written = [
-        is(1, "now"),
         is(2, "now"),
         is(3, "ready"),
         held(3, "said_so"),
@@ -105,18 +104,11 @@ async fn those_who_count_hear_of_a_whole_order_from_its_first_sentence_on() {
     keeper.finishes();
     assert_eq!(told(), [Noted::Finished, Noted::GoesOn, Noted::Finished]);
 
-    assert_eq!(ids(&keeper.next(FIRST).await), [1, 2, 4]);
-    let taken = [is(1, "taken"), is(2, "taken"), is(3, "taken"), is(4, "taken")];
-    assert_eq!(told(), taken);
-    [1, 2, 4].into_iter().for_each(|id| keeper.ends(id, done()));
-    let ended = [
-        is(1, "done"),
-        is(2, "done"),
-        is(3, "done"),
-        Noted::Sent(2),
-        is(4, "done"),
-    ];
-    assert_eq!(told(), ended, "and that was all of it");
+    // Without the writer all that comes from the sentence of a text is one thing by now.
+    assert_eq!(ids(&keeper.next(FIRST).await), [1, 2]);
+    assert_eq!(told(), [is(1, "taken"), is(2, "taken")]);
+    [1, 2].into_iter().for_each(|id| keeper.ends(id, done()));
+    assert_eq!(told(), [is(1, "done"), is(2, "done")], "and that was all of it");
     assert!(!keeper.is_open());
 
     // One of them they want back.

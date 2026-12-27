@@ -38,11 +38,7 @@ fn quest() -> Quest {
 
 #[test]
 fn what_may_begin_at_once_keeps_the_answer_on_its_way() {
-    for line in [
-        Line::Now(1, step("open the calendar")),
-        Line::Find(1, quest()),
-        Line::Text(1, "Ana".into()),
-    ] {
+    for line in [Line::Now(1, step("open the calendar")), Line::Find(1, quest())] {
         let mut list = on_trial();
         assert_eq!(list.asks(), Some(Asked::default()));
         let (entries, sentences, _) = list.told();
@@ -87,6 +83,8 @@ fn what_has_to_wait_anyway_is_one_question_with_all_their_words() {
         Line::Ready(1, step("send the letter")),
         Line::Now(1, step("delete the last one")),
         Line::Now(1, Step::Answer("when am I free".into())),
+        // Whoever writes it begins once they have finished.
+        Line::Text(1, "Ana".into()),
         // These are about words that the hand has already.
         Line::Add(1, Part::Said(1)),
         Line::Change(1, step("open the mail")),
@@ -414,9 +412,12 @@ fn what_nobody_has_when_they_have_finished_goes_to_the_first_hand() {
     says(&mut list, "The next one.");
     list.finishes();
     assert_eq!(
-        (states(&list), ids(&next(&mut list, FIRST))),
-        (vec!["dropped", "now"], vec![2])
+        (states(&list), list.entries()[0].from.clone()),
+        (vec!["now"], vec![1, 2])
     );
+    let given = next(&mut list, FIRST).remove(0);
+    let both = format!("{CALENDAR} The next one.");
+    assert_eq!((given.id, given.what), (1, What::Whole(both)));
 
     // The same beside an answer that is still on trial.
     let mut list = on_trial();

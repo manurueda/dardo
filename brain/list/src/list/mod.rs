@@ -148,6 +148,8 @@ pub struct List {
     goes_back: BTreeMap<Id, Hand>,
     /// They begin again after that.
     again: BTreeSet<Id>,
+    /// Those were all that they said, and are a text by now.
+    were_whole: BTreeSet<Id>,
     /// The sentences of this order in which they took these back.
     taken_back_in: BTreeMap<Id, Vec<u64>>,
     /// These only play something, which leads nowhere.

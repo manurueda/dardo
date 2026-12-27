@@ -164,7 +164,8 @@ async fn what_has_to_wait_is_given_out_again_once_they_have_finished() {
         keeper.finishes();
     };
     let (again, ()) = join(keeper.next(FIRST), they).await;
-    assert_eq!(again, before, "the hand has the line that goes out now");
+    let what = |given: &[Given]| -> Vec<(Id, What)> { given.iter().map(|it| (it.id, it.what.clone())).collect() };
+    assert_eq!(what(&again), what(&before), "the hand has the line that goes out now");
     assert!(keeper.has_finished(1));
     assert_eq!((keeper.order(1), keeper.order(9)), (1, 0));
 }

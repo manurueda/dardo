@@ -7,9 +7,9 @@ use super::*;
 pub struct OnTrial {
     pub id: Id,
     /// The last sentence before the round that it is from.
-    round: u64,
+    pub round: u64,
     /// What else was there before it.
-    before: Vec<Entry>,
+    pub before: Vec<Entry>,
     /// Somebody has changed that since.
     pub is_changed: bool,
 }
