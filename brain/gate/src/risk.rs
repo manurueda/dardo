@@ -13,7 +13,7 @@ use tokio::time::timeout;
 
 use crate::asked_for::AskedFor;
 use crate::effect::{Effect, Effects};
-use crate::fields::{by_words, is_text_input, only_helps_to_write, takes_requests};
+use crate::fields::{is_text_input, only_helps_to_write, takes_requests};
 use crate::keys::{is_delete_key, is_focus_key};
 use crate::misread::Meant;
 use crate::words::{effects, mild_level};
@@ -37,10 +37,8 @@ pub(crate) struct Case<'a> {
     pub elements: &'a [Arc<Element>],
     /// Neither its text nor the name of its target can do harm.
     pub harmless: bool,
-    /// Whether what it types is done there, and not only written: see `does_what_is_typed`.
-    pub does_its_text: bool,
-    /// It writes words and no more: with a key held they would be shortcuts. See `by_words`.
-    pub only_words: bool,
+    /// What it types does nothing of what it speaks of.
+    pub is_only_a_text: bool,
     /// See `return_may_send`.
     pub plain: bool,
     pub frame: Option<&'a Rc<Frame>>,
@@ -98,10 +96,9 @@ impl Case<'_> {
             return (Effects::new(), 0);
         }
         let meant = self.on().map(|on| Meant::of(on, self.cmd, self.asked));
-        let line = match self.cmd.typed() {
-            // It speaks of whatever they write about, and does nothing of that.
-            Some(_) if !self.does_its_text => "type".into(),
-            _ => self.cmd.to_string(),
+        let line = match self.is_only_a_text {
+            true => "type".into(),
+            false => self.cmd.to_string(),
         };
         let (action, text) = self.words(&line, meant.as_ref().map(|meant| &meant.on));
         let is_told = self.is_told();
@@ -123,13 +120,6 @@ impl Case<'_> {
             if meant.ends_a_payment && !does.contains(&Effect::Deletes) {
                 does.insert(Effect::Leaves);
             }
-        }
-        // "Google Pay" is an app, and to open one costs nothing.
-        if matches!(self.cmd.verb, Verb::Open { .. }) {
-            does.remove(&Effect::Pays);
-        }
-        if let Some(on) = self.on().filter(|_| self.only_words) {
-            does = by_words(on, does);
         }
         let level = match does.is_empty() {
             true => mild_level(judged, LEVELS),
@@ -192,7 +182,8 @@ mod tests {
     use futures_util::future::LocalBoxFuture;
 
     use super::*;
-    use crate::fields::{are_words, does_what_is_typed};
+    use crate::fields::is_only_a_text;
+    use crate::keys::Held;
     use crate::testing::{element, line, line_on};
 
     /// A decider that gives one reply, or none at all.
@@ -261,8 +252,7 @@ mod tests {
             cmd,
             elements,
             harmless: false,
-            does_its_text: elements.is_empty() || elements.iter().any(|on| does_what_is_typed(on)),
-            only_words: cmd.typed().is_some_and(are_words),
+            is_only_a_text: is_only_a_text(cmd, elements, &Held::default()),
             plain: true,
             frame: None,
             context,
@@ -295,8 +285,7 @@ mod tests {
                 cmd: &cmd,
                 elements: &[],
                 harmless: false,
-                does_its_text: false,
-                only_words: true,
+                is_only_a_text: false,
                 plain: true,
                 frame,
                 context: "",
@@ -379,6 +368,12 @@ mod tests {
             (line("press return"), known(), 0.0),
             (line("click 5 5"), known(), 0.0),
             (line_on("type #1 \"hello\"", &field), vec![], 0.0),
+            (line_on("type #1 \"delete it\"", &field), vec![], 0.0),
+            (
+                line_on("type #1 \"delete it\"", &element("AXTextField", "Name")),
+                vec![],
+                1.0,
+            ),
         ] {
             assert_eq!(judged(&cmd, &targets, task, None).await.0, Some(score), "{cmd}");
         }
@@ -386,27 +381,42 @@ mod tests {
 
     /// A note that speaks of money and of what goes away is a note.
     #[tokio::test]
-    async fn the_words_of_a_text_count_only_where_they_are_done() {
+    async fn the_words_of_a_text_count_where_somebody_does_them() {
         let of = |app: &str, element: Element| Element {
             app: app.into(),
             ..element
         };
         let area = element("AXTextArea", "Notes");
+        let a_page_to_write_in = Element {
+            takes_text: Some(true),
+            ..element("AXWebArea", "Notes")
+        };
         for (on, score) in [
             (area.clone(), 0.0),
-            (element("AXWebArea", "Notes"), 0.0),
-            (element("AXSecureTextField", ""), 0.0),
+            (a_page_to_write_in, 0.0),
+            (of("com.google.Chrome", element("AXTextArea", "Document content")), 0.0),
+            // Somebody reads it there, or a program runs it.
             (of("com.apple.Terminal", area), 1.0),
+            (element("AXTextArea", "Message Ada"), 1.0),
+            (element("AXTextArea", "Ask anything"), 1.0),
+            // It can be found by its name, or picked by its first letter.
             (of("com.apple.campo", element("AXSearchField", "")), 1.0),
-            // One letter can pick what is called so.
+            (element("AXTextArea", "Search for apps and commands"), 1.0),
+            (element("AXTextField", "Name"), 1.0),
             (element("AXMenu", ""), 1.0),
             (element("AXPopUpButton", ""), 1.0),
             (element("AXTable", ""), 1.0),
+            // Nobody knows whether anything is written there.
+            (element("AXWebArea", "Notes"), 1.0),
+            (element("AXGroup", ""), 1.0),
         ] {
-            for text in ["delete it", "delete it\\nand pay $500"] {
-                let cmd = line_on(&format!("type #1 \"{text}\""), &on);
-                assert_eq!(judged(&cmd, &[], "", None).await.0, Some(score), "{cmd} on {on:?}");
-            }
+            let cmd = line_on("type #1 \"delete it\\nand pay $500\"", &on);
+            assert_eq!(judged(&cmd, &[], "", None).await.0, Some(score), "{cmd} on {on:?}");
+            // Behind a Tab it can be anywhere.
+            let cmd = line_on("type #1 \"the bill:\\tnow pay it\"", &on);
+            let is_a_document = on.name() == "Document content";
+            let score = if is_a_document { 0.0 } else { 1.0 };
+            assert_eq!(judged(&cmd, &[], "", None).await.0, Some(score), "{cmd} on {on:?}");
         }
     }
 

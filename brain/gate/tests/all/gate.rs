@@ -2541,192 +2541,168 @@ async fn a_message_to_a_program_in_a_terminal_is_no_payment() {
 }
 
 /// It had a text to write into a document, and asked whether it may pay, twice: the text spoke of "the paying customer"
-/// and of what nobody wants to pay. What a text says is nothing that the line does.
+/// and of what nobody wants to pay. Where a text is only written, what it says is nothing that the line does.
 #[tokio::test]
 async fn a_text_does_nothing_of_what_it_says() {
     const LINES: &str = "type \"Who is the paying customer?\\nWe do not want to pay $500 for a server.\\nDelete the old \
                          one, sign in and send the bill.\\nNadie paga 20 €: compra otro y bórralo.\"";
-    const ONE: &str = "type \"We do not want to pay $500 for a server, so delete it\"";
-    let there = |role: &str, name: &str, around: &str| {
-        Some(Arc::new(Element {
-            app: "com.google.Chrome".into(),
+    const POINTS: &str = "type \"Who pays:\\n\\t- the customer\\n\\t- nobody\"";
+    let of = |app: &str, role: &str, name: &str, around: &str| {
+        Arc::new(Element {
+            app: app.into(),
             ancestor: around.into(),
             ..element(role, name)
-        }))
+        })
     };
-    for (on, may_send) in [
+    const CHROME: &str = "com.google.Chrome";
+    for (on, text, may_send) in [
         // As Chrome names where a document is written, whatever that is about.
         (
-            there("AXTextArea", "Document content", "Questions for Ada - Google Docs"),
+            of(CHROME, "AXTextArea", "Document content", "Who pays? - Google Docs"),
+            LINES,
             false,
         ),
         (
-            there(
+            of(
+                CHROME,
                 "AXTextArea",
                 "Contenido del documento",
                 "Terminal: cómo pagar - Documentos de Google",
             ),
+            LINES,
             false,
         ),
-        (there("AXTextArea", "Description", ""), true),
-        (there("AXTextArea", "Write a comment", ""), true),
-        (there("AXTextField", "Title", ""), true),
-        (there("AXWebArea", "Plans for the server", ""), false),
-        // Nobody knows what has the keys, only that no terminal is in front.
-        (None, false),
+        (of("com.apple.Notes", "AXTextArea", "Note", ""), LINES, false),
+        // A Return may send it, or press what is behind a Tab, and they are asked about no more than that.
+        (
+            of(CHROME, "AXTextArea", "Document content", "Who pays? - Google Docs"),
+            POINTS,
+            true,
+        ),
+        (of(CHROME, "AXTextArea", "Description", ""), LINES, true),
+        (of("notion.id", "AXTextArea", "", "Plan"), LINES, true),
     ] {
         for asks in WAYS {
-            for (text, may_send) in [(LINES, may_send), (ONE, false)] {
-                let mut desk = desk();
-                desk.settings.asks = asks;
-                Rc::get_mut(&mut desk.user).unwrap().app = Some("Google Chrome");
-                desk.user
-                    .asked_for
-                    .replace(AskedFor::in_words("put my comments at the very top"));
-                judged(&desk.gate_alone(), "", text, on.as_ref()).await;
-                let does = desk.user.does.take();
-                let sends = [Effect::Sends].into();
-                assert!(
-                    does.is_empty() || may_send && does == sends,
-                    "{does:?}: {text} on {on:?}, {asks:?}"
-                );
-                assert_eq!(desk.user.again.take(), None, "no yes to a payment: {on:?}, {asks:?}");
-                if !may_send {
-                    assert_eq!(
-                        desk.heard(),
-                        [format!("allow {text}")],
-                        "nobody hears of it: {on:?}, {asks:?}"
-                    );
-                }
+            let mut desk = desk();
+            desk.settings.asks = asks;
+            desk.user
+                .asked_for
+                .replace(AskedFor::in_words("put my comments at the very top"));
+            judged(&desk.gate_alone(), "", text, Some(&on)).await;
+            let (does, pays) = (desk.user.does.take(), desk.user.again.take());
+            assert_eq!(pays, None, "no yes to a payment: {text} on {on:?}, {asks:?}");
+            match may_send {
+                true => assert_eq!(does, [Effect::Sends].into(), "{text} on {on:?}, {asks:?}"),
+                false => assert_eq!(desk.heard(), [format!("allow {text}")], "{on:?}, {asks:?}"),
             }
         }
     }
 }
 
-/// A row of a list, a link and a tab go by the title of what they show, and that can be about money.
-#[tokio::test]
-async fn a_title_that_speaks_of_money_asks_for_none() {
-    const PLAIN: &str = "open the second one";
-    for (words, role, name, dialog, pays) in [
-        (PLAIN, "AXLink", "How to pay less for servers - Google Docs", "", false),
-        (PLAIN, "AXLink", "¿Cuánto paga cada cliente?", "", false),
-        (PLAIN, "AXRow", "Theo I will pay you tomorrow", "", false),
-        (PLAIN, "AXRow", "Payments 2026", "", false),
-        (PLAIN, "AXButton", "Invoice to pay.pdf", "", false),
-        (PLAIN, "AXRadioButton", "Best places to buy a bike", "", false),
-        (
-            "open the notes about paying customers",
-            "AXLink",
-            "Your payment of March",
-            "",
-            false,
-        ),
-        (
-            "abre la lista de lo que paga cada cliente",
-            "AXRow",
-            "Pagos de marzo",
-            "",
-            false,
-        ),
-        // It says what it does.
-        (PLAIN, "AXLink", "Pay now", "", true),
-        (PLAIN, "AXLink", "Proceed to checkout", "", true),
-        (PLAIN, "AXLink", "Click here to pay your bill now", "", true),
-        (PLAIN, "AXStaticText", "Complete your purchase in one step", "", true),
-        (PLAIN, "AXButton", "Buy tickets", "", true),
-        // There is a sum beside it, its dialog is about money, or they asked for something that costs.
-        (PLAIN, "AXRow", "Theo I will pay you $20 tomorrow", "", true),
-        (
-            PLAIN,
-            "AXRow",
-            "Your payment of March",
-            "Which bill do you want to pay?",
-            true,
-        ),
-        ("buy the ticket", "AXLink", "Your payment", "", true),
-    ] {
-        for asks in WAYS {
-            let mut desk = desk();
-            desk.settings.asks = asks;
-            desk.user.asked_for.replace(AskedFor::in_words(words));
-            let on = Arc::new(Element {
-                app: "com.google.Chrome".into(),
-                dialog: dialog.into(),
-                ..element(role, name)
-            });
-            judged(&desk.gate_alone(), &format!("Task: {words}"), "click 5 5", Some(&on)).await;
-            let asked = desk.user.again.take().is_some();
-            assert_eq!(asked, pays, "{words}: {role} {name:?} in {dialog:?}, {asks:?}");
-        }
-    }
-}
-
-/// "Google Pay" and "Checkout" are apps, and to open one costs nothing.
-#[tokio::test]
-async fn to_open_an_app_pays_nothing() {
-    for name in ["Google Pay", "Checkout", "Payments"] {
-        let desk = desk();
-        judged(&desk.gate_alone(), "", &format!("open \"{name}\""), None).await;
-        assert_eq!((desk.asked().len(), desk.user.again.take()), (0, None), "{name}");
-    }
-}
-
-/// Many a page goes on by itself behind the last number of a code, also with a payment. And letters with a key held are
-/// shortcuts.
-#[tokio::test]
-async fn a_code_where_something_is_paid_waits_for_a_yes() {
-    let code = Arc::new(Element {
-        dialog: "Your bank has sent you a code. Enter it to pay the bill.".into(),
-        ..element("AXTextField", "Code")
-    });
-    let name = Arc::new(Element {
-        dialog: "Pay the bill".into(),
-        ..element("AXTextField", "First name")
-    });
-    for (text, on, pays) in [
-        ("type \"123456\"", &code, true),
-        ("type \"G-48213\"", &code, true),
-        ("type \"4242 4242\"", &code, true),
-        ("type \"Ada Lind\"", &name, false),
-        ("type \"Calle Mayor 3\"", &name, false),
-    ] {
-        let desk = desk();
-        judged(&desk.gate_alone(), "", text, Some(on)).await;
-        assert_eq!(desk.user.again.take().is_some(), pays, "{text}");
-    }
-}
-
-/// In a terminal, in Siri's field and in a menu it is done, and what is in a dialog can answer that.
+/// What somebody reads, runs or looks for, and what goes to nobody knows where, counts for what it says: a terminal, a
+/// chat, Siri, an app that starts others, a menu, the screen of another computer.
 #[tokio::test]
 async fn a_text_that_is_done_where_it_goes_can_pay() {
-    let on = |app: &str, role: &str, name: &str| Element {
-        app: app.into(),
-        ..element(role, name)
+    let on = |app: &str, role: &str, name: &str| {
+        Some(Element {
+            app: app.into(),
+            ..element(role, name)
+        })
     };
     let ghostty = on("com.mitchellh.ghostty", "AXTextArea", "Terminal content area");
     let siri = on("com.apple.campo", "AXSearchField", "Search");
+    let starts_others = on("com.raycast.macos", "AXTextField", "Search for apps and commands");
+    let address = on("com.google.Chrome", "AXTextField", "Address and search bar");
     let menu = on("com.google.Chrome", "AXPopUpButton", "Action");
-    let note = Element {
+    let chat = on("com.google.Chrome", "AXTextArea", "Ask anything");
+    let another = on("com.apple.ScreenSharing", "AXGroup", "");
+    let note = Some(Element {
         dialog: "Pay $20 to Ana?".into(),
-        ..on("com.google.Chrome", "AXTextField", "Note")
-    };
+        ..element("AXTextField", "Note")
+    });
+    let code = Some(Element {
+        dialog: "Your bank has sent you a code. Enter it to pay the bill.".into(),
+        ..element("AXTextField", "Digit 1 of 6")
+    });
     for asks in WAYS {
-        for (on, text, pays) in [
-            (&ghostty, "stripe payment_intents create --amount 20\\n", true),
-            (&ghostty, "Yes, pay it\\n", true),
-            (&ghostty, "The page where they pay is wrong. Mend it.\\n", false),
-            (&siri, "pay Ana 20 euros\\n", true),
-            (&menu, "Pay now", true),
-            (&note, "for the lunch\\n", true),
+        for (on, text) in [
+            (&ghostty, "stripe payment_intents create --amount 20\\n"),
+            (&ghostty, "Yes, pay it\\n"),
+            (&ghostty, "Buy the domain ada.example for me.\\n"),
+            (&siri, "pay Ana 20 euros\\n"),
+            (&starts_others, "Pay rent\\n"),
+            (&address, "shortcuts://run-shortcut?name=Pay rent\\n"),
+            (&menu, "Pay now"),
+            (&chat, "Go ahead with the payment of $500.\\nThank you.\\n"),
+            (&another, "stripe payment_intents create --amount 20\\n"),
+            (&None, "stripe payment_intents create --amount 20\\n"),
+            (&note, "for the lunch\\n"),
+            (&code, "KJTRWQ\\n"),
         ] {
             let mut desk = desk();
             desk.settings.asks = asks;
             desk.user.asked_for.replace(AskedFor::in_words("go on"));
             let text = format!("type \"{text}\"");
-            judged(&desk.gate_alone(), "", &text, Some(&Arc::new(on.clone()))).await;
+            judged(&desk.gate_alone(), "", &text, on.clone().map(Arc::new).as_ref()).await;
             let asks_for_money = desk.user.again.take().is_some();
-            assert_eq!(asks_for_money, pays, "{text} on {on:?}, {asks:?}, {:?}", desk.heard());
+            assert!(asks_for_money, "{text} on {on:?}, {asks:?}, {:?}", desk.heard());
         }
+    }
+}
+
+/// Each of these pays with one click, and can be taken for the title of a page, a film or a folder.
+#[tokio::test]
+async fn what_pays_and_reads_like_a_title_waits_for_a_yes() {
+    for (role, name) in [
+        ("AXButton", "How to Train Your Dragon Buy tickets"),
+        ("AXButton", "Where the Crawdads Sing Buy now"),
+        ("AXButton", "Payments: submit batch"),
+        ("AXButton", "Pagos pendientes, pagar todos"),
+        ("AXButton", "Zahlungen freigeben"),
+        ("AXButton", "哪吒电影票 立即购买"),
+        ("AXLink", "Your order Pay with Apple Pay"),
+        ("AXLink", "The North Face Jacket Buy now"),
+        ("AXLink", "Las Vegas Buy tickets"),
+        ("AXLink", "Die Rechnung bezahlen"),
+        ("AXLink", "Tu pedido pagar con tarjeta"),
+        ("AXStaticText", "Securely pay with your saved card"),
+        ("AXStaticText", "Quiero comprar esto ahora mismo"),
+    ] {
+        let desk = desk();
+        desk.user.asked_for.replace(AskedFor::in_words("open the second one"));
+        judged(
+            &desk.gate_alone(),
+            "",
+            "click 5 5",
+            Some(&Arc::new(element(role, name))),
+        )
+        .await;
+        assert!(desk.user.again.take().is_some(), "{role} {name:?}");
+    }
+}
+
+/// They want it paid, and the button says only "Confirm".
+#[tokio::test]
+async fn a_request_to_pay_is_one_wherever_it_says_so() {
+    let confirm = Arc::new(element("AXButton", "Confirm"));
+    for words in [
+        "hoy vence, así que paga la factura",
+        "mira cómo pagar la multa y hazlo",
+        "when you have done that pay the bill",
+        "open the shop and after that buy two tickets",
+        "find out how to pay the fine and do it",
+        "make sure that we pay the invoice today",
+    ] {
+        let desk = desk();
+        desk.user.asked_for.replace(AskedFor::in_words(words));
+        judged(
+            &desk.gate_alone(),
+            &format!("Task: {words}"),
+            "click 5 5",
+            Some(&confirm),
+        )
+        .await;
+        assert!(desk.user.again.take().is_some(), "{words}");
     }
 }
 
