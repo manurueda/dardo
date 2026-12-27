@@ -5,7 +5,7 @@
 use std::sync::LazyLock;
 use std::thread;
 
-use dardo_score::{Count, Effect, Happened, Mac, Order, Player, What, Wrong, read};
+use dardo_score::{Count, Order, Play, Wrong, read, without};
 
 use Promise::*;
 
@@ -46,6 +46,7 @@ const ORDERS: [&[&str]; 12] = [
         "closes-first-in-one-breath",
         "tells-the-terminal-first",
         "sends-first-and-goes-on",
+        "goes-elsewhere-while-a-text-waits",
     ],
     // Only the last sentence says that it is to go out.
     &["goes-out-at-the-end", "a-new-mail-goes-out-at-the-end"],
@@ -131,6 +132,18 @@ const NOT_YET: &[(Promise, &[&str], &str)] = &[
          Claude, and that takes longer than one answer of Claude to all of it.",
     ),
     (
+        TheSameAtTheEnd,
+        &["two-terminals-behind-what-waits"],
+        "One sentence with a text for each of two windows, behind one that waits: Claude is asked for each text with \
+         the whole sentence, so it writes and sends both of them twice.",
+    ),
+    (EachThingOnce, &["two-terminals-behind-what-waits"], "The same."),
+    (
+        NeverLater,
+        &["two-terminals-behind-what-waits"],
+        "The same, and the second time takes as long as the first.",
+    ),
+    (
         NeverLater,
         &["two-in-japanese"],
         "Their second sentence stands alone, and Dardo first tries to open an app with the name \"and then the mail\".",
@@ -142,21 +155,37 @@ const NOT_YET: &[(Promise, &[&str], &str)] = &[
     ),
 ];
 /// The same with a Director that is wrong.
-const NOT_YET_WHEN_WRONG: &[(&[Wrong], Promise, &[&str], &str)] = &[(
-    &[Wrong::WaitsAtTheEnd],
-    ItEnds,
-    &[
-        "presses-in-an-app",
-        "a-breath-in-spanish",
-        "then-it-deletes",
-        "tells-the-terminal-first",
-        "sends-first-and-goes-on",
-        "louder-beside-what-waits",
-        "a-line-that-fails",
-    ],
-    "A hand has a line that waits for the end, and the Director says twice that they want to wait. The order stays \
+const NOT_YET_WHEN_WRONG: &[(&[Wrong], Promise, &[&str], &str)] = &[
+    (
+        &[Wrong::SaysNow, Wrong::FailsInTheThirdAnswer],
+        TheSameAtTheEnd,
+        &["two-terminals-behind-what-waits"],
+        "As with a right one: both texts go out twice.",
+    ),
+    (
+        &[Wrong::SaysNow, Wrong::FailsInTheThirdAnswer],
+        EachThingOnce,
+        &["two-terminals-behind-what-waits"],
+        "The same.",
+    ),
+    (
+        &[Wrong::WaitsAtTheEnd],
+        ItEnds,
+        &[
+            "louder-first",
+            "two-terminals-behind-what-waits",
+            "presses-in-an-app",
+            "a-breath-in-spanish",
+            "then-it-deletes",
+            "tells-the-terminal-first",
+            "sends-first-and-goes-on",
+            "louder-beside-what-waits",
+            "a-line-that-fails",
+        ],
+        "A hand has a line that waits for the end, and the Director says twice that they want to wait. The order stays \
      open for good: nobody lets that line go, and nobody tells them that it waits for a word of theirs.",
-)];
+    ),
+];
 
 /// Of all orders together.
 const ALL_TOGETHER: &str = "all together";
@@ -174,13 +203,13 @@ static ALL: LazyLock<Vec<Order>> = LazyLock::new(|| {
 /// With the switch off. The tests need it more than once, and it takes a while.
 static TODAY: LazyLock<Vec<Today>> = LazyLock::new(|| {
     let all = thread::spawn(|| {
-        let plays = all_played(&ALL, false, None).into_iter();
+        let plays = Play::all_of(&ALL, false, None).into_iter();
         let others: Vec<Order> = ALL
             .iter()
             .filter(|order| order.ends.is_some())
             .map(only_what_stays)
             .collect();
-        let mut others = all_played(&others, false, None).into_iter();
+        let mut others = Play::all_of(&others, false, None).into_iter();
         let is_there = |play: Result<Play, String>| play.unwrap_or_else(|why| panic!("with the switch off: {why}"));
         let all = plays.zip(&*ALL).map(|(play, order)| Today {
             play: is_there(play),
@@ -196,13 +225,6 @@ struct Today {
     play: Play,
     /// Of an order that cannot end like that: a play that ends as it shall.
     other: Option<Play>,
-}
-
-/// What one play came to.
-struct Play {
-    happened: Happened,
-    count: Count,
-    mac: Mac,
 }
 
 /// Dardo does at once, and as one thing, only what stays of that order with the switch on.
@@ -221,74 +243,10 @@ fn only_what_stays(order: &Order) -> Order {
     }
 }
 
-#[tokio::main(flavor = "local", start_paused = true)]
-async fn all_played(orders: &[Order], on: bool, wrong: Option<Wrong>) -> Vec<Result<Play, String>> {
-    let mut all = vec![];
-    for order in orders {
-        all.push(played(order, on, wrong).await);
-    }
-    all
-}
-
-/// Each in a brain of its own.
-async fn played(order: &Order, on: bool, wrong: Option<Wrong>) -> Result<Play, String> {
-    let player = Player::new(on).await;
-    player.directs(wrong);
-    let happened = player.tries(order).await?;
-    Ok(Play {
-        count: Count::of(&happened),
-        mac: player.mac(),
-        happened,
-    })
-}
-
-impl Play {
-    /// The lines that nobody takes back, each with what came of it.
-    fn heavy(&self) -> Vec<(&str, &[Effect])> {
-        let all = self.happened.all.iter().filter_map(|moment| match &moment.what {
-            What::Runs(ran) if !ran.effects.is_empty() => Some((&*ran.line, &*ran.effects)),
-            _ => None,
-        });
-        all.collect()
-    }
-
-    /// The Mac is as after that one, and what nobody takes back came of the same lines.
-    fn ends_as(&self, other: &Play) -> bool {
-        self.mac == other.mac && self.heavy() == other.heavy()
-    }
-
-    /// Of what nobody takes back nothing came of other lines than there, and nothing in another order.
-    fn does_less_than(&self, other: &Play) -> bool {
-        let mut others = other.heavy().into_iter();
-        self.heavy().iter().all(|line| others.any(|other| other == *line))
-    }
-
-    fn how_it_ends_otherwise(&self, other: &Play) -> String {
-        let mut told = format!("in front {}, volume {}", self.mac.front, self.mac.volume);
-        told += &format!(" and not {}, {}", other.mac.front, other.mac.volume);
-        for (this, other) in self.mac.apps.iter().zip(&other.mac.apps) {
-            for n in 0..this.windows.len().max(other.windows.len()) {
-                let (this, other) = (this.windows.get(n), other.windows.get(n));
-                if this != other {
-                    told += &format!("\n{this:?}\nand not {other:?}");
-                }
-            }
-        }
-        format!("{told}\n{:?}\nand not {:?}", self.heavy(), other.heavy())
-    }
-}
-
-/// The lines that are not among the others, whatever their order. One that is there twice needs two of them.
-fn without(lines: &[String], others: &[String]) -> Vec<String> {
-    let mut others = others.to_vec();
-    let is_new = |line: &&String| match others.iter().position(|other| other == *line) {
-        Some(at) => {
-            others.remove(at);
-            false
-        }
-        None => true,
-    };
-    lines.iter().filter(is_new).cloned().collect()
+/// Of what nobody takes back something came of a line that is not there, or in another order.
+fn does_more(on: &Play, today: &Play) -> bool {
+    let mut others = today.heavy().into_iter();
+    !on.heavy().iter().all(|line| others.any(|other| other == *line))
 }
 
 /// The promises that were not kept in a play with the switch on, and how that was seen.
@@ -299,24 +257,24 @@ fn broken(order: &Order, today: &Today, on: &Play, wrong: Option<Wrong>) -> Vec<
     }
     // They have never said the word that it waits for. What needs it is still to be done, and nothing else.
     let waits = wrong == Some(Wrong::WaitsAtTheEnd);
-    // When the Director is of no use it can also be as today.
     let end = today.other.as_ref().unwrap_or(&today.play);
-    let is_as = |other: &Play| match waits {
-        true => on.does_less_than(other),
-        false => on.ends_as(other),
+    let differs = |other: &Play| match waits {
+        true => does_more(on, other).then(|| format!("{:?} and not {:?}", on.heavy(), other.heavy())),
+        false => on.ends_otherwise(other),
     };
-    if !is_as(end) && !(wrong.is_some() && is_as(&today.play)) {
-        broken.push((TheSameAtTheEnd, on.how_it_ends_otherwise(end)));
-    }
+    // When the Director is of no use it can also be as today.
+    let is_as_today = |differs_from_today: bool| wrong.is_some() && !differs_from_today;
+    let otherwise = differs(end).filter(|_| !is_as_today(differs(&today.play).is_some()));
+    broken.extend(otherwise.map(|how| (TheSameAtTheEnd, how)));
     let differs = |stays: &[String]| {
         let (mut missing, more) = (without(stays, &on.count.stayed), without(&on.count.stayed, stays));
         missing.retain(|line| !waits || BEGINS_EARLY.iter().any(|begins| line.starts_with(begins)));
         (!missing.is_empty() || !more.is_empty()).then(|| format!("{missing:?} is missing, {more:?} is too much"))
     };
     let today_stays = &today.play.count.stayed;
-    let differs = differs(order.stays.as_ref().unwrap_or(today_stays))
-        .filter(|_| wrong.is_none() || differs(today_stays).is_some());
-    broken.extend(differs.map(|how| (EachThingOnce, how)));
+    let otherwise = differs(order.stays.as_ref().unwrap_or(today_stays));
+    let otherwise = otherwise.filter(|_| !is_as_today(differs(today_stays).is_some()));
+    broken.extend(otherwise.map(|how| (EachThingOnce, how)));
     // Nobody promised how soon it is, or how quiet, with one that is wrong.
     if wrong.is_some() {
         return broken;
@@ -347,11 +305,6 @@ struct Found {
 
 impl Found {
     fn of(order: &Order, today: &Today, on: Result<Play, String>, wrong: Option<Wrong>) -> Found {
-        if wrong.is_none()
-            && let Ok(on) = &on
-        {
-            println!("@@@@ {}\n{}", order.id, on.happened);
-        }
         let (broken, on) = match on {
             Ok(on) => (broken(order, today, &on, wrong), on.happened.to_string()),
             Err(why) => (vec![(ItEnds, "the play breaks off".into())], why),
@@ -447,7 +400,7 @@ fn each_order_is_explained_here() {
 
 #[test]
 fn with_the_switch_on_all_is_as_promised() {
-    let plays = thread::spawn(|| all_played(&ALL, true, None))
+    let plays = thread::spawn(|| Play::all_of(&ALL, true, None))
         .join()
         .expect("they can be played");
     let counts: Vec<Option<Count>> = plays
@@ -483,7 +436,7 @@ fn with_the_switch_on_all_is_as_promised() {
 
 #[test]
 fn a_director_that_is_wrong_does_no_harm() {
-    let plays = Wrong::ALL.map(|wrong| (wrong, thread::spawn(move || all_played(&ALL, true, Some(wrong)))));
+    let plays = Wrong::ALL.map(|wrong| (wrong, thread::spawn(move || Play::all_of(&ALL, true, Some(wrong)))));
     let mut all_news = String::new();
     for (wrong, plays) in plays {
         let plays = plays.join().expect("they can be played");

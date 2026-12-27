@@ -2,6 +2,7 @@
 //! they had finished. Values in, values out.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::ops::Range;
 
 use dardo_lines::{Grammar, quote};
 use dardo_protocol::NotDone;
@@ -42,6 +43,8 @@ pub struct Count {
     pub early: Vec<String>,
     /// Those of them of which something came that nobody takes back, and that they had not said yes to.
     pub too_early: Vec<String>,
+    /// And those of these that did not even wait until they paused for as long as one does who has finished.
+    pub beside_their_words: Vec<String>,
     /// The lines that did something which did not go back, in their order, a click with the name of what it pressed.
     pub stayed: Vec<String>,
     /// All that they were told and asked before they had finished.
@@ -60,6 +63,14 @@ impl Count {
         let agreed = agreed(happened);
         let is_early = |(at, _): &(u64, &Ran)| *at < finished(happened);
         let lines = |lines: Vec<(u64, &Ran)>| lines.into_iter().map(|(_, ran)| ran.line.clone()).collect();
+        // What nobody takes back and nobody had said yes to.
+        let heavy = |comes_then: &dyn Fn(u64) -> bool| {
+            let is_it = |(n, (at, ran)): &(usize, (u64, &Ran))| {
+                !ran.effects.is_empty() && !agreed.contains(n) && comes_then(*at)
+            };
+            lines(ran().enumerate().filter(is_it).map(|(_, ran)| ran).collect())
+        };
+        let pauses = pauses(happened);
         let since_the_last_sound = |at: u64| at as i64 - last_sound(happened) as i64;
         let is_over = |moment: &&Moment| matches!(moment.what, What::IsOver { .. });
         let mut by = BTreeMap::new();
@@ -89,14 +100,8 @@ impl Count {
                     .filter(|(_, ran)| acts(ran) && !waits(ran))
                     .collect(),
             ),
-            too_early: lines(
-                ran()
-                    .enumerate()
-                    .filter(|(n, ran)| is_early(ran) && !agreed.contains(n))
-                    .map(|(_, ran)| ran)
-                    .filter(|(_, ran)| !ran.effects.is_empty())
-                    .collect(),
-            ),
+            too_early: heavy(&|at| at < finished(happened)),
+            beside_their_words: heavy(&|at| !pauses.iter().any(|pause| pause.contains(&at))),
             stayed: stayed().map(|(.., ran)| as_written(ran)).collect(),
             told_early: told_early(happened),
         }
@@ -184,6 +189,22 @@ fn agreed(happened: &Happened) -> BTreeSet<usize> {
         }
     }
     agreed
+}
+
+/// When they are quiet for as long as one is who has finished, and longer. The last time does not end.
+fn pauses(happened: &Happened) -> Vec<Range<u64>> {
+    let mut pauses = vec![];
+    // Nobody has said anything yet.
+    let mut since = Some(0);
+    for moment in &happened.all {
+        match moment.what {
+            What::Says(_) => pauses.extend(since.take().map(|since| since..moment.at)),
+            What::Quiet => since = Some(moment.at + FINISHES),
+            _ => {}
+        }
+    }
+    pauses.extend(since.map(|since| since..u64::MAX));
+    pauses
 }
 
 fn told_early(happened: &Happened) -> Vec<String> {
@@ -647,5 +668,30 @@ mod tests {
             (1000, sends("click 9 9")),
         ];
         assert_eq!(count(all).too_early, ["press return"], "whatever the app said of it");
+    }
+
+    /// Who pauses for long enough has finished for all that anybody knows, and then goes on.
+    #[test]
+    fn what_goes_out_in_a_long_pause_does_not_go_out_beside_their_words() {
+        let sends = |line: &str| {
+            What::Runs(Ran {
+                effects: vec![Effect::Sends],
+                ..Ran::of(line)
+            })
+        };
+        let all = [
+            (0, says()),
+            (400, sends("press return")),
+            (600, What::Quiet),
+            (1099, sends("click 1 1")),
+            (1100, sends("click 2 2")),
+            (1300, says()),
+            (1300, sends("click 3 3")),
+            (1700, What::Quiet),
+            (2200, sends("click 4 4")),
+        ];
+        let count = count(all);
+        assert_eq!(count.beside_their_words, ["press return", "click 1 1", "click 3 3"]);
+        assert_eq!(count.too_early.len(), 4);
     }
 }

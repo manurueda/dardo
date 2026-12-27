@@ -1,6 +1,7 @@
 //! Plays one order after another through a whole brain, as in a real session. Whoever hears, thinks and acts is a
 //! stand-in, and the clock is the paused one of the test: it goes on when nobody has anything to do.
 
+use std::cell::Cell;
 use std::path::Path;
 use std::rc::Rc;
 use std::time::Duration;
@@ -34,7 +35,7 @@ const ALWAYS: [(&str, &str); 2] = [("DARDO_STT", "off"), ("DARDO_RUNS_DIR", "~/r
 const SEES_IT_WITHIN: Duration = Duration::from_secs(1);
 /// An order is over when nothing has come for so long.
 const QUIET: Duration = Duration::from_secs(2);
-/// What is not over by then never ends.
+/// What is not over by then never ends, if nobody says otherwise.
 const LONGEST: Duration = Duration::from_secs(5 * 60);
 
 pub struct Player {
@@ -43,6 +44,7 @@ pub struct Player {
     claude: Rc<Claude>,
     app: Rc<App>,
     phrases: Phrases,
+    longest: Cell<Duration>,
     began: Instant,
     /// The brain, its app and the microphone. They go on until this is dropped, and then the folder goes.
     work: [Job<()>; 3],
@@ -87,6 +89,7 @@ impl Player {
             claude,
             app,
             phrases,
+            longest: LONGEST.into(),
             began: Instant::now(),
             work,
             home,
@@ -104,6 +107,12 @@ impl Player {
     /// From the next order on the Director goes wrong in this way. `None`: it does what the order says.
     pub fn directs(&self, wrong: Option<Wrong>) {
         self.claude.directs(wrong);
+    }
+
+    /// So long from the beginning of an order to its end, and it never ends. Whoever knows how long theirs are does not
+    /// have to play five minutes in which nothing comes.
+    pub fn gives_up_after(&self, longest: Duration) {
+        self.longest.set(longest);
     }
 
     /// The user wants a record of their orders.
@@ -176,7 +185,7 @@ impl Player {
             sleep(MOMENT).await;
             // What they fell over is printed above.
             let is_gone = self.work.iter().any(Job::is_finished);
-            let is_late = start.elapsed() > LONGEST;
+            let is_late = start.elapsed() > self.longest.get();
             let why = self.app.failed().or(self.claude.failed());
             let why = why.or(is_gone.then(|| "the brain or its app is gone".into()));
             if let Some(why) = why.or(is_late.then(|| "it never ends".into())) {
@@ -295,7 +304,9 @@ mod tests {
             thinks: crate::order::Times::Always(400_000),
             ..order(&["DONE"])
         };
-        Player::new(false).await.play(&order).await;
+        let player = Player::new(false).await;
+        player.gives_up_after(Duration::from_secs(20));
+        player.play(&order).await;
     }
 
     #[tokio::test(flavor = "local", start_paused = true)]
