@@ -319,7 +319,7 @@ mod tests {
         server.requests().into_iter().map(|request| request.path).collect()
     }
 
-    /// A second question goes out only to somebody who is there and has no such list.
+    /// A second question goes out only to somebody who is there and gives no such list.
     #[tokio::test]
     async fn the_list_that_says_more_is_asked_for_first() {
         let keys = [("OLLAMA_API_KEY", "k"), ("OPENAI_COMPATIBLE_API_KEY", "k")];

@@ -469,23 +469,26 @@ async fn who_chose_nobody_to_listen_is_heard_in_live() {
 
 #[tokio::test(flavor = "local")]
 async fn the_doctor_knows_what_the_app_lacks() {
-    let mut world = World::new();
-    world.settings.model = Some(GEMINI.into());
-    world.mac.access.borrow_mut().insert(Permission::Screen, Access::Denied);
-    world.start();
-    world.until(|view| view.sharing.is_some()).await;
-    world.wish(Wish::TalkKeys(Err("another app has them".into()))).await;
-    let (check, _) = AppCheck::load(&world.env.home()).unwrap();
-    let knows = AppCheck {
-        app: "/Applications/Dardo.app".into(),
-        lacks: [Lack::Screen].into(),
-        some_apps_only: false,
-        no_picture: false,
-        shortcut_problem: Some("another app has them".into()),
-        model: GEMINI.into(),
-        missing_key: Some("GEMINI_API_KEY".into()),
-    };
-    assert_eq!(check, knows);
+    // For the second one there is no variable, only the name of its key.
+    for (model, key) in [(GEMINI, "GEMINI_API_KEY"), ("llmgateway:m", "llmgateway")] {
+        let mut world = World::new();
+        world.settings.model = Some(model.into());
+        world.mac.access.borrow_mut().insert(Permission::Screen, Access::Denied);
+        world.start();
+        world.until(|view| view.sharing.is_some()).await;
+        world.wish(Wish::TalkKeys(Err("another app has them".into()))).await;
+        let (check, _) = AppCheck::load(&world.env.home()).unwrap();
+        let knows = AppCheck {
+            app: "/Applications/Dardo.app".into(),
+            lacks: [Lack::Screen].into(),
+            some_apps_only: false,
+            no_picture: false,
+            shortcut_problem: Some("another app has them".into()),
+            model: model.into(),
+            missing_key: Some(key.into()),
+        };
+        assert_eq!(check, knows);
+    }
 }
 
 #[tokio::test(flavor = "local")]
