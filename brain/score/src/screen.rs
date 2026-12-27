@@ -6,6 +6,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
 use std::convert::Infallible;
 use std::rc::Rc;
+use std::sync::OnceLock;
 use std::time::Duration;
 
 use dardo_kernel::wire::Wire;
@@ -95,13 +96,22 @@ impl Screen {
 fn picture(state: usize) -> Vec<u8> {
     // The next one is much brighter or much darker, and 256 of them are all grays there are. The first one is not
     // black, which hides something.
-    let gray = ((40 + state * 97) % 256) as u8;
-    let (width, height) = (WIDTH as usize, HEIGHT as usize);
-    let rgb = vec![gray; width * height * 3];
-    let mut jpeg = Picture { width, height, rgb }.to_jpeg(80);
+    let mut jpeg = drawn((40 + state * 97) % GRAYS).to_vec();
     // Whoever reads a JPEG stops at its end.
     jpeg.resize(jpeg.len() + state % LENGTHS * APART, 0);
     jpeg
+}
+
+const GRAYS: usize = 256;
+
+/// One of a gray. It takes longer to draw one than to play a second of an order, and all Macs show the same.
+fn drawn(gray: usize) -> &'static [u8] {
+    static DRAWN: [OnceLock<Vec<u8>>; GRAYS] = [const { OnceLock::new() }; GRAYS];
+    DRAWN[gray].get_or_init(|| {
+        let (width, height) = (WIDTH as usize, HEIGHT as usize);
+        let rgb = vec![gray as u8; width * height * 3];
+        Picture { width, height, rgb }.to_jpeg(80)
+    })
 }
 
 #[cfg(test)]

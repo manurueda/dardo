@@ -87,7 +87,8 @@ impl Voice {
     }
 
     fn words_in(&self, samples: &[i16]) -> String {
-        let loud = samples.iter().filter(|sample| **sample > LOUD);
+        // A moment is as loud from its beginning to its end, so some of its samples say which one it is.
+        let loud = samples.iter().step_by(SAMPLES / 8).filter(|sample| **sample > LOUD);
         let mut numbers: Vec<usize> = loud.map(|sample| (sample - LOUD) as usize).collect();
         numbers.dedup();
         let said = self.said.borrow();

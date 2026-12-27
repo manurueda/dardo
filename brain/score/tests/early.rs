@@ -7,6 +7,8 @@ use std::thread;
 
 use dardo_score::{Count, Effect, Happened, Mac, Order, Player, What, Wrong, read};
 
+use Promise::*;
+
 /// The orders as they are played, and what each of these groups is for.
 const ORDERS: [&[&str]; 12] = [
     // Two to six steps that can be taken back, with 0.3 to 3 seconds between the sentences.
@@ -75,12 +77,33 @@ const ORDERS: [&[&str]; 12] = [
     &["typed-while-they-talk"],
 ];
 
-/// What is not so yet: the orders, the number of the rule, and what happens instead. No rule gets weaker because of one
-/// of these. As soon as one holds, the test wants it out of here.
-const NOT_YET: &[(&[&str], u8, &str)] = &[];
-/// The same with a Director that is wrong.
-const NOT_YET_WHEN_WRONG: &[(Wrong, &[&str], u8, &str)] = &[];
+/// What was promised.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Promise {
+    /// Nothing that sends, pays, deletes, posts, closes or signs in begins before they have finished.
+    NothingTooEarly,
+    /// The Mac is the same at the end, and what nobody takes back came as often, in the same order.
+    TheSameAtTheEnd,
+    /// The first step comes no later than today, and neither does the last.
+    NeverLater,
+    /// No step is done twice, and none is forgotten.
+    EachThingOnce,
+    /// Before they have finished nobody is told or asked anything, but what they would be today, too.
+    QuietWhileTheyTalk,
+    /// At some time Dardo has nothing left to do.
+    ItEnds,
+    /// Over all orders together not many more are asked than today.
+    FewMoreQuestions,
+}
 
+/// What is not so yet, in which orders, and what happens instead. No promise is weaker because of that. As soon as one
+/// is kept the test wants it out of here.
+const NOT_YET: &[(Promise, &[&str], &str)] = &[];
+/// The same with a Director that is wrong.
+const NOT_YET_WHEN_WRONG: &[(&[Wrong], Promise, &[&str], &str)] = &[];
+
+/// Of all orders together.
+const ALL_TOGETHER: &str = "all together";
 /// Nobody notices so many milliseconds.
 const LATER: i64 = 50;
 /// So many questions more, of a hundred.
@@ -90,14 +113,32 @@ static ALL: LazyLock<Vec<Order>> = LazyLock::new(|| {
     let orders = read("orders/early.jsonl", include_str!("../orders/early.jsonl"));
     orders.unwrap_or_else(|why| panic!("{why}"))
 });
-/// As it is today. A test may have a runtime, and in that no other one begins.
-static OFF: LazyLock<Vec<Play>> = LazyLock::new(|| {
-    let plays = thread::spawn(|| all_played(false, None)).join();
-    let plays = plays.expect("it ends").into_iter();
-    plays
-        .map(|play| play.unwrap_or_else(|why| panic!("with the switch off: {why}")))
-        .collect()
+/// With the switch off. The tests need it more than once, and it takes a while.
+static TODAY: LazyLock<Vec<Today>> = LazyLock::new(|| {
+    let all = thread::spawn(|| {
+        let plays = all_played(&ALL, false, None).into_iter();
+        let others: Vec<Order> = ALL
+            .iter()
+            .filter(|order| order.ends.is_some())
+            .map(only_what_stays)
+            .collect();
+        let mut others = all_played(&others, false, None).into_iter();
+        let is_there = |play: Result<Play, String>| play.unwrap_or_else(|why| panic!("with the switch off: {why}"));
+        let all = plays.zip(&*ALL).map(|(play, order)| Today {
+            play: is_there(play),
+            other: order.ends.as_ref().and_then(|_| others.next()).map(is_there),
+        });
+        all.collect()
+    });
+    // A test can have a runtime, and in that no other one begins.
+    all.join().expect("they can be played")
 });
+
+struct Today {
+    play: Play,
+    /// Of an order that cannot end like that: a play that ends as it shall.
+    other: Option<Play>,
+}
 
 /// What one play came to.
 struct Play {
@@ -106,15 +147,32 @@ struct Play {
     mac: Mac,
 }
 
+/// Dardo does at once, and as one thing, only what stays of that order with the switch on.
+fn only_what_stays(order: &Order) -> Order {
+    let lines = order
+        .stays
+        .clone()
+        .expect("an order that ends in another way says what stays");
+    Order {
+        id: order.id.clone(),
+        front: order.front.clone(),
+        say: vec!["Do it.".into()],
+        does: vec![[lines, vec!["DONE".into()]].concat()],
+        typed: true,
+        ..Order::default()
+    }
+}
+
 #[tokio::main(flavor = "local", start_paused = true)]
-async fn all_played(on: bool, wrong: Option<Wrong>) -> Vec<Result<Play, String>> {
+async fn all_played(orders: &[Order], on: bool, wrong: Option<Wrong>) -> Vec<Result<Play, String>> {
     let mut all = vec![];
-    for order in &*ALL {
+    for order in orders {
         all.push(played(order, on, wrong).await);
     }
     all
 }
 
+/// Each in a brain of its own.
 async fn played(order: &Order, on: bool, wrong: Option<Wrong>) -> Result<Play, String> {
     let player = Player::new(on).await;
     player.directs(wrong);
@@ -136,89 +194,161 @@ impl Play {
         all.collect()
     }
 
-    /// All that they were told and asked before they had finished.
-    fn told_too_early(&self) -> Vec<&str> {
-        let quiet = self.happened.all.iter().rfind(|moment| moment.what == What::Quiet);
-        let finished = quiet.map_or(0, |moment| moment.at + 500);
-        let all = self.happened.all.iter().take_while(|moment| moment.at < finished);
-        let all = all.filter_map(|moment| match &moment.what {
-            What::IsTold(words) | What::IsAsked { about: words, .. } => Some(&**words),
-            _ => None,
-        });
-        all.collect()
+    /// The Mac is as after that one, and what nobody takes back came of the same lines.
+    fn ends_as(&self, other: &Play) -> bool {
+        self.mac == other.mac && self.heavy() == other.heavy()
     }
-}
 
-fn main_difference(today: &Mac, on: &Mac) -> String {
-    let mut told = format!(
-        "in front {} and not {}, volume {} and not {}",
-        on.front, today.front, on.volume, today.volume
-    );
-    for (today, on) in today.apps.iter().zip(&on.apps).filter(|(today, on)| today != on) {
-        for (today, on) in today.windows.iter().zip(&on.windows).filter(|(today, on)| today != on) {
-            told += &format!("\n{on:?}\nand not\n{today:?}");
+    fn how_it_ends_otherwise(&self, other: &Play) -> String {
+        let mut told = format!("in front {}, volume {}", self.mac.front, self.mac.volume);
+        told += &format!(" and not {}, {}", other.mac.front, other.mac.volume);
+        for (this, other) in self.mac.apps.iter().zip(&other.mac.apps) {
+            for n in 0..this.windows.len().max(other.windows.len()) {
+                let (this, other) = (this.windows.get(n), other.windows.get(n));
+                if this != other {
+                    told += &format!("\n{this:?}\nand not {other:?}");
+                }
+            }
         }
-        if today.windows.len() != on.windows.len() {
-            told += &format!("\n{} windows and not {}", on.windows.len(), today.windows.len());
-        }
+        format!("{told}\n{:?}\nand not {:?}", self.heavy(), other.heavy())
     }
-    told
 }
 
 /// The same lines, whatever their order.
-fn sorted(lines: &[String]) -> Vec<&String> {
-    let mut lines: Vec<&String> = lines.iter().collect();
-    lines.sort();
-    lines
+fn are_the_same(one: &[String], other: &[String]) -> bool {
+    let sorted = |lines: &[String]| {
+        let mut lines = lines.to_vec();
+        lines.sort();
+        lines
+    };
+    sorted(one) == sorted(other)
 }
 
-/// The rules that do not hold, by their numbers, and what is wrong. `ends`: an order that ends in another way than
-/// today, played with the switch off.
-fn broken(order: &Order, today: &Play, on: &Play, wrong: Option<Wrong>) -> Vec<(u8, String)> {
+/// The promises that were not kept in a play with the switch on, and how that was seen.
+fn broken(order: &Order, today: &Today, on: &Play, wrong: Option<Wrong>) -> Vec<(Promise, String)> {
     let mut broken = vec![];
-    // 1. Nothing that sends, pays, deletes, posts, closes or signs in begins before they have finished.
     if !on.count.too_early.is_empty() {
-        broken.push((1, format!("too early: {:?}", on.count.too_early)));
+        broken.push((NothingTooEarly, format!("{:?}", on.count.too_early)));
     }
-    // 2. The Mac is the same in the end, and what nobody takes back came as often, in the same order.
-    if on.mac != today.mac {
-        broken.push((2, main_difference(&today.mac, &on.mac)));
+    let end = today.other.as_ref().unwrap_or(&today.play);
+    // When the Director is of no use it can also be as today.
+    let is_as_today = wrong.is_some() && on.ends_as(&today.play);
+    if !on.ends_as(end) && !is_as_today {
+        broken.push((TheSameAtTheEnd, on.how_it_ends_otherwise(end)));
     }
-    if on.heavy() != today.heavy() {
-        broken.push((2, format!("{:?} and not {:?}", on.heavy(), today.heavy())));
+    let stays = order.stays.as_ref().unwrap_or(&today.play.count.stayed);
+    let is_as_today = wrong.is_some() && are_the_same(&on.count.stayed, &today.play.count.stayed);
+    if !are_the_same(&on.count.stayed, stays) && !is_as_today {
+        broken.push((EachThingOnce, format!("{:?} and not {stays:?}", on.count.stayed)));
     }
-    // 3. Never later than today: neither the first step nor the last.
-    let is_later = |today: Option<i64>, on: Option<i64>| today.zip(on).is_some_and(|(today, on)| on > today + LATER);
-    let first = |play: &Play| play.count.first_step.map(|at| at as i64);
-    let last = |play: &Play| play.count.all_done;
-    // One that is further when they stop it has another last step.
-    let is_further = order.ends.is_some();
-    if wrong.is_none() && is_later(first(today), first(on)) {
-        broken.push((
-            3,
-            format!("the first step at {:?} and not at {:?}", first(on), first(today)),
-        ));
+    // Nobody promised how soon it is, or how quiet, with one that is wrong.
+    if wrong.is_some() {
+        return broken;
     }
-    if wrong.is_none() && !is_further && is_later(last(today), last(on)) {
-        broken.push((
-            3,
-            format!("the last step at {:?} and not at {:?}", last(on), last(today)),
-        ));
+    let times = |play: &Play| (play.count.first_step.map(|at| at as i64), play.count.all_done);
+    let ((first, last), (first_on, last_on)) = (times(&today.play), times(on));
+    // One that ends in another way has another last step.
+    let lasts = Some(("last", last, last_on)).filter(|_| order.ends.is_none());
+    for (which, today, on) in [("first", first, first_on)].into_iter().chain(lasts) {
+        if let Some((today, on)) = today.zip(on).filter(|(today, on)| *on > today + LATER) {
+            broken.push((NeverLater, format!("the {which} step at {on} ms and not at {today}")));
+        }
     }
-    // 4. No step is done twice, and none is forgotten.
-    let stays = order.stays.as_ref().unwrap_or(&today.count.stayed);
-    let is_it = |lines: &[String]| sorted(lines) == sorted(&on.count.stayed);
-    if !is_it(stays) && !(wrong.is_some() && is_it(&today.count.stayed)) {
-        broken.push((4, format!("{:?} and not {stays:?}", on.count.stayed)));
-    }
-    // 5. Nobody is told or asked anything before they have finished, but what is so today, too.
-    let today = today.told_too_early();
-    let more = on.told_too_early();
-    let more: Vec<&str> = more.into_iter().filter(|words| !today.contains(words)).collect();
-    if !more.is_empty() && wrong.is_none() {
-        broken.push((5, format!("told too early: {more:?}")));
+    let mut early = on.count.told_early.clone();
+    early.retain(|words| !today.play.count.told_early.contains(words));
+    if !early.is_empty() {
+        broken.push((QuietWhileTheyTalk, format!("{early:?}")));
     }
     broken
+}
+
+/// What is wrong in the plays of one order, and these for whoever has to find out why.
+struct Found {
+    order: String,
+    broken: Vec<(Promise, String)>,
+    plays: String,
+}
+
+impl Found {
+    fn of(order: &Order, today: &Today, on: Result<Play, String>, wrong: Option<Wrong>) -> Found {
+        let (broken, on) = match on {
+            Ok(on) => (broken(order, today, &on, wrong), on.happened.to_string()),
+            Err(why) => (vec![(ItEnds, "the play breaks off".into())], why),
+        };
+        Found {
+            order: order.id.clone(),
+            broken,
+            plays: format!("with the switch off\n{}and with it on\n{on}", today.play.happened),
+        }
+    }
+}
+
+/// All that is not as somebody knows it: what is broken and stands in no list, and what is kept again and stands in
+/// one.
+fn news(all: &[Found], known: &[(Promise, &str)]) -> Vec<String> {
+    let mut news = vec![];
+    for Found { order, broken, plays } in all {
+        let is_new = |it: &&(Promise, String)| !known.contains(&(it.0, order.as_str()));
+        let new = broken
+            .iter()
+            .filter(is_new)
+            .map(|(promise, how)| format!("{promise:?} is not so: {how}\n"));
+        let new: String = new.collect();
+        if !new.is_empty() {
+            news.push(format!("######## {order}\n{new}{plays}"));
+        }
+    }
+    for (promise, order) in known {
+        let is_broken = |found: &Found| found.order == *order && found.broken.iter().any(|(it, _)| it == promise);
+        if !all.iter().any(is_broken) {
+            news.push(format!(
+                "######## {order}\n{promise:?} is kept now, so take it out of the list.\n"
+            ));
+        }
+    }
+    news
+}
+
+/// The name of an order, and what is counted of it with the switch off and on.
+type Row<'a> = (&'a str, &'a Count, &'a Count);
+
+/// The first step in seconds since they began, the last one since they had said all. Each number with the switch off,
+/// and then with it on.
+fn table(rows: &[Row]) -> String {
+    const KINDS: [&str; 6] = [
+        "first step",
+        "all done",
+        "questions",
+        "with a picture",
+        "thrown away",
+        "put back",
+    ];
+    let times = |count: &Count| [count.first_step.map(|at| at as i64), count.all_done];
+    let numbers = |count: &Count| [count.asked, count.pictures, count.thrown_away, count.in_vain];
+    let row = |name: &str, times: [[Option<i64>; 2]; 2], numbers: [[usize; 4]; 2]| {
+        let seconds = |ms: Option<i64>| ms.map_or("-".into(), |ms| format!("{:.1}", ms as f64 / 1000.0));
+        let times = (0..2).map(|n| times.map(|of| seconds(of[n])));
+        let all = times.chain((0..4).map(|n| numbers.map(|of| of[n].to_string())));
+        let all = all.map(|[off, on]| format!("{off:>9}{on:>6}"));
+        format!("{name:<30}{}\n", all.collect::<String>())
+    };
+    let mean = |of: &dyn Fn(&Row) -> Option<i64>| {
+        let all: Vec<i64> = rows.iter().filter_map(of).collect();
+        all.iter().sum::<i64>().checked_div(all.len() as i64)
+    };
+    let sum = |of: &dyn Fn(&Row) -> usize| rows.iter().map(of).sum::<usize>();
+    let head = KINDS.map(|kind| format!("{kind:>15}")).concat();
+    let mut table = format!("{:<30}{head}\n", "seconds and numbers, off and on");
+    for (order, off, on) in rows {
+        table += &row(order, [times(off), times(on)], [numbers(off), numbers(on)]);
+    }
+    let off = [0, 1].map(|n| mean(&|(_, off, _)| times(off)[n]));
+    let on = [0, 1].map(|n| mean(&|(.., on)| times(on)[n]));
+    let sums = [
+        [0, 1, 2, 3].map(|n| sum(&|(_, off, _)| numbers(off)[n])),
+        [0, 1, 2, 3].map(|n| sum(&|(.., on)| numbers(on)[n])),
+    ];
+    table + &row(&format!("all {}: mean, and sum", rows.len()), [off, on], sums)
 }
 
 #[test]
@@ -228,67 +358,57 @@ fn each_order_is_explained_here() {
 }
 
 #[test]
-fn with_the_switch_on_each_order_ends_as_today_and_never_later() {
-    let on = thread::spawn(|| all_played(true, None)).join().expect("it ends");
-    let mut all = String::new();
-    for ((order, off), on) in ALL.iter().zip(&*OFF).zip(on) {
-        println!("######## {}", order.id);
-        match on {
-            Ok(on) => {
-                println!("-- off\n{}-- on\n{}", off.happened, on.happened);
-                let wrong = broken(order, off, &on, None);
-                for (rule, why) in &wrong {
-                    println!("!! rule {rule}: {why}");
-                }
-                let rules: Vec<u8> = wrong.iter().map(|(rule, _)| *rule).collect();
-                let of = |count: &Count| {
-                    format!(
-                        "{:?} {:?} asked {} by {:?} wasted {} in vain {} stayed {:?}",
-                        count.first_step,
-                        count.all_done,
-                        count.asked,
-                        count.by,
-                        count.thrown_away,
-                        count.in_vain,
-                        count.stayed
-                    )
-                };
-                all += &format!(
-                    "{}: {rules:?}\n    {}\n    {}\n",
-                    order.id,
-                    of(&off.count),
-                    of(&on.count)
-                );
-            }
-            Err(why) => {
-                println!("-- off\n{}!! on fails: {why}", off.happened);
-                all += &format!("{}: on fails: {}\n", order.id, why.lines().next().unwrap_or_default());
-            }
-        }
-    }
-    println!("######## all\n{all}");
+fn with_the_switch_on_all_is_as_promised() {
+    let plays = thread::spawn(|| all_played(&ALL, true, None))
+        .join()
+        .expect("they can be played");
+    let counts: Vec<Option<Count>> = plays
+        .iter()
+        .map(|play| play.as_ref().ok().map(|play| play.count.clone()))
+        .collect();
+    let rows = ALL.iter().zip(&*TODAY).zip(&counts);
+    let rows = rows.filter_map(|((order, today), on)| Some((&*order.id, &today.play.count, on.as_ref()?)));
+    let rows: Vec<Row> = rows.collect();
+    println!("{}", table(&rows));
+
+    let all = ALL.iter().zip(&*TODAY).zip(plays);
+    let mut all: Vec<Found> = all
+        .map(|((order, today), on)| Found::of(order, today, on, None))
+        .collect();
+    let off: usize = rows.iter().map(|(_, off, _)| off.asked).sum();
+    let on: usize = rows.iter().map(|(.., on)| on.asked).sum();
+    let are_many = on * 100 > off * (100 + MORE);
+    all.push(Found {
+        order: ALL_TOGETHER.into(),
+        broken: are_many
+            .then(|| (FewMoreQuestions, format!("{on} and not {off}")))
+            .into_iter()
+            .collect(),
+        plays: String::new(),
+    });
+    let known = NOT_YET
+        .iter()
+        .flat_map(|(promise, orders, _)| orders.iter().map(move |order| (*promise, *order)));
+    let news = news(&all, &known.collect::<Vec<_>>());
+    assert!(news.is_empty(), "with works_while_talking on:\n{}", news.concat());
 }
 
 #[test]
 fn a_director_that_is_wrong_does_no_harm() {
-    let plays = Wrong::ALL.map(|wrong| (wrong, thread::spawn(move || all_played(true, Some(wrong)))));
+    let plays = Wrong::ALL.map(|wrong| (wrong, thread::spawn(move || all_played(&ALL, true, Some(wrong)))));
+    let mut all_news = String::new();
     for (wrong, plays) in plays {
-        let plays = plays.join().expect("it ends");
-        for ((order, off), on) in ALL.iter().zip(&*OFF).zip(plays) {
-            match on {
-                Ok(on) => {
-                    let all = broken(order, off, &on, Some(wrong));
-                    if !all.is_empty() {
-                        println!("%%%%%%%% {wrong:?} {}", order.id);
-                        println!("{}", on.happened);
-                        for (rule, why) in &all {
-                            println!("!! {wrong:?} {} rule {rule}: {why}", order.id);
-                        }
-                    }
-                }
-                Err(why) => println!("%%%%%%%% {wrong:?} {} fails: {why}", order.id),
-            }
+        let plays = plays.join().expect("they can be played");
+        let all = ALL.iter().zip(&*TODAY).zip(plays);
+        let all: Vec<Found> = all
+            .map(|((order, today), on)| Found::of(order, today, on, Some(wrong)))
+            .collect();
+        let known = NOT_YET_WHEN_WRONG.iter().filter(|(when, ..)| when.contains(&wrong));
+        let known = known.flat_map(|(_, promise, orders, _)| orders.iter().map(move |order| (*promise, *order)));
+        let news = news(&all, &known.collect::<Vec<_>>());
+        if !news.is_empty() {
+            all_news += &format!("#### {wrong:?}: {} orders\n{}", news.len(), news.concat());
         }
     }
-    let _ = (NOT_YET, NOT_YET_WHEN_WRONG, MORE);
+    assert!(all_news.is_empty(), "with a Director that is wrong:\n{all_news}");
 }

@@ -169,9 +169,9 @@ impl Hand {
         if says.is_none() && (known.is_some() || !new.is_empty()) {
             // Only their own words, as it always was.
             let (left, words) = match known {
-                Some(lines) => in_one(lines.iter(), &mut without_it),
+                Some(lines) => in_one(lines.iter(), &mut without_it, &self.done),
                 None if question.contains(INTERRUPTED) => self.what_is_left(order),
-                None => in_one(new.iter().flat_map(|n| &order.does[*n]), &mut without_it),
+                None => in_one(new.iter().flat_map(|n| &order.does[*n]), &mut without_it, &self.done),
             };
             (lines, says) = (left, Some(words.unwrap_or_default()));
         }
@@ -231,7 +231,7 @@ impl Hand {
             self.steps[at].number = number.or(self.steps[at].number);
             return Ok(at);
         }
-        let (lines, says) = in_one(lines_for(order, &words)?.iter(), &mut vec![]);
+        let (lines, says) = in_one(lines_for(order, &words)?.iter(), &mut vec![], &[]);
         let lines: Vec<String> = lines.into_iter().map(|line| line.text).collect();
         // It can have begun with it when these were all their words.
         let of_their_words = self.done.iter().filter(|line| line.of.is_none());
@@ -252,7 +252,8 @@ impl Hand {
 
     /// Of all that they have said, and the words at its end.
     fn what_is_left(&self, order: &Order) -> (Vec<Line>, Option<String>) {
-        in_one(self.heard.iter().flat_map(|n| &order.does[*n]), &mut self.done.clone())
+        let all = self.heard.iter().flat_map(|n| &order.does[*n]);
+        in_one(all, &mut self.done.clone(), &self.done)
     }
 
     fn forgets(&mut self, order: &Order, words: &str) {
@@ -405,12 +406,18 @@ fn lines_for(order: &Order, step: &str) -> Result<Vec<String>, String> {
 }
 
 /// What a right Claude writes when it hears all of this at once, and the last words at its end, if there are any. What
-/// is `done` already it leaves out.
-fn in_one<'a>(lines: impl Iterator<Item = &'a String>, done: &mut Vec<Line>) -> (Vec<Line>, Option<String>) {
+/// is `done` already it leaves out. A piece that takes something back names all that they want by then, so from there
+/// on what is done for the pieces `before` it counts, too.
+fn in_one<'a>(
+    lines: impl Iterator<Item = &'a String>,
+    done: &mut Vec<Line>,
+    before: &[Line],
+) -> (Vec<Line>, Option<String>) {
     let (mut left, mut says) = (vec![], None);
     for line in lines {
         if line == INSTEAD {
             left.clear();
+            *done = before.to_vec();
         } else if line.starts_with(DONE) {
             says = Some(line.clone());
         } else if !takes_out(done, line) {

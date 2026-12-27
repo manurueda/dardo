@@ -99,6 +99,28 @@ fn after_words_that_broke_it_off_it_goes_on_with_what_is_left() {
     }
 }
 
+/// The lines behind the mark are all that they want by then. Of a piece without it they are only what is new.
+#[test]
+fn what_is_done_for_the_pieces_before_it_does_not_again_when_they_take_something_back() {
+    for (instead, lines) in [(true, &["press tab"][..]), (false, &["press space", "press tab"])] {
+        let does = |lines: &[&str]| lines.iter().map(|&line| line.into()).collect::<Vec<String>>();
+        let order = Order {
+            say: ["On.", "And to the end.", "No, only on."].map(String::from).into(),
+            does: vec![
+                does(&["press space"]),
+                does(&["press end"]),
+                does(&[INSTEAD, "press space", "press tab"][usize::from(!instead)..]),
+            ],
+            ..Order::default()
+        };
+        let mut hand = Hand::default();
+        assert_eq!(hand.answers(1, &order, "[the user said] On.").unwrap(), ["press space"]);
+        hand.wrote();
+        let question = "[what came of your commands]\npress space (ok)\n\n[the user said] No, only on.";
+        assert_eq!(hand.answers(1, &order, question).unwrap(), lines);
+    }
+}
+
 /// A model that has just begun hears the whole conversation at once, also what is of another order.
 #[test]
 fn it_knows_what_was_done_before_it_was_asked_the_first_time() {

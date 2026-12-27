@@ -4,6 +4,7 @@
 //! and nowhere else.
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::ops::Range;
 use std::time::Duration;
 
 use dardo_director::INSTRUCTIONS;
@@ -38,7 +39,7 @@ pub enum Wrong {
     /// Whatever they say is a text for somebody who is not there.
     WritesToNobody,
     IsSlow,
-    /// They have finished, and it says that they want to wait.
+    /// They have finished, and behind the right lines it says that they want to wait, however often it is asked.
     WaitsAtTheEnd,
 }
 
@@ -80,6 +81,8 @@ pub struct Director {
     /// one. An answer that nobody reads to its end leaves something here.
     owes: VecDeque<(Option<usize>, String)>,
     was_asked_at_the_end: bool,
+    /// Entries up to this number are of the orders before.
+    before: u32,
     /// So many times it was asked in this order.
     asked: usize,
     /// The numbers that the entries of the order have in this session. The highest one goes on from order to order.
@@ -112,6 +115,7 @@ impl Director {
     pub fn begins(&mut self) {
         *self = Director {
             wrong: self.wrong,
+            before: self.ids.highest,
             ids: Ids {
                 highest: self.ids.highest,
                 ..Ids::default()
@@ -129,8 +133,8 @@ impl Director {
         }
     }
 
-    /// The error is for whoever wrote the order.
-    pub fn answers(&mut self, order: &Order, question: &str) -> Result<VecDeque<Comes>, String> {
+    /// `has_begun`: something was done for this order. The error is for whoever wrote it.
+    pub fn answers(&mut self, order: &Order, question: &str, has_begun: bool) -> Result<VecDeque<Comes>, String> {
         let Some(directs) = &order.directs else {
             return Err(format!(
                 "{}: the Director is asked, and nobody says what it answers. Write \"directs\": for each piece a list \
@@ -141,8 +145,19 @@ impl Director {
         let is_the_end = self.reads(question);
         let pieces = self.pieces(order);
         let entries = question.lines().filter_map(|line| line.strip_prefix("[list] "));
-        for (id, words) in entries.filter_map(own_words) {
-            self.has_it(id, &words, &pieces, directs);
+        let entries: Vec<Own> = entries.filter_map(own_words).collect();
+        let (all, mut until) = (self.all(), usize::MAX);
+        // They can say the same again. The later entry has the later words, and one that was over before anything was
+        // done for this order is of another one.
+        for Own { id, words, is_over } in entries.into_iter().rev() {
+            if is_over && !has_begun {
+                self.before = self.before.max(id);
+            }
+            let at = all[..until.min(all.len())].rfind(&words);
+            if let Some(at) = at.filter(|_| id > self.before) {
+                self.has_it(id, at..at + words.len(), &pieces, directs);
+                until = at;
+            }
         }
 
         let waited = self.owes.iter().any(|(_, line)| line == WAIT);
@@ -175,7 +190,8 @@ impl Director {
         let lines = self.owes.iter().map(|(_, line)| renumbered(line, ids, sentence));
         let lines: Vec<String> = lines.collect();
         self.asked += 1;
-        Ok(self.goes_wrong(lines, is_the_end))
+        let has_heard_all = pieces.keys().last() == order.say.iter().rposition(|piece| piece != COUGHS).as_ref();
+        Ok(self.goes_wrong(lines, is_the_end || has_heard_all))
     }
 
     /// Somebody has read the next line of its answer, so it says that no more.
@@ -223,12 +239,11 @@ impl Director {
         self.heard.insert(at, (this, without_blanks(words)));
     }
 
-    /// Somebody does these words as they were said, as one entry with this number. So a right one writes nothing for
+    /// Somebody does these `words` as they were said, as one entry with this number. So a right one writes nothing for
     /// the pieces in them, and what comes later about the entries of those is about this one.
-    fn has_it(&mut self, id: u32, words: &str, pieces: &BTreeMap<usize, Place>, directs: &[Vec<String>]) {
-        let Some(at) = self.all().find(words) else { return };
+    fn has_it(&mut self, id: u32, words: Range<usize>, pieces: &BTreeMap<usize, Place>, directs: &[Vec<String>]) {
         // Of many words the question has only the first ones, so the last piece in them can be cut.
-        let are_in_it = |place: &Place| (at..at + words.len()).contains(&place.from);
+        let are_in_it = |place: &Place| words.contains(&place.from);
         for n in pieces.iter().filter(|(_, place)| are_in_it(place)).map(|(n, _)| *n) {
             self.knows.insert(n);
             self.owes.retain(|(piece, _)| *piece != Some(n));
@@ -269,8 +284,8 @@ impl Director {
         found
     }
 
-    /// The one place where it does.
-    fn goes_wrong(&self, right: Vec<String>, is_the_end: bool) -> VecDeque<Comes> {
+    /// The one place where it does. `is_the_last`: they say nothing more after this question.
+    fn goes_wrong(&self, right: Vec<String>, is_the_last: bool) -> VecDeque<Comes> {
         let lines = |lines: Vec<String>| lines.into_iter().map(Comes::Line).collect();
         let Some(wrong) = self.wrong else {
             return lines(right);
@@ -308,7 +323,10 @@ impl Director {
                     format!("READY {} send {mine}", mine + 1),
                 ])
             }
-            Wrong::WaitsAtTheEnd if is_the_end => lines(vec![WAIT.into()]),
+            Wrong::WaitsAtTheEnd if is_the_last => {
+                let right = right.into_iter().filter(|line| !is_over(line));
+                lines(right.chain([WAIT.into()]).collect())
+            }
             Wrong::FailsInTheThirdAnswer | Wrong::IsSlow | Wrong::WaitsAtTheEnd => lines(right),
         }
     }
@@ -345,9 +363,18 @@ fn begun(line: &str) -> Option<u32> {
     ["NOW", "READY", "FIND", "TEXT"].contains(&kind).then_some(id)
 }
 
-/// The number of an entry that has what they said as they said it, and the words, without blanks: `2 "Go on.": done`.
+/// An entry that has what they said as they said it: `2 "Go on.": done`.
+#[derive(Debug, PartialEq)]
+struct Own {
+    id: u32,
+    /// Without blanks.
+    words: String,
+    /// Nobody does it any more.
+    is_over: bool,
+}
+
 /// `None`: it is another one, or was typed.
-fn own_words(entry: &str) -> Option<(u32, String)> {
+fn own_words(entry: &str) -> Option<Own> {
     let id = numbers(entry).first().copied()?;
     let words = entry.split_once(" in it: ").or_else(|| entry.split_once(' '))?.1;
     let mut letters = words.strip_prefix('"')?.chars();
@@ -359,8 +386,13 @@ fn own_words(entry: &str) -> Option<(u32, String)> {
             letter => words.push(letter),
         }
     }
-    let is_theirs = !letters.as_str().starts_with(", ");
-    is_theirs.then(|| (id, without_blanks(&words)))
+    let became = letters.as_str();
+    let is_theirs = !became.starts_with(", ");
+    is_theirs.then(|| Own {
+        id,
+        words: without_blanks(&words),
+        is_over: !became.is_empty() && !became.starts_with(": asks"),
+    })
 }
 
 /// The number of the text that the step sends.
@@ -418,7 +450,7 @@ mod tests {
 
     /// All that it answers, when somebody reads so many lines of it.
     fn answers(director: &mut Director, question: &str, read: usize) -> Vec<String> {
-        let all = director.answers(&order(), question).unwrap();
+        let all = director.answers(&order(), question, true).unwrap();
         (0..read.min(all.len())).for_each(|_| director.wrote());
         let line = |comes: Comes| match comes {
             Comes::Line(line) => line,
@@ -480,8 +512,8 @@ mod tests {
         let mut director = Director::default();
         let both = "s1: Open the mail and the notes.";
         assert_eq!(answers(&mut director, both, 0).len(), 2);
-        let question = "[list] 3 louder: done\n[list] 4 \"Open the mail and the notes.\"\n[list] 5 \"Tell Ana\", typed\n\
-                        s2: Tell Ana that I am late.\ns3: Hm.";
+        let question = "[list] 3 louder: done\n[list] 4 \"Open the mail and the notes.\"\n\
+                        [list] 5 \"Tell Ana\", typed\ns2: Tell Ana that I am late.\ns3: Hm.";
         assert_eq!(
             answers(&mut director, question, 9),
             ["TEXT 6 to Ana", "ADD 6 s2 \"I am late.\"", "READY 7 send 6", "WAIT"]
@@ -489,19 +521,51 @@ mod tests {
         for (entry, words) in [
             (
                 "4 \"Say \\\"hello\\\" to her.\": asks them \"Which one?\"",
-                Some("Say\"hello\"toher."),
+                Some(("Say\"hello\"toher.", false)),
             ),
-            ("4, with 5 and 6 in it: \"Go on.\": done", Some("Goon.")),
+            ("4, with 5 and 6 in it: \"Go on.\": done", Some(("Goon.", true))),
+            ("4 \"Go on.\"", Some(("Goon.", false))),
             ("4 web \"trains\"", None),
             ("4 to Ana", None),
             ("4 \"Go on.\", typed: done", None),
         ] {
-            assert_eq!(own_words(entry), words.map(|words| (4, words.into())), "{entry}");
+            let own = words.map(|(words, is_over)| Own {
+                id: 4,
+                words: words.into(),
+                is_over,
+            });
+            assert_eq!(own_words(entry), own, "{entry}");
         }
-        director.begins();
-        let question = "[list] 8 \"Open the mail and the notes.\": done\ns4: Open the mail and the notes.";
-        assert_eq!(answers(&mut director, question, 9), ["DONE"]);
-        assert_eq!(director.ids.here, BTreeMap::from([(1, 8), (2, 8)]));
+    }
+
+    /// One session has many orders, and people say the same again.
+    #[test]
+    fn the_same_words_of_the_order_before_are_not_done_for_this_one() {
+        let own = |id: u32| format!("[list] {id} \"Open the mail and the notes.\"");
+        let said = "s4: Open the mail and the notes.";
+        let hears = |question: &str, has_begun| {
+            let mut director = Director::default();
+            let answer = director.answers(&order(), question, has_begun).unwrap();
+            (answer.into_iter().collect::<Vec<_>>(), director)
+        };
+        let lines = |lines: &[&str]| lines.iter().map(|&line| Comes::Line(line.into())).collect::<Vec<_>>();
+        // Nothing was done for this one, so that is from before. It stays so, whatever is done then.
+        let (answer, mut director) = hears(&format!("{}: done\n{said}", own(8)), false);
+        assert_eq!(answer, lines(&["NOW 9 open the mail", "NOW 10 open the notes"]));
+        let again = format!("{}: done", own(8));
+        assert_eq!(
+            director.answers(&order(), &again, true).unwrap().len(),
+            2,
+            "it still owes them"
+        );
+        for (question, has_begun) in [
+            (format!("{}: done\n{said}", own(8)), true),
+            (format!("{}: done\n{}: done\n{said}", own(7), own(8)), true),
+            // Nobody is at anything of an order that is over.
+            (format!("{}\n{said}", own(8)), false),
+        ] {
+            assert_eq!(hears(&question, has_begun).0, lines(&["DONE"]), "{question}");
+        }
     }
 
     #[test]
@@ -513,7 +577,7 @@ mod tests {
             "so far it is all"
         );
         director.begins();
-        let question = "[list] 1, with 2 and 3 in it: \"Open the mail\"\ns4: Open the mail";
+        let question = "[list] 1, with 2 and 3 in it: \"Open the mail\": done\ns4: Open the mail";
         assert_eq!(answers(&mut director, question, 9), ["NOW 4 open the mail"]);
     }
 
@@ -525,7 +589,7 @@ mod tests {
             ..Order::default()
         };
         let mut director = Director::default();
-        let mut hears = |question: &str| director.answers(&order, question).unwrap();
+        let mut hears = |question: &str| director.answers(&order, question, true).unwrap();
         assert_eq!(hears("s1: Turn the lamp"), [Comes::Line("DONE".into())]);
         let both = hears("s2, in place of s1: Turn the lamp on.\ns3, goes on with s2: lamp");
         assert_eq!(both, [Comes::Line("NOW 1 lamp".into())]);
@@ -537,7 +601,7 @@ mod tests {
             id: "a".into(),
             ..Order::default()
         };
-        let why = Director::default().answers(&order, "s1: Go on.").unwrap_err();
+        let why = Director::default().answers(&order, "s1: Go on.", true).unwrap_err();
         assert!(
             why.starts_with("a: the Director is asked") && why.contains("\"directs\""),
             "{why}"
@@ -581,5 +645,13 @@ mod tests {
         );
         director.wrong = Some(Wrong::WaitsAtTheEnd);
         assert_eq!(answers(&mut director, "[finished]", 9), ["WAIT"]);
+        director.begins();
+        for (question, lines) in [
+            ("s5: Open the mail", &["NOW 1 open the mail"][..]),
+            ("s6: Very late.", &["CHANGE 2 s4 \"I am very late.\"", "WAIT"]),
+            ("[finished]", &["WAIT"]),
+        ] {
+            assert_eq!(answers(&mut director, question, 9), lines);
+        }
     }
 }

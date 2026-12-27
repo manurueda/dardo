@@ -107,7 +107,7 @@ impl Claude {
         let (writer, thinks, writes, comes): (Rc<RefCell<dyn Writer>>, _, _, _) = if question.who == DIRECTOR {
             let nth = self.directed.replace(self.directed.get() + 1);
             let mut director = self.director.borrow_mut();
-            let comes = director.answers(&order, &question.text);
+            let comes = director.answers(&order, &question.text, self.diary.has_run());
             let next = Times::Always(NEXT_LINE.as_millis() as u64);
             (self.director.clone(), director.listens(&order, nth), next, comes)
         } else {

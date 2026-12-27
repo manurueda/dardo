@@ -52,6 +52,20 @@ impl Diary {
         }
     }
 
+    /// Something was done for this order.
+    pub fn has_run(&self) -> bool {
+        let is_done = |moment: &Moment| {
+            matches!(
+                &moment.what,
+                What::Runs(Ran {
+                    came: Some((_, Ok(()))),
+                    ..
+                })
+            )
+        };
+        self.all.borrow().iter().any(is_done)
+    }
+
     /// So many things have happened until now.
     pub fn so_far(&self) -> usize {
         self.all.borrow().len()
@@ -89,6 +103,7 @@ mod tests {
         diary.notes(What::Says("Go on".into()));
         sleep(Duration::from_millis(50)).await;
         let line = diary.notes(What::Runs(Ran::of("press tab")));
+        assert!(!diary.has_run(), "it is still on it");
         diary.notes_at(start + Duration::from_millis(40), What::Quiet);
         sleep(Duration::from_millis(100)).await;
         diary.is_done(line, Ok(()));
@@ -102,6 +117,7 @@ mod tests {
             (50, What::Runs(ran)),
         ];
         let all = all.map(|(at, what)| Moment { at, what });
+        assert!(diary.has_run());
         assert_eq!(diary.so_far(), 3);
         assert_eq!(
             diary.tells("a"),

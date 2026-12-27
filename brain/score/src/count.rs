@@ -44,6 +44,8 @@ pub struct Count {
     pub too_early: Vec<String>,
     /// The lines that did something which did not go back, in their order, a click with the name of what it pressed.
     pub stayed: Vec<String>,
+    /// All that they were told and asked before they had finished.
+    pub told_early: Vec<String>,
 }
 
 impl Count {
@@ -96,6 +98,7 @@ impl Count {
                     .collect(),
             ),
             stayed: stayed().map(|(.., ran)| as_written(ran)).collect(),
+            told_early: told_early(happened),
         }
     }
 
@@ -181,6 +184,16 @@ fn agreed(happened: &Happened) -> BTreeSet<usize> {
         }
     }
     agreed
+}
+
+fn told_early(happened: &Happened) -> Vec<String> {
+    let finished = finished(happened);
+    let early = happened.all.iter().take_while(|moment| moment.at < finished);
+    let words = early.filter_map(|moment| match &moment.what {
+        What::IsTold(words) | What::IsAsked { about: words, .. } => Some(words.clone()),
+        _ => None,
+    });
+    words.collect()
 }
 
 /// As an order has it: `click @"Send"`, wherever that was.
@@ -596,6 +609,26 @@ mod tests {
             count(all).stayed,
             ["open \"Mail\"", "click @\"Send\"", "type \"Bread\""]
         );
+    }
+
+    #[test]
+    fn what_they_hear_before_they_have_finished_is_told_early() {
+        let told = |words: &str| What::IsTold(words.into());
+        let asked = What::IsAsked {
+            about: "Send it?".into(),
+            by_itself: false,
+        };
+        let all = [
+            (0, says()),
+            (600, What::Quiet),
+            (900, told("It is open.")),
+            (1000, asked),
+            (1200, says()),
+            (1700, What::Quiet),
+            (2199, told("Done.")),
+            (2200, told("All of it.")),
+        ];
+        assert_eq!(count(all).told_early, ["It is open.", "Send it?", "Done."]);
     }
 
     #[test]
