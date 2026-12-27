@@ -19,6 +19,8 @@ pub(super) enum Did<'a> {
     ToldItMore,
     /// It hears them again: they had muted it.
     Unmuted,
+    /// They have said something with the talk keys held.
+    Talked,
     /// They wanted what went wrong to be reported.
     Reported,
     /// Its list has the steps of something written, each with its number.

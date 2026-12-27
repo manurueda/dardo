@@ -79,6 +79,12 @@ mod pictures {
             self.stage.say_keys(text, keys, self.start);
         }
 
+        /// They hold the keys to talk, and it waits for that.
+        fn ready(&mut self) {
+            self.stage.mute(true);
+            self.stage.hold_to_talk(true);
+        }
+
         fn failed(&mut self, what: &str, tried: &[&str]) {
             let tried: Vec<String> = tried.iter().map(|&tried| tried.into()).collect();
             let landing = Landing::of_failure(&self.desk, what, &tried);
@@ -207,8 +213,20 @@ mod pictures {
     type Story<'a> = (&'a str, u64, Tell<'a>);
     type Tell<'a> = &'a dyn Fn(&mut World);
 
-    const COMPANION: [Story; 29] = [
+    const COMPANION: [Story; 32] = [
         ("idle", 0, &|_| {}),
+        ("ready", 0, &|world| world.ready()),
+        // They have just let go.
+        ("ready-thinks", 1000, &|world| {
+            world.ready();
+            world.stage.thinks(true, world.start);
+        }),
+        // They have stopped it.
+        ("ready-again", 3000, &|world| {
+            world.ready();
+            world.stage.label(Label::Working, world.start);
+            world.stage.label(Label::Paused, world.start + Duration::from_secs(1));
+        }),
         ("listening", 100, &|world| {
             world.stage.microphone(true, world.start);
             world.stage.level(0.7);
@@ -941,7 +959,7 @@ mod pictures {
             world.stage.notice(&about, stops, lasts, world.start);
         };
         let twice = || Keys::Twice(control());
-        let beside: [Story; 14] = [
+        let beside: [Story; 15] = [
             ("asks", 1300, &|world| {
                 asked(world, asks.asked(&asks.send_message_to("Ana")))
             }),
@@ -987,6 +1005,13 @@ mod pictures {
                 let [before, after] = texts.notices.updated_and_muted("1.2.3");
                 world.stage.mute(true);
                 let text = [&*before, texts.keys.control_twice, &after];
+                world.stage.say_keys(text, twice(), world.start);
+            }),
+            // They have only tapped the keys that they hold to talk.
+            ("ready-tapped", 1000, &|world| {
+                let [before, after] = texts.keys.to_hold;
+                world.ready();
+                let text = [before, texts.keys.control_twice, after];
                 world.stage.say_keys(text, twice(), world.start);
             }),
             ("where-it-lives", 1000, &|world| {

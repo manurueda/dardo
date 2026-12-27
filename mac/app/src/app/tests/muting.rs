@@ -8,7 +8,7 @@ use super::updating::{talks, words};
 use super::*;
 
 /// They asked for something, and it is at it.
-async fn at_work() -> World {
+pub(super) async fn at_work() -> World {
     let world = World::hearing().await;
     talks(&world, true).await;
     talks(&world, false).await;

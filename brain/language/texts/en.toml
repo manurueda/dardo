@@ -407,6 +407,10 @@ search_history = "Search your history"
 back = "Back"
 
 # The page "General".
+when_it_listens = "When it listens"
+all_the_time = "All the time"
+# The keys that mute it for everybody else.
+while_i_hold = "While I hold the keys"
 microphone = "Microphone"
 system_default = "System default"
 not_connected = "One that is not connected"
@@ -506,12 +510,19 @@ twice = "{key} twice"
 
 # To choose others.
 mutes = "Mute and unmute"
+# The same for who is heard only while they hold them. It says how things are, too.
+holds = "Hold to talk"
 others = "Other keys…"
 # Before those that they can choose, in the menu where they do.
 press = "Press {drawn_keys}"
 cancel = "Cancel"
 how_with_control = "Press Control twice to mute, and twice again to unmute. To say one thing while muted, keep it down the second time."
 how = "Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down."
+# For who is heard only while they hold them.
+how_to_hold_with_control = "Press Control twice and hold to talk."
+how_to_hold = "Press {keys} and hold to talk."
+# The same beside the light and on a card.
+to_hold = "Press {drawn_keys} and hold to talk"
 
 # Why not these.
 one_alone = "Press another key with them, such as Space or a letter."
@@ -1254,6 +1265,13 @@ none_found = "Nothing has these words"
 title = "Talk to it"
 
 just_talk.does = "Just talk: it listens from the start"
+just_talk.holds = false
+
+# For who is heard only while they hold the keys.
+hold_them.says = "Control twice"
+hold_them.does = "Hold while you talk: it hears nothing else"
+hold_them.mutes = true
+hold_them.holds = true
 
 on_my_screen.says = "What’s on my screen?"
 on_my_screen.does = "Tells you in a few words"
@@ -1266,18 +1284,25 @@ and_tomorrow.first = "After another question"
 control_twice.says = "Control twice"
 control_twice.does = "Turns its microphone off, or on again"
 control_twice.mutes = true
+control_twice.holds = false
 
 one_thing.does = "Hold the keys that mute it to say just one thing"
+one_thing.holds = false
 
 stop_listening.says = "Stop listening"
 stop_listening.does = "Mutes it, and ends what it is doing"
 stop_listening.first = "Said out loud"
+stop_listening.holds = false
 
 stop.says = "Stop"
 stop.does = "Ends everything, as Esc twice does"
 stop.first = "While it works"
 
 on_a_call.does = "It hears nothing while you are on a call"
+on_a_call.holds = false
+
+only_the_keys.does = "It can listen only while you hold the keys: see General"
+only_the_keys.holds = false
 
 languages.does = "It understands 14 languages, and answers in yours"
 

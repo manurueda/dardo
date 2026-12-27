@@ -41,9 +41,9 @@ impl App {
         match news {
             Told::Label { label, thinks } => {
                 self.live.works();
-                (self.view.doing, self.view.thinks) = (Some(label), thinks);
+                self.begun = None;
+                (self.view.doing, self.model_thinks) = (Some(label), thinks);
                 stage.label(label, now());
-                stage.thinks(thinks, now());
             }
             Told::Task(task) => self.follow_task(task),
             Told::ToDo(plan) => {
@@ -58,13 +58,17 @@ impl App {
                 // What they say themselves they see as they say it.
                 match order.who {
                     Some(_) => stage.transcript(&words::asks(&order, self.view.shown_in), now()),
-                    // Nobody else tells the app what they said with the keys held.
-                    None => self.tongue.hears(&order.said),
+                    None => {
+                        self.begun = Some(order.at);
+                        // Nobody else tells the app what they said with the keys held.
+                        self.tongue.hears(&order.said);
+                    }
                 }
                 self.orders.begin(order);
             }
             Told::Order(order) => {
                 self.evidence.ends(&order);
+                self.begun.take_if(|at| *at == order.at);
                 self.forget_what_it_hides(&order.said);
                 if let Some(did) = press(&order) {
                     self.did(did);

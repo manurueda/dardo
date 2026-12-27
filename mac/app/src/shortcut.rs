@@ -296,6 +296,14 @@ impl TalkKey {
         }
     }
 
+    /// How they talk with them where nothing else opens the microphone.
+    pub fn how_to_hold(&self, texts: &Texts) -> String {
+        match self {
+            TalkKey::ControlTwice => texts.how_to_hold_with_control.into(),
+            TalkKey::Keys(keys) => texts.how_to_hold(&keys.shown(&texts.names)),
+        }
+    }
+
     /// Without signs, as in [`Shortcut::words`].
     pub fn words(&self, all: &All) -> String {
         match self {

@@ -106,6 +106,13 @@ impl World {
         self.comes(|| self.voice.is_silent()).await;
     }
 
+    /// The same with the keys held, which they let go with the last word: nobody has written any of it down by then.
+    pub async fn holds_and_says(&self, words: &str) {
+        self.mac.touch(Takeover::Control(Twice::Down));
+        self.says(words).await;
+        self.mac.touch(Takeover::Control(Twice::Up));
+    }
+
     pub fn types(&self, words: &str) {
         self.wishes.send(Wish::Ask(words.into())).unwrap();
     }
@@ -250,6 +257,10 @@ impl Outside for Played {
 
     fn ask_limits<'a>(&self, _: &'a Config) -> LocalBoxFuture<'a, ()> {
         Box::pin(ready(()))
+    }
+
+    fn push_to_talk(&self, _: &Config, _: &Http) -> Rc<dyn Recognizer> {
+        self.0.clone()
     }
 
     fn ear(&self, _: &Config) -> Result<Rc<dyn Recognizer>, String> {

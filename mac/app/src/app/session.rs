@@ -94,9 +94,9 @@ impl App {
         self.microphone = None;
         self.pictured = open.session.last_picture().or(self.pictured);
         self.live = Live::Off;
-        self.is_unheard = false;
+        (self.is_unheard, self.begun) = (false, None);
         self.knows_repeats = false;
-        (self.view.doing, self.view.thinks) = (None, false);
+        (self.view.doing, self.model_thinks) = (None, false);
         self.tasks.end();
         self.orders.end();
         // Whoever could tell what comes of a payment is about to go.
@@ -189,7 +189,8 @@ impl App {
                 fix: Fix::Models,
             })
         });
-        let is_deaf = self.deaf || self.view.settings.live && self.view.lacks.contains(&Lack::Microphone);
+        // Who has muted it does without for now.
+        let is_deaf = self.deaf || !self.view.settings.is_muted() && self.view.lacks.contains(&Lack::Microphone);
         let deaf = is_deaf.then(|| missing(Lack::Microphone, texts));
         self.blocked(texts).or(provider).or(deaf).or(self.falls_short(texts))
     }
