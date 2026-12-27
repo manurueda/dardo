@@ -11,9 +11,9 @@ use std::time::{Duration, UNIX_EPOCH};
 
 use dardo_data::{By, KeptRepeats, Moment};
 use dardo_gate::AskedFor;
-use dardo_kernel::Frame;
 use dardo_kernel::decider::{self, NOT_SHOWN, NOTHING_TO_SEE, Observation, SHOWN, is_so, is_so_again};
 use dardo_kernel::job::unless;
+use dardo_kernel::{Frame, Limit, Limits};
 use dardo_lines::repeating::{ALL, Change, Every, Repeating};
 use dardo_protocol::brain::{RepeatChange, RepeatFound, RepeatKind};
 use dardo_protocol::{Label, Origin, ev};
@@ -21,6 +21,7 @@ use dardo_repeat::{Came as Turned, Over, Refused, Repeat, Repeats, Wish, change}
 use dardo_speech::is_cancel;
 use futures_util::future::{join3, pending};
 use serde_json::{Map, json};
+use tokio::sync::watch::Receiver;
 use tokio::time::{sleep, timeout};
 
 use super::asked::Theirs;
@@ -38,6 +39,8 @@ const NAP: Duration = Duration::from_secs(20);
 const SLEPT: f64 = 60.0;
 /// So long it waits for an answer to a picture.
 const ANSWER: Duration = Duration::from_secs(60);
+/// Once the plan has no more, the next look comes so many seconds after the last one.
+const TRIES_AGAIN: f64 = 300.0;
 /// A model that has second thoughts writes the better line in the same answer: so many seconds later at most.
 const SECOND_THOUGHTS: f64 = 30.0;
 /// The rest is for the model.
@@ -165,6 +168,7 @@ pub async fn follow(place: &Rc<Workplace>, planning: &Rc<Planning>, is_at_work: 
         is_at_work: &is_at_work,
         is_held: Cell::default(),
         seen: RefCell::default(),
+        no_more: RefCell::default(),
     };
     // A turn that the last app did not end begins again.
     turns.repeats.change(|all| all.woke(now()));
@@ -180,6 +184,15 @@ struct Turns<'a> {
     is_held: Cell<bool>,
     /// The last look of each.
     seen: RefCell<HashMap<String, Seen>>,
+    /// The plan had no more when one was tried last.
+    no_more: RefCell<Option<NoMore>>,
+}
+
+/// Of the plan that the models run on.
+struct NoMore {
+    tried: f64,
+    /// What is known of its limits. It is known only while somebody follows them.
+    limits: Receiver<Option<Limits>>,
 }
 
 /// What the looks of one saw.
@@ -302,7 +315,17 @@ impl Turns<'_> {
         let place = self.place;
         let can_see = place.config.online.is() && place.screen.is_seen();
         let does = one.wish.kind == RepeatKind::Does;
-        !can_see || does && self.are_at_something() || (self.is_at_work)()
+        !can_see || does && self.are_at_something() || (self.is_at_work)() || self.waits_for_the_plan(does)
+    }
+
+    /// Whether it would come to nothing, since the plan has no more until it begins anew, or they take another account.
+    /// They see each job that fails, so none is tried before that. A look costs them nothing, and there may be a little
+    /// left: "at 99 %, change the account" is wanted just then.
+    fn waits_for_the_plan(&self, does: bool) -> bool {
+        let mut no_more = self.no_more.borrow_mut();
+        no_more.take_if(|known| !has_no_more(&known.limits));
+        let is_early = |known: &NoMore| does || now() < known.tried + TRIES_AGAIN;
+        no_more.as_ref().is_some_and(is_early)
     }
 
     /// They type, click or talk.
@@ -326,6 +349,7 @@ impl Turns<'_> {
             return;
         }
         let wish = &one.wish;
+        let limits = self.place.config.limits.follow();
         let mut came = match wish.kind {
             RepeatKind::Does => self.does(&wish.what, one).await,
             RepeatKind::Looks | RepeatKind::Tells => self.looks(one).await,
@@ -333,6 +357,11 @@ impl Turns<'_> {
         // "Reload the page until there are tickets."
         if wish.kind == RepeatKind::Does && came == Turned::Done && wish.is.is_some() {
             came = self.looks(one).await;
+        }
+        // They count on it: it goes on once there is more, and does not end for that.
+        if came == Turned::Nothing && has_no_more(&limits) {
+            self.no_more.replace(Some(NoMore { tried: now(), limits }));
+            came = Turned::Stopped;
         }
         let is_so = came == Turned::IsSo;
         // They may have stopped it meanwhile, and then nobody wants to hear of it.
@@ -518,6 +547,15 @@ impl Turns<'_> {
             _ => None,
         }
     }
+}
+
+/// All of one limit is used, and it has not begun anew.
+fn has_no_more(limits: &Receiver<Option<Limits>>) -> bool {
+    let is_full = |one: &Limit| one.percent >= 100 && one.until > now();
+    limits
+        .borrow()
+        .as_ref()
+        .is_some_and(|known| known.all.iter().any(is_full))
 }
 
 /// `at`, in seconds since 1970, as the clock here shows it: "2026-12-27 14:05".

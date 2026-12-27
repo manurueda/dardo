@@ -1,6 +1,7 @@
-use dardo_kernel::Config;
 use dardo_kernel::decider::{DecideError, NOTHING_TO_SEE};
-use dardo_kernel::testing::ScriptedModel;
+use dardo_kernel::model::Cause;
+use dardo_kernel::testing::{Reply, ScriptedModel};
+use dardo_kernel::{Config, ModelError};
 use dardo_lines::Verb;
 use dardo_lines::testing::line;
 use dardo_live::News;
@@ -99,6 +100,55 @@ async fn what_is_to_be_said_comes_at_its_times() {
     assert_eq!(found(&world), ["Get up", "Get up"]);
     pass(600).await;
     assert_eq!(found(&world).len(), 2, "that was all they wanted");
+}
+
+/// So much of their plan is used, and it begins anew in so many seconds.
+fn used(world: &World, percent: u32, seconds: f64) {
+    let all = vec![Limit {
+        hours: 5,
+        percent,
+        until: now() + seconds,
+    }];
+    world.place.config.limits.say(Limits { at: now(), all });
+}
+
+/// "At 99 %, change the account": it is most wanted when there is nearly no more.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_look_waits_for_the_plan_and_does_not_end() {
+    let world = world();
+    let _shown = world.place.config.limits.follow();
+    used(&world, 100, 7200.0);
+    let no_more = || DecideError::Malformed("You've hit your limit".into());
+    world.services.decider.error.replace(Some(no_more()));
+    wish(&world, LOOK).unwrap();
+    pass(3000).await;
+    assert!(found(&world).is_empty(), "{:?}", found(&world));
+    assert!((9..=11).contains(&asked(&world)), "each 5 minutes: {}", asked(&world));
+    assert_eq!(told(&world)[0]["state"], "held");
+    // They have taken another account.
+    world.place.config.limits.forget();
+    world.services.decider.error.take();
+    answers(&world, SHOWN);
+    pass(5).await;
+    assert_eq!(found(&world), ["Ada has written"]);
+}
+
+/// They see each job that fails.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_job_waits_until_the_plan_begins_anew() {
+    let no_more = Reply::from(ModelError::new(Cause::Other, "You've hit your limit"));
+    let model = ScriptedModel::new([no_more, "done \"It is new\"".into()]);
+    let world = World::new(json!({"capabilities": ["repeats"]}), model);
+    let _shown = world.place.config.limits.follow();
+    world.services.record.keep(true);
+    used(&world, 100, 7200.0);
+    wish(&world, "every 60 do \"Reload the page\"").unwrap();
+    pass(7100).await;
+    assert_eq!(world.orders().len(), 1, "once, and they have read why");
+    assert_eq!(told(&world)[0]["state"], "held");
+    pass(150).await;
+    assert_eq!(world.orders().len(), 2, "there is more now");
+    assert_eq!(told(&world).as_array().unwrap().len(), 1, "it goes on");
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
