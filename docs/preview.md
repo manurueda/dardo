@@ -8,6 +8,7 @@ it does on a desktop of their own**. Stay with it while it works, and
 1. Get [Claude Code](https://claude.com/claude-code) for the terminal, start it once and sign in.
    It does the thinking, and needs a paid Claude plan. On Windows one inside WSL does not count.
    Codex, an API key, Ollama or [a server of your own](#a-model-of-your-own) will do as well.
+   [How well each did](models.md) has been measured for Claude only.
 2. Get `Dardo-for-Windows.zip` or `Dardo-for-Linux.tar.gz` from the
    [releases](https://github.com/manurueda/dardo/releases), and unpack it.
 3. **Windows:** double-click `dardo`. Nobody has signed it yet, so Windows warns you: click "More
