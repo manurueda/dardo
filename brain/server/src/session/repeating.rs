@@ -90,18 +90,20 @@ pub fn wants(place: &Workplace, line: Repeating, said: &Theirs) -> Result<String
 }
 
 /// The job that says the same, of a moment ago: "every 30 do "See whether there are tickets and, if so, open the page"",
-/// and right after it "every 30 look … until … then "Open the page"". With both, that job would work every 30 seconds.
+/// and right after it "every 30 look … until … then "Open the page"". Or "every 30 do "Open the page"", which does at
+/// once what is to wait. With both, that job would work every 30 seconds.
 /// What only looks takes the place of none: "every hour write down how much is used, and tell me at 99 %" are two.
 fn written_worse(all: &Repeats, better: &Wish) -> Option<String> {
     let (is, then) = better.is.as_ref().zip(better.then.as_ref())?;
     let is_worse = |one: &&Repeat| {
-        let is_job = one.wish.kind == RepeatKind::Does && one.wish.is.is_none() && one.wish.every == better.every;
+        let job = &one.wish;
+        let is_job = job.kind == RepeatKind::Does && job.every == better.every;
         let says_all = || {
-            [&better.what, is, then]
-                .iter()
-                .all(|words| speak_of_the_same(words, &one.wish.what))
+            let all = [&better.what, is, then];
+            job.is.is_none() && all.iter().all(|words| speak_of_the_same(words, &job.what))
         };
-        is_job && now() - one.asked < SECOND_THOUGHTS && says_all()
+        let does_not_wait = || speak_of_the_same(then, &job.what) && speak_of_the_same(&job.what, then);
+        is_job && now() - one.asked < SECOND_THOUGHTS && (says_all() || does_not_wait())
     };
     let is_look = better.kind == RepeatKind::Looks;
     all.all()

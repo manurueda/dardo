@@ -522,10 +522,12 @@ async fn another_question_about_the_same_picture_is_asked() {
 /// A model writes a job, sees in the next line that a look is better, and leaves both there.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_look_takes_the_place_of_the_same_written_as_a_job_a_moment_before() {
-    let job = "every 30 do \"Mirar si ya hay entradas del concierto y, si las hay, abrir la página de compra\"";
+    let both = "every 30 do \"Mirar si ya hay entradas del concierto y, si las hay, abrir la página de compra\"";
+    // It opens that page now.
+    let too_soon = "every 30 do \"Abre la página de compra\"";
     let look = "every 30 look \"Mira si ya hay entradas del concierto\" until \"Ya hay entradas del concierto\" \
                 then \"Abre la página de compra\"";
-    let begins = async |waits: u64| {
+    let begins = async |job: &str, waits: u64| {
         let (world, _) = World::planning(json!({"capabilities": ["repeats"]}), ["done \"Hecho.\""; 12]);
         answers(&world, NOT_SHOWN);
         for n in 0..8 {
@@ -539,12 +541,29 @@ async fn a_look_takes_the_place_of_the_same_written_as_a_job_a_moment_before() {
         let kinds = |kind: &str| all.as_array().unwrap().iter().filter(|one| one["kind"] == kind).count();
         (answer.unwrap(), kinds("does"), kinds("looks"))
     };
-    let (answer, jobs, looks) = begins(2).await;
-    assert!(answer.ends_with("in place of the job that said the same"), "{answer}");
-    assert_eq!((jobs, looks), (0, 1));
-    // Whoever asks for it later wants both.
-    let (_, jobs, looks) = begins(31).await;
-    assert_eq!((jobs, looks), (1, 1));
+    for job in [both, too_soon] {
+        let (answer, jobs, looks) = begins(job, 2).await;
+        assert!(answer.ends_with("in place of the job that said the same"), "{answer}");
+        assert_eq!((jobs, looks), (0, 1));
+        // Whoever asks for it later wants both.
+        let (_, jobs, looks) = begins(job, 31).await;
+        assert_eq!((jobs, looks), (1, 1));
+    }
+}
+
+/// "When there are tickets, open the page", written as a job until there are, would open it now and again and again.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_job_until_something_is_so_begins_when_the_model_says_it_twice() {
+    let (world, _) = World::planning(json!({"capabilities": ["repeats"]}), ["done \"Done.\""; 12]);
+    answers(&world, NOT_SHOWN);
+    let job = "every 60 do \"Reload the page\" until \"There are tickets\"";
+    let refused = wish(&world, job).unwrap_err();
+    assert!(refused.contains("look … until … then"), "{refused}");
+    pass(5).await;
+    assert_eq!((told(&world), world.orders().len()), (json!([]), 0));
+    wish(&world, job).unwrap();
+    pass(5).await;
+    assert_eq!((told(&world).as_array().unwrap().len(), world.orders().len()), (1, 1));
 }
 
 /// "Every 10 minutes write in Notes how much of my plan is used, and tell me once it is at 99 %": one time for both.
