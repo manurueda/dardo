@@ -366,6 +366,13 @@ async fn they_hear_that_the_place_is_not_in_sight_and_nothing_is_opened() {
         assert_eq!(looks(1, NOTHING_TO_SEE).await, 2);
         assert_eq!(looks(1, SHOWN).await, 3);
         assert_eq!(found(&world), [unseen, unseen, "Ada has written"]);
+        let is_trouble = |found: &Value| found["trouble"] == true;
+        let trouble: Vec<bool> = world.app.heard("repeat.found").iter().map(is_trouble).collect();
+        assert_eq!(
+            trouble,
+            [true, true, false],
+            "what it finds is theirs to read, whatever comes then"
+        );
         assert!(world.app.lines().is_empty(), "{can}");
     }
 }

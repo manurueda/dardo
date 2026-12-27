@@ -392,7 +392,7 @@ impl Turns<'_> {
             self.ends(&one, why);
         }
         if is_unseen && self.repeats.read(|all| all.is_out_of_sight(&one.id)) {
-            self.tells(one, &self.place.texts().repeats.not_there(&wish.what), false);
+            self.explains(one, &self.place.texts().repeats.not_there(&wish.what));
         }
         match (&wish.then, &wish.is) {
             _ if !is_so || !is_wanted => {}
@@ -406,19 +406,29 @@ impl Turns<'_> {
     fn ends(&self, one: &Repeat, why: Over) {
         let texts = &self.place.texts().repeats;
         match (why, &one.wish.is) {
-            (Over::InVain, _) => self.tells(one, &texts.in_vain(&one.wish.what), false),
-            (Over::Enough, Some(is)) if !one.wish.always => self.tells(one, &texts.not_so(is), false),
+            (Over::InVain, _) => self.explains(one, &texts.in_vain(&one.wish.what)),
+            (Over::Enough, Some(is)) if !one.wish.always => self.explains(one, &texts.not_so(is)),
             _ => {}
         }
     }
 
     /// `again`: they hear the same the next time, also when they miss it now.
     fn tells(&self, one: &Repeat, what: &str, again: bool) {
+        self.sends(one, what, again, false);
+    }
+
+    /// Why they do not get what they wait for.
+    fn explains(&self, one: &Repeat, why: &str) {
+        self.sends(one, why, false, true);
+    }
+
+    fn sends(&self, one: &Repeat, what: &str, again: bool, trouble: bool) {
         let found = RepeatFound {
             id: one.id.clone(),
             what: what.into(),
             app: one.wish.app.clone(),
             again,
+            trouble,
         };
         match self.place.terms.can("repeats") {
             true => self.place.client.wire.tell(ev::REPEAT_FOUND, &found),
@@ -455,7 +465,7 @@ impl Turns<'_> {
         if unless(place.client.nobody_answers(), started.work).await.is_err() {
             place.floor.clear("nobody answered").await;
             place.client.rest(Label::Listening);
-            self.tells(one, &place.texts().repeats.no_yes(job), false);
+            self.explains(one, &place.texts().repeats.no_yes(job));
             return Turned::Stopped;
         }
         match place.board.ending(started.task) {

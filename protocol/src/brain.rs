@@ -1005,6 +1005,9 @@ pub struct RepeatFound {
     /// It goes on, and says so anew the next time.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub again: bool,
+    /// This is why they do not get what they wait for. What it has found before is still theirs to read.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub trouble: bool,
 }
 
 /// The user changed one of them with the mouse.

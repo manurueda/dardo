@@ -190,10 +190,8 @@ impl Scene {
 
     /// This is what they see of that now.
     pub(crate) fn tell_again(&mut self, new: Again, now: Instant) {
-        // The same words once more take the place of the first: they close them once. And that it does not see the app
-        // is over when it has seen it.
         self.again
-            .retain(|there| !there.is_gone(now) && there.words != new.words && there.of != new.of);
+            .retain(|there| !there.is_gone(now) && !there.is_replaced_by(&new));
         self.again.push(new);
     }
 

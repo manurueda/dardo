@@ -770,10 +770,10 @@
     },
     "RepeatFound": {
       "x-events": ["repeat.found"], "x-direction": "brain-to-client",
-      "description": "Only sent to clients whose session.create capabilities include repeats: what it looked for is so, what it was to tell the user, or why it goes on no more. Show it until they have seen it. app: where they can see it. again: it goes on and says so anew the next time, so that it need not wait for them.",
+      "description": "Only sent to clients whose session.create capabilities include repeats: what it looked for is so, what it was to tell the user, or why it goes on no more. Show it until they have seen it. app: where they can see it. again: it goes on and says so anew the next time, so that it need not wait for them. trouble: this is why they do not get what they wait for, and what it has found before is still theirs to read.",
       "type": "object", "required": ["id", "what"], "additionalProperties": false,
-      "properties": {"id": {"type": "string"}, "what": {"type": "string"}, "app": {"type": "string"}, "again": {"type": "boolean"}},
-      "examples": [{"id": "r_1", "what": "Ada has written", "app": "Messages"}, {"id": "r_2", "what": "Get up and walk a little", "again": true}]
+      "properties": {"id": {"type": "string"}, "what": {"type": "string"}, "app": {"type": "string"}, "again": {"type": "boolean"}, "trouble": {"type": "boolean"}},
+      "examples": [{"id": "r_1", "what": "Ada has written", "app": "Messages"}, {"id": "r_2", "what": "Get up and walk a little", "again": true}, {"id": "r_1", "what": "Not to be seen on the screen: See whether Ada has written", "trouble": true}]
     },
     "RepeatChange": {
       "x-events": ["repeat.change"], "x-direction": "client-to-brain",

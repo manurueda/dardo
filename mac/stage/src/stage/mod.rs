@@ -234,12 +234,18 @@ impl Stage {
         self.again(id, what, app, Moment::Begins, now);
     }
 
-    /// What goes on by itself has found this. It waits until they put it away, or until the same one says something
+    /// What goes on by itself has found this. It waits until they put it away, or until the same one finds something
     /// else, with a button for the `app` where they can see it. `goes_on`: it says so anew the next time, and waits for
     /// a while.
     pub fn found(&mut self, id: &str, what: &str, app: Option<&str>, goes_on: bool, now: Instant) {
         let moment = if goes_on { Moment::FoundAndGoesOn } else { Moment::Found };
         self.again(id, what, app, moment, now);
+    }
+
+    /// The same, but this is why they do not get what they wait for: "Not to be seen on the screen". What it has found
+    /// before stays below it, until they have read that as well.
+    pub fn in_trouble(&mut self, id: &str, what: &str, app: Option<&str>, now: Instant) {
+        self.again(id, what, app, Moment::Trouble, now);
     }
 
     fn again(&mut self, id: &str, what: &str, app: Option<&str>, moment: Moment, now: Instant) {
@@ -762,6 +768,30 @@ mod tests {
             world.stage.touched(&Touch::DismissFound, world.at(closed));
             assert_eq!(found(&world, closed + 400).as_deref(), then);
         }
+    }
+
+    /// She has written, and later her app is closed.
+    #[test]
+    fn what_it_has_found_is_still_there_when_it_sees_nothing_any_more() {
+        let mut world = World::new();
+        let found = |world: &World, ms: u64| world.scene().read(world.at(ms)).found.map(|(words, _)| words);
+        let (not_there, fails) = ("Not to be seen on the screen", "It fails each time");
+        world.stage.found("r_1", "Ada has written", None, false, world.start);
+        for (ms, says) in [(1000, not_there), (2000, fails)] {
+            world.stage.in_trouble("r_1", says, None, world.at(ms));
+            assert_eq!(found(&world, ms).as_deref(), Some(says));
+        }
+        for (closed, then) in [(3000, Some("Ada has written")), (4000, None)] {
+            world.stage.touched(&Touch::DismissFound, world.at(closed));
+            assert_eq!(found(&world, closed + 400).as_deref(), then, "they close each once");
+        }
+        // It is not true any more.
+        world.stage.in_trouble("r_1", not_there, None, world.at(5000));
+        world
+            .stage
+            .found("r_1", "Ada has written again", None, false, world.at(6000));
+        world.stage.touched(&Touch::DismissFound, world.at(7000));
+        assert_eq!(found(&world, 7400), None);
     }
 
     #[test]
