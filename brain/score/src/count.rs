@@ -12,7 +12,7 @@ use serde_json::json;
 
 use crate::claude::DIRECTOR;
 use crate::hand::ONLY_LOOKS;
-use crate::happened::{Happened, Question, Ran, What};
+use crate::happened::{Happened, Moment, Question, Ran, What};
 
 /// They have finished when they are quiet for so long after their last sound.
 const FINISHES: u64 = 500;
@@ -296,7 +296,6 @@ mod tests {
     use serde_json::Value;
 
     use super::*;
-    use crate::happened::Moment;
     use crate::mac::Effect;
 
     fn count(all: impl IntoIterator<Item = (u64, What)>) -> Count {

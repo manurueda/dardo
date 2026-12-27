@@ -283,7 +283,7 @@ impl Director {
 
     /// An entry that it wrote itself has another number when somebody else was faster: `4 open the mail: done`.
     fn finds(&mut self, entry: &str, directs: &[Vec<String>]) {
-        let Some((Ok(number), rest)) = entry.split_once(' ').map(|(first, rest)| (first.parse(), rest)) else {
+        let Some((Ok(number), rest)) = entry.split_once(' ').map(|(first, rest)| (first.parse::<u32>(), rest)) else {
             return;
         };
         let here = &self.ids.here;
@@ -443,7 +443,7 @@ fn for_a_whole(
         let mut others = ids
             .here
             .iter()
-            .filter(|(other, _)| **other != id && !gone.contains(other));
+            .filter(|(other, _)| **other != id && !gone.contains(*other));
         others.any(|(_, number)| Some(*number) == here)
     };
     let number = if ["UNDO", "CHANGE"].contains(&kind) {
