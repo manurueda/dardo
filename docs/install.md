@@ -1,0 +1,97 @@
+# Steps for an agent that installs Dardo
+
+You have been asked to install Dardo on this computer. Take the part for its system, go through the
+steps in order, and stop where one fails. At the end, tell the user in a few words what only they can
+do. Leave to them every question that macOS, Windows or Dardo itself asks: never answer one for them.
+
+[On a Mac](#on-a-mac) · [On Windows](#on-windows) · [On Linux](#on-linux)
+
+## On a Mac
+
+1. **See that the Mac fits.** `uname -m` says `arm64`, and
+   `sw_vers -productVersion` says 14 or later. If `/Applications/Dardo.app` is
+   there already, go on with step 4: it keeps itself up to date.
+2. **Get it, and check who signed it.** Go on only if the last line is
+   `signed by its author, checked by Apple`.
+
+   ```sh
+   dir=$(mktemp -d)
+   curl -fsSL -o "$dir/Dardo.zip" https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip
+   ditto -x -k "$dir/Dardo.zip" "$dir"
+   codesign --verify --strict -R='identifier "io.github.manurueda.dardo" and anchor apple generic and certificate leaf[subject.OU] = E7DSAREY76 and notarized' "$dir/Dardo.app" && echo "signed by its author, checked by Apple"
+   ```
+
+3. **Put it in its place.** `mv "$dir/Dardo.app" /Applications/`
+4. **See that Claude Code is there.** `claude auth status` says whether somebody
+   is signed in. Without Claude Code, install it with
+   `curl -fsSL https://claude.ai/install.sh | bash`. If nobody is signed in, ask the
+   user to run `claude auth login`: only they can sign in, in their browser.
+5. **Open it.** `open /Applications/Dardo.app`
+6. **Tell the user what is theirs to do.** On the first page they click **Allow**,
+   and say yes each time macOS asks: Microphone, Accessibility, and Screen &
+   System Audio Recording. Since macOS 27.3 Accessibility is called System & App
+   Protection Override, and there they choose **Override System Protections**. When
+   macOS offers **Quit & Reopen**, they take it. Never try to give these permissions
+   for them.
+7. **Check it.** `/Applications/Dardo.app/Contents/MacOS/Dardo doctor` says
+   what is ready and what is missing.
+
+When it is ready, the user says “open Notes”, and Notes opens.
+
+## On Windows
+
+This is a first preview, in a terminal: the user types what they want, and Dardo cannot hear them
+yet. [preview.md](https://raw.githubusercontent.com/manurueda/dardo/main/docs/preview.md) says what it
+can do. Work in PowerShell, not in WSL: a Claude Code inside WSL does not count.
+
+1. **See that the PC fits.** `$env:PROCESSOR_ARCHITECTURE` says `AMD64`.
+2. **Get it and unpack it.** An older Dardo in that folder makes way for the new one.
+
+   ```powershell
+   $dir = "$env:LOCALAPPDATA\Programs\Dardo"
+   Invoke-WebRequest https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Windows.zip -OutFile "$env:TEMP\Dardo-for-Windows.zip"
+   Expand-Archive "$env:TEMP\Dardo-for-Windows.zip" $dir -Force
+   ```
+
+3. **See that Claude Code is there,** with somebody signed in: `claude auth status`. If nobody is,
+   ask the user to run `claude auth login`: only they can sign in, in their browser.
+4. **Check it.** `& "$dir\dardo.exe" doctor` says what is ready and what is missing.
+5. **Open its folder for them:** `explorer $dir`
+6. **Tell the user what is theirs to do.**
+   - They double-click `dardo`. Nobody has signed this program yet, so Windows may warn them. Whether
+     they start it all the same, with “More info” and “Run anyway”, is up to them. Where Smart App
+     Control is on, it does not start. That stays on.
+   - Dardo says who gets to see their screen, and that it uses their mouse and keyboard. If they
+     agree, they type `y`. Never type it for them.
+   - Then they type what they want, such as: open Notepad and write a shopping list. Esc twice stops
+     it.
+
+## On Linux
+
+This is a first preview, in a terminal: the user types what they want, and Dardo cannot hear them
+yet. [preview.md](https://raw.githubusercontent.com/manurueda/dardo/main/docs/preview.md) says what it
+can do.
+
+1. **See that the computer fits.** `uname -m` says `x86_64`, `ldd --version` says 2.39 or later, and
+   `echo $XDG_SESSION_TYPE` says `x11`. If it says `wayland`, the user logs in again with a session of
+   X11, which Ubuntu 24.04 calls “Ubuntu on Xorg”. If there is none, `README.txt` beside the program
+   says what is different on Wayland, where nobody has tried it yet: tell them before you go on.
+2. **Get it and unpack it.** It makes a folder of its own there.
+
+   ```sh
+   mkdir -p ~/.local/opt
+   curl -fsSL https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Linux.tar.gz | tar -xz -C ~/.local/opt
+   ```
+
+3. **See that it has what it needs.** Most desktops have both packages already. The line for this
+   system stands at step 1 in `~/.local/opt/Dardo-for-Linux/README.txt`. It needs `sudo`, so the user
+   runs it.
+4. **See that Claude Code is there,** with somebody signed in: `claude auth status`. If nobody is,
+   ask the user to run `claude auth login`: only they can sign in, in their browser.
+5. **Check it.** `~/.local/opt/Dardo-for-Linux/dardo doctor` says what is ready and what is missing.
+6. **Tell the user what is theirs to do.**
+   - In a terminal of their own they type `~/.local/opt/Dardo-for-Linux/dardo`.
+   - Dardo says who gets to see their screen, and that it uses their mouse and keyboard. If they
+     agree, they type `y`. Never type it for them.
+   - Then they type what they want, such as: open the text editor and write a shopping list. Esc
+     twice stops it.
