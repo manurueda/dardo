@@ -105,9 +105,9 @@ impl Show {
             .push(find.map(|landing| Landed { landing, done }).boxed_local());
     }
 
-    /// Every drawing goes.
+    /// Every drawing goes: they press Esc.
     pub fn clear(&mut self) {
-        self.events.extend(self.stage.clear(now()));
+        self.events.extend(self.stage.escaped(now()));
     }
 
     /// Silence is an answer too: see [`Stage::in_silence`].

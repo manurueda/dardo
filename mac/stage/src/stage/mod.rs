@@ -221,19 +221,20 @@ impl Stage {
     }
 
     /// This goes on by itself from now on. They see that for a moment, and then it goes to its ring in the menu bar.
-    /// `app`: what it is about, by its name.
-    pub fn begins(&mut self, what: &str, app: Option<&str>, now: Instant) {
-        self.again(what, app, Moment::Begins, now);
+    /// `id`: which one it is. `app`: what it is about, by its name.
+    pub fn begins(&mut self, id: &str, what: &str, app: Option<&str>, now: Instant) {
+        self.again(id, what, app, Moment::Begins, now);
     }
 
-    /// What goes on by itself has found this. It waits until they put it away, with a button for the `app` where they
-    /// can see it. `goes_on`: it says so anew the next time, and waits for a while.
-    pub fn found(&mut self, what: &str, app: Option<&str>, goes_on: bool, now: Instant) {
+    /// What goes on by itself has found this. It waits until they put it away, or until the same one says something
+    /// else, with a button for the `app` where they can see it. `goes_on`: it says so anew the next time, and waits for
+    /// a while.
+    pub fn found(&mut self, id: &str, what: &str, app: Option<&str>, goes_on: bool, now: Instant) {
         let moment = if goes_on { Moment::FoundAndGoesOn } else { Moment::Found };
-        self.again(what, app, moment, now);
+        self.again(id, what, app, moment, now);
     }
 
-    fn again(&mut self, what: &str, app: Option<&str>, moment: Moment, now: Instant) {
+    fn again(&mut self, id: &str, what: &str, app: Option<&str>, moment: Moment, now: Instant) {
         let words = signs(&plain(what)).split_whitespace().collect::<Vec<_>>().join(" ");
         if words.is_empty() {
             return;
@@ -241,6 +242,7 @@ impl Stage {
         let ring = self.goes_on_at;
         self.change(|scene| {
             let mut again = Again::new(words, app, moment, scene.again(now).as_ref(), now);
+            again.of = id.into();
             again.ring = ring;
             scene.tell_again(again, now);
         });
@@ -658,19 +660,22 @@ mod tests {
             let read = world.scene().read(world.at(ms));
             (read.begins, read.found)
         };
-        world
-            .stage
-            .begins("Every 10 min: See\nwhether Ada has said \"yes\"", None, world.start);
+        world.stage.begins(
+            "r_1",
+            "Every 10 min: See\nwhether Ada has said \"yes\"",
+            None,
+            world.start,
+        );
         let begins = Some(("Every 10 min: See whether Ada has said “yes”".to_owned(), None));
         assert_eq!(seen(&world, 2999), (begins, None), "on one line");
         assert!(!world.stage.is_read(world.at(1000)), "nobody has to wait for that");
         assert_eq!(seen(&world, 3000), (None, None));
-        world.stage.found(" \n", Some("Messages"), true, world.at(8000));
+        world.stage.found("r_1", " \n", Some("Messages"), true, world.at(8000));
         assert_eq!(seen(&world, 8000), (None, None), "it says nothing");
 
         world
             .stage
-            .found("**Ada** has written", Some("Messages"), true, world.at(9000));
+            .found("r_1", "**Ada** has written", Some("Messages"), true, world.at(9000));
         let found = Some(("Ada has written".to_owned(), Some("Messages".to_owned())));
         assert_eq!(seen(&world, 29_000), (None, found));
         assert!(world.stage.is_read(world.at(29_000)));
@@ -692,7 +697,7 @@ mod tests {
             let mut world = World::new();
             world
                 .stage
-                .found("Ada has written", Some("Messages"), false, world.start);
+                .found("r_1", "Ada has written", Some("Messages"), false, world.start);
             close(&mut world);
             let found = |ms: u64| world.scene().read(world.at(ms)).found.is_some();
             assert_eq!([1399, 1400].map(found), [true, false]);
@@ -705,21 +710,25 @@ mod tests {
         let hour = 60 * 60 * 1000;
         let found = |world: &World, ms: u64| world.scene().read(world.at(ms)).found.map(|(words, _)| words);
         let of = |who: &str| Some(format!("{who} has written"));
-        world.stage.found("Ada has written", None, false, world.start);
+        world.stage.found("r_1", "Ada has written", None, false, world.start);
         assert_eq!(found(&world, hour), of("Ada"));
-        world.stage.found("Grace has written", None, false, world.at(hour));
-        world.stage.begins("Every 10 min: Get up", None, world.at(hour + 1000));
+        world
+            .stage
+            .found("r_2", "Grace has written", None, false, world.at(hour));
+        world
+            .stage
+            .begins("r_3", "Every 10 min: Get up", None, world.at(hour + 1000));
         assert_eq!(found(&world, hour + 3999), None, "one sees that begin");
         assert!(world.stage.is_read(world.at(hour + 3999)), "and they wait below it");
         assert_eq!(found(&world, hour + 4000), of("Grace"));
         // What comes again leaves by itself, and they put away the others one by one.
-        world.stage.found("Get up", None, true, world.at(hour + 5000));
+        world.stage.found("r_3", "Get up", None, true, world.at(hour + 5000));
         assert_eq!(found(&world, hour + 25_399), Some("Get up".into()));
         assert_eq!(found(&world, hour + 25_400), of("Grace"));
         // Those are the same words, and they close them once.
         world
             .stage
-            .found("Ada has written", None, false, world.at(hour + 26_000));
+            .found("r_4", "Ada has written", None, false, world.at(hour + 26_000));
         for (closed, then) in [(27_000, of("Grace")), (28_000, None)] {
             world.stage.touched(&Touch::DismissFound, world.at(hour + closed));
             assert_eq!(found(&world, hour + closed + 400), then, "after {closed} ms");
@@ -727,16 +736,48 @@ mod tests {
         assert!(!world.stage.is_read(world.at(hour + 28_400)));
     }
 
+    /// They are back after hours, close what is true, and nothing older comes down below it.
+    #[test]
+    fn what_the_same_one_says_last_takes_the_place_of_what_it_said_before() {
+        let mut world = World::new();
+        let found = |world: &World, ms: u64| world.scene().read(world.at(ms)).found.map(|(words, _)| words);
+        let not_there = "Not to be seen on the screen: whether Ada has written";
+        for (ms, id, says) in [
+            (0, "r_1", not_there),
+            (300, "r_2", "Grace has written"),
+            (600, "r_1", "Ada has written"),
+        ] {
+            world.stage.found(id, says, None, false, world.at(ms));
+            assert_eq!(found(&world, ms).as_deref(), Some(says));
+        }
+        for (closed, then) in [(1000, Some("Grace has written")), (2000, None)] {
+            world.stage.touched(&Touch::DismissFound, world.at(closed));
+            assert_eq!(found(&world, closed + 400).as_deref(), then);
+        }
+    }
+
+    #[test]
+    fn what_it_found_stays_when_they_press_esc_and_goes_when_they_say_so() {
+        let mut world = World::new();
+        world
+            .stage
+            .found("r_1", "Ada has written", Some("Messages"), false, world.start);
+        world.stage.escaped(world.at(1000));
+        assert!(world.scene().read(world.at(60_000)).found.is_some());
+        world.draw_at("clear", 60_000).unwrap();
+        assert!(world.scene().read(world.at(60_400)).found.is_none());
+    }
+
     /// The app hears where that is once it goes on.
     #[test]
     fn what_begins_goes_to_the_ring_that_comes_after_it() {
         let mut world = World::new();
         let ring = |world: &World| world.scene().again.last().and_then(|again| again.ring);
-        world.stage.begins("Get up", None, world.start);
+        world.stage.begins("r_1", "Get up", None, world.start);
         assert_eq!(ring(&world), None);
         world.stage.goes_on_at(Some(HERE));
         assert_eq!(ring(&world), Some(HERE));
-        world.stage.begins("Drink", None, world.at(9000));
+        world.stage.begins("r_2", "Drink", None, world.at(9000));
         assert_eq!(ring(&world), Some(HERE), "it is there still");
         world.stage.goes_on_at(None);
         assert_eq!(ring(&world), None);

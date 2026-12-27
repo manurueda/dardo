@@ -682,7 +682,7 @@ mod tests {
         let mut world = World::new();
         world
             .stage
-            .begins("Every 10 min: See whether Ada has written", None, world.at(0));
+            .begins("r_1", "Every 10 min: See whether Ada has written", None, world.at(0));
         assert_eq!(world.said(0), calmly("Every 10 min: See whether Ada has written"));
         assert_eq!((world.said(2000), world.next(2000)), (None, None), "once");
 
@@ -690,8 +690,10 @@ mod tests {
         assert_eq!(world.said(9000), calmly("Dardo: Working"));
         world
             .stage
-            .found("Ada has written", Some("Messages"), false, world.at(9100));
-        world.stage.found("Grace has written", None, true, world.at(9200));
+            .found("r_1", "Ada has written", Some("Messages"), false, world.at(9100));
+        world
+            .stage
+            .found("r_2", "Grace has written", None, true, world.at(9200));
         assert_eq!(world.said(9200), None, "too soon after the last one");
         assert_eq!(world.next(9200), Some(world.at(10_500)), "none of them gets lost");
         assert_eq!(world.said(10_500), calmly("Ada has written"));
@@ -704,7 +706,9 @@ mod tests {
                 ..Choices::default()
             });
             if speaks {
-                world.stage.found("Theo has written", None, true, world.at(50_000));
+                world
+                    .stage
+                    .found("r_3", "Theo has written", None, true, world.at(50_000));
             }
             assert_eq!(
                 (world.said(50_000), world.next(50_000)),
@@ -712,7 +716,9 @@ mod tests {
                 "the app said it"
             );
         }
-        world.stage.begins("Every 10 min: Get up", None, world.at(60_000));
+        world
+            .stage
+            .begins("r_4", "Every 10 min: Get up", None, world.at(60_000));
         assert_eq!(world.said(60_000), calmly("Every 10 min: Get up"));
     }
 

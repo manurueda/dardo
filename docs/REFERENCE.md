@@ -133,8 +133,9 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   What it does for you waits while you type or talk. It asks you each time before it sends, deletes,
   pays, signs in or gives somebody access, and when you are away the question goes after half an hour:
   then you read what waited for your yes. “Stop” ends the one that you have just heard of, or all of
-  them when it was none, and says which. It goes on only with what you asked for yourself, never with
-  what stands on a page. It cannot begin at a time of day, such as every morning at nine.
+  them when it was none, and says which. What it does or says by itself is only what you asked for
+  yourself, never what stands on a page, and whatever it looks for, you see it begin. It cannot begin at
+  a time of day, such as every morning at nine.
 - **A long request** has a bar at the top right of the screen: the step that it is at, and how many
   there are. The list of all of them hangs from it for a moment at the start. Press the bar to see it
   again, and once more to put it away.
@@ -167,8 +168,8 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
 - While something goes on by itself that looks at your screen, such as “every 10 minutes, see whether
   Ada has written”, a picture goes to Claude each time that the screen is another one, also with the
   microphone muted and Live off. When you have named an app, it is a picture of the windows of that
-  app alone, behind yours or not. Nothing goes while the screen is as it was. Its icon stands in the
-  menu bar for as long as it goes on.
+  app alone, behind yours or not, and of the whole screen for as long as that app shows none. Nothing
+  goes while the screen is as it was. Its icon stands in the menu bar for as long as it goes on.
 - What you told Dardo to remember goes with what you say.
 - Claude Code by itself adds the e-mail address of your account and the date to each
   conversation. Dardo never sees that address, and has no way to leave it out.

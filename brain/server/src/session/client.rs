@@ -77,6 +77,10 @@ pub struct Client {
     does: RefCell<Effects>,
     /// The same question in other words, for who says yes and not to what.
     again: RefCell<Option<Again>>,
+    /// What waits is a [`Silence::NoLater`].
+    may_be_away: Cell<bool>,
+    /// Then: they said or heard something else since they were asked, and a yes alone may be to that.
+    talked_since: Cell<bool>,
     /// Whoever has said nothing to it by then says no, as the app counts it.
     until: Cell<Option<Instant>>,
     /// The words of their no to the last one.
@@ -177,6 +181,8 @@ impl Client {
             matter: Cell::default(),
             does: RefCell::default(),
             again: RefCell::default(),
+            may_be_away: Cell::default(),
+            talked_since: Cell::default(),
             until: Cell::default(),
             no: RefCell::default(),
             done: RefCell::default(),
@@ -305,6 +311,12 @@ impl Client {
     pub fn hears(&self, words: &str, seen: Option<&Question>) -> bool {
         let question = self.question();
         let reply = question.as_ref().and_then(|question| question.reply(words, seen));
+        // Money goes by no yes that does not say so.
+        let may_be_to_another = self.talked_since.get() && self.matter.get() == Matter::Line;
+        if may_be_to_another && reply.as_ref().is_some_and(Reply::is_a_yes) {
+            self.asks_again();
+            return true;
+        }
         match question.zip(reply) {
             Some((question, reply)) => {
                 self.no.replace((reply == Reply::No).then(|| words.into()));
@@ -339,6 +351,7 @@ impl Client {
 
     /// They said or heard something else since they were asked, and a yes may be to that.
     pub fn talks_on(&self) {
+        self.talked_since.set(self.may_be_away.get());
         if let Matter::Messages { .. } = self.matter.get() {
             self.matter.set(Matter::Messages { talked_since: true });
         }
@@ -356,7 +369,10 @@ impl Client {
         let left = again.until.saturating_duration_since(Instant::now());
         again.request.countdown_s = left.as_secs_f64();
         self.wire.tell(ev::CONFIRM_REQUEST, &again.request);
-        self.matter.set(Matter::Messages { talked_since: false });
+        self.talked_since.set(false);
+        if let Matter::Messages { .. } = self.matter.get() {
+            self.matter.set(Matter::Messages { talked_since: false });
+        }
         self.again.replace(Some(again));
     }
 
@@ -426,6 +442,7 @@ impl Client {
             Some(Money { again, payment, paying }) => (Some(again), Some(payment), paying),
             None => (None, None, None),
         };
+        let again = again.or_else(|| (silence == Silence::NoLater).then(|| summary.clone()));
         let within = match silence {
             Silence::Yes | Silence::No => CONFIRMS_WITHIN,
             Silence::NoLater => PAST_LASTS,
@@ -510,6 +527,8 @@ impl Client {
         let answer = self.confirms.listen(&id);
         self.announced.set(by_itself);
         self.matter.set(matter);
+        self.may_be_away.set(silence == Silence::NoLater);
+        self.talked_since.set(false);
         self.until.set(Some(Instant::now() + within));
         let names = Effect::names(&does);
         self.does.replace(does);
@@ -908,6 +927,32 @@ mod tests {
             client.overhears("thanks");
             client.overhears("ok");
             assert!(says("ok"), "that is to the question");
+        })
+        .await;
+        assert_eq!(reply, Reply::Yes);
+    }
+
+    /// The same of what a job asks by itself, for the same half hour.
+    #[tokio::test(start_paused = true)]
+    async fn a_yes_after_something_else_lets_nothing_go_that_a_job_asked_by_itself() {
+        let (client, mut app) = client();
+        let does = Effects::new();
+        let says_it = ("Press Send?".into(), Tongue::ENGLISH);
+        let asks = client.asks(Some(7), says_it, Silence::NoLater, None, does, pending());
+        let says = |words: &str| client.hears(words, client.question().as_ref());
+        let (reply, ()) = join(asks, async {
+            let first = event_of(&mut app, "confirm.request");
+            sleep(Duration::from_secs(300)).await;
+            client.overhears("I told him on Monday");
+            assert!(says("yes"), "it is no request either");
+            assert!(client.question().is_some(), "nothing went out");
+            let asked = event_of(&mut app, "confirm.request");
+            assert_eq!(
+                (&asked["confirm_id"], &asked["summary"]),
+                (&first["confirm_id"], &first["summary"])
+            );
+            assert_eq!(asked["countdown_s"], json!(1500.0));
+            assert!(says("yes"), "that is to the question");
         })
         .await;
         assert_eq!(reply, Reply::Yes);

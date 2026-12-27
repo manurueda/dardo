@@ -22,7 +22,7 @@ impl App {
         if let Some(new) = new.filter(|_| self.knows_repeats) {
             let texts = self.tongue.texts();
             let words = texts.repeats.each(&how_often(new.every, &texts.clock), &new.what);
-            self.show.stage.begins(&words, new.app.as_deref(), now());
+            self.show.stage.begins(&new.id, &words, new.app.as_deref(), now());
         }
         self.knows_repeats = true;
         self.view.repeats = all.into();
@@ -32,7 +32,7 @@ impl App {
     pub(super) fn found(&mut self, found: &RepeatFound) {
         self.show
             .stage
-            .found(&found.what, found.app.as_deref(), found.again, now());
+            .found(&found.id, &found.what, found.app.as_deref(), found.again, now());
         if self.view.settings.speaks {
             self.read_aloud(&plain(&found.what));
         }

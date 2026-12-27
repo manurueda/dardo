@@ -325,8 +325,13 @@ mod windows {
 
         /// What goes on by itself does.
         fn finds(&mut self, what: &str, ms: u64) {
-            self.stage
-                .found(what, Some("Messages"), true, self.start + Duration::from_millis(ms));
+            self.stage.found(
+                what,
+                what,
+                Some("Messages"),
+                true,
+                self.start + Duration::from_millis(ms),
+            );
         }
 
         /// It does there what the user did.
@@ -2748,9 +2753,12 @@ mod windows {
             world.frame(AWAY, 0);
             world.stage.goes_on_at(Some(Point::new(1000.0, 12.0)));
             let now = world.start + Duration::from_millis(1000);
-            world
-                .stage
-                .begins("Every 10 min: See whether Ada has written", Some("Messages"), now);
+            world.stage.begins(
+                "r_1",
+                "Every 10 min: See whether Ada has written",
+                Some("Messages"),
+                now,
+            );
             world
         };
         autoreleasepool(|_| {
@@ -2802,12 +2810,14 @@ mod windows {
         let mut world = World::new(marker);
         let start = world.start;
         let at = |ms: u64| start + Duration::from_millis(ms);
-        world.stage.found(FOUND, None, false, start);
+        world.stage.found("r_1", FOUND, None, false, start);
         world.frame(AWAY, 0);
         assert_eq!(world.frame(AWAY, 1000), None, "it costs nothing at rest");
         let first = world.found().unwrap();
         // What comes again covers it for a while, and then it is back.
-        world.stage.found("Get up and walk a little", None, true, at(2000));
+        world
+            .stage
+            .found("r_2", "Get up and walk a little", None, true, at(2000));
         world.frame(AWAY, 2000);
         assert_eq!(world.frame(AWAY, 3000), Some(at(22_000)));
         assert!(world.found().unwrap().w > first.w);
@@ -2868,7 +2878,7 @@ mod windows {
         }
         // Nobody knows where they could see that.
         let mut world = World::new(marker);
-        world.stage.found("Get up", None, true, world.start);
+        world.stage.found("r_1", "Get up", None, true, world.start);
         world.frame(AWAY, 0);
         let mut found = Vec::new();
         autoreleasepool(|_| presses_in(&world.small_window().unwrap().contentView().unwrap(), &mut found));

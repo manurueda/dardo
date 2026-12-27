@@ -129,3 +129,15 @@ async fn what_it_found_is_shown_and_said_in_live_too() {
     world.say("repeat.found", found("Get up")).await;
     assert_eq!(*world.sound.read.borrow(), ["Ada has written", "Get up"]);
 }
+
+/// "It stays there until you close it." Esc closes a menu or leaves a cell of a table in any other app, and it may be the
+/// next key after it has come down.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_it_found_stays_when_they_press_esc_for_something_else() {
+    let world = World::ready().await;
+    world.say("repeat.found", found("Ada has written")).await;
+    world.mac.touch(Takeover::Escape);
+    sleep(Duration::from_secs(1)).await;
+    settle().await;
+    assert_eq!(world.scene().found, about("Ada has written", "Messages"));
+}

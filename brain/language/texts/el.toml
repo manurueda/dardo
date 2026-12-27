@@ -1092,7 +1092,7 @@ not_there = "Δεν φαίνεται στην οθόνη: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Περίμενε το ναι σας: {what}"
 # en: Stopped: {what}
-stopped = "Σταμάτησε: {what}"
+stopped = "Διακόπηκε: {what}"
 # en: See it
 see = "Προβολή"
 

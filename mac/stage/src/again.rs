@@ -44,6 +44,8 @@ impl Moment {
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Again {
+    /// Which of all that goes on by itself says it. What it says next takes the place of this.
+    pub of: String,
     /// "Every 10 min: See whether Ada has written", or "Ada has written". One line.
     pub words: String,
     /// The app that it is about, by its name.
@@ -66,6 +68,7 @@ impl Again {
     pub fn new(words: String, app: Option<&str>, moment: Moment, before: Option<&Again>, now: Instant) -> Again {
         let there = before.filter(|before| before.goes(now) == 0.0);
         Again {
+            of: String::new(),
             words,
             app: app.map(Into::into),
             is_found: moment != Moment::Begins,

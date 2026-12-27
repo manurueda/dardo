@@ -332,6 +332,8 @@ impl Turns<'_> {
             true => self.place.client.wire.tell(ev::REPEAT_FOUND, &found),
             false => self.place.client.says(what),
         }
+        // "OK" may be to this now, and to no question that waits.
+        self.place.client.talks_on();
     }
 
     /// As an order of theirs. They are not there, or do something else: so whatever would be asked waits for their yes,

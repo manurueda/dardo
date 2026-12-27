@@ -645,3 +645,39 @@ async fn another_app_begins_none() {
     assert_eq!(world.app.values("error", "code"), ["bad_event"]);
     assert!(world.app.heard("repeats.now").is_empty());
 }
+
+/// The question waits for half an hour, and they may not have seen it. The reminder comes in the middle of that.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn an_ok_to_a_reminder_sends_no_message() {
+    let world = acting("Send", false, CLICKS);
+    wish(&world, "every 3600 do \"Answer Ada that I am late\"").unwrap();
+    wish(&world, "every 600 tell \"Drink some water\"").unwrap();
+    pass(602).await;
+    assert_eq!(found(&world), ["Drink some water"]);
+    let says = async |words: &str| {
+        let said = json!({"text": words, "spoken": true});
+        world.say("input.text.append", said).await;
+        pass(5).await;
+    };
+    says("ok").await;
+    assert!(world.app.lines().is_empty(), "it went out: {:?}", world.app.lines());
+    let asked = world.app.heard("confirm.request");
+    assert_eq!(asked.len(), 2, "they are asked once more, and see what it is about");
+    says("ok").await;
+    assert!(!world.app.lines().is_empty(), "that one is to it");
+}
+
+/// They are back, see the question, and want something else first.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_ask_for_does_not_wait_until_the_half_hour_is_over() {
+    let world = acting("Send", false, CLICKS);
+    wish(&world, "every 7200 do \"Answer Ada that I am late\"").unwrap();
+    pass(300).await;
+    assert!(waits_for_a_yes(&world));
+    let asked = Instant::now();
+    world.place.make_room().await;
+    assert!(asked.elapsed() < Duration::from_secs(5), "{:?}", asked.elapsed());
+    pass(5).await;
+    assert!(!world.place.floor.is_busy());
+    assert_eq!(told(&world).as_array().unwrap().len(), 1, "it goes on");
+}
