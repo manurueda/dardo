@@ -6,6 +6,8 @@ mod as_ever;
 #[cfg(test)]
 mod played;
 #[cfg(test)]
+mod read;
+#[cfg(test)]
 mod while_they_talk;
 
 use std::io::{Write, stderr};

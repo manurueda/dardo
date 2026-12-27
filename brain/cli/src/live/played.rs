@@ -18,7 +18,7 @@ use futures_util::future::LocalBoxFuture;
 use futures_util::stream::LocalBoxStream;
 use serde_json::{Value, json};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender};
-use tokio::time::sleep;
+use tokio::time::{Instant, sleep};
 
 use crate::adapters::Adapters;
 use crate::outside::Outside;
@@ -88,6 +88,8 @@ pub async fn a_session(
         sent: Cell::default(),
         looks: Cell::default(),
         tasks: RefCell::default(),
+        began: Cell::default(),
+        timed: Cell::default(),
     });
     let attending = Job::spawn(app.clone().attends(heard));
 
@@ -217,6 +219,10 @@ pub struct App {
     looks: Cell<u8>,
     /// The brain numbers its tasks from a number that is another one each time.
     tasks: RefCell<Vec<Value>>,
+    /// Since when it tells the time.
+    began: Cell<Option<Instant>>,
+    /// So much of the record had its time.
+    timed: Cell<usize>,
 }
 
 impl App {
@@ -330,6 +336,22 @@ impl App {
                 .told
                 .send(Message::Media(encode(MediaKind::AudioIn, f64::from(n), n, &bytes)));
             sleep(Duration::from_millis(20)).await;
+            self.tells(self.began.get());
+        }
+    }
+
+    /// From now on the record says when each thing came, to 20 ms.
+    pub fn tells_the_time(&self) {
+        self.began.set(Some(Instant::now()));
+    }
+
+    fn tells(&self, began: Option<Instant>) {
+        let mut record = self.record.borrow_mut();
+        if let Some(began) = began
+            && record.len() > self.timed.get()
+        {
+            record.push(format!("    … at {} ms", began.elapsed().as_millis()));
+            self.timed.set(record.len());
         }
     }
 
