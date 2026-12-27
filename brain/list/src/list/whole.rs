@@ -164,7 +164,10 @@ impl List {
             By::Typed => has_asked(entry),
             By::Program(_) => false,
         };
-        let ids: Vec<Id> = self.entries.iter().filter(goes).map(|entry| entry.id).collect();
+        // What they took back before that goes back all the same.
+        let goes_back = |id: &Id| self.then.get(id) == Some(&Then::GoesBack);
+        let ids = self.entries.iter().filter(goes).map(|entry| entry.id);
+        let ids: Vec<Id> = ids.filter(|id| !goes_back(id)).collect();
         let mut events = vec![];
         for id in ids {
             let is_unread = self.news.get(&id) == Some(&News::Changes);

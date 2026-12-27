@@ -189,7 +189,8 @@ impl Live {
     }
 
     /// Nobody hears them any more. With a list what they have said until now counts, and is done to its end: this waits
-    /// until nothing of it is left and they were told all. If they are heard again before that, nothing has happened.
+    /// until nothing of it goes on and they were told all. The middle of a sentence is for nobody, and may have been a
+    /// "no": then what nobody can take back is left. If they are heard again before that, nothing has happened.
     pub fn finishes(&self) -> LocalBoxFuture<'static, ()> {
         let (leaves, is_over) = oneshot::channel();
         if self.has_a_list {

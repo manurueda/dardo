@@ -132,7 +132,7 @@ impl Waits {
     async fn while_they_say(self, words: Option<&str>, reads_for: u64) -> WithAList {
         let (said, mut replies, line) = self.before();
         let is_no = words == Some(NO);
-        let undoes = is_no.then(|| Line::Undo(if line.is_some() { 10 } else { 1 }));
+        let undoes = is_no.then(|| Line::Undo(if line.is_some() { 2 } else { 1 }));
         replies.push(if is_no {
             "DONE".into()
         } else {
@@ -231,7 +231,8 @@ async fn what_was_cut_off_waits_until_they_say_more() {
         call.talks(600, 800).await;
         call.hear(speech(300)).await;
         let is_over = call.live.finishes();
-        call.hear(quiet(200)).await;
+        // What comes without a pause is the rest of that sentence.
+        call.hear(quiet(1_000)).await;
         drop(is_over);
         call.talks(300, A_WHILE).await;
         assert_eq!(call.ran(), ["press cmd+1"], "{:?}", call.states());

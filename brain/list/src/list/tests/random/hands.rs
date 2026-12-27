@@ -110,6 +110,10 @@ impl Life {
             self.comes_of(id);
             self.list.runs(id, self.last_line);
             self.under_way.push((id, self.last_line));
+            if let Some(trial) = &mut self.on_trial {
+                // They had stopped it, and its hand did not know yet.
+                trial.is_changed = true;
+            }
             // An app can be slow, and its hand lets go before that.
             if self.dice.roll(3) > 0 {
                 self.lines_end(Some(id));
