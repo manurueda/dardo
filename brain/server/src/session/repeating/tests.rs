@@ -4,13 +4,15 @@ use dardo_kernel::testing::{Reply, ScriptedModel};
 use dardo_kernel::{Config, ModelError};
 use dardo_lines::Verb;
 use dardo_lines::testing::line;
+use dardo_list::{Ended, Hand, Hold, How, Line, Step, Work};
 use dardo_live::News;
 use dardo_protocol::brain::{RepeatTo, RepeatUntil};
+use futures_util::FutureExt;
 use serde_json::{Value, json};
 use tokio::time::Instant;
 
 use super::*;
-use crate::session::live::testing::{config, desk};
+use crate::session::live::testing::{config, desk, list, they_say, while_they_talk};
 use crate::session::testing::{World, judged, judged_by_words, named};
 
 const LOOK: &str = "every 60 look \"See whether Ada has written\" until \"Ada has written\"";
@@ -921,6 +923,51 @@ async fn nothing_is_done_while_they_talk() {
     world.place.client.is_understood();
     pass(5).await;
     assert_eq!(world.orders().len(), 1);
+}
+
+/// What it does while they talk is only what they ask for just then. A job comes after that and as ever, and what waits for
+/// their last word is nothing to it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_job_begins_nothing_early_and_lets_nothing_go_that_waits_for_their_last_word() {
+    for is_cut_off in [false, true] {
+        let can = json!({"mode": "drive", "capabilities": ["ax.at", "repeats", "undo"]});
+        let world = World::with(can, ScriptedModel::new([""; 0]), while_they_talk());
+        world.services.kept.replace(Some(ScriptedModel::new([CLICKS; 9])));
+        world.app.there.replace(Some(named("AXButton", "Reload")));
+        desk(&world, &world.session.live).await;
+        let list = list(&world);
+        they_say("Send Ada the numbers and", &list);
+        list.question().await;
+        list.tells(Line::Ready(1, Step::Do("send Ada the numbers".into())));
+        list.answered();
+        let waits = || list.shown()[0].how == How::ForTheEnd(Hold::SaidSo);
+        wish(&world, "every 60 do \"Reload the page\"").unwrap();
+        pass(200).await;
+        assert!(world.app.lines().is_empty() && waits(), "they still talk");
+
+        // Nobody hears them any more in the middle of it, or they have finished.
+        match is_cut_off {
+            true => list.misses_the_end(),
+            false => list.finishes(),
+        }
+        list.question().await;
+        list.answered();
+        let given = list.next(Hand::Operator(0)).now_or_never();
+        assert_eq!((given.is_none(), waits()), (is_cut_off, is_cut_off));
+        if !is_cut_off {
+            pass(200).await;
+            assert!(world.app.lines().is_empty(), "somebody is at theirs");
+            list.ends(1, Ended::Done(String::new()));
+        }
+        pass(5).await;
+        assert_eq!(world.app.lines().len(), 1, "{is_cut_off}");
+        let line = world.app.heard("computer.commands")[0]["cmds"][0].take();
+        assert!(line.get("keeps").is_none(), "nobody puts that back: {line}");
+        pass(60).await;
+        assert_eq!(world.app.lines().len(), 2, "{is_cut_off}");
+        assert_eq!(waits(), is_cut_off);
+        assert!(list.next(Hand::Operator(0)).now_or_never().is_none());
+    }
 }
 
 /// Also when they say "stop".
