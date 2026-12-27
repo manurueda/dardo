@@ -838,6 +838,39 @@ async fn the_pictures_come_back_when_their_display_is_gone() {
     assert_eq!(told!(world, Told::LooksAt(display) => display), 1);
 }
 
+/// "Open the chat … and read me the last one": in Live they go on talking while it comes up.
+#[tokio::test(flavor = "local")]
+async fn what_opens_while_they_talk_takes_the_pictures_along() {
+    let mut world = with_two_displays(Mode::Drive).await;
+    world
+        .workspace
+        .knows("chat", Place::App("/Applications/Chat.app".into()));
+    world.workspace.opens_in(CHAT, "Chat");
+    world.line("c_1", "open \"Chat\"");
+    sleep(Duration::from_millis(300)).await;
+    world.session.they_ask();
+    world.desk.bring_forward(CHAT);
+    assert!(world.result().await.ok);
+    assert_eq!(told!(world, Told::LooksAt(display) => display), 2);
+}
+
+/// "Open the chat" is all that they asked, and its window needs longer than the line waits.
+#[tokio::test(flavor = "local")]
+async fn what_comes_up_once_the_task_is_done_is_followed_too() {
+    let mut world = with_two_displays(Mode::Drive).await;
+    world
+        .workspace
+        .knows("chat", Place::App("/Applications/Chat.app".into()));
+    world.workspace.opens_in(CHAT, "Chat");
+    world.task(1, "active");
+    world.line("c_1", "open \"Chat\"");
+    assert!(world.result().await.ok);
+    world.task(1, "done");
+    sleep(Duration::from_millis(500)).await;
+    world.desk.bring_forward(CHAT);
+    assert_eq!(told!(world, Told::LooksAt(display) => display), 2);
+}
+
 /// They do it with their own mouse, for as long as they need.
 #[tokio::test(flavor = "local")]
 async fn what_only_they_can_do_waits_and_stops_at_nothing_that_they_do() {

@@ -108,14 +108,19 @@ impl Screen {
             let displays = desk.displays();
             // None come any more of a display that is gone.
             let is_gone = displays.iter().all(|display| display.id != shown);
-            let looks = is_gone || displays.len() > 1 && before.is_some();
-            let window = looks.then(|| desk.window_in_front()).flatten()?;
+            if !is_gone && (displays.len() < 2 || !uses_it && before.is_none()) {
+                return None;
+            }
+            let Some(window) = desk.window_in_front() else {
+                return Some((before.unwrap_or(0), None));
+            };
             let goes = is_gone || uses_it || before != Some(window.id);
             let there = goes.then(|| desk.display_at(window.area.center())).flatten();
             Some((window.id, there.map(|display| display.id)))
         });
         let (window, there) = found.await?;
-        if self.front.get().is_some() {
+        // They can have gone on talking while the line ran, so that nobody knew of it any more.
+        if uses_it || self.front.get().is_some() {
             self.front.set(Some(window));
         }
         there.filter(|there| *there != shown)

@@ -612,6 +612,7 @@ impl Session {
             *at_work = is_active.then(|| task.task_id.clone());
             self.is_through();
             if is_active {
+                self.they_ask();
                 self.begin_afresh();
             }
         }
@@ -636,7 +637,6 @@ impl Session {
     /// Nothing goes on from the lines until now.
     fn is_through(&self) {
         self.devices.hands.forget();
-        self.they_ask();
         self.moves();
     }
 
