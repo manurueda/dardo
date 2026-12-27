@@ -593,6 +593,23 @@ async fn a_stop_ends_the_one_that_does_something_just_then() {
     assert!(!world.place.floor.is_busy() && world.app.lines().is_empty());
 }
 
+/// The same with the mouse, in the menu bar. To stop another takes nothing from the one that works.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_button_that_stops_one_ends_what_it_does_just_then() {
+    for (id, goes_on) in [("r_1", false), ("r_2", true)] {
+        let world = acting("Send", false, CLICKS);
+        wish(&world, "every 3600 do \"Answer Ada that I am late\"").unwrap();
+        wish(&world, "every 3600 tell \"Get up\"").unwrap();
+        pass(30).await;
+        assert!(waits_for_a_yes(&world));
+        world.say("repeat.change", json!({"id": id, "to": "stop"})).await;
+        pass(5).await;
+        assert_eq!(world.place.floor.is_busy(), goes_on, "{id}");
+        assert!(world.app.lines().is_empty());
+        assert_eq!(told(&world).as_array().unwrap().len(), 1);
+    }
+}
+
 /// What they type would go to where Dardo works.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn nothing_is_done_until_their_hands_rest() {

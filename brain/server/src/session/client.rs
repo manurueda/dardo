@@ -53,6 +53,8 @@ const LOOKS_EVERY: Duration = Duration::from_secs(3);
 const SAY_SO_WITHIN: Duration = Duration::from_secs(2);
 /// A message that goes out by their yes to a list waits for so long, at most, to know what they say.
 const HEARS_THEM_OUT: Duration = Duration::from_secs(4);
+/// So long the app shows what comes to them again and again, and an "OK" may be to that.
+const OK_TO_THAT: Duration = Duration::from_secs(20);
 
 pub struct Client {
     pub wire: Rc<Wire>,
@@ -81,6 +83,8 @@ pub struct Client {
     may_be_away: Cell<bool>,
     /// Then: they said or heard something else since they were asked, and a yes alone may be to that.
     talked_since: Cell<bool>,
+    /// When something came to them by itself last, such as a reminder.
+    told: Cell<Option<Instant>>,
     /// Whoever has said nothing to it by then says no, as the app counts it.
     until: Cell<Option<Instant>>,
     /// The words of their no to the last one.
@@ -183,6 +187,7 @@ impl Client {
             again: RefCell::default(),
             may_be_away: Cell::default(),
             talked_since: Cell::default(),
+            told: Cell::default(),
             until: Cell::default(),
             no: RefCell::default(),
             done: RefCell::default(),
@@ -346,6 +351,13 @@ impl Client {
     /// A few words for the user, and what they say then can be to these.
     pub fn says(&self, text: impl Into<String>) {
         self.wire.say(text);
+        self.talks_on();
+    }
+
+    /// Something comes to them by itself just now, such as a reminder. An "OK" may be to that, and to no question that
+    /// waits, or that somebody asks a moment later.
+    pub fn told(&self) {
+        self.told.set(Some(Instant::now()));
         self.talks_on();
     }
 
@@ -529,6 +541,9 @@ impl Client {
         self.matter.set(matter);
         self.may_be_away.set(silence == Silence::NoLater);
         self.talked_since.set(false);
+        if self.told.get().is_some_and(|at| at.elapsed() < OK_TO_THAT) {
+            self.talks_on();
+        }
         self.until.set(Some(Instant::now() + within));
         let names = Effect::names(&does);
         self.does.replace(does);
@@ -956,6 +971,28 @@ mod tests {
         })
         .await;
         assert_eq!(reply, Reply::Yes);
+    }
+
+    /// They are reminded of something, and the question of a job comes two seconds later. Their "OK" is to the first.
+    #[tokio::test(start_paused = true)]
+    async fn an_ok_to_what_they_heard_just_before_lets_nothing_go() {
+        for (waited, goes) in [(2, false), (OK_TO_THAT.as_secs(), true)] {
+            let (client, _app) = client();
+            client.told();
+            sleep(Duration::from_secs(waited)).await;
+            let says_it = ("Press Send?".into(), Tongue::ENGLISH);
+            let asks = client.asks(Some(7), says_it, Silence::NoLater, None, Effects::new(), pending());
+            let says = |words: &str| client.hears(words, client.question().as_ref());
+            let (reply, ()) = join(asks, async {
+                assert!(says("ok"));
+                assert_eq!(client.question().is_none(), goes, "{waited} s later");
+                if !goes {
+                    assert!(says("ok"), "that is to the question");
+                }
+            })
+            .await;
+            assert_eq!(reply, Reply::Yes);
+        }
     }
 
     /// They see a wrong one among them, and want them gone.

@@ -257,19 +257,8 @@ impl Repeats {
     /// The same thing twice is one, as they want it now. A look or a deed begins at once, so that they see that it
     /// works. What is only said comes when its first time is over.
     pub fn begin(&mut self, wish: Wish, now: f64) -> Result<&Repeat, Refused> {
+        can_begin(&wish, now)?;
         let known = self.all.iter().position(|one| is_the_same(&one.wish, &wish));
-        self.put(known, wish, now)
-    }
-
-    /// In the place of that one, which goes on when this is refused.
-    pub fn begin_instead(&mut self, of: &str, wish: Wish, now: f64) -> Result<&Repeat, Refused> {
-        let at = self.position(of).ok_or(Refused::Gone)?;
-        self.put(Some(at), wish, now)
-    }
-
-    fn put(&mut self, known: Option<usize>, wish: Wish, now: f64) -> Result<&Repeat, Refused> {
-        in_range(wish.every)?;
-        has_time(wish.until.as_ref(), now)?;
         if known.is_none() && self.all.len() >= MOST {
             return Err(Refused::TooMany);
         }
@@ -300,6 +289,15 @@ impl Repeats {
         };
         self.all.splice(at..(at + 1).min(self.all.len()), [one]);
         Ok(&self.all[at])
+    }
+
+    /// And that one goes, or goes on when this is refused. This has a name of its own: a turn of that one may still go on,
+    /// and how it ends says nothing of this.
+    pub fn begin_instead(&mut self, of: &str, wish: Wish, now: f64) -> Result<&Repeat, Refused> {
+        can_begin(&wish, now)?;
+        let at = self.position(of).ok_or(Refused::Gone)?;
+        self.all.remove(at);
+        self.begin(wish, now)
     }
 
     /// Whose turn it is: of those that are due, the one that has waited longest. Nobody's while one goes on. What is only
@@ -489,6 +487,11 @@ impl Repeats {
         self.acting.is_some()
     }
 
+    /// This one does.
+    pub fn is_doing(&self, id: &str) -> bool {
+        self.acting.as_deref() == Some(id)
+    }
+
     /// The computer slept, Dardo was not there, or somebody has set the clock. What was to be done or looked at meanwhile
     /// comes once.
     pub fn woke(&mut self, now: f64) {
@@ -551,6 +554,12 @@ fn in_range(every: u32) -> Result<(), Refused> {
         SHORTEST..=LONGEST => Ok(()),
         _ => Err(Refused::TooSeldom),
     }
+}
+
+/// Whatever else goes on.
+fn can_begin(wish: &Wish, now: f64) -> Result<(), Refused> {
+    in_range(wish.every)?;
+    has_time(wish.until.as_ref(), now)
 }
 
 fn has_time(until: Option<&RepeatUntil>, now: f64) -> Result<(), Refused> {
@@ -665,15 +674,51 @@ mod tests {
                 .unwrap();
         }
         assert!(repeats.begin(looks(60), NOW).is_err());
-        assert_eq!(repeats.begin_instead("r_3", looks(60), NOW).unwrap().id, "r_3");
+        let better = repeats.begin_instead("r_3", looks(60), NOW).unwrap().id.clone();
         // Refused, it leaves that one as it is.
         assert!(repeats.begin_instead("r_4", looks(1), NOW).is_err());
-        assert!(repeats.begin_instead("r_99", looks(60), NOW).is_err());
-        let all: Vec<&Wish> = repeats.all().iter().map(|one| &one.wish).collect();
+        assert!(repeats.begin_instead("r_3", looks(60), NOW).is_err(), "it has gone");
+        assert_eq!(repeats.all().len(), MOST);
         assert_eq!(
-            (all.len(), all[2].kind, all[3].what.as_str()),
-            (MOST, RepeatKind::Looks, "4")
+            (repeats.has("r_3"), repeats.has("r_4"), repeats.has(&better)),
+            (false, true, true)
         );
+    }
+
+    /// See whether Ada has written, and open what she wrote: all of it in the words of one job.
+    fn job(every: u32) -> Wish {
+        let what = "see whether Ada has written and, if so, open her message";
+        wish(RepeatKind::Does, what, every)
+    }
+
+    /// The job is in its turn when the look takes its place, and that turn may end in any way.
+    #[test]
+    fn a_turn_of_what_has_gone_ends_nothing_of_what_came_in_its_place() {
+        for came in [Came::Done, Came::Stopped, Came::Nothing] {
+            let mut repeats = Repeats::default();
+            repeats.begin(job(60), NOW).unwrap();
+            repeats.start("r_1", NOW).unwrap();
+            let once = Wish {
+                until: Some(RepeatUntil::Times(1)),
+                ..looks(60)
+            };
+            repeats.begin_instead("r_1", once, NOW + 5.0).unwrap();
+            assert_eq!(repeats.due(NOW + 6.0), None, "one at a time");
+            assert_eq!(repeats.came("r_1", came.clone(), NOW + 20.0), None, "{came:?}");
+            let over = turn(&mut repeats, NOW + 20.0, 1.0, Came::NotYet(None));
+            assert_eq!(over, Some(Over::Enough), "{came:?}: it looks at once, and once");
+        }
+    }
+
+    /// They ask for it once more while it goes on, and the model writes it as a job first, as the last time.
+    #[test]
+    fn the_same_look_goes_on_once_also_when_a_job_came_before_it() {
+        let mut repeats = Repeats::default();
+        repeats.begin(looks(60), NOW).unwrap();
+        repeats.begin(job(60), NOW + 600.0).unwrap();
+        repeats.begin_instead("r_2", looks(60), NOW + 601.0).unwrap();
+        let all: Vec<&str> = repeats.all().iter().map(|one| one.id.as_str()).collect();
+        assert_eq!(all, ["r_1"]);
     }
 
     /// Nobody wants to hear all at once in the morning that they have sat for too long. The pizza is another matter.

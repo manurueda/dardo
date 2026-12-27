@@ -124,14 +124,17 @@ pub fn told(place: &Workplace) -> Option<String> {
     (place.terms.ours && !told.is_empty()).then(|| told.join("; "))
 }
 
-/// What the user changes in the app, with the mouse.
-pub fn changes(place: &Workplace, RepeatChange { id, to }: &RepeatChange) -> Result<(), String> {
+/// What the user changes in the app, with the mouse. True: they stopped the one that does something for them just now, and
+/// that has to end, too.
+pub fn changes(place: &Workplace, RepeatChange { id, to }: &RepeatChange) -> Result<bool, String> {
     if !place.terms.ours {
         return Err("only the app of this program changes what is done again and again".into());
     }
     let repeats = place.services.repeats();
-    let done = repeats.change(|all| all.change(id, to, now()));
-    done.map(drop).map_err(|why| why.to_string())
+    let is_at_work = repeats.read(|all| all.is_doing(id));
+    let stopped = repeats.change(|all| all.change(id, to, now()));
+    let stopped = stopped.map_err(|why| why.to_string())?;
+    Ok(is_at_work && stopped.is_some())
 }
 
 /// They say "stop" or "cancel". With nothing else at work that is to what goes on by itself: see [`Repeats::stop_said`].
@@ -378,8 +381,7 @@ impl Turns<'_> {
             true => self.place.client.wire.tell(ev::REPEAT_FOUND, &found),
             false => self.place.client.says(what),
         }
-        // "OK" may be to this now, and to no question that waits.
-        self.place.client.talks_on();
+        self.place.client.told();
     }
 
     /// As an order of theirs. They are not there, or do something else: so whatever would be asked waits for their yes,
