@@ -112,11 +112,14 @@ impl Provider {
         if !others_may_be_there || is_any_server || owners.is_empty() || is_signed_by(self) {
             return true;
         }
-        let is_unsigned = !all().any(is_signed_by);
-        let never_signs = |other: &Provider| other.signs.is_empty() && other.port() == self.port();
-        // Without a sign that anybody knows, it is one of those there who never sign. Where all
-        // of them do, each may be it.
-        is_unsigned && (never_signs(self) || !all().any(never_signs))
+        // Some signs are words that anybody may write, such as `mlx`. They say something only of
+        // those who may be there.
+        let port = self.port();
+        let there = || all().filter(move |other| other.port() == port);
+        let never_signs = |other: &Provider| other.signs.is_empty();
+        // Without a sign of one of them, it is one that never signs. Where all of them do, each
+        // may be it.
+        !there().any(is_signed_by) && (never_signs(self) || !there().any(never_signs))
     }
 
     /// The port that a server of the user's listens at by itself, with its path. Of this
@@ -309,6 +312,9 @@ mod tests {
                 &[Some("vllm")],
                 true,
             ),
+            // Jan signs with that word, and only Osaurus is where Jan is.
+            ("mlx-serve", by_itself("mlx-serve"), &[Some("mlx")], true),
+            ("osaurus", by_itself("osaurus"), &[Some("mlx")], false),
             // Nobody else is at the address of a company.
             ("ollama-cloud", by_itself("ollama-cloud"), &[Some("library")], true),
         ] {

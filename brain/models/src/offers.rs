@@ -48,8 +48,8 @@ pub async fn look_with(key: Option<&str>, provider: &Provider, config: &Config, 
 }
 
 /// A list that says more is asked for first, where the table has one. The usual one follows
-/// only if somebody is there without it, and in the time that is left: nobody waits longer
-/// for two than for one.
+/// only if that alone does not tell whether one can talk there, and in the time that is
+/// left: nobody waits longer for two than for one.
 async fn list(provider: &Provider, address: &str, key: Option<&str>, http: &Http) -> Result<Vec<Offered>, NoList> {
     let limit = if is_loopback_url(address) { HERE } else { ELSEWHERE };
     let until = Instant::now() + limit;
@@ -57,21 +57,30 @@ async fn list(provider: &Provider, address: &str, key: Option<&str>, http: &Http
         let body = answer(provider, &url, key, until - Instant::now(), http).await?;
         listed(provider, address, &body)
     };
-    if let Some(path) = provider.list {
-        let root = address.strip_suffix("/v1").unwrap_or(address);
-        match ask(format!("{root}{path}")).await {
-            // Somebody is there, and may be older than that list.
-            Err(NoList::Status(_) | NoList::Other) => {}
-            said => return said,
-        }
-    }
     // These two give a page of some, unless they are asked for more.
     let all = match provider.speaks {
         Speaks::Messages => "?limit=1000",
         Speaks::Gemini | Speaks::GeminiComputer => "?pageSize=1000",
         _ => "",
     };
-    ask(format!("{address}/models{all}")).await
+    let usual = format!("{address}/models{all}");
+    let Some(path) = provider.list else {
+        return ask(usual).await;
+    };
+    let root = address.strip_suffix("/v1");
+    let better = ask(format!("{}{path}", root.unwrap_or(address))).await;
+    // Whoever speaks Chat Completions is asked everything where the usual list is, and the
+    // better one may be somewhere else.
+    let talks_there = matches!(provider.speaks, Speaks::Chat(_));
+    match better {
+        // Somebody is there, and may be older than that list.
+        Err(NoList::Status(_) | NoList::Other) => ask(usual).await,
+        // Something in between may let only what is below `/v1` through.
+        Err(NoList::Key { .. }) if talks_there => ask(usual).await,
+        // It was found by an address that lacks its `/v1`, and nobody would talk there.
+        Ok(_) if talks_there && root.is_none() => ask(usual).await.and(better),
+        said => said,
+    }
 }
 
 /// What is there. `Null`: a page that is no JSON.
@@ -131,9 +140,19 @@ fn listed(provider: &Provider, address: &str, body: &Value) -> Result<Vec<Offere
     // An older llama.cpp has both, of the same models, and only `models` says what they can.
     let beside = body.get("data").and(body["models"].as_array());
     let twin = |model| beside?.iter().find(|other| id_of(other) == id_of(model));
-    let offered = |model| offered(provider, model, twin(model));
+    let words = Words::of(provider, address, models);
+    let offered = |model| offered(provider, &words, model, twin(model));
     let stay_here = models.iter().filter(|model| !is_elsewhere(provider, model));
-    Ok(stay_here.filter_map(offered).collect())
+    let (loaded, others): (Vec<_>, Vec<_>) = stay_here.partition(|model| !loaded_as(model).is_empty());
+    // What is loaded answers at once.
+    Ok(loaded.into_iter().chain(others).flat_map(offered).collect())
+}
+
+/// The names of what runs of a model. Whoever loads one in LM Studio can call it as they like,
+/// and it answers to that name: asked for by its own, it would be loaded once more.
+fn loaded_as(model: &Value) -> Vec<&str> {
+    let instances = model["loaded_instances"].as_array().into_iter().flatten();
+    instances.filter_map(|instance| instance["id"].as_str()).collect()
 }
 
 /// Jan lists the models of services, too, that the user connected there. What goes to one of
@@ -143,16 +162,21 @@ fn is_elsewhere(provider: &Provider, model: &Value) -> bool {
     provider.id == "jan" && model["owned_by"] == "remote"
 }
 
-/// `twin`: what a second list says of it. `None`: it has no name, or nobody can talk with it.
-fn offered(provider: &Provider, model: &Value, twin: Option<&Value>) -> Option<Offered> {
-    let id = id_of(model)?;
+/// `twin`: what a second list says of it. Nothing: it has no name, or nobody can talk with it.
+/// It is there once for each time that it runs.
+fn offered(provider: &Provider, words: &Words, model: &Value, twin: Option<&Value>) -> Vec<Offered> {
     let said: Vec<_> = [model].into_iter().chain(twin).collect();
-    let sees = |model: &&Value| sees(model).or_else(|| its_words_tell(provider, model));
-    said.iter().all(|model| talks(provider, model)).then(|| Offered {
-        id: id.into(),
-        // What one of them says counts, and a yes before a no.
-        sees: said.iter().filter_map(sees).max(),
-    })
+    if !said.iter().all(|model| talks(provider, words, model)) {
+        return vec![];
+    }
+    // What one of them says counts, and a yes before a no.
+    let sees = |model: &&Value| sees(model).or_else(|| its_words_tell(words, model));
+    let sees = said.iter().filter_map(sees).max();
+    let names = match loaded_as(model) {
+        names if names.is_empty() => id_of(model).into_iter().collect(),
+        names => names,
+    };
+    names.into_iter().map(|id| Offered { id: id.into(), sees }).collect()
 }
 
 fn id_of(model: &Value) -> Option<&str> {
@@ -160,32 +184,74 @@ fn id_of(model: &Value) -> Option<&str> {
     names.into_iter().find_map(Value::as_str).map(bare_model)
 }
 
+/// Which words of a list also say what a model is not and cannot do: all those of a server of
+/// the user's. A service on the web has others for that, and `openai-compatible` may be either.
+/// Of one that is not on this computer they count if another model says in the same ones that
+/// it sees.
+struct Words<'a> {
+    are_known: bool,
+    of_those_that_see: Vec<&'a Value>,
+}
+
+impl<'a> Words<'a> {
+    fn of(provider: &Provider, address: &str, models: &'a [Value]) -> Words<'a> {
+        let may_be_anybody = provider.id == "openai-compatible" && !is_loopback_url(address);
+        let see = models.iter().filter(|model| may_be_anybody && says_that_it_sees(model));
+        Words {
+            are_known: provider.is_their_own() && !may_be_anybody,
+            of_those_that_see: see.collect(),
+        }
+    }
+
+    /// A type: `vlm`, `llm` or something else.
+    fn say_what_it_is(&self) -> bool {
+        let has_one = |model: &&Value| is_a(model, "vlm") || is_a(model, "llm");
+        self.are_known || self.of_those_that_see.iter().any(has_one)
+    }
+
+    /// A word for each thing. Lists that share none of them are not of the same kind.
+    fn say_all_that_it_can(&self, can: &[Value]) -> bool {
+        let is_alike = |model: &&Value| list_of(model).is_some_and(|other| other.iter().any(|word| can.contains(word)));
+        self.are_known || self.of_those_that_see.iter().any(is_alike)
+    }
+}
+
 /// Whether one can hold a conversation with it. A server of the user's may list others, too,
-/// which embed, judge or hear. A service on the web has words of its own for those.
-fn talks(provider: &Provider, model: &Value) -> bool {
-    let embeds = is_a(model, "embedding") || is_a(model, "embeddings");
+/// which embed, judge or hear.
+fn talks(provider: &Provider, words: &Words, model: &Value) -> bool {
+    let writes_nothing = ["embedding", "embeddings", "decision"]
+        .iter()
+        .any(|kind| is_a(model, kind));
     // oMLX and Xinference have a type for each, and these two write.
     let is_else = model["model_type"].is_string() && !is_a(model, "vlm") && !is_a(model, "llm");
     match (provider.speaks, model["capabilities"].as_array()) {
         // The others have another word for it, such as `chat`.
         (Speaks::Ollama, Some(can)) => can.iter().any(|word| word == "completion"),
-        _ => !provider.is_their_own() || !embeds && !is_else,
+        _ => !words.say_what_it_is() || !writes_nothing && !is_else,
     }
 }
 
 /// By a word for each thing that it can, or for what it is. A yes counts before a no: a `vlm`
 /// of LM Studio may have a list that only says that it uses tools.
-fn its_words_tell(provider: &Provider, model: &Value) -> Option<bool> {
-    let lists = [&model["capabilities"], &model["labels"], &model["model_ability"]];
-    let can = lists.into_iter().find_map(Value::as_array);
-    // `image` is none of them: such a model of Ollama makes pictures.
-    let is_to_see = |word: &Value| word == "vision" || word == "multimodal";
-    if is_a(model, "vlm") || can.is_some_and(|can| can.iter().any(is_to_see)) {
+fn its_words_tell(words: &Words, model: &Value) -> Option<bool> {
+    if says_that_it_sees(model) {
         return Some(true);
     }
-    // A service on the web lists other things there.
-    let says_no = provider.is_their_own() && (can.is_some() || is_a(model, "llm"));
-    says_no.then_some(false)
+    let lacks_the_word = list_of(model).is_some_and(|can| words.say_all_that_it_can(can));
+    let only_reads = is_a(model, "llm") && words.say_what_it_is();
+    (lacks_the_word || only_reads).then_some(false)
+}
+
+fn says_that_it_sees(model: &Value) -> bool {
+    // `image` is none of them: such a model of Ollama makes pictures.
+    let is_to_see = |word: &Value| word == "vision" || word == "multimodal";
+    is_a(model, "vlm") || list_of(model).is_some_and(|can| can.iter().any(is_to_see))
+}
+
+/// What it can, in a word for each.
+fn list_of(model: &Value) -> Option<&Vec<Value>> {
+    let lists = [&model["capabilities"], &model["labels"], &model["model_ability"]];
+    lists.into_iter().find_map(Value::as_array)
 }
 
 /// Xinference writes it in capitals.
@@ -223,6 +289,11 @@ mod tests {
     use crate::testing::env;
 
     const MODELS: &str = r#"{"object": "list", "data": [{"id": "m"}]}"#;
+    /// As a service on the web writes it, which has words of its own for what a model is and can.
+    const OF_THE_WEB: &str = r#"{"data": [
+        {"id": "sees", "capabilities": ["vision"]},
+        {"id": "unknown", "capabilities": ["chat"], "model_type": "chat"},
+        {"id": "embeds", "type": "embedding"}]}"#;
 
     /// What is found where nothing else is than these answers.
     async fn found(
@@ -264,10 +335,15 @@ mod tests {
             ("localai", "/v1/models/capabilities"),
         ] {
             let both = &[path, "/v1/models"][..];
+            // A proxy may let only what is below `/v1` through, where one talks with these two.
+            let without_the_better = match vendor {
+                "ollama" => (Err(refused.clone()), &both[..1]),
+                _ => (usual(), both),
+            };
             for (first, models, paths) in [
                 (Answer::ok(better), Ok(vec![model("better", Some(true))]), &both[..1]),
                 (Answer::ok(r#"{"models": []}"#), Ok(vec![]), &both[..1]),
-                (Answer::status(401, "no"), Err(refused.clone()), &both[..1]),
+                (Answer::status(401, "no"), without_the_better.0, without_the_better.1),
                 (Answer::status(404, "404 page not found"), usual(), both),
                 (Answer::status(500, "went wrong"), usual(), both),
                 (Answer::ok("<html>not a list</html>"), usual(), both),
@@ -300,6 +376,30 @@ mod tests {
             };
             look_at_ollama(&config, &Http::new()).await;
             assert_eq!(asked(&server), [path]);
+        }
+    }
+
+    /// Each question goes below the address as it is, so there the usual list has to be, too.
+    #[tokio::test]
+    async fn an_address_that_lacks_its_v1_is_not_good_because_the_better_list_is_there() {
+        let better = r#"{"models": [{"key": "better", "type": "llm"}]}"#;
+        let unexpected = r#"{"error": "Unexpected endpoint"}"#;
+        for (at, usual, models) in [
+            ("", Answer::ok(unexpected), Err(NoList::Other)),
+            ("", Answer::status(404, "no"), Err(NoList::Status(404))),
+            ("/mine", Answer::ok(MODELS), Ok(vec![model("better", Some(false))])),
+        ] {
+            let server = StubServer::start([Answer::ok(better), usual]);
+            let config = Config {
+                env: env(&[("DARDO_LMSTUDIO_BASE_URL", &server.url(at))]),
+                ..Config::default()
+            };
+            let found = look(find("lmstudio").unwrap(), &config, &Http::new()).await;
+            assert_eq!(found.models, models);
+            assert_eq!(
+                asked(&server),
+                ["/api/v1/models", "/models"].map(|path| format!("{at}{path}"))
+            );
         }
     }
 
@@ -464,6 +564,18 @@ mod tests {
                     {"type": "embedding", "key": "text-embedding-x"}]}"#,
                 &[("qwen/qwen3-vl-4b", yes), ("reads", no)],
             ),
+            // What runs, by the names that it runs under, and then what does not.
+            (
+                "lmstudio",
+                r#"{"models": [
+                    {"type": "llm", "key": "waits", "loaded_instances": [], "capabilities": {"vision": true}},
+                    {"type": "llm", "key": "qwen/qwen3-vl-4b", "loaded_instances": [{"id": "my-vl"}],
+                        "capabilities": {"vision": true}},
+                    {"type": "llm", "key": "twice", "loaded_instances": [{"id": "twice"}, {"id": "twice:2"}],
+                        "capabilities": {"vision": false}},
+                    {"type": "decision", "key": "judges", "loaded_instances": [{"id": "judges"}]}]}"#,
+                &[("my-vl", yes), ("twice", no), ("twice:2", no), ("waits", yes)],
+            ),
             (
                 "lmstudio",
                 r#"{"data": [
@@ -521,16 +633,49 @@ mod tests {
             // On the web such a list says other things.
             (
                 "groq",
-                r#"{"data": [
-                    {"id": "sees", "capabilities": ["vision"]},
-                    {"id": "unknown", "capabilities": ["chat"], "model_type": "chat"},
-                    {"id": "embeds", "type": "embedding"}]}"#,
+                OF_THE_WEB,
                 &[("sees", yes), ("unknown", None), ("embeds", None)],
             ),
         ] {
             let found = listed(find(id).unwrap(), "", &serde_json::from_str(said).unwrap());
             let expected = expected.iter().map(|(id, sees)| model(id, *sees)).collect();
             assert_eq!(found, Ok(expected), "{said}");
+        }
+    }
+
+    /// A server on their desk, or a service that Dardo does not know.
+    #[test]
+    fn whoever_may_be_anybody_means_seeing_where_another_model_says_it_in_the_same_words() {
+        let (yes, no) = (Some(true), Some(false));
+        let (web, here) = ("https://ai.example/v1", "http://localhost:8000/v1");
+        let words = r#"{"data": [
+            {"id": "sees", "capabilities": ["chat", "vision"], "model_type": "chat"},
+            {"id": "reads", "capabilities": ["chat", "tools"], "model_type": "chat"},
+            {"id": "unknown", "capabilities": ["code"], "model_type": "code"}]}"#;
+        let types = r#"{"data": [
+            {"id": "sees", "model_type": "vlm"},
+            {"id": "reads", "model_type": "llm"},
+            {"id": "unknown", "capabilities": ["chat"]},
+            {"id": "judges", "model_type": "reranker"}]}"#;
+        let nobody_sees = r#"{"data": [{"id": "a", "type": "llm"}, {"id": "b", "model_type": "chat"}]}"#;
+        for (address, said, expected) in [
+            (
+                web,
+                OF_THE_WEB,
+                &[("sees", yes), ("unknown", None), ("embeds", None)][..],
+            ),
+            (here, OF_THE_WEB, &[("sees", yes)]),
+            (web, words, &[("sees", yes), ("reads", no), ("unknown", None)]),
+            (here, words, &[]),
+            (web, types, &[("sees", yes), ("reads", no), ("unknown", None)]),
+            (here, types, &[("sees", yes), ("reads", no), ("unknown", no)]),
+            (web, nobody_sees, &[("a", None), ("b", None)]),
+            (here, nobody_sees, &[("a", no)]),
+        ] {
+            let anybody = find("openai-compatible").unwrap();
+            let found = listed(anybody, address, &serde_json::from_str(said).unwrap());
+            let expected = expected.iter().map(|(id, sees)| model(id, *sees)).collect();
+            assert_eq!(found, Ok(expected), "{address} {said}");
         }
     }
 

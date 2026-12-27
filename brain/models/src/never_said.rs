@@ -66,7 +66,10 @@ async fn a_key_is_in_nothing_that_comes_of_a_request() {
         let no = format!("no such key: {}", a_key(number));
         let in_json = || Answer::status(401, json!({"error": {"message": no}}).to_string());
         let in_a_page = Answer::status(403, format!("<html>{no}</html>"));
-        let server = StubServer::start([in_json(), in_a_page, in_a_reply(provider, &no), in_json()]);
+        // Whoever has two lists is asked for the other one, too.
+        let asks_twice = provider.list.is_some() && matches!(provider.speaks, Speaks::Chat(_));
+        let answers = [in_json(), in_a_page, in_a_reply(provider, &no), in_json()];
+        let server = StubServer::start(answers.into_iter().chain(asks_twice.then(in_json)));
         let config = settings(provider, server.url("/v1"), &a_key(number), is_typed);
         let mut said = vec![format!("{:?}", config.access(provider))];
 
@@ -88,7 +91,7 @@ async fn a_key_is_in_nothing_that_comes_of_a_request() {
         );
         said.extend(found.trouble(provider, Where::Here).iter().flat_map(all_of));
 
-        assert_eq!(server.requests().len(), 4, "{who}");
+        assert_eq!(server.requests().len(), 4 + usize::from(asks_twice), "{who}");
         for words in said {
             assert!(!words.contains(BEGINS), "{who}: {words}");
         }
