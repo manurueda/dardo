@@ -206,7 +206,7 @@ fn may_pay_with_it(name: &str) -> bool {
     let pays = |part: &String| {
         let (uses, chooses) = (USES.is_match(part), CHOOSES.is_match(part));
         let is_that_one = uses || chooses && THIS_ONE.is_match(part);
-        let keeps_it = || uses || chooses || SAVES.is_match(part);
+        let keeps_it = || uses || chooses || SAVES.is_match(part) || SETS_UP.is_match(part);
         is_that_one && A_CARD.is_match(part) || THE_FIRST.is_match(part) && keeps_it()
     };
     read_as(name).iter().flatten().any(pays)
@@ -217,6 +217,7 @@ static KEEPS: LazyLock<Regex> =
     LazyLock::new(|| all_of(&tables::KEEPS.iter().map(says_that_it_keeps).collect::<Vec<_>>()));
 static SAVES: LazyLock<Regex> = LazyLock::new(|| build(&tables::SAVES.join("|")));
 static USES: LazyLock<Regex> = LazyLock::new(|| build(&tables::USES.join("|")));
+static SETS_UP: LazyLock<Regex> = LazyLock::new(|| build(&tables::SETS_UP.join("|")));
 static CHOOSES: LazyLock<Regex> = LazyLock::new(|| build(&tables::CHOOSES.join("|")));
 static A_CARD: LazyLock<Regex> = LazyLock::new(|| any_of(&[tables::A_CARD]));
 static ENDS_A_PAYMENT: LazyLock<Regex> = LazyLock::new(|| all_of(tables::ENDS_A_PAYMENT));
@@ -550,7 +551,13 @@ mod tests {
             "Aggiorna metodo di pagamento",
             "Set as default payment method",
             "Make this my default payment method",
+            "Set up as default payment method",
             "Establecer como método de pago predeterminado",
+            "Configurar como método de pago predeterminado",
+            "Configurer comme moyen de paiement par défaut",
+            "Als Standardzahlungsmethode einrichten",
+            "Configurar como forma de pagamento padrão",
+            "Configura come metodo di pagamento predefinito",
             "Use backup payment method",
             "Use primary payment method",
             "Use preferred payment method",
