@@ -2110,7 +2110,7 @@ every_so_often.does = "Te avisa cuando pase"
 every_so_often.first = "Con su chat abierto"
 
 # en: Every 50 minutes, tell me to get up
-remind_me.says = "Cada 50 minutos dime que me levante"
+remind_me.says = "Cada hora dime que me levante"
 # en: Until you say “stop”
 remind_me.does = "Hasta que digas «para»"
 # en: With anything you like
