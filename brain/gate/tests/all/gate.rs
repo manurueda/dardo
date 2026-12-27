@@ -2659,13 +2659,15 @@ async fn what_comes_again_by_itself_waits_for_a_yes_and_what_does_no_harm_runs()
                 assert_eq!(became, [becomes_of; 2], "{name}: {asks:?}");
             }
         }
-        let writes = becomes(&desk, AskedFor::by_itself(), &[("type \"acme.example\"", Some(&field))]);
-        assert_eq!(writes.await, ["runs"], "{asks:?}");
+        let line = ("type \"acme.example\"", Some(&field));
+        let writes = becomes(&desk, AskedFor::by_itself(), &[line]).await;
+        assert_eq!(writes, ["runs"], "{asks:?}");
         assert!(desk.gate().asks(), "whoever runs the lines finds out what has the keys");
         // It is their own word, and they see what happens.
         let allow = button("Allow");
-        let once = becomes(&desk, AskedFor::in_words("install it"), &[("click 5 5", Some(&allow))]);
-        assert_eq!(once.await, ["runs"], "{asks:?}");
+        let line = ("click 5 5", Some(&allow));
+        let once = becomes(&desk, AskedFor::in_words("install it"), &[line]).await;
+        assert_eq!(once, ["runs"], "{asks:?}");
     }
 }
 
