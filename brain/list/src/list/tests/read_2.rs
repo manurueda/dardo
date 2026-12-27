@@ -172,7 +172,6 @@ fn a_late_line_about_a_sentence_that_was_heard_wrong_is_put_right() {
 
 /// How people take something back, and what the gate's words know of it. The guard behind the Director has only those.
 #[test]
-#[ignore = "it only counts: 16 of 30"]
 fn the_guard_knows_how_people_take_something_back() {
     let all = [
         "Actually, keep it.",

@@ -1156,6 +1156,16 @@ pub(crate) const AT_IT: &[&str] = &[
 pub(crate) const NO: &str = "nope|nah|not|never|don't|dont|hang on|forget it|(?:one|a|just a) (?:moment|second|minute)|\
      nunca|jamas|cancelalo|anulalo|ni hablar|para nada|un (?:momento|segundo)";
 
+/// What somebody says who takes back what they wanted, or wants it otherwise, without a "no". It can mean something else
+/// as well ("leave the tab open"), so it is only for whoever asks them once more because of it.
+pub(crate) const MAY_TAKE_BACK: &str = "actually|after all|on second thoughts?|changed my mind|i(?:'d| would) rather|\
+    (?:keep|leave) (?:it|that|this|them|those|these|the|my|his|her|their|everything)|never mind|hold on|hang on|\
+    (?:forget|skip|scratch) (?:it|that|this|them|those|these|the|about)|cancel|myself|\
+    not (?:to|the|that|this|those|these|him|her|them|now|yet|today)|\
+    let me (?:do|read|see|look|check|think|finish|write|send)|\
+    en realidad|al final|(?:^|[.,;:!?] ?|y |no |pero |bueno )mejor|prefiero|dejal[aeo]s?|dejame|dejadme|\
+    olvida(?:te|l[aeo]s?)?|cancela(?:l[aeo]s?)?|un (?:momento|momentito|segundo|minuto)|yo mism[ao]|\
+    ya (?:se )?l[aeo]s? \\w+ yo";
 /// Words that change nothing of a no.
 pub(crate) const WITH_A_NO: &str = "yet|better|thanks|thank you|for now|way|really|i|do|want|to|press|hit|click|hombre|tio|\
      todavia|aun|mejor|gracias|de momento|por ahora|quiero|hace falta|me|te|se l[oa]s?|les?|los|las|hagas|clic|pulses|\

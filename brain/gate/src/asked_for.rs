@@ -1017,11 +1017,15 @@ pub fn names_what_not(words: &str) -> bool {
     only_refuses(words) && !AskedFor::in_words(words).wants.refused.is_empty()
 }
 
-/// There is a "no" in it or a "wait", whatever it is about: "don't send it yet", "no, to Grace".
+/// There is a "no" in it or a "wait", whatever it is about: "don't send it yet", "no, to Grace". Or they may have
+/// changed their mind without one: "keep it", "I'll send it myself".
 pub fn has_a_no(words: &str) -> bool {
+    static MAY: LazyLock<Regex> = LazyLock::new(|| word(&[tables::MAY_TAKE_BACK]));
     let words = plain(words);
     let mut clauses = CLAUSE.split(&words).map(str::trim).filter(|clause| !clause.is_empty());
-    clauses.any(says_no) || !AskedFor::in_words(&words).wants.all_refused().is_empty()
+    // "A Ana no."
+    let is_no = |clause: &str| says_no(clause) || clause.ends_with(" no");
+    clauses.any(is_no) || MAY.is_match(&words) || !AskedFor::in_words(&words).wants.all_refused().is_empty()
 }
 
 /// "And to Juan, too": it is about what they asked for before.
@@ -1765,6 +1769,12 @@ mod tests {
         for words in [
             "Send it to Grace.",
             "I know nobody there.",
+            "Let me know when she answers.",
+            "Leave a comment on the first one.",
+            "Look for the best restaurant nearby.",
+            "Busca el mejor restaurante de la zona.",
+            "Y dile que ya la llamo luego.",
+            "Pon la segunda canción del disco.",
             "Tell her that I am late.",
             "Yes.",
             "",
