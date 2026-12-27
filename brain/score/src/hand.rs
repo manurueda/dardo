@@ -183,10 +183,12 @@ impl Hand {
                             between.is_some_and(|between| !between.contains(char::is_alphanumeric))
                         };
                         let whole = order.steps.keys().find(is_whole).cloned();
-                        // What is not done of the first is still to be done, with that.
-                        let is_open = |it: &Step| it.words.as_ref() == Some(&step) && it.done < it.lines.len();
-                        let both = || self.steps.iter().any(is_open).then(|| format!("{step} {more}"));
-                        notes.push(Note::Now(vec![(None, whole.or_else(both).unwrap_or(more))]));
+                        let is_theirs = lines_for(order, &format!("{step} {more}")).is_ok();
+                        notes.push(match whole {
+                            Some(whole) => Note::Now(vec![(None, whole)]),
+                            None if is_theirs => Note::Adds(step, more),
+                            None => Note::Now(vec![(None, more)]),
+                        });
                     }
                     note => notes.extend(note),
                 }
@@ -223,9 +225,21 @@ impl Hand {
                     lines.extend(left);
                     says = Some(words.unwrap_or_else(|| DONE.into()));
                 }
+                Note::Adds(step, more) => {
+                    // What is not done of the first is still to be done, with that.
+                    let both = format!("{step} {more}");
+                    let pieces = those_in(&both, &order.say);
+                    self.misses_halves(order, &pieces);
+                    self.heard.extend(pieces);
+                    let all = lines_for(order, &both)?;
+                    let (mut left, words) = in_one(all.iter(), &mut self.done.clone(), &self.done);
+                    self.does_steps_with(&mut left);
+                    lines.extend(left);
+                    says = Some(words.filter(|_| !talks_on).unwrap_or_else(|| DONE.into()));
+                }
                 Note::IsBack(step) => self.forgets(order, &step),
                 Note::Runs(line) => first = Some(line),
-                Note::IsDone(_) | Note::Adds(..) => {}
+                Note::IsDone(_) => {}
             }
         }
         let known = order.steps.get(said.trim());

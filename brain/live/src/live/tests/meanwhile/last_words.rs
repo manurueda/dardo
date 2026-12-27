@@ -102,7 +102,7 @@ impl Waits {
     async fn while_they_say(self, words: Option<&str>, reads_for: u64) -> WithAList {
         let (said, mut replies, line) = self.before();
         let is_no = words == Some(NO);
-        let undoes = is_no.then(|| Line::Undo(if line.is_some() { 2 } else { 1 }));
+        let undoes = is_no.then(|| Line::Undo(if line.is_some() { 10 } else { 1 }));
         replies.push(if is_no {
             "DONE".into()
         } else {
