@@ -30,6 +30,7 @@ use crate::meant::{Are, Asks, End, Goes, Then};
 use crate::operator::{Operator, Whole};
 use crate::request::only_goes_on;
 use crate::thinking::BLINK;
+use crate::user::User;
 
 /// What the model hears of the lines that did not run any more.
 const THEY_STOPPED: &str = "not run: the user said stop";
