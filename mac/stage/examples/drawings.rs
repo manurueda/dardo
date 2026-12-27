@@ -122,7 +122,7 @@ mod pictures {
         }
 
         fn found(&mut self, what: &str, app: Option<&str>) {
-            self.stage.found(what, app, self.start);
+            self.stage.found(what, app, false, self.start);
         }
 
         /// They have closed the card of the agent's steps, or folded the list of a long request.
