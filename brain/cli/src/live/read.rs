@@ -218,6 +218,7 @@ fn does(asked: &str) -> Reply {
         if has("no, leave the mail".into()) {
             told[1][0] = false;
         }
+        told[3][0] |= has("their request \"find the notes for me\" ended: stopped".into());
         for ((said, line, _), told) in THINGS.iter().zip(told.iter()) {
             let is_its_turn = match part {
                 Some(part) => part.contains(said),
@@ -344,34 +345,12 @@ async fn what_they_type_about_when_it_is_due_is_done_once() {
             app.does("THEY TYPE", "input.text.append", typed, 12000).await;
         });
         let told = told.await;
-        if !told.did_once(&[DELETES, NOTES]) {
-            wrong.push((format!("{silent} ms"), told));
+        let times = [DELETES, NOTES].map(|line| told.lines(line).len());
+        if times != [1, 1] {
+            wrong.push((format!("{silent} ms: deleted {}, notes {}", times[0], times[1]), told));
         }
     }
     is_right(&wrong);
-}
-
-/// The same, side by side with how it is today.
-#[tokio::test(flavor = "local", start_paused = true)]
-async fn typed_in_the_middle_on_and_off() {
-    let mut both = vec![];
-    for works_while_talking in [false, true] {
-        TOLD.set([[false; 2]; 4]);
-        let config = Config {
-            works_while_talking,
-            ..Config::default()
-        };
-        let said = ["Open Photoshop.", "And delete the mail."];
-        let told = a_session(config, said, does_each_once, async |app| {
-            app.tells_the_time();
-            app.talks(1200, 900).await;
-            app.talks(1200, 1500).await;
-            let typed = json!({"text": "find the notes for me"});
-            app.does("THEY TYPE", "input.text.append", typed, 12000).await;
-        });
-        both.push(told.await.join("\n"));
-    }
-    panic!("BOTH\nSWITCHED OFF\n{}\nSWITCHED ON\n{}\nEND OF BOTH", both[0], both[1]);
 }
 
 /// Esc, or their hand on the mouse. They have finished, so both stop all of it.
@@ -448,18 +427,48 @@ async fn their_hand_on_the_mouse_while_they_talk_loses_nothing() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_yes_with_more_behind_it_sends_once() {
     let mut wrong = vec![];
-    for (silent, pause) in [(3500, 350), (3500, 1500), (4500, 350), (4500, 700)] {
-        let last = if pause < 500 { "Yes. And open the notes." } else { "And open the notes." };
-        let said = ["Open Photoshop.", "And send Ada the mail.", "Yes.", last];
+    for silent in [3500, 4500] {
+        let said = ["Open Photoshop.", "And send Ada the mail.", "Yes.", "And open the notes."];
         let told = when_it_is_due(&said, async |app| {
             app.talks(1200, silent).await;
-            app.talks(300, pause).await;
+            app.talks(300, 1500).await;
             app.talks(1200, 12000).await;
         });
         let told = told.await;
-        if !told.did_once(&["click 100 60", NOTES]) {
-            wrong.push((format!("{silent} ms, and {pause} ms after the yes"), told));
+        if !told.did_once(&[SENDS, NOTES]) {
+            wrong.push((format!("{silent} ms"), told));
         }
     }
     is_right(&wrong);
+}
+
+const SENDS: &str = "click 100 60";
+
+/// In one breath it is no plain yes: it asks once more. How is it today?
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_yes_in_one_breath_with_more_is_as_ever() {
+    let mut all = vec![];
+    for works_while_talking in [false, true] {
+        TOLD.set([[false; 2]; 4]);
+        let config = Config {
+            works_while_talking,
+            ..Config::default()
+        };
+        let said = ["Send Ada the mail.", "Yes.", "Yes. And open the notes.", "Yes."];
+        let told = a_session(config, said, does_each_once, async |app| {
+            app.tells_the_time();
+            app.talks(1200, 4500).await;
+            app.talks(300, 350).await;
+            app.talks(1200, 5000).await;
+            app.talks(300, 12000).await;
+        });
+        let told = Told(told.await);
+        let asks = told.0.iter().filter(|it| it.starts_with("tells the app confirm.request")).count();
+        all.push(([SENDS, NOTES].map(|line| told.lines(line).len()), asks, told));
+    }
+    let is = |(times, asks, _): &([usize; 2], usize, Told)| (*times, *asks);
+    let records: Vec<String> = all.iter().map(|(.., told)| told.0.join("\n")).collect();
+    let (off, on) = (is(&all[0]), is(&all[1]));
+    assert_eq!(off, on, "OFF\n{}\nON\n{}", records[0], records[1]);
+    assert_eq!(on.0, [1, 1], "OFF\n{}\nON\n{}", records[0], records[1]);
 }
