@@ -51,7 +51,7 @@ enum Then {
 type Row = (&'static str, Option<&'static str>, u64, usize, Ends, Then);
 
 #[rustfmt::skip]
-const ALL: [Row; 25] = [
+const ALL: [Row; 27] = [
     ("they have finished", Some(YES), 0, 1_000, Ends::Silence, Then::Goes),
     ("they have finished with a no", Some(NO), 0, 1_000, Ends::Silence, Then::Stays),
     ("they do not find the word", Some(HALF), 0, 1_000, Ends::Silence, Then::Asks),
@@ -59,6 +59,8 @@ const ALL: [Row; 25] = [
     ("nobody understands it, and they cough", None, 0, 1_000, Ends::Cough, Then::Asks),
     ("they only cough", Some(""), 0, 1_000, Ends::Silence, Then::Goes),
     ("the button in the first moment of a word", Some(""), 0, 0, Ends::Button, Then::Asks),
+    ("the same, behind a yes", Some(YES), 0, 0, Ends::Button, Then::Asks),
+    ("the button once they have finished", Some(YES), 0, 200, Ends::Button, Then::Goes),
     ("in the middle of a word", Some(YES), 0, 0, Ends::Off, Then::Asks),
     ("between two words", Some(YES), 0, 40, Ends::Off, Then::Asks),
     ("before anybody has read it", Some(YES), 1_000, 300, Ends::Off, Then::Asks),

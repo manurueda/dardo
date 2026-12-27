@@ -205,9 +205,8 @@ impl Heeds {
     /// Somebody knows what they said last. Half a sentence is no better than a noise: whoever presses the button of the
     /// app in the middle of one, or closes the lid, is only silent for the ears.
     fn hears_the_end(&self, user: &User) -> bool {
-        // In the first moment of a word the speech model hears as much as in a cough.
-        let is_a_beginning = self.broke_off && user.words().is_empty();
-        !is_a_beginning && !user.was_not_understood() && !self.desk.is_unfinished(user.words())
+        // Of a word that has only begun the speech model hears as much as of a cough, whatever they said before it.
+        !self.broke_off && !user.was_not_understood() && !self.desk.is_unfinished(user.words())
     }
 
     /// They have finished, and what they said is on the list. What only waited for that goes out now. When nobody knows
