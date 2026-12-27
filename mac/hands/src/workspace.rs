@@ -8,7 +8,7 @@ use block2::RcBlock;
 use dardo_lines::apps::is_terminal;
 use dardo_lines::itself::Part;
 use dardo_protocol::NotDone;
-use dardo_system::Desk;
+use dardo_system::{Desk, Process};
 use objc2::AnyThread;
 use objc2::rc::Retained;
 use objc2_app_kit::{
@@ -73,6 +73,8 @@ pub trait Workspace {
     fn copy(&self, png: &[u8]) -> bool;
     /// Another number each time that something else is in it.
     fn clipboard(&self) -> isize;
+    /// macOS takes a picture of the screen right now, for a file: the program that does it ends with that.
+    fn takes_a_picture(&self) -> bool;
 }
 
 pub struct MacWorkspace {
@@ -214,6 +216,10 @@ impl Workspace for MacWorkspace {
 
     fn clipboard(&self) -> isize {
         NSPasteboard::generalPasteboard().changeCount()
+    }
+
+    fn takes_a_picture(&self) -> bool {
+        Process::runs("/usr/sbin/screencapture")
     }
 }
 
