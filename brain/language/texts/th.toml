@@ -1675,8 +1675,8 @@ yesterday = "{number}, เมื่อวานนี้"
 dated = "{number}, {date}"
 
 [news."0.5.6"]
-# en: Writing about payments is no longer a payment
-better.only_writes = "เขียนเรื่องการจ่ายเงิน ไม่นับเป็นการจ่ายเงินแล้ว"
+# en: Writing about payments in Google Docs is no longer a payment
+better.only_writes = "เขียนเรื่องการจ่ายเงินใน Google Docs ไม่นับเป็นการจ่ายเงินแล้ว"
 # en: What repeats waits when your Claude plan is used up
 better.waits_for_plan = "งานที่ทำซ้ำจะรอเมื่อโควตา Claude หมด"
 # en: What keeps failing stops after half an hour and tells you

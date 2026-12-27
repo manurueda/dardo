@@ -1755,8 +1755,8 @@ yesterday = "{number}, учора"
 dated = "{number}, {date}"
 
 [news."0.5.6"]
-# en: Writing about payments is no longer a payment
-better.only_writes = "Текст про оплату більше не вважається оплатою"
+# en: Writing about payments in Google Docs is no longer a payment
+better.only_writes = "Текст у Google Docs більше не вважається оплатою"
 # en: What repeats waits when your Claude plan is used up
 better.waits_for_plan = "Повтори зачекають, якщо ліміт Claude вичерпано"
 # en: What keeps failing stops after half an hour and tells you

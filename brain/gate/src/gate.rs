@@ -18,7 +18,7 @@ use crate::asked_for::{AskedFor, Objection};
 use crate::draft::may_send;
 use crate::early::{self, Early, Ran, Seen, Way, Why};
 use crate::effect::{Effect, Effects};
-use crate::fields::{are_quiet, is_only_a_text, is_password, is_search, is_terminal};
+use crate::fields::{are_quiet, is_password, is_search, is_terminal};
 use crate::harmless::is_harmless;
 use crate::keyboard::Keyboard;
 use crate::keys::{Held, MODIFIER_KEYS, reported_name};
@@ -274,7 +274,6 @@ impl Gate {
             elements,
             // A held key turns typing and presses into shortcuts.
             harmless: held.is_empty() && !hides && is_harmless(cmd, elements, plain),
-            is_only_a_text: is_only_a_text(cmd, elements, &held),
             plain,
             frame,
             context,
