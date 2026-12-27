@@ -238,6 +238,18 @@ impl App {
             match kind {
                 "computer.commands" => {
                     for line in data["cmds"].as_array().unwrap() {
+                        // An app that starts for the first time takes its time, and all else goes on beside it.
+                        if line["line"] == "open \"Photoshop\"" {
+                            let (app, id) = (self.clone(), line["cmd_id"].clone());
+                            tokio::task::spawn_local(async move {
+                                sleep(Duration::from_secs(4)).await;
+                                let result = json!({"cmd_id": id, "ok": true, "at": 1.0});
+                                app.says("computer.command.results", json!({"results": [result]}));
+                                app.looks.set((app.looks.get() + 70) % 210);
+                                app.shows();
+                            });
+                            continue;
+                        }
                         sleep(Duration::from_millis(300)).await;
                         let mut result = json!({"cmd_id": line["cmd_id"], "ok": true, "at": 1.0});
                         // What it did it can always put back.

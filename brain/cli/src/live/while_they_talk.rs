@@ -165,3 +165,65 @@ async fn a_stop_is_for_all_that_they_have_asked_for() {
         assert_eq!(told.lines(line), [], "{}", told.0.join("\n"));
     }
 }
+
+/// The app still starts when they say so. By the time it is there nobody wants it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_do_not_want_while_it_still_opens_is_put_back() {
+    let answer = |who: Who, asked: &str| match who {
+        Who::List if asked.contains("I do not want that.") => after(500, "UNDO 1"),
+        Who::Live if asked.contains("Open Photoshop.") => after(500, "open \"Photoshop\"\nDONE"),
+        _ => "DONE".into(),
+    };
+    let said = ["Open Photoshop.", "No, I do not want that."];
+    let told = Told::once(&said, answer, async |app| {
+        app.talks(1200, 900).await;
+        app.talks(900, 12000).await;
+    });
+    let told = told.await;
+    let (_, opened) = told.runs("open \"Photoshop\"");
+    let back = format!(r#""undoes":{}"#, json!([opened]));
+    assert!(told.0.iter().any(|it| it.contains(&back)), "{}", told.0.join("\n"));
+}
+
+/// They have said yes, and in the same breath that they do not want it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_yes_that_they_take_back_at_once_sends_nothing() {
+    let answer = |who: Who, asked: &str| match who {
+        Who::List if asked.contains("not to her") => after(500, "UNDO 1"),
+        Who::Live if asked.contains("Send Ada the mail.") => {
+            after(500, "click 100 60\nDONE It is sent.")
+        }
+        _ => "DONE".into(),
+    };
+    let said = ["Send Ada the mail.", "Yes.", "Yes. No, wait, not to her."];
+    let told = Told::once(&said, answer, async |app| {
+        app.talks(900, 4000).await;
+        app.talks(300, 300).await;
+        app.talks(900, 8000).await;
+    });
+    let told = told.await;
+    told.at(r#""does":["sends"]"#);
+    assert_eq!(told.lines("click 100 60"), [], "{}", told.0.join("\n"));
+}
+
+/// The button is held until they have finished. They begin to say "No, not to her", and turn Live off in the middle of it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_say_as_they_turn_it_off_is_no_yes() {
+    let answer = |who: Who, asked: &str| match who {
+        Who::List if asked.contains("And open the calculator.") => after(500, "NOW 2 open the calculator"),
+        Who::Live if asked.contains("Send Ada the mail.") => {
+            after(500, "open \"Mail\"\nclick 100 60\nDONE It is sent.")
+        }
+        _ => "DONE".into(),
+    };
+    let told = Told::once(&["Send Ada the mail."], answer, async |app| {
+        app.talks(900, 700).await;
+        app.talks(2500, 0).await;
+        app.does("THEY TURN IT OFF", "live.stop", json!({}), 9000).await;
+    });
+    let told = told.await;
+    let off = told.at("THEY TURN IT OFF");
+    let after_it = told.0[off..].join("\n");
+    let goes_out = after_it.contains("click 100 60") || after_it.contains("confirm.request");
+    assert!(!goes_out, "{}", told.0.join("\n"));
+}

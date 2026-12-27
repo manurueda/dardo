@@ -4,6 +4,7 @@ mod goes_on;
 mod left;
 mod overtakes;
 mod random;
+mod read;
 mod trial;
 mod untold;
 mod waits;
