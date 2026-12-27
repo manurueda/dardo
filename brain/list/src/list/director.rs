@@ -69,14 +69,8 @@ impl List {
     /// The entry that the line is about, when one hand does all that they said there. A
     /// text that it writes it sends, too.
     fn is_of_a_whole(&self, line: &Line) -> Option<Id> {
-        // Whatever these are about is there already, so its own number counts, too, unless
-        // the Director has given that to something else.
-        let is_there = matches!(line, Line::Add(..) | Line::Change(..) | Line::Mend(..) | Line::Undo(_));
-        let was_told = |number: &Id| self.asking.as_ref().is_some_and(|asking| asking.told.contains(number));
-        let is_free = |number: &Id| is_there && was_told(number) && self.known(*number).is_err();
-        let its_own = line.about().filter(is_free);
         let numbers = line.about().into_iter().chain(line.sends());
-        let mut all = numbers.filter_map(|number| self.known(number).ok()).chain(its_own);
+        let mut all = numbers.filter_map(|number| self.known(number).ok());
         all.find(|id| self.get(*id).is_some_and(is_whole))
     }
 
@@ -96,11 +90,11 @@ impl List {
     fn says_more(&mut self, id: Id, line: &Line, allows: &impl Fn(&str, &str) -> Early) -> Result<Vec<Event>, String> {
         self.is_spoken_of(id);
         if let (Line::Undo(part), Some(entry)) = (line, one(&mut self.entries, id)) {
-            let is_a_part = entry.also.contains(part);
-            entry.also.retain(|number| number != part);
-            if !is_a_part || entry.also.is_empty() {
+            // By the last one the Director still knows it.
+            if !entry.also.contains(part) || entry.also == [*part] {
                 return Ok(self.undo(id));
             }
+            entry.also.retain(|number| number != part);
         } else if let Some(number) = line.about().filter(|number| *number != id) {
             self.is_called(id, number);
         }
@@ -178,9 +172,7 @@ impl List {
         let (state, plays) = self.begins_as(&what, is_early, allows);
         let id = self.push(By::Voice, what, state.clone(), self.last_new.clone());
         self.heeds(id, &state, plays);
-        if let Some(asking) = &mut self.asking {
-            asking.called.insert(number, id);
-        }
+        self.is_written_as(id, number);
         Ok(vec![Event::Added(id)])
     }
 

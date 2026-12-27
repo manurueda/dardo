@@ -25,10 +25,10 @@ impl List {
         let words = self.words_from(&from);
         let parts: Vec<Id> = self.parts_of(id).map(|entry| entry.id).collect();
         let mut events = vec![];
-        let (mut also, mut ran) = (vec![id], vec![]);
+        let (mut also, mut ran) = (self.numbers_for(id), vec![]);
         for part in parts {
             ran.extend(self.get(part).into_iter().flat_map(|entry| entry.ran.clone()));
-            also.push(part);
+            also.extend(self.numbers_for(part));
             events.push(self.goes_away(part));
         }
         let Some(entry) = one(&mut self.entries, id) else {

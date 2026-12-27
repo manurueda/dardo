@@ -114,7 +114,8 @@ impl List {
         let entries = self
             .seen(asking.whole)
             .into_iter()
-            .filter(|entry| asking.told.contains(&entry.id));
+            .filter(|entry| asking.told.contains(&entry.id))
+            .map(|entry| self.by_its_number(entry));
         let sentences = self.heard.iter().filter(|sentence| sentence.number <= asking.until);
         let numbers = sentences.clone().map(|sentence| sentence.number);
         let is_taken = |number: &u64| !(asking.is_new && self.last_new.contains(number));
@@ -123,6 +124,17 @@ impl List {
             sentences.cloned().collect(),
             numbers.filter(is_taken).collect(),
         )
+    }
+
+    /// A step or a text as the Director knows it, which may have another number for it.
+    fn by_its_number(&self, mut entry: Entry) -> Entry {
+        if let What::Send(text) = &mut entry.what {
+            *text = self.numbers_for(*text).first().copied().unwrap_or(*text);
+        }
+        if let (false, [number]) = (is_whole(&entry), &entry.also[..]) {
+            (entry.id, entry.also) = (*number, vec![]);
+        }
+        entry
     }
 
     /// The entries with the numbers that it has for them. What is on trial it does not see:

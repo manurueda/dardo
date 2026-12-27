@@ -161,6 +161,10 @@ impl List {
         }
     }
 
+    pub(super) fn numbers_for(&self, id: Id) -> Vec<Id> {
+        self.get(id).map_or(vec![], |entry| self.numbers_of(entry))
+    }
+
     /// They have finished, and said nothing new since. When it has ended meanwhile, they
     /// hear now what came of it, and what only waited for that goes out.
     pub(super) fn its_end_counts(&mut self) {
@@ -265,6 +269,26 @@ impl List {
         }
     }
 
+    /// The Director has this number for something else.
+    fn is_anothers(&self, number: Id, id: Id) -> bool {
+        let mut others = self.entries.iter().filter(|entry| entry.id != id);
+        others.any(|entry| self.numbers_of(entry).contains(&number))
+    }
+
+    /// The Director wrote that down under this number and goes on with it, also when the
+    /// list has given it to somebody of whom the Director does not know.
+    pub(super) fn is_written_as(&mut self, id: Id, number: Id) {
+        if let Some(asking) = &mut self.asking {
+            asking.called.insert(number, id);
+        }
+        if number != id && !self.is_anothers(number, id) {
+            self.highest = self.highest.max(number);
+            if let Some(entry) = one(&mut self.entries, id) {
+                entry.also = vec![number];
+            }
+        }
+    }
+
     /// The Director has this number for a part of what that hand does.
     pub(super) fn is_called(&mut self, whole: Id, number: Id) {
         if self.known(number).is_ok() {
@@ -274,7 +298,7 @@ impl List {
             asking.called.insert(number, whole);
         }
         // When somebody else got it meanwhile it is another one, as always.
-        let is_taken = self.get(number).is_some_and(|entry| entry.id != whole);
+        let is_taken = self.is_anothers(number, whole);
         let number = if is_taken { self.highest + 1 } else { number };
         // No entry gets one that stands for something else already.
         self.highest = self.highest.max(number);
@@ -307,8 +331,10 @@ impl List {
             }
             Line::Ready(number, _) => (number, None),
             Line::Undo(number) if is_its_own => {
-                self.parts.numbers.retain(|part| *part != number);
-                if let Some(entry) = one(&mut self.entries, whole) {
+                // By the last one the Director still knows it.
+                let is_one = self.get(whole).is_some_and(|entry| self.numbers_of(entry).len() == 1);
+                if let Some(entry) = one(&mut self.entries, whole).filter(|_| !is_one) {
+                    self.parts.numbers.retain(|part| *part != number);
                     entry.also.retain(|part| *part != number);
                 }
                 return vec![];

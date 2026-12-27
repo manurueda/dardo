@@ -14,9 +14,9 @@ pub type Id = u32;
 #[derive(Debug, Clone, PartialEq)]
 pub struct Entry {
     pub id: Id,
-    /// The numbers under which the Director wrote parts of it down, when one hand
-    /// does all of it. Then only these count for the Director, and `id` may be one
-    /// of them. Empty: its own number counts.
+    /// The numbers under which the Director wrote it down, or parts of it when one hand
+    /// does all of it. Then only these count for the Director, and `id` may be one of
+    /// them. Empty: its own number counts.
     pub also: Vec<Id>,
     pub by: By,
     pub what: What,

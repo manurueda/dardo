@@ -110,7 +110,7 @@ fn all_of_it_goes_back_at_once_when_they_say_so() {
 /// The first answer on trial went away, and the Director had not written anything down.
 /// So for the Director the second one is 1, and 2 the next that it has to give.
 #[test]
-fn a_number_that_only_the_list_has_for_it_is_free_for_the_next_step() {
+fn a_number_that_the_director_gives_stands_for_that_whatever_the_list_calls_it() {
     let mut list = List::default();
     says(&mut list, "Open the calendar.");
     goes_whole(&mut list);
@@ -127,16 +127,50 @@ fn a_number_that_only_the_list_has_for_it_is_free_for_the_next_step() {
         [Event::Added(3)]
     );
 
-    // A change is about something that is there, whichever of its numbers has it.
-    says(&mut list, "No, at Friday.");
-    answers(&mut list, [Line::Change(2, step("look at Friday in the calendar"))]);
+    // It hears its own numbers, and nothing that is new to it.
+    says(&mut list, "No, the notes.");
+    asks(&mut list).unwrap();
+    let (entries, ..) = list.told();
+    assert_eq!((&entries[0].also[..], entries[1].id), (&[1][..], 2));
+    list.tells(Line::Change(2, step("open the notes")), allows);
+    list.answered();
+    assert_eq!(list.entries()[1].what, What::Do("open the notes".into()));
+    says(&mut list, "And look at Friday, too.");
+    answers(&mut list, [Line::Change(1, step("look at Thursday and Friday"))]);
     let What::Whole(words) = &list.entries()[0].what else {
         panic!("{:?}", list.entries());
     };
-    assert_eq!(words, "Open the calendar. And look at Thursday. No, at Friday.");
-    says(&mut list, "Leave it.");
+    assert_eq!(
+        words,
+        "Open the calendar. And look at Thursday. And look at Friday, too."
+    );
+    says(&mut list, "Leave the notes.");
     answers(&mut list, [Line::Undo(2)]);
-    assert_eq!(list.turn(2), Some(Turn::TakenBack));
+    assert_eq!(states(&list), ["taken", "dropped"]);
+}
+
+/// The text of a message has another number, too.
+#[test]
+fn what_is_sent_has_the_number_that_the_director_knows() {
+    let mut list = List::default();
+    says(&mut list, "Open the calendar.");
+    goes_whole(&mut list);
+    says(&mut list, "And look at Thursday.");
+    list.not_yet(1);
+    goes_whole(&mut list);
+    list.did(2, 7);
+    says(&mut list, "And tell Ana that I come.");
+    let lines = [
+        Line::Text(1, "Ana".into()),
+        Line::Add(1, Part::Words("I come.".into())),
+        Line::Ready(3, Step::Send(1)),
+    ];
+    answers(&mut list, lines);
+    let sends = |entries: &[Entry]| entries.last().map(|entry| (entry.id, entry.what.clone()));
+    assert_eq!(sends(list.entries()), Some((4, What::Send(3))));
+    says(&mut list, "And Grace.");
+    asks(&mut list).unwrap();
+    assert_eq!(sends(&list.told().0), Some((3, What::Send(1))));
 }
 
 /// "Leave the music and open the notes." Its hand hears all of that, so it opens them,

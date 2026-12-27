@@ -431,18 +431,20 @@ fn what_nobody_has_when_they_have_finished_goes_to_the_first_hand() {
 /// A hand has asked them something. A step and a text wait behind that, and now they
 /// answer: `words`.
 fn answered_with(words: &str) -> List {
-    let mut list = heard(
-        Helpers::default(),
-        &["Open the mail.", "Play some jazz.", "Tell Ana that I come."],
-    );
-    let lines = [
-        Line::Now(1, step("open the mail")),
-        Line::Ready(2, step("play some jazz")),
+    let text = [
         Line::Text(3, "Ana".into()),
         Line::Add(3, Part::Words("I come.".into())),
         Line::Ready(4, Step::Send(3)),
     ];
-    answers(&mut list, lines);
+    let mut list = List::default();
+    for (said, lines) in [
+        ("Open the mail.", vec![Line::Now(1, step("open the mail"))]),
+        ("Play some jazz.", vec![Line::Ready(2, step("play some jazz"))]),
+        ("Tell Ana that I come.", text.to_vec()),
+    ] {
+        says(&mut list, said);
+        answers(&mut list, lines);
+    }
     next(&mut list, FIRST);
     list.finishes();
     list.ends(1, Ended::Asks("Which mail?".into()));
@@ -467,7 +469,7 @@ fn what_they_do_not_want_any_more_nobody_does_whoever_has_the_sentence() {
         assert_eq!(states(&list), [&["taken"][..], &others].concat(), "{line:?}");
         assert!(list.is_on_trial(1), "the answer is still on its way");
         // They go on. What they do not want they do not want then either.
-        assert_eq!(list.not_yet(1), [Event::Changed(1)]);
+        assert_eq!(list.not_yet(1), [Event::Changed(1), Event::Is(1)]);
         assert_eq!(states(&list), [&["asks"][..], &others].concat(), "{line:?}");
     }
 }
@@ -541,7 +543,7 @@ fn what_had_asked_them_is_as_it_was_when_the_answer_goes_away() {
     next(&mut list, Hand::Writer);
     list.ends(1, done());
     list.finishes();
-    assert_eq!(ids(&next(&mut list, FIRST)), [2]);
+    assert_eq!(ids(&next(&mut list, Hand::Writer)), [2]);
     list.ends(2, Ended::Asks("Which Ana?".into()));
     list.untold();
     let before = list.entries().to_vec();

@@ -197,8 +197,9 @@ impl List {
             .collect();
         let mut events = vec![];
         for part in parts {
+            let numbers = self.numbers_for(part);
             events.push(self.goes_away(part));
-            self.is_called(whole, part);
+            numbers.into_iter().for_each(|number| self.is_called(whole, number));
             if let Some(asking) = &mut self.asking {
                 let its = asking.called.values_mut().filter(|id| **id == part);
                 its.for_each(|id| *id = whole);
