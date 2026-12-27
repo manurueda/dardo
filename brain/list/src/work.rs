@@ -68,6 +68,8 @@ pub struct Given {
     /// behind their windows.
     pub is_named: bool,
     pub found: Vec<(Quest, Finding)>,
+    /// Of what it reads there they took these back, and never said so.
+    pub not_wanted: Vec<What>,
     /// When there are any: put these back in this order, and do nothing else.
     pub undoes: Vec<LineId>,
 }

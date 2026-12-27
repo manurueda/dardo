@@ -106,16 +106,14 @@ impl Waits {
     }
 
     /// They have talked for two seconds, and it waits. Whoever reads those `words` whole lets it go, unless they are a
-    /// no.
-    async fn while_they_say(self, words: Option<&str>, reads_for: u64) -> WithAList {
+    /// no. Nobody answers when they are asked `then`.
+    async fn while_they_say(self, words: Option<&str>, reads_for: u64, then: Then) -> WithAList {
         let (said, mut replies, line) = self.before();
         let is_no = words == Some(NO);
         let undoes = is_no.then(|| Line::Undo(if line.is_some() { 10 } else { 1 }));
-        replies.push(if is_no {
-            "DONE".into()
-        } else {
-            "press enter\nDONE Sent.".into()
-        });
+        let is_asked_anew = matches!(self, Waits::FirstLine) || then == Then::Goes;
+        replies.extend((is_asked_anew && !is_no).then(|| "press enter\nDONE Sent.".into()));
+        replies.push("DONE".into());
         let ear = ScriptedRecognizer::new(ok(&said));
         let last = words.map(str::to_owned).ok_or(SpeechError::Status(500));
         ear.texts.borrow_mut().extend([last, Ok("(cough)".into())]);
@@ -160,7 +158,7 @@ async fn what_nobody_can_take_back_goes_out_unasked_only_after_words_that_were_h
         for (when, words, reads_for, silent, ends, then) in ALL {
             let mut story = ((0, 0), true, vec![]);
             plays(async {
-                let call = waits.while_they_say(words, reads_for).await;
+                let call = waits.while_they_say(words, reads_for, then).await;
                 call.hear(quiet(silent)).await;
                 let mut is_over = true;
                 match ends {

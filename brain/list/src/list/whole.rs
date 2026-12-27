@@ -44,6 +44,7 @@ impl List {
             from: entry.map_or(vec![], |entry| self.with_their_beginning(entry.from.clone())),
             is_named: true,
             found: vec![],
+            not_wanted: vec![],
             undoes: vec![],
         };
         (given, self.settles(events))

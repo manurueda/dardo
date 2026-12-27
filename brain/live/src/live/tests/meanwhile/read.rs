@@ -51,16 +51,19 @@ async fn made(said: Vec<Result<String, SpeechError>>, replies: &[&str], answers:
     let speech = ScriptedRecognizer::new(said);
     let replies = replies.to_vec();
     let call = Call::made(past, tongue, speech, replies, Some(meanwhile)).await;
+    call.world.desk.list.replace(Some(keeper.clone()));
     WithAList { call, keeper, director }
 }
 
-/// The hand is at the train, and holds a line of it while they say the `third`.
+/// The hand is at the train, and holds a line of it while they say the `third`. When nobody understands that, it asks.
 async fn holds_a_line(
     third: Result<String, SpeechError>,
     rest: &[&str],
     replies: &[&str],
     answers: Vec<Answer>,
 ) -> WithAList {
+    let mut ran = vec!["press cmd+1", "press cmd+2", "press enter"];
+    ran.extend(third.is_err().then_some("asks: press enter"));
     let mut said = vec![Ok("open the mail".to_owned()), Ok(TRAIN.to_owned()), third];
     said.extend(ok(rest));
     let first = ["press cmd+1\nDONE Here.", "press cmd+2\npress enter\nDONE There."];
@@ -74,7 +77,6 @@ async fn holds_a_line(
     desk.takes.set(Duration::from_millis(100));
     call.talks(600, 800).await;
     call.talks(4_000, A_WHILE).await;
-    let ran = ["press cmd+1", "press cmd+2", "press enter"];
     assert_eq!(call.ran(), ran, "it is only tried: {}", all_of_it(&call));
     call
 }
@@ -90,14 +92,13 @@ async fn is_pressed_once(call: &WithAList) {
     assert!(call.is_through(), "{}", all_of_it(call));
 }
 
-/// Nobody understood their last words, so the line waits on. They say it again.
+/// Nobody understood their last words, and they say yes to the line.
 #[tokio::test(start_paused = true)]
 async fn a_held_line_goes_out_once_after_words_that_nobody_understood() {
     plays(async {
-        let replies = ["press enter\nDONE There now.", "DONE Ten past nine."];
         let rest = ["yes, do that", "and what time is it"];
         let third = Err(SpeechError::Status(500));
-        let call = holds_a_line(third, &rest, &replies, vec![]).await;
+        let call = holds_a_line(third, &rest, &["DONE Ten past nine."], vec![]).await;
         call.talks(600, A_WHILE).await;
         is_pressed_once(&call).await;
     })
@@ -135,9 +136,14 @@ async fn adds_after_a_rest() -> WithAList {
         "press cmd+3\npress enter\nDONE There now.",
         "press cmd+4\nDONE Quieter.",
     ];
-    let rest = ["yes, do that", "and make it quieter"];
-    let answers = vec![writes([Line::Done]), writes([now(11, "make it quieter")])];
-    let third = Err(SpeechError::Status(500));
+    let rest = ["now do it", "and make it quieter"];
+    let answers = vec![
+        writes([Line::Wait]),
+        writes([Line::Wait]),
+        writes([now(10, TRAIN)]),
+        writes([now(11, "make it quieter")]),
+    ];
+    let third = Ok("I still have to think about that".to_owned());
     let call = holds_a_line(third, &rest, &replies, answers).await;
     call.world.desk.takes.set(Duration::from_secs(3));
     call.talks(600, 1_500).await;
@@ -210,7 +216,7 @@ async fn it_ends_when_they_turn_it_off_after_such_a_sound() {
 
 /// "No, not to A—", and they press the button in the middle of it.
 #[tokio::test(start_paused = true)]
-async fn what_sends_does_not_go_out_when_nobody_heard_their_last_words() {
+async fn what_sends_asks_when_nobody_heard_their_last_words() {
     plays(async {
         let said = ["open the mail and send it"];
         let reply = ["press cmd+1\npress enter\nDONE Sent."];
@@ -225,7 +231,7 @@ async fn what_sends_does_not_go_out_when_nobody_heard_their_last_words() {
         let is_over = call.live.finishes();
         let is_over = tokio::time::timeout(Duration::from_mins(1), is_over);
         is_over.await.expect("it ends");
-        assert_eq!(call.ran(), [""; 0], "{}", all_of_it(&call));
+        assert_eq!(call.ran(), ["asks: press enter"], "{}", all_of_it(&call));
     })
     .await;
 }

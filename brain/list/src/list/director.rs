@@ -41,6 +41,8 @@ impl List {
             }
             Err(why) => {
                 self.refused.push(why);
+                let new = self.new_ones();
+                add_new(&mut self.refused_about, new);
                 vec![]
             }
         }
@@ -92,7 +94,8 @@ impl List {
         if let (Line::Undo(part), Some(entry)) = (line, one(&mut self.entries, id)) {
             // By the last one the Director still knows it.
             if !entry.also.contains(part) || entry.also == [*part] {
-                let new = self.new_ones();
+                let is_of_this_order = self.of_this_order().any(|entry| entry.id == id);
+                let new = if is_of_this_order { self.new_ones() } else { vec![] };
                 let mut events = self.undo(id);
                 events.extend(self.reads_these_too(Some(id), new));
                 return Ok(events);

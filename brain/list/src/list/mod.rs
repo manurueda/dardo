@@ -131,6 +131,8 @@ pub struct List {
     knows_the_end: bool,
     /// Lines of it that were not taken, and why.
     refused: Vec<String>,
+    /// A line about these was not taken, whatever it wrote after that.
+    refused_about: Vec<u64>,
     /// It was asked for better ones after the end.
     is_corrected: bool,
     /// It does not answer any more in this order.
@@ -155,6 +157,9 @@ pub struct List {
     were_whole: BTreeSet<Id>,
     /// The sentences of this order in which they took these back.
     taken_back_in: BTreeMap<Id, Vec<u64>>,
+    /// They took these back without a word before anybody had begun with them: by a button of the app, or by an order that
+    /// is not for the list. Whoever reads the words for them has to know.
+    wordless: BTreeSet<Id>,
     /// These only play something, which leads nowhere.
     plays: BTreeSet<Id>,
     /// They were stopped, and this hand has not let go yet: a line of it may still be
@@ -280,16 +285,19 @@ impl List {
         let Some(entry) = entry.filter(|entry| entry.from.iter().any(|number| is_before(*number))) else {
             return false;
         };
-        let (before, since): (Vec<_>, Vec<_>) = self.heard.iter().partition(|it| is_before(it.number));
-        let of_it = |said: &&&Sentence| entry.from.contains(&said.number);
-        let says_so = |it: &&Sentence| {
-            agrees(&it.words)
-                || before
-                    .iter()
-                    .filter(of_it)
-                    .any(|said| letters(&said.words) == letters(&it.words))
+        let of_it = self
+            .heard
+            .iter()
+            .filter(|it| is_before(it.number) && entry.from.contains(&it.number));
+        // It can be one of several things that they said, and nobody knows with which words.
+        let all: String = of_it.map(|it| letters(&it.words)).collect();
+        let step = match &entry.what {
+            What::Do(step) => letters(step),
+            _ => String::new(),
         };
-        !since.iter().any(says_so)
+        let is_it = |words: String| !words.is_empty() && [&all, &step].contains(&&words);
+        let mut since = self.heard.iter().filter(|it| !is_before(it.number));
+        !since.any(|it| agrees(&it.words) || is_it(letters(&it.words)))
     }
 
     /// They said yes to a line of it.
@@ -389,6 +397,7 @@ impl List {
         self.trial = None;
         self.parts = Parts::default();
         self.refused.clear();
+        self.refused_about.clear();
         self.spoken_of.clear();
         self.nobodys.clear();
         self.beginnings.clear();
@@ -454,11 +463,9 @@ impl List {
                 self.order -= 1;
                 return events;
             }
-            let reads = self.reads_these_too(None, self.nobodys.clone());
-            if !reads.is_empty() {
-                self.nobodys.clear();
-            }
-            events.extend(reads);
+            let is_lost = |number: &u64| self.refused_about.contains(number);
+            let lost = self.nobodys.iter().copied().filter(is_lost).collect();
+            events.extend(self.reads_these_too(None, lost));
             (self.is_told, self.was_told) = (true, true);
             self.its_end_counts();
             events.push(Event::Finished);

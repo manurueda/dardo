@@ -23,9 +23,9 @@ use tokio::time::{Instant, sleep};
 
 use self::beside::{Dropped, waits_no_longer};
 use self::ending::{Ending, of_answer, of_order};
-use self::told::{ALL_OF_IT, NOT_WANTED, Told, WAITS, is_back};
+use self::told::{ALL_OF_IT, NOT_WANTED, Told, WAITS, is_back, is_not_wanted};
 use crate::desk::{Desk, News, Order, Ordered};
-use crate::in_hand::{InHand, words};
+use crate::in_hand::{InHand, words as in_words};
 use crate::mind::{Answer, Carried, Mind};
 use crate::request::needs_screen;
 use crate::user::Request;
@@ -153,7 +153,7 @@ impl Operator {
                     self.turns_to(given);
                     // They are in the history already.
                     self.told.hears_whole(given);
-                    self.told.did(given.id, &words(&given.what));
+                    self.told.did(given.id, &in_words(&given.what));
                     self.in_hand.takes(vec![given.clone()]);
                     let _ = sure.set(());
                     Ok(self.beside(work).await)
@@ -308,7 +308,7 @@ impl Operator {
         let is_all = taken.iter().all(|thing| thing.became == Became::Back);
         // It may stand for something else by now, which comes after this.
         let part = self.told.words_of(given.id).map(str::to_owned);
-        let part = part.unwrap_or_else(|| words(&given.what));
+        let part = part.unwrap_or_else(|| in_words(&given.what));
         mind.history.note(is_back(&part, is_all));
         if matches!(given.what, What::Whole(_)) {
             self.told.forgets(given.id);
@@ -323,7 +323,12 @@ impl Operator {
     async fn does_whole(&mut self, mind: &mut Mind, given: &Given, words: &str) -> Result<(), Dropped> {
         let new = match self.untouched.take() == Some(given.id) {
             true => self.told.hears(&given.said),
-            false => match self.told.hears_whole(given) {
+            // They took a part of it back without a word, and it hears of that behind the words.
+            false => match self
+                .told
+                .hears_whole(given)
+                .or_else(|| (!given.not_wanted.is_empty()).then(|| words.into()))
+            {
                 Some(new) => {
                     self.tells(mind, &new);
                     let have_finished = self.in_hand.has_finished();
@@ -333,6 +338,9 @@ impl Operator {
                         true => ALL_OF_IT.to_owned(),
                         false => self.told.note_whole(given.id, words, have_finished),
                     });
+                    for gone in &given.not_wanted {
+                        mind.history.note(is_not_wanted(&in_words(gone)));
+                    }
                     self.told.did(given.id, words);
                     return self.is_asked(mind, words, None).await;
                 }

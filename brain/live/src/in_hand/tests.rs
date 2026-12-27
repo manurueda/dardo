@@ -164,6 +164,7 @@ async fn three(have_finished: bool) -> (Stage, InHand) {
         from: vec![],
         is_named: true,
         found: vec![],
+        not_wanted: vec![],
         undoes: vec![],
     };
     in_hand.keeps(vec![given]);
@@ -227,6 +228,7 @@ fn what_goes_back_and_all_their_words_are_done_alone() {
         from: vec![],
         is_named: true,
         found: vec![],
+        not_wanted: vec![],
         undoes: undoes.into(),
     };
     let step = || given(What::Do("open the mail".into()), &[]);

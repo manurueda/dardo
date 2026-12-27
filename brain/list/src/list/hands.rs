@@ -5,6 +5,7 @@ use dardo_lines::LineId;
 use dardo_writer::Text;
 use tokio::time::Instant;
 
+use super::whole::is_whole;
 use super::{List, News, Then, goes_back_first, joined, one};
 use crate::entry::{By, Entry, Hand, Hold, Id, State, What};
 use crate::event::Event;
@@ -365,7 +366,21 @@ impl List {
             from: self.with_their_beginning(entry.from.clone()),
             is_named: is_named(&entry.what),
             found: found.collect(),
+            not_wanted: self.not_wanted(entry),
             undoes: vec![],
+        }
+    }
+
+    /// What they took back without a word. Whoever does all of it as they said it reads the words for that, too.
+    fn not_wanted(&self, whole: &Entry) -> Vec<What> {
+        let is_read = |entry: &Entry| entry.from.iter().any(|number| whole.from.contains(number));
+        let gone = |entry: &&Entry| self.wordless.contains(&entry.id) && is_read(entry);
+        // Without its text nobody knows what "send it" is.
+        let is_part = |entry: &&Entry| !matches!(entry.what, What::Send(text) if self.wordless.contains(&text));
+        let gone = self.of_this_order().filter(gone).filter(is_part);
+        match is_whole(whole) {
+            true => gone.map(|entry| entry.what.clone()).collect(),
+            false => vec![],
         }
     }
 

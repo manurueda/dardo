@@ -43,6 +43,7 @@ fn what_they_wanted_before_words_were_lost_is_in_doubt() {
     list.talks();
     list.misses_the_end();
     assert_eq!(in_doubt(&list), [1, 2, 3]);
+    next(&mut list, FIRST);
     (1..=3).for_each(|id| drop(list.ends(id, done())));
     says(&mut list, "Close the notes.");
     list.finishes();
@@ -55,6 +56,7 @@ fn what_they_say_about_it_ends_the_doubt() {
         ("Yes.", Line::Done, &[][..]),
         ("Go on.", Line::Done, &[]),
         ("Delete the last one!", Line::Done, &[1]),
+        ("Open the mail. Delete the last one.", Line::Done, &[]),
         (
             "The first one, I mean.",
             Line::Change(2, step("delete the first one")),

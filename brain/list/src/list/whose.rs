@@ -110,7 +110,7 @@ impl List {
     }
 
     /// Whoever does something as they said it reads these as well: it may be the "no" to a part of that, and the Director
-    /// has not found that part, or found it in what is done. `but`: not that one.
+    /// has found no such part, or found it in what is done, `but`.
     pub(super) fn reads_these_too(&mut self, but: Option<Id>, new: Vec<u64>) -> Vec<Event> {
         let is_at_it = |entry: &&Entry| {
             is_whole(entry) && Some(entry.id) != but && self.is_left(entry) && entry.state != State::Left

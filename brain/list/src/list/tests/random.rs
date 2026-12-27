@@ -195,8 +195,18 @@ impl Life {
             return Ok(());
         }
         let story: Vec<&str> = self.story.iter().rev().map(String::as_str).collect();
-        let lines: Vec<String> = story.chunks(12).map(|some| some.join(" < ")).collect();
-        Err((rule, lines.join("\n")))
+        let lines = story.chunks(12).map(|some| some.join(" < "));
+        let is = |entry: &Entry| {
+            format!(
+                "{} {}: {:?} of {:?}",
+                entry.id,
+                entry.state.name(),
+                entry.what,
+                entry.from
+            )
+        };
+        let list = self.list.entries().iter().map(is);
+        Err((rule, list.chain(lines).collect::<Vec<String>>().join("\n")))
     }
 
     /// What is true at any time.

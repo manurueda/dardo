@@ -33,9 +33,9 @@ async fn what_has_begun_goes_on_and_what_sends_waits_for_the_end() {
     .await;
 }
 
-/// "No, not to Ana", and the speech model had failed. Nobody knows that, so the line waits until they say it again.
+/// "No, not to Ana", and the speech model had failed. Nobody knows that, so they are asked.
 #[tokio::test(start_paused = true)]
-async fn what_waits_for_the_end_does_so_too_when_nobody_understood_it() {
+async fn what_waits_for_the_end_asks_when_nobody_understood_that() {
     plays(async {
         let said = [Ok(MAIL.into()), Err(SpeechError::Status(500)), Ok("send it".into())];
         let replies = ["press cmd+1\npress enter\nDONE Sent."];
@@ -45,7 +45,8 @@ async fn what_waits_for_the_end_does_so_too_when_nobody_understood_it() {
         sends_after(desk, 1);
         call.talks(600, 1_000).await;
         call.talks(600, A_WHILE).await;
-        assert_eq!(call.ran(), ["press cmd+1", "press enter"], "it is only tried");
+        let ran = ["press cmd+1", "press enter", "asks: press enter"];
+        assert_eq!(call.ran(), ran, "it is only tried");
         assert!(!call.told().contains(&"Sent.".to_owned()));
         call.talks(600, A_WHILE).await;
         assert_eq!(call.ran(), ["press enter"]);

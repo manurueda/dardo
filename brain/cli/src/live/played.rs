@@ -119,7 +119,41 @@ pub async fn a_session(
     record.take()
 }
 
-type Record = Rc<RefCell<Vec<String>>>;
+/// What happened, in the order in which it came. Only what Claude is asked with a picture stands behind all else of its
+/// moment: somebody compares the picture on another thread until then, and nobody knows who is quicker.
+#[derive(Clone, Default)]
+struct Record(Rc<RefCell<Vec<Happened>>>);
+
+struct Happened {
+    at: Instant,
+    has_a_picture: bool,
+    what: String,
+}
+
+impl Record {
+    fn writes(&self, what: String) {
+        self.happens(what, false);
+    }
+
+    fn happens(&self, what: String, has_a_picture: bool) {
+        let at = Instant::now();
+        self.0.borrow_mut().push(Happened {
+            at,
+            has_a_picture,
+            what,
+        });
+    }
+
+    fn len(&self) -> usize {
+        self.0.borrow().len()
+    }
+
+    fn take(&self) -> Vec<String> {
+        let mut all = self.0.take();
+        all.sort_by_key(|it| (it.at, it.has_a_picture));
+        all.into_iter().map(|it| it.what).collect()
+    }
+}
 
 struct Played {
     record: Record,
@@ -139,7 +173,7 @@ impl Outside for Played {
         let who = Who::of(&instructions);
         let first = instructions.lines().next().unwrap_or_default();
         let begins = format!("begins Claude {model} for {}: {first}", who.name());
-        self.record.borrow_mut().push(begins);
+        self.record.writes(begins);
         Box::new(Claude {
             who,
             answers: self.answers,
@@ -188,7 +222,7 @@ impl Conversation for Claude {
     ) -> LocalBoxStream<'a, Result<String, ModelError>> {
         let (who, many) = (self.who.name(), images.len());
         let asked = format!("asks Claude for {who}, with {many} pictures:\n{text}");
-        self.record.borrow_mut().push(asked);
+        self.record.happens(asked, many > 0);
         self.now = ScriptedModel::new([(self.answers)(self.who, text)]);
         self.is_new = false;
         self.now.ask(text, images, timing)
@@ -208,7 +242,7 @@ impl Recognizer for Ear {
     fn transcribe(&self, samples: Samples, rate: u32) -> LocalBoxFuture<'_, Result<String, SpeechError>> {
         let words = self.it.texts.borrow().front().cloned();
         let ms = samples.len() * 1000 / rate as usize;
-        self.record.borrow_mut().push(format!("reads {ms} ms: {words:?}"));
+        self.record.writes(format!("reads {ms} ms: {words:?}"));
         self.it.transcribe(samples, rate)
     }
 }
@@ -283,7 +317,7 @@ impl App {
     }
 
     fn writes(&self, what: String) {
-        self.record.borrow_mut().push(what);
+        self.record.writes(what);
     }
 
     /// What is another number each time is left out.
@@ -350,12 +384,11 @@ impl App {
     }
 
     fn tells(&self, began: Option<Instant>) {
-        let mut record = self.record.borrow_mut();
         if let Some(began) = began
-            && record.len() > self.timed.get()
+            && self.record.len() > self.timed.get()
         {
-            record.push(format!("    … at {} ms", began.elapsed().as_millis()));
-            self.timed.set(record.len());
+            self.writes(format!("    … at {} ms", began.elapsed().as_millis()));
+            self.timed.set(self.record.len());
         }
     }
 

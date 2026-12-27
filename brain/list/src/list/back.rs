@@ -33,6 +33,8 @@ impl List {
     }
 
     pub fn takes_back(&mut self, which: Which) -> Vec<Event> {
+        let new = |entry: &&Entry| entry.by == By::Voice && self.is_untouched(entry);
+        let new: Vec<Id> = self.of_this_order().filter(new).map(|entry| entry.id).collect();
         let events = match which {
             Which::This(id) => self.undo(id),
             Which::All => self.undo_the_last_of(|_| true),
@@ -41,6 +43,9 @@ impl List {
                 None => vec![],
             },
         };
+        let is_gone = |id: &Id| self.get(*id).is_some_and(|entry| entry.state == State::Dropped);
+        let gone: Vec<Id> = new.into_iter().filter(is_gone).collect();
+        self.wordless.extend(gone);
         self.settles(events)
     }
 

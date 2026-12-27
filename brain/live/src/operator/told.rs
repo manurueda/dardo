@@ -178,7 +178,12 @@ fn several(parts: &[(Id, String)], have_finished: bool) -> String {
     }
 }
 
-/// What the model hears of a part that was put back, or of which not `all` could be.
+/// What the model hears of a part that nobody had begun with, and that they took back without a word.
+pub fn is_not_wanted(part: &str) -> String {
+    format!("\"{part}\" is not wanted any more.")
+}
+
+/// The same of one that was put back, or of which not `all` could be.
 pub fn is_back(part: &str, all: bool) -> String {
     let what = match all {
         true => "it back as it was.",
@@ -312,6 +317,7 @@ mod tests {
             from: from.to_vec(),
             is_named: true,
             found: vec![],
+            not_wanted: vec![],
             undoes: vec![],
         }
     }
