@@ -419,7 +419,8 @@ fn broken(made: &Made, today: &Play, on: &Play) -> Vec<(Promise, String)> {
     let (did, before) = (&on.count.stayed, &today.count.stayed);
     let is_as_today = without(before, did).is_empty() && without(did, before).is_empty();
     let [missing, more] = made.differs(on);
-    if !is_as_today && !(missing.is_empty() && more.is_empty()) {
+    let is_right = missing.is_empty() && more.is_empty();
+    if !(is_as_today || is_right) {
         broken.push((EachThingOnce, format!("{missing:?} is missing, {more:?} is too much")));
     }
     if on.count.half_told > today.count.half_told {
