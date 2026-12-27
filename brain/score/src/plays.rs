@@ -1,6 +1,7 @@
 //! Whole plays, each in a brain of its own, and how the end of one differs from that of another: for whoever asks
 //! whether an order comes to the same with `works_while_talking` as without it.
 
+use std::thread;
 use std::time::Duration;
 
 use crate::count::Count;
@@ -35,6 +36,17 @@ impl Play {
             all.push(Play::of(order, works_while_talking, wrong).await);
         }
         all
+    }
+
+    /// The same in several threads, each with a part of them.
+    pub fn all_at_once(threads: usize, orders: &[Order], works_while_talking: bool) -> Vec<Result<Play, String>> {
+        let parts = orders.chunks(orders.len().div_ceil(threads).max(1));
+        thread::scope(|scope| {
+            let parts = parts.map(|part| scope.spawn(move || Play::all_of(part, works_while_talking, None)));
+            let parts: Vec<_> = parts.collect();
+            let plays = parts.into_iter().map(|part| part.join().expect("they can be played"));
+            plays.flatten().collect()
+        })
     }
 
     async fn of(order: &Order, works_while_talking: bool, wrong: Option<Wrong>) -> Result<Play, String> {

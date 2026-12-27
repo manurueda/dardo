@@ -360,8 +360,8 @@ mod tests {
             takes: 100,
             ..Ran::of("press tab")
         });
-        let count = count([(0, says()), (900, broken_off)]);
-        assert_eq!(count.first_step, Some(1000), "all of it is done");
+        let broken_off = count([(0, says()), (900, broken_off)]);
+        assert_eq!(broken_off.first_step, Some(1000), "all of it is done");
         assert_eq!(count([(0, says()), (600, What::Quiet)]).first_step, None);
     }
 

@@ -49,19 +49,30 @@ async fn each_order_of_a_file_has_its_numbers_and_one_that_fails_says_why() {
 {"id": "a-2", "say": ["Move it there."], "does": [["drag 9 9 60 60", "DONE"]]}
 {"id": "a-3", "say": ["Is it late?"], "does": [["DONE Not yet."]]}
 "#;
+    // Whoever makes orders out of a record knows no words for the steps, only which one it is, and writes more than
+    // anybody here reads.
+    let of_a_record = json!({
+        "id": "a-4", "front": "Safari", "sentences": 2, "counted": {"words": 9},
+        "say": ["Go to the cooking page.", "And post my comment."], "ms": [1700, 1400], "pauses": [900],
+        "does": [["tab \"Cooking at home\""], ["click @\"Comment\"", "DONE"]],
+        "directs": [["NOW 1 part 1"], ["READY 2 part 2"]],
+        "steps": {"part 1": ["tab \"Cooking at home\""], "part 2": ["click @\"Comment\""]},
+        "yes": 400
+    });
     let folder = tempfile::tempdir().unwrap();
     let [orders, numbers] = ["orders.jsonl", "numbers.jsonl"].map(|name| folder.path().join(name));
-    fs::write(&orders, ORDERS).unwrap();
+    fs::write(&orders, format!("{ORDERS}{of_a_record}\n")).unwrap();
     fs::write(&numbers, "from the last time").unwrap();
+    let mut first_steps = vec![];
     for works_while_talking in [false, true] {
-        assert_eq!(plays(&orders, &numbers, works_while_talking).await, (2, 1));
+        assert_eq!(plays(&orders, &numbers, works_while_talking).await, (3, 1));
         let written = fs::read_to_string(&numbers).unwrap();
         let lines: Vec<serde_json::Value> = written
             .lines()
             .map(|line| serde_json::from_str(line).unwrap())
             .collect();
         let ids: Vec<&str> = lines.iter().map(|line| line["id"].as_str().unwrap()).collect();
-        assert_eq!(ids, ["a-1", "a-2", "a-3"]);
+        assert_eq!(ids, ["a-1", "a-2", "a-3", "a-4"]);
         assert!(lines[0]["first_step"].is_u64() && lines[0]["asked"] == 1, "{written}");
         let failed = json!({"id": "a-2", "failed": "nobody has drawn what comes of this line: drag 9 9 60 60"});
         assert_eq!(lines[1], failed);
@@ -69,7 +80,12 @@ async fn each_order_of_a_file_has_its_numbers_and_one_that_fails_says_why() {
             lines[2]["first_step"].is_null() && lines[2]["over"].is_i64(),
             "{written}"
         );
+        let is_asked = lines[3]["by"]["Director"].is_u64();
+        assert_eq!(is_asked, works_while_talking, "{written}");
+        assert_eq!(lines[3]["too_early"], 0, "{written}");
+        first_steps.push(lines[3]["first_step"].as_u64().unwrap());
     }
+    assert!(first_steps[1] < first_steps[0], "{first_steps:?}");
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]

@@ -329,26 +329,14 @@ fn wrong(draft: &Draft, today: &Play, on: &Play) -> Vec<String> {
     wrong
 }
 
-/// Several at once, in the same order as they are.
-fn plays(orders: &[Order], works_while_talking: bool) -> Vec<Result<Play, String>> {
-    let half = orders.len().div_ceil(2);
-    thread::scope(|scope| {
-        let halves = orders.chunks(half);
-        let halves = halves.map(|half| scope.spawn(move || Play::all_of(half, works_while_talking, None)));
-        let halves: Vec<_> = halves.collect();
-        let plays = halves.into_iter().map(|half| half.join().expect("they can be played"));
-        plays.flatten().collect()
-    })
-}
-
 #[test]
 fn whatever_they_say_it_ends_as_with_the_switch_off() {
     let seeds: Vec<u64> = ONLY.map_or((0..PLAYED).collect(), |only| vec![only]);
     let drafts: Vec<Draft> = seeds.iter().map(|seed| order(*seed)).collect();
     let orders: Vec<Order> = drafts.iter().map(|draft| draft.order.clone()).collect();
     let (today, on) = thread::scope(|scope| {
-        let today = scope.spawn(|| plays(&orders, false));
-        let on = plays(&orders, true);
+        let today = scope.spawn(|| Play::all_at_once(2, &orders, false));
+        let on = Play::all_at_once(2, &orders, true);
         (today.join().expect("they can be played"), on)
     });
     let mut news = String::new();

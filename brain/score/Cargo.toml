@@ -20,3 +20,6 @@ serde.workspace = true
 serde_json.workspace = true
 tempfile.workspace = true
 tokio = { workspace = true, features = ["macros", "test-util"] }
+
+[dev-dependencies]
+dardo-director = { workspace = true, features = ["testing"] }

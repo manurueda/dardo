@@ -107,7 +107,7 @@ impl Ran {
     /// As an order has it: `click @"Send"`, wherever that was, and `scroll 160 100 down`, however far.
     pub fn as_written(&self) -> String {
         let words: Vec<&str> = self.line.split(' ').collect();
-        match (words[..], &self.on) {
+        match (&words[..], &self.on) {
             (["click", ..], Some(name)) => format!("click @{}", quote(name)),
             (["scroll", x, y, "0", by], _) => {
                 let to = if by.starts_with('-') { "up" } else { "down" };

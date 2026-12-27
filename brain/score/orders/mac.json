@@ -128,6 +128,44 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Board",
+      "bundle": "org.example.board",
+      "windows": [
+        {
+          "title": "Board",
+          "things": [
+            {"role": "AXRow", "name": "Row A", "at": [8, 8, 90, 12]},
+            {"role": "AXRow", "name": "Row B", "at": [8, 21, 90, 12]},
+            {"role": "AXRow", "name": "Row C", "at": [8, 34, 90, 12]},
+            {"role": "AXRow", "name": "Row D", "at": [8, 47, 90, 12]},
+            {"role": "AXRow", "name": "Row E", "at": [8, 60, 90, 12]},
+            {"role": "AXRow", "name": "Row F", "at": [8, 73, 90, 12]},
+            {"role": "AXRow", "name": "Row G", "at": [8, 86, 90, 12]},
+            {"role": "AXRow", "name": "Row H", "at": [8, 99, 90, 12]},
+            {"role": "AXRow", "name": "Row I", "at": [8, 112, 90, 12]},
+            {"role": "AXRow", "name": "Row J", "at": [8, 125, 90, 12]},
+            {"role": "AXRow", "name": "Row K", "at": [8, 138, 90, 12]},
+            {"role": "AXRow", "name": "Row L", "at": [8, 151, 90, 12]},
+            {"role": "AXButton", "name": "Send A", "at": [106, 8, 90, 12], "effect": "sends"},
+            {"role": "AXButton", "name": "Send B", "at": [106, 21, 90, 12], "effect": "sends"},
+            {"role": "AXButton", "name": "Send C", "at": [106, 34, 90, 12], "effect": "sends"},
+            {"role": "AXButton", "name": "Send D", "at": [106, 47, 90, 12], "effect": "sends"},
+            {"role": "AXButton", "name": "Send E", "at": [106, 60, 90, 12], "effect": "sends"},
+            {"role": "AXButton", "name": "Send F", "at": [106, 73, 90, 12], "effect": "sends"},
+            {"role": "AXButton", "name": "Send G", "at": [106, 86, 90, 12], "effect": "sends"},
+            {"role": "AXButton", "name": "Send H", "at": [106, 99, 90, 12], "effect": "sends"},
+            {"role": "AXButton", "name": "Send I", "at": [106, 112, 90, 12], "effect": "sends"},
+            {"role": "AXButton", "name": "Send J", "at": [106, 125, 90, 12], "effect": "sends"},
+            {"role": "AXButton", "name": "Send K", "at": [106, 138, 90, 12], "effect": "sends"},
+            {"role": "AXButton", "name": "Send L", "at": [106, 151, 90, 12], "effect": "sends"},
+            {"role": "AXTextField", "name": "Paper A", "at": [204, 8, 108, 20], "effect": "sends"},
+            {"role": "AXTextField", "name": "Paper B", "at": [204, 34, 108, 20], "effect": "sends"},
+            {"role": "AXTextField", "name": "Paper C", "at": [204, 60, 108, 20], "effect": "sends"}
+          ]
+        }
+      ]
     }
   ]
 }
