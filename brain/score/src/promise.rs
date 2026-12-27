@@ -36,6 +36,16 @@ pub struct Found {
 }
 
 impl Found {
+    /// The same of both plays. With the switch off nobody has an excuse for an error.
+    pub fn in_both(
+        order: &str,
+        [today, on]: [Result<Play, String>; 2],
+        broken: impl FnOnce(&Play, &Play) -> Vec<(Promise, String)>,
+    ) -> Found {
+        let today = today.unwrap_or_else(|why| panic!("with the switch off: {why}"));
+        Found::of(order, &today.happened, on, |on| broken(&today, on))
+    }
+
     /// `today`: with the switch off. `broken`: what is wrong in the play with the switch on.
     pub fn of(
         order: &str,

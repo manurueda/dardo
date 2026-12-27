@@ -417,6 +417,9 @@ fn it_says_so_when_it_never_heard_how_a_sentence_began() {
         ("Open the mail. Forget the mail and the bill.", &[0, 1, 2, 3][..]),
         ("Open the mail the mail.", &[0, 2]),
         ("Open the mailbox", &[]),
+        ("Not the mail.", &[]),
+        ("Forget it.", &[]),
+        ("Forget", &[1]),
     ] {
         assert_eq!(those_in(words, &order.say), pieces, "{words}");
     }

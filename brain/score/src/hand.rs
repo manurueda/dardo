@@ -465,21 +465,29 @@ fn new_words(text: &str) -> String {
     text.lines().filter_map(behind).collect()
 }
 
-/// Which of the pieces stand in these words, in their order. One loses its full stop when another goes on with it.
+/// Which of the pieces stand in these words, in their order. "Lamp" is not there when "Lamp river" is: each begins the
+/// words or a sentence, or follows on another one, and behind it is the end or the next one. A full stop is lost when
+/// another goes on with it.
 fn those_in(mut words: &str, pieces: &[String]) -> Vec<usize> {
     let mut found = vec![];
     for (n, piece) in pieces.iter().enumerate() {
         let start = piece.trim_end_matches(ENDS);
-        let goes_on = |rest: &str| {
-            let rest = rest.trim_start();
-            pieces[n + 1..]
-                .iter()
-                .any(|next| rest.starts_with(next.trim_end_matches(ENDS)))
-        };
-        let mut places = words.match_indices(start).map(|(at, _)| &words[at + start.len()..]);
-        let after = places.find_map(|rest| {
-            rest.strip_prefix(&piece[start.len()..])
-                .or(goes_on(rest).then_some(rest))
+        let ends = &piece[start.len()..];
+        let after = words.match_indices(start).find_map(|(at, _)| {
+            let (before, rest) = (words[..at].trim_end(), &words[at + start.len()..]);
+            let begins = before.is_empty() || before.ends_with(ENDS);
+            let next = rest.trim_start();
+            let is_over = ends.is_empty() && next.is_empty();
+            let goes_on = || {
+                pieces[n + 1..]
+                    .iter()
+                    .any(|piece| next.starts_with(piece.trim_end_matches(ENDS)))
+            };
+            let rest = match rest.strip_prefix(ends).filter(|_| !ends.is_empty()) {
+                None => (is_over || goes_on()).then_some(rest),
+                rest => rest,
+            };
+            rest.filter(|_| begins)
         });
         if let Some(after) = after {
             found.push(n);

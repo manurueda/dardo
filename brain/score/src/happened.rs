@@ -121,6 +121,14 @@ impl Ran {
 }
 
 impl Happened {
+    /// The lines that the app got, each with the moment in which it began.
+    pub fn lines(&self) -> impl Iterator<Item = (u64, &Ran)> {
+        self.all.iter().filter_map(|moment| match &moment.what {
+            What::Runs(ran) => Some((moment.at, ran)),
+            _ => None,
+        })
+    }
+
     /// Who was asked that.
     fn who(&self, question: usize) -> &str {
         let asks = |moment: &Moment| matches!(moment.what, What::Asks(_));

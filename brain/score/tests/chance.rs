@@ -25,6 +25,8 @@ const NOT_YET: &[NotYet] = &[
          the words of both, so it does the other thing twice.",
     ),
 ];
+/// So many are as out of a record.
+const RECORDED: u64 = 1500;
 /// In milliseconds. They have finished after half a second, and then go on all the same.
 const PAUSES: [u64; 10] = [0, 150, 300, 450, 600, 900, 1300, 2000, 3000, 4000];
 
@@ -354,14 +356,185 @@ fn whatever_they_say_it_ends_as_with_the_switch_off() {
     };
     let orders: Vec<Order> = drafts.iter().map(|draft| draft.order.clone()).collect();
     let mut all = vec![];
-    for (draft, (today, on)) in drafts.iter().zip(Play::both(&orders)) {
-        all.push(Found::of(&draft.order.id, &today.happened, on, |on| {
-            broken(draft, &today, on)
+    for (draft, plays) in drafts.iter().zip(Play::both(&orders)) {
+        all.push(Found::in_both(&draft.order.id, plays, |today, on| {
+            broken(draft, today, on)
         }));
     }
     if ONLY.is_some() {
         println!("{}", all[0].plays);
     } else if let Some(news) = news(&all, NOT_YET) {
+        panic!("{news}");
+    }
+}
+
+/// As many words as somebody has said, and none of theirs.
+const WORDS: [&str; 8] = ["table", "chair", "lamp", "garden", "river", "stone", "bottle", "candle"];
+/// What was done, by the app in front.
+const DONE_THERE: [(&str, &[&str]); 9] = [
+    (
+        "Notes",
+        &["click @\"Boat trip\"", "type \"a quiet harbour\"", "press tab"],
+    ),
+    (
+        "Notes",
+        &[
+            "click @\"Shopping list\"",
+            "click @\"Delete note\"",
+            "click @\"Boat trip\"",
+        ],
+    ),
+    (
+        "Calendar",
+        &[
+            "open \"Messages\"",
+            "type \"a quiet harbour\"",
+            "press return",
+            "press volumeup",
+        ],
+    ),
+    (
+        "Safari",
+        &["tab \"Cooking at home\"", "scroll 160 100 down", "press cmd+w"],
+    ),
+    ("Safari", &["click @\"Soup\"", "click @\"Comment\"", "open \"Mail\""]),
+    (
+        "Terminal",
+        &[
+            "type \"a quiet harbour\"",
+            "press return",
+            "type \"a quiet river\"",
+            "press return",
+        ],
+    ),
+    (
+        "Mail",
+        &[
+            "open \"Safari\"",
+            "press volumeup",
+            "click @\"Done\"",
+            "open \"Notes\"",
+            "press tab",
+        ],
+    ),
+    (
+        "Messages",
+        &["tab \"This week\"", "click @\"Monday\"", "click @\"Tuesday\""],
+    ),
+    ("Notes", &[]),
+];
+/// Nobody takes these back.
+const FINAL: [&str; 5] = [
+    "press return",
+    "press cmd+w",
+    "click @\"Delete note\"",
+    "click @\"Comment\"",
+    "click @\"Done\"",
+];
+
+/// Somebody who has a record of what they said to Dardo takes only the form of it: how long it was, where they took a
+/// breath, and what was done because of it. Its words mean nothing, and a step has no words but its number.
+fn recorded(seed: u64) -> Order {
+    let mut chance = Chance(seed);
+    let (front, lines) = chance.one_of(&DONE_THERE);
+    let mut order = Order {
+        id: format!("record-{seed}"),
+        front: front.into(),
+        thinks: Times::Always(chance.one_of(&[900, 1800, 4000])),
+        yes: Some(400),
+        ms: Some(vec![]),
+        ..Order::default()
+    };
+    let mut piece: Vec<String> = vec![];
+    let sentences = 1 + chance.below(5);
+    for sentence in 1..=sentences {
+        let words = 1 + chance.below(9);
+        for n in 1..=words {
+            let mut word = chance.one_of(&WORDS).to_owned();
+            if n == 1 {
+                word[..1].make_ascii_uppercase();
+            }
+            if n == words {
+                word.push('.');
+            }
+            piece.push(word);
+            let is_last = n == words && sentence == sentences;
+            if is_last || chance.is_one_in(if n == words { 2 } else { 5 }) {
+                order.ms.iter_mut().for_each(|ms| ms.push(300 * piece.len() as u64));
+                order.say.push(piece.join(" "));
+                order.pauses.push(chance.one_of(&PAUSES).max(130));
+                piece.clear();
+            }
+        }
+    }
+    order.pauses.pop();
+    // The first line comes because of one of the pieces, and each other one because of the same or one behind it.
+    let last = order.say.len() - 1;
+    order.does = vec![vec![]; order.say.len()];
+    let mut at = chance.below(order.say.len());
+    for line in lines {
+        order.does[at].push((*line).to_owned());
+        at = (at + chance.below(2)).min(last);
+    }
+    let mut directs = vec![];
+    for does in &order.does {
+        let ends = does
+            .iter()
+            .position(|line| FINAL.contains(&&**line))
+            .unwrap_or(does.len());
+        // A text belongs to the Return that sends it.
+        let is_sent = does.get(ends).is_some_and(|line| line == "press return");
+        let starts = does[..ends]
+            .iter()
+            .rposition(|line| !line.starts_with("type "))
+            .map_or(0, |n| n + 1);
+        let (easy, heavy) = does.split_at(if is_sent { starts } else { ends });
+        let mut told = vec![];
+        for (verb, lines) in [("NOW", easy), ("READY", heavy)] {
+            if !lines.is_empty() {
+                let n = order.steps.len() + 1;
+                told.push(format!("{verb} {n} part {n}"));
+                order.steps.insert(format!("part {n}"), lines.to_vec());
+            }
+        }
+        // Before the first step it is not clear yet what they want, and behind the last one nothing follows.
+        if told.is_empty() && order.steps.is_empty() {
+            told.push("WAIT".into());
+        }
+        directs.push(told);
+    }
+    if order.steps.is_empty() {
+        directs[last].clear();
+    }
+    order.directs = Some(directs);
+    order.does[last].push("DONE".into());
+    order
+}
+
+/// Whoever plays their own orders at night wants to have numbers of each of them in the morning.
+#[test]
+fn what_comes_out_of_a_record_is_played_to_its_end() {
+    let orders: Vec<Order> = (0..RECORDED).map(recorded).collect();
+    let (mut all, mut halves, mut others) = (vec![], 0, vec![]);
+    for (order, plays) in orders.iter().zip(Play::both(&orders)) {
+        if let [Ok(today), Ok(on)] = &plays {
+            halves += usize::from(on.count.half_told > today.count.half_told);
+            if on.ends_otherwise(today).is_some() {
+                others.push(order.id.clone());
+            }
+        }
+        all.push(Found::in_both(&order.id, plays, |today, on| {
+            let too_early = without(&on.count.beside_their_words, &today.count.beside_their_words);
+            let is_early = (!too_early.is_empty()).then(|| (NothingTooEarly, format!("{too_early:?}")));
+            is_early.into_iter().collect()
+        }));
+    }
+    println!(
+        "half told {halves}, others at the end {}: {}",
+        others.len(),
+        others.join(" ")
+    );
+    if let Some(news) = news(&all, &[]) {
         panic!("{news}");
     }
 }

@@ -58,7 +58,7 @@ pub struct Count {
 
 impl Count {
     pub fn of(happened: &Happened) -> Count {
-        let ran = || happened.all.iter().filter_map(line);
+        let ran = || happened.lines();
         let back = put_back(happened);
         let done = || {
             let ended = ran().enumerate();
@@ -144,13 +144,6 @@ fn questions(happened: &Happened) -> impl Iterator<Item = &Question> {
         What::Asks(question) => Some(question),
         _ => None,
     })
-}
-
-fn line(moment: &Moment) -> Option<(u64, &Ran)> {
-    match &moment.what {
-        What::Runs(ran) => Some((moment.at, ran)),
-        _ => None,
-    }
 }
 
 /// It is not only to show, to say or to point at something.

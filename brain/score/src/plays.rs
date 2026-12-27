@@ -38,15 +38,14 @@ impl Play {
         all
     }
 
-    /// Each with the switch off and with it on, in four threads. With it off nobody has an excuse for an error.
-    pub fn both(orders: &[Order]) -> Vec<(Play, Result<Play, String>)> {
+    /// Each with the switch off and with it on, in four threads.
+    pub fn both(orders: &[Order]) -> Vec<[Result<Play, String>; 2]> {
         let (today, on) = thread::scope(|scope| {
             let today = scope.spawn(|| Play::in_two_threads(orders, false));
             let on = Play::in_two_threads(orders, true);
             (today.join().expect("they can be played"), on)
         });
-        let is_there = |play: Result<Play, String>| play.unwrap_or_else(|why| panic!("with the switch off: {why}"));
-        today.into_iter().map(is_there).zip(on).collect()
+        today.into_iter().zip(on).map(|(today, on)| [today, on]).collect()
     }
 
     fn in_two_threads(orders: &[Order], works_while_talking: bool) -> Vec<Result<Play, String>> {
