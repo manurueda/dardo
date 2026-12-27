@@ -394,6 +394,7 @@ async fn another_question_about_the_same_picture_is_asked() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn only_what_they_said_goes_on_by_itself() {
     let world = world();
+    answers(&world, NOT_SHOWN);
     let said = Theirs::request("what does this page say?");
     let line = "every 3600 do \"Send the report to Theo\"";
     for line in [

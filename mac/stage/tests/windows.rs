@@ -89,7 +89,7 @@ mod windows {
 
     type Test = fn(MainThreadMarker);
 
-    const TESTS: [(&str, Test); 66] = [
+    const TESTS: [(&str, Test); 67] = [
         ("each display has its own window", each_display_has_its_own_window),
         (
             "a full-screen window has no picture",
