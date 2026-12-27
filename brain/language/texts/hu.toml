@@ -1716,8 +1716,8 @@ yesterday = "{number}, tegnap"
 dated = "{number}, {date}"
 
 [news."0.5.6"]
-# en: Writing about payments is no longer a payment
-better.only_writes = "A fizetésről írni már nem fizetés"
+# en: Writing about payments in Google Docs is no longer a payment
+better.only_writes = "A fizetésről írni a Google Docsban már nem fizetés"
 # en: What repeats waits when your Claude plan is used up
 better.waits_for_plan = "Ami ismétlődik, vár, ha elfogyott a Claude-kerete"
 # en: What keeps failing stops after half an hour and tells you
