@@ -101,10 +101,10 @@ pub fn exit_error(why: &str) -> ModelError {
 
 fn not_signed_in(text: &str) -> Option<ModelError> {
     let text = text.to_lowercase();
-    SIGNED_OUT
-        .iter()
-        .any(|phrase| text.contains(phrase))
-        .then(|| ModelError::other(format!("Claude Code is not signed in. {SIGN_IN_HINT}")))
+    SIGNED_OUT.iter().any(|phrase| text.contains(phrase)).then(|| {
+        let why = format!("Claude Code is not signed in. {SIGN_IN_HINT}");
+        ModelError::new(Cause::SignedOut, why)
+    })
 }
 
 #[cfg(test)]
@@ -138,6 +138,7 @@ mod tests {
         ] {
             let what_to_do = format!("Claude Code is not signed in. {SIGN_IN_HINT}");
             assert_eq!(shown(said), [what_to_do.clone(), what_to_do], "{said}");
+            assert_eq!(exit_error(said).cause, Cause::SignedOut);
         }
     }
 

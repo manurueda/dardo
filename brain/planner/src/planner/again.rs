@@ -21,8 +21,8 @@ impl Tried {
 
 impl Planner {
     /// Whether to plan the turn again after a failed call that ran nothing:
-    /// once for a reply the server could not read, and once for a busy server
-    /// or a broken connection.
+    /// once for a reply the server could not read, and once for a busy server,
+    /// a broken connection or a login that is renewed just then.
     pub(super) async fn worth_another_try(&self, error: &ModelError, tried: &mut Tried) -> bool {
         if error.unreadable_reply() && !std::mem::replace(&mut tried.unreadable, true) {
             self.runner.story.tell(

@@ -9,6 +9,7 @@ use std::pin::pin;
 use std::rc::Rc;
 use std::time::Duration;
 
+use dardo_kernel::clock::seconds;
 use dardo_kernel::job::unless;
 use dardo_kernel::model::Cause;
 use dardo_kernel::online::Online;
@@ -422,6 +423,7 @@ impl Mind {
         let mut unseen = String::new();
         let (mut circles, mut obstacles) = (Circles::default(), Obstacles::default());
         let mut waiting = Waiting::default();
+        let mut asked_again = false;
         for step in 0..self.most_steps {
             if let Some(act) = acted.take() {
                 self.tools.note(Note::Looked(self.eyes.settled(act).await));
@@ -451,8 +453,16 @@ impl Mind {
                     continue;
                 }
                 Err(Halt::Failed(problem)) => {
+                    let wrote_nothing = self.reply.get_mut().written.is_empty();
                     self.close("not run: the reply broke off");
-                    return Err(problem);
+                    // Another Claude Code may be renewing their login. Once.
+                    let may_pass = problem.cause == Cause::SignedOut && wrote_nothing;
+                    let wait = problem.blip_delay().filter(|_| may_pass);
+                    let Some(wait) = wait.filter(|_| !replace(&mut asked_again, true)) else {
+                        return Err(problem);
+                    };
+                    sleep(seconds(wait)).await;
+                    continue;
                 }
             }
             if self.reply.get_mut().is_cut_off {

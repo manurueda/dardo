@@ -20,6 +20,7 @@ use std::time::Duration;
 
 use dardo_kernel::config::{Env, is_same_name};
 use tokio::process::Command;
+use tokio::time::timeout;
 
 use self::system::{can_run, only_ours};
 #[cfg(unix)]
@@ -43,6 +44,9 @@ const KEPT: [&str; 12] = [
     "no_proxy",
     "all_proxy",
 ];
+
+/// How long a command may take that goes on without whoever asked.
+const HANGS_AFTER: Duration = Duration::from_secs(60);
 
 /// Where programs are looked for.
 #[derive(Debug, Clone)]
@@ -168,18 +172,38 @@ impl Program {
     /// time; then what it started is stopped too, but for Windows, where only the
     /// program itself is.
     pub async fn run(&self, args: &[&str], limit: Duration) -> io::Result<Output> {
+        let mut child = self.with_pipes(args).spawn()?;
+        // Nobody writes to it. Its end would be an answer to whoever asks.
+        let _input = child.stdin.take();
+        let mut group = Group(child.id());
+        let output = timeout(limit, child.wait_with_output()).await?;
+        group.0 = None;
+        output
+    }
+
+    /// The same for a command that nobody may stop at its work: whoever asks waits for
+    /// `limit`, and then it goes on without them, as when they stop waiting before. What it
+    /// prints has to fit in a pipe.
+    pub async fn run_to_its_end(&self, args: &[&str], limit: Duration) -> io::Result<Output> {
+        let mut child = self.with_pipes(args).kill_on_drop(false).spawn()?;
+        let ends = tokio::spawn(async move {
+            let _input = child.stdin.take();
+            if timeout(HANGS_AFTER, child.wait()).await.is_err() {
+                drop(Group(child.id()));
+                child.start_kill()?;
+            }
+            child.wait_with_output().await
+        });
+        timeout(limit, ends).await??
+    }
+
+    fn with_pipes(&self, args: &[&str]) -> Command {
         let mut command = self.command();
         command.args(args).stdout(Stdio::piped()).stderr(Stdio::piped());
         command.stdin(Stdio::piped());
         #[cfg(unix)]
         command.process_group(0);
-        let mut child = command.spawn()?;
-        // Nobody writes to it. Its end would be an answer to whoever asks.
-        let _input = child.stdin.take();
-        let mut group = Group(child.id());
-        let output = tokio::time::timeout(limit, child.wait_with_output()).await?;
-        group.0 = None;
-        output
+        command
     }
 }
 
@@ -199,7 +223,7 @@ impl Drop for Group {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
-    use crate::testing::{env, script};
+    use crate::testing::{env, script, until};
     use futures_util::FutureExt;
     use std::fs::{Permissions, create_dir_all, set_permissions};
     use std::os::unix::fs::{PermissionsExt, symlink};
@@ -339,33 +363,40 @@ mod tests {
 
     #[tokio::test(start_paused = true)]
     async fn a_command_that_hangs_is_stopped_with_what_it_started() {
-        let home = home();
-        let pid = home.path().join("pid");
-        script(
-            &home.path().join("bin"),
-            "tool",
-            &format!("sleep 60 & echo $! > {}.new; mv {0}.new {0}; wait", pid.display()),
-        );
-        let tool = Programs::only(&env(&[]), vec![home.path().join("bin")])
-            .find("tool", None)
-            .unwrap();
-        let run = tool.run(&[], Duration::from_secs(5));
-        tokio::pin!(run);
-        // The paused clock runs out as soon as the program only waits, so let
-        // it get to its child first.
-        while !pid.exists() {
-            assert!((&mut run).now_or_never().is_none());
-            std::thread::sleep(Duration::from_millis(2));
-        }
-        assert_eq!(run.await.unwrap_err().kind(), io::ErrorKind::TimedOut);
-        let child = std::fs::read_to_string(pid).unwrap().trim().parse().unwrap();
-        let child = rustix::process::Pid::from_raw(child).unwrap();
-        for _ in 0..500 {
-            if rustix::process::test_kill_process(child).is_err() {
-                return;
+        for goes_on in [false, true] {
+            let home = home();
+            let pid = home.path().join("pid");
+            script(
+                &home.path().join("bin"),
+                "tool",
+                &format!("sleep 60 & echo $! > {}.new; mv {0}.new {0}; wait", pid.display()),
+            );
+            let tool = Programs::only(&env(&[]), vec![home.path().join("bin")])
+                .find("tool", None)
+                .unwrap();
+            let limit = Duration::from_secs(5);
+            let run = async {
+                match goes_on {
+                    true => tool.run_to_its_end(&[], limit).await,
+                    false => tool.run(&[], limit).await,
+                }
+            };
+            tokio::pin!(run);
+            // The paused clock runs out as soon as the program only waits, so let
+            // it get to its child first.
+            while !pid.exists() {
+                assert!((&mut run).now_or_never().is_none());
+                std::thread::sleep(Duration::from_millis(2));
             }
-            std::thread::sleep(Duration::from_millis(10));
+            assert_eq!(run.await.unwrap_err().kind(), io::ErrorKind::TimedOut);
+            let child = std::fs::read_to_string(pid).unwrap().trim().parse().unwrap();
+            let child = rustix::process::Pid::from_raw(child).unwrap();
+            let is_gone = || rustix::process::test_kill_process(child).is_err();
+            if goes_on {
+                assert!(!is_gone(), "whoever asked waits no longer, and it goes on");
+                tokio::time::sleep(HANGS_AFTER).await;
+            }
+            until("it is gone, with its own child", is_gone).await;
         }
-        panic!("the command's own child still runs");
     }
 }
