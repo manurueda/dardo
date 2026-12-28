@@ -138,25 +138,28 @@ fn a_new_line_is_what_it_is_in_that_field_of_a_page() {
 /// Every letter would be a shortcut of the page there, and the blank press the button.
 #[test]
 fn a_page_without_a_field_for_it_gets_no_letter() {
-    let editable = FakeElement::new("AXWebArea");
-    let itself = Attribute::Element(FakeElement::new("AXWebArea"));
-    for (element, takes_it) in [
-        (FakeElement::new("AXButton").titled("Send"), false),
-        (FakeElement::new("AXGroup"), false),
-        (FakeElement::new("AXPopUpButton"), true),
-        (editable.with("AXEditableAncestor", itself), true),
+    let said = "Yes, send it";
+    for (role, is_written_in, answer) in [
+        ("AXButton", false, Err("not_in_background")),
+        ("AXGroup", false, Err("not_in_background")),
+        ("AXPopUpButton", false, Ok(letters(said))),
+        // Some pages are written in as a whole.
+        ("AXWebArea", true, Ok(letters(said))),
+        ("AXWebArea", false, Err("not_in_background")),
     ] {
         let mut world = world();
-        let role = element.facts().unwrap().role;
+        let mut element = FakeElement::new(role).titled("Send");
+        if is_written_in {
+            let itself = Attribute::Element(FakeElement::new(role));
+            element = element.with("AXEditableAncestor", itself);
+        }
         world.show_in_page(element);
-        let done = world.act(text("Yes, send it"), &only_notes(Mode::Background));
-        assert_eq!(
-            done.map(drop),
-            if takes_it { Ok(()) } else { Err("not_in_background") },
-            "{role}"
-        );
-        let typed = if takes_it { letters("Yes, send it") } else { vec![] };
-        assert_eq!(world.typed(), typed, "{role}");
+        let done = world.act(text(said), &only_notes(Mode::Background));
+        let typed = world.typed();
+        match answer {
+            Ok(wanted) => assert_eq!((done.map(drop), typed), (Ok(()), wanted), "{role}"),
+            Err(why) => assert_eq!((done.map(drop), typed), (Err(why), vec![]), "{role}"),
+        }
     }
 }
 
