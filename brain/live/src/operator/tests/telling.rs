@@ -201,7 +201,7 @@ async fn that_there_is_no_internet_waits_until_they_have_finished() {
 
 #[tokio::test(start_paused = true)]
 async fn that_the_model_takes_long_waits_until_they_have_finished() {
-    let slow = says("I heard you. Claude is slow.");
+    let slow = says("I heard you. fake is slow.");
     for (takes, told) in [(30, vec![slow]), (10, vec![])] {
         let mut stage = Stage::new([after(Duration::from_secs(takes), "press cmd+1\nDONE")]);
         let (keeper, world) = (stage.keeper.clone(), stage.world.clone());
