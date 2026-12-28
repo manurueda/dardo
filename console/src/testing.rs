@@ -6,6 +6,7 @@ use std::f64::consts::TAU;
 use std::fs::{self, File};
 use std::future::ready;
 use std::io;
+use std::iter::successors;
 use std::mem;
 use std::path::{Path, PathBuf};
 use std::pin::Pin;
@@ -187,9 +188,25 @@ impl Room {
 
     /// Somebody says that, for about a second, and then nothing for two.
     pub fn says(&self, words: &str) {
-        self.inside().said.push_back(words.into());
         let tone = |i: usize| (6_000.0 * (TAU * 200.0 * i as f64 / 24_000.0).sin()) as i16;
-        for samples in [(0..960 * 25).map(tone).collect::<Vec<i16>>(), vec![1; 960 * 50]] {
+        self.is_written_down((0..960 * 25).map(tone).collect(), words);
+    }
+
+    /// Something rustles for as long, as loud as that. Nobody says anything, and the speech model
+    /// writes down these words all the same.
+    pub fn rustles(&self, words: &str) {
+        let next = |last: &u32| Some(last.wrapping_mul(1_664_525).wrapping_add(1_013_904_223));
+        let hiss = successors(Some(3), next).map(|it: u32| (it >> 18) as i16 - 8_192);
+        self.is_written_down(hiss.take(960 * 25).collect(), words);
+    }
+
+    /// If anybody hears it.
+    fn is_written_down(&self, sound: Vec<i16>, words: &str) {
+        if !self.is_open() {
+            return;
+        }
+        self.inside().said.push_back(words.into());
+        for samples in [sound, vec![1; 960 * 50]] {
             for samples in samples.chunks(960) {
                 let samples = samples.into();
                 self.gives(Heard::Sound { samples, level: 0.5 });

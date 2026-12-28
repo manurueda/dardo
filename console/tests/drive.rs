@@ -314,6 +314,81 @@ fn after_a_spoken_yes_the_click_goes_where_they_work() {
     assert_eq!(clicked(), [7]);
 }
 
+/// They ask for a mail that is not to go out, and the model writes this line. What comes of it when
+/// they do this for each line that they read from then on: how often the mouse was pressed, and
+/// what they have read.
+fn asked_about(
+    line: &str,
+    mut answers: impl FnMut(&Room, &str) -> Option<&'static str> + 'static,
+) -> (usize, Vec<String>) {
+    let told = talks(
+        "",
+        &[&format!("{line}\nDONE"), "DONE Left."],
+        move |room, line| match line {
+            LISTENS => {
+                room.says("Write to Ana, but do not send it yet.");
+                None
+            }
+            "Done" | "Left." => Some("exit"),
+            line => answers(room, line),
+        },
+    );
+    (clicked().len(), told[2..].to_vec())
+}
+
+/// A chair, or a key of the keyboard, is written down as "Yes." now and then. The question stays,
+/// and whoever does say it is heard.
+#[test]
+fn a_yes_that_nobody_said_lets_nothing_go() {
+    for (line, question, yes) in [
+        (SEND, "Send it? ", "Yes."),
+        (SEND, "Send it? ", "Yes to all."),
+        (DELETE, "Delete it in 5 s", "Yes."),
+        (PAY, "Make the payment? ", "Yes, pay."),
+    ] {
+        let (clicks, told) = asked_about(line, move |room, line| {
+            if line.starts_with(question) {
+                room.rustles(yes);
+                room.says("No.");
+            }
+            None
+        });
+        assert_eq!(clicks, 0, "{line} {yes}: {told:?}");
+        assert!(!told.contains(&format!("\n> {yes}")), "{told:?}");
+        let (clicks, told) = asked_about(line, move |room, line| {
+            if line.starts_with(question) {
+                room.says(yes);
+            }
+            None
+        });
+        assert_eq!(clicks, 1, "{line} {yes}: {told:?}");
+    }
+}
+
+#[test]
+fn a_yes_that_is_said_while_it_is_muted_is_none() {
+    let mut nth = 0;
+    let (clicks, told) = asked_about(SEND, move |room, line| match line {
+        "Send it? yes or no:" => {
+            nth += 1;
+            (nth == 1).then_some("mute")
+        }
+        "Listening." => {
+            room.says("No.");
+            None
+        }
+        _ if line.starts_with("Muted.") => {
+            room.says("Yes.");
+            Some("unmute")
+        }
+        _ => None,
+    });
+    assert_eq!(
+        (clicks, &told[1..]),
+        (0, &["Listening.", "\n> No.", "Left."].map(String::from)[..])
+    );
+}
+
 /// As with a key of a service. They typed for the keys.
 #[test]
 fn where_nobody_holds_a_conversation_they_say_what_they_would_type() {
