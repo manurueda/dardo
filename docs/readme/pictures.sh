@@ -13,7 +13,7 @@ draw() {
   to=../../assets/readme/$1 look=$2 own=$work/$2
   mkdir -p "$to" "$own"
   "$chrome" --headless --disable-gpu --hide-scrollbars --allow-file-access-from-files --default-background-color=00000000 \
-    --force-device-scale-factor=1.75 --window-size=960,12000 --virtual-time-budget=2500 \
+    --force-device-scale-factor=1.75 --window-size=960,12600 --virtual-time-budget=2500 \
     --user-data-dir="$own/chrome" --enable-logging=stderr --screenshot="$own/all.png" \
     "file://$PWD/pictures/page.html?look=$look&language=$1" > "$own/said" 2>&1
   # An error of the page is there, too: a text that is missing, a place that is not in the picture.

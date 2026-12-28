@@ -9,21 +9,15 @@
 
 <p align="center">{{top.subtitle}}</p>
 
-<p align="center">
-  <a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip">{{picture mac 310}}</a>
-  <a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Windows.zip">{{picture windows 155}}</a>
-  <a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Linux.tar.gz">{{picture linux 155}}</a>
-</p>
+<p align="center"><a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip">{{picture mac 33.3% macphone}}</a><a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Windows.zip">{{picture windows 33.3% windowsphone}}</a><a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Linux.tar.gz">{{picture linux 33.3% linuxphone}}</a></p>
 
 <a id="let-claude-install-it"></a>
 
-<p align="center"><a href="{root}docs/install.md">{{picture claude 629 claudephone}}</a></p>
+<p align="center"><a href="{root}docs/install.md">{{picture ais 100% aisphone}}</a></p>
 
 ```text
 Install Dardo. Follow https://raw.githubusercontent.com/manurueda/dardo/main/docs/install.md
 ```
-
-<p align="center"><sub>{{top.preview}}</sub></p>
 
 https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
@@ -274,7 +268,7 @@ stt = "parakeet:ultra"
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="{root}assets/stars-dark.svg">
-    <img src="{root}assets/stars-light.svg" alt="{{stars.shows}}" width="830">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/manurueda/dardo/stars/stars-dark.svg">
+    <img src="https://raw.githubusercontent.com/manurueda/dardo/stars/stars-light.svg" alt="{{stars.shows}}" width="830">
   </picture>
 </p>

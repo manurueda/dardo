@@ -9,21 +9,15 @@
 
 <p align="center">O Dardo é um agente para o seu computador, e você o controla falando.</p>
 
-<p align="center">
-  <a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/pt/mac-dark.webp"><img src="../../assets/readme/pt/mac-light.webp" alt="Baixar para Mac" width="310"></picture></a>
-  <a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Windows.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/pt/windows-dark.webp"><img src="../../assets/readme/pt/windows-light.webp" alt="Baixar para Windows, uma primeira prévia" width="155"></picture></a>
-  <a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Linux.tar.gz"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/pt/linux-dark.webp"><img src="../../assets/readme/pt/linux-light.webp" alt="Baixar para Linux, uma primeira prévia" width="155"></picture></a>
-</p>
+<p align="center"><a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/pt/macphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/pt/macphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/pt/mac-dark.webp"><img src="../../assets/readme/pt/mac-light.webp" alt="Baixar para Mac" width="33.3%"></picture></a><a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Windows.zip"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/pt/windowsphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/pt/windowsphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/pt/windows-dark.webp"><img src="../../assets/readme/pt/windows-light.webp" alt="Baixar para Windows, uma primeira prévia" width="33.3%"></picture></a><a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Linux.tar.gz"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/pt/linuxphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/pt/linuxphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/pt/linux-dark.webp"><img src="../../assets/readme/pt/linux-light.webp" alt="Baixar para Linux, uma primeira prévia" width="33.3%"></picture></a></p>
 
 <a id="let-claude-install-it"></a>
 
-<p align="center"><a href="../../docs/install.md"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/pt/claudephone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/pt/claudephone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/pt/claude-dark.webp"><img src="../../assets/readme/pt/claude-light.webp" alt="Deixe o Claude instalar. Cole esta linha no Claude Code" width="629"></picture></a></p>
+<p align="center"><a href="../../docs/install.md"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/pt/aisphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/pt/aisphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/pt/ais-dark.webp"><img src="../../assets/readme/pt/ais-light.webp" alt="Ou deixe sua IA instalar: Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source). Cole esta linha na que você usa" width="100%"></picture></a></p>
 
 ```text
 Install Dardo. Follow https://raw.githubusercontent.com/manurueda/dardo/main/docs/install.md
 ```
-
-<p align="center"><sub>No Windows e no Linux é uma primeira prévia: você digita, e ele ainda não tem voz. <a href="../../docs/preview.md">Como abrir</a> (em inglês)</sub></p>
 
 https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
@@ -376,6 +370,7 @@ Se algo não funciona, uma [issue](https://github.com/manurueda/dardo/issues) é
 - [Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent), de aievolutionpl (MIT), pelas teclas do Windows.
 - Cohere (Apache 2.0), NVIDIA e Moondream (CC BY 4.0) pelos modelos de voz, e melser, istupakov e Olicorne por transformá-los em arquivos ONNX.
 - [Geist](https://github.com/vercel/geist-font), da Vercel e do basement.studio (SIL Open Font License 1.1), pelas letras.
+- Os nomes e logos das IAs são dos seus donos. Mostram onde a linha de instalação funciona; nenhuma dessas empresas está por trás do Dardo.
 
 [MIT](../../LICENSE), como o original.
 
@@ -387,7 +382,7 @@ Em 22 de dezembro ninguém tinha ouvido falar do Dardo. Esta linha é o que veio
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/stars-dark.svg">
-    <img src="../../assets/stars-light.svg" alt="As estrelas do Dardo no GitHub, hora a hora: nenhuma em 2026-12-22, e 192 em 2026-12-27" width="830">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/manurueda/dardo/stars/stars-dark.svg">
+    <img src="https://raw.githubusercontent.com/manurueda/dardo/stars/stars-light.svg" alt="As estrelas do Dardo no GitHub, hora a hora desde a primeira" width="830">
   </picture>
 </p>

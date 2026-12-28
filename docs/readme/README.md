@@ -7,7 +7,7 @@
 | Every word, also those inside the pictures | `texts/en.md`, `texts/es.md` and so on: one file for each language |
 | What stands where on the page | `page.md`, for all languages |
 | How the pictures look | `pictures/`, for all languages |
-| How many stars there are, and since when | `stars.txt`, which `stars.sh` brings up to date |
+| The chart of the stars | The branch `stars`, where GitHub draws it again every hour |
 
 ## Change a text
 
@@ -29,10 +29,12 @@ then `cwebp -q 92 FOLDER/say-en-dark.png -o docs/readme/pictures/window/en-dark.
 It has the card that asks before a payment, too, in every language: `cargo run -p dardo-stage --features testing --example payments -- FOLDER
 readme`, then `cwebp -q 90 FOLDER/pay-en-dark.png -o docs/readme/pictures/window/pay-en-dark.webp`, and so on.
 
-## Bring the stars up to date
+## The chart of the stars
 
-`docs/readme/stars.sh`. It asks GitHub, through `gh`, when each star came, and writes `stars.txt`: an hour and how many, nothing of who gave them.
-Then it draws `assets/stars-dark.svg` and `assets/stars-light.svg`, and writes the pages. When GitHub does not answer within half a minute, all stays as it is.
+Nobody has to do anything. [`stars.yml`](../../.github/workflows/stars.yml) runs on GitHub every hour. When a star came, `stars.sh` draws the chart again,
+light and dark, and it goes to the branch `stars`, from where all pages take it. In `stars.txt` beside it is an hour and how many, nothing of who gave them.
+
+To see how a change of `src/stars.rs` looks: `docs/readme/stars.sh target/stars`.
 
 ## What stands where
 
@@ -62,6 +64,10 @@ The page is long enough. Whatever comes in new, something else goes, or it stand
 - The film at the top is not in the repository: a page plays only what was uploaded to GitHub. Drop a new one into a new issue, which need not be sent, and put the address that it gets in `page.md`, on a line of its own.
 - The pictures make room for long words by themselves. Look at them all the same.
 - Dardo's own letters are Latin. For all others the system has some: `--letters` in `pictures/kit.css` says which, and `--close` how close they stand.
+- `ais.names` are the AIs over the line to paste: each name, and in brackets the program that takes the line. It has to be one that opens an
+  address and runs commands on the computer. `pictures/ais/` has their signs, unchanged: that of Gemini is from gemini.google.com, that of
+  Grok from grok.com, and the others are as [Simple Icons](https://simpleicons.org) and [logggos](https://www.logggos.club) keep them. When an
+  owner wants theirs gone, it goes.
 - What one says to Dardo on the page has to work: “Open Notes” without Claude, and the words for no, stop and paying as `brain/text/src/answers.rs` has them.
 - What stands in Dardo's own windows has the words that they have on a Mac in that language: `brain/language/texts` has them. A page has them from there, word for word: **Allow**, **Quit**, **Open at login**.
 - A number comes from [BENCHMARKS.md](../../BENCHMARKS.md), or from the page that `compare.sources` names. Change both together.

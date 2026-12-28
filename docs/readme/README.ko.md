@@ -9,21 +9,15 @@
 
 <p align="center">Dardo는 말로 시키는 컴퓨터 에이전트예요.</p>
 
-<p align="center">
-  <a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/mac-dark.webp"><img src="../../assets/readme/ko/mac-light.webp" alt="Mac용 다운로드" width="310"></picture></a>
-  <a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Windows.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/windows-dark.webp"><img src="../../assets/readme/ko/windows-light.webp" alt="Windows용 다운로드, 첫 시험판" width="155"></picture></a>
-  <a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Linux.tar.gz"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/linux-dark.webp"><img src="../../assets/readme/ko/linux-light.webp" alt="Linux용 다운로드, 첫 시험판" width="155"></picture></a>
-</p>
+<p align="center"><a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/ko/macphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/ko/macphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/mac-dark.webp"><img src="../../assets/readme/ko/mac-light.webp" alt="Mac용 다운로드" width="33.3%"></picture></a><a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Windows.zip"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/ko/windowsphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/ko/windowsphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/windows-dark.webp"><img src="../../assets/readme/ko/windows-light.webp" alt="Windows용 다운로드, 첫 시험판" width="33.3%"></picture></a><a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Linux.tar.gz"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/ko/linuxphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/ko/linuxphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/linux-dark.webp"><img src="../../assets/readme/ko/linux-light.webp" alt="Linux용 다운로드, 첫 시험판" width="33.3%"></picture></a></p>
 
 <a id="let-claude-install-it"></a>
 
-<p align="center"><a href="../../docs/install.md"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/ko/claudephone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/ko/claudephone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/claude-dark.webp"><img src="../../assets/readme/ko/claude-light.webp" alt="Claude에게 설치 맡기기. 이 한 줄을 Claude Code에 붙여넣으세요" width="629"></picture></a></p>
+<p align="center"><a href="../../docs/install.md"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/ko/aisphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/ko/aisphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/ais-dark.webp"><img src="../../assets/readme/ko/ais-light.webp" alt="AI에게 설치 맡기기: Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source). 쓰고 있는 AI에 이 한 줄을 붙여넣으세요" width="100%"></picture></a></p>
 
 ```text
 Install Dardo. Follow https://raw.githubusercontent.com/manurueda/dardo/main/docs/install.md
 ```
-
-<p align="center"><sub>Windows와 Linux는 첫 시험판이에요. 글로 시키고, 목소리는 아직 없어요. <a href="../../docs/preview.md">시작하는 방법</a>(영어)</sub></p>
 
 https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
@@ -376,6 +370,7 @@ Dardo가 좋은 일을 했나요, 아니면 바보 같은 짓을 했나요? 둘 
 - aievolutionpl 님의 [Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent)(MIT). Windows의 키는 여기서 왔어요.
 - 음성 모델을 만든 Cohere(Apache 2.0), NVIDIA와 Moondream(CC BY 4.0). 그걸 ONNX 파일로 만들어 주신 melser 님, istupakov 님, Olicorne 님.
 - Vercel과 basement.studio의 [Geist](https://github.com/vercel/geist-font)(SIL Open Font License 1.1). 글자 모양을 빌렸어요.
+- AI의 이름과 로고는 각 소유자의 것이에요. 설치 한 줄을 쓸 수 있는 곳을 보여 줄 뿐, 이 회사들은 Dardo와 관련이 없어요.
 
 원본인 Freefall과 같은 [MIT](../../LICENSE) 라이선스예요.
 
@@ -387,7 +382,7 @@ Dardo가 좋은 일을 했나요, 아니면 바보 같은 짓을 했나요? 둘 
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/stars-dark.svg">
-    <img src="../../assets/stars-light.svg" alt="GitHub에서 Dardo가 받은 스타 수, 한 시간 단위: 2026-12-22에는 0개, 2026-12-27에는 192개" width="830">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/manurueda/dardo/stars/stars-dark.svg">
+    <img src="https://raw.githubusercontent.com/manurueda/dardo/stars/stars-light.svg" alt="GitHub에서 Dardo가 받은 스타 수, 첫 스타부터 한 시간 단위" width="830">
   </picture>
 </p>

@@ -1,8 +1,8 @@
 //! The chart at the end of the page: the stars of Dardo on GitHub since the first
-//! one. In `docs/readme/stars.txt` each line is an hour, by the clock of the world,
-//! and how many stars came in it. `docs/readme/stars.sh` asks GitHub for them. The
-//! chart has numbers and days only, so that one is enough for all languages, and it
-//! is an SVG: small, and the same to the last byte when nothing is new.
+//! one. In `stars.txt` each line is an hour, by the clock of the world, and how many
+//! stars came in it. `docs/readme/stars.sh` asks GitHub for them. The chart has
+//! numbers and days only, so that one is enough for all languages, and it is an SVG:
+//! small, and the same to the last byte when nothing is new.
 
 use std::fmt::Write;
 
@@ -82,14 +82,8 @@ impl Stars {
         Ok(Stars(hours))
     }
 
-    pub fn all(&self) -> u32 {
+    fn all(&self) -> u32 {
         self.0.iter().map(|(_, many)| many).sum()
-    }
-
-    /// The day of the last one, such as 2026-12-27.
-    pub fn until(&self) -> String {
-        let (year, month, day) = date(self.end().div_euclid(24));
-        format!("{year}-{month:02}-{day:02}")
     }
 
     /// It begins with the day of the first star.
@@ -178,7 +172,7 @@ impl Stars {
             .collect();
         format!(
             r##"<svg xmlns="http://www.w3.org/2000/svg" width="{WIDE}" height="{HIGH}" viewBox="0 0 {WIDE} {HIGH}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
-<!-- Made by `cargo run -p dardo-readme` from docs/readme/stars.txt. -->
+<!-- Made by docs/readme/stars.sh from stars.txt, which is beside it. -->
 <defs>{lights}<linearGradient id="line" x1="{LEFT}" y1="0" x2="{END}" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#37b6f6"/><stop offset=".5" stop-color="#3f7bff"/><stop offset="1" stop-color="#7c54ff"/></linearGradient><linearGradient id="under" x1="0" y1="{TOP}" x2="0" y2="{BOTTOM}" gradientUnits="userSpaceOnUse"><stop stop-color="#5a6bff" stop-opacity=".30"/><stop offset="1" stop-color="#5a6bff" stop-opacity=".03"/></linearGradient><linearGradient id="arrow" x1="2.8" y1="2.8" x2="23.8" y2="23.8" gradientUnits="userSpaceOnUse">{colours}</linearGradient><radialGradient id="glow"><stop stop-color="#58d3ff" stop-opacity=".55"/><stop offset=".5" stop-color="#3f7bff" stop-opacity=".16"/><stop offset="1" stop-color="#3f7bff" stop-opacity="0"/></radialGradient><filter id="soft" x="-50%" y="-100%" width="200%" height="400%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="{shadow}"/></filter><clipPath id="round"><rect width="{WIDE}" height="{HIGH}" rx="31"/></clipPath></defs>
 <g clip-path="url(#round)"><rect width="{WIDE}" height="{HIGH}" fill="{ground}"/><rect width="{WIDE}" height="{HIGH}" fill="url(#l0)"/><rect width="{WIDE}" height="{HIGH}" fill="url(#l1)"/><rect width="{WIDE}" height="{HIGH}" fill="url(#l2)"/><rect width="{WIDE}" height="{HIGH}" fill="url(#l3)"/></g>
 <rect x="36" y="30" width="758" height="290" rx="28" fill="{glass}" stroke="{rim}" stroke-width="1.5" filter="url(#soft)"/>
@@ -237,7 +231,7 @@ mod tests {
     #[test]
     fn a_line_is_an_hour_and_its_stars() {
         let stars = Stars::read("2026-12-23T19 15\n2026-12-23T20 26\n2026-12-27T05 1\n").unwrap();
-        assert_eq!((stars.all(), stars.until().as_str()), (42, "2026-12-27"));
+        assert_eq!((stars.all(), date(stars.end().div_euclid(24))), (42, (2026, 12, 27)));
         assert_eq!(stars.after(stars.0[1].0), 41);
         for wrong in [
             "",

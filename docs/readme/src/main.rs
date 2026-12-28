@@ -1,8 +1,9 @@
 //! Puts the README together: one page, and a file of texts for each language.
 //!
-//! `cargo run -p dardo-readme` writes `README.md`, `README.LANGUAGE.md` beside
-//! the texts, and the chart of the stars. `cargo run -p dardo-readme -- words es`
-//! says the words of one language as the pictures read them.
+//! `cargo run -p dardo-readme` writes `README.md`, and `README.LANGUAGE.md` beside
+//! the texts. `cargo run -p dardo-readme -- words es` says the words of one language
+//! as the pictures read them, and `cargo run -p dardo-readme -- stars FOLDER` draws
+//! the chart of the stars that `FOLDER/stars.txt` has, beside it.
 
 mod page;
 mod stars;
@@ -36,9 +37,8 @@ fn read(language: &str) -> Result<Texts, String> {
 }
 
 /// Every page as it has to be, with its place.
-fn pages(stars: &Stars) -> Result<Vec<(String, String)>, String> {
+fn pages() -> Result<Vec<(String, String)>, String> {
     let template = include_str!("../page.md");
-    let (many, day) = (stars.all().to_string(), stars.until());
     let languages: Vec<(&str, Texts)> = LANGUAGES
         .iter()
         .map(|language| Ok((*language, read(language)?)))
@@ -47,29 +47,24 @@ fn pages(stars: &Stars) -> Result<Vec<(String, String)>, String> {
         .iter()
         .map(|(language, texts)| {
             let page = page::fill(template, language, texts, &languages);
-            let page = page.map_err(|why| format!("{language}: {why}"))?;
-            Ok((place(language), page.replace("{stars}", &many).replace("{day}", &day)))
+            Ok((place(language), page.map_err(|why| format!("{language}: {why}"))?))
         })
         .collect()
 }
 
-fn stars() -> Result<Stars, String> {
-    let file = root().join("docs/readme/stars.txt");
+/// The chart in both looks, from the hours in the same folder.
+fn stars(folder: &Path) -> Result<(), String> {
+    let file = folder.join("stars.txt");
     let written = fs::read_to_string(&file).map_err(|why| format!("{}: {why}", file.display()))?;
-    Stars::read(&written)
-}
-
-/// Every file as it has to be, with its place: the pages, and the chart in both looks.
-fn files() -> Result<Vec<(String, String)>, String> {
-    let stars = stars()?;
-    let mut files = pages(&stars)?;
-    files.push(("assets/stars-light.svg".into(), stars.draw(false)));
-    files.push(("assets/stars-dark.svg".into(), stars.draw(true)));
-    Ok(files)
+    let stars = Stars::read(&written)?;
+    for (name, dark) in [("stars-light.svg", false), ("stars-dark.svg", true)] {
+        fs::write(folder.join(name), stars.draw(dark)).map_err(|why| format!("{name}: {why}"))?;
+    }
+    Ok(())
 }
 
 fn write() -> Result<(), String> {
-    for (place, page) in files()? {
+    for (place, page) in pages()? {
         fs::write(root().join(&place), page).map_err(|why: io::Error| format!("{place}: {why}"))?;
     }
     Ok(())
@@ -83,7 +78,8 @@ fn main() -> Result<(), String> {
             println!("window.TEXT = {};", read(language)?.as_json());
             Ok(())
         }
-        _ => Err("say nothing, or: words LANGUAGE".into()),
+        ["stars", folder] => stars(Path::new(folder)),
+        _ => Err("say nothing, or: words LANGUAGE, or: stars FOLDER".into()),
     }
 }
 
@@ -92,8 +88,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_files_are_as_the_texts_and_the_stars_say() {
-        for (place, page) in files().unwrap() {
+    fn the_pages_are_as_the_texts_say() {
+        for (place, page) in pages().unwrap() {
             let written = fs::read_to_string(root().join(&place)).unwrap_or_default();
             assert!(written == page, "{place} is old: cargo run -p dardo-readme");
         }
@@ -101,9 +97,9 @@ mod tests {
 
     #[test]
     fn every_picture_is_there() {
-        for (place, page) in pages(&stars().unwrap()).unwrap() {
+        for (place, page) in pages().unwrap() {
             let beside = root().join(&place);
-            // GitHub keeps the film at the top: its address is no file of ours.
+            // GitHub keeps the film at the top, and the chart is on a branch of its own: neither is a file here.
             let named = page.split(['"', '\n']).filter(|part| part.contains("assets/"));
             for name in named.filter(|name| !name.starts_with("https://")) {
                 let file = beside.with_file_name(name);

@@ -12,13 +12,19 @@ Skydive를 대신할 무료 앱,<br>전부 오픈 소스, Rust로 만들었어�
 Dardo는 말로 시키는 컴퓨터 에이전트예요.
 
 ## mac.title
-Mac용 다운로드
+Mac
 
 ## mac.needs
-macOS 14 이상, Apple Silicon
+macOS 14+, Apple Silicon
+
+## mac.shows
+Mac용 다운로드
 
 ## windows.title
 Windows
+
+## top.first
+시험판: 글로 입력
 
 ## windows.shows
 Windows용 다운로드, 첫 시험판
@@ -29,20 +35,17 @@ Linux
 ## linux.shows
 Linux용 다운로드, 첫 시험판
 
-## top.first
-첫 시험판
+## ais.names
+Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source)
 
-## claude.title
-Claude에게 설치 맡기기
+## ais.title
+AI에게 설치 맡기기
 
-## claude.under
-이 한 줄을 Claude Code에 붙여넣으세요
+## ais.under
+쓰고 있는 AI에 이 한 줄을 붙여넣으세요
 
-## claude.shows
-{{claude.title}}. {{claude.under}}
-
-## top.preview
-Windows와 Linux는 첫 시험판이에요. 글로 시키고, 목소리는 아직 없어요. <a href="{root}docs/preview.md">시작하는 방법</a>(영어)
+## ais.shows
+{{ais.title}}: {{ais.names}}. {{ais.under}}
 
 ## badge.tests
 4,400개가 넘는 테스트, 모두 통과
@@ -772,6 +775,7 @@ Dardo가 좋은 일을 했나요, 아니면 바보 같은 짓을 했나요? 둘 
 - aievolutionpl 님의 [Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent)(MIT). Windows의 키는 여기서 왔어요.
 - 음성 모델을 만든 Cohere(Apache 2.0), NVIDIA와 Moondream(CC BY 4.0). 그걸 ONNX 파일로 만들어 주신 melser 님, istupakov 님, Olicorne 님.
 - Vercel과 basement.studio의 [Geist](https://github.com/vercel/geist-font)(SIL Open Font License 1.1). 글자 모양을 빌렸어요.
+- AI의 이름과 로고는 각 소유자의 것이에요. 설치 한 줄을 쓸 수 있는 곳을 보여 줄 뿐, 이 회사들은 Dardo와 관련이 없어요.
 
 원본인 Freefall과 같은 [MIT]({root}LICENSE) 라이선스예요.
 
@@ -782,7 +786,7 @@ Dardo가 좋은 일을 했나요, 아니면 바보 같은 짓을 했나요? 둘 
 12월 22일에는 Dardo를 아는 사람이 아무도 없었어요. 이 선은 그 뒤에 일어난 일이에요. 크게 뛰어오른 곳이 Hacker News에 오른 날이에요.
 
 ## stars.shows
-GitHub에서 Dardo가 받은 스타 수, 한 시간 단위: 2026-12-22에는 0개, {day}에는 {stars}개
+GitHub에서 Dardo가 받은 스타 수, 첫 스타부터 한 시간 단위
 
 ## word.cancel
 *“취소해 주세요”* 하고 말하면 취소돼요

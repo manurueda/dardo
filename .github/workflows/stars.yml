@@ -1,0 +1,45 @@
+# Draws the chart of the stars at the end of the README again, in every hour that brought one.
+# It is on a branch of its own, `stars`, which has nothing else and always one commit: so no
+# machine writes on main. No secret: the token is the one that GitHub gives to each run, and
+# only here may it write.
+name: Stars
+
+on:
+  schedule:
+    - cron: "11 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: stars
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  chart:
+    name: Chart
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The chart as it is
+        run: git clone --quiet --depth 1 --branch stars "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/stars"
+      - name: Draw it
+        run: docs/readme/stars.sh "$RUNNER_TEMP/stars"
+      - name: Put it where the README takes it from
+        run: |
+          cd "$RUNNER_TEMP/stars"
+          git add --all
+          if git diff --cached --quiet; then exit; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet --amend --reset-author --message "The stars of Dardo, drawn by docs/readme/stars.sh"
+          git push --quiet --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" stars

@@ -4,7 +4,7 @@ You have been asked to install Dardo on this computer. Take the part for its sys
 steps in order, and stop where one fails. At the end, tell the user in a few words what only they can
 do. Leave to them every question that macOS, Windows or Dardo itself asks: never answer one for them.
 
-[On a Mac](#on-a-mac) · [On Windows](#on-windows) · [On Linux](#on-linux)
+[On a Mac](#on-a-mac) · [On Windows](#on-windows) · [On Linux](#on-linux) · [What it thinks with](#what-it-thinks-with)
 
 ## On a Mac
 
@@ -22,10 +22,8 @@ do. Leave to them every question that macOS, Windows or Dardo itself asks: never
    ```
 
 3. **Put it in its place.** `mv "$dir/Dardo.app" /Applications/`
-4. **See that Claude Code is there.** `claude auth status` says whether somebody
-   is signed in. Without Claude Code, install it with
-   `curl -fsSL https://claude.ai/install.sh | bash`. If nobody is signed in, ask the
-   user to run `claude auth login`: only they can sign in, in their browser.
+4. **See that it has something to think with.** Whichever AI you are, Dardo needs
+   [one of its own](#what-it-thinks-with).
 5. **Open it.** `open /Applications/Dardo.app`
 6. **Tell the user what is theirs to do.** On the first page they click **Allow**,
    and say yes each time macOS asks: Microphone, Accessibility, and Screen &
@@ -42,7 +40,7 @@ When it is ready, the user says “open Notes”, and Notes opens.
 
 This is a first preview, in a terminal: the user types what they want, and Dardo cannot hear them
 yet. [preview.md](https://raw.githubusercontent.com/manurueda/dardo/main/docs/preview.md) says what it
-can do. Work in PowerShell, not in WSL: a Claude Code inside WSL does not count.
+can do. Work in PowerShell, not in WSL: a Claude Code or Codex inside WSL does not count.
 
 1. **See that the PC fits.** `$env:PROCESSOR_ARCHITECTURE` says `AMD64`.
 2. **Get it and unpack it.** An older Dardo in that folder makes way for the new one.
@@ -53,8 +51,8 @@ can do. Work in PowerShell, not in WSL: a Claude Code inside WSL does not count.
    Expand-Archive "$env:TEMP\Dardo-for-Windows.zip" $dir -Force
    ```
 
-3. **See that Claude Code is there,** with somebody signed in: `claude auth status`. If nobody is,
-   ask the user to run `claude auth login`: only they can sign in, in their browser.
+3. **See that it has something to think with.** Whichever AI you are, Dardo needs
+   [one of its own](#what-it-thinks-with).
 4. **Check it.** `& "$dir\dardo.exe" doctor` says what is ready and what is missing.
 5. **Open its folder for them:** `explorer $dir`
 6. **Tell the user what is theirs to do.**
@@ -86,8 +84,8 @@ can do.
 3. **See that it has what it needs.** Most desktops have both packages already. The line for this
    system stands at step 1 in `~/.local/opt/Dardo-for-Linux/README.txt`. It needs `sudo`, so the user
    runs it.
-4. **See that Claude Code is there,** with somebody signed in: `claude auth status`. If nobody is,
-   ask the user to run `claude auth login`: only they can sign in, in their browser.
+4. **See that it has something to think with.** Whichever AI you are, Dardo needs
+   [one of its own](#what-it-thinks-with).
 5. **Check it.** `~/.local/opt/Dardo-for-Linux/dardo doctor` says what is ready and what is missing.
 6. **Tell the user what is theirs to do.**
    - In a terminal of their own they type `~/.local/opt/Dardo-for-Linux/dardo`.
@@ -95,3 +93,29 @@ can do.
      agree, they type `y`. Never type it for them.
    - Then they type what they want, such as: open the text editor and write a shopping list. Esc
      twice stops it.
+
+## What it thinks with
+
+One of these is enough. Look which one is there, and ask the user when none is, or more than one. Only
+they can sign in, in their browser: never do it for them, and never ask them for a password or a key.
+
+- **A Claude plan,** through Claude Code. `claude auth status` says whether somebody is signed in, and with
+  `claude auth login` the user signs in. Without Claude Code, install it: `curl -fsSL https://claude.ai/install.sh | bash`
+  on a Mac or on Linux, `irm https://claude.ai/install.ps1 | iex` on Windows. On a Mac only this one lets the
+  user talk without holding a key.
+- **A ChatGPT plan,** through the Codex CLI. `codex login status` says whether somebody is signed in, and
+  with `codex login` the user signs in. Without the CLI, [its own page](https://github.com/openai/codex) says
+  how to get it.
+- **A model on this computer** that sees pictures, in Ollama: `ollama list` names those that are there.
+
+On Windows and Linux Dardo finds by itself which one there is. On a Mac it takes Claude unless
+`~/.config/dardo/config.toml` names another one. For ChatGPT it has these three lines. If the file is there
+already, show the user what you would change, and leave the rest of it as it is:
+
+```toml
+provider = "chatgpt:default"
+live_provider = "off"
+stt = "parakeet:ultra"
+```
+
+Then the user presses Control twice and keeps it down while they talk.

@@ -12,13 +12,19 @@ Skydiveに代わる無料アプリ<br>完全オープンソース、Rust製
 Dardoは、声で話しかけて使うパソコン用エージェントです。
 
 ## mac.title
-Mac版をダウンロード
+Mac
 
 ## mac.needs
-macOS 14以降、Appleシリコン搭載
+macOS 14+、Apple Silicon
+
+## mac.shows
+Mac版をダウンロード
 
 ## windows.title
 Windows
+
+## top.first
+プレビュー版：文字で入力
 
 ## windows.shows
 Windows版をダウンロード、最初のプレビュー版
@@ -29,20 +35,17 @@ Linux
 ## linux.shows
 Linux版をダウンロード、最初のプレビュー版
 
-## top.first
-プレビュー版
+## ais.names
+Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source)
 
-## claude.title
-Claudeにインストールを頼む
+## ais.title
+AIにインストールを頼む
 
-## claude.under
-この1行をClaude Codeに貼り付けます
+## ais.under
+この1行を、お使いのAIに貼り付けます
 
-## claude.shows
-{{claude.title}}。{{claude.under}}
-
-## top.preview
-WindowsとLinuxは最初のプレビュー版です。文字を打って頼みます。声はまだありません。<a href="{root}docs/preview.md">起動のしかた</a>（英語）
+## ais.shows
+{{ais.title}}：{{ais.names}}。{{ais.under}}
 
 ## badge.tests
 4,400件を超えるテスト、すべて合格
@@ -772,6 +775,7 @@ Dardoは何か役に立ちましたか。それとも、ばかなことをしま
 - aievolutionplさんの[Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent)（MIT）。Windowsのキーの扱いは、ここからです。
 - 音声モデルのCohere（Apache 2.0）、NVIDIAとMoondream（CC BY 4.0）。そのONNXファイルを作ってくれたmelserさん、istupakovさん、Olicorneさん。
 - Vercelとbasement.studioの[Geist](https://github.com/vercel/geist-font)（SIL Open Font License 1.1）。文字の形をもらいました。
+- AIの名前とロゴは、それぞれの持ち主のものです。インストールの1行が使える場所を示すだけで、どの会社もDardoには関わっていません。
 
 元のFreefallと同じ[MIT]({root}LICENSE)ライセンスです。
 
@@ -782,7 +786,7 @@ Dardoは何か役に立ちましたか。それとも、ばかなことをしま
 12月22日には、Dardoのことは誰も知りませんでした。この線は、そのあとに起きたことです。大きな段は、Hacker Newsに載った日です。
 
 ## stars.shows
-GitHubでのDardoのスターの数、1時間ごと。2026-12-22には0、{day}には{stars}
+GitHubでのDardoのスターの数、最初の1つから1時間ごと
 
 ## word.cancel
 *「キャンセル」*と言えばやめます

@@ -12,13 +12,19 @@ Free Skydive alternative,<br>fully open source, built in Rust
 Dardo is an agent for your computer that you control by talking.
 
 ## mac.title
-Download for Mac
+Mac
 
 ## mac.needs
-macOS 14 or later, Apple silicon
+macOS 14+, Apple silicon
+
+## mac.shows
+Download for Mac
 
 ## windows.title
 Windows
+
+## top.first
+Preview: you type
 
 ## windows.shows
 Download for Windows, a first preview
@@ -29,20 +35,17 @@ Linux
 ## linux.shows
 Download for Linux, a first preview
 
-## top.first
-First preview
+## ais.names
+Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source)
 
-## claude.title
-Let Claude install it for you
+## ais.title
+Or let your AI install it
 
-## claude.under
-Paste this line into Claude Code
+## ais.under
+Paste this line into the one you use
 
-## claude.shows
-{{claude.title}}. {{claude.under}}
-
-## top.preview
-On Windows and Linux it is a first preview: you type, and it has no voice yet. <a href="{root}docs/preview.md">How to start it</a>
+## ais.shows
+{{ais.title}}: {{ais.names}}. {{ais.under}}
 
 ## badge.tests
 More than 4,400 tests, all passing
@@ -772,6 +775,7 @@ Credits
 - aievolutionpl’s [Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent) (MIT), for the keys of Windows.
 - Cohere (Apache 2.0), NVIDIA and Moondream (CC BY 4.0) for the speech models, and melser, istupakov and Olicorne for making ONNX files of them.
 - [Geist](https://github.com/vercel/geist-font) by Vercel and basement.studio (SIL Open Font License 1.1), for the letters.
+- The names and logos of the AIs belong to their owners. They show where the line to install works; none of these companies is behind Dardo.
 
 [MIT]({root}LICENSE), as the original.
 
@@ -782,7 +786,7 @@ Its stars
 On 22 December nobody had heard of Dardo. This line is what came after. The big step is the day on Hacker News.
 
 ## stars.shows
-The stars of Dardo on GitHub, hour by hour: none on 2026-12-22, and {stars} on {day}
+The stars of Dardo on GitHub, hour by hour since the first one
 
 ## word.cancel
 Say *“cancel”* to cancel
