@@ -782,7 +782,7 @@ Dardo 只跟这几家联系，再没有别人：
 12 月 22 日，还没有人听说过 Dardo。后来的事，都在这条线里。那个大台阶，是上 Hacker News 的那天。
 
 ## stars.shows
-Dardo 在 GitHub 上的星标，逐小时画出：2026-12-22 是零，{day} 是 {stars}
+Dardo 在 GitHub 上的星标，从第一颗起逐小时画出
 
 ## word.cancel
 说*“取消”*可以取消

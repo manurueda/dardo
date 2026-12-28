@@ -782,7 +782,7 @@ Seine Sterne
 Am 22. Dezember hatte noch niemand von Dardo gehört. Diese Linie ist das, was danach kam. Die große Stufe ist der Tag auf Hacker News.
 
 ## stars.shows
-Die Sterne von Dardo auf GitHub, Stunde für Stunde: am 2026-12-22 noch keiner, und {stars} am {day}
+Die Sterne von Dardo auf GitHub, Stunde für Stunde seit dem ersten
 
 ## word.cancel
 Sag *„stopp“* zum Abbrechen

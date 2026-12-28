@@ -782,7 +782,7 @@ Ses étoiles
 Le 22 décembre, personne n’avait entendu parler de Dardo. Cette courbe, c’est ce qui est venu après. La grande marche, c’est le jour où il était sur Hacker News.
 
 ## stars.shows
-Les étoiles de Dardo sur GitHub, heure par heure : aucune le 2026-12-22, et {stars} le {day}
+Les étoiles de Dardo sur GitHub, heure par heure depuis la première
 
 ## word.cancel
 Dites *« annuler »* pour annuler

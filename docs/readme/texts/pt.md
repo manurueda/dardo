@@ -782,7 +782,7 @@ As estrelas dele
 Em 22 de dezembro ninguém tinha ouvido falar do Dardo. Esta linha é o que veio depois. O degrau grande é o dia no Hacker News.
 
 ## stars.shows
-As estrelas do Dardo no GitHub, hora a hora: nenhuma em 2026-12-22, e {stars} em {day}
+As estrelas do Dardo no GitHub, hora a hora desde a primeira
 
 ## word.cancel
 Diga *“cancela”* para cancelar

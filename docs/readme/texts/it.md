@@ -782,7 +782,7 @@ Le sue stelle
 Il 22 dicembre nessuno aveva sentito parlare di Dardo. Questa linea è quello che è venuto dopo. Il gradino grande è il giorno in cui era su Hacker News.
 
 ## stars.shows
-Le stelle di Dardo su GitHub, ora per ora: nessuna il 2026-12-22, e {stars} il {day}
+Le stelle di Dardo su GitHub, ora per ora dalla prima
 
 ## word.cancel
 Di’ *“annulla”* per annullare

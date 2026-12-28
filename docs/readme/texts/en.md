@@ -782,7 +782,7 @@ Its stars
 On 22 December nobody had heard of Dardo. This line is what came after. The big step is the day on Hacker News.
 
 ## stars.shows
-The stars of Dardo on GitHub, hour by hour: none on 2026-12-22, and {stars} on {day}
+The stars of Dardo on GitHub, hour by hour since the first one
 
 ## word.cancel
 Say *“cancel”* to cancel

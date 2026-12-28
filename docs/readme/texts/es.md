@@ -782,7 +782,7 @@ Sus estrellas
 El 22 de diciembre nadie conocía Dardo. Esta línea es lo que vino después. El escalón grande es el día en Hacker News.
 
 ## stars.shows
-Las estrellas de Dardo en GitHub, hora a hora: ninguna el 2026-12-22, y {stars} el {day}
+Las estrellas de Dardo en GitHub, hora a hora desde la primera
 
 ## word.cancel
 Di *«cancela»* para cancelar

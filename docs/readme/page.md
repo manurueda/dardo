@@ -274,7 +274,7 @@ stt = "parakeet:ultra"
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="{root}assets/stars-dark.svg">
-    <img src="{root}assets/stars-light.svg" alt="{{stars.shows}}" width="830">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/manurueda/dardo/stars/stars-dark.svg">
+    <img src="https://raw.githubusercontent.com/manurueda/dardo/stars/stars-light.svg" alt="{{stars.shows}}" width="830">
   </picture>
 </p>

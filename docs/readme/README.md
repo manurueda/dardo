@@ -7,7 +7,7 @@
 | Every word, also those inside the pictures | `texts/en.md`, `texts/es.md` and so on: one file for each language |
 | What stands where on the page | `page.md`, for all languages |
 | How the pictures look | `pictures/`, for all languages |
-| How many stars there are, and since when | `stars.txt`, which `stars.sh` brings up to date |
+| The chart of the stars | The branch `stars`, where GitHub draws it again every hour |
 
 ## Change a text
 
@@ -29,10 +29,12 @@ then `cwebp -q 92 FOLDER/say-en-dark.png -o docs/readme/pictures/window/en-dark.
 It has the card that asks before a payment, too, in every language: `cargo run -p dardo-stage --features testing --example payments -- FOLDER
 readme`, then `cwebp -q 90 FOLDER/pay-en-dark.png -o docs/readme/pictures/window/pay-en-dark.webp`, and so on.
 
-## Bring the stars up to date
+## The chart of the stars
 
-`docs/readme/stars.sh`. It asks GitHub, through `gh`, when each star came, and writes `stars.txt`: an hour and how many, nothing of who gave them.
-Then it draws `assets/stars-dark.svg` and `assets/stars-light.svg`, and writes the pages. When GitHub does not answer within half a minute, all stays as it is.
+Nobody has to do anything. [`stars.yml`](../../.github/workflows/stars.yml) runs on GitHub every hour. When a star came, `stars.sh` draws the chart again,
+light and dark, and it goes to the branch `stars`, from where all pages take it. In `stars.txt` beside it is an hour and how many, nothing of who gave them.
+
+To see how a change of `src/stars.rs` looks: `docs/readme/stars.sh target/stars`.
 
 ## What stands where
 
