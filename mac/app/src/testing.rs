@@ -12,7 +12,7 @@ use dardo_eyes::{Seen, Sight};
 use dardo_hands::testing::{FakePoster, FakeWorkspace};
 use dardo_hands::{Hands, Runner, Scope, Stops, Stroke, Takeover, Tolerance, names_open_now};
 use dardo_kernel::Config;
-use dardo_kernel::config::{Env, Words};
+use dardo_kernel::config::Env;
 use dardo_kernel::connection::{Connection, Message};
 use dardo_kernel::job::unless;
 use dardo_language::Texts;
@@ -116,6 +116,8 @@ pub struct FakeMac {
     /// What macOS says of what was not simply allowed.
     pub access: RefCell<HashMap<Permission, Access>>,
     pub allowed: RefCell<Vec<Permission>>,
+    /// The next time it says what is open only after this.
+    pub open_later: RefCell<Option<oneshot::Receiver<()>>>,
     /// Whose settings were opened.
     pub opened: RefCell<Vec<Permission>>,
     /// The names of the apps on it.
@@ -185,6 +187,7 @@ impl FakeMac {
             takeovers: RefCell::default(),
             access: RefCell::default(),
             allowed: RefCell::default(),
+            open_later: RefCell::default(),
             opened: RefCell::default(),
             installed: RefCell::new(vec!["Chat".into(), "Editor".into()]),
             clicks: Cell::default(),
@@ -299,8 +302,14 @@ impl Mac for FakeMac {
         self.installed.borrow().clone()
     }
 
-    fn read_open(&self, into: &Words) {
-        into.set(names_open_now(&*self.desk, None));
+    fn open_now(&self) -> LocalBoxFuture<'static, Vec<String>> {
+        let (names, late) = (names_open_now(&*self.desk, None), self.open_later.take());
+        Box::pin(async move {
+            if let Some(late) = late {
+                let _ = late.await;
+            }
+            names
+        })
     }
 
     fn clicks(&self) -> u32 {

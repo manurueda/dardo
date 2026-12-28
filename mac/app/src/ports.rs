@@ -10,7 +10,7 @@ use std::sync::Arc;
 use dardo_eyes::{Seen, Sight};
 use dardo_hands::{Hands, Stops, Stroke, Takeover, Tolerance};
 use dardo_kernel::Config;
-use dardo_kernel::config::{Env, Words};
+use dardo_kernel::config::Env;
 use dardo_kernel::connection::Connection;
 use dardo_language::Texts;
 use dardo_system::Desk;
@@ -128,9 +128,8 @@ pub trait Mac {
     /// The names of the apps that are on it.
     fn apps(&self) -> Vec<String>;
 
-    /// Puts the names of the tabs and windows that are open there, in place of
-    /// those of before. That takes the apps a moment, and nobody waits for it.
-    fn read_open(&self, into: &Words);
+    /// The names of the tabs and windows that are open. That takes the apps a moment.
+    fn open_now(&self) -> LocalBoxFuture<'static, Vec<String>>;
 
     /// How many times somebody clicked, in any app, since the Mac started.
     fn clicks(&self) -> u32;
