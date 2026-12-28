@@ -6,7 +6,8 @@ use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::Duration;
+use std::thread;
+use std::time::{Duration, Instant};
 
 use block2::RcBlock;
 use dardo_system::testing::later;
@@ -30,6 +31,8 @@ pub const GRACE: &str = "Hi Grace";
 pub const KNOB: f64 = 40.0;
 const FAR: f64 = 100.0;
 const SAID: &str = "said.txt";
+const REGISTER: &str = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework\
+                        /Support/lsregister";
 
 /// Whether this program was opened as that app.
 pub fn is_it() -> bool {
@@ -44,8 +47,15 @@ pub fn pid(home: &Path) -> Option<u32> {
 
 /// Whoever opened it, it ends now. The panel to save keeps there where it was last.
 pub fn kill(pid: u32) {
-    let _ = Command::new("/bin/kill").args(["-9", &pid.to_string()]).output();
-    let _ = Command::new("/usr/bin/defaults").args(["delete", ID]).output();
+    run("/bin/kill", &["-9", &pid.to_string()]);
+    run("/usr/bin/defaults", &["delete", ID]);
+}
+
+fn run(tool: &str, with: &[&str]) -> bool {
+    Command::new(tool)
+        .args(with)
+        .output()
+        .is_ok_and(|done| done.status.success())
 }
 
 /// It in the folder of apps of that home, for as long as the test lasts.
@@ -53,15 +63,10 @@ pub struct Chat(PathBuf);
 
 impl Chat {
     pub fn install(home: &Path) -> Chat {
-        let apps = home.join("Applications");
-        let contents = apps.join(format!("{NAME}.app/Contents"));
+        let chat = Chat(home.into());
+        let contents = chat.app().join("Contents");
         fs::create_dir_all(contents.join("MacOS")).unwrap();
-        let itself = std::env::current_exe().unwrap();
-        let program = contents.join("MacOS").join(NAME);
-        // macOS looks through a copy before it runs for the first time, and that takes a while.
-        fs::hard_link(&itself, &program)
-            .or_else(|_| fs::copy(&itself, &program).map(drop))
-            .unwrap();
+        fs::copy(std::env::current_exe().unwrap(), contents.join("MacOS").join(NAME)).unwrap();
         let of = |key: &str, value: &str| format!("<key>{key}</key><string>{value}</string>");
         let info = [
             ("CFBundleExecutable", NAME),
@@ -76,7 +81,33 @@ impl Chat {
              <key>NSHighResolutionCapable</key><true/></dict></plist>"
         );
         fs::write(contents.join("Info.plist"), info).unwrap();
-        Chat(home.into())
+        // macOS opens none that nobody signed.
+        let app = chat.app();
+        assert!(run("/usr/bin/codesign", &["-f", "-s", "-", app.to_str().unwrap()]));
+        assert!(run(REGISTER, &["-f", app.to_str().unwrap()]));
+        chat
+    }
+
+    fn app(&self) -> PathBuf {
+        self.0.join("Applications").join(format!("{NAME}.app"))
+    }
+
+    /// macOS looks through an app before it runs for the first time, and takes the front for that. Those that people use
+    /// have done so long ago. `None`: it does not open.
+    pub fn opens_and_ends(&self, within: Duration) -> Option<()> {
+        let start = Instant::now();
+        assert!(run("/usr/bin/open", &["-g", "-a", self.app().to_str().unwrap()]));
+        while self.events().is_empty() {
+            thread::sleep(Duration::from_millis(50));
+            (start.elapsed() < within).then_some(())?;
+        }
+        let pid = pid(&self.0)?;
+        kill(pid);
+        while run("/bin/kill", &["-0", &pid.to_string()]) {
+            thread::sleep(Duration::from_millis(50));
+            (start.elapsed() < within).then_some(())?;
+        }
+        fs::remove_file(self.0.join("Applications").join(SAID)).ok()
     }
 
     /// Everything that it wrote down, also what is no more than on the way.
@@ -103,6 +134,7 @@ impl Drop for Chat {
         if let Some(pid) = pid(&self.0) {
             kill(pid);
         }
+        run(REGISTER, &["-u", &self.app().to_string_lossy()]);
     }
 }
 

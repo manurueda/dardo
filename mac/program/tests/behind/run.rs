@@ -56,9 +56,11 @@ pub fn try_all() {
     let main = MainThreadMarker::new().unwrap();
     let theirs = std::env::home_dir().unwrap();
     let place = home(&[("DARDO_VLLM_BASE_URL", "http://127.0.0.1:1/v1"), ("DARDO_STT", "off")]);
-    let chat = Chat::install(place.0.path());
+    // macOS knows a folder by its real name.
+    let folder = place.0.path().canonicalize().unwrap();
+    let chat = Chat::install(&folder);
     // SAFETY: this program has no other thread yet. Dardo looks for apps in the folder of this home, too.
-    unsafe { std::env::set_var("HOME", place.0.path()) };
+    unsafe { std::env::set_var("HOME", &folder) };
     // AppKit says nothing of the windows to a program that is no app.
     NSApplication::sharedApplication(main);
     let own = OwnWindows::default();
@@ -381,7 +383,7 @@ async fn try_them(hands: Hands, own: OwnWindows, (home, env): (TempDir, Env), th
     let desk: Arc<dyn Desk> = Arc::new(dardo_system::Mac);
     let in_front = desk.front();
     let before = (desk.pointer(), desk.touches());
-    stops_when_somebody_comes(desk.clone(), home.path().into());
+    stops_when_somebody_comes(desk.clone(), home.path().canonicalize().unwrap());
     let mac = Mac::new(hands, own, home.path().join("switched-on.json"));
     for permission in [Permission::Accessibility, Permission::Screen] {
         assert_eq!(
@@ -401,6 +403,7 @@ async fn try_them(hands: Hands, own: OwnWindows, (home, env): (TempDir, Env), th
             sleep(Duration::from_millis(50)).await;
         }
     }
+    chat.opens_and_ends(PATIENCE).expect("the chat opens");
     let theirs = Theirs::open();
     ends_with_us(theirs.pid() as u32);
     // It is asked again and again: an app that starts in the background may not come to the front by itself.
