@@ -106,11 +106,11 @@ What counts, above all:
   it. Right before, a model looks at a picture of the chat and says whether it is that
   person, and rules check the rest. When it is not, or not surely, you are asked. Only
   Claude and GPT are believed there, and not their smallest: with any other model each
-  message asks you, unless the app itself says whose chat it is.
-  Two chats of the same name can still be taken for each other. Where you let the words
-  change each time, the model writes them from what it reads, so a page can have its say
-  in them: only a link, an account or a sum of money that you had not spoken of is asked
-  about. "Stop" ends it, and your yes with it.
+  message asks you, unless the app itself says whose chat it is. Two chats of the same
+  name can still be taken for each other. Where you let the words change each time, the
+  model writes them from what it reads, so a page can have its say in them: only a link,
+  an account or a sum of money that you had not spoken of is asked about. "Stop" ends
+  it, and your yes with it.
 - **The names of your tabs.** When you begin to talk, Dardo reads the names of
   the tabs and windows that are open, so that it hears "go to Invoices" right and
   can go there. They stay in the memory of your Mac until the next time. Only when

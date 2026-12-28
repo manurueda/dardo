@@ -50,7 +50,9 @@ keeps none of it before the server has answered. With a server of your own, Clau
   and with Ollama Dardo sees to it by itself.
 - Leave out the key if it needs none.
 
-How well Dardo does depends on the model: tell us which one you took.
+How well Dardo does depends on the model, and how large it has to be nobody has measured. With one of four
+billion parameters, `qwen3-vl:4b-instruct`, ask for one step at a time and look whether it is done. Tell us which
+one you took.
 
 **In one line.** Open a terminal in the folder where you unpacked Dardo (on Windows: type `cmd` where that
 folder shows its address, and press Enter). On Linux each line begins with `./dardo`:

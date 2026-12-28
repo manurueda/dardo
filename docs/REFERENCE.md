@@ -340,9 +340,10 @@ text, and pictures of your screen. Your voice stays on your Mac. With a key you 
 Dardo hears and does not know by itself, and nobody has measured yet how well each model does.
 
 A small model on your own computer, such as `qwen3-vl:4b-instruct` with Ollama, is for orders that you type,
-one step at a time. Without a graphics card one of those had no answer to a spoken question within minutes, and
-it said that it had sent what it had only typed. Dardo stops such words where it knows better. Look yourself
-all the same.
+one step at a time. How large one has to be for orders that you speak nobody has measured: that one, with four
+billion parameters and no graphics card, came to the end of none of the five that we gave it, in two to five and
+a half minutes each. It also said that it had sent what it had only typed. Dardo stops such words where it knows
+better, but once a Return was pressed it believes them. Look yourself all the same.
 
 Some keys are paid by a plan by the month, among them those of Mistral, Poe and Ollama: `dardo models` has
 them under a title of their own. A server of yours at another address is named with `--at`, as in
