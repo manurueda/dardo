@@ -406,20 +406,20 @@ fn a_text_waits_while_somebody_else_holds_control() {
     let somebody = thread::spawn(move || {
         user.rest(Duration::from_millis(700)).unwrap();
         user.key(control, true).unwrap();
-        let written = [500, 1_500].map(|ms| {
-            user.rest(Duration::from_millis(ms)).unwrap();
-            name_in(APP).chars().count()
+        // The app can be behind with what came before that.
+        let mut written = vec![0];
+        wait_for("the text to stand still", || {
+            user.rest(Duration::from_secs(1)).unwrap();
+            written.push(name_in(APP).chars().count());
+            matches!(written[..], [.., before, now] if 0 < now && now == before)
         });
         user.key(control, false).unwrap();
         user.rest(Duration::ZERO).unwrap();
         written
     });
     assert_eq!(post(&mut hands, &format!("type \"{text}\""), None), Ok(()));
-    let [soon, later] = somebody.join().unwrap();
-    assert!(
-        0 < soon && soon == later && later < text.chars().count(),
-        "{soon} {later}"
-    );
+    let written = somebody.join().unwrap();
+    assert!(written.last().unwrap() < &text.chars().count(), "{written:?}");
     wait_for("the rest of it", || name_in(APP) == text);
 }
 

@@ -557,29 +557,20 @@ fn whoever_can_talk_can_type_all_the_same() {
     assert_eq!(clicked(), [FAKE_TERMINAL]);
 }
 
-/// Their key is not for its ears, and what they choose with somebody is no order.
+/// Their key is not for its ears, and what they choose with somebody is no order. They answer once the microphone is
+/// closed.
 #[test]
 fn nobody_hears_them_while_they_choose_who_thinks() {
-    let closes = Rc::new(RefCell::new(vec![]));
-    let sees = closes.clone();
     let mut nth = 0;
-    let told = talks("", &[SEARCH, "done"], move |room, line| {
+    let told = talks("", &[SEARCH, "done"], move |_, line| {
         nth += usize::from(line == LISTENS);
         match line {
             LISTENS if nth == 1 => Some("dardo use"),
-            "Nothing has changed." => {
-                // They took no time to answer, and it closes on a thread of its own.
-                let is_closed = (0..500).any(|_| {
-                    sleep(Duration::from_millis(10));
-                    !room.is_open()
-                });
-                sees.borrow_mut().push(is_closed);
-                Some("look for the mail from Ana")
-            }
+            "Nothing has changed." => Some("look for the mail from Ana"),
             "done" => Some("exit"),
             _ => None,
         }
     });
-    assert_eq!(*closes.borrow(), [true], "{told:?}");
+    assert!(told.iter().any(|line| line == "Nothing has changed."), "{told:?}");
     assert_eq!(told.last().map(String::as_str), Some("done"), "{told:?}");
 }

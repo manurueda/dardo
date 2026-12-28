@@ -398,6 +398,17 @@ impl Script {
             ..self
         }
     }
+
+    /// Nobody hears what they say while they are asked something in the terminal. The microphone closes on a thread of
+    /// its own, and they need a moment to read. Without a sound it would close by itself.
+    fn reads_unheard(&self, question: &str) {
+        let since = Instant::now();
+        while let Some(room) = self.room.as_ref().filter(|room| room.is_open()) {
+            assert!(since.elapsed() < PATIENCE, "the microphone is open at {question:?}");
+            room.sounds(1);
+            sleep(Duration::from_millis(5));
+        }
+    }
 }
 
 impl Terminal for Script {
@@ -418,11 +429,13 @@ impl Terminal for Script {
     }
 
     fn read(&mut self, prompt: &str) -> Option<String> {
+        self.reads_unheard(prompt);
         self.asked.push(prompt.into());
         self.waiting.pop_front().or_else(|| self.answers.pop_front())
     }
 
     fn ask_unseen(&mut self, question: &str) -> io::Result<Option<String>> {
+        self.reads_unheard(question);
         self.unseen.push(question.into());
         Ok(self.answers.pop_front())
     }
