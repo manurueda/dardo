@@ -429,7 +429,7 @@ van a tu IA
 Más: cómo cancelas, cómo señala, su panel y tus propios atajos
 
 ## panel.shows
-Su panel: cómo está, con las teclas y el interruptor que lo silencian, lo último que le han pedido, el interruptor para trabajar detrás de las ventanas, los tokens de hoy, los ajustes y salir
+Su panel: cómo está, con las teclas y el interruptor que lo silencian, lo último que le han pedido, los tokens de hoy, los ajustes y salir
 
 ## panel.text
 Haz clic en la flecha de la barra de menús. Ves lo último que le has pedido, qué ha salido mal y cuánto ha gastado hoy. El interruptor de arriba lo silencia, y Control dos veces también. Lo que está haciendo sigue.

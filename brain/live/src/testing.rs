@@ -24,7 +24,7 @@ use tokio::sync::Notify;
 use tokio::sync::mpsc::UnboundedSender;
 use tokio::time::{sleep, timeout};
 
-use crate::desk::{ActingTurn, Adds, Before, Delegated, Desk, News, Note, Order, Ordered, Since};
+use crate::desk::{ActingTurn, Adds, Before, Delegated, Desk, News, Note, Order, Ordered, Since, Works};
 use crate::eyes::Eyes;
 use crate::finder::Finder;
 use crate::plan::Plan;
@@ -211,6 +211,7 @@ pub struct FakeDesk {
     pub finds_in: Cell<Duration>,
     pub is_harmless: Cell<bool>,
     pub is_ultra_fast: Cell<bool>,
+    pub works: RefCell<Works>,
     /// They do nothing on the computer.
     pub is_lesson: Cell<bool>,
     /// What the requests begin with that a model reads.
@@ -426,6 +427,10 @@ impl Desk for FakeDesk {
 
     fn is_ultra_fast(&self) -> bool {
         self.is_ultra_fast.get()
+    }
+
+    fn works(&self) -> Works {
+        self.works.borrow().clone()
     }
 
     fn tongue(&self) -> Tongue {

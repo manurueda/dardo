@@ -81,8 +81,6 @@ try_again = "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ"
 read = "ਪੜ੍ਹੋ"
 # en: Say “open Notes”
 say_something = "“open Notes” ਬੋਲੋ"
-# en: Work behind my windows
-works_behind = "ਮੇਰੀਆਂ ਵਿੰਡੋਆਂ ਦੇ ਪਿੱਛੇ ਕੰਮ ਕਰੋ"
 # en: Recording your voice
 records = "ਤੁਹਾਡੀ ਆਵਾਜ਼ ਰਿਕਾਰਡ ਹੋ ਰਹੀ ਹੈ"
 # en: Settings
@@ -148,8 +146,8 @@ microphone.short = "Dardo ਲਈ Microphone ਚਾਲੂ ਕਰੋ"
 microphone.full = "Dardo ਤੁਹਾਨੂੰ ਨਹੀਂ ਸੁਣ ਸਕਦਾ। System Settings > Privacy & Security > Microphone ਵਿੱਚ Dardo ਨੂੰ ਚਾਲੂ ਕਰੋ।"
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo ਸਿਰਫ਼ ਚੁਣੀਆਂ ਐਪਾਂ ਵਰਤ ਸਕਦਾ ਹੈ"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "macOS Dardo ਨੂੰ ਸਿਰਫ਼ ਤੁਹਾਡੀਆਂ ਚੁਣੀਆਂ ਐਪਾਂ ਵਰਤਣ ਦਿੰਦਾ ਹੈ, ਅਤੇ ਇਹ ਜੋ ਟਾਈਪ ਕਰਦਾ ਹੈ, ਉਹ ਗੁਆਚ ਸਕਦਾ ਹੈ। System Settings > Privacy & Security > System & App Protection Override ਵਿੱਚ ਇਸਨੂੰ ਪੂਰੇ Mac ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ, ਜਾਂ ਉਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਇੱਕ ਐਪ ਵਿੱਚ ਕੰਮ ਕਰਨ ਲਈ ਮੀਨੂ ਵਿੱਚ “ਮੇਰੀਆਂ ਵਿੰਡੋਆਂ ਦੇ ਪਿੱਛੇ ਕੰਮ ਕਰੋ” ਚਾਲੂ ਕਰੋ।"
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS Dardo ਨੂੰ ਸਿਰਫ਼ ਤੁਹਾਡੀਆਂ ਚੁਣੀਆਂ ਐਪਾਂ ਵਰਤਣ ਦਿੰਦਾ ਹੈ, ਅਤੇ ਇਹ ਜੋ ਟਾਈਪ ਕਰਦਾ ਹੈ, ਉਹ ਗੁਆਚ ਸਕਦਾ ਹੈ। System Settings > Privacy & Security > System & App Protection Override ਵਿੱਚ ਇਸਨੂੰ ਪੂਰੇ Mac ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ, ਜਾਂ ਉਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਇੱਕ ਐਪ ਵਿੱਚ ਕੰਮ ਕਰਨ ਲਈ Dardo ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ “ਮੇਰੀਆਂ ਵਿੰਡੋਆਂ ਦੇ ਪਿੱਛੇ ਕੰਮ ਕਰੋ” ਚਾਲੂ ਕਰੋ।"
 # en: Dardo could not stop for you
 cannot_be_stopped = "ਤੁਹਾਡੇ ਕਹਿਣ ’ਤੇ ਵੀ Dardo ਨਹੀਂ ਰੁਕ ਸਕੇਗਾ"
 # en: Your settings file has a mistake
@@ -503,6 +501,8 @@ microphone = "ਮਾਈਕ੍ਰੋਫ਼ੋਨ"
 system_default = "ਸਿਸਟਮ ਡਿਫ਼ਾਲਟ"
 # en: One that is not connected
 not_connected = "ਜੋ ਹੁਣ ਕਨੈਕਟ ਨਹੀਂ ਹੈ"
+# en: Work behind my windows
+works_behind = "ਮੇਰੀਆਂ ਵਿੰਡੋਆਂ ਦੇ ਪਿੱਛੇ ਕੰਮ ਕਰੋ"
 # en: Text size of answers
 text_size = "ਜਵਾਬਾਂ ਦੀ ਲਿਖਤ ਦਾ ਆਕਾਰ"
 # en: Standard
@@ -1504,8 +1504,8 @@ gone = "Claude Code ਨੂੰ ਤੁਹਾਡਾ ਮੈਸੇਜ ਮਿਲ ਗ�
 
 # en: It is open.
 is_open = "ਇਹ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ।"
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "ਇਹ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ, ਪਰ ਤੁਹਾਡੀਆਂ ਵਿੰਡੋਆਂ ਦੇ ਪਿੱਛੇ ਹੈ। ਇਸਨੂੰ ਦੇਖਣ ਲਈ Dardo ਦੇ ਮੀਨੂ ਵਿੱਚ “{switch}” ਬੰਦ ਕਰੋ।"
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "ਇਹ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ, ਪਰ ਤੁਹਾਡੀਆਂ ਵਿੰਡੋਆਂ ਦੇ ਪਿੱਛੇ ਹੈ। ਇਸਨੂੰ ਦੇਖਣ ਲਈ Dardo ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ “{switch}” ਬੰਦ ਕਰੋ।"
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "ਮੈਂ ਤੁਹਾਡੇ ਕਲਿੱਪਬੋਰਡ ਵਿੱਚ ਇੱਕ ਤਸਵੀਰ ਕਾਪੀ ਕੀਤੀ ਹੈ। ਤੁਸੀਂ ਪਹਿਲਾਂ ਜੋ ਕਾਪੀ ਕੀਤਾ ਸੀ, ਉਸਦੀ ਥਾਂ ਹੁਣ ਇਹ ਤਸਵੀਰ ਹੈ।"

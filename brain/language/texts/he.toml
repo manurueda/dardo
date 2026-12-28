@@ -85,8 +85,6 @@ try_again = "ניסיון נוסף"
 read = "קריאה"
 # en: Say “open Notes”
 say_something = "אפשר לומר ״open Notes״ (פתיחת ״פתקים״)"
-# en: Work behind my windows
-works_behind = "עבודה מאחורי החלונות שלי"
 # en: Recording your voice
 records = "הקול שלך מוקלט"
 # en: Settings
@@ -154,8 +152,8 @@ microphone.short = "יש להפעיל ״מיקרופון״ עבור Dardo"
 microphone.full = "ל-Dardo אין אפשרות לשמוע אותך. בהגדרות המערכת > פרטיות ואבטחה > מיקרופון יש להפעיל את Dardo."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "מותרים ל-Dardo רק היישומים שבחרת"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "מערכת macOS מאפשרת ל-Dardo להשתמש רק ביישומים שבחרת, ומה שהוא מקליד עלול ללכת לאיבוד. יש לאפשר לו את כל ה-Mac בהגדרות המערכת > פרטיות ואבטחה > System & App Protection Override, או להפעיל בתפריט ״עבודה מאחורי החלונות שלי״ כדי שיעבוד באחד מהיישומים האלה."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "מערכת macOS מאפשרת ל-Dardo להשתמש רק ביישומים שבחרת, ומה שהוא מקליד עלול ללכת לאיבוד. יש לאפשר לו את כל ה-Mac בהגדרות המערכת > פרטיות ואבטחה > System & App Protection Override, או להפעיל בהגדרות של Dardo ״עבודה מאחורי החלונות שלי״ כדי שיעבוד באחד מהיישומים האלה."
 # en: Dardo could not stop for you
 cannot_be_stopped = "גם אם יתבקש, Dardo לא יוכל לעצור"
 # en: Your settings file has a mistake
@@ -511,6 +509,8 @@ microphone = "מיקרופון"
 system_default = "ברירת המחדל של המערכת"
 # en: One that is not connected
 not_connected = "מיקרופון שאינו מחובר"
+# en: Work behind my windows
+works_behind = "עבודה מאחורי החלונות שלי"
 # en: Text size of answers
 text_size = "גודל הטקסט בתשובות"
 # en: Standard
@@ -1544,8 +1544,8 @@ gone = "ההודעה שלך הגיעה ל-Claude Code."
 
 # en: It is open.
 is_open = "היישום פתוח."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "היישום פתוח, אבל מאחורי החלונות שלך. כדי לראות אותו יש לכבות את ״{switch}״ בתפריט של Dardo."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "היישום פתוח, אבל מאחורי החלונות שלך. כדי לראות אותו יש לכבות את ״{switch}״ בהגדרות של Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "העתקתי תמונה ללוח העריכה שלך. היא החליפה את מה שהעתקת קודם."

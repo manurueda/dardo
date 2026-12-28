@@ -105,8 +105,6 @@ try_again = "Try again"
 read = "Read"
 # Where they have asked for nothing yet. What is in quotes is for them to say.
 say_something = "Say “open Notes”"
-# A switch: Dardo leaves them their mouse.
-works_behind = "Work behind my windows"
 records = "Recording your voice"
 settings = "Settings"
 open_the_settings = "Open the settings"
@@ -156,7 +154,7 @@ accessibility.full = "Dardo cannot read or use other apps, so no screen is sent 
 microphone.short = "Turn on Microphone for Dardo"
 microphone.full = "Dardo cannot hear you. In System Settings > Privacy & Security > Microphone, turn on Dardo."
 some_apps_only.short = "Dardo may use only the apps you chose"
-some_apps_only.full = "macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps."
+some_apps_only.full = "macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps."
 # One line each. A reason stands under them.
 cannot_be_stopped = "Dardo could not stop for you"
 settings_file = "Your settings file has a mistake"
@@ -403,6 +401,8 @@ back = "Back"
 microphone = "Microphone"
 system_default = "System default"
 not_connected = "One that is not connected"
+# A switch: Dardo leaves them their mouse.
+works_behind = "Work behind my windows"
 text_size = "Text size of answers"
 standard = "Standard"
 large = "Large"
@@ -1137,10 +1137,10 @@ not_gone = "It has not gone yet: Claude Code still has it in the box."
 no_reaction = "I have answered, but Claude Code has not reacted yet."
 gone = "Claude Code has your message now."
 
-# An app opened, and it is behind their windows. "switch" is the name of the one in the menu ("works_behind"), in the
-# language of their windows, which can be another one than this.
+# An app opened, and it is behind their windows. "switch" is the name of the one in the settings ("works_behind"), in
+# the language of their windows, which can be another one than this.
 is_open = "It is open."
-is_open_behind = "It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo."
+is_open_behind = "It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo."
 
 copied_a_picture = "I copied a picture to your clipboard. It replaced what you had copied before."
 

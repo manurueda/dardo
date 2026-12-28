@@ -297,10 +297,11 @@
         "display": {"$ref": "#/$defs/DisplayId"},
         "region": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4, "description": "The part of the screens the frame shows: x, y, w, h in global points. Without it a spoken click cannot land where the user points."},
         "changed_rect": {"type": "array", "items": {"type": "integer"}, "maxItems": 4, "description": "x, y, w, h of what changed since the frame before, in pixels; empty when nothing did. Absent: the client does not say."},
-        "windows": {"type": "integer", "minimum": 0, "description": "Only in Private mode: how many windows of the target app the frame shows."},
+        "windows": {"type": "integer", "minimum": 0, "description": "Only of a frame that shows one app alone, as in Private mode: how many windows of that app are in it."},
+        "app": {"type": "string", "description": "Only in Background without a target app: the name of the app that the frame shows alone, because the agent works in it and the user's windows cover it. The frames before and after it can show a display. Absent: the frame shows a display, or the target app."},
         "captured": {"type": "number", "description": "When the frame's pixels were captured, on the same client clock as the frame's ts and a command result's at (never later than ts). The brain counts a frame captured after an input's at as showing that input, even when it arrives before the acknowledgement, and never one captured before. Without it the brain counts frames that arrive after the acknowledgement."}
       },
-      "examples": [{"seq": 17, "display": 1, "region": [0, 0, 1512, 982]}, {"seq": 18, "display": 1, "region": [0, 0, 1512, 982], "changed_rect": [40, 60, 200, 24], "captured": 12.483}]
+      "examples": [{"seq": 17, "display": 1, "region": [0, 0, 1512, 982]}, {"seq": 18, "display": 1, "region": [0, 0, 1512, 982], "changed_rect": [40, 60, 200, 24], "captured": 12.483}, {"seq": 19, "display": 1, "region": [200, 100, 800, 600], "windows": 1, "app": "Notes"}]
     },
     "LiveStart": {
       "x-events": ["live.start"], "x-direction": "client-to-brain",

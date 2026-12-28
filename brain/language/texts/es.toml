@@ -87,8 +87,6 @@ try_again = "Reintentar"
 read = "Leer"
 # en: Say “open Notes”
 say_something = "Di «abre Notas»"
-# en: Work behind my windows
-works_behind = "Trabajar detrás de mis ventanas"
 # en: Recording your voice
 records = "Grabando tu voz"
 # en: Settings
@@ -154,8 +152,8 @@ microphone.short = "Activa el micrófono para Dardo"
 microphone.full = "Dardo no puede oírte. En Ajustes del Sistema > Privacidad y seguridad > Micrófono, activa Dardo."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo solo puede usar las apps elegidas"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "macOS solo deja que Dardo use las apps que elegiste, y lo que escribe puede perderse. Dale todo el Mac en Ajustes del Sistema > Privacidad y seguridad > System & App Protection Override, o activa «Trabajar detrás de mis ventanas» en el menú para que trabaje en una de esas apps."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS solo deja que Dardo use las apps que elegiste, y lo que escribe puede perderse. Dale todo el Mac en Ajustes del Sistema > Privacidad y seguridad > System & App Protection Override, o activa «Trabajar detrás de mis ventanas» en los ajustes de Dardo para que trabaje en una de esas apps."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Dardo no podría parar cuando se lo pidas"
 # en: Your settings file has a mistake
@@ -509,6 +507,8 @@ microphone = "Micrófono"
 system_default = "El del sistema"
 # en: One that is not connected
 not_connected = "Uno que no está conectado"
+# en: Work behind my windows
+works_behind = "Trabajar detrás de mis ventanas"
 # en: Text size of answers
 text_size = "Tamaño de las respuestas"
 # en: Standard
@@ -1564,8 +1564,8 @@ gone = "Claude Code ya tiene tu mensaje."
 
 # en: It is open.
 is_open = "Está abierto."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "Está abierto, pero detrás de tus ventanas. Para verlo, desactiva «{switch}» en el menú de Dardo."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "Está abierto, pero detrás de tus ventanas. Para verlo, desactiva «{switch}» en los ajustes de Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "He copiado una imagen en el portapapeles. Sustituye a lo que tenías copiado."

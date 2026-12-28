@@ -58,6 +58,16 @@ impl App {
                     open.goes_to(display);
                 }
             }
+            Told::LooksInto(app) => {
+                if let Some(open) = &mut self.open {
+                    open.goes_into(app);
+                }
+            }
+            Told::LooksBack => {
+                if let Some(open) = &mut self.open {
+                    open.goes_back();
+                }
+            }
             Told::Began(order) => {
                 self.glance.is_over();
                 // What they say themselves they see as they say it.

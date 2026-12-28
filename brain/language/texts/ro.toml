@@ -82,8 +82,6 @@ try_again = "Reîncercați"
 read = "Citiți"
 # en: Say “open Notes”
 say_something = "Spuneți „open Notes” (deschide Notițe)"
-# en: Work behind my windows
-works_behind = "Lucrează în spatele ferestrelor mele"
 # en: Recording your voice
 records = "Vă înregistrează"
 # en: Settings
@@ -151,8 +149,8 @@ microphone.short = "Activați microfonul pentru Dardo"
 microphone.full = "Dardo nu vă poate auzi. În Configurări sistem > Intimitate și securitate > Microfon, activați Dardo."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo are voie doar în aplicațiile alese"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "macOS îi permite lui Dardo să folosească doar aplicațiile pe care le-ați ales, iar ce scrie se poate pierde. Dați-i acces la tot Mac-ul în Configurări sistem > Intimitate și securitate > System & App Protection Override sau activați „Lucrează în spatele ferestrelor mele” în meniu, ca să lucreze într-una dintre aceste aplicații."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS îi permite lui Dardo să folosească doar aplicațiile pe care le-ați ales, iar ce scrie se poate pierde. Dați-i acces la tot Mac-ul în Configurări sistem > Intimitate și securitate > System & App Protection Override sau activați „Lucrează în spatele ferestrelor mele” în configurările lui Dardo, ca să lucreze într-una dintre aceste aplicații."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Nu ați putea opri Dardo"
 # en: Your settings file has a mistake
@@ -508,6 +506,8 @@ microphone = "Microfon"
 system_default = "Cel al sistemului"
 # en: One that is not connected
 not_connected = "Un microfon neconectat"
+# en: Work behind my windows
+works_behind = "Lucrează în spatele ferestrelor mele"
 # en: Text size of answers
 text_size = "Mărimea textului din răspunsuri"
 # en: Standard
@@ -1541,8 +1541,8 @@ gone = "Mesajul dvs. a ajuns la Claude Code."
 
 # en: It is open.
 is_open = "Este deschis."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "Este deschis, dar în spatele ferestrelor dumneavoastră. Ca să îl vedeți, dezactivați „{switch}” în meniul lui Dardo."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "Este deschis, dar în spatele ferestrelor dumneavoastră. Ca să îl vedeți, dezactivați „{switch}” în configurările lui Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Am copiat o imagine în clipboard. A înlocuit ce copiaserăți înainte."
