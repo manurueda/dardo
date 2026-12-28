@@ -335,7 +335,15 @@ impl OneYes {
         if only_sends && is_free && by_return && self.looks_for(&one, written.as_deref()).await {
             return Some(Answer::Opens);
         }
-        if self.is_unsure || one.asks_each || !only_sends || !is_free || !by_return && !on.is_some_and(is_send) {
+        // What went out would go out once more after a restart, and be counted anew.
+        let is_kept = place.services.repeats().is_kept();
+        if self.is_unsure
+            || !is_kept
+            || one.asks_each
+            || !only_sends
+            || !is_free
+            || !by_return && !on.is_some_and(is_send)
+        {
             return None;
         }
         if line.typed().is_some_and(has_line_break) {

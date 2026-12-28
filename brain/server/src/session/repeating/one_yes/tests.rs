@@ -1943,3 +1943,27 @@ async fn what_makes_room_in_the_middle_of_it_is_said_not_to_be_done() {
         }
     }
 }
+
+/// The disk is full: what went out could not be written down, and after a restart it would go out once more.
+#[cfg(unix)]
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_cannot_be_written_down_is_asked_about() {
+    use std::fs::{Permissions, set_permissions};
+    use std::os::unix::fs::PermissionsExt;
+    for wish in [EACH, ASKS] {
+        let world = chat(WRITES).await;
+        sees(&world, SHOWN, NOT_SHOWN);
+        news(&world, NOT_SHOWN);
+        begins(&world, wish, true).await.unwrap();
+        pass(20).await;
+        let before = sent(&world);
+        let may = |mode| set_permissions(world.services.data.path(), Permissions::from_mode(mode)).unwrap();
+        may(0o500);
+        if wish == EACH {
+            sees(&world, SHOWN, SHOWN);
+        }
+        minutes(&world, 11).await;
+        assert_eq!((sent(&world), questions(&world).len()), (before, 2), "{wish}");
+        may(0o700);
+    }
+}
