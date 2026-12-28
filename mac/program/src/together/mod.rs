@@ -42,6 +42,8 @@ const CHAT: i32 = 11;
 const TERMINAL: i32 = 12;
 const NOTES: i32 = 13;
 const SCREEN: Rect = Rect::new(0.0, 0.0, 400.0, 200.0);
+/// The other display, to the right.
+const BESIDE: Rect = Rect::new(400.0, 0.0, 400.0, 200.0);
 
 /// Dardo as it runs, and what the user sees of it.
 struct App {
@@ -194,11 +196,11 @@ fn editor(button: &str) -> Arc<FakeElement> {
 /// a clock in a corner. Where the model clicks nothing changes, until they tick
 /// something there.
 async fn film(mac: Rc<FakeMac>, is_ticked: Rc<Cell<bool>>) {
-    let mapping = Mapping {
+    let mapping = |display| Mapping {
         width: 200,
         height: 100,
-        display: LEFT,
-        area: SCREEN,
+        display,
+        area: if display == LEFT { SCREEN } else { BESIDE },
     };
     let pictures = [false, true].map(|is_ticked| {
         [90, 200].map(|clock| {
@@ -221,9 +223,10 @@ async fn film(mac: Rc<FakeMac>, is_ticked: Rc<Cell<bool>>) {
     let mut watches = 0;
     for clock in [0, 1].into_iter().cycle() {
         let looks_at = mac.looks_at();
-        let app = match &looks_at {
-            Some(Sight::App(app)) => Some(found(app)),
-            _ => None,
+        let (app, display) = match &looks_at {
+            Some(Sight::App(app)) => (Some(found(app)), LEFT),
+            Some(Sight::Screen(Some(display))) => (None, *display),
+            _ => (None, LEFT),
         };
         let windows = app.as_ref().map(|_| 1);
         if mac.looked() > watches {
@@ -238,7 +241,7 @@ async fn film(mac: Rc<FakeMac>, is_ticked: Rc<Cell<bool>>) {
         if looks_at.is_some() && app.as_ref().is_none_or(shows) {
             mac.see(Seen::Shot(Shot {
                 jpeg: pictures[usize::from(is_ticked.get())][clock].clone(),
-                mapping,
+                mapping: mapping(display),
                 windows,
                 changed: None,
                 captured: now(),

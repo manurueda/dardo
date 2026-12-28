@@ -574,8 +574,13 @@ impl Desk for LiveDesk {
 
     fn make_room(&self) -> LocalBoxFuture<'_, Option<String>> {
         Box::pin(async {
-            let task = self.planning.make_room().await?;
-            let board = &self.place.board;
+            let (board, was_busy) = (&self.place.board, self.place.floor.is_busy());
+            let task = self.planning.make_room().await;
+            if was_busy {
+                // It may have worked behind their windows, and what they ask for now is about those.
+                self.place.screen.turns_to_theirs().await;
+            }
+            let task = task?;
             let title = board.tasks.get(task)?.title;
             Some(format!("Their request {title:?} ended: {}", how_it_ended(board, task)))
         })

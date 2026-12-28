@@ -59,7 +59,10 @@ impl Planning {
             _ => self.place.failed(outcome.as_str(), failure),
         }
         self.place.board.note(task, &note);
-        Ending::Failed
+        match outcome {
+            Outcome::Unverified { may_be: true, .. } => Ending::Unsure,
+            _ => Ending::Failed,
+        }
     }
 
     /// The model could not do it, and has told the user so.
@@ -89,8 +92,8 @@ impl Planning {
                 self.unbegun.borrow_mut().extend(trace.did_nothing().then_some(task));
                 trace.ends(End::WentOn);
             }
-            (Ending::Stopped | Ending::Failed, Some(_)) => trace.ends(End::Stopped),
-            (Ending::Stopped | Ending::Failed, None) => trace.fails(&words()),
+            (Ending::Stopped | Ending::Failed | Ending::Unsure, Some(_)) => trace.ends(End::Stopped),
+            (Ending::Stopped | Ending::Failed | Ending::Unsure, None) => trace.fails(&words()),
         }
     }
 

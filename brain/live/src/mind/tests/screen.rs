@@ -334,6 +334,27 @@ async fn it_sees_nothing_ahead_of_words_that_need_no_screen() {
     assert_eq!(model.turns(), 6);
 }
 
+/// It has worked in the chat behind their windows, and they begin with something new.
+#[tokio::test(start_paused = true)]
+async fn no_picture_of_an_app_behind_their_windows_goes_ahead_of_their_words() {
+    let world = World::new();
+    let model = ScriptedModel::new(["DONE"; 9]);
+    let mut mind = mind(&world, &model);
+    let pictures = || model.sent.borrow().iter().map(|sent| sent.images).collect::<Vec<_>>();
+    talks(&mut mind, "what is this?", true, || {}).await;
+    assert_eq!(pictures(), [1]);
+    world.push_screen(1.0, Some((30, 90)));
+    world.ring.newest().unwrap().describe(FrameMeta {
+        app: Some("Chat".into()),
+        ..FrameMeta::default()
+    });
+    let _ = timeout(Duration::from_millis(1), mind.rest(true)).await;
+    assert_eq!(pictures(), [1], "the chat has changed, and nobody means that");
+    world.push_screen(2.0, Some((60, 90)));
+    let _ = timeout(Duration::from_millis(1), mind.rest(true)).await;
+    assert_eq!(pictures(), [1, 1], "that is their screen again");
+}
+
 #[tokio::test(start_paused = true)]
 async fn it_shows_nothing_ahead_without_internet() {
     let world = World::new();

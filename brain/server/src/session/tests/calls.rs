@@ -2,10 +2,13 @@
 
 use std::cell::RefCell;
 
+use base64::Engine;
+use base64::prelude::BASE64_STANDARD;
 use dardo_data::End;
 use futures_util::future::join;
 use tokio::time::Instant;
 
+use super::behind::turns_back;
 use super::*;
 use crate::session::testing::came;
 
@@ -350,6 +353,42 @@ async fn what_another_program_wants_is_an_order_with_its_name() {
             assert_eq!(world.app.values(kind, "who"), [name], "{kind}");
         }
     }
+}
+
+const ALONE: &str = "of \"Chat\" alone, behind the user's windows";
+
+/// Dardo has worked in the chat behind their windows, or still does. Whoever asks for the screen means what they see, and
+/// would take the chat for the app in front.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_program_sees_what_they_see_or_hears_which_app_it_is_that_it_sees() {
+    for (is_at_work, comes_back) in [(false, true), (false, false), (true, true)] {
+        let (world, _) = announcing("background", [""; 0]);
+        let mut reported = state(Some(true));
+        reported["frontmost_app"] = json!("Mail");
+        world.say("client.state", reported).await;
+        world.app.show_the_chat();
+        let newest = || BASE64_STANDARD.encode(&world.place.screen.ring.newest().unwrap().jpeg);
+        let chat = newest();
+        let _turn = is_at_work.then(|| world.place.floor.take());
+        let after = comes_back.then_some(300);
+        let (seen, ()) = join(world.job(json!({"op": "see"})), turns_back(&world, after)).await;
+        let expected = match comes_back && !is_at_work {
+            true => json!({"app": "Mail", "jpeg": newest()}),
+            false => json!({"app": "Mail", "jpeg": chat, "picture": ALONE}),
+        };
+        assert_eq!(seen, expected, "at work: {is_at_work}, comes back: {comes_back}");
+    }
+    let (world, _) = announcing("background", ["press tab\ndone \"It is 42.\"\n"]);
+    let shows = async {
+        while world.app.lines().is_empty() {
+            sleep(Duration::from_millis(1)).await;
+        }
+        // The line has run by then.
+        sleep(Duration::from_millis(20)).await;
+        world.app.show_the_chat();
+    };
+    let (answer, ()) = join(world.job(wants("add up the budget")), shows).await;
+    assert_eq!(answer["picture"], ALONE, "of its own job as well");
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]

@@ -1,5 +1,9 @@
 //! Dardo works in an app behind the windows of the user, who goes on with theirs.
 
+use std::pin::pin;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::task::{Context, Wake, Waker};
+
 use super::*;
 
 /// Of the chat, where the editor has one of its own.
@@ -379,10 +383,22 @@ async fn a_question_leaves_the_pictures_on_the_display_that_they_look_at() {
         world.pictured().await;
         world.asks_for(is_task).await;
         assert_eq!(world.pictures_go().await, Vec::<String>::new(), "a task: {is_task}");
-        // The first keys go to the editor all the same, and the pictures with them.
+        // The first keys go to the editor all the same. They do not see it there, so the pictures are of that alone.
         world.line("c_1", "press cmd+a");
-        assert_eq!(told!(world, Told::LooksAt(display) => display), 1);
+        assert_eq!(told!(world, Told::LooksInto(app) => app), EDITOR);
     }
+}
+
+/// The pictures were of the other display, and they have moved the pointer since.
+#[tokio::test(flavor = "local")]
+async fn what_they_have_before_them_is_seen_with_all_of_their_display() {
+    let mut world = with_two_displays(Mode::Background).await;
+    world.desk.point(Point::new(100.0, 50.0));
+    world.session.is_shown(Shows::Display(2));
+    world.shows_of(2, BESIDE, b"the chat");
+    world.pictured().await;
+    world.line("c_1", "press cmd+a");
+    assert_eq!(told!(world, Told::LooksAt(display) => display), 1);
 }
 
 /// The app that has the keys shows its window under that of another one, as after a click on the desktop. Nobody named it.
@@ -464,5 +480,113 @@ async fn only_what_works_behind_them_leads_the_pictures_away() {
         sleep(Duration::from_millis(700)).await;
         let mut told = std::iter::from_fn(|| world.told.try_recv().ok());
         assert!(!told.any(|told| matches!(told, Told::LooksInto(_))), "{mode:?}");
+    }
+}
+
+/// It has worked there, and is through. The brain does not know that yet, and has a picture of the chat.
+#[tokio::test(flavor = "local")]
+async fn a_place_in_an_old_picture_of_the_chat_is_pressed_nowhere() {
+    let (mut world, [save, send]) = World::with_a_chat(|_| {}).await;
+    let number = world.works_in_the_chat().await;
+    world.says(ev::LIVE_ACTIVITY, json!({"who": "agent", "active": false}));
+    told!(world, Told::LooksBack => ());
+    world.lines(json!([{"cmd_id": "c_1", "line": "click 20 15", "frame_seq": number}]));
+    let refused = world.result().await.error.unwrap();
+    assert!(refused.starts_with("stale_target: "), "{refused}");
+    assert!(save.done().is_empty() && send.done().is_empty());
+    // It says there how it goes on in the chat, for whoever wants that.
+    world.shows_theirs();
+    assert_eq!(world.pictured().await.1, None);
+    world.line("c_2", "open \"Chat\"");
+    told!(world, Told::LooksInto(_) => ());
+    world.shows_the_chat();
+    let (number, _) = world.pictured().await;
+    assert!(world.result().await.ok);
+    world.lines(json!([{"cmd_id": "c_3", "line": "click 20 15", "frame_seq": number}]));
+    assert!(world.result().await.ok);
+    assert_eq!((save.done().len(), send.done().len()), (0, 1));
+}
+
+/// An app of the menu bar shows no window when it is opened, and a launcher only one that floats over all others. They see
+/// both, and the model does, too: to open it once more leads nowhere.
+#[tokio::test(flavor = "local")]
+async fn what_the_opened_app_shows_without_a_window_can_be_pressed() {
+    let (mut world, [save, _]) = World::with_a_chat(|_| {}).await;
+    world.desk.close_window(WINDOW);
+    let element = |role| FakeElement::new(role).of(CHAT);
+    let (bar, there) = (Rect::new(0.0, 0.0, 400.0, 12.0), Rect::new(360.0, 0.0, 20.0, 12.0));
+    let icon = element("AXMenuBarItem")
+        .titled("Chat")
+        .placed(there)
+        .doing(&["AXPress"]);
+    let extras = element("AXMenuBar").placed(bar).around(std::slice::from_ref(&icon));
+    let app = element("AXApplication").with("AXExtrasMenuBar", Attribute::Element(extras));
+    world.desk.describe(CHAT, app);
+    world.desk.show_menu_bar(9, bar);
+    world.line("c_1", "open \"Chat\"");
+    assert_eq!(world.hears().await, ["in Chat NoWindow", "ok"]);
+    // What lies beside it is theirs.
+    world.line("c_2", "click 20 15");
+    let refused = world.result().await.error.unwrap();
+    assert!(refused.starts_with("stale_target: "), "{refused}");
+    world.sent.sent();
+    world.line("c_3", "click 185 3");
+    let pressed = world.result().await;
+    assert!(pressed.ok, "{pressed:?}");
+    let sent = world.sent.sent();
+    assert!(
+        !sent.is_empty() && sent.iter().all(|(_, to)| *to == To::Process(CHAT)),
+        "{sent:?}"
+    );
+
+    let (mut world, [its_save, send]) = World::with_a_chat(|_| {}).await;
+    world.desk.close_window(WINDOW);
+    world.desk.float_window(9, CHAT, Rect::new(0.0, 0.0, 100.0, 60.0));
+    world.desk.bring_forward(EDITOR);
+    world.line("c_1", "open \"Chat\"");
+    assert_eq!(world.hears().await, ["in Chat NoWindow", "ok"]);
+    world.line("c_2", "click 20 15");
+    let pressed = world.result().await;
+    assert!(pressed.ok, "{pressed:?}");
+    assert_eq!(send.done(), ["AXPress"]);
+    assert!(save.done().is_empty() && its_save.done().is_empty());
+}
+
+/// How often whoever waits was woken.
+#[derive(Default)]
+struct Wakes(AtomicUsize);
+
+impl Wake for Wakes {
+    fn wake(self: Arc<Self>) {
+        self.0.fetch_add(1, Ordering::Relaxed);
+    }
+}
+
+/// To look four times a second would keep the Mac awake all day for nothing. `mode`: with the switch off, and with it on.
+#[tokio::test(flavor = "local")]
+async fn nobody_looks_behind_their_windows_until_something_works_there() {
+    for mode in [Mode::Drive, Mode::Background] {
+        let (world, _) = World::with_a_chat(|settings| settings.mode = mode).await;
+        let (worker, wakes, tells) = (&world.session.worker, Arc::<Wakes>::default(), || {});
+        let waker = Waker::from(wakes.clone());
+        let mut follows = pin!(worker.follow_behind(&tells));
+        // It goes on until it waits. How often it is woken in the time of some looks.
+        let mut woken = async || {
+            let before = wakes.0.load(Ordering::Relaxed);
+            assert!(follows.as_mut().poll(&mut Context::from_waker(&waker)).is_pending());
+            sleep(Duration::from_millis(700)).await;
+            wakes.0.load(Ordering::Relaxed) - before
+        };
+        assert_eq!(woken().await, 0, "{mode:?}, nothing works");
+        world.line("c_1", "wait 9000");
+        while worker.is_idle() {
+            yield_now().await;
+        }
+        if mode == Mode::Drive {
+            assert_eq!(woken().await, 0, "it works in front of them");
+            world.wants(Mode::Background);
+            assert_eq!(woken().await, 1, "they turn it on in the middle");
+        }
+        assert_eq!(woken().await, 1, "{mode:?}, a line works");
     }
 }

@@ -238,7 +238,9 @@ that they have in front. Any other setting takes another session.
 
 Behind their windows nothing comes to the front, and a picture of the screen shows
 nothing of what a line did there. So the pictures go to the app that the last line
-went to, and are of that one alone (`follow` in `session/screen.rs` of `mac/app`).
+went to, and are of that one alone (`follow` in `session/screen.rs` of `mac/app`),
+unless the user has it before them: on the display with their pointer, and nothing
+covers it.
 They stay with what the user looks at until a line has gone somewhere: a question
 opens nothing that is theirs. `works_in` in `client.state` has the name of the app,
 which a question says, and why no picture shows it: its last window has closed, it
@@ -246,6 +248,14 @@ has none on this desktop, or the first picture is still on its way. The model he
 that before it hears what the line did, and until a picture comes nothing is pressed
 in the ones of the screen. An arrow would point at a window of theirs, so there is
 none.
+
+They are of the screen again once nothing works there: when a task ends, and after a
+line of Live as soon as no app can ask anything because of it (`lets_go` in
+`session/mod.rs` of `brain/server`), also when nobody says anything for hours. From
+then on a place in a picture of that app is pressed nowhere (`unless_blind` in
+`mac/app`). Whoever looks for the user waits for a picture of the screen, a second at
+most (`turns_to_theirs`): what they order while a job works there, the next task, what
+goes on by itself, and another program.
 
 ## The names of tabs, windows and apps
 

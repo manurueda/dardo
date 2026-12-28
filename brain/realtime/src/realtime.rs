@@ -1,6 +1,8 @@
 //! A live conversation as its owner holds it.
 
+use std::cell::Cell;
 use std::future::Future;
+use std::rc::Rc;
 
 use dardo_kernel::Platform;
 use dardo_kernel::speech::Samples;
@@ -8,6 +10,7 @@ use dardo_live::Finder;
 use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
 use tokio::sync::watch;
 use tokio::task::spawn_local;
+use tokio::time::Instant;
 
 use crate::service::Service;
 use crate::talk::{Order, talk};
@@ -30,6 +33,8 @@ pub struct Realtime {
     provider: String,
     fell_back: Option<String>,
     fps: f64,
+    /// See [`Realtime::goes_on`].
+    until: Rc<Cell<Option<Instant>>>,
     ended: watch::Receiver<Option<String>>,
 }
 
@@ -43,9 +48,11 @@ impl Realtime {
         let fps = service.facts().fps;
         let (orders, inbox) = unbounded_channel();
         let (tell, ended) = watch::channel(None);
+        let until = Rc::<Cell<Option<Instant>>>::default();
+        let its = until.clone();
         // Not a `Job`: it ends when `orders` is dropped, and says goodbye.
         spawn_local(async move {
-            let why = talk(service, parts, inbox).await;
+            let why = talk(service, parts, inbox, its).await;
             let _ = tell.send(why);
         });
         Realtime {
@@ -53,6 +60,7 @@ impl Realtime {
             provider,
             fell_back,
             fps,
+            until,
             ended,
         }
     }
@@ -86,6 +94,12 @@ impl Realtime {
     /// Screenshots a second that the service takes at most.
     pub fn fps(&self) -> f64 {
         self.fps
+    }
+
+    /// Whether its next line can go on from the last one: a step of the model is due, its voice still plays, or it has
+    /// asked them something just now.
+    pub fn goes_on(&self) -> bool {
+        self.until.get().is_some_and(|until| Instant::now() < until)
     }
 
     /// Wait until the service ends the conversation. The answer is why, in

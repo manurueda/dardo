@@ -924,6 +924,22 @@ async fn a_turn_that_finds_it_so_sends_nothing_and_ends_it() {
     }
 }
 
+/// Its lines get through and send nothing, and nobody can look at the end. They count on it, and hear that it does not go.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_message_that_never_goes_out_is_not_done_though_nobody_could_look() {
+    let settings = json!({"mode": "background", "confirmations": false, "sends": true});
+    let world = chat_with("", settings).await;
+    let clicks = ScriptedModel::new(["click 10 10\ndone \"Sent.\"\n"; 30]);
+    world.services.model.replace(clicks);
+    let judges = [("shown".into(), NOTHING_TO_SEE.into())];
+    world.services.decider.choices.borrow_mut().extend(judges);
+    begins(&world, ASKS, true).await.unwrap();
+    pass(7200).await;
+    assert_eq!(sent(&world), 0, "{:?}", world.app.lines());
+    let over = "Stopped, because it fails each time: Ask Marta how it is going";
+    assert_eq!(found(&world), [over]);
+}
+
 /// Nobody could say who gets it, or they are asked each time, and they let this one go. Whoever looks next has to know of
 /// it all the same, and it is the one of its turn.
 #[tokio::test(flavor = "local", start_paused = true)]

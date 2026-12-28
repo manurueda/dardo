@@ -98,8 +98,8 @@ pub struct Lies {
     app: Process,
     name: Option<String>,
     is_front: bool,
-    /// Whether another window lies over the front one of its own, and on which display that is. `None`: it has none that
-    /// they could work in.
+    /// Whether they do not have the front one of its windows before them, and on which display that is. `None`: it has none
+    /// that they could work in.
     window: Option<(bool, u32)>,
 }
 
@@ -259,6 +259,16 @@ impl Screen {
         self.follows.borrow().as_ref().is_some_and(|it| it.unseen.is_some())
     }
 
+    /// What is there is of the app that it works in, though that shows no window: its icon in the menu bar, or a panel
+    /// that floats over all others.
+    pub async fn is_its_own(&self, place: Option<Point>) -> bool {
+        let Some((it, place)) = self.follows().zip(place) else {
+            return false;
+        };
+        let desk = self.desk.clone();
+        off_thread(move || desk.app_at(place) == Some(it.app.pid)).await
+    }
+
     /// A picture comes that is not from before. Whether it is the first one of where they went.
     pub fn has_come(&self) -> bool {
         let mut follows = self.follows.borrow_mut();
@@ -415,15 +425,19 @@ impl Screen {
     }
 }
 
-/// Whether a window of another app lies over the front one of this app, and on which display that one is. `None`: it
-/// has none that anybody could see.
+/// Whether the user does not have the front window of this app before them, since one of another app lies over it or it is
+/// on another display than their pointer, and on which display it is. `None`: it has none that anybody could see.
 fn window_of(desk: &dyn Desk, app: i32) -> Option<(bool, u32)> {
     let is_to_see = |window: &Window| window.is_ordinary() && window.area.w.min(window.area.h) >= SMALLEST;
     let windows: Vec<_> = desk.windows().into_iter().filter(is_to_see).collect();
     let at = windows.iter().position(|window| window.pid == app)?;
     let area = windows[at].area;
+    let display = desk.display_at(area.center())?.id;
     let is_covered = windows[..at].iter().any(|other| other.area.common(area).is_some());
-    Some((is_covered, desk.display_at(area.center())?.id))
+    let is_elsewhere = desk
+        .display_at(desk.pointer())
+        .is_some_and(|theirs| theirs.id != display);
+    Some((is_covered || is_elsewhere, display))
 }
 
 /// The newest picture as soon as no other follows, and at the latest then.
