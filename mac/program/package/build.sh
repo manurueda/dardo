@@ -56,6 +56,12 @@ if [ -n "$named" ]; then
   printf 'error: the name of your home folder is in the program\n%s\n' "$named" >&2
   exit 1
 fi
+# Since 1.31 the engine for speech tells Microsoft what it does on each computer, when
+# Microsoft builds it. The one in here does not, and the README promises that.
+if LC_ALL=C grep -q -a -F data.microsoft.com "$app/Contents/MacOS/Dardo"; then
+  echo 'error: an address for statistics of Microsoft is in the program' >&2
+  exit 1
+fi
 
 # Which keychains macOS searches, one on each line.
 known="$(security list-keychains -d user | sed -e 's/^ *"//' -e 's/" *$//')"
