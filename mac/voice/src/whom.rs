@@ -18,6 +18,18 @@ const NOBODY: [&str; 6] = [
     "Sound.appex/Contents/MacOS/Sound",
 ];
 
+/// As [`NOBODY`], of Windows. The first waits for the word that wakes an assistant: for
+/// Microsoft the one that hears Cortana is the "Speech Runtime Executable". The second is
+/// Voice Access, which waits for its commands. The last is the settings. They show how loud
+/// a microphone is, and Windows knows that only of one that somebody has open.
+#[cfg(any(windows, test))]
+const NOBODY_ON_WINDOWS: [&str; 3] = ["SpeechRuntime.exe", "VoiceAccess.exe", "SystemSettings.exe"];
+
+/// Edge shows the pages that other apps are made of, such as those of WhatsApp, and hears
+/// for them.
+#[cfg(any(windows, test))]
+const PAGES: &str = "msedgewebview2.exe";
+
 /// Where Xcode has the phones that it simulates. An app that is tried there
 /// opens a microphone again and again, and nobody is on a call.
 const PHONES: [&str; 2] = ["CoreSimulator", "XCTestDevices"];
@@ -64,6 +76,30 @@ pub fn whom(program: &Path, owner: &Path, name: impl FnOnce(&Path) -> Option<Str
     let file = |app: &Path| Some(app.file_stem()?.to_string_lossy().into_owned());
     let name = app.and_then(|app| name(app).or_else(|| file(app)));
     Some(name.map_or(Whom::SomeApp, Whom::App))
+}
+
+/// As [`whom`], on Windows. `program`: the file of it. `name`: what that says of itself.
+#[cfg(any(windows, test))]
+pub fn whom_on_windows(program: &str, name: impl FnOnce(&str) -> Option<String>) -> Option<Whom> {
+    let file = file_on_windows(program);
+    if NOBODY_ON_WINDOWS.iter().any(|nobody| file.eq_ignore_ascii_case(nobody)) {
+        return None;
+    }
+    let says = name(program).map(|name| name.trim().to_owned());
+    let stem = || file.rsplit_once('.').map_or(file, |(stem, _)| stem).to_owned();
+    Some(Whom::App(says.filter(|name| !name.is_empty()).unwrap_or_else(stem)))
+}
+
+/// Whether nobody knows it, but only the program that started it.
+#[cfg(any(windows, test))]
+pub fn hears_for_another(program: &str) -> bool {
+    file_on_windows(program).eq_ignore_ascii_case(PAGES)
+}
+
+/// Where this is tested, a path may be written in another way.
+#[cfg(any(windows, test))]
+fn file_on_windows(program: &str) -> &str {
+    program.rsplit('\\').next().unwrap_or(program)
 }
 
 #[cfg(test)]
@@ -136,6 +172,36 @@ mod tests {
         }
         let own = "/Applications/Sound.app/Contents/MacOS/Sound";
         assert_eq!(whom(own, own), Some(Whom::App("Sound".into())), "that is an app");
+    }
+
+    #[test]
+    fn on_windows_it_is_what_the_file_says_of_itself() {
+        let zoom = r"C:\Users\ana\AppData\Roaming\Zoom\bin\Zoom.exe";
+        let who = |says: Option<&str>| whom_on_windows(zoom, |_| says.map(String::from));
+        assert_eq!(who(Some("Zoom Meetings")), Some(Whom::App("Zoom Meetings".into())));
+        for nothing in [None, Some(""), Some(" ")] {
+            assert_eq!(who(nothing), Some(Whom::App("Zoom".into())), "{nothing:?}");
+        }
+    }
+
+    #[test]
+    fn what_windows_hears_by_itself_is_nobody() {
+        for program in [
+            r"C:\Windows\System32\Speech_OneCore\common\SpeechRuntime.exe",
+            r"C:\Windows\System32\VoiceAccess.exe",
+            r"C:\WINDOWS\ImmersiveControlPanel\systemsettings.exe",
+        ] {
+            assert_eq!(whom_on_windows(program, |_| Some("Windows".into())), None, "{program}");
+        }
+    }
+
+    #[test]
+    fn a_page_in_an_app_hears_for_that_app() {
+        let edge = r"C:\Program Files (x86)\Microsoft";
+        assert!(hears_for_another(&format!(
+            r"{edge}\EdgeWebView\Application\1.2\msedgewebview2.exe"
+        )));
+        assert!(!hears_for_another(&format!(r"{edge}\Edge\Application\msedge.exe")));
     }
 
     #[test]

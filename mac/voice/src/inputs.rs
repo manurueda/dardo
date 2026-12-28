@@ -1,14 +1,19 @@
 //! The microphones of this computer: on a Mac through Core Audio.
+//! On Windows through WASAPI.
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", windows)))]
 mod none;
 #[cfg(target_os = "macos")]
 mod this_mac;
+#[cfg(windows)]
+mod this_windows;
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", windows)))]
 pub use none::NoSound as Here;
 #[cfg(target_os = "macos")]
 pub use this_mac::{CoreAudio, inputs};
+#[cfg(windows)]
+pub use this_windows::{Com, Wasapi as Here};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Input {
@@ -26,6 +31,49 @@ fn speaker_of(microphone: &str) -> Option<String> {
 /// are, and Core Audio mixes those to silence.
 fn first_channel(samples: &[f32], channels: usize) -> impl Iterator<Item = f32> {
     samples.iter().copied().step_by(channels.max(1))
+}
+
+/// How a device of Windows writes its sound. It is not always `f32`, as on a Mac.
+#[cfg(any(windows, test))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Format {
+    is_float: bool,
+    /// Of one sample, and of one from each channel.
+    sample: usize,
+    frame: usize,
+}
+
+#[cfg(any(windows, test))]
+impl Format {
+    /// `kind`: 1 is whole numbers and 3 is floats, as Windows counts them. `None`: it is
+    /// something else, and nobody reads that here.
+    fn new(kind: u32, bits: u16, frame: u16) -> Option<Format> {
+        let is_known = matches!((kind, bits), (1, 16 | 24 | 32) | (3, 32));
+        let (sample, frame) = (usize::from(bits / 8), usize::from(frame));
+        (is_known && frame >= sample).then_some(Format {
+            is_float: kind == 3,
+            sample,
+            frame,
+        })
+    }
+
+    /// Never a mix, as [`first_channel`].
+    fn first_channel(self, sound: &[u8]) -> impl Iterator<Item = f32> {
+        sound
+            .chunks_exact(self.frame)
+            .map(move |frame| self.read(&frame[..self.sample]))
+    }
+
+    /// The bytes of a short number are the high ones of a long number, so one rule is
+    /// enough for all of them. Windows fills a number that has bits to spare like that, too.
+    fn read(self, sample: &[u8]) -> f32 {
+        let mut bytes = [0; 4];
+        bytes[4 - sample.len()..].copy_from_slice(sample);
+        match self.is_float {
+            true => f32::from_le_bytes(bytes),
+            false => i32::from_le_bytes(bytes) as f32 / -(i32::MIN as f32),
+        }
+    }
 }
 
 #[cfg(test)]
@@ -61,6 +109,47 @@ mod tests {
         }
         for channels in [2, 3, 9] {
             assert_eq!(heard(channels, 1), [0.0; 3], "{channels} channels");
+        }
+    }
+
+    /// As a device of Windows writes it.
+    fn written(sound: &[f32], kind: u32, bits: u16) -> Vec<u8> {
+        let write = |sample: &f32| match kind {
+            3 => sample.to_le_bytes(),
+            _ => ((f64::from(*sample) * 2f64.powi(31)) as i32).to_le_bytes(),
+        };
+        let short = 4 - usize::from(bits / 8);
+        sound
+            .iter()
+            .flat_map(|sample| write(sample)[short..].to_vec())
+            .collect()
+    }
+
+    #[test]
+    fn the_same_sound_is_heard_in_every_format_of_windows() {
+        for (kind, bits) in [(1, 16), (1, 24), (1, 32), (3, 32)] {
+            for channels in [1, 2, 4] {
+                let mut sound = sound(channels, 0);
+                // As loud as it gets, in both directions.
+                (sound[0], sound[channels]) = (-1.0, 0.999);
+                let format = Format::new(kind, bits, channels as u16 * bits / 8).unwrap();
+                let heard: Vec<_> = format.first_channel(&written(&sound, kind, bits)).collect();
+                let first: Vec<_> = first_channel(&sound, channels).collect();
+                assert_eq!(heard.len(), first.len());
+                let is_close = |(heard, said): (&f32, &f32)| (heard - said).abs() < 1e-4;
+                assert!(
+                    heard.iter().zip(&first).all(is_close),
+                    "{kind}, {bits} bits, {channels} channels"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn what_nobody_reads_is_no_format() {
+        // The one of old telephones, 8 bits, a float that is twice as long, and no channel.
+        for (kind, bits, frame) in [(6, 8, 1), (1, 8, 2), (3, 64, 16), (1, 16, 0)] {
+            assert_eq!(Format::new(kind, bits, frame), None, "{kind}, {bits} bits");
         }
     }
 
