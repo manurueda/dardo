@@ -11,6 +11,7 @@ use std::sync::LazyLock;
 use dardo_data::without;
 use dardo_kernel::redact::redact;
 use dardo_language::Written;
+use dardo_language::writing::without_quotes;
 use dardo_lines::verb_of;
 use dardo_protocol::brain::{End, Order, OrderLine};
 use dardo_stage::brand::NAME;
@@ -37,8 +38,8 @@ const LAST: usize = 10;
 /// In the place of a name, and of a text that was written.
 const HIDDEN: &str = "\"…\"";
 
-static QUOTED: LazyLock<Pattern> =
-    LazyLock::new(|| Pattern::plain(r#""(?:[^"\\]|\\.)*(?:"|$)|“[^”]*(?:”|$)|«[^»]*(?:»|$)|`[^`]*(?:`|$)"#));
+/// In the marks of a line, of a program or of what a model writes. Those of a language: [`without_quotes`].
+static QUOTED: LazyLock<Pattern> = LazyLock::new(|| Pattern::plain(r#""(?:[^"\\]|\\.)*(?:"|$)|`[^`]*(?:`|$)"#));
 /// What [`without`] puts in the place of a text that was written.
 static COUNT: LazyLock<Pattern> = LazyLock::new(|| Pattern::plain(r"\(\d+ letters?\)"));
 /// Of a page, of somebody's mail, or of a file.
@@ -230,6 +231,7 @@ fn step(line: &OrderLine) -> Option<String> {
 /// it.
 fn hide(words: &str) -> String {
     let words = QUOTED.replace(&squash(&redact(words)), |_| HIDDEN.into());
+    let words = without_quotes(&words, HIDDEN);
     // In between: quotes can be around one, and an address can have one in it.
     let words = COUNT.replace(&words, |_| HIDDEN.into());
     ADDRESS.replace(&words, |_| HIDDEN.into())
@@ -414,6 +416,18 @@ mod tests {
         // Nor where a picture is of what was opened.
         let says = |what: &str| lines.iter().any(|line| line.contains(what));
         assert!(!says("Ana") && !says("pictures"), "{lines:?}");
+    }
+
+    /// A name stands in the marks of the language in which they were told.
+    #[test]
+    fn a_name_is_in_it_in_no_language() {
+        for language in Written::all() {
+            let name = language.texts().writing.quoted("ada/letters-7b");
+            let evidence = fails(&format!("vLLM has no model {name}."), &[&name]);
+            let (title, lines) = written(&evidence.report([].into_iter()).unwrap());
+            let said = [&title, &lines[1]].map(|said| said.replace('\u{200F}', ""));
+            assert_eq!(said, ["vLLM has no model \"…\".", "1. \"…\""], "{language:?}");
+        }
     }
 
     #[test]
