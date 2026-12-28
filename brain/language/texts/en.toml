@@ -1073,6 +1073,18 @@ change_it = "{says} means {means}. Change it?"
 already_means = "{says} already means {means}."
 does_something_else = "{says} already does something else, so pick another word."
 
+# The file with what they told Dardo to remember, which they read and change by hand.
+[knows]
+# Over all of it.
+title = "What Dardo knows of you"
+# These three stand before a colon, as the beginning of a line under the name of somebody or something. What else they
+# call it, as in "also: Martita, Marta from the studio".
+also = "also"
+# The app, the folder or the page that it is, as in "opens: ~/jobs/workshop".
+opens = "opens"
+# The last day on which that holds, as in "until: 2027-01-02".
+until = "until"
+
 # Why Dardo did not end what they asked for.
 [gave_up]
 same_thing = "I did the same three times and got nowhere, so I stopped."

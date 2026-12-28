@@ -1476,6 +1476,16 @@ already_means = "{says} ya significa {means}."
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says} ya hace otra cosa: elige otra palabra."
 
+[knows]
+# en: What Dardo knows of you
+title = "Lo que Dardo sabe de ti"
+# en: also
+also = "también"
+# en: opens
+opens = "abre"
+# en: until
+until = "hasta"
+
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
 same_thing = "He hecho lo mismo tres veces y no he llegado a nada, así que lo dejo."

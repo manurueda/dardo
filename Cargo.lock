@@ -519,6 +519,7 @@ dependencies = [
  "dardo-hands",
  "dardo-instant",
  "dardo-kernel",
+ "dardo-knows",
  "dardo-language",
  "dardo-lines",
  "dardo-protocol",
@@ -724,6 +725,18 @@ dependencies = [
  "tokio",
  "toml",
  "url",
+]
+
+[[package]]
+name = "dardo-knows"
+version = "0.0.0"
+dependencies = [
+ "dardo-kernel",
+ "dardo-language",
+ "dardo-lines",
+ "dardo-text",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]
@@ -976,6 +989,7 @@ dependencies = [
  "dardo-gate",
  "dardo-instant",
  "dardo-kernel",
+ "dardo-knows",
  "dardo-language",
  "dardo-lines",
  "dardo-list",

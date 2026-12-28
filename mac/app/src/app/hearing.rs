@@ -91,7 +91,7 @@ impl App {
         });
         // It is tried again and again, and the same reason is no news.
         if let Some(why) = why.as_ref().filter(|why| self.why_it_did_not_come() != Some(*why)) {
-            self.evidence.fails_in_passing(why);
+            self.evidence().fails_in_passing(why);
         }
         self.view.download = why.map(|why| Download { spec, share: Err(why) });
     }

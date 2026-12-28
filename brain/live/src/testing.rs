@@ -7,7 +7,7 @@ use std::rc::{Rc, Weak};
 use std::time::Duration;
 
 use dardo_gate::{Looked, Matter, Question, Reply};
-use dardo_kernel::config::{Remembered, SpokenShortcut, SpokenShortcuts, ToDo, Words};
+use dardo_kernel::config::{Card, Remembered, SpokenShortcut, SpokenShortcuts, ToDo, Words};
 use dardo_kernel::job::{unless, wait_until};
 use dardo_kernel::online::Online;
 use dardo_kernel::{Frame, FrameRing, SessionClock};
@@ -530,6 +530,18 @@ impl Desk for FakeDesk {
         let kept = self.remembered.change(|all| {
             all.retain(|one| Some(one.as_str()) != instead);
             all.push(what.into());
+        });
+        kept.map(|()| "ok".into()).ok_or("they want no memory".into())
+    }
+
+    fn know(&self, name: &str, parts: &[String]) -> Result<String, String> {
+        let kept = self.remembered.change_book(|book| {
+            book.cards.retain(|card| card.name != name);
+            book.cards.push(Card {
+                name: name.into(),
+                text: parts.join("\n"),
+                ..Card::default()
+            });
         });
         kept.map(|()| "ok".into()).ok_or("they want no memory".into())
     }

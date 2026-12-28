@@ -79,6 +79,17 @@ impl Memory {
         self.kept.iter().rev().map(|entry| entry.text.clone()).collect()
     }
 
+    /// All of that, and what an older app noted.
+    pub fn told(&self) -> Vec<String> {
+        let all = self.kept.iter().chain(&self.notes);
+        all.map(|entry| entry.text.clone()).collect()
+    }
+
+    /// All of that stands somewhere else from now on.
+    pub fn hand_over(&mut self) {
+        self.kept.clear();
+    }
+
     /// All of that, as the brain has it now. When nothing is left of it, they have
     /// forgotten what they told the older app as well.
     pub fn keep(&mut self, all: Vec<String>) {

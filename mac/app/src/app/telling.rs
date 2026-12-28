@@ -350,7 +350,7 @@ impl App {
         }
         match error.tried {
             Some(tried) => {
-                self.evidence.fails(&notice.full, &tried);
+                self.evidence().fails(&notice.full, &tried);
                 self.reads(&notice.full);
                 self.show.failed(notice.full, tried);
             }
