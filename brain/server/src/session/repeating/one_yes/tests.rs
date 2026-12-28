@@ -512,31 +512,41 @@ async fn somebody_looks_also_where_the_app_says_nothing() {
     }
 }
 
-/// Many an app finds somebody by their name and Return, and what is looked for goes to nobody, whatever kind of field that
-/// is. While the app looks it may say late what has the keys: nobody waits for this turn, so it does.
+/// What has the keys while somebody is looked for: many a page calls a text field or a text area so.
+fn search(role: &str) -> Value {
+    let mut search = named(role, "Search");
+    search["app"] = json!(CHAT);
+    search
+}
+
+/// Her chat comes up once she has been looked for, and nothing that has a name is under the next click.
+async fn comes_up(world: &World) {
+    let opens = async {
+        while sent(world) == 0 {
+            sleep(Duration::from_millis(1)).await;
+        }
+        world.app.tells_in.set(Duration::ZERO);
+        world.app.there.take();
+        world.app.focused.replace(Some(field("Message", CHAT, "")));
+    };
+    let is_up = timeout(Duration::from_secs(30), opens).await.is_ok();
+    assert!(is_up, "{:?}", questions(world));
+}
+
+/// Many an app finds somebody by their name and Return, and what is looked for goes to nobody. While it looks it may say
+/// late what has the keys: nobody waits for this turn, so it does.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn her_name_is_looked_for_without_a_question() {
     let writes = "click 10 10\ntype \"Marta\"\npress enter\ntype \"How is it going?\"\npress enter\nDONE Sent.";
     for job in ["Ask Marta how it is going", "Send Marta how it is going"] {
         for (role, tells_in) in [("AXTextField", 0), ("AXTextField", 1000), ("AXTextArea", 0)] {
             let world = chat(writes).await;
-            let mut search = named(role, "Search");
-            search["app"] = json!(CHAT);
-            is_at(&world, search);
+            is_at(&world, search(role));
             begins(&world, &ASKS.replace("Ask Marta how it is going", job), true)
                 .await
                 .unwrap();
             world.app.tells_in.set(Duration::from_millis(tells_in));
-            let opens = async {
-                while sent(&world) == 0 {
-                    sleep(Duration::from_millis(1)).await;
-                }
-                world.app.focused.replace(Some(field("Message", CHAT, "")));
-            };
-            assert!(
-                timeout(Duration::from_secs(30), opens).await.is_ok(),
-                "{job}, {role} {tells_in}"
-            );
+            comes_up(&world).await;
             pass(30).await;
             assert_eq!(
                 (sent(&world), questions(&world).len()),
@@ -651,6 +661,25 @@ async fn a_draft_goes_out_by_nothing_that_nobody_can_name() {
     }
 }
 
+/// After a search the words stand in the chat that came up, also when its app does not list them.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_is_written_after_a_search_goes_out_by_nothing_that_nobody_can_name() {
+    let writes = "click 10 10\ntype \"Marta\"\npress enter\ntype \"How is it going?\"\nclick 20 20\nDONE Sent.";
+    let mut message = field("Message", CHAT, "");
+    message["y"] = json!(700);
+    for role in ["AXTextField", "AXTextArea"] {
+        let world = chat(writes).await;
+        is_at(&world, search(role));
+        world.app.shows.replace(vec![message.clone()]);
+        begins(&world, ASKS, true).await.unwrap();
+        comes_up(&world).await;
+        pass(30).await;
+        let lines = world.app.lines();
+        let last = lines.last().map(String::as_str);
+        assert_eq!(last, Some("type \"How is it going?\""), "{role}: {lines:?}");
+    }
+}
+
 /// Nor does it hold anything else up: what is named, what is in another app, and who types her name to look for her.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_can_send_nothing_is_pressed() {
@@ -680,6 +709,7 @@ async fn what_can_send_nothing_is_pressed() {
     let world = chat(&writes("chat.example")).await;
     is_at(&world, field("Adress- und Suchleiste", CHAT, ""));
     world.app.there.replace(None);
+    world.app.shows.replace(vec![message]);
     begins(&world, ASKS, true).await.unwrap();
     pass(30).await;
     assert_eq!(world.app.lines().len(), 2, "{:?}", world.app.lines());

@@ -533,6 +533,19 @@ mod tests {
         }
     }
 
+    /// A message keeps the keys when its Return sends it. What was looked for is there then, and has them.
+    #[test]
+    fn a_search_lets_go_of_the_keys_whatever_its_role() {
+        for (role, title, keeps) in [
+            ("AXTextArea", "Message", true),
+            ("AXTextArea", "Search", false),
+            ("AXTextField", "Search", false),
+        ] {
+            let has_them = last_targets(&["press return", "press return"], &focus_on(role, title));
+            assert_eq!(has_them.contains(&title.into()), keeps, "{role} {title}");
+        }
+    }
+
     /// In any other app these keys say what they do.
     #[test]
     fn every_key_lands_on_what_has_them_in_a_window_of_dardo() {

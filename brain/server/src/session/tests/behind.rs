@@ -66,31 +66,6 @@ async fn a_message_is_asked_about_whatever_they_have_in_front() {
     assert_eq!(asked[0], asked[1]);
 }
 
-/// Many an app finds somebody by their name and Return, and then the chat has the keys. What is sent there is asked about,
-/// whatever kind of field the search is.
-#[tokio::test(flavor = "local", start_paused = true)]
-async fn a_message_is_asked_about_after_a_search_for_who_gets_it() {
-    for role in ["AXTextField", "AXTextArea"] {
-        let lines = ["click 10 10\ntype \"Ana\"\npress return\ntype \"hello\"\npress return\ndone \"sent\"\n"];
-        let (world, _) = in_the_chat(json!({"sends": false}), &lines).await;
-        let search = named(role, "Search");
-        world.app.there.replace(Some(search.clone()));
-        world.app.focused.replace(Some(search));
-        let opens = async {
-            while !world.app.lines().contains(&"press return".into()) {
-                sleep(Duration::from_millis(1)).await;
-            }
-            world.app.focused.replace(Some(named("AXTextArea", "Message")));
-        };
-        let has_opened = timeout(Duration::from_secs(5), opens);
-        join(world.types("write hello to Ana", false), has_opened).await;
-        sleep(Duration::from_secs(5)).await;
-        let sent = world.app.lines().iter().filter(|line| *line == "press return").count();
-        let asked = world.app.values("confirm.request", "summary");
-        assert_eq!((sent, asked.len()), (1, 1), "{role}: {asked:?}");
-    }
-}
-
 /// They mean the button that they see. A task that worked in the chat has made room for this, and the pictures are on
 /// their way back to the screen, or stay away.
 #[tokio::test(flavor = "local", start_paused = true)]
