@@ -6,6 +6,7 @@ use dardo_kernel::config::Card;
 use dardo_knows::Page;
 use dardo_lines::itself::{Part, part_of};
 use dardo_live::{News, Ordered};
+use dardo_planner::answer_card;
 use dardo_protocol::Origin;
 
 use super::*;
@@ -735,6 +736,24 @@ async fn of_a_page_they_hear_whose_it_is() {
     assert!(knows("https://studio.example/other").is_err());
     assert_eq!(knows(link), Ok("ok".into()));
     assert_eq!(known(&world), [format!("El estudio (opens: {link})")]);
+}
+
+/// What has no room in the bubble stands on a card, and what they say to that is an answer as well.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_yes_may_be_to_a_question_on_a_card() {
+    let world = World::with(json!({"mode": "drive"}), ScriptedModel::new([""; 0]), config());
+    let desk = desk(&world, &world.session.live).await;
+    remembers(&world, &[]);
+    let number = "Mi número de teléfono es 600 111 222";
+    desk.tell(says("Recuerda mi número de teléfono"));
+    assert!(desk.remember(number, None).is_err());
+    let asks = "Aún no está guardado, porque el número está en la página y no lo has dicho tú. ¿Quieres que recuerde \
+                que tu número de teléfono es 600 111 222?";
+    let card = answer_card(asks).unwrap().to_string();
+    assert!(desk.take_turn().unwrap().act(&card).await.unwrap().ran());
+    desk.tell(says("Sí"));
+    assert_eq!(desk.remember(number, None), Ok("ok".into()));
+    assert_eq!(kept(&world), [number]);
 }
 
 /// The model writes the day, and hears which one it is.
