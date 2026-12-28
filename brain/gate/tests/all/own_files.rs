@@ -233,8 +233,10 @@ async fn a_line_that_chooses_who_thinks_is_told_whole() {
 /// The card has room for the beginning of a long line, and whom they say yes to can stand at its end.
 #[tokio::test]
 async fn whom_a_long_line_chooses_is_on_the_card() {
-    let (chat, terminal) = (field("Message"), field("Terminal 1, zsh"));
-    let asked_for = AskedFor::in_words("build my project, and tell Marta");
+    // Return sends what stands in a field of one line.
+    let chat = Arc::new(element("AXTextField", "Message"));
+    let terminal = field("Terminal 1, zsh");
+    let asked_for = AskedFor::in_words("build my project");
     for (on, line, question) in [
         (
             &terminal,
