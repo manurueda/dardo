@@ -53,7 +53,7 @@ try {
       @{ In = $New; With = @("--version"); Says = "dardo " },
       @{ In = $New; With = @("doctor"); Says = "Brain: part of this program" },
       # It opens the files for the voice first, and then it looks for the model.
-      @{ In = $New; With = @("doctor"); Says = "cohere:transcribe-2-nano, not downloaded" },
+      @{ In = $New; With = @("doctor"); Says = "cohere:transcribe-2-nano, comes when Dardo starts" },
       @{ In = $New; With = $Types; Says = "dry run finished" },
       @{ In = $Alone; With = @("doctor"); Says = "The files for the voice are not beside dardo.exe." },
       @{ In = $Alone; With = $Types; Says = "dry run finished" }
