@@ -173,7 +173,13 @@ impl Computer<'_> {
         }
         let (vendor, model) = split_spec(spec);
         let store = Store::new(&config.env);
-        match (&vendor[..], find(&format!("{vendor}:{model}"))) {
+        let on_this_computer = find(&format!("{vendor}:{model}"));
+        if on_this_computer.is_ok()
+            && let Err(why) = dardo_speech::can_run()
+        {
+            return Access::stopped("cannot run", format!("cannot run. {why}"));
+        }
+        match (&vendor[..], on_this_computer) {
             ("off", _) => Access::ready("typing works and no recording goes anywhere"),
             ("whisper-local", _) => self.whisper_server(model).await,
             (_, Ok(model)) if store.has(model) => Access::ready("downloaded"),

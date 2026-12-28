@@ -19,3 +19,5 @@ lint -p dardo-linux -p dardo-windows
 [ "${1:-}" != lints ] || exit 0
 # Not the examples, which the lints have seen. No comment holds a test.
 cargo test --locked $all --tests --no-fail-fast
+# With the engine in a file beside the program, and without that file.
+cargo test --locked -p dardo-speech --features engine-beside without_the_files

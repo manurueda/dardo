@@ -11,6 +11,8 @@ default = ["engine"]
 # Runs speech models itself. ONNX Runtime comes with it, which is large and
 # needs a recent glibc on Linux.
 engine = ["dep:libc", "dep:ort", "dep:realfft"]
+# ONNX Runtime is a file beside the program instead, and loaded with the first model.
+engine-beside = ["engine", "ort/load-dynamic"]
 
 [dependencies]
 base64.workspace = true

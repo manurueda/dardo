@@ -125,7 +125,9 @@ icu_normalizer = { version = "=2.4.0", default-features = false, features = ["co
 toml = "=1.2.3"
 base64 = "=0.23.1"
 sha2 = "=0.11.3"
-# Speech models on this computer.
+# Speech models on this computer. A new version only after a look at whether its library
+# reports to anybody: Microsoft's own builds do, from ONNX Runtime 1.31 on (docs/Privacy.md
+# there). The scripts of the packages look for the address.
 ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "download-binaries", "tls-native", "api-24"] }
 realfft = "=3.5.1"
 # The languages the user set on this computer, for a speech model that must be told.
