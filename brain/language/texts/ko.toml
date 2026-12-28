@@ -78,8 +78,6 @@ try_again = "다시 시도"
 read = "읽기"
 # en: Say “open Notes”
 say_something = "“메모 열어 줘”라고 말해 보세요"
-# en: Work behind my windows
-works_behind = "내 창 뒤에서 일하기"
 # en: Recording your voice
 records = "목소리를 녹음하고 있어요"
 # en: Settings
@@ -143,8 +141,8 @@ microphone.short = "“마이크”에서 Dardo를 켜 주세요"
 microphone.full = "Dardo가 말을 들을 수 없어요. 시스템 설정 > 개인정보 보호 및 보안 > 마이크에서 Dardo를 켜세요."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo는 직접 고른 앱만 쓸 수 있어요"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "macOS가 Dardo에게 허용한 건 직접 고른 앱뿐이고, Dardo가 입력한 글자가 사라질 수도 있어요. 시스템 설정 > 개인정보 보호 및 보안 > System & App Protection Override에서 Mac 전체를 허용하거나, 메뉴에서 “내 창 뒤에서 일하기”를 켜서 고른 앱 중 하나에서 일하게 하세요."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS가 Dardo에게 허용한 건 직접 고른 앱뿐이고, Dardo가 입력한 글자가 사라질 수도 있어요. 시스템 설정 > 개인정보 보호 및 보안 > System & App Protection Override에서 Mac 전체를 허용하거나, Dardo 설정에서 “내 창 뒤에서 일하기”를 켜서 고른 앱 중 하나에서 일하게 하세요."
 # en: Dardo could not stop for you
 cannot_be_stopped = "멈추라고 해도 Dardo가 멈출 수 없어요"
 # en: Your settings file has a mistake
@@ -496,6 +494,8 @@ microphone = "마이크"
 system_default = "시스템 기본"
 # en: One that is not connected
 not_connected = "연결되지 않은 마이크"
+# en: Work behind my windows
+works_behind = "내 창 뒤에서 일하기"
 # en: Text size of answers
 text_size = "대답 글자 크기"
 # en: Standard
@@ -1465,8 +1465,8 @@ gone = "Claude Code에 메시지가 전달됐어요."
 
 # en: It is open.
 is_open = "열었어요."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "열었는데, 쓰고 있는 창들 뒤에 있어요. 보려면 Dardo 메뉴에서 “{switch}”를 끄세요."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "열었는데, 쓰고 있는 창들 뒤에 있어요. 보려면 Dardo 설정에서 “{switch}”를 끄세요."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "이미지를 클립보드에 복사했어요. 전에 복사해 둔 것은 이 이미지로 바뀌었어요."

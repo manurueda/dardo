@@ -14,17 +14,11 @@ Dardo는 말로 시키는 컴퓨터 에이전트예요.
 ## mac.title
 Mac
 
-## mac.needs
-macOS 14+, Apple Silicon
-
 ## mac.shows
 Mac용 다운로드
 
 ## windows.title
 Windows
-
-## top.first
-시험판: 글로 입력
 
 ## windows.shows
 Windows용 다운로드, 첫 시험판
@@ -429,7 +423,7 @@ AI에게 가요
 더 보기: 취소하는 법, 가리키는 법, 패널, 나만의 단축어
 
 ## panel.shows
-Dardo의 패널. 지금 상태, 음소거하는 키와 스위치, 마지막으로 부탁받은 일, 창 뒤에서 일하게 하는 스위치, 오늘 쓴 토큰, 설정, 종료
+Dardo의 패널. 지금 상태, 음소거하는 키와 스위치, 마지막으로 부탁받은 일, 오늘 쓴 토큰, 설정, 종료
 
 ## panel.text
 메뉴 막대의 화살표를 클릭하세요. 마지막으로 부탁한 일, 잘 안 된 일, 오늘 쓴 양이 보여요. 위쪽 스위치로 마이크를 음소거할 수 있고, Control 키를 두 번 눌러도 돼요. 하던 일은 계속해요.

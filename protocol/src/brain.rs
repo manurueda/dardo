@@ -254,9 +254,12 @@ pub struct FrameMeta {
     /// What changed since the frame before: nothing when it is empty.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub changed_rect: Option<Vec<i64>>,
-    /// How many windows of the only app the frame shows.
+    /// How many windows of its app the frame shows. `None`: it shows a display.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub windows: Option<u32>,
+    /// The app that it shows alone, because it works there behind the user's windows.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub app: Option<String>,
     /// When the pixels were captured, on the client clock of `ts` and a
     /// command result's `at` (never later than `ts`).
     #[serde(default, skip_serializing_if = "Option::is_none")]

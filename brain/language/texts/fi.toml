@@ -81,8 +81,6 @@ try_again = "Yritä uudelleen"
 read = "Lue"
 # en: Say “open Notes”
 say_something = "Sano ”open Notes” (avaa Muistiinpanot)"
-# en: Work behind my windows
-works_behind = "Työskentele ikkunoideni takana"
 # en: Recording your voice
 records = "Tallentaa ääntäsi"
 # en: Settings
@@ -148,8 +146,8 @@ microphone.short = "Salli Dardolle Mikrofoni"
 microphone.full = "Dardo ei kuule sinua. Laita Dardo päälle täällä: Järjestelmäasetukset > Tietosuoja ja suojaus > Mikrofoni."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo saa käyttää vain valittuja appeja"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "macOS antaa Dardon käyttää vain valitsemiasi appeja, ja Dardon kirjoittama teksti voi kadota. Salli sille koko Mac täällä: Järjestelmäasetukset > Tietosuoja ja suojaus > System & App Protection Override. Tai laita valikosta päälle ”Työskentele ikkunoideni takana”, niin se työskentelee yhdessä näistä apeista."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS antaa Dardon käyttää vain valitsemiasi appeja, ja Dardon kirjoittama teksti voi kadota. Salli sille koko Mac täällä: Järjestelmäasetukset > Tietosuoja ja suojaus > System & App Protection Override. Tai laita Dardon asetuksista päälle ”Työskentele ikkunoideni takana”, niin se työskentelee yhdessä näistä apeista."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Et voisi pysäyttää Dardoa"
 # en: Your settings file has a mistake
@@ -503,6 +501,8 @@ microphone = "Mikrofoni"
 system_default = "Järjestelmän oletus"
 # en: One that is not connected
 not_connected = "Ei ole nyt liitettynä"
+# en: Work behind my windows
+works_behind = "Työskentele ikkunoideni takana"
 # en: Text size of answers
 text_size = "Vastausten tekstikoko"
 # en: Standard
@@ -1504,8 +1504,8 @@ gone = "Claude Code sai viestisi."
 
 # en: It is open.
 is_open = "Se on auki."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "Se on auki, mutta ikkunoidesi takana. Jos haluat nähdä sen, laita ”{switch}” pois päältä Dardon valikosta."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "Se on auki, mutta ikkunoidesi takana. Jos haluat nähdä sen, laita ”{switch}” pois päältä Dardon asetuksista."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Kopioin kuvan leikepöydällesi. Se korvasi sen, mitä olit kopioinut aiemmin."

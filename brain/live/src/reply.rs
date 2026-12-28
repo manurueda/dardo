@@ -279,6 +279,11 @@ pub async fn run(
                 }
                 to_recheck = None;
             }
+            // A command before this one can have led the pictures elsewhere, as to an app behind the user's windows.
+            let shown = limits.shown.filter(|_| !points.is_empty());
+            if shown.is_some_and(|shown| eyes.are_elsewhere(shown)) {
+                return Err(Halt::Look(CHANGED, doer.acted));
+            }
             reply.borrow_mut().commands[n].1 = Some(Outcome::new(&line, false, BROKEN_OFF));
             let outcome = match &command {
                 Err(why) => doer.refused(&line, why),

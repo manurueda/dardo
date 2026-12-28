@@ -1,12 +1,16 @@
-# Draws the chart of the stars at the end of the README again, in every hour that brought one.
+# Draws the chart of the stars at the end of the README again, as soon as somebody gives one. Once
+# an hour it looks by itself too: nobody tells it of a star that was taken back.
 # It is on a branch of its own, `stars`, which has nothing else and always one commit: so no
 # machine writes on main. No secret: the token is the one that GitHub gives to each run, and
 # only here may it write.
 name: Stars
 
 on:
+  # This is what GitHub calls a new star.
+  watch:
+    types: [started]
   schedule:
-    - cron: "11 * * * *"
+    - cron: "23 * * * *"
   workflow_dispatch:
 
 permissions: {}

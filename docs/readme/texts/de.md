@@ -14,17 +14,11 @@ Dardo ist ein Agent für deinen Computer, den du per Sprache steuerst.
 ## mac.title
 Mac
 
-## mac.needs
-macOS 14+, Apple-Chip
-
 ## mac.shows
 Für Mac herunterladen
 
 ## windows.title
 Windows
-
-## top.first
-Vorschau: du tippst
 
 ## windows.shows
 Für Windows herunterladen, eine erste Vorschau
@@ -429,7 +423,7 @@ gehen an deine KI
 Mehr: wie du ihn stoppst, wie er dir etwas zeigt, sein Menü und deine eigenen Kurzbefehle
 
 ## panel.shows
-Das Menü von Dardo: wie es ihm geht, mit den Tasten und dem Schalter für sein Mikrofon, worum er zuletzt gebeten wurde, der Schalter für das Arbeiten hinter den Fenstern, die Tokens von heute, Settings und Quit
+Das Menü von Dardo: wie es ihm geht, mit den Tasten und dem Schalter für sein Mikrofon, worum er zuletzt gebeten wurde, die Tokens von heute, Settings und Quit
 
 ## panel.text
 Klick auf den Pfeil in der Menüleiste. Da steht, worum du zuletzt gebeten hast, was schiefgegangen ist und was Dardo heute verbraucht hat. Der Schalter oben macht sein Mikrofon aus, zweimal Control auch. Was er gerade tut, läuft weiter.

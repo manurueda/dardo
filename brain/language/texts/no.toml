@@ -82,8 +82,6 @@ try_again = "Prøv igjen"
 read = "Les"
 # en: Say “open Notes”
 say_something = "Si «open Notes» (åpne Notater)"
-# en: Work behind my windows
-works_behind = "Jobb bak vinduene mine"
 # en: Recording your voice
 records = "Tar opp stemmen din"
 # en: Settings
@@ -149,8 +147,8 @@ microphone.short = "Slå på Mikrofon for Dardo"
 microphone.full = "Dardo kan ikke høre deg. Slå på Dardo i Systeminnstillinger > Personvern og sikkerhet > Mikrofon."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo får bare bruke valgte apper"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "macOS lar Dardo bare bruke appene du har valgt, og det den skriver, kan gå tapt. Gi den tilgang til hele Macen i Systeminnstillinger > Personvern og sikkerhet > System & App Protection Override. Eller slå på «Jobb bak vinduene mine» i menyen, så jobber den i en av de appene."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS lar Dardo bare bruke appene du har valgt, og det den skriver, kan gå tapt. Gi den tilgang til hele Macen i Systeminnstillinger > Personvern og sikkerhet > System & App Protection Override. Eller slå på «Jobb bak vinduene mine» i innstillingene til Dardo, så jobber den i en av de appene."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Du ville ikke kunne stoppe Dardo"
 # en: Your settings file has a mistake
@@ -504,6 +502,8 @@ microphone = "Mikrofon"
 system_default = "Systemstandard"
 # en: One that is not connected
 not_connected = "En som ikke er koblet til"
+# en: Work behind my windows
+works_behind = "Jobb bak vinduene mine"
 # en: Text size of answers
 text_size = "Tekststørrelse i svar"
 # en: Standard
@@ -1505,8 +1505,8 @@ gone = "Claude Code har meldingen din nå."
 
 # en: It is open.
 is_open = "Appen er åpen."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "Appen er åpen, men bak vinduene dine. Slå av «{switch}» i menyen til Dardo for å se den."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "Appen er åpen, men bak vinduene dine. Slå av «{switch}» i innstillingene til Dardo for å se den."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Jeg kopierte et bilde til utklippstavlen. Det erstattet det du hadde kopiert før."

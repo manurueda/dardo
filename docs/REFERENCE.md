@@ -18,7 +18,7 @@ is there.
 | mute it, or unmute it | Control twice, in any app, or the switch in the panel. What it is doing goes on to its end. “Mute” and “deja de escuchar” work, too, and end that as well |
 | say one thing while it is muted | Control twice, and keep it down the second time while you talk |
 | stop whatever it does | Esc twice, or say “stop” |
-| go on with your own mouse and keyboard meanwhile | Turn on **Work behind my windows** in the panel. A few apps ignore clicks while they are behind |
+| go on with your own mouse and keyboard meanwhile | Turn on **Work behind my windows**, under **General** in the settings. A few apps ignore clicks while they are behind |
 | be asked before it sends, deletes or closes | Choose **Ask me** in place of **Count down**, under **Before it acts**, or say “ask me first” |
 | have more than three seconds to cancel | **Seconds to cancel**, at the same place, goes from 1 to 10 |
 | have no countdown and no questions | Choose **At once** there. Then there is no time to say no, except to money, and only [a few things](#whatever-you-choose) still ask |
@@ -254,8 +254,9 @@ any other, and so does a number that stands in the text of a page.
 
 “Report this” opens a page of GitHub that everybody can read once you send it. It says what was
 tried and what came of it, the app, its version and that of your macOS. What you asked for and what
-was typed is not in it, and names in quotes and addresses are left out. Dardo says in its own words
-what went wrong, and a name can stand there: read it before you send it.
+was typed is not in it. Names in quotes, addresses, what you told Dardo to remember and what is on
+your list are left out. Dardo says in its own words what went wrong, and some of that can stand there:
+read it before you send it.
 
 ## What waits for your yes
 

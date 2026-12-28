@@ -81,8 +81,6 @@ try_again = "మళ్లీ ప్రయత్నించండి"
 read = "చదవండి"
 # en: Say “open Notes”
 say_something = "“open Notes” అని చెప్పండి"
-# en: Work behind my windows
-works_behind = "నా విండోల వెనుక పని చేయాలి"
 # en: Recording your voice
 records = "వాయిస్ రికార్డ్ అవుతోంది"
 # en: Settings
@@ -148,8 +146,8 @@ microphone.short = "Microphone: Dardoను ఆన్ చేయండి"
 microphone.full = "మీరు చెప్పేది Dardoకు వినిపించడం లేదు. System Settings > Privacy & Security > Microphoneలో Dardoను ఆన్ చేయండి."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardoకు మీరు ఎంచుకున్న యాప్‌లలోనే అనుమతి"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "మీరు ఎంచుకున్న యాప్‌లను మాత్రమే ఉపయోగించడానికి macOS Dardoను అనుమతిస్తోంది. అది టైప్ చేసేది పోవచ్చు. System Settings > Privacy & Security > System & App Protection Overrideలో మొత్తం Macను ఉపయోగించడానికి దానికి అనుమతి ఇవ్వండి. లేదా ఆ యాప్‌లలో ఒకదానిలో పని చేయడానికి, మెనూలో “నా విండోల వెనుక పని చేయాలి”ని ఆన్ చేయండి."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "మీరు ఎంచుకున్న యాప్‌లను మాత్రమే ఉపయోగించడానికి macOS Dardoను అనుమతిస్తోంది. అది టైప్ చేసేది పోవచ్చు. System Settings > Privacy & Security > System & App Protection Overrideలో మొత్తం Macను ఉపయోగించడానికి దానికి అనుమతి ఇవ్వండి. లేదా ఆ యాప్‌లలో ఒకదానిలో పని చేయడానికి, Dardo సెట్టింగ్‌లలో “నా విండోల వెనుక పని చేయాలి”ని ఆన్ చేయండి."
 # en: Dardo could not stop for you
 cannot_be_stopped = "మీరు ఆపమన్నా Dardo ఆగలేకపోతుంది"
 # en: Your settings file has a mistake
@@ -503,6 +501,8 @@ microphone = "మైక్"
 system_default = "సిస్టమ్ డిఫాల్ట్"
 # en: One that is not connected
 not_connected = "కనెక్ట్ కాని మైక్"
+# en: Work behind my windows
+works_behind = "నా విండోల వెనుక పని చేయాలి"
 # en: Text size of answers
 text_size = "జవాబుల టెక్స్ట్ సైజ్"
 # en: Standard
@@ -1504,8 +1504,8 @@ gone = "మీ మెసేజ్ ఇప్పుడు Claude Codeకు చే
 
 # en: It is open.
 is_open = "అది తెరిచి ఉంది."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "అది తెరిచి ఉంది, కానీ మీ విండోల వెనుక. దాన్ని చూడటానికి, Dardo మెనూలో “{switch}”ని ఆఫ్ చేయండి."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "అది తెరిచి ఉంది, కానీ మీ విండోల వెనుక. దాన్ని చూడటానికి, Dardo సెట్టింగ్‌లలో “{switch}”ని ఆఫ్ చేయండి."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "ఒక ఇమేజ్‌ను మీ క్లిప్‌బోర్డ్‌కు కాపీ చేశాను. మీరు ఇంతకు ముందు కాపీ చేసినది ఇప్పుడు అందులో లేదు."

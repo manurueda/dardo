@@ -19,20 +19,16 @@ const SIGNS = {
 
 /* The downloads: one light runs through all three. Side by side they are as wide as the page, and on a phone too. */
 const POINTS_DOWN = '<path d="M12 5v13M6.5 12.5L12 18l5.5-5.5"/>';
-const get = (key, kind) => {
-  const needs = t(key === 'mac' ? 'mac.needs' : 'top.first');
-  // On a phone there is room for what comes first.
-  const under = kind ? needs.split(/[,、，:：]/)[0].trim() : needs;
-  return `<section class="get ${key} ${kind}" data-picture="${key}${kind}"><div>${sign(SIGNS[key], kind ? 50 : 42, 1.9)}<p><b>${t(`${key}.title`)}</b><span>${under}</span></p><i>${sign(POINTS_DOWN, 27, 2.4)}</i></div></section>`;
-};
+const get = (key, kind) => `<section class="get ${key} ${kind}" data-picture="${key}${kind}"><div>${sign(SIGNS[key], kind ? 50 : 42, 1.9)}<b>${t(`${key}.title`)}</b><i>${sign(POINTS_DOWN, 27, 2.4)}</i></div></section>`;
 const gets = () => ['', 'phone'].flatMap((kind) => ['mac', 'windows', 'linux'].map((key) => get(key, kind))).join('');
-/* The AIs that can put Dardo on a computer, over the line that they take: whose it is, and the program that one pastes it into.
- * `ais/` has their signs, each as its owner draws it. That of Grok brings its own ground. */
+/* The AIs that can put Dardo on a computer, over the line that they take. The program that one pastes it into stands in brackets,
+ * only for who gets the words of the picture. `ais/` has their signs, each as its owner draws it: those of ChatGPT and Grok bring their own ground. */
 const ai = (all) => {
-  const [, name, program] = all.match(/^(.+) \((.+)\)$/);
-  return `<u><i><img src="ais/${name.toLowerCase()}.svg" alt=""></i><b>${name}</b><s>${program}</s></u>`;
+  const name = all.replace(/ \(.+\)$/, '');
+  return `<u><i><img src="ais/${name.toLowerCase()}.svg" alt=""></i><b>${name}</b></u>`;
 };
-const ask = (kind) => `<section class="ask ${kind}" data-picture="ais${kind}"><div><p><b>${flows(t('ais.title'))}</b><span>${t('ais.under')}${sign(POINTS_DOWN, 22, 2.6)}</span></p><div>${t('ais.names').split(', ').map(ai).join('')}</div></div></section>`;
+// The arrow never stands on a line of its own.
+const ask = (kind) => `<section class="ask ${kind}" data-picture="ais${kind}"><div><p>${flows(t('ais.title')).replace(/(<\/span>)?$/, `&nbsp;${sign(POINTS_DOWN, 30, 2.6)}$1`)}</p><div>${t('ais.names').split(', ').map(ai).join('')}</div></div></section>`;
 
 /* How it works: three small scenes of one thing, for a wide page and for a phone. */
 const HEARS = [18, 34, 50, 28, 42, 22];
@@ -67,7 +63,7 @@ const snug = () => {
     for (inside.selectNodeContents(one); inside.getBoundingClientRect().width > most;) one.style.fontSize = `${parseFloat(getComputedStyle(one).fontSize) - .5}px`;
   };
   for (const words of document.querySelectorAll('.step3 > .heard')) fit(words, words.closest('.phone') ? 156 : 224);
-  for (const line of document.querySelectorAll('.get p > *, .ask p > *, .ask u > b, .ask u > s')) fit(line, line.clientWidth);
+  for (const line of document.querySelectorAll('.get b, .ask b')) fit(line, line.clientWidth);
 };
 
 CARDS.push(gets, () => ask('') + ask('phone'), () => how('') + how('phone'), saids);

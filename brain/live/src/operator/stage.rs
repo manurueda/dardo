@@ -23,7 +23,7 @@ use tokio::time::sleep;
 
 pub use self::keeper::{Keeper, at_the_end, change, done, now};
 use super::Operator;
-use crate::desk::{ActingTurn, Before, Delegated, Desk, News, Note, Order, Since};
+use crate::desk::{ActingTurn, Before, Delegated, Desk, News, Note, Order, Since, Works};
 use crate::finder::Finder;
 use crate::mind::Mind;
 use crate::plan::Plan;
@@ -178,6 +178,9 @@ impl Desk for Session {
     }
     fn is_ultra_fast(&self) -> bool {
         Desk::is_ultra_fast(&*self.desk)
+    }
+    fn works(&self) -> Works {
+        Desk::works(&*self.desk)
     }
     fn tongue(&self) -> Tongue {
         Desk::tongue(&*self.desk)

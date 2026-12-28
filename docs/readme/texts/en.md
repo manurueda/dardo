@@ -14,17 +14,11 @@ Dardo is an agent for your computer that you control by talking.
 ## mac.title
 Mac
 
-## mac.needs
-macOS 14+, Apple silicon
-
 ## mac.shows
 Download for Mac
 
 ## windows.title
 Windows
-
-## top.first
-Preview: you type
 
 ## windows.shows
 Download for Windows, a first preview
@@ -429,7 +423,7 @@ go to your AI
 More: how you cancel, how it points, its panel and your own shortcuts
 
 ## panel.shows
-Its panel: how it is, with the keys and the switch that mute it, what was asked for last, the switch to work behind the windows, the tokens of today, Settings and Quit
+Its panel: how it is, with the keys and the switch that mute it, what was asked for last, the tokens of today, Settings and Quit
 
 ## panel.text
 Click the arrow in the menu bar. You see what you asked for last, what went wrong, and what it has used today. The switch at the top mutes it, and so does Control twice. What it is doing goes on.

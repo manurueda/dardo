@@ -14,17 +14,11 @@ Dardo è un agente per il tuo computer, e lo comandi parlando.
 ## mac.title
 Mac
 
-## mac.needs
-macOS 14+, chip Apple
-
 ## mac.shows
 Scarica per Mac
 
 ## windows.title
 Windows
-
-## top.first
-Prova: scrivi tu
 
 ## windows.shows
 Scarica per Windows, una prima versione di prova
@@ -429,7 +423,7 @@ vanno alla tua IA
 Altro: come annullare, come ti indica le cose, il suo pannello e le tue scorciatoie
 
 ## panel.shows
-Il suo pannello: come sta, con i tasti e l’interruttore che gli spengono il microfono, le ultime cose che gli hai chiesto, l’interruttore per lavorare dietro le finestre, i token di oggi, Settings (impostazioni) e Quit (esci)
+Il suo pannello: come sta, con i tasti e l’interruttore che gli spengono il microfono, le ultime cose che gli hai chiesto, i token di oggi, Settings (impostazioni) e Quit (esci)
 
 ## panel.text
 Clicca sulla freccia nella barra dei menu. Vedi le ultime cose che gli hai chiesto, che cosa è andato storto e quanto ha consumato oggi. L’interruttore in alto gli spegne il microfono, e Ctrl premuto due volte fa lo stesso. Quello che sta facendo va avanti.

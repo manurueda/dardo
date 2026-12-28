@@ -137,6 +137,17 @@ pub struct Since {
     pub unnamed: Vec<String>,
 }
 
+/// Where what is done is to be seen.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub enum Works {
+    /// What opens comes to the front.
+    #[default]
+    InFront,
+    /// It stays behind the windows of the user, who goes on with theirs, and the keys go where the last line went. Until
+    /// one has gone somewhere for what they ask now, they go to this app, the one in front of the user.
+    Behind(Option<String>),
+}
+
 /// The user's computer and tasks, as far as Live may touch them.
 pub trait Desk {
     fn tell(&self, news: News);
@@ -191,6 +202,9 @@ pub trait Desk {
     /// An order that does no harm runs as soon as its words are understood, and the
     /// model asks them nothing.
     fn is_ultra_fast(&self) -> bool;
+
+    /// See [`Works`].
+    fn works(&self) -> Works;
 
     /// What they are told things in now: their words change it, and so does what they
     /// choose.

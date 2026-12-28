@@ -15,7 +15,7 @@ use dardo_kernel::model::Cause;
 use dardo_kernel::online::Online;
 use dardo_kernel::{Conversation, Frame, ModelError, StreamTiming};
 use dardo_language::Texts;
-use dardo_planner::{AGAIN, ANOTHER_WAY, Blocked, Circles, Obstacle, Obstacles, Round, answer_card};
+use dardo_planner::{AGAIN, ANOTHER_WAY, Blocked, Circles, Obstacle, Obstacles, Round, alone, answer_card};
 use dardo_text::text::prefix;
 use dardo_text::tongue::Tongue;
 use futures_util::StreamExt;
@@ -66,6 +66,8 @@ pub const ASKED_STEPS: &str = "They were asked about that. If these words go on 
 /// What it is told with the screen, before the words are there.
 const BEGINS: &str = "[Dardo note] The user begins to talk.";
 const WAIT: &str = "What they say comes next. Reply with exactly: .";
+/// They ask about what they see, and that is another window.
+const UNSEEN: &str = " You work there behind the windows of the user, who sees those and not this.";
 /// What it is told when it wrote to the user as if a command had gone well.
 const NOT_SHOWN: &str = "[Dardo note] What you wrote to the user after that was not shown to them.";
 /// The same, when what it had sent was not read.
@@ -236,6 +238,7 @@ impl Mind {
             self.tools.remembered(),
             self.tools.goes_on(),
             self.tools.wants_no_questions(),
+            self.tools.works(),
             remembers_nothing,
         );
         let message = format!("{news}\n\n{BEGINS} {} {WAIT}", attached(&frame));
@@ -746,6 +749,7 @@ impl Mind {
                 tools.remembered(),
                 tools.goes_on(),
                 tools.wants_no_questions(),
+                tools.works(),
                 remembers_nothing,
             );
             let is_known = limits.is_known && !remembers_nothing;
@@ -990,8 +994,11 @@ fn about_the_screen(eyes: &Eyes, limits: &Limits<'_>, is_known: bool) -> String 
 }
 
 fn attached(frame: &Frame) -> String {
+    let app = alone(frame);
+    let what = app.as_deref().unwrap_or("the screen");
+    let sees = app.as_ref().map_or("", |_| UNSEEN);
     format!(
-        "A screenshot of the screen as it is now is attached; it is {}x{} pixels.",
+        "A screenshot of {what} as it is now is attached; it is {}x{} pixels.{sees}",
         frame.width, frame.height
     )
 }

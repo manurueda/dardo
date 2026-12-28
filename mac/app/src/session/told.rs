@@ -27,6 +27,10 @@ pub enum Told {
     Ran(Box<Command>),
     /// What a line brought up lies on this display, and the pictures are of another one.
     LooksAt(u32),
+    /// It works in this process, whose windows lie behind those of the user.
+    LooksInto(i32),
+    /// Nothing goes on there any more, or there is nothing to see.
+    LooksBack,
     /// Something they asked for goes on, or has other words now.
     Began(OrderBegan),
     /// It is over, and this came of it.

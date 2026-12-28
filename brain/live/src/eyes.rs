@@ -103,6 +103,19 @@ impl Eyes {
         }
     }
 
+    /// The pictures are of another part of the screens by now, or of an app alone: a place in `shown` is somewhere else
+    /// in them.
+    pub fn are_elsewhere(&self, shown: &Frame) -> bool {
+        let of = |frame: &Frame| {
+            let details = frame.details();
+            details.as_ref().map(|details| (details.region, details.app.clone()))
+        };
+        self.look().is_some_and(|now| {
+            let both = of(&now).zip(of(shown));
+            !now.same_size(shown) || both.is_some_and(|(now, before)| now != before)
+        })
+    }
+
     /// Why there is nothing to see.
     pub fn why_not(&self) -> String {
         self.hold.why()

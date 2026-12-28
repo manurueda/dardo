@@ -86,8 +86,8 @@ impl Screen {
             display: Some(1),
             region: Some(whole.map(f64::from)),
             changed_rect: Some(if is_new { whole.map(i64::from).into() } else { vec![] }),
-            windows: None,
             captured: Some(self.wire.clock.now()),
+            ..FrameMeta::default()
         };
         self.wire.tell(ev::FRAME_META, &details);
     }

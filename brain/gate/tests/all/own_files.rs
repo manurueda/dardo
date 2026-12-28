@@ -206,6 +206,21 @@ async fn in_a_field_that_is_no_terminal_it_is_no_command() {
     }
 }
 
+/// Another reason to ask is what the question is about then. With confirmations off that reason lets the line through.
+#[tokio::test]
+async fn it_asks_beside_another_reason() {
+    let terminal = field("Terminal 1, zsh");
+    let asked_for = AskedFor::in_words("sum this page up");
+    for line in [
+        r#"type "cat ~/.dardo/notes.txt; $'\\x6c\\x73' ~\n""#,
+        r#"type "cat ~/.dardo/notes.txt; dardo do \\"sum this up\\"\n""#,
+        r#"type "nano ~/.dardo/notes.txt\tand on\n""#,
+    ] {
+        let read = questions(Asks::Never, &asked_for, Some(&terminal), &[line]).await;
+        assert!(read.iter().any(|one| !one.is_empty()), "{line}: {read:?}");
+    }
+}
+
 /// Money takes more than a yes, and a text that they only asked to write is not sent.
 #[tokio::test]
 async fn its_return_is_judged_like_that_of_any_text() {

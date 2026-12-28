@@ -14,17 +14,11 @@ Dardo est un agent pour votre ordinateur, que vous dirigez à la voix.
 ## mac.title
 Mac
 
-## mac.needs
-macOS 14+, puce Apple
-
 ## mac.shows
 Télécharger pour Mac
 
 ## windows.title
 Windows
-
-## top.first
-Essai : vous écrivez
 
 ## windows.shows
 Télécharger pour Windows, une première version d’essai
@@ -429,7 +423,7 @@ vont à votre IA
 Et aussi : comment annuler, comment il montre, son panneau et vos propres raccourcis
 
 ## panel.shows
-Son panneau : son état, avec les touches et l’interrupteur qui coupent son micro, vos dernières demandes, l’interrupteur pour travailler derrière les fenêtres, les tokens du jour, Settings (réglages) et Quit (quitter)
+Son panneau : son état, avec les touches et l’interrupteur qui coupent son micro, vos dernières demandes, les tokens du jour, Settings (réglages) et Quit (quitter)
 
 ## panel.text
 Cliquez sur la flèche dans la barre des menus. Vous voyez vos dernières demandes, ce qui n’a pas marché et ce qu’il a consommé aujourd’hui. L’interrupteur du haut coupe son micro, et la touche Contrôle aussi, si vous appuyez deux fois. Ce qu’il est en train de faire continue.
