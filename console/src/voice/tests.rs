@@ -5,34 +5,33 @@ use dardo_speech::{MODELS, SpeechModel, early_enabled};
 use super::*;
 use crate::testing::{KEY, Room, Script, env};
 
-/// Whether it listens to somebody who starts it like that, and what they read.
-fn starts(given: &str, vars: &[(&str, &str)], change: impl FnOnce(&mut Script)) -> (bool, Vec<String>) {
+/// Whether it listens to somebody who starts it like that, and what they are to read of it if not.
+fn starts(given: &str, vars: &[(&str, &str)], change: impl FnOnce(&mut Script)) -> Result<(), Option<String>> {
     let home = tempfile::tempdir().unwrap();
     let mut user = Script::new([]).replying([]);
     user.room = Some(Room::default());
     change(&mut user);
     let given: Vec<String> = given.split_whitespace().map(String::from).collect();
-    let listens = ears(&Args::read(&given).unwrap(), &env(home.path(), vars), &mut user).is_some();
-    (listens, user.told)
+    ears(&Args::read(&given).unwrap(), &env(home.path(), vars), &mut user).map(drop)
 }
 
 #[test]
 fn whoever_only_types_is_not_listened_to() {
     let as_it_is = |_: &mut Script| {};
-    assert_eq!(starts("", &[], as_it_is), (true, vec![]));
-    assert_eq!(starts("--mode dry-run", &[], as_it_is), (true, vec![]));
+    assert_eq!(starts("", &[], as_it_is), Ok(()));
+    assert_eq!(starts("--mode dry-run", &[], as_it_is), Ok(()));
     for given in ["--text zoom", "--fake", "--stt off"] {
-        assert_eq!(starts(given, &[], as_it_is), (false, vec![]), "{given}");
+        assert_eq!(starts(given, &[], as_it_is), Err(None), "{given}");
     }
-    assert_eq!(starts("", &[("DARDO_STT", "off")], as_it_is), (false, vec![]));
+    assert_eq!(starts("", &[("DARDO_STT", "off")], as_it_is), Err(None));
     // This Dardo has no speech models.
-    assert_eq!(starts("", &[], |user| user.room = None), (false, vec![]));
+    assert_eq!(starts("", &[], |user| user.room = None), Err(None));
     let nobody = |user: &mut Script| {
         let room = user.room.take();
         *user = Script::new([]);
         user.room = room;
     };
-    assert_eq!(starts("", &[], nobody), (false, vec![]));
+    assert_eq!(starts("", &[], nobody), Err(None));
 }
 
 /// They are not asked about a microphone then, and nothing is fetched.
@@ -43,7 +42,7 @@ fn whoever_can_never_be_heard_reads_why_and_types() {
         let room = user.room.as_ref().unwrap();
         room.inside().trouble = Some(why.into());
     });
-    assert_eq!(told, (false, vec![format!("{why} You can type meanwhile.")]));
+    assert_eq!(told, Err(Some(format!("{why} You can type meanwhile."))));
 }
 
 /// The settings that somebody has given.

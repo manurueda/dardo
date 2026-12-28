@@ -147,9 +147,9 @@ fn session(system: &System, args: &mut Args, env: &Env, terminal: &mut dyn Termi
     let ears = voice::ears(args, env, terminal);
     let settings = args.settings.clone();
     let settings = match &ears {
-        Some(_) => settings,
+        Ok(_) => settings,
         // Nobody listens or talks here.
-        None => settings.with("stt", "off").with("live_provider", "off"),
+        Err(_) => settings.with("stt", "off").with("live_provider", "off"),
     };
     let settled = settings.settle_on_what_works(env.clone());
     let (config, is_there) = settled.map_err(|why| why.to_string())?;
@@ -160,6 +160,10 @@ fn session(system: &System, args: &mut Args, env: &Env, terminal: &mut dyn Termi
     if !is_there && can_be_asked(args, terminal) {
         return who::ask(&args.settings, env, terminal);
     }
+    if let Err(Some(why)) = &ears {
+        terminal.tell(why);
+    }
+    let ears = ears.ok();
     let words = (system.words)(env);
     let way = ears.as_deref().map(|ears| Way::new(&config, ears, &words));
     let mut voice = ears.zip(way);

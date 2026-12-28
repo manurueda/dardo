@@ -1,5 +1,6 @@
 //! What they read of the microphone and of the speech model.
 
+use dardo::as_started;
 use dardo_language::{ENGLISH, Texts, notices};
 use dardo_voice::{Lost, Whom};
 
@@ -41,7 +42,8 @@ pub fn told(what: &Tells, way: &Way, knows_how: bool, texts: &Texts) -> Option<S
             format!("I am fetching the speech model ({size} MB). {MEANWHILE}")
         }
         Tells::Model(Model::Failed(why)) => says.speech_model_failed(why),
-        Tells::Model(Model::Useless(why)) => format!("{why} {MEANWHILE}"),
+        // It may say what to type.
+        Tells::Model(Model::Useless(why)) => format!("{} {MEANWHILE}", as_started(why)),
         // They read it when the microphone opens.
         Tells::Model(Model::Ready) if way.converses => return None,
         Tells::Model(Model::Ready) => "I can hear you now.".into(),

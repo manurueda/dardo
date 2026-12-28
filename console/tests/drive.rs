@@ -524,6 +524,26 @@ fn with_the_keys_down_a_yes_takes_a_voice_too() {
     assert_eq!([answers(false), answers(true)], [(0, true), (1, false)]);
 }
 
+/// Whoever talks with them says it, and it stands in the task, too.
+#[test]
+fn whoever_can_talk_reads_an_answer_once() {
+    let mut nth = 0;
+    let told = talks("", &["DONE It is four."; 4], move |room, line| {
+        nth += usize::from(line == "It is four.");
+        match line {
+            LISTENS => Some("what is two and two"),
+            "It is four." if nth == 1 => {
+                room.says("What is two and two?");
+                None
+            }
+            "It is four." => Some("exit"),
+            _ => None,
+        }
+    });
+    let said = "\n> What is two and two?";
+    assert_eq!(told, [LISTENS, "Thinking…", "It is four.", said, "It is four."]);
+}
+
 #[test]
 fn whoever_can_talk_can_type_all_the_same() {
     let told = talks("", &[SEARCH, "done"], |_, line| match line {

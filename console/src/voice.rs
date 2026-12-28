@@ -68,23 +68,22 @@ impl Way {
     }
 }
 
-/// What hears them. `None`: they only type, as they want it, or as nobody is there who
-/// could say something.
-pub fn ears(args: &Args, env: &Env, terminal: &mut dyn Terminal) -> Option<Box<dyn Ears>> {
+/// What hears them. `Err`: they only type, as they want it, or as nobody is there who
+/// could say something, or for this reason, which they are to read.
+pub fn ears(args: &Args, env: &Env, terminal: &mut dyn Terminal) -> Result<Box<dyn Ears>, Option<String>> {
     if args.text.is_some() || args.fake || !terminal.is_there() {
-        return None;
+        return Err(None);
     }
-    let mut ears = terminal.ears()?;
+    let mut ears = terminal.ears().ok_or(None)?;
     // What is wrong with their settings, they read in a moment.
-    let config = args.settings.clone().load(env.clone()).ok()?;
+    let config = args.settings.clone().load(env.clone()).map_err(|_| None)?;
     if is_off(&config.stt) {
-        return None;
+        return Err(None);
     }
-    if let Some(why) = ears.trouble(&config) {
-        terminal.tell(&format!("{why} {MEANWHILE}"));
-        return None;
+    match ears.trouble(&config) {
+        Some(why) => Err(Some(format!("{why} {MEANWHILE}"))),
+        None => Ok(ears),
     }
-    Some(ears)
 }
 
 /// The settings for the brain. `None`: they only type.

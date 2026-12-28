@@ -9,6 +9,7 @@ use std::collections::VecDeque;
 use std::mem;
 use std::time::{Duration, Instant};
 
+use dardo::as_started;
 use dardo_kernel::Config;
 use dardo_protocol::brain::{
     By, Empty, End, InputAudioEnd, LiveActivity, LiveStart, LiveState, LiveTranscript, Order, Speaker,
@@ -555,7 +556,7 @@ impl Client {
             // Nobody has to hear of each time.
             if is_news || had_begun {
                 let stopped = no_longer(&self.tongue.texts().notices);
-                self.words.push(format!("{stopped}: {why}"));
+                self.words.push(format!("{stopped}: {}", as_started(why)));
             }
             self.end_live()?;
         } else if state.on {

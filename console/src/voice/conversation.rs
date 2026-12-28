@@ -3,6 +3,7 @@
 
 use std::mem;
 
+use dardo::as_started;
 use dardo_protocol::BrainEvent;
 
 use crate::runner::{LOOK_EVERY, Question, Task};
@@ -55,7 +56,7 @@ impl Conversation {
     fn heed(&mut self, event: BrainEvent) -> Option<String> {
         match event {
             // It is of what they have just said, and what is under way goes on without that.
-            BrainEvent::Error(error) if error.code.starts_with(NOT_HEARD) => Some(error.message),
+            BrainEvent::Error(error) if error.code.starts_with(NOT_HEARD) => Some(as_started(&error.message)),
             event => {
                 let end = self.task.heed(event)?;
                 self.task = Task::default();
