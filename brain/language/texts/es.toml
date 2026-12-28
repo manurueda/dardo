@@ -1111,22 +1111,22 @@ no_yes = "Esperaba tu sí: {what}"
 used_up = "En espera: tu plan de Claude se agotó"
 # en: Stopped: {what}
 stopped = "Lo dejo: {what}"
-# en: Send this to {who} in {app} now and every {time}, without asking again, until you stop it?
-send_on = "¿Envío esto a {who} en {app} ahora y cada {time}, sin volver a preguntar, hasta que lo pares?"
-# en: Send this to {who} in {app} now and every {time}, without asking again, {until}?
-send_until = "¿Envío esto a {who} en {app} ahora y cada {time}, sin volver a preguntar, {until}?"
-# en: Send this to {who} in {app} now and every {time}, without asking again, until I see {what}?
-send_until_so = "¿Envío esto a {who} en {app} ahora y cada {time}, sin volver a preguntar, hasta que vea {what}?"
-# en: Send this to {who} in {app} now, without asking again?
-send_times.one = "¿Envío esto a {who} en {app} ahora, sin volver a preguntar?"
-# en: Send this to {who} in {app} {count} times, now and every {time}, without asking again?
-send_times.other = "¿Envío esto a {who} en {app} {count} veces, ahora y cada {time}, sin volver a preguntar?"
-# en: Send this to {who} in {app} once I see {what}, without asking again?
-send_once_so = "¿Envío esto a {who} en {app} cuando vea {what}, sin volver a preguntar?"
-# en: Send this to {who} in {app} each time that I see {what}, without asking again?
-send_each_so = "¿Envío esto a {who} en {app} cada vez que vea {what}, sin volver a preguntar?"
-# en: Its words change each time: {what}.
-words_change = "Las palabras cambian cada vez: {what}."
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "¿Envío {text} a {who} en {app} cada {time} sin preguntar, hasta que lo pares?"
+# en: Send {text} to {who} in {app} every {time} without asking, {until}?
+send_until = "¿Envío {text} a {who} en {app} cada {time} sin preguntar, {until}?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "¿Envío {text} a {who} en {app} cada {time} sin preguntar, hasta ver {what}?"
+# en: Send {text} to {who} in {app} once without asking?
+send_times.one = "¿Envío {text} a {who} en {app} una vez sin preguntar?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "¿Envío {text} a {who} en {app} {count} veces, cada {time}, sin preguntar?"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "¿Envío {text} a {who} en {app} sin preguntar, cuando vea {what}?"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "¿Envío {text} a {who} en {app} sin preguntar, cada vez que vea {what}?"
+# en: a new text about {what}
+new_words = "algo nuevo sobre {what}"
 
 [asks]
 # en: Close this tab

@@ -238,7 +238,11 @@ impl OneYes {
         } else if one.agreed().is_some() {
             Answer::Is(Reply::Yes)
         } else {
-            Answer::Once(question(ask.told_in.texts(), &one.wish, &message), message)
+            let asks = question(ask.told_in.texts(), &one.wish, &message);
+            if !place.client.fits(&asks).await {
+                return None;
+            }
+            Answer::Once(asks, message)
         })
     }
 

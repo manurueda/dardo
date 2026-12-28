@@ -17,8 +17,8 @@ use crate::session::testing::{World, judged_by_words, named};
 /// "Every ten minutes see whether Marta has answered and, if not, ask her how it is going."
 const ASKS: &str = "every 600 do \"Ask Marta how it is going\" until \"Marta has answered\" to \"Marta\" by \"Chat\" \
                     saying \"How is it going?\"";
-const QUESTION: &str = "Send this to Marta in Chat now and every 10 min, without asking again, until I see “Marta has \
-                        answered”? “How is it going?”";
+const QUESTION: &str =
+    "Send “How is it going?” to Marta in Chat every 10 min without asking, until “Marta has answered”?";
 /// What the model writes in each turn.
 const WRITES: &str = "click 10 10\ntype \"How is it going?\"\npress enter\nDONE Sent.";
 const CHAT: &str = "org.example.chat";
@@ -136,6 +136,44 @@ fn kinds(world: &World) -> Vec<Value> {
         .iter_mut()
         .map(|one| one["kind"].take())
         .collect()
+}
+
+/// Nobody agrees to words that they cannot read, so where the card cuts them they are asked each time. An app that does not
+/// say whether it shows them all may cut them.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_the_card_cuts_off_gets_no_yes_for_good() {
+    for fits in [None, Some(false)] {
+        let world = chat(WRITES).await;
+        world.app.fits.set(fits);
+        let hears = says(&world, ASKS, ASKS, None).await.unwrap();
+        assert!(
+            hears.contains("before each message") && hears.contains("too long"),
+            "{hears}"
+        );
+        for turn in 1..4 {
+            pass(30).await;
+            assert_eq!((questions(&world).len(), sent(&world)), (turn, turn - 1), "{fits:?}");
+            assert!(!questions(&world)[turn - 1].contains("without asking"));
+            answer(&world, true).await;
+            pass(570).await;
+        }
+    }
+    // The card asks what it was measured for.
+    let world = chat(WRITES).await;
+    begins(&world, ASKS, true).await.unwrap();
+    let mut measured = world.app.values("ax.query", "fits");
+    measured.retain(|words| !words.is_empty());
+    assert_eq!(
+        (measured, questions(&world)),
+        (vec![QUESTION.to_owned()], vec![QUESTION.to_owned()])
+    );
+    // It goes on with the yes that it has, and nothing more.
+    world.app.fits.set(Some(false));
+    let longer = "repeat r_1 until \"Marta has answered, or has read it and is there\"";
+    let hears = says(&world, "hello", longer, None).await.unwrap_err();
+    assert!(hears.contains("as it was") && hears.contains("too long"), "{hears}");
+    pass(700).await;
+    assert_eq!((sent(&world), questions(&world).len()), (2, 1));
 }
 
 /// The screen shows somebody else, or a group with her in it, or nobody can tell.
@@ -287,8 +325,8 @@ async fn words_that_change_bring_nothing_in() {
     ] {
         let world = chat(&format!("click 10 10\ntype \"{words}\"\npress enter\nDONE Sent.")).await;
         begins(&world, news, true).await.unwrap();
-        let asks = "Send this to Marta in Chat now and every 60 min, without asking again, until you stop it? Its words \
-                    change each time: “the news of the day”.";
+        let asks = "Send a new text about “the news of the day” to Marta in Chat every 60 min without asking, until you \
+                    stop it?";
         assert_eq!(questions(&world), [asks]);
         pass(30).await;
         assert_eq!(
@@ -656,7 +694,7 @@ async fn who_wants_to_be_asked_is_asked_each_time() {
     for turn in 1..4 {
         pass(30).await;
         assert_eq!((questions(&world).len(), sent(&world)), (turn, turn - 1));
-        assert!(!questions(&world)[turn - 1].contains("without asking again"));
+        assert!(!questions(&world)[turn - 1].contains("without asking"));
         answer(&world, true).await;
         pass(570).await;
     }
@@ -802,23 +840,34 @@ async fn an_old_one_asks_once_at_its_next_turn() {
             .change(|all| all.begin(wish, now()).map(|_| ()))
             .unwrap();
     };
-    for (what, last) in [
+    for (what, text) in [
         ("Ask Marta: how is it going?", "“How is it going?”"),
-        ("Tell Marta something nice", "“Tell Marta something nice”."),
+        (
+            "Tell Marta something nice",
+            "a new text about “Tell Marta something nice”",
+        ),
     ] {
         let world = chat(WRITES).await;
         begins(&world, what);
         pass(30).await;
-        let asked = questions(&world);
-        assert!(
-            asked[0].starts_with("Send this to Marta in Chat now and every 10 min") && asked[0].ends_with(last),
-            "{asked:?}"
-        );
+        let asks = format!("Send {text} to Marta in Chat every 10 min without asking, until you stop it?");
+        assert_eq!(questions(&world), [asks]);
         assert_eq!(sent(&world), 0);
         answer(&world, true).await;
         pass(600).await;
         pass(600).await;
         assert_eq!((sent(&world), questions(&world).len()), (3, 1), "{what}");
+    }
+    // The card has no room for all of it.
+    let world = chat(WRITES).await;
+    world.app.fits.set(Some(false));
+    begins(&world, "Ask Marta: how is it going?");
+    for turn in 1..3 {
+        pass(30).await;
+        assert!(!questions(&world)[turn - 1].contains("without asking"));
+        answer(&world, true).await;
+        pass(570).await;
+        assert_eq!((sent(&world), questions(&world).len()), (turn, turn));
     }
     // Which of them it is for nobody can say, and so it is asked as ever.
     let world = chat(WRITES).await;
@@ -826,7 +875,7 @@ async fn an_old_one_asks_once_at_its_next_turn() {
     for turn in 1..3 {
         pass(30).await;
         assert!(
-            !questions(&world)[turn - 1].contains("without asking again"),
+            !questions(&world)[turn - 1].contains("without asking"),
             "{:?}",
             questions(&world)
         );
@@ -841,8 +890,7 @@ async fn an_old_one_asks_once_at_its_next_turn() {
 async fn a_look_sends_with_the_same_yes() {
     let once = "every 60 look \"See whether the tickets are there\" until \"The tickets are there\" then \"Tell Marta \
                 that they are there\" to \"Marta\" by \"Chat\" saying \"How is it going?\"";
-    let asks =
-        "Send this to Marta in Chat once I see “The tickets are there”, without asking again? “How is it going?”";
+    let asks = "Send “How is it going?” to Marta in Chat without asking, once I see “The tickets are there”?";
     let world = chat(WRITES).await;
     begins(&world, once, true).await.unwrap();
     assert_eq!(questions(&world), [asks]);

@@ -68,6 +68,8 @@ const OPEN_FIRST: &str = "First open that chat, or that mail, and write the name
                           with the browser: \"WhatsApp in Chrome\"";
 const AT_ONCE: &str = "And it goes out now and each time until that is so. If they want it once, as soon as it is so, \
                        write every … look … until … then … instead";
+const NO_ROOM: &str =
+    "all of it has to be read before one yes is good for all of them, and it is too long for the card";
 const SOMETHING_ELSE: &str = "something else came before they said yes or no to that, so nothing goes on. If they come \
                               back to it, write the line again";
 const NOT_THEIRS: &str = "nothing of that is in what the user said, and only what they ask for goes on by itself: never \
@@ -203,7 +205,13 @@ impl<T: Fn() -> Option<Rc<Turn>>> Asks<'_, T> {
                 .map(|_| format!("{} goes on as they want it now", one.id))
                 .map_err(|why| why.to_string());
         }
-        let is_yes = self.asks(&wish, &message).await?;
+        let Some(is_yes) = self.asks(&wish, &message).await? else {
+            let begun = begins_with(place, wish, None)?;
+            repeats.change(|all| all.asks_each_time(&begun.id));
+            return Ok(format!(
+                "{begun}, and Dardo asks them before each message of it: {NO_ROOM}. Tell them so"
+            ));
+        };
         if is_yes {
             let begun = begins_with(place, wish, Some(message.clone()))?;
             // "To Theo, not to her": the model knows which one that was to replace.
@@ -254,8 +262,12 @@ impl<T: Fn() -> Option<Rc<Turn>>> Asks<'_, T> {
             let mut more = wish.goes_beyond(&one.wish);
             // One more message goes out by that.
             more.extend((to == RepeatTo::Now).then_some(RepeatTo::Now));
-            if !self.said_so(&more, &one) && !self.asks(&wish, message).await? {
-                return Err(as_it_was(id));
+            if !self.said_so(&more, &one) {
+                match self.asks(&wish, message).await? {
+                    Some(true) => {}
+                    Some(false) => return Err(as_it_was(id)),
+                    None => return Err(format!("{id} goes on as it was: {NO_ROOM}. Tell them so")),
+                }
             }
         }
         let stopped = repeats.change(|all| all.change(id, &to, now())).map_err(refused)?;
@@ -272,13 +284,17 @@ impl<T: Fn() -> Option<Rc<Turn>>> Asks<'_, T> {
         more.iter().all(is_said)
     }
 
-    /// The card with that question. An error: something else came before they answered.
-    async fn asks(&self, wish: &Wish, message: &Message) -> Result<bool, String> {
+    /// The card with that question. `None`: it would cut some of it off, so nobody is asked. An error: something else came
+    /// before they answered.
+    async fn asks(&self, wish: &Wish, message: &Message) -> Result<Option<bool>, String> {
         let place = self.place;
-        let turn = (self.turn)().ok_or(BUSY)?;
         let asks = question(place.texts(), wish, message);
+        if !place.client.fits(&asks).await {
+            return Ok(None);
+        }
+        let turn = (self.turn)().ok_or(BUSY)?;
         let is_yes = agreed::says_yes(place, &turn, asks.clone(), asks).await;
-        Ok(is_yes.ok_or(SOMETHING_ELSE)?)
+        Ok(Some(is_yes.ok_or(SOMETHING_ELSE)?))
     }
 }
 

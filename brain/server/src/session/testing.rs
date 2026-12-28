@@ -317,6 +317,8 @@ pub struct App {
     pub alone: Cell<Option<u8>>,
     /// The user says yes to every question, as soon as they see it.
     pub says_yes: Cell<bool>,
+    /// Whether its card shows all of a question. `None`: it does not know what that is.
+    pub fits: Cell<Option<bool>>,
     frames: Cell<u32>,
 }
 
@@ -357,6 +359,9 @@ impl App {
                 let unread = self.unread.get();
                 let read = unread.is_none().then_some(true);
                 let told = json!({"query_id": data["query_id"], "elements": [], "unread": unread, "read": read});
+                self.place.client.listed(serde_json::from_value(told).unwrap());
+            } else if kind == "ax.query" && data["fits"].is_string() {
+                let told = json!({"query_id": data["query_id"], "elements": [], "fits": self.fits.get()});
                 self.place.client.listed(serde_json::from_value(told).unwrap());
             } else if kind == "ax.query" && data["looks"].is_string() {
                 let picture = self.alone.get().map(|level| BASE64_STANDARD.encode(jpeg(level)));
@@ -573,6 +578,7 @@ impl World {
             apps: RefCell::default(),
             tells_in: Cell::default(),
             says_yes: Cell::default(),
+            fits: Cell::new(Some(true)),
             frames: Cell::default(),
         });
         let working = session.clone();
