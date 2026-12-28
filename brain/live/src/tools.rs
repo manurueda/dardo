@@ -9,6 +9,7 @@ use std::time::Duration;
 
 use dardo_gate::Reply;
 use dardo_gate::early::Why;
+use dardo_kernel::config::split_spec;
 use dardo_kernel::model::Space;
 use dardo_kernel::{Frame, Job};
 use dardo_language::Texts;
@@ -85,9 +86,14 @@ const LOOK_FIRST: &str = "Part of the next one may be done: look before you do i
 /// Before what they had asked for, when "go on" is about a list of its own.
 const THEY_STOPPED_IT: &str = "They stopped this in the middle, and want you to go on with it.";
 /// The model would be gone in the middle of its work.
-const LOSES_ITSELF: &str = "that signs Claude Code out on this computer. You run on it, so your work would end there. \
-                            /login changes the account in one step, without signing out first. If they want to be \
-                            signed out and nothing else, tell them that you stop with that, and write the line again";
+const LEAVES_CLAUDE_CODE: &str = "that signs Claude Code out on this computer. You run on it, so your work would end \
+                                  there. /login changes the account in one step, without signing out first. If they \
+                                  want to be signed out and nothing else, tell them that you stop with that, and \
+                                  write the line again";
+/// Codex signs out before it signs in anew.
+const LEAVES_CODEX: &str = "that signs Codex out on this computer: codex login does it too, before anything else. You \
+                            run on it, so your work would end there. Do first all else that they want. Then tell them \
+                            that you stop with that, and write the line again";
 /// What becomes of something that was to follow an action that did not go
 /// well.
 pub const AFTER_A_FAILURE: &str = "not run: the one before it did not finish";
@@ -144,9 +150,9 @@ pub struct Tools {
     list_waits: Cell<bool>,
     /// Where a procedure is left that is not done to its end, and any list that they stopped.
     past: Past,
-    /// The model runs in Claude Code.
-    in_claude_code: Cell<bool>,
-    /// It knows what ends that.
+    /// The name of the one that writes the lines.
+    model: RefCell<String>,
+    /// It knows what ends the program that it runs in.
     was_warned: Cell<bool>,
     /// What the hand that works with these has of the list of all that they want. `None`: it works from no list, so they
     /// have finished whenever anything runs.
@@ -184,7 +190,7 @@ impl Tools {
             has_acted: Cell::default(),
             list_waits: Cell::default(),
             past: Past::default(),
-            in_claude_code: Cell::default(),
+            model: RefCell::default(),
             was_warned: Cell::default(),
             in_hand: RefCell::default(),
         }
@@ -246,7 +252,7 @@ impl Tools {
 
     /// The model that writes the lines, by its name, and what it writes X Y in.
     pub fn are_for(&self, model: &str, space: Space) {
-        self.in_claude_code.set(model.starts_with("claude-code"));
+        self.model.replace(model.into());
         self.targets.are_in(space);
         self.desk.written_by(model);
     }
@@ -1206,8 +1212,8 @@ impl Tools {
     /// Why the model should not write this into a terminal. It is told once: the
     /// user may want just that.
     fn loses_itself(&self, line: &str) -> Option<&'static str> {
-        let is_it = self.in_claude_code.get() && self.desk.is_in_a_terminal() && signs_out(line);
-        (is_it && !self.was_warned.replace(true)).then_some(LOSES_ITSELF)
+        let why = signs_itself_out(&self.model.borrow(), line).filter(|_| self.desk.is_in_a_terminal())?;
+        (!self.was_warned.replace(true)).then_some(why)
     }
 }
 
@@ -1229,13 +1235,20 @@ fn stays_broken_off(plan: &Plan, asked: &str, why: &str) -> String {
     )
 }
 
-/// It types what signs Claude Code out: `/logout`, `claude auth logout`.
-fn signs_out(line: &str) -> bool {
-    let Some(Ok(line)) = Grammar::default().read(line) else {
-        return false;
-    };
-    let words: Vec<&str> = line.typed().unwrap_or_default().split_whitespace().collect();
-    words.contains(&"/logout") || words.contains(&"claude") && words.contains(&"logout")
+/// Why the line, in a terminal, signs out the program that this model runs in: `/logout`, `claude auth logout`,
+/// `codex login`.
+fn signs_itself_out(model: &str, line: &str) -> Option<&'static str> {
+    let line = Grammar::default().read(line)?.ok()?;
+    let words: Vec<&str> = line.typed()?.split_whitespace().collect();
+    let has = |word| words.contains(&word);
+    match &*split_spec(model).0 {
+        "claude-code" => (has("/logout") || has("claude") && has("logout")).then_some(LEAVES_CLAUDE_CODE),
+        "chatgpt" => {
+            let anew = has("login") && !has("status");
+            (has("/logout") || has("codex") && (has("logout") || anew)).then_some(LEAVES_CODEX)
+        }
+        _ => None,
+    }
 }
 
 struct HandedOver {
@@ -2492,7 +2505,7 @@ mod tests {
 
     /// It would be gone in the middle of its work.
     #[tokio::test(start_paused = true)]
-    async fn a_model_in_claude_code_hears_first_what_signs_it_out() {
+    async fn a_model_hears_first_what_signs_out_the_program_that_it_runs_in() {
         let world = World::new();
         let act = async |tools: &Tools, line: &str| tools.take_turn().unwrap().act(line).await.is_ok();
         for (model, in_a_terminal, line, runs) in [
@@ -2500,6 +2513,13 @@ mod tests {
             ("claude-code:m", true, "type \"/logout\"", false),
             ("claude-code:m", true, "type \"/login\"", true),
             ("claude-code:m", false, "type \"/logout\"", true),
+            ("claude-code:m", true, "type \"codex logout\\n\"", true),
+            ("chatgpt:default", true, "type \"codex logout\\n\"", false),
+            ("chatgpt:default", true, "type \"codex login\\n\"", false),
+            ("chatgpt:default", true, "type \"/logout\"", false),
+            ("chatgpt:default", true, "type \"codex login status\\n\"", true),
+            ("chatgpt:default", true, "type \"claude auth logout\\n\"", true),
+            ("chatgpt:default", false, "type \"codex logout\"", true),
             ("ollama:m", true, "type \"/logout\"", true),
         ] {
             let tools = world.tools(unbounded_channel().0);

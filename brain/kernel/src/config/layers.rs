@@ -6,6 +6,7 @@ use std::path::Path;
 use toml::{Table, Value};
 
 use super::{Config, ConfigError, Env};
+use crate::redact::looks_like_a_key;
 
 /// A settings file is a page of text: a path that is a device or a runaway
 /// file is not read.
@@ -143,6 +144,12 @@ impl Layers {
                 ("keys", Value::Table(keys)) => {
                     let envs = self.table["key_envs"].as_table_mut().expect("key_envs is a table");
                     for (vendor, variable) in keys {
+                        if variable.as_str().is_some_and(|name| !may_be_a_variable(name)) {
+                            let how = format!("a key is saved with dardo key {vendor}");
+                            let note = format!("{from}: [keys] has no name of a variable for {vendor}, and {how}");
+                            self.notes.push(note);
+                            continue;
+                        }
                         let list = envs.entry(vendor).or_insert_with(|| Value::Array(vec![]));
                         let list = list.as_array_mut().expect("each vendor has a list of names");
                         list.retain(|v| *v != variable);
@@ -200,6 +207,11 @@ impl Layers {
             ..config
         })
     }
+}
+
+/// Else it is most of all the key itself. Dardo says which variable a key is read from, and nobody may read a key there.
+fn may_be_a_variable(name: &str) -> bool {
+    name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') && !looks_like_a_key(name)
 }
 
 fn plain(name: &str) -> String {

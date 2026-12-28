@@ -5,10 +5,11 @@ use std::time::Duration;
 use async_stream::try_stream;
 use dardo_kernel::config::is_loopback_url;
 use dardo_kernel::model::StreamTiming;
-use futures_util::{Stream, StreamExt};
+use futures_util::{Stream, TryStreamExt, pin_mut};
 use reqwest::{Client, RequestBuilder, Response, redirect::Policy};
 use serde::Serialize;
 use serde_json::Value;
+use tokio::time::{Instant, timeout_at};
 use url::Url;
 
 use crate::error::{HttpError, Problem};
@@ -21,6 +22,11 @@ const READ_TIMEOUT: Duration = Duration::from_secs(60);
 /// before its first word. Nothing is billed and nothing leaves the machine;
 /// the task's own time limit still ends a run that takes too long.
 const LOCAL_READ_TIMEOUT: Duration = Duration::from_secs(300);
+/// From its first word to its last. Whoever still goes on then has no end, by a fault or to do harm: a model at home
+/// that writes two words a second has said all that it may by then.
+const WHOLE_ANSWER: Duration = Duration::from_secs(30 * 60);
+/// In bytes. The longest are lists of all the models of a service, of some megabytes.
+const LONGEST_ANSWER: usize = 32 * 1024 * 1024;
 const USER_AGENT: &str = "dardo";
 
 #[derive(Debug)]
@@ -137,8 +143,7 @@ impl Http {
             .get("retry-after")
             .and_then(|v| v.to_str().ok())
             .and_then(retry_seconds);
-        let body = answer.bytes().await.map_err(|e| HttpError::transport(&host, &e))?;
-        Err(HttpError::status(&host, code, retry_after, &body))
+        Err(HttpError::status(&host, code, retry_after, &whole(answer).await?))
     }
 
     async fn open<P: Serialize + ?Sized>(&self, request: Request<'_, P>) -> Result<Response, HttpError> {
@@ -175,11 +180,12 @@ impl Http {
             timing.mark_headers();
             let host = host_of(answer.url());
             let kind = content_type(&answer);
-            let mut body = answer.bytes_stream();
+            let body = pieces(&host, answer.bytes_stream().map_err(|e| HttpError::transport(&host, &e)));
+            pin_mut!(body);
             let mut parser = EventParser::of(&kind);
             while !parser.is_done() {
-                let Some(piece) = body.next().await else { break };
-                for event in parser.push(&piece.map_err(|e| HttpError::transport(&host, &e))?) {
+                let Some(piece) = body.try_next().await? else { break };
+                for event in parser.push(&piece) {
                     yield event;
                 }
             }
@@ -205,9 +211,43 @@ impl Default for Http {
 
 pub async fn json_body(answer: Response) -> Result<Value, HttpError> {
     let host = host_of(answer.url());
-    let body = answer.bytes().await.map_err(|e| HttpError::transport(&host, &e))?;
-    serde_json::from_slice(&body)
+    serde_json::from_slice(&whole(answer).await?)
         .map_err(|_| HttpError::new(Problem::Unusable, format!("{host} sent a reply that is not JSON")))
+}
+
+async fn whole(answer: Response) -> Result<Vec<u8>, HttpError> {
+    let host = host_of(answer.url());
+    let body = pieces(
+        &host,
+        answer.bytes_stream().map_err(|e| HttpError::transport(&host, &e)),
+    );
+    pin_mut!(body);
+    let mut all = vec![];
+    while let Some(piece) = body.try_next().await? {
+        all.extend_from_slice(&piece);
+    }
+    Ok(all)
+}
+
+/// What comes of an answer, up to where any answer has ended.
+fn pieces<P: AsRef<[u8]>>(
+    host: &str,
+    body: impl Stream<Item = Result<P, HttpError>>,
+) -> impl Stream<Item = Result<P, HttpError>> {
+    try_stream! {
+        let ends = Instant::now() + WHOLE_ANSWER;
+        let mut size = 0;
+        pin_mut!(body);
+        loop {
+            let late = |_| HttpError::new(Problem::TimedOut, format!("{host} came to no end"));
+            let Some(piece) = timeout_at(ends, body.try_next()).await.map_err(late)?? else { break };
+            size += piece.as_ref().len();
+            if size > LONGEST_ANSWER {
+                Err(HttpError::new(Problem::Unusable, format!("{host} sent more than an answer can be")))?;
+            }
+            yield piece;
+        }
+    }
 }
 
 fn host_of(url: &Url) -> String {
@@ -244,6 +284,7 @@ mod tests {
 
     use super::*;
     use crate::testing::{Answer, StubServer};
+    use futures_util::{StreamExt, stream};
     use reqwest::dns::{Name, Resolve, Resolving};
     use serde_json::json;
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -329,6 +370,54 @@ mod tests {
             }
         );
         assert_eq!(e.to_string(), "HTTP 429 from 127.0.0.1: slow down");
+    }
+
+    /// It would hold a task for ever, or fill the memory.
+    #[tokio::test(start_paused = true)]
+    async fn an_answer_that_comes_to_no_end_is_left() {
+        let read = async |seconds, bytes: usize, times| {
+            let body = stream::repeat(()).take(times).then(|()| async move {
+                tokio::time::sleep(Duration::from_secs(seconds)).await;
+                Ok(vec![b' '; bytes])
+            });
+            let (pieces, started) = (pieces("far.example", body), Instant::now());
+            pin_mut!(pieces);
+            let mut size = 0;
+            loop {
+                match pieces.try_next().await {
+                    Ok(Some(piece)) => size += piece.len(),
+                    end => return (size, started.elapsed().as_secs() / 60, end.err().map(|e| e.to_string())),
+                }
+            }
+        };
+        let (no_end, too_much) = (
+            "far.example came to no end",
+            "far.example sent more than an answer can be",
+        );
+        assert_eq!(read(70, 1, 100).await, (25, 30, Some(no_end.into())));
+        assert_eq!(read(0, 1 << 20, 100).await, (LONGEST_ANSWER, 0, Some(too_much.into())));
+        assert_eq!(read(70, 1, 25).await, (25, 29, None), "a slow one is read whole");
+    }
+
+    #[tokio::test]
+    async fn however_it_is_read_it_has_a_longest_size() {
+        let sends = |status| Answer::status(status, vec![b' '; LONGEST_ANSWER + 1]);
+        let server = StubServer::start([sends(200), sends(500), sends(200).header("content-type", LINES)]);
+        let url = server.url("/x");
+        let request = Request {
+            url: &url,
+            headers: &[],
+            payload: &json!({}),
+            timeout: None,
+        };
+        let http = Http::new();
+        let too_much = "127.0.0.1 sent more than an answer can be";
+        for what in ["an answer", "an error"] {
+            let e = http.post_json(request).await.unwrap_err();
+            assert_eq!(e.to_string(), too_much, "{what}");
+        }
+        let e = read_events(&server, &StreamTiming::start()).await.unwrap_err();
+        assert_eq!(e.to_string(), too_much);
     }
 
     #[tokio::test]

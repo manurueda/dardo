@@ -335,6 +335,32 @@ mod tests {
     }
 
     #[test]
+    fn a_key_in_the_place_of_the_name_of_a_variable_is_not_said() {
+        let home = Home::new("key-for-a-name");
+        let key = format!("gsk_{}", "a1B2".repeat(10));
+        home.user_file(&format!(
+            "[keys]\ngroq = '{key}'\nlitellm = 'sk-1234'\nopenai = 'MY_OPENAI_KEY_2'"
+        ));
+        let c = home.load(&[], "", None).unwrap();
+        assert_eq!(c.key_envs["groq"], ["GROQ_API_KEY"]);
+        assert_eq!(c.key_envs["openai"], ["MY_OPENAI_KEY_2", "OPENAI_API_KEY"]);
+        let missing = c.missing_key("groq:m").unwrap().to_string();
+        assert_eq!(missing, "no Groq API key (dardo key groq, or set GROQ_API_KEY)");
+        let file = home.0.join(".config/dardo/config.toml");
+        let note = |vendor: &str| {
+            let how = format!("a key is saved with dardo key {vendor}");
+            format!(
+                "{}: [keys] has no name of a variable for {vendor}, and {how}",
+                file.display()
+            )
+        };
+        assert_eq!(c.notes, ["groq", "litellm"].map(note));
+        for name in c.key_names() {
+            assert!(!key.contains(name) && name != "sk-1234", "{name}");
+        }
+    }
+
+    #[test]
     fn what_is_no_setting_is_noted() {
         let home = Home::new("unknown");
         home.user_file("pointer = 'x'\nmax-turn = 3\nmax_turns = 4\n[key_envs]\nopenai = ['X']");
