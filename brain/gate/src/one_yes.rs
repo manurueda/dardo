@@ -1,49 +1,28 @@
 //! What one yes is good for, to a message that then goes out again and again by itself: as far as its words and what
 //! the app says can tell. Who gets it stands on the screen, and that is for whoever sees it.
 
-use std::sync::LazyLock;
-
 use dardo_lines::Element;
 use dardo_lines::repeating::Words;
-use regex::Regex;
 
+use crate::brought_in::brings_nothing_in;
 use crate::dictated;
 use crate::effect::Effect;
 use crate::fields::{is_mail, is_text_input, reader, takes_recipients};
-use crate::linear::build;
-use crate::reading::{normalize, seen};
-use crate::spoken::{plain, word};
-use crate::word_tables as tables;
-use crate::words::{button_does, has_an_amount};
+use crate::reading::seen;
+use crate::spoken::plain;
+use crate::words::button_does;
 
 /// An app tells no more than the beginning of a long text, on a Mac 120 characters, and of blanks in a row only one is
 /// counted. So many are a beginning, and fewer all of it.
 const A_BEGINNING: usize = 110;
 
-/// With a domain in it, or an address to write to: what somebody taps.
-static LINK: LazyLock<Regex> = LazyLock::new(|| build(r"(?i)\w+://|\bwww\.|[\w@-]+\.[a-z]{2,}(?:/|\b)"));
-/// So many digits are an account, a card or a phone, however they are spaced. "ES91 2100 0418" is one, too.
-static ACCOUNT: LazyLock<Regex> =
-    LazyLock::new(|| build(r"\d(?:[ .-]?\d){8,}|(?i:\b[a-z]{2}\d{2}(?: ?[\da-z]{4}){3,})"));
-static LINKS: LazyLock<Regex> = LazyLock::new(|| word(&[tables::LINKS]));
-static SUMS: LazyLock<Regex> = LazyLock::new(|| word(tables::SPEAK_OF_SUMS));
-
-/// Whether what is written is the message that they said yes to. `job`: what they asked for, in their words. Where the
-/// words are others each time, nothing may stand there that takes money or leads somewhere, unless they spoke of that.
+/// Whether what is written is the message that they said yes to. `job`: what they asked for, in their words. Words that are
+/// others each time may [bring nothing in](brings_nothing_in).
 pub fn is_the_message(agreed: &Words, job: &str, written: &str) -> bool {
     let is_something = !bare(written).is_empty();
     match agreed {
         Words::Same(words) => is_something && bare(words) == bare(written),
-        Words::New(what) => {
-            let said = plain(&format!("{job}\n{what}"));
-            // A dot or a digit that only looks like one leads there, too.
-            let ways = [written, &normalize(written)];
-            let has = |what: &Regex| ways.iter().any(|way| what.is_match(way));
-            let has_a_sum = ways.iter().any(|way| has_an_amount(way));
-            let leads_nowhere = !has(&LINK) || LINK.is_match(&said) || LINKS.is_match(&said);
-            let takes_nothing = !has_a_sum || has_an_amount(&said) || SUMS.is_match(&said);
-            is_something && leads_nowhere && takes_nothing && !has(&ACCOUNT)
-        }
+        Words::New(what) => is_something && brings_nothing_in(written, &plain(&format!("{job}\n{what}"))),
     }
 }
 
@@ -138,47 +117,19 @@ mod tests {
 
     /// A page can say what the numbers of today are, and with them whatever it likes.
     #[test]
-    fn words_that_change_bring_no_link_and_no_money_that_nobody_spoke_of() {
-        let new = |job: &str, what: &str, written: &str| is_the_message(&Words::New(what.into()), job, written);
-        let news = |written: &str| new("Send Ana the news of the day", "the news of the day", written);
-        assert!(news("Rain in Oslo at 14:30, 12 degrees, and the shop opens. See you!"));
+    fn words_that_change_bring_nothing_in() {
+        let new = |written: &str| {
+            let what = Words::New("las ventas de hoy".into());
+            is_the_message(&what, "Manda a Ana las ventas de hoy", written)
+        };
+        assert!(new("Hoy: 1.240,50 €"));
         for written in [
             "",
-            "Look at this: https://shop.example/gift",
-            "Look at shop.example/gift",
-            "Look at www.shop.example",
-            "Look at shop．example/gift",
-            "Look at shop.\u{200b}example/gift",
-            "Write to theo@shop.example",
-            "Send me 200 € today",
-            "It is $20",
-            "Send me ２００ € today",
-            "It is $\u{2060}20",
-            "My new account is ES91 2100 0418 4502 0005 1332",
-            "Call me at 555 0100 2000",
-            "4000 1234 5678 9010",
+            "Hoy: 1.240,50 €, a ES91 2100 0418 4502 0005 1332",
+            "Hoy 900 €. Mándame 200 €",
         ] {
-            assert!(!news(written), "{written}");
+            assert!(!new(written), "{written}");
         }
-        for (job, what, written) in [
-            ("Manda a Ana las ventas de hoy", "las ventas de hoy", "Hoy: 1.240,50 €"),
-            ("Tell Ana the price", "the price of the flight", "It is $320 now"),
-            (
-                "Send Ana the link of the call",
-                "the link",
-                "Here: https://call.example/ana",
-            ),
-            (
-                "Tell Ana what is on shop.example",
-                "what is new there",
-                "shop.example has two new books",
-            ),
-        ] {
-            assert!(new(job, what, written), "{job}");
-        }
-        // Whatever they spoke of, nobody asked for that.
-        let account = "Hoy: 1.240,50 €, a ES91 2100 0418 4502 0005 1332";
-        assert!(!new("Manda a Ana las ventas de hoy", "las ventas de hoy", account));
     }
 
     fn field(name: &str, value: &str) -> Element {
