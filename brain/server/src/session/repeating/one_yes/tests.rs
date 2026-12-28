@@ -31,7 +31,12 @@ async fn chat(writes: &str) -> World {
 
 /// It is asked once more after each reply that did something, and then it is through.
 fn model(writes: &str) -> Rc<ScriptedModel> {
-    ScriptedModel::new((0..60).map(|n| if n % 2 == 0 { writes } else { "DONE Sent." }))
+    model_of(&[writes, "DONE Sent."])
+}
+
+/// What it writes in each turn.
+fn model_of(replies: &[&str]) -> Rc<ScriptedModel> {
+    ScriptedModel::new((0..60).map(|n| replies[n % replies.len()]))
 }
 
 async fn chat_with(writes: &str, settings: Value) -> World {
@@ -475,6 +480,8 @@ async fn nothing_goes_out_by_what_nobody_can_name() {
 async fn somebody_looks_also_where_the_app_says_nothing() {
     let mut window = named("AXWindow", "Chats");
     window["app"] = json!(CHAT);
+    // There the model looks for itself whether the text has gone into anything.
+    let looks = ["click 10 10\ntype \"How is it going?\"", "press enter", "DONE Sent."];
     for job in [
         "Ask Marta how it is going",
         "Pregúntale a Marta cómo va",
@@ -489,7 +496,8 @@ async fn somebody_looks_also_where_the_app_says_nothing() {
         ] {
             for (goes_there, seconds) in [(SHOWN, 11 * 600), (NOT_SHOWN, 30)] {
                 let settings = json!({"confirmations": false, "sends": true});
-                let world = chat_judged(model(WRITES), settings, judge.clone()).await;
+                let model = told.map_or_else(|| model(WRITES), |_| model_of(&looks));
+                let world = chat_judged(model, settings, judge.clone()).await;
                 drop((world.app.there.take(), world.app.focused.replace(told.cloned())));
                 sees(&world, goes_there, NOT_SHOWN);
                 begins(&world, &wish, true).await.unwrap();
@@ -504,21 +512,21 @@ async fn somebody_looks_also_where_the_app_says_nothing() {
     }
 }
 
-/// Many an app finds somebody by their name and Return, and what is looked for goes to nobody. While it looks it may say
-/// late what has the keys: nobody waits for this turn, so it does.
+/// Many an app finds somebody by their name and Return, and what is looked for goes to nobody, whatever kind of field that
+/// is. While the app looks it may say late what has the keys: nobody waits for this turn, so it does.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn her_name_is_looked_for_without_a_question() {
-    let writes = "type \"Marta\"\npress enter\ntype \"How is it going?\"\npress enter\nDONE Sent.";
-    let mut search = named("AXTextField", "Search");
-    search["app"] = json!(CHAT);
+    let writes = "click 10 10\ntype \"Marta\"\npress enter\ntype \"How is it going?\"\npress enter\nDONE Sent.";
     for job in ["Ask Marta how it is going", "Send Marta how it is going"] {
-        for tells_in in [0, 1000] {
+        for (role, tells_in) in [("AXTextField", 0), ("AXTextField", 1000), ("AXTextArea", 0)] {
             let world = chat(writes).await;
-            world.app.focused.replace(Some(search.clone()));
-            world.app.tells_in.set(Duration::from_millis(tells_in));
+            let mut search = named(role, "Search");
+            search["app"] = json!(CHAT);
+            is_at(&world, search);
             begins(&world, &ASKS.replace("Ask Marta how it is going", job), true)
                 .await
                 .unwrap();
+            world.app.tells_in.set(Duration::from_millis(tells_in));
             let opens = async {
                 while sent(&world) == 0 {
                     sleep(Duration::from_millis(1)).await;
@@ -527,13 +535,13 @@ async fn her_name_is_looked_for_without_a_question() {
             };
             assert!(
                 timeout(Duration::from_secs(30), opens).await.is_ok(),
-                "{job}, {tells_in}"
+                "{job}, {role} {tells_in}"
             );
             pass(30).await;
             assert_eq!(
                 (sent(&world), questions(&world).len()),
                 (2, 1),
-                "{job}, {tells_in}: {:?}",
+                "{job}, {role} {tells_in}: {:?}",
                 questions(&world)
             );
         }
@@ -647,6 +655,8 @@ async fn a_draft_goes_out_by_nothing_that_nobody_can_name() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_can_send_nothing_is_pressed() {
     let writes = |text: &str| format!("type \"{text}\"\nclick 20 20\nDONE.");
+    let mut message = field("Message", CHAT, "");
+    message["y"] = json!(700);
     for (text, there, in_front) in [
         ("How is it going?", Some(button("Marta")), "Chat"),
         ("Marta", None, "Chat"),
@@ -656,6 +666,7 @@ async fn what_can_send_nothing_is_pressed() {
         let world = chat(&writes(text)).await;
         begins(&world, ASKS, true).await.unwrap();
         world.app.there.replace(there);
+        world.app.shows.replace(vec![message.clone()]);
         front(&world, in_front).await;
         pass(30).await;
         let lines = world.app.lines();
