@@ -17,7 +17,7 @@ use serde_json::{Value, json};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::process::{Child, ChildStderr, ChildStdin, ChildStdout};
 use tokio::runtime::Handle;
-use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
+use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, WeakUnboundedSender, unbounded_channel};
 use tokio::sync::{Mutex, oneshot};
 use tokio::time::timeout;
 
@@ -30,9 +30,12 @@ const START_LIMIT: Duration = Duration::from_secs(30);
 const REQUEST_LIMIT: Duration = Duration::from_secs(60);
 /// The user waits for the reason why nothing comes. This would only add to it.
 const PLAN_LIMIT: Duration = Duration::from_secs(5);
-/// Once its input ends it stops by itself. It may be writing its own sign-in
-/// file, so it gets a moment for that.
-const STOP_LIMIT: Duration = Duration::from_secs(2);
+/// Once its input ends it stops by itself, and finishes what it is at. It may be renewing the
+/// user's sign-in just then. The old one is worth nothing any more by that time, so without the new
+/// one they would be signed out, in every Codex of theirs. It gives itself 45 s for all of it.
+pub const END_LIMIT: Duration = Duration::from_secs(60);
+/// So long its last words may take once it has stopped.
+const WORDS_LIMIT: Duration = Duration::from_secs(2);
 const MAX_PAGES: usize = 50;
 const MAX_ERROR: usize = 400;
 
@@ -45,11 +48,11 @@ thread_local! {
 pub struct Server {
     program: PathBuf,
     launch: Launch,
-    child: Option<Child>,
+    /// The process, with whoever writes to it and whoever reads it. `None`: it was told to end.
+    running: Option<(Child, [Job<()>; 2])>,
     input: UnboundedSender<Vec<u8>>,
     inbox: Rc<Inbox>,
     next_id: Cell<u64>,
-    _jobs: [Job<()>; 2],
 }
 
 /// Who waits for what.
@@ -94,7 +97,10 @@ impl Server {
 
     fn start(codex: &Program, launch: &Launch, folder: &Path) -> Result<Server, ModelError> {
         let mut command = codex.command();
-        command.args(&launch.args).current_dir(folder);
+        command.args(&launch.args).current_dir(folder).kill_on_drop(false);
+        // Whoever ends Dardo with Ctrl+C in a terminal would stop it on the spot, too.
+        #[cfg(unix)]
+        command.process_group(0);
         command
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -105,15 +111,15 @@ impl Server {
         let stderr = child.stderr.take().expect("a pipe");
         let (input, lines) = unbounded_channel();
         let inbox = Rc::new(Inbox::default());
-        let reader = read(stdout, stderr, inbox.clone(), input.clone());
+        // The input ends with the last who may write to it, and whoever reads does not count.
+        let reader = read(stdout, stderr, inbox.clone(), input.downgrade());
         Ok(Server {
             program: codex.path().to_owned(),
             launch: launch.clone(),
-            child: Some(child),
+            running: Some((child, [Job::spawn(write(stdin, lines)), Job::spawn(reader)])),
             input,
             inbox,
             next_id: Cell::new(0),
-            _jobs: [Job::spawn(write(stdin, lines)), Job::spawn(reader)],
         })
     }
 
@@ -247,9 +253,15 @@ impl Server {
 
 impl Drop for Server {
     fn drop(&mut self) {
-        // Without a runtime it is killed at once, by dropping its handle.
-        if let (Some(mut child), Ok(runtime)) = (self.child.take(), Handle::try_current()) {
-            runtime.spawn(async move { timeout(STOP_LIMIT, child.wait()).await });
+        // Without a runtime this program ends as well. That closes the input, and nobody kills it.
+        if let (Some((mut child, jobs)), Ok(runtime)) = (self.running.take(), Handle::try_current()) {
+            runtime.spawn(async move {
+                // It still hears all that it was told, and somebody reads what it writes.
+                let _jobs = jobs;
+                if timeout(END_LIMIT, child.wait()).await.is_err() {
+                    let _ = child.kill().await;
+                }
+            });
         }
     }
 }
@@ -268,7 +280,7 @@ async fn write(mut input: ChildStdin, mut lines: UnboundedReceiver<Vec<u8>>) {
     }
 }
 
-async fn read(output: ChildStdout, errors: ChildStderr, inbox: Rc<Inbox>, replies: UnboundedSender<Vec<u8>>) {
+async fn read(output: ChildStdout, errors: ChildStderr, inbox: Rc<Inbox>, replies: WeakUnboundedSender<Vec<u8>>) {
     let errors = Job::spawn(last_lines(errors));
     let (mut output, mut bytes) = (BufReader::new(output), vec![]);
     while output.read_until(b'\n', &mut bytes).await.is_ok_and(|n| n > 0) {
@@ -278,7 +290,7 @@ async fn read(output: ChildStdout, errors: ChildStderr, inbox: Rc<Inbox>, replie
         bytes.clear();
     }
     // Before it is cut: nobody recognizes half of a key.
-    let why = redact_provider_text(&timeout(STOP_LIMIT, errors).await.unwrap_or_default());
+    let why = redact_provider_text(&timeout(WORDS_LIMIT, errors).await.unwrap_or_default());
     let cut = why.chars().count().saturating_sub(MAX_ERROR);
     let _ = inbox.stopped.set(why.chars().skip(cut).collect());
     inbox.answers.take();
@@ -286,7 +298,7 @@ async fn read(output: ChildStdout, errors: ChildStderr, inbox: Rc<Inbox>, replie
 }
 
 impl Inbox {
-    fn deliver(&self, message: Value, replies: &UnboundedSender<Vec<u8>>) {
+    fn deliver(&self, message: Value, replies: &WeakUnboundedSender<Vec<u8>>) {
         let id = message.get("id").cloned();
         if message.get("method").is_none() {
             let waiting = id.and_then(|id| self.answers.borrow_mut().remove(&id.as_u64()?));
@@ -299,7 +311,11 @@ impl Inbox {
         match (message["params"]["threadId"].as_str().and_then(|t| threads.get(t)), id) {
             (Some(reader), _) => drop(reader.send(message)),
             // It asks for something outside any turn.
-            (None, Some(id)) => drop(replies.send(line(&refusal(&id)))),
+            (None, Some(id)) => {
+                if let Some(replies) = replies.upgrade() {
+                    let _ = replies.send(line(&refusal(&id)));
+                }
+            }
             (None, None) => {}
         }
     }
@@ -327,21 +343,29 @@ mod tests {
     use super::*;
     use crate::testing::{Stub, until};
 
+    fn launch() -> Launch {
+        Launch {
+            args: vec!["app-server".into()],
+            servers_off: vec![],
+        }
+    }
+
+    fn started(stub: &Stub) -> Server {
+        let codex = super::super::find(&stub.env(), "").unwrap();
+        Server::start(&codex, &launch(), &stub.env().home()).unwrap()
+    }
+
     #[tokio::test(flavor = "local")]
     async fn nobody_waits_for_one_that_stopped() {
         let stub = Stub::codex("");
         stub.set("exit 1");
-        let codex = super::super::find(&stub.env(), "").unwrap();
-        let launch = Launch {
-            args: vec!["app-server".into()],
-            servers_off: vec![],
-        };
-        let server = Server::start(&codex, &launch, &stub.env().home()).unwrap();
+        let server = started(&stub);
         until("it stops", || server.inbox.stopped.get().is_some()).await;
         assert!(server.listen("thr_1").recv().await.is_none());
         let error = server.request("thread/start", &json!({})).await.unwrap_err();
         assert_eq!(error.to_string(), "the Codex CLI stopped");
-        assert!(!server.is_running(&codex, &launch));
+        let codex = super::super::find(&stub.env(), "").unwrap();
+        assert!(!server.is_running(&codex, &launch()));
     }
 
     #[tokio::test(flavor = "local")]
@@ -350,15 +374,22 @@ mod tests {
         stub.set(&format!(
             "echo 'Error: q8Zr2Lx9Wm4Tb7Vn3Kc6Yd1 is no key {more}' >&2; exit 1"
         ));
-        let codex = super::super::find(&stub.env(), "").unwrap();
-        let launch = Launch {
-            args: vec!["app-server".into()],
-            servers_off: vec![],
-        };
-        let server = Server::start(&codex, &launch, &stub.env().home()).unwrap();
+        let server = started(&stub);
         until("it stops", || server.inbox.stopped.get().is_some()).await;
         let why = server.inbox.stopped.get().unwrap();
         assert_eq!(why.chars().count(), MAX_ERROR);
         assert!(why.starts_with("[redacted] is no key and so on"), "{why}");
+    }
+
+    /// It ends Dardo there, and is no word to Codex.
+    #[tokio::test(flavor = "local")]
+    async fn ctrl_c_in_a_terminal_does_not_reach_it() {
+        let stub = Stub::codex("");
+        let _server = started(&stub);
+        let id = stub.wait_seen("pids", 1).await[0]
+            .parse()
+            .ok()
+            .and_then(rustix::process::Pid::from_raw);
+        assert_eq!(rustix::process::getpgid(id).ok(), id, "a group of its own");
     }
 }

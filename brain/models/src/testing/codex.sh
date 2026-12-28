@@ -10,6 +10,7 @@ account='{"type":"chatgpt","planType":"plus"}'
 page='{"result":{"data":[{"name":"demo-server","tools":{}}],"nextCursor":"p2"}}'
 last_page='{"result":{"data":[{"name":"already_off","tools":{}}],"nextCursor":null}}'
 limits='{"result":{"rateLimits":{}}}'
+is_at=''
 [ -f "$seen/settings" ] && . "$seen/settings"
 case "$*" in
   *'features list') printf '%s\n' "$features"; exit ;;
@@ -49,4 +50,5 @@ while hear; do
       ;;
   esac
 done
+eval "$is_at"
 echo "$$" >> "$seen/ended"

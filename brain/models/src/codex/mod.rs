@@ -358,6 +358,50 @@ mod tests {
         stub.wait_gone(0).await;
     }
 
+    /// As it renews the sign-in of the user: its input has ended by then, and the new one is still to come.
+    const RENEWS: &str = r#"is_at='echo > "$seen/renews"; wait_for renewed; echo > "$seen/saved"'"#;
+
+    /// Killed then, it would sign them out of every Codex.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn one_that_gives_way_finishes_what_it_is_at() {
+        let clock = stand_still();
+        let stub = Stub::codex(DONE);
+        stub.set(RENEWS);
+        model(&stub, "").warm().await.unwrap();
+        // Meanwhile the user added an MCP server.
+        stub.set(r#"servers='[{"name":"new-server"}]' page='{"result":{"data":[]}}'"#);
+        model(&stub, "").warm().await.unwrap();
+        stub.wait_seen("renews", 1).await;
+        drop(clock);
+        // As long as Codex gives itself.
+        tokio::time::sleep(Duration::from_secs(45)).await;
+        let _clock = stand_still();
+        stub.tell("renewed");
+        stub.wait_seen("saved", 1).await;
+        stub.wait_gone(0).await;
+    }
+
+    /// Dardo may be closed just then.
+    #[test]
+    fn it_finishes_when_this_program_ends_first_too() {
+        let stub = Stub::codex(DONE);
+        stub.set(RENEWS);
+        let runtime = || {
+            let mut runtime = tokio::runtime::Builder::new_current_thread();
+            runtime
+                .enable_all()
+                .build_local(tokio::runtime::LocalOptions::default())
+                .unwrap()
+        };
+        // The one that runs belongs to its thread, and is let go when that ends.
+        std::thread::scope(|scope| {
+            let dardo = scope.spawn(|| runtime().block_on(model(&stub, "").warm()).unwrap());
+            dardo.join().unwrap();
+        });
+        stub.tell("renewed");
+        runtime().block_on(stub.wait_seen("saved", 1));
+    }
+
     #[tokio::test(flavor = "local")]
     async fn a_turn_during_the_start_waits_for_it() {
         let stub = Stub::codex(DONE);
@@ -369,7 +413,7 @@ mod tests {
 
     #[tokio::test(flavor = "local", start_paused = true)]
     async fn a_start_that_is_given_up_leaves_no_process() {
-        // The second one does not stop when its input ends.
+        // The second one does not stop when its input ends, and has all the time that one gets.
         for program in ["cat > /dev/null", "sleep 60"] {
             let clock = stand_still();
             let stub = Stub::codex(DONE);
@@ -384,7 +428,7 @@ mod tests {
             })
             .await;
             drop((warm, clock));
-            tokio::time::sleep(Duration::from_secs(3)).await;
+            tokio::time::sleep(server::END_LIMIT + Duration::from_secs(1)).await;
             stub.wait_gone(0).await;
         }
     }
