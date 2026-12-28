@@ -1967,3 +1967,26 @@ async fn what_cannot_be_written_down_is_asked_about() {
         may(0o700);
     }
 }
+
+/// Dardo ends in the middle of the one time that they waited for. They hear of it once it is opened, and no message goes.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_waits_for_one_time_is_not_lost_when_dardo_ends_in_the_middle_of_it() {
+    for line in ["type", "press return"] {
+        for (sees_then, hears) in [(SHOWN, vec!["The tickets are there"]), (NOT_SHOWN, vec![])] {
+            let world = chat(WRITES).await;
+            world.app.takes.set(Duration::from_secs(1));
+            sees(&world, SHOWN, SHOWN);
+            begins(&world, ONCE, true).await.unwrap();
+            has_run(&world, line).await;
+            let kept = |all: &Repeats| all.all().iter().map(|one| serde_json::to_value(one).unwrap()).collect();
+            let kept: Vec<Value> = world.services.repeats.read(kept);
+            let world = opened_with(&kept, sees_then).await;
+            minutes(&world, 5).await;
+            assert_eq!(
+                (sent(&world), found(&world)),
+                (0, hears.iter().map(ToString::to_string).collect())
+            );
+            assert_eq!(kinds(&world).len(), 1 - hears.len());
+        }
+    }
+}

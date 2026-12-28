@@ -708,7 +708,8 @@ impl Repeats {
         let over = match came {
             Came::Nothing => (one.in_vain >= IN_VAIN).then_some(Over::InVain),
             Came::Stopped => None,
-            Came::IsSo if !one.wish.always => Some(Over::IsSo),
+            // What follows is still to be done, and Dardo may end before that: see [`Repeats::is_through`].
+            Came::IsSo if !one.wish.always => one.wish.then.is_none().then_some(Over::IsSo),
             Came::Unseen => one.counts().then_some(Over::Enough),
             Came::NotYet(seen) => {
                 one.seen = seen.or(one.seen.take());
@@ -720,6 +721,11 @@ impl Repeats {
             self.last = Some((id.into(), now));
         }
         over.map(|over| (self.all.remove(at), over))
+    }
+
+    /// What it waited for was so, and what follows is done or told. It is over, unless they want it always.
+    pub fn is_through(&mut self, id: &str) {
+        self.all.retain(|one| one.id != id || one.wish.always);
     }
 
     /// Its last look did not show the place where it would be seen, and they should hear of that: nobody else would tell
@@ -1731,11 +1737,11 @@ mod tests {
             repeats.told(),
             ["r_1 every 30 s: \"See how much is used\" until \"It is 99 % or more\" then \"Change the account\""]
         );
-        assert_eq!(
-            turn(&mut repeats, NOW, 1.0, Came::IsSo),
-            Some(Over::IsSo),
-            "that comes before the time does"
-        );
+        // That comes before the time does. It stays until what follows is done.
+        assert_eq!(turn(&mut repeats, NOW, 1.0, Came::IsSo), None);
+        assert!(kept(&repeats).get("r_1").unwrap().has_been_so());
+        repeats.is_through("r_1");
+        assert!(repeats.all().is_empty());
         let clock = |_, _| NOW;
         assert_eq!(change(Change::Always, clock), RepeatTo::Until(None));
         assert_eq!(
@@ -1829,6 +1835,8 @@ mod tests {
         turn(&mut repeats, NOW + 180.0, 1.0, Came::Unseen);
         assert_eq!(begins(&mut repeats, NOW + 200.0), "r_1");
         assert!(has_been_so(&repeats));
+        // They want it each time, so it goes on.
+        repeats.is_through("r_1");
         // Nobody has heard of what they look for from now on.
         let theo = RepeatTo::Until(Some(RepeatUntil::Is("Theo has written".into())));
         repeats.change("r_1", &theo, NOW + 210.0).unwrap();

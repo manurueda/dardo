@@ -736,7 +736,9 @@ impl Turns<'_> {
             _ if !is_so || !is_wanted => {}
             (Some(then), is) if acts => {
                 // With what they changed in it while somebody looked: another message has no yes.
-                let one = over.as_ref().map_or(one, |(one, _)| one);
+                let Some(one) = &self.repeats.read(|all| all.get(&one.id).cloned()) else {
+                    return;
+                };
                 let came = match self.goes_on(one).await {
                     true => self.does(then, one).await,
                     false => Turned::Nothing,
@@ -748,6 +750,9 @@ impl Turns<'_> {
             }
             (_, Some(is)) => self.tells(one, is, false),
             (_, None) => {}
+        }
+        if is_so {
+            self.repeats.change(|all| all.is_through(&one.id));
         }
     }
 
