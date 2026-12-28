@@ -221,6 +221,13 @@ impl Workplace {
         self.client.app_questions.begin();
     }
 
+    /// Nothing goes on from the last line, and they have said nothing new. The app forgets it all the same, and its
+    /// pictures are of what they see again.
+    pub fn rests(&self) {
+        self.client.wire.talks(Speaker::Agent, false);
+        self.forgot();
+    }
+
     /// What an app asks because of the last line of Live or of a task, once there is
     /// something that the model does not know. `is_task`: who wants to know it. As
     /// long as a task is at work, it is for that.
@@ -229,14 +236,20 @@ impl Workplace {
         self.client.app_questions.next(is_ours).await
     }
 
+    /// A line of Live has worked where nothing comes to the front, and the app still knows it.
+    pub fn stays_behind(&self) -> bool {
+        self.worked.get() && self.terms.mode() == Mode::Background && self.terms.target_app.is_none()
+    }
+
     /// The app forgot it, so the next keys go elsewhere: what is known to have
     /// them was there. The only app keeps them, and so does the one in front.
     pub fn forgot(&self) {
-        if self.worked.take() && self.terms.mode() == Mode::Background && self.terms.target_app.is_none() {
+        if self.stays_behind() {
             let client = &self.client;
             client.reported.focus_moved(self.clock.now(), client.last_line());
             self.forecast.replace(Forecast::new(self.terms.platform));
         }
+        self.worked.set(false);
     }
 
     /// The decider of the user's settings.

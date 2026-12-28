@@ -247,6 +247,14 @@ that before it hears what the line did, and until a picture comes nothing is pre
 in the ones of the screen. An arrow would point at a window of theirs, so there is
 none.
 
+They are of the screen again once nothing works there: when a task ends, and after a
+line of Live as soon as no app can ask anything because of it (`lets_go` in
+`session/mod.rs` of `brain/server`), also when nobody says anything for hours. From
+then on a place in a picture of that app is pressed nowhere (`unless_blind` in
+`mac/app`). Whoever looks for the user waits for a picture of the screen, a second at
+most (`turns_to_theirs`): what they order while a job works there, the next task, what
+goes on by itself, and another program.
+
 ## The names of tabs, windows and apps
 
 A speech model writes the words that it knows, and "in voices" for a tab called

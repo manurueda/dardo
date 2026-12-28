@@ -723,6 +723,54 @@ async fn an_app_behind_others_is_looked_at_where_it_is() {
     assert!(world.app.lines().is_empty(), "nothing came to the front");
 }
 
+/// An order by voice has worked in the chat just now. What this one waits for is on their screen, and is looked at as soon
+/// as that is in the pictures again.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_look_at_their_screen_is_none_at_an_app_behind_their_windows() {
+    let world = world();
+    answers(&world, NOT_SHOWN);
+    wish(&world, LOOK).unwrap();
+    pass(1).await;
+    assert_eq!(asked(&world), 1);
+    another_screen(&world);
+    world.app.show_the_chat();
+    pass(70).await;
+    assert_eq!(asked(&world), 1, "nobody is asked whether it is so in the chat");
+    answers(&world, SHOWN);
+    another_screen(&world);
+    pass(5).await;
+    assert_eq!(found(&world), ["Ada has written"]);
+}
+
+/// Its own job has worked in the chat just now, and the pictures are on their way back.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn whether_it_is_so_after_a_job_is_looked_up_on_their_screen() {
+    for comes_back in [true, false] {
+        let (world, _) = World::planning(json!({"capabilities": ["repeats"]}), ["press tab\ndone \"It is new\""]);
+        answers(&world, SHOWN);
+        world.services.decider.delay.set(Duration::from_millis(100));
+        // The model has to mean that it is done first, and says it twice.
+        let line = "every 600 do \"Reload the chat\" until \"Ada has written\"";
+        wish(&world, line).unwrap_err();
+        wish(&world, line).unwrap();
+        while world.app.lines().is_empty() {
+            sleep(Duration::from_millis(1)).await;
+        }
+        sleep(Duration::from_millis(50)).await;
+        world.app.show_the_chat();
+        while world.place.floor.is_busy() {
+            sleep(Duration::from_millis(1)).await;
+        }
+        sleep(Duration::from_millis(300)).await;
+        assert_eq!(asked(&world), 0);
+        if comes_back {
+            another_screen(&world);
+        }
+        pass(5).await;
+        assert_eq!(asked(&world), usize::from(comes_back));
+    }
+}
+
 /// Nothing comes to the front of what they do for a look, and they can put it there themselves.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn they_hear_that_the_place_is_not_in_sight_and_nothing_is_opened() {

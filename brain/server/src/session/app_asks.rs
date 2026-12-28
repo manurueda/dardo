@@ -1,10 +1,14 @@
 //! What an app asks because of the last lines, until the model at work knows it.
 
 use std::cell::RefCell;
+use std::time::Duration;
 
 use dardo_kernel::Frame;
 use dardo_kernel::job::wait_until;
 use tokio::sync::Notify;
+
+/// The app looks for two seconds after the last line, and tells it at once.
+pub const COMES_WITHIN: Duration = Duration::from_millis(2500);
 
 #[derive(Default)]
 pub struct AppQuestions {

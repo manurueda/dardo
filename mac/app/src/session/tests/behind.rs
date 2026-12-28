@@ -471,6 +471,30 @@ async fn only_what_works_behind_them_leads_the_pictures_away() {
     }
 }
 
+/// It has worked there, and is through. The brain does not know that yet, and has a picture of the chat.
+#[tokio::test(flavor = "local")]
+async fn a_place_in_an_old_picture_of_the_chat_is_pressed_nowhere() {
+    let (mut world, [save, send]) = World::with_a_chat(|_| {}).await;
+    let number = world.works_in_the_chat().await;
+    world.says(ev::LIVE_ACTIVITY, json!({"who": "agent", "active": false}));
+    told!(world, Told::LooksBack => ());
+    world.lines(json!([{"cmd_id": "c_1", "line": "click 20 15", "frame_seq": number}]));
+    let refused = world.result().await.error.unwrap();
+    assert!(refused.starts_with("stale_target: "), "{refused}");
+    assert!(save.done().is_empty() && send.done().is_empty());
+    // It says there how it goes on in the chat, for whoever wants that.
+    world.shows_theirs();
+    assert_eq!(world.pictured().await.1, None);
+    world.line("c_2", "open \"Chat\"");
+    told!(world, Told::LooksInto(_) => ());
+    world.shows_the_chat();
+    let (number, _) = world.pictured().await;
+    assert!(world.result().await.ok);
+    world.lines(json!([{"cmd_id": "c_3", "line": "click 20 15", "frame_seq": number}]));
+    assert!(world.result().await.ok);
+    assert_eq!((save.done().len(), send.done().len()), (0, 1));
+}
+
 /// An app of the menu bar shows no window when it is opened, and a launcher only one that floats over all others. They see
 /// both, and the model does, too: to open it once more leads nowhere.
 #[tokio::test(flavor = "local")]

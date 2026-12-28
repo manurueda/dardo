@@ -539,6 +539,8 @@ impl Planning {
             place.client.says(place.texts().meanwhile.offline);
             pending::<Infallible>().await
         };
+        // Whoever worked until now may have done so behind their windows. This is about what they see.
+        let _ = unless(at_work.turn.stopped(), place.screen.turns_to_theirs()).await;
         let work = async {
             // It is large, and whoever waits for it would hold it twice.
             let Ok(outcome) = unless(says_so, Box::pin(planner.run())).await;

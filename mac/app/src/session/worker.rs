@@ -33,6 +33,9 @@ const LOOKS_BEHIND: Duration = Duration::from_millis(250);
 /// Of a place that a picture of the screen shows.
 const THEIRS: &str = "that is what the user looks at, and nothing of the app that you work in shows there. To work in \
                       theirs, open its app first";
+/// Of a place in a picture of an app behind the user's windows.
+const LEFT: &str = "that picture is of an app behind the user's windows, and you do not work there any more. Look at what \
+                    they see. To work in that app, open it first";
 
 /// So often it looks after a line whether something came up on another display, and so long before each look.
 const LOOKS: usize = 5;
@@ -246,16 +249,21 @@ impl Worker {
         self.hands.take_back(lines.to_vec(), untouched, mode).await
     }
 
-    /// While no picture shows the app that it works in, the brain has only what the user looks at. Whoever does not know
-    /// that takes the one for the other, so nothing is pressed there.
+    /// While no picture shows the app that it works in, the brain has only what the user looks at. And once it works there
+    /// no more, what it is asked for is about that. Whoever does not know it yet takes the one for the other, so nothing
+    /// is pressed then.
     async fn unless_blind(&self, wanted: Wanted) -> Result<Wanted, Refusal> {
         let What::Do { at, .. } = &wanted.what else {
             return Ok(wanted);
         };
-        match wanted.on_screen && self.screen.is_blind() && !self.screen.is_its_own(*at).await {
-            true => Err(Refusal::told(NotDone::StaleTarget.saying(THEIRS))),
-            false => Ok(wanted),
-        }
+        let why = if wanted.behind.is_some() && self.screen.follows().is_none() {
+            LEFT
+        } else if wanted.on_screen && self.screen.is_blind() && !self.screen.is_its_own(*at).await {
+            THEIRS
+        } else {
+            return Ok(wanted);
+        };
+        Err(Refusal::told(NotDone::StaleTarget.saying(why)))
     }
 
     /// Nothing comes to the front, so what it works in can lie behind the windows of the user.
