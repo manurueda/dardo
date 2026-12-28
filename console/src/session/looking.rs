@@ -180,7 +180,7 @@ impl Client {
 
     /// What a click there would press, or without a place what has the keys. `None`:
     /// nobody can say.
-    fn alone(&mut self, at: Option<AxPlace>) -> Option<AxElement> {
+    pub(super) fn alone(&mut self, at: Option<AxPlace>) -> Option<AxElement> {
         // Of an app that it is bound to there is the list, and nothing of any
         // other is read.
         if self.terms.scope.app().is_some() {
@@ -223,10 +223,17 @@ impl Client {
 
     /// The app by a name, one element, or all of the app that it is bound to.
     pub(super) fn list(&mut self, query: &AxQuery) -> Result<(), String> {
+        if self.waits_for_the_window(query) {
+            return Ok(());
+        }
         let one = |found: Option<AxElement>| (Vec::from_iter(found), false);
         let (elements, more) = match (query, self.shown.last()) {
             (AxQuery { opens: Some(name), .. }, _) => one(self.app_called(name)),
-            (AxQuery { at: Some(at), .. }, _) => one(self.alone(Some(*at))),
+            (AxQuery { at: Some(at), .. }, _) => {
+                let found = self.alone(Some(*at));
+                self.told = found.clone().map(|on| (*at, on));
+                one(found)
+            }
             (AxQuery { focus: Some(true), .. }, _) => one(self.alone(None)),
             (_, Some(picture)) => self.elements(picture)?.unwrap_or_default(),
             (_, None) => (vec![], true),

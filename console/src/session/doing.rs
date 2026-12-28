@@ -19,10 +19,11 @@ const FOCUS: &str = "focusing would steal the foreground in Background mode";
 const NO_WINDOW: &str = "no window took it. Is it still open, and the field you mean selected in it?";
 
 impl Client {
-    /// A question stands: what the agent types would answer it. Something opens,
-    /// and keys would go astray. Or a `wait` is the next line, and it is not over.
+    /// A question stands, or the terminal is still in front after one: what the agent
+    /// types would answer it. Something opens, and keys would go astray. Or a `wait`
+    /// is the next line, and it is not over.
     pub(super) fn must_wait(&mut self) -> bool {
-        if self.asked.is_some() || self.opening.is_some() {
+        if self.asked.is_some() || self.back.is_some() || self.opening.is_some() {
             return true;
         }
         let next = self.queue.front().filter(|_| !self.stopping);
@@ -114,7 +115,7 @@ impl Client {
         }
         // It would go to a window that the brain had not seen when it wrote the line.
         let numbers = order.frame_seq.zip(self.unknown);
-        if numbers.is_some_and(|(number, last)| number <= last) {
+        if numbers.is_some_and(|(number, last)| number <= last) || self.is_something_else(line, order) {
             return Err(STALE.into());
         }
         let picture = order.frame_seq.and_then(|number| self.shown.find(number));

@@ -5,6 +5,7 @@
 //! the user and the next picture are all heeded between two messages.
 
 mod asking;
+mod coming_back;
 mod doing;
 mod looking;
 mod opening;
@@ -17,13 +18,14 @@ use std::mem;
 use std::time::{Duration, Instant};
 
 use dardo_picture::Picture;
-use dardo_protocol::brain::{CommandResult, CommandResults, InputNack, Platform, SessionCreate};
-use dardo_protocol::{BrainEvent, CAPABILITIES, Label, Mode, NackScope, NotDone, WireCommand, ev};
+use dardo_protocol::brain::{AxElement, CommandResult, CommandResults, InputNack, Platform, SessionCreate};
+use dardo_protocol::{AxPlace, BrainEvent, CAPABILITIES, Label, Mode, NackScope, NotDone, WireCommand, ev};
 use dardo_text::tongue::Tongue;
 use serde_json::{Map, Value};
 
 use self::asking::Asked;
 pub use self::asking::Standing;
+use self::coming_back::{Agreed, ComingBack};
 use self::opening::Opening;
 use self::shown::Shown;
 use crate::backend::Backends;
@@ -93,6 +95,12 @@ pub struct Client {
     terminal: Option<u64>,
     /// The line that waits for them.
     asked: Option<Asked>,
+    /// The window that it works in, on its way back from behind a question.
+    back: Option<ComingBack>,
+    /// The line that the brain has heard a yes to.
+    agreed: Option<Agreed>,
+    /// The last place that the brain has asked about, and what is there.
+    told: Option<(AxPlace, AxElement)>,
     /// The line that has opened something which is not there yet.
     opening: Option<Opening>,
     /// The last picture from before something came to the front that nobody can
@@ -126,6 +134,9 @@ impl Client {
             stopping: false,
             terminal: None,
             asked: None,
+            back: None,
+            agreed: None,
+            told: None,
             opening: None,
             unknown: None,
             words: vec![],
@@ -155,6 +166,7 @@ impl Client {
     pub fn pump(&mut self, within: Duration) -> Result<Option<BrainEvent>, String> {
         self.heed_the_user()?;
         self.heed_the_question()?;
+        self.heed_the_return()?;
         let shows = !self.covers_the_screen();
         if shows && self.due <= self.link.now() {
             self.show()?;
@@ -228,6 +240,8 @@ impl Client {
         self.wake = None;
         self.stopping = false;
         self.asked = None;
+        self.back = None;
+        self.agreed = None;
         self.opening = None;
         self.let_go();
     }
@@ -289,7 +303,8 @@ impl Client {
     /// what it does next would go to whatever they have just clicked.
     fn is_in_the_way(&self, kind: UserEventKind) -> bool {
         // What they type is for the question, or it has stopped already.
-        if self.terms.mode != Mode::Drive || self.asked.is_some() || self.stopping {
+        let is_asked = self.asked.is_some() || self.back.is_some();
+        if self.terms.mode != Mode::Drive || is_asked || self.stopping {
             return false;
         }
         if !self.queue.is_empty() || !self.backends.input.held().is_empty() {
@@ -311,6 +326,7 @@ impl Client {
         let left: Vec<String> = opening.into_iter().chain(left).collect();
         self.wake = None;
         self.asked = None;
+        self.back = None;
         self.stopping = true;
         let stopped = InputNack {
             scope,

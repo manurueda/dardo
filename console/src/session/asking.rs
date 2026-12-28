@@ -2,9 +2,9 @@
 //! answer there, and what it means when they say nothing.
 //!
 //! In Drive mode the terminal comes to the front for that, and what was there
-//! comes back before the line runs: a click and keys go to what is in front.
-//! The brain sees nothing of it: it gets no picture as long as the question
-//! stands, and a new one before it hears the answer.
+//! [comes back](super::coming_back) before the line runs: a click and keys go to
+//! what is in front. The brain sees nothing of it: it gets no picture as long as
+//! the question stands, and a new one before it hears the answer.
 
 use std::time::{Duration, Instant};
 
@@ -16,6 +16,7 @@ use dardo_text::text::{lower, without_stop};
 use dardo_text::tongue::Tongue;
 
 use super::Client;
+use super::coming_back::About;
 use crate::safety::{EVENT_TAG, UserEvent, UserEventKind};
 
 /// How long there is to stop what is only announced. Longer than on the Mac:
@@ -30,12 +31,6 @@ pub(super) const ANNOUNCED_UNSEEN: Duration = Duration::from_secs(10);
 /// silence pays nothing. What only they can do is over when the brain says so.
 const NO_END: Duration = Duration::from_secs(24 * 60 * 60);
 
-/// How long the window that it works in may take to come back.
-pub(super) const COMES_BACK: Duration = Duration::from_secs(1);
-
-/// How long until the screen shows it, once it is in front again.
-pub(super) const SHOWN: Duration = Duration::from_millis(150);
-
 /// How long they have to go back to it, where no program can bring it.
 pub(super) const GO_BACK: Duration = Duration::from_secs(3);
 
@@ -46,6 +41,7 @@ pub(super) struct Asked {
     tongue: Tongue,
     /// What was in front, if that was not the terminal.
     behind: Option<u64>,
+    about: Option<About>,
     turn: Turn,
     /// How long they have for an answer.
     lasts: Duration,
@@ -60,17 +56,12 @@ impl Asked {
     }
 }
 
-/// Who has to do something until then.
+/// What they have to do until then.
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Turn {
-    /// They have not answered yet.
     Answer,
-    /// They have, and the window is on its way back.
-    Return { approved: bool },
     /// They said yes, and go back to the window themselves.
     GoBack,
-    /// It is in front again, and the screen shows it in a moment.
-    Shown { approved: bool },
 }
 
 /// What waits for the user, as the terminal shows it.
@@ -101,6 +92,11 @@ impl Client {
             };
             return self.words.push(format!("{why}: {}", request.summary));
         }
+        // What it works in lies behind the terminal already, or is on its way back.
+        let before = self.asked.take().map(|asked| (asked.question.name, asked.behind));
+        let is_again = before.as_ref().is_some_and(|(name, _)| *name == request.confirm_id);
+        let covered = before.and_then(|(_, behind)| behind);
+        let covered = covered.or_else(|| self.back.take()?.window);
         let lasts = match by_itself {
             true if self.backends.desk.windows().is_none() => ANNOUNCED_UNSEEN,
             true => ANNOUNCED,
@@ -117,11 +113,17 @@ impl Client {
             },
             summary: request.summary.clone(),
             tongue: self.tongue.beside(request.language.as_deref()),
-            // They do it in the window that it works in.
             behind: match matter {
-                Matter::Theirs => self.over_the_terminal(),
-                _ => self.comes_forward(),
+                // They do it in the window that it works in.
+                Matter::Theirs => covered.or_else(|| self.over_the_terminal()),
+                // They know that it is there: they have said something to it.
+                _ if is_again => covered,
+                _ => self.comes_forward(covered),
             },
+            about: request.cmd_id.clone().map(|cmd_id| About {
+                cmd_id,
+                on: self.told.take(),
+            }),
             turn: Turn::Answer,
             lasts,
             until: self.link.now() + lasts,
@@ -138,12 +140,12 @@ impl Client {
         self.in_front().filter(|front| self.terminal != Some(*front))
     }
 
-    /// The terminal does, for them to read and to type in. Returns what was in
-    /// front of it.
-    fn comes_forward(&mut self) -> Option<u64> {
-        let front = self.over_the_terminal()?;
+    /// The terminal does, for them to read and to type in. Returns what lies
+    /// behind it then. `covered`: what did already.
+    fn comes_forward(&mut self, covered: Option<u64>) -> Option<u64> {
+        let behind = covered.or_else(|| self.over_the_terminal())?;
         self.backends.desk.bring(self.terminal?);
-        Some(front)
+        Some(behind)
     }
 
     /// The terminal is over what the agent works in, or they go there themselves. In
@@ -153,9 +155,14 @@ impl Client {
         let is_theirs = |asked: &Asked| asked.question.matter == Matter::Theirs;
         match self.asked.as_ref().map(is_theirs) {
             _ if self.terms.mode != Mode::Drive => false,
-            Some(true) => self.terminal.is_some() && self.in_front() == self.terminal,
-            asked => asked.is_some(),
+            Some(true) => self.is_in_the_terminal(),
+            asked => asked.is_some() || self.back.is_some(),
         }
+    }
+
+    /// The terminal has the keys, if somebody tells.
+    pub(super) fn is_in_the_terminal(&mut self) -> bool {
+        self.terminal.is_some() && self.in_front() == self.terminal
     }
 
     /// If somebody tells.
@@ -202,7 +209,6 @@ impl Client {
             Turn::Answer if question.matter == Matter::Theirs => says.theirs(&no, without_stop(summary), &yes),
             Turn::Answer => says.yes_or_no(&no, summary, &yes),
             Turn::GoBack => says.go_back(&left),
-            Turn::Return { .. } | Turn::Shown { .. } => return None,
         };
         Some(Standing {
             name: question.name.clone(),
@@ -277,37 +283,27 @@ impl Client {
     /// Silence is a no, but for what was only announced.
     pub(super) fn heed_the_question(&mut self) -> Result<(), String> {
         let now = self.link.now();
-        let Some(asked) = &self.asked else {
-            return Ok(());
-        };
-        let (turn, is_over, behind) = (asked.turn, asked.is_over(now), asked.behind);
-        match turn {
-            Turn::Answer if is_over => self.settle(asked.question.by_itself),
-            Turn::GoBack if is_over => self.reply_with(true),
-            Turn::Shown { approved } if is_over => self.reply_with(approved),
-            Turn::Return { approved } if self.in_front() == behind => {
-                self.turns(Turn::Shown { approved }, SHOWN);
-                Ok(())
-            }
-            Turn::Return { approved } if is_over => {
-                if approved {
-                    self.words.push(self.tongue.texts().terminal.did_not_go_back.into());
-                }
-                self.reply_with(false)
+        match &self.asked {
+            Some(asked) if asked.is_over(now) => {
+                let approved = asked.question.by_itself || asked.turn == Turn::GoBack;
+                self.settle(approved)
             }
             _ => Ok(()),
         }
     }
 
     fn settle(&mut self, approved: bool) -> Result<(), String> {
-        match self.asked.as_ref().and_then(|asked| asked.behind) {
-            Some(window) => {
-                self.backends.desk.bring(window);
-                self.turns(Turn::Return { approved }, COMES_BACK);
-                Ok(())
-            }
-            None => self.reply_with(approved),
+        let Some(asked) = self.asked.take() else {
+            return Ok(());
+        };
+        let name = asked.question.name;
+        if self.terms.mode != Mode::Drive {
+            self.reply(name, approved);
+            return Ok(());
         }
+        self.comes_back(asked.behind, asked.about, Some((name, approved)));
+        // It is there already when nothing lay over it.
+        self.heed_the_return()
     }
 
     fn turns(&mut self, turn: Turn, lasts: Duration) {
@@ -317,27 +313,19 @@ impl Client {
         }
     }
 
-    /// Nobody waits for an answer any more. Whoever has done it themselves is there already.
+    /// The brain waits for no answer any more, or it has heard one by itself.
     pub(super) fn leave_the_question(&mut self) {
-        let asked = self.asked.take();
-        let asked = asked.filter(|asked| asked.question.matter != Matter::Theirs);
-        if let Some(window) = asked.and_then(|asked| asked.behind) {
-            self.backends.desk.bring(window);
-            self.expect_a_change();
+        let Some(asked) = self.asked.take() else {
+            return self.leave_the_reply();
+        };
+        // Whoever has done it themselves is there already.
+        let is_there = asked.question.matter == Matter::Theirs && !self.is_in_the_terminal();
+        if self.terms.mode == Mode::Drive && !is_there {
+            self.comes_back(asked.behind, asked.about, None);
         }
     }
 
-    fn reply_with(&mut self, approved: bool) -> Result<(), String> {
-        if self.terms.mode == Mode::Drive && self.asked.is_some() {
-            self.show_at_once()?;
-        }
-        if let Some(asked) = self.asked.take() {
-            self.reply(asked.question.name, approved);
-        }
-        Ok(())
-    }
-
-    fn reply(&self, confirm_id: String, approved: bool) {
+    pub(super) fn reply(&self, confirm_id: String, approved: bool) {
         let reply = ConfirmReply { confirm_id, approved };
         self.link.wire.tell(ev::CONFIRM_REPLY, &reply);
     }
