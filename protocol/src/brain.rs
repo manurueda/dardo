@@ -230,6 +230,9 @@ pub struct ClientState {
     pub drive_consent: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ax_focus: Option<AxFocus>,
+    /// The app that the next keys go to in Background, unless it is the one in front.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub works_in: Option<WorksIn>,
     /// Why the client holds its frames: a password field it cannot hide, or no
     /// Accessibility access.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -241,6 +244,27 @@ pub struct ClientState {
     /// The user typed, clicked or scrolled a moment ago.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub acts: Option<bool>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+pub struct WorksIn {
+    /// The name that it shows.
+    pub app: String,
+    /// `None`: the newest frame shows it, or the client has not looked for a window of it yet.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unseen: Option<Unseen>,
+}
+
+/// Why the newest frame shows nothing of the app that the agent works in.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Unseen {
+    /// It had a window here, and has none any more.
+    Gone,
+    /// It has shown none here.
+    NoWindow,
+    /// It has one, and its first frame has not come.
+    NoFrame,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]

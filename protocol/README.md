@@ -227,7 +227,12 @@ it for what it shows next.
 
 In `background` nothing comes to the front, also what `open` and `tab` are about.
 The app says `stayed_behind` in `observed` then, so that the brain does not open it
-again and the user hears why they do not see it.
+again and the user hears why they do not see it. While the windows of the user cover
+the app that the lines go to, the frames show that one alone, and say its name.
+`works_in` of `client.state` says it, too, for a question about keys. When no window
+of it is on this desktop, or its first frame has not come yet, `unseen` says so
+before the line has its result. Until then the newest frame shows what is the
+user's, and the app presses nothing at a place in it.
 
 In `drive`, `open` goes to the tab or the window that has the page of a link open,
 or a name that no app has. Then the app says `was_open` in `observed`, so that no

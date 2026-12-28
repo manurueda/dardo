@@ -222,6 +222,10 @@ impl Instant {
         if self.intent.needs_the_screen() {
             screen.fresh().await.map_err(|_| unseen(place).to_owned())?;
         }
+        // They mean what they see. A picture of an app behind their windows has none of it.
+        if self.intent.has_a_place() && !screen.turns_to_theirs().await {
+            return Ok(None);
+        }
         let frame = screen.ring.newest();
         let frame = frame.unwrap_or_else(|| Rc::new(Frame::unseen(place.clock.now())));
         let pointer = match self.goes_by_name() {
@@ -494,8 +498,9 @@ fn in_situation<T>(overheard: bool, place: &Workplace, read: impl FnOnce(&Situat
 /// The one thing that is called so: a control on the screen, or else a command of
 /// a closed menu, when nothing on the screen has that name.
 async fn find(intent: &Intent, place: &Workplace) -> Option<Named> {
-    // Before the first picture the app lists nothing, and yet there may be one.
-    if !place.screen.is_seen() {
+    // Before the first picture the app lists nothing, and yet there may be one. While the pictures are of an app behind
+    // their windows it lists that one.
+    if !place.screen.is_seen() || !place.screen.is_theirs() {
         return None;
     }
     let on_screen = |control: &Element| Named::OnScreen(control.clone().into());

@@ -261,7 +261,8 @@ impl Workplace {
         let pressing = Pressing::begin(&self.payments, &asked);
         let trace = turn.trace().clone();
         let (client, terms) = (self.client.clone(), self.terms.clone());
-        let hands = Rc::new(RunHands::new(client, terms, self.clock, asked, trace.clone()));
+        let ring = self.screen.ring.clone();
+        let hands = Rc::new(RunHands::new(client, terms, self.clock, asked, trace.clone(), ring));
         let gate = Gate::new(decider, hands.clone(), self.safety(mode), self.client.keyboard.clone());
         let parts = Parts {
             settings: Settings {

@@ -187,6 +187,9 @@ fn names_and_sizes_are_those_of_the_spec() {
     assert_eq!(create["platform"]["enum"], json!(platforms));
     let keeps = [Keeps::WhatItCan, Keeps::Everything];
     assert_eq!(s["$defs"]["WireCommand"]["properties"]["keeps"]["enum"], json!(keeps));
+    let unseen = [Unseen::Gone, Unseen::NoWindow, Unseen::NoFrame];
+    let works_in = &s["$defs"]["ClientState"]["properties"]["works_in"]["properties"];
+    assert_eq!(works_in["unseen"]["enum"], json!(unseen));
     let known = s["x-capabilities"].as_array().unwrap();
     assert!(CAPABILITIES.iter().all(|can| known.contains(&json!(can))));
     assert!(known.contains(&json!("undo")));

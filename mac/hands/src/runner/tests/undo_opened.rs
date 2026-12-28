@@ -626,7 +626,8 @@ fn a_tab_that_asks_first_stays_and_hears_a_no() {
 fn in_an_app_behind_it_closes_there_and_nothing_comes_to_the_front() {
     let mut it = with_tab(0);
     it.scene.world.show_chat();
-    it.scene.world.runner.app = it.scene.world.desk.process(CHAT);
+    let chat = it.scene.world.desk.process(CHAT);
+    it.scene.world.runner.stay(chat, Instant::now());
     it.obeys();
     assert_eq!(it.closes(), Ok(()));
     assert_eq!(it.scene.world.keys(), CMD_W);
@@ -635,7 +636,7 @@ fn in_an_app_behind_it_closes_there_and_nothing_comes_to_the_front() {
         (it.scene.world.front(), it.scene.world.mac.opened()),
         (Some(CHAT), vec![])
     );
-    let next = it.scene.world.runner.app().map(|app| app.pid);
+    let next = it.scene.world.runner.app().map(|there| there.app.pid);
     assert_eq!(next, Some(CHAT), "the next line goes on where it would have");
 }
 

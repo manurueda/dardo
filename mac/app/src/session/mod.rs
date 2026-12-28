@@ -38,7 +38,7 @@ use dardo_protocol::media::{self, MediaKind};
 use dardo_protocol::{AxPlace, AxQuery, BrainEvent, Label, Mode, TaskUpdated, ev};
 use dardo_stage::shows_all;
 use dardo_system::{Attribute, Desk, Handle, Mapping, Rect, Unanswered};
-use futures_util::future::{LocalBoxFuture, join4, join5};
+use futures_util::future::{LocalBoxFuture, join5};
 use serde_json::Value;
 use tokio::sync::Notify;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
@@ -156,18 +156,20 @@ impl Session {
 
     /// Goes on until the brain is gone. `seen`: what the eyes see.
     pub async fn work(&self, heard: UnboundedReceiver<Message>, seen: UnboundedReceiver<Seen>) {
+        let tells = || self.tell_state();
         let beside = join5(
             self.follow_eyes(seen),
             self.screen.list(),
             self.follow_queries(),
             self.report(),
-            self.worker.work(),
+            self.worker.work(&tells),
         );
-        let beside = join4(
+        let beside = join5(
             beside,
             self.follow_looks(),
             self.follow_app_questions(),
             self.worker.follow_front(),
+            self.worker.follow_behind(&tells),
         );
         let mut all = pin!(unless(self.follow_brain(heard), beside));
         // Whatever happened, the user can interrupt it from now on.
@@ -245,7 +247,8 @@ impl Session {
                 }
                 Seen::Shot(shot) if self.screen.is_from_before(&shot) => continue,
                 Seen::Shot(shot) => {
-                    if self.screen.hides.take().is_some() {
+                    let was_hidden = self.screen.hides.take().is_some();
+                    if self.screen.has_come() || was_hidden {
                         // The brain believes no picture that comes before.
                         self.tell_state();
                     }
@@ -268,7 +271,7 @@ impl Session {
                 Seen::Lost {
                     why: Lost::NoWindow | Lost::AppEnded,
                     ..
-                } if self.screen.is_behind() => {
+                } if self.screen.loses_it() => {
                     self.tell(Told::LooksBack);
                     continue;
                 }
@@ -449,8 +452,6 @@ impl Session {
                 ..found
             }));
             self.tell_state();
-            // They go on with their own, and a window of theirs can come to lie over what it works in at any time.
-            self.worker.goes_behind().await;
             sleep(REPORTS).await;
         }
     }
@@ -463,6 +464,7 @@ impl Session {
             drive: self.worker.drive,
             asks: self.app_questions.now().filter(|_| hides.is_none()),
             acts: self.touches.go_on(self.devices.desk.touches()),
+            follows: self.screen.follows(),
         };
         let typing = self.typing.borrow().clone();
         let state = self.place().report(&*self.devices.desk, typing, known);
@@ -585,7 +587,11 @@ impl Session {
                 Told::Paid(ended, why)
             }
             BrainEvent::SafetyStarted(check) => {
-                let Some(place) = check.target.zip(self.picture(&check)) else {
+                // Where an app lies behind the others they see a window of theirs.
+                let picture = self
+                    .picture(&check)
+                    .filter(|_| !self.screen.was_behind(check.frame_seq));
+                let Some(place) = check.target.zip(picture) else {
                     return;
                 };
                 let (at, picture) = place;
@@ -597,7 +603,8 @@ impl Session {
                 _ => return,
             },
             BrainEvent::InkDraw(ink) => {
-                let Some(picture) = self.last_picture() else { return };
+                let picture = self.last_picture().filter(|_| !self.screen.was_behind(None));
+                let Some(picture) = picture else { return };
                 Told::Looked(ink.shape, area(&ink, picture), Duration::from_millis(ink.ttl_ms))
             }
             BrainEvent::AxQuery(query) if query.looks.is_some() => {
@@ -695,9 +702,7 @@ impl Session {
     /// Nothing goes on from the lines until now.
     fn is_through(&self) {
         self.devices.hands.forget();
-        if self.looks_behind() {
-            self.tell(Told::LooksBack);
-        }
+        self.worker.turns_back(&|| self.tell_state());
         self.moves();
     }
 

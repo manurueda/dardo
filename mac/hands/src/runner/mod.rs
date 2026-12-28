@@ -59,6 +59,14 @@ const PNG: &[u8] = b"\x89PNG\r\n\x1a\n";
 
 const LARGEST_PICTURE: usize = 12 * 1024 * 1024;
 
+/// Where the next keys go when nothing comes to the front.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct There {
+    pub app: Process,
+    /// When the last line went there. `None`: the user was in it when they asked, and nothing was done yet.
+    pub went: Option<Instant>,
+}
+
 /// The next line is kept under this name, so that what it does can go back.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Keeping {
@@ -79,7 +87,7 @@ pub struct Runner {
     pace: Option<Pace>,
     /// The app behind the others that the last line went to. The next one
     /// goes there too when it does not say where.
-    app: Option<Process>,
+    app: Option<There>,
     /// The field that the last click put the caret in, until a line may have
     /// moved it.
     field: Option<Handle>,
@@ -233,9 +241,14 @@ impl Runner {
         self.held.names()
     }
 
-    /// Where the next keys go when nothing comes to the front.
-    pub fn app(&self) -> Option<Process> {
+    pub(crate) fn app(&self) -> Option<There> {
         self.app
+    }
+
+    /// A line has gone there, and so do the next ones.
+    fn went_to(&mut self, app: Process) {
+        let went = Some(Instant::now());
+        self.app = Some(There { app, went });
     }
 
     pub fn sent(&self) -> Option<Sent> {
@@ -253,9 +266,14 @@ impl Runner {
     /// that, also once another one is there. Only a line that went on meanwhile may
     /// have brought another. Nobody works in Dardo itself.
     pub fn stay(&mut self, front: Option<Process>, asked: Instant) {
+        let went = self.app.and_then(|there| there.went);
+        if went.is_some_and(|went| went > asked) {
+            return;
+        }
         let is_another = self.brought.is_some_and(|brought| brought > asked);
         let app = if is_another { self.front() } else { front };
-        self.app = app.filter(|app| app.pid != process::id() as i32);
+        let app = app.filter(|app| app.pid != process::id() as i32);
+        self.app = app.map(|app| There { app, went: None });
     }
 
     /// Everything goes up where it went down. The names of what did.

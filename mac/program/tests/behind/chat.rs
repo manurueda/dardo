@@ -127,7 +127,7 @@ impl Chat {
     }
 
     /// As a crash would end it. macOS says a moment later that it does not run any more.
-    fn ends(&self) {
+    pub fn ends(&self) {
         let Some(pid) = pid(&self.0) else { return };
         run("/bin/kill", &["-9", &pid.to_string()]);
         while run("/bin/kill", &["-0", &pid.to_string()]) {
@@ -150,7 +150,7 @@ impl Chat {
     }
 
     pub fn saved(&self) -> Option<String> {
-        fs::read_to_string(self.0.join("Applications/theo-notes.txt")).ok()
+        fs::read_to_string(self.0.join("Applications/untitled.txt")).ok()
     }
 }
 
@@ -208,6 +208,14 @@ define_class!(
             self.note("a second window");
         }
 
+        #[unsafe(method(closeAll:))]
+        fn close_all(&self, _: &NSMenuItem) {
+            for talk in &*self.ivars().talks.borrow() {
+                talk.window.close();
+            }
+            self.happens("closed");
+        }
+
         #[unsafe(method(saveChat:))]
         fn save_chat(&self, _: &NSMenuItem) {
             self.asks_where();
@@ -225,6 +233,13 @@ define_class!(
     struct Knob;
 
     impl Knob {
+        /// An ordinary view leaves the first click to its window, and then a drag never comes to it while the app is
+        /// behind. This one is of those that take it.
+        #[unsafe(method(acceptsFirstMouse:))]
+        fn accepts_first_mouse(&self, _: Option<&NSEvent>) -> bool {
+            true
+        }
+
         #[unsafe(method(mouseDown:))]
         fn mouse_down(&self, event: &NSEvent) {
             self.ivars().1.set(event.locationInWindow().x);
@@ -417,6 +432,7 @@ fn menus(app: &NSApplication, acts: &Acts, main: MainThreadMarker) {
     add(NAME, &[("Quit Theo Chat", sel!(terminate:), "q", false)]);
     let file = [
         ("New Chat", sel!(newChat:), "n", true),
+        ("Close All", sel!(closeAll:), "w", true),
         ("Save…", sel!(saveChat:), "s", true),
     ];
     add("File", &file);

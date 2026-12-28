@@ -83,6 +83,10 @@ impl Planner {
     async fn is_stale(&self, judge: &dyn Decider, frame: &Rc<Frame>, base: &Frame) -> bool {
         let described = |f: &Frame| f.seq == frame.seq && f.details().is_some();
         self.parts().ring.wait_for(described, DESCRIPTION).await;
+        // What changes there is the user's.
+        if self.parts().hold.unseen().is_some() {
+            return false;
+        }
         if let Some(area) = frame.changed_area().filter(|_| same_windows(frame, base)) {
             let [_, _, w, h] = area;
             if ((w * h) as f64) < SMALL * f64::from(frame.width) * f64::from(frame.height) {

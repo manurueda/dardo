@@ -11,7 +11,7 @@ use dardo_hands::Target;
 use dardo_kernel::job::off_thread;
 use dardo_kernel::wire::Wire;
 use dardo_lines::Tables;
-use dardo_protocol::brain::AxElement;
+use dardo_protocol::brain::{AxElement, Unseen};
 use dardo_protocol::ev;
 use dardo_system::{App, Desk, Mapping, Point, Process, Window};
 use tokio::sync::watch;
@@ -39,6 +39,8 @@ pub struct Screen {
     pub shows: RefCell<Shows>,
     /// The window that was in front at the last look, or 0. `None`: no line has done anything since they asked.
     front: Cell<Option<u32>>,
+    /// `None`: no line has gone to an app behind the others.
+    follows: RefCell<Option<Followed>>,
     /// Why no picture leaves.
     pub hides: Cell<Option<Hold>>,
     /// The last picture, as a JPEG.
@@ -52,10 +54,53 @@ pub enum Shows {
     /// Whatever comes.
     #[default]
     Any,
+    /// The screen again. Which display that is, whoever turns the eyes says then.
+    Screen,
     Display(u32),
     /// The windows of this process alone: Dardo works in it, and those of the user lie over it. How the hands know it
     /// is there once the eyes have found it.
     Behind(i32, Option<Target>),
+}
+
+/// An app that lines have gone to while nothing comes to the front, and what the brain sees of it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Followed {
+    pub app: Process,
+    /// As it was when it still ran.
+    pub name: String,
+    /// `None`: the newest picture shows it.
+    pub unseen: Option<Unseen>,
+    /// One that they could work in, on this desktop.
+    had_a_window: bool,
+    /// The last line that says where it goes had a place in a picture of the screen. What the app has there can be no
+    /// such window, as the menu of an icon.
+    is_on_screen: bool,
+    /// The eyes find no window of it, whatever macOS lists.
+    is_lost: bool,
+}
+
+impl Followed {
+    pub fn new(app: Process) -> Followed {
+        Followed {
+            app,
+            name: String::new(),
+            unseen: None,
+            had_a_window: false,
+            is_on_screen: false,
+            is_lost: false,
+        }
+    }
+}
+
+/// How an app lies on the desktop of the user.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Lies {
+    app: Process,
+    name: Option<String>,
+    is_front: bool,
+    /// Whether another window lies over the front one of its own, and on which display that is. `None`: it has none that
+    /// they could work in.
+    window: Option<(bool, u32)>,
 }
 
 #[derive(Clone, Copy)]
@@ -75,6 +120,7 @@ impl Screen {
             shared: Cell::default(),
             shows: RefCell::default(),
             front: Cell::default(),
+            follows: RefCell::default(),
             hides: Cell::default(),
             last: RefCell::default(),
             newest: watch::Sender::new(None),
@@ -91,6 +137,7 @@ impl Screen {
         let is_of_an_app = shot.windows.is_some();
         match &*self.shows.borrow() {
             Shows::Any => false,
+            Shows::Screen => is_of_an_app,
             Shows::Display(display) => is_of_an_app || *display != shot.mapping.display,
             Shows::Behind(_, found) => !is_of_an_app || found.is_none(),
         }
@@ -107,7 +154,7 @@ impl Screen {
                 });
             }
             // They have gone elsewhere since.
-            Shows::Behind(..) | Shows::Display(_) => {}
+            Shows::Behind(..) | Shows::Screen | Shows::Display(_) => {}
         }
     }
 
@@ -116,25 +163,114 @@ impl Screen {
         matches!(*self.shows.borrow(), Shows::Behind(..))
     }
 
-    /// Where the pictures have to go to show all of this app, in which Dardo works while nothing comes to the front.
-    /// `None`: they do, or there is nothing of it to see.
-    pub async fn leads_to(&self, app: Process) -> Option<Shows> {
-        let before = self.shows.borrow().clone();
-        // They stay with it: what covers it comes and goes.
-        if matches!(before, Shows::Behind(pid, _) if pid == app.pid) {
-            return None;
-        }
+    pub async fn lies(&self, app: Process) -> Lies {
         let desk = self.desk.clone();
-        let (is_covered, display) = off_thread(move || lies(&*desk, app.pid)).await?;
-        let goes = match (is_covered, &before) {
-            (true, _) => Shows::Behind(app.pid, None),
-            // They are of an app that it worked in before.
-            (false, Shows::Behind(..)) => Shows::Display(display),
-            (false, _) if self.display().is_none_or(|shown| shown == display) => return None,
-            (false, _) => Shows::Display(display),
+        off_thread(move || Lies {
+            app,
+            name: desk.running(app.pid).map(|app| app.name),
+            is_front: desk.front().is_some_and(|front| front.pid == app.pid),
+            window: window_of(&*desk, app.pid),
+        })
+        .await
+    }
+
+    /// Lines go to that app while nothing comes to the front, so the pictures go where they show all of it. The answer
+    /// is where the eyes have to turn. `None`: they stay.
+    pub fn follow(&self, lies: Lies) -> Option<Shows> {
+        let mut now = self.followed(lies.app);
+        now.name = lies.name.unwrap_or(now.name);
+        let (was_behind, was_of_it) = match *self.shows.borrow() {
+            Shows::Behind(pid, _) => (true, pid == lies.app.pid),
+            _ => (false, false),
         };
-        // Somebody else can have looked meanwhile.
-        (*self.shows.borrow() == before).then_some(goes)
+        let goes = match lies.window {
+            // They stay with it: what covers it comes and goes.
+            Some(_) if was_of_it => None,
+            Some((true, _)) if now.is_lost => was_behind.then_some(Shows::Screen),
+            Some((true, _)) => Some(Shows::Behind(lies.app.pid, None)),
+            Some((false, display)) => {
+                let is_there = !was_behind && self.display().is_none_or(|shown| shown == display);
+                (!is_there).then_some(Shows::Display(display))
+            }
+            // The eyes say nothing when its last window closes, and no picture comes any more.
+            None => was_behind.then_some(Shows::Screen),
+        };
+        if let Some(goes) = &goes {
+            self.shows.replace(goes.clone());
+        }
+        now.is_on_screen &= !matches!(goes, Some(Shows::Behind(..)));
+        now.unseen = match lies.window {
+            Some((is_covered, _)) if self.is_there() && !(is_covered && now.is_lost) => None,
+            Some(_) => Some(Unseen::NoFrame),
+            None if was_of_it || now.unseen == Some(Unseen::Gone) => Some(Unseen::Gone),
+            // They see it there, or that it shows nothing.
+            None if lies.is_front || now.is_on_screen => None,
+            None if now.had_a_window => Some(Unseen::Gone),
+            None => Some(Unseen::NoWindow),
+        };
+        now.had_a_window |= lies.window.is_some();
+        self.follows.replace(Some(now));
+        goes
+    }
+
+    /// Dardo works in no app behind the others any more. Whether the eyes have to turn to the screen again.
+    pub fn let_go(&self) -> bool {
+        self.follows.take();
+        let was_behind = self.is_behind();
+        if was_behind {
+            self.shows.replace(Shows::Screen);
+        }
+        was_behind
+    }
+
+    /// The eyes find no window of the app behind the others. The answer is that of [`Self::let_go`].
+    pub fn loses_it(&self) -> bool {
+        let was_behind = self.is_behind();
+        if was_behind {
+            self.shows.replace(Shows::Screen);
+            if let Some(it) = &mut *self.follows.borrow_mut() {
+                it.is_lost = true;
+            }
+        }
+        was_behind
+    }
+
+    /// A line has said that it goes to this app: by its name, or `on_screen` by a place in a picture of that.
+    pub fn went_to(&self, app: Process, on_screen: bool) {
+        self.follows.replace(Some(Followed {
+            is_on_screen: on_screen,
+            is_lost: false,
+            ..self.followed(app)
+        }));
+    }
+
+    /// The app that the last line went to, if nothing comes to the front.
+    pub fn follows(&self) -> Option<Followed> {
+        self.follows.borrow().clone()
+    }
+
+    fn followed(&self, app: Process) -> Followed {
+        let known = self.follows().filter(|it| it.app == app);
+        known.unwrap_or_else(|| Followed::new(app))
+    }
+
+    /// Nothing is pressed in a picture of the user's own windows while there is none of the app that it works in.
+    pub fn is_blind(&self) -> bool {
+        self.follows.borrow().as_ref().is_some_and(|it| it.unseen.is_some())
+    }
+
+    /// A picture comes that is not from before. Whether it is the first one of where they went.
+    pub fn has_come(&self) -> bool {
+        let mut follows = self.follows.borrow_mut();
+        let waits = follows
+            .as_mut()
+            .filter(|it| it.unseen == Some(Unseen::NoFrame) && !it.is_lost);
+        waits.and_then(|it| it.unseen.take()).is_some()
+    }
+
+    /// The picture of that number, or the last one, is of an app that the user's windows cover.
+    pub fn was_behind(&self, picture: Option<u32>) -> bool {
+        self.frames.borrow().behind(picture).is_some()
     }
 
     /// The display that the pictures are to be of, or that they were of last.
@@ -158,6 +294,7 @@ impl Screen {
         let app = frames.behind(None).and_then(|app| app.shared).map(|app| app.pid);
         match *self.shows.borrow() {
             Shows::Any => true,
+            Shows::Screen => app.is_none(),
             Shows::Display(display) => app.is_none() && last.display == display,
             Shows::Behind(pid, _) => app == Some(pid),
         }
@@ -280,7 +417,7 @@ impl Screen {
 
 /// Whether a window of another app lies over the front one of this app, and on which display that one is. `None`: it
 /// has none that anybody could see.
-fn lies(desk: &dyn Desk, app: i32) -> Option<(bool, u32)> {
+fn window_of(desk: &dyn Desk, app: i32) -> Option<(bool, u32)> {
     let is_to_see = |window: &Window| window.is_ordinary() && window.area.w.min(window.area.h) >= SMALLEST;
     let windows: Vec<_> = desk.windows().into_iter().filter(is_to_see).collect();
     let at = windows.iter().position(|window| window.pid == app)?;

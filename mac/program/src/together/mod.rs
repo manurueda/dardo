@@ -228,12 +228,14 @@ async fn film(mac: Rc<FakeMac>, is_ticked: Rc<Cell<bool>>) {
         let windows = app.as_ref().map(|_| 1);
         if mac.looked() > watches {
             watches = mac.looked();
-            if let Some(app) = app {
+            if let Some(app) = app.clone() {
                 let process = mac.desk.process(app.pid).unwrap();
                 mac.see(Seen::Bound(app, process));
             }
         }
-        if looks_at.is_some() {
+        // The eyes say nothing when the last window of an app closes.
+        let shows = |app: &dardo_system::App| mac.desk.windows().iter().any(|window| window.pid == app.pid);
+        if looks_at.is_some() && app.as_ref().is_none_or(shows) {
             mac.see(Seen::Shot(Shot {
                 jpeg: pictures[usize::from(is_ticked.get())][clock].clone(),
                 mapping,

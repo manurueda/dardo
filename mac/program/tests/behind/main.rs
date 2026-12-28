@@ -6,7 +6,8 @@
 //! All of it is what the program runs, but for the model: that one knows nothing but its pictures, and finds what it
 //! needs by the colours in them.
 //!
-//! `DARDO_MAC=1 cargo test -p dardo-mac --test behind`
+//! `DARDO_MAC=1 cargo test -p dardo-mac --test behind`, and with `DARDO_ONLY="a page,last window"` only what has one of
+//! these in its name.
 //!
 //! It needs the permissions of the app, for the terminal that runs it. A window of its own covers the screen and has the
 //! keys meanwhile, and as soon as somebody touches the mouse or the keyboard all of it closes.
