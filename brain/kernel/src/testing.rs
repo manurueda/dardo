@@ -213,6 +213,8 @@ pub struct ScriptedDecider {
     pub name: Cell<&'static str>,
     /// Also how likely it calls what it chooses.
     pub probability: Cell<f64>,
+    /// It gives that number. Not every model does.
+    pub says_how_likely: Cell<bool>,
     pub score: Cell<f64>,
     pub choice: RefCell<Option<String>>,
     /// The same for a question of this name alone.
@@ -234,6 +236,7 @@ impl Default for ScriptedDecider {
         ScriptedDecider {
             name: Cell::new("fake"),
             probability: Cell::new(1.0),
+            says_how_likely: Cell::new(true),
             score: Cell::new(0.0),
             choice: RefCell::new(None),
             choices: RefCell::default(),
@@ -282,8 +285,9 @@ impl Decider for ScriptedDecider {
                         .or_else(|| self.choice.borrow().clone())
                         .or_else(|| options.first().cloned())
                         .unwrap_or_default();
+                    let likely = (choice.clone(), self.probability.get());
                     Judgment::Choice {
-                        probabilities: [(choice.clone(), self.probability.get())].into(),
+                        probabilities: self.says_how_likely.get().then_some(likely).into_iter().collect(),
                         choice,
                         confidence: None,
                     }

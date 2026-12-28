@@ -109,6 +109,13 @@ fn sees(world: &World, goes_there: &str, is_so: &str) {
     choices.insert("is_so".into(), is_so.into());
 }
 
+/// How likely whoever looks calls what they say. `None`: they give no number, as some models do.
+fn says_how_likely(world: &World, likely: Option<f64>) {
+    let decider = &world.services.decider;
+    decider.says_how_likely.set(likely.is_some());
+    decider.probability.set(likely.unwrap_or(1.0));
+}
+
 /// Each question that they got.
 fn questions(world: &World) -> Vec<String> {
     world.app.values("confirm.request", "summary")
@@ -217,11 +224,13 @@ async fn nobody_else_gets_it() {
         assert!(waits(&world, 1), "{sees_there}: {:?}", world.app.lines());
     }
     // Somebody whose name is nearly hers: who is not sure has not said yes.
-    let world = chat(WRITES).await;
-    world.services.decider.probability.set(0.7);
-    begins(&world, ASKS, true).await.unwrap();
-    pass(30).await;
-    assert!(waits(&world, 1), "not sure: {:?}", world.app.lines());
+    for likely in [Some(0.7), None] {
+        let world = chat(WRITES).await;
+        says_how_likely(&world, likely);
+        begins(&world, ASKS, true).await.unwrap();
+        pass(30).await;
+        assert!(waits(&world, 1), "{likely:?}: {:?}", world.app.lines());
+    }
     // What the app says is enough, whatever anybody sees.
     for name in ["Message to Theo", "Message to Marta Lind", "Message to Marta and Theo"] {
         let world = chat(WRITES).await;
@@ -823,10 +832,11 @@ async fn somebody_looks_for_a_draft_that_the_app_does_not_list() {
         (of_another, "", 0),
     ] {
         for (stands, sure, goes) in [
-            (SHOWN, 1.0, false),
-            (NOT_SHOWN, 0.7, false),
-            (NOT_SHOWN, 1.0, true),
-            (NOTHING_TO_SEE, 1.0, true),
+            (SHOWN, Some(1.0), false),
+            (NOT_SHOWN, Some(0.7), false),
+            (NOT_SHOWN, None, false),
+            (NOT_SHOWN, Some(1.0), true),
+            (NOTHING_TO_SEE, Some(1.0), true),
         ] {
             let model = model(CLICKS);
             let world = unlisted(model.clone(), settings.clone()).await;
@@ -834,7 +844,7 @@ async fn somebody_looks_for_a_draft_that_the_app_does_not_list() {
             world.app.cuts.set(cuts);
             let decider = &world.services.decider;
             decider.choices.borrow_mut().insert("is_begun".into(), stands.into());
-            decider.probability.set(sure);
+            says_how_likely(&world, sure);
             // The first turn begins with a look, and by then the app is slow.
             decider.delay.set(Duration::from_secs(1));
             begins(&world, ASKS, true).await.unwrap();
@@ -849,7 +859,7 @@ async fn somebody_looks_for_a_draft_that_the_app_does_not_list() {
                         looks_for_a_draft(&world)
                     ),
                     (presses, 1, turn),
-                    "{shows:?} {cuts} {tells_in}: {stands} {sure}"
+                    "{shows:?} {cuts} {tells_in}: {stands} {sure:?}"
                 );
                 pass(570).await;
             }
@@ -1963,23 +1973,28 @@ async fn one_of_an_older_version_that_answers_each_time_asks_once() {
 async fn whoever_is_not_sure_that_it_is_so_sends_nothing() {
     let once = "every 60 look \"See whether the tickets are there\" until \"The tickets are there\" then \"Tell Marta \
                 that they are there\" to \"Marta\" by \"Chat\" saying \"How is it going?\"";
-    for (sure, sends) in [(0.4, 0), (0.75, 0), (0.8, 1), (0.95, 1)] {
+    for (sure, sends) in [
+        (None, 0),
+        (Some(0.4), 0),
+        (Some(0.75), 0),
+        (Some(0.8), 1),
+        (Some(0.95), 1),
+    ] {
         let world = chat(WRITES).await;
         sees(&world, SHOWN, NOT_SHOWN);
         begins(&world, once, true).await.unwrap();
         minutes(&world, 2).await;
         assert_eq!(sent(&world), 0);
-        let decider = &world.services.decider;
-        decider.probability.set(sure);
+        says_how_likely(&world, sure);
         sees(&world, SHOWN, SHOWN);
         (0..60).for_each(|_| world.app.show_screen());
         while !world.app.lines().iter().any(|line| line.starts_with("click")) {
             pass(1).await;
         }
         // Who gets it is seen for certain.
-        decider.probability.set(1.0);
+        says_how_likely(&world, Some(1.0));
         pass(60).await;
-        assert_eq!((sent(&world), questions(&world).len()), (sends, 2 - sends), "{sure}");
+        assert_eq!((sent(&world), questions(&world).len()), (sends, 2 - sends), "{sure:?}");
     }
 }
 
@@ -2152,18 +2167,25 @@ async fn the_same_in_other_letters_has_had_its_message() {
     assert_eq!((sent(&world), questions(&world).len()), (1, 1));
 }
 
-/// They look at another chat and come back: an old message of hers can be taken for a new one.
+/// They look at another chat and come back: an old message of hers can be taken for a new one. A small model is certain that
+/// it is new, and one that gives no number has not said how certain it is.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_may_have_had_its_answer_is_asked_about() {
-    for (sure, sends) in [(0.7, 0), (0.85, 0), (0.95, 1)] {
+    for (looker, sure, sends) in [
+        (LARGE, Some(0.7), 0),
+        (LARGE, Some(0.85), 0),
+        (LARGE, Some(0.95), 1),
+        (LARGE, None, 0),
+        (SMALL, Some(1.0), 0),
+    ] {
         let world = chat(WRITES).await;
         sees(&world, SHOWN, SHOWN);
         news(&world, NOT_SHOWN);
         begins(&world, EACH, true).await.unwrap();
         minutes(&world, 3).await;
         assert_eq!(came_of_it(&world), (0, 1, 1));
-        let decider = &world.services.decider;
-        decider.probability.set(sure);
+        world.services.decider.name.set(looker);
+        says_how_likely(&world, sure);
         news(&world, SHOWN);
         let clicks = |world: &World| {
             world
@@ -2181,13 +2203,14 @@ async fn what_may_have_had_its_answer_is_asked_about() {
         };
         assert!(timeout(Duration::from_secs(90), begins).await.is_ok());
         // Who gets it is seen for certain.
-        decider.probability.set(1.0);
+        world.services.decider.name.set(LARGE);
+        says_how_likely(&world, Some(1.0));
         news(&world, NOT_SHOWN);
         pass(40).await;
         assert_eq!(
             (sent(&world), questions(&world).len()),
             (1 + sends, 2 - sends),
-            "{sure}"
+            "{looker} {sure:?}"
         );
     }
 }
