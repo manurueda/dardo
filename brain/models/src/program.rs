@@ -157,7 +157,9 @@ impl Program {
     }
 
     /// Runs in the home folder, so it reads no project's settings, and stops
-    /// when its handle is dropped.
+    /// when its handle is dropped. Ctrl+C in a terminal, and the end of its window, stop Dardo
+    /// and not this: it may be renewing the login of its user just then, and broken off there
+    /// it signs them out. Once Dardo is gone its input ends, and so does it.
     pub fn command(&self) -> Command {
         let mut command = Command::new(&self.path);
         command
@@ -165,6 +167,7 @@ impl Program {
             .envs(self.env.iter().map(|(k, v)| (k, v)))
             .current_dir(&self.home);
         command.stdin(Stdio::null()).kill_on_drop(true);
+        system::set_apart(&mut command);
         command
     }
 
@@ -201,8 +204,6 @@ impl Program {
         let mut command = self.command();
         command.args(args).stdout(Stdio::piped()).stderr(Stdio::piped());
         command.stdin(Stdio::piped());
-        #[cfg(unix)]
-        command.process_group(0);
         command
     }
 }

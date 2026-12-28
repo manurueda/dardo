@@ -768,6 +768,7 @@ dependencies = [
  "dardo-protocol",
  "futures-util",
  "pipewire",
+ "rustix",
  "serde",
  "serde_json",
  "tempfile",

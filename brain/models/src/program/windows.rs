@@ -8,6 +8,7 @@ use std::path::{Component, Path, PathBuf, Prefix};
 use std::ptr::null_mut;
 
 use dardo_kernel::config::{Env, is_same_name};
+use tokio::process::Command;
 use windows::Win32::Foundation::{HANDLE, HLOCAL};
 use windows::Win32::Security::Authorization::{ConvertSidToStringSidW, GetSecurityInfo, SE_FILE_OBJECT};
 use windows::Win32::Security::{
@@ -15,7 +16,7 @@ use windows::Win32::Security::{
     PSECURITY_DESCRIPTOR, PSID, TOKEN_QUERY, TOKEN_USER, TokenUser,
 };
 use windows::Win32::Storage::FileSystem::{FILE_FLAG_BACKUP_SEMANTICS, FILE_FLAG_OPEN_REPARSE_POINT, READ_CONTROL};
-use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
+use windows::Win32::System::Threading::{CREATE_NO_WINDOW, GetCurrentProcess, OpenProcessToken};
 use windows::core::{Owned, PWSTR, Result};
 
 use super::rights::{self, Entry};
@@ -40,6 +41,11 @@ const KEPT: [&str; 13] = [
 
 pub fn keeps(name: &str) -> bool {
     KEPT.iter().any(|kept| is_same_name(kept, name, true))
+}
+
+/// Ctrl+C in a console, and the end of its window, are for all in it. This gets one of its own, which nobody sees.
+pub fn set_apart(command: &mut Command) {
+    command.creation_flags(CREATE_NO_WINDOW.0);
 }
 
 /// Where the installer of Claude Code puts it, and npm its scripts.

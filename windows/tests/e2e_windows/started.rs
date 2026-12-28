@@ -25,7 +25,7 @@ use crate::opened::{Fixture, Notepad, wait_for};
 /// As in VS Code or Alacritty, whose console shows no window. Returns what they read.
 fn run_in_a_hidden_console(replies: &[&str]) -> String {
     let home = home(replies);
-    let folder = home.claude.ancestors().nth(3).expect("where they have their files");
+    let folder = home.path();
     let mut console = Command::new("conhost.exe")
         .args(["--headless", "--width", "200", "--height", "50", "--"])
         .arg(env!("CARGO_BIN_EXE_dardo-windows"))

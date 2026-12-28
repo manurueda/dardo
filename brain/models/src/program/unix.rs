@@ -5,6 +5,7 @@ use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 
 use dardo_kernel::config::Env;
+use tokio::process::Command;
 
 /// How to run, and in which language.
 const KEPT: [&str; 8] = [
@@ -20,6 +21,11 @@ const KEPT: [&str; 8] = [
 
 pub fn keeps(name: &str) -> bool {
     KEPT.contains(&name) || name.starts_with("LC_")
+}
+
+/// Ctrl+C in a terminal, and the end of its window, are for the group that has the keys.
+pub fn set_apart(command: &mut Command) {
+    command.process_group(0);
 }
 
 /// Where programs of the user are installed.
