@@ -2005,3 +2005,43 @@ async fn the_same_in_other_letters_has_had_its_message() {
     minutes(&world, 5).await;
     assert_eq!((sent(&world), questions(&world).len()), (1, 1));
 }
+
+/// They look at another chat and come back: an old message of hers can be taken for a new one.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_may_have_had_its_answer_is_asked_about() {
+    for (sure, sends) in [(0.7, 0), (0.85, 0), (0.95, 1)] {
+        let world = chat(WRITES).await;
+        sees(&world, SHOWN, SHOWN);
+        news(&world, NOT_SHOWN);
+        begins(&world, EACH, true).await.unwrap();
+        minutes(&world, 3).await;
+        assert_eq!(came_of_it(&world), (0, 1, 1));
+        let decider = &world.services.decider;
+        decider.probability.set(sure);
+        news(&world, SHOWN);
+        let clicks = |world: &World| {
+            world
+                .app
+                .lines()
+                .iter()
+                .filter(|line| line.starts_with("click"))
+                .count()
+        };
+        (0..60).for_each(|_| world.app.show_screen());
+        let begins = async {
+            while clicks(&world) < 2 {
+                sleep(Duration::from_millis(10)).await;
+            }
+        };
+        assert!(timeout(Duration::from_secs(90), begins).await.is_ok());
+        // Who gets it is seen for certain.
+        decider.probability.set(1.0);
+        news(&world, NOT_SHOWN);
+        pass(40).await;
+        assert_eq!(
+            (sent(&world), questions(&world).len()),
+            (1 + sends, 2 - sends),
+            "{sure}"
+        );
+    }
+}

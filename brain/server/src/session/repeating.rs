@@ -28,7 +28,7 @@ use tokio::sync::watch::Receiver;
 use tokio::time::{sleep, timeout};
 
 pub use self::one_yes::{Answer, OneYes, TAKES_ITS_TIME};
-use self::one_yes::{SURE, is_a_terminal, is_in};
+use self::one_yes::{SURE, SURE_AGAIN, is_a_terminal, is_in};
 use self::question::{one_more, question};
 use self::said::is_said;
 use super::agreed;
@@ -988,7 +988,8 @@ impl Turns<'_> {
             NOTHING_TO_SEE => Look::Elsewhere,
             _ => return None,
         };
-        Some((look, answer.is_surely(SHOWN, SURE)))
+        let sure = if before.is_some() { SURE_AGAIN } else { SURE };
+        Some((look, answer.is_surely(SHOWN, sure)))
     }
 }
 
