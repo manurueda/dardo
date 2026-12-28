@@ -54,4 +54,5 @@ It gets a name in `en.toml`, with a note over it where the text alone does not s
 has it by that name: `texts.window.quit`, `texts.window.updating(version)`. It is a whole sentence. Never put one
 together from pieces, for each language orders them its own way. `one`, `other`, `none` and the like are forms of
 a text, and no name. `cargo run -p dardo-translate -- put` then writes the files of the others anew, and `lacks`
-says who has not got it yet.
+says who has not got it yet. No release is made before every language has it: `cargo run -p dardo-translate --
+release` looks, and lets only `learn` and older news wait.

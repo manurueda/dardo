@@ -12,7 +12,8 @@ dardo-translate lacks FOLDER [CODE]...  writes there, for each language, a file 
                 --without TABLE         but not of this table of en.toml, such as learn
                 --news COUNT            and of what is new only so many versions, the newest ones
 dardo-translate put [FOLDER]            puts the files that are filled in back in their place
-dardo-translate macos FOLDER            writes there what macOS shows of the app, for its package";
+dardo-translate macos FOLDER            writes there what macOS shows of the app, for its package
+dardo-translate release                 fails while a language lacks a text that people read";
 
 fn main() -> ExitCode {
     let words: Vec<String> = env::args().skip(1).collect();
@@ -28,6 +29,7 @@ fn main() -> ExitCode {
         ["put"] => put(None),
         ["put", folder] => put(Some(Path::new(folder))),
         ["macos", folder] => macos(Path::new(folder)),
+        ["release"] => release(),
         _ => {
             eprintln!("{HOW}");
             return ExitCode::FAILURE;
@@ -113,6 +115,16 @@ fn macos(resources: &Path) -> io::Result<bool> {
         fs::write(folder.join("InfoPlist.strings"), &language.reasons)?;
     }
     Ok(true)
+}
+
+/// Whoever reads such a language would read English in the middle of it.
+fn release() -> io::Result<bool> {
+    let all = Languages::read(Path::new(TEXTS))?;
+    let unfinished = all.unfinished();
+    for (code, count) in &unfinished {
+        eprintln!("{code} lacks {count}");
+    }
+    Ok(unfinished.is_empty())
 }
 
 #[cfg(test)]

@@ -32,6 +32,8 @@ pub struct Asked<'a> {
 
 /// The table with what is new. It has one for each version, the newest first.
 const NEWS: &str = "news";
+/// The table with the lessons. Few languages have them.
+const LESSONS: &str = "learn";
 
 /// The texts of a language, form by form.
 struct One<'a> {
@@ -154,6 +156,19 @@ impl Languages {
             written.says(&place, &Value::Text(there.unwrap_or_default().to_owned()));
         });
         (count > 0).then(|| (count, written.into_text()))
+    }
+
+    /// Each language that is not ready for a release, and how many texts it lacks. Only the lessons
+    /// can wait, and what was new long ago.
+    pub fn unfinished(&self) -> Vec<(&str, usize)> {
+        let asked = Asked {
+            without: vec![LESSONS],
+            news: Some(3),
+            ..Asked::default()
+        };
+        let all = self.all().iter().skip(1);
+        all.filter_map(|language| Some((&*language.code, self.lacks(language, &asked)?.0)))
+            .collect()
     }
 
     /// The file of this language once more, with what somebody has `filled` in. What is wrong
@@ -334,6 +349,25 @@ better.pen = \"A finer pen\"
         assert_eq!(lacks(&[], Some(1)), (5, [true, true, true, true, false]));
         assert_eq!(lacks(&["window"], Some(0)), (2, [false, true, true, false, false]));
         assert_eq!(lacks(&["news", "menu"], None), (2, [true, false, false, false, false]));
+    }
+
+    #[test]
+    fn nothing_goes_out_while_a_language_lacks_a_text_that_people_read() {
+        let english = "[language.forms]\none = \"n = 1\"\n[learn]\nfirst = \"Look\"\n[window]\nquit = \"Quit\"\n";
+        let news =
+            |version: u32| format!("[news.\"0.4.{version}\"]\ndate = 2026-12-05\nbetter.look = \"Look {version}\"\n");
+        let english = english.to_owned() + &[8, 7, 6, 5].map(news).concat();
+        let has = |texts: &str| {
+            let french = format!("[language]\nname = \"Français\"\n{texts}");
+            let british = ("en-GB", "[language]\nbelongs_to = \"en\"\n");
+            let all = Languages::of(&[("en", &english), british, ("fr", &french)]).unwrap();
+            let lacks = all.unfinished().into_iter();
+            lacks.map(|(code, count)| format!("{code} {count}")).collect::<Vec<_>>()
+        };
+        let new = [8, 7, 6].map(news).concat();
+        assert_eq!(has(&format!("[window]\nquit = \"Quitter\"\n{new}")), [""; 0]);
+        assert_eq!(has(&new), ["fr 1"]);
+        assert_eq!(has(&format!("[window]\nquit = \"Quitter\"\n{}", news(8))), ["fr 2"]);
     }
 
     #[test]

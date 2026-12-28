@@ -33,6 +33,7 @@ last="$(gh release view --repo "$repository" --json tagName --jq .tagName)"
 newest="$(printf '%s\n' "$last" "v$version" | sort -V | tail -n 1)"
 [ "v$version" != "$last" ] && [ "v$version" = "$newest" ] || fail "$version is not newer than $last"
 [ -z "$(git ls-remote "$repository" "refs/tags/v$version")" ] || fail "there is a tag v$version already"
+cargo run --locked -q -p dardo-translate -- release || fail "a language lacks a text (docs/languages.md)"
 
 # Whoever has this app takes that one.
 takes() {
