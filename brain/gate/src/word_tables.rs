@@ -1403,3 +1403,12 @@ pub(crate) const NO_REFUSAL: &str =
 /// With one of these nothing is done unasked.
 pub(crate) const NOT_OR_WAIT: &str =
     "no|not|never|nothing|don't|dont|can't|wait|hold|nunca|jamas|nada|ni|tampoco|espera|esperate|esperar";
+
+/// How a picture on a button looks, and not what a click on it does: "Arrow up", "avión de papel".
+#[rustfmt::skip]
+pub(crate) const LOOKS: &[&str] = &[
+    "arrow", "button", "chevron", "circle", "fill", "filled", "icon", "image", "img", "paper", "paperplane", "plane",
+    "right", "square", "svg", "triangle", "up",
+    "arriba", "avion", "boton", "circulo", "cuadrado", "de", "derecha", "flecha", "hacia", "icono", "imagen", "la",
+    "papel", "triangulo",
+];

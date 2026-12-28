@@ -1,15 +1,17 @@
 //! What one yes is good for, to a message that then goes out again and again by itself: as far as its words and what
 //! the app says can tell. Who gets it stands on the screen, and that is for whoever sees it.
 
-use dardo_lines::Element;
 use dardo_lines::repeating::Words;
+use dardo_lines::{Command, Deed, Element, Verb};
 
 use crate::brought_in::brings_nothing_in;
 use crate::dictated;
 use crate::effect::Effect;
-use crate::fields::{is_mail, is_text_input, reader, takes_recipients};
+use crate::fields::{is_address_bar, is_mail, is_search, is_text_input, reader, takes_recipients, takes_text};
+use crate::gate::uses_a_button;
 use crate::reading::seen;
 use crate::spoken::plain;
+use crate::word_tables::LOOKS;
 use crate::words::button_does;
 
 /// An app tells no more than the beginning of a long text, on a Mac 120 characters, and of blanks in a row only one is
@@ -32,6 +34,25 @@ pub fn is_send(on: &Element) -> bool {
     on.names()
         .into_iter()
         .any(|name| button_does(name) == Some(Effect::Sends))
+}
+
+/// Whether it may send what is written, and nobody can tell: it presses something that has no name, or one that says only
+/// how it looks. In many a chat the button that sends is a picture of an arrow. `on`: `None` where the app says nothing.
+pub fn may_send_unseen(cmd: &Command, on: Option<&Element>) -> bool {
+    let presses =
+        uses_a_button(cmd) || matches!(cmd.verb, Verb::Use(_, Deed::Press)) || matches!(cmd.keys(), ["space"]);
+    let says_what_it_does = |name: &String| dictated::words(&plain(name)).any(|word| !LOOKS.contains(&word));
+    let is_known = |on: &Element| {
+        let mut names = [&on.title, &on.label, &on.help].into_iter();
+        takes_text(on) || is_send(on) || names.any(says_what_it_does)
+    };
+    presses && !on.is_some_and(is_known)
+}
+
+/// Somebody has begun to write, and a click could send that. What is looked for and where a page is do not count.
+pub fn is_begun(listed: &[Element]) -> bool {
+    let counts = |field: &&Element| is_text_input(field) && !is_search(field) && !is_address_bar(field);
+    listed.iter().filter(counts).any(|field| !bare(&field.value).is_empty())
 }
 
 /// The app says that this goes to somebody else, or that more stands in the field than what was `written` there. `on`:
@@ -82,7 +103,7 @@ fn is_called(reader: &str, name: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use dardo_lines::testing::element;
+    use dardo_lines::testing::{element, line};
 
     use super::*;
 
@@ -177,6 +198,61 @@ mod tests {
         let cut = field("Message", &long[..190]);
         assert!(!speaks_against(Some(&cut), &[], "Ada", &long));
         assert!(speaks_against(Some(&field("Message", "all of it")), &[], "Ada", &long));
+    }
+
+    #[test]
+    fn what_says_nothing_of_itself_may_send() {
+        let may = |text: &str, on: Option<Element>| may_send_unseen(&line(text), on.as_ref());
+        let named = |name: &str| Some(element("AXButton", name));
+        for name in [
+            "",
+            "arrow up",
+            "Arrow.up.circle.fill",
+            "Paper Plane",
+            "flecha hacia arriba",
+            "Avión de papel",
+            "\u{27a4}",
+        ] {
+            for text in ["click 10 10", "double 10 10", "press space"] {
+                assert!(may(text, named(name)), "{text}: {name}");
+            }
+        }
+        assert!(may("click 10 10", None) && may("press space", None));
+        // What is known to send is looked at before it is pressed.
+        for name in ["Send", "Enviar", "Marta", "Search flights", "Up next"] {
+            assert!(!may("click 10 10", named(name)), "{name}");
+        }
+        assert!(!may("click 10 10", Some(element("AXTextArea", ""))));
+        for text in [
+            "type \"Hello\"",
+            "press enter",
+            "press cmd+a",
+            "move 10 10",
+            "open \"Safari\"",
+        ] {
+            assert!(!may(text, None), "{text}");
+        }
+    }
+
+    #[test]
+    fn what_somebody_has_begun_could_go_out() {
+        let has = |role: &str, name: &str, value: &str| {
+            is_begun(&[Element {
+                value: value.into(),
+                ..element(role, name)
+            }])
+        };
+        assert!(has("AXTextArea", "Message", "Sorry about") && has("AXTextField", "", "Sorry"));
+        for (role, name, value) in [
+            ("AXTextArea", "Message", ""),
+            ("AXTextArea", "Message", " \n"),
+            ("AXSearchField", "", "Marta"),
+            ("AXTextField", "Search", "Marta"),
+            ("AXTextField", "Address and search bar", "chat.example"),
+            ("AXStaticText", "Marta", "Bien"),
+        ] {
+            assert!(!has(role, name, value), "{role} {name}");
+        }
     }
 
     /// A Mac tells the first 120 letters of what stands in a field, see `NAME` in dardo-eyes.

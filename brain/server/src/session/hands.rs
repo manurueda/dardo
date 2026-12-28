@@ -238,6 +238,15 @@ impl Hands for RunHands {
         })
     }
 
+    fn may_send_unseen<'a>(&'a self, cmd: &'a Command, on: Option<&'a Element>) -> LocalBoxFuture<'a, bool> {
+        Box::pin(async move {
+            match self.asked.one_yes() {
+                Some(one_yes) => one_yes.may_send_unseen(cmd, on).await,
+                None => false,
+            }
+        })
+    }
+
     fn unseen_chat_of(&self) -> Option<String> {
         self.asked.unseen_chat_of()
     }
@@ -420,6 +429,7 @@ impl Confirm for RunHands {
                         self.asked.answered(&reply, self.terms.asks());
                         return reply;
                     }
+                    Answer::Opens => return Reply::Yes,
                     Answer::Once(question, message) => {
                         ask.summary = question;
                         for_good = Some(message);

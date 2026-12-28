@@ -114,6 +114,12 @@ pub trait Hands {
         Box::pin(ready(false))
     }
 
+    /// Whether this may send what is written, and nobody can tell, in a job where nobody may be there to see it. `on`: what
+    /// it lands on. Without this, nobody minds.
+    fn may_send_unseen<'a>(&'a self, _cmd: &'a Command, _on: Option<&'a Element>) -> LocalBoxFuture<'a, bool> {
+        Box::pin(ready(false))
+    }
+
     /// Who gets the next message of such a list, when the model has not looked since a line
     /// can have brought another chat. What does not say itself who reads it can be of
     /// somebody else. Without this, the model has looked.

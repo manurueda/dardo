@@ -205,6 +205,19 @@ pub fn may_be_paid(line: &str) -> Refusal {
     }
 }
 
+/// It may be what sends the text that waits, and nobody has looked who would get that.
+pub fn may_send_unseen(line: &str) -> Refusal {
+    let what = "nobody can say whether that sends what you typed before";
+    let then = "send it by enter in a line of its own, or take your own words out again and end";
+    Refusal {
+        why: format!("refused: {what}: {then}"),
+        advice: Some(format!(
+            "{line} refused, and nothing was pressed: {what}. Before you go on, {then}."
+        )),
+        ends_turn: true,
+    }
+}
+
 /// They asked for less than that, and hear nothing of it.
 pub fn unasked(line: &str, why: &str) -> Refusal {
     Refusal {

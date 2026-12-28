@@ -6,7 +6,10 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
 
-use dardo_gate::{Ask, Effect, Effects, Reply, is_send, is_still, is_the_message, reader, speaks_against};
+use dardo_gate::{
+    Ask, AskedFor, Effect, Effects, Reply, is_begun, is_search, is_send, is_still, is_the_message, may_send_unseen,
+    reader, speaks_against,
+};
 use dardo_kernel::Frame;
 use dardo_kernel::decider::{self, Observation, SHOWN, goes_to, is_so};
 use dardo_lines::apps::is_browser;
@@ -50,6 +53,8 @@ const IS_SO: &str = "what they wait for has happened by now, so this one is not 
 pub enum Answer {
     /// Nobody asks them.
     Is(Reply),
+    /// The same, and it runs. It is no message: with nothing written it only opens a chat.
+    Opens,
     /// They have not been asked about this one yet. Their yes to this question is good for each message like this.
     Once(String, Message),
     /// They are asked about this one alone.
@@ -65,6 +70,9 @@ pub struct OneYes {
     /// It goes on no more, and this is what was to come then.
     is_last: bool,
     written: RefCell<Written>,
+    /// The apps where words of this turn stand that have not gone out, for all that anybody knows. `None`: in one that
+    /// nobody knows.
+    stands: RefCell<Vec<Option<String>>>,
     /// Whose turn it is, and where that acts.
     line: RefCell<Option<(Command, Option<AxPlace>)>>,
     /// When the last one ran.
@@ -93,6 +101,7 @@ impl OneYes {
             one,
             is_last,
             written: RefCell::default(),
+            stands: RefCell::default(),
             line: RefCell::default(),
             ran_at: Cell::default(),
             before: Cell::default(),
@@ -195,8 +204,35 @@ impl OneYes {
             Some((cmd, _)) => written.follow(cmd, on),
             None => *written = Written::default(),
         }
-        if self.sends.get() && is_done == Some(false) {
-            self.is_out.set(false);
+        let to = self.one.message().map_or("", |message| &message.to);
+        let mut stands = self.stands.borrow_mut();
+        match (self.sends.get(), is_done) {
+            (true, Some(true)) => stands.clear(),
+            (true, Some(false)) => self.is_out.set(false),
+            (_, Some(false)) => {}
+            _ if line.as_ref().is_some_and(|(cmd, _)| writes(cmd, on, to)) => stands.push(app_at_work(&self.place)),
+            _ => {}
+        }
+    }
+
+    /// Whether words of this turn may stand in the app that it is at.
+    fn stands_there(&self) -> bool {
+        let (stands, app) = (self.stands.borrow(), app_at_work(&self.place));
+        stands.iter().any(|one| one.is_none() || app.is_none() || *one == app)
+    }
+
+    /// Whether this may send what the turn has typed, and nobody can tell, so that [nobody would look](Self::judges) who
+    /// gets it.
+    pub async fn may_send_unseen(&self, cmd: &Command, on: Option<&Element>) -> bool {
+        let Some(one) = self
+            .repeat()
+            .filter(|_| may_send_unseen(cmd, on) && self.stands_there())
+        else {
+            return false;
+        };
+        match one.message() {
+            Some(message) => is_in(&self.place, &message.app, on).await,
+            None => AskedFor::in_words(deed(&one.wish)).sends(),
         }
     }
 
@@ -224,6 +260,11 @@ impl OneYes {
         let only_sends = ask.does == Effects::from([Effect::Sends]) && !costs && !ask.needs_yes;
         let is_free = ask.held.is_empty() && place.client.reported.held().is_empty();
         let by_return = line.presses_return();
+        if only_sends && is_free && may_send_unseen(&line, on) {
+            // The words of what they want sent made it ask, and nothing else.
+            let is_written = self.stands_there() || is_begun(&self.listed().await);
+            return (!is_written).then_some(Answer::Opens);
+        }
         if one.asks_each || !only_sends || !is_free || !by_return && !on.is_some_and(is_send) {
             return None;
         }
@@ -238,11 +279,7 @@ impl OneYes {
         if !is_the_message(&message.words, deed(&one.wish), &written) || !is_in(place, &message.app, on).await {
             return None;
         }
-        let listed = match place.terms.can("ax.query") {
-            true => place.client.in_front(TELLS_WITHIN).await.unwrap_or_default(),
-            false => vec![],
-        };
-        if speaks_against(on, &listed, &message.to, &written) {
+        if speaks_against(on, &self.listed().await, &message.to, &written) {
             return None;
         }
         let sees = self.sees(&one, &message, &written).await?;
@@ -265,6 +302,14 @@ impl OneYes {
         let asks = question(ask.told_in.texts(), &one.wish, &message);
         let fits = place.client.fits(&asks).await;
         fits.then_some(Answer::Once(asks, message))
+    }
+
+    /// What the app in front shows, as far as it says that.
+    async fn listed(&self) -> Vec<Element> {
+        match self.place.terms.can("ax.query") {
+            true => self.place.client.in_front(TELLS_WITHIN).await.unwrap_or_default(),
+            false => vec![],
+        }
     }
 
     /// What stands there since then, once it rests. An app draws what is typed a moment later, and the picture before that
@@ -407,6 +452,13 @@ pub async fn is_in(place: &Workplace, app: &str, on: Option<&Element>) -> bool {
 fn app_at_work(place: &Workplace) -> Option<String> {
     let is_known = place.terms.mode() != Mode::Background || place.terms.target_app.is_some();
     place.app().filter(|_| is_known)
+}
+
+/// Whether words stand there after it that can go out. `to`: whoever looks for somebody types a name.
+fn writes(cmd: &Command, on: Option<&Element>, to: &str) -> bool {
+    let is_name = |text: &str| lower_without_marks(to).contains(&lower_without_marks(text.trim()));
+    let pastes = || cmd.keys().len() > 1 && cmd.keys().contains(&"v");
+    cmd.typed().map_or_else(pastes, |text| !is_name(text)) && !on.is_some_and(is_search)
 }
 
 /// All the words of the one stand in the other, one after another.

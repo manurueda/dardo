@@ -62,6 +62,12 @@ fn field(name: &str, app: &str, value: &str) -> Value {
     field
 }
 
+fn button(name: &str) -> Value {
+    let mut button = named("AXButton", name);
+    button["app"] = json!(CHAT);
+    button
+}
+
 /// This is under each click, and has the keys.
 fn is_at(world: &World, field: Value) {
     world.app.there.replace(Some(field.clone()));
@@ -375,6 +381,98 @@ async fn words_that_change_bring_nothing_in() {
             "{words}"
         );
     }
+}
+
+/// In many a chat the button that sends is a picture, and the app gives it no name. What the turn has typed does not go out
+/// by one: nobody would have looked who gets it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn nothing_goes_out_by_what_nobody_can_name() {
+    let send = ASKS.replace("Ask Marta how it is going", "Send Marta how it is going");
+    let typed = "type \"How is it going?\"";
+    // Chosen, it stands there all the same.
+    for first in [
+        typed,
+        &format!("{typed}\npress cmd+a"),
+        "type \"Look at shop.example\"",
+        "press cmd+v",
+    ] {
+        for there in [None, Some(button("")), Some(button("Arrow up"))] {
+            for wish in [ASKS, &send] {
+                let model = model(&format!("{first}\nclick 20 20\nDONE Sent."));
+                let world = chat_of(model.clone(), json!({"confirmations": true, "sends": true})).await;
+                world.app.there.replace(there.clone());
+                begins(&world, wish, true).await.unwrap();
+                pass(30).await;
+                let lines = world.app.lines();
+                assert!(
+                    !lines.iter().any(|line| line.starts_with("click")),
+                    "{there:?}: {lines:?}"
+                );
+                assert_eq!(
+                    (lines.is_empty(), questions(&world).len()),
+                    (false, 1),
+                    "{there:?}: {lines:?}"
+                );
+                let told = format!("{:?}", model.sent.borrow());
+                assert!(told.contains("nobody can say whether that sends"), "{told}");
+            }
+        }
+    }
+}
+
+/// Nor does it hold anything else up: what is named, what is in another app, and who types her name to look for her.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_can_send_nothing_is_pressed() {
+    let writes = |text: &str| format!("type \"{text}\"\nclick 20 20\nDONE.");
+    for (text, there, in_front) in [
+        ("How is it going?", Some(button("Marta")), "Chat"),
+        ("Marta", None, "Chat"),
+        ("mart", Some(button("")), "Chat"),
+        ("Oslo", None, "Safari"),
+    ] {
+        let world = chat(&writes(text)).await;
+        begins(&world, ASKS, true).await.unwrap();
+        world.app.there.replace(there);
+        front(&world, in_front).await;
+        pass(30).await;
+        let lines = world.app.lines();
+        assert_eq!(
+            (lines.last().map(|line| &line[..5]), questions(&world).len()),
+            (Some("click"), 1),
+            "{text}: {lines:?}"
+        );
+    }
+}
+
+/// The list of chats has no names in many an app. With nothing written a click there brings a chat and sends nothing,
+/// whatever the words of the wish are.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_chat_is_opened_without_a_question() {
+    let send = ASKS.replace("Ask Marta how it is going", "Send Marta how it is going");
+    let writes = "click 20 20\ntype \"How is it going?\"\npress enter\nDONE Sent.";
+    for confirmations in [true, false] {
+        let settings = json!({"confirmations": confirmations, "sends": true});
+        let world = chat_with(writes, settings.clone()).await;
+        world.app.there.replace(None);
+        begins(&world, &send, true).await.unwrap();
+        for turn in 1..4 {
+            pass(30).await;
+            assert_eq!(
+                (sent(&world), questions(&world).len()),
+                (turn, 1),
+                "{:?}",
+                world.app.lines()
+            );
+            pass(570).await;
+        }
+    }
+    // They have begun to write to somebody there.
+    let world = chat_with(writes, json!({"confirmations": true, "sends": true})).await;
+    world.app.there.replace(None);
+    begins(&world, &send, true).await.unwrap();
+    world.app.shows.replace(vec![field("Message", CHAT, "Sorry about")]);
+    pass(30).await;
+    assert!(waits(&world, 1), "{:?}", world.app.lines());
 }
 
 /// Their yes is to a message. What else a turn would do waits for them, each time.
@@ -966,9 +1064,7 @@ async fn each_turn_knows_what_they_said_yes_to() {
 async fn the_button_sends_it_too() {
     let world = chat("type \"How is it going?\"\nclick 10 10\nDONE Sent.").await;
     begins(&world, ASKS, true).await.unwrap();
-    let mut send = named("AXButton", "Send");
-    send["app"] = json!(CHAT);
-    world.app.there.replace(Some(send));
+    world.app.there.replace(Some(button("Send")));
     pass(30).await;
     let clicks = || {
         world

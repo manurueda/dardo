@@ -947,7 +947,7 @@ fn password<'a>(cmd: &'a Command, on: Option<&Element>) -> Option<&'a str> {
 }
 
 /// One of the mouse. What is under it also fires where that is let go.
-fn uses_a_button(cmd: &Command) -> bool {
+pub(crate) fn uses_a_button(cmd: &Command) -> bool {
     let is_held = |hold: &Hold| matches!(hold, Hold::Mouse(_));
     match &cmd.verb {
         Verb::Click { .. } | Verb::Double(_) | Verb::Drag { .. } => true,
