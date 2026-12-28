@@ -1623,7 +1623,8 @@ fn a_box_that_had_no_caret_gets_it_at_the_end_of_its_text() {
         let field = field.with("AXSelectedTextRange", Attribute::Range(0, 0));
         world.show(std::slice::from_ref(&page));
         let app = FakeElement::new("AXApplication").of(NOTES).around(&[page]);
-        let caret = Attribute::Element(if has_caret { field.clone() } else { app.clone() });
+        let [other, _] = message("");
+        let caret = Attribute::Element(if has_caret { field.clone() } else { other });
         world.desk.describe(NOTES, app.with("AXFocusedUIElement", caret));
         let named = using(use_of(&field, Deed::Type(" Ana".into())));
         world.run(named, &only_notes(Mode::Background)).unwrap();

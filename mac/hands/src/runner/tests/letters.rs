@@ -62,11 +62,16 @@ fn a_page_behind_the_windows_gets_one_letter_at_a_time() {
         .run(using(use_of(&field, Deed::Type("Ana".into()))), &behind)
         .unwrap();
     assert_eq!(world.typed(), letters("Ana"), "also when the line names it");
-    // It is no page.
-    let canvas = Attribute::Element(canvas());
+    assert!(field.done().contains(&"AXFocused = true".into()));
+}
+
+#[test]
+fn what_is_no_page_gets_a_text_as_before() {
+    let mut world = world();
     let app = FakeElement::new("AXApplication").of(NOTES);
+    let canvas = Attribute::Element(canvas());
     world.desk.describe(NOTES, app.with("AXFocusedUIElement", canvas));
-    world.act(text("Ana"), &behind).unwrap();
+    world.act(text("Ana"), &only_notes(Mode::Background)).unwrap();
     assert_eq!(world.typed(), [Input::Text("Ana".into())]);
 }
 
