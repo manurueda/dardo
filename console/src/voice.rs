@@ -40,6 +40,8 @@ pub struct Way {
     pub missing: Option<u64>,
     /// Who gets their voice: nobody, unless they have named a service for it.
     pub to: Vec<String>,
+    /// Who holds the conversation, and sees the screen for that.
+    pub with: Vec<String>,
     /// What they press for it.
     pub keys: &'static str,
     /// What they read once they have muted it.
@@ -56,6 +58,7 @@ impl Way {
             converses,
             missing: ears.missing(config),
             to: recipients([config.stt.as_str()].into_iter().chain(hears_all), config),
+            with: recipients(converses.then_some(live), config),
             keys: match converses {
                 true => words.how_to_mute,
                 false => words.how_to_talk,

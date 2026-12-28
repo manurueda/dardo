@@ -27,6 +27,7 @@ struct Agreed {
 pub struct Sharing {
     /// The part of the screen.
     pub what: String,
+    /// Who sees it, also when they only type.
     pub whom: Vec<String>,
     /// How it hears them. `None`: they only type.
     pub voice: Option<Way>,
@@ -38,7 +39,7 @@ impl Sharing {
     /// For the user: who sees it. Not every password is black in a picture.
     pub fn sees(&self) -> String {
         let what = &self.what;
-        match and(&self.whom) {
+        match and(&self.all()) {
             Some(whom) => format!(
                 "While it works, Dardo sends {what} and what you ask for to {whom}. If a password can be read there, \
                  it may be sent too."
@@ -47,12 +48,20 @@ impl Sharing {
         }
     }
 
+    /// First those who see it anyway, and then whoever only converses with them.
+    fn all(&self) -> Vec<String> {
+        let mut all = self.whom.clone();
+        let with = self.voice.iter().flat_map(|way| &way.with);
+        all.extend(with.filter(|name| !self.whom.contains(name)).cloned());
+        all
+    }
+
     /// For the user, too: when it listens, what becomes of what they say, and how it does not
     /// listen.
     pub fn hears(&self) -> Option<String> {
         let way = self.voice.as_ref()?;
         let microphone = microphone(way.converses);
-        let goes = match (and(&way.to), and(&self.whom)) {
+        let goes = match (and(&way.to), and(&self.all())) {
             (Some(whom), _) => format!("Your voice goes to {whom}."),
             (None, Some(whom)) => format!(
                 "What you say is written down on this computer: the words go to {whom}, and your voice to nobody."
@@ -82,12 +91,13 @@ impl Sharing {
         let hands = self.hands.then(|| HANDS.to_owned());
         let mut new: Vec<String> = self.whom.iter().cloned().chain(hands).filter(is_new).collect();
         let is_voice_all = new.is_empty();
+        let with = self.all().split_off(self.whom.len());
         let to = |way: &Way| way.to.iter().map(|whom| format!("your voice to {whom}")).collect();
         let voice: Vec<String> = self.voice.as_ref().map(to).unwrap_or_default();
         // Whoever agreed to all the time did to less, too.
         let is_more = |way: &&Way| way.converses || is_new(&microphone(true));
         let microphone = self.voice.as_ref().filter(is_more).map(|way| microphone(way.converses));
-        new.extend(microphone.into_iter().chain(voice).filter(is_new));
+        new.extend(with.into_iter().chain(microphone).chain(voice).filter(is_new));
         if agreed.is_some() && new.is_empty() {
             return Ok(true);
         }

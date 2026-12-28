@@ -417,6 +417,26 @@ fn whoever_wants_no_microphone_goes_on_typing() {
     assert_eq!(room.inside().opened, 0);
 }
 
+/// Also when it would be somebody else who converses with them. Nobody but that one sees the
+/// screen for it.
+#[test]
+fn whoever_wants_no_conversation_with_somebody_else_goes_on_typing() {
+    let computer = Computer::new(&[]);
+    let settings = computer.home.path().join("settings.toml");
+    fs::write(&settings, "live_provider = 'claude-code:m'").unwrap();
+    let given = ["--config", settings.to_str().unwrap()];
+    let mut user = Script::new(["y", "exit"]);
+    assert_eq!(computer.run(&SYSTEM, &given, &mut user), Ok(()));
+    let mut user = Script::new(["n", "zoom in"]);
+    user.room = Some(Room::default());
+    assert_eq!(computer.run(&SYSTEM, &given, &mut user), Ok(()));
+    assert_eq!(
+        user.asked[0],
+        "New since you last agreed: Anthropic and your microphone while this window is open. Do you agree? [y/N]"
+    );
+    assert!(user.told.contains(&"press control+=".into()), "{:?}", user.told);
+}
+
 #[test]
 fn whoever_can_be_heard_reads_it_before_their_yes() {
     let mut user = Script::new(["n"]);

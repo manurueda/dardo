@@ -166,13 +166,10 @@ fn session(system: &System, args: &mut Args, env: &Env, terminal: &mut dyn Termi
     if args.fake {
         terminal.tell("This is a screen that is none: nothing here is seen or touched.");
     } else {
-        let way = voice.as_ref().map(|(_, way)| way);
-        let live = way.filter(|way| way.converses).map(|_| &config.live_provider);
-        let all = [&config.provider, &config.decider].into_iter().chain(live);
         let sharing = Sharing {
             what: shared(args),
-            whom: recipients(all.map(String::as_str), &config),
-            voice: way.cloned(),
+            whom: recipients([&config.provider, &config.decider].map(String::as_str), &config),
+            voice: voice.as_ref().map(|(_, way)| way.clone()),
             hands: args.mode == Mode::Drive,
         };
         let which = match args.private {
