@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::pin::Pin;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::thread::sleep;
+use std::thread::{sleep, spawn};
 use std::time::{Duration, Instant};
 
 use dardo::{Installed, Outside, Settings};
@@ -158,6 +158,8 @@ pub struct InTheRoom {
     microphone: Option<UnboundedSender<Heard>>,
     /// It is open for somebody.
     is_open: bool,
+    /// As a real one it always gives some sound, however busy the program is.
+    hums: bool,
 }
 
 /// It closes when it is dropped. What it has heard is still on its way then.
@@ -189,6 +191,20 @@ impl Room {
     pub fn sounds(&self, sample: i16) -> bool {
         let samples = vec![sample; 960].into();
         self.gives(Heard::Sound { samples, level: 0.5 })
+    }
+
+    /// As long as it is open. `opened`: how often it was by then.
+    fn hums(&self, opened: usize) {
+        let room = self.clone();
+        let is_it = move |room: &Room| {
+            let inside = room.inside();
+            inside.is_open && inside.opened == opened
+        };
+        spawn(move || {
+            while is_it(&room) && room.gives(Heard::Hears) && room.sounds(1) {
+                sleep(Duration::from_millis(20));
+            }
+        });
     }
 
     /// Somebody says that, for about a second, and then nothing for two.
@@ -275,6 +291,9 @@ impl Ears for Room {
         let mut inside = self.inside();
         (inside.is_open, inside.microphone) = (true, Some(told));
         inside.opened += 1;
+        if inside.hums {
+            self.hums(inside.opened);
+        }
         (Box::new(Device(self.clone())), heard)
     }
 
@@ -400,12 +419,11 @@ impl Script {
     }
 
     /// Nobody hears what they say while they are asked something in the terminal. The microphone closes on a thread of
-    /// its own, and they need a moment to read. Without a sound it would close by itself.
+    /// its own, and they need a moment to read.
     fn reads_unheard(&self, question: &str) {
         let since = Instant::now();
-        while let Some(room) = self.room.as_ref().filter(|room| room.is_open()) {
+        while self.room.as_ref().is_some_and(Room::is_open) {
             assert!(since.elapsed() < PATIENCE, "the microphone is open at {question:?}");
-            room.sounds(1);
             sleep(Duration::from_millis(5));
         }
     }
@@ -417,7 +435,9 @@ impl Terminal for Script {
     }
 
     fn ears(&self) -> Option<Box<dyn Ears>> {
-        self.room.clone().map(|room| Box::new(room) as Box<dyn Ears>)
+        let room = self.room.clone()?;
+        room.inside().hums = true;
+        Some(Box::new(room))
     }
 
     fn is_over(&self) -> bool {
@@ -441,9 +461,7 @@ impl Terminal for Script {
     }
 
     fn typed(&mut self) -> Option<String> {
-        if let Some(room) = &self.room {
-            room.gives(Heard::Hears);
-            room.sounds(1);
+        if self.room.is_some() {
             let waits = self.waits.get_or_insert_with(Instant::now).elapsed();
             assert!(waits < PATIENCE, "nothing happens any more: {:?}", self.told);
         }
