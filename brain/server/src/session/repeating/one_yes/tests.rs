@@ -865,6 +865,8 @@ async fn somebody_looks_for_a_draft_that_the_app_does_not_list() {
 async fn a_small_model_alone_does_not_say_that_nothing_is_written() {
     for (looker, presses) in [(SMALL, 0), (LARGE, 1)] {
         let world = unlisted(model(CLICKS), json!({"confirmations": false, "sends": true})).await;
+        // The first turn begins with a look, and they take a small one meanwhile.
+        world.services.decider.delay.set(Duration::from_secs(1));
         begins(&world, ASKS, true).await.unwrap();
         world.services.decider.name.set(looker);
         pass(30).await;
