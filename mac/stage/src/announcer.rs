@@ -83,7 +83,7 @@ impl Announcer {
             || state.mood == Mood::Thinking && scene.moods.stops().is_none();
         let mood = Some(state.mood).filter(|_| !is_quiet).or(self.mood);
         let before = std::mem::replace(&mut self.mood, mood);
-        let wants = wants(scene);
+        let wants = not_heard(scene).or_else(|| wants(scene));
         let told = std::mem::replace(&mut self.told, wants.as_ref().map(|(since, _)| *since));
         let is_urgent = self.told.is_some() && self.told != told;
         let is_new = before.is_some() && before != self.mood;
@@ -389,6 +389,16 @@ fn answers(scene: &Scene, now: Instant) -> [Option<Answer<'_>>; 2] {
     [pill, card]
 }
 
+/// Nobody heard what they said to a question. The question itself they have been told.
+fn not_heard(scene: &Scene) -> Option<(Instant, String)> {
+    let question = scene
+        .question
+        .as_ref()
+        .filter(|question| !question.unheard.is_empty())?;
+    let says = &texts(scene.choices.shown_in).spoken;
+    Some((question.stands, says.dardo(&question.unheard)))
+}
+
 /// What it wants to do, and when that came up.
 fn wants(scene: &Scene) -> Option<(Instant, String)> {
     let says = &texts(scene.choices.shown_in).spoken;
@@ -576,6 +586,22 @@ mod tests {
         assert_eq!(world.said(14_600), at_once(told), "with how to stop it");
         assert_eq!(buttons(&world, 14_600), told);
         assert_eq!(world.said(20_000), None, "once");
+    }
+
+    #[test]
+    fn it_says_once_that_nobody_heard_their_answer() {
+        let mut world = World::new();
+        let why = "No speech heard";
+        world.stage.ask("Press Send", Duration::from_secs(10), world.at(0));
+        assert_eq!(world.said(0), at_once("Dardo: Press Send"));
+        assert!(world.stage.not_heard(why, world.at(2000)));
+        assert_eq!(world.said(2000), at_once("Dardo: No speech heard"));
+        assert!(world.stage.not_heard(why, world.at(3000)));
+        assert_eq!(world.said(3000), None, "a keyboard makes many noises");
+        let buttons = super::buttons(&world.scene.borrow(), world.at(3000));
+        assert_eq!(buttons, "Dardo: Press Send", "they answer the question");
+        world.stage.ask("Quit Mail", Duration::from_secs(10), world.at(4000));
+        assert_eq!(world.said(4000), at_once("Dardo: Quit Mail"));
     }
 
     #[test]
