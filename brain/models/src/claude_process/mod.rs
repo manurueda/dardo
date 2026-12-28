@@ -572,6 +572,16 @@ mod tests {
         }
     }
 
+    /// It could act while somebody waits until it ends by itself.
+    #[tokio::test]
+    async fn one_that_may_act_is_killed_at_once() {
+        let on = r#"event '{"type":"system","subtype":"init","tools":["Bash"]}'"#;
+        let uses = r#"start; event '{"type":"stream_event","event":{"type":"content_block_start","content_block":{"type":"tool_use"}}}'"#;
+        for turn in [on, uses, "say 'click 1 1'"] {
+            error(&format!("{turn}; exec sleep 60")).await;
+        }
+    }
+
     #[tokio::test]
     async fn says_why_there_is_no_answer() {
         let signed_out =
@@ -780,6 +790,23 @@ mod tests {
             stub.wait_seen("saved", 1).await;
             stub.wait_gone(0).await;
         }
+    }
+
+    /// Dardo may be closed just then.
+    #[test]
+    fn it_finishes_when_this_program_ends_first_too() {
+        let stub = Stub::claude(r#"echo > "$seen/renews"; wait_for renewed; [ -d "$PWD" ] && echo > "$seen/saved""#);
+        let runtime = || {
+            tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .unwrap()
+        };
+        let dardo = runtime();
+        dardo.block_on(left(&stub, "renews"));
+        dardo.shutdown_background();
+        stub.tell("renewed");
+        runtime().block_on(stub.wait_seen("saved", 1));
     }
 
     /// Half a line would stop it on the spot.
