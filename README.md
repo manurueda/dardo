@@ -162,7 +162,7 @@ You need a Mac with Apple silicon, macOS 14 or later, and a paid Claude plan: Pr
 3. Wait for its ears, a speech model of 481 MB. Then say “open Notes”.
 4. Learn the brake: press Esc twice. Whatever Dardo is doing stops in less than 50 milliseconds.
 
-On Windows or Linux, [these five steps](docs/preview.md) start it in a terminal.
+On Windows or Linux, [these six steps](docs/preview.md) start it in a terminal.
 
 <details>
 <summary>The first time you open it</summary>

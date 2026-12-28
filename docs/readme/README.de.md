@@ -162,7 +162,7 @@ Du brauchst einen Mac mit Apple-Chip, macOS 14 oder neuer und ein bezahltes Clau
 3. Warte auf seine Ohren, eine Spracherkennung mit 481 MB. Dann sag „öffne Notizen“.
 4. Lern die Bremse kennen: Drück zweimal Esc. Was auch immer Dardo gerade tut, nach weniger als 50 Millisekunden ist Schluss.
 
-Unter Windows oder Linux startest du ihn mit [diesen fünf Schritten](../../docs/preview.md) (auf Englisch) in einem Terminal.
+Unter Windows oder Linux startest du ihn mit [diesen sechs Schritten](../../docs/preview.md) (auf Englisch) in einem Terminal.
 
 <details>
 <summary>Wenn du ihn zum ersten Mal öffnest</summary>

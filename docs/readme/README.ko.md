@@ -162,7 +162,7 @@ Apple Silicon이 들어 있는 Mac, macOS 14 이상, 그리고 Claude 유료 요
 3. 귀가 도착할 때까지 기다리세요. 481MB짜리 음성 모델이에요. 그다음 “메모 열어 줘”라고 말하세요.
 4. 브레이크를 익혀 두세요. Esc를 두 번 누르면, Dardo가 뭘 하고 있든 50밀리초도 안 돼서 멈춰요.
 
-Windows나 Linux에서는 [이 다섯 단계](../../docs/preview.md)(영어)를 따라 하면 터미널에서 열려요.
+Windows나 Linux에서는 [이 여섯 단계](../../docs/preview.md)(영어)를 따라 하면 터미널에서 열려요.
 
 <details>
 <summary>처음 열 때</summary>

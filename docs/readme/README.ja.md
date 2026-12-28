@@ -162,7 +162,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 3. 耳が届くのを待ちます。481MBの音声モデルです。届いたら「メモを開いて」と言ってください。
 4. ブレーキを覚えてください。Escを2回押します。Dardoが何をしていても、50ミリ秒もかからずに止まります。
 
-WindowsとLinuxでは、[この5つの手順](../../docs/preview.md)（英語）で、ターミナルの中で動きます。
+WindowsとLinuxでは、[この6つの手順](../../docs/preview.md)（英語）で、ターミナルの中で動きます。
 
 <details>
 <summary>初めて開くとき</summary>

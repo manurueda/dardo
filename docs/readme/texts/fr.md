@@ -604,7 +604,7 @@ Il vous faut un Mac avec une puce Apple, macOS 14 ou plus récent, et un abonnem
 3. Attendez que ses oreilles arrivent, un modèle vocal de 481 Mo. Puis dites « ouvre Notes ».
 4. Apprenez où est le frein : appuyez deux fois sur Esc. Quoi que Dardo soit en train de faire, il s’arrête en moins de 50 millisecondes.
 
-Sous Windows ou Linux, [ces cinq étapes]({root}docs/preview.md) (en anglais) le lancent dans un terminal.
+Sous Windows ou Linux, [ces six étapes]({root}docs/preview.md) (en anglais) le lancent dans un terminal.
 
 ## install.first
 La première fois que vous l’ouvrez

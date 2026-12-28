@@ -604,7 +604,7 @@ Claude Sonnet 5.6，通过你自己的 Claude Code。整条路线一次写完，
 3. 等它的耳朵到货：一个 481 MB 的语音模型。然后说“打开备忘录”。
 4. 先学会刹车：按两下 Esc。不管 Dardo 正在做什么，不到 50 毫秒就会停下。
 
-在 Windows 或 Linux 上，照[这五步]({root}docs/preview.md)（英文）在终端里启动它。
+在 Windows 或 Linux 上，照[这六步]({root}docs/preview.md)（英文）在终端里启动它。
 
 ## install.first
 第一次打开时

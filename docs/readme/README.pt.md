@@ -162,7 +162,7 @@ Você precisa de um Mac com Apple Silicon, macOS 14 ou posterior e um plano pago
 3. Espere chegarem os ouvidos dele, um modelo de voz de 481 MB. Depois diga “abre o Notas”.
 4. Aprenda a frear: aperte Esc duas vezes. Não importa o que o Dardo esteja fazendo, ele para em menos de 50 milissegundos.
 
-No Windows ou no Linux, [estes cinco passos](../../docs/preview.md) (em inglês) abrem o Dardo em um terminal.
+No Windows ou no Linux, [estes seis passos](../../docs/preview.md) (em inglês) abrem o Dardo em um terminal.
 
 <details>
 <summary>A primeira vez que você abre o Dardo</summary>

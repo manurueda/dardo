@@ -162,7 +162,7 @@ Ti servono un Mac con chip Apple, macOS 14 o versioni successive e un abbonament
 3. Aspetta che arrivino le sue orecchie, un modello vocale da 481 MB. Poi di’ «apri Note».
 4. Impara dov’è il freno: premi Esc due volte. Qualunque cosa stia facendo, Dardo si ferma in meno di 50 millisecondi.
 
-Su Windows o Linux, [questi cinque passi](../../docs/preview.md) (in inglese) lo avviano in un terminale.
+Su Windows o Linux, [questi sei passi](../../docs/preview.md) (in inglese) lo avviano in un terminale.
 
 <details>
 <summary>La prima volta che lo apri</summary>

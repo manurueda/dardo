@@ -162,7 +162,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 3. 等它的耳朵到货：一个 481 MB 的语音模型。然后说“打开备忘录”。
 4. 先学会刹车：按两下 Esc。不管 Dardo 正在做什么，不到 50 毫秒就会停下。
 
-在 Windows 或 Linux 上，照[这五步](../../docs/preview.md)（英文）在终端里启动它。
+在 Windows 或 Linux 上，照[这六步](../../docs/preview.md)（英文）在终端里启动它。
 
 <details>
 <summary>第一次打开时</summary>

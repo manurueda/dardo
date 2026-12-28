@@ -162,7 +162,7 @@ Necesitas un Mac con Apple silicon, macOS 14 o posterior y un plan de pago de Cl
 3. Espera a que lleguen sus oídos, un modelo de voz de 481 MB. Después di «abre Notas».
 4. Aprende a frenar: pulsa Esc dos veces. Lo que Dardo esté haciendo se para en menos de 50 milisegundos.
 
-En Windows o Linux, [estos cinco pasos](../../docs/preview.md) (en inglés) lo abren en una terminal.
+En Windows o Linux, [estos seis pasos](../../docs/preview.md) (en inglés) lo abren en una terminal.
 
 <details>
 <summary>La primera vez que lo abres</summary>
