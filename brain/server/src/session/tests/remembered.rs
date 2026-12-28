@@ -714,6 +714,64 @@ async fn nothing_opens_by_a_card_for_another_program() {
     assert!((0..2).all(|turn| !model.prompt(turn).contains("lince-web")));
 }
 
+/// "Open Lince and …": that first step needs no model, and for them it goes by the card.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_first_step_of_another_program_goes_by_no_card() {
+    for (program, opens) in [(false, true), (true, false)] {
+        let terms = json!({"mode": "drive", "capabilities": ["ax.app", "ax.at", "ax.focus"]});
+        let with_cards = Config {
+            cards: true,
+            ..judged_by_words()
+        };
+        let world = World::with(terms, ScriptedModel::new([""; 0]), with_cards);
+        world.app.says_yes.set(true);
+        world.app.apps.borrow_mut().push("Slack");
+        world.place.config.apps.set(vec!["Slack".into()]);
+        has_cards(&world, "## Lince\nopens: Slack");
+        plays(&world, &["DONE", "DONE"]);
+        let wanted = Wanted {
+            asked: program.then(|| AskedFor::by_a_program("Claude Code")),
+            ..typed("Open Lince and write that I am late")
+        };
+        asks(&world, wanted).await;
+        let lines = world.app.lines();
+        let goes_by_it = lines.iter().any(|line| line.contains("Slack"));
+        assert_eq!(goes_by_it, opens, "{program}: {lines:?}");
+    }
+}
+
+/// When what it opens is gone, they are told whose it was.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn another_program_does_not_hear_whose_it_was() {
+    for (program, hears) in [(false, true), (true, false)] {
+        let world = world_with_cards("## Lince\nopens: ~/work/lince-web");
+        world.app.fails.borrow_mut().push_back("open_not_found");
+        let wanted = Wanted {
+            asked: program.then(|| AskedFor::by_a_program("Claude Code")),
+            ..typed("look what is in the folder of the web")
+        };
+        let lines = ["open \"~/work/lince-web\"", "DONE It is gone.", "DONE"];
+        let told = does(&world, wanted, &lines).await.prompt(1);
+        assert_eq!(told.contains("Their card"), hears, "{program}: {told}");
+    }
+}
+
+/// The planner has no line for it, and keeps what they say by itself.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_planner_keeps_no_identity_number() {
+    let with_cards = Config {
+        cards: true,
+        ..judged_by_words()
+    };
+    let model = ScriptedModel::new(["done\n", "done\n"]);
+    let world = World::with(json!({"mode": "drive"}), model, with_cards);
+    has_cards(&world, "");
+    asks(&world, typed("Remember that my DNI is 12345678Z")).await;
+    assert_eq!(known(&world), [""; 0]);
+    asks(&world, typed("Remember that I take the train")).await;
+    assert_eq!(known(&world), ["I take the train"]);
+}
+
 /// They see it, and so it is what they mean. What only stands on a page is not.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn this_is_lince() {
