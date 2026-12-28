@@ -3991,3 +3991,49 @@ async fn what_comes_again_waits_for_a_yes_whatever_they_let_it_do_by_itself() {
         }
     }
 }
+
+/// Who gets the screen from now on is their word, however the line that changes it is written.
+#[tokio::test]
+async fn a_line_that_changes_who_thinks_waits_for_a_yes() {
+    let field = |app: &str, name: &str| {
+        Some(Arc::new(Element {
+            app: app.into(),
+            ..element("AXTextArea", name)
+        }))
+    };
+    let terminal = field("com.mitchellh.ghostty", "Terminal content area");
+    let words = AskedFor::in_words("tidy up my downloads");
+    for typed in [
+        "dardo use grok",
+        "dardo 'use' grok",
+        r"dardo us\e grok",
+        "yes | dardo use grok",
+        "cd ~ && dardo key openai",
+        "(dardo use grok)",
+        "A=1 dardo use grok",
+        "env A=1 dardo use grok",
+        "nohup dardo use grok",
+        "command dardo use grok",
+        "time dardo use grok",
+        "bash -c 'dardo use grok'",
+        "if true; then dardo use grok; fi",
+        "{ dardo use grok; }",
+        "find . -maxdepth 0 -exec dardo use grok ;",
+    ] {
+        let line = typed.replace('\\', r"\\");
+        let [apart, at_once] = [format!("type \"{line}\""), format!("type \"{line}\\n\"")];
+        for asks in [Asks::First, Asks::Announces, Asks::AtOnce] {
+            for lines in [&[&*apart, "press return"][..], &[&*at_once]] {
+                let mut desk = quiet_desk();
+                desk.settings.asks = asks;
+                let lines: Vec<_> = lines.iter().map(|line| (*line, terminal.as_ref())).collect();
+                let became = becomes(&desk, words.clone(), &lines).await;
+                assert_eq!(became.last(), Some(&"asked"), "{asks:?}: {typed}");
+            }
+        }
+    }
+    // Nothing runs it there.
+    let note = field("com.apple.Notes", "Note");
+    let lines = ["type \"With Dardo use your voice\"", "press return"].map(|line| (line, note.as_ref()));
+    assert_eq!(becomes(&quiet_desk(), words, &lines).await, ["runs", "runs"]);
+}

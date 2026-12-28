@@ -64,12 +64,22 @@ fn launch_in(text: &str) -> Option<Launch> {
             }
             found = Some(Launch::Checked);
         } else if is_command {
-            // Elsewhere it is a sentence: "with Dardo use your voice".
+            // Elsewhere it may be a sentence (`names_a_choice`).
             found = found.or(Some(Launch::Chooses));
         }
         from = command.end;
     }
     found
+}
+
+/// Whether the command that chooses who thinks for Dardo stands anywhere in the text. In a terminal what is before it
+/// may run it, as `env`, `nohup` and `sh -c` do. Elsewhere it is a sentence: "with Dardo use your voice". `normalized`
+/// as in [`launch`].
+pub(crate) fn names_a_choice(text: &str, normalized: &str) -> bool {
+    [text, normalized].into_iter().any(|text| {
+        let text = without_continuations(text);
+        AGENT.captures_iter(&text).any(|agent| agent.get(2).is_some())
+    })
 }
 
 /// The program, however it is started and spelled, and what makes it act. Group 2:
@@ -216,6 +226,24 @@ mod tests {
         assert_eq!(launched("dardo use grok; dardo serve"), Some(Launch::Checked));
         for text in ["With Dardo use your voice", "dardo models", "dardo keys"] {
             assert_eq!(launched(text), None, "{text}");
+        }
+    }
+
+    #[test]
+    fn behind_other_words_it_may_be_a_command_or_a_sentence() {
+        for text in [
+            "env A=1 dardo use grok",
+            "bash -c 'dardo use grok'",
+            "nohup \\\ndardo key openai",
+            "if true; then dardo use; fi",
+            "With Dardo use your voice",
+        ] {
+            assert!(names_a_choice(text, text), "{text}");
+            assert_eq!(launched(text), None, "{text}");
+        }
+        assert!(names_a_choice("env da''rdo use", "env dardo use"));
+        for text in ["dardo models", "dardo keys", "mydardo use", "use dardo", ""] {
+            assert!(!names_a_choice(text, text), "{text}");
         }
     }
 

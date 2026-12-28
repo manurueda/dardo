@@ -9,7 +9,7 @@ use dardo_lines::keys::{has_line_break, is_modifier};
 use dardo_lines::way::titles;
 use dardo_lines::{Command, Deed, Element, Hold, Verb, quote};
 
-use crate::agent::{Launch, join_continuations, launch};
+use crate::agent::{Launch, join_continuations, launch, names_a_choice};
 use crate::combos::Combos;
 use crate::deny::{deny_text, normalize_for_deny, spells_command, windows_asks, windows_deny_text};
 use crate::effect::Effect;
@@ -57,11 +57,16 @@ impl Rules {
             return Some(Verdict::confirm("starts another Dardo agent").needing_yes());
         }
         if agent == Some(Launch::Chooses) {
-            return Some(Verdict::confirm("changes who thinks for Dardo").needing_yes());
+            return Some(chooses_who_thinks());
         }
         // Escape codes that spell a letter ($'\x73'udo) may hide a command
         // from the readings above, whatever the quoting around them.
         spells_command(text).then(|| Verdict::confirm("types text spelled in escape codes").needing_yes())
+    }
+
+    /// What they say besides about a line that a terminal runs.
+    pub(crate) fn of_a_run(&self, line: &str) -> Option<Verdict> {
+        names_a_choice(line, &normalize_for_deny(line)).then(chooses_who_thinks)
     }
 
     /// Never, or only after asking. `None`: the rules have nothing to say.
@@ -150,6 +155,11 @@ impl Rules {
             Verb::Say(_) | Verb::Done(_) | Verb::Note(_) | Verb::Task(_) | Verb::Repeat(_) => false,
         }
     }
+}
+
+/// Who gets the screen from then on is theirs to say.
+fn chooses_who_thinks() -> Verdict {
+    Verdict::confirm("changes who thinks for Dardo").needing_yes()
 }
 
 #[cfg(test)]

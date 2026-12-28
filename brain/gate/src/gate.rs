@@ -563,10 +563,12 @@ impl Gate {
             needs_yes: typed.needs_yes && may_run,
             ..typed
         });
+        let runs = self.keyboard.run_by(cmd, held).filter(|_| may_run);
         let answers = self.keyboard.check_draft(cmd, assessed.target.as_deref());
         assessed
             .or_stricter(self.rules.rule_check(cmd, held))
             .or_stricter(typed)
+            .or_stricter(runs.and_then(|line| self.rules.of_a_run(&line)))
             .or_stricter(answers)
             .or_stricter(withdrawn)
     }
