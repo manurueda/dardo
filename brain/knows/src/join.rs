@@ -59,7 +59,7 @@ fn take_over(there: &mut Card, before: &Card, after: &Card) {
 
 #[cfg(test)]
 mod tests {
-    use dardo_language::Written;
+    use dardo_language::ENGLISH;
 
     use super::*;
     use crate::page::Page;
@@ -71,7 +71,7 @@ mod tests {
             title: Some("All".into()),
             book,
         };
-        page.write(Written::default().texts())
+        page.write(ENGLISH)
     }
 
     #[test]

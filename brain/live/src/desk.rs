@@ -232,6 +232,10 @@ pub trait Desk {
     /// Both answers are for the model.
     fn remember(&self, what: &str, instead: Option<&str>) -> Result<String, String>;
 
+    /// The user calls something by this name: what else they call it, what it opens, how it is. What is not named of it
+    /// stays as it was. Both answers are for the model.
+    fn know(&self, name: &str, parts: &[String]) -> Result<String, String>;
+
     /// They want that no longer which has these words. `None`: nothing of it, once
     /// they have said yes to that.
     fn forget<'a>(&'a self, what: Option<&'a str>) -> LocalBoxFuture<'a, Result<String, String>>;

@@ -307,6 +307,10 @@ mod tests {
             ("task \"buy milk\"", "task (8 letters)"),
             ("untask \"milk\"", "untask (4 letters)"),
             ("remember \"My boss is Ada\"", "remember (14 letters)"),
+            (
+                "remember \"Marta\" \"my partner at the studio\"",
+                "remember (32 letters)",
+            ),
             ("forget \"boss\"", "forget (4 letters)"),
             ("delegate \"tidy up\"", "delegate (7 letters)"),
             ("learn \"Ada Byron\"", "learn (9 letters)"),

@@ -977,6 +977,7 @@ dependencies = [
  "dardo-gate",
  "dardo-instant",
  "dardo-kernel",
+ "dardo-knows",
  "dardo-language",
  "dardo-lines",
  "dardo-list",

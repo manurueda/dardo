@@ -10,6 +10,7 @@ use dardo_kernel::Model;
 use dardo_kernel::job::unless;
 use dardo_kernel::redact::redact;
 use dardo_lines::apps::{asks_for_macos, is_terminal_by_name};
+use dardo_lines::called::plain;
 use dardo_lines::repeating::Repeating;
 use dardo_lines::{Element, Point};
 use dardo_list::Id;
@@ -442,6 +443,23 @@ impl Desk for LiveDesk {
         self.is_for_them()?;
         let said = self.asked.in_their_words().unwrap_or_default();
         remembered::keep(&self.place.config, what, instead, &said)
+    }
+
+    fn know(&self, name: &str, parts: &[String]) -> Result<String, String> {
+        self.is_for_them()?;
+        let config = &self.place.config;
+        let said = self.asked.in_their_words().unwrap_or_default();
+        // Models also write the one that goes behind the new one, with nothing between them. Without cards that is all
+        // that it can mean.
+        let is_kept = |one: &String| {
+            let kept = config.remembered.list().unwrap_or_default();
+            kept.iter().any(|sentence| plain(sentence) == plain(one))
+        };
+        match parts {
+            [instead, ..] if !config.cards => remembered::keep(config, name, Some(instead), &said),
+            [instead] if is_kept(instead) => remembered::keep(config, name, Some(instead), &said),
+            _ => remembered::know(config, name, parts, &said),
+        }
     }
 
     fn forget<'a>(&'a self, what: Option<&'a str>) -> LocalBoxFuture<'a, Result<String, String>> {

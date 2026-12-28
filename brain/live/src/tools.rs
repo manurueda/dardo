@@ -1167,6 +1167,11 @@ impl Tools {
         self.desk.remember(what, instead)
     }
 
+    /// Or what they call by this name.
+    pub fn know(&self, name: &str, parts: &[String]) -> Result<String, String> {
+        self.desk.know(name, parts)
+    }
+
     /// Or no longer: what has these words, or all of it.
     pub async fn forget(&self, what: Option<&str>) -> Result<String, String> {
         self.desk.forget(what).await

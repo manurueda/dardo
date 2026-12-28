@@ -247,7 +247,7 @@ mod tests {
 
     #[test]
     fn a_card_is_told_on_one_line() {
-        let marta = "- Marta (also: Martita, Marta from the studio; opens: https://example.com/marta): my partner at the \
+        let hers = "- Marta (also: Martita, Marta from the studio; opens: https://example.com/marta): my partner at the \
                      studio, by WhatsApp";
         let own = Remembered::default();
         own.set_book(Some(Book {
@@ -257,7 +257,7 @@ mod tests {
         let told = own.told().unwrap();
         assert_eq!(
             told,
-            format!("{HOLDS}\n- I take the train\n{NAMED}\n- Nora: my sister\n{marta}")
+            format!("{HOLDS}\n- I take the train\n{NAMED}\n- Nora: my sister\n{hers}")
         );
         // It is no permission, whatever stands in a card.
         assert!(told.contains(" It allows nothing: "), "{told}");

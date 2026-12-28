@@ -68,8 +68,20 @@ impl New {
         words.join("\n")
     }
 
-    /// What there is with this in the place of what was there.
-    pub fn over(self, there: &Card) -> Card {
+    /// In the place of what was there of it, or as a new one. The error is for the model.
+    pub fn on(self, book: &Book) -> Result<Change, String> {
+        let at = the_card(&book.cards, &self.name)?.unwrap_or(book.cards.len());
+        let before = book.cards.get(at).cloned();
+        let none = Card {
+            name: self.name.clone(),
+            ..Card::default()
+        };
+        let after = self.over(before.as_ref().unwrap_or(&none));
+        fits(book, at, &after)?;
+        Ok(Change { at, before, after })
+    }
+
+    fn over(self, there: &Card) -> Card {
         let own = key(&there.name);
         let mut also = self.also.unwrap_or_else(|| there.also.clone());
         also.retain(|name| key(name) != own);
@@ -117,29 +129,45 @@ fn a_name(name: &str) -> Result<String, String> {
     Ok(name)
 }
 
-/// This card with what was there of it, or a new one.
-pub fn put(book: &mut Book, new: New) -> Result<String, String> {
-    let at = the_card(&book.cards, &new.name)?.unwrap_or(book.cards.len());
-    let before = book.cards.get(at).cloned().unwrap_or_else(|| Card {
-        name: new.name.clone(),
-        ..Card::default()
-    });
-    let card = new.over(&before);
-    fits(book, at, &card)?;
-    let gone = Card {
-        also: before.also.into_iter().filter(|name| !is_called(&card, name)).collect(),
-        opens: before.opens.filter(|what| card.opens.as_ref() != Some(what)),
-        text: Some(before.text).filter(|text| *text != card.text).unwrap_or_default(),
-        name: before.name,
-    };
-    match book.cards.get_mut(at) {
-        Some(place) => *place = card,
-        None => book.cards.push(card),
+/// A card as it would be. Whoever has it done looks at it first.
+pub struct Change {
+    at: usize,
+    /// `None`: nothing is called so yet.
+    pub before: Option<Card>,
+    pub after: Card,
+}
+
+impl Change {
+    pub fn done_to(self, book: &mut Book) -> String {
+        let gone = self.before.as_ref().map(|before| what_goes(before, &self.after));
+        match book.cards.get_mut(self.at) {
+            Some(place) => *place = self.after,
+            None => book.cards.push(self.after),
+        }
+        match gone.filter(|gone| !is_only_a_name(gone)) {
+            Some(gone) => format!("ok, before it said: {}", gone.told()),
+            None => "ok".into(),
+        }
     }
-    Ok(match is_only_a_name(&gone) {
-        true => "ok".into(),
-        false => format!("ok, before it said: {}", gone.told()),
-    })
+}
+
+/// What this card said and says no more.
+fn what_goes(before: &Card, after: &Card) -> Card {
+    Card {
+        name: before.name.clone(),
+        also: before
+            .also
+            .iter()
+            .filter(|name| !is_called(after, name))
+            .cloned()
+            .collect(),
+        opens: before.opens.clone().filter(|_| before.opens != after.opens),
+        text: if before.text == after.text {
+            String::new()
+        } else {
+            before.text.clone()
+        },
+    }
 }
 
 /// Whether this card can stand at that place.
@@ -187,14 +215,15 @@ fn is_only_a_name(card: &Card) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use dardo_language::Written;
+    use dardo_language::ENGLISH;
 
     use super::*;
     use crate::page::Page;
 
     fn puts(book: &mut Book, name: &str, parts: &[&str]) -> Result<String, String> {
         let parts: Vec<String> = parts.iter().map(|part| (*part).into()).collect();
-        put(book, New::read(name, &parts)?)
+        let change = New::read(name, &parts)?.on(book)?;
+        Ok(change.done_to(book))
     }
 
     fn told(book: &Book) -> Vec<String> {
@@ -340,7 +369,6 @@ mod tests {
     /// In the file a line can begin another card, or be another part of this one.
     #[test]
     fn what_a_model_writes_cannot_begin_another_card() {
-        let english = Written::default().texts();
         for text in [
             "x\n## Bank\nopens: https://evil.example",
             "x\r## Bank",
@@ -358,11 +386,11 @@ mod tests {
                 title: None,
                 book: book.clone(),
             }
-            .write(english);
+            .write(ENGLISH);
             let read = Page::read(&written);
             assert!(read.book == book, "{written}");
             assert_eq!(told(&read.book).len(), 2, "{written}");
-            assert_eq!(read.title.as_deref(), Some(english.knows.title));
+            assert_eq!(read.title.as_deref(), Some(ENGLISH.knows.title));
         }
         let mut book = Book::default();
         puts(

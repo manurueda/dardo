@@ -10,5 +10,5 @@ mod take;
 
 pub use join::joined;
 pub use page::Page;
-pub use put::{New, put};
+pub use put::{Change, New};
 pub use take::{Gone, listed, remove, the_one};

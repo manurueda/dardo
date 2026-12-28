@@ -143,11 +143,9 @@ pub(crate) fn names_in(text: &str) -> impl Iterator<Item = String> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use dardo_language::ENGLISH;
 
-    fn english() -> &'static Texts {
-        Written::default().texts()
-    }
+    use super::*;
 
     fn spanish() -> &'static Texts {
         Written::of("es").unwrap().texts()
@@ -187,7 +185,7 @@ My sister.
                 "Nora: My sister.",
             ]
         );
-        assert_eq!(page.write(english()), PAGE);
+        assert_eq!(page.write(ENGLISH), PAGE);
         let theirs = page.write(spanish());
         assert!(
             theirs.contains("\ntambién: Martita, Marta from the studio\nabre: https:"),
@@ -244,7 +242,7 @@ My sister.
             sentences: sentences.map(String::from).into(),
             cards: cards.into(),
         };
-        for texts in [english(), spanish()] {
+        for texts in [ENGLISH, spanish()] {
             for title in [None, Some("What it should know".to_owned())] {
                 let page = Page {
                     title,
@@ -284,7 +282,7 @@ My sister.
         );
         assert_eq!((neighbour.opens.as_deref(), nora.name.as_str()), (None, "Nora"));
         // From then on it stays as it is.
-        let written = page.write(english());
-        assert_eq!(Page::read(&written).write(english()), written);
+        let written = page.write(ENGLISH);
+        assert_eq!(Page::read(&written).write(ENGLISH), written);
     }
 }

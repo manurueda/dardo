@@ -1,6 +1,7 @@
 //! What the user told it to remember for good. A model puts that in a sentence, and
 //! nothing is kept that they did not say themselves, nor what they want only now.
 
+mod by_name;
 mod own_words;
 mod ways;
 
@@ -9,14 +10,16 @@ use std::sync::LazyLock;
 use dardo_gate::AskedFor;
 use dardo_gate::words::imperative;
 use dardo_kernel::Config;
-use dardo_kernel::config::Remembered;
+use dardo_kernel::config::{Book, Remembered};
 use dardo_kernel::job::unless;
-use dardo_kernel::redact::holds_a_secret;
+use dardo_kernel::redact::{holds_a_secret, is_never_kept};
+use dardo_knows::{Gone, listed};
 use dardo_lines::called::plain;
 use dardo_text::pattern::Pattern;
 use dardo_text::text::{len, squash};
 use dardo_text::unicode::lower_without_marks;
 
+pub use self::by_name::know;
 pub use self::own_words::speak_of_the_same;
 use self::own_words::{has, is_said_whole, not_theirs, share_a_word, words};
 use self::ways::{offers_to_forget, offers_to_keep, says_it_lasts, wants_it_forgotten, wants_it_gone, wants_it_kept};
@@ -33,6 +36,9 @@ const MOST: usize = 40;
 const NO_MEMORY: &str = "nothing can be kept here: the user has turned that off in the settings file, or this \
                          program has no memory";
 const A_SECRET: &str = "a password, a code, a key or the number of a card is never kept: tell them so";
+/// Where what they call by a name is kept, too.
+const NEVER_KEPT: &str = "a password, a code, a key, and the number of a card or of an identity document are never \
+                          kept: tell them so. Its last four digits are enough to know one by";
 const NOT_THEIRS: &str = "Only what they said themselves is kept, and nothing that stands on the screen or in a \
                           file. A number, an address, a name and a \"no\" stay as they said them: write it in \
                           their words. If they want something kept that they have not said, ask them whether to \
@@ -98,15 +104,19 @@ const FOR_NOW: &str = "never ?mind|\
 /// are for the model.
 pub fn keep(config: &Config, what: &str, instead: Option<&str>, said: &Theirs) -> Result<String, String> {
     let what = sentence(what)?;
-    let offered: Vec<&str> = sentences(&said.yes_to)
-        .filter(|it| asks(it) && offers_to_keep(it))
-        .collect();
+    if config.cards && is_never_kept(&what) {
+        return Err(NEVER_KEPT.into());
+    }
+    let offered = offered(said);
     let is_asked = wants_it_kept(&said.now) || !offered.is_empty();
     let lasts = says_it_lasts(&said.now) && says_it_lasts(&what);
     let apps = config.apps.list();
-    let change = |all: &mut Vec<String>| {
+    // Where a name can stand before what they said of it, a word says which one goes.
+    let between = if config.cards { " instead" } else { "" };
+    let change = |book: &mut Book| {
+        let all = &book.sentences;
         let gone = match instead.filter(|_| !all.is_empty()) {
-            Some(words) => Some(the_one(words, all).map_err(|why| format!("{why}. {}", listed(all)))?),
+            Some(words) => Some(the_one(words, all).map_err(|why| format!("{why}. {}", listed(book)))?),
             None => None,
         };
         // That one they have said, too, and what they were asked to have kept they have read.
@@ -122,9 +132,15 @@ pub fn keep(config: &Config, what: &str, instead: Option<&str>, said: &Theirs) -
         if gone.is_some() && !is_asked && !share_a_word(before, &what) && !is_to_go(before, said) {
             return Err(format!("{before:?} {STAYS}. Write the new one without it"));
         }
-        put(all, &what, gone)
+        put(&mut book.sentences, &what, gone, between)
     };
-    config.remembered.change(change).ok_or(NO_MEMORY)?
+    config.remembered.change_book(change).ok_or(NO_MEMORY)?
+}
+
+/// What they were asked to have kept, when they have just said yes to that.
+fn offered(said: &Theirs) -> Vec<&str> {
+    let asked = sentences(&said.yes_to);
+    asked.filter(|it| asks(it) && offers_to_keep(it)).collect()
 }
 
 /// "Your number is on the page: 600. Shall I remember it?" are two, and so they are with the first one in quotes.
@@ -181,13 +197,13 @@ fn is_to_go(one: &str, said: &Theirs) -> bool {
     is_wanted || wants_it_gone(&said.now) && is_about_it()
 }
 
-/// `gone`: which one it takes the place of.
-fn put(all: &mut Vec<String>, what: &str, gone: Option<usize>) -> Result<String, String> {
+/// `gone`: which one it takes the place of. `between`: how a model writes that.
+fn put(all: &mut Vec<String>, what: &str, gone: Option<usize>, between: &str) -> Result<String, String> {
     let is_said_again = |one: &str| plain(one) == plain(what);
     let is_another = |one: &str| !is_said_again(one) && are_about_the_same(one, what);
     if let Some(before) = all.iter().find(|one| gone.is_none() && is_another(one)) {
         return Err(format!(
-            "they told you before: {before:?}. If that holds no more, write: remember {what:?} {before:?}. If both \
+            "they told you before: {before:?}. If that holds no more, write: remember {what:?}{between} {before:?}. If both \
              hold, write one sentence that says both, with that one behind it"
         ));
     }
@@ -206,10 +222,19 @@ fn put(all: &mut Vec<String>, what: &str, gone: Option<usize>) -> Result<String,
 
 /// They no longer want the one that has these words. Both answers are for the model.
 pub fn forget(own: &Remembered, words: &str, said: &Theirs) -> Result<String, String> {
-    let gone = own.change(|all| match the_one(words, all) {
-        Ok(at) if is_to_go(&all[at], said) => Ok(format!("ok, it was: {}", all.remove(at))),
-        Ok(at) => Err(format!("{:?} {STAYS}. Ask them whether to forget it", all[at])),
-        Err(why) => Err(format!("{why}. {}", listed(all))),
+    let gone = own.change_book(|book| {
+        let gone = dardo_knows::the_one(book, words)?;
+        // "Delete the mail from Marta" has her name in it, and says nothing of her card.
+        let is_theirs_to_go = match &gone {
+            Gone::Sentence(sentence) => is_to_go(sentence, said),
+            Gone::Card(card) => is_to_go(&card.text, said),
+        };
+        let told = gone.told();
+        if !is_theirs_to_go {
+            return Err(format!("{told:?} {STAYS}. Ask them whether to forget it"));
+        }
+        dardo_knows::remove(book, &gone);
+        Ok(format!("ok, it was: {told}"))
     });
     gone.ok_or(NO_MEMORY)?
 }
@@ -218,7 +243,7 @@ pub fn forget(own: &Remembered, words: &str, said: &Theirs) -> Result<String, St
 /// them. Both answers are for the model.
 pub async fn forget_all(place: &Workplace, turn: &Turn) -> Result<String, String> {
     let own = &place.config.remembered;
-    if own.list().ok_or(NO_MEMORY)?.is_empty() {
+    if own.book().ok_or(NO_MEMORY)? == Book::default() {
         return Ok(format!("ok, there was nothing. {IN_THE_HISTORY}"));
     }
     let question = place.texts().asks.forget_all.to_owned();
@@ -226,7 +251,7 @@ pub async fn forget_all(place: &Workplace, turn: &Turn) -> Result<String, String
     if !unless(turn.stopped(), reply).await.is_ok_and(|reply| reply.is_a_yes()) {
         return Err("they did not say yes to that, so all of it stays".into());
     }
-    own.change(Vec::clear);
+    own.change_book(|book| *book = Book::default());
     Ok(format!("ok. {IN_THE_HISTORY}"))
 }
 
@@ -274,7 +299,7 @@ pub fn overhears(own: &Remembered, request: &str) {
     let _ = own.change(|all| {
         // Nobody is there who could write it in another way.
         let before = all.iter().position(|one| are_about_the_same(one, &what));
-        put(all, &what, before)
+        put(all, &what, before, "")
     });
 }
 
@@ -293,14 +318,6 @@ fn wanted(request: &str) -> Option<&str> {
 fn after<'t>(said: &'t str, begins: &str) -> Option<&'t str> {
     let (start, rest) = said.split_at_checked(begins.len())?;
     start.eq_ignore_ascii_case(begins).then_some(rest)
-}
-
-fn listed(all: &[String]) -> String {
-    if all.is_empty() {
-        return "Nothing is kept".into();
-    }
-    let lines: String = all.iter().map(|one| format!("\n- {one}")).collect();
-    format!("This is kept:{lines}")
 }
 
 /// Both say what the same thing is: "Mi terminal es Ghostty", "La terminal es iTerm".
