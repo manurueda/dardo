@@ -13,7 +13,9 @@ use std::iter;
 use std::sync::Arc;
 
 use dardo_gate::keys::{Held, is_delete_key, is_focus_key};
-use dardo_gate::{Landing, Takes, copies, hides, is_search, keeps_return, leaves_field_at, takes, takes_text};
+use dardo_gate::{
+    Landing, Takes, copies, gets_to_nobody, hides, is_search, keeps_return, leaves_field_at, takes, takes_text,
+};
 use dardo_kernel::Platform;
 use dardo_lines::keys::{Key, has_line_break, is_modifier};
 use dardo_lines::{Command, Deed, Element, Elements, Hold, Point, Target, Verb};
@@ -375,8 +377,9 @@ fn if_field(found: &Found) -> Found {
     only(found, takes_text)
 }
 
+/// What was looked for is there then, also where the search is a text area.
 fn if_keeps_return(found: &Found) -> Found {
-    only(found, keeps_return)
+    only(found, |on| keeps_return(on) && !gets_to_nobody(on))
 }
 
 fn only(found: &Found, is_such: fn(&Element) -> bool) -> Found {
