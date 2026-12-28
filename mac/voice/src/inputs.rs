@@ -1,6 +1,8 @@
 //! The microphones of this computer: on a Mac through Core Audio.
 //! On Windows through WASAPI, and on Linux through PipeWire.
 
+#[cfg(any(not(target_os = "macos"), test))]
+mod channels;
 #[cfg(any(target_os = "linux", test))]
 pub mod graph;
 #[cfg(not(any(target_os = "macos", windows, all(target_os = "linux", feature = "pipewire"))))]
@@ -41,8 +43,8 @@ fn first_channel(samples: &[f32], channels: usize) -> impl Iterator<Item = f32> 
     samples.iter().copied().step_by(channels.max(1))
 }
 
-/// How a device of Windows writes its sound. It is not always `f32`, as on a Mac.
-#[cfg(any(windows, test))]
+/// How the sound of a device is written. On Windows it is not always `f32`, as on a Mac.
+#[cfg(any(not(target_os = "macos"), test))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Format {
     is_float: bool,
@@ -51,7 +53,7 @@ struct Format {
     frame: usize,
 }
 
-#[cfg(any(windows, test))]
+#[cfg(any(not(target_os = "macos"), test))]
 impl Format {
     /// `kind`: 1 is whole numbers and 3 is floats, as Windows counts them. `None`: it is
     /// something else, and nobody reads that here.
@@ -65,11 +67,11 @@ impl Format {
         })
     }
 
-    /// Never a mix, as [`first_channel`].
-    fn first_channel(self, sound: &[u8]) -> impl Iterator<Item = f32> {
+    fn channel(self, sound: &[u8], channel: usize) -> impl Iterator<Item = f32> {
+        let of_it = channel * self.sample..(channel + 1) * self.sample;
         sound
             .chunks_exact(self.frame)
-            .map(move |frame| self.read(&frame[..self.sample]))
+            .map(move |frame| self.read(&frame[of_it.clone()]))
     }
 
     /// The bytes of a short number are the high ones of a long number, so one rule is
@@ -136,18 +138,18 @@ mod tests {
     #[test]
     fn the_same_sound_is_heard_in_every_format_of_windows() {
         for (kind, bits) in [(1, 16), (1, 24), (1, 32), (3, 32)] {
-            for channels in [1, 2, 4] {
-                let mut sound = sound(channels, 0);
+            for (channels, channel) in [(1, 0), (2, 0), (2, 1), (4, 0), (4, 3)] {
+                let mut sound = sound(channels, channel);
                 // As loud as it gets, in both directions.
-                (sound[0], sound[channels]) = (-1.0, 0.999);
+                (sound[channel], sound[channels + channel]) = (-1.0, 0.999);
                 let format = Format::new(kind, bits, channels as u16 * bits / 8).unwrap();
-                let heard: Vec<_> = format.first_channel(&written(&sound, kind, bits)).collect();
-                let first: Vec<_> = first_channel(&sound, channels).collect();
-                assert_eq!(heard.len(), first.len());
+                let heard: Vec<_> = format.channel(&written(&sound, kind, bits), channel).collect();
+                let said: Vec<_> = first_channel(&sound[channel..], channels).collect();
+                assert_eq!(heard.len(), said.len());
                 let is_close = |(heard, said): (&f32, &f32)| (heard - said).abs() < 1e-4;
                 assert!(
-                    heard.iter().zip(&first).all(is_close),
-                    "{kind}, {bits} bits, {channels} channels"
+                    heard.iter().zip(&said).all(is_close),
+                    "{kind}, {bits} bits, {channel} of {channels} channels"
                 );
             }
         }

@@ -19,11 +19,13 @@ use pipewire::spa::param::ParamType;
 use pipewire::spa::param::audio::{AudioFormat, AudioInfoRaw};
 use pipewire::spa::pod::serialize::PodSerializer;
 use pipewire::spa::pod::{Object, Pod, Value};
-use pipewire::spa::sys::SPA_AUDIO_CHANNEL_MONO;
+use pipewire::spa::sys::{SPA_AUDIO_CHANNEL_FL, SPA_AUDIO_CHANNEL_FR};
 use pipewire::spa::utils::{Direction, SpaTypes};
 use pipewire::stream::{Stream, StreamBox, StreamFlags, StreamState};
 use pipewire::{Error, keys};
 
+use super::Format;
+use super::channels::Channels;
 use super::remote::{LONG, Remote, Turns};
 use crate::microphone::{Bell, Inputs, Line, Lost};
 use crate::ring::Ring;
@@ -148,9 +150,9 @@ impl Ear {
         let state = Rc::new(RefCell::new(StreamState::Unconnected));
         let becomes = state.clone();
         let (ring, bell) = (self.ring.clone(), self.bell.clone());
-        let listener = stream.add_local_listener_with_user_data(());
-        let listener = listener.state_changed(move |_, (), _, new| *becomes.borrow_mut() = new);
-        let listener = listener.process(move |stream, ()| hear(stream, &ring, &bell));
+        let listener = stream.add_local_listener_with_user_data(Channels::default());
+        let listener = listener.state_changed(move |_, _, _, new| *becomes.borrow_mut() = new);
+        let listener = listener.process(move |stream, channels| hear(stream, channels, &ring, &bell));
         let _listener = listener.register().map_err(refused)?;
         let format = format()?;
         let mut formats = [Pod::from_bytes(&format).ok_or(Lost::Strange)?];
@@ -213,16 +215,22 @@ fn refused(why: Error) -> Lost {
     Lost::Shut(why.to_string())
 }
 
-/// One channel of `f32`, whatever the device gives. Of several PipeWire makes
-/// the average, as for any other program here: so a microphone at the second
-/// input of its device is heard, too.
+/// Two channels of `f32`, whatever the device gives. Whoever asks PipeWire for one gets the
+/// average of them all, and in some laptops the second microphone takes away what the first
+/// one hears.
+const FORMAT: Format = Format {
+    is_float: true,
+    sample: size_of::<f32>(),
+    frame: 2 * size_of::<f32>(),
+};
+
 fn format() -> Result<Vec<u8>, Lost> {
     let mut sound = AudioInfoRaw::new();
     sound.set_format(AudioFormat::F32LE);
     sound.set_rate(RATE);
-    sound.set_channels(1);
+    sound.set_channels(2);
     let mut position = sound.position();
-    position[0] = SPA_AUDIO_CHANNEL_MONO;
+    position[..2].copy_from_slice(&[SPA_AUDIO_CHANNEL_FL, SPA_AUDIO_CHANNEL_FR]);
     sound.set_position(position);
     let format = Value::Object(Object {
         type_: SpaTypes::ObjectParamFormat.as_raw(),
@@ -233,15 +241,14 @@ fn format() -> Result<Vec<u8>, Lost> {
     written.map(|(bytes, _)| bytes.into_inner()).map_err(|_| Lost::Strange)
 }
 
-fn hear(stream: &Stream, ring: &Ring, bell: &Bell) {
+fn hear(stream: &Stream, channels: &mut Channels, ring: &Ring, bell: &Bell) {
     while let Some(mut buffer) = stream.dequeue_buffer() {
         let Some(sound) = buffer.datas_mut().first_mut() else {
             continue;
         };
         let (from, size) = (sound.chunk().offset() as usize, sound.chunk().size() as usize);
         let bytes = sound.data().and_then(|bytes| bytes.get(from..)?.get(..size));
-        let (samples, _) = bytes.unwrap_or_default().as_chunks();
-        ring.write(samples.iter().copied().map(f32::from_le_bytes));
+        ring.write(channels.heard(bytes.unwrap_or_default(), FORMAT));
     }
     if ring.waiting() >= RATE as usize / PIECES {
         bell.ring();

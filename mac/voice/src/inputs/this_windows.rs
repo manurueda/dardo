@@ -26,6 +26,7 @@ use windows::Win32::System::Threading::{CreateEventW, SetEvent, WaitForSingleObj
 use windows::core::{Error, HRESULT, HSTRING};
 
 use super::Format;
+use super::channels::Channels;
 use crate::microphone::{Bell, Inputs, Line, Lost};
 use crate::ring::Ring;
 
@@ -84,7 +85,7 @@ impl Inputs for Wasapi {
         let (told, opened) = channel();
         let (input, bell, shares) = (input.map(HSTRING::from), bell.clone(), shared.clone());
         let work = move || match Sound::open(input, shares) {
-            Ok(sound) => {
+            Ok(mut sound) => {
                 let _ = told.send(Ok((sound.name.clone(), sound.ring.clone(), sound.rate)));
                 // Whatever is wrong with it, whoever has it opens another one.
                 let _ = sound.hear(&bell);
@@ -187,6 +188,7 @@ struct Sound {
     name: String,
     rate: u32,
     format: Format,
+    channels: Channels,
     ring: Arc<Ring>,
     /// So many samples are worth waking somebody for.
     piece: usize,
@@ -235,6 +237,7 @@ impl Sound {
             name,
             rate,
             format,
+            channels: Channels::default(),
             // Room for a second: whoever reads it is never that late.
             ring: Arc::new(Ring::new(rate as usize)),
             piece: (rate / PIECES) as usize,
@@ -250,7 +253,7 @@ impl Sound {
 
     /// Until it is closed, or the user has picked another one. An error: it is gone, or
     /// its format is another one now.
-    fn hear(&self, bell: &Bell) -> windows::core::Result<()> {
+    fn hear(&mut self, bell: &Bell) -> windows::core::Result<()> {
         let mut looked = Instant::now();
         while !self.shared.is_closed.load(Ordering::Acquire) {
             // SAFETY: the event is there for as long as this is.
@@ -270,7 +273,7 @@ impl Sound {
     }
 
     /// All that there is by now.
-    fn read(&self) -> windows::core::Result<()> {
+    fn read(&mut self) -> windows::core::Result<()> {
         // SAFETY: Windows lends each piece until it is given back, and says how long it is.
         // It goes on lending it when the device goes meanwhile: the next call says so.
         unsafe {
@@ -281,7 +284,7 @@ impl Sound {
                     self.ring.write(iter::repeat_n(0.0, frames as usize));
                 } else {
                     let piece = slice::from_raw_parts(piece, frames as usize * self.format.frame);
-                    self.ring.write(self.format.first_channel(piece));
+                    self.ring.write(self.channels.heard(piece, self.format));
                 }
                 self.sound.ReleaseBuffer(frames)?;
             }

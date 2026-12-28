@@ -102,7 +102,8 @@ struct Tone {
 }
 
 impl Tone {
-    fn new(name: &'static str, hertz: u32, channels: u16) -> Tone {
+    /// `channels`: 0 for one that is silent, and -1 for one that is upside down.
+    fn new(name: &'static str, hertz: u32, channels: &[i16]) -> Tone {
         let file = folder().unwrap().join(format!("{name}.wav"));
         fs::write(&file, wav(hertz, channels)).unwrap();
         Tone { name, file }
@@ -120,15 +121,14 @@ impl Tone {
     }
 }
 
-/// Half as loud as it could be, and nothing but zeros in all channels but the
-/// last one.
-fn wav(hertz: u32, channels: u16) -> Vec<u8> {
+/// Half as loud as it could be.
+fn wav(hertz: u32, channels: &[i16]) -> Vec<u8> {
     const RATE: u32 = 48_000;
-    let (a_sample, count) = (u32::from(channels) * 2, 60 * RATE);
+    let (a_sample, count) = (channels.len() as u32 * 2, 60 * RATE);
     let mut file = b"RIFF".to_vec();
     file.extend((36 + count * a_sample).to_le_bytes());
     file.extend(b"WAVEfmt \x10\0\0\0\x01\0");
-    file.extend(channels.to_le_bytes());
+    file.extend((channels.len() as u16).to_le_bytes());
     file.extend([RATE, RATE * a_sample].map(u32::to_le_bytes).as_flattened());
     file.extend([a_sample as u16, 16].map(u16::to_le_bytes).as_flattened());
     file.extend(b"data");
@@ -136,8 +136,7 @@ fn wav(hertz: u32, channels: u16) -> Vec<u8> {
     for at in 0..count {
         let turns = f64::from(at) * f64::from(hertz) / f64::from(RATE);
         let sample = (16_384.0 * (turns * TAU).sin()) as i16;
-        file.resize(file.len() + usize::from(channels - 1) * 2, 0);
-        file.extend(sample.to_le_bytes());
+        file.extend(channels.iter().flat_map(|channel| (channel * sample).to_le_bytes()));
     }
     file
 }
@@ -209,7 +208,7 @@ fn without_pipewire_it_says_so() {
     let (_others, mut them) = Others::watch();
     assert_eq!(next(&mut them), []);
     let _sound = sound();
-    let _desk = Tone::new("Desk", 440, 1).plays();
+    let _desk = Tone::new("Desk", 440, &[1]).plays();
     let _recorder = record("{}");
     assert_eq!(next(&mut them), [Whom::App("pw-record".into())]);
 }
@@ -220,13 +219,15 @@ fn it_hears_what_the_user_has_picked_and_goes_on_with_another_one() {
         return;
     }
     let _sound = sound();
-    let [desk, headset, camera] = [("Desk", 440, 1), ("Headset", 880, 2), ("Camera", 660, 1)]
-        .map(|(name, hertz, channels)| Tone::new(name, hertz, channels));
+    let desk = Tone::new("Desk", 440, &[1]);
+    // Its microphone is at the second input.
+    let headset = Tone::new("Headset", 880, &[0, 1]);
+    let camera = Tone::new("Camera", 660, &[1]);
     let desk = desk.plays();
     let (_microphone, mut heard) = Microphone::open(None);
     opens(&mut heard, "The Desk");
     hears(&mut heard, 440);
-    // It is pulled out, and another one with two channels comes.
+    // It is pulled out, and another one comes.
     drop(desk);
     let headset = headset.plays();
     opens(&mut heard, "The Headset");
@@ -250,6 +251,19 @@ fn it_hears_what_the_user_has_picked_and_goes_on_with_another_one() {
     assert_eq!(is_lost(&mut heard), Lost::NoMicrophone);
 }
 
+/// The average of the two is silence, and that is what PipeWire makes of them.
+#[test]
+fn it_hears_a_laptop_with_two_microphones_that_are_upside_down_to_each_other() {
+    if folder().is_none() {
+        return;
+    }
+    let _sound = sound();
+    let _laptop = Tone::new("Laptop", 550, &[1, -1]).plays();
+    let (_microphone, mut heard) = Microphone::open(None);
+    opens(&mut heard, "The Laptop");
+    hears(&mut heard, 550);
+}
+
 /// A loudspeaker is none, although it says what it plays to whoever asks.
 #[test]
 fn without_a_microphone_it_says_that_there_is_none() {
@@ -271,7 +285,7 @@ fn it_does_not_wait_for_ever() {
     if folder().is_none() {
         return;
     }
-    let desk = Tone::new("Desk", 440, 1);
+    let desk = Tone::new("Desk", 440, &[1]);
     // Nobody links it to the microphone.
     let pipewire = pipewire();
     let plays = desk.plays();
@@ -313,7 +327,7 @@ fn it_tells_who_else_hears_a_microphone_and_nobody_else() {
         return;
     }
     let sound = sound();
-    let _desk = Tone::new("Desk", 440, 1).plays();
+    let _desk = Tone::new("Desk", 440, &[1]).plays();
     loudspeaker();
     let (_others, mut them) = Others::watch();
     assert_eq!(next(&mut them), []);
