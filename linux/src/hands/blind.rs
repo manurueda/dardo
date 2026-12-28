@@ -1,12 +1,26 @@
 //! The hands on Wayland. Nobody tells there which window is in front, nor what
 //! the user does: only the shortcut stops Dardo.
+//!
+//! While the user holds the keys for the voice, the hands wait. Super is one
+//! of them, and what is typed meanwhile would become a shortcut with it:
+//! Mutter has one state of the modifiers for all keyboards, the one of
+//! RemoteDesktop too (`seat_impl->xkb` in
+//! src/backends/native/meta-seat-impl.c), and so has KWin (`m_xkb` in
+//! src/keyboard_input.cpp). The desktop tells of these keys once both are
+//! down, and of Super alone nobody tells: what goes out between the two goes
+//! out with it.
+
+use std::time::Duration;
 
 use dardo_console::backend::Input;
 use dardo_console::plan::{Held, PlannedEvent};
 use dardo_console::privacy::TargetBinding;
 use dardo_protocol::{Mode, NotDone};
 
-use super::{BETWEEN_CHARACTERS, STEP, TAKES_THE_DROP, holds_a_button, is_for_the_window, on_the_way};
+use super::{
+    ANOTHER_WINDOW, BETWEEN_CHARACTERS, LOOKS, RELEASE, STEP, TAKES_THE_DROP, WAITS, holds_a_button, is_for_the_window,
+    is_typed, names_no_place, on_the_way,
+};
 use crate::input::{ElementsOnly, Op, ops};
 use crate::keysyms::{FOR_THE_DESKTOP, keysym};
 use crate::monitor::Touched;
@@ -33,8 +47,11 @@ pub struct BlindHands<R: Remote> {
     /// was in the terminal that Dardo runs in. Until then that is in front.
     led_out: bool,
     in_the_terminal: InTheTerminal,
-    /// The user pressed the shortcut.
+    /// The user pressed the shortcut that stops, or holds the one for the
+    /// voice.
     stopped: Touched,
+    /// How long this line has waited for them.
+    waited: Duration,
 }
 
 impl<R: Remote> BlindHands<R> {
@@ -46,17 +63,29 @@ impl<R: Remote> BlindHands<R> {
             led_out: false,
             in_the_terminal,
             stopped,
+            waited: Duration::ZERO,
         }
     }
 
     fn line(&mut self, events: &[PlannedEvent]) -> Result<(), String> {
         // What nobody can do is refused before any of it goes out.
         ops(events)?;
-        if is_for_the_window(events, &self.held) && (self.in_the_terminal)().unwrap_or(!self.led_out) {
+        if is_for_the_window(events, &self.held) && self.may_be_in_the_terminal() {
             return Err(NotDone::OffTargetWindow.saying(NOBODY_TELLS));
         }
+        self.waited = Duration::ZERO;
+        if self.may_go_on()?
+            && names_no_place(events)
+            && let Some((x, y)) = self.at
+        {
+            // Nobody tells whether the user has moved it meanwhile.
+            self.remote.send(&Op::Motion { x, y })?;
+        }
         for event in events {
-            self.may_go_on()?;
+            self.nobody_stopped_it()?;
+            if is_typed(event) && !self.held.keys().is_empty() {
+                self.stopped.note_own_shortcut();
+            }
             match (event, self.at) {
                 (PlannedEvent::MouseMove { x, y }, Some(from)) if holds_a_button(&self.held) => {
                     for (x, y) in on_the_way(from, (*x, *y)) {
@@ -65,6 +94,10 @@ impl<R: Remote> BlindHands<R> {
                         self.rest(STEP)?;
                     }
                     self.rest(TAKES_THE_DROP)?;
+                    while self.may_go_on()? {
+                        self.remote.send(&Op::Motion { x: *x, y: *y })?;
+                        self.rest(TAKES_THE_DROP)?;
+                    }
                 }
                 (PlannedEvent::Unicode { .. }, _) => {
                     for stroke in ops(std::slice::from_ref(event))?.chunks(2) {
@@ -89,8 +122,35 @@ impl<R: Remote> BlindHands<R> {
         Ok(())
     }
 
-    /// Asked before every letter and every step of a drag.
-    fn may_go_on(&self) -> Result<(), String> {
+    /// Asked before a line, every letter and every step of a drag. `true`: it
+    /// had to wait for the user.
+    fn may_go_on(&mut self) -> Result<bool, String> {
+        self.nobody_stopped_it()?;
+        if !self.stopped.talks() {
+            return Ok(false);
+        }
+        let before = self.may_be_in_the_terminal();
+        while self.stopped.talks() {
+            if self.waited >= WAITS {
+                return Err(NotDone::BadCommand.saying(RELEASE));
+            }
+            self.rest(LOOKS)?;
+            self.waited += LOOKS;
+            self.nobody_stopped_it()?;
+        }
+        // Of all other windows nobody tells anything.
+        match self.may_be_in_the_terminal() == before {
+            true => Ok(true),
+            false => Err(NotDone::OffTargetWindow.saying(ANOTHER_WINDOW)),
+        }
+    }
+
+    /// Where no app says it, it is so until the agent has left.
+    fn may_be_in_the_terminal(&mut self) -> bool {
+        (self.in_the_terminal)().unwrap_or(!self.led_out)
+    }
+
+    fn nobody_stopped_it(&self) -> Result<(), String> {
         match self.stopped.take() {
             true => Err(NotDone::Interrupted.saying("the user took over")),
             false => Ok(()),
@@ -102,7 +162,7 @@ impl<R: Remote> BlindHands<R> {
         held.any(|symbol| FOR_THE_DESKTOP.contains(&symbol))
     }
 
-    fn rest(&mut self, time: std::time::Duration) -> Result<(), String> {
+    fn rest(&mut self, time: Duration) -> Result<(), String> {
         self.remote.send(&Op::Sleep {
             ms: time.as_millis() as u64,
         })
@@ -154,6 +214,8 @@ impl<R: Remote> Input for BlindHands<R> {
 
 #[cfg(test)]
 mod tests {
+    use std::ops::Range;
+
     use dardo_console::plan::{Mapping, plan};
     use dardo_lines::testing::line;
 
@@ -166,6 +228,11 @@ mod tests {
         sent: Vec<Op>,
         lasts: usize,
         stops: Option<(usize, Touched)>,
+        /// When they hold the keys for the voice, and what went out meanwhile.
+        /// Time passes only while the hands rest.
+        talks: Option<(Range<Duration>, Touched)>,
+        meanwhile: Vec<Op>,
+        clock: Duration,
     }
 
     impl Remote for &mut Portal {
@@ -175,10 +242,31 @@ mod tests {
                 return Err("portal: gone".into());
             }
             self.sent.push(op.clone());
+            match op {
+                Op::Sleep { ms } => self.clock += Duration::from_millis(*ms),
+                op if self.holds_the_keys() => self.meanwhile.push(op.clone()),
+                _ => {}
+            }
+            if let Some((_, hands)) = &self.talks {
+                hands.note_talk_keys(self.holds_the_keys());
+            }
             if let Some((_, stopped)) = self.stops.take_if(|(after, _)| self.sent.len() == *after) {
                 shortcut_activated(STOP_SHORTCUT_ID, &stopped);
             }
             Ok(())
+        }
+    }
+
+    impl Portal {
+        fn holds_the_keys(&self) -> bool {
+            let when = self.talks.as_ref().map(|(when, _)| when);
+            when.is_some_and(|when| when.contains(&self.clock))
+        }
+
+        /// Without the time that passed between them.
+        fn done(&self) -> Vec<&Op> {
+            let sent = self.sent.iter();
+            sent.filter(|op| !matches!(op, Op::Sleep { .. })).collect()
         }
     }
 
@@ -187,7 +275,18 @@ mod tests {
             sent: vec![],
             lasts: usize::MAX,
             stops: None,
+            talks: None,
+            meanwhile: vec![],
+            clock: Duration::ZERO,
         }
+    }
+
+    /// The user holds the keys for the voice then.
+    fn talks(portal: &mut Portal, when: Range<Duration>) -> Touched {
+        let hands = Touched::default();
+        hands.note_talk_keys(when.contains(&portal.clock));
+        portal.talks = Some((when, hands.clone()));
+        hands
     }
 
     /// No app says who has the keys.
@@ -263,6 +362,108 @@ mod tests {
             assert_eq!(post(&mut hands, line), took_over, "{line}");
             assert_eq!((hands.held(), hands.remote.sent.len()), (vec![], sent), "{line}");
             assert_eq!(post(&mut hands, line), Ok(()), "it is over: {line}");
+        }
+    }
+
+    const SECOND: Duration = Duration::from_secs(1);
+    const TEXT: &str = "type \"train\"";
+    const DRAG: &str = "drag 10 10 90 10";
+
+    #[test]
+    fn a_line_waits_while_the_user_holds_the_keys_for_the_voice() {
+        // Before it begins, in the middle, and when all that is left is to let
+        // go.
+        for (line, from) in [
+            (TEXT, Duration::ZERO),
+            (TEXT, BETWEEN_CHARACTERS * 2),
+            (DRAG, STEP * 2),
+            (DRAG, STEP * 8 + TAKES_THE_DROP / 2),
+        ] {
+            let mut usual = portal();
+            let mut hands = BlindHands::new(&mut usual, Touched::default(), Box::new(|| Some(false)));
+            assert_eq!(post(&mut hands, line), Ok(()));
+            let mut portal = portal();
+            let held = talks(&mut portal, from..SECOND * 5);
+            let mut hands = BlindHands::new(&mut portal, held, Box::new(|| Some(false)));
+            assert_eq!(post(&mut hands, line), Ok(()));
+            assert_eq!(portal.meanwhile, [], "{line} {from:?}");
+            assert!((SECOND * 5..SECOND * 6).contains(&portal.clock), "{:?}", portal.clock);
+            let mut done = portal.done();
+            // Where it was to go, as nobody tells whether the pointer is still
+            // there.
+            done.dedup();
+            assert_eq!(done, usual.done(), "{line} {from:?}");
+        }
+    }
+
+    #[test]
+    fn a_wait_has_an_end_and_so_has_the_line_that_was_for_another_window() {
+        let mut long = portal();
+        let held = talks(&mut long, BETWEEN_CHARACTERS * 2..SECOND * 60);
+        let mut hands = BlindHands::new(&mut long, held.clone(), Box::new(|| Some(false)));
+        assert_eq!(post(&mut hands, TEXT), Err(NotDone::BadCommand.saying(RELEASE)));
+        assert!(hands.remote.clock < WAITS + SECOND);
+        // The shortcut that stops ends it at once.
+        hands.remote.stops = Some((hands.remote.sent.len() + 3, held));
+        let before = hands.remote.clock;
+        assert_eq!(
+            post(&mut hands, TEXT),
+            Err(NotDone::Interrupted.saying("the user took over"))
+        );
+        assert_eq!(hands.remote.clock, before + LOOKS * 3);
+
+        // The terminal that Dardo runs in came to the front, and its app tells
+        // that. The one before it may have told nothing.
+        for before in [Some(false), None] {
+            let mut portal = portal();
+            let held = talks(&mut portal, BETWEEN_CHARACTERS * 2..SECOND);
+            let mut asked = 0;
+            let in_the_terminal = move || {
+                asked += 1;
+                if asked > 2 { Some(true) } else { before }
+            };
+            let mut hands = BlindHands::new(&mut portal, held, Box::new(in_the_terminal));
+            hands.led_out = true;
+            assert_eq!(
+                post(&mut hands, TEXT),
+                Err(NotDone::OffTargetWindow.saying(ANOTHER_WINDOW)),
+                "{before:?}"
+            );
+            assert_eq!(keys(&portal).len(), 4, "two letters, down and up");
+        }
+    }
+
+    #[test]
+    fn a_button_goes_down_where_the_agent_had_put_the_pointer() {
+        let mut portal = portal();
+        let held = talks(&mut portal, Duration::ZERO..SECOND);
+        let mut hands = blind(&mut portal);
+        assert_eq!(post(&mut hands, "move 10 10"), Ok(()));
+        hands.stopped = held;
+        assert_eq!(post(&mut hands, "hold mouse"), Ok(()));
+        let down = Op::Button {
+            button: dardo_console::plan::Button::Left,
+            press: true,
+        };
+        let there = Op::Motion { x: 10.5, y: 10.5 };
+        assert_eq!(portal.done(), [&there, &there, &down]);
+    }
+
+    /// Else the agent could switch on a microphone that the user has muted.
+    #[test]
+    fn a_shortcut_that_the_agent_presses_is_noted_as_its_own() {
+        for (lines, is_one) in [
+            (&["press cmd+return"][..], true),
+            (&["hold cmd", "press return"], true),
+            (&["press return", TEXT, "click 10 10"], false),
+        ] {
+            let mut portal = portal();
+            let touched = Touched::default();
+            let mut hands = BlindHands::new(&mut portal, touched.clone(), Box::new(|| Some(false)));
+            for line in lines {
+                assert_eq!(post(&mut hands, line), Ok(()));
+            }
+            assert_eq!(touched.may_be_own(), is_one, "{lines:?}");
         }
     }
 

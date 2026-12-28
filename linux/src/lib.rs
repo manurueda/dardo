@@ -77,7 +77,7 @@ pub const LINUX: System = System {
                           about these keys, and you can choose others there. If they do nothing, press Ctrl+C in this \
                           window, close it, or end the sharing of your screen: each of these ends Dardo. Esc does not \
                           stop it: on Wayland no program sees what you press.",
-            ..Words::USUAL
+            how_to_mute: "Press Super+Enter to mute it, and again to go on.",
         },
         _ => Words::USUAL,
     },
@@ -96,6 +96,15 @@ mod tests {
     use dardo_console::testing::env;
 
     use super::*;
+
+    /// On Wayland no program sees Control.
+    #[test]
+    fn it_says_which_keys_are_for_the_voice() {
+        let words = |name| (LINUX.words)(&env(Path::new("/home"), &[(name, "0")])).how_to_mute;
+        assert!(words("DISPLAY").starts_with("Press Control twice "));
+        assert!(words("WAYLAND_DISPLAY").starts_with("Press Super+Enter "));
+        assert_eq!(monitor::TALK_SHORTCUT_TRIGGER, "LOGO+Return");
+    }
 
     /// Whoever reads that Esc stops it relies on it.
     #[test]

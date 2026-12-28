@@ -4,7 +4,8 @@
 # stacked over it). First without a window manager and then with one, which
 # puts frames around the windows and decides who gets the keys. Runs on Linux
 # only. Nothing on a real screen is captured or touched: each run starts its
-# own display. What needs none comes at the end: the microphone, in voice.sh.
+# own display. What needs none comes at the end: tests/portal.rs on a bus of its
+# own, and the microphone in voice.sh.
 #
 # Ubuntu packages:
 #   sudo apt-get install -y xvfb openbox x11-xkb-utils at-spi2-core dbus dbus-x11 libgtk-3-0t64
@@ -23,12 +24,15 @@ CARGO=(--locked --manifest-path "$ROOT/Cargo.toml" -p dardo-linux --no-default-f
 # Build all of it once, and re-run inside a private D-Bus session so nothing
 # reaches the user's bus.
 if [ -z "${DARDO_E2E_MANAGER:-}" ]; then
-  cargo build "${CARGO[@]}" --test xvfb_e2e --example gtk_fixture
+  cargo build "${CARGO[@]}" --test xvfb_e2e --test portal --example gtk_fixture
   result=0
   for manager in none openbox; do
     printf '\nWindow manager: %s\n' "$manager"
     DARDO_E2E_MANAGER=$manager dbus-run-session -- "$0" "$@" || result=1
   done
+  printf '\nThe shortcuts of Wayland\n'
+  DARDO_LINUX_E2E=1 dbus-run-session -- cargo test "${CARGO[@]}" --test portal -- \
+    --nocapture --test-threads 1 || result=1
   printf '\nThe microphone\n'
   if pkg-config --exists libpipewire-0.3; then
     "$ROOT/linux/scripts/voice.sh" || result=1

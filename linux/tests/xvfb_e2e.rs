@@ -26,6 +26,7 @@ use dardo_linux::ax::AtspiAx;
 use dardo_linux::desktop::whole_screen;
 use dardo_linux::display::DisplayServer;
 use dardo_linux::hands::{Hands, Locks, Server};
+use dardo_linux::keysyms;
 use dardo_linux::monitor::{Monitor, Touched};
 use dardo_linux::proc::ProcProbe;
 use dardo_linux::x11::{Seat, X11, X11Capture, start_monitor};
@@ -358,6 +359,66 @@ fn what_the_agent_types_is_not_taken_for_the_user() {
         });
         assert!(seen.iter().all(|event| event.tag == tag), "{drives}: {seen:?}");
     }
+}
+
+/// It is for the voice, on the left and on the right, and stops nothing.
+#[test]
+fn control_is_told_by_itself() {
+    if !enabled() {
+        return;
+    }
+    let touched = Touched::default();
+    let mut monitor = Monitor::start(|sender| start_monitor(sender, touched.clone(), false)).unwrap();
+    thread::sleep(Duration::from_millis(200));
+    let mut hands = Hands::new(seat()).unwrap();
+    post(&mut hands, "press control\npress rightcontrol", None).unwrap();
+    let mut seen = vec![];
+    wait_for("Control twice", || {
+        seen.extend(monitor.drain().unwrap().into_iter().map(|event| event.kind));
+        seen.len() >= 4
+    });
+    let press = [true, false].map(|down| UserEventKind::Control { down });
+    assert_eq!(seen, [press, press].concat());
+    assert!(!touched.take());
+    post(&mut hands, "press control+a", None).unwrap();
+    wait_for("another key", || touched.take());
+}
+
+/// As the user does to mute Dardo. With it, a letter would be a shortcut.
+#[test]
+fn a_text_waits_while_somebody_else_holds_control() {
+    if !enabled() {
+        return;
+    }
+    let mut hands = Hands::new(seat()).unwrap();
+    post(
+        &mut hands,
+        &format!("click {}\npress control+a", place(APP, "Name")),
+        None,
+    )
+    .unwrap();
+    // It takes two seconds.
+    let text = "Wait for me. ".repeat(20);
+    let mut user = seat();
+    let control = user.keyboard().unwrap().strokes(keysyms::CONTROL[1])[0].key;
+    let somebody = thread::spawn(move || {
+        user.rest(Duration::from_millis(700)).unwrap();
+        user.key(control, true).unwrap();
+        let written = [500, 1_500].map(|ms| {
+            user.rest(Duration::from_millis(ms)).unwrap();
+            name_in(APP).chars().count()
+        });
+        user.key(control, false).unwrap();
+        user.rest(Duration::ZERO).unwrap();
+        written
+    });
+    assert_eq!(post(&mut hands, &format!("type \"{text}\""), None), Ok(()));
+    let [soon, later] = somebody.join().unwrap();
+    assert!(
+        0 < soon && soon == later && later < text.chars().count(),
+        "{soon} {later}"
+    );
+    wait_for("the rest of it", || name_in(APP) == text);
 }
 
 fn use_layouts(names: &str) {
