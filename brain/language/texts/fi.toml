@@ -1083,8 +1083,8 @@ could_not_check = "Aika loppui, enkä voinut tarkistaa sitä: {what}"
 not_there = "Ei näy näytöllä: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Odotti lupaasi: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "Odottaa: Claude-kiintiösi on käytetty"
+# en: Waiting: your {who} plan is used up
+used_up = "Odottaa: {who}-kiintiösi on käytetty"
 # en: Stopped: {what}
 stopped = "Pysäytetty: {what}"
 # en: See it

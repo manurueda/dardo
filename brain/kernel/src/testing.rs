@@ -78,7 +78,7 @@ pub struct ScriptedModel {
     pub readied: Cell<usize>,
     /// It still starts, and is not ready before.
     pub starts: Cell<Option<Instant>>,
-    /// The plan that it runs on, which has no more when it does not answer.
+    /// The plan that it runs on, which has no more when it does not answer. An error can say that it is somebody else's.
     pub plan: RefCell<Option<LimitsNow>>,
 }
 
@@ -114,7 +114,10 @@ impl ScriptedModel {
         self.sent.borrow_mut().push(Sent { messages, images });
         let reply = self.replies.borrow_mut().pop_front().unwrap_or_default();
         if let Some(plan) = &*self.plan.borrow() {
-            plan.answers(reply.error.is_none());
+            match &reply.error {
+                Some(e) if e.trouble.is_some() => plan.another(&Err::<(), _>(e.clone())),
+                error => plan.answers(error.is_none()),
+            }
         }
         let (first, between, tokens) = (reply.before_first, reply.between, reply.tokens);
         timing.truncated.set(reply.truncated);

@@ -1066,8 +1066,8 @@ could_not_check = "Đã hết giờ mà tôi không kiểm tra được: {what}"
 not_there = "Không thấy trên màn hình: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Đã chờ bạn đồng ý: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "Đang chờ: gói Claude của bạn đã hết"
+# en: Waiting: your {who} plan is used up
+used_up = "Đang chờ: gói {who} của bạn đã hết"
 # en: Stopped: {what}
 stopped = "Đã dừng: {what}"
 # en: See it

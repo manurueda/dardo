@@ -98,7 +98,7 @@ impl Conversation for KeptChatGpt {
             timing.mark_headers();
             let mut is_empty = true;
             loop {
-                match thread.next(codex.asked(), timing).await? {
+                match codex.next(thread, timing).await? {
                     Said::Text(text) => {
                         is_empty &= text.trim().is_empty();
                         timing.mark_token();
@@ -124,6 +124,7 @@ impl Conversation for KeptChatGpt {
 mod tests {
     use std::cell::RefCell;
 
+    use dardo_kernel::UsedUp;
     use dardo_providers::Trouble;
     use futures_util::future::join;
     use futures_util::{FutureExt, StreamExt, TryStreamExt};
@@ -297,20 +298,24 @@ mod tests {
             r#"limits='{{"result":{{"rateLimits":{{"primary":{full}}}}}}}'"#
         ));
         let mut kept = kept(&stub, 9);
+        let limits = kept.codex.limits.clone();
         kept.ready().await.unwrap();
         let e = ask(&mut kept, "go").await.unwrap_err();
         assert_eq!(e.to_string(), "Codex turn failed: You have hit your usage limit.");
         let Some(Trouble::NoMore {
             of: "ChatGPT",
-            wait: Some(wait),
+            wait: wait @ Some(seconds),
         }) = e.trouble
         else {
             panic!("{e:?}");
         };
-        assert!((7100..=7200).contains(&wait), "{wait}");
+        assert!((7100..=7200).contains(&seconds), "{seconds}");
+        let chatgpt = UsedUp::Other { of: "ChatGPT", wait };
+        assert_eq!(limits.last_question().used_up, Some(chatgpt));
         // It is asked anew then.
         assert_eq!(kept.ready().await, Ok(true));
         assert_eq!(ask(&mut kept, "go").await.unwrap(), "thr_2");
+        assert_eq!(limits.last_question().used_up, None);
     }
 
     #[tokio::test(flavor = "local")]

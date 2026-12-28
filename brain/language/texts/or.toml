@@ -1084,8 +1084,8 @@ could_not_check = "ସମୟ ସରିଗଲା, କିନ୍ତୁ ଏହା �
 not_there = "ଏହା ସ୍କ୍ରିନ୍‌ରେ ଦେଖାଯାଉନାହିଁ: {what}"
 # en: It waited for your yes: {what}
 no_yes = "ଏହା ଆପଣଙ୍କ ସମ୍ମତିକୁ ଅପେକ୍ଷା କରୁଥିଲା: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "ଅପେକ୍ଷାରେ: ଆପଣଙ୍କ Claude ପ୍ଲାନ୍ ସରିଯାଇଛି"
+# en: Waiting: your {who} plan is used up
+used_up = "ଅପେକ୍ଷାରେ: ଆପଣଙ୍କ {who} ପ୍ଲାନ୍ ସରିଯାଇଛି"
 # en: Stopped: {what}
 stopped = "ଅଟକାଗଲା: {what}"
 # en: See it

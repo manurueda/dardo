@@ -1067,8 +1067,8 @@ could_not_check = "Waktu habis dan saya tidak bisa memeriksanya: {what}"
 not_there = "Tidak terlihat di layar: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Menunggu persetujuan Anda: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "Menunggu: paket Claude Anda habis"
+# en: Waiting: your {who} plan is used up
+used_up = "Menunggu: paket {who} Anda habis"
 # en: Stopped: {what}
 stopped = "Dihentikan: {what}"
 # en: See it

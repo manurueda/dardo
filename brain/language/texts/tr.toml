@@ -1083,8 +1083,8 @@ could_not_check = "Süre doldu ve kontrol edemedim: {what}"
 not_there = "Ekranda görünmüyor: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Onayınızı bekledi: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "Bekliyor: Claude kotanız bitti"
+# en: Waiting: your {who} plan is used up
+used_up = "Bekliyor: {who} kotanız bitti"
 # en: Stopped: {what}
 stopped = "Durduruldu: {what}"
 # en: See it

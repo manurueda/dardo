@@ -1084,8 +1084,8 @@ could_not_check = "ಸಮಯ ಮುಗಿದಿದೆ, ಅದನ್ನು ಪರ
 not_there = "ಇದು ಸ್ಕ್ರೀನ್ ಮೇಲೆ ಕಾಣುತ್ತಿಲ್ಲ: {what}"
 # en: It waited for your yes: {what}
 no_yes = "ಇದು ನಿಮ್ಮ ಒಪ್ಪಿಗೆಗಾಗಿ ಕಾಯುತ್ತಿತ್ತು: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "ಕಾಯುತ್ತಿದೆ: ನಿಮ್ಮ Claude ಪ್ಲಾನ್ ಮುಗಿದಿದೆ"
+# en: Waiting: your {who} plan is used up
+used_up = "ಕಾಯುತ್ತಿದೆ: ನಿಮ್ಮ {who} ಪ್ಲಾನ್ ಮುಗಿದಿದೆ"
 # en: Stopped: {what}
 stopped = "ನಿಲ್ಲಿಸಲಾಗಿದೆ: {what}"
 # en: See it

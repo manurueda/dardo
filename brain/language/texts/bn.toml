@@ -1083,8 +1083,8 @@ could_not_check = "সময় শেষ, কিন্তু আমি যা�
 not_there = "এটা স্ক্রিনে দেখা যাচ্ছে না: {what}"
 # en: It waited for your yes: {what}
 no_yes = "এটা আপনার সম্মতির অপেক্ষায় ছিল: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "অপেক্ষায়: আপনার Claude প্ল্যান ফুরিয়েছে"
+# en: Waiting: your {who} plan is used up
+used_up = "অপেক্ষায়: আপনার {who} প্ল্যান ফুরিয়েছে"
 # en: Stopped: {what}
 stopped = "থামানো হয়েছে: {what}"
 # en: See it

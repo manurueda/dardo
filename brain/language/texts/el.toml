@@ -1099,8 +1099,8 @@ could_not_check = "Ο χρόνος τελείωσε και δεν μπόρεσα
 not_there = "Δεν φαίνεται στην οθόνη: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Περίμενε το ναι σας: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "Αναμονή: εξαντλήθηκε το όριο Claude"
+# en: Waiting: your {who} plan is used up
+used_up = "Αναμονή: εξαντλήθηκε το όριο {who}"
 # en: Stopped: {what}
 stopped = "Διακόπηκε: {what}"
 # en: See it

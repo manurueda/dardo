@@ -1083,8 +1083,8 @@ could_not_check = "वेळ संपली आणि ते तपासता
 not_there = "हे स्क्रीनवर दिसत नाही: {what}"
 # en: It waited for your yes: {what}
 no_yes = "हे तुमच्या होकाराची वाट पाहत होते: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "वाट पाहत आहे: तुमचा Claude प्लॅन संपला"
+# en: Waiting: your {who} plan is used up
+used_up = "वाट पाहत आहे: तुमचा {who} प्लॅन संपला"
 # en: Stopped: {what}
 stopped = "थांबवले: {what}"
 # en: See it

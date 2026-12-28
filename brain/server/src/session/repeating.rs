@@ -15,7 +15,7 @@ use dardo_kernel::decider::{
     self, Answer, DecideError, NOT_SHOWN, NOTHING_TO_SEE, Observation, SHOWN, is_so, is_so_again,
 };
 use dardo_kernel::job::unless;
-use dardo_kernel::{Frame, LastQuestion, Limit, Limits, egress};
+use dardo_kernel::{Frame, LastQuestion, Limit, Limits, UsedUp, egress};
 use dardo_lines::repeating::{ALL, Change, Every, Repeating};
 use dardo_protocol::brain::{RepeatChange, RepeatFound, RepeatKind};
 use dardo_protocol::{Label, Origin, ev};
@@ -194,11 +194,13 @@ struct Turns<'a> {
     no_more: RefCell<Option<NoMore>>,
 }
 
-/// The plan that the models run on has no more.
+/// Whoever thinks or looks for them has no more for now.
 struct NoMore {
     /// Those that came to nothing for it, by their id. What needs no model is never in here.
     refused: HashMap<String, Refusal>,
-    /// When somebody was asked last how much of it is used.
+    /// Whose they have heard of.
+    told: Option<&'static str>,
+    /// When somebody was asked last how much of the plan is used.
     asked: f64,
     /// What is known of its limits. It is known only while somebody follows them.
     limits: Receiver<Option<Limits>>,
@@ -209,12 +211,17 @@ struct Refusal {
     /// So often in a row.
     times: u32,
     at: f64,
-    /// When the first of the limits begins anew that were full then. Another one may only look full: 99.1 percent are 100
-    /// for people.
+    used_up: UsedUp,
+    /// When there is more. Of the plan, when the first of the limits begins anew that were full then: another one may only
+    /// look full, since 99.1 percent are 100 for people.
     until: f64,
 }
 
 impl NoMore {
+    fn is_of_the_plan(&self) -> bool {
+        self.refused.values().any(|last| last.used_up == UsedUp::ThePlan)
+    }
+
     /// Whether this one would come to nothing once more. They see each job that fails, so none is tried before a limit begins
     /// anew, unless a model answers somebody: they may have taken another account, or pay for it. That may be a model with a
     /// week of its own, so each try then comes later than the one before. A look costs them nothing, and there may be a little
@@ -223,10 +230,11 @@ impl NoMore {
         let Some(last) = self.refused.get(&one.id) else {
             return false;
         };
-        // `None`: they have signed in with another account here.
-        let has_more = match self.limits.borrow().as_ref() {
-            Some(known) => known.at > last.at && !is_full(known),
-            None => true,
+        let has_more = match (last.used_up, self.limits.borrow().as_ref()) {
+            (UsedUp::Other { .. }, _) => now() >= last.until,
+            (UsedUp::ThePlan, Some(known)) => known.at > last.at && !is_full(known),
+            // They have signed in with another account here.
+            (UsedUp::ThePlan, None) => true,
         };
         let does = one.wish.kind == RepeatKind::Does;
         let rests = TRIES_AGAIN * if does { f64::from(last.times) } else { 1.0 };
@@ -359,9 +367,9 @@ impl Turns<'_> {
         !can_see || does && self.are_at_something() || (self.is_at_work)() || self.waits_for_the_plan(one)
     }
 
-    /// Whether it would come to nothing, since the plan has no more. Whoever has just asked for it wants to see that.
+    /// Whether it would come to nothing, since there is no more. Whoever has just asked for it wants to see that.
     fn waits_for_the_plan(&self, one: &Repeat) -> bool {
-        let somebody_answers = !self.place.config.limits.last_question().is_refused;
+        let somebody_answers = self.place.config.limits.last_question().used_up.is_none();
         let no_more = self.no_more.borrow();
         !one.at_once && no_more.as_ref().is_some_and(|known| known.holds(one, somebody_answers))
     }
@@ -370,36 +378,39 @@ impl Turns<'_> {
     /// nobody else would tell a job that waits. The question costs nothing.
     fn asks_the_plan(&self, at: f64) -> bool {
         let mut no_more = self.no_more.borrow_mut();
-        let due = no_more.as_mut().filter(|known| !is_within(TRIES_AGAIN, known.asked));
-        due.map(|known| known.asked = at).is_some()
+        let is_due = |known: &&mut NoMore| known.is_of_the_plan() && !is_within(TRIES_AGAIN, known.asked);
+        no_more.as_mut().filter(is_due).map(|known| known.asked = at).is_some()
     }
 
-    /// Whether this turn came to nothing since the plan has no more. `before`: the last question before it. Whoever says
-    /// "there is no such note" has answered, however much is used. And with no limit that begins anew, it would wait for
-    /// ever.
-    async fn is_refused(&self, before: LastQuestion, limits: &Receiver<Option<Limits>>) -> bool {
+    /// What there was no more of, when this turn came to nothing for that, and when there is more. `before`: the last
+    /// question before it. Whoever says "there is no such note" has answered, however much is used. And when nobody knows
+    /// until when, it would wait for ever.
+    async fn refused(&self, before: LastQuestion, limits: &Receiver<Option<Limits>>) -> Option<(UsedUp, f64)> {
         let last = self.place.config.limits.last_question();
-        if last == before || !last.is_refused {
-            return false;
-        }
-        if begins_anew(limits).is_none() {
-            self.place.services.ask_limits().await;
-        }
-        begins_anew(limits).is_some()
+        let used_up = last.used_up.filter(|_| last != before)?;
+        let until = match used_up {
+            UsedUp::Other { wait, .. } => now() + wait? as f64,
+            UsedUp::ThePlan => {
+                if begins_anew(limits).is_none() {
+                    self.place.services.ask_limits().await;
+                }
+                begins_anew(limits)?
+            }
+        };
+        Some((used_up, until))
     }
 
-    /// It goes on once the plan has more. They hear that once, and whenever they have asked for it.
-    fn waits_for_more(&self, one: &Repeat, limits: Receiver<Option<Limits>>) {
+    /// It goes on once there is more. They hear that once, and whenever they have asked for it.
+    fn waits_for_more(&self, one: &Repeat, used_up: UsedUp, until: f64, limits: Receiver<Option<Limits>>) {
         let mut no_more = self.no_more.borrow_mut();
         // They may have stopped all that waited.
         no_more.take_if(|known| {
             known.refused.retain(|id, _| self.repeats.read(|all| all.has(id)));
             known.refused.is_empty()
         });
-        let is_news = no_more.is_none() || one.at_once;
-        let until = begins_anew(&limits).unwrap_or_default();
         let known = no_more.get_or_insert_with(|| NoMore {
             refused: HashMap::new(),
+            told: None,
             asked: now(),
             limits,
         });
@@ -407,11 +418,16 @@ impl Turns<'_> {
         let last = Refusal {
             times,
             at: now(),
+            used_up,
             until,
         };
         known.refused.insert(one.id.clone(), last);
-        if is_news {
-            self.explains(one, self.place.texts().repeats.used_up);
+        let whose = Some(used_up.of());
+        // A service that answers so many times a minute does so again before they have read of it.
+        let is_short = used_up != UsedUp::ThePlan && is_within(TRIES_AGAIN, until);
+        if !is_short && (known.told != whose || one.at_once) {
+            known.told = whose;
+            self.explains(one, &self.place.texts().repeats.used_up(used_up.of()));
         }
     }
 
@@ -471,8 +487,12 @@ impl Turns<'_> {
             came = self.looks(one).await;
         }
         // They count on it: it goes on once there is more, and does not end for that.
-        if came == Turned::Nothing && self.is_refused(before, &limits).await {
-            self.waits_for_more(one, limits);
+        let refused = match came {
+            Turned::Nothing => self.refused(before, &limits).await,
+            _ => None,
+        };
+        if let Some((used_up, until)) = refused {
+            self.waits_for_more(one, used_up, until, limits);
             came = Turned::Stopped;
         } else if matches!(came, Turned::Done | Turned::IsSo) || plan.last_question() != before {
             self.waits_no_more(&one.id);

@@ -1,10 +1,14 @@
 //! How much is used of the plan that the model runs on. Whoever hears it says it
-//! here, and a session tells it to an app whose user wants to see it.
+//! here, and a session tells it to an app whose user wants to see it. Of the others
+//! it is only known when they have no more.
 
 use std::sync::Arc;
 
 use dardo_protocol::brain::Limits;
+use dardo_providers::Trouble;
 use tokio::sync::watch::{Receiver, Sender};
+
+use crate::model::ModelError;
 
 /// One for all who think in a brain, on whatever thread they are. It keeps nothing
 /// that nobody follows.
@@ -14,12 +18,31 @@ pub struct LimitsNow {
     last: Arc<Sender<LastQuestion>>,
 }
 
-/// What came of the last question to a model of the plan. Its number makes it another one, whatever came of that.
+/// What came of the last question to a model. Its number makes it another one, whatever came of that.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct LastQuestion {
     number: u64,
-    /// It had no answer, since the plan has no more.
-    pub is_refused: bool,
+    /// It had no answer, since this is.
+    pub used_up: Option<UsedUp>,
+}
+
+/// What there is no more of for now.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UsedUp {
+    /// Their plan of Claude, whose limits are said here.
+    ThePlan,
+    /// What somebody else gives them. `wait`: the seconds until there is more, if they said it.
+    Other { of: &'static str, wait: Option<u64> },
+}
+
+impl UsedUp {
+    /// Whose it is, for a sentence about it.
+    pub fn of(self) -> &'static str {
+        match self {
+            UsedUp::ThePlan => "Claude",
+            UsedUp::Other { of, .. } => of,
+        }
+    }
 }
 
 impl LimitsNow {
@@ -42,9 +65,25 @@ impl LimitsNow {
     /// A model of the plan has answered. `false`: it did not, since the plan has no more. How much is used does not say
     /// that: 99.1 percent are 100 for people, and whoever pays for more than the plan goes on after it.
     pub fn answers(&self, yes: bool) {
+        self.ends((!yes).then_some(UsedUp::ThePlan));
+    }
+
+    /// What came from a model of somebody else. What else went wrong there says nothing of this.
+    pub fn another<T>(&self, came: &Result<T, ModelError>) {
+        match came {
+            Ok(_) => self.ends(None),
+            Err(e) => {
+                if let Some(Trouble::NoMore { of, wait }) = e.trouble {
+                    self.ends(Some(UsedUp::Other { of, wait }));
+                }
+            }
+        }
+    }
+
+    fn ends(&self, used_up: Option<UsedUp>) {
         self.last.send_modify(|last| {
             last.number += 1;
-            last.is_refused = !yes;
+            last.used_up = used_up;
         });
     }
 
@@ -122,15 +161,34 @@ mod tests {
             limits.answers(yes);
             let last = other.last_question();
             assert!(last != before, "it is another question");
-            last.is_refused
+            last.used_up.is_some()
         };
-        assert!(!other.last_question().is_refused);
+        assert_eq!(other.last_question().used_up, None);
         assert_eq!(
             [false, false, true, true, false].map(asked),
             [true, true, false, false, true]
         );
         // They have signed in with another account.
         limits.forget();
-        assert!(!other.last_question().is_refused);
+        assert_eq!(other.last_question().used_up, None);
+    }
+
+    #[test]
+    fn whoever_has_no_more_is_named_with_when_there_is() {
+        let limits = LimitsNow::default();
+        let no_more = |wait| ModelError::other("HTTP 429").means(Trouble::NoMore { of: "Groq", wait });
+        let asked = |came: Result<&str, ModelError>| {
+            let before = limits.last_question();
+            limits.another(&came);
+            let last = limits.last_question();
+            (last != before).then_some(last.used_up)
+        };
+        for wait in [Some(7200), None] {
+            let groq = UsedUp::Other { of: "Groq", wait };
+            assert_eq!(asked(Err(no_more(wait))), Some(Some(groq)));
+            assert_eq!(groq.of(), "Groq");
+            assert_eq!(asked(Err(ModelError::network("nobody is there"))), None);
+        }
+        assert_eq!(asked(Ok("press tab\n")), Some(None));
     }
 }

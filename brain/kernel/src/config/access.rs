@@ -5,6 +5,7 @@ use std::fmt;
 use dardo_providers::{At, Provider, Where, find, split_spec};
 
 use super::{Config, ConfigError, KeyPlace, MissingKey};
+use crate::limits::LimitsNow;
 
 /// The key of any server of the user's that has none of its own.
 const COMMON_KEY: &str = "openai-compatible";
@@ -16,6 +17,8 @@ pub struct Access<'a> {
     pub key: Result<Option<&'a str>, MissingKey>,
     /// Where the user changes that.
     pub choose_in: Where,
+    /// Whoever asks there says here when they have no more.
+    pub limits: LimitsNow,
 }
 
 /// No key gets into a log this way.
@@ -34,6 +37,7 @@ impl Config {
                 address,
                 key: self.key_for(provider),
                 choose_in: self.choose_in,
+                limits: self.limits.clone(),
             });
         }
         let like = match provider.at {

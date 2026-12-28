@@ -1083,8 +1083,8 @@ could_not_check = "ਸਮਾਂ ਪੂਰਾ ਹੋ ਗਿਆ ਅਤੇ ਇਸ �
 not_there = "ਇਹ ਸਕ੍ਰੀਨ ’ਤੇ ਨਹੀਂ ਦਿਸਦਾ: {what}"
 # en: It waited for your yes: {what}
 no_yes = "ਇਹ ਤੁਹਾਡੀ ਹਾਂ ਦੀ ਉਡੀਕ ਵਿੱਚ ਸੀ: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "ਉਡੀਕ ਵਿੱਚ: ਤੁਹਾਡਾ Claude ਪਲਾਨ ਮੁੱਕ ਗਿਆ"
+# en: Waiting: your {who} plan is used up
+used_up = "ਉਡੀਕ ਵਿੱਚ: ਤੁਹਾਡਾ {who} ਪਲਾਨ ਮੁੱਕ ਗਿਆ"
 # en: Stopped: {what}
 stopped = "ਰੋਕ ਦਿੱਤਾ: {what}"
 # en: See it

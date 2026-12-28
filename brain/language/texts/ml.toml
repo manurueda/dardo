@@ -1083,8 +1083,8 @@ could_not_check = "സമയം കഴിഞ്ഞു, അത് പരിശോ
 not_there = "ഇത് സ്ക്രീനിൽ കാണുന്നില്ല: {what}"
 # en: It waited for your yes: {what}
 no_yes = "ഇത് നിങ്ങളുടെ സമ്മതത്തിനായി കാത്തിരുന്നു: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "കാത്തിരിക്കുന്നു: Claude പ്ലാൻ തീർന്നു"
+# en: Waiting: your {who} plan is used up
+used_up = "കാത്തിരിക്കുന്നു: {who} പ്ലാൻ തീർന്നു"
 # en: Stopped: {what}
 stopped = "നിർത്തി: {what}"
 # en: See it

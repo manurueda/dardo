@@ -443,6 +443,60 @@ async fn a_job_that_needs_no_model_does_not_wait_for_the_plan() {
     assert!(pressed > 55, "{pressed} times in an hour: {}", told(&world));
 }
 
+/// Whoever thinks is not Claude, and says in how many seconds there is more.
+fn groq_has_no_more(wait: Option<u64>) -> Reply {
+    Reply::from(ModelError::other("HTTP 429").means(Trouble::NoMore { of: "Groq", wait }))
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_job_waits_until_somebody_else_has_more() {
+    let model = ScriptedModel::new([groq_has_no_more(Some(7200)), "done \"It is new\"".into()]);
+    let world = World::new(json!({"capabilities": ["repeats"]}), model.clone());
+    on_the_plan(&world, &model);
+    world.services.record.keep(true);
+    wish(&world, "every 60 do \"Reload the page\"").unwrap();
+    pass(7100).await;
+    assert_eq!(world.orders().len(), 1);
+    let groq = "Waiting: your Groq plan is used up".to_owned();
+    assert_eq!(
+        (found(&world), told(&world)[0]["state"].take()),
+        (vec![groq], json!("held"))
+    );
+    assert_eq!(
+        world.services.asks_limits.get(),
+        0,
+        "nobody asks how much of Claude's is used"
+    );
+    pass(130).await;
+    assert_eq!(world.orders().len(), 2, "there is more now");
+    assert_eq!(told(&world).as_array().unwrap().len(), 1, "it goes on");
+}
+
+/// It answers so many times a minute, and does so again before they have read that it does not.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_limit_for_each_minute_is_nothing_to_tell_them_of() {
+    let no_more = |_| groq_has_no_more(Some(90));
+    let model = ScriptedModel::new((0..8).map(no_more).chain((0..60).map(|_| "done \"It is new\"".into())));
+    let world = World::new(json!({"capabilities": ["repeats"]}), model.clone());
+    on_the_plan(&world, &model);
+    world.services.record.keep(true);
+    wish(&world, "every 60 do \"Reload the page\"").unwrap();
+    pass(3600).await;
+    assert!(found(&world).is_empty(), "{:?}", found(&world));
+    assert!(world.orders().len() > 40, "{}", world.orders().len());
+}
+
+/// It does not say when: the same as with their plan of Claude.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_somebody_else_refuses_without_an_end_ends_as_all_that_fails() {
+    let model = ScriptedModel::new((0..9).map(|_| groq_has_no_more(None)));
+    let world = World::new(json!({"capabilities": ["repeats"]}), model.clone());
+    on_the_plan(&world, &model);
+    wish(&world, "every 60 do \"Reload the page\"").unwrap();
+    pass(3600).await;
+    assert_eq!(found(&world), ["Stopped, because it fails each time: Reload the page"]);
+}
+
 /// With no limit that is full nobody knows when there is more, as when the money that they put in is spent.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_is_refused_with_no_limit_that_begins_anew_ends_as_all_that_fails() {

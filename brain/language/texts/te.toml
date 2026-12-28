@@ -1083,8 +1083,8 @@ could_not_check = "సమయం అయిపోయింది, దాన్న�
 not_there = "ఇది స్క్రీన్‌పై కనిపించడం లేదు: {what}"
 # en: It waited for your yes: {what}
 no_yes = "ఇది మీ అనుమతి కోసం వేచి ఉంది: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "వేచి ఉంది: మీ Claude ప్లాన్ అయిపోయింది"
+# en: Waiting: your {who} plan is used up
+used_up = "వేచి ఉంది: మీ {who} ప్లాన్ అయిపోయింది"
 # en: Stopped: {what}
 stopped = "ఆపేశాను: {what}"
 # en: See it

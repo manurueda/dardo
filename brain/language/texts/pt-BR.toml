@@ -1100,8 +1100,8 @@ could_not_check = "O tempo acabou e não consegui verificar: {what}"
 not_there = "Não aparece na tela: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Esperava o seu sim: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "Em espera: seu plano do Claude acabou"
+# en: Waiting: your {who} plan is used up
+used_up = "Em espera: seu plano do {who} acabou"
 # en: Stopped: {what}
 stopped = "Parei: {what}"
 # en: See it

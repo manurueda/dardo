@@ -1068,8 +1068,8 @@ could_not_check = "時間到了，但我無法確認：{what}"
 not_there = "螢幕上看不到：{what}"
 # en: It waited for your yes: {what}
 no_yes = "一直在等你同意：{what}"
-# en: Waiting: your Claude plan is used up
-used_up = "等待中：你的 Claude 用量已用完"
+# en: Waiting: your {who} plan is used up
+used_up = "等待中：你的 {who} 用量已用完"
 # en: Stopped: {what}
 stopped = "已停止：{what}"
 # en: See it

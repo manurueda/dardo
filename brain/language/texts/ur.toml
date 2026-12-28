@@ -1086,8 +1086,8 @@ could_not_check = "وقت ختم ہو گیا اور اس کی جانچ نہ ہو
 not_there = "یہ اسکرین پر نظر نہیں آ رہا: {what}"
 # en: It waited for your yes: {what}
 no_yes = "یہ آپ کی ہاں کا منتظر تھا: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "انتظار میں: آپ کا Claude پلان ختم ہو گیا"
+# en: Waiting: your {who} plan is used up
+used_up = "انتظار میں: آپ کا {who} پلان ختم ہو گیا"
 # en: Stopped: {what}
 stopped = "روک دیا: {what}"
 # en: See it

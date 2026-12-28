@@ -1099,8 +1099,8 @@ could_not_check = "S’ha acabat el temps i no ho he pogut comprovar: {what}"
 not_there = "No es veu a la pantalla: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Esperava el teu sí: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "En espera: quota del Claude esgotada"
+# en: Waiting: your {who} plan is used up
+used_up = "En espera: quota de {who} esgotada"
 # en: Stopped: {what}
 stopped = "Ho deixo: {what}"
 # en: See it

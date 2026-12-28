@@ -1083,8 +1083,8 @@ could_not_check = "Letelt az idő, és nem tudtam ellenőrizni: {what}"
 not_there = "Nem látszik a képernyőn: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Az Ön igenjére várt: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "Várakozik: elfogyott a Claude-kerete"
+# en: Waiting: your {who} plan is used up
+used_up = "Várakozik: elfogyott a {who}-kerete"
 # en: Stopped: {what}
 stopped = "Leállítva: {what}"
 # en: See it

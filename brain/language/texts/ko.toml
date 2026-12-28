@@ -1066,8 +1066,8 @@ could_not_check = "시간이 다 됐지만 확인하지 못했어요: {what}"
 not_there = "화면에 보이지 않아요: {what}"
 # en: It waited for your yes: {what}
 no_yes = "확인을 기다리다 끝났어요: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "기다리는 중: Claude 요금제를 다 썼어요"
+# en: Waiting: your {who} plan is used up
+used_up = "기다리는 중: {who} 요금제를 다 썼어요"
 # en: Stopped: {what}
 stopped = "중단했어요: {what}"
 # en: See it

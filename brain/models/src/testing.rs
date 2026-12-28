@@ -21,7 +21,7 @@ pub fn env(vars: &[(&str, &str)]) -> Env {
     vars.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect()
 }
 
-fn settings(spec: &str, address: String, vars: &[(&str, &str)]) -> Config {
+pub fn settings(spec: &str, address: String, vars: &[(&str, &str)]) -> Config {
     let provider = find(&split_spec(spec).0).expect(spec);
     Config {
         env: env(vars),

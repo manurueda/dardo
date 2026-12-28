@@ -1101,8 +1101,8 @@ could_not_check = "הזמן נגמר ולא הצלחתי לבדוק: {what}"
 not_there = "לא רואים את זה על המסך: {what}"
 # en: It waited for your yes: {what}
 no_yes = "זה חיכה לאישור שלך: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "בהמתנה: מכסת Claude שלך נגמרה"
+# en: Waiting: your {who} plan is used up
+used_up = "בהמתנה: מכסת {who} שלך נגמרה"
 # en: Stopped: {what}
 stopped = "הופסק: {what}"
 # en: See it

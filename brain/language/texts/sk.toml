@@ -1098,8 +1098,8 @@ could_not_check = "Čas vypršal a nedalo sa to overiť: {what}"
 not_there = "Na obrazovke to nie je vidieť: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Čakalo to na váš súhlas: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "Čaká sa: limit Claude sa vám minul"
+# en: Waiting: your {who} plan is used up
+used_up = "Čaká sa: limit {who} sa vám minul"
 # en: Stopped: {what}
 stopped = "Zastavené: {what}"
 # en: See it

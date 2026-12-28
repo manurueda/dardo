@@ -1083,8 +1083,8 @@ could_not_check = "Tiden är ute och jag kunde inte kontrollera det: {what}"
 not_there = "Syns inte på skärmen: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Väntade på ditt ja: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "Väntar: din Claude-kvot är slut"
+# en: Waiting: your {who} plan is used up
+used_up = "Väntar: din {who}-kvot är slut"
 # en: Stopped: {what}
 stopped = "Stoppat: {what}"
 # en: See it

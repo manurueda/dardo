@@ -1098,8 +1098,8 @@ could_not_check = "Время вышло, а проверить это не уд
 not_there = "На экране этого не видно: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Ждало вашего согласия: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "Ожидание: лимит Claude исчерпан"
+# en: Waiting: your {who} plan is used up
+used_up = "Ожидание: лимит {who} исчерпан"
 # en: Stopped: {what}
 stopped = "Остановлено: {what}"
 # en: See it

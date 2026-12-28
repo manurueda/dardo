@@ -1066,8 +1066,8 @@ could_not_check = "時間になりましたが、確認できませんでした�
 not_there = "画面に見えません：{what}"
 # en: It waited for your yes: {what}
 no_yes = "あなたの「はい」を待っていました：{what}"
-# en: Waiting: your Claude plan is used up
-used_up = "待機中：Claudeの利用上限に達しました"
+# en: Waiting: your {who} plan is used up
+used_up = "待機中：{who}の利用上限に達しました"
 # en: Stopped: {what}
 stopped = "停止しました：{what}"
 # en: See it

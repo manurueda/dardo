@@ -19,7 +19,7 @@ use std::rc::Rc;
 
 use async_stream::try_stream;
 use dardo_kernel::config::Env;
-use dardo_kernel::{Config, Message, Model, ModelError, Turn};
+use dardo_kernel::{Config, LimitsNow, Message, Model, ModelError, StreamTiming, Turn};
 use dardo_providers::{SignIn, Where};
 use dardo_text::text::strip;
 use futures_util::future::LocalBoxFuture;
@@ -59,6 +59,7 @@ pub struct ChatGpt {
     /// Empty and private. Codex works here and not in a project of the user.
     folder: PathBuf,
     launch: OnceCell<Launch>,
+    limits: LimitsNow,
 }
 
 impl ChatGpt {
@@ -72,6 +73,7 @@ impl ChatGpt {
             codex: find(&config.env, &config.codex_bin),
             folder: config.data_dir.join("chatgpt-workdir"),
             launch: OnceCell::new(),
+            limits: config.limits.clone(),
         }
     }
 
@@ -110,6 +112,16 @@ impl ChatGpt {
             model => Asked::Model(model, self.choose_in),
         }
     }
+
+    /// What comes next in the turn of that thread.
+    async fn next(&self, thread: &mut Thread, timing: &StreamTiming) -> Result<Said, ModelError> {
+        let said = thread.next(self.asked(), timing).await;
+        // What Codex asks again is not over.
+        if !matches!(said, Ok(Said::Again(_))) {
+            self.limits.another(&said);
+        }
+        said
+    }
 }
 
 impl Model for ChatGpt {
@@ -131,7 +143,7 @@ impl Model for ChatGpt {
             turn.timing.mark_headers();
             let (mut chat, mut called) = (String::new(), false);
             loop {
-                match thread.next(self.asked(), turn.timing).await? {
+                match self.next(&mut thread, turn.timing).await? {
                     Said::Lines(lines) => {
                         for line in lines {
                             turn.timing.mark_token();
@@ -210,7 +222,6 @@ mod tests {
     use super::*;
     use crate::testing::{Stub, counted, frame, reply_to, stand_still, text_of, until};
     use dardo_kernel::Role::{System, User};
-    use dardo_kernel::StreamTiming;
     use dardo_providers::{At, Trouble, find as row};
     use futures_util::future::join;
     use futures_util::{FutureExt, StreamExt};

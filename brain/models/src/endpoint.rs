@@ -7,10 +7,10 @@ use dardo_http::{Http, HttpError, Problem, Request, bearer, error_text};
 use dardo_kernel::config::Access;
 use dardo_kernel::model::Cause;
 use dardo_kernel::redact::redact_provider_text;
-use dardo_kernel::{ModelError, StreamTiming};
+use dardo_kernel::{LimitsNow, ModelError, StreamTiming};
 use dardo_providers::{Provider, Trouble, Where};
 use dardo_text::text::prefix;
-use futures_util::{Stream, TryStreamExt};
+use futures_util::{Stream, StreamExt, TryStreamExt};
 use serde::Serialize;
 use serde_json::Value;
 
@@ -46,6 +46,7 @@ pub struct Endpoint {
     /// The service needs one, so it is not asked.
     no_key: Option<ModelError>,
     choose_in: Where,
+    limits: LimitsNow,
 }
 
 impl Endpoint {
@@ -71,6 +72,7 @@ impl Endpoint {
             has_key: key.is_some(),
             no_key,
             choose_in,
+            limits: access.limits,
         }
     }
 
@@ -188,7 +190,8 @@ impl Endpoint {
         &'a self,
         reply: impl Stream<Item = Result<T, ModelError>> + 'a,
     ) -> impl Stream<Item = Result<T, ModelError>> + 'a {
-        reply.map_err(move |e| self.explain(e))
+        let reply = reply.map_err(move |e| self.explain(e));
+        reply.inspect(move |came| self.limits.another(came))
     }
 
     fn explain(&self, e: ModelError) -> ModelError {
@@ -273,12 +276,13 @@ mod tests {
     use std::time::Duration;
 
     use dardo_http::testing::{Answer, StubServer};
+    use dardo_kernel::UsedUp;
     use dardo_providers::find;
     use futures_util::future::join;
     use serde_json::json;
 
     use super::*;
-    use crate::testing::{lines, made, reply_to, stand_still, unended, until};
+    use crate::testing::{lines, made, reply_to, settings, stand_still, text_of, unended, until};
 
     /// Of each protocol. Whoever asked goes on from what it wrote until then.
     #[tokio::test]
@@ -336,6 +340,35 @@ mod tests {
         }
     }
 
+    /// What goes on by itself waits for that, whoever thinks.
+    #[tokio::test]
+    async fn whoever_has_no_more_says_so_and_when_there_is() {
+        for (spec, key, of) in [
+            ("anthropic:m", "ANTHROPIC_API_KEY", "Anthropic"),
+            ("openai:m", "OPENAI_API_KEY", "OpenAI"),
+            ("ollama:m", "OLLAMA_API_KEY", "Ollama"),
+            ("groq:m", "GROQ_API_KEY", "Groq"),
+            ("gemini:m", "GEMINI_API_KEY", "Gemini"),
+        ] {
+            let no_more = Answer::status(429, "Rate limit reached").header("retry-after", "7200");
+            let server = StubServer::start([no_more]);
+            let config = settings(spec, server.url("/v1"), &[(key, "k")]);
+            let model = crate::make(spec, &config, &Http::new()).unwrap();
+            // The second time the connection breaks, and that says nothing of it.
+            for _ in 0..2 {
+                assert!(reply_to(&*model, "go", &[], &StreamTiming::start()).await.is_err());
+                let used_up = config.limits.last_question().used_up;
+                assert_eq!(used_up, Some(UsedUp::Other { of, wait: Some(7200) }));
+            }
+        }
+        let server = StubServer::start([Answer::words("wait 1")]);
+        let config = settings("vllm:m", server.url("/v1"), &[]);
+        config.limits.answers(false);
+        let model = crate::make("vllm:m", &config, &Http::new()).unwrap();
+        assert_eq!(text_of(&*model, &[]).await, "wait 1");
+        assert_eq!(config.limits.last_question().used_up, None);
+    }
+
     /// Their connection is fine, and they do not read that they have to look at it.
     #[tokio::test(start_paused = true)]
     async fn whoever_says_nothing_for_long_is_slow_and_has_broken_off_if_it_had_begun() {
@@ -377,6 +410,7 @@ mod tests {
                 address: address.or(provider.address()).unwrap().into(),
                 key: Ok(Some("k")),
                 choose_in: Where::Here,
+                limits: LimitsNow::default(),
             };
             Endpoint::new(&Http::new(), provider, "m", access, "/chat/completions")
         };
@@ -420,6 +454,7 @@ mod tests {
             address: provider.address().unwrap().into(),
             key: Ok(Some("k")),
             choose_in: Where::Here,
+            limits: LimitsNow::default(),
         };
         Endpoint::new(&Http::new(), provider, "m", access, "/chat/completions")
     }

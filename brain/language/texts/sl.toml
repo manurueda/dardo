@@ -1113,8 +1113,8 @@ could_not_check = "Čas je potekel in tega ni bilo mogoče preveriti: {what}"
 not_there = "Na zaslonu se ne vidi: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Čakalo je na vaš da: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "Čaka: paket Claude ste porabili"
+# en: Waiting: your {who} plan is used up
+used_up = "Čaka: paket {who} ste porabili"
 # en: Stopped: {what}
 stopped = "Ustavljeno: {what}"
 # en: See it

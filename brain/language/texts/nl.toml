@@ -1083,8 +1083,8 @@ could_not_check = "De tijd is om en ik kon het niet nagaan: {what}"
 not_there = "Niet te zien op het scherm: {what}"
 # en: It waited for your yes: {what}
 no_yes = "Het wachtte op je ja: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "Wacht: je Claude-tegoed is op"
+# en: Waiting: your {who} plan is used up
+used_up = "Wacht: je {who}-tegoed is op"
 # en: Stopped: {what}
 stopped = "Gestopt: {what}"
 # en: See it

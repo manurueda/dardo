@@ -1143,8 +1143,8 @@ could_not_check = "انتهى الوقت ولم أتمكن من التحقق: {w
 not_there = "لا يظهر ذلك على الشاشة: {what}"
 # en: It waited for your yes: {what}
 no_yes = "كان ينتظر موافقتك: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "في الانتظار: نفدت حصتك من Claude"
+# en: Waiting: your {who} plan is used up
+used_up = "في الانتظار: نفدت حصتك من {who}"
 # en: Stopped: {what}
 stopped = "توقّف ذلك: {what}"
 # en: See it

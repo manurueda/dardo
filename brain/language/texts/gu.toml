@@ -1083,8 +1083,8 @@ could_not_check = "સમય પૂરો થયો, પણ તે ચકાસ�
 not_there = "આ સ્ક્રીન પર દેખાતું નથી: {what}"
 # en: It waited for your yes: {what}
 no_yes = "આ તમારી હાની રાહ જોતું હતું: {what}"
-# en: Waiting: your Claude plan is used up
-used_up = "રાહ જુએ છે: તમારો Claude પ્લાન પૂરો થયો"
+# en: Waiting: your {who} plan is used up
+used_up = "રાહ જુએ છે: તમારો {who} પ્લાન પૂરો થયો"
 # en: Stopped: {what}
 stopped = "અટકાવ્યું: {what}"
 # en: See it
