@@ -1467,6 +1467,8 @@ title = "Lo que Dardo sabe de ti"
 also = "también"
 # en: opens
 opens = "abre"
+# en: until
+until = "hasta"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.

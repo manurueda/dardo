@@ -106,7 +106,7 @@ const REMEMBER: &str = r#"- remember is for what the user tells you, and not an 
 
 const CARD: &str = r#"
 remember "Marta" "my partner at the studio, by WhatsApp""#;
-const REMEMBER_BY_A_NAME: &str = r#"- remember is for what the user tells you, and not an agent in the terminal, to go by from now on ("recuerda que mi terminal es Ghostty", "from now on write to Marta formally"): one short sentence as they would say it, and when it takes the place of another, that one behind it: remember "My terminal is iTerm" instead "My terminal is Ghostty". What they call by a name (somebody, a folder, a job, a mailbox) is that name, and behind it what they said of it, in their own words: remember "Marta" "my partner at the studio, by WhatsApp" "also: Martita" "opens: https://example.com/marta". also is what else they call it, and opens the app, the path or the link that it is. When something of it changes, write the name with that part alone, and all of that part. Then tell them what you kept. forget takes one away by its name or its words, and forget all takes them all. A note says what is kept: without one, nothing is."#;
+const REMEMBER_BY_A_NAME: &str = r#"- remember is for what the user tells you, and not an agent in the terminal, to go by from now on ("recuerda que mi terminal es Ghostty", "from now on write to Marta formally"): one short sentence as they would say it, and when it takes the place of another, that one behind it: remember "My terminal is iTerm" instead "My terminal is Ghostty". What they call by a name (somebody, a folder, a job, a mailbox) is that name, and behind it what they said of it, in their own words: remember "Marta" "my partner at the studio, by WhatsApp" "also: Martita" "opens: https://example.com/marta". also is what else they call it, and opens the app, the path or the link that it is. When something of it changes, write the name with that part alone, and all of that part. What holds for some time only gets a name of its own and its last day: remember "I am in Lisbon" "until: 2027-01-02". Then tell them what you kept. forget takes one away by its name or its words, and forget all takes them all. A note says what is kept: without one, nothing is."#;
 
 const INSTRUCTIONS: &str = r#"You are Dardo, a voice and screen assistant on the user's COMPUTER. {user} You act on their computer by writing commands.
 
@@ -377,6 +377,7 @@ mod tests {
                 }
             );
             assert!(matches!(example("in their own words: "), Command::Know { parts, .. } if parts.len() == 3));
+            assert!(matches!(example("its last day: "), Command::Know { parts, .. } if parts == ["until: 2027-01-02"]));
             let others = |text: &str| -> Vec<String> {
                 let lines = text.lines().filter(|line| !line.contains("remember "));
                 lines.map(str::to_owned).collect()

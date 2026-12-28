@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use dardo_data::{Notes, Record};
+use dardo_data::{Notes, Record, today};
 use dardo_kernel::config::Book;
 use dardo_kernel::job::off_thread;
 use dardo_kernel::private::{self, reason};
@@ -106,7 +106,7 @@ impl App {
         // What they told it until now goes in there, and only then away from where it was.
         let before = self.memory.kept();
         if is_new && !before.is_empty() {
-            let moved = knows.take_in(before, texts);
+            let moved = knows.take_in(before, today(), texts);
             if moved.is_ok() {
                 self.memory.hand_over();
                 self.write_memory();
@@ -134,7 +134,7 @@ impl App {
             all.extend(theirs.iter().filter(|one| !self.memory.kept().contains(one)).cloned());
             self.memory.keep(all);
             let kept = self.memory.save(&memory_file(&self.ports.places));
-            done = kept.and_then(|()| knows.give_back(theirs, self.shown()));
+            done = kept.and_then(|()| knows.give_back(theirs, today(), self.shown()));
         }
         self.saved(self.shown().notices.memory_not_saved, done);
     }
@@ -251,7 +251,7 @@ impl App {
         if all == given {
             return;
         }
-        let done = knows.learn(&given, &all, texts);
+        let done = knows.learn(&given, &all, today(), texts);
         self.saved(texts.notices.memory_not_saved, done);
         let count = |book: &Book| book.sentences.len() + book.cards.len();
         if count(&all) > count(&given) {

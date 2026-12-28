@@ -340,6 +340,9 @@ want something (`look_in_their_file`):
 - They write in it as they like, and nothing of theirs is lost. Dardo writes it in one
   form.
 - What a brain learned goes in beside what they wrote in the same minute, part by part.
+- `until: 2027-01-02` is the last day on which a card holds (`ends.rs`). From the next one on
+  no model is told of it. In the file it stays for 30 days more, and nothing else ever goes
+  from there by itself.
 - What cannot be read is never written over.
 - No model is told of a secret that they wrote there themselves, nor of the cards that
   come after 4,000 letters of them. Both stay in the file.

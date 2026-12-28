@@ -526,6 +526,25 @@ async fn another_program_hears_of_no_card() {
     assert!((0..2).all(|turn| !model.prompt(turn).contains("the books")));
 }
 
+/// The model writes the day, and hears which one it is.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_holds_for_some_time_only_has_an_end() {
+    let world = world_with_cards("");
+    let lines = [
+        "remember \"I am in Lisbon\" \"until: 2026-01-02\"",
+        "remember \"I am in Lisbon\" \"until: 2999-12-31\"\nDONE Noted.",
+        "DONE",
+    ];
+    let model = does(&world, typed("Remember that until Friday I am in Lisbon"), &lines).await;
+    let today = dardo_data::today();
+    let refused = model.prompt(1);
+    assert!(
+        refused.contains(&format!("the last one on which it holds as {today}. Today is ")),
+        "{refused}"
+    );
+    assert_eq!(known(&world), ["I am in Lisbon (until 2999-12-31)"]);
+}
+
 /// They hear why, and that the end of a number is enough.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_secret_goes_on_no_card() {

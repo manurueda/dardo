@@ -1,8 +1,10 @@
 //! What they call by a name comes in, or changes. What is answered here is for the model.
 
 use dardo_kernel::config::{Book, Card, MOST_OF_CARDS};
+use dardo_language::Date;
 use dardo_text::text::{len, on_one_line, squash};
 
+use crate::ends::named;
 use crate::name::{is_called, key, the_card};
 use crate::page::{Part, names_in, part_of, without_a_sign};
 
@@ -20,11 +22,13 @@ pub struct New {
     pub name: String,
     pub also: Option<Vec<String>>,
     pub opens: Option<String>,
+    /// As the model wrote it: it may be no day.
+    pub until: Option<String>,
     pub text: Option<String>,
 }
 
 impl New {
-    /// `parts`: "also: …" and "opens: …" are those, and all others together are the text.
+    /// `parts`: "also: …", "opens: …" and "until: …" are those, and all others together are the text.
     pub fn read(name: &str, parts: &[String]) -> Result<New, String> {
         if part_of(name).is_some() {
             return Err("the name comes first, and then what you know of it".into());
@@ -33,6 +37,7 @@ impl New {
             name: a_name(name)?,
             also: None,
             opens: None,
+            until: None,
             text: None,
         };
         let mut text = vec![];
@@ -46,6 +51,7 @@ impl New {
                     new.also.get_or_insert_default().extend(names);
                 }
                 Some((Part::Opens, what)) => new.opens = Some(what.into()),
+                Some((Part::Until, last)) => new.until = Some(last.into()),
                 None if line.is_empty() => {}
                 None => text.push(line),
             }
@@ -69,7 +75,15 @@ impl New {
     }
 
     /// In the place of what was there of it, or as a new one. The error is for the model.
-    pub fn on(self, book: &Book) -> Result<Change, String> {
+    pub fn on(self, book: &Book, today: Date) -> Result<Change, String> {
+        let last = self.until.as_deref().filter(|last| !last.is_empty());
+        if let Some(last) = last.filter(|last| !last.parse().is_ok_and(|last: Date| last >= today)) {
+            return Err(format!(
+                "\"until: {last}\" is no day that is still to come: write the last one on which it holds as {today}. Today \
+                 is {}",
+                named(today)
+            ));
+        }
         let at = the_card(&book.cards, &self.name)?.unwrap_or(book.cards.len());
         let before = book.cards.get(at).cloned();
         let none = Card {
@@ -92,6 +106,7 @@ impl New {
                 .opens
                 .or_else(|| there.opens.clone())
                 .filter(|what| !what.is_empty()),
+            until: self.until.map_or(there.until, |last| last.parse().ok()),
             text: self.text.unwrap_or_else(|| there.text.clone()),
         }
     }
@@ -140,13 +155,18 @@ pub struct Change {
 impl Change {
     pub fn done_to(self, book: &mut Book) -> String {
         let gone = self.before.as_ref().map(|before| what_goes(before, &self.after));
+        // They hear until when, and so whether that is the day which they meant.
+        let kept = match self.after.until {
+            Some(last) => format!("ok, all of it holds up to {} and no longer", named(last)),
+            None => "ok".into(),
+        };
         match book.cards.get_mut(self.at) {
             Some(place) => *place = self.after,
             None => book.cards.push(self.after),
         }
         match gone.filter(|gone| !is_only_a_name(gone)) {
-            Some(gone) => format!("ok, before it said: {}", gone.told()),
-            None => "ok".into(),
+            Some(gone) => format!("{kept}, before it said: {}", gone.told()),
+            None => kept,
         }
     }
 }
@@ -162,6 +182,7 @@ fn what_goes(before: &Card, after: &Card) -> Card {
             .cloned()
             .collect(),
         opens: before.opens.clone().filter(|_| before.opens != after.opens),
+        until: before.until.filter(|_| before.until != after.until),
         text: if before.text == after.text {
             String::new()
         } else {
@@ -210,7 +231,7 @@ fn fits(book: &Book, at: usize, card: &Card) -> Result<(), String> {
 }
 
 fn is_only_a_name(card: &Card) -> bool {
-    card.also.is_empty() && card.opens.is_none() && card.text.is_empty()
+    card.also.is_empty() && card.opens.is_none() && card.until.is_none() && card.text.is_empty()
 }
 
 #[cfg(test)]
@@ -222,7 +243,7 @@ mod tests {
 
     fn puts(book: &mut Book, name: &str, parts: &[&str]) -> Result<String, String> {
         let parts: Vec<String> = parts.iter().map(|part| (*part).into()).collect();
-        let change = New::read(name, &parts)?.on(book)?;
+        let change = New::read(name, &parts)?.on(book, "2026-12-28".parse().unwrap())?;
         Ok(change.done_to(book))
     }
 
@@ -272,6 +293,48 @@ mod tests {
             "ok, before it said: Marta (also: Marta B.; opens: https://example.com/marta)"
         );
         assert_eq!(told(&book)[0], "Marta: my partner, on leave");
+    }
+
+    #[test]
+    fn what_ends_says_when() {
+        let mut book = Book::default();
+        assert_eq!(
+            puts(&mut book, "I am in Lisbon", &["until: 2027-01-02"]),
+            Ok("ok, all of it holds up to Saturday 2027-01-02 and no longer".into())
+        );
+        assert_eq!(
+            puts(&mut book, "I am in Lisbon", &["hasta: 2026-12-28", "at Nora's"]),
+            Ok(
+                "ok, all of it holds up to Monday 2026-12-28 and no longer, before it said: I am in Lisbon (until \
+                2027-01-02)"
+                    .into()
+            )
+        );
+        // Another part leaves the day as it is, and it goes like the others.
+        let kept = puts(&mut book, "I am in Lisbon", &["at Theo's"]).unwrap();
+        assert!(
+            kept.ends_with("Monday 2026-12-28 and no longer, before it said: I am in Lisbon: at Nora's"),
+            "{kept}"
+        );
+        assert_eq!(told(&book), ["I am in Lisbon (until 2026-12-28): at Theo's"]);
+        assert!(puts(&mut book, "I am in Lisbon", &["until:"]).is_ok_and(|kept| !kept.contains("holds")));
+        assert_eq!(told(&book), ["I am in Lisbon: at Theo's"]);
+    }
+
+    /// A model does not know what day it is.
+    #[test]
+    fn a_day_that_is_over_is_refused_with_the_date_of_today() {
+        let mut book = Book::default();
+        for last in ["2026-12-27", "Friday", "2027-02-29", "2/1/2027"] {
+            assert_eq!(
+                puts(&mut book, "I am in Lisbon", &[&format!("until: {last}")]),
+                Err(format!(
+                    "\"until: {last}\" is no day that is still to come: write the last one on which it holds as 2026-12-28. \
+                     Today is Monday 2026-12-28"
+                ))
+            );
+        }
+        assert_eq!(told(&book), [""; 0]);
     }
 
     #[test]

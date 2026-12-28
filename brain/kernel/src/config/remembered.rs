@@ -3,6 +3,7 @@
 
 use std::fmt;
 
+use dardo_language::Date;
 use dardo_text::text::{len, squash};
 
 use crate::redact::{is_never_kept, redact};
@@ -25,6 +26,8 @@ pub struct Card {
     pub also: Vec<String>,
     /// The app, the path or the link that it is, when there is one.
     pub opens: Option<String>,
+    /// The last day on which it holds, when it holds for some time only.
+    pub until: Option<Date>,
     /// How it is, in words of theirs. It can have several lines.
     pub text: String,
 }
@@ -34,7 +37,8 @@ impl Card {
     pub fn told(&self) -> String {
         let also = (!self.also.is_empty()).then(|| format!("also: {}", self.also.join(", ")));
         let opens = self.opens.as_ref().map(|what| format!("opens: {what}"));
-        let parts: Vec<String> = also.into_iter().chain(opens).collect();
+        let until = self.until.map(|last| format!("until {last}"));
+        let parts: Vec<String> = also.into_iter().chain(opens).chain(until).collect();
         let parts = match parts.is_empty() {
             true => String::new(),
             false => format!(" ({})", parts.join("; ")),
@@ -53,6 +57,7 @@ impl Card {
         let is_link = opens.contains("://");
         let words = Card {
             opens: self.opens.clone().filter(|_| !is_link),
+            until: None,
             ..self.clone()
         };
         is_link && redact(opens) != opens || is_never_kept(&words.told()) || is_never_kept(&self.text)
@@ -202,6 +207,7 @@ mod tests {
             also: vec!["Martita".into(), "Marta from the studio".into()],
             opens: Some("https://example.com/marta".into()),
             text: "my partner at the studio,\n  by WhatsApp".into(),
+            ..Card::default()
         }
     }
 
@@ -270,6 +276,14 @@ mod tests {
         for (card, told) in [
             (named("Tarjeta azul", "acaba en 4417"), "Tarjeta azul: acaba en 4417"),
             (named("Lisboa", ""), "Lisboa"),
+            (
+                Card {
+                    opens: Some("Maps".into()),
+                    until: "2027-01-02".parse().ok(),
+                    ..named("I am in Lisbon", "at Nora's")
+                },
+                "I am in Lisbon (opens: Maps; until 2027-01-02): at Nora's",
+            ),
             (
                 Card {
                     opens: Some("~/obras/taller".into()),

@@ -8,6 +8,7 @@
 //! ## Marta
 //! also: Martita, Marta from the studio
 //! opens: https://example.com/marta
+//! until: 2027-01-02
 //! My partner at the studio.
 //! By WhatsApp, never by mail.
 //! ```
@@ -17,7 +18,7 @@
 use std::sync::LazyLock;
 
 use dardo_kernel::config::{Book, Card};
-use dardo_language::{Texts, Written};
+use dardo_language::{Date, Texts, Written};
 use dardo_text::text::squash;
 use dardo_text::unicode::lower_without_marks;
 
@@ -34,6 +35,8 @@ pub(crate) enum Part {
     /// What else they call it.
     Also,
     Opens,
+    /// The last day on which it holds.
+    Until,
 }
 
 impl Page {
@@ -71,6 +74,9 @@ impl Page {
             Some((Part::Opens, what)) if card.opens.is_none() => {
                 card.opens = Some(what.into()).filter(|what: &String| !what.is_empty());
             }
+            Some((Part::Until, last)) if card.until.is_none() && last.parse::<Date>().is_ok() => {
+                card.until = last.parse().ok();
+            }
             _ => {
                 card.text += line;
                 card.text.push('\n');
@@ -95,6 +101,9 @@ impl Page {
             }
             if let Some(what) = &card.opens {
                 out += &format!("{}: {what}\n", knows.opens);
+            }
+            if let Some(last) = card.until {
+                out += &format!("{}: {last}\n", knows.until);
             }
             if !card.text.is_empty() {
                 out += &format!("{}\n", card.text);
@@ -125,7 +134,13 @@ pub(crate) fn without_a_sign(line: &str) -> Option<&str> {
 pub(crate) fn part_of(line: &str) -> Option<(Part, &str)> {
     static WORDS: LazyLock<Vec<(String, Part)>> = LazyLock::new(|| {
         let words = Written::all().map(|language| &language.texts().knows);
-        let words = words.flat_map(|knows| [(knows.also, Part::Also), (knows.opens, Part::Opens)]);
+        let words = words.flat_map(|knows| {
+            [
+                (knows.also, Part::Also),
+                (knows.opens, Part::Opens),
+                (knows.until, Part::Until),
+            ]
+        });
         words.map(|(word, part)| (lower_without_marks(word), part)).collect()
     });
     let (word, rest) = line.split_once([':', '：'])?;
@@ -165,6 +180,7 @@ By WhatsApp, never by mail.
 
 ## The workshop
 opens: ~/jobs/workshop
+until: 2027-01-02
 
 ## Nora
 My sister.
@@ -181,7 +197,7 @@ My sister.
             [
                 "Marta (also: Martita, Marta from the studio; opens: https://example.com/marta): My partner at the \
                  studio. By WhatsApp, never by mail.",
-                "The workshop (opens: ~/jobs/workshop)",
+                "The workshop (opens: ~/jobs/workshop; until 2027-01-02)",
                 "Nora: My sister.",
             ]
         );
@@ -189,6 +205,10 @@ My sister.
         let theirs = page.write(spanish());
         assert!(
             theirs.contains("\ntambién: Martita, Marta from the studio\nabre: https:"),
+            "{theirs}"
+        );
+        assert!(
+            theirs.contains("\nabre: ~/jobs/workshop\nhasta: 2027-01-02\n"),
             "{theirs}"
         );
         let empty = Page::default().write(spanish());
@@ -203,8 +223,13 @@ My sister.
             also: also.iter().map(|name| (*name).into()).collect(),
             opens: opens.map(str::to_owned),
             text: text.into(),
+            ..Card::default()
         };
         let cards = [
+            Card {
+                until: "2027-01-02".parse().ok(),
+                ..card("The trip", &[], None, "until: Friday\nuntil: 2027-01-09, if it rains")
+            },
             card(
                 "Marta",
                 &["Martita", "Marta from the studio"],
@@ -260,7 +285,8 @@ My sister.
     fn nothing_that_they_wrote_is_lost() {
         let theirs = "\u{feff}I walk\r\n\r\n* My train: the 10:45\r\n#  My  page \r\n# Another title\n-\n\
                       ##Marta\n  TAMBIÉN : Martita，Marta B.\nalso: Tita\n\nShe plays: bass\n- and drums\n### Since May\n\
-                      Opens: Slack\nopens: Mail\n##\n\n\n##   \n## Marta \nabre:\nMy neighbour\r## Nora";
+                      Opens: Slack\nopens: Mail\n##\n\n\n##   \n## Marta \nabre:\nMy neighbour\r## Nora\nuntil: May\n\
+                      Hasta: 2027-05-31\nuntil: 2027-06-30";
         let page = Page::read(theirs);
         assert_eq!(page.title.as_deref(), Some("My page"));
         assert_eq!(
@@ -281,6 +307,11 @@ My sister.
             ("Marta", "My neighbour")
         );
         assert_eq!((neighbour.opens.as_deref(), nora.name.as_str()), (None, "Nora"));
+        assert_eq!(nora.until, "2027-05-31".parse().ok());
+        assert_eq!(
+            nora.text, "until: May\nuntil: 2027-06-30",
+            "what is no such day stays text"
+        );
         // From then on it stays as it is.
         let written = page.write(ENGLISH);
         assert_eq!(Page::read(&written).write(ENGLISH), written);

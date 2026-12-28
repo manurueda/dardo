@@ -3,12 +3,13 @@
 
 use std::path::PathBuf;
 use std::time::SystemTime;
-use std::{fs, io};
+use std::{fs, io, mem};
 
 use dardo_kernel::config::Book;
 use dardo_kernel::private;
-use dardo_language::Texts;
+use dardo_language::{Date, Texts};
 
+use crate::ends::tidy;
 use crate::join::joined;
 use crate::page::Page;
 
@@ -72,10 +73,11 @@ impl Knows {
 
     /// A brain was given `before`, and has `after` now. It goes into the file beside what they wrote there meanwhile. It
     /// is known also when it could not be written.
-    pub fn learn(&mut self, before: &Book, after: &Book, texts: &Texts) -> io::Result<()> {
+    pub fn learn(&mut self, before: &Book, after: &Book, today: Date, texts: &Texts) -> io::Result<()> {
         // Why it cannot be read is why it cannot be written.
         let _ = self.look();
-        self.page.book = joined(std::mem::take(&mut self.page.book), before, after);
+        self.page.book = joined(mem::take(&mut self.page.book), before, after, today);
+        tidy(&mut self.page.book, today);
         if let Seen::Unread(why) = &self.seen {
             return Err(io::Error::other(why.clone()));
         }
@@ -85,21 +87,20 @@ impl Knows {
     }
 
     /// These sentences stood somewhere else until now. Those that are there already do not come twice.
-    pub fn take_in(&mut self, sentences: Vec<String>, texts: &Texts) -> io::Result<()> {
-        let all = Book {
-            sentences,
-            cards: vec![],
-        };
-        self.learn(&Book::default(), &all, texts)
+    pub fn take_in(&mut self, sentences: Vec<String>, today: Date, texts: &Texts) -> io::Result<()> {
+        self.learn(&Book::default(), &only(sentences), today, texts)
     }
 
     /// And these are to stand somewhere else from now on. The cards stay.
-    pub fn give_back(&mut self, sentences: Vec<String>, texts: &Texts) -> io::Result<()> {
-        let all = Book {
-            sentences,
-            cards: vec![],
-        };
-        self.learn(&all, &Book::default(), texts)
+    pub fn give_back(&mut self, sentences: Vec<String>, today: Date, texts: &Texts) -> io::Result<()> {
+        self.learn(&only(sentences), &Book::default(), today, texts)
+    }
+}
+
+fn only(sentences: Vec<String>) -> Book {
+    Book {
+        sentences,
+        cards: vec![],
     }
 }
 
@@ -157,6 +158,10 @@ mod tests {
         }
     }
 
+    fn today() -> Date {
+        "2026-12-28".parse().unwrap()
+    }
+
     fn told(book: &Book) -> Vec<String> {
         let cards = book.cards.iter().map(Card::told);
         book.sentences.iter().cloned().chain(cards).collect()
@@ -187,7 +192,7 @@ mod tests {
         let before = knows.book().clone();
         folder.write("# For Dardo\n- I walk\n## Marta\nMy partner\n### Her hours\nMornings\n## Nora\nMy sister");
         let after = book("- I walk\n- I use Zed\n## Marta\nopens: Slack\nMy partner");
-        knows.learn(&before, &after, ENGLISH).unwrap();
+        knows.learn(&before, &after, today(), ENGLISH).unwrap();
         let theirs = "# For Dardo\n\n- I walk\n- I use Zed\n\n## Marta\nopens: Slack\nMy partner\n### Her hours\nMornings\n\n\
                       ## Nora\nMy sister\n";
         assert_eq!(folder.text(), theirs);
@@ -196,6 +201,28 @@ mod tests {
         knows.look().unwrap();
         assert_eq!(told(knows.book()), known);
         assert_eq!(told(folder.knows().book()), known);
+    }
+
+    /// And only when there is something to write.
+    #[test]
+    fn what_ended_long_ago_goes_from_the_file() {
+        let theirs = "# Mine\n\n- I walk\n\n## Lisbon\nuntil: 2026-12-28\n\n## Marta\nMy partner\n";
+        let folder = Folder::new(theirs);
+        let mut knows = folder.knows();
+        knows.look().unwrap();
+        assert_eq!((folder.text().as_str(), knows.book().cards.len()), (theirs, 2));
+        for (today, run, left) in [
+            (
+                "2027-01-27",
+                "I run",
+                "- I walk\n- I run\n\n## Lisbon\nuntil: 2026-12-28\n",
+            ),
+            ("2027-01-28", "I swim", "- I walk\n- I run\n- I swim\n"),
+        ] {
+            let today = today.parse().unwrap();
+            knows.take_in(vec![run.into()], today, ENGLISH).unwrap();
+            assert_eq!(folder.text(), format!("# Mine\n\n{left}\n## Marta\nMy partner\n"));
+        }
     }
 
     #[test]
@@ -208,14 +235,14 @@ mod tests {
             assert!(knows.look().is_err(), "they hear why");
             assert!(knows.look().is_ok(), "and once is enough");
             let after = book("## Marta\nMy partner");
-            assert!(knows.learn(&Book::default(), &after, ENGLISH).is_err());
+            assert!(knows.learn(&Book::default(), &after, today(), ENGLISH).is_err());
             assert!(fs::read(folder.path()).unwrap() == wrong);
             assert_eq!(told(knows.book()), ["Marta: My partner"], "until the end of this day");
             // They mend it, and it counts again.
             folder.write("- I walk");
             knows.look().unwrap();
             assert_eq!(told(knows.book()), ["I walk"]);
-            knows.learn(&book("- I walk"), &after, ENGLISH).unwrap();
+            knows.learn(&book("- I walk"), &after, today(), ENGLISH).unwrap();
             assert_eq!(folder.text(), "# What Dardo knows of you\n\n## Marta\nMy partner\n");
         }
     }
@@ -234,7 +261,11 @@ mod tests {
         }
         let mut knows = Knows::new(folder.path());
         assert_eq!(knows.look().unwrap_err().kind(), io::ErrorKind::PermissionDenied);
-        assert!(knows.learn(&Book::default(), &book("- I run"), ENGLISH).is_err());
+        assert!(
+            knows
+                .learn(&Book::default(), &book("- I run"), today(), ENGLISH)
+                .is_err()
+        );
         may(0o600);
         knows.look().unwrap();
         assert_eq!(told(knows.book()), ["I walk"]);
@@ -246,14 +277,16 @@ mod tests {
         fs::remove_file(folder.path()).unwrap();
         let mut knows = folder.knows();
         let before = ["I walk", "I use Zed"].map(String::from).to_vec();
-        knows.take_in(before.clone(), ENGLISH).unwrap();
+        knows.take_in(before.clone(), today(), ENGLISH).unwrap();
         assert_eq!(folder.text(), "# What Dardo knows of you\n\n- I walk\n- I use Zed\n");
         // They went back to an older app for a while, and told that one something more.
         folder.write("- I use Zed\n## Marta\nMy partner");
-        knows.take_in(before.clone(), ENGLISH).unwrap();
+        knows.take_in(before.clone(), today(), ENGLISH).unwrap();
         assert_eq!(told(knows.book()), ["I use Zed", "I walk", "Marta: My partner"]);
         // And they want no cards any more: the sentences go back, and those wait.
-        knows.give_back(knows.book().sentences.clone(), ENGLISH).unwrap();
+        knows
+            .give_back(knows.book().sentences.clone(), today(), ENGLISH)
+            .unwrap();
         assert_eq!(folder.text(), "# What Dardo knows of you\n\n## Marta\nMy partner\n");
     }
 
@@ -264,7 +297,7 @@ mod tests {
         let folder = tempfile::tempdir().unwrap();
         let path = folder.path().join("own/knows.md");
         let mut knows = Knows::new(path.clone());
-        knows.take_in(vec!["I walk".into()], ENGLISH).unwrap();
+        knows.take_in(vec!["I walk".into()], today(), ENGLISH).unwrap();
         assert_eq!(fs::metadata(path).unwrap().permissions().mode() & 0o077, 0);
     }
 }

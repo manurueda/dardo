@@ -1,12 +1,14 @@
 //! Two changes at once: they wrote in their file by hand, and in the same minute they told Dardo something.
 
 use dardo_kernel::config::{Book, Card};
+use dardo_language::Date;
 
+use crate::ends::has_ended;
 use crate::name::key;
 
 /// What a brain changed, done to what stands in the file now. `before` is what the brain was given, and `after` what it
 /// has. What nobody changed there stays as they wrote it.
-pub fn joined(mut there: Book, before: &Book, after: &Book) -> Book {
+pub fn joined(mut there: Book, before: &Book, after: &Book, today: Date) -> Book {
     there
         .sentences
         .retain(|one| after.sentences.contains(one) || !before.sentences.contains(one));
@@ -37,6 +39,8 @@ pub fn joined(mut there: Book, before: &Book, after: &Book) -> Book {
     let is_new = |card: &&Card| !before.cards.iter().any(|one| one.name == card.name);
     for card in after.cards.iter().filter(is_new) {
         match place(&there, card) {
+            // The brain knows nothing of one that has ended.
+            Some(at) if has_ended(&there.cards[at], today) => there.cards[at].clone_from(card),
             Some(at) => take_over(&mut there.cards[at], &Card::default(), card),
             None => there.cards.push(card.clone()),
         }
@@ -52,6 +56,9 @@ fn take_over(there: &mut Card, before: &Card, after: &Card) {
     if before.opens != after.opens {
         there.opens.clone_from(&after.opens);
     }
+    if before.until != after.until {
+        there.until = after.until;
+    }
     if before.text != after.text {
         there.text.clone_from(&after.text);
     }
@@ -66,7 +73,8 @@ mod tests {
 
     fn comes_to(there: &str, before: &str, after: &str) -> String {
         let read = |text: &str| Page::read(text).book;
-        let book = joined(read(there), &read(before), &read(after));
+        let today = "2026-12-28".parse().unwrap();
+        let book = joined(read(there), &read(before), &read(after), today);
         let page = Page {
             title: Some("All".into()),
             book,
@@ -91,6 +99,22 @@ mod tests {
         assert_eq!(comes_to(before, before, after), comes_to(after, after, after));
         // The brain changed nothing: it is what they wrote.
         assert_eq!(comes_to(there, before, before), comes_to(there, there, there));
+    }
+
+    /// Nobody told the brain of that one, so what it opened then says nothing of now.
+    #[test]
+    fn a_new_one_takes_the_place_of_an_ended_one() {
+        let there = "## Lisbon\nopens: Maps\nuntil: 2026-12-27\nAt Nora's\n## Marta\nopens: Slack\nuntil: 2026-12-28";
+        let after = "## lisbon\nIn May\n## Marta\nuntil: 2027-01-02";
+        assert_eq!(
+            comes_to(there, "", after),
+            "# All\n\n## lisbon\nIn May\n\n## Marta\nopens: Slack\nuntil: 2027-01-02\n"
+        );
+        let there = "## Lisbon\nuntil: 2027-01-02\nIn May";
+        assert_eq!(
+            comes_to(there, there, "## Lisbon\nIn May"),
+            "# All\n\n## Lisbon\nIn May\n"
+        );
     }
 
     #[test]

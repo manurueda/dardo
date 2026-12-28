@@ -31,7 +31,7 @@ pub use entry::{Did, Entry, Times, began};
 pub use folder::report;
 pub use kept::{MAX_SAID, counted, without, without_texts};
 pub use lately::Lately;
-pub use moment::Moment;
+pub use moment::{Moment, today};
 pub use notes::{Notes, NotesError, same_app};
 pub use record::Record;
 pub use recordings::Recordings;

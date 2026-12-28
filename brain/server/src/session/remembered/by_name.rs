@@ -1,6 +1,7 @@
 //! What they call by a name goes on a card: who somebody is, what a job of theirs opens. A model writes it for them, only
 //! when they asked for that, and only in their words.
 
+use dardo_data::today;
 use dardo_kernel::Config;
 use dardo_kernel::config::Book;
 use dardo_knows::{Change, New};
@@ -13,13 +14,13 @@ use crate::session::asked::Theirs;
 
 const NOT_ASKED: &str = "the user did not ask to remember that: ask them whether to";
 
-/// `parts`: what else they call it, what it opens, how it is. What is not named stays as it was. Both answers are for the
+/// `parts`: what else they call it, what it opens, until when, how it is. What is not named stays as it was. Both answers are for the
 /// model.
 pub fn know(config: &Config, name: &str, parts: &[String], said: &Theirs) -> Result<String, String> {
     let change = |book: &mut Book| {
         let new = New::read(name, parts)?;
         let words = new.words();
-        let change = new.on(book)?;
+        let change = new.on(book, today())?;
         if change.after.holds_a_secret() {
             return Err(NEVER_KEPT.into());
         }

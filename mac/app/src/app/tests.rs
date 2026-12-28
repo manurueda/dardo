@@ -27,7 +27,7 @@ use std::fs;
 use std::rc::Rc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use dardo_data::{Notes, SOME_APPS_ONLY};
+use dardo_data::{Moment, Notes, SOME_APPS_ONLY};
 use dardo_eyes::{Hold, Seen, Shot, Sight};
 use dardo_hands::{Takeover, Tolerance, Twice};
 use dardo_kernel::config::{Card, Env, Sources, SpokenShortcut};
@@ -1098,6 +1098,30 @@ async fn what_they_change_by_hand_holds_for_the_next_request() {
     let both = "# What Dardo knows of you\n\n- I run\n\n## Marta\nopens: Slack\nMy partner, on leave\n";
     assert_eq!(world.known(), both);
     assert_eq!(world.knows(), ["I run", "Marta (opens: Slack): My partner, on leave"]);
+}
+
+/// It is still in their file, and stays there when Dardo writes something else into it.
+#[tokio::test(flavor = "local")]
+async fn what_has_ended_is_no_longer_told() {
+    let mut world = World::with_cards();
+    let day = |days: i64| {
+        let then = UNIX_EPOCH + Duration::from_secs(((today().days() + days) * 24 * 3600 + 12 * 3600) as u64);
+        Moment::from(then).day().to_owned()
+    };
+    let theirs = format!("## Lisbon\nuntil: {}\n\n## Madrid\nuntil: {}\n", day(-3), day(3));
+    fs::create_dir_all(world.places().folder).unwrap();
+    fs::write(knows_file(&world.places()), &theirs).unwrap();
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    settle().await;
+    assert_eq!(world.knows(), [format!("Madrid (until {})", day(3))]);
+    let own = world.brains.started().last().unwrap().remembered.clone();
+    own.change(|all| all.push("I walk".into()));
+    world.say("say", json!({"text": "Noted."})).await;
+    assert_eq!(
+        world.known(),
+        format!("# What Dardo knows of you\n\n- I walk\n\n{theirs}")
+    );
 }
 
 #[tokio::test(flavor = "local")]

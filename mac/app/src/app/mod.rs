@@ -37,9 +37,9 @@ use std::io;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use dardo_data::{AppCheck, Lack, Recordings};
+use dardo_data::{AppCheck, Lack, Recordings, today};
 use dardo_eyes::Hold;
-use dardo_knows::Knows;
+use dardo_knows::{Knows, held};
 use dardo_language::{Failed, Texts};
 use dardo_lines::itself::KNOWS;
 use dardo_protocol::NackScope;
@@ -457,9 +457,9 @@ impl App {
         *self.mind.tongue.lock() = self.tongue;
         *self.mind.shown.lock() = self.view.shown_in;
         match &self.knows {
-            Some(knows) if self.view.settings.memory => {
-                self.mind.choose_with_cards(&self.view.settings, knows.book().clone())
-            }
+            Some(knows) if self.view.settings.memory => self
+                .mind
+                .choose_with_cards(&self.view.settings, held(knows.book(), today())),
             _ => {
                 let remembered = self.view.settings.memory.then(|| self.memory.kept());
                 self.mind.choose(&self.view.settings, remembered);

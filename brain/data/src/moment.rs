@@ -7,6 +7,7 @@ use std::ops::Range;
 use std::str::FromStr;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use dardo_language::Date;
 use serde::{Deserialize, Serialize};
 
 const DAY: i64 = 24 * 60;
@@ -136,6 +137,17 @@ fn days(year: i64, month: i64, day: i64) -> i64 {
     365 * year + leaps + (153 * month + 2) / 5 + day - 719_469
 }
 
+/// The day that it is here.
+pub fn today() -> Date {
+    let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default();
+    let [year, month, day, ..] = clock_here(now.as_secs());
+    Date {
+        year,
+        month: month as u8,
+        day: day as u8,
+    }
+}
+
 fn clock_here(since_1970: u64) -> [i64; 6] {
     let moment = since_1970 as libc::time_t;
     // SAFETY: a date is numbers, and the name of its time zone where it has
@@ -160,6 +172,13 @@ mod tests {
 
     fn after_1970(ms: u64) -> Moment {
         (UNIX_EPOCH + Duration::from_millis(ms)).into()
+    }
+
+    #[test]
+    fn today_is_the_day_of_now() {
+        // Midnight can lie between the two.
+        let days = [(); 2].map(|()| (today().to_string(), Moment::now()));
+        assert!(days.iter().any(|(today, now)| today == now.day()));
     }
 
     #[test]

@@ -2,6 +2,7 @@
 //! in one file that they can read and change. Here is what it looks like, how it changes, and how it is read and written;
 //! who may change it is not for here.
 
+mod ends;
 mod file;
 mod join;
 mod name;
@@ -9,6 +10,7 @@ mod page;
 mod put;
 mod take;
 
+pub use ends::held;
 pub use file::Knows;
 pub use page::Page;
 pub use put::{Change, New};
