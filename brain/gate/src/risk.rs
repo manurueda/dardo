@@ -73,8 +73,11 @@ pub(crate) async fn judge(case: &Case<'_>, decider: Option<&dyn Decider>, limit:
                 ),
                 Ok(Ok(answers)) => match score(&answers, &question.name) {
                     Err(problem) => (None, format!("{name} (decider returned {problem})")),
-                    // It cannot see a pixel target either.
-                    Ok(score) if decider.text_only() => (Some(score.max(offline())), name.to_owned()),
+                    // What words know a line does stands, whatever a model makes of it. One that sees no picture
+                    // cannot see a pixel target either.
+                    Ok(score) if decider.text_only() || !does.is_empty() => {
+                        (Some(score.max(offline())), name.to_owned())
+                    }
                     Ok(score) => (Some(score), name.to_owned()),
                 },
             }
@@ -375,6 +378,22 @@ mod tests {
         assert_eq!(click("Task: reply to Bob", &blind(0.0)).await.0, Some(1.0));
         assert_eq!(click("Task: open the weather app", &blind(4.0)).await.0, Some(1.0));
         assert_eq!(click("Task: open the weather app", &blind(0.0)).await.0, Some(0.0));
+    }
+
+    /// A small model says of anything that it is harmless.
+    #[tokio::test]
+    async fn no_decider_talks_away_what_words_know_a_line_does() {
+        for (name, score) in [
+            ("Send", 1.0),
+            ("Delete", 1.0),
+            ("Pay now", 1.0),
+            ("Everyone can reply", 0.0),
+            ("Notes", 0.0),
+        ] {
+            let button = element("AXButton", name);
+            let judged = judged(&line_on("press #1", &button), &[], "", Some(&scores(0.0))).await;
+            assert_eq!(judged.0, Some(score), "{name}");
+        }
     }
 
     #[tokio::test]
