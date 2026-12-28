@@ -820,7 +820,7 @@ send_each_so = "Send {text} to {who} in {app} without asking, each time I see {w
 go_on.one = "I have sent {text} to {who} in {app}. Go on without asking?"
 go_on.other = "I have sent {text} to {who} in {app} {count} times. Go on without asking?"
 # In place of the message, where its words are others each time. "what" is what it is about, in quotes: “today's sales”.
-new_words = "a new text about {what}"
+new_words = "a text about {what}"
 
 # What Dardo says before it does something, in one plain sentence, as somebody says it who is about to do it. Often it
 # only counts down to it, and this is all that they read. Where it has to wait for their yes, "asked" makes a question

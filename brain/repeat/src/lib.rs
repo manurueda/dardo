@@ -62,6 +62,9 @@ pub struct Wish {
     /// The app that it is about, by its name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub app: Option<String>,
+    /// What they want sent by it, where they are asked before each one. This is no yes to it: see [`Repeat::agreed`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sends: Option<Message>,
 }
 
 /// One of them, as it is kept.
@@ -205,6 +208,7 @@ impl Wish {
             then: line.then,
             until: line.until.map(|until| ends(until, clock)),
             app: line.app,
+            sends: line.sends,
         }
     }
 
@@ -276,6 +280,7 @@ impl Wish {
             short: None,
             kind: RepeatKind::Looks,
             then: None,
+            sends: None,
             ..self.clone()
         })
     }
@@ -328,6 +333,11 @@ impl Repeat {
     /// The message that goes out by it with no other question.
     pub fn agreed(&self) -> Option<&Message> {
         self.agreed.as_ref().map(|yes| &yes.message)
+    }
+
+    /// The message that it is for, with their yes to all of them or without.
+    pub fn message(&self) -> Option<&Message> {
+        self.agreed().or(self.wish.sends.as_ref())
     }
 
     /// As many have gone out as their yes is good for: they are asked before one more.
@@ -498,7 +508,11 @@ impl Repeats {
     /// They want to be asked before each message of this one.
     pub fn asks_each_time(&mut self, id: &str) {
         if let Some(at) = self.position(id) {
-            (self.all[at].agreed, self.all[at].asks_each) = (None, true);
+            let one = &mut self.all[at];
+            one.asks_each = true;
+            if let Some(yes) = one.agreed.take() {
+                one.wish.sends = Some(yes.message);
+            }
         }
     }
 
@@ -509,8 +523,9 @@ impl Repeats {
 
     /// The one that does the same. In the same words for somebody else it is another one.
     fn same(&self, wish: &Wish, message: Option<&Message>) -> Option<usize> {
+        let message = message.or(wish.sends.as_ref());
         let goes_there = |one: &Repeat| {
-            let both = one.agreed().zip(message);
+            let both = one.message().zip(message);
             both.is_none_or(|(one, other)| (&one.to, &one.app) == (&other.to, &other.app))
         };
         self.all
@@ -813,11 +828,12 @@ impl Repeats {
         let told = |one: &Repeat| {
             let is = one.wish.is.iter().map(|is| format!(" until {}", quote(is)));
             let then = one.wish.then.iter().map(|then| format!(" then {}", quote(then)));
-            let yes = one
-                .agreed()
-                .into_iter()
-                .map(|message| format!(" {message}: they said yes to that"));
-            let more: String = is.chain(then).chain(yes).collect();
+            let yes = match one.agreed() {
+                Some(_) => "they said yes to that",
+                None => "they are asked before each one",
+            };
+            let sends = one.message().into_iter().map(|message| format!(" {message}: {yes}"));
+            let more: String = is.chain(then).chain(sends).collect();
             format!("{} every {} s: {}{more}", one.id, one.wish.every, quote(&one.wish.what))
         };
         self.all.iter().map(told).collect()
@@ -886,6 +902,7 @@ mod tests {
             then: None,
             until: None,
             app: None,
+            sends: None,
         }
     }
 
@@ -1169,7 +1186,19 @@ mod tests {
             .unwrap();
         repeats.asks_each_time("r_1");
         assert_eq!(yes(&repeats, "r_1"), None);
-        assert!(repeats.get("r_1").unwrap().asks_each && repeats.get("r_2").is_none());
+        let one = repeats.get("r_1").unwrap();
+        assert!(one.asks_each && repeats.get("r_2").is_none());
+        assert_eq!(
+            one.message(),
+            Some(&message("Ada", "How is it going?")),
+            "its words stay"
+        );
+        // The same for somebody else is another one.
+        let him = Wish {
+            sends: Some(message("Theo", "How is it going?")),
+            ..wish(RepeatKind::Does, "ask Ada", 600)
+        };
+        assert_eq!(repeats.begin_doubtless(him, None, NOW).unwrap().id, "r_2");
     }
 
     /// The question said that it goes out now, and again until that is so.

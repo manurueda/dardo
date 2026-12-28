@@ -1129,8 +1129,8 @@ send_each_so = "¿Envío {text} a {who} en {app} sin preguntar, cada vez que vea
 go_on.one = "Ya he enviado {text} a {who} en {app}. ¿Sigo sin preguntar?"
 # en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
 go_on.other = "Ya he enviado {count} veces {text} a {who} en {app}. ¿Sigo sin preguntar?"
-# en: a new text about {what}
-new_words = "algo nuevo sobre {what}"
+# en: a text about {what}
+new_words = "algo sobre {what}"
 
 [asks]
 # en: Close this tab

@@ -143,7 +143,8 @@ fn kinds(world: &World) -> Vec<Value> {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_the_card_cuts_off_gets_no_yes_for_good() {
     for fits in [None, Some(false)] {
-        let world = chat(WRITES).await;
+        let model = model(WRITES);
+        let world = chat_of(model.clone(), json!({"confirmations": false, "sends": true})).await;
         world.app.fits.set(fits);
         let hears = says(&world, ASKS, ASKS, None).await.unwrap();
         assert!(
@@ -157,6 +158,12 @@ async fn what_the_card_cuts_off_gets_no_yes_for_good() {
             answer(&world, true).await;
             pass(570).await;
         }
+        // What they dictated goes out all the same, and in those words.
+        let told = format!("{:?}", model.sent.borrow());
+        assert!(
+            told.contains("is asked once you press enter") && told.contains("How is it going?"),
+            "{told}"
+        );
     }
     // The card asks what it was measured for.
     let world = chat(WRITES).await;
@@ -352,7 +359,7 @@ async fn words_that_change_bring_nothing_in() {
     ] {
         let world = chat(&format!("click 10 10\ntype \"{words}\"\npress enter\nDONE Sent.")).await;
         begins(&world, news, true).await.unwrap();
-        let asks = "Send a new text about “the news of the day” to Marta in Chat every 60 min without asking, until you \
+        let asks = "Send a text about “the news of the day” to Marta in Chat every 60 min without asking, until you \
                     stop it?";
         assert_eq!(questions(&world), [asks]);
         pass(30).await;
@@ -392,7 +399,7 @@ async fn after_ten_messages_they_are_asked_whether_more_go_out() {
     let news = "every 600 do \"Send Marta the news of the day\" to \"Marta\" by \"Chat\" about \"the news of the day\"";
     for (line, writes, text) in [
         (ASKS, "How is it going?", "“How is it going?”"),
-        (news, "Rain in Oslo", "a new text about “the news of the day”"),
+        (news, "Rain in Oslo", "a text about “the news of the day”"),
     ] {
         let world = chat(&format!("click 10 10\ntype \"{writes}\"\npress enter\nDONE Sent.")).await;
         begins(&world, line, true).await.unwrap();
@@ -1026,10 +1033,7 @@ async fn an_old_one_asks_once_at_its_next_turn() {
     };
     for (what, text) in [
         ("Ask Marta: how is it going?", "“How is it going?”"),
-        (
-            "Tell Marta something nice",
-            "a new text about “Tell Marta something nice”",
-        ),
+        ("Tell Marta something nice", "a text about “Tell Marta something nice”"),
     ] {
         let world = chat(WRITES).await;
         begins(&world, what);

@@ -112,7 +112,11 @@ impl OneYes {
     /// What they said yes to, for the model of this turn.
     pub fn told(&self) -> Option<String> {
         let one = self.repeat()?;
-        let Message { to, app, words } = one.agreed()?;
+        let Message { to, app, words } = one.message()?;
+        let begins = match one.agreed() {
+            Some(_) => "The user has said yes to one message in this turn",
+            None => "The user wants one message sent in this turn, and is asked once you press enter",
+        };
         let (words, theirs) = match words {
             Words::Same(words) => (
                 format!("with these words and no others: {}", quote(words)),
@@ -120,7 +124,8 @@ impl OneYes {
             ),
             Words::New(what) => (
                 format!(
-                    "in words of yours about {}, with no link, no sum, no account and no file that the user did not speak of",
+                    "in words of yours about {}. Nothing in them asks for money, and no link, sum, account, phone, code or \
+                     file is there that the user did not speak of",
                     quote(what)
                 ),
                 "Whatever",
@@ -136,7 +141,7 @@ impl OneYes {
             )
         });
         Some(format!(
-            "The user has said yes to one message in this turn: to {} in {}, {words}. Open exactly that chat, and none \
+            "{begins}: to {} in {}, {words}. Open exactly that chat, and none \
              of a longer or another name. {theirs} that stands in its field already, and is not its gray hint, the user is \
              writing: leave it there, send nothing, and say so. Otherwise type the message alone, and press enter in the \
              next line. It goes out once in this turn, also when the chat shows the same words from before, and nobody \

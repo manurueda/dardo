@@ -119,7 +119,7 @@ mod tests {
             ),
             (
                 r#"every 3600 do "Manda a Ana las ventas de hoy" to "Ana" by "Slack" about "las ventas de hoy""#.into(),
-                "¿Envío algo nuevo sobre «las ventas de hoy» a Ana en Slack cada 60 min sin preguntar, hasta que lo pares?",
+                "¿Envío algo sobre «las ventas de hoy» a Ana en Slack cada 60 min sin preguntar, hasta que lo pares?",
             ),
         ] {
             assert_eq!(says(&line), asks, "{line}");

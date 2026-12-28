@@ -174,7 +174,7 @@ mod tests {
             "¿Envío «¿Cómo vas?» a Marta Fernández de Córdoba en Microsoft Teams cada 10 min sin preguntar, hasta ver «Marta \
              ha contestado»?",
             "Send “How is it going?” to Marta in WhatsApp every 10 min without asking, until “Marta has answered”?",
-            "¿Envío algo nuevo sobre «las ventas de hoy» a Ana en Slack cada 60 min sin preguntar, hasta que lo pares?",
+            "¿Envío algo sobre «las ventas de hoy» a Ana en Slack cada 60 min sin preguntar, hasta que lo pares?",
             "¿Envío «Hola, ¿has podido mirar lo que te mandé?» a Marta en WhatsApp cada 10 min sin preguntar, hasta que \
              lo pares?",
             "¿Envío «Hola\nAdiós» a Ana en Slack cada 60 min sin preguntar, hasta que lo pares?",
