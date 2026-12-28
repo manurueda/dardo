@@ -462,7 +462,7 @@ impl Mind {
                 Err(Halt::Failed(problem)) => {
                     let wrote_nothing = self.reply.get_mut().written.is_empty();
                     self.close("not run: the reply broke off");
-                    // Another Claude Code may be renewing their login. Once.
+                    // Another Claude Code or Codex may be renewing their login. Once.
                     let may_pass = problem.cause == Cause::SignedOut && wrote_nothing;
                     let wait = problem.blip_delay().filter(|_| may_pass);
                     let Some(wait) = wait.filter(|_| !replace(&mut asked_again, true)) else {

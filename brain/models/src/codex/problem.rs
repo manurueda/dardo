@@ -5,6 +5,7 @@ use std::sync::LazyLock;
 use std::time::Duration;
 
 use dardo_kernel::ModelError;
+use dardo_kernel::model::Cause;
 use dardo_kernel::redact::redact;
 use dardo_providers::{CHATGPT, Is, Offer, SignIn, Trouble, Where};
 use dardo_text::text::prefix;
@@ -29,12 +30,21 @@ pub enum Asked<'a> {
 
 /// The program is not there, or nobody is signed in to it.
 pub fn not_ready(message: &str, is: SignIn) -> ModelError {
-    let e = ModelError::other(message);
     let offer = Offer {
         provider: &CHATGPT,
         is: Is::Plan(is),
     };
-    match offer.trouble(Where::default()) {
+    failed(message, offer.trouble(Where::default()))
+}
+
+/// Whoever is said to be signed out may not be: another Codex renews their login just then.
+fn failed(message: &str, trouble: Option<Trouble>) -> ModelError {
+    let cause = match trouble {
+        Some(Trouble::NoSignIn(_)) => Cause::SignedOut,
+        _ => Cause::Other,
+    };
+    let e = ModelError::new(cause, message);
+    match trouble {
         Some(trouble) => e.means(trouble),
         None => e,
     }
@@ -87,11 +97,8 @@ pub fn problem(what: &str, error: &Value, asked: Asked) -> ModelError {
         String::new()
     };
     // Scrubbed before it is cut, so a key is never left half visible.
-    let e = ModelError::other(format!("{what}: {}{hint}", prefix(&redact(&text), MAX_ERROR)));
-    match trouble(&error["codexErrorInfo"], raw, asked) {
-        Some(trouble) => e.means(trouble),
-        None => e,
-    }
+    let message = format!("{what}: {}{hint}", prefix(&redact(&text), MAX_ERROR));
+    failed(&message, trouble(&error["codexErrorInfo"], raw, asked))
 }
 
 /// What stands in the way of the user, if the kind of the error says it, or its words.
@@ -297,11 +304,10 @@ mod tests {
         ] {
             let error = json!({"message": said, "codexErrorInfo": kind});
             let asked = Asked::Model("gpt-x", Where::Here);
-            assert_eq!(
-                problem("Codex error", &error, asked).trouble(),
-                expected.as_ref(),
-                "{error}"
-            );
+            let e = problem("Codex error", &error, asked);
+            assert_eq!(e.trouble(), expected.as_ref(), "{error}");
+            let is_signed_out = expected == Some(CHATGPT.bad_key());
+            assert_eq!(e.cause == Cause::SignedOut, is_signed_out, "{error}");
         }
         // The one in their own settings of Codex has no name here.
         let error = json!({"message": not_supported});

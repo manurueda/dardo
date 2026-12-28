@@ -222,6 +222,7 @@ mod tests {
     use super::*;
     use crate::testing::{Stub, counted, frame, reply_to, stand_still, text_of, until};
     use dardo_kernel::Role::{System, User};
+    use dardo_kernel::model::Cause;
     use dardo_providers::{At, Trouble, find as row};
     use futures_util::future::join;
     use futures_util::{FutureExt, StreamExt};
@@ -777,13 +778,23 @@ mod tests {
         };
         let stub = Stub::codex(DONE);
         stub.set("account=null");
-        for (codex, says, trouble) in [
-            (ChatGpt::new("", &nowhere), MISSING, Trouble::NoProgram(program)),
-            (model(&stub, ""), SIGN_IN_HINT, Trouble::NoSignIn(program)),
+        for (codex, says, trouble, cause) in [
+            (
+                ChatGpt::new("", &nowhere),
+                MISSING,
+                Trouble::NoProgram(program),
+                Cause::Other,
+            ),
+            (
+                model(&stub, ""),
+                SIGN_IN_HINT,
+                Trouble::NoSignIn(program),
+                Cause::SignedOut,
+            ),
         ] {
             let error = reply_to(&codex, "go", &[], &StreamTiming::start()).await.unwrap_err();
             assert!(error.to_string().ends_with(says), "{error}");
-            assert_eq!(error.trouble(), Some(&trouble));
+            assert_eq!((error.trouble(), error.cause), (Some(&trouble), cause));
         }
     }
 }
