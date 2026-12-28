@@ -154,6 +154,8 @@ fn after_an_update_whoever_has_claude_is_asked_for_a_task_and_for_nothing_else()
     let agreed = r#"{"accepted":["Anthropic","your mouse and keyboard"]}"#;
     let mut user = Script::new(["try it", "exit"]);
     assert_eq!(home.starts_again(&SYSTEM, agreed, &mut user), Ok(()));
+    let looks = SCREEN.with_borrow(|screen| screen.as_ref().expect("a screen that was opened").looks.get());
+    assert!(!looks, "it waits for them to say what to do");
     assert_eq!(user.asked, ["\nWhat should Dardo do?"; 2]);
     let note = "note: you named no model, so this uses claude-code:";
     assert!(user.told[0].starts_with(note), "{:?}", user.told);

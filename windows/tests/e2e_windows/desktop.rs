@@ -5,7 +5,7 @@
 //! DARDO_WINDOWS_E2E=1, on a desktop you can give to it.
 
 use std::thread::{self, sleep};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use dardo_console::backend::{Backends, Frame};
 use dardo_console::plan::{Button, Mapping, PlannedEvent};
@@ -155,9 +155,19 @@ fn a_picture_shows_what_is_there_now() {
         fixture.put_at([left, 120]);
         sleep(Duration::from_millis(20));
     }
+    shows_what_is_there(&mut eyes);
+    // Nobody looks for a while, as when nothing goes on.
+    eyes.capture.rest();
+    fixture.put_at([130, 120]);
+    shows_what_is_there(&mut eyes);
+}
+
+fn shows_what_is_there(eyes: &mut Backends) {
     // Windows draws it once more.
     sleep(Duration::from_millis(200));
-    let seen = look(&mut eyes);
+    let began = Instant::now();
+    let seen = look(eyes);
+    eprintln!("capture: a look took {:?}", began.elapsed());
     // Who opens their eyes only now cannot have seen anything before.
     let is_there = look(&mut win::backends(None).unwrap());
     let place = [420, 120, 440, 200];

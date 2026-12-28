@@ -82,6 +82,8 @@ pub struct Client {
     due: Instant,
     /// Something was done, and until then a change may still come of it.
     expects: Option<Instant>,
+    /// When it looked last, and they are shown that it does.
+    looked: Option<Instant>,
     /// The last picture the brain has.
     seen: Option<Picture>,
     /// The app had no window to show.
@@ -139,6 +141,7 @@ impl Client {
             arbiter: InputArbiter::default(),
             shown: Shown::default(),
             expects: None,
+            looked: None,
             seen: None,
             hidden: false,
             form: None,
@@ -192,6 +195,7 @@ impl Client {
         {
             self.sees_nothing(why)?;
         }
+        self.looks_away_in_time();
         self.heed_the_opening()?;
         let picture = shows.then_some(self.due);
         let opens = self.opening.as_ref().map(|opening| opening.next);

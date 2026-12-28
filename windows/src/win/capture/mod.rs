@@ -5,8 +5,8 @@
 //! monitor).
 //!
 //! Capture sessions stay open between frames, so Windows keeps its yellow
-//! capture border around what is being shared for the whole run: the
-//! system's own live indicator.
+//! capture border around what is being shared for as long as something goes
+//! on: the system's own live indicator.
 
 mod monitors;
 mod stream;
@@ -181,6 +181,10 @@ impl Capture for WinCapture {
             self.streams.clear();
         }
         frame
+    }
+
+    fn rest(&mut self) {
+        self.streams.clear();
     }
 }
 

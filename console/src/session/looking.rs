@@ -24,6 +24,10 @@ pub(super) const LOOK_AGAIN: Duration = Duration::from_millis(100);
 
 const PATIENCE: Duration = Duration::from_millis(1500);
 
+/// So long after it looked last, nothing shows them any more that it does. Until then they
+/// may go on, and to begin again takes a moment.
+const LOOKS_AWAY: Duration = Duration::from_secs(10);
+
 /// Of the JPEG, out of 100: that of the program for the Mac.
 const QUALITY: u8 = 70;
 
@@ -111,8 +115,23 @@ impl Client {
         self.expects = Some(self.link.now() + PATIENCE);
     }
 
+    /// Whoever talks to it has it there all day, and most of that nothing goes on.
+    pub(super) fn looks_away_in_time(&mut self) {
+        if self.looked.is_some_and(|last| self.link.now() >= last + LOOKS_AWAY) {
+            self.looks_away();
+        }
+    }
+
+    /// Nothing goes on until they ask for something.
+    pub fn looks_away(&mut self) {
+        if self.looked.take().is_some() {
+            self.backends.capture.rest();
+        }
+    }
+
     /// `None`: nothing of the app it is bound to is on the screen.
     fn look(&mut self) -> Result<Option<Look>, String> {
+        self.looked = Some(self.link.now());
         let Terms { scope, max_width, .. } = &self.terms;
         let Backends { capture, probe, .. } = &mut self.backends;
         scope.check(probe.as_ref())?;

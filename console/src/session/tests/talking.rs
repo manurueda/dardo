@@ -169,6 +169,31 @@ fn a_conversation_begins_with_the_first_sound_and_the_brain_sees_the_screen() {
     assert_eq!(heard[2].1, json!({"speak": false}));
 }
 
+/// On Windows a yellow border is around the screen as long as it looks.
+#[test]
+fn while_nobody_wants_anything_nothing_shows_them_that_it_looks() {
+    let mut they = talking(Mode::Drive, true);
+    let looks = they.world.fakes.looks.clone();
+    assert!(!looks.get(), "nobody has said a word yet");
+    they = they.converses();
+    for _ in 0..2 {
+        they.they_talk(true);
+        they.wait(Duration::from_secs(30));
+        assert!(looks.get(), "it is told what is on the screen while they talk");
+        they.they_talk(false);
+        they.say(ev::LIVE_TRANSCRIPT, json!({"role": "agent", "text": "", "final": true}));
+        they.wait(Duration::from_secs(8));
+        assert!(looks.get(), "they may go on");
+        they.wait(Duration::from_secs(3));
+        assert!(!looks.get());
+    }
+    // What they typed goes on without a word.
+    they.world.client.types("tidy up my desktop").unwrap();
+    they.world.is_at(Label::Working);
+    they.wait(Duration::from_secs(30));
+    assert!(looks.get());
+}
+
 /// However short ago it has seen it.
 #[test]
 fn it_sees_what_they_begin_to_talk_about() {

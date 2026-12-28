@@ -30,6 +30,9 @@ pub trait Capture {
     /// What `plan` allows, and nothing else. `None`: nothing of it is there
     /// any more. An error ends what goes on, and without a voice the session.
     fn grab(&mut self, display: u32, plan: &CapturePlan) -> Result<Option<Frame>, String>;
+    /// For now nobody looks any more. What the system shows them for as long as somebody
+    /// does can go, and the next look begins anew.
+    fn rest(&mut self) {}
     /// No picture will ever come again, as they no longer share their screen. The
     /// next look ends every session.
     fn is_over(&self) -> bool {

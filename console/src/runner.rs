@@ -237,7 +237,10 @@ fn converse(
     let mut conversation = Conversation::default();
     while let Some(text) = match client.listens() {
         true => conversation.next(client, terminal)?,
-        false => terminal.ask("\nWhat should Dardo do?"),
+        false => {
+            client.looks_away();
+            terminal.ask("\nWhat should Dardo do?")
+        }
     } {
         is_there = true;
         let text = without_keys(&text);
