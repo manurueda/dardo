@@ -1,14 +1,14 @@
 //! One element of whatever app, asked for alone. Which one it is says
 //! [`crate::uia::alone`].
 //!
-//! Nobody waits for an app that hangs: every question has a thread of its own,
-//! and what has not come by then is no answer. Windows gives up on such an app
-//! soon after, and so the thread ends, too.
+//! Nobody stands still for an app that hangs: every question has a thread of its
+//! own. Windows gives up on such an app after a while, and so the thread ends, too.
 
 use std::sync::mpsc;
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
+use dardo_console::backend::Answer;
 use dardo_console::plan::Mapping;
 use dardo_console::privacy::{AxNode, DIALOG_NODES};
 use windows::Win32::Foundation::POINT;
@@ -23,10 +23,6 @@ use crate::uia::alone::{Outwards, clicked, focused};
 use crate::uia::{Patterns, UiaElement, control, property};
 use crate::win::probe;
 
-/// The brain waits for twice as long, and the answer has to get there.
-const WITHIN: Duration = Duration::from_millis(150);
-/// Of one call into an app, in milliseconds.
-const CALL_WITHIN: u32 = 150;
 /// How far out from an element the desktop is looked for: a page has many groups
 /// in each other. What is further out may be a dialog that nobody saw.
 const DEPTH: usize = 100;
@@ -41,16 +37,16 @@ pub(super) enum Question {
     Focus,
 }
 
-/// In the pixels of the picture.
-pub(super) fn answer(question: Question, picture: Mapping) -> Option<AxNode> {
-    let (tell, told) = mpsc::channel();
-    let asks = move || tell.send(look(question, picture));
-    thread::Builder::new().spawn(asks).ok()?;
-    told.recv_timeout(WITHIN).ok()?
+/// In the pixels of the picture. `within`: nobody waits for it any longer.
+pub(super) fn ask(question: Question, picture: Mapping, within: Duration) -> Answer {
+    let (tell, answer) = mpsc::channel();
+    let asks = move || tell.send(look(question, picture, within));
+    let _ = thread::Builder::new().spawn(asks);
+    answer
 }
 
-fn look(question: Question, picture: Mapping) -> Option<AxNode> {
-    let eyes = Eyes::open().ok()?;
+fn look(question: Question, picture: Mapping, within: Duration) -> Option<AxNode> {
+    let eyes = Eyes::open(within).ok()?;
     let around = eyes.around(question)?;
     let start_time = probe::memo_start_time();
     let node = match question {
@@ -72,17 +68,21 @@ struct Eyes {
     named: IUIAutomationCacheRequest,
     /// And with what is right in it.
     whole: IUIAutomationCacheRequest,
+    end: Instant,
 }
 
 impl Eyes {
-    fn open() -> Result<Eyes, String> {
+    fn open(within: Duration) -> Result<Eyes, String> {
+        let end = Instant::now() + within;
         // SAFETY: COM is there for every thread once `win::init` has run.
         let uia: IUIAutomation2 =
             unsafe { CoCreateInstance(&CUIAutomation8, None, CLSCTX_INPROC_SERVER) }.map_err(err("CUIAutomation8"))?;
         // SAFETY: settings of the object that was just made.
         let walker = unsafe {
-            uia.SetConnectionTimeout(CALL_WITHIN).map_err(err("timeout"))?;
-            uia.SetTransactionTimeout(CALL_WITHIN).map_err(err("timeout"))?;
+            // Of one call into an app.
+            let within = within.as_millis() as u32;
+            uia.SetConnectionTimeout(within).map_err(err("timeout"))?;
+            uia.SetTransactionTimeout(within).map_err(err("timeout"))?;
             uia.ControlViewWalker().map_err(err("walker"))?
         };
         let with_children = TreeScope(TreeScope_Element.0 | TreeScope_Children.0);
@@ -94,6 +94,7 @@ impl Eyes {
             whole: request(&uia, with_children, &named)?,
             uia,
             walker,
+            end,
         })
     }
 
@@ -111,7 +112,7 @@ impl Eyes {
         while !known(&all[all.len() - 1]).is_password {
             // SAFETY: an element from this thread's client.
             match unsafe { self.walker.GetParentElementBuildCache(&all[all.len() - 1], &self.kind) } {
-                Ok(outer) if all.len() < DEPTH => all.push(outer),
+                Ok(outer) if all.len() < DEPTH && Instant::now() < self.end => all.push(outer),
                 // The desktop is in nothing.
                 Err(nothing) if nothing.code().is_ok() => break,
                 _ => return None,
@@ -132,6 +133,9 @@ impl Eyes {
         for part in parts(&of) {
             if *left == 0 {
                 break;
+            }
+            if Instant::now() >= self.end {
+                return None;
             }
             *left -= 1;
             let itself = known(&part);

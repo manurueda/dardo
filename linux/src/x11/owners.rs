@@ -1,6 +1,7 @@
 //! Whose the windows are, and which one gets the clicks and the keys.
 
 use std::process;
+use std::sync::Arc;
 
 use dardo_console::privacy::{ProcessProbe, TargetBinding};
 use x11rb::NONE;
@@ -48,7 +49,7 @@ impl X11 {
     }
 }
 
-impl Windows for X11 {
+impl Windows for Arc<X11> {
     fn window_at(&mut self, [x, y]: [i32; 2]) -> Option<Shown> {
         let there = (i16::try_from(x).ok()?, i16::try_from(y).ok()?);
         self.shown(self.top_at(there).ok()?)

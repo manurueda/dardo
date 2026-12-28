@@ -4,6 +4,7 @@ mod opening;
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
+use std::sync::mpsc::{Sender, channel};
 
 use dardo_lines::MAX_ELEMENTS;
 use dardo_protocol::brain::AxElement;
@@ -11,7 +12,7 @@ use serde_json::{Value, json};
 
 use super::looking::{LOOK_AGAIN, PICTURE_EVERY};
 use super::*;
-use crate::backend::{Accessibility, Capture, Deed, Frame, Input};
+use crate::backend::{Accessibility, Answer, Capture, Deed, Frame, Input, One, SAYS_WITHIN};
 use crate::fakes::{self, FakeCapture, FakeHandles};
 use crate::plan::{Button, Mapping, PlannedEvent};
 use crate::privacy::{AxNode, CapturePlan, TargetBinding, WindowInfo};
@@ -490,9 +491,6 @@ fn an_app_that_refuses_to_tell_of_an_element_ends_nothing() {
         fn act(&mut self, _: TargetBinding, _: &AxElement, _: &Deed) -> Result<(), String> {
             Err("refused".into())
         }
-        fn at(&mut self, _: [f64; 2], _: &Mapping) -> Result<Option<AxNode>, String> {
-            Err("refused".into())
-        }
         fn focus(&mut self, _: &Mapping) -> Result<Option<AxNode>, String> {
             Err("refused".into())
         }
@@ -502,6 +500,63 @@ fn an_app_that_refuses_to_tell_of_an_element_ends_nothing() {
     for query in [json!({"at": {"x": 1, "y": 1, "frame_seq": 1}}), json!({"focus": true})] {
         assert_eq!(world.tells(query), json!([]));
     }
+}
+
+/// Without its name nobody would be asked about a "Delete", so it is worth waiting for. The brain
+/// waits, and nothing else does.
+#[test]
+fn what_a_busy_app_says_comes_later_and_meanwhile_everything_goes_on() {
+    #[derive(Clone, Default)]
+    struct Busy(Rc<RefCell<Vec<Sender<Option<AxNode>>>>>);
+    impl Accessibility for Busy {
+        fn tree(&mut self, _: TargetBinding, _: &Mapping) -> Result<Vec<AxNode>, String> {
+            Ok(vec![])
+        }
+        fn act(&mut self, _: TargetBinding, _: &AxElement, _: &Deed) -> Result<(), String> {
+            Ok(())
+        }
+        fn one(&mut self, _: One, _: &Mapping) -> Answer {
+            let (says, answer) = channel();
+            self.0.borrow_mut().push(says);
+            answer
+        }
+    }
+    let app = Busy::default();
+    let mut world = with(Mode::Drive, None, Platform::Linux, |backends| {
+        backends.ax = Box::new(app.clone());
+    })
+    .at_work();
+    let told = |world: &mut World| {
+        let said = |answer: Value| (answer["query_id"].clone(), answer["elements"][0]["title"].clone());
+        world.brain.told("ax.result").into_iter().map(said).collect::<Vec<_>>()
+    };
+    let click = json!({"at": {"x": 1, "y": 1, "frame_seq": 1}});
+    for (id, mut asks) in [("a", click.clone()), ("b", json!({"focus": true})), ("c", click)] {
+        asks["query_id"] = json!(id);
+        world.brain.say("ax.query", asks);
+        world.client.pump(Duration::ZERO).unwrap();
+    }
+    assert_eq!(world.does(&["press down"]), ["ok"]);
+    world.wait(SAYS_WITHIN / 2);
+    assert_eq!(told(&mut world), []);
+
+    // Whoever answers first is told of first, and one of them has nobody left to answer.
+    let mut asked = app.0.take();
+    asked[1]
+        .send(Some(node("button", "Delete", [300, 100, 80, 30])))
+        .unwrap();
+    drop(asked.pop());
+    world.client.pump(Duration::ZERO).unwrap();
+    assert_eq!(
+        told(&mut world),
+        [(json!("b"), json!("Delete")), (json!("c"), Value::Null)]
+    );
+
+    world.wait(SAYS_WITHIN / 2);
+    assert_eq!(told(&mut world), [(json!("a"), Value::Null)]);
+    assert!(asked[0].send(None).is_err(), "nobody waits for it any more");
+    world.wait(SAYS_WITHIN);
+    assert_eq!(told(&mut world), []);
 }
 
 /// By the list of the app that they picked. What has the keys may be of another

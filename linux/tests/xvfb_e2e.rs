@@ -11,10 +11,11 @@
 #![cfg(target_os = "linux")]
 
 use std::process::{Child, Command, Stdio};
+use std::sync::mpsc::TryRecvError;
 use std::time::{Duration, Instant};
 use std::{env, fs, thread};
 
-use dardo_console::backend::{Accessibility, Capture, Deed, Frame, Input};
+use dardo_console::backend::{Accessibility, Capture, Deed, Frame, Input, One, SAYS_WITHIN};
 use dardo_console::plan::{Mapping, plan};
 use dardo_console::privacy::{AxNode, CaptureScope, ProcessProbe, TargetBinding, element_table, plan_capture};
 use dardo_console::safety::{EVENT_TAG, UserEventKind};
@@ -234,9 +235,8 @@ fn the_whole_screen_tells_what_a_click_would_press_and_what_has_the_keys() {
         // It lies on the first one there.
         (OTHER, "Press me", "button", false),
     ] {
-        let place = &status(window)["places"][title];
-        let middle = [0, 1].map(|side| place[side].as_f64().unwrap() + 0.5);
-        let node = asked_for(title, || ax.at(middle, &SCREEN));
+        let there = middle_of(window, title);
+        let node = asked_for(title, || Ok(ax.one(there, &SCREEN).recv().unwrap()));
         let owner = Some(binding(window));
         assert_eq!(
             (&*node.role, node.secure, node.owner),
@@ -255,6 +255,44 @@ fn the_whole_screen_tells_what_a_click_would_press_and_what_has_the_keys() {
             "{title}"
         );
     }
+}
+
+fn middle_of(window: &str, title: &str) -> One {
+    let place = &status(window)["places"][title];
+    One::At([0, 1].map(|side| place[side].as_f64().unwrap() + 0.5))
+}
+
+/// Halted, it answers nobody, as when it saves a file or loads a page.
+fn signal(window: &str, name: &str) {
+    let pid = status(window)["pid"].to_string();
+    let done = Command::new("kill").args([name, &pid]).status();
+    assert!(done.expect("kill").success());
+}
+
+/// A "Delete" without its name would go without a question.
+#[test]
+fn a_busy_app_is_heard_once_it_goes_on_and_nobody_stands_still_for_it() {
+    if !enabled() {
+        return;
+    }
+    cover_the_app();
+    let mut ax = whole_screen(DisplayServer::X11);
+    let there = middle_of(APP, "Press me");
+    asked_for("Press me", || Ok(ax.one(there, &SCREEN).recv().unwrap()));
+
+    signal(APP, "-STOP");
+    let asked = Instant::now();
+    let answer = ax.one(there, &SCREEN);
+    let waited = asked.elapsed();
+    thread::sleep(Duration::from_millis(400));
+    let soon = answer.try_recv();
+    signal(APP, "-CONT");
+    assert_eq!(soon, Err(TryRecvError::Empty));
+    assert!(waited < Duration::from_millis(100), "{waited:?}");
+    let says = answer
+        .recv_timeout(SAYS_WITHIN)
+        .map(|says| says.and_then(|node| node.title));
+    assert_eq!(says, Ok(Some("Press me".into())), "after {:?}", asked.elapsed());
 }
 
 #[test]
