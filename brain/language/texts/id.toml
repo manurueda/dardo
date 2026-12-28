@@ -79,8 +79,6 @@ try_again = "Coba lagi"
 read = "Baca"
 # en: Say “open Notes”
 say_something = "Katakan “open Notes” (buka Catatan)"
-# en: Work behind my windows
-works_behind = "Bekerja di belakang jendela saya"
 # en: Recording your voice
 records = "Merekam suara Anda"
 # en: Settings
@@ -144,8 +142,8 @@ microphone.short = "Nyalakan Mikrofon untuk Dardo"
 microphone.full = "Dardo tidak bisa mendengar Anda. Di Pengaturan Sistem > Privasi & Keamanan > Mikrofon, nyalakan Dardo."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo hanya boleh pakai app pilihan Anda"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "macOS hanya mengizinkan Dardo memakai app yang Anda pilih, dan yang diketik Dardo bisa hilang. Izinkan Dardo memakai seluruh Mac di Pengaturan Sistem > Privasi & Keamanan > System & App Protection Override, atau nyalakan “Bekerja di belakang jendela saya” di menu agar Dardo bekerja di salah satu app itu."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS hanya mengizinkan Dardo memakai app yang Anda pilih, dan yang diketik Dardo bisa hilang. Izinkan Dardo memakai seluruh Mac di Pengaturan Sistem > Privasi & Keamanan > System & App Protection Override, atau nyalakan “Bekerja di belakang jendela saya” di pengaturan Dardo agar Dardo bekerja di salah satu app itu."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Dardo tidak bisa berhenti saat diminta"
 # en: Your settings file has a mistake
@@ -497,6 +495,8 @@ microphone = "Mikrofon"
 system_default = "Default sistem"
 # en: One that is not connected
 not_connected = "Mikrofon yang tidak tersambung"
+# en: Work behind my windows
+works_behind = "Bekerja di belakang jendela saya"
 # en: Text size of answers
 text_size = "Ukuran teks jawaban"
 # en: Standard
@@ -1466,8 +1466,8 @@ gone = "Claude Code sudah menerima pesan Anda."
 
 # en: It is open.
 is_open = "Sudah terbuka."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "Sudah terbuka, tetapi di belakang jendela Anda. Untuk melihatnya, matikan “{switch}” di menu Dardo."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "Sudah terbuka, tetapi di belakang jendela Anda. Untuk melihatnya, matikan “{switch}” di pengaturan Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Saya menyalin gambar ke papan klip Anda. Gambar itu menggantikan yang Anda salin sebelumnya."

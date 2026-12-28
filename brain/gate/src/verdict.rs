@@ -8,8 +8,8 @@ use dardo_protocol::NotDone;
 use crate::early::Why;
 use crate::effect::{Effect, Effects};
 use crate::fields::{is_search, is_terminal};
+use crate::one_yes::is_send;
 use crate::question::short;
-use crate::words::button_does;
 
 const NAME_CHARS: usize = 60;
 
@@ -109,9 +109,8 @@ impl Verdict {
     /// One message goes out by it: what is written, or something without words, as a photo.
     /// Then the button is called just "Send". A row that says "send me that" opens a chat.
     pub fn is_a_message(&self) -> bool {
-        let is_send = |name: &str| button_does(name) == Some(Effect::Sends);
         let on = self.target.as_deref().filter(|_| self.does_send());
-        self.sends || on.is_some_and(|on| on.names().into_iter().any(is_send))
+        self.sends || on.is_some_and(is_send)
     }
 
     /// The gravest of what it does, for a line that waits because of that.

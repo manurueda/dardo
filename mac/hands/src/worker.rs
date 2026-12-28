@@ -13,7 +13,7 @@ use tokio::sync::oneshot;
 
 use crate::brake::{Brake, Ticket};
 use crate::order::{Done, Order, Refusal, Scope};
-use crate::runner::{Keeping, Runner};
+use crate::runner::{Keeping, Runner, There};
 use crate::touched::Touched;
 use crate::unread::Sent;
 
@@ -137,6 +137,8 @@ impl Hands {
     /// Another app gets them.
     fn next_keys(&self, go: impl FnOnce(&mut Runner) + Send + 'static) {
         let work = self.work.clone();
+        // Also before the hands have time for it.
+        work.now(|now| now.app = None);
         self.give(move |runner| {
             go(runner);
             work.now(|now| now.app = runner.app());
@@ -236,7 +238,7 @@ struct Now {
     is_acting: bool,
     ended: Option<Instant>,
     held: Vec<String>,
-    app: Option<Process>,
+    app: Option<There>,
     sent: Option<Sent>,
 }
 
@@ -257,9 +259,16 @@ impl Work {
         self.now(|now| now.held.clone())
     }
 
-    /// The app behind the others that the last line went to.
+    /// The app behind the others that the next keys go to.
     pub fn app(&self) -> Option<Process> {
-        self.now(|now| now.app)
+        self.now(|now| now.app).map(|there| there.app)
+    }
+
+    /// The same, once a line went there, and when the last one did. Until then it is only where the user was when they
+    /// asked.
+    pub fn went_to(&self) -> Option<(Process, Instant)> {
+        let there = self.now(|now| now.app)?;
+        Some((there.app, there.went?))
     }
 
     /// What a line sent last to a program in a terminal.
@@ -406,8 +415,15 @@ mod tests {
             app: None,
             own: false,
         };
+        // They were there when they asked, and nothing was done yet.
+        hands.stay(desk.process(500));
+        hands.finds(String::new(), DRIVE).await;
+        assert_eq!((hands.work().app().unwrap().pid, hands.work().went_to()), (500, None));
+        let began = Instant::now();
         let there = Order::Act(Action::Move(Point::new(5.0, 5.0)));
         hands.run(there, behind.clone()).await.unwrap();
+        let (went_to, at) = hands.work().went_to().unwrap();
+        assert!(went_to.pid == 500 && at >= began);
         hands.let_go().await;
         assert_eq!(hands.work().app().unwrap().pid, 500, "also after a rest");
         hands.forget();
@@ -415,12 +431,9 @@ mod tests {
         hands.run(key, behind).await.unwrap();
         assert_eq!(hands.work().app().unwrap().pid, 600, "the one in front");
         hands.forget();
-        let forgets = async {
-            while hands.work().app().is_some() {
-                tokio::time::sleep(Duration::from_millis(1)).await;
-            }
-        };
-        tokio::time::timeout(Duration::from_secs(5), forgets).await.unwrap();
+        assert_eq!(hands.work().app(), None, "also before the hands have time for it");
+        hands.finds(String::new(), DRIVE).await;
+        assert_eq!(hands.work().app(), None);
     }
 
     #[tokio::test]
@@ -442,31 +455,36 @@ mod tests {
 
     #[tokio::test]
     async fn a_line_that_opens_an_app_meanwhile_goes_on_there() {
-        let desk = Arc::new(FakeDesk::new());
-        desk.open_app(500, "Notes", "org.example.notes");
-        desk.open_app(600, "Chat", "org.example.chat");
-        let workspace = FakeWorkspace::default();
-        workspace.knows("chat", Place::App("/Applications/Chat.app".into()));
-        workspace.opens_in(600, "Chat");
-        let (begins, has_begun) = oneshot::channel();
-        let (goes_on, may_go_on) = channel::<()>();
-        let (its, mut begins) = (desk.clone(), Some(begins));
-        workspace.then(move || {
-            let _ = begins.take().map(|begins| begins.send(()));
-            let _ = may_go_on.recv();
-            its.bring_forward(600);
-        });
-        let hands = hands_on(&desk, &workspace);
-        desk.bring_forward(500);
-        let meanwhile = async {
-            has_begun.await.unwrap();
-            hands.stay(desk.process(500));
-            drop(goes_on);
-        };
-        let (opened, ()) = tokio::join!(hands.run(Order::Open("chat".into()), DRIVE), meanwhile);
-        opened.unwrap();
-        hands.finds(String::new(), DRIVE).await;
-        assert_eq!(hands.work().app().map(|app| app.pid), Some(600));
+        for mode in [Mode::Drive, Mode::Background] {
+            let desk = Arc::new(FakeDesk::new());
+            desk.open_app(500, "Notes", "org.example.notes");
+            desk.open_app(600, "Chat", "org.example.chat");
+            let workspace = FakeWorkspace::default();
+            workspace.knows("chat", Place::App("/Applications/Chat.app".into()));
+            workspace.opens_in(600, "Chat");
+            let (begins, has_begun) = oneshot::channel();
+            let (goes_on, may_go_on) = channel::<()>();
+            let (its, mut begins) = (desk.clone(), Some(begins));
+            workspace.then(move || {
+                let _ = begins.take().map(|begins| begins.send(()));
+                let _ = may_go_on.recv();
+                if mode == Mode::Drive {
+                    its.bring_forward(600);
+                }
+            });
+            let hands = hands_on(&desk, &workspace);
+            let scope = Scope { mode, ..DRIVE };
+            desk.bring_forward(500);
+            let meanwhile = async {
+                has_begun.await.unwrap();
+                hands.stay(desk.process(500));
+                drop(goes_on);
+            };
+            let (opened, ()) = tokio::join!(hands.run(Order::Open("chat".into()), scope), meanwhile);
+            opened.unwrap();
+            hands.finds(String::new(), DRIVE).await;
+            assert_eq!(hands.work().app().map(|app| app.pid), Some(600), "{mode:?}");
+        }
     }
 
     #[tokio::test]

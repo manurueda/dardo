@@ -523,7 +523,13 @@ impl<'a> Doer<'a> {
             }
             Command::Task { what, on } => self.tools.task(what, *on),
             Command::Tasks => self.tools.tasks(),
-            Command::Repeat(line) => self.tools.repeat(line.clone()),
+            Command::Repeat(line) => {
+                if line.may_ask() {
+                    // As for messages.
+                    self.turn = None;
+                }
+                self.tools.repeat(line.clone()).await
+            }
             Command::Learn { word, on } => self.tools.learn(word, *on).map(|()| "ok".into()),
             Command::Remember { what, instead } => self.tools.remember(what, instead.as_deref()),
             Command::Know { name, parts } => self.tools.know(name, parts),

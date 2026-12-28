@@ -14,17 +14,11 @@ Dardo est un agent pour votre ordinateur, que vous dirigez à la voix.
 ## mac.title
 Mac
 
-## mac.needs
-macOS 14+, puce Apple
-
 ## mac.shows
 Télécharger pour Mac
 
 ## windows.title
 Windows
-
-## top.first
-Essai : vous écrivez
 
 ## windows.shows
 Télécharger pour Windows, une première version d’essai
@@ -35,17 +29,8 @@ Linux
 ## linux.shows
 Télécharger pour Linux, une première version d’essai
 
-## ais.names
-Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source)
-
 ## ais.title
 Ou laissez votre IA l’installer
-
-## ais.under
-Collez cette ligne dans la vôtre
-
-## ais.shows
-{{ais.title}} : {{ais.names}}. {{ais.under}}
 
 ## badge.tests
 Plus de 4 400 tests, tous au vert
@@ -429,7 +414,7 @@ vont à votre IA
 Et aussi : comment annuler, comment il montre, son panneau et vos propres raccourcis
 
 ## panel.shows
-Son panneau : son état, avec les touches et l’interrupteur qui coupent son micro, vos dernières demandes, l’interrupteur pour travailler derrière les fenêtres, les tokens du jour, Settings (réglages) et Quit (quitter)
+Son panneau : son état, avec les touches et l’interrupteur qui coupent son micro, vos dernières demandes, les tokens du jour, Settings (réglages) et Quit (quitter)
 
 ## panel.text
 Cliquez sur la flèche dans la barre des menus. Vous voyez vos dernières demandes, ce qui n’a pas marché et ce qu’il a consommé aujourd’hui. L’interrupteur du haut coupe son micro, et la touche Contrôle aussi, si vous appuyez deux fois. Ce qu’il est en train de faire continue.
@@ -775,7 +760,7 @@ Crédits
 - [Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent), d’aievolutionpl (MIT), pour les touches de Windows.
 - Cohere (Apache 2.0), NVIDIA et Moondream (CC BY 4.0) pour les modèles vocaux, et melser, istupakov et Olicorne pour en avoir fait des fichiers ONNX.
 - [Geist](https://github.com/vercel/geist-font), de Vercel et basement.studio (SIL Open Font License 1.1), pour les lettres.
-- Les noms et logos des IA appartiennent à leurs propriétaires. Ils montrent où la ligne d’installation fonctionne ; aucune de ces entreprises n’est derrière Dardo.
+- Les noms et logos d’Apple, de Windows, de Linux et des IA appartiennent à leurs propriétaires. Ils montrent où fonctionnent Dardo et la ligne d’installation ; aucune de ces entreprises n’est derrière Dardo.
 
 [MIT]({root}LICENSE), comme l’original.
 

@@ -83,6 +83,8 @@ pub enum News {
     /// The model could not do something, and the conversation goes on. Why, in
     /// words that are safe to show.
     Problem(String),
+    /// They said yes to what the model had asked, and nobody heard it: see [`Note::Unvoiced`].
+    HeardNothing,
     /// The user wants nobody to listen any more: the conversation is over.
     Muted,
 }
@@ -94,6 +96,8 @@ pub enum Note<'a> {
     Silent(Instant),
     /// They have finished, and nobody could read what they said, for this reason.
     NotHeard(&'a str),
+    /// They have, and a yes in it does not count, since there was no voice in its sound.
+    Unvoiced,
     /// The model is asked now, and sees this picture.
     Asks(Option<&'a Rc<Frame>>),
     /// More of its reply is here.
@@ -135,6 +139,17 @@ pub struct Since {
     /// Those of them whose chat did not say who they are. They were next on the list, and the
     /// message can have been for another one on it.
     pub unnamed: Vec<String>,
+}
+
+/// Where what is done is to be seen.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub enum Works {
+    /// What opens comes to the front.
+    #[default]
+    InFront,
+    /// It stays behind the windows of the user, who goes on with theirs, and the keys go where the last line went. Until
+    /// one has gone somewhere for what they ask now, they go to this app, the one in front of the user.
+    Behind(Option<String>),
 }
 
 /// The user's computer and tasks, as far as Live may touch them.
@@ -192,6 +207,9 @@ pub trait Desk {
     /// model asks them nothing.
     fn is_ultra_fast(&self) -> bool;
 
+    /// See [`Works`].
+    fn works(&self) -> Works;
+
     /// What they are told things in now: their words change it, and so does what they
     /// choose.
     fn tongue(&self) -> Tongue;
@@ -219,7 +237,9 @@ pub trait Desk {
     fn tasks(&self) -> Result<String, String>;
 
     /// Something goes on by itself from now on, or changes, or stops. The answer is for the model, and so is the error.
-    fn repeat(&self, line: Repeating) -> Result<String, String>;
+    ///
+    /// Before a message goes out by it again and again, the user is asked, once.
+    fn repeat(&self, line: Repeating) -> LocalBoxFuture<'_, Result<String, String>>;
 
     /// What goes on by itself, as the model is told it. `None`: nothing.
     fn goes_on(&self) -> Option<String>;

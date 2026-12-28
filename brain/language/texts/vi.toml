@@ -78,8 +78,6 @@ try_again = "Thử lại"
 read = "Xem"
 # en: Say “open Notes”
 say_something = "Hãy nói “mở Ghi chú”"
-# en: Work behind my windows
-works_behind = "Làm việc phía sau các cửa sổ của tôi"
 # en: Recording your voice
 records = "Đang ghi âm giọng bạn"
 # en: Settings
@@ -143,8 +141,8 @@ microphone.short = "Hãy bật Micrô cho Dardo"
 microphone.full = "Dardo không nghe thấy bạn. Trong Cài đặt hệ thống > Quyền riêng tư & Bảo mật > Micrô, hãy bật Dardo."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo chỉ được dùng ứng dụng bạn chọn"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "macOS chỉ cho Dardo dùng những ứng dụng bạn đã chọn, và những gì Dardo gõ có thể bị mất. Hãy cho phép Dardo dùng toàn bộ máy Mac trong Cài đặt hệ thống > Quyền riêng tư & Bảo mật > System & App Protection Override, hoặc bật “Làm việc phía sau các cửa sổ của tôi” trong menu để Dardo làm việc trong một trong các ứng dụng đó."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS chỉ cho Dardo dùng những ứng dụng bạn đã chọn, và những gì Dardo gõ có thể bị mất. Hãy cho phép Dardo dùng toàn bộ máy Mac trong Cài đặt hệ thống > Quyền riêng tư & Bảo mật > System & App Protection Override, hoặc bật “Làm việc phía sau các cửa sổ của tôi” trong phần cài đặt của Dardo để Dardo làm việc trong một trong các ứng dụng đó."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Dardo sẽ không dừng được khi bạn bảo"
 # en: Your settings file has a mistake
@@ -496,6 +494,8 @@ microphone = "Micrô"
 system_default = "Mặc định hệ thống"
 # en: One that is not connected
 not_connected = "Micrô không được kết nối"
+# en: Work behind my windows
+works_behind = "Làm việc phía sau các cửa sổ của tôi"
 # en: Text size of answers
 text_size = "Cỡ chữ của câu trả lời"
 # en: Standard
@@ -1465,8 +1465,8 @@ gone = "Claude Code đã nhận được tin nhắn của bạn."
 
 # en: It is open.
 is_open = "Đã mở rồi."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "Đã mở rồi, nhưng nằm phía sau các cửa sổ của bạn. Muốn nhìn thấy, hãy tắt “{switch}” trong menu của Dardo."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "Đã mở rồi, nhưng nằm phía sau các cửa sổ của bạn. Muốn nhìn thấy, hãy tắt “{switch}” trong phần cài đặt của Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Tôi đã sao chép một ảnh vào bảng nhớ tạm. Ảnh này thay cho những gì bạn đã sao chép trước đó."

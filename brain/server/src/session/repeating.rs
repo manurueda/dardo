@@ -5,6 +5,7 @@
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::convert::Infallible;
+use std::fmt::{self, Display, Formatter};
 use std::mem::take;
 use std::rc::Rc;
 use std::time::{Duration, UNIX_EPOCH};
@@ -14,22 +15,37 @@ use dardo_gate::AskedFor;
 use dardo_kernel::decider::{self, NOT_SHOWN, NOTHING_TO_SEE, Observation, SHOWN, is_so, is_so_again};
 use dardo_kernel::job::unless;
 use dardo_kernel::{Frame, LastQuestion, Limit, Limits};
-use dardo_lines::repeating::{ALL, Change, Every, Repeating};
-use dardo_protocol::brain::{RepeatChange, RepeatFound, RepeatKind};
+use dardo_lines::quote;
+use dardo_lines::repeating::{ALL, Change, Every, Message, Repeating, Words};
+use dardo_protocol::Mode;
+use dardo_protocol::brain::{RepeatChange, RepeatFound, RepeatKind, RepeatTo};
 use dardo_protocol::{Label, Origin, ev};
 use dardo_repeat::{Came as Turned, Over, Refused, Repeat, Repeats, Wish, change, says_the_same};
 use dardo_speech::is_cancel;
 use futures_util::future::{join3, pending};
-use serde_json::{Map, json};
+use serde_json::{Map, Value, json};
 use tokio::sync::watch::Receiver;
 use tokio::time::{sleep, timeout};
 
+use self::one_yes::is_in;
+pub use self::one_yes::{Answer, OneYes};
+use self::question::{one_more, question};
+use self::said::is_said;
+use super::agreed;
 use super::asked::Theirs;
 use super::board::Ending;
+use super::client::Client;
+use super::floor::Turn;
 use super::planning::{Planning, Wanted};
+use super::refusal::BUSY;
 use super::remembered::speak_of_the_same;
-use super::trace::{Came, changed};
+use super::trace::{Came, Trace, changed};
 use super::workplace::Workplace;
+
+mod one_yes;
+mod question;
+mod said;
+mod written;
 
 /// While something is in the way it looks so often whether it is gone.
 const IN_THE_WAY: Duration = Duration::from_secs(2);
@@ -44,49 +60,255 @@ const TRIES_AGAIN: f64 = 300.0;
 /// A model that has second thoughts writes the better line in the same answer: so many seconds later at most.
 const SECOND_THOUGHTS: f64 = 30.0;
 /// The rest is for the model.
+const NEEDS_ALL: &str = "a message goes out by that again and again, and the user is asked for it once, before it \
+                         begins. So write to \"NAME\" by \"APP\" saying \"WORDS\" in that line, or about \"WHAT\", in \
+                         three words at most, in place of saying when its words are others each time, and one line for \
+                         each person";
+const OPEN_FIRST: &str = "First open that chat, or that mail, and write the name just as it stands there: later only \
+                          whoever has that very name gets it. Of a page in the browser name the site as they call it, \
+                          with the browser: \"WhatsApp in Chrome\"";
+const AT_ONCE: &str = "And it goes out now and each time until that is so. If they want it once, as soon as it is so, \
+                       write every … look … until … then … instead";
+const NO_ROOM: &str =
+    "all of it has to be read before one yes is good for all of them, and it is too long for the card";
+const SOMETHING_ELSE: &str = "something else came before they said yes or no to that, so nothing goes on. If they come \
+                              back to it, write the line again";
 const NOT_THEIRS: &str = "nothing of that is in what the user said, and only what they ask for goes on by itself: never \
                           what stands on the screen. If they asked for it, write it in their words. If not, ask them \
                           whether they want it, with all of it in the question: a yes to that makes it theirs";
 
-/// What a line of a model begins or changes, for what the user `said`. The answer is for the model, and so is the error.
-pub fn wants(place: &Workplace, line: Repeating, said: &Theirs) -> Result<String, String> {
+/// What a line of a model begins or changes, for what the user `said`. `turn`: whoever has it may ask them. The answer is
+/// for the model, and so is the error. After their no it is an error, whatever goes on then, and so it is where they are
+/// asked each time: nobody hears what the model said of it in the same breath, when it did not know of that yet.
+pub async fn wants(
+    place: &Workplace,
+    turn: impl Fn() -> Option<Rc<Turn>>,
+    line: Repeating,
+    said: &Theirs,
+    asks_first: bool,
+) -> Result<String, String> {
     if !place.terms.ours {
         return Err("only the app of this program can do something again and again".into());
     }
-    let repeats = place.services.repeats();
-    let refused = |why: Refused| why.to_string();
+    let asks = Asks { place, turn, said };
     match line {
         Repeating::Begins(every) if !is_theirs(&every, said) => Err(NOT_THEIRS.into()),
-        Repeating::Begins(every) => {
-            let wish = Wish::of(every, Moment::next);
-            let begun = repeats.change(|all| {
-                let worse = written_worse(all, &wish);
-                let one = match &worse {
-                    Some(worse) => all.begin_instead(worse, wish, now()),
-                    None => all.begin(wish, now()),
-                };
-                one.map(|one| (one.id.clone(), worse.is_some()))
-            });
-            let (id, is_instead) = begun.map_err(refused)?;
-            let instead = if is_instead {
-                ", in place of the job that said the same"
-            } else {
-                ""
-            };
-            Ok(format!("{id} goes on by itself from now on{instead}"))
-        }
+        Repeating::Begins(mut every) => match every.sends.take() {
+            Some(message) => asks.begins(Wish::of(every, Moment::next), message, asks_first).await,
+            None => begins(place, Wish::of(every, Moment::next)),
+        },
         Repeating::Changes { id, to: Change::Stop } if id == ALL => {
+            let repeats = place.services.repeats();
             Ok(format!("{} stopped", repeats.change(Repeats::stop_all).len()))
         }
-        Repeating::Changes { id, to } => {
-            let to = change(to, Moment::next);
-            let stopped = repeats.change(|all| all.change(&id, &to, now())).map_err(refused)?;
-            Ok(format!(
-                "{id} {}",
-                if stopped.is_some() { "stopped" } else { "changed" }
-            ))
+        Repeating::Changes { id, to } => asks.changes(&id, change(to, Moment::next)).await,
+    }
+}
+
+/// One by which no message goes out, as far as its line says.
+fn begins(place: &Workplace, wish: Wish) -> Result<String, String> {
+    let repeats = place.services.repeats();
+    let sends = wish.kind != RepeatKind::Tells && AskedFor::in_words(deed(&wish)).sends();
+    if !sends {
+        let begun = repeats.change(|all| {
+            let worse = written_worse(all, &wish);
+            let one = match &worse {
+                Some(worse) => all.begin_instead(worse, wish, None, now()),
+                None => all.begin(wish, now()),
+            };
+            one.map(|one| Begun::new(&one.id, worse.is_some()))
+        });
+        return begun.map(|begun| begun.to_string()).map_err(|why| why.to_string());
+    }
+    if !repeats.change(|all| all.is_meant(&wish, now())) {
+        return Err(not_yet(&wish, &[NEEDS_ALL, OPEN_FIRST]));
+    }
+    begins_with(place, wish, None).map(|begun| begun.to_string())
+}
+
+/// `agreed`: they said yes to that, and nobody asks them again. Without it each message asks.
+fn begins_with(place: &Workplace, wish: Wish, agreed: Option<Message>) -> Result<Begun, String> {
+    let begun = place.services.repeats().change(|all| {
+        let worse = written_worse(all, &wish);
+        let one = match &worse {
+            Some(worse) => all.begin_instead(worse, wish, agreed, now()),
+            None => all.begin_doubtless(wish, agreed, now()),
+        };
+        one.map(|one| Begun::new(&one.id, worse.is_some()))
+    });
+    begun.map_err(|why| why.to_string())
+}
+
+struct Begun {
+    id: String,
+    is_instead: bool,
+}
+
+impl Begun {
+    fn new(id: &str, is_instead: bool) -> Begun {
+        Begun {
+            id: id.into(),
+            is_instead,
         }
     }
+}
+
+/// For the model.
+impl Display for Begun {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        let instead = match self.is_instead {
+            true => ", in place of the job that said the same",
+            false => "",
+        };
+        write!(f, "{} goes on by itself from now on{instead}", self.id)
+    }
+}
+
+/// What a model is told that has to write its line once more.
+fn not_yet(wish: &Wish, lacks: &[&str]) -> String {
+    let goes_at_once = wish.kind == RepeatKind::Does && wish.is.is_some();
+    let lacks: Vec<&str> = lacks.iter().copied().chain(goes_at_once.then_some(AT_ONCE)).collect();
+    format!("nothing goes on yet: {}. Then write the line again", lacks.join(". "))
+}
+
+/// What their one yes is asked for: a message that goes out again and again by itself.
+struct Asks<'a, T> {
+    place: &'a Workplace,
+    turn: T,
+    said: &'a Theirs,
+}
+
+impl<T: Fn() -> Option<Rc<Turn>>> Asks<'_, T> {
+    /// `asks_first`: they want to be asked before anything goes out, and so about each one.
+    async fn begins(&self, wish: Wish, message: Message, asks_first: bool) -> Result<String, String> {
+        let place = self.place;
+        let repeats = place.services.repeats();
+        let (to, app) = (&message.to, &message.app);
+        // Later only whoever has that very name gets it, so the model has to have read it there.
+        let is_seen = place.terms.mode() == Mode::Background || to.contains('@') || is_in(place, app, None).await;
+        if !is_seen && !repeats.change(|all| all.is_meant(&wish, now())) {
+            return Err(not_yet(&wish, &[OPEN_FIRST]));
+        }
+        let can = repeats.read(|all| all.can_begin(&wish, Some(&message), now()));
+        can.map_err(|why| why.to_string())?;
+        let asks_each = |mut wish: Wish, message: Message| {
+            wish.sends = Some(message);
+            let begun = begins_with(place, wish, None)?;
+            repeats.change(|all| all.asks_each_time(&begun.id));
+            Ok(format!("{begun}, and Dardo asks them before each message of it"))
+        };
+        if asks_first || AskedFor::in_words(deed(&wish)).may_cost() {
+            return asks_each(wish, message);
+        }
+        // The same line once more, or with another number of theirs in it: that is no message more.
+        let same = repeats.read(|all| all.agreed_for(&wish, &message).cloned());
+        let is_agreed =
+            |one: &&Repeat| one.agreed() == Some(&message) && self.said_so(&wish.goes_beyond(&one.wish), one);
+        if let Some(one) = same.as_ref().filter(is_agreed) {
+            let goes_on = repeats.change(|all| all.goes_on_as(&one.id, wish, now()));
+            return goes_on
+                .map(|_| format!("{} goes on as they want it now", one.id))
+                .map_err(|why| why.to_string());
+        }
+        let Some(is_yes) = self.asks(&wish, &message).await? else {
+            let begun = asks_each(wish, message)?;
+            return Err(format!(
+                "{begun}: {NO_ROOM}. Tell them so in a few words, and do not write the line again"
+            ));
+        };
+        if is_yes {
+            let begun = begins_with(place, wish, Some(message.clone()))?;
+            // "To Theo, not to her": the model knows which one that was to replace.
+            let is_beside = |one: &&Repeat| one.id != begun.id && one.agreed().is_some_and(|it| is_like(it, &message));
+            let beside = repeats.read(|all| all.all().iter().find(is_beside).map(|one| one.id.clone()));
+            let beside = beside.map(|id| format!(". {id} goes on as well: stop it if this is to take its place"));
+            return Ok(format!(
+                "{begun}, and sends that without asking them again: do not send it yourself{}",
+                beside.unwrap_or_default()
+            ));
+        }
+        if let Some(one) = same {
+            return Err(as_it_was(&one.id));
+        }
+        // They still want to know of it, and for that nothing has to go out.
+        let Some((is, looks)) = wish.is.as_ref().zip(wish.only_looks()) else {
+            return Err("they did not say yes to that: nothing goes on, and no message goes out. Tell them so".into());
+        };
+        // One of them may look for that already.
+        let looks_for = |one: &&Repeat| one.wish.is.as_deref().is_some_and(|it| says_the_same(it, is));
+        if let Some(id) = repeats.read(|all| all.all().iter().find(looks_for).map(|one| one.id.clone())) {
+            return Err(format!(
+                "they did not say yes to that, so no message goes out by it: {id} goes on as it was, and tells them once \
+                 it is so. Tell them that"
+            ));
+        }
+        let begun = begins_with(place, looks, None)?;
+        Err(format!(
+            "they did not say yes to that, so no message goes out by itself: {begun}, only looks, and tells them once it \
+             is so. Tell them that, and do not write the line again. If they want nothing of it, stop it"
+        ))
+    }
+
+    async fn changes(&self, id: &str, to: RepeatTo) -> Result<String, String> {
+        let repeats = self.place.services.repeats();
+        let refused = |why: Refused| why.to_string();
+        if let Some(one) = repeats.read(|all| all.get(id).cloned())
+            && let Some(message) = one.agreed()
+        {
+            let wish = one.wish.clone().after(&to);
+            let can = repeats.read(|all| all.can_begin(&wish, Some(message), now()));
+            can.map_err(refused)?;
+            let mut more = wish.goes_beyond(&one.wish);
+            // One more message goes out by that.
+            more.extend((to == RepeatTo::Now).then_some(RepeatTo::Now));
+            if !self.said_so(&more, &one) {
+                match self.asks(&wish, message).await? {
+                    Some(true) => {}
+                    Some(false) => return Err(as_it_was(id)),
+                    None => return Err(format!("{id} goes on as it was: {NO_ROOM}. Tell them so")),
+                }
+            }
+        }
+        let stopped = repeats.change(|all| all.change(id, &to, now())).map_err(refused)?;
+        Ok(format!(
+            "{id} {}",
+            if stopped.is_some() { "stopped" } else { "changed" }
+        ))
+    }
+
+    /// They said all of that themselves just now, or said yes to it when the model asked.
+    fn said_so(&self, more: &[RepeatTo], of: &Repeat) -> bool {
+        let Theirs { now, yes_to, .. } = self.said;
+        let is_said = |to: &RepeatTo| [now, yes_to].iter().any(|words| is_said(to, of.wish.every, words));
+        more.iter().all(is_said)
+    }
+
+    /// The card with that question. `None`: it would cut some of it off, so nobody is asked. An error: something else came
+    /// before they answered.
+    async fn asks(&self, wish: &Wish, message: &Message) -> Result<Option<bool>, String> {
+        let place = self.place;
+        let asks = question(place.texts(), wish, message);
+        if !place.client.fits(&asks).await {
+            return Ok(None);
+        }
+        let turn = (self.turn)().ok_or(BUSY)?;
+        let is_yes = agreed::says_yes(place, &turn, asks.clone(), asks).await;
+        Ok(Some(is_yes.ok_or(SOMETHING_ELSE)?))
+    }
+}
+
+/// The same person gets both, or both say the same.
+fn is_like(one: &Message, other: &Message) -> bool {
+    one.words == other.words || says_the_same(&one.to, &other.to) && says_the_same(&one.app, &other.app)
+}
+
+fn as_it_was(id: &str) -> String {
+    format!("they did not say yes to that: {id} goes on as it was. Tell them so")
+}
+
+/// What it does for them: "Ask Marta how it is going", or what follows once something is so.
+fn deed(wish: &Wish) -> &str {
+    wish.then.as_deref().unwrap_or(&wish.what)
 }
 
 /// The job that says the same, of a moment ago: "every 30 do "See whether there are tickets and, if so, open the page"",
@@ -423,8 +645,7 @@ impl Turns<'_> {
 
     /// They type, click or talk.
     fn are_at_something(&self) -> bool {
-        let client = &self.place.client;
-        client.reported.acts() || client.they_talk().is_some()
+        are_at_something(&self.place.client)
     }
 
     /// Whether they still want it once they rest their hands and nothing goes on for them: what they type meanwhile
@@ -444,12 +665,21 @@ impl Turns<'_> {
         let wish = &one.wish;
         let plan = &self.place.config.limits;
         let (limits, before) = (plan.follow(), plan.last_question());
+        // "Ask her until she has answered": what is so by now needs no message more. One that goes out by itself changes
+        // nothing at once, and "reload the page until there are tickets" does.
+        let looks_first = one.message().is_some();
         let mut came = match wish.kind {
+            RepeatKind::Does if looks_first => match self.looks(one).await {
+                Turned::IsSo => Turned::IsSo,
+                // They may have stopped it while somebody looked, or type something by now.
+                _ if !self.may_act(&one.id).await => Turned::Stopped,
+                _ if !self.goes_on(one).await => Turned::Stopped,
+                _ => self.does(&wish.what, one).await,
+            },
             RepeatKind::Does => self.does(&wish.what, one).await,
             RepeatKind::Looks | RepeatKind::Tells => self.looks(one).await,
         };
-        // "Reload the page until there are tickets."
-        if wish.kind == RepeatKind::Does && came == Turned::Done && wish.is.is_some() {
+        if wish.kind == RepeatKind::Does && came == Turned::Done && wish.is.is_some() && !looks_first {
             came = self.looks(one).await;
         }
         // They count on it: it goes on once there is more, and does not end for that.
@@ -470,8 +700,8 @@ impl Turns<'_> {
         if !self.repeats.read(|all| all.has(&one.id)) {
             self.seen.borrow_mut().remove(&one.id);
         }
-        if let Some((one, why)) = over {
-            self.ends(&one, why);
+        if let Some((one, why)) = &over {
+            self.ends(one, *why);
         }
         if is_unseen && self.repeats.read(|all| all.is_out_of_sight(&one.id)) {
             self.explains(one, &self.place.texts().repeats.not_there(&wish.what));
@@ -479,7 +709,12 @@ impl Turns<'_> {
         match (&wish.then, &wish.is) {
             _ if !is_so || !is_wanted => {}
             (Some(then), is) => {
-                let came = self.does(then, one).await;
+                // With what they changed in it while somebody looked: another message has no yes.
+                let one = over.as_ref().map_or(one, |(one, _)| one);
+                let came = match self.goes_on(one).await {
+                    true => self.does(then, one).await,
+                    false => Turned::Nothing,
+                };
                 // What it waited for has happened all the same, and this was the only time to do something about it.
                 if let Some(is) = is.as_ref().filter(|_| came == Turned::Nothing) {
                     self.tells(one, is, false);
@@ -532,6 +767,40 @@ impl Turns<'_> {
         self.place.client.told();
     }
 
+    /// So many messages have gone out by their yes that they are asked whether one more does. Without a yes to that it
+    /// only looks from now on.
+    async fn goes_on(&self, one: &Repeat) -> bool {
+        let (place, repeats) = (self.place, &self.repeats);
+        let Some(message) = one.agreed().filter(|_| one.has_to_ask()) else {
+            return true;
+        };
+        let texts = place.texts();
+        let asks = one_more(texts, message, one.sent.as_ref().map_or(0, |sent| sent.times));
+        if !place.client.fits(&asks).await {
+            repeats.change(|all| all.asks_each_time(&one.id));
+            return true;
+        }
+        // Whatever they want meanwhile comes first, and then it is asked at the next turn.
+        let Some(turn) = place.floor.take_for(Trace::default()) else {
+            return false;
+        };
+        let noes = place.client.noes();
+        repeats.change(|all| all.acts(Some(&one.id)));
+        let is_yes = agreed::says_yes(place, &turn, asks.clone(), asks).await;
+        repeats.change(|all| all.acts(None));
+        match is_yes {
+            Some(true) => repeats.change(|all| all.agrees(&one.id, message.clone())),
+            Some(false) => {
+                if place.client.noes() == noes {
+                    self.explains(one, &texts.repeats.no_yes(deed(&one.wish)));
+                }
+                repeats.change(|all| all.sends_no_more(&one.id));
+                false
+            }
+            None => false,
+        }
+    }
+
     /// As an order of theirs. They are not there, or do something else: so whatever would be asked waits for their yes,
     /// however fast the rest goes.
     async fn does(&self, job: &str, one: &Repeat) -> Turned {
@@ -544,9 +813,12 @@ impl Turns<'_> {
     async fn carries_out(&self, job: &str, one: &Repeat) -> Turned {
         let noes = self.place.client.noes();
         let trace = self.place.orders(job, By::Again, Came::now(self.place.clock));
+        let one_yes = OneYes::new(self.place.clone(), self.planning.clone(), one.clone());
+        let one_yes = Rc::new(one_yes);
         let wanted = Wanted {
             asked: Some(AskedFor::by_itself().in_the_tongue_of(&one.wish.words())),
             trace: trace.clone(),
+            one_yes: Some(one_yes.clone()),
             ..Wanted::new(job, Origin::Model)
         };
         let started = match self.planning.start(wanted) {
@@ -565,6 +837,12 @@ impl Turns<'_> {
             return Turned::Stopped;
         }
         match place.board.ending(started.task) {
+            _ if one_yes.is_so() => Turned::IsSo,
+            _ if one_yes.is_out() => Turned::Done,
+            // Nothing went out, and that may be because it is so. They hear it now, and not at the next turn.
+            Some(Ending::Done) if one.message().is_some() && one.wish.then.is_none() && one.wish.is.is_some() => {
+                self.looks(one).await
+            }
             Some(Ending::Done) => Turned::Done,
             Some(Ending::Stopped | Ending::MadeRoom) => Turned::Stopped,
             // A no of theirs is for this time, whatever the model makes of it.
@@ -579,13 +857,14 @@ impl Turns<'_> {
         let Some(is) = &one.wish.is else {
             return Turned::Done;
         };
-        let alone = match &one.wish.app {
-            Some(app) => self.alone(app).await,
+        let app = one.wish.app.as_ref().or(one.message().map(|message| &message.app));
+        let alone = match app {
+            Some(app) => alone(self.place, app).await,
             None => None,
         };
         let picture = match alone {
             Some(picture) => Some(picture),
-            None => self.picture().await,
+            None => picture(self.place).await,
         };
         let Some(picture) = picture else {
             return Turned::Nothing;
@@ -628,34 +907,13 @@ impl Turns<'_> {
         }
     }
 
-    /// The windows of that app and nothing else, also behind theirs: nothing comes to the front for it, and what changes
-    /// in the others is no news. `None`: it shows none, or nobody can tell.
-    async fn alone(&self, app: &str) -> Option<Rc<Frame>> {
-        let place = self.place;
-        if !place.terms.can("ax.looks") {
-            return None;
-        }
-        let jpeg = place.client.looks_at(app).await?;
-        place.screen.read(&jpeg).ok().map(Rc::new)
-    }
-
-    /// `None`: the app keeps it back, or sends none.
-    async fn picture(&self) -> Option<Rc<Frame>> {
-        let screen = &self.place.screen;
-        screen.fresh().await.ok()?;
-        screen.ring.newest().filter(|frame| screen.hold.trusts(frame))
-    }
-
     /// `before`: the picture of the look before, when they have heard by then that it was so. `None`: nobody answered, or
     /// nobody can see.
     async fn asks(&self, one: &Repeat, is: &str, before: Option<&Rc<Frame>>, picture: &Rc<Frame>) -> Option<Look> {
         let judge = self.planning.looker().ok()??;
         let question = if before.is_some() { is_so_again() } else { is_so() };
         let images: Vec<Rc<Frame>> = before.into_iter().chain([picture]).cloned().collect();
-        let state = Map::from_iter([
-            (decider::SINCE.to_owned(), json!(on_the_clock(one.asked))),
-            (decider::NOW.to_owned(), json!(on_the_clock(now()))),
-        ]);
+        let state = times(one);
         let about = Observation {
             text: is,
             images: &images,
@@ -669,6 +927,56 @@ impl Turns<'_> {
             _ => None,
         }
     }
+}
+
+/// They type, click or talk.
+fn are_at_something(client: &Client) -> bool {
+    client.reported.acts() || client.they_talk().is_some()
+}
+
+/// The windows of that app and nothing else, also behind theirs: nothing comes to the front for it, and what changes in the
+/// others is no news. `None`: it shows none, or nobody can tell.
+async fn alone(place: &Workplace, app: &str) -> Option<Rc<Frame>> {
+    if !place.terms.can("ax.looks") {
+        return None;
+    }
+    let jpeg = place.client.looks_at(app).await?;
+    place.screen.read(&jpeg).ok().map(Rc::new)
+}
+
+/// `None`: the app keeps it back, or sends none.
+async fn picture(place: &Workplace) -> Option<Rc<Frame>> {
+    let screen = &place.screen;
+    screen.fresh().await.ok()?;
+    screen.ring.newest().filter(|frame| screen.hold.trusts(frame))
+}
+
+/// What went out by it since they asked, for whoever has to tell an answer from an older message: a chat seldom shows when
+/// something came, but always what came after what. `None`: nothing did.
+fn sent_since(one: &Repeat) -> Option<String> {
+    let sent = one.sent.as_ref()?;
+    let words = match one.message().map(|message| &message.words) {
+        Some(Words::Same(words)) => words,
+        _ => &sent.words,
+    };
+    let first = if words.is_empty() {
+        "A message".into()
+    } else {
+        quote(words)
+    };
+    Some(format!(
+        "{first} went out for the user at {}, and maybe more after it. Whatever somebody else wrote below that one in the \
+         chat came after the user had asked, also where more of the user's own messages stand below it",
+        on_the_clock(sent.at)
+    ))
+}
+
+/// Since when they want to know of it, and what time it is: for whoever looks.
+fn times(one: &Repeat) -> Map<String, Value> {
+    let times = [(decider::SINCE, one.asked), (decider::NOW, now())];
+    let times = times.map(|(name, at)| (name.to_owned(), json!(on_the_clock(at))));
+    let since = sent_since(one).map(|since| (decider::SENT.to_owned(), json!(since)));
+    times.into_iter().chain(since).collect()
 }
 
 /// All of one limit is used, or nearly, and it has not begun anew.

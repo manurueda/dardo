@@ -46,6 +46,7 @@ use dardo_voice::{Access, Heard, Lost, Permission};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
+use tokio::sync::oneshot;
 use tokio::time::{pause, sleep, timeout};
 
 use super::*;
@@ -1066,7 +1067,7 @@ async fn what_they_told_it_before_moves_into_a_file_that_they_can_read() {
         "the tasks stay where they are"
     );
     // They want no cards any more, and nothing of it is lost.
-    let marta = "\n- My password is hunter2\n\n## Marta\nMy partner\n";
+    let marta = "\n- My password is hunter2\n- My DNI is 12345678Z\n\n## Marta\nMy partner\n";
     fs::write(knows_file(&world.places()), world.known() + &marta[1..]).unwrap();
     world.set("");
     world.start();
@@ -1169,6 +1170,30 @@ async fn no_brain_gets_a_secret_and_forget_all_takes_it() {
     assert!(!world.view().knows_them);
 }
 
+/// Also what an older app noted by itself, and with no cards the file where theirs wait. What they asked for lately is
+/// no part of it.
+#[tokio::test(flavor = "local")]
+async fn forget_all_leaves_nothing_in_either_file() {
+    for mut world in [World::with_cards(), World::new()] {
+        let (theirs, before) = (knows_file(&world.places()), memory_file(&world.places()));
+        fs::write(&theirs, "## Marta\nMy partner").unwrap();
+        let noted = r#"{"tasks": [{"text": "open Notes"}], "preferences": [{"text": "I use Arc"}],
+            "remembered": [{"text": "I walk"}]}"#;
+        fs::write(&before, noted).unwrap();
+        world.start();
+        world.until(|view| view.doing.is_some()).await;
+        settle().await;
+        assert_eq!(world.knows()[0], "I walk");
+        world.brains.started().last().unwrap().remembered.clear();
+        world.say("say", json!({"text": "Gone."})).await;
+        assert_eq!(world.knows(), [""; 0]);
+        assert!(!theirs.exists());
+        let left = Memory::load(&before);
+        assert_eq!(left.context(), "Recent tasks (newest first): open Notes");
+        assert_eq!(left.told(), [""; 0]);
+    }
+}
+
 #[tokio::test(flavor = "local")]
 async fn delete_all_takes_the_file_too() {
     let mut world = World::with_cards();
@@ -1182,6 +1207,61 @@ async fn delete_all_takes_the_file_too() {
     assert!(!knows_file(&world.places()).exists());
     assert_eq!(world.knows(), [""; 0]);
     assert!(!world.view().keeps_anything());
+}
+
+fn marta() -> Card {
+    Card {
+        name: "Marta".into(),
+        text: "My partner".into(),
+        ..Card::default()
+    }
+}
+
+/// The one request that is still under way learns a card, and no other begins before that.
+#[tokio::test(flavor = "local")]
+async fn what_they_tell_it_after_delete_all_is_kept() {
+    let mut world = World::with_cards();
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    settle().await;
+    world.wish(Wish::Forget).await;
+    let own = world.brains.started().last().unwrap().remembered.clone();
+    own.change_book(|book| book.cards.push(marta()));
+    world.say("say", json!({"text": "Noted."})).await;
+    assert_eq!(world.known(), "# What Dardo knows of you\n\n## Marta\nMy partner\n");
+    assert_eq!(world.knows(), ["Marta: My partner"]);
+}
+
+/// A session that ends because of that can still learn one.
+#[tokio::test(flavor = "local")]
+async fn what_they_tell_it_as_their_settings_break_is_kept() {
+    let mut world = World::with_cards();
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    settle().await;
+    let own = world.brains.started().last().unwrap().remembered.clone();
+    world.set("cards = ");
+    world.change(|settings| settings.model = Some(GEMINI.into())).await;
+    assert!(world.view().problem.is_some());
+    own.change_book(|book| book.cards.push(marta()));
+    world.wish(Wish::Stop).await;
+    assert_eq!(world.known(), "# What Dardo knows of you\n\n## Marta\nMy partner\n");
+}
+
+/// They turn cards off while they want no memory, and later they want one.
+#[tokio::test(flavor = "local")]
+async fn what_waits_in_their_file_is_told_once_they_want_memory() {
+    let mut world = World::new();
+    world.settings.memory = false;
+    let theirs = "- I walk\n\n## Marta\nMy partner\n";
+    fs::write(knows_file(&world.places()), theirs).unwrap();
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    settle().await;
+    assert_eq!(world.known(), theirs);
+    world.change(|settings| settings.memory = true).await;
+    assert_eq!(world.knows(), ["I walk"]);
+    assert_eq!(world.known(), "# What Dardo knows of you\n\n## Marta\nMy partner\n");
 }
 
 #[tokio::test(flavor = "local")]
@@ -1360,6 +1440,31 @@ async fn an_answer_takes_the_pictures_to_no_other_display() {
     settle().await;
     world.wish(Wish::Ask("and what is this?".into())).await;
     assert_eq!(world.mac.looks_at(), looks_at(RIGHT), "the pointer lies there still");
+}
+
+/// They read on the right, with the pointer there, and the app with the keys is on the left. They ask twice, and move
+/// nothing in between.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_second_question_is_about_what_they_look_at_too() {
+    let mut world = World::new();
+    world.settings.mode = Mode::Background;
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    world.see().await;
+    world.mac.desk.point(Point::new(600.0, 10.0));
+    let mut looked = vec![];
+    for at in [10.0, 20.0] {
+        world.wish(Wish::Talk(true)).await;
+        looked.push(world.mac.looks_at());
+        world.let_go().await;
+        let asked = json!({"at": at, "said": "what does this say?"});
+        world.say("order.began", asked).await;
+        sleep(Duration::from_millis(1200)).await;
+        settle().await;
+        looked.push(world.mac.looks_at());
+    }
+    let theirs = Some(Sight::Screen(Some(RIGHT)));
+    assert!(looked.iter().all(|at| *at == theirs), "{looked:?}");
 }
 
 #[tokio::test(flavor = "local")]
@@ -2560,6 +2665,23 @@ async fn they_say_whether_it_may() {
     assert_eq!((answers(), world.scene().asks), (vec![("q4".into(), false)], None));
 }
 
+/// With the talk keys held, too. Nothing else shows beside a question.
+#[tokio::test(flavor = "local")]
+async fn its_card_says_that_nobody_heard_them() {
+    let world = World::ready().await;
+    let error = json!({"code": "audio", "message": "No speech heard"});
+    let question = json!({"confirm_id": "q1", "summary": "Press Send?", "countdown_s": 60.0});
+    world.say("confirm.request", question).await;
+    for _ in 0..2 {
+        world.say("error", error.clone()).await;
+        assert_eq!(world.scene().pill, "No speech heard\nPress Send?");
+    }
+    world.touch(Touch::Yes).await;
+    assert_eq!((answers(&world), world.scene().asks), (vec![("q1".into(), true)], None));
+    world.say("error", error).await;
+    assert_eq!(world.scene().pill, "No speech heard");
+}
+
 /// What the user, or their silence, said to each question.
 fn answers(world: &World) -> Vec<(String, bool)> {
     let heard = world.brain().heard().into_iter();
@@ -2885,9 +3007,15 @@ async fn the_brain_knows_what_is_open_when_they_begin_to_talk() {
         begins().await;
         assert_eq!(open.list(), [name], "as it is now");
     }
-    world.change(|settings| settings.only_app = Some("Mail".into())).await;
+    // The apps are still being asked.
+    let (say, later) = oneshot::channel();
+    world.mac.open_later.replace(Some(later));
     begins().await;
+    world.change(|settings| settings.only_app = Some("Mail".into())).await;
     assert!(open.list().is_empty(), "only Mail is shared");
+    let _ = say.send(());
+    begins().await;
+    assert!(open.list().is_empty(), "nor what comes late");
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]

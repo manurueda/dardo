@@ -54,7 +54,8 @@ use dardo_kernel::connection::Message;
 use dardo_kernel::egress::hears_here;
 use dardo_kernel::{Config, SessionClock};
 use dardo_language::ENGLISH;
-use dardo_planner::Ids;
+use dardo_live::voiced;
+use dardo_planner::{Ids, unseen};
 use dardo_protocol::brain::{
     ClientEvent, ClientState, Incoming, InputTextAppend, LiveStart, SessionCreate, Speaker, TaskId,
 };
@@ -307,6 +308,7 @@ impl Session {
     fn learn(&self, mut state: ClientState) -> Result<(), String> {
         let terms = &self.place.terms;
         self.place.screen.held(state.frames_held.clone())?;
+        self.place.screen.hold.misses(state.works_in.as_ref().and_then(unseen));
         if let Some(given) = state.drive_consent {
             terms.consent(given);
             if terms.mode() == Mode::Drive && terms.check(Mode::Drive).is_err() {
@@ -476,7 +478,7 @@ impl Session {
         let clock = self.place.clock;
         let mut came = Came::at(about.ended.map_or(clock.now(), |ended| clock.at(ended)));
         came.marks(WORDS, clock.now());
-        let words = clean_transcript(words);
+        let (words, is_unvoiced) = voiced(clean_transcript(words), &about.sound);
         let wants = shortcuts::wants(&words, &self.place);
         let steps = StepsOrder::read(&words, &self.place);
         let may_be_an_answer = !words.is_empty() && steps.is_none();
@@ -490,7 +492,7 @@ impl Session {
         }
         if words.is_empty() {
             self.place.orders("", By::Voice, came).fails(ENGLISH.hearing.nothing);
-            self.place.error(unheard::CODE, self.place.texts().hearing.nothing);
+            self.place.heard_nothing(is_unvoiced);
         } else if !is_answer {
             let trace = self.place.orders(&words, By::Voice, came);
             if let Some(lesson) = Lesson::read(&words, &self.place) {

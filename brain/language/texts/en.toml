@@ -105,8 +105,6 @@ try_again = "Try again"
 read = "Read"
 # Where they have asked for nothing yet. What is in quotes is for them to say.
 say_something = "Say “open Notes”"
-# A switch: Dardo leaves them their mouse.
-works_behind = "Work behind my windows"
 records = "Recording your voice"
 settings = "Settings"
 open_the_settings = "Open the settings"
@@ -156,7 +154,7 @@ accessibility.full = "Dardo cannot read or use other apps, so no screen is sent 
 microphone.short = "Turn on Microphone for Dardo"
 microphone.full = "Dardo cannot hear you. In System Settings > Privacy & Security > Microphone, turn on Dardo."
 some_apps_only.short = "Dardo may use only the apps you chose"
-some_apps_only.full = "macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps."
+some_apps_only.full = "macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps."
 # One line each. A reason stands under them.
 cannot_be_stopped = "Dardo could not stop for you"
 settings_file = "Your settings file has a mistake"
@@ -403,6 +401,8 @@ back = "Back"
 microphone = "Microphone"
 system_default = "System default"
 not_connected = "One that is not connected"
+# A switch: Dardo leaves them their mouse.
+works_behind = "Work behind my windows"
 text_size = "Text size of answers"
 standard = "Standard"
 large = "Large"
@@ -803,6 +803,24 @@ no_yes = "It waited for your yes: {what}"
 used_up = "Waiting: your Claude plan is used up"
 # They said "stop", and that is what goes on no more: one or more of them, with a comma between.
 stopped = "Stopped: {what}"
+# Before a message goes out by itself, again and again. This is the only question about it: what goes out, to whom, where,
+# how often, that nobody is asked again, and until when, in this order. Its card has three lines, some 110 letters in all,
+# and nobody is asked for a yes to words that it cuts off: with each letter more here, fewer messages can go out by one yes.
+# "text" is the message in quotes, or new_words. "time" is "10 min", "until" is "until 22:00", and "what" is what Dardo
+# looks for each time, in quotes: “Ada has answered”.
+send_on = "Send {text} to {who} in {app} every {time} without asking, until you stop it?"
+send_until = "Send {text} to {who} in {app} every {time} without asking, {until}?"
+send_until_so = "Send {text} to {who} in {app} every {time} without asking, until {what}?"
+send_times.one = "Send {text} to {who} in {app} once without asking?"
+send_times.other = "Send {text} to {who} in {app} {count} times, every {time}, without asking?"
+# The same for a message that waits until something is so. The first goes out once, the other one each time.
+send_once_so = "Send {text} to {who} in {app} without asking, once I see {what}?"
+send_each_so = "Send {text} to {who} in {app} without asking, each time I see {what}?"
+# The same card once ten of them have gone out: whether more do. "count" is how many went out since the beginning.
+go_on.one = "I have sent {text} to {who} in {app}. Go on without asking?"
+go_on.other = "I have sent {text} to {who} in {app} {count} times. Go on without asking?"
+# In place of the message, where its words are others each time. "what" is what it is about, in quotes: “today's sales”.
+new_words = "a text about {what}"
 
 # What Dardo says before it does something, in one plain sentence, as somebody says it who is about to do it. Often it
 # only counts down to it, and this is all that they read. Where it has to wait for their yes, "asked" makes a question
@@ -1124,10 +1142,10 @@ not_gone = "It has not gone yet: Claude Code still has it in the box."
 no_reaction = "I have answered, but Claude Code has not reacted yet."
 gone = "Claude Code has your message now."
 
-# An app opened, and it is behind their windows. "switch" is the name of the one in the menu ("works_behind"), in the
-# language of their windows, which can be another one than this.
+# An app opened, and it is behind their windows. "switch" is the name of the one in the settings ("works_behind"), in
+# the language of their windows, which can be another one than this.
 is_open = "It is open."
-is_open_behind = "It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo."
+is_open_behind = "It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo."
 
 copied_a_picture = "I copied a picture to your clipboard. It replaced what you had copied before."
 
@@ -1609,6 +1627,24 @@ is_better = "Better"
 today = "{number}, today"
 yesterday = "{number}, yesterday"
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+date = 2026-12-28
+# Claude Code renews the login of its user by itself. Dardo stopped it in the middle of that, and they had to sign in anew.
+better.signs_nobody_out = "Dardo no longer signs you out of Claude Code"
+# Of a cough or a knock at the table, while a question waits for their answer.
+better.noise_is_no_yes = "A noise is no longer taken for your “yes”"
+# Of the card with the question, which stays on the screen.
+better.says_not_heard = "If it didn’t hear your answer, the question says so"
+# Of what Dardo sends again and again, as in “every day at ten write to Ana”. After ten messages it asks whether to go on.
+better.one_yes = "A message that repeats asks for one “yes”, not one each time"
+# It was in the menu. In quotes is the name of the switch, `works_behind`, and "General" is the page of the settings, `general` in [window].
+better.works_behind = "“Work behind my windows” is in Settings, under General"
+# Of that switch: whoever turns it on, or had it on, agrees to more than the pictures of the screen that they know of. Claude
+# gets pictures of the app that Dardo works in, with all that their own windows cover of it, and of no other app behind them.
+better.sees_behind = "With it on, Claude sees the app behind your windows"
+# Of the report of a fault, which they can read before they send it.
+better.report_leaves_out = "A report leaves out what Dardo remembers of you"
 
 [news."0.5.6"]
 date = 2026-12-27

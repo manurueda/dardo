@@ -81,8 +81,6 @@ try_again = "Νέα δοκιμή"
 read = "Ανάγνωση"
 # en: Say “open Notes”
 say_something = "Πείτε «άνοιξε τις Σημειώσεις»"
-# en: Work behind my windows
-works_behind = "Δουλεύει πίσω από τα παράθυρά μου"
 # en: Recording your voice
 records = "Ηχογραφεί τη φωνή σας"
 # en: Settings
@@ -148,8 +146,8 @@ microphone.short = "Επιτρέψτε στο Dardo το Μικρόφωνο"
 microphone.full = "Το Dardo δεν μπορεί να σας ακούσει. Στις Ρυθμίσεις συστήματος > Απόρρητο και ασφάλεια > Μικρόφωνο, ενεργοποιήστε το Dardo."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Επιτρέψατε μόνο ορισμένες εφαρμογές"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "Το macOS αφήνει το Dardo να χρησιμοποιεί μόνο τις εφαρμογές που επιλέξατε, και όσα πληκτρολογεί μπορεί να χαθούν. Επιτρέψτε του όλο το Mac στις Ρυθμίσεις συστήματος > Απόρρητο και ασφάλεια > System & App Protection Override, ή ενεργοποιήστε το «Δουλεύει πίσω από τα παράθυρά μου» στο μενού, για να δουλεύει σε μία από αυτές τις εφαρμογές."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "Το macOS αφήνει το Dardo να χρησιμοποιεί μόνο τις εφαρμογές που επιλέξατε, και όσα πληκτρολογεί μπορεί να χαθούν. Επιτρέψτε του όλο το Mac στις Ρυθμίσεις συστήματος > Απόρρητο και ασφάλεια > System & App Protection Override, ή ενεργοποιήστε το «Δουλεύει πίσω από τα παράθυρά μου» στις ρυθμίσεις του Dardo, για να δουλεύει σε μία από αυτές τις εφαρμογές."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Το Dardo δεν θα σταματά όταν το ζητάτε"
 # en: Your settings file has a mistake
@@ -503,6 +501,8 @@ microphone = "Μικρόφωνο"
 system_default = "Προεπιλογή συστήματος"
 # en: One that is not connected
 not_connected = "Ένα που δεν είναι συνδεδεμένο"
+# en: Work behind my windows
+works_behind = "Δουλεύει πίσω από τα παράθυρά μου"
 # en: Text size of answers
 text_size = "Μέγεθος κειμένου στις απαντήσεις"
 # en: Standard
@@ -1520,8 +1520,8 @@ gone = "Το Claude Code έχει τώρα το μήνυμά σας."
 
 # en: It is open.
 is_open = "Η εφαρμογή είναι ανοιχτή."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "Η εφαρμογή είναι ανοιχτή, αλλά πίσω από τα παράθυρά σας. Για να τη δείτε, απενεργοποιήστε το «{switch}» στο μενού του Dardo."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "Η εφαρμογή είναι ανοιχτή, αλλά πίσω από τα παράθυρά σας. Για να τη δείτε, απενεργοποιήστε το «{switch}» στις ρυθμίσεις του Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Αντέγραψα μια εικόνα στο πρόχειρό σας. Πήρε τη θέση αυτού που είχατε αντιγράψει πριν."

@@ -83,8 +83,6 @@ try_again = "Poskusi znova"
 read = "Preberi"
 # en: Say “open Notes”
 say_something = "Recite »open Notes«"
-# en: Work behind my windows
-works_behind = "Delo za mojimi okni"
 # en: Recording your voice
 records = "Snema vaš glas"
 # en: Settings
@@ -154,8 +152,8 @@ microphone.short = "Vklopite Mikrofon za Dardo"
 microphone.full = "Dardo vas ne sliši. V Nastavitvah sistema > Zasebnost in varnost > Mikrofon vklopite Dardo."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo sme le v izbrane aplikacije"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "Dardo sme v sistemu macOS uporabljati le aplikacije, ki ste jih izbrali, in to, kar tipka, se lahko izgubi. Dostop do celotnega Maca mu dovolite v Nastavitvah sistema > Zasebnost in varnost > System & App Protection Override. Lahko pa v meniju vklopite »Delo za mojimi okni« in delal bo v eni od teh aplikacij."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "Dardo sme v sistemu macOS uporabljati le aplikacije, ki ste jih izbrali, in to, kar tipka, se lahko izgubi. Dostop do celotnega Maca mu dovolite v Nastavitvah sistema > Zasebnost in varnost > System & App Protection Override. Lahko pa v nastavitvah aplikacije Dardo vklopite »Delo za mojimi okni« in delal bo v eni od teh aplikacij."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Dardo se ne bi mogel ustaviti"
 # en: Your settings file has a mistake
@@ -513,6 +511,8 @@ microphone = "Mikrofon"
 system_default = "Privzeto sistemsko"
 # en: One that is not connected
 not_connected = "Ni priključen"
+# en: Work behind my windows
+works_behind = "Delo za mojimi okni"
 # en: Text size of answers
 text_size = "Velikost besedila odgovorov"
 # en: Standard
@@ -1578,8 +1578,8 @@ gone = "Claude Code zdaj ima vaše sporočilo."
 
 # en: It is open.
 is_open = "Odprto je."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "Odprto je, a za vašimi okni. Če želite to videti, v meniju aplikacije Dardo izklopite »{switch}«."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "Odprto je, a za vašimi okni. Če želite to videti, v nastavitvah aplikacije Dardo izklopite »{switch}«."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "V vaše odložišče sem kopiral sliko. Nadomestila je, kar je bilo prej v njem."

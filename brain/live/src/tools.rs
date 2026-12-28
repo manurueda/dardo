@@ -21,7 +21,7 @@ use tokio::sync::mpsc::UnboundedSender;
 use tokio::time::Instant;
 
 use crate::command::after_the_end;
-use crate::desk::{ActingTurn, Adds, Before, Delegated, Desk, News, Note, Order, Since};
+use crate::desk::{ActingTurn, Adds, Before, Delegated, Desk, News, Note, Order, Since, Works};
 use crate::eyes::Eyes;
 use crate::failure::Failure;
 use crate::history::{LIST_LASTS, Past};
@@ -1148,8 +1148,8 @@ impl Tools {
     }
 
     /// Something is done again and again from now on, or no longer.
-    pub fn repeat(&self, line: Repeating) -> Result<String, String> {
-        self.desk.repeat(line)
+    pub async fn repeat(&self, line: Repeating) -> Result<String, String> {
+        self.desk.repeat(line).await
     }
 
     /// What is done again and again, for the model.
@@ -1185,6 +1185,10 @@ impl Tools {
     /// They want to be asked nothing.
     pub fn wants_no_questions(&self) -> bool {
         self.desk.is_ultra_fast()
+    }
+
+    pub fn works(&self) -> Works {
+        self.desk.works()
     }
 
     /// The user wants to say `says` for `means` from now on, or for nothing any
@@ -1303,7 +1307,7 @@ impl Turn<'_> {
         Ok(match reply {
             Reply::No => Became::Left,
             Reply::Yes | Reply::YesToAll(_) => became.get(),
-            Reply::Else(_) | Reply::Nothing | Reply::Gone => Became::Open,
+            Reply::Else(_) | Reply::Nothing | Reply::Gone | Reply::Unasked(_) => Became::Open,
         })
     }
 }

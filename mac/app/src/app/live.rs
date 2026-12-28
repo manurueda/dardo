@@ -380,7 +380,7 @@ impl App {
         // While devices change it is gone for a moment, which is no news.
         if self.try_later(MICROPHONE) == 2 {
             let notice = setback.notice(&self.shown().notices);
-            self.evidence.fails_in_passing(&notice.full);
+            self.evidence().fails_in_passing(&notice.full);
             self.mention(&Notice::line(&notice.short));
         }
         self.setback = Some(setback);

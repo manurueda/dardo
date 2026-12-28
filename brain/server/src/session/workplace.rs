@@ -16,7 +16,7 @@ use dardo_language::{Texts, Written};
 use dardo_lines::drawing::Shape;
 use dardo_lines::keys::{is_media, is_screenshot};
 use dardo_lines::{Command, Effect, Grammar, Verb, quote};
-use dardo_live::Failure;
+use dardo_live::{Failure, Works};
 use dardo_planner::{ElementStore, Ended, Forecast, Journal, Parts, Runner, Settings, need_a_look};
 use dardo_protocol::brain::Speaker;
 use dardo_protocol::{ErrorEvent, Label, Mode, WireCommand, ev};
@@ -37,6 +37,7 @@ use super::screen::Screen;
 use super::steps::Shown;
 use super::terms::Terms;
 use super::trace::{Came, Trace, Traced, Traces};
+use super::unheard;
 use super::wire::Wire;
 use crate::services::{Judge, Services};
 
@@ -148,6 +149,12 @@ impl Workplace {
         self.client.wire.error(code, message);
     }
 
+    /// Of what they said, or only of a noise. `unvoiced`: it was a yes that does not count.
+    pub fn heard_nothing(&self, unvoiced: bool) {
+        let code = if unvoiced { unheard::NO_VOICE } else { unheard::CODE };
+        self.error(code, self.texts().hearing.nothing);
+    }
+
     /// A few words for the user.
     pub fn says(&self, text: String) {
         self.client.says(text);
@@ -195,6 +202,14 @@ impl Workplace {
     /// A line of Live that needs an app is next.
     pub fn works(&self) {
         self.worked.set(true);
+    }
+
+    pub fn works_where(&self) -> Works {
+        if self.terms.mode() != Mode::Background || self.terms.target_app.is_some() {
+            return Works::InFront;
+        }
+        let front = || self.client.reported.front_app();
+        Works::Behind(if self.worked.get() { None } else { front() })
     }
 
     /// The user says something new to Live. The app forgets where the last line
@@ -247,7 +262,8 @@ impl Workplace {
         let pressing = Pressing::begin(&self.payments, &asked);
         let trace = turn.trace().clone();
         let (client, terms) = (self.client.clone(), self.terms.clone());
-        let hands = Rc::new(RunHands::new(client, terms, self.clock, asked, trace.clone()));
+        let ring = self.screen.ring.clone();
+        let hands = Rc::new(RunHands::new(client, terms, self.clock, asked, trace.clone(), ring));
         let gate = Gate::new(decider, hands.clone(), self.safety(mode), self.client.keyboard.clone());
         let parts = Parts {
             settings: Settings {

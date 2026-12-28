@@ -9,20 +9,22 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use dardo_gate::{
-    AskedFor, Asks, Effect, Effects, Reply, approves, asks_first, is_a_bare_no, is_another_try, is_still, is_worth,
-    is_yes_or_no, pays_for, reader, refers_back, says_how_it_pays,
+    AskedFor, Asks, Effect, Effects, Looked, Reply, approves, asks_first, is_a_bare_no, is_another_try, is_still,
+    is_worth, is_yes_or_no, pays_for, reader, refers_back, says_how_it_pays,
 };
 use dardo_kernel::noted::{NoNotes, Noted, Notes, Who};
 use dardo_lines::{Element, LineId};
 use dardo_list::{Did, Id, Work};
 use dardo_live::{Since, names_it};
 use dardo_text::text::{len, suffix};
+use futures_util::future::{LocalBoxFuture, ready};
 use tokio::time::Instant;
 
 pub use self::open::{Open, Payments, Pressing};
 use super::agreed::Agreed;
 use super::paying::Paying;
 use super::remembered::{says_to_keep_it, wants_it_kept};
+use super::repeating::OneYes;
 
 /// Of what the user said, in characters. They see the end of it.
 pub const MAX_WORDS: usize = 400;
@@ -253,6 +255,8 @@ pub struct Asked {
     paying: RefCell<Option<Rc<Paying>>>,
     /// What its lines are for, on the list of all that they want.
     works: Works,
+    /// It goes on by itself, and they may have said yes to the message that goes out by it.
+    one_yes: Option<Rc<OneYes>>,
 }
 
 impl Asked {
@@ -261,6 +265,19 @@ impl Asked {
             once: Some(cause.into()),
             ..Asked::default()
         })
+    }
+
+    /// The same for one turn of what goes on by itself.
+    pub fn in_a_turn(cause: Cause, one_yes: Option<Rc<OneYes>>) -> Rc<Asked> {
+        Rc::new(Asked {
+            once: Some(cause.into()),
+            one_yes,
+            ..Asked::default()
+        })
+    }
+
+    pub fn one_yes(&self) -> Option<&Rc<OneYes>> {
+        self.one_yes.as_ref()
     }
 
     /// What they said to a line of it that waited for them. Unless it was a
@@ -273,7 +290,7 @@ impl Asked {
             _ => {}
         }
         let words = match reply {
-            Reply::Yes | Reply::Nothing | Reply::Gone => return,
+            Reply::Yes | Reply::Nothing | Reply::Gone | Reply::Unasked(_) => return,
             Reply::No => "not yet",
             Reply::YesToAll(words) => words,
             Reply::Else(words) if asks.only_tells() => words,
@@ -939,6 +956,21 @@ impl Asked {
     /// Whether words of theirs were lost since they asked for that.
     pub fn is_in_doubt(&self) -> bool {
         self.works.entry().is_some_and(|(list, id)| list.is_in_doubt(id))
+    }
+
+    /// Whether they looked for a word while they said that. See [`Asked::stay_silent`].
+    pub fn looked_for_a_word(&self) -> Looked {
+        self.works
+            .entry()
+            .map_or(Looked::Never, |(list, id)| list.looked_for_a_word(id))
+    }
+
+    /// Ends when they have been silent for so long that nothing more comes. False: they talk again before that.
+    pub fn stay_silent(&self) -> LocalBoxFuture<'_, bool> {
+        match self.works.entry() {
+            Some((list, _)) => list.stay_silent(),
+            None => Box::pin(ready(true)),
+        }
     }
 
     /// They said yes to a line of it.
@@ -1687,9 +1719,11 @@ pub(crate) mod tests {
     /// One that they still talk of.
     pub const SAID: Id = 4;
 
-    /// A list with those two, and what it was told of their lines. And whether words of theirs were lost.
+    /// A list with those two, and what it was told of their lines. And whether words of theirs were lost, or they looked
+    /// for one: then they are [silent for so long](SILENT).
     #[derive(Default)]
-    pub struct FakeWork(pub RefCell<Vec<(Id, Did)>>, pub Cell<bool>);
+    pub struct FakeWork(pub RefCell<Vec<(Id, Did)>>, pub Cell<bool>, pub Cell<Looked>);
+    pub const SILENT: Duration = Duration::from_secs(9);
 
     impl Work for FakeWork {
         fn next(&self, _: Hand) -> LocalBoxFuture<'_, Vec<Given>> {
@@ -1718,6 +1752,18 @@ pub(crate) mod tests {
 
         fn is_sure(&self, _: Id) {
             self.1.set(false);
+            self.2.set(Looked::Never);
+        }
+
+        fn looked_for_a_word(&self, _: Id) -> Looked {
+            self.2.get()
+        }
+
+        fn stay_silent(&self) -> LocalBoxFuture<'_, bool> {
+            Box::pin(async {
+                sleep(SILENT).await;
+                true
+            })
         }
 
         fn order(&self, id: Id) -> u32 {

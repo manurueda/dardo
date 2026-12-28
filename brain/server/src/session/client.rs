@@ -47,6 +47,8 @@ pub const LISTS_WITHIN: Duration = Duration::from_secs(2);
 pub const TELLS_WITHIN: Duration = Duration::from_millis(300);
 /// The app gives up after 5 s.
 const LOOKS_WITHIN: Duration = Duration::from_secs(7);
+/// It only measures its letters, but may be at something else.
+const FITS_WITHIN: Duration = Duration::from_secs(2);
 /// How often somebody looks whether what they are to pay with is still there.
 const LOOKS_EVERY: Duration = Duration::from_secs(3);
 /// Once it was seen that they have done what only they can, they may begin to say so for so long.
@@ -691,15 +693,19 @@ impl Client {
         kept.is_none_or(|kept| !kept.is_empty())
     }
 
-    /// Whether `open` would bring an app by that name, of an app that can
-    /// `ax.app`.
+    /// Whether `open` would bring an app by that name, of an app that can `ax.app`.
     pub async fn has_app(&self, name: &str) -> bool {
+        self.app(name).await.is_some()
+    }
+
+    /// The one that it would bring: what it is called, and which program it is, if the app says that.
+    pub async fn app(&self, name: &str) -> Option<Element> {
         let query = AxQuery {
             opens: Some(name.into()),
             ..AxQuery::default()
         };
         let found = self.list(query, TELLS_WITHIN).await;
-        found.is_some_and(|found| !found.is_empty())
+        found?.into_iter().next()
     }
 
     /// The windows of the app of that name and nothing else, also those behind others,
@@ -711,6 +717,17 @@ impl Client {
         };
         let picture = self.ask(query, LOOKS_WITHIN).await?.picture?;
         BASE64_STANDARD.decode(picture).ok()
+    }
+
+    /// Whether the card of a question shows all of these words: nobody can say yes for good to what it cuts off. An app
+    /// that does not know may cut them.
+    pub async fn fits(&self, words: &str) -> bool {
+        let query = AxQuery {
+            fits: Some(words.into()),
+            ..AxQuery::default()
+        };
+        let found = self.ask(query, FITS_WITHIN).await;
+        found.is_some_and(|found| found.fits == Some(true))
     }
 
     /// What has the keys once they are where the last line put them, of an app

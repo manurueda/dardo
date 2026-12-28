@@ -37,11 +37,12 @@ mod theirs;
 mod thinking;
 mod tools;
 mod user;
+mod voiced;
 mod waiting;
 
 pub use app_asks::{after_the_end, is_meant};
 pub use command::LOOK_AT_IT;
-pub use desk::{ActingTurn, Adds, Before, Delegated, Desk, NOT_UNDERSTOOD, News, Note, Order, Ordered, Since};
+pub use desk::{ActingTurn, Adds, Before, Delegated, Desk, NOT_UNDERSTOOD, News, Note, Order, Ordered, Since, Works};
 pub use errand::Errand;
 pub use eyes::{Act, Eyes};
 pub use failure::Failure;
@@ -57,3 +58,4 @@ pub use reply::asks;
 pub use targets::Targets;
 pub use theirs::THEIRS_LASTS;
 pub use tools::{AFTER_A_FAILURE, BUSY, Tools};
+pub use voiced::voiced;

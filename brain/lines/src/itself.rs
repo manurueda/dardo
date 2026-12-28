@@ -141,12 +141,32 @@ pub fn names_a_file(text: &str) -> bool {
         Pattern::plain(&format!(r"(?<![\w.-]){name}(?!\.*[\w-])"))
     });
     let text = ADDRESS.replace(&casefold(text), |found| match group(found, 1) {
-        "file" => decoded(group(found, 0)).unwrap_or_else(|| group(found, 0).into()),
+        // A code can stand for a capital.
+        "file" => decoded(group(found, 0)).map_or_else(|| group(found, 0).into(), |link| casefold(&link)),
         _ => String::new(),
     });
     let text = text.replace(['"', '\''], "");
     // Every line that types is read here, and hardly any goes on.
-    text.contains(NAME) && FOLDER.is_in(&text) || text.contains(KNOWS) && ALONE.is_in(&text)
+    text.contains(NAME) && (FOLDER.is_in(&text) || FOLDER.is_in(&straight(&text)))
+        || text.contains(KNOWS) && ALONE.is_in(&text)
+}
+
+/// The same paths by the shortest way: "./" and a second slash lead nowhere, and "trains/../" back to where it was.
+fn straight(text: &str) -> String {
+    fn name(part: &str) -> &str {
+        part.trim_end_matches(['/', '\\'])
+    }
+    let mut way: Vec<&str> = vec![];
+    for part in text.split_inclusive(['/', '\\']) {
+        match (name(part), way.last().copied().map(name)) {
+            ("" | ".", Some(_)) => {}
+            ("..", Some(last)) if last != ".." => {
+                way.pop();
+            }
+            _ => way.push(part),
+        }
+    }
+    way.concat()
 }
 
 #[cfg(test)]
@@ -322,6 +342,19 @@ mod tests {
             "file:///home/ada/.config/dardo/config.toml",
             "FILE:///home/ada/Library/Application%20Support/Dardo/settings.json",
             "file:///home/ada/.dardo/100%.txt",
+            "file:///home/ada/.config/%44ardo/config.toml",
+            // By a way around.
+            "~/.config/./dardo/config.toml",
+            "~/.config//./dardo",
+            "~/.config/trains/../dardo/config.toml",
+            "~/.config/trains/old/../../dardo",
+            "~/.config/dardo/../dardo/config.toml",
+            "/home/ada/notes/../.config/trains/.././dardo/config.toml",
+            "~/Library/Application Support/./Dardo/settings.json",
+            "~/Library/./Application Support/My trains/../Dardo",
+            "file:///home/ada/.config/%2e/dardo/config.toml",
+            r"notepad ~\.config\trains\..\dardo\config.toml",
+            "nano ~/notes/train.txt ~/.config/trains/../dardo/config.toml",
             // From within the folder.
             "nano knows.md",
             "echo '## Marta'>>./KNOWS.md",
@@ -344,6 +377,11 @@ mod tests {
             "~/Library/Application Support/Dardos",
             "~/Library/Application Support/Trains/dardo",
             "~/.config/trains/config.toml",
+            "~/.config/../dardo",
+            "~/.config/dardos/../trains",
+            "~/.config/trains/dardo/..",
+            "../../dardo",
+            "~/.config and ../dardo",
             "https://example.com/dardo",
             "https://example.com/.config/dardo/config.toml",
             "HTTP://example.com/.dardo/",

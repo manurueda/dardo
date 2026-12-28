@@ -25,8 +25,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::mem::take;
 use std::time::Duration;
 
-use dardo_gate::agrees;
 use dardo_gate::early::{Early, Why};
+use dardo_gate::{Looked, agrees, agrees_to_send};
 use dardo_kernel::Sentence;
 use dardo_lines::LineId;
 use dardo_text::tongue::Tongue;
@@ -99,6 +99,9 @@ pub struct List {
     was_told: bool,
     /// The last sentence before words of theirs that nobody could tell, or that were cut off.
     lost_after: Option<u64>,
+    /// The last sentence behind which they looked for a word, and whether they have said nothing since.
+    looked_behind: Option<u64>,
+    is_unfinished: bool,
     /// They have wanted these all the same since: until which sentence.
     sure: BTreeMap<Id, u64>,
     /// The Director answered these with a "wait": all that waits heard of them.
@@ -240,6 +243,13 @@ impl List {
     pub fn hears(&mut self, sentence: Sentence) -> Vec<Event> {
         self.begins(self.nobodys_before(&sentence));
         let mut events = self.talks();
+        // With its rest it can be heard as one.
+        if self
+            .looked_behind
+            .is_some_and(|behind| sentence.replaces.contains(&behind))
+        {
+            (self.looked_behind, self.is_unfinished) = (Some(sentence.number), false);
+        }
         (self.knows_the_end, self.is_corrected, self.is_held) = (false, false, false);
         if !sentence.replaces.is_empty() {
             events.extend(self.was_heard_wrong(&sentence));
@@ -313,6 +323,39 @@ impl List {
         let is_it = |words: String| !words.is_empty() && [&all, &step].contains(&&words);
         let mut since = self.heard.iter().filter(|it| !is_before(it.number));
         !since.any(|it| agrees(&it.words) || is_it(letters(&it.words)))
+    }
+
+    /// What they said last needs more behind it: "tell her that…", "eh…". No word of theirs was lost, so there is nothing
+    /// to ask them now.
+    pub fn looks_for_a_word(&mut self) -> Vec<Event> {
+        (self.looked_behind, self.is_unfinished) = (Some(self.last_heard()), true);
+        vec![]
+    }
+
+    /// They were asked about something, and what they said last goes on instead. So they had only seemed to have finished,
+    /// and they may do that again: it is as if they had looked for a word.
+    pub fn goes_on_over_a_question(&mut self) -> Vec<Event> {
+        (self.looked_behind, self.is_unfinished) = (Some(self.last_heard()), false);
+        vec![]
+    }
+
+    /// Whether they looked for a word while they said this. Once they say that it may go, that is over.
+    pub fn looked_for_a_word(&self, id: Id) -> Looked {
+        let Some(behind) = self.looked_behind.filter(|behind| self.sure.get(&id) < Some(behind)) else {
+            return Looked::Never;
+        };
+        let is_of_it = |entry: &Entry| entry.by == By::Voice && entry.from.iter().any(|number| *number <= behind);
+        let mut since = self.heard.iter().filter(|it| it.number > behind);
+        let may_go = since.any(|it| agrees(&it.words) || agrees_to_send(&it.words));
+        if may_go || !self.get(id).is_some_and(is_of_it) {
+            return Looked::Never;
+        }
+        // Whatever else they say is no rest of it: to somebody who came in, or a noise that was written down.
+        let has_its_rest = |entry: &Entry| entry.from.iter().any(|number| *number > behind);
+        match self.is_unfinished && !self.get(id).is_some_and(has_its_rest) {
+            true => Looked::Last,
+            false => Looked::Before,
+        }
     }
 
     /// They said yes to a line of it.
@@ -434,6 +477,7 @@ impl List {
         self.order += 1;
         self.is_open = true;
         (self.is_told, self.was_told, self.lost_after) = (false, false, None);
+        (self.looked_behind, self.is_unfinished) = (None, false);
         self.sure.clear();
         self.unsure.clear();
         self.held_by.clear();

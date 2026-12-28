@@ -1,4 +1,5 @@
 use super::*;
+use dardo_protocol::brain::FrameMeta;
 use std::iter::repeat_n;
 use tokio::time::sleep_until;
 
@@ -132,6 +133,20 @@ async fn says_so_when_there_is_nothing_to_see() {
     let model = ScriptedModel::new(["DONE"]);
     answer(&world, &model, "open Safari and go on", false).await;
     assert!(!model.prompt(0).contains("LOOK"), "it would see nothing");
+}
+
+/// All that it sees is the user's, and the app that it works in shows no window there.
+#[tokio::test(start_paused = true)]
+async fn hears_each_time_why_it_sees_nothing_of_the_app_that_it_works_in() {
+    let why = "\"Chat\", where you work, shows no window.";
+    let world = World::new();
+    world.hold.misses(Some(why.into()));
+    let model = ScriptedModel::new(["LOOK", "DONE"]);
+    answer(&world, &model, "go ahead", false).await;
+    for n in 0..2 {
+        let told = model.prompt(n);
+        assert!(told.ends_with(&format!(" {why}]")), "{told}");
+    }
 }
 
 #[tokio::test(start_paused = true)]
@@ -389,6 +404,41 @@ async fn looks_again_when_what_it_did_has_settled() {
     let (_, turns) = futures_util::future::join(answer(&world, &model, "a new note", true), slides_in).await;
     assert!(model.prompt(1).contains("the screen changed after that screenshot"));
     assert_eq!(turns, 1);
+}
+
+/// The first click is into an app that the windows of the user cover, and leads the pictures there. The second one was
+/// written for what the screen showed, and something else is at those pixels now.
+#[tokio::test(start_paused = true)]
+async fn no_place_of_a_picture_of_the_screen_is_used_in_one_of_an_app() {
+    let world = World::new();
+    world.desk.takes.set(Duration::from_millis(40));
+    let of = |region, app: Option<&str>| FrameMeta {
+        region: Some(region),
+        app: app.map(Into::into),
+        ..FrameMeta::default()
+    };
+    world
+        .ring
+        .newest()
+        .unwrap()
+        .describe(of([0.0, 0.0, 640.0, 480.0], None));
+    let model = ScriptedModel::new(["click 5 5\nclick 100 100\nDONE", "click 9 9\nDONE"]);
+    let goes_there = async {
+        sleep(Duration::from_millis(20)).await;
+        let alone = marked(world.clock.now(), &[]);
+        alone.describe(of([200.0, 100.0, 320.0, 240.0], Some("Notes")));
+        world.ring.push(alone);
+    };
+    join(answer(&world, &model, "tick both", true), goes_there).await;
+    assert_eq!(*world.desk.lines.borrow(), ["click 5 5", "click 9 9"]);
+    let told = model.prompt(1);
+    assert!(
+        told.contains("click 100 100 (not run: the screen changed after that screenshot."),
+        "{told}"
+    );
+    let of_what = "[A screenshot of \"Notes\" alone as it is now is attached; it is 320x240 pixels. You work there \
+                   behind the windows of the user, who sees those and not this.]";
+    assert!(told.contains(of_what), "{told}");
 }
 
 /// The screenshot shows what was there before. A click where something was

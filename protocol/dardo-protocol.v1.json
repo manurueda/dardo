@@ -281,13 +281,19 @@
                                     "takes_text": {"type": "boolean", "description": "Whether text typed now goes into a text there. false only when that is certain, as of a page to read or a button: the brain then types nothing. Absent: the client cannot tell, as of a game."},
                                     "after_cmd": {"type": "string", "description": "cmd_id of the last command the client had run when it read this focus; the brain ignores a focus read that a later focus-moving command may have made stale."},
                                     "hidden": {"enum": ["filled", "empty"], "description": "As in an AXElement."}}},
+        "works_in": {"type": "object", "required": ["app"], "additionalProperties": false,
+                     "description": "Only in Background without a target app: the app that the next key lines go to, when another one is in front of the user. A question about a line that they cannot see says its name.",
+                     "properties": {"app": {"type": "string"},
+                                    "unseen": {"enum": ["gone", "no_window", "no_frame"], "description": "Why the newest frame shows nothing of it: it had a window on this desktop and has none any more, it has shown none there, or its first frame has not come yet. What that frame shows is the user's, so the client presses nothing at a place in it and answers stale_target. The model hears why. Absent: the newest frame shows it, or the client has not looked for a window of it yet."}}},
         "frames_held": {"type": "string", "maxLength": 200, "description": "Present while the client has held every frame for about 2 s because it cannot hide a password field or has no Accessibility access: the reason. The brain starts no turn and Live acts on nothing until it is gone and a newer frame arrives."},
         "app_asks": {"type": "string", "maxLength": 200, "description": "What an app asks the user now and did not ask before the agent began, in a sheet, an alert or a dialog of a web page: its title and its first words, on one line, and never a value. A question often comes up a moment after the command that brought it, so the client looks for about 2 s after the last one, and no longer once the user pressed something. Never told while frames are held. Absent: there is none, or the client cannot tell."},
         "acts": {"type": "boolean", "description": "True: the user typed, clicked or scrolled in the last 3 s. What Dardo does again and again by itself waits until they rest their hands. Absent: they did not, or the client cannot tell."}
       },
       "examples": [{"held": [], "frontmost_app": null, "pointer": {"x": 600, "y": 400}},
                    {"held": [], "frontmost_app": "Notes", "pointer": {"x": 600, "y": 400},
-                    "app_asks": "Do you want to keep this new document?"}]
+                    "app_asks": "Do you want to keep this new document?"},
+                   {"held": [], "frontmost_app": "Notes", "pointer": {"x": 600, "y": 400},
+                    "works_in": {"app": "Mail", "unseen": "gone"}}]
     },
     "FrameMeta": {
       "x-events": ["media.frame.meta"], "x-direction": "client-to-brain",
@@ -297,10 +303,11 @@
         "display": {"$ref": "#/$defs/DisplayId"},
         "region": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4, "description": "The part of the screens the frame shows: x, y, w, h in global points. Without it a spoken click cannot land where the user points."},
         "changed_rect": {"type": "array", "items": {"type": "integer"}, "maxItems": 4, "description": "x, y, w, h of what changed since the frame before, in pixels; empty when nothing did. Absent: the client does not say."},
-        "windows": {"type": "integer", "minimum": 0, "description": "Only in Private mode: how many windows of the target app the frame shows."},
+        "windows": {"type": "integer", "minimum": 0, "description": "Only of a frame that shows one app alone, as in Private mode: how many windows of that app are in it."},
+        "app": {"type": "string", "description": "Only in Background without a target app: the name of the app that the frame shows alone, because the agent works in it and the user's windows cover it. The frames before and after it can show a display. Absent: the frame shows a display, or the target app."},
         "captured": {"type": "number", "description": "When the frame's pixels were captured, on the same client clock as the frame's ts and a command result's at (never later than ts). The brain counts a frame captured after an input's at as showing that input, even when it arrives before the acknowledgement, and never one captured before. Without it the brain counts frames that arrive after the acknowledgement."}
       },
-      "examples": [{"seq": 17, "display": 1, "region": [0, 0, 1512, 982]}, {"seq": 18, "display": 1, "region": [0, 0, 1512, 982], "changed_rect": [40, 60, 200, 24], "captured": 12.483}]
+      "examples": [{"seq": 17, "display": 1, "region": [0, 0, 1512, 982]}, {"seq": 18, "display": 1, "region": [0, 0, 1512, 982], "changed_rect": [40, 60, 200, 24], "captured": 12.483}, {"seq": 19, "display": 1, "region": [200, 100, 800, 600], "windows": 1, "app": "Notes"}]
     },
     "LiveStart": {
       "x-events": ["live.start"], "x-direction": "client-to-brain",
@@ -349,9 +356,10 @@
         "truncated": {"type": "boolean", "description": "True: there is more than this list holds, as when there are too many or the time was up. One in it may not be the only one of its name then, so the brain presses nothing that the user only named."},
         "unread": {"enum": ["sending", "queued", "compacting", "asking"], "description": "What was sent has not been read. sending: the key is on its way, so ask again in a moment. queued: it waits until the program is through with what it is at. compacting: the same, while the program compacts its conversation, which no key hurries. asking: the key answered a question of the program, and that still stands, so ask again in a moment. Absent: it was read, or nobody can say."},
         "read": {"type": "boolean", "description": "With unread absent, and true: the app sees that it was read. Absent: nobody can say, as when its tab is not on the screen."},
-        "picture": {"type": "string", "description": "What looks asked for: a JPEG, in base64."}
+        "picture": {"type": "string", "description": "What looks asked for: a JPEG, in base64."},
+        "fits": {"type": "boolean", "description": "What fits asked for, and true: the card shows all of it. Absent: the client does not know that, and the brain takes it for false."}
       },
-      "examples": [{"query_id": "ax_1", "elements": [{"role": "button", "title": "Search", "x": 700, "y": 130, "w": 68, "h": 28}]}, {"query_id": "ax_6", "elements": [{"role": "AXMenuItem", "title": "Save", "ancestor": "File", "keys": "cmd+s", "x": 0, "y": 0, "w": 0, "h": 0}]}, {"query_id": "ax_4", "elements": [], "unread": "queued"}, {"query_id": "ax_5", "elements": [], "read": true}, {"query_id": "ax_8", "elements": [], "truncated": true}, {"query_id": "ax_11", "elements": [], "picture": "/9j/4AAQSkZJRg=="}]
+      "examples": [{"query_id": "ax_1", "elements": [{"role": "button", "title": "Search", "x": 700, "y": 130, "w": 68, "h": 28}]}, {"query_id": "ax_6", "elements": [{"role": "AXMenuItem", "title": "Save", "ancestor": "File", "keys": "cmd+s", "x": 0, "y": 0, "w": 0, "h": 0}]}, {"query_id": "ax_4", "elements": [], "unread": "queued"}, {"query_id": "ax_5", "elements": [], "read": true}, {"query_id": "ax_8", "elements": [], "truncated": true}, {"query_id": "ax_11", "elements": [], "picture": "/9j/4AAQSkZJRg=="}, {"query_id": "ax_13", "elements": [], "fits": true}]
     },
     "AXElements": {
       "x-events": ["ax.elements"], "x-direction": "client-to-brain",
@@ -639,9 +647,10 @@
         "keeps": {"type": "boolean", "description": "Only for clients that announce ax.kept, and true, with at or focus: answer as always, and keep hold of that very element until the next one that says so."},
         "kept": {"type": "boolean", "description": "Only for clients that announce ax.kept, and true: whether that element still exists, wherever it is by now and whatever covers it. Answer it with its role, or none when it is gone: its page or window has closed or shows something else, or its app has ended. Do not answer while its app is busy and does not say."},
         "leads": {"type": "boolean", "description": "Only with at, and true: also where a link there leads (link) and the page that it is on (page). The brain finds out from them whether a press on it only shows a page. A client that does not know this answers without them."},
-        "looks": {"type": "string", "description": "Only for clients that announce ax.looks: a name as in an `open` line. Answer just a picture of the windows of that app as they are, also behind those of others, with everything black that would be black in a frame. Nothing opens and nothing comes to the front. Without a picture when it shows no window, when something in it cannot be hidden, and in a session with a target app. The brain waits 7 s, and may ask something else meanwhile: that comes first."}
+        "looks": {"type": "string", "description": "Only for clients that announce ax.looks: a name as in an `open` line. Answer just a picture of the windows of that app as they are, also behind those of others, with everything black that would be black in a frame. Nothing opens and nothing comes to the front. Without a picture when it shows no window, when something in it cannot be hidden, and in a session with a target app. The brain waits 7 s, and may ask something else meanwhile: that comes first."},
+        "fits": {"type": "string", "description": "Answer just whether the card of a question shows all of these words, in fits. Nothing is shown. The brain asks it before a question whose yes goes on by itself, as to a message every ten minutes: nobody may agree to what a card cuts off. Without fits, and true, within 2 s it does not ask that, and asks before each message instead."}
       },
-      "examples": [{"query_id": "ax_1"}, {"query_id": "ax_2", "at": {"x": 640, "y": 360, "frame_seq": 17}}, {"query_id": "ax_3", "focus": true}, {"query_id": "ax_4", "unread": true}, {"query_id": "ax_5", "opens": "Safari"}, {"query_id": "ax_6", "menus": true}, {"query_id": "ax_7", "chooses": "File > Export as PDF…"}, {"query_id": "ax_8", "front": true}, {"query_id": "ax_9", "at": {"x": 640, "y": 360, "frame_seq": 17}, "keeps": true}, {"query_id": "ax_10", "kept": true}, {"query_id": "ax_11", "at": {"x": 640, "y": 360, "frame_seq": 17}, "leads": true}, {"query_id": "ax_12", "looks": "Messages"}]
+      "examples": [{"query_id": "ax_1"}, {"query_id": "ax_2", "at": {"x": 640, "y": 360, "frame_seq": 17}}, {"query_id": "ax_3", "focus": true}, {"query_id": "ax_4", "unread": true}, {"query_id": "ax_5", "opens": "Safari"}, {"query_id": "ax_6", "menus": true}, {"query_id": "ax_7", "chooses": "File > Export as PDF…"}, {"query_id": "ax_8", "front": true}, {"query_id": "ax_9", "at": {"x": 640, "y": 360, "frame_seq": 17}, "keeps": true}, {"query_id": "ax_10", "kept": true}, {"query_id": "ax_11", "at": {"x": 640, "y": 360, "frame_seq": 17}, "leads": true}, {"query_id": "ax_12", "looks": "Messages"}, {"query_id": "ax_13", "fits": "Send “How is it going?” to Ada in Messages every 10 min without asking, until you stop it?"}]
     },
     "Tokens": {
       "x-events": ["tokens.today"], "x-direction": "brain-to-client",

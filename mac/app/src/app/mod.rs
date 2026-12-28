@@ -39,6 +39,7 @@ use std::sync::Arc;
 
 use dardo_data::{AppCheck, Lack, Recordings, today};
 use dardo_eyes::Hold;
+use dardo_kernel::job::Job;
 use dardo_knows::{Knows, given};
 use dardo_language::{Failed, Texts};
 use dardo_lines::itself::KNOWS;
@@ -115,6 +116,8 @@ struct App {
     open: Option<Open>,
     microphone: Option<Microphone>,
     errands: Errands<Errand, Then>,
+    /// While the apps are asked what is open. Once this is gone nothing comes of it.
+    asks_what_is_open: Option<Job<()>>,
     tasks: Tasks,
     orders: Orders,
     evidence: Evidence,
@@ -320,6 +323,7 @@ impl App {
             open: None,
             microphone: None,
             errands: Errands::default(),
+            asks_what_is_open: None,
             wants: Wants::default(),
             broken: None,
             trouble: None,
@@ -440,8 +444,8 @@ impl App {
 
     /// Makes what there is what the user wants.
     async fn settle(&mut self) {
-        // Whoever has a session looks when they want something.
-        if self.open.is_none() {
+        // Whoever has a session looks when they want something, and what they typed waits for this.
+        if self.open.is_none() || self.wants.request.is_some() {
             self.look_in_their_file();
         }
         self.follow_a_clean_slate();
@@ -564,7 +568,7 @@ impl App {
     /// and all of it where they can read it. From now on "report this" is about
     /// that.
     fn notify(&mut self, notice: &Notice) {
-        self.evidence.fails_in_passing(&notice.full);
+        self.evidence().fails_in_passing(&notice.full);
         self.mention(notice);
     }
 

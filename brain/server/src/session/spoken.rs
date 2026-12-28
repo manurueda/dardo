@@ -21,6 +21,8 @@ pub struct Spoken {
     trace: RefCell<Trace>,
     /// Something was at work when they began to talk.
     was_busy: Cell<bool>,
+    /// They said a yes that does not count: see [`Note::Unvoiced`].
+    unvoiced: Cell<bool>,
 }
 
 impl Spoken {
@@ -32,11 +34,16 @@ impl Spoken {
             came: RefCell::default(),
             trace: trace.into(),
             was_busy: Cell::default(),
+            unvoiced: Cell::default(),
         }
     }
 
     pub fn was_busy(&self) -> bool {
         self.was_busy.get()
+    }
+
+    pub fn is_unvoiced(&self) -> bool {
+        self.unvoiced.get()
     }
 
     pub fn trace(&self) -> Trace {
@@ -69,6 +76,7 @@ impl Spoken {
         match news {
             News::Talking(true) => {
                 self.was_busy.set(self.place.floor.is_busy());
+                self.unvoiced.set(false);
                 self.came.take();
                 self.talk.replace(self.begins());
                 if self.trace.borrow().is_wordless() {
@@ -105,6 +113,7 @@ impl Spoken {
             Note::NotHeard(why) => {
                 self.orders("").fails(why);
             }
+            Note::Unvoiced => self.unvoiced.set(true),
             Note::Asks(shown) => self.times(|came, now| came.asks(shown, now)),
             Note::Writes => {
                 self.marks(LETTERS);

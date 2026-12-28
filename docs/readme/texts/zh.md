@@ -14,17 +14,11 @@ Dardo 是一个电脑智能体，你跟它说话就行。
 ## mac.title
 Mac
 
-## mac.needs
-macOS 14+，Apple 芯片
-
 ## mac.shows
 下载 Mac 版
 
 ## windows.title
 Windows
-
-## top.first
-预览版：打字输入
 
 ## windows.shows
 下载 Windows 版，第一个预览版
@@ -35,17 +29,8 @@ Linux
 ## linux.shows
 下载 Linux 版，第一个预览版
 
-## ais.names
-Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source)
-
 ## ais.title
 也可以让你的 AI 来装
-
-## ais.under
-把这一行贴进你用的那个
-
-## ais.shows
-{{ais.title}}：{{ais.names}}。{{ais.under}}
 
 ## badge.tests
 4,400 多项测试，全部通过
@@ -429,7 +414,7 @@ Ana，你好：<br>这是预算表。
 还有：怎么取消、怎么指给你看、它的面板，还有你自己定的口令
 
 ## panel.shows
-它的面板：现在的状态，旁边是关掉麦克风的按键和开关；上次让它做的事；在窗口后面干活的开关；今天用掉的 token；设置和退出
+它的面板：现在的状态，旁边是关掉麦克风的按键和开关；上次让它做的事；今天用掉的 token；设置和退出
 
 ## panel.text
 点菜单栏里的箭头，就能看到你上次让它做了什么、哪里出了错、今天用了多少。顶上的开关可以关掉它的麦克风，按两下 Control 也行。它正在做的事不受影响。
@@ -775,7 +760,7 @@ Dardo 只跟这几家联系，再没有别人：
 - aievolutionpl 的 [Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent)（MIT），Windows 的按键来自它。
 - Cohere（Apache 2.0）、NVIDIA 和 Moondream（CC BY 4.0）的语音模型，还有把它们做成 ONNX 文件的 melser、istupakov 和 Olicorne。
 - Vercel 和 basement.studio 的 [Geist](https://github.com/vercel/geist-font)（SIL Open Font License 1.1），字母用的是它。
-- 各个 AI 的名称和标志归其所有者所有。它们只说明安装那一行能用在哪里，这些公司都与 Dardo 无关。
+- Apple、Windows、Linux 和各个 AI 的名称和标志归其所有者所有。它们只说明 Dardo 和安装那一行能用在哪里，这些公司都与 Dardo 无关。
 
 [MIT]({root}LICENSE) 许可证，跟原来的项目一样。
 

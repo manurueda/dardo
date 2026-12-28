@@ -182,6 +182,27 @@ pub fn as_typed(text: &str) -> String {
 /// Where words stand in the marks of any language, with those: a name, or what somebody can
 /// say. In letters, from the first one on.
 pub fn in_quotes(text: &str) -> Vec<Range<usize>> {
+    quotes(text).0
+}
+
+/// The text with `other` in the place of all that stands in the marks of any language. What nobody closed goes on to
+/// the end.
+pub fn without_quotes(text: &str, other: &str) -> String {
+    let letters: Vec<char> = text.chars().collect();
+    let (mut parts, open) = quotes(text);
+    parts.extend(open.map(|from| from..letters.len()));
+    let (mut kept, mut at) = (String::new(), 0);
+    for part in parts {
+        kept.extend(&letters[at..part.start]);
+        kept += other;
+        at = part.end;
+    }
+    kept.extend(&letters[at..]);
+    kept
+}
+
+/// What stands in quotes, and where one opens that nothing closes.
+fn quotes(text: &str) -> (Vec<Range<usize>>, Option<usize>) {
     /// What opens them, and all that can close them then: "“" does it for a German and not for
     /// an American.
     static PAIRS: LazyLock<Vec<(char, Vec<char>)>> = LazyLock::new(|| {
@@ -212,7 +233,7 @@ pub fn in_quotes(text: &str) -> Vec<Range<usize>> {
             }
         }
     }
-    parts
+    (parts, open.map(|(from, _)| from))
 }
 
 /// Whether the sign there is a part of a word, and no mark.
@@ -356,6 +377,26 @@ mod tests {
                 let quotes = name.trim_start_matches('\u{200F}');
                 assert_eq!(found(&format!("{before}{name}{after}")), [quotes], "{language:?}");
             }
+        }
+    }
+
+    #[test]
+    fn what_is_in_quotes_is_left_out_in_any_language() {
+        for (text, kept) in [
+            ("vLLM hat kein Modell „ada/letters-7b“.", "vLLM hat kein Modell …."),
+            ("Nie ma „Ana”, a jest „Leo”.", "Nie ma …, a jest …."),
+            ("”Ana” är inte ”Leo”", "… är inte …"),
+            ("I can’t find ‘Ana’s 12’", "I can’t find …"),
+            ("It is not in “Ana", "It is not in …"),
+            ("Nothing is", "Nothing is"),
+            ("", ""),
+        ] {
+            assert_eq!(without_quotes(text, "…"), kept);
+        }
+        for language in Written::all() {
+            let name = language.texts().writing.quoted("Ana");
+            let kept = without_quotes(&format!("1 {name} 2 {name}"), "…");
+            assert_eq!(kept.replace('\u{200F}', ""), "1 … 2 …", "{language:?}");
         }
     }
 

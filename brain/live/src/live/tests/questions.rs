@@ -2,6 +2,7 @@ use dardo_gate::Matter;
 use dardo_planner::How;
 
 use super::*;
+use crate::testing::scraping;
 
 #[tokio::test(start_paused = true)]
 async fn a_spoken_yes_lets_the_line_run_and_the_work_goes_on() {
@@ -677,6 +678,83 @@ async fn a_cough_is_no_answer() {
             assert!(call.world.desk.is_acting() && call.world.desk.question().is_some());
             call.say().await;
             assert_eq!(call.world.desk.answers.take(), [Says::Yes]);
+        })
+        .await;
+}
+
+/// A key of the keyboard is written down as "Sí." now and then. The question stays. A no and a
+/// stop need no voice.
+#[tokio::test(start_paused = true)]
+async fn a_yes_in_a_sound_without_a_voice_is_none() {
+    LocalSet::new()
+        .run_until(async {
+            let noise = [scraping(400), quiet(700)];
+            let call = asked_and_said(&["Sí.", "yes"], &noise).await;
+            let desk = &call.world.desk;
+            assert!(desk.is_acting() && desk.question().is_some() && desk.answers.borrow().is_empty());
+            assert_eq!(desk.heard_nothing.get(), 1, "its card can say so");
+            assert!(desk.notes.borrow().contains(&"Unvoiced".to_owned()), "and why");
+            let is_told =
+                |news: &News| matches!(news, News::Heard { words, .. } | News::Answered(words) if words == "Sí.");
+            assert!(!call.news().iter().any(is_told));
+            call.say().await;
+            assert_eq!(desk.answers.take(), [Says::Yes]);
+
+            let no = asked_and_said(&["No."], &noise).await;
+            assert!(no.model.prompt(1).contains("[the user said] No.\n"));
+            let stop = asked_and_said(&["Para."], &noise).await;
+            assert_eq!((stop.world.desk.stops.get(), stop.model.turns()), (1, 1));
+        })
+        .await;
+}
+
+/// It has the word of the user for it, and the gate would let it go without a question.
+#[tokio::test(start_paused = true)]
+async fn nor_is_it_one_to_what_the_model_asked() {
+    LocalSet::new()
+        .run_until(async {
+            let replies = ["DONE Shall I send it?", "DONE Sent."];
+            let said = ok(&["write to Ana", "Sí, envíalo.", "(cough)", "yes"]);
+            let call = Call::start(said, replies).await;
+            call.say().await;
+            call.news();
+            call.hear(scraping(400)).await;
+            call.hear(quiet(700)).await;
+            let nothing = [News::Talking(true), News::Talking(false)];
+            assert_eq!(
+                call.news(),
+                [&nothing[..], &[News::HeardNothing]].concat(),
+                "or they wait for it"
+            );
+            call.say().await;
+            assert_eq!(
+                (call.news(), call.model.turns()),
+                (nothing.into(), 1),
+                "that was no yes"
+            );
+            call.say().await;
+            let told = call.model.prompt(1);
+            assert!(
+                told.contains("[the user said] yes") && !told.contains("envíalo"),
+                "{told}"
+            );
+        })
+        .await;
+}
+
+/// It goes by itself when they say nothing, and not sooner by a noise.
+#[tokio::test(start_paused = true)]
+async fn nothing_goes_at_once_by_a_noise() {
+    LocalSet::new()
+        .run_until(async {
+            let call = Call::start(ok(&["write to Ana", "Sí."]), ["delegate \"write\"\nDONE"]).await;
+            let desk = &call.world.desk;
+            desk.jobs_take.set(Duration::from_secs(60));
+            call.say().await;
+            desk.announce("I press enter");
+            call.hear(scraping(400)).await;
+            call.hear(quiet(700)).await;
+            assert!(desk.answers.take().is_empty() && desk.question().is_some());
         })
         .await;
 }

@@ -236,6 +236,17 @@ mouse back, it goes on behind their windows at once, in the app where it was. Wh
 works behind them stays there until it is through: its keys would go to the app
 that they have in front. Any other setting takes another session.
 
+Behind their windows nothing comes to the front, and a picture of the screen shows
+nothing of what a line did there. So the pictures go to the app that the last line
+went to, and are of that one alone (`follow` in `session/screen.rs` of `mac/app`).
+They stay with what the user looks at until a line has gone somewhere: a question
+opens nothing that is theirs. `works_in` in `client.state` has the name of the app,
+which a question says, and why no picture shows it: its last window has closed, it
+has none on this desktop, or the first picture is still on its way. The model hears
+that before it hears what the line did, and until a picture comes nothing is pressed
+in the ones of the screen. An arrow would point at a window of theirs, so there is
+none.
+
 ## The names of tabs, windows and apps
 
 A speech model writes the words that it knows, and "in voices" for a tab called
@@ -335,9 +346,10 @@ for, and goes by none of it.
 With `cards = true` in the settings file it also keeps who Marta is, or which folder a
 job is in. That is on trial, and no window shows it yet. A model writes
 `remember "Marta" "my partner at the studio" "also: Martita" "opens: Slack"`, and
-`by_name.rs` in `brain/server` lets it in by the rules above. Two are stricter there: a
-card is never kept unasked, and "delete the mail from Marta" has nobody forgotten. What
-it opens is an app of this Mac, or in their words.
+`by_name.rs` in `brain/server` lets it in by the rules above. Three are stricter there: a
+card is never kept unasked, one that is there changes only when they speak of it, and
+"delete the mail from Marta" has nobody forgotten. What it opens is an app of this Mac, or
+in their words.
 
 The sentences and the cards then stand in one file, `knows.md`, where `memory.json` is.
 `brain/knows` says what it looks like, and the app looks at it each time they begin to
@@ -356,13 +368,14 @@ want something (`look_in_their_file`):
   (`opens.rs`). An app with that very name comes first, and so does what is open under it. The
   gate asks as it would without a card, and another program hears nothing of it.
 - "Remember that this is Lince" lets a line write down what a line before it has opened.
-  Of a page they first hear whose it is, and say yes: another page can have had the model
-  open it.
+  Of a page, or of a file that is called otherwise than they said, they first hear what it
+  is, and say yes: another page can have had the model open it.
 - When what a card opens is no longer there, the model hears which card that is, looks for it
   and asks them. The card stays as it is until they say so.
 - What cannot be read is never written over.
-- A brain is given neither what has ended nor a secret that they wrote there themselves
-  (`given.rs`), so no model hears of it. "Forget all" takes both all the same.
+- A brain is given neither what has ended nor what reads like a secret (`given.rs`).
+  "Forget all" takes both all the same. Patterns know a secret, and "Home wifi: Perro1234"
+  is none for them: no window and no page may promise that a secret stays in that file.
 - No model is told more than 4,000 letters of cards. The ones after that stay in the file,
   and by voice no more go in.
 - A page that fools the model could have it write in that file. So a line that names a
@@ -384,9 +397,9 @@ want something (`look_in_their_file`):
   nothing goes on and they make a pause, and ticks what they try (`Did`).
 - **"Report this"** makes an issue for GitHub of the last failure that they were
   told (`report.rs` in `mac/app`), with the size of the screen and of its last
-  picture, and without names in quotes, addresses or anything that was written. It
-  opens in their browser, and they send it themselves. When nothing failed, there
-  is none.
+  picture, and without names in quotes, addresses, anything that was written or
+  anything that they told Dardo to keep. It opens in their browser, and they send it
+  themselves. When nothing failed, there is none.
 
 ## Crates
 
@@ -436,6 +449,7 @@ A crate uses only those below it.
 | `console` | What the programs for a terminal share: what the user types and is asked, their consent, the session, what opens by its name, what is private, what is safe |
 | `windows`, `linux` | What only that system has: pictures, elements, mouse and keys, its apps and their windows |
 | `protocol` | What an app and the brain say to each other, checked against its [schema](protocol/README.md) |
+| `notices` | Names everybody whose work is in a program, with the words that go with it, and refuses a license that `deny.toml` does not allow. It is in no program |
 
 ## Rules
 
@@ -575,5 +589,16 @@ Safe:
 ## Dependencies
 
 Pinned exactly in `Cargo.toml`, with their checksums in `Cargo.lock`, and with a
-license that `deny.toml` allows. A new one needs a reason. There are no SDKs of
-vendors: a request is a URL, headers and JSON.
+license that `deny.toml` allows: Lints looks at every one with each push, also at
+those that only help to build or to test. A new one needs a reason. There are no
+SDKs of vendors: a request is a URL, headers and JSON.
+
+Nearly all of them ask that their license goes with every copy. So each package has
+THIRD-PARTY-NOTICES.txt beside the license of Dardo: `notices` writes it when the
+package is built, out of what Cargo builds into that program and what the crates
+have in their files. Its `kept.rs` has the words of those that say nothing there,
+and of what a crate brings along, such as ONNX Runtime. What was taken over into
+a folder of Dardo has its license beside it, and gets into the file by that. The
+speech models are in no package: the file of the Mac names who made them all the
+same. And a test fails as soon as the workflows take another Rust, until somebody
+has looked who is in the library of that one.

@@ -17,9 +17,10 @@ things are and which rules the code keeps.
 - No test uses the network, waits for real time, looks at the real screen or
   posts a real event. Time is tokio's paused clock.
 - On GitHub a Linux and a Windows run them, for each pull request. Of `mac/` the
-  Linux tests what calls no macOS in `system`, `eyes`, `hands`, `voice` and
-  `update`. The rest is only read there, by the lints, and tested on a Mac before a
-  release: if you change something in `mac/`, run `./check.sh` on yours.
+  Linux tests the `app`, which has no windows, and what calls no macOS in `system`,
+  `eyes`, `hands`, `voice`, `update` and `stage`. The rest is only read there, by the
+  lints, and tested on a Mac before a release: if you change something in `mac/`,
+  run `./check.sh` on yours.
 - What needs a real Mac runs only when you ask for it, with the screen unlocked
   and the permissions given to your terminal. It acts in windows of its own:
 
@@ -63,6 +64,16 @@ things are and which rules the code keeps.
   DARDO_MAC=1 cargo test -p dardo-hands --test behind
   ```
 
+  One works behind a window of its own that covers the screen and has the keys: in
+  an app that it makes for that, and in a Chrome with a profile of its own. It says
+  of each thing whether it was done, whether Dardo saw it, and whether the front,
+  the pointer and the keys stayed. It takes a minute, and closes everything as soon
+  as somebody touches the Mac:
+
+  ```sh
+  DARDO_MAC=1 cargo test -p dardo-mac --test behind
+  ```
+
   One shows a dialog for some seconds, and measures how soon the app knows of it.
   Nobody may touch the Mac meanwhile:
 
@@ -96,7 +107,8 @@ has to be the one of the last release: without it, no app takes anything any mor
 3. Put a key, a password or what is on somebody's screen in a log, an error or a
    test.
 4. Bring an SDK of a vendor. A request is a URL, headers and JSON.
-5. Bring a dependency without an exact version and a reason.
+5. Bring a dependency without an exact version and a reason, or a file of others
+   without its license beside it.
 
 ## A language, or a sentence of one
 

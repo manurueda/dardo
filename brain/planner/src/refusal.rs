@@ -5,6 +5,7 @@ use dardo_kernel::Platform;
 use dardo_lines::{Command, Effect, Hold, Verb, quote};
 use dardo_protocol::{Mode, NotDone};
 
+use crate::hands::Unseen;
 use crate::settings::Settings;
 use crate::shortcuts::{is_global, is_screenshot};
 
@@ -71,7 +72,7 @@ fn one_app_only(cmd: &Command, settings: &Settings) -> Option<(&'static str, Str
         let how = match platform {
             Platform::Macos => {
                 "To work in another app write open \"App Name\": it stays behind the other windows. Only the user brings \
-                 it to the front, or turns off, in the menu of Dardo, that it works behind their windows."
+                 it to the front, or turns off, in the settings of Dardo, that it works behind their windows."
             }
             _ => "Work inside the app you are given, or click inside one of its windows.",
         };
@@ -196,6 +197,25 @@ pub fn may_be_paid(line: &str) -> Refusal {
     let what = "you have pressed this already, and it may be paid";
     let then = "look at the page, and wait as long as it is busy. If it shows that nothing was paid, write the line \
                 again: it waits for their yes";
+    Refusal {
+        why: format!("refused: {what}: {then}"),
+        advice: Some(format!(
+            "{line} refused, and nothing was pressed: {what}. Before you go on, {then}."
+        )),
+        ends_turn: true,
+    }
+}
+
+/// It may be what sends the text that waits, and nobody has looked who would get that.
+pub fn may_send_unseen(line: &str, what: Unseen) -> Refusal {
+    let (what, then) = match what {
+        Unseen::Typed => (
+            "what you typed before",
+            "send it by enter in a line of its own, or take your own words out again and end",
+        ),
+        Unseen::Begun => ("what stood there before", "leave that there, send nothing, and say so"),
+    };
+    let what = format!("nobody can say whether that sends {what}");
     Refusal {
         why: format!("refused: {what}: {then}"),
         advice: Some(format!(

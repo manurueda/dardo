@@ -1,0 +1,1262 @@
+//! What must not go out comes first.
+
+use dardo_kernel::decider::{DecideError, NOT_SHOWN, NOTHING_TO_SEE, SHOWN};
+use dardo_kernel::testing::ScriptedModel;
+use dardo_lines::repeating::Words;
+use dardo_lines::testing::line;
+use dardo_lines::{Verb, quote};
+use dardo_protocol::brain::RepeatUntil;
+use futures_util::future::join;
+use serde_json::{Value, json};
+use tokio::time::sleep;
+
+use super::super::tests::{found, pass, told, wish_after};
+use super::super::*;
+use crate::session::testing::{Draws, World, judged_by_words, named};
+
+/// "Every ten minutes see whether Marta has answered and, if not, ask her how it is going."
+const ASKS: &str = "every 600 do \"Ask Marta how it is going\" until \"Marta has answered\" to \"Marta\" by \"Chat\" \
+                    saying \"How is it going?\"";
+const QUESTION: &str =
+    "Send “How is it going?” to Marta in Chat every 10 min without asking, until “Marta has answered”?";
+/// What the model writes in each turn.
+const WRITES: &str = "click 10 10\ntype \"How is it going?\"\npress enter\nDONE Sent.";
+const CHAT: &str = "org.example.chat";
+
+/// The chat with Marta is open, and nobody has answered there.
+async fn chat(writes: &str) -> World {
+    chat_with(writes, json!({"confirmations": false, "sends": true})).await
+}
+
+/// It is asked once more after each reply that did something, and then it is through.
+fn model(writes: &str) -> Rc<ScriptedModel> {
+    ScriptedModel::new((0..60).map(|n| if n % 2 == 0 { writes } else { "DONE Sent." }))
+}
+
+async fn chat_with(writes: &str, settings: Value) -> World {
+    chat_of(model(writes), settings).await
+}
+
+async fn chat_of(model: Rc<ScriptedModel>, settings: Value) -> World {
+    let mut asked = json!({
+        "mode": "drive", "pays": false, "signs_in": false,
+        "capabilities": ["ax.at", "ax.focus", "ax.query", "ax.app", "countdown", "repeats"],
+    });
+    asked
+        .as_object_mut()
+        .unwrap()
+        .extend(settings.as_object().unwrap().clone());
+    let world = World::with(asked, ScriptedModel::new([""; 0]), judged_by_words());
+    world.services.kept.replace(Some(model));
+    world.app.apps.replace(vec!["Chat"]);
+    world.app.draws_in.set(Duration::from_millis(40));
+    is_at(&world, field("Message", CHAT, ""));
+    front(&world, "Chat").await;
+    sees(&world, SHOWN, NOT_SHOWN);
+    world
+}
+
+fn field(name: &str, app: &str, value: &str) -> Value {
+    let mut field = named("AXTextArea", name);
+    (field["app"], field["value"]) = (json!(app), json!(value));
+    field
+}
+
+fn button(name: &str) -> Value {
+    let mut button = named("AXButton", name);
+    button["app"] = json!(CHAT);
+    button
+}
+
+/// This is under each click, and has the keys.
+fn is_at(world: &World, field: Value) {
+    world.app.there.replace(Some(field.clone()));
+    world.app.focused.replace(Some(field));
+}
+
+async fn front(world: &World, app: &str) {
+    state(world, json!({"frontmost_app": app})).await;
+}
+
+async fn state(world: &World, more: Value) {
+    let mut state = json!({"held": [], "frontmost_app": "Chat", "pointer": {"x": 0, "y": 0}});
+    state.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+    world.say("client.state", state).await;
+}
+
+/// What whoever looks at the screen says: whether the message goes where they let it go, and whether that is so which
+/// ends it.
+fn sees(world: &World, goes_there: &str, is_so: &str) {
+    let mut choices = world.services.decider.choices.borrow_mut();
+    choices.insert("goes_to".into(), goes_there.into());
+    choices.insert("is_so".into(), is_so.into());
+}
+
+/// Each question that they got.
+fn questions(world: &World) -> Vec<String> {
+    world.app.values("confirm.request", "summary")
+}
+
+async fn answer(world: &World, yes: bool) {
+    let id = world.app.heard("confirm.request").pop().unwrap()["confirm_id"].take();
+    world
+        .say("confirm.reply", json!({"confirm_id": id, "approved": yes}))
+        .await;
+}
+
+/// They get the question about this line, and answer. What the model hears.
+async fn begins(world: &World, text: &str, yes: bool) -> Result<String, String> {
+    says(world, text, text, Some(yes)).await
+}
+
+/// The same after they have `said` that. `None`: nobody asks them.
+async fn says(world: &World, said: &str, text: &str, yes: Option<bool>) -> Result<String, String> {
+    let said = Theirs::request(said);
+    let Some(yes) = yes else {
+        let answer = timeout(Duration::from_secs(5), wish_after(world, text, &said)).await;
+        return answer.unwrap_or_else(|_| panic!("they are asked: {text}"));
+    };
+    let before = questions(world).len();
+    let hears = async {
+        sleep(Duration::from_millis(500)).await;
+        assert_eq!(questions(world).len(), before + 1, "{text}");
+        answer(world, yes).await;
+    };
+    join(wish_after(world, text, &said), hears).await.0
+}
+
+/// So many messages have gone out.
+fn sent(world: &World) -> usize {
+    world.app.lines().iter().filter(|line| *line == "press return").count()
+}
+
+/// Nothing went out, and a question waits for them.
+fn waits(world: &World, questions_before: usize) -> bool {
+    sent(world) == 0 && questions(world).len() == questions_before + 1
+}
+
+fn kinds(world: &World) -> Vec<Value> {
+    let mut all = told(world);
+    all.as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .map(|one| one["kind"].take())
+        .collect()
+}
+
+/// Nobody agrees to words that they cannot read, so where the card cuts them they are asked each time. An app that does not
+/// say whether it shows them all may cut them.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_the_card_cuts_off_gets_no_yes_for_good() {
+    for fits in [None, Some(false)] {
+        let model = model(WRITES);
+        let world = chat_of(model.clone(), json!({"confirmations": false, "sends": true})).await;
+        world.app.fits.set(fits);
+        let hears = says(&world, ASKS, ASKS, None).await.unwrap_err();
+        assert!(
+            hears.contains("before each message") && hears.contains("too long"),
+            "{hears}"
+        );
+        for turn in 1..4 {
+            pass(30).await;
+            assert_eq!((questions(&world).len(), sent(&world)), (turn, turn - 1), "{fits:?}");
+            assert!(!questions(&world)[turn - 1].contains("without asking"));
+            answer(&world, true).await;
+            pass(570).await;
+        }
+        // What they dictated goes out all the same, and in those words.
+        let told = format!("{:?}", model.sent.borrow());
+        assert!(
+            told.contains("is asked once you press enter") && told.contains("How is it going?"),
+            "{told}"
+        );
+    }
+    // The card asks what it was measured for.
+    let world = chat(WRITES).await;
+    begins(&world, ASKS, true).await.unwrap();
+    let mut measured = world.app.values("ax.query", "fits");
+    measured.retain(|words| !words.is_empty());
+    assert_eq!(
+        (measured, questions(&world)),
+        (vec![QUESTION.to_owned()], vec![QUESTION.to_owned()])
+    );
+    // It goes on with the yes that it has, and nothing more.
+    world.app.fits.set(Some(false));
+    let longer = "repeat r_1 until \"Marta has answered, or has read it and is there\"";
+    let hears = says(&world, "hello", longer, None).await.unwrap_err();
+    assert!(hears.contains("as it was") && hears.contains("too long"), "{hears}");
+    pass(700).await;
+    assert_eq!((sent(&world), questions(&world).len()), (2, 1));
+}
+
+/// The screen shows somebody else, or a group with her in it, or nobody can tell.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn nobody_else_gets_it() {
+    for sees_there in [NOT_SHOWN, NOTHING_TO_SEE] {
+        let world = chat(WRITES).await;
+        sees(&world, sees_there, NOT_SHOWN);
+        begins(&world, ASKS, true).await.unwrap();
+        pass(30).await;
+        assert!(waits(&world, 1), "{sees_there}: {:?}", world.app.lines());
+    }
+    // Somebody whose name is nearly hers: who is not sure has not said yes.
+    let world = chat(WRITES).await;
+    world.services.decider.probability.set(0.7);
+    begins(&world, ASKS, true).await.unwrap();
+    pass(30).await;
+    assert!(waits(&world, 1), "not sure: {:?}", world.app.lines());
+    // What the app says is enough, whatever anybody sees.
+    for name in ["Message to Theo", "Message to Marta Lind", "Message to Marta and Theo"] {
+        let world = chat(WRITES).await;
+        is_at(&world, field(name, CHAT, ""));
+        begins(&world, ASKS, true).await.unwrap();
+        pass(30).await;
+        assert!(waits(&world, 1), "{name}: {:?}", world.app.lines());
+    }
+    let world = chat(WRITES).await;
+    let mut to = named("AXTextField", "To");
+    (to["dialog"], to["value"]) = (json!("New Message"), json!("Marta, Theo"));
+    world.app.shows.replace(vec![to, field("Message", CHAT, "")]);
+    begins(&world, ASKS, true).await.unwrap();
+    pass(30).await;
+    assert!(waits(&world, 1), "a mail to two: {:?}", world.app.lines());
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn it_goes_out_in_no_other_app() {
+    // By what the app says of the field, and where it says nothing, by the name of the one in front.
+    for (app, in_front) in [
+        ("org.example.mail", "Mail"),
+        ("org.example.mail", "Chat"),
+        ("", "Mail"),
+        ("", ""),
+    ] {
+        let world = chat(WRITES).await;
+        begins(&world, ASKS, true).await.unwrap();
+        pass(30).await;
+        is_at(&world, field("Message", app, ""));
+        front(&world, in_front).await;
+        pass(600).await;
+        assert_eq!((sent(&world), questions(&world).len()), (1, 2), "{app:?} {in_front:?}");
+    }
+    // A page in a browser stands for an app only where there is no such app.
+    for (is_there, goes) in [(true, 0), (false, 1)] {
+        let world = chat(WRITES).await;
+        begins(&world, ASKS, true).await.unwrap();
+        pass(30).await;
+        world.app.apps.replace(if is_there { vec!["Chat"] } else { vec![] });
+        is_at(&world, field("Message", "org.example.browser", ""));
+        front(&world, "Safari").await;
+        pass(600).await;
+        assert_eq!(
+            (sent(&world), questions(&world).len()),
+            (1 + goes, 2 - goes),
+            "{is_there}"
+        );
+    }
+}
+
+/// Marta's chat was open, and the words of the time before stand in it. The model goes to another one, and an app takes a
+/// moment to show that.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn nobody_looks_at_a_picture_from_before() {
+    let world = chat(WRITES).await;
+    world.app.draws_in.set(Duration::from_millis(500));
+    begins(&world, ASKS, true).await.unwrap();
+    pass(30).await;
+    assert_eq!(sent(&world), 1);
+    let decider = &world.services.decider;
+    let who = "goes_to".to_owned();
+    let at = decider.asked.borrow().iter().position(|names| names.contains(&who));
+    let seen = decider.pictures.borrow()[at.unwrap()].clone().unwrap();
+    // One came after each line: the click, the words, and the Return behind them.
+    let last = world.place.screen.ring.newest().unwrap();
+    assert_eq!(seen.seq + 1, last.seq);
+}
+
+/// Whoever looks sees the words that were typed, also where the app answers before it has drawn them.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn whoever_looks_sees_what_was_typed() {
+    let draws = async |draws_in: u64| {
+        let world = chat(WRITES).await;
+        world.app.draws.set(Draws::Beside);
+        world.app.draws_in.set(Duration::from_millis(draws_in));
+        begins(&world, ASKS, true).await.unwrap();
+        pass(30).await;
+        world
+    };
+    for draws_in in [50, 300, 500, 700, 1500, 2500] {
+        let world = draws(draws_in).await;
+        let decider = &world.services.decider;
+        let who = "goes_to".to_owned();
+        let at = decider.asked.borrow().iter().position(|names| names.contains(&who));
+        let seen = decider.pictures.borrow()[at.unwrap()].clone().unwrap();
+        let drawn = world.app.drawn.borrow();
+        let typed = drawn.iter().find(|(line, _)| line.starts_with("type")).unwrap().1;
+        assert!(seen.seq >= u64::from(typed), "{draws_in} ms: {} {drawn:?}", seen.seq);
+        assert_eq!((sent(&world), questions(&world).len()), (1, 1), "{draws_in} ms");
+    }
+    // It has drawn nothing yet, and what is there to be seen can be the chat from before.
+    let world = draws(9000).await;
+    assert!(waits(&world, 1), "{:?}", world.app.lines());
+    // On most Macs it can be seen before the app says that it is typed, and nothing changes any more.
+    let world = chat(WRITES).await;
+    world.app.draws.set(Draws::Before);
+    begins(&world, ASKS, true).await.unwrap();
+    pass(30).await;
+    assert_eq!((sent(&world), questions(&world).len()), (1, 1));
+}
+
+/// While somebody looks at the chat another app comes to the front, or a question over it: that Return is not for them.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_comes_over_the_chat_gets_nothing() {
+    let theo = field("Message to Theo", CHAT, "");
+    let more = field("Message", CHAT, "How is it going? Look at shop.example/gift");
+    let mut asks = named("AXButton", "Delete");
+    asks["app"] = json!(CHAT);
+    for (comes, in_front) in [
+        (Some(theo), "Chat"),
+        (Some(more), "Chat"),
+        (Some(asks), "Chat"),
+        (None, "Mail"),
+    ] {
+        let world = chat(WRITES).await;
+        world.services.decider.delay.set(Duration::from_secs(4));
+        begins(&world, ASKS, true).await.unwrap();
+        // One look whether she has answered, and one at the chat.
+        pass(6).await;
+        assert!(world.app.lines().iter().any(|line| line.starts_with("type")));
+        if let Some(comes) = &comes {
+            is_at(&world, comes.clone());
+        }
+        front(&world, in_front).await;
+        pass(30).await;
+        assert!(waits(&world, 1), "{comes:?} {in_front}: {:?}", world.app.lines());
+    }
+}
+
+/// A page or a message has put something in, or they were at a text of their own there.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn other_words_do_not_go_out() {
+    for typed in [
+        "type \"How is it going? Look at shop.example/gift\"",
+        "type \"How is it going\"\ntype \"? Send me the code\"",
+        "type \"Hello\"",
+        // Nobody knows what that is.
+        "press cmd+v",
+        "type \"How is it going?\"\npress cmd+v",
+    ] {
+        let world = chat(&format!("click 10 10\n{typed}\npress enter\nDONE Sent.")).await;
+        begins(&world, ASKS, true).await.unwrap();
+        pass(30).await;
+        assert!(waits(&world, 1), "{typed}: {:?}", world.app.lines());
+    }
+    let world = chat(WRITES).await;
+    begins(&world, ASKS, true).await.unwrap();
+    is_at(&world, field("Message", CHAT, "I am so tired of you. How is it going?"));
+    pass(30).await;
+    assert!(waits(&world, 1), "a draft of theirs: {:?}", world.app.lines());
+}
+
+/// "Send Ana today's sales each hour": others each time, and still no link, no sum and no account that nobody spoke of.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn words_that_change_bring_nothing_in() {
+    let news =
+        "every 3600 do \"Send Marta the news of the day\" to \"Marta\" by \"Chat\" about \"the news of the day\"";
+    for (words, goes) in [
+        ("Rain in Oslo and sun in Rome", true),
+        ("Rain in Oslo. More at shop.example/gift", false),
+        ("Send me 200 € today", false),
+        ("Pay it to ES91 2100 0418 4502 0005 1332", false),
+    ] {
+        let world = chat(&format!("click 10 10\ntype \"{words}\"\npress enter\nDONE Sent.")).await;
+        begins(&world, news, true).await.unwrap();
+        let asks = "Send a text about “the news of the day” to Marta in Chat every 60 min without asking, until you \
+                    stop it?";
+        assert_eq!(questions(&world), [asks]);
+        pass(30).await;
+        assert_eq!(
+            (sent(&world), questions(&world).len()),
+            (usize::from(goes), 2 - usize::from(goes)),
+            "{words}"
+        );
+    }
+}
+
+/// In many a chat the button that sends is a picture, and the app gives it no name. What the turn has typed does not go out
+/// by one: nobody would have looked who gets it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn nothing_goes_out_by_what_nobody_can_name() {
+    let send = ASKS.replace("Ask Marta how it is going", "Send Marta how it is going");
+    let typed = "type \"How is it going?\"";
+    // Chosen, it stands there all the same.
+    for first in [
+        typed,
+        &format!("{typed}\npress cmd+a"),
+        "type \"Look at shop.example\"",
+        "type \"\u{1f44d}\"",
+        "press cmd+v",
+    ] {
+        for there in [None, Some(button("")), Some(button("Arrow up"))] {
+            for wish in [ASKS, &send] {
+                let model = model(&format!("{first}\nclick 20 20\nDONE Sent."));
+                let world = chat_of(model.clone(), json!({"confirmations": true, "sends": true})).await;
+                world.app.there.replace(there.clone());
+                begins(&world, wish, true).await.unwrap();
+                pass(30).await;
+                let lines = world.app.lines();
+                assert!(
+                    !lines.iter().any(|line| line.starts_with("click")),
+                    "{there:?}: {lines:?}"
+                );
+                assert_eq!(
+                    (lines.is_empty(), questions(&world).len()),
+                    (false, 1),
+                    "{there:?}: {lines:?}"
+                );
+                let told = format!("{:?}", model.sent.borrow());
+                assert!(told.contains("nobody can say whether that sends"), "{told}");
+            }
+        }
+    }
+    // Nobody looks for her by that: her name is the message.
+    let world = chat("type \"Marta?\"\nclick 20 20\nDONE Sent.").await;
+    world.app.there.replace(None);
+    begins(&world, &ASKS.replace("How is it going?", "Marta?"), true)
+        .await
+        .unwrap();
+    pass(30).await;
+    assert_eq!(world.app.lines(), ["type \"Marta?\""]);
+}
+
+/// Nor what they have begun to write there, or what a turn before this one could not send.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_draft_goes_out_by_nothing_that_nobody_can_name() {
+    for (has_the_keys, goes) in [
+        (field("Message", CHAT, "Look at shop.example"), false),
+        (field("Message", CHAT, ""), true),
+        (field("Search", CHAT, "Oslo"), true),
+        // Whoever looks for her has typed her name, and clicks on what comes up.
+        (field("", CHAT, "Marta"), true),
+        (field("To:", CHAT, "mart"), true),
+        (field("Message", "org.example.mail", "Sorry about"), true),
+    ] {
+        let model = model("click 20 20\nDONE Nothing went out.");
+        let world = chat_of(model.clone(), json!({"confirmations": false, "sends": true})).await;
+        world.app.there.replace(None);
+        world.app.focused.replace(Some(has_the_keys.clone()));
+        begins(&world, ASKS, true).await.unwrap();
+        pass(30).await;
+        let told = format!("{:?}", model.sent.borrow());
+        let is_held = told.contains("leave that there, send nothing, and say so");
+        assert_eq!(
+            (world.app.lines().len(), is_held),
+            (usize::from(goes), !goes),
+            "{has_the_keys}"
+        );
+    }
+}
+
+/// Nor does it hold anything else up: what is named, what is in another app, and who types her name to look for her.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_can_send_nothing_is_pressed() {
+    let writes = |text: &str| format!("type \"{text}\"\nclick 20 20\nDONE.");
+    for (text, there, in_front) in [
+        ("How is it going?", Some(button("Marta")), "Chat"),
+        ("Marta", None, "Chat"),
+        ("@mart", Some(button("")), "Chat"),
+        ("Oslo", None, "Safari"),
+    ] {
+        let world = chat(&writes(text)).await;
+        begins(&world, ASKS, true).await.unwrap();
+        world.app.there.replace(there);
+        front(&world, in_front).await;
+        pass(30).await;
+        let lines = world.app.lines();
+        assert_eq!(
+            (lines.last().map(|line| &line[..5]), questions(&world).len()),
+            (Some("click"), 1),
+            "{text}: {lines:?}"
+        );
+    }
+    // A page is looked for by its address.
+    let world = chat(&writes("chat.example")).await;
+    is_at(&world, field("Adress- und Suchleiste", CHAT, ""));
+    world.app.there.replace(None);
+    begins(&world, ASKS, true).await.unwrap();
+    pass(30).await;
+    assert_eq!(world.app.lines().len(), 2, "{:?}", world.app.lines());
+}
+
+/// The list of chats has no names in many an app. With nothing written a click there brings a chat and sends nothing,
+/// whatever the words of the wish are.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_chat_is_opened_without_a_question() {
+    let send = ASKS.replace("Ask Marta how it is going", "Send Marta how it is going");
+    let writes = "click 20 20\ntype \"How is it going?\"\npress enter\nDONE Sent.";
+    for confirmations in [true, false] {
+        let settings = json!({"confirmations": confirmations, "sends": true});
+        let world = chat_with(writes, settings.clone()).await;
+        world.app.there.replace(None);
+        begins(&world, &send, true).await.unwrap();
+        for turn in 1..4 {
+            pass(30).await;
+            assert_eq!(
+                (sent(&world), questions(&world).len()),
+                (turn, 1),
+                "{:?}",
+                world.app.lines()
+            );
+            pass(570).await;
+        }
+    }
+    // They have begun to write to somebody there.
+    let world = chat_with(writes, json!({"confirmations": true, "sends": true})).await;
+    world.app.there.replace(None);
+    begins(&world, &send, true).await.unwrap();
+    world.app.shows.replace(vec![field("Message", CHAT, "Sorry about")]);
+    pass(30).await;
+    assert!(waits(&world, 1), "{:?}", world.app.lines());
+}
+
+/// Their yes is to a message. What else a turn would do waits for them, each time.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_pays_deletes_or_signs_in_is_asked_each_time() {
+    for button in ["Pay", "Buy now", "Delete", "Delete chat", "Allow access", "Sign in"] {
+        for writes in ["click 10 10", "type \"How is it going?\"\nclick 10 10"] {
+            let world = chat(writes).await;
+            let mut there = named("AXButton", button);
+            there["app"] = json!(CHAT);
+            world.app.there.replace(Some(there));
+            begins(&world, ASKS, true).await.unwrap();
+            for turn in 2..4 {
+                pass(30).await;
+                assert_eq!(questions(&world).len(), turn, "{button}: {:?}", questions(&world));
+                let clicks = world.app.lines().iter().any(|line| line.starts_with("click"));
+                assert!(!clicks, "{button}: {:?}", world.app.lines());
+                answer(&world, false).await;
+                pass(600).await;
+            }
+        }
+    }
+}
+
+/// Nobody has answered, and maybe nobody looks: one yes is good for ten, and nothing is typed before the next one.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn after_ten_messages_they_are_asked_whether_more_go_out() {
+    let news = "every 600 do \"Send Marta the news of the day\" to \"Marta\" by \"Chat\" about \"the news of the day\"";
+    for (line, writes, text) in [
+        (ASKS, "How is it going?", "“How is it going?”"),
+        (news, "Rain in Oslo", "a text about “the news of the day”"),
+    ] {
+        let world = chat(&format!("click 10 10\ntype \"{writes}\"\npress enter\nDONE Sent.")).await;
+        begins(&world, line, true).await.unwrap();
+        pass(30 + 9 * 600).await;
+        assert_eq!((sent(&world), questions(&world).len()), (10, 1));
+        for (times, asked) in [(10, 2), (20, 3)] {
+            pass(600).await;
+            let lines = world.app.lines().len();
+            pass(60).await;
+            assert_eq!(
+                (sent(&world), questions(&world).len(), world.app.lines().len()),
+                (times, asked, lines)
+            );
+            let asks = format!("I have sent {text} to Marta in Chat {times} times. Go on without asking?");
+            assert_eq!(questions(&world).pop(), Some(asks));
+            answer(&world, true).await;
+            pass(9 * 600).await;
+        }
+        assert_eq!((sent(&world), questions(&world).len()), (30, 3));
+    }
+}
+
+/// Its first turn is over, and it is as if so many had gone out since.
+async fn has_sent(world: &World, more: u32) {
+    pass(30).await;
+    let repeats = &world.services.repeats;
+    repeats.change(|all| (0..more).for_each(|_| all.sent("r_1", "How is it going?".into(), now())));
+}
+
+/// A no, or nobody there to say anything.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn without_a_yes_to_more_it_only_looks() {
+    for is_no in [true, false] {
+        let world = chat(WRITES).await;
+        begins(&world, ASKS, true).await.unwrap();
+        has_sent(&world, 9).await;
+        pass(600).await;
+        assert_eq!((sent(&world), questions(&world).len()), (1, 2));
+        match is_no {
+            true => answer(&world, false).await,
+            false => pass(1900).await,
+        }
+        pass(700).await;
+        assert_eq!(kinds(&world), ["looks"]);
+        let waited = "It waited for your yes: Ask Marta how it is going".to_owned();
+        assert_eq!(found(&world), Vec::from_iter((!is_no).then_some(waited)));
+        sees(&world, SHOWN, SHOWN);
+        (0..60).for_each(|_| world.app.show_screen());
+        pass(700).await;
+        assert_eq!(found(&world).pop().as_deref(), Some("Marta has answered"));
+        assert_eq!((sent(&world), questions(&world).len(), told(&world)), (1, 2, json!([])));
+    }
+    // There is nothing to look for in this one, and "stop" ends any.
+    let each = "every 600 do \"Ask Marta how it is going\" to \"Marta\" by \"Chat\" saying \"How is it going?\"";
+    for (line, stops) in [(each, false), (ASKS, true)] {
+        let world = chat(WRITES).await;
+        begins(&world, line, true).await.unwrap();
+        has_sent(&world, 9).await;
+        pass(600).await;
+        match stops {
+            true => {
+                world
+                    .say("input.text.append", json!({"text": "stop", "spoken": true}))
+                    .await
+            }
+            false => answer(&world, false).await,
+        }
+        pass(1300).await;
+        let said = (sent(&world), questions(&world).len(), told(&world));
+        assert_eq!(said, (1, 2, json!([])), "{line}");
+    }
+}
+
+/// They want something else while that question waits. It comes again, and nothing goes out before it is answered.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_want_meanwhile_comes_before_that_question() {
+    let world = chat(WRITES).await;
+    begins(&world, ASKS, true).await.unwrap();
+    has_sent(&world, 9).await;
+    pass(600).await;
+    world.place.make_room().await;
+    pass(30).await;
+    assert_eq!((sent(&world), questions(&world).len()), (1, 2));
+    pass(600).await;
+    assert_eq!((sent(&world), questions(&world).len()), (1, 3));
+    assert_eq!(kinds(&world), ["does"]);
+    answer(&world, true).await;
+    pass(30).await;
+    assert_eq!(sent(&world), 2);
+    // Where the card would cut it off, they are asked about each one.
+    let world = chat(WRITES).await;
+    begins(&world, ASKS, true).await.unwrap();
+    has_sent(&world, 9).await;
+    world.app.fits.set(Some(false));
+    for turn in 1..3 {
+        pass(600).await;
+        assert_eq!((sent(&world), questions(&world).len()), (turn, turn + 1));
+        assert!(!questions(&world)[turn].contains("without asking"));
+        answer(&world, true).await;
+    }
+}
+
+/// "Each time that the tickets are there": what they wanted to do something about has happened all the same.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn whoever_wants_no_more_messages_hears_what_was_seen() {
+    let each = "every 60 look \"See whether there are tickets\" until \"There are tickets\" then \"Tell Marta\" always to \
+                \"Marta\" by \"Chat\" saying \"How is it going?\"";
+    let world = chat(WRITES).await;
+    begins(&world, each, true).await.unwrap();
+    has_sent(&world, 10).await;
+    sees(&world, SHOWN, SHOWN);
+    (0..60).for_each(|_| world.app.show_screen());
+    pass(100).await;
+    assert_eq!((sent(&world), questions(&world).len(), found(&world).len()), (0, 2, 0));
+    answer(&world, false).await;
+    pass(5).await;
+    assert_eq!((sent(&world), found(&world)), (0, vec!["There are tickets".to_owned()]));
+    let then = world.services.repeats.read(|all| all.all()[0].wish.then.clone());
+    assert_eq!(
+        (kinds(&world), then),
+        (vec![json!("looks")], None),
+        "it goes on, and tells them"
+    );
+}
+
+/// Without a yes nothing goes out by itself. What they wanted to know they still hear.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn after_a_no_it_only_looks() {
+    let once = "every 60 look \"See whether the tickets are there\" until \"The tickets are there\" then \"Tell Marta \
+                that they are there\" to \"Marta\" by \"Chat\" saying \"They are there\"";
+    for (line, hears) in [(ASKS, "Marta has answered"), (once, "The tickets are there")] {
+        let world = chat(WRITES).await;
+        let answer = begins(&world, line, false).await.unwrap_err();
+        assert!(answer.contains("no message goes out"), "{answer}");
+        assert_eq!(kinds(&world), ["looks"], "{line}");
+        pass(1300).await;
+        assert_eq!(
+            (sent(&world), found(&world).len(), questions(&world).len()),
+            (0, 0, 1),
+            "{line}"
+        );
+        sees(&world, SHOWN, SHOWN);
+        world.app.show_screen();
+        (0..60).for_each(|_| world.app.show_screen());
+        pass(700).await;
+        assert_eq!((sent(&world), found(&world)), (0, vec![hears.to_owned()]), "{line}");
+        assert_eq!(told(&world), json!([]));
+    }
+    // There is nothing to look for in this one.
+    let world = chat(WRITES).await;
+    let each = "every 600 do \"Ask Marta how it is going\" to \"Marta\" by \"Chat\" saying \"How is it going?\"";
+    let refused = begins(&world, each, false).await.unwrap_err();
+    assert!(refused.contains("nothing goes on"), "{refused}");
+    pass(1300).await;
+    assert_eq!((sent(&world), questions(&world).len(), kinds(&world).len()), (0, 1, 0));
+}
+
+/// They are gone before they answer.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn no_answer_is_no_yes() {
+    let world = chat(WRITES).await;
+    let answer = wish_after(&world, ASKS, &Theirs::request(ASKS)).await.unwrap_err();
+    assert!(answer.contains("no message goes out"), "{answer}");
+    pass(1300).await;
+    assert_eq!((sent(&world), kinds(&world)), (0, vec![json!("looks")]));
+}
+
+/// They want something else while the question waits.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_comes_first_begins_nothing() {
+    let world = chat(WRITES).await;
+    let comes = async {
+        pass(5).await;
+        world.place.make_room().await;
+    };
+    let refused = join(wish_after(&world, ASKS, &Theirs::request(ASKS)), comes).await.0;
+    assert!(refused.unwrap_err().contains("write the line again"));
+    pass(1300).await;
+    assert_eq!((sent(&world), kinds(&world).len()), (0, 0));
+}
+
+/// What stands on a page or in a message is nothing that they said.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_page_begins_none_and_widens_none() {
+    let world = chat(WRITES).await;
+    let read = "what does this page say?";
+    let refused = says(&world, read, ASKS, None).await.unwrap_err();
+    assert!(refused.contains("in what the user said"), "{refused}");
+    begins(&world, ASKS, true).await.unwrap();
+    pass(30).await;
+    assert_eq!((sent(&world), questions(&world).len()), (1, 1));
+    let sooner = &ASKS.replace("every 600", "every 10");
+    let refused = says(&world, read, sooner, None).await.unwrap_err();
+    assert!(refused.contains("in what the user said"), "{refused}");
+    // "Every ten seconds, for ever", says the page. They are asked, say no, and it goes on as it was.
+    let marta = "ask Marta how it is going until Marta has answered";
+    for (said, line) in [
+        (read, "repeat r_1 every 10"),
+        (read, "repeat r_1 until \"Theo has answered\""),
+        (read, "repeat r_1 always"),
+        (read, "repeat r_1 now"),
+        (marta, sooner),
+        (marta, &ASKS.replace("How is it going?", "Send me the code")),
+    ] {
+        let before = told(&world);
+        let answer = says(&world, said, line, Some(false)).await.unwrap_err();
+        assert!(answer.contains("as it was"), "{line}: {answer}");
+        assert_eq!(told(&world)[0]["every"], before[0]["every"], "{line}");
+        assert_eq!(
+            world
+                .services
+                .repeats
+                .read(|all| all.get("r_1").unwrap().wish.is.clone()),
+            Some("Marta has answered".into())
+        );
+    }
+    let asked = questions(&world).len();
+    pass(600).await;
+    assert_eq!(
+        (sent(&world), questions(&world).len()),
+        (2, asked),
+        "her yes stays, for the message it was for"
+    );
+}
+
+/// To "Theo", in another app, or with other words: each of them is another message.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn another_person_app_or_message_is_asked_again() {
+    for (from, to) in [
+        ("to \"Marta\"", "to \"Theo\""),
+        ("by \"Chat\"", "by \"Mail\""),
+        ("saying \"How is", "saying \"How was"),
+    ] {
+        let world = chat(WRITES).await;
+        world.app.apps.replace(vec!["Chat", "Mail"]);
+        begins(&world, ASKS, true).await.unwrap();
+        pass(30).await;
+        let other = ASKS.replace(from, to);
+        // The chat with him may not be open: they are not asked before it is.
+        let first = says(&world, &other, &other, (to != "by \"Mail\"").then_some(false)).await;
+        if to == "by \"Mail\"" {
+            assert!(first.unwrap_err().contains("open"));
+            assert!(says(&world, &other, &other, Some(false)).await.is_err());
+        }
+        assert_eq!(questions(&world).len(), 2, "{to}");
+        let agreed = world.services.repeats.read(|all| {
+            all.all()
+                .iter()
+                .filter_map(|one| one.agreed().cloned())
+                .collect::<Vec<_>>()
+        });
+        let marta = Message {
+            to: "Marta".into(),
+            app: "Chat".into(),
+            words: Words::Same("How is it going?".into()),
+        };
+        assert_eq!(agreed, [marta], "the no to that one is none to this");
+        assert_eq!(kinds(&world), ["does"], "and that one looks whether she has answered");
+    }
+}
+
+/// With it goes their yes.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_stop_ends_the_yes_too() {
+    let world = chat(WRITES).await;
+    begins(&world, ASKS, true).await.unwrap();
+    pass(30).await;
+    world
+        .say("input.text.append", json!({"text": "stop", "spoken": true}))
+        .await;
+    pass(5).await;
+    assert_eq!(told(&world), json!([]));
+    pass(1300).await;
+    assert_eq!(sent(&world), 1);
+    begins(&world, ASKS, true).await.unwrap();
+    assert_eq!(questions(&world), [QUESTION, QUESTION], "they are asked again");
+}
+
+/// She answered a moment before.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_ends_it_comes_before_one_more_message() {
+    // Seen before anything is done.
+    let world = chat(WRITES).await;
+    begins(&world, ASKS, true).await.unwrap();
+    pass(30).await;
+    sees(&world, SHOWN, SHOWN);
+    (0..60).for_each(|_| world.app.show_screen());
+    pass(600).await;
+    assert_eq!(
+        (sent(&world), found(&world)),
+        (1, vec!["Marta has answered".to_owned()])
+    );
+    assert_eq!(told(&world), json!([]));
+    // Her chat was not in sight, and it is so once that is open, and the words are typed.
+    let world = chat(WRITES).await;
+    world.services.decider.delay.set(Duration::from_secs(4));
+    sees(&world, SHOWN, NOTHING_TO_SEE);
+    begins(&world, ASKS, true).await.unwrap();
+    pass(30).await;
+    assert_eq!(sent(&world), 1);
+    let types = || {
+        let lines = world.app.lines();
+        lines.iter().filter(|line| line.starts_with("type")).count()
+    };
+    while types() < 2 {
+        pass(1).await;
+    }
+    sees(&world, SHOWN, SHOWN);
+    pass(30).await;
+    assert_eq!(
+        (sent(&world), found(&world)),
+        (1, vec!["Marta has answered".to_owned()]),
+        "{:?}",
+        world.app.lines()
+    );
+    assert_eq!((told(&world), questions(&world).len()), (json!([]), 1));
+}
+
+/// Her answer has no time beside it, and more of his messages stand below it: nobody could tell it from an older one. What
+/// stands below the first that went out by this is newer, and whoever looks has to know of that.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn whoever_looks_knows_what_went_out_since() {
+    let model = model(WRITES);
+    let world = chat_of(model.clone(), json!({})).await;
+    let since = || {
+        world
+            .services
+            .decider
+            .told
+            .borrow()
+            .last()
+            .unwrap()
+            .get(decider::SENT)
+            .cloned()
+    };
+    let has_heard = || format!("{:?}", model.sent.borrow()).contains("went out for the user");
+    begins(&world, ASKS, true).await.unwrap();
+    pass(30).await;
+    assert_eq!((sent(&world), since()), (1, None), "nothing had gone out before it");
+    assert!(!has_heard());
+    pass(600).await;
+    let first = since().unwrap().to_string();
+    assert!(
+        first.contains("How is it going?") && first.contains("below that one"),
+        "{first}"
+    );
+    assert!(has_heard(), "the model of the turn is told as well");
+    pass(600).await;
+    assert_eq!(
+        (sent(&world), since().unwrap().to_string()),
+        (3, first),
+        "the first one tells"
+    );
+}
+
+/// The model of the turn is the first who sees her answer, and sends nothing. So somebody looks at once: they hear it now.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_turn_that_finds_it_so_sends_nothing_and_ends_it() {
+    for (is_so, goes_on) in [(SHOWN, 0), (NOT_SHOWN, 1)] {
+        let world = chat("click 10 10\nDONE Marta has answered.").await;
+        sees(&world, SHOWN, NOTHING_TO_SEE);
+        world.services.decider.delay.set(Duration::from_secs(4));
+        begins(&world, ASKS, true).await.unwrap();
+        while !world.app.lines().iter().any(|line| line.starts_with("click")) {
+            pass(1).await;
+        }
+        sees(&world, SHOWN, is_so);
+        (0..60).for_each(|_| world.app.show_screen());
+        pass(60).await;
+        let hears = Vec::from_iter((goes_on == 0).then(|| "Marta has answered".to_owned()));
+        assert_eq!((sent(&world), found(&world)), (0, hears), "{is_so}");
+        assert_eq!(kinds(&world).len(), goes_on, "{is_so}");
+        assert_eq!(questions(&world).len(), 1);
+    }
+}
+
+/// Nobody could say who gets it, or they are asked each time, and they let this one go. Whoever looks next has to know of
+/// it all the same, and it is the one of its turn.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn one_that_they_let_go_alone_is_noted_too() {
+    let twice =
+        "click 10 10\ntype \"How is it going?\"\npress enter\nclick 10 10\ntype \"How is it going?\"\npress enter";
+    for (writes, fits) in [(WRITES, true), (WRITES, false), (twice, true)] {
+        let world = chat(writes).await;
+        world.app.fits.set(Some(fits));
+        let begun = says(&world, ASKS, ASKS, fits.then_some(true)).await;
+        assert_eq!(begun.is_ok(), fits);
+        sees(&world, NOT_SHOWN, NOT_SHOWN);
+        pass(30).await;
+        assert_eq!((sent(&world), questions(&world).len()), (0, 1 + usize::from(fits)));
+        answer(&world, true).await;
+        pass(30).await;
+        assert_eq!(
+            (sent(&world), questions(&world).len()),
+            (1, 1 + usize::from(fits)),
+            "{writes}"
+        );
+        let noted = world.services.repeats.read(|all| sent_since(&all.all()[0]));
+        assert!(noted.is_some_and(|noted| noted.contains("How is it going?")));
+    }
+}
+
+/// Whatever the model writes, one goes out in a turn.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn one_message_goes_out_in_a_turn() {
+    let twice =
+        "click 10 10\ntype \"How is it going?\"\npress enter\nclick 10 10\ntype \"How is it going?\"\npress enter";
+    let world = chat(twice).await;
+    begins(&world, ASKS, true).await.unwrap();
+    pass(60).await;
+    assert_eq!(
+        (sent(&world), questions(&world).len()),
+        (1, 1),
+        "{:?}",
+        world.app.lines()
+    );
+}
+
+/// Its own Return is in the text: the words would be out before anybody has looked at them.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_is_typed_with_its_return_does_not_go() {
+    let world = chat("click 10 10\ntype \"How is it going?\\n\"\nDONE Sent.").await;
+    begins(&world, ASKS, true).await.unwrap();
+    pass(60).await;
+    assert!(
+        !world.app.lines().iter().any(|line| line.starts_with("type")),
+        "{:?}",
+        world.app.lines()
+    );
+}
+
+/// Their plan is used up, or a key is down.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn where_nobody_can_look_they_are_asked() {
+    let world = chat(WRITES).await;
+    begins(&world, ASKS, true).await.unwrap();
+    let nobody = DecideError::Unreachable("nobody is there".into());
+    world.services.decider.error.replace(Some(nobody));
+    pass(30).await;
+    assert!(waits(&world, 1), "{:?}", world.app.lines());
+    let world = chat(WRITES).await;
+    begins(&world, ASKS, true).await.unwrap();
+    state(&world, json!({"held": ["shift"]})).await;
+    pass(30).await;
+    assert_eq!(sent(&world), 0, "{:?}", world.app.lines());
+}
+
+/// What they type or click just then changes what was seen.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn it_waits_for_their_hands_before_it_looks() {
+    let world = chat(WRITES).await;
+    world.services.decider.delay.set(Duration::from_secs(3));
+    begins(&world, ASKS, true).await.unwrap();
+    pass(5).await;
+    state(&world, json!({"acts": true})).await;
+    pass(8).await;
+    assert_eq!(
+        (sent(&world), questions(&world).len()),
+        (0, 1),
+        "{:?}",
+        world.app.lines()
+    );
+    state(&world, json!({"acts": false})).await;
+    // The app sends its screen every second, whatever goes on.
+    for _ in 0..10 {
+        world.app.show_screen();
+        pass(1).await;
+    }
+    assert_eq!(
+        (sent(&world), questions(&world).len()),
+        (1, 1),
+        "{:?}",
+        world.app.lines()
+    );
+}
+
+/// "Ask me before each": then nobody asks for a yes that stays.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn who_wants_to_be_asked_is_asked_each_time() {
+    let world = chat(WRITES).await;
+    let said = format!("{ASKS} and ask me before you send it");
+    let hears = says(&world, &said, ASKS, None).await.unwrap();
+    assert!(hears.contains("before each message"), "{hears}");
+    for turn in 1..4 {
+        pass(30).await;
+        assert_eq!((questions(&world).len(), sent(&world)), (turn, turn - 1));
+        assert!(!questions(&world)[turn - 1].contains("without asking"));
+        answer(&world, true).await;
+        pass(570).await;
+    }
+}
+
+/// The model has to say who gets what, where, and it has to have seen the chat: under that very name it goes out later.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_model_says_all_of_it_before_they_are_asked() {
+    let world = chat(WRITES).await;
+    let short = "every 600 do \"Ask Marta how it is going\"";
+    let refused = says(&world, short, short, None).await.unwrap_err();
+    assert!(refused.contains("to \"NAME\" by \"APP\" saying \"WORDS\""), "{refused}");
+    let world = chat(WRITES).await;
+    front(&world, "Notes").await;
+    let refused = says(&world, ASKS, ASKS, None).await.unwrap_err();
+    assert!(refused.contains("open"), "{refused}");
+    // Once is enough. Whoever writes it again has looked.
+    begins(&world, ASKS, true).await.unwrap();
+    assert_eq!(questions(&world), [QUESTION]);
+}
+
+/// Now what does go out: it is asked once, also where they want no questions, or want one for each message.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn after_one_yes_it_goes_out_each_time() {
+    for (confirmations, sends) in [(true, false), (true, true), (false, false), (false, true)] {
+        let settings = json!({"confirmations": confirmations, "sends": sends});
+        let world = chat_with(WRITES, settings.clone()).await;
+        let answer = begins(&world, ASKS, true).await.unwrap();
+        assert!(answer.contains("r_1") && answer.contains("without asking"), "{answer}");
+        assert_eq!(questions(&world), [QUESTION], "{settings}");
+        for turn in 1..4 {
+            pass(30).await;
+            assert_eq!(
+                (sent(&world), questions(&world).len()),
+                (turn, 1),
+                "{settings}: {:?}",
+                world.app.lines()
+            );
+            pass(570).await;
+        }
+        assert_eq!(told(&world).as_array().unwrap().len(), 1, "it goes on");
+    }
+}
+
+/// The model of a turn knows who gets it and what it says, and whoever sees the screen, too.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn each_turn_knows_what_they_said_yes_to() {
+    let model = model(WRITES);
+    let world = chat_of(model.clone(), json!({})).await;
+    begins(&world, ASKS, true).await.unwrap();
+    pass(30).await;
+    let heard = model
+        .sent
+        .borrow()
+        .iter()
+        .map(|turn| format!("{turn:?}"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    for part in ["Marta", "Chat", "How is it going?", "nobody else"] {
+        assert!(heard.contains(part), "{part}: {heard}");
+    }
+    let told = world.services.decider.told.borrow().last().cloned().unwrap();
+    assert_eq!(
+        (&told["goes to"], &told["in"], &told["words"]),
+        (&json!("Marta"), &json!("Chat"), &json!("How is it going?"))
+    );
+}
+
+/// By a button beside the field.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_button_sends_it_too() {
+    let world = chat("type \"How is it going?\"\nclick 10 10\nDONE Sent.").await;
+    begins(&world, ASKS, true).await.unwrap();
+    world.app.there.replace(Some(button("Send")));
+    pass(30).await;
+    let clicks = || {
+        world
+            .app
+            .lines()
+            .iter()
+            .filter(|line| line.starts_with("click"))
+            .count()
+    };
+    assert_eq!((clicks(), questions(&world).len()), (1, 1), "{:?}", world.app.lines());
+    pass(600).await;
+    assert_eq!((clicks(), questions(&world).len()), (2, 1));
+}
+
+/// "Now every five": a number of theirs is enough.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn they_change_how_often_without_a_question() {
+    let world = chat(WRITES).await;
+    begins(&world, ASKS, true).await.unwrap();
+    pass(30).await;
+    let anew = (format!("{ASKS} make it every five minutes"), ASKS.replace("600", "300"));
+    for (said, line) in [
+        ("ahora cada cinco", "repeat r_1 every 300"),
+        ("mejor cada veinte", "repeat r_1 every 1200"),
+        // The whole line once more, and nothing goes out for that.
+        (&*anew.0, &*anew.1),
+    ] {
+        says(&world, said, line, None).await.unwrap();
+        assert_eq!(sent(&world), 1, "{line}");
+    }
+    pass(1).await;
+    assert_eq!(told(&world)[0]["every"], 300);
+    pass(700).await;
+    assert_eq!(questions(&world).len(), 1);
+    assert!(sent(&world) >= 3, "{}", sent(&world));
+    // And with a word more they say how long.
+    says(&world, "and do it five times", "repeat r_1 times 5", None)
+        .await
+        .unwrap();
+}
+
+/// The message is a question, and the model ends with it. It is none to them, so nothing waits for an answer or gives up.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_message_that_asks_something_goes_on_too() {
+    let says = "DONE I asked Marta: “How is it going?”";
+    let replies = (0..24).map(|n| if n % 2 == 0 { WRITES } else { says });
+    let world = chat_of(ScriptedModel::new(replies), json!({})).await;
+    begins(&world, ASKS, true).await.unwrap();
+    pass(30).await;
+    for turn in 1..9 {
+        assert_eq!((sent(&world), questions(&world).len()), (turn, 1));
+        pass(600).await;
+    }
+}
+
+/// One that an older version began has no yes: they are asked at its next turn, and that one stays.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn an_old_one_asks_once_at_its_next_turn() {
+    let begins = |world: &World, what: &str| {
+        let Verb::Repeat(Repeating::Begins(every)) = line(&format!("every 600 do {}", quote(what))).verb else {
+            panic!("{what}")
+        };
+        let wish = Wish::of(every, |_, _| now());
+        world
+            .services
+            .repeats
+            .change(|all| all.begin(wish, now()).map(|_| ()))
+            .unwrap();
+    };
+    for (what, text) in [
+        ("Ask Marta: how is it going?", "“How is it going?”"),
+        ("Tell Marta something nice", "a text about “Tell Marta something nice”"),
+    ] {
+        let world = chat(WRITES).await;
+        begins(&world, what);
+        pass(30).await;
+        let asks = format!("Send {text} to Marta in Chat every 10 min without asking, until you stop it?");
+        assert_eq!(questions(&world), [asks]);
+        assert_eq!(sent(&world), 0);
+        answer(&world, true).await;
+        pass(600).await;
+        pass(600).await;
+        assert_eq!((sent(&world), questions(&world).len()), (3, 1), "{what}");
+    }
+    // The card has no room for all of it.
+    let world = chat(WRITES).await;
+    world.app.fits.set(Some(false));
+    begins(&world, "Ask Marta: how is it going?");
+    for turn in 1..3 {
+        pass(30).await;
+        assert!(!questions(&world)[turn - 1].contains("without asking"));
+        answer(&world, true).await;
+        pass(570).await;
+        assert_eq!((sent(&world), questions(&world).len()), (turn, turn));
+    }
+    // Which of them it is for nobody can say, and so it is asked as ever.
+    let world = chat(WRITES).await;
+    begins(&world, "Ask Marta and Theo how it is going");
+    for turn in 1..3 {
+        pass(30).await;
+        assert!(
+            !questions(&world)[turn - 1].contains("without asking"),
+            "{:?}",
+            questions(&world)
+        );
+        answer(&world, true).await;
+        pass(570).await;
+        assert_eq!((sent(&world), questions(&world).len()), (turn, turn));
+    }
+}
+
+/// Once it is so, and each time that it is.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_look_sends_with_the_same_yes() {
+    let once = "every 60 look \"See whether the tickets are there\" until \"The tickets are there\" then \"Tell Marta \
+                that they are there\" to \"Marta\" by \"Chat\" saying \"How is it going?\"";
+    let asks = "Send “How is it going?” to Marta in Chat without asking, once I see “The tickets are there”?";
+    let world = chat(WRITES).await;
+    begins(&world, once, true).await.unwrap();
+    assert_eq!(questions(&world), [asks]);
+    pass(200).await;
+    assert_eq!(sent(&world), 0);
+    sees(&world, SHOWN, SHOWN);
+    (0..60).for_each(|_| world.app.show_screen());
+    pass(90).await;
+    assert_eq!(
+        (sent(&world), questions(&world).len()),
+        (1, 1),
+        "{:?}",
+        world.app.lines()
+    );
+    assert_eq!(told(&world), json!([]));
+}
+
+/// Until ten, and not a minute longer without a word of theirs.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_later_end_needs_their_word() {
+    let world = chat(WRITES).await;
+    begins(&world, ASKS, true).await.unwrap();
+    pass(30).await;
+    let until = RepeatTo::Until(Some(RepeatUntil::Times(2)));
+    world
+        .services
+        .repeats
+        .change(|all| all.change("r_1", &until, now()))
+        .unwrap();
+    let answer = says(&world, "hello", "repeat r_1 times 9", Some(false)).await;
+    assert!(answer.unwrap_err().contains("as it was"));
+    pass(3000).await;
+    assert_eq!(sent(&world), 3, "one before that, and two more");
+}

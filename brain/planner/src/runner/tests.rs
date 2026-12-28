@@ -7,7 +7,7 @@ use dardo_gate::keys::Held;
 use dardo_gate::{Action, AskedFor, Asks};
 use dardo_kernel::job::unless;
 use dardo_lines::{Element, itself};
-use dardo_protocol::brain::{AxElement, AxElements, Unread};
+use dardo_protocol::brain::{AxElement, AxElements, FrameMeta, Unread};
 use dardo_protocol::{Mode, NotDone};
 use futures_util::future::join;
 use tokio::task::LocalSet;
@@ -72,8 +72,8 @@ async fn a_line_says_that_what_it_opened_stays_behind() {
     assert!(log.iter().all(Ended::ran));
     let told = log[0].to_string();
     assert!(told.starts_with("open \"Notes\" (ok, but it stays behind"), "{told}");
-    let menu = "turns off, in the menu of Dardo, that it works behind their windows: tell them that once";
-    assert!(told.contains(menu), "{told}");
+    let how = "turns off, in the settings of Dardo, that it works behind their windows: tell them that once";
+    assert!(told.contains(how), "{told}");
     assert_eq!(log[1].to_string(), "press return (ok)");
 }
 
@@ -966,6 +966,38 @@ async fn what_they_let_go_runs_where_the_same_thing_is_there_still() {
         assert_eq!(log.unwrap()[0].to_string(), format!("{line} {ended}"));
         assert_eq!(world.user.asked.borrow().len(), 1);
     }
+}
+
+/// It works in an app behind their windows. They look for the window that the question is about, and move it before they
+/// say yes: another button is at that place of the screen by then.
+#[tokio::test(start_paused = true)]
+async fn what_they_let_go_is_no_other_button_of_a_window_that_has_moved() {
+    let world = World {
+        asks: Asks::Announces,
+        ..World::new(settings())
+    };
+    world.hands.reacts.set(false);
+    world.hands.there.replace(Some(element("AXButton", "Send").into()));
+    world.user.thinks.set(Duration::from_secs(3));
+    let at_left = |seq, t, left| {
+        let frame = screen(seq, t, None);
+        frame.describe(FrameMeta {
+            region: Some([left, 0.0, 1000.0, 800.0]),
+            windows: Some(1),
+            app: Some("Chat".into()),
+            ..FrameMeta::default()
+        });
+        frame
+    };
+    world.ring.push(at_left(2, 0.0, 0.0));
+    let moves = async {
+        sleep(Duration::from_secs(1)).await;
+        world.ring.push(at_left(3, 1.0, 40.0));
+        world.hands.there.replace(Some(element("AXButton", "Delete").into()));
+    };
+    let (log, ()) = join(on(&world, &["click 420 320"]), moves).await;
+    assert_eq!(log, ["click 420 320 (error: stale_target)"]);
+    assert_eq!(world.user.asked.borrow().len(), 1);
 }
 
 /// They think for an hour, and something else may be there by then.

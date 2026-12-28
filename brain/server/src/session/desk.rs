@@ -4,7 +4,7 @@ use std::rc::{Rc, Weak};
 
 use dardo_data::End;
 use dardo_gate::early::Why;
-use dardo_gate::{Asks, Question, Reply};
+use dardo_gate::{Asks, Looked, Matter, Question, Reply};
 use dardo_instant::{is_dictation, is_unfinished};
 use dardo_kernel::Model;
 use dardo_kernel::job::unless;
@@ -16,6 +16,7 @@ use dardo_lines::{Element, Point};
 use dardo_list::Id;
 use dardo_live::{
     ActingTurn, Adds, Answer, Before, Delegated, Desk, Eyes, Finder, News, Note, Order, Ordered, Plan, Since, Step,
+    Works,
 };
 use dardo_planner::{Ended, How};
 use dardo_protocol::brain::{
@@ -166,6 +167,10 @@ impl Desk for LiveDesk {
         self.place.terms.is_ultra_fast()
     }
 
+    fn works(&self) -> Works {
+        self.place.works_where()
+    }
+
     fn tongue(&self) -> Tongue {
         self.place.tongue()
     }
@@ -255,6 +260,7 @@ impl Desk for LiveDesk {
                 self.place.steps.tell(&list);
                 wire.tell(ev::PLAN_UPDATED, &list);
             }
+            News::HeardNothing => self.place.heard_nothing(self.spoken.is_unvoiced()),
             // The app goes on showing it. Nobody gets a message by the yes from before.
             News::Stopped => self.asked.list(vec![], &[]),
             News::Muted => {
@@ -428,10 +434,13 @@ impl Desk for LiveDesk {
         Ok(to_do::told(&self.place.config.to_do.list()))
     }
 
-    fn repeat(&self, line: Repeating) -> Result<String, String> {
-        self.is_for_them()?;
-        let said = self.asked.in_their_words().unwrap_or_default();
-        repeating::wants(&self.place, line, &said)
+    fn repeat(&self, line: Repeating) -> LocalBoxFuture<'_, Result<String, String>> {
+        Box::pin(async move {
+            self.is_for_them()?;
+            let said = self.asked.in_their_words().unwrap_or_default();
+            let asks_first = self.asked.cause().asked.asks_first();
+            repeating::wants(&self.place, || self.turn(), line, &said, asks_first).await
+        })
     }
 
     fn goes_on(&self) -> Option<String> {
@@ -507,7 +516,8 @@ impl Desk for LiveDesk {
             // who had theirs by that can be on it by mistake. And some want no questions at all.
             let asks_nothing = self.place.terms.asks() == Asks::AtOnce || theirs.asks_nothing();
             let is_named = || theirs.sends_to(&to) && !self.asked.had_one(&to);
-            let is_sure = !self.asked.is_in_doubt();
+            // More names may come.
+            let is_sure = !self.asked.is_in_doubt() && self.asked.looked_for_a_word() != Looked::Last;
             let is_said = is_sure && self.place.terms.may().sends && (asks_nothing || is_named());
             let turn = match is_said {
                 true => None,
@@ -605,6 +615,12 @@ impl Desk for LiveDesk {
         self.place.client.hears(words, seen);
         // That was all of it, also when it was only a cough.
         self.place.client.is_understood();
+        // Or they whispered, and its card says that nobody heard them. A countdown needs no
+        // answer, and a payment has a card of its own.
+        let seen = seen.filter(|line| !line.by_itself && line.matter != Matter::Money);
+        if words.is_empty() && seen.zip(self.question()).is_some_and(|(seen, now)| seen.is_same(&now)) {
+            self.place.heard_nothing(self.spoken.is_unvoiced());
+        }
     }
 }
 

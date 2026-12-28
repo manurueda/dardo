@@ -9,7 +9,7 @@ use dardo_kernel::config::{CLAUDE, Env};
 use dardo_kernel::{Config, LimitsNow, ModelError};
 
 use super::output::lines;
-use super::{ClaudeProcess, State};
+use super::{ClaudeProcess, Running, State};
 use crate::program::{Program, Programs};
 
 const INSTALL_HINT: &str = "Dardo could not find a trusted Claude Code CLI. Install it yourself (see \
@@ -152,18 +152,18 @@ fn spawn(program: &Program, args: &[&str], limits: LimitsNow) -> io::Result<Clau
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(errors.try_clone()?)
+        // See [`ClaudeProcess::end`].
+        .kill_on_drop(false)
         .spawn()?;
-    let (input, output) = child.stdin.take().zip(child.stdout.take()).expect("both are pipes");
+    let output = child.stdout.take().expect("it is a pipe");
     Ok(ClaudeProcess {
-        child,
-        input,
+        running: Some(Running { child, folder }),
         unsent: VecDeque::new(),
         output: lines(output, limits),
         errors,
         state: State::Idle,
         turns: 0,
         began_after: Duration::ZERO,
-        _folder: folder,
     })
 }
 

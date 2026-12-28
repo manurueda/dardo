@@ -5,7 +5,8 @@
 #   PROFILE how cargo builds it: release, or quick, which takes seconds after a
 #           change and makes a larger app
 #   PROGRAM one that is built already, from these files: the app is made around it
-#           and signed, and cargo builds only what reads the languages
+#           and signed, and cargo builds only what reads the languages and the
+#           licenses
 #   SIGN    how macOS knows it. It ties what you allow an app (your screen,
 #           your keyboard, your microphone) to its signature.
 #     adhoc    the default: with each build you have to allow it again
@@ -44,12 +45,21 @@ plutil -insert DardoCommit -string "$commit" "$app/Contents/Info.plist"
 printf 'APPL????' > "$app/Contents/PkgInfo"
 # Why Dardo wants the microphone, the screen… in each language: macOS shows that.
 cargo run --quiet --locked -p dardo-translate -- macos "$app/Contents/Resources"
+# The license of Dardo, and what others ask to go with their work in it.
+cp LICENSE "$app/Contents/Resources/"
+cargo run --quiet --locked -p dardo-notices -- "$app/Contents/Resources/THIRD-PARTY-NOTICES.txt" -p dardo-mac
 # Every home at GitHub has the same name, and the engine for speech was built in
 # one of them. It names its own folder there, and that is nobody's.
 named="$(LC_ALL=C grep -a -o -E "$HOME[A-Za-z0-9_./+-]*" "$app/Contents/MacOS/Dardo" |
   grep -v -F "$HOME/work/ort-artifacts/" | sort -u | head -5 || true)"
 if [ -n "$named" ]; then
   printf 'error: the name of your home folder is in the program\n%s\n' "$named" >&2
+  exit 1
+fi
+# Since 1.31 the engine for speech tells Microsoft what it does on each computer, when
+# Microsoft builds it. The one in here does not, and the README promises that.
+if LC_ALL=C grep -q -a -F data.microsoft.com "$app/Contents/MacOS/Dardo"; then
+  echo 'error: an address for statistics of Microsoft is in the program' >&2
   exit 1
 fi
 

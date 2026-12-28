@@ -222,12 +222,11 @@ impl Session {
 
 #[cfg(test)]
 mod tests {
-    use std::process::Command;
     use std::rc::Rc;
 
     use dardo_kernel::job::Job;
     use dardo_system::testing::{FakeDesk, FakeElement};
-    use dardo_system::{Attribute, Mac, Unanswered};
+    use dardo_system::{Attribute, Unanswered};
     use tokio::time::sleep_until;
 
     use super::*;
@@ -247,7 +246,7 @@ mod tests {
         let on_it: Vec<_> = on_it.iter().map(|&element| element.clone()).collect();
         let window = FakeElement::new("AXWindow").around(&on_it);
         let root = FakeElement::new("AXApplication").with("AXFocusedWindow", Attribute::Element(window));
-        desk.describe(app, root);
+        desk.describe(app, root.of(app));
     }
 
     struct World {
@@ -471,15 +470,16 @@ mod tests {
 
     /// With a dialog of this Mac, to measure. Nobody may touch it meanwhile:
     /// `cargo test -p dardo-app --lib -- --ignored --nocapture a_real_dialog`
+    #[cfg(target_os = "macos")]
     #[tokio::test(flavor = "local")]
     #[ignore = "shows a dialog for some seconds, and needs the permission for accessibility"]
     async fn a_real_dialog_is_known_soon_after_it_came_up() {
         const ASKS: &str = "Do you want to save the changes?";
         let script = format!("display dialog \"{ASKS}\" giving up after 3");
-        let mut program = Command::new("/usr/bin/osascript");
+        let mut program = process::Command::new("/usr/bin/osascript");
         let mut program = program.args(["-e", "delay 0.7", "-e", &script]).spawn().unwrap();
         let scope = Scope::App(program.id() as i32);
-        let desk: Arc<dyn Desk> = Arc::new(Mac);
+        let desk: Arc<dyn Desk> = Arc::new(dardo_system::Mac);
         let questions = AppQuestions::new(desk.clone());
         questions.go_on(scope);
         let (start, told) = (Instant::now(), Notify::new());

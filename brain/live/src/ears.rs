@@ -31,6 +31,7 @@ use dardo_text::tongue::Tongue;
 use tokio::time::Instant;
 
 use crate::sentences::Change;
+use crate::voiced::voiced;
 use by_sentence::{BySentence, Talked};
 
 /// So many samples at most are transcribed at once: the words are wanted in the
@@ -86,6 +87,9 @@ pub struct Ears {
     pub quiet_since: Instant,
     /// Until the last pause: somebody turned the microphone off in the middle of a sound.
     pub broke_off: bool,
+    /// A yes among the words that were known last had no voice, and does not count: see
+    /// [`voiced`].
+    pub unvoiced: Rc<Cell<bool>>,
     speech: Rc<dyn Recognizer>,
     phrases: Phrases,
     /// `speech`, for what they say in one go.
@@ -137,6 +141,7 @@ impl Ears {
             is_patient: false,
             quiet_since: Instant::now(),
             broke_off: false,
+            unvoiced: Rc::default(),
             phrase: speech.clone(),
             speech,
             phrases,
@@ -372,15 +377,16 @@ impl Ears {
     /// All they said in one go until the end of `samples`.
     fn words(&self, samples: Samples) -> Job<Words> {
         let (speech, before) = (self.phrase.clone(), self.before.clone());
+        let unvoiced = self.unvoiced.clone();
         Job::spawn(async move {
             let Some(before) = before else {
-                return words_in(&*speech, samples).await;
+                return words_in(&*speech, samples, &unvoiced).await;
             };
-            let rest = words_in(&*speech, samples.clone()).await?;
+            let rest = words_in(&*speech, samples.clone(), &unvoiced).await?;
             if let Some(all) = join(&before, &rest) {
                 return Ok(all);
             }
-            let rest = words_in(&*speech, samples[AGAIN..].into()).await?;
+            let rest = words_in(&*speech, samples[AGAIN..].into(), &unvoiced).await?;
             Ok(format!("{before} {rest}").trim().to_owned())
         })
     }
@@ -484,8 +490,12 @@ fn breaks_off(samples: &[i16]) -> bool {
     last + 1 < samples.len() && loudest(end).map(|it| it * 8) > loudest(samples)
 }
 
-async fn words_in(speech: &dyn Recognizer, samples: Samples) -> Words {
-    Ok(clean_transcript(&speech.transcribe(samples, RATE).await?))
+async fn words_in(speech: &dyn Recognizer, samples: Samples, unvoiced: &Cell<bool>) -> Words {
+    unvoiced.set(false);
+    let words = speech.transcribe(samples.clone(), RATE).await?;
+    let (words, is_unvoiced) = voiced(clean_transcript(&words), &samples);
+    unvoiced.set(is_unvoiced);
+    Ok(words)
 }
 
 #[cfg(test)]
@@ -493,7 +503,7 @@ mod tests {
     mod by_sentence;
 
     use super::*;
-    use crate::testing::{quiet, speech, turned_off};
+    use crate::testing::{quiet, scraping, speech, turned_off};
     use dardo_kernel::phrases::Phrase;
     use dardo_kernel::testing::ScriptedRecognizer;
     use futures_util::FutureExt;
@@ -563,6 +573,25 @@ mod tests {
         let mut ears = ears(&ScriptedRecognizer::saying(["open the mail"]));
         heard(&mut ears, &[speech(600), quiet(800)]).await;
         assert_eq!((ears.quiet_since - start).as_millis(), 580, "its last sound came then");
+    }
+
+    /// One of several could be the yes: whoever has a list hears each by itself.
+    #[tokio::test(start_paused = true)]
+    async fn no_sentence_is_a_yes_where_nobody_talked() {
+        for (sound, all) in [
+            (speech(600), &["Sí.", "Abre el correo."][..]),
+            (scraping(600), &["Abre el correo."]),
+        ] {
+            let model = ScriptedRecognizer::saying(["Sí. Abre el correo."]);
+            let (mut ears, _phrases) = hearing(model, Some(Rc::default()));
+            let heard = in_order(&mut ears, &[sound, quiet(800)]).await;
+            let sentences = heard.iter().filter_map(|it| match it {
+                Heard::Sentence(one) => Some(&*one.words),
+                _ => None,
+            });
+            assert_eq!(sentences.collect::<Vec<_>>(), all);
+            assert!(heard.contains(&paused(&all.join(" "))), "{heard:?}");
+        }
     }
 
     /// Some microphones give nothing at all where nobody talks.

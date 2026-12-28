@@ -120,6 +120,37 @@ async fn a_reply_that_loses_its_connection_goes_on_at_once() {
     assert_eq!(model.turns(), 1);
 }
 
+/// Claude Code says so for a moment too, while another one renews their login.
+#[tokio::test(start_paused = true)]
+async fn whoever_is_said_to_be_signed_out_is_asked_for_once_more() {
+    let world = World::new();
+    let signed_out = |reply| Script {
+        error: Some(ModelError::new(Cause::SignedOut, "nobody is signed in")),
+        ..reply
+    };
+    let refused = || signed_out(Script::default());
+    let model = ScriptedModel::new([refused(), "press tab\nDONE Done.".into()]);
+    // The one that is asked then has started anew.
+    let starts_anew = async {
+        sleep(Duration::from_millis(500)).await;
+        model.forgot.set(true);
+    };
+    let (ended, ()) = join(answer(&world, &model, "press accept", true), starts_anew).await;
+    assert!(matches!(ended, Answer::Given(words) if words == "Done."));
+    assert_eq!(*world.desk.lines.borrow(), ["press tab"]);
+    assert_eq!(model.prompt(1), model.prompt(0));
+    // It is so, or it has written something already.
+    for (replies, turns) in [
+        ([refused(), refused()], 2),
+        ([signed_out(written(&["press tab\n"])), refused()], 1),
+    ] {
+        let model = ScriptedModel::new(replies);
+        let ended = answer(&world, &model, "press accept", true).await;
+        assert!(ended.problem(ENGLISH).is_some());
+        assert_eq!(model.turns(), turns);
+    }
+}
+
 #[tokio::test(start_paused = true)]
 async fn whoever_gets_no_answer_hears_of_it_and_can_go_on() {
     let world = World::new();

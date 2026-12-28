@@ -2,6 +2,7 @@
 //! the tests play.
 
 mod asked;
+mod behind;
 mod interrupted;
 mod marked;
 mod spoken;
@@ -213,21 +214,32 @@ async fn film(mac: Rc<FakeMac>, is_ticked: Rc<Cell<bool>>) {
             picture.to_jpeg(80)
         })
     });
-    let (editor, process) = (mac.desk.apps().remove(0), mac.desk.process(EDITOR).unwrap());
+    let found = |app: &str| {
+        let is_it = |one: &dardo_system::App| one.name == app || one.pid.to_string() == app;
+        mac.desk.apps().into_iter().find(is_it).expect("an app that runs")
+    };
     let mut watches = 0;
     for clock in [0, 1].into_iter().cycle() {
         let looks_at = mac.looks_at();
+        let app = match &looks_at {
+            Some(Sight::App(app)) => Some(found(app)),
+            _ => None,
+        };
+        let windows = app.as_ref().map(|_| 1);
         if mac.looked() > watches {
             watches = mac.looked();
-            if matches!(looks_at, Some(Sight::App(_))) {
-                mac.see(Seen::Bound(editor.clone(), process));
+            if let Some(app) = app.clone() {
+                let process = mac.desk.process(app.pid).unwrap();
+                mac.see(Seen::Bound(app, process));
             }
         }
-        if looks_at.is_some() {
+        // The eyes say nothing when the last window of an app closes.
+        let shows = |app: &dardo_system::App| mac.desk.windows().iter().any(|window| window.pid == app.pid);
+        if looks_at.is_some() && app.as_ref().is_none_or(shows) {
             mac.see(Seen::Shot(Shot {
                 jpeg: pictures[usize::from(is_ticked.get())][clock].clone(),
                 mapping,
-                windows: None,
+                windows,
                 changed: None,
                 captured: now(),
             }));

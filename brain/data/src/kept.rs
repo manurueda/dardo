@@ -23,6 +23,8 @@ const NAMING: [&str; 16] = [
 const SPOKEN: [&str; 7] = [
     "delegate", "forget", "learn", "remember", "shortcut", "unlearn", "untask",
 ];
+/// Those of them that show the model what else is on that list of theirs, when they did nothing.
+const LISTING: [&str; 3] = ["forget", "remember", "untask"];
 /// In characters. A longer name is a text.
 const MAX_NAME: usize = 60;
 const MAX_LINE: usize = 120;
@@ -87,7 +89,30 @@ pub(crate) fn how(written: &str, how: &str) -> String {
         }
         _ => names(how),
     };
-    prefix(&redact(&squash(&how)), MAX_WHY).to_owned()
+    prefix(&redact(&squash(&without_the_list(written, how))), MAX_WHY).to_owned()
+}
+
+/// Whether this line of the record can have such a list in it.
+pub(crate) fn may_list(recorded: &str) -> bool {
+    LISTING
+        .iter()
+        .any(|verb| recorded.contains(&format!("\"line\":\"{verb} ")))
+}
+
+/// Of a line that may list what they told Dardo: only the reason, which comes first. `how`: as it came, or as an older
+/// version kept it.
+pub(crate) fn without_the_list(line: &str, how: String) -> String {
+    let lists = matches!(read(line), Line::Says { verb, .. } if LISTING.contains(&&*verb));
+    // It never got as far as their list.
+    if !lists || how.starts_with("not run: ") {
+        return how;
+    }
+    match how.find([':', '.']).map(|at| how.split_at(at + 1)) {
+        Some((reason, list)) if !list.trim().is_empty() && !is_count(list.trim()) => {
+            format!("{reason} {}", letters(list.trim()))
+        }
+        _ => how,
+    }
 }
 
 /// What the line acted on, as its app calls it.
@@ -398,6 +423,40 @@ mod tests {
             assert_eq!(how(written, said), kept, "{written}");
         }
         assert_eq!(how("click 1 2", &"a".repeat(500)).len(), MAX_WHY);
+    }
+
+    /// The model chooses from it, and it is for nobody else.
+    #[test]
+    fn what_else_they_told_dardo_is_only_counted() {
+        const LISTS: &str = "none has these words. This is kept:\n- I take the train\n- I walk";
+        const COUNTED: &str = "none has these words. (41 letters)";
+        for (written, said, kept) in [
+            ("forget \"the car\"", LISTS, COUNTED),
+            ("forget (7 letters)", COUNTED, COUNTED),
+            (
+                "remember \"Grace\" \"also: Marta\"",
+                "\"Marta\" is another one already: Marta: In hospital. Ask them which one they mean",
+                "(5 letters) is another one already: (48 letters)",
+            ),
+            (
+                "untask \"the car\"",
+                "none has these words. On their list:\n1. Call the doctor",
+                "none has these words. (33 letters)",
+            ),
+            // These have nothing of theirs in it.
+            (
+                "remember \"I walk\"",
+                "not run: the user was asked about it, and said something else",
+                "not run: the user was asked about it, and said something else",
+            ),
+            (
+                "open \"Trains\"",
+                "open_not_found: nothing is called so. Look for it",
+                "open_not_found: nothing is called so. Look for it",
+            ),
+        ] {
+            assert_eq!(how(written, said), kept, "{written}");
+        }
     }
 
     #[test]

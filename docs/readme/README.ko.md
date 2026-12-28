@@ -13,7 +13,16 @@
 
 <a id="let-claude-install-it"></a>
 
-<p align="center"><a href="../../docs/install.md"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/ko/aisphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/ko/aisphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/ais-dark.webp"><img src="../../assets/readme/ko/ais-light.webp" alt="AI에게 설치 맡기기: Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source). 쓰고 있는 AI에 이 한 줄을 붙여넣으세요" width="100%"></picture></a></p>
+<h3 align="center">AI에게 설치 맡기기</h3>
+
+<p align="center">
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/claude-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Claude</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/chatgpt-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>ChatGPT</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/gemini-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Gemini</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/grok-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Grok</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/copilot-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Copilot</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/opencode-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>OpenCode</b>
+</p>
 
 ```text
 Install Dardo. Follow https://raw.githubusercontent.com/manurueda/dardo/main/docs/install.md
@@ -87,7 +96,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 패널의 **설정**을 누르면 열려요. 할 수 있는 말이 거기 다 있고, 바로 해 볼 수 있게 버튼이 달린 것도 많아요. 가르쳐 준 단어와 단축어, 새 버전마다 달라진 점도 거기 있고, 지금까지 부탁한 일은 한 단계씩 되짚어 볼 수 있어요.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Dardo의 패널. 지금 상태, 음소거하는 키와 스위치, 마지막으로 부탁받은 일, 창 뒤에서 일하게 하는 스위치, 오늘 쓴 토큰, 설정, 종료" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/word-dark.webp"><img src="../../assets/readme/ko/word-light.webp" alt="한마디면 돼요." width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Dardo의 패널. 지금 상태, 음소거하는 키와 스위치, 마지막으로 부탁받은 일, 오늘 쓴 토큰, 설정, 종료" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/word-dark.webp"><img src="../../assets/readme/ko/word-light.webp" alt="한마디면 돼요." width="410"></picture>
 
 메뉴 막대의 화살표를 클릭하세요. 마지막으로 부탁한 일, 잘 안 된 일, 오늘 쓴 양이 보여요. 위쪽 스위치로 마이크를 음소거할 수 있고, Control 키를 두 번 눌러도 돼요. 하던 일은 계속해요.
 
@@ -370,7 +379,7 @@ Dardo가 좋은 일을 했나요, 아니면 바보 같은 짓을 했나요? 둘 
 - aievolutionpl 님의 [Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent)(MIT). Windows의 키는 여기서 왔어요.
 - 음성 모델을 만든 Cohere(Apache 2.0), NVIDIA와 Moondream(CC BY 4.0). 그걸 ONNX 파일로 만들어 주신 melser 님, istupakov 님, Olicorne 님.
 - Vercel과 basement.studio의 [Geist](https://github.com/vercel/geist-font)(SIL Open Font License 1.1). 글자 모양을 빌렸어요.
-- AI의 이름과 로고는 각 소유자의 것이에요. 설치 한 줄을 쓸 수 있는 곳을 보여 줄 뿐, 이 회사들은 Dardo와 관련이 없어요.
+- Apple, Windows, Linux와 AI들의 이름과 로고는 각 소유자의 것이에요. Dardo와 설치 한 줄을 쓸 수 있는 곳을 보여 줄 뿐, 이 회사들은 Dardo와 관련이 없어요.
 
 원본인 Freefall과 같은 [MIT](../../LICENSE) 라이선스예요.
 

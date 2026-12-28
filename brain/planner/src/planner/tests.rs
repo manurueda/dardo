@@ -1,6 +1,7 @@
 use std::time::Duration;
 
-use dardo_kernel::decider::{NOT_SHOWN, NOTHING_TO_SEE, SHOWN};
+use dardo_kernel::decider::{NOT_SHOWN, NOTHING_TO_SEE, SHOWN, shown, step_done};
+use dardo_kernel::model::Cause;
 use dardo_kernel::testing::{Reply as Script, ScriptedDecider, ScriptedModel};
 use dardo_kernel::{FrameRing, ModelError, SessionClock};
 use dardo_lines::Command;
@@ -300,6 +301,39 @@ async fn done_after_a_click_that_did_nothing_is_not_done() {
     assert!(matches!(outcome, Outcome::Unverified { .. }) && model.turns() == 2);
 }
 
+/// A message went out, and its window closed with that. Who hears that nothing changed sends it again, and a judge would
+/// look at what is the user's.
+#[tokio::test(start_paused = true)]
+async fn what_no_picture_shows_is_neither_undone_nor_judged() {
+    let why = "\"Chat\", where you worked, shows no window.";
+    let world = World::new(settings());
+    world.hands.reacts.set(false);
+    world.hold.misses(Some(why.into()));
+    world.decider.probability.set(0.9);
+    let run = run(world, [CLICK, DONE]).await;
+    for n in [1, 2] {
+        let prompt = run.prompt(n);
+        assert!(
+            prompt.contains(" px, captured at t=") && prompt.contains(&format!("\n{why}\n")),
+            "{prompt}"
+        );
+        assert!(!prompt.contains("No visible screen change"), "{prompt}");
+    }
+    let Outcome::Unverified { why, .. } = run.outcome else {
+        panic!("{:?}", run.outcome)
+    };
+    assert_eq!(
+        why,
+        "the model said done, but no picture shows the app where it was done, so it was not checked"
+    );
+    let asked = run.world.decider.asked.borrow().concat();
+    let looks = [shown().name, step_done().name];
+    assert!(
+        !asked.iter().any(|name| looks.iter().any(|look| *look == **name)),
+        "{asked:?}"
+    );
+}
+
 /// Some buttons change nothing one can see. The checker knows them.
 #[tokio::test(start_paused = true)]
 async fn whoever_looks_at_the_screen_also_judges_a_click_that_changed_nothing() {
@@ -348,6 +382,19 @@ async fn a_busy_model_is_asked_once_more_with_the_same_news() {
 
     let second = run(World::new(settings()), [busy(), busy()]).await;
     assert_eq!((second.outcome, second.model.turns()), (Outcome::Failed(busy()), 2));
+}
+
+/// Claude Code says so for a moment too, while another one renews their login.
+#[tokio::test(start_paused = true)]
+async fn whoever_is_said_to_be_signed_out_is_asked_for_once_more() {
+    let signed_out = || ModelError::new(Cause::SignedOut, "nobody is signed in");
+    let first = run(World::new(settings()), [Script::from(signed_out()), DONE.into()]).await;
+    assert_eq!((first.outcome, first.model.turns()), (done("it is open"), 2));
+    let second = run(World::new(settings()), [signed_out(), signed_out()]).await;
+    assert_eq!(
+        (second.outcome, second.model.turns()),
+        (Outcome::Failed(signed_out()), 2)
+    );
 }
 
 #[tokio::test(start_paused = true)]

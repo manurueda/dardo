@@ -11,18 +11,28 @@ use dardo_kernel::job::{off_thread, unless};
 use dardo_kernel::wire::Wire;
 use dardo_lines::keys::copies_the_screen;
 use dardo_lines::{Command, Verb};
-use dardo_protocol::brain::{CommandResult, CommandResults};
+use dardo_protocol::brain::{CommandResult, CommandResults, Unseen};
 use dardo_protocol::{Mode, NotDone, WireCommand, ev};
+use dardo_system::Process;
 use serde_json::{Map, Value, json};
 use tokio::sync::mpsc::UnboundedSender;
 use tokio::sync::{Notify, oneshot};
 use tokio::time::sleep;
 
 use super::plan::Plan;
-use super::screen::Screen;
+use super::screen::{Screen, Shows};
 use super::told::{Showing, Told};
 use super::wanted::{Wanted, What, copied, mode_of};
 use crate::show::now;
+
+/// The first picture of an app behind the user's windows may take so long. The brain hears of the line after it, and
+/// sees what came of it. No longer than the eyes look for a window of it.
+const COMES_WITHIN: Duration = Duration::from_secs(5);
+/// How often it looks whether that app shows a window still.
+const LOOKS_BEHIND: Duration = Duration::from_millis(250);
+/// Of a place that a picture of the screen shows.
+const THEIRS: &str = "that is what the user looks at, and nothing of the app that you work in shows there. To work in \
+                      theirs, open its app first";
 
 /// So often it looks after a line whether something came up on another display, and so long before each look.
 const LOOKS: usize = 5;
@@ -55,6 +65,8 @@ pub struct Worker {
     acted: Notify,
     /// The last line that has run.
     last: RefCell<Option<String>>,
+    /// The app behind the others that the brain has heard of last, and why no picture shows it.
+    told_where: Cell<Option<(Process, Option<Unseen>)>>,
 }
 
 /// Of a line that is done: when it began, and what the brain hears beside that.
@@ -85,6 +97,7 @@ impl Worker {
             through: Notify::new(),
             acted: Notify::new(),
             last: RefCell::default(),
+            told_where: Cell::default(),
         }
     }
 
@@ -124,7 +137,8 @@ impl Worker {
         self.last.borrow().clone()
     }
 
-    pub async fn work(&self) -> Infallible {
+    /// `tells`: how things are now, to the brain. It hears that before what a line did.
+    pub async fn work(&self, tells: &dyn Fn()) -> Infallible {
         loop {
             let stopped = self.stopped.notified();
             if self.lets_go.take() {
@@ -133,7 +147,7 @@ impl Worker {
             }
             let line = self.lines.borrow().front().cloned();
             if let Some(line) = line {
-                if unless(stopped, self.run(&line)).await.is_ok() {
+                if unless(stopped, self.run(&line, tells)).await.is_ok() {
                     self.lines.borrow_mut().pop_front();
                     if self.is_idle() {
                         self.through.notify_one();
@@ -153,7 +167,7 @@ impl Worker {
         }
     }
 
-    async fn run(&self, line: &WireCommand) {
+    async fn run(&self, line: &WireCommand, tells: &dyn Fn()) {
         if let Some(lines) = &line.undoes {
             let at = now();
             let took = self.take_back(line, lines).await;
@@ -163,13 +177,16 @@ impl Worker {
             let (frames, tables) = (self.screen.frames.borrow(), self.screen.tables.borrow());
             Wanted::read(line, self.mode.get(), &frames, &tables)
         };
+        let wanted = wanted.and_then(|wanted| self.unless_blind(wanted));
         // One that types can have a password in it.
         let told = wanted.as_ref().ok().map(|wanted| (&wanted.line, wanted.mode));
         let told = told.filter(|(line, _)| line.typed().is_none());
         let told = told.map(|(line, mode)| (line.clone(), mode));
-        let is_in_front = wanted.as_ref().is_ok_and(|wanted| wanted.mode == Mode::Drive);
+        let follows = wanted.as_ref().is_ok_and(|wanted| !wanted.mode.posts_nothing());
         let acts = wanted.as_ref().is_ok_and(Wanted::acts_in_front) && self.only_app.is_none();
         let uses_it = wanted.as_ref().is_ok_and(Wanted::uses_the_front);
+        let says_where = wanted.as_ref().ok().and_then(Wanted::says_where);
+        let began = Instant::now();
         if acts {
             self.screen.remembers_front().await;
         }
@@ -177,9 +194,19 @@ impl Worker {
             Ok(wanted) => self.carry_out(wanted).await,
             Err(refusal) => Err(refusal),
         };
-        if is_in_front {
-            // Before the brain hears of the line: a picture of the display before would say that nothing came of it. An app can
-            // take longer to come up than the line that opens it waits, so every line looks, and one that only waits, too.
+        if let Some(on_screen) = says_where
+            && let Some((app, at)) = self.hands.work().went_to()
+            && at >= began
+        {
+            self.screen.went_to(app, on_screen);
+        }
+        // Before the brain hears of the line: a picture of the display before would say that nothing came of it. An app can
+        // take longer to come up than the line that opens it waits, so every line looks, and one that only waits, too.
+        if follows && self.works_behind() {
+            self.goes_behind(tells).await;
+            // Also when they had been led there before this line ended: the first picture can still be on its way.
+            self.screen.comes(COMES_WITHIN).await;
+        } else if follows {
             self.goes_along(uses_it && done.is_ok()).await;
         }
         if acts {
@@ -205,14 +232,81 @@ impl Worker {
         self.hands.take_back(lines.to_vec(), untouched, mode).await
     }
 
+    /// While no picture shows the app that it works in, the brain has only what the user looks at. Whoever does not know
+    /// that takes the one for the other, so nothing is pressed there.
+    fn unless_blind(&self, wanted: Wanted) -> Result<Wanted, Refusal> {
+        let is_for_theirs = wanted.on_screen && matches!(wanted.what, What::Do { .. });
+        match is_for_theirs && self.screen.is_blind() {
+            true => Err(Refusal::told(NotDone::StaleTarget.saying(THEIRS))),
+            false => Ok(wanted),
+        }
+    }
+
+    /// Nothing comes to the front, so what it works in can lie behind the windows of the user.
+    fn works_behind(&self) -> bool {
+        self.only_app.is_none() && self.mode.get() == Mode::Background
+    }
+
     /// The pictures go to the display with what a line has brought to the front. `uses_it`: or has used there.
     async fn goes_along(&self, uses_it: bool) {
-        if self.only_app.is_some() {
+        if self.only_app.is_some() || self.works_behind() {
             return;
         }
         if let Some(display) = self.screen.elsewhere(uses_it).await {
-            self.screen.display.set(Some(display));
+            self.screen.shows.replace(Shows::Display(display));
             self.tell(Told::LooksAt(display));
+        }
+    }
+
+    /// In Background no picture of a display shows what the user's windows cover. So the pictures go to the app that the
+    /// last line went to, and are of that one alone. Until a line has gone to one they stay with what the user looks at.
+    async fn goes_behind(&self, tells: &dyn Fn()) {
+        let works_in = || {
+            let there = self.hands.work().went_to().filter(|_| self.works_behind());
+            there.map(|(app, _)| app)
+        };
+        let Some(app) = works_in() else {
+            return self.turns_back(tells);
+        };
+        let lies = self.screen.lies(app).await;
+        if works_in() != Some(app) {
+            // It came to an end meanwhile.
+            return;
+        }
+        let goes = self.screen.follow(lies);
+        // Before the first picture of there: the brain would take the one that it has for that.
+        self.tells_where(tells);
+        match goes {
+            Some(Shows::Display(display)) => self.tell(Told::LooksAt(display)),
+            Some(Shows::Behind(app, _)) => self.tell(Told::LooksInto(app)),
+            Some(_) => self.tell(Told::LooksBack),
+            None => {}
+        }
+    }
+
+    /// It works in no app behind the others any more.
+    pub fn turns_back(&self, tells: &dyn Fn()) {
+        let turns = self.screen.let_go();
+        self.tells_where(tells);
+        if turns {
+            self.tell(Told::LooksBack);
+        }
+    }
+
+    /// Which app it works in and whether a picture shows that, as soon as it is another or no longer so.
+    fn tells_where(&self, tells: &dyn Fn()) {
+        let now = self.screen.follows().map(|it| (it.app, it.unseen));
+        if self.told_where.replace(now) != now {
+            tells();
+        }
+    }
+
+    /// They go on with their own: a window of theirs can come to lie over what it works in at any time, and the last one
+    /// there can close, of which the eyes say nothing.
+    pub async fn follow_behind(&self, tells: &dyn Fn()) -> Infallible {
+        loop {
+            sleep(LOOKS_BEHIND).await;
+            self.goes_behind(tells).await;
         }
     }
 
@@ -230,7 +324,7 @@ impl Worker {
     /// The picture of the screen that the line has put into the clipboard.
     fn copied(&self, command: &Command, line: &WireCommand) -> Option<Vec<u8>> {
         // Else the pictures show less than there is on the screen.
-        let sees_all = self.only_app.is_none() && self.screen.hides.get().is_none();
+        let sees_all = self.only_app.is_none() && !self.screen.was_behind(None) && self.screen.hides.get().is_none();
         let picture = match &command.verb {
             Verb::Press(keys) if sees_all && copies_the_screen(keys) => self.screen.last.borrow().clone(),
             Verb::Copy(_) => copied(line),
@@ -279,7 +373,8 @@ impl Worker {
                     .unwrap_or_else(|_| Err(Refusal::new(NotDone::Interrupted)))?;
             }
             What::Do { order, at } => {
-                if let Some(place) = at {
+                // Over an app behind the others lies a window of theirs, and nothing happens in that.
+                if let Some(place) = at.filter(|_| wanted.on_screen) {
                     self.tell(Told::Acts(place));
                 }
                 if let Order::Read(_) = order {
@@ -292,9 +387,11 @@ impl Worker {
                 let types = wanted.line.typed().is_some();
                 let hides = || types && self.screen.hides_typing();
                 let hid = hides();
+                let scope = self.scope(wanted.mode);
                 let scope = Scope {
                     own: wanted.own,
-                    ..self.scope(wanted.mode)
+                    app: scope.app.or(wanted.behind),
+                    ..scope
                 };
                 // It is for the next order, so nothing here may wait before that one.
                 if let Some(keeping) = wanted.keeping {

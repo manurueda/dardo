@@ -114,6 +114,10 @@ impl App {
         self.wire.tell(ev::LIVE_START, &start);
     }
 
+    pub fn sets(&self, changed: &brain::SessionUpdate) {
+        self.wire.tell(ev::SESSION_UPDATE, changed);
+    }
+
     pub fn keeps_a_record(&self) {
         self.wire.tell(ev::RECORD_SET, &RecordSet { on: true });
     }
@@ -274,6 +278,7 @@ impl App {
                 after_cmd: self.last.borrow().clone(),
                 hidden: None,
             }),
+            works_in: None,
             frames_held: None,
             app_asks: None,
             // They only talk here.

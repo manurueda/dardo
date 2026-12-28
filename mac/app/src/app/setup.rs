@@ -6,7 +6,7 @@ use dardo_data::{Notes, Record, today};
 use dardo_kernel::config::Book;
 use dardo_kernel::job::off_thread;
 use dardo_kernel::private::{self, reason};
-use dardo_kernel::redact::holds_a_secret;
+use dardo_kernel::redact::is_never_kept;
 use dardo_knows::Knows;
 use futures_util::stream::once;
 
@@ -42,7 +42,12 @@ impl App {
         if let Some(open) = &self.open {
             open.heed(&settings);
         }
+        if settings.only_app != before.only_app {
+            self.forget_what_is_open();
+        }
         if settings.memory != before.memory {
+            // They may have turned cards off while they wanted no memory.
+            self.take_back_what_it_knows();
             self.tell_memory();
         }
         if settings.record != before.record {
@@ -120,28 +125,33 @@ impl App {
         }
     }
 
-    /// They told Dardo to forget all of it, and not only what a brain knows.
+    /// They told Dardo to forget all of it, and not only what a brain knows: also what an older app noted by itself, and
+    /// the cards that wait in their file while they want none.
     pub(super) fn follow_a_clean_slate(&mut self) {
-        let is_cleared = self.mind.was_cleared();
-        if let Some(knows) = self.knows.as_mut().filter(|_| is_cleared) {
-            let gone = knows.clear();
-            self.saved(self.shown().notices.memory_not_saved, gone);
-            self.look_at_what_it_knows();
+        if !self.mind.was_cleared() {
+            return;
         }
+        let gone = match &mut self.knows {
+            Some(knows) => knows.clear(),
+            None => Knows::delete(&knows_file(&self.ports.places)),
+        };
+        self.saved(self.shown().notices.memory_not_saved, gone);
+        self.memory.keep(vec![]);
+        self.save_memory();
     }
 
-    /// Whoever keeps cards no longer has the sentences where they always were. The cards wait in their file, and so does a
-    /// secret that they wrote there themselves: nobody could have told it to Dardo.
+    /// Whoever keeps cards no longer has the sentences where they always were. The cards wait in their file, and so does
+    /// what a brain with cards is not given: a secret, or the number of an identity document.
     pub(super) fn take_back_what_it_knows(&mut self) {
-        let has_cards = self.thinker.as_ref().is_some_and(|thinker| thinker.config.cards);
+        let wants_none = self.thinker.as_ref().is_some_and(|thinker| !thinker.config.cards);
         let path = knows_file(&self.ports.places);
-        if has_cards || !self.view.settings.memory || !path.exists() {
+        if !wants_none || !self.view.settings.memory || !path.exists() {
             return;
         }
         let mut knows = Knows::new(path);
         let mut done = knows.look();
         let mut theirs = knows.book().sentences.clone();
-        theirs.retain(|one| !holds_a_secret(one));
+        theirs.retain(|one| !is_never_kept(one));
         if !theirs.is_empty() {
             let mut all = self.memory.kept();
             all.extend(theirs.iter().filter(|one| !self.memory.kept().contains(one)).cloned());
@@ -257,9 +267,17 @@ impl App {
         let Some(all) = all.filter(|_| self.view.settings.memory) else {
             return;
         };
+        // They may have had all of it deleted while it learned this.
+        if self.knows.is_none() {
+            self.look_in_their_file();
+        }
         let (given, texts) = (self.mind.given(), self.shown());
-        let Some(knows) = &mut self.knows else {
-            return self.keep_sentences(all.sentences);
+        let mut unopened = Knows::new(knows_file(&self.ports.places));
+        let knows = match &mut self.knows {
+            Some(knows) => knows,
+            // A card has no other place, also when their settings broke at that moment, or want none any more.
+            None if all.cards != given.cards => &mut unopened,
+            None => return self.keep_sentences(all.sentences),
         };
         if all == given {
             return;

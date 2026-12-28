@@ -5,7 +5,8 @@ use std::time::Duration;
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
 use dardo_eyes::Row;
-use dardo_hands::{Action, Keeping, Order, Refusal, Use};
+use dardo_hands::{Action, Keeping, Order, Refusal, Target, Use};
+use dardo_lines::drawing::Shape;
 use dardo_lines::itself::{Part, part_of};
 use dardo_lines::keys::is_media;
 use dardo_lines::{Command, Tables, Verb, received};
@@ -14,6 +15,8 @@ use dardo_system::Point;
 
 use super::frames::Frames;
 use super::told::On;
+
+const COVERED: &str = "the user does not see that app, because their own windows lie over it";
 
 pub struct Wanted {
     /// The line as it was read.
@@ -24,6 +27,11 @@ pub struct Wanted {
     pub sends: bool,
     /// It was checked for a window of Dardo itself.
     pub own: bool,
+    /// The app behind the user's windows that its picture shows. A place in it is for that one, and not for what lies
+    /// over it.
+    pub behind: Option<Target>,
+    /// It is at a place, or a control, that a picture of the screen shows.
+    pub on_screen: bool,
     /// Before the hands do it they keep how things are.
     pub keeping: Option<Keeping>,
 }
@@ -66,6 +74,13 @@ pub fn mode_of(line: &WireCommand, mode: Mode) -> Result<Mode, Refusal> {
 }
 
 impl Wanted {
+    /// Whether it is for something that a picture of the screen shows. `None`: it does not say where it goes, and is for
+    /// the app that the last one went to.
+    pub fn says_where(&self) -> Option<bool> {
+        let is_by_name = matches!(self.line.verb, Verb::Open { .. } | Verb::Tab(_));
+        (is_by_name || self.behind.is_some() || self.on_screen).then_some(self.on_screen)
+    }
+
     /// It does something in front of the user.
     pub fn acts_in_front(&self) -> bool {
         self.mode == Mode::Drive && matches!(self.what, What::Do { .. })
@@ -150,7 +165,16 @@ impl Wanted {
         if all && what.is_ours() && mode != Mode::DryRun {
             return Err(Refusal::told(NotDone::OnlyAfterTheEnd.saying("unknown")));
         }
+        let has_place = command.point().is_some();
+        let draws = matches!(&command.verb, Verb::Draw(drawing) if drawing.shape != Shape::Answer);
+        let is_somewhere = has_place || draws || line.element.is_some();
+        let behind = is_somewhere.then(|| frames.behind(line.frame_seq)).flatten();
+        if behind.is_some() && matches!(what, What::Show(_)) {
+            return Err(Refusal::told(NotDone::NotInBackground.saying(COVERED)));
+        }
         Ok(Wanted {
+            on_screen: is_somewhere && behind.is_none(),
+            behind: behind.filter(|_| has_place),
             line: command,
             mode,
             what,
@@ -207,13 +231,13 @@ mod tests {
         };
         let mut frames = Frames::default();
         let clock = SessionClock::start();
-        frames.add(&shot, clock);
+        frames.add(&shot, None, clock);
         let part = Mapping {
             width: 100,
             area: LAST,
             ..mapping
         };
-        frames.add(&Shot { mapping: part, ..shot }, clock);
+        frames.add(&Shot { mapping: part, ..shot }, None, clock);
         let save = FakeElement::new("AXButton")
             .titled("Save")
             .placed(Rect::new(10.0, 20.0, 30.0, 40.0));
@@ -369,6 +393,46 @@ mod tests {
         assert!(matches!(what(&line("open \"Dardo news\"")), What::ShowWhatIsNew));
         assert!(matches!(what(&line("open \"Dardo list\"")), What::ShowToDo));
         assert!(matches!(what(&line("open \"Dardo steps\"")), What::ShowSteps));
+    }
+
+    #[test]
+    fn a_line_goes_where_its_place_or_a_name_says_and_else_where_the_last_one_went() {
+        let Seen { mut frames, tables, .. } = seen();
+        let shot = Shot {
+            jpeg: vec![],
+            mapping: frames.mapping(None).unwrap(),
+            windows: Some(1),
+            changed: None,
+            captured: std::time::Instant::now(),
+        };
+        let chat = Target {
+            name: "Chat".into(),
+            shared: None,
+        };
+        let (alone, _) = frames.add(&shot, Some(chat), SessionClock::start());
+        let says_where = |line: WireCommand, picture| {
+            let line = WireCommand {
+                frame_seq: Some(picture),
+                ..line
+            };
+            Wanted::read(&line, Mode::Background, &frames, &tables).map(|wanted| wanted.says_where())
+        };
+        for (line, on_the_screen, of_the_chat) in [
+            (line("click 10 20"), Some(true), Some(false)),
+            (on_save("press #3"), Some(true), None),
+            (line("open \"Chat\""), Some(false), Some(false)),
+            (line("tab \"Ana\""), Some(false), Some(false)),
+            (line("press cmd+t"), None, None),
+        ] {
+            assert_eq!(says_where(line.clone(), 1), Ok(on_the_screen), "{}", line.line);
+            assert_eq!(says_where(line.clone(), alone), Ok(of_the_chat), "{}", line.line);
+        }
+        // They would see it over a window of their own.
+        for line in [line("circle 10 20 30"), on_save("point #3 \"here\"")] {
+            assert!(says_where(line.clone(), 1).is_ok());
+            let why = says_where(line, alone).unwrap_err().error;
+            assert!(why.starts_with("not_in_background: "), "{why}");
+        }
     }
 
     #[test]

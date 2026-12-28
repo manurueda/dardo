@@ -38,11 +38,9 @@ pub use elements::{
 };
 pub use hold::Hold;
 pub use pace::Acted;
-pub use secrets::Scope;
+pub use secrets::{Scope, typing};
 pub use seen::{Lost, Options, Seen, Shot, Sight};
 
-#[cfg(target_os = "macos")]
-pub use secrets::typing;
 #[cfg(target_os = "macos")]
 pub use stream::is_unanswered;
 #[cfg(target_os = "macos")]

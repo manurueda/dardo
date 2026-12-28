@@ -437,6 +437,9 @@ pub struct AxQuery {
     /// that does not know this answers without them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub leads: Option<bool>,
+    /// Only whether the card of a question shows all of these words.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fits: Option<String>,
     /// Only a picture of the windows of the app that `open` finds by this name, for a
     /// client that can `ax.looks`.
     #[serde(default, skip_serializing_if = "Option::is_none")]

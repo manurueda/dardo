@@ -153,13 +153,14 @@ mod tests {
 
     #[tokio::test]
     async fn a_dropped_step_stops_its_process() {
-        let stub = Stub::claude("start; say 'click 1 1'; exec sleep 60");
+        let stub = Stub::claude("start; say 'click 1 1'; interrupted");
         let model = ClaudeCodeModel::new("m", ClaudeCode::new(&stub.env()));
         let (messages, timing) = ([Message::new(Role::User, "go")], StreamTiming::start());
         let first = model.stream(turn(&messages, &timing)).next().await;
         assert_eq!(first.unwrap().unwrap(), "click 1 1");
         stub.wait_gone(0).await;
-        assert_eq!(stub.messages().len(), 1);
+        let sent: Vec<_> = stub.messages().iter().map(|line| line["type"].clone()).collect();
+        assert_eq!(sent, ["user", "control_request"]);
         assert!(model.next.borrow().is_none());
     }
 
