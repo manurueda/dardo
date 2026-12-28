@@ -205,6 +205,12 @@ impl Client {
         }
     }
 
+    /// What it did last is in an app behind their windows, and the next keys go to the one in front of them: "send it"
+    /// needs a model, which goes there first.
+    pub fn leaves_it_behind(&self) {
+        self.last.replace_with(|last| last.take().filter(|last| !last.waits()));
+    }
+
     /// The agent did or showed something, which the next words can be about.
     pub fn did(&self, last: Last) {
         let before = self.last.take();

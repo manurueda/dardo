@@ -8,7 +8,7 @@ use std::time::Duration;
 use dardo_app::Settings;
 use dardo_app::testing::{LEFT, RIGHT};
 use dardo_eyes::Sight;
-use dardo_hands::{Place, Takeover};
+use dardo_hands::{Input, Place, Takeover, To};
 use dardo_kernel::Job;
 use dardo_kernel::testing::Reply;
 use dardo_protocol::Mode;
@@ -248,6 +248,59 @@ async fn without_a_picture_of_theirs_nothing_is_pressed_in_the_chat() {
         let hears_why = (turns..world.model.turns()).any(|turn| world.model.prompt(turn).contains("stale_target"));
         assert_eq!(hears_why, !is_stopped);
     }
+}
+
+/// They write to Nora themselves, and Dardo has written to Ana behind that. When they want it sent, at once or after a
+/// while, the model is asked, and hears that its keys go to their window by then.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_want_sent_later_is_not_what_they_write_themselves() {
+    for (says, after, words) in [
+        ("DONE Escrito a Ana, sin enviar. ¿Lo envío?", 90.0, "Sí, envíalo."),
+        ("DONE Escrito a Ana, **sin enviar**.", 5.0, "Envíalo."),
+    ] {
+        let settings = Settings {
+            mode: Mode::Background,
+            ..Settings::default()
+        };
+        let replies = [
+            lines(0.6, 0.1, ["open \"Chat\"", "type \"Hola, Ana.\"", says]),
+            lines(0.6, 0.1, ["open \"Chat\"", "press enter", "DONE Hecho."]),
+        ];
+        let (world, _) = over_a_chat(settings, replies).await;
+        let theirs = writes(&world, EDITOR, "Nora, todavía no sé");
+        writes(&world, CHAT, "");
+        world.says(NOTE).await;
+        world
+            .comes(|| world.mac.looks_at() == Some(Sight::App(CHAT.to_string())))
+            .await;
+        world.pass(3.0 + after).await;
+        world.says(words).await;
+        world.pass(8.0).await;
+        assert!(world.model.turns() > 1, "{words}: nobody was asked");
+        let asked = world.model.prompt(1);
+        assert!(asked.contains("in front of them. Keys and text go there"), "{asked}");
+        let sent = world.mac.sent.sent();
+        assert!(sent.iter().all(|(_, to)| *to == To::Process(CHAT)), "{words}: {sent:?}");
+        let is_out = |(input, _): &(Input, To)| matches!(input, Input::KeyDown("return"));
+        assert_eq!(sent.iter().filter(|one| is_out(one)).count(), 1, "{words}: {sent:?}");
+        assert!(theirs.done().is_empty(), "{words}: {:?}", theirs.done());
+    }
+}
+
+/// An app with a text that nobody has sent yet, and the keys in it.
+fn writes(world: &World, pid: i32, text: &str) -> Arc<FakeElement> {
+    let element = |role| FakeElement::new(role).of(pid);
+    let field = element("AXTextArea")
+        .titled("Message")
+        .placed(Rect::new(40.0, 100.0, 80.0, 20.0))
+        .holding(text)
+        .writing();
+    let window = element("AXWindow").placed(SCREEN).around(slice::from_ref(&field));
+    let app = element("AXApplication")
+        .with("AXWindows", Attribute::Elements(vec![window]))
+        .with("AXFocusedUIElement", Attribute::Element(field.clone()));
+    world.mac.desk.describe(pid, app);
+    field
 }
 
 /// They read on the right display, with the pointer there. The chat lies on the left one, and nothing covers it.

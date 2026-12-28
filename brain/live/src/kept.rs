@@ -84,12 +84,12 @@ impl Kept {
 
 fn where_it_works(before: &Works, now: &Works) -> [Option<String>; 2] {
     let turns = match (before, now) {
-        (Works::InFront, Works::Behind(_)) => Some(BEHIND.into()),
-        (Works::Behind(_), Works::InFront) => Some(IN_FRONT.into()),
+        (Works::InFront, Works::Behind(..)) => Some(BEHIND.into()),
+        (Works::Behind(..), Works::InFront) => Some(IN_FRONT.into()),
         _ => None,
     };
     let place = match now {
-        Works::Behind(Some(app)) if before != now => Some(starts_in(app)),
+        Works::Behind(Some(app), _) if before != now => Some(starts_in(app)),
         _ => None,
     };
     [turns, place]
@@ -143,7 +143,7 @@ mod tests {
     fn it_knows_where_the_next_keys_go_behind_their_windows() {
         let mut kept = Kept::default();
         let mut told = |works, starts| kept.before("add milk".into(), None, None, false, works, starts);
-        let behind = |app: Option<&str>| Works::Behind(app.map(String::from));
+        let behind = |app: Option<&str>| Works::Behind(app.map(String::from), 0);
         let mail = format!("{}\n\nadd milk", starts_in("Mail"));
         assert_eq!(
             told(Works::InFront, true),
@@ -154,6 +154,8 @@ mod tests {
         assert_eq!(told(behind(Some("Mail")), false), "add milk");
         assert_eq!(told(behind(None), false), "add milk", "where its own last line went");
         assert_eq!(told(behind(Some("Mail")), false), mail);
+        // It has done all of it in one reply, and was asked nothing meanwhile.
+        assert_eq!(told(Works::Behind(Some("Mail".into()), 1), false), mail);
         assert_eq!(told(behind(Some("Mail")), true), format!("{BEHIND}\n\n{mail}"));
         assert_eq!(told(Works::InFront, false), format!("{IN_FRONT}\n\nadd milk"));
         let long = starts_in(&"Mail\n".repeat(40));
