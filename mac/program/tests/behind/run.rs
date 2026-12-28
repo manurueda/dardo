@@ -146,16 +146,17 @@ fn line(line: &'static str) -> Act {
     Box::new(move |marks| marks.lamp().map(|_| line.into()))
 }
 
-/// Something lies over the window: the panel that asks for the name of the file. If its picture never comes, the model
-/// types all the same, for it is known to be there.
-fn names_the_file(panel: Rc<Cell<bool>>) -> Act {
+/// Something lies over the window: the panel that asks for the name of the file. No key gets into the fields of one that
+/// is behind, so the model takes the name that is there. If the picture of it never comes it goes on all the same, for the
+/// panel is known to be there.
+fn agrees_with(panel: Rc<Cell<bool>>) -> Act {
     let looks = Cell::new(0);
     Box::new(move |marks| {
         looks.set(looks.get() + 1);
         let is_whole = [Colour::Yellow, Colour::Magenta].map(|colour| marks.all(colour).next().is_some());
         let is_covered = is_whole != [true, true];
         panel.set(is_covered);
-        (is_covered || looks.get() > 4).then(|| "press cmd+a\ntype \"theo-notes\"\npress return\n".into())
+        (is_covered || looks.get() > 4).then(|| "press return\n".into())
     })
 }
 
@@ -197,7 +198,7 @@ fn things(pages: &[Page], panel: &Rc<Cell<bool>>) -> Vec<Thing> {
             "read",
         ),
         chat(
-            "drags",
+            "drags what takes a first click",
             "I want the yellow one more to the right",
             vec![Box::new(drags)],
             "dragged",
@@ -211,8 +212,8 @@ fn things(pages: &[Page], panel: &Rc<Cell<bool>>) -> Vec<Thing> {
         chat(
             "saves a file",
             "I want to keep the chat with Theo in a file",
-            vec![line("press cmd+s\n"), names_the_file(panel.clone())],
-            "saved theo-notes.txt: true",
+            vec![line("press cmd+s\n"), agrees_with(panel.clone())],
+            "saved untitled.txt: true",
         ),
     ];
     let names = [
@@ -330,8 +331,12 @@ impl World {
     }
 
     async fn tries(&mut self, thing: Thing) -> Came {
-        if thing.asks_for_the_front {
-            self.chat.asks_for_the_front();
+        if thing.asks_for_the_front || thing.closes {
+            match thing.closes {
+                // It opens anew, with one window and nothing that it asks.
+                true => self.chat.ends(),
+                false => self.chat.asks_for_the_front(),
+            }
             sleep(SETTLES).await;
         }
         let before = self.events(&thing.at).len();
@@ -376,6 +381,11 @@ impl World {
         }
         let since = |all: String, from: usize| all.get(from..).map(String::from).unwrap_or_default();
         came.why.push(since(self.chat.log(), noted.0));
+        if let At::Page(n) = thing.at {
+            let notes = self.pages[n].notes().into_iter().filter(|(at, _)| *at >= start);
+            let notes = notes.map(|(at, holds)| format!("its field after {:?}: {holds:?}", at - start));
+            came.why.extend(notes);
+        }
         came.why
             .push(since(fs::read_to_string(&self.diary).unwrap_or_default(), noted.1));
         came

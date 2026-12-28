@@ -6,6 +6,7 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::thread;
+use std::time::Instant;
 
 use dardo_system::testing::Closing;
 
@@ -29,7 +30,14 @@ pub const TRIP: &str = "Two tickets";
 pub struct Page {
     pub title: &'static str,
     chrome: Closing,
-    heard: Arc<Mutex<Vec<String>>>,
+    heard: Arc<Mutex<Heard>>,
+}
+
+#[derive(Default)]
+struct Heard {
+    events: Vec<String>,
+    /// What its field holds, each time that it is something else.
+    notes: Vec<(Instant, String)>,
 }
 
 impl Page {
@@ -41,7 +49,7 @@ impl Page {
         }
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
         let address = listener.local_addr().unwrap();
-        let heard = Arc::<Mutex<Vec<String>>>::default();
+        let heard = Arc::<Mutex<Heard>>::default();
         let hears = heard.clone();
         thread::spawn(move || {
             for asked in listener.incoming().map_while(Result::ok) {
@@ -75,11 +83,15 @@ impl Page {
 
     /// The page says when it is there, and what happens in it from then on.
     pub fn events(&self) -> Vec<String> {
-        self.heard.lock().unwrap().clone()
+        self.heard.lock().unwrap().events.clone()
+    }
+
+    pub fn notes(&self) -> Vec<(Instant, String)> {
+        self.heard.lock().unwrap().notes.clone()
     }
 }
 
-fn answer(mut asked: TcpStream, title: &str, heard: &Mutex<Vec<String>>) -> Option<()> {
+fn answer(mut asked: TcpStream, title: &str, heard: &Mutex<Heard>) -> Option<()> {
     let mut lines = BufReader::new(asked.try_clone().ok()?).lines();
     let first = lines.next()?.ok()?;
     lines
@@ -87,14 +99,14 @@ fn answer(mut asked: TcpStream, title: &str, heard: &Mutex<Vec<String>>) -> Opti
         .take_while(|line| !line.is_empty())
         .for_each(drop);
     let path = first.split(' ').nth(1)?.to_owned();
-    let body = match path.strip_prefix("/said/") {
-        Some(what) => {
-            heard.lock().unwrap().push(what.replace("%20", " "));
-            String::new()
-        }
-        None if path == "/" => page(title),
-        None => String::new(),
-    };
+    let told = |kind: &str| path.strip_prefix(kind).map(|what| what.replace("%20", " "));
+    if let Some(what) = told("/said/") {
+        heard.lock().unwrap().events.push(what);
+    }
+    if let Some(what) = told("/note/") {
+        heard.lock().unwrap().notes.push((Instant::now(), what));
+    }
+    let body = if path == "/" { page(title) } else { String::new() };
     let head = "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\nContent-Length:";
     write!(asked, "{head} {}\r\n\r\n{body}", body.len()).ok()
 }
@@ -115,6 +127,7 @@ fn page(title: &str) -> String {
          let n = 0; const lamps = ['{lamps}'], by = id => document.getElementById(id);\
          const says = what => {{ n += 1; by('lamp').style.background = lamps[n % 3];\
          fetch('/said/' + encodeURIComponent(what)); }};\
+         by('what').oninput = () => fetch('/note/' + encodeURIComponent(by('what').value));\
          by('order').onclick = () => says('ordered ' + by('what').value); says('open');</script></html>"
     )
 }
