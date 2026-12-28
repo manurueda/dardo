@@ -9,6 +9,7 @@ use dardo_gate::early::Why;
 use dardo_gate::{AskedFor, is_password, sends_with_return, takes_text, who_said_no};
 use dardo_instant::{self as phrases, Intent, Situation, by_name, did_not_run, pixel_at, recognize};
 use dardo_kernel::{Frame, Platform};
+use dardo_knows::Opens;
 use dardo_language::Texts;
 use dardo_lines::apps::how_many_tabs;
 use dardo_lines::called::fit;
@@ -22,7 +23,7 @@ use tokio::time::timeout;
 
 use super::asked::{Asked, Cause};
 use super::floor::Turn;
-use super::remembered::theirs;
+use super::remembered::{on_a_card, openable, theirs};
 use super::workplace::{INTERRUPTED, Workplace};
 
 /// Of an error the app shows as one about such a command.
@@ -49,6 +50,8 @@ pub struct Instant {
     overheard: bool,
     /// What they named, when somebody has looked for it.
     named: Option<Named>,
+    /// It opens what the user told Dardo that this name opens, and nobody else has to hear of that.
+    pub is_of_a_card: bool,
 }
 
 /// What goes by the name that they said.
@@ -66,12 +69,14 @@ impl Instant {
     /// always open.
     pub fn read(title: &str, pointer: Option<Point>, overheard: bool, place: &Workplace) -> Option<Instant> {
         let intent = in_situation(overheard, place, |situation| recognize(title, situation))?;
+        let (intent, is_of_a_card) = meant(intent, place)?;
         Some(Instant {
             title: title.into(),
-            intent: meant(intent, place)?,
+            intent,
             pointer,
             overheard,
             named: None,
+            is_of_a_card,
         })
     }
 
@@ -86,6 +91,7 @@ impl Instant {
             pointer: None,
             overheard,
             named: None,
+            is_of_a_card: false,
         })
     }
 
@@ -106,6 +112,7 @@ impl Instant {
             pointer: None,
             overheard: false,
             named: None,
+            is_of_a_card: false,
         })
     }
 
@@ -168,12 +175,16 @@ impl Instant {
             // They have gone on while the app was asked.
             Ok(Some(_)) if self.is_held_back(asked) => Ordered::AfterTheEnd(Why::Sends),
             Ok(Some(lines)) => {
-                let asked = asked.beside(self.cause(by_another));
-                let ended = place.act(Rc::new(turn), asked.clone(), lines).await;
+                let beside = asked.beside(self.cause(by_another));
+                let ended = place.act(Rc::new(turn), beside.clone(), lines).await;
                 let ended = ended.map_err(|refusal| refusal.to_string());
-                let came = self.came(place, &asked, ended).await;
+                let came = self.came(place, &beside, ended).await;
                 if let Ordered::Done(_) = came {
-                    asked.is_done();
+                    beside.is_done();
+                    // "Remember that this is Lince" can come next.
+                    if let Intent::Open(name) = &self.intent {
+                        asked.opens(name);
+                    }
                 }
                 came
             }
@@ -414,12 +425,15 @@ fn waits(unread: Unread, texts: &Texts) -> Ordered {
 /// The line that a request begins with and that needs no model, when the rest
 /// needs one: it opens an app that is there, or goes to what is open. The app may
 /// be slow to say so, and then the model writes that line like the others.
-pub async fn first_step(words: &str, overheard: bool, place: &Workplace) -> Option<String> {
+pub async fn first_step(words: &str, overheard: bool, is_theirs: bool, place: &Workplace) -> Option<String> {
     if place.terms.mode() != Mode::Drive || !place.terms.can("ax.app") {
         return None;
     }
     let step = in_situation(overheard, place, |situation| phrases::first_step(words, situation))?;
-    let step = meant(step, place)?;
+    let (step, is_of_a_card) = meant(step, place)?;
+    if is_of_a_card && !is_theirs {
+        return None;
+    }
     let is_open = |name: &str| place.config.open.list().iter().any(|there| fit(name, there).is_some());
     match step {
         Intent::Open(name) if place.client.has_app(&name).await => Some(format!("open {}", quote(&name))),
@@ -428,12 +442,19 @@ pub async fn first_step(words: &str, overheard: bool, place: &Workplace) -> Opti
     }
 }
 
-/// "The terminal" is the one that they said is theirs. `None`: a model has to read
-/// which that is.
-fn meant(intent: Intent, place: &Workplace) -> Option<Intent> {
-    match intent {
-        Intent::Open(name) => theirs(name, &place.config).map(Intent::Open),
-        intent => Some(intent),
+/// "The terminal" is the one that they said is theirs, and what they call by a name opens what they said, which is
+/// `true`. `None`: a model has to read which that is.
+fn meant(intent: Intent, place: &Workplace) -> Option<(Intent, bool)> {
+    let Intent::Open(name) = intent else {
+        return Some((intent, false));
+    };
+    match on_a_card(&name, &place.config) {
+        Opens::This { what, of } => {
+            place.config.remembered.need(|_| vec![of]);
+            Some((Intent::Open(what), true))
+        }
+        Opens::Unclear => None,
+        Opens::Nothing => theirs(name, &place.config).map(|name| (Intent::Open(name), false)),
     }
 }
 
@@ -450,6 +471,7 @@ pub fn tab_alone(words: &str, place: &Workplace) -> Option<u8> {
 fn in_situation<T>(overheard: bool, place: &Workplace, read: impl FnOnce(&Situation) -> T) -> T {
     let app = place.app();
     let (open, apps) = (place.config.open.list(), place.config.apps.list());
+    let known = openable(&place.config);
     read(&Situation {
         platform: place.terms.platform,
         app: app.as_deref(),
@@ -460,6 +482,7 @@ fn in_situation<T>(overheard: bool, place: &Workplace, read: impl FnOnce(&Situat
         numbers: place.config.shortcuts.numbers(),
         open: &open,
         apps: &apps,
+        known: &known,
     })
 }
 

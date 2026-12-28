@@ -28,6 +28,7 @@ mod reach;
 pub mod repeating;
 pub mod secrets;
 pub mod settings;
+pub mod sounds;
 mod stream;
 mod table;
 mod tables;

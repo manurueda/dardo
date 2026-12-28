@@ -318,6 +318,11 @@ impl Hands for RunHands {
             if let Some(last) = Last::of(cmd, self.clock.now()) {
                 self.client.did(last);
             }
+            if let Verb::Open { name, .. } = &cmd.verb
+                && self.mode == Mode::Drive
+            {
+                self.asked.opens(name);
+            }
             if matches!(cmd.verb, Verb::Copy(_)) && self.mode != Mode::DryRun && !self.told_clipboard.replace(true) {
                 self.say(self.client.tongue.now().texts().meanwhile.copied_a_picture);
             }

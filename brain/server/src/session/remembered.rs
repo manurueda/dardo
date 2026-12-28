@@ -10,10 +10,10 @@ use std::sync::LazyLock;
 use dardo_gate::AskedFor;
 use dardo_gate::words::imperative;
 use dardo_kernel::Config;
-use dardo_kernel::config::{Book, Remembered};
+use dardo_kernel::config::{Book, Card, Remembered};
 use dardo_kernel::job::unless;
 use dardo_kernel::redact::{holds_a_secret, is_never_kept};
-use dardo_knows::{Gone, fits, listed};
+use dardo_knows::{Gone, Opens, fits, listed, opens};
 use dardo_lines::called::plain;
 use dardo_text::pattern::Pattern;
 use dardo_text::text::{len, squash};
@@ -262,10 +262,33 @@ pub fn told(config: &Config, asked: &AskedFor, said: Option<&Theirs>) -> Option<
         return None;
     }
     if let Some(said) = said.filter(|_| config.cards) {
-        let named = |book: &Book| fits(book, &said.now).into_iter().map(|card| card.name.clone());
-        config.remembered.need(|book| named(book).collect());
+        let names = |cards: Vec<&Card>| cards.into_iter().map(|card| card.name.clone()).collect();
+        config.remembered.need(|book| names(fits(book, &said.now)));
     }
     config.remembered.told()
+}
+
+/// What the card says that is called so: "open Lince". An app with that very name comes first.
+pub fn on_a_card(name: &str, config: &Config) -> Opens {
+    let Some(book) = config.remembered.book().filter(|_| config.cards) else {
+        return Opens::Nothing;
+    };
+    let is_whole = |one: &String| plain(one) == plain(name);
+    // Their "my notes" is no app that is called "Notes".
+    let is_an_app = |app: &String| match dardo_knows::openable(&book).iter().any(is_whole) {
+        true => is_whole(app),
+        false => bare(app) == bare(name),
+    };
+    match config.apps.list().iter().any(is_an_app) {
+        true => Opens::Nothing,
+        false => opens(&book, name),
+    }
+}
+
+/// All that they can say to open what stands on a card.
+pub fn openable(config: &Config) -> Vec<String> {
+    let book = config.remembered.book().filter(|_| config.cards);
+    book.map(|book| dardo_knows::openable(&book)).unwrap_or_default()
 }
 
 /// The app that they mean by a name: "the terminal", when they said that theirs is

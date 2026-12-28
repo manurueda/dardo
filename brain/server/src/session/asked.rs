@@ -25,6 +25,8 @@ use super::paying::Paying;
 
 /// Of what the user said, in characters. They see the end of it.
 pub const MAX_WORDS: usize = 400;
+/// So many things that were opened can be "this".
+const MOST_OPENED: usize = 5;
 
 /// What some lines are for.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -87,6 +89,8 @@ pub struct Theirs {
     pub now: String,
     /// What the model asked them, when they said yes to it and nothing else.
     pub yes_to: String,
+    /// What was opened for them of late, as the line said it: "remember that this is Lince".
+    pub opened: Vec<String>,
 }
 
 impl Theirs {
@@ -94,7 +98,7 @@ impl Theirs {
         Theirs {
             all: words.into(),
             now: words.into(),
-            yes_to: String::new(),
+            ..Theirs::default()
         }
     }
 }
@@ -226,6 +230,8 @@ pub struct Asked {
     let_go: RefCell<Option<String>>,
     /// What the model wrote for their last request, line by line.
     wrote: RefCell<String>,
+    /// What its lines have opened, before they spoke last and since.
+    opened: RefCell<[Vec<String>; 2]>,
     /// Nothing came of that request yet: no line, and not even a question.
     is_new: Cell<bool>,
     /// Who gets the messages that are written where the model is, as far as
@@ -752,6 +758,8 @@ impl Asked {
         if complete && !goes_on {
             self.wrote.take();
             self.is_new.set(true);
+            let [_, since] = self.opened.take();
+            self.opened.replace([since, vec![]]);
         }
         let mut said = self.said.borrow_mut();
         said.pop_if(|last| !last.complete);
@@ -781,6 +789,15 @@ impl Asked {
         said.drain(..old);
     }
 
+    /// A line of it has opened this.
+    pub fn opens(&self, what: &str) {
+        let since = &mut self.opened.borrow_mut()[1];
+        since.push(what.into());
+        // They mean the last thing, and hardly ever one of many before it.
+        let old = since.len().saturating_sub(MOST_OPENED);
+        since.drain(..old);
+    }
+
     /// `None`: somebody else put in words what this is for.
     pub fn in_their_words(&self) -> Option<Theirs> {
         let Some(cause) = &self.once else {
@@ -790,10 +807,14 @@ impl Asked {
                 all: lines(&said),
                 now: lines(request(&said)),
                 yes_to: yes.map(|said| said.to.clone()).unwrap_or_default(),
+                opened: self.opened.borrow().concat(),
             });
         };
         let cause = cause.borrow();
-        cause.is_theirs.then(|| Theirs::request(&cause.task))
+        cause.is_theirs.then(|| Theirs {
+            opened: self.opened.borrow().concat(),
+            ..Theirs::request(&cause.task)
+        })
     }
 
     pub fn cause(&self) -> Cause {

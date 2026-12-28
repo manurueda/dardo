@@ -15,6 +15,7 @@ const LIVE: Situation = Situation {
     numbers: true,
     open: &[],
     apps: &[],
+    known: &[],
 };
 /// Typed, or said while the talk keys are held.
 const ASKED: Situation = Situation {

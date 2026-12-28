@@ -174,7 +174,7 @@ pub fn place_to_go_to(words: &[&str], said: &[&str], situation: &Situation) -> O
     let goes_to_a_tab = open == Some(Fit::BEST) || open.is_some() && (app.is_none() || is_dardo);
     match says_which {
         true if goes_to_a_tab => Some(Intent::Tab(Tab::Named(name))),
-        true if app.is_some() || part_of(&name).is_some() => Some(Intent::Open(name)),
+        true if app.is_some() || part_of(&name).is_some() || situation.knows(&name) => Some(Intent::Open(name)),
         _ => None,
     }
 }

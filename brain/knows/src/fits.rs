@@ -3,30 +3,27 @@
 use std::cmp::Reverse;
 
 use dardo_kernel::config::{Book, Card};
-use dardo_lines::called;
-use dardo_text::text::{lower, squash};
+use dardo_lines::sounds;
+use dardo_text::text::lower;
 use dardo_text::unicode::nfkc;
+
+use crate::name::names;
 
 /// What more of them say is no longer about these words.
 const MOST: usize = 3;
-/// They stand before a name or within it, and not everybody says them each time.
-const SMALL: [&str; 22] = [
-    "el", "la", "los", "las", "un", "una", "mi", "mis", "tu", "tus", "de", "del", "al", "a", "en", "y", "que", "the",
-    "my", "your", "of", "to",
-];
 /// Letters from here on have no space between their words, or not everybody writes the same ones.
 const RUN_ON: char = '\u{2E80}';
 
 /// The longest name first, and otherwise in the order of their file.
 pub fn fits<'b>(book: &'b Book, said: &str) -> Vec<&'b Card> {
     let said = Said {
-        all: sounds(said, false),
-        words: sounds(said, true),
+        // "Al" is somebody, too.
+        words: [sounds::of_a_name(said), sounds::all(said)],
         run_on: run_on(said),
     };
     let found = book.cards.iter().filter_map(|card| {
-        let names = [&card.name].into_iter().chain(&card.also);
-        Some((names.filter_map(|name| said.names(name)).max()?, card))
+        let lengths = names(card).filter_map(|name| said.names(name));
+        Some((lengths.max()?, card))
     });
     let mut found: Vec<(usize, &Card)> = found.collect();
     found.sort_by_key(|(length, _)| Reverse(*length));
@@ -34,9 +31,8 @@ pub fn fits<'b>(book: &'b Book, said: &str) -> Vec<&'b Card> {
 }
 
 struct Said {
-    all: Vec<String>,
-    /// Without the small ones.
-    words: Vec<String>,
+    /// Without the small ones, and with them.
+    words: [Vec<String>; 2],
     run_on: String,
 }
 
@@ -47,58 +43,16 @@ impl Said {
             let name = run_on(name);
             return (!name.is_empty() && self.run_on.contains(&name)).then(|| name.chars().count());
         }
-        let of_name = sounds(name, true);
-        // "Al" is somebody, too.
-        let (of_name, said) = match of_name.is_empty() {
-            true => (sounds(name, false), &self.all),
-            false => (of_name, &self.words),
-        };
-        let is_in = !of_name.is_empty() && said.windows(of_name.len()).any(|words| words == of_name);
-        is_in.then(|| of_name.iter().map(|word| word.chars().count()).sum())
+        let name = sounds::of_a_name(name);
+        let is_in = |said: &Vec<String>| said.windows(name.len()).any(|words| words == name);
+        let is_named = !name.is_empty() && self.words.iter().any(is_in);
+        is_named.then(|| name.iter().map(|word| word.chars().count()).sum())
     }
 }
 
 fn run_on(text: &str) -> String {
-    let text = lower(&nfkc(&squash(text)));
+    let text = lower(&nfkc(text));
     text.chars().filter(|c| c.is_alphanumeric()).collect()
-}
-
-/// Its words, as one hears them.
-fn sounds(text: &str, without_small: bool) -> Vec<String> {
-    let mut words = called::words(text);
-    words.retain(|word| !without_small || !SMALL.contains(&word.as_str()));
-    words.iter().map(|word| sound(word)).collect()
-}
-
-/// An ear writes a name that it does not know as it would be written in Spanish: "Iquer", "linse". It does no harm to
-/// English, where both sides change alike.
-fn sound(word: &str) -> String {
-    let mut heard = String::with_capacity(word.len());
-    let mut letters = word.chars().peekable();
-    while let Some(letter) = letters.next() {
-        let next = letters.peek().copied();
-        let sound = match (letter, next) {
-            ('c', Some('h')) => '\u{2A7}',
-            ('q', Some('u')) => 'k',
-            ('l', Some('l')) => 'y',
-            ('c', Some('e' | 'i')) | ('z' | 'x', _) => 's',
-            ('g', Some('e' | 'i')) => 'j',
-            ('c', _) => 'k',
-            ('v', _) => 'b',
-            ('w', _) => 'u',
-            ('h', _) => continue,
-            _ => letter,
-        };
-        // One sound of two letters.
-        if matches!((letter, next), ('c', Some('h')) | ('q', Some('u')) | ('l', Some('l'))) {
-            letters.next();
-        }
-        // "100" is not "10".
-        if sound.is_numeric() || !heard.ends_with(sound) {
-            heard.push(sound);
-        }
-    }
-    heard
 }
 
 #[cfg(test)]

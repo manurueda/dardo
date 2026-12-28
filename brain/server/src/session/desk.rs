@@ -364,7 +364,12 @@ impl Desk for LiveDesk {
 
     fn first_step<'a>(&'a self, words: &'a str) -> LocalBoxFuture<'a, Option<String>> {
         // A task was typed, or said with the talk keys.
-        Box::pin(first_step(words, self.turn.is_none(), &self.place))
+        Box::pin(first_step(
+            words,
+            self.turn.is_none(),
+            self.is_for_them().is_ok(),
+            &self.place,
+        ))
     }
 
     fn is_dictation(&self, words: &str) -> bool {

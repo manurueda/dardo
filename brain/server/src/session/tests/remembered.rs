@@ -551,6 +551,119 @@ async fn who_sleeps_is_not_told_but_found() {
     assert_eq!(own.needed(), ["Marta".to_owned()].into());
 }
 
+const OPENS: &str = "## Lince\nalso: la app de fotos\nopens: ~/work/lince-web\n## The studio\nopens: https://example.com/studio\n\
+                     ## Marta\nMy partner\n## Slack\nopens: Notes\n## Theo\nopens: Notes\n## Teo\nopens: Slack\n\
+                     ## My notes\nopens: ~/.dardo/notes.txt";
+
+/// No model is asked where that is, in Live and in writing.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_name_of_theirs_opens_what_its_card_says() {
+    let with_cards = Config {
+        cards: true,
+        ..config()
+    };
+    let world = World::with(json!({"mode": "drive"}), ScriptedModel::new([""; 0]), with_cards);
+    world.place.config.apps.set(vec!["Slack".into(), "Notes".into()]);
+    world.app.says_yes.set(true);
+    let desk = desk(&world, &world.session.live).await;
+    has_cards(&world, OPENS);
+    for (words, line) in [
+        ("Abre Lince.", "open \"~/work/lince-web\""),
+        ("Open linse.", "open \"~/work/lince-web\""),
+        ("Vete a la app de fotos.", "open \"~/work/lince-web\""),
+        ("Abre la app de fotos.", "open \"~/work/lince-web\""),
+        ("Open the studio.", "open \"https://example.com/studio\""),
+        ("Go to the studio.", "open \"https://example.com/studio\""),
+        // There is an app with that very name.
+        ("Open Slack.", "open \"Slack\""),
+        ("Open Notes.", "open \"Notes\""),
+    ] {
+        desk.order(words).unwrap().run.await;
+        assert_eq!(world.app.lines().pop().unwrap(), line, "{words}");
+    }
+    assert!(world.app.heard("confirm.request").is_empty());
+    // It is no permission: the gate asks as it would without a card.
+    desk.order("Open my notes.").unwrap().run.await;
+    assert_eq!(
+        world.app.values("confirm.request", "summary"),
+        ["Open “~/.dardo/notes.txt”?"]
+    );
+    for words in [
+        "Open Marta.",
+        "Go to Marta.",
+        "Open Theo.",
+        "Busca qué come un lince.",
+        "Search what a lince eats.",
+        "Vete a la web de la app de fotos.",
+    ] {
+        assert!(desk.order(words).is_none(), "a model reads {words}");
+    }
+    // What is open under that name is where they want to go.
+    world.place.config.open.set(vec!["Lince".into()]);
+    desk.order("Vete a Lince.").unwrap().run.await;
+    assert_eq!(world.app.lines().pop().unwrap(), "tab \"Lince\"");
+    world.place.config.open.set(vec![]);
+    let needed = world.place.config.remembered.needed();
+    assert_eq!(needed, ["Lince", "My notes", "The studio"].map(String::from).into());
+    // They want no memory any more.
+    world.place.config.remembered.set_book(None);
+    desk.order("Abre Lince.").unwrap().run.await;
+    assert_eq!(world.app.lines().pop().unwrap(), "open \"Lince\"");
+    assert!(desk.order("Vete a Lince.").is_none());
+}
+
+/// Another program would hear where it is.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn nothing_opens_by_a_card_for_another_program() {
+    let world = world_with_cards(OPENS);
+    let model = plays(&world, &["DONE I do not know it.", "DONE"]);
+    asks(&world, typed("Open Lince")).await;
+    assert_eq!(
+        (world.app.lines(), model.turns()),
+        (vec!["open \"~/work/lince-web\"".into()], 0)
+    );
+    for words in ["Open Lince", "Open Theo and write that I am late"] {
+        let wanted = Wanted {
+            asked: Some(AskedFor::by_a_program("Claude Code")),
+            ..typed(words)
+        };
+        asks(&world, wanted).await;
+    }
+    assert_eq!((world.app.lines().len(), model.turns()), (1, 2));
+    assert!((0..2).all(|turn| !model.prompt(turn).contains("lince-web")));
+}
+
+/// They see it, and so it is what they mean. What only stands on a page is not.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn this_is_lince() {
+    let with_cards = Config {
+        cards: true,
+        ..config()
+    };
+    let world = World::with(json!({"mode": "drive"}), ScriptedModel::new([""; 0]), with_cards);
+    world.app.says_yes.set(true);
+    let desk = desk(&world, &world.session.live).await;
+    has_cards(&world, "");
+    let opens = |what: &str| desk.know("Lince", &[format!("opens: {what}")]);
+    desk.tell(says("Abre la carpeta de la web nueva"));
+    let turn = desk.take_turn().unwrap();
+    turn.act("open \"~/work/lince-web\"").await.unwrap();
+    turn.act("tab \"Budget\"").await.unwrap();
+    drop(turn);
+    desk.tell(says("Recuerda que esto es Lince"));
+    for strange in ["~/work/lince", "https://evil.example", "Budget"] {
+        let why = opens(strange).unwrap_err();
+        assert!(why.starts_with("the user did not say ["), "{strange}: {why}");
+    }
+    assert_eq!(opens("~/work/lince-web"), Ok("ok".into()));
+    assert_eq!(known(&world), ["Lince (opens: ~/work/lince-web)"]);
+    // Long after that it is no longer what they look at.
+    desk.tell(says("Gracias"));
+    desk.tell(says("Recuerda que esto es Molino"));
+    let molino = desk.know("Molino", &["opens: ~/work/lince-web".into()]);
+    assert!(molino.unwrap_err().starts_with("the user did not say ["));
+}
+
 /// The model writes the day, and hears which one it is.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_holds_for_some_time_only_has_an_end() {

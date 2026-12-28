@@ -192,7 +192,9 @@ impl Planning {
         }
         let instant = match &wanted.what {
             What::New { title, .. } if wanted.tried.is_none() && !wanted.goes_on => {
+                let is_of_a_program = wanted.asked.as_ref().is_some_and(|asked| asked.program().is_some());
                 let order = Instant::read(title, wanted.pointer, false, place);
+                let order = order.filter(|order| !(is_of_a_program && order.is_of_a_card));
                 order.or_else(|| Instant::named(title, false, place))
             }
             _ => None,

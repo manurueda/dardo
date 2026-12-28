@@ -44,10 +44,11 @@ fn strange(words: &str, change: &Change, apps: &[String], said: &Theirs) -> Vec<
     let told = before.map(|card| card.told()).unwrap_or_default();
     let theirs = format!("{}\n{told}\n{}", said.all, offered(said).join("\n"));
     let mut strange = not_theirs(words, &theirs, apps);
-    // No page can bring an app.
+    // No page can bring an app, and what was opened for them is what they see.
     let is_an_app = |what: &str| apps.iter().any(|app| plain(app) == plain(what));
+    let is_open = |what: &str| said.opened.iter().any(|one| one == what);
     let opens = change.after.opens.as_deref();
-    if let Some(what) = opens.filter(|what| !is_an_app(what)) {
+    if let Some(what) = opens.filter(|what| !is_an_app(what) && !is_open(what)) {
         strange.extend(not_theirs(what, &theirs, apps));
     }
     strange.into_iter().map(str::to_owned).collect()

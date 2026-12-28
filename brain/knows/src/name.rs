@@ -11,10 +11,14 @@ pub(crate) fn key(name: &str) -> String {
         .unwrap_or_else(|| lower(name))
 }
 
+pub(crate) fn names(card: &Card) -> impl Iterator<Item = &String> {
+    [&card.name].into_iter().chain(&card.also)
+}
+
 /// Its name or one of the others.
 pub(crate) fn is_called(card: &Card, name: &str) -> bool {
     let name = key(name);
-    key(&card.name) == name || card.also.iter().any(|one| key(one) == name)
+    names(card).any(|one| key(one) == name)
 }
 
 /// Where the card stands that is called so. The error is for the model: only by hand can two have come in.

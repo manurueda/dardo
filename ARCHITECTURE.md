@@ -346,6 +346,10 @@ want something (`look_in_their_file`):
 - A card that nobody needed for 90 days sleeps (`needed.rs`): no model is told of it until
   they name it (`fits.rs`, which goes by how a name sounds: "linse" is Lince). When each was
   needed last is in `knows.json` beside the file, a day behind each name and nothing else.
+- "Open Lince" and "go to Lince" need no model when its card says what it opens
+  (`opens.rs`). An app with that very name comes first, and so does what is open under it. The
+  gate asks as it would without a card, and another program hears nothing of it.
+- "Remember that this is Lince" lets a line write down what a line before it has opened.
 - What cannot be read is never written over.
 - No model is told of a secret that they wrote there themselves, nor of the cards that
   come after 4,000 letters of them. Both stay in the file.

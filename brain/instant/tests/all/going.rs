@@ -10,10 +10,11 @@ use dardo_text::tongue::Tongue;
 
 use crate::spoken::{LIVE, after, assert_for_the_model, assert_orders};
 
-/// The names of what is open, and of the apps.
+/// The names of what is open, of the apps, and of what they told Dardo that it opens.
 struct There {
     open: Vec<String>,
     apps: Vec<String>,
+    known: Vec<String>,
 }
 
 impl There {
@@ -22,6 +23,7 @@ impl There {
         There {
             open: names(open),
             apps: names(apps),
+            known: vec![],
         }
     }
 
@@ -29,6 +31,7 @@ impl There {
         Situation {
             open: &self.open,
             apps: &self.apps,
+            known: &self.known,
             ..LIVE
         }
     }
@@ -181,6 +184,36 @@ fn what_is_not_there_is_for_the_model() {
         ..elsewhere.now()
     };
     assert_for_the_model(windows, &["Vete a Audio.", "Go to Slack."]);
+}
+
+/// Only by all of it, and what is open or an app comes first.
+#[test]
+fn what_they_call_by_a_name_is_gone_to() {
+    let mut there = there();
+    there.known = ["Lince", "la app de fotos", "Audio", "Slack"].map(String::from).into();
+    let lince = ["Vete a Lince.", "Go to Lince.", "Vuelve a Lince", "Take me to Lince"];
+    assert_orders(
+        there.now(),
+        &[
+            ("open \"Lince\"", &lince),
+            ("open \"linse\"", &["Vete a linse."]),
+            ("open \"app de fotos\"", &["Vete a la app de fotos."]),
+            ("open \"la app de fotos\"", &["Abre la app de fotos."]),
+            ("open \"linse\"", &["Abre linse."]),
+            ("tab \"Audio\"", &["Vete a Audio."]),
+            ("open \"Slack\"", &["Vete a Slack."]),
+        ],
+    );
+    let of_the_model = [
+        "Vete a la web de Lince.",
+        "Vete a fotos.",
+        "Vete a Lince y ciérralo.",
+        "Vete a Marta.",
+    ];
+    assert_for_the_model(there.now(), &of_the_model);
+    there.known.clear();
+    assert_for_the_model(there.now(), &lince);
+    assert_orders(there.now(), &[("open \"fotos\"", &["Abre la app de fotos."])]);
 }
 
 #[test]
