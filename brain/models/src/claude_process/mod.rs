@@ -112,6 +112,8 @@ enum Piece {
     End,
     /// It should have begun by now.
     Late,
+    /// It was told to stop, and has done so without a word.
+    Stopped,
 }
 
 impl ClaudeProcess {
@@ -145,6 +147,7 @@ impl ClaudeProcess {
                 Err(not_available())?;
             }
             self.tell(message(text, images));
+            let again = || message(&format!("{AGAIN}\n\n{text}"), images);
             let deadline = Instant::now() + TURN_LIMIT;
             let mut may_be_late = true;
             loop {
@@ -159,8 +162,13 @@ impl ClaudeProcess {
                         may_be_late = false;
                         // One that does not even stop may still answer.
                         if let Ok(Ok(())) = timeout(INTERRUPT_LIMIT, self.interrupt()).await {
-                            self.tell(message(&format!("{AGAIN}\n\n{text}"), images));
+                            self.tell(again());
                         }
+                    }
+                    // Or it stops later, as one does that renews their login just then.
+                    Piece::Stopped => {
+                        self.end_turn();
+                        self.tell(again());
                     }
                 }
             }
@@ -199,6 +207,11 @@ impl ClaudeProcess {
                     Event::Refused(why) if timing.first_token().is_some() => return Err(why),
                     Event::Refused(why) => refused = Some(why),
                     Event::Answered if refused.is_some() => {}
+                    Event::Answered | Event::Over(_)
+                        if refused.is_none() && self.state == State::Interrupted && timing.first_token().is_none() =>
+                    {
+                        return Ok(Piece::Stopped);
+                    }
                     Event::Answered => return Ok(Piece::End),
                     Event::Over(how) => return refused.map_or(how, Err).map(|()| Piece::End),
                     Event::Started => {
@@ -676,6 +689,24 @@ mod tests {
         assert_eq!(part(2, 1)["text"], format!("{AGAIN}\n\nnow"));
         let _clock = stand_still();
         assert_eq!(ask(&mut process, "x").await.unwrap(), "3", "it goes on as ever");
+    }
+
+    /// While it renews their login it hears of nothing else, and that has taken many seconds.
+    #[tokio::test(start_paused = true)]
+    async fn one_that_stops_late_is_asked_once_more_too() {
+        for stops in [
+            "interrupted",
+            "hear; heard; fail '\"subtype\":\"error_during_execution\"'",
+        ] {
+            let stub = Stub::claude(&format!(
+                "start; if [ \"$n\" = 1 ]; then wait_for go; {stops}; else {BEGINS}; say \"$n\"; stop; result; fi"
+            ));
+            let mut process = started(&stub);
+            let passes = BEGINS_WITHIN + INTERRUPT_LIMIT + Duration::from_secs(1);
+            let answer = ask_and_wait(&stub, &mut process, has_started, passes, || false).await;
+            assert_eq!(answer.unwrap(), "2", "{stops}");
+            assert_eq!(sent(&stub), ["user", "control_request", "user"], "{stops}");
+        }
     }
 
     #[tokio::test(start_paused = true)]
