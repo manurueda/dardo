@@ -15,9 +15,9 @@ use windows::Win32::Devices::FunctionDiscovery::PKEY_Device_FriendlyName;
 use windows::Win32::Foundation::{E_ACCESSDENIED, ERROR_NOT_FOUND, HANDLE};
 use windows::Win32::Media::Audio::{
     AUDCLNT_BUFFERFLAGS_SILENT, AUDCLNT_E_DEVICE_IN_USE, AUDCLNT_E_DEVICE_INVALIDATED,
-    AUDCLNT_E_ENDPOINT_CREATE_FAILED, AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_EVENTCALLBACK,
-    AudioCategory_Speech, AudioClientProperties, DEVICE_STATE_ACTIVE, IAudioCaptureClient, IAudioClient2, IMMDevice,
-    IMMDeviceEnumerator, MMDeviceEnumerator, WAVEFORMATEX, WAVEFORMATEXTENSIBLE, eCapture, eConsole,
+    AUDCLNT_E_ENDPOINT_CREATE_FAILED, AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_EVENTCALLBACK, DEVICE_STATE_ACTIVE,
+    IAudioCaptureClient, IAudioClient, IMMDevice, IMMDeviceEnumerator, MMDeviceEnumerator, WAVEFORMATEX,
+    WAVEFORMATEXTENSIBLE, eCapture, eConsole,
 };
 use windows::Win32::System::Com::{
     CLSCTX_ALL, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemFree, CoUninitialize, STGM_READ,
@@ -190,7 +190,7 @@ struct Sound {
     devices: IMMDeviceEnumerator,
     input: Option<HSTRING>,
     id: HSTRING,
-    client: IAudioClient2,
+    client: IAudioClient,
     sound: IAudioCaptureClient,
     /// These are the last to go: the client sets the event, and all of it is of COM.
     shared: Arc<Shared>,
@@ -204,17 +204,11 @@ impl Sound {
         let devices: IMMDeviceEnumerator = unsafe { CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL) }?;
         let device = find(&devices, input.as_ref())?;
         let (id, name) = (id(&device)?, name(&device).unwrap_or_default());
+        // It does not say that this is for speech. For that, Windows works on the sound of a
+        // microphone whose maker does not. In Windows Server 2025 the first 110 ms were
+        // silent then, what it took for noise was gone, and what was left had 16 kHz.
         // SAFETY: as above.
-        let client: IAudioClient2 = unsafe { device.Activate(CLSCTX_ALL, None) }?;
-        // As for whoever understands speech, and not as for a call: Windows turns down
-        // everything else for that. A device that has nothing of the kind gives what it has.
-        let kind = AudioClientProperties {
-            cbSize: size_of::<AudioClientProperties>() as u32,
-            eCategory: AudioCategory_Speech,
-            ..Default::default()
-        };
-        // SAFETY: Windows reads it in this call.
-        let _ = unsafe { client.SetClientProperties(&kind) };
+        let client: IAudioClient = unsafe { device.Activate(CLSCTX_ALL, None) }?;
         // SAFETY: Windows gives one of its own, which `Mix` gives back.
         let mix = Mix(unsafe { client.GetMixFormat() }?);
         let (format, rate) = mix.format().ok_or(Lost::Strange)?;
