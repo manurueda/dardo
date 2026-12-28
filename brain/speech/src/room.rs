@@ -2,7 +2,7 @@
 
 /// Speech is this far above the noise of the room, and never below this level.
 const ABOVE_NOISE_DB: f64 = 12.0;
-const FAINTEST_DB: f64 = -45.0;
+pub const FAINTEST_DB: f64 = -45.0;
 /// What a room sounds like until it is heard.
 pub const UNHEARD: Room = Room { noise_db: -60.0 };
 

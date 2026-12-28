@@ -46,6 +46,7 @@ use dardo_voice::{Access, Heard, Lost, Permission};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
+use tokio::sync::oneshot;
 use tokio::time::{pause, sleep, timeout};
 
 use super::*;
@@ -3006,9 +3007,15 @@ async fn the_brain_knows_what_is_open_when_they_begin_to_talk() {
         begins().await;
         assert_eq!(open.list(), [name], "as it is now");
     }
-    world.change(|settings| settings.only_app = Some("Mail".into())).await;
+    // The apps are still being asked.
+    let (say, later) = oneshot::channel();
+    world.mac.open_later.replace(Some(later));
     begins().await;
+    world.change(|settings| settings.only_app = Some("Mail".into())).await;
     assert!(open.list().is_empty(), "only Mail is shared");
+    let _ = say.send(());
+    begins().await;
+    assert!(open.list().is_empty(), "nor what comes late");
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]

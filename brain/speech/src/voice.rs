@@ -3,6 +3,7 @@
 //! sure of either.
 
 use crate::audio::resampled;
+use crate::room::FAINTEST_DB;
 
 /// Samples a second, as an engine gets them.
 const RATE: u32 = 16_000;
@@ -21,9 +22,17 @@ const ALIKE: f32 = 0.5;
 const LOOKS: usize = 3;
 /// What has no more than this of the power of the loudest look is the room.
 const QUIET: f32 = 0.02;
+/// Unless it has so many times the power of the room and is loud enough for speech: a key of
+/// the keyboard can be much louder than a soft "sí". What hums all the time never has.
+const STANDS_OUT: f32 = 100.0;
+/// And it still has this much of the power of the look before. What rings after a knock falls
+/// away faster.
+const HOLDS: f32 = 0.5;
 
 pub fn has_a_voice(sound: &[i16], rate: u32) -> bool {
-    let wave: Vec<f32> = resampled(sound, rate, RATE).map(|level| level as f32).collect();
+    let wave: Vec<f32> = resampled(sound, rate, RATE)
+        .map(|level| (level / 32_768.0) as f32)
+        .collect();
     is_voiced(&wave)
 }
 
@@ -31,11 +40,19 @@ pub fn has_a_voice(sound: &[i16], rate: u32) -> bool {
 pub(crate) fn is_voiced(wave: &[f32]) -> bool {
     let looks = || wave.windows(LOOK + LONGEST).step_by(STEP);
     let power = |look: &[f32]| product(&look[..LOOK], &look[..LOOK]);
-    let loudest = looks().map(power).fold(0.0, f32::max);
-    let mut in_a_row = 0;
+    // Some microphones give nothing at all until something is loud, and that is not the room.
+    let mut powers: Vec<f32> = looks().map(power).filter(|it| *it > 0.0).collect();
+    powers.sort_unstable_by(f32::total_cmp);
+    let room = powers.get(powers.len() / 5).copied().unwrap_or(0.0);
+    let loudest = powers.last().copied().unwrap_or(0.0);
+    let faintest = LOOK as f32 * 10f32.powf(FAINTEST_DB as f32 / 10.0);
+    let stands_out = faintest.max(STANDS_OUT * room);
+    let (mut before, mut in_a_row) = (0.0, 0);
     looks().any(|look| {
-        let is_voiced = power(look) > QUIET * loudest && swings(look);
-        in_a_row = if is_voiced { in_a_row + 1 } else { 0 };
+        let now = power(look);
+        let is_loud = now > QUIET * loudest || now > stands_out.max(HOLDS * before);
+        before = now;
+        in_a_row = if is_loud && swings(look) { in_a_row + 1 } else { 0 };
         in_a_row == LOOKS
     })
 }
@@ -113,5 +130,43 @@ mod tests {
         let hum = |loud: f32| sound(|time, hiss| breath(time) * hiss + loud * (TAU * 100.0 * time).sin());
         assert!(!is_voiced(&hum(0.003)));
         assert!(is_voiced(&hum(0.1)));
+    }
+
+    /// Before the key and after it. Somebody far away does not, nor does a lamp, also with a
+    /// microphone that gives nothing until the key falls.
+    #[test]
+    fn a_soft_voice_counts_beside_a_loud_key() {
+        let counts = |at: &dyn Fn(f32, f32) -> f32| {
+            let samples: Vec<i16> = sound(at).iter().map(|level| (32_768.0 * level) as i16).collect();
+            has_a_voice(&samples, RATE)
+        };
+        let vowel = |time: f32| (1..5).map(|over| (TAU * 120.0 * over as f32 * time).sin()).sum::<f32>();
+        let says = |time: f32| if (0.15..0.35).contains(&time) { vowel(time) } else { 0.0 };
+        let lamp = |time: f32| 0.01 * (TAU * 100.0 * time).sin();
+        for falls in [0.05, 0.42] {
+            let key = |time: f32| {
+                if time < falls {
+                    0.0
+                } else {
+                    0.2 * (-160.0 * (time - falls)).exp()
+                }
+            };
+            let room = |time: f32, hiss: f32| (key(time) + 0.0001) * hiss;
+            assert!(counts(&|time, hiss| 0.006 * says(time) + room(time, hiss)), "{falls}");
+            assert!(
+                !counts(&|time, hiss| 0.0012 * says(time) + room(time, hiss)),
+                "far away {falls}"
+            );
+            assert!(!counts(&|time, hiss| lamp(time) + room(time, hiss)), "{falls}");
+            let is_open = falls - 0.03..falls + 0.12;
+            let opens = |time, hiss| {
+                if is_open.contains(&time) {
+                    lamp(time) + room(time, hiss)
+                } else {
+                    0.0
+                }
+            };
+            assert!(!counts(&opens), "{falls}");
+        }
     }
 }

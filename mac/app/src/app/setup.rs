@@ -42,6 +42,9 @@ impl App {
         if let Some(open) = &self.open {
             open.heed(&settings);
         }
+        if settings.only_app != before.only_app {
+            self.forget_what_is_open();
+        }
         if settings.memory != before.memory {
             // They may have turned cards off while they wanted no memory.
             self.take_back_what_it_knows();
