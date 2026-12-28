@@ -11,7 +11,7 @@ use dardo_instant::Last;
 use dardo_kernel::clock::seconds;
 use dardo_kernel::job::unless;
 use dardo_kernel::model::Space;
-use dardo_kernel::{Config, Decider, SessionClock};
+use dardo_kernel::{Config, Decider, SessionClock, egress};
 use dardo_language::{Texts, Written};
 use dardo_lines::keys::{is_media, is_screenshot};
 use dardo_lines::{Command, Effect, Grammar, Verb, quote};
@@ -44,6 +44,13 @@ use crate::services::{Judge, Services};
 pub const INTERRUPTED: &str = "interrupted";
 /// Of the error that says that nothing was paid.
 const GONE: &str = "gone";
+
+/// Whoever can say what a picture shows.
+pub struct Looker {
+    pub judge: Rc<dyn Decider>,
+    /// On this computer, so it needs no internet, and maybe more time.
+    pub is_here: bool,
+}
 
 pub struct Workplace {
     pub config: Rc<Config>,
@@ -241,6 +248,18 @@ impl Workplace {
     /// The decider of the user's settings.
     pub fn decider(&self) -> Judge {
         self.services.decider(&self.config.decider)
+    }
+
+    /// The decider, or whoever thinks where that sees no picture. `None`: nobody here sees one.
+    pub fn looker(&self) -> Result<Option<Looker>, String> {
+        let config = &self.config;
+        let thinks = format!("structured:{}", config.provider);
+        let (spec, judge) = match self.decider()?.filter(|decider| !decider.text_only()) {
+            Some(decider) => (&config.decider, Some(decider)),
+            None => (&thinks, self.services.decider(&thinks)?),
+        };
+        let is_here = egress::is_local(egress::Job::Decider, spec, config);
+        Ok(judge.map(|judge| Looker { judge, is_here }))
     }
 
     /// Get ready to run lines, in the mode the session is in now. `space`: how

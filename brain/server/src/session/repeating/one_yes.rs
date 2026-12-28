@@ -29,7 +29,6 @@ use super::question::{names, question};
 use super::written::Written;
 use super::{IN_THE_WAY, alone, answers_within, are_at_something, deed, now, sent_since, times};
 use crate::session::client::TELLS_WITHIN;
-use crate::session::planning::Planning;
 use crate::session::workplace::Workplace;
 
 /// So often it looks anew when they were at something meanwhile. Then it asks them: they are there.
@@ -66,7 +65,6 @@ pub enum Answer {
 /// For one turn of such a repeat.
 pub struct OneYes {
     place: Rc<Workplace>,
-    planning: Rc<Planning>,
     /// As it was when this turn began.
     one: Repeat,
     /// It goes on no more, and this is what was to come then.
@@ -95,11 +93,10 @@ struct Sees {
 }
 
 impl OneYes {
-    pub fn new(place: Rc<Workplace>, planning: Rc<Planning>, one: Repeat) -> OneYes {
+    pub fn new(place: Rc<Workplace>, one: Repeat) -> OneYes {
         let is_last = !place.services.repeats().read(|all| all.has(&one.id));
         OneYes {
             place,
-            planning,
             one,
             is_last,
             written: RefCell::default(),
@@ -233,13 +230,8 @@ impl OneYes {
         if self.stands_there() {
             return Some(Unseen::Typed);
         }
-        let (client, clock) = (&self.place.client, self.place.clock);
-        let has_the_keys = match self.place.terms.can("ax.focus") {
-            true => client.focused(clock, TELLS_WITHIN).await,
-            false => None,
-        };
         let is_draft = |field: &Element| is_begun(slice::from_ref(field)) && !is_name(&field.value, &one);
-        let field = has_the_keys.filter(is_draft)?;
+        let field = has_the_keys(&self.place).await.filter(is_draft)?;
         // Behind their windows it is where they are themselves.
         self.goes_out_there(&one, Some(&field)).await.then_some(Unseen::Begun)
     }
@@ -278,7 +270,7 @@ impl OneYes {
         let by_return = line.presses_return();
         if only_sends && is_free && may_send_unseen(&line, on) {
             // The words of what they want sent made it ask, and nothing else.
-            let is_written = self.stands_there() || is_begun(&self.listed().await);
+            let is_written = self.stands_there() || is_begun(&listed(place).await);
             return (!is_written).then_some(Answer::Opens);
         }
         if one.asks_each || !only_sends || !is_free || !by_return && !on.is_some_and(is_send) {
@@ -295,7 +287,7 @@ impl OneYes {
         if !is_the_message(&message.words, deed(&one.wish), &written) || !is_in(place, &message.app, on).await {
             return None;
         }
-        let listed = self.listed().await;
+        let listed = listed(place).await;
         if speaks_against(on, &listed, &message.to, &written) {
             return None;
         }
@@ -320,14 +312,6 @@ impl OneYes {
         let asks = question(ask.told_in.texts(), &one.wish, &message);
         let fits = place.client.fits(&asks).await;
         fits.then_some(Answer::Once(asks, message))
-    }
-
-    /// What the app in front shows, as far as it says that.
-    async fn listed(&self) -> Vec<Element> {
-        match self.place.terms.can("ax.query") {
-            true => self.place.client.in_front(TELLS_WITHIN).await.unwrap_or_default(),
-            false => vec![],
-        }
     }
 
     /// What stands there since then, once it rests. An app draws what is typed a moment later, and the picture before that
@@ -399,7 +383,7 @@ impl OneYes {
     /// whose chat it is, so any model will do.
     async fn sees(&self, one: &Repeat, message: &Message, written: &str, is_named: bool) -> Option<Sees> {
         let (place, client) = (&self.place, &self.place.client);
-        let looker = self.planning.looker().ok()??;
+        let looker = place.looker().ok()??;
         // "Ask her each ten minutes until she has answered": she may have, by now.
         let ends = one.wish.is.as_deref().filter(|_| one.wish.then.is_none());
         let questions: Vec<_> = [goes_to()].into_iter().chain(ends.map(|_| is_so())).collect();
@@ -441,6 +425,35 @@ impl OneYes {
             since = place.clock.now();
         }
         None
+    }
+}
+
+/// Whether one yes can be good for each message there: whoever looks [knows the chat](knows_a_chat), or the app has it
+/// open and names them.
+pub async fn is_sure_of(place: &Workplace, message: &Message) -> bool {
+    let Some(looker) = place.looker().ok().flatten() else {
+        return false;
+    };
+    let names_them = async || {
+        let (on, listed) = (has_the_keys(place).await, listed(place).await);
+        is_named(on.as_ref(), &listed, &message.to, "")
+    };
+    knows_a_chat(looker.judge.name()) || names_them().await
+}
+
+/// What has the keys, when the app says that.
+async fn has_the_keys(place: &Workplace) -> Option<Element> {
+    match place.terms.can("ax.focus") {
+        true => place.client.focused(place.clock, TELLS_WITHIN).await,
+        false => None,
+    }
+}
+
+/// What the app in front shows, as far as it says that.
+async fn listed(place: &Workplace) -> Vec<Element> {
+    match place.terms.can("ax.query") {
+        true => place.client.in_front(TELLS_WITHIN).await.unwrap_or_default(),
+        false => vec![],
     }
 }
 

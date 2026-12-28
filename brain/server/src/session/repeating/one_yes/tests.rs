@@ -22,6 +22,8 @@ const QUESTION: &str =
 /// What the model writes in each turn.
 const WRITES: &str = "click 10 10\ntype \"How is it going?\"\npress enter\nDONE Sent.";
 const CHAT: &str = "org.example.chat";
+/// Whoever looks and is not believed about a chat.
+const SMALL: &str = "structured:ollama:qwen3-vl:4b-instruct";
 
 /// The chat with Marta is open, and nobody has answered there.
 async fn chat(writes: &str) -> World {
@@ -260,16 +262,19 @@ async fn it_goes_out_in_no_other_app() {
 /// A small model takes a name that is nearly hers for hers: then the app has to say that it is she.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_small_model_alone_is_not_believed_about_a_chat() {
-    let small = "structured:ollama:qwen3-vl:4b-instruct";
+    // They take a small one after their yes, the app says that it is she, or whoever looks is a large one.
     for (looker, name, goes) in [
-        (small, "Message", false),
-        (small, "Message to Marta", true),
+        (SMALL, "Message", false),
+        (SMALL, "Message to Marta", true),
         ("structured:openrouter:anthropic/claude-haiku-5.5", "Message", true),
     ] {
         let world = chat(WRITES).await;
-        world.services.decider.name.set(looker);
         is_at(&world, field(name, CHAT, ""));
+        if goes {
+            world.services.decider.name.set(looker);
+        }
         begins(&world, ASKS, true).await.unwrap();
+        world.services.decider.name.set(looker);
         pass(30).await;
         assert_eq!(
             (sent(&world), questions(&world).len()),
@@ -277,6 +282,31 @@ async fn a_small_model_alone_is_not_believed_about_a_chat() {
             "{looker} {name}"
         );
     }
+}
+
+/// One yes would not be good for all of them, so nobody asks for it before the app says that it is she.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn one_yes_is_asked_for_only_where_it_will_do() {
+    let world = chat(WRITES).await;
+    world.services.decider.name.set(SMALL);
+    let hears = says(&world, ASKS, ASKS, None).await.unwrap_err();
+    assert!(
+        hears.contains("before each message") && hears.contains("whose chat"),
+        "{hears}"
+    );
+    for turn in 1..3 {
+        pass(30).await;
+        assert_eq!((questions(&world).len(), sent(&world)), (turn, turn - 1));
+        assert!(!questions(&world)[turn - 1].contains("without asking"));
+        answer(&world, true).await;
+        pass(570).await;
+    }
+    is_at(&world, field("Message to Marta", CHAT, ""));
+    pass(30).await;
+    assert_eq!(questions(&world)[2..], [QUESTION]);
+    answer(&world, true).await;
+    pass(1170).await;
+    assert_eq!((sent(&world), questions(&world).len()), (4, 3));
 }
 
 /// Marta's chat was open, and the words of the time before stand in it. The model goes to another one, and an app takes a

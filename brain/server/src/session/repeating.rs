@@ -27,8 +27,8 @@ use serde_json::{Map, Value, json};
 use tokio::sync::watch::Receiver;
 use tokio::time::{sleep, timeout};
 
-use self::one_yes::is_in;
 pub use self::one_yes::{Answer, OneYes};
+use self::one_yes::{is_in, is_sure_of};
 use self::question::{one_more, question};
 use self::said::is_said;
 use super::agreed;
@@ -36,11 +36,11 @@ use super::asked::Theirs;
 use super::board::Ending;
 use super::client::Client;
 use super::floor::Turn;
-use super::planning::{Looker, Planning, Wanted};
+use super::planning::{Planning, Wanted};
 use super::refusal::BUSY;
 use super::remembered::speak_of_the_same;
 use super::trace::{Came, Trace, changed};
-use super::workplace::Workplace;
+use super::workplace::{Looker, Workplace};
 
 mod one_yes;
 mod question;
@@ -73,6 +73,8 @@ const AT_ONCE: &str = "And it goes out now and each time until that is so. If th
                        write every … look … until … then … instead";
 const NO_ROOM: &str =
     "all of it has to be read before one yes is good for all of them, and it is too long for the card";
+const UNSURE: &str = "one yes is good for all of them only when Claude or GPT looks who gets it, or when the app itself \
+                      says whose chat it is";
 const SOMETHING_ELSE: &str = "something else came before they said yes or no to that, so nothing goes on. If they come \
                               back to it, write the line again";
 const NOT_THEIRS: &str = "nothing of that is in what the user said, and only what they ask for goes on by itself: never \
@@ -193,14 +195,17 @@ impl<T: Fn() -> Option<Rc<Turn>>> Asks<'_, T> {
         }
         let can = repeats.read(|all| all.can_begin(&wish, Some(&message), now()));
         can.map_err(|why| why.to_string())?;
-        let asks_each = |mut wish: Wish, message: Message| {
+        // `always`: also at a turn where one yes would do for all of them.
+        let asks_each = |mut wish: Wish, message: Message, always: bool| {
             wish.sends = Some(message);
             let begun = begins_with(place, wish, None)?;
-            repeats.change(|all| all.asks_each_time(&begun.id));
+            if always {
+                repeats.change(|all| all.asks_each_time(&begun.id));
+            }
             Ok(format!("{begun}, and Dardo asks them before each message of it"))
         };
         if asks_first || AskedFor::in_words(deed(&wish)).may_cost() {
-            return asks_each(wish, message);
+            return asks_each(wish, message, true);
         }
         // The same line once more, or with another number of theirs in it: that is no message more.
         let same = repeats.read(|all| all.agreed_for(&wish, &message).cloned());
@@ -212,10 +217,17 @@ impl<T: Fn() -> Option<Rc<Turn>>> Asks<'_, T> {
                 .map(|_| format!("{} goes on as they want it now", one.id))
                 .map_err(|why| why.to_string());
         }
-        let Some(is_yes) = self.asks(&wish, &message).await? else {
-            let begun = asks_each(wish, message)?;
+        let is_sure = is_sure_of(place, &message).await;
+        let is_yes = match is_sure {
+            true => self.asks(&wish, &message).await?,
+            false => None,
+        };
+        let Some(is_yes) = is_yes else {
+            // Once the app names whoever gets it, one yes will do, and that turn asks for it.
+            let begun = asks_each(wish, message, is_sure)?;
+            let why = if is_sure { NO_ROOM } else { UNSURE };
             return Err(format!(
-                "{begun}: {NO_ROOM}. Tell them so in a few words, and do not write the line again"
+                "{begun}: {why}. Tell them so in a few words, and do not write the line again"
             ));
         };
         if is_yes {
@@ -670,11 +682,8 @@ impl Turns<'_> {
         let config = &self.place.config;
         let does_here = || egress::is_local(egress::Job::Planner, &config.provider, config);
         let looks_here = || {
-            self.planning
-                .looker()
-                .ok()
-                .flatten()
-                .is_some_and(|looker| looker.is_here)
+            let looker = self.place.looker().ok().flatten();
+            looker.is_some_and(|looker| looker.is_here)
         };
         let (does, looks) = (one.wish.kind == RepeatKind::Does, one.wish.is.is_some());
         config.online.is() || (!does || does_here()) && (!looks || looks_here())
@@ -860,7 +869,7 @@ impl Turns<'_> {
     async fn carries_out(&self, job: &str, one: &Repeat) -> Turned {
         let noes = self.place.client.noes();
         let trace = self.place.orders(job, By::Again, Came::now(self.place.clock));
-        let one_yes = OneYes::new(self.place.clone(), self.planning.clone(), one.clone());
+        let one_yes = OneYes::new(self.place.clone(), one.clone());
         let one_yes = Rc::new(one_yes);
         let wanted = Wanted {
             asked: Some(AskedFor::by_itself().in_the_tongue_of(&one.wish.words())),
@@ -964,7 +973,7 @@ impl Turns<'_> {
         before: Option<&Rc<Frame>>,
         picture: &Rc<Frame>,
     ) -> Result<Look, Turned> {
-        let looker = self.planning.looker().ok().flatten().ok_or(Turned::Nothing)?;
+        let looker = self.place.looker().ok().flatten().ok_or(Turned::Nothing)?;
         let question = if before.is_some() { is_so_again() } else { is_so() };
         let images: Vec<Rc<Frame>> = before.into_iter().chain([picture]).cloned().collect();
         let state = times(one);
