@@ -321,18 +321,19 @@ impl ModelError {
         ModelError::new(Cause::Status { code, retry_after }, message)
     }
 
+    /// There is no more of it today, and nobody says when the next day begins: a wait without an end.
+    pub fn is_for_the_day(&self) -> bool {
+        matches!(self.cause, Cause::Status { retry_after: Some(wait), .. } if wait.is_infinite())
+    }
+
     /// Seconds to wait before planning the turn once more, or `None` when the
     /// failure is not a passing one.
     pub fn blip_delay(&self) -> Option<f64> {
-        // It comes with the number of a busy server, too.
-        if matches!(self.trouble(), Some(Trouble::NoMoney { .. })) {
+        // These come with the number of a busy server, too.
+        if self.is_for_the_day() || matches!(self.trouble(), Some(Trouble::NoMoney { .. })) {
             return None;
         }
         match self.cause {
-            Cause::Status {
-                retry_after: Some(wait),
-                ..
-            } if wait.is_infinite() => None,
             Cause::Status { code, retry_after } if BLIPS.contains(&code) => {
                 Some(retry_after.map_or(BLIP_WAIT_S, |s| s.min(BLIP_MAX_WAIT_S)))
             }

@@ -26,12 +26,17 @@ pub struct LastQuestion {
     pub used_up: Option<UsedUp>,
 }
 
+/// What is used up for the day has more on the next, and nobody says at what hour. So it is asked again after so many
+/// seconds.
+const AN_HOUR: u64 = 3600;
+
 /// What there is no more of for now.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UsedUp {
     /// Their plan of Claude, whose limits are said here.
     ThePlan,
-    /// What somebody else gives them. `wait`: the seconds until there is more, if they said it.
+    /// What somebody else gives them. `wait`: the seconds until it is worth asking again, if anybody knows. No time to
+    /// tell the user.
     Other { of: &'static str, wait: Option<u64> },
 }
 
@@ -80,6 +85,7 @@ impl LimitsNow {
             Ok(_) => self.ends(None),
             Err(e) => {
                 if let Some(&Trouble::NoMore { of, wait }) = e.trouble() {
+                    let wait = wait.or_else(|| e.is_for_the_day().then_some(AN_HOUR));
                     self.ends(Some(UsedUp::Other { of, wait }));
                 }
             }
@@ -195,6 +201,10 @@ mod tests {
             assert_eq!(groq.of(), "Groq");
             assert_eq!(asked(Err(ModelError::network("nobody is there"))), None);
         }
+        let today = ModelError::status(429, Some(f64::INFINITY), "a day");
+        let today = today.means(Trouble::NoMore { of: "Groq", wait: None });
+        let wait = Some(AN_HOUR);
+        assert_eq!(asked(Err(today)), Some(Some(UsedUp::Other { of: "Groq", wait })));
         assert_eq!(asked(Ok("press tab\n")), Some(None));
     }
 }

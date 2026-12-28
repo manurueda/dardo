@@ -508,6 +508,30 @@ async fn a_limit_for_each_minute_is_nothing_to_tell_them_of() {
     assert!(world.orders().len() > 40, "{}", world.orders().len());
 }
 
+/// Google says of a free key that it is used up for the day, and not when the next one begins.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_is_used_up_for_the_day_goes_on_once_there_is_more() {
+    let no_more = |_| {
+        let said = ModelError::status(429, Some(f64::INFINITY), "used up for the day");
+        Reply::from(said.means(Trouble::NoMore {
+            of: "Google",
+            wait: None,
+        }))
+    };
+    let model = ScriptedModel::new((0..8).map(no_more).chain((0..60).map(|_| "done \"It is new\"".into())));
+    let world = World::new(json!({"capabilities": ["repeats"]}), model.clone());
+    on_the_plan(&world, &model);
+    world.services.record.keep(true);
+    wish(&world, "every 600 do \"Reload the page\"").unwrap();
+    pass(7 * 3600).await;
+    let tried = world.orders().len();
+    assert!((6..=8).contains(&tried), "once an hour: {tried}");
+    assert_eq!(found(&world), ["Google gives you no more for now."]);
+    pass(3 * 3600).await;
+    assert!(world.orders().len() > tried + 6, "there is more now");
+    assert_eq!(told(&world).as_array().unwrap().len(), 1, "it goes on");
+}
+
 /// It does not say when: the same as with their plan of Claude.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_somebody_else_refuses_without_an_end_ends_as_all_that_fails() {
