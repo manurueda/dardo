@@ -215,9 +215,9 @@ impl Worker {
             return;
         }
         if self.mode.get() == Mode::Background {
-            if self.goes_behind().await {
-                self.screen.comes(COMES_WITHIN).await;
-            }
+            self.goes_behind().await;
+            // Also when they had been led there before this line ended: the first picture can still be on its way.
+            self.screen.comes(COMES_WITHIN).await;
             return;
         }
         if let Some(display) = self.screen.elsewhere(uses_it).await {
@@ -227,20 +227,19 @@ impl Worker {
     }
 
     /// In Background nothing comes to the front, and no picture of a display shows what the user's windows cover. So
-    /// the pictures go to the app that the last line went to, and are of that one alone. Whether they went.
-    pub async fn goes_behind(&self) -> bool {
+    /// the pictures go to the app that the last line went to, and are of that one alone.
+    pub async fn goes_behind(&self) {
         let app = self.hands.work().app();
         let app = app.filter(|_| self.only_app.is_none() && self.mode.get() == Mode::Background);
-        let Some(app) = app else { return false };
+        let Some(app) = app else { return };
         let Some(shows) = self.screen.leads_to(app).await else {
-            return false;
+            return;
         };
         self.tell(match shows {
             Shows::Display(display) => Told::LooksAt(display),
             _ => Told::LooksInto(app.pid),
         });
         self.screen.shows.replace(shows);
-        true
     }
 
     /// A window can come up a moment after the line that opens it.

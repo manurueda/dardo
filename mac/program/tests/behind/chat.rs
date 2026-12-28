@@ -6,7 +6,8 @@ use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::Duration;
+use std::thread;
+use std::time::{Duration, Instant};
 
 use block2::RcBlock;
 use dardo_system::testing::later;
@@ -30,22 +31,41 @@ pub const GRACE: &str = "Hi Grace";
 pub const KNOB: f64 = 40.0;
 const FAR: f64 = 100.0;
 const SAID: &str = "said.txt";
+const ASKS: &str = "asks-for-the-front";
+const LIVES: Duration = Duration::from_secs(300);
+const REGISTER: &str = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework\
+                        /Support/lsregister";
 
 /// Whether this program was opened as that app.
 pub fn is_it() -> bool {
     std::env::current_exe().is_ok_and(|exe| exe.file_name().is_some_and(|name| name == NAME))
 }
 
+fn app(home: &Path) -> PathBuf {
+    home.join("Applications").join(format!("{NAME}.app"))
+}
+
 /// The process that it runs as, in the apps of that home.
 pub fn pid(home: &Path) -> Option<u32> {
     let said = fs::read_to_string(home.join("Applications").join(SAID)).ok()?;
-    said.lines().next()?.strip_prefix("  runs as ")?.parse().ok()
+    said.lines()
+        .rev()
+        .find_map(|line| line.strip_prefix("  runs as "))?
+        .parse()
+        .ok()
 }
 
-/// Whoever opened it, it ends now. The panel to save keeps there where it was last.
-pub fn kill(pid: u32) {
-    let _ = Command::new("/bin/kill").args(["-9", &pid.to_string()]).output();
-    let _ = Command::new("/usr/bin/defaults").args(["delete", ID]).output();
+/// What macOS noted down of it goes, too: that there is such an app, and where its panel to save was.
+pub fn forget(home: &Path) {
+    run("/usr/bin/defaults", &["delete", ID]);
+    run(REGISTER, &["-u", &app(home).to_string_lossy()]);
+}
+
+fn run(tool: &str, with: &[&str]) -> bool {
+    Command::new(tool)
+        .args(with)
+        .output()
+        .is_ok_and(|done| done.status.success())
 }
 
 /// It in the folder of apps of that home, for as long as the test lasts.
@@ -53,15 +73,11 @@ pub struct Chat(PathBuf);
 
 impl Chat {
     pub fn install(home: &Path) -> Chat {
-        let apps = home.join("Applications");
-        let contents = apps.join(format!("{NAME}.app/Contents"));
+        let chat = Chat(home.into());
+        let app = app(home);
+        let contents = app.join("Contents");
         fs::create_dir_all(contents.join("MacOS")).unwrap();
-        let itself = std::env::current_exe().unwrap();
-        let program = contents.join("MacOS").join(NAME);
-        // macOS looks through a copy before it runs for the first time, and that takes a while.
-        fs::hard_link(&itself, &program)
-            .or_else(|_| fs::copy(&itself, &program).map(drop))
-            .unwrap();
+        fs::copy(std::env::current_exe().unwrap(), contents.join("MacOS").join(NAME)).unwrap();
         let of = |key: &str, value: &str| format!("<key>{key}</key><string>{value}</string>");
         let info = [
             ("CFBundleExecutable", NAME),
@@ -76,7 +92,47 @@ impl Chat {
              <key>NSHighResolutionCapable</key><true/></dict></plist>"
         );
         fs::write(contents.join("Info.plist"), info).unwrap();
-        Chat(home.into())
+        // macOS opens none that nobody signed, and asks about one that comes from the internet.
+        let app = app.to_str().unwrap();
+        assert!(run("/usr/bin/codesign", &["-f", "-s", "-", app]));
+        assert!(
+            run("/usr/bin/codesign", &["--verify", "--deep", "--strict", app]),
+            "it is signed"
+        );
+        assert!(
+            !run("/usr/bin/xattr", &["-p", "com.apple.quarantine", app]),
+            "it is from here"
+        );
+        assert!(run(REGISTER, &["-f", app]));
+        chat
+    }
+
+    /// macOS looks through an app before it runs for the first time, and takes the front for that. Those that people use
+    /// have done so long ago. `None`: it does not open.
+    pub fn opens_and_ends(&self, within: Duration) -> Option<()> {
+        let start = Instant::now();
+        assert!(run("/usr/bin/open", &["-g", "-a", app(&self.0).to_str().unwrap()]));
+        while self.events().is_empty() {
+            thread::sleep(Duration::from_millis(50));
+            (start.elapsed() < within).then_some(())?;
+        }
+        self.ends();
+        fs::remove_file(self.0.join("Applications").join(SAID)).ok()
+    }
+
+    /// The next time it asks for the front when it opens, as many apps do.
+    pub fn asks_for_the_front(&self) {
+        self.ends();
+        fs::write(self.0.join("Applications").join(ASKS), "").unwrap();
+    }
+
+    /// As a crash would end it. macOS says a moment later that it does not run any more.
+    fn ends(&self) {
+        let Some(pid) = pid(&self.0) else { return };
+        run("/bin/kill", &["-9", &pid.to_string()]);
+        while run("/bin/kill", &["-0", &pid.to_string()]) {
+            thread::sleep(Duration::from_millis(20));
+        }
     }
 
     /// Everything that it wrote down, also what is no more than on the way.
@@ -100,9 +156,8 @@ impl Chat {
 
 impl Drop for Chat {
     fn drop(&mut self) {
-        if let Some(pid) = pid(&self.0) {
-            kill(pid);
-        }
+        self.ends();
+        forget(&self.0);
     }
 }
 
@@ -383,13 +438,28 @@ pub fn show() {
     let app = NSApplication::sharedApplication(main);
     app.setActivationPolicy(NSApplicationActivationPolicy::Regular);
     Acts::write(&format!("  runs as {}", std::process::id()));
+    // Its lamp goes on where it was when it opens again.
+    let events = fs::read_to_string(Acts::folder().join(SAID)).unwrap_or_default();
+    let events = events.lines().filter(|line| line.starts_with("+ ")).count();
+    let inside = Inside {
+        events: Cell::new(events),
+        ..Inside::default()
+    };
     // SAFETY: `init` of an NSObject.
-    let acts: Retained<Acts> = unsafe { msg_send![super(Acts::alloc(main).set_ivars(Inside::default())), init] };
+    let acts: Retained<Acts> = unsafe { msg_send![super(Acts::alloc(main).set_ivars(inside)), init] };
     menus(&app, &acts, main);
     acts.window("Theo", 80.0);
     acts.happens("open");
+    if Acts::folder().join(ASKS).exists() {
+        #[expect(deprecated, reason = "it is what most apps still call")]
+        later(main, Duration::from_millis(100), move || {
+            app.activateIgnoringOtherApps(true)
+        });
+    }
+    // macOS opened it, so it would stay if the test ended without it.
+    later(main, LIVES, || std::process::exit(0));
     reads_on(main, acts);
-    app.run();
+    NSApplication::sharedApplication(main).run();
 }
 
 fn reads_on(main: MainThreadMarker, acts: Retained<Acts>) {

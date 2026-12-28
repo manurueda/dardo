@@ -3,7 +3,7 @@
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 use std::{fs, process, thread};
 
@@ -31,6 +31,7 @@ use tokio::time::{sleep, timeout};
 use crate::brains::Brains;
 use crate::chat::{self, Chat};
 use crate::diary::Diary;
+use crate::guard::{PutsBack, ends_with_us};
 use crate::mac::{self, Mac};
 use crate::model::{Act, Colour, Marks, Saw, Sees, Task};
 use crate::page::{self, Page};
@@ -45,20 +46,15 @@ const SETTLES: Duration = Duration::from_millis(700);
 /// Pictures of what went wrong go into the folder that this names: only those of our own apps.
 const PICTURES: &str = "DARDO_PICTURES";
 
-/// The programs to end when the user comes back.
-static OPEN: Mutex<Vec<u32>> = Mutex::new(vec![]);
-
-fn ends_with_us(pid: u32) {
-    OPEN.lock().unwrap().push(pid);
-}
-
 pub fn try_all() {
     let main = MainThreadMarker::new().unwrap();
     let theirs = std::env::home_dir().unwrap();
     let place = home(&[("DARDO_VLLM_BASE_URL", "http://127.0.0.1:1/v1"), ("DARDO_STT", "off")]);
-    let chat = Chat::install(place.0.path());
+    // macOS knows a folder by its real name.
+    let folder = place.0.path().canonicalize().unwrap();
+    let chat = Chat::install(&folder);
     // SAFETY: this program has no other thread yet. Dardo looks for apps in the folder of this home, too.
-    unsafe { std::env::set_var("HOME", place.0.path()) };
+    unsafe { std::env::set_var("HOME", &folder) };
     // AppKit says nothing of the windows to a program that is no app.
     NSApplication::sharedApplication(main);
     let own = OwnWindows::default();
@@ -118,6 +114,8 @@ struct Thing {
     /// What the app says when it is done.
     wants: String,
     at: At,
+    /// The app opens anew for it, and asks for the front as many do.
+    asks_for_the_front: bool,
 }
 
 /// A click into the field and all of its text. `last`: into the one on the right.
@@ -167,6 +165,7 @@ fn things(pages: &[Page], panel: &Rc<Cell<bool>>) -> Vec<Thing> {
         acts,
         wants: wants.into(),
         at: At::Chat,
+        asks_for_the_front: false,
     };
     let mut things = vec![
         chat("opens an app", "I want to see what Theo wrote", vec![], "open"),
@@ -225,8 +224,20 @@ fn things(pages: &[Page], panel: &Rc<Cell<bool>>) -> Vec<Thing> {
             acts: vec![writes(page::TRIP, "", false), Box::new(presses)],
             wants: format!("ordered {}", page::TRIP),
             at: At::Page(n),
+            asks_for_the_front: false,
         });
     }
+    // It takes the front from the user if macOS lets it, so it is the last.
+    let opens = chat(
+        "opens an app that asks for the front",
+        "I want to see Theo once more",
+        vec![],
+        "open",
+    );
+    things.push(Thing {
+        asks_for_the_front: true,
+        ..opens
+    });
     things
 }
 
@@ -308,6 +319,10 @@ impl World {
     }
 
     async fn tries(&mut self, thing: Thing) -> Came {
+        if thing.asks_for_the_front {
+            self.chat.asks_for_the_front();
+            sleep(SETTLES).await;
+        }
         let before = self.events(&thing.at).len();
         let noted = (
             self.chat.log().len(),
@@ -355,34 +370,14 @@ impl World {
     }
 }
 
-/// The user is somebody else than the test: as soon as they touch anything all of it goes away.
-fn stops_when_somebody_comes(desk: Arc<dyn Desk>, home: PathBuf) {
-    let before = (desk.pointer(), desk.touches());
-    thread::spawn(move || {
-        while before == (desk.pointer(), desk.touches()) {
-            thread::sleep(Duration::from_millis(40));
-        }
-        let moved = if before.0 == desk.pointer() {
-            "a key or a button went down"
-        } else {
-            "the pointer moved"
-        };
-        let open = OPEN.lock().unwrap().clone();
-        for pid in open.into_iter().chain(chat::pid(&home)) {
-            chat::kill(pid);
-        }
-        println!("stopped: {moved}, so somebody is there, or Dardo did it");
-        let _ = fs::remove_dir_all(&home);
-        process::exit(3);
-    });
-}
-
 async fn try_them(hands: Hands, own: OwnWindows, (home, env): (TempDir, Env), theirs: &Path, chat: Chat) -> bool {
     let desk: Arc<dyn Desk> = Arc::new(dardo_system::Mac);
-    let in_front = desk.front();
+    let pictures = std::env::var_os(PICTURES).map(PathBuf::from);
+    let folder = home.path().canonicalize().unwrap();
+    let switched_on = folder.join("switched-on.json");
+    let _puts_back = PutsBack::begin(desk.clone(), folder.clone(), switched_on.clone(), pictures.clone());
     let before = (desk.pointer(), desk.touches());
-    stops_when_somebody_comes(desk.clone(), home.path().into());
-    let mac = Mac::new(hands, own, home.path().join("switched-on.json"));
+    let mac = Mac::new(hands, own, switched_on);
     for permission in [Permission::Accessibility, Permission::Screen] {
         assert_eq!(
             mac.access(permission),
@@ -391,7 +386,7 @@ async fn try_them(hands: Hands, own: OwnWindows, (home, env): (TempDir, Env), th
         );
     }
     let pages = [("Ada's trips", 60, true), ("Nora's plans", 320, false)];
-    let pages = pages.map(|(title, place, always)| Page::open(title, place, always, theirs));
+    let pages = pages.map(|(title, place, always)| Page::open(title, place, always, theirs, &folder));
     let pages: Vec<Page> = pages.into_iter().flatten().collect();
     for page in &pages {
         ends_with_us(page.pid());
@@ -401,6 +396,7 @@ async fn try_them(hands: Hands, own: OwnWindows, (home, env): (TempDir, Env), th
             sleep(Duration::from_millis(50)).await;
         }
     }
+    chat.opens_and_ends(PATIENCE).expect("the chat opens");
     let theirs = Theirs::open();
     ends_with_us(theirs.pid() as u32);
     // It is asked again and again: an app that starts in the background may not come to the front by itself.
@@ -469,7 +465,6 @@ async fn try_them(hands: Hands, own: OwnWindows, (home, env): (TempDir, Env), th
     assert!(lost.is_empty(), "before anything was asked: {lost:?}");
     println!("{:<48} {:<5} {:<5} {:<8}", "", "done", "seen", "theirs");
     let panel = Rc::<Cell<bool>>::default();
-    let pictures = std::env::var_os(PICTURES).map(PathBuf::from);
     let mut is_well = true;
     for (n, thing) in things(&world.pages, &panel).into_iter().enumerate() {
         let came = world.tries(thing).await;
@@ -490,9 +485,5 @@ async fn try_them(hands: Hands, own: OwnWindows, (home, env): (TempDir, Env), th
         if panel.get() { "yes" } else { "NO" }
     );
     println!("the file: {:?}", world.chat.saved());
-    drop(world);
-    if let Some(front) = in_front {
-        desk.elements(front.pid).set("AXFrontmost", Attribute::Flag(true));
-    }
     is_well
 }

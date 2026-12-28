@@ -63,6 +63,16 @@ things are and which rules the code keeps.
   DARDO_MAC=1 cargo test -p dardo-hands --test behind
   ```
 
+  One works behind a window of its own that covers the screen and has the keys: in
+  an app that it makes for that, and in a Chrome with a profile of its own. It says
+  of each thing whether it was done, whether Dardo saw it, and whether the front,
+  the pointer and the keys stayed. It takes a minute, and closes everything as soon
+  as somebody touches the Mac:
+
+  ```sh
+  DARDO_MAC=1 cargo test -p dardo-mac --test behind
+  ```
+
   One shows a dialog for some seconds, and measures how soon the app knows of it.
   Nobody may touch the Mac meanwhile:
 

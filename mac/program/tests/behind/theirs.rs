@@ -1,7 +1,8 @@
 //! The window that the user works in meanwhile. It covers the screen, has the keys, and says all that comes to it.
 
 use std::io::{BufRead, BufReader, Write};
-use std::process::{Command, Stdio};
+use std::os::unix::process::parent_id;
+use std::process::{Command, Stdio, exit};
 use std::ptr::NonNull;
 use std::sync::mpsc::{Receiver, channel};
 use std::thread;
@@ -115,6 +116,10 @@ pub fn show() {
 /// Says when it gets or loses the front and the keys.
 fn follows(main: MainThreadMarker, window: Retained<NSWindow>, before: Option<bool>) {
     later(main, Duration::from_millis(20), move || {
+        // It would stay over everything of theirs.
+        if parent_id() == 1 {
+            exit(0);
+        }
         let app = NSApplication::sharedApplication(main);
         let now = app.isActive() && window.isKeyWindow();
         match before {

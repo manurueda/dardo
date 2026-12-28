@@ -129,6 +129,29 @@ async fn a_window_that_comes_to_lie_over_it_later_hides_nothing() {
     assert_eq!(told!(world, Told::LooksInto(app) => app), CHAT, "without another line");
 }
 
+/// The pictures can be led there between two lines too, and the next one finds them on their way. If it ended before the
+/// first came, the model would go on with the window of the user.
+#[tokio::test(flavor = "local")]
+async fn a_line_ends_after_the_first_picture_of_there_whoever_led_them() {
+    let (mut world, _) = World::with_a_chat(|_| {}).await;
+    world.desk.close_window(1);
+    world.line("c_1", "click 20 15");
+    assert!(world.result().await.ok);
+    world.covers();
+    told!(world, Told::LooksInto(_) => ());
+    world.line("c_2", "press cmd+a");
+    sleep(Duration::from_millis(400)).await;
+    world.shows_the_chat();
+    assert_eq!(
+        world.pictured().await.1.as_deref(),
+        Some("Chat"),
+        "before the line ends"
+    );
+    assert!(world.result().await.ok);
+    world.line("c_3", "press cmd+c");
+    assert!(world.result().await.ok, "that one waits for none");
+}
+
 /// The next thing that they ask is about what they have in front of them.
 #[tokio::test(flavor = "local")]
 async fn the_pictures_come_back_once_it_is_through() {

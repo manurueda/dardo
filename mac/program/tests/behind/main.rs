@@ -17,6 +17,8 @@ fn main() {}
 #[cfg(target_os = "macos")]
 mod chat;
 #[cfg(target_os = "macos")]
+mod guard;
+#[cfg(target_os = "macos")]
 mod model;
 #[cfg(target_os = "macos")]
 mod page;
