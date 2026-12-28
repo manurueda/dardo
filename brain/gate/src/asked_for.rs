@@ -626,6 +626,10 @@ impl AskedFor {
         does.map_or(!these.is_empty(), |does| !does.is_disjoint(these))
     }
 
+    pub(crate) fn is_direct(&self) -> bool {
+        self.is_direct
+    }
+
     /// All that they said not to do, or not yet.
     pub(crate) fn refused(&self) -> Effects {
         self.wants.all_refused()

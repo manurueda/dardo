@@ -4459,6 +4459,27 @@ async fn a_line_that_changes_who_thinks_waits_for_a_yes() {
     assert_eq!(becomes(&quiet_desk(), words, &lines).await, ["runs", "runs"]);
 }
 
+/// They speak of the settings of Dardo, and the field of their terminal has such a name: iTerm calls it "shell".
+#[tokio::test]
+async fn the_name_of_a_terminal_is_no_yes_to_who_thinks() {
+    let terminal = Arc::new(Element {
+        app: "com.googlecode.iterm2".into(),
+        ..element("AXTextArea", "shell")
+    });
+    for words in [
+        "in Dardo's settings turn on the shell, and look up the weather",
+        "change the shell in Dardo's settings",
+        "en Dardo activa la shell",
+    ] {
+        let lines = [
+            ("type \"dardo use grok\"", Some(&terminal)),
+            ("press return", Some(&terminal)),
+        ];
+        let became = becomes(&quiet_desk(), AskedFor::in_words(words), &lines).await;
+        assert_eq!(became.last(), Some(&"asked"), "{words}");
+    }
+}
+
 /// They dictate it to Claude Code, which runs in a terminal, and it is no command there.
 #[tokio::test]
 async fn what_is_told_to_an_agent_about_dardo_chooses_nobody() {

@@ -18,7 +18,7 @@ use crate::asked_for::{AskedFor, MAY_BE_A_NO, Objection};
 use crate::draft::may_send;
 use crate::early::{self, Early, Ran, Seen, Way, Why};
 use crate::effect::{Effect, Effects};
-use crate::fields::{are_quiet, is_password, is_search, is_terminal};
+use crate::fields::{are_quiet, is_password, is_search, is_terminal, takes_text};
 use crate::harmless::is_harmless;
 use crate::keyboard::Keyboard;
 use crate::keys::{Held, MODIFIER_KEYS, reported_name};
@@ -707,8 +707,10 @@ impl Gate {
             if can_send && !self.is_theirs_alone(on) && self.looks_twice(&asked, does) {
                 return (self.for_a_second_look(verdict), false);
             }
+            // iTerm calls its field "shell". What a field is called says nothing of what is written there.
+            let names_it = |on: &Element| asked.is_direct() || on.is_own() || !takes_text(on);
             let is_asked_for = |does: &Effects| match does.contains(&Effect::Itself) {
-                true => on.is_some_and(|on| asked.changes(on)),
+                true => on.is_some_and(|on| names_it(on) && asked.changes(on)),
                 false => asked.covers(does, cmd.presses_return()),
             };
             if !is_blind && does.is_some_and(is_asked_for) {
