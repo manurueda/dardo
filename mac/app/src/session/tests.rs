@@ -1199,7 +1199,7 @@ async fn the_brain_hears_whether_the_card_shows_all_of_a_question() {
     let mut world = World::new(|_| {});
     let short = "Send “How is it going?” to Ada in Chat every 10 min without asking, until you stop it?";
     for (question, fits) in [
-        (short.to_owned(), true),
+        (short.to_owned(), cfg!(target_os = "macos")),
         (short.replace("How", &"How ".repeat(30)), false),
     ] {
         world.says(ev::AX_QUERY, json!({"query_id": "ax_1", "fits": question}));

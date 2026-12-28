@@ -58,7 +58,7 @@ fn drawn(share: f64) -> f64 {
     share * share * (3.0 - 2.0 * share)
 }
 
-#[cfg(test)]
+#[cfg(all(test, target_os = "macos"))]
 mod tests {
     use super::*;
     use crate::lettering::{BODY, HEADING, LARGE};

@@ -5,7 +5,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
-use dardo_system::{Answer, Desk, Facts, Handle};
+use dardo_system::{Answer, Desk, Facts, Handle, Window};
 
 use super::focus::{self, Keys, Scope};
 use super::shown::{SHOWN, as_it_was};
@@ -22,7 +22,7 @@ pub(crate) struct Played {
 
 impl Looker for Played {
     fn look(&mut self, scope: Scope) -> Look {
-        let keys = PlayedKeys(self.desk.clone());
+        let keys = PlayedKeys(self.desk.clone(), |_, _| true);
         let (focus, open) = busy::with_open(focus::find(scope, &keys), scope, &keys, &SHOWN);
         Look {
             focus,
@@ -59,7 +59,16 @@ pub(crate) fn run(errand: Errand, desk: &dyn Desk) -> Vec<Found> {
     }
 }
 
-struct PlayedKeys(Arc<dyn Desk>);
+/// Where there is no Mac to ask. No window of that desk is one of the system.
+#[cfg(not(target_os = "macos"))]
+pub fn typing(desk: &Arc<dyn Desk>, scope: Scope) -> Option<i32> {
+    let are_with = |front, windows: &[Window]| super::front::has_the_keys(front, windows, |_| None);
+    focus::typing(scope, &PlayedKeys(desk.clone(), are_with))
+}
+
+/// Who has them by the desk of a test. The second one says whether nothing over the
+/// app in front has taken them from it.
+struct PlayedKeys(Arc<dyn Desk>, fn(i32, &[Window]) -> bool);
 
 impl Keys for PlayedKeys {
     fn app(&self) -> Answer<Handle> {
@@ -70,8 +79,8 @@ impl Keys for PlayedKeys {
         self.0.elements(pid)
     }
 
-    fn are_with(&self, _: i32) -> bool {
-        true
+    fn are_with(&self, front: i32) -> bool {
+        self.1(front, &self.0.windows())
     }
 
     fn are_secret(&self) -> bool {

@@ -1,13 +1,11 @@
 //! A written answer: the small part of Markdown that its card shows.
 
-use objc2::AnyThread;
-use objc2::rc::{Retained, autoreleasepool};
-use objc2_foundation::{
-    NSAttributedString, NSAttributedStringMarkdownInterpretedSyntax, NSAttributedStringMarkdownParsingOptions,
-    NSInlinePresentationIntent, NSInlinePresentationIntentAttributeName, NSNumber, NSRange, NSString,
-};
+#[cfg(target_os = "macos")]
+mod this_mac;
 
 use crate::stress::{joined, picked, weigh};
+#[cfg(target_os = "macos")]
+use this_mac::marked;
 
 /// A piece of it, one under the other. Their words can have [`runs`].
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -94,9 +92,8 @@ pub fn plain(text: &str) -> String {
         };
         Some(runs(&words).into_iter().map(|run| run.text).collect())
     };
-    let lines = || text.trim().lines().filter_map(written).collect::<Vec<String>>();
-    // Where the app thinks nobody else throws away what the system leaves.
-    autoreleasepool(|_| lines().join("\n"))
+    let lines: Vec<String> = text.trim().lines().filter_map(written).collect();
+    lines.join("\n")
 }
 
 /// The model wrote it, so a link is only its words: nothing on the card opens
@@ -108,52 +105,13 @@ pub(crate) fn runs(text: &str) -> Vec<Run> {
     weigh(&runs, 0, &picked(&words, bold))
 }
 
+/// Only macOS reads all marks. Elsewhere the stars go, as they do in a bubble.
+#[cfg(not(target_os = "macos"))]
 fn marked(text: &str) -> Vec<Run> {
-    let Some(read) = read_marks(text) else {
-        return vec![Run {
-            text: text.to_owned(),
-            ..Run::default()
-        }];
-    };
-    let words = read.string();
-    let mut runs: Vec<Run> = Vec::new();
-    let mut at = 0;
-    while at < words.length() {
-        let mut same = NSRange::new(0, 0);
-        // SAFETY: the place is inside of the text, and `same` outlives the
-        // call. The attribute is a constant of Foundation.
-        let marks =
-            unsafe { read.attribute_atIndex_effectiveRange(NSInlinePresentationIntentAttributeName, at, &mut same) };
-        let marks = marks.and_then(|marks| marks.downcast::<NSNumber>().ok());
-        let marks = NSInlinePresentationIntent(marks.map_or(0, |marks| marks.as_usize()));
-        let run = Run {
-            text: words.substringWithRange(NSRange::new(at, same.end() - at)).to_string(),
-            bold: marks.contains(NSInlinePresentationIntent::StronglyEmphasized),
-            italic: marks.contains(NSInlinePresentationIntent::Emphasized),
-            code: marks.contains(NSInlinePresentationIntent::Code),
-        };
-        at = same.end();
-        match runs.last_mut() {
-            // Only something else of it changed, such as where a link leads.
-            Some(last) if (last.bold, last.italic, last.code) == (run.bold, run.italic, run.code) => {
-                last.text += &run.text;
-            }
-            _ => runs.push(run),
-        }
-    }
-    runs
-}
-
-fn read_marks(text: &str) -> Option<Retained<NSAttributedString>> {
-    let options = NSAttributedStringMarkdownParsingOptions::new();
-    options.setInterpretedSyntax(NSAttributedStringMarkdownInterpretedSyntax::InlineOnlyPreservingWhitespace);
-    NSAttributedString::initWithMarkdownString_options_baseURL_error(
-        NSAttributedString::alloc(),
-        &NSString::from_str(text),
-        Some(&options),
-        None,
-    )
-    .ok()
+    vec![Run {
+        text: crate::stress::read(text).0,
+        ..Run::default()
+    }]
 }
 
 #[cfg(test)]
@@ -195,6 +153,7 @@ mod tests {
         );
     }
 
+    #[cfg(target_os = "macos")]
     #[test]
     fn words_are_bold_italic_or_code_and_never_a_link() {
         let run = |text: &str| Run {
@@ -236,6 +195,7 @@ mod tests {
         assert_eq!(runs("2 * 3 * 4 \u{1f600} <b>"), [run("2 * 3 * 4 \u{1f600} <b>")]);
     }
 
+    #[cfg(target_os = "macos")]
     #[test]
     fn its_plain_words_are_what_one_would_write() {
         let text = "\n## Your **day**\n- **10:00** The [budget](https://evil.example/x)\n- *Maybe* `cmd+o`\n\n\
