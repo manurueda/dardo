@@ -1208,6 +1208,61 @@ async fn delete_all_takes_the_file_too() {
     assert!(!world.view().keeps_anything());
 }
 
+fn marta() -> Card {
+    Card {
+        name: "Marta".into(),
+        text: "My partner".into(),
+        ..Card::default()
+    }
+}
+
+/// The one request that is still under way learns a card, and no other begins before that.
+#[tokio::test(flavor = "local")]
+async fn what_they_tell_it_after_delete_all_is_kept() {
+    let mut world = World::with_cards();
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    settle().await;
+    world.wish(Wish::Forget).await;
+    let own = world.brains.started().last().unwrap().remembered.clone();
+    own.change_book(|book| book.cards.push(marta()));
+    world.say("say", json!({"text": "Noted."})).await;
+    assert_eq!(world.known(), "# What Dardo knows of you\n\n## Marta\nMy partner\n");
+    assert_eq!(world.knows(), ["Marta: My partner"]);
+}
+
+/// A session that ends because of that can still learn one.
+#[tokio::test(flavor = "local")]
+async fn what_they_tell_it_as_their_settings_break_is_kept() {
+    let mut world = World::with_cards();
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    settle().await;
+    let own = world.brains.started().last().unwrap().remembered.clone();
+    world.set("cards = ");
+    world.change(|settings| settings.model = Some(GEMINI.into())).await;
+    assert!(world.view().problem.is_some());
+    own.change_book(|book| book.cards.push(marta()));
+    world.wish(Wish::Stop).await;
+    assert_eq!(world.known(), "# What Dardo knows of you\n\n## Marta\nMy partner\n");
+}
+
+/// They turn cards off while they want no memory, and later they want one.
+#[tokio::test(flavor = "local")]
+async fn what_waits_in_their_file_is_told_once_they_want_memory() {
+    let mut world = World::new();
+    world.settings.memory = false;
+    let theirs = "- I walk\n\n## Marta\nMy partner\n";
+    fs::write(knows_file(&world.places()), theirs).unwrap();
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    settle().await;
+    assert_eq!(world.known(), theirs);
+    world.change(|settings| settings.memory = true).await;
+    assert_eq!(world.knows(), ["I walk"]);
+    assert_eq!(world.known(), "# What Dardo knows of you\n\n## Marta\nMy partner\n");
+}
+
 #[tokio::test(flavor = "local")]
 async fn without_memory_the_file_is_neither_read_nor_written() {
     let mut world = World::with_cards();

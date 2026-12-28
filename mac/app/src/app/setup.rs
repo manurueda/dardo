@@ -43,6 +43,8 @@ impl App {
             open.heed(&settings);
         }
         if settings.memory != before.memory {
+            // They may have turned cards off while they wanted no memory.
+            self.take_back_what_it_knows();
             self.tell_memory();
         }
         if settings.record != before.record {
@@ -138,9 +140,9 @@ impl App {
     /// Whoever keeps cards no longer has the sentences where they always were. The cards wait in their file, and so does
     /// what a brain with cards is not given: a secret, or the number of an identity document.
     pub(super) fn take_back_what_it_knows(&mut self) {
-        let has_cards = self.thinker.as_ref().is_some_and(|thinker| thinker.config.cards);
+        let wants_none = self.thinker.as_ref().is_some_and(|thinker| !thinker.config.cards);
         let path = knows_file(&self.ports.places);
-        if has_cards || !self.view.settings.memory || !path.exists() {
+        if !wants_none || !self.view.settings.memory || !path.exists() {
             return;
         }
         let mut knows = Knows::new(path);
@@ -262,9 +264,17 @@ impl App {
         let Some(all) = all.filter(|_| self.view.settings.memory) else {
             return;
         };
+        // They may have had all of it deleted while it learned this.
+        if self.knows.is_none() {
+            self.look_in_their_file();
+        }
         let (given, texts) = (self.mind.given(), self.shown());
-        let Some(knows) = &mut self.knows else {
-            return self.keep_sentences(all.sentences);
+        let mut unopened = Knows::new(knows_file(&self.ports.places));
+        let knows = match &mut self.knows {
+            Some(knows) => knows,
+            // A card has no other place, also when their settings broke at that moment, or want none any more.
+            None if all.cards != given.cards => &mut unopened,
+            None => return self.keep_sentences(all.sentences),
         };
         if all == given {
             return;

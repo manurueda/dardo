@@ -440,8 +440,8 @@ impl App {
 
     /// Makes what there is what the user wants.
     async fn settle(&mut self) {
-        // Whoever has a session looks when they want something.
-        if self.open.is_none() {
+        // Whoever has a session looks when they want something, and what they typed waits for this.
+        if self.open.is_none() || self.wants.request.is_some() {
             self.look_in_their_file();
         }
         self.follow_a_clean_slate();
