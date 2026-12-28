@@ -210,6 +210,36 @@ async fn the_microphone_is_lives_while_it_is_on() {
     nothing_is_left(2).await;
 }
 
+/// They talk already, and all of that comes at once. Without its beginning "do not send it" is an
+/// order to send it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_comes_right_behind_the_start_is_for_live_too() {
+    let config = Config {
+        live_provider: "claude-code:m".into(),
+        ..Config::default()
+    };
+    let world = World::with(json!({}), ScriptedModel::new([""; 0]), config);
+    let hears = |samples: usize| {
+        let sound = media::encode(MediaKind::AudioIn, 1.0, 1, &vec![0; 2 * samples]);
+        world.session.take(&sound);
+    };
+    let tells = |kind: &str| {
+        world
+            .session
+            .read(&json!({"type": kind, "ts": 1.0, "data": {}}).to_string())
+    };
+    tells("live.start");
+    hears(100);
+    // They mute it, and unmute it.
+    tells("live.stop");
+    tells("live.start");
+    hears(200);
+    hears(300);
+    sleep(Duration::from_millis(1)).await;
+    hears(400);
+    assert_eq!(*world.services.call.heard.borrow(), [200, 300, 400]);
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_the_user_says_is_a_task_a_stop_or_nothing() {
     let world = busy(json!({}));

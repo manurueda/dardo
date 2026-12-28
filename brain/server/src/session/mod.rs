@@ -44,7 +44,7 @@ mod wire;
 mod working;
 mod workplace;
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::convert::Infallible;
 use std::future::pending;
 use std::rc::Rc;
@@ -52,6 +52,7 @@ use std::rc::Rc;
 use dardo_data::{By, End};
 use dardo_kernel::connection::Message;
 use dardo_kernel::egress::hears_here;
+use dardo_kernel::speech::Samples;
 use dardo_kernel::{Config, SessionClock};
 use dardo_language::ENGLISH;
 use dardo_live::voiced;
@@ -108,9 +109,14 @@ pub struct Session {
     /// Since when nothing goes on from a line behind their windows.
     rests: Cell<Option<f64>>,
     wishes: UnboundedSender<Wish>,
+    /// The last start of Live still waits its turn.
+    early: RefCell<Option<Early>>,
     /// Of other programs.
     jobs: Jobs,
 }
+
+/// What the microphone has heard since the app turned Live on, until Live begins.
+type Early = Rc<RefCell<Vec<Samples>>>;
 
 /// Something to do for the user. A stop has to end before the next one
 /// begins, so they wait for each other.
@@ -124,7 +130,7 @@ pub enum Wish {
     GoOn,
     Rerun(TaskId),
     Close(TaskId, Ending),
-    StartLive(LiveStart),
+    StartLive(LiveStart, Early),
     StopLive,
 }
 
@@ -179,6 +185,7 @@ impl Session {
             stopped_theirs: Cell::default(),
             rests: Cell::default(),
             wishes,
+            early: RefCell::default(),
             jobs: Jobs::default(),
         };
         Ok((session, inbox))
@@ -249,8 +256,10 @@ impl Session {
             return Err("invalid PCM16".into());
         }
         let samples = samples.iter().map(|sample| i16::from_le_bytes(*sample)).collect();
-        if !self.live.hear(&samples) {
-            self.talk.hear(&samples);
+        match &*self.early.borrow() {
+            Some(early) => early.borrow_mut().push(samples),
+            None if self.live.hear(&samples) => {}
+            None => self.talk.hear(&samples),
         }
         Ok(())
     }
@@ -295,9 +304,14 @@ impl Session {
             ClientEvent::TaskActivate(task) => self.wish(Wish::Rerun(task.task_id)),
             ClientEvent::TaskDismiss(task) => self.wish(Wish::Close(task.task_id, Ending::Stopped)),
             ClientEvent::TaskFinish(task) => self.wish(Wish::Close(task.task_id, Ending::Done)),
-            ClientEvent::LiveStart(live) => self.wish(Wish::StartLive(live)),
+            ClientEvent::LiveStart(live) => {
+                let early = Early::default();
+                self.early.replace(Some(early.clone()));
+                self.wish(Wish::StartLive(live, early));
+            }
             ClientEvent::LiveStop => {
                 self.talk.forget();
+                self.early.take();
                 self.wish(Wish::StopLive);
             }
         }
@@ -366,9 +380,13 @@ impl Session {
                 }
                 self.place.board.close(task, how);
             }
-            Wish::StartLive(live) => {
+            Wish::StartLive(live, early) => {
                 self.talk.forget();
                 self.live.start(live.provider, live.speak == Some(true));
+                for samples in early.take() {
+                    self.live.hear(&samples);
+                }
+                self.early.borrow_mut().take_if(|last| Rc::ptr_eq(last, &early));
             }
             Wish::StopLive => self.live.stop(),
         }
