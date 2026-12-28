@@ -699,8 +699,7 @@ impl ActingTurn for LiveTurn {
                 return Err(format!("{}{HAS_READ}", ended.how));
             }
             if let Some(words) = told_on_a_card(line).filter(|_| ended.ran()) {
-                // It may ask them something, as what the bubble says.
-                self.asked.told(&words);
+                self.asked.told(remembered::asked_last(&words));
             }
             let mends = remembered::mends(&self.place.config, &self.asked.cause().asked, &ended);
             if let (Some(mends), How::Failed(why)) = (mends, &mut ended.how) {

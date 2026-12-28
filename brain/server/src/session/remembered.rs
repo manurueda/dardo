@@ -172,6 +172,11 @@ fn offered(said: &Theirs) -> Vec<&str> {
     asked.filter(|it| asks(it) && offers_to_keep(it)).collect()
 }
 
+/// What a long answer asks them last, or "…". In the rest of it stands what a page says, and a yes is to none of that.
+pub fn asked_last(answer: &str) -> &str {
+    sentences(answer).filter(|it| asks(it)).last().unwrap_or("…")
+}
+
 /// "Your number is on the page: 600. Shall I remember it?" are two, and so they are with the first one in quotes.
 fn sentences(text: &str) -> impl Iterator<Item = &str> {
     const ENDS: [char; 5] = ['.', '!', '?', '…', '؟'];
