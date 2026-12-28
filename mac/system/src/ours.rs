@@ -8,17 +8,20 @@ use std::time::Duration;
 
 use objc2::MainThreadMarker;
 
-use crate::element::{Answer, Attribute, Element, Handle, Unanswered};
+use crate::element::{Answer, Attribute, Element, Facts, Handle, Unanswered};
 use crate::main_thread::ask_on_main;
 use crate::place::Point;
 
 /// What each window has as its identifier that lies over the screen for the
 /// user: with the companion, a question, an answer.
 pub const OVERLAY_ID: &str = "dardo.overlay";
+/// What an element has that is for the eyes and the ears of the user alone, such as the address of their account.
+/// Whoever reads the screen for them, as VoiceOver does, asks us from outside and still gets it.
+pub const PRIVATE_ID: &str = "dardo.private";
 
 /// An element of this very process. No press goes to it: one through
 /// accessibility counts as the user's. The app says nothing of what lies over the
-/// screen, where their Yes and their Stop are.
+/// screen, where their Yes and their Stop are, nor of what is private.
 pub struct Ours {
     element: Handle,
     /// How long the main thread may be at something else.
@@ -82,7 +85,8 @@ impl Element for Ours {
     fn at(&self, point: Point) -> Option<Handle> {
         let patience = self.patience;
         self.on_main(move |element| {
-            let found = element.at(point).filter(|found| !is_over_the_screen(found))?;
+            let is_told = |found: &Handle| !is_private(found) && !is_over_the_screen(found);
+            let found = element.at(point).filter(is_told)?;
             Some(Arc::new(Ours::new(found, patience)) as Handle)
         })?
     }
@@ -102,9 +106,10 @@ fn found_in(asked: &Handle, value: Attribute, patience: Duration) -> Option<Attr
     let is_app = || asked.text("AXRole").as_deref() == Some("AXApplication");
     let ours = |found: Handle| Arc::new(Ours::new(found, patience)) as Handle;
     Some(match value {
-        Attribute::Element(found) if is_app() && is_over_the_screen(&found) => return None,
+        Attribute::Element(found) if is_private(&found) || is_app() && is_over_the_screen(&found) => return None,
         Attribute::Element(found) => Attribute::Element(ours(found)),
         Attribute::Elements(mut found) => {
+            found.retain(|found| !is_private(found));
             if is_app() {
                 found.retain(|found| !is_over_the_screen(found));
             }
@@ -114,6 +119,12 @@ fn found_in(asked: &Handle, value: Attribute, patience: Duration) -> Option<Attr
     })
 }
 
+fn is_private(element: &Handle) -> bool {
+    element.text("AXIdentifier").as_deref() == Some(PRIVATE_ID)
+}
+
+/// Or under a pointer that rests, where AppKit says all of what is cut, also of what is private.
 fn is_over_the_screen(element: &Handle) -> bool {
-    element.clone().outwards().any(|(_, facts)| facts.id == OVERLAY_ID)
+    let is_over = |facts: &Facts| facts.id == OVERLAY_ID || facts.role == "AXHelpTag";
+    element.clone().outwards().any(|(_, facts)| is_over(&facts))
 }

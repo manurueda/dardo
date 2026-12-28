@@ -112,6 +112,8 @@ pub enum Need {
     Login,
     /// Whether there is a newer version.
     Version,
+    /// Who pays for the model. They sign in with another account elsewhere.
+    Account,
 }
 
 /// What is in it, as values.
@@ -217,7 +219,7 @@ impl Shown {
 
     pub fn needs(self) -> &'static [Need] {
         match self {
-            Shown::Box => &[Need::Keyboard],
+            Shown::Box => &[Need::Keyboard, Need::Account],
             Shown::Repeats => &[],
             Shown::Window(Window::FirstSteps) => &[Need::Permissions],
             Shown::Window(Window::General) => &[Need::Version, Need::Login, Need::Microphones],
@@ -311,6 +313,7 @@ mod tests {
         let general = Shown::Window(Window::General);
         assert_eq!(who(Need::Permissions), [first_steps]);
         assert_eq!(who(Need::Keyboard), [Shown::Box]);
+        assert_eq!(who(Need::Account), [Shown::Box]);
         assert_eq!(who(Need::Microphones), [general]);
         assert_eq!(who(Need::Login), [general]);
         assert_eq!(who(Need::Version), pages, "it stands under the list");

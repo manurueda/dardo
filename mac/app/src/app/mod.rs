@@ -1,6 +1,7 @@
 //! The app itself: what the user wants, what the brain says and what macOS
 //! allows come together here.
 
+mod account;
 mod allowing;
 mod asking;
 mod bringing;
@@ -39,6 +40,7 @@ use std::sync::Arc;
 
 use dardo_data::{AppCheck, Lack, Recordings, today};
 use dardo_eyes::Hold;
+use dardo_kernel::Account;
 use dardo_kernel::job::Job;
 use dardo_knows::{Knows, given};
 use dardo_language::{Failed, Texts};
@@ -182,6 +184,8 @@ struct App {
     noted: Noted,
     /// What was said last of their plan with Claude, while they want to see it.
     limits: Option<Limits>,
+    /// Who was signed in to Claude Code when that was known last.
+    payer: Option<Account>,
     /// The brain of this session has said what goes on by itself. What is new after that begins now.
     knows_repeats: bool,
     /// When somebody last did something, or it did something for them.
@@ -348,6 +352,7 @@ impl App {
             check: None,
             noted: Noted::default(),
             limits: None,
+            payer: None,
             knows_repeats: false,
             stirred: Instant::now(),
             is_due: false,
@@ -433,6 +438,7 @@ impl App {
             Wish::OpenSystemSettings => self.open_system_settings(),
             Wish::SeePermissions => self.look_at_permissions(),
             Wish::SeeVersion => self.ports.updates.look_now(),
+            Wish::SeeAccount => self.look_at_account(),
             Wish::Forget => self.forget(),
             Wish::DeleteRecordings => self.delete_recordings(),
             Wish::TalkKeys(keys) => self.talk_keys = keys,

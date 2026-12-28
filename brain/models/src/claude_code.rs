@@ -94,7 +94,7 @@ fn message(messages: &[Message]) -> String {
 mod tests {
     use super::*;
     use crate::testing::{Stub, frame, text_of};
-    use dardo_kernel::StreamTiming;
+    use dardo_kernel::{Config, StreamTiming};
     use futures_util::{StreamExt, TryStreamExt};
 
     const ANSWER: &str = "start; say 'click 1 1'; stop; result";
@@ -148,6 +148,22 @@ mod tests {
         drop(model);
         for i in 0..started.len() {
             stub.wait_gone(i).await;
+        }
+    }
+
+    #[tokio::test]
+    async fn the_next_step_is_paid_by_whoever_has_signed_in() {
+        let stub = Stub::claude("start; say \"$who\"; stop; result");
+        let config = Config {
+            env: stub.env(),
+            ..Config::default()
+        };
+        let model = ClaudeCodeModel::new("m", ClaudeCode::of(&config));
+        for (name, waiting) in [("ana", 2), ("nora", 4)] {
+            stub.signs_in(name);
+            config.limits.forget();
+            assert_eq!(step(&model, "A").await.unwrap(), name);
+            stub.wait_seen("pids", waiting).await;
         }
     }
 

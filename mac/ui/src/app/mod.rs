@@ -26,7 +26,7 @@ use crate::pages::first_steps;
 use crate::pages::how::how;
 use crate::pages::limits::beside_the_icon;
 use crate::pages::repeats::beside_the_dart;
-use crate::place::{Display, below, middle};
+use crate::place::{Display, below, counted, middle};
 use crate::shell::{Icon, menu};
 use crate::shortcuts::Key;
 use crate::shown::{Shown, Window};
@@ -240,6 +240,7 @@ impl App {
         // It has all it shows, and its size, before anybody sees it.
         self.draw(shown, true);
         let window = self.windows.under_the_menu_bar(shown).open(under, display);
+        self.keep_private();
         self.host.front(window);
         self.follow(true);
         Some(window)
@@ -269,7 +270,15 @@ impl App {
         for shown in self.shown() {
             self.draw(shown, is_news);
         }
+        self.keep_private();
         self.show_icon();
+    }
+
+    /// No picture for a model has it, wherever it is by now.
+    fn keep_private(&self) {
+        let places = self.windows.private().into_iter();
+        let places = places.filter_map(|area| counted(area, &self.host.displays()));
+        self.host.keep_private(places.collect());
     }
 
     fn show_icon(&self) {

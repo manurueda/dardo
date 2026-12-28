@@ -1630,6 +1630,9 @@ dated = "{number}, {date}"
 
 [news."0.5.8"]
 date = 2026-12-28
+# The box under its icon has the address of that account. Some have several, for themselves and for their work, and the plan
+# of the one that "pays" is the one that Dardo uses up.
+new.whose_account.does = "The panel shows which Claude account pays"
 # Claude Code renews the login of its user by itself. Dardo stopped it in the middle of that, and they had to sign in anew.
 better.signs_nobody_out = "Dardo no longer signs you out of Claude Code"
 # Of a cough or a knock at the table, while a question waits for their answer.
@@ -1638,6 +1641,8 @@ better.noise_is_no_yes = "A noise is no longer taken for your “yes”"
 better.says_not_heard = "If it didn’t hear your answer, the question says so"
 # Of what Dardo sends again and again, as in “every day at ten write to Ana”. After ten messages it asks whether to go on.
 better.one_yes = "A message that repeats asks for one “yes”, not one each time"
+# Of what they tell Dardo to go by from now on, as in “remember that I use Safari”. It wrote that down in words of its own, or not at all.
+better.remembers = "“Remember that…” is kept in your own words"
 # It was in the menu. In quotes is the name of the switch, `works_behind`, and "General" is the page of the settings, `general` in [window].
 better.works_behind = "“Work behind my windows” is in Settings, under General"
 # Of that switch: whoever turns it on, or had it on, agrees to more than the pictures of the screen that they know of. Claude

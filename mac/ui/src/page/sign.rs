@@ -1,5 +1,19 @@
 //! The signs of the window: what a page is about, or a row, at one glance.
 
+/// What thinks for Dardo.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Service {
+    Claude,
+}
+
+impl Service {
+    pub fn name(self) -> &'static str {
+        match self {
+            Service::Claude => "Claude",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Sign {
     // Of the pages.

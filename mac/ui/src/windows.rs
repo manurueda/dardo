@@ -7,8 +7,9 @@ use dardo_stage::brand::NAME;
 use dardo_system::show_to_others;
 use objc2::MainThreadMarker;
 use objc2_app_kit::NSWindow;
+use objc2_foundation::NSRect;
 
-use crate::draw::{Act, turn};
+use crate::draw::{Act, private_in, turn};
 use crate::shell::{Frame, ManyPages, MenuBox, Moved, OnePage};
 use crate::shown::{Content, Pages, Shown, Window};
 
@@ -93,6 +94,18 @@ impl Windows {
         let boxes = [Some(&self.menu_box), self.repeats.get()].into_iter().flatten();
         let all = frames.map(|frame| &*frame.window).chain(boxes.map(MenuBox::window));
         all.for_each(|window| show_to_others(window, on));
+    }
+
+    /// Where on the screen those that are open have something for the user alone.
+    pub fn private(&self) -> Vec<NSRect> {
+        let window = |shown| match shown {
+            Shown::Window(window) => &*self.frame(window).window,
+            Shown::Box | Shown::Repeats => self.under_the_menu_bar(shown).window(),
+        };
+        self.shown()
+            .into_iter()
+            .flat_map(|shown| private_in(window(shown)))
+            .collect()
     }
 
     /// What opens from the menu bar.

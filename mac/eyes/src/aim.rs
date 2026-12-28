@@ -260,6 +260,14 @@ impl<C: Camera> Aim<C> {
         Ok(Aimed::Soon)
     }
 
+    /// What only the user may see in a picture of the screen, or of Dardo itself, that was taken then.
+    pub fn private_in(&self, target: &Target, taken: Instant) -> Vec<Rect> {
+        match target.app.is_none_or(|app| app.pid == process::id() as i32) {
+            true => self.own.private_in(taken),
+            false => vec![],
+        }
+    }
+
     pub fn app_runs(&self) -> Result<(), End> {
         let app = self.shown.as_ref().and_then(|shown| shown.app);
         if app.is_none_or(|app| self.desk.process(app.pid) == Some(app)) {
@@ -280,7 +288,8 @@ fn process_id(name: &str) -> Option<i32> {
 fn shown_of_us(own: &OwnWindows, windows: &[Window]) -> BTreeSet<u32> {
     let us = process::id() as i32;
     let windows = windows.iter().filter(|window| window.pid == us);
-    let like_any_other = windows.filter(|window| !window.is_overlay() && !window.is_icon());
+    let is_for_the_user = |window: &&Window| window.is_overlay() || window.is_our_tip();
+    let like_any_other = windows.filter(|window| !is_for_the_user(window) && !window.is_icon());
     let drawings = own.drawings().into_iter();
     drawings.chain(like_any_other.map(|window| window.id)).collect()
 }
@@ -289,7 +298,7 @@ fn shown_of_us(own: &OwnWindows, windows: &[Window]) -> BTreeSet<u32> {
 /// that it shows over the screen.
 fn over_the_screen(pid: i32, windows: &[Window]) -> BTreeSet<u32> {
     let its_own = windows.iter().filter(|window| window.pid == pid);
-    let over = its_own.filter(|window| window.is_overlay());
+    let over = its_own.filter(|window| window.is_overlay() || window.is_our_tip());
     over.map(|window| window.id).collect()
 }
 

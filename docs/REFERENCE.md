@@ -30,6 +30,7 @@ is there.
 | see its arrow only when it has something to say | Turn off **Show the arrow beside my mouse** there |
 | leave it out of your screenshots | Turn off **Show Dardo in screenshots and recordings** there |
 | see how much of your Claude plan is used | Turn on **Show my Claude usage in the menu bar** there. The number beside the icon is of the limit that ends first, of the week or of five hours. Rest the pointer on it, and it says which one that is and until when |
+| see which of your Claude accounts pays | Open the panel: its address is under the tokens of today. Sign in to Claude Code with another one, and once that one is there, it pays for what you ask next |
 | have no updates | Write `updates = false` in `~/.config/dardo/config.toml` |
 | delete what it knows about you | **Delete all**, at the bottom of the history. Your list, **My words** and your shortcuts stay: you wrote those, and you take them away where they are |
 
@@ -201,9 +202,11 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   goes while the screen is as it was. Its icon stands in the menu bar for as long as it goes on.
 - What you told Dardo to remember goes with what you say.
 - Claude Code by itself adds the e-mail address of your account and the date to each
-  conversation. Dardo never sees that address, and has no way to leave it out.
+  conversation, and Dardo has no way to leave it out. Dardo itself asks Claude Code whose
+  account it is and shows you the address, in the panel. That is for your eyes alone: its place
+  is black in the pictures, and the address is in nothing that Dardo sends or writes down.
 - While a window of Dardo is open, such as the settings or the history, it is in the pictures
-  like that of any app. Its arrow and its questions are not.
+  like that of any app. Its arrow and its questions are not, nor the tip that comes up under your pointer.
 - When you ask for a tab and none has that name, your model gets the names of the tabs and windows
   that you have open, at most 40, to find the one you mean. For an app it gets the names of up to
   five that are called nearly so.

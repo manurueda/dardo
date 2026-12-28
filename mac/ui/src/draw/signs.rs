@@ -24,19 +24,25 @@ pub fn draw(sign: Sign, whole: NSRect, side: f64, ink: Shade) {
 }
 
 fn draw_lines(sign: Sign, whole: NSRect, side: f64, ink: Shade) {
-    let middle = whole.mid();
-    let place = NSAffineTransform::transform();
-    place.translateXBy_yBy(middle.x - side / 2.0, middle.y - side / 2.0);
-    place.scaleBy(side / SQUARE);
-    let lines = place.transformBezierPath(&path(lines(sign)));
+    let placed = |written: &str| placed(written, whole, side, SQUARE);
+    let lines = placed(lines(sign));
     lines.setLineWidth(LINE * side / SQUARE);
     lines.setLineCapStyle(NSLineCapStyle::Round);
     lines.setLineJoinStyle(NSLineJoinStyle::Round);
     ink.color().setStroke();
     lines.stroke();
     if let Some(dot) = dot(sign) {
-        fill(&place.transformBezierPath(&path(dot)), ink);
+        fill(&placed(dot), ink);
     }
+}
+
+/// What is written in a square of that side, in the middle of an area and so large.
+pub fn placed(written: &str, whole: NSRect, side: f64, square: f64) -> Retained<NSBezierPath> {
+    let middle = whole.mid();
+    let place = NSAffineTransform::transform();
+    place.translateXBy_yBy(middle.x - side / 2.0, middle.y - side / 2.0);
+    place.scaleBy(side / square);
+    place.transformBezierPath(&path(written))
 }
 
 /// What is written of it: to move, a line and a curve as in an SVG, each with its

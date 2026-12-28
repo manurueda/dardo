@@ -71,9 +71,10 @@ pub struct Limits<'a> {
 }
 
 impl Reply {
-    /// So many commands did, before one that did not.
+    /// So many commands did, and as the model wrote them, before one that did not.
     pub fn went_well(&self) -> usize {
-        let went_well = |(_, outcome): &&(String, Option<Outcome>)| outcome.as_ref().is_some_and(|it| it.went_well);
+        let is_so = |it: &Outcome| it.went_well && !it.is_otherwise;
+        let went_well = |(_, outcome): &&(String, Option<Outcome>)| outcome.as_ref().is_some_and(is_so);
         self.commands.iter().take_while(went_well).count()
     }
 
@@ -287,7 +288,7 @@ pub async fn run(
             reply.borrow_mut().commands[n].1 = Some(Outcome::new(&line, false, BROKEN_OFF));
             let outcome = match &command {
                 Err(why) => doer.refused(&line, why),
-                Ok(_) if stuck => doer.refused(&line, AFTER_A_FAILURE),
+                Ok(command) if stuck && !command.needs_none() => doer.refused(&line, AFTER_A_FAILURE),
                 Ok(command) => doer.run(&line, command).await,
             };
             let Some(why) = outcome.waits else {

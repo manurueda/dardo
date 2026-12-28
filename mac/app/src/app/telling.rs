@@ -355,6 +355,10 @@ impl App {
         }
         error.message = self.with_what_helps(error.message);
         let notice = Notice::of(&error, self.tongue.texts());
+        // No model answered: nobody may be signed in any more, or somebody else is.
+        if error.code == "error" {
+            self.look_at_models();
+        }
         if self.rehearses() {
             self.view.rehearsal = Some(Rehearsal::Failed(notice.full.clone()));
         }
