@@ -209,11 +209,16 @@ impl Selection {
         if wants_keys(&self.field, &facts, Some(&value)) {
             return Ok(false);
         }
-        let name = ["AXSelectedText", "AXValue"]
-            .into_iter()
-            .find(|name| self.field.can_set(name));
+        // Chrome says yes to words over a selection and does nothing. A plain field of a page takes the whole as well.
+        let in_page = is_in_page(&self.field);
+        let ways = match in_page {
+            true => ["AXValue", "AXSelectedText"],
+            false => ["AXSelectedText", "AXValue"],
+        };
+        let name = ways.into_iter().find(|name| self.field.can_set(name));
         let is_written = name.is_some_and(|name| ticket.holds() && self.field.set(name, Attribute::Text(text.into())));
-        let is_right = |value: &str| normal(value) == normal(text);
+        // A page writes it in its own way, as in `insert`.
+        let is_right = |now: &str| normal(now) == normal(text) || in_page && now != value;
         // An app that is busy with the text says nothing for a while. A terminal
         // is busy with something else.
         let is_silent_with_it = name == Some("AXSelectedText");
@@ -601,6 +606,20 @@ mod tests {
         let selection = select(&whole).unwrap();
         assert_eq!(replace(selection, &whole, "new"), Ok(true));
         assert_eq!(value(&whole), "new");
+    }
+
+    /// Of a form in a tab that lies behind their windows. As Chrome does it.
+    #[test]
+    fn over_all_of_a_field_of_a_page_goes_the_whole_value() {
+        let thousands = |text: &str| text.replace("1234", "1,234");
+        for (before, text, after) in [("", "Rome", "Rome"), ("Rome", "Oslo", "Oslo"), ("56", "1234", "1,234")] {
+            let field = super::tests::field(before).taking(&["AXSelectedTextRange", "AXValue"]);
+            let field = field.deaf_to(&["AXSelectedText"]).writing_as(thousands);
+            let _page = in_a_page(&field);
+            let selection = select(&field).unwrap();
+            assert_eq!(replace(selection, &field, text), Ok(true), "{text}");
+            assert_eq!((value(&field).as_str(), field.done().len()), (after, 2), "once");
+        }
     }
 
     #[test]
