@@ -7,7 +7,8 @@ use std::fmt;
 use dardo_providers::{Key, NotOpen, Trouble, Where, all, find, split_spec};
 
 use super::Config;
-use crate::vault::SavedKeys;
+use super::address::{is_one_server, usual_address};
+use crate::vault::{Saved, SavedKeys};
 
 /// Keys of services that only judge or only talk: what the settings call one,
 /// whose it is, and its variable.
@@ -51,6 +52,9 @@ pub struct MissingKey {
     pub is_known: bool,
     /// It is saved, and this is why the system does not hand it out.
     pub kept: Option<NotOpen>,
+    /// It is saved for this address, and the settings have another one. Not a `String`: every
+    /// result that may be this error has the room for it.
+    pub is_for: Option<Box<str>>,
 }
 
 impl fmt::Display for MissingKey {
@@ -62,7 +66,10 @@ impl fmt::Display for MissingKey {
                 "the {of} API key is saved, and your system does not hand it out: {why}"
             );
         }
-        write!(f, "no {of} API key")?;
+        match &self.is_for {
+            Some(address) => write!(f, "the {of} API key that is saved is for {address} alone")?,
+            None => write!(f, "no {of} API key")?,
+        }
         match &self.variable {
             Some(variable) => write!(f, " (dardo key {name}, or set {variable})"),
             None if self.is_known => write!(f, " (dardo key {name})"),
@@ -107,10 +114,25 @@ impl Config {
     /// The key of a vendor, or which one is missing. Nobody else says whose it is
     /// or where it goes: `[keys]` in the settings can name another variable.
     pub fn key_of(&self, vendor: &str) -> Result<&str, MissingKey> {
-        let kept = match self.find_key(vendor) {
-            Some(Ok(key)) => return Ok(key),
-            Some(Err(why)) => Some(why.clone()),
-            None => None,
+        self.key_at(vendor, vendor)
+    }
+
+    /// The same for whoever has that key and is at `place`, by its name in `[base_urls]`. A
+    /// saved one goes only to the address that it was given for: whoever runs another one
+    /// could read it. A variable is set beside the address, and goes along.
+    pub(super) fn key_at(&self, vendor: &str, place: &str) -> Result<&str, MissingKey> {
+        let set = self.key_variable(vendor).and_then(|name| self.env.get(name));
+        if let Some(key) = set {
+            return Ok(key);
+        }
+        let saved = self.env.vault().and_then(|vault| self.saved.key(&**vault, vendor));
+        let (kept, is_for) = match saved {
+            Some(Ok(saved)) => match self.is_for_another(saved, vendor, place) {
+                None => return Ok(&saved.key),
+                another => (None, another),
+            },
+            Some(Err(why)) => (Some(why.clone()), None),
+            None => (None, None),
         };
         let variables = self.key_envs.get(vendor);
         Err(MissingKey {
@@ -119,26 +141,50 @@ impl Config {
             variable: variables.and_then(|names| names.first()).cloned(),
             is_known: variables.is_some(),
             kept,
+            is_for,
         })
     }
 
-    pub fn api_key(&self, vendor: &str) -> Option<&str> {
-        self.find_key(vendor)?.ok()
-    }
-
-    fn find_key(&self, vendor: &str) -> Option<Result<&str, &NotOpen>> {
-        match self.key_variable(vendor) {
-            Some(variable) => self.env.get(variable).map(Ok),
-            None => self.saved.key(&**self.env.vault()?, vendor),
+    /// The address that a saved key is for, if whoever is at `place` has another one now.
+    /// Alone it is for the usual one of the vendor whose name it has.
+    fn is_for_another(&self, saved: &Saved, vendor: &str, place: &str) -> Option<Box<str>> {
+        let there = self.base_url_unchecked(place);
+        match saved.address.as_deref().or(usual_address(vendor)) {
+            Some(its) => (!is_one_server(its, &there)).then(|| its.into()),
+            // Only the adapter knows it, until the settings name another.
+            None => (!there.is_empty()).then(|| "its usual address".into()),
         }
     }
 
-    /// With a key that is not saved yet, to try it. No other of that name counts.
-    pub fn with_key(&self, name: &str, key: &str) -> Config {
+    pub fn api_key(&self, vendor: &str) -> Option<&str> {
+        self.key_of(vendor).ok()
+    }
+
+    /// With a key that is not saved yet, to try it at the address that `place` has now. No
+    /// other of that name counts.
+    pub fn with_key(&self, name: &str, place: &str, key: &str) -> Config {
         let mut config = self.clone();
         config.key_envs.remove(name);
-        config.saved = SavedKeys::only(name, key);
+        config.saved = SavedKeys::only(name, self.for_now(name, place, key));
         config
+    }
+
+    /// Into the safe place of the system, for the address that `place` has now.
+    pub fn save_key(&self, name: &str, place: &str, key: &str) -> Result<(), NotOpen> {
+        let vault = self.env.vault().expect("the program brings the one of the system");
+        vault.save(name, &self.for_now(name, place, key).written())
+    }
+
+    /// The usual address is not written down: a later Dardo may know a newer one.
+    fn for_now(&self, name: &str, place: &str, key: &str) -> Saved {
+        let mut saved = Saved {
+            key: key.into(),
+            address: None,
+        };
+        if self.is_for_another(&saved, name, place).is_some() {
+            saved.address = Some(self.base_url_unchecked(place));
+        }
+        saved
     }
 
     /// With the keys that are saved by now. Until then those count that were there when
@@ -146,14 +192,6 @@ impl Config {
     pub fn with_keys_of_now(&self) -> Config {
         Config {
             saved: SavedKeys::default(),
-            ..self.clone()
-        }
-    }
-
-    /// As if nobody had saved one. A variable counts as before.
-    pub fn with_no_saved_key(&self) -> Config {
-        Config {
-            saved: SavedKeys::none(),
             ..self.clone()
         }
     }
@@ -181,7 +219,8 @@ impl Config {
 
     /// The key that `spec` needs and nobody set.
     pub fn missing_key(&self, spec: &str) -> Option<MissingKey> {
-        self.key_of(&key_vendor(spec)?).err()
+        let (vendor, place) = key_and_place(spec)?;
+        self.key_at(&vendor, &place).err()
     }
 
     /// Every variable that may hold a key: its value is scrubbed from messages.
@@ -201,23 +240,28 @@ pub fn whose_key(vendor: &str) -> &str {
 /// The vendor whose key `spec` needs. `None`: it needs no key, because it runs
 /// on this computer, its own program is signed in, or it is no model at all.
 pub fn key_vendor(spec: &str) -> Option<String> {
+    key_and_place(spec).map(|(vendor, _)| vendor)
+}
+
+/// And the name that their address goes by, for whoever shares the key of another.
+fn key_and_place(spec: &str) -> Option<(String, String)> {
     let (vendor, rest) = split_spec(spec);
     if let Some(provider) = find(&vendor) {
         let key = provider.key.filter(|_| provider.needs_key());
-        return key.map(|key| key.id.into());
+        return key.map(|key| (key.id.into(), provider.place().into()));
     }
     let key = match vendor.as_str() {
         "local" | "heuristic" | "none" | "fake" | "off" => return None,
         "parakeet" | "canary" | "whisper" | "cohere" | "nemotron" | "whisper-local" => return None,
-        "structured" => return key_vendor(rest),
+        "structured" => return key_and_place(rest),
         "jev" | "typesafe" if rest.starts_with("openrouter:") => "openrouter",
         "jev" => "typesafe",
         "openai-realtime" | "realtime" | "openai-decisions" | "decisions" => "openai",
         "gemini-live" | "gemini-duplex" | "gemini-decision" => "gemini",
         "qwen" | "qwen-omni" => "dashscope",
-        _ => return Some(vendor),
+        _ => &vendor,
     };
-    Some(key.into())
+    Some((key.into(), key.into()))
 }
 
 #[cfg(test)]
@@ -295,7 +339,7 @@ mod tests {
     fn a_key_can_be_tried_before_it_is_saved() {
         let vars = [("OPENAI_API_KEY", "set"), ("GROQ_API_KEY", "set")];
         let config = with(&vars, MemoryVault::with(&[("mistral", "saved")]));
-        let tries = config.with_key("openai", "typed");
+        let tries = config.with_key("openai", "openai", "typed");
         assert_eq!(
             (tries.api_key("openai"), tries.api_key("groq")),
             (Some("typed"), Some("set"))
@@ -303,14 +347,103 @@ mod tests {
         assert_eq!(config.api_key("openai"), Some("set"));
     }
 
+    /// Settings where `place` is at this address, and somebody who saved these keys.
+    fn at(place: &str, address: &str, keys: &[(&str, &str)]) -> Config {
+        let mut config = with(&[], MemoryVault::with(keys));
+        config.base_urls.insert(place.into(), address.into());
+        config
+    }
+
+    /// Whoever runs another one could read it.
     #[test]
-    fn a_saved_key_can_be_left_where_it_is() {
-        let saved = MemoryVault::with(&[("openai", "saved"), ("groq", "saved")]);
-        let config = with(&[("OPENAI_API_KEY", "set")], saved);
-        let leaves_them = config.with_no_saved_key();
-        assert_eq!(leaves_them.api_key("groq"), None);
-        assert_eq!(leaves_them.api_key("openai"), Some("set"));
-        assert_eq!(config.api_key("groq"), Some("saved"));
+    fn a_saved_key_goes_only_to_the_address_that_it_was_given_for() {
+        let keys = [
+            ("vllm", "k-vllm https://a.example/v1"),
+            // Without a word it is for the usual one.
+            ("groq", "k-groq"),
+            ("typesafe", "k-judge"),
+        ];
+        for (vendor, address, key) in [
+            ("vllm", "https://a.example/v1", Some("k-vllm")),
+            // Whoever is there reads what comes to any path.
+            ("vllm", "https://A.example:443/other/", Some("k-vllm")),
+            ("vllm", "https://b.example/v1", None),
+            ("vllm", "https://a.example.b.example/v1", None),
+            ("vllm", "https://a.example:8443/v1", None),
+            ("vllm", "http://a.example/v1", None),
+            ("vllm", "http://localhost:8000/v1", None),
+            ("vllm", "no address", None),
+            ("vllm", "", None),
+            ("groq", "https://api.groq.com/openai/v2", Some("k-groq")),
+            ("groq", "https://proxy.example/v1", None),
+            ("typesafe", "", Some("k-judge")),
+            ("typesafe", "https://proxy.example/v1", None),
+        ] {
+            let config = at(vendor, address, &keys);
+            assert_eq!(config.api_key(vendor), key, "{vendor} at {address:?}");
+        }
+    }
+
+    /// Whoever sets it sets it beside the address.
+    #[test]
+    fn a_key_in_a_variable_goes_wherever_the_settings_say() {
+        let proxy = ("DARDO_GROQ_BASE_URL", "https://proxy.example/v1");
+        let saved = || MemoryVault::with(&[("groq", "saved")]);
+        assert_eq!(
+            with(&[proxy, ("GROQ_API_KEY", "set")], saved()).api_key("groq"),
+            Some("set")
+        );
+        assert_eq!(with(&[proxy], saved()).api_key("groq"), None);
+    }
+
+    #[test]
+    fn whoever_shares_a_key_gets_it_where_they_are() {
+        let missing = |place: &str, spec: &str| {
+            let config = at(place, "https://proxy.example/v1", &[("stepfun", "k"), ("ollama", "k")]);
+            config.missing_key(spec).is_some()
+        };
+        assert!(missing("stepfun", "stepfun:m") && missing("stepfun", "structured:stepfun:m"));
+        assert!(!missing("stepfun", "stepfun-plan:m"));
+        assert!(missing("stepfun-plan", "stepfun-plan:m"));
+        // The key of a program on this computer is none of its company's.
+        assert!(missing("stepfun", "ollama-cloud:m"));
+    }
+
+    #[test]
+    fn a_key_that_stays_where_it_is_says_for_which_address_it_is() {
+        let config = at("groq", "https://proxy.example/v1", &[("groq", "k")]);
+        let missing = config.missing_key("groq:m").unwrap();
+        assert_eq!(
+            missing.to_string(),
+            "the Groq API key that is saved is for https://api.groq.com/openai/v1 alone (dardo key groq, or set \
+             GROQ_API_KEY)"
+        );
+        assert_eq!(missing.trouble(Where::Here).to_string(), "Groq needs a key.");
+        let judge = at("typesafe", "https://proxy.example/v1", &[("typesafe", "k")]);
+        let missing = judge.key_of("typesafe").unwrap_err().to_string();
+        assert!(missing.contains("is for its usual address alone"), "{missing}");
+    }
+
+    #[test]
+    fn a_key_is_saved_for_the_address_of_now() {
+        let vault = Arc::new(MemoryVault::default());
+        let mut config = Config {
+            env: Env::default().with_vault(vault.clone()),
+            ..Config::default()
+        };
+        let mine = "https://mine.openai.azure.com/openai/v1";
+        config.base_urls.insert("azure".into(), format!("{mine}/"));
+        for name in ["azure", "groq", "typesafe"] {
+            assert_eq!(config.save_key(name, name, "k-1"), Ok(()));
+            assert_eq!(config.with_keys_of_now().api_key(name), Some("k-1"), "{name}");
+        }
+        let kept = [
+            ("azure", format!("k-1 {mine}")),
+            // The table may have another one tomorrow.
+            ("groq", "k-1".into()),
+            ("typesafe", "k-1".into()),
+        ];
+        assert_eq!(vault.keys(), kept.map(|(name, key)| (name.to_owned(), key)).into());
     }
 
     #[test]

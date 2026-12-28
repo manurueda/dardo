@@ -29,21 +29,42 @@ fn done(args: Key, env: Env, types: impl FnOnce(&str) -> io::Result<Option<Strin
     if args.forget {
         return Ok(vec![forget(&whose, &**vault)?]);
     }
-    // Nobody types a key for a place that keeps none.
+    // Nobody types a key for a place that keeps none, nor one that can go nowhere.
     let names = vault.names();
     names.map_err(|why| Failure::Other(not_kept(&whose, &why, &config)))?;
+    if let Some(provider) = whose.provider {
+        let there = config.address_of(provider);
+        there.map_err(|why| Failure::Other(provider.no_address(why, Where::Terminal).to_string()))?;
+    }
     let Some(typed) = types(&whose.asked())? else {
         return Ok(vec![]);
     };
     let key = typed_key(&typed).map_err(Failure::Usage)?;
     // Before anything can say it in an error.
     redact::remember([key.to_owned()]);
-    let Some(tried) = runtime::run(tried(&whose, key, &config))? else {
+    let Some(kept) = runtime::run(keep(&whose, key, &config))? else {
         return Ok(vec![]);
     };
-    let untried = tried.map_err(Failure::Other)?;
-    vault.save(&whose.name, key)?;
-    Ok(saved(&whose, untried, &config, vault.name()))
+    Ok(saved(&whose, kept?, &config, vault.name()))
+}
+
+/// Saves a key for the address that the settings have, unless whoever is there does not
+/// take it. A sentence: nobody could say whether they do.
+pub async fn keep(whose: &Whose, key: &str, config: &Config) -> Result<Option<String>, Failure> {
+    let untried = tried(whose, key, config).await.map_err(Failure::Other)?;
+    config.save_key(&whose.name, whose.place(), key)?;
+    Ok(untried)
+}
+
+/// That the key they saved does not go to the address that the settings have now. `None`:
+/// it does, or there is none.
+pub fn left_behind(provider: &Provider, config: &Config) -> Option<String> {
+    let its = config.key_is_for(provider)?;
+    Some(stays(config.place_of_key(provider)?, &its))
+}
+
+pub fn stays(place: KeyPlace<'_>, its: &str) -> String {
+    format!("The key in {place} is for {its}, and does not go to this address.")
 }
 
 /// Why no key can be saved here, and where it can go where that will not change soon.
@@ -122,6 +143,17 @@ impl Whose {
         names.filter_map(|name| config.key_envs.get(name)).flatten().next()
     }
 
+    /// To stand behind "Type dardo key groq".
+    pub fn or_set(&self, config: &Config) -> String {
+        let set = |name| format!(", or set {name} in your environment");
+        self.variable(config).map(set).unwrap_or_default()
+    }
+
+    /// The name that the address goes by, which its key is for.
+    fn place(&self) -> &str {
+        self.provider.map_or(&*self.name, |provider| provider.place())
+    }
+
     pub fn asked(&self) -> String {
         let page = self.provider.and_then(|provider| provider.key?.page);
         let made = page.map(|page| format!(" (made at {page})")).unwrap_or_default();
@@ -148,16 +180,18 @@ async fn tried(whose: &Whose, key: &str, config: &Config) -> Result<Option<Strin
             "Nobody has tried it: nothing answers at {}.",
             found.address
         ))),
-        Err(NoList::Address(why)) => {
-            let what_to_do = provider.no_address(why, Where::Terminal);
-            Ok(Some(format!("Nobody has tried it: {what_to_do}")))
-        }
-        Ok(_) | Err(NoList::Status(_) | NoList::Other) => Ok(None),
+        Ok(_) | Err(NoList::Address(_) | NoList::Status(_) | NoList::Other) => Ok(None),
     }
 }
 
 fn saved(whose: &Whose, untried: Option<String>, config: &Config, place: &str) -> Vec<String> {
-    let mut lines = vec![format!("The key of {} is in {place} now.", whose.of)];
+    let there = config.moved_to(whose.place());
+    let alone = there.map(|there| format!(", and goes to {there} alone"));
+    let mut lines = vec![format!(
+        "The key of {} is in {place} now{}.",
+        whose.of,
+        alone.unwrap_or_default()
+    )];
     lines.extend(untried);
     if let Some(KeyPlace::Variable(name)) = config.key_place(&whose.name) {
         lines.push(format!("But {name} is set in your environment, and it counts first."));
@@ -244,9 +278,18 @@ mod tests {
         vars: &[(&str, &str)],
         vault: &Arc<MemoryVault>,
     ) -> Result<Vec<String>, Failure> {
+        typed_for("groq", types, vars, vault)
+    }
+
+    fn typed_for(
+        name: &str,
+        types: impl FnOnce(&str) -> io::Result<Option<String>>,
+        vars: &[(&str, &str)],
+        vault: &Arc<MemoryVault>,
+    ) -> Result<Vec<String>, Failure> {
         let args = Key {
             settings: Settings::default(),
-            name: "groq".into(),
+            name: name.into(),
             forget: false,
         };
         done(args, config(vars).env.with_vault(vault.clone()), types)
@@ -261,8 +304,11 @@ mod tests {
             let address = server.url("/v1");
             let said = typed(|_| Ok(Some(key.into())), &[("DARDO_GROQ_BASE_URL", &address)], &vault);
             assert!(!format!("{said:?}").contains("gsk-typed"), "{said:?}");
-            assert_eq!(said.is_ok(), kept.is_some(), "{said:?}");
-            assert_eq!(vault.keys().get("groq").map(String::as_str), kept);
+            // Where it may go is part of it.
+            let kept = kept.map(|key| format!("{key} {address}"));
+            let there = format!("The key of Groq is in the test's memory now, and goes to {address} alone.");
+            assert_eq!(said.ok().map(|said| said[0].clone()), kept.is_some().then_some(there));
+            assert_eq!(vault.keys().get("groq"), kept.as_ref());
         }
         // They gave up.
         assert_eq!(typed(|_| Ok(None), &[], &Arc::default()), Ok(vec![]));
@@ -274,6 +320,16 @@ mod tests {
         let no_keyring = "There is no keyring here. GNOME Keyring, KWallet and KeePassXC are one.";
         let instead = "Set GROQ_API_KEY in your environment instead.";
         assert_eq!(refused, Err(Failure::Other(format!("{no_keyring} {instead}"))));
+    }
+
+    #[test]
+    fn a_key_that_could_go_nowhere_is_not_asked_for() {
+        let said = typed_for("azure", |asked| panic!("{asked}"), &[], &Arc::default());
+        let Err(Failure::Other(why)) = said else {
+            panic!("{said:?}");
+        };
+        assert!(why.starts_with("Microsoft Foundry needs an address, "), "{why}");
+        assert!(why.contains("dardo use azure:MODEL --at ADDRESS"), "{why}");
     }
 
     #[test]
@@ -351,11 +407,6 @@ mod tests {
             away.unwrap()
                 .unwrap()
                 .starts_with("Nobody has tried it: nothing answers at http")
-        );
-        let azure = tried(&found("azure"), "k", &config(&[])).await.unwrap().unwrap();
-        assert!(
-            azure.starts_with("Nobody has tried it: Microsoft Foundry needs an address, "),
-            "{azure}"
         );
     }
 

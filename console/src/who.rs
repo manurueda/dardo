@@ -4,7 +4,7 @@
 
 use std::{io, mem};
 
-use dardo::{Person, Settings, ask_who_thinks};
+use dardo::{Person, Settings, ask_for_its_key, ask_who_thinks};
 use dardo_kernel::config::Env;
 
 use crate::runner::without_keys;
@@ -13,7 +13,7 @@ use crate::terminal::Terminal;
 /// `false`: they were asked, and left.
 pub fn is_known(settings: &Settings, env: &Env, terminal: &mut dyn Terminal) -> Result<bool, String> {
     if !settings.name_nobody(env).map_err(|why| why.to_string())? {
-        return Ok(true);
+        return ask_for_its_key(settings, env, &mut AtTerminal(terminal));
     }
     let is_known = ask_who_thinks(settings, env, &mut AtTerminal(terminal))?;
     if is_known {
@@ -136,7 +136,7 @@ mod tests {
         assert_eq!(user.unseen.len(), 1, "the key: {:?}", user.unseen);
         assert_eq!(
             computer.vault.keys(),
-            [("openai-compatible".to_owned(), "k-typed".to_owned())].into()
+            [("openai-compatible".to_owned(), format!("k-typed {address}"))].into()
         );
 
         // From then on nobody asks.
@@ -147,6 +147,28 @@ mod tests {
         let sent = server.requests();
         let keys: Vec<_> = sent.iter().map(|request| request.header("authorization")).collect();
         assert_eq!(keys, [Some("Bearer k-typed"); 4]);
+    }
+
+    #[test]
+    fn whoever_wrote_another_address_into_the_file_is_asked_for_its_key() {
+        let wants = Answer::status(401, r#"{"error": "a key is missing"}"#);
+        let server = StubServer::start([wants, Answer::models(&["m"]), Answer::words("done \"All set\"")]);
+        let address = server.url("/v1");
+        let before = MemoryVault::with(&[("openai-compatible", "k-before https://a.example/v1")]);
+        let computer = Computer {
+            vault: Arc::new(before),
+            ..Computer::new()
+        };
+        let their = computer.home.path().join(".config/dardo");
+        fs::create_dir_all(&their).unwrap();
+        let settings = format!("provider = \"openai-compatible:m\"\nbase_urls.openai-compatible = \"{address}\"\n");
+        fs::write(their.join("config.toml"), settings).unwrap();
+        let mut user = Script::new(["k-typed", "try it"]);
+        assert_eq!(computer.starts(&[], &mut user), Ok(()));
+        assert!(reads(&user, &["All set"]), "{:#?}", user.told);
+        let sent = server.requests();
+        let keys: Vec<_> = sent.iter().map(|request| request.header("authorization")).collect();
+        assert_eq!(keys, [None, Some("Bearer k-typed"), Some("Bearer k-typed")]);
     }
 
     /// A script would wait for ever.

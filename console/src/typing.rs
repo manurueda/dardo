@@ -13,12 +13,15 @@ use dardo_http::testing::{Answer, StubServer};
 
 use crate::testing::KEY;
 
+const OTHER_KEY: &str = "sk-of-another-server";
+
 /// For one question, on a busy computer.
 const PATIENCE: Duration = Duration::from_secs(120);
 
 /// Somebody starts Dardo for the first time, takes a server of their own with a key, and
-/// later another model of it. `terminal`: this program with these words, in a terminal that
-/// shows what is typed. The key goes to where this computer keeps them, and away again.
+/// later another model of it and another server. `terminal`: this program with these words,
+/// in a terminal that shows what is typed. The key goes to where this computer keeps them,
+/// and away again.
 pub fn takes_a_server_of_their_own(program: &Path, terminal: impl Fn(&Path, &[&str]) -> Command) {
     let has = || Answer::models(&["reads", "sees"]);
     let done = || Answer::words("done \"All set\"");
@@ -90,6 +93,21 @@ pub fn takes_a_server_of_their_own(program: &Path, terminal: impl Fn(&Path, &[&s
         shown.contains("From now on openai-compatible:reads thinks for Dardo."),
         "{shown}"
     );
+    // Another server gets a key of its own, and not the one that they saved.
+    let other = StubServer::start([has(), has()]);
+    let other_address = other.url("/v1");
+    let moves = ["use", "openai-compatible:reads", "--at", &other_address];
+    let shown = talk(theirs(terminal(program, &moves)), &[(its_key, OTHER_KEY)]);
+    let stays = format!("is for {address}, and does not go to this address.");
+    assert!(shown.contains(&stays) && shown.contains("It is ready"), "{shown}");
+    assert!(!shown.contains(OTHER_KEY), "{shown}");
+    let key_sent = Some(format!("Bearer {OTHER_KEY}"));
+    let requests = other.requests();
+    assert!(!requests.is_empty(), "nobody tried it");
+    for request in requests {
+        assert_eq!(request.header("authorization"), key_sent.as_deref(), "{}", request.path);
+    }
+
     let told = without(&["key", "openai-compatible", "--forget"]);
     assert!(told.contains("is no longer in"), "{told}");
 }

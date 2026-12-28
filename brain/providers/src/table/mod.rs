@@ -73,15 +73,6 @@ const CLAUDE_KEEPS: Keeps = asked(r#"{"cache_control": {"type": "ephemeral"}}"#,
 /// what came before. One word will do: every user has a key of their own.
 const KEEPS_BY_NAME: Keeps = asked(r#"{"prompt_cache_key": "dardo"}"#, "");
 
-/// Only Ollama's own: a key meant for another server never goes to Ollama's
-/// address.
-const OLLAMA_KEY: Option<Key> = key(
-    "ollama",
-    "Ollama",
-    &["OLLAMA_API_KEY"],
-    "https://ollama.com/settings/keys",
-);
-
 /// For a key whose own pages call it by nobody's name, such as `LLM_GATEWAY_API_KEY`. Many a
 /// company calls the key of its own gateway so, and that one is not to go to a stranger.
 const SAYS_NOBODY: &[&str] = &[];

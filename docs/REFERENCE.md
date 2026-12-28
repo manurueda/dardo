@@ -331,7 +331,9 @@ taken as `openai-compatible`, and so is whoever is not in the list but speaks Ch
 
 `dardo serve` opens the brain for a front end of your own, which talks to it as
 [protocol](../protocol/README.md) says. It takes API keys from its environment, or as `dardo key` saved
-them. What the app does not show can be set in `~/.config/dardo/config.toml`: every setting is in
+them: a saved one goes only to the address that your settings had for it then.
+
+What the app does not show can be set in `~/.config/dardo/config.toml`: every setting is in
 [config](../brain/kernel/src/config/mod.rs). There `live_provider` names somebody else to talk with, or
 nobody: `off`. `dardo use` writes `provider` and `live_provider`, while a `provider` that you write there by
 hand only does things and talks with nobody, unless it is Claude Code. A voice service of Google, OpenAI or
