@@ -410,7 +410,7 @@ fn whoever_wants_no_microphone_goes_on_typing() {
     };
     assert_eq!(
         microphone,
-        "New since you last agreed: your microphone. Do you agree? [y/N]"
+        "New since you last agreed: your microphone only while you hold the keys for it. Do you agree? [y/N]"
     );
     assert_eq!(does, ["\nWhat should Dardo do?"; 2]);
     assert!(user.told.contains(&"press control+=".into()), "{:?}", user.told);

@@ -1,7 +1,7 @@
 //! Who gets to see the screen, whether Dardo uses the mouse and the keyboard,
 //! whether it listens, and the user's yes to it. It is asked for once: again only
 //! when somebody new would see or hear it, or when Dardo only looked until then, or
-//! did not listen.
+//! did not listen, or not all the time.
 
 use std::path::PathBuf;
 
@@ -17,8 +17,8 @@ const HANDS: &str = "your mouse and keyboard";
 /// The same when it listens.
 const MICROPHONE: &str = "your microphone";
 
-/// What the user has agreed to, on this computer: whom, [`HANDS`], [`MICROPHONE`], and
-/// to whom their voice goes.
+/// What the user has agreed to, on this computer: whom, [`HANDS`], [`MICROPHONE`] with when
+/// that is, and to whom their voice goes.
 #[derive(Debug, Default, Serialize, Deserialize)]
 struct Agreed {
     accepted: Vec<String>,
@@ -51,10 +51,7 @@ impl Sharing {
     /// listen.
     pub fn hears(&self) -> Option<String> {
         let way = self.voice.as_ref()?;
-        let when = match way.converses {
-            true => "while this window is open",
-            false => "only while you hold the keys for it",
-        };
+        let microphone = microphone(way.converses);
         let goes = match (and(&way.to), and(&self.whom)) {
             (Some(whom), _) => format!("Your voice goes to {whom}."),
             (None, Some(whom)) => format!(
@@ -66,7 +63,7 @@ impl Sharing {
         let comes = way.missing.map(comes).unwrap_or_default();
         let keys = way.keys;
         Some(format!(
-            "It listens to {MICROPHONE} {when}. {goes}{comes}\n{keys} To only type, start it with --stt off."
+            "It listens to {microphone}. {goes}{comes}\n{keys} To only type, start it with --stt off."
         ))
     }
 
@@ -87,7 +84,9 @@ impl Sharing {
         let is_voice_all = new.is_empty();
         let to = |way: &Way| way.to.iter().map(|whom| format!("your voice to {whom}")).collect();
         let voice: Vec<String> = self.voice.as_ref().map(to).unwrap_or_default();
-        let microphone = self.voice.as_ref().map(|_| MICROPHONE.to_owned());
+        // Whoever agreed to all the time did to less, too.
+        let is_more = |way: &&Way| way.converses || is_new(&microphone(true));
+        let microphone = self.voice.as_ref().filter(is_more).map(|way| microphone(way.converses));
         new.extend(microphone.into_iter().chain(voice).filter(is_new));
         if agreed.is_some() && new.is_empty() {
             return Ok(true);
@@ -116,6 +115,15 @@ impl Sharing {
 /// Whether they have ever agreed here, and be it to a model on this computer.
 pub fn was_given(env: &Env) -> bool {
     read(&file(env)).is_some()
+}
+
+/// As the user reads it. `converses`: see [`Way`].
+fn microphone(converses: bool) -> String {
+    let when = match converses {
+        true => "while this window is open",
+        false => "only while you hold the keys for it",
+    };
+    format!("{MICROPHONE} {when}")
 }
 
 fn file(env: &Env) -> PathBuf {
@@ -255,12 +263,12 @@ mod tests {
             (done.ok(), terminal.asked)
         };
         let new = |what: &str| vec![format!("New since you last agreed: {what}. Do you agree? [y/N]")];
-        let microphone = new("your microphone");
+        let microphone = new("your microphone while this window is open");
         assert_eq!(asks(&["Anthropic"], &[], Some("n")), (Some(false), microphone.clone()));
         // Somebody else would see the screen, too.
         assert_eq!(
             asks(&["Google"], &[], Some("n")),
-            (None, new("Google and your microphone"))
+            (None, new("Google and your microphone while this window is open"))
         );
         assert_eq!(asks(&["Anthropic"], &[], Some("y")), (Some(true), microphone));
         assert_eq!(asks(&["Anthropic"], &[], None), (Some(true), vec![]));
@@ -270,6 +278,40 @@ mod tests {
         );
         assert_eq!(asks(&["Anthropic"], &["Groq"], None), (Some(true), vec![]));
         assert_eq!(settled(&home, &["Anthropic"], None), (true, vec![]));
+    }
+
+    /// They can change who thinks at any time, and only some can converse.
+    #[test]
+    fn a_yes_to_the_microphone_with_the_keys_down_is_none_to_it_all_the_time() {
+        let asks = |home: &TempDir, converses: bool, answer: Option<&str>| {
+            let mut terminal = Script::new(answer);
+            let sharing = Sharing {
+                voice: Some(Way { converses, ..listens() }),
+                ..sharing(&["Anthropic"])
+            };
+            let done = sharing.settle(&env(home.path(), &[]), false, &mut terminal);
+            (done.ok(), terminal.asked)
+        };
+        let new = |when: &str| {
+            let question = format!("New since you last agreed: your microphone {when}. Do you agree? [y/N]");
+            (Some(true), vec![question])
+        };
+        let nothing = (Some(true), vec![]);
+        let home = tempfile::tempdir().unwrap();
+        settled(&home, &["Anthropic"], Some("y"));
+        assert_eq!(
+            asks(&home, false, Some("y")),
+            new("only while you hold the keys for it")
+        );
+        assert_eq!(asks(&home, true, Some("y")), new("while this window is open"));
+        assert_eq!(
+            [asks(&home, false, None), asks(&home, true, None)],
+            [nothing.clone(), nothing.clone()]
+        );
+        // The other one is less.
+        let home = tempfile::tempdir().unwrap();
+        assert!(asks(&home, true, Some("y")).0.is_some());
+        assert_eq!(asks(&home, false, None), nothing);
     }
 
     /// They said yes when it only looked.
