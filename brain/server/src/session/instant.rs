@@ -23,7 +23,7 @@ use tokio::time::timeout;
 
 use super::asked::{Asked, Cause};
 use super::floor::Turn;
-use super::remembered::{on_a_card, openable, theirs};
+use super::remembered::{mends, on_a_card, openable, theirs};
 use super::workplace::{INTERRUPTED, Workplace};
 
 /// Of an error the app shows as one about such a command.
@@ -327,6 +327,11 @@ impl Instant {
             Err(why) => return lost(&why),
         };
         let told = || lines.iter().map(|line| self.did(line)).collect::<Vec<_>>().join(", ");
+        // Only the model hears of a card.
+        let tried = |line: &Ended| {
+            let mends = mends(&place.config, &asked.cause().asked, line);
+            Some(self.did(line) + &mends.map(|mends| format!(". {mends}")).unwrap_or_default())
+        };
         // Nothing runs after such a line.
         if let Some(why) = lines.last().and_then(held_back) {
             return match lines.len() {
@@ -352,14 +357,14 @@ impl Instant {
             How::Failed(why) => Some(match NotDone::of(why) {
                 // Somebody can look what lies there, or whether it came up after all.
                 Some(NotDone::OpenNotFound | NotDone::OpenFailed | NotDone::OpenTimeout) if self.opens_a_path() => {
-                    unknown(why, Some(self.did(line)))
+                    unknown(why, tried(line))
                 }
                 // "Abre internet": nobody has an app or a folder of that name.
-                Some(NotDone::OpenNotFound) if !lists_names(why) => unknown(why, None),
+                Some(NotDone::OpenNotFound) if !lists_names(why) && !self.is_of_a_card => unknown(why, None),
                 // With the names of those that are there, to find the one they mean. A
                 // number can mean no other.
                 Some(NotDone::OpenNotFound | NotDone::NoTab) if how_many_tabs(why).is_none() => {
-                    unknown(why, Some(self.did(line)))
+                    unknown(why, tried(line))
                 }
                 // It was there when the app told of it, and nothing was pressed.
                 Some(NotDone::NoCommand | NotDone::ElementDisabled | NotDone::StaleTarget) if self.goes_by_name() => {

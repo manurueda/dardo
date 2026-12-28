@@ -5,7 +5,7 @@ use dardo_gate::AskedFor;
 use dardo_kernel::config::Card;
 use dardo_knows::Page;
 use dardo_lines::itself::{Part, part_of};
-use dardo_live::News;
+use dardo_live::{News, Ordered};
 use dardo_protocol::Origin;
 
 use super::*;
@@ -610,6 +610,47 @@ async fn a_name_of_theirs_opens_what_its_card_says() {
     desk.order("Abre Lince.").unwrap().run.await;
     assert_eq!(world.app.lines().pop().unwrap(), "open \"Lince\"");
     assert!(desk.order("Vete a Lince.").is_none());
+}
+
+/// The folder has gone. The model hears whose it was, and the card stays as it is until they say where that is now.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_card_that_opens_nothing_is_put_right_once_they_say_so() {
+    let with_cards = Config {
+        cards: true,
+        ..config()
+    };
+    let world = World::with(json!({"mode": "drive"}), ScriptedModel::new([""; 0]), with_cards);
+    world.app.says_yes.set(true);
+    let desk = desk(&world, &world.session.live).await;
+    has_cards(&world, "## Lince\nopens: ~/work/lince-web\n## Molino\nopens: Mill");
+    let fails = || world.app.fails.borrow_mut().push_back("open_not_found");
+    for (words, name) in [("Abre Lince.", "Lince"), ("Open Molino.", "Molino")] {
+        fails();
+        let Ordered::Unknown { why, tried } = desk.order(words).unwrap().run.await else {
+            panic!("{words}")
+        };
+        assert!(tried.is_some_and(|tried| tried.contains(&format!("Their card {name:?} says that it opens this"))));
+        assert!(!why.contains("card"), "{why}");
+    }
+    desk.tell(says("Abre la web nueva"));
+    fails();
+    let turn = desk.take_turn().unwrap();
+    let ended = turn.act("open \"~/work/lince-web\"").await.unwrap().to_string();
+    assert!(
+        ended.contains("Their card \"Lince\" says that it opens this"),
+        "{ended}"
+    );
+    fails();
+    let ended = turn.act("open \"~/work/other\"").await.unwrap().to_string();
+    assert!(!ended.contains("card"), "{ended}");
+    drop(turn);
+    let now = ["opens: ~/jobs/lince".to_owned()];
+    assert!(desk.know("Lince", &now).is_err());
+    assert_eq!(known(&world)[0], "Lince (opens: ~/work/lince-web)");
+    desk.tell(says("Lince está ahora en ~/jobs/lince, recuérdalo"));
+    assert!(desk.know("Lince", &now).is_ok());
+    desk.order("Abre Lince.").unwrap().run.await;
+    assert_eq!(world.app.lines().pop().unwrap(), "open \"~/jobs/lince\"");
 }
 
 /// Another program would hear where it is.

@@ -350,6 +350,8 @@ want something (`look_in_their_file`):
   (`opens.rs`). An app with that very name comes first, and so does what is open under it. The
   gate asks as it would without a card, and another program hears nothing of it.
 - "Remember that this is Lince" lets a line write down what a line before it has opened.
+- When what a card opens is no longer there, the model hears which card that is, looks for it
+  and asks them. The card stays as it is until they say so.
 - What cannot be read is never written over.
 - No model is told of a secret that they wrote there themselves, nor of the cards that
   come after 4,000 letters of them. Both stay in the file.

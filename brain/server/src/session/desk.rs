@@ -17,7 +17,7 @@ use dardo_list::Id;
 use dardo_live::{
     ActingTurn, Adds, Answer, Before, Delegated, Desk, Eyes, Finder, News, Note, Order, Ordered, Plan, Since, Step,
 };
-use dardo_planner::Ended;
+use dardo_planner::{Ended, How};
 use dardo_protocol::brain::{
     InkDraw, InkShape, LiveActivity, LiveTranscript, PlanUpdated, Speaker, StepTo, StepWhy, Unread,
 };
@@ -692,11 +692,15 @@ impl ActingTurn for LiveTurn {
         let ended = self.place.act(self.turn.clone(), self.asked.clone(), vec![line.into()]);
         Box::pin(async move {
             let mut lines = ended.await.map_err(|refusal| refusal.to_string())?;
-            let ended = lines.pop().ok_or("the line did not run")?;
+            let mut ended = lines.pop().ok_or("the line did not run")?;
             if ended.is_gone() {
                 // No model has to find the words for that.
                 self.place.paid_nothing();
                 return Err(format!("{}{HAS_READ}", ended.how));
+            }
+            let mends = remembered::mends(&self.place.config, &self.asked.cause().asked, &ended);
+            if let (Some(mends), How::Failed(why)) = (mends, &mut ended.how) {
+                *why += &format!(". {mends}");
             }
             Ok(ended)
         })

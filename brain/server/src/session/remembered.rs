@@ -14,7 +14,10 @@ use dardo_kernel::config::{Book, Card, Remembered};
 use dardo_kernel::job::unless;
 use dardo_kernel::redact::{holds_a_secret, is_never_kept};
 use dardo_knows::{Gone, Opens, fits, listed, opens};
+use dardo_lines::all_said;
 use dardo_lines::called::plain;
+use dardo_planner::{Ended, How};
+use dardo_protocol::NotDone;
 use dardo_text::pattern::Pattern;
 use dardo_text::text::{len, squash};
 use dardo_text::unicode::lower_without_marks;
@@ -283,6 +286,19 @@ pub fn on_a_card(name: &str, config: &Config) -> Opens {
         true => Opens::Nothing,
         false => opens(&book, name),
     }
+}
+
+/// How the card gets right again that says to open what this line has not found. For a model that works for them.
+pub fn mends(config: &Config, asked: &AskedFor, ended: &Ended) -> Option<String> {
+    let is_theirs = config.cards && asked.program().is_none();
+    let How::Failed(why) = &ended.how else {
+        return None;
+    };
+    if !is_theirs || NotDone::of(why) != Some(NotDone::OpenNotFound) {
+        return None;
+    }
+    let what = all_said(&ended.line).into_iter().next()?;
+    dardo_knows::mends(&config.remembered.book()?, &what)
 }
 
 /// All that they can say to open what stands on a card.

@@ -30,6 +30,17 @@ pub fn opens(book: &Book, name: &str) -> Opens {
     }
 }
 
+/// A line opened nothing with this, and just that stands on a card. For a model: whose it is, and how it gets right again.
+pub fn mends(book: &Book, what: &str) -> Option<String> {
+    // Another disk may only not be connected.
+    let mut cards = book.cards.iter().filter(|_| !what.starts_with("/Volumes/"));
+    let name = &cards.find(|card| card.opens.as_deref() == Some(what))?.name;
+    Some(format!(
+        "Their card {name:?} says that it opens this, and nothing is there. Look where it is now and tell them. Once they \
+         say that it is the one, write: remember {name:?} \"opens: …\""
+    ))
+}
+
 /// Whatever they can say to open one of them.
 pub fn openable(book: &Book) -> Vec<String> {
     let cards = book.cards.iter().filter(|card| card.opens.is_some());
@@ -40,6 +51,18 @@ pub fn openable(book: &Book) -> Vec<String> {
 mod tests {
     use super::*;
     use crate::page::Page;
+
+    #[test]
+    fn a_card_that_opens_nothing_says_so_to_the_model() {
+        let book = Page::read("## Lince\nopens: ~/work/lince-web\n## The photos\nopens: /Volumes/Photos/2026").book;
+        assert!(
+            mends(&book, "~/work/lince-web").is_some_and(|told| told.starts_with("Their card \"Lince\" says")
+                && told.ends_with(" write: remember \"Lince\" \"opens: …\""))
+        );
+        for what in ["/Volumes/Photos/2026", "~/work/lince", "Lince", ""] {
+            assert_eq!(mends(&book, what), None, "{what}");
+        }
+    }
 
     #[test]
     fn a_name_means_the_card_that_is_called_so() {

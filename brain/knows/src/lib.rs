@@ -16,7 +16,7 @@ mod take;
 pub use ends::held;
 pub use file::Knows;
 pub use fits::fits;
-pub use opens::{Opens, openable, opens};
+pub use opens::{Opens, mends, openable, opens};
 pub use page::Page;
 pub use put::{Change, New};
 pub use take::{Gone, listed, remove, the_one};
