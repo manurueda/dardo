@@ -25,6 +25,8 @@ accessibility.full = "Dardo ne peut ni lire ni utiliser les autres apps : il n
 microphone.full = "Dardo ne peut pas vous entendre. Dans Réglages système > Confidentialité et sécurité > Micro, activez Dardo."
 # en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
 some_apps_only.full = "macOS ne laisse Dardo utiliser que les apps que vous avez choisies, et ce qu’il tape peut se perdre. Donnez-lui accès à tout le Mac dans Réglages système > Confidentialité et sécurité > System & App Protection Override, ou activez « Travailler derrière mes fenêtres » dans les réglages de Dardo pour qu’il travaille dans l’une de ces apps."
+# en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
+input_monitoring = "Dardo ne peut pas savoir quand vous utilisez la souris ou le clavier. Dans Réglages système > Confidentialité et sécurité > Surveillance des entrées, activez Dardo (et non votre terminal). Il est déjà activé? Retirez-le de cette liste avec -, puis quittez Dardo et rouvrez-le."
 
 [welcome]
 # en: Say “write a shopping list”

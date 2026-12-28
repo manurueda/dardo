@@ -148,6 +148,8 @@ microphone.full = "நீங்கள் சொல்வது Dardo-வுக�
 some_apps_only.short = "Dardo-வுக்கு அனுமதி சில ஆப்களில் மட்டுமே"
 # en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
 some_apps_only.full = "நீங்கள் தேர்ந்தெடுத்த ஆப்களை மட்டுமே பயன்படுத்த macOS Dardo-வை அனுமதிக்கிறது. அது டைப் செய்வது தொலைந்து போகலாம். System Settings > Privacy & Security > System & App Protection Override என்பதில் Mac முழுவதையும் பயன்படுத்த அனுமதியுங்கள். அல்லது அந்த ஆப்களில் ஒன்றில் வேலை செய்ய, Dardo அமைப்புகளில் “விண்டோக்களின் பின்னால் வேலை செய்” என்பதை இயக்குங்கள்."
+# en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
+input_monitoring = "நீங்கள் மவுஸையோ கீபோர்டையோ எப்போது பயன்படுத்துகிறீர்கள் என்பது Dardo-வுக்குத் தெரிவதில்லை. System Settings > Privacy & Security > Input Monitoring என்பதில் Dardo-வை (உங்கள் டெர்மினலை அல்ல) இயக்குங்கள். ஏற்கெனவே இயக்கியுள்ளீர்களா? அங்கே - பட்டனால் அதை நீக்குங்கள். பிறகு Dardo-விலிருந்து வெளியேறி, அதை மீண்டும் திறங்கள்."
 # en: Dardo could not stop for you
 cannot_be_stopped = "சொன்னாலும் Dardo-வால் நிற்க முடியாது"
 # en: Your settings file has a mistake
@@ -1546,6 +1548,9 @@ not_gone = "அது இன்னும் போகவில்லை: Claude 
 no_reaction = "நான் பதில் சொல்லிவிட்டேன், ஆனால் Claude Code இன்னும் எதுவும் செய்யவில்லை."
 # en: Claude Code has your message now.
 gone = "உங்கள் மெசேஜ் இப்போது Claude Code-க்குக் கிடைத்துவிட்டது."
+
+# en: I did nothing with that.
+did_nothing = "அதில் நான் எதுவும் செய்யவில்லை."
 
 # en: It is open.
 is_open = "அது திறந்துள்ளது."

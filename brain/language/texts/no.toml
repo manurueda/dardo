@@ -149,6 +149,8 @@ microphone.full = "Dardo kan ikke høre deg. Slå på Dardo i Systeminnstillinge
 some_apps_only.short = "Dardo får bare bruke valgte apper"
 # en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
 some_apps_only.full = "macOS lar Dardo bare bruke appene du har valgt, og det den skriver, kan gå tapt. Gi den tilgang til hele Macen i Systeminnstillinger > Personvern og sikkerhet > System & App Protection Override. Eller slå på «Jobb bak vinduene mine» i innstillingene til Dardo, så jobber den i en av de appene."
+# en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
+input_monitoring = "Dardo merker ikke når du bruker musen eller tastaturet. Slå på Dardo (ikke terminalen din) i Systeminnstillinger > Personvern og sikkerhet > Inndataovervåkning. Er den allerede på? Fjern den der med -, avslutt deretter Dardo, og åpne den igjen."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Du ville ikke kunne stoppe Dardo"
 # en: Your settings file has a mistake
@@ -1547,6 +1549,9 @@ not_gone = "Meldingen din er ikke sendt ennå: Den står fortsatt i skrivefeltet
 no_reaction = "Jeg har svart, men Claude Code har ikke reagert ennå."
 # en: Claude Code has your message now.
 gone = "Claude Code har meldingen din nå."
+
+# en: I did nothing with that.
+did_nothing = "Det gjorde jeg ikke noe med."
 
 # en: It is open.
 is_open = "Appen er åpen."

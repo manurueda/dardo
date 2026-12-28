@@ -11,6 +11,7 @@ mod did;
 mod glance;
 mod hearing;
 mod internet;
+mod left;
 mod lights;
 mod limits;
 mod live;
@@ -172,6 +173,8 @@ struct App {
     is_unheard: bool,
     /// Which they are, or why they do not work.
     talk_keys: Result<TalkKey, String>,
+    /// Whether anybody hears them take over, and the keys that macOS tells no window of.
+    is_guarded: bool,
     /// Whether anything went on at the last two Esc.
     escaped: [bool; 2],
     /// Their look at the steps of what it is doing.
@@ -355,6 +358,7 @@ impl App {
             said: vec![],
             is_unheard: false,
             talk_keys: Ok(TalkKey::ControlTwice),
+            is_guarded: true,
             escaped: [false; 2],
             glance: Glance::default(),
             check: None,

@@ -274,13 +274,13 @@ impl Mac for FakeMac {
         (Box::new(running), sees)
     }
 
-    fn guard(&self) -> Result<(Rc<dyn Guard>, UnboundedReceiver<Takeover>), String> {
+    fn guard(&self) -> Option<(Rc<dyn Guard>, UnboundedReceiver<Takeover>)> {
         if self.deaf.get() {
-            return Err("cannot hear the mouse".into());
+            return None;
         }
         let (told, takeovers) = unbounded_channel();
         self.takeovers.replace(Some(told));
-        Ok((self.guard.clone(), takeovers))
+        Some((self.guard.clone(), takeovers))
     }
 
     fn access(&self, permission: Permission) -> Access {

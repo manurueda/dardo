@@ -26,7 +26,7 @@ use dardo_kernel::phrases::Phrases;
 use dardo_kernel::speech::Samples;
 use dardo_kernel::{Job, Recognizer, Sentence, SpeechError};
 use dardo_protocol::media::RATE;
-use dardo_speech::{OnePhrase, Pause, PauseWatch, Vad, Voice, clean_transcript, join, wake};
+use dardo_speech::{OnePhrase, Pause, PauseWatch, Vad, Voice, clean_transcript, doubted, in_doubt, join, wake};
 use dardo_text::tongue::Tongue;
 use tokio::time::Instant;
 
@@ -67,8 +67,8 @@ const THINKS: Duration = Duration::from_secs(2);
 pub enum Heard {
     /// The user began to talk, or went on after a pause.
     Talking,
-    /// What they said so far; nothing when it was only a noise. They may have
-    /// finished.
+    /// What they said so far; nothing when it was only a noise, and `in_doubt` when it
+    /// may have been one. They may have finished.
     Paused(Result<String, SpeechError>),
     /// They had.
     Done,
@@ -380,13 +380,13 @@ impl Ears {
         let unvoiced = self.unvoiced.clone();
         Job::spawn(async move {
             let Some(before) = before else {
-                return words_in(&*speech, samples, &unvoiced).await;
+                return words_in(&*speech, samples, &unvoiced, true).await;
             };
-            let rest = words_in(&*speech, samples.clone(), &unvoiced).await?;
+            let rest = words_in(&*speech, samples.clone(), &unvoiced, false).await?;
             if let Some(all) = join(&before, &rest) {
                 return Ok(all);
             }
-            let rest = words_in(&*speech, samples[AGAIN..].into(), &unvoiced).await?;
+            let rest = words_in(&*speech, samples[AGAIN..].into(), &unvoiced, false).await?;
             Ok(format!("{before} {rest}").trim().to_owned())
         })
     }
@@ -477,7 +477,9 @@ impl Ears {
 }
 
 fn is_a_word(heard: &Heard) -> bool {
-    matches!(heard, Heard::Paused(Ok(words)) if !words.is_empty() && !words.contains(' '))
+    let Heard::Paused(Ok(words)) = heard else { return false };
+    let words = doubted(words).unwrap_or(words);
+    !words.is_empty() && !words.contains(' ')
 }
 
 /// A sound fades, also where nothing at all comes after it. Here its last moment is about as loud as all of it.
@@ -490,12 +492,19 @@ fn breaks_off(samples: &[i16]) -> bool {
     last + 1 < samples.len() && loudest(end).map(|it| it * 8) > loudest(samples)
 }
 
-async fn words_in(speech: &dyn Recognizer, samples: Samples, unvoiced: &Cell<bool>) -> Words {
+/// `is_all`: it is all that they said in this go. Then a word in doubt is told as that, since whoever has asked them
+/// something may want it.
+async fn words_in(speech: &dyn Recognizer, samples: Samples, unvoiced: &Cell<bool>, is_all: bool) -> Words {
     unvoiced.set(false);
     let words = speech.transcribe(samples.clone(), RATE).await?;
-    let (words, is_unvoiced) = voiced(clean_transcript(&words), &samples);
+    let may_be_nobody = doubted(&words).filter(|_| is_all);
+    let heard = may_be_nobody.map_or_else(|| clean_transcript(&words), str::to_owned);
+    let (heard, is_unvoiced) = voiced(heard, &samples);
     unvoiced.set(is_unvoiced);
-    Ok(words)
+    Ok(match may_be_nobody {
+        Some(_) if !heard.is_empty() => in_doubt(&heard),
+        _ => heard,
+    })
 }
 
 #[cfg(test)]
@@ -623,6 +632,23 @@ mod tests {
             ]
         );
         assert_eq!(model.heard.borrow().len(), 1, "it is transcribed once");
+    }
+
+    /// Whoever asked them something may want it, and nobody else.
+    #[tokio::test(start_paused = true)]
+    async fn a_word_in_doubt_is_told_as_that_and_is_none_among_others() {
+        let yeah = in_doubt("Yeah.");
+        let model = ScriptedRecognizer::saying([&*yeah, &format!("{yeah} open the mail")]);
+        let (mut ears, mut phrases) = recorded(&model);
+        let sounds = [speech(600), quiet(800)];
+        for words in [&yeah, "open the mail"] {
+            assert_eq!(
+                in_order(&mut ears, &sounds).await,
+                [Heard::Talking, paused(words), Heard::Done]
+            );
+        }
+        let told: Vec<String> = told(&mut phrases).into_iter().map(|(words, _)| words).collect();
+        assert_eq!(told, ["", "open the mail"]);
     }
 
     /// The microphone is gone, and whoever sends its sound says so with silence.
@@ -864,6 +890,7 @@ mod tests {
         let two_bursts = [speech(300), quiet(300), speech(300), quiet(800)];
         for (words, told) in [
             (["What?", "(cough)"], vec![""]),
+            ([&*in_doubt("Yeah."), "yeah, go back"], vec!["yeah, go back"]),
             (["Wait", "wait, go back"], vec!["wait, go back"]),
             (["go back", "go back, please"], vec!["go back", "go back, please"]),
         ] {

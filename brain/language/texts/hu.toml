@@ -148,6 +148,8 @@ microphone.full = "A Dardo nem hallja Önt. Kapcsolja be a Dardót itt: Rendszer
 some_apps_only.short = "A Dardo csak a választott appokat éri el"
 # en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
 some_apps_only.full = "A macOS csak azokat az appokat engedi használni a Dardónak, amelyeket Ön kiválasztott, és amit a Dardo gépel, elveszhet. Engedélyezze neki az egész Macet itt: Rendszerbeállítások > Adatvédelem és biztonság > System & App Protection Override. Vagy kapcsolja be a Dardo beállításaiban ezt: „Munka az ablakaim mögött”, hogy ezek egyikében dolgozzon."
+# en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
+input_monitoring = "A Dardo nem veszi észre, amikor az egeret vagy a billentyűzetet használja. Kapcsolja be a Dardót (ne a terminált) itt: Rendszerbeállítások > Adatvédelem és biztonság > Bemenet figyelése. Már be van kapcsolva? Távolítsa el ott a - gombbal, utána lépjen ki a Dardóból, és nyissa meg újra."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Ön nem tudná leállítani a Dardót"
 # en: Your settings file has a mistake
@@ -1546,6 +1548,9 @@ not_gone = "Még nem ment el: a szöveg még a Claude Code beviteli mezőjében 
 no_reaction = "Válaszoltam, de a Claude Code még nem reagált."
 # en: Claude Code has your message now.
 gone = "A Claude Code megkapta az üzenetét."
+
+# en: I did nothing with that.
+did_nothing = "Ezzel nem csináltam semmit."
 
 # en: It is open.
 is_open = "Megnyitva."

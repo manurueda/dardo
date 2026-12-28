@@ -12,7 +12,7 @@ use super::Left;
 use crate::desk::{Desk, News, Note};
 use crate::ears::{Ears, Heard};
 use crate::history::PAST_LASTS;
-use crate::live::{Work, is_noise};
+use crate::live::{Work, counted};
 use crate::meant::{Are, Asks, At, End, Goes, Meant, Pause, Tell, Then};
 use crate::request::only_goes_on;
 use crate::user::{Request, User};
@@ -135,11 +135,8 @@ impl Heeds {
         quiet_since: Instant,
         may_say_for_whom: bool,
     ) -> Are {
-        let is_asked = user.asked.is_some() || self.is_asked();
-        let said = said.map(|words| match is_noise(&words) && !is_asked {
-            true => String::new(),
-            false => words,
-        });
+        let (line, model) = (user.asked.is_some(), self.is_asked());
+        let said = said.map(|words| counted(&words, line, model).to_owned());
         self.desk.note(Note::Silent(quiet_since));
         user.pauses(said, true, may_say_for_whom);
         are(user).unwrap_or(Are::Nothing)

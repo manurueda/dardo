@@ -150,6 +150,8 @@ microphone.full = "Dardo non può sentirti. In Impostazioni di Sistema > Privacy
 some_apps_only.short = "Dardo può usare solo le app scelte da te"
 # en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
 some_apps_only.full = "macOS permette a Dardo di usare solo le app che hai scelto, e quello che scrive può andare perso. Dagli accesso a tutto il Mac in Impostazioni di Sistema > Privacy e sicurezza > System & App Protection Override, oppure attiva “Lavora dietro le mie finestre” nelle impostazioni di Dardo, così lavora in una di quelle app."
+# en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
+input_monitoring = "Dardo non può sapere quando usi il mouse o la tastiera. In Impostazioni di Sistema > Privacy e sicurezza > Monitoraggio input, attiva Dardo (non il tuo terminale). È già attivo? Toglilo da lì con -, poi esci da Dardo e riaprilo."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Non potresti fermare Dardo"
 # en: Your settings file has a mistake
@@ -1566,6 +1568,9 @@ not_gone = "Non è ancora partito: è ancora nella casella di testo di Claude Co
 no_reaction = "Ho risposto, ma Claude Code non ha ancora reagito."
 # en: Claude Code has your message now.
 gone = "Ora Claude Code ha il tuo messaggio."
+
+# en: I did nothing with that.
+did_nothing = "Non ne ho fatto nulla."
 
 # en: It is open.
 is_open = "È aperto."

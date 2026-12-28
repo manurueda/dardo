@@ -151,6 +151,8 @@ microphone.full = "Dardo vás neslyší. V Nastavení systému > Soukromí a z
 some_apps_only.short = "Dardo smí používat jen vybrané aplikace"
 # en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
 some_apps_only.full = "Dardo smí v macOS používat jen aplikace, které jste vybrali, a to, co píše, se může ztratit. Přístup k celému Macu mu dáte v Nastavení systému > Soukromí a zabezpečení > System & App Protection Override. Nebo v nastavení Dardo zapněte „Pracovat za mými okny“ a bude pracovat v jedné z těchto aplikací."
+# en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
+input_monitoring = "Dardo nepozná, kdy používáte myš nebo klávesnici. V Nastavení systému > Soukromí a zabezpečení > Monitorování vstupu zapněte Dardo (ne terminál). Už je zapnutý? Odeberte ho tam tlačítkem -, potom Dardo ukončete a znovu otevřete."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Dardo by se nedal zastavit"
 # en: Your settings file has a mistake
@@ -1587,6 +1589,9 @@ not_gone = "Ještě to neodešlo: text je pořád v poli Claude Code."
 no_reaction = "Odpověděl jsem, ale Claude Code ještě nezareagoval."
 # en: Claude Code has your message now.
 gone = "Claude Code už má vaši zprávu."
+
+# en: I did nothing with that.
+did_nothing = "Nic jsem s tím neudělal."
 
 # en: It is open.
 is_open = "Je to otevřené."

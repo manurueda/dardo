@@ -145,6 +145,8 @@ microphone.full = "Dardo 听不见你说话。请在“系统设置 > 隐私与�
 some_apps_only.short = "Dardo 只能使用你选的应用"
 # en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
 some_apps_only.full = "macOS 只让 Dardo 使用你选的应用，它打的字可能会丢失。请在“系统设置 > 隐私与安全 > System & App Protection Override”中允许它使用整台 Mac，或者在 Dardo 的设置里打开“在我的窗口后面干活”，让它在其中一个应用里干活。"
+# en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
+input_monitoring = "你使用鼠标或键盘时，Dardo 无法察觉。请在“系统设置 > 隐私与安全 > 输入监控”中打开 Dardo 的开关（不是终端的）。开关已经开着？先用 - 把它移除，然后退出 Dardo，再重新打开。"
 # en: Dardo could not stop for you
 cannot_be_stopped = "你叫停时，Dardo 会停不下来"
 # en: Your settings file has a mistake
@@ -1505,6 +1507,9 @@ not_gone = "还没发出去：消息还在 Claude Code 的输入框里。"
 no_reaction = "我已经回答了，但 Claude Code 还没有反应。"
 # en: Claude Code has your message now.
 gone = "Claude Code 已经收到你的消息了。"
+
+# en: I did nothing with that.
+did_nothing = "这句话我没有处理。"
 
 # en: It is open.
 is_open = "已经打开了。"

@@ -97,9 +97,9 @@ struct RunLoop(CFRetained<CFRunLoop>);
 unsafe impl Send for RunLoop {}
 
 impl Tap {
-    /// `brake`, `touched`: of the hands. The one is pulled and the other written before anybody hears of it.
-    pub fn start(brake: Brake, touched: Touched) -> Result<(Tap, UnboundedReceiver<Takeover>), &'static str> {
-        const REFUSED: &str = "cannot hear the mouse and the keyboard (allow Accessibility or Input Monitoring)";
+    /// `brake`, `touched`: of the hands. The one is pulled and the other written before anybody hears of it. `None`:
+    /// macOS does not let Dardo hear them, or keeps that switched off.
+    pub fn start(brake: Brake, touched: Touched) -> Option<(Tap, UnboundedReceiver<Takeover>)> {
         let heeded = Arc::new(Heeded::default());
         let (told, takeovers) = unbounded_channel();
         let (started, start) = mpsc::channel();
@@ -115,15 +115,14 @@ impl Tap {
                 ears.close();
             }
         };
-        let thread = thread::Builder::new().name("takeover".into()).spawn(listen);
-        let thread = thread.map_err(|_| REFUSED)?;
-        let run_loop = start.recv().ok().flatten().ok_or(REFUSED)?;
+        let thread = thread::Builder::new().name("takeover".into()).spawn(listen).ok()?;
+        let run_loop = start.recv().ok().flatten()?;
         let tap = Tap {
             heeded,
             run_loop,
             thread: Some(thread),
         };
-        Ok((tap, takeovers))
+        Some((tap, takeovers))
     }
 
     /// Whether there is something now that the user can interrupt, and with what.
@@ -208,8 +207,19 @@ impl Ears {
         run_loop.add_source(Some(&source), unsafe { kCFRunLoopCommonModes });
         self.add_timer(&run_loop)?;
         CGEvent::tap_enable(&port, true);
+        let is_on = CGEvent::tap_is_enabled(&port);
         self.port.set(port).ok()?;
+        self.keep(is_on)?;
         Some(RunLoop(run_loop))
+    }
+
+    /// macOS may give a tap that stays off whoever enables it, and no error: seen with a permission that was from
+    /// another signature of the app. It hears nothing.
+    fn keep(&self, is_on: bool) -> Option<()> {
+        if !is_on {
+            self.close();
+        }
+        is_on.then_some(())
     }
 
     /// One for all the times that they wait. Whoever wants it to go off gives it
@@ -392,6 +402,16 @@ mod tests {
     fn mouse(kind: CGEventType) -> CFRetained<CGEvent> {
         let at = CGPoint { x: 10.0, y: 20.0 };
         CGEvent::new_mouse_event(None, kind, at, CGMouseButton::Left).unwrap()
+    }
+
+    #[test]
+    fn a_tap_that_macos_keeps_switched_off_is_closed_and_counts_as_none() {
+        let (told, _takeovers) = unbounded_channel();
+        let ears = Ears::new(Arc::default(), Brake::default(), Touched::default(), told);
+        ears.add_timer(&CFRunLoop::current().unwrap()).unwrap();
+        let is_there = || ears.timer.get().unwrap().is_valid();
+        assert!(ears.keep(true).is_some() && is_there());
+        assert!(ears.keep(false).is_none() && !is_there());
     }
 
     #[test]

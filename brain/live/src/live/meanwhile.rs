@@ -23,7 +23,7 @@ use tokio::sync::{SetOnce, oneshot};
 use tokio::time::{Instant, sleep, sleep_until};
 
 use self::heeds::{Heeds, Trial};
-use super::{Event, Meanwhile, SOON, Talk, Task, Work, is_noise};
+use super::{Event, Meanwhile, SOON, Talk, Task, Work, counted};
 use crate::desk::News;
 use crate::directed::directs;
 use crate::ears::Heard;
@@ -490,12 +490,15 @@ impl Alongside {
                         None
                     }
                     Event::Heard(Heard::Paused(said)) => {
-                        let was_noise = holds && said.as_ref().is_ok_and(|words| is_noise(words));
+                        let was_noise =
+                            holds && said.as_ref().is_ok_and(|words| counted(words, false, false).is_empty());
                         holds &= user.is_at_theirs();
-                        let is_for_the_hand = if user.is_about_the_steps(&said) {
+                        // A word in doubt answers no line, and is about no steps.
+                        let sure = said.clone().map(|words| counted(&words, true, false).to_owned());
+                        let is_for_the_hand = if user.is_about_the_steps(&sure) {
                             Some(Are::Steps)
                         } else {
-                            (user.answers_at_work(&said) || was_noise).then_some(Are::Nothing)
+                            (user.answers_at_work(&sure) || was_noise).then_some(Are::Nothing)
                         };
                         // Before anything has come of the question, the line that waits is one of a job. Words that
                         // nobody understood are no answer, and it goes on waiting.

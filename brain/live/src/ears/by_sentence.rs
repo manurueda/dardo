@@ -10,6 +10,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use dardo_protocol::media::RATE;
+use dardo_speech::doubted;
 use dardo_text::ending::Ending;
 use dardo_text::tongue::Tongue;
 use tokio::time::Instant;
@@ -66,9 +67,11 @@ impl BySentence {
     /// All that they said in this go, and when they talked until then. The answer is
     /// what of it is over, and its end waits.
     pub fn hears(&mut self, words: &Words, talked: &Talked) -> Vec<Change> {
+        // What may be nobody is no sentence.
         let changes = words
             .as_ref()
             .ok()
+            .filter(|words| doubted(words).is_none())
             .and_then(|words| self.sentences.hears(words, talked));
         let Some(Changes { over, last }) = changes else {
             return vec![];

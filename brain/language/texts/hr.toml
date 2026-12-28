@@ -151,6 +151,8 @@ microphone.full = "Dardo vas ne čuje. U Postavkama sustava > Privatnost i sigur
 some_apps_only.short = "Dardo smije samo u odabrane aplikacije"
 # en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
 some_apps_only.full = "Dardo u sustavu macOS smije koristiti samo aplikacije koje ste odabrali, a ono što tipka može se izgubiti. Pristup cijelom Macu dajte mu u Postavkama sustava > Privatnost i sigurnost > System & App Protection Override. Ili u postavkama aplikacije Dardo uključite „Rad iza mojih prozora” pa će raditi u jednoj od tih aplikacija."
+# en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
+input_monitoring = "Dardo ne može znati kada koristite miš ili tipkovnicu. U Postavkama sustava > Privatnost i sigurnost > Nadzor unosa uključite Dardo (ne terminal). Već je uključen? Ondje ga uklonite gumbom -, zatim zatvorite Dardo i ponovno ga otvorite."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Dardo se ne bi mogao zaustaviti"
 # en: Your settings file has a mistake
@@ -1587,6 +1589,9 @@ not_gone = "Još nije otišlo: tekst je još u polju Claude Code."
 no_reaction = "Odgovorio sam, ali Claude Code još nije reagirao."
 # en: Claude Code has your message now.
 gone = "Claude Code sada ima vašu poruku."
+
+# en: I did nothing with that.
+did_nothing = "Nisam ništa učinio s tim."
 
 # en: It is open.
 is_open = "Otvoreno je."
