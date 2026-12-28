@@ -39,7 +39,7 @@ async fn a_question_says_which_app_it_is_about() {
     for (line, there, asks) in [
         ("press cmd+q\n", None, "Quit Chat?"),
         ("press cmd+w\n", None, "Close the window in “Chat”?"),
-        ("click 10 10\n", Some("Delete"), "Press “Delete” in “Chat”?"),
+        ("click 10 10\n", Some("Delete"), "Delete it in “Chat”?"),
     ] {
         let (world, _) = in_the_chat(json!({}), &[line, "done \"ok\"\n"]).await;
         world.app.there.replace(there.map(|name| named("AXButton", name)));

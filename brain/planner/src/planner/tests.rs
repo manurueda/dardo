@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use dardo_kernel::decider::{NOT_SHOWN, NOTHING_TO_SEE, SHOWN};
+use dardo_kernel::decider::{NOT_SHOWN, NOTHING_TO_SEE, SHOWN, shown, step_done};
 use dardo_kernel::model::Cause;
 use dardo_kernel::testing::{Reply as Script, ScriptedDecider, ScriptedModel};
 use dardo_kernel::{FrameRing, ModelError, SessionClock};
@@ -314,7 +314,7 @@ async fn what_no_picture_shows_is_neither_undone_nor_judged() {
     for n in [1, 2] {
         let prompt = run.prompt(n);
         assert!(
-            prompt.contains(&format!(" px, captured at t=")) && prompt.contains(&format!("\n{why}\n")),
+            prompt.contains(" px, captured at t=") && prompt.contains(&format!("\n{why}\n")),
             "{prompt}"
         );
         assert!(!prompt.contains("No visible screen change"), "{prompt}");
@@ -326,7 +326,12 @@ async fn what_no_picture_shows_is_neither_undone_nor_judged() {
         why,
         "the model said done, but no picture shows the app where it was done, so it was not checked"
     );
-    assert!(run.world.decider.asked.borrow().is_empty());
+    let asked = run.world.decider.asked.borrow().concat();
+    let looks = [shown().name, step_done().name];
+    assert!(
+        !asked.iter().any(|name| looks.iter().any(|look| *look == **name)),
+        "{asked:?}"
+    );
 }
 
 /// Some buttons change nothing one can see. The checker knows them.

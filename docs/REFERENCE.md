@@ -174,11 +174,11 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   or a window that lies on another one, or types in one there, they go there, and stay until you move the
   pointer.
 - With **Work behind my windows** on, Claude gets pictures of the app that Dardo works in, with all that its
-  windows show, also where yours lie over them. That begins once Dardo has opened that app or pressed
-  something in it, and ends with what you asked for: then the pictures are of your screen again. Of your
-  other apps behind the one in front it gets none. When that app shows no window on the desktop where you
-  are, as while one of yours fills the screen, Claude gets your screen, hears that the app is not on it, and
-  presses nothing in what is yours.
+  windows show, also where yours lie over them. That begins once Dardo has opened that app or done something
+  in it, and ends with what you asked for: then the pictures are of your screen again. What your windows
+  cover of any other app is in none of them. While that app shows no window on the desktop where you are, as
+  when one of yours fills the screen, the pictures are of your screen, Claude hears that the app is not on
+  it, and it presses nothing in what is yours.
 - A picture of the screen can go to Claude as soon as you begin to talk, before your words are
   there, because Claude takes longer to read it than to read them. That is so after an order that
   was about the screen, while the screen keeps still. Mute the microphone, or turn Live off, and

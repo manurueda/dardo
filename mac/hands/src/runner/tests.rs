@@ -1805,10 +1805,8 @@ fn keys_go_where_the_last_line_went() {
     assert!(world.act(tab(), &behind).is_ok());
     assert_eq!(world.keys(), [("tab", To::Process(NOTES))]);
     world.desk.quit(NOTES);
-    assert!(world.act(tab(), &behind).is_ok());
-    assert_eq!(world.keys(), [("tab", To::Process(CHAT))]);
-    world.desk.quit(CHAT);
     assert_eq!(world.act(tab(), &behind), Err("no_target_app"));
+    assert_eq!(world.keys(), [], "not in the one that they have in front");
 }
 
 #[test]

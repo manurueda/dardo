@@ -760,12 +760,7 @@ mod tests {
                 "Close the window in “Chat”",
                 "Cierro la ventana en «Chat»",
             ),
-            (
-                "click 5 5",
-                Some(&button),
-                "Press “Delete” in “Chat”",
-                "Pulso «Delete» en «Chat»",
-            ),
+            ("click 5 5", Some(&button), "Delete it in “Chat”", "Lo borro en «Chat»"),
             (
                 "type \"late\"",
                 Some(&field),

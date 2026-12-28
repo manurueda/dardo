@@ -11,8 +11,9 @@ use dardo_kernel::job::{off_thread, unless};
 use dardo_kernel::wire::Wire;
 use dardo_lines::keys::copies_the_screen;
 use dardo_lines::{Command, Verb};
-use dardo_protocol::brain::{CommandResult, CommandResults};
+use dardo_protocol::brain::{CommandResult, CommandResults, Unseen};
 use dardo_protocol::{Mode, NotDone, WireCommand, ev};
+use dardo_system::Process;
 use serde_json::{Map, Value, json};
 use tokio::sync::mpsc::UnboundedSender;
 use tokio::sync::{Notify, oneshot};
@@ -64,6 +65,8 @@ pub struct Worker {
     acted: Notify,
     /// The last line that has run.
     last: RefCell<Option<String>>,
+    /// The app behind the others that the brain has heard of last, and why no picture shows it.
+    told_where: Cell<Option<(Process, Option<Unseen>)>>,
 }
 
 /// Of a line that is done: when it began, and what the brain hears beside that.
@@ -94,6 +97,7 @@ impl Worker {
             through: Notify::new(),
             acted: Notify::new(),
             last: RefCell::default(),
+            told_where: Cell::default(),
         }
     }
 
@@ -262,20 +266,16 @@ impl Worker {
             there.map(|(app, _)| app)
         };
         let Some(app) = works_in() else {
-            return self.lets_go(tells);
+            return self.turns_back(tells);
         };
         let lies = self.screen.lies(app).await;
         if works_in() != Some(app) {
             // It came to an end meanwhile.
             return;
         }
-        let follows = || self.screen.follows().map(|it| (it.app, it.unseen));
-        let before = follows();
         let goes = self.screen.follow(lies);
         // Before the first picture of there: the brain would take the one that it has for that.
-        if follows() != before {
-            tells();
-        }
+        self.tells_where(tells);
         match goes {
             Some(Shows::Display(display)) => self.tell(Told::LooksAt(display)),
             Some(Shows::Behind(app, _)) => self.tell(Told::LooksInto(app)),
@@ -285,14 +285,19 @@ impl Worker {
     }
 
     /// It works in no app behind the others any more.
-    pub fn lets_go(&self, tells: &dyn Fn()) {
-        let has_followed = self.screen.follows().is_some();
+    pub fn turns_back(&self, tells: &dyn Fn()) {
         let turns = self.screen.let_go();
-        if has_followed {
-            tells();
-        }
+        self.tells_where(tells);
         if turns {
             self.tell(Told::LooksBack);
+        }
+    }
+
+    /// Which app it works in and whether a picture shows that, as soon as it is another or no longer so.
+    fn tells_where(&self, tells: &dyn Fn()) {
+        let now = self.screen.follows().map(|it| (it.app, it.unseen));
+        if self.told_where.replace(now) != now {
+            tells();
         }
     }
 

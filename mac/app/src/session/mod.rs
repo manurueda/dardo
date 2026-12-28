@@ -688,7 +688,7 @@ impl Session {
     /// Nothing goes on from the lines until now.
     fn is_through(&self) {
         self.devices.hands.forget();
-        self.worker.lets_go(&|| self.tell_state());
+        self.worker.turns_back(&|| self.tell_state());
         self.moves();
     }
 

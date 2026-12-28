@@ -146,10 +146,9 @@ async fn what_opens_out_of_their_sight_is_told_at_once_and_nothing_of_theirs_is_
         };
         let (world, _) = over_a_chat(settings, replies(live)).await;
         world.mac.desk.close_window(2);
-        world.types("I want to write something");
-        world.comes(|| world.model.turns() == 1).await;
         let start = Instant::now();
-        world.comes(|| world.model.turns() == 2).await;
+        world.types("I want to write something");
+        world.comes(|| world.model.turns() >= 2).await;
         let waited = start.elapsed();
         assert!(waited < Duration::from_secs(5), "{waited:?}, live: {live}");
         world.ends(1).await;
