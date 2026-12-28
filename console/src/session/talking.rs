@@ -61,6 +61,8 @@ pub(super) struct Talk {
     /// They have not read yet what was understood of that.
     is_unread: bool,
     says: Says,
+    /// What began last was said in a conversation, also when that is over by now.
+    is_talk: bool,
     /// The brain thinks about what they said. It does nothing with the mouse yet.
     thinks: bool,
     /// Of what they asked for, they have read what became of it.
@@ -105,6 +107,7 @@ impl Talk {
             holds: false,
             is_unread: false,
             says: Says::Nothing,
+            is_talk: false,
             thinks: false,
             is_told: false,
             knows_how: false,
@@ -439,7 +442,7 @@ impl Client {
             },
             BrainEvent::Say(_) => talk.is_told = true,
             BrainEvent::OrderBegan(order) => {
-                talk.is_told = false;
+                (talk.is_told, talk.is_talk) = (false, talk.live != Live::Off);
                 if mem::take(&mut talk.is_unread) {
                     self.words.push(as_theirs(&order.said));
                     self.tongue.hears(&order.said);
@@ -447,7 +450,7 @@ impl Client {
             }
             BrainEvent::OrderEnded(order) => {
                 // Of a task it is told what became of that.
-                let is_no_task = talk.live != Live::Off && order.by != By::Typed;
+                let is_no_task = talk.is_talk && order.by != By::Typed;
                 if is_no_task && !mem::replace(&mut talk.is_told, true) {
                     self.words.extend(what_became_of(order));
                 }

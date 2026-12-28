@@ -877,6 +877,12 @@ fn they_read_what_was_understood_and_what_came_of_it() {
     assert_eq!(ends(&mut they, "voice", "silent"), [""; 0], "that was not for Dardo");
     begins(&mut they);
     assert_eq!(ends(&mut they, "typed", "done"), [""; 0], "that is a task");
+    // It is done all the same.
+    begins(&mut they);
+    they.room.loses_it(Lost::Gone);
+    they.goes_on();
+    assert_eq!(they.heard().last().unwrap(), ev::LIVE_STOP);
+    assert_eq!(ends(&mut they, "voice", "done"), ["Done"]);
 }
 
 /// Nobody could stop it any more.
