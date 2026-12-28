@@ -87,7 +87,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 패널의 **설정**을 누르면 열려요. 할 수 있는 말이 거기 다 있고, 바로 해 볼 수 있게 버튼이 달린 것도 많아요. 가르쳐 준 단어와 단축어, 새 버전마다 달라진 점도 거기 있고, 지금까지 부탁한 일은 한 단계씩 되짚어 볼 수 있어요.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Dardo의 패널. 지금 상태, 음소거하는 키와 스위치, 마지막으로 부탁받은 일, 창 뒤에서 일하게 하는 스위치, 오늘 쓴 토큰, 설정, 종료" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/word-dark.webp"><img src="../../assets/readme/ko/word-light.webp" alt="한마디면 돼요." width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Dardo의 패널. 지금 상태, 음소거하는 키와 스위치, 마지막으로 부탁받은 일, 오늘 쓴 토큰, 설정, 종료" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/word-dark.webp"><img src="../../assets/readme/ko/word-light.webp" alt="한마디면 돼요." width="410"></picture>
 
 메뉴 막대의 화살표를 클릭하세요. 마지막으로 부탁한 일, 잘 안 된 일, 오늘 쓴 양이 보여요. 위쪽 스위치로 마이크를 음소거할 수 있고, Control 키를 두 번 눌러도 돼요. 하던 일은 계속해요.
 

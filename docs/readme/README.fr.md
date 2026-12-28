@@ -87,7 +87,7 @@ Il comprend 14 langues. « Ouvre Notes », « descends » et « appuie
 
 Cette fenêtre s’ouvre avec **Réglages**, dans le panneau. Vous y trouvez ce que vous pouvez lui dire, souvent avec un bouton pour essayer. Il y a aussi vos mots, vos raccourcis, ce que chaque nouvelle version a apporté et tout ce que vous avez demandé, étape par étape.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Son panneau : son état, avec les touches et l’interrupteur qui coupent son micro, vos dernières demandes, l’interrupteur pour travailler derrière les fenêtres, les tokens du jour, Settings (réglages) et Quit (quitter)" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/fr/word-dark.webp"><img src="../../assets/readme/fr/word-light.webp" alt="Un mot suffit." width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Son panneau : son état, avec les touches et l’interrupteur qui coupent son micro, vos dernières demandes, les tokens du jour, Settings (réglages) et Quit (quitter)" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/fr/word-dark.webp"><img src="../../assets/readme/fr/word-light.webp" alt="Un mot suffit." width="410"></picture>
 
 Cliquez sur la flèche dans la barre des menus. Vous voyez vos dernières demandes, ce qui n’a pas marché et ce qu’il a consommé aujourd’hui. L’interrupteur du haut coupe son micro, et la touche Contrôle aussi, si vous appuyez deux fois. Ce qu’il est en train de faire continue.
 
