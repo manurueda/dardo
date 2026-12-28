@@ -55,4 +55,5 @@ has it by that name: `texts.window.quit`, `texts.window.updating(version)`. It i
 together from pieces, for each language orders them its own way. `one`, `other`, `none` and the like are forms of
 a text, and no name. `cargo run -p dardo-translate -- put` then writes the files of the others anew, and `lacks`
 says who has not got it yet. No release is made before every language has it: `cargo run -p dardo-translate --
-release` looks, and lets only `learn` and older news wait.
+release` looks, and lets only `learn` and older news wait. Over a text that nobody can read yet, such as one of a
+page that is still to come, put a note that begins with “Not yet:”, and no language is asked for it.

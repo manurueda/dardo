@@ -34,6 +34,8 @@ pub struct Asked<'a> {
 const NEWS: &str = "news";
 /// The table with the lessons. Few languages have them.
 const LESSONS: &str = "learn";
+/// It begins a note over an English text that nobody can read yet, such as one of a page that is still to come.
+const NOT_YET: &str = "Not yet:";
 
 /// The texts of a language, form by form.
 struct One<'a> {
@@ -44,6 +46,11 @@ struct One<'a> {
 }
 
 impl One<'_> {
+    /// No language is asked for it: see [`NOT_YET`].
+    fn is_to_come(&self) -> bool {
+        self.text.notes.iter().any(|note| note.starts_with(NOT_YET))
+    }
+
     fn is_good(&self, words: &str, room: Option<usize>) -> bool {
         wrong(words, self.text, self.form, self.numbers, room).is_none()
     }
@@ -119,7 +126,7 @@ impl Languages {
         written.apart();
         let mut count = 0;
         walk(self, language, self.english(), &mut written, |one, written| {
-            if !is_asked(one.text.place) {
+            if !is_asked(one.text.place) || one.is_to_come() {
                 return;
             }
             let place = one.form.of(one.text.place);
@@ -368,6 +375,21 @@ better.pen = \"A finer pen\"
         assert_eq!(has(&format!("[window]\nquit = \"Quitter\"\n{new}")), [""; 0]);
         assert_eq!(has(&new), ["fr 1"]);
         assert_eq!(has(&format!("[window]\nquit = \"Quitter\"\n{}", news(8))), ["fr 2"]);
+    }
+
+    #[test]
+    fn no_language_is_asked_for_a_text_that_nobody_can_read_yet() {
+        let french = "[language]\nname = \"Français\"\n[window]\nquit = \"Quitter\"\n";
+        for (note, is_asked) in [("Who thinks.", true), ("Not yet: it comes with its page.", false)] {
+            let english = format!("[window]\nquit = \"Quit\"\n# A title.\n# {note}\nmodels = \"Models\"\n");
+            let all = Languages::of(&[("en", &english), ("fr", french)]).unwrap();
+            let lacks = all.lacks(all.find("fr").unwrap(), &Asked::default());
+            assert_eq!(
+                (lacks.is_some(), !all.unfinished().is_empty()),
+                (is_asked, is_asked),
+                "{note}"
+            );
+        }
     }
 
     #[test]

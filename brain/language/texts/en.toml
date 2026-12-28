@@ -380,6 +380,7 @@ history = "History"
 settings = "Settings"
 general = "General"
 # Who thinks for Dardo: the services, plans and servers whose models it can use.
+# Not yet: it is the title of a page of the settings that is still to come.
 models = "Models"
 before_it_acts = "Before it acts"
 privacy = "Privacy"
@@ -1187,6 +1188,7 @@ no_sign_in = "Nobody is signed in to {name}. Type {command} in a terminal and si
 # A key is what a service gives to who pays there, so that a program can use it. Two such sentences are what one does then.
 no_key = "{name} needs a key."
 # Behind it, where one gives a key in the settings. "page" is what that page is called ("window.models").
+# Not yet: it comes with that page.
 give_key = "Give it one in the settings, under {page}."
 # Behind it, or behind one about an address, where one gives it by typing: "dardo key openai".
 type_it = "Type {command} in a terminal, then start Dardo again."
@@ -1224,8 +1226,10 @@ blind = "{model} takes no pictures, and Dardo has to show it the screen."
 no_room = "{model} has too little room for all that Dardo tells it."
 # Behind it, when it runs on a computer of theirs. "Context length" is what such programs call that room.
 more_room = "Load it there with a context length of 20,000 or more."
-# Behind one of those: in a terminal, and in the settings.
+# Behind one of those, where they type another one in a terminal.
 see_models = "To see which there are, type {command} in a terminal."
+# Behind one of those, where they take another one in the settings.
+# Not yet: it comes with that page of the settings ("window.models").
 take_another = "Take another one in the settings, under {page}."
 all_blind = "{name} has no model that takes pictures, and Dardo has to show it the screen."
 # Behind it.
@@ -1236,6 +1240,7 @@ write_model = "{name} does not say which models you have there. Write the name o
 # An address on the internet or in their own network. "example" is how one looks.
 no_address = "{name} needs an address, which looks like {example}."
 # Behind it, where one gives an address in the settings.
+# Not yet: it comes with that page of the settings ("window.models").
 give_address = "Write it in the settings, under {page}."
 is_no_address = "That is no address. One looks like {example}."
 has_password = "That address has a name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself."
