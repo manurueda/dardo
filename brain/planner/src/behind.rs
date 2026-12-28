@@ -6,6 +6,7 @@ use std::sync::{Mutex, PoisonError};
 
 use dardo_kernel::Frame;
 use dardo_language::Texts;
+use dardo_protocol::brain::{Unseen, WorksIn};
 use dardo_text::text::prefix;
 
 /// Of the name of an app, which can be anything.
@@ -16,6 +17,26 @@ pub fn alone(frame: &Frame) -> Option<String> {
     let details = frame.details();
     let app = details.as_ref()?.app.as_deref()?;
     Some(format!("{:?} alone", prefix(app, MAX_NAME)))
+}
+
+/// For a model: why no picture shows the app that its lines go to. `None`: the newest one does.
+pub fn unseen(works_in: &WorksIn) -> Option<String> {
+    let app = prefix(&works_in.app, MAX_NAME);
+    let why = match works_in.unseen? {
+        // Who hears only that nothing is there does it again, and then the message goes out twice.
+        Unseen::Gone => format!(
+            "{app:?}, where you worked, shows no window on this desktop any more: it has closed, as some do once \
+             something is sent, or it is hidden. That is no reason to do anything again."
+        ),
+        Unseen::NoWindow => format!(
+            "{app:?}, where you work, shows no window on this desktop: it has none, or that is hidden or on another \
+             desktop."
+        ),
+        Unseen::NoFrame => format!("{app:?}, where you work, has a window, and no picture of it has come yet."),
+    };
+    Some(format!(
+        "{why} The user's own windows take no click of yours now: to work in one, open its app first."
+    ))
 }
 
 /// For a model, beside the line that opened it. The switch has no name here: it would pass on the English one, and
@@ -101,6 +122,36 @@ mod tests {
                 let told = as_typed(told_behind(speaks.texts(), windows.texts(), false));
                 assert_eq!(told.matches(&name).count(), 1, "{speaks:?}: {told}");
             }
+        }
+    }
+
+    #[test]
+    fn a_model_hears_why_no_picture_shows_the_app() {
+        let told = |why| {
+            let works_in = WorksIn {
+                app: "Chat".into(),
+                unseen: why,
+            };
+            unseen(&works_in)
+        };
+        assert_eq!(told(None), None);
+        for (why, says) in [
+            (
+                Unseen::Gone,
+                "\"Chat\", where you worked, shows no window on this desktop any more: it has closed",
+            ),
+            (
+                Unseen::NoWindow,
+                "\"Chat\", where you work, shows no window on this desktop: it has none",
+            ),
+            (
+                Unseen::NoFrame,
+                "\"Chat\", where you work, has a window, and no picture of it has come yet.",
+            ),
+        ] {
+            let told = told(Some(why)).unwrap();
+            assert!(told.starts_with(says), "{told}");
+            assert!(told.ends_with("open its app first."), "{told}");
         }
     }
 }

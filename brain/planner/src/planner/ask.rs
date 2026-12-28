@@ -108,6 +108,7 @@ impl Planner {
             hands,
             tasks,
             journal,
+            hold,
             ..
         } = self.parts();
         let frame = &frames[frames.len() - 1];
@@ -134,6 +135,7 @@ impl Planner {
         let text = Context {
             task: self.runner.task(),
             frame,
+            unseen: hold.unseen(),
             turn: n,
             settings,
             held: &hands.report().held,

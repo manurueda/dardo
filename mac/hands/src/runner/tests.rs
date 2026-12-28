@@ -1188,6 +1188,25 @@ fn an_app_that_was_quit_or_started_again_gets_nothing() {
     assert!(world.sent.sent().is_empty());
 }
 
+/// What the next line types was for that app, and the one in front is the user's.
+#[test]
+fn behind_the_others_the_keys_of_an_app_that_has_ended_go_to_nobody() {
+    let mut world = world();
+    let behind = everywhere(Mode::Background);
+    // They were in it when they asked, and nothing was done there.
+    let notes = world.desk.process(NOTES);
+    world.runner.stay(notes, Instant::now());
+    world.desk.bring_forward(CHAT);
+    world.act(click(INSIDE), &behind).unwrap();
+    world.sent.sent();
+    world.desk.quit(NOTES);
+    assert_eq!(world.act(text("hi"), &behind), Err("no_target_app"));
+    assert!(world.sent.sent().is_empty());
+    world.runner.stay(notes, Instant::now());
+    world.act(text("hi"), &behind).unwrap();
+    assert_eq!(world.sent.sent(), [(Input::Text("hi".into()), To::Process(CHAT))]);
+}
+
 #[test]
 fn what_the_mac_does_not_take_leaves_nothing_down() {
     let mut world = world();

@@ -301,6 +301,34 @@ async fn done_after_a_click_that_did_nothing_is_not_done() {
     assert!(matches!(outcome, Outcome::Unverified { .. }) && model.turns() == 2);
 }
 
+/// A message went out, and its window closed with that. Who hears that nothing changed sends it again, and a judge would
+/// look at what is the user's.
+#[tokio::test(start_paused = true)]
+async fn what_no_picture_shows_is_neither_undone_nor_judged() {
+    let why = "\"Chat\", where you worked, shows no window.";
+    let world = World::new(settings());
+    world.hands.reacts.set(false);
+    world.hold.misses(Some(why.into()));
+    world.decider.probability.set(0.9);
+    let run = run(world, [CLICK, DONE]).await;
+    for n in [1, 2] {
+        let prompt = run.prompt(n);
+        assert!(
+            prompt.contains(&format!(" px, captured at t=")) && prompt.contains(&format!("\n{why}\n")),
+            "{prompt}"
+        );
+        assert!(!prompt.contains("No visible screen change"), "{prompt}");
+    }
+    let Outcome::Unverified { why, .. } = run.outcome else {
+        panic!("{:?}", run.outcome)
+    };
+    assert_eq!(
+        why,
+        "the model said done, but no picture shows the app where it was done, so it was not checked"
+    );
+    assert!(run.world.decider.asked.borrow().is_empty());
+}
+
 /// Some buttons change nothing one can see. The checker knows them.
 #[tokio::test(start_paused = true)]
 async fn whoever_looks_at_the_screen_also_judges_a_click_that_changed_nothing() {

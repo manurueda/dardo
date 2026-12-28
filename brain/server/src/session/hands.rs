@@ -9,8 +9,8 @@ use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
 use dardo_gate::{Action, Ask, AskedFor, Confirm, Effects, Looked, Reply, Verdict, hides, is_password};
 use dardo_instant::Last;
-use dardo_kernel::{Frame, SessionClock};
-use dardo_lines::{Area, Command, Element, Point, Verb, clean, sent};
+use dardo_kernel::{Frame, FrameRing, SessionClock};
+use dardo_lines::{Area, Command, Element, Hold, Point, Verb, clean, sent};
 use dardo_planner::{Copied, Hands, Line, LineId, Marks, Posted, Ran, Report, may_bring_another_page, moves_focus};
 use dardo_protocol::brain::{self, CommandResult, InkDraw, InkShape, SafetyEvent, SafetyOutcome};
 use dardo_protocol::{AxPlace, ElementRef, Keeps, Label, Mode, NotDone, Payment, WireCommand, WireImage, ev};
@@ -51,11 +51,20 @@ pub struct RunHands {
     is_a_message: Cell<bool>,
     /// The user knows that the clipboard is no longer theirs.
     told_clipboard: Cell<bool>,
+    /// What the app shows.
+    ring: Rc<FrameRing>,
 }
 
 impl RunHands {
     /// For a run in the mode the session is in now, and for what they `asked`.
-    pub fn new(client: Rc<Client>, terms: Rc<Terms>, clock: SessionClock, asked: Rc<Asked>, trace: Trace) -> RunHands {
+    pub fn new(
+        client: Rc<Client>,
+        terms: Rc<Terms>,
+        clock: SessionClock,
+        asked: Rc<Asked>,
+        trace: Trace,
+        ring: Rc<FrameRing>,
+    ) -> RunHands {
         RunHands {
             mode: terms.mode(),
             client,
@@ -69,6 +78,7 @@ impl RunHands {
             at: Cell::default(),
             is_a_message: Cell::default(),
             told_clipboard: Cell::default(),
+            ring,
         }
     }
 
@@ -483,7 +493,22 @@ impl Confirm for RunHands {
     }
 
     fn app(&self) -> Option<String> {
-        self.terms.app(&self.client.reported)
+        let works_in = self.client.reported.works_in();
+        works_in.or_else(|| self.terms.app(&self.client.reported))
+    }
+
+    fn behind(&self, cmd: &Command) -> Option<String> {
+        if cmd.point().is_some() || cmd.target().is_some() {
+            // It is in what the newest frame shows. When that is the screen, an arrow points at it.
+            let newest = self.ring.newest()?;
+            let details = newest.details();
+            return details.as_ref()?.app.clone();
+        }
+        let is_for_keys = matches!(
+            cmd.verb,
+            Verb::Press(_) | Verb::Type(_) | Verb::Choose(_) | Verb::Hold(Hold::Key(_))
+        );
+        is_for_keys.then(|| self.client.reported.works_in()).flatten()
     }
 
     fn has_finished(&self) -> bool {
@@ -602,8 +627,9 @@ mod tests {
             let terms = Terms::agree(asked, true, &Config::default()).unwrap();
             let mut frame = Frame::new(*b"a frame", 100, 80, 0.0);
             frame.seq = 5;
+            let ring = Rc::new(FrameRing::new(1));
             World {
-                hands: RunHands::new(client.clone(), Rc::new(terms), clock, theirs, Trace::default()),
+                hands: RunHands::new(client.clone(), Rc::new(terms), clock, theirs, Trace::default(), ring),
                 client,
                 app,
                 frame: Rc::new(frame),

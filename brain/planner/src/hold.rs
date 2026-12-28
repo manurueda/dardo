@@ -19,6 +19,8 @@ pub struct FrameHold {
     generation: Cell<i64>,
     /// Frames up to this time are from before a stop.
     stopped_at: Cell<Option<f64>>,
+    /// Why they show nothing of the app that the lines go to, for a model.
+    unseen: RefCell<Option<String>>,
 }
 
 impl FrameHold {
@@ -42,6 +44,16 @@ impl FrameHold {
     /// A run was stopped at `t`: what the screen showed then no longer counts.
     pub fn stopped(&self, t: f64) {
         self.stopped_at.set(Some(t));
+    }
+
+    /// They show the screen, and nothing of the app that the lines go to. `None`: they do. See
+    /// [`unseen`](crate::behind::unseen).
+    pub fn misses(&self, unseen: Option<String>) {
+        self.unseen.replace(unseen);
+    }
+
+    pub fn unseen(&self) -> Option<String> {
+        self.unseen.borrow().clone()
     }
 
     /// The client holds frames now.

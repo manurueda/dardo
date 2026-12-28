@@ -313,8 +313,8 @@ fn a_rich_box_of_a_page_goes_back_by_keys() {
             let (one, was) = changed(&mut world, &field, now);
             // The last line had selected all of it, for the next one.
             world.runner.selection = Selection::all(field.clone(), &world.brake.ticket()).ok();
-            let next = Some(process(&world, CHAT));
-            world.runner.app = next;
+            world.runner.went_to(process(&world, CHAT));
+            let next = world.runner.app;
             let before = before.trim_end_matches('\n');
             let (keys, back) = (keys_for(now, before), field.clone());
             world.sent.after(keys.len(), move || holds(&back, before));

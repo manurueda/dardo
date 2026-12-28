@@ -121,6 +121,11 @@ impl Eyes {
         self.hold.why()
     }
 
+    /// Why the screenshots show nothing of the app that it works in. `None`: they do.
+    pub fn unseen(&self) -> Option<String> {
+        self.hold.unseen()
+    }
+
     /// Whether `act` did nothing, as far as anybody can see. If it did, that is
     /// known as soon as the first of it shows. What moved all the time, such as
     /// the sign of a program that works, is not it.
@@ -145,7 +150,8 @@ impl Eyes {
             let left = self.left(posted, REACTS_WITHIN);
             changed = self.ring.wait_change_after(now.t, left, None).await;
         }
-        true
+        // Else what it was for has closed, and no screenshot shows that.
+        self.unseen().is_none()
     }
 
     /// Whether `is_so` holds, now or until so long after `act`. If it does, that

@@ -278,6 +278,7 @@ impl App {
                 after_cmd: self.last.borrow().clone(),
                 hidden: None,
             }),
+            works_in: None,
             frames_held: None,
             app_asks: None,
             // They only talk here.

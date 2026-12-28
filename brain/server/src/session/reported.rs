@@ -51,6 +51,11 @@ impl Reported {
         self.read(|state| state.frontmost_app.clone())
     }
 
+    /// The app that the keys go to while they have another one in front.
+    pub fn works_in(&self) -> Option<String> {
+        self.read(|state| state.works_in.as_ref().map(|there| there.app.clone()))
+    }
+
     /// They typed or clicked just now, as far as the app says.
     pub fn acts(&self) -> bool {
         self.read(|state| state.acts) == Some(true)

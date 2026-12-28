@@ -55,7 +55,7 @@ use dardo_kernel::egress::hears_here;
 use dardo_kernel::{Config, SessionClock};
 use dardo_language::ENGLISH;
 use dardo_live::voiced;
-use dardo_planner::Ids;
+use dardo_planner::{Ids, unseen};
 use dardo_protocol::brain::{
     ClientEvent, ClientState, Incoming, InputTextAppend, LiveStart, SessionCreate, Speaker, TaskId,
 };
@@ -308,6 +308,7 @@ impl Session {
     fn learn(&self, mut state: ClientState) -> Result<(), String> {
         let terms = &self.place.terms;
         self.place.screen.held(state.frames_held.clone())?;
+        self.place.screen.hold.misses(state.works_in.as_ref().and_then(unseen));
         if let Some(given) = state.drive_consent {
             terms.consent(given);
             if terms.mode() == Mode::Drive && terms.check(Mode::Drive).is_err() {

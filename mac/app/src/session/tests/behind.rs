@@ -65,6 +65,73 @@ impl World {
         .await
     }
 
+    /// What the brain hears until a line is over, in its order: in which app it works that they do not see, why the
+    /// newest picture shows nothing of it, what each picture is of, and what came of the line.
+    async fn hears(&mut self) -> Vec<String> {
+        let (mut heard, mut works_in) = (vec![], None);
+        loop {
+            match self.until(event).await {
+                // It says the same again twice a second.
+                ClientEvent::ClientState(state) if state.works_in != works_in => {
+                    works_in = state.works_in;
+                    heard.push(works_in.as_ref().map_or("in front".into(), |there| {
+                        let why = there.unseen.map(|why| format!(" {why:?}"));
+                        format!("in {}{}", there.app, why.unwrap_or_default())
+                    }));
+                }
+                ClientEvent::FrameMeta(picture) => {
+                    heard.push(format!("sees {}", picture.app.as_deref().unwrap_or("the screen")));
+                }
+                ClientEvent::CommandResults(mut results) => {
+                    let result = results.results.pop().unwrap();
+                    heard.push(result.error.unwrap_or("ok".into()));
+                    return heard;
+                }
+                _ => {}
+            }
+        }
+    }
+
+    /// It works in the chat, and the brain sees that. The number of that picture.
+    async fn works_in_the_chat(&mut self) -> u32 {
+        self.line("c_0", "open \"Chat\"");
+        told!(self, Told::LooksInto(_) => ());
+        self.shows_the_chat();
+        let (number, _) = self.pictured().await;
+        assert!(self.result().await.ok);
+        number
+    }
+
+    /// They ask for something, which begins a task or not.
+    async fn asks_for(&mut self, is_task: bool) {
+        if is_task {
+            self.task(1, "active");
+            told!(self, Told::Task(_) => ());
+        } else {
+            self.says(ev::ORDER_BEGAN, json!({"at": 1.0, "said": "undo that"}));
+            told!(self, Told::Began(_) => ());
+        }
+    }
+
+    /// Where the pictures are sent in the time of some looks.
+    async fn pictures_go(&mut self) -> Vec<String> {
+        sleep(Duration::from_millis(1200)).await;
+        let told = std::iter::from_fn(|| self.told.try_recv().ok());
+        let goes = told.filter_map(|told| match told {
+            Told::LooksAt(display) => Some(format!("to display {display}")),
+            Told::LooksInto(app) => Some(format!("into app {app}")),
+            Told::LooksBack => Some("back".into()),
+            _ => None,
+        });
+        goes.collect()
+    }
+
+    /// The eyes have turned to the screen, and the first picture of it is there.
+    fn shows_theirs(&self) {
+        self.session.is_shown(Shows::Display(1));
+        self.shows(b"theirs");
+    }
+
     async fn asks(&mut self, query: Value) -> Vec<Option<String>> {
         self.says(ev::AX_QUERY, query);
         let found = self.found().await.elements.into_iter();
@@ -109,6 +176,8 @@ async fn what_their_window_covers_is_seen_and_gets_the_clicks() {
 
     // A place in a picture of the screen is what lies there.
     world.line("c_3", "click 20 15");
+    told!(world, Told::LooksAt(_) => ());
+    world.shows_theirs();
     assert!(world.result().await.ok);
     assert_eq!((send.done().len(), save.done().len()), (1, 1));
 }
@@ -170,15 +239,116 @@ async fn the_pictures_come_back_once_it_is_through() {
     assert_eq!(world.pictured().await, (3, None));
 }
 
-/// Its last window has closed, or it has ended: there is nothing to tell the user, who sees their own.
+/// A message is sent, and its window closes with that. The eyes say nothing then, and what the user looks at is no
+/// answer: who takes it for one sends the message again, or presses what is theirs.
 #[tokio::test(flavor = "local")]
-async fn when_there_is_nothing_left_of_it_they_see_the_screen_again() {
+async fn once_its_last_window_has_closed_the_brain_knows_and_presses_nothing_of_theirs() {
+    let (mut world, [save, send]) = World::with_a_chat(|_| {}).await;
+    world.works_in_the_chat().await;
+    let desk = world.desk.clone();
+    world.sent.after(1, move || desk.close_window(WINDOW));
+    world.line("c_1", "press return");
+    told!(world, Told::LooksBack => ());
+    world.shows_theirs();
+    assert_eq!(world.hears().await, ["in Chat Gone", "sees the screen", "ok"]);
+    assert_eq!(world.pictures_go().await, Vec::<String>::new(), "told once");
+    world.lines(json!([{"cmd_id": "c_2", "line": "click 20 15", "frame_seq": 3}]));
+    let refused = world.result().await.error.unwrap();
+    assert!(refused.starts_with("stale_target: "), "{refused}");
+    assert_eq!((save.done().len(), send.done().len()), (0, 0));
+    world.sent.sent();
+    world.line("c_3", "press cmd+n");
+    assert!(world.result().await.ok, "the keys are for the chat still");
+    assert!(world.sent.sent().iter().all(|(_, to)| *to == To::Process(CHAT)));
+    // It has another one, and theirs lies over that, too.
+    world.desk.open_window(WINDOW, CHAT, SCREEN);
+    world.covers();
+    told!(world, Told::LooksInto(_) => ());
+    world.shows_the_chat();
+    world.line("c_4", "press cmd+a");
+    let heard = world.hears().await;
+    assert_eq!(heard[heard.len() - 3..], ["in Chat", "sees Chat", "ok"], "{heard:?}");
+}
+
+/// Before the eyes have found it.
+#[tokio::test(flavor = "local")]
+async fn a_window_that_closes_at_once_is_gone_as_well() {
     let (mut world, _) = World::with_a_chat(|_| {}).await;
     world.line("c_1", "open \"Chat\"");
     told!(world, Told::LooksInto(_) => ());
-    world.shows_the_chat();
-    world.result().await;
     world.desk.close_window(WINDOW);
+    told!(world, Told::LooksBack => ());
+    world.shows_theirs();
+    let heard = world.hears().await;
+    assert_eq!(heard, ["in Chat NoFrame", "in Chat Gone", "sees the screen", "ok"]);
+}
+
+/// What it opens is on another desktop when an app of theirs has this one to itself.
+#[tokio::test(flavor = "local")]
+async fn while_it_shows_no_window_here_nothing_of_theirs_is_pressed() {
+    let (mut world, [save, _]) = World::with_a_chat(|_| {}).await;
+    world.desk.close_window(WINDOW);
+    world.line("c_1", "open \"Chat\"");
+    assert_eq!(world.hears().await, ["in Chat NoWindow", "ok"]);
+    world.line("c_2", "click 20 15");
+    let refused = world.result().await.error.unwrap();
+    assert!(refused.starts_with("stale_target: "), "{refused}");
+    // A control that is listed is as much theirs as its place.
+    let listed = world.asks(json!({"query_id": "q_1"})).await;
+    assert!(listed.contains(&Some("Save".into())), "{listed:?}");
+    assert_eq!(world.pictures_go().await, Vec::<String>::new());
+    assert!(save.done().is_empty());
+    // To work in theirs it says so.
+    let editor = Place::App("/Applications/Editor.app".into());
+    world.workspace.knows("editor", editor);
+    world.workspace.opens_in(EDITOR, "Editor");
+    world.line("c_3", "open \"Editor\"");
+    assert!(world.result().await.ok);
+    world.line("c_4", "click 20 15");
+    assert!(world.result().await.ok);
+    assert_eq!(save.done(), ["AXPress"]);
+}
+
+/// The menu of an icon, or an icon on the desktop: it is no window, and they see it where it was pressed.
+#[tokio::test(flavor = "local")]
+async fn what_is_on_the_screen_without_a_window_goes_on_there() {
+    let (mut world, _) = World::with_a_chat(|_| {}).await;
+    const CLOCK: i32 = 40;
+    world.desk.open_app(CLOCK, "Clock", "org.example.clock");
+    world.desk.open_window(9, CLOCK, Rect::new(0.0, 0.0, 30.0, 20.0));
+    for id in ["c_1", "c_2"] {
+        world.line(id, "click 5 5");
+        let result = world.result().await;
+        assert!(result.ok, "{result:?}");
+    }
+    let sent = world.sent.sent();
+    assert!(sent.iter().all(|(_, to)| *to == To::Process(CLOCK)), "{sent:?}");
+    let state = world.state(|state| state.works_in.is_some()).await;
+    assert_eq!(state.works_in.unwrap().unseen, None);
+}
+
+/// macOS takes its time now and then, and so does an app until it has said where its password fields are.
+#[tokio::test(flavor = "local")]
+async fn while_its_first_picture_is_on_its_way_the_brain_knows_that() {
+    let (mut world, [save, _]) = World::with_a_chat(|_| {}).await;
+    world.line("c_1", "open \"Chat\"");
+    told!(world, Told::LooksInto(_) => ());
+    let state = world.state(|state| state.works_in.is_some()).await;
+    assert_eq!(state.works_in.unwrap().unseen, Some(Unseen::NoFrame));
+    sleep(Duration::from_millis(1500)).await;
+    world.shows_the_chat();
+    let heard = world.hears().await;
+    assert_eq!(heard[heard.len() - 3..], ["in Chat", "sees Chat", "ok"], "{heard:?}");
+    assert!(save.done().is_empty());
+}
+
+/// macOS lists a window, and shows it to nobody. Without this they would look for it again and again, and see nothing
+/// else.
+#[tokio::test(flavor = "local")]
+async fn one_that_the_eyes_do_not_find_is_not_looked_for_again() {
+    let (mut world, _) = World::with_a_chat(|_| {}).await;
+    world.line("c_1", "open \"Chat\"");
+    told!(world, Told::LooksInto(_) => ());
     let lost = Seen::Lost {
         why: Lost::NoWindow,
         again: true,
@@ -187,6 +357,82 @@ async fn when_there_is_nothing_left_of_it_they_see_the_screen_again() {
     let is_back =
         told!(world, told @ (Told::LooksBack | Told::Sees(Sees::Lost { .. })) => matches!(told, Told::LooksBack));
     assert!(is_back, "they hear of nothing that is lost");
+    world.shows_theirs();
+    assert_eq!(world.hears().await, ["in Chat NoFrame", "sees the screen", "ok"]);
+    assert_eq!(world.pictures_go().await, Vec::<String>::new());
+    world.line("c_2", "click 20 15");
+    assert!(!world.result().await.ok, "it has none of it still");
+}
+
+/// Two displays: they read the chat on the second one, with the pointer there, and the editor on the first has the keys. No
+/// line has gone anywhere.
+#[tokio::test(flavor = "local")]
+async fn a_question_leaves_the_pictures_on_the_display_that_they_look_at() {
+    for is_task in [false, true] {
+        let mut world = with_two_displays(Mode::Background).await;
+        world.desk.point(Point::new(500.0, 50.0));
+        world.session.is_shown(Shows::Display(2));
+        world.shows_of(2, BESIDE, b"the chat");
+        world.pictured().await;
+        world.asks_for(is_task).await;
+        assert_eq!(world.pictures_go().await, Vec::<String>::new(), "a task: {is_task}");
+        // The first keys go to the editor all the same, and the pictures with them.
+        world.line("c_1", "press cmd+a");
+        assert_eq!(told!(world, Told::LooksAt(display) => display), 1);
+    }
+}
+
+/// The app that has the keys shows its window under that of another one, as after a click on the desktop. Nobody named it.
+#[tokio::test(flavor = "local")]
+async fn a_question_opens_no_window_that_they_have_covered() {
+    for is_task in [false, true] {
+        let (mut world, _) = World::with_a_chat(|_| {}).await;
+        world.desk.bring_forward(CHAT);
+        world.asks_for(is_task).await;
+        assert_eq!(world.pictures_go().await, Vec::<String>::new(), "a task: {is_task}");
+    }
+}
+
+/// Where the chat has something they see a window of their own.
+#[tokio::test(flavor = "local")]
+async fn no_arrow_and_no_drawing_shows_over_their_window_for_what_lies_behind_it() {
+    let (mut world, [_, send]) = World::with_a_chat(|_| {}).await;
+    let number = world.works_in_the_chat().await;
+    let check = |seq: u32| json!({"cmd_id": "c_1", "target": {"x": 20, "y": 15}, "frame_seq": seq});
+    world.says(ev::SAFETY_STARTED, check(number));
+    let looked = json!({"shape": "rect", "x": 10, "y": 20, "w": 30, "h": 40, "ttl_ms": 1200});
+    world.says(ev::INK_DRAW, looked);
+    world.lines(json!([
+        {"cmd_id": "c_1", "line": "click 20 15", "frame_seq": number},
+        {"cmd_id": "c_2", "line": "circle 20 15 10", "frame_seq": number},
+    ]));
+    assert!(world.result().await.ok);
+    let refused = world.result().await.error.unwrap();
+    assert!(refused.starts_with("not_in_background: "), "{refused}");
+    assert_eq!(send.done(), ["AXPress"]);
+    // In the one of the screen they see what it is about.
+    world.says(ev::SAFETY_STARTED, check(1));
+    let shown = told!(world, told @ (Told::Plans(_) | Told::Acts(_) | Told::Looked(..) | Told::Shows(_)) => told);
+    assert!(matches!(shown, Told::Plans(_)), "the first that shows is that");
+}
+
+/// macOS copies all of the screen, and the last picture is of the chat, also right after it was at work there.
+#[tokio::test(flavor = "local")]
+async fn a_copy_of_the_screen_shows_no_picture_of_what_lies_behind() {
+    let (mut world, _) = World::with_a_chat(|_| {}).await;
+    world.works_in_the_chat().await;
+    for is_through in [false, true] {
+        if is_through {
+            world.says(ev::LIVE_ACTIVITY, json!({"who": "agent", "active": false}));
+            told!(world, Told::LooksBack => ());
+        }
+        let copied = world.workspace.clone();
+        world.sent.after(8, move || copied.copies());
+        world.line("c_1", "press cmd+ctrl+shift+3");
+        assert!(world.result().await.ok);
+        let shown = told!(world, told @ (Told::Copied(_) | Told::Ran(_)) => told);
+        assert!(matches!(shown, Told::Ran(_)), "it is through: {is_through}");
+    }
 }
 
 /// They ask for something, and are in another app by the time the first key comes.
@@ -195,13 +441,7 @@ async fn the_first_keys_go_to_the_app_that_they_had_in_front_when_they_asked() {
     for is_task in [false, true] {
         let mut world = World::new(|settings| settings.mode = Mode::Background);
         world.seen().await;
-        if is_task {
-            world.task(1, "active");
-            told!(world, Told::Task(_) => ());
-        } else {
-            world.says(ev::ORDER_BEGAN, json!({"at": 1.0, "said": "undo that"}));
-            told!(world, Told::Began(_) => ());
-        }
+        world.asks_for(is_task).await;
         world.desk.bring_forward(CHAT);
         assert_eq!(world.gets_keys().await, To::Process(EDITOR), "{is_task}");
     }

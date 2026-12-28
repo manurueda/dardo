@@ -236,6 +236,17 @@ mouse back, it goes on behind their windows at once, in the app where it was. Wh
 works behind them stays there until it is through: its keys would go to the app
 that they have in front. Any other setting takes another session.
 
+Behind their windows nothing comes to the front, and a picture of the screen shows
+nothing of what a line did there. So the pictures go to the app that the last line
+went to, and are of that one alone (`follow` in `session/screen.rs` of `mac/app`).
+They stay with what the user looks at until a line has gone somewhere: a question
+opens nothing that is theirs. `works_in` in `client.state` has the name of the app,
+which a question says, and why no picture shows it: its last window has closed, it
+has none on this desktop, or the first picture is still on its way. The model hears
+that before it hears what the line did, and until a picture comes nothing is pressed
+in the ones of the screen. An arrow would point at a window of theirs, so there is
+none.
+
 ## The names of tabs, windows and apps
 
 A speech model writes the words that it knows, and "in voices" for a tab called

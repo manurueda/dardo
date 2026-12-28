@@ -304,7 +304,7 @@ fn in_the_background_it_shows_in_its_window_and_nothing_comes_to_the_front() {
     assert_eq!(chats.done(), ["AXMain = true"], "it is not raised");
     assert_eq!((world.mac.opened(), world.front()), (vec![], Some(NOTES)));
     assert_eq!(
-        world.runner.app().map(|app| app.pid),
+        world.runner.app().map(|there| there.app.pid),
         Some(CHAT),
         "the next keys go there"
     );
