@@ -38,6 +38,8 @@ impl World {
         let area = Rect::new(140.0, 140.0, 100.0, 20.0);
         let element = element.of(NOTES).placed(area);
         let page = FakeElement::new("AXWebArea").of(NOTES).placed(area);
+        let is_of_chrome = (element.clone() as Handle).get("ChromeAXNodeId").is_some();
+        let page = if is_of_chrome { of_chrome(page) } else { page };
         let page = page.around(std::slice::from_ref(&element));
         let app = FakeElement::new("AXApplication").of(NOTES).around(&[page]);
         self.desk.describe(NOTES, app.clone());
@@ -136,14 +138,14 @@ fn a_page_that_tells_nothing_new_is_asked_to_show_its_box() {
 fn what_comes_next_waits_until_the_page_has_taken_the_text() {
     let mut world = world();
     let field = world.show_with_keys(of_chrome(message_box()));
-    let takes = |text: &'static str| {
-        let field = field.clone();
-        let caret = Attribute::Range(text.len(), 0);
-        move |_: &FakeDesk| drop(field.holding(text).with("AXSelectedTextRange", caret))
-    };
-    world.later(1, Duration::ZERO, takes("O"));
-    world.later(3, 10 * LOOK, takes("On my"));
-    world.later(9, 15 * LOOK, takes("On my way"));
+    let takes = field.clone();
+    world.later(1, Duration::ZERO, move |_| {
+        for (after, text) in [(0, "O"), (100, "On my"), (150, "On my way")] {
+            thread::sleep(Duration::from_millis(after));
+            let caret = Attribute::Range(text.len(), 0);
+            let _ = takes.clone().holding(text).with("AXSelectedTextRange", caret);
+        }
+    });
     world.act(text("On my way"), &only_notes(Mode::Background)).unwrap();
     assert_eq!((field as Handle).value().as_deref(), Some("On my way"));
     assert_eq!(world.typed(), letters("On my way"));
