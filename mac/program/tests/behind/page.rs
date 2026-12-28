@@ -46,8 +46,9 @@ pub const LONG: &str = "The boat leaves at noon from the old harbour and it take
     boat leaves at six and it does not wait for anybody. Grace has the tickets and Theo brings the bread. If it rains \
     we meet in the museum by the bridge and go another day.";
 
-/// A chat has an editor of its own, which writes what it hears. Return sends, and with shift it begins a new line. The
-/// first letter leaves the caret where it was, as in some that do not know that they have the keys.
+/// A chat has an editor of its own, which writes what it hears and takes its time over each letter. Return sends, and
+/// with shift it begins a new line. The first letter leaves the caret where it was, as in some that do not know that they
+/// have the keys.
 const EDITOR: &str = r"
     const box = by('say');
     const sends = () => {
@@ -57,6 +58,7 @@ const EDITOR: &str = r"
     by('send').onclick = sends;
     box.onbeforeinput = event => {
         event.preventDefault();
+        for (const start = performance.now(); performance.now() - start < 3;);
         const caret = getSelection(), text = box.textContent, kind = event.inputType;
         const [from, to] = [caret.anchorOffset, caret.focusOffset].sort((one, other) => one - other);
         if (kind == 'insertParagraph') return sends();
