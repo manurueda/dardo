@@ -67,7 +67,8 @@ What counts, above all:
   them, to go from page to page, to look around, to scroll, to open a task of the
   history or a menu and to write in a field needs no question. A setting is known by the
   name that stands beside it: in other words than those, or in another language, you are
-  asked once.
+  asked once. A line that names one of its files by its path, to open it or in what it
+  types, waits for your yes in the same way.
 - **Whoever talks.** With Live on, everything that the microphone hears goes to
   Claude as words, and a picture of the screen can go along with them or ahead of
   them, when somebody begins to talk. Half a second after another app begins to use
