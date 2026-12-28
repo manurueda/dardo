@@ -38,6 +38,10 @@ impl SavedKeys {
         SavedKeys(Arc::new(OnceLock::from(Ok(keys))))
     }
 
+    pub(crate) fn none() -> SavedKeys {
+        SavedKeys(Arc::new(OnceLock::from(Ok(BTreeMap::new()))))
+    }
+
     /// Whose there are, or why nobody can say it.
     pub(crate) fn names(&self, vault: &dyn Vault) -> Result<impl Iterator<Item = &str>, &NotOpen> {
         self.all(vault).map(|keys| keys.keys().map(String::as_str))

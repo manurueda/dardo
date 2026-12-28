@@ -51,14 +51,22 @@ impl Config {
 
     /// The configured address, for a caller with a stricter check of its own.
     pub fn base_url_unchecked(&self, vendor: &str) -> String {
-        let name = format!("DARDO_{}_BASE_URL", vendor.to_uppercase().replace('-', "_"));
         let url = self
             .env
-            .get(&name)
+            .get(&variable_of(vendor))
             .or(self.base_urls.get(vendor).map(String::as_str))
             .unwrap_or("");
         url.trim_end_matches('/').to_owned()
     }
+
+    /// The variable that has the address, if one does. It counts before the settings.
+    pub fn address_variable(&self, vendor: &str) -> Option<String> {
+        Some(variable_of(vendor)).filter(|name| self.env.get(name).is_some())
+    }
+}
+
+fn variable_of(vendor: &str) -> String {
+    format!("DARDO_{}_BASE_URL", vendor.to_uppercase().replace('-', "_"))
 }
 
 /// The address that all requests begin with. What people copy is often that of one
@@ -233,6 +241,21 @@ mod tests {
             config.base_urls.insert("vllm".into(), url.into());
             assert_eq!(config.address_of(vllm).err(), why, "{url}");
         }
+    }
+
+    #[test]
+    fn whoever_set_a_variable_can_read_which_one_counts() {
+        let name = "DARDO_OPENAI_COMPATIBLE_BASE_URL";
+        let config = Config {
+            env: [(name.to_owned(), "https://set.example/v1/".to_owned())]
+                .into_iter()
+                .collect(),
+            base_urls: [("openai-compatible".to_owned(), "https://written.example/v1".to_owned())].into(),
+            ..Config::default()
+        };
+        assert_eq!(config.base_url_unchecked("openai-compatible"), "https://set.example/v1");
+        assert_eq!(config.address_variable("openai-compatible").as_deref(), Some(name));
+        assert_eq!(config.address_variable("vllm"), None);
     }
 
     #[test]

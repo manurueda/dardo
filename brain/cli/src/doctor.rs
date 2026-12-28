@@ -88,7 +88,7 @@ async fn look(config: &Config, http: &Http, accounts: Report, brains: Vec<u16>, 
     let mut planner = computer.planner().await;
     let mut word = None;
     if pings && let Ok(model) = dardo_models::make(&config.provider, config, http) {
-        let answer = ping(&*model).await;
+        let answer = ping(&*model, config.choose_in).await;
         if answer.is_ok() {
             // Whatever its list of models says.
             planner.problem = None;
@@ -165,7 +165,7 @@ fn pinged(config: &Config, facts: &Facts) -> Vec<String> {
         None => return vec![],
     };
     vec![
-        "Ping (a few words and a black picture, provider charges may apply):".into(),
+        "Ping (a few words and a picture of one colour, provider charges may apply):".into(),
         format!("  {}: {said}", config.provider),
     ]
 }
@@ -373,7 +373,7 @@ All good. The brain is running.",
         };
         assert_eq!(
             end(&facts),
-            "(a few words and a black picture, provider charges may apply):
+            "(a few words and a picture of one colour, provider charges may apply):
   claude-code:claude-sonnet-5-6: FAIL, model unavailable
 
 To fix (3):
@@ -538,7 +538,7 @@ All good. The brain is running.";
     /// Some servers have no list, and an address that is right all the same.
     #[tokio::test]
     async fn a_ping_that_works_settles_it() {
-        let word = r#"data: {"choices": [{"delta": {"content": "ok"}}]}"#;
+        let word = r#"data: {"choices": [{"delta": {"content": "yellow"}}]}"#;
         let server = StubServer::start([
             Answer::status(404, "404 page not found"),
             Answer::ok(format!("{word}\n\ndata: [DONE]\n\n")),

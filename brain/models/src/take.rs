@@ -1,10 +1,11 @@
 //! Somebody else thinks from now on. They are asked for a word first, and of whoever
 //! does not answer nothing is kept.
 
+use std::path::Path;
 use std::time::Duration;
 
 use dardo_http::Http;
-use dardo_kernel::config::{Env, user_file};
+use dardo_kernel::config::{Env, base_of, user_file};
 use dardo_kernel::job::off_thread;
 use dardo_kernel::{Config, Model};
 use dardo_providers::{Is, NotOpen, Offer, Pick, Provider, Trouble, Where};
@@ -22,6 +23,12 @@ const PATIENCE: Duration = Duration::from_secs(180);
 /// The key goes into the safe place of the system, and who it is into the settings file
 /// of the user.
 pub async fn take(pick: &Pick, config: &Config, http: &Http) -> Result<(), Trouble> {
+    let file = user_file(&config.env);
+    take_into(&file, pick, config, http).await.map(drop)
+}
+
+/// The same with another file for who it is.
+pub async fn take_into(file: &Path, pick: &Pick, config: &Config, http: &Http) -> Result<Chosen, Trouble> {
     let (provider, of) = (pick.provider, pick.provider.name);
     let mut settings = with_key(pick, config)?;
     let chosen = choose_from(provider, &pick.model, pick.address(), &mut settings, http).await?;
@@ -39,15 +46,37 @@ pub async fn take(pick: &Pick, config: &Config, http: &Http) -> Result<(), Troub
         said: why.to_string(),
     })?;
     answers(of, &*model).await?;
-    let key = provider.key_name().zip(pick.key()?);
-    let key = key.map(|(name, key)| (name, key.to_owned()));
-    let env = config.env.clone();
-    let kept = off_thread(move || keep(&chosen, key, &env)).await;
+    let typed = pick.key()?.map(str::to_owned);
+    let key = provider
+        .key_name()
+        .filter(|_| typed.is_some() || leaves_its_key(pick, config));
+    let key = key.map(|name| (name, typed));
+    let (file, env) = (file.to_owned(), config.env.clone());
+    let kept = off_thread(move || keep(&chosen, key, &file, &env).map(|()| chosen)).await;
     kept.map_err(|why| Trouble::NotKept { of, why })
 }
 
+/// The key that is saved was given for another address, and goes to no new one. Only of
+/// a server of the user's: a service is the same company wherever it is.
+pub fn leaves_its_key(pick: &Pick, config: &Config) -> bool {
+    let before = config.base_url_unchecked(pick.provider.place());
+    pick.provider.is_their_own() && pick.address().is_some_and(|address| base_of(address) != before)
+}
+
+/// Whether anything of the user's may go to the address of `pick`. Nobody is asked there.
+pub fn check_address(pick: &Pick, config: &Config) -> Result<(), Trouble> {
+    let mut settings = config.clone();
+    if let Some(address) = pick.address() {
+        moves(pick.provider, address, &mut settings);
+    }
+    let there = settings.address_of(pick.provider);
+    there
+        .map(drop)
+        .map_err(|why| pick.provider.no_address(why, Where::Here))
+}
+
 async fn answers(of: &'static str, model: &dyn Model) -> Result<(), Trouble> {
-    match timeout(PATIENCE, ping(model)).await {
+    match timeout(PATIENCE, ping(model, Where::Here)).await {
         Ok(Ok(_)) => Ok(()),
         Ok(Err(why)) => {
             let said = why.to_string();
@@ -92,6 +121,7 @@ pub async fn models_of(pick: &Pick, config: &Config, http: &Http) -> Result<Vec<
 fn with_key(pick: &Pick, config: &Config) -> Result<Config, Trouble> {
     let settings = match pick.provider.key_name().zip(pick.key()?) {
         Some((name, key)) => config.with_key(name, key),
+        None if leaves_its_key(pick, config) => config.with_no_saved_key(),
         None => config.with_keys_of_now(),
     };
     Ok(Config {
@@ -100,13 +130,18 @@ fn with_key(pick: &Pick, config: &Config) -> Result<Config, Trouble> {
     })
 }
 
-/// The key first: whoever reads the settings after that has it.
-fn keep(chosen: &Chosen, key: Option<(&str, String)>, env: &Env) -> Result<(), NotOpen> {
+/// The key first: whoever reads the settings after that has it. `None` for the key of
+/// that name: the one that is there goes away, before anybody could send it there.
+fn keep(chosen: &Chosen, key: Option<(&str, Option<String>)>, file: &Path, env: &Env) -> Result<(), NotOpen> {
     if let Some((name, key)) = key {
         let vault = env.vault().expect("the program brings the one of the system");
-        vault.save(name, &key)?;
+        match key {
+            Some(key) => vault.save(name, &key)?,
+            None if vault.names().is_ok_and(|names| names.contains(name)) => vault.forget(name)?,
+            None => {}
+        }
     }
-    let written = chosen.write(&user_file(env));
+    let written = chosen.write(file);
     written.map_err(|why| NotOpen::Says(why.to_string()))
 }
 
@@ -180,8 +215,9 @@ mod tests {
         }
     }
 
-    fn ok() -> Answer {
-        events(&[json!({"choices": [{"delta": {"content": "ok"}}]})])
+    /// Which any server takes for a word, and one of the user's for having seen it.
+    fn yellow() -> Answer {
+        events(&[json!({"choices": [{"delta": {"content": "yellow"}}]})])
     }
 
     fn one(name: &str, key: &str) -> Vec<(String, String)> {
@@ -208,7 +244,7 @@ mod tests {
 
     #[tokio::test]
     async fn whoever_answers_is_kept_with_the_key_that_was_typed() {
-        let server = StubServer::start([ok()]);
+        let server = StubServer::start([yellow()]);
         let at = server.url("/v1");
         let user = User::with(&[]);
         let vllm = pick("vllm", "my/model", &at, " k-typed\n");
@@ -221,7 +257,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_key_that_they_saved_a_moment_ago_counts() {
-        let server = StubServer::start([ok()]);
+        let server = StubServer::start([yellow()]);
         let mut user = User::with(&[]);
         user.config.base_urls.insert("groq".into(), server.url("/v1"));
         assert_eq!(user.config.api_key("groq"), None, "nobody had one");
@@ -231,10 +267,66 @@ mod tests {
         assert_eq!(user.has().0, both("groq:m"));
     }
 
+    /// Whoever runs the new one could read it.
+    #[tokio::test]
+    async fn a_key_goes_to_no_other_address_than_the_one_it_was_given_for() {
+        let [before, after] = [(); 2].map(|()| StubServer::start([yellow(), yellow()]));
+        let mut user = User::with(&[("openai-compatible", "k-before"), ("groq", "k-groq")]);
+        let place = |server: &StubServer| ("openai-compatible".to_owned(), server.url("/v1"));
+        user.config.base_urls.extend([place(&before)]);
+        let taken = |address: &str| pick("openai-compatible", "m", address, "");
+        let key_sent = |server: &StubServer, at: usize| server.requests()[at].header("authorization").map(String::from);
+
+        let there = format!("{}/chat/completions", before.url("/v1"));
+        assert_eq!(user.takes(&taken(&there)).await, Ok(()));
+        assert_eq!(user.takes(&taken("")).await, Ok(()));
+        for at in [0, 1] {
+            assert_eq!(key_sent(&before, at).as_deref(), Some("Bearer k-before"));
+        }
+
+        let nobody = StubServer::start([]).url("/v1");
+        assert!(user.takes(&taken(&nobody)).await.is_err());
+        assert_eq!(user.has().1.len(), 2, "whoever does not answer changes nothing");
+
+        assert_eq!(user.takes(&taken(&after.url("/v1"))).await, Ok(()));
+        assert_eq!(key_sent(&after, 0), None);
+        assert_eq!(user.has().1, one("groq", "k-groq"));
+    }
+
+    #[test]
+    fn what_can_be_no_address_is_known_before_anybody_is_asked() {
+        let config = Config::default();
+        for (address, why) in [
+            ("https://far.example/v1", None),
+            ("http://localhost:9/v1", None),
+            ("http://127.0.0.1:9", None),
+            ("http://far.example/v1", Some(NoAddress::IsOpen)),
+            ("http://192.168.1.20:8000/v1", Some(NoAddress::IsOpen)),
+            ("far.example/v1", Some(NoAddress::IsNone)),
+            ("https://far.example/v1?key=k", Some(NoAddress::HasPassword)),
+        ] {
+            let theirs = pick("openai-compatible", "", address, "");
+            let trouble = why.map(|why| theirs.provider.no_address(why, Where::Here));
+            assert_eq!(check_address(&theirs, &config).err(), trouble, "{address}");
+        }
+    }
+
+    #[tokio::test]
+    async fn the_settings_may_be_in_another_file() {
+        let server = StubServer::start([yellow()]);
+        let user = User::with(&[]);
+        let file = user.home.path().join("mine.toml");
+        let vllm = pick("vllm", "m", &server.url("/v1"), "");
+        let chosen = take_into(&file, &vllm, &user.config, &Http::new()).await.unwrap();
+        assert_eq!(chosen.spec, "vllm:m");
+        assert!(fs::read_to_string(file).unwrap().ends_with(&both("vllm:m")));
+        assert_eq!(user.has().0, "");
+    }
+
     /// The app has no key for whom they want for Live, and so another one runs it for now.
     #[tokio::test]
     async fn a_line_of_theirs_stays_whoever_runs_in_its_place() {
-        let server = StubServer::start([ok()]);
+        let server = StubServer::start([yellow()]);
         let mut user = User::with(&[]);
         user.wrote("live_provider = \"gemini-live:x\"\n");
         user.config = as_in_the_app(&user.config.env, None);
@@ -325,7 +417,7 @@ mod tests {
     #[tokio::test]
     async fn whoever_answers_and_cannot_be_kept_says_what_is_in_the_way() {
         let takes = async |user: &User, key: &str| {
-            let server = StubServer::start([ok()]);
+            let server = StubServer::start([yellow()]);
             match user.takes(&pick("vllm", "m", &server.url("/v1"), key)).await {
                 Err(Trouble::NotKept { of: "vLLM", why }) => why,
                 other => panic!("{other:?}"),

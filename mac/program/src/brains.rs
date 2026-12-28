@@ -229,7 +229,7 @@ mod tests {
 
     #[tokio::test]
     async fn whom_they_take_is_in_their_settings_from_then_on() {
-        let word = r#"data: {"choices": [{"delta": {"content": "ok"}}]}"#;
+        let word = r#"data: {"choices": [{"delta": {"content": "yellow"}}]}"#;
         let server = StubServer::start([Answer::ok(format!("{word}\n\ndata: [DONE]\n\n"))]);
         let (_home, brains) = brains(&[]);
         let settings = || {

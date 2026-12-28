@@ -150,6 +150,14 @@ impl Config {
         }
     }
 
+    /// As if nobody had saved one. A variable counts as before.
+    pub fn with_no_saved_key(&self) -> Config {
+        Config {
+            saved: SavedKeys::none(),
+            ..self.clone()
+        }
+    }
+
     /// Where the key of a vendor is. Nobody asks the user anything for it.
     pub fn key_place(&self, vendor: &str) -> Option<KeyPlace<'_>> {
         if let Some(variable) = self.key_variable(vendor) {
@@ -293,6 +301,16 @@ mod tests {
             (Some("typed"), Some("set"))
         );
         assert_eq!(config.api_key("openai"), Some("set"));
+    }
+
+    #[test]
+    fn a_saved_key_can_be_left_where_it_is() {
+        let saved = MemoryVault::with(&[("openai", "saved"), ("groq", "saved")]);
+        let config = with(&[("OPENAI_API_KEY", "set")], saved);
+        let leaves_them = config.with_no_saved_key();
+        assert_eq!(leaves_them.api_key("groq"), None);
+        assert_eq!(leaves_them.api_key("openai"), Some("set"));
+        assert_eq!(config.api_key("groq"), Some("saved"));
     }
 
     #[test]
