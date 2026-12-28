@@ -22,12 +22,12 @@ pub fn is_known(settings: &Settings, env: &Env, terminal: &mut dyn Terminal) -> 
     Ok(is_known)
 }
 
-/// Whether they typed that where they were asked for a task. A key is part of the question,
-/// and for the agent neither would be anything to do on the screen.
+/// Whether they typed that where they were asked for a task. A key is part of the question, as are the models of
+/// each, and for the agent none of them would be anything to do on the screen.
 pub fn is_asked_for(text: &str) -> bool {
     let text = text.to_lowercase();
     let mut words = text.split_whitespace();
-    words.next() == Some("dardo") && matches!(words.next(), Some("use" | "key"))
+    words.next() == Some("dardo") && matches!(words.next(), Some("use" | "key" | "models"))
 }
 
 /// Whether somebody else thinks from now on, by `settings`.
@@ -234,6 +234,8 @@ mod tests {
             ("dardo use", true),
             ("Dardo use openrouter", true),
             ("dardo key", true),
+            // As a sentence tells them: "OpenAI has no model called x. To see those that there are, type …".
+            ("dardo models openai", true),
             ("dardo", false),
             ("use dardo", false),
             ("dardo users of this page", false),
