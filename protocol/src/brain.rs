@@ -250,7 +250,7 @@ pub struct ClientState {
 pub struct WorksIn {
     /// The name that it shows.
     pub app: String,
-    /// `None`: the newest frame shows it.
+    /// `None`: the newest frame shows it, or the client has not looked for a window of it yet.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unseen: Option<Unseen>,
 }

@@ -74,10 +74,15 @@ impl World {
                 // It says the same again twice a second.
                 ClientEvent::ClientState(state) if state.works_in != works_in => {
                     works_in = state.works_in;
-                    heard.push(works_in.as_ref().map_or("in front".into(), |there| {
+                    let now = works_in.as_ref().map_or("in front".into(), |there| {
                         let why = there.unseen.map(|why| format!(" {why:?}"));
                         format!("in {}{}", there.app, why.unwrap_or_default())
-                    }));
+                    });
+                    // One of those comes in the middle of a line now and then, before the app has looked for a window.
+                    if heard.last().is_some_and(|last| now.starts_with(&format!("{last} "))) {
+                        heard.pop();
+                    }
+                    heard.push(now);
                 }
                 ClientEvent::FrameMeta(picture) => {
                     heard.push(format!("sees {}", picture.app.as_deref().unwrap_or("the screen")));
