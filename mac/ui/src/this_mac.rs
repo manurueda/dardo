@@ -2,11 +2,11 @@
 
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
-use std::time::SystemTime;
+use std::time::{Instant, SystemTime};
 use std::{process, thread};
 
 use dardo_app::Shortcut;
-use dardo_system::{Desk, Reopen};
+use dardo_system::{Desk, OwnWindows, Rect, Reopen};
 use dardo_voice::{Input, login_item};
 use objc2::MainThreadMarker;
 use objc2::rc::{Retained, autoreleasepool};
@@ -33,13 +33,15 @@ pub const SETTINGS: [&str; 2] = [
 ];
 
 pub struct ThisMac {
+    windows: OwnWindows,
     mtm: MainThreadMarker,
     hot_keys: RefCell<Option<HotKeys>>,
 }
 
 impl ThisMac {
-    pub fn new(mtm: MainThreadMarker) -> ThisMac {
+    pub fn new(windows: OwnWindows, mtm: MainThreadMarker) -> ThisMac {
         ThisMac {
+            windows,
             mtm,
             hot_keys: RefCell::default(),
         }
@@ -116,6 +118,10 @@ impl Host for ThisMac {
 
     fn status_item(&self) -> Option<Retained<NSStatusItem>> {
         Some(NSStatusBar::systemStatusBar().statusItemWithLength(NSSquareStatusItemLength))
+    }
+
+    fn keep_private(&self, places: Vec<Rect>) {
+        self.windows.keep_private(places, Instant::now());
     }
 
     fn front(&self, window: &NSWindow) {

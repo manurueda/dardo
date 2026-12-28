@@ -2,14 +2,14 @@
 //! programs the user signed in to.
 //!
 //! Each program is asked through its own status command. What it prints can
-//! hold an email address or part of a key, so only a category is kept.
+//! hold part of a key, so only a category is kept, and whose plan it is for the
+//! eyes of the user ([`Account`]).
 
 use std::process::Output;
 use std::time::Duration;
 
-use dardo_kernel::Config;
+use dardo_kernel::{Account, Config};
 use futures_util::future::join;
-use serde_json::Value;
 
 use crate::claude_process::{self, ClaudeCode};
 use crate::codex;
@@ -34,6 +34,8 @@ pub struct Plan {
     /// What they have to do first. `None`: it works.
     pub fix: Option<String>,
     pub sign_in: SignIn,
+    /// Who pays for the next request. `None`: nobody is signed in, or the program does not say who.
+    pub account: Option<Account>,
 }
 
 impl Report {
@@ -51,7 +53,7 @@ pub async fn check(config: &Config) -> Report {
     let claude = ClaudeCode::new(&config.env).find().map_err(|e| e.to_string());
     // A login that only their settings know of, such as a key, is none here: it runs without them.
     let of_the_run = ["--setting-sources", "", "auth", "status"];
-    let (with_codex, with_claude) = join(
+    let ((with_codex, _), (with_claude, account)) = join(
         status(codex.as_ref().ok(), &["login", "status"], of_codex),
         status(claude.as_ref().ok(), &of_the_run, of_claude),
     )
@@ -66,7 +68,10 @@ pub async fn check(config: &Config) -> Report {
             ),
         ],
         chatgpt: plan("Codex CLI", codex, with_codex, codex::SIGN_IN_HINT),
-        claude: plan("Claude Code", claude, with_claude, claude_process::SIGN_IN_HINT),
+        claude: Plan {
+            account,
+            ..plan("Claude Code", claude, with_claude, claude_process::SIGN_IN_HINT)
+        },
     }
 }
 
@@ -81,18 +86,23 @@ pub enum SignIn {
     NotInstalled,
 }
 
+/// Whether somebody is, and who.
+type Found = (SignIn, Option<Account>);
+
 /// `read` tells it from the output of a command that succeeded. Both fail when
 /// nobody is signed in.
-async fn status(program: Option<&Program>, args: &[&str], read: fn(&str) -> SignIn) -> SignIn {
+async fn status(program: Option<&Program>, args: &[&str], read: fn(&str) -> Found) -> Found {
     let Some(program) = program else {
-        return SignIn::NotInstalled;
+        return (SignIn::NotInstalled, None);
     };
     // Claude Code may renew their login first. Stopped in the middle of that, it would sign
     // them out.
     match program.run_to_its_end(args, LIMIT).await {
         Ok(output) if output.status.success() => read(&text_of(&output)),
-        Ok(_) => SignIn::No,
-        Err(_) => SignIn::NoAnswer,
+        // Somebody ended it before it could say so.
+        Ok(output) if output.status.code().is_none() => (SignIn::Unknown, None),
+        Ok(_) => (SignIn::No, None),
+        Err(_) => (SignIn::NoAnswer, None),
     }
 }
 
@@ -102,9 +112,9 @@ fn text_of(output: &Output) -> String {
         .join("\n")
 }
 
-fn of_codex(text: &str) -> SignIn {
+fn of_codex(text: &str) -> Found {
     let text = text.to_lowercase();
-    if text.contains("not logged in") {
+    let state = if text.contains("not logged in") {
         SignIn::No
     } else if text.contains("chatgpt") {
         SignIn::Yes
@@ -112,14 +122,20 @@ fn of_codex(text: &str) -> SignIn {
         SignIn::WithApiKey
     } else {
         SignIn::Unknown
-    }
+    };
+    // It says no more than that.
+    (state, None)
 }
 
-fn of_claude(text: &str) -> SignIn {
-    match json_in(text) {
-        Some((_, status)) if status["loggedIn"] == Value::Bool(true) => SignIn::Yes,
-        Some((_, status)) if status["loggedIn"] == Value::Bool(false) => SignIn::No,
-        _ => SignIn::Unknown,
+fn of_claude(text: &str) -> Found {
+    let status = json_in(text).map(|(_, status)| status).unwrap_or_default();
+    let word = |name: &str| status[name].as_str();
+    // With a key it has no address.
+    let account = || Account::new(word("email")?, word("orgId").unwrap_or_default());
+    match status["loggedIn"].as_bool() {
+        Some(true) => (SignIn::Yes, account()),
+        Some(false) => (SignIn::No, None),
+        None => (SignIn::Unknown, None),
     }
 }
 
@@ -157,11 +173,13 @@ fn plan(name: &str, program: Result<Program, String>, state: SignIn, sign_in: &s
                 _ => None,
             },
             sign_in: state,
+            account: None,
         },
         Err(how_to_get_it) => Plan {
             state: format!("{name} {words}"),
             fix: Some(how_to_get_it),
             sign_in: state,
+            account: None,
         },
     }
 }
@@ -172,6 +190,8 @@ mod tests {
     use crate::testing::{env, script, stand_still, until};
     use futures_util::FutureExt;
     use tempfile::TempDir;
+
+    const ANA: &str = r#"echo '{"loggedIn": true, "email": "ana@example.com", "orgId": "1"}'"#;
 
     /// A home with these programs in it, chosen so that a real one is never
     /// found.
@@ -208,7 +228,7 @@ mod tests {
             (
                 "claude",
                 r#"[ "$*$ANTHROPIC_API_KEY" = "--setting-sources  auth status" ] || exit 9
-                   echo 'a note'; echo '{"loggedIn": true, "subscriptionType": "max", "email": "a@example.com"}'"#,
+                   echo 'a note'; echo '{"loggedIn": true, "subscriptionType": "max", "email": "ana@example.com"}'"#,
             ),
         ]);
         let report = check(&config).await;
@@ -222,6 +242,46 @@ mod tests {
         assert_eq!((report.chatgpt.state, report.chatgpt.fix), (codex, None));
         let claude = format!("Claude Code at {}, signed in", bin.join("claude").display());
         assert_eq!((report.claude.state, report.claude.fix), (claude, None));
+        assert_eq!(report.claude.account, Account::new("ana@example.com", ""));
+    }
+
+    /// What `dardo doctor` prints and what a page of the app says of it are these words.
+    #[tokio::test]
+    async fn only_the_one_who_shows_it_gets_the_address() {
+        let (_home, config) = home(&[("claude", ANA)]);
+        let report = check(&config).await;
+        assert_eq!(report.claude.account.as_ref().unwrap().address(), "ana@example.com");
+        let printed = format!("{:?} {:?} {config:?}", report.programs, report.claude);
+        assert!(!printed.contains("example.com"), "{printed}");
+    }
+
+    #[tokio::test]
+    async fn who_pays_is_known_only_when_the_program_says_so() {
+        let bodies = [
+            r#"echo '{"loggedIn": false, "email": "ana@example.com"}'; exit 1"#,
+            r#"echo '{"loggedIn": true, "authMethod": "api_key"}'"#,
+            r#"echo '{"loggedIn": true, "email": null}'"#,
+            r#"echo '{"email": "ana@example.com"}'"#,
+            "echo \"error: unknown command 'auth' for ana@example.com\" >&2; exit 1",
+            "echo 'Logged in as ana@example.com'",
+            "",
+        ];
+        for body in bodies {
+            let (_home, config) = home(&[("claude", body)]);
+            assert_eq!(check(&config).await.claude.account, None, "{body}");
+        }
+    }
+
+    #[test]
+    fn one_address_can_be_that_of_two_plans() {
+        let whose = |company: &str| {
+            of_claude(&format!(
+                r#"{{"loggedIn": true, "email": "ana@example.com", "orgId": "{company}"}}"#
+            ))
+            .1
+        };
+        assert_eq!(whose("1"), whose("1"));
+        assert_ne!(whose("1"), whose("2"));
     }
 
     #[tokio::test]
@@ -280,7 +340,7 @@ mod tests {
 
     #[tokio::test(start_paused = true)]
     async fn whoever_gives_no_clear_answer_may_be_signed_in() {
-        for body in ["exec sleep 60", "echo hm"] {
+        for body in ["exec sleep 60", "echo hm", "kill -9 $$"] {
             let (_home, config) = home(&[("codex", body), ("claude", body)]);
             let report = check(&config).await;
             for plan in [&report.chatgpt, &report.claude] {
@@ -336,9 +396,9 @@ mod tests {
             (r#"{"loggedIn": "yes"}"#, SignIn::Unknown),
             ("not json", SignIn::Unknown),
         ] {
-            assert_eq!(of_claude(text), expected, "{text}");
+            assert_eq!(of_claude(text), (expected, None), "{text}");
         }
-        assert_eq!(of_codex("Not logged in to ChatGPT"), SignIn::No);
+        assert_eq!(of_codex("Not logged in to ChatGPT"), (SignIn::No, None));
         assert_eq!(line("X", SignIn::NotInstalled, "it"), "X: not found");
     }
 }

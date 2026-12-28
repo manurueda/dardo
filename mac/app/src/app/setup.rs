@@ -80,7 +80,7 @@ impl App {
         let providers = self.ports.brains.providers(thinker.config.clone());
         let news = async move {
             let providers = providers.await;
-            then(move |app| app.view.providers = providers)
+            then(move |app| app.knows_models(providers))
         };
         self.errands.start(Errand::Providers, once(news));
     }

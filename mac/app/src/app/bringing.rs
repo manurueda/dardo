@@ -47,7 +47,7 @@ impl App {
             let done = step.await;
             let providers = brains.providers(config).await;
             then(move |app| {
-                app.view.providers = providers;
+                app.knows_models(providers);
                 app.errands.cancel(&Errand::Claude);
                 match done {
                     Ok(()) => {

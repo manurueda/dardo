@@ -32,15 +32,17 @@ pub fn named<T: DowncastTarget>(view: &NSView, name: &str) -> Retained<T> {
     found.next().unwrap_or_else(|| panic!("no {name:?}"))
 }
 
+/// What one hears of a text.
+pub fn words(view: &NSView) -> Option<String> {
+    let value = view.accessibilityValue()?.downcast::<NSString>().ok()?;
+    Some(value.to_string())
+}
+
 /// The one that has these words, and is not one to press.
 pub fn saying(view: &NSView, words: &str) -> Retained<NSView> {
-    let says = |view: &Retained<NSView>| {
-        let value = view
-            .accessibilityValue()
-            .and_then(|value| value.downcast::<NSString>().ok());
-        value.is_some_and(|value| value.to_string() == words)
-    };
-    let said = all(view).into_iter().find(says);
+    let said = all(view)
+        .into_iter()
+        .find(|view| self::words(view).as_deref() == Some(words));
     said.unwrap_or_else(|| panic!("nothing says {words:?}"))
 }
 
@@ -77,15 +79,20 @@ pub fn ink(view: &NSView, part: NSRect) -> f64 {
     colors.map(|color| color.alphaComponent()).fold(0.0, f64::max)
 }
 
-/// How light it is at a place, which is a share of its width and one of its
-/// height. All that it shows is gray.
-pub fn light(view: &NSView, [across, down]: [f64; 2]) -> f64 {
+/// How light it is at a place. All that it shows is gray.
+pub fn light(view: &NSView, place: [f64; 2]) -> f64 {
+    colour(view, place)[0]
+}
+
+/// Its red, green and blue at a place, which is a share of its width and one of its height.
+pub fn colour(view: &NSView, [across, down]: [f64; 2]) -> [f64; 3] {
     let area = view.bounds();
     let picture = view.bitmapImageRepForCachingDisplayInRect(area).expect("it has a size");
     view.cacheDisplayInRect_toBitmapImageRep(area, &picture);
     let at = |share: f64, pixels: isize| (share * pixels as f64) as isize;
     let color = picture.colorAtX_y(at(across, picture.pixelsWide()), at(down, picture.pixelsHigh()));
-    color.expect("a place in it").redComponent()
+    let color = color.expect("a place in it");
+    [color.redComponent(), color.greenComponent(), color.blueComponent()]
 }
 
 /// The first one of that kind.

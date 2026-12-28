@@ -1,7 +1,7 @@
 //! Where the windows go. In AppKit's coordinates: the origin at the bottom left
 //! of the first display, and y up.
 
-use dardo_system::Point;
+use dardo_system::{Point, Rect};
 use objc2_app_kit::NSScreen;
 use objc2_foundation::{NSPoint, NSRect, NSSize};
 
@@ -44,6 +44,12 @@ pub fn below(icon: NSRect, all: &[Display]) -> Option<Point> {
 /// The same of the middle of all of it.
 pub fn middle(icon: NSRect, all: &[Display]) -> Option<Point> {
     from_the_top(icon.mid(), all)
+}
+
+/// The same place, as the rest of the Mac counts it.
+pub fn counted(area: NSRect, all: &[Display]) -> Option<Rect> {
+    let Point { x, y } = from_the_top(NSPoint::new(area.min().x, area.max().y), all)?;
+    Some(Rect::new(x, y, area.size.width, area.size.height))
 }
 
 fn from_the_top(point: NSPoint, all: &[Display]) -> Option<Point> {

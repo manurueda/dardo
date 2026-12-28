@@ -9,9 +9,9 @@ use std::sync::Arc;
 
 use dardo_eyes::{Seen, Sight};
 use dardo_hands::{Hands, Stops, Stroke, Takeover, Tolerance};
-use dardo_kernel::Config;
 use dardo_kernel::config::Env;
 use dardo_kernel::connection::Connection;
+use dardo_kernel::{Account, Config};
 use dardo_language::Texts;
 use dardo_system::Desk;
 use dardo_text::Language;
@@ -95,6 +95,8 @@ pub struct Provider {
     pub problem: Option<String>,
     /// What stops it, when the app can have that brought.
     pub missing: Option<Missing>,
+    /// Who is signed in to it, where it says that.
+    pub account: Option<Account>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

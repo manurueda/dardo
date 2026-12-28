@@ -17,7 +17,7 @@ async fn fails(world: &World) {
 
 /// The title of each report that they have in front of them, and all that is
 /// under it.
-fn reports(world: &World) -> Vec<(String, String)> {
+pub(super) fn reports(world: &World) -> Vec<(String, String)> {
     let pages = world.mac.pages.take();
     let written = |page: String| {
         let page = Url::parse(&page).unwrap();

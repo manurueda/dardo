@@ -7,8 +7,8 @@ use dardo_app::{
     Claude, Download, Fix, Missing, Notice, Problem, Release, Settings, Sharing, Talk, Update, Used, Version, View, Way,
 };
 use dardo_data::Lack;
-use dardo_kernel::Config;
 use dardo_kernel::config::SpokenShortcut;
+use dardo_kernel::{Account, Config};
 use dardo_protocol::brain::{
     By, End, Limit, Order, OrderBegan, OrderLine, Repeat, RepeatKind, RepeatState, RepeatUntil, Tokens,
 };
@@ -308,6 +308,12 @@ pub fn recorded() -> View {
         )),
         ..with(ready(), |settings| settings.records_voice = true)
     }
+}
+
+/// All of it as it is, with whose account pays for the model.
+pub fn paid_by(address: &str, view: View) -> View {
+    let account = Account::new(address, "");
+    View { account, ..view }
 }
 
 /// So many percent of the week that their plan has, and they want to see it. It begins

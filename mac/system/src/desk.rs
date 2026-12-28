@@ -14,6 +14,8 @@ use crate::process::Process;
 /// `kCGMainMenuWindowLevel` and `kCGStatusWindowLevel`.
 pub const MENU_BAR: i64 = 24;
 const ICON: i64 = 25;
+/// `kCGPopUpMenuWindowLevel`, of a menu that is open.
+const MENU: i64 = 101;
 /// Where the box under the icon of Dardo is: over the windows of all apps.
 pub const MENU_BOX: i64 = 3;
 pub(crate) const WINDOW_SERVER: &str = "Window Server";
@@ -95,6 +97,13 @@ impl Window {
     /// box under its icon, a menu in one of them.
     pub fn is_ours(&self) -> bool {
         self.pid == process::id() as i32 && self.layer < OVERLAY
+    }
+
+    /// What AppKit shows there by itself, such as what it says under a pointer that rests: that can be
+    /// all of what is cut and for the user alone. No layer is promised for it, so it is each one that
+    /// neither a window of Dardo has nor a menu.
+    pub fn is_our_tip(&self) -> bool {
+        self.is_ours() && ![0, MENU_BOX, ICON, MENU].contains(&self.layer)
     }
 
     /// The box under the icon of Dardo. It closes as soon as it has lost the
@@ -422,7 +431,8 @@ mod tests {
 
     #[test]
     fn a_window_of_dardo_takes_its_clicks_and_what_it_shows_over_the_screen_does_not() {
-        const A_MENU: i64 = 101;
+        // As AppKit makes one, on macOS 27.
+        const TIP: i64 = 103;
         let us = process::id() as i32;
         let desk = FakeDesk::new();
         let area = Rect::new(0.0, 0.0, 500.0, 500.0);
@@ -440,12 +450,15 @@ mod tests {
             desk.show(window);
             (&desk as &dyn Desk).app_at(Point::new(150.0, 150.0))
         };
-        for layer in [0, MENU_BOX, A_MENU, OVERLAY - 1] {
+        for layer in [0, MENU_BOX, MENU, TIP, OVERLAY - 1] {
             assert_eq!(clicked(of(us, layer)), Some(us), "layer {layer}");
             assert!(of(us, layer).is_ours() && !of(20, layer).is_ours());
             assert_eq!(of(us, layer).is_our_box(), layer == MENU_BOX);
-            assert!(!of(20, layer).is_our_box());
+            assert_eq!(of(us, layer).is_our_tip(), layer >= TIP);
+            assert!(!of(20, layer).is_our_box() && !of(20, layer).is_our_tip());
         }
+        // Another macOS may have it on another layer.
+        assert!(of(us, MENU - 1).is_our_tip());
         for layer in [OVERLAY, OVERLAY + 4] {
             assert_eq!(clicked(of(us, layer)), Some(10), "layer {layer}");
             assert_eq!(clicked(of(20, layer)), Some(20), "the one of another app");

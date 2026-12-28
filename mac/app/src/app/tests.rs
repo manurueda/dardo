@@ -1,5 +1,6 @@
 //! The whole app, with a Mac, a brain and a user that the tests play.
 
+mod account;
 mod bringing;
 mod diary;
 mod hearing;
@@ -394,6 +395,7 @@ fn provider(vendor: &str, problem: Option<&str>) -> Provider {
         name: vendor.to_uppercase(),
         problem: problem.map(String::from),
         missing: None,
+        account: None,
     }
 }
 

@@ -47,7 +47,9 @@ const TESTS: &[Test] = tests! {
         more_of_a_row_is_the_help_of_what_one_uses_in_it
         every_note_ends_at_the_edge
         every_control_has_a_name_to_be_spoken
-        a_line_with_nothing_to_press_is_a_text_for_who_hears_it;
+        a_line_with_nothing_to_press_is_a_text_for_who_hears_it
+        the_sign_of_a_service_stands_where_words_begin
+        words_for_the_user_alone_are_marked_for_as_long_as_they_are_there;
     seconds:
         a_click_on_a_sign_takes_a_second_away_or_adds_one
         the_arrows_set_the_seconds_and_other_keys_go_on
@@ -97,6 +99,8 @@ const TESTS: &[Test] = tests! {
         the_menus_have_the_keys_that_one_expects_in_a_field
         a_window_shows_what_is_new_only_while_it_is_open
         others_see_all_of_them_until_the_user_turns_that_off
+        what_is_for_the_user_alone_is_told_before_they_see_it
+        what_scrolls_can_have_it_anywhere
         the_settings_find_out_what_they_show
         what_takes_a_moment_comes_later
         permissions_are_looked_at_for_as_long_as_they_show

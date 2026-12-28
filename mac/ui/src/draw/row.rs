@@ -17,10 +17,11 @@ use super::ground::Place;
 use super::lines::Lines;
 use super::look::INK;
 use super::photo::photo;
+use super::private::keep_private;
 use super::target::{Act, Target};
 use super::words::{Label, Setting};
-use super::{keys, marks, round, signs};
-use crate::page::{Control, Do, Gap, Ground, Kind, Look, Mark, Row, Sign, Style};
+use super::{keys, marks, round, services, signs};
+use crate::page::{Control, Do, Gap, Ground, Kind, Look, Mark, Row, Service, Sign, Style};
 
 /// Over and under a sentence, so that one of a single line is as high as any
 /// other row.
@@ -63,7 +64,11 @@ impl RowView {
     pub fn new(row: Row, room: Room, act: &Act, mtm: MainThreadMarker) -> RowView {
         let room = room_of(&row, room);
         let line = line(&row, room, mtm);
-        let further = if Place::of(&row).is_in { IN } else { 0.0 };
+        let further = match row.service {
+            Some(_) => SIGN + GAP,
+            None if Place::of(&row).is_in => IN,
+            None => 0.0,
+        };
         let inside = room.width - 2.0 * room.pad - further;
         // Without words a field takes the line, and all others stand at its right edge.
         let widest = (row.controls.iter().position(stretches)).filter(|_| row.words.is_empty());
@@ -78,11 +83,17 @@ impl RowView {
         let mark = row.mark.filter(|_| row.press.is_none());
         let mark = mark.map(|mark| marks::make(mark, place == MarkPlace::Begins, mtm));
         let words = said(&row, inside, act, mtm);
+        if row.is_private {
+            keep_private(words.view());
+        }
         let note = Label::note(!row.is_cut, inside, mtm);
         if let Some(sign) = row.sign {
             let sign = signed(sign, mtm);
             line.addArrangedSubview(&sign);
             line.setCustomSpacing_afterView(IN - SIGN, &sign);
+        }
+        if let Some(service) = row.service {
+            line.addArrangedSubview(&served_by(service, mtm));
         }
         let round = (row.round.as_ref()).map(|_| Drawn::upright(NSSize::new(round::SIDE, round::SIDE), mtm));
         if let Some(round) = &round {
@@ -277,7 +288,7 @@ impl RowView {
             (
                 (row.ground, row.style, row.gap == Gap::None),
                 (row.wraps, row.is_cut, row.leads),
-                (row.sign, row.round.is_some(), row.is_under),
+                (row.sign, row.service, row.round.is_some(), row.is_under, row.is_private),
                 // Which one it is changes nothing, but for the room of a dart.
                 row.mark.filter(|_| !is_whole).map(|mark| matches!(mark, Mark::Dart(_))),
                 row.words.is_empty(),
@@ -405,6 +416,16 @@ fn signed(sign: Sign, mtm: MainThreadMarker) -> Retained<Drawn> {
     view.show(Box::new(move |area| signs::draw(sign, area, SIGN, INK)));
     // The words say what it says.
     view.setAccessibilityElement(false);
+    hug(&view, 251.0);
+    view
+}
+
+/// The words beside it do not name the service.
+fn served_by(service: Service, mtm: MainThreadMarker) -> Retained<Drawn> {
+    let view = Drawn::upright(NSSize::new(SIGN, SIGN), mtm);
+    view.show(Box::new(move |area| services::draw(service, area)));
+    view.setAccessibilityElement(true);
+    view.setAccessibilityLabel(Some(&NSString::from_str(service.name())));
     hug(&view, 251.0);
     view
 }

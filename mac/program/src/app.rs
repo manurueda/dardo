@@ -47,6 +47,7 @@ fn start() -> io::Result<()> {
     let (tell, view) = watch::channel(first_view(VERSION, &places));
     let work = hands.work();
     let _overlay = Overlay::new(main, scene, own.clone(), touches, Arc::new(move || work.is_acting()));
+    let windows = own.clone();
     let engine = Engine {
         places,
         hands,
@@ -64,7 +65,7 @@ fn start() -> io::Result<()> {
         drop(tell);
     };
     thread::Builder::new().name("engine".into()).spawn(run)?;
-    dardo_ui::run(main, view, wishes, asked, move || end(&ended));
+    dardo_ui::run(windows, main, view, wishes, asked, move || end(&ended));
     Ok(())
 }
 

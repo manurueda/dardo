@@ -2295,6 +2295,8 @@ yesterday = "{number}, ayer"
 dated = "{number}, {date}"
 
 [news."0.5.8"]
+# en: The panel shows which Claude account pays
+new.whose_account.does = "El panel dice qué cuenta de Claude paga"
 # en: Dardo no longer signs you out of Claude Code
 better.signs_nobody_out = "Dardo ya no te cierra la sesión de Claude Code"
 # en: A noise is no longer taken for your “yes”
