@@ -30,6 +30,10 @@ use crate::voice::telling::{no_longer, told};
 /// The longest pause before Live is tried again.
 const PAUSE: Duration = Duration::from_secs(60);
 
+/// The longest pause before it looks again at a screen that it could not see. Whoever has
+/// just unlocked it talks to Dardo at once.
+const LOOKS_AGAIN: Duration = Duration::from_secs(10);
+
 /// The longest wait for an answer. Some services do not say that they have none.
 const ANSWERS: Duration = Duration::from_secs(60);
 
@@ -53,8 +57,8 @@ pub(super) struct Talk {
     way: Way,
     live: Live,
     patience: Patience,
-    /// They have read that it failed, and not yet that it goes on.
-    has_failed: bool,
+    /// They have read why it does not listen, and not yet that it does again.
+    trouble: Option<Trouble>,
     /// Sound comes.
     is_open: bool,
     /// What still comes was said to a conversation that is over.
@@ -84,6 +88,14 @@ enum Live {
     On,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Trouble {
+    /// Nobody converses with them.
+    Service,
+    /// No picture comes of the screen.
+    Screen,
+}
+
 /// What the brain hears of them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Says {
@@ -105,7 +117,7 @@ impl Talk {
             way,
             live: Live::Off,
             patience: Patience::default(),
-            has_failed: false,
+            trouble: None,
             is_open: false,
             is_late: false,
             holds: false,
@@ -279,7 +291,7 @@ impl Client {
                 news => self.heed_the_voice(news)?,
             }
         }
-        match self.is_told_to_stop() {
+        match self.is_stopping() || self.is_told_to_stop() {
             true => Err(NotDone::Interrupted.saying("nobody wants it any more")),
             false => Ok(()),
         }
@@ -313,7 +325,9 @@ impl Client {
                 talk.is_open = true;
                 if !talk.holds && talk.live == Live::Off {
                     talk.live = Live::Starts;
-                    self.sees_now()?;
+                    if !self.sees_now()? {
+                        return Ok(());
+                    }
                     let live = LiveStart {
                         provider: None,
                         speak: Some(false),
@@ -346,7 +360,7 @@ impl Client {
                 let says = told(&what, &talk.way, talk.knows_how, self.tongue.texts());
                 if what == Tells::Listens {
                     // If that is not so, they read why again.
-                    (talk.knows_how, talk.has_failed) = (true, false);
+                    (talk.knows_how, talk.trouble) = (true, None);
                 }
                 self.words.extend(says);
             }
@@ -354,12 +368,48 @@ impl Client {
         Ok(())
     }
 
-    /// The brain knows what they talk about.
-    fn sees_now(&mut self) -> Result<(), String> {
-        match self.covers_the_screen() {
-            true => Ok(()),
-            false => self.show_at_once(),
+    /// The brain knows what they talk about. `false`: it does not, and hears nothing of it.
+    fn sees_now(&mut self) -> Result<bool, String> {
+        if self.covers_the_screen() {
+            return Ok(true);
         }
+        match self.show_at_once() {
+            Ok(()) => Ok(true),
+            Err(why) => self.sees_nothing(why).map(|()| false),
+        }
+    }
+
+    /// No picture came of the screen, as of one that is locked or has just been switched on.
+    /// Whoever only types has asked for that picture, so the session ends, and they read
+    /// why. Whoever talks has Dardo there all day: what goes on ends, and it looks again by
+    /// itself.
+    pub(super) fn sees_nothing(&mut self, why: String) -> Result<(), String> {
+        // An app that they have closed does not come back.
+        self.terms.scope.check(self.backends.probe.as_ref())?;
+        let now = self.link.now();
+        let Some(talk) = &mut self.talk else {
+            return Err(why);
+        };
+        let again = talk.patience.failed(now, LOOKS_AGAIN);
+        talk.wish(Wish::Rest(again));
+        let is_news = talk.trouble.replace(Trouble::Screen) != Some(Trouble::Screen);
+        // With the keys nobody tells them that it sees again.
+        if is_news || !talk.way.converses {
+            let stopped = self.tongue.texts().gave_up.sees_nothing;
+            self.words.push(format!("{stopped} ({why})"));
+        }
+        if talk.live == Live::Off {
+            // What they say with the keys down is for nobody either.
+            talk.is_late |= mem::take(&mut talk.holds);
+            talk.says = Says::Nothing;
+            self.link.wire.tell(ev::LIVE_STOP, &Empty {});
+        }
+        (self.expects, self.due) = (None, again);
+        self.end_live()?;
+        if !self.label.is_rest() {
+            self.stop(NackScope::Permission);
+        }
+        Ok(())
     }
 
     fn falls_silent(&self) {
@@ -501,16 +551,16 @@ impl Client {
             let had_begun = talk.live == Live::On;
             let again = talk.patience.failed(now, PAUSE);
             talk.wish(Wish::Rest(again));
-            let is_first = !mem::replace(&mut talk.has_failed, true);
+            let is_news = talk.trouble.replace(Trouble::Service) != Some(Trouble::Service);
             // Nobody has to hear of each time.
-            if is_first || had_begun {
+            if is_news || had_begun {
                 let stopped = no_longer(&self.tongue.texts().notices);
                 self.words.push(format!("{stopped}: {why}"));
             }
             self.end_live()?;
         } else if state.on {
             (talk.live, talk.says) = (Live::On, Says::Nothing);
-            if mem::take(&mut talk.has_failed) {
+            if talk.trouble.take().is_some() {
                 self.words.push(format!("{}.", self.tongue.texts().notices.listening));
             }
         } else if state.muted == Some(true) {

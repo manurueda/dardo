@@ -186,8 +186,11 @@ impl Client {
         self.heed_the_question()?;
         self.heed_the_return()?;
         let shows = self.is_at_it() && !self.covers_the_screen();
-        if shows && self.due <= self.link.now() {
-            self.show()?;
+        if shows
+            && self.due <= self.link.now()
+            && let Err(why) = self.show()
+        {
+            self.sees_nothing(why)?;
         }
         self.heed_the_opening()?;
         let picture = shows.then_some(self.due);

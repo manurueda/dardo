@@ -750,6 +750,162 @@ fn when_nobody_answers_they_read_why_and_it_is_tried_again() {
     assert_eq!(fails(&mut they), ["I stopped listening: sign in to Claude Code"]);
 }
 
+/// A screen that shows nothing for a while, as when they lock it.
+struct Dark {
+    screen: Box<dyn Capture>,
+    is_locked: Rc<Cell<bool>>,
+}
+
+impl Capture for Dark {
+    fn displays(&self) -> Vec<[f64; 4]> {
+        self.screen.displays()
+    }
+    fn windows(&self) -> Vec<WindowInfo> {
+        self.screen.windows()
+    }
+    fn grab(&mut self, display: u32, plan: &CapturePlan) -> Result<Option<Frame>, String> {
+        match self.is_locked.get() {
+            true => Err("no frame".into()),
+            false => self.screen.grab(display, plan),
+        }
+    }
+}
+
+const SEES_NOTHING: &str = "I no longer see the screen, so I stopped. (no frame)";
+
+fn at_a_screen_that_locks(app: Option<&str>, converses: bool) -> (Talking, Rc<Cell<bool>>) {
+    let is_locked = Rc::new(Cell::new(false));
+    let world = with(Mode::Drive, app, Platform::Windows, |backends| {
+        let screen = mem::replace(&mut backends.capture, Box::new(FakeCapture::new()));
+        backends.capture = Box::new(Dark {
+            screen,
+            is_locked: is_locked.clone(),
+        });
+    });
+    (beside(world, converses), is_locked)
+}
+
+/// Whoever walks past a locked computer and talks does not end Dardo with that.
+#[test]
+fn at_a_locked_screen_it_hears_nobody_and_looks_again_by_itself() {
+    let (they, is_locked) = at_a_screen_that_locks(None, true);
+    let mut they = they.converses();
+    is_locked.set(true);
+    they.wait(Duration::from_secs(60));
+    assert!(
+        they.room.is_open() && they.world.client.words().is_empty(),
+        "nobody talks"
+    );
+    they.they_talk(true);
+    they.goes_on();
+    they.closes();
+    assert_eq!(they.world.client.words(), [SEES_NOTHING]);
+    let heard = they.heard();
+    assert!(heard.contains(&ev::LIVE_STOP.to_owned()));
+    assert!(!heard.contains(&ev::INPUT_NACK.to_owned()), "there was nothing to stop");
+    // Soon at first, and then every ten seconds: they may be back.
+    they.hums = false;
+    for pause in [1, 2, 4, 8, 10, 10] {
+        assert!(!they.room.is_open());
+        they.wait(Duration::from_secs(pause));
+        assert!(they.room.sounds(1), "after {pause}");
+        they.goes_on();
+        they.goes_on();
+        they.closes();
+        assert_eq!(they.world.client.words(), [""; 0], "they know it");
+        assert!(!they.heard().contains(&ev::LIVE_START.to_owned()));
+    }
+    is_locked.set(false);
+    they.wait(Duration::from_secs(10));
+    they.room.sounds(1);
+    they.goes_on();
+    assert_eq!(
+        they.heard()[..3],
+        ["picture", ev::FRAME_META, ev::LIVE_START].map(String::from)
+    );
+    they.say(ev::LIVE_STATE, json!({"on": true}));
+    assert_eq!(they.world.client.words(), ["Listening."]);
+    // That nobody converses with them is another trouble.
+    is_locked.set(true);
+    they.they_talk(true);
+    they.goes_on();
+    assert_eq!(they.world.client.words(), [SEES_NOTHING]);
+    is_locked.set(false);
+    they.goes_on();
+    they.closes();
+    they.wait(Duration::from_secs(10));
+    they.room.sounds(1);
+    they.goes_on();
+    they.say(ev::LIVE_STATE, json!({"on": false, "error": "sign in to Claude Code"}));
+    assert_eq!(
+        they.world.client.words(),
+        ["I stopped listening: sign in to Claude Code"]
+    );
+}
+
+#[test]
+fn what_goes_on_while_they_lock_the_screen_ends_and_dardo_does_not() {
+    for converses in [true, false] {
+        let (mut they, is_locked) = at_a_screen_that_locks(None, converses);
+        if converses {
+            they = they.converses();
+        }
+        they.world.client.types("tidy up my desktop").unwrap();
+        they.world.is_at(Label::Working);
+        they.heard();
+        is_locked.set(true);
+        they.wait(Duration::from_secs(1));
+        assert_eq!(they.world.client.words().last().unwrap(), SEES_NOTHING);
+        let nack = they.world.brain.told(ev::INPUT_NACK);
+        assert_eq!(nack.len(), 1);
+        assert_eq!(nack[0]["scope"], "permission");
+        they.world.brain.label(Label::Paused);
+        they.wait(Duration::from_secs(20));
+        assert_eq!(they.world.client.words(), [""; 0]);
+        // Whoever types is there, and reads why nothing comes of it.
+        assert_eq!(they.world.client.types("go on"), Err("no frame".into()));
+    }
+}
+
+#[test]
+fn with_the_keys_down_they_read_each_time_that_it_sees_nothing() {
+    let (mut they, is_locked) = at_a_screen_that_locks(None, false);
+    is_locked.set(true);
+    for t in [1.0, 5.0] {
+        they.says_one_thing(t);
+        assert_eq!(they.world.client.words(), [SEES_NOTHING]);
+        assert_eq!(they.heard(), [ev::LIVE_STOP], "nobody hears what they say then");
+    }
+    is_locked.set(false);
+    they.says_one_thing(9.0);
+    assert_eq!(they.world.client.words(), [""; 0]);
+    let all = ["picture", ev::FRAME_META, "sound", ev::INPUT_AUDIO_END];
+    assert_eq!(they.heard(), all);
+}
+
+/// It does not come back, and without a voice nobody would look again.
+#[test]
+fn a_closed_app_ends_the_session_of_whoever_talks_too() {
+    for (is_closed, converses, ends) in [
+        (true, true, Err("Notes was closed".into())),
+        (false, true, Ok(None)),
+        (false, false, Ok(None)),
+    ] {
+        let (mut they, is_locked) = at_a_screen_that_locks(Some("Notes"), converses);
+        they.world.is_at(Label::Working);
+        is_locked.set(true);
+        if is_closed {
+            they.world.fakes.alive.borrow_mut().clear();
+        }
+        they.world.client.due = they.world.client.link.now();
+        assert_eq!(they.world.client.pump(Duration::ZERO), ends);
+    }
+    let (mut they, is_locked) = at_a_screen_that_locks(None, true);
+    they.world.client.talk = None;
+    is_locked.set(true);
+    assert_eq!(they.world.client.pump(Duration::ZERO), Err("no frame".into()));
+}
+
 #[test]
 fn on_a_call_what_was_half_heard_is_for_nobody_and_the_work_goes_on() {
     for (talks, ends) in [(true, true), (false, false)] {

@@ -142,7 +142,10 @@ impl Client {
         if done.is_ok() && !is_it {
             // Whatever is in front now is in the next picture, and in none before it.
             self.unknown = self.shown.last_number();
-            self.show_at_once()?;
+            if let Err(why) = self.show_at_once() {
+                self.opening = Some(opening);
+                return self.sees_nothing(why);
+            }
         }
         let observed = opening.observed(done.is_ok() && is_it);
         self.expect_a_change();

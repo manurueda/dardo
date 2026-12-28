@@ -91,7 +91,9 @@ impl Client {
             return Ok(());
         }
         let (looked, last) = (self.seen.clone(), self.shown.last_number());
-        self.show_at_once()?;
+        if let Err(why) = self.show_at_once() {
+            return self.sees_nothing(why);
+        }
         if !is_shown {
             // Whatever is in front now is in this picture, and in none before it.
             self.unknown = last;
