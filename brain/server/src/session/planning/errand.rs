@@ -294,33 +294,31 @@ mod tests {
     /// The app hands over what it kept as soon as there is a session, and shows the screen after that.
     #[tokio::test(flavor = "local", start_paused = true)]
     async fn what_they_ask_for_before_the_first_picture_is_asked_with_it() {
-        for (comes_after, hides, is_old, expected) in [
-            (Some(700), false, false, (1, 7)),
+        let shows: fn(&World) = |world| world.app.show_screen();
+        let hides: fn(&World) = |world| world.place.screen.held(Some("a password field".into())).unwrap();
+        for (age, then, expected) in [
+            (0, Some((700, shows)), (1, 7)),
+            // The app keeps it back.
+            (0, Some((300, hides)), (0, 3)),
             // It may never come.
-            (None, false, false, (0, 50)),
-            (None, true, false, (0, 0)),
-            (None, false, true, (0, 0)),
+            (0, None, (0, 50)),
+            (10, None, (0, 0)),
         ] {
             let world = World::unseen(json!({"mode": "drive"}));
             let model = ScriptedModel::new(["DONE"]);
             world.services.kept.replace(Some(model.clone()));
-            if hides {
-                world.place.screen.held(Some("a password field".into())).unwrap();
-            }
-            if is_old {
-                sleep(Duration::from_secs(10)).await;
-            }
+            sleep(Duration::from_secs(age)).await;
             let start = Instant::now();
-            let shows = async {
-                if let Some(ms) = comes_after {
+            let app = async {
+                if let Some((ms, does)) = then {
                     sleep(Duration::from_millis(ms)).await;
-                    world.app.show_screen();
+                    does(&world);
                 }
             };
-            join(ask(&world, typed("what is this?")), shows).await;
+            join(ask(&world, typed("what is this?")), app).await;
             let tenths = start.elapsed().as_millis() / 100;
             let pictures = model.sent.borrow()[0].images;
-            assert_eq!((pictures, tenths), expected, "{comes_after:?}, {hides}, {is_old}");
+            assert_eq!((pictures, tenths), expected);
         }
     }
 

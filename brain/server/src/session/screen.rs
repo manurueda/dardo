@@ -108,13 +108,12 @@ impl Screen {
         self.is_theirs() || self.ring.wait_for(|_| self.is_theirs(), TURNS_WITHIN).await.is_some()
     }
 
-    /// Wait for the first picture of a session that has only just begun. The app hands over at once what it kept until
-    /// there was one, and a model that was shown nothing has nothing to point in.
+    /// Wait for the first picture of a session that has only just begun, unless the app keeps it back. What they asked
+    /// for before there was a session comes ahead of it, and a model that is shown nothing has nothing to point in.
     pub async fn begins(&self) {
         let left = BEGINS_WITHIN.saturating_sub(seconds(self.clock.now()));
-        if !self.hold.is_on() {
-            self.ring.wait_for(|_| true, left).await;
-        }
+        let is_known = || self.hold.is_on() || self.ring.newest().is_some();
+        self.ring.until(is_known, left).await;
     }
 
     /// Wait until it can be seen, also while the app keeps it back.
