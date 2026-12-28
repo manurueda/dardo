@@ -238,7 +238,9 @@ that they have in front. Any other setting takes another session.
 
 Behind their windows nothing comes to the front, and a picture of the screen shows
 nothing of what a line did there. So the pictures go to the app that the last line
-went to, and are of that one alone (`follow` in `session/screen.rs` of `mac/app`).
+went to, and are of that one alone (`follow` in `session/screen.rs` of `mac/app`),
+unless the user has it before them: on the display with their pointer, and nothing
+covers it.
 They stay with what the user looks at until a line has gone somewhere: a question
 opens nothing that is theirs. `works_in` in `client.state` has the name of the app,
 which a question says, and why no picture shows it: its last window has closed, it

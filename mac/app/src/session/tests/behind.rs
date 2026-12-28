@@ -383,10 +383,22 @@ async fn a_question_leaves_the_pictures_on_the_display_that_they_look_at() {
         world.pictured().await;
         world.asks_for(is_task).await;
         assert_eq!(world.pictures_go().await, Vec::<String>::new(), "a task: {is_task}");
-        // The first keys go to the editor all the same, and the pictures with them.
+        // The first keys go to the editor all the same. They do not see it there, so the pictures are of that alone.
         world.line("c_1", "press cmd+a");
-        assert_eq!(told!(world, Told::LooksAt(display) => display), 1);
+        assert_eq!(told!(world, Told::LooksInto(app) => app), EDITOR);
     }
+}
+
+/// The pictures were of the other display, and they have moved the pointer since.
+#[tokio::test(flavor = "local")]
+async fn what_they_have_before_them_is_seen_with_all_of_their_display() {
+    let mut world = with_two_displays(Mode::Background).await;
+    world.desk.point(Point::new(100.0, 50.0));
+    world.session.is_shown(Shows::Display(2));
+    world.shows_of(2, BESIDE, b"the chat");
+    world.pictured().await;
+    world.line("c_1", "press cmd+a");
+    assert_eq!(told!(world, Told::LooksAt(display) => display), 1);
 }
 
 /// The app that has the keys shows its window under that of another one, as after a click on the desktop. Nobody named it.
