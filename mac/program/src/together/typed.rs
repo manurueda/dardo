@@ -114,7 +114,9 @@ async fn a_model_that_needs_a_key_is_said_with_what_to_do() {
     let view = app.until(|view| view.problem.is_some()).await;
     let notice = view.problem.unwrap().notice;
     assert_eq!(notice.short, "OpenAI is not ready");
-    let what = "OpenAI needs a key. Type “dardo key openai” in a terminal, then start Dardo again.";
+    // No command of that name comes with the app.
+    let what = "OpenAI needs a key. Type “/Applications/Dardo.app/Contents/MacOS/Dardo key openai” in a terminal, then \
+                start Dardo again.";
     assert_eq!(notice.full, what);
 }
 
