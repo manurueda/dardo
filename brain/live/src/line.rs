@@ -4,7 +4,7 @@ use dardo_lines::{Cutter, all_said};
 
 use crate::command::Command;
 use crate::failure::Failure;
-use crate::history::NOTE;
+use crate::history::{NOTE, SAID};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Line {
@@ -46,18 +46,31 @@ fn is_command(line: &str) -> bool {
     Command::read(line).is_some() || after_failed(line).is_some()
 }
 
+/// Whether Dardo tells the model this, and not the model somebody.
+fn is_told(line: &str) -> bool {
+    let heads = [
+        NOTE,
+        SAID,
+        "[they speak ",
+        "[A screenshot of ",
+        "[The screen ",
+        "[what came of your commands]",
+    ];
+    heads.iter().any(|head| line.starts_with(head))
+}
+
 /// `None` for a line without anything in it, such as the fence of a code
 /// block, and for the end of a thought: ": the field is open already". That is
 /// for nobody. Nor is what a small model copies from what Dardo tells it.
 fn read(line: &str) -> Option<Line> {
     let line = line.trim();
     let bare = line.trim_matches(['`', '*', ' ']);
-    if bare.is_empty() || bare.starts_with(':') || bare.starts_with(NOTE) {
+    if bare.is_empty() || bare.starts_with(':') || is_told(bare) {
         return None;
     }
     if let Some(words) = after(bare, "DONE") {
         let words = words.trim_start_matches([' ', ':', '.', ',', '-']);
-        let words = if words.starts_with(NOTE) { "" } else { words };
+        let words = if is_told(words) { "" } else { words };
         return Some(Line::Done(words.to_owned()));
     }
     if let Some(failure) = after_failed(line).and_then(|texts| Failure::read(&all_said(texts))) {
@@ -168,6 +181,12 @@ mod tests {
             ),
             ("failed to open it", vec![said("failed to open it")]),
             ("Failed.", vec![said("Failed.")]),
+            // As qwen3-vl:4b-instruct began its first reply.
+            (
+                "[the user said] Write to Ada that I am late.\n[they speak English]\n\n[A screenshot of the screen as it is now is \
+                 attached.]\n\nclick 1 1",
+                vec![act("click 1 1")],
+            ),
             // They are Dardo's own words for it, and it copied them.
             (
                 "[Dardo note] The user asked for that.\npress enter\n**[Dardo note] It is sent.**\nDONE [Dardo note] Done.",
