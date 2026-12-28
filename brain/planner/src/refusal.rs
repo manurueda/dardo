@@ -286,8 +286,9 @@ pub fn way_around(error: &str, mode: Mode) -> Option<&'static str> {
              have to do."
         }
         NotDone::NotInBackground => {
-            "that does not reach an app in the background, and nothing was done. Use another element listed this turn \
-             (press #N, type #N \"text\"), or tell the user with say what they have to do."
+            "that does not reach an app in the background, and nothing was done. If the error says what to do, do that. \
+             Else use another element listed this turn (press #N, type #N \"text\"), or tell the user with say what they \
+             have to do."
         }
         NotDone::NoEcho => "the text did go out, maybe to something else: look before you type it once more.",
         NotDone::NoSuchText => {

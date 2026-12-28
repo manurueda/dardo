@@ -21,8 +21,8 @@ use crate::view::DEEP;
 
 const NO_FIELD: &str = "no field of that page has the keys, so nothing was typed; click into one first";
 const OTHER_FIELD: &str = "something else in that page has the keys, so nothing was typed; click into this field first";
-const MAY_SEND: &str = "a new line may send or run there what was typed, so nothing was; type each line by itself and press what begins the \
-     next one there";
+const MAY_SEND: &str = "a new line may send or run what is typed there, so nothing was typed; type each line by itself, and \
+                        press what begins the next one";
 
 impl Runner {
     /// Behind the windows, into a page of Chrome or of an app that is made with it. `None`: that app has no such page.
