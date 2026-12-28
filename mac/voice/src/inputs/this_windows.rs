@@ -55,9 +55,12 @@ impl From<Error> for Lost {
             NO_SUCH_DEVICE => Lost::NoMicrophone,
             AUDCLNT_E_DEVICE_INVALIDATED | AUDCLNT_E_ENDPOINT_CREATE_FAILED => Lost::Gone,
             // With the switch for desktop apps off, no microphone opens. Firefox and
-            // Chrome know it by this, too.
+            // Chrome know it by this, too. With the switch on again, Windows Server 2025
+            // let in a new program, and went on refusing the one that it had refused.
             E_ACCESSDENIED => Lost::Shut(
-                "Windows lets no desktop app hear: allow it in Settings > Privacy & security > Microphone".into(),
+                "Windows lets no desktop app hear: allow it in Settings > Privacy & security > Microphone, \
+                 then start Dardo again"
+                    .into(),
             ),
             AUDCLNT_E_DEVICE_IN_USE => Lost::Shut("another app keeps it for itself: close that one".into()),
             _ => Lost::Shut(why.to_string()),
@@ -387,11 +390,14 @@ mod tests {
     }
 
     #[test]
-    fn when_windows_lets_nobody_hear_it_says_where_to_allow_it() {
+    fn when_windows_lets_nobody_hear_it_says_where_to_allow_it_and_what_to_do_then() {
         let Lost::Shut(why) = Lost::from(Error::from(E_ACCESSDENIED)) else {
             panic!("another reason");
         };
-        assert!(why.contains("Settings > Privacy & security > Microphone"), "{why}");
+        assert!(
+            why.ends_with("Settings > Privacy & security > Microphone, then start Dardo again"),
+            "{why}"
+        );
     }
 
     /// Talk to it meanwhile. Pick another one in the settings, pull it out, and turn off
