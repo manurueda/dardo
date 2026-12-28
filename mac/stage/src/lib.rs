@@ -97,7 +97,7 @@ pub use notice::Stops;
 #[cfg(target_os = "macos")]
 pub use overlay::{Overlay, track};
 #[cfg(target_os = "macos")]
-pub use paint::{Setting, Text, letters_as_they_are, mirrored, spoken, upright};
+pub use paint::{Setting, Text, letters_as_they_are, mirrored, shows_all, spoken, upright};
 pub use payment::PayWords;
 pub use question::Asks;
 #[cfg(target_os = "macos")]
@@ -106,3 +106,9 @@ pub use scene::Scene;
 pub use stage::Stage;
 pub use to_try::{FirstSteps, WhatsNew};
 pub use touch::{Touch, Waits};
+
+/// Only a Mac measures a question with the letters of its card. What nobody can tell is no.
+#[cfg(not(target_os = "macos"))]
+pub fn shows_all(_about: &str) -> bool {
+    false
+}

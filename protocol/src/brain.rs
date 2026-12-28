@@ -365,6 +365,9 @@ pub struct AxResult {
     /// The app sees that it was read.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub read: Option<bool>,
+    /// What `fits` asked for. A client that does not know that says nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fits: Option<bool>,
     /// What `looks` asked for: a JPEG, in base64.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub picture: Option<String>,

@@ -128,6 +128,9 @@ impl Runner {
             Ok(checked) => checked,
             Err(refusal) => return Err(undone(Miss::Refused(refusal))),
         };
+        if let Some(what) = hands.may_send_unseen(cmd, checked.target.as_deref()).await {
+            return Err(undone(Miss::Refused(refusal::may_send_unseen(&cmd.written, what))));
+        }
         // They can be saying just now that this one gets none: "a Theo no".
         if let Some(is_known) = hands.they_talk()
             && gate.sends_by_a_list(cmd, &checked)

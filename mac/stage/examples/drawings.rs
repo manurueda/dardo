@@ -207,7 +207,7 @@ mod pictures {
     type Story<'a> = (&'a str, u64, Tell<'a>);
     type Tell<'a> = &'a dyn Fn(&mut World);
 
-    const COMPANION: [Story; 29] = [
+    const COMPANION: [Story; 30] = [
         ("idle", 0, &|_| {}),
         ("listening", 100, &|world| {
             world.stage.microphone(true, world.start);
@@ -256,6 +256,19 @@ mod pictures {
             world.stage.label(Label::Asking, world.start);
             let about = "Move 214 messages from last year to the bin?";
             world.stage.ask(about, Duration::from_secs(5), world.start);
+        }),
+        // One yes for all of its messages.
+        ("asking-once", 200, &|world| {
+            world.stage.label(Label::Asking, world.start);
+            let about =
+                "¿Envío «¿Cómo vas?» a Marta en WhatsApp cada 10 min sin preguntar, hasta ver «Marta ha contestado»?";
+            let asks = Asks {
+                about: about.into(),
+                no: "No",
+                yes: "Sí",
+                is_theirs: false,
+            };
+            world.stage.ask(asks, None, world.start);
         }),
         ("asking-theirs", 1000, &|world| {
             world.draw(&["circle 300 300 24 @theirs keep"]);
