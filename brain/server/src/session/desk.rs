@@ -4,7 +4,7 @@ use std::rc::{Rc, Weak};
 
 use dardo_data::End;
 use dardo_gate::early::Why;
-use dardo_gate::{Asks, Question, Reply};
+use dardo_gate::{Asks, Matter, Question, Reply};
 use dardo_instant::{is_dictation, is_unfinished};
 use dardo_kernel::Model;
 use dardo_kernel::job::unless;
@@ -43,6 +43,7 @@ use super::spoken::Spoken;
 use super::steps::StepsOrder;
 use super::to_do;
 use super::undo::in_words;
+use super::unheard;
 use super::working::Working;
 use super::workplace::{Workplace, needs_an_app};
 
@@ -584,6 +585,12 @@ impl Desk for LiveDesk {
         self.place.client.hears(words, seen);
         // That was all of it, also when it was only a cough.
         self.place.client.is_understood();
+        // Or they whispered, and its card says that nobody heard them. A countdown needs no
+        // answer, and a payment has a card of its own.
+        let seen = seen.filter(|line| !line.by_itself && line.matter != Matter::Money);
+        if words.is_empty() && seen.zip(self.question()).is_some_and(|(seen, now)| seen.is_same(&now)) {
+            self.place.error(unheard::CODE, self.place.texts().hearing.nothing);
+        }
     }
 }
 

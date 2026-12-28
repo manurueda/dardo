@@ -1067,6 +1067,8 @@ mod tests {
         assert_eq!(world.said(100), at_once("Dardo: Send it to Ana"));
         assert_eq!(world.said(900), None);
         assert_eq!(world.next(900), None, "nothing happens until they answer");
+        world.stage.not_heard("No speech heard", world.at(950));
+        assert_eq!(world.said(950), None, "it is no other question");
         world.stage.answered(true, world.at(1000));
         assert_eq!(world.said(1000), calmly("It is at four."));
     }

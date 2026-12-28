@@ -40,7 +40,10 @@ impl Asking {
         let Asks { about, no, yes, .. } = &question.asks;
         let no = Words::new(no, Style::Strong, look.ink());
         let yes = Words::new(yes, Style::Strong, look.surface());
-        let about = Lines::new(&signs(about), Style::Large, look.ink(), WIDEST, MOST_LINES);
+        let set = |text: &str| Lines::new(&signs(text), Style::Large, look.ink(), WIDEST, MOST_LINES);
+        // Without room for both it says what it is about, and to whom.
+        let both = (!question.unheard.is_empty()).then(|| set(&format!("{}\n{about}", question.unheard)));
+        let about = both.filter(|both| both.is_whole).unwrap_or_else(|| set(about));
         let mut row = Row::new(SIDE, about.size.h + LINE - about.pitch);
         let text = row.put(about.size);
         row.skip(SIDE);
@@ -150,6 +153,26 @@ mod tests {
             );
             assert!(no.x >= SIDE + SIDE);
         }
+    }
+
+    #[test]
+    fn who_and_what_is_never_cut_to_say_that_nobody_heard_them() {
+        let canvas = Canvas {
+            look: Look::default(),
+            scale: 1.0,
+            still_at: None,
+        };
+        let size = |about: &str, why: &str| {
+            let mut question = Question::new(about, Duration::from_secs(5), Instant::now());
+            question.not_heard(why, Instant::now());
+            Asking::new(canvas, &question, true).size
+        };
+        let why = "No speech heard";
+        for about in ["Press Send?", "Move 214 messages from last year to the bin?"] {
+            assert!(size(about, why).h > size(about, "").h, "{about}");
+        }
+        let long = "Send “I will be there at four, and the others a little later” to Ana, Grace and Theo?";
+        assert_eq!(size(long, why), size(long, ""));
     }
 
     #[test]

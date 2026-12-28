@@ -25,7 +25,7 @@ use crate::notice::{Notice, Stops};
 use crate::payment::Paying;
 use crate::plan::{Plan, ToDo};
 use crate::question::{Asks, Question};
-use crate::scene::{Does, Scene, Trip};
+use crate::scene::{Does, Says, Scene, Trip};
 use crate::signs::signs;
 use crate::their_list::TheirList;
 use crate::to_try::{FirstSteps, ToTry, WhatsNew};
@@ -452,6 +452,16 @@ impl Stage {
             }
             scene.wait().is_some_and(Wait::is_held) != was_held
         });
+    }
+
+    /// Nobody heard what they said to the question, and its card says why: nothing else shows
+    /// beside it. `false`: there is no such card.
+    pub fn not_heard(&mut self, why: &str, now: Instant) -> bool {
+        let is_there = matches!(self.scene.borrow().says(now), Some(Says::Question(_)));
+        if is_there {
+            self.change(|scene| scene.question.iter_mut().for_each(|it| it.not_heard(why, now)));
+        }
+        is_there
     }
 
     /// Of a question, or of a notice. `None`: there is neither, it has no end, or its
@@ -925,6 +935,37 @@ mod tests {
         let mut world = World::new();
         world.stage.cancel_preview(world.start);
         assert_eq!(world.scene().trip, None, "nothing to take back");
+    }
+
+    /// Whoever whispers a yes in an office would look at a card that says nothing.
+    #[test]
+    fn the_card_of_a_question_says_that_nobody_heard_them() {
+        let mut world = World::new();
+        let why = "No speech heard";
+        assert!(!world.stage.not_heard(why, world.start), "nothing is asked");
+        world.stage.ask("Press Send?", Duration::from_secs(10), world.start);
+        let card = |world: &World, ms: u64| match world.scene().says(world.at(ms)) {
+            Some(Says::Question(question)) => [question.unheard.clone(), question.asks.about.clone()],
+            says => panic!("{says:?}"),
+        };
+        world.stage.error(why, world.at(1000));
+        assert_eq!(
+            card(&world, 1000),
+            ["", "Press Send?"],
+            "it comes before what went wrong"
+        );
+        assert!(world.stage.not_heard(why, world.at(2000)));
+        assert_eq!(card(&world, 2000), [why, "Press Send?"]);
+        let left = world.stage.question_left(world.at(2000));
+        assert_eq!(left, Some(Duration::from_secs(8)), "as long as before");
+        let takes_yes = |world: &World, ms: u64| world.scene().question.unwrap().takes_yes(world.at(ms));
+        assert!(!takes_yes(&world, 2400), "a click on its way was for another place");
+        let once = world.scene();
+        assert!(world.stage.not_heard(why, world.at(3000)));
+        assert!(
+            world.scene() == once && takes_yes(&world, 3000),
+            "a keyboard makes many noises"
+        );
     }
 
     #[test]

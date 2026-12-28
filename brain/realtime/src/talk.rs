@@ -567,6 +567,7 @@ mod tests {
                 let events = [Event::Talking(true), heard(says, false), heard(says, true)];
                 scene.says(events).await;
                 assert_eq!(desk.answers.take().pop(), reply, "{says}");
+                assert_eq!(desk.heard_nothing.get(), usize::from(reply.is_none()), "{says}");
                 let is_told = |news: &News| matches!(news, News::Heard { .. });
                 assert_eq!(scene.news().iter().any(is_told), reply.is_some(), "{says}");
                 if reply.is_none() {

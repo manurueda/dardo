@@ -354,6 +354,8 @@ impl App {
                 self.reads(&notice.full);
                 self.show.failed(notice.full, tried);
             }
+            // Beside a question nothing else shows, so its card says why nobody heard them.
+            None if error.code.starts_with("audio") && self.show.stage.not_heard(&notice.short, now()) => {}
             None => self.notify(&notice),
         }
     }
