@@ -60,7 +60,7 @@ impl Structured {
     fn failed(&self, error: &ModelError) -> DecideError {
         match error.cause {
             Cause::Status { code, .. } => refused(&self.name, code),
-            Cause::Network | Cause::TimedOut | Cause::Refused | Cause::Other => {
+            Cause::Network | Cause::TimedOut | Cause::Refused | Cause::SignedOut | Cause::Other => {
                 DecideError::Unreachable(error.to_string())
             }
         }
