@@ -983,16 +983,6 @@ step = "{at} av {all}"
 # en: Nothing is on your list
 empty = "Det står ingenting på listen din"
 
-# en: Show the list
-open = "Vis listen"
-# en: Hide it until something changes
-hide = "Skjul den til noe endrer seg"
-# en: Close the list
-close = "Lukk listen"
-
-# en: Show my list in the corner
-in_corner = "Vis listen min i hjørnet"
-
 # en: {count} done
 several.one = "{count} gjort"
 # en: {count} done
@@ -1005,8 +995,20 @@ waits = "Venter på ditt ja"
 asks = "Venter på svaret ditt"
 # en: Stopped: say “go on”
 stopped = "Stoppet: si «go on»"
+
+# en: Show the list
+open = "Vis listen"
+# en: Hide it until something changes
+hide = "Skjul den til noe endrer seg"
+# en: Close the list
+close = "Lukk listen"
+
+# en: Show my list in the corner
+in_corner = "Vis listen min i hjørnet"
+
 # en: There are no steps to see now
 no_steps = "Det er ingen trinn å se nå"
+
 # en: Write to {who}
 write_to = "Skriv til {who}"
 # en: go on
@@ -1074,6 +1076,9 @@ they_stop_it = "når jeg stopper"
 at_once = "Nå"
 # en: Stop
 stop = "Stopp"
+# en: See it
+see = "Vis"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "Stoppet, fordi det mislykkes hver gang: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1088,8 +1093,26 @@ no_yes = "Ventet på ditt ja: {what}"
 used_up = "Venter: Claude-kvoten din er brukt opp"
 # en: Stopped: {what}
 stopped = "Stoppet: {what}"
-# en: See it
-see = "Vis"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "Sende {text} til {who} i {app} med {time} imellom uten å spørre, til du stopper det?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "Sende {text} til {who} i {app} med {time} imellom uten å spørre, til kl. {end}?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "Sende {text} til {who} i {app} med {time} imellom uten å spørre, inntil {what}?"
+# en: Send {text} to {who} in {app} once without asking?
+send_times.one = "Sende {text} til {who} i {app} én gang uten å spørre?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "Sende {text} til {who} i {app} {count} ganger med {time} imellom uten å spørre?"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "Sende {text} til {who} i {app} uten å spørre, så snart jeg ser {what}?"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "Sende {text} til {who} i {app} uten å spørre, hver gang jeg ser {what}?"
+# en: I have sent {text} to {who} in {app}. Go on without asking?
+go_on.one = "Jeg har sendt {text} til {who} i {app}. Fortsette uten å spørre?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "Jeg har sendt {text} til {who} i {app} {count} ganger. Fortsette uten å spørre?"
+# en: a text about {what}
+new_words = "en melding om {what}"
 
 [asks]
 # en: Close this tab
@@ -1417,6 +1440,18 @@ held = "Ingenting ble gjort: Appen har sluttet å sende skjermen."
 # en: You went on elsewhere, so I did not type this.
 went_on = "Du gikk videre et annet sted, så dette skrev jeg ikke."
 
+[undone]
+# en: As it was.
+as_it_was = "Som før."
+# en: I left what you changed.
+yours_stays = "Jeg lot endringene dine være."
+# en: That has gone out already.
+went_out = "Det har allerede skjedd."
+# en: Its app asks something first, so I left it.
+app_asks_first = "Appen spør om noe først, så jeg lot det være."
+# en: I couldn't put all of it back.
+not_all_of_it = "Jeg kunne ikke gjenopprette alt."
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "Oppfattet. Si **{says}** når du vil."
@@ -1426,6 +1461,16 @@ change_it = "{says} betyr {means}. Vil du endre det?"
 already_means = "{says} betyr allerede {means}."
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says} gjør allerede noe annet, så velg et annet ord."
+
+[knows]
+# en: What Dardo knows of you
+title = "Hva Dardo vet om deg"
+# en: also
+also = "også"
+# en: opens
+opens = "åpner"
+# en: until
+until = "til"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1645,6 +1690,10 @@ note = "Notat fra Dardo: {says}"
 to_do = "Å gjøre: {what}"
 # en: Done: {what}
 done = "Ferdig: {what}"
+# en: {count} step
+steps.one = "{count} trinn"
+# en: {count} steps
+steps.other = "{count} trinn"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1653,6 +1702,8 @@ is_done = "ferdig"
 goes_on = "i gang"
 # en: waiting
 waits = "venter"
+# en: waits for you
+waits_for_you = "venter på deg"
 # en: skipped
 is_skipped = "hoppet over"
 # en: did not work
@@ -1665,13 +1716,6 @@ marked_done = "Ferdig"
 marked_goes_on = "I gang"
 # en: Not done
 marked_not_done = "Ikke gjort"
-
-# en: {count} step
-steps.one = "{count} trinn"
-# en: {count} steps
-steps.other = "{count} trinn"
-# en: waits for you
-waits_for_you = "venter på deg"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1717,6 +1761,26 @@ today = "{number}, i dag"
 yesterday = "{number}, i går"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "Menyen viser hvilken Claude-konto Dardo bruker"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "Dardo logger deg ikke lenger av Claude Code"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "Støy teller ikke lenger som ditt «yes»"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "Hvis Dardo ikke hørte svaret ditt, står det ved spørsmålet"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "En melding som gjentas, krever bare ett «yes»"
+# en: “Remember that…” is kept in your own words
+better.remembers = "«Remember that…» lagres med dine egne ord"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "«Jobb bak vinduene mine» er i Innstillinger under «Generelt»"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "Når det er på, ser Claude appen bak vinduene dine"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "En problemrapport utelater det Dardo husker om deg"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

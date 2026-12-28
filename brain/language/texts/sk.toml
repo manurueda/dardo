@@ -995,16 +995,6 @@ step = "{at} z {all}"
 # en: Nothing is on your list
 empty = "Vo vašom zozname nič nie je"
 
-# en: Show the list
-open = "Zobraziť zoznam"
-# en: Hide it until something changes
-hide = "Skryť, kým sa niečo nezmení"
-# en: Close the list
-close = "Zatvoriť zoznam"
-
-# en: Show my list in the corner
-in_corner = "Zobraziť môj zoznam v rohu"
-
 # en: {count} done
 several.one = "Hotovo: {count}"
 # en: {count} done
@@ -1019,8 +1009,20 @@ waits = "Čaká na vaše áno"
 asks = "Čaká na vašu odpoveď"
 # en: Stopped: say “go on”
 stopped = "Zastavené: povedzte „go on“"
+
+# en: Show the list
+open = "Zobraziť zoznam"
+# en: Hide it until something changes
+hide = "Skryť, kým sa niečo nezmení"
+# en: Close the list
+close = "Zatvoriť zoznam"
+
+# en: Show my list in the corner
+in_corner = "Zobraziť môj zoznam v rohu"
+
 # en: There are no steps to see now
 no_steps = "Teraz tu nie sú žiadne kroky"
+
 # en: Write to {who}
 write_to = "Správa pre: {who}"
 # en: go on
@@ -1088,6 +1090,9 @@ they_stop_it = "zastavenia"
 at_once = "Teraz"
 # en: Stop
 stop = "Zastaviť"
+# en: See it
+see = "Zobraziť"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "Zastavené, lebo sa to zakaždým nepodarí: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1102,8 +1107,30 @@ no_yes = "Čakalo to na váš súhlas: {what}"
 used_up = "Čaká sa: limit Claude sa vám minul"
 # en: Stopped: {what}
 stopped = "Zastavené: {what}"
-# en: See it
-see = "Zobraziť"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "Posielať {text} ({app}, pre: {who}) raz za {time} bez opýtania, kým to nezastavíte?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "Posielať {text} ({app}, pre: {who}) raz za {time} bez opýtania, do {end}?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "Posielať {text} ({app}, pre: {who}) raz za {time} bez opýtania, kým neuvidím {what}?"
+# en: Send {text} to {who} in {app} once without asking?
+send_times.one = "Poslať {text} ({app}, pre: {who}) raz, bez opýtania?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.few = "Poslať {text} ({app}, pre: {who}) {count}‑krát, raz za {time}, bez opýtania?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "Poslať {text} ({app}, pre: {who}) {count}‑krát, raz za {time}, bez opýtania?"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "Poslať {text} ({app}, pre: {who}) bez opýtania, keď uvidím {what}?"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "Posielať {text} ({app}, pre: {who}) bez opýtania vždy, keď uvidím {what}?"
+# en: I have sent {text} to {who} in {app}. Go on without asking?
+go_on.one = "Už som poslal {text} ({app}, pre: {who}). Posielať ďalej bez opýtania?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.few = "Už som {count}‑krát poslal {text} ({app}, pre: {who}). Posielať ďalej bez opýtania?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "Už som {count}‑krát poslal {text} ({app}, pre: {who}). Posielať ďalej bez opýtania?"
+# en: a text about {what}
+new_words = "správu na tému {what}"
 
 [asks]
 # en: Close this tab
@@ -1451,6 +1478,18 @@ held = "Nič sa neurobilo: apka prestala posielať obrazovku."
 # en: You went on elsewhere, so I did not type this.
 went_on = "Prešli ste inam, takže som to nenapísal."
 
+[undone]
+# en: As it was.
+as_it_was = "Je to ako predtým."
+# en: I left what you changed.
+yours_stays = "Vaše zmeny ostávajú."
+# en: That has gone out already.
+went_out = "To sa už nedá vziať späť."
+# en: Its app asks something first, so I left it.
+app_asks_first = "Apka sa najprv na niečo pýta, preto som to nechal tak."
+# en: I couldn't put all of it back.
+not_all_of_it = "Nepodarilo sa vrátiť všetko."
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "Rozumiem. **{says}** môžete povedať kedykoľvek."
@@ -1460,6 +1499,16 @@ change_it = "{says} znamená {means}. Zmeniť to?"
 already_means = "{says} už znamená {means}."
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says} už robí niečo iné, vyberte preto iné slovo."
+
+[knows]
+# en: What Dardo knows of you
+title = "Čo o vás Dardo vie"
+# en: also
+also = "tiež"
+# en: opens
+opens = "otvára"
+# en: until
+until = "do"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1681,6 +1730,12 @@ note = "Poznámka Dardo: {says}"
 to_do = "Zostáva: {what}"
 # en: Done: {what}
 done = "Hotovo: {what}"
+# en: {count} step
+steps.one = "{count} krok"
+# en: {count} steps
+steps.few = "{count} kroky"
+# en: {count} steps
+steps.other = "{count} krokov"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1689,6 +1744,8 @@ is_done = "hotovo"
 goes_on = "prebieha"
 # en: waiting
 waits = "čaká"
+# en: waits for you
+waits_for_you = "čaká na vás"
 # en: skipped
 is_skipped = "preskočené"
 # en: did not work
@@ -1701,15 +1758,6 @@ marked_done = "Hotovo"
 marked_goes_on = "Prebieha"
 # en: Not done
 marked_not_done = "Nehotové"
-
-# en: {count} step
-steps.one = "{count} krok"
-# en: {count} steps
-steps.few = "{count} kroky"
-# en: {count} steps
-steps.other = "{count} krokov"
-# en: waits for you
-waits_for_you = "čaká na vás"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1755,6 +1803,26 @@ today = "{number}, dnes"
 yesterday = "{number}, včera"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "Pod ikonou vidno, ktorý účet Claude sa používa"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "Dardo vás už neodhlasuje z Claude Code"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "Hluk sa už nepočíta ako vaše „yes“"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "Keď vašu odpoveď nepočuje, ukáže to pri otázke"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "Pri opakovanej správe stačí jedno „yes“, nie zakaždým nové"
+# en: “Remember that…” is kept in your own words
+better.remembers = "Po „Remember that…“ si zapíše presne vaše slová"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "„Pracovať za mojimi oknami“ je v Nastaveniach: „Všeobecné“"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "Keď to zapnete, Claude vidí aj apku za vašimi oknami"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "Hlásenie chyby neobsahuje to, čo si o vás Dardo pamätá"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

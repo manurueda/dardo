@@ -983,16 +983,6 @@ step = "{at} de {all}"
 # en: Nothing is on your list
 empty = "Não há nada na sua lista"
 
-# en: Show the list
-open = "Mostrar a lista"
-# en: Hide it until something changes
-hide = "Ocultar até algo mudar"
-# en: Close the list
-close = "Fechar a lista"
-
-# en: Show my list in the corner
-in_corner = "Mostrar a minha lista no canto"
-
 # en: {count} done
 several.one = "{count} feito"
 # en: {count} done
@@ -1005,8 +995,20 @@ waits = "Espera o seu sim"
 asks = "Espera a sua resposta"
 # en: Stopped: say “go on”
 stopped = "Parado: diga “continua”"
+
+# en: Show the list
+open = "Mostrar a lista"
+# en: Hide it until something changes
+hide = "Ocultar até algo mudar"
+# en: Close the list
+close = "Fechar a lista"
+
+# en: Show my list in the corner
+in_corner = "Mostrar a minha lista no canto"
+
 # en: There are no steps to see now
 no_steps = "Agora não há passos para ver"
+
 # en: Write to {who}
 write_to = "Mensagem para {who}"
 # en: go on
@@ -1090,6 +1092,9 @@ they_stop_it = "eu parar"
 at_once = "Agora"
 # en: Stop
 stop = "Parar"
+# en: See it
+see = "Ver"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "Parei, porque falha sempre: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1104,8 +1109,28 @@ no_yes = "Esperava o seu sim: {what}"
 used_up = "Em espera: plano do Claude esgotado"
 # en: Stopped: {what}
 stopped = "Parei: {what}"
-# en: See it
-see = "Ver"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "Enviar {text} a {who} por {app} a cada {time} sem perguntar, até ordem sua para parar?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.one = "Enviar {text} a {who} por {app} a cada {time} sem perguntar, até à {end}?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "Enviar {text} a {who} por {app} a cada {time} sem perguntar, até às {end}?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "Enviar {text} a {who} por {app} a cada {time} sem perguntar, até eu ver {what}?"
+# en: Send {text} to {who} in {app} once without asking?
+send_times.one = "Enviar {text} a {who} por {app} uma vez, sem perguntar?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "Enviar {text} a {who} por {app} {count} vezes, a cada {time}, sem perguntar?"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "Enviar {text} a {who} por {app} sem perguntar, assim que eu vir {what}?"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "Enviar {text} a {who} por {app} sem perguntar, sempre que eu vir {what}?"
+# en: I have sent {text} to {who} in {app}. Go on without asking?
+go_on.one = "Já enviei {text} a {who} por {app}. Continuar sem perguntar?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "Já enviei {count} vezes {text} a {who} por {app}. Continuar sem perguntar?"
+# en: a text about {what}
+new_words = "um texto sobre {what}"
 
 [asks]
 # en: Close this tab
@@ -1433,6 +1458,18 @@ held = "Nada foi feito: a app deixou de enviar o ecrã."
 # en: You went on elsewhere, so I did not type this.
 went_on = "Passou para outro sítio, por isso não escrevi isto."
 
+[undone]
+# en: As it was.
+as_it_was = "Como estava."
+# en: I left what you changed.
+yours_stays = "Mantive as suas alterações."
+# en: That has gone out already.
+went_out = "Isso já seguiu."
+# en: Its app asks something first, so I left it.
+app_asks_first = "A app pergunta algo antes, por isso deixei como está."
+# en: I couldn't put all of it back.
+not_all_of_it = "Não consegui pôr tudo como estava."
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "Já está. Diga **{says}** quando quiser."
@@ -1442,6 +1479,16 @@ change_it = "{says} significa {means}. Quer mudar?"
 already_means = "{says} já significa {means}."
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says} já faz outra coisa: escolha outra palavra."
+
+[knows]
+# en: What Dardo knows of you
+title = "O que o Dardo sabe sobre si"
+# en: also
+also = "também"
+# en: opens
+opens = "abre"
+# en: until
+until = "até"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1661,6 +1708,10 @@ note = "Nota do Dardo: {says}"
 to_do = "Por fazer: {what}"
 # en: Done: {what}
 done = "Feito: {what}"
+# en: {count} step
+steps.one = "{count} passo"
+# en: {count} steps
+steps.other = "{count} passos"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1669,6 +1720,8 @@ is_done = "feito"
 goes_on = "em curso"
 # en: waiting
 waits = "à espera"
+# en: waits for you
+waits_for_you = "espera por si"
 # en: skipped
 is_skipped = "ficou de fora"
 # en: did not work
@@ -1681,13 +1734,6 @@ marked_done = "Feito"
 marked_goes_on = "Em curso"
 # en: Not done
 marked_not_done = "Não feito"
-
-# en: {count} step
-steps.one = "{count} passo"
-# en: {count} steps
-steps.other = "{count} passos"
-# en: waits for you
-waits_for_you = "espera por si"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1733,6 +1779,26 @@ today = "{number}, hoje"
 yesterday = "{number}, ontem"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "O menu do Dardo mostra a conta do Claude que paga"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "O Dardo já não termina a sua sessão no Claude Code"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "Um ruído já não conta como um “sim” seu"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "Se o Dardo não ouviu a sua resposta, a pergunta avisa"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "Uma mensagem repetida pede um só “sim”, não um por envio"
+# en: “Remember that…” is kept in your own words
+better.remembers = "“Lembra-te de que…” fica anotado com as suas palavras"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "“Trabalhar atrás das minhas janelas” fica em Definições > Geral"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "Com isto ligado, o Claude vê a app atrás das suas janelas"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "Um relatório já não inclui o que o Dardo sabe sobre si"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

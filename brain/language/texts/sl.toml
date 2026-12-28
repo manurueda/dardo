@@ -1008,16 +1008,6 @@ step = "{at} od {all}"
 # en: Nothing is on your list
 empty = "Na vašem seznamu ni ničesar"
 
-# en: Show the list
-open = "Prikaži seznam"
-# en: Hide it until something changes
-hide = "Skrij, dokler se kaj ne spremeni"
-# en: Close the list
-close = "Zapri seznam"
-
-# en: Show my list in the corner
-in_corner = "Prikaži moj seznam v kotu"
-
 # en: {count} done
 several.one = "Končano: {count}"
 # en: {count} done
@@ -1034,8 +1024,20 @@ waits = "Čaka na vaš da"
 asks = "Čaka na vaš odgovor"
 # en: Stopped: say “go on”
 stopped = "Ustavljeno: recite »go on«"
+
+# en: Show the list
+open = "Prikaži seznam"
+# en: Hide it until something changes
+hide = "Skrij, dokler se kaj ne spremeni"
+# en: Close the list
+close = "Zapri seznam"
+
+# en: Show my list in the corner
+in_corner = "Prikaži moj seznam v kotu"
+
 # en: There are no steps to see now
 no_steps = "Trenutno ni korakov za prikaz"
+
 # en: Write to {who}
 write_to = "Sporočilo za: {who}"
 # en: go on
@@ -1103,6 +1105,9 @@ they_stop_it = "ustavitve"
 at_once = "Zdaj"
 # en: Stop
 stop = "Ustavi"
+# en: See it
+see = "Pokaži"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "Ustavljeno, ker vsakič spodleti: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1117,8 +1122,34 @@ no_yes = "Čakalo je na vaš da: {what}"
 used_up = "Čaka: paket Claude ste porabili"
 # en: Stopped: {what}
 stopped = "Ustavljeno: {what}"
-# en: See it
-see = "Pokaži"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "Naj pošiljam {text} ({app}, za: {who}) vsakih {time} brez vprašanja, dokler me ne ustavite?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "Naj pošiljam {text} ({app}, za: {who}) vsakih {time} brez vprašanja, do {end}?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "Naj pošiljam {text} ({app}, za: {who}) vsakih {time} brez vprašanja, dokler ne vidim {what}?"
+# en: Send {text} to {who} in {app} once without asking?
+send_times.one = "Naj pošljem {text} ({app}, za: {who}) {count}‑krat, vsakih {time}, brez vprašanja?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.two = "Naj pošljem {text} ({app}, za: {who}) {count}‑krat, vsakih {time}, brez vprašanja?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.few = "Naj pošljem {text} ({app}, za: {who}) {count}‑krat, vsakih {time}, brez vprašanja?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "Naj pošljem {text} ({app}, za: {who}) {count}‑krat, vsakih {time}, brez vprašanja?"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "Naj pošljem {text} ({app}, za: {who}) brez vprašanja, ko vidim {what}?"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "Naj pošljem {text} ({app}, za: {who}) brez vprašanja vsakič, ko vidim {what}?"
+# en: I have sent {text} to {who} in {app}. Go on without asking?
+go_on.one = "Že {count}‑krat sem poslal {text} ({app}, za: {who}). Naj nadaljujem brez vprašanja?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.two = "Že {count}‑krat sem poslal {text} ({app}, za: {who}). Naj nadaljujem brez vprašanja?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.few = "Že {count}‑krat sem poslal {text} ({app}, za: {who}). Naj nadaljujem brez vprašanja?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "Že {count}‑krat sem poslal {text} ({app}, za: {who}). Naj nadaljujem brez vprašanja?"
+# en: a text about {what}
+new_words = "sporočilo na temo {what}"
 
 [asks]
 # en: Close this tab
@@ -1486,6 +1517,18 @@ held = "Nič ni bilo narejeno: aplikacija je nehala pošiljati zaslon."
 # en: You went on elsewhere, so I did not type this.
 went_on = "Šli ste drugam, zato tega nisem vtipkal."
 
+[undone]
+# en: As it was.
+as_it_was = "Vse je kot prej."
+# en: I left what you changed.
+yours_stays = "Vaše spremembe ostanejo."
+# en: That has gone out already.
+went_out = "Tega se ne da več preklicati."
+# en: Its app asks something first, so I left it.
+app_asks_first = "Aplikacija najprej nekaj sprašuje, zato sem to pustil."
+# en: I couldn't put all of it back.
+not_all_of_it = "Vsega ni bilo mogoče vrniti."
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "Razumem. **{says}** lahko rečete kadar koli."
@@ -1495,6 +1538,16 @@ change_it = "{says} pomeni {means}. Naj to spremenim?"
 already_means = "{says} že pomeni {means}."
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says} že naredi nekaj drugega, zato izberite drugo besedo."
+
+[knows]
+# en: What Dardo knows of you
+title = "Kaj Dardo ve o vas"
+# en: also
+also = "tudi"
+# en: opens
+opens = "odpre"
+# en: until
+until = "do"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1718,6 +1771,14 @@ note = "Zapisek aplikacije Dardo: {says}"
 to_do = "Preostane: {what}"
 # en: Done: {what}
 done = "Končano: {what}"
+# en: {count} step
+steps.one = "{count} korak"
+# en: {count} steps
+steps.two = "{count} koraka"
+# en: {count} steps
+steps.few = "{count} koraki"
+# en: {count} steps
+steps.other = "{count} korakov"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1726,6 +1787,8 @@ is_done = "končano"
 goes_on = "v teku"
 # en: waiting
 waits = "čaka"
+# en: waits for you
+waits_for_you = "čaka na vas"
 # en: skipped
 is_skipped = "preskočeno"
 # en: did not work
@@ -1738,17 +1801,6 @@ marked_done = "Končano"
 marked_goes_on = "V teku"
 # en: Not done
 marked_not_done = "Ni končano"
-
-# en: {count} step
-steps.one = "{count} korak"
-# en: {count} steps
-steps.two = "{count} koraka"
-# en: {count} steps
-steps.few = "{count} koraki"
-# en: {count} steps
-steps.other = "{count} korakov"
-# en: waits for you
-waits_for_you = "čaka na vas"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1794,6 +1846,26 @@ today = "{number}, danes"
 yesterday = "{number}, včeraj"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "Pod ikono vidite, kateri račun Claude je v uporabi"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "Dardo vas ne odjavlja več iz aplikacije Claude Code"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "Hrup se ne šteje več za vaš »yes«"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "Če vašega odgovora ne sliši, to piše pri vprašanju"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "Za ponavljajoče se sporočilo je dovolj en »yes«"
+# en: “Remember that…” is kept in your own words
+better.remembers = "Po »Remember that…« zapiše natanko vaše besede"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "»Delo za mojimi okni« je v Nastavitvah, na strani »Splošno«"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "Ko to vklopite, Claude vidi tudi aplikacijo za vašimi okni"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "V prijavi težave ni tega, kar si je Dardo zapomnil o vas"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

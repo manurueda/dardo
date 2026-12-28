@@ -353,9 +353,14 @@ reported = "Escribió un reporte en GitHub, para que lo envíes tú"
 # en: you stopped it
 you_stopped_it = "lo detuviste tú"
 
+[list]
+# en: Stopped: say “go on”
+stopped = "Detenido: di “sigue”"
+
 [repeats]
 # en: Doing it now
 doing = "En eso"
+
 # en: Time is up, and it has not happened: {what}
 not_so = "Se acabó el tiempo y no pasó: {what}"
 # en: Time is up, and I could not check it: {what}
@@ -676,10 +681,6 @@ tokens.says = "¿Cuánto gastaste hoy?"
 
 # en: Hide the arrow beside my mouse
 hide_the_arrow.says = "Esconde la flecha del mouse"
-
-[list]
-# en: Stopped: say “go on”
-stopped = "Detenido: di “sigue”"
 
 [news."0.5.2"]
 # en: If it isn’t sure you said “yes, pay”, it asks again

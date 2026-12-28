@@ -967,16 +967,6 @@ step = "{at}/{all}"
 # en: Nothing is on your list
 empty = "목록에 아무것도 없어요"
 
-# en: Show the list
-open = "목록 보기"
-# en: Hide it until something changes
-hide = "바뀌는 게 있을 때까지 가리기"
-# en: Close the list
-close = "목록 닫기"
-
-# en: Show my list in the corner
-in_corner = "화면 구석에 내 목록 표시"
-
 # en: {count} done
 several.other = "{count}개 완료"
 # en: Finished: {done} of {all} done
@@ -987,8 +977,20 @@ waits = "승인을 기다려요"
 asks = "답을 기다려요"
 # en: Stopped: say “go on”
 stopped = "멈춤: “계속”이라고 말하세요"
+
+# en: Show the list
+open = "목록 보기"
+# en: Hide it until something changes
+hide = "바뀌는 게 있을 때까지 가리기"
+# en: Close the list
+close = "목록 닫기"
+
+# en: Show my list in the corner
+in_corner = "화면 구석에 내 목록 표시"
+
 # en: There are no steps to see now
 no_steps = "지금은 볼 단계가 없어요"
+
 # en: Write to {who}
 write_to = "{who}에게 보낼 메시지"
 # en: go on
@@ -1056,6 +1058,9 @@ they_stop_it = "내가 멈추면"
 at_once = "지금"
 # en: Stop
 stop = "중단"
+# en: See it
+see = "보기"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "매번 실패해서 중단했어요: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1070,8 +1075,22 @@ no_yes = "확인을 기다리다 끝났어요: {what}"
 used_up = "기다리는 중: Claude 요금제를 다 썼어요"
 # en: Stopped: {what}
 stopped = "중단했어요: {what}"
-# en: See it
-see = "보기"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "{text} 메시지를 {who}에게 {app}에서 {time}마다, 직접 멈출 때까지 묻지 않고 보낼까요?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "{text} 메시지를 {who}에게 {app}에서 {time}마다, {end}까지 묻지 않고 보낼까요?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "{text} 메시지를 {who}에게 {app}에서 {time}마다, {what} 상태가 될 때까지 묻지 않고 보낼까요?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "{text} 메시지를 {who}에게 {app}에서 묻지 않고 {time}마다 총 {count}번 보낼까요?"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "{text} 메시지를 {who}에게 {app}에서, {what} 상태가 되면 묻지 않고 보낼까요?"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "{text} 메시지를 {who}에게 {app}에서, {what} 상태가 될 때마다 묻지 않고 보낼까요?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "{text} 메시지를 {who}에게 {app}에서 {count}번 보냈어요. 묻지 않고 계속 보낼까요?"
+# en: a text about {what}
+new_words = "{what}에 대한"
 
 [asks]
 # en: Close this tab
@@ -1379,6 +1398,18 @@ held = "아무것도 하지 않았어요. 앱에서 화면이 더 이상 오지 
 # en: You went on elsewhere, so I did not type this.
 went_on = "다른 곳으로 넘어가서 이건 입력하지 않았어요."
 
+[undone]
+# en: As it was.
+as_it_was = "원래대로 되돌렸어요."
+# en: I left what you changed.
+yours_stays = "직접 바꾼 부분은 그대로 뒀어요."
+# en: That has gone out already.
+went_out = "그건 이제 되돌릴 수 없어요."
+# en: Its app asks something first, so I left it.
+app_asks_first = "앱이 먼저 묻는 게 있어서 그대로 뒀어요."
+# en: I couldn't put all of it back.
+not_all_of_it = "전부 되돌리지는 못했어요."
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "알겠어요. 언제든지 **{says}** 하고 말하세요."
@@ -1388,6 +1419,16 @@ change_it = "{says}에는 지금 {means} 명령이 정해져 있어요. 바꿀�
 already_means = "{says}에는 이미 {means} 명령이 정해져 있어요."
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says}에는 이미 다른 기능이 있어요. 다른 말을 고르세요."
+
+[knows]
+# en: What Dardo knows of you
+title = "Dardo가 나에 대해 아는 것"
+# en: also
+also = "다른 이름"
+# en: opens
+opens = "열기"
+# en: until
+until = "유효 기한"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1605,6 +1646,8 @@ note = "Dardo의 메모: {says}"
 to_do = "할 일: {what}"
 # en: Done: {what}
 done = "완료: {what}"
+# en: {count} steps
+steps.other = "{count}단계"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1613,6 +1656,8 @@ is_done = "완료"
 goes_on = "진행 중"
 # en: waiting
 waits = "대기 중"
+# en: waits for you
+waits_for_you = "승인을 기다려요"
 # en: skipped
 is_skipped = "건너뜀"
 # en: did not work
@@ -1625,11 +1670,6 @@ marked_done = "완료"
 marked_goes_on = "진행 중"
 # en: Not done
 marked_not_done = "못 끝냄"
-
-# en: {count} steps
-steps.other = "{count}단계"
-# en: waits for you
-waits_for_you = "승인을 기다려요"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1675,6 +1715,26 @@ today = "{number}, 오늘"
 yesterday = "{number}, 어제"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "어느 Claude 계정의 요금제를 쓰는지 메뉴에 표시돼요"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "이제 Dardo 때문에 Claude Code에서 로그아웃되지 않아요"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "이제 주변 소리를 “네”로 잘못 듣지 않아요"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "대답을 못 들으면 질문에 그렇게 표시돼요"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "반복되는 메시지는 매번이 아니라 한 번만 “네” 하면 돼요"
+# en: “Remember that…” is kept in your own words
+better.remembers = "“…라고 기억해 줘”라고 하면 말한 그대로 저장해요"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "“내 창 뒤에서 일하기”는 이제 설정의 “일반”에 있어요"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "켜 두면 창 뒤에서 쓰는 앱이 Claude에게 보여요"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "신고에는 Dardo가 나에 대해 기억하는 것이 들어가지 않아요"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

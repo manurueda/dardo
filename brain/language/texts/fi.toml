@@ -982,16 +982,6 @@ step = "{at}/{all}"
 # en: Nothing is on your list
 empty = "Listallasi ei ole mitään"
 
-# en: Show the list
-open = "Näytä lista"
-# en: Hide it until something changes
-hide = "Kätke, kunnes jokin muuttuu"
-# en: Close the list
-close = "Sulje lista"
-
-# en: Show my list in the corner
-in_corner = "Näytä listani näytön kulmassa"
-
 # en: {count} done
 several.one = "{count} valmis"
 # en: {count} done
@@ -1004,8 +994,20 @@ waits = "Odottaa lupaasi"
 asks = "Odottaa vastaustasi"
 # en: Stopped: say “go on”
 stopped = "Pysäytetty: sano ”go on”"
+
+# en: Show the list
+open = "Näytä lista"
+# en: Hide it until something changes
+hide = "Kätke, kunnes jokin muuttuu"
+# en: Close the list
+close = "Sulje lista"
+
+# en: Show my list in the corner
+in_corner = "Näytä listani näytön kulmassa"
+
 # en: There are no steps to see now
 no_steps = "Nyt ei ole vaiheita näytettäväksi"
+
 # en: Write to {who}
 write_to = "Viesti: {who}"
 # en: go on
@@ -1073,6 +1075,9 @@ they_stop_it = "kun pysäytän"
 at_once = "Nyt"
 # en: Stop
 stop = "Pysäytä"
+# en: See it
+see = "Näytä"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "Pysäytetty, koska se epäonnistuu joka kerta: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1087,8 +1092,26 @@ no_yes = "Odotti lupaasi: {what}"
 used_up = "Odottaa: Claude-kiintiösi on käytetty"
 # en: Stopped: {what}
 stopped = "Pysäytetty: {what}"
-# en: See it
-see = "Näytä"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "Lähetänkö {text} saajalle {who} ({app}) {time} välein kysymättä, kunnes pysäytät sen?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "Lähetänkö {text} saajalle {who} ({app}) {time} välein kysymättä klo {end} asti?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "Lähetänkö {text} saajalle {who} ({app}) {time} välein kysymättä, kunnes {what}?"
+# en: Send {text} to {who} in {app} once without asking?
+send_times.one = "Lähetänkö {text} saajalle {who} ({app}) kerran kysymättä?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "Lähetänkö {text} saajalle {who} ({app}) {count} kertaa {time} välein kysymättä?"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "Lähetänkö {text} saajalle {who} ({app}) kysymättä, heti kun {what}?"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "Lähetänkö {text} saajalle {who} ({app}) kysymättä, aina kun {what}?"
+# en: I have sent {text} to {who} in {app}. Go on without asking?
+go_on.one = "Lähetin {text} saajalle {who} ({app}). Jatkanko kysymättä?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "Lähetin {text} saajalle {who} ({app}) {count} kertaa. Jatkanko kysymättä?"
+# en: a text about {what}
+new_words = "viestin aiheesta {what}"
 
 [asks]
 # en: Close this tab
@@ -1416,6 +1439,18 @@ held = "Mitään ei tehty: appi ei enää lähetä näyttöä."
 # en: You went on elsewhere, so I did not type this.
 went_on = "Jatkoit muualla, joten en kirjoittanut tätä."
 
+[undone]
+# en: As it was.
+as_it_was = "Taas ennallaan."
+# en: I left what you changed.
+yours_stays = "En koskenut muutoksiisi."
+# en: That has gone out already.
+went_out = "Se ehti jo tapahtua."
+# en: Its app asks something first, so I left it.
+app_asks_first = "Appi kysyy ensin jotain, joten annoin olla."
+# en: I couldn't put all of it back.
+not_all_of_it = "En voinut palauttaa kaikkea."
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "Selvä. Sano **{says}** milloin tahansa."
@@ -1425,6 +1460,16 @@ change_it = "{says} tarkoittaa {means}. Muutanko sen?"
 already_means = "{says} tarkoittaa jo {means}."
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says} tekee jo jotakin muuta, joten valitse toinen sana."
+
+[knows]
+# en: What Dardo knows of you
+title = "Mitä Dardo tietää sinusta"
+# en: also
+also = "myös"
+# en: opens
+opens = "avaa"
+# en: until
+until = "päättyy"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1644,6 +1689,10 @@ note = "Dardon merkintä: {says}"
 to_do = "Tehtävä: {what}"
 # en: Done: {what}
 done = "Valmis: {what}"
+# en: {count} step
+steps.one = "{count} vaihe"
+# en: {count} steps
+steps.other = "{count} vaihetta"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1652,6 +1701,8 @@ is_done = "valmis"
 goes_on = "meneillään"
 # en: waiting
 waits = "odottaa"
+# en: waits for you
+waits_for_you = "odottaa sinua"
 # en: skipped
 is_skipped = "ohitettu"
 # en: did not work
@@ -1664,13 +1715,6 @@ marked_done = "Valmis"
 marked_goes_on = "Meneillään"
 # en: Not done
 marked_not_done = "Tekemättä"
-
-# en: {count} step
-steps.one = "{count} vaihe"
-# en: {count} steps
-steps.other = "{count} vaihetta"
-# en: waits for you
-waits_for_you = "odottaa sinua"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1716,6 +1760,26 @@ today = "{number}, tänään"
 yesterday = "{number}, eilen"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "Valikko näyttää, mitä Claude-tiliä Dardo käyttää"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "Dardo ei enää kirjaa sinua ulos Claude Codesta"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "Yskäys tai kolahdus ei enää käy vastauksesta ”yes”"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "Jos Dardo ei kuullut vastaustasi, kysymys kertoo sen"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "Toistuvaan viestiin riittää yksi ”yes”"
+# en: “Remember that…” is kept in your own words
+better.remembers = "”Remember that…” tallentuu omilla sanoillasi"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "”Työskentele ikkunoideni takana” on nyt yleisissä asetuksissa"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "Kun se on päällä, Claude näkee apin ikkunoidesi takana"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "Vikailmoitus ei kerro, mitä Dardo muistaa sinusta"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

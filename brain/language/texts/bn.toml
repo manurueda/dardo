@@ -982,16 +982,6 @@ step = "{all}টির মধ্যে {at}"
 # en: Nothing is on your list
 empty = "আপনার লিস্টে কিছু নেই"
 
-# en: Show the list
-open = "লিস্ট দেখান"
-# en: Hide it until something changes
-hide = "কিছু না বদলানো পর্যন্ত লিস্ট লুকান"
-# en: Close the list
-close = "লিস্ট বন্ধ করুন"
-
-# en: Show my list in the corner
-in_corner = "আমার লিস্ট এক কোণে দেখান"
-
 # en: {count} done
 several.one = "{count}টি হয়েছে"
 # en: {count} done
@@ -1004,8 +994,20 @@ waits = "আপনার হ্যাঁ-এর অপেক্ষায়"
 asks = "আপনার উত্তরের অপেক্ষায়"
 # en: Stopped: say “go on”
 stopped = "থেমে আছে: “go on” বলুন"
+
+# en: Show the list
+open = "লিস্ট দেখান"
+# en: Hide it until something changes
+hide = "কিছু না বদলানো পর্যন্ত লিস্ট লুকান"
+# en: Close the list
+close = "লিস্ট বন্ধ করুন"
+
+# en: Show my list in the corner
+in_corner = "আমার লিস্ট এক কোণে দেখান"
+
 # en: There are no steps to see now
 no_steps = "এখন দেখার মতো কোনো ধাপ নেই"
+
 # en: Write to {who}
 write_to = "{who}-এর জন্য মেসেজ"
 # en: go on
@@ -1073,6 +1075,9 @@ they_stop_it = "আমি থামালে"
 at_once = "এখনই"
 # en: Stop
 stop = "থামান"
+# en: See it
+see = "দেখুন"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "থামানো হয়েছে, কারণ প্রতিবারই ব্যর্থ হচ্ছে: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1087,8 +1092,26 @@ no_yes = "এটা আপনার সম্মতির অপেক্ষা�
 used_up = "অপেক্ষায়: আপনার Claude প্ল্যান ফুরিয়েছে"
 # en: Stopped: {what}
 stopped = "থামানো হয়েছে: {what}"
-# en: See it
-see = "দেখুন"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "{who}-কে {app}-এ {text} জিজ্ঞাসা না করে {time} পরপর পাঠাব, আপনি না থামানো পর্যন্ত?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "{who}-কে {app}-এ {text} জিজ্ঞাসা না করে {end} পর্যন্ত {time} পরপর পাঠাব?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "{who}-কে {app}-এ {text} জিজ্ঞাসা না করে {time} পরপর পাঠাব, {what} না দেখা পর্যন্ত?"
+# en: Send {text} to {who} in {app} once without asking?
+send_times.one = "{who}-কে {app}-এ {text} জিজ্ঞাসা না করে একবার পাঠাব?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "{who}-কে {app}-এ {text} জিজ্ঞাসা না করে মোট {count} বার পাঠাব, {time} পরপর?"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "{who}-কে {app}-এ {text} জিজ্ঞাসা না করে পাঠাব, {what} দেখামাত্র?"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "{who}-কে {app}-এ {text} জিজ্ঞাসা না করে পাঠাব, প্রতিবার {what} দেখলে?"
+# en: I have sent {text} to {who} in {app}. Go on without asking?
+go_on.one = "আমি {who}-কে {app}-এ {text} পাঠিয়েছি। জিজ্ঞাসা না করে পাঠাতে থাকব?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "আমি {who}-কে {app}-এ {text} {count} বার পাঠিয়েছি। জিজ্ঞাসা না করে পাঠাতে থাকব?"
+# en: a text about {what}
+new_words = "{what} নিয়ে মেসেজ"
 
 [asks]
 # en: Close this tab
@@ -1416,6 +1439,18 @@ held = "কিছুই করা হয়নি: অ্যাপটি স্�
 # en: You went on elsewhere, so I did not type this.
 went_on = "আপনি অন্য কোথাও চলে গেছেন, তাই আমি এটি টাইপ করিনি।"
 
+[undone]
+# en: As it was.
+as_it_was = "আগের মতো করে দিয়েছি।"
+# en: I left what you changed.
+yours_stays = "আপনি যা বদলেছেন, তা রেখে দিয়েছি।"
+# en: That has gone out already.
+went_out = "এটা আর ফেরানো যাবে না।"
+# en: Its app asks something first, so I left it.
+app_asks_first = "অ্যাপটি আগে কিছু জিজ্ঞাসা করছে, তাই ওভাবেই রেখেছি।"
+# en: I couldn't put all of it back.
+not_all_of_it = "সবকিছু আগের মতো করতে পারিনি।"
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "বুঝেছি। যখন খুশি **{says}** বলুন।"
@@ -1425,6 +1460,16 @@ change_it = "{says} মানে {means}। এটি বদলে দেব?"
 already_means = "{says} মানে আগে থেকেই {means}।"
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says} বললে আগে থেকেই অন্য কিছু হয়, তাই অন্য একটি শব্দ বেছে নিন।"
+
+[knows]
+# en: What Dardo knows of you
+title = "Dardo আপনার সম্পর্কে যা জানে"
+# en: also
+also = "অন্য নাম"
+# en: opens
+opens = "খুলুন"
+# en: until
+until = "কবে পর্যন্ত"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1644,6 +1689,10 @@ note = "Dardo-র নোট: {says}"
 to_do = "করতে হবে: {what}"
 # en: Done: {what}
 done = "হয়ে গেছে: {what}"
+# en: {count} step
+steps.one = "{count}টি ধাপ"
+# en: {count} steps
+steps.other = "{count}টি ধাপ"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1652,6 +1701,8 @@ is_done = "হয়ে গেছে"
 goes_on = "চলছে"
 # en: waiting
 waits = "অপেক্ষায়"
+# en: waits for you
+waits_for_you = "আপনার অপেক্ষায়"
 # en: skipped
 is_skipped = "বাদ দেওয়া হয়েছে"
 # en: did not work
@@ -1664,13 +1715,6 @@ marked_done = "হয়ে গেছে"
 marked_goes_on = "চলছে"
 # en: Not done
 marked_not_done = "হয়নি"
-
-# en: {count} step
-steps.one = "{count}টি ধাপ"
-# en: {count} steps
-steps.other = "{count}টি ধাপ"
-# en: waits for you
-waits_for_you = "আপনার অপেক্ষায়"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1716,6 +1760,26 @@ today = "{number}, আজ"
 yesterday = "{number}, গতকাল"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "Dardo কোন Claude অ্যাকাউন্ট ব্যবহার করে তা প্যানেলে দেখা যায়"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "Dardo আর আপনাকে Claude Code থেকে সাইন আউট করে দেয় না"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "অন্য কোনো আওয়াজ আর আপনার “yes” বলে ধরা হয় না"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "আপনার উত্তর শুনতে না পেলে প্রশ্নেই তা লেখা থাকে"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "বারবার পাঠানো মেসেজে একবারই “yes” লাগে, প্রতিবার নয়"
+# en: “Remember that…” is kept in your own words
+better.remembers = "“Remember that…” বলে যা জানান, তা আপনার কথাতেই মনে থাকে"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "“আমার উইন্ডোর পিছনে কাজ করুন” এখন সেটিংসের “সাধারণ” পেজে আছে"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "সেটি চালু থাকলে Claude আপনার উইন্ডোর পিছনের অ্যাপটি দেখতে পায়"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "Dardo আপনার সম্পর্কে যা মনে রাখে, রিপোর্টে তা থাকে না"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

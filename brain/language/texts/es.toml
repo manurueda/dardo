@@ -1010,8 +1010,10 @@ close = "Cerrar la lista"
 
 # en: Show my list in the corner
 in_corner = "Mostrar mi lista en la esquina"
+
 # en: There are no steps to see now
 no_steps = "Ahora no hay pasos que ver"
+
 # en: Write to {who}
 write_to = "Escribe a {who}"
 # en: go on
@@ -1097,6 +1099,7 @@ at_once = "Ahora"
 stop = "Parar"
 # en: See it
 see = "Verlo"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "Lo dejo, porque falla cada vez: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -2297,8 +2300,8 @@ yesterday = "{number}, ayer"
 dated = "{number}, {date}"
 
 [news."0.5.8"]
-# en: The panel shows which Claude account pays
-new.whose_account.does = "El panel dice qué cuenta de Claude paga"
+# en: The menu shows which Claude account pays
+new.whose_account.does = "El menú dice qué cuenta de Claude paga"
 # en: Dardo no longer signs you out of Claude Code
 better.signs_nobody_out = "Dardo ya no te cierra la sesión de Claude Code"
 # en: A noise is no longer taken for your “yes”

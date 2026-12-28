@@ -982,16 +982,6 @@ step = "{at} van {all}"
 # en: Nothing is on your list
 empty = "Er staat niets op je lijst"
 
-# en: Show the list
-open = "Toon de lijst"
-# en: Hide it until something changes
-hide = "Verberg tot er iets verandert"
-# en: Close the list
-close = "Sluit de lijst"
-
-# en: Show my list in the corner
-in_corner = "Toon mijn lijst in de hoek"
-
 # en: {count} done
 several.one = "{count} klaar"
 # en: {count} done
@@ -1004,8 +994,20 @@ waits = "Wacht op je ja"
 asks = "Wacht op je antwoord"
 # en: Stopped: say “go on”
 stopped = "Gestopt: zeg ‘ga door’"
+
+# en: Show the list
+open = "Toon de lijst"
+# en: Hide it until something changes
+hide = "Verberg tot er iets verandert"
+# en: Close the list
+close = "Sluit de lijst"
+
+# en: Show my list in the corner
+in_corner = "Toon mijn lijst in de hoek"
+
 # en: There are no steps to see now
 no_steps = "Er zijn nu geen stappen te zien"
+
 # en: Write to {who}
 write_to = "Schrijf naar {who}"
 # en: go on
@@ -1073,6 +1075,9 @@ they_stop_it = "ik stop"
 at_once = "Nu"
 # en: Stop
 stop = "Stop"
+# en: See it
+see = "Bekijk"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "Gestopt, want het mislukt elke keer: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1087,8 +1092,26 @@ no_yes = "Het wachtte op je ja: {what}"
 used_up = "Wacht: je Claude-tegoed is op"
 # en: Stopped: {what}
 stopped = "Gestopt: {what}"
-# en: See it
-see = "Bekijk"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "{text} naar {who} in {app} sturen, elke {time} zonder te vragen, tot je het stopt?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "{text} naar {who} in {app} sturen, elke {time} zonder te vragen, tot {end}?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "{text} naar {who} in {app} sturen, elke {time} zonder te vragen, tot ik zie: {what}?"
+# en: Send {text} to {who} in {app} once without asking?
+send_times.one = "{text} één keer naar {who} in {app} sturen zonder te vragen?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "{text} {count} keer naar {who} in {app} sturen, elke {time} zonder te vragen?"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "{text} naar {who} in {app} sturen zonder te vragen, zodra ik zie: {what}?"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "{text} naar {who} in {app} sturen zonder te vragen, telkens als ik zie: {what}?"
+# en: I have sent {text} to {who} in {app}. Go on without asking?
+go_on.one = "{text} naar {who} in {app} gestuurd. Doorgaan zonder te vragen?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "{text} {count} keer naar {who} in {app} gestuurd. Doorgaan zonder te vragen?"
+# en: a text about {what}
+new_words = "Bericht over {what}"
 
 [asks]
 # en: Close this tab
@@ -1416,6 +1439,18 @@ held = "Er is niets gedaan: de app stuurt het scherm niet meer."
 # en: You went on elsewhere, so I did not type this.
 went_on = "Je ging ergens anders verder, dus dit heb ik niet getypt."
 
+[undone]
+# en: As it was.
+as_it_was = "Weer zoals het was."
+# en: I left what you changed.
+yours_stays = "Jouw wijzigingen blijven."
+# en: That has gone out already.
+went_out = "Dat is al gebeurd."
+# en: Its app asks something first, so I left it.
+app_asks_first = "De app vraagt eerst iets, dus ik laat het zo."
+# en: I couldn't put all of it back.
+not_all_of_it = "Ik kon niet alles terugzetten."
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "Onthouden. Zeg **{says}** wanneer je maar wilt."
@@ -1425,6 +1460,16 @@ change_it = "{says} betekent {means}. Wijzigen?"
 already_means = "{says} betekent al {means}."
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says} doet al iets anders, dus kies een ander woord."
+
+[knows]
+# en: What Dardo knows of you
+title = "Wat Dardo over je weet"
+# en: also
+also = "ook"
+# en: opens
+opens = "opent"
+# en: until
+until = "tot"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1644,6 +1689,10 @@ note = "Notitie van Dardo: {says}"
 to_do = "Te doen: {what}"
 # en: Done: {what}
 done = "Klaar: {what}"
+# en: {count} step
+steps.one = "{count} stap"
+# en: {count} steps
+steps.other = "{count} stappen"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1652,6 +1701,8 @@ is_done = "klaar"
 goes_on = "bezig"
 # en: waiting
 waits = "wacht"
+# en: waits for you
+waits_for_you = "wacht op jou"
 # en: skipped
 is_skipped = "overgeslagen"
 # en: did not work
@@ -1664,13 +1715,6 @@ marked_done = "Klaar"
 marked_goes_on = "Bezig"
 # en: Not done
 marked_not_done = "Niet gedaan"
-
-# en: {count} step
-steps.one = "{count} stap"
-# en: {count} steps
-steps.other = "{count} stappen"
-# en: waits for you
-waits_for_you = "wacht op jou"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1716,6 +1760,26 @@ today = "{number}, vandaag"
 yesterday = "{number}, gisteren"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "Het menu toont welk Claude-account Dardo gebruikt"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "Dardo logt je niet meer uit bij Claude Code"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "Een geluid geldt niet meer als jouw ‘ja’"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "Als Dardo je antwoord niet hoorde, staat dat bij de vraag"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "Voor een bericht dat zich herhaalt, is één ‘ja’ genoeg"
+# en: “Remember that…” is kept in your own words
+better.remembers = "‘Onthoud dat…’ bewaart Dardo in je eigen woorden"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "‘Werk achter mijn vensters’ staat in Instellingen > Algemeen"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "Staat het aan, dan ziet Claude de app achter je vensters"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "Wat Dardo over je onthoudt, staat niet in een probleemmelding"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment
