@@ -124,8 +124,9 @@ after `paid` that something was paid. That a line went well is no reason to say 
 
 An app that can tell what is under a point or what has the keyboard says so in
 `capabilities` (`ax.at`, `ax.focus`). The brain asks it with `ax.query` before a
-click, a Return or a text, and judges the line by what it hears. It types
-nothing where the app says that no text would take it (`takes_text`).
+click, a Return or a text, and judges the line by what it hears. It waits up to 1.5 s
+for what is under a point: a click on what has no name may go out without a question.
+It types nothing where the app says that no text would take it (`takes_text`).
 With `leads` it asks also where a link at that point leads (`link`) and which page
 that is on (`page`), to find out whether a press on it only shows a page. Only a
 rule in its code reads these two, and no model and no log ever gets them, since an
